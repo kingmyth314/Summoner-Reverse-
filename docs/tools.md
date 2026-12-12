@@ -498,7 +498,8 @@ resolved by generated stubs that return 0, listed in `build/pathfinding-replay/s
 
 Add `--no-run` to only build, `--features naive_f32` for the f32 experiment (it must find differences; rebuild without
 it afterwards). The exit code is 0 when the check wrapper logged no difference. A watchdog stops a call that runs over
-20 s and prints its index and seed.
+20 s and prints its index and seed. With `PF_POOL_KEEP=1` in the environment, `synth` never re-initialises the node
+pool between calls and prints its free count every 1,000 calls: a falling count is a leak (none on 2026-12-12).
 
 **`[Debug] RustRecord=1`** (the `--rust-check` build only) writes `rust_pathfinding.rec` beside the exe: at each level
 load the navigation graph (its block in `level_mempool` and the globals of `PF_REC_GLOBALS` in

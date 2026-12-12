@@ -402,10 +402,17 @@ hooks. The geometry module's functions are called directly, Rust to Rust.
   component; `dot` returns a rounded float.
 - **`num_doors` is a macro** in the level headers, so a record field of that name broke the check build. It is
   `door_count`.
-- **The node pool can be short in the game.** `pf_graph_search` leaks nodes on some failures. In the first round
-  trip, 764 C++ results differed from the recorded game results because the replay started each call from a full pool:
-  the game's pool had run out, the replay's had not. The recorder now stores the pool's free count and the replay
-  shortens a fresh pool to it: 0 mismatches. The random runs now also shorten the pool on one call in seven.
+- **The node pool's state at entry matters.** The game's pool is shared: characters keep their current paths in it,
+  so a search can start with fewer than 1,000 free nodes (Inferred from the pool's design; and on a full pool
+  `pf_graph_search` leaks its partial path, a known trait of the original, see the comment above it). A replay that
+  starts every call from a full pool can find a path where the game found none. The recorder stores the free count at
+  entry and the replay shortens a fresh pool to it. The first round trip showed the problem in the harness itself:
+  764 C++ results differed from the recorded ones because the record phase never initialised the pool, so every
+  recorded search failed on an empty pool and the replay's succeeded. With the pool initialised and its free count
+  recorded: 0 mismatches. A correction of an earlier draft of this section, which blamed a leak: run 20,000 random
+  calls without re-initialising the pool, through the check wrapper, and the free count stays at 1,000 throughout
+  (`PF_POOL_KEEP=1`), so neither the code nor the check mode loses nodes there (Observed). The round trip now also
+  starts one call in seven from a nearly empty pool.
 - **The `walls` worlds loop.** On a random world with layer-transition walls, both sides can loop for ever (the
   same loop in the C++ and the Rust: the geometry is not a real level's). A watchdog stops such a run, which is why
   the main runs use worlds without them.
@@ -429,6 +436,11 @@ Four functions are never called in the round trip: `pf_wall_normal` and `pf_swee
 layer-transition walls in that world) and `ai_path_pop_node` and `pf_node_index` (the harness does not call them,
 and nothing in the ported code does). The `synth` runs call all 24.
 
+One difference from the plain build is deliberate: under `RUST_PATHFINDING` the two uninitialised reads (above) get
+defined values, so the Rust builds, check mode included, behave the same on every run. The plain player build still
+reads stack garbage there. A soak of a Rust build can therefore differ from the plain build's where those reads
+decide something (Inferred; how often that happens in the game is Unknown).
+
 What the out-of-game tests do not show (Inferred): the random worlds are structurally valid but not real levels, and
 the round trip records a synthetic world. A recording of the game (`RustRecord=1`) replayed with
 `pathfinding-replay.mjs replay` is the test that uses real level data.
@@ -437,7 +449,7 @@ the round trip records a synthetic world. A recording of the game (`RustRecord=1
 
 Not run by the agent that wrote this.
 
-1. In the main checkout: `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust-check`,
+1. In the main checkout, with this work merged: `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust-check`,
    and copy `Sum-exp-clang-x64-rustcheck.exe` with its `.addr`, `.fixes` and `.map` into the 64-bit test folder,
    as for the pilot.
 2. In `summonerfix.ini`, first `[Debug]` section: `ExperimentalLog=1`, and for one short run `RustRecord=1`.

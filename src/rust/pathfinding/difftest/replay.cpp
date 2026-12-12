@@ -679,7 +679,7 @@ static int replay_file(const char *path, bool roundtrip)
             pf_cur_graph = r.cur_graph && reloc_value(r.cur_graph, &g) ? (pf_graph *)(size_t)g : &pf_graphs[0][0];
             seg2d_denom = r.denom; seg2d_cross = r.cross; seg2d_param = r.param;
             ai_path_pool_init();
-            for (int i = r.pool_free; i < AI_PATH_MAX_NODES && ai_path_free_list; i++)   // as short as the game's
+            for (int i = r.pool_free; i < AI_PATH_MAX_NODES && ai_path_free_list; i++)   // as short as in the game
                 ai_path_free_list = ai_path_free_list->next;
             level_s3d.door_records = door_table;
             level_s3d.num_door_records = r.door_count;
@@ -766,13 +766,22 @@ int main(int argc, char **argv)
         unsigned long long n = strtoull(argv[2], NULL, 10);
         cur_seed = strtoull(argv[3], NULL, 10);
         synth_walls = argc >= 5 && !strcmp(argv[4], "walls");
+        // PF_POOL_KEEP=1: never re-initialise the node pool between calls, and print its free count every 1000 calls
+        // (a leak shows as a falling count)
+        const char *pk = getenv("PF_POOL_KEEP");
+        int pool_keep = pk && *pk == '1';
         rng = cur_seed * 0x9e3779b97f4a7c15ull + 1;
         unsigned long long per_kind[SYNTH_KINDS] = { 0 };
         for (unsigned long long i = 0; i < n; i++) {
             if (i % 200 == 0) build_world();
             cur_index = i;
             InterlockedIncrement(&progress);
-            ai_path_pool_init();
+            if (!pool_keep || i == 0) ai_path_pool_init();
+            else if (i % 1000 == 0) {
+                int f = 0;
+                for (ai_path *q = ai_path_free_list; q; q = q->next) f++;
+                printf("pool: call %llu, %d free\n", i, f);
+            }
             random_doors();
             int kind = ri(0, 9) < 4 ? ri(0, 4) : ri(0, SYNTH_KINDS - 1);   // the four entry points more often
             per_kind[kind]++;
@@ -793,7 +802,7 @@ int main(int argc, char **argv)
             cur_index = i;
             InterlockedIncrement(&progress);
             ai_path_pool_init();
-            if (i % 7 == 3)   // a short pool now and then, as after the game's leaks
+            if (i % 7 == 3)   // a nearly empty pool now and then (in the game, characters hold paths in it)
                 for (int q = 0; q < AI_PATH_MAX_NODES - 3 && ai_path_free_list; q++)
                     ai_path_free_list = ai_path_free_list->next;
             random_doors();

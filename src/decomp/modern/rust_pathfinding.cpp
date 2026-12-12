@@ -141,6 +141,9 @@ static unsigned long long cpp_calls[F_COUNT], fn_checks[F_COUNT], fn_diffs[F_COU
 #include <windows.h>
 // The counters since the start: totals, every function as "name rust calls/C++ calls/differences" (zeros too:
 // coverage is the point), then the functions nobody called, by side, so they stand out.
+#ifdef RUST_PATHFINDING_CHECK
+static void rec_flush();   // the recorder (below): the soak ends the exe with taskkill, so flush every 5 s
+#endif
 static void rust_pathfinding_report(const char *when)
 {
 #ifdef RUST_PATHFINDING_CHECK
@@ -210,6 +213,9 @@ void rust_pathfinding_frame()
     if (now - last >= 5000) {
         last = now;
         rust_pathfinding_report("5 s");
+#ifdef RUST_PATHFINDING_CHECK
+        rec_flush();
+#endif
     }
 }
 #endif // FIXED_BUILD
@@ -553,6 +559,11 @@ unsigned long long rust_pathfinding_differences()
 // ---- The recorder ([Debug] RustRecord=1) -----------------------------------------------------------------------------
 
 static FILE *rec_file;
+static void rec_flush()
+{
+    if (rec_file)
+        fflush(rec_file);
+}
 static int rec_state;   // 0 not read yet, 1 on, -1 off
 static char *rec_avoid_last;
 static size_t rec_avoid_size;

@@ -185,7 +185,7 @@ struct rec_call_t {
     vector3 out;           // to (find), out (slide), pos (nearest)
     int path_n;
     int ndoors;
-    int pool_free;         // nodes on ai_path_free_list at entry (the game's pool can be short: pf_graph_search leaks)
+    int pool_free;         // nodes on ai_path_free_list at entry (in the game, characters keep their paths in the pool)
 };
 struct rec_door_t { int door; float fraction; int open; };
 struct rec_path_t { vector3 pos; int layer, flags; };
