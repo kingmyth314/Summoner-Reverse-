@@ -13,7 +13,7 @@ measurements below and from this project's own rates. In short: a Rust port is
 behavioural checks the project already has. A full port is months of agent rounds for a faithful result, and open-ended
 for the gameplay core. The sensible first step is a pilot on one self-contained module, to learn the real cost.
 
-**Update 2026-12-12:** the pilot ran. The pathfinding geometry unit is in Rust behind `--rust` / `--rust-check`, with 0 differences from the C++ in 12 million random comparisons; see [Pilot](#pilot-2026-12-12) (the in-game check is still to come).
+**Update 2026-12-12:** the pilot ran. The pathfinding geometry unit is in Rust behind `--rust` / `--rust-check`, with 0 differences from the C++ in 12 million random comparisons; see [Pilot](#pilot-2026-12-12). The same day it ran in the game: 0 differences in about 12 million calls in play, and the Rust-only build plays the 48-level soak as the C++ one does ([In the game](#in-the-game-observed-2026-12-12)).
 
 ## The size (Observed, 2026-12-12)
 
@@ -94,8 +94,7 @@ the C++ side by side on every call and logs any difference. The C++ stays the re
 other build. A differential test compares the C++ and the Rust outside the game, on synthetic navigation meshes.
 Over 5 seeds of 100,000 random cases for each of the 24 functions (12 million comparisons) it found **0 differences**
 (Observed). The work took about 40 minutes of agent wall time, builds included (a full x64 build takes about 1 min 40 s). Most of the effort
-went into **knowing the C++'s exact floating-point semantics**, not into writing Rust (details below). In-game: not
-run yet (the recipe is at the end).
+went into **knowing the C++'s exact floating-point semantics**, not into writing Rust (details below). In the game: see [In the game](#in-the-game-observed-2026-12-12).
 
 ### Design
 
@@ -284,3 +283,34 @@ Not run by the agent that wrote this (the lead runs the game).
 If the check passes in game, the pilot's answer for the owner is this: a faithful port of a pure module is cheap
 when the semantics of the C++ build are read first, and the differential harness catches the drift a naive port
 makes. The open costs are the modules with handles, pools and ownership, and the two-tree upkeep described above.
+
+### In the game (Observed, 2026-12-12)
+
+Run by the lead in the test folder, with `[Debug] ExperimentalLog=1`:
+
+| Run | Exe | Result |
+|---|---|---|
+| Walking (a script clicks the ground 18 times per level, the companions follow by path): Lenele, the Catacombs, the Khosani laboratory | `--rust-check` | **0 differences in 3,049,120 calls** |
+| The 48-level soak (`tools/link-soak.mjs`) | `--rust-check` | 45 of 48 levels; the three that fail (IonaExt, LPalaceInt, tancredhouse) are the ones every build fails, the original included ([Modern port](modern-port.md)); **0 differences** in about 7.9 million calls |
+| The door test of 2026-11-10 (Catacombs, door 15, closed while the companions walk to it) | `--rust-check` | the companions stop 4.06 and 4.13 units short, as the C++ did (4.07 / 4.10); **0 differences in 1,073,138 calls** |
+| The 48-level soak | `--rust` (the Rust alone) | the same 45 of 48 and the same three failures; mean lowest frame rate 111.8 fps (112.5 with the check mode) |
+
+On the way, two test tools turned out to compare process names in full, while `tasklist` cuts them to 25
+characters: `Sum-exp-clang-x64-rustcheck.exe` counted as not running, so the first soak reported every level as
+"the exe is gone". Fixed in `agent.mjs` and `link-soak.mjs`.
+
+**The cost, measured (Observed):** one module of 686 lines of C++ code took one agent about 40 minutes and the lead
+about two hours of game runs (most of it the two soaks, which run unattended). The reusable part (the build flags,
+the check mode, the difference counters, the test harness) is done; the next module needs its own Rust, its
+`#[repr(C)]` mirrors, about 25 lines of glue per function and its own differential test.
+
+**What the pilot teaches (Inferred):**
+- A faithful port is mostly about reproducing the C++'s exact arithmetic (here: double evaluation of float
+  expressions, C's float-to-int conversion), not about Rust. The differential test and the check mode catch drift
+  that no review would.
+- This module was the easy case: pure geometry over data the C++ owns, no allocation, one callback. Modules that own
+  memory (the pools), hold most of the game's state (AI, combat, the level scripts) or call back and forth across the
+  boundary will cost more per line.
+- Scaled by lines, the 177,000 lines of game and engine would be about 260 modules of this size; by the pilot's rate,
+  that is months of agent and test time before counting the harder modules. The recommendation stands: port where a
+  module gains something from it, not the whole game as a goal in itself.
