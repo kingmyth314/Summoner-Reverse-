@@ -39,7 +39,7 @@ const agent = (cmds, timeout = 180000) =>
   spawnSync("node", [join(repo, "tools", "agent.mjs"), "run", cmds], { cwd: repo, env, encoding: "latin1", timeout }).stdout ?? "";
 const kill = () => spawnSync("taskkill", ["/F", "/IM", exe]);
 const running = () => {
-  try { return execFileSync("tasklist", ["/FI", `IMAGENAME eq ${exe}`, "/NH"], { encoding: "utf8" }).toLowerCase().includes(exe.toLowerCase()); }
+  try { return execFileSync("tasklist", ["/FI", `IMAGENAME eq ${exe}`, "/NH"], { encoding: "utf8" }).toLowerCase().includes(exe.toLowerCase().slice(0, 25)); } // tasklist cuts names to 25 characters
   catch { return false; }
 };
 const logSize = () => (existsSync(log) ? statSync(log).size : 0);
