@@ -41,6 +41,13 @@ void exp_level_loaded(bool ok);
 // exp_frame_end.
 void rust_pfgeom_frame();
 #endif
+#ifdef RUST_PATHFINDING
+// modern/rust_pathfinding.cpp (the Rust port's second module, link-build --rust / --rust-check): the call counters
+// every 5 s, from exp_frame_end; with RUST_PATHFINDING_CHECK also the recorder's level hook ([Debug] RustRecord), from
+// exp_level_loaded.
+void rust_pathfinding_frame();
+void rust_pathfinding_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

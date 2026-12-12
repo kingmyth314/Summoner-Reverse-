@@ -1,0 +1,51 @@
+// The Rust library build (docs/future/rust-port.md), shared by tools/link-build.mjs (--rust / --rust-check),
+// tools/pfgeom-difftest.mjs and tools/pathfinding-replay.mjs: `cargo build --release --target
+// x86_64-pc-windows-gnullvm` in src/rust/pathfinding. Returns the static library's path; ends the process with a
+// clear message when cargo or the target is missing. cargo is looked up on PATH, then in %USERPROFILE%\.cargo\bin
+// (rustup's default).
+//
+// Options: `features` (the crate's experiment features, never for the game), `pfgeomOnly` (the geometry module
+// without the search module: the pilot's difftest does not link the search's C++ globals and shims). Each feature
+// set gets its own target folder under build/ (build/rust-pathfinding, build/rust-pfgeom-only, ...), so a test build
+// never replaces the library the game links.
+//
+// 2026-12-12: was tools/rust-pfgeom.mjs (cargoBuildPfgeom) while the crate held only the pilot (src/rust/pfgeom).
+import { existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+
+export const RUST_TARGET = "x86_64-pc-windows-gnullvm";
+
+export function findCargo() {
+  const onPath = spawnSync("cargo", ["--version"], { encoding: "latin1" });
+  if (!onPath.error && onPath.status === 0) return "cargo";
+  const home = process.env.USERPROFILE || process.env.HOME || "";
+  const c = join(home, ".cargo", "bin", "cargo.exe");
+  return existsSync(c) ? c : null;
+}
+
+export function cargoBuildRust(repo, { features = "", pfgeomOnly = false } = {}) {
+  const cargo = findCargo();
+  if (!cargo) {
+    console.error("--rust: cargo not found (on PATH or in %USERPROFILE%\\.cargo\\bin). Install Rust with rustup, then " +
+      `\`rustup target add ${RUST_TARGET}\` (docs/future/rust-port.md).`);
+    process.exit(2);
+  }
+  const tag = (pfgeomOnly ? "rust-pfgeom-only" : "rust-pathfinding") + (features ? "-" + features.replace(/[^a-z0-9_]+/gi, "-") : "");
+  const targetDir = join(repo, "build", tag);
+  const args = ["build", "--release", "--target", RUST_TARGET];
+  if (pfgeomOnly) args.push("--no-default-features");
+  if (features) args.push("--features", features);
+  const r = spawnSync(cargo, args, {
+    cwd: join(repo, "src", "rust", "pathfinding"), encoding: "latin1", env: { ...process.env, CARGO_TARGET_DIR: targetDir },
+  });
+  const text = (r.stdout || "") + (r.stderr || "");
+  if (r.error || r.status !== 0) {
+    console.error(`--rust: cargo build failed (exit ${r.status})\n${text}`);
+    if (/target may not be installed|can't find crate for `core`/.test(text)) console.error(`(rustup target add ${RUST_TARGET})`);
+    process.exit(1);
+  }
+  const lib = join(targetDir, RUST_TARGET, "release", "libpathfinding.a");
+  if (!existsSync(lib)) { console.error(`--rust: cargo built no ${lib}`); process.exit(1); }
+  return lib;
+}

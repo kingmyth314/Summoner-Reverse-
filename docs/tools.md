@@ -381,7 +381,7 @@ experimental build also the `// EXPERIMENTAL_BUILD: <feature> <Key>` ones; Summo
 | `--writable-literals` | clang build only: merge `.rdata` into `.data`, so string literals are writable as in VC6's exe. Off by default since L2: a write into a literal then faults where it happens |
 | `--mix FILE` | 32-bit clang build only: the units listed in FILE (one per line, as in `vc6-matches.txt`) are compiled by clang, and every other unit links the VC6 object from the same configuration's VC6 build (`build/<folder>/obj`, which must be current). For bisecting a behaviour only the clang build shows, down to the unit; within a unit, `#pragma clang optimize off` around halves of the functions narrows it to one ([the NPC goal case](future/modern-port.md#the-clang-builds-extra-npc-goals-two-float-roundings-2026-10-25)). Use `--out` for a separate folder |
 | `--arch x64` | clang build only: the x86_64 build ([L3](future/modern-port.md#the-64-bit-spike-2026-10-25)), with llvm-mingw's 64-bit headers, C runtime and import libraries (none of VC6's), debug information (`-g`), float expressions evaluated in double as on the original's x87 (`-ffp-eval-method=double`, 2026-10-26), a stand-in for EAX (`src/link/x64_stubs.c`) and the Bink calls through FFmpeg (`src/decomp/modern/bink.cpp`; set `FFMPEG_DIR` to an FFmpeg shared build for its headers, and put its five DLLs beside the exe; without it movies are skipped; with `VULKAN_SDK` set it also builds the Vulkan renderer and compiles `src/decomp/modern/shaders` with the SDK's `glslc`, selected by `[Display] Renderer=Vulkan`: [Vulkan renderer](future/vulkan-renderer.md#build)). Output: `build/<folder>-clang-x64`, `<exe>-clang-x64.exe` and its `.addr` (joined through demangled qualified names, rows against the base 0x400000; for the in-source agent mode). The game's OpenGL renderer, or Vulkan as above. Linked at 0x400000 without large-address awareness, so every address stays below 2 GB (the 4-byte `PTR32` fields of the relocated file formats rely on it). Runs without SummonerFix through the in-source host ([L3b](future/modern-port.md#l3b-the-in-source-host-2026-10-25)), so `tools/agent.mjs` and the check tools drive it as they drive the 32-bit builds |
-| `--rust` / `--rust-check` | 64-bit clang build only (2026-12-12, the [Rust pilot](future/rust-port.md#pilot-2026-12-12)): the pathfinding geometry unit also comes from Rust. The tool runs `cargo build --release --target x86_64-pc-windows-gnullvm` in `src/rust/pfgeom` (target folder `build/rust-pfgeom`, through `tools/rust-pfgeom.mjs`; a clear error when cargo is missing) and links `libpfgeom.a`. It defines `RUST_PFGEOM`: the unit's functions become `cpp_*`, and `src/decomp/modern/rust_pfgeom.cpp` forwards the public names to the Rust. `--rust-check` also defines `RUST_PFGEOM_CHECK`: every call runs both, returns the C++ result, and logs differences and per-function counters to `experimental.log` (`[Debug] ExperimentalLog=1`). Output: `build/<folder>-clang-x64-rust` / `-rustcheck`, `<exe>-clang-x64-rust.exe` / `-rustcheck.exe`; the normal player build is untouched |
+| `--rust` / `--rust-check` | 64-bit clang build only (2026-12-12, the [Rust pilot](future/rust-port.md#pilot-2026-12-12)): the pathfinding geometry unit also comes from Rust, and since the [second module](future/rust-port.md#second-module-pathfindingcpp-2026-12-12) (same day) the runtime part of `game/pathfinding.cpp` (24 functions) too. The tool runs `cargo build --release --target x86_64-pc-windows-gnullvm` in `src/rust/pathfinding` (until the second module `src/rust/pfgeom`; target folder `build/rust-pathfinding`, through `tools/rust-build.mjs`; a clear error when cargo is missing) and links `libpathfinding.a`. It defines `RUST_PFGEOM` and `RUST_PATHFINDING`: the ported functions become `cpp_*`, and `src/decomp/modern/rust_pfgeom.cpp` / `rust_pathfinding.cpp` forward the public names to the Rust (with `rust pathfinding:` call counters in `experimental.log`). `--rust-check` also defines `RUST_PFGEOM_CHECK` and `RUST_PATHFINDING_CHECK`: every call runs both, returns the C++ result, and logs differences and per-function counters to `experimental.log` (`[Debug] ExperimentalLog=1`; for the second module `[Debug] RustRecord=1` also records calls for `tools/pathfinding-replay.mjs`). Output: `build/<folder>-clang-x64-rust` / `-rustcheck`, `<exe>-clang-x64-rust.exe` / `-rustcheck.exe`; the normal player build is untouched |
 | (clang builds) | also compile `src/decomp/modern/*.cpp`, the in-source host: settings, the output window, agent mode. It stays off while SummonerFix is loaded |
 | `--force` | link with unresolved symbols (`/FORCE:UNRESOLVED`), to list what is missing |
 | `--recompile` | compile every unit again (objects are cached in `build/link/obj` by date; until 2026-11-03 a header change needed this, now a unit counts with every header it includes, directly or through other headers, found next to the including file or in the decomp include folders; the FSR shader headers still need it; **Observed** 2026-11-03: touching `new_buysell.h` recompiled exactly the 7 units that include it) |
@@ -431,16 +431,20 @@ asks about the new exe); the clang builds answer it from `summonerfix.ini` thems
 The hybrid cannot see data errors in byte-matching functions (they use Sum.exe's own data there) or globals that
 the code uses as one record but the source declares apart (D9813); the standalone exe shows both.
 
-## `tools/pfgeom-difftest.mjs` and `tools/rust-pfgeom.mjs` (the Rust pilot)
+## `tools/pfgeom-difftest.mjs` and `tools/rust-build.mjs` (the Rust pilot)
 
-Added 2026-12-12 ([Rust pilot](future/rust-port.md#pilot-2026-12-12)).
+Added 2026-12-12 ([Rust pilot](future/rust-port.md#pilot-2026-12-12)). The same day the crate became
+`src/rust/pathfinding` (the pilot's unit is its module `pfgeom`) and `tools/rust-pfgeom.mjs` became `tools/rust-build.mjs`
+([second module](future/rust-port.md#second-module-pathfindingcpp-2026-12-12)); the paths below are the new ones. The
+difftest builds the crate with `--no-default-features` (the geometry module alone), because the search module needs
+the game's globals.
 
 `node tools/pfgeom-difftest.mjs [--cases N] [--seed S] [--no-run] [--features naive_f32|naive_int]` is the
 differential test of the Rust port of the pathfinding geometry unit. It needs no game files. It builds:
 - the Rust library;
 - the C++ unit with `RUST_PFGEOM` (so its functions are `cpp_*`);
 - the vector unit (for `vector2::normalize`);
-- `src/rust/pfgeom/difftest/difftest.cpp`.
+- `src/rust/pathfinding/difftest/difftest.cpp`.
 
 It compiles them with the 64-bit build's float flags (`-ffp-eval-method=double -O2`) into
 `build/pfgeom-difftest/pfgeom-difftest.exe` and runs it.
@@ -460,17 +464,55 @@ game: run a plain build before linking the exe.
 - `naive_int`: Rust's saturating float-to-int conversions.
 
 `--check-wrapper` builds and runs the game's check mode instead: `src/decomp/modern/rust_pfgeom.cpp` with
-`RUST_PFGEOM_CHECK`, driven by `src/rust/pfgeom/difftest/checktest.cpp`, with an `exp_log` that prints. With the
+`RUST_PFGEOM_CHECK`, driven by `src/rust/pathfinding/difftest/checktest.cpp`, with an `exp_log` that prints. With the
 plain library it must log no difference. With `--features naive_f32` it must log differences and still return the
 C++ results.
 
 **Observed** 2026-12-12: seeds 1-5, 0 differences, 2.9 s each; `naive_f32` 509,195 differences, `naive_int` 6,994.
 `--check-wrapper`: 0 differences in 149 calls (plain); 111 in 149, 31 logged lines and every call returning the C++
 result (`naive_f32`).
-`cargo test` in `src/rust/pfgeom` runs the 13 hand-made unit tests.
+`cargo test` in `src/rust/pathfinding` runs the hand-made unit tests (13 for the geometry module; 17 with the second
+module's 4).
 
-`tools/rust-pfgeom.mjs` is the shared cargo step that link-build (`--rust`) and the difftest use. It finds `cargo` on
-PATH or in `%USERPROFILE%\.cargo\bin`, builds into `build/rust-pfgeom`, and returns the library's path.
+`tools/rust-build.mjs` (`cargoBuildRust`) is the shared cargo step that link-build (`--rust`), the difftest and the
+replay use. It finds `cargo` on PATH or in `%USERPROFILE%\.cargo\bin`, builds into `build/rust-pathfinding` (the
+geometry module alone: `build/rust-pfgeom-only`; with an experiment feature, a folder with its name), and returns the
+library's path.
+
+## `tools/pathfinding-replay.mjs` and `[Debug] RustRecord` (the Rust port's second module)
+
+Added 2026-12-12 ([second module](future/rust-port.md#second-module-pathfindingcpp-2026-12-12)). The differential
+test of the Rust port of `game/pathfinding.cpp`, outside the game, through the game's own check wrapper
+(`src/decomp/modern/rust_pathfinding.cpp` with `RUST_PATHFINDING_CHECK`). It builds
+`src/rust/pathfinding/difftest/replay.cpp` with the real C++ units the ported code calls (`pathfinding.cpp` with
+`RUST_PATHFINDING`, the geometry unit as plain C++, the vector, shadows, avoidance and visibility units) and the Rust
+library, with the 64-bit build's float flags, into `build/pathfinding-replay/pathfinding-replay.exe`, and runs it.
+What the units reference and the harness never calls (the loaders' `File` calls, console commands, rendering) is
+resolved by generated stubs that return 0, listed in `build/pathfinding-replay/stubs.txt` (77 on 2026-12-12).
+
+| Command | What it does |
+|---|---|
+| `node tools/pathfinding-replay.mjs synth [N] [SEED] [walls]` | N (20,000) random calls of all 24 functions on random, structurally valid worlds (a new one every 200 calls: rooms, cells, BSP, wall grid, visibility nodes linked across layers, doors, avoidance obstacles, polygons, segment lists with corner nodes and link blocks, splines); `walls` adds layer-transition walls, which can make both sides loop for ever on a random world (the watchdog then stops the run) |
+| `node tools/pathfinding-replay.mjs replay FILE` | a recording of the game (below): the graphs and avoidance tables rebuilt with their pointers relocated, every recorded call run again with the doors answering as in the game; also counts the C++ results that differ from the game's (informational: each call starts from a fresh node pool shortened to the recorded free count; the C++ against the Rust is the test) |
+| `node tools/pathfinding-replay.mjs roundtrip [N] [SEED]` | a synthetic world recorded by the game's recorder, N recorded calls, the world wiped (the old block filled with `0xcd`), then the file replayed: must give 0 differences and 0 mismatches |
+
+Add `--no-run` to only build, `--features naive_f32` for the f32 experiment (it must find differences; rebuild without
+it afterwards). The exit code is 0 when the check wrapper logged no difference. A watchdog stops a call that runs over
+20 s and prints its index and seed.
+
+**`[Debug] RustRecord=1`** (the `--rust-check` build only) writes `rust_pathfinding.rec` beside the exe: at each level
+load the navigation graph (its block in `level_mempool` and the globals of `PF_REC_GLOBALS` in
+`include/engine/ai/pathfinding_rust.h`), the avoidance tables each time they changed (ignoring the fields every call
+rewrites first), and every outermost call of `ai_path_find`, `pf_check_direct_walk`, `pf_slide_move` and
+`pf_find_nearest_navigable_point`: the inputs, the search id, the node pool's free count, the doors asked and their
+answers, and the C++ result. The file grows by the graph's size per level plus about 100 to 1,000 bytes per call
+(Inferred from the record layout), and about 150 KB more each time the avoidance tables change. Then
+`node tools/pathfinding-replay.mjs replay <path>`.
+
+**Observed** 2026-12-12: `synth 200000 7`: 0 differences in 404,754 compared calls (1,953,012 calls on each side);
+`synth 50000 3 walls`: 0 in 101,289; `roundtrip 3000 5`: 2,545 calls replayed, 39,252 pointers relocated, 0
+differences, 0 mismatches; `synth 20000 1 --features naive_f32`: 2,327 differences in 40,727 compared calls (plain: 0).
+Each run takes seconds.
 
 ## `tools/hybrid-build.mjs` (the hybrid game)
 

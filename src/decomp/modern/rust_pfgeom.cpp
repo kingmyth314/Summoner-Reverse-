@@ -2,7 +2,7 @@
 // (game/unnamed_pfgeom_0x4a4ee0.cpp) in the 64-bit build made with tools/link-build.mjs --rust or --rust-check.
 // Empty without RUST_PFGEOM. Not original code.
 //
-// --rust (RUST_PFGEOM): each name forwards to the Rust export rs_<name> (src/rust/pfgeom); the C++ bodies, renamed
+// --rust (RUST_PFGEOM): each name forwards to the Rust export rs_<name> (src/rust/pathfinding, module pfgeom); the C++ bodies, renamed
 // cpp_<name> in the unit, are linked but not called.
 //
 // --rust-check (RUST_PFGEOM_CHECK as well): each name runs both and returns the C++ result, so the game plays as the

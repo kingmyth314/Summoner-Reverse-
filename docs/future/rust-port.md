@@ -14,6 +14,8 @@ behavioural checks the project already has. A full port is months of agent round
 for the gameplay core. The sensible first step is a pilot on one self-contained module, to learn the real cost.
 
 **Update 2026-12-12:** the pilot ran. The pathfinding geometry unit is in Rust behind `--rust` / `--rust-check`, with 0 differences from the C++ in 12 million random comparisons; see [Pilot](#pilot-2026-12-12). The same day it ran in the game: 0 differences in about 12 million calls in play, and the Rust-only build plays the 48-level soak as the C++ one does ([In the game](#in-the-game-observed-2026-12-12)).
+Later the same day the second module, the runtime part of `pathfinding.cpp` (24 functions), followed, with 0
+differences outside the game; it has not run in the game yet ([Second module](#second-module-pathfindingcpp-2026-12-12)).
 
 ## The size (Observed, 2026-12-12)
 
@@ -88,7 +90,8 @@ which links with llvm-mingw's clang); the pilot uses that target, not `-gnu` (se
 ## Pilot (2026-12-12)
 
 **Summary:** the owner approved the pilot on 2026-12-12. The pathfinding geometry unit
-(`src/decomp/game/unnamed_pfgeom_0x4a4ee0.cpp`: 24 functions, 811 lines) is written in Rust in `src/rust/pfgeom`. The
+(`src/decomp/game/unnamed_pfgeom_0x4a4ee0.cpp`: 24 functions, 811 lines) is written in Rust in `src/rust/pfgeom` (since the second module the crate is `src/rust/pathfinding` and this unit
+its module `pfgeom`; the pilot's text below keeps the old paths). The
 64-bit player build links it with `tools/link-build.mjs ... --rust`, or with `--rust-check`, which runs the Rust and
 the C++ side by side on every call and logs any difference. The C++ stays the reference, and nothing changes in any
 other build. A differential test compares the C++ and the Rust outside the game, on synthetic navigation meshes.
@@ -314,3 +317,141 @@ the check mode, the difference counters, the test harness) is done; the next mod
 - Scaled by lines, the 177,000 lines of game and engine would be about 260 modules of this size; by the pilot's rate,
   that is months of agent and test time before counting the harder modules. The recommendation stands: port where a
   module gains something from it, not the whole game as a goal in itself.
+
+## Second module: pathfinding.cpp (2026-12-12)
+
+**Summary:** the same day as the pilot, the runtime part of the pathfinding unit (`src/decomp/game/pathfinding.cpp`,
+Sum.exe 0x49c840-0x4a04af) was ported the same way: 24 of its 40 functions, 1,134 lines of the C++ (1,030 of them code,
+not comments or blank lines), into the module `search` of the crate, now `src/rust/pathfinding`. `--rust` and
+`--rust-check` now mean both modules. Outside the game, the C++ and the Rust were compared on random calls on synthetic worlds (the largest
+run: 1,953,012 calls on each side) and on a recording replayed with relocated pointers: **0 differences** (Observed). The f32
+"naive" port of the same code gives 2,327 differences in 40,727 compared calls, so the test does catch drift. The
+module has not run in the game yet: the recipe is [below](#in-game-recipe-second-module). It took one agent about
+55 minutes from the brief (started 16:35-16:42) to the docs, builds and checks included (Observed from the clock).
+
+### What was ported, and what stays C++
+
+Ported (Observed in the source): `seg2d_closest_point`, `pf_door_index_is_open`, the sweeps (`pf_sweep_test_wall`,
+`pf_wall_normal`, `pf_sweep_record_hit`, `pf_sweep_segment`), `pf_slide_move`, `pf_check_direct_walk`,
+`pf_find_nearest_navigable_point`, `pf_find_cell_crossing`, `pf_mark_nodes_visible_from_point`,
+`pf_compute_endpoint_visibility`, `ai_path_smooth`, `pf_add_avoidance_nodes`, `pf_graph_search` (the A*),
+`ai_path_find`, the node pool (`ai_path_alloc_node`, `ai_path_node_create_b`, `ai_path_node_create`,
+`ai_path_free_node`, `ai_path_pop_node`, `ai_path_free`), `pf_next_search_id` and `pf_node_index`.
+
+Kept in C++, on purpose:
+- the loaders (the `.pth` reader and the graph builder): they run once per level, own the allocation in
+  `level_mempool` and read files through `File`; porting them gains nothing and would move ownership across the
+  boundary;
+- the console command, the init thunks, the atexit callback, `pathfinding_init` and `ai_path_pool_init`: glue
+  with no arithmetic, run once.
+
+As in the pilot, all data stays C++'s: the graphs, the node pool `ai_path_nodes` and its free list, the search ids,
+the avoidance tables. The Rust reads and writes them as `extern` statics by their plain names. Everything the Rust
+calls in other C++ goes through an `extern "C"` shim `rs_cb_*`: `door_is_open`, `timer_get`,
+`profile_label`, the avoidance functions, `determine_point_visibility`, `vector2::normalize` and the debug
+hooks. The geometry module's functions are called directly, Rust to Rust.
+
+### Changes to the build and the check mode
+
+- The crate `src/rust/pfgeom` became `src/rust/pathfinding`: `lib.rs` holds the `no_std` glue, `pfgeom.rs`
+  the pilot's module, `search.rs` the new one, behind the cargo feature `search` (on by default). The pilot's
+  difftest builds the crate with `--no-default-features`, because `search` needs the game's globals to link.
+  `tools/rust-pfgeom.mjs` became `tools/rust-build.mjs`.
+- The defines `RUST_PATHFINDING` and `RUST_PATHFINDING_CHECK`, set by `--rust` / `--rust-check` together with the
+  pilot's. The same rename device: each ported function sits in a window `#define name cpp_name` ... `#undef` inside
+  `pathfinding.cpp`, and `src/decomp/modern/rust_pathfinding.cpp` defines the public names. Without the define the
+  unit's text is unchanged: strict sweep 0 lost (5,618), Observed.
+- The check mode had to grow, because this module owns state and recurses through the C++:
+  - **A depth guard.** Only the outermost entry compares. Calls made while a comparison runs (the C++ reference's
+    own nested calls) go straight to the C++ body and count as C++ calls.
+  - **Snapshots by scope.** Before the Rust runs, the state the function can write is saved: always the unit's
+    scalars and the geometry globals; for the path functions the node pool, its free list and counters; for the
+    sweeps the wall stamps; for the visibility and the search every graph's visibility nodes (in the level's heap
+    block) and the avoidance corner nodes. After the Rust, that state is kept for the comparison and the saved copy
+    written back, so the C++ runs on exactly what it would have seen, and the game keeps the C++ state.
+  - **Paths compare by content**, not by pointer value: positions, layers, steps, costs and flags of each node. Pointers
+    into the known arrays compare exactly. Pointers that may point at a function's locals (the search's start and
+    goal nodes, the sweep's wall on the stack) must be equal or both point outside the known arrays.
+  - **A door memo.** `door_is_open` depends on the time, so each door is asked once per outermost call and both sides
+    get that answer.
+  - **Counters per function and per side** (Rust calls, C++ calls, differences), every 5 s and at exit. A function
+    with 0 calls on either side gets its own `NOT CALLED` line. The `--rust` build logs its Rust counters too.
+- Calls out of the unit that run twice in the check mode (once per side), and why that is harmless (Observed in the
+  code): `timer_get` (writes the timer's last read, its result is discarded), `profile_label` (empty),
+  the avoidance functions (pure, or write only their out-parameter), `pf_debug_search_step` (empty), `door_is_open`
+  (memoised). One is not harmless: with `Precalc_vis_method` (off by default) `determine_point_visibility` writes its
+  own `.bss`, which is not restored, and prints its timing to the console twice.
+- **A recorder and a replay** (`[Debug] RustRecord=1`, `tools/pathfinding-replay.mjs`, see [Tools](../tools.md)).
+  The recorder writes the level's graph block, the avoidance tables and every outermost call with its doors and the
+  C++ result. The replay rebuilds the world at new addresses (every aligned 8-byte word whose value falls in a recorded
+  region is moved) and runs each call again through the same check wrapper. The same harness has a random-world
+  generator (`synth`) and a round trip (record, wipe, replay).
+
+### Traps found (Observed, 2026-12-12)
+
+- **Two reads of uninitialised memory in the original code.** `pf_sweep_test_wall` reads its `u` on a wall
+  parallel to the sweep before writing it. `pf_graph_search` reads `flags` and `layer` of its stack goal entry
+  and goal node, which it never sets. The C++ result then depends on stack garbage, and no port can match it. Under
+  `RUST_PATHFINDING` only, both sides start from defined values (`u = NAN`; flags 0, layer -1) and the Rust counts
+  the reads. In the 200,000-call random run: 7 sweep reads and 29,628 goal-field reads. The shipped and fixed builds
+  are unchanged (Inferred: what the original reads there is whatever the stack held; the effect in the game is
+  Unknown).
+- **The C++'s float semantics again.** Expressions are evaluated in double and rounded at stores, arguments, casts
+  and returns (`-ffp-eval-method=double`), as in the pilot. A few constants look float but are double: `0.025f *
+  0.025f` is folded in double, and `1.01` and `1.0 + eps * 0.5` are double literals. Vector operators round each
+  component; `dot` returns a rounded float.
+- **`num_doors` is a macro** in the level headers, so a record field of that name broke the check build. It is
+  `door_count`.
+- **The node pool can be short in the game.** `pf_graph_search` leaks nodes on some failures. In the first round
+  trip, 764 C++ results differed from the recorded game results because the replay started each call from a full pool:
+  the game's pool had run out, the replay's had not. The recorder now stores the pool's free count and the replay
+  shortens a fresh pool to it: 0 mismatches. The random runs now also shorten the pool on one call in seven.
+- **The `walls` worlds loop.** On a random world with layer-transition walls, both sides can loop for ever (the
+  same loop in the C++ and the Rust: the geometry is not a real level's). A watchdog stops such a run, which is why
+  the main runs use worlds without them.
+
+### Results (Observed, 2026-12-12)
+
+| Check | Result |
+|---|---|
+| `cargo test --release` | 17 passed (13 geometry, 4 search) |
+| Pilot difftest, 20,000 cases | 0 differences; `--check-wrapper` 0 |
+| `pathfinding-replay synth 200000 7` | 0 differences in 404,754 compared calls; 1,953,012 calls on each side |
+| `synth 50000 3 walls` | 0 differences in 101,289 compared calls |
+| `roundtrip 3000 5` | 2,545 calls replayed, 39,252 pointers relocated, 0 differences, 0 game-result mismatches |
+| `synth 20000 1 --features naive_f32` (negative control) | 2,327 differences in 40,727 compared calls (plain: 0) |
+| `link-build --config experimental --compiler clang --arch x64` (no Rust) | unresolved 0; multiply defined 0; no `rs_` symbol in the map |
+| The same with `--rust` and with `--rust-check` | unresolved 0; multiply defined 0 |
+| `--config fixed` (VC6) | unresolved 0; multiply defined 0 |
+| Strict sweep | 5,618 matched, 0 lost |
+
+Four functions are never called in the round trip: `pf_wall_normal` and `pf_sweep_record_hit` (no
+layer-transition walls in that world) and `ai_path_pop_node` and `pf_node_index` (the harness does not call them,
+and nothing in the ported code does). The `synth` runs call all 24.
+
+What the out-of-game tests do not show (Inferred): the random worlds are structurally valid but not real levels, and
+the round trip records a synthetic world. A recording of the game (`RustRecord=1`) replayed with
+`pathfinding-replay.mjs replay` is the test that uses real level data.
+
+### In-game recipe (second module)
+
+Not run by the agent that wrote this.
+
+1. In the main checkout: `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust-check`,
+   and copy `Sum-exp-clang-x64-rustcheck.exe` with its `.addr`, `.fixes` and `.map` into the 64-bit test folder,
+   as for the pilot.
+2. In `summonerfix.ini`, first `[Debug]` section: `ExperimentalLog=1`, and for one short run `RustRecord=1`.
+3. Run the walking script, the soak and the door test as for the pilot.
+4. In `experimental.log`, look for `rust pathfinding: ... differs` lines (expected none) and the `rust
+   pathfinding: 5 s:` counter lines (the per-function lines and any `NOT CALLED` line). The pilot's `rust pfgeom:`
+   lines continue as before. `pf_wall_normal` and `pf_sweep_record_hit` need a level with layer-transition walls.
+5. With the recording: `node tools/pathfinding-replay.mjs replay <test folder>/rust_pathfinding.rec`, expected 0
+   differences and 0 mismatches. Do not commit the `.rec` file: it holds level data.
+6. Then `--rust` alone through the soak, compared with the player build.
+
+### Cost so far
+
+One agent took about 55 minutes for 1,030 lines of C++ code, against about 40 minutes for the pilot's 686 (Observed).
+The new costs were the check mode's state handling (snapshots, the depth guard, the door memo) and the replay
+harness, which the next stateful module can reuse. The Rust itself was again the smaller part (Inferred from the order
+of the work).

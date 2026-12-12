@@ -1,6 +1,6 @@
 // The Rust pilot's differential test (docs/future/rust-port.md, 2026-12-12): the C++ reference bodies of the
 // pathfinding geometry unit (game/unnamed_pfgeom_0x4a4ee0.cpp built with RUST_PFGEOM, so its functions are cpp_*)
-// against the Rust exports (src/rust/pfgeom, rs_*), on synthetic navigation meshes and random queries. No game
+// against the Rust exports (src/rust/pathfinding, module pfgeom, rs_*), on synthetic navigation meshes and random queries. No game
 // files. Built and run by tools/pfgeom-difftest.mjs with the 64-bit build's clang flags.
 //
 //   pfgeom-difftest.exe [cases per function (100000)] [seed (1)]

@@ -43,6 +43,15 @@
 
 #define PATHFINDING_CPP "D:\\projects\\Summoner\\pccode\\Engine\\ai\\pathfinding.cpp"
 
+// The Rust port's second module (64-bit player build with tools/link-build.mjs --rust / --rust-check;
+// engine/ai/pathfinding_rust.h, docs/future/rust-port.md): each ported function below sits in a window that renames
+// its definition to the C++ reference cpp_<name>, while the calls in the bodies keep the public names, which
+// modern/rust_pathfinding.cpp defines (forwarding to the Rust, or comparing both sides). Nothing changes without
+// RUST_PATHFINDING.
+#ifdef RUST_PATHFINDING
+#include "engine/ai/pathfinding_rust.h"
+#endif
+
 // ---- .bss (0x2452cb8-0x245c9df) ------------------------------------------------------------------
 // In address order. The two objects with initialisers come in initialiser-table order (entry 288 the
 // command, 289 the node pool).
@@ -545,11 +554,17 @@ void ai_path_pool_init()
     ai_path_peak_used = 500;
 }
 
+#ifdef RUST_PATHFINDING
+#define pf_next_search_id cpp_pf_next_search_id
+#endif
 // 0x49d970  Confidence: exact.
 int pf_next_search_id()
 {
     return ++pf_search_id;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_next_search_id
+#endif
 
 // 0x49d980  Confidence: exact (VC6 byte match, match27: the pointer stores written before the two memsets,
 // which 8966 schedules after them with the memsets' zero EAX; the atexit argument is pushed before them).
@@ -626,6 +641,9 @@ void pathfinding_free_graph()
     avoid_seglists_clear_refs();
 }
 
+#ifdef RUST_PATHFINDING
+#define seg2d_closest_point cpp_seg2d_closest_point
+#endif
 // 0x49db20  Confidence: exact (D19500: the line as a pf_edge, whose spare 8 bytes are the binary's unused frame
 // top; the three end-point copies as memcpy). The line through p perpendicular to the segment, intersected
 // with it; clamped to the end points.
@@ -648,7 +666,13 @@ void seg2d_closest_point(vector2 *p, const seg2d *s, vector2 *out)
     else if (seg2d_param > 1.0f)
         memcpy((void *)out, s->b, sizeof(vector2));
 }
+#ifdef RUST_PATHFINDING
+#undef seg2d_closest_point
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_door_index_is_open cpp_pf_door_index_is_open
+#endif
 // 0x49dbe0  Confidence: exact.
 bool pf_door_index_is_open(int door, float fraction)
 {
@@ -658,7 +682,13 @@ bool pf_door_index_is_open(int door, float fraction)
     }
     return true;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_door_index_is_open
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_sweep_test_wall cpp_pf_sweep_test_wall
+#endif
 // 0x49dc20  Confidence: likely (the clamp expressions and the kind variable, which the compiler also
 // uses as the constant 2 of the door-flag test; the vector2 operator forms are D15601's closer shape, the
 // first 34 instructions exact; the frame is still 0x58 against the binary's 0x48). Tests the sweep against s->wall, once per search id:
@@ -674,6 +704,13 @@ bool pf_sweep_test_wall(pf_sweep *s)
     int kind;
     bool ok;
 
+#ifdef RUST_PATHFINDING
+    // The Rust builds only (docs/future/rust-port.md, 2026-12-12): when seg2d_intersect_params finds the move
+    // parallel to the wall (|den| < 1e-6) it writes no u, and the corner tests below read it anyway: stack garbage in
+    // Sum.exe (0x49dc20) and in this C++ alike. The Rust cannot reproduce garbage, so both sides start from NaN,
+    // which fails every corner test (no corner hit on a parallel wall); the Rust counts these reads.
+    u = NAN;
+#endif
     if (wall->search_id == s->search_id)
         return false;
     wall->search_id = s->search_id;
@@ -740,7 +777,13 @@ bool pf_sweep_test_wall(pf_sweep *s)
     }
     return false;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_sweep_test_wall
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_wall_normal cpp_pf_wall_normal
+#endif
 // 0x49e050  Confidence: exact (VC6 byte match, match27: the end points copied into vector2 locals through the
 // float constructor; was likely). The unit normal of the wall's open side.
 void pf_wall_normal(pf_edge *wall, vector2 *out)
@@ -756,7 +799,13 @@ void pf_wall_normal(pf_edge *wall, vector2 *out)
     if (wall->flags & PF_EDGE_SIDE)
         out->negate();
 }
+#ifdef RUST_PATHFINDING
+#undef pf_wall_normal
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_sweep_record_hit cpp_pf_sweep_record_hit
+#endif
 // 0x49e0c0  Confidence: exact.
 void pf_sweep_record_hit(pf_sweep *s, float *t, pf_edge *wall, vector2 *pt, int *kind, vector2 **corner)
 {
@@ -766,7 +815,13 @@ void pf_sweep_record_hit(pf_sweep *s, float *t, pf_edge *wall, vector2 *pt, int 
     *kind = s->hit_kind;
     *corner = s->hit_corner;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_sweep_record_hit
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_sweep_segment cpp_pf_sweep_segment
+#endif
 // 0x49e110  Confidence: likely (the break tests at the top of the obstacle and spline loops). The
 // nearest hit of the sweep among the nav walls of the grid cells it crosses, the outlines of the
 // obstacles of its size / layer that it touches and the avoidance spline walls. False when nothing is
@@ -854,6 +909,9 @@ bool pf_sweep_segment(pf_sweep *s)
     s->hit_kind = best_kind;
     return true;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_sweep_segment
+#endif
 
 // The x / z of a position into a vector2 through float arguments: the binary copies them with fld / fstp
 // (an inline with float parameters, perhaps a vector2 member in the original; plain member copies are
@@ -864,6 +922,9 @@ static inline void pf_set_xz(vector2 *v, float x, float z)
     v->y = z;
 }
 
+#ifdef RUST_PATHFINDING
+#define pf_slide_move cpp_pf_slide_move
+#endif
 // 0x49e470  Confidence: exact (VC6 byte match, match27; was likely: the ends through pf_set_xz, the slide
 // written with the vector2 operators, size stored before layer, out written x, y, z). Sweeps the x / z move; on a hit
 // slides the rest of it along the wall (or round the corner) and sweeps again.
@@ -904,7 +965,13 @@ bool pf_slide_move(const vector3 *from, const vector3 *to, vector3 *out, int siz
     out->z = s.hit.y;
     return true;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_slide_move
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_check_direct_walk cpp_pf_check_direct_walk
+#endif
 // 0x49e620  Confidence: likely (vector3::len's operand order; the clipped end through operator= whose
 // returned copy is the out-of-line copy constructor call 0x410cd0). Only door walls (PF_EDGE_DOOR) of
 // closed doors count; the move is clipped to *max_len first.
@@ -961,7 +1028,13 @@ bool pf_check_direct_walk(const vector3 *from, const vector3 *to, int layer, int
     }
     return false;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_check_direct_walk
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_find_nearest_navigable_point cpp_pf_find_nearest_navigable_point
+#endif
 // 0x49e8c0  Confidence: exact (D22403). Pushes
 // *pos 0.035 off every cell edge it is within 0.025 of (or, when it starts off the mesh, onto the
 // nearest edge), repeating with the two edges just used excluded; when it still ends off the mesh it
@@ -1034,7 +1107,13 @@ bool pf_find_nearest_navigable_point(vector3 *pos, int size, int layer)
     pos->y = y;
     return found;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_find_nearest_navigable_point
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_find_cell_crossing cpp_pf_find_cell_crossing
+#endif
 // 0x49ecb0  Confidence: likely. Over the cells of the current graph whose bounds the segment's box
 // overlaps, the edge crossing nearest to `to`; out = from + (to - from) * (t - 0.02). The y test is
 // reversed in the binary (segment min below the cell's min and max above its max; NOTES.md, bug).
@@ -1087,7 +1166,13 @@ bool pf_find_cell_crossing(vector2 *out, vector2 *from, vector2 *to)
     }
     return found;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_find_cell_crossing
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_mark_nodes_visible_from_point cpp_pf_mark_nodes_visible_from_point
+#endif
 // 0x49ee80  Confidence: likely (the reach test `ok &= flags >> 4`). Grows a box round the point (5 units
 // per pass, a pass less every 16 iterations) until enough nodes of the reachable layers are inside
 // (PFN_IN_REACH; a node on another layer counts only when following the layer edges from the point
@@ -1224,7 +1309,13 @@ int pf_mark_nodes_visible_from_point(const vector2 *pt, int layer, int walk_flag
     } while (visible < passes && in_reach <= 50);
     return visible;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_mark_nodes_visible_from_point
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_compute_endpoint_visibility cpp_pf_compute_endpoint_visibility
+#endif
 // 0x49f340  Confidence: exact. PFN_VISIBLE of the start goes to
 // PFN_FROM_START, of the end to PFN_FROM_GOAL; with Precalc_vis_method by the edge sweep of
 // pathfinding_visibility.cpp (graph nodes only), else by pf_mark_nodes_visible_from_point (with the
@@ -1311,7 +1402,13 @@ void pf_compute_endpoint_visibility(const vector2 *start, int start_layer, const
     }
     timer_get(1000);
 }
+#ifdef RUST_PATHFINDING
+#undef pf_compute_endpoint_visibility
+#endif
 
+#ifdef RUST_PATHFINDING
+#define ai_path_smooth cpp_ai_path_smooth
+#endif
 // 0x49f650  Confidence: exact (VC6 byte match, m-1020, D11100: the layer walk is a do-while, path being
 // non-NULL there; the index arithmetic of the reversed array). Drops leading nodes while
 // the start sees the next one, then the first node of every layer change that is not the last, then
@@ -1376,7 +1473,13 @@ ai_path *ai_path_smooth(ai_path *path, const vector3 *start, int start_layer)
     }
     return path;
 }
+#ifdef RUST_PATHFINDING
+#undef ai_path_smooth
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_add_avoidance_nodes cpp_pf_add_avoidance_nodes
+#endif
 // 0x49f810  Confidence: exact (the FLT_MAX store is the code's, its variable a guess). For a search
 // edge on one layer: the avoidance polygons of its layer / size whose bounds meet the edge's either
 // block it (door-type lists, skipped when an end has PFN_SKIP_DOOR_LISTS) or add the cost of going
@@ -1441,7 +1544,13 @@ bool pf_add_avoidance_nodes(pf_search_seg *s)
     }
     return s->cost != 0.0f;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_add_avoidance_nodes
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_graph_search cpp_pf_graph_search
+#endif
 // 0x49fa70  Confidence: likely (the local nodes' field stores are in a guessed order; `direct` is a
 // local that is only ever false). A* over the visibility graph of the size class, from a local start
 // node linked to the nodes it sees (PFN_FROM_START, up to 100) to a local goal reached through the
@@ -1541,6 +1650,16 @@ ai_path *pf_graph_search(const vector3 *from, int from_layer, vector3 *to, int t
     goal_entry.parent = NULL;
     goal_entry.num_links = 1;
     goal_entry.layer = (short)to_layer;
+#ifdef RUST_PATHFINDING
+    // The Rust builds only (docs/future/rust-port.md, 2026-12-12): Sum.exe never stores goal_entry.flags,
+    // goal_node.flags or goal_node.layer (0x49fdc0-0x49fe1c write the other fields only), and neither does this C++;
+    // they are read when goal_entry is expanded (PFN_FROM_GOAL) and by pf_add_avoidance_nodes (the layer compare, the
+    // PFN_SKIP_DOOR_LISTS test). Defined values for both sides: no flags, and a layer that matches none (so the
+    // zero-length goal_entry -> goal_node edge never gets an avoidance cost); the Rust counts the reads.
+    goal_entry.flags = 0;
+    goal_node.flags = 0;
+    goal_node.layer = -1;
+#endif
     start_node.num_links = 0;
     start_node.links = start_links;
     if (walk) {
@@ -1648,7 +1767,13 @@ ai_path *pf_graph_search(const vector3 *from, int from_layer, vector3 *to, int t
     ai_path_free(path);
     return NULL;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_graph_search
+#endif
 
+#ifdef RUST_PATHFINDING
+#define ai_path_find cpp_ai_path_find
+#endif
 // 0x4a01d0  Confidence: exact (profile label text). Searches, smooths without Precalc_vis_method and
 // stores each node's normalised x / z step from the previous position.
 ai_path *ai_path_find(const vector3 *from, int from_layer, vector3 *to, int to_layer, int size, float cost_bias)
@@ -1671,7 +1796,13 @@ ai_path *ai_path_find(const vector3 *from, int from_layer, vector3 *to, int to_l
     timer_get(1000);
     return path;
 }
+#ifdef RUST_PATHFINDING
+#undef ai_path_find
+#endif
 
+#ifdef RUST_PATHFINDING
+#define ai_path_alloc_node cpp_ai_path_alloc_node
+#endif
 // 0x4a02d0  Confidence: exact. The message is formatted but not shown (no DebugError in this build).
 ai_path *ai_path_alloc_node()
 {
@@ -1689,7 +1820,13 @@ ai_path *ai_path_alloc_node()
         ai_path_peak_used = ai_path_used;
     return n;
 }
+#ifdef RUST_PATHFINDING
+#undef ai_path_alloc_node
+#endif
 
+#ifdef RUST_PATHFINDING
+#define ai_path_node_create_b cpp_ai_path_node_create_b
+#endif
 // 0x4a0330  Confidence: exact (VC6 byte match) (the x / z distance vector, built in the dead pos argument's slot).
 ai_path *ai_path_node_create_b(vector3 pos, int layer, ai_path *next)
 {
@@ -1712,7 +1849,13 @@ ai_path *ai_path_node_create_b(vector3 pos, int layer, ai_path *next)
     }
     return n;
 }
+#ifdef RUST_PATHFINDING
+#undef ai_path_node_create_b
+#endif
 
+#ifdef RUST_PATHFINDING
+#define ai_path_node_create cpp_ai_path_node_create
+#endif
 // 0x4a03c0  Confidence: exact (VC6 byte match). Like ai_path_node_create_b from an x / z point; pos.y is not written
 // (it keeps the pool's stale value; NOTES.md).
 ai_path *ai_path_node_create(vector2 pos, int layer, ai_path *next)
@@ -1735,7 +1878,13 @@ ai_path *ai_path_node_create(vector2 pos, int layer, ai_path *next)
     }
     return n;
 }
+#ifdef RUST_PATHFINDING
+#undef ai_path_node_create
+#endif
 
+#ifdef RUST_PATHFINDING
+#define ai_path_free_node cpp_ai_path_free_node
+#endif
 // 0x4a0440  Confidence: exact.
 void ai_path_free_node(ai_path *node)
 {
@@ -1743,7 +1892,13 @@ void ai_path_free_node(ai_path *node)
     ai_path_free_list = node;
     ai_path_used--;
 }
+#ifdef RUST_PATHFINDING
+#undef ai_path_free_node
+#endif
 
+#ifdef RUST_PATHFINDING
+#define ai_path_pop_node cpp_ai_path_pop_node
+#endif
 // 0x4a0460  Confidence: exact.
 ai_path *ai_path_pop_node(ai_path *node)
 {
@@ -1755,7 +1910,13 @@ ai_path *ai_path_pop_node(ai_path *node)
     ai_path_free_node(node);
     return next;
 }
+#ifdef RUST_PATHFINDING
+#undef ai_path_pop_node
+#endif
 
+#ifdef RUST_PATHFINDING
+#define ai_path_free cpp_ai_path_free
+#endif
 // 0x4a0480  Confidence: exact.
 void ai_path_free(ai_path *path)
 {
@@ -1767,9 +1928,18 @@ void ai_path_free(ai_path *path)
         path = next;
     }
 }
+#ifdef RUST_PATHFINDING
+#undef ai_path_free
+#endif
 
+#ifdef RUST_PATHFINDING
+#define pf_node_index cpp_pf_node_index
+#endif
 // 0x4a04a0  Confidence: exact.
 int pf_node_index(const vector2 *node)
 {
     return node - pf_nodes;
 }
+#ifdef RUST_PATHFINDING
+#undef pf_node_index
+#endif
