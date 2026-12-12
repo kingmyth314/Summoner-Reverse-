@@ -93,7 +93,7 @@ which links with llvm-mingw's clang); the pilot uses that target, not `-gnu` (se
 the C++ side by side on every call and logs any difference. The C++ stays the reference, and nothing changes in any
 other build. A differential test compares the C++ and the Rust outside the game, on synthetic navigation meshes.
 Over 5 seeds of 100,000 random cases for each of the 24 functions (12 million comparisons) it found **0 differences**
-(Observed). The work took about 40 minutes of agent wall time, plus about 5 minutes per x64 build. Most of the effort
+(Observed). The work took about 40 minutes of agent wall time, builds included (a full x64 build takes about 1 min 40 s). Most of the effort
 went into **knowing the C++'s exact floating-point semantics**, not into writing Rust (details below). In-game: not
 run yet (the recipe is at the end).
 
@@ -236,7 +236,7 @@ The C++ was not unclear anywhere else. No decompilation error was found; the kno
   Most of it is per-function boilerplate (the check wrapper, the forwarder, two declarations), about 25 lines per
   function. The rest is reusable for the next module: the cargo step in link-build, the state save and compare, the
   difftest's scaffolding.
-- **Wall time:** about 40 minutes of agent time (13:04 to 13:45) for the port, the harness and the builds. About a quarter of it went
+- **Wall time:** about 40 minutes of agent time (13:04 to 13:44) for the port, the harness and the builds. About a quarter of it went
   into reading the C++'s float semantics in the assembly before writing the Rust, and about another quarter into the
   harness's three hangs. That is far below the assessment's rate of "one agent task plus a day of in-game checking
   per 3,000-5,000 lines" (Inferred: this unit is pure geometry with no handles, pools or ownership, the easy end of
