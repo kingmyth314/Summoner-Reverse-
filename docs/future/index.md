@@ -13,3 +13,4 @@ Work beyond the decompilation itself, each with its research, decisions and resu
 - [dgVoodoo 2](dgvoodoo.md): the Glide and Direct3D renderers on a modern PC.
 - [Tentacle Beast grab and throw](tentacle-grab.md): the attack the developers switched off, made to work.
 - [Interface scale](interface-scale.md): a smaller interface on large screens, and why a larger one is not possible.
+- [A Rust port?](rust-port.md): what moving the code to Rust would take (assessment, 2026-12-12), and the pilot it recommends.
