@@ -32,6 +32,9 @@ void exp_frame_begin()
 void exp_frame_end()
 {
     exp_display_frame();
+#ifdef RUST_PFGEOM_CHECK
+    rust_pfgeom_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif

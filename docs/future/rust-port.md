@@ -13,6 +13,8 @@ measurements below and from this project's own rates. In short: a Rust port is
 behavioural checks the project already has. A full port is months of agent rounds for a faithful result, and open-ended
 for the gameplay core. The sensible first step is a pilot on one self-contained module, to learn the real cost.
 
+**Update 2026-12-12:** the pilot ran. The pathfinding geometry unit is in Rust behind `--rust` / `--rust-check`, with 0 differences from the C++ in 12 million random comparisons; see [Pilot](#pilot-2026-12-12) (the in-game check is still to come).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -79,3 +81,197 @@ and record the real cost per module. The owner then decides with a number in han
 
 What the pilot needs that the project does not have yet: a Rust toolchain (rustup with the `x86_64-pc-windows-gnu`
 target, to link with llvm-mingw's objects); that is a download, so it is the owner's call.
+
+*2026-12-12:* the owner installed it (rustup, stable 1.100.1, default toolchain `stable-x86_64-pc-windows-gnullvm`,
+which links with llvm-mingw's clang); the pilot uses that target, not `-gnu` (see [Pilot](#pilot-2026-12-12)).
+
+## Pilot (2026-12-12)
+
+**Summary:** the owner approved the pilot on 2026-12-12. The pathfinding geometry unit
+(`src/decomp/game/unnamed_pfgeom_0x4a4ee0.cpp`: 24 functions, 811 lines) is written in Rust in `src/rust/pfgeom`. The
+64-bit player build links it with `tools/link-build.mjs ... --rust`, or with `--rust-check`, which runs the Rust and
+the C++ side by side on every call and logs any difference. The C++ stays the reference, and nothing changes in any
+other build. A differential test compares the C++ and the Rust outside the game, on synthetic navigation meshes.
+Over 5 seeds of 100,000 random cases for each of the 24 functions (12 million comparisons) it found **0 differences**
+(Observed). The work took about 40 minutes of agent wall time, plus about 5 minutes per x64 build. Most of the effort
+went into **knowing the C++'s exact floating-point semantics**, not into writing Rust (details below). In-game: not
+run yet (the recipe is at the end).
+
+### Design
+
+- **Crate** `src/rust/pfgeom`: a `staticlib`, edition 2021, no external crates, `no_std` with `panic = "abort"`.
+  It links with no extra Windows libraries: no `ws2_32`, `userenv`, `ntdll` or `bcrypt`, because there is no `std`.
+  Two pieces of glue are needed on stable Rust (Observed in the link):
+  - a `#[panic_handler]` that calls the C runtime's `abort`;
+  - an empty `rust_eh_personality`, because the precompiled `core` refers to it. The alternative, `-Zbuild-std`,
+    needs nightly.
+
+  The target is `x86_64-pc-windows-gnullvm`, which links with llvm-mingw's clang. The unit tests (`cargo test`) build
+  with `std`.
+- **Exports:** `rs_<name>`, `extern "C"`, one per C++ function. `vector2::from_xz` (a member) becomes
+  `rs_vector2_from_xz(this, v)`. `pf_trace_edge_crossings` takes its `vector3` by value in C++; the Rust takes a
+  pointer to the caller's copy.
+- **Globals and data stay C++'s.** The Rust declares them as `extern` statics under their plain names. This needs no
+  alias or accessor because MinGW uses the Itanium C++ ABI, which does not mangle variables of the global namespace
+  (Observed with `llvm-nm`: `seg2d_denom`, `pf_graphs`, `avoid_obstacles` ...).
+  - The one C++ function the Rust calls, `avoid_segment_hits_prim` (avoidance unit, not ported), goes through the
+    `extern "C"` shim `rs_cb_avoid_segment_hits_prim`. A mangled link name would tie the Rust to the spelling of the
+    C++ signature.
+  - The `#[repr(C)]` mirrors (`vector2`, `vector3`, `seg2d`, `pf_edge`, `pf_wall`, `rect2d`, `pf_cell`, `pf_bsp`,
+    `pf_grid_cell`, `pf_grid_row`, `pf_grid`, `pf_graph`, `avoid_obstacle`) carry compile-time size and offset
+    asserts. The same numbers are `static_assert`s under `_WIN64` in `include/engine/ai/pfgeom_rust.h`, so a layout
+    drift fails both builds.
+- **C++ side, only under `RUST_PFGEOM`:**
+  - The unit `#define`s each of its function names to `cpp_<name>` after its includes. The bodies are unchanged and
+    become the reference: they call each other as `cpp_*`. `from_xz`'s body becomes the free `cpp_vector2_from_xz`.
+  - `src/decomp/modern/rust_pfgeom.cpp` defines the public names. They forward to the Rust (`--rust`) or run both
+    (`--rust-check`).
+  - Without the define the unit's preprocessed text is unchanged (strict sweep: 0 lost, Observed). One trap: the
+    sweep finds a function by its `// 0xADDR` comment directly above the definition, so an `#ifdef` between the
+    two made the sweep lose `0x4a4ee0`. Moving the `#ifdef` above the comment fixed it.
+- **Check mode (`--rust-check`, `RUST_PFGEOM_CHECK`).** One call goes through these steps:
+  1. Save the globals the unit writes: `seg2d_denom`, `seg2d_cross`, `seg2d_param`, `pf_cur_size`, `pf_cur_layer`,
+     `pf_cur_graph`, `pf_grid_cell_count` and `pf_grid_cell_results[100]`.
+  2. Run the Rust with copies of the out-parameters, initialised from the caller's.
+  3. Keep the Rust's state, then put the saved state back.
+  4. Run the C++ on the real out-parameters and leave its state in place, so the game continues exactly as the C++
+     build would.
+  5. Compare the return value, the out-parameters and every saved global. Floats compare by bits, except that two
+     NaNs count as equal (see below).
+
+  A difference is logged to `experimental.log` as `rust pfgeom: <function> differs (#n of m calls): <fields> inputs
+  <hex>`: the first 10 per function, then every 1000th. The counters are logged every 5 s (from `exp_frame_end`) and
+  at exit: one total line plus 3 lines of `name differences/calls` for all 24 functions, zeros included. It needs
+  `[Debug] ExperimentalLog=1`.
+
+  What the check rests on (Observed in the code, 2026-12-12):
+  - The unit writes no other global and no navigation-mesh field. The task brief mentioned search ids, but this unit
+    has none: `pf_next_search_id` and the `pf_edge` stamps belong to `pathfinding.cpp`.
+  - `avoid_segment_hits_prim`, which both sides call, writes only its locals, so running it twice changes nothing.
+  - A caller that passed an out-parameter which is also one of its inputs would show a false difference, because
+    the Rust writes a copy. No caller in the source does that (Observed by grep).
+
+### The floating point: the C++ is not what it looks like
+
+The 64-bit build compiles with `-ffp-eval-method=double` (since 2026-10-26, to match the original's x87 code). Every
+float expression is evaluated in double and rounded to float only where C++ stores it: an assignment, a float
+parameter (the `vector2(float, float)` constructor, `float_min`), a cast, a return.
+
+The brief for this pilot assumed "SSE f32", and that would have been wrong. Reading the clang x64 assembly of the unit
+first showed it (Observed: `cvtps2pd` / `mulpd` / `subpd`, then `cvtpd2ps` at each store). So the Rust computes every
+expression of more than one operation in `f64`, and rounds with `as f32` exactly where the C++ does.
+
+Details found in the assembly (Observed):
+- **Single operations need no care.** One operation on two floats, rounded once to float, equals the f32 operation,
+  because f64 has more than 2 x 24 + 2 bits. Those are written in f32.
+- **Overload resolution follows the double type.** `floor(ex - (float)cx)` calls the double `floor` with the
+  unrounded double, while `floor(fx0)` (a float variable) calls `floorf`. The value is the same, but the argument is
+  not rounded to float first.
+- **`abs((int)(a - b))` in `seg2d_segment_intersect`'s collinear case is three things at once.**
+  - The conversion is `cvttsd2si` of the double difference, without rounding to float first.
+  - Out of range or NaN gives `INT_MIN`. Rust's `as i32` saturates instead.
+  - `abs(INT_MIN)` stays `INT_MIN`, and clang compares the two `abs` values unsigned (it assumes `abs` is
+    non-negative), so `INT_MIN` counts as 2^31.
+
+  The Rust copies all three: `cvtt`, `wrapping_abs`, `as u32`.
+- **clang folds some comparisons.** It compares `seg2d_denom > 0` on the unrounded double against half the smallest
+  denormal. That is the same result as comparing the stored float, so it needs no copying.
+- **No FMA on either side.** Rust never contracts, and the C++ build has no `-march` with FMA.
+- `vector2::normalize` (the vector unit) is part of `seg2d_point_near_middle`'s result. The Rust has its own copy:
+  `sqrt` of the double sum through SSE2's `sqrtsd`, because `core` has no `sqrt` without `std`.
+
+### Results so far
+
+**Differential test** (`node tools/pfgeom-difftest.mjs`, Observed 2026-12-12):
+
+| Run | What | Differences |
+|---|---|---|
+| seeds 1-5 | the Rust as committed: 100,000 cases x 24 functions per seed, 2.9 s each | **0** |
+| `--features naive_f32` | experiment: the "obvious" port, every expression in f32 | **509,195** in 16 of 24 functions (for example `pf_first_edge_crossing` 80,769, `segments_intersect_xz` 51,152, `pf_grid_cells_in_box` 164, `pf_layer_from_edges` 3) |
+| `--features naive_int` | experiment: Rust's saturating `as i32` and a signed `abs` compare | **6,994**: `seg2d_segment_intersect` 6 (collinear cases with coordinates beyond 2^31), `pf_grid_cells_in_box` 4,375, `pf_cells_in_box` 2,613 (NaN or -inf coordinates) |
+
+The two `naive_*` rows are **controlled experiments**, not bugs met while porting. The port as written had 0
+differences on its first complete run, because the assembly had been read first. The experiments measure what the
+test catches and where a less careful port would drift: float evaluation order in almost every multi-operation
+expression, and float-to-int conversion at the edges.
+
+The test's blind spots (Observed):
+- `pf_bsp_node_find`, `pf_bsp_find_cell` and `pf_point_is_navigable` showed 0 differences even under `naive_f32`.
+  Their single expression's rounding never moved a point across the 0.0001 / 0.003 bands on the random data, so the
+  test proves less for them.
+- In 131 of 2.4 million cases per seed, both sides gave NaN with different bits: in `seg2d_denom`, `seg2d_cross`,
+  `seg2d_param`, `out` and `t` / `u` of `segments_intersect_xz`, `seg2d_segment_intersect`, `seg2d_line_intersect`
+  and `seg2d_intersect_params`, on NaN inputs. An SSE operation returns its first NaN operand, and LLVM may swap the
+  operands of a commutative operation. The unit only compares those values, and every comparison with a NaN is
+  false whatever its bits, so they are counted but compared as equal (Inferred: no effect on the game).
+
+**Development findings (Observed):** besides the floating-point reading above, three of the harness's own bugs hung
+the first runs:
+- **Equal layers.** The random walls had `layer_a == layer_b`. With those, `pf_trace_edge_crossings` (and the loop
+  of `pf_straight_walk_clear`) **never ends**, in the C++ and the Rust alike: the crossing point computed from the
+  wall is the start point itself, still on the same side. Allowing equal layers again on 2026-12-12 gave 5,136
+  endless cases in 40,000; the test now replays the loop up to 1,000 steps first and would skip and count such
+  cases (0 since). Unknown: whether any level's `.pfg` has such a wall. If one did, the original would hang there
+  too.
+- **Wild values from the pool.** The value pool handed NaN and huge values to queries meant to be finite. For
+  example, `pf_grid_cells_along_segment` with a NaN start turns its step count `n` into about -2^31, and
+  `while (n--)` then runs about 4 billion times, writing past `pf_grid_cell_results[100]`. The C++ has no bound on
+  that array: more than 100 cells overflow into the next globals. The Rust keeps that (raw pointer writes), and the
+  test keeps its queries under 100 cells.
+
+The C++ was not unclear anywhere else. No decompilation error was found; the known game bugs stay as written: the
+`dx * dx + dx * dx` distance, and `b->b` reported for a shared end point.
+
+**Cost** (Observed 2026-12-12, one agent):
+
+| Item | Lines (code / total) |
+|---|---|
+| The C++ unit | 686 / 811 |
+| The Rust port (`lib.rs`, rustfmt style, including the layout mirrors and asserts) | 970 / 1,117 |
+| Rust unit tests (`tests.rs`, 13 hand-made cases) | 145 / 186 |
+| Glue: `modern/rust_pfgeom.cpp` (forwarders and the check mode), `pfgeom_rust.h`, the unit's rename block, `link-build.mjs`, `rust-pfgeom.mjs` | about 690 |
+| The differential test (`difftest.cpp`, `pfgeom-difftest.mjs`) | about 630 |
+
+- **Glue against port:** for this unit the glue and test code (about 1,450 lines) are 1.5 times the Rust itself.
+  Most of it is per-function boilerplate (the check wrapper, the forwarder, two declarations), about 25 lines per
+  function. The rest is reusable for the next module: the cargo step in link-build, the state save and compare, the
+  difftest's scaffolding.
+- **Wall time:** about 40 minutes of agent time (13:04 to 13:45) for the port, the harness and the builds. About a quarter of it went
+  into reading the C++'s float semantics in the assembly before writing the Rust, and about another quarter into the
+  harness's three hangs. That is far below the assessment's rate of "one agent task plus a day of in-game checking
+  per 3,000-5,000 lines" (Inferred: this unit is pure geometry with no handles, pools or ownership, the easy end of
+  the scale; the in-game check is still to come).
+
+### Builds (Observed 2026-12-12)
+
+- `--config experimental --compiler clang --arch x64` (no Rust): unresolved 0; multiply defined 0, and no `rs_`
+  symbol in its map. `modern/rust_pfgeom.cpp` compiles to nothing there.
+- The same with `--rust` and with `--rust-check`: unresolved 0; multiply defined 0.
+- `--config fixed` (VC6): unresolved 0; multiply defined 0.
+- Strict sweep: 0 lost (5,618).
+- `cargo test`: 13 passed, in both the debug and the release profile.
+
+### In-game recipe
+
+Not run by the agent that wrote this (the lead runs the game).
+
+1. Build: `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust-check`. This gives
+   `build/link-exp-clang-x64-rustcheck/Sum-exp-clang-x64-rustcheck.exe`. Copy it, with its `.addr`, `.fixes` and
+   `.map`, into the 64-bit test folder (the one with the FFmpeg DLLs).
+2. In that folder's `summonerfix.ini`, in the first `[Debug]` section, set `ExperimentalLog=1`. `TestSaves=1` is set by
+   the soak itself.
+3. Run `node tools/link-soak.mjs OUT --exe Sum-exp-clang-x64-rustcheck.exe` (48 levels, walking, summons and walls of
+   fire). Then run the door test of 2026-11-10 ([Roadmap](../roadmap.md): `03-carados.sav` door 15, `pt-34` door 0,
+   with `doors` / `dooropen`), with `SUMMONER_EXE=Sum-exp-clang-x64-rustcheck.exe`.
+4. In `experimental.log` (beside the exe), look for:
+   - `rust pfgeom: ... differs` lines: expected none;
+   - the `rust pfgeom: 5 s:` counter lines: every function the game uses should show calls and 0 differences.
+
+   The soak ends the exe with `taskkill`, so the `at exit` line does not appear. Read the last `5 s:` lines.
+5. Then play the same with `--rust` (`Sum-exp-clang-x64-rust.exe`, the Rust alone) and compare with the soak of the
+   normal player build. Expected: the same results. The save check (`tools/link-savecheck.mjs --exe ...`) is the
+   stricter comparison.
+
+If the check passes in game, the pilot's answer for the owner is this: a faithful port of a pure module is cheap
+when the semantics of the C++ build are read first, and the differential harness catches the drift a naive port
+makes. The open costs are the modules with handles, pools and ownership, and the two-tree upkeep described above.

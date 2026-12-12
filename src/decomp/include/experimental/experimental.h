@@ -36,6 +36,11 @@ void exp_frame_begin();
 void exp_frame_end();
 // level_load (0x438570), after level_load_files; ok is its result.
 void exp_level_loaded(bool ok);
+#ifdef RUST_PFGEOM_CHECK
+// modern/rust_pfgeom.cpp (the Rust pilot's check mode, link-build --rust-check): its counters every 5 s, from
+// exp_frame_end.
+void rust_pfgeom_frame();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

@@ -1,0 +1,53 @@
+// The Rust pilot's differential test (docs/future/rust-port.md, 2026-12-12): builds the Rust library
+// (src/rust/pfgeom), the C++ reference of the pathfinding geometry unit (game/unnamed_pfgeom_0x4a4ee0.cpp with
+// RUST_PFGEOM, so its functions are cpp_*), the vector unit (vector2::normalize) and src/rust/pfgeom/difftest/difftest.cpp
+// with the 64-bit player build's clang flags, links them and runs the comparison. No game files.
+//
+//   node tools/pfgeom-difftest.mjs [--cases N (100000)] [--seed S (1)] [--no-run] [--features naive_f32|naive_int]
+//
+// --features builds the Rust with an experiment feature of the crate (the "obvious" port's f32 arithmetic, or Rust's
+// saturating float-to-int conversions), to measure what the test catches; it rebuilds the library, so run a plain
+// build afterwards before linking the game.
+//
+// Needs CLANG_DIR (llvm-mingw) and cargo (rustup, target x86_64-pc-windows-gnullvm). Output: build/pfgeom-difftest.
+// Exit code: the test's (0 = no difference).
+import { mkdirSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { cargoBuildPfgeom } from "./rust-pfgeom.mjs";
+
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+const CLANG = process.env.CLANG_DIR;
+if (!CLANG || !existsSync(join(CLANG, "clang++.exe"))) { console.error("CLANG_DIR is not set (llvm-mingw's bin)"); process.exit(2); }
+
+const lib = cargoBuildPfgeom(repo, opt("--features", ""));
+const out = join(repo, "build", "pfgeom-difftest");
+mkdirSync(out, { recursive: true });
+const src = join(repo, "src", "decomp");
+// The float-relevant flags must be the 64-bit build's (tools/link-build.mjs, clangFlags for x64): -ffp-eval-method=double
+// and -O2 decide the C++ results the Rust has to match. The defines are the player build's plus RUST_PFGEOM.
+const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eval-method=double", "-fno-strict-aliasing",
+  "-fno-exceptions", "-fno-cxx-exceptions", "-fno-sized-deallocation", "-O2", "-std=c++14", "-w", "-D_MT", "-D_WIN32", "-DWIN32",
+  ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_PFGEOM"].map((d) => `-D${d}`),
+  "-I", join(src, "include"), "-I", join(src, "include", "vsdk")];
+const units = [join(src, "game", "unnamed_pfgeom_0x4a4ee0.cpp"), join(src, "vsdk", "unnamed_vector_0x523f30.cpp"),
+  join(repo, "src", "rust", "pfgeom", "difftest", "difftest.cpp")];
+const objs = [];
+for (const u of units) {
+  const obj = join(out, u.replace(/^.*[\\/]/, "").replace(/\.cpp$/, ".o"));
+  const r = spawnSync(join(CLANG, "clang++.exe"), [...flags, "-c", u, "-o", obj], { encoding: "latin1" });
+  if (r.status) { console.error(`compile failed: ${u}\n${r.stdout}${r.stderr}`); process.exit(1); }
+  objs.push(obj);
+}
+const exe = join(out, "pfgeom-difftest.exe");
+const l = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...objs, lib], { encoding: "latin1" });
+if (l.status) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
+console.log(`built ${exe}`);
+if (args.includes("--no-run")) process.exit(0);
+const t0 = Date.now();
+const r = spawnSync(exe, [opt("--cases", "100000"), opt("--seed", "1")], { stdio: "inherit" });
+console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+process.exit(r.status ?? 1);

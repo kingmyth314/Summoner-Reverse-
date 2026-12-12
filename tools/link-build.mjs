@@ -3,6 +3,7 @@
 // temporary libjpeg stub), linked against VC6's libraries into build/link/Sum-rebuilt.exe.
 //
 //   node tools/link-build.mjs [--config shipped|fixed|experimental] [--recompile] [--force] [--define NAME ...] [--out DIR]
+//                             [--compiler clang [--arch x64 [--rust | --rust-check]]]
 //
 // Objects are cached in DIR/obj and rebuilt when the source or a header it includes is newer (or with --recompile;
 // shader files need it). A build with other --define options than the last one (DIR/defines.txt) recompiles everything: a
@@ -13,6 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, readdirSy
 import { execFileSync, spawnSync } from "node:child_process";
 import { join, resolve, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cargoBuildPfgeom } from "./rust-pfgeom.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -51,9 +53,19 @@ if (useClang && (!CLANG || !existsSync(join(CLANG, "clang++.exe")))) {
 // exe runs without it.
 const x64 = opt("--arch", "x86") === "x64";
 if (x64 && !useClang) { console.error("--arch x64 needs --compiler clang"); process.exit(2); }
+// --rust / --rust-check (the Rust pilot, docs/future/rust-port.md, 2026-12-12; 64-bit clang only): the pathfinding
+// geometry unit (game/unnamed_pfgeom_0x4a4ee0.cpp) also comes from Rust (src/rust/pfgeom, built here with cargo into
+// build/rust-pfgeom). RUST_PFGEOM makes the unit's functions cpp_* and modern/rust_pfgeom.cpp forwards the public
+// names to the Rust; --rust-check (RUST_PFGEOM_CHECK as well) runs both on every call, returns the C++ result and logs
+// differences and per-function counters to experimental.log. Own output folders (<dir>-rust, <dir>-rustcheck) and exe
+// names, so the normal player build is untouched.
+const rustCheck = flag("--rust-check"), rust = rustCheck || flag("--rust");
+if (rust && !x64) { console.error("--rust / --rust-check need --compiler clang --arch x64 (the Rust pilot is 64-bit only)"); process.exit(2); }
+if (rust) defines.push("RUST_PFGEOM", ...(rustCheck ? ["RUST_PFGEOM_CHECK"] : []));
+const rustSuffix = rustCheck ? "-rustcheck" : rust ? "-rust" : "";
 // VULKAN_SDK: see the in-source host below (the Vulkan back end, L4).
 const vulkanSdk = x64 && process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h")) ? process.env.VULKAN_SDK : null;
-const exeName = config.name + (useClang ? "-clang" : "") + (x64 ? "-x64" : "");
+const exeName = config.name + (useClang ? "-clang" : "") + (x64 ? "-x64" : "") + rustSuffix;
 // VC6 is needed for every build but the 64-bit one, which uses llvm-mingw's headers and libraries only (so it builds
 // on a machine without VC6, such as CI; 2026-11-03).
 const VC = process.env.VC6_DIR || (x64 ? "" : undefined);
@@ -61,7 +73,7 @@ if (!x64 && (!VC || !existsSync(join(VC, "BIN", "CL.EXE")))) {
   console.error("VC6_DIR is not set, or has no BIN\\CL.EXE: set it to the VC98 folder of Visual C++ 6.0.");
   process.exit(2);
 }
-const out = resolve(opt("--out", join(repo, "build", config.dir + (useClang ? "-clang" : "") + (x64 ? "-x64" : ""))));
+const out = resolve(opt("--out", join(repo, "build", config.dir + (useClang ? "-clang" : "") + (x64 ? "-x64" : "") + rustSuffix)));
 const objDir = join(out, "obj");
 mkdirSync(objDir, { recursive: true });
 const src = join(repo, "src", "decomp");
@@ -276,6 +288,8 @@ if (!x64 && (!existsSync(join(stubDir, "EAX.lib")) || flag("--recompile"))) {
   run("CL.EXE", ["/nologo", "/LD", join(support, "eax.c"), "/link", "/NOENTRY", "/NODEFAULTLIB", "/DEF:eax.def", "/OUT:EAX.DLL"], stubDir);
 }
 
+// The Rust pilot's static library goes after the objects (cargo rebuilds it only when its sources changed).
+if (rust) { objs.push(cargoBuildPfgeom(repo)); console.log(`Rust: ${objs[objs.length - 1]}${rustCheck ? " (check mode)" : ""}`); }
 writeFileSync(join(out, "objs.rsp"), objs.map((o) => `"${o}"`).join("\r\n") + "\r\n");
 const libs = ["kernel32.lib", "user32.lib", "gdi32.lib", "winmm.lib", "advapi32.lib", "shell32.lib", "ole32.lib", "wsock32.lib",
   "ddraw.lib", "dsound.lib", "dinput.lib", "dxguid.lib", "opengl32.lib", "glu32.lib", "comdlg32.lib", "version.lib", "rasapi32.lib",

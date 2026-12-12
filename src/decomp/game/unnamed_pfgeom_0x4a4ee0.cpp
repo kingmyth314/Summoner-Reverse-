@@ -29,6 +29,37 @@
 #include "vsdk/os/profile.h"
 #include "vsdk/math/vector.h"
 
+// The Rust pilot (64-bit player build with tools/link-build.mjs --rust / --rust-check; engine/ai/pfgeom_rust.h,
+// docs/future/rust-port.md): the bodies below become the C++ reference cpp_<name>, calling each other as cpp_*, and
+// modern/rust_pfgeom.cpp defines the public names (forwarding to the Rust, or comparing both). Nothing changes
+// without RUST_PFGEOM.
+#ifdef RUST_PFGEOM
+#include "engine/ai/pfgeom_rust.h"
+#define float_lerp_range cpp_float_lerp_range
+#define pf_select_graph cpp_pf_select_graph
+#define seg2d_point_left_of cpp_seg2d_point_left_of
+#define pf_segment_hits_walls cpp_pf_segment_hits_walls
+#define pf_first_edge_crossing cpp_pf_first_edge_crossing
+#define pf_trace_edge_crossings cpp_pf_trace_edge_crossings
+#define segments_intersect_xz cpp_segments_intersect_xz
+#define pf_straight_walk_clear cpp_pf_straight_walk_clear
+#define seg2d_segment_intersect cpp_seg2d_segment_intersect
+#define seg2d_line_intersect cpp_seg2d_line_intersect
+#define pf_bsp_node_find cpp_pf_bsp_node_find
+#define pf_bsp_find_cell cpp_pf_bsp_find_cell
+#define pf_point_is_navigable cpp_pf_point_is_navigable
+#define grid_hash_bucket cpp_grid_hash_bucket
+#define grid_linear_index cpp_grid_linear_index
+#define pf_grid_hash_find cpp_pf_grid_hash_find
+#define seg2d_intersect_params cpp_seg2d_intersect_params
+#define pf_grid_cells_in_box cpp_pf_grid_cells_in_box
+#define pf_grid_cells_along_segment cpp_pf_grid_cells_along_segment
+#define pf_cells_along_segment cpp_pf_cells_along_segment
+#define pf_cells_in_box cpp_pf_cells_in_box
+#define seg2d_point_near_middle cpp_seg2d_point_near_middle
+#define pf_layer_from_edges cpp_pf_layer_from_edges
+#endif
+
 // ---- .bss (0x245f3a0-0x2460cbb), address order -----------------------------------------------------
 int pf_cell_pool_remaining;                   // 0x245f3a0
 float seg2d_denom;                            // 0x245f3a4
@@ -60,12 +91,21 @@ pf_edge *pf_edges;                            // 0x2460cb0
 pf_edge *pf_border_edges;                     // 0x2460cb4
 pf_wall *pf_walls;                            // 0x2460cb8
 
+#ifdef RUST_PFGEOM
+// The Rust pilot: vector2::from_xz's body (below) as a free function; modern/rust_pfgeom.cpp defines the member.
+void cpp_vector2_from_xz(vector2 *self, const vector3 *v)
+{
+    self->x = v->x;
+    self->y = v->z;
+}
+#else
 // 0x4a4ee0  Confidence: exact. COMDAT of the inline member (thiscall, ret 4).
 void vector2::from_xz(const vector3 *v)
 {
     x = v->x;
     y = v->z;
 }
+#endif
 
 // 0x4a4f00  Confidence: exact. Caller make_initial_edge_tree (pathfinding_visibility.cpp).
 float float_lerp_range(float x, float x0, float y0, float x1, float y1)

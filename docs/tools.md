@@ -381,6 +381,7 @@ experimental build also the `// EXPERIMENTAL_BUILD: <feature> <Key>` ones; Summo
 | `--writable-literals` | clang build only: merge `.rdata` into `.data`, so string literals are writable as in VC6's exe. Off by default since L2: a write into a literal then faults where it happens |
 | `--mix FILE` | 32-bit clang build only: the units listed in FILE (one per line, as in `vc6-matches.txt`) are compiled by clang, and every other unit links the VC6 object from the same configuration's VC6 build (`build/<folder>/obj`, which must be current). For bisecting a behaviour only the clang build shows, down to the unit; within a unit, `#pragma clang optimize off` around halves of the functions narrows it to one ([the NPC goal case](future/modern-port.md#the-clang-builds-extra-npc-goals-two-float-roundings-2026-10-25)). Use `--out` for a separate folder |
 | `--arch x64` | clang build only: the x86_64 build ([L3](future/modern-port.md#the-64-bit-spike-2026-10-25)), with llvm-mingw's 64-bit headers, C runtime and import libraries (none of VC6's), debug information (`-g`), float expressions evaluated in double as on the original's x87 (`-ffp-eval-method=double`, 2026-10-26), a stand-in for EAX (`src/link/x64_stubs.c`) and the Bink calls through FFmpeg (`src/decomp/modern/bink.cpp`; set `FFMPEG_DIR` to an FFmpeg shared build for its headers, and put its five DLLs beside the exe; without it movies are skipped; with `VULKAN_SDK` set it also builds the Vulkan renderer and compiles `src/decomp/modern/shaders` with the SDK's `glslc`, selected by `[Display] Renderer=Vulkan`: [Vulkan renderer](future/vulkan-renderer.md#build)). Output: `build/<folder>-clang-x64`, `<exe>-clang-x64.exe` and its `.addr` (joined through demangled qualified names, rows against the base 0x400000; for the in-source agent mode). The game's OpenGL renderer, or Vulkan as above. Linked at 0x400000 without large-address awareness, so every address stays below 2 GB (the 4-byte `PTR32` fields of the relocated file formats rely on it). Runs without SummonerFix through the in-source host ([L3b](future/modern-port.md#l3b-the-in-source-host-2026-10-25)), so `tools/agent.mjs` and the check tools drive it as they drive the 32-bit builds |
+| `--rust` / `--rust-check` | 64-bit clang build only (2026-12-12, the [Rust pilot](future/rust-port.md#pilot-2026-12-12)): the pathfinding geometry unit also comes from Rust. The tool runs `cargo build --release --target x86_64-pc-windows-gnullvm` in `src/rust/pfgeom` (target folder `build/rust-pfgeom`, through `tools/rust-pfgeom.mjs`; a clear error when cargo is missing) and links `libpfgeom.a`. It defines `RUST_PFGEOM`: the unit's functions become `cpp_*`, and `src/decomp/modern/rust_pfgeom.cpp` forwards the public names to the Rust. `--rust-check` also defines `RUST_PFGEOM_CHECK`: every call runs both, returns the C++ result, and logs differences and per-function counters to `experimental.log` (`[Debug] ExperimentalLog=1`). Output: `build/<folder>-clang-x64-rust` / `-rustcheck`, `<exe>-clang-x64-rust.exe` / `-rustcheck.exe`; the normal player build is untouched |
 | (clang builds) | also compile `src/decomp/modern/*.cpp`, the in-source host: settings, the output window, agent mode. It stays off while SummonerFix is loaded |
 | `--force` | link with unresolved symbols (`/FORCE:UNRESOLVED`), to list what is missing |
 | `--recompile` | compile every unit again (objects are cached in `build/link/obj` by date; until 2026-11-03 a header change needed this, now a unit counts with every header it includes, directly or through other headers, found next to the including file or in the decomp include folders; the FSR shader headers still need it; **Observed** 2026-11-03: touching `new_buysell.h` recompiled exactly the 7 units that include it) |
@@ -429,6 +430,40 @@ asks about the new exe); the clang builds answer it from `summonerfix.ini` thems
 
 The hybrid cannot see data errors in byte-matching functions (they use Sum.exe's own data there) or globals that
 the code uses as one record but the source declares apart (D9813); the standalone exe shows both.
+
+## `tools/pfgeom-difftest.mjs` and `tools/rust-pfgeom.mjs` (the Rust pilot)
+
+Added 2026-12-12 ([Rust pilot](future/rust-port.md#pilot-2026-12-12)).
+
+`node tools/pfgeom-difftest.mjs [--cases N] [--seed S] [--no-run] [--features naive_f32|naive_int]` is the
+differential test of the Rust port of the pathfinding geometry unit. It needs no game files. It builds:
+- the Rust library;
+- the C++ unit with `RUST_PFGEOM` (so its functions are `cpp_*`);
+- the vector unit (for `vector2::normalize`);
+- `src/rust/pfgeom/difftest/difftest.cpp`.
+
+It compiles them with the 64-bit build's float flags (`-ffp-eval-method=double -O2`) into
+`build/pfgeom-difftest/pfgeom-difftest.exe` and runs it.
+
+The test builds a new synthetic navigation mesh every 2,000 cases: nodes, edges, transition walls, cells, BSP trees,
+hashed grids and obstacles. It then compares the C++ and the Rust on N random queries per function (default 100,000)
+for all 24 functions:
+- return values, out-parameters and every global the unit writes;
+- floats by bits, two NaNs as equal (counted and listed per function).
+
+It prints a table per function, the first 5 differences with their inputs in hex, and some coverage counts (the
+result codes of `seg2d_segment_intersect`, for example). Exit code 0 means no difference.
+
+`--features` builds the crate with an experiment feature, to measure what the test catches. Never use them for the
+game: run a plain build before linking the exe.
+- `naive_f32`: f32 arithmetic everywhere.
+- `naive_int`: Rust's saturating float-to-int conversions.
+
+**Observed** 2026-12-12: seeds 1-5, 0 differences, 2.9 s each; `naive_f32` 509,195 differences, `naive_int` 6,994.
+`cargo test` in `src/rust/pfgeom` runs the 13 hand-made unit tests.
+
+`tools/rust-pfgeom.mjs` is the shared cargo step that link-build (`--rust`) and the difftest use. It finds `cargo` on
+PATH or in `%USERPROFILE%\.cargo\bin`, builds into `build/rust-pfgeom`, and returns the library's path.
 
 ## `tools/hybrid-build.mjs` (the hybrid game)
 
