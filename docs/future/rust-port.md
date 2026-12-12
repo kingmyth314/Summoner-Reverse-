@@ -187,7 +187,7 @@ Details found in the assembly (Observed):
 | Run | What | Differences |
 |---|---|---|
 | seeds 1-5 | the Rust as committed: 100,000 cases x 24 functions per seed, 2.9 s each | **0** |
-| `--features naive_f32` | experiment: the "obvious" port, every expression in f32 | **509,195** in 16 of 24 functions (for example `pf_first_edge_crossing` 80,769, `segments_intersect_xz` 51,152, `pf_grid_cells_in_box` 164, `pf_layer_from_edges` 3) |
+| `--features naive_f32` | experiment: the "obvious" port, every expression in f32 | **509,195** in 16 of 24 functions (for example `pf_first_edge_crossing` 80,649, `segments_intersect_xz` 51,106, `pf_grid_cells_in_box` 131, `pf_layer_from_edges` 5) |
 | `--features naive_int` | experiment: Rust's saturating `as i32` and a signed `abs` compare | **6,994**: `seg2d_segment_intersect` 6 (collinear cases with coordinates beyond 2^31), `pf_grid_cells_in_box` 4,375, `pf_cells_in_box` 2,613 (NaN or -inf coordinates) |
 
 The two `naive_*` rows are **controlled experiments**, not bugs met while porting. The port as written had 0
@@ -205,15 +205,16 @@ The test's blind spots (Observed):
   operands of a commutative operation. The unit only compares those values, and every comparison with a NaN is
   false whatever its bits, so they are counted but compared as equal (Inferred: no effect on the game).
 
-**Development findings (Observed):** besides the floating-point reading above, three of the harness's own bugs hung
-the first runs:
-- **Equal layers.** The random walls had `layer_a == layer_b`. With those, `pf_trace_edge_crossings` (and the loop
+**Development findings:** besides the floating-point reading above, the harness's own bugs hung the first three runs
+(Observed). Two causes were found; the second hang, in `pf_trace_edge_crossings` right after the first fix, was not
+traced separately, and is probably one of the two (Inferred):
+- **Equal layers** (Observed). The random walls had `layer_a == layer_b`. With those, `pf_trace_edge_crossings` (and the loop
   of `pf_straight_walk_clear`) **never ends**, in the C++ and the Rust alike: the crossing point computed from the
   wall is the start point itself, still on the same side. Allowing equal layers again on 2026-12-12 gave 5,136
   endless cases in 40,000; the test now replays the loop up to 1,000 steps first and would skip and count such
   cases (0 since). Unknown: whether any level's `.pfg` has such a wall. If one did, the original would hang there
   too.
-- **Wild values from the pool.** The value pool handed NaN and huge values to queries meant to be finite. For
+- **Wild values from the pool** (Observed). The value pool handed NaN and huge values to queries meant to be finite. For
   example, `pf_grid_cells_along_segment` with a NaN start turns its step count `n` into about -2^31, and
   `while (n--)` then runs about 4 billion times, writing past `pf_grid_cell_results[100]`. The C++ has no bound on
   that array: more than 100 cells overflow into the next globals. The Rust keeps that (raw pointer writes), and the
@@ -250,12 +251,18 @@ The C++ was not unclear anywhere else. No decompilation error was found; the kno
 - `--config fixed` (VC6): unresolved 0; multiply defined 0.
 - Strict sweep: 0 lost (5,618).
 - `cargo test`: 13 passed, in both the debug and the release profile.
+- The check mode itself, outside the game (`node tools/pfgeom-difftest.mjs --check-wrapper`: `modern/rust_pfgeom.cpp`
+  with `RUST_PFGEOM_CHECK` and a printing `exp_log`, 149 calls of four functions). With the plain library it logged
+  0 differences. With `--features naive_f32` it logged 111 differences in 149 calls: 31 `differs` lines (10 per
+  function, then the rate limit), the 3 per-function lines at exit, and every call still returned the C++ result.
 
 ### In-game recipe
 
 Not run by the agent that wrote this (the lead runs the game).
 
-1. Build: `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust-check`. This gives
+1. Build in the main checkout: `node tools/link-build.mjs --config experimental --compiler clang --arch x64
+   --rust-check`. The main checkout is needed because it has `build/hybrid-all/hybrid-addrs.txt`: without that file
+   no `.addr` is written, and agent mode needs it (the pilot's worktree had none). This gives
    `build/link-exp-clang-x64-rustcheck/Sum-exp-clang-x64-rustcheck.exe`. Copy it, with its `.addr`, `.fixes` and
    `.map`, into the 64-bit test folder (the one with the FFmpeg DLLs).
 2. In that folder's `summonerfix.ini`, in the first `[Debug]` section, set `ExperimentalLog=1`. `TestSaves=1` is set by
@@ -268,6 +275,8 @@ Not run by the agent that wrote this (the lead runs the game).
    - the `rust pfgeom: 5 s:` counter lines: every function the game uses should show calls and 0 differences.
 
    The soak ends the exe with `taskkill`, so the `at exit` line does not appear. Read the last `5 s:` lines.
+   `experimental.log` appends, and the counters start again at 0 at each start of the exe (the soak restarts it after
+   a crash), so empty the log first, and read the last `5 s:` block before each `check mode` start line.
 5. Then play the same with `--rust` (`Sum-exp-clang-x64-rust.exe`, the Rust alone) and compare with the soak of the
    normal player build. Expected: the same results. The save check (`tools/link-savecheck.mjs --exe ...`) is the
    stricter comparison.

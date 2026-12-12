@@ -459,7 +459,14 @@ game: run a plain build before linking the exe.
 - `naive_f32`: f32 arithmetic everywhere.
 - `naive_int`: Rust's saturating float-to-int conversions.
 
+`--check-wrapper` builds and runs the game's check mode instead: `src/decomp/modern/rust_pfgeom.cpp` with
+`RUST_PFGEOM_CHECK`, driven by `src/rust/pfgeom/difftest/checktest.cpp`, with an `exp_log` that prints. With the
+plain library it must log no difference. With `--features naive_f32` it must log differences and still return the
+C++ results.
+
 **Observed** 2026-12-12: seeds 1-5, 0 differences, 2.9 s each; `naive_f32` 509,195 differences, `naive_int` 6,994.
+`--check-wrapper`: 0 differences in 149 calls (plain); 111 in 149, 31 logged lines and every call returning the C++
+result (`naive_f32`).
 `cargo test` in `src/rust/pfgeom` runs the 13 hand-made unit tests.
 
 `tools/rust-pfgeom.mjs` is the shared cargo step that link-build (`--rust`) and the difftest use. It finds `cargo` on
