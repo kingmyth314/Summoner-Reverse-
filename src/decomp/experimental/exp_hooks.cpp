@@ -35,6 +35,9 @@ void exp_frame_end()
 #ifdef RUST_PFGEOM_CHECK
     rust_pfgeom_frame();
 #endif
+#ifdef RUST_PATHFINDING
+    rust_pathfinding_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -43,6 +46,10 @@ void exp_frame_end()
 void exp_level_loaded(bool ok)
 {
     exp_log("level loaded: %d", ok ? 1 : 0);
+#ifdef RUST_PATHFINDING
+    if (ok)
+        rust_pathfinding_level_loaded();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);
 #endif

@@ -1,0 +1,30 @@
+[package]
+name = "pathfinding"
+version = "0.2.0"
+edition = "2021"
+publish = false
+description = "Summoner's pathfinding in Rust behind a C ABI: the geometry unit (the pilot) and the search unit (docs/future/rust-port.md)"
+
+[lib]
+crate-type = ["staticlib"]
+doctest = false
+path = "src/lib.rs"
+
+[features]
+default = ["search"]
+# The second module (game/pathfinding.cpp). Off only for the pilot's differential test (tools/pfgeom-difftest.mjs),
+# which does not link the C++ globals and shims the search refers to.
+search = []
+# Experiments only (tools/pfgeom-difftest.mjs --features ...): the "obvious" port's arithmetic in the geometry unit,
+# to measure what the differential test catches. Never for the game.
+naive_f32 = []
+naive_int = []
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+debug = 1
+codegen-units = 1
+
+[profile.dev]
+panic = "abort"

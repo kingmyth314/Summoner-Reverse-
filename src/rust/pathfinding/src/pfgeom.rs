@@ -19,30 +19,15 @@
 //! unit (MinGW uses the Itanium C++ ABI, which does not mangle variables of the global namespace, so the C++ names
 //! are the link names). The structs are `#[repr(C)]` mirrors of the 64-bit layout, checked at compile time here and
 //! in src/decomp/include/engine/ai/pfgeom_rust.h.
+//!
+//! 2026-12-12: this file was the crate root of src/rust/pfgeom until the second module (the pathfinding search,
+//! `search.rs`) joined it; the crate is now src/rust/pathfinding and the crate-level glue (no_std, the panic
+//! handler) is in lib.rs. Nothing in this module changed.
 
-#![cfg_attr(not(test), no_std)]
 #![allow(non_upper_case_globals, non_camel_case_types, clippy::missing_safety_doc)]
 
 use core::mem::{offset_of, size_of};
 use core::ptr::{self, addr_of, addr_of_mut, null_mut};
-
-#[cfg(not(test))]
-#[panic_handler]
-fn panic(_: &core::panic::PanicInfo) -> ! {
-    // Nothing in this crate panics on its own (no bounds-checked indexing, no unwrap); an integer division by zero
-    // or i32::MIN % -1 in grid_hash_bucket would, where the C++ raises the CPU's divide fault. Both end the game.
-    extern "C" {
-        fn abort() -> !;
-    }
-    unsafe { abort() }
-}
-
-/// The precompiled core of the stable toolchain is built for unwinding and its unwind tables name this personality
-/// routine; with panic = "abort" nothing unwinds, so it is never called. (A no_std staticlib on stable Rust needs it
-/// to link; the alternative, -Zbuild-std, needs nightly.)
-#[cfg(not(test))]
-#[no_mangle]
-pub extern "C" fn rust_eh_personality() {}
 
 // ---- The C++ layouts (64-bit) -----------------------------------------------------------------------------------
 
@@ -334,7 +319,7 @@ pub fn ceil_i32(x: impl Into<f64>) -> i32 {
 
 /// C's sqrt (double), through SSE2's sqrtsd (core has no sqrt in no_std).
 #[inline(always)]
-fn sqrt_f64(x: f64) -> f64 {
+pub(crate) fn sqrt_f64(x: f64) -> f64 {
     #[cfg(target_arch = "x86_64")]
     {
         use core::arch::x86_64::{_mm_cvtsd_f64, _mm_set_sd, _mm_sqrt_pd};
@@ -351,7 +336,7 @@ fn sqrt_f64(x: f64) -> f64 {
 
 /// float_min / float_max of vector.h (inline): `a < b ? a : b`, so a NaN in either gives b.
 #[inline(always)]
-fn float_min(a: f32, b: f32) -> f32 {
+pub(crate) fn float_min(a: f32, b: f32) -> f32 {
     if a < b {
         a
     } else {
@@ -359,7 +344,7 @@ fn float_min(a: f32, b: f32) -> f32 {
     }
 }
 #[inline(always)]
-fn float_max(a: f32, b: f32) -> f32 {
+pub(crate) fn float_max(a: f32, b: f32) -> f32 {
     if a > b {
         a
     } else {
@@ -368,12 +353,12 @@ fn float_max(a: f32, b: f32) -> f32 {
 }
 
 /// vector2::len of the vector unit: (float)sqrt(x * x + y * y), the sum in double.
-fn vector2_len(v: &vector2) -> f32 {
+pub(crate) fn vector2_len(v: &vector2) -> f32 {
     sqrt_f64((w(v.x) * w(v.x) + w(v.y) * w(v.y)) as f64) as f32
 }
 
 /// vector2::normalize of the vector unit (vsdk/unnamed_vector_0x523f30.cpp): returns the length; (1, 0) at 0.
-fn vector2_normalize(v: &mut vector2) -> f32 {
+pub(crate) fn vector2_normalize(v: &mut vector2) -> f32 {
     let l = vector2_len(v);
     if l == 0.0 {
         v.x = 1.0;
@@ -386,7 +371,7 @@ fn vector2_normalize(v: &mut vector2) -> f32 {
 }
 
 #[inline(always)]
-unsafe fn graph_at(size: i32, layer: i32) -> *mut pf_graph {
+pub(crate) unsafe fn graph_at(size: i32, layer: i32) -> *mut pf_graph {
     // &pf_graphs[size][layer] without a bounds check, as the C++ (64-bit index arithmetic on sign-extended ints).
     (addr_of_mut!(pf_graphs) as *mut pf_graph).wrapping_offset(size as isize * PF_MAX_LAYERS as isize + layer as isize)
 }

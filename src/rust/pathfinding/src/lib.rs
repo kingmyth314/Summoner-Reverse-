@@ -1,0 +1,37 @@
+//! The Rust port of Summoner's pathfinding (docs/future/rust-port.md), for the 64-bit player build only:
+//! - `pfgeom`: the pathfinding geometry unit (game/unnamed_pfgeom_0x4a4ee0.cpp), the pilot (2026-12-12);
+//! - `search`: the runtime part of the pathfinding unit (game/pathfinding.cpp: the sweeps and the slide, the
+//!   visibility marking, the A* search, the path smoothing and the path-node pool), the second module (2026-12-12).
+//!
+//! One static library (`libpathfinding.a`), so the game links one copy of `core` and one panic handler, and the
+//! search calls the geometry functions as plain Rust calls. The C++ stays the reference for both: `tools/link-build.mjs
+//! --rust` links this library and forwards the C++ names to it, `--rust-check` runs both sides and compares. Until
+//! 2026-12-12 (the pilot) the crate was src/rust/pfgeom with the geometry unit as its root.
+//!
+//! The feature `search` (on by default) builds the second module. The pilot's differential test
+//! (tools/pfgeom-difftest.mjs) builds without it, because the search refers to C++ globals and shims that test does
+//! not link.
+
+#![cfg_attr(not(test), no_std)]
+
+pub mod pfgeom;
+#[cfg(feature = "search")]
+pub mod search;
+
+#[cfg(not(test))]
+#[panic_handler]
+fn panic(_: &core::panic::PanicInfo) -> ! {
+    // Nothing in this crate panics on its own (no bounds-checked indexing, no unwrap); an integer division by zero
+    // or i32::MIN % -1 in grid_hash_bucket would, where the C++ raises the CPU's divide fault. Both end the game.
+    extern "C" {
+        fn abort() -> !;
+    }
+    unsafe { abort() }
+}
+
+/// The precompiled core of the stable toolchain is built for unwinding and its unwind tables name this personality
+/// routine; with panic = "abort" nothing unwinds, so it is never called. (A no_std staticlib on stable Rust needs it
+/// to link; the alternative, -Zbuild-std, needs nightly.)
+#[cfg(not(test))]
+#[no_mangle]
+pub extern "C" fn rust_eh_personality() {}

@@ -1,5 +1,6 @@
 // engine/ai/pfgeom_rust.h - the Rust pilot (docs/future/rust-port.md, 2026-12-12): the pathfinding geometry unit
-// (game/unnamed_pfgeom_0x4a4ee0.cpp) also written in Rust (src/rust/pfgeom), for the 64-bit player build only.
+// (game/unnamed_pfgeom_0x4a4ee0.cpp) also written in Rust (src/rust/pathfinding, module pfgeom; the crate was src/rust/pfgeom until
+// the second module, 2026-12-12), for the 64-bit player build only.
 // Not original source. Used only with RUST_PFGEOM (tools/link-build.mjs --rust / --rust-check, clang x64).
 //
 // With RUST_PFGEOM the unit's 24 functions keep their bodies under a cpp_ prefix (the unit #defines each name to
@@ -19,7 +20,7 @@
 #include "engine/ai/pathfinding.h"
 #include "engine/ai/unnamed_avoidance_0x4a6710.h"
 
-// The 64-bit layouts the Rust mirrors assume (src/rust/pfgeom/src/lib.rs has the same numbers): a drift fails both.
+// The 64-bit layouts the Rust mirrors assume (src/rust/pathfinding/src/pfgeom.rs has the same numbers): a drift fails both.
 #ifdef _WIN64
 // pf_edge and pf_wall derive from seg2d, so they are not standard-layout and offsetof warns; the layout is still the
 // plain one (base first), which is what the asserts pin down.
@@ -74,7 +75,7 @@ int  cpp_pf_cells_in_box(int layer, int size, const vector2 *pt, float half);
 int  cpp_seg2d_point_near_middle(const vector2 *pt, const seg2d *s, float dist);
 int  cpp_pf_layer_from_edges(int layer_a, int layer_b, const vector3 *pos);
 
-// The Rust exports (src/rust/pfgeom/src/lib.rs).
+// The Rust exports (src/rust/pathfinding/src/pfgeom.rs).
 extern "C" {
 void rs_vector2_from_xz(vector2 *self, const vector3 *v);
 float rs_float_lerp_range(float x, float x0, float y0, float x1, float y1);
