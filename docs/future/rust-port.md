@@ -15,7 +15,9 @@ for the gameplay core. The sensible first step is a pilot on one self-contained 
 
 **Update 2026-12-12:** the pilot ran. The pathfinding geometry unit is in Rust behind `--rust` / `--rust-check`, with 0 differences from the C++ in 12 million random comparisons; see [Pilot](#pilot-2026-12-12). The same day it ran in the game: 0 differences in about 12 million calls in play, and the Rust-only build plays the 48-level soak as the C++ one does ([In the game](#in-the-game-observed-2026-12-12)).
 Later the same day the second module, the runtime part of `pathfinding.cpp` (24 functions), followed, with 0
-differences outside the game; it has not run in the game yet ([Second module](#second-module-pathfindingcpp-2026-12-12)).
+differences outside the game. In the game the same evening: 0 differences in about 1 million compared searches (13
+million calls), and the Rust-only build plays the 48-level soak as the others do ([Second module in the
+game](#second-module-in-the-game-observed-2026-12-12)).
 
 ## The size (Observed, 2026-12-12)
 
@@ -326,7 +328,7 @@ not comments or blank lines), into the module `search` of the crate, now `src/ru
 `--rust-check` now mean both modules. Outside the game, the C++ and the Rust were compared on random calls on synthetic worlds (the largest
 run: 1,953,012 calls on each side) and on a recording replayed with relocated pointers: **0 differences** (Observed). The f32
 "naive" port of the same code gives 2,327 differences in 40,727 compared calls, so the test does catch drift. The
-module has not run in the game yet: the recipe is [below](#in-game-recipe-second-module). It took one agent about
+module ran in the game the same evening with 0 differences ([below](#second-module-in-the-game-observed-2026-12-12)). It took one agent about
 55 minutes from the brief (started 16:35-16:42) to the docs, builds and checks included (Observed from the clock).
 
 ### What was ported, and what stays C++
@@ -460,6 +462,36 @@ Not run by the agent that wrote this.
 5. With the recording: `node tools/pathfinding-replay.mjs replay <test folder>/rust_pathfinding.rec`, expected 0
    differences and 0 mismatches. Do not commit the `.rec` file: it holds level data.
 6. Then `--rust` alone through the soak, compared with the player build.
+
+### Second module in the game (Observed, 2026-12-12)
+
+Run by the lead with the recipe above, in the 64-bit test folder, `--rust-check` and `--rust` builds of main with
+this work merged.
+
+| Run | Build | Result |
+|---|---|---|
+| Walking (the pilot's script: Lenele pt-34, the Catacombs, the Khosani laboratory), with `RustRecord=1` | `--rust-check` | **0 differences in 270,147 compared calls** (2,941,851 calls on each side); 22 of 24 functions called (not `pf_find_cell_crossing`, `pf_node_index`); 219 goal-field uninitialised reads |
+| Replay of that recording (34 MB, 265,484 calls, 115,861 pointers relocated) | `pathfinding-replay.mjs replay` | **Rust against C++: 0 differences**; but 120 C++ results (all `pf_find_nearest_navigable_point`) differ from the result the game recorded |
+| Door test (03-carados, door 15, `PRECLOSE=2500`) | `--rust-check` | the companions stop 4.06 and 4.13 units short, as in the pilot's run and the C++ (4.07 / 4.10); **0 differences in 69,157 compared calls** (1,103,659 calls) |
+| 48-level soak | `--rust-check` | 45 of 48; the 3 failures (IonaExt, LPalaceInt, tancredhouse) are those of every build, the original included; **0 differences in 684,257 compared calls** (about 9.1 million calls); every function but `pf_door_index_is_open` called at least once here, and that one in the walking run |
+| 48-level soak | `--rust` | the same 45 of 48 and the same 3 failures; about 11.1 million Rust calls |
+
+So between the walking run and the soak all 24 ported functions ran in the game and agreed with the C++.
+
+Open items:
+- **The 120 replay mismatches.** The Rust and the C++ agree in the replay, so this is not a port difference: the
+  recording does not capture everything `pf_find_nearest_navigable_point` reads in the game. Cause Unknown (a
+  candidate, Inferred: state written between the call and its record, or memory outside the recorded regions). Until
+  it is found, a replay is a test of Rust against C++, not of either against the game.
+- **One silent exit.** The first start of the check build closed during the load of the save, with nothing in either
+  log; the same load then worked every time (about 100 loads over the two soaks). Cause Unknown; it was not seen again.
+- **The frame rate says nothing here.** Mean lowest fps over the 45 levels: 110.5 (check) and 112.4 (Rust only),
+  against 112.5 and 111.8 in the pilot's runs. These are single runs whose fights do not play out the same twice: the
+  same build and the same save gave two different fights on 2026-12-12 (the Undead Rider save, sampled every 2.5 s for
+  a minute: in one run Flece fell after about 13 s and Rosalind after about 34; in the other all three stood after a
+  minute). The random seed is the clock (`os_seed_random(-1)` in `summoner.cpp`), the game advances by real frame
+  time, and agent commands are timed by the wall clock. Comparing builds through whole runs needs a repeatable mode
+  first (a fixed seed, a fixed time step, frame-numbered commands, a per-frame state record); not built yet.
 
 ### Cost so far
 
