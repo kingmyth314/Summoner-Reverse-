@@ -38,7 +38,9 @@ function setIni(section, key, value) {
 
 function running() {
   try {
-    return execFileSync("tasklist", ["/FI", `IMAGENAME eq ${exe}`, "/NH"], { encoding: "utf8" }).toLowerCase().includes(exe.toLowerCase());
+    // tasklist's table cuts image names to 25 characters (Sum-exp-clang-x64-rustcheck.exe shows as
+    // "Sum-exp-clang-x64-rustche"), so compare that much; the filter itself matches the full name.
+    return execFileSync("tasklist", ["/FI", `IMAGENAME eq ${exe}`, "/NH"], { encoding: "utf8" }).toLowerCase().includes(exe.toLowerCase().slice(0, 25));
   } catch {
     return false;
   }
