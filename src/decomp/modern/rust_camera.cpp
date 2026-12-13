@@ -32,9 +32,11 @@
 //   trace-only: the C++ runs alone.
 // - start_sequence while a blend runs would delete the blend before sampling the new shot: trace-only (C++ alone).
 // - Calls out that run on both sides and write nothing outside the snapshot: the timers (the camera's own), the fog
-//   presets (fog distances, in the snapshot), lobj_raycast_draw_lists (writes only the caller's ray and hit),
+//   presets (fog distances, in the snapshot), lobj_raycast_draw_lists (writes the caller's ray, hit, index and stage
+//   byte; Inferred for the geometry tests below lobj_raycast, which were not read line by line),
 //   enemy_near_leader's character reads, the matrix and vector members, the blend's advance (its own fields, in the
-//   snapshot). No rand call is reachable from the camera (Observed: the call graph of the unit and the callees above),
+//   snapshot). No rand call is reachable from the camera (Observed by grep of the callees' units for rand / frand /
+//   SetRandomTimeout; src/rust/notes/camera.md lists them),
 //   so the CRT rand state is not saved; repro.cpp keeps it static and thread-local, so it could not be read here
 //   without a shared accessor.
 // - camera::frame's two statics: the C++ body has its own (function-local, no linkable name); the Rust uses

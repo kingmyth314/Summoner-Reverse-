@@ -115,7 +115,7 @@ int lobj_raycast_draw_lists(lobj_ray *ray, lobj_hit *hit, int *index, bool *bloc
         hit->num_hits = 1;
         hit->face = (int)(fabsf(ray->start.x * 7.0f + ray->dir.z)) % 40 + *index;
         (*index)++;
-        *blocked = true;
+        *(char *)blocked = (char)(1 + (*index & 1));   // the stage byte: 1 or 2, as the real one writes
     }
     return hit->num_hits;
 }

@@ -203,14 +203,14 @@ extern "C" {
     static mut camera_occluders: [i32; 32];
     static mut camera_num_occluders: i32;
     static mut camera_occluders_unk: i32;
-    static camera_zoom_max: f32;
-    static camera_eye_offset_speed: f32;
-    static mlook_sensitivity: f32;
-    static reported_frametime: f32;
-    static cur_level_index: i32;
+    static mut camera_zoom_max: f32;
+    static mut camera_eye_offset_speed: f32;
+    static mut mlook_sensitivity: f32;
+    static mut reported_frametime: f32;
+    static mut cur_level_index: i32;
     static mut game_flags: i32;
-    static Ai_paused: u8;
-    static cur_character: *mut c_void;
+    static mut Ai_paused: u8;
+    static mut cur_character: *mut c_void;
     // camera::frame's two statics, as C++ globals of the glue (see the module comment).
     static mut rs_camera_last_pos: cam_vector3;
     static mut rs_camera_last_target_pos: cam_vector3;
@@ -243,7 +243,7 @@ extern "C" {
     fn rs_cb_camera_timer_set_timeout(t: *mut i32, ms: i32);
     fn rs_cb_camera_fog_high();
     fn rs_cb_camera_fog_low();
-    fn rs_cb_camera_raycast(ray: *mut cam_lobj_ray, hit: *mut cam_lobj_hit, index: *mut i32, blocked: *mut bool, attach_only: bool) -> i32;
+    fn rs_cb_camera_raycast(ray: *mut cam_lobj_ray, hit: *mut cam_lobj_hit, index: *mut i32, blocked: *mut u8, attach_only: bool) -> i32;
     fn rs_cb_camera_key_is_down(key: i32) -> bool;
     fn rs_cb_camera_mouse_get_delta(dx: *mut i32, dy: *mut i32, dz: *mut i32);
     fn rs_cb_camera_movement_read_controls(pos: *mut cam_vector3, orient: *mut cam_matrix, dt: f32);
@@ -634,7 +634,8 @@ pub unsafe fn find_occluders(c: *mut camera, a: *mut cam_vector3, b: *mut cam_ve
     count(F_FIND_OCCLUDERS);
     let start_count = camera_num_occluders;
     let mut index: i32 = 0;
-    let mut blocked: bool = false;
+    // The stage byte lobj_raycast_draw_lists keeps through its bool * (0, 1, 2): a u8 here, not a Rust bool.
+    let mut blocked: u8 = 0;
     let mut hit = cam_lobj_hit::default();
     if game_flags & GF_CUTSCENE != 0 {
         return false;
@@ -657,7 +658,7 @@ pub unsafe fn find_occluders(c: *mut camera, a: *mut cam_vector3, b: *mut cam_ve
     }
     if camera_num_occluders < MAX_CAMERA_OCCLUDERS {
         index = 0;
-        blocked = false;
+        blocked = 0;
         ray.start = *a;
         ray.dir = vsub(*b, *a);
         loop {
@@ -1528,7 +1529,7 @@ mod test_env {
     pub unsafe fn rs_cb_camera_fog_low() {
         FOG_CALLS += 1;
     }
-    pub unsafe fn rs_cb_camera_raycast(_: *mut cam_lobj_ray, hit: *mut cam_lobj_hit, _: *mut i32, _: *mut bool, _: bool) -> i32 {
+    pub unsafe fn rs_cb_camera_raycast(_: *mut cam_lobj_ray, hit: *mut cam_lobj_hit, _: *mut i32, _: *mut u8, _: bool) -> i32 {
         (*hit).num_hits = 0;
         0
     }

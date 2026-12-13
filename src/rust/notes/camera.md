@@ -7,7 +7,8 @@ console commands and their initialisers, the constructor and destructor, the two
 byte-match, and the 2 `unsure` ones are compiler-generated empty destructors. Outside the game: **0 differences in
 20.4 million compared calls** (difftest, 5 seeds), against 45,349 in 818,029 for a deliberately naive f32 port; the
 check mode itself, run outside the game on the public names, gave **0 differences in 930,578 compared calls**
-(3 seeds). Not run in the game (the lead does that). Times: 11:59 to 12:50, about 51 minutes (Observed from the clock).
+(3 seeds). Not run in the game (the lead does that). Times: 11:59 to 12:46, about 47 minutes for 691 lines of
+ported C++ code (Observed from the clock).
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-3 and 5)
 
@@ -91,6 +92,9 @@ Counts: 40 ported + check mode, 1 ported trace-only, 14 left in C++.
 - **The mouse deltas go straight from int to double** (`cvtsi2sd`), and `0.01f` is the float constant widened.
 - `1.0f / n` (n an int) and `1.0f / (k * k)` are double quotients rounded to the float parameter of `operator*=` /
   `operator*`.
+- **`lobj_raycast_draw_lists` writes a stage byte 0 / 1 / 2 through its `bool *blocked`.** The Rust's local is a `u8`
+  (a Rust `bool` holding 2 is undefined behaviour); found in review before any test could show it (the first stand-in
+  wrote only 1). The stand-in now writes 1 and 2.
 - **The difftest harness, not the port:** a stateful stand-in for the ray test (a hit counter shared by both sides)
   made the check-mode test report 6,402 differences in 123,816 calls, all in the occluder list; the real
   `lobj_raycast_draw_lists` is stateless, and with a stateless stand-in the count is 0. Random saved states with random
@@ -111,9 +115,11 @@ Details in the header comment of `src/decomp/modern/rust_camera.cpp`. In short:
   sequence the C++ deleted is not compared.
 - **Free-look masking:** on the Rust side the Ctrl and movement keys read as up; that call's view_pos / view_orient
   are left out of the comparison and counted ("free-look masked").
-- **CRT rand:** no rand call is reachable from the camera (Observed: the unit's callees listed above, and their own
-  callees: `is_enemy`, `living_from_handle`, the timers, the fog presets, `lobj_raycast*`, the blend and shot methods,
-  the matrix members). It is not saved. If it were needed: repro.cpp keeps the 64-bit build's rand state static and
+- **CRT rand:** no rand call is reachable from the camera (Observed by grep for `rand`, `frand` and `SetRandomTimeout`
+  in the callees' units, 2026-12-13: the ray test units (`unnamed_lobj_raycast_0x4ae890.cpp`, `unnamed_shadows_0x4a37d0.cpp`),
+  the shot and blend (`unnamed_cutscene_camera_0x493e50.cpp`), `anim_track` (`unnamed_anim_track_0x550660.cpp`),
+  `tcb_ease`, `matrix.cpp` (only `set_random`, not called), the vector unit (only the random-direction members, not
+  called), `timestamp.cpp` (only `SetRandomTimeout`, not called), `is_enemy`. It is not saved. If it were needed: repro.cpp keeps the 64-bit build's rand state static and
   thread-local, so a shared accessor would have to be added there (not mine to edit).
 - **Counters** every 5 s and at exit (`rust camera:` lines): totals, per function "Rust calls / C++ calls /
   differences", and `NOT CALLED` lines per side. Rust calls include nested calls (the Rust's internal calls count);
@@ -132,8 +138,10 @@ Details in the header comment of `src/decomp/modern/rust_camera.cpp`. In short:
 | The same with the stateful ray stand-in (harness error, above) | 6,402 differences in 123,816 calls: the check mode reports what it should |
 | `link-build --config experimental --compiler clang --arch x64` (no Rust) | unresolved 0; multiply defined 0; no `rs_camera` / `rs_cb_camera` symbol in the map |
 | The same with `--rust` / `--rust-check` | unresolved 0; multiply defined 0 (3 min 38 s / 3 min 31 s, full recompiles while other agents built) |
-| `--config fixed` (VC6) | see the commit message of the final commit |
-| Strict sweep | see the commit message of the final commit |
+| `--config fixed` (VC6) | unresolved 0; multiply defined 0 (1 min 49 s) |
+| Strict sweep (`VC6_STRICT=1`) | 5,618 matched, **0 lost** (1 min 18 s) |
+| `node tools/check.mjs` (after the follow-up fixes, 12:42) | 0 errors, 0 warnings (sweep 0 lost included) |
+| After the follow-up fixes (`blocked` as a byte, the globals `static mut`): `cargo test`, difftest seed 6, `--check-wrapper` seed 4, the three clang builds relinked | 24 passed; 0 differences in 4,090,035; 0 differences in 310,936; unresolved 0 / multiply defined 0 each |
 
 The difftest's limits (Inferred): both sides call the same stand-ins, so it checks the camera's own arithmetic and
 control flow, not the matrix, ray or timer code; its inputs are finite (no NaN or infinite camera fields); the blend
@@ -144,6 +152,7 @@ sequence (state 1) is not exercised in the difftest (no constructor in Sum.exe t
 | Part | Lines |
 |---|---|
 | The C++ unit (lead's count) | 824 |
+| **C++ code ported**: the bodies of the 41 ported functions | **691** (the 14 left in C++: 89 lines of bodies; the rest of the 824 is includes, globals, the console command objects and the helper class) |
 | `camera.rs` without its tests (mirrors, asserts, 41 functions, 41 exports) | 1,249 (1,085 without the exports) |
 | `camera.rs` tests and test stand-ins | 240 |
 | Glue `modern/rust_camera.cpp` (shims, check mode, report, public names) | 574 |
@@ -161,7 +170,7 @@ sequence (state 1) is not exercised in the difftest (no constructor in Sum.exe t
 | `--rust` build done | 12:23:32 (3 min 38 s) |
 | `--rust-check` build done | about 12:28 (3 min 31 s) |
 | Difftest 0 differences | about 12:30 |
-| End (checks, notes, commits) | see the final report; about 12:50 |
+| End (checks, notes, commits) | 12:46 (about 47 minutes in all; 691 lines of C++ code ported, about 880 lines per agent-hour) |
 
 ## What the lead must run in the game
 
