@@ -20,6 +20,20 @@
 // (spell_missiles 0x22e4b18). game_camera itself (0x60a018) is gameplay.cpp's.
 // .rdata: this unit's float constants are 0x581a28-0x581a5c (after the goal unit's 0x581a0c-0x581a24).
 
+// The Rust port, round 1 (src/rust/notes/camera.md, 2026-12-13): with RUST_CAMERA (tools/link-build.mjs --rust /
+// --rust-check, 64-bit clang only) the class is renamed cpp_camera in this file, before the headers declare it, so the
+// bodies below become the C++ reference (calling each other as cpp_camera members), and the three free functions
+// that are ported get a cpp_ prefix. modern/rust_camera.cpp defines the public camera:: members and the free names
+// (forwarding to the Rust, or with RUST_CAMERA_CHECK running both); the extern "C" entry points at the end of this
+// file let it call these bodies. The layout is the same class; only the names differ. Without RUST_CAMERA the
+// preprocessed text of the unit is unchanged.
+#ifdef RUST_CAMERA
+#define camera cpp_camera
+#define camera_approach_value cpp_camera_approach_value
+#define camera_level_reset cpp_camera_level_reset
+#define camera_leave_level cpp_camera_leave_level
+#endif
+
 #include <stdio.h>
 #include <math.h>
 #include "vsdk/os/console.h"
@@ -1023,3 +1037,67 @@ void camera::set_sequence_transform(vector3 *origin, matrix3 *orient)
         flags &= ~CAMF_SEQ_TRANSFORM;
     }
 }
+
+#ifdef RUST_CAMERA
+// The C++ reference bodies for modern/rust_camera.cpp (the Rust port, round 1): one extern "C" entry point per
+// member, on the same object (cpp_camera is class camera under another name). Not original code.
+#include <new>
+extern "C" {
+void cpp_camera_ctor(void *c) { new (c) cpp_camera(); }
+void cpp_camera_dtor(void *c) { ((cpp_camera *)c)->~cpp_camera(); }
+void cpp_camera_free_sequence(void *c) { ((cpp_camera *)c)->free_sequence(); }
+void cpp_camera_apply_input_deltas(void *c) { ((cpp_camera *)c)->apply_input_deltas(); }
+void cpp_camera_auto_rotate_update(void *c) { ((cpp_camera *)c)->auto_rotate_update(); }
+void cpp_camera_compute_eye_pos(void *c, vector3 *out) { *out = ((cpp_camera *)c)->compute_eye_pos(); }
+void cpp_camera_get_target_offset(void *c, vector3 *out) { *out = ((cpp_camera *)c)->get_target_offset(); }
+void cpp_camera_update_orientation(void *c) { ((cpp_camera *)c)->update_orientation(); }
+void cpp_camera_update_eye_position(void *c) { ((cpp_camera *)c)->update_eye_position(); }
+void cpp_camera_approach_value_c(float *value, float *velocity, float accel, float dt, float target)
+{
+    cpp_camera_approach_value(value, velocity, accel, dt, target);
+}
+void cpp_camera_add_occluder(void *c, vector3 *a, int lobj_index, int start_count, float radius)
+{
+    ((cpp_camera *)c)->add_occluder(a, lobj_index, start_count, radius);
+}
+bool cpp_camera_find_occluders(void *c, vector3 *a, vector3 *b, float radius) { return ((cpp_camera *)c)->find_occluders(a, b, radius); }
+void cpp_camera_smooth_height(void *c, float h) { ((cpp_camera *)c)->smooth_height(h); }
+void cpp_camera_auto_view_update(void *c) { ((cpp_camera *)c)->auto_view_update(); }
+void cpp_camera_get_state(void *c, uint *out) { ((cpp_camera *)c)->get_state(out); }
+void cpp_camera_set_state(void *c, const uint *in) { ((cpp_camera *)c)->set_state(in); }
+void cpp_camera_view_high(void *c) { ((cpp_camera *)c)->view_high(); }
+void cpp_camera_view_low(void *c) { ((cpp_camera *)c)->view_low(); }
+void cpp_camera_frame(void *c) { ((cpp_camera *)c)->frame(); }
+void cpp_camera_level_reset_c() { cpp_camera_level_reset(); }
+void cpp_camera_leave_level_c() { cpp_camera_leave_level(); }
+void cpp_camera_update_target_pos(void *c) { ((cpp_camera *)c)->update_target_pos(); }
+void cpp_camera_snap_to_target(void *c, bool update_target, bool full) { ((cpp_camera *)c)->snap_to_target(update_target, full); }
+void cpp_camera_reset_default(void *c) { ((cpp_camera *)c)->reset_default(); }
+void cpp_camera_set_height(void *c, float h) { ((cpp_camera *)c)->set_height(h); }
+void cpp_camera_set_target(void *c, Character *ch) { ((cpp_camera *)c)->set_target(ch); }
+void cpp_camera_copy_follow_view(void *c) { ((cpp_camera *)c)->copy_follow_view(); }
+void cpp_camera_set_input(void *c, float y, float z, float e) { ((cpp_camera *)c)->set_input(y, z, e); }
+void cpp_camera_free_look_update(void *c) { ((cpp_camera *)c)->free_look_update(); }
+void cpp_camera_start_sequence(void *c, cutscene_camera_sequence *seq) { ((cpp_camera *)c)->start_sequence(seq); }
+void cpp_camera_cut_to_view_stub(void *c, vector3 *pos, matrix3 *orient, float d, float a, float b)
+{
+    ((cpp_camera *)c)->cut_to_view_stub(pos, orient, d, a, b);
+}
+void cpp_camera_update_sequence(void *c) { ((cpp_camera *)c)->update_sequence(); }
+bool cpp_camera_enemy_near_leader(void *c) { return ((cpp_camera *)c)->enemy_near_leader(); }
+void cpp_camera_set_follow_flags(void *c, bool a, bool b) { ((cpp_camera *)c)->set_follow_flags(a, b); }
+void cpp_camera_resume_follow(void *c) { ((cpp_camera *)c)->resume_follow(); }
+void cpp_camera_push_state(void *c) { ((cpp_camera *)c)->push_state(); }
+void cpp_camera_pop_state(void *c) { ((cpp_camera *)c)->pop_state(); }
+void cpp_camera_end_sequence(void *c, bool restore) { ((cpp_camera *)c)->end_sequence(restore); }
+void cpp_camera_set_view_params(void *c, float d, float e, float z, float lh, float eo) { ((cpp_camera *)c)->set_view_params(d, e, z, lh, eo); }
+void cpp_camera_set_default_view_params(void *c, float d, float e, float z, float lh, float eo)
+{
+    ((cpp_camera *)c)->set_default_view_params(d, e, z, lh, eo);
+}
+void cpp_camera_sync_yaw_to_target(void *c) { ((cpp_camera *)c)->sync_yaw_to_target(); }
+void cpp_camera_set_mode(void *c, int m) { ((cpp_camera *)c)->set_mode(m); }
+bool cpp_camera_cycle_mode(void *c) { return ((cpp_camera *)c)->cycle_mode(); }
+void cpp_camera_set_sequence_transform(void *c, vector3 *origin, matrix3 *orient) { ((cpp_camera *)c)->set_sequence_transform(origin, orient); }
+}
+#endif // RUST_CAMERA
