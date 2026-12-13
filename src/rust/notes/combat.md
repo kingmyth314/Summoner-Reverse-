@@ -15,9 +15,9 @@ The melee combat unit of Sum.exe (0x463360-0x468c77): 69 functions, 1,989 code l
 | Check build (`--rust-check`, 3 min 30 s) | 12:35:04 - 12:38:34 |
 | Differential test working, 500,000 cases | 12:47 |
 | First complete commit (port, test, notes) | 12:52 |
-| End (review fixes: callee reads, the constructor's check, `static mut`, re-reads; rebuilt, retested) | 13:03 |
+| End (review fixes: callee reads, the constructor's check, `static mut`, re-reads; rebuilt, retested) | 13:01 |
 
-So about 55 minutes to the first complete commit and 64 minutes in all for the module (1,910 C++ code lines ported), the out-of-game test included. Build times with
+So about 55 minutes to the first complete commit and 62 minutes in all for the module (1,910 C++ code lines ported), the out-of-game test included. Build times with
 five agents building at once (Observed): plain x64 1 min 50 s (all units), `--rust` 2 min 46 s, `--rust-check`
 3 min 30 s, VC6 `--config fixed` 44 s, strict sweep 1 min 7 s.
 
