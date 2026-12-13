@@ -60,6 +60,12 @@
 #include "engine/rendering/levelrender.h"
 #include "levelscripts/level_scripts.h"
 #include "summoner/unnamed_cutscene_0x434900.h"
+#ifdef FIXED_BUILD
+#include "experimental/experimental.h"
+// [Debug] FixedFrameTime (experimental/repro.cpp, repeatable runs): the cutscene clock is the virtual clock then
+// (exp_repro_time_ms is timeGetTime() otherwise).
+#define timeGetTime exp_repro_time_ms
+#endif
 
 // ---- .data (0x59399c-0x5939a3; the literals follow from 0x5939a4) --------------------------------------
 int cutscene_saved_music = -1;        // 0x59399c

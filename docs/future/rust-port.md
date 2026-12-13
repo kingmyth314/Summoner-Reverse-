@@ -492,6 +492,9 @@ Open items:
   minute). The random seed is the clock (`os_seed_random(-1)` in `summoner.cpp`), the game advances by real frame
   time, and agent commands are timed by the wall clock. Comparing builds through whole runs needs a repeatable mode
   first (a fixed seed, a fixed time step, frame-numbered commands, a per-frame state record); not built yet.
+  *Update, later on 2026-12-12:* built, see [Repeatable runs](repeatable-runs.md). With it the `--rust` build and
+  the C++ build gave identical state traces over 6,000 frames of that Undead Rider fight and 4,800 frames of a walk
+  with clicks into the Barbarian Fighter's fight (**Observed**).
 
 ### Cost so far
 

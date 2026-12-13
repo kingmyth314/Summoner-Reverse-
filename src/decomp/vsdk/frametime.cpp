@@ -43,7 +43,8 @@ static int Animation_timer_paused;            // 0x257f0a8
 // experimental/display.cpp: nonzero while [Experimental] FrameRateCap is set (declared here until
 // include/experimental/experimental.h has it).
 extern int exp_display_exact_ms;
-static float frametime_ms_carry;              // the millisecond fraction not yet given to the tickers, 0 <= x < 1
+#include "experimental/experimental.h"   // exp_repro_* ([Debug] FixedFrameTime, experimental/repro.cpp)
+static float frametime_ms_carry;             // the millisecond fraction not yet given to the tickers, 0 <= x < 1
 #endif
 
 #ifdef FIXED_BUILD
@@ -127,6 +128,25 @@ void FrameDone()
         Frametime_initialized = true;
     }
 
+#ifdef FIXED_BUILD
+    // [Debug] FixedFrameTime (experimental/repro.cpp, repeatable runs): every game frame takes exactly that long; no
+    // measurement, no limiter, no clamps. The loading screen's frames (their number follows the progress callback's
+    // timing) advance nothing. The fast-mode divisor (the speed key, set from a host thread at any moment) is not
+    // applied.
+    if (exp_repro_virtual) {
+        int ms;
+        if (!Frametime_paused && exp_repro_frame_done(exp_repro_dt, &ms)) {
+            actual_frametime = exp_repro_dt;
+            reported_frametime = exp_repro_dt;
+            fps = 1.0f / exp_repro_dt;
+            frames_rendered++;
+            UpdateTicker(ms);
+            if (!Animation_timer_paused)
+                milliseconds_unpaused += ms;
+        }
+        return;
+    }
+#endif
     if (!Frametime_paused) {
         int now = timer_get(1000000);
         int delta;

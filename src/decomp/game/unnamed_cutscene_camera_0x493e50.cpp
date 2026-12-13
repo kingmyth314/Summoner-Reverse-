@@ -24,6 +24,12 @@
 #include "vsdk/math/vector.h"
 #include "vsdk/math/matrix.h"
 #include "summoner/unnamed_cutscene_0x434900.h"
+#ifdef FIXED_BUILD
+#include "experimental/experimental.h"
+// [Debug] FixedFrameTime (experimental/repro.cpp, repeatable runs): the cutscene clock is the virtual clock then
+// (exp_repro_time_ms is timeGetTime() otherwise).
+#define timeGetTime exp_repro_time_ms
+#endif
 
 #define CAM_TICKS_PER_SECOND 4800.0f   // anim_track time units
 

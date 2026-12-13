@@ -341,6 +341,7 @@ void LoadSettings()
     os_init("Volition", "Summoner");
 #ifdef MODERN_BUILD
     modern_agent_init();   // the in-source agent mode, when SummonerFix is not there (modern/agent.cpp)
+    modern_repro_init();   // repeatable runs: [Debug] StateTrace, the frame hook (modern/repro.cpp)
     modern_keys_init();    // key bindings, console keys, the speed key, when SummonerFix is not there (modern/keys.cpp)
 #endif
     os_registry_set_app_key("Volition", "Summoner");
@@ -547,7 +548,11 @@ void GameInit()
 #ifdef FIXED_BUILD
     exp_game_options_init();   // fixed build: SummonerFix's [Game] options (before the main menu)
 #endif
+#ifdef FIXED_BUILD
+    os_seed_random(exp_repro_game_seed());   // fixed build: [Debug] FixedSeed (repeatable runs; -1 = the clock, as here)
+#else
     os_seed_random(-1);
+#endif
     switch (resolution_index) {
     case 2:
         font_name = "sumbones1024.vf";

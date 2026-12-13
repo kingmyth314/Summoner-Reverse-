@@ -30,6 +30,7 @@ unsigned int timer_qpc_freq_low32;                   // 0x2cbffdc the low dword 
 #ifdef FIXED_BUILD
 // part of FIXED_BUILD G2: the counter and the frequency are divided by 2^timer_qpc_shift (timer_init).
 static int timer_qpc_shift;
+#include "experimental/experimental.h"   // exp_repro_clock_on, exp_repro_timer_get ([Debug] FixedFrameTime)
 #endif
 
 // 0x532820  Confidence: exact. atexit handler of timer_init.
@@ -94,6 +95,11 @@ int timer_get(int scale)
 
     if (!timer_initialized)
         return 0;
+#ifdef FIXED_BUILD
+    // [Debug] FixedFrameTime (experimental/repro.cpp): the virtual clock, which moves only with the game frames.
+    if (exp_repro_clock_on())
+        return exp_repro_timer_get(scale);
+#endif
     EnterCriticalSection(&timer_lock);
     QueryPerformanceCounter(&reading);
 #ifdef FIXED_BUILD

@@ -43,6 +43,7 @@
 #include "engine/s3d/s3d.h"
 #include "engine/rendering/levelrender.h"
 #include "engine/ai/pathfinding.h"
+#include "experimental/experimental.h"   // FIXED_BUILD: exp_repro_* (frame mode, loadsave's epoch)
 
 extern int dialogue_mode;                // 0x5bc48c new_dialogue.cpp
 extern container *pickup_container;      // 0x5c3b6c new_pickup.cpp
@@ -95,10 +96,17 @@ static void agent_msg_handler(UINT msg, WPARAM wparam, LPARAM lparam)
     }
 }
 
+// The game thread, once a frame boundary has run (modern_agent_frame): frame mode runs commands there.
+static volatile DWORD game_tid;
+
 // Runs fn(arg) on the game thread and waits (up to 10 s) until it has run, so the next command cannot change the
-// arguments it reads.
+// arguments it reads. On the game thread itself (frame mode) it is a plain call.
 static bool run_sync(void (*fn)(void *), void *arg)
 {
+    if (game_tid && GetCurrentThreadId() == game_tid) {
+        fn(arg);
+        return true;
+    }
     HWND wnd = os_get_main_wnd();
     InterlockedExchange((LONG *)&sync_done, 0);
     if (!wnd || !PostMessageA(wnd, WM_MODERN_AGENT_RUN, (WPARAM)fn, (LPARAM)arg))
@@ -224,6 +232,44 @@ static void dooropen_body(void *)
 static char level_name[32], level_script[32];
 static void change_level(void *) { modern_log("agent: game_change_level(%s, %s)", level_name, level_script);
                                    game_change_level(level_name, level_script); }
+
+// loadsave FILE (2026-12-12, repeatable runs): a save of the save folder (savetest\ with TestSaves=1) loaded as the
+// Load screen loads one (saveload_load_selected: the pending load, then game_change_level to the save's level and
+// script, found as saveload_scan_saves finds them with read_info). With any repro key set it is the epoch: frame 0,
+// the seed again (experimental/repro.cpp).
+static char load_file[MAX_PATH];
+static void loadsave_body(void *)
+{
+    char lname[0x80], sname[0x20], desc[0x100];
+    int unk = 0;
+    float lt = 0.0f;
+    if (!savegame_state.read_info(load_file, lname, sname, &unk, &lt, desc, 0)) {
+        out("loadsave %s: cannot read its header", load_file);
+        return;
+    }
+    int level = level_script_find(lname);
+    int script = level >= 0 ? level_script_find_index(level, sname) : -1;
+    if (script < 0) {
+        out("loadsave %s: unknown level %s / script %s", load_file, lname, sname);
+        return;
+    }
+#ifdef FIXED_BUILD
+    exp_repro_epoch();
+    if (exp_repro_virtual) {
+        // frame mode: from here the agent's cursor stands in for the real mouse (until now only after a move)
+        int cx, cy;
+        modern_get_agent_cursor(&cx, &cy);
+        modern_set_agent_cursor(cx, cy);
+    }
+#endif
+    savegame_state.set_pending_load(load_file, 0);
+    game_change_level(level_script_table[level].name, conversation_save_table[(level * 7 + script) * 4]);
+#ifdef FIXED_BUILD
+    out("loadsave %s: level %s script %s (%.200s), epoch %d", load_file, lname, sname, desc, exp_repro_epochs);
+#else
+    out("loadsave %s: level %s script %s (%.200s)", load_file, lname, sname, desc);
+#endif
+}
 
 static unsigned int call_addr;
 static int call_count;
@@ -549,6 +595,15 @@ static int button_of(const char *s)
 
 static void move_to(int x, int y) { modern_set_agent_cursor(x * 2, y * 2); }
 
+static int exp_frame_now()
+{
+#ifdef FIXED_BUILD
+    return exp_repro_frame;
+#else
+    return -1;
+#endif
+}
+
 static void run_line(char *line)
 {
     char *argv[12];
@@ -571,6 +626,23 @@ static void run_line(char *line)
             }
         }
         out("%s %s: ok", c, argv[1]);
+    } else if ((!_stricmp(c, "postkeydown") || !_stricmp(c, "postkeyup")) && argc > 1) {
+        // postkeydown / postkeyup K (2026-12-12): half of postkey. In frame mode (on the game thread) the message is
+        // sent, so the window procedure runs at this frame boundary rather than at the next message pump.
+        int code = KeyParse(argv[1]);
+        HWND wnd = os_get_main_wnd();
+        if (code < 0 || code >= 256 || !wnd) { out("%s: unknown key or no window", c); return; }
+        UINT vk = MapVirtualKeyA((code & 0x7f) | (code & 0x80 ? 0xe000 : 0), 3 /* MAPVK_VSC_TO_VK_EX */);
+        LPARAM lp = 1 | ((LPARAM)(code & 0x7f) << 16) | (code & 0x80 ? 0x01000000 : 0);
+        bool down = !_stricmp(c, "postkeydown");
+        UINT msg = down ? WM_KEYDOWN : WM_KEYUP;
+        if (!down)
+            lp |= 0xC0000000;
+        if (game_tid && GetCurrentThreadId() == game_tid)
+            SendMessageA(wnd, msg, vk, lp);
+        else
+            PostMessageA(wnd, msg, vk, lp);
+        out("%s %s: ok (vk 0x%02X)", c, argv[1], vk);
     } else if (!_stricmp(c, "postkey") && argc > 1) {
         // A real WM_KEYDOWN / WM_KEYUP through the game's window procedure (unlike "key"), for message handlers.
         int code = KeyParse(argv[1]);
@@ -620,6 +692,10 @@ static void run_line(char *line)
     } else if (!_stricmp(c, "pad") && argc >= 6) {
         // pad LX LY RX RY BUTTONS [MS], as in SummonerFix (src/summonerfix/agent.c): the game thread reads the state
         // once per frame (exp_controller_frame), with [Controller] Enabled=0 too.
+        if (game_tid && GetCurrentThreadId() == game_tid) {
+            out("pad: not in frame mode (the synthetic pad is timed by the wall clock)");
+            return;
+        }
 #ifdef FIXED_BUILD
         DWORD ms = argc > 6 ? (DWORD)atoi(argv[6]) : 100;
         ExpControllerSetSynthetic(atoi(argv[1]), atoi(argv[2]), atoi(argv[3]), atoi(argv[4]),
@@ -643,14 +719,33 @@ static void run_line(char *line)
         file[sizeof file - 1] = 0;
         path_of(path, file);
         modern_request_capture(path, !_stricmp(c, "capturefull"));
+        if (game_tid && GetCurrentThreadId() == game_tid) {
+            // frame mode: the picture is taken when this frame is shown; waiting here would stop the frame
+            out("capture %s: requested (frame %d)", file, exp_frame_now());
+            return;
+        }
         for (int i = 0; i < 200 && modern_capture_pending(); i++)
             Sleep(10);
         out(modern_capture_pending() ? "capture %s: timed out (is the game drawing?)" : "capture %s: ok", file);
     } else if (!_stricmp(c, "info")) {
         int cx, cy;
         modern_get_agent_cursor(&cx, &cy);
-        out("state=%d screen=%d fps=%.1f foreground=%d cursor=%d,%d", gameseq_state_cur, interface_cur_screen, fps,
-            (int)is_main_wnd_active, cx / 2, cy / 2);
+        out("state=%d screen=%d fps=%.1f foreground=%d cursor=%d,%d frame=%d", gameseq_state_cur, interface_cur_screen,
+            fps, (int)is_main_wnd_active, cx / 2, cy / 2, exp_frame_now());
+    } else if (!_stricmp(c, "frame")) {
+        // frame (2026-12-12): the frame counter of repeatable runs (frames since the epoch, a save load).
+#ifdef FIXED_BUILD
+        out("frame %d epoch %d state %d framemode %d", exp_repro_frame, exp_repro_epochs, gameseq_state_cur,
+            exp_repro_virtual);
+#else
+        out("frame: no frame counter in this build (fixed and experimental builds only)");
+#endif
+    } else if (!_stricmp(c, "loadsave") && argc >= 2) {
+        lstrcpynA(load_file, argv[1], sizeof load_file);
+        if (!run_sync(loadsave_body, NULL))
+            out("loadsave: no window");
+    } else if ((!_stricmp(c, "atframe") || !_stricmp(c, "waitframes")) && argc >= 2) {
+        out("%s: only in frame mode ([Debug] FixedFrameTime)", c);
     } else if (!_stricmp(c, "peek") && argc >= 2) {
         unsigned int va = (unsigned int)strtoul(argv[1], NULL, 16);
         int n = argc > 2 ? atoi(argv[2]) : 16;
@@ -983,6 +1078,7 @@ static void run_line(char *line)
         join_words(use_name, sizeof use_name, argv, 1, argc);
         out("useitem %s: %s", use_name, run_sync(useitem_body, NULL) ? "requested" : "no window");
     } else if (!_stricmp(c, "quit")) {
+        modern_repro_flush();
         gameseq_set_state(3);
         out("quit: requested");
     } else {
@@ -1002,6 +1098,132 @@ static void write_result()
     WriteFile(f, agent_out, (DWORD)agent_out_len, &wr, NULL);
     CloseHandle(f);
     MoveFileExA(tmp, dst, MOVEFILE_REPLACE_EXISTING);
+}
+
+// ---- frame mode ([Debug] FixedFrameTime, repeatable runs; docs/future/repeatable-runs.md, 2026-12-12) ----
+// A script is handed to the game thread, which runs it at GameTick's frame boundary (modern_agent_frame, from
+// experimental/repro.cpp's exp_repro_tick): "atframe N" holds the rest until frame N (frames since the epoch, the last
+// loadsave), "waitframes N" for N frames; everything else runs at the boundary where it is reached. The commands that
+// waited on the wall clock become frame steps first (frame_expand): click = move, 4 frames, button down, H frames
+// (default 5), up; key and postkey = down, H frames (default 5), up; drag likewise; wait MS = waitframes. So the same
+// script gives the same inputs on the same frames in every run. Scripts of read-only commands only (info, frame,
+// peek, party, ...) run at once on the agent thread, as outside frame mode, so agent.mjs start and stop keep working
+// while no frame runs (a movie, a load).
+static char frame_lines[65536];
+static size_t frame_len, frame_pc;
+static int frame_wait = -1;
+static volatile LONG frame_ready, frame_done;
+
+static void frame_emit(const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    int n = _vsnprintf(frame_lines + frame_len, sizeof frame_lines - frame_len - 2, fmt, ap);
+    va_end(ap);
+    if (n > 0)
+        frame_len += (size_t)n;
+    frame_lines[frame_len++] = '\n';
+    frame_lines[frame_len] = 0;
+}
+
+static bool frame_read_only(const char *c)
+{
+    static const char *const ro[] = { "info", "frame", "peek", "party", "count", "dlg", "items", "npcdead", "quit", 0 };
+    for (int i = 0; ro[i]; i++)
+        if (!_stricmp(c, ro[i]))
+            return true;
+    return false;
+}
+
+static bool is_number(const char *s) { return s && *s >= '0' && *s <= '9'; }
+
+// One line of a script into frame steps; returns false for a read-only command (frame_read_only).
+static bool frame_expand(const char *src)
+{
+    char line[512], *argv[12];
+    int argc = 0;
+    lstrcpynA(line, src, sizeof line);
+    for (char *t = strtok(line, " \t\r\n"); t && argc < 12; t = strtok(NULL, " \t\r\n"))
+        argv[argc++] = t;
+    if (!argc || argv[0][0] == '#')
+        return false;
+    const char *c = argv[0];
+    if (!_stricmp(c, "click")) {
+        const char *b = "left";
+        int a = 1;
+        if (argc > 1 && !is_number(argv[1])) { b = argv[1]; a = 2; }
+        if (argc >= a + 2) {
+            frame_emit("move %s %s", argv[a], argv[a + 1]);
+            frame_emit("waitframes 4");
+            a += 2;
+        }
+        frame_emit("down %s", b);
+        frame_emit("waitframes %d", argc > a ? atoi(argv[a]) : 5);
+        frame_emit("up %s", b);
+    } else if ((!_stricmp(c, "key") || !_stricmp(c, "postkey")) && argc >= 2) {
+        bool post = !_stricmp(c, "postkey");
+        frame_emit("%s %s", post ? "postkeydown" : "keydown", argv[1]);
+        frame_emit("waitframes %d", argc > 2 ? atoi(argv[2]) : 5);
+        frame_emit("%s %s", post ? "postkeyup" : "keyup", argv[1]);
+    } else if (!_stricmp(c, "drag") && argc >= 5) {
+        int x0 = atoi(argv[1]), y0 = atoi(argv[2]), x1 = atoi(argv[3]), y1 = atoi(argv[4]);
+        frame_emit("move %d %d", x0, y0);
+        frame_emit("waitframes 4");
+        frame_emit("down left");
+        frame_emit("waitframes 5");
+        for (int i = 1; i <= 10; i++) {
+            frame_emit("move %d %d", x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10);
+            frame_emit("waitframes 2");
+        }
+        frame_emit("waitframes 4");
+        frame_emit("up left");
+    } else if (!_stricmp(c, "wait") && argc >= 2) {
+#ifdef FIXED_BUILD
+        double ms = atof(argv[1]), dt_ms = exp_repro_dt * 1000.0;
+        frame_emit("waitframes %d", dt_ms > 0.0 ? (int)((ms + dt_ms - 0.001) / dt_ms) : 0);
+#endif
+    } else {
+        frame_emit("%s", src);
+        return !frame_read_only(c);
+    }
+    return true;
+}
+
+// The game thread, at every frame boundary (experimental/repro.cpp's hook).
+void modern_agent_frame(int)
+{
+    game_tid = GetCurrentThreadId();
+    if (!frame_ready)
+        return;
+#ifdef FIXED_BUILD
+    while (frame_pc < frame_len) {
+        char *p = frame_lines + frame_pc, *end = strchr(p, '\n');
+        size_t n = end ? (size_t)(end - p) : strlen(p);
+        char line[512], word[32];
+        int value = 0;
+        lstrcpynA(line, p, (int)(n + 1 < sizeof line ? n + 1 : sizeof line));
+        word[0] = 0;
+        sscanf(line, "%31s %d", word, &value);
+        int frame = exp_repro_frame;   // read again: loadsave resets it
+        if (!_stricmp(word, "atframe")) {
+            if (frame < value)
+                return;
+            if (frame > value)
+                out("atframe %d: LATE, already at frame %d", value, frame);
+        } else if (!_stricmp(word, "waitframes")) {
+            if (frame_wait < 0)
+                frame_wait = frame + value;
+            if (frame < frame_wait)
+                return;
+            frame_wait = -1;
+        } else {
+            run_line(line);
+        }
+        frame_pc += n + (end ? 1 : 0);
+    }
+#endif
+    InterlockedExchange((LONG *)&frame_ready, 0);
+    InterlockedExchange((LONG *)&frame_done, 1);
 }
 
 static DWORD WINAPI agent_thread(LPVOID)
@@ -1029,6 +1251,36 @@ static DWORD WINAPI agent_thread(LPVOID)
         DeleteFileA(run);
         agent_out_len = 0;
         agent_out[0] = 0;
+#ifdef FIXED_BUILD
+        if (exp_repro_virtual && game_tid) {
+            // frame mode: expand, and hand the script to the game thread unless it only reads
+            frame_len = 0;
+            frame_lines[0] = 0;
+            bool needs_frames = false;
+            for (char *p = text; *p;) {
+                char *end = p + strcspn(p, ";\n");
+                char save = *end;
+                *end = 0;
+                if (frame_expand(p))
+                    needs_frames = true;
+                *end = save;   // the text runs again below if it only reads
+                if (!save)
+                    break;
+                p = end + 1;
+            }
+            if (needs_frames) {
+                frame_pc = 0;
+                frame_wait = -1;
+                InterlockedExchange((LONG *)&frame_done, 0);
+                InterlockedExchange((LONG *)&frame_ready, 1);
+                while (!frame_done)
+                    Sleep(2);
+                out("done");
+                write_result();
+                continue;
+            }
+        }
+#endif
         for (char *p = text; *p;) {
             char *end = p + strcspn(p, ";\n");
             char save = *end;

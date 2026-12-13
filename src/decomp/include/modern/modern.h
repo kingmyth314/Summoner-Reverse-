@@ -61,6 +61,13 @@ void modern_capture_bgra(const unsigned char *bgra, int w, int h);   // the wind
 void modern_set_agent_cursor(int client_x, int client_y);
 void modern_get_agent_cursor(int *client_x, int *client_y);
 
+// ---- repro.cpp (repeatable runs, docs/future/repeatable-runs.md) ----
+void modern_repro_init();                      // after modern_agent_init: [Debug] StateTrace, experimental/repro.cpp's hooks
+void modern_repro_flush();                     // the trace's buffer to the file (agent quit)
+// agent.cpp: with [Debug] FixedFrameTime, the agent's commands run here, on the game thread, at GameTick's frame
+// boundary (atframe / waitframes); called by repro.cpp's hook.
+void modern_agent_frame(int frame);
+
 // ---- keys.cpp ----
 void modern_keys_init();                       // after os_init: [KeyBindings], [ConsoleKeys], the [Game] hotkeys
 int  modern_key_bind(int code);                // key_mark, after the layout swap: the bound game key

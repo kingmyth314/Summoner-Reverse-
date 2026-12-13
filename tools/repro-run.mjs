@@ -1,0 +1,131 @@
+// Run one repeatable scenario (docs/future/repeatable-runs.md, 2026-12-12) and keep its state trace.
+// Build-agnostic: any exe with the repeatable-run keys (the 64-bit experimental build since 2026-12-12) in any test
+// folder. It backs up summonerfix.ini, sets the keys in the first [Debug] section, starts the exe in agent mode, loads
+// the save with the agent's loadsave (the epoch: frame 0), runs the scenario's frame-numbered commands on the game
+// thread, stops the game at the last frame, restores the ini and copies the trace.
+//
+// usage:
+//   node tools/repro-run.mjs --save testsaves/04-undead-rider.sav --script tools/repro/undead-rider.txt \
+//        --out C:/somewhere/a.txt [--frames 3700] [--seed 12345] [--dt 1/60] [--every 60] [--dump-from A --dump-to B]
+//        [--pace] [--rand] [--before CMDS] [--game DIR] [--exe NAME]
+// --before "CMDS": commands run before the load (e.g. "wait 30000" in the menu; the epoch makes them not matter).
+// --rand: also the callers of every rand call ("R" lines; StateTraceRand). --game / --exe default to SUMMONER_GAME / SUMMONER_EXE (as tools/agent.mjs). The script holds agent commands, one
+// per line, with "atframe N" / "waitframes N" between them (frames since the load); # starts a comment. Commands with
+// a duration (click, key, postkey, drag, wait) are turned into frame steps by the game (modern/agent.cpp).
+// --frames: the frame to stop at (default: the script's last atframe). Compare two traces with tools/trace-diff.mjs.
+import { readFileSync, writeFileSync, existsSync, renameSync, unlinkSync, copyFileSync, mkdirSync, utimesSync } from "node:fs";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : def; };
+const flag = (name) => args.includes(`--${name}`);
+const game = resolve(opt("game", process.env.SUMMONER_GAME || join(repo, "Summoner")));
+const exe = opt("exe", process.env.SUMMONER_EXE || "Sum.exe");
+const save = opt("save"), scriptFile = opt("script"), out = opt("out");
+if (!save || !scriptFile || !out) {
+  console.error("usage: node tools/repro-run.mjs --save SAVE --script SCRIPT --out TRACE [--frames N] [--seed N] [--dt 1/60] [--every N] [--dump-from A --dump-to B] [--pace] [--game DIR] [--exe NAME]");
+  process.exit(2);
+}
+const ini = join(game, "summonerfix.ini"), backup = ini + ".before-repro";
+const agentDir = join(game, "agent");
+const traceName = "agent\\repro-statetrace.txt";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// The keys go into the first section of that name (a second [Debug] is ignored by the game).
+function setIni(text, section, key, value) {
+  const sec = new RegExp(`(^\\[${section}\\][^\\[]*)`, "m");
+  const m = sec.exec(text);
+  if (!m) return text + `\r\n[${section}]\r\n${key}=${value}\r\n`;
+  const body = m[1], line = new RegExp(`^${key}=.*$`, "m");
+  const nb = line.test(body) ? body.replace(line, `${key}=${value}`) : body.replace(/\s*$/, `\r\n${key}=${value}\r\n`);
+  return text.replace(body, nb);
+}
+
+function agent(...a) {
+  return execFileSync(process.execPath, [join(repo, "tools", "agent.mjs"), ...a], {
+    encoding: "utf8", env: { ...process.env, SUMMONER_GAME: game, SUMMONER_EXE: exe }, timeout: 300000 });
+}
+
+function running() {
+  try {
+    return execFileSync("tasklist", ["/FI", `IMAGENAME eq ${exe}`, "/NH"], { encoding: "utf8" }).toLowerCase().includes(exe.toLowerCase().slice(0, 25));
+  } catch { return false; }
+}
+
+// The agent protocol of tools/agent.mjs, with a timeout as long as the scenario needs.
+async function run(commands, timeoutMs) {
+  const res = join(agentDir, "result.txt");
+  if (existsSync(res)) unlinkSync(res);
+  writeFileSync(join(agentDir, "cmd.tmp"), commands.replace(/;/g, "\n"));
+  renameSync(join(agentDir, "cmd.tmp"), join(agentDir, "cmd.txt"));
+  const t0 = Date.now();
+  while (!existsSync(res)) {
+    if (Date.now() - t0 > timeoutMs) throw new Error("timed out waiting for the agent");
+    if (!running()) throw new Error(`${exe} is not running (crashed?)`);
+    await sleep(100);
+  }
+  await sleep(50);
+  const text = readFileSync(res, "utf8");
+  unlinkSync(res);
+  return text;
+}
+
+const lines = readFileSync(scriptFile, "utf8").split(/\r?\n/).map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
+const lastAt = Math.max(0, ...lines.map((l) => /^atframe\s+(\d+)/i.exec(l)).filter(Boolean).map((m) => Number(m[1])));
+const frames = Number(opt("frames", lastAt));
+const dt = opt("dt", "1/60");
+const [num, den] = dt.includes("/") ? dt.split("/").map(Number) : [Number(dt) / 1000, 1];
+const wallLimit = Math.max(300000, (frames * num / den) * 1000 * 6 + 120000);   // generous: the run may be slower than real time
+
+if (existsSync(backup)) {
+  console.error(`${backup} exists: a previous run did not finish. Restore it by hand (copy it over summonerfix.ini) first.`);
+  process.exit(1);
+}
+if (running()) agent("stop");
+copyFileSync(ini, backup);
+let code = 0;
+try {
+  let text = readFileSync(ini, "latin1");
+  const keys = [["Agent", "1"], ["TestSaves", "1"], ["FixedSeed", opt("seed", "12345")], ["FixedFrameTime", dt],
+    ["FixedFramePace", flag("pace") ? "1" : "0"], ["StateTrace", "1"], ["StateTraceEvery", opt("every", "60")],
+    ["StateTraceDumpFrom", opt("dump-from", "-1")], ["StateTraceDumpTo", opt("dump-to", "-1")], ["StateTraceFile", traceName], ["StateTraceLast", String(frames)],
+    ["StateTraceRand", flag("rand") ? "1" : "0"]];
+  for (const [k, v] of keys) text = setIni(text, "Debug", k, v);
+  text = setIni(text, "Game", "SkipIntroMovies", "1");          // frame mode routes key presses to the frame loop
+  text = setIni(text, "Experimental", "Autosave", "0");
+  writeFileSync(ini, text, "latin1");
+
+  mkdirSync(join(game, "savetest"), { recursive: true });
+  const dst = join(game, "savetest", "repro.sav");
+  copyFileSync(save, dst);
+  const now = new Date(); utimesSync(dst, now, now);
+  const tracePath = join(game, traceName);
+  if (existsSync(tracePath)) unlinkSync(tracePath);
+  if (existsSync(join(agentDir, "cmd.txt"))) unlinkSync(join(agentDir, "cmd.txt"));
+
+  const t0 = Date.now();
+  process.stdout.write(agent("start", "--wait", "90"));
+  const before = opt("before") ? opt("before").split(";").map((x) => x.trim()).filter(Boolean) : [];
+  const script = [...before, "loadsave repro.sav", ...lines, `atframe ${frames}`, "frame", "party"].join("\n");
+  const result = await run(script, wallLimit);
+  const late = result.split("\n").filter((l) => /LATE|unknown command|cannot|no such/.test(l));
+  console.log(result.split("\n").filter((l) => /^(loadsave|frame|party)/.test(l)).join("\n"));
+  if (late.length) { console.log("problems:\n" + late.join("\n")); code = 1; }
+  console.log(`scenario: ${frames} frames in ${((Date.now() - t0) / 1000).toFixed(1)} s of wall time`);
+  agent("stop");
+  for (let i = 0; i < 20 && running(); i++) await sleep(500);
+  mkdirSync(dirname(resolve(out)), { recursive: true });
+  copyFileSync(tracePath, out);
+  console.log(`trace: ${out}`);
+} catch (e) {
+  console.error(`repro-run: ${e.message}`);
+  code = 1;
+  try { if (running()) agent("stop"); } catch {}
+} finally {
+  copyFileSync(backup, ini);
+  unlinkSync(backup);
+}
+process.exit(code);
