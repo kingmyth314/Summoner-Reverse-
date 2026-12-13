@@ -76,6 +76,10 @@ task plus a day of in-game checking. The game and engine are about 177,000 lines
 many of them not self-contained. That gives months of agent rounds for a faithful port, and no honest date for the
 gameplay core.
 
+**Correction (2026-12-13):** this rate, and the one in [In the game](#in-the-game-observed-2026-12-12), assumed one
+agent and one game run at a time; neither counted agents working in parallel. See [With parallel
+agents](#with-parallel-agents-2026-12-13).
+
 ## Recommendation
 
 Do not start a full rewrite. If the owner wants to find out, run a **pilot**: one module in Rust behind a C ABI in the
@@ -318,7 +322,9 @@ the check mode, the difference counters, the test harness) is done; the next mod
   boundary will cost more per line.
 - Scaled by lines, the 177,000 lines of game and engine would be about 260 modules of this size; by the pilot's rate,
   that is months of agent and test time before counting the harder modules. The recommendation stands: port where a
-  module gains something from it, not the whole game as a goal in itself.
+  module gains something from it, not the whole game as a goal in itself. (Corrected 2026-12-13: this counted one
+  agent and one game run at a time, and compared file lines with code lines; see [With parallel
+  agents](#with-parallel-agents-2026-12-13).)
 
 ## Second module: pathfinding.cpp (2026-12-12)
 
@@ -502,3 +508,35 @@ One agent took about 55 minutes for 1,030 lines of C++ code, against about 40 mi
 The new costs were the check mode's state handling (snapshots, the depth guard, the door memo) and the replay
 harness, which the next stateful module can reuse. The Rust itself was again the smaller part (Inferred from the order
 of the work).
+
+## With parallel agents (2026-12-13)
+
+The owner asked whether the "months" estimate counted several agents working at once. It did not: both estimates
+above (the assessment's 45 modules at "one agent task plus a day of in-game checking", and the pilot's 260 modules at
+40 minutes of agent time plus 2 hours of game runs each) are serial.
+
+**Redone with the measured rates (Inferred):**
+- The two modules ran at about 1,000 lines of C++ code per agent-hour (686 in about 40 minutes, 1,030 in about 55).
+- The game and engine sources are 177,335 file lines and about 144,000 code lines (non-blank, not a `//` comment;
+  Observed, 2026-12-13). At the measured rate that is roughly 150 agent-hours. With 15 agents at once it would be days
+  of wall time, if the rate held.
+- In the serial estimate the time went mostly to game runs, not agent work. Those can shrink in two ways: one
+  `--rust-check` soak checks every ported module at once, so modules can be verified in batches; and several game
+  instances might run side by side, if the single-instance check (Inferred: the game's own mutex) can be skipped in a
+  test mode, each instance with its own test folder (not tried).
+
+**What does not get faster with more agents (Inferred):**
+- **Shared files.** Every module so far touched `tools/link-build.mjs`, the one crate, the hook files and this page.
+  Fifteen branches at once would conflict unless each module gets its own files first.
+- **The rate comes from the two friendliest modules.** Both are pathfinding, over data the C++ owns. AI, combat, the 60
+  level-script files and the interface have not been measured.
+- **Coverage.** The check mode proves only the functions that ran. The repeatable mode
+  ([Repeatable runs](repeatable-runs.md)) has two scenarios so far, and its trace leaves out AI goals, inventory and
+  story flags. Writing scenarios that reach the rest of the game is game time, done one run at a time.
+- **Ownership.** "Ported" so far means the Rust works on data the C++ owns, loads and frees, inside the C++ host. A
+  game that is Rust throughout needs that ownership moved, which nothing measured yet covers.
+- **The machine.** Fifteen builds or sweeps at once on one MiniPC is untested.
+
+**So:** the agent work is days to weeks rather than months. The unknowns are integration, coverage and the harder
+modules, and no honest date exists for those yet. The way to find out is one measured parallel round: about five
+modules from different subsystems, ported at once and verified together. Not started (owner's decision).
