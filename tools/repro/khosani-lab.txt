@@ -1,0 +1,36 @@
+# testsaves/08-giant-salamanka.sav (the Khosani laboratory), planned 2026-12-13 in frame mode with captures: three
+# clicks walk Joseph down the ledge to $salstart (capture pixels of the 2560x1440 test window), which starts the
+# Giant Salamanka intro (about frames 1,050-2,800); then the fight, a summoned golem, the two stage cutscenes and the
+# death cutscene (npchp / npckill step the boss through its stages; each waits until the cutscene before it is over),
+# the Ring of Fire reward, and a flipper of the lab's beam puzzle used through the level's use hook
+# (ls_khosanilab_use). 13,800 frames = 230 s.
+atframe 600
+click 470 480
+atframe 800
+click 470 480
+atframe 1000
+click 250 430
+atframe 1200
+flag salstart
+atframe 3300
+party
+summon 38
+atframe 4800
+party
+npchp 0.6 Giant Salamanka
+atframe 5400
+flag sal_trans1
+atframe 8400
+party
+npchp 0.3 Giant Salamanka
+atframe 9000
+flag sal_trans2
+atframe 11400
+party
+npckill Giant Salamanka
+atframe 12000
+flag sal_killed
+atframe 13200
+flag got_ring_of_fire
+callstr 4f95a0 puzzle-flippers31
+atframe 13800
