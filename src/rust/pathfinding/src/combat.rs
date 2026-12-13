@@ -255,15 +255,15 @@ const SPELL_HIT_ONLY: u32 = 0x80;
 // ---- The C++ data and the shims ------------------------------------------------------------------------------------
 
 extern "C" {
-    static game_flags: i32;
-    static cur_character: *mut Character;
-    static mp_local_player: *mut u8;
+    static mut game_flags: i32;
+    static mut cur_character: *mut Character;
+    static mut mp_local_player: *mut u8;
     static mut Super_power: bool;
     static mut party_gold: i32;
-    static reported_frametime: f32;
-    static living_list: u8; // a Character sentinel; only its address is used
-    static materials: u8; // material materials[]; only its address is used
-    static spells: u8; // spell_info spells[]; only its address is used
+    static mut reported_frametime: f32;
+    static mut living_list: u8; // a Character sentinel; only its address is used
+    static mut materials: u8; // material materials[]; only its address is used
+    static mut spells: u8; // spell_info spells[]; only its address is used
 
     fn rsc_rand() -> i32;
     fn rsc_config_combat_flag() -> bool;
@@ -821,24 +821,24 @@ pub unsafe extern "C" fn rs_combat_has_weapon_skill(this: *mut living_combat) ->
 pub unsafe extern "C" fn rs_combat_speed_share(this: *mut living_combat, other: *mut living_combat) -> f32 {
     count(F_SPEED_SHARE);
     let t = this;
-    let o = &mut *other;
+    let o = other;
     let mut mine = rsc_get_skill((*t).owner, SKILL_SPEED);
-    let mut theirs = rsc_get_skill(o.owner, SKILL_SPEED);
+    let mut theirs = rsc_get_skill((*o).owner, SKILL_SPEED);
     if mine == 0.0 && theirs == 0.0 {
         return 0.5;
     }
-    if rsc_skill_allowed(o.owner, SKILL_DOUBLE_ATTACK) {
-        theirs = ((w(rsc_get_skill(o.owner, SKILL_DOUBLE_ATTACK)) + 1.0) * w(theirs)) as f32;
+    if rsc_skill_allowed((*o).owner, SKILL_DOUBLE_ATTACK) {
+        theirs = ((w(rsc_get_skill((*o).owner, SKILL_DOUBLE_ATTACK)) + 1.0) * w(theirs)) as f32;
     }
     if rsc_skill_allowed((*t).owner, SKILL_DOUBLE_ATTACK) {
         mine = ((w(rsc_get_skill((*t).owner, SKILL_DOUBLE_ATTACK)) + 1.0) * w(mine)) as f32;
     }
     if (*t).owner == cur_character && rsc_config_combat_flag() {
         mine *= 1.25;
-    } else if o.owner == cur_character && rsc_config_combat_flag() {
+    } else if (*o).owner == cur_character && rsc_config_combat_flag() {
         theirs *= 1.25;
     }
-    if (*t).attack_turn && o.owner == cur_character && rsc_config_combat_flag() {
+    if (*t).attack_turn && (*o).owner == cur_character && rsc_config_combat_flag() {
         return 0.0;
     }
     (w(mine) / (w(theirs) + w(mine))) as f32
@@ -872,19 +872,19 @@ pub unsafe extern "C" fn rs_combat_ai_choose_special(this: *mut living_combat) {
             if rsc_get_skill((*t).owner, i) <= 0.0 {
                 continue;
             }
-            let opp = &*(*t).opponent;
+            let opp = (*t).opponent;
             if i == SKILL_KICK {
-                if opp.target != handle((*t).owner) {
+                if (*opp).target != handle((*t).owner) {
                     continue;
                 }
             } else if i == SKILL_TRIP {
-                if rsc_ai_is_mode(opp.owner, AI_STATE_DISABLED, 0x2d) {
+                if rsc_ai_is_mode((*opp).owner, AI_STATE_DISABLED, 0x2d) {
                     continue;
                 }
-                if fld!(info_of(opp.owner), CI_FLAGS, u32) & 0x8 != 0 {
+                if fld!(info_of((*opp).owner), CI_FLAGS, u32) & 0x8 != 0 {
                     continue;
                 }
-            } else if i == SKILL_PUSH && fld!(info_of(opp.owner), CI_FLAGS, u32) & 0x10 != 0 {
+            } else if i == SKILL_PUSH && fld!(info_of((*opp).owner), CI_FLAGS, u32) & 0x10 != 0 {
                 continue;
             }
             list[n as usize] = i;
@@ -997,20 +997,20 @@ pub unsafe extern "C" fn rs_combat_resolve_hit_vs(c: *mut living_combat, opp: *m
 // ---- 0x464100 - 0x464cb0 ------------------------------------------------------------------------------------------
 
 /// The status adjustments of an attacker's hit value (roll_defense's weapon and serpent-whip cases).
-unsafe fn hit_status_mods(att: &living_combat, mut hit: f32) -> f32 {
-    if rsc_has_status(att.owner, STATUS_BLIND) {
+unsafe fn hit_status_mods(att: *mut living_combat, mut hit: f32) -> f32 {
+    if rsc_has_status((*att).owner, STATUS_BLIND) {
         hit *= 0.3;
     }
-    if rsc_has_status(att.owner, 7) {
+    if rsc_has_status((*att).owner, 7) {
         hit += 0.2;
     }
-    if rsc_has_status((*att.opponent).owner, 7) {
+    if rsc_has_status((*(*att).opponent).owner, 7) {
         hit += 0.1;
     }
-    if rsc_has_status((*att.opponent).owner, 8) {
+    if rsc_has_status((*(*att).opponent).owner, 8) {
         hit *= 0.5;
     }
-    if rsc_has_status(att.owner, STATUS_CRIPPLE) {
+    if rsc_has_status((*att).owner, STATUS_CRIPPLE) {
         hit -= 0.2;
     }
     hit
@@ -1050,7 +1050,7 @@ pub unsafe extern "C" fn rs_combat_roll_defense(this: *mut living_combat, att: *
         | SKILL_STAMINA_BURST | SKILL_ADDED_BLOW | SKILL_LIFE_LEECH | SKILL_MIND_DRAIN | SKILL_SACRIFICE
         | SKILL_CONFUSION | SKILL_SILENCE | SKILL_MUG | SKILL_NONE => {
             hit = rs_combat_weapon_skill(att);
-            hit = hit_status_mods(&*att, hit);
+            hit = hit_status_mods(att, hit);
             if 0.0 > hit {
                 hit = 0.0;
             }
@@ -1060,7 +1060,7 @@ pub unsafe extern "C" fn rs_combat_roll_defense(this: *mut living_combat, att: *
         SKILL_SHOCKING_GRASP => hit = rsc_get_skill((*att).owner, SKILL_ENERGY),
         SKILL_SERPENT_WHIP | SKILL_SERPENT_WHIP_TRIP => {
             hit = rsc_get_skill((*att).owner, askill);
-            hit = hit_status_mods(&*att, hit);
+            hit = hit_status_mods(att, hit);
             if hit >= 0.95 {
                 hit = 0.95;
             }
@@ -1200,11 +1200,10 @@ unsafe fn combat_mp_client() -> bool {
 #[no_mangle]
 pub unsafe extern "C" fn rs_combat_resolve_exchange(this: *mut living_combat, one_sided: bool) {
     count(F_RESOLVE_EXCHANGE);
-    let opp = (*this).opponent;
     if (game_flags & 2) != 0 {
         if combat_mp_client() {
             if !one_sided {
-                if !rsc_is_locally_controlled((*this).owner) && !rsc_is_locally_controlled((*opp).owner) {
+                if !rsc_is_locally_controlled((*this).owner) && !rsc_is_locally_controlled((*(*this).opponent).owner) {
                     return;
                 }
             } else if !rsc_is_locally_controlled((*this).owner) {
@@ -1212,7 +1211,7 @@ pub unsafe extern "C" fn rs_combat_resolve_exchange(this: *mut living_combat, on
             }
         } else if combat_mp_host() {
             if !(one_sided && rsc_is_locally_controlled((*this).owner))
-                && (!rsc_is_locally_controlled((*this).owner) || !rsc_is_locally_controlled((*opp).owner))
+                && (!rsc_is_locally_controlled((*this).owner) || !rsc_is_locally_controlled((*(*this).opponent).owner))
             {
                 return;
             }
@@ -1223,32 +1222,31 @@ pub unsafe extern "C" fn rs_combat_resolve_exchange(this: *mut living_combat, on
     }
     (*this).defense_move = null_mut();
     if !one_sided {
-        let opp = (*this).opponent;
-        (*opp).defense_move = null_mut();
+            (*(*this).opponent).defense_move = null_mut();
         let r = frand();
-        let mut share = rs_combat_speed_share(this, opp);
+        let mut share = rs_combat_speed_share(this, (*this).opponent);
         if !rsc_config_combat_flag() {
             if (*this).chain_learn {
                 (*this).chain_learn = false;
                 share = 1.0;
                 rsc_learn_chain_skill((*this).chain_skill, (*this).chain_count);
-            } else if (*opp).chain_learn {
-                (*opp).chain_learn = false;
+            } else if (*(*this).opponent).chain_learn {
+                (*(*this).opponent).chain_learn = false;
                 share = 0.0;
-                rsc_learn_chain_skill((*opp).chain_skill, (*opp).chain_count);
+                rsc_learn_chain_skill((*(*this).opponent).chain_skill, (*(*this).opponent).chain_count);
             } else {
                 (*this).last_chain_skill = SKILL_NONE;
-                if (*this).owner == cur_character || (*opp).owner == cur_character {
+                if (*this).owner == cur_character || (*(*this).opponent).owner == cur_character {
                     share = if (*this).attack_turn { 0.0 } else { 1.0 };
                 }
             }
         }
         if (*this).chain_skill == SKILL_COUNTER_ATTACK {
             share = 1.0;
-        } else if (*opp).chain_skill == SKILL_COUNTER_ATTACK {
+        } else if (*(*this).opponent).chain_skill == SKILL_COUNTER_ATTACK {
             share = 0.0;
         }
-        let (att, def) = if r <= share { (this, opp) } else { (opp, this) };
+        let (att, def) = if r <= share { (this, (*this).opponent) } else { ((*this).opponent, this) };
         if rsc_config_combat_flag() && (*att).owner == cur_character && (*att).attack_turn {
             pick_chain(att);
         }
@@ -1296,11 +1294,10 @@ pub unsafe extern "C" fn rs_combat_resolve_exchange(this: *mut living_combat, on
     }
     if (game_flags & 2) != 0 {
         let st = (*this).state;
-        let opp = (*this).opponent;
-        let special = if st == COMBAT_ATTACKING || st == COMBAT_SPECIAL {
+            let special = if st == COMBAT_ATTACKING || st == COMBAT_SPECIAL {
             st == COMBAT_SPECIAL
-        } else if !opp.is_null() && ((*opp).state == COMBAT_ATTACKING || (*opp).state == COMBAT_SPECIAL) {
-            (*opp).state == COMBAT_SPECIAL
+        } else if !(*this).opponent.is_null() && ((*(*this).opponent).state == COMBAT_ATTACKING || (*(*this).opponent).state == COMBAT_SPECIAL) {
+            (*(*this).opponent).state == COMBAT_SPECIAL
         } else {
             return;
         };
@@ -1560,7 +1557,7 @@ pub unsafe extern "C" fn rs_combat_melee_damage(this: *mut living_combat, _unuse
                         let dy = cp.y - op.y;
                         let dz = cp.z - op.z;
                         if w(dz) * w(dz) + w(dx) * w(dx) + w(dy) * w(dy) < 25.0 {
-                            if skill == SKILL_AXESPIN {
+                            if (*t).skill == SKILL_AXESPIN {
                                 rsc_add_hp(c, dmg * -0.75, handle(owner), 1, false);
                             } else if (game_flags & 2) != 0 {
                                 rsc_trip_mp(owner, c);
@@ -1979,10 +1976,9 @@ pub unsafe extern "C" fn rs_combat_chain_check_window(this: *mut living_combat, 
 pub unsafe extern "C" fn rs_combat_update_exchange(this: *mut living_combat) {
     count(F_UPDATE_EXCHANGE);
     let t = this;
-    let opp = (*t).opponent;
     match (*t).state {
         COMBAT_IDLE => {
-            if (*opp).state == COMBAT_IDLE {
+            if (*(*t).opponent).state == COMBAT_IDLE {
                 rs_combat_resolve_exchange(this, false);
             }
             return;
@@ -1995,9 +1991,9 @@ pub unsafe extern "C" fn rs_combat_update_exchange(this: *mut living_combat) {
                 if rsc_species_is_hero(species((*t).owner)) != 0 {
                     rsc_feedback_play(species((*t).owner), 1, pos_of((*t).owner));
                 }
-                if (*opp).state != COMBAT_HIT {
-                    if !(*opp).defense_move.is_null() && fld!((*opp).defense_move, MV_CATEGORY, i32) == 2 {
-                        rs_combat_spawn_spark_vfx((*t).owner, (*opp).owner);
+                if (*(*t).opponent).state != COMBAT_HIT {
+                    if !(*(*t).opponent).defense_move.is_null() && fld!((*(*t).opponent).defense_move, MV_CATEGORY, i32) == 2 {
+                        rs_combat_spawn_spark_vfx((*t).owner, (*(*t).opponent).owner);
                         rs_combat_trigger_reflex_ability(this, 0.0);
                     }
                     return;
@@ -2013,15 +2009,15 @@ pub unsafe extern "C" fn rs_combat_update_exchange(this: *mut living_combat) {
             return;
         }
         COMBAT_HIT => {
-            if (*opp).state != COMBAT_IDLE {
-                if (*opp).state == COMBAT_REACTING {
+            if (*(*t).opponent).state != COMBAT_IDLE {
+                if (*(*t).opponent).state == COMBAT_REACTING {
                     (*t).state = COMBAT_IDLE;
                 }
                 return;
             }
         }
         COMBAT_DEFENCE => {
-            if (*opp).state != COMBAT_IDLE && (*opp).state != COMBAT_REACTING {
+            if (*(*t).opponent).state != COMBAT_IDLE && (*(*t).opponent).state != COMBAT_REACTING {
                 if !rs_combat_defense_in_time(this) {
                     return;
                 }

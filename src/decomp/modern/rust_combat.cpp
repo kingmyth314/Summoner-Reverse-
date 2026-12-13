@@ -504,12 +504,13 @@ struct rc_check {
     int f;
     rc_snap s0, scpp, srs;
     int draws_cpp;
-    rc_check(int fn, living_combat *a, living_combat *b)
+    // self_only: only `a` (reset: the constructor calls it before `opponent` is written, so it must not be read).
+    rc_check(int fn, living_combat *a, living_combat *b, bool self_only = false)
     {
         f = fn;
         s0.n = 0;
         snap_add(&s0, a);
-        if (a)
+        if (a && !self_only)
             snap_add(&s0, a->opponent);
         snap_add(&s0, b);
         if (b)
@@ -573,6 +574,7 @@ static bool feq(float a, float b) { return memcmp(&a, &b, 4) == 0 || (a != a && 
 
 // Comparisons by result type. The C++ runs first (the hook sees rc_depth > 0), then the Rust.
 #define CHECK_VOID(F, A, B, CPP, RS) do { rc_check k_(F, A, B); CPP; k_.mid(); RS; k_.end(false, ""); } while (0)
+#define CHECK_VOID_SELF(F, A, CPP, RS) do { rc_check k_(F, A, NULL, true); CPP; k_.mid(); RS; k_.end(false, ""); } while (0)
 #define CHECK_RET(T, F, A, B, CPP, RS, EQ, FMT, CAST) do { \
         rc_check k_(F, A, B); T rc_ = CPP; k_.mid(); T rr_ = RS; char t_[160]; \
         bool d_ = !(EQ(rc_, rr_)); if (d_) snprintf(t_, sizeof t_, "result C++ " FMT " Rust " FMT, CAST(rc_), CAST(rr_)); \
@@ -587,7 +589,7 @@ static bool feq(float a, float b) { return memcmp(&a, &b, 4) == 0 || (a != a && 
 #define CHECK_PTR(T, F, A, B, CPP, RS) CHECK_RET(T, F, A, B, CPP, RS, EQ_PLAIN, "%p", AS_PTR)
 
 // Compared.
-void rc_reset(living_combat *self) { CHECK_VOID(RC_RESET, self, NULL, self->reset(), rs_combat_reset(self)); }
+void rc_reset(living_combat *self) { CHECK_VOID_SELF(RC_RESET, self, self->reset(), rs_combat_reset(self)); }
 void rc_pick_parry(living_combat *self) { CHECK_VOID(RC_PICK_PARRY, self, NULL, self->pick_parry(), rs_combat_pick_parry(self)); }
 void rc_pick_dodge(living_combat *self) { CHECK_VOID(RC_PICK_DODGE, self, NULL, self->pick_dodge(), rs_combat_pick_dodge(self)); }
 // string_buffer is written by both sides (the same text) and not compared.

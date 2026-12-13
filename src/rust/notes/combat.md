@@ -14,9 +14,10 @@ The melee combat unit of Sum.exe (0x463360-0x468c77): 69 functions, 1,989 code l
 | First game build with the Rust (`--rust`, 2 min 46 s) | 12:32:08 - 12:34:55 |
 | Check build (`--rust-check`, 3 min 30 s) | 12:35:04 - 12:38:34 |
 | Differential test working, 500,000 cases | 12:47 |
-| End (builds, sweep, check.mjs, notes) | about 12:55 |
+| First complete commit (port, test, notes) | 12:52 |
+| End (review fixes: callee reads, the constructor's check, `static mut`, re-reads; rebuilt, retested) | 13:03 |
 
-So about 55 minutes for the module (1,910 C++ code lines ported), the out-of-game test included. Build times with
+So about 55 minutes to the first complete commit and 64 minutes in all for the module (1,910 C++ code lines ported), the out-of-game test included. Build times with
 five agents building at once (Observed): plain x64 1 min 50 s (all units), `--rust` 2 min 46 s, `--rust-check`
 3 min 30 s, VC6 `--config fixed` 44 s, strict sweep 1 min 7 s.
 
@@ -37,6 +38,11 @@ do not byte-match in `src/decomp/vc6-matches.txt` (the other 56 compiled functio
 - Compare kinds (the `test ah, 0x41` / `0x1` forms), branch order, the order of the summed terms
   (protection: level, 6, 8, 7, 4, 3; position facing: z, y, x; the AXESPIN and tag distances: z, x, y and z, y, x),
   struct offsets and call targets agree with the C++.
+- `melee_damage`'s self-cast cases (0x465624-0x465bfe: mend, steelskin, overpower with `get_hit_by_spell` and the
+  hit sound after either branch; bless, revitalize, prayer with `spell_cast_execute` and no sound; spells 0x0, 0x13,
+  0x10, 0x15, 0x4, 0x16) were read by their calls and pushed constants, the rest instruction by instruction.
+  `combat_get_weapon_tag_position`'s start, end and bone loop were read in full, its middle (the inline matrix
+  copies) by its calls only.
 - **Result: no behavioural error. No C++ fix, so no D number.**
 - What the original computes differently and no build reproduces (Inferred, not errors of the C++): the original
   keeps some intermediates in x87 extended precision where the C++ rounds them to float in the 64-bit build
@@ -81,7 +87,10 @@ do not byte-match in `src/decomp/vc6-matches.txt` (the other 56 compiled functio
   not collide at the merge). The matrix and vector units (another round-1 module, `matrix`, for the matrix one) are
   called by their C names through shims, never Rust to Rust.
 - **The Rust never holds a reference across a call:** every record field is read and written through the raw
-  pointer, because the C++ the Rust calls can change the records (a death resets them).
+  pointer, and the C++ globals the C++ changes are `static mut`, because the C++ the Rust calls can change them (a
+  death resets records). Where the C++ re-reads a member after a world-changing call, the Rust re-reads it too
+  (`skill` in the axe spin loop, `opponent` in `update_exchange` and `resolve_exchange`); `owner` and `info`, which
+  nothing changes after creation, are kept in locals.
 - **FIXED_BUILD fixes:** G13 AimedAttackSkill, K20 MetalHitEffects, G300 RobeOfRestoration, G31 BossSpellInRange are
   compile-time in the C++ (no runtime `[Fixes]` check exists for them), so the Rust has them unconditionally.
 - **cargo test:** `combat.rs` is `#![cfg(not(test))]`: the module is all calls into the game, which a unit-test
@@ -102,8 +111,16 @@ do not byte-match in `src/decomp/vc6-matches.txt` (the other 56 compiled functio
 - **The CRT rand state:** the UCRT keeps it per thread with no accessor, so it cannot be saved. Instead the C++ side
   runs first (the unit's `rand` / `frand` are `#define`d to recording versions in combat.cpp under
   `RUST_COMBAT_CHECK`), and the Rust side gets the same values from the record (`rsc_rand`). The CRT advances once,
-  as in the plain build. The compared functions' callees draw no random numbers (Observed: the pure Character / AI
-  getters, the move lookups, the matrix and vector calls).
+  as in the plain build. The compared functions' callees were read for that (Observed, 2026-12-13):
+  `Character::get_skill`, `skill_allowed`, `has_status`, `status_value`, `get_resistance`, `get_max_stat` (and the
+  equipment bonuses they call), `find_move`, `find_move_alt`, `move_trigger_time_left`, `get_current_move`,
+  `ai_state::is_mode`, `is_disabled_any`, `charinfo_collect_moves`, `move_get_trigger_time`, `party_count_active`,
+  `living_from_handle`, `skill_is_combat_special`, `vim_find_tag`, `vim_get_tag_transform` and the bone transform
+  (`compute_bone_matrix` / `build_bone_matrices`): none draws a random number or writes game state, except the bone
+  cache, which the first side fills for the frame and the second side reads back unchanged (same values; an
+  out-of-range bone would print its "CHAR INST" console line twice).
+- **The constructor:** `living_combat()` calls `reset()` before `opponent` is written, so the check of `reset`
+  saves only its own record (it writes nothing else) and never reads the uninitialised pointer.
 - **Trace-only (31 functions):** the rest change the world (moves played, damage, statuses, effects, sounds, spells,
   decals, net messages) and run the C++ only in check mode, through a one-shot pass of the hook that does not open a
   comparison, so the compared functions they call are still compared (for example `roll_defense` inside
@@ -170,8 +187,8 @@ played, hit points, statuses, effects, sounds, spells, decals, hud messages, net
 
 | Run | Result |
 |---|---|
-| seeds 1-5, 100,000 cases each (about 1,700 per function per seed), 0.9 s each | **0 differences**; the glue's check mode logged 0 differences |
-| `--features naive_f32` (negative control: five expressions in plain f32), seed 1, 20,000 cases | **93 differences**: `get_protection` 61, `melee_damage` 17, `resolve_hit_vs` 7, `resolve_hit` 5, `apply_melee_hit` 3; the glue's check mode logged its own (10, rate-limited) |
+| seeds 1-6, 100,000 cases each (about 1,700 per function per seed), 0.9 s each | **0 differences**; the glue's check mode logged 0 differences |
+| `--features naive_f32` (negative control: five expressions in plain f32), seed 1, 20,000 cases | **91 differences**: `get_protection` 61, `melee_damage` 17, `resolve_hit_vs` 6, `resolve_hit` 4, `apply_melee_hit` 3; the glue's check mode logged its own (10, rate-limited) |
 
 Blind spots (Observed / Inferred): the naive versions of `combat_position_modifier`'s height test and
 `roll_defense`'s total gave no difference on the random data (a rounding rarely moves a value across those
@@ -223,6 +240,8 @@ comparisons). The stubs are not the game: real move tables, AI states and animat
 ## Open risks
 
 - The 31 trace-only functions are compared only by the stubbed difftest and by the lead's trace comparison.
+- The difftest's stubs never call back into the unit (the game's `add_hp` can kill and reset records): values the
+  Rust keeps across a world-changing call are tested there only where the stubs change them.
 - `string_buffer` (the counter-attack message) is written by both sides in check mode and not compared.
 - The recorded-rand scheme assumes the compared functions' callees never call `rand` (true for the callees read on
   2026-12-13) and that only the main thread runs combat.
