@@ -7,7 +7,7 @@ console commands and their initialisers, the constructor and destructor, the two
 byte-match, and the 2 `unsure` ones are compiler-generated empty destructors. Outside the game: **0 differences in
 20.4 million compared calls** (difftest, 5 seeds), against 45,349 in 818,029 for a deliberately naive f32 port; the
 check mode itself, run outside the game on the public names, gave **0 differences in 930,578 compared calls**
-(3 seeds). Not run in the game (the lead does that). Times: 11:59 to 12:46, about 47 minutes for 691 lines of
+(3 seeds). Not run in the game (the lead does that). Times: 11:59 to 12:44, about 44 minutes for 691 lines of
 ported C++ code (Observed from the clock).
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-3 and 5)
@@ -170,7 +170,7 @@ sequence (state 1) is not exercised in the difftest (no constructor in Sum.exe t
 | `--rust` build done | 12:23:32 (3 min 38 s) |
 | `--rust-check` build done | about 12:28 (3 min 31 s) |
 | Difftest 0 differences | about 12:30 |
-| End (checks, notes, commits) | 12:46 (about 47 minutes in all; 691 lines of C++ code ported, about 880 lines per agent-hour) |
+| End (checks, notes, commits) | 12:43:36, the second commit (about 44 minutes in all; 691 lines of C++ code ported, about 940 lines per agent-hour) |
 
 ## What the lead must run in the game
 
