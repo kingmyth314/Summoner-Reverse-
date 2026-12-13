@@ -22,6 +22,11 @@
 //! the unit (Character and AI members, spells, effects, sounds, the boss hooks, the matrix and vector units, the
 //! CRT's rand) goes through an `extern "C"` shim `rsc_*` in src/decomp/modern/rust_combat.cpp.
 
+//!
+//! Not compiled under `cargo test`: the module is all calls into the game's C++ (94 shims and 9 globals), which a
+//! unit-test binary does not link. Its test is tools/rust-combat-difftest.mjs (the C++ against the Rust over random fake
+//! worlds, with the real check-mode glue) and the check build in the game.
+#![cfg(not(test))]
 #![allow(non_upper_case_globals, non_camel_case_types, non_snake_case, clippy::missing_safety_doc)]
 
 use crate::pfgeom::{cvtt, floor_i32, sqrt_f64, vector3};
@@ -439,6 +444,10 @@ unsafe fn count(f: usize) {
     let p = addr_of_mut!(rs_combat_counters) as *mut u64;
     *p.add(f) += 1;
 }
+
+/// The crate feature naive_f32 (an experiment only, tools/rust-combat-difftest.mjs --features naive_f32): five of the
+/// unit's float expressions in plain f32 (the "obvious" port), to show that the differential test catches the drift.
+const NAIVE: bool = cfg!(feature = "naive_f32");
 
 // ---- Small helpers ------------------------------------------------------------------------------------------------
 
@@ -1096,7 +1105,7 @@ pub unsafe extern "C" fn rs_combat_roll_defense(this: *mut living_combat, att: *
         dodge = 0.0;
     }
     let d = dodge;
-    let total = (w(hit) + w(d) + w(parry)) as f32;
+    let total = if NAIVE { hit + d + parry } else { (w(hit) + w(d) + w(parry)) as f32 };
     let (parry_chance, dodge_chance) = if total > 0.0 { (parry / total, d / total) } else { (0.0f32, 0.0f32) };
     let mut r = frand();
     if Super_power && ctype((*att).owner) == 7 {
@@ -1315,7 +1324,7 @@ pub unsafe extern "C" fn rs_combat_position_modifier(attacker: *mut Character, d
     let ap = *pos_of(attacker);
     let dp = *pos_of(defender);
     let mut m: f32 = 0.0;
-    if w(dp.y) + w(0.25) < w(ap.y) {
+    if if NAIVE { dp.y + 0.25 < ap.y } else { w(dp.y) + w(0.25) < w(ap.y) } {
         m = 0.25;
     }
     if w(dp.y) - w(0.25) > w(ap.y) {
@@ -1357,7 +1366,11 @@ pub unsafe extern "C" fn rs_combat_get_protection(this: *mut living_combat) -> f
             }
         };
         let (p3, p4, p7, p8, p6) = (part(e3), part(e4), part(e7), part(e8), part(equip(c, 6)));
-        prot = (lvl + w(p6) + w(p8) + w(p7) + w(p4) + w(p3)) as f32;
+        prot = if NAIVE {
+            level(c) as f32 * 0.01 + p6 + p8 + p7 + p4 + p3
+        } else {
+            (lvl + w(p6) + w(p8) + w(p7) + w(p4) + w(p3)) as f32
+        };
     }
     if rsc_has_status(c, STATUS_BLESS) {
         return rsc_status_value((*this).owner, STATUS_BLESS) + prot;
@@ -1445,7 +1458,11 @@ pub unsafe extern "C" fn rs_combat_melee_damage(this: *mut living_combat, _unuse
             if ctype(owner) == 7 {
                 party = -party;
             }
-            dmg = ((w(frand()) - w(0.5) + w(party)) * w(dmg) * w(0.6) + w(dmg)) as f32;
+            dmg = if NAIVE {
+                (frand() - 0.5 + party) * dmg * 0.6 + dmg
+            } else {
+                ((w(frand()) - w(0.5) + w(party)) * w(dmg) * w(0.6) + w(dmg)) as f32
+            };
             if species(owner) == 0x91 {
                 dmg += dmg;
             }
@@ -1480,7 +1497,11 @@ pub unsafe extern "C" fn rs_combat_melee_damage(this: *mut living_combat, _unuse
         SKILL_SERPENT_WHIP => dmg = level(owner) as f32 * 10.0,
         _ => {}
     }
-    dmg = ((w((*t).chain_count as f32) * w(0.1) + 1.0) * ((1.0 - w(prot)) * w(dmg))) as f32;
+    dmg = if NAIVE {
+        ((*t).chain_count as f32 * 0.1 + 1.0) * ((1.0 - prot) * dmg)
+    } else {
+        ((w((*t).chain_count as f32) * w(0.1) + 1.0) * ((1.0 - w(prot)) * w(dmg))) as f32
+    };
 
     match skill {
         SKILL_ICY_TOUCH => elemental = 1,
