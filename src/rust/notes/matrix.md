@@ -6,7 +6,7 @@ rows plus a position row) and three interpolation functions. Ported to `src/rust
 `tools/rust-matrix-difftest.mjs` (C++ side `src/rust/pathfinding/src/matrix/difftest.cpp`).
 
 **Summary (Observed, 2026-12-13):** 38 of the unit's functions ported, all 38 compared in check mode except
-`matrix::set_random` (trace-only: it draws `rand()`). The pre-port check found no error in the C++ (51 of the 52 swept
+`matrix::set_random` (trace-only: it draws `rand()`). The pre-port check found no error in the C++ (45 of the 46 swept
 functions byte-match, the one that does not is the `unsure` `matrix43::transpose_in_place`, and its data movement
 agrees with the disassembly). Outside the game: **0 differences in 19 million comparisons** (5 seeds x 100,000 cases x
 38 functions); the negative control (every operation rounded to f32) gives 153,405 differences in 760,000. The check
@@ -21,7 +21,11 @@ wrapper itself was tested outside the game in both directions. Not yet run in th
 | First build of the Rust (`cargo test`, 22 tests passing) | 12:13 |
 | First run of the differential test with 0 differences (after two harness fixes, below) | about 12:22 |
 | Builds started (four configurations, run one after the other in the background) | 12:23 |
-| End | see the commit time |
+| Builds done (x64 plain 217 s, `--rust` 203 s, `--rust-check` 122 s, `--config fixed` 46 s, one after the other while the other agents built too) | 12:34 |
+| Strict sweep (90 s), `check.mjs`, replay-tool build check | 12:36 |
+| End (notes corrected, second commit) | about 12:40 |
+
+Agent wall time: about 41 minutes for about 560 lines of ported C++ code (Observed / Inferred split as above).
 
 ## Pre-port check (rust-port.md, "Before porting a module", steps 1-3 and 5)
 
@@ -30,7 +34,8 @@ wrapper itself was tested outside the game in both directions. Not yet run in th
   byte-match (`differs`). No caller.
 - `likely`: the two dynamic initialisers of `identity_matrix` / `identity_matrix43` (0x50f9e0 / 0x50fa40, with their
   thunks 0x50f9d0 / 0x50fa30): not swept (generated code).
-- Every other function of the unit byte-matches (51 entries `match`).
+- Every other swept function of the unit byte-matches: 46 entries for the unit (the 8 constructors and the 38
+  ported functions), 45 `match` and the one `differs` above.
 
 **Read against the disassembly (Observed, `node tools/asm.mjs fn`):**
 - 0x511bb0: traced every load and store of the x87 / integer moves. The result is m11 = o01, m01 = o10, m10 = o30,
@@ -39,7 +44,8 @@ wrapper itself was tested outside the game in both directions. Not yet run in th
   not its behaviour. One difference that cannot matter: the original moves 8 of the floats through the x87 stack, which
   would quiet a signalling NaN; the 64-bit build moves bits. No fix.
 - 0x50f9e0: `identity_matrix = matrix(vector3(1,0,0), vector3(0,1,0), vector3(0,0,1))` through the out-of-line
-  constructors, as written. 0x50fa40 the same for the matrix43. No fix.
+  constructors, as written. 0x50fa40: `identity_matrix43 = matrix43(vector3(1,0,0), vector3(0,1,0), vector3(0,0,1),
+  vector3(0,0,0))` through 0x5113f0, as written. No fix.
 
 **Undefined behaviour (Observed in the C++):** none in the unit. Every local matrix (`invert`'s adjugate, the products'
 results, `orthogonalized_from_fvec`'s copy, `matrix43_interpolate`'s result, filled by `quaternion::to_matrix`'s 48
@@ -133,7 +139,11 @@ their C++ mangled names because the glue defines them in C++.
 | `--check-wrapper` (the glue in check mode, public names called as the game does), 2,000 rounds of 13 calls | every call returned the C++ result; the wrapper logged 0 differences |
 | `--check-wrapper --naive` | every call still returned the C++ result; the wrapper logged 5,673 differences (`rust matrix: ... differs` lines with inputs, rate-limited as designed) |
 | `cargo test --release` (src/rust/pathfinding) | 22 passed (5 of them this module's) |
-| builds, sweep, check.mjs | see below |
+| `link-build --config experimental --compiler clang --arch x64`, plain / `--rust` / `--rust-check` | unresolved 0; multiply defined 0 each; clang warnings 192 in all three (the glue adds none) |
+| `link-build --config fixed` (VC6) | unresolved 0; multiply defined 0 |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --check src/decomp/vc6-matches.txt` | 5,618 matched, 0 lost (the rename windows leave the shipped text unchanged) |
+| `node tools/check.mjs` | 0 errors, 0 warnings |
+| `node tools/pathfinding-replay.mjs --no-run` (links the default-feature library, which now contains this module) | builds: its automatic stubs cover `Homogeneous_column` and the `rs_cb_matrix_*` shims (91 stubs), which it never reaches |
 
 Coverage of the test: random matrices of six kinds (random values with inf / NaN / denormals, rotations with and
 without noise, near the identity, near a half turn, zero rows or columns, equal rows, vertical forward vectors), random
@@ -180,10 +190,20 @@ calls).
    inlines it), `has_zero_axis`, `determinant`, `orthogonalized_from_fvec`, `orthogonalized`, `transpose`,
    `orthogonalize_b`, both `transpose_in_place`, `invert`, `set_from_forward_right`, `rotate_between`,
    `matrix43::equals` and the three interpolation functions. A `NOT CALLED` line listing those is expected; they are
-   covered only by the differential test.
+   covered only by the differential test. `matrix::set_random` always shows 0 Rust calls in the check mode (it is
+   trace-only), so it is on the Rust side's `NOT CALLED` line by design.
 5. The `--rust` build against the plain one through `tools/repro-run.mjs` and `tools/trace-diff.mjs` (the repeatable
    runs): `set_random` is only tested there, and every animated frame depends on this module, so a first differing
    frame would point here quickly.
+
+## Shared changes for the lead (not made: files outside this module's slot)
+
+- `docs/tools.md` should get `tools/rust-matrix-difftest.mjs` (AGENTS.md: new tools go there).
+- `[Debug] RustMatrixCheckEvery` is a new Debug key (Debug keys need no summonerfix.ini entry; check.mjs accepts it).
+- `rs_pathfinding_counters` alignment (see Traps).
+- Tools that link the whole crate (`pathfinding-replay.mjs`) now also see this module's C++ references; the replay
+  tool's automatic stubs handle that (Observed). A per-module cargo feature would be cleaner once all five modules
+  are merged.
 
 ## Open risks
 

@@ -152,8 +152,8 @@ static void rq(quaternion *q)
     }
 }
 // The interpolation parameter. Finite and small: quaternion_slerp (quaternion unit, not ported) wraps t into 0..1 with
-// `while (t < 0) t += 1` / `while (t > 1) t -= 1`, which never ends for an infinite t or one of 2^24 or more (or a NaN
-// that... no: a NaN leaves both loops at once). The first run of this test hung there (2026-12-13).
+// `while (t < 0) t += 1` / `while (t > 1) t -= 1`, which never ends for an infinite t or one of 2^24 or more (a NaN
+// leaves both loops at once). The first run of this test hung there (2026-12-13).
 static float rt()
 {
     int k = rnd() % 10;
