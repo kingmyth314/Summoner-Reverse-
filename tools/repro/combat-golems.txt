@@ -1,0 +1,19 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers), planned 2026-12-13 in frame mode with captures (capture pixels of
+# the 2560x1440 test window): a click on the Iron Golem walks Joseph and Flece into the trigger of the intro (about
+# frames 400-1,000), then a melee fight with the Broken Brass Golems: a click on one attacks it, a summoned golem
+# joins (summon 38), two walls of fire are cast by Joseph and one by the summon (firewall). The Iron Golem falls
+# between frames 3,000 and 3,600, Joseph and Flece before 4,800 (seen 2026-12-13). 5,400 frames = 90 s.
+atframe 300
+click 185 190
+atframe 1800
+click 300 140
+atframe 2400
+summon 38
+atframe 3000
+firewall 2 4
+atframe 3600
+party
+firewall 1 3 summon
+atframe 4800
+party
+atframe 5400

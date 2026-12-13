@@ -546,11 +546,16 @@ command as a problem (exit code 1).
 | `--every N`, `--dump-from A --dump-to B` | full dumps every N frames (default 60), and every frame from A to B |
 | `--rand` | `StateTraceRand=1`: the callers of each `rand` call per frame |
 | `--before "CMDS"` | commands run before the load (e.g. `wait 40000` in the main menu) |
+| `--log FILE` | the agent's whole answer to the scenario (every command's output: `party`, `flag`, `npcdead` ... lines; added 2026-12-13) |
 
 `trace-diff.mjs A B [--max N]` compares the first epoch of two traces over the frames both have: `identical: N
 frames`, or the first divergent frame and the parts of its line that differ (rand, clocks, game state, camera, party,
-living characters, other objects), the first frame where the game state differs, the `R` lines of that frame if
-present, and from the dumps before and after it the characters and objects (by handle) and fields that differ. Exit
+living characters, other objects; since 2026-12-13 also AI, combat records, status effects and spells, inventory, story
+flags, level script world), the first frame where the game state differs, the `R` lines of that frame if
+present, and from the dumps before and after it the characters and objects (by handle), their AI and combat records,
+the script objects (by index), the spells, inventory, story, level and camera lines, and the fields that differ
+([the widened trace](future/repeatable-runs.md#the-widened-trace-2026-12-13)). Older traces without the new parts
+compare as before. Exit
 code 0 identical, 1 different.
 
 The keys (first `[Debug]` section): `FixedSeed=N`, `FixedFrameTime=1/60` (or ms), `FixedFramePace=1`, `StateTrace=1`,

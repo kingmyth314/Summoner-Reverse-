@@ -20,6 +20,13 @@ scenario) and `tools/trace-diff.mjs` (compares two traces). **Observed** on 2026
   was caught at that frame;
 - the Rust build (`--rust`) and the C++ build gave identical traces on both scenarios.
 
+**Update 2026-12-13** ([the widened trace](#the-widened-trace-2026-12-13)): the trace now also holds each character's
+AI record and goals, its combat record, status effects, spells in flight and spell timers, the inventory and gold, the
+story flags of the save and what the level script drives (script objects, triggers, doors, level objects), and the
+camera's own state, at about 0.06 to 0.1 ms per frame. Three new scenarios (the Khosani laboratory, the camera, a
+melee fight with a summon and spells) each repeated over 13,800, 3,600 and 5,400 frames, and a one-line change in each
+of the five units being ported to Rust was caught by `trace-diff` (**Observed**).
+
 Why it was needed: on 2026-12-12 the same build, loading the Undead Rider save twice, gave two different fights
 (in one Flece fell after 13 s, in the other all three stood after a minute; [Rust port](rust-port.md#second-module-in-the-game-observed-2026-12-12)).
 Whole-run comparisons of builds meant nothing while that was so.
@@ -135,6 +142,9 @@ objects (effects, items, projectiles) the handle, type, position, orientation an
 frame boundary, so frame N's line is the state after frame N-1 ran. A full dump (`D` lines, floats as `%.9g`, which
 round-trips a float exactly) follows every `StateTraceEvery`-th line.
 
+Since 2026-12-13 the line ends with six more hashes and the camera hash covers more: see
+[the widened trace](#the-widened-trace-2026-12-13).
+
 Size and cost (**Observed**): 1.3 MB for 6,000 frames with dumps every 60 frames, 3.2 MB with `StateTraceRand`. The
 6,000-frame runs took about 13 s of wall time including the load, with the trace on; 12,000 frames took 22 s, under
 2 ms per frame for everything (game, rendering, trace). So the trace costs at most about 2 ms of a 16.7 ms frame;
@@ -190,9 +200,107 @@ Rerun by the lead after the merge into main, the same evening (**Observed**): th
 Rider scenario, identical over 6,000 frames (14.0 s and 13.4 s of wall time); the player build against the `--rust`
 build on the walk, identical over 4,800 frames.
 
+## The widened trace (2026-12-13)
+
+Done for the parallel Rust ports of 2026-12-13 (`game/combat.cpp`, the Undead Rider AI
+`game/unnamed_ghost_rider_0x4b9e70.cpp`, `game/unnamed_camera_0x4778b0.cpp`, `vsdk/matrix.cpp`,
+`game/level_script_khosani_lab.cpp`): before, a divergence in those systems showed up only once it moved a character
+or the camera. Code: `src/decomp/modern/repro.cpp` (`hash_ai`, `hash_combat`, `hash_status`, `hash_spells`,
+`hash_inventory`, `hash_story`, `hash_level`, `hash_camera_ext`, `dump_ai`, `dump_world`).
+
+The frame line gains six hashes, all also in `h`:
+
+```
+F ... o <objects> <count> a <ai> k <combat> x <effects> i <inventory> g <story> v <level>
+```
+
+| Part | What it hashes (every living character unless noted) |
+|---|---|
+| `a` AI | the AI record: mode, sub-mode, previous and pending modes, combat style, priority, flags, target, previous target, mode target, attack point, approach point, attack range, cast point, wander radius, current goal, emerge move, disable time, path state (started, step, flags, start point), the eleven AI timers, the five goal slots (type, flags, id, time, priority, point, layer, spell, target, argument) and the eight attack slots |
+| `k` combat | the `living_combat` record (target, timer, state, move, chain fields, attack turn, anim, skills, hits, flinch anim, position modifier, cooldown, backstab), and level, XP, team, base HP and AP |
+| `x` effects | the 18 status slots (kind, time left, effect, source, spell or item type, tick timer, value) and the AP timer; once per frame the spell missiles, the used spell effect records, the cast-effect tracks, the spell cooldowns and the 108 global spell timers |
+| `i` inventory | gold, the party inventory (count, item type, charges per entry) and each party member's ten equipment slots |
+| `g` story | the save's per-level blocks (flag bits, automap bits, ints, floats) and visit counts of all 51 levels, the conversation bits, the quest flags, the door bits, the level item list, the map labels; `cur_level_index`, the joined flags, `level_script_event_active`, the exit block flags, `game_frozen` |
+| `v` level | the level's script objects (end mode, action, actions, handle, suspended, hidden, trigger level, timer), the triggers' flags, every door (state, timer, lock, orientation and centre of its level object) and every level object's flags (shown / hidden) |
+| `c` camera (widened) | besides the eye and `level_time`: mode, previous mode, flags, state stack depth, whether a sequence runs, look-at point, orient mode, yaw, zoom, elevation, fov, distance, look height, eye offsets, saved zooms, follow eye and orientation, view position and orientation, heights, eye velocity, history index and count, auto-view timer, enemy-near flag, input rates |
+
+A `GameTimer` holds the ticker value at which it expires; the trace takes the time left (value minus the ticker), so a
+timer set before the epoch hashes the same in every run. Pointers are never hashed: items as their type index,
+characters as handles.
+
+The full dump (`D` lines, every `StateTraceEvery` frames) adds: `A <handle>` per character (the AI and combat record,
+stats, active status slots, equipment), `M` (spells), `I` (inventory), `S` (story: the current level's flag bytes, ints
+and floats, a hash per level, the quest flag bytes), `P <index>` per script object, `V` (triggers, doors, a hash of the
+level objects' flags) and `C` (the camera). `trace-diff` names the part, the record and the field, for example
+`AI and combat of character 122011: combat: ... | ...`.
+
+**Not read** (**Inferred** to show up through the hashes above, one frame or more later): the per-boss records in the
+boss units (the Undead Rider's `ghost` state with its think and target timers, Pyrul's), the level scripts' own
+variables (the Khosani lab's puzzle grid, flippers and timer), the music, the interface, the AI groups.
+
+**Cost** (**Observed**, `# cost` comment lines that the trace now writes every 600 frames, wall time of the trace
+code alone): mean 57 to 76 µs per frame with a dump every 60 frames on the new scenarios, up to 102 µs while five
+other agents were building on the same machine; the largest single frame (a dump) 0.9 to 4 ms. Under 1 % of a
+16.7 ms frame. A trace with dumps every 60 frames is 1.7 MB for 3,600 frames of the Undead Rider, 2.7 MB for 5,400
+frames of the golem fight and 12.1 MB for 13,800 frames of the Khosani lab (about 30 characters and 200 script
+objects); without dumps (`--every 0`) the lab's is 3.7 MB.
+
+`repro-run` has `--log FILE` (the agent's whole answer to the scenario) since the same day.
+
+### The new scenarios (2026-12-13)
+
+Planned in frame mode with captures of the 2560x1440 test window (clicks are capture pixels). Each is one fresh process
+per run, as `repro-run` does.
+
+| Scenario | Save | What happens (frames at 1/60 s) | Units reached |
+|---|---|---|---|
+| `tools/repro/khosani-lab.txt`, 13,800 frames | `08-giant-salamanka.sav` | three clicks (600, 800, 1,000) walk Joseph down the ledge into `$salstart`, which starts the Giant Salamanka intro (about 1,050-2,800); the fight; `summon 38` (a golem) at 3,300; `npchp 0.6` at 4,800 (the stage 2 cutscene), `npchp 0.3` at 8,400 (stage 3), `npckill` at 11,400 (the death cutscene, then the Ring of Fire reward, `got_ring_of_fire` = 1); at 13,200 `callstr 4f95a0 puzzle-flippers31`, the level's use hook with a beam puzzle flipper (the story hash changes at frame 13,201) | the Khosani lab script every frame (`ls_khosanilab_frame`, the room intros, the salamanka fight, the cutscene ends, the use hook and puzzle), combat, matrix, the camera |
+| `tools/repro/camera-rider.txt`, 3,600 frames | `04-undead-rider.sav` | the intro cutscene (2-723: the cutscene camera), then `postkey` Left 90 frames at 900, Right 180 at 1,200, Up 60 at 1,500, Down 150 at 1,800, Up 120 at 2,100, Right 120 at 2,400, Down 60 at 2,700; a camera sequence runs again around frame 2,520 | the camera (turn, zoom, its clamps, sequences), the Undead Rider AI, combat, matrix |
+| `tools/repro/combat-golems.txt`, 5,400 frames | `02-iron-golem.sav` | a click on the Iron Golem (300) walks Joseph and Flece into the intro trigger; a click attacks a Broken Brass Golem (1,800); `summon 38` (2,400); `firewall 2 4` by Joseph (3,000) and `firewall 1 3 summon` (3,600). The Iron Golem falls between 3,000 and 3,600, Joseph and Flece before 4,800 | combat (hits, misses, damage, deaths), spells (walls of fire), a summon, matrix, the camera |
+
+The camera keys act (**Observed**): the same save with no keys diverges from the scenario at frame 901, the first
+frame after the first `postkey`. `npchp` and `npckill` are harness shortcuts (they set HP through
+`character_add_hp`); they make the stage cutscenes come at fixed frames, which is what a repeatable run needs, and
+prove nothing about the game.
+
+### The proof runs (Observed, 2026-12-13)
+
+The 64-bit experimental clang build of this work, copied into the test folder as `Sum-exp-clang-x64-r1test.exe`,
+`FixedSeed=12345`, `FixedFrameTime=1/60`, dumps every 60 frames.
+
+| Run | Result |
+|---|---|
+| `khosani-lab.txt`, two runs | **identical, 13,800 frames** (18.1 s and 22.9 s of wall time) |
+| `camera-rider.txt`, two runs | **identical, 3,600 frames** (7.4 s, 9.5 s) |
+| `combat-golems.txt`, two runs | **identical, 5,400 frames** (10.5 s, 13.2 s) |
+| `khosani-lab.txt` with `--every 0` against a run with dumps | identical, 13,800 frames (the dumps change nothing) |
+| the `--rust` build of the same source (the two Rust modules then in `main`: the pathfinding geometry and search) against the first plain run, each scenario | **identical**: 13,800, 3,600 and 5,400 frames |
+| `undead-rider.txt` (the old scenario) with the widened trace, two runs over the first 1,800 frames | identical, 1,800 frames |
+
+### Negative controls per module (Observed, 2026-12-13)
+
+For each unit, a one-line change in a scratch build (built, copied as `Sum-exp-clang-x64-r1neg-<unit>.exe`, the source
+reverted at once; never committed), run on a scenario that reaches it and compared with the first plain run:
+
+| Unit | The change | Scenario | First divergent frame | What `trace-diff` showed |
+|---|---|---|---|---|
+| `game/combat.cpp` | `get_protection`, the armoured branch: `c->level * 0.01f` to `0.02f` | `combat-golems` | **2,228** | party and living characters; at the dump of 2,280 Flece's HP 197 against 198 |
+| `game/unnamed_ghost_rider_0x4b9e70.cpp` | `ghost_choose_attack`, stage 1: `ghost_timer2_set_random(20000, 30000)` to `(10000, 30000)` | `camera-rider` | **2,265** | the rand state and the AI part first (the rider re-picked its target sooner); at 2,280 Joseph's position and velocity, combat state and AI timers of four characters |
+| `game/unnamed_camera_0x4778b0.cpp` | `apply_input_deltas`: the turn time at elevation 4 and above, `7.5f` to `8.0f` | `camera-rider` | **2** | the camera part: yaw -1.1430819 against -1.14133668 at frame 60 (the camera turns from the start of the intro) |
+| `vsdk/matrix.cpp` | `matrix::set_from_forward`: `rvec.y = 0.0f` to `0.001f` | `combat-golems` | **2** | the camera part: the camera's orientation (`eyeorient`) |
+| `game/level_script_khosani_lab.cpp` | `ls_khosanilab_salamanka_fight`: the `$salstart` radius `4.0f` to `5.0f` | `khosani-lab` | **834** | everything at once: the intro starts earlier (game flags, camera, the Salamanka and the party, AI, the story flags, the level's doors and script objects); 42 entries at the dump of 840 |
+
+A first camera control, the turn time below elevation 4 (`6.0f` to `6.5f`), gave **identical** traces: the Undead
+Rider's camera sits at elevation 7, so that branch never ran. It is the reason the table's change is the other branch;
+a change in code a scenario does not run cannot be seen. The five scenarios were not checked for function coverage;
+parts of the units are **Inferred** not to run in them (the camera's glide mode and the world map clamps, the lab's
+other rooms, which the party never enters, most of the beam puzzle; **Unknown** whether the Undead Rider reaches its
+stages 2 and 3 within 3,600 or 6,000 frames).
+
+
 ## What is left
 
-- **Other scenarios.** Two scenarios were run. Other levels, spells, summons, conversations, shops and the world map
+- **Other scenarios.** Two scenarios were run (five since 2026-12-13). Other levels, spells, summons, conversations, shops and the world map
   were not; each may hold another source like the footstep's (sound results feeding `rand` or game state). The tool
   to find one is there: `StateTraceRand` and a dump window at the divergent frame (**Unknown** how many are left).
 - **A second load in the same process is not a fresh start.** A `loadsave` in a running level went another way than
@@ -203,7 +311,8 @@ build on the walk, identical over 4,800 frames.
   trace, but the C runtime's `rand` (the trace shows 0). Not built or run with this work (**Inferred** to work as far as they go).
 - **Movies during a run.** The scenarios skip the intro movies; no scenario played a movie (a Bink cutscene) mid-run.
   The loading screen does not advance the game in this mode, a movie's frames were not checked (**Unknown**).
-- **The trace covers characters, objects and the camera.** Not spells as such (a spell in flight that is an object is
+- **The trace covers characters, objects and the camera.** *Corrected 2026-12-13: widened, see [the widened
+  trace](#the-widened-trace-2026-12-13); what it still leaves out is listed there.* Before that: not spells as such (a spell in flight that is an object is
   hashed as one; spell state held in characters, such as durations, is not), the AI's goal lists, the boss AI records, spells in
   flight that are not objects, the inventory, story flags or the interface. A divergence that starts there shows
   up in the trace only when it reaches a character (**Inferred**); widen `trace_frame` if a case needs it.
@@ -221,4 +330,5 @@ build on the walk, identical over 4,800 frames.
   (`vsdk/unnamed_key_0x5093a0.cpp`), `GameTick` (`game/unnamed_gameseq_0x401000.cpp`), GameInit's seed
   (`game/summoner.cpp`), `saveload_load_selected` (`game/new_saveload.cpp`), the cutscene clock (the two cutscene
   files), `Character::play_footstep` (`game/living_entity.cpp`).
-- `tools/repro-run.mjs`, `tools/trace-diff.mjs`, `tools/repro/undead-rider.txt`, `tools/repro/walk-masad.txt`.
+- `tools/repro-run.mjs`, `tools/trace-diff.mjs`, `tools/repro/undead-rider.txt`, `tools/repro/walk-masad.txt`, and since
+  2026-12-13 `tools/repro/khosani-lab.txt`, `tools/repro/camera-rider.txt`, `tools/repro/combat-golems.txt`.

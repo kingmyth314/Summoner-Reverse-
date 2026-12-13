@@ -16,6 +16,9 @@ if (files.length !== 2) {
 }
 
 // F <frame> r <state> <calls> t <t1> <t2> <t3> s <state> <screen> <flags> h <all> c <cam> p <party> l <living> <n> o <objs> <n>
+//   a <ai> k <combat> x <status effects, spells> i <inventory> g <story flags> v <level script world> (since 2026-12-13;
+//   older traces lack them, which compares as equal)
+const part = (f, k) => (f[k] || []).join(" ");
 const PARTS = [
   ["rand", (f) => f.r.join(" ")],
   ["clocks", (f) => f.t.join(" ")],
@@ -24,8 +27,17 @@ const PARTS = [
   ["party", (f) => f.p.join(" ")],
   ["living characters", (f) => f.l.join(" ")],
   ["other objects", (f) => f.o.join(" ")],
+  ["AI (modes, goals, timers)", (f) => part(f, "a")],
+  ["combat records", (f) => part(f, "k")],
+  ["status effects and spells", (f) => part(f, "x")],
+  ["inventory and gold", (f) => part(f, "i")],
+  ["story flags (save blocks, quests, conversations, doors)", (f) => part(f, "g")],
+  ["level script world (script objects, triggers, doors, level objects)", (f) => part(f, "v")],
 ];
-const STATE_PARTS = new Set(["game state / screen / flags", "camera and level_time", "party", "living characters", "other objects"]);
+const STATE_PARTS = new Set(PARTS.map(([n]) => n).filter((n) => n !== "rand" && n !== "clocks"));
+// Dump lines (D <frame> <kind> ...): L character, O object, A AI and combat of a character (all by handle), P script
+// object (by index); G globals, M spells, I inventory, S story, V level, C camera (one each).
+const KEYED = new Set(["L", "O", "A", "P"]);
 
 function load(path) {
   const frames = new Map(), dumps = new Map(), rands = new Map();
@@ -45,7 +57,7 @@ function load(path) {
     } else if (line.startsWith("D ")) {
       const w = line.split(" "), frame = Number(w[1]), kind = w[2];
       if (!dumps.has(frame)) dumps.set(frame, new Map());
-      const key = kind === "G" ? "G" : `${kind} ${w[3]}`;   // L / O by handle
+      const key = KEYED.has(kind) ? `${kind} ${w[3]}` : kind;   // L / O / A by handle, P by index
       dumps.get(frame).set(key, { kind, words: w.slice(3), line });
     }
   }
@@ -58,9 +70,10 @@ function fields(entry) {
   let i = 0;
   if (entry.kind === "L") { out.set("handle", w[0]); out.set("type", w[1]); out.set("name", w[2]); i = 3; }
   else if (entry.kind === "O") { out.set("handle", w[0]); out.set("type", w[1]); i = 2; }
+  else if (entry.kind === "A" || entry.kind === "P") { out.set("id", w[0]); i = 1; }
   while (i < w.length) {
     const key = w[i++], vals = [];
-    while (i < w.length && /^([-+0-9.]|nan|inf|-nan|[0-9a-f]+$)/i.test(w[i])) vals.push(w[i++]);   // the keys all have a non-hex letter
+    while (i < w.length && /^([-+0-9.]|nan|inf|-nan|[0-9a-f]+(,|$))/i.test(w[i])) vals.push(w[i++]);   // the keys all have a non-hex letter and no comma
     out.set(key, vals.join(" "));
   }
   return out;
@@ -71,7 +84,8 @@ function compareDumps(da, db, frame) {
   const keys = new Set([...da.keys(), ...db.keys()]);
   for (const k of keys) {
     const ea = da.get(k), eb = db.get(k);
-    const label = (e) => e.kind === "L" ? `character ${e.words[0]} (${e.words[2]}, type ${e.words[1]})` : e.kind === "O" ? `object ${e.words[0]} (type ${e.words[1]})` : "globals";
+    const KIND_NAMES = { G: "globals", M: "spells", I: "inventory", S: "story", V: "level", C: "camera" };
+    const label = (e) => e.kind === "L" ? `character ${e.words[0]} (${e.words[2]}, type ${e.words[1]})` : e.kind === "O" ? `object ${e.words[0]} (type ${e.words[1]})` : e.kind === "A" ? `AI and combat of character ${e.words[0]}` : e.kind === "P" ? `script object ${e.words[0]}` : KIND_NAMES[e.kind] || e.kind;
     if (!ea || !eb) { lines.push(`  ${label(ea || eb)}: only in ${ea ? "A" : "B"}`); continue; }
     if (ea.line === eb.line) continue;
     const fa = fields(ea), fb = fields(eb);

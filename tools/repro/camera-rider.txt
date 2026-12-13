@@ -1,0 +1,21 @@
+# testsaves/04-undead-rider.sav (night forest), 2026-12-13: the camera. The intro cutscene plays on loading (frames
+# 2-723: the cutscene camera, its sequences and transforms), then during the fight camera turns with the arrow keys
+# (postkey Left / Right: the turn rate and auto-rotation), zoom in and out (Up / Down: the zoom rate and its clamps),
+# and a turn while zoomed in. 3,600 frames = 60 s.
+atframe 900
+postkey Left 90
+atframe 1200
+postkey Right 180
+atframe 1500
+postkey Up 60
+atframe 1800
+postkey Down 150
+atframe 2100
+postkey Up 120
+atframe 2400
+postkey Right 120
+atframe 2700
+postkey Down 60
+atframe 3000
+party
+atframe 3600
