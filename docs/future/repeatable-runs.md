@@ -74,7 +74,7 @@ All in the **first** `[Debug]` section of `summonerfix.ini` (a second one is ign
 |---|---|
 | `FixedSeed=N` | the random seed: GameInit's `os_seed_random(-1)` (`srand(time(NULL))`) becomes `os_seed_random(N)`, and each epoch (below) seeds again with N. Empty or -1: the clock, as the game does |
 | `FixedFrameTime=T` | every game frame advances the game by exactly T: `1/60` (a fraction of a second) or milliseconds (`16.667`); 0.5 ms to 250 ms. Also turns on the virtual clock and the agent's frame mode |
-| `FixedFramePace=1` | with `FixedFrameTime`, wait each frame until T of real time has passed (default 0: as fast as the renderer goes, about 5 to 8 times real time here). The state does not depend on it |
+| `FixedFramePace=1` | with `FixedFrameTime`, wait each frame until T of real time has passed (default 0: as fast as the renderer goes, about 5 to 9 times real time here). The state does not depend on it |
 | `StateTrace=1` | the per-frame record, from the first epoch on (64-bit host) |
 | `StateTraceFile=PATH` | the trace's file, relative to the game folder (default `agent\statetrace.txt`) |
 | `StateTraceEvery=N` | a full dump every N frames (default 60; 0 never) |
@@ -136,8 +136,9 @@ frame boundary, so frame N's line is the state after frame N-1 ran. A full dump 
 round-trips a float exactly) follows every `StateTraceEvery`-th line.
 
 Size and cost (**Observed**): 1.3 MB for 6,000 frames with dumps every 60 frames, 3.2 MB with `StateTraceRand`. The
-6,000-frame runs took about 13 s of wall time including the load, with the trace on. The cost of the trace alone was
-not measured (**Unknown**).
+6,000-frame runs took about 13 s of wall time including the load, with the trace on; 12,000 frames took 22 s, under
+2 ms per frame for everything (game, rendering, trace). So the trace costs at most about 2 ms of a 16.7 ms frame;
+its share alone was not measured (**Unknown**).
 
 ## The sources of nondeterminism, and what was done
 
@@ -160,6 +161,7 @@ not measured (**Unknown**).
 | Autosave | `[Experimental] Autosave` saves on game time | `repro-run` turns it off (a save writes no game state, **Inferred**, but it renders a thumbnail frame) |
 | Intro movies | frame mode waits for a frame boundary, and a movie runs inside one | `repro-run` sets `[Game] SkipIntroMovies=1` |
 | `time(NULL)` | `characterinfo.cpp` (a console command's report), the build stamp expiry | not game state |
+| Other clock reads | the CPU speed test and system report (`vsdk/unnamed_os_0x530b90.cpp`), the crash handler's time stamp | not game state |
 | Music | `music_is_playing` asks the sound system (real time) | it only decides whether to start a track; no random number, no game state (**Inferred** from `gamesound.cpp`) |
 | Pointer-ordered iteration, uninitialised reads | the pathfinding goal fields (219 uninitialised reads in the Rust check run) | not seen to matter: no divergence was left to explain (**Unknown** whether they can) |
 
@@ -175,7 +177,7 @@ The 64-bit experimental clang build of this work, copied into the 64-bit test fo
 | after the fix: four runs at full speed | **identical, 6,000 frames** (each pair with the first run). Flece falls between frames 4,200 and 4,800, Rosalind between 4,800 and 5,400, Joseph before 6,000 |
 | a paced run (`FixedFramePace=1`, 102 s of wall time against 13 s) | identical to the full-speed runs, 6,000 frames |
 | `--before "wait 40000"` (2,400 more menu frames before the load) | identical, 6,000 frames |
-| two runs of 12,000 frames | identical, 12,000 frames |
+| two runs of 12,000 frames | identical, 12,000 frames (the party is dead before frame 6,000; the rest is the level without it) |
 | Walk (`01-barbarian-fighter.sav`, `tools/repro/walk-masad.txt`): two clicks walk Joseph along the grass toward the bridge (frames 800, 1,200), which reaches the trigger of the Barbarian Fighter's intro (frames 1,248-2,900), then the fight with a camera turn (`postkey Right 60` at 3,000); 4,800 frames | **identical, 4,800 frames** (two runs); Joseph's HP 128 to 94 |
 | Negative control: `FixedSeed=54321` against 12345, Undead Rider | first divergent frame **1** (the `rand` state only), first state difference at frame **2** (the living characters); at the dump of frame 60 five characters' positions differ |
 | Negative control: the walk's first click at frame 801 instead of 800 | first divergent frame **801** (the camera; the cursor moved a frame later), then Joseph's position, orientation, travel point and velocity at the dump of frame 840 |
@@ -194,8 +196,11 @@ Each run of 6,000 frames took about 13 s of wall time at full speed, of which th
   a fresh process for every run; scenarios should too.
 - **The 32-bit builds.** The VC6 fixed build has the keys (seed, frame time, virtual clock, the epoch through the Load
   screen), but no trace, no frame mode and no readable `rand` state; the 32-bit clang build has frame mode and the
-  trace, but the C runtime's `rand` (the trace shows 0). Not run (**Inferred** to work as far as they go).
-- **The trace covers characters, objects and the camera.** Not the AI's goal lists, the boss AI records, spells in
+  trace, but the C runtime's `rand` (the trace shows 0). Not built or run with this work (**Inferred** to work as far as they go).
+- **Movies during a run.** The scenarios skip the intro movies; no scenario played a movie (a Bink cutscene) mid-run.
+  The loading screen does not advance the game in this mode, a movie's frames were not checked (**Unknown**).
+- **The trace covers characters, objects and the camera.** Not spells as such (a spell in flight that is an object is
+  hashed as one; spell state held in characters, such as durations, is not), the AI's goal lists, the boss AI records, spells in
   flight that are not objects, the inventory, story flags or the interface. A divergence that starts there shows
   up in the trace only when it reaches a character (**Inferred**); widen `trace_frame` if a case needs it.
 - **Clicks are window pixels.** A scenario's clicks are capture pixels of the window it was planned in (2560x1440 for
