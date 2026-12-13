@@ -469,8 +469,11 @@ mod game {
     pub const C_MINIONS_DEACTIVATE: usize = 38;
     pub const C_COUNT: usize = 39;
 
+    /// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
+    #[repr(C, align(16))]
+    pub struct GrCounters(pub [u64; C_COUNT]);
     #[no_mangle]
-    pub static mut rs_ghost_rider_counters: [u64; C_COUNT] = [0; C_COUNT];
+    pub static mut rs_ghost_rider_counters: GrCounters = GrCounters([0; C_COUNT]);
 
     #[inline(always)]
     unsafe fn count(i: usize) {
