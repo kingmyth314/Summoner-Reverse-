@@ -186,6 +186,10 @@ The 64-bit experimental clang build of this work, copied into the 64-bit test fo
 Each run of 6,000 frames took about 13 s of wall time at full speed, of which the load is about 2 s (**Observed**,
 `repro-run`'s timing).
 
+Rerun by the lead after the merge into main, the same evening (**Observed**): the player build twice on the Undead
+Rider scenario, identical over 6,000 frames (14.0 s and 13.4 s of wall time); the player build against the `--rust`
+build on the walk, identical over 4,800 frames.
+
 ## What is left
 
 - **Other scenarios.** Two scenarios were run. Other levels, spells, summons, conversations, shops and the world map
