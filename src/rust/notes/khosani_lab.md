@@ -4,10 +4,18 @@
 Rust as `src/rust/pathfinding/src/khosani_lab.rs`, behind `--rust` / `--rust-check`. It is the first level script
 ported. 45 of its 47 functions are ported; the 2 left are the timer's static initialiser pair. The pre-port check found
 no behavioural error in the C++, so there is no C++ fix commit. The part with real logic, the flipper puzzle's beam
-path (18 functions), is compared in check mode at its 3 entries. The other 27 functions (the hooks, rooms, triggers,
-cutscenes, doors, XP) are trace-only. Outside the game the check wrapper found **0 differences in 300,000 compared
-calls** on random boards. The f32 negative control gave 5,608 differences in 20,000 (Observed). Nothing was run in
-the game: another agent had it this round.
+path (19 functions), is compared in check mode at its 3 entries. The other 26 functions (the hooks, rooms, triggers,
+cutscenes, doors, XP) are trace-only. Outside the game (Observed):
+- the check wrapper found **0 differences in 300,000 compared calls** on random boards; the f32 negative control gave
+  5,608 differences in 20,000;
+- a mock-based trace test of the 26 trace-only functions (C++ against Rust, every world call logged with its
+  arguments) found **0 differences in 140,000 cases** (5.96 million logged calls); two hand-made mutants gave 1,063 and
+  151 differences.
+
+Nothing was run in the game: another agent had it this round.
+
+The lead's count of 48 functions is the 45 ported and the 2 initialiser thunks, plus the separate `likely` tag on
+0x4f77fa, which is the tail of 0x4f77e0, not a function.
 
 ## Times (Observed, from `date`)
 
@@ -17,7 +25,8 @@ the game: another agent had it this round.
 | End of the pre-port check | about 12:04 (trace_beam read against the asm; the rest byte-matches) |
 | First build of the Rust (`--rust` and `--rust-check`, in parallel) | started 12:14:11, both done 12:16:07, unresolved 0 on the first try |
 | Difftest: first 0-difference run (20,000 cases) | about 12:19 |
-| End (fixed build, sweep and check.mjs green at 12:23; notes, commit) | about 12:27 |
+| First commit (fixed build, sweep and check.mjs green at 12:23; notes) | about 12:27 |
+| Review follow-up: the dispatch read in the code, the trace test, corrected counts, builds and checks rerun | 12:28 to about 12:50 |
 
 Builds (Observed, with the four other agents building at the same time): plain x64 1 min 59 s; `--rust` and
 `--rust-check` side by side 1 min 56 s each.
@@ -62,9 +71,12 @@ register allocation and code layout, not behaviour. **No behavioural difference,
    builds (Observed; see below).
 4. **An endless loop exists in the original's beam** (Observed in the difftest, 2026-12-13): with `--mode all` (every
    one of the 40 grid cells may be open), case 0 of seeds 1 and 2 ran past the 5 s watchdog, inside the C++ (the
-   wrapper runs the C++ first, and no Rust call had happened yet). The wall-follower comes back to the start cell, but
-   never with the start direction, so it runs for ever, creating splines; the spline slot overflow then wrote ids
-   into `ls_khosanilab_flippers` (seen in the watchdog's board dump). Those boards need open cells in grid rows 0 and
+   wrapper runs the C++ first, and no Rust call had happened yet). Only that much is Observed. The watchdog's board
+   dump also showed spline ids written into `ls_khosanilab_flippers`, so the spline slot overflow had happened by
+   then (Observed). The cause is Inferred: either the wall-follower comes back to the start cell but never with the
+   start direction, or the overflow overwrote `path_spline_count` and the state it depends on. The trace test met the
+   same boards (random flippers on all 70 cells) as an endless C++ run that exhausted memory; it now draws board
+   cells only. Those boards need open cells in grid rows 0 and
    7 other than cell 2. The board has no flipper there (`flipper_ids` rows 1 and 8 hold only column 3), so the game
    cannot make them (Inferred from the tables). The Rust is a transliteration and would loop the same way (Inferred;
    not run, the C++ never finished). Neither side gets a bound: a bound would be a behaviour change.
@@ -73,13 +85,41 @@ register allocation and code layout, not behaviour. **No behavioural difference,
 
 **Step 4 (dual calls in the original) was not done this round** (brief).
 
-## How the unit is registered and dispatched (Observed)
+## How the unit is registered and dispatched (Observed in the code, 2026-12-13)
 
-- `level_script_table[14]` (`game/level_scripts.cpp`, the "KhosaniLab" row) holds the four hooks:
-  `ls_khosanilab_init`, `ls_khosanilab_frame`, `ls_khosanilab_leave`, `ls_khosanilab_use`. No action hook, music
-  3050. `level_script_select` copies the row's pointers when the level loads (`level_script_use_fn` and so on).
-  `level_script_use` (0x4d5e20) is called by a used door (`multi_door.cpp`), a used level object (`gametarget.cpp`)
-  and a level trigger (`level_scripts_common.cpp`, with the trigger's `ref_name`).
+- **The table.** `level_script_table[14]` (`game/level_scripts.cpp`, `level_script_info` in
+  `levelscripts/level_scripts.h`) is the row `{ "KhosaniLab", ls_khosanilab_init, ls_khosanilab_frame,
+  ls_khosanilab_leave, ls_khosanilab_use, 0, LS_EMPTY_ACTION, 3050, "KhosaniLab" }`. The fields after the four hooks:
+  - `unused14` 0 (copied to `level_script_unk14_fn`, never called);
+  - the action hook, `empty_function`;
+  - `load_steps` 3050, the loading screen's progress total;
+  - `music` "KhosaniLab", used only in multiplayer; in single player the init hook sets `level_music` itself.
+- **Selection.** `level_script_select` (0x4d5570) clears the six hook pointers. Then, when the level file has a row,
+  that row has an init and the game is not multiplayer, it copies the row's pointers into `level_script_init_fn`,
+  `_frame_fn`, `_leave_fn`, `_use_fn`, `_unk14_fn` and `_action_fn`.
+- **init** runs from `level_script_init` (0x4cc7e0), which `gameplay.cpp` calls on every level start, a loaded
+  save included (`level_script_init(!loaded_save)`: the argument only decides the monster level scaling). It also
+  runs from `level_script_restart` (0x4cb060), right after leave.
+- **frame** runs from `level_script_frame` (0x4ccab0) only while no cutscene plays: `game_flags` bit 0x20 clear,
+  an empty cutscene script table and `Do_frame_callback`. Before the hook it runs `level_check_triggers`.
+  `script_play_cutscene` parks the hook during a cutscene: it saves `level_script_frame_fn` in
+  `cutscene_saved_frame_fn` and installs `script_cutscene_done`, which puts it back and calls the continuation
+  (the `cs_end` function) when the cutscene ends. It does nothing when no party member is alive and not a summon. In
+  multiplayer, or with `No_cutscenes`, it calls the continuation at once.
+- **leave** runs from `level_script_leave` (0x4ccc70), at the end of the game screen (`gameplay.cpp`).
+  It also runs from `level_script_reload` and `level_script_restart`. `level_script_leave` first frees the
+  script's own avoidance splines (`script_avoid_splines`), then calls the hook.
+- **use** (`level_script_use` 0x4d5e20) is called with:
+  - the name of a used door (`multi_door.cpp`): the flipper doors `puzzle-flippersNN` and the runes
+    `Lab-Rm7-RunenumberNN` are doors (Inferred from the names and `door_apply_saved_state` / `door_is_open_by_name`
+    on them);
+  - the name of a used level object (`gametarget.cpp`);
+  - a level trigger's `ref_name` (`level_check_triggers`, triggers with `LEVEL_TRIGGER_SCRIPT_USE`): type 0 when
+    the current character's step crosses the trigger's line, type 1 within its radius of a navpoint. Inferred: the
+    `Left/RightPylonTrigger-NN` names are such triggers or objects; which one is not checked.
+- **Hook pointers are only called, never compared** (grep of the game for comparisons with the `_fn` pointers or
+  the table's hooks: none; the only saved copy is `cutscene_saved_frame_fn`, which is put back as it was). So the
+  table pointing at the glue changes nothing else.
 - Nothing outside the unit calls its other functions or reads its globals (the unit's header note, D1400).
 - The Rust slots in under the same C++ names. `modern/rust_khosani_lab.cpp` defines the four hooks, so the table
   points at the glue, which forwards to `rs_ls_khosanilab_*`. The three cutscene ends and the two `cs_end` callbacks
@@ -96,14 +136,14 @@ register allocation and code layout, not behaviour. **No behavioural difference,
 
 ## The function ledger (47 functions: 45 ported, 2 left in C++)
 
-Ported + check mode (compared through the entries build_grid, idle_path and clear_paths; 18):
+Ported + check mode (compared through the entries build_grid, idle_path and clear_paths; 19):
 0x4f77e0 puzzle_update (with its tail 0x4f77fa), 0x4f78a0 flush_path, 0x4f78e0 clear_paths (entry),
 0x4f7930 flood_connected, 0x4f7ad0 cell_open, 0x4f7b20 cell_valid, 0x4f7b50 trace_beam, 0x4f7ed0 turn_dirs,
 0x4f7fb0 reflect_dir, 0x4f7fe0 corner_nn, 0x4f8070 corner_np, 0x4f8100 corner_pp, 0x4f8190 choose_turn,
 0x4f83d0 dir_to_side_bit, 0x4f8400 emit_segment, 0x4f8810 cell_to_world, 0x4f8850 add_point, 0x4f88c0 idle_path (entry),
-0x4f9c40 build_grid (entry). That is 19 names; puzzle_update's tail counts with it.
+0x4f9c40 build_grid (entry).
 
-Ported, trace-only (27): 0x4f8920 init, 0x4f89c0 apply_lava_platforms, 0x4f8a30 frame, 0x4f8c60 room1_frame,
+Ported, trace-only (26; checked outside the game by the trace test): 0x4f8920 init, 0x4f89c0 apply_lava_platforms, 0x4f8a30 frame, 0x4f8c60 room1_frame,
 0x4f8d00 lsf_room1_killed, 0x4f8d70 room4_frame, 0x4f8eb0 room4_check_done, 0x4f8f30 reset_runes, 0x4f8f80 room1_intro,
 0x4f8ff0 room2_intro, 0x4f90a0 room4_intro, 0x4f9130 room5_intro, 0x4f91a0 room7_intro, 0x4f9210 lsf_room8,
 0x4f92a0 salamanka_fight, 0x4f9520 / 0x4f9540 / 0x4f9560 / 0x4f9570 the four cutscene ends, 0x4f9580 leave,
@@ -150,12 +190,30 @@ script calls (`invalidate`, `elapsed`, `SetTimeout`) are reached through shims o
 | `node tools/rust-khosani_lab-difftest.mjs --cases 100000 --seed 1/2/3` (board) | **0 differences** in 100,000 compared calls each (about 94,000 build_grid, 47,000 with the start cell open, the rest idle_path / clear_paths); about 167,000 splines created per seed; 0 off-grid writes, 0 spline slots past 10 |
 | the same with `--naive` (cell_to_world in f32), 20,000 cases | **5,608 differences**, every call still returned the C++ result; the `differs` lines name `spline#0` / `path` |
 | `--mode all` (unreachable boards) | the original's endless beam, see the pre-port check, item 4 |
+| `node tools/rust-khosani_lab-difftest.mjs --trace`, seeds 1, 2 (20,000 cases) and 3 (100,000) | **0 differences** in 140,000 cases, 5.96 million logged world calls; the puzzle entries the C++ hooks called were compared on the way, 40,596 calls, 0 differences |
+| the trace test against two hand-made mutants of the Rust (not committed) | room4_intro's 1200 XP made 1201: 1,063 differences; LeftPylonTrigger-04's direction flipped: 151 |
 
-Coverage (Observed in the difftest): all 18 compared-scope functions ran on the Rust side. The difftest does not
+**The trace test** (`src/rust/pathfinding/src/khosani_lab/tracetest.cpp`):
+- Every game function the hooks call is a mock that logs the call with its arguments (floats in hex) and answers from
+  a seeded generator: the flags, the doors, the deaths, "player near", the timer, the item count, the spline ids
+  (with a -1 now and then) and `$badplace`.
+- Per case: a random start state (the unit's globals, the boss fields, `game_flags` with or without the cutscene
+  bit, `level_music`, three fake party members), then one hook on the C++, the state put back, the same hook on the
+  Rust with the same seed.
+- The hooks drawn: frame 45 %, use with any of 32 names (the pylons, the runes, malformed flipper names, case
+  variants) 20 %, use with `puzzle-flippers01..32` 15 %, init, leave and the four cutscene ends.
+- Compared: the call logs, `use`'s return value and the end states (the unit's globals, `level_music`,
+  `level_script_event_active`, the five boss fields, `level_entry_point`, the end modes of script objects 0-3).
+
+  It tests the port against the C++ on an invented world, not the game. A world the mocks cannot produce, such as a
+  flag that stays set once set, is not covered (Inferred).
+
+Coverage (Observed in the difftest): all 19 compared-scope functions ran on the Rust side. The difftest does not
 exercise a full spline pool (0 times -1 in the board runs). The wrapper handles it by replaying the C++'s -1.
 
-The trace-only functions have no out-of-game test: they are calls to the world in a fixed order, and their test is
-the lead's frame-by-frame comparison of `--rust` against the plain build.
+In the game the counters do not show coverage for the frame-polled functions: every intro, the room blocks and
+salamanka_fight are counted each frame whether their trigger fired or not (Observed in the code). Only the trigger's
+consequences show that it fired: the flags, the doors, the dialogue.
 
 ## Code lines (non-blank, not a `//` comment; Observed)
 
@@ -167,7 +225,7 @@ the lead's frame-by-frame comparison of `--rust` against the plain build.
 | Glue `modern/rust_khosani_lab.cpp` (shims, forwarders, the check mode, the counters) | 342 / 407 |
 | `engine/rust/khosani_lab_rust.h` | 37 / 64 |
 | The rename window in the unit | about 65 lines, all under `RUST_KHOSANI_LAB` |
-| The difftest (`tools/rust-khosani_lab-difftest.mjs`, `difftest.cpp`, `difftest_root.rs`) | 192 |
+| The out-of-game tests (`tools/rust-khosani_lab-difftest.mjs`, `difftest.cpp`, `tracetest.cpp`, `difftest_root.rs`) | about 470 |
 
 ## What the lead must run in the game
 
@@ -184,8 +242,8 @@ count), and the trace-only functions show 0 Rust calls there by design.
 
 | Function | When it fires | How to reach it |
 |---|---|---|
-| init (+ apply_lava_platforms, idle_path **compared**) | every entry into KhosaniLab, a loaded save included | load `pt-11`, `pt-12` or `08-giant-salamanka.sav` |
-| frame | every frame in the level | any of the three |
+| init (+ apply_lava_platforms, idle_path **compared**) | every level start in KhosaniLab, a loaded save included (`level_script_init`); again after leave on a level restart | load `pt-11`, `pt-12` or `08-giant-salamanka.sav` |
+| frame | every frame without a cutscene (parked during cutscenes) | any of the three |
 | room1_intro | flag `room1` unset, player within 3 of `$rm1` | `pt-11` (the first room of the labyrinth), walk in |
 | room1_frame / lsf_room1_killed | `$symbol` within 5: Gate-Room2 shuts, 4 Iron Golems; their deaths reopen it | step on the symbol in room 1, kill the four golems |
 | room2_intro | `room2` unset, Gate-Room2 open, `$rm2` within 3; +1000 XP if the symbol was not stepped on | walk on from room 1 |
@@ -197,7 +255,7 @@ count), and the trace-only functions show 0 Rust calls there by design.
 | use + room7_doors / reset_runes | `Lab-Rm7-Runenumber02..06` used out of order: a 2 s timer and the next Steel Golem; runes reset 2 s later. Rune 6 after rune 5: LAB-Rm4-Door04 | use the runes in room 7, once out of order |
 | the steel block of frame, lsf_room8 | all four Steel Golems dead; `$rm8` within 3 (+2000 XP unless `room7_killed`) | |
 | salamanka_fight (+ the 4 cutscene ends) | `$salstart` within 4: BOSS-GateA shuts, intro cutscene (its end: combat on, Ring of Fire); the stage 2 / 3 cutscenes when the boss reports them; boss music; death cutscene; ring and death: Red Minotaur message, BOSS-GateB opens | `08-giant-salamanka.sav`: walk 8 units forward off the ledge; then fight. `pt-12` runs the "already done" branches (level music back on the first frame without a cutscene) |
-| leave (+ clear_paths **compared**) | leaving the level (level change) | any exit, or `level` to another level once out of a cutscene |
+| leave (+ clear_paths **compared**) | the end of the game screen (`level_script_leave`: a level change, back to the menu), a script reload or restart | any exit, or `level` to another level once out of a cutscene |
 
 **Suggested order:**
 1. `--rust-check`: load `08` (one idle_path), walk into the intro, then `level` away (one clear_paths). Then reach
@@ -209,9 +267,8 @@ count), and the trace-only functions show 0 Rust calls there by design.
 ## Open risks
 
 - **Not run in the game** (Observed: the brief forbade it this round). Every claim about the game above is Inferred.
-- The trace-only 27 functions have **no** automatic comparison; they rest on reading and on the lead's trace diff,
-  whose trace leaves out story flags (repeatable-runs.md). A wrong flag name or call order in them would show only as
-  a different story state.
+- The 26 trace-only functions are compared only on mocks (the trace test), not in the game. The lead's frame trace
+  leaves out story flags (repeatable-runs.md), so in the game a wrong flag would show only as a different story state.
 - The flipper room's reachability from the saves is not worked out here (which doors stand between `pt-11` and the
   puzzle). `callstr` on the use hook skips the real input path, so it proves the port, not the game.
 - Shared changes requested: a docs/tools.md row for `tools/rust-khosani_lab-difftest.mjs` (new tools go there; docs/* is the lead's this round).

@@ -5,6 +5,10 @@
 //
 //   node tools/rust-khosani_lab-difftest.mjs [--cases N (100000)] [--seed S (1)] [--mode board|all] [--naive] [--no-run]
 //
+// --trace builds and runs src/rust/pathfinding/src/khosani_lab/tracetest.cpp instead: the trace-only functions (the
+// hooks and the cutscene ends), C++ against Rust, on logging mocks of every game function they call, from random start
+// states (--cases default 20000). The call logs (names, arguments, order) and the end states must be equal.
+//
 // --mode board: only the 33 board cells that hold a flipper are raised (the boards the game can make are a subset);
 // all: any of the 40 grid cells (boards the game cannot make; the original's beam can loop for ever on them). --naive builds the Rust with `--cfg kl_naive_f32` (cell_to_world and the distance in
 // f32: the "obvious" port), the negative control: it must report differences.
@@ -24,8 +28,8 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const CLANG = process.env.CLANG_DIR;
 if (!CLANG || !existsSync(join(CLANG, "clang++.exe"))) { console.error("CLANG_DIR is not set (llvm-mingw's bin)"); process.exit(2); }
-const naive = args.includes("--naive");
-const out = join(repo, "build", "khosani_lab-difftest" + (naive ? "-naive" : ""));
+const naive = args.includes("--naive"), traceTest = args.includes("--trace");
+const out = join(repo, "build", "khosani_lab-" + (traceTest ? "tracetest" : "difftest") + (naive ? "-naive" : ""));
 mkdirSync(out, { recursive: true });
 
 // rustc sits next to cargo.
@@ -45,7 +49,7 @@ const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eva
   ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_KHOSANI_LAB", "RUST_KHOSANI_LAB_CHECK"].map((d) => `-D${d}`),
   "-I", join(src, "include"), "-I", join(src, "include", "vsdk")];
 const units = [join(src, "game", "level_script_khosani_lab.cpp"), join(src, "modern", "rust_khosani_lab.cpp"),
-  join(repo, "src", "rust", "pathfinding", "src", "khosani_lab", "difftest.cpp")];
+  join(repo, "src", "rust", "pathfinding", "src", "khosani_lab", traceTest ? "tracetest.cpp" : "difftest.cpp")];
 const objs = [];
 for (const u of units) {
   const obj = join(out, u.replace(/^.*[\\/]/, "").replace(/\.cpp$/, ".o"));
@@ -57,13 +61,13 @@ for (const u of units) {
 // Stubs for every symbol nothing here defines (the game functions and data the puzzle never touches): a first link
 // without them names the undefined symbols (the C runtime and Windows resolve from the libraries); functions (_Z..)
 // become a `ret` each, data 4 KiB of zeros each.
-const exe = join(out, "khosani_lab-difftest.exe");
+const exe = join(out, traceTest ? "khosani_lab-tracetest.exe" : "khosani_lab-difftest.exe");
 const link = (extra) => spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...objs, ...extra, lib], { encoding: "latin1" });
 const l0 = link(["-Wl,--no-demangle", "-Wl,--error-limit=0"]);
 const stubs = [...new Set([...((l0.stdout || "") + (l0.stderr || "")).matchAll(/undefined symbol: (\S+)/g)].map((m) => m[1]))].sort();
 const fns = stubs.filter((s) => s.startsWith("_Z")), data = stubs.filter((s) => !s.startsWith("_Z"));
 writeFileSync(join(out, "stubs.s"), "\t.text\n" + fns.map((s) => `\t.globl\t${s}\n${s}:\n\tretq\n`).join("") +
-  "\t.bss\n" + data.map((s) => `\t.globl\t${s}\n\t.p2align\t4\n${s}:\n\t.zero\t4096\n`).join(""));
+  "\t.bss\n" + data.map((s) => `\t.globl\t${s}\n\t.p2align\t4\n${s}:\n\t.zero\t65536\n`).join(""));
 const so = join(out, "stubs.o");
 const rs = spawnSync(join(CLANG, "clang.exe"), ["--target=x86_64-w64-mingw32", "-c", join(out, "stubs.s"), "-o", so], { encoding: "latin1" });
 if (rs.status) { console.error(`stubs failed\n${rs.stdout}${rs.stderr}`); process.exit(1); }
@@ -73,6 +77,6 @@ if (l.status) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.ex
 console.log(`built ${exe} (${stubs.length} stubs)`);
 if (args.includes("--no-run")) process.exit(0);
 const t0 = Date.now();
-const r = spawnSync(exe, [opt("--cases", "100000"), opt("--seed", "1"), opt("--mode", "board")], { stdio: "inherit" });
+const r = spawnSync(exe, traceTest ? [opt("--cases", "20000"), opt("--seed", "1")] : [opt("--cases", "100000"), opt("--seed", "1"), opt("--mode", "board")], { stdio: "inherit" });
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(r.status ?? 1);
