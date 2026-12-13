@@ -19,6 +19,12 @@ differences outside the game. In the game the same evening: 0 differences in abo
 million calls), and the Rust-only build plays the 48-level soak as the others do ([Second module in the
 game](#second-module-in-the-game-observed-2026-12-12)).
 
+**Update 2026-12-13:** a parallel round ported five more modules at once (combat, the Undead Rider's AI, the camera,
+the matrix maths, the Khosani laboratory's level script; about 5,100 lines) in 64 minutes from launch to merged and
+tested, 81 with the soak. The Rust build with all seven modules plays five repeatable scenarios identically to the C++
+build ([Parallel round 1](#parallel-round-1-2026-12-13)). The serial estimates below are corrected in [With parallel
+agents](#with-parallel-agents-2026-12-13).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -565,3 +571,94 @@ Rust tests cannot catch them, each module gets this check first (owner's decisio
 
 The check is small per module (most units have a handful of open functions) and is not done for modules that may
 never be ported.
+
+## Parallel round 1 (2026-12-13)
+
+**Summary (Observed):** five modules from five parts of the game were ported at once by five agents, with a sixth
+preparing the tests, on the owner's request to measure what parallel agents change. From the launch at 11:59 to all
+five merged and passing the frame-by-frame comparison took **64 minutes**; with the check-mode soak and the coverage
+runs, **81 minutes** (13:20). About 5,100 lines of C++ code were ported. By the one-at-a-time rates of 2026-12-12 the
+same work would have been about 5 agent-hours plus about 10 hours of game runs (Inferred from those rates). The Rust
+build, with all seven modules in Rust, plays every scenario identically to the C++ build, and the check mode found 0
+differences in about 46 million compared calls.
+
+### The modules
+
+| Module | Unit | C++ code lines ported | Ported (check mode / trace-only) / left in C++ | Agent time |
+|---|---|---|---|---|
+| combat | `game/combat.cpp` | 1,910 | 58 (27 / 31) / 11 | 62 min (11:59-13:01) |
+| ghost_rider | `game/unnamed_ghost_rider_0x4b9e70.cpp` (the Undead Rider's AI) | 931 | 39 (13 / 26) / 10 | 32 min |
+| camera | `game/unnamed_camera_0x4778b0.cpp` | 691 | 41 (40 / 1) / 14 | 44 min |
+| matrix | `vsdk/matrix.cpp` | about 560 | 38 (37 / 1) / 18 | 38 min |
+| khosani_lab | `game/level_script_khosani_lab.cpp` | about 1,000 | 45 (19 / 26) / 2 | 36 min |
+| (tests) | the trace, three scenarios, negative controls | - | - | 30 min |
+
+"Trace-only": functions that draw random numbers or change the world (spawn, play sounds, start cutscenes, deal
+damage) and so cannot run twice; in check mode they run the C++ only, and their test is the frame-by-frame comparison
+of the `--rust` build against the plain build. "Left in C++": constructors, destructors, static initialisers,
+console commands and header inlines, as listed in each module's notes (`src/rust/notes/<module>.md`, with the
+pre-port check, the ledger, the traps and the times).
+
+### How the round was run
+
+- **Before the launch** the lead created a slot per module in one commit: a Rust file, a glue file
+  `modern/rust_<module>.cpp`, a define pair `RUST_<MODULE>` / `_CHECK` in `link-build.mjs`, and the frame and level
+  hooks. Each agent then edited only its own files, and **all six branches merged without a conflict** (Observed).
+- **Each agent did the pre-port check first** ([Before porting a module](#before-porting-a-module-check-it-against-the-original-added-2026-12-13)):
+  of the round's open functions (7 likely in combat, the unsure and likely ones elsewhere, every function that does not
+  byte-match), none had a behavioural error, so no C++ fix was needed. Step 4 (dual calls) was not done this round.
+- **The test agent had sole use of the game** while the others ported: the trace now covers AI state, combat records,
+  effects, inventory, story flags, level objects and the camera ([Repeatable runs](repeatable-runs.md)); three new
+  scenarios (`khosani-lab`, `camera-rider`, `combat-golems`); and a deliberate one-line change in each of the five
+  units was caught (first divergent frames 2,228, 2,265, 2, 2 and 834).
+- **The lead tested each module as it merged**, while the rest were still porting: the Khosani laboratory at 12:35,
+  the Undead Rider at 12:41, the camera at 12:46, combat at 13:03.
+
+### Results (Observed, 2026-12-13)
+
+| Test | Result |
+|---|---|
+| The five scenarios, `--rust` (all seven modules) against the plain build | **identical**: undead-rider 6,000 frames, camera-rider 3,600, combat-golems 5,400, walk-masad 4,800, khosani-lab 13,800 |
+| 48-level soak, `--rust-check` | 45 of 48, the same three failures as every build (IonaExt, LPalaceInt, tancredhouse); **0 differences**; compared calls: matrix 37,113,617, pfgeom 7,695,879, pathfinding 705,785, camera 94,619, combat 58,150, ghost_rider 4, khosani_lab 2 |
+| Out-of-game tests | combat 0 differences in 600,000 cases; camera 0 in 24.5 million compared calls; matrix 0 in 19 million; khosani_lab 0 in 300,000 (puzzle) and 140,000 (trace-only functions); each negative control caught (91, 45,349, 153,405 and 5,608 differences) |
+| `cargo test --release` | 37 passed |
+| Builds, sweep, checks | plain, `--rust`, `--rust-check` and VC6 `fixed`: unresolved 0, multiply defined 0; strict sweep 5,618, 0 lost; `check.mjs` 0 errors |
+
+**What ran in Rust in the scenarios** (the `--rust` build's counters, all five scenarios together): ghost_rider 29 of 39
+functions, combat 48 of 58 (not the ranged, special-skill and network paths), camera 37 of 41, khosani_lab 28 of 45 (not
+the flipper puzzle, which the out-of-game test covers through the real check wrapper), matrix 13 of 38 (17 have no
+caller in the source; the rest are covered by the out-of-game test). The functions that never ran are listed per
+module in the notes; for them "identical" proves nothing. The ghost_rider and khosani_lab modules are almost all
+trace-only, so their few compared calls in the soak are expected: their real test is the scenario comparison.
+
+### Found at the merge
+
+- **A latent crash in every module's call counters** (Observed). Clang assumes an `extern` array of 16 bytes or more
+  is 16-byte aligned and sums it with `movdqa`; Rust aligned the `[u64; N]` counters to 8. The matrix agent hit it in
+  its own test and fixed its module. After the merge the Rust build crashed at the first 5-s report in the pathfinding
+  module's counters (a flaw since 2026-12-12 that the new layout exposed), and the camera and combat modules had the
+  same. All are now `#[repr(C, align(16))]`. Any Rust static that C++ reads as an array needs the same (AGENTS.md).
+- **Each agent invented its own device for C++ member functions**: matrix renames members into an empty derived class
+  (`cpp_matrix_ref`), camera renames the class (`cpp_camera`), ghost_rider uses a data-less derived struct, combat uses
+  3-line hooks at the top of each body because a member cannot be renamed without editing a shared header. They work;
+  a single device would be easier to maintain (Inferred).
+- **The CRT's rand state cannot be read** with the UCRT, so each module solved check mode for random draws its own way
+  (combat: the C++ runs first and records its draws, the Rust replays them). A shared accessor would help.
+
+### What the round says about the speed (Inferred)
+
+- **Per agent, the speed held:** about 5,100 lines in 212 agent-minutes of porting, about 1,450 lines per agent-hour,
+  against about 1,000 one at a time, while five agents shared the machine (full x64 builds took about 2 to 3.5 minutes
+  instead of 1 min 40 s). These modules were harder than pathfinding (state, random numbers, world changes), so the
+  harder modules did not slow the agents down this time.
+- **Wall time fell by about the number of agents:** the round took as long as its slowest module (combat, 62 minutes).
+  Splitting a large unit across agents would shorten that.
+- **The game runs were the bigger saving:** a check-mode soak checks every module at once (14 minutes for 48 levels,
+  13:03-13:17), and a scenario comparison of all five scenarios takes about 3 minutes per build. About 30 minutes of game
+  runs covered five modules, against about 2 hours per module before.
+- **What did not get faster:** the lead's merge and per-module checks (about 20 minutes in all), the fixes found at the
+  merge, and writing scenarios that reach the functions that never ran.
+- At this round's pace the remaining game and engine (about 144,000 code lines, less the 7,300 ported) would be about
+  95 agent-hours of porting, plus integration and scenario work that this round does not measure well. The harder
+  questions remain those of [With parallel agents](#with-parallel-agents-2026-12-13): ownership of data (still all
+  C++'s), coverage, and modules that call back and forth.

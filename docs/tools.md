@@ -515,6 +515,24 @@ answers, and the C++ result. The file grows by the graph's size per level plus a
 differences, 0 mismatches; `synth 20000 1 --features naive_f32`: 2,327 differences in 40,727 compared calls (plain: 0).
 Each run takes seconds.
 
+## The round-1 differential tests (Rust port, 2026-12-13)
+
+Added by the parallel round ([Rust port](future/rust-port.md#parallel-round-1-2026-12-13)). Each builds the Rust
+crate and the module's C++ unit and glue with the 64-bit build's float flags, outside the game (no game files), runs
+the C++ and the Rust on the same random inputs and reports the differences; `--no-run` only builds. Details in each
+tool's header and in `src/rust/notes/<module>.md`.
+
+| Command | What it compares |
+|---|---|
+| `node tools/rust-combat-difftest.mjs [--cases N] [--seed S] [--no-run] [--features naive_f32]` | `game/combat.cpp` against `combat.rs` on random fake worlds: the result, every world byte, and the log of world-changing calls, so the trace-only functions are covered too |
+| `node tools/rust-camera-difftest.mjs [--cases N] [--seed S] [--features F] [--no-run] [--check-wrapper]` | the 41 ported camera functions on random camera states, word by word; `--check-wrapper` runs the in-game check mode outside the game |
+| `node tools/rust-matrix-difftest.mjs [--cases N] [--seed S] [--no-run] [--naive]` | `vsdk/matrix.cpp` against `matrix.rs`, aliased arguments and the thresholds of `get_axis_angle` included |
+| `node tools/rust-khosani_lab-difftest.mjs [--cases N] [--seed S] [--mode board\|all] [--naive] [--no-run] [--trace]` | the Khosani laboratory's flipper puzzle through the real check wrapper; `--trace` runs the trace-only functions against logging stand-ins |
+
+`--naive` / `--features naive_f32` are negative controls (plain f32 arithmetic): the test must report differences.
+The ghost_rider module has no such test (its functions draw random numbers or change the world; its test is the
+repeatable runs).
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same
