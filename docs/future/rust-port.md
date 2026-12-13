@@ -540,3 +540,28 @@ above (the assessment's 45 modules at "one agent task plus a day of in-game chec
 **So:** the agent work is days to weeks rather than months. The unknowns are integration, coverage and the harder
 modules, and no honest date exists for those yet. The way to find out is one measured parallel round: about five
 modules from different subsystems, ported at once and verified together. Not started (owner's decision).
+
+## Before porting a module: check it against the original (added 2026-12-13)
+
+The Rust is checked against the C++ (check mode, the differential tests, the repeatable runs), not against Sum.exe.
+Where the C++ is wrong about the original, the Rust copies the error faithfully and no Rust test can see it. The
+owner asked on 2026-12-13 whether the parts of the code still not fully understood are a problem for the port. They
+do not block it: those gaps are already in the 64-bit build, and a port moves them unchanged. The C++ also stays in
+the tree, still byte-matched against Sum.exe, so the understanding can go on after a module is ported. But since the
+Rust tests cannot catch them, each module gets this check first (owner's decision, 2026-12-13):
+
+1. **List the unit's open functions:** those tagged `Confidence: likely` or `unsure`, and those that do not byte-match
+   (the sweep's report for the unit, against `src/decomp/vc6-matches.txt`). Counts on 2026-12-13 over game and engine
+   (Observed, by the tags): 7,084 exact, 440 likely, 98 unsure; 305 of 5,926 compiled functions do not byte-match.
+   The unsure ones bunch up: `characterinfo.cpp` 16, the script editor 8, `levelrender.cpp` 6, `ai.cpp` 4.
+2. **Read each against the disassembly** (`tools/asm.mjs fn`, `tools/vc6-compare.mjs`) for a behavioural
+   difference: constants, compare kinds, branch structure, struct offsets, call targets, x87 order. Fix a confirmed
+   error in the C++ first, as its own commit with a `D` number, before the port starts from it.
+3. **Settle the original's undefined behaviour:** reads of uninitialised memory, unbounded indexes, loops that cannot
+   end. Choose what the Rust builds do there (the pathfinding module gave both sides defined values) and write it down.
+4. **Where reachable, run the unit against the original in the game:** dual calls (`[Hybrid] Dual=`, [Tools](../tools.md))
+   on the 32-bit original with SummonerFix, for functions whose state the dual-call checker can copy.
+5. **Record the result** in the module's section: what was open, what was read, what was fixed, what stays Unknown.
+
+The check is small per module (most units have a handful of open functions) and is not done for modules that may
+never be ported.
