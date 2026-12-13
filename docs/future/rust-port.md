@@ -578,7 +578,9 @@ never be ported.
 preparing the tests, on the owner's request to measure what parallel agents change. From the launch at 11:59 to all
 five merged and passing the frame-by-frame comparison took **64 minutes**; with the check-mode soak and the coverage
 runs, **81 minutes** (13:20). About 5,100 lines of C++ code were ported. By the one-at-a-time rates of 2026-12-12 the
-same work would have been about 5 agent-hours plus about 10 hours of game runs (Inferred from those rates). The Rust
+same work would have been about 5 agent-hours plus about 10 hours of game runs (Inferred from those rates; corrected
+the same day: the game runs were about 40 minutes per module on 2026-12-12, not 2 hours, so about 3.5 hours for five,
+and about 8.5 hours in all; see [the speed](#what-the-round-says-about-the-speed-inferred)). The Rust
 build, with all seven modules in Rust, plays every scenario identically to the C++ build, and the check mode found 0
 differences in about 46 million compared calls.
 
@@ -619,7 +621,8 @@ pre-port check, the ledger, the traps and the times).
 | Test | Result |
 |---|---|
 | The five scenarios, `--rust` (all seven modules) against the plain build | **identical**: undead-rider 6,000 frames, camera-rider 3,600, combat-golems 5,400, walk-masad 4,800, khosani-lab 13,800 |
-| 48-level soak, `--rust-check` | 45 of 48, the same three failures as every build (IonaExt, LPalaceInt, tancredhouse); **0 differences**; compared calls: matrix 37,113,617, pfgeom 7,695,879, pathfinding 705,785, camera 94,619, combat 58,150, ghost_rider 4, khosani_lab 2 |
+| 48-level soak, `--rust-check` | 45 of 48, the same three failures as every build (IonaExt, LPalaceInt, tancredhouse); **0 differences** (the whole log); compared calls of the last game session only (the soak restarts the game after a crash, so these are lower bounds): matrix 37,113,617, pfgeom 7,695,879, pathfinding 705,785, camera 94,619, combat 58,150, ghost_rider 4, khosani_lab 2 |
+| 48-level soak, `--rust` (every ported function in Rust, the trace-only ones included) | the same 45 of 48 and the same three failures (run 13:27-13:41) |
 | Out-of-game tests | combat 0 differences in 600,000 cases; camera 0 in 24.5 million compared calls; matrix 0 in 19 million; khosani_lab 0 in 300,000 (puzzle) and 140,000 (trace-only functions); each negative control caught (91, 45,349, 153,405 and 5,608 differences) |
 | `cargo test --release` | 37 passed |
 | Builds, sweep, checks | plain, `--rust`, `--rust-check` and VC6 `fixed`: unresolved 0, multiply defined 0; strict sweep 5,618, 0 lost; `check.mjs` 0 errors |
@@ -654,8 +657,12 @@ trace-only, so their few compared calls in the soak are expected: their real tes
 - **Wall time fell by about the number of agents:** the round took as long as its slowest module (combat, 62 minutes).
   Splitting a large unit across agents would shorten that.
 - **The game runs were the bigger saving:** a check-mode soak checks every module at once (14 minutes for 48 levels,
-  13:03-13:17), and a scenario comparison of all five scenarios takes about 3 minutes per build. About 30 minutes of game
-  runs covered five modules, against about 2 hours per module before.
+  13:04-13:19 by the results file), and a scenario comparison of all five scenarios takes about 3 minutes per build. About 30 minutes of game
+  runs covered five modules, against about 2 hours per module before. (Corrected 2026-12-13: the 2 hours was the
+  pilot's day, debugging of the test tools included. The second module's game runs on 2026-12-12 took about 40
+  minutes: the walk and the door test, and two 48-level soaks of 14 minutes each, 17:46-18:00 and 18:01-18:16 by the
+  results files. So five modules one at a time would be about 3.5 hours of game runs, against about 45 minutes here with
+  the Rust-only soak; the saving is about 4 to 5 times, not 15.)
 - **What did not get faster:** the lead's merge and per-module checks (about 20 minutes in all), the fixes found at the
   merge, and writing scenarios that reach the functions that never ran.
 - At this round's pace the remaining game and engine (about 144,000 code lines, less the 7,300 ported) would be about
