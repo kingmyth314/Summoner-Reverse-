@@ -436,8 +436,11 @@ pub const F_SET_40: usize = 57;
 pub const F_COUNT: usize = 58;
 
 /// Rust calls per function (every call, the module's internal ones included).
+/// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
+#[repr(C, align(16))]
+pub struct CombatCounters(pub [u64; F_COUNT]);
 #[no_mangle]
-pub static mut rs_combat_counters: [u64; F_COUNT] = [0; F_COUNT];
+pub static mut rs_combat_counters: CombatCounters = CombatCounters([0; F_COUNT]);
 
 #[inline(always)]
 unsafe fn count(f: usize) {
