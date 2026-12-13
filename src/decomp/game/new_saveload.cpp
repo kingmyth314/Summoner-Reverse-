@@ -737,6 +737,9 @@ int saveload_load_selected()
         return 1;
 
     saveload_entry *e = &saveload_entries[saveload_scroll_pos + saveload_selected_row];
+#ifdef FIXED_BUILD
+    exp_repro_epoch();   // fixed build: repeatable runs start counting frames at a save load
+#endif
     savegame_state.set_pending_load(e->filename, 0);
     game_change_level(level_script_table[e->level].name, conversation_save_table[(e->level * 7 + e->script) * 4]);
     return 0;

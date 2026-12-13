@@ -98,6 +98,9 @@ int GameTick()
 {
     int i;
 
+#ifdef FIXED_BUILD
+    exp_repro_tick();                  // fixed build: repeatable runs' frame boundary (frame counter, agent frame commands)
+#endif
     while (gameseq_state_pending) {
         if (gameseq_state_table[gameseq_state_cur].leave)
             gameseq_state_table[gameseq_state_cur].leave();

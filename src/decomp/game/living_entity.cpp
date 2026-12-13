@@ -3599,6 +3599,13 @@ void Character::play_footstep(vector3 *at, bool left_foot)
             fmax = (float)frequency;
             snd_set_frequency(h, (int)frand_range(fmin, fmax));
         }
+#ifdef FIXED_BUILD
+        // fixed build: repeatable runs ([Debug] FixedFrameTime, experimental/repro.cpp). Whether the sound got a voice
+        // depends on which sounds have ended, in real time; the pitch's rand call is made either way, so the game's
+        // random sequence does not follow the sound card.
+        else if (exp_repro_virtual)
+            rand();
+#endif
     }
 }
 

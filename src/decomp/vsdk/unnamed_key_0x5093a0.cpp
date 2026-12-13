@@ -23,6 +23,9 @@
 #include "vsdk/os/key.h"
 #include "vsdk/os/os.h"
 #include "vsdk/os/timer.h"
+#ifdef FIXED_BUILD
+#include "experimental/experimental.h"   // exp_repro_virtual ([Debug] FixedFrameTime)
+#endif
 #ifdef MODERN_BUILD
 #include "modern/modern.h"
 #endif
@@ -334,6 +337,12 @@ void key_msg_handler(UINT msg, WPARAM wparam, LPARAM lparam)
 
     if (latency < 0)
         latency = 0;
+#ifdef FIXED_BUILD
+    // [Debug] FixedFrameTime (experimental/repro.cpp): the key times are on the virtual clock; the wall-clock age of
+    // the message would move them by a varying amount.
+    if (exp_repro_virtual)
+        latency = 0;
+#endif
     switch (msg) {
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:

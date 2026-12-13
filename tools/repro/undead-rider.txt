@@ -1,0 +1,7 @@
+# testsaves/04-undead-rider.sav: the intro cutscene plays on loading; no input, then the fight runs by itself.
+# 6000 frames at 1/60 s = 100 s of game time: the intro and more than 60 s of the fight.
+atframe 1800
+party
+atframe 3600
+party
+atframe 6000

@@ -94,6 +94,21 @@ int  exp_ws_view_width();                                // interface_set_view_c
 int  exp_ws_view_height();                               // its gr_screen_height (InterfaceScale, a taller screen)
 int  exp_ws_real_screen_height();                        // gr_screen_height past ui_shift.h's 768 (the fov measure)
 int  exp_ws_panel_width(int width);                      // interface_set_view_clip's side-panel widths
+// repro.cpp: [Debug] FixedSeed, FixedFrameTime, FixedFramePace (repeatable runs, docs/future/repeatable-runs.md)
+extern int exp_repro_frame;                              // frames since the epoch (a save load)
+extern int exp_repro_epochs;                             // epochs so far (0: none yet)
+extern int exp_repro_virtual;                            // FixedFrameTime set: the virtual clock is on
+extern float exp_repro_dt;                               // FixedFrameTime in seconds (0 off)
+extern int exp_repro_ticker_base, exp_repro_realtime_base, exp_repro_unpaused_base;   // the tickers at the epoch
+extern void (*exp_repro_tick_hook)(int frame);           // set by the 64-bit host (modern/repro.cpp)
+extern void (*exp_repro_epoch_hook)();
+int  exp_repro_game_seed();                              // GameInit's seed: FixedSeed, or -1 (the clock)
+int  exp_repro_clock_on();                               // timer_get: nonzero = read exp_repro_timer_get
+int  exp_repro_timer_get(int scale);                     // the virtual clock in 1/scale seconds
+unsigned int exp_repro_time_ms();                        // the cutscene clock: virtual ms, or timeGetTime()
+bool exp_repro_frame_done(float reported, int *ms);      // FrameDone with FixedFrameTime (false: a loading screen frame)
+void exp_repro_tick();                                   // GameTick, before the state switches
+void exp_repro_epoch();                                  // a save load starts: frame 0, the seed again
 // levelreverb.cpp: [Experimental] LevelReverb, the level's <level>.eax read from the packfiles (game-bugs K261)
 void exp_level_reverb(const char *name);                 // level_parse_table, when no loose file was found
 // The Tentacle Beast grab is written inside game/unnamed_tentacle_beast_0x4c6480.cpp under EXPERIMENTAL_BUILD
