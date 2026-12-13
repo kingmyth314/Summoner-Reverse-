@@ -303,8 +303,11 @@ pub const F_SET_SEQUENCE_TRANSFORM: usize = 40;
 pub const F_COUNT: usize = 41;
 
 /// Invocations per ported function (nested calls included), in the order above; read by the glue's report.
+/// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
+#[repr(C, align(16))]
+pub struct CamCounters(pub [u64; F_COUNT]);
 #[no_mangle]
-pub static mut rs_camera_counters: [u64; F_COUNT] = [0; F_COUNT];
+pub static mut rs_camera_counters: CamCounters = CamCounters([0; F_COUNT]);
 
 #[inline(always)]
 fn count(f: usize) {
