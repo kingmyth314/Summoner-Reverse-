@@ -21,6 +21,9 @@
 #include <string.h>
 #include "vsdk/math/matrix.h"
 #include "vsdk/os/debug.h"
+#ifdef RUST_MATRIX
+#include "engine/rust/matrix_rust.h"
+#endif
 
 #define MATRIX_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\math\\matrix.cpp"
 
@@ -70,6 +73,9 @@ matrix::matrix(float p, float b, float h)
     set_from_angles(p, b, h);
 }
 
+#ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)
+#define matrix cpp_matrix_ref::matrix
+#endif
 // 0x50fbc0  Confidence: exact (the term order of each sum is the compiler's, see the file comment).
 // result.R.c = m.R.x * rvec.c + m.R.y * uvec.c + m.R.z * fvec.c: each row of m transformed by this
 // ("m, then this" in the row convention). The row temporaries are built f, u, r (arguments right to
@@ -129,6 +135,9 @@ bool matrix::rows_match(const matrix &m) const
         return false;
     return true;
 }
+#ifdef RUST_MATRIX
+#undef matrix
+#endif
 
 // 0x50fff0  Confidence: exact.
 matrix::matrix(const vector3 &axis, float angle)
@@ -136,6 +145,9 @@ matrix::matrix(const vector3 &axis, float angle)
     set_from_axis_angle(axis, angle);
 }
 
+#ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)
+#define matrix cpp_matrix_ref::matrix
+#endif
 // 0x510020  Confidence: exact (sbsh and cbch stay on the x87 stack, cbsh and sbch are spilled; store
 // order as written).
 void matrix::set_from_sincos(float sp, float cp, float sb, float cb, float sh, float ch)
@@ -611,6 +623,9 @@ void matrix::set_from_forward_right(const vector3 &fwd, const vector3 &right)
     }
     rvec = uvec.cross(fvec);
 }
+#ifdef RUST_MATRIX
+#undef matrix
+#endif
 
 // ==== matrix43 =======================================================================================
 
@@ -643,6 +658,10 @@ matrix43::matrix43(const vector3 &pos, const matrix &rot)
     m[3][0] = pos.x; m[3][1] = pos.y; m[3][2] = pos.z;
 }
 
+#ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)
+#define matrix cpp_matrix_ref::matrix
+#define matrix43 cpp_matrix_ref::matrix43
+#endif
 // 0x5114b0  Confidence: exact (a loop over the four rows, the counter is the Homogeneous_column
 // pointer; the term order of each sum is the compiler's). this * m with the implicit fourth column.
 // The result is a local copied out with the implicit copy constructor (rep movsd).
@@ -709,7 +728,16 @@ void matrix43::set(const quaternion &q, const vector3 &pos)
     q.to_matrix((matrix *)this);
     set_position(pos);
 }
+#ifdef RUST_MATRIX
+#undef matrix
+#undef matrix43
+#endif
 
+#ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)
+#define matrix43_interpolate cpp_matrix43_interpolate
+#define matrix43_interpolate_quat cpp_matrix43_interpolate_quat
+#define matrix43_set_interpolated cpp_matrix43_set_interpolated
+#endif
 // 0x511860  Confidence: exact (declaration order of the locals from the constructor order).
 // Slerp of the two rotations, linear blend of the positions.
 matrix43 matrix43_interpolate(const matrix43 &from, const matrix43 &to, float t)
@@ -758,7 +786,16 @@ void matrix43_set_interpolated(matrix43 *out, const quaternion &qa, const quater
     out->m[3][1] = (1.0f - t) * pa.y + t * pb.y;
     out->m[3][2] = (1.0f - t) * pa.z + t * pb.z;
 }
+#ifdef RUST_MATRIX
+#undef matrix43_interpolate
+#undef matrix43_interpolate_quat
+#undef matrix43_set_interpolated
+#endif
 
+#ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)
+#define matrix cpp_matrix_ref::matrix
+#define matrix43 cpp_matrix_ref::matrix43
+#endif
 // 0x511a40  Confidence: exact (sum.symbols tags the name I).
 // t = a.multiply_by_transpose(b), t = t.multiply_by_transpose(a), this = t * this (operator* above),
 // then orthogonalize.
@@ -819,6 +856,10 @@ void matrix43::transpose_in_place()
     m[2][1] = m[3][1];
     m[3][1] = t;
 }
+#ifdef RUST_MATRIX
+#undef matrix
+#undef matrix43
+#endif
 
 // ==== header inlines emitted out of line at the end of this object (D500) ===========================
 // Bodies in vsdk/math/vector.h and matrix.h; this object was built without inline expansion, so its
