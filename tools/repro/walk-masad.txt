@@ -1,0 +1,12 @@
+# testsaves/01-barbarian-fighter.sav (Masad), planned 2026-12-12 with captures in fresh runs: two clicks walk Joseph
+# along the grass toward the bridge (capture pixels of the 2560x1440 test window); that reaches the trigger of the
+# Barbarian Fighter's intro cutscene, then the fight runs by itself; a camera turn (postkey) during it.
+# 4800 frames = 80 s.
+atframe 800
+click 700 260
+atframe 1200
+click 430 260
+atframe 3000
+party
+postkey Right 60
+atframe 4800

@@ -16,7 +16,10 @@
 //     orientation, level_time). "h" covers all of them, the clocks and the rand state.
 //     Every StateTraceEvery frames (default 60; 0 = never), and every frame from StateTraceDumpFrom to StateTraceDumpTo,
 //     a readable dump of the same fields follows its F line ("D <frame> L|O|G ..."), floats as %.9g (exact), so
-//     tools/trace-diff.mjs can name the object and the field that differ.
+//     tools/trace-diff.mjs can name the object and the field that differ. StateTraceLast=N: no lines after frame N.
+//     StateTraceRand=1: an "R <frame> <count> a<b<c ..." line per frame with the callers (three levels, image
+//     offsets for the exe's .map) of each rand call of the game thread, to find a call one run makes and the other
+//     does not (it found the footstep pitch, game/living_entity.cpp, on 2026-12-12).
 //   - the hook of GameTick's frame boundary: the trace line, then the agent's frame-numbered commands (agent.cpp).
 #include <windows.h>
 #include <stdio.h>

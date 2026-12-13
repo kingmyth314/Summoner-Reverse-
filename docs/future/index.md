@@ -14,3 +14,5 @@ Work beyond the decompilation itself, each with its research, decisions and resu
 - [Tentacle Beast grab and throw](tentacle-grab.md): the attack the developers switched off, made to work.
 - [Interface scale](interface-scale.md): a smaller interface on large screens, and why a larger one is not possible.
 - [A Rust port?](rust-port.md): what moving the code to Rust would take (assessment, 2026-12-12), and the pilot it recommends.
+- [Repeatable runs](repeatable-runs.md): a fixed seed, a fixed frame time, frame-numbered agent commands and a per-frame
+  state trace, so two runs play out the same and two builds can be compared frame by frame (2026-12-12).

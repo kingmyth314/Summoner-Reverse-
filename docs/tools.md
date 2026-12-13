@@ -515,6 +515,56 @@ answers, and the C++ result. The file grows by the graph's size per level plus a
 differences, 0 mismatches; `synth 20000 1 --features naive_f32`: 2,327 differences in 40,727 compared calls (plain: 0).
 Each run takes seconds.
 
+## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
+
+Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same
+64-bit exe, save and frame-numbered agent script play out the same frame for frame, and a per-frame state trace
+shows the first frame where two runs, or two builds, differ.
+
+```
+set SUMMONER_GAME=C:\path\to\test folder
+set SUMMONER_EXE=Sum-exp-clang-x64.exe
+node tools/repro-run.mjs --save testsaves/04-undead-rider.sav --script tools/repro/undead-rider.txt --out a.txt
+node tools/trace-diff.mjs a.txt b.txt          # identical, or the first divergent frame, object and field
+```
+
+`repro-run.mjs` is build-agnostic (any exe with these keys, any test folder: `--game` / `--exe` or `SUMMONER_GAME` /
+`SUMMONER_EXE`). It backs up `summonerfix.ini` to `summonerfix.ini.before-repro` (and refuses to start while that file
+exists, the sign of a run that did not finish), sets the keys in the first `[Debug]` section plus `[Game]
+SkipIntroMovies=1` and `[Experimental] Autosave=0`, copies the save to `savetest\repro.sav`, starts the game
+(`agent.mjs start`), sends `loadsave repro.sav` and the scenario as one script, waits for the last frame, stops the
+game, restores the ini and copies the trace to `--out`. It prints the party at the end and any `LATE` or unknown
+command as a problem (exit code 1).
+
+| Option | Meaning |
+|---|---|
+| `--save FILE`, `--script FILE`, `--out FILE` | the save, the scenario (agent commands with `atframe N` / `waitframes N` between them; `#` comments), the trace's copy |
+| `--frames N` | the frame to stop at (default: the script's last `atframe`) |
+| `--seed N` | `FixedSeed` (default 12345) |
+| `--dt T` | `FixedFrameTime` (default `1/60`) |
+| `--pace` | `FixedFramePace=1`: real time per frame (the state is the same either way) |
+| `--every N`, `--dump-from A --dump-to B` | full dumps every N frames (default 60), and every frame from A to B |
+| `--rand` | `StateTraceRand=1`: the callers of each `rand` call per frame |
+| `--before "CMDS"` | commands run before the load (e.g. `wait 40000` in the main menu) |
+
+`trace-diff.mjs A B [--max N]` compares the first epoch of two traces over the frames both have: `identical: N
+frames`, or the first divergent frame and the parts of its line that differ (rand, clocks, game state, camera, party,
+living characters, other objects), the first frame where the game state differs, the `R` lines of that frame if
+present, and from the dumps before and after it the characters and objects (by handle) and fields that differ. Exit
+code 0 identical, 1 different.
+
+The keys (first `[Debug]` section): `FixedSeed=N`, `FixedFrameTime=1/60` (or ms), `FixedFramePace=1`, `StateTrace=1`,
+`StateTraceFile` (default `agent\statetrace.txt`), `StateTraceEvery` (60), `StateTraceDumpFrom` / `StateTraceDumpTo`,
+`StateTraceLast`, `StateTraceRand`. `FixedFrameTime` also switches the agent to frame mode (`atframe`, `waitframes`;
+`click`, `key`, `postkey`, `drag` and `wait` become frame steps; see the agent commands below and the page). The
+fixed seed, the fixed frame time and the epoch exist in every fixed and experimental build; the trace and frame mode
+in the clang builds' host.
+
+**Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
+extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
+diverged at frame 1 (rand) and 2 (characters); a click one frame later at that frame; the `--rust` build identical to
+the C++ build on both scenarios.
+
 ## `tools/hybrid-build.mjs` (the hybrid game)
 
 Added 2026-10-18. It compiles `src/decomp` files with VC6 into a DLL whose functions replace the original ones
@@ -687,6 +737,12 @@ intro movies (2026-10-25). The main menu sets state 1 before it plays them, and 
 - `call0 ADDR [N]` calls a void game function with no arguments N times on the game thread and logs
   `level_filename` / `level_script_name` after each call, then restores the three level names (for the world map
   encounter pickers, G6: `call0 4fc4b0 40`);
+- repeatable runs (the in-source host, 2026-12-12; [Repeatable runs](future/repeatable-runs.md)): `loadsave FILE`
+  loads a save of the save folder as the Load screen does (with a repro key set: the epoch, frame 0); `frame` prints
+  the frame counter; with `[Debug] FixedFrameTime` the agent is in frame mode, where a script runs on the game thread
+  at the frame boundary, `atframe N` and `waitframes N` time it in frames, `click`, `key`, `postkey`, `drag` and `wait`
+  become frame steps (hold times in frames), `capture` does not wait and `pad` is refused; `postkeydown K` /
+  `postkeyup K` are the halves of `postkey`;
 - `useitem NAME[@TARGET]` makes the current character use a party inventory item as the inventory screen's "Use"
   does, through `character_use_inventory_item` (`0x46bc00`), and logs `used`, the entry's count and the item's
   charges before and after. TARGET is a level script character for a spell that needs one (default: the user);

@@ -7,7 +7,8 @@
 // usage:
 //   node tools/repro-run.mjs --save testsaves/04-undead-rider.sav --script tools/repro/undead-rider.txt \
 //        --out C:/somewhere/a.txt [--frames 3700] [--seed 12345] [--dt 1/60] [--every 60] [--dump-from A --dump-to B]
-//        [--pace] [--rand] [--game DIR] [--exe NAME]
+//        [--pace] [--rand] [--before CMDS] [--game DIR] [--exe NAME]
+// --before "CMDS": commands run before the load (e.g. "wait 30000" in the menu; the epoch makes them not matter).
 // --rand: also the callers of every rand call ("R" lines; StateTraceRand). --game / --exe default to SUMMONER_GAME / SUMMONER_EXE (as tools/agent.mjs). The script holds agent commands, one
 // per line, with "atframe N" / "waitframes N" between them (frames since the load); # starts a comment. Commands with
 // a duration (click, key, postkey, drag, wait) are turned into frame steps by the game (modern/agent.cpp).
@@ -107,7 +108,8 @@ try {
 
   const t0 = Date.now();
   process.stdout.write(agent("start", "--wait", "90"));
-  const script = ["loadsave repro.sav", ...lines, `atframe ${frames}`, "frame", "party"].join("\n");
+  const before = opt("before") ? opt("before").split(";").map((x) => x.trim()).filter(Boolean) : [];
+  const script = [...before, "loadsave repro.sav", ...lines, `atframe ${frames}`, "frame", "party"].join("\n");
   const result = await run(script, wallLimit);
   const late = result.split("\n").filter((l) => /LATE|unknown command|cannot|no such/.test(l));
   console.log(result.split("\n").filter((l) => /^(loadsave|frame|party)/.test(l)).join("\n"));

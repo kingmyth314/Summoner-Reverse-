@@ -91,6 +91,10 @@ Command reference: `docs/tools.md`, section `tools/agent.mjs`. Some commands:
   not `peek` at structure offsets, which differ in the 64-bit exe); `doors [R]` (nearby doors: index, position,
   layer, open or closed, distance) and `dooropen I 1|0` (both hosts);
 - `level NAME SCRIPT`, `npcgoto NAME`, `summon N`, `firewall N`, `shop NAME`, `savenow`, `speedkey 1|0`.
+- Repeatable runs (64-bit build, 2026-12-12): `node tools/repro-run.mjs --save S --script tools/repro/X.txt --out T`
+  plays a scenario the same every time (`[Debug] FixedSeed`, `FixedFrameTime`, `StateTrace`; `loadsave`, `atframe N`);
+  `node tools/trace-diff.mjs A B` finds the first frame where two runs or two builds differ
+  ([docs/future/repeatable-runs.md](docs/future/repeatable-runs.md)). Compare builds this way, not by single free runs.
 
 Coordinates are capture pixels (half the window).
 
