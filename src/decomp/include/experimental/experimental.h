@@ -48,6 +48,31 @@ void rust_pfgeom_frame();
 void rust_pathfinding_frame();
 void rust_pathfinding_level_loaded();
 #endif
+#ifdef RUST_COMBAT
+// modern/rust_combat.cpp (Rust port round 1, game/combat.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_combat_frame();
+void rust_combat_level_loaded();
+#endif
+#ifdef RUST_GHOST_RIDER
+// modern/rust_ghost_rider.cpp (Rust port round 1, game/unnamed_ghost_rider_0x4b9e70.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_ghost_rider_frame();
+void rust_ghost_rider_level_loaded();
+#endif
+#ifdef RUST_CAMERA
+// modern/rust_camera.cpp (Rust port round 1, game/unnamed_camera_0x4778b0.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_camera_frame();
+void rust_camera_level_loaded();
+#endif
+#ifdef RUST_MATRIX
+// modern/rust_matrix.cpp (Rust port round 1, vsdk/matrix.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_matrix_frame();
+void rust_matrix_level_loaded();
+#endif
+#ifdef RUST_KHOSANI_LAB
+// modern/rust_khosani_lab.cpp (Rust port round 1, game/level_script_khosani_lab.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_khosani_lab_frame();
+void rust_khosani_lab_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

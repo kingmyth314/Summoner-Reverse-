@@ -38,6 +38,21 @@ void exp_frame_end()
 #ifdef RUST_PATHFINDING
     rust_pathfinding_frame();
 #endif
+#ifdef RUST_COMBAT
+    rust_combat_frame();
+#endif
+#ifdef RUST_GHOST_RIDER
+    rust_ghost_rider_frame();
+#endif
+#ifdef RUST_CAMERA
+    rust_camera_frame();
+#endif
+#ifdef RUST_MATRIX
+    rust_matrix_frame();
+#endif
+#ifdef RUST_KHOSANI_LAB
+    rust_khosani_lab_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -49,6 +64,21 @@ void exp_level_loaded(bool ok)
 #ifdef RUST_PATHFINDING
     if (ok)
         rust_pathfinding_level_loaded();
+#endif
+#ifdef RUST_COMBAT
+    rust_combat_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_GHOST_RIDER
+    rust_ghost_rider_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_CAMERA
+    rust_camera_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_MATRIX
+    rust_matrix_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_KHOSANI_LAB
+    rust_khosani_lab_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

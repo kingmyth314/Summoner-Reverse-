@@ -1,0 +1,1 @@
+//! Round 1 of the parallel Rust port (2026-12-13): vsdk/matrix.cpp. Slot created by the lead; filled in by the module's agent.

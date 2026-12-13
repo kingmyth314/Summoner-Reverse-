@@ -17,6 +17,17 @@
 pub mod pfgeom;
 #[cfg(feature = "search")]
 pub mod search;
+// Round 1 of the parallel port (2026-12-13): one module per slot, each in its own file (see src/rust/notes/).
+#[cfg(feature = "search")]
+pub mod combat;
+#[cfg(feature = "search")]
+pub mod ghost_rider;
+#[cfg(feature = "search")]
+pub mod camera;
+#[cfg(feature = "search")]
+pub mod matrix;
+#[cfg(feature = "search")]
+pub mod khosani_lab;
 
 #[cfg(not(test))]
 #[panic_handler]
