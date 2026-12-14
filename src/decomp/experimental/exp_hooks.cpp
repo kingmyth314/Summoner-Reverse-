@@ -68,6 +68,48 @@ void exp_frame_end()
 #ifdef RUST_PHOENIX
     rust_phoenix_frame();
 #endif
+#ifdef RUST_AI
+    rust_ai_frame();
+#endif
+#ifdef RUST_AI_COMBAT
+    rust_ai_combat_frame();
+#endif
+#ifdef RUST_AI_MOVE
+    rust_ai_move_frame();
+#endif
+#ifdef RUST_BOSS_AI
+    rust_boss_ai_frame();
+#endif
+#ifdef RUST_SERPENT
+    rust_serpent_frame();
+#endif
+#ifdef RUST_TIGER
+    rust_tiger_frame();
+#endif
+#ifdef RUST_SMALL_BOSSES
+    rust_small_bosses_frame();
+#endif
+#ifdef RUST_PLAYER
+    rust_player_frame();
+#endif
+#ifdef RUST_ITEMS
+    rust_items_frame();
+#endif
+#ifdef RUST_VECQUAT
+    rust_vecquat_frame();
+#endif
+#ifdef RUST_CHARACTER_INSTANCE
+    rust_character_instance_frame();
+#endif
+#ifdef RUST_OBJECTS
+    rust_objects_frame();
+#endif
+#ifdef RUST_AI_GROUPS
+    rust_ai_groups_frame();
+#endif
+#ifdef RUST_CHARACTERS
+    rust_characters_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -109,6 +151,48 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_PHOENIX
     rust_phoenix_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI
+    rust_ai_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI_COMBAT
+    rust_ai_combat_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI_MOVE
+    rust_ai_move_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_BOSS_AI
+    rust_boss_ai_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_SERPENT
+    rust_serpent_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_TIGER
+    rust_tiger_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_SMALL_BOSSES
+    rust_small_bosses_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_PLAYER
+    rust_player_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_ITEMS
+    rust_items_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_VECQUAT
+    rust_vecquat_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_CHARACTER_INSTANCE
+    rust_character_instance_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_OBJECTS
+    rust_objects_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI_GROUPS
+    rust_ai_groups_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_CHARACTERS
+    rust_characters_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

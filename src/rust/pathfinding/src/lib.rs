@@ -43,6 +43,35 @@ pub mod ai_think;
 pub mod gametarget;
 #[cfg(feature = "search")]
 pub mod phoenix;
+// Round 3 of the parallel port (2026-12-14).
+#[cfg(feature = "search")]
+pub mod ai;
+#[cfg(feature = "search")]
+pub mod ai_combat;
+#[cfg(feature = "search")]
+pub mod ai_move;
+#[cfg(feature = "search")]
+pub mod boss_ai;
+#[cfg(feature = "search")]
+pub mod serpent;
+#[cfg(feature = "search")]
+pub mod tiger;
+#[cfg(feature = "search")]
+pub mod small_bosses;
+#[cfg(feature = "search")]
+pub mod player;
+#[cfg(feature = "search")]
+pub mod items;
+#[cfg(feature = "search")]
+pub mod vecquat;
+#[cfg(feature = "search")]
+pub mod character_instance;
+#[cfg(feature = "search")]
+pub mod objects;
+#[cfg(feature = "search")]
+pub mod ai_groups;
+#[cfg(feature = "search")]
+pub mod characters;
 
 #[cfg(not(test))]
 #[panic_handler]

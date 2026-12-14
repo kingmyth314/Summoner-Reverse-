@@ -98,6 +98,76 @@ void rust_gametarget_level_loaded();
 void rust_phoenix_frame();
 void rust_phoenix_level_loaded();
 #endif
+#ifdef RUST_AI
+// modern/rust_ai.cpp (Rust port round 3, game/ai.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_ai_frame();
+void rust_ai_level_loaded();
+#endif
+#ifdef RUST_AI_COMBAT
+// modern/rust_ai_combat.cpp (Rust port round 3, game/unnamed_ai_combat_0x4bce60.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_ai_combat_frame();
+void rust_ai_combat_level_loaded();
+#endif
+#ifdef RUST_AI_MOVE
+// modern/rust_ai_move.cpp (Rust port round 3, game/unnamed_ai_move_0x4b1410.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_ai_move_frame();
+void rust_ai_move_level_loaded();
+#endif
+#ifdef RUST_BOSS_AI
+// modern/rust_boss_ai.cpp (Rust port round 3, game/boss_ai.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_boss_ai_frame();
+void rust_boss_ai_level_loaded();
+#endif
+#ifdef RUST_SERPENT
+// modern/rust_serpent.cpp (Rust port round 3, game/unnamed_serpent_0x495290.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_serpent_frame();
+void rust_serpent_level_loaded();
+#endif
+#ifdef RUST_TIGER
+// modern/rust_tiger.cpp (Rust port round 3, game/unnamed_tiger_0x499e50.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_tiger_frame();
+void rust_tiger_level_loaded();
+#endif
+#ifdef RUST_SMALL_BOSSES
+// modern/rust_small_bosses.cpp (Rust port round 3, game/unnamed_giant_salamanka_0x4c8030.cpp, unnamed_murod_0x4c5140.cpp, unnamed_murod_oni_0x4c5c20.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_small_bosses_frame();
+void rust_small_bosses_level_loaded();
+#endif
+#ifdef RUST_PLAYER
+// modern/rust_player.cpp (Rust port round 3, game/player.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_player_frame();
+void rust_player_level_loaded();
+#endif
+#ifdef RUST_ITEMS
+// modern/rust_items.cpp (Rust port round 3, game/items.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_items_frame();
+void rust_items_level_loaded();
+#endif
+#ifdef RUST_VECQUAT
+// modern/rust_vecquat.cpp (Rust port round 3, vsdk/unnamed_vector_0x523f30.cpp, vsdk/unnamed_quaternion_0x5225b0.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_vecquat_frame();
+void rust_vecquat_level_loaded();
+#endif
+#ifdef RUST_CHARACTER_INSTANCE
+// modern/rust_character_instance.cpp (Rust port round 3, vsdk/character_instance.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_character_instance_frame();
+void rust_character_instance_level_loaded();
+#endif
+#ifdef RUST_OBJECTS
+// modern/rust_objects.cpp (Rust port round 3, game/objects.cpp (Rust owns the object slots)): counters every 5 s from exp_frame_end, level hook.
+void rust_objects_frame();
+void rust_objects_level_loaded();
+#endif
+#ifdef RUST_AI_GROUPS
+// modern/rust_ai_groups.cpp (Rust port round 3, game/unnamed_ai_groups_0x492b00.cpp (Rust owns ai_groups)): counters every 5 s from exp_frame_end, level hook.
+void rust_ai_groups_frame();
+void rust_ai_groups_level_loaded();
+#endif
+#ifdef RUST_CHARACTERS
+// modern/rust_characters.cpp (Rust port round 3, the character pool living_entity_pool of game/living_entity.cpp (Rust owns the data)): counters every 5 s from exp_frame_end, level hook.
+void rust_characters_frame();
+void rust_characters_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

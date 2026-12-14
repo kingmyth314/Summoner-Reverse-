@@ -1,0 +1,1 @@
+//! Round 3 of the parallel Rust port (2026-12-14): game/unnamed_giant_salamanka_0x4c8030.cpp, unnamed_murod_0x4c5140.cpp, unnamed_murod_oni_0x4c5c20.cpp. Slot created by the lead; filled in by the module's agent.
