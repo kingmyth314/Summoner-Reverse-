@@ -1,0 +1,6 @@
+# testsaves/11-serpent-rider.sav (forest), 2026-12-13, for the Rust round-1 coverage (src/rust/notes/coverage.md): no
+# input; the intro plays on loading, then the Serpent Rider's fight (living_combat set_special_skill_species89 and
+# get_special_skill: the serpent's whip moves). 6,000 frames = 100 s.
+atframe 3000
+party
+atframe 6000

@@ -12,7 +12,8 @@
 // --before "CMDS": commands run before the load (e.g. "wait 30000" in the menu; the epoch makes them not matter).
 // --rand: also the callers of every rand call ("R" lines; StateTraceRand). --game / --exe default to SUMMONER_GAME / SUMMONER_EXE (as tools/agent.mjs). The script holds agent commands, one
 // per line, with "atframe N" / "waitframes N" between them (frames since the load); # starts a comment. Commands with
-// a duration (click, key, postkey, drag, wait) are turned into frame steps by the game (modern/agent.cpp).
+// a duration (click, key, postkey, drag, wait) are turned into frame steps by the game (modern/agent.cpp). A line
+// "#ini SECTION KEY=VALUE" sets that ini key for the run (restored afterwards), e.g. "#ini ConsoleKeys Numpad1=slew".
 // --frames: the frame to stop at (default: the script's last atframe). Compare two traces with tools/trace-diff.mjs.
 import { readFileSync, writeFileSync, existsSync, renameSync, unlinkSync, copyFileSync, mkdirSync, utimesSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -74,7 +75,11 @@ async function run(commands, timeoutMs) {
   return text;
 }
 
-const lines = readFileSync(scriptFile, "utf8").split(/\r?\n/).map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
+const rawLines = readFileSync(scriptFile, "utf8").split(/\r?\n/);
+// "#ini SECTION KEY=VALUE" lines (2026-12-13): ini keys the scenario needs, set for the run like the repro keys (for
+// example [ConsoleKeys] bindings for developer commands sent with postkey).
+const iniLines = rawLines.map((l) => /^#ini\s+(\w+)\s+([^=\s]+)=(.*)$/.exec(l.trim())).filter(Boolean).map((m) => [m[1], m[2], m[3].trim()]);
+const lines = rawLines.map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
 const lastAt = Math.max(0, ...lines.map((l) => /^atframe\s+(\d+)/i.exec(l)).filter(Boolean).map((m) => Number(m[1])));
 const frames = Number(opt("frames", lastAt));
 const dt = opt("dt", "1/60");
@@ -95,6 +100,7 @@ try {
     ["StateTraceDumpFrom", opt("dump-from", "-1")], ["StateTraceDumpTo", opt("dump-to", "-1")], ["StateTraceFile", traceName], ["StateTraceLast", String(frames)],
     ["StateTraceRand", flag("rand") ? "1" : "0"]];
   for (const [k, v] of keys) text = setIni(text, "Debug", k, v);
+  for (const [sec, k, v] of iniLines) text = setIni(text, sec, k, v);
   text = setIni(text, "Game", "SkipIntroMovies", "1");          // frame mode routes key presses to the frame loop
   text = setIni(text, "Experimental", "Autosave", "0");
   writeFileSync(ini, text, "latin1");

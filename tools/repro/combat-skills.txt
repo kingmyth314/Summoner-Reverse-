@@ -1,0 +1,29 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers), 2026-12-13, for the Rust round-1 coverage (src/rust/notes/coverage.md):
+# combat-golems' start (a click walks Joseph and Flece into the intro, a click attacks a Broken Brass Golem at 1,800),
+# then four combat skills while Joseph attacks: kick, trip, double attack, push through character_use_skill (0x429410,
+# the function the skills panel and the hot buttons call; callt with THIS = the skill is the x64 cdecl call
+# (skill, NULL, NULL)), with the max_skills console toggle (#ini line) so the skills are available (living_combat
+# set_38, play_skill_attack and the skill branches of melee_damage); then a summon and walls of fire. The double
+# attack is refused at 2,000 (Observed: 0). 4,200 frames = 70 s. An equivalence test, not a claim about the game.
+#ini ConsoleKeys Numpad7=max_skills
+atframe 300
+click 185 190
+atframe 1700
+postkey Numpad7
+atframe 1800
+click 300 140
+atframe 1900
+callt 429410 0xf 0 0
+atframe 1950
+callt 429410 0x10 0 0
+atframe 2000
+callt 429410 0xd 0 0
+atframe 2050
+callt 429410 0xe 0 0
+atframe 2400
+summon 38
+atframe 3000
+firewall 2 4
+atframe 3600
+party
+atframe 4200
