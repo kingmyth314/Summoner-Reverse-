@@ -297,6 +297,31 @@ parts of the units are **Inferred** not to run in them (the camera's glide mode 
 other rooms, which the party never enters, most of the beam puzzle; **Unknown** whether the Undead Rider reaches its
 stages 2 and 3 within 3,600 or 6,000 frames).
 
+*Added later on 2026-12-13:* function coverage was then measured with the `--rust` build's counters
+([the coverage scenarios](#the-coverage-scenarios-2026-12-13)). In `undead-rider` the rider does reach stage 2 (the
+Ghost-Dismount cutscene ran: `ghost_dismount` and `ghost_set_foot_anims` called once, **Observed**), but not stage 3.
+
+### The coverage scenarios (2026-12-13)
+
+Seven more scenarios, written to reach the Rust round-1 functions the first five never ran (the ledger and the
+results: `src/rust/notes/coverage.md`). Each was run twice on the plain 64-bit player build, once on `--rust` and once
+on `--rust-check`: **identical** in every pair (**Observed**). They use harness and developer commands where the game
+would need long play, so they prove the Rust port equal to the C++, not how the game gets there.
+
+| Scenario | Save | Frames | What it does |
+|---|---|---|---|
+| `rider-stages.txt` | `04-undead-rider.sav` | 4,800 | `npchp 0.6 Ghost Rider` (the Ghost-Dismount cutscene), `npchp 0.25`, `npckill` (Ghost-Escape) |
+| `rider-console.txt` | `04-undead-rider.sav` | 3,600 | the rider's four console commands through `[ConsoleKeys]` (`#ini` lines): combat, unlink, stages 2, 1, 3, solo |
+| `combat-skills.txt` | `02-iron-golem.sav` | 4,200 | combat-golems' start, then kick, trip, double attack (refused), push through `character_use_skill` (`callt 429410 SKILL 0 0`, the x64 call with the skill as the first argument) with `max_skills` on, a summon and walls of fire |
+| `combat-phoenix.txt` | `09-phoenix-rider.sav` | 6,000 | no input: the Phoenix Rider's fire arrows (the ranged combat path) |
+| `combat-serpent.txt` | `11-serpent-rider.sav` | 6,000 | no input: the Serpent Rider's whip moves |
+| `camera-modes.txt` | `playthrough/pt-03-lenele-arrival.sav` | 3,000 | F12 twice, `slew` on and off with Ctrl and mouse moves, `exitto lenele1aa lenele1aa 1` (a level change inside a run), `navgoto $apc073` |
+| `khosani-rooms.txt` | `playthrough/pt-11-khosani-lab-arrival.sav` | 4,200 | every room trigger of the lab by `navgoto` and `npckill` (flags read after each), the pylons, two runes out of order, the 32 flippers through the use hook |
+
+Two things learned for writing scenarios (**Observed**): a level change by `exitto` inside a run repeats like the rest
+(`camera-modes`); and `#` inside a word used to start a comment in `repro-run` (fixed: `npckill Iron Golem#1` reached
+the game as `npckill Iron Golem`).
+
 
 ## What is left
 

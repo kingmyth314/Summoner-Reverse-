@@ -1,7 +1,7 @@
 # testsaves/04-undead-rider.sav (night forest), 2026-12-13, for the Rust round-1 coverage (src/rust/notes/coverage.md):
 # the Undead Rider's stage changes and death. The intro plays on loading (frames 2-723); npchp (a harness shortcut:
 # HP set through character_add_hp) puts the rider below 66 % at 900, which makes ghost_update_stage ask for the
-# Ghost-Dismount cutscene (ghost_dismount, ghost_set_foot_anims: stage 2); below 30 % at 2,400 (the stage stays 2,
+# Ghost-Dismount cutscene (ghost_dismount, ghost_set_foot_anims: stage 2); below 30 % at 2,400 (Inferred from the code: the stage stays 2,
 # because ghost_set_foot_anims set ghost_target_stage 2); npckill at 3,600 starts Ghost-Escape (ghost_find_rider,
 # ghost_minions_deactivate). 4,800 frames = 80 s. Proves nothing about the game's balance; it is an equivalence test.
 atframe 900

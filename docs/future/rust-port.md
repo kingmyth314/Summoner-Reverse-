@@ -634,6 +634,12 @@ caller in the source; the rest are covered by the out-of-game test). The functio
 module in the notes; for them "identical" proves nothing. The ghost_rider and khosani_lab modules are almost all
 trace-only, so their few compared calls in the soak are expected: their real test is the scenario comparison.
 
+*Corrected later on 2026-12-13* ([Coverage](#coverage-after-round-1-2026-12-13)): the functions that never ran were
+not listed in the notes; they are now, in `src/rust/notes/coverage.md`, and seven more scenarios and new out-of-game
+controls leave none of the 221 unverified: 192 ran in Rust in a scenario with an identical trace, 29 are covered by a
+difftest whose per-function mutant was caught. "The rest are covered by the out-of-game test" (matrix) held: each of
+those functions has its own caught mutant now.
+
 ### Found at the merge
 
 - **A latent crash in every module's call counters** (Observed). Clang assumes an `extern` array of 16 bytes or more
@@ -669,3 +675,33 @@ trace-only, so their few compared calls in the soak are expected: their real tes
   95 agent-hours of porting, plus integration and scenario work that this round does not measure well. The harder
   questions remain those of [With parallel agents](#with-parallel-agents-2026-12-13): ownership of data (still all
   C++'s), coverage, and modules that call back and forth.
+
+### Coverage after round 1 (2026-12-13)
+
+**Summary (Observed, 20:40 to END_TIME):** one agent with the game to itself put every one of the round's 221 ported
+functions into one of three classes, with the evidence per function in `src/rust/notes/coverage.md`:
+
+| Module | (a) ran in Rust in a repeatable scenario, trace identical | (b) difftest, and a mutant of that function caught | (c) unverified |
+|---|---|---|---|
+| ghost_rider | 38 of 39 (29 before) | 1: `ghost_script_hook` (empty) | 0 |
+| combat | 55 of 58 (48 before) | 3: `send_net`, `apply_net_exchange` (multiplayer, stand-ins only), `update_special` | 0 |
+| camera | 41 of 41 (37 before) | 0 | 0 |
+| khosani_lab | 45 of 45 (28 before) | 0 | 0 |
+| matrix | 13 of 38 (13 before) | 25 (17 have no caller in the source) | 0 |
+
+- **Seven new scenarios** (`tools/repro/`, [Repeatable runs](repeatable-runs.md#the-coverage-scenarios-2026-12-13)):
+  the rider's stage changes and death, its console commands, combat skills, the Phoenix Rider's arrows, the Serpent
+  Rider's whip, the camera's F12 / slew / teleport paths, and every room trigger and the flipper puzzle of the lab.
+  Each identical twice on the plain build, identical on `--rust` and on `--rust-check`; the check build found 0
+  differences in every module (ghost_rider compared 7,775 to 14,701 calls per rider scenario, against 4 in the
+  round's soak).
+- **A ghost_rider difftest** (`tools/rust-ghost_rider-difftest.mjs`): 21 of its functions on stand-ins, 0 differences
+  in 300,000 cases; a one-line mutant of each of the 21 caught.
+- **Per-function mutants** for the matrix and combat difftests (`tools/rust-mutants.mjs`): all 28 caught.
+- **Limits:** a counter shows a call, not the branches (frame-polled functions count every frame); several functions
+  ran once; the scenarios use harness and console shortcuts. Found on the way (**Inferred** from the code, Observed
+  in the counters): after the Ghost-Dismount cutscene the rider stays at stage 2, because `ghost_set_foot_anims`
+  forces `ghost_target_stage = 2`; not checked in the original game.
+- About 12 minutes of game runs for 12 scenarios x 4 builds (48 runs of 5.6 to 21 s each, plus starting and stopping
+  the game; Inferred from the run times), plus about 15 exploratory runs to find what reaches each function. Finding
+  the paths, not running them, was the cost.
