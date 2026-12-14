@@ -436,3 +436,23 @@ matrix 18, khosani_lab 2.
 - `tools/rust-ghost_rider-difftest.mjs`, `src/rust/pathfinding/src/ghost_rider/difftest.cpp`, `difftest_root.rs`.
 - `tools/rust-mutants.mjs`; `--cpp-unit` in `tools/rust-matrix-difftest.mjs` and `tools/rust-combat-difftest.mjs`.
 - `tools/repro-run.mjs` (`#ini` lines, `#` inside words).
+
+## Round 2 (lead, 2026-12-13 23:27, written 2026-12-14)
+
+Class (a): ran in Rust in at least one of the 25 scenarios on the `--rust` build (the union of the at-exit counters),
+and every one of those scenarios was identical frame for frame against the plain build (and against `--rust-check`,
+with 0 differences in check mode). Class (b): every ported function of the five modules has a one-line mutant caught by
+its difftest, rerun on the merged tree on 2026-12-14. Class (c): none.
+
+| Module | (a) | (b) only: never ran in Rust in a scenario |
+|---|---|---|
+| phoenix | 37 of 38 | phoenix_set_dive_point |
+| gametarget | 19 of 23 | object_open_pickup world_pick_ground_point object_try_unlock_or_open container_examine |
+| ai_think | 25 of 32 | goal_do_nothing goal_do_approach_party goal_do_cast_spell goal_do_cast_at_point goal_do_special_attack goal_do_pickup clear_target_and_idle |
+| party_inventory | 25 of 30 | party_inventory_add_item character_has_equipped_type character_find_equipped_type items_same_type character_use_equipped_item |
+| localize | 23 of 28 | set_string_raw stub_ret0 get_language_name_buf get_language_code_buf get_string_ptr |
+
+Notes: localize's five class-(b) functions have no caller in the source. The world mouse's display-only state (hover,
+cursor, highlight, decals) is not in the state trace: `world_mouse_frame` is class (a) for its gameplay effects and
+class (b) for those writes. `tools/repro/ai_think-stealth.txt` crashes every build (plain C++ included; see
+docs/future/rust-port.md, Parallel round 2), so it counts for nothing here.

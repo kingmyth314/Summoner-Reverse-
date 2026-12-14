@@ -792,10 +792,10 @@ Left in C++: only static initialisers and an empty atexit destructor (no source 
 
 | Test | Result |
 |---|---|
-| Pre-port check (steps 1-3) | every open and non-matching function read against the disassembly; no C++ error found, no fix needed |
+| Pre-port check (steps 1-3) | every open and non-matching function read against the disassembly; the reading found no C++ error (but see the dual call of `ai_choose_attack_slot` in the next row: it found one) |
 | Step 4, dual calls against the original (game agent) | same: `pick_attack_target`, `goal_do_travel`, `party_spread_attackers` (310 calls), `pick_test_character`, `phoenix_reposition_update`, `phoenix_anim_remap_in`, `phoenix_choose_attack` (310 calls, only 4 past its early exit); **`ai_choose_attack_slot` differs in 4 of 36 calls** by one unit in the last place of the returned float, no memory difference (a float operation order of the C++ against the original, Inferred; Open). Not possible: `world_mouse_frame` (SummonerFix patches it), `localize_load_names` (loads a file). Struck by the porters: localize (only that one open function), party_inventory (no open function) |
-| Difftests, merged tree | 0 differences in every module, rounds 1 and 2 (localize 439,846 compared calls; phoenix, ai_think, party_inventory, gametarget 100,000-300,000 cases each); mutants caught: localize 28/28, phoenix 46/46, ai_think 32/32, party_inventory 30/30, gametarget 23/23 |
-| 25 scenarios, plain against `--rust` and against `--rust-check` (23:15-23:27) | 24 identical in every frame of both pairs (1,600 to 14,400 frames each); the five new porter scenarios repeat (two plain runs identical). `ai_think-stealth` crashes **every** build, plain C++ included, at its direct `callt` of the sneak / hide skill: a harness shortcut, not a game path (Unknown why); its functions stay class (b) |
+| Difftests, merged tree | 0 differences in every module, rounds 1 and 2 (localize 439,846 compared calls; phoenix, ai_think, party_inventory, gametarget 100,000-300,000 cases each); per-function mutants, rerun on the merged tree on 2026-12-14 (the first figures were the porters' branches): localize 28/28, phoenix 46/46, ai_think 32/32, party_inventory 30/30, gametarget 23/23 caught |
+| 25 scenarios, plain against `--rust` and against `--rust-check` (23:15-23:27) | 24 identical in every frame of both pairs (1,600 to 14,400 frames each); the five new porter scenarios repeat (two plain runs identical). `ai_think-stealth` crashes **every** build, plain C++ included. Bisected on 2026-12-14 (plain build): 150 to 200 frames after its first `callt 429410 0x16` (the sneak skill, called directly), a null read in `character_instance::get_anim_root_speed` with animation index -1, from `Character::update_locomotion_anim` / `ai_move_frame` (lldb). Whether a player can reach this through the skill interface is Unknown; not in `game-bugs.md`. Its functions stay class (b) |
 | Check mode in the scenarios | 0 differences: ai_think 370,872 compared calls, gametarget 301,703, phoenix 82,095, party_inventory 41,886, localize 34,835; ai_think's event counter "spread slot out of range" (an original uninitialised read, below) 0 everywhere |
 | 48-level soak, `--rust-check` (23:28-23:43) | 45 of 48, the same three failures (IonaExt, LPalaceInt, tancredhouse); 0 `differs` lines |
 | 48-level soak, `--rust` (23:43-23:58) | 45 of 48, the same three |
@@ -805,7 +805,8 @@ Left in C++: only static initialisers and an empty atexit destructor (no source 
 **Coverage of round 2** (functions that ran in Rust in the scenarios, union of the `--rust` runs; the rest are class
 (b), none class (c)): phoenix 37 of 38 (not `phoenix_set_dive_point`); gametarget 19 of 23; ai_think 25 of 32 (the
 goal handlers for spells, backstab, pickup and three others); party_inventory 25 of 30; localize 23 of 28 (the 5 others
-have no caller in the source).
+have no caller in the source). Final classes per function: `src/rust/notes/coverage.md`, "Round 2".
+- **What the state trace sees (2026-12-14):** it does not hash the world mouse's own globals (hover target, cursor, highlight timer) or the decal pool. gametarget's 13 compared functions are compared over all their writes by check mode, so that does not matter for them; of its trace-only functions, `world_mouse_frame`'s gameplay effects (orders, moves, pickups) reach the hashes but its display-only writes do not: for those it is class (b) only.
 
 ### Rust owns the data: what localize shows
 

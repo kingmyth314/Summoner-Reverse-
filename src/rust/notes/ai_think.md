@@ -219,3 +219,9 @@ the steering were changed until each was caught.
   `tools/repro/ai_think-stealth.txt` (docs/future/repeatable-runs.md) are for the lead to list at the merge.
 - Nothing else. (The difftest's mutant table lives in the tool, as ghost_rider's; `tools/rust-mutants.mjs` was not
   changed.)
+
+*Lead, at the merge (2026-12-13/14):* `tools/repro/ai_think-stealth.txt` was run: it crashes every build, the plain
+C++ one included, 150 to 200 frames after its first `callt 429410 0x16` (the sneak skill called directly): a null read
+in `character_instance::get_anim_root_speed` with animation index -1, from `Character::update_locomotion_anim` /
+`ai_move_frame` (lldb, Observed). Whether a player can reach it is Unknown. The goal handlers it aimed at stay class (b).
+The "spread slot out of range" event counter was 0 in all 25 scenarios and both soaks.

@@ -1,3 +1,5 @@
+# CRASHES EVERY BUILD (lead, 2026-12-14, plain C++ included): 150-200 frames after the first sneak callt, a null read in
+# character_instance::get_anim_root_speed (animation -1) from update_locomotion_anim / ai_move_frame. Kept as a record.
 # testsaves/02-iron-golem.sav (the Lenele sewers), 2026-12-13, for the Rust round-2 coverage of ai_think
 # (src/rust/notes/ai_think.md): the goal handlers no scenario reached on the C++ build (reach.md). With the max_skills
 # console toggle (#ini line), Joseph uses sneak (0x16) twice (enter and leave: ai_goal_add_sneak, goal_do_sneak's two
