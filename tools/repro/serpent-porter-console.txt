@@ -1,0 +1,42 @@
+# testsaves/11-serpent-rider.sav (forest), 2026-12-14, for the Rust round-3 serpent module (src/rust/notes/serpent.md):
+# the Serpent Rider's four console commands, bound to keys with the #ini lines below and sent with postkey after the
+# intro, as phoenix-console.txt does for the Phoenix Rider: serpent_combat (cmd_serpent_combat), serpent_unlink
+# (cmd_serpent_unlink), then forced stages 2 (2,400: serpent_setup_anims through serpent_check_stage; in stage 2 the
+# choice tests serpent_part_is_busy_or_asleep) and 3 (5,400: serpent_deactivate_parts; in stage 3
+# serpent_evaluate_target's facing and whip tests and the whip moves, serpent_whip_test / serpent_whip_resolve_hit when
+# the whip skill hits), serpent_solo (cmd_serpent_solo, serpent_get_rider, serpent_set_solo) at 9,000 and stage 1 again
+# at 10,600 (serpent_spawn_rider). After each stage change npcgoto (a harness teleport) puts the party next to the
+# rider, so the fight is at close range. Written by the porter, not run (Inferred from the code; the npcgoto name
+# "Serpent Rider" is the forest script's name for it (script_npc_set_disabled), untested with npcgoto: if it finds no one, the party stays where it is). Developer commands and a
+# teleport, not player input: an equivalence test only. 14,400 frames = 240 s.
+#ini ConsoleKeys Numpad1=serpent_combat
+#ini ConsoleKeys Numpad2=serpent_unlink
+#ini ConsoleKeys Numpad3=serpent_stage 3
+#ini ConsoleKeys Numpad4=serpent_solo
+#ini ConsoleKeys Numpad5=serpent_stage 1
+#ini ConsoleKeys Numpad6=serpent_stage 2
+atframe 2000
+postkey Numpad1
+atframe 2100
+postkey Numpad2
+atframe 2400
+postkey Numpad6
+atframe 2460
+npcgoto Serpent Rider
+atframe 3600
+party
+atframe 5400
+postkey Numpad3
+atframe 5460
+npcgoto Serpent Rider
+atframe 7200
+party
+atframe 9000
+postkey Numpad4
+atframe 10500
+party
+atframe 10600
+postkey Numpad5
+atframe 10660
+npcgoto Serpent Rider
+atframe 14400

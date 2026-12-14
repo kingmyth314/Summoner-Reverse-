@@ -47,7 +47,7 @@ for (const u of units) {
 const exe = join(out, checkWrapper ? "camera-checktest.exe" : "camera-difftest.exe");
 const l = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...objs, lib,
   "-Wl,-Xlink=-force:unresolved"], { encoding: "latin1" });
-const missing = ((l.stdout || "") + (l.stderr || "")).split(/\r?\n/).filter((s) => /undefined symbol: .*camera/.test(s));
+const missing = ((l.stdout || "") + (l.stderr || "")).split(/\r?\n/).filter((s) => /undefined symbol: (rs_)?camera/.test(s));  // the camera module's own names (2026-12-14: other modules' shims such as rs_cb_pl_camera_set_target are not)
 if (l.status || missing.length) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
 console.log(`built ${exe}`);
 if (args.includes("--no-run")) process.exit(0);
