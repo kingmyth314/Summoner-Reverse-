@@ -721,3 +721,27 @@ functions into one of three classes, with the evidence per function in `src/rust
 - About 12 minutes of game runs for 12 scenarios x 4 builds (48 runs of 5.6 to 21 s each, plus starting and stopping
   the game; Inferred from the run times), plus about 15 exploratory runs to find what reaches each function. Finding
   the paths, not running them, was the cost.
+
+### Both merged, run by the lead (Observed, 2026-12-13, 21:27 to 21:52)
+
+The shared helpers (`src/rust/notes/helpers.md`) and the coverage work were merged into one tree (one conflict, in the
+notes index; the ghost_rider difftest's crate root needed the shared `glue` module, as the agent had predicted), then:
+
+- `cargo test` 41 passed; the four x64 and 32-bit clang builds `unresolved 0; multiply defined 0`; strict sweep 5,618,
+  0 lost; `check.mjs` 0 errors.
+- ghost_rider difftest after the merge: 0 differences in 100,000 cases, 21 of 21 mutants caught; `rust-mutants.mjs`:
+  25 of 25 (matrix) and 3 of 3 (combat) caught.
+- **All 12 scenarios** (the five of round 1 and the seven coverage ones), plain build against `--rust` and against
+  `--rust-check`: identical in every frame of all 24 pairs (6,000 / 3,600 / 5,400 / 4,800 / 13,800 / 4,800 / 3,600 /
+  4,200 / 6,000 / 6,000 / 3,000 / 4,200 frames). The trace includes the rand state and its call count, so the check
+  build's save-and-restore of rand left no mark. No `differs` line in any of the 12 check logs.
+- **The five functions newly compared through the rand accessor ran in the game**, summed over the four rider
+  scenarios: `ghost_choose_attack` 12,313 compared calls, `ghost_choose_move_target` 31, `ghost_timer_set_random` 15,
+  `ghost_timer2_set_random` 10, `ghost_attack_test` 11; 0 differences. `matrix::set_random` was not called.
+- **48-level check soak** (21:36 to 21:51): 45 of 48, the same three failures (IonaExt, LPalaceInt, tancredhouse, which
+  fail in every build); 0 `differs` lines. Compared calls (this session): matrix 37,510,841; pfgeom 7,775,500;
+  pathfinding 718,622; camera 94,391; combat 58,070; ghost_rider 5; khosani_lab 2. The soak does not fight the rider or
+  play the lab: the scenarios are those modules' test.
+- **Open:** the camera's check-wrapper difftest reads uninitialised stack somewhere (its Rust-side counters moved with
+  the glue's stack layout while every comparison stayed equal; a `static` check record restores the old output).
+  Unknown where; see `src/rust/notes/helpers.md`.
