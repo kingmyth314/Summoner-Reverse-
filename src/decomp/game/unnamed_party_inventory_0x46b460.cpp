@@ -32,6 +32,14 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 
+// The Rust port, round 2 (64-bit player build with tools/link-build.mjs --rust / --rust-check;
+// engine/rust/party_inventory_rust.h, src/rust/notes/party_inventory.md): each function below sits in a window that
+// renames its definition to the C++ reference cpp_<name>, while the calls in the bodies keep the public names, which
+// modern/rust_party_inventory.cpp defines. Nothing changes without RUST_PARTY_INVENTORY.
+#ifdef RUST_PARTY_INVENTORY
+#include "engine/rust/party_inventory_rust.h"
+#endif
+
 #define MAX_PARTY_INVENTORY 0x209
 #define CF_ALT_ARMOUR_TEXTURE 0x2000000      // +0x320 (cutscene record bit "alt_texture"; name ours)
 
@@ -72,6 +80,9 @@ party_inventory_entry party_inventory[MAX_PARTY_INVENTORY];   // 0x970820
 int party_gold;                                               // 0x971868
 int party_inventory_count;                                    // 0x97186c
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_find_next_in_category cpp_party_inventory_find_next_in_category
+#endif
 // 0x46b460  Confidence: exact. The next entry after start whose item is in the category, -1 none.
 int party_inventory_find_next_in_category(int start, int category, party_inventory_entry *list, int count)
 {
@@ -81,7 +92,13 @@ int party_inventory_find_next_in_category(int start, int category, party_invento
     }
     return -1;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_find_next_in_category
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define shop_inventory_find_next_in_category cpp_shop_inventory_find_next_in_category
+#endif
 // 0x46b4b0  Confidence: exact.
 int shop_inventory_find_next_in_category(int start, int category, shop_item *list, int count)
 {
@@ -91,7 +108,13 @@ int shop_inventory_find_next_in_category(int start, int category, shop_item *lis
     }
     return -1;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef shop_inventory_find_next_in_category
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_compare cpp_party_inventory_compare
+#endif
 // 0x46b500  Confidence: exact (VC6 byte match, match24; was likely) (VC6 schedules the second index computation around the first call; the
 // order of the two locals is a guess). qsort comparator: category, then item type index; never 0.
 int party_inventory_compare(const void *pa, const void *pb)
@@ -105,7 +128,13 @@ int party_inventory_compare(const void *pa, const void *pb)
         return ta < tb ? -1 : 1;
     return ca < cb ? -1 : 1;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_compare
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define shop_inventory_compare cpp_shop_inventory_compare
+#endif
 // 0x46b560  Confidence: exact.
 int shop_inventory_compare(const void *pa, const void *pb)
 {
@@ -118,19 +147,37 @@ int shop_inventory_compare(const void *pa, const void *pb)
         return ta < tb ? -1 : 1;
     return ca < cb ? -1 : 1;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef shop_inventory_compare
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_find_first_in_category cpp_party_inventory_find_first_in_category
+#endif
 // 0x46b5b0  Confidence: exact.
 int party_inventory_find_first_in_category(int category, party_inventory_entry *list, int count)
 {
     return party_inventory_find_next_in_category(-1, category, list, count);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_find_first_in_category
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define shop_inventory_find_first_in_category cpp_shop_inventory_find_first_in_category
+#endif
 // 0x46b5d0  Confidence: exact.
 int shop_inventory_find_first_in_category(int category, shop_item *list, int count)
 {
     return shop_inventory_find_next_in_category(-1, category, list, count);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef shop_inventory_find_first_in_category
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define item_type_shop_category cpp_item_type_shop_category
+#endif
 // 0x46b5f0  Confidence: exact. Weapons, armour, charged items (magic), wearables (jewelry), the rest.
 int item_type_shop_category(int type)
 {
@@ -145,32 +192,62 @@ int item_type_shop_category(int type)
         return SHOP_CAT_MAGIC;
     return t->slot == -1 ? SHOP_CAT_MISC : SHOP_CAT_JEWELRY;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef item_type_shop_category
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_sort cpp_party_inventory_sort
+#endif
 // 0x46b640  Confidence: exact.
 void party_inventory_sort(party_inventory_entry *inv, int count)
 {
     qsort(inv, count, sizeof(party_inventory_entry), party_inventory_compare);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_sort
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define shop_inventory_sort cpp_shop_inventory_sort
+#endif
 // 0x46b660  Confidence: exact.
 void shop_inventory_sort(shop_item *list, int count)
 {
     qsort(list, count, sizeof(shop_item), shop_inventory_compare);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef shop_inventory_sort
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_reset cpp_party_inventory_reset
+#endif
 // 0x46b680  Confidence: exact. A new game starts with 30 gold.
 void party_inventory_reset()
 {
     party_gold = 30;
     party_inventory_count = 0;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_reset
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_zero_count cpp_party_inventory_zero_count
+#endif
 // 0x46b6a0  Confidence: exact. Forgets the entries without freeing their items.
 void party_inventory_zero_count()
 {
     party_inventory_count = 0;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_zero_count
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define item_obj_pickup cpp_item_obj_pickup
+#endif
 // 0x46b6b0  Confidence: exact (VC6 byte match, match14; was likely) (the shared tails: VC6 merged "it->item = NULL; deinit" of the full and the
 // append paths). Takes an item object into the party: gold into party_gold, a known type merged into its
 // entry, otherwise appended (or freed when the list is full). The object is deinitialised in every case.
@@ -221,7 +298,13 @@ void item_obj_pickup(item_obj *it, int sort)
     if (sort)
         party_inventory_sort(party_inventory, party_inventory_count);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef item_obj_pickup
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_add_item cpp_party_inventory_add_item
+#endif
 // 0x46b870  Confidence: exact (VC6 byte match, match14; was likely) (as item_obj_pickup). The item is freed whenever it was merged.
 void party_inventory_add_item(item_info *item, int count, int sort)
 {
@@ -253,7 +336,13 @@ void party_inventory_add_item(item_info *item, int count, int sort)
     if (sort)
         party_inventory_sort(party_inventory, party_inventory_count);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_add_item
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_add_type cpp_party_inventory_add_type
+#endif
 // 0x46b980  Confidence: exact (VC6 byte match, match14; was likely) (the two clamps are written as the min() macro; the found test compares
 // ItemType pointers, not items_same_type). Adds count of an item type; a type with more than one charge
 // is always added once. charges < 0 means "full" (the charge effect's maximum).
@@ -307,7 +396,13 @@ void party_inventory_add_type(int type, int count, int charges, int sort)
     if (sort)
         party_inventory_sort(party_inventory, party_inventory_count);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_add_type
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_add_by_name cpp_party_inventory_add_by_name
+#endif
 // 0x46bb00  Confidence: exact.
 void party_inventory_add_by_name(const char *name, int count, int charges, int sort)
 {
@@ -315,7 +410,13 @@ void party_inventory_add_by_name(const char *name, int count, int charges, int s
     if (type >= 0)
         party_inventory_add_type(type, count, charges, sort);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_add_by_name
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_remove cpp_party_inventory_remove
+#endif
 // 0x46bb30  Confidence: exact (VC6 byte match, match14; was exact) (free_item is a byte: `mov al, [esp + 8]`, D5203).
 void party_inventory_remove(int slot, bool free_item, int sort)
 {
@@ -328,7 +429,13 @@ void party_inventory_remove(int slot, bool free_item, int sort)
     if (sort)
         party_inventory_sort(party_inventory, party_inventory_count);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_remove
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_clear cpp_party_inventory_clear
+#endif
 // 0x46bbb0  Confidence: exact.
 void party_inventory_clear()
 {
@@ -336,7 +443,13 @@ void party_inventory_clear()
         item_free(party_inventory[i].item);
     party_inventory_count = 0;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_clear
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define character_use_inventory_item cpp_character_use_inventory_item
+#endif
 // 0x46bc00  Confidence: exact (statement split of the two decrements: the count one uses the
 // pre-decremented value, the charges one reloads; the break roll in its own block with frand() in a
 // local, D12700). Casts the item's charge spell. A disposable value of
@@ -377,7 +490,13 @@ remove:
 done:
     return true;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef character_use_inventory_item
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_find_type cpp_party_inventory_find_type
+#endif
 // 0x46bd00  Confidence: exact.
 int party_inventory_find_type(ItemType *type)
 {
@@ -387,7 +506,13 @@ int party_inventory_find_type(ItemType *type)
     }
     return -1;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_find_type
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define character_has_equipped_type cpp_character_has_equipped_type
+#endif
 // 0x46bd30  Confidence: exact.
 bool character_has_equipped_type(Character *c, ItemType *type)
 {
@@ -397,7 +522,13 @@ bool character_has_equipped_type(Character *c, ItemType *type)
     }
     return false;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef character_has_equipped_type
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define party_inventory_find_type_index cpp_party_inventory_find_type_index
+#endif
 // 0x46bd60  Confidence: exact.
 int party_inventory_find_type_index(int type)
 {
@@ -407,14 +538,26 @@ int party_inventory_find_type_index(int type)
     }
     return -1;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef party_inventory_find_type_index
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define equipment_clear cpp_equipment_clear
+#endif
 // 0x46bda0  Confidence: exact.
 void equipment_clear(item_info **equipment)
 {
     if (equipment)
         memset(equipment, 0, 10 * sizeof(item_info *));
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef equipment_clear
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define equipment_free cpp_equipment_free
+#endif
 // 0x46bdc0  Confidence: exact.
 void equipment_free(item_info **equipment)
 {
@@ -427,7 +570,13 @@ void equipment_free(item_info **equipment)
         }
     }
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef equipment_free
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define character_equip_item cpp_character_equip_item
+#endif
 // 0x46bdf0  Confidence: exact (VC6 byte match, m-1021e w20, D24101: the three switches' cases in the binary's
 // block order (hands, feet before the ring / weapon case; the heavy pieces before hands / feet in both texture
 // switches) and the status-effect modifier through a float local with the level test choosing between two
@@ -620,7 +769,13 @@ void character_equip_item(item_info **out_old1, item_info **out_old2, Character 
     else
         item->_unk0c = -1;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef character_equip_item
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define character_unequip_slot cpp_character_unequip_slot
+#endif
 // 0x46c240  Confidence: exact (VC6 byte match, match14; was likely) (the Rosalind-to-Joseph species switch is four cases on one call, as
 // in the jump table 0x46c39c). Takes the item off and returns it; HP / AP drop to the new maxima of the
 // item's stat mods; the item's effect stops.
@@ -692,7 +847,13 @@ item_info *character_unequip_slot(Character *c, int slot, bool update_model)
     }
     return item;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef character_unequip_slot
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define character_find_equipped_type cpp_character_find_equipped_type
+#endif
 // 0x46c3b0  Confidence: exact.
 int character_find_equipped_type(Character *c, ItemType *type)
 {
@@ -702,7 +863,13 @@ int character_find_equipped_type(Character *c, ItemType *type)
     }
     return -1;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef character_find_equipped_type
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define items_same_type cpp_items_same_type
+#endif
 // 0x46c3e0  Confidence: exact.
 int items_same_type(item_info *a, item_info *b)
 {
@@ -710,7 +877,13 @@ int items_same_type(item_info *a, item_info *b)
         return 0;
     return a->type == b->type;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef items_same_type
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define character_use_equipped_item cpp_character_use_equipped_item
+#endif
 // 0x46c410  Confidence: exact (VC6 byte match, match14; was likely) (as character_use_inventory_item). An item that breaks or runs out is
 // taken off with the model update and freed.
 bool character_use_equipped_item(Character *c, int slot, int target_handle, void *point, int arg)
@@ -734,7 +907,13 @@ bool character_use_equipped_item(Character *c, int slot, int target_handle, void
 done:
     return true;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef character_use_equipped_item
+#endif
 
+#ifdef RUST_PARTY_INVENTORY
+#define character_wearing_servant_disguise cpp_character_wearing_servant_disguise
+#endif
 // 0x46c4e0  Confidence: exact. Every named slot must hold that item type (lpalaceint's disguise).
 bool character_wearing_servant_disguise(Character *c)
 {
@@ -747,6 +926,9 @@ bool character_wearing_servant_disguise(Character *c)
     }
     return true;
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef character_wearing_servant_disguise
+#endif
 
 // ---- console command -----------------------------------------------------------------------------------
 // The compiler's dynamic initialiser pair of the object:
@@ -755,6 +937,9 @@ bool character_wearing_servant_disguise(Character *c)
 void cmd_add_gold();
 console_command ccmd_add_gold("add_gold", "Adds gold to party inventory", cmd_add_gold);   // 0x970810
 
+#ifdef RUST_PARTY_INVENTORY
+#define cmd_add_gold cpp_cmd_add_gold
+#endif
 // 0x46c570  Confidence: exact. No check of the amount (a negative one subtracts).
 void cmd_add_gold()
 {
@@ -767,3 +952,6 @@ void cmd_add_gold()
     if (doing_help_for_comand)
         print_to_console("Usage: add_gold <amount of gold>", 0);
 }
+#ifdef RUST_PARTY_INVENTORY
+#undef cmd_add_gold
+#endif
