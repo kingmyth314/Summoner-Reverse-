@@ -1,0 +1,1340 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav, 2026-12-14, for the Rust round-3 port of items.cpp
+# (src/rust/notes/items.md). Not run by its author (the module agent may not run the game): the lead runs it plain
+# against --rust and --rust-check. Reaches the five items.cpp functions that no scenario reached on 2026-12-14
+# (reach.md): ring_format_info through the item info popup opened for a type (item_info_popup_open_type 0x418920, the
+# shop's "info" path: item_create, ring_format_info, then item_info_popup_close 0x418c00, which item_free's the
+# temporary item) for every type 0-359 (weapons, armour, misc and the summoning rings, whatever rows they are:
+# Unknown which is which); then party_inventory_add_type (0x46b980) of types 0-357 in steps of 3, so the sorted list
+# starts with weapons and armour, and the inventory screen (I) for 300 frames, whose row colours call
+# character_can_equip_item / character_meets_item_requirements (inventory_set_row_color) for the visible weapon and
+# armour rows. Not reached here (class (b) only): item_can_destroy and item_has_magic_info (a selected row's buttons:
+# a click on a list row, not planned without captures). Developer calls, not player input: an equivalence test only.
+# The popup is opened and closed outside its screen; nothing draws it (Inferred from the code: only the inventory and
+# shop frames call item_info_popup_frame). The close click 1077 44 is inventory-shop's (2560x1440 test window).
+# Acceptance: in the --rust exit report, ring_format_info, character_can_equip_item and
+# character_meets_item_requirements have Rust calls; the --rust-check log has no "rust items: ... differs" line.
+# The last command is at frame 1,970: run it with --frames 2100 (35 s).
+atframe 300
+calli 418920 0
+calli 418c00 0
+atframe 303
+calli 418920 1
+calli 418c00 0
+atframe 306
+calli 418920 2
+calli 418c00 0
+atframe 309
+calli 418920 3
+calli 418c00 0
+atframe 312
+calli 418920 4
+calli 418c00 0
+atframe 315
+calli 418920 5
+calli 418c00 0
+atframe 318
+calli 418920 6
+calli 418c00 0
+atframe 321
+calli 418920 7
+calli 418c00 0
+atframe 324
+calli 418920 8
+calli 418c00 0
+atframe 327
+calli 418920 9
+calli 418c00 0
+atframe 330
+calli 418920 10
+calli 418c00 0
+atframe 333
+calli 418920 11
+calli 418c00 0
+atframe 336
+calli 418920 12
+calli 418c00 0
+atframe 339
+calli 418920 13
+calli 418c00 0
+atframe 342
+calli 418920 14
+calli 418c00 0
+atframe 345
+calli 418920 15
+calli 418c00 0
+atframe 348
+calli 418920 16
+calli 418c00 0
+atframe 351
+calli 418920 17
+calli 418c00 0
+atframe 354
+calli 418920 18
+calli 418c00 0
+atframe 357
+calli 418920 19
+calli 418c00 0
+atframe 360
+calli 418920 20
+calli 418c00 0
+atframe 363
+calli 418920 21
+calli 418c00 0
+atframe 366
+calli 418920 22
+calli 418c00 0
+atframe 369
+calli 418920 23
+calli 418c00 0
+atframe 372
+calli 418920 24
+calli 418c00 0
+atframe 375
+calli 418920 25
+calli 418c00 0
+atframe 378
+calli 418920 26
+calli 418c00 0
+atframe 381
+calli 418920 27
+calli 418c00 0
+atframe 384
+calli 418920 28
+calli 418c00 0
+atframe 387
+calli 418920 29
+calli 418c00 0
+atframe 390
+calli 418920 30
+calli 418c00 0
+atframe 393
+calli 418920 31
+calli 418c00 0
+atframe 396
+calli 418920 32
+calli 418c00 0
+atframe 399
+calli 418920 33
+calli 418c00 0
+atframe 402
+calli 418920 34
+calli 418c00 0
+atframe 405
+calli 418920 35
+calli 418c00 0
+atframe 408
+calli 418920 36
+calli 418c00 0
+atframe 411
+calli 418920 37
+calli 418c00 0
+atframe 414
+calli 418920 38
+calli 418c00 0
+atframe 417
+calli 418920 39
+calli 418c00 0
+atframe 420
+calli 418920 40
+calli 418c00 0
+atframe 423
+calli 418920 41
+calli 418c00 0
+atframe 426
+calli 418920 42
+calli 418c00 0
+atframe 429
+calli 418920 43
+calli 418c00 0
+atframe 432
+calli 418920 44
+calli 418c00 0
+atframe 435
+calli 418920 45
+calli 418c00 0
+atframe 438
+calli 418920 46
+calli 418c00 0
+atframe 441
+calli 418920 47
+calli 418c00 0
+atframe 444
+calli 418920 48
+calli 418c00 0
+atframe 447
+calli 418920 49
+calli 418c00 0
+atframe 450
+calli 418920 50
+calli 418c00 0
+atframe 453
+calli 418920 51
+calli 418c00 0
+atframe 456
+calli 418920 52
+calli 418c00 0
+atframe 459
+calli 418920 53
+calli 418c00 0
+atframe 462
+calli 418920 54
+calli 418c00 0
+atframe 465
+calli 418920 55
+calli 418c00 0
+atframe 468
+calli 418920 56
+calli 418c00 0
+atframe 471
+calli 418920 57
+calli 418c00 0
+atframe 474
+calli 418920 58
+calli 418c00 0
+atframe 477
+calli 418920 59
+calli 418c00 0
+atframe 480
+calli 418920 60
+calli 418c00 0
+atframe 483
+calli 418920 61
+calli 418c00 0
+atframe 486
+calli 418920 62
+calli 418c00 0
+atframe 489
+calli 418920 63
+calli 418c00 0
+atframe 492
+calli 418920 64
+calli 418c00 0
+atframe 495
+calli 418920 65
+calli 418c00 0
+atframe 498
+calli 418920 66
+calli 418c00 0
+atframe 501
+calli 418920 67
+calli 418c00 0
+atframe 504
+calli 418920 68
+calli 418c00 0
+atframe 507
+calli 418920 69
+calli 418c00 0
+atframe 510
+calli 418920 70
+calli 418c00 0
+atframe 513
+calli 418920 71
+calli 418c00 0
+atframe 516
+calli 418920 72
+calli 418c00 0
+atframe 519
+calli 418920 73
+calli 418c00 0
+atframe 522
+calli 418920 74
+calli 418c00 0
+atframe 525
+calli 418920 75
+calli 418c00 0
+atframe 528
+calli 418920 76
+calli 418c00 0
+atframe 531
+calli 418920 77
+calli 418c00 0
+atframe 534
+calli 418920 78
+calli 418c00 0
+atframe 537
+calli 418920 79
+calli 418c00 0
+atframe 540
+calli 418920 80
+calli 418c00 0
+atframe 543
+calli 418920 81
+calli 418c00 0
+atframe 546
+calli 418920 82
+calli 418c00 0
+atframe 549
+calli 418920 83
+calli 418c00 0
+atframe 552
+calli 418920 84
+calli 418c00 0
+atframe 555
+calli 418920 85
+calli 418c00 0
+atframe 558
+calli 418920 86
+calli 418c00 0
+atframe 561
+calli 418920 87
+calli 418c00 0
+atframe 564
+calli 418920 88
+calli 418c00 0
+atframe 567
+calli 418920 89
+calli 418c00 0
+atframe 570
+calli 418920 90
+calli 418c00 0
+atframe 573
+calli 418920 91
+calli 418c00 0
+atframe 576
+calli 418920 92
+calli 418c00 0
+atframe 579
+calli 418920 93
+calli 418c00 0
+atframe 582
+calli 418920 94
+calli 418c00 0
+atframe 585
+calli 418920 95
+calli 418c00 0
+atframe 588
+calli 418920 96
+calli 418c00 0
+atframe 591
+calli 418920 97
+calli 418c00 0
+atframe 594
+calli 418920 98
+calli 418c00 0
+atframe 597
+calli 418920 99
+calli 418c00 0
+atframe 600
+calli 418920 100
+calli 418c00 0
+atframe 603
+calli 418920 101
+calli 418c00 0
+atframe 606
+calli 418920 102
+calli 418c00 0
+atframe 609
+calli 418920 103
+calli 418c00 0
+atframe 612
+calli 418920 104
+calli 418c00 0
+atframe 615
+calli 418920 105
+calli 418c00 0
+atframe 618
+calli 418920 106
+calli 418c00 0
+atframe 621
+calli 418920 107
+calli 418c00 0
+atframe 624
+calli 418920 108
+calli 418c00 0
+atframe 627
+calli 418920 109
+calli 418c00 0
+atframe 630
+calli 418920 110
+calli 418c00 0
+atframe 633
+calli 418920 111
+calli 418c00 0
+atframe 636
+calli 418920 112
+calli 418c00 0
+atframe 639
+calli 418920 113
+calli 418c00 0
+atframe 642
+calli 418920 114
+calli 418c00 0
+atframe 645
+calli 418920 115
+calli 418c00 0
+atframe 648
+calli 418920 116
+calli 418c00 0
+atframe 651
+calli 418920 117
+calli 418c00 0
+atframe 654
+calli 418920 118
+calli 418c00 0
+atframe 657
+calli 418920 119
+calli 418c00 0
+atframe 660
+calli 418920 120
+calli 418c00 0
+atframe 663
+calli 418920 121
+calli 418c00 0
+atframe 666
+calli 418920 122
+calli 418c00 0
+atframe 669
+calli 418920 123
+calli 418c00 0
+atframe 672
+calli 418920 124
+calli 418c00 0
+atframe 675
+calli 418920 125
+calli 418c00 0
+atframe 678
+calli 418920 126
+calli 418c00 0
+atframe 681
+calli 418920 127
+calli 418c00 0
+atframe 684
+calli 418920 128
+calli 418c00 0
+atframe 687
+calli 418920 129
+calli 418c00 0
+atframe 690
+calli 418920 130
+calli 418c00 0
+atframe 693
+calli 418920 131
+calli 418c00 0
+atframe 696
+calli 418920 132
+calli 418c00 0
+atframe 699
+calli 418920 133
+calli 418c00 0
+atframe 702
+calli 418920 134
+calli 418c00 0
+atframe 705
+calli 418920 135
+calli 418c00 0
+atframe 708
+calli 418920 136
+calli 418c00 0
+atframe 711
+calli 418920 137
+calli 418c00 0
+atframe 714
+calli 418920 138
+calli 418c00 0
+atframe 717
+calli 418920 139
+calli 418c00 0
+atframe 720
+calli 418920 140
+calli 418c00 0
+atframe 723
+calli 418920 141
+calli 418c00 0
+atframe 726
+calli 418920 142
+calli 418c00 0
+atframe 729
+calli 418920 143
+calli 418c00 0
+atframe 732
+calli 418920 144
+calli 418c00 0
+atframe 735
+calli 418920 145
+calli 418c00 0
+atframe 738
+calli 418920 146
+calli 418c00 0
+atframe 741
+calli 418920 147
+calli 418c00 0
+atframe 744
+calli 418920 148
+calli 418c00 0
+atframe 747
+calli 418920 149
+calli 418c00 0
+atframe 750
+calli 418920 150
+calli 418c00 0
+atframe 753
+calli 418920 151
+calli 418c00 0
+atframe 756
+calli 418920 152
+calli 418c00 0
+atframe 759
+calli 418920 153
+calli 418c00 0
+atframe 762
+calli 418920 154
+calli 418c00 0
+atframe 765
+calli 418920 155
+calli 418c00 0
+atframe 768
+calli 418920 156
+calli 418c00 0
+atframe 771
+calli 418920 157
+calli 418c00 0
+atframe 774
+calli 418920 158
+calli 418c00 0
+atframe 777
+calli 418920 159
+calli 418c00 0
+atframe 780
+calli 418920 160
+calli 418c00 0
+atframe 783
+calli 418920 161
+calli 418c00 0
+atframe 786
+calli 418920 162
+calli 418c00 0
+atframe 789
+calli 418920 163
+calli 418c00 0
+atframe 792
+calli 418920 164
+calli 418c00 0
+atframe 795
+calli 418920 165
+calli 418c00 0
+atframe 798
+calli 418920 166
+calli 418c00 0
+atframe 801
+calli 418920 167
+calli 418c00 0
+atframe 804
+calli 418920 168
+calli 418c00 0
+atframe 807
+calli 418920 169
+calli 418c00 0
+atframe 810
+calli 418920 170
+calli 418c00 0
+atframe 813
+calli 418920 171
+calli 418c00 0
+atframe 816
+calli 418920 172
+calli 418c00 0
+atframe 819
+calli 418920 173
+calli 418c00 0
+atframe 822
+calli 418920 174
+calli 418c00 0
+atframe 825
+calli 418920 175
+calli 418c00 0
+atframe 828
+calli 418920 176
+calli 418c00 0
+atframe 831
+calli 418920 177
+calli 418c00 0
+atframe 834
+calli 418920 178
+calli 418c00 0
+atframe 837
+calli 418920 179
+calli 418c00 0
+atframe 840
+calli 418920 180
+calli 418c00 0
+atframe 843
+calli 418920 181
+calli 418c00 0
+atframe 846
+calli 418920 182
+calli 418c00 0
+atframe 849
+calli 418920 183
+calli 418c00 0
+atframe 852
+calli 418920 184
+calli 418c00 0
+atframe 855
+calli 418920 185
+calli 418c00 0
+atframe 858
+calli 418920 186
+calli 418c00 0
+atframe 861
+calli 418920 187
+calli 418c00 0
+atframe 864
+calli 418920 188
+calli 418c00 0
+atframe 867
+calli 418920 189
+calli 418c00 0
+atframe 870
+calli 418920 190
+calli 418c00 0
+atframe 873
+calli 418920 191
+calli 418c00 0
+atframe 876
+calli 418920 192
+calli 418c00 0
+atframe 879
+calli 418920 193
+calli 418c00 0
+atframe 882
+calli 418920 194
+calli 418c00 0
+atframe 885
+calli 418920 195
+calli 418c00 0
+atframe 888
+calli 418920 196
+calli 418c00 0
+atframe 891
+calli 418920 197
+calli 418c00 0
+atframe 894
+calli 418920 198
+calli 418c00 0
+atframe 897
+calli 418920 199
+calli 418c00 0
+atframe 900
+calli 418920 200
+calli 418c00 0
+atframe 903
+calli 418920 201
+calli 418c00 0
+atframe 906
+calli 418920 202
+calli 418c00 0
+atframe 909
+calli 418920 203
+calli 418c00 0
+atframe 912
+calli 418920 204
+calli 418c00 0
+atframe 915
+calli 418920 205
+calli 418c00 0
+atframe 918
+calli 418920 206
+calli 418c00 0
+atframe 921
+calli 418920 207
+calli 418c00 0
+atframe 924
+calli 418920 208
+calli 418c00 0
+atframe 927
+calli 418920 209
+calli 418c00 0
+atframe 930
+calli 418920 210
+calli 418c00 0
+atframe 933
+calli 418920 211
+calli 418c00 0
+atframe 936
+calli 418920 212
+calli 418c00 0
+atframe 939
+calli 418920 213
+calli 418c00 0
+atframe 942
+calli 418920 214
+calli 418c00 0
+atframe 945
+calli 418920 215
+calli 418c00 0
+atframe 948
+calli 418920 216
+calli 418c00 0
+atframe 951
+calli 418920 217
+calli 418c00 0
+atframe 954
+calli 418920 218
+calli 418c00 0
+atframe 957
+calli 418920 219
+calli 418c00 0
+atframe 960
+calli 418920 220
+calli 418c00 0
+atframe 963
+calli 418920 221
+calli 418c00 0
+atframe 966
+calli 418920 222
+calli 418c00 0
+atframe 969
+calli 418920 223
+calli 418c00 0
+atframe 972
+calli 418920 224
+calli 418c00 0
+atframe 975
+calli 418920 225
+calli 418c00 0
+atframe 978
+calli 418920 226
+calli 418c00 0
+atframe 981
+calli 418920 227
+calli 418c00 0
+atframe 984
+calli 418920 228
+calli 418c00 0
+atframe 987
+calli 418920 229
+calli 418c00 0
+atframe 990
+calli 418920 230
+calli 418c00 0
+atframe 993
+calli 418920 231
+calli 418c00 0
+atframe 996
+calli 418920 232
+calli 418c00 0
+atframe 999
+calli 418920 233
+calli 418c00 0
+atframe 1002
+calli 418920 234
+calli 418c00 0
+atframe 1005
+calli 418920 235
+calli 418c00 0
+atframe 1008
+calli 418920 236
+calli 418c00 0
+atframe 1011
+calli 418920 237
+calli 418c00 0
+atframe 1014
+calli 418920 238
+calli 418c00 0
+atframe 1017
+calli 418920 239
+calli 418c00 0
+atframe 1020
+calli 418920 240
+calli 418c00 0
+atframe 1023
+calli 418920 241
+calli 418c00 0
+atframe 1026
+calli 418920 242
+calli 418c00 0
+atframe 1029
+calli 418920 243
+calli 418c00 0
+atframe 1032
+calli 418920 244
+calli 418c00 0
+atframe 1035
+calli 418920 245
+calli 418c00 0
+atframe 1038
+calli 418920 246
+calli 418c00 0
+atframe 1041
+calli 418920 247
+calli 418c00 0
+atframe 1044
+calli 418920 248
+calli 418c00 0
+atframe 1047
+calli 418920 249
+calli 418c00 0
+atframe 1050
+calli 418920 250
+calli 418c00 0
+atframe 1053
+calli 418920 251
+calli 418c00 0
+atframe 1056
+calli 418920 252
+calli 418c00 0
+atframe 1059
+calli 418920 253
+calli 418c00 0
+atframe 1062
+calli 418920 254
+calli 418c00 0
+atframe 1065
+calli 418920 255
+calli 418c00 0
+atframe 1068
+calli 418920 256
+calli 418c00 0
+atframe 1071
+calli 418920 257
+calli 418c00 0
+atframe 1074
+calli 418920 258
+calli 418c00 0
+atframe 1077
+calli 418920 259
+calli 418c00 0
+atframe 1080
+calli 418920 260
+calli 418c00 0
+atframe 1083
+calli 418920 261
+calli 418c00 0
+atframe 1086
+calli 418920 262
+calli 418c00 0
+atframe 1089
+calli 418920 263
+calli 418c00 0
+atframe 1092
+calli 418920 264
+calli 418c00 0
+atframe 1095
+calli 418920 265
+calli 418c00 0
+atframe 1098
+calli 418920 266
+calli 418c00 0
+atframe 1101
+calli 418920 267
+calli 418c00 0
+atframe 1104
+calli 418920 268
+calli 418c00 0
+atframe 1107
+calli 418920 269
+calli 418c00 0
+atframe 1110
+calli 418920 270
+calli 418c00 0
+atframe 1113
+calli 418920 271
+calli 418c00 0
+atframe 1116
+calli 418920 272
+calli 418c00 0
+atframe 1119
+calli 418920 273
+calli 418c00 0
+atframe 1122
+calli 418920 274
+calli 418c00 0
+atframe 1125
+calli 418920 275
+calli 418c00 0
+atframe 1128
+calli 418920 276
+calli 418c00 0
+atframe 1131
+calli 418920 277
+calli 418c00 0
+atframe 1134
+calli 418920 278
+calli 418c00 0
+atframe 1137
+calli 418920 279
+calli 418c00 0
+atframe 1140
+calli 418920 280
+calli 418c00 0
+atframe 1143
+calli 418920 281
+calli 418c00 0
+atframe 1146
+calli 418920 282
+calli 418c00 0
+atframe 1149
+calli 418920 283
+calli 418c00 0
+atframe 1152
+calli 418920 284
+calli 418c00 0
+atframe 1155
+calli 418920 285
+calli 418c00 0
+atframe 1158
+calli 418920 286
+calli 418c00 0
+atframe 1161
+calli 418920 287
+calli 418c00 0
+atframe 1164
+calli 418920 288
+calli 418c00 0
+atframe 1167
+calli 418920 289
+calli 418c00 0
+atframe 1170
+calli 418920 290
+calli 418c00 0
+atframe 1173
+calli 418920 291
+calli 418c00 0
+atframe 1176
+calli 418920 292
+calli 418c00 0
+atframe 1179
+calli 418920 293
+calli 418c00 0
+atframe 1182
+calli 418920 294
+calli 418c00 0
+atframe 1185
+calli 418920 295
+calli 418c00 0
+atframe 1188
+calli 418920 296
+calli 418c00 0
+atframe 1191
+calli 418920 297
+calli 418c00 0
+atframe 1194
+calli 418920 298
+calli 418c00 0
+atframe 1197
+calli 418920 299
+calli 418c00 0
+atframe 1200
+calli 418920 300
+calli 418c00 0
+atframe 1203
+calli 418920 301
+calli 418c00 0
+atframe 1206
+calli 418920 302
+calli 418c00 0
+atframe 1209
+calli 418920 303
+calli 418c00 0
+atframe 1212
+calli 418920 304
+calli 418c00 0
+atframe 1215
+calli 418920 305
+calli 418c00 0
+atframe 1218
+calli 418920 306
+calli 418c00 0
+atframe 1221
+calli 418920 307
+calli 418c00 0
+atframe 1224
+calli 418920 308
+calli 418c00 0
+atframe 1227
+calli 418920 309
+calli 418c00 0
+atframe 1230
+calli 418920 310
+calli 418c00 0
+atframe 1233
+calli 418920 311
+calli 418c00 0
+atframe 1236
+calli 418920 312
+calli 418c00 0
+atframe 1239
+calli 418920 313
+calli 418c00 0
+atframe 1242
+calli 418920 314
+calli 418c00 0
+atframe 1245
+calli 418920 315
+calli 418c00 0
+atframe 1248
+calli 418920 316
+calli 418c00 0
+atframe 1251
+calli 418920 317
+calli 418c00 0
+atframe 1254
+calli 418920 318
+calli 418c00 0
+atframe 1257
+calli 418920 319
+calli 418c00 0
+atframe 1260
+calli 418920 320
+calli 418c00 0
+atframe 1263
+calli 418920 321
+calli 418c00 0
+atframe 1266
+calli 418920 322
+calli 418c00 0
+atframe 1269
+calli 418920 323
+calli 418c00 0
+atframe 1272
+calli 418920 324
+calli 418c00 0
+atframe 1275
+calli 418920 325
+calli 418c00 0
+atframe 1278
+calli 418920 326
+calli 418c00 0
+atframe 1281
+calli 418920 327
+calli 418c00 0
+atframe 1284
+calli 418920 328
+calli 418c00 0
+atframe 1287
+calli 418920 329
+calli 418c00 0
+atframe 1290
+calli 418920 330
+calli 418c00 0
+atframe 1293
+calli 418920 331
+calli 418c00 0
+atframe 1296
+calli 418920 332
+calli 418c00 0
+atframe 1299
+calli 418920 333
+calli 418c00 0
+atframe 1302
+calli 418920 334
+calli 418c00 0
+atframe 1305
+calli 418920 335
+calli 418c00 0
+atframe 1308
+calli 418920 336
+calli 418c00 0
+atframe 1311
+calli 418920 337
+calli 418c00 0
+atframe 1314
+calli 418920 338
+calli 418c00 0
+atframe 1317
+calli 418920 339
+calli 418c00 0
+atframe 1320
+calli 418920 340
+calli 418c00 0
+atframe 1323
+calli 418920 341
+calli 418c00 0
+atframe 1326
+calli 418920 342
+calli 418c00 0
+atframe 1329
+calli 418920 343
+calli 418c00 0
+atframe 1332
+calli 418920 344
+calli 418c00 0
+atframe 1335
+calli 418920 345
+calli 418c00 0
+atframe 1338
+calli 418920 346
+calli 418c00 0
+atframe 1341
+calli 418920 347
+calli 418c00 0
+atframe 1344
+calli 418920 348
+calli 418c00 0
+atframe 1347
+calli 418920 349
+calli 418c00 0
+atframe 1350
+calli 418920 350
+calli 418c00 0
+atframe 1353
+calli 418920 351
+calli 418c00 0
+atframe 1356
+calli 418920 352
+calli 418c00 0
+atframe 1359
+calli 418920 353
+calli 418c00 0
+atframe 1362
+calli 418920 354
+calli 418c00 0
+atframe 1365
+calli 418920 355
+calli 418c00 0
+atframe 1368
+calli 418920 356
+calli 418c00 0
+atframe 1371
+calli 418920 357
+calli 418c00 0
+atframe 1374
+calli 418920 358
+calli 418c00 0
+atframe 1377
+calli 418920 359
+calli 418c00 0
+atframe 1400
+callt 46b980 0 1 -1 0
+atframe 1402
+callt 46b980 3 1 -1 0
+atframe 1404
+callt 46b980 6 1 -1 0
+atframe 1406
+callt 46b980 9 1 -1 0
+atframe 1408
+callt 46b980 12 1 -1 0
+atframe 1410
+callt 46b980 15 1 -1 0
+atframe 1412
+callt 46b980 18 1 -1 0
+atframe 1414
+callt 46b980 21 1 -1 0
+atframe 1416
+callt 46b980 24 1 -1 0
+atframe 1418
+callt 46b980 27 1 -1 0
+atframe 1420
+callt 46b980 30 1 -1 0
+atframe 1422
+callt 46b980 33 1 -1 0
+atframe 1424
+callt 46b980 36 1 -1 0
+atframe 1426
+callt 46b980 39 1 -1 0
+atframe 1428
+callt 46b980 42 1 -1 0
+atframe 1430
+callt 46b980 45 1 -1 0
+atframe 1432
+callt 46b980 48 1 -1 0
+atframe 1434
+callt 46b980 51 1 -1 0
+atframe 1436
+callt 46b980 54 1 -1 0
+atframe 1438
+callt 46b980 57 1 -1 0
+atframe 1440
+callt 46b980 60 1 -1 0
+atframe 1442
+callt 46b980 63 1 -1 0
+atframe 1444
+callt 46b980 66 1 -1 0
+atframe 1446
+callt 46b980 69 1 -1 0
+atframe 1448
+callt 46b980 72 1 -1 0
+atframe 1450
+callt 46b980 75 1 -1 0
+atframe 1452
+callt 46b980 78 1 -1 0
+atframe 1454
+callt 46b980 81 1 -1 0
+atframe 1456
+callt 46b980 84 1 -1 0
+atframe 1458
+callt 46b980 87 1 -1 0
+atframe 1460
+callt 46b980 90 1 -1 0
+atframe 1462
+callt 46b980 93 1 -1 0
+atframe 1464
+callt 46b980 96 1 -1 0
+atframe 1466
+callt 46b980 99 1 -1 0
+atframe 1468
+callt 46b980 102 1 -1 0
+atframe 1470
+callt 46b980 105 1 -1 0
+atframe 1472
+callt 46b980 108 1 -1 0
+atframe 1474
+callt 46b980 111 1 -1 0
+atframe 1476
+callt 46b980 114 1 -1 0
+atframe 1478
+callt 46b980 117 1 -1 0
+atframe 1480
+callt 46b980 120 1 -1 0
+atframe 1482
+callt 46b980 123 1 -1 0
+atframe 1484
+callt 46b980 126 1 -1 0
+atframe 1486
+callt 46b980 129 1 -1 0
+atframe 1488
+callt 46b980 132 1 -1 0
+atframe 1490
+callt 46b980 135 1 -1 0
+atframe 1492
+callt 46b980 138 1 -1 0
+atframe 1494
+callt 46b980 141 1 -1 0
+atframe 1496
+callt 46b980 144 1 -1 0
+atframe 1498
+callt 46b980 147 1 -1 0
+atframe 1500
+callt 46b980 150 1 -1 0
+atframe 1502
+callt 46b980 153 1 -1 0
+atframe 1504
+callt 46b980 156 1 -1 0
+atframe 1506
+callt 46b980 159 1 -1 0
+atframe 1508
+callt 46b980 162 1 -1 0
+atframe 1510
+callt 46b980 165 1 -1 0
+atframe 1512
+callt 46b980 168 1 -1 0
+atframe 1514
+callt 46b980 171 1 -1 0
+atframe 1516
+callt 46b980 174 1 -1 0
+atframe 1518
+callt 46b980 177 1 -1 0
+atframe 1520
+callt 46b980 180 1 -1 0
+atframe 1522
+callt 46b980 183 1 -1 0
+atframe 1524
+callt 46b980 186 1 -1 0
+atframe 1526
+callt 46b980 189 1 -1 0
+atframe 1528
+callt 46b980 192 1 -1 0
+atframe 1530
+callt 46b980 195 1 -1 0
+atframe 1532
+callt 46b980 198 1 -1 0
+atframe 1534
+callt 46b980 201 1 -1 0
+atframe 1536
+callt 46b980 204 1 -1 0
+atframe 1538
+callt 46b980 207 1 -1 0
+atframe 1540
+callt 46b980 210 1 -1 0
+atframe 1542
+callt 46b980 213 1 -1 0
+atframe 1544
+callt 46b980 216 1 -1 0
+atframe 1546
+callt 46b980 219 1 -1 0
+atframe 1548
+callt 46b980 222 1 -1 0
+atframe 1550
+callt 46b980 225 1 -1 0
+atframe 1552
+callt 46b980 228 1 -1 0
+atframe 1554
+callt 46b980 231 1 -1 0
+atframe 1556
+callt 46b980 234 1 -1 0
+atframe 1558
+callt 46b980 237 1 -1 0
+atframe 1560
+callt 46b980 240 1 -1 0
+atframe 1562
+callt 46b980 243 1 -1 0
+atframe 1564
+callt 46b980 246 1 -1 0
+atframe 1566
+callt 46b980 249 1 -1 0
+atframe 1568
+callt 46b980 252 1 -1 0
+atframe 1570
+callt 46b980 255 1 -1 0
+atframe 1572
+callt 46b980 258 1 -1 0
+atframe 1574
+callt 46b980 261 1 -1 0
+atframe 1576
+callt 46b980 264 1 -1 0
+atframe 1578
+callt 46b980 267 1 -1 0
+atframe 1580
+callt 46b980 270 1 -1 0
+atframe 1582
+callt 46b980 273 1 -1 0
+atframe 1584
+callt 46b980 276 1 -1 0
+atframe 1586
+callt 46b980 279 1 -1 0
+atframe 1588
+callt 46b980 282 1 -1 0
+atframe 1590
+callt 46b980 285 1 -1 0
+atframe 1592
+callt 46b980 288 1 -1 0
+atframe 1594
+callt 46b980 291 1 -1 0
+atframe 1596
+callt 46b980 294 1 -1 0
+atframe 1598
+callt 46b980 297 1 -1 0
+atframe 1600
+callt 46b980 300 1 -1 0
+atframe 1602
+callt 46b980 303 1 -1 0
+atframe 1604
+callt 46b980 306 1 -1 0
+atframe 1606
+callt 46b980 309 1 -1 0
+atframe 1608
+callt 46b980 312 1 -1 0
+atframe 1610
+callt 46b980 315 1 -1 0
+atframe 1612
+callt 46b980 318 1 -1 0
+atframe 1614
+callt 46b980 321 1 -1 0
+atframe 1616
+callt 46b980 324 1 -1 0
+atframe 1618
+callt 46b980 327 1 -1 0
+atframe 1620
+callt 46b980 330 1 -1 0
+atframe 1622
+callt 46b980 333 1 -1 0
+atframe 1624
+callt 46b980 336 1 -1 0
+atframe 1626
+callt 46b980 339 1 -1 0
+atframe 1628
+callt 46b980 342 1 -1 0
+atframe 1630
+callt 46b980 345 1 -1 0
+atframe 1632
+callt 46b980 348 1 -1 0
+atframe 1634
+callt 46b980 351 1 -1 0
+atframe 1636
+callt 46b980 354 1 -1 0
+atframe 1638
+callt 46b980 357 1 -1 1
+atframe 1670
+postkey I
+atframe 1970
+click 1077 44
