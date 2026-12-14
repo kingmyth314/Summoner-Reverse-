@@ -71,14 +71,17 @@ pub static mut objects_initialized: bool = false;
 
 /// The Rust's sizes of what it owns, for the glue's first-frame check against the C++ declarations:
 /// obj_slots, item_obj_pool (with the spare), sizeof(obj_slot), sizeof(item_obj), records in the pool.
+/// 16-byte aligned: the C++ reads it as an extern array of 40 bytes (clang may use movdqa).
+#[repr(C, align(16))]
+pub struct ObjectsLayout(pub [i64; 5]);
 #[no_mangle]
-pub static rs_objects_layout: [i64; 5] = [
+pub static rs_objects_layout: ObjectsLayout = ObjectsLayout([
     core::mem::size_of::<ObjSlots>() as i64,
     (ITEM_OBJ_SIZE * (MAX_ITEM_OBJS + 1)) as i64,
     core::mem::size_of::<ObjSlot>() as i64,
     ITEM_OBJ_SIZE as i64,
     (MAX_ITEM_OBJS + 1) as i64,
-];
+]);
 
 #[cfg(test)]
 mod tests {
@@ -88,7 +91,8 @@ mod tests {
         assert_eq!(core::mem::size_of::<ObjSlots>(), 24000);
         assert_eq!(core::mem::align_of::<ObjSlots>(), 16);
         assert!(core::mem::size_of::<ItemObjPool>() >= 200200); // 200,208: padded to the alignment
-        assert_eq!(rs_objects_layout, [24000, 200200, 24, 200, 1001]);
+        assert_eq!(rs_objects_layout.0, [24000, 200200, 24, 200, 1001]);
+        assert_eq!(core::mem::align_of::<ObjectsLayout>(), 16);
         assert_eq!(0x7fffffff / MAX_OBJECTS as i32, 0x20c49b);
     }
 }
@@ -222,7 +226,7 @@ mod game {
         static mut living_list_inactive: u8;
         static mut player_list_other: u8;
         static mut game_flags: i32;
-        static reported_frametime: f32;
+        static mut reported_frametime: f32;
         static mut character_speech: u8;
         static mut spell_cooldowns: u8;
         static mut item_types: u8;

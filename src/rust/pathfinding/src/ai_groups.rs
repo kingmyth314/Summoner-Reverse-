@@ -70,13 +70,16 @@ pub static mut ai_think_members: ThinkMembers = ThinkMembers([null_mut(); 6]);
 
 /// The Rust's sizes of what it owns, for the glue's first-frame check: ai_groups, ai_think_enemies,
 /// ai_think_members, sizeof(ai_group).
+/// 16-byte aligned: the C++ reads it as an extern array of 32 bytes (clang may use movdqa).
+#[repr(C, align(16))]
+pub struct AiGroupsLayout(pub [i64; 4]);
 #[no_mangle]
-pub static rs_ai_groups_layout: [i64; 4] = [
+pub static rs_ai_groups_layout: AiGroupsLayout = AiGroupsLayout([
     (10 * core::mem::size_of::<AiGroup>()) as i64,
     core::mem::size_of::<ThinkEnemies>() as i64,
     core::mem::size_of::<ThinkMembers>() as i64,
     core::mem::size_of::<AiGroup>() as i64,
-];
+]);
 
 #[cfg(test)]
 mod tests {
@@ -88,6 +91,8 @@ mod tests {
         assert!(core::mem::size_of::<AiGroups>() >= 840); // 848: padded to the 16-byte alignment
         assert_eq!(core::mem::size_of::<ThinkEnemies>(), 80);
         assert_eq!(core::mem::size_of::<ThinkMembers>(), 48);
+        assert_eq!(rs_ai_groups_layout.0, [840, 80, 48, 84]);
+        assert_eq!(core::mem::align_of::<AiGroupsLayout>(), 16);
     }
 }
 
