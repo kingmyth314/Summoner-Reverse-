@@ -1,0 +1,55 @@
+# testsaves/12-tiger-rider.sav (Temple of Urath, TempleInt), 2026-12-14, for the Rust round-3 port of the tiger module
+# (src/rust/notes/tiger.md). WRITTEN WITHOUT A RUN (the porter may not run the game): no clicks. npcgoto (a harness
+# teleport) puts the party 4 units from the rider at 300; if that is within 5 units of $tigertrigger the Tiger-Intro
+# plays (its end sets tiger_combat); its length on this save is Unknown, so the first command waits to 2,400. The
+# rider's four console commands, bound to keys with the #ini lines below and sent with postkey, as rider-console.txt
+# does for the Undead Rider: tiger_combat (ai_idle -> enter_combat, then tiger_ai_frame every frame: stage 1, the spear
+# moves, the wander 0x21 (tiger_wander_start, tiger_pick_wander_point, tiger_wander_update), the weapon move 0xe
+# (tiger_stage_move_update), tiger_move_done_hook, tiger_move_in_range, tiger_get_attack_range); tiger_stage 2 at
+# 4,200 (tiger_swap_weapon through tiger_check_stage; then the charge: tiger_reposition_update 0x20,
+# tiger_approach_target 0x1e, tiger_path_to_target, tiger_combat_update 0x1f, tiger_move_trigger); tiger_unlink at
+# 7,200 (cmd_tiger_unlink); tiger_stage 1 at 7,500 (tiger_equip_weapon); tiger_stage 3 at 8,400 (tiger_setup_anims);
+# tiger_solo at 9,600 (cmd_tiger_solo, tiger_set_solo). After each stage change npcgoto keeps the party next to the
+# rider (tiger_pick_target needs a member the rider sees). If the log shows the intro still playing at 2,400, move
+# every atframe later. Developer commands and a teleport, not player input: an equivalence test only.
+# 10,800 frames = 180 s.
+#ini ConsoleKeys Numpad1=tiger_combat
+#ini ConsoleKeys Numpad2=tiger_unlink
+#ini ConsoleKeys Numpad3=tiger_stage 3
+#ini ConsoleKeys Numpad4=tiger_solo
+#ini ConsoleKeys Numpad5=tiger_stage 1
+#ini ConsoleKeys Numpad6=tiger_stage 2
+atframe 300
+npcgoto Tiger Rider
+atframe 2400
+party
+postkey Numpad1
+atframe 2460
+npcgoto Tiger Rider
+atframe 3300
+party
+atframe 4200
+postkey Numpad6
+atframe 4260
+npcgoto Tiger Rider
+atframe 5400
+party
+atframe 6300
+npcgoto Tiger Rider
+atframe 7200
+postkey Numpad2
+atframe 7500
+postkey Numpad5
+atframe 7560
+npcgoto Tiger Rider
+atframe 8400
+postkey Numpad3
+atframe 8460
+npcgoto Tiger Rider
+atframe 9600
+postkey Numpad4
+atframe 9660
+npcgoto Tiger Rider
+atframe 10200
+party
+atframe 10800

@@ -41,6 +41,15 @@
 #include "summoner/gameplay.h"
 #include "summoner/player/player.h"
 
+// The Rust port, round 3 (64-bit player build with tools/link-build.mjs --rust / --rust-check;
+// engine/rust/tiger_rust.h, src/rust/notes/tiger.md): each function below sits in a window that renames its
+// definition to the C++ reference cpp_<name> (the twelve ai_state members become members of ai_state_tg_cpp), while
+// the calls in the bodies keep the public names, which modern/rust_tiger.cpp defines. Nothing changes without
+// RUST_TIGER.
+#ifdef RUST_TIGER
+#include "engine/rust/tiger_rust.h"
+#endif
+
 #define SPELL_TIGER_ROAR 0x49         // hits the target at the start of the charge and the wander (name ours)
 #define TIGER_CHARGE_MOVE 0xb8        // the charge move id (tiger_cache_move_b8, living_combat::update)
 
@@ -57,6 +66,9 @@ int tiger_wander_misses;                                      // 0x2452cb4
 // 0x499ea0 init_ccmd_tiger_stage (console_command constructor). Confidence: exact.
 console_command ccmd_tiger_stage("tiger_stage", "Set Tiger rider's current combat stage", cmd_tiger_stage);   // 0x2452a80
 
+#ifdef RUST_TIGER
+#define cmd_tiger_stage cpp_cmd_tiger_stage
+#endif
 // 0x499ec0  Confidence: exact.
 void cmd_tiger_stage()
 {
@@ -68,11 +80,17 @@ void cmd_tiger_stage()
             print_to_console("Invalid stage for tiger rider\n", 0);
     }
 }
+#ifdef RUST_TIGER
+#undef cmd_tiger_stage
+#endif
 
 // 0x499f00 init_ccmd_tiger_unlink_thunk (jmp, static initialiser entry 285). Confidence: exact.
 // 0x499f10 init_ccmd_tiger_unlink (console_command constructor). Confidence: exact.
 console_command ccmd_tiger_unlink("tiger_unlink", "Unlinks tiger to mount", cmd_tiger_unlink);   // 0x2452ca8
 
+#ifdef RUST_TIGER
+#define cmd_tiger_unlink cpp_cmd_tiger_unlink
+#endif
 // 0x499f30  Confidence: exact (VC6 byte match) (the store order). The last tiger rider in the living list.
 void cmd_tiger_unlink()
 {
@@ -93,18 +111,30 @@ void cmd_tiger_unlink()
     rider->mount_link = -1;
     rider->flags |= CF_COMBAT_READY;
 }
+#ifdef RUST_TIGER
+#undef cmd_tiger_unlink
+#endif
 
 // 0x499fc0 init_ccmd_tiger_combat_thunk (jmp, static initialiser entry 286). Confidence: exact.
 // 0x499fd0 init_ccmd_tiger_combat (console_command constructor). Confidence: exact.
 console_command ccmd_tiger_combat("tiger_combat", "Sets tiger in combat state", cmd_tiger_combat);   // 0x2452c98
 
+#ifdef RUST_TIGER
+#define cmd_tiger_combat cpp_cmd_tiger_combat
+#endif
 // 0x499ff0  Confidence: exact.
 void cmd_tiger_combat()
 {
     tiger_combat = true;
     print_to_console("Setting tiger's ai state to combat\n", 0);
 }
+#ifdef RUST_TIGER
+#undef cmd_tiger_combat
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_find_rider cpp_tiger_find_rider
+#endif
 // 0x49a010  Confidence: exact. The last match (cmd_tiger_solo, the TempleInt script).
 Character *tiger_find_rider()
 {
@@ -114,11 +144,17 @@ Character *tiger_find_rider()
             found = c;
     return found;
 }
+#ifdef RUST_TIGER
+#undef tiger_find_rider
+#endif
 
 // 0x49a050 init_ccmd_tiger_solo_thunk (jmp, static initialiser entry 287). Confidence: exact.
 // 0x49a060 init_ccmd_tiger_solo (console_command constructor). Confidence: exact.
 console_command ccmd_tiger_solo("tiger_solo", "Set tiger without horse\n", cmd_tiger_solo);   // 0x2452a70
 
+#ifdef RUST_TIGER
+#define cmd_tiger_solo cpp_cmd_tiger_solo
+#endif
 // 0x49a080  Confidence: exact.
 void cmd_tiger_solo()
 {
@@ -126,7 +162,13 @@ void cmd_tiger_solo()
     if (c)
         tiger_set_solo(c);
 }
+#ifdef RUST_TIGER
+#undef cmd_tiger_solo
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_current_move_index cpp_tiger_current_move_index
+#endif
 // ---- moves and animation sets ------------------------------------------------------------------------
 // 0x49a0a0  Confidence: exact.
 int tiger_current_move_index()
@@ -138,7 +180,13 @@ int tiger_current_move_index()
     }
     return -1;
 }
+#ifdef RUST_TIGER
+#undef tiger_current_move_index
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_set_ride_stand_anims cpp_tiger_set_ride_stand_anims
+#endif
 // 0x49a0c0  Confidence: exact. The ride stand / walk / run in the ready slots (the stand slots keep theirs).
 void tiger_set_ride_stand_anims(Character *c)
 {
@@ -152,7 +200,13 @@ void tiger_set_ride_stand_anims(Character *c)
     c->anim_run = run;
     c->anim_run_hurt = run;
 }
+#ifdef RUST_TIGER
+#undef tiger_set_ride_stand_anims
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_set_stage1_anims cpp_tiger_set_stage1_anims
+#endif
 // 0x49a100  Confidence: exact.
 void tiger_set_stage1_anims(Character *c)
 {
@@ -166,7 +220,13 @@ void tiger_set_stage1_anims(Character *c)
     c->anim_run = run;
     c->anim_run_hurt = run;
 }
+#ifdef RUST_TIGER
+#undef tiger_set_stage1_anims
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_set_stage2_anims cpp_tiger_set_stage2_anims
+#endif
 // 0x49a140  Confidence: exact. The stand slots get stage2_walk too (ride_horse_ready_axe, loaded into
 // tiger.anim_ride_ready_axe, is never used; NOTES.md).
 void tiger_set_stage2_anims(Character *c)
@@ -187,7 +247,13 @@ void tiger_set_stage2_anims(Character *c)
     c->anim_norm_run_hurt = run;
     c->anim_run_hurt = run;
 }
+#ifdef RUST_TIGER
+#undef tiger_set_stage2_anims
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_rider_set_flinch cpp_tiger_rider_set_flinch
+#endif
 // 0x49a1a0  Confidence: exact (VC6 byte match) (the buffer sizes). As serpent_rider_set_flinch.
 void tiger_rider_set_flinch(move_info *moves)
 {
@@ -213,7 +279,13 @@ void tiger_rider_set_flinch(move_info *moves)
     tiger.flinch_area[0] = tiger.flinch_area[1];      // stage 2 into stage 1 (0x49a29d-0x49a2ad)
     tiger.flinch_status[0] = tiger.flinch_status[1];
 }
+#ifdef RUST_TIGER
+#undef tiger_rider_set_flinch
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_equip_weapon cpp_tiger_equip_weapon
+#endif
 // 0x49a2c0  Confidence: exact (VC6 byte match) (the two equip results land in the argument slots). Stage 1: mounted
 // (unless on_foot), the spear on four tags and the axe on the fifth, four spear moves left.
 void tiger_equip_weapon(Character *c, bool on_foot)
@@ -269,7 +341,13 @@ void tiger_equip_weapon(Character *c, bool on_foot)
     tiger_spear_uses_left = 4;
     tiger_target = -1;
 }
+#ifdef RUST_TIGER
+#undef tiger_equip_weapon
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_swap_weapon cpp_tiger_swap_weapon
+#endif
 // 0x49a420  Confidence: exact (VC6 byte match). Stage 2: the axe in hand, the four spear tags emptied (slot 0x11).
 void tiger_swap_weapon(Character *c)
 {
@@ -290,7 +368,13 @@ void tiger_swap_weapon(Character *c)
     c->num_attachments = 5;
     tiger_spear_uses_left = 0;
 }
+#ifdef RUST_TIGER
+#undef tiger_swap_weapon
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_setup_anims cpp_tiger_setup_anims
+#endif
 // 0x49a4b0  Confidence: exact (VC6 byte match). Stage 3, on foot: the walking animations, the axe in hand (slot 0), off
 // the mount.
 void tiger_setup_anims(Character *c)
@@ -342,7 +426,13 @@ void tiger_setup_anims(Character *c)
     c->instance->clear_action_anims();
     c->update_locomotion_anim();
 }
+#ifdef RUST_TIGER
+#undef tiger_setup_anims
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_set_ride_anims cpp_tiger_set_ride_anims
+#endif
 // 0x49a5e0  Confidence: exact. boss_set_ride_anims: back on the mount, stage 2.
 void tiger_set_ride_anims(Character *c)
 {
@@ -377,7 +467,14 @@ void tiger_set_ride_anims(Character *c)
     c->update_locomotion_anim();
     tiger_has_rider = true;
 }
+#ifdef RUST_TIGER
+#undef tiger_set_ride_anims
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_check_stage cpp_tiger_check_stage
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49a6c0  Confidence: exact (VC6 byte match) (the case order of the forced stage). A forced stage, else below 50 % HP
 // stage 3 (after the current move and the level script's answer), above 50 % with the spear used up
 // stage 2, else stage 1.
@@ -434,7 +531,14 @@ void ai_state::tiger_check_stage()
         tiger_stage = 1;
     }
 }
+#ifdef RUST_TIGER
+#undef tiger_check_stage
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_pick_wander_point cpp_tiger_pick_wander_point
+#endif
 // 0x49a830  Confidence: exact (dir scaled and moved in place; the dot product written x, z, y, D10308). A random horizontal
 // direction whose dot product with (target - self) lies in [dot_min, dot_max], at rmin..rmax from the
 // target, more than min_dist from self and navigable.
@@ -463,7 +567,14 @@ bool tiger_pick_wander_point(Character *self, Character *target, int tries, floa
     }
     return false;
 }
+#ifdef RUST_TIGER
+#undef tiger_pick_wander_point
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_wander_start cpp_tiger_wander_start
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49a9b0  Confidence: exact (VC6 byte match) (the direction to the target is computed and normalised but not used).
 // Three tries at a wander point behind and beside the tiger relative to the target, 8-12 m from it.
 bool ai_state::tiger_wander_start(int target_handle)
@@ -489,7 +600,14 @@ bool ai_state::tiger_wander_start(int target_handle)
     }
     return ok;
 }
+#ifdef RUST_TIGER
+#undef tiger_wander_start
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_init_move_table cpp_tiger_init_move_table
+#endif
 // 0x49aad0  Confidence: exact. The six move records hold only their variation.
 void tiger_init_move_table()
 {
@@ -500,7 +618,13 @@ void tiger_init_move_table()
     tiger_move_table[4].variation = 2;
     tiger_move_table[5].variation = 1;
 }
+#ifdef RUST_TIGER
+#undef tiger_init_move_table
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_load_anims cpp_tiger_load_anims
+#endif
 // 0x49ab10  Confidence: exact.
 void tiger_load_anims(Character *c)
 {
@@ -518,27 +642,51 @@ void tiger_load_anims(Character *c)
     tiger_anim_walk = charinfo_find_anim(c->info, "walk");
     tiger_anim_run = charinfo_find_anim(c->info, "run");
 }
+#ifdef RUST_TIGER
+#undef tiger_load_anims
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_reset_b58 cpp_tiger_reset_b58
+#endif
 // 0x49ac40  Confidence: exact.
 void tiger_reset_b58()
 {
     tiger.reposition_state = -1;
     tiger.reposition_failures = 0;
 }
+#ifdef RUST_TIGER
+#undef tiger_reset_b58
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_reset_b50 cpp_tiger_reset_b50
+#endif
 // 0x49ac60  Confidence: exact.
 void tiger_reset_b50()
 {
     tiger.wander_state = -1;
     tiger.wander_failures = 0;
 }
+#ifdef RUST_TIGER
+#undef tiger_reset_b50
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_reset_b54 cpp_tiger_reset_b54
+#endif
 // 0x49ac80  Confidence: exact.
 void tiger_reset_b54()
 {
     tiger.state_b54 = -1;
 }
+#ifdef RUST_TIGER
+#undef tiger_reset_b54
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_reset_move_state cpp_tiger_reset_move_state
+#endif
 // 0x49ac90  Confidence: exact. The charge is next.
 void tiger_reset_move_state()
 {
@@ -548,7 +696,13 @@ void tiger_reset_move_state()
     tiger_move_trigger_pending = false;
     tiger.charge_fired = false;
 }
+#ifdef RUST_TIGER
+#undef tiger_reset_move_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_cache_move_b8 cpp_tiger_cache_move_b8
+#endif
 // 0x49acc0  Confidence: exact. The charge move and the time of its trigger 7 (0.4 s without one).
 void tiger_cache_move_b8(Character *c)
 {
@@ -565,7 +719,14 @@ void tiger_cache_move_b8(Character *c)
     }
     tiger.charge_trigger_time = t;
 }
+#ifdef RUST_TIGER
+#undef tiger_cache_move_b8
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_boss_load cpp_tiger_boss_load
+#define ai_state ai_state_tg_cpp
+#endif
 // ---- setup -----------------------------------------------------------------------------------------
 // 0x49ad20  Confidence: exact (VC6 byte match). Every load: the stage (on foot, stage 3 in Liangshan / Jadetemple), the
 // move table, the animations, the weapons, the flinch moves, the timers and move state.
@@ -607,14 +768,28 @@ void ai_state::tiger_boss_load()
     tiger_reset_move_state();
     tiger_mount = owner->get_mount();
 }
+#ifdef RUST_TIGER
+#undef tiger_boss_load
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_unload cpp_tiger_unload
+#endif
 // 0x49ae90  Confidence: exact. ai_state_shutdown: the axe not handed over yet (the pointer is kept).
 void tiger_unload()
 {
     if (tiger_axe)
         item_free(tiger_axe);
 }
+#ifdef RUST_TIGER
+#undef tiger_unload
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_seat_rider cpp_tiger_seat_rider
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49aeb0  Confidence: exact. As serpent_seat_rider (D7700).
 bool ai_state::tiger_seat_rider()
 {
@@ -643,7 +818,15 @@ bool ai_state::tiger_seat_rider()
     }
     return false;
 }
+#ifdef RUST_TIGER
+#undef tiger_seat_rider
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_ai_idle cpp_tiger_ai_idle
+#define ai_state ai_state_tg_cpp
+#endif
 // ---- target and attack choice -------------------------------------------------------------------------
 // 0x49b040  Confidence: exact.
 void ai_state::tiger_ai_idle()
@@ -654,7 +837,14 @@ void ai_state::tiger_ai_idle()
             enter_combat();
     }
 }
+#ifdef RUST_TIGER
+#undef tiger_ai_idle
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_threat_find cpp_tiger_threat_find
+#endif
 // 0x49b080  Confidence: exact.
 int tiger_threat_find(int handle)
 {
@@ -663,6 +853,9 @@ int tiger_threat_find(int handle)
             return i;
     return -1;
 }
+#ifdef RUST_TIGER
+#undef tiger_threat_find
+#endif
 
 // One candidate of tiger_pick_target (0x10 bytes, five on its stack). Name ours.
 struct tiger_candidate {
@@ -672,6 +865,9 @@ struct tiger_candidate {
     float score;                      // +0xc cumulative weight
 };
 
+#ifdef RUST_TIGER
+#define tiger_pick_target cpp_tiger_pick_target
+#endif
 // 0x49b0a0  Confidence: exact (VC6 byte match, D23100) (the threat base is assigned per candidate, not
 // summed, as the binary; NOTES.md). A
 // party member the tiger sees or that hurt it recently, weighted by its threat (the only one when there
@@ -754,7 +950,14 @@ int tiger_pick_target(Character *boss)
             return cand[i].c->handle;
     return -1;
 }
+#ifdef RUST_TIGER
+#undef tiger_pick_target
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_choose_attack cpp_tiger_choose_attack
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49b350  Confidence: exact (one condition on submode read in place; the stage 3 cases break to one return, D10305). 5 while a move of the
 // table or a special sub-mode runs, else the next move: stage 1 the spear (0), stage 2 the charge (1)
 // or the axe (2), stage 3 one of 3-5 at random; 0 in other stages.
@@ -822,7 +1025,14 @@ int ai_state::tiger_choose_attack()
     }
     return 0;
 }
+#ifdef RUST_TIGER
+#undef tiger_choose_attack
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_path_to_target cpp_tiger_path_to_target
+#endif
 // 0x49b520  Confidence: exact (VC6 byte match, m-1110 w1, D26400: the vectors assigned with operator=, the
 // side offset built in its own statement; VC6's inline budget then calls the binary's constructors and copies
 // out of line). A path for self to a point 3.5 m past the point 0.75 m beside the target; NULL when the
@@ -842,7 +1052,14 @@ ai_path *tiger_path_to_target(Character *self, Character *t)
     goal = dir * 3.5f + side;
     return self->ai.path_find_new(&self->pos, self->layer, &goal, t->layer, self->info->size, 0.0f);
 }
+#ifdef RUST_TIGER
+#undef tiger_path_to_target
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_combat_update cpp_tiger_combat_update
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49b6e0  Confidence: unsure (the closing-speed arithmetic is transcribed from the x87 code; see
 // NOTES.md; D15604: nested ifs with one go_idle at the end give the binary's block layout, fire still
 // differs). Sub-mode 0x1f, the mounted charge: the roar at the start, the mount follows its path, the
@@ -920,7 +1137,15 @@ void ai_state::tiger_combat_update(Character *t)
     }
     go_idle();
 }
+#ifdef RUST_TIGER
+#undef tiger_combat_update
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_approach_target cpp_tiger_approach_target
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49b9e0  Confidence: exact (VC6 byte match). Sub-mode 0x1e: a charge (sub-mode 0x1f, the mount travels) when the
 // target is more than 4 m away and a direct path exists, else the axe move and the normal approach.
 void ai_state::tiger_approach_target(Character *t)
@@ -940,7 +1165,15 @@ void ai_state::tiger_approach_target(Character *t)
     tiger_cur_move = &tiger_move_table[2];
     combat_approach(t);
 }
+#ifdef RUST_TIGER
+#undef tiger_approach_target
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_wander_update cpp_tiger_wander_update
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49ba70  Confidence: exact (VC6 8966 byte match, m-1020: centre_offset + pos, the inline add's operand order,
 // D11905) (the case order: the table starts at -1). Sub-mode 0x21 steps: start,
 // pick a wander point (three failures end it), travel, roar, turn to the target, attack.
@@ -1015,7 +1248,15 @@ void ai_state::tiger_wander_update()
         break;
     }
 }
+#ifdef RUST_TIGER
+#undef tiger_wander_update
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_reposition_update cpp_tiger_reposition_update
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49bce0  Confidence: exact (the -1 reset before the state test; a found path jumps past the failure
 // count, which follows the loop unconditionally, D7700). Sub-mode 0x20: a wander point (three tries),
 // the travel, then the next move (the weapon move 0xe when the weapon is not in hand, the charge approach
@@ -1090,7 +1331,15 @@ picked:
         tiger.reposition_state = 2;
     }
 }
+#ifdef RUST_TIGER
+#undef tiger_reposition_update
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_ai_frame cpp_tiger_ai_frame
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49bed0  Confidence: likely (case order from the bodies: 14, 15, 22/23, 16, 0x1f, 0x1e, 0x21, 0x20;
 // the table starts at -1, which returns at once). The tiger's own target (re-picked every 0.3 s while it
 // has none), the move choice, the sub-mode, and after the weapon move the next one.
@@ -1195,7 +1444,14 @@ wander:
         go_idle();
     }
 }
+#ifdef RUST_TIGER
+#undef tiger_ai_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_anim_remap_in cpp_tiger_anim_remap_in
+#endif
 // 0x49c130  Confidence: likely. As serpent_anim_remap_in. D19401: the weight stored in each branch (also
 // in both arms of the ready test) gives the binary's zero in EBP, ready in c's slot read in the loop, the
 // unfolded 3 / 0 stores and both arrays addressed from the one set pointer; left: the three loop registers
@@ -1230,7 +1486,13 @@ void tiger_anim_remap_in(Character *c, int *anims)
         }
     }
 }
+#ifdef RUST_TIGER
+#undef tiger_anim_remap_in
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_anim_remap_out cpp_tiger_anim_remap_out
+#endif
 // 0x49c1e0  Confidence: exact.
 void tiger_anim_remap_out(Character *c, int *anims)
 {
@@ -1243,7 +1505,14 @@ void tiger_anim_remap_out(Character *c, int *anims)
         set->weight[i] = tiger.remap_weight[i];
     }
 }
+#ifdef RUST_TIGER
+#undef tiger_anim_remap_out
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_stage_move_update cpp_tiger_stage_move_update
+#define ai_state ai_state_tg_cpp
+#endif
 // 0x49c240  Confidence: exact (the move tests inside "if (emerge_move >= 0)", D10305; the case order 4, 3, 2, 1, 0 from the bodies). Sub-mode 0xe: the move
 // that puts the next weapon in hand (type 10, id 0xb7 / 0xb5 / 0xb4 / 0xb3 / 0xb2 by spear uses left);
 // at its trigger or end the stage's ready animations; true when it ended.
@@ -1326,7 +1595,14 @@ bool ai_state::tiger_stage_move_update()
     }
     return false;
 }
+#ifdef RUST_TIGER
+#undef tiger_stage_move_update
+#undef ai_state
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_set_foot_anims cpp_tiger_set_foot_anims
+#endif
 // 0x49c4a0  Confidence: exact (VC6 byte match). boss_set_foot_anims: stage 3 on foot, the axe in hand.
 void tiger_set_foot_anims(Character *c)
 {
@@ -1379,7 +1655,13 @@ void tiger_set_foot_anims(Character *c)
     tiger_stage = 3;
     tiger_target_stage = 3;
 }
+#ifdef RUST_TIGER
+#undef tiger_set_foot_anims
+#endif
 
+#ifdef RUST_TIGER
+#define boss_dismount cpp_boss_dismount
+#endif
 // 0x49c610  Confidence: exact (VC6 byte match) (the store order). boss_dismount_dispatch for the tiger, phoenix and
 // serpent riders: rider_unlink_mount written out.
 void boss_dismount(Character *c)
@@ -1395,7 +1677,13 @@ void boss_dismount(Character *c)
     c->mount_link = -1;
     c->flags |= CF_COMBAT_READY;
 }
+#ifdef RUST_TIGER
+#undef boss_dismount
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_dismount cpp_tiger_dismount
+#endif
 // folded (0x49c610, boss_dismount)  Confidence: likely. boss_dismount_dispatch case 0x57: the name the dispatcher
 // calls for the tiger (D7603 (2), D8902). In Sum.exe it is the copy above, the one the linker kept of the three
 // identical rider dismounts; boss_dismount keeps its marker, so this is a second copy of the same body.
@@ -1412,12 +1700,24 @@ void tiger_dismount(Character *c)
     c->mount_link = -1;
     c->flags |= CF_COMBAT_READY;
 }
+#ifdef RUST_TIGER
+#undef tiger_dismount
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_script_hook cpp_tiger_script_hook
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_script_hook_stub case 0x57 (boss_ai.h: folded).
 void tiger_script_hook(Character *c)
 {
 }
+#ifdef RUST_TIGER
+#undef tiger_script_hook
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_move_done_hook cpp_tiger_move_done_hook
+#endif
 // 0x49c670  Confidence: exact. After a spear move (move 0): one use less, the weapon to be drawn again.
 void tiger_move_done_hook(Character *c)
 {
@@ -1426,7 +1726,13 @@ void tiger_move_done_hook(Character *c)
         tiger.weapon_ready = false;
     }
 }
+#ifdef RUST_TIGER
+#undef tiger_move_done_hook
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_move_in_range cpp_tiger_move_in_range
+#endif
 // 0x49c690  Confidence: exact (VC6 byte match) (cases 1 and 2-5 have separate, identical bodies). boss_move_in_range_dispatch:
 // the spear reaches spell 0x37's distance, the other moves twice the attack radius.
 int tiger_move_in_range(Character *boss, Character *target)
@@ -1454,7 +1760,13 @@ int tiger_move_in_range(Character *boss, Character *target)
         return 1;
     return 0;
 }
+#ifdef RUST_TIGER
+#undef tiger_move_in_range
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_get_attack_range cpp_tiger_get_attack_range
+#endif
 // 0x49c720  Confidence: exact. boss_get_attack_range: the spear's attack radius in stage 1.
 bool tiger_get_attack_range(Character *c, float *out)
 {
@@ -1464,7 +1776,13 @@ bool tiger_get_attack_range(Character *c, float *out)
     }
     return false;
 }
+#ifdef RUST_TIGER
+#undef tiger_get_attack_range
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_restore_ride_anims cpp_tiger_restore_ride_anims
+#endif
 // 0x49c750  Confidence: exact. The cutscene / level script reset: the ride animations and the next
 // spear tag shown again.
 void tiger_restore_ride_anims(Character *rider)
@@ -1472,7 +1790,13 @@ void tiger_restore_ride_anims(Character *rider)
     tiger_set_ride_stand_anims(rider);
     rider->attachments[4 - tiger_spear_uses_left].slot = 0x11;
 }
+#ifdef RUST_TIGER
+#undef tiger_restore_ride_anims
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_move_trigger cpp_tiger_move_trigger
+#endif
 // 0x49c780  Confidence: exact. boss_move_trigger_dispatch: trigger 7 of the charge once it struck.
 bool tiger_move_trigger(Character *c)
 {
@@ -1484,7 +1808,13 @@ bool tiger_move_trigger(Character *c)
     }
     return false;
 }
+#ifdef RUST_TIGER
+#undef tiger_move_trigger
+#endif
 
+#ifdef RUST_TIGER
+#define tiger_set_solo cpp_tiger_set_solo
+#endif
 // 0x49c7c0  Confidence: exact. cmd_tiger_solo and the level scripts: on foot in stage 3, combat on.
 void tiger_set_solo(Character *rider)
 {
@@ -1503,3 +1833,6 @@ void tiger_set_solo(Character *rider)
     tiger_target_stage = 3;
     tiger_combat = true;
 }
+#ifdef RUST_TIGER
+#undef tiger_set_solo
+#endif
