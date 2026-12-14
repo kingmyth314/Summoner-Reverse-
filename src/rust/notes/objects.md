@@ -120,7 +120,7 @@ Static initialisers: obj_active_list's four (0x4697e0-0x469830) stay C++; item_o
 are replaced by the glue's placement-new construction (the array's definition is Rust's).
 
 **Counts: 27 ported (14 compared in check mode, 13 trace-only), 13 left in C++** (7 constructors / destructors, 3
-virtual deinit, process_anim, the two Character members). Classes: 22 (a) + (b) (4 of them reached only at load and
+virtual deinit, process_anim, the two Character members). Classes: 26 (a) + (b) (4 of them reached only at load and
 exit), 1 (b) only (`handle_to_index`), 0 (c). Class (a) is pending the lead's runs (plain against `--rust`).
 
 **The two Character members (a trap, Observed):** `Character` is declared `class Character MODERN_FINAL` (vsdk.h:
@@ -159,7 +159,9 @@ speech and cooldown records, level objects with door flags; then one function, t
 same saved state. Compared: the result, every byte of the Rust-owned data, the object arena, `obj_active_list`, both
 living heads, the player list, speech and cooldowns, and the ordered log of every call out (ray contents and floats by
 bits).
-- Results: see "Results" below.
+- **270,000 cases (10,000 per function), 0 differences** (37 s); **27 of 27 mutants caught** (`--mutate all`, 20,000
+  cases each; one one-line change per function in a copy of the unit, each seen in its own row, e.g. link_new 741 of
+  741 calls, is_living 41, add_item 81, item_obj_spawn's ray start 338, the handle wrap 56).
 - Test fixes on the way (Observed): the first `--mutate all` missed three: `obj_handle_base_next`'s wrap (the
   population moved the counter past the wrap before the call: the counter is now set after it), `objects_delete_marked`
   (fake characters had no vtable: they now carry obj's), and `obj_from_handle` (the mutant was equivalent: replaced).
@@ -168,7 +170,7 @@ bits).
 
 ## Results of the required checks
 
-(filled in at the end of the session; see "Results" in ai_groups.md for the shared builds)
+Shared with ai_groups (one branch, the same builds): see "Results of the required checks" in ai_groups.md.
 
 ## What the lead must run
 
@@ -179,8 +181,13 @@ bits).
 
 ## Open risks
 
+- **The check wrappers have not run yet.** The difftest calls the `cpp_*` bodies and the `rs_*` exports directly, not
+  the glue's public names; the lead's `--rust-check` run is the first test of the snapshots and the comparisons.
+
 - The pool's construction is a static initialiser of the glue: if another unit's static initialiser touched
   `item_obj_pool` before it, it would see zero bytes. None does (grep, 2026-12-14: no other unit names the pool).
 - Other modules' difftests that link the whole library with stand-ins named `obj_slots`, `item_obj_pool`,
   `num_objects`, `obj_handle_next` etc. would now fail to link (duplicate symbol), as the combat difftest did with
-  `localize_strings` in round 2. None does today (grep).
+  `localize_strings` in round 2. None does today (grep of `tools/*.mjs` for the two unit files and of the difftest
+  sources for the data names, 2026-12-14: only this module's and ai_groups' own; `tools/tu-split2.mjs` is a decomp
+  tool).

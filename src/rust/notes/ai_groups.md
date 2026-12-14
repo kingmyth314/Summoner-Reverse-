@@ -105,6 +105,8 @@ attack ratings, the support spell and its pick, the player flags); random groups
 the caster / combat-think rows set up for the caster's second stage (weak members, strong enemies). The mocks log
 every call with its arguments (floats by bits; the support spell mock logs the candidate list); rand, frand and the
 console's `arg_type` replay the same sequence on both sides.
+- **360,000 cases (20,000 per function), 0 differences** (6 s); **18 of 18 mutants caught** (`--mutate all`, 20,000
+  cases each, e.g. reset 1,112 of 1,112, the caster's group spell 35, the cone constant 2, style0's nearest pick 2).
 - The first `--mutate all` missed three: two were rounding / equality mutants that random data does not reach
   (`(float)(a / b) > 0.4f`, `d <= best_dist`; replaced by logic mutants) and the caster's second stage was never
   reached (the generator now builds it). A float-precision mutant of the caster's score (rounding each operation)
@@ -113,7 +115,7 @@ console's `arg_type` replay the same sequence on both sides.
 
 ## Results of the required checks
 
-(see the end of this file)
+(the builds are listed at the end of this file)
 
 ## What the lead must run
 
@@ -126,6 +128,9 @@ console's `arg_type` replay the same sequence on both sides.
 3. Optional: `node tools/rust-ai_groups-difftest.mjs --cases 1000000`, `--mutate all`.
 
 ## Open risks
+
+- **The check wrappers have not run yet** (the difftest calls `cpp_*` and `rs_*` directly): the lead's
+  `--rust-check` run is their first test.
 
 - `ai_group_remove_member`'s write past `members[]` lands on `num_enemies` in both builds; in the plain 64-bit build
   that is the same field (the struct has no pointer, so its layout is the 32-bit one).
