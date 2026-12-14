@@ -610,7 +610,7 @@ mod game {
     // ---- 0x4bce80 within_attack_radius -------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_within_attack_radius(self_: Ai, dist: f32) -> bool {
+    pub unsafe extern "C" fn rs_ac_within_attack_radius(self_: Ai, dist: f32) -> bool {
         count(C_WITHIN_ATTACK_RADIUS);
         w(dist) < w(attack_range(self_)) + w(0.2f32)
     }
@@ -618,7 +618,7 @@ mod game {
     // ---- 0x4bcea0 approach_random_offset ------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_approach_random_offset(self_: Ai, target: Ch) -> bool {
+    pub unsafe extern "C" fn rs_ac_approach_random_offset(self_: Ai, target: Ch) -> bool {
         count(C_APPROACH_RANDOM_OFFSET);
         let o = owner(self_);
         let r = rs_cb_ac_frand_range(0.5, 1.0) * attack_range(self_);
@@ -638,7 +638,7 @@ mod game {
     // ---- 0x4bcff0 approach_target_point -------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_approach_target_point(self_: Ai, target: Ch) -> bool {
+    pub unsafe extern "C" fn rs_ac_approach_target_point(self_: Ai, target: Ch) -> bool {
         count(C_APPROACH_TARGET_POINT);
         let o = owner(self_);
         let tai = ai_of(target);
@@ -694,12 +694,12 @@ mod game {
     // ---- 0x4bd2a0 approach_attack_slot --------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_approach_attack_slot(self_: Ai, target: Ch) -> bool {
+    pub unsafe extern "C" fn rs_ac_approach_attack_slot(self_: Ai, target: Ch) -> bool {
         count(C_APPROACH_ATTACK_SLOT);
         let o = owner(self_);
         let tai = ai_of(target);
         let dist = rs_cb_ac_edges(o, target, true, unk7c(self_));
-        if rs_within_attack_radius(self_, dist) {
+        if rs_ac_within_attack_radius(self_, dist) {
             return false;
         }
         let mut dest = add(*pos(target), v3(target, CH_CENTRE));
@@ -727,7 +727,7 @@ mod game {
                 *point_user(tai, k) = -1;
                 wr::<i32>(self_, AI_UNK7C, -1);
             }
-            return rs_approach_target_point(self_, target);
+            return rs_ac_approach_target_point(self_, target);
         }
 
         let mut slot_pos = [vector3::default(); 5];
@@ -829,19 +829,19 @@ mod game {
     // ---- 0x4bd9c0 combat_start_approach -------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_start_approach(self_: Ai, target: Ch, random_offset: bool) -> bool {
+    pub unsafe extern "C" fn rs_ac_combat_start_approach(self_: Ai, target: Ch, random_offset: bool) -> bool {
         count(C_COMBAT_START_APPROACH);
         wr::<vector3>(self_, AI_APPROACH_POS, *pos(target));
         wr::<i32>(self_, AI_APPROACH_LAYER, layer(target));
         rs_cb_ac_timer_set(timer(self_, AI_TIMER30), 500);
         if rd::<i32>(self_, AI_MODE_TARGET) == -1 && !random_offset {
-            let r = rs_approach_attack_slot(self_, target);
+            let r = rs_ac_approach_attack_slot(self_, target);
             if r {
                 rs_cb_ac_set_mode(self_, AI_STATE_COMBAT, AIS_GET_CLOSE);
             }
             return r;
         }
-        let r = rs_approach_random_offset(self_, target);
+        let r = rs_ac_approach_random_offset(self_, target);
         if r {
             rs_cb_ac_set_mode(self_, AI_STATE_COMBAT, AIS_GET_FAR);
         }
@@ -851,7 +851,7 @@ mod game {
     // ---- 0x4bda50 combat_approach -------------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_approach(self_: Ai, target: Ch) -> bool {
+    pub unsafe extern "C" fn rs_ac_combat_approach(self_: Ai, target: Ch) -> bool {
         count(C_COMBAT_APPROACH);
         if target.is_null() {
             rs_cb_ac_go_idle(self_);
@@ -886,7 +886,7 @@ mod game {
             rs_cb_ac_boss_get_move_range(self_, &mut max_range, &mut min_range);
         }
         if dist > attack_range(self_) && rs_cb_ac_target_point_count(target) > 0 && unk7c(self_) == -1 && !ranged {
-            return rs_combat_start_approach(self_, target, false);
+            return rs_ac_combat_start_approach(self_, target, false);
         }
         if use_reach && ranged && w(attack_radius(o)) + w(0.2f32) > w(dist) {
             if rs_cb_ac_count_engaged_attackers(ai_of(target), true) > 1 {
@@ -897,7 +897,7 @@ mod game {
                 wr::<f32>(self_, AI_ATTACK_RANGE, attack_radius(o));
             }
         }
-        if rs_within_attack_radius(self_, dist) && !crowded {
+        if rs_ac_within_attack_radius(self_, dist) && !crowded {
             let mt = rd::<i32>(self_, AI_MODE_TARGET);
             if mt != -1 {
                 // cast_result_zero (D23002): 1 when the goal handler returns 0.
@@ -911,13 +911,13 @@ mod game {
             }
             return rs_cb_ac_set_mode(self_, AI_STATE_COMBAT, AIS_CLOSE_COMBAT) != 0;
         }
-        rs_combat_start_approach(self_, target, ranged_approach)
+        rs_ac_combat_start_approach(self_, target, ranged_approach)
     }
 
     // ---- 0x4bdce0 combat_toggle_ready_stance --------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_toggle_ready_stance(self_: Ai) -> bool {
+    pub unsafe extern "C" fn rs_ac_combat_toggle_ready_stance(self_: Ai) -> bool {
         count(C_TOGGLE_READY_STANCE);
         let o = owner(self_);
         if rd::<i32>(o, CH_ANIM_STAND) == rd::<i32>(o, CH_ANIM_READY) {
@@ -1017,7 +1017,7 @@ mod game {
     // ---- 0x4be0a0 chase_target_until_in_range ---------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_chase_target_until_in_range(self_: Ai, target: Ch, range: f32) -> i32 {
+    pub unsafe extern "C" fn rs_ac_chase_target_until_in_range(self_: Ai, target: Ch, range: f32) -> i32 {
         count(C_CHASE_TARGET);
         if target.is_null() {
             return -1;
@@ -1056,7 +1056,7 @@ mod game {
     // ---- 0x4be280 combat_close_in ---------------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_close_in(self_: Ai, target: Ch) {
+    pub unsafe extern "C" fn rs_ac_combat_close_in(self_: Ai, target: Ch) {
         count(C_COMBAT_CLOSE_IN);
         if target.is_null() {
             rs_cb_ac_go_idle(self_);
@@ -1066,11 +1066,11 @@ mod game {
         let mount = rs_cb_ac_get_mount(o);
         if !mount.is_null() {
             if path(ai_of(mount)).is_null() {
-                rs_combat_approach(self_, target);
+                rs_ac_combat_approach(self_, target);
                 return;
             }
         } else if path(self_).is_null() {
-            rs_combat_approach(self_, target);
+            rs_ac_combat_approach(self_, target);
             return;
         }
         let ranged = rs_cb_ac_get_attack_range(o, at::<f32>(self_, AI_ATTACK_RANGE));
@@ -1103,12 +1103,12 @@ mod game {
                     rs_cb_ac_go_mount_idle(ai_of(m));
                 }
             }
-            rs_combat_approach(self_, target);
+            rs_ac_combat_approach(self_, target);
             return;
         }
         if rs_cb_ac_timer_elapsed(timer(self_, AI_TIMER30)) {
             if sflags(self_) & 0x10000000 == 0 {
-                rs_combat_approach(self_, target);
+                rs_ac_combat_approach(self_, target);
             }
             rs_cb_ac_timer_set(timer(self_, AI_TIMER30), 500);
         }
@@ -1117,7 +1117,7 @@ mod game {
     // ---- 0x4be470 combat_face_target ------------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_face_target(self_: Ai, target: Ch) -> bool {
+    pub unsafe extern "C" fn rs_ac_combat_face_target(self_: Ai, target: Ch) -> bool {
         count(C_COMBAT_FACE_TARGET);
         set_sflags(self_, sflags(self_) & !0x10000000);
         let o = owner(self_);
@@ -1148,7 +1148,7 @@ mod game {
                     if rd::<i32>(cai, AI_TARGET) == handle(o) {
                         wr::<i32>(cai, AI_UNK7C, -1);
                         if !rs_cb_ac_is_disabled_any(cai) && cflags(o) & 0x400 != 0 {
-                            rs_combat_approach(cai, o);
+                            rs_ac_combat_approach(cai, o);
                         }
                     }
                     c = rd::<Ch>(c, CH_LIVE_NEXT);
@@ -1161,7 +1161,7 @@ mod game {
     // ---- 0x4be5f0 combat_melee_attack -----------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_melee_attack(self_: Ai, target: Ch) {
+    pub unsafe extern "C" fn rs_ac_combat_melee_attack(self_: Ai, target: Ch) {
         count(C_COMBAT_MELEE_ATTACK);
         let o = owner(self_);
         let tai = ai_of(target);
@@ -1180,7 +1180,7 @@ mod game {
         let mut range = 0.0f32;
         if rs_cb_ac_get_attack_range(o, &mut range) {
             if rs_cb_ac_count_engaged_attackers(tai, true) > 1 || dist > attack_radius(o) {
-                if rs_combat_approach(self_, target) {
+                if rs_ac_combat_approach(self_, target) {
                     return;
                 }
             }
@@ -1191,30 +1191,30 @@ mod game {
         if rs_cb_ac_is_moving(target) != 0 {
             dist *= 0.44444445;
         }
-        if !rs_within_attack_radius(self_, dist) {
-            if rs_combat_approach(self_, target) {
+        if !rs_ac_within_attack_radius(self_, dist) {
+            if rs_ac_combat_approach(self_, target) {
                 return;
             }
         }
-        if rs_combat_face_target(self_, target) || rs_cb_ac_combat_is_busy(o) {
+        if rs_ac_combat_face_target(self_, target) || rs_cb_ac_combat_is_busy(o) {
             let mv = rs_cb_ac_boss_get_attack_move_id(self_);
             ai_move_flags |= 4;
             rs_cb_ac_combat_update(o, mv);
             rs_cb_ac_claim_attack_slot(self_, o, target, 0, -1);
             rs_cb_ac_claim_attack_slot(tai, target, o, 0, -1);
-            rs_alert_guards_of_target(tai, o);
+            rs_ac_alert_guards_of_target(tai, o);
         }
     }
 
     // ---- 0x4be760 combat_ranged_attack ----------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_ranged_attack(self_: Ai, target: Ch) {
+    pub unsafe extern "C" fn rs_ac_combat_ranged_attack(self_: Ai, target: Ch) {
         count(C_COMBAT_RANGED_ATTACK);
         let o = owner(self_);
         let mut range = 0.0f32;
         if !rs_cb_ac_get_attack_range(o, &mut range) {
-            rs_combat_approach(self_, target);
+            rs_ac_combat_approach(self_, target);
             return;
         }
         let mut min_range = 0.0f32;
@@ -1225,12 +1225,12 @@ mod game {
         if species(o) == SPECIES_TIGER_RIDER {
             too_near = 2.0;
         }
-        if !rs_within_attack_radius(self_, range) || range < too_near {
-            if rs_combat_approach(self_, target) {
+        if !rs_ac_within_attack_radius(self_, range) || range < too_near {
+            if rs_ac_combat_approach(self_, target) {
                 return;
             }
         }
-        if rs_combat_face_target(self_, target) || rs_cb_ac_combat_is_busy(o) {
+        if rs_ac_combat_face_target(self_, target) || rs_cb_ac_combat_is_busy(o) {
             let mv = rs_cb_ac_boss_get_attack_move_id(self_);
             rs_cb_ac_combat_update(o, mv);
         }
@@ -1239,7 +1239,7 @@ mod game {
     // ---- 0x4be840 combat_follow_and_strike ------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_follow_and_strike(self_: Ai, target: Ch) {
+    pub unsafe extern "C" fn rs_ac_combat_follow_and_strike(self_: Ai, target: Ch) {
         count(C_COMBAT_FOLLOW_AND_STRIKE);
         if !path(self_).is_null() {
             ai_follow_target = target;
@@ -1247,7 +1247,7 @@ mod game {
                 return;
             }
         }
-        if rs_combat_face_target(self_, target) || rs_cb_ac_combat_is_busy(owner(self_)) {
+        if rs_ac_combat_face_target(self_, target) || rs_cb_ac_combat_is_busy(owner(self_)) {
             rs_cb_ac_combat_update(owner(self_), 0);
         }
     }
@@ -1255,14 +1255,14 @@ mod game {
     // ---- 0x4be8a0 combat_close_strike -----------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_close_strike(self_: Ai, target: Ch) {
+    pub unsafe extern "C" fn rs_ac_combat_close_strike(self_: Ai, target: Ch) {
         count(C_COMBAT_CLOSE_STRIKE);
         let o = owner(self_);
         if rs_cb_ac_edges(o, target, true, -1) > 2.0 {
             rs_cb_ac_go_idle(self_);
             return;
         }
-        if rs_combat_face_target(self_, target) && rs_cb_ac_combat_update(owner(self_), -1) {
+        if rs_ac_combat_face_target(self_, target) && rs_cb_ac_combat_update(owner(self_), -1) {
             rs_cb_ac_go_idle(self_);
             rs_cb_ac_add_attack(self_, target, 1000);
             let tai = ai_of(target);
@@ -1276,7 +1276,7 @@ mod game {
     // ---- 0x4be940 ai_score_support_targets ------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_ai_score_support_targets(list: *mut boss_target, count_: i32, heal: i32, cure: i32) -> f32 {
+    pub unsafe extern "C" fn rs_ac_ai_score_support_targets(list: *mut boss_target, count_: i32, heal: i32, cure: i32) -> f32 {
         count(C_SCORE_SUPPORT_TARGETS);
         let mut total = 0.0f32;
         let mut i = 0;
@@ -1314,7 +1314,7 @@ mod game {
     // ---- 0x4bea80 choose_support_spell (FIXED_BUILD G229, the 64-bit build's branch) ------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_choose_support_spell(self_: Ai, list: *mut boss_target, count_: i32, out: *mut *mut boss_target) -> i32 {
+    pub unsafe extern "C" fn rs_ac_choose_support_spell(self_: Ai, list: *mut boss_target, count_: i32, out: *mut *mut boss_target) -> i32 {
         count(C_CHOOSE_SUPPORT_SPELL);
         let o = owner(self_);
         let heal = rs_cb_ac_can_cast_spell(o, SPELL_HEAL) as i32;
@@ -1324,7 +1324,7 @@ mod game {
         } else {
             rs_cb_ac_can_cast_spell(o, SPELL_VITALIZE) as i32
         };
-        let total = rs_ai_score_support_targets(list, count_, heal, cure);
+        let total = rs_ac_ai_score_support_targets(list, count_, heal, cure);
         *out = null_mut();
         if !(total > 0.0) {
             return -1;
@@ -1389,7 +1389,7 @@ mod game {
     // ---- 0x4beba0 rate_spell_targets ------------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_rate_spell_targets(
+    pub unsafe extern "C" fn rs_ac_rate_spell_targets(
         self_: Ai,
         spell: i32,
         t: *mut boss_target,
@@ -1467,7 +1467,7 @@ mod game {
     // ---- 0x4bee40 consider_blind_or_silence -----------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_consider_blind_or_silence(
+    pub unsafe extern "C" fn rs_ac_consider_blind_or_silence(
         self_: Ai,
         list: *mut boss_target,
         count_: i32,
@@ -1552,7 +1552,7 @@ mod game {
     }
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_consider_area_spell(self_: Ai, spell: i32, list: *mut boss_target, count_: i32) -> i32 {
+    pub unsafe extern "C" fn rs_ac_consider_area_spell(self_: Ai, spell: i32, list: *mut boss_target, count_: i32) -> i32 {
         count(C_CONSIDER_AREA_SPELL);
         let o = owner(self_);
         if ctype(o) != CHAR_TYPE_PARTY && rs_cb_ac_can_cast_spell(o, spell) && count_ >= 2 {
@@ -1596,7 +1596,7 @@ mod game {
     // ---- 0x4bf0c0 consider_power_leech ----------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_consider_power_leech(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
+    pub unsafe extern "C" fn rs_ac_consider_power_leech(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
         count(C_CONSIDER_POWER_LEECH);
         let o = owner(self_);
         if ctype(o) == CHAR_TYPE_PARTY {
@@ -1621,7 +1621,7 @@ mod game {
     // ---- 0x4bf1d0 consider_death ----------------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_consider_death(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
+    pub unsafe extern "C" fn rs_ac_consider_death(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
         count(C_CONSIDER_DEATH);
         let o = owner(self_);
         if ctype(o) == CHAR_TYPE_PARTY {
@@ -1654,7 +1654,7 @@ mod game {
     // ---- 0x4bf320 consider_poison ---------------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_consider_poison(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
+    pub unsafe extern "C" fn rs_ac_consider_poison(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
         count(C_CONSIDER_POISON);
         let o = owner(self_);
         if !rs_cb_ac_can_cast_spell(o, SPELL_POISON) {
@@ -1684,7 +1684,7 @@ mod game {
     // ---- 0x4bf460 consider_jade_beam ------------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_consider_jade_beam(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
+    pub unsafe extern "C" fn rs_ac_consider_jade_beam(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
         count(C_CONSIDER_JADE_BEAM);
         let o = owner(self_);
         if !rs_cb_ac_can_cast_spell(o, SPELL_JADE_BEAM) {
@@ -1714,7 +1714,7 @@ mod game {
     // ---- 0x4bf5a0 consider_life_drain -----------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_consider_life_drain(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
+    pub unsafe extern "C" fn rs_ac_consider_life_drain(self_: Ai, list: *mut boss_target, count_: i32, _cur: *mut boss_target) -> i32 {
         count(C_CONSIDER_LIFE_DRAIN);
         let o = owner(self_);
         if !rs_cb_ac_can_cast_spell(o, SPELL_LIFE_DRAIN) {
@@ -1746,7 +1746,7 @@ mod game {
     // ---- 0x4bf700 choose_offensive_spell --------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_choose_offensive_spell(
+    pub unsafe extern "C" fn rs_ac_choose_offensive_spell(
         self_: Ai,
         list: *mut boss_target,
         count_: i32,
@@ -1802,39 +1802,39 @@ mod game {
             friendly = true;
         } else {
             friendly = false;
-            let s = rs_consider_blind_or_silence(self_, list, count_, out);
+            let s = rs_ac_consider_blind_or_silence(self_, list, count_, out);
             if s != -1 {
                 return s;
             }
-            let s = rs_consider_area_spell(self_, SPELL_METEOR_STORM, list, count_);
+            let s = rs_ac_consider_area_spell(self_, SPELL_METEOR_STORM, list, count_);
             if s != -1 {
                 return s;
             }
-            let s = rs_consider_area_spell(self_, SPELL_INFERNO, list, count_);
+            let s = rs_ac_consider_area_spell(self_, SPELL_INFERNO, list, count_);
             if s != -1 {
                 return s;
             }
-            let s = rs_consider_power_leech(self_, list, count_, *out);
+            let s = rs_ac_consider_power_leech(self_, list, count_, *out);
             if s != -1 {
                 return s;
             }
-            let s = rs_consider_death(self_, list, count_, *out);
+            let s = rs_ac_consider_death(self_, list, count_, *out);
             if s != -1 {
                 return s;
             }
             let sp = species(owner(self_));
             if sp == SPECIES_POISON_ELEMENTAL {
-                let s = rs_consider_poison(self_, list, count_, *out);
+                let s = rs_ac_consider_poison(self_, list, count_, *out);
                 if s != -1 {
                     return s;
                 }
             } else if sp == SPECIES_JADE_GOLEM {
-                let s = rs_consider_jade_beam(self_, list, count_, *out);
+                let s = rs_ac_consider_jade_beam(self_, list, count_, *out);
                 if s != -1 {
                     return s;
                 }
             } else if sp == SPECIES_LIFE_DRAINER {
-                let s = rs_consider_life_drain(self_, list, count_, *out);
+                let s = rs_ac_consider_life_drain(self_, list, count_, *out);
                 if s != -1 {
                     return s;
                 }
@@ -1844,19 +1844,19 @@ mod game {
         let ch = choices.as_mut_ptr();
         let mut num = 0i32;
         let mut total = 0.0f32;
-        rs_rate_spell_targets(self_, SPELL_ICICLE, *out, ch, &mut num, &mut total);
-        rs_rate_spell_targets(self_, SPELL_LIGHTNING, *out, ch, &mut num, &mut total);
+        rs_ac_rate_spell_targets(self_, SPELL_ICICLE, *out, ch, &mut num, &mut total);
+        rs_ac_rate_spell_targets(self_, SPELL_LIGHTNING, *out, ch, &mut num, &mut total);
         if !friendly {
-            rs_rate_spell_targets(self_, SPELL_ICY_SLEEP, *out, ch, &mut num, &mut total);
-            rs_rate_spell_targets(self_, SPELL_FREEZE, *out, ch, &mut num, &mut total);
-            rs_rate_spell_targets(self_, SPELL_BLUE_IMP_SLEEP, *out, ch, &mut num, &mut total);
+            rs_ac_rate_spell_targets(self_, SPELL_ICY_SLEEP, *out, ch, &mut num, &mut total);
+            rs_ac_rate_spell_targets(self_, SPELL_FREEZE, *out, ch, &mut num, &mut total);
+            rs_ac_rate_spell_targets(self_, SPELL_BLUE_IMP_SLEEP, *out, ch, &mut num, &mut total);
         }
         if count_ > 1 && ctype(owner(self_)) != CHAR_TYPE_PARTY && !friendly {
-            rs_rate_spell_targets(self_, SPELL_ICE_COFFIN, *out, ch, &mut num, &mut total);
+            rs_ac_rate_spell_targets(self_, SPELL_ICE_COFFIN, *out, ch, &mut num, &mut total);
         }
-        rs_rate_spell_targets(self_, SPELL_FIRE_ARROW, *out, ch, &mut num, &mut total);
+        rs_ac_rate_spell_targets(self_, SPELL_FIRE_ARROW, *out, ch, &mut num, &mut total);
         if rs_cb_ac_fx_count_spells_1a_1d_4e() < 1 {
-            rs_rate_spell_targets(self_, SPELL_FIREBALL, *out, ch, &mut num, &mut total);
+            rs_ac_rate_spell_targets(self_, SPELL_FIREBALL, *out, ch, &mut num, &mut total);
         }
         if num <= 0 {
             return -1;
@@ -1876,7 +1876,7 @@ mod game {
     // ---- 0x4bfaa0 combat_cast_frame -------------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_combat_cast_frame(self_: Ai, target: Ch) {
+    pub unsafe extern "C" fn rs_ac_combat_cast_frame(self_: Ai, target: Ch) {
         count(C_COMBAT_CAST_FRAME);
         // Zeroed (the Rust builds only; the C++ leaves it uninitialised, the notes' "Undefined behaviour"), with an
         // 11th record for the healer overrun.
@@ -1890,7 +1890,7 @@ mod game {
         }
         let give_up = |s: Ai| {
             set_sflags(s, sflags(s) | 0x80);
-            rs_combat_approach(s, target);
+            rs_ac_combat_approach(s, target);
         };
         if elapsed > 7000 {
             give_up(self_);
@@ -1963,7 +1963,7 @@ mod game {
             }
             if n > 0 {
                 let mut pick: *mut boss_target = null_mut();
-                let spell = rs_choose_support_spell(self_, lp, n, &mut pick);
+                let spell = rs_ac_choose_support_spell(self_, lp, n, &mut pick);
                 if spell != -1 {
                     if pick.is_null() {
                         rs_cb_ac_add_cast_spell(self_, spell, 999999);
@@ -2003,7 +2003,7 @@ mod game {
                 i += 1;
             }
         }
-        let spell = rs_choose_offensive_spell(self_, lp, n, &mut pick);
+        let spell = rs_ac_choose_offensive_spell(self_, lp, n, &mut pick);
         if spell == -1 {
             give_up(self_);
             return;
@@ -2012,7 +2012,7 @@ mod game {
         let d = rs_cb_ac_edges(owner(self_), target, false, -1);
         let mt = rd::<i32>(self_, AI_MODE_TARGET);
         if d > rd::<f32>(rs_cb_ac_spell(mt), SP_DISTANCE) {
-            rs_combat_approach(self_, target);
+            rs_ac_combat_approach(self_, target);
             return;
         }
         let mt = rd::<i32>(self_, AI_MODE_TARGET);
@@ -2026,7 +2026,7 @@ mod game {
     // ---- 0x4bfed0 alert_guards_of_target --------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_alert_guards_of_target(self_: Ai, attacker: Ch) {
+    pub unsafe extern "C" fn rs_ac_alert_guards_of_target(self_: Ai, attacker: Ch) {
         count(C_ALERT_GUARDS);
         let o = owner(self_);
         if ctype(o) == CHAR_TYPE_BOSS && rs_cb_ac_species_is_boss_b(species(o)) {
@@ -2046,7 +2046,7 @@ mod game {
     // ---- 0x4bff60 mode_combat_frame -------------------------------------------------------------------------------------
 
     #[no_mangle]
-    pub unsafe extern "C" fn rs_mode_combat_frame(self_: Ai) {
+    pub unsafe extern "C" fn rs_ac_mode_combat_frame(self_: Ai) {
         count(C_MODE_COMBAT_FRAME);
         let submode = |s: Ai| rd::<i32>(s, AI_SUBMODE);
         if game_flags & GF_CUTSCENE != 0 && submode(self_) != AIS_TRANSITION {
@@ -2108,18 +2108,18 @@ mod game {
                 }
             }
             match submode(self_) {
-                AIS_TRANSITION => stance_done = rs_combat_toggle_ready_stance(self_),
-                AIS_CLOSE_COMBAT => rs_combat_melee_attack(self_, t),
-                AIS_GET_CLOSE | AIS_GET_FAR => rs_combat_close_in(self_, t),
-                AIS_RANGED_COMBAT => rs_combat_ranged_attack(self_, t),
-                AIS_BACKSTAB => rs_combat_close_strike(self_, t),
-                AIS_CHOOSE_SPELL => rs_combat_cast_frame(self_, t),
+                AIS_TRANSITION => stance_done = rs_ac_combat_toggle_ready_stance(self_),
+                AIS_CLOSE_COMBAT => rs_ac_combat_melee_attack(self_, t),
+                AIS_GET_CLOSE | AIS_GET_FAR => rs_ac_combat_close_in(self_, t),
+                AIS_RANGED_COMBAT => rs_ac_combat_ranged_attack(self_, t),
+                AIS_BACKSTAB => rs_ac_combat_close_strike(self_, t),
+                AIS_CHOOSE_SPELL => rs_ac_combat_cast_frame(self_, t),
                 AIS_22 => {
                     if !rs_cb_ac_follow_path(self_, 0.0) || rs_cb_ac_timer_elapsed_time(timer(self_, AI_TIMER)) > 2500 {
-                        rs_combat_approach(self_, t);
+                        rs_ac_combat_approach(self_, t);
                     }
                 }
-                AIS_CHARGE => rs_combat_follow_and_strike(self_, t),
+                AIS_CHARGE => rs_ac_combat_follow_and_strike(self_, t),
                 _ => {}
             }
             if submode(self_) == AIS_TRANSITION && stance_done {
@@ -2136,7 +2136,7 @@ mod game {
                     }
                 }
                 if !t.is_null() {
-                    rs_combat_approach(self_, t);
+                    rs_ac_combat_approach(self_, t);
                     return;
                 }
                 break 'idle;

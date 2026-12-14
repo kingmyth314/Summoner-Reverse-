@@ -641,42 +641,42 @@ static long long run(int f, const args &a, bool rust)
         }
     }
     switch (f) {
-    case 0: return rust ? rs_within_attack_radius(s, a.f) : cs->cpp_within_attack_radius(a.f);
-    case 1: return rust ? rs_approach_random_offset(s, ot) : cs->cpp_approach_random_offset(ot);
-    case 2: return rust ? rs_approach_target_point(s, ot) : cs->cpp_approach_target_point(ot);
-    case 3: return rust ? rs_approach_attack_slot(s, ot) : cs->cpp_approach_attack_slot(ot);
-    case 4: return rust ? rs_combat_start_approach(s, ot, a.b) : cs->cpp_combat_start_approach(ot, a.b);
-    case 5: return rust ? rs_combat_approach(s, tn) : cs->cpp_combat_approach(tn);
-    case 6: return rust ? rs_combat_toggle_ready_stance(s) : cs->cpp_combat_toggle_ready_stance();
-    case 7: return rust ? rs_chase_target_until_in_range(s, tn, a.f) : cs->cpp_chase_target_until_in_range(tn, a.f);
-    case 8: rust ? rs_combat_close_in(s, tn) : cs->cpp_combat_close_in(tn); return 0;
-    case 9: return rust ? rs_combat_face_target(s, ot) : cs->cpp_combat_face_target(ot);
-    case 10: rust ? rs_combat_melee_attack(s, ot) : cs->cpp_combat_melee_attack(ot); return 0;
-    case 11: rust ? rs_combat_ranged_attack(s, ot) : cs->cpp_combat_ranged_attack(ot); return 0;
-    case 12: rust ? rs_combat_follow_and_strike(s, ot) : cs->cpp_combat_follow_and_strike(ot); return 0;
-    case 13: rust ? rs_combat_close_strike(s, ot) : cs->cpp_combat_close_strike(ot); return 0;
+    case 0: return rust ? rs_ac_within_attack_radius(s, a.f) : cs->cpp_within_attack_radius(a.f);
+    case 1: return rust ? rs_ac_approach_random_offset(s, ot) : cs->cpp_approach_random_offset(ot);
+    case 2: return rust ? rs_ac_approach_target_point(s, ot) : cs->cpp_approach_target_point(ot);
+    case 3: return rust ? rs_ac_approach_attack_slot(s, ot) : cs->cpp_approach_attack_slot(ot);
+    case 4: return rust ? rs_ac_combat_start_approach(s, ot, a.b) : cs->cpp_combat_start_approach(ot, a.b);
+    case 5: return rust ? rs_ac_combat_approach(s, tn) : cs->cpp_combat_approach(tn);
+    case 6: return rust ? rs_ac_combat_toggle_ready_stance(s) : cs->cpp_combat_toggle_ready_stance();
+    case 7: return rust ? rs_ac_chase_target_until_in_range(s, tn, a.f) : cs->cpp_chase_target_until_in_range(tn, a.f);
+    case 8: rust ? rs_ac_combat_close_in(s, tn) : cs->cpp_combat_close_in(tn); return 0;
+    case 9: return rust ? rs_ac_combat_face_target(s, ot) : cs->cpp_combat_face_target(ot);
+    case 10: rust ? rs_ac_combat_melee_attack(s, ot) : cs->cpp_combat_melee_attack(ot); return 0;
+    case 11: rust ? rs_ac_combat_ranged_attack(s, ot) : cs->cpp_combat_ranged_attack(ot); return 0;
+    case 12: rust ? rs_ac_combat_follow_and_strike(s, ot) : cs->cpp_combat_follow_and_strike(ot); return 0;
+    case 13: rust ? rs_ac_combat_close_strike(s, ot) : cs->cpp_combat_close_strike(ot); return 0;
     case 14:
-        return fbits(rust ? rs_ai_score_support_targets(l, a.n, a.b, a.k & 1) : cpp_ai_score_support_targets(l, a.n, a.b, a.k & 1));
-    case 15: return rust ? rs_choose_support_spell(s, l, a.n, &out_ptr) : cs->cpp_choose_support_spell(l, a.n, &out_ptr);
+        return fbits(rust ? rs_ac_ai_score_support_targets(l, a.n, a.b, a.k & 1) : cpp_ai_score_support_targets(l, a.n, a.b, a.k & 1));
+    case 15: return rust ? rs_ac_choose_support_spell(s, l, a.n, &out_ptr) : cs->cpp_choose_support_spell(l, a.n, &out_ptr);
     case 16:
         count_v = a.k % 30;
         total_v = a.f;
-        rust ? rs_rate_spell_targets(s, a.spell, &l[a.k % NLIST], choice_buf, &count_v, &total_v)
+        rust ? rs_ac_rate_spell_targets(s, a.spell, &l[a.k % NLIST], choice_buf, &count_v, &total_v)
              : cs->cpp_rate_spell_targets(a.spell, &l[a.k % NLIST], choice_buf, &count_v, &total_v);
         return 0;
-    case 17: return rust ? rs_consider_blind_or_silence(s, l, a.n, &out_ptr) : cs->cpp_consider_blind_or_silence(l, a.n, &out_ptr);
-    case 18: return rust ? rs_consider_area_spell(s, a.spell, l, a.n) : cs->cpp_consider_area_spell(a.spell, l, a.n);
-    case 19: return rust ? rs_consider_power_leech(s, l, a.n, l) : cs->cpp_consider_power_leech(l, a.n, l);
-    case 20: return rust ? rs_consider_death(s, l, a.n, l) : cs->cpp_consider_death(l, a.n, l);
-    case 21: return rust ? rs_consider_poison(s, l, a.n, l) : cs->cpp_consider_poison(l, a.n, l);
-    case 22: return rust ? rs_consider_jade_beam(s, l, a.n, l) : cs->cpp_consider_jade_beam(l, a.n, l);
-    case 23: return rust ? rs_consider_life_drain(s, l, a.n, l) : cs->cpp_consider_life_drain(l, a.n, l);
+    case 17: return rust ? rs_ac_consider_blind_or_silence(s, l, a.n, &out_ptr) : cs->cpp_consider_blind_or_silence(l, a.n, &out_ptr);
+    case 18: return rust ? rs_ac_consider_area_spell(s, a.spell, l, a.n) : cs->cpp_consider_area_spell(a.spell, l, a.n);
+    case 19: return rust ? rs_ac_consider_power_leech(s, l, a.n, l) : cs->cpp_consider_power_leech(l, a.n, l);
+    case 20: return rust ? rs_ac_consider_death(s, l, a.n, l) : cs->cpp_consider_death(l, a.n, l);
+    case 21: return rust ? rs_ac_consider_poison(s, l, a.n, l) : cs->cpp_consider_poison(l, a.n, l);
+    case 22: return rust ? rs_ac_consider_jade_beam(s, l, a.n, l) : cs->cpp_consider_jade_beam(l, a.n, l);
+    case 23: return rust ? rs_ac_consider_life_drain(s, l, a.n, l) : cs->cpp_consider_life_drain(l, a.n, l);
     case 24:
         out_ptr = NULL;
-        return rust ? rs_choose_offensive_spell(s, l, a.n, &out_ptr) : cs->cpp_choose_offensive_spell(l, a.n, &out_ptr);
-    case 25: rust ? rs_combat_cast_frame(s, ot) : cs->cpp_combat_cast_frame(ot); return 0;
-    case 26: rust ? rs_alert_guards_of_target(s, ot) : cs->cpp_alert_guards_of_target(ot); return 0;
-    case 27: rust ? rs_mode_combat_frame(s) : cs->cpp_mode_combat_frame(); return 0;
+        return rust ? rs_ac_choose_offensive_spell(s, l, a.n, &out_ptr) : cs->cpp_choose_offensive_spell(l, a.n, &out_ptr);
+    case 25: rust ? rs_ac_combat_cast_frame(s, ot) : cs->cpp_combat_cast_frame(ot); return 0;
+    case 26: rust ? rs_ac_alert_guards_of_target(s, ot) : cs->cpp_alert_guards_of_target(ot); return 0;
+    case 27: rust ? rs_ac_mode_combat_frame(s) : cs->cpp_mode_combat_frame(); return 0;
     }
     return 0;
 }

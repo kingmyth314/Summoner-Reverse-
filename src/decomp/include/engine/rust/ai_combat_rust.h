@@ -112,34 +112,34 @@ float cpp_ai_score_support_targets(boss_target *list, int count, int heal, int c
 
 // The Rust exports (src/rust/pathfinding/src/ai_combat.rs). The members take the ai_state as `self_`.
 extern "C" {
-bool rs_within_attack_radius(ai_state *self_, float dist);
-bool rs_approach_random_offset(ai_state *self_, Character *target);
-bool rs_approach_target_point(ai_state *self_, Character *target);
-bool rs_approach_attack_slot(ai_state *self_, Character *target);
-bool rs_combat_start_approach(ai_state *self_, Character *target, bool random_offset);
-bool rs_combat_approach(ai_state *self_, Character *target);
-bool rs_combat_toggle_ready_stance(ai_state *self_);
-int  rs_chase_target_until_in_range(ai_state *self_, Character *target, float range);
-void rs_combat_close_in(ai_state *self_, Character *target);
-bool rs_combat_face_target(ai_state *self_, Character *target);
-void rs_combat_melee_attack(ai_state *self_, Character *target);
-void rs_combat_ranged_attack(ai_state *self_, Character *target);
-void rs_combat_follow_and_strike(ai_state *self_, Character *target);
-void rs_combat_close_strike(ai_state *self_, Character *target);
-float rs_ai_score_support_targets(boss_target *list, int count, int heal, int cure);
-int  rs_choose_support_spell(ai_state *self_, boss_target *list, int count, boss_target **out);
-void rs_rate_spell_targets(ai_state *self_, int spell, boss_target *t, ai_spell_choice *out, int *count, float *total);
-int  rs_consider_blind_or_silence(ai_state *self_, boss_target *list, int count, boss_target **out);
-int  rs_consider_area_spell(ai_state *self_, int spell, boss_target *list, int count);
-int  rs_consider_power_leech(ai_state *self_, boss_target *list, int count, boss_target *cur);
-int  rs_consider_death(ai_state *self_, boss_target *list, int count, boss_target *cur);
-int  rs_consider_poison(ai_state *self_, boss_target *list, int count, boss_target *cur);
-int  rs_consider_jade_beam(ai_state *self_, boss_target *list, int count, boss_target *cur);
-int  rs_consider_life_drain(ai_state *self_, boss_target *list, int count, boss_target *cur);
-int  rs_choose_offensive_spell(ai_state *self_, boss_target *list, int count, boss_target **out);
-void rs_combat_cast_frame(ai_state *self_, Character *target);
-void rs_alert_guards_of_target(ai_state *self_, Character *attacker);
-void rs_mode_combat_frame(ai_state *self_);
+bool rs_ac_within_attack_radius(ai_state *self_, float dist);
+bool rs_ac_approach_random_offset(ai_state *self_, Character *target);
+bool rs_ac_approach_target_point(ai_state *self_, Character *target);
+bool rs_ac_approach_attack_slot(ai_state *self_, Character *target);
+bool rs_ac_combat_start_approach(ai_state *self_, Character *target, bool random_offset);
+bool rs_ac_combat_approach(ai_state *self_, Character *target);
+bool rs_ac_combat_toggle_ready_stance(ai_state *self_);
+int  rs_ac_chase_target_until_in_range(ai_state *self_, Character *target, float range);
+void rs_ac_combat_close_in(ai_state *self_, Character *target);
+bool rs_ac_combat_face_target(ai_state *self_, Character *target);
+void rs_ac_combat_melee_attack(ai_state *self_, Character *target);
+void rs_ac_combat_ranged_attack(ai_state *self_, Character *target);
+void rs_ac_combat_follow_and_strike(ai_state *self_, Character *target);
+void rs_ac_combat_close_strike(ai_state *self_, Character *target);
+float rs_ac_ai_score_support_targets(boss_target *list, int count, int heal, int cure);
+int  rs_ac_choose_support_spell(ai_state *self_, boss_target *list, int count, boss_target **out);
+void rs_ac_rate_spell_targets(ai_state *self_, int spell, boss_target *t, ai_spell_choice *out, int *count, float *total);
+int  rs_ac_consider_blind_or_silence(ai_state *self_, boss_target *list, int count, boss_target **out);
+int  rs_ac_consider_area_spell(ai_state *self_, int spell, boss_target *list, int count);
+int  rs_ac_consider_power_leech(ai_state *self_, boss_target *list, int count, boss_target *cur);
+int  rs_ac_consider_death(ai_state *self_, boss_target *list, int count, boss_target *cur);
+int  rs_ac_consider_poison(ai_state *self_, boss_target *list, int count, boss_target *cur);
+int  rs_ac_consider_jade_beam(ai_state *self_, boss_target *list, int count, boss_target *cur);
+int  rs_ac_consider_life_drain(ai_state *self_, boss_target *list, int count, boss_target *cur);
+int  rs_ac_choose_offensive_spell(ai_state *self_, boss_target *list, int count, boss_target **out);
+void rs_ac_combat_cast_frame(ai_state *self_, Character *target);
+void rs_ac_alert_guards_of_target(ai_state *self_, Character *attacker);
+void rs_ac_mode_combat_frame(ai_state *self_);
 
 // One Rust call counter per function, in address order (the glue's names follow it), then the event counters.
 #define RS_AC_FUNCS 28

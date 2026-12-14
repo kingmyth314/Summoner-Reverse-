@@ -239,37 +239,37 @@ static ai_state_ac_cpp *cpp_ai(ai_state *s) { return RG_CPP_REF(ai_state_ac_cpp,
 
 // ---- --rust: every name forwards to the Rust --------------------------------------------------------------------------
 
-bool ai_state::within_attack_radius(float dist) { return rs_within_attack_radius(this, dist); }
-bool ai_state::approach_random_offset(Character *t) { return rs_approach_random_offset(this, t); }
-bool ai_state::approach_target_point(Character *t) { return rs_approach_target_point(this, t); }
-bool ai_state::approach_attack_slot(Character *t) { return rs_approach_attack_slot(this, t); }
-bool ai_state::combat_start_approach(Character *t, bool random_offset) { return rs_combat_start_approach(this, t, random_offset); }
-bool ai_state::combat_approach(Character *t) { return rs_combat_approach(this, t); }
-bool ai_state::combat_toggle_ready_stance() { return rs_combat_toggle_ready_stance(this); }
-int ai_state::chase_target_until_in_range(Character *t, float range) { return rs_chase_target_until_in_range(this, t, range); }
-void ai_state::combat_close_in(Character *t) { rs_combat_close_in(this, t); }
-bool ai_state::combat_face_target(Character *t) { return rs_combat_face_target(this, t); }
-void ai_state::combat_melee_attack(Character *t) { rs_combat_melee_attack(this, t); }
-void ai_state::combat_ranged_attack(Character *t) { rs_combat_ranged_attack(this, t); }
-void ai_state::combat_follow_and_strike(Character *t) { rs_combat_follow_and_strike(this, t); }
-void ai_state::combat_close_strike(Character *t) { rs_combat_close_strike(this, t); }
-float ai_score_support_targets(boss_target *list, int count, int heal, int cure) { return rs_ai_score_support_targets(list, count, heal, cure); }
-int ai_state::choose_support_spell(boss_target *list, int count, boss_target **out) { return rs_choose_support_spell(this, list, count, out); }
+bool ai_state::within_attack_radius(float dist) { return rs_ac_within_attack_radius(this, dist); }
+bool ai_state::approach_random_offset(Character *t) { return rs_ac_approach_random_offset(this, t); }
+bool ai_state::approach_target_point(Character *t) { return rs_ac_approach_target_point(this, t); }
+bool ai_state::approach_attack_slot(Character *t) { return rs_ac_approach_attack_slot(this, t); }
+bool ai_state::combat_start_approach(Character *t, bool random_offset) { return rs_ac_combat_start_approach(this, t, random_offset); }
+bool ai_state::combat_approach(Character *t) { return rs_ac_combat_approach(this, t); }
+bool ai_state::combat_toggle_ready_stance() { return rs_ac_combat_toggle_ready_stance(this); }
+int ai_state::chase_target_until_in_range(Character *t, float range) { return rs_ac_chase_target_until_in_range(this, t, range); }
+void ai_state::combat_close_in(Character *t) { rs_ac_combat_close_in(this, t); }
+bool ai_state::combat_face_target(Character *t) { return rs_ac_combat_face_target(this, t); }
+void ai_state::combat_melee_attack(Character *t) { rs_ac_combat_melee_attack(this, t); }
+void ai_state::combat_ranged_attack(Character *t) { rs_ac_combat_ranged_attack(this, t); }
+void ai_state::combat_follow_and_strike(Character *t) { rs_ac_combat_follow_and_strike(this, t); }
+void ai_state::combat_close_strike(Character *t) { rs_ac_combat_close_strike(this, t); }
+float ai_score_support_targets(boss_target *list, int count, int heal, int cure) { return rs_ac_ai_score_support_targets(list, count, heal, cure); }
+int ai_state::choose_support_spell(boss_target *list, int count, boss_target **out) { return rs_ac_choose_support_spell(this, list, count, out); }
 void ai_state::rate_spell_targets(int spell, boss_target *t, ai_spell_choice *out, int *count, float *total)
 {
-    rs_rate_spell_targets(this, spell, t, out, count, total);
+    rs_ac_rate_spell_targets(this, spell, t, out, count, total);
 }
-int ai_state::consider_blind_or_silence(boss_target *list, int count, boss_target **out) { return rs_consider_blind_or_silence(this, list, count, out); }
-int ai_state::consider_area_spell(int spell, boss_target *list, int count) { return rs_consider_area_spell(this, spell, list, count); }
-int ai_state::consider_power_leech(boss_target *list, int count, boss_target *cur) { return rs_consider_power_leech(this, list, count, cur); }
-int ai_state::consider_death(boss_target *list, int count, boss_target *cur) { return rs_consider_death(this, list, count, cur); }
-int ai_state::consider_poison(boss_target *list, int count, boss_target *cur) { return rs_consider_poison(this, list, count, cur); }
-int ai_state::consider_jade_beam(boss_target *list, int count, boss_target *cur) { return rs_consider_jade_beam(this, list, count, cur); }
-int ai_state::consider_life_drain(boss_target *list, int count, boss_target *cur) { return rs_consider_life_drain(this, list, count, cur); }
-int ai_state::choose_offensive_spell(boss_target *list, int count, boss_target **out) { return rs_choose_offensive_spell(this, list, count, out); }
-void ai_state::combat_cast_frame(Character *t) { rs_combat_cast_frame(this, t); }
-void ai_state::alert_guards_of_target(Character *attacker) { rs_alert_guards_of_target(this, attacker); }
-void ai_state::mode_combat_frame() { rs_mode_combat_frame(this); }
+int ai_state::consider_blind_or_silence(boss_target *list, int count, boss_target **out) { return rs_ac_consider_blind_or_silence(this, list, count, out); }
+int ai_state::consider_area_spell(int spell, boss_target *list, int count) { return rs_ac_consider_area_spell(this, spell, list, count); }
+int ai_state::consider_power_leech(boss_target *list, int count, boss_target *cur) { return rs_ac_consider_power_leech(this, list, count, cur); }
+int ai_state::consider_death(boss_target *list, int count, boss_target *cur) { return rs_ac_consider_death(this, list, count, cur); }
+int ai_state::consider_poison(boss_target *list, int count, boss_target *cur) { return rs_ac_consider_poison(this, list, count, cur); }
+int ai_state::consider_jade_beam(boss_target *list, int count, boss_target *cur) { return rs_ac_consider_jade_beam(this, list, count, cur); }
+int ai_state::consider_life_drain(boss_target *list, int count, boss_target *cur) { return rs_ac_consider_life_drain(this, list, count, cur); }
+int ai_state::choose_offensive_spell(boss_target *list, int count, boss_target **out) { return rs_ac_choose_offensive_spell(this, list, count, out); }
+void ai_state::combat_cast_frame(Character *t) { rs_ac_combat_cast_frame(this, t); }
+void ai_state::alert_guards_of_target(Character *attacker) { rs_ac_alert_guards_of_target(this, attacker); }
+void ai_state::mode_combat_frame() { rs_ac_mode_combat_frame(this); }
 
 #else // RUST_AI_COMBAT_CHECK
 
@@ -332,7 +332,7 @@ bool ai_state::within_attack_radius(float dist)
     rg_check c;
     ck_begin(&c, F_WITHIN_ATTACK_RADIUS);
     rg_snap_save(&snap);
-    bool r = rs_within_attack_radius(this, dist);
+    bool r = rs_ac_within_attack_radius(this, dist);
     ck_mid(&c);
     bool k = cpp_ai(this)->cpp_within_attack_radius(dist);
     rg_ck_i(&c, "result", r, k);
@@ -349,7 +349,7 @@ float ai_score_support_targets(boss_target *list, int count, int heal, int cure)
     if (count > 0)
         rg_snap_add(&snap, "list", list, sizeof *list * count);
     rg_snap_save(&snap);
-    float r = rs_ai_score_support_targets(list, count, heal, cure);
+    float r = rs_ac_ai_score_support_targets(list, count, heal, cure);
     ck_mid(&c);
     float k = cpp_ai_score_support_targets(list, count, heal, cure);
     rg_ck_f(&c, "result", r, k);
@@ -368,7 +368,7 @@ int ai_state::choose_support_spell(boss_target *list, int count, boss_target **o
     rg_snap_add(&snap, "*out", out, sizeof *out);
     rg_snap_rand(&snap);
     rg_snap_save(&snap);
-    int r = rs_choose_support_spell(this, list, count, out);
+    int r = rs_ac_choose_support_spell(this, list, count, out);
     ck_mid(&c);
     int k = cpp_ai(this)->cpp_choose_support_spell(list, count, out);
     rg_ck_i(&c, "result", r, k);
@@ -386,7 +386,7 @@ void ai_state::rate_spell_targets(int spell, boss_target *t, ai_spell_choice *ou
     rg_snap_add(&snap, "*count", count, sizeof *count);
     rg_snap_add(&snap, "*total", total, sizeof *total);
     rg_snap_save(&snap);
-    rs_rate_spell_targets(this, spell, t, out, count, total);
+    rs_ac_rate_spell_targets(this, spell, t, out, count, total);
     ck_mid(&c);
     cpp_ai(this)->cpp_rate_spell_targets(spell, t, out, count, total);
     ck_end(&c);
@@ -403,7 +403,7 @@ int ai_state::consider_blind_or_silence(boss_target *list, int count, boss_targe
     rg_snap_add(&snap, "*out", out, sizeof *out);
     rg_snap_rand(&snap);
     rg_snap_save(&snap);
-    int r = rs_consider_blind_or_silence(this, list, count, out);
+    int r = rs_ac_consider_blind_or_silence(this, list, count, out);
     ck_mid(&c);
     int k = cpp_ai(this)->cpp_consider_blind_or_silence(list, count, out);
     rg_ck_i(&c, "result", r, k);
@@ -419,7 +419,7 @@ int ai_state::consider_area_spell(int spell, boss_target *list, int count)
     ck_begin(&c, F_CONSIDER_AREA_SPELL);
     rg_snap_rand(&snap);
     rg_snap_save(&snap);
-    int r = rs_consider_area_spell(this, spell, list, count);
+    int r = rs_ac_consider_area_spell(this, spell, list, count);
     ck_mid(&c);
     int k = cpp_ai(this)->cpp_consider_area_spell(spell, list, count);
     rg_ck_i(&c, "result", r, k);
@@ -438,7 +438,7 @@ int ai_state::consider_area_spell(int spell, boss_target *list, int count)
             rg_snap_add(&snap, "list", list, sizeof *list * count);                                                    \
         rg_snap_rand(&snap);                                                                                           \
         rg_snap_save(&snap);                                                                                           \
-        int r = rs_##name(this, list, count, cur);                                                                     \
+        int r = rs_ac_##name(this, list, count, cur);                                                                     \
         ck_mid(&c);                                                                                                    \
         int k = cpp_ai(this)->cpp_##name(list, count, cur);                                                            \
         rg_ck_i(&c, "result", r, k);                                                                                   \
@@ -463,7 +463,7 @@ int ai_state::choose_offensive_spell(boss_target *list, int count, boss_target *
     rg_snap_add(&snap, "*out", out, sizeof *out);
     rg_snap_rand(&snap);
     rg_snap_save(&snap);
-    int r = rs_choose_offensive_spell(this, list, count, out);
+    int r = rs_ac_choose_offensive_spell(this, list, count, out);
     ck_mid(&c);
     int k = cpp_ai(this)->cpp_choose_offensive_spell(list, count, out);
     rg_ck_i(&c, "result", r, k);
