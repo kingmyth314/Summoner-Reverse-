@@ -62,7 +62,7 @@ const MUTANTS = [
   ["choose_offensive_spell", "if (fx_count_spells_1a_1d_4e() < 1)", "if (fx_count_spells_1a_1d_4e() < 2)"],
   ["combat_cast_frame", "if (elapsed > 7000) {", "if (elapsed > 6000) {"],
   ["alert_guards_of_target", "c->ai.add_attack(attacker, 2000);", "c->ai.add_attack(attacker, 2001);"],
-  ["mode_combat_frame", "timer.GetElapsedTime() > 2500", "timer.GetElapsedTime() > 2400"],
+  ["mode_combat_frame", "priority = 0;", "priority = 1;"],
 ];
 
 // The four one-line think hooks have no definition line of their own (their body is on it): their text is searched

@@ -77,3 +77,85 @@ their state in Sum.exe's `.data`/`.bss` (characters, AI states, the path-node po
 - Saves: 09-phoenix-rider, 04-undead-rider and 02-iron-golem (AI combat on both sides at once; the healer and the
   stance change come with the party's combat).
 - Not done in this round (the porting agent may not run the game).
+
+## The port
+
+Files: `src/rust/pathfinding/src/ai_combat.rs` (the Rust, 1,959 non-blank non-comment lines for 1,447 C++ code
+lines), `src/decomp/modern/rust_ai_combat.cpp` (the glue: shims `rs_cb_ac_*`, the forwards, check mode),
+`src/decomp/include/engine/rust/ai_combat_rust.h` (layout asserts, `ai_state_ac_cpp`, declarations), the rename
+windows in the unit, `tools/rust-ai_combat-difftest.mjs` with `src/rust/pathfinding/src/ai_combat/difftest.cpp` and
+`difftest_root.rs`. The shared helpers are used as they are (`rs_counters!`, `cvtt`, `sqrt_f64`, `fabsf`, `RG_MODULE`,
+`RG_NESTED`, `RG_TRACE_ONLY`, `RG_CPP_REF`, the snapshot with `rg_snap_rand`); no device of its own.
+
+The C++ unit changes only under `RUST_AI_COMBAT`: the 28 windows, the include, and combat_cast_frame's list (11
+records, zeroed; "Undefined behaviour" above). The shipped, fixed and plain x64 builds compile the same code.
+
+**Floats (Observed in the clang x64 assembly of the unit, 2026-12-14).**
+- Unrounded double compares: `dist < attack_range + 0.2f` (within_attack_radius), `attack_radius + 0.2f > dist`
+  (combat_approach). clang folds `(float)x >= 0.5f` and `len() > 0.1f` into double compares against the rounding
+  midpoints: the same results as rounding first, which the Rust does.
+- One double expression rounded once: approach_attack_slot's reach (`owner_r + target_r + attack_range - 0.2`) and
+  `ms` (`best * 0.3` with `minsd 2.5`, `* 1000`, `cvttsd2si`); rate_spell_targets' `score * weight - cost / ap * 5`
+  (the short AP converted straight to double, the division unrounded) and `weight += r * 5`; consider_poison's
+  `total += hp / (float)max` (the division in double); consider_life_drain's `total += 1 / (_unk690 + 1) * 0.5`; the
+  recovery scaling `(1 - (float)((float)rem / (double)(rec * 1000))) * r`; `50 - frac * 100`.
+- Single operations in f32: the vector operators (each component), `frac = hp / (float)max`, `dist *= 0.44444445f`,
+  `rating * 1.25` (exact as one rounding), the running totals.
+- The stance blend: `t` rounded to float, then the CRT's double `cos(t * pi)`, cast to float, `(c + 1) * 0.5` rounded.
+
+**Left in C++:** nothing with code. `init_empty_4bce70` / its entry 0x4bce60 have no source text; `cast_result_zero`
+(a static inline helper, D23002) is inside combat_approach in the Rust (`== 0`).
+
+## The function ledger (28 ported)
+
+Coverage classes: (a) reached by a scenario (reach.md, 2026-12-14; class (a) holds once the lead's plain-vs-`--rust`
+runs are identical), (b) difftest with a caught mutant (all 28), (c) unverified (none).
+
+| Function | Address | Ledger | Class |
+|---|---|---|---|
+| within_attack_radius | 0x4bce80 | check mode | (a) 113,050; (b) |
+| approach_random_offset | 0x4bcea0 | trace-only (path, set_mode, mp) | (a) 152; (b) |
+| approach_target_point | 0x4bcff0 | trace-only (path, attack points) | (a) 174; (b) |
+| approach_attack_slot | 0x4bd2a0 | trace-only (path nodes, claim) | (a) 3,310; (b) |
+| combat_start_approach | 0x4bd9c0 | trace-only (timer, set_mode) | (a) 3,462; (b) |
+| combat_approach | 0x4bda50 | trace-only (goals, set_mode, attack_range) | (a) 9,705; (b) |
+| combat_toggle_ready_stance | 0x4bdce0 | trace-only (play_move, flags, timer) | (a) 12,479; (b) |
+| chase_target_until_in_range | 0x4be0a0 | trace-only (path, claim) | (b) only (never reached: Luminar) |
+| combat_close_in | 0x4be280 | trace-only (set_mode, follow_path) | (a) 21,695; (b) |
+| combat_face_target | 0x4be470 | trace-only (turn_towards, approaches) | (a) 100,026; (b) |
+| combat_melee_attack | 0x4be5f0 | trace-only (combat update, claims, guards) | (a) 92,450; (b) |
+| combat_ranged_attack | 0x4be760 | trace-only (combat update) | (a) 7,620; (b) |
+| combat_follow_and_strike | 0x4be840 | trace-only (follow_path, combat update) | (b) only (never reached) |
+| combat_close_strike | 0x4be8a0 | trace-only (go_idle, add_attack) | (b) only (never reached) |
+| ai_score_support_targets | 0x4be940 | check mode (the list) | (a) 1,029; (b) |
+| choose_support_spell | 0x4bea80 | check mode (list, *out, rand) | (a) 1,029; (b) |
+| rate_spell_targets | 0x4beba0 | check mode (the choice, count, total) | (a) 485; (b) |
+| consider_blind_or_silence | 0x4bee40 | check mode (list, *out, rand) | (a) 80; (b) |
+| consider_area_spell | 0x4befe0 | check mode (rand) | (a) 143; (b) |
+| consider_power_leech | 0x4bf0c0 | check mode (list, rand) | (a) 71; (b) |
+| consider_death | 0x4bf1d0 | check mode (list, rand) | (a) 71; (b) |
+| consider_poison | 0x4bf320 | check mode (list, rand) | (b) only (never reached) |
+| consider_jade_beam | 0x4bf460 | check mode (list, rand) | (b) only (never reached) |
+| consider_life_drain | 0x4bf5a0 | check mode (list, rand) | (b) only (never reached) |
+| choose_offensive_spell | 0x4bf700 | check mode (list + the appended record, *out, rand) | (a) 80; (b) |
+| combat_cast_frame | 0x4bfaa0 | trace-only (goals, process_goals, approach) | (a) 6,662; (b) |
+| alert_guards_of_target | 0x4bfed0 | trace-only (retaliate, add_attack) | (a) 90,849; (b) |
+| mode_combat_frame | 0x4bff60 | trace-only (everything above, boss_ai_frame) | (a) 198,179; (b) |
+
+Totals: 28 ported, 12 check mode, 16 trace-only; (a) 22 (pending the lead's runs), (b) 28, of them 6 class (b) only;
+(c) none. No hot function needs sampling: the most called compared one, within_attack_radius (113,050 calls over 49
+runs), writes nothing and snapshots nothing.
+
+**Check mode and nested modules.** The compared functions call only getters and frand (list in the glue's header
+comment); none calls into another round-3 module's writing code, so other modules' calls nested inside these snapshots
+cannot write anything uncovered. The trace-only functions call ai.cpp, ai_move, ai_think and boss_ai by their C
+names; those modules decide their own check mode. choose_support_spell is also called by ai_groups (the snapshot
+covers the caller's `count` records).
+
+## Tests (Observed, 2026-12-14)
+
+| Test | Result |
+|---|---|
+| `cargo test --release` (src/rust/pathfinding) | 61 passed (4 new: mid slots, claim ms, recovery scale, spell score) |
+| `node tools/rust-ai_combat-difftest.mjs --cases 280000` | 0 differences, 10,000 calls of each of the 28 functions |
+| `node tools/rust-ai_combat-difftest.mjs --mutate all` (20,000 cases each) | 28 of 28 caught (1 to 715 differences in about 714 calls of the mutated function); mode_combat_frame's first mutant (the AIS_22 2.5 s test) was not caught, replaced by `priority = 0` (caught, 8 in 3,571 at 100,000 cases) |
