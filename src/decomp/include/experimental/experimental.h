@@ -73,6 +73,31 @@ void rust_matrix_level_loaded();
 void rust_khosani_lab_frame();
 void rust_khosani_lab_level_loaded();
 #endif
+#ifdef RUST_LOCALIZE
+// modern/rust_localize.cpp (Rust port round 2, vsdk/unnamed_localize_0x503f60.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_localize_frame();
+void rust_localize_level_loaded();
+#endif
+#ifdef RUST_PARTY_INVENTORY
+// modern/rust_party_inventory.cpp (Rust port round 2, game/unnamed_party_inventory_0x46b460.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_party_inventory_frame();
+void rust_party_inventory_level_loaded();
+#endif
+#ifdef RUST_AI_THINK
+// modern/rust_ai_think.cpp (Rust port round 2, game/unnamed_ai_think_0x4b5140.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_ai_think_frame();
+void rust_ai_think_level_loaded();
+#endif
+#ifdef RUST_GAMETARGET
+// modern/rust_gametarget.cpp (Rust port round 2, game/gametarget.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_gametarget_frame();
+void rust_gametarget_level_loaded();
+#endif
+#ifdef RUST_PHOENIX
+// modern/rust_phoenix.cpp (Rust port round 2, game/unnamed_phoenix_0x497ac0.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_phoenix_frame();
+void rust_phoenix_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

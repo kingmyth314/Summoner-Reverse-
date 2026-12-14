@@ -32,6 +32,17 @@ pub mod camera;
 pub mod matrix;
 #[cfg(feature = "search")]
 pub mod khosani_lab;
+// Round 2 of the parallel port (2026-12-13).
+#[cfg(feature = "search")]
+pub mod localize;
+#[cfg(feature = "search")]
+pub mod party_inventory;
+#[cfg(feature = "search")]
+pub mod ai_think;
+#[cfg(feature = "search")]
+pub mod gametarget;
+#[cfg(feature = "search")]
+pub mod phoenix;
 
 #[cfg(not(test))]
 #[panic_handler]

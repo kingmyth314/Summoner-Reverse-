@@ -146,3 +146,19 @@ pub unsafe extern "C" fn rs_xx_pick(_c: *mut u8) -> i32 {
     xx_state
 }
 ```
+
+## Round 2 (2026-12-13, night)
+
+Slots created by the lead in the prep commit (link-build `RUST_MODULES`, `experimental.h`, `exp_hooks.cpp`, `lib.rs`,
+empty `modern/rust_<m>.cpp` and `src/rust/pathfinding/src/<m>.rs`). Rules new in this round (advisor, 2026-12-13):
+the shared helpers above; scenario reach measured on the C++ build before porting (`reach.md`, written by the game
+agent); every ported function ends in class (a), (b) or (c) of `coverage.md`; step 4 of the pre-port check done or
+struck in the module's notes with the reason; each agent works in its own scratch subfolder.
+
+| Module | Unit | Code lines | unsure / likely | Note |
+|---|---|---|---|---|
+| localize | vsdk/unnamed_localize_0x503f60.cpp | 535 | 1 / 1 | **Rust owns the data**: pools, tables and buffers are Rust statics; no C++ definition in the `--rust` exe |
+| party_inventory | game/unnamed_party_inventory_0x46b460.cpp | 623 | 1 / 0 | |
+| ai_think | game/unnamed_ai_think_0x4b5140.cpp | 959 | 4 / 4 | |
+| gametarget | game/gametarget.cpp | 976 | 3 / 3 | |
+| phoenix | game/unnamed_phoenix_0x497ac0.cpp | 1,024 | 2 / 4 | |

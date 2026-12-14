@@ -64,7 +64,7 @@ if (x64 && !useClang) { console.error("--arch x64 needs --compiler clang"); proc
 const rustCheck = flag("--rust-check"), rust = rustCheck || flag("--rust");
 if (rust && !x64) { console.error("--rust / --rust-check need --compiler clang --arch x64 (the Rust port is 64-bit only)"); process.exit(2); }
 // Round 1 of the parallel port (2026-12-13): one define pair per module slot; each module's files are its own.
-const RUST_MODULES = ["PFGEOM", "PATHFINDING", "COMBAT", "GHOST_RIDER", "CAMERA", "MATRIX", "KHOSANI_LAB"];
+const RUST_MODULES = ["PFGEOM", "PATHFINDING", "COMBAT", "GHOST_RIDER", "CAMERA", "MATRIX", "KHOSANI_LAB", "LOCALIZE", "PARTY_INVENTORY", "AI_THINK", "GAMETARGET", "PHOENIX"];  // round 2: 2026-12-13
 if (rust) defines.push(...RUST_MODULES.map((m) => "RUST_" + m), ...(rustCheck ? RUST_MODULES.map((m) => "RUST_" + m + "_CHECK") : []));
 const rustSuffix = rustCheck ? "-rustcheck" : rust ? "-rust" : "";
 // VULKAN_SDK: see the in-source host below (the Vulkan back end, L4).

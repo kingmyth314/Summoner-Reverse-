@@ -53,6 +53,21 @@ void exp_frame_end()
 #ifdef RUST_KHOSANI_LAB
     rust_khosani_lab_frame();
 #endif
+#ifdef RUST_LOCALIZE
+    rust_localize_frame();
+#endif
+#ifdef RUST_PARTY_INVENTORY
+    rust_party_inventory_frame();
+#endif
+#ifdef RUST_AI_THINK
+    rust_ai_think_frame();
+#endif
+#ifdef RUST_GAMETARGET
+    rust_gametarget_frame();
+#endif
+#ifdef RUST_PHOENIX
+    rust_phoenix_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -79,6 +94,21 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_KHOSANI_LAB
     rust_khosani_lab_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_LOCALIZE
+    rust_localize_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_PARTY_INVENTORY
+    rust_party_inventory_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI_THINK
+    rust_ai_think_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_GAMETARGET
+    rust_gametarget_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_PHOENIX
+    rust_phoenix_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);
