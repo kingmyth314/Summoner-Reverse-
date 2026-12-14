@@ -22,6 +22,10 @@
 #include "vsdk/os/memory.h"
 #include "vsdk/os/profile.h"
 #include "vsdk/bmpman/bmpman.h"
+#ifdef RUST_CHARACTER_INSTANCE
+// The Rust port, round 3: the reference class of the rename windows below (character_instance_ci_cpp).
+#include "engine/rust/character_instance_rust.h"
+#endif
 
 #define CHARACTER_INSTANCE_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\ca\\character_instance.cpp"
 #define TICKS_TO_SECONDS(t) ((t) * (1.0f / CI_TICKS_PER_FRAME) * (1.0f / CI_FRAMES_PER_SEC))
@@ -50,6 +54,10 @@ vector3 ci_vertex_buf_b[3000];        // 0x2719b70
 bool High_lod;                        // 0x2722810
 // 0x2722818: the "" passed to mem_report_line by report_memory (an all-zero literal in .bss).
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define free_buffers cpp_free_buffers
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x519510  Confidence: exact (the argument is pushed by the destructor and never read).
 void character_instance::free_buffers(int unused)
 {
@@ -70,7 +78,15 @@ void character_instance::free_buffers(int unused)
         skin_matrices = NULL;
     }
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef free_buffers
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define alloc_buffers cpp_alloc_buffers
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x519570  Confidence: exact (memset of the new arrays; the time/weight arrays are always 100 long; the
 // times indexed through the member, no guard around the loop: D11700).
 // Only for a character with anims. The times start at each skeleton's first tick.
@@ -92,6 +108,10 @@ void character_instance::alloc_buffers()
             times[i] = ch->skeletons[i]->start;
     }
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef alloc_buffers
+#undef character_instance
+#endif
 
 // 0x5196b0  Confidence: exact.
 // For the static ui_character_instance (init_character_instance_5bd820); everything zero.
@@ -138,6 +158,10 @@ character_instance::~character_instance()
         free_buffers(1);
 }
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define reset_anims cpp_reset_anims
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x519850  Confidence: exact.
 // clear_weights clears 100 bytes, i.e. the first 25 weights only (memset size in bytes).
 void character_instance::reset_anims(bool clear_weights)
@@ -155,21 +179,44 @@ void character_instance::reset_anims(bool clear_weights)
         }
     }
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef reset_anims
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define rewind_anim cpp_rewind_anim
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x5198a0  Confidence: exact.
 void character_instance::rewind_anim(int anim)
 {
     weights[anim] = 0.0f;
     times[anim] = character->skeletons[anim]->start;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef rewind_anim
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define blend_bone_keys cpp_blend_bone_keys
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x5198d0  Confidence: exact (the compound float operands; the temporaries of the vector expressions).
 // Blends the keys of count anims into out: one key is used as is, two are slerped by the second weight,
 // more are folded in one at a time with weight w / (sum so far). A zero m[0][0] is replaced by 1e-6.
 void character_instance::blend_bone_keys(matrix43 *out, quaternion *rots, vector3 *positions,
                                          float *weights, int count)
 {
+#ifndef RUST_CHARACTER_INSTANCE
     quaternion result;
+#else
+    // Round 3 of the Rust port, character_instance (src/rust/notes/character_instance.md): with no nonzero weight
+    // (count 0, which build_bone_matrices passes for a bone no active anim moves) the original sets the bone from an
+    // uninitialised quaternion. The Rust builds start it at the identity on both sides; the Rust counts the case.
+    quaternion result(0.0f, 0.0f, 0.0f, 1.0f);
+#endif
     quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
     vector3 p(0.0f, 0.0f, 0.0f);
     float total = 0.0f;
@@ -202,7 +249,15 @@ void character_instance::blend_bone_keys(matrix43 *out, quaternion *rots, vector
     if (out->m[0][0] == 0.0f)
         out->m[0][0] = 0.000001f;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef blend_bone_keys
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define build_bone_matrices cpp_build_bone_matrices
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x519ac0  Confidence: unsure (control flow and calls follow the binary; local layout and the float
 // expressions are guesses; recursive, about 8.6 KB of locals).
 // Model-space matrix of one bone, cached per frame: blends the bone's keys of the active anims
@@ -273,7 +328,14 @@ matrix43 character_instance::build_bone_matrices(int bone, int count, ubyte *ani
     }
     if (total <= 0.0f) {
         total = 1.0f;
+#ifndef RUST_CHARACTER_INSTANCE
         blend[action_anim] = 1.0f;
+#else
+        // Round 3 of the Rust port: with no action anim (-1) the original writes below the array (the stack). The
+        // Rust builds skip an index outside the array on both sides; the Rust counts it.
+        if (action_anim >= 0 && action_anim < CI_MAX_BLEND)
+            blend[action_anim] = 1.0f;
+#endif
     }
 
     float inv = 1.0f / total;
@@ -322,7 +384,14 @@ matrix43 character_instance::build_bone_matrices(int bone, int count, ubyte *ani
     bone_cache[bone].frame = frame;
     return bone_cache[bone].m;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef build_bone_matrices
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define skeleton_get_bone_blend_weight cpp_skeleton_get_bone_blend_weight
+#endif
 // 0x51a130  Confidence: exact (min(f, w) written as the binary's "f > w" test; `time` made relative in
 // place, D11700).
 // Weight 0..10 of an anim on one bone at a time: the bone's weight byte (10 for an action anim with a
@@ -349,7 +418,14 @@ float skeleton_get_bone_blend_weight(skeleton *s, int bone, int time)
         return (float)w;
     return f;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef skeleton_get_bone_blend_weight
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define advance_anim_time cpp_advance_anim_time
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51a1e0  Confidence: exact.
 void character_instance::advance_anim_time(int anim, int dt)
 {
@@ -362,7 +438,15 @@ void character_instance::advance_anim_time(int anim, int dt)
     }
     times[anim] += (int)(dt * scale);
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef advance_anim_time
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define increment_tick cpp_increment_tick
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51a230  Confidence: unsure (three loops as in the binary; the two float sums live in x87 registers
 // across the first loop, and the order of the operands of += is a guess).
 // Advances all anims by dt ticks. The state anims share phase: it advances by the weighted mean of
@@ -480,7 +564,15 @@ void character_instance::increment_tick(int dt)
             times[i] = s->start;
     }
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef increment_tick
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_active_anims cpp_get_active_anims
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51a6a0  Confidence: exact.
 // Indices of the first 8 anims with a nonzero weight.
 int character_instance::get_active_anims(character_instance *ci, ubyte *out)
@@ -498,7 +590,15 @@ int character_instance::get_active_anims(character_instance *ci, ubyte *out)
     }
     return n;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_active_anims
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define setup_matrices cpp_setup_matrices
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51a6f0  Confidence: exact.
 // Fills the bone cache (the results are dropped).
 void character_instance::setup_matrices()
@@ -510,7 +610,15 @@ void character_instance::setup_matrices()
     for (int i = 0; i < num_bones; i++)
         build_bone_matrices(i, count, anims);
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef setup_matrices
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define setup_matrices_b cpp_setup_matrices_b
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51a780  Confidence: exact.
 // Skinning matrices for rendering: bind * bone for every bone. Nothing when culled.
 void character_instance::setup_matrices_b()
@@ -526,17 +634,41 @@ void character_instance::setup_matrices_b()
     for (int i = 0; i < num_bones; i++)
         skin_matrices[i] = bones[i].bind * build_bone_matrices(i, count, anims);
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef setup_matrices_b
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define ca_noop_1arg cpp_ca_noop_1arg
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51a870  Confidence: exact (empty; called by process with the frame time).
 void character_instance::ca_noop_1arg(float frametime)
 {
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef ca_noop_1arg
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define ca_noop_2arg cpp_ca_noop_2arg
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51a880  Confidence: exact (empty; called from luminar_beam_hit).
 void character_instance::ca_noop_2arg(int a, int b)
 {
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef ca_noop_2arg
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define process cpp_process
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51a890  Confidence: exact (the culled store is a compare and two stores in the binary).
 // One frame: LOD (0 with the high_lod console command), frame counter 0..100, anims advanced by the
 // frame time in ticks (frametime * 30 * 160).
@@ -556,7 +688,14 @@ void character_instance::process(float frametime, bool is_culled, int new_lod)
         culled = true;
     ca_noop_1arg(frametime);
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef process
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51a950  Confidence: exact (VC6 byte match, match23; was likely; two different 0.1f constants: 0x5819a8 here, 0x580214 in
 // build_bone_matrices; see NOTES).
 // Weighted root velocity of the anims; the held anim counts only until its end. While an action anim
@@ -587,7 +726,14 @@ const vector3 &character_instance::get_root_velocity()
         root_velocity *= 1.0f / total;
     return root_velocity;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_motion_delta cpp_get_motion_delta
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51aab0  Confidence: exact.
 // Movement of the root since the last frame plus the root velocity over dt; root_offset is the negated
 // current root position. If the sum is not a valid vector it is computed again the same way.
@@ -605,13 +751,29 @@ vector3 character_instance::get_motion_delta(float dt)
     }
     return delta;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_motion_delta
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_root_offset cpp_get_root_offset
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51abb0  Confidence: exact.
 vector3 character_instance::get_root_offset(float unused)
 {
     return root_offset;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_root_offset
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define sum_root_velocity cpp_sum_root_velocity
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51abd0  Confidence: exact (D16502: the NULL test reads character->skeletons[i]; the skeleton local starts after it).
 // Weight-sum of the state anims' root velocities (the held anim only until its end). A NULL skeleton is a
 // fatal error, line 1435.
@@ -632,7 +794,15 @@ vector3 character_instance::sum_root_velocity()
     }
     return root_velocity;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef sum_root_velocity
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define take_turn_delta cpp_take_turn_delta
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51acb0  Confidence: exact (the matrix local is constructed and not used).
 // The turn accumulated since the last call, as a quaternion (0, 0, 0, delta), then cleared.
 quaternion character_instance::take_turn_delta(float unused)
@@ -644,7 +814,15 @@ quaternion character_instance::take_turn_delta(float unused)
     quaternion q(0.0f, 0.0f, 0.0f, d);
     return q;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef take_turn_delta
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_tag_pos cpp_get_tag_pos
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51ad00  Confidence: exact.
 // Position of a bone's tag point (bone matrix times the bone's tag offset) and its tag value; zero for a
 // bone out of range.
@@ -659,14 +837,30 @@ void character_instance::get_tag_pos(vector3 *out, int *value, int bone)
     *out = m.transform(character->mesh->skin->bones[bone].tag_offset);
     *value = character->mesh->skin->bones[bone].tag_value;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_tag_pos
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_bounding_sphere cpp_get_bounding_sphere
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51adc0  Confidence: exact.
 void character_instance::get_bounding_sphere(vector3 *center, float *radius)
 {
     *center = character->mesh->vim->center;
     *radius = character->mesh->vim->radius;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_bounding_sphere
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_bone_bind_inverse cpp_get_bone_bind_inverse
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51ae00  Confidence: exact (no caller found; the inverse is computed into a temporary and dropped).
 void character_instance::get_bone_bind_inverse(int unused1, int unused2, vector3 *out_pos, matrix43 *m,
                                                int bone)
@@ -675,17 +869,37 @@ void character_instance::get_bone_bind_inverse(int unused1, int unused2, vector3
     *m = bone_cache[bone].m;
     m->inverse();
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_bone_bind_inverse
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define ca_system_init_stub cpp_ca_system_init_stub
+#endif
 // 0x51ae70  Confidence: exact.
 void ca_system_init_stub()
 {
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef ca_system_init_stub
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define ca_system_close_stub cpp_ca_system_close_stub
+#endif
 // 0x51ae80  Confidence: exact.
 void ca_system_close_stub()
 {
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef ca_system_close_stub
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define set_state_weight cpp_set_state_weight
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51ae90  Confidence: exact.
 // Only for state anims: a positive weight makes the anim the dominant state.
 void character_instance::set_state_weight(int anim, float weight)
@@ -699,7 +913,15 @@ void character_instance::set_state_weight(int anim, float weight)
             state_anim = -1;
     }
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef set_state_weight
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define start_anim cpp_start_anim
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51aee0  Confidence: exact (VC6 byte match, match23; was likely).
 // Starts an anim from its first tick. A speed other than 1 is written into every free speed slot (there
 // is no break in the loop).
@@ -729,7 +951,15 @@ void character_instance::start_anim(int anim, float weight, bool held, float spe
         }
     }
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef start_anim
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define set_anim_speed cpp_set_anim_speed
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51af70  Confidence: exact.
 // Only while the anim still has time left: updates its slot or takes the first free one.
 void character_instance::set_anim_speed(int anim, float scale)
@@ -750,7 +980,15 @@ void character_instance::set_anim_speed(int anim, float scale)
         }
     }
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef set_anim_speed
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_set_time cpp_get_set_time
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51afe0  Confidence: exact.
 // Reads or writes the state phase (the boss riders copy it from the mount).
 void character_instance::get_set_time(float *value, bool set)
@@ -760,7 +998,15 @@ void character_instance::get_set_time(float *value, bool set)
     else
         *value = phase;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_set_time
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_anim_time_left cpp_get_anim_time_left
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b000  Confidence: exact.
 float character_instance::get_anim_time_left(int anim)
 {
@@ -773,7 +1019,15 @@ float character_instance::get_anim_time_left(int anim)
     float t = imax(0, left) * (1.0f / CI_TICKS_PER_FRAME);
     return t * (1.0f / CI_FRAMES_PER_SEC);
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_anim_time_left
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_anim_elapsed cpp_get_anim_elapsed
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b070  Confidence: exact (the result is in frames: seconds times 30).
 float character_instance::get_anim_elapsed(int anim)
 {
@@ -783,7 +1037,15 @@ float character_instance::get_anim_elapsed(int anim)
     float secs = t * (1.0f / CI_FRAMES_PER_SEC);
     return secs * 30.0f;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_anim_elapsed
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_anim_length cpp_get_anim_length
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b0c0  Confidence: exact.
 float character_instance::get_anim_length(int anim)
 {
@@ -792,7 +1054,15 @@ float character_instance::get_anim_length(int anim)
     float t = imax(0, len) * (1.0f / CI_TICKS_PER_FRAME);
     return t * (1.0f / CI_FRAMES_PER_SEC);
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_anim_length
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define clear_state_anims cpp_clear_state_anims
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b100  Confidence: exact.
 void character_instance::clear_state_anims()
 {
@@ -804,7 +1074,15 @@ void character_instance::clear_state_anims()
     }
     state_anim = -1;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef clear_state_anims
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define clear_action_anims cpp_clear_action_anims
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b140  Confidence: exact (store order of the three resets).
 void character_instance::clear_action_anims()
 {
@@ -820,7 +1098,15 @@ void character_instance::clear_action_anims()
     motion_cur = vector3(0.0f, 0.0f, 0.0f);
     motion_prev = motion_cur;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef clear_action_anims
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define stop_anim cpp_stop_anim
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b1c0  Confidence: exact.
 void character_instance::stop_anim(int anim)
 {
@@ -828,7 +1114,15 @@ void character_instance::stop_anim(int anim)
     if (anim == action_anim)
         action_anim = -1;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef stop_anim
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_anim_root_velocity cpp_get_anim_root_velocity
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b1e0  Confidence: exact (the zero is overwritten at once: there is no else).
 void character_instance::get_anim_root_velocity(int anim, vector3 *out)
 {
@@ -836,7 +1130,15 @@ void character_instance::get_anim_root_velocity(int anim, vector3 *out)
         *out = vector3(0.0f, 0.0f, 0.0f);
     *out = character->skeletons[anim]->get_root_velocity();
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_anim_root_velocity
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_anim_root_speed cpp_get_anim_root_speed
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b250  Confidence: exact.
 float character_instance::get_anim_root_speed(int anim)
 {
@@ -844,7 +1146,15 @@ float character_instance::get_anim_root_speed(int anim)
         return 0.0f;
     return character->skeletons[anim]->get_root_velocity().len();
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_anim_root_speed
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define anim_trigger_hit cpp_anim_trigger_hit
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b290  Confidence: exact (strcmp is the inline intrinsic).
 // True once per latched trigger of trigger_anim with that name (the latch is cleared).
 bool character_instance::anim_trigger_hit(const char *name)
@@ -864,7 +1174,15 @@ bool character_instance::anim_trigger_hit(const char *name)
     }
     return false;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef anim_trigger_hit
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define page_in_textures cpp_page_in_textures
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b330  Confidence: exact.
 void character_instance::page_in_textures()
 {
@@ -873,19 +1191,43 @@ void character_instance::page_in_textures()
         progress_update(0);
     }
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef page_in_textures
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define ca_stub_ret30_51b380 cpp_ca_stub_ret30_51b380
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b380  Confidence: exact (ret 0x30 and no reference: an empty member taking 48 bytes of arguments,
 // written as a matrix43 by value).
 void character_instance::ca_stub_ret30_51b380(matrix43 m)
 {
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef ca_stub_ret30_51b380
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define set_pos cpp_set_pos
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b390  Confidence: exact (sum.symbols set_pos, formerly get_pos: it assigns pos = *v; no caller).
 void character_instance::set_pos(const vector3 *v)
 {
     pos = *v;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef set_pos
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define compute_bone_matrix cpp_compute_bone_matrix
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b3b0  Confidence: exact.
 matrix43 character_instance::compute_bone_matrix(int bone)
 {
@@ -893,7 +1235,15 @@ matrix43 character_instance::compute_bone_matrix(int bone)
     int count = get_active_anims(this, anims);
     return build_bone_matrices(bone, count, anims);
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef compute_bone_matrix
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_bone_world_transform cpp_get_bone_world_transform
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b3f0  Confidence: exact.
 // World transform of a bone for an instance placed at inst_pos with orientation inst_orient.
 void character_instance::get_bone_world_transform(int bone, matrix *inst_orient, vector3 *inst_pos,
@@ -906,7 +1256,15 @@ void character_instance::get_bone_world_transform(int bone, matrix *inst_orient,
     out_pos->unrotate(*inst_orient);
     *out_pos += *inst_pos;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_bone_world_transform
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define get_bone_transform cpp_get_bone_transform
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b460  Confidence: exact. Parameter order (out_pos, out_orient, bone): the bone is read from
 // [esp+0xc], the rotation output from [esp+8], the position from [esp+4] (DECISIONS.md D302).
 void character_instance::get_bone_transform(vector3 *out_pos, matrix *out_orient, int bone)
@@ -915,7 +1273,15 @@ void character_instance::get_bone_transform(vector3 *out_pos, matrix *out_orient
     m.get_rotation(out_orient);
     m.get_position(out_pos);
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef get_bone_transform
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define report_memory cpp_report_memory
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b4a0  Confidence: exact (the three verbose lines never print: mem_report_verbose is always 0).
 // Memory report: times and weights (4 bytes per anim each) and the bone cache (0x34 per bone). The
 // label "cur tiume" is spelled so in the binary.
@@ -942,7 +1308,14 @@ int character_instance::report_memory()
     mem_report_unindent();
     return total;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef report_memory
+#undef character_instance
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define ca_system_init cpp_ca_system_init
+#endif
 // 0x51b560  Confidence: exact (the last call is a tail jump).
 void ca_system_init(int arg)
 {
@@ -950,7 +1323,13 @@ void ca_system_init(int arg)
     ca_init(arg);
     ca_init_globals_2ee4598();
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef ca_system_init
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define ca_system_close cpp_ca_system_close
+#endif
 // 0x51b580  Confidence: exact.
 void ca_system_close()
 {
@@ -958,7 +1337,14 @@ void ca_system_close()
     ca_close();
     ca_close_globals_544a40();
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef ca_system_close
+#endif
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define set_tint cpp_set_tint
+#define character_instance character_instance_ci_cpp
+#endif
 // 0x51b590  Confidence: exact.
 void character_instance::set_tint(ubyte r, ubyte g, ubyte b)
 {
@@ -966,6 +1352,10 @@ void character_instance::set_tint(ubyte r, ubyte g, ubyte b)
     tint_g = g;
     tint_b = b;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef set_tint
+#undef character_instance
+#endif
 
 // 0x51b5f0  Confidence: exact. Expansion of the console's bool command macro (as player.cpp).
 void cmd_high_lod()
@@ -999,9 +1389,15 @@ void cmd_high_lod()
 // result. Confidence: exact.
 // 0x51b730 quaternion copy constructor (quaternion__assign_b).
 
+#ifdef RUST_CHARACTER_INSTANCE
+#define imax cpp_imax
+#endif
 // 0x51b750  Confidence: exact. imax, the last of these copies; defined here out of line (not inline in
 // vector.h) so that its callers keep their calls under /Ob1, as imin in bmpman.cpp (D5606).
 int imax(int a, int b)
 {
     return a > b ? a : b;
 }
+#ifdef RUST_CHARACTER_INSTANCE
+#undef imax
+#endif
