@@ -219,7 +219,7 @@ does), and the pfgeom globals (`seg2d_*`, `pf_cur_*`, `pf_grid_cell_*`) defined.
 
 ## Times
 
-Start 20:40, end 21:23 (2026-12-13), about 50 minutes: survey and baseline difftests about 12 minutes, the helpers
+Start 20:40, end 21:23 (2026-12-13), about 45 minutes: survey and baseline difftests about 12 minutes, the helpers
 and the refit about 15, the camera stack-layout chase about 12, builds, sweep, checks, notes and the review fixes the
 rest. Full x64
 builds took 2 to 2.5 minutes each (another agent shared the machine).
