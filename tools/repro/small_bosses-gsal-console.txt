@@ -1,0 +1,40 @@
+# testsaves/08-giant-salamanka.sav (the Khosani laboratory), 2026-12-14, for the Rust round-3 module small_bosses
+# (src/rust/notes/small_bosses.md): the Giant Salamanka's two console commands, never reached by the round-3 reach
+# runs (cmd_gs_stage, cmd_gsal_combat), bound to keys with the #ini lines below and sent with postkey. The opening is
+# khosani-lab.txt's (three clicks walk Joseph down the ledge to $salstart; the intro about frames 1,050-2,800); then
+# gsal_combat at 3,000 and forced stages 2 (3,600), 3 (5,400) and 1 (7,200) through giant_salamanka_check_stage's
+# forced branch (giant_salamanka_place_boss2 / 3 / 1 with their navpoints), and a bad stage (gs_stage 5, refused) at
+# 8,400. Not run by this agent (no game runs in the porting round); written from khosani-lab.txt and the code
+# (Inferred). Developer commands, not player input: an equivalence test only. 9,600 frames = 160 s.
+#ini ConsoleKeys Numpad1=gsal_combat
+#ini ConsoleKeys Numpad2=gs_stage 2
+#ini ConsoleKeys Numpad3=gs_stage 3
+#ini ConsoleKeys Numpad4=gs_stage 1
+#ini ConsoleKeys Numpad5=gs_stage 5
+atframe 600
+click 470 480
+atframe 800
+click 470 480
+atframe 1000
+click 250 430
+atframe 1200
+flag salstart
+atframe 3000
+postkey Numpad1
+atframe 3300
+party
+atframe 3600
+postkey Numpad2
+atframe 4800
+party
+atframe 5400
+postkey Numpad3
+atframe 6600
+party
+atframe 7200
+postkey Numpad4
+atframe 8400
+postkey Numpad5
+atframe 9000
+party
+atframe 9600
