@@ -1,0 +1,17 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), 2026-12-13, for the Rust round 2, module localize
+# (src/rust/notes/localize.md): three level changes inside one run (exitto, as a level exit does), so
+# localize_level_init (clear_level, both load_level_table passes, add_if_missing for the party, the summons and
+# "Farewell.") runs on three tables after the start-up load, and the level pool is reset and refilled twice while the
+# characters' names (localize_script_name) are looked up between them. Not run by the module's agent (no game runs in
+# round 2): written for the lead. With SUMMONER_LOCALIZE_DUMP=<file> set, each build appends its slots and tables at
+# the start and at each level change (modern/rust_localize.cpp). 4,200 frames = 70 s.
+atframe 600
+exitto lenele1aa lenele1aa 1
+atframe 1800
+party
+exitto lenele1b lenele1b 1
+atframe 3000
+party
+exitto lenele1aa lenele1aa 1
+atframe 4200
+party
