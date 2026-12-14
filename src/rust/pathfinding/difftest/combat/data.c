@@ -8,7 +8,8 @@ _Alignas(16) unsigned char materials[20 * 64];         /* material materials[MAX
 _Alignas(16) unsigned char spells[168 * 128];          /* spell_info spells[MAX_SPELLS] */
 _Alignas(16) unsigned char skill_table[72 * 0x60];     /* skill_info skill_table[MAX_SKILLS] */
 _Alignas(16) unsigned char Summoner_options[4096];     /* SummonerOptions Summoner_options */
-char *localize_strings[4096];
+/* localize_strings: since round 2 (2026-12-13) defined by the Rust library (module localize, 1000 slots); the test
+ * writes slots 215-217 only. */
 char string_buffer[8192];
 void *cur_character;
 void *mp_local_player;
