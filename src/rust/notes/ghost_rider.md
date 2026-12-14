@@ -183,3 +183,32 @@ equals the plain one.
    commands, `ghost_script_hook` from the boss script hook. A `NOT CALLED` line lists the rest.
 4. The check build's own state trace is comparable with the plain build's (nothing in it changes the game: the
    compared functions draw no random numbers and their state is restored before the C++ runs).
+
+## Stage 3 after Ghost-Dismount: the original does the same (round 2 side job, 2026-12-13)
+
+**Question** (from coverage.md, scenario RS): after the Ghost-Dismount cutscene the rider stayed at stage 2 down to
+`npchp 0.25`, because `ghost_set_foot_anims` forces `ghost_target_stage = 2`. Is that the original's behaviour or a
+decompilation error?
+
+**Answer: the original does the same** (Observed in Sum.exe's code; not run in the original game).
+- The four functions involved byte-match in `src/decomp/vc6-matches.txt`: `ghost_update_stage` 0x4bb4c0,
+  `ghost_set_foot_anims` 0x4bb720, `ghost_set_ride_anims` 0x4bb870, `ghost_set_solo` 0x4bbd80 (all `match`).
+- The disassembly (`node tools/asm.mjs fn 0x4bb720`) ends with `mov eax, 2` and the stores to 0x2480310
+  (`ghost_stage`) and 0x2480314 (`ghost_target_stage`). `ghost_update_stage` (`fn 0x4bb4c0`) first loads 0x2480314;
+  when it is not 0 and equals 0x2480310 it jumps to the exit (0x4bb605) before the HP test at 0x4bb53f.
+- Every write to 0x2480314 in game code (`node tools/asm.mjs grep "0x2480314"`, and the same for any 0x24803xx
+  operand, so no pointer to it is formed): `cmd_ghost_stage` (console), `ghost_rider_boss_load` (0 or 3, once per
+  level), `ghost_update_stage` (back to 0 only for a value outside 1-3), `ghost_set_foot_anims` (2),
+  `ghost_set_ride_anims` (1), `ghost_set_solo` (3; called by the Jadetemple level script and the console). The array
+  writes of `ghost_anim_remap_in` start at 0x2480324, above it. So in Rand_ForestNite1, once
+  `boss_set_foot_anims` has run (its only caller is `script_entry_start`, 0x4dd1bc, on a PLAY_ACTION after a
+  DISMOUNT_ANIM action of a type-9 character), nothing but a mount action, the console or a new level changes the
+  target stage again. The HP-driven stage 3 (below 30 %) cannot come.
+- That the Ghost-Dismount cutscene does run `ghost_set_foot_anims` was Observed in the 64-bit build (coverage.md,
+  RS: 967 calls). It is Inferred, not Observed, for the original exe; its script code is the same byte-matched
+  `script_entry_start` path.
+
+So this is game behaviour, not a decompilation error. Whether it is a bug (the stage 3 summons and the on-foot fight
+of the Rand_ForestNite1 encounter never happen) is Unknown: Volition may have meant the forest fight to end at stage 2
+(the rider escapes at 0 HP there; stage 3 on foot is how the Liangshan and Jadetemple fights start). It is not in
+`docs/sum-exe/game-bugs.md`: a bug goes there only once confirmed in the original game too.

@@ -72,7 +72,20 @@ void exp_log(const char *fmt, ...)
 void exp_log(const char *, ...) {}
 #endif
 bool obj::is_living() { return type == 4 || type == 5 || type == 7 || type == 9; }
-bool Character::is_enemy(Character *c) { return ((uintptr_t)c >> 14 & 1) ^ (c->type == 5); }
+// By the character's index in ch_store, not its address (2026-12-13, src/rust/notes/camera.md): the first version took
+// bit 14 of the address, so the answer changed whenever the exe's data layout moved ch_store (a static added anywhere,
+// e.g. in the glue), and the check-wrapper test's counters with it. Index parity keeps the old answers of the build in
+// which ch_store's address had bit 14 clear (the outputs recorded before); anything outside ch_store counts as odd.
+static int ch_index(const Character *c)
+{
+    uintptr_t d = (uintptr_t)c - (uintptr_t)ch_store;
+    return d < sizeof ch_store ? (int)(d / CH_SIZE) : -1;
+}
+bool Character::is_enemy(Character *c)
+{
+    int i = ch_index(c);
+    return (i >= 0 ? i & 1 : 1) ^ (c->type == 5);
+}
 Character *living_from_handle(int h) { return h >= 0 && h < NCH ? CH(h) : NULL; }
 float distance(const vector3 *a, const vector3 *b) { vector3 d = *a - *b; return d.len(); }
 float distance_squared(const vector3 *a, const vector3 *b) { vector3 d = *a - *b; return d.len_sq(); }

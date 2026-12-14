@@ -184,6 +184,16 @@ end of a stack object or of its padding (Inferred). Open; the glue keeps the che
 comparison at a time), which keeps the old layout and the old output. "Identical to before" for this test holds only
 with that. For the lead: worth finding before the camera is trusted further.
 
+**Closed (round 2 side job, 2026-12-13, Observed; details in camera.md, "The check-wrapper's layout dependence"):** not
+an uninitialised read and not the stack. The test's stand-in `Character::is_enemy` (camera/difftest.cpp) answered from
+bit 14 of the character's address, and the 512 bytes the stack-or-static choice moves between `.bss` and the stack
+shift the test's static `ch_store` (0x1400b9fe0 with the static record, 0x1400b4d60 without, by `llvm-nm`), which
+flips that bit for every character. Both sides call the same stand-in, so every comparison stayed equal while
+`enemy_near_leader` and so `view_high` / `view_low` changed. The inference above ("reads uninitialised stack memory")
+was wrong. The stand-in now uses the character's index in `ch_store`; the output is the same for the static record,
+the stack record, and with 0x2340 bytes of padding before `ch_store`. The camera's ported code and the glue were not
+at fault; no behaviour changes.
+
 Not run: the game (another agent has it). The five newly compared ghost_rider frames are compile-only: no test runs
 them (no ghost_rider difftest yet). Unknown until the lead's runs below: their behaviour in the game;
 `ghost_choose_attack` is the one to watch (the widest callee tree). To revert one to trace-only: put its
