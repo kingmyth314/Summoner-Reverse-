@@ -1,26 +1,26 @@
-# testsaves/20-luminar.sav (Iona; the intro plays on loading, then the fight)
+# testsaves/20-luminar.sav (Iona; "the intro plays on loading" per testsaves/README.md)
 # Targets: chase_target_until_in_range (ai_combat), offset_point_sideways (ai).
-# Kind: harness shortcuts (npchp, npcgoto), then the boss AI.
-# Targets: ai_combat ai_state::chase_target_until_in_range and ai.cpp ai_state::offset_point_sideways, both reached
-# only from Luminar's grab approach (luminar_ai_grab_approach, sub-mode AIS_LUMINAR_GRAB_APPROACH), which
-# luminar_ai_select_action starts in his stage 2 (HP between 1/3 and 2/3) when nobody is held or thrown. Kind:
-# harness shortcuts (npchp: HP through character_add_hp; npcgoto: the game's teleport), the fight's own AI after them.
-# Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN. The intro's length is Unknown (the survey's no-input run of this
-# save saw the fight but no grab: stage 1 at full HP), so the first command waits to 1,800. npchp 0.5 puts him in
-# stage 2; npcgoto puts the party 4 units from him (party members, type 7, are the only grab targets without game
-# flag 8). An equivalence test, not a claim about the game. 6,000 frames = 100 s.
-atframe 1800
+# Kind: harness shortcuts (npcgoto: the game's teleport; npchp: HP through character_add_hp), then the boss AI.
+# Both targets are reached only from Luminar's grab approach (luminar_ai_grab_approach, sub-mode
+# AIS_LUMINAR_GRAB_APPROACH), which luminar_ai_select_action starts in his stage 2 (HP between 1/3 and 2/3) when
+# nobody is held or thrown; party members (type 7) are the only grab targets without game flag 8. Round-3 writer,
+# 2026-12-14, WRITTEN WITHOUT A RUN. The level script starts the intro when Luminar is within 20 units of the player
+# (level_script_iona_ext2.cpp); round3-plan.md says the no-input survey runs did not start the late bosses' fights, so
+# npcgoto Luminar comes first (300), then a long wait for the intro (its length is Unknown), then npchp 0.5 at 2,700
+# and npcgoto again. If the log shows a cutscene still playing at 2,700, move the later lines. An equivalence test,
+# not a claim about the game. 6,000 frames = 100 s.
+atframe 300
+party
+npcgoto Luminar
+atframe 2700
 party
 npchp 0.5 Luminar
-atframe 1860
+atframe 2760
 npcgoto Luminar
-atframe 3000
+atframe 3900
 party
 npcgoto Luminar
-atframe 4200
-party
-npcgoto Luminar
-atframe 5400
+atframe 5100
 party
 npcgoto Luminar
 atframe 6000

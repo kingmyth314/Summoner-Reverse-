@@ -9,7 +9,8 @@
 # WITHOUT A RUN. script_player_has_equipped asks about the current character (Joseph): the Fiery Falchion (the tier-0
 # sword, README) before and after the strip (Inferred: 1 then 0), a Short Sword after it (1), the Health Tonic (an
 # inventory item, never worn: 0), and a name items.tbl does not have (-1 type: returns 0 before the call). The strip
-# also removes the four element rings from the party (script_party_remove_item). An equivalence test, not a claim
+# also sets Joseph's armour alternate texture (set_armour_alt_texture: a NULL texture of the worn armour falls back
+# to the underwear defaults, Inferred safe on this save) and removes the four element rings from the party (script_party_remove_item). An equivalence test, not a claim
 # about the game. 1,800 frames = 30 s.
 atframe 300
 party

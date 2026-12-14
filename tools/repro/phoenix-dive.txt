@@ -7,7 +7,8 @@
 # harness teleports (npcgoto) and the agent's summon, then the fight's own AI. Round-3 writer, 2026-12-14, WRITTEN
 # WITHOUT A RUN. combat-phoenix (no input) and phoenix-console (stage 1 forced at 5,000 and 10,600) never reached it:
 # the party was not close enough to count as attackers (Inferred). Here all four are put 4 units from him every 600
-# frames and a golem (summon 38) joins; how long timer d4 runs is Unknown. No stage change: npchp is not used.
+# frames and a golem (summon 38) joins; timer d4 is set to 0 when the fight is set up (unnamed_phoenix_0x497ac0.cpp: SetTimeout(0)), so it has run out at
+# once and the test is made at every stage-1 choice until it passes (then 50 s). No stage change: npchp is not used.
 # An equivalence test, not a claim about the game. 6,000 frames = 100 s.
 atframe 2100
 party

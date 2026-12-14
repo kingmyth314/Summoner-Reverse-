@@ -1,0 +1,35 @@
+# testsaves/04-undead-rider.sav (night forest; the intro plays on loading, frames 2-723, then the fight runs by itself)
+# Target: gametarget world_pick_ground_point (round 2), from world_mouse_hover_target's case 1 (hud_target_mode 1).
+# Kind: callt of character_use_skill (0x429410, the skills panel's and hot buttons' function) with summon skills.
+# Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN, SPECULATIVE. A summon skill (0x24 golem, 0x28 blackfire, 0x2b mist;
+# max_skills on, #ini line) sets hud_target_mode 1 and the pending spell itself (new_skill.cpp: skill_is_summon), so
+# no poke is needed as in gametarget-mouse.txt, which poked the mode and still never reached the function (cause
+# Unknown). Each frame with mode 1 and a pick under the cursor should then call world_pick_ground_point(..., true);
+# the cursor stays where frame mode puts it (no move: no click positions without captures), and camera turns
+# (postkey Left / Right) put other ground under it. The summon is never placed (that needs a left click); the poke at
+# the end puts hud_target_mode back to -1. Which skill passes skill_is_available here is Unknown. An equivalence
+# test, not a claim about the game. 3,000 frames = 50 s.
+#ini ConsoleKeys Numpad7=max_skills
+atframe 900
+postkey Numpad7
+atframe 1000
+callt 429410 0x24 0 0
+atframe 1060
+postkey Left 60
+atframe 1300
+postkey Right 120
+atframe 1600
+callt 429410 0x28 0 0
+atframe 1660
+postkey Left 90
+atframe 2000
+callt 429410 0x2b 0 0
+atframe 2060
+postkey Right 90
+atframe 2700
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+party
+atframe 3000

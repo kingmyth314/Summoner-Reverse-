@@ -6,9 +6,10 @@
 # ai_state::class_die (summon_dismiss, 0x47f270). Kind: the agent's summon (summon_create, as a summon spell) and calli
 # of summon_dismiss, the function banish summon (spell 0x36) and the 50-unit leash call. Round-3 writer, 2026-12-14,
 # WRITTEN WITHOUT A RUN. Three summons in turn, each for 1,200 frames of the fight and then dismissed: the poison
-# elemental (summon 44), the jade golem (47) and the wraith (46). Inferred, not checked: that the summoned creatures
-# have the species of those three branches (the names are ours, from the spells, unnamed_ai_combat_0x4bce60.cpp) and
-# that a summon's AI goes through choose_offensive_spell; the wraith as the life drainer is a guess. A dismissed
+# elemental (summon 44), the jade golem (47) and the wraith (46). The species are those of characterinfo.cpp's rows "Poison Elemental" 202, "Jade Golem" 9 and "Wraith" 185 (read
+# in the source). Inferred, not checked: that the summons use those rows, and that their combat style is 4 or 5 (a
+# caster), which combat_close_in needs to choose AIS_CHOOSE_SPELL -> combat_cast_frame -> choose_offensive_spell (the
+# party-type branch lists the group's enemies). A dismissed
 # summon dies (class_die) and frees its Player record before the next summon (600 frames later; `summon` refuses
 # without a free record, and the log says so). An equivalence test, not a claim about the game. 6,000 frames = 100 s.
 atframe 900
