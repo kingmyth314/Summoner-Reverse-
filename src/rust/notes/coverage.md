@@ -81,18 +81,19 @@ combat-serpent, CM camera-modes, KR khosani-rooms.
 | CP | `09-phoenix-rider.sav` | 6,000 | no input: the Phoenix Rider's fire arrows (`ranged_attack`, `update_ranged`, `fire_weapon_missile`, `play_special`) | identical | identical | 0 / 9,764 / 12,575 / 3,933,648 / 0 |
 | SE | `11-serpent-rider.sav` | 6,000 | no input: the Serpent Rider's whip (`set_special_skill_species89`, `get_special_skill`) | identical | identical | 0 / 5,781 / 12,592 / 3,530,653 / 0 |
 | CM | `playthrough/pt-03-lenele-arrival.sav` | 3,000 | F12 twice (`cycle_mode`), `slew` on and off (`free_look_update`), `exitto lenele1aa`, `navgoto $apc073` (`sync_yaw_to_target`; the market script's `cut_to_view_stub`) | identical | identical | 0 / 3,783 / 6,730 / 1,195,999 / 0 |
-| KR | `playthrough/pt-11-khosani-lab-arrival.sav` | 4,200 | every room trigger by `navgoto` and `npckill`, the pylons, two runes out of order, the 32 flippers (`callstr 4f95a0`): the beam puzzle, `room1_killed`, `room4_check_done`, `room2_doors`, `room7_doors`, `reset_runes` | identical | identical | 0 / 6,987 / 5,383 / 2,263,468 / 34 |
+| KR | `playthrough/pt-11-khosani-lab-arrival.sav` | 4,200 | every room trigger by `navgoto` and `npckill`, the pylons, two runes out of order, the 32 flippers (`callstr 4f95a0`): the beam puzzle, `room1_killed`, `room4_check_done`, `room2_doors`, `room7_doors`, `reset_runes` | identical | identical | 0 / 5,050 / 9,159 / 2,959,524 / 34 |
 
 The `--rust-check` trace was also identical to the plain trace in all twelve (its compared functions draw no random
-numbers and restore their state before the C++ runs). No `differs` line appeared in any of the 36 logs of the
-`--rust` and `--rust-check` runs. Each run took 5.6 to 21 s of wall time.
+numbers and restore their state before the C++ runs). No `differs` line appeared in any of the 24 logs of the
+`--rust` and `--rust-check` runs of the twelve scenarios. Each run took 5.6 to 21 s of wall time.
 
 What the scenarios showed besides coverage (Observed in the logs):
 - **KR's triggers fired**: the flags `room1`, `room1_stepped`, `room1_killed`, `room2`, `room4`, `room4_started`,
   `room4_finished`, `room5`, `room7`, `room8` read 1 after their step. The Onyx and Steel Golems did not die
-  (`room2_killed`, `room7_killed` stayed 0): they come only after a wrong pylon push or rune, still hidden, so the
-  onyx and steel blocks of `frame` did not take their branch in the game; the lab's `--trace` difftest covers them
-  (its mutants, `src/rust/notes/khosani_lab.md`).
+  (`room2_killed`, `room7_killed` stayed 0; Inferred: they come only after a wrong pylon push or rune and were still
+  hidden), so the onyx and steel blocks of `frame` did not take their branch in the game. The lab's `--trace` difftest
+  draws random `frame` cases that reach them (Inferred from its design, `src/rust/notes/khosani_lab.md`); no mutant
+  targets those two blocks.
 - **CM's free look acted**: the same scenario without the Ctrl and mouse lines diverges at frame 961, the frame after
   the first mouse move (camera and party parts). Whether the camera part came from `free_look_update` or from the
   cursor's other effects was not separated (**Unknown**).
@@ -392,8 +393,10 @@ on the `--rust-check` build in repeatable runs, then `node tools/pathfinding-rep
 | camera-modes (lenele1b, then `exitto lenele1aa`), run 1 / run 2 | 24,054 / 24,233 | 0 / 0 | **110 / 110**, from call 6,988 in both |
 | camera-modes without the level change | 10,966 | 0 | 0 |
 
-The mismatches repeat exactly, so they are not an artefact of an unrepeatable run; Inferred: they come with the second
-level of the process (or lenele1aa; not separated). Cause Unknown.
+The tool prints the first 10 mismatches (all `pf_find_nearest_navigable_point`); the other 100 were not listed. The
+mismatches repeat exactly, so they are not an artefact of an unrepeatable run; Inferred: they come with the second
+level of the process (or lenele1aa; not separated). The control without the level change also dropped the `navgoto`,
+but khosani-rooms, with eight `navgoto`s, gave 0, which argues against the teleport. Cause Unknown.
 
 ## Not in the ledger
 
@@ -412,7 +415,7 @@ matrix 18, khosani_lab 2.
 - No hook in an owned file was needed. One would help: a per-branch counter (or a coverage build of the Rust) would
   turn the limits above into numbers.
 
-## Times (Observed, from `date`)
+## Times (20:40, 21:09 and 21:20 read from `date`; the others about, from the order of the work)
 
 | Step | Clock |
 |---|---|

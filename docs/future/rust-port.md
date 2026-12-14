@@ -499,8 +499,8 @@ Open items:
   `RustRecord=1`, traces identical to the plain build's) replayed with 0 differences Rust against C++, and 0
   mismatches against the game in five of them: walk-masad (twice, 23,805 and 23,877 calls), combat-golems
   (49,778), khosani-lab (124,423), khosani-rooms (43,063). The sixth, camera-modes (Lenele: lenele1b, then
-  `exitto lenele1aa` in the same process), gave **110 mismatches, all `pf_find_nearest_navigable_point`, in both of two
-  recordings**, the first at the same call (6,988); the same scenario without the level change gave 0 (10,966 calls).
+  `exitto lenele1aa` in the same process), gave **110 mismatches in both of two recordings** (the 10 the tool lists are all
+  `pf_find_nearest_navigable_point`), the first at the same call (6,988); the same scenario without the level change gave 0 (10,966 calls).
   So the mismatches are not an artefact of an unrepeatable run (Observed): the recorder misses something
   deterministically. Inferred: it comes with the second level of a process (or with lenele1aa itself; not separated:
   no test save starts there); the 2026-12-12 walking run also crossed levels. Cause still Unknown. Two recordings of
