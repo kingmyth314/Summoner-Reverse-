@@ -13,13 +13,13 @@
 //     the position modifier, the weapon tag and bone matrices, and melee_damage for the skills whose damage has no
 //     effect on the world (rs_combat_melee_damage_has_effects says which). One outermost call:
 //       1. the records it can write are saved (S0): this, this->opponent, the record argument and its opponent;
-//       2. the C++ body runs (rc_depth > 0, so the hook lets it through, and its own calls into the unit run their
+//       2. the C++ body runs (the depth guard M.depth > 0, so the hook lets it through, and its own calls into the unit run their
 //          C++ bodies too); its rand() values are recorded (rc_rand); its records (Scpp) and result are kept;
 //       3. S0 is written back and the Rust runs, its rand() calls replaying the recorded values (rsc_rand);
 //       4. Scpp is written back (the game continues with the C++ state; the CRT's rand state advanced once);
 //       5. result, out-parameters, records and the number of rand draws are compared (floats by bits, two NaNs equal).
 //   - Trace-only: the other 31 change the world (moves played, damage dealt, effects, sounds, spells, decals, net
-//     messages) and run the C++ only (rc_body_once lets one call through the hook without raising rc_depth, so the
+//     messages) and run the C++ only (rc_body_once lets one call through the hook without raising the depth guard, so the
 //     compared functions they call are still compared). Their test is the frame-by-frame comparison of the --rust
 //     build with the plain build (docs/future/repeatable-runs.md).
 // Differences go to experimental.log ("rust combat: <name> differs ..."; the first 10 per function, then every 1000th),
@@ -53,6 +53,7 @@
 #include "summoner/gameplay.h"
 #include "summoner/player/player.h"
 #include "summoner/interface/interface.h"
+#include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
 
 static const char *const fn_names[RC_COUNT] = {
@@ -74,12 +75,12 @@ static const unsigned char fn_checked[RC_COUNT] = {
     1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1,
 };
 
-static unsigned long long cpp_calls[RC_COUNT], fn_checks[RC_COUNT], fn_diffs[RC_COUNT];
+RG_COUNTERS(RC_COUNT);
+RG_MODULE(M, "combat", RC_COUNT, fn_names, rs_combat_counters, fn_checked);
 
 // ---- The hook and rand ---------------------------------------------------------------------------------------------
 
 #ifdef RUST_COMBAT_CHECK
-static int rc_depth;          // > 0 while a comparison runs
 static bool rc_body_once;     // the next hooked call runs its C++ body (a trace-only call)
 enum { RM_PASS, RM_RECORD, RM_REPLAY };
 static int rm_mode;
@@ -93,10 +94,8 @@ bool rc_divert(int f)
         cpp_calls[f]++;
         return false;
     }
-    if (rc_depth > 0) {
-        cpp_calls[f]++;
+    if (rg_nested(&M, f))   // a comparison runs: the C++ body
         return false;
-    }
     return true;
 }
 
@@ -315,79 +314,37 @@ bool rsc_boss_attack_resolve_dispatch(living_combat *lc) { return boss_attack_re
 bool rsc_character_is_serpent_part(Character *c) { return character_is_serpent_part(c); }
 }
 
-// ---- The counters' report (both modes) ------------------------------------------------------------------------------
+// ---- The counters' report (both modes; engine/rust/rust_glue.h) ------------------------------------------------------
 
 #ifdef FIXED_BUILD
-#include <windows.h>
+// The functions nobody called, by side. In check mode the trace-only functions run no Rust by design, so the Rust
+// side lists only the compared ones.
+static const rg_report_fmt report_fmt = { 6, true, false, NULL, NULL, NULL, NULL, RG_NC_PER_SIDE, true, ", compared functions", NULL, false };
 static void rust_combat_report(const char *when)
 {
 #ifdef RUST_COMBAT_CHECK
-    const bool check = true;
+    rg_report(&M, &report_fmt, true, when, NULL);
 #else
-    const bool check = false;
+    rg_report(&M, &report_fmt, false, when, NULL);
 #endif
-    unsigned long long checks = 0, diffs = 0, rs = 0, cpp = 0;
-    for (int f = 0; f < RC_COUNT; f++) {
-        checks += fn_checks[f];
-        diffs += fn_diffs[f];
-        rs += rs_combat_counters[f];
-        cpp += cpp_calls[f];
-    }
-    if (check)
-        exp_log("rust combat: %s: %llu differences in %llu compared calls; %llu Rust calls, %llu C++ calls", when, diffs,
-                checks, rs, cpp);
-    else
-        exp_log("rust combat: %s: %llu Rust calls", when, rs);
-    for (int f0 = 0; f0 < RC_COUNT; f0 += 6) {
-        char line[1024];
-        int n = 0;
-        for (int f = f0; f < RC_COUNT && f < f0 + 6; f++)
-            n += check ? snprintf(line + n, sizeof line - n, " %s %llu/%llu/%llu/%llu", fn_names[f], rs_combat_counters[f],
-                                  cpp_calls[f], fn_checks[f], fn_diffs[f])
-                       : snprintf(line + n, sizeof line - n, " %s %llu", fn_names[f], rs_combat_counters[f]);
-        exp_log("rust combat: %s: per function (%s):%s", when,
-                check ? "Rust calls/C++ calls/compared/differences" : "Rust calls", line);
-    }
-    // The functions nobody called, by side. In check mode the trace-only functions run no Rust by design, so the Rust
-    // side lists only the compared ones.
-    for (int side = 0; side < (check ? 2 : 1); side++) {
-        char line[1536];
-        int n = 0, k = 0;
-        for (int f = 0; f < RC_COUNT; f++) {
-            if (check && side == 0 && !fn_checked[f])
-                continue;
-            if ((side ? cpp_calls[f] : rs_combat_counters[f]) == 0) {
-                n += snprintf(line + n, sizeof line - n, "%s%s", k ? ", " : " ", fn_names[f]);
-                k++;
-            }
-        }
-        if (k)
-            exp_log("rust combat: %s: NOT CALLED (%s side%s, %d functions):%s", when, side ? "C++" : "Rust",
-                    check && !side ? ", compared functions" : "", k, line);
-    }
 }
 static void rust_combat_atexit() { rust_combat_report("at exit"); }
 
 void rust_combat_frame()
 {
-    static DWORD last;
-    static bool started;
-    DWORD now = GetTickCount();
-    if (!started) {
-        started = true;
-        last = now;
-        atexit(rust_combat_atexit);
+    static rg_ticker tick;
+    switch (rg_tick(&tick, rust_combat_atexit)) {
+    case 1:
 #ifdef RUST_COMBAT_CHECK
         exp_log("rust combat: check mode (--rust-check): the combat unit's 27 compared functions run the C++ and the Rust "
                 "on every outermost call (the C++ result is used), its 31 trace-only functions run the C++ only");
 #else
         exp_log("rust combat: --rust: the combat unit's 58 ported functions run in Rust");
 #endif
-        return;
-    }
-    if (now - last >= 5000) {
-        last = now;
+        break;
+    case 2:
         rust_combat_report("5 s");
+        break;
     }
 }
 #else
@@ -463,8 +420,6 @@ void rc_set_40(living_combat *self, int n) { rs_combat_set_40(self, n); }
 
 // ---- --rust-check: the comparison --------------------------------------------------------------------------------------
 
-static unsigned long fn_logged[RC_COUNT];
-
 // The records one compared call can write, saved and restored by value.
 struct rc_snap {
     int n;
@@ -502,6 +457,7 @@ static const struct { const char *name; size_t off, size; } rec_fields[] = {
 // the Rust: keep its state, restore the C++'s), then report.
 struct rc_check {
     int f;
+    rg_check k;   // the depth guard, the counts and the log (rust_glue.h)
     rc_snap s0, scpp, srs;
     int draws_cpp;
     // self_only: only `a` (reset: the constructor calls it before `opponent` is written, so it must not be read).
@@ -518,7 +474,7 @@ struct rc_check {
         snap_save(&s0);
         scpp = s0;
         srs = s0;
-        rc_depth++;
+        rg_begin(&k, &M, f);
         rm_mode = RM_RECORD;
         rm_n = 0;
         rm_overflow = false;
@@ -541,8 +497,6 @@ struct rc_check {
         bool overrun = rm_overrun;
         snap_save(&srs);
         snap_load(&scpp);
-        rc_depth--;
-        fn_checks[f]++;
         char what[768];
         int n = 0;
         what[0] = 0;
@@ -556,14 +510,11 @@ struct rc_check {
         if (draws_rs != draws_cpp || overrun || rm_overflow)
             n += snprintf(what + n, sizeof what - n, " rand draws C++ %d Rust %d%s%s", draws_cpp, draws_rs,
                           overrun ? " (Rust drew more)" : "", rm_overflow ? " (record full)" : "");
-        if (!n)
-            return false;
-        fn_diffs[f]++;
-        if (fn_logged[f] < 10 || fn_diffs[f] % 1000 == 0) {
-            fn_logged[f]++;
-            exp_log("rust combat: %s differs (#%llu of %llu calls):%s", fn_names[f], fn_diffs[f], fn_checks[f], what);
-        }
-        return true;
+        if (n)
+            rg_note(&k, "%s", what);
+        if (rg_end(&k))
+            rg_log_diff(&k, "calls):%s", what);
+        return n != 0;
     }
 };
 
@@ -572,7 +523,7 @@ static bool feq(float a, float b) { return memcmp(&a, &b, 4) == 0 || (a != a && 
 // A trace-only call: the C++ body, once, without a comparison.
 #define TRACE(call) do { rc_body_once = true; call; } while (0)
 
-// Comparisons by result type. The C++ runs first (the hook sees rc_depth > 0), then the Rust.
+// Comparisons by result type. The C++ runs first (the hook sees M.depth > 0), then the Rust.
 #define CHECK_VOID(F, A, B, CPP, RS) do { rc_check k_(F, A, B); CPP; k_.mid(); RS; k_.end(false, ""); } while (0)
 #define CHECK_VOID_SELF(F, A, CPP, RS) do { rc_check k_(F, A, NULL, true); CPP; k_.mid(); RS; k_.end(false, ""); } while (0)
 #define CHECK_RET(T, F, A, B, CPP, RS, EQ, FMT, CAST) do { \

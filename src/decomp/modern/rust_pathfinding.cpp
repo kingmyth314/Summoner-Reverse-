@@ -53,6 +53,7 @@
 #ifdef FIXED_BUILD
 #include "experimental/experimental.h"
 #endif
+#include "engine/rust/rust_glue.h"
 
 enum {
     F_NEXT_SEARCH_ID, F_CLOSEST_POINT, F_DOOR_OPEN, F_SWEEP_TEST_WALL, F_WALL_NORMAL, F_SWEEP_RECORD_HIT,
@@ -133,92 +134,54 @@ extern "C" void rs_cb_path_pool_empty()
     sprintf(string_buffer, "Out of ai path nodes -- current max is %d.  Find DaveA or Allender", AI_PATH_MAX_NODES);
 }
 
-// ---- The counters' report (both modes) ------------------------------------------------------------------------------
+// ---- The counters' report (both modes; engine/rust/rust_glue.h) ------------------------------------------------------
 
-static unsigned long long cpp_calls[F_COUNT], fn_checks[F_COUNT], fn_diffs[F_COUNT];
+RG_COUNTERS(F_COUNT);
+RG_MODULE(M, "pathfinding", F_COUNT, fn_names, rs_pathfinding_counters, NULL);
 
 #ifdef FIXED_BUILD
-#include <windows.h>
 // The counters since the start: totals, every function as "name rust calls/C++ calls/differences" (zeros too:
 // coverage is the point), then the functions nobody called, by side, so they stand out.
 #ifdef RUST_PATHFINDING_CHECK
 static void rec_flush();   // the recorder (below): the soak ends the exe with taskkill, so flush every 5 s
 #endif
+static const rg_report_fmt report_fmt = { 6, false, false, NULL, NULL, NULL, NULL, RG_NC_PER_SIDE, false, NULL, NULL, false };
 static void rust_pathfinding_report(const char *when)
 {
+    char extra[200];
 #ifdef RUST_PATHFINDING_CHECK
-    const bool check = true;
+    snprintf(extra, sizeof extra, "; uninitialised reads (Rust side): sweep u %llu, goal node fields %llu; door memo overflow %llu",
+             rs_pathfinding_counters[F_COUNT], rs_pathfinding_counters[F_COUNT + 1], door_memo_overflow);
+    rg_report(&M, &report_fmt, true, when, extra);
 #else
-    const bool check = false;
+    snprintf(extra, sizeof extra, "; uninitialised reads: sweep u %llu, goal node fields %llu", rs_pathfinding_counters[F_COUNT],
+             rs_pathfinding_counters[F_COUNT + 1]);
+    rg_report(&M, &report_fmt, false, when, extra);
 #endif
-    unsigned long long checks = 0, diffs = 0, rs = 0, cpp = 0;
-    for (int f = 0; f < F_COUNT; f++) {
-        checks += fn_checks[f];
-        diffs += fn_diffs[f];
-        rs += rs_pathfinding_counters[f];
-        cpp += cpp_calls[f];
-    }
-    if (check)
-        exp_log("rust pathfinding: %s: %llu differences in %llu compared calls; %llu Rust calls, %llu C++ calls; uninitialised "
-                "reads (Rust side): sweep u %llu, goal node fields %llu; door memo overflow %llu", when, diffs, checks, rs, cpp,
-                rs_pathfinding_counters[F_COUNT], rs_pathfinding_counters[F_COUNT + 1],
-#ifdef RUST_PATHFINDING_CHECK
-                door_memo_overflow
-#else
-                0ull
-#endif
-        );
-    else
-        exp_log("rust pathfinding: %s: %llu Rust calls; uninitialised reads: sweep u %llu, goal node fields %llu", when, rs,
-                rs_pathfinding_counters[F_COUNT], rs_pathfinding_counters[F_COUNT + 1]);
-    for (int f0 = 0; f0 < F_COUNT; f0 += 6) {
-        char line[768];
-        int n = 0;
-        for (int f = f0; f < F_COUNT && f < f0 + 6; f++)
-            n += check ? snprintf(line + n, sizeof line - n, " %s %llu/%llu/%llu", fn_names[f], rs_pathfinding_counters[f],
-                                  cpp_calls[f], fn_diffs[f])
-                       : snprintf(line + n, sizeof line - n, " %s %llu", fn_names[f], rs_pathfinding_counters[f]);
-        exp_log("rust pathfinding: %s: per function (%s):%s", when, check ? "Rust calls/C++ calls/differences" : "Rust calls", line);
-    }
-    for (int side = 0; side < (check ? 2 : 1); side++) {
-        char line[768];
-        int n = 0, k = 0;
-        for (int f = 0; f < F_COUNT; f++)
-            if ((side ? cpp_calls[f] : rs_pathfinding_counters[f]) == 0) {
-                n += snprintf(line + n, sizeof line - n, "%s%s", k ? ", " : " ", fn_names[f]);
-                k++;
-            }
-        if (k)
-            exp_log("rust pathfinding: %s: NOT CALLED (%s side, %d functions):%s", when, side ? "C++" : "Rust", k, line);
-    }
 }
 static void rust_pathfinding_atexit() { rust_pathfinding_report("at exit"); }
 
 void rust_pathfinding_frame()
 {
-    static DWORD last;
-    static bool started;
-    DWORD now = GetTickCount();
-    if (!started) {
-        started = true;
-        last = now;
-        atexit(rust_pathfinding_atexit);
+    static rg_ticker tick;
+    switch (rg_tick(&tick, rust_pathfinding_atexit)) {
+    case 1:
 #ifdef RUST_PATHFINDING_CHECK
         exp_log("rust pathfinding: check mode (--rust-check): every outermost call of the pathfinding unit's 24 ported functions runs the Rust and the C++, the C++ result is used");
 #else
         exp_log("rust pathfinding: --rust: the pathfinding unit's 24 ported functions run in Rust");
 #endif
-        return;
-    }
-    if (now - last >= 5000) {
-        last = now;
+        break;
+    case 2:
         rust_pathfinding_report("5 s");
 #ifdef RUST_PATHFINDING_CHECK
         rec_flush();
 #endif
+        break;
     }
 }
 #endif // FIXED_BUILD
+
 
 #ifndef RUST_PATHFINDING_CHECK
 
