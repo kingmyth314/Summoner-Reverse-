@@ -88,7 +88,7 @@ const MUTANTS = [
   ["add_move_to", "f = 0x10;", "f = 0x11;"],
   ["add_move_to_timed", "AI_NO_SPELL, f);", "AI_NO_SPELL, f + 1.0f);"],
   ["add_skill_from_behind", "<= 2.0f)", "<= 3.0f)"],
-  ["knock_down_local", "timer.SetTimeout(0);", "timer.SetTimeout(1);"],
+  ["knock_down_local", "disable_ms = ms;", "disable_ms = ms + 1;"],
   ["knock_down", "mp_broadcast_ai_disable(owner, 0, disable_ms);", "mp_broadcast_ai_disable(owner, 2, disable_ms);"],
   ["disable_2f_local", "set_mode(AI_STATE_DISABLED, AIS_PUSHED);", "set_mode(AI_STATE_DISABLED, AIS_STUNNED);"],
   ["disable_2f", "mp_broadcast_ai_disable(owner, 1, 0);", "mp_broadcast_ai_disable(owner, 1, 1);"],

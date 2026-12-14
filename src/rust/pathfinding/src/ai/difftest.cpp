@@ -707,6 +707,13 @@ static long long run(int f, const args &a, bool rust)
             c->pos.x += 0.5f * (float)k;
         }
     }
+    if ((f == 52 || f == 53 || f == 72 || f == 73 || f == 74 || f == 75) && a.b) {
+        // The disabled sub-modes, and a second knock-down while down (knock_down_local's timer branch).
+        me->ai.mode = 8;
+        me->ai.submode = 0x2c + (a.i3 & 1);
+        ((char_info *)me->info)->flags &= ~0x8u;
+        me->ai.submode = (f == 52 || f == 53) ? 0x2d : me->ai.submode + ((a.i3 >> 1) & 1);
+    }
     if (f == 11 && a.b) {
         // ai_update_perception's sphere test: an active, idle, visible monster outside multiplayer and cutscenes.
         game_flags &= ~0x22;

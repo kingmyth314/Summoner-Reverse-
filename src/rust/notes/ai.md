@@ -67,6 +67,12 @@ ported: the static initialisers (`init_empty_*` unsure: which initialiser is whi
   question, not the port's (both builds do the same).
 - **ai_do_frame's averages:** `acc * 1000 / 500` is signed overflow in C when `acc` is large; clang folds it into
   `acc * 2` (Observed: `addl %eax, %eax`, `paddd`), so the Rust computes `wrapping_mul(2)`, as the 64-bit build does.
+- **knock_down_local's "already down" branch cannot run** (Inferred from the code, 2026-12-14, found by the difftest's
+  mutant): the function returns 0 first when `can_be_knocked_down()` is false, and that is false whenever
+  `is_knocked_down()` is true, so the following `if (is_knocked_down() == true)` (restart the mode timer when the new
+  time is longer, NOTES.md's "second knock-down") is dead code in the C++ and in Sum.exe's 0x4742b0 alike (the unit
+  byte-matches). A second knock-down while down is simply refused. Not a port question; not checked in the game, not in
+  game-bugs.md.
 - No loop that cannot end: the mount chains (go_idle, path_find_new) end at the first character without a mount, as
   the C++; the path walks end at a null `next`; the living and object lists are circular with a sentinel.
 
@@ -177,7 +183,11 @@ ai-save-knock runs); (c): none.
 
 | Test | Result |
 |---|---|
-| `node tools/rust-ai-difftest.mjs --cases 240000` | 0 differences, 3,000 calls of each of the 80 functions |
+| `node tools/rust-ai-difftest.mjs --cases 240000` | 0 differences, 3,000 calls of each of the 80 functions (after the steering below too) |
+| `node tools/rust-ai-difftest.mjs --mutate all` (16,000 cases, 200 calls per function) | **80 of 80 mutants caught** (1 to several hundred differences in 200 calls; the weakest: 1). Three first missed and were fixed by steering (half the cases): call_for_help (a monster team close together, idle, without targets), ai_update_perception (an active idle monster outside multiplayer, the sphere test), the disabled sub-modes (is_knocked_down etc.); knock_down_local's first mutant sat in the dead branch (above) and was moved to the live one. A transient "Permission denied" on the mutant exe stopped the first run: the link now retries |
+| `cargo test --release` (src/rust/pathfinding) | 61 passed (4 new: the directions, the slot table, the cast time's one rounding, the dot / path-start tests) |
+| `link-build --config experimental --compiler clang --arch x64 --rust` | 259 units, unresolved 0, multiply defined 0 (17:16) |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "game/ai\.cpp" --check src/decomp/vc6-matches.txt` (with the windows) | 86 matched, 0 lost |
 
 ## Requests for shared files (not edited: the brief's limits)
 

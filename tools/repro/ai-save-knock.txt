@@ -1,8 +1,9 @@
 # testsaves/02-iron-golem.sav (the Lenele sewers, Broken Brass Golems nearby), 2026-12-14, for the Rust round-3 coverage
 # of the ai module (src/rust/notes/ai.md): ai_state::save, which no scenario reached on the C++ build (reach.md: 0 calls;
 # savenow writes the LENT record of every living entity, and save writes the goals of every monster and NPC), and the
-# knock-down paths (knock_down_local twice in a row: the second call lands while Joseph is down, the branch that only
-# restarts the mode timer; can_be_knocked_down, is_knocked_down, set_mode to the disabled state, the K80 message), then
+# knock-down paths (knock_down_local twice in a row: the second call lands while Joseph is down and is refused by
+# can_be_knocked_down; the "restart the timer" branch after it cannot run, see src/rust/notes/ai.md; set_mode to the
+# disabled state and the K80 message on the first), then
 # a walk into the golems (combat-golems' clicks) and a third save during the fight. The saves go to savetest\ (test
 # saves only). Written without running the game (the porting agent may not run it): the counters of the --rust build
 # (rust ai: lines, save / knock_down_local) say what ran. 3,600 frames = 60 s. An equivalence test, not a claim about
