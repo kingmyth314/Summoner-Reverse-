@@ -1,14 +1,17 @@
 # testsaves/playthrough/pt-08-act2-lenele-dock.sav, 2026-12-13, for the Rust round-2 port of the party inventory unit
 # (src/rust/notes/party_inventory.md). Not run by its author (the module agent may not run the game): the lead runs it
 # plain against --rust and --rust-check. The unit's list functions called directly with harness calls on the game
-# thread (cdecl in the x64 build, so callt's THIS is the first argument): party_inventory_add_type (0x46b980: a new
-# entry with sort, without sort, a merge into an existing entry, a charged item with explicit charges, an invalid type),
+# thread (cdecl in the x64 build, so callt's THIS is the first argument): party_inventory_add_type (0x46b980: with and
+# without sort, explicit and "full" charges, the same type twice, an invalid type; which branch each takes, a new entry,
+# a merge or a charged item, depends on what types 3, 7, 11 and 12 are and on what pt-08 holds: Unknown),
 # party_inventory_find_type_index (0x46bd60, found and not found: the only reach of a function that otherwise only the
 # multiplayer trade calls), party_inventory_remove (0x46bb30, slot 0 freed and sorted), the add_gold console command
 # (a binding with an argument, as rider-console binds ghost_stage 3), and two uses of party inventory items through
 # character_use_inventory_item (useitem, the inventory screen's Use; pt-08 holds both, docs/tools.md). Item type
 # indices 3, 7, 11 and 12 are low rows of items.tbl, which every build loads (the type each is does not matter here).
-# Developer calls, not player input: an equivalence test only. 1,800 frames = 30 s.
+# Developer calls, not player input: an equivalence test only. 1,800 frames = 30 s. Acceptance: in the --rust exit
+# report, party_inventory_add_type, party_inventory_find_type_index and party_inventory_remove have Rust calls (else the
+# calls did not reach the module: check the .addr table resolves 0x46b980, 0x46bd60, 0x46bb30).
 #ini ConsoleKeys Numpad7=add_gold 25
 atframe 300
 callt 46b980 3 2 -1 1

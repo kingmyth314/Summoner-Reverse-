@@ -222,6 +222,7 @@ void process_command(int types)
 }
 void print_to_console(const char *text, int flags) { logf("print(%s,%d) ", text, flags); }
 
+#ifndef PI_CHECK_GLUE
 // ---- The public names. The C++ bodies call each other by their public names, which the glue forwards to the Rust.
 // Here they go to the C++ bodies, so the C++ side of a case is the C++ alone (tools/rust-party_inventory-difftest.mjs
 // renames the glue object's other functions, so these win; the glue still provides the Rust's shims rs_cb_pi_*). ----
@@ -255,6 +256,7 @@ int items_same_type(item_info *a, item_info *b) { return cpp_items_same_type(a, 
 bool character_use_equipped_item(Character *c, int s, int t, void *p, int a) { return cpp_character_use_equipped_item(c, s, t, p, a); }
 bool character_wearing_servant_disguise(Character *c) { return cpp_character_wearing_servant_disguise(c); }
 void cmd_add_gold() { cpp_cmd_add_gold(); }
+#endif // PI_CHECK_GLUE
 
 // ---- the random world ----
 static float rnd_disposable()
@@ -465,6 +467,44 @@ struct args {
 };
 static vector3 point_store;
 
+// --check-glue (PI_CHECK_GLUE): the glue is compiled with RUST_PARTY_INVENTORY_CHECK and keeps its public names, and the
+// "Rust side" of a case calls them: the check wrapper runs the Rust and the C++ (or the C++ alone for a trace-only
+// function) and must leave the C++'s result and state, with no difference counted. The C++ bodies' own calls of the
+// unit's functions go through the wrappers too, so the call log is not compared in this mode.
+#ifdef PI_CHECK_GLUE
+unsigned long long rust_party_inventory_differences();
+#define rs_party_inventory_find_next_in_category party_inventory_find_next_in_category
+#define rs_shop_inventory_find_next_in_category shop_inventory_find_next_in_category
+#define rs_party_inventory_compare party_inventory_compare
+#define rs_shop_inventory_compare shop_inventory_compare
+#define rs_party_inventory_find_first_in_category party_inventory_find_first_in_category
+#define rs_shop_inventory_find_first_in_category shop_inventory_find_first_in_category
+#define rs_item_type_shop_category item_type_shop_category
+#define rs_party_inventory_sort party_inventory_sort
+#define rs_shop_inventory_sort shop_inventory_sort
+#define rs_party_inventory_reset party_inventory_reset
+#define rs_party_inventory_zero_count party_inventory_zero_count
+#define rs_item_obj_pickup item_obj_pickup
+#define rs_party_inventory_add_item party_inventory_add_item
+#define rs_party_inventory_add_type party_inventory_add_type
+#define rs_party_inventory_add_by_name party_inventory_add_by_name
+#define rs_party_inventory_remove party_inventory_remove
+#define rs_party_inventory_clear party_inventory_clear
+#define rs_character_use_inventory_item character_use_inventory_item
+#define rs_party_inventory_find_type party_inventory_find_type
+#define rs_character_has_equipped_type character_has_equipped_type
+#define rs_party_inventory_find_type_index party_inventory_find_type_index
+#define rs_equipment_clear equipment_clear
+#define rs_equipment_free equipment_free
+#define rs_character_equip_item character_equip_item
+#define rs_character_unequip_slot character_unequip_slot
+#define rs_character_find_equipped_type character_find_equipped_type
+#define rs_items_same_type items_same_type
+#define rs_character_use_equipped_item character_use_equipped_item
+#define rs_character_wearing_servant_disguise character_wearing_servant_disguise
+#define rs_cmd_add_gold cmd_add_gold
+#endif
+
 static long long call(int f, bool rust, const args &x, item_info **o1, item_info **o2)
 {
     party_inventory_entry *inv = party_inventory;
@@ -636,7 +676,11 @@ int main(int argc, char **argv)
             ;
         else if (o1_cpp != o1 || o2_cpp != o2)
             what = "out-parameters";
+#ifndef PI_CHECK_GLUE
         else if (strcmp(log_cpp, call_log))
+#else
+        else if (false)
+#endif
             what = "call log";
         if (what) {
             diffs[f]++;
@@ -650,6 +694,12 @@ int main(int argc, char **argv)
         put(&start);
     }
     printf("party_inventory difftest: seed %u, %ld cases, %ld differences\n", seed, cases, total);
+#ifdef PI_CHECK_GLUE
+    unsigned long long glue_diffs = rust_party_inventory_differences();
+    printf("check-glue mode: the glue's check wrappers counted %llu differences\n", glue_diffs);
+    if (glue_diffs)
+        total++;
+#endif
     for (int f = 0; f < RS_PI_COUNT; f++)
         printf("  %-40s %7ld calls %7ld differences\n", fn_names[f], runs[f], diffs[f]);
     return total ? 1 : 0;

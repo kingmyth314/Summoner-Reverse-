@@ -241,13 +241,13 @@ mod game {
         static mut party_inventory: [party_inventory_entry; 521];
         static mut party_gold: i32;
         static mut party_inventory_count: i32;
-        static servant_disguise_items: [*const c_char; 9];
+        static mut servant_disguise_items: [*const c_char; 9];
         static item_types: u8; // ItemType item_types[0x209]: only its address is used
-        static num_item_types: i32;
-        static cur_level_index: i32;
-        static calling_a_command_function: i32;
-        static doing_help_for_comand: i32;
-        static command_argument_int: i32;
+        static mut num_item_types: i32;
+        static mut cur_level_index: i32;
+        static mut calling_a_command_function: i32;
+        static mut doing_help_for_comand: i32;
+        static mut command_argument_int: i32;
         static mut string_buffer: [c_char; 0];
 
         fn qsort(base: *mut c_void, n: usize, size: usize, cmp: unsafe extern "C" fn(*const c_void, *const c_void) -> i32);

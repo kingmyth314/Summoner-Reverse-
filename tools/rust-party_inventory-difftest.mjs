@@ -4,6 +4,7 @@
 // No game files.
 //
 //   node tools/rust-party_inventory-difftest.mjs [--cases N (100000)] [--seed S (1)] [--no-run] [--mutate NAME|all]
+//                                                [--check-glue]
 //
 // --mutate NAME: the negative control. The C++ unit is copied into the build folder with one deliberate one-line
 // change in function NAME (the table below; never in the source tree), and the test must report differences for that
@@ -90,19 +91,25 @@ const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eva
   "-fno-exceptions", "-fno-cxx-exceptions", "-fno-sized-deallocation", "-O2", "-std=c++14", "-w", "-D_MT", "-D_WIN32", "-DWIN32",
   ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_PARTY_INVENTORY"].map((d) => `-D${d}`),
   "-I", join(src, "include"), "-I", join(src, "include", "vsdk"), "-I", join(src, "game")];
-const compile = (u, obj) => {
-  const r = spawnSync(join(CLANG, "clang++.exe"), [...flags, "-c", u, "-o", obj], { encoding: "latin1" });
+// --check-glue: the glue's check wrappers (RUST_PARTY_INVENTORY_CHECK) are linked with their public names and the test
+// calls those as its "Rust side" (difftest.cpp, PI_CHECK_GLUE): each must leave the C++ result and state, and count no
+// difference. The call log is not compared in that mode.
+const checkGlue = args.includes("--check-glue");
+const compile = (u, obj, extra = []) => {
+  const r = spawnSync(join(CLANG, "clang++.exe"), [...flags, ...extra, "-c", u, "-o", obj], { encoding: "latin1" });
   if (r.status) { console.error(`compile failed: ${u}\n${r.stdout}${r.stderr}`); process.exit(1); }
   return obj;
 };
-const glueObj = compile(join(src, "modern", "rust_party_inventory.cpp"), join(out, "rust_party_inventory.o"));
+const glueObj = compile(join(src, "modern", "rust_party_inventory.cpp"), join(out, checkGlue ? "rust_party_inventory-check.o" : "rust_party_inventory.o"),
+  checkGlue ? ["-DRUST_PARTY_INVENTORY_CHECK"] : []);
 // Every function the glue defines except the shims (rs_cb_pi_*) gets another name, so the test's public names win.
 const nm = spawnSync(join(CLANG, "llvm-nm.exe"), ["--defined-only", glueObj], { encoding: "latin1" });
 const renames = (nm.stdout || "").split(/\r?\n/).map((l) => /^\S+ T (\S+)$/.exec(l)).filter(Boolean).map((m) => m[1])
-  .filter((n) => !n.startsWith("rs_cb_pi_")).flatMap((n) => ["--redefine-sym", `${n}=difftest_glue_${n}`]);
-const rw = spawnSync(join(CLANG, "llvm-objcopy.exe"), [...renames, glueObj], { encoding: "latin1" });
+  .filter((n) => !n.startsWith("rs_cb_pi_") && !checkGlue).flatMap((n) => ["--redefine-sym", `${n}=difftest_glue_${n}`]);
+const rw = renames.length ? spawnSync(join(CLANG, "llvm-objcopy.exe"), [...renames, glueObj], { encoding: "latin1" }) : { status: 0 };
 if (rw.status) { console.error(`llvm-objcopy failed\n${rw.stdout}${rw.stderr}`); process.exit(1); }
-const testObj = compile(join(repo, "src", "rust", "pathfinding", "src", "party_inventory", "difftest.cpp"), join(out, "difftest.o"));
+const testObj = compile(join(repo, "src", "rust", "pathfinding", "src", "party_inventory", "difftest.cpp"), join(out, checkGlue ? "difftest-check.o" : "difftest.o"),
+  checkGlue ? ["-DPI_CHECK_GLUE"] : []);
 
 function build(unitFile, tag) {
   const unitObj = compile(unitFile, join(out, `unit${tag}.o`));
@@ -144,8 +151,10 @@ for (const m of list) {
   const r = spawnSync(exe, [opt("--cases", mut === "all" ? "20000" : "100000"), opt("--seed", "1")], { encoding: "latin1" });
   const row = new RegExp(`^\\s+${m[0]}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(r.stdout || "");
   const total = /(\d+) differences\s*$/m.exec((r.stdout || "").split("\n").find((l) => l.startsWith("party_inventory difftest")) || "");
-  const caught = row && Number(row[2]) > 0;
+  // --check-glue: the C++ side is the mutant and so is the wrapper's result; the mutant shows as the wrappers' own count.
+  const glue = /check wrappers counted (\d+) differences/.exec(r.stdout || "");
+  const caught = checkGlue ? glue && Number(glue[1]) > 0 : row && Number(row[2]) > 0;
   if (!caught) missed++;
-  console.log(`mutant ${m[0]}: ${row ? `${row[2]} differences in ${row[1]} calls of it` : "no result"}${total ? `, ${total[1]} in all` : ""} -> ${caught ? "caught" : "NOT CAUGHT"}`);
+  console.log(`mutant ${m[0]}: ${checkGlue ? `check wrappers counted ${glue ? glue[1] : "?"} differences` : row ? `${row[2]} differences in ${row[1]} calls of it` : "no result"}${total && !checkGlue ? `, ${total[1]} in all` : ""} -> ${caught ? "caught" : "NOT CAUGHT"}`);
 }
 process.exit(missed ? 1 : 0);

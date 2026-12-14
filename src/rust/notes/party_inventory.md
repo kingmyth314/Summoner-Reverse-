@@ -17,7 +17,8 @@ windows in the unit, `tools/rust-party_inventory-difftest.mjs` with
 | Pre-port check done | 22:07:08 |
 | First build of the Rust (`--rust`, unresolved 0) | 22:19:08 (started 22:16:45) |
 | Difftest 0 differences, 30 of 30 mutants caught | 22:31 |
-| End | see the commit time of these notes |
+| Check wrappers run out of game (`--check-glue`) | 22:45 |
+| End | 22:50 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -164,21 +165,43 @@ char_info, item objects, shop list, console buffer and argument, out-parameters,
 mock. Results (Observed 2026-12-13): 0 differences in 100,000 cases (seed 1, 2.4 s) and 300,000 (seed 7); `--mutate
 all`: 30 of 30 caught.
 
+`--check-glue` (added 2026-12-13): the glue compiled with `RUST_PARTY_INVENTORY_CHECK` keeps its public names and the
+test's "Rust side" calls them, so each case runs the real check wrapper (snapshot, Rust, restore, C++, compare) against
+the C++ body alone: the result and the state must be the C++'s, and the wrappers must count no difference. Observed:
+0 differences in 100,000 cases and 0 counted by the wrappers; with `--mutate all` the wrappers counted differences for
+each of the 24 compared functions (22 to 1,037,763) and, as designed, none for the 6 trace-only ones. So the snapshots
+restore what the Rust side wrote, and a Rust / C++ divergence shows in the check build's counters.
+
 ## What the lead must run
 
+- Out of game (done here, Observed): `node tools/rust-party_inventory-difftest.mjs` (0 differences), `--mutate all`
+  (30 of 30), `--check-glue` (0 differences counted by the wrappers) and `--check-glue --mutate all` (24 of 24
+  compared functions caught; the 6 trace-only ones are expected NOT CAUGHT there, so that run exits 1).
 - The builds (done here, Observed): `cargo test --release` 45 passed; x64 experimental plain, `--rust`, `--rust-check`
   and VC6 `fixed`: unresolved 0, multiply defined 0.
 - In the game: the 19 scenarios (reach.md) plain against `--rust` and `--rust-check`; for this module especially
   `inventory-shop` and `palace-disguise` (the game agent's), and the new `tools/repro/party_inventory-calls.txt`
   (pt-08; written, not run: check that `useitem Healing Draught` / `Health Tonic` find the items and the `callt`
   lines report a call, and that the `add_gold 25` binding with an argument works, as `ghost_stage 3` does).
+  Acceptance: the `--rust` exit report shows Rust calls of `party_inventory_add_type`, `party_inventory_find_type_index`
+  and `party_inventory_remove`; otherwise the `.addr` table did not resolve 0x46b980 / 0x46bd60 / 0x46bb30 (not seen
+  here: this worktree's build folder had no `.addr` file).
+- A request (shared file): the new tool `tools/rust-party_inventory-difftest.mjs` belongs in `docs/tools.md` (AGENTS.md),
+  which this agent may not edit.
 - Look for `rust party_inventory: ... differs` lines in the `--rust-check` logs, and the NOT CALLED lines.
 
 ## Open
 
-- The brief named an agent command `equip`; the 64-bit host has none (Observed: no `equip` in
-  `src/decomp/modern/agent.cpp` on 2026-12-13; equipment is set with `savedit.mjs --equip`). Equipping and the use of
-  equipped items are reached by the scenarios' own play (character_equip_item 696 calls), not by a command.
+- The brief named an agent command `equip`; none was found (Observed, 2026-12-13: no `"equip"` command in
+  `src/decomp/modern/*.cpp` and none in `docs/tools.md`, which sets equipment with `savedit.mjs --equip`; other folders
+  were not searched). Equipping and unequipping are reached by the scenarios' own play (character_equip_item 696 calls,
+  character_unequip_slot 1,040); the use of an equipped item (character_use_equipped_item) by none.
+- **Merge risks** (Inferred): `item_obj_pickup` (called by gametarget and ai_think) and `character_equip_item` (called by
+  phoenix) are trace-only here; if one of those modules makes its calling function compared, the pickup or the equip
+  runs twice unless their snapshot covers the item object, the save's level item list, the hero's model and effects.
+  `party_inventory_add_by_name` inside a gametarget snapshot needs the inventory, its count and the item pool covered.
+- Before the out-of-game `--check-glue` run the 24 check wrappers had only been compiled; the game's check run is
+  still their first run on real data.
 - Not reached by any scenario: `item_obj_pickup`, `party_inventory_add_item`, `character_has_equipped_type`,
   `character_find_equipped_type`, `items_same_type`, `character_use_equipped_item` (class (b) only). A scenario for
   `item_obj_pickup` needs the item object's address (`items` prints it at run time), which a static script cannot know.
