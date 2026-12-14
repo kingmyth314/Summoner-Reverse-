@@ -540,6 +540,20 @@ tool's header and in `src/rust/notes/<module>.md`.
 numbers or change the world; its test is the repeatable runs). The 18 of its functions the difftest leaves out (random
 numbers, navigation mesh, level geometry, live AI state) are still tested by the repeatable runs only.
 
+### Round 2 (added 2026-12-13, night)
+
+The same pattern for the five modules of round 2 (`src/rust/notes/<module>.md`). Each takes `--cases N`, `--seed S`,
+`--no-run`, and `--mutate NAME|all` (a one-line change of one function in a copy of the C++ unit under `build/`; every
+mutant must be caught).
+
+| Command | Tests |
+|---|---|
+| `node tools/rust-localize-difftest.mjs [--cpp-unit FILE]` | the text tables (the module where Rust owns its data): synthetic string and name tables, loads, lookups, the charset remap, the French punctuation and the escapes; two live instances compared by content (result class and bytes) and whole state after loads. The game's own dump: environment variable `SUMMONER_LOCALIZE_DUMP=<file>` (the check build also writes `<file>.rust`) |
+| `node tools/rust-phoenix-difftest.mjs` | the Phoenix Rider's AI (all 38 ported functions) on fake characters with logging mocks |
+| `node tools/rust-ai_think-difftest.mjs` | the AI's think and goal functions (all 32) with logging mocks |
+| `node tools/rust-party_inventory-difftest.mjs [--check-glue]` | the party inventory (all 30); `--check-glue` runs the real check wrappers against the C++ |
+| `node tools/rust-gametarget-difftest.mjs` | the world mouse (all 23) with stand-ins |
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same
