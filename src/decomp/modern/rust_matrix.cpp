@@ -27,10 +27,14 @@
 // visible character each frame), so only every Nth call of each function may be compared; the others run the C++
 // alone and count as C++ calls. Read at the first frame; calls before it compare every time.
 //
-// Trace-only: matrix::set_random draws rand() through vector3::random_direction, so in the check mode it runs the
-// C++ only (its Rust is tested by the --rust build against the plain one, docs/future/repeatable-runs.md). No other
-// ported function has a side effect outside `this` and its out-parameters: the shims below are pure (or write only
-// their out-parameter), so running them once per side changes nothing.
+// matrix::set_random draws rand() through vector3::random_direction. Until 2026-12-13 it was trace-only (the C++
+// alone in the check mode); since then the rand state is saved before the Rust side and written back before the C++
+// (the shared accessor, modern/repro_rand.h), and the two sides' end states are compared, so it is compared like the
+// others. No other ported function has a side effect outside `this` and its out-parameters: the shims below are pure
+// (or write only their out-parameter), so running them once per side changes nothing.
+//
+// The counters, the report, the depth guard and the difference text are the shared ones (engine/rust/rust_glue.h,
+// 2026-12-13); the module record is thread_local, so each thread has its own depth guard, as before.
 #ifdef RUST_MATRIX
 
 #include <string.h>
@@ -39,6 +43,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include "engine/rust/matrix_rust.h"
+#include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
 
 using cpp_matrix_ref::ref;
@@ -87,86 +92,46 @@ static const char *const fn_names[F_COUNT] = {
     "matrix43_set_interpolated",
 };
 
-static unsigned long long cpp_calls[F_COUNT], fn_checks[F_COUNT], fn_diffs[F_COUNT];
-static unsigned long fn_logged[F_COUNT];
+RG_COUNTERS(F_COUNT);
+// thread_local: the depth guard is per thread (the counters are shared; a lost count would be harmless).
+static thread_local rg_module M = { "matrix", F_COUNT, fn_names, rs_matrix_counters, cpp_calls, fn_checks, fn_diffs, NULL, 0 };
 static int check_every = 1;   // [Debug] RustMatrixCheckEvery (check mode)
 
-unsigned long long rust_matrix_differences()
-{
-    unsigned long long d = 0;
-    for (int f = 0; f < F_COUNT; f++)
-        d += fn_diffs[f];
-    return d;
-}
+unsigned long long rust_matrix_differences() { return rg_total_diffs(&M); }
 
 // ---- The counters' report (both modes) --------------------------------------------------------------------------------
 
-#include <windows.h>
+static const rg_report_fmt report_fmt = { 5, false, false, NULL, NULL, NULL, NULL, RG_NC_PER_SIDE, false, NULL, NULL, true };
 static void rust_matrix_report(const char *when)
 {
 #ifdef RUST_MATRIX_CHECK
-    const bool check = true;
+    char extra[64];
+    snprintf(extra, sizeof extra, " (every %d. call compared)", check_every);
+    rg_report(&M, &report_fmt, true, when, extra);
 #else
-    const bool check = false;
+    rg_report(&M, &report_fmt, false, when, NULL);
 #endif
-    unsigned long long checks = 0, diffs = 0, rs = 0, cpp = 0;
-    for (int f = 0; f < F_COUNT; f++) {
-        checks += fn_checks[f];
-        diffs += fn_diffs[f];
-        rs += rs_matrix_counters[f];
-        cpp += cpp_calls[f];
-    }
-    if (check)
-        exp_log("rust matrix: %s: %llu differences in %llu compared calls; %llu Rust calls, %llu C++ calls (every %d. call "
-                "compared)", when, diffs, checks, rs, cpp, check_every);
-    else
-        exp_log("rust matrix: %s: %llu Rust calls", when, rs);
-    for (int f0 = 0; f0 < F_COUNT; f0 += 5) {
-        char line[900];
-        int n = 0;
-        for (int f = f0; f < F_COUNT && f < f0 + 5; f++)
-            n += check ? snprintf(line + n, sizeof line - n, " %s %llu/%llu/%llu", fn_names[f], rs_matrix_counters[f],
-                                  cpp_calls[f], fn_diffs[f])
-                       : snprintf(line + n, sizeof line - n, " %s %llu", fn_names[f], rs_matrix_counters[f]);
-        exp_log("rust matrix: %s: per function (%s):%s", when, check ? "Rust calls/C++ calls/differences" : "Rust calls", line);
-    }
-    for (int side = 0; side < (check ? 2 : 1); side++) {
-        char line[1000];
-        int n = 0, k = 0;
-        for (int f = 0; f < F_COUNT; f++)
-            if ((side ? cpp_calls[f] : rs_matrix_counters[f]) == 0 && n < (int)sizeof line - 64) {
-                n += snprintf(line + n, sizeof line - n, "%s%s", k ? ", " : " ", fn_names[f]);
-                k++;
-            }
-        if (k)
-            exp_log("rust matrix: %s: NOT CALLED (%s side, %d functions):%s", when, side ? "C++" : "Rust", k, line);
-    }
 }
 static void rust_matrix_atexit() { rust_matrix_report("at exit"); }
 
 void rust_matrix_frame()
 {
-    static DWORD last;
-    static bool started;
-    DWORD now = GetTickCount();
-    if (!started) {
-        started = true;
-        last = now;
-        atexit(rust_matrix_atexit);
+    static rg_ticker tick;
+    switch (rg_tick(&tick, rust_matrix_atexit)) {
+    case 1:
 #ifdef RUST_MATRIX_CHECK
         check_every = exp_ini_int("Debug", "RustMatrixCheckEvery", 1);
         if (check_every < 1)
             check_every = 1;
         exp_log("rust matrix: check mode (--rust-check): every %d. outermost call of each of the matrix unit's 38 ported "
-                "functions runs the Rust and the C++, the C++ result is used (set_random: C++ only)", check_every);
+                "functions runs the Rust and the C++, the C++ result is used", check_every);
 #else
         exp_log("rust matrix: --rust: the matrix unit's 38 ported functions run in Rust");
 #endif
-        return;
-    }
-    if (now - last >= 5000) {
-        last = now;
+        break;
+    case 2:
         rust_matrix_report("5 s");
+        break;
     }
 }
 void rust_matrix_level_loaded() {}
@@ -226,16 +191,13 @@ void matrix43_set_interpolated(matrix43 *out, const quaternion &qa, const quater
 
 // ---- --rust-check: both sides, compared ---------------------------------------------------------------------------------
 
-static thread_local int mx_depth;   // > 0 while an outermost comparison runs (on this thread)
 static unsigned long long seen[F_COUNT];
 
 // True when this call runs the C++ alone: nested in a comparison, or not this function's every Nth call.
 static inline bool mx_cpp_only(int f)
 {
-    if (mx_depth) {
-        cpp_calls[f]++;
+    if (rg_nested(&M, f))
         return true;
-    }
     if (check_every > 1 && ++seen[f] % (unsigned long long)check_every) {
         cpp_calls[f]++;
         return true;
@@ -243,58 +205,19 @@ static inline bool mx_cpp_only(int f)
     return false;
 }
 
-static unsigned fbits(float f) { unsigned u; memcpy(&u, &f, 4); return u; }
-static bool feq(float a, float b) { return fbits(a) == fbits(b) || (a != a && b != b); }
+static unsigned fbits(float f) { return rg_fbits(f); }
 
-struct mx_check {
-    int f;
-    int n;
-    char why[400];
-};
-static void ck_note(mx_check *c, const char *fmt, ...)
-{
-    va_list ap;
-    if (c->n >= (int)sizeof c->why - 1)
-        return;
-    va_start(ap, fmt);
-    int k = vsnprintf(c->why + c->n, sizeof c->why - c->n, fmt, ap);
-    va_end(ap);
-    if (k > 0)
-        c->n += k;
-}
-static void ck_begin(mx_check *c, int f)
-{
-    c->f = f; c->n = 0; c->why[0] = 0;
-    mx_depth++;
-    fn_checks[f]++;
-}
+typedef rg_check mx_check;
+static void ck_begin(mx_check *c, int f) { rg_begin(c, &M, f); }
 static void ck_mid(mx_check *c) { cpp_calls[c->f]++; }
-static void ck_fs(mx_check *c, const char *what, const float *r, const float *k, int count)
-{
-    for (int i = 0; i < count; i++)
-        if (!feq(r[i], k[i])) {
-            ck_note(c, " %s[%d] rs %08x cpp %08x;", what, i, fbits(r[i]), fbits(k[i]));
-            return;
-        }
-}
+static void ck_fs(mx_check *c, const char *what, const float *r, const float *k, int count) { rg_ck_floats(c, what, r, k, count); }
 static void ck_f(mx_check *c, const char *what, float r, float k) { ck_fs(c, what, &r, &k, 1); }
 static void ck_m(mx_check *c, const char *what, const matrix &r, const matrix &k) { ck_fs(c, what, &r.rvec.x, &k.rvec.x, 9); }
 static void ck_m43(mx_check *c, const char *what, const matrix43 &r, const matrix43 &k) { ck_fs(c, what, &r.m[0][0], &k.m[0][0], 12); }
 static void ck_v3(mx_check *c, const char *what, const vector3 &r, const vector3 &k) { ck_fs(c, what, &r.x, &k.x, 3); }
-static void ck_i(mx_check *c, const char *what, long long r, long long k)
-{
-    if (r != k)
-        ck_note(c, " %s rs %lld cpp %lld;", what, r, k);
-}
+static void ck_i(mx_check *c, const char *what, long long r, long long k) { rg_ck_i(c, what, r, k); }
 // After the C++ ran: true when the difference is to be logged (then call ck_log with the inputs).
-static bool ck_end(mx_check *c)
-{
-    mx_depth--;
-    if (!c->n)
-        return false;
-    fn_diffs[c->f]++;
-    return fn_logged[c->f] < 10 || fn_diffs[c->f] % 1000 == 0;
-}
+static bool ck_end(mx_check *c) { return rg_end(c); }
 // The inputs as (name, const float *, count) triples, ended by a null name; floats in hex.
 static void ck_log(mx_check *c, ...)
 {
@@ -314,9 +237,7 @@ static void ck_log(mx_check *c, ...)
             n += snprintf(in + n, sizeof in - n, " %08x", fbits(p[i]));
     }
     va_end(ap);
-    fn_logged[c->f]++;
-    exp_log("rust matrix: %s differs (#%llu of %llu compared calls):%s inputs%s", fn_names[c->f], fn_diffs[c->f],
-            fn_checks[c->f], c->why, in);
+    rg_log_diff(c, "compared calls):%s inputs%s", c->why, in);
 }
 
 // Plain copies (matrix's copy constructor is a ported unit's out-of-line function; a byte copy is what it does).
@@ -541,11 +462,18 @@ void matrix::transpose_in_place()
     MUT_END(ref(this)->transpose_in_place());
     if (ck_end(&c)) ck_log(&c, F9(in), (const char *)0);
 }
-// Trace-only: rand() must not be drawn twice. The Rust runs in the --rust build.
+// rand() is drawn by both sides: the rand state is saved before the Rust and written back before the C++, and the two
+// end states are compared (trace-only until 2026-12-13).
 void matrix::set_random()
 {
-    cpp_calls[F_SET_RANDOM]++;
-    ref(this)->set_random();
+    MUT_BEGIN(F_SET_RANDOM, ref(this)->set_random());
+    rg_rand rnd;
+    rg_rand_save(&rnd);
+    rs_matrix_set_random(&rs);
+    rg_rand_mid(&rnd);
+    MUT_END(ref(this)->set_random());
+    rg_rand_compare(&rnd, &c, true);
+    if (ck_end(&c)) ck_log(&c, F9(in), (const char *)0);
 }
 void matrix::invert()
 {
