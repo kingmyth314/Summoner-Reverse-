@@ -21,7 +21,8 @@ windows in the unit, `tools/rust-ai_move-difftest.mjs` with `src/rust/pathfindin
 | First build of the Rust (`cargo check`, the game library) | 16:59 |
 | Difftest: 0 differences in 170,000 cases (after one porting error found by it, below) | 17:06 |
 | `--mutate all`: 17 of 17 caught | 17:07 |
-| Link builds, sweep, notes, commit | see the end of this file |
+| D27332 found on review, fixed (17:13); link builds through the lock (waited 17:18-17:29), all done | 17:35 |
+| End (notes, commit) | 17:37 |
 
 Fifteen agents shared the machine (link builds through the round's lock).
 
@@ -227,7 +228,8 @@ functions store is compared):
 | `cargo test --release` (src/rust/pathfinding) | 59 passed (2 new: the turn factor index, the alpha byte and the band reflection) |
 | `node tools/rust-ai_move-difftest.mjs --cases 170000` | 0 differences, 10,000 calls of each of the 17 functions |
 | `node tools/rust-ai_move-difftest.mjs --mutate all` (20,000 cases each) | 17 of 17 mutants caught (6 to 1,073 differences in about 1,177 calls of the mutated function) |
-| link builds and sweep | below |
+| `link-build --config experimental --compiler clang --arch x64`: `--rust`, `--rust-check`, plain; `--config fixed` (VC6) | each: 259 units, unresolved 0, multiply defined 0 (17:30-17:35) |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_ai_move --check src/decomp/vc6-matches.txt` (with the windows and both fixes) | 13 match, 6 differ, 0 lost |
 
 **A porting error the difftest found** (Observed): the first run had 5 differences (avoid_characters, follow_path,
 mode_traveling_frame): the Rust did not reset `blocked` at the start of the steer block, so a `blocked` from the
