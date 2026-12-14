@@ -11,7 +11,7 @@
 // --log FILE: the agent's whole answer to the script (every command's output: party, flag, npcdead ... lines).
 // --before "CMDS": commands run before the load (e.g. "wait 30000" in the menu; the epoch makes them not matter).
 // --rand: also the callers of every rand call ("R" lines; StateTraceRand). --game / --exe default to SUMMONER_GAME / SUMMONER_EXE (as tools/agent.mjs). The script holds agent commands, one
-// per line, with "atframe N" / "waitframes N" between them (frames since the load); # starts a comment. Commands with
+// per line, with "atframe N" / "waitframes N" between them (frames since the load); # starts a comment (at the start of a line or after white space). Commands with
 // a duration (click, key, postkey, drag, wait) are turned into frame steps by the game (modern/agent.cpp). A line
 // "#ini SECTION KEY=VALUE" sets that ini key for the run (restored afterwards), e.g. "#ini ConsoleKeys Numpad1=slew".
 // --frames: the frame to stop at (default: the script's last atframe). Compare two traces with tools/trace-diff.mjs.
@@ -79,7 +79,8 @@ const rawLines = readFileSync(scriptFile, "utf8").split(/\r?\n/);
 // "#ini SECTION KEY=VALUE" lines (2026-12-13): ini keys the scenario needs, set for the run like the repro keys (for
 // example [ConsoleKeys] bindings for developer commands sent with postkey).
 const iniLines = rawLines.map((l) => /^#ini\s+(\w+)\s+([^=\s]+)=(.*)$/.exec(l.trim())).filter(Boolean).map((m) => [m[1], m[2], m[3].trim()]);
-const lines = rawLines.map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
+// A comment starts with # at the start of a line or after white space, so names such as "Iron Golem#1" keep theirs.
+const lines = rawLines.map((l) => l.replace(/(^|\s)#.*/, "").trim()).filter(Boolean);
 const lastAt = Math.max(0, ...lines.map((l) => /^atframe\s+(\d+)/i.exec(l)).filter(Boolean).map((m) => Number(m[1])));
 const frames = Number(opt("frames", lastAt));
 const dt = opt("dt", "1/60");

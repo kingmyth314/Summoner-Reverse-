@@ -1,106 +1,154 @@
 # testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory), 2026-12-13, for the Rust round-1
-# coverage (src/rust/notes/coverage.md): the lab script's rooms and the flipper puzzle. navgoto (a harness teleport)
-# onto room 1's $symbol (the four Iron Golems; then lsf_room1_killed every frame) and room 4's $platform (the
-# prisoners; then room4_check_done every frame); the level's use hook (ls_khosanilab_use, 0x4f95a0, the function a
-# click on a door or level object reaches) with two room 7 runes out of order (room7_doors, reset_runes 2 s later),
-# the twelve pylon triggers of room 3 (pylon_use, room2_doors) and the 32 flippers in turn (puzzle_use, build_grid and
-# the beam: trace_beam, flood_connected, the corners, emit_segment ...). 2,400 frames = 40 s.
+# coverage (src/rust/notes/coverage.md): the lab script's rooms, each trigger fired and its flag read, and the flipper
+# puzzle. navgoto (a harness teleport) to each room's navpoint ($rm1, $rm2, $rm4, $rm5, $rm7, $rm8: the intros), onto
+# room 1's $symbol (the four Iron Golems) and room 4's $platform (the prisoners); npckill (a harness shortcut) of the
+# golems, the Onyx and Steel Golems and the prisoners, so lsf_room1_killed, the onyx and steel blocks of the frame hook
+# and room4_check_done take their branches; the level's use hook (ls_khosanilab_use, 0x4f95a0, the function a click on
+# a door or level object reaches) with the twelve pylon triggers of room 3 (pylon_use, room2_doors), two room 7 runes
+# out of order (room7_doors, reset_runes 2 s later) and the 32 flippers in turn (puzzle_use, build_grid and the beam).
+# 4,200 frames = 70 s. An equivalence test, not a claim about the game.
 atframe 300
+navgoto $rm1
+atframe 450
+flag room1
 navgoto $symbol
 atframe 600
-navgoto $platform
-atframe 900
-callstr 4f95a0 Lab-Rm7-Runenumber03
-atframe 960
-callstr 4f95a0 Lab-Rm7-Runenumber05
-atframe 1100
-callstr 4f95a0 LeftPylonTrigger-01
-atframe 1120
-callstr 4f95a0 LeftPylonTrigger-02
-atframe 1140
-callstr 4f95a0 LeftPylonTrigger-03
-atframe 1160
-callstr 4f95a0 LeftPylonTrigger-04
-atframe 1180
-callstr 4f95a0 LeftPylonTrigger-05
+flag room1_stepped
+npckill Iron Golem#1
+npckill Iron Golem#2
+npckill Iron Golem#3
+npckill Iron Golem#4
+atframe 1000
+flag room1_killed
+navgoto $rm2
+atframe 1150
+flag room2
 atframe 1200
-callstr 4f95a0 LeftPylonTrigger-06
+callstr 4f95a0 LeftPylonTrigger-01
 atframe 1220
-callstr 4f95a0 RightPylonTrigger-01
+callstr 4f95a0 LeftPylonTrigger-02
 atframe 1240
-callstr 4f95a0 RightPylonTrigger-02
+callstr 4f95a0 LeftPylonTrigger-03
 atframe 1260
-callstr 4f95a0 RightPylonTrigger-03
+callstr 4f95a0 LeftPylonTrigger-04
 atframe 1280
-callstr 4f95a0 RightPylonTrigger-04
+callstr 4f95a0 LeftPylonTrigger-05
 atframe 1300
-callstr 4f95a0 RightPylonTrigger-05
+callstr 4f95a0 LeftPylonTrigger-06
 atframe 1320
+callstr 4f95a0 RightPylonTrigger-01
+atframe 1340
+callstr 4f95a0 RightPylonTrigger-02
+atframe 1360
+callstr 4f95a0 RightPylonTrigger-03
+atframe 1380
+callstr 4f95a0 RightPylonTrigger-04
+atframe 1400
+callstr 4f95a0 RightPylonTrigger-05
+atframe 1420
 callstr 4f95a0 RightPylonTrigger-06
 atframe 1500
-callstr 4f95a0 puzzle-flippers01
-atframe 1515
-callstr 4f95a0 puzzle-flippers02
-atframe 1530
-callstr 4f95a0 puzzle-flippers03
-atframe 1545
-callstr 4f95a0 puzzle-flippers04
-atframe 1560
-callstr 4f95a0 puzzle-flippers05
-atframe 1575
-callstr 4f95a0 puzzle-flippers06
-atframe 1590
-callstr 4f95a0 puzzle-flippers07
-atframe 1605
-callstr 4f95a0 puzzle-flippers08
-atframe 1620
-callstr 4f95a0 puzzle-flippers09
-atframe 1635
-callstr 4f95a0 puzzle-flippers10
-atframe 1650
-callstr 4f95a0 puzzle-flippers11
-atframe 1665
-callstr 4f95a0 puzzle-flippers12
-atframe 1680
-callstr 4f95a0 puzzle-flippers13
-atframe 1695
-callstr 4f95a0 puzzle-flippers14
-atframe 1710
-callstr 4f95a0 puzzle-flippers15
-atframe 1725
-callstr 4f95a0 puzzle-flippers16
-atframe 1740
-callstr 4f95a0 puzzle-flippers17
-atframe 1755
-callstr 4f95a0 puzzle-flippers18
-atframe 1770
-callstr 4f95a0 puzzle-flippers19
-atframe 1785
-callstr 4f95a0 puzzle-flippers20
+npckill Onyx Golem#1
+npckill Onyx Golem#2
+npckill Onyx Golem#3
+npckill Onyx Golem#4
 atframe 1800
-callstr 4f95a0 puzzle-flippers21
-atframe 1815
-callstr 4f95a0 puzzle-flippers22
-atframe 1830
-callstr 4f95a0 puzzle-flippers23
-atframe 1845
-callstr 4f95a0 puzzle-flippers24
-atframe 1860
-callstr 4f95a0 puzzle-flippers25
-atframe 1875
-callstr 4f95a0 puzzle-flippers26
-atframe 1890
-callstr 4f95a0 puzzle-flippers27
-atframe 1905
-callstr 4f95a0 puzzle-flippers28
-atframe 1920
-callstr 4f95a0 puzzle-flippers29
-atframe 1935
-callstr 4f95a0 puzzle-flippers30
+flag room2_killed
+navgoto $rm4
 atframe 1950
-callstr 4f95a0 puzzle-flippers31
-atframe 1965
-callstr 4f95a0 puzzle-flippers32
+flag room4
+navgoto $platform
 atframe 2100
+flag room4_started
+npckill Khosani Prisoner#1
+npckill Khosani Prisoner#2
+npckill Khosani Prisoner#3
+npckill Khosani Prisoner#4
+atframe 2450
+flag room4_finished
+navgoto $rm5
+atframe 2600
+flag room5
+navgoto $rm7
+atframe 2750
+flag room7
+callstr 4f95a0 Lab-Rm7-Runenumber03
+atframe 2810
+callstr 4f95a0 Lab-Rm7-Runenumber05
+atframe 3000
+npckill Steel Golem#1
+npckill Steel Golem#2
+npckill Steel Golem#3
+npckill Steel Golem#4
+atframe 3350
+flag room7_killed
+navgoto $rm8
+atframe 3500
+flag room8
+atframe 3550
+callstr 4f95a0 puzzle-flippers01
+atframe 3565
+callstr 4f95a0 puzzle-flippers02
+atframe 3580
+callstr 4f95a0 puzzle-flippers03
+atframe 3595
+callstr 4f95a0 puzzle-flippers04
+atframe 3610
+callstr 4f95a0 puzzle-flippers05
+atframe 3625
+callstr 4f95a0 puzzle-flippers06
+atframe 3640
+callstr 4f95a0 puzzle-flippers07
+atframe 3655
+callstr 4f95a0 puzzle-flippers08
+atframe 3670
+callstr 4f95a0 puzzle-flippers09
+atframe 3685
+callstr 4f95a0 puzzle-flippers10
+atframe 3700
+callstr 4f95a0 puzzle-flippers11
+atframe 3715
+callstr 4f95a0 puzzle-flippers12
+atframe 3730
+callstr 4f95a0 puzzle-flippers13
+atframe 3745
+callstr 4f95a0 puzzle-flippers14
+atframe 3760
+callstr 4f95a0 puzzle-flippers15
+atframe 3775
+callstr 4f95a0 puzzle-flippers16
+atframe 3790
+callstr 4f95a0 puzzle-flippers17
+atframe 3805
+callstr 4f95a0 puzzle-flippers18
+atframe 3820
+callstr 4f95a0 puzzle-flippers19
+atframe 3835
+callstr 4f95a0 puzzle-flippers20
+atframe 3850
+callstr 4f95a0 puzzle-flippers21
+atframe 3865
+callstr 4f95a0 puzzle-flippers22
+atframe 3880
+callstr 4f95a0 puzzle-flippers23
+atframe 3895
+callstr 4f95a0 puzzle-flippers24
+atframe 3910
+callstr 4f95a0 puzzle-flippers25
+atframe 3925
+callstr 4f95a0 puzzle-flippers26
+atframe 3940
+callstr 4f95a0 puzzle-flippers27
+atframe 3955
+callstr 4f95a0 puzzle-flippers28
+atframe 3970
+callstr 4f95a0 puzzle-flippers29
+atframe 3985
+callstr 4f95a0 puzzle-flippers30
+atframe 4000
+callstr 4f95a0 puzzle-flippers31
+atframe 4015
+callstr 4f95a0 puzzle-flippers32
+atframe 4100
 party
-atframe 2400
+atframe 4200
