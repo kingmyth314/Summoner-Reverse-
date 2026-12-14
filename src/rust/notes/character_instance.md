@@ -18,8 +18,16 @@ exports), the rename windows and two UB settlements in the unit, the difftest (`
 | Start (brief read; base c1d8f89 already an ancestor; Sum.exe copied) | 16:39 |
 | End of the pre-port check | 16:49 |
 | First build of the Rust (rustc, the module alone) | 17:01 |
-| Difftest: 0 differences | 17:20 |
-| (filled in at the end) | |
+| Difftest: 0 differences (first full run) | 17:08 |
+| First commit (port, glue, difftest; 47 of 49 mutants, then 49 of 49) | 17:27 |
+| `--rust` links (unresolved 0; waited 16 min for the build lock) | 17:30 |
+| Strict sweep of the unit, VC6 `fixed` (waited 24 min for the lock) | 17:52 |
+| `--rust-check`, plain x64 | 17:57 / 18:01 |
+| End | 18:03 |
+
+Builds (Observed): `--rust` and `--rust-check` about 2 min each (full recompiles), VC6 `fixed` under 1 min, the sweep
+of the unit under 1 s; the build lock's 15-s polling lost to agents chaining builds, so most of the wall time after
+17:27 was waiting.
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -61,7 +69,7 @@ counters (reported on the `rust character_instance:` total line):
    active anim moves; also count >= 3 with all weights 0) sets the bone from `quaternion result`, never written. The
    original takes whatever the stack held. Both sides: the identity (0, 0, 0, 1). Counter "bone set from the
    never-written quaternion". In the difftest's random characters (bone weights 0 in 20% of the bones) this happens
-   about 60,000 times in 300 rounds, so it is common wherever a bone has weight 0 in every active anim. Such a bone's
+   about 630,000 times in 3,000 rounds, so it is common wherever a bone has weight 0 in every active anim. Such a bone's
    rotation is garbage in the plain 64-bit build and the identity in the Rust builds; its children and tag points move
    with it. The state trace does not hash bone poses, but tag positions feed projectile and effect origins, so
    **this can make a `--rust` trace differ from plain** without a porting error (the plan's triage rule; Inferred).
@@ -216,8 +224,46 @@ check-mode glue (the real snapshot and comparison of the game build). The six tr
 directly (Rust export against the C++ reference body on two instances, buffers and stand-in logs compared). The real
 matrix, vector, quaternion, floatmath and anim_track units are linked; skeleton::get_root_velocity is a copy of its body.
 
-(Results filled in at the end.)
+**Results (Observed, 2026-12-14):** 3,000 rounds per seed, seeds 1, 2 and 3: **0 differences** each (about 45,000
+compared calls per function per seed, 230,000 `process` calls; the trace-only functions 3,000 to 6,000 direct cases).
+Per-function mutants (`--mutate all`, 300 rounds): **49 of 49 caught** (the numbers per function in the run's output;
+two first choices were replaced: `reset_anims`' memset size, which reaches only weights the test never uses, and a
+`blend_bone_keys` change that fed quaternion_slerp a parameter of -inf, below).
+
+**Two loops of the original that never end (Observed in the difftest, on both sides; Inferred unreachable in the
+game):**
+- `quaternion_slerp` wraps its parameter with `while (t < 0) t += 1`: a weight of -inf never gets there. A blend
+  weight of -inf comes from `skeleton_get_bone_blend_weight` with a time past the anim's end and a `fade_out` of 0.
+  In the game an action anim's time passes its end only inside `increment_tick` (advance, then the clamp at the end),
+  and no bone is built in between; the test's direct `advance_anim_time` calls clamp afterwards as the game does.
+- `increment_tick`'s wrap loop (`phase -= 1` while `phase >= 1`) never ends at a phase of 2^24 or more. With state
+  weights of both signs the weight sum can be tiny and the phase step huge; the game sets no negative weight
+  (Inferred), and the test uses none.
+
+The events in the test (3,000 rounds): blend index outside the array about 370,000, the never-written quaternion about
+630,000 (random bone weights of 0 make both common); anim index out of range 0 (the test passes valid anims).
+
+## Checks before the hand-off (Observed, 2026-12-14)
+
+- `cargo test --release` (src/rust/pathfinding): 61 passed (4 new: the tick constants, the blend ramp, phase and
+  ticks, len and transform).
+- `--config experimental --compiler clang --arch x64` with `--rust`, with `--rust-check`, and plain: unresolved 0;
+  multiply defined 0. VC6 `--config fixed`: unresolved 0; multiply defined 0.
+- `VC6_STRICT=1 node tools/vc6-sweep.mjs --only character_instance --check src/decomp/vc6-matches.txt`: 51 match,
+  0 lost (the windows and the two UB settlements are under the define only).
+- Difftest: 0 differences (3 seeds x 3,000 rounds); 49 of 49 mutants caught.
 
 ## For the lead
 
-(Filled in at the end.)
+1. Run every scenario plain against `--rust` and `--rust-check`. The `rust character_instance:` lines report the
+   three events; **read "bone set from the never-written quaternion" first**: if it is large, a trace difference of
+   `--rust` against plain may be this settled UB (the plain build's pose of such bones is stack garbage), not a
+   porting error. To test that, build plain with the identity too (the `#else` branch of `blend_bone_keys`'s
+   `result`) and compare that against `--rust`.
+2. `tools/repro/ai_think-stealth.txt` on `--rust`: it should crash where every build crashes (get_anim_root_speed,
+   anim -1), with the anim-index event counted.
+3. New scenario, not run by me: `tools/repro/character_instance-turn-anims.txt` (walk-masad with `Turn_anims 1`),
+   for `set_anim_speed`. Its third click is a guess; check that the plain runs repeat.
+4. Check mode compares every call; if the soak is too slow, `[Debug] RustCharacterInstanceCheckEvery=7` (or 31).
+5. Merge: no shared file changed. The difftest links matrix.cpp without RUST_MATRIX (C++), as the matrix difftest
+   does with its own units; after the vecquat merge, rerun it (the shims call the C names either way).

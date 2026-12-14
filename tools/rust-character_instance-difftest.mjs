@@ -6,7 +6,7 @@
 // quaternion, floatmath, anim_track) and src/rust/pathfinding/src/character_instance/difftest.cpp, with the 64-bit
 // player build's clang flags, and runs the comparison. No game files.
 //
-//   node tools/rust-character_instance-difftest.mjs [--rounds N (300)] [--seed S (1)] [--no-run] [--cpp-unit FILE]
+//   node tools/rust-character_instance-difftest.mjs [--rounds N (3000)] [--seed S (1)] [--no-run] [--cpp-unit FILE]
 //   node tools/rust-character_instance-difftest.mjs --mutate all|NAME [--rounds N (60)]
 // --cpp-unit FILE: compile FILE instead of vsdk/character_instance.cpp (the mutants use it).
 // --mutate: per function, a copy of the unit with one deliberate one-line change in that function goes to
@@ -180,6 +180,6 @@ link(unitObj, objs, exe);
 console.log(`built ${exe}`);
 if (args.includes("--no-run")) process.exit(0);
 const t0 = Date.now();
-const r = run(exe, opt("--rounds", "300"), opt("--seed", "1"), false);
+const r = run(exe, opt("--rounds", "3000"), opt("--seed", "1"), false);
 console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(r.status ?? 1);
