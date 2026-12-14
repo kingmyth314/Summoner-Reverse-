@@ -217,17 +217,8 @@ pub const C_SSCANF_FAILED: usize = 48;
 pub const C_NAVPOINT_MISSING: usize = 49;
 pub const C_COUNT: usize = 50;
 
-/// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
-#[repr(C, align(16))]
-pub struct KlCounters(pub [u64; C_COUNT]);
-#[no_mangle]
-pub static mut rs_khosani_lab_counters: KlCounters = KlCounters([0; C_COUNT]);
-
-#[inline(always)]
-unsafe fn count(i: usize) {
-    let p = addr_of_mut!(rs_khosani_lab_counters) as *mut u64;
-    *p.add(i) += 1;
-}
+// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
+rs_counters!(rs_khosani_lab_counters, KlCounters, C_COUNT);
 
 // ---- Helpers ----------------------------------------------------------------------------------------------------
 

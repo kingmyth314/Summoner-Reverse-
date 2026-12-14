@@ -42,6 +42,10 @@ void exp_log(const char *fmt, ...)
 int exp_ini_int(const char *, const char *, int def) { return def; }
 unsigned long long rust_matrix_differences();
 // (The vector unit's random_direction draws through frand / frand_range, which the floatmath unit defines.)
+// rand / srand and the rand-state accessor the check-mode glue uses for set_random (2026-12-13): the game's
+// algorithm (modern/repro.cpp), defined here because the test does not link repro.cpp.
+#define REPRO_RAND_STANDIN
+#include "modern/repro_rand.h"
 
 // ---- Random inputs ----------------------------------------------------------------------------------------------
 

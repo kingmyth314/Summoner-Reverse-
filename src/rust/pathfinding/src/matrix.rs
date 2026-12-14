@@ -145,23 +145,10 @@ pub const C_M43_INTERPOLATE: usize = 35;
 pub const C_M43_INTERPOLATE_QUAT: usize = 36;
 pub const C_M43_SET_INTERPOLATED: usize = 37;
 
-/// 16-byte aligned: clang assumes that an `extern` array of 16 bytes or more is (the x86-64 ABI's rule for arrays),
-/// and the C++ that sums the counters loads them with `movdqa`. With Rust's own alignment of 8 the first difftest
-/// run crashed there (2026-12-13).
-#[repr(C, align(16))]
-pub struct Counters(pub [u64; C_COUNT]);
-
-#[no_mangle]
-pub static mut rs_matrix_counters: Counters = Counters([0; C_COUNT]);
-
-#[inline(always)]
-fn count(i: usize) {
-    // One add per call; the game is single-threaded where it uses the matrices (a lost count would be harmless).
-    unsafe {
-        let p = addr_of_mut!(rs_matrix_counters.0) as *mut u64;
-        *p.add(i) += 1;
-    }
-}
+// 16-byte aligned: clang assumes that an `extern` array of 16 bytes or more is (the x86-64 ABI's rule for arrays),
+// and the C++ that sums the counters loads them with `movdqa`. With Rust's own alignment of 8 the first difftest
+// run crashed there (2026-12-13).
+rs_counters!(safe rs_matrix_counters, Counters, C_COUNT);
 
 // ---- Arithmetic helpers ---------------------------------------------------------------------------------------------
 
@@ -170,15 +157,9 @@ fn w(x: f32) -> f64 {
     x as f64
 }
 
-/// SSE2's sqrtsd (what clang emits for a sqrt it knows cannot set errno, e.g. vector3::len's sum of squares).
-#[inline(always)]
-fn sqrtsd(x: f64) -> f64 {
-    use core::arch::x86_64::{_mm_cvtsd_f64, _mm_set_sd, _mm_sqrt_pd};
-    #[allow(unused_unsafe)]
-    unsafe {
-        _mm_cvtsd_f64(_mm_sqrt_pd(_mm_set_sd(x)))
-    }
-}
+// SSE2's sqrtsd (what clang emits for a sqrt it knows cannot set errno, e.g. vector3::len's sum of squares) and
+// fabsf: the shared helpers (glue.rs) since 2026-12-13.
+use crate::glue::{fabsf, sqrt_f64 as sqrtsd};
 
 /// C's sqrt as clang calls it with math-errno: sqrtsd when x >= 0, the CRT's sqrt otherwise (negative or NaN, so
 /// that errno and the NaN it returns are the CRT's).
@@ -189,11 +170,6 @@ fn sqrt_errno(x: f64) -> f64 {
     } else {
         unsafe { sqrt(x) }
     }
-}
-
-#[inline(always)]
-fn fabsf(x: f32) -> f32 {
-    f32::from_bits(x.to_bits() & 0x7fff_ffff)
 }
 
 #[inline(always)]

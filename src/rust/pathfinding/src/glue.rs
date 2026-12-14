@@ -1,0 +1,175 @@
+//! The shared helpers of the Rust port's modules (2026-12-13; src/rust/notes/README.md, "Shared helpers"). The C++
+//! side's counterpart is src/decomp/include/engine/rust/rust_glue.h.
+//!
+//! Pure Rust: no `extern` item, no C++ global, no cargo feature needed, so every build of the crate has it (the
+//! pilot's difftest builds without the feature `search`) and so do the stand-alone crate roots of the matrix and
+//! khosani_lab difftests, which include this file by path.
+//!
+//! - `rs_counters!`: a module's call counters, the C ABI static the glue's report reads. It must be 16-byte aligned:
+//!   clang assumes an `extern` array of 16 bytes or more is, and sums it with `movdqa`; Rust's own alignment of a
+//!   `[u64; N]` is 8, and that crashed the merged build on 2026-12-13.
+//! - The rounding helpers the C++'s float semantics need (the 64-bit build compiles with `-ffp-eval-method=double`:
+//!   docs/future/rust-port.md, "The floating point"): x86's truncating conversion, floor / ceil to int, SSE2's sqrt.
+//!   The widening `w` stays in each module, because each module's negative control switches its precision.
+
+/// A module's counters: `rs_counters!(rs_<module>_counters, <Type>, N)` defines the 16-byte aligned
+/// `#[repr(C)] struct <Type>([u64; N])`, the `#[no_mangle]` static the C++ declares as
+/// `extern "C" unsigned long long rs_<module>_counters[N]`, and `count(i)`, one add to slot i (an `unsafe fn`;
+/// with `safe` first, a safe one). Slots past the functions may count events (khosani_lab, pathfinding do).
+macro_rules! rs_counters {
+    ($sym:ident, $ty:ident, $n:expr) => {
+        rs_counters!(@define $sym, $ty, $n);
+        #[inline(always)]
+        #[allow(dead_code)]
+        unsafe fn count(i: usize) {
+            let p = core::ptr::addr_of_mut!($sym) as *mut u64;
+            *p.add(i) += 1;
+        }
+    };
+    (safe $sym:ident, $ty:ident, $n:expr) => {
+        rs_counters!(@define $sym, $ty, $n);
+        #[inline(always)]
+        #[allow(dead_code)]
+        fn count(i: usize) {
+            // One add per call; a lost count (another thread) would be harmless.
+            unsafe {
+                let p = core::ptr::addr_of_mut!($sym) as *mut u64;
+                *p.add(i) += 1;
+            }
+        }
+    };
+    (@define $sym:ident, $ty:ident, $n:expr) => {
+        #[repr(C, align(16))]
+        pub struct $ty(pub [u64; $n]);
+        #[no_mangle]
+        pub static mut $sym: $ty = $ty([0; $n]);
+        const _: () = assert!(core::mem::align_of::<$ty>() == 16 && core::mem::size_of::<$ty>() >= 8 * $n);
+    };
+}
+
+/// x86 cvttsd2si: truncation, i32::MIN (0x80000000, "integer indefinite") when out of range or NaN, where Rust's
+/// `as i32` saturates. The crate feature naive_int (an experiment of the pilot's difftest only) uses Rust's `as`.
+#[inline(always)]
+pub fn cvtt(x: f64) -> i32 {
+    if cfg!(feature = "naive_int") {
+        return x as i32;
+    }
+    if x > -2147483649.0 && x < 2147483648.0 {
+        x as i32
+    } else {
+        i32::MIN
+    }
+}
+
+/// cvtt(floor(x)) (C's floor, then the int conversion; floorf of a float gives the same value).
+pub fn floor_i32(x: impl Into<f64>) -> i32 {
+    let x: f64 = x.into();
+    if cfg!(feature = "naive_int") {
+        let t = x as i32;
+        return if (t as f64) > x { t.saturating_sub(1) } else { t };
+    }
+    if !(x > -2147483649.0 && x < 2147483648.0) {
+        return i32::MIN;
+    }
+    let t = x as i32;
+    if (t as f64) > x {
+        if t == i32::MIN {
+            i32::MIN // floor is -2^31 - 1: out of range
+        } else {
+            t - 1
+        }
+    } else {
+        t
+    }
+}
+
+/// cvtt(ceil(x)).
+pub fn ceil_i32(x: impl Into<f64>) -> i32 {
+    let x: f64 = x.into();
+    if cfg!(feature = "naive_int") {
+        let t = x as i32;
+        return if (t as f64) < x { t.saturating_add(1) } else { t };
+    }
+    if !(x > -2147483649.0 && x < 2147483648.0) {
+        return i32::MIN;
+    }
+    let t = x as i32;
+    if (t as f64) < x {
+        if t == i32::MAX {
+            i32::MIN // ceil is 2^31: out of range
+        } else {
+            t + 1
+        }
+    } else {
+        t
+    }
+}
+
+/// C's sqrt (double) as clang emits it where it knows errno cannot be set (a sum of squares): SSE2's sqrtsd (core
+/// has no sqrt without std). For a sqrt that may see a negative argument with math-errno, see matrix.rs's
+/// sqrt_errno.
+#[inline(always)]
+pub fn sqrt_f64(x: f64) -> f64 {
+    #[cfg(target_arch = "x86_64")]
+    {
+        use core::arch::x86_64::{_mm_cvtsd_f64, _mm_set_sd, _mm_sqrt_pd};
+        #[allow(unused_unsafe)]
+        unsafe {
+            _mm_cvtsd_f64(_mm_sqrt_pd(_mm_set_sd(x)))
+        }
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        compile_error!("the Rust port is x86_64 only (the 64-bit player build)")
+    }
+}
+
+/// fabsf (the sign bit cleared; a NaN keeps its payload).
+#[inline(always)]
+pub fn fabsf(x: f32) -> f32 {
+    f32::from_bits(x.to_bits() & 0x7fff_ffff)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cvtt_is_x86() {
+        assert_eq!(cvtt(1.9), 1);
+        assert_eq!(cvtt(-1.9), -1);
+        assert_eq!(cvtt(f64::NAN), i32::MIN);
+        assert_eq!(cvtt(3e9), i32::MIN);
+        assert_eq!(cvtt(-3e9), i32::MIN);
+        assert_eq!(cvtt(2147483647.9), i32::MAX);
+        assert_eq!(cvtt(-2147483648.9), i32::MIN);
+    }
+
+    #[test]
+    fn floor_ceil() {
+        assert_eq!(floor_i32(-0.5f32), -1);
+        assert_eq!(ceil_i32(-0.5f32), 0);
+        assert_eq!(floor_i32(2147483648.0f64), i32::MIN);
+        assert_eq!(ceil_i32(2147483646.5f64), i32::MAX);
+    }
+
+    #[test]
+    fn sqrt_and_fabs() {
+        assert_eq!(sqrt_f64(16.0), 4.0);
+        assert!(sqrt_f64(-1.0).is_nan());
+        assert_eq!(fabsf(-0.0).to_bits(), 0);
+        assert_eq!(fabsf(-2.5), 2.5);
+    }
+
+    rs_counters!(rs_test_counters, TestCounters, 3);
+
+    #[test]
+    fn counters_aligned() {
+        assert_eq!(core::mem::align_of::<TestCounters>(), 16);
+        unsafe {
+            count(1);
+            count(1);
+            assert_eq!((*core::ptr::addr_of!(rs_test_counters)).0, [0, 2, 0]);
+        }
+    }
+}

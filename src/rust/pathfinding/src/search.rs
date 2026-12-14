@@ -293,17 +293,8 @@ pub const C_UNINIT_SWEEP_U: usize = 24;
 pub const C_UNINIT_GOAL: usize = 25;
 pub const C_COUNT: usize = 26;
 
-/// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
-#[repr(C, align(16))]
-pub struct PfCounters(pub [u64; C_COUNT]);
-#[no_mangle]
-pub static mut rs_pathfinding_counters: PfCounters = PfCounters([0; C_COUNT]);
-
-#[inline(always)]
-unsafe fn count(i: usize) {
-    let p = addr_of_mut!(rs_pathfinding_counters) as *mut u64;
-    *p.add(i) += 1;
-}
+// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
+rs_counters!(rs_pathfinding_counters, PfCounters, C_COUNT);
 
 // ---- Helpers ---------------------------------------------------------------------------------------------------
 
