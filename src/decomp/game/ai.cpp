@@ -1779,7 +1779,15 @@ void cast_effect_track_add(int spell, int handle)
     cast_effect_tracks[i].spell = spell;
     cast_effect_tracks[i].handle = handle;
     vfx_instance *in = fx->instance;
+#ifdef MODERN_BUILD
+    // D27310 (round 3, ai, to renumber at merge): Sum.exe 0x47513a is `fild; fmul [float 1/15]; fmul 1.5; fstp`,
+    // one rounding, and VC6 keeps t in st0 as well. clang (-ffp-eval-method=double) rounded t at the float local and
+    // folded 1.0f / 15.0f in double (0x3fb1111111111111, not the float 0x3db88889): one ulp off the original for
+    // about 58% of frame counts (15, 30, 45, 60... included). One expression cannot be used: VC6 folds 1/15 * 1.5.
+    double t = effect_get_base(in->id_bits >> 9)->num_frames * (float)(1.0f / 15.0f);
+#else
     float t = effect_get_base(in->id_bits >> 9)->num_frames * (1.0f / 15.0f);
+#endif
     cast_effect_tracks[i].time = t * 1.5f;
 }
 
