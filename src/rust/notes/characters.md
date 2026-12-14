@@ -21,7 +21,8 @@ define, the placement-new lifetime object, the rename window of `living_entity_c
 | Design note committed (80f3587) | 16:47 |
 | First build of the Rust (cargo) | 16:48 |
 | Difftest at 0 differences | 16:57 |
-| End | TIME_END |
+| Builds: `--rust` 17:07, `--rust-check` 17:15, sweep 17:16, plain x64 and VC6 fixed 17:47 (waits for the build lock) | |
+| End | 17:49 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -95,9 +96,16 @@ runs on a worker thread, which the `DebugError` mock ends with `ExitThread` afte
 of a full pool). Per case also `first_free`, `pick_name` (with a random record skipped) and `audit` against C++ written
 from the same lines. The glue's runtime layout check must print "same on both sides".
 
-Results: DIFFTEST_RESULTS
+Results (17:04, seed 1): **100,000 cases, 0 differences** (6,857 with a full pool, 25,195 placed, 20,556 position
+texts of a failed floor search, 16,669 names over 63 characters in the direct pick_name test); the glue's runtime
+layout check "same on both sides"; 53 s (each side on its own thread).
 
-Mutants (one-line changes of characters.rs, 20,000 cases each): MUTANT_RESULTS
+Mutants (one-line changes of characters.rs, 20,000 cases each): **16 of 16 caught** (first_free 1,
+format_name 1, pick_name 2, living_entity_create 10: layer, the type 5 and type 4 flags, the type-7 / placed exit,
+the +1.0, the ground-face test, the position text's vector, the error loop, the AI reset, the size argument; audit 1;
+layout 1, caught by the glue's runtime layout check). The first mutant run showed a weak spot of the test itself: a
+mutant that reached the error loop where the C++ did not ended the main thread (exit 0, no summary); since then
+every side runs on a worker thread and a missing summary line fails the test.
 
 A test bug found on the way (not a port error): the test first built its lists with `live_list_append(rnd() % 3 ?
 &living_list : &living_list_inactive, c)`; the macro names its head four times, so the lists were cross-linked and the
@@ -105,7 +113,19 @@ name walk never ended.
 
 ## Builds and proofs (Observed)
 
-BUILD_RESULTS
+- `cargo test --release`: 57 passed (the module is `#![cfg(not(test))]`, as combat: it calls C++ shims).
+- `--config experimental --compiler clang --arch x64 --rust` (17:07) and `--rust-check` (17:15): 259 units,
+  0 failed, **unresolved 0; multiply defined 0**; the glue compiles with no warning.
+- **No C++ definition of the pool in the `--rust` exe:** `llvm-nm` of `obj/game_living_entity.obj` has
+  `U living_entity_pool` (and only a `.refptr`), while it still defines `living_list` / `living_list_inactive` (B)
+  and the lifetime object's destructor; the map puts `living_entity_pool` at 0x0493dc40, size 0x59360 (365,408),
+  alignment 16, in `pathfinding-*.rcgu.o:(.bss$living_entity_pool)`.
+- Strict sweep of the unit (`VC6_STRICT=1 vc6-sweep --only living_entity`, 17:16): 130 match, **0 lost**.
+- Plain x64 clang (experimental) and VC6 `--config fixed` (17:47): unresolved 0; multiply defined 0.
+- **The address table:** my worktree has no `build/hybrid-all/hybrid-addrs.txt`, so link-build wrote no `.addr`
+  (Observed). The table maps by public symbol name from the map, and the map has `living_entity_pool` (from the Rust
+  object), so the lead's build should still map 0x8ed980 (Inferred): **check `grep "^8ed980 " *.addr`** before
+  running scenarios that `peek` the pool.
 
 ## What the lead must run
 

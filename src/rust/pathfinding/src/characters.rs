@@ -14,6 +14,11 @@
 //! - `living_entity_create`'s callees (`Character::init`, `ai_state::reset`, `Character::set_name`,
 //!   `Character::find_ground`, `pf_find_nearest_navigable_point`, `vector3_to_string_buf`, `DebugError`) are C++,
 //!   called through `rs_cb_characters_*` shims of the glue.
+//!
+//! Not compiled under `cargo test` (as combat): the module calls the game's C++ (7 shims, the two list sentinels),
+//! which a unit-test binary does not link. Its test is tools/rust-characters-difftest.mjs (the C++ source against the
+//! Rust through the real glue, with mocks of every callee) and the check build in the game.
+#![cfg(not(test))]
 
 use core::ffi::c_char;
 use core::ptr::{addr_of, addr_of_mut};
