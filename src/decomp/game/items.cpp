@@ -38,6 +38,14 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/level_scripts.h"
 
+// The Rust port, round 3 (tools/link-build.mjs --rust / --rust-check, 64-bit build only; engine/rust/items_rust.h,
+// src/rust/notes/items.md): 29 functions below sit in a window that renames their definition to the C++ reference
+// cpp_<name>, while the calls in the bodies keep the public names, which modern/rust_items.cpp defines.
+// materials_parse_table and items_parse_table stay C++ only. Nothing changes without RUST_ITEMS.
+#ifdef RUST_ITEMS
+#include "engine/rust/items_rust.h"
+#endif
+
 // Original __FILE__ of this unit (literal 0x59954c).
 #define ITEMS_CPP "D:\\projects\\Summoner\\pccode\\Engine\\Objects\\items.cpp"
 
@@ -110,6 +118,9 @@ char **status_effect_names[18] = {            // 0x8ec9e8
         (dest) = _s; \
     }
 
+#ifdef RUST_ITEMS
+#define items_init cpp_items_init
+#endif
 // 0x449f30  Confidence: exact (the checksum store is scheduled before the Init call; tail call).
 void items_init()
 {
@@ -118,6 +129,9 @@ void items_init()
     materials_parse_table();
     items_parse_table();
 }
+#ifdef RUST_ITEMS
+#undef items_init
+#endif
 
 // 0x449f60  Confidence: exact. The record name after "$Material:" is not read (Expect only); the
 // index is stored in +0.
@@ -559,6 +573,9 @@ void items_parse_table()
     tf.Close();
 }
 
+#ifdef RUST_ITEMS
+#define item_types_free cpp_item_types_free
+#endif
 // 0x44b200  Confidence: exact.
 void item_types_free()
 {
@@ -572,7 +589,13 @@ void item_types_free()
     }
     items_alloc_pool.Reset();
 }
+#ifdef RUST_ITEMS
+#undef item_types_free
+#endif
 
+#ifdef RUST_ITEMS
+#define item_types_reset_identified cpp_item_types_reset_identified
+#endif
 // 0x44b250  Confidence: exact (new game: every type is unidentified again as in the table).
 void item_types_reset_identified()
 {
@@ -585,7 +608,13 @@ void item_types_reset_identified()
             item_types[i].flags &= ~ITF_NOT_IDENTIFIED;
     }
 }
+#ifdef RUST_ITEMS
+#undef item_types_reset_identified
+#endif
 
+#ifdef RUST_ITEMS
+#define items_init_pool cpp_items_init_pool
+#endif
 // 0x44b280  Confidence: exact (VC6 byte match, match11; was likely) (the list head is kept in ECX and stored once after the loop, so the
 // records end up in reverse order: the last record is the first free one).
 void items_init_pool()
@@ -599,7 +628,13 @@ void items_init_pool()
     }
     items_num_allocated = 0;
 }
+#ifdef RUST_ITEMS
+#undef items_init_pool
+#endif
 
+#ifdef RUST_ITEMS
+#define item_free cpp_item_free
+#endif
 // 0x44b2b0  Confidence: exact.
 void item_free(item_info *item)
 {
@@ -607,7 +642,13 @@ void item_free(item_info *item)
     item_free_list = item;
     items_num_allocated--;
 }
+#ifdef RUST_ITEMS
+#undef item_free
+#endif
 
+#ifdef RUST_ITEMS
+#define item_create cpp_item_create
+#endif
 // 0x44b2d0  Confidence: exact (D10400: `it = NULL` after the range test; the zeroed EAX is both the switch base
 // and the NULL returned for other kinds).
 item_info *item_create(int type)
@@ -630,7 +671,13 @@ item_info *item_create(int type)
     }
     return it;
 }
+#ifdef RUST_ITEMS
+#undef item_create
+#endif
 
+#ifdef RUST_ITEMS
+#define item_create_by_name cpp_item_create_by_name
+#endif
 // 0x44b320  Confidence: exact.
 item_info *item_create_by_name(const char *name)
 {
@@ -640,7 +687,13 @@ item_info *item_create_by_name(const char *name)
         return NULL;
     return item_create(type);
 }
+#ifdef RUST_ITEMS
+#undef item_create_by_name
+#endif
 
+#ifdef RUST_ITEMS
+#define item_create_weapon cpp_item_create_weapon
+#endif
 // 0x44b340  Confidence: exact. Armour and misc items (0x44b3b0, 0x44b3f0) are the same code.
 item_info *item_create_weapon(int type)
 {
@@ -656,7 +709,13 @@ item_info *item_create_weapon(int type)
         item->charges = 0;
     return item;
 }
+#ifdef RUST_ITEMS
+#undef item_create_weapon
+#endif
 
+#ifdef RUST_ITEMS
+#define item_alloc cpp_item_alloc
+#endif
 // 0x44b380  Confidence: exact (no check for an empty free list).
 item_info *item_alloc()
 {
@@ -668,7 +727,13 @@ item_info *item_alloc()
     items_num_allocated++;
     return item;
 }
+#ifdef RUST_ITEMS
+#undef item_alloc
+#endif
 
+#ifdef RUST_ITEMS
+#define item_create_armor cpp_item_create_armor
+#endif
 // 0x44b3b0  Confidence: exact.
 item_info *item_create_armor(int type)
 {
@@ -684,7 +749,13 @@ item_info *item_create_armor(int type)
         item->charges = 0;
     return item;
 }
+#ifdef RUST_ITEMS
+#undef item_create_armor
+#endif
 
+#ifdef RUST_ITEMS
+#define item_create_misc cpp_item_create_misc
+#endif
 // 0x44b3f0  Confidence: exact.
 item_info *item_create_misc(int type)
 {
@@ -700,7 +771,13 @@ item_info *item_create_misc(int type)
         item->charges = 0;
     return item;
 }
+#ifdef RUST_ITEMS
+#undef item_create_misc
+#endif
 
+#ifdef RUST_ITEMS
+#define item_create_misc_by_name cpp_item_create_misc_by_name
+#endif
 // 0x44b430  Confidence: exact.
 item_info *item_create_misc_by_name(const char *name)
 {
@@ -710,7 +787,13 @@ item_info *item_create_misc_by_name(const char *name)
         return NULL;
     return item_create_misc(type);
 }
+#ifdef RUST_ITEMS
+#undef item_create_misc_by_name
+#endif
 
+#ifdef RUST_ITEMS
+#define item_type_find cpp_item_type_find
+#endif
 // 0x44b450  Confidence: exact (num_item_types is re-read every pass).
 int item_type_find(const char *name)
 {
@@ -722,7 +805,13 @@ int item_type_find(const char *name)
     }
     return -1;
 }
+#ifdef RUST_ITEMS
+#undef item_type_find
+#endif
 
+#ifdef RUST_ITEMS
+#define item_type_find_by_hash cpp_item_type_find_by_hash
+#endif
 // 0x44b4a0  Confidence: exact.
 int item_type_find_by_hash(int hash)
 {
@@ -734,14 +823,26 @@ int item_type_find_by_hash(int hash)
     }
     return -1;
 }
+#ifdef RUST_ITEMS
+#undef item_type_find_by_hash
+#endif
 
+#ifdef RUST_ITEMS
+#define weapon_is_ranged cpp_weapon_is_ranged
+#endif
 // 0x44b4f0  Confidence: exact (callers pass &type->weapon, ItemType +0x68).
 bool weapon_is_ranged(weapon_info *w)
 {
     bool r = w->flags & 1;
     return r;
 }
+#ifdef RUST_ITEMS
+#undef weapon_is_ranged
+#endif
 
+#ifdef RUST_ITEMS
+#define item_type_is_stackable cpp_item_type_is_stackable
+#endif
 // 0x44b500  Confidence: exact. 0x57e990 = 1.0f.
 bool item_type_is_stackable(ItemType *type)
 {
@@ -751,13 +852,25 @@ bool item_type_is_stackable(ItemType *type)
         return false;
     return true;
 }
+#ifdef RUST_ITEMS
+#undef item_type_is_stackable
+#endif
 
+#ifdef RUST_ITEMS
+#define character_can_equip_item cpp_character_can_equip_item
+#endif
 // 0x44b530  Confidence: exact.
 bool character_can_equip_item(Character *c, item_info *item)
 {
     return character_meets_item_requirements(c, item->type);
 }
+#ifdef RUST_ITEMS
+#undef character_can_equip_item
+#endif
 
+#ifdef RUST_ITEMS
+#define character_meets_item_requirements cpp_character_meets_item_requirements
+#endif
 // 0x44b550  Confidence: exact (D10400: the non-party early return). Skill 8 is Heavy Arms; party members (type 7
 // without flag 0x100) also need the species, the weapon class bit and the weapon skill.
 bool character_meets_item_requirements(Character *c, ItemType *type)
@@ -790,13 +903,25 @@ bool character_meets_item_requirements(Character *c, ItemType *type)
     }
     return true;
 }
+#ifdef RUST_ITEMS
+#undef character_meets_item_requirements
+#endif
 
+#ifdef RUST_ITEMS
+#define item_can_destroy cpp_item_can_destroy
+#endif
 // 0x44b670  Confidence: exact.
 bool item_can_destroy(item_info *item)
 {
     return !(item->type->flags & ITF_NO_DESTROY);
 }
+#ifdef RUST_ITEMS
+#undef item_can_destroy
+#endif
 
+#ifdef RUST_ITEMS
+#define item_is_identified cpp_item_is_identified
+#endif
 // 0x44b690  Confidence: exact (game_flags bit 1, multiplayer, shows every item identified).
 bool item_is_identified(item_info *item)
 {
@@ -804,7 +929,13 @@ bool item_is_identified(item_info *item)
         return true;
     return !(item->type->flags & ITF_NOT_IDENTIFIED);
 }
+#ifdef RUST_ITEMS
+#undef item_is_identified
+#endif
 
+#ifdef RUST_ITEMS
+#define item_type_is_identified cpp_item_type_is_identified
+#endif
 // 0x44b6b0  Confidence: exact.
 bool item_type_is_identified(ItemType *type)
 {
@@ -812,7 +943,13 @@ bool item_type_is_identified(ItemType *type)
         return true;
     return !(type->flags & ITF_NOT_IDENTIFIED);
 }
+#ifdef RUST_ITEMS
+#undef item_type_is_identified
+#endif
 
+#ifdef RUST_ITEMS
+#define item_has_magic_info cpp_item_has_magic_info
+#endif
 // 0x44b6d0  Confidence: exact.
 bool item_has_magic_info(item_info *item)
 {
@@ -820,13 +957,25 @@ bool item_has_magic_info(item_info *item)
         return false;
     return item->type->charge_effect ? true : false;
 }
+#ifdef RUST_ITEMS
+#undef item_has_magic_info
+#endif
 
+#ifdef RUST_ITEMS
+#define character_species_can_use_item cpp_character_species_can_use_item
+#endif
 // 0x44b700  Confidence: exact.
 bool character_species_can_use_item(Character *c, item_info *item)
 {
     return character_species_can_use_type(c, item->type);
 }
+#ifdef RUST_ITEMS
+#undef character_species_can_use_item
+#endif
 
+#ifdef RUST_ITEMS
+#define character_species_can_use_type cpp_character_species_can_use_type
+#endif
 // 0x44b720  Confidence: exact. Jump table 0x44b78c (species 0..3). Joseph with flag 0x2000000 cannot
 // use slots 5 (shield) and 9 (two-handed).
 bool character_species_can_use_type(Character *c, ItemType *type)
@@ -853,6 +1002,9 @@ bool character_species_can_use_type(Character *c, ItemType *type)
     }
     return true;
 }
+#ifdef RUST_ITEMS
+#undef character_species_can_use_type
+#endif
 
 // The "+N / -N" rounding of ring_format_info: x * 10 rounded to an int, converted to float and back
 // again (fadd 0.5 / _ftol / fild / _ftol; the negative branch uses 0.5 - x * 10). Name ours; a macro so
@@ -868,6 +1020,9 @@ bool character_species_can_use_type(Character *c, ItemType *type)
 #define RING_TEXT(s) sprintf(text, s)
 #endif
 
+#ifdef RUST_ITEMS
+#define ring_format_info cpp_ring_format_info
+#endif
 // 0x44b7a0  Confidence: exact (D14000: the speed tests as `!= 0` with the 1.00 text in the else, the
 // multiplayer skill remap as a switch, the resist and charge / effect format strings hoisted into locals,
 // two flags in the weapon requirement (comma, has), block-scoped values in the stat lines). Builds the
@@ -1283,7 +1438,13 @@ char *ring_format_info(item_info *item)
     }
     return ring_info_text;
 }
+#ifdef RUST_ITEMS
+#undef ring_format_info
+#endif
 
+#ifdef RUST_ITEMS
+#define items_level_load cpp_items_level_load
+#endif
 // 0x44d540  Confidence: exact (VC6 byte match, match11; was likely) (the third loop passes its two slot variables in the other order than
 // the second, (c, &[esp+0xc], &[esp+8]) against (c, &[esp+8], &[esp+0xc]): written as separate block
 // locals). Literal: the slot-9 page-in of a hired / scripted character uses equipment[5]'s type.
@@ -1353,7 +1514,13 @@ void items_level_load()
         }
     }
 }
+#ifdef RUST_ITEMS
+#undef items_level_load
+#endif
 
+#ifdef RUST_ITEMS
+#define items_level_unload cpp_items_level_unload
+#endif
 // 0x44d870  Confidence: exact.
 void items_level_unload()
 {
@@ -1364,7 +1531,13 @@ void items_level_unload()
         item_page_out_all(i);
     items_reset_paging();
 }
+#ifdef RUST_ITEMS
+#undef items_level_unload
+#endif
 
+#ifdef RUST_ITEMS
+#define item_get_display_name cpp_item_get_display_name
+#endif
 // 0x44d8a0  Confidence: exact. "Unknown#Known" names: the part after '#' once identified.
 void item_get_display_name(char *buf, ItemType *type)
 {
@@ -1382,7 +1555,13 @@ void item_get_display_name(char *buf, ItemType *type)
     }
     strcpy(buf, name);
 }
+#ifdef RUST_ITEMS
+#undef item_get_display_name
+#endif
 
+#ifdef RUST_ITEMS
+#define hero_model_index cpp_hero_model_index
+#endif
 // 0x44d940  Confidence: exact (the last compare is the branch-free neg / sbb / and / add of
 // `? 6 : -1`).
 int hero_model_index(const char *name)
@@ -1403,3 +1582,6 @@ int hero_model_index(const char *name)
         return 6;
     return -1;
 }
+#ifdef RUST_ITEMS
+#undef hero_model_index
+#endif
