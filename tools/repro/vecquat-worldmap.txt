@@ -1,0 +1,13 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), 2026-12-14, for the Rust round 3, module vecquat
+# (src/rust/notes/vecquat.md): a level exit to the world map (worldmap1, level index 4), where interface_draw places the
+# location labels and the leader's marker (game/unnamed_worldmap_automap_0x42f1e0.cpp: 0x42f750 calls
+# vector3_angle_and_axis, 0x42f870 calls vector3_project_onto_normal twice per label). Neither function ran in any of
+# the 49 reach runs (reach.md). The leader stands for 2,400 frames (an encounter roll may load an encounter level;
+# the run is repeatable either way). Not run by the module's agent (no game runs in round 3): written for the lead;
+# Unknown whether exitto's spawn index 1 is valid on the world map. 3,600 frames = 60 s.
+atframe 600
+exitto worldmap1 worldmap1 1
+atframe 1800
+party
+atframe 3600
+party

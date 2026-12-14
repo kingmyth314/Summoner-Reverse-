@@ -133,6 +133,22 @@ quaternion::quaternion(const matrix *m)
     normalize();
 }
 
+#ifdef RUST_VECQUAT
+// The Rust port, round 3 (2026-12-14; not original): every function below to the end of the window is a C++ reference
+// body of the module vecquat (engine/rust/vecquat_rust.h); modern/rust_vecquat.cpp defines the public names. The two
+// constructors above stay C++ and call the public quaternion::normalize.
+#include "engine/rust/vecquat_rust.h"
+#define quaternion vq_quaternion_cpp
+#define cquat vq_cquat_cpp
+#define quaternion_dot cpp_vq_quaternion_dot
+#define cquat_dot cpp_vq_cquat_dot
+#define quaternion_slerp cpp_vq_quaternion_slerp
+#define cquat_slerp cpp_vq_cquat_slerp
+#define quaternion_squad cpp_vq_quaternion_squad
+#define cquat_squad cpp_vq_cquat_squad
+#define quaternion_log_of_delta cpp_vq_quaternion_log_of_delta
+#define cquat_log_of_delta cpp_vq_cquat_log_of_delta
+#endif
 // 0x522930  Confidence: likely (the order of the temporaries). (w1 w2 - v1 . v2, w1 v2 + w2 v1 + v1 x v2).
 quaternion quaternion::multiply(const quaternion &q) const
 {
@@ -620,6 +636,18 @@ void cquat::set(const quaternion &q)
     z = (short)(q.z * 16383.0f);
     w = (short)(q.w * 16383.0f);
 }
+#ifdef RUST_VECQUAT
+#undef quaternion
+#undef cquat
+#undef quaternion_dot
+#undef cquat_dot
+#undef quaternion_slerp
+#undef cquat_slerp
+#undef quaternion_squad
+#undef cquat_squad
+#undef quaternion_log_of_delta
+#undef cquat_log_of_delta
+#endif
 
 // The two static initialisers open the object in Sum.exe (0x5225b0, 0x5225e0). They are defined here, after
 // the functions, so that the out-of-line quaternion(x, y, z, w) COMDAT is not the first compiled
