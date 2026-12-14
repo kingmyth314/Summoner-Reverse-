@@ -2,6 +2,7 @@
 // against its Rust port (src/rust/pathfinding/src/combat.rs), outside the game. No game files.
 //
 //   node tools/rust-combat-difftest.mjs [--cases N (100000)] [--seed S (1)] [--no-run] [--features naive_f32]
+// --cpp-unit FILE (2026-12-13): compile FILE instead of game/combat.cpp (tools/rust-mutants.mjs passes a mutated copy).
 //
 // --features naive_f32 (a negative control): five of combat.rs's float expressions in plain f32; the test must report
 // differences (the library goes to its own build folder, so the game's is not touched).
@@ -40,7 +41,7 @@ const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eva
   "-fno-exceptions", "-fno-cxx-exceptions", "-fno-sized-deallocation", "-O2", "-w", "-D_MT", "-D_WIN32", "-DWIN32",
   ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_COMBAT", "RUST_COMBAT_CHECK"].map((d) => `-D${d}`),
   "-I", join(src, "include"), "-I", join(src, "include", "vsdk")];
-const units = [join(src, "game", "combat.cpp"), join(src, "modern", "rust_combat.cpp"), join(dt, "difftest.cpp"), join(dt, "data.c")];
+const units = [opt("--cpp-unit") ? resolve(opt("--cpp-unit")) : join(src, "game", "combat.cpp"), join(src, "modern", "rust_combat.cpp"), join(dt, "difftest.cpp"), join(dt, "data.c")];
 const objs = [];
 for (const u of units) {
   const obj = join(out, u.replace(/^.*[\\/]/, "").replace(/\.cp*$/, "") + ".o");
