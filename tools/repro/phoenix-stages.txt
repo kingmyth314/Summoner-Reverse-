@@ -1,0 +1,24 @@
+# testsaves/09-phoenix-rider.sav (hills), 2026-12-13, for the Rust round-2 reach (src/rust/notes/reach.md): the Phoenix
+# Rider's HP stages, as rider-stages.txt does for the Undead Rider. The intro (frames 2-602) and a cutscene
+# (1,408-1,960) play first; npchp (a harness shortcut: HP set through character_add_hp) puts the rider below 66 % at
+# 2,100 (phoenix_check_stage: the dismount request), below 30 % at 3,600, then npckill at 5,100 (0 HP:
+# phoenix_stage_transition_move, the rebirth move) and again at 7,000. Observed on the profiled build: the level
+# script holds phoenix_target_stage, so the HP stages return early and the stage animations do not change here (that is
+# phoenix-console.txt's part); this scenario adds the dismount request and the rebirth branches. An equivalence test,
+# not the game's balance. 9,000 frames = 150 s.
+atframe 2100
+party
+npchp 0.6 Phoenix Rider
+atframe 3600
+party
+npchp 0.25 Phoenix Rider
+atframe 5100
+party
+npckill Phoenix Rider
+atframe 7000
+party
+npckill Phoenix Rider
+atframe 8000
+npcdead Phoenix Rider
+party
+atframe 9000

@@ -1,0 +1,21 @@
+# testsaves/playthrough/pt-04-sewer-flece-joined.sav (the Lenele sewers), 2026-12-13, for the Rust round-2 reach
+# (src/rust/notes/reach.md): the AI goals of the thief's skills. A click on Flece's portrait (capture pixels of the
+# 2560x1440 test window) makes her the current character; max_skills through [ConsoleKeys] (#ini line); then
+# character_use_skill (0x429410; callt with THIS = the skill, the x64 call (skill, NULL, NULL), as combat-skills.txt
+# does) with Hide (0x17: ai_state::add_hide, goal_do_hide) and Sneak (0x16: add_sneak, goal_do_sneak); Flece's flags
+# gain 0x400 (sneaking). An equivalence test of the AI goal code, reached through the skill function the skills panel
+# calls. 1,600 frames = 27 s.
+#ini ConsoleKeys Numpad7=max_skills
+atframe 300
+click 355 668
+atframe 400
+party
+postkey Numpad7
+atframe 500
+callt 429410 0x17 0 0
+atframe 1000
+callt 429410 0x16 0 0
+atframe 1300
+party
+items 30
+atframe 1600

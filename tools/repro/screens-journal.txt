@@ -1,0 +1,35 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), 2026-12-13, for the Rust round-2 reach
+# (src/rust/notes/reach.md): the interface screens that read localized names. Planned with captures of the 2560x1440
+# test window (clicks are capture pixels on the HUD's screen buttons and in the screens). The Quest Journal (screen 10)
+# and a click on its quest "Find Yago" (localize_quest_name), the Character screen (screen 2), the Skills screen
+# (screen 6) with its combat and spell tabs and the cursor held over a skill (its tooltip), each closed by its X.
+# 1,800 frames = 30 s.
+atframe 300
+click 857 690
+atframe 400
+click 275 153
+atframe 500
+move 300 300
+atframe 600
+click 1077 44
+atframe 700
+click 937 651
+atframe 820
+click 1077 44
+atframe 900
+click 937 690
+atframe 1000
+move 296 272
+atframe 1100
+click 573 155
+atframe 1160
+move 296 272
+atframe 1260
+click 230 155
+atframe 1320
+move 296 310
+atframe 1420
+click 595 46
+atframe 1500
+info
+atframe 1800

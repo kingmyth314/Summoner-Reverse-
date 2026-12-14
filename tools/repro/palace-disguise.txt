@@ -1,0 +1,7 @@
+# testsaves/playthrough/pt-05-palace-ring-of-darkness.sav (the Lenele palace), 2026-12-13, for the Rust round-2 reach
+# (src/rust/notes/reach.md): no input; the palace's level script and the scene renderer ask every frame whether a party
+# member wears the servant disguise (character_wearing_servant_disguise, 24,836 calls in 3,600 frames on the
+# profiled build, Observed). 3,600 frames = 60 s.
+atframe 1800
+party
+atframe 3600

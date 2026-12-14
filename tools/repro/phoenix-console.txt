@@ -1,0 +1,44 @@
+# testsaves/09-phoenix-rider.sav (hills), 2026-12-13, for the Rust round-2 reach (src/rust/notes/reach.md): the Phoenix
+# Rider's four console commands, bound to keys with the #ini lines below and sent with postkey after the intro and the
+# cutscene of frames 1,408-1,960, as rider-console.txt does for the Undead Rider: phoenix_combat, phoenix_unlink, then
+# forced stages 2 (2,400), 1 (5,000) and 3 (5,400) through phoenix_check_stage (phoenix_setup_anims,
+# phoenix_set_stage1_anims, phoenix_setup_anims_wrapper), phoenix_solo (phoenix_set_solo) at 9,000 and stage 1 again at
+# 10,600. After each stage change npcgoto (a harness teleport) puts the party 4 units from the rider, so the fight is at
+# close range: phoenix_choose_attack picks the end moves (sub-modes 0x3a, 0x3b) and the reposition (0x20,
+# phoenix_reposition_update, phoenix_wander_update). Developer commands and a teleport, not player input: an
+# equivalence test only. 14,400 frames = 240 s.
+#ini ConsoleKeys Numpad1=phoenix_combat
+#ini ConsoleKeys Numpad2=phoenix_unlink
+#ini ConsoleKeys Numpad3=phoenix_stage 3
+#ini ConsoleKeys Numpad4=phoenix_solo
+#ini ConsoleKeys Numpad5=phoenix_stage 1
+#ini ConsoleKeys Numpad6=phoenix_stage 2
+atframe 2000
+postkey Numpad1
+atframe 2100
+postkey Numpad2
+atframe 2400
+postkey Numpad6
+atframe 2460
+npcgoto Phoenix Rider
+atframe 3600
+party
+atframe 5000
+postkey Numpad5
+atframe 5060
+npcgoto Phoenix Rider
+atframe 5400
+postkey Numpad3
+atframe 5460
+npcgoto Phoenix Rider
+atframe 7200
+party
+atframe 9000
+postkey Numpad4
+atframe 10500
+party
+atframe 10600
+postkey Numpad5
+atframe 10660
+npcgoto Phoenix Rider
+atframe 14400
