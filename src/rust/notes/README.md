@@ -162,3 +162,8 @@ struck in the module's notes with the reason; each agent works in its own scratc
 | ai_think | game/unnamed_ai_think_0x4b5140.cpp | 959 | 4 / 4 | |
 | gametarget | game/gametarget.cpp | 976 | 3 / 3 | |
 | phoenix | game/unnamed_phoenix_0x497ac0.cpp | 1,024 | 2 / 4 | |
+
+Round 2 results (lead, 2026-12-13, 23:58): all five merged and verified; `reach.md` (the game agent's source-coverage
+reach of the five units, measured on the C++ build); results and the speed in docs/future/rust-port.md, "Parallel
+round 2". For the next round: the game agent's extra scenarios and dual calls held the game for 26 minutes after the
+porters were done; give the lead the game as soon as the reach table exists, and keep later game jobs short.

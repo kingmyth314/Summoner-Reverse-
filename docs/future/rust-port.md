@@ -25,6 +25,12 @@ tested, 81 with the soak. The Rust build with all seven modules plays five repea
 build ([Parallel round 1](#parallel-round-1-2026-12-13)). The serial estimates below are corrected in [With parallel
 agents](#with-parallel-agents-2026-12-13).
 
+**Update 2026-12-13, night:** round 2 ported five more (the text tables, where Rust now owns the data; the party
+inventory; the AI's think and goal functions; the world mouse; the Phoenix Rider), about 4,100 lines, under stricter
+coverage rules: 50 minutes to all merged, about 2 hours to verified, with the game now the bottleneck. Twelve modules
+are in Rust; 25 scenarios are identical in every frame and the 48 levels' text is byte-identical
+([Parallel round 2](#parallel-round-2-2026-12-13-night)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -742,6 +748,111 @@ notes index; the ghost_rider difftest's crate root needed the shared `glue` modu
   fail in every build); 0 `differs` lines. Compared calls (this session): matrix 37,510,841; pfgeom 7,775,500;
   pathfinding 718,622; camera 94,391; combat 58,070; ghost_rider 5; khosani_lab 2. The soak does not fight the rider or
   play the lab: the scenarios are those modules' test.
-- **Open:** the camera's check-wrapper difftest reads uninitialised stack somewhere (its Rust-side counters moved with
+- **Open** (*closed later the same night, see Round 2: it was the test's stand-in, not a read*): the camera's check-wrapper difftest reads uninitialised stack somewhere (its Rust-side counters moved with
   the glue's stack layout while every comparison stayed equal; a `static` check record restores the old output).
   Unknown where; see `src/rust/notes/helpers.md`.
+
+## Parallel round 2 (2026-12-13, night)
+
+**Summary (Observed):** five more modules, about 4,100 code lines, ported at once under the stricter rules the
+advisor set after round 1, including the first module where **Rust owns its data** (`localize`, the text tables).
+Launched 21:59; all five porters merged by 22:49 (50 minutes); the game agent's reach, scenarios and dual calls
+merged 23:15; every game test done 23:58, about **2 hours** from launch to verified. Every one of 25 scenarios was
+identical frame for frame between the plain build and both Rust builds, check mode found 0 differences, both 48-level
+runs reached 45 of 48 (the three levels that fail in every build), and the string dumps of the 48 levels were
+byte-identical. Seven agents: five porters, one game agent (the only one with the game), one side-job agent. Notes per
+module: `src/rust/notes/<module>.md`; reach: `src/rust/notes/reach.md`.
+
+### The modules
+
+| Module | Unit | Code lines | Ported | Compared in check mode / trace-only | Porter's time |
+|---|---|---|---|---|---|
+| localize | vsdk/unnamed_localize_0x503f60.cpp | 535 | 28 | 27 / 1 | 22:00-22:39 |
+| party_inventory | game/unnamed_party_inventory_0x46b460.cpp | 623 | 30 | 24 / 6 | 22:00-22:48 |
+| ai_think | game/unnamed_ai_think_0x4b5140.cpp | 959 | 32 | 9 / 23 | 22:00-22:41 |
+| gametarget | game/gametarget.cpp | 976 | 23 | 13 / 10 | 22:00-22:44 |
+| phoenix | game/unnamed_phoenix_0x497ac0.cpp | 1,024 | 38 | 15 / 23 | 22:00-22:41 |
+
+Left in C++: only static initialisers and an empty atexit destructor (no source text to port).
+
+### What changed from round 1 (advisor, 2026-12-13)
+
+- **Shared helpers first** (`src/rust/notes/helpers.md`): one check-mode frame, counter report, depth guard,
+  member-function device and aligned-counter macro; and a **rand accessor** (`repro_rand_get` / `repro_rand_set`), so
+  functions that draw random numbers can be compared. Every porter used them; none invented its own device.
+- **Reach before port:** the game agent built a source-coverage exe (`link-build --profile-units`, clang
+  `-fprofile-instr-generate`) and measured, on the C++ build, which functions and branches of the five units the
+  scenarios reach. First table at 22:10, ten minutes after launch, while the porters were still on the pre-port check.
+- **Exit rule:** every ported function ends (a) run in Rust in a scenario with an identical trace, (b) covered by a
+  difftest with a one-line mutant of that function caught, or (c) listed as unverified.
+- **Step 4 of the pre-port check** (dual calls against the original): done where the checker can copy the state, or
+  struck in the module's notes with the reason.
+
+### Results (Observed, 2026-12-13)
+
+| Test | Result |
+|---|---|
+| Pre-port check (steps 1-3) | every open and non-matching function read against the disassembly; no C++ error found, no fix needed |
+| Step 4, dual calls against the original (game agent) | same: `pick_attack_target`, `goal_do_travel`, `party_spread_attackers` (310 calls), `pick_test_character`, `phoenix_reposition_update`, `phoenix_anim_remap_in`, `phoenix_choose_attack` (310 calls, only 4 past its early exit); **`ai_choose_attack_slot` differs in 4 of 36 calls** by one unit in the last place of the returned float, no memory difference (a float operation order of the C++ against the original, Inferred; Open). Not possible: `world_mouse_frame` (SummonerFix patches it), `localize_load_names` (loads a file). Struck by the porters: localize (only that one open function), party_inventory (no open function) |
+| Difftests, merged tree | 0 differences in every module, rounds 1 and 2 (localize 439,846 compared calls; phoenix, ai_think, party_inventory, gametarget 100,000-300,000 cases each); mutants caught: localize 28/28, phoenix 46/46, ai_think 32/32, party_inventory 30/30, gametarget 23/23 |
+| 25 scenarios, plain against `--rust` and against `--rust-check` (23:15-23:27) | 24 identical in every frame of both pairs (1,600 to 14,400 frames each); the five new porter scenarios repeat (two plain runs identical). `ai_think-stealth` crashes **every** build, plain C++ included, at its direct `callt` of the sneak / hide skill: a harness shortcut, not a game path (Unknown why); its functions stay class (b) |
+| Check mode in the scenarios | 0 differences: ai_think 370,872 compared calls, gametarget 301,703, phoenix 82,095, party_inventory 41,886, localize 34,835; ai_think's event counter "spread slot out of range" (an original uninitialised read, below) 0 everywhere |
+| 48-level soak, `--rust-check` (23:28-23:43) | 45 of 48, the same three failures (IonaExt, LPalaceInt, tancredhouse); 0 `differs` lines |
+| 48-level soak, `--rust` (23:43-23:58) | 45 of 48, the same three |
+| **localize string dumps** (`SUMMONER_LOCALIZE_DUMP`, every slot and table at init and every level change, 3.47 MB) | the check build's C++ instance and its Rust instance byte-identical; the `--rust` build's dump byte-identical to the check build's C++ one. Highest text offset 24,673 of the 40 KB buffer, so the original's one-byte overflow at a full buffer does not happen with the game's tables |
+| Builds, sweep | plain, `--rust`, `--rust-check`, 32-bit clang, VC6 `fixed`: `unresolved 0; multiply defined 0`; strict sweep 5,618, 0 lost; `cargo test` 57 passed |
+
+**Coverage of round 2** (functions that ran in Rust in the scenarios, union of the `--rust` runs; the rest are class
+(b), none class (c)): phoenix 37 of 38 (not `phoenix_set_dive_point`); gametarget 19 of 23; ai_think 25 of 32 (the
+goal handlers for spells, backstab, pickup and three others); party_inventory 25 of 30; localize 23 of 28 (the 5 others
+have no caller in the source).
+
+### Rust owns the data: what localize shows
+
+- In the `--rust` build the C++ unit compiles to nothing: the pools, hash tables, text buffers and language flags are
+  Rust statics, and the two globals other units read (`localize_strings`, every XSTR; `localize_french_punct`, read by
+  the font code) are exported from Rust, 16-byte aligned (Observed with `llvm-nm` and the link map by the porter).
+- Snapshot-and-restore does not fit a module that owns its state, so the check build runs **two live instances**: the
+  C++ one (renamed) writes the public globals, the Rust one a private shadow; every lookup is compared by result class
+  and bytes, every load by the whole state.
+- The test that matters is not the state trace (it does not see text) but the dump, and it was byte-identical over
+  48 levels. The game only runs in English, so the German and French paths are covered by the difftest alone.
+- Inferred: ownership was cheap here because the unit's data has one owner and a narrow interface. Units whose data
+  many others write (characters, the AI state, the level objects) are the hard case, and none has been tried.
+
+### Found at the merge
+
+- **Two agents wrote the same file names:** the phoenix porter and the game agent both wrote
+  `tools/repro/phoenix-stages.txt` and `phoenix-console.txt`. The game agent's (run, repeatable) kept the names; the
+  porter's became `phoenix-porter-stages.txt` / `phoenix-porter-console.txt` (both also identical in every build).
+- **A shared symbol moved to Rust:** the combat difftest defined its own `localize_strings`; with localize in Rust the
+  library defines it, and the link failed (duplicate symbol). The test now uses the Rust table.
+- **Cross-module calls checked:** `item_obj_pickup` (from ai_think's `goal_do_pickup`) and `character_equip_item`
+  (from phoenix's `phoenix_boss_load`) are trace-only in party_inventory; both callers are trace-only too, so nothing
+  runs twice in check mode.
+- **An original uninitialised read handled in the Rust builds only:** in ai_think's spread move a slot of 5 or more is
+  never wrapped and a direction is read uninitialised; under `RUST_AI_THINK` both sides start it at zero (as the
+  pathfinding module did), and a counter reports it. It was 0 in every run. A game-bug candidate, not checked in the
+  game; not in `game-bugs.md`.
+- **The side jobs:** the camera check-wrapper's "uninitialised read" (round 1, open) was the test's stand-in: its
+  `is_enemy` answered from a bit of the character's address, which moved with the static data. Fixed in the test; the
+  camera's Rust was never at fault. The Undead Rider's missing stage 3 after the dismount cutscene is the original's
+  behaviour (`ghost_set_foot_anims` and `ghost_update_stage` byte-match; Sum.exe stores 2 in both stage variables) -
+  not a decompilation error; whether it is a bug is Unknown and it is not in `game-bugs.md`.
+- **The game agent's Rust-only soak** (before the merge, on the refitted round-1 modules) failed one level more than
+  usual, lenele1b, at a null read in `character_instance::get_anim_length` from `Character::on_death`, the same place
+  as the three known failures; it passed in four reruns (two `--rust`, two plain) and in both soaks above. Unknown.
+
+### What the round says about the speed (Inferred)
+
+- **Porting:** five agents, 39 to 48 minutes each, for 4,117 code lines: about 1,100 lines per agent-hour while
+  sharing the machine, close to round 1's 1,450 for harder code with more required tests (mutants per function).
+- **The game is now the bottleneck.** The porters were done at 22:48; the game agent, the only one allowed to run the
+  game, finished at 23:14, and the lead's game tests could only start then. From launch to verified: about 2 hours;
+  porting was 50 minutes of it, game tests about 70.
+- **The game tests themselves are fast:** 25 scenarios on three builds plus repeats in 12 minutes (the repeatable
+  mode runs faster than real time), two 48-level soaks in 30.
+- **Next round:** split the game agent's work so the reach table comes first (it did, at 22:10) and the extra
+  scenarios and dual calls do not hold the game while the lead waits; or let the lead run the merge tests in a second
+  test folder if the single-instance rule allows (it does not, Observed in AGENTS.md: the game is single-instance per
+  machine).
