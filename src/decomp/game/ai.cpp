@@ -55,6 +55,15 @@
 #include "summoner/player/player.h"
 #include "summoner/interface/interface.h"
 #include "summoner/multi/multi.h"
+// The Rust port, round 3 (src/rust/notes/ai.md, 2026-12-14): with RUST_AI (tools/link-build.mjs --rust / --rust-check,
+// clang x64 only) a window around each ported function renames its definition to the C++ reference cpp_<name> (the
+// ai_state members become members of ai_state_ai_cpp), while the calls in the bodies keep the public names, which
+// modern/rust_ai.cpp defines. In reset, go_idle and path_find_new the window closes before the body's brace (the
+// body calls GameTimer::reset, the mount's go_idle, or names ai_state in a local's type). Nothing changes without
+// RUST_AI.
+#ifdef RUST_AI
+#include "engine/rust/ai_rust.h"
+#endif
 
 #define CHAR_TYPE_MONSTER 5           // obj +0xc: the types ai_call_for_help / ai_state_save test (4, 5)
 #define CHAR_TYPE_NPC     4
@@ -191,6 +200,10 @@ void cmd_slowdown_scaler()
 }
 
 // ---- ai_state --------------------------------------------------------------------------------------
+#ifdef RUST_AI
+#define call_for_help cpp_call_for_help
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x472200  Confidence: exact (VC6 byte match, m-1020d w3: the distance in a block-scoped local, so owner is read
 // again after the call, D15701; the team / type test is a branch-free AND: `sete dl; sete al; test eax,
 // edx`, read as && of two side-effect-free tests). The alert sound, then for monsters every other
@@ -219,6 +232,10 @@ void ai_state::call_for_help()
         }
     }
 }
+#ifdef RUST_AI
+#undef call_for_help
+#undef ai_state
+#endif
 
 // 0x4722f0  Confidence: exact. Only the GameTimer members have constructors (the attacker slots' loop
 // is the inline constructor of the anonymous slot struct).
@@ -232,6 +249,10 @@ ai_state::~ai_state()
 {
 }
 
+#ifdef RUST_AI
+#define init cpp_init
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x472380  Confidence: exact (the attack point loop becomes `rep stosd` of -1 under 8966; a memset sets the
 // registers in another order).
 void ai_state::init()
@@ -262,7 +283,15 @@ void ai_state::init()
     for (i = 0; i < 8; i++)
         attack_point_users[i] = -1;
 }
+#ifdef RUST_AI
+#undef init
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define shutdown cpp_shutdown
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x472420  Confidence: exact.
 void ai_state::shutdown()
 {
@@ -270,10 +299,22 @@ void ai_state::shutdown()
     if (owner)
         boss_ai_unload();
 }
+#ifdef RUST_AI
+#undef shutdown
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define reset cpp_reset
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x472450  Confidence: exact (the species loop's form; the owner is reloaded for every store as in the
 // binary, so each statement goes through owner).
 void ai_state::reset()
+#ifdef RUST_AI
+#undef reset
+#undef ai_state
+#endif
 {
     int i;
 
@@ -315,6 +356,10 @@ void ai_state::reset()
     timer19c.SetTimeout(0);
 }
 
+#ifdef RUST_AI
+#define reset_party_member cpp_reset_party_member
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4725e0  Confidence: exact. Party members only (party_level_reset).
 void ai_state::reset_party_member()
 {
@@ -334,7 +379,15 @@ void ai_state::reset_party_member()
     owner->ground_face = -1;
     owner->ground_lobj = -1;
 }
+#ifdef RUST_AI
+#undef reset_party_member
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define count_attack_slots_used cpp_count_attack_slots_used
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4726a0  Confidence: exact.
 int ai_state::count_attack_slots_used()
 {
@@ -346,7 +399,15 @@ int ai_state::count_attack_slots_used()
             n++;
     return n;
 }
+#ifdef RUST_AI
+#undef count_attack_slots_used
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define attack_slot_direction cpp_attack_slot_direction
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4726d0  Confidence: exact (jump table 0x472768, five cases). Unit vectors 72 degrees apart.
 void ai_state::attack_slot_direction(vector3 *out, int slot)
 {
@@ -358,7 +419,15 @@ void ai_state::attack_slot_direction(vector3 *out, int slot)
     case 4: out->x = 0.3090169f; out->y = 0.0f; out->z = -0.9510565f; break;
     }
 }
+#ifdef RUST_AI
+#undef attack_slot_direction
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define pick_attack_slot cpp_pick_attack_slot
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x472780  Confidence: exact (VC6 byte match, D17700; was likely) (the attacker's centre written out with
 // x as `= pos.x; += centre_offset.x`: 8966 then loads pos.x first, as the binary). The slot whose direction
 // best matches the attacker's bearing from the owner; it does not look at whether the slot is taken (NOTES.md).
@@ -387,7 +456,15 @@ int ai_state::pick_attack_slot(Character *attacker)
     }
     return best_slot;
 }
+#ifdef RUST_AI
+#undef pick_attack_slot
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define claim_attack_slot cpp_claim_attack_slot
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x472840  Confidence: exact (VC6 byte match, D17701; was likely) (the best-slot search is
 // pick_attack_slot's loop expanded with -1 as the starting slot; the own centre's x as `= pos.x; +=
 // centre_offset.x`, `dir = him - me` and `s.dot(dir)`, all three together). Riders are skipped. The attacker leaves its old slot (keeping the shorter time);
@@ -435,7 +512,15 @@ void ai_state::claim_attack_slot(Character *self, Character *attacker, int ms, i
     attackers[slot].handle = attacker->handle;
     attackers[slot].timer.SetTimeout(ms);
 }
+#ifdef RUST_AI
+#undef claim_attack_slot
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define offset_point_sideways cpp_offset_point_sideways
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4729b0  Confidence: exact (VC6 byte match, w6 pass; was likely) (the temporaries' order). travel_dest = the owner's position moved
 // offset->z along the horizontal direction to pos and offset->x to its right-hand side.
 void ai_state::offset_point_sideways(const vector3 *pos, const vector3 *offset)
@@ -450,8 +535,15 @@ void ai_state::offset_point_sideways(const vector3 *pos, const vector3 *offset)
     side = vector3(d.z, 0.0f, -d.x) * offset->x;
     travel_dest = owner->pos + d * offset->z - side;
 }
+#ifdef RUST_AI
+#undef offset_point_sideways
+#undef ai_state
+#endif
 
 // ---- the per-entity frame --------------------------------------------------------------------------
+#ifdef RUST_AI
+#define ai_frame cpp_ai_frame
+#endif
 // 0x472a90  Confidence: exact (cdecl on the character, D1901; jump table 0x472e40: 0 / 12 share the
 // inactive body, 5, 7 and 11 do nothing; the idle body falls into it). The movement step, the
 // multiplayer travel flags and the death check follow the mode handler.
@@ -570,7 +662,13 @@ void ai_frame(Character *c)
         ai_prof_frame_c_us += t1 - t0;
     }
 }
+#ifdef RUST_AI
+#undef ai_frame
+#endif
 
+#ifdef RUST_AI
+#define ai_update_perception cpp_ai_update_perception
+#endif
 // 0x472e80  Confidence: exact (m-1020c w4, D14306: the visible tail written out in the obj_flags 2 block and
 // at the end with `&=`, no goto, so 8966 cross-jumps the end into the first copy as Sum.exe does). True skips the rest of the character's AI
 // this frame (off-screen or inactive). In multiplayer the host runs only idle monsters' AI on a
@@ -653,8 +751,15 @@ skip:
     c->flags &= ~0x18000000;
     return true;
 }
+#ifdef RUST_AI
+#undef ai_update_perception
+#endif
 
 // ---- mode tests ------------------------------------------------------------------------------------
+#ifdef RUST_AI
+#define is_traveling_sub0 cpp_is_traveling_sub0
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4730c0  Confidence: exact.
 bool ai_state::is_traveling_sub0()
 {
@@ -662,7 +767,15 @@ bool ai_state::is_traveling_sub0()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_traveling_sub0
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_traveling_sub1 cpp_is_traveling_sub1
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4730e0  Confidence: exact (VC6 byte match) (`mov eax, 1; cmp edx, eax`: the constant is shared with the result).
 bool ai_state::is_traveling_sub1()
 {
@@ -670,7 +783,15 @@ bool ai_state::is_traveling_sub1()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_traveling_sub1
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_following_leader cpp_is_following_leader
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473100  Confidence: exact. Goal slot 0 is the follow goal that is running.
 bool ai_state::is_following_leader()
 {
@@ -678,7 +799,15 @@ bool ai_state::is_following_leader()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_following_leader
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_combat_e_or_sneak_attack cpp_is_combat_e_or_sneak_attack
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473120  Confidence: exact.
 bool ai_state::is_combat_e_or_sneak_attack()
 {
@@ -688,7 +817,15 @@ bool ai_state::is_combat_e_or_sneak_attack()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_combat_e_or_sneak_attack
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_attacking cpp_is_attacking
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473150  Confidence: exact.
 bool ai_state::is_attacking()
 {
@@ -696,7 +833,15 @@ bool ai_state::is_attacking()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_attacking
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_combat_sub10 cpp_is_combat_sub10
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473170  Confidence: exact.
 bool ai_state::is_combat_sub10()
 {
@@ -704,7 +849,15 @@ bool ai_state::is_combat_sub10()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_combat_sub10
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_combat_sub16_17 cpp_is_combat_sub16_17
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473190  Confidence: exact.
 bool ai_state::is_combat_sub16_17()
 {
@@ -712,7 +865,15 @@ bool ai_state::is_combat_sub16_17()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_combat_sub16_17
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_combat_sub16 cpp_is_combat_sub16
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4731b0  Confidence: exact.
 bool ai_state::is_combat_sub16()
 {
@@ -720,7 +881,15 @@ bool ai_state::is_combat_sub16()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_combat_sub16
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_casting cpp_is_casting
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4731d0  Confidence: exact.
 bool ai_state::is_casting()
 {
@@ -728,7 +897,15 @@ bool ai_state::is_casting()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_casting
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_combat_sub11 cpp_is_combat_sub11
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4731e0  Confidence: exact.
 bool ai_state::is_combat_sub11()
 {
@@ -736,7 +913,15 @@ bool ai_state::is_combat_sub11()
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_combat_sub11
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_mode cpp_is_mode
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473200  Confidence: exact.
 bool ai_state::is_mode(int m, int sub)
 {
@@ -744,6 +929,10 @@ bool ai_state::is_mode(int m, int sub)
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef is_mode
+#undef ai_state
+#endif
 
 // 0x473230 init_ccmd_attack_point_thunk (jmp, static initialiser entry 224). Confidence: exact.
 // 0x473240 init_ccmd_attack_point (console_command constructor). Confidence: exact.
@@ -782,6 +971,10 @@ void cmd_offense_point()
     }
 }
 
+#ifdef RUST_AI
+#define set_mode cpp_set_mode
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473320  Confidence: exact (byte-indexed jump table 0x4735f0 / 0x4735e0 over sub 0xf..0x1d; the case
 // bodies are in binary order). Leaving AI_STATE_HIDING other than through AIS_LEAVE_HIDING is turned
 // into AIS_LEAVE_HIDING with the request kept in pending_*; a sneaking owner (flag 0x400) gets the sneak
@@ -875,19 +1068,43 @@ int ai_state::set_mode(int new_mode, int new_sub)
     path_flags &= ~2;
     return 1;
 }
+#ifdef RUST_AI
+#undef set_mode
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define get_mode cpp_get_mode
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473600  Confidence: exact.
 int ai_state::get_mode()
 {
     return mode;
 }
+#ifdef RUST_AI
+#undef get_mode
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define set_18 cpp_set_18
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473610  Confidence: exact.
 void ai_state::set_18(int style)
 {
     combat_style = style;
 }
+#ifdef RUST_AI
+#undef set_18
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define get_combat_style cpp_get_combat_style
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473620  Confidence: exact. A melee fighter whose target is a boss in its mounted stage fights as
 // "Range" (2).
 int ai_state::get_combat_style()
@@ -901,7 +1118,15 @@ int ai_state::get_combat_style()
     }
     return combat_style;
 }
+#ifdef RUST_AI
+#undef get_combat_style
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define path_get_destination cpp_path_get_destination
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473660  Confidence: exact.
 bool ai_state::path_get_destination(vector3 *out)
 {
@@ -914,7 +1139,15 @@ bool ai_state::path_get_destination(vector3 *out)
     *out = n->pos;
     return true;
 }
+#ifdef RUST_AI
+#undef path_get_destination
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define count_engaged_attackers cpp_count_engaged_attackers
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4736a0  Confidence: exact (the || chain's layout). Living entities targeting the owner that fight it
 // (close, ranged or positioning sub-modes) or, unless ignore_goals, hold an attack goal on it.
 int ai_state::count_engaged_attackers(bool ignore_goals)
@@ -930,7 +1163,15 @@ int ai_state::count_engaged_attackers(bool ignore_goals)
     }
     return n;
 }
+#ifdef RUST_AI
+#undef count_engaged_attackers
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define count_attackers cpp_count_attackers
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473750  Confidence: exact.
 int ai_state::count_attackers()
 {
@@ -942,7 +1183,15 @@ int ai_state::count_attackers()
             n++;
     return n;
 }
+#ifdef RUST_AI
+#undef count_attackers
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define can_backstab_target cpp_can_backstab_target
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4737a0  Confidence: exact (the inline vector3::dot gives the product order). An enemy that can be
 // backstabbed, within 2 m edge to edge, with the owner behind it (cos 45 degrees).
 bool ai_state::can_backstab_target(Character *t)
@@ -962,7 +1211,15 @@ bool ai_state::can_backstab_target(Character *t)
         return true;
     return false;
 }
+#ifdef RUST_AI
+#undef can_backstab_target
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define go_inactive cpp_go_inactive
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473880  Confidence: exact (the mount's go_idle is a tail jump).
 void ai_state::go_inactive()
 {
@@ -974,10 +1231,22 @@ void ai_state::go_inactive()
     if (m)
         m->ai.go_idle();
 }
+#ifdef RUST_AI
+#undef go_inactive
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define go_idle cpp_go_idle
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4738c0  Confidence: exact (the recursion on the mount is compiled as a loop: tail-recursion
 // elimination with this = &mount->ai).
 void ai_state::go_idle()
+#ifdef RUST_AI
+#undef go_idle
+#undef ai_state
+#endif
 {
     Character *m;
 
@@ -990,6 +1259,10 @@ void ai_state::go_idle()
         m->ai.go_idle();
 }
 
+#ifdef RUST_AI
+#define go_mount_idle cpp_go_mount_idle
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473940  Confidence: exact.
 void ai_state::go_mount_idle()
 {
@@ -998,7 +1271,15 @@ void ai_state::go_mount_idle()
     priority = 0;
     flags &= ~0x10000000;
 }
+#ifdef RUST_AI
+#undef go_mount_idle
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define begin_emerge cpp_begin_emerge
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473970  Confidence: exact. The summon's emerge move (type 0xc).
 void ai_state::begin_emerge()
 {
@@ -1013,7 +1294,15 @@ void ai_state::begin_emerge()
     else
         emerge_move = -1;
 }
+#ifdef RUST_AI
+#undef begin_emerge
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define class_die cpp_class_die
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4739e0  Confidence: exact.
 void ai_state::class_die()
 {
@@ -1026,7 +1315,15 @@ void ai_state::class_die()
         owner->obj_flags |= 4;
     }
 }
+#ifdef RUST_AI
+#undef class_die
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define travel_to_xyz cpp_travel_to_xyz
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473a40  Confidence: exact (VC6 byte match) (the three stores are scheduled y, x, z).
 // The point is passed by value as one vector3 (D1713: living_entity.cpp builds it in the argument slot).
 void ai_state::travel_to_xyz(vector3 dest)
@@ -1039,7 +1336,15 @@ void ai_state::travel_to_xyz(vector3 dest)
     }
     flags &= ~0x10000000;
 }
+#ifdef RUST_AI
+#undef travel_to_xyz
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define travel_to_point cpp_travel_to_point
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473a90  Confidence: exact (VC6 byte match) (void or the tail of set_mode's result: `call; ret 8`).
 void ai_state::travel_to_point(vector3 *pos, int n)
 {
@@ -1047,8 +1352,16 @@ void ai_state::travel_to_point(vector3 *pos, int n)
     priority = n;
     set_mode(AI_STATE_TRAVELING, 2);
 }
+#ifdef RUST_AI
+#undef travel_to_point
+#undef ai_state
+#endif
 
 // ---- paths -----------------------------------------------------------------------------------------
+#ifdef RUST_AI
+#define path_begin cpp_path_begin
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473ac0  Confidence: exact (VC6 byte match) (the squared distance's operand order). Drops a one-node path that ends
 // within 5 cm of its start (not for traveling sub 8), restarts the step counter, and for a moving
 // character (not a fighting monster) aims ai_move_dir along the first step.
@@ -1076,7 +1389,15 @@ void ai_state::path_begin()
     ai_move_dir.normalize_safe();
     flags |= 0x10000000;
 }
+#ifdef RUST_AI
+#undef path_begin
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define set_path cpp_set_path
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473bc0  Confidence: exact.
 ai_path *ai_state::set_path(vector3 *start, ai_path *p)
 {
@@ -1088,12 +1409,24 @@ ai_path *ai_state::set_path(vector3 *start, ai_path *p)
         mp_send_new_path(owner);
     return path;
 }
+#ifdef RUST_AI
+#undef set_path
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define path_find_new cpp_path_find_new
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473c40  Confidence: exact (VC6 byte match) (the mount walk). The search starts from the bottom of the mount chain,
 // with its size and layer, and the path is stored on that character's AI. The cost bias gets the
 // char_info +0x260 value added (D1904).
 ai_path *ai_state::path_find_new(vector3 *from, int from_layer, vector3 *to, int to_layer, int size,
                                  float cost_bias)
+#ifdef RUST_AI
+#undef path_find_new
+#undef ai_state
+#endif
 {
     ai_state *ai = this;
     Character *m;
@@ -1121,6 +1454,10 @@ ai_path *ai_state::path_find_new(vector3 *from, int from_layer, vector3 *to, int
     return ai->path;
 }
 
+#ifdef RUST_AI
+#define path_find_append cpp_path_find_append
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473d80  Confidence: exact (VC6 byte match). Appends a search from the last node, or starts a new path (only then
 // is path_start set). Returns the new piece.
 ai_path *ai_state::path_find_append(vector3 *from, int from_layer, vector3 *to, int to_layer, int size,
@@ -1143,7 +1480,15 @@ ai_path *ai_state::path_find_append(vector3 *from, int from_layer, vector3 *to, 
         mp_send_new_path(owner);
     return piece;
 }
+#ifdef RUST_AI
+#undef path_find_append
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define path_to cpp_path_to
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473e50  Confidence: exact (VC6 byte match). The search time counts towards the profiler total unless ai_do_frame
 // is running (which counts it itself). The size is the sixth argument; the fifth is not read, and the
 // cost bias is always 0.
@@ -1173,8 +1518,16 @@ int ai_state::path_to(vector3 *from, int from_layer, vector3 *to, int to_layer, 
         path_flags &= ~8;
     return 0;
 }
+#ifdef RUST_AI
+#undef path_to
+#undef ai_state
+#endif
 
 // ---- goals -----------------------------------------------------------------------------------------
+#ifdef RUST_AI
+#define add_travel cpp_add_travel
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473f40  Confidence: exact. Running (not walking) sets goal flag 0x200.
 int ai_state::add_travel(vector3 *pos, int layer, int priority, bool walk)
 {
@@ -1184,7 +1537,15 @@ int ai_state::add_travel(vector3 *pos, int layer, int priority, bool walk)
         f = 0x200;
     return goal_add(AI_GOAL_PATHFIND, priority, f, -1, pos, layer, AI_NO_SPELL, 0.0f);
 }
+#ifdef RUST_AI
+#undef add_travel
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define add_attack cpp_add_attack
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473f70  Confidence: exact.
 int ai_state::add_attack(Character *t, int priority)
 {
@@ -1196,7 +1557,15 @@ int ai_state::add_attack(Character *t, int priority)
         goals_remove_type1();
     return goal_add(AI_GOAL_ATTACK, priority, 0, t->handle, NULL, 0, AI_NO_SPELL, 0.0f);
 }
+#ifdef RUST_AI
+#undef add_attack
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define set_combat_mode_goal cpp_set_combat_mode_goal
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x473fd0  Confidence: exact (VC6 byte match) (the flag-inverting conditions). Party members (owner flag 1) invert the
 // request; a combat transition or a pending flagged goal inverts it again unless +0x50 bit 31.
 int ai_state::set_combat_mode_goal(bool on, int priority)
@@ -1221,13 +1590,29 @@ int ai_state::set_combat_mode_goal(bool on, int priority)
         return 0;
     return goal_alloc(AI_GOAL_SWITCH_COMBAT, priority, 0, -1, NULL, 0, AI_NO_SPELL);
 }
+#ifdef RUST_AI
+#undef set_combat_mode_goal
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define add_cast_spell cpp_add_cast_spell
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4740c0  Confidence: exact.
 int ai_state::add_cast_spell(int spell, int priority)
 {
     return goal_add(AI_GOAL_CAST_SPELL, priority, 0, -1, NULL, 0, spell, 0.0f);
 }
+#ifdef RUST_AI
+#undef add_cast_spell
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define add_cast_at_target cpp_add_cast_at_target
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4740e0  Confidence: exact. Hidden targets (flag 8) only for spells 3 and 5.
 int ai_state::add_cast_at_target(int spell, Character *t, int priority)
 {
@@ -1237,13 +1622,29 @@ int ai_state::add_cast_at_target(int spell, Character *t, int priority)
         return -1;
     return goal_add(AI_GOAL_CAST_TARGETED, priority, 0, t->handle, NULL, 0, spell, 0.0f);
 }
+#ifdef RUST_AI
+#undef add_cast_at_target
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define add_cast_at_point cpp_add_cast_at_point
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474130  Confidence: exact.
 int ai_state::add_cast_at_point(int spell, vector3 *pos, int layer, int priority)
 {
     return goal_add(AI_GOAL_CAST_LOCATION, priority, 0, -1, pos, layer, spell, 0.0f);
 }
+#ifdef RUST_AI
+#undef add_cast_at_point
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define add_move_to cpp_add_move_to
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474160  Confidence: exact.
 int ai_state::add_move_to(vector3 *pos, int layer, bool walk, int priority)
 {
@@ -1253,7 +1654,15 @@ int ai_state::add_move_to(vector3 *pos, int layer, bool walk, int priority)
         f = 0x10;
     return goal_add(AI_GOAL_GOTO_NAVPOINT, priority, f, -1, pos, layer, AI_NO_SPELL, 0.0f);
 }
+#ifdef RUST_AI
+#undef add_move_to
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define add_move_to_timed cpp_add_move_to_timed
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474190  Confidence: exact (D1903).
 int ai_state::add_move_to_timed(vector3 *pos, int layer, float f, bool walk, int ms)
 {
@@ -1263,7 +1672,15 @@ int ai_state::add_move_to_timed(vector3 *pos, int layer, float f, bool walk, int
         fl = 0x10;
     return goal_add(AI_GOAL_WANDER, ms, fl, -1, pos, layer, AI_NO_SPELL, f);
 }
+#ifdef RUST_AI
+#undef add_move_to_timed
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define add_skill_from_behind cpp_add_skill_from_behind
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4741d0  Confidence: exact (VC6 byte match, w6 pass; was likely) (the dot product's operand order). The backstab goal when the owner stands
 // within 2 m behind the target.
 int ai_state::add_skill_from_behind(Character *t, int priority)
@@ -1279,8 +1696,16 @@ int ai_state::add_skill_from_behind(Character *t, int priority)
     }
     return -1;
 }
+#ifdef RUST_AI
+#undef add_skill_from_behind
+#undef ai_state
+#endif
 
 // ---- disabling ---------------------------------------------------------------------------------------
+#ifdef RUST_AI
+#define knock_down_local cpp_knock_down_local
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4742b0  Confidence: exact. A second knock-down while down only restarts the mode timer when it is
 // longer than the time left, keeping the old duration (NOTES.md).
 int ai_state::knock_down_local(int ms)
@@ -1306,14 +1731,30 @@ int ai_state::knock_down_local(int ms)
     }
     return 1;
 }
+#ifdef RUST_AI
+#undef knock_down_local
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define knock_down cpp_knock_down
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474350  Confidence: exact.
 void ai_state::knock_down(int ms)
 {
     if (knock_down_local(ms) && (game_flags & GF_MULTIPLAYER))
         mp_broadcast_ai_disable(owner, 0, disable_ms);
 }
+#ifdef RUST_AI
+#undef knock_down
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define disable_2f_local cpp_disable_2f_local
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474390  Confidence: exact. Pushed (sub 0x2f), unless the record cannot be pushed or rides.
 int ai_state::disable_2f_local()
 {
@@ -1325,14 +1766,30 @@ int ai_state::disable_2f_local()
     set_mode(AI_STATE_DISABLED, AIS_PUSHED);
     return 1;
 }
+#ifdef RUST_AI
+#undef disable_2f_local
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define disable_2f cpp_disable_2f
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4743e0  Confidence: exact.
 void ai_state::disable_2f()
 {
     if (disable_2f_local() && (game_flags & GF_MULTIPLAYER))
         mp_broadcast_ai_disable(owner, 1, 0);
 }
+#ifdef RUST_AI
+#undef disable_2f
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define disable_31 cpp_disable_31
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474410  Confidence: exact. Stunned (sub 0x31).
 void ai_state::disable_31()
 {
@@ -1340,7 +1797,15 @@ void ai_state::disable_31()
     owner->set_flag_2_4(-1);
     set_mode(AI_STATE_DISABLED, AIS_STUNNED);
 }
+#ifdef RUST_AI
+#undef disable_31
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define add_hide cpp_add_hide
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474440  Confidence: exact.
 int ai_state::add_hide()
 {
@@ -1350,14 +1815,30 @@ int ai_state::add_hide()
     }
     return goal_add(AI_GOAL_HIDE, AI_DIRECT_PRIORITY, 0, -1, NULL, 0, AI_NO_SPELL, 0.0f);
 }
+#ifdef RUST_AI
+#undef add_hide
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define add_sneak cpp_add_sneak
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474480  Confidence: exact.
 int ai_state::add_sneak()
 {
     return goal_add(AI_GOAL_SNEAK, AI_DIRECT_PRIORITY, 0, -1, NULL, 0, AI_NO_SPELL, 0.0f);
 }
+#ifdef RUST_AI
+#undef add_sneak
+#undef ai_state
+#endif
 
 // ---- direct orders -----------------------------------------------------------------------------------
+#ifdef RUST_AI
+#define attack_target cpp_attack_target
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4744a0  Confidence: exact. The combat record's set_target ignores its first argument; every caller
 // passes the owner (D1908).
 void ai_state::attack_target(Character *t)
@@ -1367,7 +1848,15 @@ void ai_state::attack_target(Character *t)
     owner->combat.set_target((int)owner, t);
     target = t->handle;
 }
+#ifdef RUST_AI
+#undef attack_target
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define attack_target_sub10 cpp_attack_target_sub10
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4744e0  Confidence: exact.
 void ai_state::attack_target_sub10(Character *t)
 {
@@ -1376,7 +1865,15 @@ void ai_state::attack_target_sub10(Character *t)
     owner->combat.set_target((int)owner, t);
     target = t->handle;
 }
+#ifdef RUST_AI
+#undef attack_target_sub10
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define net_attack_target cpp_net_attack_target
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474520  Confidence: exact. The multiplayer host starts a backstab (0x11), the others close combat.
 void ai_state::net_attack_target(Character *t)
 {
@@ -1390,7 +1887,15 @@ void ai_state::net_attack_target(Character *t)
     owner->combat.set_target((int)owner, t);
     target = t->handle;
 }
+#ifdef RUST_AI
+#undef net_attack_target
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define start_travel cpp_start_travel
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474580  Confidence: exact.
 void ai_state::start_travel(bool walk)
 {
@@ -1402,7 +1907,15 @@ void ai_state::start_travel(bool walk)
     else
         owner->set_speed_scale(owner->run_speed, false);
 }
+#ifdef RUST_AI
+#undef start_travel
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define charge_target cpp_charge_target
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4745d0  Confidence: exact.
 void ai_state::charge_target(Character *t)
 {
@@ -1412,7 +1925,15 @@ void ai_state::charge_target(Character *t)
     priority = AI_DIRECT_PRIORITY;
     set_mode(AI_STATE_COMBAT, AIS_CHARGE);
 }
+#ifdef RUST_AI
+#undef charge_target
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define travel_to_current_dest cpp_travel_to_current_dest
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474620  Confidence: exact.
 void ai_state::travel_to_current_dest()
 {
@@ -1421,7 +1942,15 @@ void ai_state::travel_to_current_dest()
     flags &= ~0x10000000;
     goals_clear();
 }
+#ifdef RUST_AI
+#undef travel_to_current_dest
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define enter_sneaking cpp_enter_sneaking
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474650  Confidence: exact.
 void ai_state::enter_sneaking()
 {
@@ -1433,7 +1962,15 @@ void ai_state::enter_sneaking()
         set_mode(AI_STATE_SNEAKING, AIS_ENTER_SNEAKING);
     }
 }
+#ifdef RUST_AI
+#undef enter_sneaking
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define enter_hiding cpp_enter_hiding
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474690  Confidence: exact.
 void ai_state::enter_hiding(int enter)
 {
@@ -1443,8 +1980,16 @@ void ai_state::enter_hiding(int enter)
     else
         set_mode(AI_STATE_HIDING, AIS_LEAVE_HIDING);
 }
+#ifdef RUST_AI
+#undef enter_hiding
+#undef ai_state
+#endif
 
 // ---- savegame (the LENT record, character_save_state / _load_state) ---------------------------------
+#ifdef RUST_AI
+#define save cpp_save
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4746d0  Confidence: exact (VC6 byte match, match30; was likely; D8902: goals[i] indexed directly, `f = (g->time);` parenthesised float copies, the name hash as an if / else of two calls). Earlier note: (the floats go through a stack temporary: fld / fstp / mov, so the
 // copy is written through a float local). The combat style, and for NPCs and monsters the five goals
 // (0x30 bytes each; the target as the name hash of the character, "" when none; the path not saved).
@@ -1479,7 +2024,15 @@ int ai_state::save(ubyte *out)
     }
     return n;
 }
+#ifdef RUST_AI
+#undef save
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define load cpp_load
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x4747e0  Confidence: likely. Goal targets are found again by the name hash: the first living entity
 // with that name (NOTES.md). D19002: owner read directly (no `o` local) gives the binary's register
 // rotation in the goal copies; 8966 then loads owner before the combat_style store, and the arg copy
@@ -1516,6 +2069,10 @@ int ai_state::load(const ubyte *in)
     }
     return n;
 }
+#ifdef RUST_AI
+#undef load
+#undef ai_state
+#endif
 
 // ---- global ------------------------------------------------------------------------------------------
 // Registered with atexit by ai_global_init; empty, folded into empty_function (0x4f13e0). Name ours.
@@ -1523,6 +2080,9 @@ static void ai_global_close()
 {
 }
 
+#ifdef RUST_AI
+#define ai_global_init cpp_ai_global_init
+#endif
 // 0x474900  Confidence: exact (VC6 byte match) (the cos / sin order and the zero store). 16 horizontal directions.
 void ai_global_init()
 {
@@ -1540,7 +2100,13 @@ void ai_global_init()
     }
     atexit(ai_global_close);
 }
+#ifdef RUST_AI
+#undef ai_global_init
+#endif
 
+#ifdef RUST_AI
+#define ai_do_frame cpp_ai_do_frame
+#endif
 // 0x474950  Confidence: exact (VC6 byte match, m-1020: the end time t1 and `t1 - t0` written in each sum;
 // the order of the nine averages follows the binary; jump tables 0x474cac
 // and 0x474cc4 over the object types 4..9). Every frame every living entity gets ai_frame (type 4
@@ -1612,6 +2178,9 @@ void ai_do_frame()
     ai_prof_path_us += t1 - t0;
     ai_do_frame_active = false;
 }
+#ifdef RUST_AI
+#undef ai_do_frame
+#endif
 
 // 0x474ce0 init_ccmd_ai_state_thunk (jmp, static initialiser entry 226). Confidence: exact.
 // 0x474cf0 init_ccmd_ai_state (console_command constructor). Confidence: exact.
@@ -1705,37 +2274,81 @@ void cmd_ai_wander()
 }
 
 // ---- small mode helpers ------------------------------------------------------------------------------
+#ifdef RUST_AI
+#define enter_combat cpp_enter_combat
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474fc0  Confidence: exact.
 void ai_state::enter_combat()
 {
     set_mode(AI_STATE_COMBAT, -1);
 }
+#ifdef RUST_AI
+#undef enter_combat
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_disabled_2c cpp_is_disabled_2c
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474fd0  Confidence: exact.
 bool ai_state::is_disabled_2c()
 {
     return is_mode(AI_STATE_DISABLED, AIS_TRIPPED_FALL);
 }
+#ifdef RUST_AI
+#undef is_disabled_2c
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_knocked_down cpp_is_knocked_down
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474fe0  Confidence: exact.
 bool ai_state::is_knocked_down()
 {
     return is_mode(AI_STATE_DISABLED, AIS_TRIPPED_DOWN);
 }
+#ifdef RUST_AI
+#undef is_knocked_down
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_disabled_2e cpp_is_disabled_2e
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x474ff0  Confidence: exact.
 bool ai_state::is_disabled_2e()
 {
     return is_mode(AI_STATE_DISABLED, AIS_TRIPPED_UP);
 }
+#ifdef RUST_AI
+#undef is_disabled_2e
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define is_disabled_any cpp_is_disabled_any
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x475000  Confidence: exact (VC6 byte match) (`mov eax, 1` / `xor eax, eax` for a bool that the callers test with
 // `test al, al`).
 bool ai_state::is_disabled_any()
 {
     return is_disabled_2c() || is_knocked_down() || is_disabled_2e();
 }
+#ifdef RUST_AI
+#undef is_disabled_any
+#undef ai_state
+#endif
 
+#ifdef RUST_AI
+#define can_be_knocked_down cpp_can_be_knocked_down
+#define ai_state ai_state_ai_cpp
+#endif
 // 0x475030  Confidence: exact.
 bool ai_state::can_be_knocked_down()
 {
@@ -1745,8 +2358,15 @@ bool ai_state::can_be_knocked_down()
         return false;
     return true;
 }
+#ifdef RUST_AI
+#undef can_be_knocked_down
+#undef ai_state
+#endif
 
 // ---- tracked cast effects (module "-" in sum.symbols; this unit's data, D1905) ----------------------
+#ifdef RUST_AI
+#define cast_effect_tracks_reset cpp_cast_effect_tracks_reset
+#endif
 // 0x475090  Confidence: exact.
 void cast_effect_tracks_reset()
 {
@@ -1755,7 +2375,13 @@ void cast_effect_tracks_reset()
     for (i = 0; i < MAX_CAST_EFFECT_TRACKS; i++)
         cast_effect_tracks[i].spell = -1;
 }
+#ifdef RUST_AI
+#undef cast_effect_tracks_reset
+#endif
 
+#ifdef RUST_AI
+#define cast_effect_track_add cpp_cast_effect_track_add
+#endif
 // 0x4750b0  Confidence: likely (effect_get_base is called again for the time, not kept). Remembers the
 // effect of a spell below 0x26 for its animation's length * 1.5 (15 frames per second). D22101: the free
 // slot found through a pointer walk set in the for's init, `e++, i++`, gives the binary's counter / pointer
@@ -1779,10 +2405,24 @@ void cast_effect_track_add(int spell, int handle)
     cast_effect_tracks[i].spell = spell;
     cast_effect_tracks[i].handle = handle;
     vfx_instance *in = fx->instance;
+#ifdef MODERN_BUILD
+    // D27310 (round 3, ai, to renumber at merge): Sum.exe 0x47513a is `fild; fmul [float 1/15]; fmul 1.5; fstp`,
+    // one rounding, and VC6 keeps t in st0 as well. clang (-ffp-eval-method=double) rounded t at the float local and
+    // folded 1.0f / 15.0f in double (0x3fb1111111111111, not the float 0x3db88889): one ulp off the original for
+    // about 58% of frame counts (15, 30, 45, 60... included). One expression cannot be used: VC6 folds 1/15 * 1.5.
+    double t = effect_get_base(in->id_bits >> 9)->num_frames * (float)(1.0f / 15.0f);
+#else
     float t = effect_get_base(in->id_bits >> 9)->num_frames * (1.0f / 15.0f);
+#endif
     cast_effect_tracks[i].time = t * 1.5f;
 }
+#ifdef RUST_AI
+#undef cast_effect_track_add
+#endif
 
+#ifdef RUST_AI
+#define cast_effect_track_count cpp_cast_effect_track_count
+#endif
 // 0x475160  Confidence: exact.
 int cast_effect_track_count()
 {
@@ -1794,3 +2434,6 @@ int cast_effect_track_count()
             n++;
     return n;
 }
+#ifdef RUST_AI
+#undef cast_effect_track_count
+#endif
