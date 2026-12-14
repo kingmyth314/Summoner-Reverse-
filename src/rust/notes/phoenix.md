@@ -216,3 +216,7 @@ No game run (the brief): the check mode's numbers and the state trace are the le
    functions reach.md lists as never reached into class (a) where the new scenarios reach them.
 4. Step 4 above, if the game agent has time: `[Hybrid] Dual=` with `0x498a20 i` on the 32-bit original (SummonerFix)
    in the Phoenix fight.
+
+*Lead, at the merge (2026-12-13):* the game agent wrote two scenarios under the same names, and ran them (repeatable).
+They keep the names `phoenix-stages.txt` / `phoenix-console.txt`; this agent's two are now
+`tools/repro/phoenix-porter-stages.txt` / `phoenix-porter-console.txt`. References above to the old names mean these.

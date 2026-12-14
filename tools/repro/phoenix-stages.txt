@@ -1,30 +1,24 @@
-# testsaves/09-phoenix-rider.sav (hills), 2026-12-13, for the Rust round-2 port of the phoenix module
-# (src/rust/notes/phoenix.md): the Phoenix Rider's stages, written to reach the functions combat-phoenix does not
-# (Inferred from the code, not run by its author). The intro plays on loading; npchp (a harness shortcut: HP set
-# through character_add_hp) puts the rider below 66 % at 900: phoenix_check_stage sets the dismount request, the level
-# script plays PHNX-Dismount, its end sets phoenix_stage_trigger, and stage 2 follows (phoenix_setup_anims); the stage-2
-# fight (phoenix_choose_attack's stage-2 branches, the end moves 0x3a / 0x3b) until 3,000; below 30 % at 3,000: stage
-# 3 (phoenix_setup_anims_wrapper) and its fight (the reposition and dive: phoenix_reposition_update,
-# phoenix_wander_update); npckill at 6,600: the rebirth (phoenix_stage_transition_move); npckill at 7,800 after the
-# rebirth: PHNX-Escape. 9,600 frames = 160 s. Proves nothing about the game's balance; it is an equivalence test.
-atframe 900
+# testsaves/09-phoenix-rider.sav (hills), 2026-12-13, for the Rust round-2 reach (src/rust/notes/reach.md): the Phoenix
+# Rider's HP stages, as rider-stages.txt does for the Undead Rider. The intro (frames 2-602) and a cutscene
+# (1,408-1,960) play first; npchp (a harness shortcut: HP set through character_add_hp) puts the rider below 66 % at
+# 2,100 (phoenix_check_stage: the dismount request), below 30 % at 3,600, then npckill at 5,100 (0 HP:
+# phoenix_stage_transition_move, the rebirth move) and again at 7,000. Observed on the profiled build: the HP stages
+# return early because phoenix_target_stage is set and equal to the stage (Inferred: by the level script), so the stage
+# animations do not change here (that is phoenix-console.txt's part); this scenario adds the dismount request and the rebirth branches. An equivalence test,
+# not the game's balance. 9,000 frames = 150 s.
+atframe 2100
 party
 npchp 0.6 Phoenix Rider
-atframe 1500
-flag phoenix_dismount_played
-party
-atframe 3000
+atframe 3600
 party
 npchp 0.25 Phoenix Rider
-atframe 4800
-party
-atframe 6600
+atframe 5100
 party
 npckill Phoenix Rider
-atframe 7800
+atframe 7000
 party
 npckill Phoenix Rider
+atframe 8000
+npcdead Phoenix Rider
+party
 atframe 9000
-flag phoenix_killed
-party
-atframe 9600

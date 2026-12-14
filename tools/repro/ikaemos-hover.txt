@@ -1,0 +1,7 @@
+# testsaves/10-ikaemos-priest-king.sav, 2026-12-13, for the Rust round-2 reach (src/rust/notes/reach.md): no input; the
+# intro and the fight run by themselves; gametarget world_hover_tint_character runs (369 calls on the profiled build,
+# Observed). Inferred: the agent's cursor, which frame mode puts in place of the mouse after loadsave, rests over a
+# character at times. 3,600 frames = 60 s.
+atframe 1800
+party
+atframe 3600

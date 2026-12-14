@@ -3,7 +3,7 @@
 // temporary libjpeg stub), linked against VC6's libraries into build/link/Sum-rebuilt.exe.
 //
 //   node tools/link-build.mjs [--config shipped|fixed|experimental] [--recompile] [--force] [--define NAME ...] [--out DIR]
-//                             [--compiler clang [--arch x64 [--rust | --rust-check]]]
+//                             [--compiler clang [--arch x64 [--rust | --rust-check] [--profile-units U1,U2]]]
 //
 // Objects are cached in DIR/obj and rebuilt when the source or a header it includes is newer (or with --recompile;
 // shader files need it). A build with other --define options than the last one (DIR/defines.txt) recompiles everything: a
@@ -66,7 +66,15 @@ if (rust && !x64) { console.error("--rust / --rust-check need --compiler clang -
 // Round 1 of the parallel port (2026-12-13): one define pair per module slot; each module's files are its own.
 const RUST_MODULES = ["PFGEOM", "PATHFINDING", "COMBAT", "GHOST_RIDER", "CAMERA", "MATRIX", "KHOSANI_LAB", "LOCALIZE", "PARTY_INVENTORY", "AI_THINK", "GAMETARGET", "PHOENIX"];  // round 2: 2026-12-13
 if (rust) defines.push(...RUST_MODULES.map((m) => "RUST_" + m), ...(rustCheck ? RUST_MODULES.map((m) => "RUST_" + m + "_CHECK") : []));
-const rustSuffix = rustCheck ? "-rustcheck" : rust ? "-rust" : "";
+// --profile-units U1,U2 (2026-12-13, round 2 of the Rust port; 64-bit clang only): the listed units (paths as in
+// vc6-matches.txt, e.g. game/gametarget.cpp) are compiled with clang's source-based coverage
+// (-fprofile-instr-generate -fcoverage-mapping) and the exe links the profile runtime; it writes a .profraw at a normal
+// exit (LLVM_PROFILE_FILE names it). llvm-profdata merge + llvm-cov report/export -object EXE give per-function and
+// per-branch reach. Own output folder and exe name (suffix -prof), so no other build changes.
+const profileUnits = opt("--profile-units") ? opt("--profile-units").split(",").map((u) => u.trim().replace(/\\/g, "/")).filter(Boolean) : [];
+if (profileUnits.length && !x64) { console.error("--profile-units needs --compiler clang --arch x64"); process.exit(2); }
+const profileFlags = ["-fprofile-instr-generate", "-fcoverage-mapping"];
+const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (profileUnits.length ? "-prof" : "");
 // VULKAN_SDK: see the in-source host below (the Vulkan back end, L4).
 const vulkanSdk = x64 && process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h")) ? process.env.VULKAN_SDK : null;
 const exeName = config.name + (useClang ? "-clang" : "") + (x64 ? "-x64" : "") + rustSuffix;
@@ -105,9 +113,9 @@ const clangFlags = [...(x64 ? ["--target=x86_64-w64-mingw32", "-fms-extensions",
   "-Wno-unknown-pragmas", "-Wno-missing-field-initializers", "-Wno-sign-compare", "-Wno-nonportable-include-path",
   "-Wno-error=address-of-temporary", "-Wno-c++11-narrowing", "-Werror=return-type", "-D_MT", "-D_WIN32", "-DWIN32",
   ...(x64 ? [] : ["-isystem", join(VC, "INCLUDE")])];
-const runClang = (cpp, obj, extraDefs, includes) => {
+const runClang = (cpp, obj, extraDefs, includes, extraFlags = []) => {
   const r = spawnSync(join(CLANG, cpp.endsWith(".c") ? "clang.exe" : "clang++.exe"),
-    [...clangFlags, ...(cpp.endsWith(".c") ? [] : ["-std=c++14"]), ...extraDefs.map((d) => `-D${d}`), ...includes.flatMap((i) => ["-I", i]), "-c", cpp, "-o", obj],
+    [...clangFlags, ...extraFlags, ...(cpp.endsWith(".c") ? [] : ["-std=c++14"]), ...extraDefs.map((d) => `-D${d}`), ...includes.flatMap((i) => ["-I", i]), "-c", cpp, "-o", obj],
     { cwd: out, encoding: "latin1", maxBuffer: 1 << 28 });
   const text = (r.stdout || "") + (r.stderr || "");
   writeFileSync(obj + ".warn", text.split(/\r?\n/).filter((l) => /warning:/.test(l)).join("\n"));
@@ -121,11 +129,14 @@ for (const l of readFileSync(join(src, "vc6-flags.txt"), "latin1").split(/\r?\n/
   flags.set(l.slice(0, i), l.slice(i + 1).trim());
 }
 const units = [...new Set(readFileSync(join(src, "vc6-matches.txt"), "latin1").split(/\r?\n/).filter(Boolean).map((l) => l.split(" ")[0]))];
+const unknownProfile = profileUnits.filter((u) => !units.includes(u));
+if (unknownProfile.length) { console.error(`--profile-units: not a unit of vc6-matches.txt: ${unknownProfile.join(", ")}`); process.exit(2); }
 const objs = [];
 let compiled = 0, failed = 0;
 // The clang flags count as part of the defines: a changed flag (e.g. -ffp-eval-method) must recompile every unit.
 const definesFile = join(out, "defines.txt"),
-  definesNow = defines.slice().sort().join(" ") + (useClang ? ` | ${clangFlags.join(" ")}` : "") + (vulkanSdk ? ` | Vulkan ${vulkanSdk}` : "");
+  definesNow = defines.slice().sort().join(" ") + (useClang ? ` | ${clangFlags.join(" ")}` : "") + (vulkanSdk ? ` | Vulkan ${vulkanSdk}` : "")
+    + (profileUnits.length ? ` | profile ${profileUnits.join(",")}` : "");
 const definesChanged = !existsSync(definesFile) || readFileSync(definesFile, "latin1").trim() !== definesNow;
 if (definesChanged) console.log(`defines changed (now "${definesNow}"): recompiling every unit`);
 // A source counts with the headers it includes, directly or through other headers (2026-11-03; before, a header change
@@ -162,7 +173,7 @@ for (const u of units) {
   objs.push(obj);
   if (fresh(obj, cpp)) continue;
   const f = (flags.get(u) ?? "/O2 /GX /MT").split(/\s+/);
-  const text = useClang ? runClang(cpp, obj, defines, decompIncludes())
+  const text = useClang ? runClang(cpp, obj, defines, decompIncludes(), profileUnits.includes(u) ? profileFlags : [])
     : run("CL.EXE", ["/nologo", "/c", ...f, ...defines.map((d) => `/D${d}`), `/Fo${obj}`, cpp]);
   compiled++;
   if (/error C\d+|error:|\(exit/.test(text)) { failed++; console.log(`compile failed: ${u}\n${text.split("\n").filter((x) => /error/.test(x)).slice(0, 5).join("\n")}`); }
@@ -307,7 +318,7 @@ if (x64) {
     "dxguid", "opengl32", "glu32", "comdlg32", "version", "rasapi32", "wininet", "msacm32", "winmm"].map((l) => `-l${l}`);
   writeFileSync(join(out, "objs-x64.rsp"), objs.map((o) => `"${o.replace(/\\/g, "/")}"`).join("\n") + "\n");
   const r = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-mwindows", "-static", "-o", `${exeName}.exe`,
-    "@objs-x64.rsp", ...mingwLibs, `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000",
+    "@objs-x64.rsp", ...mingwLibs, `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
     ...(flag("--force") ? ["-Wl,--unresolved-symbols=ignore-all"] : [])],
     { cwd: out, encoding: "latin1", maxBuffer: 1 << 28 });
   text = (r.stdout || "") + (r.stderr || "") + (r.status ? `\n(exit ${r.status})` : "");

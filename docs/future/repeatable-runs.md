@@ -323,6 +323,32 @@ Two things learned for writing scenarios (**Observed**): a level change by `exit
 the game as `npckill Iron Golem`).
 
 
+### The round-2 reach scenarios (2026-12-13, night)
+
+For round 2 of the Rust port the reach of the five units being ported was measured with clang's source-based coverage
+on the plain C++ build (`link-build.mjs --profile-units`, [Tools](../tools.md)), per function and per branch, over the
+12 scenarios above and seven new ones written for the functions they never ran (results per function:
+`src/rust/notes/reach.md`). Each new scenario was run on the profiled build and on the plain build of the same
+source: **identical** in all seven pairs (**Observed**), so each repeats and the instrumentation changes nothing the
+trace sees.
+
+| Scenario | Save | Frames | What it does |
+|---|---|---|---|
+| `phoenix-console.txt` | `09-phoenix-rider.sav` | 14,400 | the Phoenix Rider's four console commands through `[ConsoleKeys]`: combat, unlink, forced stages 2, 1, 3, solo, stage 1 again; after each stage change `npcgoto` puts the party next to the rider (the end moves and the reposition) |
+| `phoenix-stages.txt` | `09-phoenix-rider.sav` | 9,000 | `npchp 0.6`, `npchp 0.25`, `npckill` twice: the dismount request and the rebirth |
+| `inventory-shop.txt` | `playthrough/pt-03-lenele-arrival.sav` | 3,600 | `add_gold` through `[ConsoleKeys]`, `npcgoto` and `talkto` the Apothecary, his topic "Buy Potions" opens the shop: sell, three buys, the category buttons; `useitem` twice; the inventory screen and its categories; `goldpile`; a cursor move and two clicks in the street (planned as a hover and a walk-and-talk; neither showed in the counts) |
+| `screens-journal.txt` | `playthrough/pt-03-lenele-arrival.sav` | 1,800 | the Quest Journal and a quest, the Character screen, the Skills screen with two tabs and a skill's tooltip |
+| `stealth-skills.txt` | `playthrough/pt-04-sewer-flece-joined.sav` | 1,600 | Flece selected by her portrait, `max_skills`, Hide and Sneak through `character_use_skill` (`callt 429410`) |
+| `palace-disguise.txt` | `playthrough/pt-05-palace-ring-of-darkness.sav` | 3,600 | no input (the servant disguise test every frame) |
+| `ikaemos-hover.txt` | `10-ikaemos-priest-king.sav` | 3,600 | no input (the hover tint runs, Observed; Inferred: the agent's cursor rests over a character at times) |
+
+Found on the way (**Observed**): the frame mode's clicks work in the shop, inventory and dialogue screens; the
+`dlg` command's topic positions are in 1024x768 interface coordinates, not capture pixels (capture x = 160 + x * 960 /
+1024, y = y * 720 / 768 in the 2560x1440 window: Inferred from the layout, checked with one click); a survey of 16 boss saves and 8 playthrough saves with no
+input reached only the last two scenarios' functions. `inventory-shop` and `screens-journal` press `I` and click
+interface buttons, so they assume the test folder's key bindings and window size (2560x1440).
+
+
 ## What is left
 
 - **Other scenarios.** Two scenarios were run (five since 2026-12-13). Other levels, spells, summons, conversations, shops and the world map
@@ -356,4 +382,5 @@ the game as `npckill Iron Golem`).
   (`game/summoner.cpp`), `saveload_load_selected` (`game/new_saveload.cpp`), the cutscene clock (the two cutscene
   files), `Character::play_footstep` (`game/living_entity.cpp`).
 - `tools/repro-run.mjs`, `tools/trace-diff.mjs`, `tools/repro/undead-rider.txt`, `tools/repro/walk-masad.txt`, and since
-  2026-12-13 `tools/repro/khosani-lab.txt`, `tools/repro/camera-rider.txt`, `tools/repro/combat-golems.txt`.
+  2026-12-13 `tools/repro/khosani-lab.txt`, `tools/repro/camera-rider.txt`, `tools/repro/combat-golems.txt`, the seven
+  coverage scenarios of round 1 and the seven reach scenarios of round 2 (above).

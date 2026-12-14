@@ -1,0 +1,84 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), 2026-12-13, for the Rust round-2 reach
+# (src/rust/notes/reach.md): party_inventory, the shop and the conversation. Planned with captures of the 2560x1440 test
+# window (clicks are capture pixels; shop and inventory buttons). add_gold 500 through [ConsoleKeys] (#ini line,
+# cmd_add_gold); npcgoto (a harness teleport) to the Apothecary, talkto (player_talk_to, as a click on him), the topic
+# "Buy Potions" opens his shop (screen 7); sell the Health Tonic, buy a Healing Draught, a Recovery Draught and a Revive
+# Scroll, the five category buttons, close; useitem (the inventory's "Use", character_use_inventory_item) of both
+# draughts; the inventory screen (I) with its five category buttons; goldpile (a loose pile of 40 gold beside Joseph);
+# the cursor over the Apothecary, a click on the street and a click on the woman beyond it (planned as a hover, a walk
+# and a talk; Observed on the profiled build: no hover tint, no new conversation). Uses the test folder's [KeyBindings] for I (not remapped there on 2026-12-13). 3,600 frames = 60 s.
+#ini ConsoleKeys Numpad1=add_gold 500
+atframe 300
+postkey Numpad1
+atframe 360
+npcgoto Apothecary
+atframe 480
+talkto Apothecary
+atframe 600
+dlg
+click 300 215
+atframe 720
+click 650 98
+atframe 780
+click 296 196
+atframe 820
+click 828 549
+atframe 880
+click 650 98
+atframe 940
+click 320 444
+atframe 980
+click 828 549
+atframe 1040
+click 320 421
+atframe 1080
+click 828 549
+atframe 1140
+click 320 196
+atframe 1180
+click 828 549
+atframe 1260
+click 304 606
+atframe 1300
+click 364 606
+atframe 1340
+click 424 606
+atframe 1380
+click 486 606
+atframe 1420
+click 546 606
+atframe 1500
+click 1077 44
+atframe 1600
+useitem Healing Draught
+atframe 1660
+useitem Recovery Draught
+atframe 1760
+postkey I
+atframe 1860
+click 760 557
+atframe 1900
+click 821 557
+atframe 1940
+click 881 557
+atframe 1980
+click 941 557
+atframe 2020
+click 1002 557
+atframe 2100
+click 1077 44
+atframe 2200
+goldpile 40
+atframe 2260
+items 6
+party
+atframe 2300
+move 555 370
+atframe 2400
+click 900 480
+atframe 2700
+click 848 290
+atframe 3300
+dlg
+info
+atframe 3600
