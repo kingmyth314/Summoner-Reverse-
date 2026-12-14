@@ -1,6 +1,6 @@
 # Coverage of Rust round 1: every ported function, by class (2026-12-13)
 
-**Summary (Observed, 2026-12-13, 20:40 to END_TIME):** the 221 ported functions of the five round-1 modules each end
+**Summary (Observed, 2026-12-13, 20:40 to 21:22):** the 221 ported functions of the five round-1 modules each end
 in one of three classes:
 
 | Module | Ported | (a) ran in Rust in a repeatable scenario, trace identical | (b) out-of-game difftest + a mutant of that function caught | (c) unverified |
@@ -377,6 +377,24 @@ only evidence).
 | `matrix43_interpolate_quat` | b | 0 | - | difftest + mutant (rust-mutants.mjs) |
 | `matrix43_set_interpolated` | b | 0 | - | difftest + mutant (rust-mutants.mjs) |
 
+## Optional: the second module's replay mismatches under the repeatable mode
+
+The 120 `pf_find_nearest_navigable_point` results of 2026-12-12 that differed between the replay and the game
+(docs/future/rust-port.md, "Second module in the game"): recorded again with `[Debug] RustRecord=1` (an `#ini` line)
+on the `--rust-check` build in repeatable runs, then `node tools/pathfinding-replay.mjs replay` (Observed):
+
+| Recording | Calls replayed | Rust against C++ | C++ against the game |
+|---|---|---|---|
+| walk-masad, run 1 / run 2 | 23,805 / 23,877 | 0 / 0 | 0 / 0 |
+| combat-golems | 49,778 | 0 | 0 |
+| khosani-lab | 124,423 | 0 | 0 |
+| khosani-rooms | 43,063 | 0 | 0 |
+| camera-modes (lenele1b, then `exitto lenele1aa`), run 1 / run 2 | 24,054 / 24,233 | 0 / 0 | **110 / 110**, from call 6,988 in both |
+| camera-modes without the level change | 10,966 | 0 | 0 |
+
+The mismatches repeat exactly, so they are not an artefact of an unrepeatable run; Inferred: they come with the second
+level of the process (or lenele1aa; not separated). Cause Unknown.
+
 ## Not in the ledger
 
 The functions each module left in C++ (constructors, static initialisers, console-command objects, header inlines;
@@ -405,7 +423,8 @@ matrix 18, khosani_lab 2.
 | ghost_rider difftest written, 0 differences, 21 mutants caught | 21:03 |
 | matrix and combat mutants (28 caught) | 21:07 |
 | khosani-rooms with every trigger fired, rerun | 21:15 |
-| End (ledger, docs, checks) | END_TIME |
+| Optional step: the replay mismatches recorded again in repeatable runs | 21:16-21:20 |
+| End (ledger, docs, checks; test folder restored) | 21:22 |
 
 ## Files
 

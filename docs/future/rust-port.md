@@ -495,6 +495,17 @@ Open items:
   recording does not capture everything `pf_find_nearest_navigable_point` reads in the game. Cause Unknown (a
   candidate, Inferred: state written between the call and its record, or memory outside the recorded regions). Until
   it is found, a replay is a test of Rust against C++, not of either against the game.
+  *Update 2026-12-13 (the coverage work, repeatable mode):* recordings of six repeatable runs (`--rust-check` with
+  `RustRecord=1`, traces identical to the plain build's) replayed with 0 differences Rust against C++, and 0
+  mismatches against the game in five of them: walk-masad (twice, 23,805 and 23,877 calls), combat-golems
+  (49,778), khosani-lab (124,423), khosani-rooms (43,063). The sixth, camera-modes (Lenele: lenele1b, then
+  `exitto lenele1aa` in the same process), gave **110 mismatches, all `pf_find_nearest_navigable_point`, in both of two
+  recordings**, the first at the same call (6,988); the same scenario without the level change gave 0 (10,966 calls).
+  So the mismatches are not an artefact of an unrepeatable run (Observed): the recorder misses something
+  deterministically. Inferred: it comes with the second level of a process (or with lenele1aa itself; not separated:
+  no test save starts there); the 2026-12-12 walking run also crossed levels. Cause still Unknown. Two recordings of
+  the same repeatable run also differ in length by a few dozen calls: the game runs on between the last traced frame
+  and the stop (Inferred).
 - **One silent exit.** The first start of the check build closed during the load of the save, with nothing in either
   log; the same load then worked every time (about 100 loads over the two soaks). Cause Unknown; it was not seen again.
 - **The frame rate says nothing here.** Mean lowest fps over the 45 levels: 110.5 (check) and 112.4 (Rust only),
@@ -678,7 +689,7 @@ those functions has its own caught mutant now.
 
 ### Coverage after round 1 (2026-12-13)
 
-**Summary (Observed, 20:40 to END_TIME):** one agent with the game to itself put every one of the round's 221 ported
+**Summary (Observed, 20:40 to 21:22):** one agent with the game to itself put every one of the round's 221 ported
 functions into one of three classes, with the evidence per function in `src/rust/notes/coverage.md`:
 
 | Module | (a) ran in Rust in a repeatable scenario, trace identical | (b) difftest, and a mutant of that function caught | (c) unverified |
