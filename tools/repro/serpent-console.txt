@@ -7,7 +7,7 @@
 # the whip skill hits), serpent_solo (cmd_serpent_solo, serpent_get_rider, serpent_set_solo) at 9,000 and stage 1 again
 # at 10,600 (serpent_spawn_rider). After each stage change npcgoto (a harness teleport) puts the party next to the
 # rider, so the fight is at close range. Written by the porter, not run (Inferred from the code; the npcgoto name
-# "Serpent Rider" is Unknown for this level: if it finds no one, the party stays where it is). Developer commands and a
+# "Serpent Rider" is the forest script's name for it (script_npc_set_disabled), untested with npcgoto: if it finds no one, the party stays where it is). Developer commands and a
 # teleport, not player input: an equivalence test only. 14,400 frames = 240 s.
 #ini ConsoleKeys Numpad1=serpent_combat
 #ini ConsoleKeys Numpad2=serpent_unlink

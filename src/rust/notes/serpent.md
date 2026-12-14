@@ -98,21 +98,26 @@ the CRT rand state:
 - `0x496330 i` `serpent_choose_attack` (the unsure one; writes `serpent` and the owner's AI mode through set_mode,
   draws rand, builds its target list on its own stack through boss_target_list_build): about 740 calls in
   combat-serpent. If the checker refuses set_mode's handle-slot writes, strike it with that reason.
+- `0x49c610 v` `boss_dismount` (the folded `serpent_dismount`, likely): writes the rider and the mount; it runs once in
+  combat-serpent (the dismount cutscene). Requested; low value (it byte-matches as the tiger's copy).
+- `serpent_script_hook`: **struck**: folded into `empty_function` 0x4f13e0, a bare `ret`.
 - `0x496ba0` `serpent_illusion_start`: **struck**: it plays a move and attaches an effect (state the checker does not
   copy back), and nothing in the game reaches it (below).
 - Save: `testsaves/11-serpent-rider.sav` (the forest fight).
 
-## The illusion is unreachable (Inferred from the code, 2026-12-14)
+## The illusion is unreachable (Observed in the code and in Sum.exe, 2026-12-14)
 
 `serpent_ai_frame` starts the illusion only when `serpent_choose_attack` returns 1 with `pending_submode == 0x38`, and
 nothing in the source writes 0x38 to it (grep `pending_submode`: only the stage-1 wander writes 0x20, and the memset of
 the load). Sub-modes 0x38 / 0x39 are set only on that path. So `serpent_place_parts`, `serpent_illusion_start`,
 `serpent_illusion_update` and `serpent_illusion_freeze_party` cannot run in the game (and `serpent_part_update_alpha`'s
 illusion exit and `serpent_part_check_timeout`'s deactivation never fire: `illusion_timer` is set only by the illusion).
-Whether the original has a writer that the decompilation lost is Unknown; the original's `serpent_ai_frame` byte-matches
-the C++. These four are class (b) only.
+In the binary too (Observed, `node tools/asm.mjs grep 24523a8`): the only store to `serpent_pending_submode` is
+`mov [0x24523a8], 0x20` at 0x4965ec (serpent_choose_attack), besides the load's `rep stosd`; the only callers of
+0x4970a0 / 0x496ba0 / 0x496d60 are in serpent_ai_frame; no `set_mode(.., 0x38)` / `0x39` outside the unit (grep of
+the C++). So the decompilation lost no writer: the original cannot start the illusion either. These four are class (b) only.
 
-## The function ledger (43 compiled + 2 folded functions, plus 9 static-initialiser entries)
+## The function ledger (43 compiled + 2 folded functions, plus 10 static-initialiser entries)
 
 Check mode (22): both sides run in `--rust-check`, the C++ result kept: `cmd_serpent_unlink` (the rider and the mount),
 `serpent_get_rider`, `serpent_rider_set_flinch`, `serpent_unload`, `serpent_anim_remap_in`, `serpent_anim_remap_out`
@@ -138,7 +143,7 @@ trace against the plain build's:
 - the whip: `serpent_whip_test` (living_combat_test_defense rolls the defence), `serpent_whip_resolve_hit` (damage);
 - the console: `cmd_serpent_stage` (the argument parser), `cmd_serpent_solo`, `cmd_serpent_combat` (prints).
 
-Left in C++ (9 entries): the four console_command objects' thunks and constructors (0x495310 / 0x495320, 0x495370 /
+Left in C++ (10 entries): the four console_command objects' thunks and constructors (0x495310 / 0x495320, 0x495370 /
 0x495380, 0x495420 / 0x495430, 0x495470 / 0x495480) and `init_serpent_timers` (0x495290 / 0x4952a0, the
 compiler-generated constructor of `serpent`): static initialisers and constructors. No function of the unit has
 destructor locals, EH frames, virtual dispatch or variadic arguments.
