@@ -22,7 +22,8 @@ case in six), **81 of 81 per-function mutants caught**, three Rust-side negative
 | First difftest run with 0 differences (first run; the mutant tool needed one fix, below) | 17:11 |
 | 81 of 81 mutants caught, check-wrapper test and timings | 17:16 |
 | Link builds and the sweep queued through the lock | 17:16 |
-| End | see the last commit |
+| Builds and sweep done (waits for the lock: 21 and 8 minutes) | 17:52 |
+| End | 17:54 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -193,8 +194,11 @@ runs):
 | Rust-side controls (temporary edits, restored): shorts saturate/wrap swapped; `CQUAT_TO_FLOAT` as the float; signed division | 18,156 / 4,608 / 24 differences |
 | `--check-wrapper --cases 5000` (units with the windows, glue in check mode, every call compared) | every public call returned the reference's result (0 of 405,000); the glue logged 0 differences |
 | the same with the swap control | still 0 wrong results; the glue logged 4,574 differences (`rust vecquat: cquat::multiply differs ...`) |
-| `cargo test --release` (src/rust/pathfinding) | see the build table below |
-| Builds and the sweep | see the build table below |
+| `cargo test --release` (src/rust/pathfinding) | 61 passed (4 of them this module's) |
+| `link-build --config experimental --compiler clang --arch x64`: `--rust` / `--rust-check` / plain (through the lock, 17:37-17:44) | unresolved 0; multiply defined 0 each; clang warnings 192 (as before) |
+| `link-build --config fixed` (VC6) | unresolved 0; multiply defined 0 |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "unnamed_[vq][a-z]*_0x52" --check src/decomp/vc6-matches.txt` (the two units) | 76 match, 7 differ (the seven above), **0 lost** (a first try with `a\|b` in the regex failed: the lock's shell took the `\|` as a pipe) |
+| `llvm-nm` of the `--rust` objects | `vector3::rotate`, `distance`, `cquat_slerp` defined only in `modern_rust_vecquat.obj`, not in the units' objects |
 
 ## Code lines (non-blank lines that are not `//` comments; Observed)
 
