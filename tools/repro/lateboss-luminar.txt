@@ -1,8 +1,8 @@
 # testsaves/20-luminar.sav (IonaExt02), written 2026-12-14 (round 3 of the Rust port, for round 4): no input. The intro
-# plays on loading (game_flags 0x20 from frame 2 to 1,983). Seen 2026-12-14: the party then stands in combat mode, but
-# no party member loses HP in 12,000 frames and Luminar is not in view at frame 3,000 (he stands at 113.9 192.8
-# 11.9): the fight does not start by itself. On the coverage build 6 of luminar.cpp's 23 functions ran.
-# Longer than the lead's 3,600-frame survey; 12,000 frames = 200 s.
+# plays on loading (game_flags 0x20 from frame 2 to 1,983). Seen 2026-12-14: the party then stands in combat mode about
+# 14 units from Luminar (Joseph at 99.8 196.0 13.7 on layer 11; Luminar at 113.9 192.8 11.9 by npcgoto in a planning
+# run) and does not move; no party member loses HP in 12,000 frames: the fight does not start by itself. On the
+# coverage build 6 of luminar.cpp's 23 functions ran. Longer than the lead's 3,600-frame survey; 12,000 frames = 200 s.
 atframe 1200
 party
 npcdead Luminar

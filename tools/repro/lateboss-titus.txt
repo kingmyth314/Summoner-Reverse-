@@ -1,8 +1,8 @@
 # testsaves/21-titus.sav (IkaemosBottomInt2), written 2026-12-14 (round 3 of the Rust port, for round 4): no input.
-# The intro plays on loading (game_flags 0x20 from frame 2 to 2,403). Seen 2026-12-14: Titus stands next to the party
-# at frame 3,000, but no party member loses HP in 12,000 frames (a click on him at 3,000 did not start it either, in a
-# planning run): the fight does not start by itself. On the coverage build 6 of titus.cpp's 29 functions ran.
-# Longer than the lead's 3,600-frame survey; 12,000 frames = 200 s.
+# The intro plays on loading (game_flags 0x20 from frame 2 to 2,403). Seen 2026-12-14: the party then stands about 9
+# units from Titus (Joseph at 26.6 -16.7 10.0; Titus at 17.9 -16.8 8.2 by npcgoto in a planning run) and does not
+# move; no party member loses HP in 12,000 frames: the fight does not start by itself. On the coverage build 6 of
+# titus.cpp's 29 functions ran. Longer than the lead's 3,600-frame survey; 12,000 frames = 200 s.
 atframe 1200
 party
 npcdead Titus
