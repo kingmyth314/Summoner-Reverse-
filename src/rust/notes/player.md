@@ -22,7 +22,12 @@ rename windows in the unit, the difftest (`tools/rust-player-difftest.mjs`,
 | End of the pre-port check | 16:44 |
 | First build of the Rust (cargo, the game library) | 16:49 |
 | Difftest: 0 differences, 23 of 23 mutants caught | 16:58 |
-| Link builds, notes, commit | see the end of this file |
+| Strict sweep of the unit (23 match, 0 lost) | 16:59 |
+| `--rust` and `--rust-check` link (unresolved 0; multiply defined 0) | 17:02, 17:07 |
+| x64 plain and VC6 `--config fixed` link (unresolved 0; multiply defined 0) | 17:48 (most of it waiting for the build lock) |
+| End | 17:50 |
+
+`cargo test --release`: 60 passed (3 of them this module's). Builds: full recompiles (the define set changed).
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -214,6 +219,7 @@ trace-only ones are expected NOT CAUGHT there (so that run exits 1).
 
 - The empty-free-list path of player_alloc_slot (DebugError) is not run by the difftest (DebugError exits); it is the
   same loop on both sides by reading.
-- `party_lists_atexit_cleanup` is class (b) only: no exit report can count it (it runs after the report's atexit
-  handler, LIFO) and the state trace ends before exit.
+- `party_lists_atexit_cleanup` is class (b) only: no exit report can count it (Inferred: party_lists_init runs at
+  game start, before the first frame registers the report's atexit handler, so the cleanup runs after the report,
+  LIFO) and the state trace ends before exit.
 - Merge risks: see "Nesting" above (ai / ai_move calling player_start_skill_cooldown).
