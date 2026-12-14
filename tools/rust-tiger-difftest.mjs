@@ -95,11 +95,22 @@ const MUTANTS = [
   ["tiger_ai_frame", "case 0x1e:", "case 0x1d:"],
   ["tiger_anim_remap_in", "tiger.remap_slot[i] = 3;", "tiger.remap_slot[i] = 0;"],
   ["tiger_choose_attack", "SetRandomTimeout(10000, 15000)", "SetRandomTimeout(10000, 15001)"],
+  // The charge arithmetic, one value mutant per reach formula and the branch test (advisor, 2026-12-14).
+  // (reach = trigger_time * 10.0f -> 9.0f is not caught: that branch has coast > 10 * trigger, and coast < dist when the
+  // mount is below its speed cap of 10, so reach < dist either way, and moving the test up keeps it so; the test is inverted instead.)
+  ["tiger_combat_update", "if (coast * 0.1f > trigger_time)", "if (coast * 0.1f < trigger_time)"],
+  ["tiger_combat_update", "* accel_time * 0.5f + coast;", "* accel_time * 0.4f + coast;"],
+  ["tiger_combat_update", "reach = (vmax * vmax - w * w) / (accel * 2.0f);", "reach = (vmax * vmax - w * w) / (accel * 2.5f);"],
+  ["tiger_combat_update", "if (disc > 100.0f)", "if (disc > 90.0f)"],
+  ["tiger_pick_target", "threat[0] * 3.0f", "threat[0] * 2.0f"],
+  ["tiger_pick_target", "float base = base_threat * 0.1f;", "float base = base_threat * 0.2f;"],
   ["tiger_choose_attack", "tiger_cur_move = &tiger_move_table[4];", "tiger_cur_move = &tiger_move_table[3];"],
   // Width mutants: one f64 evaluation of the 64-bit build rounded to f32 early (the trap of rust-port.md). Visible only
   // at the decision boundary (the difftest puts half the charge cases there). A mutant that rounds v * v in disc to f32
   // was not caught in 100,000 cases (2026-12-14): that double rounding changes disc only rarely; tiger.rs's host test
-  // charge_reach_branches covers the whole expression's width.
+  // charge_reach_branches covers the whole expression's width. The same for tiger_pick_target's weight rounded to f32
+  // (phoenix's width mutant): 0 differences in 100,000 cases, dropped; the weights feed only the roll's comparison
+  // (host test pick_weight_in_f64).
   ["tiger_combat_update", "float w = vmax - trigger_time * accel;", "float w = vmax - (float)(trigger_time * accel);"],
 ];
 

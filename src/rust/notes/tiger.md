@@ -19,8 +19,10 @@ scenarios (`tools/repro/tiger-console.txt`, `tools/repro/tiger-hp.txt`, not run)
 | End of the pre-port check | 16:44 |
 | First build of the Rust (cargo check of the game library, cargo test of `maths`) | 16:52 |
 | Difftest: 0 differences in 100,000 cases (first run) | 16:59 |
-| Mutants: 58 of 60, then the two weak ones replaced: 59 of 59 | 17:02-17:05 |
-| End | see the last commit |
+| Mutants: first run 58 of 60 (one replaced, one dropped); after the advisor's review six more for the charge arithmetic and the weights: 65 of 65 | 17:02-17:20 |
+| `--rust` link (waited for the lock) | 17:11 |
+| Sweep, `--rust-check`, plain x64, `--config fixed` (through the lock, mostly waiting) | 17:12-17:42 |
+| End | 17:44 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -137,6 +139,18 @@ distance_between_edges with point -1, the GameTimer methods). The other way roun
 module) calls `tiger_check_stage`, `tiger_seat_rider`, `tiger_ai_frame`, `tiger_ai_idle` and the dispatch hooks; the
 first four are trace-only here, the hooks compared with their own snapshot.
 
+**The compared functions' other callees, read (Observed in the source, 2026-12-14):** `charinfo_find_anim` and
+`charinfo_find_move` (characterinfo.cpp) walk the char_info's move lists and return; `Character::find_move` calls
+`charinfo_find_move`; `charinfo_boss_radius` (boss_ai.cpp, from `distance_between_edges` with point -1) is a switch
+on the species; `GameTimer::elapsed` / `GetRemainingTime` read the timer and the ticker, `SetTimeout` writes only the
+timer, `SetRandomTimeout` draws one `rand()` and calls SetTimeout; `Character::move_trigger_mark` writes only the
+character's `trigger_latch`. None writes outside the snapshots listed above.
+
+**rand:** `tiger_choose_attack` calls `rand()` directly (stage 3's `rand() % 3`); the Rust calls it through the shim
+`rs_cb_tg_rand`, which calls the same `rand`. In the 64-bit build that is modern/repro.cpp's `rand`
+(modern/repro_rand.h: the build has its own rand / srand with the CRT's algorithm), one global symbol for the unit and
+the glue alike, so both sides draw from the same generator and `rg_snap_rand` saves and restores it.
+
 ## Coverage (the brief's exit rule; reach.md read at 16:40)
 
 reach.md (the lead's survey, C++ build): 18 of the 50 reached, mostly at load (sv-12, sv-17, sv-18, the Jade Temple
@@ -148,7 +162,7 @@ the whole fight, never ran: no scenario starts it.
 | Class | Functions |
 |---|---|
 | (a) reached by an existing survey run (sv-12 etc.; the lead's plain vs `--rust` run of those saves pending) | the 18 above |
-| (b) the difftest, a mutant of the function caught | all 50 (59 mutants: one per function, nine more for the branch families of the non-matching three and choose_attack, one width mutant); for the 32 not reached it is the only test until a fight scenario runs |
+| (b) the difftest, a mutant of the function caught | all 50 (65 mutants: one per function, 14 more for the branch families and the arithmetic of the non-matching three, choose_attack and pick_target, one width mutant); for the 32 not reached it is the only test until a fight scenario runs |
 | (a) pending: written for them, not run (Inferred from the code) | `tiger-console.txt`: the four commands, the stage-1 fight (choose_attack, pick_target, the wander, the weapon move, move_done_hook, move_in_range, get_attack_range), stage 2 (swap_weapon, the charge: reposition, approach, path_to_target, combat_update, move_trigger), equip_weapon, setup_anims, set_solo; `tiger-hp.txt`: the HP stages, Tiger-Dismount (set_foot_anims, tiger_dismount through the dispatch, Unknown), stage 3's choose_attack branch, Tiger-Escape; and the game agent's `tiger-fight.txt` |
 | (c) unverified | none (every function is in (b)); `boss_dismount` has no caller in the source (the dispatcher calls the per-rider names), so no scenario can reach it: (b) only |
 
@@ -157,18 +171,27 @@ answers, not that the answers are the game's. Width: in this unit every f64-eval
 (reach against dist, the dot product against its limits, the weights against the roll, the length against
 min_dist), so the evaluation width shows only at a decision boundary. The difftest puts half the charge cases on the
 boundary (the trigger time set so that the mount reaches the target exactly), which catches the `w` width mutant
-(3 differences in 2,079 calls); a mutant rounding `v * v` inside `disc` was not caught in 100,000 cases and was
-dropped. The four `maths` host tests each fail if their expression were evaluated in f32.
+(3 differences in 2,079 calls); mutants rounding `v * v` inside `disc` or pick_target's weight were not caught in
+100,000 cases and were dropped. The four `maths` host tests each fail if their expression were evaluated in f32.
 
-## Traps (Observed, 2026-12-14, in the code and the clang build's semantics)
+## Traps (Observed, 2026-12-14, in the clang x64 assembly of the unit: `clang++ -S` with the build's flags and
+RUST_TIGER)
 
-- `vector3::len()` is inline: `(double)(float)sqrt(x*x + y*y + z*z)`: in the 64-bit build the sum is in f64 and the
-  sqrt is the double one; the Rust's `len3` does the same (not an f32 sqrt of an f32 sum).
-- `tiger_pick_wander_point`'s dot product `dir.x*to.x + to.z*dir.z + to.y*dir.y` in f64, rounded at the float store.
-- `tiger_pick_target`: `w = base - (t0 * 3.0f + t1)` in f64; `s = threat[1]; s += threat[0]`, `base = bt * 0.1f;
-  base += 10.0f` are one f32 operation each.
-- `tiger_combat_update`: each statement in f64 and rounded at its float store; `coast * 0.1f > trigger_time` compared
-  in f64 unrounded (0.1f widened to 0.10000000149011612).
+- `vector3::len()` is inline: `(double)(float)sqrt(x*x + y*y + z*z)`: `cvtss2sd` of each component, `mulsd`,
+  `(x*x + y*y) + z*z` with `addsd`, `sqrtsd`, `cvtsd2ss`. The Rust's `len3` does the same (not an f32 sqrt of an
+  f32 sum).
+- `tiger_pick_wander_point`'s dot product: `(dir.x*to.x + dir.z*to.z) + dir.y*to.y` in `mulsd` / `addsd`, one
+  `cvtsd2ss`, then `ucomiss` against the limits; `dir *= s`, `dir += target->pos` are `mulss` / `mulps` /
+  `addps` (f32).
+- `tiger_pick_target`: `s += threat[0]`, `* 0.1f`, `+ 10.0f` are `addss` / `mulss` / `addss` (f32);
+  `w = base - (t0 * 3.0f + t1)` is `mulsd` / `addsd` / `subsd` and one `cvtsd2ss`; `score /= total` `divss`.
+- `tiger_combat_update`: every statement in f64 (`mulsd`, `addsd`, `divsd`) and rounded at its float store
+  (`cvtsd2ss`), except two spots where LLVM folded the rounding into the compare: `disc > 100.0f` is `ucomisd` of
+  the unrounded f64 sum against 100.00000381469727 (the midpoint between 100 and the next float), which is exactly
+  "the rounded disc > 100" (100.0f is even, so the midpoint itself rounds down); and `(float)sqrt(disc)` is
+  `sqrtss` / `sqrtf` of the rounded disc (equal to the double sqrt rounded). `coast * 0.1f > trigger_time` is
+  `ucomisd` unrounded (0.1f widened to 0.10000000149011612); `trigger_time - coast * 0.1f` is compiled as
+  `trigger_time + coast * -0.1f` (the same value). The Rust rounds `disc` and compares the f32 (the same result).
 - The ai_state members reach other characters' AI through `m->ai.<member>`: the shims take the ai_state pointer
   (`ch_ai(m)`), never the Character.
 - The bools of `tiger` are `u8` in the Rust mirror; where the C++ compares with `true` (`charging == true`,
@@ -181,10 +204,17 @@ All Observed on 2026-12-14, in this worktree:
 
 | Check | Result |
 |---|---|
-| `cargo test --release` (src/rust/pathfinding) | see the commit (tiger's 4 new tests pass: len, dot, weight, charge reach) |
-| `node tools/rust-tiger-difftest.mjs --cases 100000` | 0 differences (all 50 functions, about 2,000 cases each) |
-| `node tools/rust-tiger-difftest.mjs --mutate all` | 59 of 59 caught |
-| link builds | see below (through the build lock) |
+| `cargo test --release` (src/rust/pathfinding) | 61 passed (4 new: len, dot, weight, charge reach; each fails if its expression were evaluated in f32) |
+| `node tools/rust-tiger-difftest.mjs --cases 100000` (seed 1) and `--cases 300000 --seed 7` | 0 differences (all 50 functions, about 2,000 / 6,000 cases each) |
+| `node tools/rust-tiger-difftest.mjs --mutate all` | 65 of 65 caught (17:16-17:20) |
+| `link-build --config experimental --compiler clang --arch x64` with `--rust` / `--rust-check` / plain | unresolved 0; multiply defined 0 each; 192 clang warnings, the unit's one the old `(int)m` cast |
+| `link-build --config fixed` (VC6) | unresolved 0; multiply defined 0 |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_tiger --check src/decomp/vc6-matches.txt` | 45 matched, 0 lost |
+
+Mutants not caught and changed (Observed): `reach = trigger_time * 10.0f` -> 9 and `coast * 0.1f > trigger * 2` are
+equivalent below the mount's speed cap (that branch always returns); replaced by the inverted test. Two width mutants
+(`v * v` rounded inside `disc`; pick_target's weight rounded) gave 0 differences and were dropped: an open risk, covered
+only by the host tests and the assembly reading above.
 
 ## Code lines
 
