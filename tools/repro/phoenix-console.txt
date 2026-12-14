@@ -1,0 +1,27 @@
+# testsaves/09-phoenix-rider.sav (hills), 2026-12-13, for the Rust round-2 port of the phoenix module
+# (src/rust/notes/phoenix.md): the Phoenix Rider's four console commands, bound to keys with the #ini lines below and
+# sent with postkey, after the intro: combat on (cmd_phoenix_combat), the mount unlinked (cmd_phoenix_unlink), then
+# forced stages 2, 1 and 3 (phoenix_setup_anims, phoenix_set_stage1_anims, phoenix_setup_anims_wrapper through
+# phoenix_check_stage), then phoenix_solo (phoenix_find_rider, phoenix_set_solo), and the stage-3 fight on foot to
+# 4,800. Developer commands, not player input: an equivalence test only (not run by its author).
+#ini ConsoleKeys Numpad1=phoenix_combat
+#ini ConsoleKeys Numpad2=phoenix_unlink
+#ini ConsoleKeys Numpad3=phoenix_stage 2
+#ini ConsoleKeys Numpad4=phoenix_stage 1
+#ini ConsoleKeys Numpad5=phoenix_stage 3
+#ini ConsoleKeys Numpad6=phoenix_solo
+atframe 900
+postkey Numpad1
+atframe 1000
+postkey Numpad2
+atframe 1300
+postkey Numpad3
+atframe 1600
+postkey Numpad4
+atframe 1900
+postkey Numpad5
+atframe 2200
+postkey Numpad6
+atframe 2500
+party
+atframe 4800
