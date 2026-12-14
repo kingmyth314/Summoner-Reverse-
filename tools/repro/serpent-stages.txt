@@ -10,29 +10,32 @@
 # says). npcgoto puts the party 4 units off so all four and the golem engage; below 50 % the level script plays
 # Serpent-Dismount (flag serpent_dismount_played, read at 3,300), below 25 % stage 3. As phoenix-stages.txt.
 # An equivalence test, not the game's balance. 6,000 frames = 100 s.
-atframe 1500
+# Game agent, 2026-12-14: every atframe moved 1,500 frames later (the writer's own instruction above). Run as written,
+# the summon at frame 1,560 fell in the second cutscene (frames 1,074-1,806; game_flags 0x20; cutscenes on this save run
+# 2-663, 1,074-1,806 and 2,164-2,945) and crashed the plain build too. 7,500 frames = 125 s.
+atframe 3000
 party
 npcgoto Serpent Rider
-atframe 1560
+atframe 3060
 summon 38
-atframe 2100
+atframe 3600
 npcgoto Serpent Rider
-atframe 2700
+atframe 4200
 party
 npchp 0.45 Serpent Rider
-atframe 3300
+atframe 4800
 flag serpent_dismount_played
 party
-atframe 3900
-npcgoto Serpent Rider
-atframe 4500
-party
-npchp 0.2 Serpent Rider
-atframe 4600
-npcgoto Serpent Rider
 atframe 5400
 npcgoto Serpent Rider
-atframe 5900
+atframe 6000
+party
+npchp 0.2 Serpent Rider
+atframe 6100
+npcgoto Serpent Rider
+atframe 6900
+npcgoto Serpent Rider
+atframe 7400
 party
 npcdead Serpent Rider
-atframe 6000
+atframe 7500

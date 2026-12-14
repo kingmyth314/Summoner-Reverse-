@@ -1,0 +1,32 @@
+# testsaves/22-evil-urath-and-the-demon.sav (TempleInt2), written 2026-12-14 (round 3 of the Rust port, for round 4):
+# no input; the act-4 cutscene and the intro play on loading. Seen 2026-12-14: the party first loses HP between
+# frames 6,000 and 7,200 (Rosalind), then Jekhar; nobody falls by 12,000. On the coverage build 19 of evil_urath.cpp's
+# 20 and 6 of machival.cpp's 27 functions ran. Longer than the lead's 3,600-frame survey; 12,000 frames = 200 s.
+atframe 1200
+party
+npcdead Evil Urath
+atframe 2400
+party
+npcdead Evil Urath
+atframe 3600
+party
+npcdead Evil Urath
+atframe 4800
+party
+npcdead Evil Urath
+atframe 6000
+party
+npcdead Evil Urath
+atframe 7200
+party
+npcdead Evil Urath
+atframe 8400
+party
+npcdead Evil Urath
+atframe 9600
+party
+npcdead Evil Urath
+atframe 10800
+party
+npcdead Evil Urath
+atframe 12000

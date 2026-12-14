@@ -1,0 +1,19 @@
+# testsaves/19-pyrul.sav (KhosaniLab2), planned 2026-12-14 in frame mode with captures (capture pixels of the 1280x720
+# capture of the test window), round 3 of the Rust port, for round 4: the party is in combat mode; a double click
+# ahead and right walks Joseph about 2 units toward the stairs, which reaches the trigger of Pyrul's intro ($salstart;
+# the letterbox from about frame 350), then no input: Pyrul fights the party, which falls between frames 4,800 and
+# 6,000 (seen 2026-12-14). 6,000 frames = 100 s.
+atframe 150
+click 800 380 2
+click 800 380 2
+atframe 1200
+party
+npcdead Pyrul
+atframe 2400
+party
+atframe 3600
+party
+atframe 4800
+party
+npcdead Pyrul
+atframe 6000

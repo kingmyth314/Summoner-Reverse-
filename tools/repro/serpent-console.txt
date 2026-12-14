@@ -16,24 +16,27 @@
 #ini ConsoleKeys Numpad4=serpent_stage 1
 #ini ConsoleKeys Numpad5=serpent_unlink
 #ini ConsoleKeys Numpad6=serpent_solo
-atframe 1500
+# Game agent, 2026-12-14: every atframe moved 1,500 frames later (the writer's own instruction above). Run as written,
+# the summon at frame 1,560 fell in the second cutscene (frames 1,074-1,806; game_flags 0x20; cutscenes on this save run
+# 2-663, 1,074-1,806 and 2,164-2,945) and crashed the plain build too. 7,500 frames = 125 s.
+atframe 3000
 postkey Numpad1
 party
-atframe 1560
+atframe 3060
 summon 38
-atframe 2700
+atframe 4200
 party
 postkey Numpad2
-atframe 3600
+atframe 5100
 party
 postkey Numpad3
-atframe 4500
+atframe 6000
 party
 postkey Numpad4
-atframe 5000
+atframe 6500
 postkey Numpad5
-atframe 5300
+atframe 6800
 postkey Numpad6
-atframe 5700
+atframe 7200
 party
-atframe 6000
+atframe 7500
