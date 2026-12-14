@@ -52,7 +52,16 @@
 #include "vsdk/gr/gr.h"
 #include "vsdk/snd/snd.h"
 
-#define CHAR_TYPE_BOSS 9              // obj +0xc (script_parse_objects: +Boss)
+// The Rust port, round 3 (2026-12-14, src/rust/notes/boss_ai.md): with RUST_BOSS_AI (tools/link-build.mjs --rust /
+// --rust-check, 64-bit only) each window below renames a definition to the C++ reference cpp_<name> (the nine ai_state
+// members become members of ai_state_ba_cpp), while the calls in the bodies keep the public names, which
+// modern/rust_boss_ai.cpp defines. boss_ai_parse_table stays C++ (File / TextFile locals with destructors). Nothing
+// changes without RUST_BOSS_AI.
+#ifdef RUST_BOSS_AI
+#include "engine/rust/boss_ai_rust.h"
+#endif
+
+#define CHAR_TYPE_BOSS 9             // obj +0xc (script_parse_objects: +Boss)
 
 // ---- .bss ----------------------------------------------------------------------------------------
 GameTimer boss_rider_sound_timer;     // 0x245c9e0
@@ -61,6 +70,10 @@ GameTimer boss_rider_sound_timer;     // 0x245c9e0
 // 0x4a04c0  Confidence: exact. init_boss_rider_sound_timer: "mov ecx, 0x245c9e0 / jmp GameTimer::GameTimer".
 // Both compiler-generated from the definition above; GameTimer has no destructor, so no atexit helper.
 
+#ifdef RUST_BOSS_AI
+#define boss_ai_unload cpp_boss_ai_unload
+#define ai_state ai_state_ba_cpp
+#endif
 // 0x4a04d0  Confidence: likely. Per-boss cleanup (ai_state_shutdown). Every case is a tail jump with ECX
 // unchanged; the per-boss functions do not read it, so they are written as plain functions.
 void ai_state::boss_ai_unload()
@@ -82,7 +95,15 @@ void ai_state::boss_ai_unload()
     case SPECIES_MACHIVAL:        machival_unload(); break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_ai_unload
+#undef ai_state
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_ai_load cpp_boss_ai_load
+#define ai_state ai_state_ba_cpp
+#endif
 // 0x4a0600  Confidence: exact. Per-boss setup (ai_reset, for type 9 and Luminar).
 void ai_state::boss_ai_load()
 {
@@ -103,7 +124,15 @@ void ai_state::boss_ai_load()
     case SPECIES_MACHIVAL:        machival_boss_load(); break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_ai_load
+#undef ai_state
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_ai_check_stage cpp_boss_ai_check_stage
+#define ai_state ai_state_ba_cpp
+#endif
 // 0x4a0730  Confidence: exact. Every frame for type 9 (ai frame 0x472a90): threat decay, then the stage
 // check and the rider seating. No Luminar case (it computes its stage in luminar_ai_select_action).
 void ai_state::boss_ai_check_stage()
@@ -159,7 +188,15 @@ void ai_state::boss_ai_check_stage()
         break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_ai_check_stage
+#undef ai_state
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_ai_idle_dispatch cpp_boss_ai_idle_dispatch
+#define ai_state ai_state_ba_cpp
+#endif
 // 0x4a08c0  Confidence: exact. Idle mode of a boss (ai frame 0x472a90).
 void ai_state::boss_ai_idle_dispatch()
 {
@@ -180,7 +217,15 @@ void ai_state::boss_ai_idle_dispatch()
     case SPECIES_MACHIVAL:        machival_ai_idle(); break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_ai_idle_dispatch
+#undef ai_state
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_ai_frame cpp_boss_ai_frame
+#define ai_state ai_state_ba_cpp
+#endif
 // 0x4a09f0  Confidence: exact. The boss's combat think function (0x4bff60). A multiplayer client runs
 // only Machival's (the host drives the other bosses).
 void ai_state::boss_ai_frame()
@@ -204,7 +249,14 @@ void ai_state::boss_ai_frame()
     case SPECIES_MACHIVAL:        machival_ai_frame(); break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_ai_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_cast_special_dispatch cpp_boss_cast_special_dispatch
+#endif
 // 0x4a0b40  Confidence: exact (VC6 8966 byte match: the bosses without a spell part are explicit cases
 // returning false, which give the table 0x4a0bf8 / 0x4a0c20 its index 0 over 0x51..0xc9). The spell part of a boss move (living_combat_update_boss_attack:
 // true sets the combat state 6). A serpent part's move counts when it has +Spell Only:.
@@ -241,7 +293,13 @@ bool boss_cast_special_dispatch(Character *c, int anim)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_cast_special_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_attack_trigger_dispatch cpp_boss_attack_trigger_dispatch
+#endif
 // 0x4a0ca0  Confidence: exact. A boss move trigger fired (living_combat_update_boss_attack): missiles,
 // spells, party knock-downs. The serpent itself (not a copy) casts its move's spell at the target;
 // Nightmare also restarts the serpent's 20 s attack timer.
@@ -270,7 +328,13 @@ void boss_attack_trigger_dispatch(Character *boss, Character *target)
     case SPECIES_MACHIVAL:        machival_knock_down_party(boss, target); break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_attack_trigger_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_move_target_in_range cpp_boss_move_target_in_range
+#endif
 // 0x4a0e60  Confidence: exact (the range is kept in the move argument's slot). Edge distance below the
 // move's second $Range: value, or below the char_info attack radius without a move.
 bool boss_move_target_in_range(Character *boss, Character *target, boss_attack *move)
@@ -278,7 +342,13 @@ bool boss_move_target_in_range(Character *boss, Character *target, boss_attack *
     float range = move ? move->range_max : boss->info->attack_radius;
     return boss->distance_between_edges(target, true, -1) < range;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_move_target_in_range
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_move_in_range_dispatch cpp_boss_move_in_range_dispatch
+#endif
 // 0x4a0ea0  Confidence: likely (the Luminar / Murod case: the radius is read before the call and compared
 // as "radius > distance", fcomp st(1)). Whether a boss's melee hit reaches (living_combat_resolve_hit).
 // Evil Urath has no case, so his melee hits never land (NOTES.md).
@@ -318,7 +388,13 @@ bool boss_move_in_range_dispatch(Character *boss, Character *target)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_move_in_range_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_attack_stuns_dispatch cpp_boss_attack_stuns_dispatch
+#endif
 // 0x4a1090  Confidence: exact (VC6 8966 byte match: the table 0x4a10b8 / 0x4a10c8 spans 0x51..0xc9; the
 // other bosses are explicit cases returning false, index 0 of the byte table). living_combat_resolve_hit then plays the type-9 move 0x91.
 bool boss_attack_stuns_dispatch(int species)
@@ -344,7 +420,13 @@ bool boss_attack_stuns_dispatch(int species)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_attack_stuns_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_attack_knocks_down_dispatch cpp_boss_attack_knocks_down_dispatch
+#endif
 // 0x4a1150  Confidence: exact (VC6 8966 byte match; table 0x4a1174 / 0x4a1180 over 0x51..0xc9, as above). A knock-down of
 // 3-7 s follows in living_combat_resolve_hit.
 bool boss_attack_knocks_down_dispatch(int species)
@@ -369,7 +451,13 @@ bool boss_attack_knocks_down_dispatch(int species)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_attack_knocks_down_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_get_threat_table cpp_boss_get_threat_table
+#endif
 // 0x4a1200  Confidence: exact. Luminar, the Tentacle Beast and Machival keep no threat table.
 boss_threat *boss_get_threat_table(Character *boss)
 {
@@ -388,7 +476,14 @@ boss_threat *boss_get_threat_table(Character *boss)
     }
     return NULL;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_get_threat_table
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_threat_decay cpp_boss_threat_decay
+#define ai_state ai_state_ba_cpp
+#endif
 // 0x4a1310  Confidence: exact. Threat fades with the boss's frame time (+0x610): the first amount by
 // 10 % and the second by 1/60 per second. Records of characters that are gone are freed. Only the
 // serpent itself decays its table (its copies share it).
@@ -412,7 +507,14 @@ void ai_state::boss_threat_decay()
         }
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_threat_decay
+#undef ai_state
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_threat_add cpp_boss_threat_add
+#endif
 // 0x4a13b0  Confidence: exact (VC6 8966 byte match, D20400: threat[1] stored through a pointer local in both fill
 // blocks places `test edi` after it, as in the binary).
 // Damage from a party member (type 7) goes to the attacker's record, or to the first free slot (-1 or a
@@ -475,7 +577,13 @@ void boss_threat_add(Character *boss, float amount, int attacker, int flag)
         }
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_threat_add
+#endif
 
+#ifdef RUST_BOSS_AI
+#define species_is_boss cpp_species_is_boss
+#endif
 // 0x4a14f0  Confidence: exact. The 14 boss species (characterinfo_parse_table, script_parse_objects).
 bool species_is_boss(int species)
 {
@@ -498,7 +606,13 @@ bool species_is_boss(int species)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef species_is_boss
+#endif
 
+#ifdef RUST_BOSS_AI
+#define charinfo_boss_height cpp_charinfo_boss_height
+#endif
 // 0x4a15a0  Confidence: exact. Boss heights; the riders, Murod, Murod Oni and Evil Joseph use the size
 // table, other species 1.0. character_size_height (0x4542f0) calls this for type 9 but drops the result
 // (fstp st(0)) and returns the size table anyway (NOTES.md, game bug).
@@ -529,7 +643,13 @@ float charinfo_boss_height(char_info *info)
     }
     return 1.0f;
 }
+#ifdef RUST_BOSS_AI
+#undef charinfo_boss_height
+#endif
 
+#ifdef RUST_BOSS_AI
+#define charinfo_boss_radius cpp_charinfo_boss_radius
+#endif
 // 0x4a16a0  Confidence: exact. Boss radii (character_size_radius, character_distance_between_edges).
 float charinfo_boss_radius(char_info *info)
 {
@@ -557,6 +677,9 @@ float charinfo_boss_radius(char_info *info)
     }
     return 1.0f;
 }
+#ifdef RUST_BOSS_AI
+#undef charinfo_boss_radius
+#endif
 
 // 0x4a1790  Confidence: exact (VC6 8966 byte match, D14200) (the unused File: its constructor and destructor bracket the TextFile in
 // the EH states 0 / 1, so it is a local here; the local buffer sizes and order from the frame:
@@ -625,6 +748,9 @@ void boss_ai_parse_table(const char *filename, int num_stages, boss_attack table
     tf.Close();
 }
 
+#ifdef RUST_BOSS_AI
+#define boss_stage_attack_enabled_dispatch cpp_boss_stage_attack_enabled_dispatch
+#endif
 // 0x4a1ac0  Confidence: exact (VC6 8966 byte match; table 0x4a1aec / 0x4a1af8 over 0x51..0xc5, the other
 // bosses explicit cases returning true). Per-stage attack enables (ai_approach_target_point).
 bool boss_stage_attack_enabled_dispatch(int species, int index)
@@ -648,7 +774,13 @@ bool boss_stage_attack_enabled_dispatch(int species, int index)
     }
     return true;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_stage_attack_enabled_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_anim_remap_in cpp_boss_anim_remap_in
+#endif
 // 0x4a1b70  Confidence: exact. character_boss_anim_remap_in for the four riders.
 void boss_anim_remap_in(Character *c, int *anims)
 {
@@ -659,7 +791,13 @@ void boss_anim_remap_in(Character *c, int *anims)
     case SPECIES_GHOST_RIDER:   ghost_anim_remap_in(c, anims); break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_anim_remap_in
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_anim_remap_out cpp_boss_anim_remap_out
+#endif
 // 0x4a1be0  Confidence: exact.
 void boss_anim_remap_out(Character *c, int *anims)
 {
@@ -670,12 +808,22 @@ void boss_anim_remap_out(Character *c, int *anims)
     case SPECIES_GHOST_RIDER:   ghost_anim_remap_out(c, anims); break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_anim_remap_out
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_turn_rate_override cpp_boss_turn_rate_override
+#define ai_state ai_state_ba_cpp
+#endif
 // 0x4a1c50  Confidence: exact (VC6 byte match) (the result variable: 0.0 is loaded once and kept, fst [esp+8]). ai_turn_towards:
 // the top rider of a stack (character_get_rider up the chain) that is a mounted serpent playing move
 // 0xbb, or the tiger in stage 2, close to its target (edge distance < 2) that is nearly still
 // (get_698 < 0.2) turns at a fixed rate: 0.86 / -0.7. 0 = no override.
 float ai_state::boss_turn_rate_override()
+#ifdef RUST_BOSS_AI
+#undef ai_state  // the body's ai_state is the base class again
+#endif
 {
     ai_state *ai = this;
     Character *r;
@@ -710,7 +858,13 @@ float ai_state::boss_turn_rate_override()
     }
     return rate;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_turn_rate_override
+#endif
 
+#ifdef RUST_BOSS_AI
+#define charinfo_index_from_species cpp_charinfo_index_from_species
+#endif
 // 0x4a1d90  Confidence: exact. A second copy of charinfo_find_by_species (0x446bd0).
 int charinfo_index_from_species(int species)
 {
@@ -721,7 +875,13 @@ int charinfo_index_from_species(int species)
             return i;
     return -1;
 }
+#ifdef RUST_BOSS_AI
+#undef charinfo_index_from_species
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_ensure_mount cpp_boss_ensure_mount
+#endif
 // 0x4a1dc0  Confidence: exact (VC6 byte match) (the search result variable: the found path tests it again, 0x4a1e63).
 // Outside Liangshan and Jadetemple a rider gets a mount: its own, a riderless species-0x55 one within
 // 4 m, or a new one at its position (living_entity_create type 4).
@@ -759,7 +919,13 @@ bool boss_ensure_mount(Character *boss)
     boss->flags |= 0x20;
     return true;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_ensure_mount
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_mount_pick_flee_point cpp_boss_mount_pick_flee_point
+#endif
 // 0x4a1ef0  Confidence: exact (the result through vector3::set, D11700). The point of the mount's
 // size / layer list farthest from the mount (squared x / z distance), else the mount's own position.
 void boss_mount_pick_flee_point(Character *mount, vector3 *out)
@@ -786,7 +952,13 @@ void boss_mount_pick_flee_point(Character *mount, vector3 *out)
     } else
         *out = mount->pos;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_mount_pick_flee_point
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_release_mount cpp_boss_release_mount
+#endif
 // 0x4a1fe0  Confidence: exact (VC6 byte match) (store order of the mount's link fields). The rider steps off: the mount
 // is unlinked and runs to the farthest graph point (goal 0xd, 5 s).
 void boss_release_mount(Character *rider)
@@ -805,7 +977,14 @@ void boss_release_mount(Character *rider)
         rider->mount_link = -1;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_release_mount
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_get_attack_move_id cpp_boss_get_attack_move_id
+#define ai_state ai_state_ba_cpp
+#endif
 // 0x4a2070  Confidence: exact. The attack move id of a type-9 boss's current move (+0x18, the
 // $Variation:), for ai_combat_melee_attack / _ranged_attack. The move pointers are not checked.
 int ai_state::boss_get_attack_move_id()
@@ -826,7 +1005,14 @@ int ai_state::boss_get_attack_move_id()
     }
     return 0;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_get_attack_move_id
+#undef ai_state
+#endif
 
+#ifdef RUST_BOSS_AI
+#define character_target_point_count cpp_character_target_point_count
+#endif
 // 0x4a21b0  Confidence: exact. The char_info's attack point count; 0 for the riders once they are on
 // foot (tiger stage 3, the others stage 2 and 3).
 int character_target_point_count(Character *c)
@@ -853,7 +1039,13 @@ int character_target_point_count(Character *c)
     }
     return c->info->num_target_points;
 }
+#ifdef RUST_BOSS_AI
+#undef character_target_point_count
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_counter_hit_dispatch cpp_boss_counter_hit_dispatch
+#endif
 // 0x4a2230  Confidence: exact. The boss's melee hit carries its move's spell (+Plus Spell:) to the
 // defender: the Ghost Rider's Ghost death as a hit, its other spells as an effect on the defender (1 s);
 // a serpent part's spell as a hit.
@@ -880,7 +1072,13 @@ void boss_counter_hit_dispatch(Character *attacker, Character *defender)
         }
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_counter_hit_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_set_ride_anims cpp_boss_set_ride_anims
+#endif
 // 0x4a2300  Confidence: exact. Mounted locomotion anims (script_entry_start).
 void boss_set_ride_anims(Character *c)
 {
@@ -893,7 +1091,13 @@ void boss_set_ride_anims(Character *c)
         }
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_set_ride_anims
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_script_hook_stub cpp_boss_script_hook_stub
+#endif
 // 0x4a2360  Confidence: exact. Four empty per-rider hooks (all folded into empty_function).
 void boss_script_hook_stub(Character *c)
 {
@@ -906,7 +1110,13 @@ void boss_script_hook_stub(Character *c)
         }
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_script_hook_stub
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_set_foot_anims cpp_boss_set_foot_anims
+#endif
 // 0x4a23c0  Confidence: exact. On-foot anims (script_entry_start).
 void boss_set_foot_anims(Character *c)
 {
@@ -919,6 +1129,9 @@ void boss_set_foot_anims(Character *c)
         }
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_set_foot_anims
+#endif
 
 // The three rider dismounts are one function in Sum.exe (0x49c610, boss_dismount): the linker folded identical
 // copies (D7603 (2)); the dispatcher has one call per case, so they are named apart here (as D7903; names ours).
@@ -926,6 +1139,9 @@ void serpent_dismount(Character *c);
 void tiger_dismount(Character *c);
 void phoenix_dismount(Character *c);
 
+#ifdef RUST_BOSS_AI
+#define boss_dismount_dispatch cpp_boss_dismount_dispatch
+#endif
 // 0x4a2420  Confidence: exact (VC6 byte match, match30; D8902: three named dismount callees). script_entry_check_done / script_entry_jump_to_sequence.
 void boss_dismount_dispatch(Character *c)
 {
@@ -938,7 +1154,13 @@ void boss_dismount_dispatch(Character *c)
         }
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_dismount_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_species_mounted_stage cpp_boss_species_mounted_stage
+#endif
 // 0x4a2480  Confidence: exact. Whether a rider species is in a mounted stage (ai_get_combat_style). The
 // phoenix case reads serpent_stage (0x2451d98), not phoenix_stage (0x2452420): game bug (NOTES.md).
 bool boss_species_mounted_stage(int species)
@@ -963,7 +1185,13 @@ bool boss_species_mounted_stage(int species)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_species_mounted_stage
+#endif
 
+#ifdef RUST_BOSS_AI
+#define species_is_boss_b cpp_species_is_boss_b
+#endif
 // 0x4a24c0  Confidence: exact. A second boss test (ai_score_target, ai_retaliate_on_hit,
 // ai_alert_guards_of_target) without Luminar, the Serpent Rider and Giant Salamanka.
 bool species_is_boss_b(int species)
@@ -984,7 +1212,13 @@ bool species_is_boss_b(int species)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef species_is_boss_b
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_ai_do_frame_hook cpp_boss_ai_do_frame_hook
+#endif
 // 0x4a2560  Confidence: exact. Grab handling (ai_do_frame).
 void boss_ai_do_frame_hook(Character *c)
 {
@@ -993,7 +1227,13 @@ void boss_ai_do_frame_hook(Character *c)
     case SPECIES_TENTACLE_BEAST: tentacle_beast_frame_hook(c); break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_ai_do_frame_hook
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_clear_current_move cpp_boss_clear_current_move
+#endif
 // 0x4a2590  Confidence: exact. Ends the boss's current move (living_combat_update_boss_attack /
 // _update_ranged).
 void boss_clear_current_move(Character *c)
@@ -1035,7 +1275,14 @@ void boss_clear_current_move(Character *c)
         break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_clear_current_move
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_get_move_range cpp_boss_get_move_range
+#define ai_state ai_state_ba_cpp
+#endif
 // 0x4a26f0  Confidence: exact (each case has its own copy of the three stores, *max first). The range
 // of the current move (ai_combat_approach / _close_in / _melee_attack); attack_range (+0x34) gets the
 // far end. Titus and Pyrul only set attack_range.
@@ -1084,7 +1331,14 @@ void ai_state::boss_get_move_range(float *min, float *max)
         break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_get_move_range
+#undef ai_state
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_get_attack_range cpp_boss_get_attack_range
+#endif
 // 0x4a2870  Confidence: exact (VC6 byte match) (body order: the phoenix call is laid out before the tiger call).
 // character_get_attack_range.
 bool boss_get_attack_range(Character *c, float *out)
@@ -1097,7 +1351,13 @@ bool boss_get_attack_range(Character *c, float *out)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_get_attack_range
+#endif
 
+#ifdef RUST_BOSS_AI
+#define serpent_part_on_hit cpp_serpent_part_on_hit
+#endif
 // 0x4a28b0  Confidence: exact. A hit serpent copy (not the serpent itself) is switched off.
 bool serpent_part_on_hit(Character *c)
 {
@@ -1107,7 +1367,13 @@ bool serpent_part_on_hit(Character *c)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef serpent_part_on_hit
+#endif
 
+#ifdef RUST_BOSS_AI
+#define character_is_serpent_part cpp_character_is_serpent_part
+#endif
 // 0x4a28f0  Confidence: exact. One of the serpent's copies (part index != 0).
 bool character_is_serpent_part(Character *c)
 {
@@ -1115,7 +1381,13 @@ bool character_is_serpent_part(Character *c)
         return true;
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef character_is_serpent_part
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_attack_test_dispatch cpp_boss_attack_test_dispatch
+#endif
 // 0x4a2920  Confidence: exact (VC6 byte match) (the Machival case: both kinds fall into "return false" even after
 // set_40; the kind-7 path has its own copy of the return). Who the current special move reaches; true
 // skips the opponent's defence roll in living_combat_update_boss_attack. Machival never returns true,
@@ -1177,7 +1449,13 @@ bool boss_attack_test_dispatch(living_combat *lc)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_attack_test_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_attack_resolve_dispatch cpp_boss_attack_resolve_dispatch
+#endif
 // 0x4a2b80  Confidence: exact. Applies the hits the test found; true skips the normal
 // living_combat_resolve_hit. The Ghost Rider's resolve runs and then the normal one as well.
 bool boss_attack_resolve_dispatch(living_combat *lc)
@@ -1231,7 +1509,13 @@ bool boss_attack_resolve_dispatch(living_combat *lc)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_attack_resolve_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define character_is_not_boss cpp_character_is_not_boss
+#endif
 // 0x4a2d40  Confidence: exact.
 bool character_is_not_boss(Character *c)
 {
@@ -1239,7 +1523,13 @@ bool character_is_not_boss(Character *c)
         return true;
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef character_is_not_boss
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_move_trigger_dispatch cpp_boss_move_trigger_dispatch
+#endif
 // 0x4a2d50  Confidence: exact.
 bool boss_move_trigger_dispatch(Character *c)
 {
@@ -1247,7 +1537,13 @@ bool boss_move_trigger_dispatch(Character *c)
         return tiger_move_trigger(c);
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_move_trigger_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define character_uses_pathfinding cpp_character_uses_pathfinding
+#endif
 // 0x4a2d70  Confidence: exact. Titus and Pyrul move without path finding (ai_path_find_new).
 bool character_uses_pathfinding(Character *c)
 {
@@ -1260,7 +1556,13 @@ bool character_uses_pathfinding(Character *c)
     }
     return true;
 }
+#ifdef RUST_BOSS_AI
+#undef character_uses_pathfinding
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_hook_dispatch_51_c1 cpp_boss_hook_dispatch_51_c1
+#endif
 // 0x4a2da0  Confidence: exact. living_combat_update_boss_attack: true holds the attack.
 bool boss_hook_dispatch_51_c1(Character *boss, Character *target)
 {
@@ -1270,7 +1572,13 @@ bool boss_hook_dispatch_51_c1(Character *boss, Character *target)
     }
     return false;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_hook_dispatch_51_c1
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_threat_find cpp_boss_threat_find
+#endif
 // 0x4a2de0  Confidence: exact (VC6 byte match, match30; D8902: table[i] indexed).
 int boss_threat_find(int handle, boss_threat *table)
 {
@@ -1281,7 +1589,13 @@ int boss_threat_find(int handle, boss_threat *table)
             return i;
     return -1;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_threat_find
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_target_filter_dispatch cpp_boss_target_filter_dispatch
+#endif
 // 0x4a2e00  Confidence: exact. Per-boss flags on a candidate (boss_target_list_build).
 void boss_target_filter_dispatch(Character *boss, boss_target *t)
 {
@@ -1298,7 +1612,13 @@ void boss_target_filter_dispatch(Character *boss, boss_target *t)
     case SPECIES_PHOENIX_RIDER: phoenix_evaluate_target(boss, t); break;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_target_filter_dispatch
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_target_list_build cpp_boss_target_list_build
+#endif
 // 0x4a2f60  Confidence: exact (VC6 8966 byte match, D14201: n set in each branch, the list indexed by n) (the candidate block is written out twice, once per loop, as in the
 // binary; the order of the query field stores). The boss's candidates: in single player the members of
 // cur_character's AI group, in multiplayer every party record's character. A candidate is kept when
@@ -1370,7 +1690,13 @@ int boss_target_list_build(Character *boss, boss_target *list, boss_threat *tabl
     }
     return n;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_target_list_build
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_target_list_pick cpp_boss_target_list_pick
+#endif
 // 0x4a31c0  Confidence: exact (VC6 byte match) (the threat sum is accumulated as "sum -= t1 + t0"; the weight is
 // 2 + 0.1 * sum - (3 * t0 + t1), recomputed per candidate; the found index is tested against -1).
 // mask 0x80000000 picks the nearest candidate (start 1000). Otherwise the candidates whose flags share
@@ -1456,7 +1782,13 @@ int boss_target_list_pick(boss_target *list, int count, boss_threat *table, int 
     }
     return -1;
 }
+#ifdef RUST_BOSS_AI
+#undef boss_target_list_pick
+#endif
 
+#ifdef RUST_BOSS_AI
+#define rider_unlink_mount cpp_rider_unlink_mount
+#endif
 // 0x4a33b0  Confidence: exact (store order found by trying all 120, D11700). The *_set_solo console / script path: the mount is
 // unlinked, loses its target and is deleted (obj flags: active off, delete on).
 void rider_unlink_mount(Character *rider)
@@ -1473,13 +1805,25 @@ void rider_unlink_mount(Character *rider)
         rider->mount_link = -1;
     }
 }
+#ifdef RUST_BOSS_AI
+#undef rider_unlink_mount
+#endif
 
+#ifdef RUST_BOSS_AI
+#define rand_int_range cpp_rand_int_range
+#endif
 // 0x4a3410  Confidence: exact (hi - lo is stored into hi's slot for fimul).
 int rand_int_range(int lo, int hi)
 {
     return lo + (int)(frand() * (hi - lo));
 }
+#ifdef RUST_BOSS_AI
+#undef rand_int_range
+#endif
 
+#ifdef RUST_BOSS_AI
+#define rand_weighted_index cpp_rand_weighted_index
+#endif
 // 0x4a3440  Confidence: exact (VC6 byte match) (the -1 result variable in EDI). Weighted random index: the running sums
 // (at most 10, no check) are normalised and the first one >= frand() wins.
 int rand_weighted_index(float *weights, int n)
@@ -1506,13 +1850,25 @@ int rand_weighted_index(float *weights, int n)
     }
     return result;
 }
+#ifdef RUST_BOSS_AI
+#undef rand_weighted_index
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_rider_sound_timer_reset cpp_boss_rider_sound_timer_reset
+#endif
 // 0x4a34d0  Confidence: exact. state_game_enter.
 void boss_rider_sound_timer_reset()
 {
     boss_rider_sound_timer.SetTimeout(0);
 }
+#ifdef RUST_BOSS_AI
+#undef boss_rider_sound_timer_reset
+#endif
 
+#ifdef RUST_BOSS_AI
+#define boss_rider_random_sound cpp_boss_rider_random_sound
+#endif
 // 0x4a34e0  Confidence: exact. The *_seat_rider functions: when the timer has run out, a random mount
 // sound (8, 9 or 10, a quarter of the time none) unless a cutscene runs (game_flags 0x20) or bit 0x200
 // is clear; next try in 2-8 s.
@@ -1531,13 +1887,25 @@ void boss_rider_random_sound(vector3 *pos)
         boss_rider_sound_timer.SetRandomTimeout(2000, 8000);
     }
 }
+#ifdef RUST_BOSS_AI
+#undef boss_rider_random_sound
+#endif
 
+#ifdef RUST_BOSS_AI
+#define level_preload_effects cpp_level_preload_effects
+#endif
 // 0x4a3570  Confidence: exact. level_load_files.
 void level_preload_effects()
 {
     effects_load_preload_rfx();
 }
+#ifdef RUST_BOSS_AI
+#undef level_preload_effects
+#endif
 
+#ifdef RUST_BOSS_AI
+#define level_page_in_characters cpp_level_page_in_characters
+#endif
 // 0x4a3580  Confidence: exact (decomp57). level_load_files: the level textures, then per living entity
 // its mesh textures, its alternate texture set's bitmaps (when the record has an alternate parent) and
 // its sounds; then the lamp glow bitmap and the two first sounds.
@@ -1561,3 +1929,6 @@ void level_page_in_characters()
     snd_load(0, 0);
     snd_load(1, 0);
 }
+#ifdef RUST_BOSS_AI
+#undef level_page_in_characters
+#endif
