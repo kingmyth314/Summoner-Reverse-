@@ -33,6 +33,9 @@
 #include "summoner/gameplay.h"
 #include "summoner/player/player.h"
 #include "summoner/multi/multi.h"
+#ifdef RUST_AI_GROUPS
+#include "engine/rust/ai_groups_rust.h"
+#endif
 
 #define CHAR_TYPE_PARTY 7             // obj +0xc of a party member
 #define CHAR_TYPE_4     4             // skipped by the per-style passes of ai_group_combat_think
@@ -45,12 +48,19 @@
 // 0x492b00 init_gametimer_array_243e090_thunk (jmp, static initialiser entry 263). Confidence: exact.
 // 0x492b10 init_gametimer_array_243e090: the compiler-generated array constructor of ai_groups (the
 //          GameTimer constructor of each +0x50 inlined as a call loop, stride 0x54). Confidence: exact.
+// RUST_AI_GROUPS (the Rust port, round 3, src/rust/notes/objects-design.md): Rust owns these four; ai.h's declarations
+// resolve to its #[no_mangle] statics (ai_groups.rs).
+#ifndef RUST_AI_GROUPS
 ai_group ai_groups[10];                                       // 0x243e040
 Character *ai_think_enemies[10];                              // 0x243e394
 int ai_think_num_members;                                     // 0x243e3bc
 Character *ai_think_members[6];                               // 0x243e3c0
+#endif // RUST_AI_GROUPS
 bool Party_controller_check = true;                           // 0x59c594
 
+#ifdef RUST_AI_GROUPS
+#define ai_groups_reset cpp_ai_groups_reset
+#endif
 // 0x492b30  Confidence: exact.
 void ai_groups_reset()
 {
@@ -60,7 +70,13 @@ void ai_groups_reset()
         ai_groups[i].timer.invalidate();
     }
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_groups_reset
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_groups_restart_timers cpp_ai_groups_restart_timers
+#endif
 // 0x492b60  Confidence: exact. state_game_enter: the party groups think at once, the others are emptied.
 void ai_groups_restart_timers()
 {
@@ -73,7 +89,13 @@ void ai_groups_restart_timers()
         }
     }
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_groups_restart_timers
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_create cpp_ai_group_create
+#endif
 // 0x492ba0  Confidence: exact. The first free group, with the character as leader and first member.
 ai_group *ai_group_create(Character *c)
 {
@@ -99,7 +121,13 @@ ai_group *ai_group_create(Character *c)
     }
     return g;
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_create
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_add_member cpp_ai_group_add_member
+#endif
 // 0x492c50  Confidence: exact.
 void ai_group_add_member(ai_group *g, Character *c)
 {
@@ -112,7 +140,13 @@ void ai_group_add_member(ai_group *g, Character *c)
     g->count++;
     c->ai.group = g;
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_add_member
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_remove_member cpp_ai_group_remove_member
+#endif
 // 0x492ca0  Confidence: exact. The -1 after the shift goes to members[j] with j == 6 (+0x1c, the enemy
 // count) whenever the member was not the last slot: the source indexes with the loop variable after
 // the loop (NOTES.md, bug list).
@@ -140,7 +174,13 @@ void ai_group_remove_member(Character *c)
     if (g->leader == c->handle)
         g->leader = g->members[0];
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_remove_member
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_groups_frame cpp_ai_groups_frame
+#endif
 // 0x492d30  Confidence: exact. ai_do_frame (skipped while a cutscene script runs).
 void ai_groups_frame()
 {
@@ -159,7 +199,13 @@ void ai_groups_frame()
             g->timer.SetTimeout(1000);
     }
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_groups_frame
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_combat_think cpp_ai_group_combat_think
+#endif
 // 0x492db0  Confidence: exact (D14506: the member read from ai_think_members[i] at each use in the
 // upkeep loop; the AP fraction as two float locals after the max-AP call). First the
 // per-member upkeep, then one pass per combat style: 0 melee, 1 support, 2 range / 4 caster, 3 healer
@@ -226,7 +272,13 @@ void ai_group_combat_think(ai_group *g)
         }
     }
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_combat_think
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_count_helpless cpp_ai_group_count_helpless
+#endif
 // 0x493000  Confidence: exact. Helpless enemies (ai_think_enemies, D3400).
 int ai_group_count_helpless(ai_group *g)
 {
@@ -236,7 +288,13 @@ int ai_group_count_helpless(ai_group *g)
             n++;
     return n;
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_count_helpless
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define character_is_helpless cpp_character_is_helpless
+#endif
 // 0x493040  Confidence: exact (an int result: mov eax, 1).
 int character_is_helpless(Character *c)
 {
@@ -244,7 +302,13 @@ int character_is_helpless(Character *c)
         return 1;
     return 0;
 }
+#ifdef RUST_AI_GROUPS
+#undef character_is_helpless
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_member_skips_group_orders cpp_ai_member_skips_group_orders
+#endif
 // 0x493080  Confidence: exact (VC6 byte match, match11; was likely) (the bit test is `shr eax, 8; and al, 1`, written as a shift). True for a
 // player-controlled party member (AI flag 1, or Player flag 4) and for a character whose first goal
 // slot has flag 0x100.
@@ -260,7 +324,13 @@ bool ai_member_skips_group_orders(Character *c)
     bool r = (c->ai.goals[0].flags >> 8) & 1;
     return r;
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_member_skips_group_orders
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_think_style0 cpp_ai_group_think_style0
+#endif
 // 0x4930d0  Confidence: exact. Melee: the nearest enemy that is not helpless.
 void ai_group_think_style0(Character *c, ai_group *g)
 {
@@ -300,7 +370,13 @@ void ai_group_think_style0(Character *c, ai_group *g)
     if (ai_think_enemies[0])
         ai_group_order_attack(c, ai_think_enemies[0], g, true);
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_think_style0
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_order_attack cpp_ai_group_order_attack
+#endif
 // 0x493220  Confidence: exact. The first order of a party group's think also switches the party to
 // combat mode.
 void ai_group_order_attack(Character *c, Character *target, ai_group *g, bool mark)
@@ -314,7 +390,13 @@ void ai_group_order_attack(Character *c, Character *target, ai_group *g, bool ma
     if (mark)
         c->ai.flags |= 0x10;
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_order_attack
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_think_style1 cpp_ai_group_think_style1
+#endif
 // 0x493290  Confidence: exact (VC6 8966 byte match, D21803: the first fallback test with a redundant
 // third `best == NULL`; the three tail tests are read as three if statements; see NOTES.md).
 // Support: protect a member of style 2-5 that an enemy targets, else the nearest unengaged enemy, the
@@ -413,7 +495,13 @@ void ai_group_think_style1(Character *c, ai_group *g)
     if (ai_think_enemies[0])
         ai_group_order_attack(c, ai_think_enemies[0], g, true);
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_think_style1
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_think_style2 cpp_ai_group_think_style2
+#endif
 // 0x493570  Confidence: exact (VC6 8966 byte match, D21802: the fallback as `if (!target) target =
 // first;` and one call, which leaves g in memory as in the binary; the found-in-loop exit as a break
 // with a NULL-initialised result). Range / caster: the first enemy someone already fights, else the
@@ -461,7 +549,13 @@ void ai_group_think_style2(Character *c, ai_group *g)
     if (ai_think_enemies[0])
         ai_group_order_attack(c, ai_think_enemies[0], g, true);
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_think_style2
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_think_caster cpp_ai_group_think_caster
+#endif
 // 0x4936c0  Confidence: exact (VC6 byte match, D24900: has_ap an int, count = 0 at the top of the rating
 // block, foe declared before own, the score computed before the flag and count updates). The candidate
 // count is incremented twice per scored member, as in the binary; the candidate records are boss_target
@@ -579,7 +673,13 @@ void ai_group_think_caster(Character *c, ai_group *g, int first_pass)
     else
         ai_group_think_style2(c, g);
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_think_caster
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_collect_enemies cpp_ai_group_collect_enemies
+#endif
 // 0x493ac0  Confidence: exact (D14505: the member read from ai_think_members[i] at each use, the
 // direction assigned from a vector3 difference, the dot through a reference in x / z / y order, a hit
 // leaves the member loop by goto, fabsf). The group's members go to
@@ -641,7 +741,13 @@ void ai_group_collect_enemies(ai_group *g)
     }
     ai_group_shuffle_enemies(g);
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_collect_enemies
+#endif
 
+#ifdef RUST_AI_GROUPS
+#define ai_group_shuffle_enemies cpp_ai_group_shuffle_enemies
+#endif
 // 0x493ce0  Confidence: exact. 2n random swaps, then the pointers again.
 void ai_group_shuffle_enemies(ai_group *g)
 {
@@ -659,6 +765,9 @@ void ai_group_shuffle_enemies(ai_group *g)
     for (i = 0; i < g->num_enemies; i++)
         ai_think_enemies[i] = living_from_handle(g->enemies[i]);
 }
+#ifdef RUST_AI_GROUPS
+#undef ai_group_shuffle_enemies
+#endif
 
 // ---- console command -------------------------------------------------------------------------------
 // 0x493d60 init_ccmd_party_controller_check_thunk (jmp, static initialiser entry 264). Confidence: exact.
@@ -666,6 +775,9 @@ void ai_group_shuffle_enemies(ai_group *g)
 console_command ccmd_party_controller_check("party_controller_check", "Toggles Party_controller_check",
                                             cmd_party_controller_check);   // 0x243e388
 
+#ifdef RUST_AI_GROUPS
+#define cmd_party_controller_check cpp_cmd_party_controller_check
+#endif
 // 0x493d90  Confidence: exact (the console's bool command macro; no code reads the variable).
 void cmd_party_controller_check()
 {
@@ -688,3 +800,6 @@ void cmd_party_controller_check()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_AI_GROUPS
+#undef cmd_party_controller_check
+#endif
