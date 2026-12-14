@@ -143,7 +143,8 @@ struct fnv {
     void u(unsigned v) { bytes(&v, 4); }
     void f(float v) { bytes(&v, 4); }
     void fs(const float *v, int n) { bytes(v, (size_t)n * 4); }
-    void s(const char *t) { bytes(t, strnlen(t, 64)); }
+    // (strnlen by hand: the 32-bit clang build uses VC6's headers, which have none; fixed 2026-12-13)
+    void s(const char *t) { size_t n = 0; while (n < 64 && t[n]) n++; bytes(t, n); }
     // a block of memory, a 64-bit word at a time (the save's flag blocks: tens of KB per frame)
     void blob(const void *p, size_t n)
     {
