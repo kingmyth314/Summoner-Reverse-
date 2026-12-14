@@ -1,0 +1,38 @@
+# testsaves/11-serpent-rider.sav (forest; the intro plays on loading, then the fight runs by itself)
+# Targets: serpent HP stages, wander, whip, boss_part_deactivate (serpent).
+# Kind: harness shortcuts (npcgoto, npchp) + agent summon.
+# Targets (unnamed_serpent_0x495290.cpp): the HP stages of serpent_check_stage (the dismount request, stage 2, stage 3),
+# serpent_wander_start / serpent_wander_update (stage 1, count_attackers() > 1), serpent_part_is_busy_or_asleep (stage
+# 2), the whip (serpent_whip_test, serpent_whip_resolve_hit, stage 3) and boss_part_deactivate. Kind: harness shortcuts
+# (npcgoto: the game's teleport; npchp: HP through character_add_hp) and the agent's summon. Round-3 writer, 2026-12-14,
+# WRITTEN WITHOUT A RUN. "Serpent Rider" is the level script's name (level_script_rand_forest01.cpp disables it by
+# that name); whether npchp reaches the serpent whose HP serpent_check_stage reads is Unknown (the log's npchp line
+# says). npcgoto puts the party 4 units off so all four and the golem engage; below 50 % the level script plays
+# Serpent-Dismount (flag serpent_dismount_played, read at 3,300), below 25 % stage 3. As phoenix-stages.txt.
+# An equivalence test, not the game's balance. 6,000 frames = 100 s.
+atframe 1500
+party
+npcgoto Serpent Rider
+atframe 1560
+summon 38
+atframe 2100
+npcgoto Serpent Rider
+atframe 2700
+party
+npchp 0.45 Serpent Rider
+atframe 3300
+flag serpent_dismount_played
+party
+atframe 3900
+npcgoto Serpent Rider
+atframe 4500
+party
+npchp 0.2 Serpent Rider
+atframe 4600
+npcgoto Serpent Rider
+atframe 5400
+npcgoto Serpent Rider
+atframe 5900
+party
+npcdead Serpent Rider
+atframe 6000

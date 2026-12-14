@@ -1,0 +1,24 @@
+# testsaves/04-undead-rider.sav (night forest; the intro plays on loading, frames 2-723, then the fight runs by itself)
+# Targets (unnamed_ai_move_0x4b1410.cpp): cmd_Turn_anims, cmd_turn_scaler, and the turn-animation branches of
+# turn_towards / the movement code while Use_turn_anims is on. Kind: developer console commands, direct.
+# Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN. Turn_anims toggles Use_turn_anims (false at start) on at 900
+# and off at 4,200; turn_scaler 2 stores its default (2.0) at 960. Camera turns (postkey Left / Right) in between
+# so the fight is seen from both sides (as camera-rider.txt). An equivalence test, not a claim about the game.
+# 4,800 frames = 80 s.
+#ini ConsoleKeys Numpad1=Turn_anims
+#ini ConsoleKeys Numpad2=turn_scaler 2
+atframe 900
+postkey Numpad1
+atframe 960
+postkey Numpad2
+atframe 1500
+postkey Left 90
+atframe 2400
+party
+postkey Right 180
+atframe 3300
+party
+atframe 4200
+postkey Numpad1
+party
+atframe 4800

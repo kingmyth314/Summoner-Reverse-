@@ -1,0 +1,15 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (Lenele dock; no fight)
+# Targets: character_meets_item_requirements (items).
+# Kind: agent shop (as a click on the shopkeeper), then no input.
+# Target: items.cpp character_meets_item_requirements, which the shop's item list (buysell_draw_item_list) calls every
+# frame for each identified row that is not a misc item (kind 2). inventory-shop.txt's Apothecary sells only potions
+# (misc), which is why it never ran. Kind: the agent's shop (shop_set_shopkeeper_from_char and screen 7, as a click
+# on the shopkeeper does), then no input. Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN. `shop Arms Merchant` was
+# run on pt-08 on 2026-11-09 (docs/tools.md: screen 7); that his rows are identified weapons and armour is Inferred.
+# The screen stays open to the end. An equivalence test, not a claim about the game. 1,200 frames = 20 s.
+atframe 300
+party
+shop Arms Merchant
+atframe 600
+info
+atframe 1200

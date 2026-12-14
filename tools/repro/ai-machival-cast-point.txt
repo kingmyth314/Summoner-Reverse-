@@ -1,0 +1,22 @@
+# testsaves/playthrough/pt-42-temple-of-urath-machival-fight.sav (Temple of Urath; the last fight under way, its intro
+# Targets: ai_state::add_cast_at_point (ai), goal_do_cast_at_point (ai_think).
+# Kind: no input after a harness teleport (npcgoto); the boss AI decides.
+# plays on arrival: Evil Urath fights first, Machival goes to his label 1)
+# Targets: ai.cpp ai_state::add_cast_at_point and ai_think goal_do_cast_at_point (round 2's never-run function), reached
+# from machival_cast_spell_at (spells 102 at his feet and 100 in front of him, each on a 56-104 s random timer).
+# Kind: no input after a harness teleport (npcgoto: the game's teleport) to Machival at 2,400; his AI decides. Round-3
+# writer, 2026-12-14, WRITTEN WITHOUT A RUN. Whether either timer runs out within the 100 s, and whether Machival fights
+# while Evil Urath lives, are Unknown (the survey did not run this save); a spell point cast by the player needs a
+# click on the ground (character_cast_at_point), which this scenario does not make. An equivalence test, not a claim
+# about the game. 6,000 frames = 100 s.
+atframe 1200
+party
+atframe 2400
+npcgoto Machival
+atframe 3600
+party
+atframe 4800
+party
+npcgoto Machival
+atframe 6000
+party

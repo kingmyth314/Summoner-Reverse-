@@ -1,0 +1,26 @@
+# testsaves/20-luminar.sav (Iona; the intro plays on loading, then the fight)
+# Targets: chase_target_until_in_range (ai_combat), offset_point_sideways (ai).
+# Kind: harness shortcuts (npchp, npcgoto), then the boss AI.
+# Targets: ai_combat ai_state::chase_target_until_in_range and ai.cpp ai_state::offset_point_sideways, both reached
+# only from Luminar's grab approach (luminar_ai_grab_approach, sub-mode AIS_LUMINAR_GRAB_APPROACH), which
+# luminar_ai_select_action starts in his stage 2 (HP between 1/3 and 2/3) when nobody is held or thrown. Kind:
+# harness shortcuts (npchp: HP through character_add_hp; npcgoto: the game's teleport), the fight's own AI after them.
+# Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN. The intro's length is Unknown (the survey's no-input run of this
+# save saw the fight but no grab: stage 1 at full HP), so the first command waits to 1,800. npchp 0.5 puts him in
+# stage 2; npcgoto puts the party 4 units from him (party members, type 7, are the only grab targets without game
+# flag 8). An equivalence test, not a claim about the game. 6,000 frames = 100 s.
+atframe 1800
+party
+npchp 0.5 Luminar
+atframe 1860
+npcgoto Luminar
+atframe 3000
+party
+npcgoto Luminar
+atframe 4200
+party
+npcgoto Luminar
+atframe 5400
+party
+npcgoto Luminar
+atframe 6000

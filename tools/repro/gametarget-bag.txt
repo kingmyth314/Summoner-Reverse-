@@ -1,0 +1,20 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (Lenele dock; no fight)
+# Targets: object_open_pickup (gametarget, round 2).
+# Kind: agent bag + the interact key X (game path).
+# Target: gametarget object_open_pickup (round 2's never-run world-mouse action), through the interact key: X runs
+# hud_interact_nearest, which picks the nearest container (type 11) within 3 units as world_interact_kind 2, then
+# object_use_container opens it (object_open_pickup: pickup_container, the loot screen 4). Kind: the agent's bag (a loot
+# bag built as monster_drop_loot builds one, unlocked) and a key press (the game's interact key), the game path.
+# Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN. gametarget-mouse.txt did the same with a gold pile (an item
+# object, kind 1); `bag 2` was run on pt-08 on 2026-11-09 (docs/tools.md). The loot screen stays open to the end. An
+# equivalence test of the code path, not a claim about the game. 1,200 frames = 20 s.
+atframe 300
+party
+bag 2
+atframe 330
+items 6
+atframe 360
+key X
+atframe 600
+info
+atframe 1200
