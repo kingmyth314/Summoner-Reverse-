@@ -80,6 +80,19 @@ pub static rs_objects_layout: [i64; 5] = [
     (MAX_ITEM_OBJS + 1) as i64,
 ];
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn the_data_has_the_cpp_sizes() {
+        assert_eq!(core::mem::size_of::<ObjSlots>(), 24000);
+        assert_eq!(core::mem::align_of::<ObjSlots>(), 16);
+        assert!(core::mem::size_of::<ItemObjPool>() >= 200200); // 200,208: padded to the alignment
+        assert_eq!(rs_objects_layout, [24000, 200200, 24, 200, 1001]);
+        assert_eq!(0x7fffffff / MAX_OBJECTS as i32, 0x20c49b);
+    }
+}
+
 #[cfg(not(test))]
 pub use game::*;
 
