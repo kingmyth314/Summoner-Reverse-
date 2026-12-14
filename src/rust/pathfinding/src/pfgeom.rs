@@ -259,82 +259,11 @@ fn w(x: f32) -> Wide {
     x as Wide
 }
 
-/// x86 cvttsd2si: truncation, i32::MIN (0x80000000, "integer indefinite") when out of range or NaN. The feature
-/// naive_int (an experiment only) uses Rust's saturating `as` instead (NaN 0, out of range i32::MIN / i32::MAX).
-#[inline(always)]
-pub fn cvtt(x: f64) -> i32 {
-    if cfg!(feature = "naive_int") {
-        return x as i32;
-    }
-    if x > -2147483649.0 && x < 2147483648.0 {
-        x as i32
-    } else {
-        i32::MIN
-    }
-}
+// x86's truncating conversion, floor / ceil to int and SSE2's sqrt: the shared helpers (glue.rs; until 2026-12-13
+// they were defined here, and combat.rs and search.rs still import them from this module).
+pub use crate::glue::{ceil_i32, cvtt, floor_i32, sqrt_f64};
 
-/// cvtt(floor(x)) (C's floor, then the int conversion; floorf of a float gives the same value).
-pub fn floor_i32(x: impl Into<f64>) -> i32 {
-    let x: f64 = x.into();
-    if cfg!(feature = "naive_int") {
-        let t = x as i32;
-        return if (t as f64) > x { t.saturating_sub(1) } else { t };
-    }
-    if !(x > -2147483649.0 && x < 2147483648.0) {
-        return i32::MIN;
-    }
-    let t = x as i32;
-    if (t as f64) > x {
-        if t == i32::MIN {
-            i32::MIN // floor is -2^31 - 1: out of range
-        } else {
-            t - 1
-        }
-    } else {
-        t
-    }
-}
-
-/// cvtt(ceil(x)).
-pub fn ceil_i32(x: impl Into<f64>) -> i32 {
-    let x: f64 = x.into();
-    if cfg!(feature = "naive_int") {
-        let t = x as i32;
-        return if (t as f64) < x { t.saturating_add(1) } else { t };
-    }
-    if !(x > -2147483649.0 && x < 2147483648.0) {
-        return i32::MIN;
-    }
-    let t = x as i32;
-    if (t as f64) < x {
-        if t == i32::MAX {
-            i32::MIN // ceil is 2^31: out of range
-        } else {
-            t + 1
-        }
-    } else {
-        t
-    }
-}
-
-/// C's sqrt (double), through SSE2's sqrtsd (core has no sqrt in no_std).
-#[inline(always)]
-pub(crate) fn sqrt_f64(x: f64) -> f64 {
-    #[cfg(target_arch = "x86_64")]
-    {
-        use core::arch::x86_64::{_mm_cvtsd_f64, _mm_set_sd, _mm_sqrt_pd};
-        #[allow(unused_unsafe)]
-        unsafe {
-            _mm_cvtsd_f64(_mm_sqrt_pd(_mm_set_sd(x)))
-        }
-    }
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        compile_error!("pfgeom: x86_64 only (the 64-bit player build)")
-    }
-}
-
-/// float_min / float_max of vector.h (inline): `a < b ? a : b`, so a NaN in either gives b.
+// float_min / float_max of vector.h (inline): `a < b ? a : b`, so a NaN in either gives b.
 #[inline(always)]
 pub(crate) fn float_min(a: f32, b: f32) -> f32 {
     if a < b {

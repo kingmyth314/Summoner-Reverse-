@@ -39,6 +39,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include "modern/modern.h"
+#include "modern/repro_rand.h"
 #include "experimental/experimental.h"
 #include "vsdk/os/timestamp.h"
 #include "vsdk/os/frametime.h"
@@ -94,6 +95,22 @@ extern "C" int __cdecl rand(void)
 
 static unsigned int rand_state() { return repro_holdrand; }
 static unsigned int rand_calls() { return repro_rand_calls; }
+
+// The accessor for the Rust port's check mode (modern/repro_rand.h, 2026-12-13): the state, the call count and the
+// frame's rand log length, saved and restored together, so a side that ran first and was undone leaves no trace.
+extern "C" void repro_rand_get(repro_rand_state *s)
+{
+    s->holdrand = repro_holdrand;
+    s->calls = repro_rand_calls;
+    s->log_n = rand_log_n;
+}
+extern "C" void repro_rand_set(const repro_rand_state *s)
+{
+    repro_holdrand = s->holdrand;
+    repro_rand_calls = s->calls;
+    if (!rand_log_tid || GetCurrentThreadId() == rand_log_tid)   // the log counts the game thread's calls only
+        rand_log_n = s->log_n;
+}
 #else
 static unsigned int rand_state() { return 0; }   // the 32-bit clang build keeps the CRT's (state not readable)
 static unsigned int rand_calls() { return 0; }
@@ -126,7 +143,8 @@ struct fnv {
     void u(unsigned v) { bytes(&v, 4); }
     void f(float v) { bytes(&v, 4); }
     void fs(const float *v, int n) { bytes(v, (size_t)n * 4); }
-    void s(const char *t) { bytes(t, strnlen(t, 64)); }
+    // (strnlen by hand: the 32-bit clang build uses VC6's headers, which have none; fixed 2026-12-13)
+    void s(const char *t) { size_t n = 0; while (n < 64 && t[n]) n++; bytes(t, n); }
     // a block of memory, a 64-bit word at a time (the save's flag blocks: tens of KB per frame)
     void blob(const void *p, size_t n)
     {

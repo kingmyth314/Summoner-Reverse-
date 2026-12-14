@@ -126,6 +126,7 @@ their C++ mangled names because the glue defines them in C++.
 - **rand (trace-only):** with the UCRT the `rand` state is per thread and not reachable to save and restore as
   `src/summonerfix/dualcall.c` does for msvcrt; so instead of saving it, the one function that draws (`set_random`) is
   trace-only. No other ported function or shim draws `rand`.
+  **Update 2026-12-13 (helpers.md):** set_random is compared since: the glue saves the rand state before the Rust side, writes it back before the C++ and compares the end states (modern/repro_rand.h). All 38 functions are compared now.
 - NaN payloads: as in the pilot, values that are NaN on both sides can differ in their bits (sign / payload), because
   an SSE operation keeps its first NaN operand and LLVM may swap the operands of a commutative operation. They count
   as equal (12,157-12,608 NaN values per 3.8 million cases). Most come from `normalized()` of a zero vector.

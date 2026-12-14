@@ -36,3 +36,113 @@ Code lines: non-blank lines that are not a `//` comment.
 
 `coverage.md`: every ported function of the five modules by class (ran in Rust in a repeatable scenario with an
 identical trace; covered by a difftest whose per-function mutant was caught; unverified), with the evidence.
+
+## Shared helpers (2026-12-13; for the next round)
+
+Since 2026-12-13 a module's glue needs no device of its own: use these. Details, the survey of round 1 and what moved:
+[helpers.md](helpers.md). Read `src/decomp/include/engine/rust/rust_glue.h` (C++) and
+`src/rust/pathfinding/src/glue.rs` (Rust) once; both are short and commented.
+
+**Rust side** (`src/rust/pathfinding/src/<module>.rs`):
+- Counters: `rs_counters!(rs_<module>_counters, <Module>Counters, C_COUNT);` (an `unsafe fn count(i)`; write
+  `rs_counters!(safe ...)` for a safe one). It is 16-byte aligned, as the C++'s `movdqa` needs; never hand-write the
+  static. Slots after the functions may count events.
+- Rounding: `use crate::glue::{cvtt, floor_i32, ceil_i32, sqrt_f64, fabsf};` (x86 truncation with `i32::MIN` for out
+  of range and NaN, floor / ceil to int, SSE2 sqrtsd, fabsf). Keep your own `fn w(x: f32) -> f64` (and a `Wide` type
+  if your negative control switches it to f32).
+- A module compiled alone by a difftest (a crate root of its own, like `khosani_lab/difftest_root.rs`) must include
+  `glue.rs` first: `#[macro_use] #[path = "../glue.rs"] pub mod glue;`.
+
+**C++ side** (`src/decomp/modern/rust_<module>.cpp`): include `engine/rust/rust_glue.h` after the game headers.
+- `RG_COUNTERS(F_COUNT); RG_MODULE(M, "<module>", F_COUNT, fn_names, rs_<module>_counters, fn_checked);`
+  (`fn_checked`: 1 = compared, 0 = trace-only; NULL if all are compared).
+- The report: an `rg_report_fmt` (use `{ 6, false, true, NULL, NULL, NULL, NULL, RG_NC_PER_SIDE, true, NULL, NULL,
+  false }` for a new module: six functions per line, `(c)/(t)` tags, trace-only functions left out of the check
+  build's Rust NOT CALLED line) and `rg_report` from the frame hook, timed by `rg_tick` (1 = first frame: log the
+  banner; 2 = every 5 s). The lines are `rust <module>: ...`, with `NOT CALLED` and `differs` as the lead's tools
+  expect.
+- One comparison (Rust first): `RG_NESTED(&M, F, cpp_body(...))` (the depth guard), then `rg_begin`, the snapshot
+  (`rg_snap_clear`, `rg_snap_add` / `RG_SNAP_VAR` for every byte the function can write, `rg_snap_rand` when it draws
+  random numbers), `rg_snap_save`, the Rust, `rg_snap_mid` (count the C++ call), the C++, `rg_ck_i` / `rg_ck_f` /
+  `rg_ck_p` on the results, `rg_snap_compare`, and `if (rg_end(&c)) rg_log_diff(&c, "compared calls):%s", c.why);`.
+  A trace-only function: `RG_TRACE_ONLY(&M, F, cpp_body(...));`. C++ first (when the C++ side must touch the real
+  world first, as khosani_lab's spline pool): the same calls with the sides swapped and `rg_snap_compare(..., false)`.
+- Make a function compared only if the snapshot covers everything it writes, through every callee (read them); the
+  rand state counts (`rg_snap_rand`: the 64-bit build's `repro_rand_get` / `repro_rand_set`, modern/repro_rand.h).
+  If a callee writes something you cannot list (a pool, a sound, a spawn), leave it trace-only and say why.
+- A difftest that links your glue and uses the rand accessor but not repro.cpp: `#define REPRO_RAND_STANDIN` and
+  `#include "modern/repro_rand.h"` in one of its files.
+
+**C++ member functions** (the window device): the unit's definitions of the ported members become members of a class
+derived from the public one with no data of its own, so the public header is not touched. In the module header:
+`struct ai_state_xx_cpp : ai_state { int cpp_foo(); };`. In the unit, around each ported member:
+`#ifdef RUST_XX` / `#define foo cpp_foo` / `#define ai_state ai_state_xx_cpp` / `#endif`, the unchanged definition,
+then `#undef`s (put the `#ifdef` above the `// 0xADDR` comment line, or the sweep loses the function). The glue calls
+the reference as `RG_CPP_REF(ai_state_xx_cpp, this)->cpp_foo()`. Free functions: only `#define foo cpp_foo`.
+
+**Minimal example** (one free function `int xx_pick(Character *c)` that writes `xx_state` and draws `frand()`):
+
+```cpp
+// modern/rust_xx.cpp
+#ifdef RUST_XX
+#include "engine/rust/xx_rust.h"          // cpp_xx_pick, rs_xx_pick, rs_xx_counters, RS_XX_COUNT
+#include "engine/rust/rust_glue.h"
+static const char *const fn_names[RS_XX_COUNT] = { "xx_pick" };
+static const unsigned char fn_checked[RS_XX_COUNT] = { 1 };
+RG_COUNTERS(RS_XX_COUNT);
+RG_MODULE(M, "xx", RS_XX_COUNT, fn_names, rs_xx_counters, fn_checked);
+static const rg_report_fmt fmt = { 6, false, true, NULL, NULL, NULL, NULL, RG_NC_PER_SIDE, true, NULL, NULL, false };
+#ifdef RUST_XX_CHECK
+static const bool check = true;
+#else
+static const bool check = false;
+#endif
+static void report_at_exit() { rg_report(&M, &fmt, check, "at exit", NULL); }
+void rust_xx_frame()
+{
+    static rg_ticker t;
+    int r = rg_tick(&t, report_at_exit);
+    if (r == 1) exp_log("rust xx: %s", check ? "check mode (--rust-check)" : "--rust");
+    if (r == 2) rg_report(&M, &fmt, check, "5 s", NULL);
+}
+#ifndef RUST_XX_CHECK
+int xx_pick(Character *c) { return rs_xx_pick(c); }
+#else
+static rg_snapshot snap;
+int xx_pick(Character *c)
+{
+    RG_NESTED(&M, 0, cpp_xx_pick(c));
+    rg_check k;
+    rg_begin(&k, &M, 0);
+    rg_snap_clear(&snap);
+    RG_SNAP_VAR(&snap, xx_state);
+    rg_snap_rand(&snap);
+    rg_snap_save(&snap);
+    int r = rs_xx_pick(c);
+    rg_snap_mid(&snap);
+    M.cpp[0]++;
+    int v = cpp_xx_pick(c);
+    rg_ck_i(&k, "result", r, v);
+    rg_snap_compare(&snap, &k, true);
+    if (rg_end(&k))
+        rg_log_diff(&k, "compared calls):%s", k.why);
+    return v;
+}
+#endif
+#endif
+```
+
+```rust
+// src/rust/pathfinding/src/xx.rs
+use crate::glue::cvtt;
+pub const C_PICK: usize = 0;
+pub const C_COUNT: usize = 1;
+rs_counters!(rs_xx_counters, XxCounters, C_COUNT);
+extern "C" { static mut xx_state: i32; fn rs_cb_xx_frand() -> f32; }
+#[no_mangle]
+pub unsafe extern "C" fn rs_xx_pick(_c: *mut u8) -> i32 {
+    count(C_PICK);
+    xx_state = cvtt(rs_cb_xx_frand() as f64 * 10.0);
+    xx_state
+}
+```

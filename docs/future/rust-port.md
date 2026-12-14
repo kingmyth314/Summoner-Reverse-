@@ -664,6 +664,11 @@ those functions has its own caught mutant now.
   a single device would be easier to maintain (Inferred).
 - **The CRT's rand state cannot be read** with the UCRT, so each module solved check mode for random draws its own way
   (combat: the C++ runs first and records its draws, the Rust replays them). A shared accessor would help.
+- **Done after the round (2026-12-13):** one shared version of each device (`engine/rust/rust_glue.h`, the Rust
+  module `glue.rs`) and a rand accessor (`modern/repro_rand.h`), the round-1 modules moved onto them with the log lines
+  unchanged, and six functions that draw random numbers now compared in check mode (five of ghost_rider's and
+  `matrix::set_random`). Notes: `src/rust/notes/helpers.md`;
+  the brief for the next round: `src/rust/notes/README.md`, "Shared helpers".
 
 ### What the round says about the speed (Inferred)
 

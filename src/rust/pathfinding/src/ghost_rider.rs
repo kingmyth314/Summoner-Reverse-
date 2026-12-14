@@ -31,15 +31,9 @@
 
 /// The arithmetic of the unit that is worth a host test (the f64 evaluation spots listed above).
 pub mod maths {
-    /// x86 cvttsd2si: truncation, i32::MIN when out of range or NaN (Rust's `as` saturates instead).
-    #[inline]
-    pub fn cvtt(x: f64) -> i32 {
-        if x.is_nan() || x >= 2147483648.0 || x <= -2147483649.0 {
-            i32::MIN
-        } else {
-            x as i32
-        }
-    }
+    /// x86 cvttsd2si: truncation, i32::MIN when out of range or NaN (Rust's `as` saturates instead). The shared
+    /// helper (glue.rs) since 2026-12-13.
+    pub use crate::glue::cvtt;
     /// ghost_timer_set_random / ghost_timer2_set_random: `min + (int)(frand() * (max - min))` (the product in f64).
     #[inline]
     pub fn random_timeout(min_ms: i32, max_ms: i32, frand: f32) -> i32 {
@@ -469,17 +463,8 @@ mod game {
     pub const C_MINIONS_DEACTIVATE: usize = 38;
     pub const C_COUNT: usize = 39;
 
-    /// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
-    #[repr(C, align(16))]
-    pub struct GrCounters(pub [u64; C_COUNT]);
-    #[no_mangle]
-    pub static mut rs_ghost_rider_counters: GrCounters = GrCounters([0; C_COUNT]);
-
-    #[inline(always)]
-    unsafe fn count(i: usize) {
-        let p = addr_of_mut!(rs_ghost_rider_counters) as *mut u64;
-        *p.add(i) += 1;
-    }
+    // 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
+    rs_counters!(rs_ghost_rider_counters, GrCounters, C_COUNT);
 
     // ---- The console commands ------------------------------------------------------------------------------------
 

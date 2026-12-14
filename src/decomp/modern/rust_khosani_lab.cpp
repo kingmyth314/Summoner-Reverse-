@@ -46,6 +46,7 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/script_internal.h"
 #include "engine/rust/khosani_lab_rust.h"
+#include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
 
 // The unit's globals the glue touches (game/level_script_khosani_lab.cpp; no header, D1400).
@@ -67,7 +68,8 @@ static const char *const fn_names[RS_KL_FUNCTIONS] = {
     "build_grid", "set_flippers", "room7_doors",
 };
 enum { K_CLEAR_PATHS = 2, K_IDLE_PATH = 17, K_INIT = 18, K_FRAME = 20, K_LEAVE = 37, K_USE = 38, K_BUILD_GRID = 42 };
-static unsigned long long cpp_calls[RS_KL_FUNCTIONS], fn_checks[RS_KL_FUNCTIONS], fn_diffs[RS_KL_FUNCTIONS];
+RG_COUNTERS(RS_KL_FUNCTIONS);
+RG_MODULE(M, "khosani_lab", RS_KL_FUNCTIONS, fn_names, rs_khosani_lab_counters, NULL);
 
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
@@ -81,7 +83,6 @@ struct kl_rec_t {
 };
 static kl_rec_t rec_cpp, rec_rs;
 static bool rec_cpp_on, replay_on;
-static int kl_depth;
 static void rec_create(kl_rec_t *r, const avoid_spline_def *def, int id)
 {
     if (r->creates < KL_REC_MAX) {
@@ -246,12 +247,12 @@ static void diff_field(char *txt, size_t cap, int *n, const char *what, const vo
 
 static void check_entry(int k, void (*cpp)(), void (*rs)())
 {
-    if (kl_depth) {   // a call made while a comparison runs: the C++ alone
-        cpp_calls[k]++;
+    if (rg_nested(&M, k)) {   // a call made while a comparison runs: the C++ alone
         cpp();
         return;
     }
-    kl_depth++;
+    rg_check chk;
+    rg_begin(&chk, &M, k);
     kl_state s0, s_cpp, s_rs;
     state_save(&s0);
     memset(&rec_cpp, 0, sizeof rec_cpp);
@@ -270,8 +271,6 @@ static void check_entry(int k, void (*cpp)(), void (*rs)())
     state_save(&s_rs);
     // 3. compare, then keep the C++ state
     state_load(&s_cpp);
-    kl_depth--;
-    fn_checks[k]++;
     char txt[512];
     int n = 0;
     diff_field(txt, sizeof txt, &n, "grid", s_rs.grid, s_cpp.grid, sizeof s_rs.grid);
@@ -291,9 +290,10 @@ static void check_entry(int k, void (*cpp)(), void (*rs)())
         n += snprintf(txt + n, sizeof txt - n, " frees %d/%d", rec_rs.frees, rec_cpp.frees);
     else if (memcmp(rec_rs.freed, rec_cpp.freed, sizeof(int) * (rec_cpp.frees < KL_REC_MAX ? rec_cpp.frees : KL_REC_MAX)))
         n += snprintf(txt + n, sizeof txt - n, " freed ids");
-    if (n) {
-        fn_diffs[k]++;
-        if (fn_diffs[k] <= 10 || fn_diffs[k] % 1000 == 0) {
+    if (n)
+        rg_note(&chk, "%s", txt);
+    if (rg_end(&chk)) {   // the depth guard down; true when a difference is to be logged
+        {
             // the inputs: the open cells of the grid as the C++ left them (bit 0), row by row
             char cells[48];
             int m = 0;
@@ -302,8 +302,7 @@ static void check_entry(int k, void (*cpp)(), void (*rs)())
                     cells[m++] = (s_cpp.grid[x][y] & 1) ? '1' : '0';
                 cells[m++] = x < 7 ? '/' : 0;
             }
-            exp_log("rust khosani_lab: %s differs (#%llu of %llu compared calls):%s; open cells %s; S0 splines %d",
-                    fn_names[k], fn_diffs[k], fn_checks[k], txt, cells, s0.spline_count);
+            rg_log_diff(&chk, "compared calls):%s; open cells %s; S0 splines %d", txt, cells, s0.spline_count);
         }
     }
 }
@@ -324,78 +323,45 @@ extern "C" void rs_kl_check_totals(unsigned long long *checks, unsigned long lon
 
 #endif // RUST_KHOSANI_LAB_CHECK
 
-// ---- The counters' report (both modes) ------------------------------------------------------------------------------
+// ---- The counters' report (both modes; engine/rust/rust_glue.h) ------------------------------------------------------
 
 #ifdef FIXED_BUILD
-#include <windows.h>
+// NOT CALLED: no call on either side (in the check build the trace-only functions below the hooks never run in
+// Rust, and the C++ counts only the hooks and the three entries, so a hook that ran is not listed).
+static const rg_report_fmt report_fmt = { 8, false, false, "Rust calls/C++ entry calls/differences",
+                                          " (build_grid, idle_path, clear_paths)", NULL, "C++ entry calls", RG_NC_BOTH, false,
+                                          NULL, "; in the check build the Rust runs only under the three compared entries",
+                                          false };
 static void rust_khosani_lab_report(const char *when)
 {
-#ifdef RUST_KHOSANI_LAB_CHECK
-    const bool check = true;
-#else
-    const bool check = false;
-#endif
-    unsigned long long checks = 0, diffs = 0, rs = 0, cpp = 0;
-    for (int f = 0; f < RS_KL_FUNCTIONS; f++) {
-        checks += fn_checks[f];
-        diffs += fn_diffs[f];
-        rs += rs_khosani_lab_counters[f];
-        cpp += cpp_calls[f];
-    }
     const unsigned long long *ev = rs_khosani_lab_counters + RS_KL_FUNCTIONS;
-    if (check)
-        exp_log("rust khosani_lab: %s: %llu differences in %llu compared calls (build_grid, idle_path, clear_paths); %llu Rust "
-                "calls, %llu C++ entry calls; Rust side events: grid writes off the grid %llu, spline slots past 10 %llu",
-                when, diffs, checks, rs, cpp, ev[0], ev[1]);
-    else
-        exp_log("rust khosani_lab: %s: %llu Rust calls; events: grid writes off the grid %llu, spline slots past 10 %llu, "
-                "board reads off the board %llu, flipper names without a number %llu, $badplace missing %llu",
-                when, rs, ev[0], ev[1], ev[2], ev[3], ev[4]);
-    for (int f0 = 0; f0 < RS_KL_FUNCTIONS; f0 += 8) {
-        char line[768];
-        int n = 0;
-        for (int f = f0; f < RS_KL_FUNCTIONS && f < f0 + 8; f++)
-            n += check ? snprintf(line + n, sizeof line - n, " %s %llu/%llu/%llu", fn_names[f], rs_khosani_lab_counters[f],
-                                  cpp_calls[f], fn_diffs[f])
-                       : snprintf(line + n, sizeof line - n, " %s %llu", fn_names[f], rs_khosani_lab_counters[f]);
-        exp_log("rust khosani_lab: %s: per function (%s):%s", when, check ? "Rust calls/C++ entry calls/differences" : "Rust calls",
-                line);
-    }
-    // NOT CALLED: no call on either side (in the check build the trace-only functions below the hooks never run in
-    // Rust, and the C++ counts only the hooks and the three entries, so a hook that ran is not listed).
-    char line[1024];
-    int n = 0, k = 0;
-    for (int f = 0; f < RS_KL_FUNCTIONS; f++)
-        if (rs_khosani_lab_counters[f] == 0 && cpp_calls[f] == 0) {
-            n += snprintf(line + n, sizeof line - n, "%s%s", k ? ", " : " ", fn_names[f]);
-            k++;
-        }
-    if (k)
-        exp_log("rust khosani_lab: %s: NOT CALLED (%d functions%s):%s", when, k,
-                check ? "; in the check build the Rust runs only under the three compared entries" : "", line);
+    char extra[300];
+#ifdef RUST_KHOSANI_LAB_CHECK
+    snprintf(extra, sizeof extra, "; Rust side events: grid writes off the grid %llu, spline slots past 10 %llu", ev[0], ev[1]);
+    rg_report(&M, &report_fmt, true, when, extra);
+#else
+    snprintf(extra, sizeof extra, "; events: grid writes off the grid %llu, spline slots past 10 %llu, board reads off the "
+             "board %llu, flipper names without a number %llu, $badplace missing %llu", ev[0], ev[1], ev[2], ev[3], ev[4]);
+    rg_report(&M, &report_fmt, false, when, extra);
+#endif
 }
 static void rust_khosani_lab_atexit() { rust_khosani_lab_report("at exit"); }
 
 void rust_khosani_lab_frame()
 {
-    static DWORD last;
-    static bool started;
-    DWORD now = GetTickCount();
-    if (!started) {
-        started = true;
-        last = now;
-        atexit(rust_khosani_lab_atexit);
+    static rg_ticker tick;
+    switch (rg_tick(&tick, rust_khosani_lab_atexit)) {
+    case 1:
 #ifdef RUST_KHOSANI_LAB_CHECK
         exp_log("rust khosani_lab: check mode (--rust-check): the Khosani laboratory's puzzle entries (build_grid, idle_path, "
                 "clear_paths) run the C++ and the Rust and compare; the hooks (init, frame, leave, use) run the C++ only");
 #else
         exp_log("rust khosani_lab: --rust: the Khosani laboratory's level script (45 functions) runs in Rust");
 #endif
-        return;
-    }
-    if (now - last >= 5000) {
-        last = now;
+        break;
+    case 2:
         rust_khosani_lab_report("5 s");
+        break;
     }
 }
 #else

@@ -435,18 +435,9 @@ pub const F_GET_SPECIAL_SKILL: usize = 56;
 pub const F_SET_40: usize = 57;
 pub const F_COUNT: usize = 58;
 
-/// Rust calls per function (every call, the module's internal ones included).
-/// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
-#[repr(C, align(16))]
-pub struct CombatCounters(pub [u64; F_COUNT]);
-#[no_mangle]
-pub static mut rs_combat_counters: CombatCounters = CombatCounters([0; F_COUNT]);
-
-#[inline(always)]
-unsafe fn count(f: usize) {
-    let p = addr_of_mut!(rs_combat_counters) as *mut u64;
-    *p.add(f) += 1;
-}
+// Rust calls per function (every call, the module's internal ones included).
+// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
+rs_counters!(rs_combat_counters, CombatCounters, F_COUNT);
 
 /// The crate feature naive_f32 (an experiment only, tools/rust-combat-difftest.mjs --features naive_f32): five of the
 /// unit's float expressions in plain f32 (the "obvious" port), to show that the differential test catches the drift.

@@ -42,6 +42,10 @@ void exp_log(const char *fmt, ...)
 int exp_ini_int(const char *, const char *, int def) { return def; }
 unsigned long long rust_matrix_differences();
 // (The vector unit's random_direction draws through frand / frand_range, which the floatmath unit defines.)
+// rand / srand and the rand-state accessor the check-mode glue uses for set_random (2026-12-13): the game's
+// algorithm (modern/repro.cpp), defined here because the test does not link repro.cpp.
+#define REPRO_RAND_STANDIN
+#include "modern/repro_rand.h"
 
 // ---- Random inputs ----------------------------------------------------------------------------------------------
 
@@ -388,6 +392,7 @@ int main(int argc, char **argv)
 {
     long n = argc > 1 ? atol(argv[1]) : 2000;
     unsigned long long wrong = 0;
+    long rand_checks = 0;
     for (long i = 0; i < n; i++) {
         matrix m0, m1, a, b;
         matrix43 q0, q1, qa, qb;
@@ -409,10 +414,21 @@ int main(int argc, char **argv)
         { qa = q0; qb = q0; qa.set_product_4x4(q1, qa); ref(&qb)->set_product_4x4(*ref(&q1), *ref(&qb)); same("set_product_4x4 aliased", M12(qa), M12(qb), 12); }
         { matrix43 r = matrix43_interpolate(q0, q1, t), k = cpp_matrix43_interpolate(q0, q1, t); same("interpolate", M12(r), M12(k), 12); }
         { qa = q0; qb = q0; matrix43_set_interpolated(&qa, u0, u1, v0, v1, t); cpp_matrix43_set_interpolated(&qb, u0, u1, v0, v1, t); same("set_interpolated", M12(qa), M12(qb), 12); }
-        { a = m0; b = m0; srand(5); a.set_random(); srand(5); ref(&b)->set_random(); same("set_random", M9(a), M9(b), 9); }
+        {
+            // the wrapper runs both sides; afterwards the rand state and call count must be what the C++ alone leaves
+            repro_rand_state ra, rb, r0;
+            a = m0; b = m0;
+            srand(5); repro_rand_get(&r0); a.set_random(); repro_rand_get(&ra);
+            srand(5); ref(&b)->set_random(); repro_rand_get(&rb);
+            same("set_random", M9(a), M9(b), 9);
+            same_i("set_random rand state", ra.holdrand, rb.holdrand);
+            same_i("set_random rand draws", ra.calls - r0.calls, rb.calls - ra.calls);
+            rand_checks++;
+        }
         if (cur_bad) wrong++;
     }
     unsigned long long d = rust_matrix_differences();
+    printf("set_random through the wrapper: rand state and draw count compared with the C++ alone in %ld calls (a mismatch counts as a wrong round)\n", rand_checks);
     printf("check wrapper: %ld rounds; %llu rounds where a public name did not return the C++ result; the wrapper logged %llu differences\n", n, wrong, d);
     return wrong ? 1 : 0;
 }

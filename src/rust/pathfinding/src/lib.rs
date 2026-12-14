@@ -14,6 +14,10 @@
 
 #![cfg_attr(not(test), no_std)]
 
+// The shared helpers of every module (2026-12-13): the aligned counters (rs_counters!) and the rounding helpers.
+// First, so its macro is visible in the modules below.
+#[macro_use]
+pub mod glue;
 pub mod pfgeom;
 #[cfg(feature = "search")]
 pub mod search;

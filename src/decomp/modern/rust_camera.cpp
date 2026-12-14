@@ -62,6 +62,7 @@
 #include "summoner/unnamed_input_0x4343a0.h"
 #include "vsdk/os/key.h"
 #include "vsdk/os/mouse.h"
+#include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
 
 enum {
@@ -94,7 +95,6 @@ vector3 rs_camera_last_target_pos;
 // ---- Check-mode flags read by the shims -----------------------------------------------------------------------------
 
 #ifdef RUST_CAMERA_CHECK
-static int cam_depth;               // > 0 while an outermost comparison runs
 static int cam_side_rust;           // 1 while the Rust side of a comparison runs
 static int cam_sample_noop;         // 1: the Rust side's shot sampling is skipped (C++-first order)
 static int cam_free_look_suppressed; // the Rust side reached the free-look input in this comparison
@@ -185,80 +185,45 @@ void rs_cb_camera_free_sequence(camera *c)
 }
 }
 
-// ---- Counters and the report ----------------------------------------------------------------------------------------
+// ---- Counters and the report (engine/rust/rust_glue.h) --------------------------------------------------------------
 
-static unsigned long long cpp_calls[F_COUNT], fn_checks[F_COUNT], fn_diffs[F_COUNT], fn_trace[F_COUNT];
+RG_COUNTERS(F_COUNT);
+RG_MODULE(M, "camera", F_COUNT, fn_names, rs_camera_counters, NULL);
+static unsigned long long fn_trace[F_COUNT];
 static unsigned long long cam_masked, cam_cpp_first;
 
+#ifdef FIXED_BUILD
+static const rg_report_fmt report_fmt = { 6, false, false, NULL, NULL, " (nested included)", NULL, RG_NC_PER_SIDE, false, NULL, NULL, false };
 static void rust_camera_report(const char *when)
 {
-#ifdef FIXED_BUILD
 #ifdef RUST_CAMERA_CHECK
-    const bool check = true;
-#else
-    const bool check = false;
-#endif
-    unsigned long long checks = 0, diffs = 0, rs = 0, cpp = 0, trace = 0;
-    for (int f = 0; f < F_COUNT; f++) {
-        checks += fn_checks[f];
-        diffs += fn_diffs[f];
-        rs += rs_camera_counters[f];
-        cpp += cpp_calls[f];
+    unsigned long long trace = 0;
+    for (int f = 0; f < F_COUNT; f++)
         trace += fn_trace[f];
-    }
-    if (check)
-        exp_log("rust camera: %s: %llu differences in %llu compared calls; %llu Rust calls (nested included), %llu C++ calls; "
-                "trace-only (C++ alone) %llu; C++-first order (shot sampled) %llu; free-look masked %llu",
-                when, diffs, checks, rs, cpp, trace, cam_cpp_first, cam_masked);
-    else
-        exp_log("rust camera: %s: %llu Rust calls (nested included)", when, rs);
-    for (int f0 = 0; f0 < F_COUNT; f0 += 6) {
-        char line[768];
-        int n = 0;
-        for (int f = f0; f < F_COUNT && f < f0 + 6; f++)
-            n += check ? snprintf(line + n, sizeof line - n, " %s %llu/%llu/%llu", fn_names[f], rs_camera_counters[f],
-                                  cpp_calls[f], fn_diffs[f])
-                       : snprintf(line + n, sizeof line - n, " %s %llu", fn_names[f], rs_camera_counters[f]);
-        exp_log("rust camera: %s: per function (%s):%s", when, check ? "Rust calls/C++ calls/differences" : "Rust calls", line);
-    }
-    for (int side = 0; side < (check ? 2 : 1); side++) {
-        char line[1024];
-        int n = 0, k = 0;
-        for (int f = 0; f < F_COUNT; f++)
-            if ((side ? cpp_calls[f] : rs_camera_counters[f]) == 0) {
-                n += snprintf(line + n, sizeof line - n, "%s%s", k ? ", " : " ", fn_names[f]);
-                k++;
-            }
-        if (k)
-            exp_log("rust camera: %s: NOT CALLED (%s side, %d functions):%s", when, side ? "C++" : "Rust", k, line);
-    }
+    char extra[160];
+    snprintf(extra, sizeof extra, "; trace-only (C++ alone) %llu; C++-first order (shot sampled) %llu; free-look masked %llu",
+             trace, cam_cpp_first, cam_masked);
+    rg_report(&M, &report_fmt, true, when, extra);
 #else
-    (void)when;
+    rg_report(&M, &report_fmt, false, when, NULL);
 #endif
 }
 
-#ifdef FIXED_BUILD
-#include <windows.h>
 static void rust_camera_atexit() { rust_camera_report("at exit"); }
 void rust_camera_frame()
 {
-    static DWORD last;
-    static bool started;
-    DWORD now = GetTickCount();
-    if (!started) {
-        started = true;
-        last = now;
-        atexit(rust_camera_atexit);
+    static rg_ticker tick;
+    switch (rg_tick(&tick, rust_camera_atexit)) {
+    case 1:
 #ifdef RUST_CAMERA_CHECK
         exp_log("rust camera: check mode (--rust-check): every outermost call of the camera unit's 41 ported functions runs the Rust and the C++, the C++ result is used");
 #else
         exp_log("rust camera: --rust: the camera unit's 41 ported functions run in Rust");
 #endif
-        return;
-    }
-    if (now - last >= 5000) {
-        last = now;
+        break;
+    case 2:
         rust_camera_report("5 s");
+        break;
     }
 }
 #else
@@ -424,23 +389,10 @@ static const char *cam_field_name(size_t off)
     return n;
 }
 
-static unsigned long fn_logged[F_COUNT];
 static cam_snap snap_s0, snap_rs, snap_cpp;
 
-static void cam_log_diff(int f, const char *what, size_t off, const unsigned char *rs, const unsigned char *cpp)
-{
-    unsigned long k = ++fn_logged[f];
-    if (k > 10 && k % 1000)
-        return;
-    unsigned int x, y;
-    memcpy(&x, rs + off, 4);
-    memcpy(&y, cpp + off, 4);
-    exp_log("rust camera: %s differs (#%llu of %llu calls): %s +0x%zx: Rust %08x, C++ %08x", fn_names[f], fn_diffs[f],
-            fn_checks[f], what, off, x, y);
-}
-
 // Compares the two runs; returns true when they differ (and logs the first difference).
-static bool cam_compare(int f, const unsigned char *out_rs, const unsigned char *out_cpp, size_t out_n, bool mask_view)
+static bool cam_compare(rg_check *c, const unsigned char *out_rs, const unsigned char *out_cpp, size_t out_n, bool mask_view)
 {
     const cam_snap *a = &snap_rs, *b = &snap_cpp;
     long o;
@@ -467,10 +419,17 @@ static bool cam_compare(int f, const unsigned char *out_rs, const unsigned char 
                 pa = a->seq_b[i]; pb = b->seq_b[i]; off = (size_t)o;
             }
     }
-    if (!pa)
+    if (!pa) {
+        rg_end(c);
         return false;
-    fn_diffs[f]++;
-    cam_log_diff(f, what, off, pa, pb);
+    }
+    rg_note(c, " %s", what);
+    if (rg_end(c)) {
+        unsigned int x, y;
+        memcpy(&x, pa + off, 4);
+        memcpy(&y, pb + off, 4);
+        rg_log_diff(c, "calls): %s +0x%zx: Rust %08x, C++ %08x", what, off, x, y);
+    }
     return true;
 }
 
@@ -480,8 +439,7 @@ template <class RS, class CPP>
 static void cam_run(int f, camera *c, cutscene_camera_sequence *seq_arg, size_t out_n, RS rs, CPP cpp)
 {
     unsigned char out_rs[OUT_MAX], out_cpp[OUT_MAX];
-    if (cam_depth) {
-        cpp_calls[f]++;
+    if (rg_nested(&M, f)) {
         cpp(out_cpp);
         return;
     }
@@ -500,7 +458,8 @@ static void cam_run(int f, camera *c, cutscene_camera_sequence *seq_arg, size_t 
         cpp(out_cpp);
         return;
     }
-    cam_depth++;
+    static rg_check chk;   // static: one outermost comparison at a time (the depth guard); keeps cam_run's frame as before (see helpers.md)
+    rg_begin(&chk, &M, f);   // the depth guard up; the call counted as compared
     cam_free_look_suppressed = 0;
     memset(out_rs, 0, sizeof out_rs);
     memset(out_cpp, 0, sizeof out_cpp);
@@ -539,12 +498,10 @@ static void cam_run(int f, camera *c, cutscene_camera_sequence *seq_arg, size_t 
         snap_save(&snap_rs, &snap_s0, true, true);
         snap_load(&snap_cpp);
     }
-    fn_checks[f]++;
     bool mask = cam_free_look_suppressed != 0;
     if (mask)
         cam_masked++;
-    cam_compare(f, out_rs, out_cpp, out_n, mask);
-    cam_depth--;
+    cam_compare(&chk, out_rs, out_cpp, out_n, mask);   // the depth guard down
 }
 
 #define CAM_VOID(F, C, SEQ, RS, CPP) cam_run(F, C, SEQ, 0, [&](unsigned char *) { RS; }, [&](unsigned char *) { CPP; })

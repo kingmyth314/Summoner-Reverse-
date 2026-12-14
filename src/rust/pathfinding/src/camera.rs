@@ -302,20 +302,9 @@ pub const F_CYCLE_MODE: usize = 39;
 pub const F_SET_SEQUENCE_TRANSFORM: usize = 40;
 pub const F_COUNT: usize = 41;
 
-/// Invocations per ported function (nested calls included), in the order above; read by the glue's report.
-/// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
-#[repr(C, align(16))]
-pub struct CamCounters(pub [u64; F_COUNT]);
-#[no_mangle]
-pub static mut rs_camera_counters: CamCounters = CamCounters([0; F_COUNT]);
-
-#[inline(always)]
-fn count(f: usize) {
-    unsafe {
-        let p = addr_of_mut!(rs_camera_counters) as *mut u64;
-        *p.add(f) += 1;
-    }
-}
+// Invocations per ported function (nested calls included), in the order above; read by the glue's report.
+// 16-byte aligned: clang assumes an extern array of 16 bytes or more is, and sums it with movdqa (a crash on 2026-12-13).
+rs_counters!(safe rs_camera_counters, CamCounters, F_COUNT);
 
 // ---- Arithmetic helpers -------------------------------------------------------------------------------------------
 
@@ -343,10 +332,7 @@ fn cam_min(a: f32, b: f32) -> f32 {
     }
 }
 
-#[inline(always)]
-fn fabsf(x: f32) -> f32 {
-    f32::from_bits(x.to_bits() & 0x7fff_ffff)
-}
+use crate::glue::fabsf;
 
 /// vector3 operator- / operator+ / operator*(float): one rounding per component (the vector3(float, float, float)
 /// constructor), so plain f32 operations.
