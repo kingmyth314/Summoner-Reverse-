@@ -1038,7 +1038,9 @@ float ai_choose_attack_slot(Character *attacker, Character *target)
     sign = second - best > 0 ? 1 : -1;
     target->ai.attack_slot_direction(&sd, best);
     s = (float)fabs(sd.z * d.x - sd.x * d.z);
-    r = (float)asin(s) * 0.7957747f * sign + best;
+    // D27200: sign written first so 8966 multiplies by 0.7957747 before the fimul by sign, as 0x4b6be4 does;
+    // the other order rounds asin's 64-bit result to 53 bits first (fimul obeys the precision control).
+    r = sign * ((float)asin(s) * 0.7957747f) + best;
     if (r < 0.0f)
         r += 5.0f;
     return r;
