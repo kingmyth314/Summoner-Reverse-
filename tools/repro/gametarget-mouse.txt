@@ -1,0 +1,59 @@
+# testsaves/playthrough/pt-01-masad-after-barbarian.sav (Masad), 2026-12-13, for the Rust round-2 port of the world
+# mouse unit (game/gametarget.cpp; src/rust/notes/gametarget.md). WRITTEN WITHOUT A RUN (the module agent may not run
+# the game): the lead checks it is identical twice on the plain build before using it. Aims at the unit's functions
+# the 12 earlier scenarios never reach (reach.md, 2026-12-13): the pick filter (callt world_pick_set_skill_filter 0x26
+# / world_pick_clear_filter), the interact key on a gold pile (goldpile, key X: hud_interact_nearest sets
+# world_interact_kind, then object_use_container, the gold pickup), a right click (chain_attack_select's chain slot
+# path; world_mouse_frame's right-click branch), a held left click (world_pick_under_mouse: the walk and the camera
+# turn), the three target modes by poking hud_target_mode (0x58bdb8: 1 ground point, 0 character, 2 lock picking;
+# world_mouse_hover_target's cases and world_pick_ground_point with and without the check), each left by a right click
+# (hud_target_mode back to -1) without a left click (no cast), and last a talk (talkto Nath: player_talk_to, the
+# conversation stays open to the end of the run). Harness shortcuts throughout: an equivalence test, not a claim about
+# the game. 2,400 frames = 40 s.
+atframe 300
+callt 43a370 0x26
+atframe 310
+callt 43a390 0
+atframe 330
+goldpile 25
+atframe 360
+key X
+atframe 420
+click right 400 300
+atframe 520
+click left 420 240 120
+atframe 700
+click left 380 260 90
+atframe 900
+poke 58bdb8 01
+poke 58bdb9 00
+poke 58bdba 00
+poke 58bdbb 00
+move 400 250
+atframe 960
+move 430 270
+atframe 1020
+click right 430 270
+atframe 1100
+poke 58bdb8 00
+poke 58bdb9 00
+poke 58bdba 00
+poke 58bdbb 00
+move 410 240
+atframe 1160
+move 350 280
+atframe 1220
+click right 350 280
+atframe 1300
+poke 58bdb8 02
+poke 58bdb9 00
+poke 58bdba 00
+poke 58bdbb 00
+move 400 250
+atframe 1360
+click right 400 250
+atframe 1500
+click right 300 200
+atframe 1700
+talkto Nath
+atframe 2400
