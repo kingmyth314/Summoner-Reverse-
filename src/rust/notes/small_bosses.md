@@ -22,7 +22,9 @@ units, the difftest (`tools/rust-small_bosses-difftest.mjs`, `src/rust/pathfindi
 | First build of the Rust (cargo, the game library) | 16:54 |
 | `--rust` links (unresolved 0; multiply defined 0) | 16:59 |
 | Difftest 0 differences, mutants run | 17:04-17:07 |
-| End (builds, sweep, notes, commit) | see the last commit |
+| `--rust-check`, plain x64, `--config fixed` linked | 17:28 (queued behind the lock from 17:08) |
+| Strict sweep of the three units | 17:50 (19 min waiting for the lock) |
+| End (notes, commit) | 17:52 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -163,10 +165,14 @@ cannot be caught and is not in the list.
 
 | Check | Result |
 |---|---|
-| `cargo test --release` (src/rust/pathfinding) | see "Final checks" below |
+| `cargo test --release` (src/rust/pathfinding) | 61 passed (4 new: the timer product, the leap tint and alpha, the quotients, the Giant Salamanka's score / distance / cone / dot; each width test fails if its expression were evaluated in f32) |
 | `node tools/rust-small_bosses-difftest.mjs --cases 100000` | 0 differences (all 51 functions, about 1,950 cases each) |
 | `node tools/rust-small_bosses-difftest.mjs --mutate all` | 61 of 61 caught (the first run had 62 with the filter width mutant, the only one not caught; removed, see above) |
 | `link-build --config experimental --compiler clang --arch x64 --rust` | unresolved 0; multiply defined 0 (16:59, 2 min 11 s with the lock) |
+| the same with `--rust-check` | unresolved 0; multiply defined 0 |
+| the same plain (no Rust) | unresolved 0; multiply defined 0 |
+| `--config fixed` (VC6) | unresolved 0; multiply defined 0 |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "unnamed_[gm][iu][ar][no][td]" --check src/decomp/vc6-matches.txt` (the three units; the lock's shell splits a `|` in the regex) | 45 match, 0 differ; 45 matched before, 45 now, 0 lost |
 
 Two harness traps found on the way (the test's, not the port's): `args a = a0` called `matrix`'s out-of-line copy
 constructor, a stub in the test (fixed with memcpy); and five live threat records plus a party entity made the C++
