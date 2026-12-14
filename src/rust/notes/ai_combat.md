@@ -159,3 +159,16 @@ covers the caller's `count` records).
 | `cargo test --release` (src/rust/pathfinding) | 61 passed (4 new: mid slots, claim ms, recovery scale, spell score) |
 | `node tools/rust-ai_combat-difftest.mjs --cases 280000` | 0 differences, 10,000 calls of each of the 28 functions |
 | `node tools/rust-ai_combat-difftest.mjs --mutate all` (20,000 cases each) | 28 of 28 caught (1 to 715 differences in about 714 calls of the mutated function); mode_combat_frame's first mutant (the AIS_22 2.5 s test) was not caught, replaced by `priority = 0` (caught, 8 in 3,571 at 100,000 cases) |
+| `link-build --config experimental --compiler clang --arch x64`: `--rust`, `--rust-check`, plain; `--config fixed` (VC6) | each: 259 units, unresolved 0, multiply defined 0 (the first `--rust` failed: `rs_combat_ranged_attack` already exported by the round-1 combat module; every export of this module is now `rs_ac_<name>`) |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_ai_combat --check src/decomp/vc6-matches.txt` | 24 matched, 0 lost (the same 4 differ) |
+
+Times: first build of the Rust 17:00; port, difftest, mutants done 17:12; lock builds 17:31-17:37 (waited about 22 min
+for a slot); end 17:38.
+
+## What the lead must run
+
+1. The existing scenarios plain vs `--rust` and vs `--rust-check` (22 of 28 functions reached, reach.md); the
+   `rust ai_combat:` lines give the counts and the events "attack point -1" and "healer list overrun".
+2. Step 4's dual calls (above), two runs.
+3. Shared-file request: list `tools/rust-ai_combat-difftest.mjs` in docs/tools.md. For the next round: prefix every
+   module's Rust exports (`rs_<module>_` or similar); bare `rs_<name>` clashed across modules here.
