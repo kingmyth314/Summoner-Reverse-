@@ -1,0 +1,35 @@
+# testsaves/18-murod.sav (the Jade Temple), 2026-12-14, round 3 of the Rust port: small_bosses-murod.txt's walk into
+# the intro (frames 242-4,583 in game_flags 0x20) and its first attack click, then the bosses' stages through npchp /
+# npckill (a harness shortcut: HP through character_add_hp, as phoenix-stages.txt): Murod to 60 % at 5,700 and 25 % at
+# 6,600, killed at 7,500 (a cutscene follows, frames 7,501-8,302, then Murod Oni fights), Murod Oni to 50 % at 8,400,
+# killed at 10,200 (the closing cutscene starts the frame after). An equivalence test, not the game's balance.
+# 10,800 frames = 180 s.
+atframe 150
+click 480 330 2
+click 480 330 2
+waitframes 90
+click 480 330 2
+click 480 330 2
+waitframes 90
+click 480 330 2
+click 480 330 2
+atframe 5160
+click 545 300 2
+click 545 300 2
+atframe 5700
+npchp 0.6 Murod
+atframe 6600
+party
+npchp 0.25 Murod
+atframe 7500
+npckill Murod
+atframe 8400
+npcdead Murod
+party
+npchp 0.5 Murod Oni
+atframe 9300
+party
+atframe 10200
+npckill Murod Oni
+atframe 10800
+npcdead Murod Oni

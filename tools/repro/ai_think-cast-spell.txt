@@ -1,0 +1,84 @@
+# testsaves/04-undead-rider.sav (night forest; the intro plays on loading, frames 2-723, then the fight runs by itself)
+# Targets: ai.cpp ai_state::add_cast_spell and ai_think goal_do_cast_spell (round 2's never-run function), reached
+# through character_cast_spell (0x42af30), the function the spell panel and the spell hot buttons call. Kind: calli of
+# the caller a player's action reaches (cdecl (spell, NULL): NULL means cur_character, Joseph). Round-3 writer,
+# 2026-12-14, WRITTEN WITHOUT A RUN. character_cast_spell adds the cast goal (priority 999999) only for a spell with
+# neither SPELL_TARGET_CHARACTER (2) nor SPELL_TARGET_LOCATION (4); those flags are in spells.tbl and not in the
+# repository, so several likely untargeted spells are tried 150 frames apart: light 14, burning hands 27, bless 19,
+# protect 21, faith 22, empower 16, inferno 30 (Inferred: self or party spells). A targeted one only sets
+# hud_target_mode, which the poke (0x58bdb8, as gametarget-mouse.txt) puts back to -1 before the next call, so no
+# cast waits for a click. The call also needs the cast move, the school skill (max_skills, #ini line), the AP and no
+# cooldown: which calls cast is Unknown until the log's rust ai_think / ai counters show it. An equivalence test,
+# not a claim about the game. 3,600 frames = 60 s.
+#ini ConsoleKeys Numpad7=max_skills
+atframe 900
+postkey Numpad7
+atframe 1000
+party
+calli 42af30 14 0
+atframe 1010
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1150
+calli 42af30 27 0
+atframe 1160
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1300
+calli 42af30 19 0
+atframe 1310
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1450
+calli 42af30 21 0
+atframe 1460
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1600
+calli 42af30 22 0
+atframe 1610
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1750
+calli 42af30 16 0
+atframe 1760
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1900
+calli 42af30 30 0
+atframe 1910
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 2400
+party
+atframe 2700
+calli 42af30 14 0
+atframe 2710
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 3000
+calli 42af30 19 0
+atframe 3010
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 3500
+party
+atframe 3600

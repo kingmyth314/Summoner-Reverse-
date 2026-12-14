@@ -1,0 +1,31 @@
+# testsaves/09-phoenix-rider.sav (hills; the intro plays on loading, frames 2-602, and a cutscene 1,408-1,960)
+# Targets: phoenix_set_dive_point (phoenix, round 2).
+# Kind: harness teleports (npcgoto) + agent summon, then the boss AI.
+# Target: ai_state::phoenix_set_dive_point (round 2's one never-run phoenix function). In stage 1 (mounted, the start of
+# the fight) phoenix_choose_attack sets PHOENIX_F_REPOSITION when timer d4 has run out and two or more attack him (or 5 %
+# of the time), the next choice turns it into PHOENIX_F_DIVE, and the one after calls phoenix_set_dive_point. Kind:
+# harness teleports (npcgoto) and the agent's summon, then the fight's own AI. Round-3 writer, 2026-12-14, WRITTEN
+# WITHOUT A RUN. combat-phoenix (no input) and phoenix-console (stage 1 forced at 5,000 and 10,600) never reached it:
+# the party was not close enough to count as attackers (Inferred). Here all four are put 4 units from him every 600
+# frames and a golem (summon 38) joins; timer d4 is set to 0 when the fight is set up (unnamed_phoenix_0x497ac0.cpp: SetTimeout(0)), so it has run out at
+# once and the test is made at every stage-1 choice until it passes (then 50 s). No stage change: npchp is not used.
+# An equivalence test, not a claim about the game. 6,000 frames = 100 s.
+atframe 2100
+party
+npcgoto Phoenix Rider
+atframe 2160
+summon 38
+atframe 2700
+npcgoto Phoenix Rider
+atframe 3300
+npcgoto Phoenix Rider
+atframe 3900
+party
+npcgoto Phoenix Rider
+atframe 4500
+npcgoto Phoenix Rider
+atframe 5100
+npcgoto Phoenix Rider
+atframe 5700
+party
+atframe 6000

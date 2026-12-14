@@ -1,0 +1,19 @@
+# testsaves/04-undead-rider.sav (night forest; the intro plays on loading, frames 2-723, then the fight runs by itself)
+# Targets: ai.cpp ai_state::save, through savegame::write -> savegame::write_character -> Character::save_state
+# (living_entity.cpp: the AI block of every saved character of types 5, 7 and 9). Kind: the agent's savenow, which
+# writes quicksave.sav as the quicksave does once its checks pass (no scenario used savenow before, which is why
+# ai_state::save never ran). Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN. Two saves in the fight (the AI in
+# combat modes), one 1,200 frames after the dismount request below 66 % (npchp, as rider-stages.txt), so after its cutscene (Inferred). The file goes to the test
+# folder's save folder (repro-run sets TestSaves); it is not read back. An equivalence test, not a claim about the
+# game. 3,600 frames = 60 s.
+atframe 1500
+party
+savenow
+atframe 2100
+npchp 0.6 Ghost Rider
+atframe 2700
+flag ghost_dismount_played
+atframe 3300
+party
+savenow
+atframe 3600

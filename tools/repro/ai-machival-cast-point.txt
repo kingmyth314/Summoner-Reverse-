@@ -1,0 +1,26 @@
+# testsaves/playthrough/pt-42b-temple-machival-nearly-dead.sav (Temple of Urath; Machival at 5 % and idle)
+# Targets: ai_state::add_cast_at_point (ai), goal_do_cast_at_point (ai_think, round 2), through machival_cast_spell_at.
+# Kind: developer console command machival_combat (#ini line, postkey), then the boss AI; no other input.
+# The save (testsaves/README.md): Evil Urath and Evil Joseph dead, the party on $temple_01, 6.5 units in front of him.
+# Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN. README (Observed 2026-11-08): Machival loads idle because his
+# combat switch (machival_combat_enabled) is not saved, and next to him the party killed him in 15-20 s. The console
+# command sets that switch (cmd_machival_combat), so machival_ai_idle enters combat; at his first target
+# machival_reset_timers gives spell 102 (cast at his feet: machival_cast_spell_at -> add_cast_at_point) 0-30 s and
+# spell 100 (in front of him) 0-60 s, so a cast at a point before he dies is likely but not certain (Inferred). If he
+# dies, Machival-Death plays and the party stands at entry 2 (README); nothing after that needs input. Immortal (a
+# toggle) keeps the party alive. A spell point cast by the player needs a click on the ground (character_cast_at_point),
+# which no scenario here makes. An equivalence test, not a claim about the game. 3,600 frames = 60 s.
+#ini ConsoleKeys Numpad1=machival_combat
+#ini ConsoleKeys Numpad2=immortal
+atframe 300
+party
+postkey Numpad2
+atframe 360
+postkey Numpad1
+atframe 1200
+party
+npcdead Machival
+atframe 2400
+party
+npcdead Machival
+atframe 3600

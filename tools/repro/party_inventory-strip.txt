@@ -1,0 +1,30 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers; Joseph 9 and Flece 8 in tier-0 gear, no input needed)
+# Targets: party_inventory_add_item, items_same_type, character_has_equipped_type (party_inventory, round 2).
+# Kind: calli / callstr of the level-script callers 0x4cdff0 and 0x4cea70.
+# Targets (round 2's never-run party_inventory functions): party_inventory_add_item and items_same_type (its merge
+# loop over the inventory), through script_eleh_strip_party_gear (0x4cdff0, Eleh's prison script: Joseph gets a Short
+# Sword, his weapon and slots 6, 1, 2 go to the inventory); character_has_equipped_type through
+# script_player_has_equipped (0x4cea70, a level-script test). Kind: calli / callstr of the level-script functions that
+# call them (the game calls them from the Eleh and palace scripts), direct. Round-3 writer, 2026-12-14, WRITTEN
+# WITHOUT A RUN. script_player_has_equipped asks about the current character (Joseph): the Fiery Falchion (the tier-0
+# sword, README) before and after the strip (Inferred: 1 then 0), a Short Sword after it (1), the Health Tonic (an
+# inventory item, never worn: 0), and a name items.tbl does not have (-1 type: returns 0 before the call). The strip
+# also sets Joseph's armour alternate texture (set_armour_alt_texture: a NULL texture of the worn armour falls back
+# to the underwear defaults, Inferred safe on this save) and removes the four element rings from the party (script_party_remove_item). An equivalence test, not a claim
+# about the game. 1,800 frames = 30 s.
+atframe 300
+party
+callstr 4cea70 Fiery~Falchion
+atframe 330
+callstr 4cea70 Health~Tonic
+atframe 360
+callstr 4cea70 No~Such~Item
+atframe 400
+calli 4cdff0 1 0
+atframe 500
+callstr 4cea70 Fiery~Falchion
+atframe 530
+callstr 4cea70 Short~Sword
+atframe 600
+party
+atframe 1800

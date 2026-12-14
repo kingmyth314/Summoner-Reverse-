@@ -1,0 +1,32 @@
+# testsaves/08-giant-salamanka.sav (the Khosani laboratory, on the ledge above the boss)
+# Targets (unnamed_giant_salamanka_0x4c8030.cpp): cmd_gsal_combat, cmd_gs_stage, and giant_salamanka_check_stage's
+# forced-stage branches (place_boss2 / place_boss3, the stage anims). Kind: navgoto (the game's teleport, in place of
+# khosani-lab.txt's three clicks) and developer console commands (#ini lines, postkey), direct. Round-3 writer,
+# 2026-12-14, WRITTEN WITHOUT A RUN. The level script starts the intro when the player is within 4 units of $salstart
+# (script_player_near_navpoint, as khosani-lab's walk does); khosani-lab saw the intro at about frames 1,050-2,800,
+# 1,750 frames, so after navgoto at 300 the console commands wait to 2,700 (Inferred). gs_stage takes 1-3 and has no
+# way back to 0 (HP stages): stage 2 at 3,000, 3 at 4,000, 1 at 5,000. Stage changes may start the level's
+# transition cutscenes (Unknown); the console keys are game input then and change nothing during them. An
+# equivalence test, not a claim about the game. 6,000 frames = 100 s.
+#ini ConsoleKeys Numpad1=gsal_combat
+#ini ConsoleKeys Numpad2=gs_stage 2
+#ini ConsoleKeys Numpad3=gs_stage 3
+#ini ConsoleKeys Numpad4=gs_stage 1
+atframe 300
+navgoto $salstart
+atframe 1200
+flag salstart
+atframe 2700
+party
+postkey Numpad1
+atframe 3000
+postkey Numpad2
+atframe 4000
+party
+postkey Numpad3
+atframe 5000
+party
+postkey Numpad4
+atframe 5900
+party
+atframe 6000

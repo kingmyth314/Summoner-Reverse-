@@ -1,0 +1,82 @@
+# testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory)
+# Targets: object_try_unlock_or_open, container_examine (gametarget, round 2), character_find_equipped_type.
+# Kind: navgoto (harness teleport) + the interact key X; speculative.
+# Targets: gametarget object_try_unlock_or_open (interact kind 3: a door within use range and in view; with a locked
+# door that has a key, character_find_equipped_type) and container_examine (kind 4: a level container within 5 units;
+# it calls the level's use hook, as khosani-rooms.txt's callstr 4f95a0 does). Kind: harness teleports (navgoto, as
+# khosani-rooms.txt) and the interact key X, the game path. Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN and
+# SPECULATIVE: whether a door or a level container is within reach of each room navpoint is Unknown (`doors 10` and
+# `items 6` print what is near, for the next try). The rooms in order, the flippers room ($rm8) last: container_examine
+# opens a message box ("Examine") that waits for a click, which may hold the later key presses (Unknown). Both kinds
+# need the object on screen (gr_cull_bounding_box), so each room gets X three times with camera turns between. An
+# equivalence test, not a claim about the game. 2,400 frames = 40 s.
+atframe 300
+navgoto $rm1
+atframe 420
+doors 10
+key X
+atframe 450
+postkey Left 40
+atframe 500
+key X
+atframe 530
+postkey Left 40
+atframe 580
+key X
+atframe 700
+navgoto $rm2
+atframe 820
+doors 10
+key X
+atframe 850
+postkey Left 40
+atframe 900
+key X
+atframe 930
+postkey Left 40
+atframe 980
+key X
+atframe 1100
+navgoto $rm4
+atframe 1220
+doors 10
+key X
+atframe 1250
+postkey Left 40
+atframe 1300
+key X
+atframe 1330
+postkey Left 40
+atframe 1380
+key X
+atframe 1500
+navgoto $rm7
+atframe 1620
+doors 10
+items 6
+key X
+atframe 1650
+postkey Left 40
+atframe 1700
+key X
+atframe 1730
+postkey Left 40
+atframe 1780
+key X
+atframe 1900
+navgoto $rm8
+atframe 2020
+doors 10
+items 6
+key X
+atframe 2050
+postkey Left 40
+atframe 2100
+key X
+atframe 2130
+postkey Left 40
+atframe 2180
+key X
+atframe 2300
+info
+atframe 2400

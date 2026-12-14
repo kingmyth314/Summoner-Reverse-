@@ -1,0 +1,42 @@
+# testsaves/11-serpent-rider.sav (forest; the intro plays on loading, then the fight runs by itself)
+# Targets: cmd_serpent_* and the forced-stage serpent functions (serpent).
+# Kind: developer console commands (#ini ConsoleKeys, postkey) + agent summon.
+# Targets (unnamed_serpent_0x495290.cpp): cmd_serpent_combat, cmd_serpent_stage, cmd_serpent_unlink, cmd_serpent_solo;
+# through the forced stages serpent_check_stage's branches (serpent_setup_anims, serpent_deactivate_parts ->
+# boss_part_deactivate, serpent_spawn_rider), the stage-2 picks (serpent_part_is_busy_or_asleep) and the stage-3 whip
+# moves (serpent_whip_test, serpent_whip_resolve_hit through boss_ai's dispatch); in stage 1 with a summon added,
+# count_attackers() > 1 for the wander (serpent_wander_start / serpent_wander_update). Kind: developer console
+# commands (#ini lines, postkey) and the agent's summon, direct. Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN:
+# the intro's length on this save is Unknown (the Undead Rider's is 723 frames), so the first command waits to 1,500;
+# if the log shows the intro still playing then, move every atframe later. As rider-console.txt for the Undead Rider.
+# An equivalence test, not a claim about the game. 6,000 frames = 100 s.
+#ini ConsoleKeys Numpad1=serpent_combat
+#ini ConsoleKeys Numpad2=serpent_stage 2
+#ini ConsoleKeys Numpad3=serpent_stage 3
+#ini ConsoleKeys Numpad4=serpent_stage 1
+#ini ConsoleKeys Numpad5=serpent_unlink
+#ini ConsoleKeys Numpad6=serpent_solo
+# Game agent, 2026-12-14: every atframe moved 1,500 frames later (the writer's own instruction above). Run as written,
+# the summon at frame 1,560 fell in the second cutscene (frames 1,074-1,806; game_flags 0x20; cutscenes on this save run
+# 2-663, 1,074-1,806 and 2,164-2,945) and crashed the plain build too. 7,500 frames = 125 s.
+atframe 3000
+postkey Numpad1
+party
+atframe 3060
+summon 38
+atframe 4200
+party
+postkey Numpad2
+atframe 5100
+party
+postkey Numpad3
+atframe 6000
+party
+postkey Numpad4
+atframe 6500
+postkey Numpad5
+atframe 6800
+postkey Numpad6
+atframe 7200
+party
+atframe 7500

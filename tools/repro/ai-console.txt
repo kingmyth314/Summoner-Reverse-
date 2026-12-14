@@ -1,0 +1,38 @@
+# testsaves/04-undead-rider.sav (night forest; the intro plays on loading, frames 2-723, then the fight runs by itself)
+# Targets (ai.cpp): cmd_ai_frame_update_rate, cmd_slowdown_scaler, cmd_offense_point, cmd_attack_point, cmd_ai_state,
+# cmd_ai_wander, cmd_pause_ai. Kind: developer console commands ([ConsoleKeys] #ini lines, postkey), direct.
+# Round-3 writer, 2026-12-14, WRITTEN WITHOUT A RUN. The values keep the defaults where the command has one
+# (slowdown_scaler 4.0, offense_point -1: ai.cpp's initial values), so only the command functions are new: the
+# update rate is stored and never read (NOTES.md). attack_point and ai_state need a study object
+# (world_mouse_target_handle): without one they print "No study object selected" and return, which still runs them;
+# ai_state's name test never matches (ai.cpp comment), so it cannot change a mode. ai_wander toggles path wandering
+# on for 1,200 frames and off again; pause_ai stops all AI for 300 frames (3,600-3,900) and starts it again.
+# An equivalence test, not a claim about the game. 4,800 frames = 80 s.
+#ini ConsoleKeys Numpad1=ai_frame_update_rate 5
+#ini ConsoleKeys Numpad2=slowdown_scaler 4
+#ini ConsoleKeys Numpad3=offense_point -1
+#ini ConsoleKeys Numpad4=attack_point 0
+#ini ConsoleKeys Numpad5=ai_state idle
+#ini ConsoleKeys Numpad6=ai_wander
+#ini ConsoleKeys Numpad8=pause_ai
+atframe 900
+postkey Numpad1
+atframe 960
+postkey Numpad2
+atframe 1020
+postkey Numpad3
+atframe 1080
+postkey Numpad4
+atframe 1140
+postkey Numpad5
+atframe 1200
+postkey Numpad6
+atframe 2400
+postkey Numpad6
+party
+atframe 3600
+postkey Numpad8
+atframe 3900
+postkey Numpad8
+party
+atframe 4800
