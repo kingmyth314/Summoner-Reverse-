@@ -24,7 +24,7 @@ window in the unit, `tools/rust-localize-difftest.mjs` with `src/rust/pathfindin
 | First build of the Rust (cargo, the game library) | 22:12 |
 | First game build (`--rust`, unresolved 0) | 22:18 (3 min 30 s, a full recompile) |
 | Difftest at 0 differences, 28 of 28 mutants caught | 22:33 |
-| End (builds, checks, notes, commit) | about 22:50 |
+| End (builds, checks, notes, commit) | 22:39 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
