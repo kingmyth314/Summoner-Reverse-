@@ -1,0 +1,34 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), 2026-12-14, for the Rust round 3, module
+# characters (src/rust/notes/characters.md): the pool's churn. Six level changes inside one run (exitto, as a level
+# exit does; the two levels of localize-levels.txt), each freeing every level character (Character::deinit, type 0)
+# and creating the next level's (living_entity_create through the Rust in --rust), with a summon raised before each
+# change (summon 38, a golem: one more create, and its free at the change). The pool slots and names the creates pick
+# depend on which records the level change freed, so a wrong slot or name shows in the trace's character order.
+# Not run by the module's agent (no game runs in round 3 for porters): written for the lead. In --rust-check the
+# report's first_free / pick_name lines count one comparison per create. 7,800 frames = 130 s.
+atframe 600
+summon 38
+atframe 900
+party
+exitto lenele1aa lenele1aa 1
+atframe 2100
+party
+summon 38
+atframe 2400
+exitto lenele1b lenele1b 1
+atframe 3600
+party
+summon 38
+atframe 3900
+exitto lenele1aa lenele1aa 1
+atframe 5100
+party
+exitto lenele1b lenele1b 1
+atframe 6300
+party
+exitto lenele1aa lenele1aa 1
+atframe 7200
+party
+exitto lenele1b lenele1b 1
+atframe 7800
+party

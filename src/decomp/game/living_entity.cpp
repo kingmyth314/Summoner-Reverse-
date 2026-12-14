@@ -142,7 +142,28 @@ Character living_list_inactive;       // 0x8ed1e8
 //          destructor). Confidence: exact.
 // 0x44db90 register_dtor_living_entity_pool_8ed980: atexit(0x44dbb0). Confidence: exact.
 // 0x44dbb0 dtor_living_entity_pool_8ed980: eh vector destructor iterator. Confidence: exact.
+#ifndef RUST_CHARACTERS
 Character living_entity_pool[MAX_LIVING_ENTITIES];   // 0x8ed980
+#else
+// The Rust port, round 3 (src/rust/notes/characters-design.md; not original code): the storage is a Rust static
+// exported as living_entity_pool (src/rust/pathfinding/src/characters.rs). This object stands at the array's place,
+// so its dynamic initialiser and its destructor run at the same point as the array's did: the records are
+// constructed in that memory in index order and destroyed in reverse order, as the eh vector iterators do.
+#include <new>
+struct characters_pool_lifetime {
+    characters_pool_lifetime()
+    {
+        for (int i = 0; i < MAX_LIVING_ENTITIES; i++)
+            new (&living_entity_pool[i]) Character();
+    }
+    ~characters_pool_lifetime()
+    {
+        for (int i = MAX_LIVING_ENTITIES - 1; i >= 0; i--)
+            living_entity_pool[i].~Character();
+    }
+};
+static characters_pool_lifetime characters_pool_lifetime_object;
+#endif
 // 0x44da90 init_gametimer_array_93ff80_thunk: call init. Confidence: exact.
 // 0x44daa0 init_gametimer_array_93ff80: the compiler's construction loop for the GameTimer at +8 of
 //          each record (count 100, stride 0xc; no destructor, so no atexit). Confidence: exact.
@@ -5124,6 +5145,9 @@ int Character::get_team()
     return team;
 }
 
+#ifdef RUST_CHARACTERS
+#define living_entity_create cpp_living_entity_create   // the Rust port's rename window (round 3, characters)
+#endif
 // 0x461b80  Confidence: exact. Frame: c -4, used -8, count -0xc, where -0x4c, i -0x50, dup -0x54, name
 // -0x94, o -0x98. Takes the first free pool slot (the error loop, line 8424, when there is none),
 // initialises it, names it "<char_info name>#<n>" with the first unused n, and unless it is a party
@@ -5182,6 +5206,9 @@ Character *living_entity_create(int type, int info_index, const vector3 *pos, co
         vector3_to_string_buf(where, 0x40, pos, 1);
     return c;
 }
+#ifdef RUST_CHARACTERS
+#undef living_entity_create
+#endif
 
 // ---- 0x461dc0-0x46335f: the optimised tail ---------------------------------------------------------
 // From character_say on, the code is optimised (no frame pointer, 0x90 padding). It is the same object
