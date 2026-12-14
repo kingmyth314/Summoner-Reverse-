@@ -353,7 +353,8 @@ struct rg_snapshot {
     } r[RG_SNAP_RANGES];
     int nr;
     size_t total;
-    unsigned long long overflow;     // ranges that did not fit (not saved, not compared)
+    unsigned long long overflow;     // ranges that did not fit (not saved, not compared): a difference is reported
+    unsigned long long overflow0;    // overflow at rg_snap_clear
     unsigned char s0[RG_SNAP_BYTES], first[RG_SNAP_BYTES];
     bool with_rand;
 #ifdef _WIN64
@@ -365,6 +366,7 @@ static inline void rg_snap_clear(rg_snapshot *s)
     s->nr = 0;
     s->total = 0;
     s->with_rand = false;
+    s->overflow0 = s->overflow;
 }
 // A range; one already in the list (same start and size) is not added twice.
 static inline void rg_snap_add(rg_snapshot *s, const char *name, void *p, size_t n)
@@ -426,6 +428,9 @@ static inline void rg_snap_mid(rg_snapshot *s)
 // of each range is noted). rust_first: the first side was the Rust (names the values "rs" / "cpp" accordingly).
 static inline void rg_snap_compare(const rg_snapshot *s, rg_check *c, bool rust_first)
 {
+    // A range that did not fit was not written back after the first side: the check is not sound for this call.
+    if (s->overflow != s->overflow0)
+        rg_note(c, " snapshot full (%llu ranges not saved: raise RG_SNAP_RANGES / RG_SNAP_BYTES);", s->overflow - s->overflow0);
     for (int i = 0; i < s->nr; i++) {
         const rg_snapshot::range &g = s->r[i];
         const unsigned char *a = s->first + g.off, *b = (const unsigned char *)g.p;

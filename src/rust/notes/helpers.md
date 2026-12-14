@@ -5,7 +5,7 @@ round-1 modules (and the two pathfinding modules where cheap) moved onto it with
 accessor so that functions that draw random numbers can be compared in check mode. The brief for the next round is in
 [README.md](README.md), "Shared helpers".
 
-Start: 20:40 (2026-12-13). End: 21:20, see [Times](#times).
+Start: 20:40 (2026-12-13). End: 21:23, see [Times](#times).
 
 ## Survey (Observed in the code, 2026-12-13, before any change)
 
@@ -158,7 +158,7 @@ line by line.
 |---|---|
 | `cargo test --release` | 41 passed (37 before, plus glue.rs's 4) (Observed) |
 | `link-build --config experimental --compiler clang --arch x64`, the same with `--rust` and `--rust-check` | unresolved 0; multiply defined 0 each (Observed) |
-| `link-build --config experimental --compiler clang` (32-bit) | unresolved 0; multiply defined 0 (Observed) after a one-line fix in repro.cpp: `strnlen`, which VC6's headers lack, broke this build already at 1519775 (since 1e510f2; Observed: the same line, the same error); it is now a bounded loop |
+| `link-build --config experimental --compiler clang` (32-bit) | unresolved 0; multiply defined 0 (Observed) after a one-line fix in repro.cpp: `strnlen`, which VC6's headers lack, stopped it (Observed on this branch, on a line that is the same at 1519775, so the build was broken there too since 1e510f2: Inferred, base not built); it is now a bounded loop |
 | combat difftest, 50,000 cases seed 3 | 0 differences, glue 0; output identical to before (Observed) |
 | combat negative control (`--features naive_f32`) | caught: 244 differences, glue 10. The count varies from run to run in the same code (247, 248, 247 at 1519775; 251, 252, 253, 244 after; Observed), so this harness is not deterministic (Inferred: heap addresses); the glue's 10 is stable |
 | camera difftest, 20,000 cases seed 3; `--check-wrapper` | 0 in 818,026 compared calls; check wrapper 0 lines; both outputs identical to before (Observed, after the fix below) |
@@ -169,6 +169,7 @@ line by line.
 | strict sweep | 5,618 matched, 0 lost (Observed) |
 | `node tools/check.mjs` | 0 errors, 0 warnings (Observed) |
 | `node tools/docs-check.mjs` | 0 problems (Observed) |
+| The rand restore, out of the game | the matrix check-wrapper test now also compares, after each `set_random` through the wrapper, the rand state and the number of draws with those of the C++ alone: equal in 2,000 of 2,000 (Observed); with the restore taken out of the glue (a temporary edit, reverted) all 2,000 rounds fail (Observed) |
 | The README's minimal example | compiles: the C++ (`-fsyntax-only`, both builds) against a stub module header, the Rust as a crate with glue.rs (Observed); never linked or run |
 
 **A finding on the way (Observed):** the camera check-wrapper test's output depends on the stack layout of the glue's
@@ -177,12 +178,21 @@ changed (add_occluder 98,170 to 98,177, view_high 3,637 to 3,631, view_low 4,136
 7,774), with every comparison still equal; with the same code and the old glue file the output is the old one, and with
 `static rg_check` it is again byte for byte the old one. So some C++ the test runs (the camera unit, a shim, or one of
 the test's stand-ins) reads uninitialised stack memory and feeds it into the camera state, which both sides then share
-(Inferred). Not found in the time; the glue keeps the check record static (one outermost comparison at a time). For
-the lead: worth a look before the camera is trusted further; in the game the `--rust` and plain builds were already
-identical in the camera scenario, which points at the test's stand-ins rather than the camera code (Inferred).
+(Inferred). Not a C++ local of the three units the test compiles: building each of them in turn with
+`-ftrivial-auto-var-init=pattern` and `=zero` left the output unchanged (Observed), so the read is more likely past the
+end of a stack object or of its padding (Inferred). Open; the glue keeps the check record static (one outermost
+comparison at a time), which keeps the old layout and the old output. "Identical to before" for this test holds only
+with that. For the lead: worth finding before the camera is trusted further.
 
-Not run: the game (another agent has it). Unknown until the lead's runs below: the behaviour of the newly compared
-ghost_rider functions and `set_random` in the game.
+Not run: the game (another agent has it). The five newly compared ghost_rider frames are compile-only: no test runs
+them (no ghost_rider difftest yet). Unknown until the lead's runs below: their behaviour in the game;
+`ghost_choose_attack` is the one to watch (the widest callee tree). To revert one to trace-only: put its
+`TRACE_ONLY(F_..., cpp_...)` line back in modern/rust_ghost_rider.cpp and set its `fn_checked` entry to 0.
+
+Log lines that changed (nothing in tools/ parses them; Observed by grep): the check-mode banners of matrix (no
+"(set_random: C++ only)") and ghost_rider ("18 check-mode ... 21 trace-only" instead of 13 / 26). A `differs` line can
+now end with " rand rs ... cpp ...;" (rand state and draws) or " snapshot full (...)" (a range that did not fit in
+the snapshot: such a call is reported as a difference instead of being silently unsound).
 
 ## For the lead: runs at the merge
 
@@ -209,6 +219,7 @@ does), and the pfgeom globals (`seg2d_*`, `pf_cur_*`, `pf_grid_cell_*`) defined.
 
 ## Times
 
-Start 20:40, end 21:20 (2026-12-13), about 40 minutes: survey and baseline difftests about 12 minutes, the helpers
-and the refit about 15, the camera stack-layout chase about 5, builds, sweep, checks and notes the rest. Full x64
+Start 20:40, end 21:23 (2026-12-13), about 50 minutes: survey and baseline difftests about 12 minutes, the helpers
+and the refit about 15, the camera stack-layout chase about 12, builds, sweep, checks, notes and the review fixes the
+rest. Full x64
 builds took 2 to 2.5 minutes each (another agent shared the machine).
