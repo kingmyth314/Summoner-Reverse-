@@ -52,6 +52,14 @@
 #include "summoner/gametarget.h"
 #include "summoner/player/player.h"
 #include "summoner/multi/multi.h"
+// The Rust port, round 3 (src/rust/notes/ai_move.md, 2026-12-14): with RUST_AI_MOVE (tools/link-build.mjs --rust /
+// --rust-check, clang x64 only) a window around each ported function renames its definition to the C++ reference
+// (cpp_<name>; the ai_state members become members of ai_state_am_cpp, follow_path keeping its name there, see
+// engine/rust/ai_move_rust.h), while the calls in the bodies keep the public names, which modern/rust_ai_move.cpp
+// defines. Nothing changes without RUST_AI_MOVE.
+#ifdef RUST_AI_MOVE
+#include "engine/rust/ai_move_rust.h"
+#endif
 
 #define AI_WALL_NONE       1.0e9f           // 0x4e6e6b28, ai_wall_hit_dist before a search
 #define AI_AVOID_RADIUS    1.25f            // 0x57e994: the radius scale of the collision tests
@@ -164,6 +172,9 @@ void cmd_turn_scaler()
 }
 
 // ---- wall probes -----------------------------------------------------------------------------------
+#ifdef RUST_AI_MOVE
+#define ai_find_nearest_wall_hit cpp_ai_find_nearest_wall_hit
+#endif
 // 0x4b15a0  Confidence: likely (the bounding box as two if / else pairs; the squared distance's operand
 // order). Only the walls whose normal faces the move count; the obstacle loop stops after the size
 // class's count of prohibit obstacles (avoid_obstacle_counts).
@@ -270,7 +281,13 @@ bool ai_find_nearest_wall_hit(vector2 *from, vector2 *to, vector3 *dir, int size
     }
     return hit;
 }
+#ifdef RUST_AI_MOVE
+#undef ai_find_nearest_wall_hit
+#endif
 
+#ifdef RUST_AI_MOVE
+#define ai_probe_move_for_walls cpp_ai_probe_move_for_walls
+#endif
 // 0x4b18e0  Confidence: exact. The crossing layer goes back into the first argument's slot.
 bool ai_probe_move_for_walls(vector3 *pos, vector3 *move, int size, int layer, bool obstacles)
 {
@@ -292,7 +309,13 @@ bool ai_probe_move_for_walls(vector3 *pos, vector3 *move, int size, int layer, b
     }
     return ai_find_nearest_wall_hit(&a, &b, move, size, layer, obstacles);
 }
+#ifdef RUST_AI_MOVE
+#undef ai_probe_move_for_walls
+#endif
 
+#ifdef RUST_AI_MOVE
+#define closest_approach_time cpp_closest_approach_time
+#endif
 // 0x4b1a00  Confidence: exact (the test sums the products, the division the named squares: two expressions,
 // so VC6 stores the squares and forms the sum twice; D9500).
 float closest_approach_time(vector3 *va, vector3 *vb, obj *a, obj *b)
@@ -308,8 +331,15 @@ float closest_approach_time(vector3 *va, vector3 *vb, obj *a, obj *b)
     dp = a->pos - b->pos;
     return (dp.z * dv.z + dp.y * dv.y + dp.x * dv.x) / (xx + yy + zz);
 }
+#ifdef RUST_AI_MOVE
+#undef closest_approach_time
+#endif
 
 // ---- steering ----------------------------------------------------------------------------------------
+#ifdef RUST_AI_MOVE
+#define avoid_characters cpp_avoid_characters
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b1aa0  Confidence: unsure (the order of the three candidate searches is the binary's; the vector
 // temporaries and the dead load of the group's flag byte at 0x4b1b73 are not reproduced). The previous
 // avoidance target is kept while it will still collide; else the nearest living entity on a collision
@@ -475,7 +505,15 @@ steer:
     }
     return true;
 }
+#ifdef RUST_AI_MOVE
+#undef avoid_characters
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define steer_jitter cpp_steer_jitter
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b2510  Confidence: exact (the clamps reflect the overshoot back into the band). The centre is written
 // as pos + centre_offset through vector3's operator+ (D15100), not get_center(): the inline's local c
 // orders the y / z additions the other way round.
@@ -493,7 +531,15 @@ void ai_state::steer_jitter(float dt)
         steer_offset = -limit - (limit + steer_offset);
     travel_dest = owner->pos + owner->centre_offset + owner->orient.fvec * 2.0f + owner->orient.rvec * steer_offset;
 }
+#ifdef RUST_AI_MOVE
+#undef steer_jitter
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define path_closest_point cpp_path_closest_point
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b2670  Confidence: exact (m-1020d w9, D16300: the segment is a pf_edge, 16 bytes, as in
 // ai_find_nearest_wall_hit, which gives the 0x60 frame; found / n before the profile label; p and q in
 // two sibling blocks; best and closest zeroed by `x = y = 0` chains, best first; pos + centre_offset).
@@ -550,7 +596,15 @@ void ai_state::path_closest_point(float max_dist)
         travel_dest.z = best.y;
     }
 }
+#ifdef RUST_AI_MOVE
+#undef path_closest_point
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define wall_avoid_steer cpp_wall_avoid_steer
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b2890  Confidence: exact (D15101: owner read through the member, no Character * local, so EDI is
 // pushed only around the probe; the centre as centre_offset + pos; the side vector as
 // path->pos - owner->pos - owner->centre_offset; one block from the probe to the end so that the side
@@ -605,7 +659,15 @@ clear:
 done:
     ;
 }
+#ifdef RUST_AI_MOVE
+#undef wall_avoid_steer
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define turn_towards cpp_turn_towards
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b2af0  Confidence: likely (the three rotations use one zeroed origin each; `want` is turned by the
 // boss rate the other way). Returns true while turning, false when facing the point (the forward is then
 // set to it) or when the point is the owner's own position. While standing, Use_turn_anims plays the
@@ -713,8 +775,15 @@ apply:
     flags |= 0x20;
     return true;
 }
+#ifdef RUST_AI_MOVE
+#undef turn_towards
+#undef ai_state
+#endif
 
 // ---- path following ----------------------------------------------------------------------------------
+#ifdef RUST_AI_MOVE
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b3010  Confidence: unsure (the long shape is the binary's; the vector temporaries and some operand
 // orders are guesses). Once a second the first node is dropped when the second one is in straight
 // walking reach; every second (party members 200 ms) the move to the first node is probed for walls and
@@ -811,9 +880,10 @@ probed:
         return true;
     }
 
-    dir.x = target.x - owner->pos.x;
-    dir.y = 0.0f;
-    dir.z = target.z - owner->pos.z;
+    // D27332 (round 3, ai_move, to renumber at merge): through the constructor, as D16303, so that VC6 squares the
+    // unrounded differences as the binary does (0x4b34b1-0x4b34da); three member stores made it reload the rounded
+    // floats. The 64-bit build rounds the constructor's arguments, as it rounded the stores: unchanged there.
+    dir = vector3(target.x - owner->pos.x, 0.0f, target.z - owner->pos.z);
     dist = (float)sqrt(dir.x * dir.x + dir.z * dir.z);
     if (dist != 0.0f)
         dir.normalize_safe();
@@ -923,7 +993,9 @@ moving:
             }
             {
                 vector3 dn = owner->pos - n->pos;
-                clear = clear - (float)sqrt(dn.x * dn.x + dn.y * dn.y + dn.z * dn.z);
+                // D27331 (round 3, ai_move, to renumber at merge): the binary sums x, z, then y (0x4b3a06-0x4b3a14);
+                // was x, y, z, which rounds differently at 53 bits (and in the 64-bit build's double).
+                clear = clear - (float)sqrt(dn.x * dn.x + dn.z * dn.z + dn.y * dn.y);
             }
         }
         reach = speed < 0.001f ? stop : owner->distance_to_reach_speed(speed);
@@ -964,7 +1036,14 @@ moving:
     }
     return true;
 }
+#ifdef RUST_AI_MOVE
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define travel_steer_update cpp_travel_steer_update
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b3c80  Confidence: likely (m-1020d w9, D16303: one function-scope d for the party member offset and
 // the final distance, whose dead (dx, 0, dz) stores the binary keeps; a dest pointer to travel_dest held in a
 // frame slot. Still differs: 8966 orders the facing dot product y, z, x where the binary has z, y, x, and
@@ -1047,8 +1126,17 @@ void ai_state::travel_steer_update()
         speed = o->speed_scale;
     o->set_6ac(speed);
 }
+#ifdef RUST_AI_MOVE
+#undef travel_steer_update
+#undef ai_state
+#endif
 
 // ---- the mode handlers -------------------------------------------------------------------------------
+#ifdef RUST_AI_MOVE
+#define mode_traveling_frame cpp_mode_traveling_frame
+#define ai_state ai_state_am_cpp
+#define follow_path(s) am_pub_follow_path(this, s)
+#endif
 // 0x4b4100  Confidence: likely (byte-indexed jump table 0x4b4564 into 0x4b4544 over sub-modes 0..0x2b).
 void ai_state::mode_traveling_frame()
 {
@@ -1154,6 +1242,15 @@ void ai_state::mode_traveling_frame()
 idle:
     go_idle();
 }
+#ifdef RUST_AI_MOVE
+#undef mode_traveling_frame
+#undef ai_state
+#undef follow_path
+#endif
+#ifdef RUST_AI_MOVE
+#define mode_cast_spell_frame cpp_mode_cast_spell_frame
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b4590  Confidence: exact (dec chain over 0x27..0x29).
 void ai_state::mode_cast_spell_frame()
 {
@@ -1184,7 +1281,15 @@ void ai_state::mode_cast_spell_frame()
     }
     cast_spell_update();
 }
+#ifdef RUST_AI_MOVE
+#undef mode_cast_spell_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define summon_emerge_update cpp_summon_emerge_update
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b4660  Confidence: exact (a switch on the species, the cases in the order of their spells 0x68..0x6b; jump table 0x4b48f4 / 0x4b4908 for
 // the four emerging bosses 0xb5, 0xb6, 0xc2, 0xc3). A summon's emerge move: species 0x90 takes its weapon
 // at trigger 7, species 0xce shows its prop at trigger 2 and drops the prop tag at trigger 3; a boss
@@ -1244,7 +1349,15 @@ void ai_state::summon_emerge_update()
     }
     ai_move_flags |= 4;
 }
+#ifdef RUST_AI_MOVE
+#undef summon_emerge_update
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define cast_spell_update cpp_cast_spell_update
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b4920  Confidence: exact (VC6 byte match, m-1020b w8, D13202: the summon test before the profile label, the
 // velocity assigned to a local (operator=), both failure tails written out: the binary cross-jumps them). A summon spell in a network game needs the summon claim first.
 void ai_state::cast_spell_update()
@@ -1282,7 +1395,15 @@ void ai_state::cast_spell_update()
     if (owner->move_trigger_fired(7, 0))
         spell_cast_execute(owner, mode_target, target, &cast_point, cast_arg, 0, 0, 1);
 }
+#ifdef RUST_AI_MOVE
+#undef cast_spell_update
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define mode_disabled_frame cpp_mode_disabled_frame
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b4ad0  Confidence: exact (jump table 0x4b4d5c over sub-modes 0x2c..0x31). Knocked down (0x2c: fall,
 // 0x2d: lie for disable_ms, 0x2e: get up), pushed (0x2f), stunned (0x30, then status 10 for _unk48 ms)
 // and the timed disable 0x31 (10 s).
@@ -1367,7 +1488,15 @@ void ai_state::mode_disabled_frame()
     }
     go_idle();
 }
+#ifdef RUST_AI_MOVE
+#undef mode_disabled_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define mode_hiding_frame cpp_mode_hiding_frame
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b4d80  Confidence: exact (t stays on the FPU stack across the switch; t = 1 before the flag). The stance blend fades
 // over 500 ms; the instance alpha goes from 255 (visible) to 127 (hidden).
 void ai_state::mode_hiding_frame()
@@ -1401,7 +1530,15 @@ void ai_state::mode_hiding_frame()
         t = 1.0f - t;
     owner->instance->_unkb4 = (ubyte)(int)(255.0f - t * 128.0f);
 }
+#ifdef RUST_AI_MOVE
+#undef mode_hiding_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_AI_MOVE
+#define mode_sneaking_frame cpp_mode_sneaking_frame
+#define ai_state ai_state_am_cpp
+#endif
 // 0x4b4eb0  Confidence: exact (VC6 byte match). Entering plays the sneak-in move and (single player) holds the party;
 // the sneak lasts the hide / sneak skill level times 10 s (timer44); leaving plays the sneak-out move,
 // starts the skill's cooldown and releases the party hold again.
@@ -1473,3 +1610,7 @@ void ai_state::mode_sneaking_frame()
         t = 1.0f - t;
     owner->instance->_unkb4 = (ubyte)(int)(255.0f - t * 128.0f);
 }
+#ifdef RUST_AI_MOVE
+#undef mode_sneaking_frame
+#undef ai_state
+#endif
