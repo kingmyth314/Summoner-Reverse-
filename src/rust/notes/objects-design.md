@@ -76,3 +76,15 @@ therefore a C++ writer of the Rust-owned slot lists and `num_objects`, inside th
 both languages see one state. In check mode a compared function's snapshot includes everything such a C++ callee can
 write, or the function is trace-only (`objects_delete_marked`, `objects_free_all`, `item_obj_spawn` and the other
 world-changing ones).
+
+## Corrections after the port (2026-12-14, 17:20)
+
+- Section 1's trace claim was from a name grep; read since (Observed): `modern/repro.cpp` hashes each object in
+  `obj_active_list` (handle, type, position, orientation, flags) and each character's AI record (modes, targets,
+  goals), not the slots and not the groups. The claim stands; it is now Observed by reading.
+- Section 5: `Character::anim_lod_skip` and `fill_locomotion_anims` stay C++ as well: `Character` is `final` in the
+  modern build (`MODERN_FINAL`), so the window device's reference class cannot derive from it. 13 functions stay C++,
+  27 are ported (objects.md).
+- Section 4: the Rust arrays are padded to their 16-byte alignment (`ai_groups` 848 bytes for 840, the item pool
+  200,208 for 200,200); the layout record holds the bytes in use, which the glue compares with the C++'s `sizeof`.
+- The re-grep for writes through `group->` and `->timer.` (advisor) found no writer beyond section 2's two.

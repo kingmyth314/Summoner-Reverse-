@@ -953,8 +953,6 @@ mod game {
         let ll = addr_of_mut!(living_list);
         let mut e: Ch = rd(ll, CH_LIVE_NEXT);
         while e != ll {
-            let next: Ch = rd(e, CH_LIVE_NEXT);
-            let _ = next;
             if !rs_cb_ag_is_enemy(leader, e)
                 || rd::<u32>(e, CH_FLAGS) & 0x20000 != 0
                 || rd::<u32>(e, CH_OBJ_FLAGS) & 1 == 0

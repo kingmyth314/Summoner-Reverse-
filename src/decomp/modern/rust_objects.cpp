@@ -10,7 +10,7 @@
 // --rust (RUST_OBJECTS): each of the 27 ported public names forwards to the Rust export rs_<name>; the C++ bodies,
 // renamed cpp_<name> (members of the *_ob_cpp classes) in the unit, are linked but not called.
 //
-// --rust-check (RUST_OBJECTS_CHECK as well): one instance of the data (objects-design.md, section 1). The 13 compared
+// --rust-check (RUST_OBJECTS_CHECK as well): one instance of the data (objects-design.md, section 1). The 14 compared
 // functions run the Rust, then the C++ over the same memory restored from a snapshot, and return the C++ result:
 //   - the getters (is_living, is_dead_type, is_gold, the two is_in_view, get_item, obj_from_handle, living_from_handle,
 //     handle_to_index) write nothing (their callees: _stricmp, vector3::unrotate on a local, gr_cull_sphere: read
@@ -18,7 +18,7 @@
 //   - obj_handle_base_next, obj_create, obj::link_new: the slots (24,000 bytes), both slot lists, the handle counter,
 //     num_objects, the object's header, the list head and the old tail's link;
 //   - container::remove_item / clear: the container and the in_container field of the items they unhook.
-// The 14 trace-only functions run the C++ alone: they delete objects, run other units' frames (AI, movement,
+// The 13 trace-only functions run the C++ alone: they delete objects, run other units' frames (AI, movement,
 // animation, doors, sounds), spawn objects and containers (pools), or deinit items (container::add_item's gold merge
 // calls item_obj::deinit -> item_free). Only the outermost call compares (the depth guard).
 #ifdef RUST_OBJECTS

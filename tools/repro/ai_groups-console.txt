@@ -1,0 +1,20 @@
+# testsaves/02-iron-golem.sav, 2026-12-14, for the Rust round-3 module ai_groups (src/rust/notes/ai_groups.md): the
+# party_controller_check console command (cmd_party_controller_check, the one function of the unit no scenario
+# reached in round 3's reach.md), bound to keys with the #ini lines below and sent with postkey: the toggle twice,
+# then false and true (the command's three argument forms), while the fight's groups think (ai_groups_frame,
+# collect_enemies, the style passes). Nothing reads the variable (the C++'s comment), so the trace must not change.
+# A developer command, not player input: an equivalence test only. Written by the porter, not run (the lead runs it
+# plain against --rust and --rust-check). 3,600 frames = 60 s.
+#ini ConsoleKeys Numpad1=party_controller_check
+#ini ConsoleKeys Numpad2=party_controller_check false
+#ini ConsoleKeys Numpad3=party_controller_check true
+atframe 900
+postkey Numpad1
+atframe 1200
+postkey Numpad1
+atframe 1500
+postkey Numpad2
+atframe 1800
+postkey Numpad3
+atframe 3600
+party
