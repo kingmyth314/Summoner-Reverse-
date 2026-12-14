@@ -94,10 +94,11 @@ const MUTANTS = [
   ["giant_salamanka_stage_attack_enabled", "giant_salamanka_stage2_attacks[index] == true", "giant_salamanka_stage3_attacks[index] == true"],
   // Width mutants: one f64 evaluation of the 64-bit build rounded to f32 early (the trap of rust-port.md). Each must
   // be caught too, or the test could not see a Rust side that evaluates in f32. (The Giant Salamanka's score, distance
-  // and cone test only decide a pick, so a rounding difference almost never shows: their width is cargo test's.)
+  // and cone test only decide a pick, so a rounding difference almost never shows: their width is cargo test's.
+  // murod_filter_target's `threat[2] / threat[3] > 0.25f` has none: with a power of two the f32 quotient rounds to
+  // 0.25 only when the f64 one equals it, so the two forms always agree, and a width mutant there cannot be caught.)
   ["murod_ai_leap", "k = (t - 73.0f) * (1.0f / 12.0f);", "k = (t - 73.0f) * (float)(1.0f / 12.0f);"],
   ["murod_try_self_heal", "owner->hp / murod_last_health < 0.8f", "(float)(owner->hp / murod_last_health) < 0.8f"],
-  ["murod_filter_target", "threat->threat[2] / threat->threat[3] > 0.25f", "(float)(threat->threat[2] / threat->threat[3]) > 0.25f"],
   ["murod_set_attack_timer", "(int)(frand() * (max_ms - min_ms))", "(int)(float)(frand() * (max_ms - min_ms))"],
   // More of the larger choice functions, one per branch family.
   ["murod_ai_select_action", "murod_cast_spell(8, target);", "murod_cast_spell(7, target);"],

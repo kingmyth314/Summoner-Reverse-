@@ -9,12 +9,12 @@
 // 5 s and at exit ([Debug] ExperimentalLog=1).
 //
 // --rust-check (RUST_SMALL_BOSSES_CHECK as well), with the shared helpers of engine/rust/rust_glue.h:
-//   - the 21 trace-only functions run the C++ only: they change AI modes (ai_state::set_mode, go_idle, enter_combat:
+//   - the 20 trace-only functions run the C++ only: they change AI modes (ai_state::set_mode, go_idle, enter_combat:
 //     the handle-slot pool, the combat target), play moves, cast spells, fire missiles, resolve hits, read the boss
 //     tables (boss_ai_parse_table), take console input, release a bitmap, or build target lists through other modules
 //     (boss_target_list_build: ai_score_target, the filters). Their test is the frame-by-frame state trace of the
 //     --rust build against the plain build (docs/future/repeatable-runs.md) and tools/rust-small_bosses-difftest.mjs.
-//   - the 30 check-mode functions run both sides. Only the outermost entry compares (the depth guard sends nested
+//   - the 31 check-mode functions run both sides. Only the outermost entry compares (the depth guard sends nested
 //     calls straight to the C++ body, counted as C++ calls). One outermost call: the state the function can write is
 //     saved (always the three units' state: the Murod's globals, `murod_oni` and its move pointers, `gsal` and its
 //     bitmap; per function the character, the out-parameters, the boss_target, the rand state), the Rust runs, its
