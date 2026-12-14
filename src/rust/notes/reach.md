@@ -311,3 +311,43 @@ Functions reached: 23 of 28; code regions 215 / 323; branch outcomes 106 / 262.
 | phoenix | `phoenix_set_dive_point`, `phoenix_reposition_update`, `phoenix_wander_update`, `phoenix_end_move_3a`, `phoenix_end_move_3b` | the phoenix AI (sub-modes 0x20, 0x3a, 0x3b) | the fight's later moves | longer fight / stages |
 | phoenix | `phoenix_setup_anims`, `phoenix_setup_anims_wrapper` | `phoenix_check_stage` (stages 2, 3), seat rider | stage changes | `tools/repro/phoenix-stages.txt` |
 | phoenix | `phoenix_set_solo` | jadetemple, liangshan scripts, `cmd_phoenix_solo` | level scripts | console / jade temple |
+
+## The post-refit Rust-only soak (Observed, 2026-12-13, 22:35 to 22:52)
+
+`node tools/link-soak.mjs OUT --exe Sum-exp-clang-x64-r2rust.exe`: the `--rust` build of the prep commit (round 1's
+modules after the shared-helpers refit; the round-2 slots empty), 48 levels from the newest test save (then
+`10-ikaemos-priest-king`), `[Debug] ExperimentalLog=1`.
+
+- **44 of 48**: the known three failures (IonaExt, LPalaceInt, tancredhouse) and **lenele1b**. All four crashed at the
+  same place: an access violation reading 0x64 in `character_instance::get_anim_length` (the crash address minus the
+  exe's load base, looked up in the map); the earlier soaks' three crashes of this day have the same low address bits
+  (Inferred: the same function).
+- lenele1b did **not** fail again: `--only masad,lenele1b` and `--only Wolong,Catacombs,masad,lenele1b` (the soak's
+  first four levels), each on the `--rust` build and on the plain build of the same source, all passed (4 runs).
+  So it is intermittent (Observed), at the site of the known failures (Inferred: the same fault, not the refit).
+- Frame rate: mean of the per-level lowest fps 108.0 over 43 levels with a reading (round 1's Rust-only soak:
+  111.8), 67.4 to 120. Five other agents were building on the machine during the run.
+
+## Step 4 of the pre-port check: dual calls against the original (Observed, 2026-12-13, 22:59 to 23:05)
+
+`tools/hybrid-build.mjs` on the four units with `--only` the eleven open functions (tagged likely / unsure or not
+byte-matching), `Sum-orig.exe` with SummonerFix, `[Hybrid] Dll=` that DLL, `Dual=` a list, `DualSamples=10`; the
+Phoenix Rider save loaded from the Load screen, 60 s of the fight, `npcgoto` to the rider, 60 s more (runs A and B);
+the Undead Rider save for 90 s (run C). Functions that call each other were put in different runs.
+
+| Function | Address | Result |
+|---|---|---|
+| `ai_state::pick_attack_target` | 0x4b5900 | run: 10 calls, all **same** |
+| `ai_state::goal_do_travel` | 0x4b62a0 | run: 1 call (run C; not called in A, B), **same** |
+| `ai_choose_attack_slot` | 0x4b6a90 | run: 9 same, 1 **differs** only in the last bits of the 80-bit st0 (0.115006863 both; mantissa ...D800 against ...D000), no memory difference: the extended-precision tail of a float return (Inferred harmless when the caller stores it as a float; not checked at each caller) |
+| `ai_state::party_spread_attackers` | 0x4b6c10 | run: 10 calls, all **same** (run B) |
+| `world_mouse_frame` | 0x43a960 | **not possible**: SummonerFix patches it (at 0x43ad38), so the loader keeps the original |
+| `world_pick_under_mouse` | 0x43b260 | not run: no caller reached in any scenario (never reached in the 64-bit build either) |
+| `pick_test_character` | 0x43c620 | run: 10 calls, all **same** |
+| `ai_state::phoenix_reposition_update` | 0x497da0 | run: 1 call, **same** |
+| `ai_state::phoenix_choose_attack` | 0x498a20 | run: 10 calls, all **same** |
+| `phoenix_anim_remap_in` | 0x499ad0 | run: 10 calls, all **same** |
+| `localize_load_names` | 0x504520 | **not possible**: it loads a file and allocates (the checker copies no heap and must not be given loaders) |
+
+Only the first 10 calls of each were compared, early in the fights; later branches (stage 2 and 3 of the phoenix) were
+not compared (Unknown).
