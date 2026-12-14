@@ -118,7 +118,9 @@ function build(unitFile, tag) {
   const so = join(out, `stubs${tag}.o`);
   const rs = spawnSync(join(CLANG, "clang.exe"), ["--target=x86_64-w64-mingw32", "-c", join(out, `stubs${tag}.s`), "-o", so], { encoding: "latin1" });
   if (rs.status) { console.error(`stubs failed\n${rs.stdout}${rs.stderr}`); process.exit(1); }
-  const l = link([so]);
+  let l = link([so]);
+  // a just-written exe can be held for a moment (a scanner): "Permission denied" from lld, retried
+  for (let k = 0; l.status && /Permission denied/.test((l.stdout || "") + (l.stderr || "")) && k < 5; k++) l = link([so]);
   if (l.status) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
   return { exe, stubs };
 }
