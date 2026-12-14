@@ -1,0 +1,30 @@
+# testsaves/playthrough/pt-09-palace-jekhar-joined.sav, 2026-12-14, for the Rust round-3 port of the party unit
+# (src/rust/notes/player.md). Not run by its author (the module agent may not run the game): the lead runs it plain
+# against --rust and --rust-check. Its point is Player::create, which no scenario of reach.md reaches (0 calls): the
+# "character" console command (cmd_character, gameplay.cpp) replaces the leader's character with a new one through
+# party_leader->create, once with Max_skills on (every progression skill set to 100 and its level rewritten to 1) and
+# once with it off; the max_skills command itself (cmd_max_skills, the toggle); and the two list functions called
+# directly (cdecl in the x64 build, so calli's first argument is ignored where the function takes none):
+# party_count_active (0x434350) and party_sort_by_species (0x434270). The party pt-09 holds and who leads are Unknown
+# here; `party` logs both at the end. Developer calls, not player input: an equivalence test only. 1,800 frames = 30 s.
+# Acceptance: in the --rust exit report, Player::create has 2 Rust calls and cmd_max_skills 2; otherwise the bindings
+# did not reach the console (check the [ConsoleKeys] lines took) or the .addr table did not resolve 0x434350 / 0x434270.
+#ini ConsoleKeys Numpad7=character Joseph
+#ini ConsoleKeys Numpad8=max_skills
+atframe 300
+postkey Numpad8
+atframe 360
+calli 434350 0
+atframe 400
+calli 434270 0
+atframe 450
+postkey Numpad7
+atframe 700
+postkey Numpad8
+atframe 760
+postkey Numpad7
+atframe 1000
+calli 434350 0
+atframe 1100
+party
+atframe 1800

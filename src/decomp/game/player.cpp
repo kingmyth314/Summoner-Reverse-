@@ -26,6 +26,13 @@
 #include "engine/gamesound/gamesound.h"
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
+// The Rust port, round 3 (src/rust/notes/player.md, 2026-12-14): with RUST_PLAYER (tools/link-build.mjs --rust /
+// --rust-check, clang x64 only) a window around each ported function renames its definition to the C++ reference
+// cpp_<name> (the Player members become members of Player_pl_cpp), while the calls in the bodies keep the public
+// names, which modern/rust_player.cpp defines. Nothing changes without RUST_PLAYER.
+#ifdef RUST_PLAYER
+#include "engine/rust/player_rust.h"
+#endif
 
 // Original __FILE__ of this unit (literal 0x5938bc).
 #define PLAYER_CPP "D:\\projects\\Summoner\\pccode\\Summoner\\player\\player.cpp"
@@ -103,6 +110,9 @@ bool Max_skills;                      // 0x5fcc91
 // unit) and player_input_reset is a Player member here, so it is defined here.
 unsigned int player_input[3];         // 0x5fcc98
 
+#ifdef RUST_PLAYER
+#define cmd_max_skills cpp_cmd_max_skills
+#endif
 // 0x433430  Confidence: exact. Expansion of the console's bool command macro.
 void cmd_max_skills()
 {
@@ -125,7 +135,13 @@ void cmd_max_skills()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_PLAYER
+#undef cmd_max_skills
+#endif
 
+#ifdef RUST_PLAYER
+#define player_alloc_slot cpp_player_alloc_slot
+#endif
 // 0x4334f0  Confidence: exact (mp_owner is cleared before the input_reset call, the other fields
 // after it; the source order of the field stores is read from the code).
 Player *player_alloc_slot()
@@ -148,7 +164,13 @@ Player *player_alloc_slot()
     list_append(&party_list, p);
     return p;
 }
+#ifdef RUST_PLAYER
+#undef player_alloc_slot
+#endif
 
+#ifdef RUST_PLAYER
+#define player_clear_handle_of cpp_player_clear_handle_of
+#endif
 // 0x433580  Confidence: exact.
 void player_clear_handle_of(int handle)
 {
@@ -157,7 +179,13 @@ void player_clear_handle_of(int handle)
     if (p != NULL)
         p->handle = -1;
 }
+#ifdef RUST_PLAYER
+#undef player_clear_handle_of
+#endif
 
+#ifdef RUST_PLAYER
+#define party_remove_player cpp_party_remove_player
+#endif
 // 0x4335a0  Confidence: exact. A new leader is picked whether or not p led: in single player the
 // first living other member (then stop), in multiplayer every other member owned by this machine
 // (no break, so the last one wins). The deleting call is the one virtual of the object, not a
@@ -209,7 +237,13 @@ void party_remove_player(Player *p, bool delete_obj)
     if (p == summon_player)
         summon_player = NULL;
 }
+#ifdef RUST_PLAYER
+#undef party_remove_player
+#endif
 
+#ifdef RUST_PLAYER
+#define party_remove_all cpp_party_remove_all
+#endif
 // 0x4336b0  Confidence: exact (the "next" pointer is read before the end test, as a safe-iterate
 // macro would; the mp loop leaves 0 in ECX, which is then reused for party_leader).
 void party_remove_all()
@@ -228,7 +262,14 @@ void party_remove_all()
     }
     party_leader = NULL;
 }
+#ifdef RUST_PLAYER
+#undef party_remove_all
+#endif
 
+#ifdef RUST_PLAYER
+#define input_reset cpp_input_reset
+#define Player Player_pl_cpp
+#endif
 // 0x433730  Confidence: exact. thiscall although `this` is not used (both callers load ECX).
 void Player::input_reset()
 {
@@ -236,7 +277,15 @@ void Player::input_reset()
     player_input[1] = 0;
     player_input[2] = 0;
 }
+#ifdef RUST_PLAYER
+#undef input_reset
+#undef Player
+#endif
 
+#ifdef RUST_PLAYER
+#define set_ai_control cpp_set_ai_control
+#define Player Player_pl_cpp
+#endif
 // 0x433750  Confidence: exact.
 void Player::set_ai_control(bool on)
 {
@@ -250,7 +299,15 @@ void Player::set_ai_control(bool on)
     else
         c->ai.flags |= AI_FLAG_PLAYER_CONTROL;
 }
+#ifdef RUST_PLAYER
+#undef set_ai_control
+#undef Player
+#endif
 
+#ifdef RUST_PLAYER
+#define create cpp_create
+#define Player Player_pl_cpp
+#endif
 // 0x433790  Confidence: exact. Species 0..3 through a jump table (0x433950). With Max_skills every
 // progression skill is set to 100 and its level rewritten to 1. The two `leader == true` tests are
 // CMP byte, 1; the cur_character one is TEST AL, AL.
@@ -323,7 +380,15 @@ Character *Player::create(const vector3 *pos, const matrix *orient, const char *
         ai_group_create(c);
     return c;
 }
+#ifdef RUST_PLAYER
+#undef create
+#undef Player
+#endif
 
+#ifdef RUST_PLAYER
+#define make_leader cpp_make_leader
+#define Player Player_pl_cpp
+#endif
 // 0x433960  Confidence: exact.
 bool Player::make_leader()
 {
@@ -335,7 +400,15 @@ bool Player::make_leader()
     set_ai_control(false);
     return true;
 }
+#ifdef RUST_PLAYER
+#undef make_leader
+#undef Player
+#endif
 
+#ifdef RUST_PLAYER
+#define drop_leader cpp_drop_leader
+#define Player Player_pl_cpp
+#endif
 // 0x4339a0  Confidence: exact (two set_ai_control call sites: VC6 tail duplication or two source
 // branches each ending in the call).
 bool Player::drop_leader()
@@ -351,7 +424,15 @@ bool Player::drop_leader()
     }
     return false;
 }
+#ifdef RUST_PLAYER
+#undef drop_leader
+#undef Player
+#endif
 
+#ifdef RUST_PLAYER
+#define is_leader cpp_is_leader
+#define Player Player_pl_cpp
+#endif
 // 0x4339e0  Confidence: exact. The if-form bool (D12400) gives the dword load and SHR AL, 3 / AND AL, 1.
 bool Player::is_leader()
 {
@@ -359,7 +440,15 @@ bool Player::is_leader()
         return true;
     return false;
 }
+#ifdef RUST_PLAYER
+#undef is_leader
+#undef Player
+#endif
 
+#ifdef RUST_PLAYER
+#define skill_unlocked cpp_skill_unlocked
+#define Player Player_pl_cpp
+#endif
 // 0x4339f0  Confidence: exact. Skill 0x34 and the summon skills are Joseph's only. skill_is_summon
 // is called a second time in the ring check although it is known false there, so the source tested
 // it in both conditions. Levels: 0x18, 0x11, 0x10 are level_script_table indices.
@@ -385,7 +474,15 @@ bool Player::skill_unlocked(int skill)
     }
     return char_infos[char_info].species == SPECIES_JOSEPH;
 }
+#ifdef RUST_PLAYER
+#undef skill_unlocked
+#undef Player
+#endif
 
+#ifdef RUST_PLAYER
+#define skill_unlocked_at_level cpp_skill_unlocked_at_level
+#define Player Player_pl_cpp
+#endif
 // 0x433b10  Confidence: exact (MOV EAX, 1: int, not bool).
 int Player::skill_unlocked_at_level(int skill)
 {
@@ -402,7 +499,15 @@ int Player::skill_unlocked_at_level(int skill)
     }
     return 0;
 }
+#ifdef RUST_PLAYER
+#undef skill_unlocked_at_level
+#undef Player
+#endif
 
+#ifdef RUST_PLAYER
+#define init_from_character cpp_init_from_character
+#define Player Player_pl_cpp
+#endif
 // 0x433b70  Confidence: exact. Unlike Player::create the progression counts are constants here
 // (0x11, 0xd, 0x10, 0xe), so the array sizes were used, not the count variables.
 void Player::init_from_character(Character *c)
@@ -444,9 +549,16 @@ void Player::init_from_character(Character *c)
     if (c != cur_character && cur_character != NULL && cur_character->ai.group != NULL)
         ai_group_add_member(cur_character->ai.group, c);
 }
+#ifdef RUST_PLAYER
+#undef init_from_character
+#undef Player
+#endif
 
 static void party_lists_atexit_cleanup();
 
+#ifdef RUST_PLAYER
+#define party_lists_init cpp_party_lists_init
+#endif
 // 0x433ca0  Confidence: exact (party_list.next / player_free_list.next stay in registers through
 // the loop; the five records are inserted at the head, so the free list runs Players[4]..[0]).
 void party_lists_init()
@@ -467,6 +579,9 @@ void party_lists_init()
     cur_character = NULL;
     atexit(party_lists_atexit_cleanup);
 }
+#ifdef RUST_PLAYER
+#undef party_lists_init
+#endif
 
 // 0x433d10  Confidence: exact. Same loops as the start of party_remove_all.
 static void party_lists_atexit_cleanup()
@@ -479,6 +594,9 @@ static void party_lists_atexit_cleanup()
         party_remove_player(p, true);
 }
 
+#ifdef RUST_PLAYER
+#define party_set_leader cpp_party_set_leader
+#endif
 // 0x433d60  Confidence: exact (when p already leads, ECX is the reloaded party_leader, the same
 // record; hud_target_mode is stored between the push and the camera call).
 void party_set_leader(Player *p)
@@ -519,7 +637,13 @@ void party_set_leader(Player *p)
     if (game_flags & GF_LEADER_SOUND)
         game_play_sound(0x28, 1.0f, 0.0f, 0, 0);
 }
+#ifdef RUST_PLAYER
+#undef party_set_leader
+#endif
 
+#ifdef RUST_PLAYER
+#define player_from_handle cpp_player_from_handle
+#endif
 // 0x433eb0  Confidence: exact.
 Player *player_from_handle(int handle)
 {
@@ -535,7 +659,13 @@ Player *player_from_handle(int handle)
     }
     return NULL;
 }
+#ifdef RUST_PLAYER
+#undef player_from_handle
+#endif
 
+#ifdef RUST_PLAYER
+#define player_start_skill_cooldown cpp_player_start_skill_cooldown
+#endif
 // 0x433ef0  Confidence: exact (CMP byte, 1 for the Max_skills test).
 void player_start_skill_cooldown(Character *c, int skill)
 {
@@ -547,7 +677,13 @@ void player_start_skill_cooldown(Character *c, int skill)
     if (p != NULL)
         p->skill_cooldown[skill].SetTimeout(skill_table[skill].recovery * 1000);
 }
+#ifdef RUST_PLAYER
+#undef player_start_skill_cooldown
+#endif
 
+#ifdef RUST_PLAYER
+#define party_remove_member cpp_party_remove_member
+#endif
 // 0x433f40  Confidence: exact. Unlinks the character from the active object and living lists by
 // hand (the obj_link_new pair is not called). The first member that is neither dead nor gone becomes
 // leader, whoever led before.
@@ -594,7 +730,13 @@ bool party_remove_member(const char *name)
     }
     return true;
 }
+#ifdef RUST_PLAYER
+#undef party_remove_member
+#endif
 
+#ifdef RUST_PLAYER
+#define party_add_member cpp_party_add_member
+#endif
 // 0x4340d0  Confidence: exact (the HP store goes through an int temporary: FILD of the
 // get_max_stat result). Relinks the character into obj_active_list and, unless dead, into living_list (prev
 // first, as list_append; D7108).
@@ -645,7 +787,13 @@ Player *party_add_member(const char *name)
     }
     return p;
 }
+#ifdef RUST_PLAYER
+#undef party_add_member
+#endif
 
+#ifdef RUST_PLAYER
+#define party_sort_by_species cpp_party_sort_by_species
+#endif
 // 0x434270  Confidence: exact (switch through the jump table 0x434338; the zeroed array may be
 // five assignments or an initialiser list).
 void party_sort_by_species()
@@ -677,7 +825,13 @@ void party_sort_by_species()
         }
     }
 }
+#ifdef RUST_PLAYER
+#undef party_sort_by_species
+#endif
 
+#ifdef RUST_PLAYER
+#define party_count_active cpp_party_count_active
+#endif
 // 0x434350  Confidence: exact.
 int party_count_active()
 {
@@ -692,3 +846,6 @@ int party_count_active()
     }
     return count;
 }
+#ifdef RUST_PLAYER
+#undef party_count_active
+#endif
