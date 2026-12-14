@@ -57,12 +57,20 @@ already the binary's order. Results per function (Observed):
   `dist`, overlap `* 2` as `fadd st, st`, `-(dot * moving_turn_rate) / overlap`, `* -1.5` when blocked, travel_dest
   one unit sideways, `dot(fvec) > 0.5 && t_hit < 0.5`, path_started 2): all as the C++. The vector temporaries the
   x87 keeps unrounded (`vel.x * t` before the add, `op.x` before `ap.x - op.x`) are the compilers' difference.
+  **Not matched, VC6 builds only (Observed):** in the steer block the binary stores `overlap` (`fst [esp+0x20]`) and
+  divides by the stored float (`fdiv [esp+0x20]`) and dots the stored `push`; our VC6 output keeps overlap on the x87
+  stack (`fdivrp`) and one product unrounded. A last-bit difference of `steer_side` (ai_state +0x20c in Sum.exe) is
+  possible there in VC6 builds and dual calls; the 64-bit build follows the source (overlap and push stored as floats,
+  as the binary). Not chased (a source form for VC6's register choice, not a value of the source).
 - **0x4b2af0 turn_towards** (1302/1302 bytes): 102/102 operations, the only hunk the side test's term order (VC6 x
   first; the binary and the source z first). Constants 120.0, 57.295776, 0.95, 0.3, 0.707, 0.01 as the C++.
 - **0x4b3010 follow_path** (3210/3210 bytes): 294 against 295 operations. **One error, fixed (D27331, below):** the
   clear-distance loop's length summed `dn.x^2 + dn.y^2 + dn.z^2`; the binary (0x4b3a06-0x4b3a14) sums x, z, then y.
-  Everything else aligned or was code placement (the `forward_speed < 0.01` test of the `r` branch placed after the
-  pop loop, the insert block after the re-search): the brake `(2s)^2 / (slowdown * s * 2)` (both doublings `fadd st,
+  **A second one, fixed (D27332, below; found by the advisor's review of this reading, 2026-12-14):** `dist =
+  sqrt(dir.x^2 + dir.z^2)` after the three member stores: the binary squares the unrounded x87 differences
+  (0x4b34b1-0x4b34da: `fld st(1); fmulp st(2), st; fld st(0); fmul st, st(1)`), our VC6 output reloaded the rounded
+  floats. The rest that was read aligned or was code placement (the `forward_speed < 0.01` test of the `r` branch
+  placed after the pop loop, the insert block after the re-search): the brake `(2s)^2 / (slowdown * s * 2)` (both doublings `fadd st,
   st`), the facing speed `(y + z + x + 1) * 0.5 * speed_scale`, the turn factor index `(x + z + y) * 5 + 5.5` through
   `_ftol` and the table 0x59d6e8, the constants 0.75, 0.2, 1.5, 0.001, 0.0001, 0.5.
 - **0x4b3c80 travel_steer_update** (1146/1146 bytes): 120/120, the hunks the facing test's term order (documented on
@@ -78,7 +86,16 @@ binary's sums (z^2 + x^2, then y^2: the same value as the binary's x^2 + z^2); t
 so `vc6-matches.txt` is unchanged; the strict sweep of the unit: 13 match, 0 lost (Observed). Unlike D27200 this
 changes the 64-bit build too (its double sum follows the source order): in rare cases the last bit of the double sum,
 and through the sqrt the rounded float (Inferred: very rare; a last-bit difference of a look-ahead distance compared
-with 0). The Rust follows the fixed C++.
+with 0). The Rust follows the fixed C++. **Open risk:** merged-tree plain traces may differ from pre-round-3 reference
+traces in path-following scenarios because of D27331; that is not a porting error.
+
+**C++ fix: D27332** (round 3, ai_move, to renumber at merge): follow_path's direction to the first node is written
+`dir = vector3(target.x - owner->pos.x, 0.0f, target.z - owner->pos.z)` (the constructor form of D16303; was three
+member stores). VC6 8966 then squares the unrounded differences as the binary (Observed with the x87 sequence
+alignment: the hunk is gone; dz^2 + dx^2 against the binary's dx^2 + dz^2, the same value). The function still
+differs (its frame); strict sweep below. The 64-bit build rounds the constructor's float arguments as it rounded the
+stores, so it is unchanged (Inferred from the semantics; the difftest gives 0 differences with the unchanged Rust).
+Only the VC6 builds and dual calls move closer to the original (`ai_path_remaining`, 0x247e874, and the distance).
 
 **Undefined behaviour of the original, and what the Rust builds do** (Observed in the code; the effect Inferred):
 - **follow_path's turn speed factor** `ai_turn_speed_factors[(int)(cos * 5.0f + 5.5f)]` is not bounded: a NaN or
@@ -123,9 +140,12 @@ default it does not reach play_move. A callee listed with its caller is not chec
 
 Saves: `testsaves/01-barbarian-fighter.sav` with walk-masad's clicks (the party follows Joseph: follow sub-modes,
 the avoidance, the wall probes) and `testsaves/02-iron-golem.sav` with combat-golems' clicks (enemies and summons
-traveling and turning). Expected for follow_path in particular: **same** in every call (D27331 is in the C++ now; a
-hybrid DLL built from this source is needed: `node tools/hybrid-build.mjs src/decomp/game/unnamed_ai_move_0x4b1410.cpp
---only 0x4b3010` and so on). Not done in this round (the porting agent may not run the game).
+traveling and turning). A hybrid DLL built from this source is needed (D27331 and D27332 are in the C++ now: `node
+tools/hybrid-build.mjs src/decomp/game/unnamed_ai_move_0x4b1410.cpp --only 0x4b3010` and so on). What may still
+differ by one unit in the last place, from the reading: `steer_side` (ai_state +0x20c) from avoid_characters (the
+overlap kept on the x87 stack, above), and anything downstream of the x87 temporaries the binary keeps unrounded where
+our VC6 output stores them; follow_path's `ai_path_remaining` (0x247e874) should now be **same** (Inferred). Not done
+in this round (the porting agent may not run the game).
 
 ## The function ledger (17 ported; 2 left in C++)
 
@@ -191,7 +211,10 @@ functions store is compared):
 - avoid_characters, path_closest_point: the whole ai_state (0x260 bytes), seg2d_*, pf_cur_*.
 - steer_jitter: the ai_state and the rand state (frand_range).
 - wall_avoid_steer: the ai_state, the wall-hit record, seg2d_*, pf_cur_*.
-- The callees run twice are getters or write only those (listed at the top of the glue). Nested modules of rounds
+- The callees run twice are getters or write only those (listed at the top of the glue; bodies read 2026-12-14:
+  size_radius, get_forward_velocity (ai_suspended, then its out-parameter), get_speed, get_mount, GameTimer::elapsed,
+  avoid_prim_overlap and pf_bsp_find_cell write nothing; timer_get reads QueryPerformanceCounter or, with
+  `[Debug] FixedFrameTime`, the virtual clock `repro_clock_us` without advancing it, and its result is unused). Nested modules of rounds
   1-3: pfgeom / pathfinding's compared functions (pf_point_is_navigable, pf_first_edge_crossing, the segment tests)
   restore their own writes, and theirs are a subset of this snapshot; the characters' and AI's getters (size_radius,
   get_forward_velocity, get_speed, is_mode, living_from_handle, get_mount) write nothing. Hot: wall_avoid_steer,

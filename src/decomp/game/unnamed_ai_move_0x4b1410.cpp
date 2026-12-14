@@ -880,9 +880,10 @@ probed:
         return true;
     }
 
-    dir.x = target.x - owner->pos.x;
-    dir.y = 0.0f;
-    dir.z = target.z - owner->pos.z;
+    // D27332 (round 3, ai_move, to renumber at merge): through the constructor, as D16303, so that VC6 squares the
+    // unrounded differences as the binary does (0x4b34b1-0x4b34da); three member stores made it reload the rounded
+    // floats. The 64-bit build rounds the constructor's arguments, as it rounded the stores: unchanged there.
+    dir = vector3(target.x - owner->pos.x, 0.0f, target.z - owner->pos.z);
     dist = (float)sqrt(dir.x * dir.x + dir.z * dir.z);
     if (dist != 0.0f)
         dir.normalize_safe();
