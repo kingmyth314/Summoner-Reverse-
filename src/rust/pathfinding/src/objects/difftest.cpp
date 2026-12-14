@@ -368,6 +368,8 @@ static void make_world()
     // characters on the two living lists, some type 1 in the active list
     for (int i = 0; i < NCHAR; i++) {
         Character *c = wch(i);
+        // obj's vtable (a deinit of a character runs obj::deinit here; Character's own is not linked)
+        memcpy((void *)c, (void *)wobj(0), sizeof(void *));
         c->instance = (character_instance *)W.insts[i].b;
         c->type = rnd_in(3) ? 7 : 1;
         int which = rnd_in(3);
@@ -375,7 +377,7 @@ static void make_world()
         else if (which == 1) link_living(&living_list_inactive, c);
         if (c->type == 1 && rnd_in(2)) {
             cpp_ob(c)->cpp_link_new(1);
-            c->obj_flags = rnd_in(4) & ~4u;
+            c->obj_flags = rnd_in(8);
         }
     }
     // players holding handles
@@ -407,6 +409,8 @@ static void make_world()
         W.pick_layers[i] = rnd_in(3);
     }
     if (rnd_in(20) == 0) objects_initialized = false;
+    // the handle counter again (the population above moved it), near the wrap in one case of four
+    obj_handle_next = rnd_in(4) == 0 ? obj_handle_max - rnd_in(3) : 1 + rnd_in(1000);
 }
 static int rnd_handle()
 {

@@ -52,7 +52,7 @@ const MUTANTS = [
   ["container::remove_item", "num_items--;", "num_items -= 2;"],
   ["container::clear", "items[i] = NULL;", "items[i] = items[0];"],
   ["container::get_item", "return items[i];", "return items[0];"],
-  ["obj_from_handle", "if (handle == -1)", "if (handle == -2)"],
+  ["obj_from_handle", "return obj_slots[i].object;", "return obj_slots[i ^ 1].object;"],
   ["living_from_handle", "== true", "== false"],
   ["handle_to_index", "int i = handle % MAX_OBJECTS;", "int i = handle % MAX_OBJECTS + 1;"],
   ["objects_reset", "items_init_pool();", "items_init_pool(); items_init_pool();"],
