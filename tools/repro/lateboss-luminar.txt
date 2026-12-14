@@ -1,0 +1,30 @@
+# testsaves/20-luminar.sav, written 2026-12-14 (round 3 of the Rust port, for round 4): no input; the intro plays on
+# loading and the fight runs by itself. The lead's 3,600-frame survey did not reach this fight; 12,000 frames = 200 s.
+atframe 1200
+party
+npcdead Luminar
+atframe 2400
+party
+npcdead Luminar
+atframe 3600
+party
+npcdead Luminar
+atframe 4800
+party
+npcdead Luminar
+atframe 6000
+party
+npcdead Luminar
+atframe 7200
+party
+npcdead Luminar
+atframe 8400
+party
+npcdead Luminar
+atframe 9600
+party
+npcdead Luminar
+atframe 10800
+party
+npcdead Luminar
+atframe 12000
