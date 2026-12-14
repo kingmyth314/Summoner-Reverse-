@@ -46,6 +46,8 @@ Seven agents shared the machine: one full x64 build took 3 to 10 minutes.
   (the dot kept unrounded for the compares, the asin of the unrounded value, the result returned in st0) are the
   ones D9600 / D9810 describe: last-bit, not behaviour, and D9810's dual calls found the values equal (18 of 18).
   The 64-bit build rounds each of them to float (clang calls `asinf`); the Rust copies the 64-bit build.
+  *Corrected 2026-12-14: the tail was read but not set against our VC6 output, which had `fimul sign` before the
+  `fmul`. That order is not last-bit-neutral (D27200; see "The slot fraction's multiply order" below).*
 - **0x4b6c10 party_spread_attackers** (1547/1547 bytes, +0x8: the frame, 0xc0 against 0x90): the 2 s timer test
   (`elapsed` first, `valid` only when not elapsed), the target scan (sub-mode 0x22 returns, `num_target_points` word
   at +0x188), the two-attacker case (`list[1] - list[0] < 0.75` else continue, slot `list[0] + 1.0` with pick 1),
@@ -64,7 +66,7 @@ Seven agents shared the machine: one full x64 build took 3 to 10 minutes.
   four empty think hooks are folded into `empty_function` 0x4f13e0 (the tag's doubt is only whether they are four
   functions and their names).
 
-**C++ fixes:** none needed (no D number taken).
+**C++ fixes:** none needed (no D number taken). *Corrected 2026-12-14: one, D27200, after the dual calls (below).*
 
 **Undefined behaviour of the original, and what the Rust builds do** (Observed in the code; the effect Inferred):
 - **party_spread_attackers' slot of 5 or more.** The slot `list[i].slot + 1.0` (or `+ 0.75`) is wrapped only when
@@ -219,3 +221,42 @@ the steering were changed until each was caught.
   `tools/repro/ai_think-stealth.txt` (docs/future/repeatable-runs.md) are for the lead to list at the merge.
 - Nothing else. (The difftest's mutant table lives in the tool, as ghost_rider's; `tools/rust-mutants.mjs` was not
   changed.)
+
+## The slot fraction's multiply order (D27200, 2026-12-14)
+
+**What was found.** The lead's dual calls of 2026-12-13 (reach.md, step 4) found `ai_choose_attack_slot` 0x4b6a90
+different from Sum.exe in 4 of 36 calls, in st0 only, by one unit in the last place at 53 bits (Observed, by the
+lead). Reading 0x4b6a90 against our VC6 listing (`tools/vc6-compare.mjs --keep`, `tools/vc6-side.mjs`; Observed):
+everything up to `call _CIasin` computes the same values (the centres, d, the dots, the cross product: the same
+operands and roundings, the out-of-line helpers 0x4da830 / 0x45b680 / 0x45b6b0 / 0x4b24f0 round as the inlined
+code does), but the tail differed: the binary does `fmul 0.7957747; fimul sign; fiadd best`, our VC6 output did
+`fimul sign; fmul 0.7957747; fiadd best`. D9600 had called the orders equal because a product by +-1 is exact.
+
+**Why it matters (Observed).** The asin body (0x56ea14) ends in `fpatan`, which returns a full 64-bit mantissa whatever
+the precision control; `fimul` obeys the control (53 bits in the game), so multiplying by the sign first rounds asin's
+result to 53 bits, and the `fmul` rounds again. A test program (x87 at control word 0x27f, asin computed as
+Sum.exe's body does, a million random inputs; scratch only, not committed) gives different results for the two
+orders in **10.4%** of cases; the dual calls' 4 of 36 is 11%.
+
+**The fix.** `r = sign * ((float)asin(s) * 0.7957747f) + best;` (was `(float)asin(s) * 0.7957747f * sign + best`).
+VC6 8966 now emits `fmul [const]`, then `fimul sign`, `fiadd best`, as the binary (Observed in the listing). The
+function still does not byte-match (301/381 bytes; D9810's frame), so `vc6-matches.txt` is unchanged; the strict
+sweep: 5,618 matched, 0 lost (Observed). The form `r = asin * c; r = r * sign + best` gives the same VC6 code but a
+float store clang keeps, so it was not used.
+
+**The 64-bit build: unchanged (Observed).** The clang x64 code of the function (difftest's unit.o, both source forms
+disassembled) does the same SSE operations in both forms: `asinf`'s result widened, `mulsd` by the constant, `mulsd`
+by the sign, `addsd` best; only the scheduling moved. The Rust (`ai_think.rs`) was therefore not changed;
+`node tools/rust-ai_think-difftest.mjs`: 0 differences in every function (ai_choose_attack_slot 3,125 calls);
+`--mutate all`: all 32 mutants caught (ai_choose_attack_slot's: 523 differences in 625 calls). `cargo test --release`
+57 passed. Only the VC6 builds (shipped hybrid, `--config fixed`) change: closer to the original.
+
+**Still open (Inferred).** That this explains all 4 differing calls, until the dual calls are repeated with a hybrid
+DLL built from this source (below). The dot products' compares and the asin input were already the original's.
+
+**For the lead.** Rebuild the hybrid DLL with this unit (`node tools/hybrid-build.mjs
+src/decomp/game/unnamed_ai_think_0x4b5140.cpp --only 0x4b6a90`), `[Hybrid] Dual=` a list with the one line
+`0x4b6a90 f` (not 0x4b6c10 in the same run: a callee listed with its caller is not checked), `DualSamples=300`, and
+rerun runs A and D (the Phoenix Rider save, 60 s of the fight, `npcgoto` to the rider, 90 s more), and if time
+allows a fight with several party members on one target (combat-golems, combat-skills). Expected: every call
+**same**, st0 included.

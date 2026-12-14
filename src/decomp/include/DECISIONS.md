@@ -7149,7 +7149,9 @@ unrounded (`fsub st(0), st(1)`); y and z are rounded in both. So `d.x` (and afte
 direction) differs in the last bits, and from there the cross product and the asin. The tail is the same in both:
 `fabs; fst [s]; call _CIasin` on the 80-bit value, `fmul 0.7957747f`, `fimul sign`, `fiadd best`, the result
 returned in st0 without a float store (VC6 puts the exact `fimul` by +-1 before the `fmul`; the value is the same).
-The dot products: the binary sums `sd.z*d.z + sd.y*d.y` first, then `sd.x*d.x` (`0x4b6b50`); the source's
+*Corrected 2026-12-14 (D27200): the value is not the same. `fpatan` returns a 64-bit mantissa whatever the
+precision control, and `fimul` obeys it, so the `fimul` first rounds asin's result to 53 bits before the `fmul`
+rounds again; about 10% of results differ by one unit in the last place.* The dot products: the binary sums `sd.z*d.z + sd.y*d.y` first, then `sd.x*d.x` (`0x4b6b50`); the source's
 `sd.z * d.z + sd.y * d.y + sd.x * d.x` compiled as x + y + z. `sd.dot(d)` (vector.h: VC6 sums the z term first,
 D504) gives the binary's order; applied. The frame (0x44 against 0x2c) is the two vector temporaries of the
 constructor call and of operator-.
@@ -15705,3 +15707,22 @@ range helper (221: the separate slots come back).
   test of gr_setup_3d (D26001), effects_parse_arr_line's entry exit target, and the large ai_move functions
   (avoid_characters, follow_path, mode_traveling_frame, turn_towards, ai_find_nearest_wall_hit: EBX pushed and
   used for 0, ternaries as branches, many scheduling differences; not attempted in depth).
+
+## Fixes from the Rust port's checks against the original (D27200-)
+
+**D27200 (2026-12-14, game/unnamed_ai_think_0x4b5140.cpp; value fix in the decomp, corrects D9600).
+ai_choose_attack_slot 0x4b6a90: the slot fraction multiplies by 0.7957747 before the sign.** Dual calls against
+Sum.exe (round 2 of the Rust port, 2026-12-14) found 4 of 36 results different in st0 by one unit in the last place
+at 53 bits, memory and eax the same. The binary's tail is `call _CIasin; fmul [0x581c00]; fimul sign; fiadd best`
+(0x4b6bdf..0x4b6bf2); VC6 8966 compiled the source `(float)asin(s) * 0.7957747f * sign + best` as `fimul sign;
+fmul; fiadd` (Observed in the listing). D9600 had called the two orders equal because a product by +-1 is exact.
+It is not exact here: the asin body (0x56ea14) ends in `fpatan`, whose result keeps a 64-bit mantissa whatever the
+precision control, while `fimul` obeys the control (53 bits in the game), so `fimul` first rounds asin's result to
+53 bits and the `fmul` rounds a second time. A test program (x87 at control word 0x27f, the asin as Sum.exe
+computes it, a million random inputs) gives different results for the two orders in 10.4% of cases (Observed); 4 of
+36 is 11%. The source `sign * ((float)asin(s) * 0.7957747f) + best` gives VC6's `fmul [const]; ... fimul sign;
+fiadd best`, the binary's order (Observed). `r = (float)asin(s) * 0.7957747f; r = r * sign + best;` gives the same
+VC6 code but adds a float store that clang keeps, so it was not used. That this explains all 4 differences is
+Inferred until the dual calls are repeated. The function still does not byte-match (301/381 bytes: D9810's
+`inline_depth(0)` frame, D9601). The 64-bit clang build (`-ffp-eval-method=double`, SSE) computes the same in both
+forms: a double product by +-1 is exact (Inferred; the Rust differential test, unchanged, still agrees).
