@@ -1,0 +1,20 @@
+# testsaves/01-barbarian-fighter.sav (Masad), written 2026-12-14 for the Rust round 3 (src/rust/notes/character_instance.md),
+# not run by its author (the porters do not run the game): walk-masad.txt with the console variable Use_turn_anims on
+# (the Turn_anims command, bound to a key by the #ini line and sent with postkey before the first click). With it on, a
+# member that turns in place plays the turn-left / turn-right move and ai_move calls character_instance::set_anim_speed
+# (game/unnamed_ai_move_0x4b1410.cpp), which no other scenario reaches. A developer toggle, not player input: an
+# equivalence test of the plain build against --rust / --rust-check only. The clicks are walk-masad's (capture pixels
+# of the 2560x1440 test window); the last click turns Joseph back toward the start so he turns in place. 4,800 frames.
+#ini ConsoleKeys Numpad1=Turn_anims 1
+atframe 600
+postkey Numpad1
+atframe 800
+click 700 260
+atframe 1200
+click 430 260
+atframe 3000
+party
+postkey Right 60
+atframe 3400
+click 1100 600
+atframe 4800
