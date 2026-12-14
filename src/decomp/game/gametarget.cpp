@@ -96,6 +96,9 @@ bool  world_click_handled;                                    // 0x60aba0
 const char *world_pick_filter;                                // 0x60aba4
 int   world_pick_lobj_counter;                                // 0x60aba8
 
+#ifdef RUST_GAMETARGET
+#define world_pick_set_skill_filter cpp_world_pick_set_skill_filter
+#endif
 // 0x43a370  Confidence: exact.
 void world_pick_set_skill_filter(int skill)
 {
@@ -103,13 +106,25 @@ void world_pick_set_skill_filter(int skill)
     if (skill == 0x26)
         world_pick_filter = world_pick_skill26_filter;
 }
+#ifdef RUST_GAMETARGET
+#undef world_pick_set_skill_filter
+#endif
 
+#ifdef RUST_GAMETARGET
+#define world_pick_clear_filter cpp_world_pick_clear_filter
+#endif
 // 0x43a390  Confidence: exact.
 void world_pick_clear_filter()
 {
     world_pick_filter = NULL;
 }
+#ifdef RUST_GAMETARGET
+#undef world_pick_clear_filter
+#endif
 
+#ifdef RUST_GAMETARGET
+#define party_order_attack cpp_party_order_attack
+#endif
 // 0x43a3a0  Confidence: exact (VC6 byte match) (is_leader compared with true: cmp al, 1). Every party member that is
 // the leader, or not on hold and without a target, attacks (in a network game only cur_character).
 void party_order_attack(Character *target)
@@ -130,7 +145,13 @@ void party_order_attack(Character *target)
     }
     game_play_sound(SOUND_CLICK_BAD, 1.0f, 0, 0, 0);
 }
+#ifdef RUST_GAMETARGET
+#undef party_order_attack
+#endif
 
+#ifdef RUST_GAMETARGET
+#define character_can_talk_to cpp_character_can_talk_to
+#endif
 // 0x43a460  Confidence: exact (VC6 byte match, D23601) (the order of the length sum's terms; the name test is written on the
 // array member, the code tests its address too). Not while a conversation runs or the NPC is dead; on
 // level 0x1d not while a type 5 / 9 entity in AI mode 3 targets a party member; then within 5 m between
@@ -180,7 +201,13 @@ int character_can_talk_to(Character *npc)
     }
     return 0;
 }
+#ifdef RUST_GAMETARGET
+#undef character_can_talk_to
+#endif
 
+#ifdef RUST_GAMETARGET
+#define world_tint_gold_object cpp_world_tint_gold_object
+#endif
 // 0x43a600  Confidence: exact (VC6 byte match) (the index typo). While the 5 s timer of hud_set_timed_highlight runs,
 // the dropped object is tinted gold. The blue argument reads world_tint_gold[3], one past the array:
 // the four bytes of "gold" (0x594430) as a float, about 1.7e22 (game bug; NOTES). 0x59442c (the 0.51)
@@ -198,7 +225,13 @@ void world_tint_gold_object()
 #endif
     }
 }
+#ifdef RUST_GAMETARGET
+#undef world_tint_gold_object
+#endif
 
+#ifdef RUST_GAMETARGET
+#define world_hover_tint_object cpp_world_hover_tint_object
+#endif
 // 0x43a650  Confidence: exact. The colour pulses between 0.5 and 1.0 times the tint.
 void world_hover_tint_object(obj *o, float r, float g, float b)
 {
@@ -210,7 +243,13 @@ void world_hover_tint_object(obj *o, float r, float g, float b)
     ui_apply_pulse_rgb(&pr, &pg, &pb, 0);
     hover_tint_set_object(o, (pr + 1.0f) * r * 0.5f, (pg + 1.0f) * g * 0.5f, (pb + 1.0f) * b * 0.5f);
 }
+#ifdef RUST_GAMETARGET
+#undef world_hover_tint_object
+#endif
 
+#ifdef RUST_GAMETARGET
+#define object_open_pickup cpp_object_open_pickup
+#endif
 // 0x43a6e0  Confidence: exact (VC6 byte match, match30; was likely; D8902: the screen argument through a block-scope copy, D7004). Earlier note: (the request record's third field is not written). A client asks the
 // host (service request 3 with the container's net handle) and returns; the host tells the others,
 // then the pickup screen (4) opens on the container.
@@ -231,7 +270,13 @@ void object_open_pickup(obj *o)
         interface_set_screen(4, &open);
     }
 }
+#ifdef RUST_GAMETARGET
+#undef object_open_pickup
+#endif
 
+#ifdef RUST_GAMETARGET
+#define world_pick_lobj cpp_world_pick_lobj
+#endif
 // 0x43a770  Confidence: exact (the loop and the hit test as one condition; the four initialised locals in
 // store order, iter, index, flag, best: D14600). The level object the mouse
 // ray hits first, as far as the near fog distance, among the drawn opaque ones; *face is the face index
@@ -263,7 +308,13 @@ int world_pick_lobj(vector3 *origin, vector3 *dir, vector3 *hit, int *face)
     } while (h.num_hits);
     return index;
 }
+#ifdef RUST_GAMETARGET
+#undef world_pick_lobj
+#endif
 
+#ifdef RUST_GAMETARGET
+#define world_pick_reset cpp_world_pick_reset
+#endif
 // 0x43a940  Confidence: exact (level_load).
 void world_pick_reset()
 {
@@ -272,18 +323,30 @@ void world_pick_reset()
     world_hover_portrait_character = NULL;
     world_pick_portrait_clicked = false;
 }
+#ifdef RUST_GAMETARGET
+#undef world_pick_reset
+#endif
 
+#ifdef RUST_GAMETARGET
+#define world_pick_debug_hook cpp_world_pick_debug_hook
+#endif
 // An empty function world_mouse_frame calls with (level object, face) (a debug hook; name ours). It has no
 // address of its own: identical-code folding merged it into the bare ret at 0x40acc0
 // (empty_frame_hook_40acc0, new_gamelist.cpp). Confidence: unsure (D1507).
 void world_pick_debug_hook(lobj *l, int face)
 {
 }
+#ifdef RUST_GAMETARGET
+#undef world_pick_debug_hook
+#endif
 
 // 0x43cd40 (no sum.symbols name)  Confidence: exact. The atexit handler of world_mouse_frame's static
 // hit_pos: a bare ret (VC6 registers one for a function-local static of class type, as for
 // levelrender_wave_lobj's GameTimer).
 
+#ifdef RUST_GAMETARGET
+#define world_mouse_frame cpp_world_mouse_frame
+#endif
 // 0x43a960  Confidence: likely (big; the local layout, the tests of the character distance and the
 // statics' kinds). Every frame of state_game_frame: picks the level object (every third frame) and the
 // object under the mouse, tints it, and handles the click (world_mouse_hover_target's result).
@@ -511,7 +574,13 @@ void world_mouse_frame(unsigned int *input, vector3 *eye)
     }
     world_click_move(input, &hit_pos, l);
 }
+#ifdef RUST_GAMETARGET
+#undef world_mouse_frame
+#endif
 
+#ifdef RUST_GAMETARGET
+#define world_hover_tint_character cpp_world_hover_tint_character
+#endif
 // 0x43b1d0  Confidence: exact. world_hover_tint_object for a level object (door, container).
 void world_hover_tint_character(lobj *l, float r, float g, float b)
 {
@@ -523,7 +592,13 @@ void world_hover_tint_character(lobj *l, float r, float g, float b)
     ui_apply_pulse_rgb(&pr, &pg, &pb, 0);
     hover_tint_set_character(l, (pr + 1.0f) * r * 0.5f, (pg + 1.0f) * g * 0.5f, (pb + 1.0f) * b * 0.5f);
 }
+#ifdef RUST_GAMETARGET
+#undef world_hover_tint_character
+#endif
 
+#ifdef RUST_GAMETARGET
+#define world_pick_under_mouse cpp_world_pick_under_mouse
+#endif
 // 0x43b260  Confidence: likely (the inline vector members: the first ones expanded, the later ones
 // called as the COMDATs 0x410cd0 / 0x43b580 / 0x413190; the dead copies of operator='s result). The
 // left button held: the mouse ray against the horizontal plane through cur_character (else against the
@@ -576,6 +651,9 @@ void world_pick_under_mouse(vector3 *eye, vector3 *dir, vector3 *out, unsigned i
     if (world_mouse_auto_turn && held > 4.0f)
         game_camera.wanted_dir = *out;
 }
+#ifdef RUST_GAMETARGET
+#undef world_pick_under_mouse
+#endif
 
 // 0x43b580 vector3::vector3(float, float, float) (vsdk/math/vector.h): the COMDAT of the inline
 // constructor, emitted after its first out-of-line use (world_pick_under_mouse). Confidence: exact
@@ -585,6 +663,9 @@ void world_pick_under_mouse(vector3 *eye, vector3 *dir, vector3 *out, unsigned i
 // world_pick_under_mouse; its -1.0f is this unit's .rdata 0x580e1c. Confidence: exact (compiler-generated
 // from the header).
 
+#ifdef RUST_GAMETARGET
+#define world_mouse_hover_target cpp_world_mouse_hover_target
+#endif
 // 0x43b5e0  Confidence: exact (VC6 byte match, D23604) (two jump tables: 0x43bb60 by hud_target_mode + 1, 0x43bb70 by object type
 // - 3). Tints what is under the mouse and says what a click does (WORLD_CLICK_*); for a targeted skill or
 // item it also places the target decal and sets *valid.
@@ -727,11 +808,17 @@ int world_mouse_hover_target(unsigned int *input, lobj *l, lobj *door, int face,
     }
     return WORLD_CLICK_NONE;
 }
+#ifdef RUST_GAMETARGET
+#undef world_mouse_hover_target
+#endif
 
 // D8902: by-value inline float min / max (as the camera unit, D7500); names ours.
 static inline float pick_min(float a, float b) { return a < b ? a : b; }
 static inline float pick_max(float a, float b) { return a > b ? a : b; }
 
+#ifdef RUST_GAMETARGET
+#define world_pick_ground_point cpp_world_pick_ground_point
+#endif
 // 0x43bba0  Confidence: exact (VC6 byte match, match30; was likely; D8902: by-value inline float min / max, the eye distance unnamed, the lobj index local). Earlier note: (the else-first order of the validity test; min / max of the decal scale).
 // Places the target decal at pos, sized by the view (tan of the smaller fov times the eye distance) and,
 // with check, valid only on a lobj with flag 0x40, navigable, within 5 m of height and 3..13 m away
@@ -795,7 +882,13 @@ bool world_pick_ground_point(int ok_cursor, int bad_cursor, lobj *l, int face, v
     place_ground_decal(valid ? ok_cursor : bad_cursor, pos, angle * 57.295776f, scale * sx, scale * sy);
     return valid;
 }
+#ifdef RUST_GAMETARGET
+#undef world_pick_ground_point
+#endif
 
+#ifdef RUST_GAMETARGET
+#define world_click_move cpp_world_click_move
+#endif
 // 0x43be80  Confidence: exact (the flag form of the navigability result). A click on the ground: no
 // move in a conversation (game flag 0x100) or while an attack must finish; a point off the nav mesh is
 // moved to the nearest navigable one, 1.5 m back towards the character; an avoidance obstacle refuses
@@ -835,7 +928,13 @@ void world_click_move(unsigned int *input, vector3 *pos, lobj *l)
     }
     world_last_click_pos = *pos;
 }
+#ifdef RUST_GAMETARGET
+#undef world_click_move
+#endif
 
+#ifdef RUST_GAMETARGET
+#define object_try_unlock_or_open cpp_object_try_unlock_or_open
+#endif
 // 0x43c060  Confidence: exact (VC6 byte match, D23605) (the key search's flag; the duplicated message tails
 // are the compiler's).
 // A key (party inventory or equipped by a party member) unlocks a locked door for good ("Unlocked!").
@@ -933,7 +1032,13 @@ void object_try_unlock_or_open(lobj *l)
     if (MP_IS_HOST())
         door_find_by_mesh(mp_local_player->id, l - lobjs, !open);
 }
+#ifdef RUST_GAMETARGET
+#undef object_try_unlock_or_open
+#endif
 
+#ifdef RUST_GAMETARGET
+#define container_examine cpp_container_examine
+#endif
 // 0x43c420  Confidence: exact (D10401: the format strings read into locals before the item name call; text is
 // 0xfc bytes in the frame). A level container (lc entry): once
 // its item or gold; an emptied one says "Nothing!", one without contents shows its name text.
@@ -968,7 +1073,13 @@ void container_examine(lobj *l)
     if (strlen(lc_entries[i].name))
         ui_message_box_show(XSTR("Examine", 631), lc_entries[i].name, -1, -1, 1, buttons, NULL, 1);
 }
+#ifdef RUST_GAMETARGET
+#undef container_examine
+#endif
 
+#ifdef RUST_GAMETARGET
+#define player_talk_to cpp_player_talk_to
+#endif
 // 0x43c5a0  Confidence: exact. Starts the NPC's conversation (game flag 0x100 for its duration).
 void player_talk_to(Character *npc)
 {
@@ -985,7 +1096,13 @@ void player_talk_to(Character *npc)
     }
     game_play_sound(SOUND_CLICK_BAD, 1.0f, 0, 0, 0);
 }
+#ifdef RUST_GAMETARGET
+#undef player_talk_to
+#endif
 
+#ifdef RUST_GAMETARGET
+#define pick_test_character cpp_pick_test_character
+#endif
 // 0x43c620  Confidence: likely (D12404: off, closest and d at function scope, d = off - closest; D19001: the
 // character's height through a local stored after off.x / off.z, d2 summed in two statements and dz2 + dx2
 // built in an h2 local give the binary's stores and FPU stack; only the `add esp, 8` after the distance call
@@ -1060,7 +1177,13 @@ obj *pick_test_character(vector3 *hit)
     }
     return best;
 }
+#ifdef RUST_GAMETARGET
+#undef pick_test_character
+#endif
 
+#ifdef RUST_GAMETARGET
+#define chain_attack_select cpp_chain_attack_select
+#endif
 // 0x43c830  Confidence: exact (the three float tests after the messages are kept as written; -100 and
 // 100 are chain_check_window's "not in a chain" results). On a right click outside the 1 s timer: the
 // chain slot from the held key (Shift 1, Ctrl 2, Alt 3, CapsLock 0, none: the leader's default, which then
@@ -1114,7 +1237,13 @@ void chain_attack_select(unsigned int *input)
     if (cur_character->combat.chain_check_window(SKILL_NONE) == 0.0f)
         levelrender_draw_chain_marker = true;
 }
+#ifdef RUST_GAMETARGET
+#undef chain_attack_select
+#endif
 
+#ifdef RUST_GAMETARGET
+#define object_use_container cpp_object_use_container
+#endif
 // 0x43cb60  Confidence: exact (jump table 0x43cd30 for kinds 1..4). The action hud_interact_nearest chose
 // (the interact key): 1 gold pile, 2 container object, 3 door, 4 level container.
 void object_use_container()
@@ -1163,7 +1292,13 @@ void object_use_container()
     }
     world_interact_kind = 0;
 }
+#ifdef RUST_GAMETARGET
+#undef object_use_container
+#endif
 
+#ifdef RUST_GAMETARGET
+#define hud_set_timed_highlight cpp_hud_set_timed_highlight
+#endif
 // 0x43cd50  Confidence: exact. monster_drop_loot passes the dropped item's handle.
 void hud_set_timed_highlight(int handle)
 {
@@ -1172,3 +1307,6 @@ void hud_set_timed_highlight(int handle)
         gold_highlight_timer.SetTimeout(5000);
     }
 }
+#ifdef RUST_GAMETARGET
+#undef hud_set_timed_highlight
+#endif
