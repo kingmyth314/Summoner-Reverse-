@@ -21,7 +21,8 @@ unit, `tools/rust-items-difftest.mjs` with `src/rust/pathfinding/src/items/{diff
 | Difftest 0 differences in 100,000 cases | 17:03 |
 | Every mutant caught (29 of 29; 25 of 25 through the check wrappers) | 17:09 |
 | First link build (`--rust`, through the lock) started | 17:10 |
-| End | see the last commit |
+| Builds and the sweep done (all through the lock) | 17:28 |
+| End | 17:30 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -217,8 +218,9 @@ ones (so that run exits 1).
 
 - Out of game (done here): the difftest, `--mutate all`, `--check-glue`, `--check-glue --mutate all` (expected: 4
   NOT CAUGHT, the trace-only ones).
-- The builds: see the last commit's message for what passed here (x64 `--rust`, `--rust-check`, plain, VC6 `fixed`,
-  the strict sweep of `game/items\.cpp`).
+- The builds (done here, Observed 2026-12-14, through the lock): x64 experimental `--rust`, `--rust-check` and plain,
+  VC6 `fixed`: unresolved 0, multiply defined 0; strict sweep `--only game/items\.cpp`: 30 matched, 0 lost;
+  `cargo test --release` 59 passed.
 - In the game: the reach.md scenarios plain against `--rust` and `--rust-check`, and the new
   `tools/repro/items-popup.txt` (pt-08; written, not run: `--frames 2100`). Acceptance: the `--rust` exit report shows
   Rust calls of `ring_format_info`, `character_can_equip_item` and `character_meets_item_requirements`; no
