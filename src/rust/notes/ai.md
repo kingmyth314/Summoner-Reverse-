@@ -20,7 +20,10 @@ Files: `src/rust/pathfinding/src/ai.rs` (the Rust), `src/decomp/modern/rust_ai.c
 | End of the pre-port check (the D27310 fix, the unit's strict sweep 0 lost, committed) | 16:44 |
 | First build of the Rust (cargo, the game library) | 16:56 |
 | Difftest: 0 differences in 240,000 cases | 17:06 |
-| (see the end of the file for the builds, the mutants and the end) | |
+| 80 of 80 mutants caught | 17:25 |
+| `--rust` linked (unresolved 0, multiply defined 0) | 17:16 |
+| `--rust-check`, plain x64, VC6 `fixed` linked (each unresolved 0, multiply defined 0; the build lock's queue held them about 20 minutes) | 17:52 |
+| End (notes, commit) | 17:55 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-3 and 5)
 
@@ -187,7 +190,27 @@ ai-save-knock runs); (c): none.
 | `node tools/rust-ai-difftest.mjs --mutate all` (16,000 cases, 200 calls per function) | **80 of 80 mutants caught** (1 to several hundred differences in 200 calls; the weakest: 1). Three first missed and were fixed by steering (half the cases): call_for_help (a monster team close together, idle, without targets), ai_update_perception (an active idle monster outside multiplayer, the sphere test), the disabled sub-modes (is_knocked_down etc.); knock_down_local's first mutant sat in the dead branch (above) and was moved to the live one. A transient "Permission denied" on the mutant exe stopped the first run: the link now retries |
 | `cargo test --release` (src/rust/pathfinding) | 61 passed (4 new: the directions, the slot table, the cast time's one rounding, the dot / path-start tests) |
 | `link-build --config experimental --compiler clang --arch x64 --rust` | 259 units, unresolved 0, multiply defined 0 (17:16) |
+| `link-build ... --rust-check`; plain `--config experimental --compiler clang --arch x64`; `--config fixed` (VC6) | each 259 units, unresolved 0, multiply defined 0 |
 | `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "game/ai\.cpp" --check src/decomp/vc6-matches.txt` (with the windows) | 86 matched, 0 lost |
+
+## What the lead must run
+
+1. The existing scenarios plain against `--rust` and `--rust-check` (61 of the 80 functions reached on the C++ build,
+   reach.md); `rust ai:` lines give the Rust's counts and the event "attack point index out of range" (expected 0).
+2. The new `tools/repro/ai-save-knock.txt` (testsaves/02-iron-golem.sav): ai_state::save through `savenow`. Unknown
+   until run whether savenow and knock behave there as planned.
+3. The check soak: 34 compared functions; the mode tests run millions of compared calls (no snapshot);
+   ai_update_perception compares one call in 16.
+4. Step 4's dual calls (above), when the game is free.
+5. After each merge batch: `node tools/rust-ai-difftest.mjs` and `--mutate all`.
+
+## Merge risks
+
+- The shim names `rs_cb_ai_move_frame` (Character::ai_move_frame) and `rs_cb_ai_combat_set_target` start like the
+  ai_move and ai_combat modules' likely prefixes; a duplicate symbol at the merge would show as "multiply defined" and
+  needs a rename on one side (not renamed here: the builds were already queued).
+- Other modules that mock or define ai.cpp's public names in their difftests (ai_think's difftest does, for is_mode,
+  add_attack, go_idle ...) are unaffected: they link the unit they test, not this glue.
 
 ## Requests for shared files (not edited: the brief's limits)
 
