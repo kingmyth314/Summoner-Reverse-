@@ -21,7 +21,8 @@ in the unit, the difftest (`tools/rust-boss_ai-difftest.mjs`, `src/rust/pathfind
 | First build of the Rust (cargo, the game library) | 16:57 |
 | `--rust` links (unresolved 0; multiply defined 0) | 17:12 (390 s of it waiting for the build lock) |
 | Difftest: 0 differences in 300,000 cases | 17:09 |
-| End | (below) |
+| Mutants 63 of 63, notes | 17:30 |
+| End (all builds, the last waiting 37 minutes for the lock) | 17:58 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -161,12 +162,12 @@ All Observed on 2026-12-14, in this worktree (filled in below as they finished).
 |---|---|
 | `cargo test --release` (src/rust/pathfinding) | 60 passed (3 new: the decay, the weights and the int range, each failing if its expression were evaluated in f32) |
 | `link-build --config experimental --compiler clang --arch x64 --rust` | unresolved 0; multiply defined 0; no new warning in the unit or the glue |
-| the same with `--rust-check` | (pending) |
-| the same without `--rust` | (pending) |
-| `--config fixed` (VC6) | (pending) |
-| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only boss_ai --check src/decomp/vc6-matches.txt` | (pending) |
+| the same with `--rust-check` | unresolved 0; multiply defined 0 (17:54, after 2,207 s waiting for the lock) |
+| the same without `--rust` | unresolved 0; multiply defined 0 |
+| `--config fixed` (VC6) | unresolved 0; multiply defined 0 |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only boss_ai --check src/decomp/vc6-matches.txt` | 56 match, 2 differ (the two above), 0 lost; the `#undef ai_state` between boss_turn_rate_override's signature and its `{` did not lose it |
 | `node tools/rust-boss_ai-difftest.mjs --cases 300000` | 0 differences (all 57 functions, about 5,260 cases each) |
-| `node tools/rust-boss_ai-difftest.mjs --mutate all` | (pending) |
+| `node tools/rust-boss_ai-difftest.mjs --mutate all` | 63 of 63 caught (57 one per function, 6 width mutants). The first run caught 58: five needed a world change, not more cases: ties for the `>` / `<=` boundary mutants (distances, radii and ranges on a 0.5 grid half the time, integer graph points, a quarter of the rolls exactly 0 / 1/4 / 1/2 / 3/4, integer weights), the tiger / serpent in their turning stage for boss_turn_rate_override, and ranges up to 1e9 for rand_int_range's width mutant |
 
 No game run (the brief): the check mode's numbers and the state trace are the lead's to take.
 
