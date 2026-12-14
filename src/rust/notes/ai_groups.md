@@ -136,3 +136,27 @@ console's `arg_type` replay the same sequence on both sides.
   that is the same field (the struct has no pointer, so its layout is the 32-bit one).
 - Another module whose difftest links the whole library and defines its own `ai_groups` stand-in would now fail to
   link (duplicate symbol). None does today (grep).
+
+## Results of the required checks, both modules (Observed, 2026-12-14)
+
+| Check | Result |
+|---|---|
+| `cargo test --release` | 59 passed (new: the objects data's sizes, the groups' initial state and sizes) |
+| `--config experimental --compiler clang --arch x64 --rust` | 259 units, `unresolved 0; multiply defined 0` (17:49) |
+| the same with `--rust-check` | `unresolved 0; multiply defined 0` (17:44) |
+| plain x64 clang, `--config fixed` (VC6) | both `unresolved 0; multiply defined 0` |
+| `VC6_STRICT=1 vc6-sweep --only game/objects\.cpp` / `--only unnamed_ai_groups_0x492b00` | 40 of 40 and 18 of 18 matched, **0 lost** (a first run with `(a\|b)` in the regex failed: cmd.exe, which the build lock's `shell: true` uses, took the `\|` as a pipe) |
+| objects difftest | 270,000 cases, 0 differences; 27 of 27 mutants caught |
+| ai_groups difftest | 360,000 cases, 0 differences; 18 of 18 mutants caught |
+
+**No C++ definition of the Rust-owned data in the `--rust` exe (Observed, llvm-nm and the map, 17:49):**
+`llvm-nm --defined-only` of `game_objects.obj`, `game_unnamed_ai_groups_0x492b00.obj`, `modern_rust_objects.obj` and
+`modern_rust_ai_groups.obj` lists for the 13 names only `R .refptr.<name>` (MinGW's references to an external), and
+defines `obj_active_list` and `Party_controller_check` (C++'s). The map places all 13 in
+`pathfinding-*.rcgu.o`: `.data$ai_groups` (0x350 = 848, align 16), `.data$obj_handle_max`, `.data$obj_handle_next`,
+`.bss$ai_think_enemies` (0x50, 16), `.bss$ai_think_members` (0x30, 16), `.bss$ai_think_num_members`,
+`.bss$item_obj_pool` (0x30e10 = 200,208, 16), `.bss$num_objects`, `.bss$obj_free_list`, `.bss$obj_slots` (0x5dc0 =
+24,000, 16), `.bss$obj_slots_unk_9438a8`, `.bss$obj_used_list`, `.bss$objects_initialized`.
+
+**Times:** builds queued for the shared lock from 17:04 to 17:42 (the lock polls; 2,582 s for the first slot); end of
+the work 17:50. Code lines ported: objects about 440, ai_groups about 330.
