@@ -458,7 +458,7 @@ static void cam_run(int f, camera *c, cutscene_camera_sequence *seq_arg, size_t 
         cpp(out_cpp);
         return;
     }
-    static rg_check chk;   // static: one outermost comparison at a time (the depth guard); keeps cam_run's frame as before (see helpers.md)
+    static rg_check chk;   // static: one outermost comparison at a time (the depth guard). Its placement does not matter (camera.md, 2026-12-13: the test's address-based stand-in, fixed)
     rg_begin(&chk, &M, f);   // the depth guard up; the call counted as compared
     cam_free_look_suppressed = 0;
     memset(out_rs, 0, sizeof out_rs);

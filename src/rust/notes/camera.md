@@ -198,3 +198,46 @@ sequence (state 1) is not exercised in the difftest (no constructor in Sum.exe t
 - The difftest links with `-force:unresolved` because the crate's other modules refer to globals it does not define;
   the tool fails if a camera symbol is among the unresolved ones. If a later module's code ran at start-up this could
   crash the harness; nothing does now.
+
+## The check-wrapper's layout dependence: a stand-in, not an uninitialised read (round 2 side job, 2026-12-13)
+
+**Summary (Observed):** the `--check-wrapper` output that changed with the placement of the glue's 512-byte
+`rg_check` record (helpers.md, "A finding on the way") came from the test harness, not from the camera, the glue or
+the Rust. The stand-in `Character::is_enemy` in `src/rust/pathfinding/src/camera/difftest.cpp` answered from
+`(uintptr_t)c >> 14 & 1`, bit 14 of the character's address. The characters live in the test's static `ch_store`
+(6 slots of 0x4000 bytes), so that bit alternates between characters and its phase depends on where the linker puts
+`ch_store`. A static record adds 512 bytes to `.bss`, a stack record does not, and `ch_store` moves: 0x1400b9fe0 with
+the static record, 0x1400b4d60 with the record on the stack (`llvm-nm` of the two test exes). 0xb9fe0 >> 14 is even,
+0xb4d60 >> 14 odd: every character's enemy flag flipped. Both sides call the same stand-in, so every comparison
+stayed equal, while `enemy_near_leader`, and through `auto_view_update` / `set_mode` the choice of `view_high` /
+`view_low` changed, and with the view the occluder search (Inferred for add_occluder): exactly the counters that moved.
+
+**How it was found.** The lead's report reproduced (seed 3, 20,000 cases: add_occluder 98,170 / 98,177, view_high
+3,637 / 3,631, view_low 4,136 / 4,143, set_view_params 7,773 / 7,774). A per-call hash of `game_camera` differed from
+the very first call, which pointed at pointers in the state (the camera's `target` and `sequence` point into the
+test's statics), so at the data layout rather than at the stack; `llvm-nm` showed `ch_store` moving, and the only
+stand-in that reads an address as a number was `is_enemy`. That also explains the earlier negative result: the
+`-ftrivial-auto-var-init` builds could not change anything, since no uninitialised variable was involved.
+
+**The fix (harness only):** `is_enemy` now takes the parity of the character's index in `ch_store` (anything outside
+it counts as odd), which gives the answers of the old static-record build. The camera's ported code, the glue and the
+Rust mirrors are unchanged (the mirrors' sizes and offsets were already asserted on both sides, `camera_rust.h` and
+`camera.rs`). No behaviour of the port changes; the round-1 results stand. The glue keeps the record static (one
+outermost comparison at a time), now only for that reason; its comment says so.
+
+| Check (seed 3, 20,000 cases, `--check-wrapper`) | Result |
+|---|---|
+| fixed stand-in, record static (`ch_store` at 0x1400b9fe0) | byte for byte the old recorded output (0 difference lines) |
+| fixed stand-in, record on the stack (0x1400b4d60) | the same, byte for byte |
+| fixed stand-in, record static, 0x2340 bytes of padding before `ch_store` (0x1400bc320; a temporary edit, removed) | the same, byte for byte |
+| old stand-in with that padding (temporary) | the moved counters again (98,177 / 3,631 / 4,143 / 7,774): the cause reproduced in a third layout |
+
+After the fix (Observed, 2026-12-13): `cargo test --release` 41 passed; `link-build --config experimental --compiler
+clang --arch x64` plain, `--rust`, `--rust-check`: unresolved 0, multiply defined 0 each; the plain difftest (seed 3,
+20,000 cases) 0 differences in 818,026 compared calls; `--check-wrapper` (seed 3, 20,000) 0 difference lines, output
+identical to the old one; negative control (a temporary edit in `camera.rs`, `get_target_offset`'s averaging
+`avg.y *= s * 1.001`, reverted) caught: 11,554 differences in the difftest, 16 difference lines in the check wrapper;
+`node tools/check.mjs` 0 errors, 0 warnings (strict sweep 5,618, 0 lost). The game was not run.
+
+Times: 22:00 to 22:14 (about 14 minutes, the stage-3 reading of ghost_rider.md included; three x64 builds 7 minutes of
+it).
