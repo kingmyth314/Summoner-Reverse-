@@ -20,8 +20,10 @@ the scenario `tools/repro/gametarget-mouse.txt`.
 | First build of the Rust (cargo, the game library) | 22:26 |
 | `--rust` x64 build linked (3 min 28 s, full recompile) | 22:33 |
 | `--rust-check` x64 build linked (3 min 19 s) | 22:36 |
-| Difftest 0 differences, 20 of 23 mutants caught at the first run, 23 of 23 after three stand-ins were sharpened | 22:45 |
-| End | see the final commit |
+| Difftest 0 differences, 20 of 23 mutants caught at the first run, 23 of 23 after three stand-ins were sharpened | 22:38 |
+| All checks passed (strict sweep, VC6 fixed, the three x64 builds, check.mjs), notes | 22:44 |
+
+About 44 minutes for 976 code lines (about 1,330 lines per agent-hour), with seven agents sharing the machine.
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-3 and 5)
 
@@ -155,13 +157,16 @@ per-function mutant caught for each, below). Class (c): none.
 
 - `cargo test --release` (src/rust/pathfinding): 45 passed (4 new in `gametarget::maths`, one of which shows that an
   f32 port of the tint formula differs from the C++'s f64 evaluation).
-- Builds: `--config experimental --compiler clang --arch x64` plain, `--rust`, `--rust-check`: unresolved 0, multiply
-  defined 0. `--config fixed` (VC6) and the strict sweep: see the final report.
+- Builds: `--config experimental --compiler clang --arch x64` plain, `--rust`, `--rust-check`, and `--config fixed`
+  (VC6, 57 s): unresolved 0, multiply defined 0. No new clang warning in the glue; the unit's two warnings
+  (int-to-pointer cast in world_pick_lobj, fabsf of a double in world_pick_ground_point) are the plain build's too.
+- Strict sweep (`VC6_STRICT=1`): 5,618 matched, 0 lost (the rename windows sit above the address comments).
+  `node tools/check.mjs`: 0 errors, 0 warnings.
 - **Difftest** (`node tools/rust-gametarget-difftest.mjs`): all 23 functions on random fake worlds, every game
   function a stand-in that logs its arguments (float bits, vector and string contents) and answers from a hash of the
   case and the call's place in the log; the world and the unit's globals compared after each side. 0 differences in
-  46,000 cases (2,000 per function). `--mutate all`: one deliberate change per function in a copy of the unit, each
-  caught. The first run caught 20 of 23: the held-click speed, the 3 m hover range and the container pick radius
+  230,000 cases (10,000 per function, 3.1 s). `--mutate all` (20,000 cases each): one deliberate change per function
+  in a copy of the unit, 23 of 23 caught. The first run caught 20 of 23: the held-click speed, the 3 m hover range and the container pick radius
   were never decided by the random worlds; the ray-plane and segment stand-ins and the object positions were
   sharpened (objects often within 3.5 m of the current character, the closest point often near the object), then all
   23 were caught.
