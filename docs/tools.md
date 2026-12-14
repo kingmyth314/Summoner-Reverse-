@@ -529,9 +529,16 @@ tool's header and in `src/rust/notes/<module>.md`.
 | `node tools/rust-matrix-difftest.mjs [--cases N] [--seed S] [--no-run] [--naive]` | `vsdk/matrix.cpp` against `matrix.rs`, aliased arguments and the thresholds of `get_axis_angle` included |
 | `node tools/rust-khosani_lab-difftest.mjs [--cases N] [--seed S] [--mode board\|all] [--naive] [--no-run] [--trace]` | the Khosani laboratory's flipper puzzle through the real check wrapper; `--trace` runs the trace-only functions against logging stand-ins |
 
+| `node tools/rust-ghost_rider-difftest.mjs [--cases N] [--seed S] [--no-run] [--mutate NAME\|all]` | (added 2026-12-13, later) 21 of the Undead Rider unit's 39 functions (the console commands, the animation-set and mount functions, the move pointers, the remap, the target flags, the minions, `ghost_set_solo`) on six fake characters: return value, every character byte, `ghost`, the move pointers and the log of calls into other C++ (logging mocks). The unit's own public names are bound to its C++ bodies (the glue's other functions are renamed with `llvm-objcopy`), so the C++ side is the C++ alone |
+| `node tools/rust-mutants.mjs matrix\|combat [--only NAME] [--cases N] [--seed S]` | (added 2026-12-13, later) negative controls per function: one deliberate one-line change in one function, in a copy of the C++ unit under `build/rust-mutants/` (never the source tree), passed to the module's difftest with `--cpp-unit FILE`; that function's row must show differences. Tables: the 25 matrix functions and the 3 combat functions no scenario reaches |
+
 `--naive` / `--features naive_f32` are negative controls (plain f32 arithmetic): the test must report differences.
-The ghost_rider module has no such test (its functions draw random numbers or change the world; its test is the
-repeatable runs).
+`--mutate` (ghost_rider) and `tools/rust-mutants.mjs` are per-function negative controls; every mutant was caught on
+2026-12-13 (`src/rust/notes/coverage.md`). `tools/rust-matrix-difftest.mjs` and `tools/rust-combat-difftest.mjs` take
+`--cpp-unit FILE` (compile FILE instead of the unit) for them.
+*Corrected 2026-12-13:* this paragraph said the ghost_rider module has no such test (its functions draw random
+numbers or change the world; its test is the repeatable runs). The 18 of its functions the difftest leaves out (random
+numbers, navigation mesh, level geometry, live AI state) are still tested by the repeatable runs only.
 
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
@@ -565,6 +572,11 @@ command as a problem (exit code 1).
 | `--rand` | `StateTraceRand=1`: the callers of each `rand` call per frame |
 | `--before "CMDS"` | commands run before the load (e.g. `wait 40000` in the main menu) |
 | `--log FILE` | the agent's whole answer to the scenario (every command's output: `party`, `flag`, `npcdead` ... lines; added 2026-12-13) |
+
+In a scenario file (2026-12-13, later): a line `#ini SECTION KEY=VALUE` sets that ini key for the run, restored with
+the rest afterwards (for example `#ini ConsoleKeys Numpad1=ghost_combat`, so `postkey Numpad1` runs a console
+command); a comment starts with `#` at the start of a line or after white space, so a name such as `Iron Golem#1`
+keeps its `#` (before, everything after any `#` was dropped).
 
 `trace-diff.mjs A B [--max N]` compares the first epoch of two traces over the frames both have: `identical: N
 frames`, or the first divergent frame and the parts of its line that differ (rand, clocks, game state, camera, party,

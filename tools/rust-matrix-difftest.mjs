@@ -7,6 +7,7 @@
 //
 //   node tools/rust-matrix-difftest.mjs [--cases N (100000)] [--seed S (1)] [--no-run] [--naive]
 //   node tools/rust-matrix-difftest.mjs --check-wrapper [--cases N (2000)] [--naive]
+// --cpp-unit FILE (2026-12-13): compile FILE instead of vsdk/matrix.cpp (tools/rust-mutants.mjs passes a mutated copy).
 //
 // --check-wrapper builds the glue in check mode (RUST_MATRIX_CHECK) and calls the public names: each must return the
 // C++ result, and the wrapper's own difference count is printed (0 with the plain module).
@@ -69,7 +70,7 @@ const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eva
   ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_MATRIX",
     ...(checkWrapper ? ["RUST_MATRIX_CHECK"] : [])].map((d) => `-D${d}`),
   "-I", join(src, "include"), "-I", join(src, "include", "vsdk")];
-const units = [join(src, "vsdk", "matrix.cpp"), join(src, "vsdk", "unnamed_vector_0x523f30.cpp"),
+const units = [opt("--cpp-unit") ? resolve(opt("--cpp-unit")) : join(src, "vsdk", "matrix.cpp"), join(src, "vsdk", "unnamed_vector_0x523f30.cpp"),
   join(src, "vsdk", "unnamed_quaternion_0x5225b0.cpp"), join(src, "vsdk", "unnamed_floatmath_0x542500.cpp"),
   join(src, "modern", "rust_matrix.cpp"), join(repo, "src", "rust", "pathfinding", "src", "matrix", "difftest.cpp")];
 const objs = [];

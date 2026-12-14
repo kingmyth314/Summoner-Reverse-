@@ -1,0 +1,6 @@
+# testsaves/09-phoenix-rider.sav (hills), 2026-12-13, for the Rust round-1 coverage (src/rust/notes/coverage.md): no
+# input; the intro plays on loading, then the Phoenix Rider's fight, in which the rider shoots fire arrows
+# (living_combat ranged_attack, update_ranged, fire_weapon_missile, play_special). 6,000 frames = 100 s.
+atframe 3000
+party
+atframe 6000

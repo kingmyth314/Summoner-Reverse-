@@ -1,0 +1,34 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), 2026-12-13, for the Rust round-1 coverage
+# (src/rust/notes/coverage.md): the camera functions the other scenarios miss. F12 twice (hud_key_camera:
+# camera::cycle_mode), slew mode on and off with the console's slew (#ini line: camera::free_look_update every frame
+# while on; Ctrl held with mouse moves, an Up key), exitto lenele1aa (a level change that keeps the story), then
+# navgoto $apc073 (party_teleport_to: camera_reset_to_player, camera::sync_yaw_to_target), where the market script's
+# lsf_lenele_flag_cart_played calls camera::cut_to_view_stub (an empty stub). Harness and developer commands: an
+# equivalence test. 3,000 frames = 50 s.
+#ini ConsoleKeys Numpad8=slew
+atframe 300
+key F12
+atframe 600
+key F12
+atframe 900
+postkey Numpad8
+atframe 960
+keydown LCtrl
+move 700 300
+atframe 970
+move 760 340
+atframe 980
+move 800 360
+atframe 990
+keyup LCtrl
+key Up 30
+atframe 1200
+postkey Numpad8
+atframe 1500
+exitto lenele1aa lenele1aa 1
+atframe 2400
+party
+navgoto $apc073
+atframe 2700
+flag lenele_flag_cart_played
+atframe 3000

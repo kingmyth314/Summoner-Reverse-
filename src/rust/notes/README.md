@@ -31,3 +31,8 @@ Code lines: non-blank lines that are not a `//` comment.
   crashed the merged build.
 - One device for C++ member functions, and a shared accessor for the CRT rand state, would save each agent inventing
   its own.
+
+## Coverage (2026-12-13, after the round)
+
+`coverage.md`: every ported function of the five modules by class (ran in Rust in a repeatable scenario with an
+identical trace; covered by a difftest whose per-function mutant was caught; unverified), with the evidence.

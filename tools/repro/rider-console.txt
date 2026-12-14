@@ -1,0 +1,26 @@
+# testsaves/04-undead-rider.sav, 2026-12-13, for the Rust round-1 coverage (src/rust/notes/coverage.md): the Undead
+# Rider's four console commands, bound to keys with the #ini lines below and sent with postkey, after the intro:
+# combat on, the mount unlinked, then forced stages 2, 1 and 3 (ghost_setup_anims, ghost_set_stage1_anims,
+# ghost_setup_anims_unmounted through ghost_update_stage), then ghost_solo (ghost_set_solo). Developer commands, not
+# player input: an equivalence test only. 3,600 frames = 60 s.
+#ini ConsoleKeys Numpad1=ghost_combat
+#ini ConsoleKeys Numpad2=ghost_unlink
+#ini ConsoleKeys Numpad3=ghost_stage 3
+#ini ConsoleKeys Numpad4=ghost_solo
+#ini ConsoleKeys Numpad5=ghost_stage 1
+#ini ConsoleKeys Numpad6=ghost_stage 2
+atframe 900
+postkey Numpad1
+atframe 1000
+postkey Numpad2
+atframe 1300
+postkey Numpad6
+atframe 1600
+postkey Numpad5
+atframe 1900
+postkey Numpad3
+atframe 2200
+postkey Numpad4
+atframe 2500
+party
+atframe 3600

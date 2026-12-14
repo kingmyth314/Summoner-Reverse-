@@ -129,6 +129,12 @@ level's objects), and its own arithmetic is the four expressions above. Those ar
 checked by `cargo test` (3 tests, including one that fails if the timer product were evaluated in f32). Everything
 else is checked in the game: the check mode for the 13 helpers, the state trace for the rest.
 
+*Added later on 2026-12-13 (the coverage work, `src/rust/notes/coverage.md`):* there is now
+`tools/rust-ghost_rider-difftest.mjs`, for 21 of the 39 functions (those that draw no random number and need no AI
+state, navigation mesh or level geometry) on stand-ins with logging mocks: 0 differences in 300,000 cases, and a
+one-line mutant of each of the 21 caught. Two new scenarios (`rider-stages`, `rider-console`) and the round's own ran
+38 of the 39 in Rust with identical traces; `ghost_script_hook` (empty) is covered by the difftest only.
+
 ## Check results
 
 All Observed on 2026-12-13, in this worktree:
