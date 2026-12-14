@@ -776,8 +776,25 @@ int main(int argc, char **argv)
         a0.lo = r < 5 ? ranges[r][0] : rnd_in(100000) - 50000;
         // wide ranges too: the f64 product only differs from an f32 one when the f32 ulp is coarse (the width mutant)
         a0.hi = r < 5 ? ranges[r][1] : rnd_in(2) ? rnd_in(100000) - 50000 : a0.lo + rnd_in(1 << 22);
-        if (f == 24 || f == 32)
+        if (f == 24 || f == 32) {
             serpent.combat = rnd_in(8) != 0;
+            // most cases past the early exits, so the deep branches of the choice run often: no busy slot, the owner
+            // not in sub-modes 0x38 / 0x39 / 0x20, its target in a list of two or more
+            if (rnd_in(4)) {
+                for (int k = 0; k < 3; k++)
+                    serpent.part_busy[k] = NULL;
+                if (a0.c->ai.mode == 3)
+                    a0.c->ai.submode = 0x16;
+                if (case_list_n < 2) {
+                    case_list_n = 2 + rnd_in(4);
+                    for (int k = 0; k < case_list_n; k++) {
+                        case_list[k].character = ch(rnd_in(NCHAR));
+                        case_list[k].flags = rnd() & 0x1fe;
+                    }
+                }
+                a0.c->ai.target = case_list[rnd_in(case_list_n)].character->handle;
+            }
+        }
         uint32_t rand_seed = rnd();
         take(&start);
         if (argc > 3) { // trace: the case about to run (a crash names its case and function)
