@@ -162,7 +162,8 @@ Character *Character::get_rider()
 float Character::distance_between_edges(Character *other, bool a, int b)
 {
     logf("distance(%d,%d,%d,%d) ", ci(this), ci(other), a, b);
-    return (float)(hsh(case_salt ^ fb(pos.x), ci(other) * 7 + b) % 1000) / 100.0f;
+    uint32_t h = hsh(case_salt ^ fb(pos.x), ci(other) * 7 + b);
+    return (h & 1) ? (float)(h % 16) * 0.5f : (float)(h % 1000) / 100.0f;   // a 0.5 grid half the time: ties with the radii
 }
 float Character::get_698()
 {
@@ -218,7 +219,10 @@ void ai_score_target(ai_target_query *q, bool boss_list)
 }
 float frand()
 {
-    float f = (float)grand() * (1.0f / 32768.0f);
+    int g = grand();
+    if ((g & 3) == 0)
+        g &= 0x6000;   // a quarter of the rolls exactly 0, 1/4, 1/2 or 3/4: ties with the weights and thresholds
+    float f = (float)g * (1.0f / 32768.0f);
     logf("frand=%08x ", fb(f));
     return f;
 }
@@ -399,7 +403,7 @@ static void random_world(int f)
         char_info *info = &char_infos[k];
         info->species = rnd_species();
         info->size = (f == 23 || f == 24) ? rnd_in(PF_NUM_SIZES) : rnd_in(4);   // the flee point indexes pf_graphs[size]
-        info->attack_radius = rnd_f(0.5f, 6.0f);
+        info->attack_radius = rnd_in(2) ? (float)rnd_in(16) * 0.5f : rnd_f(0.5f, 6.0f);
         info->num_target_points = (short)(rnd_in(7) - 1);
         info->fov_range = rnd_f(2.0f, 40.0f);
         info->alt_parent = rnd_in(3) == 0 ? &char_infos[rnd_in(NINFO)] : NULL;
@@ -432,6 +436,11 @@ static void random_world(int f)
     }
     for (int i = 0; i < NCHAR; i++)
         ch(i)->mount_link = random_handle();
+    if (f == 23 || f == 24)
+        for (int i = 0; i < NCHAR; i++) {
+            ch(i)->pos.x = (float)(rnd_in(3) - 1);
+            ch(i)->pos.z = (float)(rnd_in(3) - 1);
+        }
     for (int k = 0; k < 2; k++)
         for (int j = 0; j < 6; j++)
             groups[k].members[j] = random_handle();
@@ -465,15 +474,16 @@ static void random_world(int f)
             pf_graphs[s][l].count = rnd_in(NPOINTS + 1);
             pf_graphs[s][l].points = nodes[s][l];
             for (int k = 0; k < NPOINTS; k++) {
-                node_pos[s][l][k].x = rnd_in(8) == 0 ? (float)(rnd_in(5)) : rnd_f(-50.0f, 50.0f);
-                node_pos[s][l][k].y = rnd_f(-50.0f, 50.0f);
+                bool grid = f == 23 || f == 24 || rnd_in(8) == 0;   // integer points: equal distances (the > test's ties)
+                node_pos[s][l][k].x = grid ? (float)(rnd_in(5) - 2) : rnd_f(-50.0f, 50.0f);
+                node_pos[s][l][k].y = grid ? (float)(rnd_in(5) - 2) : rnd_f(-50.0f, 50.0f);
                 nodes[s][l][k].pos = &node_pos[s][l][k];
             }
         }
     // the boss records and states
     for (int k = 0; k < 16; k++) {
         moves[k].range_min = rnd_f(0.0f, 4.0f);
-        moves[k].range_max = rnd_f(0.0f, 12.0f);
+        moves[k].range_max = rnd_in(2) ? (float)rnd_in(16) * 0.5f : rnd_f(0.0f, 12.0f);
         moves[k].spell = rnd_in(4) == 0 ? -1 : (int[]){ SPELL_NIGHTMARE, SPELL_GHOST_DEATH, 5, 0x1e }[rnd_in(4)];
         moves[k].variation = rnd_in(3) == 0 ? 0xbb : rnd_in(0xc2);
         moves[k].flags = rnd() & 0x1f;
@@ -523,7 +533,7 @@ static void random_world(int f)
         list[k].flags = rnd() & 0xff;
     }
     for (int k = 0; k < 10; k++)
-        weights[k] = rnd_in(5) == 0 ? 0.0f : rnd_f(0.0f, 5.0f);
+        weights[k] = rnd_in(2) ? (float)rnd_in(3) : rnd_in(5) == 0 ? 0.0f : rnd_f(0.0f, 5.0f);   // small integers: exact cumulative quarters
     out_v = rnd_v(10.0f);
     out_min = rnd_f(-1, 1);
     out_max = rnd_f(-1, 1);
@@ -677,6 +687,18 @@ int main(int argc, char **argv)
         if (f == 48)   // the list holds one entry per group member / party record
             for (int k = 0; k < 2; k++)
                 groups[k].count = rnd_in(7);
+        if (f == 20) {
+            g.a->type = 9;
+            g.a->info->species = rnd_in(2) ? SPECIES_TIGER_RIDER : SPECIES_SERPENT_RIDER;
+            g.a->mount_flags &= ~2;
+            tiger_stage = rnd_in(3) ? 2 : rnd_in(4);
+            serpent_stage = rnd_in(3) ? 1 : rnd_in(4);
+            g.a->ai.target = ch(rnd_in(NCHAR))->handle;
+        }
+        if (f == 51 && rnd_in(2)) {   // ranges large enough for the f32 rounding of the product to cross an integer
+            g.i = (int)(rnd() % 2000000000u) - 1000000000;
+            g.j = g.i + (int)(rnd() % 1000000000u);
+        }
         uint32_t seed = rnd();
         take(&s0);
         // the C++ side

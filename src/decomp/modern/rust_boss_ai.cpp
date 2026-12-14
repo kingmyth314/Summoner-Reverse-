@@ -571,24 +571,25 @@ void level_page_in_characters() { TRACE_ONLY(F_PAGE_IN, cpp_level_page_in_charac
 
 // ---- The check-mode functions ---------------------------------------------------------------------------------------
 
-// Read only (distance_between_edges, the per-boss reach tests): the result alone.
+// Read only (distance_between_edges, the per-boss reach tests, read in their units 2026-12-14); the snapshot holds the
+// characters and every boss state anyway, so a callee that writes after all shows up as a difference.
 bool boss_move_target_in_range(Character *boss, Character *target, boss_attack *move)
 {
-    CHECK_R(F_TARGET_IN_RANGE, bool, NOSNAP, rs_boss_move_target_in_range(boss, target, move),
+    CHECK_R(F_TARGET_IN_RANGE, bool, ({ snap_char("boss", boss); snap_char("target", target); (void)0; }), rs_boss_move_target_in_range(boss, target, move),
             cpp_boss_move_target_in_range(boss, target, move), rg_ck_i);
 }
 bool boss_move_in_range_dispatch(Character *boss, Character *target)
 {
-    CHECK_R(F_IN_RANGE_DISPATCH, bool, NOSNAP, rs_boss_move_in_range_dispatch(boss, target),
+    CHECK_R(F_IN_RANGE_DISPATCH, bool, ({ snap_bosses(); snap_char("boss", boss); snap_char("target", target); (void)0; }), rs_boss_move_in_range_dispatch(boss, target),
             cpp_boss_move_in_range_dispatch(boss, target), rg_ck_i);
 }
 bool boss_attack_stuns_dispatch(int species)
 {
-    CHECK_R(F_STUNS, bool, NOSNAP, rs_boss_attack_stuns_dispatch(species), cpp_boss_attack_stuns_dispatch(species), rg_ck_i);
+    CHECK_R(F_STUNS, bool, snap_bosses(), rs_boss_attack_stuns_dispatch(species), cpp_boss_attack_stuns_dispatch(species), rg_ck_i);
 }
 bool boss_attack_knocks_down_dispatch(int species)
 {
-    CHECK_R(F_KNOCKS_DOWN, bool, NOSNAP, rs_boss_attack_knocks_down_dispatch(species),
+    CHECK_R(F_KNOCKS_DOWN, bool, snap_bosses(), rs_boss_attack_knocks_down_dispatch(species),
             cpp_boss_attack_knocks_down_dispatch(species), rg_ck_i);
 }
 boss_threat *boss_get_threat_table(Character *boss)
@@ -620,7 +621,7 @@ float charinfo_boss_radius(char_info *info)
 }
 bool boss_stage_attack_enabled_dispatch(int species, int index)
 {
-    CHECK_R(F_STAGE_ATTACK, bool, NOSNAP, rs_boss_stage_attack_enabled_dispatch(species, index),
+    CHECK_R(F_STAGE_ATTACK, bool, snap_bosses(), rs_boss_stage_attack_enabled_dispatch(species, index),
             cpp_boss_stage_attack_enabled_dispatch(species, index), rg_ck_i);
 }
 // The riders' state objects (slots, weights, counts) and the blend set.
@@ -636,7 +637,7 @@ void boss_anim_remap_out(Character *c, int *anims)
 }
 float ai_state::boss_turn_rate_override()
 {
-    CHECK_R(F_TURN_RATE, float, NOSNAP, rs_boss_turn_rate_override(this), cpp_ai(this)->cpp_boss_turn_rate_override(), rg_ck_f);
+    CHECK_R(F_TURN_RATE, float, snap_char("owner", owner), rs_boss_turn_rate_override(this), cpp_ai(this)->cpp_boss_turn_rate_override(), rg_ck_f);
 }
 int charinfo_index_from_species(int species)
 {
@@ -649,7 +650,7 @@ void boss_mount_pick_flee_point(Character *mount, vector3 *out)
 }
 int ai_state::boss_get_attack_move_id()
 {
-    CHECK_R(F_MOVE_ID, int, NOSNAP, rs_boss_get_attack_move_id(this), cpp_ai(this)->cpp_boss_get_attack_move_id(), rg_ck_i);
+    CHECK_R(F_MOVE_ID, int, snap_bosses(), rs_boss_get_attack_move_id(this), cpp_ai(this)->cpp_boss_get_attack_move_id(), rg_ck_i);
 }
 int character_target_point_count(Character *c)
 {
@@ -683,12 +684,12 @@ void ai_state::boss_get_move_range(float *min, float *max)
 {
     CHECK_V(F_MOVE_RANGE,
             ({ rg_snap_add(&snap, "*min", min, sizeof *min); rg_snap_add(&snap, "*max", max, sizeof *max);
-              RG_SNAP_VAR(&snap, attack_range); (void)0; }),
+              RG_SNAP_VAR(&snap, attack_range); snap_bosses(); snap_char("owner", owner); (void)0; }),
             rs_boss_get_move_range(this, min, max), cpp_ai(this)->cpp_boss_get_move_range(min, max));
 }
 bool boss_get_attack_range(Character *c, float *out)
 {
-    CHECK_R(F_ATTACK_RANGE, bool, (rg_snap_add(&snap, "*out", out, sizeof *out)), rs_boss_get_attack_range(c, out),
+    CHECK_R(F_ATTACK_RANGE, bool, ({ rg_snap_add(&snap, "*out", out, sizeof *out); snap_bosses(); snap_char("c", c); (void)0; }), rs_boss_get_attack_range(c, out),
             cpp_boss_get_attack_range(c, out), rg_ck_i);
 }
 bool character_is_serpent_part(Character *c)
@@ -706,7 +707,7 @@ bool character_uses_pathfinding(Character *c)
 // luminar_hold_attack / titus_hold_attack read the move, the timer and the target's AI mode.
 bool boss_hook_dispatch_51_c1(Character *boss, Character *target)
 {
-    CHECK_R(F_HOOK_51_C1, bool, NOSNAP, rs_boss_hook_dispatch_51_c1(boss, target), cpp_boss_hook_dispatch_51_c1(boss, target), rg_ck_i);
+    CHECK_R(F_HOOK_51_C1, bool, ({ snap_bosses(); snap_char("boss", boss); snap_char("target", target); (void)0; }), rs_boss_hook_dispatch_51_c1(boss, target), cpp_boss_hook_dispatch_51_c1(boss, target), rg_ck_i);
 }
 int boss_threat_find(int handle, boss_threat *table)
 {
@@ -715,7 +716,7 @@ int boss_threat_find(int handle, boss_threat *table)
 // The ten per-boss filters write only the record's flags (read in their units, 2026-12-14).
 void boss_target_filter_dispatch(Character *boss, boss_target *t)
 {
-    CHECK_V(F_TARGET_FILTER, (rg_snap_add(&snap, "*t", t, sizeof *t)), rs_boss_target_filter_dispatch(boss, t),
+    CHECK_V(F_TARGET_FILTER, ({ rg_snap_add(&snap, "*t", t, sizeof *t); snap_bosses(); snap_char("boss", boss); snap_char("candidate", t->character); (void)0; }), rs_boss_target_filter_dispatch(boss, t),
             cpp_boss_target_filter_dispatch(boss, t));
 }
 // The list entries the build can write: one per AI-group member (single player) or per party record.
@@ -734,7 +735,7 @@ static int list_bound()
 int boss_target_list_build(Character *boss, boss_target *list, boss_threat *table)
 {
     CHECK_R(F_LIST_BUILD, int,
-            ({ int n = list_bound(); if (n) rg_snap_add(&snap, "list", list, sizeof(boss_target) * (size_t)n); (void)0; }),
+            ({ int n = list_bound(); if (n) rg_snap_add(&snap, "list", list, sizeof(boss_target) * (size_t)n); snap_bosses(); snap_char("boss", boss); (void)0; }),
             rs_boss_target_list_build(boss, list, table), cpp_boss_target_list_build(boss, list, table), rg_ck_i);
 }
 // The scores of the list, one frand.
