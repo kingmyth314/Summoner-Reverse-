@@ -923,7 +923,9 @@ moving:
             }
             {
                 vector3 dn = owner->pos - n->pos;
-                clear = clear - (float)sqrt(dn.x * dn.x + dn.y * dn.y + dn.z * dn.z);
+                // D27331 (round 3, ai_move, to renumber at merge): the binary sums x, z, then y (0x4b3a06-0x4b3a14);
+                // was x, y, z, which rounds differently at 53 bits (and in the 64-bit build's double).
+                clear = clear - (float)sqrt(dn.x * dn.x + dn.z * dn.z + dn.y * dn.y);
             }
         }
         reach = speed < 0.001f ? stop : owner->distance_to_reach_speed(speed);
