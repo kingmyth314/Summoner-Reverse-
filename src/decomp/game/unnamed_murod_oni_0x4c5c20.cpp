@@ -26,6 +26,15 @@
 #include "summoner/summoner.h"
 #include "summoner/player/player.h"
 
+// The Rust port, round 3 (64-bit player build with tools/link-build.mjs --rust / --rust-check;
+// engine/rust/small_bosses_rust.h, src/rust/notes/small_bosses.md): each function below sits in a window that
+// renames its definition to the C++ reference cpp_<name> (the ai_state members become members of ai_state_sb_cpp),
+// while the calls in the bodies keep the public names, which modern/rust_small_bosses.cpp defines. Nothing changes
+// without RUST_SMALL_BOSSES.
+#ifdef RUST_SMALL_BOSSES
+#include "engine/rust/small_bosses_rust.h"
+#endif
+
 #define AIS_CLOSE_COMBAT  0x0f        // as in ai.cpp (sub-mode names 0x59ad94)
 #define AIS_GET_CLOSE     0x16
 #define AIS_GET_FAR       0x17
@@ -44,6 +53,10 @@ boss_attack *murod_oni_move_2;        // 0x248c318 [0][2]
 // 0x4c5c30  Confidence: likely. init_murod_oni_timers: the GameTimer constructor for the five threat records,
 // then the attack, crowd, unused and second timers.
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_ai_idle cpp_murod_oni_ai_idle
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c5c80  Confidence: exact. boss_ai_idle_dispatch case 0xb8 (murod_oni_engaged is set at load).
 void ai_state::murod_oni_ai_idle()
 {
@@ -56,7 +69,15 @@ void ai_state::murod_oni_ai_idle()
         enter_combat();
     }
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_ai_idle
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_boss_load cpp_murod_oni_boss_load
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c5cc0  Confidence: exact (VC6 byte match, w6 pass; was likely) (the offense-point packing loop as in the other loaders). One stage.
 void ai_state::murod_oni_boss_load()
 {
@@ -80,7 +101,14 @@ void ai_state::murod_oni_boss_load()
     boss_ai_parse_table("murod_oni_boss.tbl", 1, murod_oni_moves, murod_oni_offense_point_count);
     murod_oni_init_move_tables();
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_boss_load
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_init_move_tables cpp_murod_oni_init_move_tables
+#endif
 // 0x4c5d80  Confidence: exact (store order as in the binary).
 void murod_oni_init_move_tables()
 {
@@ -90,14 +118,27 @@ void murod_oni_init_move_tables()
     murod_oni_move_3 = &murod_oni_moves[0][3];
     murod_oni_move_4 = &murod_oni_moves[0][4];
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_init_move_tables
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_init_timers cpp_murod_oni_init_timers
+#endif
 // 0x4c5dc0  Confidence: exact (the owner is pushed but not read).
 void murod_oni_init_timers(Character *c)
 {
     murod_oni_crowd_timer.SetTimeout(20000);
     murod_oni_timer_b.SetTimeout(5000);
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_init_timers
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_ai_select_action cpp_murod_oni_ai_select_action
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c5de0  Confidence: exact (D11400: the pick test positive, `else return 0`, puts the failure last). With more than one attacker, move 4 every 20 s; once the 5 s timer has run
 // out (it is never rearmed), at a flag-4 candidate (in move 2's cone) with chance 0.3, move 2 at it and the
 // old target is kept to come back to; otherwise move 1 / 3 / 0 at 30 / 30 / 40 %.
@@ -169,7 +210,14 @@ int ai_state::murod_oni_ai_select_action()
         murod_oni_current_move = murod_oni_move_0;
     return 3;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_ai_select_action
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_update_offense_points cpp_murod_oni_update_offense_points
+#endif
 // 0x4c6010  Confidence: exact (VC6 byte match, w6 pass; was likely), as pyrul_update_attack_points.
 void murod_oni_update_offense_points(Character *c)
 {
@@ -185,13 +233,26 @@ void murod_oni_update_offense_points(Character *c)
         pt->pos = pos + c->centre_offset;
     }
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_update_offense_points
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_set_attack_timer cpp_murod_oni_set_attack_timer
+#endif
 // 0x4c60b0  Confidence: exact.
 void murod_oni_set_attack_timer(int min_ms, int max_ms)
 {
     murod_oni_attack_timer.SetTimeout(min_ms + (int)(frand() * (max_ms - min_ms)));
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_set_attack_timer
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_ai_frame cpp_murod_oni_ai_frame
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c60e0  Confidence: exact (the sub-mode switch: case -1 has its own slot, byte table 0x4c6174).
 void ai_state::murod_oni_ai_frame()
 {
@@ -223,7 +284,14 @@ void ai_state::murod_oni_ai_frame()
         break;
     }
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_ai_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_evaluate_target cpp_murod_oni_evaluate_target
+#endif
 // 0x4c6190  Confidence: exact. boss_target_filter_dispatch case 0xb8 (as pyrul_target_filter's first
 // flags): 1 an attacker whose char_info lacks flag 0x10; 2 attacking (or sub-mode 0x16) the boss; 4 in move
 // 2's cone.
@@ -240,7 +308,13 @@ void murod_oni_evaluate_target(Character *boss, boss_target *t)
     if (murod_oni_offense_point_reaches(t->character, murod_oni_move_2))
         t->flags |= 4;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_evaluate_target
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_offense_point_reaches cpp_murod_oni_offense_point_reaches
+#endif
 // 0x4c6230  Confidence: exact (as machival_offense_point_reaches).
 bool murod_oni_offense_point_reaches(Character *c, boss_attack *move)
 {
@@ -253,7 +327,13 @@ bool murod_oni_offense_point_reaches(Character *c, boss_attack *move)
         return false;
     return true;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_offense_point_reaches
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_get_attack_kind cpp_murod_oni_get_attack_kind
+#endif
 // 0x4c62d0  Confidence: exact. The move index 0..4, -1 none.
 int murod_oni_get_attack_kind(Character *c)
 {
@@ -269,7 +349,13 @@ int murod_oni_get_attack_kind(Character *c)
         return 3;
     return murod_oni_current_move == murod_oni_move_4 ? 4 : -1;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_get_attack_kind
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_collect_area_hits cpp_murod_oni_collect_area_hits
+#endif
 // 0x4c6330  Confidence: exact (VC6 byte match, w6 pass; was likely) (the normalised direction is not used). The members of cur_character's group
 // within the current move's range (horizontally) whose defence fails.
 bool murod_oni_collect_area_hits(Character *c)
@@ -293,7 +379,13 @@ bool murod_oni_collect_area_hits(Character *c)
     }
     return murod_oni_area_hit_count > 0;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_collect_area_hits
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_apply_area_hits cpp_murod_oni_apply_area_hits
+#endif
 // 0x4c6410  Confidence: exact.
 void murod_oni_apply_area_hits(Character *c)
 {
@@ -306,30 +398,65 @@ void murod_oni_apply_area_hits(Character *c)
             living_combat_resolve_hit_vs(&c->combat, &t->combat);
     }
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_apply_area_hits
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_move_is_kick cpp_murod_oni_move_is_kick
+#endif
 // 0x4c6460  Confidence: exact. boss_attack_stuns_dispatch case 0xb8: move 3 stuns.
 bool murod_oni_move_is_kick()
 {
     return murod_oni_current_move == murod_oni_move_3 ? true : false;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_move_is_kick
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_unload cpp_murod_oni_unload
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_ai_unload case 0xb8 (boss_ai.h: folded).
 void murod_oni_unload()
 {
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_unload
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_check_stage cpp_murod_oni_check_stage
+#define ai_state ai_state_sb_cpp
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_ai_check_stage case 0xb8 (ai.h: folded).
 void ai_state::murod_oni_check_stage()
 {
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_check_stage
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_fire_attack cpp_murod_oni_fire_attack
+#endif
 // folded (empty_function)  Confidence: likely. boss_attack_trigger_dispatch case 0xb8 (boss_ai.h: folded).
 void murod_oni_fire_attack(Character *boss, Character *target)
 {
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_fire_attack
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_oni_cast_special cpp_murod_oni_cast_special
+#endif
 // folded (ls_test_use: xor al, al)  Confidence: likely. boss_cast_special_dispatch case 0xb8.
 bool murod_oni_cast_special(Character *c, int anim)
 {
     return false;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_oni_cast_special
+#endif

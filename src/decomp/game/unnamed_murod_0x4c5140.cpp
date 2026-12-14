@@ -32,6 +32,15 @@
 #include "summoner/summoner.h"
 #include "summoner/player/player.h"
 
+// The Rust port, round 3 (64-bit player build with tools/link-build.mjs --rust / --rust-check;
+// engine/rust/small_bosses_rust.h, src/rust/notes/small_bosses.md): each function below sits in a window that
+// renames its definition to the C++ reference cpp_<name> (the ai_state members become members of ai_state_sb_cpp),
+// while the calls in the bodies keep the public names, which modern/rust_small_bosses.cpp defines. Nothing changes
+// without RUST_SMALL_BOSSES.
+#ifdef RUST_SMALL_BOSSES
+#include "engine/rust/small_bosses_rust.h"
+#endif
+
 #define AIS_CLOSE_COMBAT  0x0f        // as in ai.cpp (sub-mode names 0x59ad94)
 #define AIS_GET_CLOSE     0x16
 #define AIS_GET_FAR       0x17
@@ -63,6 +72,10 @@ GameTimer murod_spell_timer;          // 0x248bfec
 // 0x4c5150  Confidence: likely. init_murod_timers: the GameTimer constructor for the five threat records,
 // then the attack, leap, heal and spell timers.
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_start_leap cpp_murod_start_leap
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c51a0  Confidence: exact (VC6 byte match, m-1020, D11101: a found flag set before `break` instead of
 // the goto pair, the direction written z's frand first then x, y, z, the leap direction as a vector3
 // difference and find_move's result in a local; the frame is 8-aligned for floor's double; the party list
@@ -127,7 +140,15 @@ bool ai_state::murod_start_leap()
     owner->set_6ac(0.0f);
     return true;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_start_leap
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_ai_leap cpp_murod_ai_leap
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c53c0  Confidence: exact (VC6 byte match, m-1019 w1, D10000). Sub-mode AIS_MUROD_LEAP: when the vanish move ends, the boss is put at the
 // destination (a fresh floor search), faces the member, is shown again and plays the arrival move (8,
 // 0x8b). Until then, from frame 73 of the move, the level renderer tints the boss (0 -> 1 over 12 frames)
@@ -170,14 +191,30 @@ void ai_state::murod_ai_leap()
         alpha = 255;
     owner->instance->_unkb4 = (ubyte)alpha;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_ai_leap
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_end_move cpp_murod_end_move
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c5550  Confidence: exact. Sub-mode AIS_MUROD_ARRIVE.
 void ai_state::murod_end_move()
 {
     if (owner->move_finished(murod_move_anim))
         go_idle();
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_end_move
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_try_self_heal cpp_murod_try_self_heal
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c5570  Confidence: exact. Every 20 s: cure (spell 1) for blind, silence, curse or poison, else heal
 // (spell 0) after losing a fifth of the HP since the last heal.
 bool ai_state::murod_try_self_heal()
@@ -198,7 +235,15 @@ bool ai_state::murod_try_self_heal()
     }
     return false;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_try_self_heal
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_cast_spell cpp_murod_cast_spell
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c5600  Confidence: exact (as evil_urath_cast_spell).
 void ai_state::murod_cast_spell(int spell, Character *target)
 {
@@ -213,7 +258,15 @@ void ai_state::murod_cast_spell(int spell, Character *target)
     murod_move_anim = owner->cur_anim;
     murod_casting_spell = spell;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_cast_spell
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_ai_idle cpp_murod_ai_idle
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c5680  Confidence: exact. boss_ai_idle_dispatch case 0xb7: murod_engaged is set at load, so the boss
 // fights at once.
 void ai_state::murod_ai_idle()
@@ -225,12 +278,26 @@ void ai_state::murod_ai_idle()
     if (murod_engaged == true)
         enter_combat();
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_ai_idle
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_unload cpp_murod_unload
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_ai_unload case 0xb7 (boss_ai.h: folded).
 void murod_unload()
 {
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_unload
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_boss_load cpp_murod_boss_load
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c56c0  Confidence: exact.
 void ai_state::murod_boss_load()
 {
@@ -248,7 +315,15 @@ void ai_state::murod_boss_load()
     murod_casting_spell = -1;
     murod_action22_count = 0;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_boss_load
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_check_stage cpp_murod_check_stage
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c5750  Confidence: exact. boss_ai_check_stage case 0xb7: the end of a cast; after the heal the HP
 // mark moves up.
 void ai_state::murod_check_stage()
@@ -259,7 +334,15 @@ void ai_state::murod_check_stage()
         murod_last_health = owner->hp;
     murod_casting_spell = -1;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_check_stage
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_ai_select_action cpp_murod_ai_select_action
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c57b0  Confidence: exact (VC6 byte match, m-1020, D11101: the new target is taken in the then-branch,
 // `return 0` in the else, which the binary places out of line). More than one attacker cuts the leap wait to 5 s. Order: leap, self heal,
 // the 15 s spell (8 at a flag-1 target without flag 8, else 7 unless flag 0x10), then 0x1a (no fireball
@@ -334,13 +417,27 @@ int ai_state::murod_ai_select_action()
         murod_action22_count = 0;
     return 1;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_ai_select_action
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_set_attack_timer cpp_murod_set_attack_timer
+#endif
 // 0x4c5a30  Confidence: exact.
 void murod_set_attack_timer(int min_ms, int max_ms)
 {
     murod_attack_timer.SetTimeout(min_ms + (int)(frand() * (max_ms - min_ms)));
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_set_attack_timer
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_ai_frame cpp_murod_ai_frame
+#define ai_state ai_state_sb_cpp
+#endif
 // 0x4c5a60  Confidence: exact (the sub-mode switch: case -1 has its own slot, byte table 0x4c5b2c; both
 // go_idle paths share the one call placed last, D7700).
 void ai_state::murod_ai_frame()
@@ -379,7 +476,14 @@ void ai_state::murod_ai_frame()
     }
     go_idle();
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_ai_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_SMALL_BOSSES
+#define murod_filter_target cpp_murod_filter_target
+#endif
 // 0x4c5b70  Confidence: exact. boss_target_filter_dispatch case 0xb7. Flags: 2 paralysed, 4 status 14
 // (fire wall), 0x10 blind, 8 silenced, 1 the threat ratio [2] / [3] above 0.25. As in Evil Urath's filter
 // the handle is read before the NULL test.
@@ -407,3 +511,6 @@ void murod_filter_target(Character *boss, boss_target *t)
     if (threat && threat->threat[2] / threat->threat[3] > 0.25f)
         t->flags |= 1;
 }
+#ifdef RUST_SMALL_BOSSES
+#undef murod_filter_target
+#endif
