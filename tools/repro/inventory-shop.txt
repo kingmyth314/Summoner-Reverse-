@@ -5,8 +5,8 @@
 # "Buy Potions" opens his shop (screen 7); sell the Health Tonic, buy a Healing Draught, a Recovery Draught and a Revive
 # Scroll, the five category buttons, close; useitem (the inventory's "Use", character_use_inventory_item) of both
 # draughts; the inventory screen (I) with its five category buttons; goldpile (a loose pile of 40 gold beside Joseph);
-# the cursor over the Apothecary (hover), a click on the street (a walk) and a click on the woman beyond it (walk to
-# her and talk). Uses the test folder's [KeyBindings] for I (not remapped there on 2026-12-13). 3,600 frames = 60 s.
+# the cursor over the Apothecary, a click on the street and a click on the woman beyond it (planned as a hover, a walk
+# and a talk; Observed on the profiled build: no hover tint, no new conversation). Uses the test folder's [KeyBindings] for I (not remapped there on 2026-12-13). 3,600 frames = 60 s.
 #ini ConsoleKeys Numpad1=add_gold 500
 atframe 300
 postkey Numpad1

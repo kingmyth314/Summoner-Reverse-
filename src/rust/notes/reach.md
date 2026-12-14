@@ -35,7 +35,7 @@ All in `tools/repro/`, each run once on the profiled build and once on the plain
 | Scenario | Save | Frames | Newly reached (calls) |
 |---|---|---|---|
 | `phoenix-console.txt` | 09-phoenix-rider | 14,400 | phoenix: the four `cmd_phoenix_*`, `phoenix_setup_anims`, `phoenix_setup_anims_wrapper`, `phoenix_set_solo`, `phoenix_reposition_update`, `phoenix_wander_update`, `phoenix_end_move_3a`, `phoenix_end_move_3b` |
-| `phoenix-stages.txt` | 09-phoenix-rider | 9,000 | no new function; the dismount request and rebirth branches of `phoenix_check_stage` / `phoenix_stage_transition_move` (the level script holds `phoenix_target_stage`, so the HP stages return early: Observed in the counts) |
+| `phoenix-stages.txt` | 09-phoenix-rider | 9,000 | no new function; the dismount request and rebirth branches of `phoenix_check_stage` / `phoenix_stage_transition_move` (the HP stages return early because `phoenix_target_stage` is set and equal to the stage: Observed in the counts; that the level script sets it is Inferred) |
 | `inventory-shop.txt` | playthrough/pt-03 | 3,600 | party_inventory: `cmd_add_gold`, `shop_inventory_find_first/next_in_category`, `party_inventory_find_first/next_in_category`, `party_inventory_remove`, `character_use_inventory_item`; gametarget `player_talk_to`; localize `localize_topic_name` |
 | `screens-journal.txt` | playthrough/pt-03 | 1,800 | localize `localize_quest_name`, `localize_string_or_invalid` |
 | `stealth-skills.txt` | playthrough/pt-04 | 1,600 | ai_think `goal_do_hide`, `goal_do_sneak` |
@@ -282,7 +282,7 @@ Functions reached: 23 of 28; code regions 215 / 323; branch outcomes 106 / 262.
 **Reached only as often as in a bare load to frame 5 (load / exit only, 8):** `localize_load_strings`, `localize_set_string`, `localize_parse_string_line`, `localize_load_names`, `localize_load_non_level`, `localize_init`, `localize_set_language`, `localize_get_language_name`
 
 
-## Triage of the never-reached functions by caller (Observed by grep of src/decomp, 2026-12-13 22:20)
+## Triage of the 55 functions the first 12 scenarios missed, by caller (Observed by grep of src/decomp, 2026-12-13 22:20; some are reached since, see above)
 
 | Unit | Function | Callers (files) | Kind | Plan |
 |---|---|---|---|---|
@@ -318,13 +318,16 @@ Functions reached: 23 of 28; code regions 215 / 323; branch outcomes 106 / 262.
 modules after the shared-helpers refit; the round-2 slots empty), 48 levels from the newest test save (then
 `10-ikaemos-priest-king`), `[Debug] ExperimentalLog=1`.
 
-- **44 of 48**: the known three failures (IonaExt, LPalaceInt, tancredhouse) and **lenele1b**. All four crashed at the
-  same place: an access violation reading 0x64 in `character_instance::get_anim_length` (the crash address minus the
-  exe's load base, looked up in the map); the earlier soaks' three crashes of this day have the same low address bits
-  (Inferred: the same function).
+- **44 of 48**: the known three failures (IonaExt, LPalaceInt, tancredhouse) and, new, **lenele1b**. All four crashed
+  at the same place, an access violation reading 0x64 in `character_instance::get_anim_length` (the crash address
+  minus the exe's load base, looked up in the map), with the same return addresses on the stack (`errorlog.txt`):
+  `Character::update_head_look` called from `Character::on_death`. The earlier soaks' crashes of this day have the
+  same low address bits (Inferred: the same function).
 - lenele1b did **not** fail again: `--only masad,lenele1b` and `--only Wolong,Catacombs,masad,lenele1b` (the soak's
   first four levels), each on the `--rust` build and on the plain build of the same source, all passed (4 runs).
-  So it is intermittent (Observed), at the site of the known failures (Inferred: the same fault, not the refit).
+  It failed once and was not reproduced in four short reruns, at the site and on the call path of the known failures
+  (Observed); four reruns cannot separate the builds for an intermittent crash, so whether the refit plays a part is
+  **Unknown**.
 - Frame rate: mean of the per-level lowest fps 108.0 over 43 levels with a reading (round 1's Rust-only soak:
   111.8), 67.4 to 120. Five other agents were building on the machine during the run.
 
@@ -333,21 +336,22 @@ modules after the shared-helpers refit; the round-2 slots empty), 48 levels from
 `tools/hybrid-build.mjs` on the four units with `--only` the eleven open functions (tagged likely / unsure or not
 byte-matching), `Sum-orig.exe` with SummonerFix, `[Hybrid] Dll=` that DLL, `Dual=` a list, `DualSamples=10`; the
 Phoenix Rider save loaded from the Load screen, 60 s of the fight, `npcgoto` to the rider, 60 s more (runs A and B);
-the Undead Rider save for 90 s (run C). Functions that call each other were put in different runs.
+the Undead Rider save for 90 s (run C); run D (23:09 to 23:12) as A with `DualSamples=300` for three of them and 90 s after `npcgoto`. Functions that call each other were put in different runs.
 
 | Function | Address | Result |
 |---|---|---|
 | `ai_state::pick_attack_target` | 0x4b5900 | run: 10 calls, all **same** |
 | `ai_state::goal_do_travel` | 0x4b62a0 | run: 1 call (run C; not called in A, B), **same** |
-| `ai_choose_attack_slot` | 0x4b6a90 | run: 9 same, 1 **differs** only in the last bits of the 80-bit st0 (0.115006863 both; mantissa ...D800 against ...D000), no memory difference: the extended-precision tail of a float return (Inferred harmless when the caller stores it as a float; not checked at each caller) |
-| `ai_state::party_spread_attackers` | 0x4b6c10 | run: 10 calls, all **same** (run B) |
+| `ai_choose_attack_slot` | 0x4b6a90 | run: runs A and D, 32 same, **4 differ** in st0 only (no memory, eax the same): e.g. 0.115006863 with mantissa ...D800 against ...D000, 0.0596205772 ...B000 against ...A800. Both values are already rounded to 53 bits, so they differ by one unit in the last place at the precision the game runs at: a different x87 operation order or intermediate store than the binary. **A step-2 item for the ai_think porter** (`node tools/asm.mjs fn 0x4b6a90`). Its caller `party_spread_attackers` stores the result in a `float` (`list[n].slot`), which hides the difference unless the value sits on a float rounding boundary (Inferred) |
+| `ai_state::party_spread_attackers` | 0x4b6c10 | run: 10 calls (run B) and 300 (run D, 150 s including the time after `npcgoto`), all **same** |
 | `world_mouse_frame` | 0x43a960 | **not possible**: SummonerFix patches it (at 0x43ad38), so the loader keeps the original |
 | `world_pick_under_mouse` | 0x43b260 | not run: no caller reached in any scenario (never reached in the 64-bit build either) |
 | `pick_test_character` | 0x43c620 | run: 10 calls, all **same** |
 | `ai_state::phoenix_reposition_update` | 0x497da0 | run: 1 call, **same** |
-| `ai_state::phoenix_choose_attack` | 0x498a20 | run: 10 calls, all **same** |
+| `ai_state::phoenix_choose_attack` | 0x498a20 | run: 10 calls (A) and 300 (D), all **same**; but 9 of the 10 and 297 of the 300 returned 5, the early exit while an attack plays, so only **4 calls compared the choice itself** (returned 3). Tagged unsure: effectively barely compared |
 | `phoenix_anim_remap_in` | 0x499ad0 | run: 10 calls, all **same** |
 | `localize_load_names` | 0x504520 | **not possible**: it loads a file and allocates (the checker copies no heap and must not be given loaders) |
+| the tagged-open stubs with no body: ai_think's `init_empty_4b5150` (0x4b5150), `atexit_nop_4b71b0` and the per-mode think hooks folded into `empty_function`; gametarget's empty frame hook (D1507); phoenix's `boss_script_hook_stub` case (folded into `empty_function`) and `boss_dismount_dispatch` case (folded into `boss_dismount`) | | **not possible / nothing to compare**: empty or folded into a function of another unit; the folds are address facts, not code |
 
-Only the first 10 calls of each were compared, early in the fights; later branches (stage 2 and 3 of the phoenix) were
+Only the first 10 (or 300) calls of each were compared, early in the fights; the phoenix's stage 2 and 3 branches were
 not compared (Unknown).

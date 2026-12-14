@@ -336,15 +336,15 @@ trace sees.
 |---|---|---|---|
 | `phoenix-console.txt` | `09-phoenix-rider.sav` | 14,400 | the Phoenix Rider's four console commands through `[ConsoleKeys]`: combat, unlink, forced stages 2, 1, 3, solo, stage 1 again; after each stage change `npcgoto` puts the party next to the rider (the end moves and the reposition) |
 | `phoenix-stages.txt` | `09-phoenix-rider.sav` | 9,000 | `npchp 0.6`, `npchp 0.25`, `npckill` twice: the dismount request and the rebirth |
-| `inventory-shop.txt` | `playthrough/pt-03-lenele-arrival.sav` | 3,600 | `add_gold` through `[ConsoleKeys]`, `npcgoto` and `talkto` the Apothecary, his topic "Buy Potions" opens the shop: sell, three buys, the category buttons; `useitem` twice; the inventory screen and its categories; `goldpile`; a hover and two clicks in the street |
+| `inventory-shop.txt` | `playthrough/pt-03-lenele-arrival.sav` | 3,600 | `add_gold` through `[ConsoleKeys]`, `npcgoto` and `talkto` the Apothecary, his topic "Buy Potions" opens the shop: sell, three buys, the category buttons; `useitem` twice; the inventory screen and its categories; `goldpile`; a cursor move and two clicks in the street (planned as a hover and a walk-and-talk; neither showed in the counts) |
 | `screens-journal.txt` | `playthrough/pt-03-lenele-arrival.sav` | 1,800 | the Quest Journal and a quest, the Character screen, the Skills screen with two tabs and a skill's tooltip |
 | `stealth-skills.txt` | `playthrough/pt-04-sewer-flece-joined.sav` | 1,600 | Flece selected by her portrait, `max_skills`, Hide and Sneak through `character_use_skill` (`callt 429410`) |
 | `palace-disguise.txt` | `playthrough/pt-05-palace-ring-of-darkness.sav` | 3,600 | no input (the servant disguise test every frame) |
-| `ikaemos-hover.txt` | `10-ikaemos-priest-king.sav` | 3,600 | no input (the agent's cursor rests over a character at times: the hover tint) |
+| `ikaemos-hover.txt` | `10-ikaemos-priest-king.sav` | 3,600 | no input (the hover tint runs, Observed; Inferred: the agent's cursor rests over a character at times) |
 
 Found on the way (**Observed**): the frame mode's clicks work in the shop, inventory and dialogue screens; the
-`dlg` command's topic positions are in 1024x768 interface coordinates (capture x = 160 + x * 960 / 1024, y = y *
-720 / 768 in the 2560x1440 window), not capture pixels; a survey of 16 boss saves and 8 playthrough saves with no
+`dlg` command's topic positions are in 1024x768 interface coordinates, not capture pixels (capture x = 160 + x * 960 /
+1024, y = y * 720 / 768 in the 2560x1440 window: Inferred from the layout, checked with one click); a survey of 16 boss saves and 8 playthrough saves with no
 input reached only the last two scenarios' functions. `inventory-shop` and `screens-journal` press `I` and click
 interface buttons, so they assume the test folder's key bindings and window size (2560x1440).
 
