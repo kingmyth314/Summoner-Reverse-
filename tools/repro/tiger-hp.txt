@@ -1,0 +1,38 @@
+# testsaves/12-tiger-rider.sav (Temple of Urath, TempleInt), 2026-12-14, for the Rust round-3 port of the tiger module
+# (src/rust/notes/tiger.md). WRITTEN WITHOUT A RUN (the porter may not run the game): no clicks. The stages the game's
+# own way, by HP: npcgoto (a harness teleport) at 300 puts the party next to the rider (the Tiger-Intro may play; its
+# end sets tiger_combat); tiger_combat through the console at 2,400 in case it did not; the stage-1 fight; npchp 0.6
+# at 4,800 (a harness shortcut: above 50 %, so stage 1 or, with the spear used up, stage 2 by tiger_check_stage's HP
+# branch); npchp 0.4 at 7,200: below 50 % tiger_check_stage waits for the current move, sets
+# tiger_dismount_stage_reached, the level script plays Tiger-Dismount, its end sets tiger_stage_trigger, and stage 3
+# follows (tiger_setup_anims); the on-foot fight (tiger_choose_attack's stage-3 branch: rand() % 3, the target timer);
+# npckill at 10,800 after the scene (testsaves/README.md: kill after the dismount scene): Tiger-Escape. The cutscene
+# lengths on this save are Unknown: if the log shows a scene still playing at a command, move the later atframes.
+# An equivalence test, not a claim about the game's balance. 12,600 frames = 210 s.
+#ini ConsoleKeys Numpad1=tiger_combat
+atframe 300
+npcgoto Tiger Rider
+atframe 2400
+party
+postkey Numpad1
+atframe 2460
+npcgoto Tiger Rider
+atframe 4800
+party
+npchp 0.6 Tiger Rider
+atframe 4860
+npcgoto Tiger Rider
+atframe 7200
+party
+npchp 0.4 Tiger Rider
+atframe 9000
+flag tiger_dismount_played
+party
+npcgoto Tiger Rider
+atframe 10800
+party
+npckill Tiger Rider
+atframe 12000
+flag tiger_killed
+party
+atframe 12600
