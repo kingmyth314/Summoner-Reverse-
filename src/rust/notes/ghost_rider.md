@@ -111,6 +111,8 @@ initialisers and constructors, run once at start.
 
 ## The rand state (a limit of this round)
 
+**Update 2026-12-13 (helpers.md):** the accessor now exists (modern/repro_rand.h: state, call count and the trace's rand log length). Five of the six functions below are compared since: the two timer helpers, ghost_choose_attack (with the owner's Character and the pfgeom globals in the snapshot), ghost_choose_move_target (pfgeom globals), ghost_attack_test (the combat records of the attacker, the AI group and their opponents). ghost_wander_start stays trace-only (path_find_new writes the node pool and the AI path). Check mode: 18 compared, 21 trace-only. The text below is the state before.
+
 The 64-bit build's `rand` (`modern/repro.cpp`) keeps its state in a `static thread_local` with no accessor, and that
 file is not this module's. So the glue cannot save and restore the rand state around the Rust side, and every function
 that can draw a random number is trace-only (the lead's brief asked for that too). A shared change the lead could make

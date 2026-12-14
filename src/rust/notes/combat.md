@@ -119,6 +119,7 @@ do not byte-match in `src/decomp/vc6-matches.txt` (the other 56 compiled functio
   (`compute_bone_matrix` / `build_bone_matrices`): none draws a random number or writes game state, except the bone
   cache, which the first side fills for the frame and the second side reads back unchanged (same values; an
   out-of-range bone would print its "CHAR INST" console line twice).
+  **Update 2026-12-13 (helpers.md):** the 64-bit build's rand state is readable now (modern/repro_rand.h), but combat keeps its record / replay: it is exact for the compared functions (they draw only through the unit's own rand / frand; the callee draws, rand_int_range and random_unit_vector, are in trace-only functions), and it needs nothing from the difftest harness.
 - **The constructor:** `living_combat()` calls `reset()` before `opponent` is written, so the check of `reset`
   saves only its own record (it writes nothing else) and never reads the uninitialised pointer.
 - **Trace-only (31 functions):** the rest change the world (moves played, damage, statuses, effects, sounds, spells,
