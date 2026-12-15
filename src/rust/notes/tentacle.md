@@ -8,7 +8,7 @@ TraceTentacle`), which lives in this unit under `EXPERIMENTAL_BUILD` (10 blocks)
 Files: `src/rust/pathfinding/src/tentacle.rs` (the Rust), `src/decomp/modern/rust_tentacle.cpp` (the glue),
 `src/decomp/include/engine/rust/tentacle_rust.h` (layout asserts, declarations), the rename windows in the unit, the
 difftest (`tools/rust-tentacle-difftest.mjs`, `src/rust/pathfinding/src/tentacle/difftest.cpp`, `difftest_root.rs`),
-three scenarios (`tools/repro/tentacle-grab-golems.txt`, `tentacle-console.txt`, `tentacle-test-console.txt`).
+one scenario (`tools/repro/tentacle-grab-golems.txt`; two more were withdrawn: see Coverage).
 
 ## Times (Observed, from the clock unless marked)
 
@@ -19,8 +19,9 @@ three scenarios (`tools/repro/tentacle-grab-golems.txt`, `tentacle-console.txt`,
 | First build of the Rust (cargo, the game library) | 06:50 |
 | Difftest 0 differences (100,000 cases) | 06:59 |
 | All mutants run (58 of 61; the three misses fixed and caught at 07:04) | 07:02 |
-| Link builds, sweep | see "Check results" |
-| End | see "Check results" |
+| Link builds (--rust, --rust-check, plain x64, fixed VC6) and the unit's strict sweep | 07:04-07:22 |
+| Final difftest, mutants, --rust / --rust-check relinked (after the counter fix) | 07:22-07:29 |
+| End (notes, commit) | 07:31 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -110,10 +111,10 @@ the Rust tests `exp_tentacle_trace_on` and calls the log shim with the same form
 | # | Function | Mode | Coverage |
 |---|---|---|---|
 | 0 | `ai_state::tentacle_beast_ai_select_action` | check (rand) | (a)* combat-golems, combat-skills; (b) |
-| 1 | `ai_state::tentacle_beast_start_grab` | trace-only | (b) |
-| 2 | `ai_state::tentacle_beast_ai_grab` | trace-only | (b) |
-| 3 | `ai_state::tentacle_beast_start_release` | trace-only | (b) |
-| 4 | `ai_state::tentacle_beast_ai_release` | trace-only | (b) |
+| 1 | `ai_state::tentacle_beast_start_grab` | trace-only | (a)* tentacle-grab-golems, tentacle-fight; (b) |
+| 2 | `ai_state::tentacle_beast_ai_grab` | trace-only | (a)* tentacle-grab-golems, tentacle-fight; (b) |
+| 3 | `ai_state::tentacle_beast_start_release` | trace-only | (a)* tentacle-grab-golems, tentacle-fight; (b) |
+| 4 | `ai_state::tentacle_beast_ai_release` | trace-only | (a)* tentacle-grab-golems, tentacle-fight; (b) |
 | 5 | `tentacle_begin_rise` | check | (b) |
 | 6 | `tentacle_begin_sink` | trace-only | (a)* combat-golems; (b) |
 | 7 | `ai_state::tentacle_beast_boss_load` | trace-only | (a)* load of every sewer scenario; (b) |
@@ -137,11 +138,18 @@ the Rust tests `exp_tentacle_trace_on` and calls the log shim with the same form
 (a)*: reached by the scenario on the C++ build (round-4 reach.md, 2026-12-15); the class becomes (a) when the lead's
 plain against `--rust` run of that scenario is identical. Those scenarios run with the grab off (the default ini):
 they reach the original code of each function, not the grab's. Counts: 24 ported, 7 compared in check mode, 17
-trace-only; (a)* 15, (b) only 9 (`start_grab`, `ai_grab`, `start_release`, `ai_release`, `begin_rise`, `resurface`,
+trace-only; (a)* 19, (b) only 5 (`begin_rise`, `resurface`,
 `cycle_tentacles`, both commands); (c) none. The grab's helpers: `exp_tentacle_on` reached (99,455 calls, returning
-"off"); the other 26 are (b) only until a scenario with the switch on runs: `tentacle-grab-golems.txt` (queued) turns
-it on in the golem fight, `tentacle-console.txt` / `tentacle-test-console.txt` (queued) reach the two commands, the
-cycle, the rise and the surfacing. Whether a grab happens in `tentacle-grab-golems` is Unknown (not run).
+"off"), and with the switch on, the game agent's run of `tentacle-grab-golems.txt` (Observed, scen-queue result,
+2026-12-15 07:07: two plain runs identical, 5,400 frames; the coverage build 0 differing frames) reached 45 of the
+unit's 52 functions: all 26 other grab helpers (pick, take, hold tick, throw, landing, drop) and the four grab /
+release members. The game agent's own `tentacle-fight.txt` reaches the same grab code. Not reached by any scenario:
+`tentacle_begin_rise`, `tentacle_beast_tentacle_resurface`, `tentacle_beast_cycle_tentacles` and the two commands
+(class (b)). The two console scenarios this module wrote (`tentacle-console`, `tentacle-test-console`) **crashed
+every build, plain included** (Observed by the game agent: `navpoint_find("$npc034")` returns NULL in the sewer
+level of testsaves/02-iron-golem.sav and both commands read it without a test), so they were withdrawn from the
+branch. Inferred from the code (game agent): outside the test mode nothing sets a submerged tentacle's sink timer,
+so the surfacing and the rise run only from `tentacle_test`, which needs a level with `$npc034`.
 
 **Check-mode choices.** Trace-only where a callee changes what the snapshot cannot hold: AI modes and goals (set_mode,
 go_idle, goal_remove, goals_clear, set_combat_mode_goal: the handle-slot pool, the party's AI), moves (play_move),
@@ -188,17 +196,24 @@ public names, which compare there (the depth guard is 0 under a trace-only funct
 
 - `cargo test --release` (src/rust/pathfinding): 100 passed (3 of them this module's: the f64 spots against their f32
   forms, each test asserting that the f32 form differs somewhere).
-- Difftest: 0 differences in 100,000 cases (seed 1; 50,001 with the grab on, 49,999 off or unread) and in 100,000
-  more (seed 7); every function called about 4,100 times, about half of them with the switch on.
+- Difftest (final code, 2026-12-15 07:26): 0 differences in 100,000 cases (seed 1; 50,073 with the grab on, 49,927
+  off or unread) and in 100,000 more (seed 7); every function called about 4,100 times, about half of them with the
+  switch on. The Rust side's grab events over seed 1: 42 picks, 308 takes, 170 throws, 516 landings, 11,375 drops.
 - Mutants: 61 (24, one per function, in the original code; 27, one per grab helper, caught through their callers; 1
-  for the grab's four-hit limit in `tentacle_collect_area_hits`; 9 width mutants), all caught after the world was extended for three of
-  them (the first run caught 58: `tentacle_find`'s first mutant crashed every caller and was replaced; the cycle's
-  rise and the grab's fall test needed worlds that reach them).
-- Builds and sweep: see below (filled in at the end).
+  for the grab's four-hit limit in `tentacle_collect_area_hits`; 9 width mutants): **61 of 61 caught**. On the way:
+  the first run caught 58 (`tentacle_find`'s first mutant crashed every caller and was replaced; the cycle's rise and
+  the grab's fall test needed worlds that reach them); after the thin-mutant worlds were added the grab take's width
+  mutant (1 difference before) was lost and got a world of its own (the reach boundary: 212 differences now). The
+  four-hit limit stays thin (3 differences in 4,242 calls).
+- Builds (Observed, through the lock): `--config experimental --compiler clang --arch x64` with `--rust` and with
+  `--rust-check` (relinked 07:25 after the counter fix), plain x64 and `--config fixed` (VC6): each "unresolved 0;
+  multiply defined 0", and a `.addr` beside each exe. Strict sweep `--only tentacle`: 23 match, 2 differ (boss_load,
+  frame_hook, as before), **0 lost**.
+- Not run: the game (the porter may not); the full sweep and check.mjs (the lead's, at the merge).
 
 ## What the lead must run
 
-1. The scenarios reached by this unit (above, (a)*) plain against `--rust`, and the three queued `tentacle-*`
-   scenarios once the game agent has run them twice on plain (`scen-queue/<name>.result`).
-2. A `--rust-check` run of combat-golems / combat-skills: `rust tentacle:` lines with 0 differences.
+1. The scenarios reached by this unit (above, (a)*) plain against `--rust`, `tentacle-grab-golems` (the grab on) included;
+2. A `--rust-check` run of combat-golems, combat-skills and tentacle-grab-golems: `rust tentacle:` lines with 0
+   differences, and the Rust counters of the `--rust` run for class (a).
 3. Step 4's dual calls (above), when the game is free.

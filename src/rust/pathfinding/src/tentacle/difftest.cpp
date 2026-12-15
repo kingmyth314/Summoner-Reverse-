@@ -144,6 +144,8 @@ static int timer_index(const GameTimer *t)
 // Per-case answers.
 static int case_ini[3];          // TentacleGrab, TentacleGrabChance, TraceTentacle
 static bool case_busy, case_stance, case_sneak;
+// The grab's take at its reach boundary: trigger 7 fires, the move goes on, the edge distance is (float)(reach + 1).
+static bool case_edge;
 
 // ---- the mocks: every game function the unit (and the glue's shims for it) calls ----
 Character *living_from_handle(int h)
@@ -222,12 +224,16 @@ int Character::play_move(int move, float speed, bool keep, bool clear_actions, b
     logf("play_move(%d,%d,%08x,%d,%d,%d) ", char_index(this), k, fb(speed), keep, clear_actions, held);
     return (int)(hsh(handle, move ^ salt) % 9) - 1;
 }
-bool Character::move_finished(int move) { logf("move_finished(%d,%d) ", char_index(this), move); return hsh(handle, move ^ salt) % 3 == 0; }
+bool Character::move_finished(int move)
+{
+    logf("move_finished(%d,%d) ", char_index(this), move);
+    return !case_edge && hsh(handle, move ^ salt) % 3 == 0;
+}
 int Character::move_trigger_fired(int trigger, bool latch)
 {
     logf("trigger(%d,%d,%d) ", char_index(this), trigger, latch);
     int r = (int)(hsh(handle * 3 + trigger, salt) % 4) - 1; // -1, 0, 1, 2
-    if (r == 2)
+    if (r == 2 || (case_edge && trigger == 7))
         r = 1;
     // the original throws without testing the victim: with the grab off, trigger 8 fires only for a record whose
     // victim resolves (the game releases only a held victim)
@@ -250,6 +256,9 @@ float Character::distance_between_edges(Character *other, bool a, int b)
 {
     logf("dist_edges(%d,%d,%d,%d) ", char_index(this), char_index(other), a, b);
     uint32_t h = hsh(handle, other->handle ^ salt);
+    for (int i = 0; case_edge && i < NUM_TENTACLES; i++)
+        if (tentacle_beast_tentacles[i].character == this)
+            return (float)((double)tentacle_beast_tentacles[i].reach + 1.0);
     // now and then the reach (+ 1) of this character's record, a few ulps off (the f64 compare of the grab's take)
     for (int i = 0; i < NUM_TENTACLES; i++)
         if (tentacle_beast_tentacles[i].character == this && h % 3 == 0) {
@@ -667,6 +676,7 @@ static void random_world(int f)
     case_busy = rnd_in(4) == 0;
     case_stance = rnd_in(2);
     case_sneak = rnd_in(5) == 0;
+    case_edge = false;
 
     // the moves (equal or NULL now and then: the C++ compares the pointers)
     move_info **mp[4] = { &tentacle_move_1, &tentacle_move_2, &tentacle_move_86, &tentacle_move_87 };
@@ -845,6 +855,21 @@ int main(int argc, char **argv)
                 a.rec->character = ch(4 + rnd_in(4));
         if (f == F_FRAME_HOOK && rnd_in(3) == 0)
             fall_boundary(a.c);
+        // the grab's take at its reach boundary: a living victim, a reach in [0.5, 1) with its last bit set (reach + 1
+        // is not a float: the f64 compare and an f32 one differ for half of them)
+        if (f == F_AI_GRAB && exp_tentacle_state == 1 && a.t && rnd_in(3) == 0) {
+            for (int k = 0; k < NUM_TENTACLES; k++)
+                if (tentacle_beast_tentacles[k].character == a.c) {
+                    tentacle_beast_active_tentacle = &tentacle_beast_tentacles[k];
+                    float r = rnd_f(0.5f, 1.0f);
+                    uint32_t u;
+                    memcpy(&u, &r, 4);
+                    u |= 1;
+                    memcpy(&tentacle_beast_tentacles[k].reach, &u, 4);
+                    a.t->flags &= ~(CF_HIDDEN | CF_DEAD);
+                    case_edge = true;
+                }
+        }
         // the grab's take moves the party lead off a leading victim (cur_character or the leader)
         if (f == F_AI_GRAB && a.t && rnd_in(2))
             cur_character = a.t;
