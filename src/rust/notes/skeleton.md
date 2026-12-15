@@ -21,7 +21,8 @@ and four UB settlements in the two units, the difftest (`tools/rust-skeleton-dif
 | Port, glue and windows compile (first commit) | 06:58 |
 | Difftest: 0 differences, 3 seeds x 300 rounds | 07:36 |
 | Mutants: 48 of 48 caught | 07:39 |
-| Link builds and the sweep | see "Checks" |
+| Link builds (--rust, --rust-check, plain x64, VC6 fixed) and the strict sweep of both units | 07:40-07:46 |
+| End | 07:48 |
 
 Most of the time between 06:58 and 07:36 went into the difftest's generators: the original crashes on several inputs
 (listed below), and each one had to be kept out of the random files. The build lock waited 0 to 149 s per grant.
@@ -265,7 +266,13 @@ of the random inputs):**
 
 - `cargo test --release` (src/rust/pathfinding): 100 passed (3 new: the root-velocity constants, trigger ticks and
   align16, the key conversions).
-- Builds and the sweep: below (filled in when they ran).
+- `--config experimental --compiler clang --arch x64` with `--rust` (07:42), `--rust-check` (07:44) and plain
+  (07:46): unresolved 0; multiply defined 0; each wrote its `.addr`. VC6 `--config fixed`: unresolved 0; multiply
+  defined 0 (07:46). No warning from the module's files except one `-Wnontrivial-memcall` on the vim_load_file
+  settlement's memset in the check build, silenced afterwards with a `(void *)` cast (under `RUST_SKELETON` only).
+- `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "vsdk/(skeleton|character)\.cpp" --check src/decomp/vc6-matches.txt`:
+  60 match, 2 differ (the two open functions, as before), **0 lost** (Observed, 07:46).
+- Difftest 0 differences (3 seeds x 300 rounds); 48 of 48 mutants caught.
 
 ## For the lead
 
