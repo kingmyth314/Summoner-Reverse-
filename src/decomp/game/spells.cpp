@@ -52,6 +52,9 @@
 #include "engine/objects/item_paging.h"
 #include "levelscripts/savegame.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only ([Fixes] DamageDice, opt-in)
+#ifdef RUST_SPELLS
+#include "engine/rust/spells_rust.h"   // the Rust port: the rename windows below
+#endif
 
 // ---- .data (0x59b988-0x59ba0f; the literals follow) ----------------------------------------------
 // Skill per spell group (spell_get_group result): heal, dark, energy, holy, fire, ice magic, then summon.
@@ -308,6 +311,9 @@ void spells_parse_table()
     }
 }
 
+#ifdef RUST_SPELLS
+#define spells_parse_sound cpp_spells_parse_sound
+#endif
 // 0x47a6c0  Confidence: exact. The spell record argument is not read.
 void spells_parse_sound(TextFile *tf, spell_info *spell, sound_ref *ref)
 {
@@ -323,13 +329,25 @@ void spells_parse_sound(TextFile *tf, spell_info *spell, sound_ref *ref)
         ref->params[2] = (ubyte)tf->ParseFloat();
     }
 }
+#ifdef RUST_SPELLS
+#undef spells_parse_sound
+#endif
 
+#ifdef RUST_SPELLS
+#define spells_free_strings cpp_spells_free_strings
+#endif
 // 0x47a760  Confidence: exact (tail jump).
 void spells_free_strings()
 {
     spell_string_pool.Release();
 }
+#ifdef RUST_SPELLS
+#undef spells_free_strings
+#endif
 
+#ifdef RUST_SPELLS
+#define spells_reset_runtime cpp_spells_reset_runtime
+#endif
 // 0x47a770  Confidence: exact.
 void spells_reset_runtime()
 {
@@ -348,7 +366,13 @@ void spells_reset_runtime()
         spell_effects[i].slot = 0x3f;
     }
 }
+#ifdef RUST_SPELLS
+#undef spells_reset_runtime
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_find_by_name cpp_spell_find_by_name
+#endif
 // 0x47a7c0  Confidence: exact.
 int spell_find_by_name(const char *name)
 {
@@ -359,7 +383,13 @@ int spell_find_by_name(const char *name)
             return i;
     return -1;
 }
+#ifdef RUST_SPELLS
+#undef spell_find_by_name
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_find_by_cast_id cpp_spell_find_by_cast_id
+#endif
 // 0x47a800  Confidence: exact.
 int spell_find_by_cast_id(int id)
 {
@@ -370,7 +400,13 @@ int spell_find_by_cast_id(int id)
             return i;
     return -1;
 }
+#ifdef RUST_SPELLS
+#undef spell_find_by_cast_id
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_get_group cpp_spell_get_group
+#endif
 // 0x47a830  Confidence: exact.
 int spell_get_group(int spell)
 {
@@ -382,19 +418,37 @@ int spell_get_group(int spell)
                 return g;
     return -1;
 }
+#ifdef RUST_SPELLS
+#undef spell_get_group
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_get_cast_effect cpp_spell_get_cast_effect
+#endif
 // 0x47a870  Confidence: exact.
 const char *spell_get_cast_effect(int spell)
 {
     return spells[spell].cast_effect;
 }
+#ifdef RUST_SPELLS
+#undef spell_get_cast_effect
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_get_effect_1c cpp_spell_get_effect_1c
+#endif
 // 0x47a880  Confidence: exact.
 const char *spell_get_effect_1c(int spell)
 {
     return spells[spell].hit_effect;
 }
+#ifdef RUST_SPELLS
+#undef spell_get_effect_1c
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_get_hit_effect cpp_spell_get_hit_effect
+#endif
 // 0x47a890  Confidence: exact (neg / sbb / and).
 const char *spell_get_hit_effect(int spell)
 {
@@ -402,7 +456,13 @@ const char *spell_get_hit_effect(int spell)
         return spells[spell].preloaded_hit_effect;
     return spells[spell].hit_effect ? spell_default_hit_effect : NULL;
 }
+#ifdef RUST_SPELLS
+#undef spell_get_hit_effect
+#endif
 
+#ifdef RUST_SPELLS
+#define damage_type_to_status cpp_damage_type_to_status
+#endif
 // 0x47a8c0  Confidence: exact (byte-indexed jump table 0x47a964 for 2..0x5a).
 int damage_type_to_status(int spell)
 {
@@ -424,7 +484,13 @@ int damage_type_to_status(int spell)
     }
     return -1;
 }
+#ifdef RUST_SPELLS
+#undef damage_type_to_status
+#endif
 
+#ifdef RUST_SPELLS
+#define status_effect_modifier cpp_status_effect_modifier
+#endif
 // 0x47a9c0  Confidence: exact (dword jump table 0x47aa2c for 0..0x11: every status has a case; the bodies in
 // the binary's order, case 8 last; `(level * 4.0f) * 0.01f` keeps both multiplies).
 float status_effect_modifier(int status, int level)
@@ -451,7 +517,13 @@ float status_effect_modifier(int status, int level)
     }
     return 0.0f;
 }
+#ifdef RUST_SPELLS
+#undef status_effect_modifier
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_get_duration_ms cpp_spell_get_duration_ms
+#endif
 // 0x47aa80  Confidence: exact (byte-indexed jump table 0x47aaf8 for 2..0x5a).
 int spell_get_duration_ms(int spell, int level)
 {
@@ -474,7 +546,13 @@ int spell_get_duration_ms(int spell, int level)
     }
     return 0;
 }
+#ifdef RUST_SPELLS
+#undef spell_get_duration_ms
+#endif
 
+#ifdef RUST_SPELLS
+#define status_effect_duration cpp_status_effect_duration
+#endif
 // 0x47ab60  Confidence: exact (byte-indexed jump table 0x47abc0 for 0..0x11: every status has a case). Status 8 (invisible)
 // lasts invisibility's +Loop Time: seconds, which spells_parse_table sets to the record index (11).
 int status_effect_duration(int status)
@@ -490,7 +568,13 @@ int status_effect_duration(int status)
     }
     return 0;
 }
+#ifdef RUST_SPELLS
+#undef status_effect_duration
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_prepare_cast cpp_spell_prepare_cast
+#endif
 // 0x47abe0  Confidence: likely (two jump tables: 0x47bc40 by source type 0..8, bytes 0x47bcbc for spells
 // 0..0x67 into the dwords 0x47bc64; the bit-field stores of the first word are merged by VC6 in ways that
 // do not show the statement order). Fills the cast parameters of `spell` from `caster` at the character
@@ -918,6 +1002,9 @@ spell_cast_params spell_prepare_cast(Character *caster, int spell, int target, I
     }
     return p;
 }
+#ifdef RUST_SPELLS
+#undef spell_prepare_cast
+#endif
 
 // 0x47bd30  Confidence: exact (VC6 byte match, m-1020 w11, D12006: each count cleared after its list head, and
 // n_others decremented after the append as n_friends is; the list walks and the two-step pick as the binary does them; the EH states
@@ -1039,6 +1126,9 @@ void spell_spawn_creature(Character **out, Character *caster, int spell)
     }
 }
 
+#ifdef RUST_SPELLS
+#define spell_compute_resist cpp_spell_compute_resist
+#endif
 // 0x47c510  Confidence: exact (VC6 byte match) (the hit chance reuses the caster's argument slot). Hit chance: the
 // species 0xb6 caster uses level x 2 %, Ghost Paralyzing Fear in ghost stage 3 0.5, source type 8 0.3,
 // otherwise the table's +Hit Chance:.
@@ -1063,6 +1153,9 @@ void spell_compute_resist(float *out_magic_resist, float *out_resist, int spell,
     *out_magic_resist = magic;
     *out_resist = 1.0f - (1.0f - (magic + 0.5f - power * 0.04f)) * hit;
 }
+#ifdef RUST_SPELLS
+#undef spell_compute_resist
+#endif
 
 // The type of spell_cast_execute's `where`: a vector with an empty destructor (the EH frame of 0x47c5d0
 // whose state goes to 0 at the start of the single-player part and is never unwound visibly), as
@@ -1445,6 +1538,9 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
 // effect object (spell_apply_hit_effects) and handles summons. A weapon / armour triggered missile hits
 // at once; its matrix copy of the target's orientation is computed and never used (the hit passes the
 // target's own orientation). The creature effects of 0x4f and 0x64 use spell 0x1c's effect, and spell
+#ifdef RUST_SPELLS
+#define spell_cast_launch_effects cpp_spell_cast_launch_effects
+#endif
 // 0x0c / 0x65 / 0x67 read the target's position without a NULL test (D5509).
 void spell_cast_launch_effects(spell_cast_request *req)
 {
@@ -1720,7 +1816,13 @@ void spell_cast_launch_effects(spell_cast_request *req)
     if (played)
         spell_play_hit_sound(req->spell, &where);
 }
+#ifdef RUST_SPELLS
+#undef spell_cast_launch_effects
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_effect_pool_full cpp_spell_effect_pool_full
+#endif
 // 0x47dfc0  Confidence: exact. True when a record is free (the name in sum.symbols says the opposite;
 // spell_cast_launch_effects only adds a record when this is true).
 bool spell_effect_pool_full()
@@ -1732,7 +1834,13 @@ bool spell_effect_pool_full()
             return true;
     return false;
 }
+#ifdef RUST_SPELLS
+#undef spell_effect_pool_full
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_play_cast_sound cpp_spell_play_cast_sound
+#endif
 // 0x47dfe0  Confidence: exact.
 void spell_play_cast_sound(int spell, Character *c)
 {
@@ -1743,7 +1851,13 @@ void spell_play_cast_sound(int spell, Character *c)
     if (h != -1)
         sound_play_3d_at(h, &c->pos);
 }
+#ifdef RUST_SPELLS
+#undef spell_play_cast_sound
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_play_hit_sound cpp_spell_play_hit_sound
+#endif
 // 0x47e020  Confidence: exact. The summon spells 0x32..0x35 (water, wind, forest dragon, banish) play
 // once as a 2D sound and drop the handle.
 void spell_play_hit_sound(int spell, const vector3 *pos)
@@ -1761,7 +1875,13 @@ void spell_play_hit_sound(int spell, const vector3 *pos)
         sound_play_3d_at(h, pos);
     }
 }
+#ifdef RUST_SPELLS
+#undef spell_play_hit_sound
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_play_sound_34 cpp_spell_play_sound_34
+#endif
 // 0x47e090  Confidence: exact (same body on +0x34).
 void spell_play_sound_34(int spell, const vector3 *pos)
 {
@@ -1778,6 +1898,9 @@ void spell_play_sound_34(int spell, const vector3 *pos)
         sound_play_3d_at(h, pos);
     }
 }
+#ifdef RUST_SPELLS
+#undef spell_play_sound_34
+#endif
 
 // The x / z pair of an avoidance description, through float arguments: the binary copies the six floats
 // with fld / fstp (an inline with float parameters; plain member copies are integer moves). Name ours.
@@ -1787,6 +1910,9 @@ static inline void set_xz(float *d, float x, float z)
     d[1] = z;
 }
 
+#ifdef RUST_SPELLS
+#define spell_place_ground_effect cpp_spell_place_ground_effect
+#endif
 // 0x47e100  Confidence: exact (VC6 byte match, m-1020 w11, D12004: the avoidance record is filled in the
 // binary's store order, cx cz ax bx shape extent_a _unk00 az bz ...). The effect gets an avoidance box from the middle of ground points 7..1 and 8..13
 // along their direction.
@@ -1830,7 +1956,13 @@ int spell_place_ground_effect(int spell, int caster, const vector3 *pos, int own
     fx->avoid_area = avoid_area_add(&aa);
     return h;
 }
+#ifdef RUST_SPELLS
+#undef spell_place_ground_effect
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_find_ground_points cpp_spell_find_ground_points
+#endif
 // 0x47e280  Confidence: exact (VC6 byte match) (do-while: no entry test of first != last). Walks the "$groundNN" tags
 // from first towards last; once one tag fails the floor probe, it and every later tag get
 // get_tag_transform(tag, 1, 1) (result not used).
@@ -1859,7 +1991,13 @@ void spell_find_ground_points(vector3 *out, int first, int last, effect_object *
         i += step;
     } while (i != last);
 }
+#ifdef RUST_SPELLS
+#undef spell_find_ground_points
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_probe_ground_point cpp_spell_probe_ground_point
+#endif
 // 0x47e330  Confidence: exact (D13502: `v += fx->pos` on the unrotated result, the ray declared where it is
 // set up). Moves the node's world
 // position onto the floor below it (ray from 1 m above the point, 2 m down) and writes the node back.
@@ -1909,7 +2047,13 @@ bool spell_probe_ground_point(effect_object *fx, int node, vector3 *point)
     }
     return false;
 }
+#ifdef RUST_SPELLS
+#undef spell_probe_ground_point
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_effect_obj_set_timer cpp_spell_effect_obj_set_timer
+#endif
 // 0x47e4d0  Confidence: exact (VC6 byte match, match27; marked exact before without one: the pairs through
 // set_xz). Marks the object as a fireball (spell 0x1a) ground effect with an avoidance box of 2 x 2 m.
 void spell_effect_obj_set_timer(int caster, int handle, const vector3 *pos, int owner, const matrix *orient)
@@ -1934,7 +2078,13 @@ void spell_effect_obj_set_timer(int caster, int handle, const vector3 *pos, int 
         fx->avoid_area = avoid_area_add(&aa);
     }
 }
+#ifdef RUST_SPELLS
+#undef spell_effect_obj_set_timer
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_spawn_hit_fx cpp_spell_spawn_hit_fx
+#endif
 // 0x47e590  Confidence: exact. Blizzard's hit effect (spells[0x23] +0x1c) with an avoidance shape 1 of
 // 3.3 m.
 int spell_spawn_hit_fx(int caster, const vector3 *pos, int owner, const matrix *orient)
@@ -1967,7 +2117,13 @@ int spell_spawn_hit_fx(int caster, const vector3 *pos, int owner, const matrix *
     fx->avoid_area = avoid_area_add(&aa);
     return h;
 }
+#ifdef RUST_SPELLS
+#undef spell_spawn_hit_fx
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_missile_remove cpp_spell_missile_remove
+#endif
 // 0x47e680  Confidence: exact.
 int spell_missile_remove(int handle)
 {
@@ -1982,7 +2138,13 @@ int spell_missile_remove(int handle)
         return -1;
     return i;
 }
+#ifdef RUST_SPELLS
+#undef spell_missile_remove
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_launch_missile cpp_spell_launch_missile
+#endif
 // 0x47e6c0  Confidence: exact (VC6 byte match). Records the "$missile" node of the effect object (in the caster's
 // frame) for a later spell_fire_missile. When all 20 slots are taken, the slots whose effect is gone are
 // freed, but this missile is not recorded (both exits of the second search return).
@@ -2029,7 +2191,13 @@ void spell_launch_missile(Character *caster, int handle)
     spell_missiles[i].orient.fvec.y = orient.fvec.y;
     spell_missiles[i].orient.fvec.z = orient.fvec.z;
 }
+#ifdef RUST_SPELLS
+#undef spell_launch_missile
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_fire_missile cpp_spell_fire_missile
+#endif
 // 0x47e830  Confidence: exact (D13501: the early return when there is no missile slot). An explicit start / orientation wins; otherwise a recorded missile slot
 // is used (and freed) when there is a target.
 int spell_fire_missile(int spell, int missile, Character *caster, Character *target,
@@ -2052,12 +2220,18 @@ int spell_fire_missile(int spell, int missile, Character *caster, Character *tar
     }
     return h;
 }
+#ifdef RUST_SPELLS
+#undef spell_fire_missile
+#endif
 
 // A second empty dynamic initialiser, so an object with an inline empty constructor is defined here
 // (between spell_fire_missile and summon_create). Not reproduced.
 // 0x47e8e0 init_empty_47e8f0_thunk (jmp). Confidence: exact.
 // 0x47e8f0 init_empty_47e8f0 (a bare ret). Confidence: unsure (which object).
 
+#ifdef RUST_SPELLS
+#define summon_create cpp_summon_create
+#endif
 // 0x47e900  Confidence: likely (D5703: void, not Character *; the ring chain is an if / else-if chain in the
 // binary's order, whose identical get_int calls VC6 tail-merges where the original repeats them,
 // 2195 against 2415 bytes). Creates the summon of `spell` facing the caster at `pos` (or, with `existing`
@@ -2258,7 +2432,13 @@ void summon_create(Character *caster, vector3 *pos, int layer, int spell, int ex
     else if ((game_flags & 2) && mp_local_player && !(mp_local_player->flags & 1))
         mp_summon_map_handle(s->handle);
 }
+#ifdef RUST_SPELLS
+#undef summon_create
+#endif
 
+#ifdef RUST_SPELLS
+#define summon_dismiss cpp_summon_dismiss
+#endif
 // 0x47f270  Confidence: exact (tail jump to mp_summon_claim_release).
 void summon_dismiss(int handle)
 {
@@ -2268,7 +2448,13 @@ void summon_dismiss(int handle)
             mp_summon_claim_release();
     }
 }
+#ifdef RUST_SPELLS
+#undef summon_dismiss
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_target_value cpp_spell_target_value
+#endif
 // 0x47f2a0  Confidence: likely (byte-indexed jump table 0x47f480 for 0..0x43; the shared tails are the
 // compiler's). How useful a spell is on the target: 1.0 or 0.0 for most, 1 - resistance for the damage
 // spells. Cure tests status 0 twice (literal).
@@ -2313,7 +2499,13 @@ float spell_target_value(Character *target, int spell)
     }
     return 1.0f;
 }
+#ifdef RUST_SPELLS
+#undef spell_target_value
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_roll_amount cpp_spell_roll_amount
+#endif
 // 0x47f4d0  Confidence: likely (EBP frame with an 8-aligned stack: VC6 does this for a double; the
 // floor argument is the only one). count dice of size die; damage (negative) is scaled by the target's
 // resistance to the spell's damage type and by 1 - resist, and may not turn into healing. Party members
@@ -2367,7 +2559,13 @@ float spell_roll_amount(Character *target, int spell, int count, int die, float 
         party = 0.0f;
     return (party + 1.0f) * total;
 }
+#ifdef RUST_SPELLS
+#undef spell_roll_amount
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_effect_add cpp_spell_effect_add
+#endif
 // 0x47f660  Confidence: exact.
 spell_effect *spell_effect_add(const spell_effect *rec)
 {
@@ -2379,7 +2577,13 @@ spell_effect *spell_effect_add(const spell_effect *rec)
     }
     return e;
 }
+#ifdef RUST_SPELLS
+#undef spell_effect_add
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_effect_alloc cpp_spell_effect_alloc
+#endif
 // 0x47f690  Confidence: exact (VC6 byte match, match27: the found record breaks out to one `return e`; was likely).
 spell_effect *spell_effect_alloc()
 {
@@ -2395,18 +2599,30 @@ spell_effect *spell_effect_alloc()
         }
     return e;
 }
+#ifdef RUST_SPELLS
+#undef spell_effect_alloc
+#endif
 
+#ifdef RUST_SPELLS
+#define spell_effect_free cpp_spell_effect_free
+#endif
 // 0x47f6d0  Confidence: exact (signed pointer difference by 0x34; no lower bound check).
 void spell_effect_free(spell_effect *e)
 {
     if (e - spell_effects < MAX_SPELL_EFFECTS)
         e->used = 0;
 }
+#ifdef RUST_SPELLS
+#undef spell_effect_free
+#endif
 
 // 0x47f700 init_ccmd_summon_thunk (jmp). Confidence: exact.
 // 0x47f710 init_ccmd_summon (console_command constructor). Confidence: exact.
 console_command ccmd_summon("summon", "Summon a creature", cmd_summon);   // 0x22e9240
 
+#ifdef RUST_SPELLS
+#define cmd_summon cpp_cmd_summon
+#endif
 // 0x47f730  Confidence: exact. Only "golem" and "blackfire" are known; there is no
 // calling_a_command_function test, so the help and status passes of the console also summon.
 void cmd_summon()
@@ -2429,3 +2645,6 @@ void cmd_summon()
     pos += c->orient.fvec * 4.0f;
     summon_create(c, &pos, 0, spell, -1);
 }
+#ifdef RUST_SPELLS
+#undef cmd_summon
+#endif
