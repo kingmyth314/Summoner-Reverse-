@@ -281,8 +281,8 @@ line shows as a difference carrying the counts:
 | 08-giant-salamanka (Khosani laboratory) | 179 | 151 | 150 | 150 | 0 | 0 |
 | 02-iron-golem (Lenele sewers) | 237 | 225 | 225 | 222 | 0 | 0 |
 
-(The 08 run ended at 179 calls when the scenario's commands ended; one count byte that equalled the original's is not
-counted.) So the line ran 605 times, 600 of them with a height difference, and the two orders gave the same sum every
+(The 08 run ended at 179 calls when the scenario's commands ended; three count bytes that happened to equal the
+original's bytes are not logged, so they are not counted: the 150 runs are a lower bound.) So the line ran 605 times, 600 of them with a height difference, and the two orders gave the same sum every
 time. The loop ran one node per call in these scenarios.
 
 **The rate outside the game (Observed, a JavaScript model at 53 bits, which is the x87 at the game's precision and
@@ -301,7 +301,8 @@ sum (Inferred). At about 0.07% x 2^-29 per call, no dual-call run can show it.
 | D27202 as merged | 08 | 232 | 232 | 0 |
 | D27202 reverted (scratch copy) | 08 | 58 | 58 | 0 |
 
-Together: as merged 482 of 482 same, reverted 308 of 308 same (the reverted 08 run reached only 58 calls before its commands ended). In the probe runs on 08 two calls also differed in `mouse_buttons_live` (0x257efe8) and `gameseq_state_next` (0x5b27e8): state the message handler and the agent write while a call runs (Inferred: the closing commands), not follow_path, and absent from the plain runs.
+Together: as merged 482 of 482 same, reverted 308 of 308 same (on 08 the calls came only while the party walked, in the last seconds of each run: 06:20:47-06:20:54 for the merged
+form, 06:21:32-06:21:38 for the reverted one, Observed in the logs; why the reverted run's walk started later is Unknown). In the probe runs on 08 two calls also differed in `mouse_buttons_live` (0x257efe8) and `gameseq_state_next` (0x5b27e8): state the message handler and the agent write while a call runs (Inferred: the closing commands), not follow_path, and absent from the plain runs.
 
 **Result:** both forms match the original in every call; the line ran in about 92% of them. The fix cannot be
 confirmed or refuted by running the game: its effect on the float length is below one in a billion calls (Inferred
