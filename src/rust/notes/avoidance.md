@@ -112,6 +112,11 @@ cpp_ / rs_ declarations, the shims), the rename windows in the unit, `tools/rust
    **Struck for the rest:** `avoid_add_primitive`, `avoid_clip_segments`, `avoid_create_obstacle_polys` and
    `avoid_merge_obstacle_polys` write the avoidance tables, the nav walls' marks and stamps and the link blocks (the
    checker would have to copy all of them); the pool and list functions byte-match and hold no float.
+   *Update (2026-12-15, the lead's dual-call agent, Observed):* `avoid_add_primitive` was dual called after all
+   (kind `i`): 0 of 2 calls the same on save 04 (box) and 1 of 8 on pt-35 (circle), floats in `avoid_seglists` 1 to
+   about 50 units in the last place off; a scratch copy rounding the y partial sums to float as above gave 10 of 10
+   on each. So the VC6 difference predicted in step 2 is real; not fixed in the source yet
+   (docs/future/rust-port.md, "Parallel round 4", dual calls). The six requested functions matched in every call.
 5. Recorded here.
 
 ## How it is ported

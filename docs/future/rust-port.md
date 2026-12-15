@@ -1136,10 +1136,43 @@ The other two agents:
     Observed in a test).
 - **Harness:** the agent's `out()` buffer overflow (fixed in both hosts); the lead's fix first used `strnlen`, which broke
   the 32-bit clang build (VC6's headers lack it) and was replaced by `memchr` at the merge.
-- **Open** (in the notes, not fixed): four 64-bit rounding spots in avoidance and a possible VC6 difference in
+- **Open** (in the notes, not fixed): four 64-bit rounding spots in avoidance and a VC6 difference in
   `add_primitive`; goals_doors' `matrix3_unpack_orientation` rounding (multiplayer only); evil_urath's and
   luminar_beam_start's `(float)` compares; the other cquat functions with the double constant; `titus_ai_select_action`
   has no check against the original; a possible original bug in skeleton's LOD reload path.
+
+### Dual calls against the original (Observed, 2026-12-15, 10:42-11:23)
+
+One agent ran the porters' requests on Sum-orig.exe with SummonerFix's checker (the current `dinput.dll`) and a hybrid
+DLL built from the merged main with `--only`. As in round 3 these test the VC6 code; the 64-bit-only fixes
+(D27205-D27206, D27208-D27212) are not seen by them.
+
+| Function | Save | Same / differ |
+|---|---|---|
+| `spell_target_value` 0x47f2a0, `spell_roll_amount` 0x47f4d0 | 09 / 19 | 15 / 0 and 14 / 0; 35 / 0 and 25 / 0 |
+| 0x4aa400, 0x4a6b90, 0x4a6f90, 0x4a6e00, 0x4a6d20 (avoidance) | 04 | 135 / 0, 300 / 0, 2 / 0, 300 / 0, 300 / 0 |
+| 0x4a6bf0 (avoidance, circles) | pt-35 | 300 / 0 |
+| `ai_goal_evaluate` 0x475830, `door_find_floor_point` 0x476ab0 | pt-11 / 09 | 339 / 0 and 81 / 0; 400 / 0 |
+| `pyrul_choose_attack` 0x4b8da0 (does not byte-match) | 19 | 300 / 0 |
+| 0x4c6d10, 0x4c7960 (tentacle) | 02 | 4 / 0, 200 / 0 |
+| `xp_level_up_gains` 0x489ac0 | pt-08 | 5 / 0 |
+| `spell_cast_execute` 0x47c5d0 (holds D27207) | 09 / 04 | 6 / 1; 13 / 8 |
+| `avoid_add_primitive` 0x4a9eb0 | 04 / pt-35 | **0 / 2; 1 / 7** |
+| the same, a scratch copy with the original's y rounding | 04 / pt-35 | 10 / 0; 10 / 0 |
+
+- **`spell_cast_execute`:** every difference is in the bitmap manager and texture state (`bm_bitmaps`, its hash
+  table and lists, the name pool, the bound OpenGL texture, texture ids copied into effect records): the lazy loading
+  of a texture on the first call, which the checker cannot undo (Inferred). No difference elsewhere. It can be dual
+  called only with `[Fixes] SpellHitSoundPosition=0`, since SummonerFix's K300 patch sits inside it. Whether D27207's
+  branch (a weapon or armour triggered spell) ran is Unknown.
+- **`avoid_add_primitive`, a VC6 decompilation difference:** our VC6 build writes floats in `avoid_seglists` 1 to about
+  50 units in the last place off the original. The original rounds every y partial sum to a float (`fstp` at 0x4a9f59
+  for the box; for the circle also `a.y*k` and `b.y*k`, 0x4aa058 and 0x4aa0ca); our code keeps them on the x87 stack.
+  This is the difference the avoidance porter had predicted (src/rust/notes/avoidance.md). Not fixed yet: the scratch
+  copy used a volatile-float helper, not a source form; the 64-bit build and the Rust round once per float operation
+  already (Inferred), so they are unaffected.
+- Not run: 0x47f4d0 on save 08 (the Giant Salamanka fight did not start), save 18 (needs the carpet clicks). A run on
+  save 04 with two harness `summon` commands crashed at the second, also with no hybrid DLL loaded: a harness problem.
 
 ### What the round says about the speed (Inferred)
 
