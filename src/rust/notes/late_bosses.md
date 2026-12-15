@@ -28,7 +28,7 @@ counters `rs_late_bosses_counters`.
 | `--rust` links (unresolved 0; multiply defined 0) | 07:19 |
 | `--rust-check`, plain x64, `--config fixed` linked; strict sweep of the three units | 07:24-07:30 |
 | Mutants: 128 of 136 on the first run (07:12-07:19); the eight missed ones caught after the world generator was widened (07:29) | 07:29 |
-| End (notes, commit) | (below) |
+| End (notes, commit) | 07:36 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -169,7 +169,20 @@ answers, not that the answers are the game's.
 
 ## Check results (Observed, 2026-12-15, in this worktree)
 
-(filled in below)
+| Check | Result |
+|---|---|
+| `cargo test --release` (src/rust/pathfinding) | 100 passed (3 new: the width tests of the leap speeds, the fall and gravity products, the eruption damage and D27401's reach, each failing if its expression were evaluated in f32; the alpha / tint clamps; the timer, pick and distance helpers) |
+| `node tools/rust-late_bosses-difftest.mjs` | 0 differences: 300,000 cases each with seeds 7, 11 and 5 (about 4,100 calls per function per run), 20,000 and 100,000 more; `--hist` shows every return code reached (urath select 0 / 1 / 4 / 5, titus select 0 / 1 / 3 / 5, every attack kind -1..5, find_b -1..4) |
+| `node tools/rust-late_bosses-difftest.mjs --mutate all --cases 40000` | 136 of 136 caught (72 one per function, 52 more for the branch families of the frames, select functions, leaps, the throw, the beam, the knock-down, the stage checks, the G253 and C250 branches, and 12 width mutants). The first run caught 128: the boundary mutants (HP bands, the 0.15 bite-tag test, the 0.19 reach margin, the fall product, the 0.8 knock-down chance, the stage-2 follow-up) needed worlds near their thresholds; one mutant (a bool set to 2) was a bad mutant and was replaced |
+| `link-build --config experimental --compiler clang --arch x64 --rust` | unresolved 0; multiply defined 0; the `.addr` written |
+| the same with `--rust-check` | unresolved 0; multiply defined 0; the `.addr` written |
+| the same plain (no Rust; the units' windows and D27401) | unresolved 0; multiply defined 0 |
+| `--config fixed` (VC6) | unresolved 0; multiply defined 0 |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "unnamed_(evil_urath\|luminar\|titus)" --check src/decomp/vc6-matches.txt` | 65 match, 1 wrong target, 2 differ; 65 matched before, 65 now, 0 lost |
+
+Harness traps found on the way (the test's, not the port's): Luminar's teleport-in reads the owner's `cur_move` without
+a test (the test keeps it set except for titus_update_turn_lock, which tests it); a mock that fills a C++ out-parameter
+must write all of it (`matrix m` in the landing and the beam is otherwise read uninitialised by the C++ side).
 
 ## Code lines
 
