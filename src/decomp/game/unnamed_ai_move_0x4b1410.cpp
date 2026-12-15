@@ -880,7 +880,7 @@ probed:
         return true;
     }
 
-    // D27332 (round 3, ai_move, to renumber at merge): through the constructor, as D16303, so that VC6 squares the
+    // D27203 (round 3, ai_move): through the constructor, as D16303, so that VC6 squares the
     // unrounded differences as the binary does (0x4b34b1-0x4b34da); three member stores made it reload the rounded
     // floats. The 64-bit build rounds the constructor's arguments, as it rounded the stores: unchanged there.
     dir = vector3(target.x - owner->pos.x, 0.0f, target.z - owner->pos.z);
@@ -993,7 +993,7 @@ moving:
             }
             {
                 vector3 dn = owner->pos - n->pos;
-                // D27331 (round 3, ai_move, to renumber at merge): the binary sums x, z, then y (0x4b3a06-0x4b3a14);
+                // D27202 (round 3, ai_move): the binary sums x, z, then y (0x4b3a06-0x4b3a14);
                 // was x, y, z, which rounds differently at 53 bits (and in the 64-bit build's double).
                 clear = clear - (float)sqrt(dn.x * dn.x + dn.z * dn.z + dn.y * dn.y);
             }

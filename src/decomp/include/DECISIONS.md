@@ -15726,3 +15726,32 @@ VC6 code but adds a float store that clang keeps, so it was not used. That this 
 Inferred until the dual calls are repeated. The function still does not byte-match (301/381 bytes: D9810's
 `inline_depth(0)` frame, D9601). The 64-bit clang build (`-ffp-eval-method=double`, SSE) computes the same in both
 forms: a double product by +-1 is exact (Inferred; the Rust differential test, unchanged, still agrees).
+
+**D27201 (2026-12-14, game/ai.cpp; 64-bit build only, `MODERN_BUILD`). cast_effect_track_add 0x4750b0: one
+rounding of frames x float(1/15) x 1.5, as the binary.** Found in round 3 of the Rust port (module ai, pre-port
+check; first numbered D27310). Sum.exe 0x47513a is `fild; fmul [float 1/15]; fmul 1.5; fstp`: one rounding, and the
+VC6 build already compiles it that way (Observed in the listing). The 64-bit clang build (`-ffp-eval-method=double`)
+rounded `t` at the float local and folded `1.0f / 15.0f` in double (0x3fb1111111111111 instead of the float
+0x3db88889), one unit in the last place off the original for about 58% of frame counts, 15, 30, 45 and 60 among them
+(Observed with a test over the frame counts; src/rust/notes/ai.md). Under `MODERN_BUILD` `t` is a double of
+`num_frames * (float)(1.0f / 15.0f)`; one expression cannot serve both compilers because VC6 would fold 1/15 * 1.5.
+The VC6 bytes are unchanged. This changes the 64-bit game: the cast-effect track's time (Inferred: a last-bit
+difference in when a spell's cast effect ends). The dual call of 0x4750b0 checks the VC6 path only.
+
+**D27202 (2026-12-14, game/unnamed_ai_move_0x4b1410.cpp). follow_path 0x4b3010: the clear-distance length sums x,
+z, then y, as the binary.** Found in round 3 of the Rust port (module ai_move, pre-port check, x87 sequence
+alignment; first numbered D27331). The binary (0x4b3a06-0x4b3a14) sums `dn.x^2 + dn.z^2 + dn.y^2`; the source summed
+x, y, z, which rounds differently at 53 bits. VC6 8966 now emits the binary's sums (Observed); the function still does
+not byte-match (its frame), so vc6-matches.txt is unchanged and the strict sweep of the unit stays 0 lost. Unlike
+D27200 this changes the 64-bit build too: its double sum follows the source order (Inferred: rarely matters, a
+last-bit difference of a look-ahead distance compared with 0). The merged 64-bit plain build of 2026-12-14 gave
+identical traces to the round-2 plain build in the scenarios checked except those listed in docs/future/rust-port.md,
+"Parallel round 3", which do not separate this fix from D27201.
+
+**D27203 (2026-12-14, game/unnamed_ai_move_0x4b1410.cpp; VC6 build only in effect). follow_path 0x4b3010: the
+direction to the first node through the vector3 constructor.** Found on review of D27202's reading (first numbered
+D27332). The binary squares the unrounded x87 differences (0x4b34b1-0x4b34da: `fld st(1); fmulp st(2), st; fld
+st(0); fmul st, st(1)`); our VC6 output, from three member stores, reloaded the rounded floats. Written
+`dir = vector3(target.x - owner->pos.x, 0.0f, target.z - owner->pos.z)` (the constructor form of D16303), VC6 squares
+the unrounded differences as the binary (Observed with the sequence alignment). The 64-bit build rounds the
+constructor's arguments as it rounded the stores: unchanged there (Inferred from the code).

@@ -456,3 +456,34 @@ Notes: localize's five class-(b) functions have no caller in the source. The wor
 cursor, highlight, decals) is not in the state trace: `world_mouse_frame` is class (a) for its gameplay effects and
 class (b) for those writes. `tools/repro/ai_think-stealth.txt` crashes every build (plain C++ included; see
 docs/future/rust-port.md, Parallel round 2), so it counts for nothing here.
+
+## Round 3 (lead, 2026-12-14)
+
+Class (a): ran in Rust in at least one of the 54 completed scenarios on `--rust` or `--rust-check` (the union of the
+at-exit counters), and every one of those scenarios was identical frame for frame against the merged plain build,
+with 0 differences in check mode (Observed). Class (b): every ported function of the fourteen modules has a one-line
+mutant caught by its difftest, rerun on the merged tree on 2026-12-14 (614 mutants). Class (c): none. Two scenarios
+written by porters (`items-popup`, `player-console`) crash every build, plain C++ included, and count for nothing.
+
+| Module | (a) | (b) only: never ran in Rust in a scenario |
+|---|---|---|
+| ai | 66 of 80 | offset_point_sideways is_combat_sub11 can_backstab_target path_find_append add_skill_from_behind disable_31 attack_target attack_target_sub10 net_attack_target start_travel charge_target travel_to_current_dest enter_sneaking enter_hiding |
+| ai_combat | 23 of 28 | chase_target_until_in_range combat_follow_and_strike combat_close_strike consider_poison consider_jade_beam |
+| ai_move | 17 of 17 | |
+| boss_ai | 56 of 57 | character_is_not_boss |
+| serpent | 34 of 45 | serpent_deactivate_parts serpent_part_is_busy_or_asleep serpent_wander_start serpent_wander_update serpent_whip_test serpent_whip_resolve_hit boss_part_deactivate; the four illusion functions (serpent_place_parts, serpent_illusion_start / _update / _freeze_party), which nothing in the C++ or in Sum.exe can start (Inferred from the only store to `pending_submode`, 0x20) |
+| tiger | 45 of 50 | tiger_set_ride_anims tiger_set_foot_anims boss_dismount (no caller in the source) tiger_dismount tiger_script_hook |
+| small_bosses | 49 of 51 | murod_oni_collect_area_hits murod_oni_apply_area_hits |
+| player | 21 of 23 | Player::create, party_lists_atexit_cleanup (runs after the exit report) |
+| items | 25 of 29 | character_can_equip_item item_can_destroy item_has_magic_info ring_format_info |
+| vecquat | 40 of 81 | 41 functions, many of them called from inside other Rust functions of the module, which do not go through the counted entry points (src/rust/notes/vecquat.md) |
+| character_instance | 39 of 49 | free_buffers rewind_anim setup_matrices ca_noop_2arg get_bone_bind_inverse set_anim_speed get_anim_root_velocity ca_stub_ret30_51b380 set_pos report_memory |
+| objects | 25 of 27 | container_remove_item handle_to_index (multiplayer only) |
+| ai_groups | 18 of 18 | |
+| characters | 4 of 4 | |
+
+In all, 462 of 559 ported functions are class (a). Round 2's modules gained from the round's new scenarios:
+ai_think 27 of 32 (left: goal_do_nothing goal_do_approach_party goal_do_special_attack goal_do_pickup
+clear_target_and_idle; for the first, second and fourth no code creates their goal types, Inferred by the scenario
+writer), gametarget 22 of 23 (container_examine), party_inventory 28 of 30 (character_find_equipped_type
+character_use_equipped_item), phoenix unchanged (phoenix_set_dive_point).

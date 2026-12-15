@@ -167,3 +167,40 @@ Round 2 results (lead, 2026-12-13, 23:58): all five merged and verified; `reach.
 reach of the five units, measured on the C++ build); results and the speed in docs/future/rust-port.md, "Parallel
 round 2". For the next round: the game agent's extra scenarios and dual calls held the game for 26 minutes after the
 porters were done; give the lead the game as soon as the reach table exists, and keep later game jobs short.
+
+## Round 3 (2026-12-14)
+
+Plan: `round3-plan.md` (15 agents at the owner's request; the owner's decisions of 2026-12-14 at its top). Slots in
+the prep commit c1d8f89 (pushed before launch). New in this round: a build lock (at most two link builds or sweeps at
+a time across all agents, `scratchpad\round3\buildlock.mjs`, not committed), the reach of every candidate unit
+measured by the lead before launch (`reach.md` of round 3, in the scratch folder), a game agent and a scenario writer
+alongside the porters, and three modules where Rust owns data that other C++ writes.
+
+| Module | Unit(s) | Functions ported | Notes |
+|---|---|---|---|
+| ai | game/ai.cpp | 80 | C++ fix D27201 (64-bit only) |
+| ai_combat | game/unnamed_ai_combat_0x4bce60.cpp | 28 | exports renamed `rs_ac_*` (clash with round 1's combat) |
+| ai_move | game/unnamed_ai_move_0x4b1410.cpp | 17 | C++ fixes D27202 (also changes the 64-bit build) and D27203 (VC6) |
+| boss_ai | game/boss_ai.cpp | 57 | |
+| serpent | game/unnamed_serpent_0x495290.cpp | 45 | its scenario is `serpent-porter-console.txt` (name taken) |
+| tiger | game/unnamed_tiger_0x499e50.cpp | 50 | |
+| small_bosses | Giant Salamanka, Murod, Murod Oni | 51 | |
+| player | game/player.cpp | 23 | |
+| items | game/items.cpp | 29 | |
+| vecquat | vsdk vector and quaternion | 81 | check mode samples (first 2,000 calls, then 1 in 64) |
+| character_instance | vsdk/character_instance.cpp | 49 | under the define both sides use the identity for a never-written quaternion |
+| objects | game/objects.cpp | 27 | **Rust owns** the object slots and the item-object pool |
+| ai_groups | game/unnamed_ai_groups_0x492b00.cpp | 18 | **Rust owns** `ai_groups` (also written by level_scripts.cpp) |
+| characters | living_entity_pool of game/living_entity.cpp | 1 (+3 helpers) | **Rust owns** the character pool; the C++ constructs, writes and destroys the records in it |
+
+Results and the speed: docs/future/rust-port.md, "Parallel round 3"; coverage: `coverage.md`, "Round 3".
+
+For the next round (lead, 2026-12-14):
+- The build lock was the main wait: agents queued 20 to 70 minutes for a slot. It picks waiters at random and polls
+  every 15 s. A queue in arrival order, and more slots in the porting phase (the machine was not saturated by two
+  builds), would help. It runs commands through cmd.exe, so a `|` in an argument is taken as a pipe.
+- Prefix every module's exported Rust names with the module (ai_combat clashed with round 1's combat).
+- Two porter-written scenarios crashed every build: give porters' scenarios to the game agent to run before the
+  merge, as the scenario writer's were.
+- A module that changes C++ behaviour under its own define (ai_combat, character_instance) makes its `--rust` C++
+  differ from plain; say so at launch, so a trace difference is looked for there first.

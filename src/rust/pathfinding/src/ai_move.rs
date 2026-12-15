@@ -1317,7 +1317,7 @@ mod game {
                 return false;
             }
             let dn = sub(*pos(o), v3(n, P_POS));
-            // D27331: x, z, then y, as the binary.
+            // D27202: x, z, then y, as the binary.
             clear -= sqrt_f64(w(dn.x) * w(dn.x) + w(dn.z) * w(dn.z) + w(dn.y) * w(dn.y)) as f32;
             n = rd::<Path>(n, P_NEXT);
         }

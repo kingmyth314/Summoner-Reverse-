@@ -555,6 +555,32 @@ mutant must be caught).
 | `node tools/rust-party_inventory-difftest.mjs [--check-glue]` | the party inventory (all 30); `--check-glue` runs the real check wrappers against the C++ |
 | `node tools/rust-gametarget-difftest.mjs` | the world mouse (all 23) with stand-ins |
 
+### Round 3 (added 2026-12-14)
+
+The same pattern for the fourteen modules of round 3 (`src/rust/notes/<module>.md`); the same options. On the merged
+tree of 2026-12-14 every one gave 0 differences and caught every mutant (614 in all; Observed).
+
+| Command | Tests |
+|---|---|
+| `node tools/rust-ai-difftest.mjs` | the AI frame and the `ai_state` members (80 functions) with logging mocks |
+| `node tools/rust-ai_combat-difftest.mjs` | the AI's combat decisions (28) |
+| `node tools/rust-ai_move-difftest.mjs` | the AI's movement (17), including D27202 |
+| `node tools/rust-boss_ai-difftest.mjs` | the shared boss code (57) on a fake world |
+| `node tools/rust-serpent-difftest.mjs` | the Serpent Rider (45) |
+| `node tools/rust-tiger-difftest.mjs` | the Tiger Rider (50) |
+| `node tools/rust-small_bosses-difftest.mjs` | the Giant Salamanka, Murod and Murod Oni (51) |
+| `node tools/rust-player-difftest.mjs [--check-glue]` | the party and player code (23); `--check-glue` runs the real check wrappers |
+| `node tools/rust-items-difftest.mjs [--check-glue]` | item types and item use (29) |
+| `node tools/rust-vecquat-difftest.mjs` | the vector and quaternion math (81) on random and edge inputs, five seeds |
+| `node tools/rust-character_instance-difftest.mjs` | the animation instances (49), bone poses and times included |
+| `node tools/rust-objects-difftest.mjs` | the object slots and item objects, owned by Rust (27) |
+| `node tools/rust-ai_groups-difftest.mjs` | the AI groups, owned by Rust (18) |
+| `node tools/rust-characters-difftest.mjs` | the character pool owned by Rust: `living_entity_create`, its slot and name choice, the layout |
+
+`tools/rust-camera-difftest.mjs` (round 1): its missing-symbol test matched any name containing "camera" and failed
+on the player module's shim `rs_cb_pl_camera_set_target`; since 2026-12-14 it matches only the camera module's own
+names.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

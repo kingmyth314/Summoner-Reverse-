@@ -46,6 +46,7 @@ only third-party source is AMD's FidelityFX Super Resolution 1 shader headers (M
 | `RUST_PATHFINDING` (`_CHECK`) | the same flags (they mean all ported modules) | the second Rust module: 24 functions of `game/pathfinding.cpp` (module `search` of the same crate), glue in `modern/rust_pathfinding.cpp`; `[Debug] RustRecord=1` records calls for `tools/pathfinding-replay.mjs` ([Rust port](docs/future/rust-port.md#second-module-pathfindingcpp-2026-12-12)) |
 | `RUST_COMBAT`, `RUST_GHOST_RIDER`, `RUST_CAMERA`, `RUST_MATRIX`, `RUST_KHOSANI_LAB` (`_CHECK`) | the same flags | round 1 of the parallel port (2026-12-13): `combat.cpp`, the Undead Rider AI, the camera, `vsdk/matrix.cpp`, the Khosani laboratory script; one Rust file and one glue file `modern/rust_<module>.cpp` each, notes in `src/rust/notes/` ([Rust port](docs/future/rust-port.md#parallel-round-1-2026-12-13)). Rust statics read from C++ as arrays must be `#[repr(C, align(16))]` (clang sums them with `movdqa`) |
 | `RUST_LOCALIZE`, `RUST_PARTY_INVENTORY`, `RUST_AI_THINK`, `RUST_GAMETARGET`, `RUST_PHOENIX` (`_CHECK`) | the same flags | round 2 (2026-12-13, night): the text tables (Rust owns their data; `SUMMONER_LOCALIZE_DUMP=<file>` dumps them), the party inventory, the AI's think/goal functions, the world mouse, the Phoenix Rider. New glue uses the shared helpers (`include/engine/rust/rust_glue.h`, `src/rust/pathfinding/src/glue.rs`, rand accessor `include/modern/repro_rand.h`); `link-build --profile-units a,b` builds a source-coverage exe ([Rust port](docs/future/rust-port.md#parallel-round-2-2026-12-13-night)) |
+| `RUST_AI`, `RUST_AI_COMBAT`, `RUST_AI_MOVE`, `RUST_BOSS_AI`, `RUST_SERPENT`, `RUST_TIGER`, `RUST_SMALL_BOSSES`, `RUST_PLAYER`, `RUST_ITEMS`, `RUST_VECQUAT`, `RUST_CHARACTER_INSTANCE`, `RUST_OBJECTS`, `RUST_AI_GROUPS`, `RUST_CHARACTERS` (`_CHECK`) | the same flags | round 3 (2026-12-14, 15 agents): the AI, the bosses, player, items, vector/quaternion math, animation instances; Rust owns the object slots, the AI groups and the character pool `living_entity_pool`. Under `RUST_AI_COMBAT` and `RUST_CHARACTER_INSTANCE` the C++ also zeroes two never-initialised values of the original (notes), so their C++ differs from plain there ([Rust port](docs/future/rust-port.md#parallel-round-3-2026-12-14)) |
 | `_WIN64` | `--arch x64` | 64-bit; `PTR32` pointer fields in relocated file formats, `POOL64` pools, `LAYOUT_CHECK_32` |
 
 The 64-bit **player build** is `--config experimental --compiler clang --arch x64`.
@@ -124,6 +125,11 @@ Gotchas, each found the hard way:
 - The "gamma" console command only stores the value; `gr_gamma` is 0x5a6064.
 - The sweep reads `Summoner/Sum.exe` of the checkout it runs in. In a git worktree there is none, and every unit
   reports "lost" (an ENOENT error per unit): copy `Sum.exe` into the worktree's `Summoner/` first (git-ignored).
+- A worktree's link build writes no `<exe>.addr` unless `build/hybrid-all/hybrid-addrs.txt` is copied in from the main
+  checkout (2026-12-14). Every exe in a test folder needs its `.addr`: without it each agent command with a Sum.exe
+  address (`callt`, `callstr`, `peek` ...) fails after a 10 s wait, and the run plays differently.
+- Stopping a `repro-run.mjs` from outside leaves `summonerfix.ini.before-repro`, and the next run refuses to start;
+  stopping its parent shell can leave the node process running. Wait for it, then restore the ini by hand.
 
 ## Evidence and history
 

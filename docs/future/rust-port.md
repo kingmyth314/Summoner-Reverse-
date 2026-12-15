@@ -31,6 +31,14 @@ coverage rules: 50 minutes to all merged, about 2 hours to verified, with the ga
 are in Rust; 25 scenarios are identical in every frame and the 48 levels' text is byte-identical
 ([Parallel round 2](#parallel-round-2-2026-12-13-night)).
 
+**Update 2026-12-14:** round 3, with 15 agents, ported fourteen more modules, about 13,600 code lines. They are the
+AI, the bosses, player, items, the vector and quaternion math and the animation instances. Rust now also owns the
+object slots, the AI groups and the character pool, data that other C++ writes. Launch to verified took about 2.5
+hours. 54 of 56 scenarios are identical in every frame (the other two crash every build). Check mode found 0
+differences in about 586 million compared calls. The reading against the original found three decompilation errors,
+D27201-D27203; two of them change the 64-bit game. 26 modules are in Rust
+([Parallel round 3](#parallel-round-3-2026-12-14)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -857,3 +865,128 @@ have no caller in the source). Final classes per function: `src/rust/notes/cover
   scenarios and dual calls do not hold the game while the lead waits; or let the lead run the merge tests in a second
   test folder if the single-instance rule allows (it does not, Observed in AGENTS.md: the game is single-instance per
   machine).
+
+## Parallel round 3 (2026-12-14)
+
+**Summary (Observed):** fourteen more modules in one round of 15 agents, the owner's request. About 13,600 code
+lines by this round's count, which counts higher than round 2's (ai_think: 1,203 lines here, 959 there), so about
+11,000 by round 2's count, 2.7 times round 2. Three of the modules move data other C++ writes into Rust ownership:
+- the object slots and the item-object pool;
+- the AI groups;
+- the character pool, which most of the game writes.
+
+**Times:**
+- Launched 16:39.
+- The last porter finished at 18:03; most of the time after 17:30 was waiting for the build lock.
+- All 15 branches merged by 18:05.
+- The 56 scenarios on three builds finished at 18:41; the two 48-level soaks at 19:12.
+
+**Results:**
+- 54 of the 56 scenarios are identical frame for frame on plain, `--rust` and `--rust-check`. Check mode found 0
+  differences in about 586 million compared calls of the round-3 functions.
+- The other two scenarios, written by porters and not run before the merge, crash every build, plain C++ included.
+- The pre-port reading found three decompilation errors, now fixed: D27201, D27202 and D27203. Two of them change the
+  64-bit game.
+
+Plan: `src/rust/notes/round3-plan.md`; notes per module: `src/rust/notes/<module>.md`; coverage: `coverage.md`,
+"Round 3".
+
+### The modules
+
+| Module | Unit(s) | Ported | Compared / trace-only | Porter's end |
+|---|---|---|---|---|
+| ai | game/ai.cpp | 80 | 34 / 46 | 17:55 |
+| ai_combat | game/unnamed_ai_combat_0x4bce60.cpp | 28 | 12 / 16 | 17:38 |
+| ai_move | game/unnamed_ai_move_0x4b1410.cpp | 17 | 7 / 10 | 17:37 |
+| boss_ai | game/boss_ai.cpp | 57 | 37 / 20 | 17:58 |
+| serpent | game/unnamed_serpent_0x495290.cpp | 45 | 22 / 23 | about 18:00 |
+| tiger | game/unnamed_tiger_0x499e50.cpp | 50 | 27 / 23 | 17:44 |
+| small_bosses | Giant Salamanka, Murod, Murod Oni | 51 | 31 / 20 | 17:52 |
+| player | game/player.cpp | 23 | 14 / 9 | 17:50 |
+| items | game/items.cpp | 29 | 25 / 4 | 17:30 |
+| vecquat | vsdk vector and quaternion | 81 | 81 / 0 | 17:53 |
+| character_instance | vsdk/character_instance.cpp | 49 | 43 / 6 | 18:03 |
+| objects (Rust owns the data) | game/objects.cpp | 27 | 14 / 13 | 17:50 |
+| ai_groups (Rust owns the data) | game/unnamed_ai_groups_0x492b00.cpp | 18 | 10 / 8 | 17:50 |
+| characters (Rust owns the data) | `living_entity_pool` of game/living_entity.cpp | 1 + 3 helpers | creation compared | 17:49 |
+
+Every porter started at 16:39. The other two agents:
+- **The game agent (16:39-17:33)** built the reach of the 16 units and wrote the fight scenarios: the Tiger Rider
+  (40 of 50 functions reached, against 18 before), Murod and Murod Oni, and longer runs for the late bosses. Luminar
+  and Titus never start their fights in 12,000 frames. It also ran the scenario writer's 16 scripts twice each.
+- **The scenario writer (16:39-17:01)** wrote 16 scenarios with no clicks. Two crashed every build, plain included,
+  because a `summon` fell in a cutscene; the game agent moved them 1,500 frames later.
+
+### How the round differed from round 2
+
+- **Reach first:** the lead measured the reach of 29 candidate units before launch and chose the modules from it. A
+  first measurement was invalid: the coverage exe's `.addr` file was missing, so every agent command with a Sum.exe
+  address failed after its 10 s wait. Since then every exe goes into the test folder with its `.addr` (AGENTS.md).
+- **The build lock:** at most two link builds or sweeps at a time across 15 agents on 8 threads.
+- **Shared data:**
+  - objects and ai_groups: one copy, exported from Rust under the C names. Check mode snapshots the state, runs the
+    Rust, restores, runs the C++ and compares.
+  - characters: there is no second copy to compare. The Rust checks its own view of the pool and both lists against
+    the C++'s at every level load and every 5 s. The check build compares the Rust's slot and name choice with the C++
+    create's.
+
+### Results (Observed, 2026-12-14)
+
+| Test | Result |
+|---|---|
+| Builds, merged tree | `--rust`, `--rust-check`, plain x64: unresolved 0, multiply defined 0; cargo test 97 passed |
+| Difftests, merged tree | 0 differences in all 22, rounds 1-3 (vecquat alone 40.5 million comparisons on the porter's run). Per-function mutants on the merged tree: 614 of 614 for round 3 (ai 80, vecquat 81, tiger 65, boss_ai 63, small_bosses 61, serpent 57, character_instance 49, items 29, ai_combat 28, objects 27, player 23, ai_groups 18, ai_move 17, characters 16), and every round-1 and round-2 table again |
+| 56 scenarios, plain against `--rust` and against `--rust-check` | 54 identical in every frame of both pairs (1,200 to 14,400 frames each). Every new scenario repeats on two plain runs. `items-popup` and `player-console` crash every build, plain included; the fault is in the scenarios (harness calls), not in the port |
+| Check mode in the scenarios | 0 differences. Round 3: about 586 million compared calls. Among them: character_instance 327 million, objects 152 million, vecquat 56 million (sampled), ai 34.5 million, player 11.6 million, boss_ai 3.5 million, items 1.6 million, ai_move 474,000, ai_combat 245,000, tiger 124,000, serpent 96,000, small_bosses 69,000, ai_groups 21,000, characters 7,000. Rounds 1-2 again 0 (combat 559,860 compared calls) |
+| 48-level soak, `--rust-check` and `--rust` | 45 of 48 each, the same three failures as every build (IonaExt, LPalaceInt, tancredhouse); 0 `differs` lines |
+| Merged plain against round 2's plain (24 scenarios) | 12 identical and 12 different. With D27201 and D27202 reverted, all 24 are identical. So these two fixes cause every difference, and nothing else in the round changes how the plain game plays |
+| Coverage | 462 of 559 ported functions class (a), the rest (b), none (c) |
+| Strict sweep, VC6 and 32-bit builds | `VC6_STRICT=1 check.mjs`: 5,618 matched, 0 lost; `--config fixed` and the 32-bit clang build: unresolved 0, multiply defined 0 |
+
+### Found in the round
+
+- **Three decompilation errors, fixed** (src/decomp/include/DECISIONS.md):
+  - **D27201** (ai, `cast_effect_track_add`): the 64-bit build rounded a spell effect's time twice; one unit in the
+    last place off for about 58% of frame counts. The fix is in the 64-bit build only.
+  - **D27202** (ai_move, `follow_path`): a distance summed in a different order from the binary. This also changes
+    the 64-bit build.
+  - **D27203** (ai_move): VC6 only.
+  - All three come from reading the float operations against the disassembly, the step round 2 had missed (D27200).
+- **Original behaviour the counters see in normal play** (Observed in the scenarios; not checked as player-visible
+  bugs, so not in game-bugs.md):
+  - `ai_group_remove_member` writes -1 past `members[]` into other fields of the group, 0 to 7 times per scenario.
+  - The animation code sets bones from a quaternion that is never written, and writes `blend[-1]`, up to 5,899 times
+    per scenario.
+  - The animation code uses an index outside the animation table up to 3 times per scenario.
+  - Under `RUST_CHARACTER_INSTANCE` both sides use the identity quaternion and skip the write. Under `RUST_AI_COMBAT`
+    both sides zero a never-initialised list. So in those two builds the C++ differs from plain, and yet every trace
+    was identical.
+- **The stealth crash, explained from the code** (ai_move, not run): sneaking sets flag 0x400 before it looks up the
+  sneak-in move, so `update_locomotion_anim` asks for the cloaked-sneak animation, which Joseph presumably lacks
+  (-1). The original has the same code. Whether a player can reach it is still Unknown.
+- **Never possible in the original** (Inferred from the code): the Serpent Rider's illusion (the only store to its
+  sub-mode writes 0x20), three AI goal types that nothing creates, and a knock-down branch an earlier check always
+  refuses.
+- **Harness:** the camera difftest's missing-symbol test matched any name with "camera" in it, and failed at the
+  merge on the player module's shim. It now matches the module's own names. ai_combat renamed its exports after a
+  clash with round 1's combat. The two serpent scenarios with the same name became `serpent-console` (the writer's)
+  and `serpent-porter-console`.
+- **A one-frame difference on the coverage build:** all 29 units profiled, against plain, in the Phoenix-save
+  scenarios (frame 3), combat-serpent (frame 464) and tiger-fight (frame 848). The frames before and after are
+  identical. Smaller coverage builds and every normal build show no difference. Cause Unknown (memory layout is the
+  candidate). Moving 365 KB of character memory into Rust changed nothing in the 56 scenarios.
+
+### What the round says about the speed (Inferred)
+
+- **Porting:** 13 porters, 51 to 84 minutes each, with every one done within 84 minutes of launch, for about 13,600
+  code lines. That is about 650 lines per agent-hour, half of round 2's rate. The difference is the wait: 78 lock
+  grants waited about 506 agent-minutes in all, up to 16 minutes for one grant and up to 70 minutes for one agent.
+  Without the wait the rate would be close to round 2's.
+- **The game was no longer the bottleneck:** the game agent and the scenario writer worked beside the porters, and
+  the lead's 56 scenarios on three builds took 37 minutes, the two soaks 15 minutes each.
+- **From launch to verified:** about 2.5 hours for 14 modules, against about 2 hours for 5 in round 2.
+- **For round 4:**
+  - a fair lock queue, and more slots while porting;
+  - per-module prefixes on exported names;
+  - porters' scenarios run before the merge;
+  - a list, at launch, of the modules that change C++ behaviour under their own define.

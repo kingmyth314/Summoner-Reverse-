@@ -9,7 +9,7 @@
 //!   component, `x += y`, `x *= y`), which equals the f32 operation; those are written in f32;
 //! - `vector3::dot` is `(x*vx + y*vy) + z*vz` in f64, rounded at its return;
 //! - path_begin's `dz * dz + dx * dx < 0.0025000002f` is compared unrounded in f64;
-//! - cast_effect_track_add: `n * (float)(1/15)` in f64, times 1.5, one rounding (D27310, round 3);
+//! - cast_effect_track_add: `n * (float)(1/15)` in f64, times 1.5, one rounding (D27201, round 3);
 //! - ai_global_init: clang folds the whole cos / sin loop into constants (no call, and no atexit: the handler is
 //!   empty); the Rust stores the same 48 floats (`maths::AI_DIRECTIONS`, the bits of the clang object);
 //! - ai_do_frame's `acc * 1000 / 500` is folded by clang into `acc * 2` (wrapping), so the Rust does that.
@@ -54,7 +54,7 @@ pub mod maths {
         ((a[0] as f64 * b[0] as f64 + a[1] as f64 * b[1] as f64) + a[2] as f64 * b[2] as f64) as f32
     }
 
-    /// cast_effect_track_add's time: frames * (float)(1/15) * 1.5, one rounding (D27310).
+    /// cast_effect_track_add's time: frames * (float)(1/15) * 1.5, one rounding (D27201).
     #[inline(always)]
     pub fn cast_time(frames: i16) -> f32 {
         ((frames as f64 * (1.0f32 / 15.0f32) as f64) * 1.5) as f32

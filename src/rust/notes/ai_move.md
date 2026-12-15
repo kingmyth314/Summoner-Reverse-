@@ -17,11 +17,11 @@ windows in the unit, `tools/rust-ai_move-difftest.mjs` with `src/rust/pathfindin
 | Step | Time |
 |---|---|
 | Start (base c1d8f89 already an ancestor; Sum.exe copied; brief read) | 16:39 |
-| End of the pre-port check (fix D27331 committed, strict sweep of the unit 0 lost) | 16:45 |
+| End of the pre-port check (fix D27202 committed, strict sweep of the unit 0 lost) | 16:45 |
 | First build of the Rust (`cargo check`, the game library) | 16:59 |
 | Difftest: 0 differences in 170,000 cases (after one porting error found by it, below) | 17:06 |
 | `--mutate all`: 17 of 17 caught | 17:07 |
-| D27332 found on review, fixed (17:13); link builds through the lock (waited 17:18-17:29), all done | 17:35 |
+| D27203 found on review, fixed (17:13); link builds through the lock (waited 17:18-17:29), all done | 17:35 |
 | End (notes, commit) | 17:37 |
 
 Fifteen agents shared the machine (link builds through the round's lock).
@@ -65,9 +65,9 @@ already the binary's order. Results per function (Observed):
   as the binary). Not chased (a source form for VC6's register choice, not a value of the source).
 - **0x4b2af0 turn_towards** (1302/1302 bytes): 102/102 operations, the only hunk the side test's term order (VC6 x
   first; the binary and the source z first). Constants 120.0, 57.295776, 0.95, 0.3, 0.707, 0.01 as the C++.
-- **0x4b3010 follow_path** (3210/3210 bytes): 294 against 295 operations. **One error, fixed (D27331, below):** the
+- **0x4b3010 follow_path** (3210/3210 bytes): 294 against 295 operations. **One error, fixed (D27202, below):** the
   clear-distance loop's length summed `dn.x^2 + dn.y^2 + dn.z^2`; the binary (0x4b3a06-0x4b3a14) sums x, z, then y.
-  **A second one, fixed (D27332, below; found by the advisor's review of this reading, 2026-12-14):** `dist =
+  **A second one, fixed (D27203, below; found by the advisor's review of this reading, 2026-12-14):** `dist =
   sqrt(dir.x^2 + dir.z^2)` after the three member stores: the binary squares the unrounded x87 differences
   (0x4b34b1-0x4b34da: `fld st(1); fmulp st(2), st; fld st(0); fmul st, st(1)`), our VC6 output reloaded the rounded
   floats. The rest that was read aligned or was code placement (the `forward_speed < 0.01` test of the `r` branch
@@ -81,16 +81,16 @@ already the binary's order. Results per function (Observed):
   0.1`, `2.0 > r`, the integer zero store of p.y, 10 tries, `path_to(pos, layer, &p, layer, 0, size, 0, 1)`,
   `speed_scale == walk_speed`) read in the raw disassembly: as the C++.
 
-**C++ fix: D27331** (round 3, ai_move, to renumber at merge; DECISIONS.md not edited, the comment is in the unit),
+**C++ fix: D27202** (round 3, ai_move; DECISIONS.md not edited, the comment is in the unit),
 commit 836b118: `clear - (float)sqrt(dn.x * dn.x + dn.z * dn.z + dn.y * dn.y)` (was x, y, z). VC6 8966 now emits the
 binary's sums (z^2 + x^2, then y^2: the same value as the binary's x^2 + z^2); the function still differs (its frame),
 so `vc6-matches.txt` is unchanged; the strict sweep of the unit: 13 match, 0 lost (Observed). Unlike D27200 this
 changes the 64-bit build too (its double sum follows the source order): in rare cases the last bit of the double sum,
 and through the sqrt the rounded float (Inferred: very rare; a last-bit difference of a look-ahead distance compared
 with 0). The Rust follows the fixed C++. **Open risk:** merged-tree plain traces may differ from pre-round-3 reference
-traces in path-following scenarios because of D27331; that is not a porting error.
+traces in path-following scenarios because of D27202; that is not a porting error.
 
-**C++ fix: D27332** (round 3, ai_move, to renumber at merge): follow_path's direction to the first node is written
+**C++ fix: D27203** (round 3, ai_move): follow_path's direction to the first node is written
 `dir = vector3(target.x - owner->pos.x, 0.0f, target.z - owner->pos.z)` (the constructor form of D16303; was three
 member stores). VC6 8966 then squares the unrounded differences as the binary (Observed with the x87 sequence
 alignment: the hunk is gone; dz^2 + dx^2 against the binary's dx^2 + dz^2, the same value). The function still
@@ -141,7 +141,7 @@ default it does not reach play_move. A callee listed with its caller is not chec
 
 Saves: `testsaves/01-barbarian-fighter.sav` with walk-masad's clicks (the party follows Joseph: follow sub-modes,
 the avoidance, the wall probes) and `testsaves/02-iron-golem.sav` with combat-golems' clicks (enemies and summons
-traveling and turning). A hybrid DLL built from this source is needed (D27331 and D27332 are in the C++ now: `node
+traveling and turning). A hybrid DLL built from this source is needed (D27202 and D27203 are in the C++ now: `node
 tools/hybrid-build.mjs src/decomp/game/unnamed_ai_move_0x4b1410.cpp --only 0x4b3010` and so on). What may still
 differ by one unit in the last place, from the reading: `steer_side` (ai_state +0x20c) from avoid_characters (the
 overlap kept on the x87 stack, above), and anything downstream of the x87 temporaries the binary keeps unrounded where
@@ -253,5 +253,5 @@ same arguments in the same order and the same writes for the same answers, not t
 ## Requests for shared files (not edited: the brief's limits)
 
 - docs/tools.md: the new tool `tools/rust-ai_move-difftest.mjs`.
-- DECISIONS.md: D27331 (renumber at the merge if taken).
+- DECISIONS.md: D27202 and D27203 (numbered at the merge, 2026-12-14; first D27331 and D27332).
 - Nothing else.

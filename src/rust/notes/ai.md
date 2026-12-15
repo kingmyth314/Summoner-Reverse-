@@ -17,7 +17,7 @@ Files: `src/rust/pathfinding/src/ai.rs` (the Rust), `src/decomp/modern/rust_ai.c
 | Step | Time |
 |---|---|
 | Start (base c1d8f89 already in the branch, Sum.exe copied, brief read) | 16:39 |
-| End of the pre-port check (the D27310 fix, the unit's strict sweep 0 lost, committed) | 16:44 |
+| End of the pre-port check (the D27201 fix, the unit's strict sweep 0 lost, committed) | 16:44 |
 | First build of the Rust (cargo, the game library) | 16:56 |
 | Difftest: 0 differences in 240,000 cases | 17:06 |
 | 80 of 80 mutants caught | 17:25 |
@@ -46,7 +46,7 @@ ported: the static initialisers (`init_empty_*` unsure: which initialiser is whi
   not** (Observed in the clang x64 assembly of the unit): clang rounded `t` to float at the local, and folded
   `1.0f / 15.0f` in double (`0x3fb1111111111111`, not the float `0x3db88889`). Against the original's value: one ulp
   off for 1,170 of the frame counts 0-2,000 (15, 30, 45, 60 among them; a script over every count, scratch only).
-  **Fixed as D27310** (round 3, ai, to renumber at merge; commit af670e7): under `MODERN_BUILD` only, `double t =
+  **Fixed as D27201** (round 3, ai; commit af670e7): under `MODERN_BUILD` only, `double t =
   num_frames * (float)(1.0f / 15.0f)`; clang now emits `cvtsi2sd; mulsd 0x3fb1111120000000; mulsd 1.5; cvtsd2ss`
   (Observed), which is the original's single rounding. The one-expression form was tried first: VC6 folds `1/15 * 1.5`
   into one constant, so it changes the shipped bytes; the `#ifdef` form leaves the VC6 output as before (strict sweep
@@ -85,7 +85,7 @@ in Sum.exe's .data/.bss and the characters; neither allocates or loads files:
   at load time copies the living list too; worth one run with a play-through save (`testsaves/playthrough/`), list file
   `0x4747e0 i`, `DualSamples=50`.
 - `0x4750b0 v` (cast_effect_track_add): reached by every spell cast (138 calls; undead-rider, combat-phoenix).
-  Expected **different** from the shipped hybrid DLL before D27310? No: the VC6 code was already the original's (the
+  Expected **different** from the shipped hybrid DLL before D27201? No: the VC6 code was already the original's (the
   fix is MODERN_BUILD only), so a dual call checks only the VC6 path; still worth one run on the Phoenix Rider save
   (`testsaves/09-phoenix-rider.sav`), list `0x4750b0 v`. The 64-bit fix itself is checked by the arithmetic above, not
   by a dual call (the checker runs the 32-bit original).
@@ -162,7 +162,7 @@ ai-save-knock runs); (c): none.
   `atexit` (the handler is empty). The Rust stores the same 48 floats (`maths::AI_DIRECTIONS`, the bits of the
   object's constant pool; a host test checks they are the circle). A runtime `cos` could differ from the compile-time
   fold in the last bit; the port follows the build.
-- `1.0f / 15.0f` folded in double (the D27310 fix makes it the float).
+- `1.0f / 15.0f` folded in double (the D27201 fix makes it the float).
 - `acc * 1000 / 500` folded into `acc * 2`.
 - `(int)frand_range(...)`: `cvttss2si` (the Rust's `cvtt`).
 - `vector3::dot` is `(x*vx + y*vy) + z*vz` in double, rounded at the return; `get_center` and the operators round each
@@ -216,4 +216,4 @@ ai-save-knock runs); (c): none.
 
 - docs/tools.md: the new tool `tools/rust-ai-difftest.mjs`; docs/future/repeatable-runs.md: the scenario
   `tools/repro/ai-save-knock.txt`.
-- DECISIONS.md: D27310 (the text is in the unit's comment and above), to renumber at the merge.
+- DECISIONS.md: D27201 (numbered at the merge, 2026-12-14; first D27310).
