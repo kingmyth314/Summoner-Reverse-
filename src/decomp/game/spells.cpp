@@ -1420,6 +1420,16 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
     spell_play_hit_sound(spell, &where);
 }
 
+// The cast parameters' place in a spell_hit: its bit-field word (+0x1c) and the union after it, which hold a
+// spell_cast_params. D27465 (round 4, spells, to renumber at merge; 64-bit build only): the 64-bit spell_hit has
+// two pointers before it, so the word is at +0x2c; the literal +0x1c wrote the parameters over item and power
+// there. The VC6 builds keep the literal offset.
+#ifdef MODERN_BUILD
+#define SPELL_HIT_PARAMS(h) (*(spell_cast_params *)((char *)&(h).power + sizeof(float)))
+#else
+#define SPELL_HIT_PARAMS(h) (*(spell_cast_params *)((char *)&(h) + 0x1c))
+#endif
+
 // Records a spell effect for the effect object `fx` (the request's parameters), as five cases of
 // spell_cast_launch_effects do after fx_set_target. Written out each time in the binary; a macro here.
 #define SPELL_FX_RECORD(fx, req) do { \
@@ -1500,7 +1510,7 @@ void spell_cast_launch_effects(spell_cast_request *req)
             h.source_type = req->source_type;
             h.item = req->item;
             h.power = 0.0f;
-            *(spell_cast_params *)((char *)&h + 0x1c) = req->params;
+            SPELL_HIT_PARAMS(h) = req->params;
             t->spell_apply_hit_effects(&h);
             break;
         }
@@ -1653,7 +1663,7 @@ void spell_cast_launch_effects(spell_cast_request *req)
         h.source_type = req->source_type;
         h.item = req->item;
         h.power = 0.0f;
-        *(spell_cast_params *)((char *)&h + 0x1c) = req->params;
+        SPELL_HIT_PARAMS(h) = req->params;
         t->spell_apply_hit_effects(&h);
         break;
     }
@@ -1668,7 +1678,7 @@ void spell_cast_launch_effects(spell_cast_request *req)
         h.source_type = req->source_type;
         h.item = req->item;
         h.power = 0.0f;
-        *(spell_cast_params *)((char *)&h + 0x1c) = req->params;
+        SPELL_HIT_PARAMS(h) = req->params;
         if (req->caster->type == 7) {
             for (pl = party_list.next; pl != &party_list; pl = pl->next) {
                 c = living_from_handle(pl->handle);
