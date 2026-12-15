@@ -987,18 +987,26 @@ pub unsafe extern "C" fn rs_vq_q_multiply(s: *const quaternion, q: *const quater
     *out = q_multiply(*s, *q);
 }
 
+/// D27204 (round 4 step 0): cquat::multiply's own scale, the float 1/16383 widened (0x3f10004000000000), as Sum.exe's
+/// `fmul dword [0x581d78]`; the C++ writes `(float)CQUAT_TO_FLOAT` under MODERN_BUILD. The other cquat functions keep CQ.
+const CQ_MULTIPLY: f64 = (1.0f64 / 16383.0) as f32 as f64;
+
 fn cq_multiply(a: cquat, q: cquat) -> cquat {
-    let v1 = v3((w(a.x as f32) * CQ) as f32, (w(a.y as f32) * CQ) as f32, (w(a.z as f32) * CQ) as f32);
-    let v2 = v3((w(q.x as f32) * CQ) as f32, (w(q.y as f32) * CQ) as f32, (w(q.z as f32) * CQ) as f32);
-    let w1 = (w(a.w as f32) * CQ) as f32;
-    let w2 = (w(q.w as f32) * CQ) as f32;
+    let v1 = v3((w(a.x as f32) * CQ_MULTIPLY) as f32, (w(a.y as f32) * CQ_MULTIPLY) as f32, (w(a.z as f32) * CQ_MULTIPLY) as f32);
+    let v2 = v3((w(q.x as f32) * CQ_MULTIPLY) as f32, (w(q.y as f32) * CQ_MULTIPLY) as f32, (w(q.z as f32) * CQ_MULTIPLY) as f32);
+    let w1 = (w(a.w as f32) * CQ_MULTIPLY) as f32;
+    let w2 = (w(q.w as f32) * CQ_MULTIPLY) as f32;
     let c = cross3(v1, v2);
     let v = add3(add3(scale3(v2, w1), scale3(v1, w2)), c);
+    // D27204: w1 * w2 rounded to a float (the original's spill before the dot call), the dot unrounded, summed z, y, x.
+    let ww = (w(w1) * w(w2)) as f32;
+    let dot = w(v1.z) * w(v2.z) + w(v1.y) * w(v2.y) + w(v1.x) * w(v2.x);
     cquat {
-        w: sat16((w(w1) * w(w2) - w(dot3(v1, v2))) * 16383.0),
-        x: sat16(w(v.x) * 16383.0),
-        y: sat16(w(v.y) * 16383.0),
-        z: sat16(w(v.z) * 16383.0),
+        // D27204: (short)(int) in the C++, the low 16 bits (the original's _ftol and word store).
+        w: trunc16((w(ww) - dot) * 16383.0),
+        x: trunc16(w(v.x) * 16383.0),
+        y: trunc16(w(v.y) * 16383.0),
+        z: trunc16(w(v.z) * 16383.0),
     }
 }
 

@@ -255,3 +255,57 @@ same arguments in the same order and the same writes for the same answers, not t
 - docs/tools.md: the new tool `tools/rust-ai_move-difftest.mjs`.
 - DECISIONS.md: D27202 and D27203 (numbered at the merge, 2026-12-14; first D27331 and D27332).
 - Nothing else.
+
+## Round 4 step 0 (2026-12-15): D27202 against the original
+
+Round 3's dual calls left D27202 (follow_path 0x4b3010: the clear-distance length sums x, z, y as the binary, not x,
+y, z) undecided: fixed and reverted both matched the original in all 563 calls. Round 3 thought the changed line had
+not run. **It runs in nearly every call; the two orders still cannot be told apart, in the game or outside it.
+D27202 stays, on the reading of the binary alone.**
+
+**Where the line runs (Observed in the code).** `pf_check_direct_walk` (0x49e620) returns true only when a closed
+door's wall crosses the move (then follow_path frees the path and returns). Otherwise it returns false, and the line
+`clear = clear - (float)sqrt(dn.x^2 + dn.z^2 + dn.y^2)` runs, once per path node until `clear` is spent. Only the
+early returns (blocked by a wall probe, no path, the first frame of a path, the node-popping loop emptying the path)
+skip it.
+
+**Counted in the game (Observed, Sum-orig.exe with SummonerFix's dual-call checker, 2026-12-15).** A probe build of
+follow_path (scratch copy only, never committed) counted per call how often the line ran, how often `dn.y` was not
+zero, how often the two orders' 53-bit sums differed, and how often the float lengths differed, and wrote the four
+counts into the bytes of `ai_path_remaining` (0x247e874), a global the checker compares, so each call that ran the
+line shows as a difference carrying the counts:
+
+| Save (first 250 calls after the load) | calls | ran the line | line runs | dn.y != 0 | 53-bit sums differ | float lengths differ |
+|---|---|---|---|---|---|---|
+| 07-fire-salamanka (hills) | 250 | 230 | 230 | 228 | 0 | 0 |
+| 08-giant-salamanka (Khosani laboratory) | 179 | 151 | 150 | 150 | 0 | 0 |
+| 02-iron-golem (Lenele sewers) | 237 | 225 | 225 | 222 | 0 | 0 |
+
+(The 08 run ended at 179 calls when the scenario's commands ended; three count bytes that happened to equal the
+original's bytes are not logged, so they are not counted: the 150 runs are a lower bound.) So the line ran 605 times, 600 of them with a height difference, and the two orders gave the same sum every
+time. The loop ran one node per call in these scenarios.
+
+**The rate outside the game (Observed, a JavaScript model at 53 bits, which is the x87 at the game's precision and
+the 64-bit build's double alike):** 40 million random `dn` (floats; x and z up to 30 units, y up to 4 units in half the
+cases): the two sums differ in 13,133 cases (0.07% of those with a height), and the float lengths `(float)sqrt` in
+**none**. A last-bit difference in a 53-bit sum moves the square root by about half a unit at 53 bits, and the
+conversion to float changes only if that crosses a float rounding boundary, about one chance in 2^29 per differing
+sum (Inferred). At about 0.07% x 2^-29 per call, no dual-call run can show it.
+
+**Dual calls (Observed):**
+
+| Build of follow_path | Save | Calls compared | Same | Differ |
+|---|---|---|---|---|
+| D27202 as merged | 07 | 250 | 250 | 0 |
+| D27202 reverted (scratch copy) | 07 | 250 | 250 | 0 |
+| D27202 as merged | 08 | 232 | 232 | 0 |
+| D27202 reverted (scratch copy) | 08 | 58 | 58 | 0 |
+
+Together: as merged 482 of 482 same, reverted 308 of 308 same (on 08 the calls came only while the party walked, in the last seconds of each run: 06:20:47-06:20:54 for the merged
+form, 06:21:32-06:21:38 for the reverted one, Observed in the logs; why the reverted run's walk started later is Unknown). In the probe runs on 08 two calls also differed in `mouse_buttons_live` (0x257efe8) and `gameseq_state_next` (0x5b27e8): state the message handler and the agent write while a call runs (Inferred: the closing commands), not follow_path, and absent from the plain runs.
+
+**Result:** both forms match the original in every call; the line ran in about 92% of them. The fix cannot be
+confirmed or refuted by running the game: its effect on the float length is below one in a billion calls (Inferred
+from the rate above), and `clear` itself is a local of follow_path's frame that the checker does not compare (a different `clear` would only show if it changed how many nodes the loop checks). D27202
+rests on the binary's instruction order (0x4b3a06-0x4b3a14, DECISIONS.md), which is the stronger evidence here.
+Nothing changed.

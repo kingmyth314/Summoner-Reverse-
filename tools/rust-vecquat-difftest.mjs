@@ -147,7 +147,7 @@ const MUTANTS = [
   [V, "float vector2_closest_point_on_segment(", "vector2_closest_point_on_segment", "t = float_min(t, 1.0f);", "t = float_min(t, 0.9f);"],
   [V, "bool vector2_segment_circle_intersect(", "vector2_segment_circle_intersect", "t2 = (-k - s) / e2;", "t2 = (-k + s) / e2;"],
   [Q, "quaternion quaternion::multiply(", "quaternion::multiply", "r.w = w1 * w2 - v1.dot(v2);", "r.w = w1 * w2 + v1.dot(v2);"],
-  [Q, "cquat cquat::multiply(", "cquat::multiply", "r.z = (short)(v.z * 16383.0f);", "r.z = (short)(v.z * 16384.0f);"],
+  [Q, "cquat cquat::multiply(", "cquat::multiply", "r.z = (short)(int)(v.z * 16383.0f);", "r.z = (short)(int)(v.z * 16384.0f);"],
   [Q, "void quaternion::to_matrix(", "quaternion::to_matrix", "m->m[2][1] = (wx + yz) * 2.0f;", "m->m[2][1] = (wx - yz) * 2.0f;"],
   [Q, "void quaternion::to_matrix_b(", "quaternion::to_matrix_b", "out->fvec.y = (wx + yz) * 2.0f;", "out->fvec.y = (wx - yz) * 2.0f;"],
   [Q, "quaternion quaternion::normalized() const", "quaternion::normalized", "return quaternion(x * s, y * s, z * s, w * s);", "return quaternion(x * s, y * s, z * s, w);"],

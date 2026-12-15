@@ -174,6 +174,16 @@ quaternion quaternion::multiply(const quaternion &q) const
     return quaternion(r);
 }
 
+#ifdef MODERN_BUILD
+// D27204 (round 4 step 0, vecquat; 64-bit build only): Sum.exe multiplies by the float 1/16383 (0x581d78,
+// `fmul dword`), stores w1 * w2 to a float before the call of vector3::dot (0x522b7b), and takes dot's result
+// from st0 unrounded, summed z, y, x (0x4b24f0). clang (-ffp-eval-method=double) folded the constant in double
+// (0x3f10004001000400), kept w1 * w2 in double and rounded dot's float return: about one call in 2,000
+// (unit cquats) gave a short one off (src/rust/notes/vecquat.md, "Round 4 step 0"). VC6 is unchanged.
+#define CQ_MULTIPLY_K ((float)CQUAT_TO_FLOAT)
+#else
+#define CQ_MULTIPLY_K CQUAT_TO_FLOAT
+#endif
 // 0x522a40  Confidence: likely (D15801: the cross product in a named local; the conversions' order differs). The same product in floats (components / 16383), rounded back.
 cquat cquat::multiply(const cquat &q) const
 {
@@ -181,21 +191,32 @@ cquat cquat::multiply(const cquat &q) const
     vector3 v2;
     float w1, w2;
 
-    v1.x = x * CQUAT_TO_FLOAT;
-    v1.y = y * CQUAT_TO_FLOAT;
-    v1.z = z * CQUAT_TO_FLOAT;
-    v2.x = q.x * CQUAT_TO_FLOAT;
-    v2.y = q.y * CQUAT_TO_FLOAT;
-    v2.z = q.z * CQUAT_TO_FLOAT;
-    w1 = w * CQUAT_TO_FLOAT;
-    w2 = q.w * CQUAT_TO_FLOAT;
+    v1.x = x * CQ_MULTIPLY_K;
+    v1.y = y * CQ_MULTIPLY_K;
+    v1.z = z * CQ_MULTIPLY_K;
+    v2.x = q.x * CQ_MULTIPLY_K;
+    v2.y = q.y * CQ_MULTIPLY_K;
+    v2.z = q.z * CQ_MULTIPLY_K;
+    w1 = w * CQ_MULTIPLY_K;
+    w2 = q.w * CQ_MULTIPLY_K;
     vector3 c = v1.cross(v2);
     vector3 v = v2 * w1 + v1 * w2 + c;
     cquat r;
+#ifdef MODERN_BUILD
+    // The conversions through int: the original's _ftol and 16-bit store (low 16 bits). A plain (short) of an
+    // out-of-range value is undefined, and clang lowered it per site (saturating here, not narrowed at all in the
+    // copy inlined into cquat_log_of_delta once the w line changed); unit cquats never leave the range.
+    float ww = w1 * w2;
+    r.w = (short)(int)((ww - (v1.z * v2.z + v1.y * v2.y + v1.x * v2.x)) * 16383.0f);
+    r.x = (short)(int)(v.x * 16383.0f);
+    r.y = (short)(int)(v.y * 16383.0f);
+    r.z = (short)(int)(v.z * 16383.0f);
+#else
     r.w = (short)((w1 * w2 - v1.dot(v2)) * 16383.0f);
     r.x = (short)(v.x * 16383.0f);
     r.y = (short)(v.y * 16383.0f);
     r.z = (short)(v.z * 16383.0f);
+#endif
     return cquat(r);
 }
 

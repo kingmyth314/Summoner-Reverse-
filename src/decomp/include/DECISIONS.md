@@ -15755,3 +15755,25 @@ st(0); fmul st, st(1)`); our VC6 output, from three member stores, reloaded the 
 `dir = vector3(target.x - owner->pos.x, 0.0f, target.z - owner->pos.z)` (the constructor form of D16303), VC6 squares
 the unrounded differences as the binary (Observed with the sequence alignment). The 64-bit build rounds the
 constructor's arguments as it rounded the stores: unchanged there (Inferred from the code).
+
+**D27204 (2026-12-15, vsdk/unnamed_quaternion_0x5225b0.cpp; 64-bit build only, `MODERN_BUILD`). cquat::multiply
+0x522a40: the float 1/16383, w1 x w2 rounded to a float, the dot unrounded, as the binary.** Found in round 4 of the
+Rust port, step 0 (the open item of round 3's vecquat notes). Sum.exe multiplies each component by the float
+1/16383 (`fmul dword [0x581d78]`, 0x38800200), stores `w1 * w2` to a float before calling vector3::dot (0x522b7b),
+and subtracts dot's result as it comes back in st0, unrounded and summed z, y, x (0x4b24f0); the VC6 build compiles
+the same (Observed in the listing and by round 3's 60 dual calls). The 64-bit clang build (`-ffp-eval-method=double`)
+differed in three places: `CQUAT_TO_FLOAT` folded in double (0x3f10004001000400), `w1 * w2` kept in double, and dot's
+float return rounded. An out-of-game test (the unit compiled by VC6 8966 at 53-bit precision against the unit
+compiled for x64, 5 seeds x 750,000 products of unit cquats; src/rust/notes/vecquat.md, "Round 4 step 0") gave a
+different short in about one product of unit cquats in 2,100 (x, y, z and w; always by one), and a JavaScript model
+of the two forms matched the two builds in all 750,000 unit cases of one seed (Observed). Of 56 calls recorded in the
+game (09-phoenix-rider), 2 differed: a key times the identity cquat, which the original does not return unchanged. Under `MODERN_BUILD` the multiplier is
+`(float)CQUAT_TO_FLOAT`, the product goes through a float local and the dot is written out, z term first; then 0
+differences in 5 million cases (Observed). The four conversions go through `(int)`, the low 16 bits that the
+original's `_ftol` and word store keep: a plain `(short)` of an out-of-range value is undefined, and clang lowered it
+per site (saturating in multiply, not narrowed at all in the copy inlined into cquat_log_of_delta once the w line
+changed); unit cquats never leave the range, so this changes nothing in the game (Inferred). The Rust (`cq_multiply`,
+vecquat.rs) does the same, so the difftest stays at 0. The VC6 bytes are unchanged (strict sweep 0 lost). Only this
+function: the other cquat functions of the 64-bit build still use the double-folded constant (Observed in the Rust
+port's notes; whether each differs from the original is Unknown, not tested). This changes the 64-bit game: the
+animation track's cquat products (Inferred: a last-bit difference in a bone rotation now and then).
