@@ -20,7 +20,7 @@ and the door scenario, which the game agent ran as `tools/repro/goals_doors-door
 | First `--rust` link build (unresolved 0, multiply defined 0, `.addr` written) | 07:09 |
 | Difftest at 0 differences (seeds 1-12, 100,000 cases each) | 07:20 |
 | Every mutant caught (65 of 65) | 07:26 |
-| End | TIME_END |
+| End | 07:28 |
 
 ## Pre-port check
 
@@ -223,7 +223,7 @@ record of a type-7 owner in the AI functions.
 - `--config experimental --compiler clang --arch x64 --rust`: unresolved 0; multiply defined 0; `.addr` written.
 - the same with `--rust-check`: unresolved 0; multiply defined 0; `.addr` written.
 - plain x64 (`--config experimental --compiler clang --arch x64`): unresolved 0; multiply defined 0.
-- `--config fixed` (VC6): FIXED_RESULT.
+- `--config fixed` (VC6): unresolved 0; multiply defined 0.
 - strict sweep of the unit (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only goals_doors --check src/decomp/vc6-matches.txt`,
   after the windows): 63 match, 4 differ, **0 lost**.
 - The game was not run (brief); the check build's `rust goals_doors:` lines are the lead's to read.
