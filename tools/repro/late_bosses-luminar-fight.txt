@@ -1,0 +1,31 @@
+# testsaves/20-luminar.sav (IonaExt02, script IonaExt02_v2), planned 2026-12-15 (round 4 of the Rust port, game agent)
+# in free runs. Why the fight never started in lateboss-luminar.txt (Observed in the state-trace dumps): Luminar's
+# character type is 9 during the intro and 4 after it, so the boss AI stops. His script object (IonaExt02_v2_script.tbl
+# in tables.vpp: turn hostile 0, wait for go, turn hostile 1, show/hide 1, wait for go) is restored by the save past
+# its first "wait for go"; the intro's end (ls_ionaext02_luminar_intro_cs_end, script_npc_send_go) finishes the list,
+# script_entry_advance (end mode 0) starts it again at "turn hostile 0" and it waits for a go that never comes
+# (Inferred from script_internal.cpp; a property of the test save, not seen in a fresh game). Here the harness sends
+# that go: "callstr 4ce320 Luminar" = script_npc_send_go("Luminar") (Sum.exe address) at 2,100, after the intro
+# (game_flags 0x20 clear by 2,000). Seen in a planning run: type 9, AI mode 3, Joseph and Flece lose HP from about
+# frame 3,000. Then immortal (console key, #ini) keeps the party up, and npchp moves him through his stages: 0.6
+# (stage 2, the grab) at 5,400 and 0.3 (stage 3, the teleports) at 8,400. An equivalence test (harness shortcuts),
+# not a claim about the game. 12,000 frames = 200 s.
+#ini ConsoleKeys Numpad2=immortal
+atframe 2100
+callstr 4ce320 Luminar
+atframe 2200
+postkey Numpad2
+atframe 3600
+party
+npcdead Luminar
+atframe 5400
+npchp 0.6 Luminar
+atframe 7200
+party
+npcdead Luminar
+atframe 8400
+npchp 0.3 Luminar
+atframe 10200
+party
+npcdead Luminar
+atframe 12000

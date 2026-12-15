@@ -1,0 +1,27 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers, sewerboss), planned 2026-12-15 (round 4 of the Rust port) in free
+# runs: the input of combat-golems.txt (a click on the Iron Golem walks Joseph and Flece into the TB-Intro trigger) with
+# the experimental build's Tentacle Beast grab switched on for the run (#ini: [Experimental] TentacleGrab=1, chance 100,
+# [Debug] TraceTentacle=1 writes each step to experimental.log) and the console command immortal at 1,800 (bound with
+# the #ini line), so the party outlives the fight. Seen in a planning run on the plain player build (Observed,
+# experimental.log): tentacle 0 picks and grabs Joseph, hold ticks of 3 damage, a throw, a landing on the floor, a
+# second grab after the cooldown, and the drop of the held victim when the battle ends and the tentacles sink. No
+# other input; the golems are not attacked, so the fight runs until they kill or are killed by the party. An
+# equivalence test of unnamed_tentacle_beast_0x4c6480.cpp with its EXPERIMENTAL_BUILD branch (TentacleGrab), not a
+# claim about the original game. 9,000 frames = 150 s.
+#ini Experimental TentacleGrab=1
+#ini Experimental TentacleGrabChance=100
+#ini Debug TraceTentacle=1
+#ini Debug ExperimentalLog=1
+#ini ConsoleKeys Numpad2=immortal
+atframe 300
+click 185 190
+atframe 1800
+party
+postkey Numpad2
+atframe 3600
+party
+atframe 5400
+party
+atframe 7200
+party
+atframe 9000
