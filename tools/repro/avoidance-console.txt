@@ -1,0 +1,58 @@
+# testsaves/04-undead-rider.sav (night forest; the intro plays on loading, frames 2-723; Joseph, Flece, Rosalind)
+# Targets: the "avoidance" console command (cmd_avoidance 0x4a6810, never called in round 4's reach survey) and
+# through it avoid_clear_segment_flags 0x4a6b40 and avoid_reset 0x4a9d60 in play, the no_remove switch in
+# avoid_area_remove and the enable switch in avoid_add_primitive. Kind: [ConsoleKeys] bindings sent with postkey, the
+# agent's summon and calli of summon_dismiss 0x47f270, as ai_combat-summons.txt does (that scenario reaches
+# avoid_area_add and avoid_area_remove: round 4's reach.md). Round-4 avoidance porter, 2026-12-15, WRITTEN WITHOUT A
+# RUN. While the first summon's area exists: the status (no argument), rect, circle, prohibit, avoid, an unknown word
+# (the help text), then no_remove on, the dismiss (the area stays), no_remove off, and "avoidance reset" (every list's
+# wall marks cleared, every table wiped). Then a second summon, "avoidance enable" (now disabled: the third summon adds
+# no obstacle, "AA - primative not added!!"), enable again. Developer commands, not player input: an equivalence test
+# only. 6,000 frames = 100 s.
+#ini ConsoleKeys Numpad1=avoidance
+#ini ConsoleKeys Numpad2=avoidance no_remove
+#ini ConsoleKeys Numpad3=avoidance rect
+#ini ConsoleKeys Numpad4=avoidance circle
+#ini ConsoleKeys Numpad5=avoidance prohibit
+#ini ConsoleKeys Numpad6=avoidance avoid
+#ini ConsoleKeys Numpad7=avoidance bogus
+#ini ConsoleKeys Numpad8=avoidance enable
+#ini ConsoleKeys Numpad9=avoidance reset
+atframe 900
+summon 44
+atframe 1000
+postkey Numpad1
+atframe 1050
+postkey Numpad3
+atframe 1060
+postkey Numpad4
+atframe 1070
+postkey Numpad5
+atframe 1080
+postkey Numpad6
+atframe 1090
+postkey Numpad7
+atframe 1100
+postkey Numpad2
+atframe 2100
+party
+calli 47f270 0
+atframe 2200
+postkey Numpad2
+atframe 2300
+postkey Numpad9
+atframe 2700
+summon 47
+atframe 2800
+postkey Numpad8
+atframe 3900
+party
+calli 47f270 0
+atframe 4000
+summon 46
+atframe 4200
+postkey Numpad8
+atframe 5400
+party
+calli 47f270 0
+atframe 6000

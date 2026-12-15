@@ -31,6 +31,13 @@
 #include "vsdk/os/console.h"
 #include "vsdk/os/timer.h"
 #include "vsdk/math/vector.h"
+// The Rust port, round 4 (2026-12-15, src/rust/notes/avoidance.md): with RUST_AVOIDANCE (tools/link-build.mjs --rust /
+// --rust-check, clang x64 only) every function of the unit sits in a window that renames its definition to
+// cpp_<name>; the calls inside the bodies keep the public names, which modern/rust_avoidance.cpp defines. The static
+// initialisers stay as they are. Nothing changes without the define.
+#ifdef RUST_AVOIDANCE
+#include "engine/rust/avoidance_rust.h"
+#endif
 
 #define PI_F 3.14159265f                          // 0x57f028 (0x40490fdb)
 
@@ -73,6 +80,9 @@ int avoidance_prohibit = 1;                               // 0x59ce94
 static inline float min_f(float a, float b) { return a < b ? a : b; }
 static inline float max_f(float a, float b) { return a > b ? a : b; }
 
+#ifdef RUST_AVOIDANCE
+#define cmd_avoidance cpp_cmd_avoidance
+#endif
 // 0x4a6810  Confidence: exact (D21203: one `checking_status_for_command = 0;` after the keyword chain; 8966 copies it
 // into every branch and no longer threads the help branch past the doing_help test). The empty buffer gets the
 // argument through strcat, as the code does.
@@ -145,7 +155,13 @@ void cmd_avoidance()
         print_to_console("       avoidance avoid -- [not supported yet] selects avoid (non-prohibit) avoidance areas.", 0);
     }
 }
+#ifdef RUST_AVOIDANCE
+#undef cmd_avoidance
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_clear_segment_flags cpp_avoid_clear_segment_flags
+#endif
 // 0x4a6b40  Confidence: exact. Drops the avoidance marks of every nav wall a used segment list refers to.
 void avoid_clear_segment_flags()
 {
@@ -164,7 +180,13 @@ void avoid_clear_segment_flags()
         }
     }
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_clear_segment_flags
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_box_contains_point cpp_avoid_box_contains_point
+#endif
 // 0x4a6b90  Confidence: exact.
 bool avoid_box_contains_point(const vector2 *p, const avoid_obstacle *ob, float margin)
 {
@@ -176,7 +198,13 @@ bool avoid_box_contains_point(const vector2 *p, const avoid_obstacle *ob, float 
         return true;
     return false;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_box_contains_point
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_circle_contains_point cpp_avoid_circle_contains_point
+#endif
 // 0x4a6bf0  Confidence: exact (the 1.1717894 factor, about 1 / cos(22.5 deg) squared, as a literal; D15503:
 // r2 as the sum squared gives the binary's `fld st(0) / fmulp`; D17202: the centre through a pointer local
 // puts r in ob's dead argument slot, as in the binary).
@@ -204,19 +232,37 @@ bool avoid_circle_contains_point(const vector2 *p, const avoid_obstacle *ob, flo
     }
     return false;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_circle_contains_point
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_box_contains_point_exact cpp_avoid_box_contains_point_exact
+#endif
 // 0x4a6ce0  Confidence: exact.
 bool avoid_box_contains_point_exact(const vector2 *p, const avoid_obstacle *ob)
 {
     return avoid_box_contains_point(p, ob, 0.0f);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_box_contains_point_exact
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_circle_contains_point_exact cpp_avoid_circle_contains_point_exact
+#endif
 // 0x4a6d00  Confidence: exact.
 bool avoid_circle_contains_point_exact(const vector2 *p, const avoid_obstacle *ob)
 {
     return avoid_circle_contains_point(p, ob, 0.0f);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_circle_contains_point_exact
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_prim_test cpp_avoid_prim_test
+#endif
 // 0x4a6d20  Confidence: exact.
 bool avoid_prim_test(const vector2 *p, const avoid_obstacle *ob, float margin)
 {
@@ -226,12 +272,18 @@ bool avoid_prim_test(const vector2 *p, const avoid_obstacle *ob, float margin)
         return avoid_circle_contains_point(p, ob, margin);
     return false;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_prim_test
+#endif
 
 // D13302: an inline setter with both values as arguments (as vector3::set; possibly the original's
 // vector2 member): the arguments are evaluated right to left and stored straight into the target, which
 // is the binary's `fld x / fld y / fchs / fstp / fstp` for axis_b. Name ours.
 static inline void vec2_set(vector2 &v, float x, float y) { v.x = x; v.y = y; }
 
+#ifdef RUST_AVOIDANCE
+#define avoid_prim_from_segment cpp_avoid_prim_from_segment
+#endif
 // 0x4a6d60  Confidence: exact (w10, D10901: the centre, axis and points through the vector2 operators;
 // axis_b through the setter, D13302). A box of zero width
 // around the segment a-b.
@@ -246,7 +298,13 @@ void avoid_prim_from_segment(avoid_prim *out, const vector2 *a, const vector2 *b
     out->points[0] = *a;
     out->points[1] = *b;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_prim_from_segment
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_prim_overlap cpp_avoid_prim_overlap
+#endif
 // 0x4a6e00  Confidence: likely (the order of the projections; D18503: ku through the pointer copy bo and the
 // third test's two k terms as inline dots, the first assigned to the otherwise unused kw, give the binary's
 // operand orders and its fxch pair: distance 27 -> 13; left: the first two projections' product order and
@@ -284,7 +342,13 @@ bool avoid_prim_overlap(const avoid_obstacle *a, const avoid_prim *b, float marg
     }
     return true;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_prim_overlap
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_segment_hits_prim cpp_avoid_segment_hits_prim
+#endif
 // 0x4a6f50  Confidence: exact.
 bool avoid_segment_hits_prim(const avoid_obstacle *ob, const vector2 *a, const vector2 *b, float margin)
 {
@@ -293,7 +357,13 @@ bool avoid_segment_hits_prim(const avoid_obstacle *ob, const vector2 *a, const v
     avoid_prim_from_segment(&seg, a, b);
     return avoid_prim_overlap(ob, &seg, margin);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_segment_hits_prim
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_box_box_overlap cpp_avoid_box_box_overlap
+#endif
 // 0x4a6f90  Confidence: exact (D15502: d through vector2::operator-, three of the k products as inline dots,
 // gives the binary's registers and k slots; D17203: b's half sizes in the first two tests through the pointer
 // copy bo and k_aa's receiver through ao give the binary's operand order of those sums and of k_ab's and k_aa's
@@ -321,7 +391,13 @@ bool avoid_box_box_overlap(const avoid_obstacle *a, const avoid_obstacle *b)
         return false;
     return true;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_box_box_overlap
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_poly_points_in_box cpp_avoid_poly_points_in_box
+#endif
 // 0x4a70e0  Confidence: exact.
 bool avoid_poly_points_in_box(const avoid_obstacle *box, const avoid_obstacle *other)
 {
@@ -333,7 +409,13 @@ bool avoid_poly_points_in_box(const avoid_obstacle *box, const avoid_obstacle *o
     }
     return false;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_poly_points_in_box
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_poly_points_in_circle cpp_avoid_poly_points_in_circle
+#endif
 // 0x4a7120  Confidence: exact.
 bool avoid_poly_points_in_circle(const avoid_obstacle *circle, const avoid_obstacle *other)
 {
@@ -345,7 +427,13 @@ bool avoid_poly_points_in_circle(const avoid_obstacle *circle, const avoid_obsta
     }
     return false;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_poly_points_in_circle
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define rect2d_overlap cpp_rect2d_overlap
+#endif
 // 0x4a7160  Confidence: exact.
 bool rect2d_overlap(rect2d a, rect2d b)
 {
@@ -353,7 +441,13 @@ bool rect2d_overlap(rect2d a, rect2d b)
         return false;
     return true;
 }
+#ifdef RUST_AVOIDANCE
+#undef rect2d_overlap
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define seg_params_in_range cpp_seg_params_in_range
+#endif
 // 0x4a71b0  Confidence: exact. Both parameters inside [0.0002, 0.9998].
 bool seg_params_in_range(const float *t, const float *u)
 {
@@ -367,7 +461,13 @@ bool seg_params_in_range(const float *t, const float *u)
         return false;
     return true;
 }
+#ifdef RUST_AVOIDANCE
+#undef seg_params_in_range
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_poly_nearest_edge_hit cpp_avoid_poly_nearest_edge_hit
+#endif
 // 0x4a7210  Confidence: exact (D11400: the polygon edge loop `j = i++`, no early return, `return best !=
 // FLT_MAX`; the hit point through the vector2 operators, w10 D10901). Nearest crossing of
 // p-q with an edge (points[i - 1], points[i]) of the polygon: *edge = i, *hit the point.
@@ -388,7 +488,13 @@ bool avoid_poly_nearest_edge_hit(const vector2 *p, const vector2 *q, const avoid
     }
     return best != FLT_MAX;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_poly_nearest_edge_hit
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_poly_from_obstacle cpp_avoid_poly_from_obstacle
+#endif
 // 0x4a7320  Confidence: exact. A one-obstacle polygon (boxes and circles only).
 bool avoid_poly_from_obstacle(avoid_poly *out, const avoid_obstacle *ob)
 {
@@ -408,13 +514,25 @@ bool avoid_poly_from_obstacle(avoid_poly *out, const avoid_obstacle *ob)
     out->flags = ob->flags & 7;
     return true;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_poly_from_obstacle
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_prim_test_exact cpp_avoid_prim_test_exact
+#endif
 // 0x4a73d0  Confidence: exact.
 bool avoid_prim_test_exact(const vector2 *p, const avoid_obstacle *ob)
 {
     return avoid_prim_test(p, ob, 0.0f);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_prim_test_exact
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_merge_obstacle_polys cpp_avoid_merge_obstacle_polys
+#endif
 // 0x4a73f0  Confidence: likely (the walk's pointer bookkeeping; D22803: the point copies as vector2
 // assignments, distance 263 -> 233; left: frame 0x250 against 0x22c, register choice in the walk). Adds an obstacle to a polygon of the
 // same kind: a polygon wholly inside the obstacle takes the obstacle's outline; else the outline of the
@@ -500,7 +618,13 @@ bool avoid_merge_obstacle_polys(avoid_poly *poly, const avoid_obstacle *ob)
     poly->num_points = (short)count;
     return true;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_merge_obstacle_polys
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_link_block_alloc cpp_avoid_link_block_alloc
+#endif
 // 0x4a7720  Confidence: exact.
 avoid_link_block *avoid_link_block_alloc()
 {
@@ -516,14 +640,26 @@ avoid_link_block *avoid_link_block_alloc()
     }
     return b;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_link_block_alloc
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_link_block_free cpp_avoid_link_block_free
+#endif
 // 0x4a7760  Confidence: exact.
 void avoid_link_block_free(avoid_link_block *b)
 {
     if (b)
         avoid_link_blocks[b - avoid_link_blocks].flags = 0;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_link_block_free
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_spline_point_alloc cpp_avoid_spline_point_alloc
+#endif
 // 0x4a77a0  Confidence: exact.
 avoid_spline_point *avoid_spline_point_alloc()
 {
@@ -537,7 +673,13 @@ avoid_spline_point *avoid_spline_point_alloc()
     }
     return NULL;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_spline_point_alloc
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_spline_point_get cpp_avoid_spline_point_get
+#endif
 // 0x4a77d0  Confidence: exact. D17200: the range test through a bool local (8966 then places the NULL return
 // right after the tests, as in the binary).
 avoid_spline_point *avoid_spline_point_get(int i)
@@ -547,7 +689,13 @@ avoid_spline_point *avoid_spline_point_get(int i)
         return NULL;
     return (avoid_spline_points[i].flags & 1) ? &avoid_spline_points[i] : NULL;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_spline_point_get
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_spline_alloc cpp_avoid_spline_alloc
+#endif
 // 0x4a7800  Confidence: exact.
 avoid_spline *avoid_spline_alloc()
 {
@@ -563,7 +711,13 @@ avoid_spline *avoid_spline_alloc()
     }
     return NULL;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_spline_alloc
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_spline_get cpp_avoid_spline_get
+#endif
 // 0x4a7830  Confidence: exact. D17200: the range test through a bool local, as avoid_spline_point_get.
 avoid_spline *avoid_spline_get(int i)
 {
@@ -572,7 +726,13 @@ avoid_spline *avoid_spline_get(int i)
         return NULL;
     return (avoid_splines[i].flags & 1) ? &avoid_splines[i] : NULL;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_spline_get
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_spline_point_free cpp_avoid_spline_point_free
+#endif
 // 0x4a7860  Confidence: exact.
 void avoid_spline_point_free(avoid_spline_point *pt)
 {
@@ -583,14 +743,26 @@ void avoid_spline_point_free(avoid_spline_point *pt)
     pt->size = -1;
     pt->layer = -1;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_spline_point_free
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_spline_point_free_index cpp_avoid_spline_point_free_index
+#endif
 // 0x4a7890  Confidence: exact.
 void avoid_spline_point_free_index(int i)
 {
     if (i >= 0 && i < AVOID_NUM_SPLINE_POINTS)
         avoid_spline_point_free(&avoid_spline_points[i]);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_spline_point_free_index
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_spline_free cpp_avoid_spline_free
+#endif
 // 0x4a78b0  Confidence: exact.
 void avoid_spline_free(int index)
 {
@@ -607,7 +779,13 @@ void avoid_spline_free(int index)
     sp->flags = 0;
     sp->count = 0;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_spline_free
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_spline_point_create cpp_avoid_spline_point_create
+#endif
 // 0x4a7900  Confidence: exact (D17201). A spline wall from a to b of size class `size` on `layer`.
 int avoid_spline_point_create(const vector2 *a, const vector2 *b, int size, int layer)
 {
@@ -628,7 +806,13 @@ int avoid_spline_point_create(const vector2 *a, const vector2 *b, int size, int 
     avoid_spline_point_counts[pt->size * PF_MAX_LAYERS + pt->layer]++;
     return pt - avoid_spline_points;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_spline_point_create
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_spline_create cpp_avoid_spline_create
+#endif
 // 0x4a7990  Confidence: exact. Points that fail to allocate are skipped.
 int avoid_spline_create(avoid_spline_def *def)
 {
@@ -648,7 +832,13 @@ int avoid_spline_create(avoid_spline_def *def)
     sp->count = (short)n;
     return sp - avoid_splines;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_spline_create
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_seglist_alloc cpp_avoid_seglist_alloc
+#endif
 // 0x4a7a30  Confidence: exact. Does not mark the list used (avoid_clip_segments does).
 avoid_seglist *avoid_seglist_alloc()
 {
@@ -665,7 +855,13 @@ avoid_seglist *avoid_seglist_alloc()
     }
     return NULL;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_seglist_alloc
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_poly_alloc cpp_avoid_poly_alloc
+#endif
 // 0x4a7a80  Confidence: exact. Does not mark the polygon used (the obstacle copy's flags do).
 avoid_poly *avoid_poly_alloc()
 {
@@ -682,7 +878,13 @@ avoid_poly *avoid_poly_alloc()
     }
     return NULL;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_poly_alloc
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_obstacle_alloc cpp_avoid_obstacle_alloc
+#endif
 // 0x4a7ac0  Confidence: exact.
 avoid_obstacle *avoid_obstacle_alloc()
 {
@@ -697,7 +899,13 @@ avoid_obstacle *avoid_obstacle_alloc()
     }
     return NULL;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_obstacle_alloc
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_area_alloc cpp_avoid_area_alloc
+#endif
 // 0x4a7b00  Confidence: exact.
 avoid_area *avoid_area_alloc()
 {
@@ -713,7 +921,13 @@ avoid_area *avoid_area_alloc()
     }
     return NULL;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_area_alloc
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_obstacle_free cpp_avoid_obstacle_free
+#endif
 // 0x4a7b30  Confidence: exact.
 void avoid_obstacle_free(avoid_obstacle *ob)
 {
@@ -723,19 +937,37 @@ void avoid_obstacle_free(avoid_obstacle *ob)
         avoid_obstacle_counts_b[ob->size * PF_MAX_LAYERS + ob->layer]--;
     ob->flags = 0;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_obstacle_free
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_seglist_mark_free cpp_avoid_seglist_mark_free
+#endif
 // 0x4a7b70  Confidence: exact.
 void avoid_seglist_mark_free(avoid_seglist *sl)
 {
     sl->flags = 0;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_seglist_mark_free
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_area_free cpp_avoid_area_free
+#endif
 // 0x4a7b80  Confidence: exact.
 void avoid_area_free(void *slot)
 {
     *(short *)slot = 0;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_area_free
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_seglists_clear_refs cpp_avoid_seglists_clear_refs
+#endif
 // 0x4a7b90  Confidence: exact. pathfinding_free_graph: the walls go away with the graph.
 void avoid_seglists_clear_refs()
 {
@@ -751,7 +983,13 @@ void avoid_seglists_clear_refs()
         }
     }
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_seglists_clear_refs
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_seglist_free cpp_avoid_seglist_free
+#endif
 // 0x4a7bd0  Confidence: exact.
 void avoid_seglist_free(avoid_seglist *sl)
 {
@@ -772,7 +1010,13 @@ void avoid_seglist_free(avoid_seglist *sl)
     }
     avoid_seglist_mark_free(sl);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_seglist_free
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_poly_release cpp_avoid_poly_release
+#endif
 // 0x4a7c70  Confidence: exact.
 void avoid_poly_release(avoid_poly *poly)
 {
@@ -780,7 +1024,13 @@ void avoid_poly_release(avoid_poly *poly)
     if (index >= 0 && index < AVOID_NUM_POLYS && (poly->flags & 1))
         avoid_area_free(poly);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_poly_release
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_area_rebuild cpp_avoid_area_rebuild
+#endif
 // 0x4a7cb0  Confidence: exact (m-1021c w9 D20201: the polygon search as for (;;) with the `++p >= N`
 // return at the bottom of the body gives the binary's `jge` to the shared epilogue and `jmp` back). Takes an obstacle out of its polygon: frees the polygon, its segment
 // list and the obstacle, re-adds the polygon's other obstacles one by one, then relinks the segment
@@ -828,7 +1078,13 @@ found:
     }
     timer_get(1000);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_area_rebuild
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_seglist_calc_corner_offset cpp_avoid_seglist_calc_corner_offset
+#endif
 // 0x4a7e30  Confidence: exact (D11401: vector2 temporaries and in-place normals, one float for the cosine
 // and the scale, the angle in float, swap an int). The miter offset at a corner where a list
 // segment meets a nav wall: the bisector of the two normals scaled by 1 / sin(half the angle), clamped
@@ -879,7 +1135,13 @@ void avoid_seglist_calc_corner_offset(avoid_seglist *sl, avoid_seg_ref *seg, con
     sl->corners[corner].offset = bis;
     sl->corners[corner].offset_state = -1;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_seglist_calc_corner_offset
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_seglist_calc_shared_corner_offset cpp_avoid_seglist_calc_shared_corner_offset
+#endif
 // 0x4a8060  Confidence: exact (D11401, as avoid_seglist_calc_corner_offset). The same miter for a corner two segments share (of one list or of two
 // lists): both corners get the offset and are marked done.
 void avoid_seglist_calc_shared_corner_offset(avoid_seglist *sla, avoid_seglist *slb, avoid_seg_ref *sega,
@@ -923,7 +1185,13 @@ void avoid_seglist_calc_shared_corner_offset(avoid_seglist *sla, avoid_seglist *
     sla->corners[corner_a].offset_state = 1;
     slb->corners[corner_b].offset_state = 1;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_seglist_calc_shared_corner_offset
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_seglist_ensure_corner_offset cpp_avoid_seglist_ensure_corner_offset
+#endif
 // 0x4a82a0  Confidence: exact (D11400: sl->corners[corner] indexed each time, no corner pointer). A corner on one segment gets offset (1, 1) (the
 // pf_node_index lookup of the wall's end point is discarded); one on two segments the shared miter.
 // Game bug: a corner on no segment reads segs[-1].
@@ -967,7 +1235,13 @@ void avoid_seglist_ensure_corner_offset(avoid_seglist *sl, int corner)
     }
     avoid_seglist_calc_shared_corner_offset(sl, sl, s1, s2, corner, corner);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_seglist_ensure_corner_offset
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_do_poly_seg_list_links cpp_avoid_do_poly_seg_list_links
+#endif
 // 0x4a8390  Confidence: exact (D21204: p through vec2_set, the door offset through one vector2 d (frame
 // 0x24), and the other list's corner count in a local (the count-down loop); D22800: the door add as
 // `p.x = p.x + d.x` and d.y through a float local added to p.y (p.y stays on the FPU), the corner's flags
@@ -1058,7 +1332,13 @@ void avoid_do_poly_seg_list_links(avoid_seglist *sl)
     }
     pf_cur_size = saved_size;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_do_poly_seg_list_links
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define rect2d_add_point cpp_rect2d_add_point
+#endif
 // 0x4a8600  Confidence: exact.
 void rect2d_add_point(rect2d *r, const vector2 *p)
 {
@@ -1067,7 +1347,13 @@ void rect2d_add_point(rect2d *r, const vector2 *p)
     r->max_y = max_f(r->max_y, p->y);
     r->min_y = min_f(r->min_y, p->y);
 }
+#ifdef RUST_AVOIDANCE
+#undef rect2d_add_point
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_seglist_add_segment cpp_avoid_seglist_add_segment
+#endif
 // 0x4a8680  Confidence: exact (D22804: ws as a pf_edge; D26900: the corner searches as guarded do / while
 // loops through a corner pointer p, nc / ns read before the -1 stores, p taken before `ia = nc++`, the wall
 // corners addressed as corners[nc - 1] after the increment, and a block-scope idx in each wall block). Appends the
@@ -1170,7 +1456,13 @@ int avoid_seglist_add_segment(const vector2 *a, const vector2 *b, pf_edge *wall_
     sl->num_segs = (short)ns;
     return 0;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_seglist_add_segment
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define ptr_array_contains cpp_ptr_array_contains
+#endif
 // 0x4a89b0  Confidence: exact.
 bool ptr_array_contains(const void *value, void *const *array, int count)
 {
@@ -1182,7 +1474,13 @@ bool ptr_array_contains(const void *value, void *const *array, int count)
     }
     return false;
 }
+#ifdef RUST_AVOIDANCE
+#undef ptr_array_contains
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_collect_segment_refs cpp_avoid_collect_segment_refs
+#endif
 // 0x4a89e0  Confidence: exact. Every segment of the used prohibit lists of the size class and layer
 // that ends on `wall`.
 void avoid_collect_segment_refs(int *count, avoid_seg_ref_entry *refs, const pf_edge *wall, int size, int layer)
@@ -1203,7 +1501,13 @@ void avoid_collect_segment_refs(int *count, avoid_seg_ref_entry *refs, const pf_
         }
     }
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_collect_segment_refs
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define qsort_cmp_float_asc cpp_qsort_cmp_float_asc
+#endif
 // 0x4a8a60  Confidence: exact. qsort comparator of the leading float (never 0).
 int qsort_cmp_float_asc(const void *a, const void *b)
 {
@@ -1211,13 +1515,25 @@ int qsort_cmp_float_asc(const void *a, const void *b)
         return -1;
     return 1;
 }
+#ifdef RUST_AVOIDANCE
+#undef qsort_cmp_float_asc
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_ref_entry cpp_avoid_ref_entry
+#endif
 // 0x4a8a80  Confidence: exact.
 avoid_seg_ref *avoid_ref_entry(const avoid_seg_ref_entry *e)
 {
     return &e->list->segs[e->index];
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_ref_entry
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_sort_refs_along_segment cpp_avoid_sort_refs_along_segment
+#endif
 // 0x4a8aa0  Confidence: exact (D15500: the corner pointer as if / else). Sorts the references by where their wall-side corner lies along the
 // wall (major axis; reversed for walls with PF_EDGE_SIDE).
 void avoid_sort_refs_along_segment(int count, avoid_seg_ref_entry *refs)
@@ -1250,7 +1566,13 @@ void avoid_sort_refs_along_segment(int count, avoid_seg_ref_entry *refs)
     }
     qsort(refs, count, sizeof(avoid_seg_ref_entry), qsort_cmp_float_asc);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_sort_refs_along_segment
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_merge_shared_segments cpp_avoid_merge_shared_segments
+#endif
 // 0x4a8b80  Confidence: exact (the "previous segment" index arithmetic, segs[n] or segs[n - 1], is the
 // code's; D22802: the corner point copied as one vector2 assignment, which lets 8966 cross-jump the two
 // calc_shared_corner_offset calls as the binary does; D26901: c / cc / l / n block-scoped in each branch,
@@ -1314,6 +1636,9 @@ void avoid_merge_shared_segments(avoid_seglist *sl)
         done[n_done++] = w;
     }
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_merge_shared_segments
+#endif
 
 // The wall crossings of one polygon edge (8 bytes; avoid_clip_segments' stack, sorted by t).
 struct avoid_clip_hit {
@@ -1321,6 +1646,9 @@ struct avoid_clip_hit {
     pf_edge *wall;
 };
 
+#ifdef RUST_AVOIDANCE
+#define avoid_clip_segments cpp_avoid_clip_segments
+#endif
 // 0x4a8df0  Confidence: likely (the two identical add_segment calls of the inside test are the code's;
 // the hit array size is a guess). Clips the polygon outline against the nav walls of its size class and
 // layer: the pieces inside the navigable area become the segments of a new segment list (pieces that end
@@ -1467,13 +1795,25 @@ fail:
     }
     return sl - avoid_seglists;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_clip_segments
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_qsort_cmp_poly_word cpp_avoid_qsort_cmp_poly_word
+#endif
 // 0x4a93c0  Confidence: exact. qsort comparator of polygon indices: more points first.
 int avoid_qsort_cmp_poly_word(const void *a, const void *b)
 {
     return avoid_polys[*(const int *)b].num_points - avoid_polys[*(const int *)a].num_points;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_qsort_cmp_poly_word
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_age_segments cpp_avoid_age_segments
+#endif
 // 0x4a9400  Confidence: exact. Undoes the reference counts raised since the last avoid_backup_seg_count
 // reset (after a failed avoid_clip_segments).
 void avoid_age_segments()
@@ -1489,7 +1829,13 @@ void avoid_age_segments()
             w->flags &= ~0x20;
     }
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_age_segments
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_create_obstacle_polys cpp_avoid_create_obstacle_polys
+#endif
 // 0x4a9440  Confidence: likely (the repeated merge pass and the list bookkeeping). Builds the polygon of
 // a new obstacle: alone when it overlaps no polygon of its kind, size class and layer; else merged with
 // the overlapping polygons (at most 3 and at most 3 obstacles in all), which are freed once the new
@@ -1616,6 +1962,9 @@ clip_failed:
     avoid_area_free(poly);
     return false;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_create_obstacle_polys
+#endif
 
 // The x / z of a vector3 into a vector2 through float arguments: avoid_area_add copies them with fld / fstp
 // (an inline with float parameters, as pathfinding.cpp's pf_set_xz, D8601; plain member copies are integer
@@ -1626,6 +1975,9 @@ static inline void avoid_set_xz(vector2 *v, float x, float z)
     v->y = z;
 }
 
+#ifdef RUST_AVOIDANCE
+#define avoid_area_add cpp_avoid_area_add
+#endif
 // 0x4a9b40  Confidence: exact (VC6 byte match, D9701: vector2 operators; the descriptor's centre and axes
 // are read as vector2s, D8601). Registers an avoidance area: one obstacle for size class 1 (centre
 // jittered by up to 0.3, first axis by up to 0.1, a square frame) and one for size class 2 (the
@@ -1675,7 +2027,13 @@ int avoid_area_add(avoid_area_desc *d)
     }
     return area - avoid_areas;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_area_add
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_reset cpp_avoid_reset
+#endif
 // 0x4a9d60  Confidence: exact. pathfinding_load_graph and "avoidance reset".
 void avoid_reset()
 {
@@ -1691,7 +2049,13 @@ void avoid_reset()
     memset(avoid_splines, 0, sizeof(avoid_splines));
     avoid_backup_seg_count = 0;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_reset
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_area_remove cpp_avoid_area_remove
+#endif
 // 0x4a9df0  Confidence: exact. fx_obj_destroy, summon_emerge_update. A slot with an obstacle that is
 // already free is left in place (returns before avoid_area_free).
 void avoid_area_remove(int slot)
@@ -1713,7 +2077,13 @@ void avoid_area_remove(int slot)
     }
     avoid_area_free(area);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_area_remove
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_obstacles_overlap cpp_avoid_obstacles_overlap
+#endif
 // 0x4a9e60  Confidence: exact.
 bool avoid_obstacles_overlap(const avoid_obstacle *a, const avoid_obstacle *b)
 {
@@ -1728,7 +2098,13 @@ bool avoid_obstacles_overlap(const avoid_obstacle *a, const avoid_obstacle *b)
         return avoid_poly_points_in_box(b, a);
     return avoid_poly_points_in_circle(a, b);
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_obstacles_overlap
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_add_primitive cpp_avoid_add_primitive
+#endif
 // 0x4a9eb0  Confidence: likely (the circle branch's last point and axes go through the vector2
 // operators, as the code calls them). An obstacle from a centre and two half axes: a box (flags 1) or an
 // octagon of radius |a| (flags 2), prohibit (flags 4) or avoid (else); then its polygon
@@ -1837,18 +2213,30 @@ int avoid_add_primitive(const vector2 *centre, int flags, const vector2 *a, cons
     }
     return ob - avoid_obstacles;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_add_primitive
+#endif
 
 // 0x4aa3a0 vector2::operator=  Confidence: exact.
 // 0x4aa3c0 vector2::operator+  Confidence: likely (y is computed first).
 // COMDATs of the inline members of vsdk/math/vector.h (D3706), emitted here because this unit does not
 // expand inline functions.
 
+#ifdef RUST_AVOIDANCE
+#define avoid_poly_get cpp_avoid_poly_get
+#endif
 // 0x4aa3e0  Confidence: exact.
 avoid_poly *avoid_poly_get(avoid_seglist *s)
 {
     return &avoid_polys[s->poly];
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_poly_get
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_poly_add_search_nodes cpp_avoid_poly_add_search_nodes
+#endif
 // 0x4aa400  Confidence: likely (the hit count and the early exits; the hit point as vector2 operators,
 // D9803; D22801: the previous point by an index j (`j = i` at the loop end), `hits[nhits++]`, and each
 // length as `(p - q).len()` on its own temporary (three separate exits), distance 167 -> 8; left: the
@@ -1901,7 +2289,13 @@ float avoid_poly_add_search_nodes(const avoid_prim *seg, const avoid_obstacle *o
     }
     return 0.0f;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_poly_add_search_nodes
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_point_blocked cpp_avoid_point_blocked
+#endif
 // 0x4aa630  Confidence: exact. world_click_move: the x / z point is inside a prohibit obstacle of the
 // layer and size class (margin 0.05).
 bool avoid_point_blocked(const vector3 *pos, int layer, int size)
@@ -1917,7 +2311,13 @@ bool avoid_point_blocked(const vector3 *pos, int layer, int size)
     }
     return false;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_point_blocked
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_area_contains_point cpp_avoid_area_contains_point
+#endif
 // 0x4aa6b0  Confidence: exact. fx_frame: the point is inside one of the area's obstacles of the layer
 // and size class (margin -0.25).
 bool avoid_area_contains_point(const vector3 *pos, int layer, int size, int area)
@@ -1938,9 +2338,18 @@ bool avoid_area_contains_point(const vector3 *pos, int layer, int size, int area
     }
     return false;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_area_contains_point
+#endif
 
+#ifdef RUST_AVOIDANCE
+#define avoid_record_axis_at cpp_avoid_record_axis_at
+#endif
 // 0x4aa760  Confidence: exact. obstacles_debug_render.
 vector2 *avoid_record_axis_at(avoid_seglist *sl, int corner)
 {
     return &sl->corners[corner].offset;
 }
+#ifdef RUST_AVOIDANCE
+#undef avoid_record_axis_at
+#endif
