@@ -560,6 +560,7 @@ mod game {
     }
 
     unsafe fn find_teleports() {
+        count(C_FIND_TELEPORTS);
         let mut name = [0u8; 16];
         for (i, &n) in TELEPORT_NUMBERS.iter().enumerate() {
             // sprintf(name, "$tele_0%d", n): one digit here
@@ -573,11 +574,11 @@ mod game {
     /// 0x4c3720: the teleport navpoints ("$tele_02", 03, 01, 05, 06).
     #[no_mangle]
     pub unsafe extern "C" fn rs_evil_joseph_find_teleports() {
-        count(C_FIND_TELEPORTS);
         find_teleports();
     }
 
     unsafe fn init_move_tables() {
+        count(C_INIT_MOVE_TABLES);
         let m = addr_of_mut!((*ej()).moves) as *mut boss_attack;
         evil_joseph_move_0 = m;
         evil_joseph_move_1 = m.add(1);
@@ -592,7 +593,6 @@ mod game {
     /// 0x4c3790
     #[no_mangle]
     pub unsafe extern "C" fn rs_evil_joseph_init_move_tables() {
-        count(C_INIT_MOVE_TABLES);
         init_move_tables();
     }
 

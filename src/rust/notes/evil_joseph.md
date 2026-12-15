@@ -4,7 +4,7 @@ Module `evil_joseph` (define `RUST_EVIL_JOSEPH`): two units, one Rust module.
 
 | Unit | Sum.exe | Contents | Functions ported |
 |---|---|---|---|
-| `src/decomp/game/unnamed_evil_joseph_0x4c3470.cpp` | 0x4c3470-0x4c4167 | the Evil Joseph boss (species 0xc9) and his four helpers; `boss_target_list_find` (also called by the Phoenix Rider, Machival and boss_ai) and `boss_resurrect_full` (also the Ghost Rider's) | 20 |
+| `src/decomp/game/unnamed_evil_joseph_0x4c3470.cpp` | 0x4c3470-0x4c4167 | the Evil Joseph boss (species 0xc9) and his four helpers; `boss_target_list_find` (also called by the Phoenix Rider, Machival, Pyrul and the Murod: grep of src/decomp/game) and `boss_resurrect_full` (also the Ghost Rider's) | 20 |
 | `src/decomp/game/unnamed_cutscene_camera_0x493e50.cpp` | 0x493e50-0x494696 | `camera_sequence::get_state`, the cutscene camera shot (`read_track`, `sample`), the blend sequence (`time_left`, `advance`), `cutscene_camera_tracks_clear` | 6 |
 
 Files: `src/rust/pathfinding/src/evil_joseph.rs` (the Rust), `src/decomp/modern/rust_evil_joseph.cpp` (the glue),
@@ -16,7 +16,7 @@ windows in the two units, the difftest (`tools/rust-evil_joseph-difftest.mjs`,
 **The scenario (Observed by the game agent, 2026-12-15 06:52, scen-queue/evil_joseph-fight.result):** ran, 19,200
 frames, two plain runs identical frame for frame, the coverage build identical to plain; on the coverage build all 20
 functions of the Evil Joseph unit were called above the load-and-exit baselines (reach.md had 7, by the load only), and
-6 of 11 of the camera unit (the 6 ported ones minus the blend's two, plus the not ported get_pos / get_orient). The game
+6 of 11 of the camera unit (the result file gives only the count; which six is Inferred: the four ported ones the blend leaves, plus the not ported get_pos / get_orient, as in reach.md). The game
 agent copied it to tools/repro/ on its branch as well.
 
 Names (rule 5b): every Rust export is `rs_evil_joseph_<name>` (the camera's `rs_evil_joseph_cam_<name>`, the two shared
@@ -32,7 +32,9 @@ functions `rs_evil_joseph_boss_target_list_find` / `rs_evil_joseph_boss_resurrec
 | First build of the Rust (cargo, the game library) | 06:51 |
 | Difftest 0 differences (200,000 cases) | 06:59 |
 | `--mutate all`: 35 of 37, then the two width cases added: 37 of 37 | 07:01-07:04 |
-| Link builds and sweeps (through the lock) | see "Check results" |
+| `--rust`, `--rust-check`, plain x64, `--config fixed` linked; both sweeps 0 lost | 07:03-07:19 |
+| After the advisor's review: counters of find_teleports / init_move_tables, the idle and pick snapshots fixed; difftest, mutants and both Rust builds again | 07:20-07:23 |
+| End (notes, commit) | 07:25 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -119,7 +121,7 @@ mutants check that the Rust keeps them. Nothing is open in the sense of step 4.
 | 3 | `evil_joseph_find_teleports` 0x4c3720 | yes | compared | (a) the same, evil_joseph-fight; (b) |
 | 4 | `evil_joseph_init_move_tables` 0x4c3790 | yes | compared | (a) the same; (b) |
 | 5 | `evil_joseph_unload` 0x4c37f0 | yes | compared | (a) the same; (b) |
-| 6 | `ai_state::evil_joseph_ai_idle` 0x4c3800 | yes | compared, except the call that enters combat (C++ alone) | (a) evil_joseph-fight; (b) |
+| 6 | `ai_state::evil_joseph_ai_idle` 0x4c3800 | yes | compared while the combat flag is clear; with it set the C++ alone (it may enter combat) | (a) evil_joseph-fight; (b) |
 | 7 | `ai_state::evil_joseph_ai_frame` 0x4c3860 | yes | trace-only (AI modes, paths, combat moves) | (a) evil_joseph-fight; (b) |
 | 8 | `evil_joseph_cast_special` 0x4c3980 | yes | compared, except the call that casts (C++ alone) | (a) evil_joseph-fight; (b) |
 | 9 | `ai_state::evil_joseph_ai_select_action` 0x4c39b0 | yes | trace-only (boss_target_list_build through other modules) | (a) evil_joseph-fight; (b) |
@@ -155,7 +157,7 @@ object). This module's depth guard is its own, so a `sample` called inside a cam
 snapshot of the shot (the only thing `sample` writes). boss_ai (round 3) dispatches to this unit's C names
 (`evil_joseph_filter_target` runs inside `boss_target_list_build`, `cast_special`, `fire_attack`, `check_stage`,
 `get_attack_move_id`, `unload`); the phoenix (round 2) and pyrul_machival (round 4) call `boss_target_list_find`, and
-ai_combat / the Ghost Rider call `boss_resurrect_full`: all by their C names. `pick_helper_summon` calls vecquat's
+the Ghost Rider (round 1) calls `boss_resurrect_full`: all by their C names. `pick_helper_summon` calls vecquat's
 `random_direction` and pfgeom's `pf_point_is_navigable` by their C names; both run nested under their own guards.
 
 ## Check mode (`--rust-check`)
@@ -165,6 +167,14 @@ Details in the header comment of `src/decomp/modern/rust_evil_joseph.cpp`. In sh
   words, `evil_joseph_loaded`, the four key-pool counts; per function the owner character (`ai_idle`), `*t`
   (`filter_target`), the rand state (`set_attack_timer`, `pick_helper_summon`), `pf_cur_size` / `pf_cur_graph`
   (`pick_helper_summon`), the shot (`sample`), the blend (`advance`).
+- `pick_helper_summon` calls `pf_point_is_navigable`, whose `pf_select_graph` writes `pf_cur_size`, `pf_cur_layer` and
+  `pf_cur_graph` (Observed in unnamed_pfgeom_0x4a4ee0.cpp; the first draft of the snapshot missed `pf_cur_layer`, found
+  in review before any run). All three are in its snapshot.
+- `ai_idle`'s test for the C++-alone branch does not call `Character::get_current_move`: that is not a pure read
+  (`move_playing` sets `cur_anim = -1` when the move has ended, living_entity.cpp), so an extra call would change the
+  game. The first draft called it; fixed before any run. With the combat flag set the whole call runs the C++ alone.
+- **Check mode has only been compiled and linked, never run** (no game runs in the porting round; the difftest calls
+  the bodies directly, not the check wrappers). The lead's `--rust-check` run is its first execution.
 - **The clock in `sample`:** it reads the cutscene clock (timeGetTime, or the virtual clock of `[Debug]
   FixedFrameTime`). The glue reads the clock before the Rust and after the C++; when the two readings differ (a
   millisecond boundary passed), the call is not compared (no difference can be claimed) and is counted in the total
@@ -199,7 +209,13 @@ Details in the header comment of `src/decomp/modern/rust_evil_joseph.cpp`. In sh
 | `cargo test --release evil_joseph` (src/rust/pathfinding) | 6 passed (the timer product, the filter compare, the summon distance, the key bytes, the shot clock, the blend arithmetic; the width tests assert that the f32 form differs somewhere) |
 | `node tools/rust-evil_joseph-difftest.mjs --cases 200000` | 0 differences (all 26 functions, about 7,700 cases each) |
 | `node tools/rust-evil_joseph-difftest.mjs --mutate all` | 37 of 37 caught (26 one per function, 4 more for the larger functions, 7 width mutants) |
-| link builds, sweeps | below (filled in at the end) |
+| `link-build --config experimental --compiler clang --arch x64 --rust` | unresolved 0; multiply defined 0 (`.addr` written beside the exe); again after the review fixes |
+| the same with `--rust-check` | unresolved 0; multiply defined 0; again after the review fixes |
+| the same plain (no Rust) | unresolved 0; multiply defined 0 |
+| `--config fixed` (VC6) | unresolved 0; multiply defined 0 |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_evil_joseph_0x4c3470 --check src/decomp/vc6-matches.txt` | 19 match, 0 differ; 19 matched before, 19 now, 0 lost |
+| the same for `unnamed_cutscene_camera_0x493e50` | 12 match, 0 differ; 12 before, 12 now, 0 lost |
+| `cargo test --release` (the whole crate) | 103 passed |
 
 ## Code lines
 
@@ -212,12 +228,14 @@ Details in the header comment of `src/decomp/modern/rust_evil_joseph.cpp`. In sh
 
 - `docs/tools.md`: an entry for `tools/rust-evil_joseph-difftest.mjs`.
 - `src/rust/notes/coverage.md`: the classes above.
+- `tools/repro/evil_joseph-fight.txt` is also committed by the game agent on its branch (worktree-agent-af620eb41cc058bf0),
+  the same bytes as here (its header still says "not run"; left unchanged so the two adds merge cleanly).
 
 ## What the lead must run in the game
 
 1. With the branches merged: the three x64 builds (plain, `--rust`, `--rust-check`).
 2. Existing scenarios, plain against `--rust`: `lateboss-evil_urath` (the load, the helpers, the teleports),
-   `ai_combat-summons` (`boss_resurrect_full` through the Ghost Rider), `combat-phoenix` / `phoenix-*` / `lateboss-pyrul`
+   `ai_combat-summons` (`boss_resurrect_full`), `combat-phoenix` / `phoenix-*` / `lateboss-pyrul`
    (`boss_target_list_find`), and any cutscene scenario (`khosani-lab`, `combat-serpent`, `small_bosses-murod`: the
    camera shot's read, sample, state).
 3. `evil_joseph-fight` (new, save 22; repeatable on plain, Observed by the game agent): plain against `--rust` and

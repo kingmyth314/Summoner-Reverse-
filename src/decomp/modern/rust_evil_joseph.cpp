@@ -25,7 +25,8 @@
 //     blend, the pathfinding graph selection), the Rust runs, its state is kept and the saved state written back, the
 //     C++ runs and its state stays, then return values and state are compared bytewise. Differences go to
 //     experimental.log ("rust evil_joseph: <name> differs ..."; the first 10 per function, then every 1000th).
-//   - evil_joseph_ai_idle is compared except in the call that enters combat (ai_state::enter_combat changes the AI);
+//   - evil_joseph_ai_idle is compared except while the combat flag is set (then it may call ai_state::enter_combat,
+//     which changes the AI; the test cannot call get_current_move first, which is not a pure read);
 //     evil_joseph_cast_special and evil_joseph_fire_attack except in the calls that cast (perform_spell_cast,
 //     spell_cast_execute): those run the C++ alone (counted as C++ calls).
 //   - cutscene_camera_sequence::sample reads the cutscene clock (timeGetTime, or the virtual clock of [Debug]
@@ -34,7 +35,7 @@
 //   Calls out of the units made by the check-mode functions, run twice: living_from_handle, navpoint_find,
 //   get_current_move (reads); GameTimer::SetTimeout (the timer only, inside the snapshot); frand / rand / frand_range /
 //   vector3::random_direction through the rand state (saved and restored); vector3::normalize_safe (a local);
-//   pf_point_is_navigable (pf_select_graph writes pf_cur_size / pf_cur_graph: in the snapshot); anim_track's
+//   pf_point_is_navigable (pf_select_graph writes pf_cur_size / pf_cur_layer / pf_cur_graph: in the snapshot); anim_track's
 //   get_position / get_rotation (reads), quaternion::to_matrix_b, tcb_ease, matrix3::extract_angles (locals) and
 //   set_from_angles (the blend's orientation, in the snapshot). Other modules nested in a comparison run under their
 //   own depth guards. Round 1's camera module calls get_state, sample, time_left and advance through these public
@@ -60,6 +61,17 @@
 #include "summoner/summoner.h"
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
+
+#ifdef _WIN64
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+// The Character fields evil_joseph_boss_load writes (the first attachment), as the Rust's CH_* offsets read them. Here,
+// not in the header, so the units' VC6 and sweep builds are not touched.
+static_assert(offsetof(Character, num_attachments) == 0x798 && offsetof(Character, attachments) == 0x79c
+              && offsetof(Character, attachments[0].slot) == 0x79c && offsetof(Character, attachments[0].item_type) == 0x7a0,
+              "rust_evil_joseph: Character attachments");
+#pragma clang diagnostic pop
+#endif
 
 enum {
     F_CMD_DARKJO_COMBAT, F_SPAWN_HELPERS, F_BOSS_LOAD, F_FIND_TELEPORTS, F_INIT_MOVE_TABLES, F_UNLOAD, F_AI_IDLE,
@@ -388,10 +400,12 @@ void evil_joseph_init_move_tables()
     CHECK_VOID(F_INIT_MOVE_TABLES, (void)0, rs_evil_joseph_init_move_tables(), cpp_evil_joseph_init_move_tables());
 }
 void evil_joseph_unload() { CHECK_VOID(F_UNLOAD, (void)0, rs_evil_joseph_unload(), cpp_evil_joseph_unload()); }
-// The owner's combat state and flags; the call that enters combat runs the C++ alone.
+// The owner's combat state and flags (and cur_anim: get_current_move); with the combat flag set the C++ runs alone.
 void ai_state::evil_joseph_ai_idle()
 {
-    if (!(owner->get_current_move() == NULL && owner->combat.state != COMBAT_IDLE) && evil_joseph_combat_enabled == true)
+    // (No get_current_move call in this test: it is not a pure read, move_playing clears cur_anim when the move has
+    // ended. With the flag set the call may enter combat, so all of those run the C++ alone.)
+    if (evil_joseph_combat_enabled == true)
         TRACE_ONLY(F_AI_IDLE, cpp_ai(this)->cpp_evil_joseph_ai_idle());
     CHECK_VOID(F_AI_IDLE, ck_char(owner, "owner"), rs_evil_joseph_ai_idle(this), cpp_ai(this)->cpp_evil_joseph_ai_idle());
 }
@@ -413,11 +427,12 @@ void evil_joseph_set_attack_timer(int min_ms, int max_ms)
                cpp_evil_joseph_set_attack_timer(min_ms, max_ms));
 }
 // `evil_joseph` (the summon handle, point and move), the rand state (rand, frand_range, random_direction) and the
-// pathfinding graph selection (pf_point_is_navigable's pf_select_graph).
+// pathfinding graph selection (pf_point_is_navigable's pf_select_graph: pf_cur_size, pf_cur_layer, pf_cur_graph).
 void evil_joseph_pick_helper_summon(Character *boss)
 {
     CHECK_VOID(F_PICK_HELPER_SUMMON,
-               (rg_snap_rand(&snap), RG_SNAP_VAR(&snap, pf_cur_size), RG_SNAP_VAR(&snap, pf_cur_graph)),
+               (rg_snap_rand(&snap), RG_SNAP_VAR(&snap, pf_cur_size), RG_SNAP_VAR(&snap, pf_cur_layer),
+                RG_SNAP_VAR(&snap, pf_cur_graph)),
                rs_evil_joseph_pick_helper_summon(boss), cpp_evil_joseph_pick_helper_summon(boss));
 }
 void ai_state::evil_joseph_check_stage_b()
