@@ -128,14 +128,29 @@ void ai_state::luminar_boss_load()
     owner->instance->get_bone_world_transform(tag, &identity, &zero, &out, &luminar_pickup_tag_pos);
     x = luminar_pickup_tag_pos.x;
     z = luminar_pickup_tag_pos.z;
+#ifdef MODERN_BUILD
+    // D27401 (round 4, late_bosses, to renumber at merge): Sum.exe 0x4c8e9f-0x4c8ec8 adds 0.02 to the fsqrt result
+    // in the register (`fsqrt; ...; fadd [0.02f]; fstp`): one rounding. VC6 drops the (float) cast below in the
+    // register, so its bytes match; the 64-bit build honours it (cvtsd2ss before the addss) and rounded twice. The
+    // same for the melee reach: the binary adds the two unrounded fsqrt results (0x4c8f52-0x4c8f68), the 64-bit build
+    // rounded each vector3::len() to float first.
+    luminar_pickup_reach = (float)(sqrt(z * z + x * x) + 0.02f);
+#else
     luminar_pickup_reach = (float)sqrt(z * z + x * x) + 0.02f;
+#endif
     tag = ch->find_mesh_tag("$tag-28-backswing-l");
     owner->instance->get_bone_world_transform(tag, &identity, &zero, &out, &back);
     tag = ch->find_mesh_tag("$tag-24-swing-r");
     owner->instance->get_bone_world_transform(tag, &identity, &zero, &out, &swing);
     swing.y = 0.0f;
     back.y = 0.0f;
+#ifdef MODERN_BUILD
+    // D27401: the two lengths unrounded, as the binary (the y terms are 0).
+    luminar_melee_reach = (float)((sqrt(back.x * back.x + back.y * back.y + back.z * back.z)
+                                   + sqrt(swing.x * swing.x + swing.y * swing.y + swing.z * swing.z)) * 0.5f);
+#else
     luminar_melee_reach = (back.len() + swing.len()) * 0.5f;
+#endif
     if (luminar_beam_bm < 0)
         luminar_beam_bm = bm_load("GlowLuminarSkin02.vbm", -1, -1);
     owner->combat.set_owner(owner);
