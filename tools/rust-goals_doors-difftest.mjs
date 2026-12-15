@@ -7,7 +7,7 @@
 //
 // --mutate NAME: the negative control. The C++ unit is copied into the build folder with one deliberate one-line
 // change in function NAME (the table below; never in the source tree), and the test must report differences for that
-// function. --mutate all runs every mutant in turn (20,000 cases each) and prints one line per mutant; exit code 0
+// function. --mutate all runs every mutant in turn (65,000 cases each: 1,000 calls of each function) and prints one line per mutant; exit code 0
 // only if every mutant was caught.
 //
 // The Rust module is compiled alone with rustc (src/rust/pathfinding/src/goals_doors/difftest_root.rs). The unit is
@@ -70,7 +70,7 @@ const MUTANTS = [
   ["mp_handle_srv_req", "door_find_by_mesh(a, b, 1);", "door_find_by_mesh(a, b, 2);"],
   ["lobj_index_compare", "return *(const int *)a - *(const int *)b;", "return *(const int *)b - *(const int *)a;"],
   ["name_ptr_stricmp_compare", "return _stricmp(", "return strcmp("],
-  ["door_from_lobj", "key.lobj_index = l - lobjs;", "key.lobj_index = l - lobjs + 1;"],
+  ["door_from_lobj", "if (!(l->flags & LOBJ_FLAG_DOOR))", "if (!(l->flags & (LOBJ_FLAG_DOOR | 1)))"],
   ["door_is_open", "t = t * t + t * t;", "t = t * t + t;"],
   ["lobj_door_is_open", "return door_is_open(d, fraction);", "return door_is_open(d, fraction * 0.5f);"],
   ["door_in_use_range", "> 36.0f", "> 30.0f"],
@@ -176,7 +176,7 @@ for (const m of list) {
   const file = join(out, "mutant.cpp");
   writeFileSync(file, mutate(text, m));
   const { exe } = build(file, "-mutant");
-  const r = spawnSync(exe, [opt("--cases", mut === "all" ? "20000" : "100000"), opt("--seed", "1")], { encoding: "latin1" });
+  const r = spawnSync(exe, [opt("--cases", mut === "all" ? "65000" : "100000"), opt("--seed", "1")], { encoding: "latin1" });
   const row = new RegExp(`^\\s+${m[0]}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(r.stdout || "");
   const total = /(\d+) differences\s*$/m.exec((r.stdout || "").split("\n").find((l) => l.startsWith("goals_doors difftest")) || "");
   const caught = row && Number(row[2]) > 0;

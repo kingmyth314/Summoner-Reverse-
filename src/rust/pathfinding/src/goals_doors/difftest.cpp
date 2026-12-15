@@ -174,13 +174,21 @@ static void load_regions(const unsigned char *buf)
     }
 }
 
-// The world after both sides: byte for byte, except that two NaNs in the same aligned float word count as equal (the
-// NaN an SSE operation returns depends on its operand order, which neither compiler promises: rg_feq in the glue).
+// The world after both sides: byte for byte, except that two NaNs in the same aligned float word that differ only in
+// the sign bit count as equal (the NaN an SSE operation returns depends on its operand order, which neither compiler
+// promises: rg_feq in the glue). Only the sign: ints such as -1 and -2 are NaN patterns too.
 static bool is_nan_word(const unsigned char *p)
 {
     unsigned w;
     memcpy(&w, p, 4);
     return (w & 0x7f800000u) == 0x7f800000u && (w & 0x007fffffu) != 0;
+}
+static bool sign_only(const unsigned char *a, const unsigned char *b)
+{
+    unsigned x, y;
+    memcpy(&x, a, 4);
+    memcpy(&y, b, 4);
+    return (x ^ y) == 0x80000000u;
 }
 static bool regions_equal(const unsigned char *a, const unsigned char *b, int *reg, size_t *at)
 {
@@ -188,7 +196,7 @@ static bool regions_equal(const unsigned char *a, const unsigned char *b, int *r
     for (int i = 0; i < NREG; i++) {
         size_t n = regions[i].n, o = 0;
         for (; o + 4 <= n; o += 4)
-            if (memcmp(a + off + o, b + off + o, 4) && !(is_nan_word(a + off + o) && is_nan_word(b + off + o))) {
+            if (memcmp(a + off + o, b + off + o, 4) && !(is_nan_word(a + off + o) && is_nan_word(b + off + o) && sign_only(a + off + o, b + off + o))) {
                 *reg = i;
                 *at = o;
                 return false;
@@ -776,7 +784,7 @@ static struct args_t {
     vector3 *pos;
 } A;
 
-static void gen_args()
+static void gen_args(int f)
 {
     A.c = ch(wr_in(NCH));
     A.ai = &A.c->ai;
@@ -817,6 +825,16 @@ static void gen_args()
     ins.i2 = wr_b(10) ? INT32_MIN : wr_in(20) - 5;
     ins.n1 = wr_b(50) ? rname() : A.name ? A.name : "x";
     ins.n2 = rname();
+    if (f == 14) {
+        // ai_goal_evaluate: every goal type equally, the running goal half the time, a combat-ready owner more often.
+        A.g->type = 1 + wr_in(17);
+        if (wr_b(50))
+            A.ai->cur_goal = A.g->id;
+        if (wr_b(50))
+            A.c->flags |= 1;
+        if (wr_b(60))
+            A.g->target = 100 + wr_in(NCH);
+    }
 }
 
 static const char *nonnull(const char *s) { return s ? s : "Door"; }
@@ -981,7 +999,7 @@ int main(int argc, char **argv)
         for (int w = 0; w < 4; w++)
             wr_();
         gen_world();
-        gen_args();
+        gen_args(f);
         // The faulting inputs of the AI functions (see the top): a player record for every type-7 owner.
         player_never_null = (f == 14 || f == 26 || f == 27);
         uint64_t mseed = world_rng ^ 0x5DEECE66Dull;

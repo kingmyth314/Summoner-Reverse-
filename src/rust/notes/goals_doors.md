@@ -18,8 +18,8 @@ and the door scenario, which the game agent ran as `tools/repro/goals_doors-door
 | End of the pre-port check (reading, step 4 request) | 06:45 |
 | First build of the Rust module (cargo) | 06:54 |
 | First `--rust` link build (unresolved 0, multiply defined 0, `.addr` written) | 07:09 |
-| Difftest at 0 differences (NaN-equal) | TIME_DT |
-| Every mutant caught | TIME_MUT |
+| Difftest at 0 differences (seeds 1-12, 100,000 cases each) | 07:20 |
+| Every mutant caught (65 of 65) | 07:26 |
 | End | TIME_END |
 
 ## Pre-port check
@@ -187,9 +187,17 @@ twelve level objects, up to six door records sorted by object, the name index, n
 records, navigation edges with at most four per door, wall-grid cells, the net handle map, the packet table); every
 function called directly in turn on both sides from the same start. Mocks log every call (objects by region and
 offset, floats by bits) and answer from a generator restarted at the same seed. Compared: the result, every byte of
-the world (NaN-equal per float word), the ordered call log.
+the world (a float word whose two NaNs differ only in the sign counts as equal), the ordered call log.
 
-Results: RESULTS_DT
+Results (Observed, 2026-12-15): 0 differences in 100,000 cases for each of the seeds 1 to 10 (about 1,540 calls of
+each function per seed; 2 s per 100,000 cases). Mutants (`--mutate all`, 65,000 cases each, 1,000 calls of the mutated function): **65 of 65
+caught**. The weakest: door_in_use_range 1 difference in 1,000 calls (the mutant moves the range from 36 to 30
+squared units), lobj_door_is_open 5, ai_goal_evaluate 6, process_goals 9; the others 15 to 1,000.
+
+The first mutant run (20,000 cases) caught 62: `ai_goal_evaluate` (its random goals rarely reached the attack case;
+the generator now gives the evaluated goal every type equally, the running goal half the time and a combat-ready owner
+more often), `goal_remove` (the NaN trap below) and `door_from_lobj` (its mutant crashed the test, because the
+mutated C++ reported doors the Rust's lobj_is_door then read through NULL; the mutant now changes the flag test).
 
 The faulting inputs of the original (above) are not generated: a door flag without its record for the functions that
 read it, a NULL target read during a cutscene (the cutscene mock answers no after a failed lookup), a missing player
@@ -200,11 +208,25 @@ record of a type-7 owner in the AI functions.
 - **alignas(16) on an element type pads it**: the difftest's first form wrapped `door_info` (0x98) and `s3d_navpoint`
   (0x38) in `alignas(16)` byte structs, so the arrays had a stride of 0xa0 / 0x40 and the code read the second record
   at the wrong place. The arrays now carry the alignment, the elements none (static_assert on their sizes).
+- **ints are NaN patterns**: the first NaN-equal compare took any two NaN words as equal, so the `goal_remove` mutant
+  (priority -1 written as -2: 0xffffffff against 0xfffffffe) went unseen. Now only a sign difference of two NaNs is
+  forgiven.
 - **NaN payloads**: `door_update`'s pose blend `closed * e + open * (1 - e)` with NaN poses gave a NaN of the other sign
   in 1 to 4 of 100,000 cases: clang orders the x and y products `(1 - e) * open` and the sums `(open part) + (closed
   part)`, so a different NaN operand comes first. The values are NaN on both sides; the difftest compares float words
   NaN-equal, as the glue's rg_feq does.
 - `PURE` is a macro of the Windows headers: the glue's helper is `GD_PURE`.
+
+## Builds and checks (Observed, 2026-12-15, through the build lock)
+
+- `cargo test --release`: 99 passed (the module's two: the layout numbers, the exact divisions).
+- `--config experimental --compiler clang --arch x64 --rust`: unresolved 0; multiply defined 0; `.addr` written.
+- the same with `--rust-check`: unresolved 0; multiply defined 0; `.addr` written.
+- plain x64 (`--config experimental --compiler clang --arch x64`): unresolved 0; multiply defined 0.
+- `--config fixed` (VC6): FIXED_RESULT.
+- strict sweep of the unit (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only goals_doors --check src/decomp/vc6-matches.txt`,
+  after the windows): 63 match, 4 differ, **0 lost**.
+- The game was not run (brief); the check build's `rust goals_doors:` lines are the lead's to read.
 
 ## The door scenario (Observed by the game agent, 2026-12-15)
 
