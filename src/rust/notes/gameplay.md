@@ -17,14 +17,14 @@ No scenario of this module's own: the round-4 scenario writer's `writer-gameplay
 | Step | Time |
 |---|---|
 | Start (brief read; fast-forward to f1be97c) | 06:34 |
-| End of the pre-port check | 06:44 |
+| End of the pre-port check (not read from a clock; before the next `date`) | before 06:47 |
 | Rename windows committed; strict sweep of both units: 44 match, 0 lost | 06:47 |
 | `--config fixed` (VC6) and plain x64 links: unresolved 0, multiply defined 0 | 06:48, 06:51 |
 | First build of the Rust (cargo, the game library) | 06:56 |
 | Difftest: 0 differences in 100,000 and 300,000 cases | 07:10 |
 | `--mutate all`: 41 of 42 caught (the xp_level_up_gains mutant was equivalent: `3.0f > gain` to `4.0f > gain` still sets 3.0) | 07:13 |
 | `--rust` link (unresolved 0; multiply defined 0) | 07:16 |
-| `--rust-check` link (unresolved 0; multiply defined 0) | about 07:21 |
+| `--rust-check` link (unresolved 0; multiply defined 0) | 07:22 |
 | New xp_level_up_gains mutant (`gain = 3.0f` to `4.0f`): caught (47 differences in 2,381 calls); difftest again 0 in 100,000 | 07:19 |
 | `--rust` relinked with the final glue (2 units compiled; unresolved 0; multiply defined 0) | 07:23 |
 | End | 07:25 |
@@ -107,7 +107,7 @@ Left in C++, each for a reason the brief names:
 
 - Each `rs_gameplay_<name>` export behaves as the 64-bit clang build's `<name>`; calls between the ported functions
   are plain Rust calls, counted (a nested call counts as the C++'s public call would).
-- Calls out of the units go through the shims `rs_gameplay_cb_*` of the glue (127 of them, one per call the C++
+- Calls out of the units go through the shims `rs_gameplay_cb_*` of the glue (about 145 of them, one per call the C++
   bodies make, with the same arguments; a `gr::Mode` argument, a struct passed by value, is read from its global
   inside the shim). sprintf, strcat, strlen and _stricmp are called in the C runtime directly; the units' one
   printf ("Releasing from mark!") is a shim.
@@ -138,11 +138,19 @@ Left in C++, each for a reason the brief names:
 
 ## Check mode
 
+`RUST_GAMEPLAY` changes no C++ behaviour: the windows only rename the definitions, and the C++ bodies are unchanged.
+The one Rust-side difference from the C++ is the skipped `name[-1]` write of cmd_character with an empty argument,
+counted (`C_EV_NAME_UNDERRUN`) and reported on the module's total line ("cmd_character name[-1] writes skipped").
+
+
 6 functions are compared (Rust first, outermost call only), 36 are trace-only:
 - **compared:** `xp_for_level`, `xp_level_reached`, `xp_level_skill_cap`, `xp_max_level` (pure: by result);
   `xp_level_up_gains` (snapshot: its five out-values, and the rand state for the two frand draws);
   `gameplay_update_cursor` (snapshot: `cursor_type`, the only thing it writes; its callees interface_mouse_over_panel,
-  interface_get_screen and hover_tint_active are hit tests and reads, Inferred from their source). The hottest:
+  interface_get_screen and hover_tint_active are hit tests and reads: Observed in their source, 2026-12-15, every
+  `*_mouse_in_panel` of interface_mouse_over_panel's switch (screens 1-22: `return true` or point_in_rect on a button),
+  tutorial_is_active / tutorial_mouse_in_panel (`tutorial_current != 0`) and hud_mouse_in_panel (a loop of tests over
+  hud_buttons); hover_tint_active reads two pointers, interface_get_screen one int). The hottest:
   `gameplay_update_cursor` once per frame (343,922 calls over the reach runs), with a 4-byte snapshot: no sampling.
 - **trace-only:** the 9 console commands (process_command consumes the console's arguments; the joins add members),
   the level and state functions (the level load and unload, the object and party lists, the AI, the camera, the
@@ -223,7 +231,7 @@ over the party and the other list (handles that map to no character for the func
 progressions, multiplayer records, up to 12 level objects with door flags and layer bytes, up to 6 vis sets named
 `$layer01`, `$LAYER02`, ..., `other`, level names `masad` / `MASAD` / `worldmap1` / ..., random game_flags (single,
 multi, both, none; solo mode, conversation, escape cutscene, party dead), console globals, loading-bar indexes, the
-xp table, the camera. ~150 mocks log every call into other code with its arguments (strings by content, out-pointers
+xp table, the camera. About 160 mocks log every call into other code with its arguments (strings by content, out-pointers
 to locals not at all) and return the next value of a per-case stream; the C++ that stays in the units
 (level_load, level_script_read_town_characters) runs for real on both sides over the mocks (TextFile, File, the
 level loaders). Compared per case: the return value, the ordered call log, the arena and 74 globals.
@@ -254,8 +262,11 @@ test; the Rust's `wrapping_add` and sign extension are as the assembly); `xp_for
 
 ## Open
 
+- The six check-mode wrappers (and the trace-only ones) have never run: there is no `--check-glue` mode in this
+  difftest and no game run here. Their first run is the lead's `--rust-check` scenarios (Unknown until then).
+
 - `cmd_character` crashes every build on any argument that names a character (Player::create with a NULL name,
   found by the writer's scenario); Unknown whether the original does (Inferred: the same strcpy). Not a port issue;
   not in game-bugs.md (not confirmed in the original).
-- The `name[-1]` write (empty argument) is skipped in the Rust and counted (`C_EV_NAME_UNDERRUN`); the report does not
-  print event slots, so it is visible only in the counters (`rs_gameplay_counters[42]`).
+- The `name[-1]` write (empty argument) is skipped in the Rust and counted (`C_EV_NAME_UNDERRUN`, printed on the
+  report's total line when nonzero).
