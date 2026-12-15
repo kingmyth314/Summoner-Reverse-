@@ -52,7 +52,7 @@ const MUTANTS = [
   ["status_effect_modifier", "return level * 10.0f;", "return level * 11.0f;"],
   ["spell_get_duration_ms", "return 20000;", "return 20001;"],
   ["status_effect_duration", "return 5000;", "return 5001;"],
-  ["spell_prepare_cast", "p.ftarget[0] = level * power * 0.05f;", "p.ftarget[0] = level * power * 0.06f;"],
+  ["spell_prepare_cast", "p.mode = 3;", "p.mode = 2;"],
   ["spell_compute_resist", "hit = 0.3f;", "hit = 0.31f;"],
   ["spell_cast_launch_effects", "fx_find_spawn_point(&spawn, t, 4.5f);", "fx_find_spawn_point(&spawn, t, 4.4f);"],
   ["spell_effect_pool_full", "return true;", "return false;"],

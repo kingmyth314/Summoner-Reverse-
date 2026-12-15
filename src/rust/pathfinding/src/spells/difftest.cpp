@@ -80,6 +80,16 @@ static unsigned answer(unsigned salt)
     h ^= h >> 29;
     return (unsigned)h;
 }
+// A pure answer (no call counter): the mocks the check-mode functions call answer this way, so the --check-glue run's
+// two sides (the Rust, then the C++ after the snapshot's restore) see the same world.
+static unsigned pure(unsigned salt, long a, long b = 0)
+{
+    uint64_t h = case_seed ^ ((uint64_t)salt << 40) ^ ((uint64_t)(uint32_t)a << 20) ^ (uint64_t)(uint32_t)b * 0x9e3779b97f4a7c15ull;
+    h ^= h >> 31;
+    h *= 0xbf58476d1ce4e5b9ull;
+    h ^= h >> 29;
+    return (unsigned)h;
+}
 static float answer_f(unsigned salt, float lo, float hi) { return lo + (hi - lo) * (float)(answer(salt) & 0xffffff) / 16777216.0f; }
 
 // ---- the fake world ----
@@ -183,39 +193,39 @@ static void fill_m(matrix *m, unsigned salt)
 // ---- the mocks: every game function the unit (and the glue's shims) call; each logs and answers ----
 bool Character::is_enemy(Character *c)
 {
-    unsigned a = answer(1);
+    unsigned a = pure(1, char_index(this), char_index(c));
     logf("is_enemy(%d,%d)=%u ", char_index(this), char_index(c), a & 1);
     return (a & 3) != 0;
 }
 float Character::get_skill(int skill)
 {
     static const float vals[] = { 0.0f, 0.1f, 0.33f, 0.75f, 1.0f, 1.7f, 2.5f, 0.15000001f };
-    float v = vals[answer(2) % 8];
+    float v = vals[pure(2, char_index(this), skill) % 8];
     logf("get_skill(%d,%d) ", char_index(this), skill);
     return v;
 }
 int Character::get_max_stat(int stat)
 {
-    int v = (int)(answer(3) % 300);
+    int v = (int)(pure(3, char_index(this), stat) % 300);
     logf("get_max_stat(%d,%d)=%d ", char_index(this), stat, v);
     return v;
 }
 float Character::get_resistance(int kind)
 {
     static const float vals[] = { 0.0f, 0.25f, 0.5f, 0.35000002f, 1.0f, -0.5f, 0.1f, 0.99f, 0.30000001f, 0.0099999998f };
-    float v = vals[answer(4) % 10];
+    float v = vals[pure(4, char_index(this), kind) % 10];
     logf("get_resistance(%d,%d) ", char_index(this), kind);
     return v;
 }
 bool Character::has_status(int status)
 {
-    bool v = answer(5) % 5 == 0;
+    bool v = pure(5, char_index(this), status) % 5 == 0;
     logf("has_status(%d,%d)=%d ", char_index(this), status, v);
     return v;
 }
 int Character::get_team()
 {
-    int v = (int)(answer(6) % 3);
+    int v = (int)(pure(6, char_index(this)) % 3);
     logf("get_team(%d)=%d ", char_index(this), v);
     return v;
 }
@@ -317,7 +327,7 @@ void camera::set_sequence_transform(vector3 *origin, matrix3 *orient)
 float distance(const vector3 *a, const vector3 *b)
 {
     float v = (float)sqrt((double)(a->x - b->x) * (a->x - b->x) + (double)(a->z - b->z) * (a->z - b->z));
-    if (answer(80) % 8 == 0)
+    if (pure(80, ptr_id(a), ptr_id(b)) % 8 == 0)
         v = 5.003f;
     logf("distance(%ld,%ld) ", ptr_id(a), ptr_id(b));
     return v;
@@ -496,7 +506,7 @@ int game_play_sound(int handle, float volume, float pan, int unused, int group)
 void hud_dead_clear_popups() { logf("hud_clear "); }
 int party_count_active()
 {
-    int v = (int)(answer(160) % 7);
+    int v = (int)(pure(160, 0) % 7);
     logf("party_count=%d ", v);
     return v;
 }
@@ -932,9 +942,9 @@ static long long call(int f, bool rust, const args &x)
     case 6: return ptr_id(SIDE(spell_get_cast_effect, x.spell));
     case 7: return ptr_id(SIDE(spell_get_effect_1c, x.spell));
     case 8: { const char *p = SIDE(spell_get_hit_effect, x.spell); return p == spell_default_hit_effect ? -7 : ptr_id(p); }
-    case 9: return SIDE(damage_type_to_status, x.a);
+    case 9: return SIDE(damage_type_to_status, x.spell);
     case 10: return fres(SIDE(status_effect_modifier, x.status, x.level));
-    case 11: return SIDE(spell_get_duration_ms, x.a, x.level);
+    case 11: return SIDE(spell_get_duration_ms, x.spell, x.level);
     case 12: return SIDE(status_effect_duration, x.status);
     case 13: {
         spell_cast_params p;
@@ -1003,7 +1013,9 @@ int main(int argc, char **argv)
     const bool trace = getenv("SP_DIFFTEST_TRACE") != NULL;   // names each case on stderr before it runs (a crash)
     for (long n = 0; n < cases; n++) {
         random_world();
-        int f = rnd_in(RS_SPELLS_COUNT);
+        int f = rnd_in(RS_SPELLS_COUNT + 8);
+        if (f >= RS_SPELLS_COUNT)
+            f = f & 1 ? 13 : 15;   // spell_prepare_cast and spell_cast_launch_effects get three times the cases
         args x;
         memset(&x, 0, sizeof x);
         x.spell = pick_spell(f);

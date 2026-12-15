@@ -1530,6 +1530,9 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
         o_->spell_effect = spell_effect_add((spell_effect *)&(req)->params); \
     } while (0)
 
+#ifdef RUST_SPELLS
+#define spell_cast_launch_effects cpp_spell_cast_launch_effects
+#endif
 // 0x47d420  Confidence: likely (two switches: bytes 0x47deec for spells 3..0x67 into the dwords 0x47dec8,
 // bytes 0x47df68 for 0..0x4c into 0x47df54). The effects of a prepared cast (spell_cast_execute's host
 // branch, the self-casts of combat.cpp and the triggered abilities, the multiplayer spell packets): the
@@ -1538,9 +1541,6 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
 // effect object (spell_apply_hit_effects) and handles summons. A weapon / armour triggered missile hits
 // at once; its matrix copy of the target's orientation is computed and never used (the hit passes the
 // target's own orientation). The creature effects of 0x4f and 0x64 use spell 0x1c's effect, and spell
-#ifdef RUST_SPELLS
-#define spell_cast_launch_effects cpp_spell_cast_launch_effects
-#endif
 // 0x0c / 0x65 / 0x67 read the target's position without a NULL test (D5509).
 void spell_cast_launch_effects(spell_cast_request *req)
 {
