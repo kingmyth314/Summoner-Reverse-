@@ -1,0 +1,131 @@
+---
+title: The full Rust port (plan)
+parent: Projects
+nav_order: 6.1
+---
+
+# The full Rust port: plan (draft, 2026-12-15)
+
+**Summary:** on 2026-12-15 the owner asked for the whole game to be planned in Rust, after three parallel rounds had
+moved 26 modules. This page is that plan, drafted with the advisor. Nothing on it has started, and every rate and size
+on it is **Inferred** unless tagged otherwise. In short:
+- about a quarter of the game and engine's lines sit in units that are fully or partly in Rust;
+- the rest is mostly code that the project's checks cannot yet see: the interface, the level scripts, the renderer,
+  the files. Building those checks is the first workstream, before porting those areas;
+- the C++ decompilation can never be deleted. It is the byte-matched reference and builds the shipped and fixed
+  exes. A finished port means two trees: the C++ reference and a Rust game;
+- the order is: port behind the C ABI with the C++ beside it (as now), make the Rust build the player build, retire
+  each module's C++ from that build once it passes a stated bar, then clean up the Rust;
+- the remaining porting is about nine to ten more rounds of round 3's size, plus the check-building and the switch. No date.
+
+The earlier assessment ([A Rust port?](rust-port.md)) recommended on 2026-12-12 not to start a full rewrite. That
+stands as written there, with an update that points here.
+
+## Where the port stands (Observed, 2026-12-15)
+
+- **Functions:** about 930 functions run in Rust: 221 in the pilot, the second module and round 1, 151 in round 2,
+  559 in round 3 (the coverage ledgers, `src/rust/notes/coverage.md`). The decompilation has 7,725 functions written.
+- **Units:** 29 of the 259 game and engine source files carry a Rust define, 41,734 of 182,392 lines. That counts
+  whole files and overstates the share. Some files are only partly ported: `pathfinding.cpp` has 24 functions in Rust.
+- **Evidence:** 462 of round 3's 559 functions ran in Rust in a scenario with an identical trace (class (a)). The
+  other 97 rest on a difftest and a caught mutant only (class (b)). Rounds 1 and 2 have their own ledgers.
+
+## What is left, by area (approximate, 2026-12-15)
+
+Whole-file line counts of the 230 files without a Rust define. Files were sorted by name and then hand-corrected.
+All of them are compiled into the 64-bit player build (Observed in its link map, including the old renderers, the
+script editor and the multiplayer units).
+
+| Area | Lines | Seen by today's checks? | Note |
+|---|---|---|---|
+| Interface: the `new_*` screens, HUD, inventory, dialogue boxes, listbox, window | about 33,000 | barely: the trace hashes game state, not screens | |
+| Gameplay not yet ported: character info, spells, avoidance, doors, gameplay, cutscenes, effects, the late bosses | about 28,000 | yes, mostly | round 4 takes about 19,700 of it |
+| Engine not yet ported: skeleton, character, effects memory, the other vsdk units | about 16,500 | partly | |
+| Rendering above the back ends: scene, level render, `s3d`, lights, bitmaps, fonts | about 17,000 | no | the Vulkan host already replaces the back ends |
+| Level scripts and their machinery (`level_script_*`, `level_scripts*`, `script_internal`) | about 15,000 | partly: flags and positions | 39 level files; the Khosani laboratory's is already in Rust |
+| The in-game script editor and its dialogs | about 6,300 | no | a development tool of the original |
+| Files, parsing, OS, strings, Targa | about 6,300 | at load only | save format must stay bit-exact (hard rule) |
+| The Glide, Direct3D and OpenGL back ends | about 5,900 | no | superseded by Vulkan in the 64-bit build |
+| Multiplayer (net, PXO chat, lobby, menus) | about 8,700 | no | last, by the owner's priority |
+| Sound (DirectSound, streams) | about 3,700 | no | |
+
+Not counted: the modern host and Vulkan renderer (`src/decomp/modern`, about 23,500 lines with the Rust glue) and
+SummonerFix. They are this project's own code, not the original's, and stay C++ unless the owner decides otherwise.
+
+## Workstream 0: checks for the areas the trace cannot see
+
+A module is only as safe as its check. Gameplay has the state trace, check mode and the soak. The areas below have
+nothing equivalent yet, so each needs one before its port starts:
+
+| Area | Check to build | Built on |
+|---|---|---|
+| Level scripts | script state in the trace: game flags, script variables, which triggers fired, the cutscene queue | `StateTrace`; the 48-level soak |
+| Interface | a screen-state hash per frame (current screen, focused widget, list positions, strings drawn), plus captures at fixed frames | agent mode's `capture`; the repeatable runs |
+| Rendering | a draw-call log hash per frame in the Vulkan host, plus image comparison of captures | the Vulkan renderer's milestone comparisons |
+| Files and saves | byte comparison of every save written and every table parsed | the 66 test saves; localize's text dump of round 2 |
+| Sound | a log of sound calls (sample, volume, position) per frame | none yet |
+| Multiplayer | Unknown: the game is single-instance, so two players need two machines or a change to the host | |
+
+Each check is accepted only if it catches a deliberate fault, as the difftests' mutants do.
+
+## The phases
+
+1. **Port behind the C ABI (now).** Each module gets a Rust form under its define, with the C++ beside it
+   (`--rust-check` runs both). Accepted by difftest and mutants, check mode, scenarios and the soak. Areas start only
+   once their check exists. Order: the rest of gameplay and engine (rounds 4 to about 6); level scripts; files and
+   saves; the interface; rendering; sound; multiplayer last.
+2. **The Rust build becomes the player build.** That is the 64-bit `--rust` exe in place of the plain one, at a point
+   the owner picks. Recommended: once all of gameplay and the engine are in, and the soak and the test saves pass as
+   the C++ build does.
+3. **Retire the C++ from the Rust build, module by module.** The bar for a module:
+   - every function class (a), or class (b) with a written reason it cannot run (no caller, multiplayer only);
+   - check mode 0 differences over the full scenario set;
+   - the soak and the test saves as the C++ build;
+   - dual calls against Sum.exe for its float functions;
+   - the owner's yes.
+   Then its glue and `cpp_*` copies go from that build. The C++ stays in `src/decomp` for the shipped, fixed and
+   32-bit builds.
+4. **Rust owns the frame.** The main loop and entry point move to Rust; the remaining C++ (host, Vulkan) is called
+   from Rust.
+5. **Idiomatic cleanup.** Real types for the handles, ownership instead of the pools, fewer globals. Each is a
+   redesign checked only by behaviour, so it comes after phase 3 for its module, never before.
+
+## Risks (Inferred)
+
+- **Two trees for good.** After phase 3, a decompilation fix or a `FIXED_BUILD` fix must be made in C++ and in Rust.
+  The 308 compiled functions that still do not byte-match are where decompilation errors still hide. Round 3's
+  D27201-D27203 were found exactly there, by reading against the original.
+- **Memory layout.** Three trace differences are unexplained (round 4 plan, "What round 3 taught"). Every move of
+  data into Rust makes layout effects more likely.
+- **Unknown fields.** 317 header lines in 65 headers still name an `_unk` field (Observed by grep, 2026-12-15).
+  Phase 5 cannot redesign a structure that is not understood.
+- **Class (b) debt.** Every round leaves functions that never ran in Rust in the game (97 in round 3). Phase 3 forces
+  them to be paid.
+- **Unsafe Rust.** Phases 1 to 4 are transliteration, so most of the Rust is `unsafe`, as large as the C++ and no
+  safer. The safety gain comes only with phase 5.
+
+## Rate (Inferred, no date)
+
+Round 3 moved about 13,600 code lines in about 2.5 hours from launch to verified, with 15 agents, and half the porting
+time was lost to the build lock. The code left is about 140,700 whole-file lines; leaving out the script
+editor, the old back ends and multiplayer, about 120,000. That is about nine to ten rounds of round 3's size if every area went as fast as
+gameplay did. It will not: the interface, rendering and sound need their checks first (workstream 0), and they are
+harder to drive with scenarios. The pace is set by the owner's go for each round and by game time, not by the agents.
+
+## Owner decisions (each with a recommended default)
+
+| Decision | Recommended |
+|---|---|
+| Faithful port or a new engine? | faithful: verified against the original's behaviour, as every round so far |
+| Port the script editor? | no: drop it from the Rust build (it is a development tool; the owner may want it kept) |
+| Port the Glide, Direct3D and OpenGL back ends? | no: Vulkan only in the Rust build |
+| Multiplayer | last, as already decided; possibly never in Rust |
+| When the Rust build becomes the player build | when gameplay and engine are in and pass the soak and the test saves |
+| When to retire a module's C++ from the Rust build | at the bar in phase 3, one module at a time |
+| The modern host and Vulkan renderer in Rust? | not part of this plan; decide after phase 4 |
+| How to treat fixes made twice after phase 3 | each fix lands in both trees in the same commit, checked by `--rust-check` while the C++ is still linked |
+
+## Next
+
+Round 4 is drafted in `src/rust/notes/round4-plan.md` and waits for the owner's go. Its first steps are the lock and
+worktree fixes and a reach survey. The first workstream-0 check, script state in the trace, can run beside it.

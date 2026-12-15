@@ -39,6 +39,8 @@ differences in about 586 million compared calls. The reading against the origina
 D27201-D27203; two of them change the 64-bit game. 26 modules are in Rust
 ([Parallel round 3](#parallel-round-3-2026-12-14)).
 
+**Update 2026-12-15:** the owner asked for the whole port to be planned. The plan is on [The full Rust port](rust-full-port.md), and round 4 is drafted in `src/rust/notes/round4-plan.md` (not launched).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -112,6 +114,8 @@ target, to link with llvm-mingw's objects); that is a download, so it is the own
 
 *2026-12-12:* the owner installed it (rustup, stable 1.100.1, default toolchain `stable-x86_64-pc-windows-gnullvm`,
 which links with llvm-mingw's clang); the pilot uses that target, not `-gnu` (see [Pilot](#pilot-2026-12-12)).
+
+*2026-12-15:* the pilot and three rounds have run (26 modules). The owner now wants the full port planned; this recommendation is kept as written, and the plan is on [The full Rust port](rust-full-port.md).
 
 ## Pilot (2026-12-12)
 
