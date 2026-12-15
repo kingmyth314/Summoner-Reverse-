@@ -1734,7 +1734,8 @@ mod tests {
     fn key_conversions() {
         assert_eq!(scaled(1.0, 16383.0) as i16, 16383);
         assert_eq!(scaled(-0.5, 2.54) as i8, -1);
-        assert_eq!(scaled(100.0, 2.54) as i8, -2); // 254 truncated to a byte
+        // 2.54f widened is 2.5399999618..., so 100 * 2.54f is 253.99999..., truncated 253, as a byte -3 (not 254 / -2).
+        assert_eq!(scaled(100.0, 2.54) as i8, -3);
         assert_eq!(scaled(f32::NAN, 127.0), i32::MIN);
         assert!(tiny(0.00009) && !tiny(0.0001) && tiny(-0.00005));
     }
