@@ -29,6 +29,9 @@
 #include "vsdk/os/console.h"
 #include "vsdk/os/stringpool.h"
 #include "engine/characterinfo/characterinfo.h"
+#ifdef RUST_SKELETON
+#include "engine/rust/skeleton_rust.h"   // the reference classes of the windows (Rust port round 4)
+#endif
 
 #define CHARACTER_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\ca\\character.cpp"
 
@@ -117,6 +120,10 @@ ca_vertex_weights::~ca_vertex_weights()
 {
 }
 
+#ifdef RUST_SKELETON
+#define ca_vertex_weights ca_vertex_weights_sk_cpp
+#define add cpp_add
+#endif
 // 0x540910  Confidence: exact. Full: nothing happens.
 void ca_vertex_weights::add(ubyte bone, ubyte weight)
 {
@@ -128,7 +135,15 @@ void ca_vertex_weights::add(ubyte bone, ubyte weight)
         }
     }
 }
+#ifdef RUST_SKELETON
+#undef ca_vertex_weights
+#undef add
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_vertex_weights ca_vertex_weights_sk_cpp
+#define clear_b cpp_clear_b
+#endif
 // 0x540940  Confidence: exact (thiscall, two stack arguments it does not read, ret 8, no result).
 void ca_vertex_weights::clear_b(int a, int b)
 {
@@ -137,6 +152,10 @@ void ca_vertex_weights::clear_b(int a, int b)
     bones[2] = 0;
     bones[3] = 0;
 }
+#ifdef RUST_SKELETON
+#undef ca_vertex_weights
+#undef clear_b
+#endif
 
 // ---- ca_character -------------------------------------------------------------------------------------
 
@@ -207,6 +226,10 @@ found:
     return i;
 }
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define free_skeletons cpp_free_skeletons
+#endif
 // 0x540b80  Confidence: exact (the count store is duplicated into both paths by the compiler).
 void ca_character::free_skeletons()
 {
@@ -216,7 +239,15 @@ void ca_character::free_skeletons()
     }
     num_anims = 0;
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef free_skeletons
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define free_skeleton cpp_free_skeleton
+#endif
 // 0x540bd0  Confidence: exact (num_anims-- or num_anims = index: both store index here).
 void ca_character::free_skeleton(int index)
 {
@@ -226,7 +257,15 @@ void ca_character::free_skeleton(int index)
     if (index == num_anims - 1)
         num_anims--;
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef free_skeleton
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define lock_skeleton_count cpp_lock_skeleton_count
+#endif
 // 0x540c10  Confidence: exact
 void ca_character::lock_skeleton_count()
 {
@@ -235,7 +274,15 @@ void ca_character::lock_skeleton_count()
         saved_num_anims = num_anims;
     }
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef lock_skeleton_count
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define unlock_skeleton_count cpp_unlock_skeleton_count
+#endif
 // 0x540c30  Confidence: exact. Frees the skeletons added since lock_skeleton_count.
 void ca_character::unlock_skeleton_count()
 {
@@ -249,7 +296,15 @@ void ca_character::unlock_skeleton_count()
         flags &= ~CA_SKELETONS_LOCKED;
     }
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef unlock_skeleton_count
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define add_skeleton_trigger cpp_add_skeleton_trigger
+#endif
 // 0x540c80  Confidence: exact. First free of the five trigger slots; nothing when all are used.
 void ca_character::add_skeleton_trigger(int anim, const char *name, float frame)
 {
@@ -267,7 +322,15 @@ void ca_character::add_skeleton_trigger(int anim, const char *name, float frame)
     float frames = secs * 30.0f;
     s->triggers[i].time = (int)(frames * 160.0f);
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef add_skeleton_trigger
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define ensure_skeleton_trigger cpp_ensure_skeleton_trigger
+#endif
 // 0x540cf0  Confidence: exact. No reference found.
 void ca_character::ensure_skeleton_trigger(int anim, const char *name, float frame)
 {
@@ -281,7 +344,15 @@ void ca_character::ensure_skeleton_trigger(int anim, const char *name, float fra
     if (i == CA_NUM_TRIGGERS)
         add_skeleton_trigger(anim, name, frame);
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef ensure_skeleton_trigger
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define set_skeleton_trigger_time cpp_set_skeleton_trigger_time
+#endif
 // 0x540d70  Confidence: exact. No reference found. Game bug (in the binary, kept): the time is set on
 // every named slot whose name DIFFERS from name (`test eax, eax / je` skips the equal ones at 0x540dbe),
 // not on the slots of that name; the earlier source had `== 0` (D6800).
@@ -297,7 +368,15 @@ void ca_character::set_skeleton_trigger_time(int anim, const char *name, float f
         }
     }
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef set_skeleton_trigger_time
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define load_shadow cpp_load_shadow
+#endif
 // 0x540df0  Confidence: exact (VC6 byte match, match23; was likely; the printf of the two shadow messages: if / else or a ternary).
 // Loads the mesh name.vim into the slot and, unless the char_info of this character has flag 1, the
 // shadow mesh name_shadow.vim.
@@ -322,7 +401,15 @@ bool ca_character::load_shadow(const char *name, ca_mesh *m)
     flags |= CA_MESH_LOADED;
     return true;
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef load_shadow
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define find_state_skeleton cpp_find_state_skeleton
+#endif
 // 0x540ed0  Confidence: exact (is_state compared with 1: `== true`).
 int ca_character::find_state_skeleton(const char *name)
 {
@@ -332,7 +419,15 @@ int ca_character::find_state_skeleton(const char *name)
     }
     return -1;
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef find_state_skeleton
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define find_action_skeleton cpp_find_action_skeleton
+#endif
 // 0x540f20  Confidence: exact
 int ca_character::find_action_skeleton(const char *name)
 {
@@ -342,7 +437,15 @@ int ca_character::find_action_skeleton(const char *name)
     }
     return -1;
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef find_action_skeleton
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define find_mesh_tag cpp_find_mesh_tag
+#endif
 // 0x540f70  Confidence: exact. The bones of the current mesh by name, then its named extra bones
 // (numbered after the bones).
 int ca_character::find_mesh_tag(const char *name)
@@ -359,7 +462,15 @@ int ca_character::find_mesh_tag(const char *name)
     }
     return -1;
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef find_mesh_tag
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define report_memory cpp_report_memory
+#endif
 // 0x541020  Confidence: exact (D21200: the two key counts through pointer locals). The sizes are the report's own: 0xa0 per bone,
 // 0x38 per extra bone plus its name, per skeleton 0xd4 (object and pointer), 64 per position key, 36 per
 // rotation key, 45 per bone (track and weight byte) for every non-NULL slot of the 100.
@@ -403,7 +514,15 @@ int ca_character::report_memory()
     mem_report_unindent();
     return total;
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef report_memory
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define reload_mesh cpp_reload_mesh
+#endif
 // 0x541160  Confidence: exact (the pool read before the vim store, D6800). Switches to LOD lod (0 or 1)
 // when it has a slot and the character has a model pool: the pool is emptied and the new mesh loaded
 // into it with the old mesh's texture handles.
@@ -426,13 +545,29 @@ void ca_character::reload_mesh(int lod)
         vim_restore_bitmaps(lods[lod]->shadow);
     set_current_mempool(NULL);
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef reload_mesh
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define replace_texture cpp_replace_texture
+#endif
 // 0x541240  Confidence: exact
 void ca_character::replace_texture(int index, const char *file)
 {
     bm_replace_file(mesh->vim->textures[index], file, -1);
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef replace_texture
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_character ca_character_sk_cpp
+#define get_lod_index cpp_get_lod_index
+#endif
 // 0x541270  Confidence: exact
 int ca_character::get_lod_index()
 {
@@ -442,9 +577,16 @@ int ca_character::get_lod_index()
     }
     return -1;
 }
+#ifdef RUST_SKELETON
+#undef ca_character
+#undef get_lod_index
+#endif
 
 // ---- the character table --------------------------------------------------------------------------
 
+#ifdef RUST_SKELETON
+#define ca_init cpp_ca_init
+#endif
 // 0x541290  Confidence: exact (store order of the counters around the compare).
 void ca_init(int pool_size)
 {
@@ -463,7 +605,13 @@ void ca_init(int pool_size)
     for (i = 0; i < CA_MAX_CHARACTERS; i++)
         character_clear(&ca_characters[i]);
 }
+#ifdef RUST_SKELETON
+#undef ca_init
+#endif
 
+#ifdef RUST_SKELETON
+#define character_clear cpp_character_clear
+#endif
 // 0x541300  Confidence: exact (the LOD slots cleared by a loop: their own zero register, D6800).
 void character_clear(ca_character *c)
 {
@@ -475,7 +623,13 @@ void character_clear(ca_character *c)
     c->_unk1f0 = 0;
     c->flags = 0;
 }
+#ifdef RUST_SKELETON
+#undef character_clear
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_close cpp_ca_close
+#endif
 // 0x541330  Confidence: exact
 void ca_close()
 {
@@ -485,7 +639,13 @@ void ca_close()
     }
     ca_string_pool.Release();
 }
+#ifdef RUST_SKELETON
+#undef ca_close
+#endif
 
+#ifdef RUST_SKELETON
+#define character_unload cpp_character_unload
+#endif
 // 0x541360  Confidence: exact. The shadow meshes are not freed.
 void character_unload(ca_character *c)
 {
@@ -510,7 +670,13 @@ void character_unload(ca_character *c)
     c->name[0] = '\0';
     character_clear(c);
 }
+#ifdef RUST_SKELETON
+#undef character_unload
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_find_character cpp_ca_find_character
+#endif
 // 0x541400  Confidence: exact
 ca_character *ca_find_character(const char *name)
 {
@@ -520,7 +686,13 @@ ca_character *ca_find_character(const char *name)
     }
     return NULL;
 }
+#ifdef RUST_SKELETON
+#undef ca_find_character
+#endif
 
+#ifdef RUST_SKELETON
+#define character_load cpp_character_load
+#endif
 // 0x541450  Confidence: exact. unused: never read.
 ca_character *character_load(const char *const *names, int num_names, bool keep_loaded, int unused,
                              Mempool *model_pool, Mempool *char_pool)
@@ -541,7 +713,13 @@ ca_character *character_load(const char *const *names, int num_names, bool keep_
         c->flags |= CA_KEEP_LOADED;
     return c;
 }
+#ifdef RUST_SKELETON
+#undef character_load
+#endif
 
+#ifdef RUST_SKELETON
+#define character_create_base cpp_character_create_base
+#endif
 // 0x541500  Confidence: exact (VC6 byte match, match23; was likely; the LOD loop's register / stack use). Never returns NULL (the table full
 // is a fatal error). Only names[0] is loaded; the other names only get a mesh slot with their file name.
 // Neither the slot allocations nor the number of names are checked (NOTES.md).
@@ -599,7 +777,13 @@ ca_character *character_create_base(const char *const *names, int num_names, Mem
         c->flags |= CA_IN_MEMPOOL;
     return c;
 }
+#ifdef RUST_SKELETON
+#undef character_create_base
+#endif
 
+#ifdef RUST_SKELETON
+#define ca_preload_alloc_slot cpp_ca_preload_alloc_slot
+#endif
 // 0x541700  Confidence: exact
 ca_mesh *ca_preload_alloc_slot()
 {
@@ -611,14 +795,26 @@ ca_mesh *ca_preload_alloc_slot()
     }
     return NULL;
 }
+#ifdef RUST_SKELETON
+#undef ca_preload_alloc_slot
+#endif
 
+#ifdef RUST_SKELETON
+#define character_release cpp_character_release
+#endif
 // 0x541740  Confidence: exact (character_unload has cleared the flags already).
 void character_release(ca_character *c)
 {
     character_unload(c);
     c->flags &= ~CA_LOADED;
 }
+#ifdef RUST_SKELETON
+#undef character_release
+#endif
 
+#ifdef RUST_SKELETON
+#define character_release_all cpp_character_release_all
+#endif
 // 0x541760  Confidence: exact
 void character_release_all()
 {
@@ -627,6 +823,9 @@ void character_release_all()
             character_release(&ca_characters[i]);
     }
 }
+#ifdef RUST_SKELETON
+#undef character_release_all
+#endif
 
 // ---- the preload index ------------------------------------------------------------------------------
 
@@ -658,6 +857,9 @@ void ca_load_preload_index(const char *name)
     }
 }
 
+#ifdef RUST_SKELETON
+#define ca_preload_find cpp_ca_preload_find
+#endif
 // 0x5418f0  Confidence: exact (VC6 byte match, match23; was likely; the entry names addressed through the header at the start of
 // ca_preload_data: the code uses the constant 0x2de20d4).
 int ca_preload_find(const char *name, int *offset, int *size)
@@ -678,6 +880,9 @@ int ca_preload_find(const char *name, int *offset, int *size)
     }
     return 0;
 }
+#ifdef RUST_SKELETON
+#undef ca_preload_find
+#endif
 
 // ---- compiler-generated (0x541960-0x54199b) -----------------------------------------------------------
 // 0x541960  Confidence: exact (generated: ~ca_character_holder, jmp ~ca_character)
