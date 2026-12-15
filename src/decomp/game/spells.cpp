@@ -526,11 +526,19 @@ spell_cast_params spell_prepare_cast(Character *caster, int spell, int target, I
 
     switch (source_type) {
     case 6:
+        // D27461 (round 4, spells, to renumber at merge; 64-bit build only): the binary keeps the chain bonus on
+        // the x87 stack (0x47ac9b..0x47acd1: fild; fmul 0.15; fadd 1; ... fmulp; _ftol), as VC6 does with the float
+        // local; the 64-bit build rounded the local to float before the product that is truncated.
+#ifdef MODERN_BUILD
+        typedef double chain_bonus;
+#else
+        typedef float chain_bonus;
+#endif
         if (spell == SPELL_HEAL) {
-            float bonus = caster->combat.chain_count * 0.15f + 1.0f;
+            chain_bonus bonus = caster->combat.chain_count * 0.15f + 1.0f;
             level = (int)(bonus * (int)(caster->level * 0.33333334f));
         } else {
-            float bonus = caster->combat.chain_count * 0.15f + 1.0f;
+            chain_bonus bonus = caster->combat.chain_count * 0.15f + 1.0f;
             if (spell == SPELL_VITALIZE)
                 level = (int)(bonus * (int)(caster->level * 0.25f));
             else
@@ -1214,7 +1222,10 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
             // a weapon / armour trigger: the hit at once, at the target's centre raised by its root bone
             t->instance->get_bone_transform(&bone_pos, &bone_orient,
                                             t->instance->character->mesh->skin->root_bone);
-            vector3 hit_pos = t->pos + t->centre_offset;
+            // D27460 (round 4, spells, to renumber at merge): assigned, not initialised, so VC6 stores the sum's y
+            // before adding the bone height (rounded twice), as the binary does (0x47cc6e).
+            vector3 hit_pos;
+            hit_pos = t->pos + t->centre_offset;
             hit_pos.y += bone_pos.y;
             matrix hit_orient;
             hit_orient = t->orient;
@@ -1228,6 +1239,14 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
             vector3 start = caster->pos + caster->centre_offset;
             start.y += bone_pos.y;
             vector3 dir = (t->centre_offset + t->pos) - (caster->centre_offset + caster->pos);
+#ifdef MODERN_BUILD
+            // D27462 (round 4, spells, to renumber at merge; 64-bit build only): the binary adds the bone height to
+            // the unrounded y sum (0x47cac8..0x47cadc), and keeps both x sums of dir on the x87 stack (0x47cae0,
+            // 0x47cb00, fsub at 0x47cb20; y and z go through float temporaries); VC6 does the same here. The 64-bit
+            // build's vector3 operators rounded every sum.
+            start.y = caster->pos.y + caster->centre_offset.y + bone_pos.y;
+            dir.x = (t->centre_offset.x + t->pos.x) - (caster->centre_offset.x + caster->pos.x);
+#endif
             dir.normalize_safe();
             vector3 up(0.0f, 1.0f, 0.0f);
             vector3 right = dir.cross(up);
@@ -1470,7 +1489,8 @@ void spell_cast_launch_effects(spell_cast_request *req)
 
             t->instance->get_bone_transform(&bone_pos, &bone_orient,
                                             t->instance->character->mesh->skin->root_bone);
-            vector3 hit_pos = t->pos + t->centre_offset;
+            vector3 hit_pos;                    // D27460: assigned, as in spell_cast_execute (0x47d7c7)
+            hit_pos = t->pos + t->centre_offset;
             hit_pos.y += bone_pos.y;
             m = t->orient;
             h.spell = req->spell;
@@ -1493,6 +1513,12 @@ void spell_cast_launch_effects(spell_cast_request *req)
             vector3 start = req->caster->pos + req->caster->centre_offset;   // D27003: pos first
             start.y += bone_pos.y;
             vector3 dir = (t->pos + t->centre_offset) - (req->caster->pos + req->caster->centre_offset);
+#ifdef MODERN_BUILD
+            // D27462 (64-bit build only): both x sums unrounded (0x47d5c6, 0x47d5e6, fsub at 0x47d600), as in
+            // spell_cast_execute. The start's y is rounded before the bone height here (0x47d5a5), which the
+            // vector3 operators already do.
+            dir.x = (t->pos.x + t->centre_offset.x) - (req->caster->pos.x + req->caster->centre_offset.x);
+#endif
             dir.normalize_safe();
             vector3 up(0.0f, 1.0f, 0.0f);
             vector3 right = dir.cross(up);
@@ -1853,9 +1879,19 @@ bool spell_probe_ground_point(effect_object *fx, int node, vector3 *point)
     ray.exclude_flags = 0;
     lobj_raycast_all(&ray, &hit);
     if (hit.num_hits > 0) {
+#ifdef MODERN_BUILD
+        // D27464 (round 4, spells, to renumber at merge; 64-bit build only): the binary stores the floor height with
+        // `fst` (0x47e442) and subtracts the fx's y from the unrounded value still on the x87 stack (0x47e450); VC6
+        // does the same. The 64-bit build read the stored float back.
+        double floor_y = hit.t * ray.dir.y + point->y - ray._unk18;
+        point->y = floor_y;
+        v.x = v.x - fx->pos.x;
+        v.y = floor_y - fx->pos.y;
+#else
         point->y = hit.t * ray.dir.y + point->y - ray._unk18;
         v.x = v.x - fx->pos.x;
         v.y = point->y - fx->pos.y;
+#endif
         v.z = v.z - fx->pos.z;
         pos = v.rotated(fx->orient);
         fx->instance->get_node_world_transform(node, pos, orient, 0, 0, 1);
@@ -2169,7 +2205,14 @@ void summon_create(Character *caster, vector3 *pos, int layer, int spell, int ex
                 } else {
                     Player *pl = player_from_handle(caster->handle);
                     pl->lent_max_hp = skill_table[i].hp_share * caster->base_max_hp;
+#ifdef MODERN_BUILD
+                    // D27463 (round 4, spells, to renumber at merge; 64-bit build only): the binary subtracts
+                    // the product still on the x87 stack (0x47f0b6 `fst` of lent_max_hp, 0x47f0c2
+                    // `fsub st, st(1)`), not the stored float; VC6 does the same.
+                    caster->base_max_hp -= skill_table[i].hp_share * caster->base_max_hp;
+#else
                     caster->base_max_hp -= pl->lent_max_hp;
+#endif
                     if (caster->get_max_stat(0) < caster->hp)
                         caster->hp = (float)caster->get_max_stat(0);
                 }
