@@ -295,9 +295,17 @@ void fx_level_restart()
 // The hit record that the network game sends for a spell effect: the effect's spell, caster, position /
 // orientation or none, the source type and item of the casting item, then the spell effect record.
 // Expanded at each use (fx_frame, fx_missile_hit); a macro of ours.
+// D27211 (2026-12-15, 64-bit build only, MODERN_BUILD): the spell effect record goes after power, at +0x1c in the
+// 32-bit layout and +0x2c in the 64-bit one; the literal +0x1c wrote it over item and power there (found by round 4's
+// spells porter, the sibling of the spell_cast_launch_effects case in spells.cpp).
+#ifdef MODERN_BUILD
+#define FX_HIT_EFFECT_AT(h) ((ubyte *)&(h).power + sizeof(float))
+#else
+#define FX_HIT_EFFECT_AT(h) ((ubyte *)&(h) + 0x1c)
+#endif
 #define FX_FILL_HIT(h, fx, p, o) do { (h).spell = (fx)->spell; (h).source = (fx)->caster; (h).pos = (p); \
         (h).orient = (o); (h).source_type = (fx)->target ? 5 : 0; (h).item = (ItemType *)(fx)->target; \
-        (h).power = 0.0f; memcpy((ubyte *)&(h) + 0x1c, (fx)->spell_effect, sizeof(::spell_effect)); } while (0)
+        (h).power = 0.0f; memcpy(FX_HIT_EFFECT_AT(h), (fx)->spell_effect, sizeof(::spell_effect)); } while (0)
 
 // 0x48a230  Confidence: likely (the case bodies follow the jump table 0x48b600 (kinds 0-16) and the byte
 // table 0x48b64c (spells 0x1a-0x4e); the compiler merged their common tails, so where a case ends with the
