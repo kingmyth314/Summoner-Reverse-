@@ -1,0 +1,27 @@
+# testsaves/playthrough/pt-26-liangshan-arrival.sav (Liangshan)
+# Targets: lobj_find_textured_record (goals_doors: through levelrender_wave_lobj, the waving level objects, flag
+# 0x20), and whatever else of the round-4 units this level's load, script and rendering run that the visited levels
+# do not (no scenario loaded this save before, 2026-12-15). Kind: no input but camera turns (postkey Left / Right,
+# the player's keys; F12 cycles the camera mode). Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN and SPECULATIVE:
+# which levels have waving objects is Unknown (not read from the level files). The camera turns about half a circle
+# each 180-frame hold, so every waving object near the party is drawn. An equivalence test, not a claim about the game.
+# 2,400 frames = 40 s.
+atframe 300
+info
+party
+postkey Left 180
+atframe 600
+postkey Left 180
+atframe 900
+key F12
+atframe 960
+postkey Right 180
+atframe 1260
+key F12
+atframe 1320
+postkey Right 180
+atframe 1800
+party
+atframe 2400
+info
+party
