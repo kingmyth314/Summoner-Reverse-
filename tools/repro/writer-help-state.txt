@@ -1,0 +1,28 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind)
+# Targets (gameplay): state_help_enter, state_help_frame, help_draw_page, help_controls_window_draw,
+# state_help_key_handler, state_help_leave: game state 5, the old hard-coded help screen. Kind: harness (calli of
+# gameseq_set_state 0x401020 with 5); no player path: nothing in the source enters state 5 (Inferred from a grep,
+# 2026-12-15: only the state table names it; F1 opens screen 22, new_help.cpp). Then real key presses (postkey Right,
+# Left: the page keys; Esc: back to state 4, state_help_return_state). Round-4 writer, 2026-12-15, WRITTEN WITHOUT A
+# RUN. From state 4 the help screen pauses the game (game_pause_count_inc) and state_game_enter / _leave keep the
+# level for state 5 (gameplay.cpp comments). If Esc does not reach the help key handler the run stays in state 5 to
+# its end (the `info` lines show the state); do not add a second set_state(4) then: from 4 that would unload the
+# level. An equivalence test, not a claim about the game. 1,500 frames = 25 s.
+atframe 300
+info
+calli 401020 5
+atframe 420
+info
+postkey Right
+atframe 480
+postkey Left
+atframe 540
+postkey Right
+atframe 660
+postkey Esc
+atframe 780
+info
+party
+atframe 1500
+info
+party

@@ -1,0 +1,37 @@
+# testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory)
+# Targets (goals_doors): door_find_by_name, door_set_open, door_set_closed (and door_toggle_state, door_start_move,
+# door_update again). Kind: developer console commands door_open / door_close / door_toggle ([ConsoleKeys] #ini
+# lines, postkey; the agent's dooropen is goals_doors-doors.txt's); no player
+# path (in the game only these console commands call door_find_by_name; door_set_open's other caller is the level
+# restore, gameplay.cpp). Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. The door names are the s3d named-path
+# names the agent's `doors` printed in an earlier KhosaniLab run (Observed, round-3 logs): door 23 LAB-Rm1-SDoor01
+# = $door03-02-11, door 24 LAB-Rm1-SDoor02 = $door03-02-12, door 38 LAB-Rm2-SDoor05 = $door03-02-20 (lock 1).
+# An unknown name would crash (C40: the uninitialised lobj), so only these. Opening a room door out of turn may change
+# what the lab script does next; that is part of the comparison. An equivalence test, not a claim about the game.
+# 2,400 frames = 40 s.
+#ini ConsoleKeys Numpad1=door_open $door03-02-11
+#ini ConsoleKeys Numpad2=door_close $door03-02-11
+#ini ConsoleKeys Numpad3=door_toggle $door03-02-12
+#ini ConsoleKeys Numpad5=door_open $door03-02-20
+#ini ConsoleKeys Numpad7=door_close $door03-02-20
+atframe 300
+party
+doors 400
+atframe 360
+postkey Numpad1
+atframe 600
+doors 400
+postkey Numpad2
+atframe 840
+postkey Numpad3
+atframe 1080
+postkey Numpad3
+atframe 1320
+postkey Numpad5
+atframe 1560
+doors 400
+postkey Numpad7
+atframe 2300
+doors 400
+atframe 2400
+party

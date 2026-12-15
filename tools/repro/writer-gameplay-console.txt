@@ -1,0 +1,47 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind)
+# Targets (gameplay): cmd_full_party, cmd_dump_sound_usage, cmd_render_3d_obstacles, cmd_Give_all_items, cmd_add_xp,
+# cmd_flece, cmd_rosalind and party_member_join (both already in the party: it returns the member at once);
+# (avoidance) avoid_record_axis_at, through obstacles_debug_render with obstacles_debug_axis_lines poked to 1
+# (sum.symbols: no writer in Sum.exe) while render_3d_obstacles is on. Kind: developer console commands
+# ([ConsoleKeys] #ini lines, postkey) and one poke; no player path. Round-4 writer, 2026-12-15, WRITTEN WITHOUT A
+# RUN. Each toggle is pressed twice, so the flag ends as it began. add_xp 20000 gives the current character levels
+# (character_add_xp, xp_level_up_gains). The joins of a new member and the console summon are in their own files
+# (writer-gameplay-join.txt, writer-spells-summon-console.txt). An equivalence test, not a claim about the game.
+# 2,400 frames = 40 s.
+#ini ConsoleKeys Numpad1=full_party
+#ini ConsoleKeys Numpad2=dump_sound_usage
+#ini ConsoleKeys Numpad3=render_3d_obstacles
+#ini ConsoleKeys Numpad5=Give_all_items
+#ini ConsoleKeys Numpad6=add_xp 20000
+#ini ConsoleKeys Numpad7=flece
+#ini ConsoleKeys Numpad8=rosalind
+atframe 300
+party
+postkey Numpad1
+atframe 330
+postkey Numpad1
+atframe 360
+postkey Numpad2
+atframe 390
+postkey Numpad2
+atframe 420
+postkey Numpad5
+atframe 450
+postkey Numpad5
+atframe 480
+postkey Numpad3
+poke 245ce08 1
+atframe 900
+poke 245ce08 0
+postkey Numpad3
+atframe 960
+postkey Numpad6
+atframe 1080
+party
+postkey Numpad7
+atframe 1140
+postkey Numpad8
+atframe 1500
+party
+atframe 2400
+party

@@ -1,0 +1,26 @@
+# testsaves/playthrough/pt-09-palace-jekhar-joined.sav (the Lenele palace, lpalaceint_v2; Joseph, Flece, Rosalind, Jekhar)
+# Targets (cutscene): cmd_play_cutscene, cmd_stop_cutscene (and again cutscene_play, cutscene_cleanup, the camera
+# track reads). Kind: developer console commands ([ConsoleKeys] #ini lines, postkey); no player path (the console).
+# Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. King-Audience-B is a cutscene of this level and script
+# (cutscene.tbl: LPalaceInt, LPalaceInt_v2; the story played it before this save), replayed in place: whether its
+# actors bind after the story moved on is Unknown. stop_cutscene 2 s later (cutscene_cleanup; it returns at once
+# when no cutscene runs). A second play at 1,200 is left to its end. play_and_load_cutscene is in
+# writer-cutscene-load.txt. An equivalence test, not a claim about the game. 3,000 frames = 50 s.
+#ini ConsoleKeys Numpad1=play_cutscene King-Audience-B
+#ini ConsoleKeys Numpad2=stop_cutscene
+atframe 300
+info
+party
+postkey Numpad1
+atframe 420
+info
+postkey Numpad2
+atframe 600
+info
+atframe 1200
+postkey Numpad1
+atframe 2400
+info
+atframe 3000
+info
+party
