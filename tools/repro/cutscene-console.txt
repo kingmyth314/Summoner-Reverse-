@@ -1,0 +1,19 @@
+# testsaves/04-undead-rider.sav (Rand-ForestNite1), 2026-12-15, for the Rust round-4 cutscene module
+# (src/rust/notes/cutscene.md): the three cutscene functions no earlier scenario reached. The intro cutscene plays on
+# loading (frames 2-723); at frame 300, in the middle of it, the console's stop_cutscene (cmd_stop_cutscene, then
+# cutscene_cleanup) ends it, as Esc would. At frame 1500, in the fight (no cutscene running, so the level change is
+# safe), play_and_load_cutscene Ghost-Escape (cmd_play_and_load_cutscene, cutscene_change_level_for: the level is
+# reloaded with game_flags 0x10 | 0x8), and after the load state_game_enter plays it (cutscene_play_escape, then
+# cutscene_play; none of the three boss branches, since the name is Ghost-Escape). After its last shot bit 0x8 sends
+# the game to state 1 (cutscene_sequence_update). The same command was played by hand on 2026-10-18
+# (docs/sum-exe/game-bugs.md K270). Developer commands, not player input: an equivalence test only. Written by the
+# porter, not run by it (the game agent runs it twice on plain first). 6,000 frames = 100 s.
+#ini ConsoleKeys Numpad1=stop_cutscene
+#ini ConsoleKeys Numpad2=play_and_load_cutscene Ghost-Escape
+atframe 300
+postkey Numpad1
+atframe 900
+party
+atframe 1500
+postkey Numpad2
+atframe 6000
