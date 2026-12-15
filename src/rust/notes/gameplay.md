@@ -22,8 +22,12 @@ No scenario of this module's own: the round-4 scenario writer's `writer-gameplay
 | `--config fixed` (VC6) and plain x64 links: unresolved 0, multiply defined 0 | 06:48, 06:51 |
 | First build of the Rust (cargo, the game library) | 06:56 |
 | Difftest: 0 differences in 100,000 and 300,000 cases | 07:10 |
-| `--rust`, `--rust-check` links; `--mutate all` | RESULTS |
-| End | END |
+| `--mutate all`: 41 of 42 caught (the xp_level_up_gains mutant was equivalent: `3.0f > gain` to `4.0f > gain` still sets 3.0) | 07:13 |
+| `--rust` link (unresolved 0; multiply defined 0) | 07:16 |
+| `--rust-check` link (unresolved 0; multiply defined 0) | about 07:21 |
+| New xp_level_up_gains mutant (`gain = 3.0f` to `4.0f`): caught (47 differences in 2,381 calls); difftest again 0 in 100,000 | 07:19 |
+| `--rust` relinked with the final glue (2 units compiled; unresolved 0; multiply defined 0) | 07:23 |
+| End | 07:25 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -226,7 +230,10 @@ level loaders). Compared per case: the return value, the ordered call log, the a
 Functions nothing defines are generated stubs that log `STUB <name>`; none was reached (Observed).
 
 Results (Observed 2026-12-15): 0 differences in 100,000 cases (seed 1) and 300,000 (seed 7, 11 s; 7,142 calls of each
-function). `--mutate all` (20,000 cases each, about 476 calls of each function): MUTANTS.
+function). `--mutate all` (20,000 cases each, about 476 calls of each function): 42 of 42 caught (the first xp_level_up_gains
+mutant was equivalent and was replaced; the new one: 47 differences in 2,381 calls at 100,000 cases). The thinnest:
+cmd_Give_all_items 28 differences in 476 calls, state_help_key_handler 34, cmd_full_party 37, cmd_dump_sound_usage 56,
+gameplay_update_cursor 62.
 
 Not covered by the difftest: `cmd_character` with an empty name (the C++ reference would write its own stack:
 `name[-1]`); the 16-bit wrap of `++*level` at 32767 (the index -32768 would read far before the table and fault in the

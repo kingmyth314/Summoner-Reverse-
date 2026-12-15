@@ -76,7 +76,7 @@ const MUTANTS = [
   ["xp", "experience_parse_stat_gain", '*random = tf->Accept("D");', '*random = !tf->Accept("D");'],
   ["xp", "xp_for_level", "xp *= 5;", "xp *= 4;"],
   ["xp", "xp_level_reached", "level + 1", "level + 2"],
-  ["xp", "xp_level_up_gains", "if (3.0f > gain)", "if (4.0f > gain)"],
+  ["xp", "xp_level_up_gains", "gain = 3.0f;", "gain = 4.0f;"],
   ["xp", "xp_level_skill_cap", "return 10.0f;", "return 9.0f;"],
   ["xp", "xp_max_level", "? 75 : 50", "? 75 : 51"],
 ];
