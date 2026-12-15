@@ -1,0 +1,58 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b; Joseph alone)
+# Targets: cmd_avoidance (every keyword: status with no argument, circle, rect, prohibit, avoid, an unknown word for
+# the help text, no_remove twice, enable twice, reset) and through "avoidance reset" avoid_clear_segment_flags
+# (avoidance). Kind: developer console command ([ConsoleKeys] #ini lines, postkey); no player path (the console).
+# Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. A golem summoned (agent summon 38: summon_create, its
+# appearance effect adds a circle avoidance area, spells.tbl target radius 2.7) while no_remove is on, so its area
+# stays (avoid_area_remove returns early, avoidance_no_remove); "avoidance reset" at 1,500 drops the nav-wall marks
+# and clears every pool (avoid_reset) with that area still live; the golem's effect later frees a zeroed slot,
+# which avoid_area_remove leaves alone (source comment, 0x4a9df0). avoidance_area_type (circle / rect) is stored and
+# never read. Joseph is nudged afterwards so his path queries run over the rebuilt pools. An equivalence test, not a
+# claim about the game. 2,400 frames = 40 s.
+#ini ConsoleKeys Numpad0=avoidance
+#ini ConsoleKeys Numpad1=avoidance circle
+#ini ConsoleKeys Numpad2=avoidance rect
+#ini ConsoleKeys Numpad3=avoidance prohibit
+#ini ConsoleKeys Numpad5=avoidance avoid
+#ini ConsoleKeys Numpad7=avoidance nosuchword
+#ini ConsoleKeys Numpad8=avoidance no_remove
+#ini ConsoleKeys Numpad9=avoidance enable
+#ini ConsoleKeys NumpadPlus=avoidance reset
+atframe 300
+party
+postkey Numpad0
+atframe 330
+postkey Numpad1
+atframe 360
+postkey Numpad2
+atframe 390
+postkey Numpad3
+atframe 420
+postkey Numpad5
+atframe 450
+postkey Numpad7
+atframe 480
+postkey Numpad0
+atframe 600
+postkey Numpad8
+atframe 660
+summon 38
+atframe 1200
+party
+postkey Numpad8
+atframe 1260
+postkey Numpad9
+atframe 1320
+postkey Numpad9
+atframe 1500
+postkey NumpadPlus
+atframe 1560
+postkey Numpad0
+nudge 4 0
+atframe 1800
+party
+nudge -4 2
+atframe 2100
+party
+atframe 2400
+party

@@ -1,0 +1,49 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; Jekhar, Rosalind, Joseph, Flece)
+# Targets: spell_spawn_hit_fx (spells: Blizzard's hit effect, the only shape-1 avoidance area of a spell), and through
+# its circle obstacle avoid_circle_contains_point, avoid_circle_contains_point_exact (avoid_prim_test /
+# avoid_prim_test_exact on a circle), avoid_poly_points_in_circle (avoid_obstacles_overlap of two circles: the second
+# Blizzard 5 units from the first, and a golem's appearance circle, spells.tbl target radius 2.7) (avoidance).
+# Kind: harness. The scroll is added with callstr of party_inventory_add_by_name (0x46bb00; its fourth argument, sort,
+# is not set by callstr: whatever the register holds, the same in both builds of the same agent code, Inferred), then
+# identify (agent) and useitem NAME@@ (world_use_item_at_point's path: the cast at the user's feet, the way a click
+# on the ground with a Blizzard Scroll does; Observed to work on pt-35, docs/tools.md 2026-11-08). The scroll is the
+# player's path; adding it is not. nudge moves the current character so the others walk past the circles (their
+# path queries test the obstacles). immortal (console toggle, #ini line) because Blizzard is offensive at the
+# party's feet. Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. Unknown: whether the followers' paths touch the
+# circles (they need a query whose segment or point meets one); spells.tbl: Blizzard is +Target location, range 20.
+# An equivalence test, not a claim about the game. 3,000 frames = 50 s.
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+party
+postkey Numpad1
+callstr 46bb00 Blizzard~Scroll 3 -1
+identify Blizzard~Scroll
+atframe 360
+useitem Blizzard Scroll@@
+atframe 480
+party
+nudge 5 0
+atframe 540
+useitem Blizzard Scroll@@
+atframe 600
+summon 38
+atframe 700
+party
+nudge -12 0
+atframe 900
+party
+nudge 12 3
+atframe 1100
+party
+atframe 1500
+useitem Blizzard Scroll@@
+atframe 1620
+nudge 0 -8
+atframe 1800
+party
+nudge 0 10
+atframe 2100
+party
+postkey Numpad1
+atframe 3000
+party

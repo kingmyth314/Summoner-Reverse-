@@ -1,0 +1,34 @@
+# testsaves/playthrough/pt-09-palace-jekhar-joined.sav (the Lenele palace, lpalaceint_v2; Joseph, Flece, Rosalind, Jekhar)
+# Targets (cutscene): cmd_play_cutscene, cmd_stop_cutscene, cmd_play_and_load_cutscene, cutscene_change_level_for,
+# cutscene_play_escape (and again cutscene_play, cutscene_cleanup, the camera track reads). Kind: developer console
+# commands ([ConsoleKeys] #ini lines, postkey); no player path (the console; in the game only these commands set
+# cutscene_pending_name). Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. King-Audience-B is a cutscene of this
+# level and script (cutscene.tbl: LPalaceInt, LPalaceInt_v2), replayed in place and stopped after 2 s (stop_cutscene:
+# cutscene_cleanup). At 1,500, with no cutscene playing (check: state 4, game_flags 0x5fbfd8 bit 0x20 clear, in the
+# `info` / peek lines; AGENTS.md: a level change during a cutscene crashes), play_and_load_cutscene TB-Intro: the
+# change to Sewerboss (game_change_level), GF_ESCAPE_CUTSCENE and bit 8; state_game_enter then runs
+# cutscene_play_escape, which plays TB-Intro (not one of its three escape names, so no boss branch). docs/tools.md:
+# TB-Intro puts Joseph alone in the sewer boss room; bit 8 returns to the main menu after the cutscene, where the run
+# idles to its end (no Esc: Esc on the main menu quits). An equivalence test, not a claim about the game.
+# 4,800 frames = 80 s.
+#ini ConsoleKeys Numpad1=play_cutscene King-Audience-B
+#ini ConsoleKeys Numpad2=stop_cutscene
+#ini ConsoleKeys Numpad3=play_and_load_cutscene TB-Intro
+atframe 300
+info
+party
+postkey Numpad1
+atframe 420
+info
+postkey Numpad2
+atframe 1440
+info
+peek 5fbfd8 4
+atframe 1500
+postkey Numpad3
+atframe 2400
+info
+atframe 3600
+info
+atframe 4800
+info
