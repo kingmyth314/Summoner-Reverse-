@@ -1,0 +1,20 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind)
+# Targets: party_member_join (gameplay) with a new member, through the console's jekhar (cmd_jekhar): Jekhar at
+# level 1 (Player::create, round 3 class (b), player; place_at_party_start, party_sort_by_species); then flece
+# (cmd_flece: a known member, returned at once). Kind: developer console commands ([ConsoleKeys] #ini lines,
+# postkey); party_member_join is the function the story's joins call, here from the console. Round-4 writer,
+# 2026-12-15, WRITTEN WITHOUT A RUN. The agent's `join Jekhar 9` (the same function, level 9) was Observed on pt-08
+# (docs/tools.md, 2026-11-09); the console's level-1 join is not. Split from writer-gameplay-console.txt in case the
+# join crashes. An equivalence test, not a claim about the game. 1,800 frames = 30 s.
+#ini ConsoleKeys Numpad1=jekhar
+#ini ConsoleKeys Numpad2=flece
+atframe 300
+party
+postkey Numpad1
+atframe 600
+party
+postkey Numpad2
+atframe 1200
+party
+atframe 1800
+party

@@ -1,57 +1,56 @@
 # testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b; Joseph alone)
-# Targets: cmd_avoidance (every keyword: status with no argument, circle, rect, prohibit, avoid, an unknown word for
-# the help text, no_remove twice, enable twice, reset) and through "avoidance reset" avoid_clear_segment_flags
-# (avoidance). Kind: developer console command ([ConsoleKeys] #ini lines, postkey); no player path (the console).
-# Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. A golem summoned (agent summon 38: summon_create, its
-# appearance effect adds a circle avoidance area, spells.tbl target radius 2.7) while no_remove is on, so its area
-# stays (avoid_area_remove returns early, avoidance_no_remove); "avoidance reset" at 1,500 drops the nav-wall marks
-# and clears every pool (avoid_reset) with that area still live; the golem's effect later frees a zeroed slot,
-# which avoid_area_remove leaves alone (source comment, 0x4a9df0). avoidance_area_type (circle / rect) is stored and
-# never read. Joseph is nudged afterwards so his path queries run over the rebuilt pools. An equivalence test, not a
-# claim about the game. 2,400 frames = 40 s.
-#ini ConsoleKeys Numpad0=avoidance
-#ini ConsoleKeys Numpad1=avoidance circle
-#ini ConsoleKeys Numpad2=avoidance rect
-#ini ConsoleKeys Numpad3=avoidance prohibit
+# Targets: cmd_avoidance (avoidance), every keyword but reset (writer-avoidance-reset.txt has it): status with no
+# argument, circle, rect, prohibit, avoid, an unknown word (the help text), no_remove twice, enable twice. Kind:
+# developer console command ([ConsoleKeys] #ini lines, postkey); no player path (the console). Round-4 writer,
+# 2026-12-15, WRITTEN WITHOUT A RUN. A golem (agent summon 38: summon_create, whose appearance effect adds a circle
+# avoidance area, spells.tbl target radius 2.7) is raised while no_remove is on, so its area is not removed when it
+# emerges (avoid_area_remove returns early on avoidance_no_remove), and enable is toggled off and on with that
+# area live (avoid_add_primitive returns early while disabled). avoidance_area_type (circle / rect) is stored and
+# never read; "avoid" sets avoidance_prohibit, which nothing reads (grep, 2026-12-15). Joseph is nudged afterwards so
+# his path queries run with the golem's circle still in the pools. An equivalence test, not a claim about the game.
+# 2,400 frames = 40 s.
+#ini ConsoleKeys Numpad1=avoidance
+#ini ConsoleKeys Numpad2=avoidance circle
+#ini ConsoleKeys Numpad3=avoidance rect
+#ini ConsoleKeys Numpad4=avoidance prohibit
 #ini ConsoleKeys Numpad5=avoidance avoid
-#ini ConsoleKeys Numpad7=avoidance nosuchword
-#ini ConsoleKeys Numpad8=avoidance no_remove
-#ini ConsoleKeys Numpad9=avoidance enable
-#ini ConsoleKeys NumpadPlus=avoidance reset
+#ini ConsoleKeys Numpad6=avoidance nosuchword
+#ini ConsoleKeys Numpad7=avoidance no_remove
+#ini ConsoleKeys Numpad8=avoidance enable
 atframe 300
 party
-postkey Numpad0
-atframe 330
 postkey Numpad1
-atframe 360
+atframe 330
 postkey Numpad2
-atframe 390
+atframe 360
 postkey Numpad3
+atframe 390
+postkey Numpad4
 atframe 420
 postkey Numpad5
 atframe 450
-postkey Numpad7
+postkey Numpad6
 atframe 480
-postkey Numpad0
+postkey Numpad1
 atframe 600
-postkey Numpad8
+postkey Numpad7
 atframe 660
 summon 38
 atframe 1200
 party
 postkey Numpad8
 atframe 1260
-postkey Numpad9
-atframe 1320
-postkey Numpad9
-atframe 1500
-postkey NumpadPlus
+nudge 3 0
+atframe 1380
+postkey Numpad8
+atframe 1440
+postkey Numpad7
+postkey Numpad1
 atframe 1560
-postkey Numpad0
 nudge 4 0
 atframe 1800
 party
-nudge -4 2
+nudge -6 2
 atframe 2100
 party
 atframe 2400

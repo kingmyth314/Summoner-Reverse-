@@ -1,0 +1,21 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b; Joseph alone)
+# Targets: cmd_character (gameplay): "character Joseph" deinits the current character and creates the party leader
+# again from the char_infos row of that name (Player::create, round 3 class (b), player; ai.reset, find_ground,
+# update_layer: lobj_get_layer (goals_doors) runs only when the ground is a level object, Unknown here). Kind:
+# developer console command ([ConsoleKeys] #ini line, postkey); no player path (the console). Round-4 writer,
+# 2026-12-15, WRITTEN WITHOUT A RUN. Joseph alone, so the current character is the party leader (cmd_character
+# deinits cur_character and recreates party_leader, which with another member selected would be two different
+# records). "character" without an argument is left out: it writes the byte before its name buffer (source comment).
+# Own file: the command is a developer tool and may crash. An equivalence test, not a claim about the game.
+# 1,500 frames = 25 s.
+#ini ConsoleKeys Numpad1=character Joseph
+atframe 300
+party
+postkey Numpad1
+atframe 600
+party
+nudge 3 0
+atframe 900
+party
+atframe 1500
+party
