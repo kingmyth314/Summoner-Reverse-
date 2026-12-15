@@ -60,6 +60,13 @@
 #include "engine/rendering/levelrender.h"
 #include "levelscripts/level_scripts.h"
 #include "summoner/unnamed_cutscene_0x434900.h"
+// The Rust port, round 4 (src/rust/notes/cutscene.md, 2026-12-15): with RUST_CUTSCENE (tools/link-build.mjs --rust /
+// --rust-check, clang x64 only) a window around each of the 19 ported functions renames its definition to the C++
+// reference cpp_<name> (the cutscene members become members of cutscene_cs_cpp), while the calls in the bodies keep
+// the public names, which modern/rust_cutscene.cpp defines. Nothing changes without RUST_CUTSCENE.
+#ifdef RUST_CUTSCENE
+#include "engine/rust/cutscene_rust.h"
+#endif
 #ifdef FIXED_BUILD
 #include "experimental/experimental.h"
 // [Debug] FixedFrameTime (experimental/repro.cpp, repeatable runs): the cutscene clock is the virtual clock then
@@ -194,6 +201,10 @@ bool cutscene::load_files(cutscene_entry *e)
     return true;
 }
 
+#ifdef RUST_CUTSCENE
+#define bind_actors cpp_bind_actors
+#define cutscene cutscene_cs_cpp
+#endif
 // 0x434e20  Confidence: exact. i ebp-4, ok ebp-8, actor ebp-0xc (this ebp-0x10, then the strcmp temporaries).
 // The effects without a shot: on the named actor, else (no such actor, or no name) in the world.
 bool cutscene::bind_actors(cutscene_entry *e)
@@ -225,7 +236,15 @@ bool cutscene::bind_actors(cutscene_entry *e)
         vfx_preload(e->shot_effects[i]->name, NULL);
     return ok;
 }
+#ifdef RUST_CUTSCENE
+#undef bind_actors
+#undef cutscene
+#endif
 
+#ifdef RUST_CUTSCENE
+#define load_sounds cpp_load_sounds
+#define cutscene cutscene_cs_cpp
+#endif
 // 0x435000  Confidence: exact. cutscene_active_count goes up before any test (cutscene_cleanup takes it
 // down; load_data ignores this result and every earlier failure returns before this call, so it does not
 // leak). While it is nonzero, state_game_frame and ai_frame step the world with cutscene_frametime.
@@ -248,6 +267,10 @@ bool cutscene::load_sounds(cutscene_entry *e)
         minitrack_sounds[i] = -1;
     return true;
 }
+#ifdef RUST_CUTSCENE
+#undef load_sounds
+#undef cutscene
+#endif
 
 // 0x4350b0  Confidence: exact. The eh vector constructor of sequences[] (cutscene_camera_sequence ctor /
 // dtor, 50 x 0x70) is compiler-generated; then the body. i ebp-4. cur_fade_event is not set.
@@ -277,6 +300,10 @@ cutscene::~cutscene()
 {
 }
 
+#ifdef RUST_CUTSCENE
+#define unload cpp_unload
+#define cutscene cutscene_cs_cpp
+#endif
 // 0x4351e0  Confidence: exact. i ebp-4.
 // GAME BUG (live, effect inferred; NOTES.md B4): soundtrack_sound is freed but not reset to -1, and
 // load_sounds sets it only for an entry with a $Soundtrack, so a later cutscene without one (the four
@@ -310,7 +337,15 @@ void cutscene::unload()
     end_time = -1.0f;
     clear_data_path();
 }
+#ifdef RUST_CUTSCENE
+#undef unload
+#undef cutscene
+#endif
 
+#ifdef RUST_CUTSCENE
+#define set_data_path cpp_set_data_path
+#define cutscene cutscene_cs_cpp
+#endif
 // 0x435320  Confidence: exact. p ebp-4, path ebp-0x104 (this ebp-0x108). The clear goes through the
 // object's address (mov ecx, 0x601e68), not this.
 int cutscene::set_data_path(const char *name)
@@ -328,7 +363,15 @@ int cutscene::set_data_path(const char *name)
     path_id = file_add_path(path, ".csc .mvf .vfx");
     return path_id;
 }
+#ifdef RUST_CUTSCENE
+#undef set_data_path
+#undef cutscene
+#endif
 
+#ifdef RUST_CUTSCENE
+#define clear_data_path cpp_clear_data_path
+#define cutscene cutscene_cs_cpp
+#endif
 // 0x4353b0  Confidence: exact.
 void cutscene::clear_data_path()
 {
@@ -337,7 +380,15 @@ void cutscene::clear_data_path()
         path_id = -1;
     }
 }
+#ifdef RUST_CUTSCENE
+#undef clear_data_path
+#undef cutscene
+#endif
 
+#ifdef RUST_CUTSCENE
+#define load_data cpp_load_data
+#define cutscene cutscene_cs_cpp
+#endif
 // 0x4353e0  Confidence: exact. ok ebp-4. Each failure stores false and jumps to its own stub after the
 // final return (0x43548b / 0x43548d / 0x43548f, innermost first), and each stub jumps back to the common
 // tail 0x435460, which the success path reaches by falling through: the tail sits inside the innermost
@@ -379,7 +430,15 @@ bool cutscene::load_data(cutscene_entry *e)
     }
     goto done;
 }
+#ifdef RUST_CUTSCENE
+#undef load_data
+#undef cutscene
+#endif
 
+#ifdef RUST_CUTSCENE
+#define get_fog_distances cpp_get_fog_distances
+#define cutscene cutscene_cs_cpp
+#endif
 // 0x4354a0  Confidence: exact. i ebp-4. The last $Fog key whose shot has been reached.
 // GAME BUG (latent, NOTES.md B5): with no key reached yet (no $Fog line, or the first key's shot is later than
 // the current shot) i is 0 and fogs[-1] is the num_fogs word read as a pointer: NULL (a crash) for an
@@ -395,7 +454,15 @@ void cutscene::get_fog_distances(float *near_out, float *far_out)
     *near_out = data->fogs[i - 1]->near_dist;
     *far_out = data->fogs[i - 1]->far_dist;
 }
+#ifdef RUST_CUTSCENE
+#undef get_fog_distances
+#undef cutscene
+#endif
 
+#ifdef RUST_CUTSCENE
+#define apply_vis_overrides cpp_apply_vis_overrides
+#define cutscene cutscene_cs_cpp
+#endif
 // 0x435520  Confidence: exact. nexti ebp-4, j ebp-8 (unsigned: jae), vs_cur ebp-0xc. The next $VisSet once
 // its shot is the current one.
 void cutscene::apply_vis_overrides()
@@ -417,6 +484,10 @@ void cutscene::apply_vis_overrides()
         vis_index = nexti;
     }
 }
+#ifdef RUST_CUTSCENE
+#undef apply_vis_overrides
+#undef cutscene
+#endif
 
 // 0x4355e0  Confidence: likely (m-1020, D11104: locals renamed for D6101 buckets, short ternary temporaries;
 // left: a one-register shift of the /Od rotation from the $Fog count increment on; the two short temporaries of the length expression: the record's length is
@@ -566,6 +637,9 @@ void cutscene_parse_table()
     tbl.Close();
 }
 
+#ifdef RUST_CUTSCENE
+#define cutscene_parse_visset cpp_cutscene_parse_visset
+#endif
 // 0x435ff0  Confidence: exact. idx ebp-4, ix ebp-8, vs ebp-0xc, buf ebp-0x10c, s ebp-0x110. 0 after one
 // "$VisSet: shot "$vis.." .." line, -1 when there is none (the normal end of the list) or it is bad
 // (17th set, shots not growing, more than 16 names, a name not starting "$vis", pool full).
@@ -606,7 +680,13 @@ int cutscene_parse_visset(cutscene_entry *e, TextFile *tf)
     e->num_vissets++;
     return 0;
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_parse_visset
+#endif
 
+#ifdef RUST_CUTSCENE
+#define cutscene_play cpp_cutscene_play
+#endif
 // 0x4361d0  Confidence: exact. i ebp-4, ch ebp-8. The first entry with the name on this level or on "any",
 // or ANY entry whose level is "Placeholder" whatever its name (none in retail).
 // GAME BUG (latent; docs/sum-exe/cutscenes.md): a failed cutscene_load_data returns here with the input
@@ -674,7 +754,13 @@ void cutscene_play(const char *name)
         }
     }
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_play
+#endif
 
+#ifdef RUST_CUTSCENE
+#define cutscene_start_special_cases cpp_cutscene_start_special_cases
+#endif
 // 0x4365e0  Confidence: exact.
 void cutscene_start_special_cases(const char *name)
 {
@@ -683,7 +769,13 @@ void cutscene_start_special_cases(const char *name)
     else if (_stricmp(name, "Nar-LeneleAct4") == 0)
         Snow_enabled = false;
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_start_special_cases
+#endif
 
+#ifdef RUST_CUTSCENE
+#define cutscene_cleanup cpp_cutscene_cleanup
+#endif
 // 0x436620  Confidence: exact. i ebp-4, ch ebp-8, hash ebp-0xc, next ebp-0x10, cur ebp-0x14. The first saved
 // record with the character's name hash wins.
 void cutscene_cleanup()
@@ -781,14 +873,26 @@ void cutscene_cleanup()
     else
         combat_mode_set(false);
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_cleanup
+#endif
 
+#ifdef RUST_CUTSCENE
+#define cutscene_end_special_cases cpp_cutscene_end_special_cases
+#endif
 // 0x436a60  Confidence: exact.
 void cutscene_end_special_cases(const char *name)
 {
     if (_stricmp(name, "Nar-LeneleAct4") == 0)
         Snow_enabled = true;
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_end_special_cases
+#endif
 
+#ifdef RUST_CUTSCENE
+#define cutscene_sequence_update cpp_cutscene_sequence_update
+#endif
 // 0x436a90  Confidence: exact (the `fst / fmul 1.0 / fst` chain is written as nested assignments to t; the
 // 1.0 is perhaps a time-scale macro). rem ebp-4, t ebp-8; ebp-0x10 / -0xc and -0x18 / -0x14 are the
 // compiler's 64-bit conversion temporaries of the two unsigned operands (G3, see the file comment).
@@ -833,7 +937,13 @@ void cutscene_sequence_update()
         }
     }
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_sequence_update
+#endif
 
+#ifdef RUST_CUTSCENE
+#define cutscene_events_frame cpp_cutscene_events_frame
+#endif
 // 0x436c00  Confidence: exact (the fade time as in cutscene_sequence_update; the switch has case 1 before
 // case 0: the case bodies follow the source order, the compare chain is sorted). Locals: fog_far ebp-4,
 // ix ebp-8, fog_near ebp-0xc, c ebp-0x10, eff ebp-0x14, po ebp-0x18, fade ebp-0x1c, sequence ebp-0x20, now ebp-0x24
@@ -934,12 +1044,24 @@ void cutscene_events_frame()
     the_cutscene.apply_vis_overrides();
     cutscene_script_entries_frame();
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_events_frame
+#endif
 
+#ifdef RUST_CUTSCENE
+#define cutscene_shutdown_stub cpp_cutscene_shutdown_stub
+#endif
 // 0x437120  Confidence: exact. Empty (game_cleanup).
 void cutscene_shutdown_stub()
 {
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_shutdown_stub
+#endif
 
+#ifdef RUST_CUTSCENE
+#define cutscene_play_escape cpp_cutscene_play_escape
+#endif
 // 0x437130  Confidence: exact (the block locals take ebp-4 .. ebp-0x20 in declaration order). The pending
 // console cutscene: the three escape scenes first set the boss stage to 3 and take the rider off its
 // mount. The tiger loop keeps the LAST rider found, the phoenix loop the first.
@@ -1010,7 +1132,13 @@ void cutscene_play_escape()
     cutscene_play(cutscene_pending_name);
     cutscene_pending_name = NULL;
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_play_escape
+#endif
 
+#ifdef RUST_CUTSCENE
+#define cutscene_change_level_for cpp_cutscene_change_level_for
+#endif
 // 0x437400  Confidence: exact. i ebp-4.
 void cutscene_change_level_for(const char *name)
 {
@@ -1025,6 +1153,9 @@ void cutscene_change_level_for(const char *name)
         }
     }
 }
+#ifdef RUST_CUTSCENE
+#undef cutscene_change_level_for
+#endif
 
 // Compiler-generated:
 // 0x4374a0 init_ccmd_play_cutscene_thunk (ebp frame, call; static_initializers entry 114). Confidence: exact.
@@ -1069,11 +1200,17 @@ void cmd_play_and_load_cutscene()
 // 0x437630 init_ccmd_stop_cutscene. Confidence: exact.
 console_command ccmd_stop_cutscene("stop_cutscene", "Stop the current cutscene", cmd_stop_cutscene);   // 0x609f20
 
+#ifdef RUST_CUTSCENE
+#define cmd_stop_cutscene cpp_cmd_stop_cutscene
+#endif
 // 0x437650  Confidence: exact.
 void cmd_stop_cutscene()
 {
     cutscene_cleanup();
 }
+#ifdef RUST_CUTSCENE
+#undef cmd_stop_cutscene
+#endif
 
 #ifdef _MSC_VER
 #pragma optimize("", on)
