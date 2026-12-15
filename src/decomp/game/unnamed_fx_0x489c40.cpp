@@ -295,7 +295,7 @@ void fx_level_restart()
 // The hit record that the network game sends for a spell effect: the effect's spell, caster, position /
 // orientation or none, the source type and item of the casting item, then the spell effect record.
 // Expanded at each use (fx_frame, fx_missile_hit); a macro of ours.
-// D27211 (2026-12-15, 64-bit build only, MODERN_BUILD): the spell effect record goes after power, at +0x1c in the
+// D27205 (2026-12-15, 64-bit build only, MODERN_BUILD): the spell effect record goes after power, at +0x1c in the
 // 32-bit layout and +0x2c in the 64-bit one; the literal +0x1c wrote it over item and power there (found by round 4's
 // spells porter, the sibling of the spell_cast_launch_effects case in spells.cpp).
 #ifdef MODERN_BUILD

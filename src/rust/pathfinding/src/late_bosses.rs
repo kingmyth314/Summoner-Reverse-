@@ -7,7 +7,7 @@
 //!   the rock eruption.
 //!
 //! Each `rs_late_bosses_<name>` export behaves as the C++ function `<name>` of the 64-bit player build (clang x64,
-//! `-ffp-eval-method=double -O2`, FIXED_BUILD and EXPERIMENTAL_BUILD defined, MODERN_BUILD's D27401 in
+//! `-ffp-eval-method=double -O2`, FIXED_BUILD and EXPERIMENTAL_BUILD defined, MODERN_BUILD's D27206 in
 //! luminar_boss_load). Float expressions of more than one operation are evaluated in f64 and rounded where the C++
 //! rounds (stores, float locals, arguments, casts, returns); the vector3 operators round each component (they build
 //! a vector3 from floats); vector3::dot and len are inline (f64 sums rounded at the return); vector2::len, distance,
@@ -97,13 +97,13 @@ pub mod maths {
     pub fn quotient(a: f32, b: f32) -> f64 {
         a as f64 / b as f64
     }
-    /// luminar_boss_load (D27401): `(float)(sqrt(z*z + x*x) + 0.02f)`.
+    /// luminar_boss_load (D27206): `(float)(sqrt(z*z + x*x) + 0.02f)`.
     #[inline]
     pub fn pickup_reach(x: f32, z: f32) -> f32 {
         let (x, z) = (x as f64, z as f64);
         (sqrt_f64(z * z + x * x) + 0.02f32 as f64) as f32
     }
-    /// luminar_boss_load (D27401): `(float)((sqrt(|back|^2) + sqrt(|swing|^2)) * 0.5f)`.
+    /// luminar_boss_load (D27206): `(float)((sqrt(|back|^2) + sqrt(|swing|^2)) * 0.5f)`.
     #[inline]
     pub fn melee_reach(b: [f32; 3], s: [f32; 3]) -> f32 {
         ((sqrt_f64(sum3(b[0], b[1], b[2])) + sqrt_f64(sum3(s[0], s[1], s[2]))) * 0.5) as f32
@@ -1353,7 +1353,7 @@ mod game {
         }
     }
 
-    /// 0x4c8dc0. Object type 9; the bite and pickup tags in object space; the reaches (D27401: one rounding each).
+    /// 0x4c8dc0. Object type 9; the bite and pickup tags in object space; the reaches (D27206: one rounding each).
     #[no_mangle]
     pub unsafe extern "C" fn rs_late_bosses_luminar_boss_load(self_: *mut ai_state) {
         count(C_LUM_BOSS_LOAD);
@@ -2815,7 +2815,7 @@ mod tests {
         assert!(find(|g| mul_add(0.0167, 9.8, g) != 0.0167f32 * 9.8f32 + g));
         // the erupt damage
         assert!(find(|f| erupt_damage(f.fract()) != ((f.fract() * 0.6f32 + 0.7f32) * 120.0)));
-        // D27401: one rounding
+        // D27206: one rounding
         assert!(find(|x| pickup_reach(x, 0.75) != (((0.75f32 * 0.75f32 + x * x) as f64).sqrt() as f32 + 0.02f32)));
     }
 

@@ -40,33 +40,33 @@ scenario is the game agent's `tools/repro/spells-console-v3.txt` (on its branch;
      `spell_prepare_cast`: the same operations, scheduled differently (the chain bonus first in the original); the AP
      drain's `ap * level` is an integer product in ours, `fild ap; fimul level` in the original (same value: both are
      small exact integers). `spells_parse_table`: no float difference.
-   - **D27460 (VC6 build; a real error).** `spell_cast_execute` and `spell_cast_launch_effects`, the weapon / armour
+   - **D27207 (VC6 build; a real error).** `spell_cast_execute` and `spell_cast_launch_effects`, the weapon / armour
      triggered missile (source types 3 and 4): the original stores the `t->pos + t->centre_offset` sum's y to a
      temporary (0x47cc6e, 0x47d7c7) and adds the bone height to the stored float, so y is rounded twice. Our VC6
      code kept the sum on the x87 stack (rounded once). Fixed by assigning the sum (`vector3 hit_pos; hit_pos = ...`),
      which VC6 compiles as the binary does (distances 717 -> 425 and 663 -> 519; still not a byte match). The 64-bit
      build rounded twice already, so it is unchanged there.
-   - **D27461-D27464 (64-bit build only, `MODERN_BUILD`; the VC6 code was right).** Each is a value the original keeps
+   - **D27208-D27211 (64-bit build only, `MODERN_BUILD`; the VC6 code was right).** Each is a value the original keeps
      on the x87 stack and the 64-bit build rounded to float first:
-     - D27461 `spell_prepare_cast`, source type 6 (a combat skill's cast): the chain bonus `chain * 0.15f + 1.0f` was a
+     - D27208 `spell_prepare_cast`, source type 6 (a combat skill's cast): the chain bonus `chain * 0.15f + 1.0f` was a
        float local; the binary multiplies it unrounded by `(int)(level * k)` and truncates (0x47ac9b-0x47acd1). Chain
        2 and level 30: the binary's 1.30000001788 x 10 truncates to 13, the 64-bit build's 1.29999995 x 10 to 12
        (Observed in a test, `spells::tests::chain_bonus`).
-     - D27462 the item missile (source type 5): in `spell_cast_execute` the start's y adds the bone height to the
+     - D27209 the item missile (source type 5): in `spell_cast_execute` the start's y adds the bone height to the
        unrounded sum (0x47cac8-0x47cadc), and in both functions dir's x component subtracts two unrounded sums
        (0x47cae0 / 0x47cb00, fsub at 0x47cb20; 0x47d5c6 / 0x47d5e6 / 0x47d600; y and z go through float temporaries).
        `spell_cast_launch_effects` rounds the start's y before the bone height, as the 64-bit build did.
-     - D27463 `summon_create`: `base_max_hp -= lent_max_hp` subtracts the product still on the stack (`fst` at
+     - D27210 `summon_create`: `base_max_hp -= lent_max_hp` subtracts the product still on the stack (`fst` at
        0x47f0b6, `fsub st, st(1)` at 0x47f0c2), not the stored float.
-     - D27464 `spell_probe_ground_point`: the floor height is stored with `fst` (0x47e442) and `v.y` subtracts the fx's
+     - D27211 `spell_probe_ground_point`: the floor height is stored with `fst` (0x47e442) and `v.y` subtracts the fx's
        y from the unrounded value (0x47e450).
-   - **D27465 (64-bit build only; a layout error).** `spell_cast_launch_effects` copied the request's parameters to
+   - **D27212 (64-bit build only; a layout error).** `spell_cast_launch_effects` copied the request's parameters to
      `(char *)&h + 0x1c`, the 32-bit place of spell_hit's bit-field word. In the 64-bit spell_hit the word is at +0x2c
      (two pointers before it, sizeof 0x60), so the copy wrote over `item` and `power` and shifted every hit field.
      Under `MODERN_BUILD` the copy goes after `power` (`SPELL_HIT_PARAMS`). Inferred effect: every direct hit of a
      prepared cast (combat skills' self-casts, triggered abilities, multiplayer packets) was applied with wrong fields
      in the 64-bit game; the round-3 scenarios never call this function (reach: 0 calls).
-   - **D27465 has a sibling outside the unit (Observed in the source, not fixed: not this module's file).** The
+   - **D27212 has a sibling outside the unit (Observed in the source, not fixed: not this module's file).** The
      consumer, `Character::spell_apply_hit_effects`, reads the hit by its named fields (+0x2c in the 64-bit build), so
      the fix agrees with it. But `FX_FILL_HIT` in `game/unnamed_fx_0x489c40.cpp` (line 300, used by `fx_frame` for the
      hits of spell areas, missiles and the other effect objects, five places) copies the spell effect record with
@@ -75,7 +75,7 @@ scenario is the game agent's `tools/repro/spells-console-v3.txt` (on its branch;
      Unknown and should be looked at first: fx_frame's hits run in every fight). The same `SPELL_HIT_PARAMS` form fixes it.
    - Read-only claims of the check mode: `Character::is_enemy`, `get_max_stat`, `has_status`, `get_skill` and
      `get_resistance` write only locals (Observed in living_entity.cpp).
-   - The D numbers are this round's, "round 4, spells, to renumber at merge"; DECISIONS.md is not edited. The strict
+   - The D numbers are this round's, "round 4, spells, to renumber at merge"; DECISIONS.md is not edited. *Renumbered at the merge (2026-12-15): D27460-D27465 are now D27207-D27212, in DECISIONS.md; this page uses the new numbers.* The strict
      sweep of the unit stays 0 lost (32 matched).
    - **Found, not fixed (outside the unit; Inferred, for the lead and the owners of those units):** the original returns
      several float results in st0 unrounded, where every 64-bit function rounds at the return (the float ABI):
@@ -109,16 +109,16 @@ scenario is the game agent's `tools/repro/spells-console-v3.txt` (on its branch;
    - Unbounded indexes copied with raw pointers: `spells[spell]`, `spell_group_skill[spell_get_group(spell)]` (-1 reads
      the word before the table), `skill_table`, `char_infos[ci]`.
 4. **Step 4 (dual calls against the original): request to the lead.** The checker runs our VC6 build against Sum.exe,
-   so it can see D27460 and the VC6 forms of the seven open functions; D27461-D27465 are 64-bit only and invisible to
+   so it can see D27207 and the VC6 forms of the seven open functions; D27208-D27212 are 64-bit only and invisible to
    it. Requested (`[Hybrid] Dual=`, kind in brackets):
    - `spell_target_value` 0x47f2a0 (`f`): saves 18 (Murod), 19 (Pyrul), 09 (Phoenix Rider); reached 534 times in
      round 3's scenarios.
    - `spell_roll_amount` 0x47f4d0 (`f`, draws `rand`): saves 08 (Giant Salamanka), 09, 19.
-   - `spell_cast_execute` 0x47c5d0 (`v`, D27460's caller; hits, effects and sounds in .bss pools): saves 04 (Undead
-     Rider), 09. D27460's branch needs a weapon or armour triggered spell (source types 3 / 4), which none of the
+   - `spell_cast_execute` 0x47c5d0 (`v`, D27207's caller; hits, effects and sounds in .bss pools): saves 04 (Undead
+     Rider), 09. D27207's branch needs a weapon or armour triggered spell (source types 3 / 4), which none of the
      scenarios is known to cast (Unknown).
    - `spell_compute_resist` 0x47c510 (`v`), `spell_prepare_cast` 0x47abe0 (`i`, the result through the caller's
-     stack) and `spell_cast_launch_effects` 0x47d420 (`v`, D27460): no scenario reaches them (0 calls); listed for a run
+     stack) and `spell_cast_launch_effects` 0x47d420 (`v`, D27207): no scenario reaches them (0 calls); listed for a run
      that does.
    - Struck: `summon_create` and `spells_parse_table` (load files: vfx effects, the cutscene of a dragon summon, the
      table), `status_effect_modifier` and the other byte-matching functions (identical to the original by the sweep).
@@ -193,7 +193,7 @@ alone in check mode, and no scenario calls spell_prepare_cast. Its Rust is unver
   rounded float; `-party` is an `xorps` (so -0.0 for no party bonus).
 - `spell_prepare_cast` returns its 0x34-byte struct through the caller's slot (NRVO) and updates the bit-field word in
   place (`and 1; or 0x7e`): the glue's `--rust` wrapper hands the Rust that slot.
-- `spell_hit`'s cast parameters are at +0x2c in the 64-bit build (D27465); `spell_cast_request::item` is a `__ptr32
+- `spell_hit`'s cast parameters are at +0x2c in the 64-bit build (D27212); `spell_cast_request::item` is a `__ptr32
   __uptr` (zero-extended).
 - `spell_compute_resist`: `magic + 0.5f - power * 0.04f` is computed as `(magic + 0.5) + power * -0.04` (exact
   negation, same value).
@@ -212,7 +212,7 @@ alone in check mode, and no scenario calls spell_prepare_cast. Its Rust is unver
 | Mutants (`--mutate all`, 20,000 cases each) | 36 of 36 caught (7 to 479 differences each) |
 | Mutants through the check wrappers (`--check-glue --mutate all`) | the 20 compared functions caught; the 16 trace-only NOT CAUGHT, as expected |
 | Strict sweep of the unit (`VC6_STRICT=1 --only game/spells`) | 32 match, 7 differ, 0 lost (final tree) |
-| Builds (through the lock) | `--rust` and `--rust-check` (rebuilt at 07:39 on the final tree), plain x64, `--config fixed` (VC6): unresolved 0, multiply defined 0 each; the `.addr` written beside both Rust exes. The 32-bit clang build was not built (it also defines `MODERN_BUILD`: D27461-D27464 then keep doubles on the x87, the original's values; D27465's `&power + 4` is +0x1c there, unchanged; Inferred) |
+| Builds (through the lock) | `--rust` and `--rust-check` (rebuilt at 07:39 on the final tree), plain x64, `--config fixed` (VC6): unresolved 0, multiply defined 0 each; the `.addr` written beside both Rust exes. The 32-bit clang build was not built (it also defines `MODERN_BUILD`: D27208-D27211 then keep doubles on the x87, the original's values; D27212's `&power + 4` is +0x1c there, unchanged; Inferred) |
 
 ## The scenario
 
@@ -230,7 +230,7 @@ console key and sends it with `postkey`; it ran, identical twice on plain and on
 - `node tools/rust-spells-difftest.mjs`, `--check-glue`, `--mutate all`.
 - The scenarios that reach the unit, plain against `--rust` and `--rust-check` (reach.md: phoenix-console, khosani-lab,
   small_bosses-murod, lateboss-pyrul, undead-rider, ai_combat-summons, the Giant Salamanka saves ...), and
-  spells-console-v3. **Note:** D27460-D27465 change the 64-bit plain build too (the float fixes and the spell_hit
+  spells-console-v3. **Note:** D27207-D27212 change the 64-bit plain build too (the float fixes and the spell_hit
   offset), so a plain-against-round-3 trace difference in a spell scene can come from them; with them reverted the
   round-3 plain build is the reference.
 - The `rust spells:` report lines (`NOT CALLED`, `differs`) in experimental.log.

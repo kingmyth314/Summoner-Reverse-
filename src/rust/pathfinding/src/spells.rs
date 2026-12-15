@@ -6,7 +6,7 @@
 //!
 //! Each `rs_spells_<name>` export behaves as the C++ function `<name>` of the 64-bit player build (clang x64,
 //! `-ffp-eval-method=double -O2`, FIXED_BUILD and EXPERIMENTAL_BUILD), as read in the clang x64 assembly of the unit
-//! (2026-12-15), with the 64-bit fixes D27461-D27465 of the round's pre-port check:
+//! (2026-12-15), with the 64-bit fixes D27208-D27212 of the round's pre-port check:
 //! - a float expression of more than one operation is evaluated in double and rounded at the store, the argument,
 //!   the cast or the return; an int operand is converted to double (cvtsi2sd; clang's cvtsi2ss where it can prove the
 //!   value exact gives the same); `(int)` of a double is cvttsd2si (`cvtt`, i32::MIN out of range);
@@ -135,7 +135,7 @@ pub mod maths {
     }
 
     /// The level of a combat-skill cast (source type 6): `(int)(bonus * (int)(level * k))`, the bonus
-    /// `chain * 0.15f + 1.0f` kept in double (D27461), k = 0.33333334f, 0.25f or 0.5f.
+    /// `chain * 0.15f + 1.0f` kept in double (D27208), k = 0.33333334f, 0.25f or 0.5f.
     pub fn chain_level(chain: i32, level: i16, k: f32) -> i32 {
         let bonus = chain as f64 * (0.15f32 as f64) + 1.0;
         let base = cvtt(level as f64 * k as f64);
@@ -171,7 +171,7 @@ mod tests {
     }
     #[test]
     fn chain_bonus() {
-        // D27461: chain 2 gives a bonus of 1.30000001788 in double; as a float local it was 1.29999995232,
+        // D27208: chain 2 gives a bonus of 1.30000001788 in double; as a float local it was 1.29999995232,
         // and (int)(1.29999995 * 10) = 12 where the binary's 53-bit value gives 13.
         assert_eq!(chain_level(2, 30, 0.33333334), 13);
         let rounded = (2.0f64 * (0.15f32 as f64) + 1.0) as f32;
@@ -301,7 +301,7 @@ mod game {
         pub rest: [u32; 9],
     }
     const _: () = assert!(core::mem::size_of::<LobjHit>() == 0x2c);
-    /// spell_hit (0x60 in the 64-bit build; the cast parameters at +0x2c, D27465).
+    /// spell_hit (0x60 in the 64-bit build; the cast parameters at +0x2c, D27212).
     #[repr(C)]
     #[derive(Clone, Copy)]
     pub struct Hit {
@@ -1325,7 +1325,7 @@ mod game {
         rs_spells_spell_compute_resist(m, r, spell, caster, t, power, st);
     }
 
-    /// The hit of the request's parameters (h.params is the C++'s `*(params *)((char *)&h.power + 4)`, D27465).
+    /// The hit of the request's parameters (h.params is the C++'s `*(params *)((char *)&h.power + 4)`, D27212).
     unsafe fn hit_from_request(req: *mut u8, pos: *mut V3, orient: *mut M3) -> Hit {
         let mut h = hit_new();
         h.spell = rd(req, RQ_SPELL);
@@ -1411,7 +1411,7 @@ mod game {
                 }
                 if st == 3 || st == 4 {
                     rs_spells_cb_get_bone_transform(t, &mut bone_pos, &mut bone_orient, rs_spells_cb_root_bone(t));
-                    // D27460: the sum's y rounded, then the bone height added.
+                    // D27207: the sum's y rounded, then the bone height added.
                     let mut hit_pos = add(v3(t, CH_POS), v3(t, CH_CENTRE));
                     hit_pos.y += bone_pos.y;
                     let mut h = hit_from_request(req, &mut hit_pos, pm3(t, CH_ORIENT));
@@ -1428,7 +1428,7 @@ mod game {
                     let mut start = add(v3(caster, CH_POS), v3(caster, CH_CENTRE));
                     start.y += bone_pos.y;
                     let mut dir = sub(add(v3(t, CH_POS), v3(t, CH_CENTRE)), add(v3(caster, CH_POS), v3(caster, CH_CENTRE)));
-                    // D27462: the x sums unrounded.
+                    // D27209: the x sums unrounded.
                     let (tp, tc, cp, cc) = (v3(t, CH_POS), v3(t, CH_CENTRE), v3(caster, CH_POS), v3(caster, CH_CENTRE));
                     dir.x = ((tp.x as f64 + tc.x as f64) - (cp.x as f64 + cc.x as f64)) as f32;
                     rs_spells_cb_normalize_safe(&mut dir);
@@ -1726,7 +1726,7 @@ mod game {
         }
     }
 
-    /// 0x47e330, with D27464 (the unrounded floor height for v.y).
+    /// 0x47e330, with D27211 (the unrounded floor height for v.y).
     #[no_mangle]
     pub unsafe extern "C" fn rs_spells_spell_probe_ground_point(fx: Fx, node: i32, point: *mut V3) -> bool {
         count(C_PROBE_GROUND);
@@ -2069,7 +2069,7 @@ mod game {
                         let pl = rs_spells_cb_player_from_handle(handle(caster));
                         let base: f32 = rd(caster, CH_BASE_MAX_HP);
                         wr::<f32>(pl, PL_LENT_MAX_HP, share * base);
-                        // D27463: the unrounded product.
+                        // D27210: the unrounded product.
                         wr::<f32>(caster, CH_BASE_MAX_HP, (base as f64 - share as f64 * base as f64) as f32);
                         if (rs_spells_cb_get_max_stat(caster, 0) as f64) < rd::<f32>(caster, CH_HP) as f64 {
                             wr::<f32>(caster, CH_HP, rs_spells_cb_get_max_stat(caster, 0) as f32);

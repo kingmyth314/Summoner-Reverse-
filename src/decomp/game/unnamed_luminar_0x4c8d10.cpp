@@ -148,7 +148,7 @@ void ai_state::luminar_boss_load()
     x = luminar_pickup_tag_pos.x;
     z = luminar_pickup_tag_pos.z;
 #ifdef MODERN_BUILD
-    // D27401 (round 4, late_bosses, to renumber at merge): Sum.exe 0x4c8e9f-0x4c8ec8 adds 0.02 to the fsqrt result
+    // D27206 (round 4, late_bosses, first numbered D27401): Sum.exe 0x4c8e9f-0x4c8ec8 adds 0.02 to the fsqrt result
     // in the register (`fsqrt; ...; fadd [0.02f]; fstp`): one rounding. VC6 drops the (float) cast below in the
     // register, so its bytes match; the 64-bit build honours it (cvtsd2ss before the addss) and rounded twice. The
     // same for the melee reach: the binary adds the two unrounded fsqrt results (0x4c8f52-0x4c8f68), the 64-bit build
@@ -164,7 +164,7 @@ void ai_state::luminar_boss_load()
     swing.y = 0.0f;
     back.y = 0.0f;
 #ifdef MODERN_BUILD
-    // D27401: the two lengths unrounded, as the binary (the y terms are 0).
+    // D27206: the two lengths unrounded, as the binary (the y terms are 0).
     luminar_melee_reach = (float)((sqrt(back.x * back.x + back.y * back.y + back.z * back.z)
                                    + sqrt(swing.x * swing.x + swing.y * swing.y + swing.z * swing.z)) * 0.5f);
 #else

@@ -15777,3 +15777,56 @@ vecquat.rs) does the same, so the difftest stays at 0. The VC6 bytes are unchang
 function: the other cquat functions of the 64-bit build still use the double-folded constant (Observed in the Rust
 port's notes; whether each differs from the original is Unknown, not tested). This changes the 64-bit game: the
 animation track's cquat products (Inferred: a last-bit difference in a bone rotation now and then).
+
+**D27205 (2026-12-15, game/unnamed_fx_0x489c40.cpp; 64-bit build only, `MODERN_BUILD`, a layout error). FX_FILL_HIT
+(fx_frame 0x489c40's hits, fx_missile_hit): the spell effect record goes after `power`.** Found in round 4 of the Rust
+port by the spells porter, as the sibling of D27212 (first numbered D27211). The macro copied the effect record to
+`(ubyte *)&h + 0x1c`, the 32-bit place of the spell_hit's bit-field word; the 64-bit spell_hit has two pointers before
+it, so the word is at +0x2c and the copy wrote over `item` and `power` and shifted the hit's kind, mask and amounts
+(Inferred from the offsets). The consumer, `Character::spell_apply_hit_effects`, reads the named fields. Under
+`MODERN_BUILD` the copy goes to `&h.power + sizeof(float)`; the VC6 builds keep the literal (strict sweep of the unit
+52 matched, 0 lost). This changes the 64-bit game: the hits of spell areas, missiles and the other effect objects
+(Inferred; fx_frame's hits run in every fight with spells; how the old copy showed in the game is Unknown).
+
+**D27206 (2026-12-15, game/unnamed_luminar_0x4c8d10.cpp; 64-bit build only, `MODERN_BUILD`, so also the 32-bit clang
+build). luminar_boss_load: the pickup and melee reaches rounded once, as the binary.** Found in round 4 of the Rust
+port (module late_bosses, pre-port check; first numbered D27401). Sum.exe adds 0.02 to the unrounded `fsqrt`
+(0x4c8e9f-0x4c8ec8) and adds the two unrounded lengths of the melee reach (0x4c8f52-0x4c8f68). VC6 drops the source's
+`(float)` cast and `vector3::len()`'s float return in the register, so its bytes match; clang honours both
+(`cvtsd2ss` before the add), so the clang builds rounded twice. Under `MODERN_BUILD` both are computed in double and
+rounded once (Observed in the object: `sqrtsd; addsd; cvtsd2ss`). The VC6 bytes are unchanged. Effect: a last-bit
+difference in two reaches loaded once per Luminar fight (Inferred). The similar `(float)sqrt` / `(float)fabs` compares
+of evil_urath and luminar_beam_start are left open (src/rust/notes/late_bosses.md).
+
+**D27207 (2026-12-15, game/spells.cpp; VC6 build, a decompilation error). spell_cast_execute 0x47c5d0 and
+spell_cast_launch_effects 0x47d420, the weapon or armour triggered spell (source types 3 and 4): the hit position's y
+rounded before the bone height is added.** Found in round 4 of the Rust port (module spells, pre-port check; first
+numbered D27460). The binary stores the `t->pos + t->centre_offset` sum's y to a temporary (0x47cc6e, 0x47d7c7) and
+adds the bone height to the stored float; our VC6 code kept the sum on the x87 stack. Written as an assignment
+(`vector3 hit_pos; hit_pos = ...;`), VC6 compiles it as the binary (Observed: distances 717 -> 425 and 663 -> 519;
+neither function byte-matches, so vc6-matches.txt is unchanged). The 64-bit build rounded twice already: unchanged
+there. Effect: a last-bit difference in where such a hit lands (Inferred); no scenario reaches the branch.
+
+**D27208-D27211 (2026-12-15, game/spells.cpp; 64-bit build only, `MODERN_BUILD`). Four values the binary keeps on the
+x87 stack and the 64-bit build rounded to float first.** Found in round 4 of the Rust port (module spells; first
+numbered D27461-D27464); the VC6 code was right in each and its bytes are unchanged.
+- D27208, spell_prepare_cast, source type 6 (a combat skill's cast): the chain bonus `chain * 0.15f + 1.0f` times
+  `(int)(level * k)`, truncated (0x47ac9b-0x47acd1). Chain 2 and level 30: the binary's 1.30000001788 x 10 truncates to
+  13, the 64-bit build's 1.29999995 x 10 to 12 (Observed in a test, `spells::tests::chain_bonus`): a whole level of the
+  skill's spell. Under `MODERN_BUILD` the local is a double.
+- D27209, the item missile (source type 5): spell_cast_execute adds the bone height to the unrounded y sum
+  (0x47cac8-0x47cadc), and both functions subtract two unrounded x sums for the direction (0x47cae0 / 0x47cb00 / 0x47cb20;
+  0x47d5c6 / 0x47d5e6 / 0x47d600).
+- D27210, summon_create: `base_max_hp -= lent_max_hp` subtracts the product still on the stack (`fst` at 0x47f0b6,
+  `fsub st, st(1)` at 0x47f0c2).
+- D27211, spell_probe_ground_point: the floor height is stored with `fst` (0x47e442) and `v.y` subtracts the fx's y
+  from the unrounded value (0x47e450).
+
+**D27212 (2026-12-15, game/spells.cpp; 64-bit build only, `MODERN_BUILD`, a layout error). spell_cast_launch_effects
+0x47d420: the request's cast parameters go after the spell_hit's `power`.** Found in round 4 of the Rust port (module
+spells; first numbered D27465). The copy went to `(char *)&h + 0x1c`, the 32-bit place of the bit-field word; in the
+64-bit spell_hit (sizeof 0x60) the word is at +0x2c, so the copy wrote over `item` and `power` and shifted every hit
+field. Under `MODERN_BUILD` it uses `SPELL_HIT_PARAMS` (after `power`); the VC6 builds keep the literal. Effect: every
+direct hit of a prepared cast (combat skills' self-casts, triggered abilities, multiplayer packets) was applied with
+wrong fields in the 64-bit game (Inferred; the round-3 scenarios never call the function). The same error in
+FX_FILL_HIT is D27205.

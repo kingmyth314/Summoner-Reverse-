@@ -27,7 +27,7 @@ counters `rs_pyrul_machival_counters`.
 | Strict sweep of the two units; `--config fixed` linked | 07:02, 07:03 |
 | Difftest 0 differences (100,000 cases) | 07:07 |
 | Plain x64 linked | 07:07 |
-| Mutants, `--rust-check` | not run by the porter (it stopped at 07:11 without committing); the lead ran both at 09:40-09:45 |
+| Mutants, `--rust-check` | not run by the porter (it stopped at 07:11 without committing); the lead ran both at about 09:35 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -174,9 +174,9 @@ answers, not that the answers are the game's.
 |---|---|
 | `cargo test --release` (src/rust/pathfinding) | 103 passed (6 new: the timer product, the cone dot, the reach dot, len_sq against the area sum at the 64 boundary, the cross product, the weights; each fails in its f32 form) |
 | `node tools/rust-pyrul_machival-difftest.mjs --cases 100000` | 0 differences (all 52 functions, about 1,900 cases each) |
-| `node tools/rust-pyrul_machival-difftest.mjs --mutate all` | 66 of 66 mutants caught (run by the lead at 09:40: the porter stopped at 07:11 before this step) |
+| `node tools/rust-pyrul_machival-difftest.mjs --mutate all` | 66 of 66 mutants caught (run by the lead at about 09:35: the porter stopped at 07:11 before this step) |
 | `link-build --config experimental --compiler clang --arch x64 --rust` | unresolved 0; multiply defined 0; `Sum-exp-clang-x64-rust.addr` written |
-| the same with `--rust-check` | unresolved 0; multiply defined 0 (the lead, 09:45) |
+| the same with `--rust-check` | unresolved 0; multiply defined 0 (the lead, about 09:36) |
 | the same plain (no Rust) | unresolved 0; multiply defined 0 |
 | `--config fixed` (VC6) | unresolved 0; multiply defined 0 |
 | `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "unnamed_(pyrul\|machival)" --check src/decomp/vc6-matches.txt` | 47 match, 2 differ (the two above), 0 lost |

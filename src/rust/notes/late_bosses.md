@@ -22,7 +22,7 @@ counters `rs_late_bosses_counters`.
 | Step | Time |
 |---|---|
 | Start (brief read; fast-forward to f1be97c; Sum.exe and hybrid-addrs.txt copied) | 06:34 |
-| End of the pre-port check (D27401 committed, the three scenarios queued) | 06:44 |
+| End of the pre-port check (D27206 committed, the three scenarios queued) | 06:44 |
 | First build of the Rust (rustc, the difftest's crate root) | 06:59 |
 | Difftest 0 differences (20,000 cases; 300,000 at 07:12) | 07:11 |
 | `--rust` links (unresolved 0; multiply defined 0) | 07:19 |
@@ -49,14 +49,14 @@ and the folded bodies `evil_urath_load_hook` (0x40acc0), `evil_urath_unload`, `t
   that a failed paralysis pick stores (0x4c2c7d-0x4c2cf0). No behavioural difference. The remaining difference is the
   block placement the 2026-10-21e notes describe (distance 34).
 - `luminar_boss_load`: the difference at +0x195 is the order of the operands of two commutative additions (the two
-  squares of a length, the sum of the two lengths). No VC6 behavioural error. But see D27401 below: the 64-bit build
+  squares of a length, the sum of the two lengths). No VC6 behavioural error. But see D27206 below: the 64-bit build
   differs from the original here.
 - `luminar_frame_hook`: the wrong target is the operand order of the commutative product
   `luminar_throw_gravity * reported_frametime` (the binary loads luminar_throw_gravity first). No behavioural
   difference.
 
 **The 64-bit build against the original (the clang x64 objects of the three units, Observed with llvm-objdump).**
-- **D27401 (round 4, late_bosses, to renumber at merge), fixed, 64-bit build only (`MODERN_BUILD`).**
+- **D27206 (round 4, late_bosses, first numbered D27401), fixed, 64-bit build only (`MODERN_BUILD`).**
   `luminar_boss_load`: the binary adds 0.02 to the unrounded `fsqrt` (0x4c8e9f-0x4c8ec8) and adds the two unrounded
   lengths (0x4c8f52-0x4c8f68): one rounding each. VC6 drops the source's `(float)` cast and `vector3::len()`'s float
   return in the register, so its bytes match; clang honours both (`cvtsd2ss` before the `addss` / the sum), so the
@@ -108,7 +108,7 @@ and the folded bodies `evil_urath_load_hook` (0x40acc0), `evil_urath_unload`, `t
   `boss_target_list_build`, `boss_target_list_pick` and `rand_weighted_index`, whose results the checker would have
   to copy (Unknown whether it can).
 - Struck: `luminar_boss_load` (the VC6 difference is the operand order of two commutative additions; the 64-bit
-  difference is D27401, which a dual call of the VC6 code cannot see) and `luminar_frame_hook` (a commutative product).
+  difference is D27206, which a dual call of the VC6 code cannot see) and `luminar_frame_hook` (a commutative product).
 - Struck: the 69 byte-matching functions (a dual call compares two copies of the same machine code).
 
 **Step 5:** this section.
@@ -175,12 +175,12 @@ answers, not that the answers are the game's.
 
 | Check | Result |
 |---|---|
-| `cargo test --release` (src/rust/pathfinding) | 100 passed (3 new: the width tests of the leap speeds, the fall and gravity products, the eruption damage and D27401's reach, each failing if its expression were evaluated in f32; the alpha / tint clamps; the timer, pick and distance helpers) |
+| `cargo test --release` (src/rust/pathfinding) | 100 passed (3 new: the width tests of the leap speeds, the fall and gravity products, the eruption damage and D27206's reach, each failing if its expression were evaluated in f32; the alpha / tint clamps; the timer, pick and distance helpers) |
 | `node tools/rust-late_bosses-difftest.mjs` | 0 differences: 300,000 cases each with seeds 7, 11 and 5 (about 4,100 calls per function per run), 20,000 and 100,000 more; `--hist` shows every return code reached (urath select 0 / 1 / 4 / 5, titus select 0 / 1 / 3 / 5, every attack kind -1..5, find_b -1..4) |
 | `node tools/rust-late_bosses-difftest.mjs --mutate all --cases 40000` | 136 of 136 caught (72 one per function, 52 more for the branch families of the frames, select functions, leaps, the throw, the beam, the knock-down, the stage checks, the G253 and C250 branches, and 12 width mutants). The first run caught 128: the boundary mutants (HP bands, the 0.15 bite-tag test, the 0.19 reach margin, the fall product, the 0.8 knock-down chance, the stage-2 follow-up) needed worlds near their thresholds; one mutant (a bool set to 2) was a bad mutant and was replaced. `titus_ai_select_action`'s 14 again with seeds 2 and 3: 14 of 14 each; the thinnest, `frand() > 0.6f` in stage 2's disabled-target branch, by 1 case in about 580 calls each time, the retarget mask by 2 and 4 |
 | `link-build --config experimental --compiler clang --arch x64 --rust` | unresolved 0; multiply defined 0; the `.addr` written |
 | the same with `--rust-check` | unresolved 0; multiply defined 0; the `.addr` written |
-| the same plain (no Rust; the units' windows and D27401) | unresolved 0; multiply defined 0 |
+| the same plain (no Rust; the units' windows and D27206) | unresolved 0; multiply defined 0 |
 | `--config fixed` (VC6) | unresolved 0; multiply defined 0 |
 | `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "unnamed_(evil_urath\|luminar\|titus)" --check src/decomp/vc6-matches.txt` | 65 match, 1 wrong target, 2 differ; 65 matched before, 65 now, 0 lost |
 
@@ -208,7 +208,7 @@ must write all of it (`matrix m` in the landing and the beam is otherwise read u
 
 - `docs/tools.md`: an entry for `tools/rust-late_bosses-difftest.mjs`.
 - `src/rust/notes/coverage.md`: the classes above.
-- `src/decomp/include/DECISIONS.md`: D27401 (renumber at the merge).
+- `src/decomp/include/DECISIONS.md`: D27206 (first numbered D27401; renumbered and written at the merge, 2026-12-15).
 
 ## What the lead must run in the game
 
@@ -219,6 +219,6 @@ must write all of it (`matrix m` in the landing and the beam is otherwise read u
    The game agent's branch holds copies of the same three files (same content expected: take either at the merge).
 4. The same on `--rust-check` with `[Debug] ExperimentalLog=1`: no `rust late_bosses: ... differs` line; the last
    `rust late_bosses: 5 s:` block, the NOT CALLED lines, and the four event counters at the end (expected 0).
-5. D27401 (commit daa56c5, which also holds the three scenarios) is under `MODERN_BUILD`, so it reaches the 32-bit
+5. D27206 (commit daa56c5, which also holds the three scenarios) is under `MODERN_BUILD`, so it reaches the 32-bit
    clang build too, which this agent did not build. It changes the 64-bit plain build in `luminar_boss_load` only: a plain-against-previous-plain difference in the
    Luminar save (20) is expected to come from there.

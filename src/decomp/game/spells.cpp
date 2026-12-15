@@ -610,7 +610,7 @@ spell_cast_params spell_prepare_cast(Character *caster, int spell, int target, I
 
     switch (source_type) {
     case 6:
-        // D27461 (round 4, spells, to renumber at merge; 64-bit build only): the binary keeps the chain bonus on
+        // D27208 (round 4, spells, first numbered D27461; 64-bit build only): the binary keeps the chain bonus on
         // the x87 stack (0x47ac9b..0x47acd1: fild; fmul 0.15; fadd 1; ... fmulp; _ftol), as VC6 does with the float
         // local; the 64-bit build rounded the local to float before the product that is truncated.
 #ifdef MODERN_BUILD
@@ -1315,7 +1315,7 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
             // a weapon / armour trigger: the hit at once, at the target's centre raised by its root bone
             t->instance->get_bone_transform(&bone_pos, &bone_orient,
                                             t->instance->character->mesh->skin->root_bone);
-            // D27460 (round 4, spells, to renumber at merge): assigned, not initialised, so VC6 stores the sum's y
+            // D27207 (round 4, spells, first numbered D27460): assigned, not initialised, so VC6 stores the sum's y
             // before adding the bone height (rounded twice), as the binary does (0x47cc6e).
             vector3 hit_pos;
             hit_pos = t->pos + t->centre_offset;
@@ -1333,7 +1333,7 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
             start.y += bone_pos.y;
             vector3 dir = (t->centre_offset + t->pos) - (caster->centre_offset + caster->pos);
 #ifdef MODERN_BUILD
-            // D27462 (round 4, spells, to renumber at merge; 64-bit build only): the binary adds the bone height to
+            // D27209 (round 4, spells, first numbered D27462; 64-bit build only): the binary adds the bone height to
             // the unrounded y sum (0x47cac8..0x47cadc), and keeps both x sums of dir on the x87 stack (0x47cae0,
             // 0x47cb00, fsub at 0x47cb20; y and z go through float temporaries); VC6 does the same here. The 64-bit
             // build's vector3 operators rounded every sum.
@@ -1514,7 +1514,7 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
 }
 
 // The cast parameters' place in a spell_hit: its bit-field word (+0x1c) and the union after it, which hold a
-// spell_cast_params. D27465 (round 4, spells, to renumber at merge; 64-bit build only): the 64-bit spell_hit has
+// spell_cast_params. D27212 (round 4, spells, first numbered D27465; 64-bit build only): the 64-bit spell_hit has
 // two pointers before it, so the word is at +0x2c; the literal +0x1c wrote the parameters over item and power
 // there. The VC6 builds keep the literal offset.
 #ifdef MODERN_BUILD
@@ -1595,7 +1595,7 @@ void spell_cast_launch_effects(spell_cast_request *req)
 
             t->instance->get_bone_transform(&bone_pos, &bone_orient,
                                             t->instance->character->mesh->skin->root_bone);
-            vector3 hit_pos;                    // D27460: assigned, as in spell_cast_execute (0x47d7c7)
+            vector3 hit_pos;                    // D27207: assigned, as in spell_cast_execute (0x47d7c7)
             hit_pos = t->pos + t->centre_offset;
             hit_pos.y += bone_pos.y;
             m = t->orient;
@@ -1620,7 +1620,7 @@ void spell_cast_launch_effects(spell_cast_request *req)
             start.y += bone_pos.y;
             vector3 dir = (t->pos + t->centre_offset) - (req->caster->pos + req->caster->centre_offset);
 #ifdef MODERN_BUILD
-            // D27462 (64-bit build only): both x sums unrounded (0x47d5c6, 0x47d5e6, fsub at 0x47d600), as in
+            // D27209 (64-bit build only): both x sums unrounded (0x47d5c6, 0x47d5e6, fsub at 0x47d600), as in
             // spell_cast_execute. The start's y is rounded before the bone height here (0x47d5a5), which the
             // vector3 operators already do.
             dir.x = (t->pos.x + t->centre_offset.x) - (req->caster->pos.x + req->caster->centre_offset.x);
@@ -2028,7 +2028,7 @@ bool spell_probe_ground_point(effect_object *fx, int node, vector3 *point)
     lobj_raycast_all(&ray, &hit);
     if (hit.num_hits > 0) {
 #ifdef MODERN_BUILD
-        // D27464 (round 4, spells, to renumber at merge; 64-bit build only): the binary stores the floor height with
+        // D27211 (round 4, spells, first numbered D27464; 64-bit build only): the binary stores the floor height with
         // `fst` (0x47e442) and subtracts the fx's y from the unrounded value still on the x87 stack (0x47e450); VC6
         // does the same. The 64-bit build read the stored float back.
         double floor_y = hit.t * ray.dir.y + point->y - ray._unk18;
@@ -2390,7 +2390,7 @@ void summon_create(Character *caster, vector3 *pos, int layer, int spell, int ex
                     Player *pl = player_from_handle(caster->handle);
                     pl->lent_max_hp = skill_table[i].hp_share * caster->base_max_hp;
 #ifdef MODERN_BUILD
-                    // D27463 (round 4, spells, to renumber at merge; 64-bit build only): the binary subtracts
+                    // D27210 (round 4, spells, first numbered D27463; 64-bit build only): the binary subtracts
                     // the product still on the x87 stack (0x47f0b6 `fst` of lent_max_hp, 0x47f0c2
                     // `fsub st, st(1)`), not the stored float; VC6 does the same.
                     caster->base_max_hp -= skill_table[i].hp_share * caster->base_max_hp;

@@ -81,7 +81,7 @@ static_assert(sizeof(spell_group) == 0x10 && sizeof(spell_missile) == 0x34 && of
               && offsetof(spell_missile, pos) == 0x28 && sizeof(spell_effect) == 0x34 && sizeof(spell_cast_params) == 0x34,
               "spells_rust: spell_group / spell_missile / spell_effect / spell_cast_params");
 static_assert(sizeof(spell_hit) == 0x60 && offsetof(spell_hit, item) == 0x20 && offsetof(spell_hit, power) == 0x28,
-              "spells_rust: spell_hit (its parameters at +0x2c, D27465)");
+              "spells_rust: spell_hit (its parameters at +0x2c, D27212)");
 static_assert(sizeof(spell_cast_request) == 0x68 && offsetof(spell_cast_request, target) == 0xc
               && offsetof(spell_cast_request, target_pos) == 0x10 && offsetof(spell_cast_request, layer) == 0x18
               && offsetof(spell_cast_request, _unk14) == 0x1c && offsetof(spell_cast_request, source_type) == 0x20
