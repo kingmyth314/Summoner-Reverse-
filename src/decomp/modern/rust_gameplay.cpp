@@ -303,7 +303,17 @@ static const bool check_build = false;
 
 #ifdef FIXED_BUILD
 static const rg_report_fmt report_fmt = { 6, false, true, NULL, NULL, NULL, NULL, RG_NC_PER_SIDE, true, NULL, NULL, false };
-static void report_at_exit() { rg_report(&M, &report_fmt, check_build, "at exit", NULL); }
+// The event slot: cmd_character with an empty name, whose name[-1] write the Rust skips (gameplay.md).
+static const char *report_extra()
+{
+    static char buf[96];
+    unsigned long long n = rs_gameplay_counters[RS_GAMEPLAY_COUNT];
+    if (!n)
+        return NULL;
+    snprintf(buf, sizeof buf, "; cmd_character name[-1] writes skipped by the Rust: %llu", n);
+    return buf;
+}
+static void report_at_exit() { rg_report(&M, &report_fmt, check_build, "at exit", report_extra()); }
 
 void rust_gameplay_frame()
 {
@@ -323,7 +333,7 @@ void rust_gameplay_frame()
         break;
     }
     case 2:
-        rg_report(&M, &report_fmt, check_build, "5 s", NULL);
+        rg_report(&M, &report_fmt, check_build, "5 s", report_extra());
         break;
     }
 }

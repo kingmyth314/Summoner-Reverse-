@@ -76,6 +76,8 @@ static_assert(sizeof(xp_level) == 0x18 && offsetof(xp_level, skill_points) == 4 
 // The function order of the counters (address order, gameplay.cpp then the experience unit); the Rust's C_* constants
 // follow it.
 #define RS_GAMEPLAY_COUNT 42
+// One event slot after the functions: cmd_character's skipped name[-1] write (gameplay.rs C_EV_NAME_UNDERRUN).
+#define RS_GAMEPLAY_SLOTS 43
 
 class TextFile;
 
@@ -125,7 +127,7 @@ int cpp_xp_max_level();
 
 // The Rust exports (src/rust/pathfinding/src/gameplay.rs).
 extern "C" {
-extern unsigned long long rs_gameplay_counters[RS_GAMEPLAY_COUNT];
+extern unsigned long long rs_gameplay_counters[RS_GAMEPLAY_SLOTS];
 void rs_gameplay_cmd_full_party();
 void rs_gameplay_cmd_dump_sound_usage();
 void rs_gameplay_cmd_add_xp();
