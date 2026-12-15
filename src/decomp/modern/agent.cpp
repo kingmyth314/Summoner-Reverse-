@@ -67,12 +67,18 @@ static size_t agent_out_len;
 
 static void out(const char *fmt, ...)
 {
+    // Bounded (2026-12-15): long listings (`doors 60`) used to run past the buffer, since the room left could go to 0
+    // and wrap, and a truncated _vsnprintf's count was added as is. Past the end, lines are dropped.
+    if (agent_out_len + 3 > sizeof agent_out)
+        return;
+    size_t room = sizeof agent_out - agent_out_len - 2;
     va_list ap;
     va_start(ap, fmt);
-    int n = _vsnprintf(agent_out + agent_out_len, sizeof agent_out - agent_out_len - 2, fmt, ap);
+    int n = _vsnprintf(agent_out + agent_out_len, room, fmt, ap);
     va_end(ap);
-    if (n > 0)
-        agent_out_len += (size_t)n;
+    if (n < 0 || (size_t)n >= room)
+        n = (int)strnlen(agent_out + agent_out_len, room);
+    agent_out_len += (size_t)n;
     agent_out[agent_out_len++] = '\n';
     agent_out[agent_out_len] = 0;
 }

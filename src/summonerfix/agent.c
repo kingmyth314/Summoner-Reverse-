@@ -72,12 +72,17 @@ static BOOL AgentRunSync(void (*fn)(void *), void *arg)
 
 static void Out(const char *fmt, ...)
 {
+    /* Bounded (2026-12-15), as in src/decomp/modern/agent.cpp: past the end of the buffer, lines are dropped. */
+    if (g_outLen + 3 > sizeof g_out)
+        return;
+    size_t room = sizeof g_out - g_outLen - 2;
     va_list ap;
     va_start(ap, fmt);
-    int n = _vsnprintf(g_out + g_outLen, sizeof g_out - g_outLen - 2, fmt, ap);
+    int n = _vsnprintf(g_out + g_outLen, room, fmt, ap);
     va_end(ap);
-    if (n > 0)
-        g_outLen += (size_t)n;
+    if (n < 0 || (size_t)n >= room)
+        n = (int)strnlen(g_out + g_outLen, room);
+    g_outLen += (size_t)n;
     g_out[g_outLen++] = '\n';
     g_out[g_outLen] = 0;
 }
