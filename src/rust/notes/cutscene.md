@@ -175,3 +175,10 @@ stop. The three compared ones call nothing.
   (Observed: start times near 0xffffff00 in the fake worlds) and the Rust's unit test, not by a scenario.
 - The fade and fog values are not hashed; a difference there would show in neither trace (only in check mode for the
   fog, in the difftest for the fades).
+
+## Scenario result (Observed, game agent, 2026-12-15 07:04)
+
+`tools/repro/cutscene-console.txt` ran on plain: two runs identical in all 6,000 frames, the coverage build identical
+to plain. It reaches 19 of the unit's 26 functions above the load baselines, among them `cmd_stop_cutscene`,
+`cmd_play_and_load_cutscene`, `cutscene_change_level_for` and `cutscene_play_escape`; the game ends in state 1 (the
+main menu) as expected. So all 19 ported functions are class (a) now (none (b) only, none (c)).
