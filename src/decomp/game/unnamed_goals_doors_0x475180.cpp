@@ -42,6 +42,14 @@
 #include "summoner/player/player.h"
 #include "summoner/multi/multi.h"
 #include "summoner/multi/multicontainer.h"
+// The Rust port, round 4 (src/rust/notes/goals_doors.md, 2026-12-15): with RUST_GOALS_DOORS (tools/link-build.mjs
+// --rust / --rust-check, clang x64 only) a window around each ported function renames its definition to the C++
+// reference cpp_<name> (the ai_state members become members of ai_state_gd_cpp, the lobj members of lobj_gd_cpp),
+// while the calls in the bodies keep the public names, which modern/rust_goals_doors.cpp defines. Nothing changes
+// without RUST_GOALS_DOORS.
+#ifdef RUST_GOALS_DOORS
+#include "engine/rust/goals_doors_rust.h"
+#endif
 
 #define LOBJ_FLAG_TEXTURED  0x20          // a waving object with a textured record (lobj_find_textured_record)
 #define LOBJ_FLAG_HIDDEN    0x80          // lobjs_hide_by_prefix / lobjs_show_by_prefix
@@ -51,6 +59,9 @@
 int ai_goal_next_id = 1;              // 0x59b7c8 (saved in the LENT chunk by level_scripts.cpp)
 
 // ---- multiplayer helpers -----------------------------------------------------------------------------
+#ifdef RUST_GOALS_DOORS
+#define mp_player_find_by_addr cpp_mp_player_find_by_addr
+#endif
 // 0x475180  Confidence: exact. nw_addr_equal is 0 for a match (D5903: the source tested it the wrong way).
 mp_player *mp_player_find_by_addr(const void *addr, bool check_port)
 {
@@ -62,7 +73,13 @@ mp_player *mp_player_find_by_addr(const void *addr, bool check_port)
     }
     return NULL;
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_player_find_by_addr
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_player_find_by_id cpp_mp_player_find_by_id
+#endif
 // 0x4751d0  Confidence: exact.
 mp_player *mp_player_find_by_id(int id)
 {
@@ -74,7 +91,13 @@ mp_player *mp_player_find_by_id(int id)
     }
     return NULL;
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_player_find_by_id
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_player_find_by_name cpp_mp_player_find_by_name
+#endif
 // 0x475200  Confidence: exact.
 mp_player *mp_player_find_by_name(const char *name)
 {
@@ -88,7 +111,13 @@ mp_player *mp_player_find_by_name(const char *name)
     }
     return NULL;
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_player_find_by_name
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_obj_from_net_handle cpp_mp_obj_from_net_handle
+#endif
 // 0x475240  Confidence: exact. A client maps the host's handle through mp_net_handle_map; the host's
 // handles are the net handles.
 obj *mp_obj_from_net_handle(int net_handle)
@@ -99,7 +128,13 @@ obj *mp_obj_from_net_handle(int net_handle)
         net_handle = mp_net_handle_map[handle_to_index(net_handle)];
     return obj_from_handle(net_handle);
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_obj_from_net_handle
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_local_handle_from_net cpp_mp_local_handle_from_net
+#endif
 // 0x475280  Confidence: exact (`or eax, eax` returns the -1 itself).
 int mp_local_handle_from_net(int net_handle)
 {
@@ -109,7 +144,13 @@ int mp_local_handle_from_net(int net_handle)
         net_handle = mp_net_handle_map[handle_to_index(net_handle)];
     return net_handle;
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_local_handle_from_net
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_handle_to_net cpp_mp_handle_to_net
+#endif
 // 0x4752c0  Confidence: exact.
 int mp_handle_to_net(int handle)
 {
@@ -122,7 +163,13 @@ int mp_handle_to_net(int handle)
         return o->net_handle;
     return -1;
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_handle_to_net
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_map_net_handle cpp_mp_map_net_handle
+#endif
 // 0x475300  Confidence: exact. The object gets the net handle as well.
 void mp_map_net_handle(int net_handle, int handle)
 {
@@ -139,7 +186,13 @@ void mp_map_net_handle(int net_handle, int handle)
     if (o)
         o->net_handle = net_handle;
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_map_net_handle
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_all_players_have_status cpp_mp_all_players_have_status
+#endif
 // 0x475350  Confidence: exact.
 bool mp_all_players_have_status(int status)
 {
@@ -151,7 +204,13 @@ bool mp_all_players_have_status(int status)
     }
     return true;
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_all_players_have_status
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define matrix3_pack_orientation cpp_matrix3_pack_orientation
+#endif
 // 0x475380  Confidence: likely (the two pairs go through stack temporaries: two vector2-like copies).
 // GAME BUG (NOTES): the second pair should be uvec.x / uvec.y, but rvec.x / rvec.y is stored again, so
 // every NEW_LEP orientation arrives with the up row's first two terms replaced by the right row's.
@@ -175,7 +234,13 @@ void matrix3_pack_orientation(mp_packed_orient *out, const matrix *m)
     out->u0 = b.x;
     out->u1 = b.y;
 }
+#ifdef RUST_GOALS_DOORS
+#undef matrix3_pack_orientation
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define matrix3_unpack_orientation cpp_matrix3_unpack_orientation
+#endif
 // 0x475430  Confidence: likely (the x87 schedule keeps 1 - r0^2 for m[6]; the order of the five square
 // roots is the code's; D16203: the two pairs are vector2 copies, as in the packer: 111 -> 55 differing
 // lines, the sign multiplies and the frame (0x14 against 0xc) left). The dropped terms are rebuilt as unit-length rows and columns, then signed.
@@ -206,7 +271,13 @@ void matrix3_unpack_orientation(const mp_packed_orient *in, matrix *out)
     out->fvec.x = fx * ((in->signs & 8) ? -1.0f : 1.0f);
     out->fvec.y = fy * ((in->signs & 0x10) ? -1.0f : 1.0f);
 }
+#ifdef RUST_GOALS_DOORS
+#undef matrix3_unpack_orientation
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_broadcast_packet_3e cpp_mp_broadcast_packet_3e
+#endif
 // 0x4755d0  Confidence: exact. NEW_MON: an empty packet to everybody.
 void mp_broadcast_packet_3e()
 {
@@ -217,6 +288,9 @@ void mp_broadcast_packet_3e()
     MP_END_PACKET();
     mp_broadcast_packet(data, packet_size, 1);
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_broadcast_packet_3e
+#endif
 
 // 0x475610  Confidence: exact. NEW_MON: the local NPCs and monsters (types 4, 5, 9) are deleted before the
 // host sends its own.
@@ -238,6 +312,9 @@ void mp_handle_new_mon(ubyte *data, void *from)
     }
 }
 
+#ifdef RUST_GOALS_DOORS
+#define mp_quantize_position cpp_mp_quantize_position
+#endif
 // 0x475660  Confidence: exact (VC6 byte match) (the z range is computed first and kept on the x87 stack).
 void mp_quantize_position(short *x, short *y, short *z, vector3 pos)
 {
@@ -249,7 +326,13 @@ void mp_quantize_position(short *x, short *y, short *z, vector3 pos)
     *y = (short)(fy * 65535.0f);
     *z = (short)((pos.z - pf_bounds_min_z) / dz * 65535.0f);
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_quantize_position
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_dequantize_position cpp_mp_dequantize_position
+#endif
 // 0x4756e0  Confidence: exact (VC6 byte match under 8966: a local filled field by field; the y constant 2048 / 65535 is folded).
 vector3 mp_dequantize_position(ushort x, ushort y, ushort z)
 {
@@ -260,7 +343,13 @@ vector3 mp_dequantize_position(ushort x, ushort y, ushort z)
     v.z = (pf_bounds_max_z - pf_bounds_min_z) * fz * (1.0f / 65535.0f) + pf_bounds_min_z;
     return v;
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_dequantize_position
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define character_is_locally_controlled cpp_character_is_locally_controlled
+#endif
 // 0x475780  Confidence: exact (jump table 0x47580c over types 4..9). Single player: every NPC, monster
 // and party member. Multiplayer: the own character, the party members of the local player, and on the
 // host the NPCs and monsters.
@@ -287,8 +376,14 @@ bool character_is_locally_controlled(Character *c)
         return true;
     return false;
 }
+#ifdef RUST_GOALS_DOORS
+#undef character_is_locally_controlled
+#endif
 
 // ---- goals -----------------------------------------------------------------------------------------
+#ifdef RUST_GOALS_DOORS
+#define ai_goal_evaluate cpp_ai_goal_evaluate
+#endif
 // 0x475830  Confidence: likely (jump table 0x475cd4 over types 1..17; the returns all go through EBX,
 // so `result` is a variable; cases 10, 11, 13 and 17 set it to 0 explicitly; D23403: every return in the
 // switch is `result = ...; break;` (8966 then copies the epilogue into each), the cases in the binary's
@@ -460,7 +555,13 @@ int ai_goal_evaluate(ai_state *ai, ai_goal *goal)
     }
     return result;
 }
+#ifdef RUST_GOALS_DOORS
+#undef ai_goal_evaluate
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define ai_goal_compare cpp_ai_goal_compare
+#endif
 // 0x475d20  Confidence: exact (VC6 byte match only with the first test wrapping the rest). Kept goals (0x40)
 // and suspended goals (8) sort last; combat-mode and sneak goals first; then the higher priority, then the newer
 // goal.
@@ -490,13 +591,26 @@ int ai_goal_compare(const void *pa, const void *pb)
     }
     return 1;
 }
+#ifdef RUST_GOALS_DOORS
+#undef ai_goal_compare
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define ai_goals_sort cpp_ai_goals_sort
+#endif
 // 0x475db0  Confidence: exact.
 void ai_goals_sort(ai_goal *goals)
 {
     qsort(goals, 5, sizeof(ai_goal), ai_goal_compare);
 }
+#ifdef RUST_GOALS_DOORS
+#undef ai_goals_sort
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goals_remove_type9 cpp_goals_remove_type9
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x475dd0  Confidence: exact.
 void ai_state::goals_remove_type9()
 {
@@ -509,7 +623,15 @@ void ai_state::goals_remove_type9()
         goal_remove(i);
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef goals_remove_type9
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goals_remove_type1 cpp_goals_remove_type1
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x475e00  Confidence: exact.
 void ai_state::goals_remove_type1()
 {
@@ -522,7 +644,15 @@ void ai_state::goals_remove_type1()
         goal_remove(i);
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef goals_remove_type1
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goals_remove_types_3_5 cpp_goals_remove_types_3_5
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x475e30  Confidence: exact.
 void ai_state::goals_remove_types_3_5()
 {
@@ -547,7 +677,15 @@ void ai_state::goals_remove_types_3_5()
         goal_remove(i);
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef goals_remove_types_3_5
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goal_find cpp_goal_find
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x475eb0  Confidence: exact (`while (1)` with the count test at the end: the binary's loop is not rotated;
 // the skips go to that test; `match` lives in BL and is also the bit-0 test constant). The mask picks
 // what is compared, limited to the type's fields (ai_goal_type_fields) plus type, flags and "not the
@@ -596,7 +734,14 @@ int ai_state::goal_find(int mask, int type, int a, int b, int c, vector3 *d, int
     }
     return -1;
 }
+#ifdef RUST_GOALS_DOORS
+#undef goal_find
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define ai_goal_type_fields cpp_ai_goal_type_fields
+#endif
 // 0x475fb0  Confidence: exact (VC6 byte match, cl 8966, match21; byte table 0x476008 into 0x475ff8).
 unsigned int ai_goal_type_fields(int type)
 {
@@ -629,7 +774,14 @@ unsigned int ai_goal_type_fields(int type)
     }
     return fields;
 }
+#ifdef RUST_GOALS_DOORS
+#undef ai_goal_type_fields
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goal_alloc cpp_goal_alloc
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x476020  Confidence: exact (VC6 byte match, match29; was likely) (the slot search keeps a pointer to the best priority). The free or
 // lowest-priority slot without flag 1; a goal only replaces it with a higher priority or flag 1. The
 // leader of the party gets flag 0x100 and loses its hold mode outside conversations. ret 0x1c.
@@ -673,7 +825,15 @@ int ai_state::goal_alloc(int type, int priority, unsigned int flags, int target,
     }
     return best;
 }
+#ifdef RUST_GOALS_DOORS
+#undef goal_alloc
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goal_add cpp_goal_add
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x476190  Confidence: exact. ret 0x20. An attack goal removes the other attack and backstab goals, a
 // travel goal the other travel goals, a cast goal the other cast goals; a player-controlled owner also
 // drops travel and attack goals for either. An equal goal only takes the new priority (and a follow goal
@@ -724,7 +884,15 @@ int ai_state::goal_add(int type, int priority, unsigned int flags, int target, v
     }
     return i;
 }
+#ifdef RUST_GOALS_DOORS
+#undef goal_add
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goal_remove cpp_goal_remove
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x476300  Confidence: exact (VC6 byte match, cl 8966, match21). ret 4.
 bool ai_state::goal_remove(int slot)
 {
@@ -739,7 +907,15 @@ bool ai_state::goal_remove(int slot)
         cur_goal = -1;
     return true;
 }
+#ifdef RUST_GOALS_DOORS
+#undef goal_remove
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goals_clear cpp_goals_clear
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x476380  Confidence: exact.
 void ai_state::goals_clear()
 {
@@ -748,7 +924,15 @@ void ai_state::goals_clear()
     for (i = 0; i < 5; i++)
         goal_remove(i);
 }
+#ifdef RUST_GOALS_DOORS
+#undef goals_clear
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define process_goals cpp_process_goals
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x4763a0  Confidence: exact (jump table 0x4765c4 over types 1..17; each case returns).
 void ai_state::process_goals()
 {
@@ -823,7 +1007,14 @@ void ai_state::process_goals()
         return;
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef process_goals
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define ai_goals_validate cpp_ai_goals_validate
+#endif
 // 0x476610  Confidence: exact. cdecl (ai).
 void ai_goals_validate(ai_state *ai)
 {
@@ -844,7 +1035,14 @@ void ai_goals_validate(ai_state *ai)
         }
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef ai_goals_validate
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define has_goal_without_flag20 cpp_has_goal_without_flag20
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x476670  Confidence: exact.
 bool ai_state::has_goal_without_flag20()
 {
@@ -856,7 +1054,15 @@ bool ai_state::has_goal_without_flag20()
     }
     return false;
 }
+#ifdef RUST_GOALS_DOORS
+#undef has_goal_without_flag20
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goals_mark_keep cpp_goals_mark_keep
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x4766a0  Confidence: exact (the counter runs down: the index is not needed).
 void ai_state::goals_mark_keep()
 {
@@ -867,7 +1073,15 @@ void ai_state::goals_mark_keep()
             goals[i].flags |= 0x40;
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef goals_mark_keep
+#undef ai_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define goals_remove_unmarked cpp_goals_remove_unmarked
+#define ai_state ai_state_gd_cpp
+#endif
 // 0x4766c0  Confidence: exact.
 void ai_state::goals_remove_unmarked()
 {
@@ -878,8 +1092,15 @@ void ai_state::goals_remove_unmarked()
             goal_remove(i);
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef goals_remove_unmarked
+#undef ai_state
+#endif
 
 // ---- service requests ------------------------------------------------------------------------------
+#ifdef RUST_GOALS_DOORS
+#define ai_service_request cpp_ai_service_request
+#endif
 // 0x4766f0  Confidence: exact (jump table 0x476788 over 2..7). A client sends SRV_REQ (type, own id,
 // argument) to the host; types 0 / 1 (pause, unpause) carry no id. Nothing happens in single player or
 // on the host (sum.symbols and ai.h said "handled locally": there is no local branch).
@@ -910,7 +1131,13 @@ void ai_service_request(ai_service_req *req)
     MP_END_PACKET();
     multi_send_packet(data, packet_size, NULL, true);
 }
+#ifdef RUST_GOALS_DOORS
+#undef ai_service_request
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define mp_handle_srv_req cpp_mp_handle_srv_req
+#endif
 // 0x4767a0  Confidence: exact (jump table 0x47686c over 0..7). SRV_REQ on the host: (type, player id,
 // argument). The unknown type is only formatted into string_buffer, never printed.
 void mp_handle_srv_req(ubyte *data, void *from)
@@ -961,20 +1188,38 @@ void mp_handle_srv_req(ubyte *data, void *from)
         return;
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef mp_handle_srv_req
+#endif
 
 // ---- doors and level objects ------------------------------------------------------------------------
+#ifdef RUST_GOALS_DOORS
+#define lobj_index_compare cpp_lobj_index_compare
+#endif
 // 0x476890  Confidence: exact. No symbol; name ours.
 int lobj_index_compare(const void *a, const void *b)
 {
     return *(const int *)a - *(const int *)b;
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_index_compare
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define name_ptr_stricmp_compare cpp_name_ptr_stricmp_compare
+#endif
 // 0x4768a0  Confidence: exact.
 int name_ptr_stricmp_compare(const void *a, const void *b)
 {
     return _stricmp(*(char *const *)a, *(char *const *)b);
 }
+#ifdef RUST_GOALS_DOORS
+#undef name_ptr_stricmp_compare
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_from_lobj cpp_door_from_lobj
+#endif
 // 0x4768c0  Confidence: exact (the key is a whole door record: its GameTimer is constructed after the
 // flag test, so it is declared there).
 door_info *door_from_lobj(lobj *l)
@@ -985,7 +1230,13 @@ door_info *door_from_lobj(lobj *l)
     key.lobj_index = l - lobjs;
     return (door_info *)bsearch(&key, doors, num_doors, sizeof(door_info), lobj_index_compare);
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_from_lobj
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_is_open cpp_door_is_open
+#endif
 // 0x476940  Confidence: exact (VC6 byte match, cl 8966, match21; was likely; the easing is written out; `open` reuses the argument slot of d). While
 // the door moves, the eased progress toward open (smoothstep in two halves) is compared with fraction.
 bool door_is_open(door_info *d, float fraction)
@@ -1008,7 +1259,13 @@ bool door_is_open(door_info *d, float fraction)
         return true;
     return false;
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_is_open
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_door_is_open cpp_lobj_door_is_open
+#endif
 // 0x4769f0  Confidence: exact.
 bool lobj_door_is_open(lobj *l, float fraction)
 {
@@ -1021,7 +1278,13 @@ bool lobj_door_is_open(lobj *l, float fraction)
         return false;
     return door_is_open(d, fraction);
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_door_is_open
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_in_use_range cpp_door_in_use_range
+#endif
 // 0x476a30  Confidence: exact (VC6 byte match) (the last test returns through EAX). Within 6 units horizontally; a door
 // with a named path also needs the character within 0.5 of its floor point's height.
 bool door_in_use_range(Character *c, lobj *door)
@@ -1042,7 +1305,13 @@ bool door_in_use_range(Character *c, lobj *door)
         return true;
     return fabsf(d->floor_point().y - c->pos.y) < 0.5f;
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_in_use_range
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_find_floor_point cpp_door_find_floor_point
+#endif
 // 0x476ab0  Confidence: likely (D23402: mid as a vector2 constructed in the layer loop and the wall in a
 // `w` local give the binary's loops, registers and frame; the ray's stop_t / min_radius zeroed as floats
 // (immediate stores, not the zero register); left: mid's slot (the binary's is 4 bytes higher)
@@ -1121,7 +1390,13 @@ found:
         }
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_find_floor_point
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_set_open cpp_door_set_open
+#endif
 // 0x476e00  Confidence: exact. True when the door is open or already opening.
 bool door_set_open(lobj *l, float close_delay, bool force, bool sound)
 {
@@ -1138,7 +1413,13 @@ bool door_set_open(lobj *l, float close_delay, bool force, bool sound)
         return true;
     return door_start_move(l, close_delay, force, sound);
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_set_open
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_set_closed cpp_door_set_closed
+#endif
 // 0x476e80  Confidence: exact (no return value: EAX is whatever is left).
 void door_set_closed(lobj *l)
 {
@@ -1157,7 +1438,13 @@ void door_set_closed(lobj *l)
         return;
     door_start_move(l, -1.0f, true, true);
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_set_closed
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_toggle_state cpp_door_toggle_state
+#endif
 // 0x476ee0  Confidence: exact. The level's use handler runs after a move.
 bool door_toggle_state(lobj *l, bool force)
 {
@@ -1172,7 +1459,13 @@ bool door_toggle_state(lobj *l, bool force)
         level_script_use(l->name);
     return moved;
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_toggle_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_start_move cpp_door_start_move
+#endif
 // 0x476f30  Confidence: exact (VC6 byte match, match29; was likely) (the bit-field stores; `open` reuses the lobj argument slot). A locked door
 // moves only when forced. A move reverses a running one from where it is (the timer gets the remaining
 // part of the duration).
@@ -1219,7 +1512,13 @@ bool door_start_move(lobj *l, float close_delay, bool force, bool sound)
     d->timer.SetTimeout(-elapsed);
     return true;
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_start_move
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_update cpp_door_update
+#endif
 // 0x477080  Confidence: exact (VC6 byte match, match29; was likely) (the vector expression's temporaries; the easing as in door_is_open, with
 // the direction reversed: e is the weight of the closed pose). Called for every door object each frame.
 void door_update(lobj *l)
@@ -1266,7 +1565,13 @@ void door_update(lobj *l)
         d->closed_orient.to_matrix_b(&l->orient);
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_update
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_find_by_name cpp_door_find_by_name
+#endif
 // 0x477280  Confidence: exact. bsearch of the name list (level +0x68). 0 found, -1 not.
 int door_find_by_name(const char *name, lobj **out_lobj, door_info **out_door)
 {
@@ -1287,7 +1592,13 @@ int door_find_by_name(const char *name, lobj **out_lobj, door_info **out_door)
     }
     return -1;
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_find_by_name
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_is_door cpp_lobj_is_door
+#endif
 // 0x477310  Confidence: exact.
 bool lobj_is_door(lobj *l)
 {
@@ -1295,7 +1606,13 @@ bool lobj_is_door(lobj *l)
         return true;
     return false;
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_is_door
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_apply_saved_state cpp_door_apply_saved_state
+#endif
 // 0x477340  Confidence: exact (the saved state is read for every door, before the name test).
 void door_apply_saved_state(const char *name, bool open)
 {
@@ -1309,7 +1626,13 @@ void door_apply_saved_state(const char *name, bool open)
             door_start_move(l, -1.0f, true, true);
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_apply_saved_state
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define door_is_open_by_name cpp_door_is_open_by_name
+#endif
 // 0x4773d0  Confidence: exact.
 bool door_is_open_by_name(const char *name, float fraction)
 {
@@ -1326,7 +1649,13 @@ bool door_is_open_by_name(const char *name, float fraction)
     }
     return false;
 }
+#ifdef RUST_GOALS_DOORS
+#undef door_is_open_by_name
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_find_textured_record cpp_lobj_find_textured_record
+#endif
 // 0x477450  Confidence: exact.
 s3d_textured_record *lobj_find_textured_record(int lobj_index)
 {
@@ -1338,7 +1667,13 @@ s3d_textured_record *lobj_find_textured_record(int lobj_index)
     return (s3d_textured_record *)bsearch(&key, level_s3d.textured, level_s3d.num_textured,
                                           sizeof(s3d_textured_record), lobj_index_compare);
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_find_textured_record
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define level_marker_find cpp_level_marker_find
+#endif
 // 0x4774a0  Confidence: exact (the count and the array are read once).
 bool level_marker_find(const char *name, vector3 *pos, matrix *orient)
 {
@@ -1358,7 +1693,13 @@ bool level_marker_find(const char *name, vector3 *pos, matrix *orient)
     }
     return false;
 }
+#ifdef RUST_GOALS_DOORS
+#undef level_marker_find
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define level_vis_record_find cpp_level_vis_record_find
+#endif
 // 0x477540  Confidence: exact.
 s3d_vis_set *level_vis_record_find(const char *name)
 {
@@ -1372,7 +1713,13 @@ s3d_vis_set *level_vis_record_find(const char *name)
     }
     return NULL;
 }
+#ifdef RUST_GOALS_DOORS
+#undef level_vis_record_find
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define level_trigger_record_find cpp_level_trigger_record_find
+#endif
 // 0x477580  Confidence: exact.
 s3d_named_path *level_trigger_record_find(const char *name)
 {
@@ -1386,12 +1733,21 @@ s3d_named_path *level_trigger_record_find(const char *name)
     }
     return NULL;
 }
+#ifdef RUST_GOALS_DOORS
+#undef level_trigger_record_find
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_get_layer cpp_lobj_get_layer
+#endif
 // 0x4775c0  Confidence: exact.
 int lobj_get_layer(int lobj_index)
 {
     return lobjs[lobj_index].get_layer_n(0);
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_get_layer
+#endif
 
 // 0x4775e0  Confidence: exact (VC6 byte match) (one dword store of -1; a constructor: it returns this; D803).
 lobj::lobj()
@@ -1399,12 +1755,24 @@ lobj::lobj()
     *(int *)layers = -1;
 }
 
+#ifdef RUST_GOALS_DOORS
+#define get_layer_n cpp_get_layer_n
+#define lobj lobj_gd_cpp
+#endif
 // 0x4775f0  Confidence: exact. ret 4.
 int lobj::get_layer_n(int n)
 {
     return layers[n];
 }
+#ifdef RUST_GOALS_DOORS
+#undef get_layer_n
+#undef lobj
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define pick_layer cpp_pick_layer
+#define lobj lobj_gd_cpp
+#endif
 // 0x477600  Confidence: exact. ret 8. Only found[0] is initialised. Two navigable layers: the
 // layer-transition edges decide.
 int lobj::pick_layer(const vector3 *pos, int r)
@@ -1427,13 +1795,28 @@ int lobj::pick_layer(const vector3 *pos, int r)
         return pf_layer_from_edges(found[0], found[1], pos);
     return layers[1];
 }
+#ifdef RUST_GOALS_DOORS
+#undef pick_layer
+#undef lobj
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define set_layer_n cpp_set_layer_n
+#define lobj lobj_gd_cpp
+#endif
 // 0x4776a0  Confidence: exact. ret 8.
 void lobj::set_layer_n(int n, int layer)
 {
     layers[n] = (signed char)layer;
 }
+#ifdef RUST_GOALS_DOORS
+#undef set_layer_n
+#undef lobj
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_index_out_of_range cpp_lobj_index_out_of_range
+#endif
 // 0x4776b0  Confidence: exact.
 bool lobj_index_out_of_range(int index)
 {
@@ -1441,33 +1824,63 @@ bool lobj_index_out_of_range(int index)
         return true;
     return false;
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_index_out_of_range
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_get_bbox cpp_lobj_get_bbox
+#endif
 // 0x4776c0  Confidence: exact.
 void lobj_get_bbox(int index, vector3 *mins, vector3 *maxs)
 {
     *mins = lobjs[index].bbox_min;
     *maxs = lobjs[index].bbox_max;
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_get_bbox
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_get_bounding_sphere cpp_lobj_get_bounding_sphere
+#endif
 // 0x477720  Confidence: exact (VC6 byte match) (the radius is the mesh's +0x30 float).
 void lobj_get_bounding_sphere(int index, vector3 *centre, float *radius)
 {
     *centre = lobjs[index].centre;
     *radius = lobjs[index].mesh->_unk30;
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_get_bounding_sphere
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_get_count cpp_lobj_get_count
+#endif
 // 0x477770  Confidence: exact.
 int lobj_get_count()
 {
     return num_lobjs;
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_get_count
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_from_index cpp_lobj_from_index
+#endif
 // 0x477780  Confidence: exact.
 lobj *lobj_from_index(int index)
 {
     return &lobjs[index];
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_from_index
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobj_find_by_name cpp_lobj_find_by_name
+#endif
 // 0x4777a0  Confidence: exact.
 int lobj_find_by_name(const char *name)
 {
@@ -1479,7 +1892,13 @@ int lobj_find_by_name(const char *name)
     }
     return -1;
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobj_find_by_name
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobjs_hide_by_prefix cpp_lobjs_hide_by_prefix
+#endif
 // 0x4777f0  Confidence: exact.
 void lobjs_hide_by_prefix(const char *prefix)
 {
@@ -1491,7 +1910,13 @@ void lobjs_hide_by_prefix(const char *prefix)
             lobjs[i].flags |= LOBJ_FLAG_HIDDEN;
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobjs_hide_by_prefix
+#endif
 
+#ifdef RUST_GOALS_DOORS
+#define lobjs_show_by_prefix cpp_lobjs_show_by_prefix
+#endif
 // 0x477850  Confidence: exact.
 void lobjs_show_by_prefix(const char *prefix)
 {
@@ -1503,3 +1928,6 @@ void lobjs_show_by_prefix(const char *prefix)
             lobjs[i].flags &= ~LOBJ_FLAG_HIDDEN;
     }
 }
+#ifdef RUST_GOALS_DOORS
+#undef lobjs_show_by_prefix
+#endif
