@@ -24,6 +24,13 @@
 #include "vsdk/math/vector.h"
 #include "vsdk/math/matrix.h"
 #include "summoner/unnamed_cutscene_0x434900.h"
+// The Rust port, round 4 (src/rust/notes/evil_joseph.md, 2026-12-15): with RUST_EVIL_JOSEPH each ported function's
+// window below renames its definition to the C++ reference (members of the *_ej_cpp classes of
+// engine/rust/evil_joseph_rust.h); modern/rust_evil_joseph.cpp defines the public names. Nothing changes without
+// RUST_EVIL_JOSEPH.
+#ifdef RUST_EVIL_JOSEPH
+#include "engine/rust/evil_joseph_rust.h"
+#endif
 #ifdef FIXED_BUILD
 #include "experimental/experimental.h"
 // [Debug] FixedFrameTime (experimental/repro.cpp, repeatable runs): the cutscene clock is the virtual clock then
@@ -69,11 +76,19 @@ camera_sequence::~camera_sequence()
 {
 }
 
+#ifdef RUST_EVIL_JOSEPH
+#define get_state cpp_get_state
+#define camera_sequence camera_sequence_ej_cpp
+#endif
 // 0x493f70  Confidence: exact.
 int camera_sequence::get_state()
 {
     return state;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef get_state
+#undef camera_sequence
+#endif
 
 // ---- cutscene_camera_sequence -----------------------------------------------------------------------
 // 0x493f80  Confidence: exact.
@@ -88,6 +103,10 @@ cutscene_camera_sequence::~cutscene_camera_sequence()
 {
 }
 
+#ifdef RUST_EVIL_JOSEPH
+#define read_track cpp_read_track
+#define cutscene_camera_sequence cutscene_camera_sequence_ej_cpp
+#endif
 // 0x493fd0  Confidence: exact (VC6 8966 byte match, D21800: each key loop as `k = 0; if (k < n) { off = 0; do
 // { ... k++; off += sizeof(key); } while (k < n); }` with the key addressed as a byte offset from the
 // reloaded key pointer, which gives the binary's [keys + offset] operand order). (file, start of this shot in the
@@ -168,7 +187,15 @@ void cutscene_camera_sequence::read_track(File *f, float shot_start)
     }
     track.init_tangents(0);
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef read_track
+#undef cutscene_camera_sequence
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define sample cpp_sample
+#define cutscene_camera_sequence cutscene_camera_sequence_ej_cpp
+#endif
 // 0x494310  Confidence: exact (VC6 8966 byte match: the bounds parenthesised give fld / fld st(1) / fcompp, D12301; the clamp comparisons: `<=` for the start, `>=` for the end, as the
 // branch conditions give them). The cutscene clock has the cutscene file's signed FISUB (GAME BUG G3,
 // docs/sum-exe/timing-bugs.md).
@@ -189,6 +216,10 @@ void cutscene_camera_sequence::sample()
     quaternion q = track.get_rotation(time, 1);
     q.to_matrix_b(&orient);
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef sample
+#undef cutscene_camera_sequence
+#endif
 
 // 0x4943d0  Confidence: exact. Vtable 0x581af0 slot 1.
 vector3 *cutscene_camera_sequence::get_pos()
@@ -203,12 +234,24 @@ matrix3 *cutscene_camera_sequence::get_orient()
 }
 
 // ---- camera_blend_sequence (D3401) ------------------------------------------------------------------
+#ifdef RUST_EVIL_JOSEPH
+#define time_left cpp_time_left
+#define camera_blend_sequence camera_blend_sequence_ej_cpp
+#endif
 // 0x4943f0  Confidence: exact.
 float camera_blend_sequence::time_left()
 {
     return blend_out + blend_in + hold - elapsed;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef time_left
+#undef camera_blend_sequence
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define advance cpp_advance
+#define camera_blend_sequence camera_blend_sequence_ej_cpp
+#endif
 // 0x494400  Confidence: exact (D19700: the target angles' addresses through pointer locals put each
 // camera angle below its target angle, the binary's slots; the weights reuse the argument slot; the three
 // angle unwraps are written out, no helper is called). The weight w ramps 0 -> 1 over blend_in, stays 1
@@ -253,7 +296,14 @@ void camera_blend_sequence::advance(float dt)
     orient.set_from_angles(p0 * u + p1 * w, b0 * u + b1 * w, h0 * u + h1 * w);
     pos = target_pos * w + cam->eye_pos * u;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef advance
+#undef camera_blend_sequence
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define cutscene_camera_tracks_clear cpp_cutscene_camera_tracks_clear
+#endif
 // 0x494680  Confidence: exact. cutscene::load_files, before the shots are read.
 void cutscene_camera_tracks_clear()
 {
@@ -262,3 +312,6 @@ void cutscene_camera_tracks_clear()
     cutscene_cam_keys12_count = 0;
     cutscene_cam_keys8_count = 0;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef cutscene_camera_tracks_clear
+#endif

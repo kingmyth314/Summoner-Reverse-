@@ -1,0 +1,47 @@
+# testsaves/22-evil-urath-and-the-demon.sav (TempleInt2), 2026-12-15, for the Rust round-4 module evil_joseph
+# (src/rust/notes/evil_joseph.md): the Evil Joseph fight, which no round-3 scenario reached (reach.md: only his load).
+# The opening is lateboss-evil_urath.txt's (no input; the act-4 cutscene and the intro play on loading; the party
+# fights Evil Urath from about frame 6,000). At 7,200 Joseph is put next to Evil Urath and Urath is killed (harness
+# shortcuts): lsf_urath_killed plays Machival-Trans1, whose end sends Evil Joseph to label 2 and sets
+# evil_joseph_combat_enabled (level_script_templeint2.cpp), so his AI (idle, select, frame, the helper summons, the
+# HP-band teleports) runs from then on. The darkjo_combat console command at 9,600 (bound with the #ini line) sets the
+# same flag again (a no-op if the cutscene's end already did; cmd_darkjo_combat itself is reached either way). At
+# 16,800 Evil Joseph is killed: lsf_joseph_killed calls evil_joseph_destroy_effects and plays Machival-Trans2.
+# Not run by this agent (no game runs in the porting round); written from the level script and
+# lateboss-evil_urath.txt (Inferred). An equivalence test only (harness teleports and kills). 19,200 frames = 320 s.
+#ini ConsoleKeys Numpad1=darkjo_combat
+atframe 1200
+party
+atframe 6000
+party
+npcdead Evil Urath
+atframe 7200
+npcgoto Evil Urath
+npckill Evil Urath
+atframe 7800
+npcdead Evil Urath
+npcdead Evil Joseph
+atframe 9600
+postkey Numpad1
+atframe 10800
+party
+npcdead Evil Joseph
+atframe 12000
+party
+npcdead Evil Joseph
+atframe 13200
+party
+npcdead Evil Joseph
+atframe 14400
+party
+npcdead Evil Joseph
+atframe 15600
+party
+npcdead Evil Joseph
+atframe 16800
+npcgoto Evil Joseph
+npckill Evil Joseph
+atframe 18000
+npcdead Evil Joseph
+party
+atframe 19200

@@ -41,6 +41,13 @@
 #include "vsdk/ca/character.h"
 #include "summoner/summoner.h"
 #include "summoner/player/player.h"
+// The Rust port, round 4 (src/rust/notes/evil_joseph.md, 2026-12-15): with RUST_EVIL_JOSEPH each ported function's
+// window below renames its definition to the C++ reference cpp_<name> (the ai_state members become members of
+// ai_state_ej_cpp), while the calls in the bodies keep the public names, which modern/rust_evil_joseph.cpp defines.
+// Nothing changes without RUST_EVIL_JOSEPH.
+#ifdef RUST_EVIL_JOSEPH
+#include "engine/rust/evil_joseph_rust.h"
+#endif
 
 #define AIS_CLOSE_COMBAT     0x0f     // as in ai.cpp (sub-mode names 0x59ad94)
 #define AIS_GET_CLOSE        0x16
@@ -81,13 +88,22 @@ bool evil_joseph_loaded;              // 0x248bcfc
 // 0x4c34c0  Confidence: exact. init_ccmd_darkjo_combat (console_command constructor).
 console_command ccmd_darkjo_combat("darkjo_combat", "Sets dark josesph in combat state", cmd_darkjo_combat);   // 0x248b980
 
+#ifdef RUST_EVIL_JOSEPH
+#define cmd_darkjo_combat cpp_cmd_darkjo_combat
+#endif
 // 0x4c34e0  Confidence: exact.
 void cmd_darkjo_combat()
 {
     evil_joseph_combat_enabled = true;
     print_to_console("Setting dark joseph's ai state to combat\n", 0);
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef cmd_darkjo_combat
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_spawn_helpers cpp_evil_joseph_spawn_helpers
+#endif
 // 0x4c3500  Confidence: exact (VC6 byte match, w6 pass; was likely) (the species list is a local array). Creates the four helpers one unit in
 // front of the boss, inactive and hidden; the handles are packed (a failed create leaves no gap).
 void evil_joseph_spawn_helpers(Character *boss)
@@ -114,7 +130,14 @@ void evil_joseph_spawn_helpers(Character *boss)
         }
     }
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_spawn_helpers
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_boss_load cpp_evil_joseph_boss_load
+#define ai_state ai_state_ej_cpp
+#endif
 // 0x4c35e0  Confidence: exact (VC6 byte match, w6 pass; was likely). Runs once per level (evil_joseph_unload clears the flag). The boss
 // carries the "Sword of Summoners" as his one attachment, starts hidden (flag 8, plus the ready stance
 // flag 1) and creates his helpers.
@@ -156,7 +179,14 @@ void ai_state::evil_joseph_boss_load()
     evil_joseph_248bcf0 = -1;
     evil_joseph_248bcec = -1;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_boss_load
+#undef ai_state
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_find_teleports cpp_evil_joseph_find_teleports
+#endif
 // 0x4c3720  Confidence: exact (VC6 byte match, match24; was likely) (the numbers are a local array). Teleport points 1..4 (by HP band) are
 // "$tele_03", "$tele_01", "$tele_05", "$tele_06"; index 0 ("$tele_02") is never used.
 void evil_joseph_find_teleports()
@@ -175,7 +205,13 @@ void evil_joseph_find_teleports()
         evil_joseph_teleports[i] = navpoint_find(name);
     }
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_find_teleports
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_init_move_tables cpp_evil_joseph_init_move_tables
+#endif
 // 0x4c3790  Confidence: exact (store order as in the binary).
 void evil_joseph_init_move_tables()
 {
@@ -189,13 +225,26 @@ void evil_joseph_init_move_tables()
     evil_joseph_move_7 = &evil_joseph_moves[0][7];
     evil_joseph_move_8 = &evil_joseph_moves[0][8];
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_init_move_tables
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_unload cpp_evil_joseph_unload
+#endif
 // 0x4c37f0  Confidence: exact. boss_ai_unload case 0xc9.
 void evil_joseph_unload()
 {
     evil_joseph_loaded = false;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_unload
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_ai_idle cpp_evil_joseph_ai_idle
+#define ai_state ai_state_ej_cpp
+#endif
 // 0x4c3800  Confidence: exact. boss_ai_idle_dispatch case 0xc9: the combat flag (console, the Urath death
 // script) also makes the boss visible.
 void ai_state::evil_joseph_ai_idle()
@@ -212,7 +261,15 @@ void ai_state::evil_joseph_ai_idle()
         enter_combat();
     }
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_ai_idle
+#undef ai_state
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_ai_frame cpp_evil_joseph_ai_frame
+#define ai_state ai_state_ej_cpp
+#endif
 // 0x4c3860  Confidence: exact (D12406: the hidden test clears target before one combined idle test; the teleport navpoint indexed in the call). The sub-mode switch starts at 0xf (no case -1; byte table 0x4c3968).
 void ai_state::evil_joseph_ai_frame()
 {
@@ -251,7 +308,14 @@ void ai_state::evil_joseph_ai_frame()
         break;
     }
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_ai_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_cast_special cpp_evil_joseph_cast_special
+#endif
 // 0x4c3980  Confidence: exact. boss_cast_special_dispatch case 0xc9: the helper summons are cast directly.
 bool evil_joseph_cast_special(Character *c, int anim)
 {
@@ -265,7 +329,14 @@ bool evil_joseph_cast_special(Character *c, int anim)
     c->perform_spell_cast(spell, false);
     return true;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_cast_special
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_ai_select_action cpp_evil_joseph_ai_select_action
+#define ai_state ai_state_ej_cpp
+#endif
 // 0x4c39b0  Confidence: exact (D12406: the first target pick tests success with the failure return as the else; the HP band ladder shares the "return 1" tails). Below 80 / 60 / 40 / 20 %
 // HP the boss walks once to teleport point 1 / 2 / 3 / 4. Otherwise: while no helper summon is out, a
 // summon move for the next helper; else move 8 with a random move id 1..3.
@@ -361,7 +432,14 @@ int ai_state::evil_joseph_ai_select_action()
     }
     return 3;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_ai_select_action
+#undef ai_state
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define boss_target_list_find cpp_boss_target_list_find
+#endif
 // 0x4c3c70  Confidence: exact. The candidate index of a handle, -1 none (the characters are not
 // NULL-checked).
 int boss_target_list_find(boss_target *list, int count, int handle)
@@ -374,13 +452,25 @@ int boss_target_list_find(boss_target *list, int count, int handle)
     }
     return -1;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef boss_target_list_find
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_set_attack_timer cpp_evil_joseph_set_attack_timer
+#endif
 // 0x4c3ca0  Confidence: exact.
 void evil_joseph_set_attack_timer(int min_ms, int max_ms)
 {
     evil_joseph_attack_timer.SetTimeout(min_ms + (int)(frand() * (max_ms - min_ms)));
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_set_attack_timer
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_pick_helper_summon cpp_evil_joseph_pick_helper_summon
+#endif
 // 0x4c3cd0  Confidence: exact (D12406: the midpoint through vector3 operators, dir block-scoped so the temporaries share its slot; D20502: the boss position through a pointer local and dx * dx in a local). The next helper in turn (the first four calls), then a random one that is
 // alive, active and not the last one (five tries). The summon point is halfway to the target (or
 // cur_character); when that is within 4 of the target, a navigable point 4-8 from the boss in a random
@@ -445,7 +535,14 @@ void evil_joseph_pick_helper_summon(Character *boss)
         }
     }
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_pick_helper_summon
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_check_stage cpp_evil_joseph_check_stage
+#define ai_state ai_state_ej_cpp
+#endif
 // 0x4c3f20  Confidence: exact (VC6 byte match, match24; was likely). boss_ai_check_stage case 0xc9: a dead helper that is not active is revived
 // once its death effect has ended (or it has none); each revival lowers the summon count, so the boss
 // summons again only when every summoned helper has been revived (bosses.md "Helper revive").
@@ -468,12 +565,27 @@ void ai_state::evil_joseph_check_stage()
         boss_resurrect_full(c);
     }
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_check_stage
+#undef ai_state
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_check_stage_b cpp_evil_joseph_check_stage_b
+#define ai_state ai_state_ej_cpp
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. The second call of boss_ai_check_stage case 0xc9.
 void ai_state::evil_joseph_check_stage_b()
 {
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_check_stage_b
+#undef ai_state
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define boss_resurrect_full cpp_boss_resurrect_full
+#endif
 // 0x4c3fb0  Confidence: exact. Back to life at full HP with fresh anims, inactive and hidden (the summon
 // spell shows it again).
 void boss_resurrect_full(Character *c)
@@ -487,7 +599,13 @@ void boss_resurrect_full(Character *c)
     c->set_ai_active(0);
     c->flags |= CF_HIDDEN;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef boss_resurrect_full
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_fire_attack cpp_evil_joseph_fire_attack
+#endif
 // 0x4c4020  Confidence: exact. boss_attack_trigger_dispatch case 0xc9: the summon spell on the chosen
 // helper at the summon point.
 void evil_joseph_fire_attack(Character *boss, Character *target)
@@ -498,7 +616,13 @@ void evil_joseph_fire_attack(Character *boss, Character *target)
     spell_cast_execute(boss, evil_joseph_current_move->spell, evil_joseph_summon_handle, &evil_joseph_summon_pos,
                        boss->layer, 0, 0, 0);
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_fire_attack
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_filter_target cpp_evil_joseph_filter_target
+#endif
 // 0x4c4080  Confidence: exact. boss_target_filter_dispatch case 0xc9: flag 1 within 0.9 of the boss's
 // char_info +0x220 range.
 void evil_joseph_filter_target(Character *boss, boss_target *t)
@@ -506,7 +630,13 @@ void evil_joseph_filter_target(Character *boss, boss_target *t)
     if (boss->info->fov_range * 0.9f > t->dist)
         t->flags |= 1;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_filter_target
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_get_attack_move_id cpp_evil_joseph_get_attack_move_id
+#endif
 // 0x4c40b0  Confidence: exact. The current move is not NULL-checked.
 int evil_joseph_get_attack_move_id()
 {
@@ -514,7 +644,13 @@ int evil_joseph_get_attack_move_id()
         return evil_joseph_attack_move_id;
     return evil_joseph_current_move->variation;
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_get_attack_move_id
+#endif
 
+#ifdef RUST_EVIL_JOSEPH
+#define evil_joseph_destroy_effects cpp_evil_joseph_destroy_effects
+#endif
 // 0x4c40d0  Confidence: exact (VC6 byte match, match24; was likely) (the next pointer is read before the test). Hides and deactivates the
 // helpers and destroys their kind-8 effects (the level scripts' call).
 void evil_joseph_destroy_effects()
@@ -536,3 +672,6 @@ void evil_joseph_destroy_effects()
         }
     }
 }
+#ifdef RUST_EVIL_JOSEPH
+#undef evil_joseph_destroy_effects
+#endif
