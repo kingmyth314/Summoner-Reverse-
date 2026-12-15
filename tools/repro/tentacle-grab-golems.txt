@@ -1,0 +1,23 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers), 2026-12-15, for the Rust round-4 module tentacle
+# (src/rust/notes/tentacle.md): combat-golems' clicks and casts with the experimental Tentacle Beast grab switched on
+# (docs/future/tentacle-grab.md; chance 100 %, traced), so the tentacles that reach the party in combat-golems
+# (round-4 reach: tentacle_beast_ai_select_action, tentacle_collect_area_hits) take the grab branch, and the grab,
+# hold tick, throw and landing code of the unit runs. Not run by the porter (2026-12-15): whether a grab happens in
+# these 90 s is Unknown. An equivalence test (plain against --rust), not a claim about the game.
+#ini Experimental TentacleGrab=1
+#ini Experimental TentacleGrabChance=100
+#ini Debug TraceTentacle=1
+atframe 300
+click 185 190
+atframe 1800
+click 300 140
+atframe 2400
+summon 38
+atframe 3000
+firewall 2 4
+atframe 3600
+party
+firewall 1 3 summon
+atframe 4800
+party
+atframe 5400

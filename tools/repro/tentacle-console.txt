@@ -1,0 +1,19 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers), 2026-12-15, for the Rust round-4 module tentacle
+# (src/rust/notes/tentacle.md): the unit's console command "tentacles" (cmd_tentacles: Joseph and Flece to the
+# navpoint $npc034, all four tentacles into the stance, three dive for 7 s, the battle starts) at frame 200, before the
+# intro's trigger (no click), with the experimental grab on (chance 100 %), then 60 s of the fight as it comes: the
+# dives and surfacings (tentacle_beast_check_stage's submerge / resurface), the swipes and squeezes, the grab and
+# throw. Not run by the porter (2026-12-15): Unknown whether $npc034 exists in this level (cmd_tentacles reads it
+# without a test: a crash in every build if not) and whether the tentacles are active before the intro.
+#ini ConsoleKeys Numpad7=tentacles
+#ini Experimental TentacleGrab=1
+#ini Experimental TentacleGrabChance=100
+atframe 200
+postkey Numpad7
+atframe 1200
+party
+atframe 2400
+party
+atframe 3600
+party
+atframe 4200
