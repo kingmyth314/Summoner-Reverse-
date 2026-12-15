@@ -244,7 +244,7 @@ bool ai_state::is_mode(int m, int sub)
     logf("is_mode(%d,%d,%d) ", char_index(this), m, sub);
     return mode == m && (sub == -1 || submode == sub);
 }
-bool ai_state::is_disabled_any() { logf("is_disabled(%d) ", char_index(this)); return mode == 8; }
+bool ai_state::is_disabled_any() { logf("is_disabled(%d) ", char_index(this)); return mode == 8 || hsh(char_index(this), salt ^ 13) % 3 == 0; }
 bool ai_state::is_combat_e_or_sneak_attack() { logf("is_e_sneak(%d) ", char_index(this)); return mode == 3 && submode == 0xe; }
 bool ai_state::can_be_knocked_down() { logf("can_kd(%d) ", char_index(this)); return hsh(char_index(this), salt ^ 3) % 4 != 0; }
 void ai_state::knock_down(int ms) { logf("knock_down(%d,%d) ", char_index(this), ms); mode = 8; }
@@ -800,6 +800,13 @@ static void random_world()
     }
     for (int i = 0; i < NCHAR; i++)
         ch(i)->combat.opponent = &ch(rnd_in(NCHAR))->combat;
+    // HP near the stage bands now and then (get_max_stat's mock answers from the handle and the salt, set above): the
+    // band mutants (0.2, 0.3, 0.3333, 0.4, 0.6, 0.66, 0.6667, 0.8) need fractions near the thresholds
+    for (int i = 0; i < NCHAR; i++) {
+        int mx = (int)(hsh(ch(i)->handle, 0 ^ salt) % 900);
+        if (mx >= 40 && rnd_in(3) == 0)
+            ch(i)->hp = (float)mx * rnd_f(0.15f, 0.85f);
+    }
     for (int g = 0; g < NGROUPS; g++) {
         groups[g].count = rnd_in(7);
         for (int k = 0; k < 6; k++)
@@ -913,9 +920,9 @@ static void random_world()
     luminar_teleport_timer.value = rnd_timer();
     luminar_beam_timer.value = rnd_timer();
     luminar_throw_velocity = rnd_v(10.0f);
-    luminar_grab_release_health = rnd_f(-100, 900);
+    luminar_grab_release_health = rnd_in(2) ? rnd_f(-100, 900) : -200.0f;
     luminar_throw_gravity = rnd_f(0, 20);
-    luminar_grab_cooldown = rnd_f(-1, 31);
+    luminar_grab_cooldown = rnd_in(3) ? rnd_f(-1, 31) : rnd_f(-0.5f, 1.5f);
     luminar_beam_hit_done = rnd() & 1;
     luminar_beam_fx_variant = rnd() & 1;
     luminar_teleport_dest = rnd_v(30.0f);
@@ -1175,6 +1182,47 @@ int main(int argc, char **argv)
             for (int i = 0; i < NCHAR; i++)
                 if (ch(i)->ai.target == -1 || ch(i)->ai.target >= 900)
                     ch(i)->ai.target = rnd_in(2) ? ch(rnd_in(NCHAR))->handle : ch(i)->ai.target;
+        if ((f == 27 || f == 28) && a0.t && a0.t != a0.c && rnd_in(3) == 0) {
+            // the target at the bite tag now and then (luminar_choose_melee_move's 0.15 test)
+            a0.t->pos.x = a0.c->pos.x + luminar_bite_tag_pos.x + rnd_f(-0.45f, 0.45f);
+            a0.t->pos.z = a0.c->pos.z + luminar_bite_tag_pos.z + rnd_f(-0.45f, 0.45f);
+        }
+        if (f == 28 && a0.t && rnd_in(2) == 0) {
+            // the edge distance just past the attack radius + 0.19 now and then (the mock answers from the handles)
+            float edge = (float)(hsh(a0.c->handle, a0.t->handle ^ salt ^ 1) % 4000) / 400.0f;
+            a0.c->info->attack_radius = edge - rnd_f(0.185f, 0.205f);
+        }
+        if ((f == 62 || f == 65 || f == 71) && rnd_in(2) == 0) {
+            // the party around the boss (or the eruption) now and then: the 6 / 8 radius tests
+            const vector3 &o = f == 71 ? a0.pos : a0.c->pos;
+            for (int i = 0; i < NCHAR; i++)
+                if (ch(i) != a0.c) {
+                    ch(i)->pos.x = o.x + rnd_f(-8.5f, 8.5f);
+                    ch(i)->pos.y = o.y + rnd_f(-2.0f, 2.0f);
+                    ch(i)->pos.z = o.z + rnd_f(-8.5f, 8.5f);
+                }
+        }
+        if (f == 16 && rnd_in(2) == 0) {
+            // coming down past the start of the fall, low over a lower target (the fall product's width)
+            evil_urath_leap_flags = 4;
+            evil_urath_leap_peak_y = 1000.0f;
+            evil_urath_leap_height = rnd_f(-0.05f, 0.05f);
+            nav_slot *ns = (nav_slot *)evil_urath_leap_target;
+            ((navpoint *)ns)->pos.y = rnd_f(-12.0f, -2.5f);
+        }
+        if (f == 62 && rnd_in(2) == 0) {
+            // the party knock-down of moves 10 / 22 (spell 0x3b), every party handle live
+            titus_current_move = rnd_in(2) ? titus_move_10 : titus_move_22;
+            titus_current_move->spell = 0x3b;
+            for (Player *p = party_list.next; p != &party_list; p = p->next)
+                p->handle = live_handle();
+        }
+        if ((f == 56 || f == 57) && rnd_in(3) == 0) {
+            // stage 2 with the move-10 follow-up pending (moves 11 / 12 / 13)
+            titus_stage = 2;
+            titus_flags |= 1;
+            titus_current_move = NULL;
+        }
         if (f == 47 && rnd_in(4) == 0) // titus_update_turn_lock tests the current move for NULL
             a0.c->cur_move = NULL;
         uint32_t rand_seed = rnd();

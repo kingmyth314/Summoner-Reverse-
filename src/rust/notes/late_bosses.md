@@ -24,8 +24,11 @@ counters `rs_late_bosses_counters`.
 | Start (brief read; fast-forward to f1be97c; Sum.exe and hybrid-addrs.txt copied) | 06:34 |
 | End of the pre-port check (D27401 committed, the three scenarios queued) | 06:44 |
 | First build of the Rust (rustc, the difftest's crate root) | 06:59 |
-| Difftest 0 differences | 07:11 |
-| (filled in below) | |
+| Difftest 0 differences (20,000 cases; 300,000 at 07:12) | 07:11 |
+| `--rust` links (unresolved 0; multiply defined 0) | 07:19 |
+| `--rust-check`, plain x64, `--config fixed` linked; strict sweep of the three units | 07:24-07:30 |
+| Mutants: 128 of 136 on the first run (07:12-07:19); the eight missed ones caught after the world generator was widened (07:29) | 07:29 |
+| End (notes, commit) | (below) |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -156,8 +159,9 @@ other way round, boss_ai's dispatchers (round 3) call this module's C names (`ti
 |---|---|
 | (a) reached by an existing scenario (`lateboss-evil_urath.txt`, save 22; the lead's plain vs `--rust` run pending) | Evil Urath 19 of 20 (all but `cmd_urath_combat`) |
 | (a) reached by existing scenarios | Luminar 6: `luminar_ai_idle`, `luminar_ai_select_action`, `luminar_boss_load`, `predict_owner_position`, `luminar_frame_hook`, `luminar_free_bitmap`; Titus 6: `titus_ai_idle`, `titus_boss_load`, `titus_check_stage`, `titus_init_move_tables`, `titus_stage1_reset`, `titus_unload` |
-| (a) pending: written, queued, not run | `late_bosses-urath-console.txt` (`cmd_urath_combat`); `late_bosses-titus-console.txt` (`cmd_titus_combat`, `cmd_titus_stage`, and if the fight starts the Titus AI); `late_bosses-luminar-console.txt` (`cmd_stage`, and if the forced stage 3 teleports, the Luminar AI) |
-| (b) the difftest, a mutant of the function caught | **all 72** (see the check results). For the 41 Luminar and Titus functions no scenario reaches yet, this is the only test |
+| (a) by the three new scenarios (the game agent ran each twice on plain, identical, 06:52; reach on its coverage build) | `late_bosses-urath-console.txt`: all 20 Evil Urath functions, `cmd_urath_combat` among them; `late_bosses-titus-console.txt`: `cmd_titus_stage`, `cmd_titus_combat` (8 of 29); `late_bosses-luminar-console.txt`: `cmd_stage` (7 of 23). The lead's plain vs `--rust` run is pending |
+| Why the Titus and Luminar fights still do not start (the game agent, Observed in the trace dumps) | both bosses' character type is 9 during the intro and 4 after it, so the boss AI frame no longer runs (Luminar's frame hook ran 1,983 times = the intro); titus_combat sets the flag, titus_ai_idle runs, but titus_ai_frame never does. So the console commands cannot start these fights; a scenario would need another way in (Unknown) |
+| (b) the difftest, a mutant of the function caught | **all 72** (136 mutants, see the check results). For the 38 Luminar and Titus functions no scenario reaches (Luminar 16, Titus 21, and `luminar_frame_hook` beyond the intro), this is the only test |
 | (c) unverified | none |
 
 Limits: the difftest's mocks answer from hashes, not from game logic: it proves the two languages agree on the same

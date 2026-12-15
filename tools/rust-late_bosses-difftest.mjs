@@ -125,7 +125,7 @@ const MUTANTS = [
   ["luminar_beam_hit", "* 1.05f", "* 1.1f"],
   ["luminar_beam_hit", "t->add_hp(-125.0f", "t->add_hp(-124.0f"],
   ["luminar_beam_hit", "if (!t || !t->add_hp(-125.0f, owner->handle, 1, false))\n        return;",
-    "if (!t || !t->add_hp(-125.0f, owner->handle, 1, false)) {\n        luminar_beam_hit_done = 2;\n        return;\n    }"],
+    "if (!t || !t->add_hp(-125.0f, owner->handle, 1, false)) {\n        ai_move_flags |= 0x40;\n        return;\n    }"],
   ["luminar_beam_hit", "luminar_beam_timer.SetTimeout(20000);", "luminar_beam_timer.SetTimeout(20001);"],
   ["luminar_hold_attack", "? false : true", "? true : true"],
   ["luminar_can_switch_target", "SetTimeout(5000)", "SetTimeout(5001)"],
