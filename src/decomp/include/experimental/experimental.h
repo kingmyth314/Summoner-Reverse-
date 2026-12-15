@@ -168,6 +168,56 @@ void rust_ai_groups_level_loaded();
 void rust_characters_frame();
 void rust_characters_level_loaded();
 #endif
+#ifdef RUST_AVOIDANCE
+// modern/rust_avoidance.cpp (Rust port round 4, game/unnamed_avoidance_0x4a6710.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_avoidance_frame();
+void rust_avoidance_level_loaded();
+#endif
+#ifdef RUST_GOALS_DOORS
+// modern/rust_goals_doors.cpp (Rust port round 4, game/unnamed_goals_doors_0x475180.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_goals_doors_frame();
+void rust_goals_doors_level_loaded();
+#endif
+#ifdef RUST_SPELLS
+// modern/rust_spells.cpp (Rust port round 4, game/spells.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_spells_frame();
+void rust_spells_level_loaded();
+#endif
+#ifdef RUST_GAMEPLAY
+// modern/rust_gameplay.cpp (Rust port round 4, game/gameplay.cpp and game/unnamed_experience_0x489930.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_gameplay_frame();
+void rust_gameplay_level_loaded();
+#endif
+#ifdef RUST_PYRUL_MACHIVAL
+// modern/rust_pyrul_machival.cpp (Rust port round 4, the bosses Pyrul and Machival, game/unnamed_pyrul_0x4b87c0.cpp and game/unnamed_machival_0x4c0c40.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_pyrul_machival_frame();
+void rust_pyrul_machival_level_loaded();
+#endif
+#ifdef RUST_LATE_BOSSES
+// modern/rust_late_bosses.cpp (Rust port round 4, the bosses Evil Urath, Luminar and Titus, game/unnamed_evil_urath_0x4c4170.cpp, unnamed_luminar_0x4c8d10.cpp, unnamed_titus_0x4c20e0.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_late_bosses_frame();
+void rust_late_bosses_level_loaded();
+#endif
+#ifdef RUST_TENTACLE
+// modern/rust_tentacle.cpp (Rust port round 4, the Tentacle Beast, game/unnamed_tentacle_beast_0x4c6480.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_tentacle_frame();
+void rust_tentacle_level_loaded();
+#endif
+#ifdef RUST_EVIL_JOSEPH
+// modern/rust_evil_joseph.cpp (Rust port round 4, game/unnamed_evil_joseph_0x4c3470.cpp and game/unnamed_cutscene_camera_0x493e50.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_evil_joseph_frame();
+void rust_evil_joseph_level_loaded();
+#endif
+#ifdef RUST_SKELETON
+// modern/rust_skeleton.cpp (Rust port round 4, vsdk/skeleton.cpp and vsdk/character.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_skeleton_frame();
+void rust_skeleton_level_loaded();
+#endif
+#ifdef RUST_CUTSCENE
+// modern/rust_cutscene.cpp (Rust port round 4, game/unnamed_cutscene_0x434900.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_cutscene_frame();
+void rust_cutscene_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

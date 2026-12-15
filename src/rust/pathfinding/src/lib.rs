@@ -72,6 +72,27 @@ pub mod objects;
 pub mod ai_groups;
 #[cfg(feature = "search")]
 pub mod characters;
+// Round 4 of the parallel port (2026-12-15).
+#[cfg(feature = "search")]
+pub mod avoidance;
+#[cfg(feature = "search")]
+pub mod goals_doors;
+#[cfg(feature = "search")]
+pub mod spells;
+#[cfg(feature = "search")]
+pub mod gameplay;
+#[cfg(feature = "search")]
+pub mod pyrul_machival;
+#[cfg(feature = "search")]
+pub mod late_bosses;
+#[cfg(feature = "search")]
+pub mod tentacle;
+#[cfg(feature = "search")]
+pub mod evil_joseph;
+#[cfg(feature = "search")]
+pub mod skeleton;
+#[cfg(feature = "search")]
+pub mod cutscene;
 
 #[cfg(not(test))]
 #[panic_handler]

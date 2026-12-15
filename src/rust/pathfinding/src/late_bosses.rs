@@ -1,0 +1,1 @@
+//! Round 4 of the parallel Rust port (2026-12-15): the bosses Evil Urath, Luminar and Titus, game/unnamed_evil_urath_0x4c4170.cpp, unnamed_luminar_0x4c8d10.cpp, unnamed_titus_0x4c20e0.cpp. Slot created by the lead; filled in by the module's agent.

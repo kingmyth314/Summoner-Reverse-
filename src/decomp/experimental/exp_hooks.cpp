@@ -110,6 +110,36 @@ void exp_frame_end()
 #ifdef RUST_CHARACTERS
     rust_characters_frame();
 #endif
+#ifdef RUST_AVOIDANCE
+    rust_avoidance_frame();
+#endif
+#ifdef RUST_GOALS_DOORS
+    rust_goals_doors_frame();
+#endif
+#ifdef RUST_SPELLS
+    rust_spells_frame();
+#endif
+#ifdef RUST_GAMEPLAY
+    rust_gameplay_frame();
+#endif
+#ifdef RUST_PYRUL_MACHIVAL
+    rust_pyrul_machival_frame();
+#endif
+#ifdef RUST_LATE_BOSSES
+    rust_late_bosses_frame();
+#endif
+#ifdef RUST_TENTACLE
+    rust_tentacle_frame();
+#endif
+#ifdef RUST_EVIL_JOSEPH
+    rust_evil_joseph_frame();
+#endif
+#ifdef RUST_SKELETON
+    rust_skeleton_frame();
+#endif
+#ifdef RUST_CUTSCENE
+    rust_cutscene_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -193,6 +223,36 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_CHARACTERS
     rust_characters_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AVOIDANCE
+    rust_avoidance_level_loaded();
+#endif
+#ifdef RUST_GOALS_DOORS
+    rust_goals_doors_level_loaded();
+#endif
+#ifdef RUST_SPELLS
+    rust_spells_level_loaded();
+#endif
+#ifdef RUST_GAMEPLAY
+    rust_gameplay_level_loaded();
+#endif
+#ifdef RUST_PYRUL_MACHIVAL
+    rust_pyrul_machival_level_loaded();
+#endif
+#ifdef RUST_LATE_BOSSES
+    rust_late_bosses_level_loaded();
+#endif
+#ifdef RUST_TENTACLE
+    rust_tentacle_level_loaded();
+#endif
+#ifdef RUST_EVIL_JOSEPH
+    rust_evil_joseph_level_loaded();
+#endif
+#ifdef RUST_SKELETON
+    rust_skeleton_level_loaded();
+#endif
+#ifdef RUST_CUTSCENE
+    rust_cutscene_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

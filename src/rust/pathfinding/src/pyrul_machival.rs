@@ -1,0 +1,1 @@
+//! Round 4 of the parallel Rust port (2026-12-15): the bosses Pyrul and Machival, game/unnamed_pyrul_0x4b87c0.cpp and game/unnamed_machival_0x4c0c40.cpp. Slot created by the lead; filled in by the module's agent.
