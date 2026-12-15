@@ -1,0 +1,38 @@
+# testsaves/20-luminar.sav (IonaExt02), 2026-12-15, for the Rust round-4 module late_bosses
+# (src/rust/notes/late_bosses.md): Luminar's console command `stage`, bound to keys with the #ini lines below and sent
+# with postkey, to start the fight that never starts by itself (lateboss-luminar.txt: no HP lost in 12,000 frames).
+# luminar_ai_idle calls luminar_ai_select_action with no target, so stage 2 (2,400) only rearms the grab timer and
+# beams nothing; stage 3 (4,800) teleports next to a party member when the teleport timer allows
+# (luminar_teleport_out sets the AI target and the combat mode: luminar_teleport_in, luminar_ai_beam_move_end, the beam
+# in stage 3, then luminar_ai_frame with a target: melee, the grab in stage 2 at 8,400), stage 1 at 10,200. The intro
+# plays to frame 1,983. Not run by the porter (no game runs in the porting round); written from lateboss-luminar.txt
+# and the code (Inferred). Developer commands, not player input: an equivalence test only. 12,000 frames = 200 s.
+#ini ConsoleKeys Numpad1=stage 2
+#ini ConsoleKeys Numpad2=stage 3
+#ini ConsoleKeys Numpad3=stage 1
+atframe 2200
+party
+atframe 2400
+postkey Numpad1
+atframe 3600
+party
+npcdead Luminar
+atframe 4800
+postkey Numpad2
+atframe 6000
+party
+npcdead Luminar
+atframe 7200
+party
+npcdead Luminar
+atframe 8400
+postkey Numpad1
+atframe 9600
+party
+npcdead Luminar
+atframe 10200
+postkey Numpad3
+atframe 10800
+party
+npcdead Luminar
+atframe 12000

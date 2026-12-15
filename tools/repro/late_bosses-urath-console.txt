@@ -1,0 +1,26 @@
+# testsaves/22-evil-urath-and-the-demon.sav (TempleInt2), 2026-12-15, for the Rust round-4 module late_bosses
+# (src/rust/notes/late_bosses.md): Evil Urath's console command urath_combat (cmd_urath_combat, the one function of
+# the unit that lateboss-evil_urath.txt does not reach), bound to a key with the #ini line below and sent with postkey
+# at 3,000, before the fight starts by itself (the party first loses HP between frames 6,000 and 7,200 there), so the
+# boss enters combat earlier: the leaps and spells of evil_urath_ai_frame. Not run by the porter (no game runs in the
+# porting round); written from lateboss-evil_urath.txt and the code (Inferred); the act-4 cutscene and the intro play
+# on loading, so the key may fall in a cutscene, where it is only stored. Developer command, not player input: an
+# equivalence test only. 12,000 frames = 200 s.
+#ini ConsoleKeys Numpad1=urath_combat
+atframe 2400
+party
+atframe 3000
+postkey Numpad1
+atframe 3600
+party
+npcdead Evil Urath
+atframe 6000
+party
+npcdead Evil Urath
+atframe 8400
+party
+npcdead Evil Urath
+atframe 10800
+party
+npcdead Evil Urath
+atframe 12000
