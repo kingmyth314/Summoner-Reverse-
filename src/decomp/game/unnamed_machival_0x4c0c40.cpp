@@ -34,6 +34,15 @@
 #include "summoner/player/player.h"
 #include "summoner/multi/multi.h"
 
+// The Rust port, round 4 (2026-12-15; module pyrul_machival: modern/rust_pyrul_machival.cpp,
+// engine/rust/pyrul_machival_rust.h, src/rust/notes/pyrul_machival.md): each function below sits in a window that renames
+// its definition to the C++ reference cpp_<name> (the ai_state members become members of ai_state_pm_cpp), while the
+// calls in the bodies keep the public names, which modern/rust_pyrul_machival.cpp defines. Nothing changes without
+// RUST_PYRUL_MACHIVAL.
+#ifdef RUST_PYRUL_MACHIVAL
+#include "engine/rust/pyrul_machival_rust.h"
+#endif
+
 #define AIS_CLOSE_COMBAT     0x0f     // as in ai.cpp (sub-mode names 0x59ad94)
 #define AIS_GET_CLOSE        0x16
 #define AIS_GET_FAR          0x17
@@ -66,13 +75,22 @@ boss_attack *machival_move_melee;     // 0x248b378 [0][0]
 console_command ccmd_machival_combat("machival_combat", "Sets machival in combat state",
                                      cmd_machival_combat);   // 0x248b010
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define cmd_machival_combat cpp_cmd_machival_combat
+#endif
 // 0x4c0cf0  Confidence: exact (the store is scheduled between the two pushes).
 void cmd_machival_combat()
 {
     machival_combat_enabled = true;
     print_to_console("Setting machival's ai state to combat\n", 0);
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef cmd_machival_combat
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_filter_target cpp_machival_filter_target
+#endif
 // 0x4c0d10  Confidence: exact. boss_target_filter_dispatch case 0xc5. Flags: 1 = in close combat with the
 // boss and nearer than 4 by the edges; 2 = inside move 3's range; 4 / 8 = in the melee / move 1 cone.
 void machival_filter_target(Character *boss, boss_target *t)
@@ -92,7 +110,13 @@ void machival_filter_target(Character *boss, boss_target *t)
     if (machival_offense_point_reaches(t->character, machival_move_1) == true)
         t->flags |= 8;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_filter_target
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_offense_point_reaches cpp_machival_offense_point_reaches
+#endif
 // 0x4c0dd0  Confidence: exact (VC6 byte match) (the dot product is summed z, y, x). The horizontal distance from the move's
 // offense point within range_max and the direction within the cone (as pyrul_point_in_attack_cone).
 bool machival_offense_point_reaches(Character *c, boss_attack *move)
@@ -106,7 +130,13 @@ bool machival_offense_point_reaches(Character *c, boss_attack *move)
         return false;
     return true;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_offense_point_reaches
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_reset_timers cpp_machival_reset_timers
+#endif
 // 0x4c0e70  Confidence: exact. Called once, at the first target: teleport after 70 s, the three spells
 // after 0-60 s, 0-45 s and 0-30 s.
 void machival_reset_timers()
@@ -116,7 +146,13 @@ void machival_reset_timers()
     machival_spell101_timer.SetTimeout(rand() % 1000 * 45);
     machival_spell102_timer.SetTimeout(rand() % 1000 * 30);
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_reset_timers
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_find_teleports cpp_machival_find_teleports
+#endif
 // 0x4c0ee0  Confidence: exact. "$tele_01" .. "$tele_06" (NULL when missing).
 void machival_find_teleports()
 {
@@ -128,7 +164,14 @@ void machival_find_teleports()
         machival_teleports[i] = navpoint_find(name);
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_find_teleports
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_ai_idle cpp_machival_ai_idle
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c0f20  Confidence: exact. boss_ai_idle_dispatch case 0xc5.
 void ai_state::machival_ai_idle()
 {
@@ -141,7 +184,15 @@ void ai_state::machival_ai_idle()
         enter_combat();
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_ai_idle
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_boss_load cpp_machival_boss_load
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c0f60  Confidence: exact (the offense-point packing loop as in the other loaders; the tag name and the
 // ca_character in locals, D7700). One stage in the table.
 void ai_state::machival_boss_load()
@@ -171,7 +222,14 @@ void ai_state::machival_boss_load()
     machival_find_teleports();
     machival_teleport_navpoint = NULL;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_boss_load
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_init_move_tables cpp_machival_init_move_tables
+#endif
 // 0x4c1030  Confidence: exact (store order as in the binary).
 void machival_init_move_tables()
 {
@@ -182,7 +240,14 @@ void machival_init_move_tables()
     machival_move_4 = &machival_attack_table[0][4];
     machival_move_5 = &machival_attack_table[0][5];
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_init_move_tables
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_ai_frame cpp_machival_ai_frame
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c1070  Confidence: exact (the action result is a switch, D7700; the sub-mode switch: case -1 has its own
 // slot, byte table 0x4c1180; the bodies are laid out 15, 22/23, 51, 52). A multiplayer client only plays
 // the teleport sub-modes; the host and single player think first.
@@ -241,7 +306,14 @@ void ai_state::machival_ai_frame()
         break;
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_ai_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_count_targets_in_reach cpp_machival_count_targets_in_reach
+#endif
 // 0x4c11c0  Confidence: exact (VC6 byte match, match31; was likely) (the candidates' direction is normalised although only the cone tests use
 // it). Counts the candidates inside move 3's range, inside the melee cone and inside move 1's cone; the
 // cones are measured around the direction from the boss to its current target, not the offense points.
@@ -283,7 +355,13 @@ void machival_count_targets_in_reach(Character *boss, int *in_reach, int *in_mel
         }
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_count_targets_in_reach
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_pick_random_party_member cpp_machival_pick_random_party_member
+#endif
 // 0x4c1330  Confidence: exact. A living, visible party member's handle, -1 none. The local list holds 5
 // (no bound check; the party has at most 4).
 int machival_pick_random_party_member()
@@ -302,7 +380,14 @@ int machival_pick_random_party_member()
         return handles[rand() % count];
     return -1;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_pick_random_party_member
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_ai_select_action cpp_machival_ai_select_action
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c13a0  Confidence: exact (VC6 byte match) (D24001: target set from a `t` copy and re-read from its
 // frame slot through a volatile read when hidden, t used for the null test; machival_target_handle read
 // into handle before the pick test). The spell timers run only after the first target was picked (machival_reset_timers); spells 0x64-0x66 are
@@ -432,13 +517,26 @@ spell102:
     }
     return 3;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_ai_select_action
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_set_attack_timer cpp_machival_set_attack_timer
+#endif
 // 0x4c17f0  Confidence: exact (max - min is stored into max's slot for fimul).
 void machival_set_attack_timer(int min_ms, int max_ms)
 {
     machival_attack_timer.SetTimeout(min_ms + (int)(frand() * (max_ms - min_ms)));
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_set_attack_timer
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_update_offense_points cpp_machival_update_offense_points
+#endif
 // 0x4c1820  Confidence: exact (VC6 byte match) (the position sum goes through a temporary), as pyrul_update_attack_points.
 void machival_update_offense_points(Character *c)
 {
@@ -454,7 +552,14 @@ void machival_update_offense_points(Character *c)
         pt->pos = pos + c->centre_offset;
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_update_offense_points
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_cast_spell_at cpp_machival_cast_spell_at
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c18c0  Confidence: exact. The spell's cast move (category 7, the spell's variation), then a cast goal
 // at the point (priority 5000).
 void ai_state::machival_cast_spell_at(int spell, vector3 *pos, int layer)
@@ -470,7 +575,15 @@ void ai_state::machival_cast_spell_at(int spell, vector3 *pos, int layer)
     machival_cast_anim = owner->cur_anim;
     machival_casting_spell = spell;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_cast_spell_at
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_cast_spell cpp_machival_cast_spell
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c1940  Confidence: exact. Spell 0x5b uses category 0 for its move, the others 7.
 void ai_state::machival_cast_spell(int spell, Character *target)
 {
@@ -490,14 +603,30 @@ void ai_state::machival_cast_spell(int spell, Character *target)
     machival_cast_anim = owner->cur_anim;
     machival_casting_spell = spell;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_cast_spell
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_check_stage cpp_machival_check_stage
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c19c0  Confidence: exact. boss_ai_check_stage case 0xc5: no HP stages, only the end of a cast.
 void ai_state::machival_check_stage()
 {
     if (machival_casting_spell != -1 && owner->move_finished(machival_cast_anim))
         machival_casting_spell = -1;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_check_stage
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_ai_melee cpp_machival_ai_melee
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c19f0  Confidence: exact. Sub-mode AIS_CLOSE_COMBAT: once facing the target (or while a move plays),
 // the combat update with the boss move id, both attack slots claimed and the target's guards alerted.
 void ai_state::machival_ai_melee(Character *target)
@@ -511,7 +640,14 @@ void ai_state::machival_ai_melee(Character *target)
         target->ai.alert_guards_of_target(owner);
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_ai_melee
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_knock_down_party cpp_machival_knock_down_party
+#endif
 // 0x4c1a80  Confidence: exact (VC6 byte match). boss_attack_trigger_dispatch case 0xc5. For a move with spell 0x3b, every
 // party member within 8 of the boss is knocked down for 2-3 s with chance 0.8 (the target always).
 void machival_knock_down_party(Character *boss, Character *target)
@@ -531,7 +667,13 @@ void machival_knock_down_party(Character *boss, Character *target)
             c->ai.knock_down(rand_int_range(2000, 3000));
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_knock_down_party
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_get_attack_kind cpp_machival_get_attack_kind
+#endif
 // 0x4c1b60  Confidence: exact. 7 the melee and move 1 (the cone moves), 2..5 moves 2..5, -1 none.
 int machival_get_attack_kind()
 {
@@ -547,7 +689,13 @@ int machival_get_attack_kind()
         return 4;
     return machival_current_move == machival_move_5 ? 5 : -1;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_get_attack_kind
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_attack_test cpp_machival_attack_test
+#endif
 // 0x4c1bc0  Confidence: exact. The party members in the current move's cone whose defence fails; single
 // player walks cur_character's AI group, multiplayer the party list.
 bool machival_attack_test(Character *c)
@@ -579,7 +727,13 @@ bool machival_attack_test(Character *c)
     }
     return machival_area_hit_count > 0;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_attack_test
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_collect_area_hits cpp_machival_collect_area_hits
+#endif
 // 0x4c1d10  Confidence: exact. The members of cur_character's group within 8 of the boss (horizontally)
 // whose defence fails (single player only: no party list branch).
 bool machival_collect_area_hits(Character *c)
@@ -603,7 +757,13 @@ bool machival_collect_area_hits(Character *c)
     }
     return machival_area_hit_count > 0;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_collect_area_hits
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_apply_area_hits cpp_machival_apply_area_hits
+#endif
 // 0x4c1dd0  Confidence: exact.
 void machival_apply_area_hits(Character *c)
 {
@@ -616,7 +776,14 @@ void machival_apply_area_hits(Character *c)
             living_combat_resolve_hit_vs(&c->combat, &t->combat);
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_apply_area_hits
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_teleport cpp_machival_teleport
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c1e20  Confidence: exact (VC6 byte match). (index): a client takes the navpoint the host sent (mp_handle_swi_boss
 // has set machival_teleport_pos; a bad index becomes 0); the host / single player picks one of the six at
 // random and fails when it is the current one. Facing: towards the target, or the navpoint's heading.
@@ -655,7 +822,15 @@ bool ai_state::machival_teleport(int index)
         mp_send_swi_boss(owner, AI_STATE_COMBAT, AIS_MACHIVAL_TELEPORT);
     return true;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_teleport
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_ai_special_move cpp_machival_ai_special_move
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c1f90  Confidence: exact (VC6 byte match). Sub-mode AIS_MACHIVAL_TELEPORT: when the vanish move ends, the boss moves
 // to the navpoint, faces machival_teleport_pos, becomes visible (object flag 1, instance alpha 0xff) and
 // plays the arrival move (8, 0x8b). Until then the object is hidden from frame 69 of the move on.
@@ -677,7 +852,15 @@ void ai_state::machival_ai_special_move()
     if (owner->instance->get_anim_elapsed(owner->cur_move->anim) >= 69.0f)
         owner->obj_flags &= ~1;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_ai_special_move
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_ai_wait_move_end cpp_machival_ai_wait_move_end
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4c2090  Confidence: exact. Sub-mode AIS_MACHIVAL_ARRIVE.
 void ai_state::machival_ai_wait_move_end()
 {
@@ -688,8 +871,18 @@ void ai_state::machival_ai_wait_move_end()
         go_idle();
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_ai_wait_move_end
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define machival_unload cpp_machival_unload
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_ai_unload case 0xc5 (boss_ai.h: folded).
 void machival_unload()
 {
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef machival_unload
+#endif
