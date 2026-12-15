@@ -22,7 +22,9 @@ windows in the unit, the difftest (`tools/rust-cutscene-difftest.mjs`, `src/rust
 | First build of the Rust (rustc of the difftest root) | 06:47 |
 | Difftest: 0 differences in 100,000 cases (first full run); mutants 17 of 19, two replaced (they crashed both sides), then 19 of 19 | 06:55-06:57 |
 | `--rust` link (no wait for the lock) | 06:57-07:01 |
-| `--rust-check`, plain x64, `--config fixed`, strict sweep of the unit | 07:01- (see "Checks") |
+| `--rust-check` link | 07:01-07:05 |
+| Strict sweep of the unit, plain x64, `--config fixed` | 07:05-07:10 |
+| End | 07:11 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -151,8 +153,11 @@ stop. The three compared ones call nothing.
   `get_fog_distances`: `<=`) crashed both sides (a NULL entry in `cutscene_play`, `fogs[-1]`) and were replaced by ones
   that do not (`cutscene_loading_finish` → `cutscene_draw_loading`; far read from the near field): 1,056 and 1,091
   differences.
-- Builds: `--config experimental --compiler clang --arch x64 --rust`: unresolved 0, multiply defined 0, `.addr`
-  written. The rest: see the final report of the porter (filled in below when run).
+- Builds (all through the lock, none waited): `--config experimental --compiler clang --arch x64` with `--rust` and with
+  `--rust-check`: unresolved 0, multiply defined 0, `.addr` written beside each exe; plain x64 and `--config fixed`
+  (VC6): unresolved 0, multiply defined 0.
+- `VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_cutscene_0x434900 --check src/decomp/vc6-matches.txt`: 25 matched,
+  0 lost (the windows change nothing without `RUST_CUTSCENE`).
 
 ## What the lead must run
 
