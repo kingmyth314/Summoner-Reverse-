@@ -15766,7 +15766,8 @@ differed in three places: `CQUAT_TO_FLOAT` folded in double (0x3f10004001000400)
 float return rounded. An out-of-game test (the unit compiled by VC6 8966 at 53-bit precision against the unit
 compiled for x64, 5 seeds x 750,000 products of unit cquats; src/rust/notes/vecquat.md, "Round 4 step 0") gave a
 different short in about one product of unit cquats in 2,100 (x, y, z and w; always by one), and a JavaScript model
-of the two forms matched the two builds in all 750,000 unit cases of one seed (Observed). Under `MODERN_BUILD` the multiplier is
+of the two forms matched the two builds in all 750,000 unit cases of one seed (Observed). Of 56 calls recorded in the
+game (09-phoenix-rider), 2 differed: a key times the identity cquat, which the original does not return unchanged. Under `MODERN_BUILD` the multiplier is
 `(float)CQUAT_TO_FLOAT`, the product goes through a float local and the dot is written out, z term first; then 0
 differences in 5 million cases (Observed). The four conversions go through `(int)`, the low 16 bits that the
 original's `_ftol` and word store keep: a plain `(short)` of an out-of-range value is undefined, and clang lowered it

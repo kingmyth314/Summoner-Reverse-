@@ -255,7 +255,7 @@ unit's own flags (`/Ox /Ob0 /GX /MT /Ow`, run at the 53-bit precision the game u
 by clang for x64 with link-build's flags (`-ffp-eval-method=double -O2`, `MODERN_BUILD`). Inputs, 1,000,000 pairs per
 seed, four kinds in turn: two random unit quaternions scaled to 16383 (as animation keys), a small rotation (up to 0.2
 per component) times a unit key, two near-identity deltas (0.02), and random shorts over the whole range. In-game
-inputs were not captured (no recorder exists for this module; Unknown how the game's inputs spread). The VC6 build is
+inputs: see the recording below. The VC6 build is
 the reference because it matched the original in round 3's dual calls; the listing reading below says why.
 
 | Inputs (5 seeds x 250,000 each) | x64 before D27204: products with a different short | x64 with D27204 |
@@ -297,6 +297,17 @@ the range, so this part changes nothing in the game (Inferred). The Rust `cq_mul
 | `cargo test --release` (src/rust/pathfinding) | 97 passed |
 | `VC6_STRICT=1 node tools/vc6-sweep.mjs --check src/decomp/vc6-matches.txt` | 5,618 match, **0 lost** |
 | `link-build --config experimental --compiler clang --arch x64`, plain and `--rust-check` | unresolved 0; multiply defined 0 each (clang warnings 192 and 196, none in the quaternion unit) |
+
+**In-game inputs (Observed, 2026-12-15).** A recorder build of 0x522a40 (scratch copy, VC6 hybrid DLL in Sum-orig.exe,
+never committed) wrote the inputs of every call to a file; with it, the dual call of the first 60 calls gave 60 same.
+In 09-phoenix-rider (the intro and two minutes of the fight, no input) the function ran only about 60 times, all in
+the first half minute; 56 calls were recorded (33 distinct pairs, all unit cquats, many a key times its conjugate or
+the identity). Through the test programs: **2 of the 56 differ before D27204, 0 after.** Both are a key times the
+identity (0, 0, 0, 16383): the original gives (-12479, -2473, -1832, 10156) for the key (-12480, -2474, -1833,
+10156), the old x64 build (-12479, -2474, -1833, 10156). Products by the identity and by a conjugate land on exact
+integers, where the smallest rounding difference changes the truncated short, so the game hits the difference far
+more often than random unit cquats (1 in 2,100) suggest (Inferred from these 56 calls; the rate over a whole game is
+Unknown).
 
 **Left open:** the other cquat functions of the 64-bit build (`cquat_slerp`, `cquat::log` / `exp` / `normalized`,
 the header's cquat-to-quaternion conversion, `cquat_dot`'s constant, the skeleton unit's uses) still multiply by the
