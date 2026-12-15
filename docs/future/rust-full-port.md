@@ -12,40 +12,43 @@ on it is **Inferred** unless tagged otherwise. In short:
 - about a quarter of the game and engine's lines sit in units that are fully or partly in Rust;
 - the rest is mostly code that the project's checks cannot yet see: the interface, the level scripts, the renderer,
   the files. Building those checks is the first workstream, before porting those areas;
-- the C++ decompilation can never be deleted. It is the byte-matched reference and builds the shipped and fixed
-  exes. A finished port means two trees: the C++ reference and a Rust game;
+- the recommendation is to keep the C++ decompilation for good: it is the byte-matched reference and builds the
+  shipped, fixed and 32-bit exes. A finished port then means two trees, the C++ reference and a Rust game (an owner
+  decision, in the table at the end);
 - the order is: port behind the C ABI with the C++ beside it (as now), make the Rust build the player build, retire
   each module's C++ from that build once it passes a stated bar, then clean up the Rust;
-- the remaining porting is about nine to ten more rounds of round 3's size, plus the check-building and the switch. No date.
+- the remaining porting is about seven to eight more rounds of round 3's size, plus the check-building and the switch. No date.
 
 The earlier assessment ([A Rust port?](rust-port.md)) recommended on 2026-12-12 not to start a full rewrite. That
 stands as written there, with an update that points here.
 
 ## Where the port stands (Observed, 2026-12-15)
 
-- **Functions:** about 930 functions run in Rust: 221 in the pilot, the second module and round 1, 151 in round 2,
-  559 in round 3 (the coverage ledgers, `src/rust/notes/coverage.md`). The decompilation has 7,725 functions written.
+- **Functions:** 979 functions are ported: 24 in the pilot (pfgeom), 24 in the second module (`pathfinding.cpp`), 221
+  in round 1, 151 in round 2, 559 in round 3 (the pages above and the ledgers in `src/rust/notes/coverage.md`). The
+  decompilation has 7,725 functions written.
 - **Units:** 29 of the 259 game and engine source files carry a Rust define, 41,734 of 182,392 lines. That counts
-  whole files and overstates the share. Some files are only partly ported: `pathfinding.cpp` has 24 functions in Rust.
+  whole files, as they are now (with the Rust defines' extra lines), and overstates the share. Some files are only partly ported: `pathfinding.cpp` has 24 functions in Rust.
 - **Evidence:** 462 of round 3's 559 functions ran in Rust in a scenario with an identical trace (class (a)). The
   other 97 rest on a difftest and a caught mutant only (class (b)). Rounds 1 and 2 have their own ledgers.
 
 ## What is left, by area (approximate, 2026-12-15)
 
-Whole-file line counts of the 230 files without a Rust define. Files were sorted by name and then hand-corrected.
-All of them are compiled into the 64-bit player build (Observed in its link map, including the old renderers, the
-script editor and the multiplayer units).
+Whole-file line counts of the 230 files without a Rust define, sorted into areas by name and then by hand. All 230
+are compiled and linked into the 64-bit player build (Observed: each has its object in the link map). Whether all of
+them can run there was not checked. The "seen" column is Inferred from what the state trace hashes.
 
-| Area | Lines | Seen by today's checks? | Note |
+| Area | Lines | Seen by today's checks? (Inferred) | Note |
 |---|---|---|---|
 | Interface: the `new_*` screens, HUD, inventory, dialogue boxes, listbox, window | about 33,000 | barely: the trace hashes game state, not screens | |
 | Gameplay not yet ported: character info, spells, avoidance, doors, gameplay, cutscenes, effects, the late bosses | about 28,000 | yes, mostly | round 4 takes about 19,700 of it |
 | Engine not yet ported: skeleton, character, effects memory, the other vsdk units | about 16,500 | partly | |
-| Rendering above the back ends: scene, level render, `s3d`, lights, bitmaps, fonts | about 17,000 | no | the Vulkan host already replaces the back ends |
+| Rendering above the back ends: scene, level render, `s3d`, lights, bitmaps, fonts | about 17,000 | no | |
 | Level scripts and their machinery (`level_script_*`, `level_scripts*`, `script_internal`) | about 15,000 | partly: flags and positions | 39 level files; the Khosani laboratory's is already in Rust |
 | The in-game script editor and its dialogs | about 6,300 | no | a development tool of the original |
 | Files, parsing, OS, strings, Targa | about 6,300 | at load only | save format must stay bit-exact (hard rule) |
-| The Glide, Direct3D and OpenGL back ends | about 5,900 | no | superseded by Vulkan in the 64-bit build |
+| The OpenGL back end | about 1,600 | no | the default renderer of every rebuilt build, Vulkan's fallback, and the reference the Vulkan renderer is compared with ([Vulkan renderer](vulkan-renderer.md)) |
+| The Direct3D and Glide back ends | about 4,300 | no | still selectable with `[Display] Renderer` in the 64-bit build (Observed in `modern/registry.cpp`) |
 | Multiplayer (net, PXO chat, lobby, menus) | about 8,700 | no | last, by the owner's priority |
 | Sound (DirectSound, streams) | about 3,700 | no | |
 
@@ -61,7 +64,7 @@ nothing equivalent yet, so each needs one before its port starts:
 |---|---|---|
 | Level scripts | script state in the trace: game flags, script variables, which triggers fired, the cutscene queue | `StateTrace`; the 48-level soak |
 | Interface | a screen-state hash per frame (current screen, focused widget, list positions, strings drawn), plus captures at fixed frames | agent mode's `capture`; the repeatable runs |
-| Rendering | a draw-call log hash per frame in the Vulkan host, plus image comparison of captures | the Vulkan renderer's milestone comparisons |
+| Rendering | a hash per frame of the calls into the back end (`gr_*`), the same for OpenGL and Vulkan, plus image comparison of captures | the Vulkan renderer's milestone comparisons against OpenGL |
 | Files and saves | byte comparison of every save written and every table parsed | the 66 test saves; localize's text dump of round 2 |
 | Sound | a log of sound calls (sample, volume, position) per frame | none yet |
 | Multiplayer | Unknown: the game is single-instance, so two players need two machines or a change to the host | |
@@ -97,8 +100,9 @@ Each check is accepted only if it catches a deliberate fault, as the difftests' 
   D27201-D27203 were found exactly there, by reading against the original.
 - **Memory layout.** Three trace differences are unexplained (round 4 plan, "What round 3 taught"). Every move of
   data into Rust makes layout effects more likely.
-- **Unknown fields.** 317 header lines in 65 headers still name an `_unk` field (Observed by grep, 2026-12-15).
-  Phase 5 cannot redesign a structure that is not understood.
+- **Unknown fields.** 317 header lines in 65 headers still contain `_unk` (Observed by grep, 2026-12-15). That counts
+  lines, not fields, so it does not compare with the 120 fields in 47 headers on [A Rust port?](rust-port.md)
+  (2026-12-12). Phase 5 cannot redesign a structure that is not understood.
 - **Class (b) debt.** Every round leaves functions that never ran in Rust in the game (97 in round 3). Phase 3 forces
   them to be paid.
 - **Unsafe Rust.** Phases 1 to 4 are transliteration, so most of the Rust is `unsafe`, as large as the C++ and no
@@ -106,10 +110,10 @@ Each check is accepted only if it catches a deliberate fault, as the difftests' 
 
 ## Rate (Inferred, no date)
 
-Round 3 moved about 13,600 code lines in about 2.5 hours from launch to verified, with 15 agents, and half the porting
-time was lost to the build lock. The code left is about 140,700 whole-file lines; leaving out the script
-editor, the old back ends and multiplayer, about 120,000. That is about nine to ten rounds of round 3's size if every area went as fast as
-gameplay did. It will not: the interface, rendering and sound need their checks first (workstream 0), and they are
+Round 3 moved sixteen units in about 2.5 hours from launch to verified, with 15 agents: 13,600 code lines, 16,426
+whole-file lines before the round (Observed at c1d8f89). Half its porting time was lost to the build lock. The code
+left is about 140,700 whole-file lines; without the script editor, the Direct3D and Glide back ends and multiplayer,
+about 121,000. That is about seven to eight rounds of round 3's size if every area went as fast as gameplay did. It will not: the interface, rendering and sound need their checks first (workstream 0), and they are
 harder to drive with scenarios. The pace is set by the owner's go for each round and by game time, not by the agents.
 
 ## Owner decisions (each with a recommended default)
@@ -117,8 +121,9 @@ harder to drive with scenarios. The pace is set by the owner's go for each round
 | Decision | Recommended |
 |---|---|
 | Faithful port or a new engine? | faithful: verified against the original's behaviour, as every round so far |
+| Keep the C++ decompilation? | yes, for good: it is the byte-matched reference and builds the shipped, fixed and 32-bit exes; so two trees after phase 3 |
 | Port the script editor? | no: drop it from the Rust build (it is a development tool; the owner may want it kept) |
-| Port the Glide, Direct3D and OpenGL back ends? | no: Vulkan only in the Rust build |
+| Port the renderer back ends? | OpenGL yes while it is the default and the reference (or make Vulkan the default first); Direct3D and Glide no |
 | Multiplayer | last, as already decided; possibly never in Rust |
 | When the Rust build becomes the player build | when gameplay and engine are in and pass the soak and the test saves |
 | When to retire a module's C++ from the Rust build | at the bar in phase 3, one module at a time |
