@@ -1,7 +1,7 @@
 # testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory)
 # Targets (goals_doors): door_find_by_name, door_set_open, door_set_closed (and door_toggle_state, door_start_move,
 # door_update again). Kind: developer console commands door_open / door_close / door_toggle ([ConsoleKeys] #ini
-# lines, postkey) and the agent's dooropen (the same door_set_open(lobj, -1, 1, 1) / door_set_closed); no player
+# lines, postkey; the agent's dooropen is goals_doors-doors.txt's); no player
 # path (in the game only these console commands call door_find_by_name; door_set_open's other caller is the level
 # restore, gameplay.cpp). Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. The door names are the s3d named-path
 # names the agent's `doors` printed in an earlier KhosaniLab run (Observed, round-3 logs): door 23 LAB-Rm1-SDoor01
@@ -31,10 +31,6 @@ postkey Numpad5
 atframe 1560
 doors 400
 postkey Numpad7
-atframe 1800
-dooropen 24 1
-atframe 2040
-dooropen 24 0
 atframe 2300
 doors 400
 atframe 2400
