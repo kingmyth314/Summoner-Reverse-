@@ -1,0 +1,33 @@
+# testsaves/22-evil-urath-and-the-demon.sav (TempleInt2), 2026-12-15, for the Rust round-4 module pyrul_machival
+# (src/rust/notes/pyrul_machival.md): Machival at full HP in combat, for the teleport chain no round-3 scenario reached
+# (machival_teleport, machival_ai_special_move, machival_ai_wait_move_end: 0 calls in round 3's reach) and the party
+# spell's random member (machival_pick_random_party_member). Machival loads idle on this save (his combat switch is not
+# saved; lateboss-evil_urath.txt ran 6 of the unit's 27 functions); machival_combat at 3,000 starts his AI, immortal at
+# 2,400 keeps the party standing. At his first target machival_reset_timers sets the teleport timer to 70 s, so the
+# first teleport (vanish, navpoint $tele_0N, arrival) is due about 4,200 frames after it, about frame 7,300 if he
+# picks a target at once (Inferred; with nobody in reach he casts spell 0x5b at a random party member instead, every
+# 3-5 s). The act-4 cutscene and the intro play on loading (as lateboss-evil_urath.txt); the keys may fall in a
+# cutscene, where the console command is only stored. Not run by the porter (no game runs in the porting round);
+# written from lateboss-evil_urath.txt, ai-machival-cast-point.txt and the code (Inferred). Developer commands, not
+# player input: an equivalence test only. 12,600 frames = 210 s.
+#ini ConsoleKeys Numpad1=machival_combat
+#ini ConsoleKeys Numpad2=immortal
+atframe 1200
+party
+atframe 2400
+postkey Numpad2
+atframe 3000
+postkey Numpad1
+atframe 3600
+party
+npcdead Machival
+atframe 6000
+party
+npcdead Machival
+atframe 8400
+party
+npcdead Machival
+atframe 10800
+party
+npcdead Machival
+atframe 12600

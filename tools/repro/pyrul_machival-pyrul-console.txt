@@ -1,0 +1,42 @@
+# testsaves/19-pyrul.sav (KhosaniLab2), 2026-12-15, for the Rust round-4 module pyrul_machival
+# (src/rust/notes/pyrul_machival.md): Pyrul's two console commands (cmd_pyrul_combat, cmd_pyrul_stage) and the forced
+# stages, never reached by lateboss-pyrul.txt (round 3's reach: pyrul_timer_b_reset, pyrul_get_missile_origin and the
+# commands 0 calls). The opening is lateboss-pyrul.txt's (a double click twice walks Joseph to the trigger of the intro;
+# the letterbox from about frame 350); immortal at 300 keeps the party standing (the party fell between frames 4,800
+# and 6,000 without it), pyrul_combat at 1,500, then forced stages 3 (2,400: pyrul_timer_b_reset, the stage 3 moves:
+# fireballs from the missile bone, pyrul_get_missile_origin), 2 (5,400), 3 again (7,800) and a bad stage (pyrul_stage
+# 5, refused with a console message) at 9,000. Not run by the porter (no game runs in the porting round); written from
+# lateboss-pyrul.txt and the code (Inferred). Developer commands, not player input: an equivalence test only.
+# 10,800 frames = 180 s.
+#ini ConsoleKeys Numpad1=pyrul_combat
+#ini ConsoleKeys Numpad2=pyrul_stage 3
+#ini ConsoleKeys Numpad3=pyrul_stage 2
+#ini ConsoleKeys Numpad4=pyrul_stage 5
+#ini ConsoleKeys Numpad5=immortal
+atframe 150
+click 800 380 2
+click 800 380 2
+atframe 300
+postkey Numpad5
+atframe 1200
+party
+npcdead Pyrul
+atframe 1500
+postkey Numpad1
+atframe 2400
+postkey Numpad2
+atframe 3600
+party
+npcdead Pyrul
+atframe 5400
+postkey Numpad3
+atframe 6600
+party
+npcdead Pyrul
+atframe 7800
+postkey Numpad2
+atframe 9000
+postkey Numpad4
+party
+npcdead Pyrul
+atframe 10800
