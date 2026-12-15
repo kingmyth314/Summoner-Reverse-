@@ -76,8 +76,11 @@ static void out(const char *fmt, ...)
     va_start(ap, fmt);
     int n = _vsnprintf(agent_out + agent_out_len, room, fmt, ap);
     va_end(ap);
-    if (n < 0 || (size_t)n >= room)
-        n = (int)strnlen(agent_out + agent_out_len, room);
+    if (n < 0 || (size_t)n >= room) {
+        // memchr, not strnlen: the 32-bit clang build uses VC6's headers, which have no strnlen.
+        const char *z = (const char *)memchr(agent_out + agent_out_len, 0, room);
+        n = z ? (int)(z - (agent_out + agent_out_len)) : (int)room;
+    }
     agent_out_len += (size_t)n;
     agent_out[agent_out_len++] = '\n';
     agent_out[agent_out_len] = 0;
