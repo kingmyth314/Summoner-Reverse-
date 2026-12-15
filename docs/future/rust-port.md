@@ -40,6 +40,12 @@ D27201-D27203; two of them change the 64-bit game. 26 modules are in Rust
 ([Parallel round 3](#parallel-round-3-2026-12-14)).
 
 **Update 2026-12-15:** the owner asked for the whole port to be planned. The plan is on [The full Rust port](rust-full-port.md), and round 4 is drafted in `src/rust/notes/round4-plan.md` (not launched).
+*Later the same day:* round 4 ran, with 12 agents: ten modules, 451 functions (avoidance, AI goals and doors, spell
+casting, gameplay, five late bosses, the Tentacle Beast, skeleton loading, the cutscene player). 84 of 86 scenarios are
+identical in every frame (the other two crash every build); check mode found 0 differences in about 1,005 million
+compared calls. The reading against the original found eight more decompilation errors, D27205-D27212, two of them
+layout errors of the 64-bit build in spell hits. 36 modules, 1,430 functions are in Rust
+([Parallel round 4](#parallel-round-4-2026-12-15)).
 
 ## The size (Observed, 2026-12-12)
 
@@ -1040,3 +1046,108 @@ code. The 64-bit build differs from VC6 only where the notes say so.
   1/16383 constant as a double, `w1*w2` kept in double, the dot product rounded). After the fix 0 in 5 million, and 0 of
   56 recorded game calls on save 09 (2 before). The other cquat functions still use the double constant, untested
   (src/rust/notes/vecquat.md).
+
+## Parallel round 4 (2026-12-15)
+
+**Summary (Observed):** ten more modules in one round of twelve agents: obstacle avoidance, the AI goals and doors,
+spell casting, gameplay and experience, five late bosses, Evil Joseph and the cutscene camera, the Tentacle Beast,
+skeleton loading and the cutscene player. 451 functions (and the experimental grab's 27 helpers), from 16 files of
+15,886 whole-file lines at the prep commit (three of them partly ported); round 3 was 16,426. With rounds 1-3, 1,430
+functions in 36 modules.
+
+**Times:**
+- Step 0, before launch (05:57-06:34): the FIFO lock, the trace investigator, the decisions agent (D27204) and the
+  reach survey of 13 units.
+- Launched 06:34. Porters ended 07:11-07:48. Nine porter branches were merged by 07:47.
+- The tenth, pyrul_machival, stopped at 07:11 without committing. The lead found its work uncommitted at 09:34, ran its
+  last two checks and merged it at 09:36, with the game agent's branch (its 3-hour budget ended at 09:34).
+- Merged tree verified 09:37-09:39; the scenarios on three builds 09:41-10:29; the reverted-fix runs until 10:41.
+
+**Results:**
+- All 84 scenarios that complete are identical frame for frame on plain, `--rust` and `--rust-check`. Check mode
+  found 0 differences in about 1,005 million compared calls of all four rounds' modules, 69.7 million of them round 4's.
+- The pre-port reading found eight decompilation errors, now fixed: D27205-D27212. Two are layout errors of the 64-bit
+  build in spell hits; one changes the VC6 build.
+- The merged plain build differs from the plain before the round in 48 scenarios. With the four fixed units put back to the prep
+  commit, all 48 are identical to round 3's plain. So the fixes (D27204-D27206, D27208-D27212) cause every difference.
+
+Plan: `src/rust/notes/round4-plan.md`; notes per module: `src/rust/notes/<module>.md`; coverage: `coverage.md`,
+"Round 4".
+
+### The modules
+
+| Module | Unit(s) | Ported | Compared / trace-only | Porter's end |
+|---|---|---|---|---|
+| avoidance | game/unnamed_avoidance_0x4a6710.cpp | 67 | 57 / 10 | 07:39 |
+| goals_doors | game/unnamed_goals_doors_0x475180.cpp | 65 | 47 / 18 | 07:34 |
+| spells | game/spells.cpp | 36 of 43 | 20 / 16 | 07:42 |
+| gameplay | game/gameplay.cpp, the experience unit | 42 of 47 | 6 / 36 | 07:25 |
+| pyrul_machival | Pyrul, Machival | 52 | 28 / 24 | stopped 07:11; finished by the lead |
+| late_bosses | Evil Urath, Luminar, Titus | 72 | 29 / 43 | 07:36 |
+| tentacle | the Tentacle Beast | 24 + 27 grab helpers | 7 / 17 | 07:31 |
+| evil_joseph | Evil Joseph, the cutscene camera | 26 | 18 / 8 | 07:25 |
+| skeleton | vsdk/skeleton.cpp, vsdk/character.cpp | 48 of 62 | 28 / 20 | 07:48 |
+| cutscene | game/unnamed_cutscene_0x434900.cpp | 19 | 3 / 16 | 07:11 |
+
+The other two agents:
+- **The game agent (06:34-09:34)** checked that the coverage build plays as plain, ran every porter's and the
+  writer's scenario twice on plain before the merge, and wrote fights: `tentacle-fight` (46 of the Tentacle Beast's 52
+  functions with the grab, against 16) and `late_bosses-luminar-fight` (22 of Luminar's 23; the test save's script
+  waits for a second "go", sent with `callstr`). Titus never starts his fight: he stays character type 4.
+- **The scenario writer** wrote 17 scenarios; 15 repeat on plain. Of the round's crashes, two were the harness's
+  (`out()` in modern/agent.cpp overran its buffer on long `doors` listings; fixed, and `writer-doors-console` now runs),
+  the others are scenario errors (a NULL name into `cmd_character`, a missing `$npc034`, a second harness `summon`).
+
+### How the round differed from round 3
+
+- **Step 0 first:** the trace differences round 3 left open were explained before launch (`blend_bone_keys` reads a
+  never-written quaternion: stack garbage in the plain builds, the identity in the Rust ones;
+  src/rust/notes/trace-differences.md), and `cquat::multiply` was fixed (D27204).
+- **The lock:** a queue in arrival order with four build slots and one game slot. During porting, 173 build grants
+  waited 76 minutes in all (at most 98 s for one grant, 16 minutes for the slowest agent), against about 506
+  agent-minutes in round 3.
+- **Names:** every export is `rs_<module>_*`; no clash at the merge.
+- **Porters' scenarios ran before the merge**, on the game agent's queue.
+
+### Results (Observed, 2026-12-15)
+
+| Test | Result |
+|---|---|
+| Builds, merged tree | `--rust`, `--rust-check`, plain x64, the 32-bit clang build, `--config fixed`: unresolved 0, multiply defined 0; cargo test 130 passed |
+| Difftests | 0 differences in all ten new ones on the merged tree; each porter's mutants all caught (577) |
+| 86 scenarios, plain against `--rust` and `--rust-check` | 84 identical in every frame of both pairs. `player-console` and `items-popup` crash every build, as in round 3. Not run: `ai_think-stealth`, `writer-gameplay-character`, `avoidance-console` |
+| Check mode in the scenarios | 0 differences, about 1,005 million compared calls in all; round 4: avoidance 57.0 million, goals_doors 6.0 million, skeleton 3.5 million, evil_joseph 1.1 million, spells 780,000, tentacle 544,000, gameplay 512,000, late_bosses 143,000, cutscene 122,000, pyrul_machival 60,000 |
+| Undefined-behaviour counters of the ten modules | 0 in every scenario. The Pyrul and Machival porter had expected its offense-point reads at index -1 to show; they did not (notes, correction) |
+| Merged plain against the plain before the round (round 3's traces, or the game agent's for new scenarios) | 35 identical, 48 different, 3 without a reference (the two crashes and `writer-doors-console`, which crashed before the harness fix); with the four fixed units reverted all 48 identical |
+| Coverage | 377 of 451 ported functions class (a), the rest (b), none (c) |
+| Strict sweep | `VC6_STRICT=1 check.mjs`: 5,618 matched, 0 lost |
+
+### Found in the round
+
+- **Eight decompilation errors, fixed** (src/decomp/include/DECISIONS.md; numbered at the merge, the porters' numbers
+  in the entries):
+  - **D27205 and D27212** (64-bit build only): two copies into a spell hit used the 32-bit offset +0x1c, where the
+    64-bit layout has its field at +0x2c, so they wrote over `item` and `power`. D27205 is in `FX_FILL_HIT`, which
+    builds the hits of spell areas and missiles in every fight with spells; D27212 is in `spell_cast_launch_effects`.
+  - **D27206** (clang builds): Luminar's reaches rounded twice.
+  - **D27207** (VC6 build): a triggered spell's hit height rounded once where the original rounds twice.
+  - **D27208-D27211** (64-bit build only): values the original keeps on the x87 stack, rounded to float first. One of
+    them, D27208, gives a combat skill's spell one level less at some chain counts (13 against 12 at chain 2, level 30;
+    Observed in a test).
+- **Harness:** the agent's `out()` buffer overflow (fixed in both hosts); the lead's fix first used `strnlen`, which broke
+  the 32-bit clang build (VC6's headers lack it) and was replaced by `memchr` at the merge.
+- **Open** (in the notes, not fixed): four 64-bit rounding spots in avoidance and a possible VC6 difference in
+  `add_primitive`; goals_doors' `matrix3_unpack_orientation` rounding (multiplayer only); evil_urath's and
+  luminar_beam_start's `(float)` compares; the other cquat functions with the double constant; `titus_ai_select_action`
+  has no check against the original; a possible original bug in skeleton's LOD reload path.
+
+### What the round says about the speed (Inferred)
+
+- **Porting:** ten porters, 37 to 74 minutes each, about 9.4 agent-hours for 15,886 whole-file lines: about 1,700 per
+  agent-hour, about twice round 3's rate in the same measure (about 790; round 3 gave its rate as 650 code lines per agent-hour). The lock wait
+  fell by more than five times.
+- **From launch to verified:** about 4 hours, against 2.5 in round 3. The work was done by 07:48; the rest was waiting
+  for a porter that had stopped silently and for the game agent's fixed budget. A porter that stops without a report
+  has to be noticed sooner (its branch and folder had not changed since 07:11).
+- **For round 5:** check every agent's folder for activity every 30 minutes; end the game agent when the porters are
+  done rather than at a fixed budget.

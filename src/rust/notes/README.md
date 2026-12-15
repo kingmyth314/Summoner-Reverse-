@@ -204,3 +204,26 @@ For the next round (lead, 2026-12-14):
   merge, as the scenario writer's were.
 - A module that changes C++ behaviour under its own define (ai_combat, character_instance) makes its `--rust` C++
   differ from plain; say so at launch, so a trace difference is looked for there first.
+
+## Round 4 (2026-12-15)
+
+Plan: `round4-plan.md` (written with the advisor on 2026-12-15; step 0 before launch). Slots in the prep commit
+f1be97c. New in this round: a FIFO lock with four build slots and one game slot (`scratchpad\round4\lock.mjs`, not
+committed), step 0 before launch (the trace investigator, the decisions agent, the reach survey of 13 units), and every
+porter's scenario run by the game agent before the merge. Twelve agents: ten porters, the game agent, the scenario
+writer.
+
+| Module | Unit(s) | Functions ported | Compared / trace-only | Notes |
+|---|---|---|---|---|
+| avoidance | game/unnamed_avoidance_0x4a6710.cpp | 67 | 57 / 10 | |
+| goals_doors | game/unnamed_goals_doors_0x475180.cpp | 65 | 47 / 18 | found the agent `out()` overflow |
+| spells | game/spells.cpp | 36 of 43 | 20 / 16 | C++ fixes D27207 (VC6), D27208-D27212 (64-bit only) |
+| gameplay | game/gameplay.cpp, game/unnamed_experience_0x489930.cpp | 42 of 47 | 6 / 36 | |
+| pyrul_machival | Pyrul, Machival | 52 | 28 / 24 | the porter stopped before its last two checks; the lead ran them |
+| late_bosses | Evil Urath, Luminar, Titus | 72 | 29 / 43 | C++ fix D27206 (64-bit only) |
+| tentacle | the Tentacle Beast | 24 (+27 grab helpers) | 7 / 17 | |
+| evil_joseph | Evil Joseph, the cutscene camera | 26 | 18 / 8 | |
+| skeleton | vsdk/skeleton.cpp, vsdk/character.cpp | 48 of 62 | 28 / 20 | under the define both sides settle four uninitialised reads |
+| cutscene | game/unnamed_cutscene_0x434900.cpp | 19 | 3 / 16 | |
+
+Results and the speed: docs/future/rust-port.md, "Parallel round 4"; coverage: `coverage.md`, "Round 4".

@@ -75,6 +75,10 @@ effect):
   `offense_points[-1]`, the 28 bytes before the array, which are the last threat record (`pyrul` +0x74, `machival`
   +0x68, in both layouts). The Rust reads the same address (raw pointer) and counts `EV_PYRUL_POINT` / `EV_MACH_POINT`;
   these two events are expected to be non-zero in the game.
+  *Correction (2026-12-15, the lead's merged runs, Observed):* both events stayed 0 in every scenario, although
+  `pyrul_point_in_attack_cone` ran up to 56 times per run (lateboss-pyrul, pyrul_machival-pyrul-console) and
+  `machival_offense_point_reaches` up to 660 times (ai-machival-cast-point, evil_joseph-fight). So the moves the game passes there
+  have a point inside 0-9, and "every retail move has -1" does not hold for these calls; which moves have -1 is Unknown.
 - **A sixth hit.** `pyrul_attack_test_class0 / 2`, `machival_attack_test` and `machival_collect_area_hits` write
   `hits[n++]` for each AI-group member (up to six) that passes: a sixth lands past `hits[5]`. In the 64-bit build that
   is `pyrul`'s tail padding (+0x5ac) and the low half of `machival.teleports[0]`; in the original (32-bit) it is the

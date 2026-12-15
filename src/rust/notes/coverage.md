@@ -487,3 +487,30 @@ ai_think 27 of 32 (left: goal_do_nothing goal_do_approach_party goal_do_special_
 clear_target_and_idle; for the first, second and fourth no code creates their goal types, Inferred by the scenario
 writer), gametarget 22 of 23 (container_examine), party_inventory 28 of 30 (character_find_equipped_type
 character_use_equipped_item), phoenix unchanged (phoenix_set_dive_point).
+
+## Round 4 (lead, 2026-12-15)
+
+Class (a): ran in Rust in at least one of the 84 scenarios that completed on `--rust` or `--rust-check` (the union of
+the at-exit counters), and every one of those scenarios was identical frame for frame against the merged plain build,
+with 0 differences in check mode (Observed). Class (b): every ported function of the ten modules has a one-line mutant
+caught by its difftest (577 mutants, each porter's run; the merged tree reran the difftests, 0 differences, not the
+mutants). Class (c): none. `player-console` and `items-popup` crash every build, as in round 3; `ai_think-stealth`,
+`writer-gameplay-character` (cmd_character passes NULL to set_name) and `avoidance-console` (a second harness `summon`)
+were not run (the last two crash on plain, the game agent's runs).
+
+| Module | (a) | (b) only: never ran in Rust in a scenario |
+|---|---|---|
+| avoidance | 65 of 67 | avoid_age_segments avoid_record_axis_at |
+| goals_doors | 47 of 65 | the 13 multiplayer functions (mp_*, matrix3_pack/unpack_orientation), ai_service_request, mp_handle_srv_req, lobj_door_is_open, lobj_find_textured_record, lobj_get_layer |
+| spells | 29 of 36 | spell_prepare_cast spell_compute_resist spell_cast_launch_effects spell_effect_pool_full spell_effect_add spell_effect_alloc spell_effect_free |
+| gameplay | 41 of 42 | cmd_character (its scenario crashes on plain) |
+| pyrul_machival | 46 of 52 | pyrul_get_missile_origin random_stun_duration machival_pick_random_party_member machival_teleport machival_ai_special_move machival_ai_wait_move_end |
+| late_bosses | 51 of 72 | 21 of Titus's functions: no scenario starts his fight (he stays character type 4 after the intro) |
+| tentacle | 19 of 24 | tentacle_begin_rise tentacle_beast_tentacle_resurface tentacle_beast_cycle_tentacles cmd_tentacles cmd_tentacle_test |
+| evil_joseph | 24 of 26 | camera_blend_sequence::time_left, ::advance (never run in Sum.exe either, the porter's notes) |
+| skeleton | 36 of 48 | ui_stub_ret_543030 vim_free vim_write_header vim_copy_bitmaps get_root_rotation vertex_weights_add vertex_weights_clear_b ensure_skeleton_trigger set_skeleton_trigger_time find_state_skeleton find_action_skeleton report_memory |
+| cutscene | 19 of 19 | |
+
+In all, 377 of 451 ported functions are class (a). No undefined-behaviour event counter of the ten modules was
+non-zero in any scenario (Observed); the only non-zero counts are the Tentacle grab's (picks, takes, throws,
+landings, drops in tentacle-fight and tentacle-grab-golems), which are game events, not faults.

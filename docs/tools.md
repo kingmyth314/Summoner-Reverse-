@@ -581,6 +581,26 @@ tree of 2026-12-14 every one gave 0 differences and caught every mutant (614 in 
 on the player module's shim `rs_cb_pl_camera_set_target`; since 2026-12-14 it matches only the camera module's own
 names.
 
+### Round 4 (added 2026-12-15)
+
+The ten modules of round 4 (`src/rust/notes/<module>.md`), the same options (`--cases N`, `--seed S`, `--mutate
+all|NAME`). Each porter's `--mutate all` caught every mutant (577 in all; avoidance first caught 65 of 67 and replaced
+its two weak mutants; Observed in each module's notes). On the merged tree of 2026-12-15 every difftest exited 0 with
+0 differences (Observed; the mutants were not rerun there).
+
+| Command | Tests |
+|---|---|
+| `node tools/rust-avoidance-difftest.mjs [--check-glue]` | the obstacle avoidance (67 functions; 67 mutants); `--check-glue` runs the real check wrappers |
+| `node tools/rust-goals_doors-difftest.mjs` | the AI goals and the doors (65; 65 mutants) |
+| `node tools/rust-spells-difftest.mjs [--check-glue]` | the spell casting of spells.cpp (36; 36 mutants) |
+| `node tools/rust-gameplay-difftest.mjs` | gameplay.cpp and the experience unit (42; 42 mutants) |
+| `node tools/rust-pyrul_machival-difftest.mjs` | the Pyrul and Machival bosses (52; 66 mutants) |
+| `node tools/rust-late_bosses-difftest.mjs` | Evil Urath, Luminar and Titus (72; 136 mutants) |
+| `node tools/rust-tentacle-difftest.mjs` | the Tentacle Beast (24) and the experimental grab's 27 helpers (61 mutants) |
+| `node tools/rust-evil_joseph-difftest.mjs` | Evil Joseph and the cutscene camera unit (26; 37 mutants) |
+| `node tools/rust-skeleton-difftest.mjs [--rounds N]` | vsdk/skeleton.cpp and vsdk/character.cpp (48; 48 mutants); built on its own with rustc |
+| `node tools/rust-cutscene-difftest.mjs` | the cutscene player (19; 19 mutants) |
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

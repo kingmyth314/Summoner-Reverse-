@@ -31,6 +31,10 @@ stands as written there, with an update that points here.
   whole files, as they are now (with the Rust defines' extra lines), and overstates the share. Some files are only partly ported: `pathfinding.cpp` has 24 functions in Rust.
 - **Evidence:** 462 of round 3's 559 functions ran in Rust in a scenario with an identical trace (class (a)). The
   other 97 rest on a difftest and a caught mutant only (class (b)). Rounds 1 and 2 have their own ledgers.
+- *Update (2026-12-15, after round 4, Observed):* 1,430 functions (451 more in round 4); 45 of the 259 files carry a
+  Rust define, 60,783 of 185,563 lines by the same whole-file count; round 4's evidence: 377 of its 451 functions class
+  (a), the other 74 class (b) ([Parallel round 4](rust-port.md#parallel-round-4-2026-12-15)). The area table below is
+  still the count before round 4.
 
 ## What is left, by area (approximate, 2026-12-15)
 
