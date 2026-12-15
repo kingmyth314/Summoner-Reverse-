@@ -26,7 +26,7 @@
 //! five statics (external under RUST_TENTACLE). Character, ai_state, char_info, move_info, character_instance,
 //! navpoint, ai_group and Player are read through byte offsets (the same numbers are static_asserts in
 //! src/decomp/include/engine/rust/tentacle_rust.h); tentacle_info, lobj_ray and lobj_hit are `#[repr(C)]` mirrors with
-//! compile-time asserts. Every call out of the unit goes through an `extern "C"` shim `rs_cb_tentacle_*`
+//! compile-time asserts. Every call out of the unit goes through an `extern "C"` shim `rs_tentacle_cb_*`
 //! (src/decomp/modern/rust_tentacle.cpp); calls between the unit's own functions are plain Rust calls. The ai_state
 //! members take the ai_state as `self_`.
 //!
@@ -389,69 +389,69 @@ mod game {
         static mut ai_move_flags: u32;
         static mut char_infos: u8; // char_info[256]: read through CI_SIZE_OF / CI_SPECIES
 
-        fn rs_cb_tentacle_living_from_handle(h: i32) -> *mut Character;
-        fn rs_cb_tentacle_frand() -> f32;
-        fn rs_cb_tentacle_ini_int(section: *const c_char, key: *const c_char, def: i32) -> i32;
-        fn rs_cb_tentacle_log(fmt: *const c_char, ...);
-        fn rs_cb_tentacle_timer_set(t: *mut GameTimer, ms: i32);
-        fn rs_cb_tentacle_timer_set_random(t: *mut GameTimer, min_ms: i32, max_ms: i32);
-        fn rs_cb_tentacle_timer_invalidate(t: *mut GameTimer);
-        fn rs_cb_tentacle_timer_elapsed(t: *mut GameTimer) -> bool;
-        fn rs_cb_tentacle_timer_valid(t: *mut GameTimer) -> bool;
-        fn rs_cb_tentacle_combat_is_busy(c: *mut Character) -> bool;
-        fn rs_cb_tentacle_combat_set_owner(c: *mut Character, owner: *mut Character);
-        fn rs_cb_tentacle_combat_update(c: *mut Character, move_id: i32) -> bool;
-        fn rs_cb_tentacle_combat_test_defense(a: *mut u8, b: *mut u8) -> bool;
-        fn rs_cb_tentacle_combat_resolve_hit_vs(a: *mut u8, b: *mut u8) -> bool;
-        fn rs_cb_tentacle_move_playing(c: *mut Character, anim: i32, t: *mut f32) -> bool;
-        fn rs_cb_tentacle_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8;
-        fn rs_cb_tentacle_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32;
-        fn rs_cb_tentacle_move_finished(c: *mut Character, mv: i32) -> bool;
-        fn rs_cb_tentacle_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32;
-        fn rs_cb_tentacle_get_current_move(c: *mut Character) -> *mut u8;
-        fn rs_cb_tentacle_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
-        fn rs_cb_tentacle_get_max_stat(c: *mut Character, stat: i32) -> i32;
-        fn rs_cb_tentacle_update_locomotion_anim(c: *mut Character);
-        fn rs_cb_tentacle_set_flag_2_4(c: *mut Character, arg: i32);
-        fn rs_cb_tentacle_clear_flag_2_4(c: *mut Character);
-        fn rs_cb_tentacle_find_ground(c: *mut Character);
-        fn rs_cb_tentacle_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool;
-        fn rs_cb_tentacle_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
-        fn rs_cb_tentacle_ai_go_idle(s: *mut ai_state);
-        fn rs_cb_tentacle_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool;
-        fn rs_cb_tentacle_ai_is_combat_e_or_sneak_attack(s: *mut ai_state) -> bool;
-        fn rs_cb_tentacle_ai_combat_toggle_ready_stance(s: *mut ai_state) -> bool;
-        fn rs_cb_tentacle_ai_goal_find(s: *mut ai_state, mask: i32, ty: i32, a: i32, b: i32, c: i32, d: *mut vector3, e: i32,
+        fn rs_tentacle_cb_living_from_handle(h: i32) -> *mut Character;
+        fn rs_tentacle_cb_frand() -> f32;
+        fn rs_tentacle_cb_ini_int(section: *const c_char, key: *const c_char, def: i32) -> i32;
+        fn rs_tentacle_cb_log(fmt: *const c_char, ...);
+        fn rs_tentacle_cb_timer_set(t: *mut GameTimer, ms: i32);
+        fn rs_tentacle_cb_timer_set_random(t: *mut GameTimer, min_ms: i32, max_ms: i32);
+        fn rs_tentacle_cb_timer_invalidate(t: *mut GameTimer);
+        fn rs_tentacle_cb_timer_elapsed(t: *mut GameTimer) -> bool;
+        fn rs_tentacle_cb_timer_valid(t: *mut GameTimer) -> bool;
+        fn rs_tentacle_cb_combat_is_busy(c: *mut Character) -> bool;
+        fn rs_tentacle_cb_combat_set_owner(c: *mut Character, owner: *mut Character);
+        fn rs_tentacle_cb_combat_update(c: *mut Character, move_id: i32) -> bool;
+        fn rs_tentacle_cb_combat_test_defense(a: *mut u8, b: *mut u8) -> bool;
+        fn rs_tentacle_cb_combat_resolve_hit_vs(a: *mut u8, b: *mut u8) -> bool;
+        fn rs_tentacle_cb_move_playing(c: *mut Character, anim: i32, t: *mut f32) -> bool;
+        fn rs_tentacle_cb_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8;
+        fn rs_tentacle_cb_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32;
+        fn rs_tentacle_cb_move_finished(c: *mut Character, mv: i32) -> bool;
+        fn rs_tentacle_cb_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32;
+        fn rs_tentacle_cb_get_current_move(c: *mut Character) -> *mut u8;
+        fn rs_tentacle_cb_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
+        fn rs_tentacle_cb_get_max_stat(c: *mut Character, stat: i32) -> i32;
+        fn rs_tentacle_cb_update_locomotion_anim(c: *mut Character);
+        fn rs_tentacle_cb_set_flag_2_4(c: *mut Character, arg: i32);
+        fn rs_tentacle_cb_clear_flag_2_4(c: *mut Character);
+        fn rs_tentacle_cb_find_ground(c: *mut Character);
+        fn rs_tentacle_cb_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool;
+        fn rs_tentacle_cb_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
+        fn rs_tentacle_cb_ai_go_idle(s: *mut ai_state);
+        fn rs_tentacle_cb_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool;
+        fn rs_tentacle_cb_ai_is_combat_e_or_sneak_attack(s: *mut ai_state) -> bool;
+        fn rs_tentacle_cb_ai_combat_toggle_ready_stance(s: *mut ai_state) -> bool;
+        fn rs_tentacle_cb_ai_goal_find(s: *mut ai_state, mask: i32, ty: i32, a: i32, b: i32, c: i32, d: *mut vector3, e: i32,
                                        f: i32) -> i32;
-        fn rs_cb_tentacle_ai_goal_remove(s: *mut ai_state, slot: i32) -> bool;
-        fn rs_cb_tentacle_ai_goals_clear(s: *mut ai_state);
-        fn rs_cb_tentacle_ai_set_combat_mode_goal(s: *mut ai_state, on: bool, priority: i32) -> i32;
-        fn rs_cb_tentacle_charinfo_find_move(info: *mut u8, category: i32, id: i32, loaded_only: bool) -> *mut u8;
-        fn rs_cb_tentacle_clear_state_anims(inst: *mut u8);
-        fn rs_cb_tentacle_set_state_weight(inst: *mut u8, anim: i32, weight: f32);
-        fn rs_cb_tentacle_bone_world_transform(inst: *mut u8, bone: i32, inst_orient: *mut matrix, inst_pos: *mut vector3,
+        fn rs_tentacle_cb_ai_goal_remove(s: *mut ai_state, slot: i32) -> bool;
+        fn rs_tentacle_cb_ai_goals_clear(s: *mut ai_state);
+        fn rs_tentacle_cb_ai_set_combat_mode_goal(s: *mut ai_state, on: bool, priority: i32) -> i32;
+        fn rs_tentacle_cb_charinfo_find_move(info: *mut u8, category: i32, id: i32, loaded_only: bool) -> *mut u8;
+        fn rs_tentacle_cb_clear_state_anims(inst: *mut u8);
+        fn rs_tentacle_cb_set_state_weight(inst: *mut u8, anim: i32, weight: f32);
+        fn rs_tentacle_cb_bone_world_transform(inst: *mut u8, bone: i32, inst_orient: *mut matrix, inst_pos: *mut vector3,
                                                out_orient: *mut matrix, out_pos: *mut vector3);
-        fn rs_cb_tentacle_find_mesh_tag(ca: *mut u8, name: *const c_char) -> i32;
-        fn rs_cb_tentacle_vector3_zero(v: *mut vector3);
-        fn rs_cb_tentacle_make_identity(m: *mut matrix);
-        fn rs_cb_tentacle_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3);
-        fn rs_cb_tentacle_distance(a: *const vector3, b: *const vector3) -> f32;
-        fn rs_cb_tentacle_party_set_leader(p: *mut u8);
-        fn rs_cb_tentacle_camera_set_target(c: *mut Character);
-        fn rs_cb_tentacle_camera_snap_to_target(update_target: bool, full: bool);
-        fn rs_cb_tentacle_fx_attach_to_character(effect: *const c_char, handle: i32, tag: i32, source: i32, a: bool, b: bool)
+        fn rs_tentacle_cb_find_mesh_tag(ca: *mut u8, name: *const c_char) -> i32;
+        fn rs_tentacle_cb_vector3_zero(v: *mut vector3);
+        fn rs_tentacle_cb_make_identity(m: *mut matrix);
+        fn rs_tentacle_cb_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3);
+        fn rs_tentacle_cb_distance(a: *const vector3, b: *const vector3) -> f32;
+        fn rs_tentacle_cb_party_set_leader(p: *mut u8);
+        fn rs_tentacle_cb_camera_set_target(c: *mut Character);
+        fn rs_tentacle_cb_camera_snap_to_target(update_target: bool, full: bool);
+        fn rs_tentacle_cb_fx_attach_to_character(effect: *const c_char, handle: i32, tag: i32, source: i32, a: bool, b: bool)
             -> i32;
-        fn rs_cb_tentacle_mp_is_host() -> bool;
-        fn rs_cb_tentacle_mp_send_obj_update(c: *mut Character, a: i32);
-        fn rs_cb_tentacle_mp_send_swi_boss(c: *mut Character, mode: i32, sub: i32);
-        fn rs_cb_tentacle_lobj_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit);
-        fn rs_cb_tentacle_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
-        fn rs_cb_tentacle_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool;
-        fn rs_cb_tentacle_navpoint_find(name: *const c_char) -> *mut u8;
+        fn rs_tentacle_cb_mp_is_host() -> bool;
+        fn rs_tentacle_cb_mp_send_obj_update(c: *mut Character, a: i32);
+        fn rs_tentacle_cb_mp_send_swi_boss(c: *mut Character, mode: i32, sub: i32);
+        fn rs_tentacle_cb_lobj_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit);
+        fn rs_tentacle_cb_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
+        fn rs_tentacle_cb_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool;
+        fn rs_tentacle_cb_navpoint_find(name: *const c_char) -> *mut u8;
     }
 
     unsafe fn lfh(h: i32) -> *mut Character {
-        rs_cb_tentacle_living_from_handle(h)
+        rs_tentacle_cb_living_from_handle(h)
     }
     unsafe fn living_list_head() -> *mut Character {
         addr_of_mut!(living_list) as *mut Character
@@ -514,6 +514,7 @@ mod game {
     pub const EV_LANDING: usize = 30;
     pub const EV_DROP: usize = 31;
     pub const C_COUNT: usize = 32;
+    // Each function counts in its body, so the calls from inside the unit count too (coverage.md reads them).
     rs_counters!(rs_tentacle_counters, TentacleCounters, C_COUNT);
 
     // ---- The experimental grab (the unit's EXPERIMENTAL_BUILD statics) --------------------------------------------
@@ -521,8 +522,8 @@ mod game {
     /// exp_tentacle_on: the switches, read once.
     unsafe fn exp_on() -> bool {
         if exp_tentacle_state < 0 {
-            exp_tentacle_state = (rs_cb_tentacle_ini_int(cstr!("Experimental"), cstr!("TentacleGrab"), 0) != 0) as i32;
-            let mut chance = rs_cb_tentacle_ini_int(cstr!("Experimental"), cstr!("TentacleGrabChance"), 10);
+            exp_tentacle_state = (rs_tentacle_cb_ini_int(cstr!("Experimental"), cstr!("TentacleGrab"), 0) != 0) as i32;
+            let mut chance = rs_tentacle_cb_ini_int(cstr!("Experimental"), cstr!("TentacleGrabChance"), 10);
             if chance < 0 {
                 chance = 0;
             }
@@ -530,12 +531,12 @@ mod game {
                 chance = 100;
             }
             exp_tentacle_chance = (w(chance as f32) / 100.0) as f32;
-            exp_tentacle_trace_on = (rs_cb_tentacle_ini_int(cstr!("Debug"), cstr!("TraceTentacle"), 0) != 0) as i32;
+            exp_tentacle_trace_on = (rs_tentacle_cb_ini_int(cstr!("Debug"), cstr!("TraceTentacle"), 0) != 0) as i32;
             if exp_tentacle_state != 0 {
-                rs_cb_tentacle_log(cstr!("tentacle grab on: chance %d%% per decision while a grab is allowed%s"), chance,
+                rs_tentacle_cb_log(cstr!("tentacle grab on: chance %d%% per decision while a grab is allowed%s"), chance,
                                    if exp_tentacle_trace_on != 0 { cstr!(", tracing") } else { cstr!("") });
             } else {
-                rs_cb_tentacle_log(cstr!("tentacle grab off ([Experimental] TentacleGrab=0)"));
+                rs_tentacle_cb_log(cstr!("tentacle grab off ([Experimental] TentacleGrab=0)"));
             }
         }
         exp_tentacle_state == 1
@@ -548,7 +549,7 @@ mod game {
         i >= 0 && i < NUM_TENTACLES as i32
     }
     unsafe fn exp_arm_grab_timer() {
-        rs_cb_tentacle_timer_set(grab_timer(), EXP_TENTACLE_GRAB_COOLDOWN);
+        rs_tentacle_cb_timer_set(grab_timer(), EXP_TENTACLE_GRAB_COOLDOWN);
     }
     unsafe fn exp_is_down(c: *mut Character) -> bool {
         (*ch_flags(c) & CF_DEAD) != 0 || ch_hp(c) <= 0.0
@@ -557,34 +558,34 @@ mod game {
         if c.is_null() || (*ch_flags(c) & (CF_HIDDEN | CF_DEAD)) != 0 {
             return false;
         }
-        let flail = rs_cb_tentacle_charinfo_find_move(ch_info(c), 0xe, 0x8c, true);
+        let flail = rs_tentacle_cb_charinfo_find_move(ch_info(c), 0xe, 0x8c, true);
         if flail.is_null() || mv_anim(flail) == -1 {
             return false;
         }
-        !rs_cb_tentacle_find_move(c, 8, 1).is_null()
+        !rs_tentacle_cb_find_move(c, 8, 1).is_null()
     }
     unsafe fn exp_set_anims(tentacle: *mut Character, ready_id: i32, hurt_id: i32) {
-        let ready = rs_cb_tentacle_charinfo_find_move(ch_info(tentacle), 0xe, ready_id, true);
-        let hurt = rs_cb_tentacle_charinfo_find_move(ch_info(tentacle), 0xe, hurt_id, true);
+        let ready = rs_tentacle_cb_charinfo_find_move(ch_info(tentacle), 0xe, ready_id, true);
+        let hurt = rs_tentacle_cb_charinfo_find_move(ch_info(tentacle), 0xe, hurt_id, true);
         if !ready.is_null() {
             fld!(tentacle, CH_ANIM_READY, i32) = mv_anim(ready);
         }
         if !hurt.is_null() {
             fld!(tentacle, CH_ANIM_READY_HURT, i32) = mv_anim(hurt);
         }
-        rs_cb_tentacle_update_locomotion_anim(tentacle);
+        rs_tentacle_cb_update_locomotion_anim(tentacle);
     }
     unsafe fn exp_face_level(c: *mut Character) {
         let up = vector3 { x: 0.0, y: 1.0, z: 0.0 };
         let mut fwd = (*ch_orient(c)).fvec;
         fwd.y = 0.0;
-        rs_cb_tentacle_set_from_forward_up(ch_orient(c), &fwd, &up);
+        rs_tentacle_cb_set_from_forward_up(ch_orient(c), &fwd, &up);
     }
     unsafe fn exp_snap_to_nav(c: *mut Character, lift_y: f32) {
-        if rs_cb_tentacle_pf_point_is_navigable(ch_pos(c), fld!(ch_info(c), CI_SIZE, i32), fld!(c, CH_LAYER, i32)) {
+        if rs_tentacle_cb_pf_point_is_navigable(ch_pos(c), fld!(ch_info(c), CI_SIZE, i32), fld!(c, CH_LAYER, i32)) {
             return;
         }
-        rs_cb_tentacle_pf_find_nearest_navigable_point(ch_pos(c), fld!(ch_info(c), CI_SIZE, i32), fld!(c, CH_LAYER, i32));
+        rs_tentacle_cb_pf_find_nearest_navigable_point(ch_pos(c), fld!(ch_info(c), CI_SIZE, i32), fld!(c, CH_LAYER, i32));
         if (*ch_pos(c)).y < lift_y {
             (*ch_pos(c)).y = lift_y;
         }
@@ -594,17 +595,17 @@ mod game {
         let dying = !alive && (*ch_flags(c) & CF_DEAD) == 0;
         *ch_flags(c) &= !(if dying { CF_TENTACLE_HELD & !CF_HIDDEN } else { CF_TENTACLE_HELD });
         if alive {
-            rs_cb_tentacle_ai_go_idle(ch_ai(c));
+            rs_tentacle_cb_ai_go_idle(ch_ai(c));
         }
         exp_face_level(c);
         exp_snap_to_nav(c, lift_y);
-        rs_cb_tentacle_find_ground(c);
-        let m = if alive { rs_cb_tentacle_find_move(c, 8, 1) } else { null_mut() };
+        rs_tentacle_cb_find_ground(c);
+        let m = if alive { rs_tentacle_cb_find_move(c, 8, 1) } else { null_mut() };
         if !m.is_null() {
-            let h = rs_cb_tentacle_play_move(c, move_as_int(m), 1.0, false, false, false);
-            rs_cb_tentacle_set_flag_2_4(c, h);
+            let h = rs_tentacle_cb_play_move(c, move_as_int(m), 1.0, false, false, false);
+            rs_tentacle_cb_set_flag_2_4(c, h);
         } else {
-            rs_cb_tentacle_clear_flag_2_4(c);
+            rs_tentacle_cb_clear_flag_2_4(c);
         }
     }
     unsafe fn exp_drop(t: *mut tentacle_info, why: *const c_char) {
@@ -618,7 +619,7 @@ mod game {
                 continue;
             }
             let c = lfh(h);
-            rs_cb_tentacle_log(cstr!("tentacle %d: drop %s victim 0x%x (%s), HP %.1f"), idx,
+            rs_tentacle_cb_log(cstr!("tentacle %d: drop %s victim 0x%x (%s), HP %.1f"), idx,
                                if i != 0 { cstr!("thrown") } else { cstr!("held") }, h, why,
                                if c.is_null() { 0.0f64 } else { w(ch_hp(c)) });
             if c.is_null() {
@@ -630,7 +631,7 @@ mod game {
             }
             exp_put_down(c, lift_y);
         }
-        rs_cb_tentacle_timer_invalidate(addr_of_mut!((*t).squeeze_timer));
+        rs_tentacle_cb_timer_invalidate(addr_of_mut!((*t).squeeze_timer));
         if !(*t).character.is_null() {
             exp_set_anims((*t).character, 0x93, 0x95);
         }
@@ -638,19 +639,19 @@ mod game {
     }
     unsafe fn exp_pickup_point(tentacle: *mut Character, t: *mut tentacle_info, out: *mut vector3) {
         let mut orient = matrix::default();
-        let tag = rs_cb_tentacle_find_mesh_tag(fld!(ch_instance(tentacle), INST_CHARACTER, *mut u8), cstr!("$tag-26-pickup"));
+        let tag = rs_tentacle_cb_find_mesh_tag(fld!(ch_instance(tentacle), INST_CHARACTER, *mut u8), cstr!("$tag-26-pickup"));
         if tag == -1 {
             *out = (*t).pickup_pos;
             return;
         }
-        rs_cb_tentacle_bone_world_transform(ch_instance(tentacle), tag, ch_orient(tentacle), ch_pos(tentacle), &mut orient, out);
+        rs_tentacle_cb_bone_world_transform(ch_instance(tentacle), tag, ch_orient(tentacle), ch_pos(tentacle), &mut orient, out);
     }
     unsafe fn exp_flat_distance(a: *const vector3, b: *const vector3) -> f32 {
         let mut p = *a;
         let mut q = *b;
         p.y = 0.0;
         q.y = 0.0;
-        rs_cb_tentacle_distance(&p, &q)
+        rs_tentacle_cb_distance(&p, &q)
     }
     unsafe fn exp_pick_target(tentacle: *mut Character, t: *mut tentacle_info, list: &[*mut Character; 5], count_: usize)
         -> *mut Character {
@@ -672,14 +673,14 @@ mod game {
             return best;
         }
         for &c in &list[..count_] {
-            if exp_grabbable(c) && rs_cb_tentacle_distance_between_edges(tentacle, c, true, -1) < (*t).reach {
+            if exp_grabbable(c) && rs_tentacle_cb_distance_between_edges(tentacle, c, true, -1) < (*t).reach {
                 return c;
             }
         }
         null_mut()
     }
     unsafe fn exp_gate_watchdog() {
-        if tentacle_beast_grab_ready != 0 || rs_cb_tentacle_timer_valid(grab_timer()) {
+        if tentacle_beast_grab_ready != 0 || rs_tentacle_cb_timer_valid(grab_timer()) {
             return;
         }
         for i in 0..NUM_TENTACLES {
@@ -688,12 +689,12 @@ mod game {
                 return;
             }
             if !(*t).character.is_null()
-                && rs_cb_tentacle_ai_is_mode(ch_ai((*t).character), AI_STATE_COMBAT, AIS_TENTACLE_GRAB)
+                && rs_tentacle_cb_ai_is_mode(ch_ai((*t).character), AI_STATE_COMBAT, AIS_TENTACLE_GRAB)
             {
                 return;
             }
         }
-        rs_cb_tentacle_log(cstr!("tentacle: grab gate was stuck closed, timer armed"));
+        rs_tentacle_cb_log(cstr!("tentacle: grab gate was stuck closed, timer armed"));
         exp_arm_grab_timer();
     }
     unsafe fn exp_try_grab(tentacle: *mut Character, t: *mut tentacle_info, list: &[*mut Character; 5], count_: usize)
@@ -705,12 +706,12 @@ mod game {
         if (*t).victim != -1 || (*t).thrown != -1 {
             return null_mut();
         }
-        if !(rs_cb_tentacle_frand() < exp_tentacle_chance) {
+        if !(rs_tentacle_cb_frand() < exp_tentacle_chance) {
             return null_mut();
         }
         let target = exp_pick_target(tentacle, t, list, count_);
         if target.is_null() && exp_tentacle_trace_on != 0 {
-            rs_cb_tentacle_log(cstr!("tentacle %d: grab roll passed, no grabbable candidate"), exp_index(t));
+            rs_tentacle_cb_log(cstr!("tentacle %d: grab roll passed, no grabbable candidate"), exp_index(t));
         }
         target
     }
@@ -719,20 +720,20 @@ mod game {
         let t = act();
         let mut list: [*mut Character; 5] = [null_mut(); 5];
         let mut n: usize = 0;
-        if rs_cb_tentacle_combat_is_busy(ow) {
+        if rs_tentacle_cb_combat_is_busy(ow) {
             return 5;
         }
-        if rs_cb_tentacle_move_playing(ow, *emerge_move(ai), null_mut()) {
+        if rs_tentacle_cb_move_playing(ow, *emerge_move(ai), null_mut()) {
             return 5;
         }
         (*t).move_ = null_mut();
-        if !rs_cb_tentacle_timer_valid(addr_of_mut!((*t).think_timer)) {
-            rs_cb_tentacle_timer_set_random(addr_of_mut!((*t).think_timer), 2500, 5000);
+        if !rs_tentacle_cb_timer_valid(addr_of_mut!((*t).think_timer)) {
+            rs_tentacle_cb_timer_set_random(addr_of_mut!((*t).think_timer), 2500, 5000);
         }
-        if !rs_cb_tentacle_timer_elapsed(addr_of_mut!((*t).think_timer)) {
+        if !rs_tentacle_cb_timer_elapsed(addr_of_mut!((*t).think_timer)) {
             return 5;
         }
-        rs_cb_tentacle_timer_invalidate(addr_of_mut!((*t).think_timer));
+        rs_tentacle_cb_timer_invalidate(addr_of_mut!((*t).think_timer));
         for i in 0..5 {
             if slot_handle(t, i) == -1 {
                 continue;
@@ -765,12 +766,12 @@ mod game {
             (*t).move_ = tentacle_move_86;
             (*t).target = ch_handle(grab);
             tentacle_beast_grab_ready = 0;
-            rs_cb_tentacle_log(cstr!("tentacle %d: grab pick, victim 0x%x, HP %.1f"), exp_index(t), ch_handle(grab),
+            rs_tentacle_cb_log(cstr!("tentacle %d: grab pick, victim 0x%x, HP %.1f"), exp_index(t), ch_handle(grab),
                                w(ch_hp(grab)));
             return 3;
         }
         // The original ladder.
-        let r = rs_cb_tentacle_frand();
+        let r = rs_tentacle_cb_frand();
         let mv = if r < 0.0 {
             tentacle_move_86
         } else if r < 0.3 {
@@ -794,7 +795,7 @@ mod game {
             }
         }
         for &e in &list[..n] {
-            if rs_cb_tentacle_distance_between_edges(ow, e, true, -1) < (*t).reach {
+            if rs_tentacle_cb_distance_between_edges(ow, e, true, -1) < (*t).reach {
                 (*t).move_ = tentacle_move_1;
                 (*t).target = ch_handle(e);
                 return 3;
@@ -812,7 +813,7 @@ mod game {
             if pl_handle(p) != ch_handle(victim) {
                 let c = lfh(pl_handle(p));
                 if !c.is_null() && (*ch_flags(c) & (CF_HIDDEN | CF_DEAD)) == 0 {
-                    rs_cb_tentacle_party_set_leader(p);
+                    rs_tentacle_cb_party_set_leader(p);
                     return;
                 }
             }
@@ -823,73 +824,73 @@ mod game {
         let idx = exp_index(t);
         if victim.is_null() {
             if exp_tentacle_trace_on != 0 {
-                rs_cb_tentacle_log(cstr!("tentacle %d: grab impact, no target"), idx);
+                rs_tentacle_cb_log(cstr!("tentacle %d: grab impact, no target"), idx);
             }
             return;
         }
         if (*ch_flags(victim) & (CF_HIDDEN | CF_DEAD)) != 0 {
             if exp_tentacle_trace_on != 0 {
-                rs_cb_tentacle_log(cstr!("tentacle %d: grab impact, victim 0x%x dead, dying or held (flags 0x%x)"), idx,
+                rs_tentacle_cb_log(cstr!("tentacle %d: grab impact, victim 0x%x dead, dying or held (flags 0x%x)"), idx,
                                    ch_handle(victim), *ch_flags(victim));
             }
             return;
         }
-        let flail = rs_cb_tentacle_charinfo_find_move(ch_info(victim), 0xe, 0x8c, true);
+        let flail = rs_tentacle_cb_charinfo_find_move(ch_info(victim), 0xe, 0x8c, true);
         if flail.is_null() || mv_anim(flail) == -1 {
             if exp_tentacle_trace_on != 0 {
-                rs_cb_tentacle_log(cstr!("tentacle %d: grab impact, victim 0x%x has no flail pose"), idx, ch_handle(victim));
+                rs_tentacle_cb_log(cstr!("tentacle %d: grab impact, victim 0x%x has no flail pose"), idx, ch_handle(victim));
             }
             return;
         }
-        let d = rs_cb_tentacle_distance_between_edges(tentacle, victim, true, -1);
+        let d = rs_tentacle_cb_distance_between_edges(tentacle, victim, true, -1);
         if !(w(d) < w((*t).reach) + 1.0) {
             if exp_tentacle_trace_on != 0 {
-                rs_cb_tentacle_log(cstr!("tentacle %d: grab impact, victim 0x%x out of reach (%.2f, reach %.2f)"), idx,
+                rs_tentacle_cb_log(cstr!("tentacle %d: grab impact, victim 0x%x out of reach (%.2f, reach %.2f)"), idx,
                                    ch_handle(victim), w(d), w((*t).reach));
             }
             return;
         }
         count(EV_GRAB_TAKE);
-        rs_cb_tentacle_clear_state_anims(ch_instance(victim));
-        rs_cb_tentacle_set_state_weight(ch_instance(victim), mv_anim(flail), 1.0);
+        rs_tentacle_cb_clear_state_anims(ch_instance(victim));
+        rs_tentacle_cb_set_state_weight(ch_instance(victim), mv_anim(flail), 1.0);
         (*t).victim = ch_handle(victim);
         (*t).release_hp = ch_hp(tentacle) * 0.75;
-        rs_cb_tentacle_timer_set(addr_of_mut!((*t).hold_timer), 30000);
-        rs_cb_tentacle_timer_set(addr_of_mut!((*t).squeeze_timer), 0);
-        rs_cb_tentacle_set_flag_2_4(victim, -1);
+        rs_tentacle_cb_timer_set(addr_of_mut!((*t).hold_timer), 30000);
+        rs_tentacle_cb_timer_set(addr_of_mut!((*t).squeeze_timer), 0);
+        rs_tentacle_cb_set_flag_2_4(victim, -1);
         *ch_flags(victim) |= CF_TENTACLE_HELD;
         exp_set_anims(tentacle, 0x8d, 0x8d);
         exp_move_lead_off(victim);
-        rs_cb_tentacle_log(cstr!("tentacle %d: grab, victim 0x%x, HP %.1f, tentacle HP %.1f, release below %.1f"), idx,
+        rs_tentacle_cb_log(cstr!("tentacle %d: grab, victim 0x%x, HP %.1f, tentacle HP %.1f, release below %.1f"), idx,
                            ch_handle(victim), w(ch_hp(victim)), w(ch_hp(tentacle)), w((*t).release_hp));
     }
     unsafe fn exp_ai_grab(ai: *mut ai_state, victim: *mut Character) {
         let ow = owner(ai);
         let t = act();
         ai_move_flags |= 4;
-        if rs_cb_tentacle_move_finished(ow, *emerge_move(ai)) {
+        if rs_tentacle_cb_move_finished(ow, *emerge_move(ai)) {
             *emerge_move(ai) = -1;
-            rs_cb_tentacle_ai_go_idle(ai);
+            rs_tentacle_cb_ai_go_idle(ai);
             if (*t).victim == -1 && (*t).thrown == -1 {
-                rs_cb_tentacle_log(cstr!("tentacle %d: grab move ended with nothing held, gate opens in 10 s"), exp_index(t));
+                rs_tentacle_cb_log(cstr!("tentacle %d: grab move ended with nothing held, gate opens in 10 s"), exp_index(t));
                 exp_arm_grab_timer();
             }
             return;
         }
-        if rs_cb_tentacle_move_trigger_fired(ow, 7, false) != 1 {
+        if rs_tentacle_cb_move_trigger_fired(ow, 7, false) != 1 {
             return;
         }
         exp_take_victim(ow, t, victim);
     }
     unsafe fn exp_hold_tick(v: *mut Character, source: i32) {
         if !exp_on() {
-            rs_cb_tentacle_add_hp(v, 3.0, source, 1, false);
+            rs_tentacle_cb_add_hp(v, 3.0, source, 1, false);
             return;
         }
         let before = ch_hp(v);
-        rs_cb_tentacle_add_hp(v, -3.0, source, 1, false);
+        rs_tentacle_cb_add_hp(v, -3.0, source, 1, false);
         if exp_tentacle_trace_on != 0 {
-            rs_cb_tentacle_log(cstr!("tentacle %d: hold tick -3.0, victim 0x%x, HP %.1f -> %.1f"), exp_index(act()),
+            rs_tentacle_cb_log(cstr!("tentacle %d: hold tick -3.0, victim 0x%x, HP %.1f -> %.1f"), exp_index(act()),
                                ch_handle(v), w(before), w(ch_hp(v)));
         }
     }
@@ -902,46 +903,46 @@ mod game {
         (*t).throw_gravity = 0.0;
         let victim = lfh((*t).thrown);
         if victim.is_null() || exp_is_down(victim) {
-            rs_cb_tentacle_log(cstr!("tentacle %d: release, victim 0x%x %s, nothing thrown"), idx, (*t).thrown,
+            rs_tentacle_cb_log(cstr!("tentacle %d: release, victim 0x%x %s, nothing thrown"), idx, (*t).thrown,
                                if victim.is_null() { cstr!("gone") } else { cstr!("dead") });
             if !victim.is_null() {
                 exp_put_down(victim, (*ch_pos(victim)).y);
             }
             (*t).thrown = -1;
-            rs_cb_tentacle_timer_invalidate(addr_of_mut!((*t).squeeze_timer));
+            rs_tentacle_cb_timer_invalidate(addr_of_mut!((*t).squeeze_timer));
             exp_set_anims(tentacle, 0x93, 0x95);
             exp_arm_grab_timer();
             return;
         }
         count(EV_THROW);
-        rs_cb_tentacle_bone_world_transform(ch_instance(tentacle), (*t).grab_tag, ch_orient(tentacle), ch_pos(tentacle),
+        rs_tentacle_cb_bone_world_transform(ch_instance(tentacle), (*t).grab_tag, ch_orient(tentacle), ch_pos(tentacle),
                                             &mut orient, &mut pos);
         let vp = *ch_pos(victim);
         (*t).throw_velocity.x = maths::exp_throw_component((*t).swipe_pos.x, vp.x);
         (*t).throw_velocity.y = maths::exp_throw_component((*t).swipe_pos.y, vp.y);
         (*t).throw_velocity.z = maths::exp_throw_component((*t).swipe_pos.z, vp.z);
-        rs_cb_tentacle_timer_invalidate(addr_of_mut!((*t).squeeze_timer));
+        rs_tentacle_cb_timer_invalidate(addr_of_mut!((*t).squeeze_timer));
         exp_set_anims(tentacle, 0x93, 0x95);
         if victim == cur_character {
-            rs_cb_tentacle_camera_set_target(victim);
+            rs_tentacle_cb_camera_set_target(victim);
         }
         if exp_index_ok(idx) {
             exp_tentacle_throw_start_y[idx as usize] = (*ch_pos(victim)).y;
             exp_tentacle_flight_time[idx as usize] = 0.0;
         }
-        rs_cb_tentacle_log(cstr!("tentacle %d: throw, victim 0x%x, HP %.1f, tentacle HP %.1f, velocity (%.2f %.2f %.2f)"), idx,
+        rs_tentacle_cb_log(cstr!("tentacle %d: throw, victim 0x%x, HP %.1f, tentacle HP %.1f, velocity (%.2f %.2f %.2f)"), idx,
                            ch_handle(victim), w(ch_hp(victim)), w(ch_hp(tentacle)), w((*t).throw_velocity.x),
                            w((*t).throw_velocity.y), w((*t).throw_velocity.z));
     }
     unsafe fn exp_ai_release(ai: *mut ai_state) {
         let ow = owner(ai);
         ai_move_flags |= 4;
-        if rs_cb_tentacle_move_finished(ow, *emerge_move(ai)) {
-            rs_cb_tentacle_ai_go_idle(ai);
+        if rs_tentacle_cb_move_finished(ow, *emerge_move(ai)) {
+            rs_tentacle_cb_ai_go_idle(ai);
             *emerge_move(ai) = -1;
             return;
         }
-        if rs_cb_tentacle_move_trigger_fired(ow, 8, false) != 1 {
+        if rs_tentacle_cb_move_trigger_fired(ow, 8, false) != 1 {
             return;
         }
         exp_throw_victim(ow, act());
@@ -952,11 +953,11 @@ mod game {
         while p != head {
             let c = lfh(pl_handle(p));
             if !c.is_null() {
-                let goal = rs_cb_tentacle_ai_goal_find(ch_ai(c), 4, AI_GOAL_ATTACK, 0, 0, ch_handle((*t).character), null_mut(),
+                let goal = rs_tentacle_cb_ai_goal_find(ch_ai(c), 4, AI_GOAL_ATTACK, 0, 0, ch_handle((*t).character), null_mut(),
                                                        0, 0x6c);
                 if goal != -1 {
-                    rs_cb_tentacle_ai_goal_remove(ch_ai(c), goal);
-                    rs_cb_tentacle_ai_go_idle(ch_ai(c));
+                    rs_tentacle_cb_ai_goal_remove(ch_ai(c), goal);
+                    rs_tentacle_cb_ai_go_idle(ch_ai(c));
                 }
             }
             p = pl_next(p);
@@ -969,7 +970,7 @@ mod game {
         if (*t).victim != -1 || (*t).thrown != -1 {
             exp_drop(t, cstr!("battle end / sink"));
         }
-        rs_cb_tentacle_timer_set(addr_of_mut!((*t).sink_timer), ms);
+        rs_tentacle_cb_timer_set(addr_of_mut!((*t).sink_timer), ms);
         (*t).flags |= TENTACLE_SINKING;
         party_stop_attacking(t);
     }
@@ -986,7 +987,7 @@ mod game {
         ray.flags = 0;
         ray.require_flags = 0x40;
         ray.exclude_flags = 0;
-        rs_cb_tentacle_lobj_raycast_all(&mut ray, &mut hit);
+        rs_tentacle_cb_lobj_raycast_all(&mut ray, &mut hit);
         if hit.num_hits != 0 {
             *ch_pos(r) = add3(scale3(ray.dir, hit.t), ray.start);
             (*ch_pos(r)).y += 0.5;
@@ -1021,7 +1022,7 @@ mod game {
         exp_arm_grab_timer();
         exp_put_down(r, start_y);
         let p = *ch_pos(r);
-        rs_cb_tentacle_log(cstr!("tentacle %d: landing (%s), victim 0x%x, HP %.1f, at (%.2f %.2f %.2f) after %.2f s"), idx, why,
+        rs_tentacle_cb_log(cstr!("tentacle %d: landing (%s), victim 0x%x, HP %.1f, at (%.2f %.2f %.2f) after %.2f s"), idx, why,
                            ch_handle(r), w(ch_hp(r)), w(p.x), w(p.y), w(p.z),
                            if exp_index_ok(idx) { w(exp_tentacle_flight_time[idx as usize]) } else { 0.0f64 });
     }
@@ -1036,7 +1037,7 @@ mod game {
                 exp_drop(t, if v.is_null() { cstr!("held victim gone") } else { cstr!("held victim dead") });
             } else {
                 let mut p = vector3::default();
-                rs_cb_tentacle_bone_world_transform(ch_instance(c), (*t).grab_tag, ch_orient(c), ch_pos(c), ch_orient(v), &mut p);
+                rs_tentacle_cb_bone_world_transform(ch_instance(c), (*t).grab_tag, ch_orient(c), ch_pos(c), ch_orient(v), &mut p);
                 let u = (*ch_orient(v)).uvec;
                 p.x = maths::hang_component(p.x, u.x);
                 p.y = maths::hang_component(p.y, u.y);
@@ -1060,30 +1061,30 @@ mod game {
     /// 0x4c6520 ai_state::tentacle_beast_ai_select_action.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_ai_select_action(self_: *mut ai_state) -> i32 {
-        count(C_SELECT_ACTION);
         select_action(self_)
     }
     unsafe fn select_action(ai: *mut ai_state) -> i32 {
+        count(C_SELECT_ACTION); // here, so the calls from inside the unit count too
         if exp_on() {
             return exp_select_action(ai);
         }
         let ow = owner(ai);
         let mut list: [*mut Character; 5] = [null_mut(); 5];
         let mut n: usize = 0;
-        if rs_cb_tentacle_combat_is_busy(ow) {
+        if rs_tentacle_cb_combat_is_busy(ow) {
             return 5;
         }
-        if rs_cb_tentacle_move_playing(ow, *emerge_move(ai), null_mut()) {
+        if rs_tentacle_cb_move_playing(ow, *emerge_move(ai), null_mut()) {
             return 5;
         }
         (*act()).move_ = null_mut();
-        if !rs_cb_tentacle_timer_valid(addr_of_mut!((*act()).think_timer)) {
-            rs_cb_tentacle_timer_set_random(addr_of_mut!((*act()).think_timer), 2500, 5000);
+        if !rs_tentacle_cb_timer_valid(addr_of_mut!((*act()).think_timer)) {
+            rs_tentacle_cb_timer_set_random(addr_of_mut!((*act()).think_timer), 2500, 5000);
         }
-        if !rs_cb_tentacle_timer_elapsed(addr_of_mut!((*act()).think_timer)) {
+        if !rs_tentacle_cb_timer_elapsed(addr_of_mut!((*act()).think_timer)) {
             return 5;
         }
-        rs_cb_tentacle_timer_invalidate(addr_of_mut!((*act()).think_timer));
+        rs_tentacle_cb_timer_invalidate(addr_of_mut!((*act()).think_timer));
         for i in 0..5 {
             if slot_handle(act(), i) == -1 {
                 continue;
@@ -1113,7 +1114,7 @@ mod game {
         if n == 0 {
             return 4;
         }
-        let r = rs_cb_tentacle_frand();
+        let r = rs_tentacle_cb_frand();
         let mv = if r < 0.0 {
             tentacle_move_86
         } else if r < 0.3 {
@@ -1129,7 +1130,7 @@ mod game {
                 let mut b = (*act()).squeeze_pos;
                 b.y = 0.0;
                 a.y = 0.0;
-                let d = rs_cb_tentacle_distance(&a, &b);
+                let d = rs_tentacle_cb_distance(&a, &b);
                 if d < 3.0 && d < best {
                     best = d;
                     (*act()).move_ = tentacle_move_2;
@@ -1141,7 +1142,7 @@ mod game {
             }
         }
         for &e in &list[..n] {
-            if rs_cb_tentacle_distance_between_edges(ow, e, true, -1) < (*act()).reach {
+            if rs_tentacle_cb_distance_between_edges(ow, e, true, -1) < (*act()).reach {
                 (*act()).move_ = tentacle_move_1;
                 (*act()).target = ch_handle(e);
                 return 3;
@@ -1153,40 +1154,40 @@ mod game {
     /// 0x4c6800 ai_state::tentacle_beast_start_grab.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_start_grab(self_: *mut ai_state) {
-        count(C_START_GRAB);
         start_grab(self_);
     }
     unsafe fn start_grab(ai: *mut ai_state) {
+        count(C_START_GRAB); // here, so the calls from inside the unit count too
         let ow = owner(ai);
-        let m = rs_cb_tentacle_find_move(ow, 0, 0x86);
-        *emerge_move(ai) = rs_cb_tentacle_play_move(ow, move_as_int(m), 1.0, false, false, false);
-        rs_cb_tentacle_ai_set_mode(ai, AI_STATE_COMBAT, AIS_TENTACLE_GRAB);
+        let m = rs_tentacle_cb_find_move(ow, 0, 0x86);
+        *emerge_move(ai) = rs_tentacle_cb_play_move(ow, move_as_int(m), 1.0, false, false, false);
+        rs_tentacle_cb_ai_set_mode(ai, AI_STATE_COMBAT, AIS_TENTACLE_GRAB);
         tentacle_beast_grab_ready = 0;
-        rs_cb_tentacle_timer_invalidate(grab_timer());
+        rs_tentacle_cb_timer_invalidate(grab_timer());
     }
 
     /// 0x4c6850 ai_state::tentacle_beast_ai_grab.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_ai_grab(self_: *mut ai_state, victim: *mut Character) {
-        count(C_AI_GRAB);
         ai_grab(self_, victim);
     }
     unsafe fn ai_grab(ai: *mut ai_state, victim: *mut Character) {
+        count(C_AI_GRAB); // here, so the calls from inside the unit count too
         if exp_on() {
             exp_ai_grab(ai, victim);
             return;
         }
         let ow = owner(ai);
         ai_move_flags |= 4;
-        if rs_cb_tentacle_move_finished(ow, *emerge_move(ai)) {
+        if rs_tentacle_cb_move_finished(ow, *emerge_move(ai)) {
             *emerge_move(ai) = -1;
-            rs_cb_tentacle_ai_go_idle(ai);
+            rs_tentacle_cb_ai_go_idle(ai);
             return;
         }
-        if rs_cb_tentacle_move_trigger_fired(ow, 7, false) == 0 || victim.is_null() {
+        if rs_tentacle_cb_move_trigger_fired(ow, 7, false) == 0 || victim.is_null() {
             return;
         }
-        let m = rs_cb_tentacle_charinfo_find_move(ch_info(victim), 0xe, 0x8c, true);
+        let m = rs_tentacle_cb_charinfo_find_move(ch_info(victim), 0xe, 0x8c, true);
         if m.is_null() {
             return;
         }
@@ -1194,24 +1195,24 @@ mod game {
         if anim == -1 {
             return;
         }
-        rs_cb_tentacle_clear_state_anims(ch_instance(victim));
-        rs_cb_tentacle_set_state_weight(ch_instance(victim), anim, 1.0);
+        rs_tentacle_cb_clear_state_anims(ch_instance(victim));
+        rs_tentacle_cb_set_state_weight(ch_instance(victim), anim, 1.0);
         (*act()).victim = ch_handle(victim);
         (*act()).release_hp = ch_hp(victim) * 0.75;
-        rs_cb_tentacle_timer_set(addr_of_mut!((*act()).hold_timer), 30000);
-        rs_cb_tentacle_timer_set(addr_of_mut!((*act()).squeeze_timer), 0);
-        rs_cb_tentacle_set_flag_2_4(victim, -1);
+        rs_tentacle_cb_timer_set(addr_of_mut!((*act()).hold_timer), 30000);
+        rs_tentacle_cb_timer_set(addr_of_mut!((*act()).squeeze_timer), 0);
+        rs_tentacle_cb_set_flag_2_4(victim, -1);
         *ch_flags(victim) |= CF_TENTACLE_HELD;
         // not NULL-tested in the original
-        let hold = rs_cb_tentacle_charinfo_find_move(ch_info(ow), 0xe, 0x8d, true);
+        let hold = rs_tentacle_cb_charinfo_find_move(ch_info(ow), 0xe, 0x8d, true);
         fld!(ow, CH_ANIM_READY, i32) = core::ptr::read_volatile(hold.wrapping_add(MV_ANIM) as *const i32);
         fld!(ow, CH_ANIM_READY_HURT, i32) = fld!(ow, CH_ANIM_READY, i32);
-        rs_cb_tentacle_update_locomotion_anim(ow);
+        rs_tentacle_cb_update_locomotion_anim(ow);
         let head = party_head();
         let mut p = pl_next(head);
         while p != head {
             if pl_handle(p) != ch_handle(victim) {
-                rs_cb_tentacle_party_set_leader(p);
+                rs_tentacle_cb_party_set_leader(p);
                 return;
             }
             p = pl_next(p);
@@ -1221,35 +1222,35 @@ mod game {
     /// 0x4c69e0 ai_state::tentacle_beast_start_release.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_start_release(self_: *mut ai_state) {
-        count(C_START_RELEASE);
         start_release(self_);
     }
     unsafe fn start_release(ai: *mut ai_state) {
-        if rs_cb_tentacle_ai_is_mode(ai, AI_STATE_COMBAT, AIS_TENTACLE_RELEASE) {
+        count(C_START_RELEASE); // here, so the calls from inside the unit count too
+        if rs_tentacle_cb_ai_is_mode(ai, AI_STATE_COMBAT, AIS_TENTACLE_RELEASE) {
             return;
         }
         let ow = owner(ai);
-        if !rs_cb_tentacle_get_current_move(ow).is_null() {
+        if !rs_tentacle_cb_get_current_move(ow).is_null() {
             return;
         }
-        let m = rs_cb_tentacle_find_move(ow, 0, 0x87);
-        *emerge_move(ai) = rs_cb_tentacle_play_move(ow, move_as_int(m), 1.0, true, false, false);
-        rs_cb_tentacle_ai_set_mode(ai, AI_STATE_COMBAT, AIS_TENTACLE_RELEASE);
+        let m = rs_tentacle_cb_find_move(ow, 0, 0x87);
+        *emerge_move(ai) = rs_tentacle_cb_play_move(ow, move_as_int(m), 1.0, true, false, false);
+        rs_tentacle_cb_ai_set_mode(ai, AI_STATE_COMBAT, AIS_TENTACLE_RELEASE);
         fld!(ai, AI_PRIORITY, i32) = 99999;
         ai_move_flags |= 4;
-        if rs_cb_tentacle_mp_is_host() {
-            rs_cb_tentacle_mp_send_obj_update(ow, 0);
-            rs_cb_tentacle_mp_send_swi_boss(ow, AI_STATE_COMBAT, AIS_TENTACLE_RELEASE);
+        if rs_tentacle_cb_mp_is_host() {
+            rs_tentacle_cb_mp_send_obj_update(ow, 0);
+            rs_tentacle_cb_mp_send_swi_boss(ow, AI_STATE_COMBAT, AIS_TENTACLE_RELEASE);
         }
     }
 
     /// 0x4c6a80 ai_state::tentacle_beast_ai_release.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_ai_release(self_: *mut ai_state) {
-        count(C_AI_RELEASE);
         ai_release(self_);
     }
     unsafe fn ai_release(ai: *mut ai_state) {
+        count(C_AI_RELEASE); // here, so the calls from inside the unit count too
         if exp_on() {
             exp_ai_release(ai);
             return;
@@ -1258,53 +1259,53 @@ mod game {
         let mut orient = matrix::default();
         let mut pos = vector3::default();
         ai_move_flags |= 4;
-        if rs_cb_tentacle_move_finished(ow, *emerge_move(ai)) {
-            rs_cb_tentacle_ai_go_idle(ai);
+        if rs_tentacle_cb_move_finished(ow, *emerge_move(ai)) {
+            rs_tentacle_cb_ai_go_idle(ai);
             *emerge_move(ai) = -1;
             return;
         }
-        if rs_cb_tentacle_move_trigger_fired(ow, 8, false) == 0 {
+        if rs_tentacle_cb_move_trigger_fired(ow, 8, false) == 0 {
             return;
         }
         (*act()).thrown = (*act()).victim;
         (*act()).victim = -1;
         (*act()).throw_gravity = 0.0;
         let victim = lfh((*act()).thrown);
-        rs_cb_tentacle_bone_world_transform(ch_instance(ow), (*act()).grab_tag, ch_orient(ow), ch_pos(ow), &mut orient, &mut pos);
+        rs_tentacle_cb_bone_world_transform(ch_instance(ow), (*act()).grab_tag, ch_orient(ow), ch_pos(ow), &mut orient, &mut pos);
         // the victim is not NULL-tested in the original
         let vp = core::ptr::read_volatile(ch_pos(victim));
         let s = (*act()).swipe_pos;
         let d = vector3 { x: s.x - vp.x, y: s.y - vp.y, z: s.z - vp.z };
         (*act()).throw_velocity = scale3(d, 2.0f32 / 3.0);
-        rs_cb_tentacle_timer_invalidate(addr_of_mut!((*act()).squeeze_timer));
-        let ready = rs_cb_tentacle_charinfo_find_move(ch_info(ow), 0xe, 0x93, true);
+        rs_tentacle_cb_timer_invalidate(addr_of_mut!((*act()).squeeze_timer));
+        let ready = rs_tentacle_cb_charinfo_find_move(ch_info(ow), 0xe, 0x93, true);
         fld!(ow, CH_ANIM_READY, i32) = core::ptr::read_volatile(ready.wrapping_add(MV_ANIM) as *const i32);
-        let hurt = rs_cb_tentacle_charinfo_find_move(ch_info(ow), 0xe, 0x95, true);
+        let hurt = rs_tentacle_cb_charinfo_find_move(ch_info(ow), 0xe, 0x95, true);
         fld!(ow, CH_ANIM_READY_HURT, i32) = core::ptr::read_volatile(hurt.wrapping_add(MV_ANIM) as *const i32);
-        rs_cb_tentacle_update_locomotion_anim(ow);
+        rs_tentacle_cb_update_locomotion_anim(ow);
         if victim == cur_character {
-            rs_cb_tentacle_camera_set_target(victim);
+            rs_tentacle_cb_camera_set_target(victim);
         }
     }
 
     /// 0x4c6c20 tentacle_begin_rise.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_begin_rise(t: *mut tentacle_info) {
-        count(C_BEGIN_RISE);
         begin_rise(t);
     }
     unsafe fn begin_rise(t: *mut tentacle_info) {
-        rs_cb_tentacle_timer_set(addr_of_mut!((*t).sink_timer), 7000);
+        count(C_BEGIN_RISE); // here, so the calls from inside the unit count too
+        rs_tentacle_cb_timer_set(addr_of_mut!((*t).sink_timer), 7000);
         (*t).flags |= TENTACLE_RISING;
     }
 
     /// 0x4c6c50 tentacle_begin_sink.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_begin_sink(t: *mut tentacle_info, ms: i32) {
-        count(C_BEGIN_SINK);
         begin_sink(t, ms);
     }
     unsafe fn begin_sink(t: *mut tentacle_info, ms: i32) {
+        count(C_BEGIN_SINK); // here, so the calls from inside the unit count too
         if exp_on() {
             exp_begin_sink(t, ms);
             return;
@@ -1316,7 +1317,7 @@ mod game {
         if (*t).thrown != -1 {
             return;
         }
-        rs_cb_tentacle_timer_set(addr_of_mut!((*t).sink_timer), ms);
+        rs_tentacle_cb_timer_set(addr_of_mut!((*t).sink_timer), ms);
         (*t).flags |= TENTACLE_SINKING;
         party_stop_attacking(t);
     }
@@ -1324,15 +1325,15 @@ mod game {
     /// 0x4c6d10 ai_state::tentacle_beast_boss_load.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_boss_load(self_: *mut ai_state) {
-        count(C_BOSS_LOAD);
         boss_load(self_);
     }
     unsafe fn boss_load(ai: *mut ai_state) {
+        count(C_BOSS_LOAD); // here, so the calls from inside the unit count too
         let mut zero = vector3::default();
         let mut out = matrix::default();
         let mut identity = matrix::default();
-        rs_cb_tentacle_vector3_zero(&mut zero);
-        rs_cb_tentacle_make_identity(&mut identity);
+        rs_tentacle_cb_vector3_zero(&mut zero);
+        rs_tentacle_cb_make_identity(&mut identity);
         if tentacle_beast_loaded == 0 {
             for i in 0..NUM_TENTACLES {
                 (*records().add(i)).character = null_mut();
@@ -1342,7 +1343,7 @@ mod game {
             tentacle_beast_tentacles_lost = 0;
             tentacle_beast_tentacles_up = 0;
             tentacle_beast_grab_ready = 1;
-            rs_cb_tentacle_timer_set(grab_timer(), 0);
+            rs_tentacle_cb_timer_set(grab_timer(), 0);
         }
         let mut i = 0usize;
         while i < NUM_TENTACLES {
@@ -1357,14 +1358,14 @@ mod game {
         let ow = owner(ai);
         tentacle_beast_active_tentacle = records().wrapping_add(i);
         (*act()).character = ow;
-        let max = rs_cb_tentacle_get_max_stat(ow, 0);
+        let max = rs_tentacle_cb_get_max_stat(ow, 0);
         (*act()).hp_mark = maths::hp_mark(ch_hp(ow), max);
         (*act()).thrown = -1;
         (*act()).victim = -1;
-        rs_cb_tentacle_timer_invalidate(addr_of_mut!((*act()).sink_timer));
-        rs_cb_tentacle_timer_invalidate(addr_of_mut!((*act()).hold_timer));
-        rs_cb_tentacle_timer_invalidate(addr_of_mut!((*act()).squeeze_timer));
-        rs_cb_tentacle_timer_set_random(addr_of_mut!((*act()).think_timer), 2500, 5000);
+        rs_tentacle_cb_timer_invalidate(addr_of_mut!((*act()).sink_timer));
+        rs_tentacle_cb_timer_invalidate(addr_of_mut!((*act()).hold_timer));
+        rs_tentacle_cb_timer_invalidate(addr_of_mut!((*act()).squeeze_timer));
+        rs_tentacle_cb_timer_set_random(addr_of_mut!((*act()).think_timer), 2500, 5000);
         (*act()).hold_time = 0.0;
         (*act()).up_time = 0.0;
         (*act()).splash_fx = -1;
@@ -1372,30 +1373,30 @@ mod game {
         (*act()).flags = 0;
         (*act()).target = -1;
         let ca = fld!(ch_instance(ow), INST_CHARACTER, *mut u8);
-        let tag = rs_cb_tentacle_find_mesh_tag(ca, cstr!("$tag-27-swipe"));
-        rs_cb_tentacle_bone_world_transform(ch_instance(ow), tag, ch_orient(ow), ch_pos(ow), &mut out,
+        let tag = rs_tentacle_cb_find_mesh_tag(ca, cstr!("$tag-27-swipe"));
+        rs_tentacle_cb_bone_world_transform(ch_instance(ow), tag, ch_orient(ow), ch_pos(ow), &mut out,
                                             addr_of_mut!((*act()).swipe_pos));
         let t = act();
         let p = *ch_pos(ow);
         let s = (*t).swipe_pos;
         (*t).reach = maths::len_of_difference([p.x, p.y, p.z], [s.x, s.y, s.z]);
-        let tag = rs_cb_tentacle_find_mesh_tag(ca, cstr!("$tag-35-squeeze"));
-        rs_cb_tentacle_bone_world_transform(ch_instance(ow), tag, &mut identity, &mut zero, &mut out,
+        let tag = rs_tentacle_cb_find_mesh_tag(ca, cstr!("$tag-35-squeeze"));
+        rs_tentacle_cb_bone_world_transform(ch_instance(ow), tag, &mut identity, &mut zero, &mut out,
                                             addr_of_mut!((*act()).squeeze_pos));
         (*act()).squeeze_pos = add3((*act()).squeeze_pos, *ch_pos(ow));
-        let tag = rs_cb_tentacle_find_mesh_tag(ca, cstr!("$tag-26-pickup"));
-        rs_cb_tentacle_bone_world_transform(ch_instance(ow), tag, ch_orient(ow), ch_pos(ow), &mut out,
+        let tag = rs_tentacle_cb_find_mesh_tag(ca, cstr!("$tag-26-pickup"));
+        rs_tentacle_cb_bone_world_transform(ch_instance(ow), tag, ch_orient(ow), ch_pos(ow), &mut out,
                                             addr_of_mut!((*act()).pickup_pos));
-        (*act()).grab_tag = rs_cb_tentacle_find_mesh_tag(ca, cstr!("$tag-grab-point"));
-        tentacle_move_1 = rs_cb_tentacle_find_move(ow, 0, 1);
-        tentacle_move_2 = rs_cb_tentacle_find_move(ow, 0, 2);
-        tentacle_move_86 = rs_cb_tentacle_find_move(ow, 0, 0x86);
-        tentacle_move_87 = rs_cb_tentacle_find_move(ow, 0, 0x87);
+        (*act()).grab_tag = rs_tentacle_cb_find_mesh_tag(ca, cstr!("$tag-grab-point"));
+        tentacle_move_1 = rs_tentacle_cb_find_move(ow, 0, 1);
+        tentacle_move_2 = rs_tentacle_cb_find_move(ow, 0, 2);
+        tentacle_move_86 = rs_tentacle_cb_find_move(ow, 0, 0x86);
+        tentacle_move_87 = rs_tentacle_cb_find_move(ow, 0, 0x87);
         for k in 0..5 {
             (*act()).slots[k].handle = -1;
         }
-        rs_cb_tentacle_combat_set_owner(ow, ow);
-        rs_cb_tentacle_ai_go_idle(ai);
+        rs_tentacle_cb_combat_set_owner(ow, ow);
+        rs_tentacle_cb_ai_go_idle(ai);
         fld!(ow, CH_CUR_ANIM, i32) = -1;
         *ch_flags(ow) |= 0x20000;
     }
@@ -1411,30 +1412,30 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_ai_idle(self_: *mut ai_state) {
         count(C_AI_IDLE);
-        rs_cb_tentacle_ai_set_mode(self_, AI_STATE_COMBAT, AIS_CLOSE_COMBAT);
+        rs_tentacle_cb_ai_set_mode(self_, AI_STATE_COMBAT, AIS_CLOSE_COMBAT);
     }
 
     /// 0x4c7070 ai_state::tentacle_beast_ai_frame.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_ai_frame(self_: *mut ai_state) {
-        count(C_AI_FRAME);
         ai_frame(self_);
     }
     unsafe fn ai_frame(ai: *mut ai_state) {
+        count(C_AI_FRAME); // here, so the calls from inside the unit count too
         let ow = owner(ai);
         tentacle_beast_active_tentacle = find(ow);
         if act().is_null() {
             return;
         }
-        if rs_cb_tentacle_ai_is_combat_e_or_sneak_attack(ai) {
-            if rs_cb_tentacle_ai_combat_toggle_ready_stance(ai) {
+        if rs_tentacle_cb_ai_is_combat_e_or_sneak_attack(ai) {
+            if rs_tentacle_cb_ai_combat_toggle_ready_stance(ai) {
                 if ((*act()).flags & TENTACLE_SUBMERGED) == 0 {
                     (*act()).flags &= !TENTACLE_RISING;
                     tentacle_beast_tentacles_up += 1;
-                    rs_cb_tentacle_ai_set_mode(ai, AI_STATE_COMBAT, AIS_CLOSE_COMBAT);
+                    rs_tentacle_cb_ai_set_mode(ai, AI_STATE_COMBAT, AIS_CLOSE_COMBAT);
                 } else {
                     (*act()).flags &= !TENTACLE_SINKING;
-                    rs_cb_tentacle_ai_go_idle(ai);
+                    rs_tentacle_cb_ai_go_idle(ai);
                 }
             }
             return;
@@ -1446,14 +1447,14 @@ mod game {
             return;
         }
         (*act()).up_time = reported_frametime + (*act()).up_time;
-        if rs_cb_tentacle_timer_elapsed(addr_of_mut!((*act()).squeeze_timer)) {
+        if rs_tentacle_cb_timer_elapsed(addr_of_mut!((*act()).squeeze_timer)) {
             let v = lfh((*act()).victim);
             if !v.is_null() {
                 exp_hold_tick(v, ch_handle(ow));
             }
-            rs_cb_tentacle_timer_set(addr_of_mut!((*act()).squeeze_timer), 6000);
+            rs_tentacle_cb_timer_set(addr_of_mut!((*act()).squeeze_timer), 6000);
         }
-        if (*act()).victim != -1 && rs_cb_tentacle_ai_is_mode(ai, AI_STATE_COMBAT, AIS_CLOSE_COMBAT) {
+        if (*act()).victim != -1 && rs_tentacle_cb_ai_is_mode(ai, AI_STATE_COMBAT, AIS_CLOSE_COMBAT) {
             if (*act()).hold_time < 7.5 {
                 (*act()).hold_time = 11.25;
             }
@@ -1463,7 +1464,7 @@ mod game {
         let mut target = lfh((*act()).target);
         let result = select_action(ai);
         match result {
-            0 => rs_cb_tentacle_ai_go_idle(ai),
+            0 => rs_tentacle_cb_ai_go_idle(ai),
             3 => {
                 if (*act()).target != fld!(ai, AI_TARGET, i32) {
                     let h = (*act()).target;
@@ -1485,13 +1486,13 @@ mod game {
                 fld!(ai, AI_ATTACK_RANGE, f32) = fld!(ch_info(ow), CI_ATTACK_RADIUS, f32);
                 let m = (*act()).move_;
                 if !m.is_null() {
-                    rs_cb_tentacle_combat_update(ow, fld!(m, MV_ID, i32));
+                    rs_tentacle_cb_combat_update(ow, fld!(m, MV_ID, i32));
                 }
             }
             AIS_TENTACLE_GRAB => ai_grab(ai, target),
             AIS_TENTACLE_RELEASE => ai_release(ai),
             AIS_GET_CLOSE => {
-                rs_cb_tentacle_ai_set_mode(ai, AI_STATE_COMBAT, AIS_CLOSE_COMBAT);
+                rs_tentacle_cb_ai_set_mode(ai, AI_STATE_COMBAT, AIS_CLOSE_COMBAT);
             }
             _ => {}
         }
@@ -1500,10 +1501,10 @@ mod game {
     /// 0x4c7330 tentacle_find.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_find(c: *mut Character) -> *mut tentacle_info {
-        count(C_FIND);
         find(c)
     }
     unsafe fn find(c: *mut Character) -> *mut tentacle_info {
+        count(C_FIND); // here, so the calls from inside the unit count too
         for i in 0..NUM_TENTACLES {
             if (*records().add(i)).character == c {
                 return records().add(i);
@@ -1515,17 +1516,17 @@ mod game {
     /// 0x4c7360 ai_state::tentacle_beast_check_stage.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_check_stage(self_: *mut ai_state) {
-        count(C_CHECK_STAGE);
         check_stage(self_);
     }
     unsafe fn check_stage(ai: *mut ai_state) {
+        count(C_CHECK_STAGE); // here, so the calls from inside the unit count too
         let ow = owner(ai);
         let t = find(ow);
         if t.is_null() {
             return;
         }
-        if rs_cb_tentacle_timer_elapsed(addr_of_mut!((*t).sink_timer)) {
-            rs_cb_tentacle_timer_invalidate(addr_of_mut!((*t).sink_timer));
+        if rs_tentacle_cb_timer_elapsed(addr_of_mut!((*t).sink_timer)) {
+            rs_tentacle_cb_timer_invalidate(addr_of_mut!((*t).sink_timer));
             if ((*t).flags & TENTACLE_SUBMERGED) != 0 {
                 resurface(t);
             } else {
@@ -1543,24 +1544,24 @@ mod game {
                 start_release(ai);
                 return;
             }
-            if rs_cb_tentacle_get_current_move((*t).character).is_null() && (*t).death_anim == -1 {
+            if rs_tentacle_cb_get_current_move((*t).character).is_null() && (*t).death_anim == -1 {
                 tentacle_beast_tentacles_lost += 1;
                 tentacle_beast_tentacles_up -= 1;
                 *ch_flags(ow) |= CF_HIDDEN | CF_DEAD;
-                let m = rs_cb_tentacle_find_move(ow, 6, 0x22);
-                (*t).death_anim = rs_cb_tentacle_play_move(ow, move_as_int(m), 1.0, true, true, false);
+                let m = rs_tentacle_cb_find_move(ow, 6, 0x22);
+                (*t).death_anim = rs_tentacle_cb_play_move(ow, move_as_int(m), 1.0, true, true, false);
                 return;
             }
-            if (*t).death_anim != -1 && !rs_cb_tentacle_move_playing(ow, (*t).death_anim, null_mut()) {
+            if (*t).death_anim != -1 && !rs_tentacle_cb_move_playing(ow, (*t).death_anim, null_mut()) {
                 (*t).flags |= TENTACLE_SUBMERGED;
                 fld!(ow, CH_OBJ_FLAGS, u32) &= !1;
             }
             return;
         }
-        if (*t).victim == -1 || rs_cb_tentacle_ai_is_mode(ai, AI_STATE_COMBAT, AIS_TENTACLE_RELEASE) {
+        if (*t).victim == -1 || rs_tentacle_cb_ai_is_mode(ai, AI_STATE_COMBAT, AIS_TENTACLE_RELEASE) {
             return;
         }
-        if ch_hp((*t).character) < (*t).release_hp || rs_cb_tentacle_timer_elapsed(addr_of_mut!((*t).hold_timer)) {
+        if ch_hp((*t).character) < (*t).release_hp || rs_tentacle_cb_timer_elapsed(addr_of_mut!((*t).hold_timer)) {
             start_release(ai);
         }
     }
@@ -1568,36 +1569,36 @@ mod game {
     /// 0x4c74f0 tentacle_beast_tentacle_submerge.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_tentacle_submerge(t: *mut tentacle_info) {
-        count(C_SUBMERGE);
         submerge(t);
     }
     unsafe fn submerge(t: *mut tentacle_info) {
-        rs_cb_tentacle_ai_goals_clear(ch_ai((*t).character));
-        rs_cb_tentacle_ai_set_combat_mode_goal(ch_ai((*t).character), false, 1000);
+        count(C_SUBMERGE); // here, so the calls from inside the unit count too
+        rs_tentacle_cb_ai_goals_clear(ch_ai((*t).character));
+        rs_tentacle_cb_ai_set_combat_mode_goal(ch_ai((*t).character), false, 1000);
         (*t).flags |= TENTACLE_SUBMERGED;
         tentacle_beast_tentacles_up -= 1;
-        (*t).splash_fx = rs_cb_tentacle_fx_attach_to_character(cstr!("splash.vfx"), ch_handle((*t).character), -1, -1, false, false);
+        (*t).splash_fx = rs_tentacle_cb_fx_attach_to_character(cstr!("splash.vfx"), ch_handle((*t).character), -1, -1, false, false);
     }
 
     /// 0x4c7570 tentacle_beast_tentacle_resurface.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_tentacle_resurface(t: *mut tentacle_info) {
-        count(C_RESURFACE);
         resurface(t);
     }
     unsafe fn resurface(t: *mut tentacle_info) {
+        count(C_RESURFACE); // here, so the calls from inside the unit count too
         let hp = ch_hp((*t).character);
-        let mut mark = maths::hp_mark(hp, rs_cb_tentacle_get_max_stat((*t).character, 0));
+        let mut mark = maths::hp_mark(hp, rs_tentacle_cb_get_max_stat((*t).character, 0));
         if 0.0 > mark {
             mark = 0.0;
         }
         (*t).hp_mark = mark;
-        rs_cb_tentacle_ai_goals_clear(ch_ai((*t).character));
-        rs_cb_tentacle_ai_set_combat_mode_goal(ch_ai((*t).character), true, 1000);
+        rs_tentacle_cb_ai_goals_clear(ch_ai((*t).character));
+        rs_tentacle_cb_ai_set_combat_mode_goal(ch_ai((*t).character), true, 1000);
         (*t).flags &= !TENTACLE_SUBMERGED;
         (*t).up_time = 0.0;
         (*t).hold_time = 0.0;
-        (*t).splash_fx = rs_cb_tentacle_fx_attach_to_character(cstr!("splash.vfx"), ch_handle((*t).character), -1, -1, false, false);
+        (*t).splash_fx = rs_tentacle_cb_fx_attach_to_character(cstr!("splash.vfx"), ch_handle((*t).character), -1, -1, false, false);
     }
 
     /// 0x4c7640 tentacle_beast_battle_update.
@@ -1611,7 +1612,7 @@ mod game {
         if tentacle_beast_battle_started == 0 {
             return;
         }
-        if tentacle_beast_grab_ready == 0 && rs_cb_tentacle_timer_elapsed(grab_timer()) {
+        if tentacle_beast_grab_ready == 0 && rs_tentacle_cb_timer_elapsed(grab_timer()) {
             tentacle_beast_grab_ready = 1;
         }
         let mut alive = 0;
@@ -1633,10 +1634,10 @@ mod game {
     /// 0x4c76d0 tentacle_beast_cycle_tentacles.
     #[no_mangle]
     pub unsafe extern "C" fn rs_tentacle_beast_cycle_tentacles() {
-        count(C_CYCLE);
         cycle();
     }
     unsafe fn cycle() {
+        count(C_CYCLE); // here, so the calls from inside the unit count too
         let mut sinking = 0;
         let mut rising = 0;
         let mut up: i32 = -1;
@@ -1707,9 +1708,9 @@ mod game {
             let h = *(group.add(GRP_MEMBERS) as *mut i32).offset(i as isize);
             let m = lfh(h);
             // the members are not NULL-tested in the original
-            if rs_cb_tentacle_distance_between_edges(c, m, true, -1) < (*t).reach
+            if rs_tentacle_cb_distance_between_edges(c, m, true, -1) < (*t).reach
                 && (core::ptr::read_volatile(ch_flags(m)) & CF_HIDDEN) == 0
-                && rs_cb_tentacle_combat_test_defense(ch_combat(c), ch_combat(m))
+                && rs_tentacle_cb_combat_test_defense(ch_combat(c), ch_combat(m))
             {
                 if !exp_on() || (*t).num_hits < 4 {
                     if (*t).num_hits >= 4 {
@@ -1736,7 +1737,7 @@ mod game {
         while i < (*t).num_hits {
             let m = lfh(*hit_slot(t, i));
             if !m.is_null() {
-                rs_cb_tentacle_combat_resolve_hit_vs(ch_combat(c), ch_combat(m));
+                rs_tentacle_cb_combat_resolve_hit_vs(ch_combat(c), ch_combat(m));
             }
             i += 1;
         }
@@ -1747,7 +1748,7 @@ mod game {
     pub unsafe extern "C" fn rs_tentacle_target_in_reach(boss: *mut Character, target: *mut Character) -> bool {
         count(C_TARGET_IN_REACH);
         let t = find(boss);
-        !t.is_null() && (*t).move_ == tentacle_move_1 && rs_cb_tentacle_distance_between_edges(boss, target, true, -1) < (*t).reach
+        !t.is_null() && (*t).move_ == tentacle_move_1 && rs_tentacle_cb_distance_between_edges(boss, target, true, -1) < (*t).reach
     }
 
     /// 0x4c7960 tentacle_beast_frame_hook.
@@ -1765,7 +1766,7 @@ mod game {
         let v = lfh((*t).victim);
         if !v.is_null() {
             let mut p = vector3::default();
-            rs_cb_tentacle_bone_world_transform(ch_instance(c), (*t).grab_tag, ch_orient(c), ch_pos(c), ch_orient(v), &mut p);
+            rs_tentacle_cb_bone_world_transform(ch_instance(c), (*t).grab_tag, ch_orient(c), ch_pos(c), ch_orient(v), &mut p);
             let down = scale3((*ch_orient(v)).uvec, 1.5);
             p = sub3(p, down);
             *ch_pos(v) = p;
@@ -1785,7 +1786,7 @@ mod game {
         ray.flags = 0;
         ray.require_flags = 0x40;
         ray.exclude_flags = 0;
-        rs_cb_tentacle_lobj_raycast_all(&mut ray, &mut hit);
+        rs_tentacle_cb_lobj_raycast_all(&mut ray, &mut hit);
         if hit.num_hits != 0 {
             *ch_pos(r) = add3(scale3(ray.dir, hit.t), *ch_pos(r));
             (*ch_pos(r)).y += 0.5;
@@ -1802,26 +1803,26 @@ mod game {
             return;
         }
         *ch_flags(r) &= !CF_TENTACLE_HELD;
-        rs_cb_tentacle_ai_go_idle(ch_ai(r));
+        rs_tentacle_cb_ai_go_idle(ch_ai(r));
         let up = vector3 { x: 0.0, y: 1.0, z: 0.0 };
         let mut fwd = (*ch_orient(r)).fvec;
         fwd.y = 0.0;
-        rs_cb_tentacle_set_from_forward_up(ch_orient(r), &fwd, &up);
-        rs_cb_tentacle_find_ground(r);
+        rs_tentacle_cb_set_from_forward_up(ch_orient(r), &fwd, &up);
+        rs_tentacle_cb_find_ground(r);
         (*t).thrown = -1;
-        rs_cb_tentacle_timer_set(grab_timer(), 10000);
-        let m = rs_cb_tentacle_find_move(r, 8, 1);
+        rs_tentacle_cb_timer_set(grab_timer(), 10000);
+        let m = rs_tentacle_cb_find_move(r, 8, 1);
         if !m.is_null() {
-            let h = rs_cb_tentacle_play_move(r, move_as_int(m), 1.0, false, false, false);
-            rs_cb_tentacle_set_flag_2_4(r, h);
+            let h = rs_tentacle_cb_play_move(r, move_as_int(m), 1.0, false, false, false);
+            rs_tentacle_cb_set_flag_2_4(r, h);
         } else {
-            rs_cb_tentacle_clear_flag_2_4(r);
+            rs_tentacle_cb_clear_flag_2_4(r);
         }
     }
 
     /// cmd_tentacles' and cmd_tentacle_test's shared body (the C++ writes it twice).
     unsafe fn place_party_and_dive() {
-        let nav = rs_cb_tentacle_navpoint_find(cstr!("$npc034"));
+        let nav = rs_tentacle_cb_navpoint_find(cstr!("$npc034"));
         let head = party_head();
         let mut p = pl_next(head);
         while p != head {
@@ -1831,7 +1832,7 @@ mod game {
                 let c = lfh(pl_handle(p));
                 *ch_pos(c) = fld!(nav, NAV_POS, vector3);
                 fld!(c, CH_LAYER, i32) = fld!(nav, NAV_LAYER, i32);
-                rs_cb_tentacle_party_set_leader(p);
+                rs_tentacle_cb_party_set_leader(p);
             } else if species == SPECIES_FLECE {
                 let c = lfh(pl_handle(p));
                 *ch_pos(c) = fld!(nav, NAV_POS, vector3);
@@ -1843,13 +1844,13 @@ mod game {
             }
             p = pl_next(p);
         }
-        rs_cb_tentacle_camera_set_target(cur_character);
-        rs_cb_tentacle_camera_snap_to_target(true, true);
-        let keep = maths::keep_index(rs_cb_tentacle_frand());
+        rs_tentacle_cb_camera_set_target(cur_character);
+        rs_tentacle_cb_camera_snap_to_target(true, true);
+        let keep = maths::keep_index(rs_tentacle_cb_frand());
         for i in 0..NUM_TENTACLES {
             let c = (*records().add(i)).character;
             *ch_flags(c) |= CF_COMBAT_READY;
-            rs_cb_tentacle_ai_go_idle(ch_ai(c));
+            rs_tentacle_cb_ai_go_idle(ch_ai(c));
             if i as i32 != keep {
                 begin_sink(records().add(i), 7000);
             }

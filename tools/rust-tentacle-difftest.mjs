@@ -136,10 +136,10 @@ const compile = (u, obj) => {
   return obj;
 };
 const glueObj = compile(join(src, "modern", "rust_tentacle.cpp"), join(out, "rust_tentacle.o"));
-// Every function the glue defines except the shims (rs_cb_tentacle_*) gets another name, so the test's public names win.
+// Every function the glue defines except the shims (rs_tentacle_cb_*) gets another name, so the test's public names win.
 const nm = spawnSync(join(CLANG, "llvm-nm.exe"), ["--defined-only", glueObj], { encoding: "latin1" });
 const renames = (nm.stdout || "").split(/\r?\n/).map((l) => /^\S+ T (\S+)$/.exec(l)).filter(Boolean).map((m) => m[1])
-  .filter((n) => !n.startsWith("rs_cb_tentacle_")).flatMap((n) => ["--redefine-sym", `${n}=difftest_glue_${n}`]);
+  .filter((n) => !n.startsWith("rs_tentacle_cb_")).flatMap((n) => ["--redefine-sym", `${n}=difftest_glue_${n}`]);
 const rw = spawnSync(join(CLANG, "llvm-objcopy.exe"), [...renames, glueObj], { encoding: "latin1" });
 if (rw.status) { console.error(`llvm-objcopy failed\n${rw.stdout}${rw.stderr}`); process.exit(1); }
 const testObj = compile(join(harness, "difftest.cpp"), join(out, "difftest.o"));

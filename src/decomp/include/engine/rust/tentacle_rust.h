@@ -14,7 +14,7 @@
 // The globals stay C++'s; the Rust reaches them by their plain names. Under RUST_TENTACLE the five file statics of the
 // experimental grab (the switch state, the chance, the trace switch, the per-record throw start and flight time) have
 // external linkage so the Rust shares them (the unit's EXP_TENTACLE_DATA). Everything the Rust calls in other C++
-// goes through the extern "C" shims rs_cb_tentacle_* in modern/rust_tentacle.cpp. The asserts below hold the 64-bit
+// goes through the extern "C" shims rs_tentacle_cb_* in modern/rust_tentacle.cpp. The asserts below hold the 64-bit
 // numbers the Rust reads (tentacle.rs carries the same ones).
 #ifndef ENGINE_RUST_TENTACLE_RUST_H
 #define ENGINE_RUST_TENTACLE_RUST_H

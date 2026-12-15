@@ -426,7 +426,7 @@ navpoint *navpoint_find(const char *name)
 // The public names. The C++ bodies call each other by their public names, which the glue forwards to the Rust;
 // here they go to the C++ bodies, so the C++ side of a case is the C++ alone (tools/rust-tentacle-difftest.mjs
 // renames the glue object's other functions, so these win; the glue still provides the Rust's shims
-// rs_cb_tentacle_*).
+// rs_tentacle_cb_*).
 static ai_state_tn_cpp *cpp_ai(ai_state *s) { return static_cast<ai_state_tn_cpp *>(s); }
 int ai_state::tentacle_beast_ai_select_action() { return cpp_ai(this)->cpp_tentacle_beast_ai_select_action(); }
 void ai_state::tentacle_beast_start_grab() { cpp_ai(this)->cpp_tentacle_beast_start_grab(); }
@@ -845,6 +845,14 @@ int main(int argc, char **argv)
                 a.rec->character = ch(4 + rnd_in(4));
         if (f == F_FRAME_HOOK && rnd_in(3) == 0)
             fall_boundary(a.c);
+        // the grab's take moves the party lead off a leading victim (cur_character or the leader)
+        if (f == F_AI_GRAB && a.t && rnd_in(2))
+            cur_character = a.t;
+        // a full group (six members: the original's fifth and sixth hits, the grab's four-hit limit)
+        if (f == F_COLLECT_AREA_HITS && rnd_in(2)) {
+            cur_character->ai.group = &groups[0];
+            groups[0].count = 6;
+        }
         if (exp_tentacle_state == 1)
             on_runs++, runs_on[f]++;
         else
@@ -905,5 +913,10 @@ int main(int argc, char **argv)
     for (int f = 0; f < NFN; f++)
         printf("  %-36s %7ld calls %7ld differences (grab on %ld, off or unread %ld)\n", fn_names[f], runs[f], diffs[f],
                runs_on[f], runs[f] - runs_on[f]);
+    // the Rust side's event counters (the grab's steps and the original's out-of-range accesses, over all cases)
+    printf("events (Rust): fifth hit %llu, grab picks %llu, takes %llu, throws %llu, landings %llu, drops %llu\n",
+           rs_tentacle_counters[RS_TN_EV_HITS_PAST_END], rs_tentacle_counters[RS_TN_EV_GRAB_PICK],
+           rs_tentacle_counters[RS_TN_EV_GRAB_TAKE], rs_tentacle_counters[RS_TN_EV_THROW],
+           rs_tentacle_counters[RS_TN_EV_LANDING], rs_tentacle_counters[RS_TN_EV_DROP]);
     return total ? 1 : 0;
 }

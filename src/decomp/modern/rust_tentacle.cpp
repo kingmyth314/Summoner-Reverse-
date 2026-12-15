@@ -75,15 +75,26 @@ static const unsigned char fn_checked[F_COUNT] = {
 // While the Rust side of a comparison runs, its log lines are dropped (the C++ side writes the same ones).
 static bool rust_side_quiet;
 
+#ifndef EXPERIMENTAL_BUILD
+// A build without the experimental grab (a --rust build of another configuration): the unit has no grab statics, so
+// the Rust's are defined here with the switch off (0, not read), and the Rust runs the original code throughout, as
+// that build's C++ does.
+int   exp_tentacle_state = 0;
+float exp_tentacle_chance;
+int   exp_tentacle_trace_on;
+float exp_tentacle_throw_start_y[NUM_TENTACLES];
+float exp_tentacle_flight_time[NUM_TENTACLES];
+#endif
+
 // ---- The shims (the Rust's calls out of the unit) ---------------------------------------------------------------------
 
 extern "C" {
-Character *rs_cb_tentacle_living_from_handle(int h) { return living_from_handle(h); }
-float rs_cb_tentacle_frand() { return frand(); }
-int rs_cb_tentacle_ini_int(const char *section, const char *key, int def) { return exp_ini_int(section, key, def); }
+Character *rs_tentacle_cb_living_from_handle(int h) { return living_from_handle(h); }
+float rs_tentacle_cb_frand() { return frand(); }
+int rs_tentacle_cb_ini_int(const char *section, const char *key, int def) { return exp_ini_int(section, key, def); }
 // exp_log's text: formatted here as exp_log formats it (_vsnprintf into 1,024 bytes; the Rust passes the unit's
 // format and arguments) and written as one "%s" line, as the unit's exp_tentacle_trace does.
-void rs_cb_tentacle_log(const char *fmt, ...)
+void rs_tentacle_cb_log(const char *fmt, ...)
 {
     char line[1024];
     va_list ap;
@@ -96,77 +107,77 @@ void rs_cb_tentacle_log(const char *fmt, ...)
     line[sizeof line - 1] = 0;
     exp_log("%s", line);
 }
-void rs_cb_tentacle_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
-void rs_cb_tentacle_timer_set_random(GameTimer *t, int min_ms, int max_ms) { t->SetRandomTimeout(min_ms, max_ms); }
-void rs_cb_tentacle_timer_invalidate(GameTimer *t) { t->invalidate(); }
-bool rs_cb_tentacle_timer_elapsed(GameTimer *t) { return t->elapsed(); }
-bool rs_cb_tentacle_timer_valid(GameTimer *t) { return t->valid(); }
-bool rs_cb_tentacle_combat_is_busy(Character *c) { return c->combat.is_busy(); }
-void rs_cb_tentacle_combat_set_owner(Character *c, Character *owner) { c->combat.set_owner(owner); }
-bool rs_cb_tentacle_combat_update(Character *c, int move_id) { return c->combat.update(move_id); }
-bool rs_cb_tentacle_combat_test_defense(living_combat *a, living_combat *b) { return living_combat_test_defense(a, b); }
-bool rs_cb_tentacle_combat_resolve_hit_vs(living_combat *a, living_combat *b) { return living_combat_resolve_hit_vs(a, b); }
-bool rs_cb_tentacle_move_playing(Character *c, int anim, float *t) { return c->move_playing(anim, t); }
-move_info *rs_cb_tentacle_find_move(Character *c, int category, int id) { return c->find_move(category, id); }
-int rs_cb_tentacle_play_move(Character *c, int move, float speed, bool keep, bool clear_actions, bool held)
+void rs_tentacle_cb_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
+void rs_tentacle_cb_timer_set_random(GameTimer *t, int min_ms, int max_ms) { t->SetRandomTimeout(min_ms, max_ms); }
+void rs_tentacle_cb_timer_invalidate(GameTimer *t) { t->invalidate(); }
+bool rs_tentacle_cb_timer_elapsed(GameTimer *t) { return t->elapsed(); }
+bool rs_tentacle_cb_timer_valid(GameTimer *t) { return t->valid(); }
+bool rs_tentacle_cb_combat_is_busy(Character *c) { return c->combat.is_busy(); }
+void rs_tentacle_cb_combat_set_owner(Character *c, Character *owner) { c->combat.set_owner(owner); }
+bool rs_tentacle_cb_combat_update(Character *c, int move_id) { return c->combat.update(move_id); }
+bool rs_tentacle_cb_combat_test_defense(living_combat *a, living_combat *b) { return living_combat_test_defense(a, b); }
+bool rs_tentacle_cb_combat_resolve_hit_vs(living_combat *a, living_combat *b) { return living_combat_resolve_hit_vs(a, b); }
+bool rs_tentacle_cb_move_playing(Character *c, int anim, float *t) { return c->move_playing(anim, t); }
+move_info *rs_tentacle_cb_find_move(Character *c, int category, int id) { return c->find_move(category, id); }
+int rs_tentacle_cb_play_move(Character *c, int move, float speed, bool keep, bool clear_actions, bool held)
 {
     return c->play_move(move, speed, keep, clear_actions, held);
 }
-bool rs_cb_tentacle_move_finished(Character *c, int move) { return c->move_finished(move); }
-int rs_cb_tentacle_move_trigger_fired(Character *c, int trigger, bool latch) { return c->move_trigger_fired(trigger, latch); }
-move_info *rs_cb_tentacle_get_current_move(Character *c) { return c->get_current_move(); }
-float rs_cb_tentacle_distance_between_edges(Character *c, Character *other, bool a, int b) { return c->distance_between_edges(other, a, b); }
-int rs_cb_tentacle_get_max_stat(Character *c, int stat) { return c->get_max_stat(stat); }
-void rs_cb_tentacle_update_locomotion_anim(Character *c) { c->update_locomotion_anim(); }
-void rs_cb_tentacle_set_flag_2_4(Character *c, int arg) { c->set_flag_2_4(arg); }
-void rs_cb_tentacle_clear_flag_2_4(Character *c) { c->clear_flag_2_4(); }
-void rs_cb_tentacle_find_ground(Character *c) { c->find_ground(); }
-bool rs_cb_tentacle_add_hp(Character *c, float delta, int source, int a, bool from_net) { return c->add_hp(delta, source, a, from_net); }
-int rs_cb_tentacle_ai_set_mode(ai_state *s, int mode, int sub) { return s->set_mode(mode, sub); }
-void rs_cb_tentacle_ai_go_idle(ai_state *s) { s->go_idle(); }
-bool rs_cb_tentacle_ai_is_mode(ai_state *s, int mode, int sub) { return s->is_mode(mode, sub); }
-bool rs_cb_tentacle_ai_is_combat_e_or_sneak_attack(ai_state *s) { return s->is_combat_e_or_sneak_attack(); }
-bool rs_cb_tentacle_ai_combat_toggle_ready_stance(ai_state *s) { return s->combat_toggle_ready_stance(); }
-int rs_cb_tentacle_ai_goal_find(ai_state *s, int mask, int type, int a, int b, int c, vector3 *d, int e, int f)
+bool rs_tentacle_cb_move_finished(Character *c, int move) { return c->move_finished(move); }
+int rs_tentacle_cb_move_trigger_fired(Character *c, int trigger, bool latch) { return c->move_trigger_fired(trigger, latch); }
+move_info *rs_tentacle_cb_get_current_move(Character *c) { return c->get_current_move(); }
+float rs_tentacle_cb_distance_between_edges(Character *c, Character *other, bool a, int b) { return c->distance_between_edges(other, a, b); }
+int rs_tentacle_cb_get_max_stat(Character *c, int stat) { return c->get_max_stat(stat); }
+void rs_tentacle_cb_update_locomotion_anim(Character *c) { c->update_locomotion_anim(); }
+void rs_tentacle_cb_set_flag_2_4(Character *c, int arg) { c->set_flag_2_4(arg); }
+void rs_tentacle_cb_clear_flag_2_4(Character *c) { c->clear_flag_2_4(); }
+void rs_tentacle_cb_find_ground(Character *c) { c->find_ground(); }
+bool rs_tentacle_cb_add_hp(Character *c, float delta, int source, int a, bool from_net) { return c->add_hp(delta, source, a, from_net); }
+int rs_tentacle_cb_ai_set_mode(ai_state *s, int mode, int sub) { return s->set_mode(mode, sub); }
+void rs_tentacle_cb_ai_go_idle(ai_state *s) { s->go_idle(); }
+bool rs_tentacle_cb_ai_is_mode(ai_state *s, int mode, int sub) { return s->is_mode(mode, sub); }
+bool rs_tentacle_cb_ai_is_combat_e_or_sneak_attack(ai_state *s) { return s->is_combat_e_or_sneak_attack(); }
+bool rs_tentacle_cb_ai_combat_toggle_ready_stance(ai_state *s) { return s->combat_toggle_ready_stance(); }
+int rs_tentacle_cb_ai_goal_find(ai_state *s, int mask, int type, int a, int b, int c, vector3 *d, int e, int f)
 {
     return s->goal_find(mask, type, a, b, c, d, e, f);
 }
-bool rs_cb_tentacle_ai_goal_remove(ai_state *s, int slot) { return s->goal_remove(slot); }
-void rs_cb_tentacle_ai_goals_clear(ai_state *s) { s->goals_clear(); }
-int rs_cb_tentacle_ai_set_combat_mode_goal(ai_state *s, bool on, int priority) { return s->set_combat_mode_goal(on, priority); }
-move_info *rs_cb_tentacle_charinfo_find_move(char_info *info, int category, int id, bool loaded_only)
+bool rs_tentacle_cb_ai_goal_remove(ai_state *s, int slot) { return s->goal_remove(slot); }
+void rs_tentacle_cb_ai_goals_clear(ai_state *s) { s->goals_clear(); }
+int rs_tentacle_cb_ai_set_combat_mode_goal(ai_state *s, bool on, int priority) { return s->set_combat_mode_goal(on, priority); }
+move_info *rs_tentacle_cb_charinfo_find_move(char_info *info, int category, int id, bool loaded_only)
 {
     return charinfo_find_move(info, category, id, loaded_only);
 }
-void rs_cb_tentacle_clear_state_anims(character_instance *inst) { inst->clear_state_anims(); }
-void rs_cb_tentacle_set_state_weight(character_instance *inst, int anim, float weight) { inst->set_state_weight(anim, weight); }
-void rs_cb_tentacle_bone_world_transform(character_instance *inst, int bone, matrix *inst_orient, vector3 *inst_pos,
+void rs_tentacle_cb_clear_state_anims(character_instance *inst) { inst->clear_state_anims(); }
+void rs_tentacle_cb_set_state_weight(character_instance *inst, int anim, float weight) { inst->set_state_weight(anim, weight); }
+void rs_tentacle_cb_bone_world_transform(character_instance *inst, int bone, matrix *inst_orient, vector3 *inst_pos,
                                          matrix *out_orient, vector3 *out_pos)
 {
     inst->get_bone_world_transform(bone, inst_orient, inst_pos, out_orient, out_pos);
 }
-int rs_cb_tentacle_find_mesh_tag(ca_character *ca, const char *name) { return ca->find_mesh_tag(name); }
-void rs_cb_tentacle_vector3_zero(vector3 *v) { v->zero(); }
-void rs_cb_tentacle_make_identity(matrix *m) { m->make_identity(); }
-void rs_cb_tentacle_set_from_forward_up(matrix *m, const vector3 *fwd, const vector3 *up) { m->set_from_forward_up(*fwd, *up); }
-float rs_cb_tentacle_distance(const vector3 *a, const vector3 *b) { return distance(a, b); }
-void rs_cb_tentacle_party_set_leader(Player *p) { party_set_leader(p); }
-void rs_cb_tentacle_camera_set_target(Character *c) { game_camera.set_target(c); }
-void rs_cb_tentacle_camera_snap_to_target(bool update_target, bool full) { game_camera.snap_to_target(update_target, full); }
-int rs_cb_tentacle_fx_attach_to_character(const char *effect, int handle, int tag, int source, bool a, bool b)
+int rs_tentacle_cb_find_mesh_tag(ca_character *ca, const char *name) { return ca->find_mesh_tag(name); }
+void rs_tentacle_cb_vector3_zero(vector3 *v) { v->zero(); }
+void rs_tentacle_cb_make_identity(matrix *m) { m->make_identity(); }
+void rs_tentacle_cb_set_from_forward_up(matrix *m, const vector3 *fwd, const vector3 *up) { m->set_from_forward_up(*fwd, *up); }
+float rs_tentacle_cb_distance(const vector3 *a, const vector3 *b) { return distance(a, b); }
+void rs_tentacle_cb_party_set_leader(Player *p) { party_set_leader(p); }
+void rs_tentacle_cb_camera_set_target(Character *c) { game_camera.set_target(c); }
+void rs_tentacle_cb_camera_snap_to_target(bool update_target, bool full) { game_camera.snap_to_target(update_target, full); }
+int rs_tentacle_cb_fx_attach_to_character(const char *effect, int handle, int tag, int source, bool a, bool b)
 {
     return fx_attach_to_character(effect, handle, tag, source, a, b);
 }
-bool rs_cb_tentacle_mp_is_host() { return MP_IS_HOST() ? true : false; }
-void rs_cb_tentacle_mp_send_obj_update(Character *c, int a) { mp_send_obj_update(c, a); }
-void rs_cb_tentacle_mp_send_swi_boss(Character *c, int mode, int sub) { mp_send_swi_boss(c, mode, sub); }
-void rs_cb_tentacle_lobj_raycast_all(lobj_ray *ray, lobj_hit *hit) { lobj_raycast_all(ray, hit); }
-bool rs_cb_tentacle_pf_point_is_navigable(const vector3 *pos, int size, int layer) { return pf_point_is_navigable(pos, size, layer); }
-bool rs_cb_tentacle_pf_find_nearest_navigable_point(vector3 *pos, int size, int layer)
+bool rs_tentacle_cb_mp_is_host() { return MP_IS_HOST() ? true : false; }
+void rs_tentacle_cb_mp_send_obj_update(Character *c, int a) { mp_send_obj_update(c, a); }
+void rs_tentacle_cb_mp_send_swi_boss(Character *c, int mode, int sub) { mp_send_swi_boss(c, mode, sub); }
+void rs_tentacle_cb_lobj_raycast_all(lobj_ray *ray, lobj_hit *hit) { lobj_raycast_all(ray, hit); }
+bool rs_tentacle_cb_pf_point_is_navigable(const vector3 *pos, int size, int layer) { return pf_point_is_navigable(pos, size, layer); }
+bool rs_tentacle_cb_pf_find_nearest_navigable_point(vector3 *pos, int size, int layer)
 {
     return pf_find_nearest_navigable_point(pos, size, layer);
 }
-navpoint *rs_cb_tentacle_navpoint_find(const char *name) { return navpoint_find(name); }
+navpoint *rs_tentacle_cb_navpoint_find(const char *name) { return navpoint_find(name); }
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------
