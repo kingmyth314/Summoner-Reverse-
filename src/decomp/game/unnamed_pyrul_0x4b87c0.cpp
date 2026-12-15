@@ -32,6 +32,15 @@
 #include "summoner/summoner.h"
 #include "summoner/player/player.h"
 
+// The Rust port, round 4 (2026-12-15; module pyrul_machival: modern/rust_pyrul_machival.cpp,
+// engine/rust/pyrul_machival_rust.h, src/rust/notes/pyrul_machival.md): each function below sits in a window that renames
+// its definition to the C++ reference cpp_<name> (the ai_state members become members of ai_state_pm_cpp), while the
+// calls in the bodies keep the public names, which modern/rust_pyrul_machival.cpp defines. Nothing changes without
+// RUST_PYRUL_MACHIVAL.
+#ifdef RUST_PYRUL_MACHIVAL
+#include "engine/rust/pyrul_machival_rust.h"
+#endif
+
 #define AIS_CLOSE_COMBAT 0x0f         // as in ai.cpp (sub-mode names 0x59ad94)
 #define AIS_GET_CLOSE    0x16
 #define AIS_GET_FAR      0x17
@@ -67,6 +76,9 @@ boss_attack *pyrul_move_3_1;          // 0x24802dc
 // 0x4b8830  Confidence: exact. init_ccmd_pyrul_stage (console_command constructor).
 console_command ccmd_pyrul_stage("pyrul_stage", "Set Pyrul's current combat stage", cmd_pyrul_stage);   // 0x247fcf0
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define cmd_pyrul_stage cpp_cmd_pyrul_stage
+#endif
 // 0x4b8850  Confidence: exact. No calling_a_command_function test: the parse runs for help and status
 // too. Out-of-range values print the message; a missing number is ignored.
 void cmd_pyrul_stage()
@@ -79,18 +91,30 @@ void cmd_pyrul_stage()
             print_to_console("Invalid stage for pyrul\n", 0);
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef cmd_pyrul_stage
+#endif
 
 // 0x4b8890  Confidence: exact. static_init_ccmd_pyrul_combat: "jmp 0x4b88a0" (entry 308).
 // 0x4b88a0  Confidence: exact. init_ccmd_pyrul_combat (console_command constructor).
 console_command ccmd_pyrul_combat("pyrul_combat", "Sets pyrul in combat state", cmd_pyrul_combat);   // 0x247fd18
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define cmd_pyrul_combat cpp_cmd_pyrul_combat
+#endif
 // 0x4b88c0  Confidence: exact (the store is scheduled between the two pushes).
 void cmd_pyrul_combat()
 {
     pyrul_combat_enabled = true;
     print_to_console("Setting pyrul's ai state to combat\n", 0);
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef cmd_pyrul_combat
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_target_filter cpp_pyrul_target_filter
+#endif
 // 0x4b88e0  Confidence: exact. boss_target_filter_dispatch case 0xc4. Flags: 1 = stage 1, an attacking
 // target whose char_info has no flag 0x10; 2 = attacking (or sub-mode 0x16) the boss; 8 = stage 2 / 3,
 // more than 3 away by the edges and nearer than 15.
@@ -109,30 +133,61 @@ void pyrul_target_filter(Character *boss, boss_target *t)
             t->flags |= 8;
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_target_filter
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_timer_a_reset cpp_pyrul_timer_a_reset
+#endif
 // 0x4b89b0  Confidence: exact. Stage 2 entry (pyrul_check_stage pushes the owner, nothing reads it).
 void pyrul_timer_a_reset(Character *c)
 {
     pyrul_timer_a.SetTimeout(0);
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_timer_a_reset
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_timer_b_reset cpp_pyrul_timer_b_reset
+#endif
 // 0x4b89c0  Confidence: exact. Stage 3 entry.
 void pyrul_timer_b_reset(Character *c)
 {
     pyrul_timer_b.SetTimeout(0);
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_timer_b_reset
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_stage1_reset cpp_pyrul_stage1_reset
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. Stage 1 entry: pyrul_boss_load and
 // pyrul_check_stage push the owner and call empty_function, so the body is empty (identical-code folding).
 void pyrul_stage1_reset(Character *c)
 {
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_stage1_reset
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_unload cpp_pyrul_unload
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_ai_unload case 0xc4 (boss_ai.h: folded).
 void pyrul_unload()
 {
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_unload
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_ai_idle cpp_pyrul_ai_idle
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4b89d0  Confidence: exact. boss_ai_idle_dispatch case 0xc4: a finished move clears the combat state
 // first; the combat flag (console, khosanilab2 script) starts the fight.
 void ai_state::pyrul_ai_idle()
@@ -146,7 +201,15 @@ void ai_state::pyrul_ai_idle()
         enter_combat();
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_ai_idle
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_boss_load cpp_pyrul_boss_load
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4b8a10  Confidence: exact (VC6 byte match, match9; was likely: the offense-point packing loop as in the other
 // loaders).
 void ai_state::pyrul_boss_load()
@@ -178,7 +241,14 @@ void ai_state::pyrul_boss_load()
     boss_ai_parse_table("pyrul_boss.tbl", 3, pyrul_attack_table, pyrul_num_offense_points);
     pyrul_init_move_ptrs();
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_boss_load
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_init_move_ptrs cpp_pyrul_init_move_ptrs
+#endif
 // 0x4b8b20  Confidence: exact (store order as in the binary).
 void pyrul_init_move_ptrs()
 {
@@ -194,7 +264,14 @@ void pyrul_init_move_ptrs()
     pyrul_move_3_2 = &pyrul_attack_table[2][2];
     pyrul_move_3_3 = &pyrul_attack_table[2][3];
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_init_move_ptrs
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_check_stage cpp_pyrul_check_stage
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4b8b90  Confidence: exact (the forced-stage switch bodies are laid out 3, 2, 1 after the default and
 // are written in that order; the HP branches share the stage store through EDI). A forced stage is
 // applied once; otherwise HP / max below 0.3 is stage 3, below 0.66 stage 2. Then, at HP <= 0 while a
@@ -247,7 +324,15 @@ void ai_state::pyrul_check_stage()
         owner->flags |= CF_HIDDEN;
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_check_stage
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_ai_frame cpp_pyrul_ai_frame
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4b8ce0  Confidence: exact (the sub-mode switch: an explicit case -1 has its own table slot, 0x4b8d78
 // byte 0; the bodies are laid out 15, 22/23; go_idle is the else branch, placed last and falling into the
 // shared epilogue, D7700).
@@ -278,7 +363,15 @@ void ai_state::pyrul_ai_frame()
     } else
         go_idle();
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_ai_frame
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_choose_attack cpp_pyrul_choose_attack
+#define ai_state ai_state_pm_cpp
+#endif
 // 0x4b8da0  Confidence: unsure (D15903: the two-weight arrays of stages 2 and 3 are block-scoped, which gives the binary's 0x68 frame with the array over the attackers slot; still differs in the order of the timer / retarget pick blocks; the shape of the three stage blocks: the pick / retarget code is the same
 // template three times, and the compiler shares the tails; the order of the tests matches). Returns 0 (no
 // target: the caller goes idle), 3 (a new move was chosen) or 5 (the current move goes on). The stage 1
@@ -480,13 +573,26 @@ int ai_state::pyrul_choose_attack()
     pyrul_move_timer.SetTimeout(0);
     return 3;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_choose_attack
+#undef ai_state
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_timer_set_random cpp_pyrul_timer_set_random
+#endif
 // 0x4b93d0  Confidence: exact (max - min is stored into max's slot for fimul).
 void pyrul_timer_set_random(int min_ms, int max_ms)
 {
     pyrul_target_timer.SetTimeout(min_ms + (int)(frand() * (max_ms - min_ms)));
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_timer_set_random
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_update_attack_points cpp_pyrul_update_attack_points
+#endif
 // 0x4b9400  Confidence: exact (VC6 byte match, match9; was likely: the position sum goes through a temporary).
 void pyrul_update_attack_points(Character *c)
 {
@@ -502,7 +608,13 @@ void pyrul_update_attack_points(Character *c)
         pt->pos = pos + c->centre_offset;
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_update_attack_points
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_cast_special cpp_pyrul_cast_special
+#endif
 // 0x4b94a0  Confidence: exact (VC6 byte match, m-1019 w3; was likely; switch on the move's spell; case -1 has its own slot in the byte table
 // 0x4b9598; the bodies are laid out 29/58, 78, 77, 79). Pyrul fire arrow / fireball / meteor storm are
 // cast as goals in multiplayer and directly otherwise; wall of fire (0x1d) and pushback (0x3a) report a
@@ -543,7 +655,13 @@ bool pyrul_cast_special(Character *c, int anim)
     }
     return true;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_cast_special
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_get_missile_origin cpp_pyrul_get_missile_origin
+#endif
 // 0x4b95f0  Confidence: exact. Without the "$missile01" tag the boss's own frame is copied, but the bone
 // call follows anyway with tag -1 (no else; NOTES.md, game bugs).
 void pyrul_get_missile_origin(Character *c, matrix *orient, vector3 *pos)
@@ -554,7 +672,13 @@ void pyrul_get_missile_origin(Character *c, matrix *orient, vector3 *pos)
     }
     c->instance->get_bone_world_transform(pyrul_missile_bone, &c->orient, &c->pos, orient, pos);
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_get_missile_origin
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_fire_attack cpp_pyrul_fire_attack
+#endif
 // 0x4b9670  Confidence: likely (switch on the move's spell, base 0x1d; bodies laid out 0x3a, 0x4d/0x4e,
 // 0x1d, 0x4f). Wall of fire: a point 7 ahead of the boss's centre towards the target's centre; single
 // player places the ground effect facing across that line, multiplayer casts wall of fire there and then
@@ -626,7 +750,13 @@ void pyrul_fire_attack(Character *boss, Character *target)
         break;
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_fire_attack
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_move_range cpp_pyrul_move_range
+#endif
 // 0x4b9a00  Confidence: exact. Reach of the current move (boss_get_move_range case 0xc4).
 float pyrul_move_range(Character *c)
 {
@@ -640,7 +770,13 @@ float pyrul_move_range(Character *c)
         return 9.0f;
     return c->info->attack_radius;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_move_range
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_is_own_move cpp_pyrul_is_own_move
+#endif
 // 0x4b9a50  Confidence: exact. The class of the current move: 0 the first move of each stage, 2 the second,
 // 1 / 3 / 5 the third of stages 1 / 2 / 3, 4 / 6 the stage 2 / 3 specials, -1 none (the argument is not read).
 int pyrul_is_own_move(Character *c)
@@ -661,7 +797,13 @@ int pyrul_is_own_move(Character *c)
         return 4;
     return pyrul_cur_move == pyrul_move_3_3 ? 6 : -1;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_is_own_move
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_attack_test_class0 cpp_pyrul_attack_test_class0
+#endif
 // 0x4b9ae0  Confidence: exact. Collects the party members in the current move's cone whose defence roll
 // fails. Single player walks cur_character's AI group, multiplayer the party list.
 bool pyrul_attack_test_class0(Character *c)
@@ -692,7 +834,13 @@ bool pyrul_attack_test_class0(Character *c)
     }
     return pyrul_num_hits > 0;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_attack_test_class0
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_point_in_attack_cone cpp_pyrul_point_in_attack_cone
+#endif
 // 0x4b9c20  Confidence: exact (VC6 byte match, match9; was likely: the dot product is summed z, y, x). Horizontal
 // distance from the move's
 // offense point within range_max and the direction within the cone. The point index is not checked
@@ -708,7 +856,13 @@ bool pyrul_point_in_attack_cone(Character *c, boss_attack *move)
         return false;
     return true;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_point_in_attack_cone
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_attack_test_class2 cpp_pyrul_attack_test_class2
+#endif
 // 0x4b9cc0  Confidence: exact. Byte for byte the body of pyrul_attack_test_class0 (not folded with it).
 bool pyrul_attack_test_class2(Character *c)
 {
@@ -738,7 +892,13 @@ bool pyrul_attack_test_class2(Character *c)
     }
     return pyrul_num_hits > 0;
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_attack_test_class2
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define pyrul_resolve_hit cpp_pyrul_resolve_hit
+#endif
 // 0x4b9e00  Confidence: exact.
 void pyrul_resolve_hit(Character *c)
 {
@@ -751,9 +911,18 @@ void pyrul_resolve_hit(Character *c)
             living_combat_resolve_hit_vs(&c->combat, &t->combat);
     }
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef pyrul_resolve_hit
+#endif
 
+#ifdef RUST_PYRUL_MACHIVAL
+#define random_stun_duration cpp_random_stun_duration
+#endif
 // 0x4b9e50  Confidence: exact.
 int random_stun_duration()
 {
     return rand_int_range(3000, 7000);
 }
+#ifdef RUST_PYRUL_MACHIVAL
+#undef random_stun_duration
+#endif
