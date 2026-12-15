@@ -990,3 +990,39 @@ Every porter started at 16:39. The other two agents:
   - per-module prefixes on exported names;
   - porters' scenarios run before the merge;
   - a list, at launch, of the modules that change C++ behaviour under their own define.
+
+### Dual calls against the original (Observed, 2026-12-14, 19:17-19:54)
+
+One agent ran them on Sum-orig.exe with SummonerFix's checker. Each hybrid DLL was built from the merged main with
+`--only`. The checker runs our VC6 build of a function against the original's, so these results speak for the VC6
+code. The 64-bit build differs from VC6 only where the notes say so.
+
+| Function | Save | Same / differ |
+|---|---|---|
+| `follow_path` 0x4b3010, with D27202 | 02 | 100 / 0 |
+| `follow_path` with D27202 reverted (scratch copy) | 02 / 01 / 09 | 146 / 0, 17 / 0, 300 / 0 |
+| `mode_traveling_frame` 0x4b4100 | 01 | 53 / 0 |
+| 0x4b2af0, 0x4b15a0 (ai_move) | 09 | 100 / 0 each |
+| `avoid_characters` 0x4b1aa0 | 09 | **98 / 2** |
+| `cquat::multiply` 0x522a40 | 09 | 60 / 0 |
+| `random_unit_vector` 0x524650, `random_direction` 0x5246a0 | 09 | 100 / 0, 8 / 0 |
+| 0x4bda50, 0x4bdce0 (ai_combat) | 09 | 100 / 0 each |
+| `approach_attack_slot` 0x4bd2a0 | 04 | 100 / 0 |
+| `tiger_anim_remap_in` 0x49c130 | 12 | 100 / 0 |
+| 0x495d00, 0x49c610 (serpent) | 11 | 100 / 0, 1 / 0 |
+| `cast_effect_track_add` 0x4750b0 | 09 | 6 / 0 |
+| `ai_state::load` 0x4747e0 | pt-01, at load | 50 / 0 |
+| `boss_move_in_range_dispatch` 0x4a0ea0 | 04 | 20 / 0 |
+| 0x4b3c80, 0x4bea80, 0x496330; 0x4a0ea0 on save 18 | | 0 calls (not reached in these saves) |
+
+- **`avoid_characters`:** in 2 of 100 calls our VC6 build wrote `steer_side` (ai_state +0x20c) one unit in the last
+  place off the original: 0x31 against 0x30, and 0xD0 against 0xCF. The ai_move notes had predicted this before the
+  run: the original keeps `overlap` on the x87 stack. It is a VC6-only difference, not fixed. The 64-bit build and the
+  Rust do not have that x87 behaviour; whether they match the original there is Unknown.
+- **D27202 is not decided by the dual calls.** Fixed and reverted, `follow_path` matched the original in every call
+  (563 calls). The changed line runs only when a direct walk to a path node fails, and its result is rounded to a
+  float local, so these scenarios apparently never produce a difference. The fix rests on the reading of the binary
+  (DECISIONS.md).
+- **`cquat::multiply`:** the VC6 path matches the original (60 calls). The 64-bit build keeps `w1*w2` in double where
+  the original rounds it to float (src/rust/notes/vecquat.md). That is not tested here and not fixed. It is an open
+  item of the same kind as D27201.
