@@ -60,8 +60,10 @@ rider's offset come from the garbage.
   the log added, the coverage build's Phoenix difference moved from frame 3 to frame 4. At that frame the coverage
   build's mount root matrix was diag(1, -1, -1) and `turn_end` was `40490fdb` (pi); the plain build's was the identity
   and 0;
-- the `blend[action_anim] = 1.0f` write with `action_anim == -1` (below the array) never ran in these scenarios. Its
-  log file was never created.
+- the `blend[action_anim] = 1.0f` write with `action_anim == -1` (below the array): not on `combat-phoenix`. *Corrected
+  later the same day:* on `tiger-fight` it ran 250 times, all for the summoned Golem's root bone (count 0, no action
+  anim), late in the fight. It is not part of the three differences, because the identity alone removed all three. It is
+  a second stack-dependent spot for later traces (an out-of-range write below `blend[]`, Inferred harmless here).
 
 ## Earlier statements corrected
 
