@@ -19,7 +19,9 @@ scenario is the game agent's `tools/repro/spells-console-v3.txt` (on its branch;
 | First build of the Rust (cargo, the crate with spells.rs) | 07:12 |
 | First `--rust` link build: unresolved 0, multiply defined 0, `.addr` written | 07:22 |
 | Difftest 0 differences (300,000 cases, two seeds) | 07:25 |
-| End | see the final commit |
+| Mutants caught (36 of 36; 20 of 20 through the check wrappers) | 07:31 |
+| Builds and the final sweep done (all through the lock) | 07:40 |
+| End | 07:42 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -64,6 +66,15 @@ scenario is the game agent's `tools/repro/spells-console-v3.txt` (on its branch;
      Under `MODERN_BUILD` the copy goes after `power` (`SPELL_HIT_PARAMS`). Inferred effect: every direct hit of a
      prepared cast (combat skills' self-casts, triggered abilities, multiplayer packets) was applied with wrong fields
      in the 64-bit game; the round-3 scenarios never call this function (reach: 0 calls).
+   - **D27465 has a sibling outside the unit (Observed in the source, not fixed: not this module's file).** The
+     consumer, `Character::spell_apply_hit_effects`, reads the hit by its named fields (+0x2c in the 64-bit build), so
+     the fix agrees with it. But `FX_FILL_HIT` in `game/unnamed_fx_0x489c40.cpp` (line 300, used by `fx_frame` for the
+     hits of spell areas, missiles and the other effect objects, five places) copies the spell effect record with
+     `memcpy((ubyte *)&(h) + 0x1c, ...)`: the same 32-bit offset, so in the 64-bit build it overwrites `item` and
+     `power` and shifts kind, hit mask and amounts by four slots (Inferred from the offsets; the effect in the game is
+     Unknown and should be looked at first: fx_frame's hits run in every fight). The same `SPELL_HIT_PARAMS` form fixes it.
+   - Read-only claims of the check mode: `Character::is_enemy`, `get_max_stat`, `has_status`, `get_skill` and
+     `get_resistance` write only locals (Observed in living_entity.cpp).
    - The D numbers are this round's, "round 4, spells, to renumber at merge"; DECISIONS.md is not edited. The strict
      sweep of the unit stays 0 lost (32 matched).
    - **Found, not fixed (outside the unit; Inferred, for the lead and the owners of those units):** the original returns
@@ -166,9 +177,14 @@ the console command).
 
 Counts: 36 ported, 20 compared, 16 trace-only; coverage (a) 29 (to be confirmed by the lead's runs), (b) only 7
 (spell_prepare_cast, spell_compute_resist, spell_cast_launch_effects, spell_spawn_hit_fx, spell_effect_add / alloc /
-free), (c) none.
+free). (c): no whole function, but **the creature branch of spell_prepare_cast** (spells 0x1c / 0x4f / 0x64): it is
+left out of the difftest (it reads spell_spawn_creature's unwritten results when no friend is listed), runs the C++
+alone in check mode, and no scenario calls spell_prepare_cast. Its Rust is unverified.
 
 ## Traps (Observed in the clang x64 assembly, 2026-12-15)
+
+- `No_resist` and `All_summons` are declared immutable extern statics in spells.rs, though C++ writes them (console
+  commands); harmless within one call, but `static mut` would be the honest declaration (as items.rs does).
 
 - An int operand is converted to double (`cvtsi2sd`); where clang proves the value exact it uses `cvtsi2ss` and a
   single-precision operation, which gives the same result. The Rust always converts to f64.
@@ -195,8 +211,8 @@ free), (c) none.
 | Difftest `--check-glue` | 0 differences in 100,000 cases; the wrappers counted 0 |
 | Mutants (`--mutate all`, 20,000 cases each) | 36 of 36 caught (7 to 479 differences each) |
 | Mutants through the check wrappers (`--check-glue --mutate all`) | the 20 compared functions caught; the 16 trace-only NOT CAUGHT, as expected |
-| Strict sweep of the unit (`VC6_STRICT=1 --only game/spells`) | 32 matched, 0 lost |
-| Builds | see below |
+| Strict sweep of the unit (`VC6_STRICT=1 --only game/spells`) | 32 match, 7 differ, 0 lost (final tree) |
+| Builds (through the lock) | `--rust` and `--rust-check` (rebuilt at 07:39 on the final tree), plain x64, `--config fixed` (VC6): unresolved 0, multiply defined 0 each; the `.addr` written beside both Rust exes. The 32-bit clang build was not built (it also defines `MODERN_BUILD`: D27461-D27464 then keep doubles on the x87, the original's values; D27465's `&power + 4` is +0x1c there, unchanged; Inferred) |
 
 ## The scenario
 
@@ -210,7 +226,7 @@ console key and sends it with `postkey`; it ran, identical twice on plain and on
 
 ## What the lead must run
 
-- The builds (`--rust`, `--rust-check`, plain x64, `--config fixed`) and the strict sweep of the unit, as below.
+- The full sweep and check.mjs at the merge (this branch ran the unit's strict sweep and the four builds above).
 - `node tools/rust-spells-difftest.mjs`, `--check-glue`, `--mutate all`.
 - The scenarios that reach the unit, plain against `--rust` and `--rust-check` (reach.md: phoenix-console, khosani-lab,
   small_bosses-murod, lateboss-pyrul, undead-rider, ai_combat-summons, the Giant Salamanka saves ...), and
