@@ -209,8 +209,13 @@ void character_instance::rewind_anim(int anim)
 void character_instance::blend_bone_keys(matrix43 *out, quaternion *rots, vector3 *positions,
                                          float *weights, int count)
 {
-#ifndef RUST_CHARACTER_INSTANCE
+#if !defined(RUST_CHARACTER_INSTANCE) && !defined(CI_RESULT_IDENTITY)
     quaternion result;
+#elif !defined(RUST_CHARACTER_INSTANCE)
+    // CI_RESULT_IDENTITY (link-build --define, not in any configuration; src/rust/notes/trace-differences.md,
+    // 2026-12-15): the Rust builds' settlement below in a C++ build. With it the 29-unit source-coverage build gave
+    // traces identical to plain on the three scenarios that differed (combat-phoenix, combat-serpent, tiger-fight).
+    quaternion result(0.0f, 0.0f, 0.0f, 1.0f);
 #else
     // Round 3 of the Rust port, character_instance (src/rust/notes/character_instance.md): with no nonzero weight
     // (count 0, which build_bone_matrices passes for a bone no active anim moves) the original sets the bone from an
