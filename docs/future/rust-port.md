@@ -1027,6 +1027,16 @@ code. The 64-bit build differs from VC6 only where the notes say so.
   (563 calls). The changed line runs only when a direct walk to a path node fails, and its result is rounded to a
   float local, so these scenarios apparently never produce a difference. The fix rests on the reading of the binary
   (DECISIONS.md).
+  *Correction (2026-12-15, round 4 step 0, Observed):* the line does not run "only when a direct walk fails": a probe
+  build counted it in 605 of 666 calls on saves 07, 08 and 02, and the two summing orders never gave a different sum
+  there (40 million random cases: 13,133 different sums, 0 different float lengths). Dual calls: 482 of 482 match the
+  original with D27202, 308 of 308 with it reverted. The game cannot tell the two orders apart; D27202 stays as the
+  binary's instruction order (src/rust/notes/ai_move.md).
 - **`cquat::multiply`:** the VC6 path matches the original (60 calls). The 64-bit build keeps `w1*w2` in double where
   the original rounds it to float (src/rust/notes/vecquat.md). That is not tested here and not fixed. It is an open
   item of the same kind as D27201.
+  *Update (2026-12-15, round 4 step 0, Observed):* tested and fixed as **D27204**. The 64-bit build was one off in a
+  unit cquat in about 1 call in 2,100 (out-of-game test, 5 million pairs); three differences from the original (the
+  1/16383 constant as a double, `w1*w2` kept in double, the dot product rounded). After the fix 0 in 5 million, and 0 of
+  56 recorded game calls on save 09 (2 before). The other cquat functions still use the double constant, untested
+  (src/rust/notes/vecquat.md).
