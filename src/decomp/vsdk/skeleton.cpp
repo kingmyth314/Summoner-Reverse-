@@ -317,6 +317,11 @@ int vim_read(FileReader *r, vim *mesh, int reload, int bm_arg, vim_header *hdr)
 vim *vim_load_file(FileReader *r, int bm_arg)
 {
     vim_header hdr;
+#ifdef RUST_SKELETON
+    // Round 4 (skeleton.md, step 3): a short header leaves hdr.center unwritten (read_vector stops), and vim_read
+    // copies it into the mesh; both sides start from zeros.
+    memset(&hdr, 0, sizeof hdr);
+#endif
     vim *mesh = vim_alloc();
 
     if (mesh == NULL)

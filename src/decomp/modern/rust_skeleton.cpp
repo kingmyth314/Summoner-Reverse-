@@ -145,7 +145,7 @@ enum {
 };
 static_assert(F_COUNT == RS_SKELETON_FN_COUNT, "rust_skeleton: function table");
 enum { E_ROOT_ROT_UNSET = F_COUNT, E_TRIGGER_SHORT, E_OLD_QUAT_SHORT, E_TEXTURES_RANGE, E_SLOT_FULL, E_LOD_RANGE,
-       E_PRELOAD_RANGE, E_READ_FAILED, E_END };
+       E_PRELOAD_RANGE, E_READ_FAILED, E_VIM_HEADER_SHORT, E_END };
 static_assert(E_END == RS_SKELETON_COUNTERS, "rust_skeleton: event slots");
 static const char *const fn_names[F_COUNT] = {
     "ui_stub_ret_543030", "vim_alloc", "vim_free", "vim_write_header", "vim_read_header", "vim_read", "vim_load_file",
@@ -197,11 +197,12 @@ static void report(const char *when)
     snprintf(extra, sizeof extra,
              "; events (Rust): get_root_rotation from the never-written quaternion %llu, trigger name read short or "
              "without NUL %llu, old-version rotation key read short %llu, textures index past the array %llu, mesh slot "
-             "table full %llu, LOD index outside 0..1 %llu, preload entries past 70 %llu, skeleton read failed %llu%s",
+             "table full %llu, LOD index outside 0..1 %llu, preload entries past 70 %llu, skeleton read failed %llu, short .vim "
+             "header %llu%s",
              rs_skeleton_counters[E_ROOT_ROT_UNSET], rs_skeleton_counters[E_TRIGGER_SHORT],
              rs_skeleton_counters[E_OLD_QUAT_SHORT], rs_skeleton_counters[E_TEXTURES_RANGE],
              rs_skeleton_counters[E_SLOT_FULL], rs_skeleton_counters[E_LOD_RANGE], rs_skeleton_counters[E_PRELOAD_RANGE],
-             rs_skeleton_counters[E_READ_FAILED], check_build ? " (get_root_velocity sampled)" : "");
+             rs_skeleton_counters[E_READ_FAILED], rs_skeleton_counters[E_VIM_HEADER_SHORT], check_build ? " (get_root_velocity sampled)" : "");
     rg_report(&M, &report_fmt, check_build, when, extra);
 }
 static void report_at_exit() { report("at exit"); }

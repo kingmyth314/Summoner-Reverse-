@@ -130,7 +130,7 @@ int cpp_ca_preload_find(const char *name, int *offset, int *size);
 // The Rust exports (src/rust/pathfinding/src/skeleton.rs). `this` first; a result returned by value comes back through
 // an out pointer after it. Order = the counters' order (modern/rust_skeleton.cpp's function table).
 #define RS_SKELETON_FN_COUNT 48       // functions; the counters array has RS_SKELETON_EVENTS event slots after them
-#define RS_SKELETON_EVENTS 8
+#define RS_SKELETON_EVENTS 9
 #define RS_SKELETON_COUNTERS (RS_SKELETON_FN_COUNT + RS_SKELETON_EVENTS)
 extern "C" {
 extern unsigned long long rs_skeleton_counters[RS_SKELETON_COUNTERS];

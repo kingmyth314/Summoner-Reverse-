@@ -22,7 +22,7 @@
 //! the preload table's 70 entries, a LOD index of -1), the Rust does the same raw access and counts an event.
 //! Uninitialised reads of the original settled under RUST_SKELETON (both sides, the C++ in the units): the start
 //! quaternion of get_root_rotation (identity), the trigger name buffer of skeleton::read (zeros), the rotation of an
-//! old-version key after a short read (zeros).
+//! old-version key after a short read (zeros), the header of vim_load_file after a short read (zeros).
 
 #![allow(clippy::missing_safety_doc)]
 
@@ -36,7 +36,8 @@ pub const E_SLOT_FULL: usize = F_COUNT + 4; // character_create_base: the mesh s
 pub const E_LOD_RANGE: usize = F_COUNT + 5; // lods[] outside 0..1 (more than 2 names; reload_mesh with no current LOD)
 pub const E_PRELOAD_RANGE: usize = F_COUNT + 6; // ca_preload_find with more than 70 entries
 pub const E_READ_FAILED: usize = F_COUNT + 7; // skeleton::read returned false (a position key read failed)
-pub const C_COUNT: usize = F_COUNT + 8;
+pub const E_VIM_HEADER_SHORT: usize = F_COUNT + 8; // vim_read_header: the center's read failed (a short header)
+pub const C_COUNT: usize = F_COUNT + 9;
 
 rs_counters!(rs_skeleton_counters, SkeletonCounters, C_COUNT);
 
@@ -569,7 +570,11 @@ mod game {
         (*hdr).flags = skeleton_cb_rd_int(r);
         (*hdr).num_vertices = skeleton_cb_rd_int(r);
         (*hdr).num_submeshes = skeleton_cb_rd_uint16(r);
+        let before = skeleton_cb_rd_tell(r);
         skeleton_cb_rd_vector(r, addr_of_mut!((*hdr).center));
+        if skeleton_cb_rd_tell(r).wrapping_sub(before) != 12 {
+            count(E_VIM_HEADER_SHORT);
+        }
         (*hdr).radius = skeleton_cb_rd_float(r);
         (*hdr).data_size = skeleton_cb_rd_int(r);
     }
