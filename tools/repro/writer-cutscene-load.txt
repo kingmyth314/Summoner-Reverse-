@@ -1,0 +1,25 @@
+# testsaves/playthrough/pt-09-palace-jekhar-joined.sav (the Lenele palace, lpalaceint_v2; Joseph, Flece, Rosalind, Jekhar)
+# Targets (cutscene): cmd_play_and_load_cutscene, cutscene_change_level_for, cutscene_play_escape. Kind: developer
+# console command ([ConsoleKeys] #ini line, postkey); no player path (in the game only this command sets
+# GF_ESCAPE_CUTSCENE and cutscene_pending_name). Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. No cutscene
+# plays at 600 (the save loads into state 4; AGENTS.md: a level change during a cutscene crashes; the info / peek
+# lines before it show state 4 and game_flags 0x5fbfd8). The command changes to Sewerboss (game_change_level) with
+# GF_ESCAPE_CUTSCENE and bit 8; state_game_enter runs cutscene_play_escape, which plays TB-Intro (not one of its
+# three escape names, so no boss branch). docs/tools.md: TB-Intro puts Joseph alone in the sewer boss room, and bit 8
+# returns to the main menu after the cutscene, where the run idles to its end (no Esc there: Esc on the main menu
+# quits). The frame counter runs in every state (GameTick). An equivalence test, not a claim about the game.
+# 4,200 frames = 70 s.
+#ini ConsoleKeys Numpad1=play_and_load_cutscene TB-Intro
+atframe 540
+info
+peek 5fbfd8 4
+atframe 600
+postkey Numpad1
+atframe 1200
+info
+atframe 2400
+info
+atframe 3600
+info
+atframe 4200
+info

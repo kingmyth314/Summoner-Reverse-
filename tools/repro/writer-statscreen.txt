@@ -1,0 +1,50 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind)
+# Targets: ca_character::free_skeleton (character, round 4), through statscreen_unload_anim; character_instance::
+# rewind_anim (round 3, class (b)), through statscreen_load_anim; also statscreen_load_anim / _unload_anim
+# (characterinfo, not in the round). Kind: the player's keys (postkey): F5 / F6 / F7 select a party member
+# (hud_select_party_member), R opens the status screen (hud_key_status, screen 2: statscreen_refresh_anim loads the
+# status animation, light or heavy armour), I switches to the inventory (screen 1: the status animation is unloaded),
+# R from there back to the status screen, R closes it (status_leave: unload). The player's path, by keyboard.
+# Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. The status screen pauses the game (status_flags 1); whether I
+# and R are taken while it is up is read from the key handlers (new_status.cpp: Esc / R close, I to the inventory),
+# not run. An equivalence test, not a claim about the game. 2,700 frames = 45 s.
+atframe 300
+party
+postkey F5
+atframe 360
+postkey R
+atframe 480
+info
+postkey I
+atframe 600
+postkey R
+atframe 720
+postkey R
+atframe 840
+info
+postkey F6
+atframe 900
+postkey R
+atframe 1020
+postkey R
+atframe 1140
+postkey F7
+atframe 1200
+postkey R
+atframe 1320
+postkey I
+atframe 1440
+postkey I
+atframe 1560
+info
+postkey F5
+atframe 1620
+postkey R
+atframe 1740
+postkey Esc
+atframe 1860
+info
+party
+atframe 2700
+info
+party

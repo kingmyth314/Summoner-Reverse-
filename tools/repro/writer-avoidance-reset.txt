@@ -1,0 +1,32 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b; Joseph alone)
+# Targets: avoid_clear_segment_flags (avoidance), through the console's "avoidance reset" (cmd_avoidance), which then
+# runs avoid_reset (pathfinding_load_graph's reset) in the middle of a level. Kind: developer console command
+# ([ConsoleKeys] #ini line, postkey); no player path (the console). Round-4 writer, 2026-12-15, WRITTEN WITHOUT A
+# RUN. Split from writer-avoidance-console.txt because a reset with live areas may crash (Unknown): first a reset
+# with no live area (300), then a golem (agent summon 38: its appearance effect adds a circle area) with "avoidance
+# no_remove" on so the area stays, and a second reset at 1,200 with it live; the golem's effect later frees a zeroed
+# slot, which avoid_area_remove leaves alone (source comment, 0x4a9df0). no_remove is toggled back at 1,500. Joseph is
+# nudged after each reset so his path queries run on the cleared pools. An equivalence test, not a claim about the
+# game. 2,100 frames = 35 s.
+#ini ConsoleKeys Numpad1=avoidance reset
+#ini ConsoleKeys Numpad2=avoidance no_remove
+atframe 300
+party
+postkey Numpad1
+atframe 360
+nudge 3 0
+atframe 600
+postkey Numpad2
+atframe 660
+summon 38
+atframe 1200
+party
+postkey Numpad1
+atframe 1260
+nudge -3 1
+atframe 1500
+postkey Numpad2
+atframe 1800
+party
+atframe 2100
+party

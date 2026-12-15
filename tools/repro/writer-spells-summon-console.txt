@@ -1,0 +1,25 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b; Joseph alone)
+# Targets: cmd_summon (spells): "summon golem" (summon_create 4 units in front of the current character, layer 0
+# hard-coded), "summon blackfire" and "summon nosuch" (the "Unknown summon type" message). Kind: developer console
+# command ([ConsoleKeys] #ini lines, postkey); no player path (the console; the summon spells call summon_create
+# with the caster's layer). Round-4 writer, 2026-12-15, WRITTEN WITHOUT A RUN. Joseph alone, so the Player records
+# have room (four heroes and a summon at most; cmd_summon does not test for a free one, docs/tools.md `summon`); the
+# blackfire summon comes 900 frames after the golem. If lenele1b's ground at that point is not on layer 0 the summon
+# stands on the wrong layer (part of the comparison, not a failure). An equivalence test, not a claim about the game.
+# 2,400 frames = 40 s.
+#ini ConsoleKeys Numpad1=summon golem
+#ini ConsoleKeys Numpad2=summon blackfire
+#ini ConsoleKeys Numpad3=summon nosuch
+atframe 300
+party
+postkey Numpad3
+atframe 360
+postkey Numpad1
+atframe 900
+party
+atframe 1260
+postkey Numpad2
+atframe 1800
+party
+atframe 2400
+party

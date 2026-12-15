@@ -1,0 +1,38 @@
+# testsaves/21-titus.sav (IkaemosBottomInt2), 2026-12-15, for the Rust round-4 module late_bosses
+# (src/rust/notes/late_bosses.md): Titus's two console commands, bound to keys with the #ini lines below and sent
+# with postkey, to start the fight that never starts by itself (lateboss-titus.txt: no HP lost in 12,000 frames).
+# titus_combat at 3,000 (after the intro, game_flags 0x20 to frame 2,403) sets titus_combat_enabled, so
+# titus_ai_idle enters combat (titus_ai_frame, titus_ai_select_action, the moves); forced stages 2 (4,800), 3 (7,200),
+# a refused stage 5 (9,000: the console message), back to the HP stages with 0 (9,600). Not run by the porter (no
+# game runs in the porting round); written from lateboss-titus.txt and the code (Inferred). Developer commands, not
+# player input: an equivalence test only. 12,000 frames = 200 s.
+#ini ConsoleKeys Numpad1=titus_combat
+#ini ConsoleKeys Numpad2=titus_stage 2
+#ini ConsoleKeys Numpad3=titus_stage 3
+#ini ConsoleKeys Numpad4=titus_stage 5
+#ini ConsoleKeys Numpad5=titus_stage 0
+atframe 2700
+party
+atframe 3000
+postkey Numpad1
+atframe 3600
+party
+npcdead Titus
+atframe 4800
+postkey Numpad2
+atframe 6000
+party
+npcdead Titus
+atframe 7200
+postkey Numpad3
+atframe 8400
+party
+npcdead Titus
+atframe 9000
+postkey Numpad4
+atframe 9600
+postkey Numpad5
+atframe 10800
+party
+npcdead Titus
+atframe 12000
