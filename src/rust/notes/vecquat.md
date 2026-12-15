@@ -242,3 +242,64 @@ runs):
 - Threads: the depth guard is per thread; the counters are shared and not atomic (a lost count is harmless).
 - A divide fault in `cquat::normalized` ends the game in both builds; the Rust's comes from the same instruction, but
   inside Rust code (a crash report names a different place).
+
+## Round 4 step 0 (2026-12-15): cquat::multiply against the original, D27204
+
+Round 3 left one item open (pre-port check above): does the 64-bit build's `cquat::multiply` 0x522a40 differ from
+Sum.exe, whose VC6 path matched in 60 dual calls? **It does, in three places, and D27204 fixes it in the 64-bit build
+and in the Rust.**
+
+**The test (Observed).** Out of the game, in the round's scratch folder (not committed): a small `main` that reads
+pairs of cquats from a file and writes `a.multiply(b)`, linked once with the unit compiled by VC6 8966 with the
+unit's own flags (`/Ox /Ob0 /GX /MT /Ow`, run at the 53-bit precision the game uses) and once with the unit compiled
+by clang for x64 with link-build's flags (`-ffp-eval-method=double -O2`, `MODERN_BUILD`). Inputs, 1,000,000 pairs per
+seed, four kinds in turn: two random unit quaternions scaled to 16383 (as animation keys), a small rotation (up to 0.2
+per component) times a unit key, two near-identity deltas (0.02), and random shorts over the whole range. In-game
+inputs were not captured (no recorder exists for this module; Unknown how the game's inputs spread). The VC6 build is
+the reference because it matched the original in round 3's dual calls; the listing reading below says why.
+
+| Inputs (5 seeds x 250,000 each) | x64 before D27204: products with a different short | x64 with D27204 |
+|---|---|---|
+| unit x unit | 593 (x 122, y 124, z 105, w 242), always by one | 0 |
+| rotation 0.2 x unit | 424, by one | 0 |
+| delta 0.02 x delta 0.02 | 63, all in w | 0 |
+| full-range shorts | about 3,100 per seed; about 2,950 of them by more than one (out-of-range results: saturated against wrapped) | 0 |
+
+So about one product of unit cquats in 2,100 came out one off. **Why (Observed):** a JavaScript model of the
+product in eight forms (the constant as a float or a double; `w1 * w2` rounded or not; the dot rounded or not)
+matches the VC6 build in all 750,000 unit cases of seed 1 only as *float constant, `w1 * w2` rounded to a float, dot
+unrounded*, and the x64 build only as *double constant, `w1 * w2` in double, dot rounded to a float*. The binary
+agrees with the VC6 form: `fmul dword [0x581d78]` (0x38800200, the float 1/16383) for all eight components, `fstp` of
+`w1 * w2` to a float local before the call of vector3::dot (0x522b7b), and dot (0x4b24f0) returns its z + y + x
+sum in st0 without a store. The x64 build's three differences: `CQUAT_TO_FLOAT` is folded in double (the trap
+listed above), the product stays in double, and the inlined `dot` rounds its float return. The x, y, z differences
+come from the constant alone.
+
+**The fix (D27204, DECISIONS.md).** Under `MODERN_BUILD` only, in `cquat::multiply`: the multiplier is
+`(float)CQUAT_TO_FLOAT`, `w1 * w2` goes through a float local, the dot is written out (z, y, x), and the four
+conversions are `(short)(int)`, the low 16 bits as the original's `_ftol` and word store. The last part was needed
+because the first form of the fix moved clang's lowering of the undefined out-of-range `(short)` in the copy of
+multiply that clang inlines into `cquat_log_of_delta` (x and y no longer narrowed to 16 bits at all, z and w wrapped;
+the standalone multiply saturated): the difftest showed about 3,000 differences per seed there, all from full-range
+inputs. With the conversions through `int` the behaviour is defined and the same everywhere. Unit cquats never leave
+the range, so this part changes nothing in the game (Inferred). The Rust `cq_multiply` has its own constant
+`CQ_MULTIPLY` (the float widened), the float product, the written-out dot and `trunc16`; the other functions keep
+`CQ`.
+
+**Checks (Observed, 2026-12-15):**
+
+| Check | Result |
+|---|---|
+| out-of-game test above, the final C++ | 0 differences in 5,000,000 products (5 seeds), all four kinds |
+| `node tools/rust-vecquat-difftest.mjs --cases 100000 --seed 1..5` | 0 differences in every row (81 functions), each seed |
+| `--mutate all` | 81 of 81 caught (the multiply mutant's text updated to the new `(short)(int)` line) |
+| `--check-wrapper` | 0 differences |
+| `cargo test --release` (src/rust/pathfinding) | 97 passed |
+| `VC6_STRICT=1 node tools/vc6-sweep.mjs --check src/decomp/vc6-matches.txt` | 5,618 match, **0 lost** |
+| `link-build --config experimental --compiler clang --arch x64`, plain and `--rust-check` | unresolved 0; multiply defined 0 each (clang warnings 192 and 196, none in the quaternion unit) |
+
+**Left open:** the other cquat functions of the 64-bit build (`cquat_slerp`, `cquat::log` / `exp` / `normalized`,
+the header's cquat-to-quaternion conversion, `cquat_dot`'s constant, the skeleton unit's uses) still multiply by the
+double-folded constant, where the original multiplies by the float at 0x581d78 (Inferred from the header: the same
+macro; not tested, so whether each one differs is Unknown). `quaternion::multiply` 0x522930 has the same
+`w1 * w2` / dot pattern, but its only caller has no caller (struck above), so it was not changed.
