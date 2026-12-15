@@ -30,7 +30,9 @@ cpp_ / rs_ declarations, the shims), the rename windows in the unit, `tools/rust
 | Difftest: 0 differences in 100,000 cases (first full run) | 07:14 |
 | `--mutate all`: 65 of 67 caught; the two weak mutants replaced, 67 of 67 | 07:20 |
 | Check-glue difftest 0 differences (after merge_shared_segments became trace-only) | 07:26 |
-| Strict sweep of the unit, link builds (through the lock) | 07:27- |
+| Strict sweep of the unit (61 matched, 0 lost); link builds x64 `--rust`, `--rust-check`, plain, VC6 `--config fixed`: unresolved 0, multiply defined 0 (through the lock; `.addr` written) | 07:27-07:37 |
+| cargo test --release: 98 passed | 07:26 |
+| End (notes, commit) | 07:39 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -214,6 +216,8 @@ called directly about 1,500 times per 100,000 cases (avoid_ref_entry and sort_re
 and 50).
 
 ## What the lead must run
+
+- New tool for docs/tools.md (not edited here, the brief forbids it): `tools/rust-avoidance-difftest.mjs`.
 
 - The scenarios of reach.md that call the unit (most of them: ai_combat-summons, the boss fights, khosani-lab, ...),
   plain against `--rust` and `--rust-check`; the writer's writer-avoidance-console, writer-avoidance-reset,
