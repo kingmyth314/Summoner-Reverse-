@@ -78,6 +78,13 @@
 #include "summoner/interface/interface.h"
 #include "summoner/interface/new_hud.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (docs/experimental-build.md)
+// The Rust port, round 4 (src/rust/notes/gameplay.md, 2026-12-15): with RUST_GAMEPLAY (tools/link-build.mjs --rust /
+// --rust-check, clang x64 only) a window around each ported function renames its definition to the C++ reference
+// cpp_<name>, while the calls in the bodies keep the public names, which modern/rust_gameplay.cpp defines. Nothing
+// changes without RUST_GAMEPLAY.
+#ifdef RUST_GAMEPLAY
+#include "engine/rust/gameplay_rust.h"
+#endif
 
 #define OBJ_TYPE_PARTY 7              // obj +0xc of a party member (objects.h)
 #define AI_DIRECT_PRIORITY 999999     // the goal priority of direct orders (ai.cpp)
@@ -154,6 +161,9 @@ int loading_bar_corners[8] = {                                // 0x609fc0 never 
 // 0x4377e0 init_ccmd_full_party (console_command constructor). Confidence: exact.
 console_command ccmd_full_party("full_party", "Toggles Full_party", cmd_full_party);   // 0x609f70
 
+#ifdef RUST_GAMEPLAY
+#define cmd_full_party cpp_cmd_full_party
+#endif
 // 0x437800  Confidence: exact (the console's bool command macro).
 void cmd_full_party()
 {
@@ -176,11 +186,17 @@ void cmd_full_party()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef cmd_full_party
+#endif
 
 // 0x4378c0 init_ccmd_dump_sound_usage_thunk (jmp, entry 119). Confidence: exact.
 // 0x4378d0 init_ccmd_dump_sound_usage (console_command constructor). Confidence: exact.
 console_command ccmd_dump_sound_usage("dump_sound_usage", "Toggles Dump_sound_usage", cmd_dump_sound_usage);   // 0x609fb0
 
+#ifdef RUST_GAMEPLAY
+#define cmd_dump_sound_usage cpp_cmd_dump_sound_usage
+#endif
 // 0x4378f0  Confidence: exact (the console's bool command macro). Nothing reads Dump_sound_usage.
 void cmd_dump_sound_usage()
 {
@@ -203,11 +219,17 @@ void cmd_dump_sound_usage()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef cmd_dump_sound_usage
+#endif
 
 // 0x4379b0 init_ccmd_add_xp_thunk (jmp, entry 120). Confidence: exact.
 // 0x4379c0 init_ccmd_add_xp (console_command constructor). Confidence: exact.
 console_command ccmd_add_xp("add_xp", "Adds experience points to currently selected character", cmd_add_xp);   // 0x609f90
 
+#ifdef RUST_GAMEPLAY
+#define cmd_add_xp cpp_cmd_add_xp
+#endif
 // 0x4379e0  Confidence: exact.
 void cmd_add_xp()
 {
@@ -221,6 +243,9 @@ void cmd_add_xp()
     if (doing_help_for_comand)
         print_to_console("Usage: add_xp <xp to add>", 0);
 }
+#ifdef RUST_GAMEPLAY
+#undef cmd_add_xp
+#endif
 
 // 0x437a40  Confidence: exact (VC6 byte match, match9; was likely: the local layout: TextFile at esp+0, file name
 // +0x1d0, the seen table
@@ -265,6 +290,9 @@ void level_script_read_town_characters(const char *script_name, bool *is_town, i
     tf.Close();
 }
 
+#ifdef RUST_GAMEPLAY
+#define loading_screen_load_bitmap cpp_loading_screen_load_bitmap
+#endif
 // 0x437c20  Confidence: exact. Both arguments are unused (level_load passes the model count and 0).
 void loading_screen_load_bitmap(int num_models, int unused)
 {
@@ -278,7 +306,13 @@ void loading_screen_load_bitmap(int num_models, int unused)
     progress_set_callback(LoadingScreenDraw, level_load_num_steps, 0);
     loading_screen_start_time = timer_get(1000);
 }
+#ifdef RUST_GAMEPLAY
+#undef loading_screen_load_bitmap
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define LoadingScreenDraw cpp_LoadingScreenDraw
+#endif
 // 0x437c80  Confidence: exact. The progress callback: the background and the green bar, then a whole
 // frame (flip, frame time, sound, and the network in a multiplayer game).
 void LoadingScreenDraw(int step, int flags)
@@ -303,7 +337,13 @@ void LoadingScreenDraw(int step, int flags)
     if (game_flags & GF_MULTIPLAYER)
         multi_do_frame();
 }
+#ifdef RUST_GAMEPLAY
+#undef LoadingScreenDraw
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define level_load_report cpp_level_load_report
+#endif
 // 0x437d70  Confidence: exact. The three reports are only formatted into string_buffer (never printed).
 // The loading screen bitmap is not released here: it was loaded after bm_set_mark, so the next
 // level_unload's bm_release_from_mark frees it.
@@ -318,7 +358,13 @@ void level_load_report()
     loading_screen_active = false;
     loading_screen_bm = -1;
 }
+#ifdef RUST_GAMEPLAY
+#undef level_load_report
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define level_unload cpp_level_unload
+#endif
 // 0x437e00  Confidence: exact.
 void level_unload(bool leaving_game)
 {
@@ -332,7 +378,13 @@ void level_unload(bool leaving_game)
     gr_tcache_flush();
     snd_level_release();
 }
+#ifdef RUST_GAMEPLAY
+#undef level_unload
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define party_level_reset cpp_party_level_reset
+#endif
 // 0x437e50  Confidence: exact (VC6 byte match, match24; was likely) (living_from_handle is called twice for a party object: the second result
 // goes into the same local; the two summon stores are the shared tail, D8304). Leaving the game: every party record and every object goes. A level
 // change: the objects go except the party members, whose effects are cleared and AI reset; a summon
@@ -388,6 +440,9 @@ void party_level_reset(bool leaving_game)
     cur_summon = NULL;
     summon_player = NULL;
 }
+#ifdef RUST_GAMEPLAY
+#undef party_level_reset
+#endif
 
 void cmd_Give_all_items();
 
@@ -395,6 +450,9 @@ void cmd_Give_all_items();
 // 0x438050 init_ccmd_Give_all_items (console_command constructor). Confidence: exact.
 console_command ccmd_Give_all_items("Give_all_items", "Toggles Give_all_items", cmd_Give_all_items);   // 0x609f60
 
+#ifdef RUST_GAMEPLAY
+#define cmd_Give_all_items cpp_cmd_Give_all_items
+#endif
 // 0x438070  Confidence: exact (the console's bool command macro). Nothing reads Give_all_items.
 void cmd_Give_all_items()
 {
@@ -417,7 +475,13 @@ void cmd_Give_all_items()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef cmd_Give_all_items
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define state_game_enter cpp_state_game_enter
+#endif
 // 0x438130  Confidence: likely (the switch: jump table 0x438554 / index table 0x438560; the two failure
 // tails are one block in the binary, written twice here). State 4 enter. Coming from state 2 or 14 (a
 // new game) the AI groups, the party inventory and level_time are reset and the camera snaps; coming back
@@ -550,6 +614,9 @@ void state_game_enter()
             multi_process_client_status(mp_local_player, 1);
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef state_game_enter
+#endif
 
 // 0x438570  Confidence: exact (VC6 byte match, match24; was likely) (the eight counter stores are in the binary's order; the comparison
 // `== true` gives the cmp al, 1 / sete of 0x438683). Adds the level packfiles when they are not on the
@@ -592,6 +659,9 @@ bool level_load()
     return ok;
 }
 
+#ifdef RUST_GAMEPLAY
+#define level_load_files cpp_level_load_files
+#endif
 // 0x4386c0  Confidence: exact. The level file, the vis sets and layers, the render data, the surfaces,
 // the pathfinding graph, the party, the level script, the doors, the camera and the character page-in;
 // progress_update returns nonzero when the load is to stop. The phase times are written, never read.
@@ -639,7 +709,13 @@ bool level_load_files()
     level_load_time_end = timer_get(1000);
     return true;
 }
+#ifdef RUST_GAMEPLAY
+#undef level_load_files
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define level_load_layers cpp_level_load_layers
+#endif
 // 0x438880  Confidence: exact (VC6 byte match, match9; was likely: the second get_layer_n result is not used: written
 // as a bare call).
 // level_layer_ground[i] = the vis set "$layer<i+1>" (D2202); the level objects of each set get flag 0x40
@@ -684,7 +760,13 @@ void level_load_layers()
         }
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef level_load_layers
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define level_restore_doors cpp_level_restore_doors
+#endif
 // 0x4389f0  Confidence: exact (VC6 byte match, match24; was likely) (two_stage_get's results are not used). Every door (lobj flag 0x100)
 // finds its floor point; in a multiplayer game the doors are also opened at once and stored as
 // "open, locked" in the two-stage table. Single player restores nothing here.
@@ -703,7 +785,13 @@ void level_restore_doors()
         }
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef level_restore_doors
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define level_spawn_party cpp_level_spawn_party
+#endif
 // 0x438a90  Confidence: exact (VC6 byte match, match24; was likely) (the loop head). Single player, new game (previous state 2, no load
 // pending): Joseph joins as leader at level 1; with Full_party (except in masad, which clears it) Rosalind,
 // Jekhar and Flece join too. Multiplayer, new game: each player's character joins (the local one is the
@@ -763,7 +851,13 @@ void level_spawn_party()
     }
     combat_mode = true;
 }
+#ifdef RUST_GAMEPLAY
+#undef level_spawn_party
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define state_game_leave cpp_state_game_leave
+#endif
 // 0x438c80  Confidence: exact (VC6 byte match, match24; was likely) (the unpause test is two branches in the binary). State 4 leave. Going to
 // state 5 (help) or 6 keeps the level. Otherwise the level is unloaded; a next state other than 4 (a
 // level change) ends the game: the party records and the inventory count go as well.
@@ -800,6 +894,9 @@ void state_game_leave()
     if (game_flags & GF_SOLO_MODE)
         party_toggle_hold();
 }
+#ifdef RUST_GAMEPLAY
+#undef state_game_leave
+#endif
 
 // 0x438d60 sinit_game_camera (call init, jmp register; static initialiser entry 122). Confidence: exact.
 // 0x438d70 init_game_camera (mov ecx, 0x60a018; jmp camera::camera). Confidence: exact.
@@ -977,6 +1074,9 @@ void state_game_frame()
     level_apply_pending_change();
 }
 
+#ifdef RUST_GAMEPLAY
+#define gameplay_update_cursor cpp_gameplay_update_cursor
+#endif
 // 0x439370  Confidence: exact (jump table 0x43942c / index table 0x439434: screens 0, 3, 5, 6 and 19).
 void gameplay_update_cursor()
 {
@@ -1011,7 +1111,13 @@ void gameplay_update_cursor()
         bm = cursor_hover_bm;
     cursor_set_type(bm);
 }
+#ifdef RUST_GAMEPLAY
+#undef gameplay_update_cursor
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define party_check_all_dead cpp_party_check_all_dead
+#endif
 // 0x439450  Confidence: exact. A dead (or missing) leader: in single player the first living member in
 // party_list order takes over (with a fade-in), and with nobody alive the death screen opens; in a
 // multiplayer game hud_party_dead.
@@ -1043,10 +1149,16 @@ void party_check_all_dead()
     }
     hud_party_dead();
 }
+#ifdef RUST_GAMEPLAY
+#undef party_check_all_dead
+#endif
 
 // 0x439500 state_game_frame_static_dtor: the atexit handler of listener_velocity (a bare ret).
 //          Confidence: exact.
 
+#ifdef RUST_GAMEPLAY
+#define camera_reset_to_player cpp_camera_reset_to_player
+#endif
 // 0x439510  Confidence: exact. snap: the default view (yaw 0, zoom 1.1) first.
 void camera_reset_to_player(bool snap)
 {
@@ -1061,7 +1173,13 @@ void camera_reset_to_player(bool snap)
     game_camera.sync_yaw_to_target();
     game_camera.snap_to_target(1, 1);
 }
+#ifdef RUST_GAMEPLAY
+#undef camera_reset_to_player
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define combat_mode_set cpp_combat_mode_set
+#endif
 // 0x439580  Confidence: exact. Never in a town. Single player: every party member gets the goal; a
 // network game: only the own character (and without ai_process_goals).
 void combat_mode_set(bool on)
@@ -1085,7 +1203,13 @@ void combat_mode_set(bool on)
         cur_character->ai.set_combat_mode_goal(on, AI_DIRECT_PRIORITY);
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef combat_mode_set
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define party_toggle_hold cpp_party_toggle_hold
+#endif
 // 0x439620  Confidence: exact. Solo mode: every member but the leader holds (and goes idle unless in AI
 // mode 6); leaving solo mode releases them all. Returns the new solo mode bit (0 in a town).
 int party_toggle_hold()
@@ -1107,7 +1231,13 @@ int party_toggle_hold()
     }
     return game_flags & GF_SOLO_MODE;
 }
+#ifdef RUST_GAMEPLAY
+#undef party_toggle_hold
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define party_select_member cpp_party_select_member
+#endif
 // 0x4396d0  Confidence: exact. A dead or hidden member cannot be selected (sound 0x24).
 void party_select_member(Player *p)
 {
@@ -1121,7 +1251,13 @@ void party_select_member(Player *p)
     }
     game_play_sound(0x24, 1.0f, 0.0f, 0, 0);
 }
+#ifdef RUST_GAMEPLAY
+#undef party_select_member
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define party_teleport_to cpp_party_teleport_to
+#endif
 // 0x439750  Confidence: exact. The others line up 0.75 apart along x (single player only).
 void party_teleport_to(vector3 *pos, int layer)
 {
@@ -1140,13 +1276,22 @@ void party_teleport_to(vector3 *pos, int layer)
     }
     camera_reset_to_player(false);
 }
+#ifdef RUST_GAMEPLAY
+#undef party_teleport_to
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define items_reset_for_new_game cpp_items_reset_for_new_game
+#endif
 // 0x439800  Confidence: exact.
 void items_reset_for_new_game()
 {
     savegame_build_layout();
     item_types_reset_identified();
 }
+#ifdef RUST_GAMEPLAY
+#undef items_reset_for_new_game
+#endif
 
 void cmd_render_3d_obstacles();
 
@@ -1155,6 +1300,9 @@ void cmd_render_3d_obstacles();
 console_command ccmd_render_3d_obstacles("render_3d_obstacles", "Toggles Render_3d_obstacles",
                                          cmd_render_3d_obstacles);   // 0x60a648
 
+#ifdef RUST_GAMEPLAY
+#define cmd_render_3d_obstacles cpp_cmd_render_3d_obstacles
+#endif
 // 0x439840  Confidence: exact (the console's bool command macro).
 void cmd_render_3d_obstacles()
 {
@@ -1177,6 +1325,9 @@ void cmd_render_3d_obstacles()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef cmd_render_3d_obstacles
+#endif
 
 void cmd_character();
 
@@ -1184,6 +1335,9 @@ void cmd_character();
 // 0x439910 init_ccmd_character (console_command constructor). Confidence: exact.
 console_command ccmd_character("character", "Set the current main character", cmd_character);   // 0x60a420
 
+#ifdef RUST_GAMEPLAY
+#define cmd_character cpp_cmd_character
+#endif
 // 0x439930  Confidence: exact (VC6 byte match, match24; was likely) (the copies of the position and orientation are expanded: a default
 // matrix plus assignment). Replaces the leader's character with a new one of the named char_infos record
 // at the same place; the words of the argument are joined with spaces. Without an argument the name is
@@ -1235,7 +1389,13 @@ void cmd_character()
     if (doing_help_for_comand)
         print_to_console("Usage: character <string>\n", 0);
 }
+#ifdef RUST_GAMEPLAY
+#undef cmd_character
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define party_member_join cpp_party_member_join
+#endif
 // 0x439ba0  Confidence: exact. The index test after player_alloc_slot repeats the one before it (the
 // slot is then not given back). In single player a known member (in party_list or player_list_other)
 // is returned as it is, at any level.
@@ -1284,6 +1444,9 @@ Character *party_member_join(const char *name, int level, bool leader, bool plac
     hud_show_message(text);
     return c;
 }
+#ifdef RUST_GAMEPLAY
+#undef party_member_join
+#endif
 
 void cmd_flece();
 
@@ -1291,11 +1454,17 @@ void cmd_flece();
 // 0x439d60 init_ccmd_flece (console_command constructor). Confidence: exact.
 console_command ccmd_flece("flece", "Add Flece to the game", cmd_flece);   // 0x60a410
 
+#ifdef RUST_GAMEPLAY
+#define cmd_flece cpp_cmd_flece
+#endif
 // 0x439d80  Confidence: exact. No calling_a_command_function test: help and status join her too.
 void cmd_flece()
 {
     party_member_join("Flece", 1, false, true, -1);
 }
+#ifdef RUST_GAMEPLAY
+#undef cmd_flece
+#endif
 
 void cmd_jekhar();
 
@@ -1303,11 +1472,17 @@ void cmd_jekhar();
 // 0x439db0 init_ccmd_jekhar (console_command constructor). Confidence: exact.
 console_command ccmd_jekhar("jekhar", "Add Jekhar to the game", cmd_jekhar);   // 0x60a638
 
+#ifdef RUST_GAMEPLAY
+#define cmd_jekhar cpp_cmd_jekhar
+#endif
 // 0x439dd0  Confidence: exact.
 void cmd_jekhar()
 {
     party_member_join("Jekhar", 1, false, true, -1);
 }
+#ifdef RUST_GAMEPLAY
+#undef cmd_jekhar
+#endif
 
 void cmd_rosalind();
 
@@ -1315,11 +1490,17 @@ void cmd_rosalind();
 // 0x439e00 init_ccmd_rosalind (console_command constructor). Confidence: exact.
 console_command ccmd_rosalind("rosalind", "Add Rosalind to the game", cmd_rosalind);   // 0x60a658
 
+#ifdef RUST_GAMEPLAY
+#define cmd_rosalind cpp_cmd_rosalind
+#endif
 // 0x439e20  Confidence: exact.
 void cmd_rosalind()
 {
     party_member_join("Rosalind", 1, false, true, -1);
 }
+#ifdef RUST_GAMEPLAY
+#undef cmd_rosalind
+#endif
 
 // 0x439e40 sinit_ui_window_60a670 (call init, jmp register; entry 129). Confidence: exact.
 // 0x439e50 init_ui_window_60a670 (mov ecx, 0x60a670; jmp ui_window::ui_window). Confidence: exact.
@@ -1360,6 +1541,9 @@ void (*help_page_draw_funcs[NUM_HELP_PAGES])(int y) = {      // 0x59412c
     help_controls_window_draw,
 };
 
+#ifdef RUST_GAMEPLAY
+#define help_controls_window_draw cpp_help_controls_window_draw
+#endif
 // 0x439e80  Confidence: exact (VC6 byte match, match24; was likely) (the three loops' shape; the camera loop's y step h + 2 is computed once).
 // Keys at x 10, actions right-aligned at 630 (640-wide coordinates at every resolution).
 void help_controls_window_draw(int y)
@@ -1395,7 +1579,13 @@ void help_controls_window_draw(int y)
         y += line_h + 2;
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef help_controls_window_draw
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define help_draw_page cpp_help_draw_page
+#endif
 // 0x43a0a0  Confidence: exact. The hard-coded English help screen (no strings.tbl ids).
 void help_draw_page()
 {
@@ -1410,7 +1600,13 @@ void help_draw_page()
     help_page_draw_funcs[state_help_page](76);
     gr_string(GR_CENTER_X, (160 - line_h) * 3, "ESC to exit this screen", font_main, gr_string_mode);
 }
+#ifdef RUST_GAMEPLAY
+#undef help_draw_page
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define state_help_key_handler cpp_state_help_key_handler
+#endif
 // 0x43a170  Confidence: exact (jump table 0x43a1d0 / index table 0x43a1e0 for keys 1-0xcd). Esc returns to
 // the state the help screen came from; left / right page (one page: right wraps to 0).
 void state_help_key_handler(int key)
@@ -1431,7 +1627,13 @@ void state_help_key_handler(int key)
         break;
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef state_help_key_handler
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define state_help_enter cpp_state_help_enter
+#endif
 // 0x43a2b0  Confidence: exact. State 5 enter: the help screen (not a loading screen). From the game
 // (state 4) the game stays paused while it is up.
 void state_help_enter()
@@ -1443,7 +1645,13 @@ void state_help_enter()
     state_help_active = 1;
     input_flush();
 }
+#ifdef RUST_GAMEPLAY
+#undef state_help_enter
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define state_help_frame cpp_state_help_frame
+#endif
 // 0x43a2e0  Confidence: exact.
 void state_help_frame()
 {
@@ -1451,7 +1659,13 @@ void state_help_frame()
     help_draw_page();
     ui_poll_and_process(state_help_key_handler, true);
 }
+#ifdef RUST_GAMEPLAY
+#undef state_help_frame
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define state_help_leave cpp_state_help_leave
+#endif
 // 0x43a300  Confidence: exact.
 void state_help_leave()
 {
@@ -1463,3 +1677,6 @@ void state_help_leave()
     if (state_help_return_state == 4)
         game_pause_count_dec();
 }
+#ifdef RUST_GAMEPLAY
+#undef state_help_leave
+#endif

@@ -13,6 +13,13 @@
 #include "vsdk/parse/parse.h"
 #include "engine/characterinfo/characterinfo.h"
 #include "summoner/summoner.h"
+// The Rust port, round 4 (src/rust/notes/gameplay.md, 2026-12-15): with RUST_GAMEPLAY (tools/link-build.mjs --rust /
+// --rust-check, clang x64 only) a window around each ported function renames its definition to the C++ reference
+// cpp_<name>, while the calls in the bodies keep the public names, which modern/rust_gameplay.cpp defines. Nothing
+// changes without RUST_GAMEPLAY.
+#ifdef RUST_GAMEPLAY
+#include "engine/rust/gameplay_rust.h"
+#endif
 
 xp_level xp_level_table[NUM_XP_LEVELS];               // 0x2305420
 
@@ -31,6 +38,9 @@ void experience_parse_table()
     tf.Close();
 }
 
+#ifdef RUST_GAMEPLAY
+#define experience_parse_level cpp_experience_parse_level
+#endif
 // 0x4899d0  Confidence: exact (VC6 byte match, m-1019 w1, D10000). One line after the level number: xp, skill points, skill cap, then per
 // species group the HP+ and AP+ gains.
 void experience_parse_level(TextFile *tf, xp_level *level)
@@ -46,14 +56,26 @@ void experience_parse_level(TextFile *tf, xp_level *level)
         experience_parse_stat_gain(tf, &g->ap, &g->ap_random);
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef experience_parse_level
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define experience_parse_stat_gain cpp_experience_parse_stat_gain
+#endif
 // 0x489a30  Confidence: exact. An optional "D" (random gain) before the value.
 void experience_parse_stat_gain(TextFile *tf, ubyte *value, ubyte *random)
 {
     *random = tf->Accept("D");
     *value = (ubyte)tf->ParseInt();
 }
+#ifdef RUST_GAMEPLAY
+#undef experience_parse_stat_gain
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define xp_for_level cpp_xp_for_level
+#endif
 // 0x489a60  Confidence: exact (D11400: the per-level step written as 50000 + (i - 20) * 10000, which the
 // compiler strength-reduces into the binary's step register). Below 20 the table; from 20 on the level 19
 // value plus 50000, 60000, ... per level. Five times as much in a network game.
@@ -73,13 +95,25 @@ int xp_for_level(int level)
         xp *= 5;
     return xp;
 }
+#ifdef RUST_GAMEPLAY
+#undef xp_for_level
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define xp_level_reached cpp_xp_level_reached
+#endif
 // 0x489aa0  Confidence: exact.
 bool xp_level_reached(int level, int xp)
 {
     return xp >= xp_for_level(level + 1);
 }
+#ifdef RUST_GAMEPLAY
+#undef xp_level_reached
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define xp_level_up_gains cpp_xp_level_up_gains
+#endif
 // 0x489ac0  Confidence: likely (the clamp of the random gains is written as a comparison with 3.0f; the
 // level index, not the level, is capped at 20). The level-up: level + 1, the new level's skill points and
 // cap, and the species group's HP / AP gains (random ones at least 3).
@@ -112,7 +146,13 @@ void xp_level_up_gains(int species, short *level, float *max_hp, short *max_ap, 
         *max_ap += lv->groups[species].ap;
     }
 }
+#ifdef RUST_GAMEPLAY
+#undef xp_level_up_gains
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define xp_level_skill_cap cpp_xp_level_skill_cap
+#endif
 // 0x489bf0  Confidence: exact. 1.0 at level 0 and below, 10.0 above 20.
 float xp_level_skill_cap(int level)
 {
@@ -122,9 +162,18 @@ float xp_level_skill_cap(int level)
         return 10.0f;
     return (float)xp_level_table[level].skill_cap;
 }
+#ifdef RUST_GAMEPLAY
+#undef xp_level_skill_cap
+#endif
 
+#ifdef RUST_GAMEPLAY
+#define xp_max_level cpp_xp_max_level
+#endif
 // 0x489c20  Confidence: exact.
 int xp_max_level()
 {
     return (game_flags & 2) ? 75 : 50;
 }
+#ifdef RUST_GAMEPLAY
+#undef xp_max_level
+#endif
