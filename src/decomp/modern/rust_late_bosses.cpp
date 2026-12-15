@@ -25,8 +25,10 @@
 //   - titus_check_stage is compared except in the call that goes idle (HP <= 0 in a cutscene, not yet hidden:
 //     go_idle changes the AI); that call runs the C++ alone (counted as a C++ call).
 //   Calls out of the units made by the check-mode functions, run twice: living_from_handle, navpoint_find,
-//   get_max_stat, has_status, ai_state::is_mode / is_disabled_any / is_combat_e_or_sneak_attack, move_finished,
-//   move_playing (its out-parameter is a local), move_trigger_time_left, get_current_move, Character::get_698,
+//   get_max_stat, has_status, ai_state::is_mode / is_disabled_any / is_combat_e_or_sneak_attack,
+//   move_trigger_time_left, Character::get_698 (read only); move_finished / get_current_move / move_playing (they
+//   clear the character's cur_anim when its move has ended, living_entity.cpp 0x461450: that character is in the
+//   snapshot; move_playing's out-parameter is a local),
 //   GameTimer elapsed / valid / GetRemainingTime (read only), GameTimer SetTimeout / invalidate (the unit's timers,
 //   inside the snapshot), frand / rand through the rand state (saved and restored), distance (the vector module),
 //   get_bone_world_transform (the character_instance module; out-parameters inside the snapshot or locals),
@@ -609,9 +611,11 @@ void ai_state::evil_urath_hold_height()
     CHECK_VOID(F_URATH_HOLD_HEIGHT, U_URATH, ck_char(owner, "owner"), rs_late_bosses_evil_urath_hold_height(this),
                cpp_ai(this)->cpp_evil_urath_hold_height());
 }
+// move_finished -> move_playing clears the owner's cur_anim when its move has ended (living_entity.cpp 0x461450): the
+// owner is in the snapshot.
 void ai_state::evil_urath_check_stage()
 {
-    CHECK_VOID(F_URATH_CHECK_STAGE, U_URATH, (void)0, rs_late_bosses_evil_urath_check_stage(this), cpp_ai(this)->cpp_evil_urath_check_stage());
+    CHECK_VOID(F_URATH_CHECK_STAGE, U_URATH, ck_char(owner, "owner"), rs_late_bosses_evil_urath_check_stage(this), cpp_ai(this)->cpp_evil_urath_check_stage());
 }
 void evil_urath_set_attack_timer(int min_ms, int max_ms)
 {
@@ -624,9 +628,11 @@ int ai_state::luminar_choose_melee_move(Character *t)
     CHECK_INT(F_LUM_CHOOSE_MELEE_MOVE, U_LUMINAR, int, rg_snap_rand(&snap), rs_late_bosses_luminar_choose_melee_move(this, t),
               cpp_ai(this)->cpp_luminar_choose_melee_move(t));
 }
+// get_current_move / move_playing clear the character's cur_anim when its move has ended: the character is in the
+// snapshot.
 bool luminar_hold_attack(Character *boss, Character *target)
 {
-    CHECK_INT(F_LUM_HOLD_ATTACK, U_LUMINAR, bool, (void)0, rs_late_bosses_luminar_hold_attack(boss, target), cpp_luminar_hold_attack(boss, target));
+    CHECK_INT(F_LUM_HOLD_ATTACK, U_LUMINAR, bool, ck_char(boss, "boss"), rs_late_bosses_luminar_hold_attack(boss, target), cpp_luminar_hold_attack(boss, target));
 }
 bool luminar_can_switch_target()
 {
@@ -634,7 +640,7 @@ bool luminar_can_switch_target()
 }
 void luminar_delay_next_attack(Character *ch)
 {
-    CHECK_VOID(F_LUM_DELAY_NEXT_ATTACK, U_LUMINAR, (void)0, rs_late_bosses_luminar_delay_next_attack(ch), cpp_luminar_delay_next_attack(ch));
+    CHECK_VOID(F_LUM_DELAY_NEXT_ATTACK, U_LUMINAR, ck_char(ch, "character"), rs_late_bosses_luminar_delay_next_attack(ch), cpp_luminar_delay_next_attack(ch));
 }
 // *out (pf_find_nearest_navigable_point writes only it).
 void ai_state::predict_owner_position(vector3 *out, float seconds)
@@ -707,7 +713,7 @@ int titus_get_attack_kind(Character *ch)
 }
 bool titus_hold_attack(Character *boss, Character *target)
 {
-    CHECK_INT(F_TITUS_HOLD_ATTACK, U_TITUS, bool, (void)0, rs_late_bosses_titus_hold_attack(boss, target), cpp_titus_hold_attack(boss, target));
+    CHECK_INT(F_TITUS_HOLD_ATTACK, U_TITUS, bool, ck_char(boss, "boss"), rs_late_bosses_titus_hold_attack(boss, target), cpp_titus_hold_attack(boss, target));
 }
 
 #endif // RUST_LATE_BOSSES_CHECK

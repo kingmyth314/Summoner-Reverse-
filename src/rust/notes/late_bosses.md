@@ -64,7 +64,8 @@ and the folded bodies `evil_urath_load_hook` (0x40acc0), `evil_urath_unload`, `t
   (Observed in the new object: `sqrtsd; addsd; cvtsd2ss`). The VC6 bytes are unchanged (vc6-compare: the same 21 match,
   1 target, 1 differ). Effect: the Luminar's melee and pickup reaches can be one unit in the last place off the old
   64-bit values; they are loaded once per fight. Commit daa56c5, its own commit before the port.
-- Left open (the same kind, not fixed; Inferred effect a last-bit difference at a boundary only):
+- Left open (the same kind, not fixed; Inferred from the clang objects and from VC6's handling of `(float)` casts in
+  the register, the binary not disassembled at these spots; effect a last-bit difference at a boundary only):
   - `evil_urath_filter_target`'s `(float)sqrt(...) > 3.5f`, and the `(float)fabs(dy) > 7.0f` / `> 2.0f` height tests of
     `evil_urath_ai_select_action` / `luminar_beam_start`: the 64-bit build rounds before the compare, the binary
     compares the x87 value. Only a value that rounds onto the constant differs.
@@ -98,11 +99,14 @@ and the folded bodies `evil_urath_load_hook` (0x40acc0), `evil_urath_unload`, `t
   entry there; the living and party lists are circular in the game.
 
 **Step 4 (dual calls against the original in the game): request to the lead, and strikes.**
-- **Request:** `titus_ai_select_action` 0x4c2790 (tagged unsure, does not byte-match) on test save 21 once a fight runs
-  there (`late_bosses-titus-console.txt` starts it with `titus_combat` and forces stages 2 and 3). The function's
-  state is `titus` (0x248b3a8-0x248b957), the move pointers and the rand state; it calls `boss_target_list_build`,
-  `boss_target_list_pick` and `rand_weighted_index`, whose results the checker would have to copy. Unknown whether
-  the dual-call checker can copy that much; if not, strike it with that reason.
+- **Request, not possible yet:** `titus_ai_select_action` 0x4c2790 (tagged unsure, does not byte-match) on test save
+  21. No save reaches it: the game agent found (2026-12-15) that `late_bosses-titus-console.txt` does not start the
+  fight (Titus's character type becomes 4 after the intro, so titus_ai_frame never runs). So the module's one unsure,
+  non-matching function has no check against the original; its reading against the disassembly (step 2) and the
+  difftest against the C++ are all it has. **The top open risk of this module.** Once a way into the fight exists:
+  its state is `titus` (0x248b3a8-0x248b957), the move pointers and the rand state; it calls
+  `boss_target_list_build`, `boss_target_list_pick` and `rand_weighted_index`, whose results the checker would have
+  to copy (Unknown whether it can).
 - Struck: `luminar_boss_load` (the VC6 difference is the operand order of two commutative additions; the 64-bit
   difference is D27401, which a dual call of the VC6 code cannot see) and `luminar_frame_hook` (a commutative product).
 - Struck: the 69 byte-matching functions (a dual call compares two copies of the same machine code).
@@ -158,10 +162,10 @@ other way round, boss_ai's dispatchers (round 3) call this module's C names (`ti
 | Class | Functions |
 |---|---|
 | (a) reached by an existing scenario (`lateboss-evil_urath.txt`, save 22; the lead's plain vs `--rust` run pending) | Evil Urath 19 of 20 (all but `cmd_urath_combat`) |
-| (a) reached by existing scenarios | Luminar 6: `luminar_ai_idle`, `luminar_ai_select_action`, `luminar_boss_load`, `predict_owner_position`, `luminar_frame_hook`, `luminar_free_bitmap`; Titus 6: `titus_ai_idle`, `titus_boss_load`, `titus_check_stage`, `titus_init_move_tables`, `titus_stage1_reset`, `titus_unload` |
+| (a) reached by existing scenarios | Luminar 6: `luminar_ai_idle`, `luminar_ai_select_action`, `luminar_boss_load`, `predict_owner_position`, `luminar_frame_hook`, `luminar_free_bitmap`; Titus 6: `titus_ai_idle`, `titus_boss_load`, `titus_check_stage`, `titus_init_move_tables`, `titus_stage1_reset`, `titus_unload`. Only on trivial paths (Inferred from the game agent's observation): no target, both Luminar handles -1, the frame hook during the intro, stage 1 |
 | (a) by the three new scenarios (the game agent ran each twice on plain, identical, 06:52; reach on its coverage build) | `late_bosses-urath-console.txt`: all 20 Evil Urath functions, `cmd_urath_combat` among them; `late_bosses-titus-console.txt`: `cmd_titus_stage`, `cmd_titus_combat` (8 of 29); `late_bosses-luminar-console.txt`: `cmd_stage` (7 of 23). The lead's plain vs `--rust` run is pending |
 | Why the Titus and Luminar fights still do not start (the game agent, Observed in the trace dumps) | both bosses' character type is 9 during the intro and 4 after it, so the boss AI frame no longer runs (Luminar's frame hook ran 1,983 times = the intro); titus_combat sets the flag, titus_ai_idle runs, but titus_ai_frame never does. So the console commands cannot start these fights; a scenario would need another way in (Unknown) |
-| (b) the difftest, a mutant of the function caught | **all 72** (136 mutants, see the check results). For the 38 Luminar and Titus functions no scenario reaches (Luminar 16, Titus 21, and `luminar_frame_hook` beyond the intro), this is the only test |
+| (b) the difftest, a mutant of the function caught | **all 72** (136 mutants, see the check results). For the 37 Luminar and Titus functions no scenario reaches (Luminar 16, Titus 21), and for the trivial-path ones above beyond those paths, this is the only test |
 | (c) unverified | none |
 
 Limits: the difftest's mocks answer from hashes, not from game logic: it proves the two languages agree on the same
@@ -173,12 +177,21 @@ answers, not that the answers are the game's.
 |---|---|
 | `cargo test --release` (src/rust/pathfinding) | 100 passed (3 new: the width tests of the leap speeds, the fall and gravity products, the eruption damage and D27401's reach, each failing if its expression were evaluated in f32; the alpha / tint clamps; the timer, pick and distance helpers) |
 | `node tools/rust-late_bosses-difftest.mjs` | 0 differences: 300,000 cases each with seeds 7, 11 and 5 (about 4,100 calls per function per run), 20,000 and 100,000 more; `--hist` shows every return code reached (urath select 0 / 1 / 4 / 5, titus select 0 / 1 / 3 / 5, every attack kind -1..5, find_b -1..4) |
-| `node tools/rust-late_bosses-difftest.mjs --mutate all --cases 40000` | 136 of 136 caught (72 one per function, 52 more for the branch families of the frames, select functions, leaps, the throw, the beam, the knock-down, the stage checks, the G253 and C250 branches, and 12 width mutants). The first run caught 128: the boundary mutants (HP bands, the 0.15 bite-tag test, the 0.19 reach margin, the fall product, the 0.8 knock-down chance, the stage-2 follow-up) needed worlds near their thresholds; one mutant (a bool set to 2) was a bad mutant and was replaced |
+| `node tools/rust-late_bosses-difftest.mjs --mutate all --cases 40000` | 136 of 136 caught (72 one per function, 52 more for the branch families of the frames, select functions, leaps, the throw, the beam, the knock-down, the stage checks, the G253 and C250 branches, and 12 width mutants). The first run caught 128: the boundary mutants (HP bands, the 0.15 bite-tag test, the 0.19 reach margin, the fall product, the 0.8 knock-down chance, the stage-2 follow-up) needed worlds near their thresholds; one mutant (a bool set to 2) was a bad mutant and was replaced. `titus_ai_select_action`'s 14 again with seeds 2 and 3: 14 of 14 each; the thinnest, `frand() > 0.6f` in stage 2's disabled-target branch, by 1 case in about 580 calls each time, the retarget mask by 2 and 4 |
 | `link-build --config experimental --compiler clang --arch x64 --rust` | unresolved 0; multiply defined 0; the `.addr` written |
 | the same with `--rust-check` | unresolved 0; multiply defined 0; the `.addr` written |
 | the same plain (no Rust; the units' windows and D27401) | unresolved 0; multiply defined 0 |
 | `--config fixed` (VC6) | unresolved 0; multiply defined 0 |
 | `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "unnamed_(evil_urath\|luminar\|titus)" --check src/decomp/vc6-matches.txt` | 65 match, 1 wrong target, 2 differ; 65 matched before, 65 now, 0 lost |
+
+Check-mode callees read (Observed in the source, 2026-12-15): `Character::move_finished` and `get_current_move` call
+`move_playing`, which clears `cur_anim` when the move has ended (living_entity.cpp 0x461450), so the four compared
+functions that call them (`evil_urath_check_stage`, `luminar_hold_attack`, `luminar_delay_next_attack`,
+`titus_hold_attack`) snapshot that character (added after the first `--rust-check` link; relinked, unresolved 0);
+`move_trigger_time_left` and `get_698` only read; `pf_find_nearest_navigable_point` is compared by the pathfinding
+module on a copy of `pos` (rust_pathfinding.cpp) and writes only `*pos`; `lobj_raycast_all` always writes
+`num_hits` and reads `hit->t` only after a hit and `stop_t` only with ray flag 4 (unnamed_lobj_raycast_0x4ae890.cpp),
+so the C++'s unset ray and hit fields are never read and the Rust's zeroes change nothing.
 
 Harness traps found on the way (the test's, not the port's): Luminar's teleport-in reads the owner's `cur_move` without
 a test (the test keeps it set except for titus_update_turn_lock, which tests it); a mock that fills a C++ out-parameter
@@ -201,10 +214,11 @@ must write all of it (`matrix m` in the landing and the beam is otherwise read u
 
 1. With the branches merged: the three x64 builds (plain, `--rust`, `--rust-check`).
 2. `lateboss-evil_urath` (save 22), `lateboss-luminar` (20), `lateboss-titus` (21) plain against `--rust`.
-3. The three new scenarios (`late_bosses-*-console.txt`) plain twice (repeatable?) and against `--rust` /
-   `--rust-check`. If the Titus or Luminar fight starts there, those runs are the first in-game test of the 41
-   functions now class (b) only.
+3. The three new scenarios (`late_bosses-*-console.txt`; the game agent ran each twice on plain, identical) against
+   `--rust` / `--rust-check`. They do not start the Titus or Luminar fight (above): the 37 functions stay class (b).
+   The game agent's branch holds copies of the same three files (same content expected: take either at the merge).
 4. The same on `--rust-check` with `[Debug] ExperimentalLog=1`: no `rust late_bosses: ... differs` line; the last
    `rust late_bosses: 5 s:` block, the NOT CALLED lines, and the four event counters at the end (expected 0).
-5. D27401 changes the 64-bit plain build in `luminar_boss_load` only: a plain-against-previous-plain difference in the
+5. D27401 (commit daa56c5, which also holds the three scenarios) is under `MODERN_BUILD`, so it reaches the 32-bit
+   clang build too, which this agent did not build. It changes the 64-bit plain build in `luminar_boss_load` only: a plain-against-previous-plain difference in the
    Luminar save (20) is expected to come from there.
