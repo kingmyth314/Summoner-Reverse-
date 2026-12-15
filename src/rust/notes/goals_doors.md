@@ -17,10 +17,11 @@ and the door scenario, which the game agent ran as `tools/repro/goals_doors-door
 | Start | 06:34 |
 | End of the pre-port check (reading, step 4 request) | 06:45 |
 | First build of the Rust module (cargo) | 06:54 |
-| First `--rust` link build (unresolved 0, multiply defined 0, `.addr` written) | 07:09 |
-| Difftest at 0 differences (seeds 1-12, 100,000 cases each) | 07:20 |
+| First `--rust` link build (unresolved 0, multiply defined 0, `.addr` written; the lock log) | 07:04 |
+| Difftest at 0 differences (seeds 1-12, 100,000 cases each, the first NaN-lenient compare) | 07:20 |
+| Difftest at 0 differences with the strict compare (seeds 1-10) | 07:24 |
 | Every mutant caught (65 of 65) | 07:26 |
-| End | 07:28 |
+| End | 07:34 |
 
 ## Pre-port check
 
@@ -70,12 +71,12 @@ and byte-match.
 
 **Step 4, dual calls (request to the lead):**
 - `ai_goal_evaluate` 0x475830 (differs, likely): the checker can copy its state (the goal record and the ai_state it
-  reads; its callees are getters). Save: any save with AI goals running, e.g. testsaves/09 or pt-11 (the Khosani lab,
-  where `ai_goal_evaluate` runs 172,643 times over the round-3 scenarios). The type-12 goal on the running goal moves
+  reads; its callees are getters). Save: any save with AI goals running, e.g. testsaves/09 or pt-11 (`ai_goal_evaluate`
+  ran 172,643 times over all the round-3 scenarios together, beyond load in 51 of them). The type-12 goal on the running goal moves
   its owner: exclude it or accept that one side moves the owner.
 - `door_find_floor_point` 0x476ab0 (differs, likely): called at level load for every door (545 calls); it writes the
-  door's floor point and the pathfinder's cell list. A dual call needs the load path; Unknown whether the checker can
-  hook a call during load. Save: pt-11 (doors with named paths).
+  door's floor point and the pathfinder's cell list; it allocates nothing (docs/tools.md's rule for the checker). Round 3
+  checked `ai_state::load` at load on pt-01, so the same at load on pt-11 (doors with named paths), 0x476ab0 kind `v`.
 - `matrix3_pack_orientation` / `matrix3_unpack_orientation`: **struck**, multiplayer only (no single-player caller).
 
 ## The port
@@ -118,7 +119,19 @@ and byte-match.
   (4.4 M), `goal_find` (3.6 M), `door_update` (3.6 M), `ai_goal_compare` (2.6 M), `lobj_index_out_of_range` (2.6 M),
   `character_is_locally_controlled` (1.0 M): the first 2,000 calls of each compared, then one in 64; the others run the
   C++ alone (counted; "not sampled" in the report).
-- Float results and snapshots compare by bits except that two NaNs are equal (rg_feq; the difftest does the same).
+- Float results checked with `rg_ck_f` / `rg_ck_floats` compare NaN-equal (rg_feq); the snapshots compare bytes
+  (`rg_snap_compare` is a memcmp). So a door with NaN poses would log a `door_update` difference in check mode when
+  the two sides' NaNs differ in sign (the difftest saw that 1 to 4 times in 100,000 random cases with NaN poses; Inferred:
+  real door poses are never NaN).
+- **Not run**: the glue's 47 check wrappers and 65 `--rust` forwarders are compiled and linked (both builds,
+  unresolved 0) but never executed: the difftest renames the glue's public names away and calls `cpp_*` against
+  `rs_goals_doors_*` directly. Their first run is the lead's.
+- **Callees read for purity** (Observed in the source, 2026-12-15): get_team, has_status, is_rider, get_mount,
+  is_dead_type, living_from_handle / obj_from_handle / handle_to_index (array lookups), player_from_handle (list
+  walks), Player::is_leader, nw_addr_equal, cutscene_script_is_active, savegame::two_stage_get (its name hash uses a
+  local Crc32), GameTimer::GetElapsedTime / GetRemainingTime, path_get_destination, can_backstab_target (is_enemy,
+  distance_between_edges, normalize: getters per the ai_think notes), pf_point_is_navigable (pf_select_graph's three
+  globals, in the snapshot; pf_bsp_node_find reads), quaternion_slerp and to_matrix_b (their outputs only).
 
 ## Function ledger
 
@@ -238,6 +251,14 @@ record of a type-7 owner in the AI functions.
   identical over 2,400 frames, the coverage build identical; 24 of the unit's 67 functions above the load baselines,
   `door_set_open` and `door_set_closed` among them. It is on the game agent's branch; this branch drops the crashing
   first form.
+
+## Non-blocking items
+
+- The Rust's `ray`, `hit` and `q` buffers are byte arrays written through float / int pointers: misaligned writes
+  by Rust's rules, harmless on x86 (Inferred); `[u32; N]` buffers would be cleaner (a change for the next round).
+- The `door_in_use_range` mutant is caught once in 1,000 calls: few random cases land at a distance between 5.5 and 6.
+- `fn_names` has `lobj::get_layer_n` etc.; matrix's glue already reports names with `::`.
+- The difftest needs a docs/tools.md entry (the lead's file).
 
 ## What the lead must run
 
