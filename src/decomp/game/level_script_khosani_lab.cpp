@@ -201,6 +201,12 @@ bool ls_khosanilab_salstart_done;                            // 0x257ecb0
 // toggled with test / sete.
 bool ls_khosanilab_flippers[10][7];                          // 0x257ecb4
 
+#ifndef RUST_KHOSANI_LAB_RETIRED
+// Rust port round 6, the retirement pilot (2026-12-16; src/rust/notes/retire.md): link-build --retire khosani_lab
+// compiles the unit without its 45 functions, so the Rust exe links only their Rust form. The data above stays
+// (the Rust and the glue's shims use it), and with it the timer's static initialiser, the two functions not ported.
+// Not original code.
+
 // ---- the beam path through the flipper grid -----------------------------------------------------------
 
 // 0x4f77e0  Confidence: exact (VC6 byte match, match23; was likely; the loop variables: x runs 2..7 and the left neighbour is computed).
@@ -1059,7 +1065,7 @@ void ls_khosanilab_leave()
 char ls_khosanilab_use(const char *name)
 {
     int flipper;
-#ifdef RUST_KHOSANI_LAB
+#if defined(RUST_KHOSANI_LAB) || defined(SETTLE_UNINIT)
     flipper = -1;   // Rust port round 1: sscanf may convert nothing; both sides then use -1 (khosani_lab.md)
 #endif
 
@@ -1220,7 +1226,7 @@ void ls_khosanilab_puzzle_use(int flipper)
     ls_khosanilab_set_flippers(row, col - 1);
     ls_khosanilab_set_flippers(row, col + 1);
     ls_khosanilab_puzzle_build_grid();
-#ifdef RUST_KHOSANI_LAB
+#if defined(RUST_KHOSANI_LAB) || defined(SETTLE_UNINIT)
     pos.x = pos.y = pos.z = 0.0f;   // Rust port round 1: defined when "$badplace" is missing (khosani_lab.md)
 #endif
     navpoint_get_position("$badplace", &pos, &orient);
@@ -1296,3 +1302,5 @@ void ls_khosanilab_room7_doors()
         savegame_state.set_flag(cur_level_index, "room7_door4", true);
     }
 }
+
+#endif // RUST_KHOSANI_LAB_RETIRED

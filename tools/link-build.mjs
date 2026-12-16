@@ -3,7 +3,7 @@
 // temporary libjpeg stub), linked against VC6's libraries into build/link/Sum-rebuilt.exe.
 //
 //   node tools/link-build.mjs [--config shipped|fixed|experimental] [--recompile] [--force] [--define NAME ...] [--out DIR]
-//                             [--compiler clang [--arch x64 [--rust | --rust-check] [--profile-units U1,U2]]]
+//                             [--compiler clang [--arch x64 [--rust | --rust-check | --retire MODULE] [--profile-units U1,U2]]]
 //
 // Objects are cached in DIR/obj and rebuilt when the source or a header it includes is newer (or with --recompile;
 // shader files need it). A build with other --define options than the last one (DIR/defines.txt) recompiles everything: a
@@ -61,11 +61,37 @@ if (x64 && !useClang) { console.error("--arch x64 needs --compiler clang"); proc
 // sides, returns the C++ result and logs differences and per-function counters to experimental.log. --rust means
 // every ported module. Own output folders (<dir>-rust, <dir>-rustcheck) and exe names, so the normal player build is
 // untouched.
-const rustCheck = flag("--rust-check"), rust = rustCheck || flag("--rust");
+// --retire M (round 6, the retirement pilot, 2026-12-16; src/rust/notes/retire.md): a --rust build without module M's
+// C++. It defines RUST_<M>_RETIRED, under which the module's unit compiles none of its ported functions (no cpp_*
+// reference copies) and its glue no forwarders and no check code; the public names the rest of the game calls are
+// linked straight to the Rust exports by lld's /alternatename (RETIRE[M].aliases), and the address table gets their
+// rows from the Rust names. Implies --rust; not with --rust-check (a retired module has no C++ to compare with). Own
+// output folder and exe name (suffix -rust-retire-<m>), so no other build changes. The module is then checked across
+// two exes: this one against the settled reference build (--define SETTLE_UNINIT).
+const RETIRE = {
+  khosani_lab: {
+    define: "RUST_KHOSANI_LAB_RETIRED",
+    // [qualified name as lld's map lists it, Itanium-mangled symbol the C++ callers use, Rust export]
+    aliases: [
+      ["ls_khosanilab_init", "_Z18ls_khosanilab_initv", "rs_ls_khosanilab_init"],
+      ["ls_khosanilab_frame", "_Z19ls_khosanilab_framev", "rs_ls_khosanilab_frame"],
+      ["ls_khosanilab_leave", "_Z19ls_khosanilab_leavev", "rs_ls_khosanilab_leave"],
+      ["ls_khosanilab_use", "_Z17ls_khosanilab_usePKc", "rs_ls_khosanilab_use"],
+      ["ls_khosanilab_puzzle_idle_path", "_Z30ls_khosanilab_puzzle_idle_pathv", "rs_ls_khosanilab_puzzle_idle_path"],
+      ["ls_khosanilab_puzzle_clear_paths", "_Z32ls_khosanilab_puzzle_clear_pathsv", "rs_ls_khosanilab_puzzle_clear_paths"],
+      ["ls_khosanilab_puzzle_build_grid", "_Z31ls_khosanilab_puzzle_build_gridv", "rs_ls_khosanilab_puzzle_build_grid"],
+    ],
+  },
+};
+const retireName = opt("--retire"), retire = retireName ? RETIRE[retireName] : null;
+if (retireName && !retire) { console.error(`--retire: unknown module ${retireName} (${Object.keys(RETIRE).join(", ")})`); process.exit(2); }
+if (retire && flag("--rust-check")) { console.error("--retire cannot go with --rust-check (the retired module has no C++ to compare)"); process.exit(2); }
+const rustCheck = flag("--rust-check"), rust = rustCheck || flag("--rust") || !!retire;
 if (rust && !x64) { console.error("--rust / --rust-check need --compiler clang --arch x64 (the Rust port is 64-bit only)"); process.exit(2); }
 // Round 1 of the parallel port (2026-12-13): one define pair per module slot; each module's files are its own.
 const RUST_MODULES = ["PFGEOM", "PATHFINDING", "COMBAT", "GHOST_RIDER", "CAMERA", "MATRIX", "KHOSANI_LAB", "LOCALIZE", "PARTY_INVENTORY", "AI_THINK", "GAMETARGET", "PHOENIX", "AI", "AI_COMBAT", "AI_MOVE", "BOSS_AI", "SERPENT", "TIGER", "SMALL_BOSSES", "PLAYER", "ITEMS", "VECQUAT", "CHARACTER_INSTANCE", "OBJECTS", "AI_GROUPS", "CHARACTERS", "AVOIDANCE", "GOALS_DOORS", "SPELLS", "GAMEPLAY", "PYRUL_MACHIVAL", "LATE_BOSSES", "TENTACLE", "EVIL_JOSEPH", "SKELETON", "CUTSCENE", "CHARACTERINFO", "VISIBILITY_STATES", "CONVERSATION", "FX", "EFFECT_MEM", "VFX", "PARSE_STRINGS", "CA_MESH", "MAINMENU", "REGISTRY", "LS_CORE", "LS_COMMON", "LS_LENELE", "LS_WORLD", "LS_IONA", "LS_WOLONG", "LS_TEMPLES", "HARNESS", "UI_SCREENS"];  // round 2: 2026-12-13; round 3: 2026-12-14; round 4 and 5: 2026-12-15; round 6: 2026-12-16
 if (rust) defines.push(...RUST_MODULES.map((m) => "RUST_" + m), ...(rustCheck ? RUST_MODULES.map((m) => "RUST_" + m + "_CHECK") : []));
+if (retire) defines.push(retire.define);
 // --profile-units U1,U2 (2026-12-13, round 2 of the Rust port; 64-bit clang only): the listed units (paths as in
 // vc6-matches.txt, e.g. game/gametarget.cpp) are compiled with clang's source-based coverage
 // (-fprofile-instr-generate -fcoverage-mapping) and the exe links the profile runtime; it writes a .profraw at a normal
@@ -74,7 +100,7 @@ if (rust) defines.push(...RUST_MODULES.map((m) => "RUST_" + m), ...(rustCheck ? 
 const profileUnits = opt("--profile-units") ? opt("--profile-units").split(",").map((u) => u.trim().replace(/\\/g, "/")).filter(Boolean) : [];
 if (profileUnits.length && !x64) { console.error("--profile-units needs --compiler clang --arch x64"); process.exit(2); }
 const profileFlags = ["-fprofile-instr-generate", "-fcoverage-mapping"];
-const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (profileUnits.length ? "-prof" : "");
+const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireName}` : "") + (profileUnits.length ? "-prof" : "");
 // VULKAN_SDK: see the in-source host below (the Vulkan back end, L4).
 const vulkanSdk = x64 && process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h")) ? process.env.VULKAN_SDK : null;
 const exeName = config.name + (useClang ? "-clang" : "") + (x64 ? "-x64" : "") + rustSuffix;
@@ -318,7 +344,7 @@ if (x64) {
     "dxguid", "opengl32", "glu32", "comdlg32", "version", "rasapi32", "wininet", "msacm32", "winmm"].map((l) => `-l${l}`);
   writeFileSync(join(out, "objs-x64.rsp"), objs.map((o) => `"${o.replace(/\\/g, "/")}"`).join("\n") + "\n");
   const r = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-mwindows", "-static", "-o", `${exeName}.exe`,
-    "@objs-x64.rsp", ...mingwLibs, `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
+    "@objs-x64.rsp", ...mingwLibs, ...(retire ? retire.aliases.map(([, sym, rs]) => `-Wl,-Xlink=-alternatename:${sym}=${rs}`) : []), `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
     ...(flag("--force") ? ["-Wl,--unresolved-symbols=ignore-all"] : [])],
     { cwd: out, encoding: "latin1", maxBuffer: 1 << 28 });
   text = (r.stdout || "") + (r.stderr || "") + (r.status ? `\n(exit ${r.status})` : "");
@@ -401,6 +427,9 @@ if (x64 && existsSync(dump) && existsSync(mapPath)) {
     const q = m[2].replace(/\(.*$/, "").trim(), va = 0x400000 + parseInt(m[1], 16);
     byQual.set(q, byQual.has(q) && byQual.get(q) !== va ? null : va);
   }
+  // --retire: a retired module's public names exist only as /alternatename aliases, which the map does not list; their
+  // rows (callstr, callt ...) take the Rust export's address.
+  if (retire) for (const [q, , rs] of retire.aliases) if (!byQual.has(q) && byQual.get(rs) != null) byQual.set(q, byQual.get(rs));
   // ?name@Scope@Outer@@... -> Outer::Scope::name; ??0X@@ / ??1X@@ -> X::X / X::~X; other special names are skipped.
   const msvcQual = (n) => {
     let special = null, s = n;

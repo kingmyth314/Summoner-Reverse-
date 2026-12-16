@@ -34,6 +34,7 @@ void ls_khosanilab_puzzle_idle_path();
 void ls_khosanilab_puzzle_clear_paths();
 void ls_khosanilab_puzzle_build_grid();
 
+#ifndef RUST_KHOSANI_LAB_RETIRED   // round 6: link-build --retire khosani_lab defines none of these (retire.md)
 // The C++ reference bodies (the unit under RUST_KHOSANI_LAB).
 void cpp_ls_khosanilab_init();
 void cpp_ls_khosanilab_frame();
@@ -46,6 +47,7 @@ void cpp_ls_khosanilab_puzzle_build_grid();
 // The check build's recording wrappers (the unit's calls, renamed in its window).
 int kl_cpp_avoid_spline_create(avoid_spline_def *def);
 void kl_cpp_avoid_spline_free(int index);
+#endif // RUST_KHOSANI_LAB_RETIRED
 
 // The Rust exports (src/rust/pathfinding/src/khosani_lab.rs).
 #define RS_KL_FUNCTIONS 45
