@@ -1510,12 +1510,29 @@ int script_build_avoid_spline(Character *c, Character *target)
     right_layer = layer;
     seg_a.x = start.x;
     seg_a.y = start.z;
+#ifdef MODERN_BUILD
+    // D27661 (round 6, ls_common, to renumber at merge; 64-bit build only): the binary keeps m.rvec.x * 20 on the x87
+    // stack (0x4dddab fmul, then fld st(0); 0x4dde04 fadd and 0x4dde45 fsub from the register) for the two x sums, and
+    // stores and reloads rz for the z sums. VC6 on this source does the same (its /FAsc listing). The 64-bit build
+    // rounded rx to float first; the product of a float and 20 is exact in double, so a double sum rounded to float is
+    // the original's (53-bit x87) result. rx itself is still stored as before.
+    {
+        double rxd = (double)m.rvec.x * 20.0;
+        right_end.x = (float)((double)start.x + rxd);
+        right_end.z = start.z + rz;
+        seg_b.x = right_end.x;
+        seg_b.y = right_end.z;
+        left_end.x = (float)((double)start.x - rxd);
+        left_end.z = start.z - rz;
+    }
+#else
     right_end.x = start.x + rx;
     right_end.z = start.z + rz;
     seg_b.x = right_end.x;
     seg_b.y = right_end.z;
     left_end.x = start.x - rx;
     left_end.z = start.z - rz;
+#endif
     if (pf_first_edge_crossing(&seg, layer, &hit, &right_layer)) {
         right_hit.x = hit.x;
         right_hit.z = hit.y;
@@ -1541,6 +1558,35 @@ int script_build_avoid_spline(Character *c, Character *target)
     def.p0[0].y = right_end.z;
     def.cell_y[0] = right_layer;
     def.cell_x[0] = 1;
+#ifdef MODERN_BUILD
+    // D27661 (as above): the same for ox = m.rvec.x * 0.1f, which the binary keeps on the x87 stack for both x
+    // coordinates of each crossing (0x4ddf52 fsub st, st(1), then 0x4ddf82 fadd; 0x4ddfb3, 0x4ddfdc), while oz is
+    // stored and reloaded (0x4ddf6f, 0x4ddfc9). A float times 0.1f is exact in double (48 bits). ox is not read again.
+    if (right_found == true) {
+        double oxd = (double)m.rvec.x * (double)0.1f;
+        ox = (float)oxd;
+        n = 1;
+        def.cell_y[1] = layer;
+        def.cell_x[1] = 1;
+        def.p1[0].x = (float)((double)right_hit.x - oxd);
+        oz = m.rvec.z * 0.1f;
+        def.p1[0].y = right_hit.z - oz;
+        def.p0[1].x = (float)(oxd + (double)right_hit.x);
+        def.p0[1].y = oz + right_hit.z;
+    }
+    if (left_found == true) {
+        double oxd = (double)m.rvec.x * (double)0.1f;
+        ox = (float)oxd;
+        n++;
+        def.p1[n - 1].x = (float)((double)left_hit.x - oxd);
+        oz = m.rvec.z * 0.1f;
+        def.p1[n - 1].y = left_hit.z - oz;
+        def.p0[n].x = (float)(oxd + (double)left_hit.x);
+        def.p0[n].y = oz + left_hit.z;
+        def.cell_y[n] = layer;
+        def.cell_x[n] = 1;
+    }
+#else
     if (right_found == true) {
         ox = m.rvec.x * 0.1f;
         n = 1;
@@ -1563,6 +1609,7 @@ int script_build_avoid_spline(Character *c, Character *target)
         def.cell_y[n] = layer;
         def.cell_x[n] = 1;
     }
+#endif
     def.p1[n].x = left_end.x;
     def.p1[n].y = left_end.z;
     def.cell_y[n] = left_layer;
