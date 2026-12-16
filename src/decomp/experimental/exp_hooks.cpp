@@ -170,6 +170,33 @@ void exp_frame_end()
 #ifdef RUST_REGISTRY
     rust_registry_frame();
 #endif
+#ifdef RUST_LS_CORE
+    rust_ls_core_frame();
+#endif
+#ifdef RUST_LS_COMMON
+    rust_ls_common_frame();
+#endif
+#ifdef RUST_LS_LENELE
+    rust_ls_lenele_frame();
+#endif
+#ifdef RUST_LS_WORLD
+    rust_ls_world_frame();
+#endif
+#ifdef RUST_LS_IONA
+    rust_ls_iona_frame();
+#endif
+#ifdef RUST_LS_WOLONG
+    rust_ls_wolong_frame();
+#endif
+#ifdef RUST_LS_TEMPLES
+    rust_ls_temples_frame();
+#endif
+#ifdef RUST_HARNESS
+    rust_harness_frame();
+#endif
+#ifdef RUST_UI_SCREENS
+    rust_ui_screens_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -316,6 +343,33 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_REGISTRY
     rust_registry_level_loaded();
+#endif
+#ifdef RUST_LS_CORE
+    rust_ls_core_level_loaded();
+#endif
+#ifdef RUST_LS_COMMON
+    rust_ls_common_level_loaded();
+#endif
+#ifdef RUST_LS_LENELE
+    rust_ls_lenele_level_loaded();
+#endif
+#ifdef RUST_LS_WORLD
+    rust_ls_world_level_loaded();
+#endif
+#ifdef RUST_LS_IONA
+    rust_ls_iona_level_loaded();
+#endif
+#ifdef RUST_LS_WOLONG
+    rust_ls_wolong_level_loaded();
+#endif
+#ifdef RUST_LS_TEMPLES
+    rust_ls_temples_level_loaded();
+#endif
+#ifdef RUST_HARNESS
+    rust_harness_level_loaded();
+#endif
+#ifdef RUST_UI_SCREENS
+    rust_ui_screens_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

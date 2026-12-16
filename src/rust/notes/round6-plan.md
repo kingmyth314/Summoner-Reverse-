@@ -52,6 +52,24 @@ On top of these come the host and the renderer:
 
 ## Round 6
 
+**Owner's answers (2026-12-16):** go for round 6, with the multi-instance test first. Yes to the two C++ changes
+(the settle define and the multi-instance key). Yes to downloading `ash`, `gl` and `ffmpeg-sys-next` when their
+rounds come. Remove the merged worktrees after a backup: done, bundle and untracked files in
+`SummonerToolchain\backups\agent-worktrees-2026-12-16`.
+
+**Step 0 as done (Observed, 2026-12-16):**
+- **0.2:** `trace-diff` now reports unequal lengths as different (`--common` keeps the old verdict).
+- **0.3:** `SETTLE_UNINIT` covers every known settle site. The seven round-5 scenarios that differed are identical to
+  `--rust` on it, in every frame.
+- **0.4:** `[Debug] MultiInstance=1`; `walk-masad` gave the same trace solo and in two runs started together. The
+  gain is only about 10% on this machine (18 s for two runs together against 10 s for one), so two game slots are
+  used, not three. The round lock gives each game slot its own folder (`rebuilt-test`, `rebuilt-test2`) through
+  `SUMMONER_GAME`.
+- **0.1:** the reverted-fix run is running at launch; its result goes into the round's page.
+- **Not done before launch:**
+  - 0.5, the reach survey: the game agent runs it first thing in the round, as in round 5.
+  - 0.6, the spike rebase: the lead does it at the merge.
+
 ### Step 0: the lead, serially, before launch
 
 1. **Close round 5's evidence gaps.**

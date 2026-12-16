@@ -114,6 +114,25 @@ pub mod ca_mesh;
 pub mod mainmenu;
 #[cfg(feature = "search")]
 pub mod registry;
+// Round 6 of the parallel port (2026-12-16).
+#[cfg(feature = "search")]
+pub mod ls_core;
+#[cfg(feature = "search")]
+pub mod ls_common;
+#[cfg(feature = "search")]
+pub mod ls_lenele;
+#[cfg(feature = "search")]
+pub mod ls_world;
+#[cfg(feature = "search")]
+pub mod ls_iona;
+#[cfg(feature = "search")]
+pub mod ls_wolong;
+#[cfg(feature = "search")]
+pub mod ls_temples;
+#[cfg(feature = "search")]
+pub mod harness;
+#[cfg(feature = "search")]
+pub mod ui_screens;
 
 #[cfg(not(test))]
 #[panic_handler]

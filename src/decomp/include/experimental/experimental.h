@@ -268,6 +268,51 @@ void rust_mainmenu_level_loaded();
 void rust_registry_frame();
 void rust_registry_level_loaded();
 #endif
+#ifdef RUST_LS_CORE
+// modern/rust_ls_core.cpp (Rust port round 6, game/level_scripts.cpp (the level-script machinery, part 1)): counters every 5 s from exp_frame_end, level hook.
+void rust_ls_core_frame();
+void rust_ls_core_level_loaded();
+#endif
+#ifdef RUST_LS_COMMON
+// modern/rust_ls_common.cpp (Rust port round 6, game/level_scripts_common.cpp and game/script_internal.cpp (the machinery, part 2)): counters every 5 s from exp_frame_end, level hook.
+void rust_ls_common_frame();
+void rust_ls_common_level_loaded();
+#endif
+#ifdef RUST_LS_LENELE
+// modern/rust_ls_lenele.cpp (Rust port round 6, the Masad, Lenele, Eleh and town level scripts): counters every 5 s from exp_frame_end, level hook.
+void rust_ls_lenele_frame();
+void rust_ls_lenele_level_loaded();
+#endif
+#ifdef RUST_LS_WORLD
+// modern/rust_ls_world.cpp (Rust port round 6, the worldmap, random-level and Khosani level scripts): counters every 5 s from exp_frame_end, level hook.
+void rust_ls_world_frame();
+void rust_ls_world_level_loaded();
+#endif
+#ifdef RUST_LS_IONA
+// modern/rust_ls_iona.cpp (Rust port round 6, the Iona, Ikaemosu, catacombs and sewers level scripts): counters every 5 s from exp_frame_end, level hook.
+void rust_ls_iona_frame();
+void rust_ls_iona_level_loaded();
+#endif
+#ifdef RUST_LS_WOLONG
+// modern/rust_ls_wolong.cpp (Rust port round 6, the Wolong, Liangshan and Jade Temple level scripts): counters every 5 s from exp_frame_end, level hook.
+void rust_ls_wolong_frame();
+void rust_ls_wolong_level_loaded();
+#endif
+#ifdef RUST_LS_TEMPLES
+// modern/rust_ls_temples.cpp (Rust port round 6, the palace and temple interior level scripts): counters every 5 s from exp_frame_end, level hook.
+void rust_ls_temples_frame();
+void rust_ls_temples_level_loaded();
+#endif
+#ifdef RUST_HARNESS
+// modern/rust_harness.cpp (Rust port round 6, modern/agent.cpp and modern/repro.cpp (the test harness)): counters every 5 s from exp_frame_end, level hook.
+void rust_harness_frame();
+void rust_harness_level_loaded();
+#endif
+#ifdef RUST_UI_SCREENS
+// modern/rust_ui_screens.cpp (Rust port round 6, 2 to 4 interface screens (the porter picks)): counters every 5 s from exp_frame_end, level hook.
+void rust_ui_screens_frame();
+void rust_ui_screens_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)
