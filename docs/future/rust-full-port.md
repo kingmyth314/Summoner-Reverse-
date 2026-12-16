@@ -178,6 +178,9 @@ removed, and the scope.
   OpenGL and Vulkan renderers. Not carried over: the 32-bit and VC6 builds, and the Direct3D and Glide back ends.
 - Still open (Unknown): the script editor, multiplayer, and whether SummonerFix (a patch for the original exe) has
   any part in the Rust project.
+- *Answered the same day:* the script editor is ported. Multiplayer is probably never ported, unless porting it turns
+  out to be an easier way to port other code. SummonerFix is ported too, and eventually merged into the Rust project,
+  since everything is being rewritten anyway.
 
 ## Next
 
