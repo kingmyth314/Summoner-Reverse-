@@ -1,0 +1,75 @@
+# testsaves/19-pyrul.sav (KhosaniLab2), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN. Targets (pyrul_machival,
+# never reached in round 4): pyrul_get_missile_origin and random_stun_duration. pyrul_boss.tbl (tables.vpp): stage 2's
+# move 2 is "Pyrul fire arrow", stage 3's move 2 "Pyrul fireball", both range 0-15; pyrul_choose_attack takes them only
+# when his target carries filter flag 8 (pyrul_target_filter: stage 2 or 3, more than 3 away by the edges and nearer
+# than 15), and pyrul_fire_attack then calls pyrul_get_missile_origin for the missile. random_stun_duration runs when
+# the fireball (spell 0x4e) hits a character (living_entity.cpp, case 0x4e: knock_down). In
+# pyrul_machival-pyrul-console (round 4) pyrul_fire_attack ran 15 times, never with a missile: the immortal party
+# stood in melee (Inferred). Here the leader is kept at range: npcgoto Pyrul puts the party 4 units from him along +x
+# (agent.cpp), nudge 7 0 moves the leader on to 11 (harness), and both are repeated every 600 frames during the
+# forced stages; the followers may close in, but in stages 2 and 3 a new target is picked from the flag-8 list first
+# with chance 0.3 (or always while nobody attacks him), so the leader is picked now and then (Inferred). The opening
+# is pyrul_machival-pyrul-console.txt's (double clicks to $salstart, the intro, immortal at 300, pyrul_combat at
+# 1,500); stage 2 forced at 2,400, stage 3 at 6,600. Unknown: whether nudge leaves the leader on walkable ground (it
+# writes the position only). Kind: harness and console. An equivalence test, not a claim about the game.
+# 10,800 frames = 180 s.
+#ini ConsoleKeys Numpad1=pyrul_combat
+#ini ConsoleKeys Numpad2=pyrul_stage 2
+#ini ConsoleKeys Numpad3=pyrul_stage 3
+#ini ConsoleKeys Numpad5=immortal
+atframe 150
+click 800 380 2
+click 800 380 2
+atframe 300
+postkey Numpad5
+atframe 1200
+party
+npcdead Pyrul
+atframe 1500
+postkey Numpad1
+atframe 2400
+postkey Numpad2
+atframe 2700
+npcgoto Pyrul
+nudge 7 0
+atframe 3300
+npcgoto Pyrul
+nudge 7 0
+atframe 3900
+npcgoto Pyrul
+nudge 7 0
+atframe 4500
+party
+npcgoto Pyrul
+nudge 7 0
+atframe 5100
+npcgoto Pyrul
+nudge 7 0
+atframe 5700
+npcgoto Pyrul
+nudge 7 0
+atframe 6600
+party
+postkey Numpad3
+atframe 6900
+npcgoto Pyrul
+nudge 7 0
+atframe 7500
+npcgoto Pyrul
+nudge 7 0
+atframe 8100
+npcgoto Pyrul
+nudge 7 0
+atframe 8700
+party
+npcgoto Pyrul
+nudge 7 0
+atframe 9300
+npcgoto Pyrul
+nudge 7 0
+atframe 9900
+npcgoto Pyrul
+nudge 7 0
+atframe 10800
+party
+npcdead Pyrul

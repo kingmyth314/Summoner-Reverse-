@@ -1,0 +1,52 @@
+# testsaves/playthrough/pt-39-iona-luminar-trapped.sav (IonaExt02, the four heroes at 23, Ring of Stone in the
+# inventory; savinfo: IkaemosBottomInt2 never visited), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN.
+# Targets: the 21 Titus functions round 4 never reached (list in writer-late_bosses-titus-level.txt), here in the
+# story's own fight: with the Ring of Stone in the party Titus can be hurt, so the HP stages (titus_check_stage:
+# titus_reset_attack_timers at 66 %, titus_reset_stage_timers at 30 %) come from the party's damage, and at 0 HP
+# ls_ikaemosbottomint2_frame plays Titus-Death (level_script_ikaemosl2.cpp). Kind: the story's path with one harness
+# step: `exitto IkaemosBottomInt2 IkaemosBottomInt2 1` stands in for the world map and the walk into the lower
+# palace (it leaves the level as a level exit does and keeps the story, docs/tools.md); the level is entered for the
+# first time, so its script objects are fresh and Titus-Intro plays on the first frame (no navpoint); its end sends
+# the go and sets titus_combat_enabled. immortal (console, #ini) keeps the party up; npcgoto puts it 4 units from
+# Titus once, after the intro, in case the entry point is out of his sight (harness). Then no input: the party's own
+# AI fights him. Timing Inferred: the intro is assumed to last about 2,400 frames like save 21's. An equivalence test;
+# with npcgoto not a pure player path. 16,800 frames = 280 s.
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto IkaemosBottomInt2 IkaemosBottomInt2 1
+atframe 1200
+info
+party
+npcdead Titus
+atframe 2400
+info
+atframe 3600
+info
+party
+atframe 4200
+npcgoto Titus
+atframe 5400
+party
+npcdead Titus
+atframe 7200
+party
+npcdead Titus
+atframe 9000
+party
+npcdead Titus
+atframe 10800
+party
+npcdead Titus
+atframe 12600
+party
+npcdead Titus
+atframe 14400
+party
+npcdead Titus
+atframe 16800
+party
+npcdead Titus
