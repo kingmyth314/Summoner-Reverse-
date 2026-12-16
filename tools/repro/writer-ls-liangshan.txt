@@ -9,7 +9,7 @@
 # paged by clicks on the first offered topic (conversation-merden's point) and closed with Esc; npcgoto + npckill
 # (harness) for the riders and each wave; `callstr 4d5e20 worldmap1` is level_script_use as the exit trigger calls
 # it (harness). immortal (console). Whether the first topics lead to EnemyAttack is Unknown (save 16's notes: talk
-# to the end, "Destiny?"). Timing Inferred. An equivalence test. 21,000 frames = 350 s.
+# to the end, "Destiny?"). Timing Inferred. An equivalence test. 22,200 frames = 370 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
 atframe 300
@@ -124,39 +124,59 @@ atframe 12010
 click 245 214
 atframe 12300
 dlg
+move 245 214
+atframe 12310
+click 245 214
+atframe 12600
+dlg
+move 245 214
+atframe 12610
+click 245 214
+atframe 12900
+dlg
+move 245 214
+atframe 12910
+click 245 214
+atframe 13200
+dlg
+move 245 214
+atframe 13210
+click 245 214
+atframe 13500
+dlg
 flag shrine_talk
 flag liangshan_flag_wave1
-atframe 12500
+atframe 13700
 dlg
 npcgoto Orenian Soldier#w1
-atframe 12700
+atframe 13900
 npckill Orenian Soldier#w1
-atframe 13800
+atframe 15000
 flag liangshan_flag_wave2
 npcgoto Orenian Soldier#w2a
-atframe 14000
+atframe 15200
 npckill Orenian Soldier#w2a
 npckill Orenian Soldier#w2b
 npckill Orenian Soldier#w2c
-atframe 15200
+atframe 16400
 flag liangshan_flag_wave3
 npcgoto Orenian Mage#w3
-atframe 15400
+atframe 16600
 npckill Orenian Samurai#w3a
 npckill Orenian Samurai#w3b
 npckill Orenian Mage#w3
-atframe 16600
+atframe 17800
 flag liangshan_flag_wave4
 npcgoto General Wentao#w4
-atframe 16800
+atframe 18000
 npckill Orenian Greater Mage#w4
 npckill General Wentao#w4
 npckill Orenian Soldier#w4a
 npckill Orenian Soldier#w4b
-atframe 18600
+atframe 19800
 flag liangshan_flag_finished_quest
 info
 party
-atframe 21000
+atframe 22200
 info
 party

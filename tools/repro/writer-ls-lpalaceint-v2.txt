@@ -7,7 +7,7 @@
 # the walk through the courtyard into the palace (harness, keeps the story); npcgoto Yago and King Bellias (harness
 # teleports next to characters a player walks to); each conversation paged by clicks on the first offered topic
 # (conversation-merden's point), then Esc. Whether the first topics lead to the Jekhar action is Unknown; the dlg
-# lines show the topics for a second version. Timing Inferred. An equivalence test. 10,800 frames = 180 s.
+# lines show the topics for a second version. Timing Inferred. An equivalence test. 11,400 frames = 190 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
 atframe 300
@@ -52,21 +52,21 @@ atframe 3010
 click 245 214
 atframe 3300
 dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3600
+dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
 flag talked_to_yago
 key escape
-atframe 3700
-dlg
-npcgoto King Bellias
-atframe 4000
-dlg
-move 245 214
-atframe 4010
-click 245 214
 atframe 4300
 dlg
-move 245 214
-atframe 4310
-click 245 214
+npcgoto King Bellias
 atframe 4600
 dlg
 move 245 214
@@ -99,15 +99,25 @@ atframe 6110
 click 245 214
 atframe 6400
 dlg
+move 245 214
+atframe 6410
+click 245 214
+atframe 6700
+dlg
+move 245 214
+atframe 6710
+click 245 214
+atframe 7000
+dlg
 flag found_jekhar
-atframe 6800
+atframe 7400
 dlg
-atframe 6900
+atframe 7500
 dlg
-atframe 9000
+atframe 9600
 info
 party
-atframe 10800
+atframe 11400
 info
 party
 flag found_jekhar

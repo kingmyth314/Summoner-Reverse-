@@ -6,7 +6,7 @@
 # talkto Joseph (as a click on him; the prisoner is Joseph#$npc) with clicks on the first offered topic, closed with
 # Esc; navgoto $porttrig (harness teleport); `callstr 4d5e20 worldmap1` is level_script_use as the exit trigger
 # calls it (harness). Where Joseph is held is Unknown; talkto walks Flece up. Timing Inferred. An equivalence test.
-# 9,000 frames = 150 s.
+# 11,700 frames = 195 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
 atframe 300
@@ -59,17 +59,62 @@ atframe 3310
 click 245 214
 atframe 3600
 dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4200
+dlg
+move 245 214
+atframe 4210
+click 245 214
+atframe 4500
+dlg
+move 245 214
+atframe 4510
+click 245 214
+atframe 4800
+dlg
+move 245 214
+atframe 4810
+click 245 214
+atframe 5100
+dlg
+move 245 214
+atframe 5110
+click 245 214
+atframe 5400
+dlg
+move 245 214
+atframe 5410
+click 245 214
+atframe 5700
+dlg
+move 245 214
+atframe 5710
+click 245 214
+atframe 6000
+dlg
+move 245 214
+atframe 6010
+click 245 214
+atframe 6300
+dlg
 flag found_joseph
 key escape
-atframe 3800
+atframe 6500
 dlg
 info
 party
-atframe 4800
+atframe 7500
 navgoto $porttrig
-atframe 5400
+atframe 8100
 party
 callstr 4d5e20 worldmap1
-atframe 9000
+atframe 11700
 info
 party

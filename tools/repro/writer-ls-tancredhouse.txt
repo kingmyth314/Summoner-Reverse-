@@ -1,9 +1,11 @@
-# testsaves/playthrough/pt-03-lenele-arrival.sav
-# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_tancredhouse.cpp: ls_tancredhouse_init (stage
-# 1 branch) and ls_tancredhouse_action (SpokeYago, DieTancred) through Tancred's conversation, if its first topics
-# carry them. Path: `exitto tancredhouse tancredhouse 1` stands in for the slums' door (harness, keeps the story);
-# npcgoto + talkto Tancred with clicks on the first offered topic (conversation-merden's point). One conversation,
-# last. Timing Inferred. An equivalence test. 7,800 frames = 130 s.
+# testsaves/playthrough/pt-17-occupied-lenele.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_tancredhouse.cpp: ls_tancredhouse_init (the
+# tancredhouse_v3 branch, stage 7+) and ls_tancredhouse_action DieTancred through Tancred's conversation
+# (tancredhouse_v3_dlg.tbl: Hail, "One last thing?", "Lies? What do you mean?", "You murdered her?", each the only
+# topic added). Path: `exitto tancredhouse tancredhouse_v3 1` stands in for the door of occupied Lenele (harness,
+# keeps the story; the v3 script is Inferred to be act 2's, from the init's stage test); npcgoto + talkto Tancred
+# with clicks on the first offered topic (conversation-merden's point). One conversation, last. Timing Inferred.
+# An equivalence test. 6,600 frames = 110 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
 atframe 300
@@ -11,7 +13,7 @@ info
 party
 postkey Numpad1
 atframe 600
-exitto tancredhouse tancredhouse 1
+exitto tancredhouse tancredhouse_v3 1
 atframe 1500
 info
 party
@@ -70,27 +72,7 @@ atframe 4810
 click 245 214
 atframe 5100
 dlg
-move 245 214
-atframe 5110
-click 245 214
-atframe 5400
-dlg
-move 245 214
-atframe 5410
-click 245 214
-atframe 5700
-dlg
-move 245 214
-atframe 5710
-click 245 214
-atframe 6000
-dlg
-move 245 214
-atframe 6010
-click 245 214
-atframe 6300
-dlg
-atframe 7800
+atframe 6600
 info
 party
 dlg

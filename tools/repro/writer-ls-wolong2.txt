@@ -9,7 +9,7 @@
 # to each group (harness teleports to spots a player walks to); the conversation paged by clicks on the first
 # offered topic, closed with Esc; npckill (harness) for the four fights, the reinforcements and Pijian;
 # `callstr 4d5e20 NAME` is level_script_use as the exit triggers call it (harness). immortal (console). Timing
-# Inferred. An equivalence test. 18,000 frames = 300 s.
+# Inferred. An equivalence test. 19,500 frames = 325 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
 atframe 300
@@ -47,62 +47,87 @@ atframe 1910
 click 245 214
 atframe 2200
 dlg
+move 245 214
+atframe 2210
+click 245 214
+atframe 2500
+dlg
+move 245 214
+atframe 2510
+click 245 214
+atframe 2800
+dlg
+move 245 214
+atframe 2810
+click 245 214
+atframe 3100
+dlg
+move 245 214
+atframe 3110
+click 245 214
+atframe 3400
+dlg
+move 245 214
+atframe 3410
+click 245 214
+atframe 3700
+dlg
 flag wolong2_force_alert
 key escape
-atframe 2400
+atframe 3900
 dlg
 npcgoto Orenian Soldier#1
-atframe 2600
+atframe 4100
 npckill Orenian Soldier#1
 npckill Orenian Soldier#2
 npckill Orenian Soldier#3
 npckill Orenian Soldier#4
-atframe 3600
+atframe 5100
 flag wolong2_fight1_won
 npcgoto Orenian Samurai#1
-atframe 3800
+atframe 5300
 npckill Orenian Samurai#1
 npckill Orenian Soldier#5
 npckill Orenian Archer#1
 npckill Orenian Soldier#6
-atframe 4800
+atframe 6300
 flag wolong2_fight2_won
 npcgoto Orenian Soldier#$npc035
-atframe 5000
+atframe 6500
 npckill Orenian Soldier#$npc035
 npckill Orenian Soldier#$npc036
 npckill Orenian Soldier#$npc037
 npckill Orenian Soldier#$npc038
-atframe 6000
+atframe 7500
 flag wolong2_fight3_won
 npcgoto Orenian Soldier#$npc039
-atframe 6200
+atframe 7700
 npckill Orenian Soldier#$npc039
 npckill Orenian Soldier#$npc040
 npckill Orenian Soldier#$npc041
-atframe 7200
+atframe 8700
 flag wolong2_fight4_won
 npcgoto Jade Temple Soldier#LT
-atframe 7400
+atframe 8900
 npckill Jade Temple Soldier#LT
 npckill Jade Temple Soldier#2
 npckill Jade Temple Soldier#3
-atframe 8400
+atframe 9900
 flag wolong2_reinforce
 dlg
-atframe 8600
+atframe 10100
 npcgoto Pijian
-atframe 8700
+atframe 10200
 flag wolong2_pijian_intro
-atframe 11700
+atframe 13200
 info
 party
 npcgoto Pijian
-atframe 11900
+atframe 13400
 npckill Pijian
-atframe 12200
+atframe 13700
 flag wolong2_pijian
-atframe 18000
+atframe 19500
 info
 party
 dlg

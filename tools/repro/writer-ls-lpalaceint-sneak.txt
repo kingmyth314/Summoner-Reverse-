@@ -11,7 +11,7 @@
 # topic allows it); npcgoto next to four guards in turn (harness teleport to a spot a player can walk to, so a guard
 # sees Flece); navgoto $kingtrig (harness teleport); `callstr 4d5e20 lenele1e` is level_script_use as a click on the
 # exit would call it (harness); talkto Yago and clicks at the first topic (conversation-merden's point 245 214).
-# Guard positions, the dialogue's layout and every timing are Inferred. An equivalence test. 13,200 frames = 220 s.
+# Guard positions, the dialogue's layout and every timing are Inferred. An equivalence test. 15,000 frames = 250 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
 atframe 300
@@ -80,8 +80,38 @@ atframe 11110
 click 245 214
 atframe 11400
 dlg
-flag lpalaceint_yago_found
+move 245 214
+atframe 11410
+click 245 214
+atframe 11700
+dlg
+move 245 214
+atframe 11710
+click 245 214
+atframe 12000
+dlg
+move 245 214
+atframe 12010
+click 245 214
+atframe 12300
+dlg
+move 245 214
+atframe 12310
+click 245 214
+atframe 12600
+dlg
+move 245 214
+atframe 12610
+click 245 214
+atframe 12900
+dlg
+move 245 214
+atframe 12910
+click 245 214
 atframe 13200
+dlg
+flag lpalaceint_yago_found
+atframe 15000
 info
 party
 dlg

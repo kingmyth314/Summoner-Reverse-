@@ -1,0 +1,40 @@
+# testsaves/playthrough/pt-20-eleh-joseph-found.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_eleh.cpp's ls_eleh_action (TopFloor / BottomFloor,
+# Lift Golem#1's initial topics "Upper Level" / "Lower Level" in eleh_dlg.tbl) and ls_eleh_fade_place_party_frame.
+# Path: the save's own level; npcgoto Lift Golem#1 (harness teleport) and talkto Lift~Golem with clicks on the first
+# offered topic (conversation-merden's point). One conversation, last. An equivalence test. 4,800 frames = 80 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+npcgoto Lift Golem#1
+atframe 400
+talkto Lift~Golem
+atframe 900
+dlg
+move 245 214
+atframe 910
+click 245 214
+atframe 1200
+dlg
+move 245 214
+atframe 1210
+click 245 214
+atframe 1500
+dlg
+move 245 214
+atframe 1510
+click 245 214
+atframe 1800
+dlg
+move 245 214
+atframe 1810
+click 245 214
+atframe 2100
+dlg
+atframe 4800
+info
+party
+dlg

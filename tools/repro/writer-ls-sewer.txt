@@ -6,8 +6,8 @@
 # passage is blocked.") and ls_sewer_action (the gate wheels' OpenGate* topics, if a wheel's conversation opens).
 # Path: navgoto to each remark navpoint (harness teleports to spots a player walks past); npcgoto + npckill
 # (harness) for the thieves and the doll; `callstr 4d5e20 NAME` is level_script_use as a click on that object or
-# trigger calls it (harness); `talkto ControlWheelA01` as a click on the wheel (Unknown whether the wheel is a
-# character talkto finds) and clicks on the first offered topic. Timing Inferred. An equivalence test.
+# trigger calls it (harness); npcgoto Golem#A1 and `talkto Golem` as a click on the gate golem (its topics: Hail, "Open Gate A1.", "Yes.": OpenGateA1;
+# sewer_dlg.tbl) and clicks on the first offered topic. Timing Inferred. An equivalence test.
 # 9,600 frames = 160 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
@@ -53,7 +53,8 @@ atframe 5100
 callstr 4d5e20 lenele3d
 atframe 5400
 party
-talkto ControlWheelA01
+npcgoto Golem#A1
+talkto Golem
 atframe 6000
 dlg
 move 245 214

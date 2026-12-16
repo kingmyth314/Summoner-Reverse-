@@ -1,0 +1,48 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_slums.cpp's ls_lenele1b_action CheckReleaseOrder
+# (on Gorbus the Guard's "Hail", lenele1b_dlg.tbl). Path: the save's own level; talkto Gorbus (as a click on him)
+# with clicks on the first offered topic (conversation-merden's point). One conversation, last. An equivalence test.
+# 3,600 frames = 60 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+talkto Gorbus
+atframe 900
+dlg
+move 245 214
+atframe 910
+click 245 214
+atframe 1200
+dlg
+move 245 214
+atframe 1210
+click 245 214
+atframe 1500
+dlg
+move 245 214
+atframe 1510
+click 245 214
+atframe 1800
+dlg
+move 245 214
+atframe 1810
+click 245 214
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+atframe 3600
+info
+party
+dlg
