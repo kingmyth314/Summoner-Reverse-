@@ -69,6 +69,7 @@ const _: () = assert!(core::mem::size_of::<FakeKey>() == 129);
 const _: () = assert!(core::mem::align_of::<FakeKey>() == 1);
 const _: () = assert!(core::mem::offset_of!(FakeKey, sub) == 1);
 
+#[cfg(not(test))]
 extern "C" {
     static mut registry_fake: [FakeKey; MAX_FAKE];
     static mut registry_reg_width: c_int;
@@ -76,6 +77,9 @@ extern "C" {
 }
 
 // ---- The glue's shims (modern/rust_registry.cpp) --------------------------------------------------------------------
+#[cfg(test)]
+use test_env::*;
+#[cfg(not(test))]
 extern "C" {
     fn registry_host() -> bool;
     fn registry_ini_str(section: *const u8, key: *const u8, def: *const u8, out: *mut u8, size: c_int);
@@ -796,4 +800,88 @@ pub extern "C" fn rs_registry_clamp_scale(p: c_int) -> c_int {
 #[no_mangle]
 pub unsafe extern "C" fn rs_registry_cat3(out: *mut c_char, cap: usize, a: *const u8, b: *const u8, c: *const u8) -> usize {
     cat_into(out as *mut u8, cap, &[cs(a), cs(b), cs(c)])
+}
+
+// ---- cargo test: stand-ins for the C++ data and the glue's shims (the game's build links the real ones) ---------------
+
+#[cfg(test)]
+mod test_env {
+    use super::FakeKey;
+    use core::ffi::{c_int, c_void};
+    pub static mut registry_fake: [FakeKey; super::MAX_FAKE] = [const { FakeKey { used: false, sub: [0; 128] } }; super::MAX_FAKE];
+    pub static mut registry_reg_width: c_int = 0;
+    pub static mut registry_reg_height: c_int = 0;
+    pub unsafe fn registry_host() -> bool {
+        true
+    }
+    pub unsafe fn registry_ini_str(_s: *const u8, _k: *const u8, def: *const u8, out: *mut u8, size: c_int) {
+        let mut i = 0;
+        while i + 1 < size as usize && *def.add(i) != 0 {
+            *out.add(i) = *def.add(i);
+            i += 1;
+        }
+        *out.add(i) = 0;
+    }
+    pub unsafe fn registry_ini_int(_s: *const u8, _k: *const u8, def: c_int) -> c_int {
+        def
+    }
+    pub unsafe fn registry_dir() -> *const u8 {
+        b"C:\\Test\0".as_ptr()
+    }
+    pub unsafe fn registry_ini_path() -> *const u8 {
+        b"test.ini\0".as_ptr()
+    }
+    pub unsafe fn registry_log(_t: *const u8) {}
+    pub unsafe fn registry_display_size(_scale: c_int, w: *mut c_int, h: *mut c_int) {
+        *w = 1366;
+        *h = 768;
+    }
+    pub unsafe fn registry_rec(_side: c_int, _kind: c_int, _h: *const c_void, _a: *const u8, _b: *const u8, _x: u32, _y: u32,
+                               _data: *const u8, _cb: u32) {
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn crt_pieces() {
+        unsafe {
+            assert_eq!(rs_registry_atoi(b" -12x\0".as_ptr()), -12);
+            assert_eq!(rs_registry_atoi(b"99999999999\0".as_ptr()), i32::MAX);
+            assert_eq!(rs_registry_strtoul16(b" 0x1A\0".as_ptr()), 0x1a);
+            assert_eq!(rs_registry_strtoul16(b"-1\0".as_ptr()), 0xffff_ffff);
+            assert_eq!(rs_registry_strtoul16(b"100000000\0".as_ptr()), 0xffff_ffff);
+            let mut v = 7u32;
+            assert_eq!(rs_registry_scan_hex2(b"0x\0".as_ptr(), &mut v), 0); // UCRT: "0x" in the width matches nothing
+            assert_eq!(v, 7);
+            assert_eq!(rs_registry_scan_hex2(b"  1f2\0".as_ptr(), &mut v), 1);
+            assert_eq!(v, 0x1f);
+            assert_eq!(rs_registry_scan_hex2(b"-f\0".as_ptr(), &mut v), 1);
+            assert_eq!(v, 0xffff_fff1);
+            let mut out = [0x5au8; 8];
+            assert_eq!(rs_registry_cat3(out.as_mut_ptr() as *mut c_char, 6, b"abc\0".as_ptr(), b"\\\0".as_ptr(), b"defg\0".as_ptr()), 5);
+            assert_eq!(&out, b"abc\\d\0\x5a\x5a");
+        }
+    }
+
+    #[test]
+    fn game_key() {
+        unsafe {
+            let mut h: HKEY = core::ptr::null_mut();
+            let hkcu = -2147483647i32 as isize as HKEY;
+            assert_eq!(rs_registry_RegOpenKeyExA(hkcu, b"Software\\Volition\\Summoner\0".as_ptr(), 0, 1, &mut h), 0);
+            assert_eq!(h as usize, FAKE_BASE);
+            let (mut ty, mut buf, mut cb) = (0u32, [0u8; 8], 8u32);
+            assert_eq!(rs_registry_RegQueryValueExA(h, b"resolution WIDTH\0".as_ptr(), core::ptr::null_mut(), &mut ty, buf.as_mut_ptr(), &mut cb), 0);
+            assert_eq!((ty, cb, u32::from_le_bytes([buf[0], buf[1], buf[2], buf[3]])), (REG_DWORD, 4, 1366));
+            cb = 2;
+            assert_eq!(rs_registry_RegQueryValueExA(h, b"Video Card 0\0".as_ptr(), core::ptr::null_mut(), &mut ty, buf.as_mut_ptr(), &mut cb),
+                       ERROR_MORE_DATA as i32);
+            assert_eq!((ty, cb), (REG_SZ, 21)); // "OpenGL (SummonerFix)" and its NUL
+            assert_eq!(rs_registry_RegCloseKey(h), 0);
+            assert!(!(*(&raw const registry_fake))[0].used);
+        }
+    }
 }
