@@ -44,7 +44,7 @@ const MUTANTS = [
   ["vfx_preload_by_name", "return 0;", "return 1;"],
   ["vfx_find_name", "path = p + 1;", "path = p;"],
   ["rfx_preload", "effects_preload_count++;", "effects_preload_count += 2;"],
-  ["effect_base_release", "b->resident = 0;", "b->resident = 1;"],
+  ["effect_base_release", "b->data = NULL;", "b->data = effects_mem_buffer;"],
   ["effect_base_load", "if (b->version < 9)", "if (b->version < 8)"],
   ["effects_alloc_stream_slot", "effects_stream_slot_b_next = (slot + 1) & 5;", "effects_stream_slot_b_next = (slot + 2) & 5;"],
   ["effects_find_stream_slot", "slot = i & 7;", "slot = i & 3;"],
@@ -60,7 +60,7 @@ const MUTANTS = [
   ["vfx_node_entry::relocate", "base->relocate_node(end, base_addr);", "base->relocate_node(base_addr, end);"],
   ["effects_parse_arr_line", "*category = EFFECT_CAT_SUMMON;", "*category = EFFECT_CAT_SPELL;"],
   ["effects_reset_level", "effect_base_stream_users[i] = 0;", "effect_base_stream_users[i] = 1;"],
-  ["effects_init_pools", "r48->id_bits &= ~0x40;", "r48->id_bits &= ~0x41;"],
+  ["effects_init_pools", "r48->rec2c_list = NULL;", "r48->rec2c_list = NULL; r48->rec4c_list = NULL;"],
   ["effects_show_memory_usage", "{\n}", "{\n    effects_init_pools();\n}"],
   ["vfx_instance_create", "p->life.set(-1.0f);", "p->life.set(-0.5f);"],
   ["vfx_instance_free", "vfx_last_mesh_instance = NULL;", "vfx_last_mesh_instance = node->next;"],
@@ -70,10 +70,10 @@ const MUTANTS = [
   ["effects_release_range", "if (off >= 0 && off < size)", "if (off > 0 && off < size)"],
   ["effects_stub_ret1", "return 1;", "return 2;"],
   ["vfx_all_resident", "for (i = 0; i < 25; i++)", "for (i = 0; i < 24; i++)"],
-  ["vfx_load", '!strncmp(prefix, "mi-", 3)', '!strncmp(prefix, "mi-", 2)'],
+  ["vfx_load", "vi->_unk3c = base->_unk54;", "vi->_unk3c = base->pos.x;"],
   ["effects_base_is_resident", "return true;", "return false;"],
   ["effect_is_cutscene_base", "bool r = effect_bases[i].cutscene;", "bool r = effect_bases[i].streamed;"],
-  ["effects_release_cutscene_memory", "EFFECTS_CUTSCENE_SIZE", "EFFECTS_CUTSCENE_SIZE - 0x100000"],
+  ["effects_release_cutscene_memory", "if (effects_preload_count)", "if (!effects_preload_count)"],
 ];
 const ROW = { "effect_base::relocate": "effect_base_relocate", "vfx_node_entry::relocate": "vfx_node_entry_relocate" };
 

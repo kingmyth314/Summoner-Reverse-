@@ -45,7 +45,7 @@ static void logf(const char *fmt, ...)
 }
 
 // ---- the fake arena (node tables, vfx bases, emitters, force tables; below 4 GB: the exe is linked low) ----
-alignas(16) static char arena[0x10000];
+alignas(16) static char arena[0x40000];
 alignas(16) static char heap[0x40000];   // operator new[]
 alignas(16) static char scratch[0x200];   // the relocate cases' own base record and table
 static size_t heap_top;
@@ -285,8 +285,10 @@ static size_t arena_top;
 static char *arena_alloc(size_t n)
 {
     n = (n + 15) & ~(size_t)15;
-    if (arena_top + n > sizeof arena)
-        arena_top = 0x8000;   // the second half is reused for node tables
+    if (arena_top + n > sizeof arena) {
+        fprintf(stderr, "arena full\n");   // sanitize starts a new world well before
+        exit(4);
+    }
     char *p = arena + arena_top;
     arena_top += n;
     return p;
@@ -328,12 +330,16 @@ static void make_fake_bases()
 // name, as in a loaded file). Relative tables hold the nodes' offsets (effect_base_finish_stream relocates them).
 static char *make_table(int num_nodes, bool relative)
 {
-    size_t tab = (8 * (num_nodes + 1) + 15) & ~(size_t)15;
+    // room for 16 entries (zero past num_nodes): a later header or set_info may raise the count up to 16
+    size_t tab = 8 * 17;
+    if (num_nodes > 16)
+        num_nodes = 16;
     char *data = arena_alloc(tab + 2 * sizeof(vfx_base));
     vfx_base *nodes = (vfx_base *)(data + tab);
     for (int k = 0; k < 2; k++)
         memcpy((void *)&nodes[k], (void *)fake_bases[rnd_in(NBASES_FAKE)], sizeof(vfx_base));
     vfx_node_entry *t = (vfx_node_entry *)data;
+    memset(data, 0, tab);
     for (int i = 0; i < num_nodes; i++) {
         t[i].hash = rnd_in(3) ? cpp_effects_hash_name(pick_name()) : (int)rnd();
         int k = rnd_in(8);
@@ -370,11 +376,14 @@ static void random_base(int i)
         d = 7;   // a streamed base's table is still relative
     else if (b->resident && (d == 4 || d == 7))
         d = 0;
+    else if (!b->resident && d < 4)
+        d = 7;   // a base not yet loaded has a fresh (relative) buffer, or none
     b->data = d < 4 ? make_table(b->num_nodes, false) : d == 4 ? NULL : d == 5 ? effects_stream_buffer + rnd_in(EFFECTS_CUTSCENE_SIZE)
               : d == 6 ? effects_mem_buffer + rnd_in(EFFECTS_PRELOAD_SIZE) : make_table(b->num_nodes, true);
 }
 // Keeps the state inside what the test can run: preload bases small enough (the C++ loops in DebugError above
 // EFFECTS_PRELOAD_SIZE), slot values valid, record indexes inside the bases.
+static void new_world();
 static void sanitize()
 {
     for (int i = 0; i < MAX_EFFECT_BASES; i++) {
@@ -402,12 +411,18 @@ static void sanitize()
     for (int i = 0; i < NUM_BIG_SLOTS; i++)
         if (effects_stream_slots_b_saved[i] >= effects_num_bases || effects_stream_slots_b_saved[i] < -1)
             effects_stream_slots_b_saved[i] = -1;
+    // the Effects mempool points into its buffer (rfx_preload makes base data of destination + offset)
+    if (effects_mempool.destination < effects_mem_buffer || effects_mempool.destination >= effects_mem_buffer + sizeof effects_mem_buffer
+        || effects_mempool.offset > 0x100000) {
+        effects_mempool.destination = effects_mem_buffer + rnd_in(0x1000);
+        effects_mempool.offset = rnd_in(0x1000);
+    }
     if (effects_preload_count < 0 || effects_preload_count > 4)
         effects_preload_count = rnd_in(3);
     effects_stream_slot_next &= 5;
     effects_stream_slot_b_next &= 5;
-    if (arena_top > 0xe000)
-        make_fake_bases();
+    if (arena_top > sizeof arena - 0x10000)
+        new_world();   // never reuse the arena under live tables
 }
 static void new_world()
 {
@@ -754,6 +769,17 @@ int main(int argc, char **argv)
             total_diffs++;
         }
         load(st_cpp);   // the game goes on with the C++ side's state
+        if (trace)
+            for (int i = 0; i < MAX_EFFECT_BASES; i++) {
+                effect_base *b = &effect_bases[i];
+                if (!b->data)
+                    continue;
+                for (int n = 0; n < b->num_nodes; n++) {
+                    unsigned v = *(unsigned *)(b->data + 8 * n + 4);
+                    if (v && (int)v > (int)(size_t)b->data && (v < (unsigned)(size_t)arena || v >= (unsigned)(size_t)(arena + sizeof arena)))
+                        fprintf(stderr, "case %ld %s: base %d data %p node %d = %08x (res %d str %d)\n", c, fn_names[f], i, b->data, n, v, b->resident, b->streamed);
+                }
+            }
     }
     fprintf(stderr, "effect_mem difftest: %llu differences in %ld cases\n", total_diffs, cases);
     for (int f = 0; f < F_COUNT; f++)

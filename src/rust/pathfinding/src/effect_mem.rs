@@ -12,10 +12,15 @@
 //! Calls out of the unit go through the glue's `rs_effect_mem_cb_*` shims; the C runtime's string functions and
 //! printf are called directly. Calls inside the unit are Rust to Rust.
 //!
+//! PTR32 arithmetic: a PTR32 pointer plus an int (or indexed) wraps in 32 bits in the 64-bit build (clang adds with
+//! `addl`), a difference of two is 64-bit over the zero-extended values: the Rust does the same.
+//!
 //! Float semantics: one expression, vfx_emitter_desc::get_length_seconds (vfx.h, inlined into
 //! vfx_instance_create), evaluated in f64 as `-ffp-eval-method=double` compiles it: `(rate + 1) * frames` times
 //! the double 1/4800 (clang folds `1.0f / 4800.0f` in double; the original multiplies by the float constant, see
 //! the notes), rounded to f32 at the return; float_max compares the two f32 arguments.
+// Not in `cargo test` builds: its externs are the game's and the glue's (the difftest links them).
+#![cfg(not(test))]
 #![allow(non_upper_case_globals, clippy::missing_safety_doc)]
 
 use core::ffi::{c_char, c_int};
@@ -364,7 +369,8 @@ pub unsafe extern "C" fn rs_effect_mem_effect_base_alloc_stream_buffer(index: c_
             }
         };
         effects_mempool.offset = 0;
-        effects_mempool.destination = p32((*b).data).offset(aligned as isize);
+        // PTR32 + int: the 64-bit build adds in 32 bits (Observed in clang's output), then zero-extends.
+        effects_mempool.destination = p32((*b).data.wrapping_add(aligned as u32));
         effects_mempool.size = limit.wrapping_sub(aligned as u32);
     }
     (*b).bits |= B_STREAMED;
@@ -390,7 +396,7 @@ pub unsafe extern "C" fn rs_effect_mem_effect_base_finish_stream(index: c_int) {
     if (*b).bits & B_RESIDENT == 0 && (*b).bits & B_STREAMED != 0 {
         *users(index as isize) = 0;
         let data = p32((*b).data);
-        rs_effect_mem_effect_base_relocate(b, data, data.offset((*b).table_size as isize));
+        rs_effect_mem_effect_base_relocate(b, data, p32((*b).data.wrapping_add((*b).table_size as u32)));
         let mp = addr_of_mut!(effects_mempool);
         if (*mp).size.wrapping_sub((*mp).offset) >= 0x40 && (*mp).offset & 0x3f != 0 {
             (*mp).offset = (*mp).offset.wrapping_add((((*mp).offset as i32).wrapping_neg() & 0x3f) as u32);
@@ -1051,7 +1057,7 @@ pub unsafe extern "C" fn rs_effect_mem_vfx_instance_create(base: *mut u8, a: c_i
     wr32(vi, 0x20, 0);
     let mut i = 0;
     while !fx_recb0_list.is_null() && i < rd16s(base, 8) {
-        let desc = p32(rd32(base, 0x28)).offset(i as isize * 0xe8);
+        let desc = p32(rd32(base, 0x28).wrapping_add((i as u32).wrapping_mul(0xe8)));
         let em = fx_recb0_list;
         pl_remove(&G(addr_of_mut!(fx_recb0_list)), em, 0xa8, 0xac);
         pl_append(&F(vi.add(0x20)), em, 0xa8, 0xac);
@@ -1059,7 +1065,7 @@ pub unsafe extern "C" fn rs_effect_mem_vfx_instance_create(base: *mut u8, a: c_i
         (vi.add(0x14) as *mut f32).write_unaligned(float_max(len, length_seconds(desc)));
         wr32(em, 0x9c, 0);
         let mut j = 0;
-        while !fx_rec28_list.is_null() && j < (rd32(p32(rd32(base, 0x28)).offset(i as isize * 0xe8), 0x1c) as i16) as i32 {
+        while !fx_rec28_list.is_null() && j < (rd32(p32(rd32(base, 0x28).wrapping_add((i as u32).wrapping_mul(0xe8))), 0x1c) as i16) as i32 {
             let p = fx_rec28_list;
             // fixed8::set(-1.0f): (short)(int)(-1.0 * 256.0)
             (p as *mut i16).write_unaligned(-256);
