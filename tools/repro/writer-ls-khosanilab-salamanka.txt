@@ -1,0 +1,45 @@
+# testsaves/08-giant-salamanka.sav (the Khosani laboratory, the Giant Salamanka's ledge)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_khosani_lab.cpp's salamanka fight:
+# ls_khosanilab_salamanka_fight (GiantSalamanka-Intro at $salstart, Trans1 and Trans2 at the boss's stages, Death),
+# ls_khosanilab_salamanka_intro_cs_end, _trans1_cs_end, _trans2_cs_end, _death_cs_end (the Ring of Fire), and
+# ls_khosanilab_leave on the way out. Path: navgoto $salstart (harness teleport to the spot the save's README walks
+# to); npchp / npckill (harness) for the boss's stages, each after its cutscene; `exitto worldmap1 worldmap1 1` at
+# the end for the leave hook (harness). immortal (console). Timing Inferred. An equivalence test.
+# 15,000 frames = 250 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+navgoto $salstart
+atframe 400
+flag salstart
+atframe 3400
+info
+party
+npcgoto Giant Salamanka
+atframe 3600
+npchp 0.6 Giant Salamanka
+atframe 4200
+flag sal_trans1
+atframe 6600
+npcgoto Giant Salamanka
+atframe 6800
+npchp 0.25 Giant Salamanka
+atframe 7400
+flag sal_trans2
+atframe 9800
+npcgoto Giant Salamanka
+atframe 10000
+npckill Giant Salamanka
+atframe 10600
+flag sal_killed
+atframe 13000
+flag got_ring_of_fire
+info
+party
+exitto worldmap1 worldmap1 1
+atframe 15000
+info
+party

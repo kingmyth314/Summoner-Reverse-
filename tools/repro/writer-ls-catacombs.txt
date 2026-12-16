@@ -1,0 +1,63 @@
+# testsaves/playthrough/pt-06-iona-rosalind-joined.sav (Iona, Rosalind joined; the catacombs never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_catacombs.cpp on a first visit:
+# lsf_catacombs_flag_statues / bones / way_comment ($npc009-$npc011), ls_catacombs_use (Puzzle-Pedestal01 / 02 ->
+# lsf_ball1_used / lsf_ball2_used, the ball objects move and the effects follow: ls_catacombs_sync_object_positions;
+# cry_kingf then cry_kinge: the central crypt opens with the 2000 XP; cry_tombcen; ls_catacombs_lobj_state),
+# lsf_maindoor_open at $doortrigger with lsf_catacombs_flag_iona_comment, lsf_carados_cutscene (Carados-Intro at
+# $ctrigger, ls_carados_intro_cs_end) and lsf_catacombs_boss_dead (the Ring of Light, the level music). Path:
+# `exitto Catacombs Catacombs 1` stands in for Iona's crypt entrance (harness, keeps the story); navgoto to the
+# navpoints (harness teleports to spots a player walks to); `callstr 4d5e20 NAME` is level_script_use as a click on
+# the pedestal or tomb calls it (harness: the player would place the ball items found in the level first);
+# npcgoto + npckill (harness) for Carados after his intro. immortal (console). Timing Inferred. An equivalence test.
+# 9,600 frames = 160 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto Catacombs Catacombs 1
+atframe 1200
+info
+party
+navgoto $npc009
+atframe 1500
+flag catacombs_flag_statues_comment
+navgoto $npc010
+atframe 1900
+flag catacombs_flag_bones_comment
+navgoto $npc011
+atframe 2300
+callstr 4d5e20 Puzzle-Pedestal01
+atframe 2400
+callstr 4d5e20 Puzzle-Pedestal02
+atframe 2600
+flag ball1_used
+flag ball2_used
+callstr 4d5e20 cry_kingf
+callstr 4d5e20 cry_kinge
+atframe 2700
+callstr 4d5e20 cry_tombcen
+flag main_crypt_open
+navgoto $doortrigger
+atframe 3000
+flag maindoor_open
+atframe 3300
+navgoto $ctrigger
+atframe 3400
+flag carados_cutscene
+atframe 6400
+info
+party
+npcgoto Carados
+atframe 6600
+npckill Carados
+atframe 7800
+npcdead Carados
+flag catacombs_boss_dead
+info
+party
+atframe 9600
+info
+party

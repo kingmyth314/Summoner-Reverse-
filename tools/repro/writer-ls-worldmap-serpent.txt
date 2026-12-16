@@ -1,0 +1,61 @@
+# testsaves/playthrough/pt-14-ikaemos-ring-of-stone.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_worldmap.cpp's forced encounter (the Ring of Stone held,
+# serpent_intro_played unset: ls_worldmap1_roll_encounter sets the roll to 0; ls_worldmap1_pick_encounter_stage4 picks
+# rand-forest01_v2), then level_script_rand_forest01.cpp on that level: the intro and its cs_end, the dismount and its cs_end, the escape and its cs_end
+# (and the boss / level music branches of the frame hook). Path: `exitto worldmap1 worldmap1 1` stands in for the walk
+# out of the level (harness, keeps the story), then a player's clicks on the map alternating between two far points
+# until the forced encounter loads; in the fight immortal (console) and npcgoto / npchp / npckill (harness) for the
+# rider's stages, as the serpent-stages scenarios do. Timing Inferred. An equivalence test. 15,000 frames = 250 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto worldmap1 worldmap1 1
+atframe 1200
+info
+click 350 200
+atframe 1500
+click 950 260
+atframe 1800
+click 350 200
+atframe 2100
+click 950 260
+atframe 2400
+info
+click 350 200
+atframe 2700
+click 950 260
+atframe 3000
+click 350 200
+atframe 3300
+click 950 260
+atframe 5400
+info
+party
+flag serpent_intro_played
+atframe 6000
+npcgoto Serpent Rider
+atframe 6300
+npchp 0.45 Serpent Rider
+atframe 7500
+flag serpent_dismount_played
+info
+atframe 8700
+npcgoto Serpent Rider
+atframe 9000
+npchp 0.2 Serpent Rider
+atframe 10200
+npcgoto Serpent Rider
+atframe 10500
+npckill Serpent Rider
+atframe 12000
+flag serpent_killed
+npcdead Serpent Rider
+info
+party
+atframe 15000
+info
+party

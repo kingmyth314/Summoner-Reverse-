@@ -1,0 +1,46 @@
+# testsaves/playthrough/pt-33-iona-yago-found.sav (Iona in the snow, act 4; the Spirit of Laharah not got)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_jadetemple.cpp's jadetemple_v2 (the
+# four riders, the story's Tome quest): ls_jadetemple_init's v2 branch (the riders solo), lsf_tiger2_dead's chain
+# (tiger2_dead, ghost2_dead, serpent2_dead, phoenix2_dead, then the Spirit of Laharah, 8 s, the 5 s fade and the
+# world map, entry 5) and ls_jadetemple_frame's v2 path. Path: `exitto jadetemple jadetemple_v2 1` stands in for
+# rand-forest01_v6's EnterTome (harness, keeps the story); npcgoto + npckill (harness) for each rider in the order
+# the chain tests them. immortal (console). Timing Inferred. An equivalence test. 12,000 frames = 200 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto jadetemple jadetemple_v2 1
+atframe 1800
+info
+party
+npcgoto Tiger Rider
+atframe 2000
+npckill Tiger Rider
+atframe 3000
+flag tiger2_dead
+npcgoto Ghost Rider
+atframe 3200
+npckill Ghost Rider
+atframe 4200
+flag ghost2_dead
+npcgoto Serpent Rider
+atframe 4400
+npckill Serpent Rider
+atframe 5400
+flag serpent2_dead
+npcgoto Phoenix Rider
+atframe 5600
+npckill Phoenix Rider
+atframe 6600
+npcgoto Phoenix Rider
+npckill Phoenix Rider
+atframe 7600
+flag phoenix2_dead
+flag got_laharah_spirit
+info
+atframe 12000
+info
+party

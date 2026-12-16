@@ -1,0 +1,104 @@
+# testsaves/playthrough/pt-10-worldmap-after-undead-rider.sav (the world map, stage 4+; found_khosani unset)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: ls_worldmap1_pick_encounter_stage4's terrain branch
+# with $hills001 nearest and found_khosani unset (rand-hills01_v3, 70 % of the roll), then
+# level_script_rand_hills01.cpp on that level: ls_rand_hills01_init, ls_rand_hills01_action (GotoKhosani: the world
+# map's found_khosani) and ls_rand_hills01_goto_khosanistrng (the frame hook's tail: the level change to the
+# stronghold) if the encounter's conversation opens and its first topics carry GotoKhosani; on arrival
+# level_script_khosanistrng.cpp (Nar-KhosaniStronghold, the guardian's first talk). Path: `navgoto $hills001` on the
+# map (harness teleport onto a map navpoint; Unknown whether navgoto works on the world map), then a player's clicks
+# alternating between two points so the leader walks at the 10 s checks; clicks at the first topic of any
+# conversation that opens (conversation-merden's point). Which encounter the seed gives is Unknown. An equivalence
+# test. 15,000 frames = 250 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+navgoto $hills001
+atframe 400
+info
+party
+atframe 600
+info
+click 350 200
+atframe 900
+click 950 260
+atframe 1200
+click 350 200
+atframe 1500
+click 950 260
+atframe 1800
+info
+click 350 200
+atframe 2100
+click 950 260
+atframe 2400
+click 350 200
+atframe 2700
+click 950 260
+atframe 4800
+dlg
+move 245 214
+atframe 4810
+click 245 214
+atframe 5100
+dlg
+move 245 214
+atframe 5110
+click 245 214
+atframe 5400
+dlg
+move 245 214
+atframe 5410
+click 245 214
+atframe 5700
+dlg
+move 245 214
+atframe 5710
+click 245 214
+atframe 6000
+dlg
+move 245 214
+atframe 6010
+click 245 214
+atframe 6300
+dlg
+move 245 214
+atframe 6310
+click 245 214
+atframe 6600
+dlg
+move 245 214
+atframe 6610
+click 245 214
+atframe 6900
+dlg
+move 245 214
+atframe 6910
+click 245 214
+atframe 7200
+dlg
+move 245 214
+atframe 7210
+click 245 214
+atframe 7500
+dlg
+move 245 214
+atframe 7510
+click 245 214
+atframe 7800
+dlg
+info
+party
+atframe 9000
+dlg
+info
+party
+atframe 12000
+info
+party
+atframe 15000
+info
+party
+dlg

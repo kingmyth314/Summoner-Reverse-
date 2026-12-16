@@ -1,0 +1,39 @@
+# testsaves/playthrough/pt-33-iona-yago-found.sav (Iona in the snow, act 4; Lenele in the snow never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_lenele3d.cpp (ls_lenele3d_init,
+# ls_lenele3d_frame's Nar-LeneleAct4 on the first visit, ls_lenele3d_use with sewer and lenele3a, and its leave
+# hook ls_ionaext02_leave), then level_script_lenele3a.cpp (ls_lenele3a_init, ls_lenele3a_use with templeint,
+# ls_lenele3a_leave) and level_script_sewers.cpp's sewer_v3 (ls_sewer_init's act-4 branch). Path:
+# `exitto LEVEL SCRIPT 1` for each stands in for the world map and the walks (harness, keeps the story);
+# `callstr 4d5e20 NAME` is level_script_use as a click on that exit calls it (harness). Timing Inferred. An
+# equivalence test. 12,000 frames = 200 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto lenele3d lenele3d 1
+atframe 1200
+flag lenele3_intro
+atframe 5400
+info
+party
+callstr 4d5e20 sewer
+callstr 4d5e20 lenele3a
+atframe 5700
+exitto lenele3a lenele3a 1
+atframe 6900
+info
+party
+callstr 4d5e20 templeint
+atframe 7200
+exitto sewer sewer_v3 1
+atframe 8400
+info
+party
+atframe 9000
+exitto lenele3d lenele3d 1
+atframe 12000
+info
+party

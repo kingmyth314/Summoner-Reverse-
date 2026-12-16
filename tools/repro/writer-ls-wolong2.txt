@@ -1,0 +1,109 @@
+# testsaves/playthrough/pt-24-wolong-under-siege.sav (Wolong under siege, wolong2; only wolong2_charge set)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_wolong2.cpp: ls_wolong2_force_alert
+# ($npc004: the alert soldier talks), lsf_wolong2_fight1_won .. fight4_won (each group dead),
+# ls_wolong2_reinforcements, ls_wolong2_force_recruit (if Jade Temple Soldier#LT walks to $npc016),
+# lsf_wolong2_pijian_intro (PIJN-Intro within 15 of Pijian and ls_wolong2_pijian_intro_cs_end; Pijian dead:
+# resurrected for PIJN-Death, ls_wolong2_pijian_death_cs_end plays Truth-About-Aoqi), ls_wolong2_action /
+# _force_alert_action (FollowMe, Charge, JekharJoin, CheckStatue) if the soldier's first topics carry them, the
+# Jekhar join of the frame hook, ls_wolong2_use (wolongcaverns, worldmap1). Path: navgoto $npc004 and npcgoto next
+# to each group (harness teleports to spots a player walks to); the conversation paged by clicks on the first
+# offered topic, closed with Esc; npckill (harness) for the four fights, the reinforcements and Pijian;
+# `callstr 4d5e20 NAME` is level_script_use as the exit triggers call it (harness). immortal (console). Timing
+# Inferred. An equivalence test. 18,000 frames = 300 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+callstr 4d5e20 wolongcaverns
+callstr 4d5e20 worldmap1
+atframe 400
+navgoto $npc004
+atframe 700
+dlg
+move 245 214
+atframe 710
+click 245 214
+atframe 1000
+dlg
+move 245 214
+atframe 1010
+click 245 214
+atframe 1300
+dlg
+move 245 214
+atframe 1310
+click 245 214
+atframe 1600
+dlg
+move 245 214
+atframe 1610
+click 245 214
+atframe 1900
+dlg
+move 245 214
+atframe 1910
+click 245 214
+atframe 2200
+dlg
+flag wolong2_force_alert
+key escape
+atframe 2400
+dlg
+npcgoto Orenian Soldier#1
+atframe 2600
+npckill Orenian Soldier#1
+npckill Orenian Soldier#2
+npckill Orenian Soldier#3
+npckill Orenian Soldier#4
+atframe 3600
+flag wolong2_fight1_won
+npcgoto Orenian Samurai#1
+atframe 3800
+npckill Orenian Samurai#1
+npckill Orenian Soldier#5
+npckill Orenian Archer#1
+npckill Orenian Soldier#6
+atframe 4800
+flag wolong2_fight2_won
+npcgoto Orenian Soldier#$npc035
+atframe 5000
+npckill Orenian Soldier#$npc035
+npckill Orenian Soldier#$npc036
+npckill Orenian Soldier#$npc037
+npckill Orenian Soldier#$npc038
+atframe 6000
+flag wolong2_fight3_won
+npcgoto Orenian Soldier#$npc039
+atframe 6200
+npckill Orenian Soldier#$npc039
+npckill Orenian Soldier#$npc040
+npckill Orenian Soldier#$npc041
+atframe 7200
+flag wolong2_fight4_won
+npcgoto Jade Temple Soldier#LT
+atframe 7400
+npckill Jade Temple Soldier#LT
+npckill Jade Temple Soldier#2
+npckill Jade Temple Soldier#3
+atframe 8400
+flag wolong2_reinforce
+dlg
+key escape
+atframe 8600
+npcgoto Pijian
+atframe 8700
+flag wolong2_pijian_intro
+atframe 11700
+info
+party
+npcgoto Pijian
+atframe 11900
+npckill Pijian
+atframe 12200
+flag wolong2_pijian
+atframe 18000
+info
+party
+dlg

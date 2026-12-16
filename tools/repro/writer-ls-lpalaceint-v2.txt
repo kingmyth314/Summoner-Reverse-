@@ -1,0 +1,114 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (lenele1d_v2, act 2; the palace visited in act 1, Jekhar not found)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_lpalaceint.cpp's act-2 path
+# (lpalaceint_v2, stage 4): ls_lpalaceint_init's v2 branch (Evien, Yago / Yago#Visit2c), ls_lpalaceint_frame's
+# stage-4 part: Yago talks within 10 (talked_to_yago), then King Bellias within 8 (ls_lpalaceint_talk_to_king,
+# found_jekhar), the Jekhar topic's action (ls_lpalaceint_action "Jekhar": the audience pending), King-Audience-B
+# (Jekhar joins) and ls_lpalaceint_king_audience_b_cs_end. Path: `exitto lpalaceint lpalaceint_v2 1` stands in for
+# the walk through the courtyard into the palace (harness, keeps the story); npcgoto Yago and King Bellias (harness
+# teleports next to characters a player walks to); each conversation paged by clicks on the first offered topic
+# (conversation-merden's point), then Esc. Whether the first topics lead to the Jekhar action is Unknown; the dlg
+# lines show the topics for a second version. Timing Inferred. An equivalence test. 10,800 frames = 180 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto lpalaceint lpalaceint_v2 1
+atframe 1200
+info
+party
+npcgoto Yago
+atframe 1500
+dlg
+move 245 214
+atframe 1510
+click 245 214
+atframe 1800
+dlg
+move 245 214
+atframe 1810
+click 245 214
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3000
+dlg
+move 245 214
+atframe 3010
+click 245 214
+atframe 3300
+dlg
+flag talked_to_yago
+key escape
+atframe 3700
+dlg
+npcgoto King Bellias
+atframe 4000
+dlg
+move 245 214
+atframe 4010
+click 245 214
+atframe 4300
+dlg
+move 245 214
+atframe 4310
+click 245 214
+atframe 4600
+dlg
+move 245 214
+atframe 4610
+click 245 214
+atframe 4900
+dlg
+move 245 214
+atframe 4910
+click 245 214
+atframe 5200
+dlg
+move 245 214
+atframe 5210
+click 245 214
+atframe 5500
+dlg
+move 245 214
+atframe 5510
+click 245 214
+atframe 5800
+dlg
+move 245 214
+atframe 5810
+click 245 214
+atframe 6100
+dlg
+move 245 214
+atframe 6110
+click 245 214
+atframe 6400
+dlg
+flag found_jekhar
+atframe 6800
+dlg
+key escape
+atframe 6900
+dlg
+atframe 9000
+info
+party
+atframe 10800
+info
+party
+flag found_jekhar

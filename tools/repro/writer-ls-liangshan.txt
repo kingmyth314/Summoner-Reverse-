@@ -1,0 +1,163 @@
+# testsaves/playthrough/pt-26-liangshan-arrival.sav (Liangshan, arrival; only li_intro set)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_liangshan.cpp: the eight remark
+# triggers lsf_liangshan_flag_pit / stone / village / lair / grave / noise / bones / shrine_comment, the marsh
+# (ls_liangshan_poison_check, $poison1), the wounded soldier's and the guardian's talks of the frame hook, the two
+# riders (SERP-PHNX-Intro at $sptrigger, ls_liangshan_serp_phnx_intro_cs_end, their deaths), ls_liangshan_use
+# (worldmap1), and the defence if the guardian's topics reach EnemyAttack (ls_liangshan_action,
+# ls_liangshan_start_wave1, lsf_liangshan_flag_wave2 / wave3 / wave4 / finished_quest). Path: navgoto to each
+# navpoint and npcgoto next to the characters (harness teleports to spots a player walks to); each conversation
+# paged by clicks on the first offered topic (conversation-merden's point) and closed with Esc; npcgoto + npckill
+# (harness) for the riders and each wave; `callstr 4d5e20 worldmap1` is level_script_use as the exit trigger calls
+# it (harness). immortal (console). Whether the first topics lead to EnemyAttack is Unknown (save 16's notes: talk
+# to the end, "Destiny?"). Timing Inferred. An equivalence test. 21,000 frames = 350 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+navgoto $pit
+atframe 600
+navgoto $stone
+atframe 900
+navgoto $village
+atframe 1200
+navgoto $lair
+atframe 1500
+navgoto $grave
+atframe 1800
+navgoto $noise
+atframe 2100
+navgoto $bones
+atframe 2400
+navgoto $shrine
+atframe 2700
+flag liangshan_flag_shrine_comment
+navgoto $poison1
+atframe 3000
+flag poisoned
+callstr 4d5e20 worldmap1
+npcgoto Wounded Soldier
+atframe 3300
+dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3600
+dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4200
+dlg
+move 245 214
+atframe 4210
+click 245 214
+atframe 4500
+dlg
+flag soldier_talk
+key escape
+atframe 4700
+dlg
+navgoto $sptrigger
+atframe 4800
+flag phoenix_serpent
+atframe 7800
+info
+party
+npcgoto Phoenix Rider#1
+atframe 8000
+npckill Phoenix Rider#1
+atframe 8600
+npcgoto Serpent Rider#1
+atframe 8800
+npckill Serpent Rider#1
+atframe 9600
+flag phoenix_dead
+flag serpent_dead
+info
+npcgoto Guardian of the Shrine
+atframe 9900
+dlg
+move 245 214
+atframe 9910
+click 245 214
+atframe 10200
+dlg
+move 245 214
+atframe 10210
+click 245 214
+atframe 10500
+dlg
+move 245 214
+atframe 10510
+click 245 214
+atframe 10800
+dlg
+move 245 214
+atframe 10810
+click 245 214
+atframe 11100
+dlg
+move 245 214
+atframe 11110
+click 245 214
+atframe 11400
+dlg
+move 245 214
+atframe 11410
+click 245 214
+atframe 11700
+dlg
+move 245 214
+atframe 11710
+click 245 214
+atframe 12000
+dlg
+move 245 214
+atframe 12010
+click 245 214
+atframe 12300
+dlg
+flag shrine_talk
+flag liangshan_flag_wave1
+key escape
+atframe 12500
+dlg
+npcgoto Orenian Soldier#w1
+atframe 12700
+npckill Orenian Soldier#w1
+atframe 13800
+flag liangshan_flag_wave2
+npcgoto Orenian Soldier#w2a
+atframe 14000
+npckill Orenian Soldier#w2a
+npckill Orenian Soldier#w2b
+npckill Orenian Soldier#w2c
+atframe 15200
+flag liangshan_flag_wave3
+npcgoto Orenian Mage#w3
+atframe 15400
+npckill Orenian Samurai#w3a
+npckill Orenian Samurai#w3b
+npckill Orenian Mage#w3
+atframe 16600
+flag liangshan_flag_wave4
+npcgoto General Wentao#w4
+atframe 16800
+npckill Orenian Greater Mage#w4
+npckill General Wentao#w4
+npckill Orenian Soldier#w4a
+npckill Orenian Soldier#w4b
+atframe 18600
+flag liangshan_flag_finished_quest
+info
+party
+atframe 21000
+info
+party

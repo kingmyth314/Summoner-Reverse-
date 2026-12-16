@@ -1,0 +1,98 @@
+# testsaves/playthrough/pt-20-eleh-joseph-found.sav (Eleh, act 3, Joseph found; Wolong never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_wolong.cpp on a first visit:
+# ls_wolong_init (found_rosalind2 / got_draught unset), ls_wolong_frame's Nar-Wolong, ls_wolong_use (wolongcaverns)
+# and ls_wolong_action (AddRosalind, CheckItems, GotDraught) through Rosalind's and Sizhe's conversations if their
+# first topics carry them. Path: `exitto Wolong Wolong 1` stands in for the world map (harness, keeps the story);
+# talkto Rosalind and Sizhe (as clicks on them) with clicks on the first offered topic, closed with Esc;
+# `callstr 4d5e20 wolongcaverns` is level_script_use as the caverns' exit trigger calls it (harness). Who stands
+# where in Wolong is Unknown; talkto walks the party up. Timing Inferred. An equivalence test. 10,800 frames = 180 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto Wolong Wolong 1
+atframe 1200
+flag wolong_intro
+atframe 3600
+info
+party
+callstr 4d5e20 wolongcaverns
+atframe 3700
+talkto Rosalind
+atframe 4300
+dlg
+move 245 214
+atframe 4310
+click 245 214
+atframe 4600
+dlg
+move 245 214
+atframe 4610
+click 245 214
+atframe 4900
+dlg
+move 245 214
+atframe 4910
+click 245 214
+atframe 5200
+dlg
+move 245 214
+atframe 5210
+click 245 214
+atframe 5500
+dlg
+move 245 214
+atframe 5510
+click 245 214
+atframe 5800
+dlg
+move 245 214
+atframe 5810
+click 245 214
+atframe 6100
+dlg
+flag found_rosalind2
+key escape
+atframe 6400
+dlg
+info
+talkto Sizhe
+atframe 7000
+dlg
+move 245 214
+atframe 7010
+click 245 214
+atframe 7300
+dlg
+move 245 214
+atframe 7310
+click 245 214
+atframe 7600
+dlg
+move 245 214
+atframe 7610
+click 245 214
+atframe 7900
+dlg
+move 245 214
+atframe 7910
+click 245 214
+atframe 8200
+dlg
+move 245 214
+atframe 8210
+click 245 214
+atframe 8500
+dlg
+move 245 214
+atframe 8510
+click 245 214
+atframe 8800
+dlg
+atframe 10800
+info
+party
+dlg

@@ -1,0 +1,61 @@
+# testsaves/playthrough/pt-13-worldmap-after-phoenix-rider.sav (the world map; Ikaemos never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_ikaemosext.cpp (ls_ikaemosext_init,
+# ls_ikaemosext_frame's Nar-Ikaemos on the first visit), level_script_ikaemosbottomint.cpp (its init) and
+# level_script_ikaemosu.cpp on a first visit (ls_ikaemostopint_init, ls_ikaemostopint_use with the four
+# Puzzle-Slot objects -> ls_ikaemostopint_main_door, Bellias02, Box01, ikaemosext; lsf_ikaemos_found_boss at
+# $ipktrigger once the main door is open: IkmsPKing-Intro and ls_ikaemos_pking_intro_cs_end;
+# lsf_ikaemos_boss_killed). Path: `exitto LEVEL SCRIPT 1` for each level stands in for the world map and the walk
+# through the palace (harness, keeps the story); `callstr 4d5e20 NAME` is level_script_use as a click on that
+# object calls it (harness: a player would place the daggers first); navgoto $ipktrigger (harness teleport);
+# npcgoto + npckill (harness) for the Priest King after his intro. immortal (console). Timing Inferred. An
+# equivalence test. 17,400 frames = 290 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto IkaemosExt IkaemosExt 1
+atframe 1200
+flag ikaemos_intro
+atframe 6600
+info
+party
+exitto IkaemosBottomInt IkaemosBottomInt 1
+atframe 7800
+info
+party
+exitto IkaemosTopInt IkaemosTopInt 1
+atframe 9000
+info
+party
+callstr 4d5e20 Bellias02
+callstr 4d5e20 Box01
+callstr 4d5e20 Puzzle-Slot01
+atframe 9100
+callstr 4d5e20 Puzzle-Slot02
+atframe 9200
+callstr 4d5e20 Puzzle-Slot03
+atframe 9300
+callstr 4d5e20 Puzzle-Slot04
+atframe 9400
+flag ikaemos_main_door
+callstr 4d5e20 ikaemosext
+atframe 9600
+navgoto $ipktrigger
+atframe 9700
+flag ikaemos_found_boss
+atframe 12700
+info
+party
+npcgoto Ikaemos Priest King
+atframe 12900
+npckill Ikaemos Priest King
+atframe 14400
+flag ikaemos_boss_killed
+info
+party
+atframe 17400
+info
+party
