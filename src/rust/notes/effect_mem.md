@@ -29,7 +29,7 @@ out-of-range reads and writes behave the same (no bounds checks, no counter need
 | First build of the Rust (cargo) | 21:42 |
 | `--rust` link build | 21:43-21:47 (unresolved 0; multiply defined 0) |
 | Difftest 0 differences (20,000 cases) | 21:52 |
-| End | 22:58 |
+| End | 22:51 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -254,4 +254,4 @@ in its high half when `size + table_size` was negative); it now wraps in 32 bits
 relocation end and in `vfx_instance_create`'s emitter index. No other module is known to have this trap; any module
 that adds to a PTR32 field has it (Inferred).
 
-Times: end 22:58. Mutants of effects_release_range and vfx_all_resident alone: 77 and 424 differences, caught.
+Times: end 22:51. Mutants of effects_release_range and vfx_all_resident alone: 77 and 424 differences, caught.
