@@ -1,0 +1,38 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers), 2026-12-15, round 5, module characterinfo
+# (src/rust/notes/characterinfo.md). Targets: the two console toggles of characterinfo.cpp (cmd_Quick_combo,
+# cmd_All_summons, through [ConsoleKeys] and postkey: on, a second press toggles back, "true" sets), then
+# combat-skills' fight start (a click walks Joseph and Flece into the intro, a click attacks a Broken Brass Golem at
+# 1,800) with Quick_combo on, so every landed chain attack goes through character_get_chain_skill /
+# character_learn_chain_skill / chain_points_get / chain_points_set (Quick_combo: always a point, 10 a time, so the
+# learned-skill message boxes of the thresholds 10 and 30 open), then a summon with All_summons on
+# (character_can_use_summon's first branch), and a level change (exitto: characterinfo_level_unload,
+# characterinfo_alloc_level_buffers, the anim loaders and markers). Kind: developer console commands (#ini lines,
+# postkey), clicks as combat-skills.txt, harness summon and exitto. WRITTEN WITHOUT A RUN (porters do not run the
+# game); the message boxes may hold the fight (the box pauses input), which is still the same in every build. An
+# equivalence test, not a claim about the game. 6,000 frames = 100 s.
+#ini ConsoleKeys Numpad7=Quick_combo
+#ini ConsoleKeys Numpad8=All_summons
+#ini ConsoleKeys Numpad9=Quick_combo true
+atframe 300
+postkey Numpad7
+atframe 340
+postkey Numpad7
+atframe 380
+postkey Numpad9
+atframe 420
+postkey Numpad8
+atframe 460
+click 185 190
+atframe 1800
+click 300 140
+atframe 2400
+party
+atframe 3000
+summon 38
+atframe 3600
+party
+atframe 4200
+exitto lenele1aa lenele1aa 1
+atframe 5400
+party
+atframe 6000
