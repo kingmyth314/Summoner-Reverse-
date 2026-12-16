@@ -3615,6 +3615,12 @@ void Character::play_footstep(vector3 *at, bool left_foot)
     if (sample >= 0) {
         h = sound_play_3d_at(sample, at);
         if (h >= 0) {
+#if defined(RUST_OBJECTS) || defined(SETTLE_UNINIT)
+            // round 6 sound_log (src/rust/notes/sound_log.md): when ds_get_frequency fails (-1, seen on every footstep in
+            // the 64-bit build) frequency is never written and the pitch comes from stack garbage, which differs with the
+            // callers below (the Rust objects module's update loop gave 0); settled to 0, as the --rust runs read it.
+            frequency = 0;
+#endif
             snd_get_frequency(h, &frequency);
             fmin = (float)frequency * 0.9f;
             fmax = (float)frequency;

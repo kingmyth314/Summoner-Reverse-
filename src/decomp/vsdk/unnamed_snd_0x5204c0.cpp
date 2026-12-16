@@ -19,6 +19,10 @@
 // Build flags: string pooling (/Gf), no inline expansion (vector3 / matrix operators, len, dot,
 // Sound::is_used are called).
 
+#ifdef MODERN_BUILD
+#define SOUND_TRACE_UNIT_SND
+#include "modern/sound_trace.h"     // round 6: the sound call log, [Debug] SoundTrace (modern/sound_trace.cpp)
+#endif
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
