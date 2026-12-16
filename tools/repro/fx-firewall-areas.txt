@@ -1,0 +1,29 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; Jekhar, Rosalind, Joseph, Flece)
+# Targets (module fx, round 5 of the Rust port): fx_frame's area loop (walls of fire, spell 0x1d: the areas list,
+# avoid_area_contains_point, status_effect_add of the fire status on the characters inside, the cures of the three
+# area statuses), its kind 7 (the ground effects; the emitter's sound is deleted after 20 s), fx_create_ground_effect,
+# fx_count_spells_1a_1d_4e (the AI's fire count, if an AI asks), fx_stop when the walls run out; with "summon" a wall
+# cast by the golem, the caster test of G270 (FIXED_BUILD: an area whose caster is gone is skipped).
+# Kind: harness. firewall N START places N walls beside the current character (docs/tools.md), START 2 so the party
+# stands in or near them; immortal (console toggle, #ini line) because the walls burn the party; nudge walks the
+# current character through the row so the others follow across it. Round-5 fx porter, 2026-12-15, WRITTEN WITHOUT A
+# RUN. Unknown: whether the followers' paths cross a wall (the status is added only inside one). An equivalence test,
+# not a claim about the game. 2,700 frames = 45 s (the 20 s sound stop of the first walls falls at about frame 1,500).
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+party
+postkey Numpad1
+firewall 3 2
+atframe 420
+party
+nudge 4 0
+atframe 600
+summon 38
+atframe 760
+firewall 2 3 summon
+atframe 1200
+party
+nudge -4 0
+atframe 1800
+party
+atframe 2700
