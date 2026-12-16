@@ -627,6 +627,17 @@ New checks of round 5 (Observed in their notes):
   trace; `ScreenTraceDraws=1` adds a hash of the interface's 2D draws (strings, bitmaps, positions). `node
   tools/screen-trace-diff.mjs A B` names the first field that differs. The main menu pilot found that the state hash
   alone missed a draw-only fault, which the draw hash caught (src/rust/notes/mainmenu.md).
+- `[Debug] FileTrace=1` (64-bit build, off by default; `modern/file_trace.cpp`; round 6 pilot save_check,
+  2026-12-16): the bytes of every file the game writes through `File` (the saves: `savenow` Observed; the quicksave,
+  the Save screen and the experimental build's autosave take the same `savegame::write`, Inferred), with the save's
+  section map, and the parsed records of eight table families (items, materials, spells, experience, the character
+  records with their move lists, the music tracks, the localized strings, the level script table with events.tbl's
+  hashes; pointer fields printed as their strings; the other table files only by name and text hash), in
+  `agent\filetrace.txt`. A save's thumbnail differs between two runs of one exe (cause Unknown), so the diff leaves
+  it out unless `--thumbnail` is given. `tools/repro-run.mjs --filetrace`
+  copies it to `TRACE.files.txt`; `node tools/file-trace-diff.mjs A B [--all]` names the first save (offset and
+  section) or table (record and field) that differs, and `node tools/file-trace-diff.mjs A --extract N OUT` writes the
+  N-th written file of a trace (a save to load in another build). Results: src/rust/notes/save_check.md.
 - `[Debug] RegistryDump=1` (64-bit build): a probe of every value the registry layer returns, and every call the game
   makes to it, into `registry-dump.txt` beside the exe (src/rust/notes/registry.md).
 - `[Debug] StateTraceScripts=1`: the level scripts' state in the trace (the section on `tools/repro-run.mjs` below;

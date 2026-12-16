@@ -7,7 +7,9 @@
 // usage:
 //   node tools/repro-run.mjs --save testsaves/04-undead-rider.sav --script tools/repro/undead-rider.txt \
 //        --out C:/somewhere/a.txt [--frames 3700] [--seed 12345] [--dt 1/60] [--every 60] [--dump-from A --dump-to B]
-//        [--pace] [--rand] [--before CMDS] [--game DIR] [--exe NAME] [--log FILE]
+//        [--pace] [--rand] [--before CMDS] [--game DIR] [--exe NAME] [--log FILE] [--filetrace]
+// --filetrace: also the file trace ([Debug] FileTrace, src/decomp/modern/file_trace.cpp: the saves written and the tables
+// parsed), copied to TRACE.files.txt; compare two with tools/file-trace-diff.mjs.
 // --log FILE: the agent's whole answer to the script (every command's output: party, flag, npcdead ... lines).
 // --before "CMDS": commands run before the load (e.g. "wait 30000" in the menu; the epoch makes them not matter).
 // --rand: also the callers of every rand call ("R" lines; StateTraceRand). --game / --exe default to SUMMONER_GAME / SUMMONER_EXE (as tools/agent.mjs). The script holds agent commands, one
@@ -34,6 +36,7 @@ if (!save || !scriptFile || !out) {
 const ini = join(game, "summonerfix.ini"), backup = ini + ".before-repro";
 const agentDir = join(game, "agent");
 const traceName = "agent\\repro-statetrace.txt";
+const fileTraceName = "agent\\repro-filetrace.txt";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The keys go into the first section of that name (a second [Debug] is ignored by the game).
@@ -99,7 +102,7 @@ try {
   const keys = [["Agent", "1"], ["TestSaves", "1"], ["FixedSeed", opt("seed", "12345")], ["FixedFrameTime", dt],
     ["FixedFramePace", flag("pace") ? "1" : "0"], ["StateTrace", "1"], ["StateTraceEvery", opt("every", "60")],
     ["StateTraceDumpFrom", opt("dump-from", "-1")], ["StateTraceDumpTo", opt("dump-to", "-1")], ["StateTraceFile", traceName], ["StateTraceLast", String(frames)],
-    ["StateTraceRand", flag("rand") ? "1" : "0"]];
+    ["StateTraceRand", flag("rand") ? "1" : "0"], ["FileTrace", flag("filetrace") ? "1" : "0"], ["FileTraceFile", fileTraceName]];
   for (const [k, v] of keys) text = setIni(text, "Debug", k, v);
   for (const [sec, k, v] of iniLines) text = setIni(text, sec, k, v);
   text = setIni(text, "Game", "SkipIntroMovies", "1");          // frame mode routes key presses to the frame loop
@@ -112,6 +115,8 @@ try {
   const now = new Date(); utimesSync(dst, now, now);
   const tracePath = join(game, traceName);
   if (existsSync(tracePath)) unlinkSync(tracePath);
+  const fileTracePath = join(game, fileTraceName);
+  if (existsSync(fileTracePath)) unlinkSync(fileTracePath);
   if (existsSync(join(agentDir, "cmd.txt"))) unlinkSync(join(agentDir, "cmd.txt"));
 
   const t0 = Date.now();
@@ -129,6 +134,10 @@ try {
   mkdirSync(dirname(resolve(out)), { recursive: true });
   copyFileSync(tracePath, out);
   console.log(`trace: ${out}`);
+  if (flag("filetrace") && existsSync(fileTracePath)) {
+    copyFileSync(fileTracePath, out + ".files.txt");
+    console.log(`file trace: ${out}.files.txt`);
+  }
 } catch (e) {
   console.error(`repro-run: ${e.message}`);
   code = 1;

@@ -202,6 +202,7 @@ void exp_frame_end()
 #endif
 #ifdef MODERN_BUILD
     { void modern_screen_trace_frame(); modern_screen_trace_frame(); }   // modern/screen_trace.cpp: [Debug] ScreenTrace
+    { void modern_file_trace_frame(); modern_file_trace_frame(); }       // modern/file_trace.cpp: [Debug] FileTrace
 #endif
 }
 

@@ -1,0 +1,18 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers), 2026-12-16, round 6 pilot save_check (src/rust/notes/save_check.md):
+# the file trace's scenario (repro-run --filetrace). Three savenow saves at frames 200, 900 and 1400, around a click that
+# walks Joseph and Flece toward the Iron Golem (combat-golems' click). F3 at frame 600 opens the Save screen
+# (new_hud.cpp hud_key_save -> screen 8; the quicksave is Ctrl+S, quicksave 0x40e7c0), which writes nothing by itself
+# and stays open; savenow writes regardless. The saves go to savetest\ (test saves only); the file trace holds their
+# bytes. 1,500 frames = 25 s.
+atframe 200
+savenow
+atframe 300
+click 185 190
+atframe 600
+postkey F3
+atframe 900
+savenow
+atframe 1400
+party
+savenow
+atframe 1500

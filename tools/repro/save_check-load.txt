@@ -1,0 +1,9 @@
+# A save written by tools/repro/save_check-saves.txt (frame 1,400; extracted from its file trace with
+# tools/file-trace-diff.mjs --extract 2), loaded in another build: round 6 pilot save_check, 2026-12-16
+# (src/rust/notes/save_check.md). The party walks (combat-golems' click) and the game saves again. Run with
+# repro-run --save <the extracted save> --filetrace. 900 frames = 15 s.
+atframe 100
+click 185 190
+atframe 700
+savenow
+atframe 900
