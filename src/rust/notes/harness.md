@@ -4,7 +4,87 @@ The slot `harness` of round 6 (`src/rust/notes/round6-plan.md`, the pilots' brie
 (agent mode, frame mode; 1,322 lines) and `src/decomp/modern/repro.cpp` (the state trace of repeatable runs; 1,581
 lines) in Rust under `RUST_HARNESS`. Host code with no Sum.exe original: the reference is the C++ harness itself.
 
-RESULTS_PLACEHOLDER
+**Summary** (details below):
+- **Acceptance (Observed, 2026-12-16):** 12 scenarios, each run three times on one `--rust` exe (`RustHarness=0`
+  C++ harness, `1` Rust harness, `2` C++ with the Rust trace beside it). In all 12: the state traces of 0 and 1 are
+  **byte-identical** apart from `# cost` lines, the agent result logs (`repro-run --log`) are identical (compared with 16-digit hex
+  pointers masked; even unmasked they are equal: ca_mesh's `items` line prints a container address, the same in both
+  runs), and the dual trace of 2 is byte-identical to the C++ trace of the
+  same run (and that C++ trace to run 0's). 70,000+ F lines, 300,000+ trace lines in all.
+- **Mutants:** 9 of 10 planted faults (`[Debug] RustHarnessMutant=N`) caught; the one not caught (4,
+  `trigger_status`' line-trigger branch) is not reached by any of the scenarios (no line-trigger crossing in them).
+- **Found by the runs:** two descriptor bugs that a static read would not show (a subscripted member's `decltype` is a
+  reference, so its kind came out "other" and read 0; the 64-bit build's `PTR32` fields are 4-byte pointers), both
+  fixed (5ca5bc1). One C++ bug found by the pre-port reading, fixed before the port (851ee0c).
+- **Builds:** `--rust`, `--rust-check` and plain x64 (`--config experimental --compiler clang --arch x64`):
+  `unresolved 0; multiply defined 0`. `cargo test --release`: 154 passed.
+- **Size:** about 4,180 code lines of Rust (harness.rs, harness/*.rs; fields_list.rs generated) and 300 of glue for
+  2,633 code lines of C++.
+
+## Times (from `date`, 2026-12-16, EST)
+
+| Step | Time |
+|---|---|
+| start (step 0) | 06:44 |
+| end of the pre-port check (C++ fix committed, 851ee0c) | 07:12 |
+| first cargo build of the Rust | 07:10 |
+| first exe linked (after two failed builds: bit fields, a shim's signature) | 08:01 |
+| first acceptance run | 08:20 |
+| last acceptance run | 09:22 |
+| end | about 09:35 |
+
+Most of the wall time went to the shared locks (the game lock waited 750 to 1,100 s per hold; two full recompiles
+of 10+ minutes when a unit failed and `defines.txt` was not written).
+
+## Acceptance runs (Observed, 2026-12-16)
+
+One exe (`--config experimental --compiler clang --arch x64 --rust`, named `Sum-harness-rs.exe` / `Sum-hrs2.exe`
+in the two test folders), `tools/repro-run.mjs` with a `#ini Debug RustHarness=K` line added. Batch B and D ran
+with `--every 30` (twice the dumps).
+
+| Scenario | Frames | Trace lines | Commands in the result log |
+|---|---|---|---|
+| goals_doors-doors-v2 | 2,400 | 6,446 | doors, dooropen, party, frame, loadsave |
+| writer-cutscene-load | 4,200 | 6,906 | postkeydown / up |
+| khosani-rooms | 4,200 | 10,641 | navgoto, npckill, callstr, flag |
+| combat-golems | 5,400 | 12,992 | summon, firewall, move, down / up |
+| ai-savenow | 3,600 | 5,683 | savenow, npchp, flag |
+| ca_mesh-captures | 3,600 | 28,778 | capture, talkto, dlg, items, useitem, goldpile, npcgoto, clicks |
+| writer-avoidance-axis-v2 | 2,400 | 9,010 | identify, nudge, poke, useitem, firewall, callstr |
+| ls_iona-levels (StateTraceScripts) | 6,300 | 60,406 | level, poke, callstr |
+| conversation-merden | 3,600 | 53,768 | talkto, dlg, clicks |
+| gametarget-mouse | 2,400 | 17,207 | callt, goldpile, keydown / up, talkto, poke |
+| ls_temples-palace-sneak (StateTraceScripts) | 7,200 | 38,973 | navgoto, npcgoto, dlg, flag, callstr |
+| ls_temples-temple-tiger (StateTraceScripts) | 12,000 | 37,139 | navgoto, npcgoto, npchp, npckill, callstr |
+
+All 12: k0 = k1 (trace and log), k2 dual = k2 C++ = k0. The first round of runs (before 5ca5bc1) differed in
+`goals_doors` (attack slots, door layers), `ai-savenow` / `avoidance-axis` / `ls_iona` (status effects held by an
+item) and `ca_mesh` / `conversation-merden` (dialogue text lines): every difference was one of the two descriptor
+bugs, and the dual mode showed each in the frame where it appeared. `ai_think-stealth` crashed in all three keys
+(the C++ harness too): a scenario problem, not counted. Families not in the set: `peek`, `info`, `exitto`,
+`join` / `xpto`, `pad`, `dumpdata`, `knock`, `bag`, `spellhit`, `open`, `shop` (class (c) below).
+
+## Mutants (Observed, 2026-12-16)
+
+`[Debug] RustHarnessMutant=N` plants one fault in the Rust (off by default; read at start; logged). Caught =
+the Rust trace of a dual run differs from the C++ trace of the same run, or a solo run's trace or log differs from
+run 0's.
+
+| N | Function | Scenario, mode | Result |
+|---|---|---|---|
+| 1 | `Fnv::blob` (shift 29 -> 28) | ca_mesh, dual | caught: 3,660 lines, from F 1 |
+| 2 | `hash_character` (obj_flags left out) | ca_mesh, dual | caught: 3,599 lines, from F 2 |
+| 3 | `dump_name` (spaces kept) | ca_mesh, dual | caught: 2,640 lines, first D 60 L |
+| 4 | `trigger_status` (line step 0.3 -> 3.0) | ls_iona, palace-sneak, temple-tiger, dual | **not caught**: no line trigger crossed |
+| 5 | `sv_format` (int separator) | ls_iona, dual | caught: 105 lines, first D 60 W |
+| 6 | `DLine::ti` ("x" for an invalid timer) | ca_mesh, dual | caught: 8,820 lines |
+| 7 | `frame_expand` (click's wait 4 -> 3) | ca_mesh, solo | caught: trace diverges at frame 604 |
+| 8 | level objects' flag hash | ca_mesh, dual | caught: 60 lines (the V dumps) |
+| 9 | `party`'s line (hp + 1) | ca_mesh, solo | caught: 2 log lines |
+| 10 | `dump_floats` (%.8g) | ca_mesh, dual | caught: 9,417 lines |
+
+Each identical result above is also a two-runs-of-one-exe check: k0 and k2's C++ trace are two runs of the C++
+harness, identical in all 12.
 
 ## Design (Observed in the code, 2026-12-16)
 
@@ -99,4 +179,48 @@ None found in the harness (it reads the game's state; it adds no uninitialised r
 - The variadic formatting itself (the CRT, through two shims), and `modern_log` (a `"%s"` shim).
 - The member-function calls and header inlines the commands make (shims, one line each).
 
-FUNCTION_LEDGER_PLACEHOLDER
+## Function ledger
+
+Classes: (a) reached by the acceptance scenarios with identical output; (b) a caught mutant; (c) unverified.
+
+**repro.cpp** (all ported, all compared in the dual mode): `fnv` bytes / i / u / f / fs / s / blob (a, b: 1),
+`trem`, `item_type_index`, `hash_ai`, `hash_combat`, `hash_status`, `hash_spells`, `hash_inventory`,
+`hash_story`, `hash_level` (b: 8), `hash_camera_ext`, `hash_character` (b: 2), `dump_name` (b: 3), `dump_floats`
+(b: 10), `dline` put / key / ti (b: 6) / fl, `dump_ai`, `dump_world`, `sv_canon`, `sv_format` (b: 5), `sv_hash`,
+`script_log_call`, `script_trace_use`, `script_trace_action`, `script_wrap_hooks`, `script_hook_code`,
+`cutscene_entry_index`, `cutscene_name_index`, `cutscene_entry_name`, `hash_str`, `hash_script_object_actions`,
+`hash_scripts_w / q / e`, `ev_level_data`, `script_events`, `dump_script_object_actions`, `dump_scripts`,
+`scripts_epoch`, `trace_frame`, `trace_frame_body`, `repro_tick`, `repro_epoch`, `modern_repro_init`,
+`modern_repro_flush`: (a). `trigger_status`: (a) for radius triggers and for the "no trigger" paths; the
+line-trigger branch (c) (mutant 4 not reached). The R lines (`StateTraceRand`): (c), not run (they print image
+offsets, which differ between exes but not between keys of one exe).
+Left in C++: `srand`, `rand`, `rand_state`, `rand_calls`, `repro_rand_get`, `repro_rand_set` (reasons above).
+
+**agent.cpp** (all ported; trace-only, since every command changes the world or the result file; compared by
+RustHarness 0 against 1): `out`, `path_of`, `agent_msg_handler`, `run_sync`, `teleport_body`, `sum_va`,
+`door_pos`, `door_name`, `door_sort_cmp`, `doors_body`, `dooropen_body`, `change_level`, `loadsave_body`,
+`callstr_body`, `callt_body`, `savenow_body`, `summon_body`, `goldpile_body`, `firewall_body`, `npc_body`,
+`talkto_body`, `useitem_body`, `join_words`, `button_of`, `move_to`, `run_line` (b: 9), `write_result`,
+`frame_emit`, `frame_read_only`, `is_number`, `frame_expand` (b: 7; also compared line by line in the dual mode),
+`modern_agent_frame`, `agent_thread`, `modern_agent_init`: (a). Not reached: `call0_body`, `calli_body`,
+`shop_body`, `knock_body`, `bag_body`, `spellhit_body`, `exitto_body`, `join_body`, `open_body`,
+`dumpdata` (with its `fscanf("%x %x %I64x")` stand-in) and the `peek`, `info`, `pad`, `postmsg`, `count`,
+`drag`, `key` (outside frame mode) branches of `run_line`: (c), unverified, ported line by line.
+Left in C++: nothing of agent.cpp's own code; the game calls it makes go through shims.
+
+## What the lead must run at the merge
+
+- The acceptance set again on the merged `--rust` exe: every scenario with `#ini Debug RustHarness=1` against the
+  same exe without it (`trace-diff` must say identical; the `--log` files identical), and once with
+  `RustHarness=2`: `<game>\agent\repro-statetrace.txt.rs` must equal the trace (`grep -v "^# cost"` both).
+- A scenario that crosses a line trigger (for mutant 4), and the commands of class (c).
+- Nothing changes for the other modules: their runs keep `RustHarness=0`, the C++ harness.
+
+## Open risks
+
+- A field read as 0 by a descriptor bug passes the trace compare where the field is 0 in every scenario (both bugs
+  found today showed only where the value was not 0). The remaining "other"-kind entries are arrays and structs read
+  by address only (Inferred from the list; not dumped).
+- The harness's output still goes through the CRT's printf family; a Rust formatter (ties!) is later work.
+- `RustHarness=1` makes the Rust own the tick and epoch hooks; a crash in the Rust there ends the run (the C++ is
+  still there to fall back to, by the key).
