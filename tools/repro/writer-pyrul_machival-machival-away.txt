@@ -1,0 +1,60 @@
+# testsaves/22-evil-urath-and-the-demon.sav (TempleInt2), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN. A
+# variant of writer-pyrul_machival-machival-fight.txt for machival_pick_random_party_member (pyrul_machival): it runs
+# only when boss_target_list_build finds nobody (no party member seen within Machival's fov range and no unexpired
+# threat timer) and machival_party_spell_timer has run out; machival_ai_idle re-enters combat while
+# machival_combat_enabled is set, so machival_ai_select_action keeps running with an empty list (Inferred from
+# unnamed_machival_0x4c0c40.cpp and boss_ai.cpp). The party is moved away twice, to the level's entry navpoints
+# $player1-01 (TempleINT2.S3D names, read 2026-12-15) for 3,000 frames each, and brought back with npcgoto between;
+# the teleport timer (70 s from his first target) runs meanwhile, so machival_teleport and its two sub-modes are
+# targets too. Opening as machival-fight (evil_joseph-fight's to 16,800, immortal from 6,000). Unknown: whether the
+# entry is outside his fov range and sight. Kind: harness. An equivalence test, not a claim about the game.
+# 30,000 frames = 500 s.
+#ini ConsoleKeys Numpad1=darkjo_combat
+#ini ConsoleKeys Numpad2=immortal
+atframe 1200
+party
+atframe 6000
+party
+postkey Numpad2
+peek 941704 1
+npcdead Evil Urath
+atframe 7200
+npcgoto Evil Urath
+npckill Evil Urath
+atframe 7800
+npcdead Evil Urath
+npcdead Evil Joseph
+atframe 9600
+postkey Numpad1
+atframe 12000
+party
+npcdead Evil Joseph
+atframe 14400
+party
+npcdead Evil Joseph
+atframe 16800
+npcgoto Evil Joseph
+npckill Evil Joseph
+atframe 18000
+npcdead Evil Joseph
+npcdead Machival
+party
+atframe 20400
+npcdead Machival
+navgoto $player1-01
+atframe 21600
+party
+atframe 23400
+npcdead Machival
+npcgoto Machival
+atframe 25200
+npcdead Machival
+navgoto $player1-01
+atframe 26400
+party
+atframe 28200
+npcdead Machival
+npcgoto Machival
+atframe 30000
+npcdead Machival
+party

@@ -1,0 +1,23 @@
+# testsaves/01-barbarian-fighter.sav (Masad), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN. Targets: the 11
+# functions of game/pathfinding_visibility.cpp (determine_point_visibility, make_initial_edge_tree, sort_points_clockwise,
+# add_or_remove_edge, do_single_vis_check, pathvis_* ...), all never called in R5\reach.md (preliminary, 22:15). Their
+# only entry is pf_compute_endpoint_visibility (pathfinding.cpp) with Precalc_vis_method set, which nothing sets but
+# the console's precalc_vis_method toggle (docs/hybrid-review.md S4 did the same with a poke of 0x245c9d8). The walk is
+# walk-masad.txt's (two clicks toward the bridge, the Barbarian's intro and fight), with the toggle on from 600 and
+# off again at 3,000. Kind: a console toggle, then the player's clicks. An equivalence test, not a claim about the game.
+# 4,800 frames = 80 s.
+#ini ConsoleKeys Numpad1=precalc_vis_method
+atframe 600
+postkey Numpad1
+peek 245c9d8 1
+atframe 800
+click 700 260
+atframe 1200
+click 430 260
+atframe 3000
+party
+postkey Numpad1
+peek 245c9d8 1
+postkey Right 60
+atframe 4800
+party

@@ -1,0 +1,66 @@
+# testsaves/21-titus.sav (IkaemosBottomInt2), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN. Targets
+# (late_bosses, the 21 Titus functions round 4 never reached): titus_ai_frame, titus_ai_select_action, titus_filter_target,
+# titus_target_list_any_within, titus_update_turn_lock, titus_set_attack_timer, titus_update_offense_points,
+# titus_get_attack_reach, titus_get_attack_kind, titus_hold_attack, titus_end_attack, titus_knock_down_party,
+# titus_collect_area_hits, titus_apply_area_hits, titus_ai_rock_erupt, titus_start_rock_erupt,
+# titus_ai_wait_rock_erupt_fx, titus_rock_erupt_damage, titus_cast_special, titus_reset_attack_timers,
+# titus_reset_stage_timers. Why this should work where late_bosses-titus-console did not: on save 21 Titus's script
+# object comes out of the save past its first "wait for go", so the intro's go ends the list and he stays type 4
+# (round 4's reach-game.md, Observed in the trace dumps). A fresh entry builds the script objects from
+# IkaemosBottomInt2_script.tbl again ("turn hostile 0", "wait for go", "turn hostile 1", "wait for go"), and
+# ls_ikaemosbottomint2_init clears titus_intro on every entry until trapped_titus, so Titus-Intro plays again and its
+# end sends the go and sets titus_combat_enabled (level_script_ikaemosl2.cpp). docs/hybrid-review.md (2026-10) saw
+# titus_ai_select_action run 10/10 after `level IkaemosBottomInt2 IkaemosBottomInt2` (Observed there, on the hybrid).
+# Kind: harness. `level` is game_change_level (a new game started in that level: state 2 resets the inventory, so
+# no Ring of Stone and Titus cannot be hurt; Jekhar's remark repeats); `poke 609fe0 1` (Full_party) brings all four;
+# npcgoto puts the party 4 units from Titus; immortal (console, #ini) keeps them up; titus_stage forces stages 2 and
+# 3 (titus_check_stage's forced branch: the stage timers' resets), then 0 hands back to the HP stages. The fight
+# itself (Titus choosing and playing his moves) is the game's own AI. An equivalence test, not a claim about the game.
+# Timing (Inferred): save 21's intro runs to about frame 2,403 (game_flags 0x20); `level` at 2,700 with the flag
+# clear (AGENTS.md: level in a cutscene crashes); the second intro is assumed to take about as long, so the party
+# is moved at 6,000. 18,000 frames = 300 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini ConsoleKeys Numpad2=titus_stage 2
+#ini ConsoleKeys Numpad3=titus_stage 3
+#ini ConsoleKeys Numpad4=titus_stage 0
+atframe 2700
+info
+party
+poke 609fe0 1
+level IkaemosBottomInt2 IkaemosBottomInt2
+atframe 3600
+info
+party
+npcdead Titus
+atframe 4800
+info
+party
+atframe 6000
+info
+postkey Numpad1
+npcgoto Titus
+atframe 6600
+party
+npcdead Titus
+atframe 7800
+party
+npcdead Titus
+atframe 9000
+party
+postkey Numpad2
+atframe 10800
+party
+npcdead Titus
+atframe 12000
+party
+postkey Numpad3
+atframe 13800
+party
+npcdead Titus
+atframe 15000
+postkey Numpad4
+atframe 16200
+party
+npcdead Titus
+atframe 18000
+party

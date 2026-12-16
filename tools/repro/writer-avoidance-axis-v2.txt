@@ -1,0 +1,53 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace, LPalaceInt02), round-5 writer,
+# 2026-12-15, WRITTEN WITHOUT A RUN. Target: avoid_record_axis_at (avoidance). writer-avoidance-axis-age (RAN 22:57,
+# repeatable) put walls of fire and Blizzards out with render_3d_obstacles on and obstacles_debug_axis_lines poked
+# (poke 245CE08 00 -> 01 in its log), reached 50 of avoidance's 71 and cmd_render_3d_obstacles, but not
+# avoid_record_axis_at (Observed, its .result). obstacles_debug_render draws a segment list's corners only when the
+# list's layer is obstacles_debug_highlight (the leader's while obstacles_debug_follow, 0x59cd94, is set) and its size
+# is obstacles_debug_size (0x59cd90, initial 1). Here the same obstacles, with peeks of Render_3d_obstacles (0x60a665),
+# the follow flag, the size and the highlighted layer (0x245cde8) so the log shows which test fails, and the size
+# poked to 0 and 2 in turn (each Blizzard and wall makes a size-1 and a size-2 obstacle, avoid_area_add; Inferred
+# that one of the two clips into a list). Kind: harness pokes and console. An equivalence test, not a claim about the
+# game. 2,400 frames = 40 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini ConsoleKeys Numpad3=render_3d_obstacles
+atframe 300
+party
+postkey Numpad1
+callstr 46bb00 Blizzard~Scroll 8 -1
+identify Blizzard~Scroll
+atframe 330
+postkey Numpad3
+poke 245ce08 1
+atframe 340
+peek 60a665 1
+peek 59cd94 1
+peek 59cd90 1
+atframe 360
+firewall 3 2
+atframe 420
+useitem Blizzard Scroll@@
+atframe 450
+nudge 1.5 0
+useitem Blizzard Scroll@@
+atframe 600
+peek 245cde8 1
+party
+atframe 900
+poke 59cd90 2
+atframe 1200
+poke 59cd90 0
+atframe 1500
+poke 59cd90 1
+firewall 3 -4
+useitem Blizzard Scroll@@
+atframe 1800
+poke 59cd90 2
+atframe 2100
+poke 59cd90 1
+poke 245ce08 0
+postkey Numpad3
+atframe 2200
+postkey Numpad1
+atframe 2400
+party

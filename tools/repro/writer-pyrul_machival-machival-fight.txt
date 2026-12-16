@@ -1,0 +1,76 @@
+# testsaves/22-evil-urath-and-the-demon.sav (TempleInt2), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN.
+# Targets (pyrul_machival, never reached in round 4): machival_teleport, machival_ai_special_move,
+# machival_ai_wait_move_end, machival_pick_random_party_member. Round 4's reach (game/reach.json): Machival's AI
+# framed only in evil_joseph-fight, 841 frames (about 14 s) after Evil Joseph was killed at 16,800, when the scenario
+# ended at 19,200; machival_reset_timers ran once there, at his first target, and sets machival_teleport_timer to
+# 70 s, so the first teleport (machival_ai_select_action: the timer elapsed -> machival_teleport, the vanish move,
+# sub-mode AIS_MACHIVAL_TELEPORT -> machival_ai_special_move -> AIS_MACHIVAL_ARRIVE -> machival_ai_wait_move_end) was
+# due about 4,200 frames after that and never came. With machival_combat alone (pyrul_machival-machival-teleport)
+# his AI never framed: the fight needs Machival-Trans2's end (script_npc_goto_label("Machival", 2) and
+# machival_combat_enabled, level_script_templeint2.cpp). machival_pick_random_party_member runs when his target list
+# is empty (no party member seen within his fov) and the party spell timer has run out: Inferred to come after a
+# teleport to a far navpoint ($tele_01..06). The opening is evil_joseph-fight.txt's (no input to 7,200; Evil Urath
+# killed next to him; Machival-Trans1; Evil Joseph fights; killed at 16,800; Machival-Trans2), with immortal
+# (console, #ini) from 6,000 so the party outlives Machival's fight, then 13,200 frames (220 s) of his fight with no
+# input: room for two 70 s teleports. Kind: harness (npcgoto and npckill, as evil_joseph-fight). Unknown: whether the
+# party kills Machival (full HP) before the first teleport; npcdead every 1,200 frames shows it. An equivalence test,
+# not a claim about the game. 30,000 frames = 500 s.
+#ini ConsoleKeys Numpad1=darkjo_combat
+#ini ConsoleKeys Numpad2=immortal
+atframe 1200
+party
+atframe 6000
+party
+postkey Numpad2
+npcdead Evil Urath
+atframe 7200
+npcgoto Evil Urath
+npckill Evil Urath
+atframe 7800
+npcdead Evil Urath
+npcdead Evil Joseph
+atframe 9600
+postkey Numpad1
+atframe 12000
+party
+npcdead Evil Joseph
+atframe 14400
+party
+npcdead Evil Joseph
+atframe 16800
+npcgoto Evil Joseph
+npckill Evil Joseph
+atframe 18000
+npcdead Evil Joseph
+npcdead Machival
+party
+atframe 19200
+npcdead Machival
+party
+atframe 20400
+npcdead Machival
+party
+atframe 21600
+npcdead Machival
+party
+atframe 22800
+npcdead Machival
+party
+atframe 24000
+npcdead Machival
+party
+atframe 25200
+npcdead Machival
+party
+atframe 26400
+npcdead Machival
+party
+atframe 27600
+npcdead Machival
+party
+atframe 28800
+npcdead Machival
+party
+atframe 30000
+npcdead Machival
+party

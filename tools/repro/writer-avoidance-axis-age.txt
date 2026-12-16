@@ -1,0 +1,70 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; Jekhar, Rosalind, Joseph,
+# Flece), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN. Targets (avoidance, never reached in round 4):
+# avoid_record_axis_at and avoid_age_segments.
+# - avoid_record_axis_at: its only caller is obstacles_debug_render (unnamed_shadows_0x4a37d0.cpp), drawn while
+#   Render_3d_obstacles is on, for each used segment list of the highlighted layer (obstacles_debug_follow = 1: the
+#   leader's) and size class obstacles_debug_size (initial 1), and only with obstacles_debug_axis_lines set (no
+#   writer in Sum.exe; poked here, 0x245ce08). Round 4's writer-gameplay-console poked it on pt-08 with no avoidance
+#   obstacle out, so no size-1 list existed (Inferred). Here walls of fire and Blizzards are out first: each
+#   avoid_area_add makes a size-1 and a size-2 obstacle on the caster's layer, and size 1's segment list is drawn.
+# - avoid_age_segments: its only caller is avoid_create_obstacle_polys's clip_failed path, a merged polygon (the new
+#   obstacle overlaps polygons of its kind, size and layer) whose avoid_clip_segments fails: no free segment list
+#   (14), more than AVOID_SEGLIST_MAX (30) segments, or an odd count of nav-wall crossings. Overlapping Blizzard
+#   circles (octagons) cast 1.5 units apart beside walls of fire, near the palace walls, raise the segment count and
+#   the lists in use (Inferred; whether one clip fails is Unknown).
+# Kind: harness and console. The Blizzard Scrolls are added with callstr of party_inventory_add_by_name (0x46bb00)
+# and identify (as writer-blizzard-avoid), cast with useitem NAME@@ (world_use_item_at_point's path); the walls of fire
+# with the agent's firewall (spell_place_ground_effect, spell 0x1d, as the spell places them); nudge moves the leader;
+# immortal (console) because both spells hurt the party; render_3d_obstacles (console) toggled on and off.
+# An equivalence test, not a claim about the game. 3,600 frames = 60 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini ConsoleKeys Numpad3=render_3d_obstacles
+atframe 300
+party
+postkey Numpad1
+callstr 46bb00 Blizzard~Scroll 8 -1
+identify Blizzard~Scroll
+atframe 330
+postkey Numpad3
+poke 245ce08 1
+atframe 360
+firewall 3 2
+atframe 420
+useitem Blizzard Scroll@@
+atframe 450
+nudge 1.5 0
+useitem Blizzard Scroll@@
+atframe 480
+nudge 1.5 0
+useitem Blizzard Scroll@@
+atframe 540
+party
+firewall 3 -8
+atframe 600
+nudge 0 1.5
+useitem Blizzard Scroll@@
+atframe 900
+party
+atframe 1500
+party
+firewall 4 1
+atframe 1530
+useitem Blizzard Scroll@@
+atframe 1560
+nudge -1.5 0
+useitem Blizzard Scroll@@
+atframe 1590
+nudge -1.5 0
+useitem Blizzard Scroll@@
+atframe 1620
+nudge 0 -1.5
+useitem Blizzard Scroll@@
+atframe 2400
+party
+atframe 3000
+poke 245ce08 0
+postkey Numpad3
+atframe 3300
+postkey Numpad1
+atframe 3600
+party

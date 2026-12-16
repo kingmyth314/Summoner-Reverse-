@@ -1,0 +1,36 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers, sewerboss), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN.
+# Targets (tentacle, never reached in round 4): tentacle_beast_cycle_tentacles, tentacle_begin_rise,
+# tentacle_beast_tentacle_resurface. tentacle_beast_battle_update (the sewer script's frame call,
+# level_script_sewers.cpp) calls tentacle_beast_cycle_tentacles every frame while tentacle_test_mode (0x248c7ad) is
+# set: an up tentacle sinks (tentacle_begin_sink, 5 s), with all down the next one rises (tentacle_begin_rise: its
+# sink timer 7 s), and when that timer runs out on a submerged tentacle tentacle_beast_check_stage calls
+# tentacle_beast_tentacle_resurface. Only cmd_tentacle_test sets the flag, and it crashes on this level
+# (navpoint_find("$npc034") is NULL, round 4, Observed; the original too, docs/hybrid-review.md), so the flag is
+# poked here instead, after TB-Intro has raised the four tentacles: the commands themselves stay unreached. The
+# opening is tentacle-fight.txt's without the experimental grab (a click walks Joseph and Flece into the TB-Intro
+# trigger); immortal (console, #ini) at 1,800, checked with peek of Players_immortal (0x941704). The flag is cleared
+# again at 7,200. Kind: harness poke and console. An equivalence test, not a claim about the game.
+# 9,000 frames = 150 s.
+#ini ConsoleKeys Numpad2=immortal
+atframe 300
+click 185 190
+atframe 1800
+party
+postkey Numpad2
+peek 941704 1
+atframe 2400
+peek 248c7ad 1
+poke 248c7ad 1
+atframe 3000
+party
+atframe 3600
+peek 248c7ad 1
+atframe 4800
+party
+atframe 6000
+party
+atframe 7200
+poke 248c7ad 0
+party
+atframe 9000
+party

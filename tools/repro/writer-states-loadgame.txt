@@ -1,0 +1,22 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), round-5 writer, 2026-12-15, WRITTEN WITHOUT A
+# RUN. Targets (game/unnamed_states_0x431870.cpp, never called in R5\reach.md, preliminary): state_loadgame_enter,
+# state_loadgame_frame, loadgame_debug_hook, loadgame_fill_save_list, loadgame_level_list_cb (a new selection by the
+# arrow keys), state_loadgame_leave is not expected (only Load or Cancel leave). State 8 is the debug "Load" screen,
+# never entered in v1.40 (its comment in the source); `calli 401020 8` (gameseq_set_state, as writer-help-state.txt
+# entered state 5) enters it from the game, so state_game_leave runs first. Kind: harness only, no player path; the
+# run ends inside state 8 (repro-run stops the exe). An equivalence test, not a claim about the game.
+# 900 frames = 15 s.
+atframe 300
+info
+calli 401020 8
+atframe 420
+info
+key Down
+atframe 480
+key Down
+atframe 540
+key Up
+atframe 600
+info
+atframe 900
+info
