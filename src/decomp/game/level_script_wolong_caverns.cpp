@@ -35,6 +35,26 @@
 #include "levelscripts/conversation.h"
 #include "levelscripts/script_internal.h"
 
+#ifdef RUST_LS_WOLONG
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_wolong.md): the rename window. Every ported function of the unit
+// is defined as cpp_<name> and the bodies call each other so; modern/rust_ls_wolong.cpp defines the public hooks. The
+// static initialisers and the static timer's atexit handler are not renamed (they stay C++). Not original code.
+#include "engine/rust/ls_wolong_rust.h"
+#define ls_wolongcaverns_init cpp_ls_wolongcaverns_init
+#define ls_wolongcaverns_update_triggers cpp_ls_wolongcaverns_update_triggers
+#define ls_wolongcaverns_frame cpp_ls_wolongcaverns_frame
+#define ls_wolongcaverns_trap1_frame cpp_ls_wolongcaverns_trap1_frame
+#define ls_wolongcaverns_trap1_fire cpp_ls_wolongcaverns_trap1_fire
+#define ls_wolongcaverns_ptrap_frame cpp_ls_wolongcaverns_ptrap_frame
+#define ls_wolongcaverns_ptrap_fire cpp_ls_wolongcaverns_ptrap_fire
+#define ls_wolongcaverns_demilich_sequence cpp_ls_wolongcaverns_demilich_sequence
+#define lsf_wc_nali_used cpp_lsf_wc_nali_used
+#define ls_wolongcaverns_plants_remark cpp_ls_wolongcaverns_plants_remark
+#define ls_wolongcaverns_action cpp_ls_wolongcaverns_action
+#define ls_wolongcaverns_use cpp_ls_wolongcaverns_use
+#define ls_wolongcaverns_trap2_fire cpp_ls_wolongcaverns_trap2_fire
+#endif
+
 // Character +0x320 bit the trap triggers skip (`test ah, 4` at 0x4f692c / 0x4f6abb). Name ours.
 #define WC_TRAP_IGNORE_FLAG 0x400
 

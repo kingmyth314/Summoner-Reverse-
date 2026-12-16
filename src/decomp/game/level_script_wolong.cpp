@@ -23,7 +23,17 @@
 #include "levelscripts/conversation.h"
 #include "levelscripts/script_internal.h"
 
-#define LEVEL_WOLONG2      0x1c                      // "got_ring_of_wind" (0x4fe913)
+#ifdef RUST_LS_WOLONG
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_wolong.md): the rename window. Every function of the unit is
+// defined as cpp_<name>; modern/rust_ls_wolong.cpp defines the public hooks. Not original code.
+#include "engine/rust/ls_wolong_rust.h"
+#define ls_wolong_init cpp_ls_wolong_init
+#define ls_wolong_frame cpp_ls_wolong_frame
+#define ls_wolong_use cpp_ls_wolong_use
+#define ls_wolong_action cpp_ls_wolong_action
+#endif
+
+#define LEVEL_WOLONG2     0x1c                      // "got_ring_of_wind" (0x4fe913)
 
 // ---- .bss (0x257ed7c) ----------------------------------------------------------------------------------
 bool ls_wolong_place_pending;                        // 0x257ed7c
