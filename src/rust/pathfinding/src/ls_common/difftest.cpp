@@ -103,6 +103,7 @@ static float wf(int lo, int hi) { return (float)wi(lo, hi) / 7.0f; }
 
 typedef void (*Hook)();
 static jmp_buf g_jb;
+static char g_buf_out[64];   // str_copy_append_32's output (compared)
 extern "C" long long difftest_stub_hit(const char *name)
 {
     if (g_in_case) {
@@ -216,20 +217,26 @@ static void obj_link(obj *head, obj *o)
 static void fill_action(script_action *a, int i)
 {
     a->type = wb(5) ? -1 : wi(0, NUM_SCRIPT_ACTIONS - 1);
-    a->nav = wb(85) ? &navpoints[wi(0, NNP - 1)] : NULL;
-    if (a->type == SCRIPT_ACTION_SAY || a->type == SCRIPT_ACTION_PASS_GO || a->type == SCRIPT_ACTION_FOLLOW
-        || a->type == SCRIPT_ACTION_PLAY_EFFECT || a->type == SCRIPT_ACTION_PLAY_MVF)
-        a->text = name_pool[wi(0, 7)];
+    // every action has a navpoint and a text (the game's tables give the actions that read them one)
+    a->nav = &navpoints[wi(0, NNP - 1)];
+    a->text = name_pool[wi(0, 7)];
     a->arg0c = wb(20) ? -1 : wi(0, 5);
+    // labels 7 only from action 4 on, and gotos to 7 only before it: a jump always goes forward (no endless loop)
+    if (a->type == SCRIPT_ACTION_LABEL)
+        a->arg0c = i >= 4 ? 7 : 8 + i;
+    if (a->type == SCRIPT_ACTION_GOTO)
+        a->arg0c = i < 4 ? 7 : 20;
     if (a->type == SCRIPT_ACTION_DO_STATE)
         a->arg0c = wi(0, NUM_LOCO_ANIMS - 1);
     if (a->type == SCRIPT_ACTION_REPLACE_ARMOR || a->type == SCRIPT_ACTION_REPLACE_WEAPON)
         a->arg0c = wb(25) ? -1 : wi(0, NIT - 1);
     a->arg10 = wi(-1, 4);
     a->flag14 = (ubyte)wb(50);
-    (void)i;
 }
 
+static void hook_a();
+static void hook_b();
+static void (*const g_hooks_w[3])() = { NULL, hook_a, hook_b };
 static void make_world()
 {
     memset(arena, 0, arena_used);
@@ -259,7 +266,7 @@ static void make_world()
         ci->detection_range = wf(0, 300);
     }
     // navpoints
-    navpoint_count = wb(10) ? 0 : NNP;
+    navpoint_count = NNP;
     for (int i = 0; i < NNP; i++) {
         navpoint *np = &navpoints[i];
         memset(np, 0, sizeof *np);
@@ -352,7 +359,7 @@ static void make_world()
         skill_progression *sp = (skill_progression *)A(sizeof(skill_progression) * 4);
         for (int k = 0; k < 4; k++) {
             sp[k].skill = wi(0, 0x53);
-            sp[k].level = wi(0, 3);
+            sp[k].level = k == 0 ? 0 : wi(0, 3);
         }
         p->progression = sp;
         p->skill_points = wi(0, 5);
@@ -429,7 +436,7 @@ static void make_world()
     level_exit_trigger = wb(85) ? NULL : level_triggers[0].name;
     // lc entries, ambients, effects, shopkeepers, avoid splines, saved equipment, level items
     lc_entry_count = wb(5) ? 50 : wi(0, 6);
-    for (int i = 0; i < 52; i++) {
+    for (int i = 0; i < 50; i++) {
         lc_entries[i].object = wb(70) ? &lobjs_w[wi(0, NLOBJ - 1)] : NULL;
         lc_entries[i].flags = (ubyte)wi(0, 3);
         strcpy(lc_entries[i].name, "gold");
@@ -509,15 +516,16 @@ static void make_world()
     mp_netgame.level_scale = wf(1, 20);
     mp_netgame.level = wb(50) ? wi(15, 26) : 0;
     mp_local_player = NULL;
-    the_cutscene.data = wb(40) ? &g_cs_entry : NULL;
+    the_cutscene.data = (game_flags & GF_CUTSCENE) || wb(40) ? &g_cs_entry : NULL;
     g_cs_entry.name = (char *)(wb(50) ? "game-intro" : "other");
     the_cutscene.cur_sequence = (short)wi(0, 5);
     the_cutscene.path_id = 7;
-    level_script_init_fn = NULL;
-    level_script_frame_fn = NULL;
-    level_script_leave_fn = NULL;
-    cutscene_done_callback = NULL;
-    cutscene_saved_frame_fn = NULL;
+    level_script_init_fn = (Hook)g_hooks_w[wi(0, 2)];
+    level_script_frame_fn = (Hook)g_hooks_w[wi(0, 2)];
+    level_script_leave_fn = (Hook)g_hooks_w[wi(0, 2)];
+    cutscene_done_callback = (Hook)g_hooks_w[wi(0, 2)];
+    cutscene_saved_frame_fn = (Hook)g_hooks_w[wi(0, 2)];
+    level_pending_exit_name = wb(50) ? "sewer2" : "masad";
     localize_strings[352] = (char *)"Unknown";
     localize_strings[569] = (char *)"Party acquired %s!";
     localize_strings[570] = (char *)"party gained %d XP";
@@ -569,7 +577,7 @@ ai_group *ai_group_create(Character *c) { L("ai_group_create %p\n", P(c)); c->ai
 void ai_group_add_member(ai_group *g, Character *c) { L("ai_group_add_member %p %p\n", P(g), P(c)); }
 void ai_group_remove_member(Character *c) { L("ai_group_remove_member %p\n", P(c)); }
 void Character::place_at_party_start(int slot) { L("place_at_party_start %p %d\n", P(this), slot); }
-void camera_reset_to_player(int snap) { L("camera_reset_to_player %d\n", snap); }
+void camera_reset_to_player(bool snap) { L("camera_reset_to_player %d\n", snap); }
 bool character_is_serpent_part(Character *c) { L("serpent_part %p\n", P(c)); return rb(30); }
 void matrix::set_from_angles(float p, float b, float h)
 {
@@ -592,9 +600,23 @@ void Character::update_locomotion_anim() { L("update_locomotion_anim %p\n", P(th
 void character_instance::set_state_weight(int anim, float w) { L("set_state_weight %p %d %08x\n", P(this), anim, FB(w)); }
 float character_instance::get_anim_time_left(int anim) { L("anim_time_left %p %d\n", P(this), anim); return rf(0, 14); }
 void Character::scale_stats_to_level() { L("scale_stats %p %d\n", P(this), level); }
-void Character::add_xp(int xp, bool quiet, bool from_net) { L("add_xp %p %d %d %d\n", P(this), xp, quiet, from_net); }
+void Character::add_xp(int xp, bool quiet, bool from_net)
+{
+    L("add_xp %p %d %d %d\n", P(this), xp, quiet, from_net);
+    for (Player *p = party_list.next; p && p != &party_list; p = p->next)
+        if (p->handle == handle && p->num_progression > 0 && p->progression[0].level <= level
+            && skill[p->progression[0].skill] < 40) {
+            p->skill_points = ri(0, 3);
+            break;
+        }
+}
 void Character::set_flag_2_4(int v) { L("set_flag_2_4 %p %d\n", P(this), v); }
 void Character::clear_flag_2_4() { L("clear_flag_2_4 %p\n", P(this)); }
+void Character::walk_to_point(vector3 pos, int prio) { L("walk_to_point %p %08x %08x %08x %d\n", P(this), FB(pos.x), FB(pos.y), FB(pos.z), prio); }
+int Character::play_move(int move, float speed, bool keep, bool clear, bool held) { L("play_move %p %d %08x %d %d %d\n", P(this), move != 0, FB(speed), keep, clear, held); return 0; }
+void Character::set_armour_alt_texture(bool on, bool force) { L("alt_texture %p %d %d\n", P(this), on, force); }
+void Character::set_ai_active(int on) { L("set_ai_active %p %d\n", P(this), on); }
+bool Character::has_status(int s) { L("has_status %p %d\n", P(this), s); return rb(30); }
 void Character::monster_drop_loot() { L("drop_loot %p\n", P(this)); }
 float Character::status_value(int s) { L("status_value %p %d\n", P(this), s); return rf(-7, 7); }
 float Character::size_height() { L("size_height %p\n", P(this)); return rf(0, 70); }
@@ -627,6 +649,10 @@ int charinfo_load_script_anim(char_info *info, const char *text, int path) { L("
 void boss_set_ride_anims(Character *c) { L("boss_set_ride_anims %p\n", P(c)); }
 void boss_set_foot_anims(Character *c) { L("boss_set_foot_anims %p\n", P(c)); }
 void boss_script_hook_stub(Character *c) { L("boss_script_hook_stub %p\n", P(c)); }
+void boss_dismount_dispatch(Character *c) { L("boss_dismount_dispatch %p\n", P(c)); }
+void containers_free_all() { L("containers_free_all\n"); }
+void containers_reset() { L("containers_reset\n"); }
+void mp_change_level(int e) { L("mp_change_level %d\n", e); }
 // items
 int item_type_find(const char *name)
 {
@@ -659,7 +685,7 @@ void character_equip_item(item_info **o1, item_info **o2, Character *c, int slot
 }
 item_info *character_unequip_slot(Character *c, int slot, bool upd) { L("unequip %p %d %d\n", P(c), slot, upd); return rb(50) ? new_item() : NULL; }
 int party_inventory_find_type(ItemType *t) { L("inv_find_type %p\n", P(t)); return ri(-1, 5); }
-void party_inventory_remove(int slot, int a, int b) { L("inv_remove %d %d %d\n", slot, a, b); }
+void party_inventory_remove(int slot, bool a, int b) { L("inv_remove %d %d %d\n", slot, a, b); }
 void party_inventory_add_item(item_info *it, int count, int sort) { L("inv_add_item %p %d %d\n", P(it), count, sort); }
 void party_inventory_add_by_name(const char *name, int count, int charges, int sort) { L("inv_add_by_name %s %d %d %d\n", S(name), count, charges, sort); }
 char *localize_item_name(const char *name) { L("localize_item_name %s\n", S(name)); return (char *)name; }
@@ -676,9 +702,6 @@ char level_script_use(const char *name) { L("level_script_use %s\n", S(name)); r
 int level_script_find(const char *name) { L("level_script_find %s\n", S(name)); return ri(-1, 20); }
 int level_script_find_index(int level, const char *name) { L("find_index %d %s\n", level, S(name)); return ri(-1, 6); }
 int level_table_find_id(int level) { L("level_table_find_id %d\n", level); return ri(-1, 25); }
-int level_script_parse_table() { L("level_script_parse_table\n"); return 0; }
-void level_items_parse_table() { L("level_items_parse_table\n"); }
-void level_parse_table() { L("level_parse_table\n"); }
 s3d_named_path *level_trigger_record_find(const char *name) { L("record_find %s\n", S(name)); return rb(30) ? NULL : paths[ri(0, 2)]; }
 bool level_marker_find(const char *name, vector3 *pos, matrix *m)
 {
@@ -706,6 +729,7 @@ int snd_get_handle(const char *name, float a, float b, float c, int g, bool fs)
 }
 void fx_stop(int h) { L("fx_stop %d\n", h); }
 void fx_level_restart() { L("fx_level_restart\n"); }
+int fx_attach_to_character(const char *n, int h, int a, int b, bool c, bool d) { L("fx_attach %s %d %d %d %d %d\n", S(n), h, a, b, c, d); return 1; }
 void fx_disable_by_effect_name(const char *n) { L("fx_disable %s\n", S(n)); }
 float frand_range(float lo, float hi) { L("frand_range %08x %08x\n", FB(lo), FB(hi)); return lo + (hi - lo) * (float)ri(0, 1000) / 1000.0f; }
 bool conversation_controller::is_idle() { L("is_idle\n"); return rb(70); }
@@ -804,7 +828,8 @@ bool TextFile::Peek(const char *s)
 void TextFile::Expect(const char *s) { L("Expect %s\n", s); }
 int TextFile::ParseString(char *dest, int size, char oq, char cq)
 {
-    const char *n = name_pool[ri(0, NNAMES - 1)];
+    // navpoint names (size 0xf) always name a navpoint: a missing start navpoint crashes the original's spawn
+    const char *n = size == 0xf ? np_name_pool[ri(0, NNP - 1)] : name_pool[ri(0, NNAMES - 1)];
     L("ParseString %d %c%c -> %s\n", size, oq, cq, n);
     snprintf(dest, (size_t)size, "%s", n);
     return (int)strlen(dest);
@@ -826,6 +851,8 @@ void TextFile::ParseMatrix(matrix *m)
         ((float *)m)[k] = rf(-7, 7);
     L("ParseMatrix\n");
 }
+// The three parsers left in C++ run for real: their file never opens (their callees are not mocked).
+int TextFile::Open(const char *name, int path_id) { L("TextFile::Open %s %d\n", S(name), path_id); return 1; }
 bool TextFile::SkipTo(const char *a, const char *b) { L("SkipTo %s %s\n", S(a), S(b)); return rb(50); }
 char *localize_remap_charset(char *text, int a) { L("remap_charset %s %d\n", S(text), a); return text; }
 static char g_pool[4096];
@@ -842,7 +869,7 @@ char *StringPool::Add(const char *s)
     return p;
 }
 void process_command(int types) { L("process_command %d\n", types); }
-void print_to_console(char *text, int flags) { L("print_to_console %s %d\n", S(text), flags); }
+void print_to_console(const char *text, int flags) { L("print_to_console %s %d\n", S(text), flags); }
 char *file_make_path(int path, const char *name, char *out) { L("file_make_path %d %s\n", path, S(name)); strcpy(out, "path"); return out; }
 int eax_save_props(const char *path) { L("eax_save_props %s\n", S(path)); return rb(50); }
 void DebugError(const char *file, int line, const char *msg) { L("DebugError %d %s\n", line, S(msg)); longjmp(g_jb, 1); }
@@ -883,8 +910,8 @@ static gvar gvars[] = {
     GV(cutscene_saved_equipment_count), GVN(item_types, sizeof(ItemType) * NIT), GVN(party_inventory, sizeof(party_inventory_entry) * 8),
     GV(script_ambients_dirty), GV(script_level_items_dirty), GVN(level_shopkeepers, sizeof(shopkeeper) * 6), GV(level_shopkeeper_count),
     GVN(level_shop_items, sizeof(shop_item) * 40), GV(level_shop_item_count), GV(level_unk_2490c78), GV(level_item_count),
-    { "string_buffer", (void *)string_buffer, 512 }, GV(game_flags), GV(player_input), GV(cur_character), GV(mp_netgame),
-    GV(level_is_town),
+    { "string_buffer", (void *)string_buffer, 512 }, GV(g_buf_out), GV(game_flags), GV(player_input), GV(cur_character), GV(mp_netgame),
+    GV(level_is_town), GV(obj_active_list), GV(living_list), GV(party_list), GV(player_list_other),
 };
 #define NGV (sizeof gvars / sizeof gvars[0])
 struct snapshot {
@@ -894,6 +921,20 @@ struct snapshot {
     size_t pool_used;
 };
 static snapshot snap0, snapA, snapB;
+// An empty name or script may be the C++'s "" literal or the Rust's: the same string at another address.
+// The glue's own script_cutscene_done (renamed by the .mjs) is the game's public one: the hook the Rust parks.
+extern void glue_script_cutscene_done() __asm__("difftest_glue__Z20script_cutscene_donev");
+static void norm_empty()
+{
+    if (level_script_frame_fn == glue_script_cutscene_done)
+        level_script_frame_fn = script_cutscene_done;
+    for (int i = 0; i < MAX_LEVEL_SHOPKEEPERS; i++)
+        if (level_shopkeepers[i].name && !level_shopkeepers[i].name[0])
+            level_shopkeepers[i].name = NULL;
+    for (int i = 0; i < MAX_LEVEL_TRIGGERS; i++)
+        if (level_triggers[i].script && !level_triggers[i].script[0])
+            level_triggers[i].script = NULL;
+}
 static void take(snapshot *s)
 {
     memcpy(s->arena, arena, arena_used);
@@ -945,6 +986,8 @@ struct fn_test {
     long long calls, diffs;
 };
 static const char *NAME() { return name_pool[wi(0, NNAMES - 1)]; }
+// a script object's character name mostly (the script objects' handles name the characters)
+static const char *NPC() { return wb(85) ? char_name_pool[wi(0, 7)] : NAME(); }
 static int IDX() { return wi(-1, NSO); }
 static float DIST() { return wf(0, 3000); }
 static Character *CH() { return wb(5) ? NULL : chars[wi(0, NCH - 1)]; }
@@ -975,6 +1018,8 @@ static script_object *SOV()
 {
     script_object *so = SO();
     so->cur_action = wi(-2, so->num_actions);
+    if (so->handle == 999)
+        so->handle = 100;
     for (int k = 0; k < 8; k++) {
         if (!so->actions[k].nav)
             so->actions[k].nav = &navpoints[k];
@@ -1035,6 +1080,7 @@ int main(int argc, char **argv)
         int stubs_c = g_stub_hits;
         memcpy(log_c, g_log, g_len);
         size_t len_c = g_len;
+        norm_empty();
         take(&snapA);
         // Rust
         put(&snap0);
@@ -1044,6 +1090,7 @@ int main(int argc, char **argv)
         if (!setjmp(g_jb))
             t->run(true);
         g_in_case = false;
+        norm_empty();
         take(&snapB);
         t->calls++;
         if (stubs_c || g_stub_hits) {
@@ -1058,6 +1105,11 @@ int main(int argc, char **argv)
             why = "call log";
         else
             why = diff(&snapA, &snapB);
+        if (why && getenv("LSC_DIFFTEST_FULL") && t->diffs == 0) {
+            FILE *fc = fopen("full-cpp.txt", "wb"), *fr = fopen("full-rust.txt", "wb");
+            if (fc) { fwrite(log_c, 1, len_c, fc); fclose(fc); }
+            if (fr) { fwrite(g_log, 1, g_len, fr); fclose(fr); }
+        }
         if (why) {
             t->diffs++;
             total_diffs++;

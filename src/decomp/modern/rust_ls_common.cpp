@@ -383,7 +383,7 @@ RG_COUNTERS(F_COUNT);
 RG_MODULE(M, "ls_common", F_COUNT, fn_names, rs_ls_common_counters, fn_checked);
 static const char *const ev_names[RS_LS_COMMON_SLOTS - RS_LS_COMMON_COUNT] = {
     "player_starts[4] read", "lc_entries past 50", "lc hash name past 0x44", "saved equipment past 16",
-    "item_types[-1]", "actions[-1]", "+No create trigger settled", "progression empty", "table past its size",
+    "item_types[-1]", "actions[-1]", "+No create trigger settled", "progression empty", "table past its size", "spawn navpoint missing (settled)",
 };
 static const rg_report_fmt fmt = { 6, false, true, NULL, NULL, NULL, NULL, RG_NC_PER_SIDE, true, NULL, NULL, false };
 #ifdef RUST_LS_COMMON_CHECK

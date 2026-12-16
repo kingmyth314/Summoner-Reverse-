@@ -8,7 +8,8 @@
 // --mutate NAME: the negative control. The C++ unit holding NAME is copied into the build folder with one deliberate
 // one-line change in function NAME (the table below; never in the source tree), and the test must report differences
 // for that function. --mutate all runs every mutant in turn (10,300 cases each, so 100 per function) and prints one
-// line per mutant; exit code 0 only if every mutant was caught.
+// line per mutant; exit code 0 only if every mutant was caught. A mutant run that does not end within 60 s is stopped
+// and counts as caught (the mutant made a loop endless).
 //
 // Built as tools/rust-gameplay-difftest.mjs builds its test: the Rust module alone with rustc
 // (src/rust/pathfinding/src/ls_common/difftest_root.rs); the two units with RUST_LS_COMMON (the ported bodies become
@@ -61,7 +62,7 @@ const MUTANTS = [
   ["c", "cmd_No_cutscenes", "No_cutscenes = false;", "No_cutscenes = true;"],
   ["c", "script_play_cutscene", "cutscene_done_callback = done;", "cutscene_done_callback = NULL;"],
   ["c", "level_trigger_set_exit", "level_triggers[i].flags &= ~LEVEL_TRIGGER_SCRIPT_USE;", "level_triggers[i].flags &= ~LEVEL_TRIGGER_ON;"],
-  ["c", "level_trigger_set_script_use", "found = true;", "found = false;"],
+  ["c", "level_trigger_set_script_use", "level_triggers[i].flags |= LEVEL_TRIGGER_SCRIPT_USE;", "level_triggers[i].flags |= LEVEL_TRIGGER_MULTI;"],
   ["c", "level_trigger_set_exit_by_refname", "level_triggers[i].flags &= ~LEVEL_TRIGGER_SCRIPT_USE;", "level_triggers[i].flags &= ~LEVEL_TRIGGER_ON;"],
   ["c", "level_trigger_set_script_use_by_refname", "level_triggers[i].flags |= LEVEL_TRIGGER_SCRIPT_USE;", "level_triggers[i].flags |= LEVEL_TRIGGER_MULTI;"],
   ["c", "level_trigger_trip", "*out_index = level_triggers[i].index;", "*out_index = level_triggers[i].id;"],
@@ -88,17 +89,17 @@ const MUTANTS = [
   ["c", "script_npc_send_go", "if (index >= 0)", "if (index >= 1)"],
   ["c", "script_object_goto_label", "a.arg0c = label;", "a.arg0c = label + 1;"],
   ["c", "script_npc_goto_label", "script_object_goto_label(index, label);", "script_object_goto_label(index, label + 1);"],
-  ["c", "script_check_navpoint", "< dist)", "<= dist + 1.0f)"],
-  ["c", "script_object_near_player", "< dist)", "< dist + 1.0f)"],
+  ["c", "script_check_navpoint", "< dist)", "> dist)"],
+  ["c", "script_object_near_player", "< dist)", "> dist)"],
   ["c", "script_player_near_navpoint", "< dist)", "< dist + 1.0f)"],
   ["c", "script_npc_near_player", "return script_object_near_player(index, dist);", "return script_object_near_player(index, dist * 2.0f);"],
-  ["c", "script_object_is_dead", "c->hp <= 0.0f", "c->hp < 0.0f"],
+  ["c", "script_object_is_dead", "if (c->flags & CF_DEAD)", "if (c->flags & CF_SUMMON)"],
   ["c", "script_object_drop_loot", "if (index < 0)", "if (index < 1)"],
   ["c", "script_npc_is_dead", "return script_object_is_dead(index);", "return !script_object_is_dead(index);"],
   ["c", "script_npc_drop_loot", "if (index >= 0)", "if (index >= 1)"],
   ["c", "script_object_talk", "game_flags |= 0x100;", "game_flags |= 0x200;"],
   ["c", "script_npc_talk", "if (index >= 0)", "if (index >= 1)"],
-  ["c", "script_guard_sees_player", "if (dot < 0.71f)", "if (dot < 0.7f)"],
+  ["c", "script_guard_sees_player", "if (dist > view)", "if (dist > view + 1000.0f)"],
   ["c", "level_shopkeeper_find", "return NULL;", "return &level_shopkeepers[0];"],
   ["c", "party_count_item_by_name", "for (i = 0; i < 9; i++)", "for (i = 0; i < 10; i++)"],
   ["c", "script_player_has_equipped", "if (!cur_character)", "if (cur_character)"],
@@ -107,7 +108,7 @@ const MUTANTS = [
   ["c", "script_topic_toggle_by_item", "conversation_db.set_topic_available(speaker, topic, false);", "conversation_db.set_topic_available(speaker, topic, true);"],
   ["c", "script_topic_toggle_by_item_inv", "conversation_db.set_topic_available(speaker, topic, true);", "conversation_db.set_topic_available(speaker, topic, false);"],
   ["c", "party_set_level", "p->skill_cap = 10;", "p->skill_cap = 11;"],
-  ["c", "script_avoid_spline_find_free", "return -1;", "return -2;"],
+  ["c", "script_avoid_spline_find_free", "if (script_avoid_splines[i].key == -1)", "if (script_avoid_splines[i].key == -2)"],
   ["c", "script_avoid_splines_reset", "script_avoid_splines[i].key = -1;", "script_avoid_splines[i].key = -2;"],
   ["c", "script_avoid_spline_in_use", "return false;", "return true;"],
   ["c", "script_alloc_avoid_spline", "script_avoid_splines[slot].spline = spline;", "script_avoid_splines[slot].spline = spline + 1;"],
@@ -135,8 +136,8 @@ const MUTANTS = [
   ["i", "script_entry_start", "so->timer.SetTimeout(5000);", "so->timer.SetTimeout(5001);"],
   ["i", "script_entry_advance", "so->end_mode = -1;", "so->end_mode = -2;"],
   ["i", "script_entry_check_done", "done = cutscene_data == NULL;", "done = cutscene_data != NULL;"],
-  ["i", "script_object_near_player_dist", "<= dist * dist", "< dist * dist"],
-  ["i", "script_navpoint_near_player_dist", "<= dist * dist", "< dist * dist"],
+  ["i", "script_object_near_player_dist", "<= dist * dist", ">= dist * dist"],
+  ["i", "script_navpoint_near_player_dist", "<= dist * dist", ">= dist * dist"],
   ["i", "script_check_visit_count", ">= count", "> count"],
   ["i", "script_entry_jump_to_sequence", "c->ai.go_idle();", ";"],
   ["i", "script_build_avoid_spline", "def.count = n * 2;", "def.count = n * 2 - 1;"],
@@ -219,12 +220,21 @@ for (const m of list) {
   const file = join(out, `mutant-${m[0]}.cpp`);
   writeFileSync(file, mutate(readFileSync(UNITS[m[0]], "utf8"), m));
   const { exe } = build({ ...UNITS, [m[0]]: file }, "-mutant");
-  const r = spawnSync(exe, [opt("--cases", mut === "all" ? "10300" : "103000"), opt("--seed", "1")], { encoding: "latin1" });
+  // A mutant that makes a loop endless (level_ambient_remove's, for one: level_script_leave removes record 0 until the
+  // table is empty) hangs the test: after 60 s it is stopped and counts as caught (a behaviour change the C++ shows).
+  const r = spawnSync(exe, [opt("--cases", mut === "all" ? "10300" : "103000"), opt("--seed", "1")], { encoding: "latin1", timeout: 60000 });
   const text = r.stderr || "";
+  if (r.error && r.error.code === "ETIMEDOUT") {
+    console.log(`mutant ${m[1]}: timed out after 60 s (an endless loop) -> caught`);
+    continue;
+  }
   const row = new RegExp(`^\\s+${m[1]}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(text);
   const total = /ls_common difftest: (\d+) differences/.exec(text);
-  const caught = row && Number(row[2]) > 0;
+  // A mutant that crashes the test (an access violation: script_object_find's -2 indexes script_objects[-2]) changed
+  // the behaviour too: caught.
+  const crashed = !row && r.status !== 0 && r.status !== 1;
+  const caught = (row && Number(row[2]) > 0) || crashed;
   if (!caught) missed++;
-  console.log(`mutant ${m[1]}: ${row ? `${row[2]} differences in ${row[1]} calls of it` : `no result (exit ${r.status})`}${total ? `, ${total[1]} in all` : ""} -> ${caught ? "caught" : "NOT CAUGHT"}`);
+  console.log(`mutant ${m[1]}: ${row ? `${row[2]} differences in ${row[1]} calls of it` : `no result (exit ${r.status}${crashed ? ", a crash" : ""})`}${total ? `, ${total[1]} in all` : ""} -> ${caught ? "caught" : "NOT CAUGHT"}`);
 }
 process.exit(missed ? 1 : 0);

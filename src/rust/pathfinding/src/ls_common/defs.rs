@@ -131,7 +131,10 @@ pub const C_EV_PROGRESSION_ZERO: usize = 110;
 /// A table written past its size: level_triggers (32), level_shopkeepers (15), level_shop_items (1000), navpoints
 /// (750), a script object's actions (54), script_objects (200) or cutscene_script_objects.
 pub const C_EV_TABLE_OVER: usize = 111;
-pub const C_COUNT: usize = 112;
+/// script_object_spawn_at_navpoint with a missing start navpoint: the never-written position and orientation (settled
+/// to zeros here and in the C++ under RUST_LS_COMMON / SETTLE_UNINIT).
+pub const C_EV_SPAWN_NO_NAVPOINT: usize = 112;
+pub const C_COUNT: usize = 113;
 rs_counters!(rs_ls_common_counters, LsCommonCounters, C_COUNT);
 #[inline(always)]
 pub unsafe fn cnt(i: usize) {

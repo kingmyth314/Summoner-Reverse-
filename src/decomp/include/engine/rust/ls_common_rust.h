@@ -124,7 +124,7 @@ static_assert(offsetof(level_info_block, player_starts) == 0x68 && offsetof(leve
 // C_* constants follow it.
 #define RS_LS_COMMON_COUNT 103
 // Event slots after the functions (ls_common/defs.rs C_EV_*).
-#define RS_LS_COMMON_SLOTS 112
+#define RS_LS_COMMON_SLOTS 113
 
 class TextFile;
 // The C++ bodies (the units' definitions, renamed).

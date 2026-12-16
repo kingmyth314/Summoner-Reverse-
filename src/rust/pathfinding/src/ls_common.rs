@@ -81,19 +81,20 @@ pub mod maths {
         }
         #[test]
         fn prices() {
-            assert_eq!(buy_price(100, 0.7), 70);
+            // (double)0.7f is 0.699999988..., so 100 * 0.7f truncates to 69
+            assert_eq!(buy_price(100, 0.7), 69);
             assert_eq!(buy_price(10, 0.1), 1);
             assert_eq!(buy_price(9, 0.1), 0);
-            // (double)0.7f is 0.699999988..., so 1000 * 0.7f truncates to 699
             assert_eq!(buy_price(1000, 0.7), 699);
+            assert_eq!(buy_price(1000, 0.1), 100);
         }
         #[test]
         fn spline_x_unrounded() {
             // rvec.x * 0.1f has 48 significant bits: rounding it to float first can move the sum's last bit.
             let mut differ = 0;
             for i in 1..2000 {
-                let r = (i as f32) * 0.000_37;
-                let s = 100.0 + i as f32 * 0.013;
+                let r = ((i * 7919) % 1000) as f32 / 997.0;
+                let s = i as f32 * 0.00137 - 1.3;
                 let fixed = spline_x(s, r, 0.1, -1.0);
                 let rounded = (s as f64 - (r * 0.1) as f64) as f32;
                 if fixed != rounded {

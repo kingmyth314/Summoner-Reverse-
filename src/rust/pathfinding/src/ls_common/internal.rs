@@ -37,7 +37,10 @@ pub unsafe extern "C" fn rs_ls_common_script_object_spawn_at_navpoint(char_info:
     cnt(C_SCRIPT_OBJECT_SPAWN_AT_NAVPOINT);
     let mut pos = V3::default();
     let mut orient = M3::default();
-    rs_ls_common_navpoint_get_position(np as *const c_char, &mut pos, &mut orient);
+    // settled: pos and orient stay zero when the navpoint is missing (the C++ under RUST_LS_COMMON / SETTLE_UNINIT)
+    if !rs_ls_common_navpoint_get_position(np as *const c_char, &mut pos, &mut orient) {
+        cnt(C_EV_SPAWN_NO_NAVPOINT);
+    }
     let ls = lsg!(living_list);
     let mut c = rp(ls, CH_LIVE_NEXT);
     while c != ls {

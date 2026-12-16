@@ -113,6 +113,12 @@ int script_object_spawn_at_navpoint(int char_info, int type, navpoint *np, int l
     matrix orient;
     Character *c;
 
+#if defined(RUST_LS_COMMON) || defined(SETTLE_UNINIT)
+    // Round 6, ls_common (src/rust/notes/ls_common.md): a missing start navpoint (np NULL, or a name not found)
+    // leaves pos and orient unwritten, and they are then copied into a character. Settled to zeros, as the Rust does.
+    memset(&pos, 0, sizeof(pos));
+    memset((void *)&orient, 0, sizeof(orient));
+#endif
     navpoint_get_position(np->name, &pos, &orient);
     for (c = living_list.live_next; c != &living_list; c = c->live_next) {
         if (c->start_navpoint == np) {
