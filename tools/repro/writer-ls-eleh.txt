@@ -15,6 +15,7 @@ party
 postkey Numpad1
 callstr 4d5e20 worldmap1
 atframe 600
+npcgoto Joseph#$npc
 talkto Joseph
 atframe 1200
 dlg

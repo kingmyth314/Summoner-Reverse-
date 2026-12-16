@@ -5,14 +5,13 @@
 # ($poisontrap), ls_wolongcaverns_use (Switch-01 / 02 / 04: the doors; Switch-03: ls_wolongcaverns_trap2_fire;
 # SkeletonSummoner: Ngaru's Ghost talks; a Plant01- object: the cure, wc_nali_used), lsf_wc_nali_used's three
 # cases at $healpoint ("Not yet!", "The Ring of Water must be around here somewhere.", then Hand-Restoration with
-# the strip of the party's gear and _update_triggers again), and a try at Balis the Demilich's maze
-# (ls_wolongcaverns_action MazeEnd / MazeStart, ls_wolongcaverns_demilich_sequence) by clicking his first topics.
+# the strip of the party's gear and _update_triggers again). Balis the Demilich is in writer-ls-wolongcaverns-balis.txt.
 # Path: `exitto WolongCaverns WolongCaverns 1` stands in for the walk from Wolong (harness, keeps the story);
 # navgoto to the navpoints (harness teleports to spots a player walks to); `callstr 4d5e20 NAME` is level_script_use
 # as a click on that object calls it (harness; "Plant01-01" is a guess at an object name: the hook tests only the
 # prefix); `callstr 46bb00 Ring~of~Water 1 -1` (party_inventory_add_by_name, harness) stands in for picking the ring
 # up from where the story leaves it. immortal (console) against the traps. Timing Inferred. An equivalence test.
-# 12,600 frames = 210 s.
+# 9,000 frames = 150 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
 atframe 300
@@ -48,12 +47,10 @@ navgoto $nearplants
 atframe 2900
 navgoto $healpoint
 atframe 3200
+identify Ring~of~Water
 callstr 46bb00 Ring~of~Water 1 -1
 atframe 3300
 flag wc_picked_up_ring
-navgoto $nearplants
-atframe 3600
-navgoto $healpoint
 atframe 3700
 flag got_ring_of_water
 atframe 6600
@@ -82,49 +79,7 @@ atframe 7810
 click 245 214
 atframe 8100
 dlg
-key escape
-atframe 8300
-dlg
-npcgoto Balis the Demilich#1
-atframe 8400
-talkto Balis
-atframe 8900
-dlg
-move 245 214
-atframe 8910
-click 245 214
-atframe 9200
-dlg
-move 245 214
-atframe 9210
-click 245 214
-atframe 9500
-dlg
-move 245 214
-atframe 9510
-click 245 214
-atframe 9800
-dlg
-move 245 214
-atframe 9810
-click 245 214
-atframe 10100
-dlg
-move 245 214
-atframe 10110
-click 245 214
-atframe 10400
-dlg
-move 245 214
-atframe 10410
-click 245 214
-atframe 10700
-dlg
-atframe 11000
-dlg
-info
-party
-atframe 12600
+atframe 9000
 info
 party
 dlg

@@ -56,6 +56,7 @@ atframe 9600
 info
 party
 atframe 9700
+npcgoto Yago
 talkto Yago
 atframe 10200
 dlg

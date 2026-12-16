@@ -30,6 +30,7 @@ flag iona_ext_flag_sweep
 navgoto $npc042
 atframe 8100
 flag iona_ext_flag_wood_cam
+npcgoto Abbot Laurent
 talkto Abbot~Laurent
 atframe 8700
 flag iona_ext_found_rosalind
@@ -67,7 +68,6 @@ atframe 13010
 click 245 214
 atframe 13300
 dlg
-key escape
 atframe 14400
 info
 party

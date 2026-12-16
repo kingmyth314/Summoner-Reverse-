@@ -96,7 +96,6 @@ click 245 214
 atframe 11100
 dlg
 flag khosani_strng_ulsadana2
-key escape
 atframe 12000
 dlg
 info

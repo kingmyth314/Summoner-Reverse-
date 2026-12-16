@@ -90,7 +90,6 @@ npckill Jade Temple Soldier#3
 atframe 8400
 flag wolong2_reinforce
 dlg
-key escape
 atframe 8600
 npcgoto Pijian
 atframe 8700

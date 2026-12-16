@@ -19,6 +19,7 @@ atframe 1500
 info
 party
 callstr 4d5e20 lenele1c
+npcgoto Hierophant
 talkto Hierophant
 atframe 2100
 dlg
@@ -98,7 +99,6 @@ click 245 214
 atframe 11100
 dlg
 info
-key escape
 atframe 12000
 dlg
 info

@@ -18,6 +18,7 @@ exitto IonaExt02 IonaExt02 1
 atframe 1500
 info
 party
+npcgoto Yago
 talkto Yago
 atframe 2100
 dlg

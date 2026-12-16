@@ -102,7 +102,6 @@ dlg
 flag found_jekhar
 atframe 6800
 dlg
-key escape
 atframe 6900
 dlg
 atframe 9000

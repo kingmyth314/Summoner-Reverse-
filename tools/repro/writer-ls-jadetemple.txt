@@ -4,13 +4,13 @@
 # and the level music once both riders are dead), lsf_murod_intro (Murod-Intro at $murodtrigger and its cs_end,
 # Murod-Trans and ls_jadetemple_murod_trans_cs_end, Murod-Death and ls_jadetemple_murod_death_cs_end: the Ring of
 # Jade, the companions leave, the temple's NPCs take label 1), ls_jadetemple_action (CheckScales with two dragon
-# scales in the party, EndCutscene) and ls_jadetemple_finish (the companions rejoin, khosanistrng_v3), if the
+# scales in the party, EndCutscene), if the
 # conversations reach them. Path: the save's own level; navgoto $tgtrigger / $murodtrigger (harness teleports to
 # spots a player walks to); npcgoto + npckill (harness) for the riders, Murod and Murod Oni, each after its
 # cutscene; `callstr 46bb00 NAME 1 -1` (party_inventory_add_by_name, harness) gives two dragon scales;
-# talkto Gongji and Qifeng with clicks on the first offered topic (conversation-merden's point), closed with Esc.
+# npcgoto and talkto Gongji (one conversation, last; Qifeng is in writer-ls-jadetemple-qifeng.txt) with clicks on the first offered topic (conversation-merden's point), closed with Esc.
 # immortal (console). Cutscene lengths Inferred (3,000 frames allowed each). An equivalence test.
-# 24,000 frames = 400 s.
+# 21,000 frames = 350 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
 atframe 300
@@ -56,9 +56,13 @@ atframe 15500
 info
 party
 flag got_ring_of_jade
+identify Green~Dragon~Scale
+identify Red~Dragon~Scale
 callstr 46bb00 Green~Dragon~Scale 1 -1
 callstr 46bb00 Red~Dragon~Scale 1 -1
 atframe 15600
+npcgoto Gongji
+atframe 15700
 talkto Gongji
 atframe 16100
 dlg
@@ -92,55 +96,7 @@ atframe 17610
 click 245 214
 atframe 17900
 dlg
-key escape
-atframe 18100
-dlg
-talkto Qifeng
-atframe 18600
-dlg
-move 245 214
-atframe 18610
-click 245 214
-atframe 18900
-dlg
-move 245 214
-atframe 18910
-click 245 214
-atframe 19200
-dlg
-move 245 214
-atframe 19210
-click 245 214
-atframe 19500
-dlg
-move 245 214
-atframe 19510
-click 245 214
-atframe 19800
-dlg
-move 245 214
-atframe 19810
-click 245 214
-atframe 20100
-dlg
-move 245 214
-atframe 20110
-click 245 214
-atframe 20400
-dlg
-move 245 214
-atframe 20410
-click 245 214
-atframe 20700
-dlg
-move 245 214
-atframe 20710
-click 245 214
 atframe 21000
+info
+party
 dlg
-atframe 21400
-info
-party
-atframe 24000
-info
-party

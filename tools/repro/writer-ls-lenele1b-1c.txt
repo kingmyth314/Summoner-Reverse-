@@ -1,74 +1,24 @@
 # testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b, arrival; no lenele1b flag set)
-# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_slums.cpp: the three remark triggers
-# lsf_lenele_slums_flag_prost1_speaks / prost2_speaks / ken_speaks (within 3 of Prostitute#1, Prostitute#2, Ken),
-# ls_lenele1b_use (SewerGrateBarHor17 opened, then closed again), and ls_lenele1b_action (CheckEyes, CheckTongue,
-# CheckGold ... SalamankaActive, TradeBacite) if Ken's first topics carry one; then level_script_courtyard.cpp's
-# lenele1c (ls_lenele1c_init, lsf_lenele1c_flag_found_flece: Flece-Intro at $fleceintro,
-# ls_lenele1c_flece_intro_cs_end -> Flece-Intro-p2, ls_lenele1c_flece_intro_p2_cs_end -> the sewer) and
-# ls_lenele1c_use (lenele1e, stage below 4). Path: talkto each character (as a click on it: the party walks up to
-# talking range, so the 3-unit remark triggers fire) with clicks on Ken's first topics, closed with Esc;
-# `callstr 4d5e20 NAME` is level_script_use as a click on the grate or the exit calls it (harness); `exitto lenele1c
-# lenele1c 1` stands in for the walk to the market gate (harness, keeps the story); navgoto $fleceintro (harness
-# teleport). Timing Inferred. An equivalence test. 15,000 frames = 250 s.
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_slums.cpp ls_lenele1b_use
+# (SewerGrateBarHor17 opened, then closed again), then level_script_courtyard.cpp lenele1c: ls_lenele1c_init,
+# lsf_lenele1c_flag_found_flece (Flece-Intro at $fleceintro, ls_lenele1c_flece_intro_cs_end -> Flece-Intro-p2,
+# ls_lenele1c_flece_intro_p2_cs_end -> the sewer) and ls_lenele1c_use (lenele1e, stage below 4). The slums talks
+# are in writer-ls-slums-ken.txt and writer-ls-slums-prost.txt. Path: `callstr 4d5e20 NAME` is level_script_use
+# as a click on the grate or the exit calls it (harness); `exitto lenele1c lenele1c 1` stands in for the walk to
+# the market gate (harness, keeps the story); navgoto $fleceintro (harness teleport). Timing Inferred. An
+# equivalence test. 15,000 frames = 250 s.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=immortal
 atframe 300
 info
 party
 postkey Numpad1
-atframe 400
-talkto Prostitute
-atframe 1000
-flag lenele_slums_flag_prost1_speaks
-flag lenele_slums_flag_prost2_speaks
-dlg
-key escape
-atframe 1200
-dlg
 callstr 4d5e20 SewerGrateBarHor17
 atframe 1300
 flag sewer_grate_open
 callstr 4d5e20 SewerGrateBarHor17
 atframe 1400
 flag sewer_grate_open
-talkto Ken
-atframe 2000
-dlg
-move 245 214
-atframe 2010
-click 245 214
-atframe 2300
-dlg
-move 245 214
-atframe 2310
-click 245 214
-atframe 2600
-dlg
-move 245 214
-atframe 2610
-click 245 214
-atframe 2900
-dlg
-move 245 214
-atframe 2910
-click 245 214
-atframe 3200
-dlg
-move 245 214
-atframe 3210
-click 245 214
-atframe 3500
-dlg
-move 245 214
-atframe 3510
-click 245 214
-atframe 3800
-dlg
-flag lenele_slums_flag_ken_speaks
-key escape
-atframe 4100
-dlg
-info
 atframe 4500
 exitto lenele1c lenele1c 1
 atframe 5400

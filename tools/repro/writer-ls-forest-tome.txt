@@ -60,7 +60,6 @@ atframe 4510
 click 245 214
 atframe 4800
 dlg
-key escape
 atframe 5000
 dlg
 info

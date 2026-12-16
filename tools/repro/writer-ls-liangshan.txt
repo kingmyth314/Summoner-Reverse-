@@ -126,7 +126,6 @@ atframe 12300
 dlg
 flag shrine_talk
 flag liangshan_flag_wave1
-key escape
 atframe 12500
 dlg
 npcgoto Orenian Soldier#w1
