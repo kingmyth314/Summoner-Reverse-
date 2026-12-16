@@ -35,7 +35,7 @@ caught.** Nothing was run in the game (the brief).
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
-**Steps 1-2 (Observed, 2026-12-16):** `vc6-matches.txt` lists 72 addresses of these units, all `match`
+**Steps 1-2 (Observed, 2026-12-16):** `vc6-matches.txt` lists 73 addresses of these units (the 72 ported functions and `empty_function`), all `match`
 (`grep -E "level_script_(masad|lenele|tancredhouse|slums|courtyard|eleh|test)" ... | grep -v " match$"`: empty).
 The units' other address comments are:
 - 0x4f0d80 / 0x4f0d90, lenele3d's `GameTimer` static initialiser and constructor thunk (compiler-generated);
@@ -69,7 +69,7 @@ the dual-call checker cannot copy, and those three have no float or layout quest
 
 ## How the units are registered and called (Observed in the code)
 
-- The 13 units are 17 records of `level_script_table` (`game/level_scripts.cpp`): masad, lenele1aa, lenele1ab, lenele1b
+- The 13 units are 15 records of `level_script_table` (`game/level_scripts.cpp`): masad, lenele1aa, lenele1ab, lenele1b
   (slums), lenele1c / 1d / 1e (courtyard), lenele2aa, lenele2ab, lenele2d, lenele3a, lenele3d, tancredhouse, eleh,
   test.
 - Each hook is called through the hook pointers that `level_script_select` copies from the record, as in
@@ -91,7 +91,8 @@ the dual-call checker cannot copy, and those three have no float or layout quest
   file-scope `ls_eleh_cutscene_timer`, and the C++ function uses a reference to it. So the C++ reference and the Rust
   use one object. Plain and shipped are unchanged.
   - The difference is when the object is constructed: at start-up instead of at the first call after a conversation
-    check. `GameTimer()` only sets the value invalid and nothing else touches it, so this changes nothing (Inferred).
+    check. `GameTimer()` only sets the value to -1 (Observed, `vsdk/timestamp.cpp`) and nothing else touches the object, so this
+    changes nothing (Inferred; lenele3d's file-scope timer is the same pattern in the original).
   - A side gain: the name is now reachable for the script trace in the Rust builds. repro.cpp is not changed: it is
     not this module's file.
 - `level_script_table` points at the glue's public names. In `--rust` they forward to `rs_ls_lenele_<name>`.
@@ -140,7 +141,8 @@ call only). They call no rand and no other module, so a nested call cannot write
 
 ## Saves
 
-No unit global of these units is saved (Observed: the save code, `level_scripts.cpp`'s savegame members, writes only the
+No unit global of these units is saved (Observed: a word grep of the ten globals over `src/decomp` outside the four
+units finds only `modern/repro.cpp` (the trace), this module's glue and a NOTES file; the save code, `level_scripts.cpp`'s savegame members, writes only the
 per-level flag / int / float blocks, the two-stage door bits and the automap). Every persistent write of the 72
 functions goes through `savegame::set_flag` and `savegame::two_stage_set` (masad's doors), which stay C++ and are
 called with the same arguments as the C++ makes. The trace test compares those calls. So the save format is untouched.
@@ -149,7 +151,7 @@ called with the same arguments as the C++ makes. The trace test compares those c
 
 | Run | Result |
 |---|---|
-| `cargo test --release` (src/rust/pathfinding) | the 3 new tests pass (string helpers) |
+| `cargo test --release` (src/rust/pathfinding, the whole crate) | 157 passed, 0 failed (3 of them new: string helpers) |
 | `node tools/rust-ls_lenele-difftest.mjs`, seeds 1, 2, 3, 100,000 cases each | **0 differences**, about 382,000 logged world calls per seed; check wrappers 30,000 compared calls, 0 differences |
 | `--mutate all` (20,000 cases each) | **72 of 72 caught** (the weakest: 2 differences, the rest 5 or more) |
 | `link-build --config experimental --compiler clang --arch x64 --rust` | unresolved 0; multiply defined 0 (348 compiled) |
@@ -200,15 +202,15 @@ called with the same arguments as the C++ makes. The trace test compares those c
 - **Expected to stay (b) only (Inferred):**
   - the action hooks whose topics no scenario reaches: masad, lenele1aa, slums, tancredhouse;
 
-## Code lines (non-blank, not a `//` comment; approximate)
+## Lines (whole files, `wc -l`, Observed)
 
 | Item | Lines |
 |---|---|
-| `ls_lenele.rs` | about 1,150 (with the shim list and tests) |
-| Glue `modern/rust_ls_lenele.cpp` | about 260 |
-| `engine/rust/ls_lenele_rust.h` | about 100 |
-| The rename windows in the 13 units | 152 lines, all under `RUST_LS_LENELE` |
-| `tracetest.cpp`, `difftest_root.rs`, `tools/rust-ls_lenele-difftest.mjs` | about 750 |
+| `ls_lenele.rs` (with the shim list and tests) | 1,692 |
+| Glue `modern/rust_ls_lenele.cpp` | 332 |
+| `engine/rust/ls_lenele_rust.h` | 128 |
+| The rename windows and the Eleh timer in the 13 units | about 160 lines, all under `RUST_LS_LENELE` |
+| `tracetest.cpp` 535, `difftest_root.rs` 22, `tools/rust-ls_lenele-difftest.mjs` 166 | 723 |
 
 ## What the lead must run
 
@@ -224,6 +226,11 @@ called with the same arguments as the C++ makes. The trace test compares those c
   `tools/rust-ls_lenele-difftest.mjs`.
 
 ## Open risks
+
+- **Merge:** this glue defines the public names `ls_test_use` and `ls_ionaext02_leave` (shared folded copies). If
+  another module's glue (ls_iona's for IonaExt02) also defines one, the merge links with a multiply defined symbol.
+  A `git grep` of the other `worktree-agent-*` branches' `src/decomp/modern/` at 08:2x found neither name (Observed);
+  their work may not all be committed yet.
 
 - **Not run in the game** (Observed: the brief forbade it). Every claim about the game is Inferred.
 - The script trace still cannot see Eleh's lift timer in plain. In the Rust builds it has a name, but repro.cpp's
