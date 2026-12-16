@@ -20,7 +20,14 @@ The other 65 are trace-only.
   1.34 million logged world calls;
 - the check wrapper found **0 differences** in 170,000 compared calls;
 - **67 of 67** per-function mutants were caught, plus two hand-made literal mutants (2000 XP made 2001: 34
-  differences in 20,000 cases; one more `$GateC3` door call: 159).
+  differences in 20,000 cases; one more `$GateC3` door call: 159; `ls_sewer_init`'s stage 4 and stage 6 trigger
+  layouts swapped: 66).
+
+**Builds (Observed, 2026-12-16):**
+- the strict sweep of the nine units: 66 match, 1 differ (0x4f9ec0, as before), **0 lost**;
+- `--rust` and `--rust-check` (x64 experimental clang): `unresolved 0; multiply defined 0`, no warning in the module's
+  files, `.addr` written;
+- plain x64 and `--config fixed` (VC6): see "Builds, the last two" at the end.
 
 **In the game:** the porter did not run it. The game agent ran the new scenario `ls_iona-levels` twice on plain.
 - It repeated (6,300 frames identical, 92 script event lines).
@@ -38,7 +45,11 @@ The `--rust` run against plain is the lead's.
 | First build of the Rust (the difftest's rustc and clang build, through the lock) | 07:05:07 to 07:05:30, no error |
 | Difftest: 0 differences on 50,000 cases | about 07:08 |
 | 67 of 67 mutants caught; commit 6aa440d | about 07:13 |
-| Link builds and the strict sweep (through the lock, one after the other) | from 07:14:33 (results below) |
+| Strict sweep (lock wait 143 s) | 07:14:33 to 07:17:00 |
+| `--rust` (lock wait 240 s) | 07:17:00 to 07:28:56 |
+| `--rust-check` (lock wait 865 s) | 07:28:56 to 07:50:31 |
+| Trace test's stage mode (after the advisor's second review), rerun: 0 differences, 67 of 67 mutants, the stage-swap mutant | about 07:52 to 08:05 |
+| plain x64, `--config fixed` | from 07:50:31 (see the end) |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-3 and 5)
 
@@ -155,7 +166,7 @@ where `ls_iona-levels` reached the function on plain (game agent, 2026-12-16); t
 | ikaemosu (7) | init 4f9ec0, frame 4f9f50, main_door 4f9fa0, found_boss 4fa050, pking_intro_cs_end 4fa110, boss_killed 4fa140, use 4fa230 | 6; not pking_intro_cs_end |
 | ikaemosl2 (5) | init 4eee60, frame 4eeef0, titus_intro_cs_end 4ef090, titus_death_cs_end 4ef0c0, jekhar_remark 4ef0e0 | 3; not titus_death_cs_end, jekhar_remark |
 | ikaemosext, ikaemosext2, ikaemosbottomint (5) | 4f9e50, 4f9e70, 4ef120, 4ef140, 4fa400 | 5 |
-| catacombs (13 besides lobj_state) | init 4fde80, ball1_used 4fdfc0, ball2_used 4fe030, boss_dead 4fe0a0, frame 4fe1c0, statues 4fe250, bones 4fe2c0, way 4fe330, maindoor_open 4fe380, iona_comment 4fe410, sync_object_positions 4fe460, carados_cutscene 4fe4c0, carados_intro_cs_end 4fe580, use 4fe5e0 | 12; not iona_comment, carados_intro_cs_end |
+| catacombs (14 besides lobj_state) | init 4fde80, ball1_used 4fdfc0, ball2_used 4fe030, boss_dead 4fe0a0, frame 4fe1c0, statues 4fe250, bones 4fe2c0, way 4fe330, maindoor_open 4fe380, iona_comment 4fe410, sync_object_positions 4fe460, carados_cutscene 4fe4c0, carados_intro_cs_end 4fe580, use 4fe5e0 | 12; not iona_comment, carados_intro_cs_end |
 | sewers (18 besides golems_dead) | sewer_init 4ed7e0, sewerboss_init 4edc30, sewerboss_leave 4edd30, sewer_frame 4edd50, scene_a 4edd90, found_crate 4edde0, the six remarks 4ede50-4ee070, sewerboss_frame 4ee0e0, found_tb 4ee260, tb_intro_cs_end 4ee2d0, create_avoid_spline 4ee3c0, use 4ee4f0, action 4ee580 | 15; not tb_intro_cs_end, create_avoid_spline, action |
 
 The 13 functions `ls_iona-levels` does not reach are targets of other scenarios, which are class (a) candidates once
@@ -187,7 +198,8 @@ Until a run shows them, those 13 are class (b) only.
   `GF_CONVERSATION`, `sizeof(matrix)` (36) and `sizeof(GameTimer)` (4).
 - **The C++ writes two long chains twice:** `ls_catacombs_use`'s ten-tomb test (once per tomb E / F) and
   `ls_sewer_init`'s five trigger groups (by stage). The Rust writes each once, as a table and a loop with the same call
-  order. The trace test compares every call. The 2000 XP branch needed a world mode of its own in the mocks (tombs E and
+  order. The trace test compares every call of the branches it reaches (branch reach was not measured; the stage branches
+  needed the stage mode below). The 2000 XP branch needed a world mode of its own in the mocks (tombs E and
   F open, the other ten closed): before it, the 2001 XP mutant showed only 1 difference in 20,000 cases, after it 34.
 - **Cargo test:** the game part is `#[cfg(not(test))] mod game`, as late_bosses does. `cargo test` checks only the
   counter layout. The real test is the difftest.
@@ -198,9 +210,10 @@ Until a run shows them, those 13 are class (b) only.
 |---|---|
 | `cargo test --release` (src/rust/pathfinding) | 155 passed (1 new: `ls_iona::tests::counter_layout`) |
 | `node tools/rust-ls_iona-difftest.mjs --cases 50000 --seed 1` (before the tomb mode) | trace test **0 differences**, 390,762 world calls; check test 50,000 compared calls, **0 differences** |
-| the same, `--cases 100000 --seed 3` (final mocks) | trace test **0 differences**, 793,929 world calls, 0 unreached Rust functions; check test 100,000 compared calls, **0 differences** |
+| the same, `--cases 100000 --seed 3` (tomb mode) | trace test **0 differences**, 793,929 world calls, 0 unreached Rust functions; check test 100,000 compared calls, **0 differences** |
+| the same with the stage mode (final mocks) | trace test **0 differences**, 794,310 world calls; check test **0 differences**; `--mutants` (seed 2): **67 of 67** |
 | `--cases 20000 --seed 2 --mutants` | **67 of 67 mutants caught** (each function returns at once; caught in the trace or the check exe) |
-| hand-made mutants (not committed) | `party_gain_xp(2000)` to 2001: 34 differences in 20,000 cases (1 before the tomb mode); an extra `$GateC3` door call in `sewer_init`'s stage-9 branch: 159 |
+| hand-made mutants (not committed) | `party_gain_xp(2000)` to 2001: 34 differences in 20,000 cases (1 before the tomb mode); an extra `$GateC3` door call in `sewer_init`'s stage-9 branch: 159; `sewer_triggers(1)` and `(2)` swapped (the stage 4 and 6 layouts): 66 |
 | auto-generated stubs | 20, all data (the globals the mocks set up), **0 functions**: every function the units call is a logging mock |
 | builds and sweep | below |
 
@@ -210,7 +223,10 @@ is a mock that logs its arguments (strings by content, floats with `%a`).
   - most depend only on the arguments and the case seed, with per-case biases: npc dead, near a navpoint, item counts,
     music indexes, level-object indexes and their open state;
   - some are state the calls change: the save flags (a map), the game stage, the four timers;
-  - a seeded stream gives the rest: timer elapsed, fade level, effect handles, spline ids;
+  - a seeded stream gives the rest: timer elapsed, fade level, effect handles, spline ids, and in half the cases the
+    game stage (the real `game_stage_get`, 0x4d47b0, derives it from story flags, not from the last `game_stage_set`;
+    without this the stage 4, 6 and 8 branches of `ls_sewer_init` were never reached, which the advisor found on
+    review);
   - `script_play_cutscene` runs the continuation at once in half the calls (as with `No_cutscenes`), so the C++ side
     runs the C++ cutscene end and the Rust side the Rust one.
 - **Per case:**
@@ -227,7 +243,7 @@ not covered).
 ## What the lead must run
 
 **Builds:** `--rust` and `--rust-check` (x64 experimental clang) from the main checkout after the merge. The rename
-windows touch C++ under `RUST_LS_IONA` only, so plain and the VC6 builds are unchanged. The porter built them all, and
+windows touch C++ under `RUST_LS_IONA` only, so plain and the VC6 builds are unchanged. The porter built them (see the end), and
 the strict sweep of the nine units is below.
 
 **Log:** `[Debug] ExperimentalLog=1`, lines `rust ls_iona:`:
@@ -256,3 +272,14 @@ the strict sweep of the nine units is below.
   Doors, music and remarks show only through the world.
 - **The other half of the machinery.** ls_core / ls_common port the machinery these units call at the same time.
   Their shims call the C names, so the merge order does not matter (Inferred).
+
+## For the merge
+
+- The game agent also committed `tools/repro/ls_iona-levels.txt` on its own branch (`worktree-agent-a8ba6a61645ecc5e1`,
+  per its `.result`), so both branches add that file. Inferred: they should be the same text; keep either.
+- The round's reach survey (`scratchpad\round6\reach.md`, preliminary at 07:24, before `ls_iona-levels` was counted)
+  lists `ls_catacombs_use`, `ls_catacombs_lobj_state` and `lsf_catacombs_flag_iona_comment` as never called by the
+  scenarios it had. `ls_iona-levels` reaches the first two (game agent's `.result`). The writer's scenarios for these
+  levels had no `.result` yet when this was written.
+
+## Builds, the last two

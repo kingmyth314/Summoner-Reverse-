@@ -142,6 +142,9 @@ static bool crypt_mode;   // the king tombs E and F open, the other ten closed (
 
 static std::map<std::string, int> flags;   // "level/name" -> 0/1, set by set_flag
 static int stage;
+// The real game_stage_get (0x4d47b0) derives the stage from story flags, not from the last game_stage_set, so in half
+// the cases the mock answers from the seeded stream (ls_sewer_init's stage 4, 6 and 8 branches follow a set).
+static bool stage_stream;
 static const char *timer_name(const GameTimer *t)
 {
     return t == &ls_ionaext_elevator_timer ? "elevator" : t == &ls_ionaext02_timer ? "ionaext02"
@@ -192,7 +195,7 @@ int music_find_by_name(const char *name) { int v = hash("music", name) % 9; logf
 void music_play(int index, bool loop) { logf("music_play %d %d", index, loop); }
 void music_stop(int fade_ms) { logf("music_stop %d", fade_ms); }
 void game_stage_set(int st) { stage = st; logf("game_stage_set %d", st); }
-int game_stage_get() { logf("game_stage_get -> %d", stage); return stage; }
+int game_stage_get() { int v = stage_stream ? (int)(rnd() % 18) : stage; logf("game_stage_get -> %d", v); return v; }
 void snow_start() { logf("snow_start"); }
 void script_npc_set_disabled(const char *name, bool disabled) { logf("npc_set_disabled %s %d", s(name), disabled); }
 void script_npc_goto_label(const char *name, int label) { logf("npc_goto_label %s %d", s(name), label); }
@@ -548,6 +551,7 @@ int main(int argc, char **argv)
         game_debug_5fc014 = rnd() % 4 == 0;
         cur_level_index = rnd() % 51;
         stage = rnd() % 18;
+        stage_stream = coin();
         strcpy(level_script_name, script_names[rnd() % (sizeof script_names / sizeof script_names[0])]);
         strcpy(level_prev_filename, prev_names[rnd() % (sizeof prev_names / sizeof prev_names[0])]);
         for (int i = 0; i < 8; i++) {
