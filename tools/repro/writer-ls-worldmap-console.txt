@@ -1,0 +1,21 @@
+# testsaves/playthrough/pt-02-worldmap-after-masad.sav (the world map)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_worldmap.cpp's two console commands,
+# never reached in the preliminary reach survey: cmd_random_encounters (toggled off and on again) and cmd_iw
+# ("reinits worldmap": ls_worldmap1_init again). Kind: developer console ([ConsoleKeys] #ini lines, postkey); no
+# player path. The party stands still. An equivalence test. 1,800 frames = 30 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=random_encounters
+#ini ConsoleKeys Numpad2=iw
+atframe 300
+info
+postkey Numpad1
+atframe 400
+postkey Numpad1
+atframe 500
+postkey Numpad2
+atframe 1200
+info
+party
+atframe 1800
+info
+party
