@@ -247,7 +247,8 @@ The pilots' results set the order of the later phases. Round 5 needs the owner's
 *Results (Observed, 2026-12-15 and 2026-12-16;
 [Parallel round 5](rust-port.md#parallel-round-5-2026-12-15)):* the owner gave the go, and all four pilots passed.
 - **The inversion spike:** a cargo-built exe whose Rust `main` calls the existing C++ plays a scenario identically to
-  `--rust`. The Rust-first layout can start (the spike branch is not merged).
+  `--rust`. That proves the build and link side of the Rust-first layout. The Rust `main` only forwards to `WinMain`,
+  so whether Rust can own the frame loop is still Unknown (the spike branch, not merged).
 - **The host unit:** `modern/registry.cpp` is in Rust through `windows-sys`, which links through raw-dylib with no
   change to the tooling. Further Win32 host units can use the same crate.
 - **The interface screen:** the main menu is in Rust, with a screen trace. A per-frame hash of the interface state is

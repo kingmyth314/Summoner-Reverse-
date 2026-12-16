@@ -51,8 +51,9 @@ layout errors of the 64-bit build in spell hits. 36 modules, 1,430 functions are
 functions: the character tables, pathfinding visibility, conversations, effects, effect memory, the particle systems,
 the parser and strings, the character mesh renderer). It also ran four pilots, all passed: the main menu with a screen
 check, the registry through `windows-sys`, script state in the trace, and a cargo-built exe. Check mode found 0
-differences in about 1,602 million compared calls. 102 of 109 scenarios are identical in every frame; the other seven
-differ through two known reads of never-written values in the original, not through porting errors. 46 modules,
+differences in about 1,602 million compared calls. 101 of 109 scenarios are identical in every frame (one more crashes
+every build, as before); the other seven differ through two known reads of never-written values in the original, not
+through porting errors. 46 modules,
 1,854 functions are in Rust ([Parallel round 5](#parallel-round-5-2026-12-15)).
 
 ## The size (Observed, 2026-12-12)
@@ -1219,9 +1220,12 @@ All four pilots passed. With rounds 1-4, 1,854 functions in 46 modules are in Ru
 **Results:**
 - Check mode found **0 differences** in about 1,602 million compared calls over all five rounds' modules; 241 million
   of them are round 5's.
-- 102 of 109 scenarios are identical frame for frame on plain, `--rust` and `--rust-check`. The other seven differ the
-  same way on `--rust` and `--rust-check`. Both causes are known reads of values the original never writes, and they
-  are explained below.
+- 101 of 109 scenarios are identical frame for frame on plain, `--rust` and `--rust-check`. `items-popup` crashes on
+  every build, as in rounds 3 and 4. The other seven differ the same way on `--rust` and `--rust-check`. Both causes
+  are reads of values the original never writes, and they are explained below.
+  *Corrected 2026-12-16:* this said 102. `trace-diff` compares the frames both traces have, so `items-popup`, which crashed
+  on all three builds at frames 1,574, 1,610 and 1,551 (its script runs to 1,970), was counted as identical. Every
+  other scenario's three traces have the same length.
 - The round made 19 rounding fixes for the 64-bit build (D27213-D27228, D27230-D27232) and fixed one decompilation error in every
   build (D27229). Several of these change the plain 64-bit game, so the merged plain build differs from the plain
   before the round in most scenarios. That is expected, as in round 4.
@@ -1266,20 +1270,22 @@ The other two agents:
 | Builds, merged tree | `--rust`, `--rust-check`, plain x64, the 32-bit clang build, `--config fixed`: unresolved 0, multiply defined 0 (the 32-bit clang build needed two fixes in `modern/screen_trace.cpp`, below); cargo test 154 passed |
 | Strict sweep | `VC6_STRICT=1 check.mjs`: 5,618 matched, 0 lost |
 | Difftests | 0 differences in all ten new ones on the merged tree; each porter's mutants were all caught (434; [tools](../tools.md#round-5-added-2026-12-15)) |
-| 109 scenarios, plain against `--rust` and `--rust-check` | 102 identical in every frame of both pairs; 7 differ, the same way in both pairs (below). Not run: `ai_think-stealth`, `writer-gameplay-character`, `avoidance-console`, `player-console` (they crash or stop on plain, rounds 3-4) |
+| 109 scenarios, plain against `--rust` and `--rust-check` | 101 identical in every frame of both pairs; `items-popup` crashes every build (rounds 3-4 too; *corrected 2026-12-16* from 102, which counted it); 7 differ, the same way in both pairs (below). Not run: `ai_think-stealth`, `writer-gameplay-character`, `avoidance-console`, `player-console` (they crash or stop on plain, rounds 3-4) |
 | Check mode in the scenarios | 0 differences, about 1,602 million compared calls in all. Round 5: parse_strings 104.5 million, conversation 39.2 million, effect_mem 34.0 million, vfx 27.0 million, fx 16.2 million, ca_mesh 14.9 million, characterinfo 5.6 million, mainmenu 32,000, registry 4,200, visibility_states 111 |
-| Merged plain against the plain before the round | different in most scenarios from frame 1-3 on, as expected from the rounding fixes that change plain (D27216-D27227, D27228, D27231); not reverted unit by unit this time |
-| Coverage | 297 of 424 functions class (a) (coverage.md, "Round 5"); none class (c) |
+| Merged plain against the plain before the round | different in most scenarios from frame 1-3 on, as expected from the rounding fixes that change plain (D27216-D27227, D27228, D27231; Inferred). No run with the fixed units reverted was made this time, so it is not shown that the fixes cause every difference; that run is round 6's step 0 |
+| Coverage | 295 of 424 functions class (a) (*corrected 2026-12-16* from 297, which also counted functions only the C++ side ran) (coverage.md, "Round 5"); none class (c) |
 
 **The seven scenarios that differ:**
 - **`gametarget-mouse`:** frames 2,065-2,070 differ, in the camera, while a conversation opens. Conversation's event
   counter shows 180 reads of `side.y` in `conversation_camera_compute_shot`, a value the original never writes. Under
-  `RUST_CONVERSATION` both sides read it as 0.0; plain reads whatever the stack holds. The owner chose to leave the
-  C++ as it is, so this difference stays (src/rust/notes/conversation.md).
-- **The six Phoenix Rider scenarios** (save 09): only frame 4 differs. The cause is the Phoenix Rider's position and
+  `RUST_CONVERSATION` both sides read it as 0.0; plain reads whatever the stack holds. That this read causes the
+  difference is Inferred: there is no define that sets `side.y` alone in a plain build, so it was not tested. The
+  owner chose to leave the C++ as it is, so this difference stays (src/rust/notes/conversation.md).
+- **The six Phoenix Rider scenarios** (save 09): only frame 4 differs, in each of the six (counted from all eighteen traces). The cause is the Phoenix Rider's position and
   orientation for that one frame; from frame 5 on the runs match again.
   - The runs repeat: plain twice and `--rust` twice each gave identical traces.
-  - A plain build with `--define CI_RESULT_IDENTITY` is identical to `--rust` in every frame. That define starts the
+  - A plain build with `--define CI_RESULT_IDENTITY` is identical to `--rust` in every frame of a 300-frame run on
+    save 09 with no input (the six scenarios themselves were not rerun with it; for them it is Inferred). That define starts the
     quaternion `blend_bone_keys` never writes at the identity, as the Rust builds do
     (src/rust/notes/trace-differences.md).
   - So this is round 4's known never-written quaternion, not a porting error. Plain reads stack garbage there, and
@@ -1355,7 +1361,8 @@ commit 925acca. As in rounds 3 and 4, these test the VC6 code; the `MODERN_BUILD
   was the 109 scenarios on three builds, which ran twice because the first start lacked the log key. The 30-minute
   watchdog found no stopped agent.
 - **The pilots, for the plan:**
-  - a cargo-built exe works, so the Rust-first layout can start;
+  - a cargo-built exe links and runs the game, so the build and link side of the Rust-first layout works; whether
+    Rust can own the frame loop was not tested (Unknown; src/rust/notes/spike.md on the spike branch);
   - one dependency crate links with no tooling change;
   - an interface screen needs the draw hash as well as the state hash;
   - the multiplayer code cannot be checked in play;
