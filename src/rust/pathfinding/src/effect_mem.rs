@@ -774,10 +774,14 @@ pub unsafe extern "C" fn rs_effect_mem_effect_get_base(id: c_int) -> *mut u8 {
     }
     if *name_slot(id as isize) != 0xff {
         let slot = *name_slot(id as isize) as i32;
-        let v = rd32(p32((*b).data), slot as usize * 8 + 4);
-        if slot >= 0 && slot < (*b).num_nodes as i32 && v != 0 && (v as i32) > ((*b).data as i32) {
+        // The C++ source reads the node before the range tests; the 64-bit build reads it after them (the read is
+        // only used past them), so a table shorter than the cached slot is not read here either.
+        if slot >= 0 && slot < (*b).num_nodes as i32 {
+            let v = rd32(p32((*b).data), slot as usize * 8 + 4);
+            if v != 0 && (v as i32) > ((*b).data as i32) {
             wr32(p32(v), 0x1c, cat((*b).bits));
             return p32(v);
+            }
         }
     }
     null_mut()
