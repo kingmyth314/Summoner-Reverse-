@@ -20,7 +20,10 @@ scenario (`tools/repro/conversation-apothecary.txt`, queued for the game agent, 
 | Start (brief read, base 3dfb832 checked, Sum.exe and hybrid-addrs.txt copied) | 21:25 |
 | End of the pre-port check (fix commit 6f36e23) | 21:33 |
 | First build of the Rust (cargo build of the crate) | 21:45-21:46 |
-| RESULTS-TIMES | |
+| Glue, windows, difftest written; difftest first built (a crash in the world generator: a placeholder topic without text, fixed) | 21:46-22:05 |
+| Difftest: 0 differences in 100,000 cases; mutants 50 of 51, one replaced (open_dialogue's state store is overwritten by select_topic), then 51 of 51 | 22:10-22:13 |
+| `--rust`, `--rust-check`, plain x64, `--config fixed` links and the strict sweep of both units (one build slot) | 22:13-22:27 |
+| End | 22:30 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -103,9 +106,11 @@ walk orders and moves: state the checker cannot copy and run twice).
 ## The function ledger
 
 Classes: (a) reached by a scenario in Rust; (b) covered by the difftest with a mutant caught; (c) unverified. The
-reach table of round 5 (`scratchpad\round5\reach.md`) had not appeared when this was written; the classes below
-are from the difftest, with (a) where a scenario is expected to reach the function (Inferred until the lead's runs).
-Every function has a caught mutant (RESULTS-MUTANTS).
+reach table of round 5 (`scratchpad\round5\reach.md`, preliminary, 40 scenarios, 22:15) reaches 46 of the 51 on the
+C++ build; the five it does not reach are `set_topic_available`, `topic_talker` and the three console commands
+(Observed). The (a) column below names where a scenario is expected to run the function in Rust (Inferred until the
+lead's plain-against-`--rust` runs); `conversation-apothecary` is written for four of the five.
+Every function has a caught mutant (51 of 51, Observed 2026-12-15).
 
 | # | Function | Ported | Coverage |
 |---|---|---|---|
@@ -167,9 +172,10 @@ Left in C++ (4), with the reason: the constructors `conversation::conversation` 
 empty `conversation_slot::~conversation_slot` (a destructor, folded into empty_function). The empty
 `conversation_speaker::release` (no address of its own, D18000) is not called by the Rust (it does nothing).
 
-Counts: 51 ported (28 check mode, 23 trace-only), 4 left in C++. Coverage: every function class (b); class (a) for
-those a scenario reaches once the lead has run them (Inferred above; `has_speaker_hash`, `request_end`,
-`reset_state` and `cmd_dialogue_make_topic_available` have no scenario named: (b) only). None (c).
+Counts: 51 ported (28 check mode, 23 trace-only), 4 left in C++. Coverage: every function class (b) (difftest, mutant
+caught); 46 reached on the C++ build by the preliminary survey, so class (a) once the lead's `--rust` runs are
+identical; `set_topic_available`, `cmd_dialogue_make_topic_unavailable` and `cmd_dcamera` (a) only if
+`conversation-apothecary` runs; `topic_talker` and `cmd_dialogue_make_topic_available` (b) only. None (c).
 
 **Why these 23 are trace-only.** Each changes the world through code a snapshot cannot hold: the quest journal
 (`apply_topic_effects` and its callers), the dialogue table parser and the savegame, the pool's blocks, the interface
@@ -190,11 +196,23 @@ and `goal_find`, which write nothing outside the snapshot (Inferred from their n
   forbids folding `0 * x`, so both compilers keep the same operations.
 - The species constants of the line kinds are Joseph 0, Jekhar 1, Flece 2, Rosalind 3 (characterinfo.h), not the
   order of the CLINE_* kinds.
-- RESULTS-TRAPS
+- The difftest's own trap: the mutant of open_dialogue's `state = 1` was not caught (select_topic always overwrites
+  the state); the busy bit is the mutant now.
+- `is_idle` is hot (about 575,000 calls in the 4,800-frame walk of the survey): its check-mode snapshot is the
+  controller's state alone; the other compared functions snapshot only the parts they can write (S_DB, S_POOL,
+  S_ACTIVE, S_BOX in the glue).
 
 ## Check results
 
-RESULTS-CHECKS
+All Observed 2026-12-15 on this branch:
+- `cargo test --release`: 134 passed (4 of them this module's).
+- Difftest `node tools/rust-conversation-difftest.mjs`: 100,000 cases (1,877 to 2,066 per function), 0 differences;
+  `--mutate all`: 51 of 51 caught (26 to 3,000 differences in 3,000 calls of the function).
+- Links: `--config experimental --compiler clang --arch x64` with `--rust`, with `--rust-check`, and plain; and
+  `--config fixed` (VC6): unresolved 0, multiply defined 0 each; the three x64 exes wrote their `.addr`.
+- `VC6_STRICT=1 node tools/vc6-sweep.mjs --only conversation --check src/decomp/vc6-matches.txt`: 49 matched, 0 lost
+  (after the fix commit and again after the windows).
+- Not run (the porter does not run the game): check mode in the game, the scenario.
 
 ## What the lead must run
 
