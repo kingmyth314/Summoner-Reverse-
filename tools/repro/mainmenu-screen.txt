@@ -11,6 +11,7 @@
 # 900 frames = 15 s.
 #ini Debug ScreenTrace=1
 #ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=900
 atframe 120
 calli 401020 1
 atframe 200
@@ -48,9 +49,9 @@ postkey M
 atframe 660
 capture mainmenu-e
 atframe 680
-move 620 445
+move 640 445
 atframe 700
-click 620 445
+click 640 445
 atframe 780
 capture mainmenu-f
 atframe 800
