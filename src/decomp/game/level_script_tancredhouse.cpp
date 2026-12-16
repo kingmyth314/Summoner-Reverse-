@@ -23,6 +23,15 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
+#ifdef RUST_LS_LENELE
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
+// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
+// Not original code.
+#include "engine/rust/ls_lenele_rust.h"
+#define ls_tancredhouse_init cpp_ls_tancredhouse_init
+#define ls_tancredhouse_action cpp_ls_tancredhouse_action
+#define ls_test_use cpp_ls_test_use
+#endif // RUST_LS_LENELE
 
 // 0x4f2830  Confidence: exact (VC6 byte match; the two game_stage_set calls are one call with the stage pushed
 // per branch;

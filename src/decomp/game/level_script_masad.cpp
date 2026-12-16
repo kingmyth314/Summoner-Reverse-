@@ -26,6 +26,25 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
+#ifdef RUST_LS_LENELE
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
+// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
+// Not original code.
+#include "engine/rust/ls_lenele_rust.h"
+#define ls_masad_reset_fire cpp_ls_masad_reset_fire
+#define ls_masad_init cpp_ls_masad_init
+#define ls_masad_frame cpp_ls_masad_frame
+#define lsf_masad_flag_gathering cpp_lsf_masad_flag_gathering
+#define lsf_masad_talked_to_nath cpp_lsf_masad_talked_to_nath
+#define lsf_masad_intro cpp_lsf_masad_intro
+#define ls_masad_game_pre_intro_cs_end cpp_ls_masad_game_pre_intro_cs_end
+#define ls_masad_game_intro_cs_end cpp_ls_masad_game_intro_cs_end
+#define lsf_masad_barb cpp_lsf_masad_barb
+#define ls_masad_leave cpp_ls_masad_leave
+#define ls_masad_use cpp_ls_masad_use
+#define ls_masad_leaving_cs_end cpp_ls_masad_leaving_cs_end
+#define ls_masad_action cpp_ls_masad_action
+#endif // RUST_LS_LENELE
 
 void ls_masad_reset_fire();
 void lsf_masad_flag_gathering();
