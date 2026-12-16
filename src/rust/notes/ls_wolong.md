@@ -14,7 +14,7 @@ are static initialisers and an empty atexit handler. Results (Observed unless ta
   cutscenes, change triggers, damage characters and change the party. None of that can run twice.
 - **Out of the game,** the trace test (`tools/rust-ls_wolong-difftest.mjs`) compares C++ and Rust on logging mocks:
   - **0 differences in 100,000 cases** (1.04 million logged world calls), and every one of the 63 Rust functions ran;
-  - the negative control (`--naive`) gave differences;
+  - the negative control (`--naive`) gave 34 differences in 20,000 cases;
   - per-function mutants: see "Check results".
 - **Not run in the game** (the brief forbids it). The scenario writer's nine scenarios for these levels are in the
   queue (see "Coverage").
@@ -169,7 +169,8 @@ the game or at exit (brief: constructors stay C++).
 |---|---|
 | `cargo test --release` (src/rust/pathfinding, all modules) | 155 passed, 1 of them new (`within_rounds_the_sum`) |
 | `node tools/rust-ls_wolong-difftest.mjs --cases 100000` | **0 differences**, 1,041,771 world calls logged; about 9,000 frames and 3,000 of each other hook per level; 1,115-1,217 calls of each cutscene end; every Rust function ran; 720 scale losses and 4,517 trap firings |
-| the same with `--naive` (the double compare without rounding), 20,000 cases | see below |
+| the same, seeds 2 and 3 (100,000 cases each) | **0 differences** each (1,040,964 and 1,027,626 logged calls) |
+| the same with `--naive` (the double compare without rounding), 20,000 cases | **34 differences**, all in caverns frames (the trap firing on a character whose double sum is just below r*r) |
 | `--mutate all` (64 mutants: one per function, plus one in the inline jt_lose_item), 20,000 cases each | see below |
 
 **The trace test** (`src/rust/pathfinding/src/ls_wolong/tracetest.cpp`):

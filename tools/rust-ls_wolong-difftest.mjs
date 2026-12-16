@@ -180,7 +180,7 @@ if (!list.length) { console.error(`no mutant ${mutateArg}; names: ${MUTANTS.map(
 let missed = 0;
 for (const m of list) {
   const unit = UNITS[m[1]];
-  const text = readFileSync(unit, "latin1");
+  const text = readFileSync(unit, "latin1").replace(/\r\n/g, "\n");   // some units are CRLF in the checkout
   const mutated = join(out, "mutant_" + unit.replace(/^.*[\\/]/, ""));
   writeFileSync(mutated, mutate(text, m), "latin1");
   const obj = compile(mutated, join(out, "mutant.o"));
