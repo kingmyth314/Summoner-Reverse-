@@ -7,7 +7,10 @@ selection and helpers, the quests and the door commands) is in Rust as `src/rust
 (constructors, EH frames, the static initialisers' pairs are counted separately, below). The pre-port check found no
 behavioural error in the C++, so there is no C++ fix commit. Check mode compares 73 functions; 40 are trace-only.
 
-RESULTS: see "Check results" (filled in at the end of the round).
+Results (Observed, 2026-12-16): `--rust` and `--rust-check` link with unresolved 0; the strict sweep of the unit shows 0
+lost; the difftest found 0 differences in 300,000 cases over 76 functions and caught 76 of 76 mutants; the new
+scenario `ls_core-save-load` repeats on plain and reaches 83 of the unit's 127 functions. Nothing was run in the game
+by this agent (the brief); check mode in the game and plain against `--rust` are the lead's runs.
 
 ## Times (Observed, from `date`)
 
@@ -16,7 +19,13 @@ RESULTS: see "Check results" (filled in at the end of the round).
 | Start (brief read) | 06:44 |
 | End of the pre-port check (15 non-matching functions read against the disassembly) | about 07:00 |
 | Rust written; first `cargo build` clean | 07:07 |
-| First link build (`--rust`, through the lock) | queued 07:13; failed on one shim's argument type; rebuilt (see below) |
+| First link build (`--rust`, through the lock) | queued 07:13; failed on one shim's argument type (`game_change_level`'s `void *`) |
+| `--rust` links (unresolved 0, multiply defined 0, `.addr` written) | 07:35 |
+| `--rust-check`, `--config fixed` (VC6), plain x64: unresolved 0, multiply defined 0; strict sweep of the unit 0 lost | 07:50 to 08:05 |
+| The scenario `ls_core-save-load` run by the game agent (repeats; 83 of the unit's 127 functions reached) | 07:47 |
+| Difftest: the fake world's own faults found and fixed (below); final runs | 07:35 to about 08:35 |
+
+Most of the wall time after 07:15 was the build lock's queue (6 to 13 minutes per job, Observed in the lock log).
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -74,9 +83,12 @@ branch structure, offsets, call targets and argument order, and the x87 order wh
    0x80. Only a hand-made save could have such a name.
 6. `get_bit` / `set_bit` bound the index with `num_bits * 8` (eight times the bits the block has, NOTES); kept, the
    same addresses are read and written on both sides.
-7. `get_quest_bit` / `set_quest_bit` / `quest_journal_set_entry`: a negative quest gives a negative byte index and a
-   negative shift (`cl & 31` on x86). Kept: the Rust indexes the same byte and shifts with `wrapping_shl` (the same
-   masking).
+7. `get_quest_bit` / `set_quest_bit`: a negative quest gives a negative byte index and a negative shift, undefined in
+   C++. The original's `shl` masks the count with 31; the Rust does the same (`wrapping_shl`). **The 64-bit C++ does
+   not:** the difftest found clang's code giving other bits for a negative quest (Observed, seeds 2 and 3, 3 of
+   200,000 cases, 2026-12-16). No caller passes one (quest_journal_set_entry and quest_get_current_step bound the
+   index at 0, the journal loops from 0; Inferred from the callers), so the difftest no longer draws negative quests
+   for these two. Not settled in the C++ (it would be a behaviour change of an unreachable path).
 
 ## Step 4 (dual calls against the original): request to the lead
 
@@ -171,7 +183,29 @@ are data definitions, not ported. They call the ported functions by their public
 
 ## Coverage classes
 
-COVERAGE: filled in at the end of the round.
+Evidence (Observed, 2026-12-16): the game agent's reach survey (`R6\reach.md`, preliminary 07:24, the C++ coverage
+build) and the result of `ls_core-save-load` (`scen-queue\ls_core-save-load.result`, 07:47: two plain runs identical,
+5,400 frames, 54 script event lines; 83 of the unit's 127 functions called beyond its load-and-exit baseline, among them
+every writer, every reader, the layout, the console commands and set_pending_load); the difftest (below).
+
+- **(a) reached by a repeatable scenario** (the lead's plain against `--rust` run decides the class; until then
+  "reached"): every function the survey lists as reached (92 of 127 in the survey's count, which includes the 11
+  left in C++), the load path (read_header ... read_automap_labels, load_pending, set_pending_load, init_buffer,
+  read_party_state, read_character, read_groups: called on every save load) and, through `ls_core-save-load`, the
+  writers (write_header, report_sizes, write_items, write_inventory, write_living, write_party_state,
+  write_character, write_groups, write_camera, write_item_objects, write_thumbnail), cmd_Preparse_scripts,
+  cmd_gamestage, game_stage_set, cmd_savegame, savegame_location_allowed, cmd_loadgame.
+- **(b) covered by the difftest with a caught mutant:** 76 functions (the difftest's list in
+  `tools/rust-ls_core-difftest.mjs`), among them the ones no scenario reaches: the four automap label functions,
+  get_bit, get_float / set_float, hot_button_clear / hot_button_set, level_item_remove, level_format_display_name,
+  level_table_display_name, level_table_find_id, level_script_use. Each has a mutant (76 mutants; results below).
+- **(c) unverified:** cmd_door_open, cmd_door_close, cmd_door_toggle (console only; no scenario uses them, and an
+  unknown door name crashes both sides). No other.
+
+The functions in (a) that the difftest does not run (the ones walking characters, objects, containers, doors, the
+camera: write_party_state, write_character, write_groups, write_living, write_camera, write_item_objects, the readers
+from read_items on, load_pending, level_add_navpoint, script_object_suspend / resume_index) have no mutant: a mutant
+needs a fake world of characters and objects that this difftest does not build (stated as the brief asks).
 
 ## Traps found (Observed)
 
@@ -185,7 +219,25 @@ COVERAGE: filled in at the end of the round.
 
 ## Check results
 
-CHECKS: filled in at the end of the round.
+All Observed, 2026-12-16, in this worktree:
+
+| Run | Result |
+|---|---|
+| `cargo test --release` (src/rust/pathfinding) | 154 passed (ls_core adds none: the module needs the C++ globals, so the host tests leave it out) |
+| `--rust`, `--rust-check` (experimental clang x64) | unresolved 0, multiply defined 0, `.addr` written |
+| plain x64, `--config fixed` (VC6) | unresolved 0, multiply defined 0 |
+| `VC6_STRICT=1 vc6-sweep --only game/level_scripts\.cpp --check` | 109 match, 15 differ (as before), **0 lost** |
+| `node tools/rust-ls_core-difftest.mjs`, seeds 1, 2, 3, 100,000 cases each | **0 differences** in 300,000 cases (76 functions, about 1,300 calls each per seed) |
+| `--mutate all` (76 mutants, 3,000 cases of the mutated function each) | **76 of 76 caught** (has_conversation_data's first mutant, `v == 1`, was equivalent on a world that only writes 0 and 1; replaced by `v == 0`, caught: 1,448 differences) |
+| `ls_core-save-load` on plain (game agent) | two runs identical over 5,400 frames, 54 script event lines; plain against `--rust`: the lead's run |
+
+What the difftest found was its own world, not the port (Observed): an `_m1` slot shares the next block's pointer (its
+counts led the C++ past the buffer); the slots after the first unnamed one keep the previous layout's pointers (the
+first fill wrote through them into other levels' blocks); `dialogue_action`'s PTR32 names need an exe below 4 GB
+(linked at 0x10000000 without ASLR); a negative index into the fake records; a level index outside the table for
+`level_script_find_index` and `level_format_display_name`, and an item type outside the table for the actions, which
+the game never passes. And one real difference of the 64-bit C++, not of the port: a negative quest in
+get_quest_bit / set_quest_bit (pre-port check, item 7). Every crash was on the C++ side first.
 
 ## What the lead must run
 
@@ -201,3 +253,19 @@ CHECKS: filled in at the end of the round.
 - Not run in the game (the brief). Every claim about the game here is Inferred.
 - The trace-only functions that touch characters, objects, containers, doors and the camera are compared only by the
   scenarios' traces and the save-byte pilot, not by the difftest (its world has no characters).
+
+## Code lines (non-blank, not a `//` comment; Observed)
+
+| Item | Code lines |
+|---|---|
+| The C++ unit before the round | 3,132 |
+| The rename windows and the door settle added to the unit | about 850, all under `RUST_LS_CORE` (or `SETTLE_UNINIT`) |
+| `ls_core.rs` | 3,348 |
+| Glue `modern/rust_ls_core.cpp` | 1,118 |
+| `engine/rust/ls_core_rust.h` | 175 |
+| The difftest (`difftest.cpp`, `tools/rust-ls_core-difftest.mjs`) | 895 |
+
+## Shared changes requested (not made: not this porter's files)
+
+- A docs/tools.md row for `tools/rust-ls_core-difftest.mjs` (new tools go there).
+- The settle site of the door commands (pre-port check, item 1) for the list of `SETTLE_UNINIT` sites.

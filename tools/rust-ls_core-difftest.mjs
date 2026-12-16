@@ -15,7 +15,8 @@
 // (src/rust/pathfinding/src/ls_core/difftest_root.rs); the unit with RUST_LS_CORE (its bodies become cpp_<name>);
 // the glue modern/rust_ls_core.cpp compiled with RUST_LS_CORE_CPPONLY, so its public names call the C++ bodies and
 // its shims serve the Rust; vsdk's CRC-32 unit; game functions and data nothing here defines generated as stubs
-// (named by a first link). Needs CLANG_DIR (llvm-mingw) and rustc with the x86_64-pc-windows-gnullvm target. Output:
+// (named by a first link). The exe is linked at 0x10000000 without ASLR, because dialogue_action's pointers are
+// PTR32 (4 bytes), as the game's are (it is linked below 2 GB). Needs CLANG_DIR (llvm-mingw) and rustc with the x86_64-pc-windows-gnullvm target. Output:
 // build/ls_core-difftest. Exit code: the test's (0 = no difference).
 import { mkdirSync, existsSync, writeFileSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -41,7 +42,7 @@ const MUTANTS = [
   ["savegame::set_visit_count", "visit_counts[level] = count;", "visit_counts[level] = count + 1;", "set_visit_count"],
   ["savegame::inc_visit_count", "get_visit_count(level) + 1", "get_visit_count(level) + 2", "inc_visit_count"],
   ["savegame::get_flag", "(1 << (index & 7))) != 0", "(2 << (index & 7))) != 0", "get_flag"],
-  ["savegame::set_flag", "quest_evaluate(hash);", ";", "set_flag"],
+  ["savegame::set_flag", "levels[level].data[byte] |= mask;", "levels[level].data[byte] ^= mask;", "set_flag"],
   ["savegame::get_bit", "if ((unsigned int)index >= levels[level].num_bits << 3)", "if ((unsigned int)index >= levels[level].num_bits << 2)", "get_bit"],
   ["savegame::set_bit", "levels[level].data[byte] |= mask;", "levels[level].data[byte] ^= mask;", "set_bit"],
   ["savegame::get_int", "data_offset(level, 2, index) >> 3", "data_offset(level, 3, index) >> 3", "get_int"],
@@ -50,9 +51,9 @@ const MUTANTS = [
   ["savegame::set_float", "float v = value;", "float v = -value;", "set_float"],
   ["savegame::find_flag_level", "index = data_offset(level, 0, index);", "index = data_offset(level, 0, index + 1);", "find_flag_level"],
   ["savegame::init_conversation_slot", "*(int *)data = 1;", "*(int *)data = 2;", "init_conversation_slot"],
-  ["savegame::has_conversation_data", "return v != 0;", "return v == 1;", "has_conversation_data"],
+  ["savegame::has_conversation_data", "return v != 0;", "return v == 0;", "has_conversation_data"],
   ["savegame::get_speaker_bit", "int bit = i + kind;", "int bit = i + kind + 1;", "get_speaker_bit"],
-  ["savegame::set_speaker_bit", "if (!propagate)", "if (propagate)", "set_speaker_bit"],
+  ["savegame::set_speaker_bit", "data[byte] |= mask;", "data[byte] ^= mask;", "set_speaker_bit"],
   ["savegame::get_topic_bit", "i = kind + (j + first) * 4;", "i = kind + (j + first) * 3;", "get_topic_bit"],
   ["savegame::set_topic_bit", "data[byte] &= ~mask;", "data[byte] = 0;", "set_topic_bit"],
   ["savegame::get_quest_bit", "(1 << (quest % 8))", "(1 << (quest % 7))", "get_quest_bit"],
@@ -65,7 +66,7 @@ const MUTANTS = [
   ["savegame::two_stage_get", "*locked = (v >> 1) & 1;", "*locked = v & 1;", "two_stage_get"],
   ["savegame::automap_label_add", "*(int *)map_labels.data = count + 1;", "*(int *)map_labels.data = count + 2;", "automap_label_add"],
   ["savegame::automap_label_remove", "rxz[1] == label->z", "rxz[1] != label->z", "automap_label_remove"],
-  ["savegame::automap_labels_reset_level", "count--;", "count -= 0;", "automap_labels_reset_level"],
+  ["savegame::automap_labels_reset_level", "*(int *)map_labels.data = count;", "*(int *)map_labels.data = count + 1;", "automap_labels_reset_level"],
   ["savegame::automap_label_count", "return *(int *)map_labels.data;", "return *(int *)map_labels.data + 1;", "automap_label_count"],
   ["savegame::hot_buttons_clear_member", "if (member >= 0 && member < 5)", "if (member >= 1 && member < 5)", "hot_buttons_clear_member"],
   ["savegame::hot_button_clear", "slot >= 0 && slot < 6", "slot >= 0 && slot < 5", "hot_button_clear"],
@@ -110,7 +111,7 @@ const MUTANTS = [
   ["level_table_display_name", "if (level < 0 || level >= 26)", "if (level < 0 || level >= 25)", "level_table_display_name"],
   ["level_ambient_pause_all", "sound_emitter_pause(level_ambients[i].emitter);", "sound_emitter_unpause(level_ambients[i].emitter);", "level_ambient_pause_all"],
   ["level_ambient_unpause_all", "for (i = 0; i < level_ambient_count; i++)", "for (i = 1; i < level_ambient_count; i++)", "level_ambient_unpause_all"],
-  ["savegame_refresh_object_flags", "for (o = obj_active_list.next; o != &obj_active_list; o = o->next) {", "for (o = obj_active_list.next; o != &obj_active_list; o = o->next) { party_set_level(-7);", "savegame_refresh_object_flags"],
+  ["savegame_refresh_object_flags", "    level_item_rec *li;\n", "    level_item_rec *li;\n    party_set_level(-7);\n", "savegame_refresh_object_flags"],
   ["savegame_refresh_character_flags", "    Character *c;\n    int so;\n", "    Character *c;\n    int so;\n    party_set_level(-8);\n", "savegame_refresh_character_flags"],
 ];
 
@@ -151,7 +152,7 @@ const unitObj = compile(UNIT, join(out, "unit.o"));
 function build(obj, tag) {
   const exe = join(out, `ls_core-difftest${tag}.exe`);
   const all = [obj, glueObj, crcObj, testObj];
-  const link = (extra) => spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...all, ...extra, lib], { encoding: "latin1" });
+  const link = (extra) => spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-Wl,--image-base=0x10000000", "-Wl,--disable-dynamicbase", "-Wl,--disable-high-entropy-va", "-o", exe, ...all, ...extra, lib], { encoding: "latin1" });
   const l0 = link(["-Wl,--no-demangle", "-Wl,--error-limit=0"]);
   const stubs = [...new Set([...((l0.stdout || "") + (l0.stderr || "")).matchAll(/undefined symbol: (\S+)/g)].map((m) => m[1]))].sort();
   const fns = stubs.filter((s) => s.startsWith("_Z")), data = stubs.filter((s) => !s.startsWith("_Z"));

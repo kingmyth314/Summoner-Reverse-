@@ -251,6 +251,13 @@ static void random_world()
             in->num_speakers = rnd_in(5);
             in->num_topics = rnd_in(9);
             in->level_cap = 100;
+            // An "_m1" slot has no block: its pointer is the next block's, which init_conversation_slot and the topic
+            // search would read with this slot's counts (past the buffer when they differ). The fake world gives such
+            // slots no speakers, so neither side follows foreign counts.
+            if (in->name && strstr(in->name, "_m1")) {
+                in->num_speakers = 0;
+                in->num_topics = 0;
+            }
         }
     }
     // quests
@@ -294,6 +301,9 @@ static void random_world()
         for (int j = 0; j < SAVEGAME_NUM_SLOTS; j++) {
             savegame_section *c = &s->conversations[l][j];
             conversation_save_info *in = CONVERSATION_SAVE_INFO(l, j);
+            // (the slots after the first unnamed one keep the previous layout's pointers: never written)
+            if (!in->name)
+                break;
             if (c->size < 4)
                 continue;
             ubyte *d = c->data;
@@ -534,23 +544,23 @@ static long long run(int f, bool rs, const args_t &a)
     case 23: return rs ? rs_ls_core_level_item_remove(SG_, a.name) : s->level_item_remove(a.name);
     case 24: return rs ? rs_ls_core_level_item_has(SG_, a.name) : s->level_item_has(a.name);
     case 25: {
-        lobj *o = &lobjs_fake[a.index % 5];
+        lobj *o = &lobjs_fake[(unsigned)a.index % 5];
         if (rs) rs_ls_core_two_stage_set(SG_, a.b1, a.b2, o); else s->two_stage_set(a.b1, a.b2, o);
         return 0;
     }
     case 26: {
-        lobj *o = &lobjs_fake[a.index % 5];
+        lobj *o = &lobjs_fake[(unsigned)a.index % 5];
         bool *op = (bool *)&strbuf[0][0], *lk = (bool *)&strbuf[0][1];
         if (rs) rs_ls_core_two_stage_get(SG_, op, lk, o); else s->two_stage_get(op, lk, o);
         return 0;
     }
     case 27:
-        if (rs) rs_ls_core_automap_label_add(SG_, a.level, a.slot, &labels_fake[a.index % 4]);
-        else s->automap_label_add(a.level, a.slot, &labels_fake[a.index % 4]);
+        if (rs) rs_ls_core_automap_label_add(SG_, a.level, a.slot, &labels_fake[(unsigned)a.index % 4]);
+        else s->automap_label_add(a.level, a.slot, &labels_fake[(unsigned)a.index % 4]);
         return 0;
     case 28:
-        if (rs) rs_ls_core_automap_label_remove(SG_, a.level, a.slot, &labels_fake[a.index % 4]);
-        else s->automap_label_remove(a.level, a.slot, &labels_fake[a.index % 4]);
+        if (rs) rs_ls_core_automap_label_remove(SG_, a.level, a.slot, &labels_fake[(unsigned)a.index % 4]);
+        else s->automap_label_remove(a.level, a.slot, &labels_fake[(unsigned)a.index % 4]);
         return 0;
     case 29: if (rs) rs_ls_core_automap_labels_reset_level(SG_, a.level, a.slot); else s->automap_labels_reset_level(a.level, a.slot); return 0;
     case 30: return rs ? rs_ls_core_automap_label_count(SG_) : s->automap_label_count();
@@ -681,6 +691,10 @@ int main(int argc, char **argv)
         a.value = rnd_in(4) ? rnd_in(24) - 1 : (int)rnd();
         a.member = rnd_in(8) - 1;
         a.q = rnd_in(10) ? rnd_in(12) : rnd_in(240) - 20;
+        // A negative quest reaches get / set_quest_bit only through no caller (all bound it at 0): its negative shift
+        // is undefined in C++ (clang folds it differently from x86's masking), so those two get 0..239 only.
+        if ((f == 19 || f == 20) && a.q < 0)
+            a.q = -a.q;
         a.b1 = rnd() & 1;
         a.b2 = rnd() & 1;
         a.f = (float)(int)rnd() / 1000.0f;
@@ -708,6 +722,8 @@ int main(int argc, char **argv)
         // counts the topic search would follow past the buffer).
         if (f == 70 && (a.level < -1 || a.level >= NUM_LEVEL_SCRIPTS))
             a.level = -1;
+        if (f == 68 && (a.level < 0 || a.level >= NUM_LEVEL_SCRIPTS))
+            a.level = rnd_in(NUM_LEVEL_SCRIPTS);
         if (f == 59 && (action_fake.kind == 4 || action_fake.kind == 5 || action_fake.kind == 7 || action_fake.kind == 9))
             action_fake.value = num_item_types ? rnd_in(num_item_types) : 0;
         if ((f == 17 || f == 18) && a.level >= 0 && a.level < NUM_LEVEL_SCRIPTS && a.slot >= 0 && a.slot < SAVEGAME_NUM_SLOTS &&
@@ -720,7 +736,19 @@ int main(int argc, char **argv)
         ans_state = aseed;
         log_len = 0;
         static const bool trace_ = getenv("LSC_TRACE") != NULL;
-        if (trace_) fprintf(stderr, "case %ld f %d cpp\n", n, f);
+        if (trace_) {
+            fprintf(stderr, "case %ld f %d cpp: level %d slot %d kind %d", n, f, a.level, a.slot, a.kind);
+            if (a.level >= 0 && a.level < NUM_LEVEL_SCRIPTS && a.slot >= 0 && a.slot < SAVEGAME_NUM_SLOTS) {
+                conversation_save_info *in = CONVERSATION_SAVE_INFO(a.level, a.slot);
+                savegame_section *c = &savegame_state.conversations[a.level][a.slot];
+                fprintf(stderr, " name %s ns %d nt %d size %d data %p first %d", in->name ? in->name : "-", in->num_speakers,
+                        in->num_topics, c->size, (void *)c->data, c->data ? *(int *)c->data : 0);
+                if (c->data && in->name)
+                    for (int i = 0; i < in->num_speakers; i++)
+                        fprintf(stderr, " c%d=%d", i, ((int *)(c->data + 4 + in->num_speakers * 4))[i]);
+            }
+            fprintf(stderr, "\n");
+        }
         long long rc = run(f, false, a);
         if (trace_) fprintf(stderr, "case %ld f %d rs\n", n, f);
         size_t lc = log_len;
