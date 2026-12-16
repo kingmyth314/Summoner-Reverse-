@@ -1,0 +1,44 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), game agent, round 5, 2026-12-15: a conversation
+# as a player has it, for conversation.cpp and conversationctl.cpp. `talkto Merden` (as a click on him: the party walks
+# up, the dialogue opens in topic mode, screen 13), then five clicks on the first offered topic, each 300 frames apart
+# (Who are you? / Bacites? / Cleaners? / Dangerous? / the next), then "Farewell" (the second topic line), and the
+# conversation is paged with `dlg` until mode 0. Clicks are capture pixels of the 2560x1440 test window: a topic at
+# box x + 165, y - 15 (dlg's coordinates, docs/tools.md), with a `move` first. Planned in two runs, 2026-12-15.
+# A second talk to him after the first is closed opens the conversation again. 3,600 frames = 60 s.
+atframe 120
+talkto Merden
+atframe 600
+move 245 214
+atframe 610
+click 245 214
+atframe 900
+move 245 214
+atframe 910
+click 245 214
+atframe 1200
+move 245 214
+atframe 1210
+click 245 214
+atframe 1500
+move 245 214
+atframe 1510
+click 245 214
+atframe 1800
+dlg
+move 245 214
+atframe 1810
+click 245 214
+atframe 2100
+dlg
+move 245 238
+atframe 2110
+click 245 238
+atframe 2400
+dlg
+atframe 2700
+dlg
+atframe 2800
+talkto Merden
+atframe 3300
+dlg
+atframe 3600
