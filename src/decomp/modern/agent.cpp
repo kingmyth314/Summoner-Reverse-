@@ -941,7 +941,12 @@ static void run_line(char *line)
         bool kill = !_stricmp(c, "npckill");
         r->frac = kill ? -1.0f : (float)atof(argv[1]);
         join_words(r->name, sizeof r->name, argv, kill ? 1 : 2, argc);
-        out("%s %s: %s", c, r->name, run_sync(npc_body, r) ? "requested" : "no window");
+        // The line names a copy (2026-12-16, round 6 pre-port check): the game thread frees r in npc_body, before
+        // run_sync returns, so the name read from r afterwards was freed memory.
+        char name[sizeof r->name];
+        memcpy(name, r->name, sizeof name);
+        bool ok = run_sync(npc_body, r);
+        out("%s %s: %s", c, name, ok ? "requested" : "no window");
     } else if (!_stricmp(c, "exitto") && argc >= 3) {
         lstrcpynA(level_name, argv[1], sizeof level_name);
         lstrcpynA(level_script, argv[2], sizeof level_script);
