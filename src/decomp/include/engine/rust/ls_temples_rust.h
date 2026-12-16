@@ -20,7 +20,7 @@
 #ifndef ENGINE_RUST_LS_TEMPLES_RUST_H
 #define ENGINE_RUST_LS_TEMPLES_RUST_H
 
-struct Character;
+class Character;
 struct dialogue_action;
 
 // The public name sneak_frame calls (defined in modern/rust_ls_temples.cpp).

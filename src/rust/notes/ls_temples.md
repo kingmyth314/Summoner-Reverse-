@@ -150,6 +150,8 @@ scenarios below. Class (c): none.
 
 | Run | Result |
 |---|---|
+| Builds through the lock, 2026-12-16 07:16-07:56: x64 `--rust`, x64 `--rust-check`, x64 plain, `--config fixed` (VC6) | all `unresolved 0; multiply defined 0`; one new clang warning (`struct Character` vs `class`) in the header, fixed after the builds (checked with `-fsyntax-only -Wall`) |
+| `VC6_STRICT=1 vc6-sweep.mjs --only` the four units | 43 match, **0 lost** |
 | `cargo test --release` (src/rust/pathfinding) | 155 passed (1 new: `ls_temples::maths::tests::roll_is_double`) |
 | `node tools/rust-ls_temples-difftest.mjs --cases 100000` (seed 1), and the exe with 200,000 cases on seeds 2 and 3 | **0 differences** in 500,000 cases; 0 Rust functions not called; check wrappers on the way 0 differences |
 | the same with `--naive` (revive roll in f32), 20,000 cases | **67 differences** (all in ti2_frame: `resurrect` in C++, none in Rust) |
@@ -205,9 +207,22 @@ harness paths: `callstr` on the use hooks, `navgoto`, `npcgoto`, `npchp`, `npcki
 The scenario writer's `writer-ls-lpalaceint-sneak`, `writer-ls-lpalaceint-v2` and `writer-ls-templeint-myth` (Urath
 stories: ls_templeint_action through a conversation, urathmyth_cs_end) cover the same levels by other paths.
 
+**The game agent's results (Observed in `scen-queue\*.result`, 07:17-07:23):** the three palace and temple-tiger
+scenarios RAN; two plain runs identical and the coverage build identical to plain, every frame (7,200 / 9,000 /
+12,000). Reach on the plain coverage build, functions called more often than in the load-and-exit baselines (init
+hooks are in the baselines; clang inlines static helpers such as the sneak frame into their callers, so the counts
+undercount):
+- palace-sneak: `ls_lpalaceint_frame`, `ls_lpalaceint_use` (38 script event lines);
+- palace02: `ls_lpalaceint02_frame`, `_use`, then `ls_lpalaceint_init` / `_frame` after the level change (11 lines);
+  SG-Intro's end is not listed (Unknown whether the cutscene started);
+- temple-tiger: `ls_templeint_frame`, `ls_templeint_tiger_intro_cs_end`, `ls_templeint_use` (12 lines); the dismount
+  and escape were not reached (Unknown why: npchp / npckill on the mounted rider).
+The two templeint2 endings had no result yet at the time of this note. Those scenarios also have to be run on
+`--rust` by the lead to put these functions in class (a).
+
 ## Open risks
 
 - **Not run in the game** (the brief). Every claim about the game above is Inferred.
-- The scenarios are unrun: cutscene lengths are guesses, and the palace's first frame may open Joseph's conversation
-  (which a scenario cannot page without clicks), stalling the sneak frame (`conversation_active.is_idle()` false).
+- The scenarios reach only part of the units (above): the sneak capture sequence, the tiger's later cutscenes and
+  the palace's act-2 paths have no scenario evidence yet; they rest on the trace test.
 - Shared changes requested: a docs/tools.md row for `tools/rust-ls_temples-difftest.mjs` (docs/* is the lead's).
