@@ -14,7 +14,8 @@ on it is **Inferred** unless tagged otherwise. In short:
   the files. Building those checks is the first workstream, before porting those areas;
 - the recommendation is to keep the C++ decompilation for good: it is the byte-matched reference and builds the
   shipped, fixed and 32-bit exes. A finished port then means two trees, the C++ reference and a Rust game (an owner
-  decision, in the table at the end);
+  decision, in the table at the end). *Withdrawn 2026-12-15:* the owner wants one code base, all in Rust; see
+  [One code base](#one-code-base-owner-2026-12-15) below;
 - the order is: port behind the C ABI with the C++ beside it (as now), make the Rust build the player build, retire
   each module's C++ from that build once it passes a stated bar, then clean up the Rust;
 - the remaining porting is about seven to eight more rounds of round 3's size, plus the check-building and the switch. No date.
@@ -99,7 +100,8 @@ Each check is accepted only if it catches a deliberate fault, as the difftests' 
 
 ## Risks (Inferred)
 
-- **Two trees for good.** After phase 3, a decompilation fix or a `FIXED_BUILD` fix must be made in C++ and in Rust.
+- **Two trees for good.** (*Superseded 2026-12-15* by the owner's one-code-base goal: after the freeze, fixes go to
+  Rust only.) After phase 3, a decompilation fix or a `FIXED_BUILD` fix must be made in C++ and in Rust.
   The 308 compiled functions that still do not byte-match are where decompilation errors still hide. Round 3's
   D27201-D27203 were found exactly there, by reading against the original.
 - **Memory layout.** Three trace differences are unexplained (round 4 plan, "What round 3 taught"). Every move of
@@ -125,14 +127,44 @@ harder to drive with scenarios. The pace is set by the owner's go for each round
 | Decision | Recommended |
 |---|---|
 | Faithful port or a new engine? | faithful: verified against the original's behaviour, as every round so far |
-| Keep the C++ decompilation? | yes, for good: it is the byte-matched reference and builds the shipped, fixed and 32-bit exes; so two trees after phase 3 |
+| Keep the C++ decompilation? | *withdrawn 2026-12-15, see [One code base](#one-code-base-owner-2026-12-15):* yes, for good: it is the byte-matched reference and builds the shipped, fixed and 32-bit exes; so two trees after phase 3 |
 | Port the script editor? | no: drop it from the Rust build (it is a development tool; the owner may want it kept) |
 | Port the renderer back ends? | OpenGL yes while it is the default and the reference (or make Vulkan the default first); Direct3D and Glide no |
 | Multiplayer | last, as already decided; possibly never in Rust |
 | When the Rust build becomes the player build | when gameplay and engine are in and pass the soak and the test saves |
 | When to retire a module's C++ from the Rust build | at the bar in phase 3, one module at a time |
-| The modern host and Vulkan renderer in Rust? | not part of this plan; decide after phase 4 |
+| The modern host and Vulkan renderer in Rust? | not part of this plan; decide after phase 4 (*2026-12-15:* now proposed for the end, see below) |
 | How to treat fixes made twice after phase 3 | each fix lands in both trees in the same commit, checked by `--rust-check` while the C++ is still linked |
+
+## One code base (owner, 2026-12-15)
+
+The owner wants the whole game in Rust, so that there is one code base to maintain and debug, not two. Run past the
+advisor the same day. Its view, which replaces the "keep the C++ for good" recommendation above (**Inferred** unless
+tagged):
+- **End state:** Rust is the only code that is built, shipped and fixed. The C++ decompilation is frozen as read-only
+  evidence: still byte-matched (the Rust never can be) and buildable, but no longer a player build or a place for fixes.
+  A tree nobody edits is not a second code base. Whether it stays in place, moves to an archive folder or tag, or is
+  deleted is the owner's choice; the advisor recommends keeping it, as the project's proof.
+- **The C++ goes last.** It is the oracle of every check: check mode, the plain-against-Rust traces, the dual calls.
+  The chain is Sum.exe, VC6 C++, clang C++, Rust; without the C++ nothing ties the Rust to the original. So phase 1
+  (rounds 5 on) and phase 2 do not change; phases 3 to 5 change: phase 3 retires each module's C++ from every built
+  product, and once all have gone the C++ is frozen. After that, fixes and features go to Rust only, and the C++ is
+  touched only when it is shown wrong against Sum.exe.
+- **What is not ported is removed from the game.** Each needs the owner's decision, made knowingly: the Direct3D and
+  Glide back ends; OpenGL (today the default renderer, Vulkan's fallback and the reference it is compared with); the
+  script editor; multiplayer; and the original-behaviour and fixed-only configurations. Observed (grep of
+  `src/rust`, 2026-12-15): the Rust carries only the experimental 64-bit build's forms, with the `FIXED_BUILD`
+  branches built in, so the shipped and fixed variants would need switches in the Rust to survive.
+- **The scope of "fully":** the modern host and the Vulkan renderer (about 33,500 lines in `src/decomp/modern` with
+  the Rust glue, Observed by line count 2026-12-15; the 23,500 above was an older count) should move too, or debugging
+  still crosses a language boundary. They come after the game, checked by captures and the `gr_*` call hash.
+  SummonerFix (about 11,700 lines of C with its config app, Observed) is a separate product for the original exe: in
+  or out is the owner's call. FFmpeg, Vulkan, Windows, the shaders and the Node tools stay as they are.
+- **Caveat:** one code base helps at once; "easier to debug" comes only with phase 5, since until then the Rust is
+  unsafe transliteration of the C++.
+
+The phases above are not rewritten until the owner answers the open points: the end state of the C++, what may be
+removed, and the scope.
 
 ## Next
 
