@@ -45,6 +45,7 @@
 void rust_vfx_function_counts(int f, unsigned long long *rust, unsigned long long *cpp, unsigned long long *checks,
                               unsigned long long *diffs);
 const char *rust_vfx_function_name(int f);
+unsigned long long rust_vfx_nan_sign_diffs();
 extern bool Dump_mesh_frames;
 
 // ---- The arena (below 4 GB) and the log ------------------------------------------------------------------------------------
@@ -1157,7 +1158,8 @@ static void round_once()
             int i = ri(0, b->num_emitters - 1);
             fx_recb0 *e = vi->list20_item(i);
             vfx_emitter_desc *d = &b->emitters[i];
-            float t = rb(20) ? e->last_t : rf(-2, 50);
+            // the game's usual step is within one effect frame of last_t (the one-frame path of spawn / move_particles)
+            float t = rb(20) ? e->last_t : rb(40) ? e->last_t + rf(0, 0.9f) : rf(-2, 50);
             int sub = ri(0, 7);
             if (trace)
                 fprintf(stderr, "  emitter %d\n", sub);
@@ -1302,7 +1304,8 @@ int main(int argc, char **argv)
         total += d;
         fprintf(stderr, "%-28s %llu cases %llu differences (Rust %llu, C++ %llu)\n", rust_vfx_function_name(f), n, d, rs, cpp);
     }
-    fprintf(stderr, "events: long tag names %llu\n", rs_vfx_counters[RS_VFX_F_COUNT]);
+    fprintf(stderr, "events: long tag names %llu; particle NaNs that differ only as NaNs %llu\n", rs_vfx_counters[RS_VFX_F_COUNT],
+            rust_vfx_nan_sign_diffs());
     fprintf(stderr, "total differences: %llu\n", total);
     return total ? 1 : 0;
 }

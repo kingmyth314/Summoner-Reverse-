@@ -54,6 +54,7 @@
 
 extern bool Dump_mesh_frames;   // the mesh unit's .bss (no header declares it)
 static bool vfx_quiet;   // the Rust side of a compared find_tag: no print
+static unsigned long long nan_sign_diffs;   // check mode: particle words NaN on both sides, but different NaNs (below)
 
 extern "C" {
 vfx_base *vfx_cb_get_base(int id) { return effect_get_base(id); }
@@ -297,7 +298,8 @@ static const bool check = false;
 static void report_at_exit()
 {
     char extra[96];
-    snprintf(extra, sizeof extra, "; long tag names %llu", rs_vfx_counters[RS_VFX_F_COUNT]);
+    snprintf(extra, sizeof extra, "; long tag names %llu; particle NaNs that differ only as NaNs %llu",
+             rs_vfx_counters[RS_VFX_F_COUNT], nan_sign_diffs);
     rg_report(&M, &fmt, check, "at exit", extra);
 }
 void rust_vfx_frame()
@@ -308,7 +310,8 @@ void rust_vfx_frame()
         exp_log("rust vfx: %s", check ? "check mode (--rust-check)" : "--rust");
     if (r == 2) {
         char extra[96];
-        snprintf(extra, sizeof extra, "; long tag names %llu", rs_vfx_counters[RS_VFX_F_COUNT]);
+        snprintf(extra, sizeof extra, "; long tag names %llu; particle NaNs that differ only as NaNs %llu",
+             rs_vfx_counters[RS_VFX_F_COUNT], nan_sign_diffs);
         rg_report(&M, &fmt, check, "5 s", extra);
     }
 }
@@ -323,6 +326,7 @@ void rust_vfx_function_counts(int f, unsigned long long *rust, unsigned long lon
     *diffs = fn_diffs[f];
 }
 const char *rust_vfx_function_name(int f) { return f >= 0 && f < F_COUNT ? fn_names[f] : "?"; }
+unsigned long long rust_vfx_nan_sign_diffs() { return nan_sign_diffs; }
 
 // ---- The public names ---------------------------------------------------------------------------------------------------
 
@@ -457,7 +461,30 @@ static void snap_mesh_frame(fx_rec98 *m, vfx_node_desc *d)
 #define CHECK_CPP(F)                                                                                                  \
     rg_snap_mid(&snap);                                                                                               \
     M.cpp[F]++
+// A particle's velocity and position words where both sides hold a NaN, but different ones (the sign or payload: which
+// operand's NaN an SSE add keeps depends on the operand order the compilers chose, which neither language fixes):
+// counted, and the Rust side's copy made the C++'s, so the comparison does not report them. A NaN is a NaN for every
+// later use in the units (comparisons false, conversions INT_MIN): Inferred from the code.
+static void nan_equalize()
+{
+    for (int i = 0; i < snap.nr; i++) {
+        const rg_snapshot::range &g = snap.r[i];
+        if (strcmp(g.name, "particles") != 0 && strcmp(g.name, "particle") != 0)
+            continue;
+        for (size_t o = 0; o + sizeof(fx_rec28) <= g.n; o += sizeof(fx_rec28))
+            for (size_t w = offsetof(fx_rec28, vel); w < offsetof(fx_rec28, next); w += 4) {
+                unsigned a, b;
+                memcpy(&a, snap.first + g.off + o + w, 4);
+                memcpy(&b, (const unsigned char *)g.p + o + w, 4);
+                if (a != b && rg_is_nan_bits(a) && rg_is_nan_bits(b)) {
+                    memcpy(snap.first + g.off + o + w, &b, 4);
+                    nan_sign_diffs++;
+                }
+            }
+    }
+}
 #define CHECK_END()                                                                                                   \
+    nan_equalize();                                                                                                   \
     rg_snap_compare(&snap, &k, true);                                                                                 \
     if (rg_end(&k))                                                                                                   \
         rg_log_diff(&k, "compared calls):%s", k.why)

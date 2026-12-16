@@ -1949,11 +1949,13 @@ unsafe fn apply_forces(e: *mut Recb0, desc: *mut EmDesc, p: *mut Rec28, forces: 
                     vfx_cb_v_normalize_safe(&mut f);
                     f = f.mul(fp.strength);
                 } else {
-                    // plane pl(&dir, &pos): d = (p.y n.y + p.z n.z + p.x n.x) * -1; distance_to_point: q . n + d
+                    // plane pl(&dir, &pos): d = (p.y n.y + p.z n.z + p.x n.x) * -1; distance_to_point: q . n + d.
+                    // clang folds the two into one subtraction of the rounded sums (subps), which also keeps a NaN's
+                    // sign (a negation would flip it).
                     let n = fp.dir;
                     let q = pos.add((*e).v64);
-                    let pd = -((w(fp.pos.y) * w(n.y) + w(fp.pos.z) * w(n.z) + w(fp.pos.x) * w(n.x)) as f32);
-                    dist = (w(q.dot(n)) + w(pd)) as f32;
+                    let sum = (w(fp.pos.y) * w(n.y) + w(fp.pos.z) * w(n.z) + w(fp.pos.x) * w(n.x)) as f32;
+                    dist = q.dot(n) - sum;
                     d = n.mul(dist);
                     f = n.mul(fp.strength);
                 }
