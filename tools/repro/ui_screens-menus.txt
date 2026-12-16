@@ -4,8 +4,8 @@
 # agent\screentrace.txt; compare with tools/screen-trace-diff.mjs) and captures (agent\ui-*.bmp).
 # Esc opens the play menu (hud_key_playmenu); the cursor over every entry and the close box; a press on New dragged off
 # and released (mouse mode 1, no action); New then No (playmenu_confirm_new_game, mainmenu_confirm_new_game_cb 1);
-# Save (playmenu_open_save: in this save the save screen, 8, open_saveload's screen; Esc closes it), Esc (the play
-# menu again) and the close box (button 7). F1 in play
+# the close box (button 7). No Save: in this save it opens the save screen (8), whose list shows the test folder's
+# own saves and the real play time, so its draws differ between the two game folders (Observed 2026-12-16). F1 in play
 # (help_init in game): Right, Right, PageDown, Space (wraps to page 0), Left (to page 3), Up, Esc (back to play).
 # Esc twice (open, then playmenu_handle_click's Esc). Esc, Quit, Yes (mainmenu_confirm_quit_cb 0,
 # game_abandon_to_menu: the player's path to the main menu, state 1); F1 on the main menu (help_init from the menu),
@@ -57,17 +57,8 @@ atframe 490
 move 702 438
 atframe 500
 click 702 438
-atframe 550
-move 640 371
-atframe 560
-click 640 371
 atframe 610
 capture ui-e
-atframe 620
-info
-postkey Esc
-atframe 660
-postkey Esc
 atframe 690
 move 704 313
 atframe 700
