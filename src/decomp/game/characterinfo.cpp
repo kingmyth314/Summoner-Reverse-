@@ -56,6 +56,9 @@
 #include "summoner/interface/interface.h"
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
+#ifdef RUST_CHARACTERINFO
+#include "engine/rust/characterinfo_rust.h"   // the Rust port: the rename windows below
+#endif
 
 // Original __FILE__ of this unit (literal 0x5987bc).
 #define CHARACTERINFO_CPP "D:\\projects\\Summoner\\pccode\\Engine\\characterinfo\\characterinfo.cpp"
@@ -409,27 +412,39 @@ void *joseph_anim_buffer;                     // 0x68e1a4
 // this unit's .bss that only mp_send_jn_rqst reads (the join request's +0x40); no instruction writes it by address (name ours).
 int mp_join_unk_68e1bc;                       // 0x68e1bc
 int joseph_anim_buffer_size;                  // 0x68e1d4
+#ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 int charinfo_cast_spells_used;            // 0x68e1f4 entries of charinfo_cast_spells in use
+#endif
 void *statscreen_anim_buffer;                 // 0x68e1f8
 int charinfo_anim_mem_total;                  // 0x68e1fc the four hero anim blocks (written only)
 char jekhar_model_buffer[POOL64(0x49c00)];            // 0x68e20c
 int summon_anim_buffer_size;                  // 0x6d7e4c
+#ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 char_info char_infos[MAX_CHARACTER_INFO];     // 0x6d7e50
+#endif
 void *summon_anim_buffer;                     // 0x714e50
+#ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 int num_char_infos;                           // 0x714e54
+#endif
 void *jekhar_anim_buffer;                     // 0x714e58
 char flece_char_buffer[POOL64(0x2f800)];              // 0x714e7c
 char charinfo_string_pool_buffer[POOL64(0x14c00)];    // 0x74469c
 char joseph_model_buffer[POOL64(0x38400)];            // 0x7592dc
+#ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 move_info *move_info_free_list;               // 0x7916dc
+#endif
 int flece_anim_buffer_size;                   // 0x7916e0
 char flece_model_buffer[POOL64(0x4d800)];             // 0x7916e4
+#ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 multi_charinfo_slot_t multi_charinfo_slots[4];// 0x7def08
+#endif
 char charinfo_script_anim_pool_buffer[POOL64(0x1400)];// 0x7dfeb8
 int rosalind_anim_buffer_size;                // 0x7e12b8
 void *flece_anim_buffer;                      // 0x7e12dc
 Player *stashed_summon_player;                // 0x7e12e0
+#ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 move_info move_infos[MAX_TOTAL_MOVES];        // 0x7e12e8
+#endif
 char joseph_char_buffer[POOL64(0x2a800)];             // 0x81d7c0
 int statscreen_anim_buffer_size;              // 0x847fdc 0x7800 (written only)
 int jekhar_anim_buffer_size;                  // 0x847fe0
@@ -437,7 +452,9 @@ char player_instance_buffer[POOL64(0xa000)];          // 0x848004
 char rosalind_model_buffer[POOL64(0x37000)];          // 0x852004
 unsigned int summon_stash_level_offset;       // 0x889044
 void *rosalind_anim_buffer;                   // 0x889048
+#ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 int charinfo_cast_spells[250];                // 0x88904c (up to 0x889434)
+#endif
 char jekhar_char_buffer[POOL64(0x2a800)];             // 0x889434
 Character *stashed_summon;                    // 0x8b3c34
 int charinfo_level_mem_used;                  // 0x8b3c44
@@ -896,6 +913,9 @@ Mempool jekhar_model_mempool;                 // 0x8b3c48
 // 0x444a30 init_ccmd_All_summons (console_command constructor). Confidence: exact.
 console_command ccmd_All_summons("All_summons", "Toggles All_summons", cmd_All_summons);   // 0x68e200
 
+#ifdef RUST_CHARACTERINFO
+#define cmd_All_summons cpp_cmd_All_summons
+#endif
 // 0x444a50  Confidence: exact (the console's bool command macro, as cmd_Super_power).
 void cmd_All_summons()
 {
@@ -918,6 +938,9 @@ void cmd_All_summons()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef cmd_All_summons
+#endif
 
 // 0x444b10 sinit_stringpool_68e1a8 (call init, jmp register). Confidence: exact.
 // 0x444b20 init_stringpool_68e1a8: StringPool(buffer, 0x14c00, false). Confidence: exact.
@@ -932,6 +955,9 @@ StringPool charinfo_script_anim_pool(charinfo_script_anim_pool_buffer, sizeof(ch
 
 // ---- functions -----------------------------------------------------------------------------------------
 
+#ifdef RUST_CHARACTERINFO
+#define move_skip_on_level cpp_move_skip_on_level
+#endif
 // 0x444bb0  Confidence: exact (VC6 8966 byte match). 1 = the move need not be loaded here: the parry / flinch low moves, the
 // non-combat flinch moves, the multiplayer hero cut moves, in towns (and templeint unless full_set) every
 // combat list, and on masad / Liangshan / JadeTemple the boss rider moves. The town test is written out
@@ -1040,7 +1066,13 @@ int move_skip_on_level(char_info *info, move_info *m, bool full_set)
     }
     return 0;
 }
+#ifdef RUST_CHARACTERINFO
+#undef move_skip_on_level
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_load_party cpp_characterinfo_load_party
+#endif
 // 0x4450c0  Confidence: exact (index loops: pointer loops compare unsigned, the binary signed; the species
 // read through the array after the two stores, D13102). Copies the hero pools onto their static buffers, threads the move free
 // list, parses "<species>.tbl" for every species_table entry marked for loading, then collects, for every
@@ -1101,7 +1133,13 @@ void characterinfo_load_party(int path_id)
     }
     charinfo_party_loaded = true;
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_load_party
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_parse_table cpp_characterinfo_parse_table
+#endif
 // 0x4452f0  Confidence: exact (m-1020c w4, D14305: default_weapons as one dword store, the move link read
 // before the category store, info->moves cleared by a loop, the two footstep arrays, 1/30 as 0x3d088888)
 // (control flow and stores checked block by block; the stack buffers are
@@ -1530,7 +1568,13 @@ char_info *characterinfo_parse_table(const char *filename)
     tf.Close();
     return info;
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_parse_table
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_add_move cpp_characterinfo_add_move
+#endif
 // 0x446740  Confidence: exact.
 move_info *characterinfo_add_move()
 {
@@ -1542,14 +1586,26 @@ move_info *characterinfo_add_move()
     move_info_free_list = m->next;
     return m;
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_add_move
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define move_info_free cpp_move_info_free
+#endif
 // 0x446770  Confidence: exact.
 void move_info_free(move_info *m)
 {
     m->next = move_info_free_list;
     move_info_free_list = m;
 }
+#ifdef RUST_CHARACTERINFO
+#undef move_info_free
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define sound_ref_parse cpp_sound_ref_parse
+#endif
 // 0x446790  Confidence: exact. "$Sound:" "name" vol p2 p3: a name without a backslash is looked for in
 // the sound folder (or a folder named after the character); the volume is scaled to 0..255.
 void sound_ref_parse(TextFile *tf, char_info *info, sound_ref *ref, const char *folder)
@@ -1575,7 +1631,13 @@ void sound_ref_parse(TextFile *tf, char_info *info, sound_ref *ref, const char *
     ref->params[1] = (ubyte)tf->ParseFloat();
     ref->params[2] = (ubyte)tf->ParseFloat();
 }
+#ifdef RUST_CHARACTERINFO
+#undef sound_ref_parse
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_parse_name cpp_characterinfo_parse_name
+#endif
 // 0x446890  Confidence: exact.
 void characterinfo_parse_name(TextFile *tf, char_info *info)
 {
@@ -1594,7 +1656,13 @@ void characterinfo_parse_name(TextFile *tf, char_info *info)
         VSDK_ERROR(CHARACTERINFO_CPP, 0x60b, msg);
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_parse_name
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_parse_resistances cpp_characterinfo_parse_resistances
+#endif
 // 0x446930  Confidence: exact.
 void characterinfo_parse_resistances(TextFile *tf, char_info *info)
 {
@@ -1610,7 +1678,13 @@ void characterinfo_parse_resistances(TextFile *tf, char_info *info)
     }
     tf->Expect("#Resistances End");
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_parse_resistances
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define living_entity_setup_head cpp_living_entity_setup_head
+#endif
 // 0x4469c0  Confidence: exact (D18601: the attack point name read into a local before find_mesh_tag sets
 // the second loop's and the transform call's scratch registers). Once per record: the prop tag bones, the attack
 // point tags and, for +Elongated records, the height of the $head bone.
@@ -1648,7 +1722,13 @@ void living_entity_setup_head(char_info *info, character_instance *ci)
     }
     info->flags |= CIF_HEAD_SET_UP;
 }
+#ifdef RUST_CHARACTERINFO
+#undef living_entity_setup_head
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_find_by_name cpp_charinfo_find_by_name
+#endif
 // 0x446b80  Confidence: exact.
 int charinfo_find_by_name(const char *name)
 {
@@ -1659,7 +1739,13 @@ int charinfo_find_by_name(const char *name)
             return i;
     return -1;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_find_by_name
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_find_by_species cpp_charinfo_find_by_species
+#endif
 // 0x446bd0  Confidence: exact.
 int charinfo_find_by_species(int species)
 {
@@ -1670,7 +1756,13 @@ int charinfo_find_by_species(int species)
             return i;
     return -1;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_find_by_species
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define summon_find_charinfo cpp_summon_find_charinfo
+#endif
 // 0x446c00  Confidence: exact.
 int summon_find_charinfo(int spell)
 {
@@ -1681,7 +1773,13 @@ int summon_find_charinfo(int spell)
             return charinfo_find_by_name(summon_skill_creature_name(i));
     return -1;
 }
+#ifdef RUST_CHARACTERINFO
+#undef summon_find_charinfo
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define summon_skill_creature_name cpp_summon_skill_creature_name
+#endif
 // 0x446c40  Confidence: exact.
 const char *summon_skill_creature_name(int skill)
 {
@@ -1689,7 +1787,13 @@ const char *summon_skill_creature_name(int skill)
         return summon_creature_names[skill - SKILL_SUMMON_GOLEM];
     return "";
 }
+#ifdef RUST_CHARACTERINFO
+#undef summon_skill_creature_name
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_find_move_any cpp_charinfo_find_move_any
+#endif
 // 0x446c60  Confidence: exact. The move of any list that plays the anim, not counting the low parry /
 // flinch moves.
 move_info *charinfo_find_move_any(char_info *info, int anim, bool loaded_only)
@@ -1707,7 +1811,13 @@ move_info *charinfo_find_move_any(char_info *info, int anim, bool loaded_only)
     }
     return NULL;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_find_move_any
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_find_move cpp_charinfo_find_move
+#endif
 // 0x446cb0  Confidence: exact.
 move_info *charinfo_find_move(char_info *info, int category, int id, bool loaded_only)
 {
@@ -1725,7 +1835,13 @@ move_info *charinfo_find_move(char_info *info, int category, int id, bool loaded
     }
     return NULL;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_find_move
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_find_move_alt cpp_charinfo_find_move_alt
+#endif
 // 0x446d10  Confidence: exact (charinfo_find_move on +0x18).
 move_info *charinfo_find_move_alt(char_info *info, int category, int variant, bool loaded_only)
 {
@@ -1743,7 +1859,13 @@ move_info *charinfo_find_move_alt(char_info *info, int category, int variant, bo
     }
     return NULL;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_find_move_alt
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_collect_moves cpp_charinfo_collect_moves
+#endif
 // 0x446d70  Confidence: exact. Moves with an id 1..5 other than `exclude` usable with the weapon class
 // (multiplayer slot copies use the class given, the others the loaded classes).
 int charinfo_collect_moves(move_info **out, int max, char_info *info, int category, int exclude, int anim_class)
@@ -1764,7 +1886,13 @@ int charinfo_collect_moves(move_info **out, int max, char_info *info, int catego
     }
     return n;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_collect_moves
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define multi_charinfo_slot cpp_multi_charinfo_slot
+#endif
 // 0x446de0  Confidence: exact.
 multi_charinfo_slot_t *multi_charinfo_slot(char_info *info)
 {
@@ -1775,7 +1903,13 @@ multi_charinfo_slot_t *multi_charinfo_slot(char_info *info)
             return &multi_charinfo_slots[i];
     return NULL;
 }
+#ifdef RUST_CHARACTERINFO
+#undef multi_charinfo_slot
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define move_get_trigger_time cpp_move_get_trigger_time
+#endif
 // 0x446e20  Confidence: exact.
 float move_get_trigger_time(move_info *m, int trigger)
 {
@@ -1788,7 +1922,13 @@ float move_get_trigger_time(move_info *m, int trigger)
             return m->triggers[i].time;
     VSDK_ERROR(CHARACTERINFO_CPP, 0xd61, "Trigger not found.");
 }
+#ifdef RUST_CHARACTERINFO
+#undef move_get_trigger_time
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define skill_is_summon cpp_skill_is_summon
+#endif
 // 0x446e70  Confidence: exact (VC6 byte match) (shr / and of the flags byte: a shift form, or a bit field).
 bool skill_is_summon(int skill)
 {
@@ -1796,7 +1936,13 @@ bool skill_is_summon(int skill)
         return true;
     return false;
 }
+#ifdef RUST_CHARACTERINFO
+#undef skill_is_summon
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define character_can_use_summon cpp_character_can_use_summon
+#endif
 // 0x446e90  Confidence: exact (m-1020c w4, D14304: the ring checks are one else-if chain ending in a
 // single `return false`, so a failed ring test jumps there instead of 8966's setne) (switch on the summon skill, jump table 0x44739c; the case bodies are laid
 // out in level order, so the cases are written in that order). In multiplayer only Joseph summons, by
@@ -1929,7 +2075,13 @@ bool character_can_use_summon(int skill, Character *c)
     }
     return false;
 }
+#ifdef RUST_CHARACTERINFO
+#undef character_can_use_summon
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define skill_has_flag8 cpp_skill_has_flag8
+#endif
 // 0x4473d0  Confidence: exact (VC6 byte match) (as skill_is_summon).
 bool skill_has_flag8(int skill)
 {
@@ -1937,7 +2089,13 @@ bool skill_has_flag8(int skill)
         return true;
     return false;
 }
+#ifdef RUST_CHARACTERINFO
+#undef skill_has_flag8
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define skill_is_combat_special cpp_skill_is_combat_special
+#endif
 // 0x4473f0  Confidence: exact.
 bool skill_is_combat_special(int skill)
 {
@@ -1945,7 +2103,13 @@ bool skill_is_combat_special(int skill)
         return true;
     return false;
 }
+#ifdef RUST_CHARACTERINFO
+#undef skill_is_combat_special
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_load_party_anims cpp_characterinfo_load_party_anims
+#endif
 // 0x447410  Confidence: exact (VC6 byte match) (the two species switches, jump tables 0x44775c / 0x44776c, are written
 // with the cases in the order of their bodies: Joseph, Jekhar, Rosalind, Flece). Loads the anims of a
 // record for one more weapon class (anim_class bit): non-heroes go through level_load_preload, heroes
@@ -2046,7 +2210,13 @@ void characterinfo_load_party_anims(char_info *info, int anim_class, bool load_s
     }
     set_current_mempool(NULL);
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_load_party_anims
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_load_move_anim cpp_charinfo_load_move_anim
+#endif
 // 0x447780  Confidence: exact. Adds the move's skeleton (state skeletons for "state" moves) unless
 // move_skip_on_level says skip, loads its sound (not for the ids 0x92-0x95) and the triggers of state
 // moves (frames: the time * 30.000002, constant 0x5818f4).
@@ -2066,7 +2236,13 @@ void charinfo_load_move_anim(char_info *info, ca_character *ca, move_info *m, bo
                 ca->add_skeleton_trigger(m->anim, anim_event_names[m->triggers[i].id], m->triggers[i].time * 30.000002f);
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_load_move_anim
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_remap_town_moves cpp_charinfo_remap_town_moves
+#endif
 // 0x447850  Confidence: exact (VC6 byte match, m-1020 w9; was likely) (the town branch walks the lists in the binary's order 0-7, 10-13, 9,
 // one loop each, so they are written out; NOTES). In towns (and templeint without full_set) every combat
 // move plays the "movement" anim of id 1 and the listed state moves the anim of state move 0x92 (not
@@ -2129,7 +2305,13 @@ void charinfo_remap_town_moves(char_info *info, bool full_set)
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_remap_town_moves
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define level_load_preload cpp_level_load_preload
+#endif
 // 0x447b10  Confidence: exact (VC6 byte match, m-1019 w1, D10000). The name is the first four letters of
 // the skeleton set and the last four digits of its name hash. Loads a non-hero record's anims into the given
 // pool (default: the level pool, or the summon pool for summons) through its .svf preload index, and the
@@ -2217,7 +2399,13 @@ void level_load_preload(char_info *info, bool load_sounds, int summon, Mempool *
     }
     set_current_mempool(NULL);
 }
+#ifdef RUST_CHARACTERINFO
+#undef level_load_preload
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define str_hash_nocase_rol6 cpp_str_hash_nocase_rol6
+#endif
 // 0x447e80  Confidence: exact (VC6 byte match, m-1020 w9; was likely; the string walked through a local pointer, D11802).
 unsigned int str_hash_nocase_rol6(const char *s)
 {
@@ -2231,7 +2419,13 @@ unsigned int str_hash_nocase_rol6(const char *s)
         h = _rotl(h, 6) ^ tolower(*p);
     return h;
 }
+#ifdef RUST_CHARACTERINFO
+#undef str_hash_nocase_rol6
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_mark_anims_loaded cpp_charinfo_mark_anims_loaded
+#endif
 // 0x447ec0  Confidence: exact.
 void charinfo_mark_anims_loaded(char_info *info)
 {
@@ -2247,7 +2441,13 @@ void charinfo_mark_anims_loaded(char_info *info)
     }
     info->anim_class = 0xffffffff;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_mark_anims_loaded
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define character_reinit_anims cpp_character_reinit_anims
+#endif
 // 0x447f20  Confidence: exact (jump table 0x447fd8). The default prop tag follows the weapon class:
 // none -> "luggage 1", swords -> "luggage swords", ...
 void character_reinit_anims(Character *c, int anim_class)
@@ -2269,6 +2469,9 @@ void character_reinit_anims(Character *c, int anim_class)
     case 8: c->default_prop_tag = 9; break;
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef character_reinit_anims
+#endif
 
 // 0x448000  Confidence: exact (VC6 byte match, m-1019 w1, D10000). Before a cutscene: finishes the summon's emerge (it fast-forwards the
 // emerge anim and moves the move's trigger times, a permanent edit of the shared move record), frees its
@@ -2403,6 +2606,9 @@ int charinfo_load_script_anim(char_info *info, const char *name, int path_id)
     return m->anim;
 }
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_free_moves cpp_charinfo_free_moves
+#endif
 // 0x4484a0  Confidence: exact.
 void charinfo_free_moves(char_info *info)
 {
@@ -2423,6 +2629,9 @@ void charinfo_free_moves(char_info *info)
             ca->unlock_skeleton_count();
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_free_moves
+#endif
 
 // 0x448500  Confidence: exact (VC6 byte match, m-1019 w1, D10000). After the cutscene: drops every script anim, puts the stashed summon back
 // (party or object lists), rebuilds its instance and anims in the summon pool and restores the level pool
@@ -2467,6 +2676,9 @@ void summon_restore_after_cutscene()
     level_mempool.offset = summon_stash_level_offset;
 }
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_mark_anims_unloaded cpp_charinfo_mark_anims_unloaded
+#endif
 // 0x4486b0  Confidence: exact.
 void charinfo_mark_anims_unloaded(char_info *info)
 {
@@ -2482,7 +2694,13 @@ void charinfo_mark_anims_unloaded(char_info *info)
     }
     info->anim_class = 0;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_mark_anims_unloaded
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_unload_anims cpp_charinfo_unload_anims
+#endif
 // 0x448710  Confidence: exact (VC6 byte match) (the two tail calls: an if / else in the source).
 void charinfo_unload_anims(char_info *info)
 {
@@ -2510,7 +2728,13 @@ void charinfo_unload_anims(char_info *info)
     else
         charinfo_mark_anims_unloaded(info);
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_unload_anims
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_page_in_sounds cpp_charinfo_page_in_sounds
+#endif
 // 0x448790  Confidence: exact.
 void charinfo_page_in_sounds(char_info *info)
 {
@@ -2525,13 +2749,25 @@ void charinfo_page_in_sounds(char_info *info)
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_page_in_sounds
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define offense_point_name cpp_offense_point_name
+#endif
 // 0x4487f0  Confidence: exact.
 const char *offense_point_name(int i)
 {
     return offense_point_names[i];
 }
+#ifdef RUST_CHARACTERINFO
+#undef offense_point_name
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_alloc_level_buffers cpp_characterinfo_alloc_level_buffers
+#endif
 // 0x448800  Confidence: likely (the town and multiplayer branches share the summon size store). The
 // per-level anim blocks: sizes by level kind, the summon pool, the stat screen block, then every party
 // member's (and in single player the other players') instance and anims rebuilt.
@@ -2627,7 +2863,13 @@ void characterinfo_alloc_level_buffers()
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_alloc_level_buffers
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_level_unload cpp_characterinfo_level_unload
+#endif
 // 0x448c10  Confidence: exact.
 void characterinfo_level_unload(bool reset_player_pool)
 {
@@ -2643,7 +2885,13 @@ void characterinfo_level_unload(bool reset_player_pool)
     if (reset_player_pool)
         player_instance_mempool.Copy(player_instance_buffer, sizeof(player_instance_buffer), "Player instance");
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_level_unload
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define resistance_level_damage_mult cpp_resistance_level_damage_mult
+#endif
 // 0x448c80  Confidence: exact (VC6 byte match) (jump table 0x448ce0; every case keeps its own `1.0f - x`, so the
 // subtraction is written once after the switch and the compiler copied it into the cases). Returns
 // 1 - the damage multiplier of a resistance level (weak 2.0, vulnerable 1.5, standard 1.0, strong 0.5,
@@ -2662,7 +2910,13 @@ float resistance_level_damage_mult(int level)
     }
     return 1.0f - mult;
 }
+#ifdef RUST_CHARACTERINFO
+#undef resistance_level_damage_mult
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define summon_skill_from_creature_name cpp_summon_skill_from_creature_name
+#endif
 // 0x448d00  Confidence: exact.
 int summon_skill_from_creature_name(const char *name)
 {
@@ -2673,7 +2927,13 @@ int summon_skill_from_creature_name(const char *name)
             return i;
     return -1;
 }
+#ifdef RUST_CHARACTERINFO
+#undef summon_skill_from_creature_name
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define skill_find_by_display_name cpp_skill_find_by_display_name
+#endif
 // 0x448d40  Confidence: exact.
 int skill_find_by_display_name(const char *name)
 {
@@ -2684,7 +2944,13 @@ int skill_find_by_display_name(const char *name)
             return i;
     return -1;
 }
+#ifdef RUST_CHARACTERINFO
+#undef skill_find_by_display_name
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_find_anim cpp_charinfo_find_anim
+#endif
 // 0x448d90  Confidence: exact. The skeleton of a loaded state move by its action name.
 int charinfo_find_anim(char_info *info, const char *name)
 {
@@ -2695,6 +2961,9 @@ int charinfo_find_anim(char_info *info, const char *name)
             return m->anim;
     return -1;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_find_anim
+#endif
 
 // 0x448de0  Confidence: exact (VC6 byte match, m-1020 w9; was likely). Loads the skeleton set and mesh (the parent's for +Alternate character:
 // copies, with the copy's texture entry) into the record's pool and wraps it in a new instance; the
@@ -2731,6 +3000,9 @@ character_instance *charinfo_create_character_instance(char_info *info, int summ
     return ci;
 }
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_select_mempool cpp_charinfo_select_mempool
+#endif
 // 0x448f20  Confidence: exact (the hero range is tested inline, not through species_is_hero).
 Mempool *charinfo_select_mempool(int species, int summon)
 {
@@ -2742,7 +3014,13 @@ Mempool *charinfo_select_mempool(int species, int summon)
     }
     return &level_mempool;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_select_mempool
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define statscreen_load_anim cpp_statscreen_load_anim
+#endif
 // 0x448f60  Confidence: exact (VC6 byte match, m-1019 w1, D10000). The stat screen idle anim (state move 0x9e light / 0x9f heavy armour):
 // in multiplayer it is already loaded; else it goes into the stat screen pool. The party member using
 // the record gets it (m is NULL when the record has no such move: not checked).
@@ -2791,7 +3069,13 @@ void statscreen_load_anim(Character *c, int heavy)
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef statscreen_load_anim
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define statscreen_unload_anim cpp_statscreen_unload_anim
+#endif
 // 0x449100  Confidence: exact (VC6 byte match).
 void statscreen_unload_anim(Character *c)
 {
@@ -2820,7 +3104,13 @@ void statscreen_unload_anim(Character *c)
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef statscreen_unload_anim
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_config_set cpp_chain_config_set
+#endif
 // 0x449200  Confidence: exact.
 void chain_config_set(int species, int slot, int skill)
 {
@@ -2829,7 +3119,13 @@ void chain_config_set(int species, int slot, int skill)
     sprintf(name, "chainconfig%d%d", species, slot);
     savegame_state.set_int(4, name, skill);
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_config_set
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_config_get cpp_chain_config_get
+#endif
 // 0x449240  Confidence: exact.
 int chain_config_get(int species, int slot)
 {
@@ -2844,7 +3140,13 @@ int chain_config_get(int species, int slot)
     }
     return skill;
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_config_get
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_points_set cpp_chain_points_set
+#endif
 // 0x449290  Confidence: exact.
 void chain_points_set(int species, int slot, int points)
 {
@@ -2853,7 +3155,13 @@ void chain_points_set(int species, int slot, int points)
     sprintf(name, "chainpts%d%d", species, slot);
     savegame_state.set_int(4, name, points);
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_points_set
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_points_get cpp_chain_points_get
+#endif
 // 0x4492d0  Confidence: exact.
 int chain_points_get(int species, int slot)
 {
@@ -2862,7 +3170,13 @@ int chain_points_get(int species, int slot)
     sprintf(name, "chainpts%d%d", species, slot);
     return savegame_state.get_int(4, name);
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_points_get
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_config_reset_defaults cpp_chain_config_reset_defaults
+#endif
 // 0x449310  Confidence: exact. Slots 0..3 = the record's up, down, left, right skills.
 void chain_config_reset_defaults()
 {
@@ -2879,7 +3193,13 @@ void chain_config_reset_defaults()
         chain_points_set(species, 3, 0);
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_config_reset_defaults
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define character_set_chain_skill cpp_character_set_chain_skill
+#endif
 // 0x4493e0  Confidence: exact.
 void character_set_chain_skill(Player *p, int slot, int skill)
 {
@@ -2893,7 +3213,13 @@ void character_set_chain_skill(Player *p, int slot, int skill)
             chain_config_set(species, i, SKILL_NONE);
     chain_config_set(species, slot, skill);
 }
+#ifdef RUST_CHARACTERINFO
+#undef character_set_chain_skill
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define character_get_chain_skill cpp_character_get_chain_skill
+#endif
 // 0x449440  Confidence: exact (VC6 byte match; an if / else chain on the slot; a switch would compile the same way
 // at four cases). Non-heroes use their record's skills; no AP means no chain.
 int character_get_chain_skill(Player *p, int slot)
@@ -2923,7 +3249,13 @@ int character_get_chain_skill(Player *p, int slot)
     hud_show_message(XSTR("No AP!", 211));
     return SKILL_NONE;
 }
+#ifdef RUST_CHARACTERINFO
+#undef character_get_chain_skill
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define character_cycle_default_chain cpp_character_cycle_default_chain
+#endif
 // 0x449510  Confidence: exact.
 void character_cycle_default_chain(Player *p)
 {
@@ -2936,11 +3268,17 @@ void character_cycle_default_chain(Player *p)
     else if (p->default_chain == 2)
         p->default_chain = 0;
 }
+#ifdef RUST_CHARACTERINFO
+#undef character_cycle_default_chain
+#endif
 
 // 0x449560 init_ccmd_Quick_combo_thunk (jmp). Confidence: exact.
 // 0x449570 init_ccmd_Quick_combo (console_command constructor). Confidence: exact.
 console_command ccmd_Quick_combo("Quick_combo", "Toggles Quick_combo", cmd_Quick_combo);   // 0x65e998
 
+#ifdef RUST_CHARACTERINFO
+#define cmd_Quick_combo cpp_cmd_Quick_combo
+#endif
 // 0x449590  Confidence: exact (the console's bool command macro).
 void cmd_Quick_combo()
 {
@@ -2963,7 +3301,13 @@ void cmd_Quick_combo()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef cmd_Quick_combo
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define character_learn_chain_skill cpp_character_learn_chain_skill
+#endif
 // 0x449650  Confidence: likely (the order of the float compare operands). A landed chain attack: with
 // chance ap_cost * 0.23 it costs floor(count * ap_cost * 0.2) + 1 AP; then, for a hero, with chance 0.13
 // (always with Quick_combo) the skill's chain slot gains a point (10 with Quick_combo), up to 100, and
@@ -3013,7 +3357,13 @@ void character_learn_chain_skill(Player *p, int skill, int count)
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef character_learn_chain_skill
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_count_unlocked_skills cpp_chain_count_unlocked_skills
+#endif
 // 0x449830  Confidence: exact.
 int chain_count_unlocked_skills(Player *p)
 {
@@ -3029,7 +3379,13 @@ int chain_count_unlocked_skills(Player *p)
             n++;
     return n;
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_count_unlocked_skills
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_get_unlocked_skill cpp_chain_get_unlocked_skill
+#endif
 // 0x449890  Confidence: exact.
 int chain_get_unlocked_skill(Player *p, int n)
 {
@@ -3049,7 +3405,13 @@ int chain_get_unlocked_skill(Player *p, int n)
     }
     return SKILL_NONE;
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_get_unlocked_skill
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_config_find_skill cpp_chain_config_find_skill
+#endif
 // 0x449910  Confidence: exact.
 int chain_config_find_skill(Player *p, int skill)
 {
@@ -3063,7 +3425,13 @@ int chain_config_find_skill(Player *p, int skill)
     }
     return -1;
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_config_find_skill
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_skill_get_points cpp_chain_skill_get_points
+#endif
 // 0x449960  Confidence: exact (no hero test: other species read "chainpts<species>..").
 int chain_skill_get_points(Player *p, int skill)
 {
@@ -3077,7 +3445,13 @@ int chain_skill_get_points(Player *p, int skill)
         return 0;
     return chain_points_get(species, chain_skill_table[i].slot);
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_skill_get_points
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define chain_skill_set_points cpp_chain_skill_set_points
+#endif
 // 0x4499c0  Confidence: exact.
 void chain_skill_set_points(Player *p, int skill, int points)
 {
@@ -3090,13 +3464,25 @@ void chain_skill_set_points(Player *p, int skill, int points)
     if (i < NUM_CHAIN_SKILLS)
         chain_points_set(species, chain_skill_table[i].slot, points);
 }
+#ifdef RUST_CHARACTERINFO
+#undef chain_skill_set_points
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define species_is_hero cpp_species_is_hero
+#endif
 // 0x449a20  Confidence: exact (no lower bound).
 int species_is_hero(int species)
 {
     return species <= SPECIES_ROSALIND;
 }
+#ifdef RUST_CHARACTERINFO
+#undef species_is_hero
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_find_multi_slot cpp_characterinfo_find_multi_slot
+#endif
 // 0x449a30  Confidence: exact (VC6 byte match, match27; was likely: one return of the result local, set to
 // the record itself in an else; D7604: with no free slot the error repeats for ever, as in the binary). In
 // multiplayer a hero record is copied into a free slot (so each player's hero can load its own weapon anims
@@ -3122,7 +3508,13 @@ char_info *characterinfo_find_multi_slot(int index)
         info = &char_infos[index];
     return info;
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_find_multi_slot
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define multi_charinfo_slot_release cpp_multi_charinfo_slot_release
+#endif
 // 0x449b00  Confidence: exact.
 void multi_charinfo_slot_release(char_info *info)
 {
@@ -3139,7 +3531,13 @@ void multi_charinfo_slot_release(char_info *info)
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef multi_charinfo_slot_release
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define multi_charinfo_slots_clear cpp_multi_charinfo_slots_clear
+#endif
 // 0x449b60  Confidence: exact.
 void multi_charinfo_slots_clear()
 {
@@ -3148,7 +3546,13 @@ void multi_charinfo_slots_clear()
     for (i = 0; i < 4; i++)
         multi_charinfo_slots[i].used = 0;
 }
+#ifdef RUST_CHARACTERINFO
+#undef multi_charinfo_slots_clear
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define charinfo_get_multi_appearance cpp_charinfo_get_multi_appearance
+#endif
 // 0x449b80  Confidence: exact.
 void *charinfo_get_multi_appearance(char_info *info)
 {
@@ -3158,6 +3562,9 @@ void *charinfo_get_multi_appearance(char_info *info)
         return NULL;
     return slot->textures;
 }
+#ifdef RUST_CHARACTERINFO
+#undef charinfo_get_multi_appearance
+#endif
 
 // 0x449ba0 init_ccmd_charinfo_thunk (jmp). Confidence: exact.
 // 0x449bb0 init_ccmd_charinfo. Confidence: likely (the command's function is the shared
