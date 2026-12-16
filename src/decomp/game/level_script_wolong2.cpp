@@ -26,6 +26,28 @@
 #include "levelscripts/conversation.h"
 #include "levelscripts/script_internal.h"
 
+#ifdef RUST_LS_WOLONG
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_wolong.md): the rename window. Every function of the unit is
+// defined as cpp_<name> and the bodies call each other (and pass their cutscene ends) so; modern/rust_ls_wolong.cpp
+// defines the public hooks. Not original code.
+#include "engine/rust/ls_wolong_rust.h"
+#define lsf_wolong2_fight1_won cpp_lsf_wolong2_fight1_won
+#define lsf_wolong2_fight2_won cpp_lsf_wolong2_fight2_won
+#define lsf_wolong2_fight3_won cpp_lsf_wolong2_fight3_won
+#define lsf_wolong2_fight4_won cpp_lsf_wolong2_fight4_won
+#define ls_wolong2_reinforcements cpp_ls_wolong2_reinforcements
+#define ls_wolong2_force_recruit cpp_ls_wolong2_force_recruit
+#define lsf_wolong2_pijian_intro cpp_lsf_wolong2_pijian_intro
+#define ls_wolong2_pijian_death_cs_end cpp_ls_wolong2_pijian_death_cs_end
+#define ls_wolong2_pijian_intro_cs_end cpp_ls_wolong2_pijian_intro_cs_end
+#define ls_wolong2_force_alert cpp_ls_wolong2_force_alert
+#define ls_wolong2_force_alert_action cpp_ls_wolong2_force_alert_action
+#define ls_wolong2_init cpp_ls_wolong2_init
+#define ls_wolong2_frame cpp_ls_wolong2_frame
+#define ls_wolong2_action cpp_ls_wolong2_action
+#define ls_wolong2_use cpp_ls_wolong2_use
+#endif
+
 #define LEVEL_WOLONG 0                               // "die_haidi_die" (0x4f2119)
 
 void lsf_wolong2_fight1_won();

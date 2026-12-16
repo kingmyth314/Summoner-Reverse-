@@ -1,0 +1,44 @@
+# testsaves/playthrough/pt-27-liangshan-ring-of-forest.sav (Liangshan, the Ring of Forest got)
+# Round 6 of the Rust port, ls_wolong, 2026-12-16, WRITTEN WITHOUT A RUN (the porter cannot run the game). Targets in
+# level_script_liangshan.cpp on a later visit:
+# - ls_liangshan_init's branches with the riders and the guardian done: FIXED_BUILD K130's phoenix_dead_done preset,
+#   the guardian disabled when got_ring_of_forest and liangshan_flag_give_sword are set;
+# - ls_liangshan_frame's poison renewal loop over the party (status_effect_add while `poisoned` is set, every frame);
+# - ls_liangshan_poison_check ($poison1 within 13);
+# - ls_liangshan_use (worldmap1), called through level_script_use (0x4d5e20) as the exit trigger calls it.
+# Path: navgoto $poison1 (a harness teleport to a spot a player walks to); `flag poisoned 0` stands in for
+# CurePoison's flag (harness; the cure itself needs the guardian's conversation); navgoto $shrine. immortal (console).
+# Timing Inferred. An equivalence test, not a claim about the game. 4,200 frames = 70 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+flag phoenix_dead
+flag serpent_dead
+flag got_ring_of_forest
+flag poisoned
+atframe 400
+navgoto $poison1
+atframe 700
+flag poisoned
+party
+atframe 1500
+party
+callstr 4d5e20 worldmap1
+atframe 1800
+flag poisoned 0
+atframe 1900
+navgoto $shrine
+atframe 2400
+flag liangshan_flag_shrine_comment
+party
+atframe 3000
+navgoto $poison2
+atframe 3300
+flag poisoned
+party
+atframe 4200
+info
+party

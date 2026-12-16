@@ -33,6 +33,24 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 
+#ifdef RUST_LS_WOLONG
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_wolong.md): the rename window. Every ported function of the unit
+// is defined as cpp_<name> and the bodies call each other (and pass their cutscene ends) so; modern/rust_ls_wolong.cpp
+// defines the public hooks. The timers' static initialiser is not renamed (it stays C++). Not original code.
+#include "engine/rust/ls_wolong_rust.h"
+#define ls_jadetemple_init cpp_ls_jadetemple_init
+#define ls_jadetemple_frame cpp_ls_jadetemple_frame
+#define lsf_tg_intro cpp_lsf_tg_intro
+#define ls_jadetemple_tiger_ghost_intro_cs_end cpp_ls_jadetemple_tiger_ghost_intro_cs_end
+#define lsf_tiger2_dead cpp_lsf_tiger2_dead
+#define lsf_murod_intro cpp_lsf_murod_intro
+#define ls_jadetemple_murod_intro_cs_end cpp_ls_jadetemple_murod_intro_cs_end
+#define ls_jadetemple_murod_trans_cs_end cpp_ls_jadetemple_murod_trans_cs_end
+#define ls_jadetemple_murod_death_cs_end cpp_ls_jadetemple_murod_death_cs_end
+#define ls_jadetemple_finish cpp_ls_jadetemple_finish
+#define ls_jadetemple_action cpp_ls_jadetemple_action
+#endif
+
 void lsf_tg_intro();
 void ls_jadetemple_tiger_ghost_intro_cs_end();
 void lsf_tiger2_dead();
