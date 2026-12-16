@@ -291,4 +291,4 @@ The round itself ports the level scripts (7 porters) and runs these pilots:
 - 2 to 4 interface screens;
 - the first retirement of a module's C++ from the Rust exe.
 
-After it, about ten more porting rounds (Inferred) take the rest, each area only once its check exists.
+After it, about eleven more porting rounds (Inferred) take the rest, each area only once its check exists.

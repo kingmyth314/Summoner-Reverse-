@@ -24,8 +24,12 @@ Everything else is **Inferred**.
     `vsdk/unnamed_os_0x530b90.cpp`), so 109 scenarios on three builds took over two hours through one game slot.
   - **Leftover watchers.** About 30 `tail`/`grep` watchers and polling loops from rounds 3-5 agents were still running
     on 2026-12-16 and had to be stopped by hand.
-- **What is left:** 199 game and engine files carry no Rust define, with about 5,070 functions and 110,500 lines (the
-  partly ported files are not counted):
+- **What is left (approximate):** 199 game and engine files carry no Rust define, with about 5,070 functions and
+  110,500 lines (the partly ported files are not counted). The table is rough, and step 0.5 replaces it:
+  - files were sorted into areas by name, so `new_pxochat`, `new_gamelist` and `new_gamecreate` (multiplayer
+    screens) sit under interface, and http, ftp, eax and checkbox under "the rest";
+  - the address-comment count includes thunks and static initialisers, so it is higher than the number of functions
+    to port.
 
 | Area | Files | Functions | Lines | Check today |
 |---|---|---|---|---|
@@ -51,25 +55,41 @@ On top of these come the host and the renderer:
 ### Step 0: the lead, serially, before launch
 
 1. **Close round 5's evidence gaps.**
-   - Rebuild plain with the units changed by D27213-D27232 put back to the prep commit 3dfb832. Run the scenarios that
-     differ from the old plain, to show that the fixes cause every difference, as in round 4.
+   - Rebuild plain with everything changed by D27213-D27232 put back to the prep commit 3dfb832: the units, and also
+     `include/vsdk/geom/vfx.h` (D27230) and `modern/vk_scene_mesh.cpp` (D27228). Run the 64 scenarios that differ
+     from the old plain, to show that the fixes cause every difference, as in round 4.
    - Rerun the six Phoenix scenarios on a `CI_RESULT_IDENTITY` build (today one 300-frame run).
 2. **`trace-diff` reports unequal lengths as a difference** (a tools change). Before that, every comparison script
    also checks each trace's frame count against its script's last frame.
-3. **A settled reference build.** This is plain plus the defines that settle the original's never-written reads:
-   - `CI_RESULT_IDENTITY`, which exists;
-   - a standalone define for `side.y`, which needs a new `#ifdef` in `conversationctl.cpp` and the owner's yes;
-   - one for each new never-written read the porters find (they name it in their notes).
+3. **A settled reference build.** This is plain plus the defines that settle the original's never-written reads. Under
+   a module's Rust define, the C++ already settles each such read the same way the Rust does. Only one of them can be
+   settled in a plain build today:
+   - `blend_bone_keys`' quaternion: `CI_RESULT_IDENTITY` (`vsdk/character_instance.cpp`), which exists.
+
+   These have no standalone define:
+   - conversation's `side.y` (`game/conversationctl.cpp`);
+   - the never-initialised value under `RUST_AI_COMBAT` (`game/unnamed_ai_combat_0x4bce60.cpp`);
+   - the start quaternion and the unwritten buffer under `RUST_SKELETON`, four reads in all (`vsdk/skeleton.cpp`).
+
+   One define, for example `SETTLE_UNINIT`, would settle all of them and every later one the porters find. It needs a
+   new `#ifdef` at each site, and it needs the owner's yes, for the whole class at once. The lead lists every site
+   before asking.
 
    Scenario comparisons are made against this build. Plain stays the oracle for check mode and the dual calls, so the
    original's behaviour is still what the Rust is held to. The settled build only keeps known garbage from hiding new
-   differences.
+   differences. If the owner declines, comparisons stay against plain, and each difference is explained by hand, as
+   in round 5.
 4. **More than one game slot.** This needs:
-   - a `[Debug]` key, 64-bit build only and off by default, that skips the single-instance check (the owner's yes:
-     it is a change to the C++ host path);
-   - two or three test folders, each with its own `agent\`, `savetest\` and ini.
+   - a `[Debug]` key, off by default, that skips the single-instance check. The check is in an original engine unit,
+     `vsdk/unnamed_os_0x530b90.cpp`, so the key goes under `MODERN_BUILD`, the strict sweep must still show 0 lost,
+     and it needs the owner's yes;
+   - two or three test folders, each with its own `agent\`, `savetest\` and ini;
+   - a fix to `tools/agent.mjs`, which finds and stops the game by exe name (`tasklist` / `taskkill /IM`). Two folders
+     with the same exe name would stop each other's games. Each folder gets its own exe name, or `agent.mjs` matches by
+     process id.
 
-   The lock gets one game slot per folder. That roughly halves the scenario time or better (Inferred).
+   Accepted when two instances running together each give the same trace as a solo run. The lock then gets one game
+   slot per folder, which should roughly halve the scenario time or better (Inferred).
 5. **A reach survey of what is left,** by function, with `--profile-units` over the 48-level run and the scenarios.
    It produces a scope ledger:
    - functions that run;
@@ -77,25 +97,28 @@ On top of these come the host and the renderer:
    - multiplayer, stubbed except the 7 functions that run;
    - Direct3D and Glide, not carried over.
 
-   The String class (77 functions never reached in round 5) is the first case to settle: port it, or show the 64-bit
-   game never calls it.
-6. **The inversion as a second build path.** Merge the spike (`tools/spike-build.mjs`, `src/rust/game`,
-   `tools/addr-table.mjs`) as an alternate build beside `link-build`, not in its place, so the porters' builds do not
-   depend on it. The lead builds the round's exes both ways at the merge and compares their traces.
+   The first case to settle is parse_strings' 78 functions never run in Rust in round 5, most of them the String
+   class: port them, or show the 64-bit game never calls them.
+6. **The inversion as a second build path.** The spike branch dates from 3dfb832. `link-build.mjs`, `Cargo.toml` and
+   the object list have changed since, so this is a rebase and a re-proof, not a plain merge. The re-proof reruns
+   `walk-masad` on the spike exe against `--rust`. Then `tools/spike-build.mjs`, `src/rust/game` and
+   `tools/addr-table.mjs` go in as an alternate build beside `link-build`, not in its place, so the porters' builds do
+   not depend on it. The lead builds the round's exes both ways at the merge and compares their traces.
 
 ### The agents (15 at most)
 
 | Lane | Agents | Work | Accepted when |
 |---|---|---|---|
 | Level scripts | 7 | The machinery (`level_scripts.cpp`, `level_scripts_common.cpp`, `script_internal.cpp`; 281 functions, 7,489 lines) split over 2 porters. The 38 level files (338 functions, 7,486 lines) over 5 porters by area: Masad and Lenele; the worldmap and the random levels; Iona and Ikaemosu; the Wolong and Liangshan levels; the temples, palace, sewers, catacombs and the rest. The Khosani laboratory (round 1) is the template | difftest and mutants, check mode, `StateTraceScripts` identical on the level's own scenario, the 48-level run |
-| Harness | 1 | `modern/agent.cpp` and `modern/repro.cpp` in Rust under `RUST_HARNESS`; the commands and trace format unchanged | the same C++ game gives byte-identical traces and agent results under the C++ and the Rust harness, on every scenario. The C++ harness stays the round's instrument |
+| Harness | 1 | `modern/agent.cpp` and `modern/repro.cpp` in Rust under `RUST_HARNESS`; the commands and trace format unchanged | the same C++ game gives byte-identical traces and agent results under the C++ and the Rust harness: on a subset of about ten scenarios during the round (the game slots are shared), on every scenario at the merge. The C++ harness stays the round's instrument |
 | New checks | 3 | One pilot each, no porting: (1) save and table bytes, every save written and every table parsed, compared byte for byte; (2) a per-frame hash of the calls into the back end (`gr_*`: function, arguments, texture ids), the same in OpenGL and Vulkan; (3) a per-frame log of sound calls (sample, volume, position, channel) | each catches a planted fault and gives identical output on two runs and on plain against `--rust` |
 | Interface | 1 | 2 to 4 screens (options, save and load, journal; the porter picks by reach) with the screen trace's state and draw hashes. Also removes the main menu pilot's patch of the widescreen wrappers' code | screen traces identical, planted faults caught in both hashes |
-| Retirement pilot | 1 | Removes one fully class-(a) module's C++ from the Rust exe (camera, cutscene or `khosani_lab`): its `cpp_*` copies, its glue, and its check-mode build. The module is then checked only across two exes, the Rust exe against the C++ exe | the cross-exe check (state trace against the settled reference build) identical on the module's scenarios, and a planted fault in the Rust caught there |
+| Retirement pilot | 1 | Removes one fully class-(a) module's C++ from the Rust exe (camera, cutscene or `khosani_lab`): its `cpp_*` copies, its glue, and its check-mode build, behind a build flag (or on its own branch), so the normal builds keep it. The module is then checked only across two exes: the Rust exe against the settled reference build, or against plain with each difference explained if the owner declines the define | the cross-exe check (state trace against the settled reference build) identical on the module's scenarios, and a planted fault in the Rust caught there |
 | Game agent | 1 | Runs the porters' scenarios twice before the merge; sets up the extra game folders with the lead | |
 | Scenario writer | 1 | One scenario per level from `testsaves/playthrough` (44 saves) and the boss saves, so the level-script functions can reach class (a) | each repeats twice on plain |
 
-That is 15.
+That is 15. As in round 5, a dual-call agent can start after the merge, in place of a finished agent, for the
+porters' float functions on Sum-orig.exe.
 
 ### Rules carried over and new
 
@@ -114,28 +137,29 @@ survey and the reverted-fix run. With two or three game slots the scenario part 
 
 ## The rounds after round 6 (Inferred, no dates)
 
-Rounds 3 to 5 ported 424-559 functions each. At about 450 a round, the roughly 5,070 functions left (less what the
-reach survey shows to be dead) are about ten more porting rounds. The checks below decide the order: no area is ported
-before its check catches a planted fault.
+Rounds 3 to 5 ported 424-559 functions each. At about 450 a round, the roughly 5,070 functions left (fewer once the
+reach survey removes dead code and thunks) are about eleven more porting rounds (7 to 17), counting the host. The table groups them into waves of
+several rounds each. The checks decide the order: no area is ported before its check catches a planted fault.
 
-| Round | Porting | Checks and structure |
+| Wave | Porting | Checks and structure |
 |---|---|---|
-| 7 | The rest of gameplay and engine (774 functions); files, OS and input (353), with the save-byte check; interface wave 1 (about 10 screens) | the Rust harness becomes the default; a retirement wave for the round 1-2 modules that meet the bar |
-| 8 | Interface wave 2 (the rest of the 41 files); the script editor (509, with the screen trace) | the inversion: cargo becomes the only build of the Rust exe |
-| 9 | Rendering above the back ends (664, with the `gr_*` hash); OpenGL (57) | needs the `gl` crate (owner) |
-| 10 | Sound (222, with the sound log); the host's display, keys, brightness and movies; the experimental and fixed features | needs `ffmpeg-sys-next` (owner) |
-| 11 | The Vulkan renderer and its shaders | needs `ash` (owner); checked by captures and the `gr_*` hash against OpenGL, and a clean validation layer |
-| 12 on | Phase 4: Rust owns the frame loop. Phase 3: retire the C++ from the Rust exe module by module, until no C++ is compiled into it. SummonerFix's shared crates. Then phase 5, idiomatic cleanup, module by module | each retirement needs the bar of [the phases](../../../docs/future/rust-full-port.md#the-phases) and the owner's yes |
+| A (rounds 7-9, about 1,300 functions) | The rest of gameplay and engine (774 functions); files, OS and input (353), with the save-byte check; interface wave 1 (about 10 screens) | the Rust harness becomes the default; a retirement wave for the round 1-2 modules that meet the bar |
+| B (rounds 10-13, about 1,700) | Interface wave 2 (the rest of the 41 files); the script editor (509, with the screen trace) | the inversion: cargo becomes the only build of the Rust exe |
+| C (rounds 14-15, about 720) | Rendering above the back ends (664, with the `gr_*` hash); OpenGL (57) | needs the `gl` crate (owner) |
+| D (round 16, about 220 plus the host) | Sound (222, with the sound log); the host's display, keys, brightness and movies; the experimental and fixed features | needs `ffmpeg-sys-next` (owner) |
+| E (round 17) | The Vulkan renderer and its shaders | needs `ash` (owner); checked by captures and the `gr_*` hash against OpenGL, and a clean validation layer |
+| F (after) | Phase 4: Rust owns the frame loop. Phase 3: retire the C++ from the Rust exe module by module, until no C++ is compiled into it. SummonerFix's shared crates. Then phase 5, idiomatic cleanup, module by module | each retirement needs the bar of [the phases](../../../docs/future/rust-full-port.md#the-phases) and the owner's yes |
 
 Multiplayer stays stubbed unless the reach survey shows single-player code that runs through it.
 
 ## Questions for the owner
 
 1. **The go for round 6**, with up to 15 agents as above.
-2. **Two small C++ changes** in the 64-bit host path. Neither changes how plain plays by default, and the shipped
-   bytes do not change:
-   - a define that sets conversation's never-written `side.y` to 0, for the settled reference build;
-   - a `[Debug]` key that skips the single-instance check, for parallel game runs.
+2. **Two small C++ changes**, both 64-bit only (`MODERN_BUILD`). Neither changes how the game plays by default, and
+   the shipped bytes do not change (the strict sweep checks it):
+   - one define, used only for the reference build, that settles every never-written read of the original: `side.y`,
+     ai_combat's value, skeleton's four reads, and later ones;
+   - a `[Debug]` key that skips the single-instance check in the engine's OS unit, for parallel game runs.
 3. **Crates, named now and downloaded only when their round comes:** `ash` 0.38 (Vulkan), `gl` 0.14 (OpenGL),
    `ffmpeg-sys-next` 9.0 (movies). Also any new `windows-sys` features the harness needs (no download: they are in
    the crate already fetched).

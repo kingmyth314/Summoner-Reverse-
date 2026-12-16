@@ -1272,7 +1272,7 @@ The other two agents:
 | Difftests | 0 differences in all ten new ones on the merged tree; each porter's mutants were all caught (434; [tools](../tools.md#round-5-added-2026-12-15)) |
 | 109 scenarios, plain against `--rust` and `--rust-check` | 101 identical in every frame of both pairs; `items-popup` crashes every build (rounds 3-4 too; *corrected 2026-12-16* from 102, which counted it); 7 differ, the same way in both pairs (below). Not run: `ai_think-stealth`, `writer-gameplay-character`, `avoidance-console`, `player-console` (they crash or stop on plain, rounds 3-4) |
 | Check mode in the scenarios | 0 differences, about 1,602 million compared calls in all. Round 5: parse_strings 104.5 million, conversation 39.2 million, effect_mem 34.0 million, vfx 27.0 million, fx 16.2 million, ca_mesh 14.9 million, characterinfo 5.6 million, mainmenu 32,000, registry 4,200, visibility_states 111 |
-| Merged plain against the plain before the round | different in most scenarios from frame 1-3 on, as expected from the rounding fixes that change plain (D27216-D27227, D27228, D27231; Inferred). No run with the fixed units reverted was made this time, so it is not shown that the fixes cause every difference; that run is round 6's step 0 |
+| Merged plain against the plain before the round | 64 different, 22 identical, 23 without an old trace (counted 2026-12-16), as expected from the rounding fixes that change plain (D27216-D27227, D27228, D27231; Inferred). No run with the fixed units reverted was made this time, so it is not shown that the fixes cause every difference; that run is round 6's step 0 |
 | Coverage | 295 of 424 functions class (a) (*corrected 2026-12-16* from 297, which also counted functions only the C++ side ran) (coverage.md, "Round 5"); none class (c) |
 
 **The seven scenarios that differ:**
@@ -1323,7 +1323,7 @@ The other two agents:
   - the first call of `conversation_camera_compute_shot` differs from the original by 16 units in the last place in
     `dir.y` (dual calls, below);
   - `fx_update_missile`'s three differences against the original are in the bitmap manager (below);
-  - never reached in any scenario: 12 functions of visibility_states, most of them the edge-tree code, 77 functions of the
+  - never reached in any scenario: 12 functions of visibility_states, most of them the edge-tree code, 78 functions of the
     parse_strings unit (most of the String class), the multiplayer character slots, `character_learn_chain_skill`
     (coverage.md).
 
