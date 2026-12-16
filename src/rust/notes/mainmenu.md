@@ -30,7 +30,7 @@ Files: `src/rust/pathfinding/src/mainmenu.rs` (the Rust), `src/decomp/modern/rus
 | First acceptance session (plain repeatable, mutants caught; the `--rust` exe crashed) | 22:25 |
 | Cause of the crash found (a link-build step that failed silently, below) and a clean `--rust` exe | 22:50 |
 | Final acceptance session: plain against `--rust` identical | 22:51 |
-| Notes, commit | 22:58 |
+| Notes, commit | 22:53 |
 
 About 1 h 30 min. The port itself took about 15 minutes; the rest went to the screen trace, the scenario, waiting for
 the build and game locks (up to 10 minutes per wait, with fifteen agents) and the crash.
