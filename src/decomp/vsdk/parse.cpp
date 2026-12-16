@@ -66,6 +66,24 @@ TextFile::~TextFile()
     Close();
 }
 
+// The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported members below are the C++
+// reference bodies, members of TextFile_ps_cpp named cpp_<name> (engine/rust/parse_strings_rust.h); the public names
+// are in modern/rust_parse_strings.cpp. Calls between the bodies of one window stay C++.
+#ifdef RUST_PARSE_STRINGS
+#include "engine/rust/parse_strings_rust.h"
+#define TextFile TextFile_ps_cpp
+#define SkipBlockComment cpp_SkipBlockComment
+#define SkipSpaces cpp_SkipSpaces
+#define SkipWhitespace cpp_SkipWhitespace
+#define SkipToNextLine cpp_SkipToNextLine
+#define SkipToWrap cpp_SkipToWrap
+#define SkipTo cpp_SkipTo
+#define SkipPastWrap cpp_SkipPastWrap
+#define SkipPast cpp_SkipPast
+#define CopyUntil cpp_CopyUntil
+#define GetPosition cpp_GetPosition
+#define SetPosition cpp_SetPosition
+#endif
 // 0x5159e0  Confidence: exact. Called with the cursor after "/*"; leaves it after "*/".
 void TextFile::SkipBlockComment()
 {
@@ -222,6 +240,21 @@ void TextFile::SetPosition(TextFilePosition *pos)
     cursor = pos->cursor;
 }
 
+#ifdef RUST_PARSE_STRINGS
+#undef TextFile
+#undef SkipBlockComment
+#undef SkipSpaces
+#undef SkipWhitespace
+#undef SkipToNextLine
+#undef SkipToWrap
+#undef SkipTo
+#undef SkipPastWrap
+#undef SkipPast
+#undef CopyUntil
+#undef GetPosition
+#undef SetPosition
+#endif
+
 // 0x515d20  Confidence: exact (a byte match under /Ox /Ow, D7502). With a blasted packfile the
 // table must be in it (1 = not found, no disk fallback); else the file is read into the common block
 // (one byte more for the terminator).
@@ -253,6 +286,35 @@ int TextFile::Open(const char *name, int path_id)
     return 0;
 }
 
+#ifdef RUST_PARSE_STRINGS
+#define TextFile TextFile_ps_cpp
+#define Close cpp_Close
+#define Rewind cpp_Rewind
+#define Error cpp_Error
+#define SkipLine cpp_SkipLine
+#define ReadLine cpp_ReadLine
+#define SkipWhitespaceAndLine cpp_SkipWhitespaceAndLine
+#define ReadNextLine cpp_ReadNextLine
+#define Peek cpp_Peek
+#define Accept cpp_Accept
+#define AcceptQuoted cpp_AcceptQuoted
+#define Expect cpp_Expect
+#define ParseBool cpp_ParseBool
+#define ParseInt cpp_ParseInt
+#define ParseUInt cpp_ParseUInt
+#define ParseFloat cpp_ParseFloat
+#define ParseVector cpp_ParseVector
+#define ParseMatrix cpp_ParseMatrix
+#define ParseDelimitedString cpp_ParseDelimitedString
+#define ParseString cpp_ParseString
+#define ParseMultiline cpp_ParseMultiline
+#define ParseMultilineJoined cpp_ParseMultilineJoined
+#define ParseStringList cpp_ParseStringList
+#define ParseIntList cpp_ParseIntList
+#define ParseFloatList cpp_ParseFloatList
+#define ParseFlags cpp_ParseFlags
+#define ParseTypeString cpp_ParseTypeString
+#endif
 // 0x515e90  Confidence: exact. A blasted buffer is not freed.
 void TextFile::Close()
 {
@@ -543,8 +605,16 @@ float TextFile::ParseFloat()
         }
     }
 
-    float frac = 0.0f;
-    float scale = 0.1f;
+    // D27551 (round 5, parse_strings, to renumber at merge; MODERN_BUILD, the clang builds): the binary keeps frac and scale on
+    // the x87 stack through the loop (0x51648a-0x5164c9: fld; fmul st, st(1); faddp; fmul 0.1f, at 53 bits), as VC6
+    // does with the float locals; the 64-bit build rounded both to float at every digit.
+#ifdef MODERN_BUILD
+    typedef double parse_frac;
+#else
+    typedef float parse_frac;
+#endif
+    parse_frac frac = 0.0f;
+    parse_frac scale = 0.1f;
     cursor++;
     while (*cursor >= '0' && *cursor <= '9') {
         frac += (*cursor - '0') * scale;
@@ -813,6 +883,36 @@ int TextFile::ParseTypeString(const char **types, int count)
     return 0;
 }
 
+#ifdef RUST_PARSE_STRINGS
+#undef TextFile
+#undef Close
+#undef Rewind
+#undef Error
+#undef SkipLine
+#undef ReadLine
+#undef SkipWhitespaceAndLine
+#undef ReadNextLine
+#undef Peek
+#undef Accept
+#undef AcceptQuoted
+#undef Expect
+#undef ParseBool
+#undef ParseInt
+#undef ParseUInt
+#undef ParseFloat
+#undef ParseVector
+#undef ParseMatrix
+#undef ParseDelimitedString
+#undef ParseString
+#undef ParseMultiline
+#undef ParseMultilineJoined
+#undef ParseStringList
+#undef ParseIntList
+#undef ParseFloatList
+#undef ParseFlags
+#undef ParseTypeString
+#endif
+
 // 0x516c70  Confidence: exact (the constructor is the out-of-line COMDAT 0x514eb0, then init; see
 // crc32.h).
 unsigned int TextFile::Checksum()
@@ -844,6 +944,12 @@ String matrix3_to_string(const matrix *m, int precision)
            + "\n\t  " + vector3_to_string(&m->fvec, precision) + " ]";
 }
 
+#ifdef RUST_PARSE_STRINGS
+#define bool_to_cstr cpp_bool_to_cstr
+#define vector3_to_cstr cpp_vector3_to_cstr
+#define matrix3_to_cstr cpp_matrix3_to_cstr
+#define file_write_text_block cpp_file_write_text_block
+#endif
 // 0x517000  Confidence: exact.
 void bool_to_cstr(char *dest, int size, bool b)
 {
@@ -908,12 +1014,31 @@ void file_write_text_block(const char *text, File *f)
     f->write_line(NULL, -1);
 }
 
+#ifdef RUST_PARSE_STRINGS
+#undef bool_to_cstr
+#undef vector3_to_cstr
+#undef matrix3_to_cstr
+#undef file_write_text_block
+#endif
+
+#ifdef RUST_PARSE_STRINGS
+#define TextFile TextFile_ps_cpp
+#define AtEnd cpp_AtEnd
+#endif
 // 0x517210  Confidence: exact (sete into a cleared ECX: an int result).
 int TextFile::AtEnd()
 {
     return *cursor == '\0';
 }
 
+#ifdef RUST_PARSE_STRINGS
+#undef TextFile
+#undef AtEnd
+#endif
+
+#ifdef RUST_PARSE_STRINGS
+#define file_blast_into_buffer cpp_file_blast_into_buffer
+#endif
 // 0x517220  Confidence: exact (D13401: both stores written above the strcpy; the compiler schedules them after it). NULL forgets the
 // buffer; else the packfile is read into buf and TextFile::Open takes tables from it.
 // "" literals 0x26b63dc, 0x26b63e0.
@@ -936,3 +1061,7 @@ void file_blast_into_buffer(char *buf, int size, const char *name)
         strcpy(file_blast_filename, "");
     }
 }
+
+#ifdef RUST_PARSE_STRINGS
+#undef file_blast_into_buffer
+#endif
