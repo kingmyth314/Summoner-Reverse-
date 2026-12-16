@@ -9,7 +9,12 @@ crate). The ported modules come from the pathfinding crate as an rlib. `tools/sp
   link-build's `--rust` exe (`trace-diff`: identical, 4800 frames). Byte for byte the traces differ only in the 8
   `# cost frame` lines, which hold the frame-time measurements.
 - The same holds for the **std variant** (`--std`: the exe links Rust's `std`): identical, 4800 frames.
-- Both exes loaded their `.addr` (8830 addresses, the same count as the reference) and used `savetest`.
+- Both exes loaded their `.addr` (8830 addresses) and used `savetest`. The spike's table joins the same symbols as the
+  reference's: the Sum.exe address and size columns are identical (`cut -f1,2` and `cmp`); only the exe addresses differ.
+
+What this proves, and what not: the Rust `main` only forwards to `WinMain`; the C++ still owns `MainLoop` and every
+frame. The **build and link side** of the inversion works. Whether Rust can own the loop (the frame-end unit, phase 4)
+is not tested here (Unknown).
 
 It took one try. The C++ needed no change, and cargo fetched nothing: `--offline`, with windows-sys 0.61.2 and
 windows-link 0.2.1 from the pathfinding crate's `Cargo.lock`. cargo alone cannot finish the exe, though. It has no
@@ -68,30 +73,37 @@ rlib crate type and the feature do not change the game's static library.
    aware), subsystem GUI, stack and heap reserves.
 5. **Imports.** The two exes import the same 26 DLLs. The one difference is the case of `kernel32.dll`: windows-sys
    declares its imports `raw-dylib` with the name `"kernel32.dll"` verbatim, and lld merges them with the
-   import-library ones under that name. rustc makes the raw-dylib import stubs for a bin itself
-   (`GetStartupInfoA` at 0x6cee20 is such a thunk), with no import library. This answers part of the registry
-   pilot's question for a cargo-built exe: raw-dylib needs nothing extra here. Inside link-build's static library it
-   is a different case, which this spike did not test (Unknown).
+   import-library ones under that name (the name is Observed; that the raw-dylib declarations set it is Inferred).
+   `GetStartupInfoA` is called through a `jmp *__imp_GetStartupInfoA` thunk at 0x6cee20; lld's map does not list
+   import thunks, so which input supplied it (rustc's raw-dylib import library, made in a temporary folder at link
+   time, or llvm-mingw's `libkernel32.a`) is not shown (Unknown). Observed: windows-sys's raw-dylib imports needed
+   nothing extra in a cargo-built exe. Inside link-build's static library, the registry pilot's case, this spike says
+   nothing (Unknown).
 6. **`.addr`.** cargo has no post-link step (build.rs runs before compiling), so a wrapper or a cargo
    subcommand/xtask must write it from the map. The spike's table has 8830 rows, the same as the reference's. Its
    addresses differ, because the layout differs (Rust's `main` comes first).
 7. **std.** A `std` exe cannot use the pathfinding crate as it is, because the crate defines `#[panic_handler]` and
    `rust_eh_personality`.
    - First try (Observed): the panic handler was gated but the crate stayed `no_std`. That failed with "`#[panic_handler]`
-     function required": cargo also builds the dependency's `staticlib` crate type, which then has no handler.
+     function required" for the `pathfinding` lib. The cause is Inferred: cargo also builds the dependency's
+   `staticlib` crate type, which then has no handler.
    - Under `std_host` the crate is not `no_std` either. Then it builds and links.
    - The std exe is 4.4 MB larger (21.9 MB against 17.6 MB). It imports five more DLLs: `USERENV`, `WS2_32`,
      `api-ms-win-core-synch-l1-2-0`, `bcryptprimitives`, `ntdll`.
    - It still uses `#![no_main]`, so std's runtime set-up (`lang_start`: the stack-overflow handler, the main thread's
      name) does not run. Its trace is identical too.
+   - So the std run shows only that linking std beside the C++ does not change the game: `main.rs` uses nothing from
+     std. Whether std's allocator, files and threads work beside the C++ runtime is not tested (Unknown; both use
+     the same UCRT, Inferred).
 8. **Build times.** 15 s for the first spike build, which compiles the pathfinding crate as an rlib. About 3 s for a
    relink: the wrapper rewrites the archive, so cargo always relinks. The C++ is still compiled by link-build, which
    has to run first.
 
 ## What the later phases should do differently
 
-- The inversion is **not the large structural risk** the plan assumed. Linked like this, the C++ runs unchanged
-  under a Rust entry. The risk that remains is in the build, not in the code:
+- The **build and link side** of the inversion is not the large risk the plan assumed: linked like this, the C++
+  runs unchanged under a Rust entry. Rust owning the main loop is still untested (Unknown). What remains of the
+  build risk:
   - cargo cannot write the `.addr`;
   - cargo cannot compile the C++ without a `cc`-style build-dependency, which would be a download, or a build.rs that
     calls clang itself;
@@ -108,6 +120,18 @@ rlib crate type and the feature do not change the game's static library.
   That is not done on this branch; link-build's link line is unchanged here.
 - Not tested (Unknown): `--rust-check` and `--profile-units` builds through the spike, other scenarios than
   walk-masad, and a debugger or crash dump on the spike exe (`modern_crash_filter` is the same C++ code).
+
+## Process notes
+
+- Commit ede1129 has a broken `tools/link-build.mjs`: the line-ending-blind edit dropped the `addr-table.mjs` import,
+  so a 64-bit link ended with "writeX64AddrTable is not defined" after the link. db01109 fixes it; the acceptance
+  runs used exes built before the edit and rebuilt after the fix with the same `.text` (Observed, md5 of the
+  disassembly).
+- While diagnosing that, one default `tools/link-build.mjs` (the shipped VC6 configuration, 0 units compiled, a
+  relink in this worktree) ran outside the build lock by mistake.
+- `node tools/check.mjs` (through the build lock): 0 errors, 0 warnings; the sweep skipped (no game, engine or header
+  change).
+- repro-run copies the save to `savetest\repro.sav`, not over `summoner40.sav`.
 
 ## Test folder
 
