@@ -19,6 +19,8 @@ on it is **Inferred** unless tagged otherwise. In short:
   [One code base](#one-code-base-owner-2026-12-15) below;
 - the order is: port behind the C ABI with the C++ beside it (as now), make the Rust build the player build, retire
   each module's C++ from that build once it passes a stated bar, then clean up the Rust;
+- *2026-12-15, later:* the owner's answers changed the goal and the phases; the current plan is
+  [Revised plan](#revised-plan-2026-12-15); the rest of this page is kept as written;
 - the remaining porting is about seven to eight more rounds of round 3's size, plus the check-building and the switch. No date.
 
 The earlier assessment ([A Rust port?](rust-port.md)) recommended on 2026-12-12 not to start a full rewrite. That
@@ -157,7 +159,8 @@ tagged):
   `src/rust`, 2026-12-15): the Rust carries only the experimental 64-bit build's forms, with the `FIXED_BUILD`
   branches built in, so the shipped and fixed variants would need switches in the Rust to survive.
 - **The scope of "fully":** the modern host and the Vulkan renderer (about 33,500 lines in `src/decomp/modern` with
-  the Rust glue, Observed by line count 2026-12-15; the 23,500 above was an older count) should move too, or debugging
+  the Rust glue, Observed by line count 2026-12-15; *corrected below, in the revised plan:* that count includes AMD's FSR
+  headers and the Rust glue) should move too, or debugging
   still crosses a language boundary. They come after the game, checked by captures and the `gr_*` call hash.
   SummonerFix (about 11,700 lines of C with its config app, Observed) is a separate product for the original exe: in
   or out is the owner's call. FFmpeg, Vulkan, Windows, the shaders and the Node tools stay as they are.
@@ -182,7 +185,69 @@ removed, and the scope.
   out to be an easier way to port other code. SummonerFix is ported too, and eventually merged into the Rust project,
   since everything is being rewritten anyway.
 
+## Revised plan (2026-12-15)
+
+Drafted with the advisor after the owner's answers. **Inferred** unless tagged.
+
+### End state
+
+One cargo workspace builds the 64-bit exe, with no C++ compiled into it. It holds the game, the engine, the script
+editor, the host (display, keys, brightness, registry and ini, movies, agent mode, the repeatable-run harness), the
+experimental build's fixes and features, and the OpenGL and Vulkan renderers. Direct3D, Glide and the 32-bit builds
+are not carried over; multiplayer is stubbed. The C++ project stays as it is, and its plain 64-bit exe stays the
+reference the Rust is checked against.
+
+### What is left besides the game and engine (Observed by line count, 2026-12-15)
+
+| Part | Lines | Where |
+|---|---|---|
+| Agent mode and the repeatable runs (`StateTrace`, `FixedSeed`, `FixedFrameTime`) | about 2,100 | `modern/agent.cpp`, `modern/repro.cpp` |
+| Display, keys, brightness, registry and ini, Bink through FFmpeg, host | about 2,100 | the other six `modern/*.cpp` |
+| The Vulkan renderer and its shaders | about 4,700 | `modern/vk_*`, `modern/shaders` (not AMD's FSR headers, 3,932 lines, which stay as shader source) |
+| The experimental and fixed features (autosave, cheats, controller, widescreen, game options, hi-res interface, level reverb) | about 2,200 | `src/decomp/experimental`; none of it is in Rust yet |
+| SummonerFix and its config app | about 11,700 | `src/summonerfix*`, C |
+| The Rust glue (goes away) | about 20,900 | `modern/rust_*.cpp` |
+
+The OpenGL back end (about 1,600 lines) is counted in the area table above. Multiplayer: whether single-player runs
+through the network units is **Unknown**; round 5 measures it with `--profile-units`. If it does, those units are the
+owner's "unless it is easier" case.
+
+### What changes from the phases above
+
+1. **Checks across two exes.** `--rust-check` compares a module only while its C++ is linked beside it. Before a
+   module's C++ leaves the Rust exe, it needs a check that compares the Rust exe with the C++ exe: the state trace,
+   save bytes, a screen hash, the `gr_*` call hash, or captures. That check is the retirement bar of phase 3.
+2. **The harness first.** Agent mode and the repeatable runs are host code, and every check uses them. They are the
+   first host parts ported, proven by identical traces of the same C++ game under the C++ and the Rust harness.
+3. **The inversion.** Today the C++ owns `main` and `link-build.mjs` links the Rust in as a static library. At
+   some point cargo must build the exe, with the shrinking C++ linked in as a library. This is the largest
+   structural risk, so it is tried early, as a spike in a worktree, not at the end.
+4. **The host and Vulkan have no Sum.exe original.** Their reference is the C++ host: captures, the call hash and a
+   clean Vulkan validation layer.
+5. **SummonerFix stays a 32-bit DLL** for the original exe, the one exception to "64-bit only". "Merged" means
+   shared crates with the Rust host (display, keys, brightness, widescreen), late in the plan. Its C version stays,
+   because the dual calls and the hybrid DLL depend on it.
+6. **Dependencies.** Vulkan, OpenGL, FFmpeg and Win32 need bindings: either crates (downloads, each needing the
+   owner's permission) or hand-written FFI. That is an owner decision; today the crate has no dependencies (Observed,
+   `Cargo.toml`).
+
+### Round 5: porting plus pilots
+
+At most 15 agents, with round 4's lock and worktree setup:
+- most agents continue porting gameplay and engine, as in round 4;
+- one builds the first workstream-0 check: script state in the trace;
+- one ports a single interface screen together with a screen-hash check;
+- one ports a small host unit (registry and ini) under its define;
+- one does the inversion spike: a cargo-built exe whose Rust `main` calls the existing C++;
+- the step-0 survey adds the multiplayer reach measurement.
+
+The pilots' results set the order of the later phases. Round 5 needs the owner's go once its plan is written in
+`src/rust/notes/round5-plan.md`.
+
 ## Next
 
 Round 4 is drafted in `src/rust/notes/round4-plan.md` and waits for the owner's go. Its first steps are the lock and
 worktree fixes and a reach survey. The first workstream-0 check, script state in the trace, can run beside it.
+
+*Update (2026-12-15):* round 4 ran and is done ([Parallel round 4](rust-port.md#parallel-round-4-2026-12-15)). Next is
+round 5 as defined in the [revised plan](#revised-plan-2026-12-15): its plan file, then the owner's go.
