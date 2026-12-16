@@ -21,8 +21,8 @@ summonerfix.ini, as SummonerFix's `reghook.c` does for the 32-bit builds.
 - **Acceptance** (Observed, 2026-12-15): the RegistryDump file is byte-identical in plain, `--rust` and `--rust-check`
   for the test folder's ini (514 lines) and for an ini with every key the layer reads changed (572 lines), and so are
   the ini after the run and the layer's 278 / 316 log lines. In the game the check mode compared 402 calls with 0
-  differences. The difftest: 0 differences in 126,744 calls of the seven functions over 40 ini variants and 3,000,000
-  calls of the CRT pieces; every one of 24 mutants (one per function) caught.
+  differences. The difftest: 0 differences in 126,504 calls of the seven functions over 40 ini variants and 3,000,000
+  calls of the CRT pieces; mutants: see "The difftest".
 
 ## Times (from `date`, 2026-12-15, EST)
 
@@ -34,7 +34,8 @@ summonerfix.ini, as SummonerFix's `reghook.c` does for the 32-bit builds.
 | first build of the Rust (cargo, the port) | 21:44 |
 | difftest 0 differences (40 ini variants x 3000 cases) | 21:52 |
 | in-game acceptance runs (game lock) | 22:12-22:20, 22:26-22:28 |
-| end | 22:40 |
+| final difftest and mutant run on the committed test | 22:48 |
+| end | 22:50 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -97,7 +98,10 @@ All Observed on 2026-12-15 with rustc 1.100.1, cargo offline (`CARGO_NET_OFFLINE
    import the same advapi32 functions through `-ladvapi32`) and in `--rust`. The exe has **one** `advapi32.dll`
    import descriptor, named in lower case (the Rust members' spelling: they come before `-ladvapi32` on the link
    line), with all eight advapi32 functions under it, `RegCreateKeyExA` included, which windows-sys does not give
-   (below) and so came from llvm-mingw's `libadvapi32.a`: lld merges the two sources by DLL name. All hints are 0 (in the plain exe too, whose descriptor is llvm-mingw's
+   (below) and so came from llvm-mingw's `libadvapi32.a`: lld merges the two sources by DLL name.
+   **No dlltool**: a fresh offline `cargo build --release` with only cargo's folder and the Windows folders on PATH
+   (`env -i`, no llvm-mingw, so no `dlltool` / `llvm-dlltool` reachable) built the library with the same 80
+   `advapi32.dll` members in 19.8 s (Observed): rustc writes the import members itself. All hints are 0 (in the plain exe too, whose descriptor is llvm-mingw's
    `ADVAPI32.dll`).
 4. **Feature gates.** windows-sys gates `RegCreateKeyExA` on `Win32_Security` (its `SECURITY_ATTRIBUTES` argument),
    `lstrcpynA` is in `Win32_Globalization`, `CharLowerA` in `Win32_UI_WindowsAndMessaging`; none is enabled. The Rust
@@ -191,29 +195,36 @@ the ini's keys, unknown, NULL, ""), every buffer shape (none, short, exactly fou
 precision), the host switched off now and then; the table fills now and then. The real registry is only read: writes
 go to fake keys or to invalid handles. Then the pure pieces against the CRT on random strings.
 
-Results (Observed, 2026-12-15, `--cases 3000 --variants 40`, 171 s):
+Results (Observed, 2026-12-15, `--cases 3000 --variants 40`, 196 s, on the committed test):
 
 | Row | Calls | Differences |
 |---|---|---|
-| RegOpenKeyExA | 21,758 | 0 |
-| RegCreateKeyExA | 7,301 | 0 |
-| RegQueryValueExA | 45,715 | 0 |
-| RegSetValueExA | 16,601 | 0 |
-| RegDeleteValueA | 7,304 | 0 |
-| RegDeleteKeyA | 4,665 | 0 |
-| RegCloseKey | 23,100 | 0 |
+| RegOpenKeyExA | 21,837 | 0 |
+| RegCreateKeyExA | 7,111 | 0 |
+| RegQueryValueExA | 45,670 | 0 |
+| RegSetValueExA | 16,790 | 0 |
+| RegDeleteValueA | 7,025 | 0 |
+| RegDeleteKeyA | 4,748 | 0 |
+| RegCloseKey | 23,323 | 0 |
 | atoi, strtoul16, scan_hex2, clamp_scale, cat3 (against the CRT / the C) | 600,000 each | 0 |
 
 What the first runs found (all in the Rust, fixed before the numbers above): the `_snprintf` device left the buffer's
 last byte untouched when the text fitted (the C++ always zeroes it); `sscanf("%2x")` on `0x` (above).
 
-**Mutants** (`--mutate all`: one change per Rust function, 12 variants x 800 cases each; the table is in the tool):
-24 of 24 caught, after three rounds. The first round caught 18: the open mutant (`ERROR_NOT_ENOUGH_MEMORY`) and
-`fake_index` (slot 15) were not caught because the test never filled the handle table (it now does, now and then),
-`read_size` (`GameWidth=1`) because no ini had that width (now one has), and three mutants could not change
-anything (an "other:" value that fails either way, an `atoi` overflow bound no random string reached, a clamp bound
-that gives the same value): replaced. Weakest catches: `read_size` (1 difference: one ini variant has
-`GameWidth=1`), `return_value`'s exact-size test (153, after an exact four-byte buffer shape was added; 1 before).
+**Mutants** (`--mutate all` on the committed test, one run, 12 variants x 800 cases per mutant; the table is in the
+tool; Observed 2026-12-15, 22:48): **24 of 24 caught.** Differences per mutant: RegOpenKeyExA 32, RegCreateKeyExA 214,
+RegQueryValueExA 1,857, RegSetValueExA 118, RegDeleteValueA 432, RegDeleteKeyA 284, RegCloseKey 1,426, read_size 1,
+fake_index 12, resolve_game_key 464, make_fake 360, store_name 1,810, return_value 8, return_dword 33, return_string
+47, query_config_value 3, query_stored_value 10, format_sz 115, atoi 1,114, strtoul16 784, scan_hex2 18,356,
+clamp_scale 131, cat_into 12,640, stricmp_eq 37. Thin catches: `read_size` (1: only one ini variant has
+`GameWidth=1`), `query_config_value` (3), `return_value` (8).
+
+How the table got there: the first `--mutate all` caught 18 of 24. The open mutant (`ERROR_NOT_ENOUGH_MEMORY`) and
+`fake_index` (slot 15) went uncaught because the test never filled the handle table (it now does, now and then);
+`read_size` (`GameWidth=1`) because no ini had that width (one now has); three mutants could not change any result
+(an "other:" value that fails either way, an `atoi` overflow bound no random string reached, a clamp bound that
+gives the same value) and were replaced, one of the replacements again (`p > 99` clamps 100 to 100). An exact
+four-byte buffer shape was added for `return_value`.
 
 ## Acceptance results
 
@@ -235,8 +246,11 @@ Ini B changes `[Display] GameWidth=Auto, GameHeight=600, Renderer=Glide, Interfa
 `[Sound] Soundcard`, and `[Registry]` (the three Version values, InstallPath, and five new keys: `sz:`, odd and spaced
 `hex:`, `dword:0x10`, an unknown prefix); `[Debug] Agent=1` and `TestSaves=1` stay. The size came out 1706x960
 (the screen's shape at 80 %) in all three. **With ini B none of the three exes reached the main menu** (state 0,
-frame 0 after 120 s, killed): the same in plain, so not the port's doing; which key stops it is Unknown (Inferred:
-`Renderer=Glide`, the only renderer choice changed). The dump was complete anyway (it is written at the layer's
+frame 0 after 120 s, killed): the same in plain, so not the port's doing; which key stops it is Unknown (the first line of
+summonerfix.log that ini A has and ini B never reaches is `modern display: borderless ...`: the game stops after the
+registry reads and before the window is set up). It is a finding about the plain build with that ini, not about this
+port; with ini B the game made 31 calls of the layer against ini A's 40, and the check exe wrote no report (below).
+The dump was complete anyway (it is written at the layer's
 first call, before the renderer starts).
 
 What the dump covers: the probe (level 2) reads the six config names in two spellings, unknown names, NULL and "",
@@ -267,8 +281,12 @@ the dump were removed (none left: `ls | grep -c r5reg` = 0).
 - `cargo test --release`: 132 passed (2 of them this module's: the CRT pieces, a fake key opened, queried and closed).
   This needed `cargo test` stand-ins for the C++ data and the glue's shims (`#[cfg(test)] mod test_env`, as camera.rs
   does): without them the test exe does not link (the module's `#[no_mangle]` exports keep the references).
-- registry.cpp is not a VC6 unit (MODERN_BUILD only), and vsdk/registry.cpp did not change; see the final report for the
-  sweep and the VC6 build.
+- registry.cpp is not a VC6 unit (MODERN_BUILD only) and vsdk/registry.cpp did not change; still: the strict sweep of
+  `vsdk/registry` (`VC6_STRICT=1`): 14 matched, 0 lost; `--config fixed` (VC6): `unresolved 0; multiply defined 0`;
+  the 32-bit clang build (`--config experimental --compiler clang`, which compiles both edited files with neither
+  define): `unresolved 0; multiply defined 0`.
+- `tools/check.mjs`'s setting-name check exempts `[Debug]` keys (its rule e), so the new `[Debug] RegistryDump` should
+  not fail it (Inferred from reading check.mjs; not run: the lead runs check.mjs at the merge).
 
 ## What the lead must run at the merge
 
