@@ -117,6 +117,9 @@ static inline void loadgame_fill_save_list(ui_listbox_entry *e)
     }
 }
 
+#ifdef RUST_VISIBILITY_STATES
+#define game_change_level cpp_game_change_level
+#endif
 // 0x431a40  Confidence: exact (VC6 byte match, match24; was likely) (the three copies into level_script_name: the binary has two inline strcpy
 // expansions of level_filename, one shared with the other sources). (level file name, script name or NULL
 // = the first conversation_save_table slot of the level, or the level name when it has none / is not in
@@ -154,11 +157,17 @@ void game_change_level(const char *filename, void *arg)
     if (gameseq_get_state() == 0)
         game_change_level_early = true;
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef game_change_level
+#endif
 
 // 0x431b70  init_ccmd_us_open_demo_thunk (static_initializers entry 99, jmp). Confidence: exact (compiler-generated).
 // 0x431b80  init_ccmd_us_open_demo: console_command::console_command. Confidence: exact (compiler-generated).
 console_command ccmd_us_open_demo("us_open_demo", "Toggles US_open_demo", cmd_us_open_demo);   // 0x5fade0
 
+#ifdef RUST_VISIBILITY_STATES
+#define cmd_us_open_demo cpp_cmd_us_open_demo
+#endif
 // 0x431ba0  Confidence: exact (the console's bool command macro).
 void cmd_us_open_demo()
 {
@@ -181,7 +190,13 @@ void cmd_us_open_demo()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef cmd_us_open_demo
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define state_boot_enter cpp_state_boot_enter
+#endif
 // 0x431c60  Confidence: exact. State 1 enter: back to the main menu, single player.
 void state_boot_enter()
 {
@@ -194,7 +209,13 @@ void state_boot_enter()
     level_entry_point = 1;
     interface_set_screen(SCREEN_MAIN_MENU, 0);
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef state_boot_enter
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define build_stamp_show cpp_build_stamp_show
+#endif
 // 0x431cb0  Confidence: exact. Once: the recipient of a stamped build, or "expired" and exit(1). Every
 // retail exe is unstamped (build_stamp_check returns 3), so only the flag is cleared.
 void build_stamp_show()
@@ -225,13 +246,25 @@ void build_stamp_show()
     }
     build_stamp_pending = 0;
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef build_stamp_show
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define state_boot_leave cpp_state_boot_leave
+#endif
 // 0x431df0  Confidence: exact. State 1 leave.
 void state_boot_leave()
 {
     cursor_visible = false;
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef state_boot_leave
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define state_boot_frame cpp_state_boot_frame
+#endif
 // 0x431e00  Confidence: exact. State 1 frame.
 void state_boot_frame()
 {
@@ -239,7 +272,13 @@ void state_boot_frame()
     interface_frame(PollInputEvents());
     interface_draw();
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef state_boot_frame
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define state_title_enter cpp_state_title_enter
+#endif
 // 0x431e20  Confidence: likely (the flag expression: sete / inc for the ?: is VC6's usual code). State 2
 // enter, on every game_change_level: new objects, party inventory and item types; multiplayer when the
 // previous state was 14.
@@ -253,12 +292,21 @@ void state_title_enter()
     items_reset_for_new_game();
     game_flags = (game_flags & 0x1c) | (prev == STATE_MP_SCREEN_18 ? GF_MULTIPLAYER : GF_SINGLE_PLAYER);
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef state_title_enter
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define state_title_frame cpp_state_title_frame
+#endif
 // 0x431e70  Confidence: exact. State 2 frame.
 void state_title_frame()
 {
     gameseq_set_state(STATE_GAME);
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef state_title_frame
+#endif
 
 // The four uses of the level name pass it to a bare ret (0x40acc0, the folded copy in new_gamelist.cpp's
 // range; D3102). No address of its own: identical-code folding keeps one bare ret. Name ours.
@@ -267,6 +315,9 @@ void loadgame_debug_hook(const char *level)
 {
 }
 
+#ifdef RUST_VISIBILITY_STATES
+#define state_loadgame_enter cpp_state_loadgame_enter
+#endif
 // 0x431e80  Confidence: exact (VC6 8966 byte match, m-1020: loadgame_fill_save_list takes the entry; the list
 // head reset stores next first, D11907) (the order of the font / callback stores). State 8 enter (never entered in
 // v1.40): the debug "Load" screen, a list of the *.s3d levels (or all level_script_table names when there
@@ -328,7 +379,13 @@ void state_loadgame_enter()
     }
     cursor_visible = true;
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef state_loadgame_enter
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define loadgame_level_list_cb cpp_loadgame_level_list_cb
+#endif
 // 0x432200  Confidence: exact (VC6 8966 byte match, m-1020: loadgame_fill_save_list takes the entry, D11907)
 // (the shape around the null check). The level list box's callback: a new
 // selection refills the save slots, a double click presses Load. Game bug (state 8 only): the selected
@@ -348,7 +405,13 @@ bool loadgame_level_list_cb(int event, int value)
     }
     return false;
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef loadgame_level_list_cb
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define loadgame_list_dblclick_cb cpp_loadgame_list_dblclick_cb
+#endif
 // 0x4322c0  Confidence: exact. The save list box's callback.
 bool loadgame_list_dblclick_cb(int event, int value)
 {
@@ -358,7 +421,13 @@ bool loadgame_list_dblclick_cb(int event, int value)
     }
     return false;
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef loadgame_list_dblclick_cb
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define loadgame_load_cb cpp_loadgame_load_cb
+#endif
 // 0x4322e0  Confidence: exact. Both buttons' callback: Load (id 0) changes to the selected level and slot,
 // Cancel (id 1) goes back to state 1.
 bool loadgame_load_cb(int event, int value)
@@ -379,7 +448,13 @@ bool loadgame_load_cb(int event, int value)
     }
     return false;
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef loadgame_load_cb
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define state_loadgame_frame cpp_state_loadgame_frame
+#endif
 // 0x432370  Confidence: exact. State 8 frame: Esc back to state 1, Enter presses Load.
 void state_loadgame_frame()
 {
@@ -394,9 +469,18 @@ void state_loadgame_frame()
     gr_clear();
     ui_draw(NULL);
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef state_loadgame_frame
+#endif
 
+#ifdef RUST_VISIBILITY_STATES
+#define state_loadgame_leave cpp_state_loadgame_leave
+#endif
 // 0x4323d0  Confidence: exact. State 8 leave: the window's destroy (slot 0, called directly on the object).
 void state_loadgame_leave()
 {
     loadgame_window.dtor();
 }
+#ifdef RUST_VISIBILITY_STATES
+#undef state_loadgame_leave
+#endif
