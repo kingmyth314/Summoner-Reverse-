@@ -15,7 +15,7 @@ are static initialisers and an empty atexit handler. Results (Observed unless ta
 - **Out of the game,** the trace test (`tools/rust-ls_wolong-difftest.mjs`) compares C++ and Rust on logging mocks:
   - **0 differences in 100,000 cases** (1.04 million logged world calls), and every one of the 63 Rust functions ran;
   - the negative control (`--naive`) gave 34 differences in 20,000 cases;
-  - per-function mutants: see "Check results".
+  - 64 of 64 per-function mutants were caught.
 - **Not run in the game** (the brief forbids it). The scenario writer's nine scenarios for these levels are in the
   queue (see "Coverage").
 
@@ -30,7 +30,13 @@ are static initialisers and an empty atexit handler. Results (Observed unless ta
 | Trace test first run (crashes of the test itself: PTR32 action names; then 34 differences, the float trap) | 07:03 to 07:20 |
 | Trace test 0 differences in 100,000 cases | about 07:22 |
 | First commit 59bfb43 | about 07:25 |
-| First link build of the Rust (`--rust`, queued behind the lock) | started 07:25 |
+| First link build of the Rust (`--rust`): queued 07:25, ran 07:33 | unresolved 0 on the first try |
+| `--rust-check` | ran 07:38, done 07:46 |
+| Mutants (first run stopped on the CRLF units; rerun) | 64 of 64 caught at 07:55 |
+| Plain x64, `--config fixed` (VC6), strict sweep of the five units | 07:58 to 08:10 |
+| End | about 08:12 |
+
+Most of the wall time after 07:25 was the build queue (4 slots, 15 agents).
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-3)
 
@@ -171,7 +177,7 @@ the game or at exit (brief: constructors stay C++).
 | `node tools/rust-ls_wolong-difftest.mjs --cases 100000` | **0 differences**, 1,041,771 world calls logged; about 9,000 frames and 3,000 of each other hook per level; 1,115-1,217 calls of each cutscene end; every Rust function ran; 720 scale losses and 4,517 trap firings |
 | the same, seeds 2 and 3 (100,000 cases each) | **0 differences** each (1,040,964 and 1,027,626 logged calls) |
 | the same with `--naive` (the double compare without rounding), 20,000 cases | **34 differences**, all in caverns frames (the trap firing on a character whose double sum is just below r*r) |
-| `--mutate all` (64 mutants: one per function, plus one in the inline jt_lose_item), 20,000 cases each | see below |
+| `--mutate all` (64 mutants: one per function, plus one in the inline jt_lose_item), 20,000 cases each | **64 of 64 caught**; the fewest differences 8 (the weakest mutant), most in the hundreds |
 
 **The trace test** (`src/rust/pathfinding/src/ls_wolong/tracetest.cpp`):
 - Every game function the units call is a mock that logs the call with its arguments and answers from a seeded
@@ -219,7 +225,7 @@ the game or at exit (brief: constructors stay C++).
 
 ## What the lead must run
 
-1. Builds: `--rust` and `--rust-check` (both `unresolved 0; multiply defined 0` here, see the commits).
+1. Builds: `--rust` and `--rust-check` (Observed here: both `unresolved 0; multiply defined 0`, each with its `.addr`).
 2. The nine writer scenarios above, plain, settled (`--define SETTLE_UNINIT`) and `--rust`, with `trace-diff`. Expected:
    identical. This module adds no never-written read, so plain and settled should agree with `--rust` here. The other
    round-6 modules may still move the stack.
@@ -238,6 +244,18 @@ the game or at exit (brief: constructors stay C++).
 | `engine/rust/ls_wolong_rust.h` | 61 / 82 |
 | The rename windows (five units, under `RUST_LS_WOLONG` only) | 98 added lines |
 | The trace test (`tracetest.cpp`, `difftest_root.rs`, `tools/rust-ls_wolong-difftest.mjs`) | 777 / 865 |
+
+## Builds and the sweep (Observed, 2026-12-16)
+
+All four configurations gave `unresolved 0; multiply defined 0`:
+- `--config experimental --compiler clang --arch x64 --rust`;
+- the same with `--rust-check`;
+- plain x64;
+- `--config fixed` (VC6).
+
+`VC6_STRICT=1 node tools/vc6-sweep.mjs --only "level_script_(wolong|wolong2|wolong_caverns|liangshan|jadetemple)\.cpp"
+--check src/decomp/vc6-matches.txt` gave 63 match, 0 lost. The windows are under `RUST_LS_WOLONG` only, so the shipped
+bytes are unchanged.
 
 ## Open risks
 
