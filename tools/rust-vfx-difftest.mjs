@@ -115,7 +115,7 @@ const MUTANTS = [
   ["emitter", "spawn", "spawn_accum -= n;", "spawn_accum -= n - 1;", "emitter_spawn"],
   ["emitter", "init_particle", "num_live++;", "num_live += 2;", "emitter_init_particle"],
   ["emitter", "apply_forces", "acc.y -= 9.8f;", "acc.y -= 9.7f;", "emitter_apply_forces"],
-  ["emitter", "move_particles", "EMITTER_SUBSTEPS(1.0f / 15.0f);", "EMITTER_SUBSTEPS(1.0f / 14.0f);", "emitter_move_particles"],
+  ["emitter", "move_particles", "EMITTER_DRIFT(dt);", "EMITTER_DRIFT(dt * 2.0f);", "emitter_move_particles"],
   ["emitter", "relocate", "ch_d0.relocate(base);", ";", "emitter_desc_relocate"],
   ["emitter", "init", "spawn_accum = 0.0f;", "spawn_accum = 0.5f;", "emitter_init"],
   ["emitter", "get_transform", "w0 = 255 - w1;", "w0 = 256 - w1;", "emitter_get_transform"],

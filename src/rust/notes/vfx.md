@@ -21,7 +21,9 @@ units).
 | Rust written, first `cargo build` of the module | 21:57 |
 | Difftest first built | 22:05 |
 | Difftest 0 differences (30 rounds) | 22:22 |
-| End | see the last commit |
+| Builds --rust / --rust-check / plain / fixed and the sweep done | 22:52 |
+| Difftest 3 x 300 rounds 0 differences, 45 of 45 mutants | 22:55 |
+| End (the last commit) | 22:58 |
 
 The build lock's queue cost about 25 minutes of waiting in all (Observed in `R5\locks\log.txt`: waits of 32 to 219 s
 per grant).
@@ -215,7 +217,43 @@ C++, both worlds and the stand-ins' call log compared byte for byte). The real v
 channel, material / camera, dummy, bit-array, Perlin, anim_track and attached-light units are linked; stand-ins for
 the renderer, bitmaps, light selection, the console, character bones, the vif records and effect_get_base.
 
-RESULTS-PLACEHOLDER
+**Results (Observed, 2026-12-15, 22:48).** Three runs of 300 rounds (seeds 1, 2, 3): 0 differences in all 45 rows.
+Cases per function and seed: 91 to 1,753 (get_num_tags about 13,100, process about 3,500, emitter_update about 1,500,
+emitter_spawn / init_particle / apply_forces / move_particles / get_transform 130 to 163 as outermost calls, and
+about 1,500 more each inside the compared update). Particle words that differed only as NaNs: 50, 14 and 176 (counted,
+not reported: see below). Each run takes about a second.
+
+**Mutants (Observed): 45 of 45 caught** (22:48-22:51 run: 44 of 45; the move_particles mutant, which changed the whole
+frames' step budget, made no difference: one 1/30 s step is taken per frame whatever the budget, the 0.5 s counter of
+the macro; it was replaced by one in the no-force drift and caught, 12 differences in 29 cases). Two other mutants of
+the first run were replaced: get_num_tags' (+1 tag) made both sides read past the tag arrays and crash the test, and
+move_particles' first one (the one-frame path) was rarely reached; the harness now also steps within one effect frame
+of last_t, the game's usual step.
+
+**What the difftest found (Observed):**
+- perlin_noise3's lazy init (1,791 rand draws on the first call) on the Rust side only: the check-mode exemption above.
+- NaN signs: with infinities and NaNs in the forces (an overflowing falloff), the two sides' particle velocities held
+  NaNs of opposite sign (`ffc00000` against `7fc00000`) after some updates. Part of it was a real difference of
+  form: `plane::distance_to_point` written as `q . n + (-sum)` flips a NaN's sign where clang's folded `q . n - sum`
+  keeps it (fixed: the Rust subtracts). The rest comes from which operand's NaN an SSE add keeps when both are NaNs,
+  which follows the operand order each compiler chose for a commutative add (neither language fixes it). The check
+  mode therefore treats a particle velocity / position word that is a NaN on both sides as equal, and counts it.
+- Harness errors only otherwise (a string outside the arena in a PTR32 field, a relocation of a shared descriptor,
+  instances without a base where the C++ also dereferences it).
+
+## Checks before the hand-off (Observed, 2026-12-15)
+
+- `cargo test --release` in src/rust/pathfinding: 132 passed (the module's code that calls the C++ is left out of
+  the unit tests, as skeleton.rs does; two layout / bit-field tests of its own).
+- `--config experimental --compiler clang --arch x64 --rust` and `--rust-check`: unresolved 0; multiply defined 0;
+  both wrote their `.addr` (22:52). Plain x64 (22:42) and `--config fixed` (VC6, 22:50): unresolved 0; multiply
+  defined 0.
+- Strict sweep of the three units (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only
+  "unnamed_vfx_0x536950|unnamed_vfx_emitter_0x55ff00|unnamed_vfx_mesh_0x562a30" --check src/decomp/vc6-matches.txt`):
+  40 match, 0 lost. Once, at 21:30, a `--help` that the sweep does not have ran the whole sweep outside the build lock
+  (5,618 match after the D27213 fix); every other build went through the lock.
+- Difftest: 0 differences (3 x 300 rounds), 45 of 45 mutants caught.
+- The game was not run.
 
 ## For the lead
 
