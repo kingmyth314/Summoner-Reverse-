@@ -14,7 +14,8 @@ on it is **Inferred** unless tagged otherwise. In short:
   the files. Building those checks is the first workstream, before porting those areas;
 - the recommendation is to keep the C++ decompilation for good: it is the byte-matched reference and builds the
   shipped, fixed and 32-bit exes. A finished port then means two trees, the C++ reference and a Rust game (an owner
-  decision, in the table at the end). *Withdrawn 2026-12-15:* the owner wants one code base, all in Rust; see
+  decision, in the table at the end). *Withdrawn 2026-12-15:* the owner wants the game wholly in Rust (64-bit, OpenGL and Vulkan), with the C++ project
+  left as it is; see
   [One code base](#one-code-base-owner-2026-12-15) below;
 - the order is: port behind the C ABI with the C++ beside it (as now), make the Rust build the player build, retire
   each module's C++ from that build once it passes a stated bar, then clean up the Rust;
@@ -165,6 +166,18 @@ tagged):
 
 The phases above are not rewritten until the owner answers the open points: the end state of the C++, what may be
 removed, and the scope.
+
+*Owner's answer (later on 2026-12-15), which settles most of the above:*
+- "One code base" means the Rust game contains no C++ at all: the game, the engine, the modern host and the Vulkan
+  renderer are all rewritten in Rust.
+- The C++ project is not moved, frozen or changed. The focus shifts to the Rust rewrite, and the C++ can be picked up
+  again later. (So the advisor's "freeze" and "archive or delete" points fall away; the C++ simply stays as it is
+  and keeps serving as the reference the checks compare against.)
+- The rewrite includes everything done for the C++ project, but only in its 64-bit form: the experimental player
+  build's fixes and features, the host's display, keys, brightness, widescreen, movies and agent mode, with the
+  OpenGL and Vulkan renderers. Not carried over: the 32-bit and VC6 builds, and the Direct3D and Glide back ends.
+- Still open (Unknown): the script editor, multiplayer, and whether SummonerFix (a patch for the original exe) has
+  any part in the Rust project.
 
 ## Next
 
