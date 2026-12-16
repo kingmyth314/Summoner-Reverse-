@@ -51,6 +51,13 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
+// The Rust port, round 6 (src/rust/notes/ls_core.md, 2026-12-16): with RUST_LS_CORE (tools/link-build.mjs --rust /
+// --rust-check, clang x64 only) a window around each ported function renames its definition to the C++ reference
+// cpp_<name> (the savegame members become members of savegame_lsc_cpp, engine/rust/ls_core_rust.h), while the calls in
+// the bodies keep the public names, which modern/rust_ls_core.cpp defines. Nothing changes without RUST_LS_CORE.
+#ifdef RUST_LS_CORE
+#include "engine/rust/ls_core_rust.h"
+#endif
 
 // Chunk tags (little-endian dwords).
 #define SAVEGAME_TAG_HEADER 0x67564153      // "SAVg"
@@ -153,6 +160,9 @@ savegame savegame_state;                             // 0x2493a38
 console_command ccmd_Preparse_scripts("Preparse_scripts", "Toggles Preparse_scripts",
                                       cmd_Preparse_scripts);   // 0x2493a28
 
+#ifdef RUST_LS_CORE
+#define cmd_Preparse_scripts cpp_cmd_Preparse_scripts
+#endif
 // 0x4cef30  Confidence: exact. The console's bool command (as cmd_map_mask in new_automap.cpp).
 void cmd_Preparse_scripts()
 {
@@ -175,6 +185,9 @@ void cmd_Preparse_scripts()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_LS_CORE
+#undef cmd_Preparse_scripts
+#endif
 
 // ---- the header's size table ------------------------------------------------------------------------
 // One printf and one stored dword per section, written out as in the binary.
@@ -183,6 +196,10 @@ void cmd_Preparse_scripts()
     *(int *)(header.data + *off) = value; \
     *off += 4
 
+#ifdef RUST_LS_CORE
+#define report_sizes cpp_report_sizes
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4ceff0  Confidence: exact.
 void savegame::report_sizes(int *off)
 {
@@ -212,6 +229,10 @@ void savegame::report_sizes(int *off)
     *(unsigned int *)(header.data + *off) = Script_filenames_tbl_checksum;
     *off += 4;
 }
+#ifdef RUST_LS_CORE
+#undef report_sizes
+#undef savegame
+#endif
 
 // The read side: the saved size must equal the current layout's.
 #define SAVEGAME_CHECK_SIZE(text, value) \
@@ -222,6 +243,10 @@ void savegame::report_sizes(int *off)
         return 0; \
     }
 
+#ifdef RUST_LS_CORE
+#define report_read_sizes cpp_report_read_sizes
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cf260  Confidence: exact. The script-table checksum after the sizes is skipped, not compared.
 int savegame::report_read_sizes(int *off)
 {
@@ -250,8 +275,16 @@ int savegame::report_read_sizes(int *off)
     *off += 4;
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef report_read_sizes
+#undef savegame
+#endif
 
 // ---- LENT helpers -----------------------------------------------------------------------------------
+#ifdef RUST_LS_CORE
+#define write_party_state cpp_write_party_state
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cf500  Confidence: exact (VC6 byte match, D16800: solo as `!= 0` and selected as one conditional
 // store, so 8966 merges selected and summon = -1 into `(sel | -8) << 7`; the solo bit is shr 7 / and 0x20).
 void savegame::write_party_state(int *off)
@@ -284,7 +317,15 @@ void savegame::write_party_state(int *off)
     *(savegame_party_state *)(living.data + *off) = ps;
     *off += sizeof(savegame_party_state);
 }
+#ifdef RUST_LS_CORE
+#undef write_party_state
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_party_state cpp_read_party_state
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cf680  Confidence: exact (copied to a local, then to the hidden result).
 savegame_party_state savegame::read_party_state(int *off)
 {
@@ -293,7 +334,15 @@ savegame_party_state savegame::read_party_state(int *off)
     *off += sizeof(savegame_party_state);
     return ps;
 }
+#ifdef RUST_LS_CORE
+#undef read_party_state
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define write_character cpp_write_character
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cf6c0  Confidence: exact (D10402: lent_max_hp copied through a parenthesised float temporary and stored as
 // its bits). Party members (type 7) also save their Player's +0x178 and skill points.
 int savegame::write_character(Character *c, int *off)
@@ -319,7 +368,15 @@ int savegame::write_character(Character *c, int *off)
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef write_character
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_character cpp_read_character
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cf790  Confidence: exact. The record is matched by name hash to an entity the level already made.
 int savegame::read_character(int *off)
 {
@@ -358,7 +415,15 @@ int savegame::read_character(int *off)
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef read_character
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define write_groups cpp_write_groups
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cf8d0  Confidence: exact (VC6 byte match) (the count is stored by moving *off back to the start and then forward).
 void savegame::write_groups(int *off)
 {
@@ -393,7 +458,15 @@ void savegame::write_groups(int *off)
     *(int *)(living.data + *off) = count;
     *off = end;
 }
+#ifdef RUST_LS_CORE
+#undef write_groups
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_groups cpp_read_groups
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cfa00  Confidence: exact.
 int savegame::read_groups(int *off)
 {
@@ -431,6 +504,10 @@ int savegame::read_groups(int *off)
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef read_groups
+#undef savegame
+#endif
 
 // ---- the object and the per-level data --------------------------------------------------------------
 // 0x4cfb80 savegame_state__clear  Confidence: exact. The constructor (init_savegame_state jumps here); it
@@ -449,6 +526,10 @@ savegame::savegame()
     }
 }
 
+#ifdef RUST_LS_CORE
+#define init_buffer cpp_init_buffer
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cfbb0  Confidence: exact.
 void savegame::init_buffer(ubyte *buf, int size)
 {
@@ -456,7 +537,15 @@ void savegame::init_buffer(ubyte *buf, int size)
     buffer_size = size;
     clear_buffer();
 }
+#ifdef RUST_LS_CORE
+#undef init_buffer
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define data_offset cpp_data_offset
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cfbd0  Confidence: exact (VC6 8966 byte match: the second switch assigns and breaks to one return, D12300; two switches with fall-through; the second is the jump table 0x4cfc30).
 // The bit offset of entry index of the given type in the level's block: 0 flag, 1 automap bit, 2 int,
 // 3 float (the variables start at the next whole byte, 32 bits each).
@@ -484,7 +573,15 @@ int savegame::data_offset(int level, int type, int index)
     }
     return offset;
 }
+#ifdef RUST_LS_CORE
+#undef data_offset
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define get_visit_count cpp_get_visit_count
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cfc40  Confidence: exact.
 int savegame::get_visit_count(int level)
 {
@@ -492,20 +589,44 @@ int savegame::get_visit_count(int level)
         return visit_counts[level];
     return 0;
 }
+#ifdef RUST_LS_CORE
+#undef get_visit_count
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define set_visit_count cpp_set_visit_count
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cfc60  Confidence: exact.
 void savegame::set_visit_count(int level, int count)
 {
     if (level >= 0 && level < SAVEGAME_NUM_LEVELS && visit_counts)
         visit_counts[level] = count;
 }
+#ifdef RUST_LS_CORE
+#undef set_visit_count
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define inc_visit_count cpp_inc_visit_count
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cfc80  Confidence: exact. From state_game_enter.
 void savegame::inc_visit_count(int level)
 {
     set_visit_count(level, get_visit_count(level) + 1);
 }
+#ifdef RUST_LS_CORE
+#undef inc_visit_count
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define get_flag cpp_get_flag
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cfca0  Confidence: exact.
 int savegame::get_flag(int level, const char *name)
 {
@@ -521,7 +642,15 @@ int savegame::get_flag(int level, const char *name)
     index = data_offset(level, 0, index);
     return (levels[level].data[index >> 3] & (1 << (index & 7))) != 0;
 }
+#ifdef RUST_LS_CORE
+#undef get_flag
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define set_flag cpp_set_flag
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cfd30  Confidence: exact (VC6 8966 byte match: byte and mask locals before the test, D12300; the two refresh calls are in both branches in the binary; whether the
 // source had them once after the if is not visible). Only setting a flag re-evaluates the quests.
 void savegame::set_flag(int level, const char *name, bool value)
@@ -549,7 +678,14 @@ void savegame::set_flag(int level, const char *name, bool value)
         savegame_refresh_character_flags();
     }
 }
+#ifdef RUST_LS_CORE
+#undef set_flag
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define savegame_refresh_object_flags cpp_savegame_refresh_object_flags
+#endif
 // 0x4cfe00  Confidence: exact. A level item with a +Event: flag is active (obj_flags bit 0) while the flag
 // is set; an item in a container switches the container.
 void savegame_refresh_object_flags()
@@ -580,7 +716,13 @@ void savegame_refresh_object_flags()
         }
     }
 }
+#ifdef RUST_LS_CORE
+#undef savegame_refresh_object_flags
+#endif
 
+#ifdef RUST_LS_CORE
+#define savegame_refresh_character_flags cpp_savegame_refresh_character_flags
+#endif
 // 0x4cfea0  Confidence: exact. A script object with a +Trigger: flag has its character's AI on while the
 // flag is set (party members are skipped).
 void savegame_refresh_character_flags()
@@ -602,7 +744,14 @@ void savegame_refresh_character_flags()
             c->set_ai_active(0);
     }
 }
+#ifdef RUST_LS_CORE
+#undef savegame_refresh_character_flags
+#endif
 
+#ifdef RUST_LS_CORE
+#define get_bit cpp_get_bit
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cff20  Confidence: exact. The bound is num_bits * 8, eight times the bits the block has (see NOTES).
 int savegame::get_bit(int level, int index)
 {
@@ -613,7 +762,15 @@ int savegame::get_bit(int level, int index)
     index = data_offset(level, 1, index);
     return (levels[level].data[index >> 3] & (1 << (index & 7))) != 0;
 }
+#ifdef RUST_LS_CORE
+#undef get_bit
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define set_bit cpp_set_bit
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4cff80  Confidence: exact (VC6 8966 byte match: byte and mask computed before the size check, D12300).
 void savegame::set_bit(int level, int index, bool value)
 {
@@ -634,7 +791,15 @@ void savegame::set_bit(int level, int index, bool value)
     else
         levels[level].data[byte] &= ~mask;
 }
+#ifdef RUST_LS_CORE
+#undef set_bit
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define get_int cpp_get_int
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0030  Confidence: likely (differs under cl 8966 in match26).
 int savegame::get_int(int level, const char *name)
 {
@@ -649,7 +814,15 @@ int savegame::get_int(int level, const char *name)
         return 0;
     return *(int *)(levels[level].data + (data_offset(level, 2, index) >> 3));
 }
+#ifdef RUST_LS_CORE
+#undef get_int
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define set_int cpp_set_int
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d00b0  Confidence: exact.
 void savegame::set_int(int level, const char *name, int value)
 {
@@ -664,7 +837,15 @@ void savegame::set_int(int level, const char *name, int value)
         return;
     *(int *)(levels[level].data + (data_offset(level, 2, index) >> 3)) = value;
 }
+#ifdef RUST_LS_CORE
+#undef set_int
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define get_float cpp_get_float
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0130  Confidence: exact (0.0f from 0x57eb84 when not found).
 float savegame::get_float(int level, const char *name)
 {
@@ -681,7 +862,15 @@ float savegame::get_float(int level, const char *name)
     *(int *)&value = *(int *)(levels[level].data + (data_offset(level, 3, index) >> 3));
     return value;
 }
+#ifdef RUST_LS_CORE
+#undef get_float
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define set_float cpp_set_float
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d01c0  Confidence: exact.
 void savegame::set_float(int level, const char *name, float value)
 {
@@ -698,7 +887,15 @@ void savegame::set_float(int level, const char *name, float value)
     float v = value;
     *(int *)(levels[level].data + off) = *(int *)&v;
 }
+#ifdef RUST_LS_CORE
+#undef set_float
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define find_flag_level cpp_find_flag_level
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0240  Confidence: exact (VC6 8966 byte match: the search loop written out, the index set only when
 // found and kept across the levels in EBX, set to -1 once before the loop; the found code inside the level
 // loop, D13800). Returns the flag's bit in the first level whose list holds the hash
@@ -723,12 +920,20 @@ int savegame::find_flag_level(unsigned int hash)
     }
     return 0;
 }
+#ifdef RUST_LS_CORE
+#undef find_flag_level
+#undef savegame
+#endif
 
 // ---- conversation blocks --------------------------------------------------------------------------------
 // A block (savegame_layout_conversation): int "has data", the speaker hashes, the topic count of each
 // speaker, the topic hashes, the speaker bits (bit = speaker + kind; (speakers + 7) & ~7 bytes reserved),
 // then four bits per topic (bit = 4 * topic + kind).
 
+#ifdef RUST_LS_CORE
+#define init_conversation_slot cpp_init_conversation_slot
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d02d0  Confidence: likely (the speaker / topic induction variables; the speaker-bit loop runs over one
 // kind with a one-case switch, written as in the binary; D22304: the save info read through CONVERSATION_SAVE_INFO
 // at each use (no info local) and n zeroed before the speaker hash store: 140 -> 112; left: register choice and the
@@ -823,7 +1028,15 @@ void savegame::init_conversation_slot(int level, int slot, conversation_speaker 
         }
     }
 }
+#ifdef RUST_LS_CORE
+#undef init_conversation_slot
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define has_conversation_data cpp_has_conversation_data
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0590  Confidence: exact (the count read with a 4-byte memcpy: a load and test, not cmp [mem], 0; D14700).
 bool savegame::has_conversation_data(int level, int slot)
 {
@@ -835,7 +1048,15 @@ bool savegame::has_conversation_data(int level, int slot)
     memcpy(&v, conversations[level][slot].data, 4);
     return v != 0;
 }
+#ifdef RUST_LS_CORE
+#undef has_conversation_data
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define get_speaker_bit cpp_get_speaker_bit
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d05f0  Confidence: likely (D16806: the count read through the macro in the loop and the re-test give the
 // binary's re-test; D18305: the hashes read through an unsigned pointer `hp` give the binary's data / bits_off
 // registers. Left: 8966 creates hp before the count test, and adds bits_off before data at the end). Nothing is read before the level has been entered once.
@@ -871,7 +1092,15 @@ int savegame::get_speaker_bit(int level, int slot, const char *speaker, int kind
     int bit = i + kind;
     return ((1 << (bit & 7)) & (data + (bit >> 3))[bits_off]) != 0;
 }
+#ifdef RUST_LS_CORE
+#undef get_speaker_bit
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define set_speaker_bit cpp_set_speaker_bit
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d06e0  Confidence: likely (differs under cl 8966 in match26; D20801: mask and byte index as int locals before
 // the value test, as set_bit's D12300, give the binary's bit code. Left: level / this / the hash pointer registers;
 // D22305: the search as get_speaker_bit's hp walk with n as the bound and the re-test through the macro: 73 -> 54;
@@ -928,7 +1157,15 @@ void savegame::set_speaker_bit(int level, int slot, const char *speaker, int kin
             set_speaker_bit(level, j, speaker, kind, value, false);
     }
 }
+#ifdef RUST_LS_CORE
+#undef set_speaker_bit
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define get_topic_bit cpp_get_topic_bit
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0870  Confidence: likely (differs under cl 8966 in match26; D20802: the speaker count read through the macro
 // in the loop and the re-test (as D16806), a `counts` pointer local and first zeroed before count give the binary's
 // 8-byte frame with hash spilled and count zeroed; left: 8966 walks two pointers where the binary walks the counts
@@ -976,7 +1213,15 @@ int savegame::get_topic_bit(int level, int slot, const char *speaker, const char
     i = kind + (j + first) * 4;
     return (data[bits_off + (i >> 3)] & (1 << (i & 7))) != 0;
 }
+#ifdef RUST_LS_CORE
+#undef get_topic_bit
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define set_topic_bit cpp_set_topic_bit
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d09e0  Confidence: likely (differs under cl 8966 in match26; D22302: the speaker count through the macro in the
 // loop and the re-test, a counts pointer with each hash read at the fixed difference 4 - counts_off from its count
 // (the binary walks one pointer), and mask / byte as int locals before the value test (D20801): 134 -> 67. Left:
@@ -1042,14 +1287,30 @@ void savegame::set_topic_bit(int level, int slot, const char *speaker, const cha
             set_topic_bit(level, j, speaker, topic, kind, value, false);
     }
 }
+#ifdef RUST_LS_CORE
+#undef set_topic_bit
+#undef savegame
+#endif
 
 // ---- quests, level items --------------------------------------------------------------------------------
+#ifdef RUST_LS_CORE
+#define get_quest_bit cpp_get_quest_bit
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0c00  Confidence: exact (signed / and %).
 int savegame::get_quest_bit(int quest)
 {
     return (quest_flags.data[quest / 8] & (1 << (quest % 8))) != 0;
 }
+#ifdef RUST_LS_CORE
+#undef get_quest_bit
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define set_quest_bit cpp_set_quest_bit
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0c40  Confidence: exact (`cmp dl, 1`: compared with true; byte shifts).
 void savegame::set_quest_bit(int quest, bool value)
 {
@@ -1061,7 +1322,15 @@ void savegame::set_quest_bit(int quest, bool value)
     else
         quest_flags.data[index] &= ~(ubyte)(1 << bit);
 }
+#ifdef RUST_LS_CORE
+#undef set_quest_bit
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define quest_evaluate cpp_quest_evaluate
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0c90 quest_evaluate  Confidence: exact. Setting a quest's +Invalidate: flag closes the quest.
 void savegame::quest_evaluate(unsigned int flag_hash)
 {
@@ -1076,7 +1345,15 @@ void savegame::quest_evaluate(unsigned int flag_hash)
         }
     }
 }
+#ifdef RUST_LS_CORE
+#undef quest_evaluate
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_item_add cpp_level_item_add
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0d00  Confidence: exact (VC6 byte match, D16807: every access through level_item_hashes.data, no data
 // local, gives the binary's [data + off] base / index order).
 int savegame::level_item_add(const char *name)
@@ -1099,7 +1376,15 @@ int savegame::level_item_add(const char *name)
     }
     return 0;
 }
+#ifdef RUST_LS_CORE
+#undef level_item_add
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_item_remove cpp_level_item_remove
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0d60  Confidence: exact (VC6 byte match, D16805: the search at a byte offset of the data as in
 // level_item_add).
 int savegame::level_item_remove(const char *name)
@@ -1126,7 +1411,15 @@ int savegame::level_item_remove(const char *name)
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef level_item_remove
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_item_has cpp_level_item_has
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0dd0  Confidence: exact (VC6 byte match, D16805: the hashes read at a byte offset as in level_item_add,
 // each into a local before the compare).
 int savegame::level_item_has(const char *name)
@@ -1145,11 +1438,19 @@ int savegame::level_item_has(const char *name)
     }
     return 0;
 }
+#ifdef RUST_LS_CORE
+#undef level_item_has
+#undef savegame
+#endif
 
 // ---- two-stage objects --------------------------------------------------------------------------------
 // An entry is name_hash_nocase(level_script_name + object name) in the current level's list; its two bits
 // are bit 0 open, bit 1 locked (doors; for level containers bit 0 is "used").
 
+#ifdef RUST_LS_CORE
+#define two_stage_set cpp_two_stage_set
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d0e20  Confidence: likely (D17003: the container path that finds an existing entry stores open in
 // bit 0 and clears bit 1). Doors (lobj flag 0x100) keep open and locked; a new container entry keeps open only.
 // D22300: the count and hash-row byte offsets (coff, hoff) computed at the top from cur_level_index, the row read
@@ -1245,7 +1546,15 @@ void savegame::two_stage_set(bool open, bool locked, lobj *obj)
     count++;
     *(int *)(two_stage.data + coff) = count;
 }
+#ifdef RUST_LS_CORE
+#undef two_stage_set
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define two_stage_get cpp_two_stage_get
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1110  Confidence: likely (the bool outputs are stored from `& 1` without setne; D20803: the hash row as a byte
 // offset `hoff` computed with base, before the calls, gives the binary's prologue (`lea ebp, [4*edx + 0xcc]`) and
 // the data re-read after them; left: the binary keeps hash in the frame in the search loop, and the door loop's
@@ -1287,8 +1596,16 @@ void savegame::two_stage_get(bool *open, bool *locked, lobj *obj)
     } else
         *locked = false;
 }
+#ifdef RUST_LS_CORE
+#undef two_stage_get
+#undef savegame
+#endif
 
 // ---- automap labels ------------------------------------------------------------------------------------
+#ifdef RUST_LS_CORE
+#define automap_label_add cpp_automap_label_add
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d12b0  Confidence: exact (D10402: x and z copied through parenthesised float temporaries).
 void savegame::automap_label_add(int level, int script, automap_label *label)
 {
@@ -1316,7 +1633,15 @@ void savegame::automap_label_add(int level, int script, automap_label *label)
     memcpy(map_labels.data + off, label->text, strlen(label->text));
     *(int *)map_labels.data = count + 1;
 }
+#ifdef RUST_LS_CORE
+#undef automap_label_add
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define automap_label_remove cpp_automap_label_remove
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1390  Confidence: exact (VC6 byte match, cl 8966, D17401: x and z read into a two-float array, which gives
 // the binary's frame: start below the pair; was likely). Each record is copied field by field into locals, the
 // layer load is dead.
@@ -1359,7 +1684,15 @@ void savegame::automap_label_remove(int level, int script, automap_label *label)
         }
     }
 }
+#ifdef RUST_LS_CORE
+#undef automap_label_remove
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define automap_labels_reset_level cpp_automap_labels_reset_level
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d14f0  Confidence: exact (count * 0x34 and (i + 1) * 0x34 are kept as running values in the binary).
 // Only caller cmd_reset_map_labels. Record layout as savegame_automap_label: level, script, x, z, layer
 // (0xc bytes), text at +0x14 (D7504: the old source skipped 0x10 there and walked 0x38-byte records).
@@ -1397,28 +1730,60 @@ void savegame::automap_labels_reset_level(int level, int script)
     }
     *(int *)map_labels.data = count;
 }
+#ifdef RUST_LS_CORE
+#undef automap_labels_reset_level
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define automap_label_count cpp_automap_label_count
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1620  Confidence: exact.
 int savegame::automap_label_count()
 {
     return *(int *)map_labels.data;
 }
+#ifdef RUST_LS_CORE
+#undef automap_label_count
+#undef savegame
+#endif
 
 // ---- hot buttons: 5 members x 6 buttons x {bool used, bool kind, int id} --------------------------------
+#ifdef RUST_LS_CORE
+#define hot_buttons_clear_member cpp_hot_buttons_clear_member
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1630  Confidence: exact.
 void savegame::hot_buttons_clear_member(int member)
 {
     if (member >= 0 && member < 5)
         memset(hot_buttons.data + member * 6 * sizeof(savegame_hot_button), 0, 6 * sizeof(savegame_hot_button));
 }
+#ifdef RUST_LS_CORE
+#undef hot_buttons_clear_member
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define hot_button_clear cpp_hot_button_clear
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1660  Confidence: exact (memset of 6 bytes: a dword and a word store).
 void savegame::hot_button_clear(int member, int slot)
 {
     if (member >= 0 && member < 5 && slot >= 0 && slot < 6)
         memset(hot_buttons.data + (member * 6 + slot) * sizeof(savegame_hot_button), 0, sizeof(savegame_hot_button));
 }
+#ifdef RUST_LS_CORE
+#undef hot_button_clear
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define hot_button_set cpp_hot_button_set
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d16a0  Confidence: likely (the record is walked with a byte offset, the section pointer re-read for
 // every store; kind != 0 is computed once before the loop). The same {kind, id} on the member's other
 // buttons is cleared.
@@ -1451,7 +1816,15 @@ void savegame::hot_button_set(int kind, int id, int member, int slot)
         }
     }
 }
+#ifdef RUST_LS_CORE
+#undef hot_button_set
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define hot_button_get cpp_hot_button_get
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1770  Confidence: exact (the kind byte copied out with a 1-byte memcpy, so it sits in memory, in the
 // dead `member` slot, and is read back as a dword with `and 0xff`, as in the binary; D14700).
 bool savegame::hot_button_get(int *kind, int *id, int member, int slot)
@@ -1472,14 +1845,30 @@ bool savegame::hot_button_get(int *kind, int *id, int member, int slot)
     }
     return used != 0;
 }
+#ifdef RUST_LS_CORE
+#undef hot_button_get
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define clear_buffer cpp_clear_buffer
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d17e0  Confidence: exact.
 void savegame::clear_buffer()
 {
     memset(buffer, 0, buffer_size);
 }
+#ifdef RUST_LS_CORE
+#undef clear_buffer
+#undef savegame
+#endif
 
 // ---- the layout (savegame_build_layout's order) ---------------------------------------------------------
+#ifdef RUST_LS_CORE
+#define layout_header cpp_layout_header
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1800  Confidence: exact (VC6 byte match) (store order).
 void savegame::layout_header()
 {
@@ -1487,7 +1876,15 @@ void savegame::layout_header()
     used = 0x1f8;
     header.size = 0x1f8;
 }
+#ifdef RUST_LS_CORE
+#undef layout_header
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_thumbnail cpp_layout_thumbnail
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1820  Confidence: exact (VC6 byte match) (the padding is added to used in one expression in the binary).
 void savegame::layout_thumbnail()
 {
@@ -1496,7 +1893,15 @@ void savegame::layout_thumbnail()
     used += 0xed1e;                  // 201 x 151 RGB565
     thumbnail.size = 0xed1e;
 }
+#ifdef RUST_LS_CORE
+#undef layout_thumbnail
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_level_data cpp_layout_level_data
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1860  Confidence: exact.
 void savegame::layout_level_data()
 {
@@ -1515,7 +1920,15 @@ void savegame::layout_level_data()
         used += levels[i].size;
     }
 }
+#ifdef RUST_LS_CORE
+#undef layout_level_data
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_conversation cpp_layout_conversation
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d18e0  Confidence: exact (VC6 byte match, D18301: the level's row of sections through a pointer `row`
 // and `row[slot]` for the two first stores give the binary's frame slots and store order; the "_m1" test
 // written out with info->name re-read gives lea [name + len - 3], the helper gives [len + name - 3]).
@@ -1552,7 +1965,15 @@ void savegame::layout_conversation()
         }
     }
 }
+#ifdef RUST_LS_CORE
+#undef layout_conversation
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_items cpp_layout_items
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d19e0  Confidence: exact (VC6 byte match) (the middle size is folded to n * 4 + 8 in the binary).
 void savegame::layout_items()
 {
@@ -1564,7 +1985,15 @@ void savegame::layout_items()
     used += (num_item_types + 7) >> 3;
     items.size += (num_item_types + 7) >> 3;
 }
+#ifdef RUST_LS_CORE
+#undef layout_items
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_inventory cpp_layout_inventory
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1a50  Confidence: exact.
 void savegame::layout_inventory()
 {
@@ -1572,7 +2001,15 @@ void savegame::layout_inventory()
     used += 0x20a0;
     inventory.size = 0x20a0;
 }
+#ifdef RUST_LS_CORE
+#undef layout_inventory
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_living cpp_layout_living
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1a80  Confidence: exact (VC6 byte match) (one call: the record part is a temporary).
 void savegame::layout_living()
 {
@@ -1585,7 +2022,15 @@ void savegame::layout_living()
     used += records * SAVEGAME_MAX_LIVING + 0x198;
     living.size += records * SAVEGAME_MAX_LIVING + 0x198;
 }
+#ifdef RUST_LS_CORE
+#undef layout_living
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_camera cpp_layout_camera
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1ae0  Confidence: exact.
 void savegame::layout_camera()
 {
@@ -1593,7 +2038,15 @@ void savegame::layout_camera()
     used += 0x28;
     camera.size = 0x28;
 }
+#ifdef RUST_LS_CORE
+#undef layout_camera
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_item_objects cpp_layout_item_objects
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1b10  Confidence: exact.
 void savegame::layout_item_objects()
 {
@@ -1601,7 +2054,15 @@ void savegame::layout_item_objects()
     used += 0x18b4;
     item_objects.size = 0x18b4;
 }
+#ifdef RUST_LS_CORE
+#undef layout_item_objects
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_quest_flags cpp_layout_quest_flags
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1b40  Confidence: exact. Also clears the 200 quest bits through quest_journal_set_entry.
 void savegame::layout_quest_flags()
 {
@@ -1613,7 +2074,15 @@ void savegame::layout_quest_flags()
     for (i = 0; i < MAX_QUESTS; i++)
         quest_journal_set_entry(i, 0);
 }
+#ifdef RUST_LS_CORE
+#undef layout_quest_flags
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_level_items cpp_layout_level_items
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1b80  Confidence: exact.
 void savegame::layout_level_items()
 {
@@ -1621,7 +2090,15 @@ void savegame::layout_level_items()
     used += sizeof(savegame_level_item_list);
     level_item_hashes.size = sizeof(savegame_level_item_list);
 }
+#ifdef RUST_LS_CORE
+#undef layout_level_items
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_two_stage cpp_layout_two_stage
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1bb0  Confidence: exact. The unpadded byte count 0x673f, not sizeof (0x6740 under VC6; D5400).
 void savegame::layout_two_stage()
 {
@@ -1629,7 +2106,15 @@ void savegame::layout_two_stage()
     used += SAVEGAME_TWO_STAGE_BYTES;
     two_stage.size = SAVEGAME_TWO_STAGE_BYTES;
 }
+#ifdef RUST_LS_CORE
+#undef layout_two_stage
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_automap_labels cpp_layout_automap_labels
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1be0  Confidence: exact.
 void savegame::layout_automap_labels()
 {
@@ -1637,7 +2122,15 @@ void savegame::layout_automap_labels()
     used += 4 + SAVEGAME_MAX_LABELS * sizeof(savegame_automap_label);
     map_labels.size = 4 + SAVEGAME_MAX_LABELS * sizeof(savegame_automap_label);
 }
+#ifdef RUST_LS_CORE
+#undef layout_automap_labels
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define layout_hot_buttons cpp_layout_hot_buttons
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1c10  Confidence: exact.
 void savegame::layout_hot_buttons()
 {
@@ -1645,6 +2138,10 @@ void savegame::layout_hot_buttons()
     used += 5 * 6 * sizeof(savegame_hot_button);
     hot_buttons.size = 5 * 6 * sizeof(savegame_hot_button);
 }
+#ifdef RUST_LS_CORE
+#undef layout_hot_buttons
+#undef savegame
+#endif
 
 // ---- writing ---------------------------------------------------------------------------------------------
 // 0x4d1c40  Confidence: exact (EH frame for the File; the stubs stand for the untagged sections, which are
@@ -1690,6 +2187,10 @@ int savegame::write(const char *filename, int unk, const char *description)
     return 1;
 }
 
+#ifdef RUST_LS_CORE
+#define write_header cpp_write_header
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1df0  Confidence: exact (m-1020c: the closing `off += 4; return off <= header.size;` gives both
 // registers; D14705) (D12302: the three strings are copied as memcpy(dst, src, strlen(src)) into the
 // zeroed fields: the binary's `not ecx; dec ecx` count feeds rep movs, so no NUL is copied; a level file
@@ -1725,14 +2226,30 @@ int savegame::write_header(const char *description)
     off += 4;
     return off <= header.size;
 }
+#ifdef RUST_LS_CORE
+#undef write_header
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define write_thumbnail cpp_write_thumbnail
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1f80  Confidence: exact. The thumbnail saveload_capture_thumbnail rendered.
 int savegame::write_thumbnail()
 {
     memcpy(thumbnail.data, saveload_thumbnail_pixels, thumbnail.size);
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef write_thumbnail
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define write_items cpp_write_items
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d1fb0  Confidence: exact. The type count, each type's name hash, then flag bit 0 of each type.
 int savegame::write_items()
 {
@@ -1757,7 +2274,15 @@ int savegame::write_items()
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef write_items
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define write_inventory cpp_write_inventory
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d2090  Confidence: exact.
 int savegame::write_inventory()
 {
@@ -1783,7 +2308,15 @@ int savegame::write_inventory()
     *(int *)(inventory.data + off) = off + 4;
     return off + 4 <= inventory.size;
 }
+#ifdef RUST_LS_CORE
+#undef write_inventory
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define write_living cpp_write_living
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d2150  Confidence: exact (m-1020c: `off += 4; return off <= living.size;` at the end; with
 // `return off + 4 <= ...` 8966 kept the constant 4 in EDI for every `off += 4`; D14705). The inactive list contributes the entities that are not summons, or that
 // have flag 0x40000.
@@ -1830,7 +2363,15 @@ int savegame::write_living()
     off += 4;
     return off <= living.size;
 }
+#ifdef RUST_LS_CORE
+#undef write_living
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define write_camera cpp_write_camera
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d2320  Confidence: exact.
 int savegame::write_camera()
 {
@@ -1841,7 +2382,15 @@ int savegame::write_camera()
     memcpy(camera.data + 4, state, sizeof(state));
     return camera.size >= 0x28;
 }
+#ifdef RUST_LS_CORE
+#undef write_camera
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define write_item_objects cpp_write_item_objects
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d2370  Confidence: likely (D18306: c set first and tested through c, get_item through containers[ci],
 // gives the binary's container pointer (&c->pos) and order; left: count and the float temporary in swapped
 // frame slots). Containers in use whose first item is not a level item, then up to 32 loose
@@ -1920,12 +2469,24 @@ int savegame::write_item_objects()
     *(int *)(item_objects.data + piles_off) = piles;
     return off <= item_objects.size;
 }
+#ifdef RUST_LS_CORE
+#undef write_item_objects
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define chunk_stub cpp_chunk_stub
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d25a0 savegame_chunk_stub  Confidence: exact.
 int savegame::chunk_stub()
 {
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef chunk_stub
+#undef savegame
+#endif
 
 // ---- reading ---------------------------------------------------------------------------------------------
 // 0x4d25b0  Confidence: exact (VC6 byte match, D18302: the thumbnail size read into an int local `n` for the
@@ -2041,6 +2602,10 @@ int savegame::read_thumbnail_file(const char *filename, int unk)
     return 1;
 }
 
+#ifdef RUST_LS_CORE
+#define read_header cpp_read_header
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d29f0  Confidence: exact. -1: no tag, wrong version or unknown level / script; 0: a section size
 // differs; else whether the header length field matches.
 int savegame::read_header(char *level_name, char *script_name, int *unk_a8, float *level_time,
@@ -2080,7 +2645,15 @@ int savegame::read_header(char *level_name, char *script_name, int *unk_a8, floa
     off += 4;
     return off == stored;
 }
+#ifdef RUST_LS_CORE
+#undef read_header
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_items cpp_read_items
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d2b70  Confidence: likely (differs under cl 8966 in match26).
 int savegame::read_items()
 {
@@ -2104,7 +2677,15 @@ int savegame::read_items()
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef read_items
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_inventory cpp_read_inventory
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d2c90  Confidence: exact (m-1020c: the item rename written out in a block that changes hash in place,
 // not through savegame_remap_item_hash; the closing size read with a 4-byte memcpy; D14700, D14703).
 int savegame::read_inventory()
@@ -2146,7 +2727,15 @@ int savegame::read_inventory()
     off += 4;
     return off == size;
 }
+#ifdef RUST_LS_CORE
+#undef read_inventory
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_living cpp_read_living
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d2dc0  Confidence: exact (VC6 byte match) (the two leader loops share the set-leader tail in the binary; written with
 // the call inside each loop). Missing party members and the summon are created first; every record must
 // match an entity.
@@ -2236,7 +2825,15 @@ int savegame::read_living()
         party_toggle_hold();
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef read_living
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_camera cpp_read_camera
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d3100  Confidence: exact. The follow test reads the low byte of the camera flags (`not cl / test cl, 1`).
 int savegame::read_camera()
 {
@@ -2262,7 +2859,15 @@ int savegame::read_camera()
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef read_camera
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_item_objects cpp_read_item_objects
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d31e0  Confidence: exact (m-1020c: the three axes are temporaries of the matrix constructor and pos is
 // declared in each loop, so pos takes the slot of the last axis; the lock byte read with a 1-byte memcpy;
 // D14700, D14704). The gold piles are recreated with a count of 1: the saved amount is skipped (see NOTES).
@@ -2336,7 +2941,15 @@ int savegame::read_item_objects()
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef read_item_objects
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_level_items cpp_read_level_items
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d33f0  Confidence: exact (VC6 byte match, D16805: the level item through a record pointer, the list
 // searched at a byte offset as in level_item_add; the next object is fetched before the list test). Level items whose name is
 // no longer in the level item list (picked up) are deleted, with their container.
@@ -2381,7 +2994,15 @@ int savegame::read_level_items()
     savegame_refresh_object_flags();
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef read_level_items
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_two_stage cpp_read_two_stage
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d34e0  Confidence: likely (the length check is written twice, as in the binary; the counter runs
 // down while the hash pointer runs up; D22301: the hashes read at a running byte offset hoff of the data, re-read
 // each pass, as the binary; left: 8966 keeps i and count where the binary runs one down-counter). Doors go to
@@ -2438,7 +3059,15 @@ int savegame::read_two_stage()
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef read_two_stage
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define read_automap_labels cpp_read_automap_labels
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d3740  Confidence: exact (VC6 byte match, cl 8966, D17402: x and z read into a two-float array, which puts
 // count in the binary's frame slot; was likely). The current level's labels become custom map labels.
 int savegame::read_automap_labels()
@@ -2478,20 +3107,44 @@ int savegame::read_automap_labels()
     }
     return 1;
 }
+#ifdef RUST_LS_CORE
+#undef read_automap_labels
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define set_pending_load cpp_set_pending_load
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d3870  Confidence: exact.
 void savegame::set_pending_load(const char *filename, int slot)
 {
     strcpy(pending_load, filename);
     pending_slot = slot;
 }
+#ifdef RUST_LS_CORE
+#undef set_pending_load
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define pending_load_length cpp_pending_load_length
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d38b0  Confidence: exact.
 int savegame::pending_load_length()
 {
     return strlen(pending_load);
 }
+#ifdef RUST_LS_CORE
+#undef pending_load_length
+#undef savegame
+#endif
 
+#ifdef RUST_LS_CORE
+#define load_pending cpp_load_pending
+#define savegame savegame_lsc_cpp
+#endif
 // 0x4d38d0  Confidence: exact. From state_game_enter, after game_change_level has loaded the level.
 int savegame::load_pending()
 {
@@ -2501,6 +3154,10 @@ int savegame::load_pending()
     pending_slot = -1;
     return result;
 }
+#ifdef RUST_LS_CORE
+#undef load_pending
+#undef savegame
+#endif
 
 // 0x4d3920  Confidence: exact (an unused TextFile local; EH frame). From GameInit.
 void savegame_alloc()
@@ -2671,11 +3328,17 @@ void level_parse_automap_table()
     }
 }
 
+#ifdef RUST_LS_CORE
+#define level_script_event_flag_clear cpp_level_script_event_flag_clear
+#endif
 // 0x4d4150  Confidence: exact.
 void level_script_event_flag_clear()
 {
     level_script_event_active = false;
 }
+#ifdef RUST_LS_CORE
+#undef level_script_event_flag_clear
+#endif
 
 // 0x4d4160  Confidence: exact (EH frame for the TextFile). The buffer order is the call order; the level
 // item list starts as every $Name: of level_items.tbl.
@@ -2712,6 +3375,9 @@ void savegame_build_layout()
 }
 
 // ---- game stages (console command gamestage) -------------------------------------------------------------
+#ifdef RUST_LS_CORE
+#define game_stage_set cpp_game_stage_set
+#endif
 // 0x4d42e0  Confidence: exact (VC6 byte match) (two fall-through switches, jump tables 0x4d46f8 for stage - 1 and 0x4d4750;
 // the party joins jump-thread into the second switch's level_entered_by_load test). Sets the story flags of
 // every stage up to the given one, adds Jekhar / Rosalind / Flece, then (unless the level was entered from a
@@ -2840,7 +3506,13 @@ void game_stage_set(int stage)
         party_set_level(4);
     }
 }
+#ifdef RUST_LS_CORE
+#undef game_stage_set
+#endif
 
+#ifdef RUST_LS_CORE
+#define game_stage_get cpp_game_stage_get
+#endif
 // 0x4d47b0  Confidence: exact. The highest stage whose flags are set (act2_done and found_jekhar are tested
 // although game_stage_set never sets them).
 int game_stage_get()
@@ -2887,7 +3559,13 @@ int game_stage_get()
         return 2;
     return savegame_state.get_flag(6, "lenele1c_flag_found_flece") != 0;
 }
+#ifdef RUST_LS_CORE
+#undef game_stage_get
+#endif
 
+#ifdef RUST_LS_CORE
+#define savegame_location_allowed cpp_savegame_location_allowed
+#endif
 // 0x4d4a50  Confidence: exact (VC6 8966 byte match: each case assigns result and breaks, one return, so the
 // compiler duplicates the return into each case instead of merging the three flag cases, D13802; byte-indexed
 // jump table 0x4d4b98 / 0x4d4b7c over cur_level_index + 1). 0 the
@@ -2934,12 +3612,18 @@ int savegame_location_allowed()
     }
     return result;
 }
+#ifdef RUST_LS_CORE
+#undef savegame_location_allowed
+#endif
 
 // 0x4d4bc0 static_init_ccmd_gamestage (jmp) /
 // 0x4d4bd0 init_ccmd_gamestage. Compiler-generated. Confidence: exact.
 console_command ccmd_gamestage("gamestage", "Set the important event flags to different stages of the game.",
                                cmd_gamestage);   // 0x24dfb30
 
+#ifdef RUST_LS_CORE
+#define cmd_gamestage cpp_cmd_gamestage
+#endif
 // 0x4d4bf0  Confidence: exact (the call path returns at once).
 void cmd_gamestage()
 {
@@ -2955,11 +3639,17 @@ void cmd_gamestage()
     if (doing_help_for_comand)
         print_to_console("Usage: gamestage <x>, where x is the stage of the game.", 0);
 }
+#ifdef RUST_LS_CORE
+#undef cmd_gamestage
+#endif
 
 // 0x4d4c50 static_init_ccmd_savegame (jmp) /
 // 0x4d4c60 init_ccmd_savegame. Compiler-generated. Confidence: exact.
 console_command ccmd_savegame("savegame", "Save the game to a file", cmd_savegame);   // 0x2494b20
 
+#ifdef RUST_LS_CORE
+#define cmd_savegame cpp_cmd_savegame
+#endif
 // 0x4d4c80  Confidence: exact.
 void cmd_savegame()
 {
@@ -3012,11 +3702,17 @@ void cmd_savegame()
         sprintf(string_buffer, "Error saving \"%s\".\n", filename);
     print_to_console(string_buffer, 0);
 }
+#ifdef RUST_LS_CORE
+#undef cmd_savegame
+#endif
 
 // 0x4d4e70 static_init_ccmd_loadgame (jmp) /
 // 0x4d4e80 init_ccmd_loadgame. Compiler-generated. Confidence: exact.
 console_command ccmd_loadgame("loadgame", "Load a previously saved game", cmd_loadgame);   // 0x2493a18
 
+#ifdef RUST_LS_CORE
+#define cmd_loadgame cpp_cmd_loadgame
+#endif
 // 0x4d4ea0  Confidence: exact.
 void cmd_loadgame()
 {
@@ -3055,6 +3751,9 @@ void cmd_loadgame()
     } else
         print_to_console("Unable to read header from file.\n", 0);
 }
+#ifdef RUST_LS_CORE
+#undef cmd_loadgame
+#endif
 
 // 0x4d4ff0 static_init_script_object_timers (jmp) /
 // 0x4d5000 init_script_object_timers: the implicit
@@ -3189,6 +3888,9 @@ void level_create_world_effects()
         level_effects[i].handle = fx_create_world(level_effects[i].name, level_effects[i].flag);
 }
 
+#ifdef RUST_LS_CORE
+#define level_script_select cpp_level_script_select
+#endif
 // 0x4d5570  Confidence: exact. Without a script
 // (or in multiplayer) "<level>.vfx" is written into the next effect record, which level_effect_count does
 // not cover (see NOTES); in multiplayer the music comes from the table.
@@ -3223,7 +3925,13 @@ void level_script_select()
     if ((game_flags & GF_MULTIPLAYER) && cur_level_index != -1)
         level_music = music_find_by_name(level_script_table[cur_level_index].music);
 }
+#ifdef RUST_LS_CORE
+#undef level_script_select
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_script_load_steps cpp_level_script_load_steps
+#endif
 // 0x4d56d0  Confidence: exact.
 int level_script_load_steps(const char *level_file)
 {
@@ -3236,7 +3944,13 @@ int level_script_load_steps(const char *level_file)
         return level_script_table[i].load_steps;
     return 10000;
 }
+#ifdef RUST_LS_CORE
+#undef level_script_load_steps
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_add_navpoint cpp_level_add_navpoint
+#endif
 // 0x4d5720  Confidence: likely (the vector arithmetic is the inline vector3 operators, D500). The navpoint
 // is dropped onto the geometry below it (a ray 1 up to 1000 down) and takes that face's layer.
 bool level_add_navpoint(s3d_navpoint *src)
@@ -3278,14 +3992,26 @@ bool level_add_navpoint(s3d_navpoint *src)
     }
     return true;
 }
+#ifdef RUST_LS_CORE
+#undef level_add_navpoint
+#endif
 
+#ifdef RUST_LS_CORE
+#define navpoints_reset cpp_navpoints_reset
+#endif
 // 0x4d58e0  Confidence: exact. Caller level_load_files.
 void navpoints_reset()
 {
     navpoint_count = 0;
     level_item_count = 0;
 }
+#ifdef RUST_LS_CORE
+#undef navpoints_reset
+#endif
 
+#ifdef RUST_LS_CORE
+#define script_object_suspend cpp_script_object_suspend
+#endif
 // 0x4d58f0  Confidence: exact.
 void script_object_suspend(int index)
 {
@@ -3304,7 +4030,13 @@ void script_object_suspend(int index)
     if (c->get_current_move())
         c->instance->clear_action_anims();
 }
+#ifdef RUST_LS_CORE
+#undef script_object_suspend
+#endif
 
+#ifdef RUST_LS_CORE
+#define script_object_resume_index cpp_script_object_resume_index
+#endif
 // 0x4d5960  Confidence: exact.
 void script_object_resume_index(int index)
 {
@@ -3316,7 +4048,13 @@ void script_object_resume_index(int index)
     if (so->suspended)
         script_object_resume(so);
 }
+#ifdef RUST_LS_CORE
+#undef script_object_resume_index
+#endif
 
+#ifdef RUST_LS_CORE
+#define conversation_execute_action cpp_conversation_execute_action
+#endif
 // 0x4d5990  Confidence: likely (jump table 0x4d5dec; the tails of kinds 7 and 11 are shared in the binary).
 // D16802: the two formats read into `fmt` before the sprintf with a call argument (EBX is then saved only
 // in kind 1, as in the binary) and kind 11 as `>= : true / false`; only kind 7's false call still differs
@@ -3436,7 +4174,13 @@ void conversation_execute_action(dialogue_action *a)
         break;
     }
 }
+#ifdef RUST_LS_CORE
+#undef conversation_execute_action
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_script_use cpp_level_script_use
+#endif
 // 0x4d5e20  Confidence: exact. Callers character_use_skill, container_examine, ...
 char level_script_use(const char *name)
 {
@@ -3444,16 +4188,26 @@ char level_script_use(const char *name)
         return level_script_use_fn(name);
     return 0;
 }
+#ifdef RUST_LS_CORE
+#undef level_script_use
+#endif
 
 // 0x4d5e40 static_init_ccmd_door_open (jmp) /
 // 0x4d5e50 init_ccmd_door_open. Compiler-generated. Confidence: exact.
 console_command ccmd_door_open("door_open", "open a specified door in the level.", cmd_door_open);   // 0x25388b0
 
+#ifdef RUST_LS_CORE
+#define cmd_door_open cpp_cmd_door_open
+#endif
 // 0x4d5e70  Confidence: exact. door_find_by_name's result is not tested: an unknown name passes an
 // uninitialised lobj (see NOTES).
 void cmd_door_open()
 {
+#if defined(RUST_LS_CORE) || defined(SETTLE_UNINIT)
+    lobj *l = NULL;      // settled: an unknown door name leaves l unwritten (the Rust passes NULL too)
+#else
     lobj *l;
+#endif
     door_info *d;
 
     if (calling_a_command_function) {
@@ -3464,7 +4218,13 @@ void cmd_door_open()
     if (doing_help_for_comand)
         print_to_console("Usage: door_open door_name", 0);
 }
+#ifdef RUST_LS_CORE
+#undef cmd_door_open
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_script_flag_hash_known cpp_level_script_flag_hash_known
+#endif
 // 0x4d5ed0  Confidence: exact.
 int level_script_flag_hash_known(unsigned int hash)
 {
@@ -3476,7 +4236,13 @@ int level_script_flag_hash_known(unsigned int hash)
                 return 1;
     return 0;
 }
+#ifdef RUST_LS_CORE
+#undef level_script_flag_hash_known
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_script_int_hash_known cpp_level_script_int_hash_known
+#endif
 // 0x4d5f10  Confidence: exact.
 int level_script_int_hash_known(unsigned int hash)
 {
@@ -3488,7 +4254,13 @@ int level_script_int_hash_known(unsigned int hash)
                 return 1;
     return 0;
 }
+#ifdef RUST_LS_CORE
+#undef level_script_int_hash_known
+#endif
 
+#ifdef RUST_LS_CORE
+#define name_hash_nocase cpp_name_hash_nocase
+#endif
 // 0x4d5f50  Confidence: exact (the Crc32 constructor is inline, then init 0x552120 and update 0x552130).
 // A name longer than 127 characters overruns the local copy.
 int name_hash_nocase(const char *name)
@@ -3506,7 +4278,13 @@ int name_hash_nocase(const char *name)
     crc.init();
     return crc.update(buf, len);
 }
+#ifdef RUST_LS_CORE
+#undef name_hash_nocase
+#endif
 
+#ifdef RUST_LS_CORE
+#define quest_find_by_name cpp_quest_find_by_name
+#endif
 // 0x4d5ff0  Confidence: exact. A NULL name gives quest 0, not -1.
 int quest_find_by_name(const char *name)
 {
@@ -3519,7 +4297,13 @@ int quest_find_by_name(const char *name)
             return i;
     return -1;
 }
+#ifdef RUST_LS_CORE
+#undef quest_find_by_name
+#endif
 
+#ifdef RUST_LS_CORE
+#define quest_journal_set_entry cpp_quest_journal_set_entry
+#endif
 // 0x4d6040  Confidence: exact. Shows "Quest Journal Updated" whatever the value (also for the 200 clears of
 // savegame_layout_quest_flags).
 void quest_journal_set_entry(int quest, int value)
@@ -3532,7 +4316,13 @@ void quest_journal_set_entry(int quest, int value)
         savegame_state.set_quest_bit(quest, false);
     hud_show_message(XSTR("Quest Journal Updated", 476));
 }
+#ifdef RUST_LS_CORE
+#undef quest_journal_set_entry
+#endif
 
+#ifdef RUST_LS_CORE
+#define quest_get_current_step cpp_quest_get_current_step
+#endif
 // 0x4d6080  Confidence: exact. The index of the last stage reached: stages count while their flag is set
 // (or they have none), up to the +Invalidate: entry.
 int quest_get_current_step(int quest)
@@ -3555,6 +4345,9 @@ int quest_get_current_step(int quest)
     }
     return step;
 }
+#ifdef RUST_LS_CORE
+#undef quest_get_current_step
+#endif
 
 // 0x4d6100  Confidence: exact (m-1020c: both loops are top-tested whiles, `while (!Accept("#End"))` and
 // `while (Accept("+Script:"))`, and every save info field goes through CONVERSATION_SAVE_INFO; D14702).
@@ -3603,6 +4396,9 @@ void script_filenames_parse_table()
     }
 }
 
+#ifdef RUST_LS_CORE
+#define level_script_find cpp_level_script_find
+#endif
 // 0x4d6300  Confidence: exact.
 int level_script_find(const char *level_name)
 {
@@ -3613,7 +4409,13 @@ int level_script_find(const char *level_name)
             return i;
     return -1;
 }
+#ifdef RUST_LS_CORE
+#undef level_script_find
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_script_find_index cpp_level_script_find_index
+#endif
 // 0x4d6340  Confidence: exact.
 int level_script_find_index(int level, const char *script_name)
 {
@@ -3629,7 +4431,13 @@ int level_script_find_index(int level, const char *script_name)
     }
     return -1;
 }
+#ifdef RUST_LS_CORE
+#undef level_script_find_index
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_table_find_id cpp_level_table_find_id
+#endif
 // 0x4d6390  Confidence: exact.
 int level_table_find_id(int level)
 {
@@ -3640,7 +4448,13 @@ int level_table_find_id(int level)
             return i;
     return -1;
 }
+#ifdef RUST_LS_CORE
+#undef level_table_find_id
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_format_display_name cpp_level_format_display_name
+#endif
 // 0x4d63b0  Confidence: likely (block order; D18303: the two "Unknown" exits written as early returns give the
 // binary's search-loop registers; 8966 merges them into one block. Left: the four text loads use EAX / ECX / EDX
 // one step behind the binary's ECX / EDX / EAX). The localized name up to its first digit or '#'.
@@ -3666,7 +4480,13 @@ void level_format_display_name(char *out, int level)
     } else
         strcpy(out, localize_string_or_invalid(level_display_names[i].text));
 }
+#ifdef RUST_LS_CORE
+#undef level_format_display_name
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_table_display_name cpp_level_table_display_name
+#endif
 // 0x4d64c0  Confidence: exact.
 char *level_table_display_name(int level)
 {
@@ -3674,7 +4494,13 @@ char *level_table_display_name(int level)
         return NULL;
     return localize_string_or_invalid(level_table[level].display_name);
 }
+#ifdef RUST_LS_CORE
+#undef level_table_display_name
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_ambient_pause_all cpp_level_ambient_pause_all
+#endif
 // 0x4d64f0  Confidence: exact. Cutscene start.
 void level_ambient_pause_all()
 {
@@ -3683,7 +4509,13 @@ void level_ambient_pause_all()
     for (i = 0; i < level_ambient_count; i++)
         sound_emitter_pause(level_ambients[i].emitter);
 }
+#ifdef RUST_LS_CORE
+#undef level_ambient_pause_all
+#endif
 
+#ifdef RUST_LS_CORE
+#define level_ambient_unpause_all cpp_level_ambient_unpause_all
+#endif
 // 0x4d6520  Confidence: exact.
 void level_ambient_unpause_all()
 {
@@ -3692,15 +4524,25 @@ void level_ambient_unpause_all()
     for (i = 0; i < level_ambient_count; i++)
         sound_emitter_unpause(level_ambients[i].emitter);
 }
+#ifdef RUST_LS_CORE
+#undef level_ambient_unpause_all
+#endif
 
 // 0x4d6550 static_init_ccmd_door_close (jmp) /
 // 0x4d6560 init_ccmd_door_close. Compiler-generated. Confidence: exact.
 console_command ccmd_door_close("door_close", "closes a specified door in the level.", cmd_door_close);   // 0x253ef30
 
+#ifdef RUST_LS_CORE
+#define cmd_door_close cpp_cmd_door_close
+#endif
 // 0x4d6580  Confidence: exact.
 void cmd_door_close()
 {
+#if defined(RUST_LS_CORE) || defined(SETTLE_UNINIT)
+    lobj *l = NULL;      // settled: an unknown door name leaves l unwritten (the Rust passes NULL too)
+#else
     lobj *l;
+#endif
     door_info *d;
 
     if (calling_a_command_function) {
@@ -3711,16 +4553,26 @@ void cmd_door_close()
     if (doing_help_for_comand)
         print_to_console("Usage: door_close door_name", 0);
 }
+#ifdef RUST_LS_CORE
+#undef cmd_door_close
+#endif
 
 // 0x4d65d0 static_init_ccmd_door_toggle (jmp) /
 // 0x4d65e0 init_ccmd_door_toggle. Compiler-generated. Confidence: exact.
 console_command ccmd_door_toggle("door_toggle", "opens or closes a specified door in the level.",
                                  cmd_door_toggle);   // 0x24ed5f0
 
+#ifdef RUST_LS_CORE
+#define cmd_door_toggle cpp_cmd_door_toggle
+#endif
 // 0x4d6600  Confidence: exact.
 void cmd_door_toggle()
 {
+#if defined(RUST_LS_CORE) || defined(SETTLE_UNINIT)
+    lobj *l = NULL;      // settled: an unknown door name leaves l unwritten (the Rust passes NULL too)
+#else
     lobj *l;
+#endif
     door_info *d;
 
     if (calling_a_command_function) {
@@ -3731,3 +4583,6 @@ void cmd_door_toggle()
     if (doing_help_for_comand)
         print_to_console("Usage: door_toggle door_name", 0);
 }
+#ifdef RUST_LS_CORE
+#undef cmd_door_toggle
+#endif

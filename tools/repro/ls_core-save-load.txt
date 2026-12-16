@@ -1,0 +1,35 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, arrival). Round-6 ls_core porter, 2026-12-16,
+# WRITTEN WITHOUT A RUN. Targets: game/level_scripts.cpp (src/rust/notes/ls_core.md) through the console commands
+# bound below: Preparse_scripts (the bool toggle), gamestage 3 (game_stage_set: the story flags of stages 1-3 through
+# set_flag, quest_evaluate and the two refresh functions; Flece's and Rosalind's joins; party_set_level and the
+# rings unless the level was entered from a save), the status line of gamestage (game_stage_get is not called by
+# it), savegame lscore1 (cmd_savegame: savegame_location_allowed, then savegame::write -> write_header,
+# report_sizes, write_items, write_inventory, write_living -> write_party_state, write_character, write_groups,
+# write_camera, write_item_objects), the agent's savenow (the same writers without the location rule), and last
+# loadgame lscore1 (cmd_loadgame -> read_info -> read_header, set_pending_load, game_change_level; then on the new
+# level load_pending -> read -> read_items, read_inventory, read_living, read_camera, read_item_objects,
+# read_level_items, read_two_stage, read_automap_labels; level_script_select, layout and the level hooks).
+# Developer commands, not player input: an equivalence test only. The saves go to the test folder's savetest\
+# (TestSaves). Timing Inferred. 5,400 frames = 90 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=Preparse_scripts
+#ini ConsoleKeys Numpad2=gamestage 3
+#ini ConsoleKeys Numpad3=savegame lscore1
+#ini ConsoleKeys Numpad4=loadgame lscore1
+atframe 300
+party
+postkey Numpad1
+atframe 400
+postkey Numpad2
+atframe 900
+party
+flag iona_ext_found_rosalind
+atframe 1200
+postkey Numpad3
+atframe 1500
+savenow
+atframe 1800
+postkey Numpad4
+atframe 4000
+party
+atframe 5400
