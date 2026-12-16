@@ -608,7 +608,7 @@ static void dump_world(FILE *f, int frame)
 // The level scripts' own state, off by default (with the key off not one byte of the trace changes):
 //   F line: three more hashes at its end, " w <script variables> q <cutscene> e <triggers and events>". They are not
 //           part of "h", so a trace with the key on, its new columns and lines removed, is the trace with it off.
-//   w: the 45 level script units' own globals (their .bss and worldmap's .data, the table below; timers as the time
+//   w: the 39 level script units' file-scope globals (their .bss and worldmap's .data, the table below; timers as the time
 //      left, level object pointers and sound handles as set / not set).
 //   q: the cutscene "queue": the playing cutscene.tbl entry and its shot, fade and vis set, the pending escape
 //      cutscene, the saved actors, the cutscene script (its name, clock, objects and their actions), whether the
