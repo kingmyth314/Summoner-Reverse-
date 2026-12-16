@@ -275,3 +275,20 @@ and 1,854 functions are in Rust. Round 6 is not planned yet. The pilots point to
 - more host units through `windows-sys`;
 - interface screens with both screen hashes;
 - script checks for the level scripts.
+
+*Update (2026-12-16, later):* round 6 and the rounds after it are drafted with the advisor in
+`src/rust/notes/round6-plan.md` (not launched). It starts with a serial step 0:
+- close round 5's evidence gaps;
+- make trace comparisons check lengths;
+- add a reference build that settles the original's never-written reads;
+- allow more than one game slot;
+- survey reach by function;
+- merge the spike as a second build path.
+
+The round itself ports the level scripts (7 porters) and runs these pilots:
+- the Rust harness;
+- three new checks: save bytes, the `gr_*` call hash, sound calls;
+- 2 to 4 interface screens;
+- the first retirement of a module's C++ from the Rust exe.
+
+After it, about ten more porting rounds (Inferred) take the rest, each area only once its check exists.
