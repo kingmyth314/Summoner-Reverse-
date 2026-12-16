@@ -6,7 +6,7 @@
 // with the 64-bit player build's clang flags, and runs the comparison. No game files are built in.
 //
 //   node tools/rust-parse_strings-difftest.mjs [--rounds N (200)] [--seed S (1)] [--tables DIR] [--no-run]
-//   node tools/rust-parse_strings-difftest.mjs --mutate all|NAME [--rounds N (40)] [--tables DIR]
+//   node tools/rust-parse_strings-difftest.mjs --mutate all|NAME [--rounds N (100)] [--tables DIR]
 // --tables: every file of DIR is also parsed (read as bytes; e.g. tables a test dumped from the game's packfile). They
 // are read at run time and never copied anywhere.
 // --mutate: per function, a copy of its unit with one deliberate one-line change in that function goes to
@@ -225,7 +225,7 @@ const fixed = fixedUnits.map((u) => compile(u, objName(u)));
 const base = Object.fromEntries(Object.entries(units).map(([k, u]) => [k, compile(u, objName(u))]));
 if (args.includes("--mutate")) {
   const which = opt("--mutate", "all");
-  const rounds = opt("--rounds", "40");
+  const rounds = opt("--rounds", "100");
   const dir = join(out, "mutants");
   mkdirSync(dir, { recursive: true });
   let caught = 0, total = 0;

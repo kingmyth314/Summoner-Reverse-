@@ -28,8 +28,9 @@ Files:
 | `--rust` link build: unresolved 0, multiply defined 0 | 22:28 |
 | `--rust-check` link build | 22:36 |
 | Plain x64 and VC6 fixed builds | 22:48 |
-| Mutants: 103 of 103 caught (second pass, with the real tables) | 22:51 |
-| End | 22:58 |
+| Mutants: 103 of 103 caught (with the real tables) | 22:51 |
+| Mutants: 103 of 103 caught (synthetic only, the default command) | 23:01 |
+| End | 23:03 |
 
 The build lock was the slow part: most grants waited 3 to 5 minutes (173 to 283 s), because up to ten agents queued at
 once.
@@ -57,6 +58,11 @@ once.
     - The 64-bit build rounded both locals to float at every digit (`cvtsd2ss` after `addsd`, `mulss` for the scale;
       Observed in the clang output).
     - Fixed under `MODERN_BUILD`: the locals are doubles; VC6 bytes unchanged.
+    - `MODERN_BUILD` is every clang build, the 32-bit one (x87, `-mfpmath=387`) included. There the double locals
+      give the original's code again (Inferred). The 32-bit clang exe was not built in this round.
+    - **This changes the plain x64 build.** Every fractional value of every table that differed in the last place now
+      parses as the original. The lead's traces of plain before the round against plain after it will differ in many
+      scenarios. The check: revert 73c5239 alone, and they should be identical again (Inferred; not run).
     - Every fractional number of every table reaches this function. Inferred: the 64-bit build parsed some of them one
       unit in the last place off the original.
   - **`byte_count_to_string` 0x515760 (D27552, 64-bit build).**
@@ -104,15 +110,15 @@ event slot after the 103 functions, shown in the report's `events:` line. None i
 - 139 of the 140 functions byte-match, so their VC6 build is the original's code; a dual call adds nothing for them.
 - The one that does not match, `ParseUInt` 0x516380, has no caller: no call of it outside parse.cpp in the decomp
   tree (grep), and 0 calls in reach.md. A dual call would never trigger.
-- The two fixes (D27551, D27552) are in the 64-bit build only. Dual calls run the VC6 code, so they cannot see them.
+- The two fixes (D27551, D27552) are in the clang builds only. Dual calls run the VC6 code, so they cannot see them.
 - **A request to the lead instead.** The repeatable runs of the table-loading scenarios (below), plain before and
   after the fix commit 73c5239. They show what D27551 changes in the 64-bit build: a parsed float one unit in the last
   place, now as the original.
 
 ## The function ledger
 
-The reach is from the game agent's preliminary `scratchpad\round5\reach.md` (2026-12-15 22:15, 40 of the 86 scenarios).
-The final file may add more class (a) functions.
+The reach is from the game agent's `scratchpad\round5\reach.md` (final, 86 scenarios; the call counts below are
+over all of them).
 
 Coverage classes:
 - **(a)**: reached by scenarios.
@@ -128,20 +134,20 @@ Check mode:
 
 | Function | Check | Class | Notes |
 |---|---|---|---|
-| is_blank 0x514ec0 | c | a (6,680 calls) | |
+| is_blank 0x514ec0 | c | a (14,195 calls) | |
 | trim_leading_whitespace 0x514f00, trim_trailing_whitespace 0x514f60 | c | b | aliasing (dest == src) mirrored on the scratch |
-| trim_whitespace 0x514fb0 | c | a (171) | |
-| int_to_string_with_commas 0x5152a0 | c | b | |
-| gr_string_truncate_ellipsis 0x5153b0 | c | b | gr_get_string_size runs on both sides; its only write is gr_current_font, which ends the same |
-| strcat_char 0x5154d0, strlwr 0x5155e0, strupr 0x515620 | c | strlwr a (15,788); others b | in place: the Rust works on a copy |
-| stristr 0x515500 | c | a (26.6 million) | the hottest function of the module; pure, compared every call |
+| trim_whitespace 0x514fb0 | c | a (339) | |
+| int_to_string_with_commas 0x5152a0 | c | a (1,200; writer-statscreen) | |
+| gr_string_truncate_ellipsis 0x5153b0 | c | a (300; screens-journal) | gr_get_string_size runs on both sides; its only write is gr_current_font, which ends the same |
+| strcat_char 0x5154d0, strlwr 0x5155e0, strupr 0x515620 | c | strlwr a (33,520); others b | in place: the Rust works on a copy |
+| stristr 0x515500 | c | a (53.3 million) | the hottest function of the module; pure, compared every call |
 | int_to_string, int_to_hex_string, float_to_string, byte_count_to_string, vector3_to_string_buf, ptr_to_hex_string (0x515660-0x515880) | c | b | byte_count_to_string holds D27552 |
 | string_to_wide_charmap 0x5158d0, wide_charmap_to_string 0x515910 | c | b | the scratch starts as dest (unwritten bytes) |
 | format_indented_column 0x515030, format_indented_column_b 0x515170 | left | | variadic |
 
 **unnamed_string_0x5566e0.cpp: 42 ported, 27 left in C++.**
 
-None of the unit's 69 functions is called in the 40 scenarios (reach.md). So every ported one is class (b).
+None of the unit's 69 functions is called in the 86 scenarios (reach.md). So every ported one is class (b).
 
 | Function | Check | Class |
 |---|---|---|
@@ -178,13 +184,13 @@ Left in C++:
 | SkipLine, SkipWhitespaceAndLine, ReadNextLine, AcceptQuoted, ParseBool, ParseUInt | c | b |
 | ParseDelimitedString, ParseMultiline, ParseMultilineJoined, ParseStringList, ParseFloatList, ParseFlags | c | b |
 | bool_to_cstr, vector3_to_cstr, matrix3_to_cstr | c | b |
-| Close | t | a (17,546) |
+| Close | t | a (37,105) |
 | Error | t | b |
 | file_write_text_block | t | b |
 | file_blast_into_buffer | t | b |
 
 Notes on the parse.cpp rows:
-- SkipWhitespace has 8.6 million calls; Accept 4.1 million.
+- SkipWhitespace has 18.2 million calls; Accept 8.7 million.
 - ParseIntList is compared only without a lookup callback: with one it runs the C++ alone.
 - The String out-parameter functions (SkipLine, SkipWhitespaceAndLine, ParseDelimitedString, ParseMultiline,
   ParseMultilineJoined, ParseStringList) are compared on the heap only.
@@ -205,7 +211,15 @@ Left in C++:
 **Counts:**
 - 103 ported: 99 compared, 4 trace-only.
 - 37 left in C++.
-- Coverage: 25 class (a) (in the preliminary reach), 78 class (b), 0 class (c).
+- Coverage: 27 class (a), 76 class (b), 0 class (c).
+
+## Why copies and not rg_snapshot
+
+The objects these functions write belong to their callers: a TextFile on the caller's stack, Strings and their heap
+buffers, destination buffers of unknown size. A snapshot saves and restores byte ranges. That would restore a String's
+`buf` pointer after the Rust side had freed and replaced it (a double free), and it cannot save a buffer whose size it
+does not know. So the Rust gets its own copies (the TextFile's 0x58 bytes, deep copies of Strings, scratch buffers) and
+the C++ runs on the real objects; nothing has to be written back.
 
 ## Traps (Observed while porting)
 
@@ -233,7 +247,7 @@ Left in C++:
   - This is the original's behaviour; with external buffers smaller than the overrun text, the overrun message also
     overflows.
   - The event slot counts it: 2,180 to 2,252 times per 3,000-round difftest run, on purpose.
-  - Not seen in the game: the unit is never called in the 40 scenarios (Inferred).
+  - Not seen in the game: the unit is never called in the 86 scenarios (Inferred).
   - The glue's copy is twice the size and zeroed past it, so a check cannot corrupt the heap.
 - **The cargo test build links no C++.** The module is `#![cfg(not(test))]`; the difftest builds it alone.
 
@@ -258,8 +272,14 @@ Left in C++:
   390 to 444; lists over max_count about 350; wide chars outside the table about 156,000; TextBuffer drop past the end
   about 2,200. These are the inputs built to reach them, the same on both sides.
 
-**Mutants** (`--mutate all --rounds 30 --tables <the writer's folder>`). There is one deliberate one-line change per
-function in its C++ reference body. **103 of 103 caught.**
+**Mutants.** There is one deliberate one-line change per function in its C++ reference body. **103 of 103 caught**, in
+two runs on the final tree:
+- `node tools/rust-parse_strings-difftest.mjs --mutate all` (synthetic texts only, the default 100 rounds, no game
+  files): 103 of 103, the weakest with 16 differences (Peek), then Accept and gr_string_truncate_ellipsis (18),
+  ParseIntList (19), ParseFlags (20);
+- `--mutate all --rounds 30 --tables <the writer's folder>`: 102 of 103, the last (String_assign_String) after the
+  correction below.
+The way there:
 - The first pass ran on synthetic texts only, 40 rounds: 95 of 103 caught.
 - The eight it missed needed inputs the generator did not build: an exact line length for ReadLine, quoted names for
   AcceptQuoted and ParseTypeString, valid matrices and lists, and String pairs of the same length.
@@ -291,7 +311,7 @@ function in its C++ reference body. **103 of 103 caught.**
    - `characters-levels`, `localize-levels` (48 levels of tables each);
    - `cutscene-console`, `evil_joseph-fight`, `khosani-lab` (level loads mid-run).
    In the check build, the `rust parse_strings:` lines must show 0 differences.
-3. **Check-mode cost.** `stristr` (26.6 million calls over 40 scenarios) and `SkipWhitespace` (8.6 million) are
+3. **Check-mode cost.** `stristr` (53.3 million calls over the 86 scenarios) and `SkipWhitespace` (18.2 million) are
    compared on every call, without sampling. Each comparison is a second run of a short function and a 0x58-byte copy.
    Inferred: cheap next to a level load; not measured in the game.
 4. **The difftest with more tables** (optional). `--tables DIR` takes any folder of `.tbl` files, for example the
@@ -299,15 +319,27 @@ function in its C++ reference body. **103 of 103 caught.**
 
 ## Open risks
 
-- **The String unit is never called in the 40 scenarios.**
+- **The String unit is never called in the 86 scenarios.**
   - Its 42 ported functions are proven by the difftest alone.
   - Its callers are the multiplayer and debug paths (Inferred from the reach).
 - **`ParseFloat`'s and `String::to_float`'s return values.** The original leaves them unrounded in st(0); the 64-bit
-  build rounds them at the return. A caller that computes with the value before storing it would differ from the
-  original. The callers are outside this module and were not checked (Unknown).
+  build rounds them at the return. A caller that computes with the value before storing it can differ from the
+  original in the last place (Inferred).
+  - `ParseFloat` has 84 call sites outside parse.cpp (grep, Observed). 69 store the value straight into a float or
+    discard it: no difference.
+  - 15 use it in an expression first (found with a pattern grep; that it finds all is Inferred). These are the
+    candidates, for the lead (not this module's files):
+    - boss_ai.cpp:723 (`cos(x * 0.017453292f)`);
+    - characterinfo.cpp:1205, 1267, 1269, 1462, 1574, 1575, 1576 (products, casts to ubyte);
+    - items.cpp:466, 468, 530;
+    - spells.cpp:229, 327, 328, 329.
+  - `String::to_float` has no caller in the game units (grep).
 - **Mempool-time calls are not compared.** A String-writing function called while a mempool is current runs the C++
   alone in the check build, so those calls are covered by the difftest only. The report counts them as
   "pool-skipped".
 - **The check copies of CopyUntil and the lists are bounded.** CopyUntil copies to its match without a size check, and
   the glue's scratch is 64 KB. The list copies hold max_count + 64 elements. A table beyond those bounds would
   overflow the check build's copies; the C++ would overflow the caller's buffer the same way.
+  - The only list caller in the game is items.cpp:565, `tf.ParseIntList(list, 8, 0)` into `int list[8]` (Observed):
+    the true size, and no lookup.
+  - CopyUntil has no caller in the 86 scenarios (reach.md).

@@ -605,7 +605,7 @@ float TextFile::ParseFloat()
         }
     }
 
-    // D27551 (round 5, parse_strings, to renumber at merge; 64-bit build only): the binary keeps frac and scale on
+    // D27551 (round 5, parse_strings, to renumber at merge; MODERN_BUILD, the clang builds): the binary keeps frac and scale on
     // the x87 stack through the loop (0x51648a-0x5164c9: fld; fmul st, st(1); faddp; fmul 0.1f, at 53 bits), as VC6
     // does with the float locals; the 64-bit build rounded both to float at every digit.
 #ifdef MODERN_BUILD
