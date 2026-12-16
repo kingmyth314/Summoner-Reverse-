@@ -16,6 +16,12 @@
 #include "engine/gamesound/gamesound.h"
 #include "levelscripts/level_scripts.h"
 
+#ifdef RUST_LS_IONA
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_iona.md): the rename window. The level_script_table hook is
+// defined as cpp_<name>; modern/rust_ls_iona.cpp defines the public name. Not original code.
+#define ls_ikaemosbottomint_init cpp_ls_ikaemosbottomint_init
+#endif
+
 // 0x4fa400  Confidence: exact. level_script_table init (stage 5).
 void ls_ikaemosbottomint_init()
 {

@@ -26,6 +26,15 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 
+#ifdef RUST_LS_IONA
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_iona.md): the rename window. The level_script_table hooks are
+// defined as cpp_<name>; modern/rust_ls_iona.cpp defines the public names. ls_catacombs_lobj_state is renamed only
+// around its definition (below), so ls_catacombs_use calls the public name (compared in the check build). Not original.
+#define ls_catacombs_init cpp_ls_catacombs_init
+#define ls_catacombs_frame cpp_ls_catacombs_frame
+#define ls_catacombs_use cpp_ls_catacombs_use
+#endif
+
 void lsf_ball1_used();
 void lsf_ball2_used();
 void lsf_catacombs_boss_dead();
@@ -238,6 +247,9 @@ void ls_carados_intro_cs_end()
     level_script_event_active = true;
 }
 
+#ifdef RUST_LS_IONA
+#define ls_catacombs_lobj_state cpp_ls_catacombs_lobj_state
+#endif
 // 0x4fe5b0  Confidence: exact (VC6 byte match, match11; was likely) (the open flag lives in the argument's stack slot: VC6 reuses the dead
 // parameter's slot for the local). The saved open state of a level object.
 bool ls_catacombs_lobj_state(const char *name)
@@ -247,6 +259,9 @@ bool ls_catacombs_lobj_state(const char *name)
     savegame_state.two_stage_get(&open, &locked, lobj_from_index(lobj_find_by_name(name)));
     return open;
 }
+#ifdef RUST_LS_IONA
+#undef ls_catacombs_lobj_state
+#endif
 
 // 0x4fe5e0  Confidence: exact (VC6 8966 byte match, m-1020: the two ball 1 tests share one block placed before
 // the final return, D11906) (the shared push of "cry_kingf" before the cry_kinge branch). level_script_table

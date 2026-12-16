@@ -21,6 +21,14 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 
+#ifdef RUST_LS_IONA
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_iona.md): the rename window. The level_script_table hooks are
+// defined as cpp_<name>; modern/rust_ls_iona.cpp defines the public names. Not original code.
+#define ls_ikaemostopint_init cpp_ls_ikaemostopint_init
+#define ls_ikaemostopint_frame cpp_ls_ikaemostopint_frame
+#define ls_ikaemostopint_use cpp_ls_ikaemostopint_use
+#endif
+
 void ls_ikaemostopint_main_door();
 void lsf_ikaemos_found_boss();
 void ls_ikaemos_pking_intro_cs_end();
