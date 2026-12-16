@@ -299,6 +299,11 @@ void savegame::write_party_state(int *off)
     ps.summon_controlled = 0;
     ps.selected = (cur_character->flags & CF_SUMMON) ? -1 : cur_character->info->species;
     ps.summon = -1;
+#if defined(RUST_LS_CORE) || defined(SETTLE_UNINIT)
+    // settled: only summon_name[0] is written (and the summon's name, when there is one), but all 0x24 bytes go into
+    // the save; the rest of the name is the stack's (the Rust writes zeros).
+    memset(ps.summon_name, 0, sizeof ps.summon_name);
+#endif
     ps.summon_name[0] = 0;
     for (p = party_list.next; p != &party_list; p = p->next) {
         c = living_from_handle(p->handle);

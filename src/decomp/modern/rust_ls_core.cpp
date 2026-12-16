@@ -59,7 +59,8 @@
 #include "engine/rust/ls_core_rust.h"
 // The compared writers snapshot whole sections (LENT, the thumbnail) and init_buffer / clear_buffer the buffer.
 #define RG_SNAP_BYTES (SAVEGAME_BUFFER_SIZE + 0x4000)
-#define RG_SNAP_RANGES 128
+// init_conversation_slot adds a range per speaker and per topic of the conversation.
+#define RG_SNAP_RANGES 2048
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
 

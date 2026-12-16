@@ -3,8 +3,10 @@
 **Summary (2026-12-16):** `game/level_scripts.cpp` (Sum.exe 0x4ceec0-0x4d6651: the savegame object, events.tbl and
 the automap tables, the game stage command, the savegame / loadgame commands, the level table, the level-script
 selection and helpers, the quests and the door commands) is in Rust as `src/rust/pathfinding/src/ls_core.rs`, behind
-`--rust` / `--rust-check` (`RUST_LS_CORE`). 113 of the unit's 124 address-comment functions are ported; 11 stay C++
-(constructors, EH frames, the static initialisers' pairs are counted separately, below). The pre-port check found no
+`--rust` / `--rust-check` (`RUST_LS_CORE`). The unit has 161 address comments: 124 functions with code (the sweep's
+entries) and 37 for the compiler-generated initialiser and atexit helpers and the level script table (data definitions, not ported). Of the 124, 113 are
+ported and 11 stay C++ (a constructor and ten functions with `File` / `TextFile` locals, i.e. EH frames). The reach
+survey's count of 127 for the unit includes three inline helpers. The pre-port check found no
 behavioural error in the C++, so there is no C++ fix commit. Check mode compares 73 functions; 40 are trace-only.
 
 Results (Observed, 2026-12-16): `--rust` and `--rust-check` link with unresolved 0; the strict sweep of the unit shows 0
@@ -70,7 +72,7 @@ branch structure, offsets, call targets and argument order, and the x87 order wh
 1. `cmd_door_open` / `cmd_door_close` / `cmd_door_toggle`: `door_find_by_name`'s result is not tested, so an unknown
    name passes an unwritten `lobj *`. **Settled:** under `RUST_LS_CORE || SETTLE_UNINIT` the C++ starts it at NULL,
    and the Rust passes NULL (counted: event `unknown doors`). The game then fails in `door_set_open` / `door_set_closed`
-   / `door_toggle_state` on both sides (Inferred). This is the one new never-written read of the unit, for step 0.3's
+   / `door_toggle_state` on both sides (Inferred). This is one of the unit's two new never-written reads (item 8 is the other), for step 0.3's
    reference build (`SETTLE_UNINIT`). Console commands only.
 2. `name_hash_nocase`: a name of 128 characters or more overruns the C++'s 0x80-byte copy. The Rust hashes up to
    1,023 characters without a copy of that size (counted: event `long names`). No such name is known (Unknown).
@@ -83,6 +85,11 @@ branch structure, offsets, call targets and argument order, and the x87 order wh
    0x80. Only a hand-made save could have such a name.
 6. `get_bit` / `set_bit` bound the index with `num_bits * 8` (eight times the bits the block has, NOTES); kept, the
    same addresses are read and written on both sides.
+8. `write_party_state` (found at review, 2026-12-16): the party state is a local of which only `summon_name[0]`
+   (and the summon's name, when there is one) is written, but all 0x24 bytes go into LENT, so up to 31 bytes of the
+   save are the stack's. **Settled:** under `RUST_LS_CORE || SETTLE_UNINIT` the C++ zeroes the name first; the Rust
+   writes zeros. So plain's saves can differ from `--rust`'s in those bytes, and the settled build's cannot
+   (Inferred; for the save-byte pilot). It is compared in check mode, where an unsettled read would have shown.
 7. `get_quest_bit` / `set_quest_bit`: a negative quest gives a negative byte index and a negative shift, undefined in
    C++. The original's `shl` masks the count with 31; the Rust does the same (`wrapping_shl`). **The 64-bit C++ does
    not:** the difftest found clang's code giving other bits for a negative quest (Observed, seeds 2 and 3, 3 of
@@ -126,7 +133,9 @@ copy or undo (as round 4's `spell_cast_execute`).
 
 ## Save format
 
-The save stays bit-exact by construction: every field is written by the same offsets and sizes as the C++, through
+The save is the C++'s byte for byte except the never-written bytes of the party state's summon name (pre-port check,
+item 8: zeros in the Rust and in the settled C++, stack bytes in plain). Every field is written by the same offsets and
+sizes as the C++, through
 `write_unaligned` of the same 4-byte values:
 - the header: tag, version, the level file name (0x80, zeroed, copied without its NUL), the script name (0x20, the
   same), a zero, level_time's bits, the description (0x100), the size table (13 sizes and the script table checksum),
@@ -194,7 +203,8 @@ every writer, every reader, the layout, the console commands and set_pending_loa
   read_party_state, read_character, read_groups: called on every save load) and, through `ls_core-save-load`, the
   writers (write_header, report_sizes, write_items, write_inventory, write_living, write_party_state,
   write_character, write_groups, write_camera, write_item_objects, write_thumbnail), cmd_Preparse_scripts,
-  cmd_gamestage, game_stage_set, cmd_savegame, savegame_location_allowed, cmd_loadgame.
+  cmd_gamestage, game_stage_set, cmd_savegame, savegame_location_allowed, cmd_loadgame (these six Inferred: the result
+  file lists 60 of the 83 names and then "(+23)"; the scenario binds and sends their keys).
 - **(b) covered by the difftest with a caught mutant:** 76 functions (the difftest's list in
   `tools/rust-ls_core-difftest.mjs`), among them the ones no scenario reaches: the four automap label functions,
   get_bit, get_float / set_float, hot_button_clear / hot_button_set, level_item_remove, level_format_display_name,
@@ -228,7 +238,7 @@ All Observed, 2026-12-16, in this worktree:
 | plain x64, `--config fixed` (VC6) | unresolved 0, multiply defined 0 |
 | `VC6_STRICT=1 vc6-sweep --only game/level_scripts\.cpp --check` | 109 match, 15 differ (as before), **0 lost** |
 | `node tools/rust-ls_core-difftest.mjs`, seeds 1, 2, 3, 100,000 cases each | **0 differences** in 300,000 cases (76 functions, about 1,300 calls each per seed) |
-| `--mutate all` (76 mutants, 3,000 cases of the mutated function each) | **76 of 76 caught** (has_conversation_data's first mutant, `v == 1`, was equivalent on a world that only writes 0 and 1; replaced by `v == 0`, caught: 1,448 differences) |
+| `--mutate all` (76 mutants, 3,000 cases of the mutated function each; run before the review's summon-name settle, which touches only write_party_state, not in the difftest) | **76 of 76 caught** (has_conversation_data's first mutant, `v == 1`, was equivalent on a world that only writes 0 and 1; replaced by `v == 0`, caught: 1,448 differences) |
 | `ls_core-save-load` on plain (game agent) | two runs identical over 5,400 frames, 54 script event lines; plain against `--rust`: the lead's run |
 
 What the difftest found was its own world, not the port (Observed): an `_m1` slot shares the next block's pointer (its
@@ -268,4 +278,5 @@ get_quest_bit / set_quest_bit (pre-port check, item 7). Every crash was on the C
 ## Shared changes requested (not made: not this porter's files)
 
 - A docs/tools.md row for `tools/rust-ls_core-difftest.mjs` (new tools go there).
-- The settle site of the door commands (pre-port check, item 1) for the list of `SETTLE_UNINIT` sites.
+- The two settle sites (pre-port check, items 1 and 8: the door commands' lobj, write_party_state's summon name) for
+  the list of `SETTLE_UNINIT` sites.
