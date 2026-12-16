@@ -70,17 +70,37 @@ static void lw(unsigned w)
         logw[log_n] = w;
     log_n++;
 }
-static void lf(float f) { unsigned u; memcpy(&u, &f, 4); lw(u); }
+// Floats are compared by bits with every NaN equal (the convention of rust_glue.h's rg_feq): the sign and payload of a
+// NaN are not part of either side's semantics (clang's vectoriser computes the screen y `1 - z * y` as `(-z) * y + 1`,
+// which flips the sign of a NaN z; LLVM commutes products freely). One canonical NaN in the log and the state.
+static unsigned canon(unsigned u) { return (u & 0x7f800000u) == 0x7f800000u && (u & 0x007fffffu) ? 0x7fc00000u : u; }
+static void canon_words(void *p, size_t n)
+{
+    unsigned char *b = (unsigned char *)p;
+    for (size_t i = 0; i + 4 <= n; i += 4) { unsigned u; memcpy(&u, b + i, 4); u = canon(u); memcpy(b + i, &u, 4); }
+}
+static void lf(float f) { unsigned u; memcpy(&u, &f, 4); lw(canon(u)); }
 static void lv(const vector3 *v) { lf(v->x); lf(v->y); lf(v->z); }
 static void lbytes(const void *p, int n)
 {
     const unsigned char *b = (const unsigned char *)p;
     for (int i = 0; i + 4 <= n; i += 4) { unsigned u; memcpy(&u, b + i, 4); lw(u); }
 }
+// All-float records (vector3, matrix, GrVertex, texture coordinates).
+static void lfloats(const void *p, int n)
+{
+    const unsigned char *b = (const unsigned char *)p;
+    for (int i = 0; i + 4 <= n; i += 4) { unsigned u; memcpy(&u, b + i, 4); lw(canon(u)); }
+}
+// A Direct3D vertex: floats but the two colours.
+static void ltl(const d3d_tlvertex *v)
+{
+    lf(v->sx); lf(v->sy); lf(v->sz); lf(v->rhw); lw(v->color); lw(v->specular); lf(v->tu); lf(v->tv); lf(v->tu2); lf(v->tv2);
+}
 
 // ---- Stand-ins ----------------------------------------------------------------------------------------------------------
 
-void gr_start_instance(const vector3 *pos, const matrix *orient, int lighting) { lw(0x5100); lv(pos); lbytes(orient, 36); lw(lighting); }
+void gr_start_instance(const vector3 *pos, const matrix *orient, int lighting) { lw(0x5100); lv(pos); lfloats(orient, 36); lw(lighting); }
 void gr_stop_instance() { lw(0x5101); }
 int lights_select_nearest(int a, const vector3 *pos, float radius) { lw(0x5102); lw(a); lv(pos); lf(radius); return 0; }
 void lights_transform_selection() { lw(0x5103); }
@@ -91,7 +111,10 @@ void lights_shade_vertices(ubyte *r, ubyte *g, ubyte *b, const vector3 *pos, con
 {
     lw(0x5105); lv(pos); lv(normal); lw(dynamic); lw(dynamic_only); lw(colour);
     unsigned h = 2166136261u;
-    const unsigned char *p = (const unsigned char *)pos, *n = (const unsigned char *)normal;
+    vector3 pc = *pos, nc = *normal;
+    canon_words(&pc, 12);
+    canon_words(&nc, 12);
+    const unsigned char *p = (const unsigned char *)&pc, *n = (const unsigned char *)&nc;
     for (int i = 0; i < 12; i++) h = (h ^ p[i]) * 16777619u;
     for (int i = 0; i < 12; i++) h = (h ^ n[i]) * 16777619u;
     *r = (ubyte)h;
@@ -119,7 +142,7 @@ int gr_glide_tcache_set(int tmu, int bm, int section, float *us, float *vs, bool
 static void FX_CALL glide_draw(int nverts, const int ilist[], const GrVertex vlist[])
 {
     lw(0x5112); lw(nverts);
-    for (int i = 0; i < nverts; i++) { lw(ilist[i]); lbytes(&vlist[ilist[i]], sizeof(GrVertex)); }
+    for (int i = 0; i < nverts; i++) { lw(ilist[i]); lfloats(&vlist[ilist[i]], sizeof(GrVertex)); }
 }
 void gr_d3d_set_state(gr::Mode mode) { lw(0x5120); lbytes(&mode, 4); }
 int gr_d3d_tcache_set(int stage, int bm, int section, float *us, float *vs, bool bind)
@@ -144,7 +167,7 @@ static HRESULT STDMETHODCALLTYPE dev_draw(IDirect3DDevice7 *, DWORD type, IDirec
     for (DWORD i = 0; i < num_indices; i++) {
         lw(indices[i]);
         if (start + indices[i] < 4000)
-            lbytes(&vb_store[start + indices[i]], sizeof(d3d_tlvertex));
+            ltl(&vb_store[start + indices[i]]);
     }
     return 0;
 }
@@ -179,7 +202,7 @@ static void APIENTRY gl_draw_elements(GLenum mode, GLsizei count, GLenum type, c
         if (v < CA_MAX_MESH_VERTS) {
             lv(&ca_skin_positions[v]);
             lbytes(ca_gl_mesh_colors[v], 4);
-            lbytes(ca_gl_mesh_texcoords[v], 16);
+            lfloats(ca_gl_mesh_texcoords[v], 16);
         }
     }
 }
@@ -482,6 +505,14 @@ static void capture(int s)
     size_t o = 0;
     for (int i = 0; i < NREG; i++) {
         memcpy(state[s] + o, regions[i].p, regions[i].n);
+        // The float buffers with one canonical NaN (see canon); the vertex buffer but its two colours.
+        if (i <= 3 || i == 6 || i == 7)
+            canon_words(state[s] + o, regions[i].n);
+        if (regions[i].p == (void *)vb_store)
+            for (size_t v = 0; v < regions[i].n; v += sizeof(d3d_tlvertex)) {
+                canon_words(state[s] + o + v, 16);
+                canon_words(state[s] + o + v + 24, 16);
+            }
         o += regions[i].n;
     }
     arena_used[s] = (size_t)(low_cur - low_base);
