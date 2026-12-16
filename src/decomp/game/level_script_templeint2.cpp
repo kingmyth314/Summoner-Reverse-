@@ -32,6 +32,28 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 
+#ifdef RUST_LS_TEMPLES
+// Rust port round 6 (engine/rust/ls_temples_rust.h): the unit's functions are cpp_<name>; the public hooks and
+// goto_credits are in modern/rust_ls_temples.cpp.
+#include "engine/rust/ls_temples_rust.h"
+#define ls_templeint2_init cpp_ls_templeint2_init
+#define ls_templeint2_frame cpp_ls_templeint2_frame
+#define ls_templeint2_act4_cs_end cpp_ls_templeint2_act4_cs_end
+#define ls_templeint2_machival_intro_cs_end cpp_ls_templeint2_machival_intro_cs_end
+#define lsf_urath_killed cpp_lsf_urath_killed
+#define ls_templeint2_machival_trans1_cs_end cpp_ls_templeint2_machival_trans1_cs_end
+#define lsf_joseph_killed cpp_lsf_joseph_killed
+#define ls_templeint2_machival_trans2_cs_end cpp_ls_templeint2_machival_trans2_cs_end
+#define lsf_mach_killed cpp_lsf_mach_killed
+#define ls_templeint2_machival_death_cs_end cpp_ls_templeint2_machival_death_cs_end
+#define ls_templeint2_enter_forge cpp_ls_templeint2_enter_forge
+#define ls_templeint2_enter_forge_cs_end cpp_ls_templeint2_enter_forge_cs_end
+#define goto_credits cpp_goto_credits
+#define ls_templeint2_black_knight_revive cpp_ls_templeint2_black_knight_revive
+#define ls_templeint2_use cpp_ls_templeint2_use
+#define ls_templeint2_leave_temple_cs_end cpp_ls_templeint2_leave_temple_cs_end
+#endif
+
 void ls_templeint2_act4_cs_end();
 void ls_templeint2_machival_intro_cs_end();
 void lsf_urath_killed();

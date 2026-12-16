@@ -29,6 +29,22 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 
+#ifdef RUST_LS_TEMPLES
+// Rust port round 6 (engine/rust/ls_temples_rust.h): the unit's functions are cpp_<name>; the public hooks are in
+// modern/rust_ls_temples.cpp.
+#include "engine/rust/ls_temples_rust.h"
+#define ls_templeint_init cpp_ls_templeint_init
+#define ls_templeint_frame cpp_ls_templeint_frame
+#define ls_templeint_urathmyth_cs_end cpp_ls_templeint_urathmyth_cs_end
+#define ls_templeint_tiger_intro_cs_end cpp_ls_templeint_tiger_intro_cs_end
+#define ls_templeint_tiger_dismount_cs_end cpp_ls_templeint_tiger_dismount_cs_end
+#define ls_templeint_tiger_escape_cs_end cpp_ls_templeint_tiger_escape_cs_end
+#define ls_templeint_act2_outro_cs_end cpp_ls_templeint_act2_outro_cs_end
+#define ls_templeint_eavesdropping_cs_end cpp_ls_templeint_eavesdropping_cs_end
+#define ls_templeint_action cpp_ls_templeint_action
+#define ls_templeint_use cpp_ls_templeint_use
+#endif
+
 #define LEVEL_LPALACEINT   0x18                      // "got_dagger_quest" (0x4f5efc)
 
 void ls_templeint_urathmyth_cs_end();

@@ -1,0 +1,29 @@
+# testsaves/playthrough/pt-05-palace-ring-of-darkness.sav (LPalaceInt, act 1), 2026-12-16, Rust round 6 (module
+# ls_temples, src/rust/notes/ls_temples.md). WRITTEN WITHOUT A RUN. Harness path: the use hook with lenele1e
+# (callstr 0x4f3a40 = ls_lpalaceint_use: Flece's line); npcgoto to two palace guards (4 units away: a guard who sees
+# Flece out of the disguise shouts, walks to her, input off, 2 s, fade out, back to start 0, the attempt counted;
+# Joseph's and Flece's remarks 2 s and 5 s later: ls_lpalaceint_sneak_frame, _guard_in_group, _sneak_remark), then
+# navgoto $kingtrig (King-Meeting-Aoqi; its end). The first frame may open Joseph's talk (lsf_lpalaceint_talked_to_joe)
+# if the save has not set lpalaceint_talked_to_joe; the dlg lines show it (Unknown which). 7,200 frames = 120 s.
+#ini Debug StateTraceScripts=1
+atframe 300
+party
+dlg
+flag lpalaceint_talked_to_joe
+callstr 4f3a40 lenele1e
+atframe 600
+npcgoto Palace Guard#3a
+atframe 1500
+party
+flag got_suit
+atframe 2100
+npcgoto Palace Guard#2b
+atframe 3000
+party
+atframe 3600
+navgoto $kingtrig
+atframe 5400
+party
+flag found_aoqi
+atframe 7200
+party

@@ -37,7 +37,25 @@
 #include "levelscripts/conversation.h"
 #include "levelscripts/script_internal.h"
 
-#define LEVEL_LENELE1B       5                       // "ivane_unhide_evien" (0x4f2b0c)
+#ifdef RUST_LS_TEMPLES
+// Rust port round 6 (engine/rust/ls_temples_rust.h): the unit's functions are cpp_<name>; the public hooks are in
+// modern/rust_ls_temples.cpp. ls_lpalaceint_guard_in_group is renamed only at its definition (below), so
+// sneak_frame calls the public name, where the check build compares it.
+#include "engine/rust/ls_temples_rust.h"
+#define ls_lpalaceint_init cpp_ls_lpalaceint_init
+#define ls_lpalaceint_frame cpp_ls_lpalaceint_frame
+#define ls_lpalaceint_sneak_frame cpp_ls_lpalaceint_sneak_frame
+#define ls_lpalaceint_sneak_remark cpp_ls_lpalaceint_sneak_remark
+#define lsf_lpalaceint_talked_to_joe cpp_lsf_lpalaceint_talked_to_joe
+#define ls_lpalaceint_king_meeting_aoqi_cs_end cpp_ls_lpalaceint_king_meeting_aoqi_cs_end
+#define ls_lpalaceint_meeting_with_yago_cs_end cpp_ls_lpalaceint_meeting_with_yago_cs_end
+#define ls_lpalaceint_king_audience_b_cs_end cpp_ls_lpalaceint_king_audience_b_cs_end
+#define ls_lpalaceint_talk_to_king cpp_ls_lpalaceint_talk_to_king
+#define ls_lpalaceint_action cpp_ls_lpalaceint_action
+#define ls_lpalaceint_use cpp_ls_lpalaceint_use
+#endif
+
+#define LEVEL_LENELE1B       5                      // "ivane_unhide_evien" (0x4f2b0c)
 #define LEVEL_IKAEMOSTOPINT  0xc                     // "got_ring_of_stone" (0x4f2b50)
 #define LEVEL_KHOSANILAB     0xe                     // "got_ring_of_fire" (0x4f2b91)
 // The palace guards: object type 4, species 0x22 (ls_lpalaceint_guard_in_group 0x4f34a8 / 0x4f34b4).
@@ -101,6 +119,11 @@ char **ls_lpalaceint_guard_servant_line[1] = {       // 0x257ea50
 };
 bool ls_lpalaceint_king_audience_pending;            // 0x257ea54
 bool ls_lpalaceint_talked_to_joe;                    // 0x257ea55
+#ifdef RUST_LS_TEMPLES
+// The function-local static timer of ls_lpalaceint_sneak_frame (0x257ea08), at file scope so the Rust shares it
+// (engine/rust/ls_temples_rust.h). Not in the original's layout.
+GameTimer ls_lpalaceint_sneak_frame_timer;
+#endif
 
 // 0x4f2ac0  Confidence: exact. level_script_table init.
 void ls_lpalaceint_init()
@@ -212,7 +235,11 @@ void ls_lpalaceint_frame()
 // The function-local GameTimer's empty atexit handler is 0x4f3510.
 void ls_lpalaceint_sneak_frame()
 {
+#ifdef RUST_LS_TEMPLES
+    GameTimer &timer = ls_lpalaceint_sneak_frame_timer;
+#else
     static GameTimer timer;                          // 0x257ea08 ls_lpalaceint_sneak_frame_timer (guard 0x257ea0c)
+#endif
     Character *c;
     navpoint *np;
     vector3 pos;
@@ -328,6 +355,9 @@ void ls_lpalaceint_sneak_frame()
     }
 }
 
+#ifdef RUST_LS_TEMPLES
+#define ls_lpalaceint_guard_in_group cpp_ls_lpalaceint_guard_in_group
+#endif
 // 0x4f34a0  Confidence: exact (the list and count as two conditionals; the code builds the count
 // branch-free: `neg al / sbb / and -3 / add 7`). A palace guard (type 4, species 0x22) named in the upper
 // list (4) or the lower list (7).

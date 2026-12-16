@@ -1,0 +1,27 @@
+# testsaves/playthrough/pt-42b-temple-machival-nearly-dead.sav (TempleInt2), 2026-12-16, Rust round 6 (module
+# ls_temples, src/rust/notes/ls_temples.md). WRITTEN WITHOUT A RUN. Harness path: Nar-TempleAct4 plays on every entry
+# (ls_templeint2_frame; its end does nothing once mach_intro is set); the use hook with lenele3a before Machival dies
+# (callstr 0x4ef770 = ls_templeint2_use: Joseph's "not leaving" line); npcgoto + npckill Machival (lsf_mach_killed:
+# four Black Knights disabled, Machival-Death; its end machival_death_cs_end: companions leave, summons dismissed,
+# party at entry 2, end2_ready); the Questions music; navgoto $end2trig (ls_templeint2_enter_forge: companions back,
+# End1-EnterForge; its end: End1-Montage, then goto_credits, game state 9). testsaves/README.md: both endings reached
+# the credits from pt-42b (2026-11-08). 15,000 frames = 250 s; cutscene lengths Unknown.
+#ini Debug StateTraceScripts=1
+atframe 1800
+party
+callstr 4ef770 lenele3a
+atframe 1900
+npcgoto Machival
+atframe 2000
+npckill Machival
+atframe 2100
+npcdead Machival
+atframe 6000
+party
+navgoto $end2trig
+atframe 9000
+party
+atframe 12000
+party
+atframe 15000
+party

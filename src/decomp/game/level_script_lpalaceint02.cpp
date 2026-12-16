@@ -20,6 +20,17 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 
+#ifdef RUST_LS_TEMPLES
+// Rust port round 6 (engine/rust/ls_temples_rust.h): the unit's functions are cpp_<name>; the public hooks are in
+// modern/rust_ls_temples.cpp.
+#include "engine/rust/ls_temples_rust.h"
+#define ls_lpalaceint02_init cpp_ls_lpalaceint02_init
+#define ls_lpalaceint02_frame cpp_ls_lpalaceint02_frame
+#define ls_lpalaceint02_sg_intro_cs_end cpp_ls_lpalaceint02_sg_intro_cs_end
+#define ls_lpalaceint02_leave cpp_ls_lpalaceint02_leave
+#define ls_lpalaceint02_use cpp_ls_lpalaceint02_use
+#endif
+
 void ls_lpalaceint02_sg_intro_cs_end();
 
 // ---- .bss (0x257e9fc-0x257e9fd) ------------------------------------------------------------------------

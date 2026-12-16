@@ -1,0 +1,30 @@
+# testsaves/playthrough/pt-18-temple-before-tiger-rider.sav (TempleInt, templeint_v2), 2026-12-16, Rust round 6
+# (module ls_temples, src/rust/notes/ls_temples.md). WRITTEN WITHOUT A RUN (the porters do not run the game).
+# Harness path, not a player's: the level's use hook directly (callstr 0x4f65e0 = ls_templeint_use: Joseph's
+# "wait for Yago" line), then navgoto to $tigertrigger (Tiger-Intro, its end: tiger_combat, the boss music), npcgoto
+# and npchp 0.4 on the Tiger Rider (below half HP: tiger_dismount_stage_reached, Tiger-Dismount, its end:
+# tiger_stage_trigger), npckill (HP 0: Tiger-Escape, its end: Act2-Outro, whose end strips the gear, leaves Joseph
+# behind, resurrects each member and changes level to eleh). Reaches ls_templeint_frame's v2 branches, use and the four
+# tiger cutscene ends plus act2_outro_cs_end. 12,000 frames = 200 s; the cutscene lengths are not known (Unknown).
+#ini Debug StateTraceScripts=1
+atframe 300
+party
+callstr 4f65e0 lenele1c
+atframe 420
+navgoto $tigertrigger
+atframe 2400
+party
+npcgoto Tiger Rider
+atframe 2520
+npchp 0.4 Tiger Rider
+atframe 4800
+party
+npcgoto Tiger Rider
+atframe 4920
+npckill Tiger Rider
+atframe 7200
+party
+atframe 9600
+party
+atframe 12000
+party

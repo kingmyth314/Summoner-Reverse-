@@ -1,0 +1,17 @@
+# testsaves/playthrough/pt-43-temple-before-the-endings.sav (TempleInt2), 2026-12-16, Rust round 6 (module ls_temples,
+# src/rust/notes/ls_temples.md). WRITTEN WITHOUT A RUN. Harness path: the level's use hook with lenele3a after
+# Machival's death (callstr 0x4ef770 = ls_templeint2_use: companions rejoin, End2-LeaveTemple; its end
+# ls_templeint2_leave_temple_cs_end: End2-Montage, then goto_credits, game state 9), the call a player's walk to the
+# exit makes (testsaves/README.md: pt-43 gives only this ending). Before it, Nar-TempleAct4 (every entry), the
+# mach_killed branch of lsf_mach_killed (the Questions music once no cutscene runs) and the Black Knights' revive roll
+# (frame-time based) run each frame. 9,000 frames = 150 s; cutscene lengths Unknown.
+#ini Debug StateTraceScripts=1
+atframe 1800
+party
+callstr 4ef770 lenele3a
+atframe 4200
+party
+atframe 6600
+party
+atframe 9000
+party
