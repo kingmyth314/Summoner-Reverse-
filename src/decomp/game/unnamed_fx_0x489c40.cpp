@@ -58,6 +58,14 @@ int shadow_blob_bms[NUM_SHADOW_BLOBS] = {
 int fx_num_sky;                                       // 0x2305618
 ubyte shadow_blob_palette[256 * 3];                   // 0x230561c
 
+#ifdef MODERN_BUILD
+// D27545 / D27546 (round 5, fx, to renumber at merge): with -ffp-eval-method=double a constant expression such as
+// 1.0f / 15.0f is folded in double; the binary multiplies by the float constants (0x581ab4, 0x581a08). A const float
+// stores the rounded value. Not original data.
+static const float fx_len_per_frame = 1.0f / 4800.0f;
+static const float fx_secs_per_frame = 1.0f / 15.0f;
+#endif
+
 // 0x489c40  Confidence: exact. sinit_fx_obj_2305920: static initialiser entry 251 (compiler-generated).
 // 0x489c50  Confidence: exact. init_fx_obj_2305920: the constructor on fx_active_list (compiler-generated).
 // 0x489c60  Confidence: exact. register_dtor_fx_obj_2305920: atexit(dtor_fx_obj_2305920) (compiler-generated).
@@ -165,8 +173,18 @@ int shadow_create_blob_bitmap()
     int row;
     ubyte *p;
     int *bm;
+#ifdef MODERN_BUILD
+    // D27540 (round 5, fx, to renumber at merge): the binary keeps the scale, the square root and v on the x87
+    // stack (0x489f5a-0x489fcd: no store until _ftol); float locals rounded each. 60 of the 65,536 pixels differed
+    // (Inferred, a model of both forms); nothing reads these bitmaps.
+    double scale;
+    double v;
+#define FX_BLOB_SQRT(n) sqrt((double)(n))
+#else
     float scale;
     float v;
+#define FX_BLOB_SQRT(n) (float)sqrt((float)(n))
+#endif
 
     for (i = 0; i < 256; i++) {
         shadow_blob_palette[i * 3] = (ubyte)i;
@@ -178,7 +196,7 @@ int shadow_create_blob_bitmap()
         for (row = 0, y = 32; row < 64; y--, row++) {
             for (x = 0; x < 64; x++) {
                 int dx = 32 - x;
-                v = 32.0f - (float)sqrt((float)(dx * dx + y * y));
+                v = 32.0f - FX_BLOB_SQRT(dx * dx + y * y);
                 if (0.0f > v)
                     v = 0.0f;
                 v *= scale;
@@ -195,6 +213,7 @@ int shadow_create_blob_bitmap()
         *bm = bm_create(1, 64, 64, p, shadow_blob_palette, -1);
     return 0;
 }
+#undef FX_BLOB_SQRT
 
 // 0x48a060  Confidence: exact. GameInit.
 void shadows_init()
@@ -480,9 +499,20 @@ void fx_frame(float frametime, bool paused)
             break;
         case 11:
             // spell area: the radius grows 4.72 per second to 5.003; the targets inside are hit once
+#ifdef MODERN_BUILD
+            // D27544 (round 5, fx, to renumber at merge): the binary stores the sum with fst and compares the
+            // unrounded value (0x48a8ed-0x48a906); the compare read the stored float.
+            {
+                double r = fx->radius + frametime * 4.72f;
+                fx->radius = (float)r;
+                if (r >= 5.003f)
+                    done = true;
+            }
+#else
             fx->radius += frametime * 4.72f;
             if (fx->radius >= 5.003f)
                 done = true;
+#endif
             if (game_flags & 2) {
                 if (!fx->spell_effect) {
                     if (done == true) {
@@ -668,7 +698,16 @@ void fx_frame(float frametime, bool paused)
                                 break;
                             longest = -1;
                             for (i = 0; i < base->num_emitters; i++) {
+#ifdef MODERN_BUILD
+                                // D27545 (round 5, fx, to renumber at merge): the binary expands
+                                // get_length_seconds without rounding its result and multiplies by the float
+                                // constant 1 / 4800 (0x581ab4), then by 1000 (0x48b17e-0x48b18f); the 64-bit
+                                // build rounded the return and folded 1.0f / 4800.0f in double.
+                                ms = (int)((base->emitters[i].rate + 1.0f) * base->emitters[i].frames
+                                           * fx_len_per_frame * 1000.0f);
+#else
                                 ms = (int)(base->emitters[i].get_length_seconds() * 1000.0f);
+#endif
                                 if (longest <= ms)
                                     longest = ms;
                             }
@@ -860,7 +899,13 @@ bool fx_update_missile(effect_object *fx, float frametime)
     matrix bone_orient;
     matrix m;
     plane pl;
+#ifdef MODERN_BUILD
+    // D27541 (round 5, fx, to renumber at merge): the binary keeps frametime * 20 (or 12) on the x87 stack and
+    // multiplies each step component by the unrounded product (0x48b865-0x48b8a5); a float local rounded it first.
+    double speed;
+#else
     float speed;
+#endif
 
     t = living_from_handle(fx->owner);
     if (!t)
@@ -971,8 +1016,21 @@ bool fx_missile_hit(effect_object *fx, float frametime)
     if (!fx->timer.elapsed()) {
         d = fx->aim - fx->start;
         d.normalize();
+#ifdef MODERN_BUILD
+        // D27542 (round 5, fx, to renumber at merge): the binary scales by the unrounded frametime * 20, stores x
+        // and y, and adds z's product to start.z unrounded (0x48bcdf-0x48bd27); operator*= rounded both.
+        {
+            double k = frametime * 20.0f;
+            d.x = (float)(d.x * k);
+            d.y = (float)(d.y * k);
+            fx->start.x += d.x;
+            fx->start.y += d.y;
+            fx->start.z = (float)(d.z * k + fx->start.z);
+        }
+#else
         d *= frametime * 20.0f;
         fx->start += d;
+#endif
         done = false;
     }
     return done;
@@ -1601,7 +1659,12 @@ bool fx_is_finished(int fx, float *progress)
     if (0.0f > left)
         left = 0.0f;
     if (progress)
+#ifdef MODERN_BUILD
+        // D27546 (round 5, fx, to renumber at merge): the float constant 1 / 15 (0x581a08, fmul at 0x48d073).
+        *progress = 1.0f - left / (effect_get_base(vi->id_bits >> 9)->num_frames * fx_secs_per_frame);
+#else
         *progress = 1.0f - left / (effect_get_base(vi->id_bits >> 9)->num_frames * (1.0f / 15.0f));
+#endif
     if (left <= 0.0f)
         return true;
     return false;
@@ -1706,7 +1769,14 @@ void fx_find_spawn_point(matrix *out, Character *c, float distance)
     vector2 start;
     unsigned int free_sides = 0xf;
     int num_free = 4;
+#ifdef MODERN_BUILD
+    // D27543 (round 5, fx, to renumber at merge): the binary keeps distance * fvec.x on the x87 stack for the
+    // forward and back ends (0x48d2c9, used at 0x48d2f0 and 0x48d318); fz, rx and rz are stored.
+    double fx_;
+    float fz, rx, rz;
+#else
     float fx_, fz, rx, rz;
+#endif
     int side;
     int n;
     int j;
