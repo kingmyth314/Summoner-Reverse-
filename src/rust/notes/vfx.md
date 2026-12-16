@@ -23,7 +23,7 @@ units).
 | Difftest 0 differences (30 rounds) | 22:22 |
 | Builds --rust / --rust-check / plain / fixed and the sweep done | 22:52 |
 | Difftest 3 x 300 rounds 0 differences, 45 of 45 mutants | 22:55 |
-| End (the last commit) | 22:58 |
+| End (the last commit) | 22:53 |
 
 The build lock's queue cost about 25 minutes of waiting in all (Observed in `R5\locks\log.txt`: waits of 32 to 219 s
 per grant).
