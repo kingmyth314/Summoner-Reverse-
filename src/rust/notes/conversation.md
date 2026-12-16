@@ -167,14 +167,14 @@ Left in C++ (4), with the reason: the constructors `conversation::conversation` 
 empty `conversation_slot::~conversation_slot` (a destructor, folded into empty_function). The empty
 `conversation_speaker::release` (no address of its own, D18000) is not called by the Rust (it does nothing).
 
-Counts: 51 ported (29 check mode, 22 trace-only), 4 left in C++. Coverage: every function class (b); class (a) for
+Counts: 51 ported (28 check mode, 23 trace-only), 4 left in C++. Coverage: every function class (b); class (a) for
 those a scenario reaches once the lead has run them (Inferred above; `has_speaker_hash`, `request_end`,
 `reset_state` and `cmd_dialogue_make_topic_available` have no scenario named: (b) only). None (c).
 
-**Why these 22 are trace-only.** Each changes the world through code a snapshot cannot hold: the quest journal
+**Why these 23 are trace-only.** Each changes the world through code a snapshot cannot hold: the quest journal
 (`apply_topic_effects` and its callers), the dialogue table parser and the savegame, the pool's blocks, the interface
 screens and the text box, the conversation actions (level script code), the camera's state stack and the view, the
-characters' moves, AI goals, positions and status effects, script objects, the shop, the console. The 29 compared
+characters' moves, AI goals, positions and status effects, script objects, the shop, the console. The 28 compared
 ones snapshot `conversation_db`, its pool's record block (128 KB, so `RG_SNAP_BYTES` is 0x24000 in this glue),
 `conversation_active`, the topic box and `dialogue_selected_topic`; their callees outside the units only read (the
 savegame's bit reads, the speaker and topic finders, the vector and matrix helpers, the timers, `goal_find`) or write

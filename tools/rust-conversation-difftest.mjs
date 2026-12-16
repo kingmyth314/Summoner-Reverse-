@@ -67,7 +67,7 @@ const MUTANTS = [
   ["ctl", "conversation_controller::line_talker", "return add_talker(speaker, 1);", "return add_talker(cur_character, 1);", "line_talker"],
   ["ctl", "conversation_controller::update_talk_anims", "line->talker->talking = true;", ";", "update_talk_anims"],
   ["ctl", "conversation_slot::reset", "move = -1;", "move = -2;", "slot_reset"],
-  ["ctl", "conversation_controller::open_dialogue", "state = 1;", "state = 4;", "open_dialogue"],
+  ["ctl", "conversation_controller::open_dialogue", "busy = 0;", "busy = 1;", "open_dialogue"],
   ["ctl", "conversation_controller::camera_capture", "start = game;", ";", "camera_capture"],
   ["ctl", "conversation_controller::camera_compute_shot", "shot.dir = look - chosen;", "shot.dir = chosen - look;", "camera_compute_shot"],
   ["ctl", "conversation_controller::camera_blend", "t = t * t * 2.0f;", "t = t * t * 2.5f;", "camera_blend"],

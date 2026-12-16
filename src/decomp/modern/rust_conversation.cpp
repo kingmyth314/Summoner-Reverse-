@@ -9,13 +9,13 @@
 // counters are logged every 5 s and at exit ([Debug] ExperimentalLog=1), with one event counter (side.y reads).
 //
 // --rust-check (RUST_CONVERSATION_CHECK as well):
-//   - the 29 compared functions run both sides, the Rust first, and compare the result and every byte the function
+//   - the 28 compared functions run both sides, the Rust first, and compare the result and every byte the function
 //     can write: conversation_db (with its pool's record block), conversation_active, the topic box and
 //     dialogue_selected_topic, plus the object called (a slot, a camera pose). Their callees outside the units only
 //     read (the savegame's bit reads, the speaker and topic records' finders, the pool, the vector and matrix
 //     helpers, the timers, the AI goal search) or write only into the snapshot (the pool, the topic box). Only the
 //     outermost entry compares (the depth guard); the C++ bodies' calls of the public names then run the C++ alone.
-//   - the 22 trace-only functions run the C++ only. Each changes the world through code a snapshot cannot hold: the
+//   - the 23 trace-only functions run the C++ only. Each changes the world through code a snapshot cannot hold: the
 //     quest journal (apply_topic_effects and its callers set_topic, select_greeting, choose_topic), the level's
 //     dialogue table parser and the savegame (load, save_state, save_topics, load_for_level), the pool's blocks
 //     (alloc_storage, free), the interface screens and the text box (open_dialogue, select_topic, end, end_cleanup,
@@ -227,7 +227,7 @@ void rust_conversation_frame()
     static rg_ticker t;
     int r = rg_tick(&t, report_at_exit);
     if (r == 1)
-        exp_log("rust conversation: %s", check ? "check mode (--rust-check): 29 compared, 22 trace-only" : "--rust");
+        exp_log("rust conversation: %s", check ? "check mode (--rust-check): 28 compared, 23 trace-only" : "--rust");
     if (r == 2)
         report("5 s");
 }
@@ -306,19 +306,26 @@ void cmd_dcamera() { rs_conversation_cmd_dcamera(); }
 // ---- --rust-check -----------------------------------------------------------------------------------------------------
 static rg_snapshot snap;
 
-// The state a compared function can write: the two objects (and the pool's record block when `pool`), the topic box,
-// the selected topic, and one more range (the object called, when it is not one of the two).
-static void snap_world(bool pool, void *p, size_t n)
+// The state a compared function can write, by parts (S_*): conversation_db, its pool's record block,
+// conversation_active, the topic box with the selected topic; and one more range (the object called, when it is not
+// inside one of the two objects). is_idle (about 575,000 calls in a 4,800-frame walk, the round-5 survey) takes only
+// the controller's state.
+enum { S_DB = 1, S_POOL = 2, S_ACTIVE = 4, S_BOX = 8 };
+static void snap_world(int parts, void *p, size_t n)
 {
     rg_snap_clear(&snap);
-    RG_SNAP_VAR(&snap, conversation_db);
-    RG_SNAP_VAR(&snap, conversation_active);
-    RG_SNAP_VAR(&snap, dialogue_topic_box);
-    RG_SNAP_VAR(&snap, dialogue_selected_topic);
-    if (pool && conversation_db.pool.start)
+    if (parts & S_DB)
+        RG_SNAP_VAR(&snap, conversation_db);
+    if (parts & S_ACTIVE)
+        RG_SNAP_VAR(&snap, conversation_active);
+    if (parts & S_BOX) {
+        RG_SNAP_VAR(&snap, dialogue_topic_box);
+        RG_SNAP_VAR(&snap, dialogue_selected_topic);
+    }
+    if ((parts & S_POOL) && conversation_db.pool.start)
         rg_snap_add(&snap, "conversation pool", conversation_db.pool.start, conversation_db.pool.block_size);
-    if (p && (p < (void *)&conversation_db || p >= (void *)(&conversation_db + 1))
-        && (p < (void *)&conversation_active || p >= (void *)(&conversation_active + 1)))
+    if (p && (!(parts & S_DB) || p < (void *)&conversation_db || p >= (void *)(&conversation_db + 1))
+        && (!(parts & S_ACTIVE) || p < (void *)&conversation_active || p >= (void *)(&conversation_active + 1)))
         rg_snap_add(&snap, "object", p, n);
     rg_snap_save(&snap);
 }
@@ -331,12 +338,12 @@ static void snap_end(rg_check *k)
 
 // A compared call: the Rust first (expression RS, result into r), then the C++ (CPP, into v), the results and the
 // snapshot compared, the C++'s result returned.
-#define CMP_RET(F, T, POOL, P, N, RS, CPP, CK)                                                                          \
+#define CMP_RET(F, T, PARTS, P, N, RS, CPP, CK)                                                                          \
     do {                                                                                                               \
         RG_NESTED(&M, F, CPP);                                                                                         \
         rg_check k;                                                                                                    \
         rg_begin(&k, &M, F);                                                                                           \
-        snap_world(POOL, P, N);                                                                                        \
+        snap_world(PARTS, P, N);                                                                                        \
         T r = RS;                                                                                                      \
         rg_snap_mid(&snap);                                                                                            \
         M.cpp[F]++;                                                                                                    \
@@ -345,12 +352,12 @@ static void snap_end(rg_check *k)
         snap_end(&k);                                                                                                  \
         return v;                                                                                                      \
     } while (0)
-#define CMP_VOID(F, POOL, P, N, RS, CPP)                                                                               \
+#define CMP_VOID(F, PARTS, P, N, RS, CPP)                                                                               \
     do {                                                                                                               \
         RG_NESTED(&M, F, CPP);                                                                                         \
         rg_check k;                                                                                                    \
         rg_begin(&k, &M, F);                                                                                           \
-        snap_world(POOL, P, N);                                                                                        \
+        snap_world(PARTS, P, N);                                                                                        \
         RS;                                                                                                            \
         rg_snap_mid(&snap);                                                                                            \
         M.cpp[F]++;                                                                                                    \
@@ -392,119 +399,119 @@ void cmd_dialogue_make_topic_unavailable() { RG_TRACE_ONLY(&M, F_CMD_UNAVAILABLE
 void cmd_dcamera() { RG_TRACE_ONLY(&M, F_CMD_DCAMERA, cpp_cmd_dcamera()); }
 
 // Compared: the Rust first, then the C++ (its state and result stay).
-void conversation::clear() { CMP_VOID(F_CLEAR, false, NULL, 0, rs_conversation_clear(this), DB_THIS->cpp_clear()); }
+void conversation::clear() { CMP_VOID(F_CLEAR, S_DB, NULL, 0, rs_conversation_clear(this), DB_THIS->cpp_clear()); }
 void conversation::add_speaker(conversation_speaker *s)
 {
-    CMP_VOID(F_ADD_SPEAKER, true, s, sizeof *s, rs_conversation_add_speaker(this, s), DB_THIS->cpp_add_speaker(s));
+    CMP_VOID(F_ADD_SPEAKER, S_DB | S_POOL, s, sizeof *s, rs_conversation_add_speaker(this, s), DB_THIS->cpp_add_speaker(s));
 }
 conversation_speaker *conversation::alloc_speaker(const char *name)
 {
-    CMP_RET(F_ALLOC_SPEAKER, conversation_speaker *, true, NULL, 0, rs_conversation_alloc_speaker(this, name),
+    CMP_RET(F_ALLOC_SPEAKER, conversation_speaker *, S_DB | S_POOL, NULL, 0, rs_conversation_alloc_speaker(this, name),
             DB_THIS->cpp_alloc_speaker(name), CK_P);
 }
 conversation_topic *conversation::alloc_topic(const char *name, const char *text, bool listed)
 {
-    CMP_RET(F_ALLOC_TOPIC, conversation_topic *, true, NULL, 0, rs_conversation_alloc_topic(this, name, text, listed),
+    CMP_RET(F_ALLOC_TOPIC, conversation_topic *, S_DB | S_POOL, NULL, 0, rs_conversation_alloc_topic(this, name, text, listed),
             DB_THIS->cpp_alloc_topic(name, text, listed), CK_P);
 }
 int conversation::set_speaker(const char *name)
 {
-    CMP_RET(F_SET_SPEAKER, int, true, NULL, 0, rs_conversation_set_speaker(this, name), DB_THIS->cpp_set_speaker(name), CK_I);
+    CMP_RET(F_SET_SPEAKER, int, S_DB | S_POOL, NULL, 0, rs_conversation_set_speaker(this, name), DB_THIS->cpp_set_speaker(name), CK_I);
 }
-void conversation::clear_speaker() { CMP_VOID(F_CLEAR_SPEAKER, false, NULL, 0, rs_conversation_clear_speaker(this), DB_THIS->cpp_clear_speaker()); }
+void conversation::clear_speaker() { CMP_VOID(F_CLEAR_SPEAKER, S_DB, NULL, 0, rs_conversation_clear_speaker(this), DB_THIS->cpp_clear_speaker()); }
 bool conversation::has_speaker(const char *name)
 {
-    CMP_RET(F_HAS_SPEAKER, bool, false, NULL, 0, rs_conversation_has_speaker(this, name), DB_THIS->cpp_has_speaker(name), CK_I);
+    CMP_RET(F_HAS_SPEAKER, bool, S_DB, NULL, 0, rs_conversation_has_speaker(this, name), DB_THIS->cpp_has_speaker(name), CK_I);
 }
 bool conversation::has_speaker_hash(unsigned int hash)
 {
-    CMP_RET(F_HAS_SPEAKER_HASH, bool, false, NULL, 0, rs_conversation_has_speaker_hash(this, hash),
+    CMP_RET(F_HAS_SPEAKER_HASH, bool, S_DB, NULL, 0, rs_conversation_has_speaker_hash(this, hash),
             DB_THIS->cpp_has_speaker_hash(hash), CK_I);
 }
 conversation_topic *conversation::first_topic()
 {
-    CMP_RET(F_FIRST_TOPIC, conversation_topic *, false, NULL, 0, rs_conversation_first_topic(this), DB_THIS->cpp_first_topic(), CK_P);
+    CMP_RET(F_FIRST_TOPIC, conversation_topic *, S_DB, NULL, 0, rs_conversation_first_topic(this), DB_THIS->cpp_first_topic(), CK_P);
 }
 conversation_topic *conversation::next_topic(conversation_topic *t)
 {
-    CMP_RET(F_NEXT_TOPIC, conversation_topic *, false, NULL, 0, rs_conversation_next_topic(this, t), DB_THIS->cpp_next_topic(t), CK_P);
+    CMP_RET(F_NEXT_TOPIC, conversation_topic *, S_DB, NULL, 0, rs_conversation_next_topic(this, t), DB_THIS->cpp_next_topic(t), CK_P);
 }
 int conversation::add_name(char *name)
 {
-    CMP_RET(F_ADD_NAME, int, false, NULL, 0, rs_conversation_add_name(this, name), DB_THIS->cpp_add_name(name), CK_I);
+    CMP_RET(F_ADD_NAME, int, S_DB, NULL, 0, rs_conversation_add_name(this, name), DB_THIS->cpp_add_name(name), CK_I);
 }
 int conversation::find_name(const char *name)
 {
-    CMP_RET(F_FIND_NAME, int, false, NULL, 0, rs_conversation_find_name(this, name), DB_THIS->cpp_find_name(name), CK_I);
+    CMP_RET(F_FIND_NAME, int, S_DB, NULL, 0, rs_conversation_find_name(this, name), DB_THIS->cpp_find_name(name), CK_I);
 }
 int conversation::set_topic_available(const char *speaker_name, const char *topic_name, bool available)
 {
-    CMP_RET(F_SET_TOPIC_AVAILABLE, int, true, NULL, 0, rs_conversation_set_topic_available(this, speaker_name, topic_name, available),
+    CMP_RET(F_SET_TOPIC_AVAILABLE, int, S_DB | S_POOL, NULL, 0, rs_conversation_set_topic_available(this, speaker_name, topic_name, available),
             DB_THIS->cpp_set_topic_available(speaker_name, topic_name, available), CK_I);
 }
 conversation_speaker *conversation::find_speaker(const char *name)
 {
-    CMP_RET(F_FIND_SPEAKER, conversation_speaker *, false, NULL, 0, rs_conversation_find_speaker(this, name),
+    CMP_RET(F_FIND_SPEAKER, conversation_speaker *, S_DB, NULL, 0, rs_conversation_find_speaker(this, name),
             DB_THIS->cpp_find_speaker(name), CK_P);
 }
 void conversation::restore_state()
 {
-    CMP_VOID(F_RESTORE_STATE, true, NULL, 0, rs_conversation_restore_state(this), DB_THIS->cpp_restore_state());
+    CMP_VOID(F_RESTORE_STATE, S_DB | S_POOL, NULL, 0, rs_conversation_restore_state(this), DB_THIS->cpp_restore_state());
 }
 void conversation::build_topic_list()
 {
-    CMP_VOID(F_BUILD_TOPIC_LIST, true, NULL, 0, rs_conversation_build_topic_list(this), DB_THIS->cpp_build_topic_list());
+    CMP_VOID(F_BUILD_TOPIC_LIST, S_DB | S_POOL, NULL, 0, rs_conversation_build_topic_list(this), DB_THIS->cpp_build_topic_list());
 }
 void conversation::remove_topic_entry(conversation_topic *t)
 {
-    CMP_VOID(F_REMOVE_TOPIC_ENTRY, false, NULL, 0, rs_conversation_remove_topic_entry(this, t), DB_THIS->cpp_remove_topic_entry(t));
+    CMP_VOID(F_REMOVE_TOPIC_ENTRY, S_DB, NULL, 0, rs_conversation_remove_topic_entry(this, t), DB_THIS->cpp_remove_topic_entry(t));
 }
-void conversation::farewell() { CMP_VOID(F_FAREWELL, false, NULL, 0, rs_conversation_farewell(this), DB_THIS->cpp_farewell()); }
+void conversation::farewell() { CMP_VOID(F_FAREWELL, S_DB | S_BOX, NULL, 0, rs_conversation_farewell(this), DB_THIS->cpp_farewell()); }
 conversation_slot *conversation_controller::add_talker(Character *c, int kind)
 {
-    CMP_RET(F_ADD_TALKER, conversation_slot *, false, this, sizeof *this, rs_conversation_add_talker(this, c, kind),
+    CMP_RET(F_ADD_TALKER, conversation_slot *, S_ACTIVE, this, sizeof *this, rs_conversation_add_talker(this, c, kind),
             CTL_THIS->cpp_add_talker(c, kind), CK_P);
 }
 conversation_slot *conversation_controller::topic_talker(conversation_topic *t)
 {
-    CMP_RET(F_TOPIC_TALKER, conversation_slot *, false, this, sizeof *this, rs_conversation_topic_talker(this, t),
+    CMP_RET(F_TOPIC_TALKER, conversation_slot *, S_ACTIVE, this, sizeof *this, rs_conversation_topic_talker(this, t),
             CTL_THIS->cpp_topic_talker(t), CK_P);
 }
 conversation_slot *conversation_controller::line_talker(conversation_line *l)
 {
-    CMP_RET(F_LINE_TALKER, conversation_slot *, false, this, sizeof *this, rs_conversation_line_talker(this, l),
+    CMP_RET(F_LINE_TALKER, conversation_slot *, S_ACTIVE, this, sizeof *this, rs_conversation_line_talker(this, l),
             CTL_THIS->cpp_line_talker(l), CK_P);
 }
 void conversation_slot::reset()
 {
-    CMP_VOID(F_SLOT_RESET, false, this, sizeof *this, rs_conversation_slot_reset(this),
+    CMP_VOID(F_SLOT_RESET, S_ACTIVE, this, sizeof *this, rs_conversation_slot_reset(this),
              RG_CPP_REF(conversation_slot_cv_cpp, this)->cpp_reset());
 }
 void conversation_controller::camera_capture()
 {
-    CMP_VOID(F_CAMERA_CAPTURE, false, this, sizeof *this, rs_conversation_camera_capture(this), CTL_THIS->cpp_camera_capture());
+    CMP_VOID(F_CAMERA_CAPTURE, S_ACTIVE, this, sizeof *this, rs_conversation_camera_capture(this), CTL_THIS->cpp_camera_capture());
 }
 void conversation_controller::camera_compute_shot()
 {
-    CMP_VOID(F_CAMERA_COMPUTE_SHOT, false, this, sizeof *this, rs_conversation_camera_compute_shot(this),
+    CMP_VOID(F_CAMERA_COMPUTE_SHOT, S_ACTIVE, this, sizeof *this, rs_conversation_camera_compute_shot(this),
              CTL_THIS->cpp_camera_compute_shot());
 }
 void conversation_controller::camera_blend(dialog_camera_pose *out, dialog_camera_pose *a, dialog_camera_pose *b, float t)
 {
-    CMP_VOID(F_CAMERA_BLEND, false, out, sizeof *out, rs_conversation_camera_blend(this, out, a, b, t),
+    CMP_VOID(F_CAMERA_BLEND, S_ACTIVE, out, sizeof *out, rs_conversation_camera_blend(this, out, a, b, t),
              CTL_THIS->cpp_camera_blend(out, a, b, t));
 }
 bool character_has_ai_goal_10(Character *c)
 {
-    CMP_RET(F_HAS_AI_GOAL_10, bool, false, NULL, 0, rs_conversation_character_has_ai_goal_10(c), cpp_character_has_ai_goal_10(c), CK_I);
+    CMP_RET(F_HAS_AI_GOAL_10, bool, 0, NULL, 0, rs_conversation_character_has_ai_goal_10(c), cpp_character_has_ai_goal_10(c), CK_I);
 }
 void conversation_controller::reset_state()
 {
-    CMP_VOID(F_RESET_STATE, false, this, sizeof *this, rs_conversation_reset_state(this), CTL_THIS->cpp_reset_state());
+    CMP_VOID(F_RESET_STATE, S_ACTIVE, this, sizeof *this, rs_conversation_reset_state(this), CTL_THIS->cpp_reset_state());
 }
 bool conversation_controller::is_idle()
 {
-    CMP_RET(F_IS_IDLE, bool, false, this, sizeof *this, rs_conversation_is_idle(this), CTL_THIS->cpp_is_idle(), CK_I);
+    CMP_RET(F_IS_IDLE, bool, 0, &state, sizeof state, rs_conversation_is_idle(this), CTL_THIS->cpp_is_idle(), CK_I);
 }
 #endif // RUST_CONVERSATION_CHECK
 

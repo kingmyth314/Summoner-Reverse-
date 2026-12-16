@@ -231,6 +231,7 @@ static void random_world()
     db.speakers = rnd_in(8) ? speakers_w[0] : NULL;
     db.speaker = speakers_w[rnd_in(nspk)];
     db.topic = ntop ? topics_w[rnd_in(ntop)] : (conversation_topic *)ralloc(sizeof(conversation_topic));
+    if (!db.topic->text) { db.topic->name = rstr("\"Farewell.\""); db.topic->text = rstr("\"Farewell.\""); }
     db.level = rnd_in(4) ? rnd_in(40) : -1;
     db.slot = rnd_in(7);
     db.journal_updated = rnd_in(2);
