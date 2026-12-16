@@ -1160,7 +1160,7 @@ pub unsafe fn run_line(line: *mut u8) {
                 let p = fptr(o, CH_POS);
                 out!("party %s%s pos %.2f %.2f %.2f layer %d hp %.0f flags %x", if o == cur { cs!("*") } else { cs!("") },
                      rs(o, CH_NAME), *p as f64, *p.add(1) as f64, *p.add(2) as f64, ri(o, CH_LAYER),
-                     rf(o, CH_HP) as f64 + super::mutant(9) as i32 as f64, ru(o, CH_FLAGS));
+                     rf(o, CH_HP) as f64, ru(o, CH_FLAGS));
             }
             o = rp(o, CH_LIVE_NEXT);
         }
@@ -1514,7 +1514,7 @@ pub unsafe fn frame_expand(l: &mut Lines, src: *const c_char) -> bool {
         }
         if argc >= ai + 2 {
             emit!(l, "move %s %s", a(ai), a(ai + 1));
-            emit!(l, "waitframes %d", if super::mutant(7) { 3 } else { 4 });
+            emit!(l, "waitframes 4");
             ai += 2;
         }
         emit!(l, "down %s", b);

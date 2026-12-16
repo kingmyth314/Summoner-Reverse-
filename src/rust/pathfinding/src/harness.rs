@@ -57,29 +57,12 @@ unsafe fn table_ok() -> bool {
 #[cfg(not(test))]
 static mut ON: bool = false;
 
-/// [Debug] RustHarnessMutant=N (0 off): a planted fault in one function, for the check's acceptance (notes, "Mutants"):
-/// 1 fnv blob, 2 hash_character, 3 dump_name, 4 trigger_status, 5 sv_format, 6 dline ti, 7 frame_expand,
-/// 8 hash of the level objects' flags (V line), 9 the party command's line, 10 dump_floats.
-static mut MUTANT: i32 = 0;
-#[inline(always)]
-pub fn mutant(n: i32) -> bool {
-    unsafe { MUTANT == n }
-}
-#[cfg(not(test))]
-unsafe fn read_mutant() {
-    MUTANT = sys::harness_ini_int(sys::cs!("Debug"), sys::cs!("RustHarnessMutant"), 0);
-    if MUTANT != 0 {
-        hlog!("rust harness: mutant %d (a planted fault, for the check only)", MUTANT);
-    }
-}
-
 #[cfg(not(test))]
 #[no_mangle]
 pub unsafe extern "C" fn rs_harness_agent_init() {
     if !table_ok() {
         return;
     }
-    read_mutant();
     agent::init();
 }
 
@@ -96,7 +79,6 @@ pub unsafe extern "C" fn rs_harness_repro_init(dual: c_int) {
     if !table_ok() {
         return;
     }
-    read_mutant();
     ON = trace::init(dual != 0);
 }
 

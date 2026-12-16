@@ -5,14 +5,18 @@ The slot `harness` of round 6 (`src/rust/notes/round6-plan.md`, the pilots' brie
 lines) in Rust under `RUST_HARNESS`. Host code with no Sum.exe original: the reference is the C++ harness itself.
 
 **Summary** (details below):
-- **Acceptance (Observed, 2026-12-16):** 12 scenarios, each run three times on one `--rust` exe (`RustHarness=0`
-  C++ harness, `1` Rust harness, `2` C++ with the Rust trace beside it). In all 12: the state traces of 0 and 1 are
+- **Acceptance (Observed, 2026-12-16):** 13 scenarios, each run three times on one `--rust` exe (`RustHarness=0`
+  C++ harness, `1` Rust harness, `2` C++ with the Rust trace beside it). In all 13: the state traces of 0 and 1 are
   **byte-identical** apart from `# cost` lines, the agent result logs (`repro-run --log`) are identical (compared with 16-digit hex
   pointers masked; even unmasked they are equal: ca_mesh's `items` line prints a container address, the same in both
   runs), and the dual trace of 2 is byte-identical to the C++ trace of the
-  same run (and that C++ trace to run 0's). 70,000+ F lines, 300,000+ trace lines in all.
-- **Mutants:** 9 of 10 planted faults (`[Debug] RustHarnessMutant=N`) caught; the one not caught (4,
-  `trigger_status`' line-trigger branch) is not reached by any of the scenarios (no line-trigger crossing in them).
+  same run (and that C++ trace to run 0's). 84,000+ F lines, 350,000+ trace lines in all.
+- **Mutants:** 10 of 10 planted faults caught (a scratch build of `harness/mutants.mjs apply`, a fault picked by
+  `[Debug] RustHarnessMutant=N`; the committed code has no switch). Mutant 4 (`trigger_status`' line branch) needed a
+  scenario that crosses line triggers: `writer-ls-worldmap-khosani` (11,993 `cross:` events).
+- **The difftest is the dual trace**: no stand-alone difftest of C++ pieces was written; the in-process comparison of
+  every trace line (RustHarness=2) and frame-mode expansion, plus 0 against 1, replaces it.
+  `node tools/rust-harness-difftest.mjs` runs and compares the three keys (below).
 - **Found by the runs:** two descriptor bugs that a static read would not show (a subscripted member's `decltype` is a
   reference, so its kind came out "other" and read 0; the 64-bit build's `PTR32` fields are 4-byte pointers), both
   fixed (5ca5bc1). One C++ bug found by the pre-port reading, fixed before the port (851ee0c).
@@ -56,17 +60,31 @@ with `--every 30` (twice the dumps).
 | gametarget-mouse | 2,400 | 17,207 | callt, goldpile, keydown / up, talkto, poke |
 | ls_temples-palace-sneak (StateTraceScripts) | 7,200 | 38,973 | navgoto, npcgoto, dlg, flag, callstr |
 | ls_temples-temple-tiger (StateTraceScripts) | 12,000 | 37,139 | navgoto, npcgoto, npchp, npckill, callstr |
+| writer-ls-worldmap-khosani (StateTraceScripts) | 15,000 | | line-trigger crossings (11,993 `cross:` events) |
 
-All 12: k0 = k1 (trace and log), k2 dual = k2 C++ = k0. The first round of runs (before 5ca5bc1) differed in
+`peek` and `info` are in the set too: their lines (`5FBFD8: ..`, `state=..`) are in writer-cutscene-load's (6) and
+writer-avoidance-axis-v2's (3) logs. After the mutant switches were stripped and the zero-read log added (the last
+build), ls_iona-levels, ca_mesh-captures and goals_doors-doors-v2 ran again through `tools/rust-harness-difftest.mjs`
+(results below, "Last build").
+
+All 13: k0 = k1 (trace and log), k2 dual = k2 C++ = k0. The first round of runs (before 5ca5bc1) differed in
 `goals_doors` (attack slots, door layers), `ai-savenow` / `avoidance-axis` / `ls_iona` (status effects held by an
 item) and `ca_mesh` / `conversation-merden` (dialogue text lines): every difference was one of the two descriptor
-bugs, and the dual mode showed each in the frame where it appeared. `ai_think-stealth` crashed in all three keys
-(the C++ harness too): a scenario problem, not counted. Families not in the set: `peek`, `info`, `exitto`,
-`join` / `xpto`, `pad`, `dumpdata`, `knock`, `bag`, `spellhit`, `open`, `shop` (class (c) below).
+bugs, and the dual mode showed each in the frame where it appeared. `ai_think-stealth` stopped within 6 s of its start in all
+three keys (the C++ harness too), on a save that `combat-golems` loads: not counted; a scenario or game problem
+(Inferred; its history on plain not checked). Families not in the set: `exitto`, `join` / `xpto`, `pad`,
+`dumpdata`, `knock`, `bag`, `spellhit`, `open`, `shop` (class (c) below).
+
+**Unknown:** the glue's `rust harness:` counter lines (every 5 s and at exit, through `exp_log`) never appeared in
+the test folders' `experimental.log` (not written in these runs), so the counters, and the count of frame-mode
+expansions compared in RustHarness=2, are not seen. No "frame expansion differs" line was in the one
+`summonerfix.log` read after hold E; the last build's difftest scans every run's `summonerfix.log` for it.
 
 ## Mutants (Observed, 2026-12-16)
 
-`[Debug] RustHarnessMutant=N` plants one fault in the Rust (off by default; read at start; logged). Caught =
+A scratch build only: `node harness/mutants.mjs apply` (in `src/rust/pathfinding/src`) inserts the ten faults behind
+`[Debug] RustHarnessMutant=N`, `revert` removes them (the runs below used such a build; the committed code has no
+switch since the last commit). Caught =
 the Rust trace of a dual run differs from the C++ trace of the same run, or a solo run's trace or log differs from
 run 0's.
 
@@ -75,7 +93,7 @@ run 0's.
 | 1 | `Fnv::blob` (shift 29 -> 28) | ca_mesh, dual | caught: 3,660 lines, from F 1 |
 | 2 | `hash_character` (obj_flags left out) | ca_mesh, dual | caught: 3,599 lines, from F 2 |
 | 3 | `dump_name` (spaces kept) | ca_mesh, dual | caught: 2,640 lines, first D 60 L |
-| 4 | `trigger_status` (line step 0.3 -> 3.0) | ls_iona, palace-sneak, temple-tiger, dual | **not caught**: no line trigger crossed |
+| 4 | `trigger_status` (line step 0.3 -> 3.0) | writer-ls-worldmap-khosani, dual | caught: 51 lines, from F 2983 (not caught in ls_iona, palace-sneak, temple-tiger: no line trigger crossed there) |
 | 5 | `sv_format` (int separator) | ls_iona, dual | caught: 105 lines, first D 60 W |
 | 6 | `DLine::ti` ("x" for an invalid timer) | ca_mesh, dual | caught: 8,820 lines |
 | 7 | `frame_expand` (click's wait 4 -> 3) | ca_mesh, solo | caught: trace diverges at frame 604 |
@@ -191,8 +209,8 @@ Classes: (a) reached by the acceptance scenarios with identical output; (b) a ca
 `cutscene_entry_index`, `cutscene_name_index`, `cutscene_entry_name`, `hash_str`, `hash_script_object_actions`,
 `hash_scripts_w / q / e`, `ev_level_data`, `script_events`, `dump_script_object_actions`, `dump_scripts`,
 `scripts_epoch`, `trace_frame`, `trace_frame_body`, `repro_tick`, `repro_epoch`, `modern_repro_init`,
-`modern_repro_flush`: (a). `trigger_status`: (a) for radius triggers and for the "no trigger" paths; the
-line-trigger branch (c) (mutant 4 not reached). The R lines (`StateTraceRand`): (c), not run (they print image
+`modern_repro_flush`: (a). `trigger_status`: (a) (radius and line triggers, writer-ls-worldmap-khosani) and (b: 4).
+The R lines (`StateTraceRand`): (c), not run (they print image
 offsets, which differ between exes but not between keys of one exe).
 Left in C++: `srand`, `rand`, `rand_state`, `rand_calls`, `repro_rand_get`, `repro_rand_set` (reasons above).
 
@@ -213,7 +231,8 @@ Left in C++: nothing of agent.cpp's own code; the game calls it makes go through
 - The acceptance set again on the merged `--rust` exe: every scenario with `#ini Debug RustHarness=1` against the
   same exe without it (`trace-diff` must say identical; the `--log` files identical), and once with
   `RustHarness=2`: `<game>\agent\repro-statetrace.txt.rs` must equal the trace (`grep -v "^# cost"` both).
-- A scenario that crosses a line trigger (for mutant 4), and the commands of class (c).
+- The commands of class (c); `node tools/rust-harness-difftest.mjs --out DIR --exe NAME SCENARIO...` (under the game
+  lock) runs and compares all three keys and scans each run's summonerfix.log for the Rust side's complaints.
 - Nothing changes for the other modules: their runs keep `RustHarness=0`, the C++ harness.
 
 ## Open risks
@@ -224,3 +243,31 @@ Left in C++: nothing of agent.cpp's own code; the game calls it makes go through
 - The harness's output still goes through the CRT's printf family; a Rust formatter (ties!) is later work.
 - `RustHarness=1` makes the Rust own the tick and epoch hooks; a crash in the Rust there ends the run (the C++ is
   still there to fall back to, by the key).
+
+## For the lead (shared changes this slot may not make)
+
+- **New ini keys** (for `docs/tools.md` and `check.mjs`'s setting-name cross-check): `[Debug] RustHarness` (0 / 1 / 2,
+  read by `modern/rust_harness.cpp`; only in `RUST_HARNESS` builds). `[Debug] RustHarnessMutant` exists only in a
+  scratch build made with `harness/mutants.mjs apply`.
+- **`--rust-check`** builds with `RustHarness=2` as the default (built, `unresolved 0`; not run in the game). It writes
+  the Rust trace to `<trace>.rs` beside the trace in `agent\`; nothing compares it automatically except
+  `tools/rust-harness-difftest.mjs`. Other modules' check runs leave that file in the test folder.
+- **link-build**: an option that links the crate for one `--define RUST_<MODULE>` would allow the brief's
+  "--define RUST_HARNESS only" build (see Design).
+- **New tool** for `docs/tools.md`: `tools/rust-harness-difftest.mjs`. Generator: `harness/genfields.mjs` (run it after
+  any change to `HARNESS_FIELDS`; the start-up name check catches a forgotten run).
+
+## Builds and sweep
+
+`--rust`, `--rust-check`, plain x64: `unresolved 0; multiply defined 0` (Observed, 2026-12-16). **`--config fixed`
+(VC6) and the strict sweep: struck**: every changed C++ file is in `src/decomp/modern/` (agent.cpp, repro.cpp,
+rust_harness.cpp) or a new header included only there, and `modern/` is the clang host (64- and 32-bit), compiled in no VC6
+build and in no unit the sweep checks (Inferred from link-build's unit lists and vc6-matches.txt, not built). The
+32-bit clang build (which compiles agent.cpp's npckill fix, a memcpy) was not built.
+
+## Last build (Observed, 2026-12-16, 09:30-09:33)
+
+The committed code (mutant switches stripped, a scalar read with no case logged by name): `node
+tools/rust-harness-difftest.mjs --every 30` on ls_iona-levels (StateTraceScripts, 6,300 frames), ca_mesh-captures
+(3,600) and goals_doors-doors-v2 (2,400): in all three, trace 0 = 1, log 0 = 1, dual identical, and no
+"rust harness: field ... has no case", "frame expansion differs" or table-check line in any run's summonerfix.log.

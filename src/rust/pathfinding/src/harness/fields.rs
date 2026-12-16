@@ -91,7 +91,24 @@ pub unsafe fn load(p: *const u8, i: usize) -> i64 {
         (HK_PTR, 4) => (p as *const u32).read_unaligned() as i64,
         (HK_F32, 4) => crate::glue::cvtt((p as *const f32).read_unaligned() as f64) as i64,
         (HK_F64, 8) => crate::glue::cvtt((p as *const f64).read_unaligned()) as i64,
-        _ => 0,
+        _ => {
+            unknown_shape(i);
+            0
+        }
+    }
+}
+
+/// A scalar read of a field whose kind and size have no case above (an array or struct read as a number, or a kind
+/// this side does not know): the read gives 0 and the field's name is logged once, so a descriptor bug cannot pass
+/// unseen where the value happens to be 0 (two such bugs were found on 2026-12-16 only where it was not).
+#[cold]
+unsafe fn unknown_shape(i: usize) {
+    static mut SEEN: [bool; COUNT] = [false; COUNT];
+    let seen = &mut *core::ptr::addr_of_mut!(SEEN);
+    if !seen[i] {
+        seen[i] = true;
+        hlog!("rust harness: field %s (kind %d, size %d) read as a number has no case: read as 0", d(i).name, d(i).kind,
+              d(i).size);
     }
 }
 /// The float value at p (a float field's value; an integer field converted).

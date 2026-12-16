@@ -62,7 +62,7 @@ impl Fnv {
             let w = (p.add(k) as *const u64).read_unaligned();
             self.h ^= w;
             self.h = self.h.wrapping_mul(FNV_PRIME);
-            self.h ^= self.h >> if super::mutant(1) { 28 } else { 29 };
+            self.h ^= self.h >> 29;
             k += 8;
         }
         self.bytes(p.add(k), n - k);
@@ -117,11 +117,7 @@ impl DLine {
     pub unsafe fn ti(&mut self, v: i32, comma: bool) {
         if v == i32::MIN {
             if comma {
-                if super::mutant(6) {
-                    dput!(self, "x,");
-                } else {
-                    dput!(self, "-,");
-                }
+                dput!(self, "-,");
             } else {
                 dput!(self, "-");
             }
@@ -683,9 +679,7 @@ unsafe fn hash_character(h: &mut Fnv, o: *const u8) {
     h.fs(fptr(o, AI_TRAVEL_DEST), 3);
     h.fs(fptr(o, CH_VELOCITY), 3);
     h.f(rf(o, CH_FORWARD_SPEED));
-    if !super::mutant(2) {
-        h.u(ru(o, CH_OBJ_FLAGS));
-    }
+    h.u(ru(o, CH_OBJ_FLAGS));
 }
 
 /// A name for a dump: spaces as '_', at most 31 bytes, "-" when empty.
@@ -695,7 +689,7 @@ pub unsafe fn dump_name(dst: &mut [u8], src: *const c_char) {
     if !src.is_null() {
         while *src.add(k) != 0 && k + 1 < n && k < 31 {
             let c = *src.add(k) as u8;
-            dst[k] = if c == b' ' && !super::mutant(3) { b'_' } else { c };
+            dst[k] = if c == b' ' { b'_' } else { c };
             k += 1;
         }
     }
@@ -713,7 +707,7 @@ unsafe fn dump_floats(dst: &mut [u8], v: *const f32, count: usize) {
     dst[0] = 0;
     let mut i = 0;
     while i < count && len < n {
-        let k = harness_fmt_ms(dst.as_mut_ptr().add(len) as *mut c_char, n - len, if super::mutant(10) { cs!(" %.8g") } else { cs!(" %.9g") }, *v.add(i) as f64);
+        let k = harness_fmt_ms(dst.as_mut_ptr().add(len) as *mut c_char, n - len, cs!(" %.9g"), *v.add(i) as f64);
         len = len.wrapping_add(k as isize as usize);
         i += 1;
     }
@@ -1018,7 +1012,7 @@ unsafe fn dump_world(f: *mut File, frame: i32) {
         let mut lh = Fnv::new();
         let mut k = 0;
         while k < nl {
-            lh.u(ru(lobj_at(k as usize), LO_FLAGS) ^ super::mutant(8) as u32);
+            lh.u(ru(lobj_at(k as usize), LO_FLAGS));
             k += 1;
         }
         dput!(d, " lobjflags %016llx", lh.h);
@@ -1096,9 +1090,7 @@ unsafe fn sv_format(d: &mut DLine, var: &ScriptVar, b: *const u8) {
         SV_I => {
             for k in 0..(var.size / 4) as usize {
                 let x = ld_i(b.add(4 * k));
-                if k != 0 && super::mutant(5) {
-                    dput!(d, ";%d", x);
-                } else if k != 0 {
+                if k != 0 {
                     dput!(d, ",%d", x);
                 } else {
                     dput!(d, "%d", x);
@@ -1321,7 +1313,7 @@ pub unsafe fn trigger_status(t: *const u8) -> i32 {
         if len <= 0.0 {
             return 0;
         }
-        let s = (w(if super::mutant(4) { 3.0f32 } else { 0.3f32 }) / w(sqrtf(len))) as f32;
+        let s = (w(0.3f32) / w(sqrtf(len))) as f32;
         px = (w(px) - w(dx) * w(s)) as f32;
         pz = (w(pz) - w(dz) * w(s)) as f32;
         qx = (w(qx) + w(dx) * w(s)) as f32;
