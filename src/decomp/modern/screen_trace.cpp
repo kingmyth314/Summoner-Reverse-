@@ -38,8 +38,9 @@
 #include "summoner/interface/interface.h"
 
 // The interface manager's message box object (game/unnamed_interface_0x411270.cpp, D8603; its struct is the unit's
-// own). A variable's name carries no type, so this mirror of its layout links to it.
-struct screen_trace_message_box {
+// own). In the 64-bit (MinGW) build a variable's name carries no type; the 32-bit clang build uses MSVC names, which
+// do (?ui_message_box@@3Uui_message_box_state@@A), so the mirror of its layout has the unit's struct name.
+struct ui_message_box_state {
     char title[0x21];
     char text[0x100];
     int x, y;
@@ -47,7 +48,7 @@ struct screen_trace_message_box {
     char button_labels[3][32];
     int hover_button;
 };
-extern screen_trace_message_box ui_message_box;
+extern ui_message_box_state ui_message_box;
 // The main menu's records (game/new_mainmenu.cpp; no header declares them).
 extern ui_button_state mainmenu_buttons[13];
 extern int mainmenu_mouse_mode;
@@ -73,7 +74,9 @@ struct st_hasher {
     void i(int v) { bytes(&v, sizeof v); }
     void s(const char *t, size_t max)
     {
-        size_t n = t ? strnlen(t, max) : 0;
+        // memchr, not strnlen: the 32-bit clang build uses VC6's headers, which have no strnlen (as modern/agent.cpp).
+        const char *z = t ? (const char *)memchr(t, 0, max) : 0;
+        size_t n = t ? (z ? (size_t)(z - t) : max) : 0;
         i((int)n);
         bytes(t, n);
     }
