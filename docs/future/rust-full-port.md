@@ -250,4 +250,4 @@ Round 4 is drafted in `src/rust/notes/round4-plan.md` and waits for the owner's 
 worktree fixes and a reach survey. The first workstream-0 check, script state in the trace, can run beside it.
 
 *Update (2026-12-15):* round 4 ran and is done ([Parallel round 4](rust-port.md#parallel-round-4-2026-12-15)). Next is
-round 5 as defined in the [revised plan](#revised-plan-2026-12-15): its plan file, then the owner's go.
+round 5 as defined in the [revised plan](#revised-plan-2026-12-15): its plan file (drafted 2026-12-15: `src/rust/notes/round5-plan.md`, with the crates found for the host work), then the owner's go.
