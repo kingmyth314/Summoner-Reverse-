@@ -1687,7 +1687,7 @@ int script_build_avoid_spline(Character *c, Character *target)
     seg_a.x = start.x;
     seg_a.y = start.z;
 #ifdef MODERN_BUILD
-    // D27661 (round 6, ls_common, to renumber at merge; 64-bit build only): the binary keeps m.rvec.x * 20 on the x87
+    // D27233 (round 6, ls_common, first numbered D27661; 64-bit build only): the binary keeps m.rvec.x * 20 on the x87
     // stack (0x4dddab fmul, then fld st(0); 0x4dde04 fadd and 0x4dde45 fsub from the register) for the two x sums, and
     // stores and reloads rz for the z sums. VC6 on this source does the same (its /FAsc listing). The 64-bit build
     // rounded rx to float first; the product of a float and 20 is exact in double, so a double sum rounded to float is
@@ -1735,7 +1735,7 @@ int script_build_avoid_spline(Character *c, Character *target)
     def.cell_y[0] = right_layer;
     def.cell_x[0] = 1;
 #ifdef MODERN_BUILD
-    // D27661 (as above): the same for ox = m.rvec.x * 0.1f, which the binary keeps on the x87 stack for both x
+    // D27233 (as above): the same for ox = m.rvec.x * 0.1f, which the binary keeps on the x87 stack for both x
     // coordinates of each crossing (0x4ddf52 fsub st, st(1), then 0x4ddf82 fadd; 0x4ddfb3, 0x4ddfdc), while oz is
     // stored and reloaded (0x4ddf6f, 0x4ddfc9). A float times 0.1f is exact in double (48 bits). ox is not read again.
     if (right_found == true) {

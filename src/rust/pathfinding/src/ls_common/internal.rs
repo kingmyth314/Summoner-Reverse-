@@ -1254,7 +1254,7 @@ pub unsafe extern "C" fn rs_ls_common_script_build_avoid_spline(c: P, target: P)
     let mut right_layer = layer;
     (*pa).x = start.x;
     (*pa).y = start.z;
-    // D27661 (MODERN_BUILD): rvec.x * 20 unrounded for the x sums.
+    // D27233 (MODERN_BUILD): rvec.x * 20 unrounded for the x sums.
     let rxd = rvx as f64 * 20.0;
     let right_end = V2 { x: (start.x as f64 + rxd) as f32, y: start.z + rz };
     (*pb).x = right_end.x;

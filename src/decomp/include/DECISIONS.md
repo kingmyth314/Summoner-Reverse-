@@ -15890,3 +15890,11 @@ doubles. D27231 changes the plain 64-bit build: every fractional number of every
 parsed one unit in the last place off the original (Inferred). VC6 code unchanged (strict sweep of the three units 0
 lost). Not fixed, outside the unit: 15 call sites that use `ParseFloat()` inside an expression, where the original
 computes with the unrounded value (listed in src/rust/notes/parse_strings.md).
+
+**D27233 (2026-12-16, game/script_internal.cpp; the clang builds, `MODERN_BUILD`). Round 6, ls_common porter, first
+numbered D27661.** In `script_build_avoid_spline` (0x4ddc60) the binary keeps `m.rvec.x * 20` and `m.rvec.x * 0.1f`
+on the x87 stack for the four x sums (0x4dddab, 0x4dde04, 0x4dde45; 0x4ddf52, 0x4ddf82, 0x4ddfb3, 0x4ddfdc), while the z
+products are stored. The 64-bit build rounded the x products to float first. Both products are exact in double, so the
+fix computes the x sums in double from the unrounded product. VC6 code unchanged (strict sweep of the unit 0 lost). It
+changes the plain 64-bit game only in the last bit of a guard spline's x coordinates (Inferred); no scenario of round 6
+calls the function (src/rust/notes/ls_common.md).

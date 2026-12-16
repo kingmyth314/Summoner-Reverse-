@@ -6,7 +6,7 @@
 `RUST_LS_COMMON_CHECK`). 103 of the 120 address comments are ported; the 17 left are the 14 static-initialiser
 entries (seven objects) and the three table parsers with a `TextFile` / `File` local. 37 functions are compared in
 check mode, 66 are trace-only. The pre-port check found one 64-bit rounding error, fixed first as its own commit
-(D27661, `MODERN_BUILD` only), and two never-written reads, settled under `RUST_LS_COMMON || SETTLE_UNINIT`. Outside
+(D27233, `MODERN_BUILD` only), and two never-written reads, settled under `RUST_LS_COMMON || SETTLE_UNINIT`. Outside
 the game the difftest found **0 differences in 206,000 cases** (two seeds, 2,000 per function), and **all 103
 per-function mutants were caught**.
 
@@ -18,7 +18,7 @@ round's reach survey (`scratchpad/round6/reach.md`, Observed by the game agent o
 | Step | Clock |
 |---|---|
 | Start (rules, brief, plan read; fast-forward to e26a2fb; Sum.exe and hybrid-addrs.txt copied) | 06:44 |
-| End of the pre-port check (7 functions read; D27661 written and committed as 60892d7; strict sweep 0 lost) | about 06:58 |
+| End of the pre-port check (7 functions read; D27233 written and committed as 60892d7; strict sweep 0 lost) | about 06:58 |
 | First compile of the Rust (`cargo build --release`, no error) | about 07:12 |
 | Glue, header and rename windows compile with clang x64 | about 07:20 |
 | `--rust` link (waited about 7 min for the lock): unresolved 0, multiply defined 0 | 07:24-07:35 |
@@ -43,9 +43,9 @@ ported):
 | `party_set_level` 0x4cec00 | likely, differs | yes, trace-only | the skill copy loop is the binary's rotated form (`inc eax` first, `[eax + ecx + 0x93]` into `[esi + eax + 0x613]`: skill[0..0x53]); `add_xp(xp, 1, 0)`; the round-robin `(j + 1) % num_progression` through `idiv`; +20 for species 0, +10 otherwise; the `jae` byte compare with 100. No behavioural difference |
 | `script_action_walk_to` 0x4dc6e0 | likely, differs | yes, trace-only | the previous-action test, the path walk, both `ai_path_find` calls with their six arguments, the move-through flag 2, the walk flag, `add_move_to`, the goal's flag 0x20 (13 * g * 4 + 0x3b4), the path hand-over and the perception timer by end mode 2. No behavioural difference |
 | `script_action_replace_armor` 0x4dce60 | likely, differs | yes, trace-only | the early outs (slot 8 / 6 tests on `item_types[arg0c]`, the `arg0c < 0` exit only when slot 7 is empty), had7 / had8 taken first, the save scan of slots 7 / 8. No behavioural difference |
-| `script_build_avoid_spline` 0x4ddc60 | unsure, differs | yes, trace-only | **x87 order: a 64-bit difference, fixed (D27661).** See below |
+| `script_build_avoid_spline` 0x4ddc60 | unsure, differs | yes, trace-only | **x87 order: a 64-bit difference, fixed (D27233).** See below |
 
-**D27661 (round 6, ls_common, to renumber at merge; `MODERN_BUILD` only; commit 60892d7).** In
+**D27233 (round 6, ls_common, first numbered D27661 and renumbered at the merge; `MODERN_BUILD` only; commit 60892d7).** In
 `script_build_avoid_spline` the binary keeps `m.rvec.x * 20` on the x87 stack (0x4dddab `fmul`, `fld st(0)`, then
 0x4dde04 `fadd` and 0x4dde45 `fsub st, st(1)`) for `right_end.x` and `left_end.x`, and stores and reloads
 `rz = m.rvec.z * 20`. The same for `ox = m.rvec.x * 0.1f` (0x4ddf52 `fsub st, st(1)` and 0x4ddf82 `fadd`, 0x4ddfb3 and
@@ -98,7 +98,7 @@ TextFile position), so their state cannot be copied: struck for `level_parse_sho
 `script_action_walk_to`, `script_action_replace_armor`. **Requested:** `script_build_avoid_spline` 0x4ddc60 (unsure,
 float) if the checker can treat `avoid_spline_create` as the output (compare the `avoid_spline_def` it receives).
 Save: one where action 30 runs, `ls_lpalaceint_sneak_frame` is a caller (reach.md): the palace sneak
-(`writer-ls-lpalaceint-sneak` / `ls_temples-palace-sneak`). The VC6 dual call tests the VC6 code; D27661 is 64-bit
+(`writer-ls-lpalaceint-sneak` / `ls_temples-palace-sneak`). The VC6 dual call tests the VC6 code; D27233 is 64-bit
 only and is not seen by it.
 
 ## How the units are reached, and identity of the hooks (Observed in the code, 2026-12-16)
@@ -225,11 +225,11 @@ affordable; the lead's check-mode run will show the cost).
 | Run | Result |
 |---|---|
 | `cargo build --release` (the crate) | no error, no warning in ls_common |
-| `cargo test --release` | **158 passed** (5 new: len_sq, len, the buy prices, the D27661 x sum) |
+| `cargo test --release` | **158 passed** (5 new: len_sq, len, the buy prices, the D27233 x sum) |
 | `--rust` link build (final, 08:10) | **unresolved 0; multiply defined 0** |
 | `--rust-check` link build (final, 08:10) | **unresolved 0; multiply defined 0** |
 | plain x64 (08:03), `--config fixed` (VC6, 07:58) | unresolved 0; multiply defined 0 |
-| strict sweep of both units (after D27661, after the windows and the settles) | 99 matched there, 99 now, **0 lost** |
+| strict sweep of both units (after D27233, after the windows and the settles) | 99 matched there, 99 now, **0 lost** |
 | difftest `node tools/rust-ls_common-difftest.mjs --cases 103000 --seed 1 / 2` | **0 differences** in 103,000 cases each (1,000 per function per seed) |
 | mutants | **103 of 103 caught**: 83 in the first `--mutate all`; one of them (`level_ambient_remove`: removing the count decrement makes `level_script_leave`'s remove-until-empty loop endless) hung until stopped, and a hang counts as caught (the driver now stops a mutant run after 60 s and says "timed out ... caught"); `script_object_find`'s `return -2` crashes the test (callers index `script_objects[-2]`), counted as caught; 18 were not caught at first, because six mocks had the wrong signature and fell to argument-less stubs (`print_to_console`, `camera_reset_to_player`, `party_inventory_remove`, `walk_to_point`, `play_move`, `set_ai_active` and others), the string output of `str_copy_append_32` was not compared, the NPC-name arguments rarely named a script object, and five mutants changed only an equality edge; after those fixes all 20 rerun ones were caught (Observed 08:51-08:57) |
 
@@ -263,7 +263,7 @@ the fog / EAX calls of the C++ parsers: named, not argument-checked).
 
 ## What the lead must run
 
-- Builds: `--rust` and `--rust-check` (both done here), plain x64 and `--config fixed` (D27661 touches
+- Builds: `--rust` and `--rust-check` (both done here), plain x64 and `--config fixed` (D27233 touches
   script_internal.cpp; the windows are under `RUST_LS_COMMON` only).
 - **Scenarios with `#ini Debug StateTraceScripts=1`, plain against `--rust` and the settled reference build:** every
   level scenario reaches the machinery (reach.md: levels48, characters-levels, camera-modes, vecquat-worldmap,
@@ -282,5 +282,5 @@ the fog / EAX calls of the C++ parsers: named, not argument-checked).
 - Not run in the game (Observed: the brief forbids it).
 - The trace-only functions are compared only on the difftest's mocks and, in the game, by the state trace; the trace
   hashes script objects' action lists, triggers and exits, not every field the functions write (scripts-check.md).
-- D27661 changes plain 64-bit behaviour in a function no scenario reaches yet.
+- D27233 changes plain 64-bit behaviour in a function no scenario reaches yet.
 - ls_core ports `level_scripts.cpp` at the same time; the two modules call each other only by C names.

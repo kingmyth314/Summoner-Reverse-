@@ -15,7 +15,7 @@
 //!   compares. `len_sq() <= dist * dist` keeps `dist * dist` in double.
 //! - `(int)(x * 0.1f)` with an int x: cvtsi2sd of x (no float step), mulsd with (double)0.1f, cvttsd2si (`cvtt`).
 //! - level_script_init's `frand * level` is a float product; `(short)(int)(target + 0.5f)` adds in double.
-//! - script_build_avoid_spline carries the 64-bit fix D27661 (round 6): `rvec.x * 20` and `rvec.x * 0.1f` unrounded
+//! - script_build_avoid_spline carries the 64-bit fix D27233 (round 6): `rvec.x * 20` and `rvec.x * 0.1f` unrounded
 //!   in the x sums, as the original's x87 code.
 //! - script_parse_navpoints carries the MODERN_BUILD rounding of the ground height (L3b); script_parse_navpoint
 //!   (the cutscene one) the plain operators.
@@ -58,7 +58,7 @@ pub mod maths {
     pub fn buy_price(price: i32, f: f32) -> i32 {
         crate::glue::cvtt(price as f64 * f as f64)
     }
-    /// The x of an avoid-spline end (D27661): `start + rvec.x * k` with the product unrounded.
+    /// The x of an avoid-spline end (D27233): `start + rvec.x * k` with the product unrounded.
     #[inline(always)]
     pub fn spline_x(start: f32, rvec_x: f32, k: f32, sign: f64) -> f32 {
         (start as f64 + sign * (rvec_x as f64 * k as f64)) as f32
