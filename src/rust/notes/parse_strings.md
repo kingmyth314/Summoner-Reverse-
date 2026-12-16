@@ -280,7 +280,7 @@ function in its C++ reference body. **103 of 103 caught.**
 
 ## Code lines
 
-- Rust: 1,784 non-blank, non-comment lines (`parse_strings.rs`). The glue is 1,050 lines and the difftest 1,200.
+- Rust: 1,784 non-blank, non-comment lines (`parse_strings.rs`). The glue is 1,054 lines and the difftest 1,255.
 - Ported C++: about 1,400 of the units' 2,121 lines (the 103 functions).
 
 ## What the lead must run
