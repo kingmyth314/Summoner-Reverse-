@@ -1,0 +1,24 @@
+# testsaves/playthrough/pt-01-masad-after-barbarian.sav (Masad), round 6, 2026-12-16, ls_lenele's gap scenario, WRITTEN
+# WITHOUT A RUN: the developers' "test" record (level_script_test.cpp: ls_test_init sets Max_skills / All_summons /
+# Give_all_items and stage 22, ls_test_frame's "Testing" line every frame, ls_test_leave restores the two cheats), then
+# masad by `level` (masad init and frame on a saved Masad). No_cutscenes is poked first (`level` during a cutscene
+# crashes even the original). Unknown whether test.lvl ships with the game: if `level test test` fails to load, the
+# result says so and the test record stays class (b) (tools/rust-ls_lenele-difftest.mjs). 3,000 frames = 50 s.
+#ini Debug StateTraceScripts=1
+atframe 60
+poke 2493a16 1
+atframe 300
+info
+party
+level test test
+atframe 1200
+info
+party
+level masad masad
+atframe 2100
+info
+party
+callstr 4d5e20 worldmap1
+atframe 3000
+info
+party
