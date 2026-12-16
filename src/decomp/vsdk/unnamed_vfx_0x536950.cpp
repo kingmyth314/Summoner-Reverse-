@@ -24,6 +24,9 @@
 #include "vsdk/gr/gr.h"
 #include "vsdk/math/vector.h"
 #include "vsdk/math/matrix.h"
+#ifdef RUST_VFX
+#include "engine/rust/vfx_rust.h"   // the reference classes of the windows below
+#endif
 
 // ---- .bss / .data ---------------------------------------------------------------------------------------
 // The three initialisers run in definition order (table 0x5889d0, 0x5889d4, 0x5889d8), so the pool is
@@ -44,6 +47,10 @@ ubyte vfx_render_value_b;                            // 0x2dbfd15 (label ours)
 int vfx_render_flag;                                 // 0x2dbfd18 (label ours)
 int vfx_render_bitmap = -1;                          // 0x5a9cfc (label ours)
 
+#ifdef RUST_VFX
+#define clear cpp_clear
+#define vfx_base vfx_base_vfx_cpp
+#endif
 // 0x5369c0  Confidence: exact (the store order). sum.symbols: vfx_instance__clear (D4701).
 void vfx_base::clear()
 {
@@ -59,7 +66,15 @@ void vfx_base::clear()
     num_tags = 0;
     _unk40 = NULL;
 }
+#ifdef RUST_VFX
+#undef clear
+#undef vfx_base
+#endif
 
+#ifdef RUST_VFX
+#define release_nodes cpp_release_nodes
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x5369f0  Confidence: exact. Frees the lights' attached lights and the vif records, and drops the
 // effect camera when this instance owns it.
 void vfx_instance::release_nodes()
@@ -91,7 +106,15 @@ void vfx_instance::release_nodes()
     if (vfx_active_instance == this)
         vfx_active_instance = NULL;
 }
+#ifdef RUST_VFX
+#undef release_nodes
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define init_nodes cpp_init_nodes
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x536a70  Confidence: likely. The instance starts at the base's last frame with the done and lights
 // bits set (reset_flags starts it); the vif records are made here.
 int vfx_instance::init_nodes(vfx_base *base, bool no_light, bool level)
@@ -147,7 +170,15 @@ int vfx_instance::init_nodes(vfx_base *base, bool no_light, bool level)
     }
     return 0;
 }
+#ifdef RUST_VFX
+#undef init_nodes
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define relocate_node cpp_relocate_node
+#define vfx_base vfx_base_vfx_cpp
+#endif
 // 0x536bc0  Confidence: exact. Names against the header base, table pointers against the base; then
 // every record; the counts are capped afterwards.
 void vfx_base::relocate_node(char *header_base, char *base)
@@ -194,7 +225,14 @@ void vfx_base::relocate_node(char *header_base, char *base)
     if (num_rec4c > 100)
         num_rec4c = 100;
 }
+#ifdef RUST_VFX
+#undef relocate_node
+#undef vfx_base
+#endif
 
+#ifdef RUST_VFX
+#define vfx_base vfx_base_vfx_cpp
+#endif
 // 0x536e50  Confidence: exact.
 void vfx_base::load_bitmaps(int flag)
 {
@@ -207,7 +245,14 @@ void vfx_base::load_bitmaps(int flag)
     for (i = 0; i < num_desc21c; i++)
         descs21c[i].load_bitmap(flag);
 }
+#ifdef RUST_VFX
+#undef vfx_base
+#endif
 
+#ifdef RUST_VFX
+#define init_vis_flags cpp_init_vis_flags
+#define vfx_base vfx_base_vfx_cpp
+#endif
 // 0x536ed0  Confidence: exact (the mesh flags through the 16-bit vis_flags view, a tag pointer, the
 // reference indexed: D11701). Hides every mesh, emitter and vif record, then shows the members of
 // the groups whose names start with "$vis". No caller found.
@@ -242,7 +287,15 @@ void vfx_base::init_vis_flags()
         }
     }
 }
+#ifdef RUST_VFX
+#undef init_vis_flags
+#undef vfx_base
+#endif
 
+#ifdef RUST_VFX
+#define process cpp_process
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x536fb0  Confidence: likely. Advances the instance: past the last frame a looping instance wraps
 // (bit 0x10 for the frame), another one stops. A stopped instance only keeps the first emitter that
 // still has live particles going (and its vif records) and is done when none has; a running one moves
@@ -346,7 +399,15 @@ bool vfx_instance::process(float frametime, const vector3 *pos, const matrix *or
     }
     return true;
 }
+#ifdef RUST_VFX
+#undef process
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define stop cpp_stop
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537230  Confidence: exact.
 void vfx_instance::stop()
 {
@@ -363,19 +424,43 @@ void vfx_instance::stop()
             break;
     }
 }
+#ifdef RUST_VFX
+#undef stop
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define is_stopped cpp_is_stopped
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537270  Confidence: exact.
 bool vfx_instance::is_stopped()
 {
     return id_bits & 1;
 }
+#ifdef RUST_VFX
+#undef is_stopped
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define set_stopped cpp_set_stopped
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537280  Confidence: exact.
 void vfx_instance::set_stopped(bool stopped)
 {
     id_bits = (id_bits & ~1) | (stopped & 1);
 }
+#ifdef RUST_VFX
+#undef set_stopped
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define decode_tag cpp_decode_tag
+#define vfx_base vfx_base_vfx_cpp
+#endif
 // 0x5372a0  Confidence: exact (the emitter loop's shape). The flat tag index runs over the meshes, the
 // emitters' sub-tags, the vif records, the lights, the dummies, then the emitters themselves; `sub` is
 // written for the emitter sub-tags only.
@@ -423,7 +508,15 @@ void vfx_base::decode_tag(int index, int *kind, int *list, int *sub)
     *kind = VFX_TAG_EMITTER;
     *list = index - num_rec2c;
 }
+#ifdef RUST_VFX
+#undef decode_tag
+#undef vfx_base
+#endif
 
+#ifdef RUST_VFX
+#define get_node_name cpp_get_node_name
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x5373a0  Confidence: exact (jump table 0x537470; cases 1 and 4 share the emitter code). The name of
 // the node's parent; fx_bind_character_tags compares it with "Scene Root".
 const char *vfx_instance::get_node_name(int node)
@@ -448,7 +541,15 @@ const char *vfx_instance::get_node_name(int node)
     }
     return NULL;
 }
+#ifdef RUST_VFX
+#undef get_node_name
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define get_tag_name cpp_get_tag_name
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537490  Confidence: exact (jump table 0x53755c).
 const char *vfx_instance::get_tag_name(int tag)
 {
@@ -472,7 +573,15 @@ const char *vfx_instance::get_tag_name(int tag)
     }
     return NULL;
 }
+#ifdef RUST_VFX
+#undef get_tag_name
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define bind_node cpp_bind_node
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537580  Confidence: exact (jump table 0x5376e0). Binds the node to a mesh tag of a model.
 void vfx_instance::bind_node(int node, character_instance *ci, int tag)
 {
@@ -532,7 +641,15 @@ void vfx_instance::bind_node(int node, character_instance *ci, int tag)
         break;
     }
 }
+#ifdef RUST_VFX
+#undef bind_node
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define node_can_bind cpp_node_can_bind
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537700  Confidence: exact (jump table 0x5377e4).
 bool vfx_instance::node_can_bind(int node)
 {
@@ -564,7 +681,15 @@ bool vfx_instance::node_can_bind(int node)
     }
     return false;
 }
+#ifdef RUST_VFX
+#undef node_can_bind
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define reset_flags cpp_reset_flags
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537800  Confidence: exact (the bit merge).
 void vfx_instance::reset_flags(bool a, bool b)
 {
@@ -573,7 +698,15 @@ void vfx_instance::reset_flags(bool a, bool b)
     time = 0.0f;
     elapsed = 0.0f;
 }
+#ifdef RUST_VFX
+#undef reset_flags
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define get_node_transform cpp_get_node_transform
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537840  Confidence: exact (jump table 0x5379f0). The node's transform relative to the instance;
 // the first mesh's when the node has none (an emitter sub-tag, a negative index, a missing record).
 void vfx_instance::get_node_transform(vector3 *pos, matrix *orient, int node)
@@ -638,7 +771,15 @@ void vfx_instance::get_node_transform(vector3 *pos, matrix *orient, int node)
     *pos = nodes->v50;
     *orient = nodes->m5c;
 }
+#ifdef RUST_VFX
+#undef get_node_transform
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define get_node_world_transform cpp_get_node_world_transform
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537a10  Confidence: exact (VC6 byte match, w4 m-1020b D12802: the loop decodes each tag into its own
 // block-scope kind / list / sub; jump table 0x537ef8; the name buffer is 0x44 bytes of the frame). Places
 // a node at pos / orient; with c, every tag whose parent is this node follows it by the same move (a
@@ -732,7 +873,15 @@ void vfx_instance::get_node_world_transform(int node, vector3 pos, matrix orient
         }
     }
 }
+#ifdef RUST_VFX
+#undef get_node_world_transform
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define find_tag cpp_find_tag
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537f10  Confidence: exact.
 int vfx_instance::find_tag(const char *name)
 {
@@ -748,7 +897,15 @@ int vfx_instance::find_tag(const char *name)
     printf(">>> FAILED TO GET TAG %s\n", name);
     return -1;
 }
+#ifdef RUST_VFX
+#undef find_tag
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define get_tag_transform cpp_get_tag_transform
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x537f70  Confidence: exact (jump table 0x538248). Not a transform: hides (a) or shows the tag, and
 // with b every tag whose parent it is; hiding a light frees its attached light. sum.symbols' name is kept.
 void vfx_instance::get_tag_transform(int tag, bool a, bool b)
@@ -813,7 +970,15 @@ void vfx_instance::get_tag_transform(int tag, bool a, bool b)
         }
     }
 }
+#ifdef RUST_VFX
+#undef get_tag_transform
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define render_node cpp_render_node
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x538260  Confidence: exact (D6304: the mesh case is the else branch; the index is read unsigned, as
 // render_scene casts it). A done instance is drawn only with bit 8; a stopped mesh likewise. An
 // emitter is updated here before it is drawn.
@@ -840,7 +1005,15 @@ void vfx_instance::render_node(vfx_node_ref *ref, const vector3 *pos, const matr
         m->render(&base->node_descs[(ushort)ref->index], time, pos, orient);
     }
 }
+#ifdef RUST_VFX
+#undef render_node
+#undef vfx_instance
+#endif
 
+#ifdef RUST_VFX
+#define get_num_tags cpp_get_num_tags
+#define vfx_base vfx_base_vfx_cpp
+#endif
 // 0x538340  Confidence: exact (the sum's order).
 int vfx_base::get_num_tags()
 {
@@ -851,7 +1024,15 @@ int vfx_base::get_num_tags()
         n += emitters[i].num_particles;
     return num_lights + num_rec2c + num_emitters + num_desc21c + n;
 }
+#ifdef RUST_VFX
+#undef get_num_tags
+#undef vfx_base
+#endif
 
+#ifdef RUST_VFX
+#define page_in_particle_bitmaps cpp_page_in_particle_bitmaps
+#define vfx_base vfx_base_vfx_cpp
+#endif
 // 0x538390  Confidence: exact. No caller found.
 void vfx_base::page_in_particle_bitmaps()
 {
@@ -864,7 +1045,14 @@ void vfx_base::page_in_particle_bitmaps()
         }
     }
 }
+#ifdef RUST_VFX
+#undef page_in_particle_bitmaps
+#undef vfx_base
+#endif
 
+#ifdef RUST_VFX
+#define vfx_get_camera cpp_vfx_get_camera
+#endif
 // 0x5383e0  Confidence: exact.
 void vfx_get_camera(vector3 *pos, quaternion *rot)
 {
@@ -876,7 +1064,13 @@ void vfx_get_camera(vector3 *pos, quaternion *rot)
         rot->make_identity();
     }
 }
+#ifdef RUST_VFX
+#undef vfx_get_camera
+#endif
 
+#ifdef RUST_VFX
+#define vfx_instance__setup_render_state cpp_vfx_instance__setup_render_state
+#endif
 // 0x538430  Confidence: exact. sum.symbols: vfx_instance__setup_render_state (a cdecl function).
 void vfx_instance__setup_render_state(ubyte *out, vfx_instance *vi)
 {
@@ -897,7 +1091,13 @@ void vfx_instance__setup_render_state(ubyte *out, vfx_instance *vi)
     vfx_render_blend = (flags >> 3) & 7;
     vfx_render_flag = (flags >> 6) & 1;
 }
+#ifdef RUST_VFX
+#undef vfx_instance__setup_render_state
+#endif
 
+#ifdef RUST_VFX
+#define vfx_render_state_reset cpp_vfx_render_state_reset
+#endif
 // 0x5384f0  Confidence: exact (vfx_render_blend is not reset).
 void vfx_render_state_reset()
 {
@@ -906,7 +1106,14 @@ void vfx_render_state_reset()
     vfx_render_value_b = 0;
     vfx_render_flag = 0;
 }
+#ifdef RUST_VFX
+#undef vfx_render_state_reset
+#endif
 
+#ifdef RUST_VFX
+#define get_time_left cpp_get_time_left
+#define vfx_instance vfx_instance_vfx_cpp
+#endif
 // 0x538510  Confidence: exact. The seconds to the base's last frame plus the longest emitter.
 float vfx_instance::get_time_left()
 {
@@ -921,6 +1128,10 @@ float vfx_instance::get_time_left()
     t = (base->num_frames - time) * (1.0f / 15.0f) + length;
     return float_max(0.0f, t);
 }
+#ifdef RUST_VFX
+#undef get_time_left
+#undef vfx_instance
+#endif
 
 // 0x538570  Confidence: exact (an out-of-line definition here: it has no caller, yet it is in the
 // binary; sum.symbols vfx_instance__ctor, D4701).
