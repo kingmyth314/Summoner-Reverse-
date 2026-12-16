@@ -64,6 +64,11 @@ ubyte shadow_blob_palette[256 * 3];                   // 0x230561c
 // stores the rounded value. Not original data.
 static const float fx_len_per_frame = 1.0f / 4800.0f;
 static const float fx_secs_per_frame = 1.0f / 15.0f;
+// D27547: vector3::len_sq as the binary's 0x4d9a80 leaves it, unrounded.
+static inline double fx_len_sq_unrounded(const vector3 &v)
+{
+    return (double)v.x * v.x + (double)v.y * v.y + (double)v.z * v.z;
+}
 #endif
 
 // 0x489c40  Confidence: exact. sinit_fx_obj_2305920: static initialiser entry 251 (compiler-generated).
@@ -941,7 +946,15 @@ bool fx_update_missile(effect_object *fx, float frametime)
                 fx->pos.z += step.z;
                 if (!(fx->fx_flags & 8))
                     fx->instance->process(frametime, &fx->pos, &fx->orient);
+#ifdef MODERN_BUILD
+                // D27547 (round 5, fx, to renumber at merge): distance_squared returns vector3::len_sq's sum
+                // unrounded in st0 (0x4d9a80: x*x + y*y + z*z, no store) and 0x48ba32 compares it with 9; the
+                // 64-bit distance_squared rounds it at the return. Expanded here: the difference rounds per
+                // component (operator- 0x45b6b0), the sum stays in double.
+                else if (fx_len_sq_unrounded(fx->pos - fx->start) >= 9.0f)
+#else
                 else if (distance_squared(&fx->pos, &fx->start) >= 9.0f)
+#endif
                     fx->start += step;
                 fx->orient.rvec = m.rvec;
                 fx->orient.uvec = m.uvec;
