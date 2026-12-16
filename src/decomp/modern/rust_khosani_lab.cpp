@@ -196,7 +196,12 @@ extern "C" void rs_cb_kl_place_at_party_start(Character *c, int slot) { c->place
 
 // ---- The public names ------------------------------------------------------------------------------------------------
 
-#ifndef RUST_KHOSANI_LAB_CHECK
+#if defined(RUST_KHOSANI_LAB_RETIRED)
+// Round 6, the retirement pilot (2026-12-16; src/rust/notes/retire.md): link-build --retire khosani_lab links the
+// seven public names straight to their Rust exports (lld's /alternatename, one per name, from tools/link-build.mjs),
+// so no C++ forwarder is compiled; the unit's C++ bodies are compiled out, and there is no check build. What stays
+// here: the shims above (the Rust's calls into the C++ game) and the counters' report below.
+#elif !defined(RUST_KHOSANI_LAB_CHECK)
 
 void ls_khosanilab_init() { rs_ls_khosanilab_init(); }
 void ls_khosanilab_frame() { rs_ls_khosanilab_frame(); }
