@@ -30,6 +30,16 @@
 
 void lsf_khosani_strng_talked_to_portal();
 
+#ifdef RUST_LS_WORLD
+// The Rust port, round 6 (src/rust/notes/ls_world.md): the rename window. Every function of the unit is defined as cpp_<name>;
+// the level_script_table hooks' public names are modern/rust_ls_world.cpp's (trace-only in the check build).
+#include "engine/rust/ls_world_rust.h"
+#define ls_khosanistrng_init cpp_ls_khosanistrng_init
+#define ls_khosanistrng_frame cpp_ls_khosanistrng_frame
+#define lsf_khosani_strng_talked_to_portal cpp_lsf_khosani_strng_talked_to_portal
+#define ls_khosanistrng_action cpp_ls_khosanistrng_action
+#endif
+
 // 0x4f3a80  Confidence: exact (VC6 byte match, match11; was likely) (one stack cleanup before the v4 printf is scheduled differently by VC6, D5612;
 // the v2 branch ends in a jump into the v5 branch's identical tail, 0x4f3d10
 // jmp 0x4f3b44: tail merging; each branch's own calls are written out). level_script_table init. The script
