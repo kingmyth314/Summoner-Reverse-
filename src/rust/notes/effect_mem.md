@@ -29,7 +29,7 @@ out-of-range reads and writes behave the same (no bounds checks, no counter need
 | First build of the Rust (cargo) | 21:42 |
 | `--rust` link build | 21:43-21:47 (unresolved 0; multiply defined 0) |
 | Difftest 0 differences (20,000 cases) | 21:52 |
-| End | see the final section |
+| End | 22:58 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -243,7 +243,7 @@ All Observed, 2026-12-15 (the porter's worktree):
 | `--rust` link build | unresolved 0; multiply defined 0; `.addr` written (8,830 symbols) |
 | `--rust-check` link build | unresolved 0; multiply defined 0; `.addr` written (8,828 symbols) |
 | Strict sweep `--only vsdk/effect_mem` (`VC6_STRICT=1`) | 35 match, 4 differ (the four above), **0 lost** |
-| Plain x64 and `--config fixed` (VC6) | see the final report |
+| Plain x64 and `--config fixed` (VC6) | unresolved 0; multiply defined 0 each |
 
 **What the difftest found in the Rust** (fixed before the results above): (1) `effect_get_base` read the node before
 the range tests (the C++ source's order; the 64-bit build reads after: see the pre-port check); (2) **PTR32
@@ -254,4 +254,4 @@ in its high half when `size + table_size` was negative); it now wraps in 32 bits
 relocation end and in `vfx_instance_create`'s emitter index. No other module is known to have this trap; any module
 that adds to a PTR32 field has it (Inferred).
 
-Times: end 22:50 (see the final report).
+Times: end 22:58. Mutants of effects_release_range and vfx_all_resident alone: 77 and 424 differences, caught.
