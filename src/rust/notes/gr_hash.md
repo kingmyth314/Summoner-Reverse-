@@ -72,3 +72,60 @@ hash and readable arguments) for the frames `GrTraceDumpFrom`..`GrTraceDumpTo`, 
 - **Bitmap pixels.** A bitmap the game rewrites (`mark_dirty`) is recorded as a call; its new pixels are not hashed.
 - The waving vertices of lobj flag 0x20 (computed inside the level call from the base vertices, which are hashed).
 - The light table the mesh renderer selects from (`lights_select_nearest`, inside the call).
+
+## Acceptance runs (Observed, 2026-12-16, 08:17-08:21)
+
+Exes from commit 6005f1a, all `--config experimental --compiler clang --arch x64`: plain, `--rust` (every Rust
+module), the settled reference build (`--define SETTLE_UNINIT`) and a scratch fault build. Scenarios through
+`repro-run.mjs` with `#ini Debug GrTrace=1` (and `#ini Display Renderer=Vulkan` for Vulkan); traces compared with
+`tools/gr-trace-diff.mjs` (lengths checked).
+
+| Scenario (frames) | plain twice | plain OpenGL vs Vulkan | plain vs `--rust` | settled vs `--rust` |
+|---|---|---|---|---|
+| `combat-golems` (5,400; Iron Golem fight, summons, walls of fire) | identical | identical | identical | identical |
+| `fx-firewall-areas` (2,700; Lenele palace, walls of fire) | identical | identical | identical | identical |
+| `mainmenu-screen` (900; the main menu after a load) | (one run) | identical | identical | |
+
+About 100-350 back-end calls a frame in the levels; the `F` lines are about 270 bytes a frame (1.5 MB for 5,400
+frames); with `GrTraceCalls=1` 1,700 frames took 90 MB.
+
+**Planted fault (scratch build, not committed):** `r ^= 1` after the three `get_color` calls of the particle render
+(`vsdk/unnamed_vfx_emitter_0x55ff00.cpp`, `--define GRT_PLANT`). Caught at frame 119 of `combat-golems`, the first
+frame that draws a particle (bitmap 454 appears first there; frames 1-118 identical): the diff names call #63 of the
+frame, a `state` record whose colour is 24,25,25,78 instead of 25,25,25,78. 1,393 of 5,401 frames differ.
+
+Strict sweep of the units edited, including the reverted scratch fault: `vfx_emitter|gr_opengl|levelrender`, 0 lost
+(64 matched). No VC6-matched unit is changed by the commits.
+
+## What the check found on its first runs (Observed, 2026-12-16)
+
+1. **The interface pulse was not reset at the repro epoch.** `interface_pulse_time` sums the frame times since the
+   start, menu included, and drives the hover tint of the object under the cursor (`world_hover_tint_object`) and
+   the interface's blinking. Three runs of the same plain exe drew `combat-golems` frame 1634 with tints 0.93, 0.50
+   and 0.57 (the same in OpenGL, Vulkan and `--rust` runs: it depended on how long the menu had been shown before
+   the load). The state trace was identical in all of them. Fixed in `experimental/repro.cpp`: the epoch sets it back
+   to 1.0, its start value, like the clocks (only with the repro keys; the game without them is unchanged). After
+   the fix the three scenarios are identical in every frame. Every earlier screen-trace or capture comparison that
+   included a blinking or pulsing element had the same exposure (Inferred).
+2. **Hashing a field the renderer does not read gives false differences.** The first version hashed every field of
+   `gr_light_desc`; its constructor leaves +0x0c and the tint unset, and items on the ground pass stack locals. The
+   mesh hash then differed between runs in frames 1-4 of `combat-golems` (in one session plain against Vulkan and
+   `--rust`, in the next not at all). Now only the fields the OpenGL renderer reads are hashed (`_unk08`,
+   `model_prefix`, `appearance`, and the tint only when `vfx_render_bitmap` is set); the same rule as for the
+   tmapper's vertices.
+
+## Limits and advice for the later rounds
+
+- The hash checks what the game asks the back end for. It does **not** check the back ends against each other, nor
+  the inside of the level and mesh calls (see "Not covered"): when the character mesh renderer or the level draw list
+  is ported (`RUST_CA_MESH` already is), or Vulkan is ported in wave E, a second hash of what those calls hand to the
+  GPU (the client arrays and index lists at each draw) is needed. That needs hooks in three bodies (the OpenGL C++,
+  the Rust port and `vk_scene_*.cpp`), which is why it was left out here.
+- Rendering above the back ends (wave C) can now be ported under this check: every planted fault in a draw path that
+  changes an argument, the drawing state, a texture choice or vertex data of a back-end call is caught at its frame.
+- Hash only what the consumer reads, conditionally as it reads it, or the check reports stack garbage.
+- Use full scenarios (`--frames` = the script's last `atframe`) and `GrTraceLast`: with a shorter `--frames` the
+  scenario's later lines still run (repro-run prints `LATE`) and the trace goes on past the state trace's end.
+- The game slots were the bottleneck: about 70 minutes of the session waited for a slot (four sessions, 6-14 runs
+  each, every run 5-25 s). One of them was lost because another program held `rebuilt-test2\agent\repro-statetrace.txt`
+  inside my slot (EBUSY); the session script now waits until no process runs from its folder.
