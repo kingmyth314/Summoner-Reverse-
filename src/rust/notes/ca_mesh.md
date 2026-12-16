@@ -157,9 +157,10 @@ zero-length anims), views in front and random, fog, tint, the vfx pass, Direct3D
 
 - `cargo test --release` in src/rust/pathfinding: 135 passed (5 of them ca_mesh's).
 - `--config experimental --compiler clang --arch x64 --rust`: unresolved 0, multiply defined 0, `.addr` written.
-- `--rust-check`, plain x64, `--config fixed` (VC6): see the section "Final builds" below.
+- `--rust-check`, plain x64 (both with the Vulkan SDK) and `--config fixed` (VC6): unresolved 0, multiply defined 0 each;
+  `.addr` beside each 64-bit exe.
 - Strict sweep of the unit (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_ca_mesh --check src/decomp/vc6-matches.txt`):
-  9 matched, 0 lost (after D27580 and after the rename windows).
+  9 matched, 0 lost (after D27580, and again at 22:37 with the rename windows).
 
 ## What the lead must run
 
@@ -181,4 +182,6 @@ zero-length anims), views in front and random, fog, tint, the vfx pass, Direct3D
 ## Times (from `date`, 2026-12-15)
 
 Start 21:25:52. Pre-port check done and D27580 committed 21:39. First build of the Rust (cargo, the crate) 21:48.
-Difftest 0 differences 22:10, mutants 12 of 12 22:13.
+Difftest 0 differences 22:10, mutants 12 of 12 22:13. The four link builds 22:16-22:34, the last sweep 22:37. End 22:40.
+Code lines: C++ unit 766 (prep commit), Rust 1,169 non-comment lines (the mirrors and the three back ends written out),
+glue 337.
