@@ -39,6 +39,7 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/os/console.h"
 #include "vsdk/os/norlsallocpool.h"
+#include "vsdk/math/unnamed_perlin_0x546d00.h"
 #include "engine/rust/vfx_rust.h"
 
 void rust_vfx_function_counts(int f, unsigned long long *rust, unsigned long long *cpp, unsigned long long *checks,
@@ -317,7 +318,7 @@ vfx_inst21c *vif_instantiate_level(vfx_desc21c *desc, bool level)
     vfx_inst21c *r = &vif_pool[vif_pool_next++];
     r->pos = desc->pos;
     r->flags = 1;
-    r->num_live = (ushort)ri(0, 3);
+    r->num_live = (ushort)(vif_pool_next % 3);   // deterministic: both sides of a direct comparison call this
     return r;
 }
 void vif_record_release(vfx_inst21c *em, vfx_desc21c *desc) { Li(62, p32(em), p32(desc)); em->flags = 0; }
@@ -1053,7 +1054,7 @@ static void round_once()
             (void)vi->is_stopped();
             break;
         case 2:
-            if (nt) {
+            if (nt && (vi->id_bits >> 9) != 511) {
                 int k, l, s = 77;
                 b->decode_tag(ri(0, nt + 2), &k, &l, &s);
                 (void)vi->get_node_name(tg);
@@ -1258,6 +1259,7 @@ static void round_once()
             if ((vi->id_bits >> 9) == 511)
                 break;
             vfx_instance *ni = build_instance(bid);
+            ni->id_bits = (bid << 9) | (ni->id_bits & 0x1ff);   // with a base (the C++ reads it unchecked)
             bool nl = rb(), lv = rb();
             DIRECT(F_INIT_NODES, r1 = rs_vfx_init_nodes(ni, b, nl, lv), r2 = REF_INST(ni)->cpp_init_nodes(b, nl, lv));
             if (rb(30))
@@ -1280,6 +1282,7 @@ int main(int argc, char **argv)
     int rounds = argc > 1 ? atoi(argv[1]) : 200;
     rng_state = 0x9e3779b97f4a7c15ull ^ (uint64_t)(argc > 2 ? atoi(argv[2]) : 1);
     srand(1);
+    perlin_noise3(vector3(0, 0, 0));   // its tables made once, before the tests (lazy init draws rand)
     freopen("NUL", "w", stdout);   // the units' printf
     trace = getenv("VFX_DT_TRACE") != NULL;
     arena_init();

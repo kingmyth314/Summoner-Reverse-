@@ -3,7 +3,7 @@
 // Empty without RUST_VFX. Not original code. Notes: src/rust/notes/vfx.md.
 //
 // With RUST_VFX the three units' 45 ported functions keep their C++ bodies as members cpp_<name> of the reference
-// classes (free functions: cpp_<name>; three windows rename only the class), see engine/rust/vfx_rust.h. This file
+// classes (free functions: cpp_<name>; four windows rename only the class), see engine/rust/vfx_rust.h. This file
 // defines the public names.
 //
 // --rust: each public name forwards to the Rust export rs_vfx_<name> (src/rust/pathfinding/src/vfx.rs).
@@ -382,6 +382,13 @@ void vfx_node_desc::load_bitmap(int flags) { rs_vfx_nd_load_bitmap(this, flags);
 
 static rg_snapshot snap;
 
+// perlin_noise3 (the turbulence of apply_forces) initialises its tables on its first call, drawing 1,791 random numbers
+// (vsdk/unnamed_perlin_0x546d00.cpp, perlin_init). Run twice, the first side would initialise them and the second not:
+// the game's rand stream would then differ from the plain build's. A call that may reach perlin_noise3 while its tables
+// are not yet made runs the C++ alone (counted as a C++ call).
+extern int perlin_needs_init;
+#define PERLIN_FIRST(F, expr) do { if (perlin_needs_init) { M.cpp[F]++; return expr; } } while (0)
+
 // A ring of records (PTR32 next at next_off), added as runs of adjacent records.
 static void snap_ring(const char *name, void *head, size_t size, size_t next_off)
 {
@@ -732,6 +739,7 @@ void fx_recb0::init_particle(vfx_emitter_desc *desc, fx_rec28 *p, float frac, fl
 void fx_recb0::apply_forces(vfx_emitter_desc *desc, fx_rec28 *p, vfx_force_params *forces, int count, float dt)
 {
     RG_NESTED(&M, F_EM_APPLY_FORCES, REF_EM->cpp_apply_forces(desc, p, forces, count, dt));
+    PERLIN_FIRST(F_EM_APPLY_FORCES, REF_EM->cpp_apply_forces(desc, p, forces, count, dt));
     CHECK_BEGIN(F_EM_APPLY_FORCES);
     rg_snap_add(&snap, "particle", p, sizeof *p);
     CHECK_RUST();
@@ -743,6 +751,7 @@ void fx_recb0::apply_forces(vfx_emitter_desc *desc, fx_rec28 *p, vfx_force_param
 void fx_recb0::move_particles(vfx_emitter_desc *desc, float t, float dt)
 {
     RG_NESTED(&M, F_EM_MOVE_PARTICLES, REF_EM->cpp_move_particles(desc, t, dt));
+    PERLIN_FIRST(F_EM_MOVE_PARTICLES, REF_EM->cpp_move_particles(desc, t, dt));
     CHECK_BEGIN(F_EM_MOVE_PARTICLES);
     snap_emitter(this, desc);
     CHECK_RUST();
@@ -787,6 +796,7 @@ void fx_recb0::get_transform(vfx_emitter_desc *desc, float t, bool wrapped)
 void fx_recb0::update(vfx_emitter_desc *desc, float t, const vector3 *pos, const matrix *orient, bool wrapped)
 {
     RG_NESTED(&M, F_EM_UPDATE, REF_EM->update(desc, t, pos, orient, wrapped));
+    PERLIN_FIRST(F_EM_UPDATE, REF_EM->update(desc, t, pos, orient, wrapped));
     CHECK_BEGIN(F_EM_UPDATE);
     snap_emitter(this, desc);
     CHECK_RUST();

@@ -5,10 +5,10 @@
 //
 // With RUST_VFX each ported member's C++ body sits in a window of its unit: it becomes a member cpp_<name> of the
 // reference classes below (derived from the public class, no data of their own: the window device of
-// src/rust/notes/README.md, "Shared helpers"); a free function's becomes cpp_<name>. Three windows rename only the
+// src/rust/notes/README.md, "Shared helpers"); a free function's becomes cpp_<name>. Four windows rename only the
 // class, because their bodies call another class's member of the same name: fx_recb0::update (fx_rec4c::update),
-// vfx_emitter_desc::relocate and vfx_node_desc::relocate (the channels' relocate); the reference classes declare those
-// three under the public name, hiding it. modern/rust_vfx.cpp defines the public names.
+// vfx_base::load_bitmaps (vfx_material::load_bitmaps), vfx_emitter_desc::relocate and vfx_node_desc::relocate (the
+// channels' relocate); the reference classes declare those four under the public name, hiding it. modern/rust_vfx.cpp defines the public names.
 #ifndef ENGINE_RUST_VFX_RUST_H
 #define ENGINE_RUST_VFX_RUST_H
 

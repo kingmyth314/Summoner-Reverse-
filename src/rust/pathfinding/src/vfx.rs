@@ -25,9 +25,6 @@
 #![allow(clippy::missing_safety_doc)]
 #![allow(non_upper_case_globals)]
 
-use crate::glue::{ceil_i32, cvtt, floor_i32, sqrt_f64};
-use core::ffi::c_void;
-
 // ---- The function table (the glue's fn_names, in this order) ------------------------------------------------------
 
 pub const F_BASE_CLEAR: usize = 0;
@@ -459,6 +456,15 @@ const _: () = {
     assert!(core::mem::offset_of!(Rec98, m5c) == 0x5c);
     assert!(core::mem::offset_of!(Inst21c, ci) == 0x6c);
 };
+
+// Everything below calls the C++ (the shims, the game's globals): not in the crate's unit tests, which link no C++.
+#[cfg(not(test))]
+pub use game::*;
+#[cfg(not(test))]
+mod game {
+use super::*;
+use crate::glue::{ceil_i32, cvtt, floor_i32, sqrt_f64};
+use core::ffi::c_void;
 
 // ---- The C++ the units call (the shims are in modern/rust_vfx.cpp; the data is the C++'s) -------------------------
 
@@ -1173,10 +1179,11 @@ pub unsafe extern "C" fn rs_vfx_set_stopped(vi: *mut Inst, stopped: bool) {
 /// 0x5372a0 vfx_base::decode_tag
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_decode_tag(b: *mut Base, index: i32, kind: *mut i32, list: *mut i32, sub: *mut i32) {
-    count(F_DECODE_TAG);
     decode_tag(b, index, kind, list, sub);
 }
+// The inner functions count their calls: the C++ calls the public names there (the report's Rust calls).
 unsafe fn decode_tag(b: *mut Base, mut index: i32, kind: *mut i32, list: *mut i32, sub: *mut i32) {
+    count(F_DECODE_TAG);
     if index < (*b).num_nodes as i32 {
         *kind = TAG_MESH;
         *list = index;
@@ -1226,6 +1233,7 @@ unsafe fn decode_tag(b: *mut Base, mut index: i32, kind: *mut i32, list: *mut i3
 
 /// The `name` (+0) or `parent` (+4) of the record a tag decodes to (get_tag_name / get_node_name).
 unsafe fn tag_string(vi: *mut Inst, tag: i32, field: u32) -> *const u8 {
+    count(if field == 4 { F_GET_NODE_NAME } else { F_GET_TAG_NAME });
     let base = get_base(vi);
     let (mut kind, mut list, mut sub) = (0i32, 0i32, 0i32);
     decode_tag(base, tag, &mut kind, &mut list, &mut sub);
@@ -1243,14 +1251,12 @@ unsafe fn tag_string(vi: *mut Inst, tag: i32, field: u32) -> *const u8 {
 /// 0x5373a0 vfx_instance::get_node_name
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_get_node_name(vi: *mut Inst, node: i32) -> *const u8 {
-    count(F_GET_NODE_NAME);
     tag_string(vi, node, 4)
 }
 
 /// 0x537490 vfx_instance::get_tag_name
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_get_tag_name(vi: *mut Inst, tag: i32) -> *const u8 {
-    count(F_GET_TAG_NAME);
     tag_string(vi, tag, 0)
 }
 
@@ -1345,10 +1351,10 @@ unsafe fn make_identity(m: *mut M3) {
 /// 0x537840 vfx_instance::get_node_transform
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_get_node_transform(vi: *mut Inst, pos: *mut V3, orient: *mut M3, node: i32) {
-    count(F_GET_NODE_TRANSFORM);
     get_node_transform(vi, pos, orient, node);
 }
 unsafe fn get_node_transform(vi: *mut Inst, pos: *mut V3, orient: *mut M3, node: i32) {
+    count(F_GET_NODE_TRANSFORM);
     if node >= 0 {
         let (mut kind, mut list, mut sub) = (0i32, 0i32, 0i32);
         decode_tag(get_base(vi), node, &mut kind, &mut list, &mut sub);
@@ -1408,6 +1414,7 @@ unsafe fn get_node_transform(vi: *mut Inst, pos: *mut V3, orient: *mut M3, node:
 
 /// get_num_tags's sum (inline here as in the units' callers).
 unsafe fn num_tags(b: *mut Base) -> i32 {
+    count(F_GET_NUM_TAGS);
     let mut n = (*b).num_nodes as i32;
     let mut i = 0;
     while i < (*b).num_emitters as i32 {
@@ -1428,7 +1435,6 @@ pub unsafe extern "C" fn rs_vfx_get_node_world_transform(
     b: i32,
     c: bool,
 ) {
-    count(F_GET_NODE_WORLD_TRANSFORM);
     get_node_world_transform(vi, node, *pos, *orient, a, b, c);
 }
 unsafe fn copy_name(name: &mut [u8; 68], s: *const u8) {
@@ -1443,6 +1449,7 @@ unsafe fn copy_name(name: &mut [u8; 68], s: *const u8) {
     vfx_cb_strcpy(name.as_mut_ptr(), s);
 }
 unsafe fn get_node_world_transform(vi: *mut Inst, node: i32, pos: V3, orient: M3, a: i32, b: i32, c: bool) {
+    count(F_GET_NODE_WORLD_TRANSFORM);
     let base = get_base(vi);
     let (mut kind, mut list, mut sub) = (0i32, 0i32, 0i32);
     let mut name = [0u8; 68];
@@ -1545,10 +1552,10 @@ pub unsafe extern "C" fn rs_vfx_find_tag(vi: *mut Inst, name: *const u8) -> i32 
 /// 0x537f70 vfx_instance::get_tag_transform
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_get_tag_transform(vi: *mut Inst, tag: i32, a: bool, b: bool) {
-    count(F_GET_TAG_TRANSFORM);
     get_tag_transform(vi, tag, a, b);
 }
 unsafe fn get_tag_transform(vi: *mut Inst, tag: i32, a: bool, b: bool) {
+    count(F_GET_TAG_TRANSFORM);
     let base = get_base(vi);
     let (mut kind, mut list, mut sub) = (0i32, 0i32, 0i32);
     let mut name = [0u8; 68];
@@ -1643,7 +1650,6 @@ pub unsafe extern "C" fn rs_vfx_render_node(vi: *mut Inst, r: *mut u8, pos: *con
 /// 0x538340 vfx_base::get_num_tags
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_get_num_tags(b: *mut Base) -> i32 {
-    count(F_GET_NUM_TAGS);
     num_tags(b)
 }
 
@@ -1797,10 +1803,10 @@ fn imax(a: i32, b: i32) -> i32 {
 /// 0x55ff30 fx_recb0::spawn
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_em_spawn(e: *mut Recb0, desc: *mut EmDesc, t: f32, dt: f32, vel: *const V3) {
-    count(F_EM_SPAWN);
     spawn(e, desc, t, dt, &*vel);
 }
 unsafe fn spawn(e: *mut Recb0, desc: *mut EmDesc, t: f32, dt: f32, vel: &V3) {
+    count(F_EM_SPAWN);
     let ef = (*desc).end_frame();
     if !((ef as f64) > w(t) && ((*desc).start_frame() as f64) < w(t)) {
         return;
@@ -1851,10 +1857,10 @@ unsafe fn spawn(e: *mut Recb0, desc: *mut EmDesc, t: f32, dt: f32, vel: &V3) {
 /// 0x5601f0 fx_recb0::init_particle
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_em_init_particle(e: *mut Recb0, desc: *mut EmDesc, p: *mut Rec28, frac: f32, age: f32, vel: *const V3) {
-    count(F_EM_INIT_PARTICLE);
     init_particle(e, desc, p, frac, age, &*vel);
 }
 unsafe fn init_particle(e: *mut Recb0, desc: *mut EmDesc, p: *mut Rec28, frac: f32, agev: f32, vel: &V3) {
+    count(F_EM_INIT_PARTICLE);
     let mut pos = V3::default();
     let mut rm = M3::default();
     match (*desc).shape() {
@@ -1917,10 +1923,10 @@ unsafe fn init_particle(e: *mut Recb0, desc: *mut EmDesc, p: *mut Rec28, frac: f
 /// 0x5605f0 fx_recb0::apply_forces
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_em_apply_forces(e: *mut Recb0, desc: *mut EmDesc, p: *mut Rec28, forces: *mut ForceParams, cnt: i32, dt: f32) {
-    count(F_EM_APPLY_FORCES);
     apply_forces(e, desc, p, forces, cnt, dt);
 }
 unsafe fn apply_forces(e: *mut Recb0, desc: *mut EmDesc, p: *mut Rec28, forces: *mut ForceParams, cnt: i32, dt: f32) {
+    count(F_EM_APPLY_FORCES);
     let pos = (*p).pos;
     if age(p) >= 0.0 {
         let mut acc = V3::new(0.0, 0.0, 0.0);
@@ -2031,10 +2037,10 @@ unsafe fn drift(e: *mut Recb0, desc: *mut EmDesc, total: f32) {
 /// 0x560a00 fx_recb0::move_particles
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_em_move_particles(e: *mut Recb0, desc: *mut EmDesc, t: f32, dt: f32) {
-    count(F_EM_MOVE_PARTICLES);
     move_particles(e, desc, t, dt);
 }
 unsafe fn move_particles(e: *mut Recb0, desc: *mut EmDesc, t: f32, dt: f32) {
+    count(F_EM_MOVE_PARTICLES);
     if (*desc).num_links() > 0 {
         let prev = (*e).last_t;
         let mut first = ceil_i32((*e).last_t);
@@ -2130,10 +2136,10 @@ pub unsafe extern "C" fn rs_vfx_em_init(e: *mut Recb0, desc: *mut EmDesc) {
 /// 0x5612b0 fx_recb0::get_transform
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfx_em_get_transform(e: *mut Recb0, desc: *mut EmDesc, t: f32, wrapped: bool) {
-    count(F_EM_GET_TRANSFORM);
     get_transform(e, desc, t, wrapped);
 }
 unsafe fn get_transform(e: *mut Recb0, desc: *mut EmDesc, t: f32, wrapped: bool) {
+    count(F_EM_GET_TRANSFORM);
     let ef = (*desc).end_frame();
     let mut frame = cvtt(w(t));
     let mut next = frame.wrapping_add(1);
@@ -3205,4 +3211,32 @@ pub unsafe extern "C" fn rs_vfx_m_render_mesh(m: *mut Rec98, desc: *mut NodeDesc
     }
     vfx_cb_lights_pop_selection();
     vfx_cb_gr_stop_instance();
+}
+
+} // mod game
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn layouts() {
+        assert_eq!(core::mem::size_of::<Recb0>(), 0xb0);
+        assert_eq!(core::mem::size_of::<EmDesc>(), 0xe8);
+        assert_eq!(core::mem::size_of::<NodeDesc>(), 0xa8);
+    }
+
+    #[test]
+    fn emitter_bitfields() {
+        let mut d: EmDesc = unsafe { core::mem::zeroed() };
+        d.w1c = (-3i32 << 16) | 0xfffe; // start_frame -3, num_particles -2 (signed 16-bit fields)
+        assert_eq!(d.start_frame(), -3);
+        assert_eq!(d.num_particles(), -2);
+        d.vis_flags = 0x3 | (5 << 2) | (1 << 24);
+        assert_eq!(d.shape(), -1);
+        assert_eq!(d.material(), 5);
+        assert!(d.bit(24) && !d.bit(16));
+        d.w38 = 40 << 16;
+        assert_eq!(d.end_frame(), 40);
+    }
 }
