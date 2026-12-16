@@ -104,4 +104,81 @@ covers everything it writes (it calls nothing). No ported function draws random 
 
 ## Ledger
 
-(filled in below)
+All 12 compiled functions ported (the nine `vector3` buffer initialisers and `ca_ramp_points`' initialiser are
+compiler-generated and stay C++; nothing else left in C++). Calls: the game agent's preliminary reach.md of
+2026-12-15 22:15 (40 scenarios, coverage build of 3dfb832, before D27580).
+
+| Function | Addr | Check mode | Calls (40 scenarios) | Class |
+|---|---|---|---|---|
+| gr_load_reflection_map | 0x50b130 | trace-only (bm_load) | 40 (once at start-up) | (a) load only, (b) |
+| ca_render_morph_vertices | 0x50b150 | compared, sampled | 217,628 (6 scenarios beyond load) | (a), (b) |
+| ca_ramp_curve_eval | 0x50b450 | compared | never (no caller) | (b) |
+| gr_glide_render_character_mesh | 0x50b4c0 | trace-only | never (Renderer=OpenGL) | (b) |
+| gr_d3d_render_character_mesh | 0x50c130 | trace-only | never (Renderer=OpenGL) | (b) |
+| gr_opengl_render_character_mesh (_gl) | 0x50cd00 | trace-only | 2,225,629 (40) | (a), (b) |
+| ca_render_set_instance | 0x50d6c0 | compared | 2,461,700 (40) | (a), (b) |
+| ca_render_set_mesh | 0x50d6e0 | compared | 3,220,408 (40) | (a), (b) |
+| ca_render_mesh | 0x50d6f0 | trace-only | 2,225,629 (40) | (a), (b) |
+| ca_render_has_mesh | 0x50d7b0 | compared | never (no caller) | (b) |
+| ca_render_set_flags | 0x50d7c0 | compared | never (no caller) | (b) |
+| ca_render_stub_ret | 0x50d7d0 | compared | never (no caller) | (b) |
+
+Counts: 12 ported, 7 compared, 5 trace-only, 0 left in C++. Classes: (a) 6 (each also (b)), (b) only 6, (c) 0.
+
+**Caveat on class (a) (Inferred from repro.cpp's hashes, docs/future/repeatable-runs.md):** the state trace hashes the
+game state, not the render buffers, so an identical trace shows that the Rust renderer did not disturb the game
+(`ca_render_mesh` writes the caller's light record, the morph search its cached key), not that it drew the same
+vertices. The drawing is checked by the difftest (every work buffer, the vertex buffer and every draw call with the
+vertices it hands over, byte by byte) and, in the game, by comparing captures: scenario `tools/repro/ca_mesh-captures.txt`
+(queued for the game agent; inventory-shop's moves with five captures: characters skinned, the shop's and the
+inventory's item meshes unskinned, a gold pile). The lead compares its pictures plain against `--rust`.
+
+## Difftest (Observed, 2026-12-15)
+
+`node tools/rust-ca_mesh-difftest.mjs [--rounds N] [--seed S]` and `--mutate all` (through the build lock). Random worlds:
+1 to 3 sub-meshes of 1 to 300 vertices (one case in ten up to 1,990), up to 600 triangles with group bits and two-sided
+flags, seams (`block4`), four bone weights summing 16, morph targets (0 to 5 per anim, 2 to 8 keys, cached keys,
+zero-length anims), views in front and random, fog, tint, the vfx pass, Direct3D vertex-buffer positions near the
+1,000 wrap, a light record with an appearance table and an alpha above 255, stale garbage in every buffer.
+- 3,000 rounds x 12 functions, seed 1: **0 differences** (36 s); events (Rust): morph keys outside the array 3,462,
+  zero-length morph anims 653, the others 0 (the generator keeps seams after their source and at most 600 triangles).
+- **NaN sign (Observed, the first run):** 16 of 3,600 cases differed only in a NaN's sign in `ca_skin_positions[].y`
+  (C++ 0x7fc00000, Rust 0xffc00000). clang's SLP vectoriser computes the screen y `1 - z * y` as `(-z) * y + 1` (packed
+  with the x), which flips the sign of a NaN z (1 / 0 views). The sign of a NaN is not part of either side's semantics
+  (LLVM also commutes products, which picks which NaN propagates), so the difftest compares floats by bits with every
+  NaN equal, as rust_glue.h's `rg_feq` does. **Risk for check mode:** the snapshot comparison of
+  `ca_render_morph_vertices` is byte-wise; a morph with two keys at the same time or a zero-length anim gives NaN
+  vertices, whose sign could differ the same way (not seen in the difftest's 653 zero-length cases, which compared
+  bitwise equal before the change).
+- Mutants: **12 of 12 caught** (300 rounds each), among them D27580's two forms (each bone's y rounded to float in
+  Glide and OpenGL, the morph blend factor rounded): 110 to 300 of 300 cases differ per mutant.
+
+## Builds and checks (Observed, 2026-12-15)
+
+- `cargo test --release` in src/rust/pathfinding: 135 passed (5 of them ca_mesh's).
+- `--config experimental --compiler clang --arch x64 --rust`: unresolved 0, multiply defined 0, `.addr` written.
+- `--rust-check`, plain x64, `--config fixed` (VC6): see the section "Final builds" below.
+- Strict sweep of the unit (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_ca_mesh --check src/decomp/vc6-matches.txt`):
+  9 matched, 0 lost (after D27580 and after the rename windows).
+
+## What the lead must run
+
+1. Scenarios plain against `--rust` and `--rust-check` (any with characters on screen reach the OpenGL back end; the
+   morph function: giant_salamanka-console, khosani-lab, evil_joseph-fight, lateboss-evil_urath,
+   late_bosses-urath-console, ai-machival-cast-point). The traces should be identical: under `RUST_CA_MESH` the C++ is
+   unchanged (no settlement in this module). The `rust ca_mesh:` lines: the setters and the morph function compared,
+   0 differences expected; the events line (seam before, vertices past 2000, indices past, morph keys, morph vertex,
+   morph length 0).
+2. `tools/repro/ca_mesh-captures.txt` plain, `--rust` and `--rust-check`, and compare the five captures picture by
+   picture (the trace cannot see the drawing).
+3. **Shared changes (not made, files of other owners):** apply D27580's OpenGL forms to `modern/vk_scene_mesh.cpp` (the
+   Vulkan copy of the OpenGL back end), or OpenGL and Vulkan differ in the last bits of the vertices; renumber D27580
+   and add its entry to DECISIONS.md (text: the comment above `typedef ca_x87` in the unit and the pre-port check
+   above).
+4. Plain x64 changed with D27580 (rendering only, Inferred): a trace difference against a pre-D27580 plain build is not
+   expected, a capture difference is (last-bit vertex positions).
+
+## Times (from `date`, 2026-12-15)
+
+Start 21:25:52. Pre-port check done and D27580 committed 21:39. First build of the Rust (cargo, the crate) 21:48.
+Difftest 0 differences 22:10, mutants 12 of 12 22:13.

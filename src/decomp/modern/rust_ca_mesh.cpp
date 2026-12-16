@@ -269,7 +269,15 @@ void ca_render_morph_vertices(vim_submesh *sm)
     rg_snap_mid(&snap);
     M.cpp[CA_MESH_F_MORPH]++;
     cpp_ca_render_morph_vertices(sm);
-    rg_snap_compare(&snap, &k, true);
+    // The vertices as floats with every NaN equal (rg_feq: a NaN's sign is not part of either side's semantics, see
+    // the notes), the morph records byte by byte.
+    if (snap.overflow != snap.overflow0)
+        rg_note(&k, " snapshot full;");
+    rg_ck_floats(&k, "ca_morph_vertices", (const float *)(snap.first + snap.r[0].off), (const float *)ca_morph_vertices,
+                 (int)(sizeof ca_morph_vertices / sizeof(float)));
+    for (int i = 1; i < snap.nr; i++)
+        if (memcmp(snap.first + snap.r[i].off, snap.r[i].p, snap.r[i].n))
+            rg_note(&k, " %s differ;", snap.r[i].name);
     if (rg_end(&k))
         rg_log_diff(&k, "compared calls):%s", k.why);
 }
