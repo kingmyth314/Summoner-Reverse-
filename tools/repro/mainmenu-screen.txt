@@ -1,6 +1,7 @@
 # testsaves/01-barbarian-fighter.sav (Masad), 2026-12-15, round 5 pilot mainmenu (src/rust/notes/mainmenu.md): the main
 # menu (screen 14, game/new_mainmenu.cpp) after a save load, so that its frames line up between runs, with the screen
-# trace on ([Debug] ScreenTrace=1, agent\screentrace.txt; compare with tools/screen-trace-diff.mjs) and six captures
+# trace and its draw list on ([Debug] ScreenTrace=1, ScreenTraceDraws=1, agent\screentrace.txt; compare with
+# tools/screen-trace-diff.mjs) and six captures
 # (agent\mainmenu-a.bmp .. -f.bmp). Back to the menu with gameseq_set_state(1), the call game_abandon_to_menu makes
 # (harness: calli; the player's way is Esc, Quit, Yes). Then the cursor over each entry (the HiLite images), a press
 # on Options dragged off and released (mouse mode 1, mainmenu_update_buttons, no action), M (mainmenu_check_network:
@@ -9,6 +10,7 @@
 # test window, from the button records in an exploration run (game x = (2 cx - 320) / 1.875, y = 2 cy / 1.875).
 # 900 frames = 15 s.
 #ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
 atframe 120
 calli 401020 1
 atframe 200

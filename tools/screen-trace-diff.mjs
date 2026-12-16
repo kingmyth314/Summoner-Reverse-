@@ -3,7 +3,8 @@
 //
 //   node tools/screen-trace-diff.mjs A.txt B.txt [--all]
 //
-// The S lines ("S <frame> st <state> scr <screen> m <x>,<y> h <hash>") are matched by epoch and frame. At the first
+// The S lines ("S <frame> st <state> scr <screen> m <x>,<y> h <hash>", with ScreenTraceDraws "d <hash> n <count>") are
+// matched by epoch and frame; the summary counts the frames whose state hash h and whose draw hash d differ. At the first
 // frame whose line differs (or that only one trace has), the state of each side is its last D lines at or before that
 // frame in the same epoch (the trace writes them whenever the hash changes); the D fields that differ are printed by
 // name. --all: list every differing frame's S lines (at most 50), not only the first. Exit code: 0 identical, 1 differs,
@@ -44,12 +45,12 @@ function stateAt(ep, frame) {
   return best < 0 ? { frame: -1, lines: [] } : { frame: best, lines: ep.d.get(best) };
 }
 
-// A D line without its frame number, keyed by its kind and record ("G", "P", "M", "S14", "B14 3").
+// A D line without its frame number, keyed by its kind and record ("G", "P", "M", "S14", "B14 3", "W 12").
 function keyed(lines) {
   const m = new Map();
   for (const l of lines) {
     const t = l.split(" ").slice(2);
-    const key = t[0] === "B14" ? `B14 ${t[1]}` : t[0];
+    const key = t[0] === "B14" || t[0] === "W" ? `${t[0]} ${t[1]}` : t[0];
     m.set(key, t.slice(key.split(" ").length));
   }
   return m;
@@ -69,7 +70,8 @@ function fieldDiffs(a, b) {
 }
 
 const A = load(files[0]), B = load(files[1]);
-let frames = 0, first = null;
+let frames = 0, first = null, hDiff = 0, dDiff = 0;
+const field = (s, k) => { const w = (s || "").split(" "); const i = w.indexOf(k); return i >= 0 ? w[i + 1] : undefined; };
 const diffs = [];
 for (const e of new Set([...A.keys(), ...B.keys()])) {
   const a = A.get(e), b = B.get(e);
@@ -79,6 +81,8 @@ for (const e of new Set([...A.keys(), ...B.keys()])) {
     frames++;
     if (sa === sb) continue;
     diffs.push({ e, f, sa, sb });
+    if (field(sa, "h") !== field(sb, "h") || field(sa, "m") !== field(sb, "m")) hDiff++;
+    if (field(sa, "d") !== field(sb, "d") || field(sa, "n") !== field(sb, "n")) dDiff++;
     if (!first) first = { e, f, a, b, sa, sb };
   }
 }
@@ -86,7 +90,7 @@ if (!diffs.length) {
   console.log(`identical: ${frames} frames in ${A.size} epoch(s)`);
   process.exit(0);
 }
-console.log(`${diffs.length} of ${frames} frames differ`);
+console.log(`${diffs.length} of ${frames} frames differ (state hash or mouse in ${hDiff}, draw hash in ${dDiff})`);
 if (first) {
   console.log(`first difference: epoch ${first.e} frame ${first.f}`);
   console.log(`  A: ${first.sa ?? "(no line)"}`);

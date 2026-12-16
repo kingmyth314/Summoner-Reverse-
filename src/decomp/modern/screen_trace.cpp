@@ -19,10 +19,12 @@
 // before it. ScreenTraceLast=N: no lines after frame N. ScreenTraceBeforeEpoch=1: also the frames before the first
 // epoch (epoch 0; their frame numbers depend on load times, so two runs only line up after an epoch).
 //
-// Not covered (2026-12-15, Inferred from the code): the strings and bitmaps actually drawn. The interface's text goes
-// through ui_gr_string (experimental/widescreen.cpp, every interface unit via experimental/ui_shift.h) into gr_string
-// (vsdk/gr_font.cpp); neither file was the pilot's to change, so the draws are seen only by the agent's captures. A
-// one-line hook there would add them (the request is in src/rust/notes/mainmenu.md).
+// [Debug] ScreenTraceDraws=1 (off by default; needs ScreenTrace=1) adds the 2D draws of the interface: every call of
+// the widescreen wrappers ui_gr_string / ui_gr_bitmap / ui_gr_bitmap_ex / ui_gr_bitmap_stretched in the frame (kind,
+// position, sizes, mode, the string or the bitmap's file name), as a second hash on the S line ("d <hash> n <count>")
+// and as "D <frame> W <i> ..." lines when either hash changed. Without a hook in those files (not the pilot's to
+// change) it patches the wrappers at start (below); text drawn by gr_string directly, outside the interface's
+// wrappers, is not seen (Inferred from the code, 2026-12-15).
 #ifdef FIXED_BUILD
 
 #include <windows.h>
@@ -57,7 +59,7 @@ static FILE *st_file;
 static char st_path[MAX_PATH];
 static int st_every, st_from, st_to, st_last, st_before_epoch;
 static int st_epoch_seen = -1;
-static unsigned long long st_prev_hash;
+static unsigned long long st_prev_hash, st_prev_draw_hash;
 static bool st_have_prev;
 
 struct st_hasher {
@@ -182,6 +184,141 @@ static void st_dump(int frame)
     }
 }
 
+// ---- [Debug] ScreenTraceDraws=1: the 2D draws of the interface (a pilot's workaround) ---------------------------------
+// The interface's 2D drawing goes through the widescreen wrappers ui_gr_string / ui_gr_bitmap / ui_gr_bitmap_ex /
+// ui_gr_bitmap_stretched (experimental/widescreen.cpp; every interface unit calls them through experimental/ui_shift.h's
+// defines). Neither that file nor gr_font.cpp was the pilot's to change, so with this key the trace patches the four
+// wrappers' first 12 bytes at start with a jump here (mov rax, imm64; jmp rax); each hook records the call, puts the
+// original bytes back, calls the wrapper, and writes the jump again. Single-threaded: only the game thread draws. The
+// proper form is one hook pointer per wrapper (the request in src/rust/notes/mainmenu.md). Off by default: without the
+// key nothing is patched. Each frame's draws go into a second hash ("d <hash> n <count>" on the S line) and, when either
+// hash changed, "D <frame> W <i> ..." lines (at most 400 per frame).
+void ui_gr_bitmap(int bm, int x, int y, gr::Mode mode);
+void ui_gr_bitmap_ex(int bm, int x, int y, int w, int h, int sx, int sy, gr::Mode mode);
+void ui_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, gr::Mode mode);
+void ui_gr_string(int x, int y, const char *s, int font, gr::Mode mode);
+
+struct st_patch {
+    unsigned char *fn;
+    unsigned char orig[12], jmp[12];
+    bool ok;
+};
+static st_patch st_p_string, st_p_bitmap, st_p_bitmap_ex, st_p_bitmap_st;
+static int st_draws_on;
+
+static void st_patch_install(st_patch *p, void *fn, void *hook)
+{
+    p->fn = (unsigned char *)fn;
+    memcpy(p->orig, p->fn, 12);
+    p->jmp[0] = 0x48;                 // mov rax, imm64
+    p->jmp[1] = 0xb8;
+    memcpy(p->jmp + 2, &hook, 8);
+    p->jmp[10] = 0xff;                // jmp rax
+    p->jmp[11] = 0xe0;
+    DWORD old;
+    p->ok = VirtualProtect(p->fn, 12, PAGE_EXECUTE_READWRITE, &old) != 0;
+    if (p->ok) {
+        memcpy(p->fn, p->jmp, 12);
+        FlushInstructionCache(GetCurrentProcess(), p->fn, 12);
+    }
+}
+#define ST_CALL_ORIGINAL(p, call)                                                                                    \
+    do {                                                                                                               \
+        memcpy((p)->fn, (p)->orig, 12);                                                                                \
+        call;                                                                                                          \
+        memcpy((p)->fn, (p)->jmp, 12);                                                                                 \
+    } while (0)
+
+#define ST_DRAWS_MAX 400
+struct st_draw {
+    char kind;                        // 's' string, 'b' bitmap, 'e' bitmap_ex, 't' bitmap_stretched
+    int v[9];                         // x, y and the rest of the integer arguments
+    int nv;
+    unsigned mode;
+    char text[72];                    // the string, or the bitmap's file name
+};
+static st_draw st_draws[ST_DRAWS_MAX];
+static int st_draw_count;
+static st_hasher st_draw_hash = { 1469598103934665603ull };
+
+static void st_record(char kind, const int *v, int nv, gr::Mode mode, const char *text)
+{
+    unsigned m;
+    memcpy(&m, &mode, sizeof m);
+    st_hasher &x = st_draw_hash;
+    x.i(kind);
+    for (int k = 0; k < nv; k++)
+        x.i(v[k]);
+    x.i((int)m);
+    x.s(text, 1024);
+    if (st_draw_count < ST_DRAWS_MAX) {
+        st_draw *d = &st_draws[st_draw_count];
+        d->kind = kind;
+        d->nv = nv;
+        memcpy(d->v, v, sizeof(int) * nv);
+        d->mode = m;
+        st_word(d->text, sizeof d->text, text, 64);
+    }
+    st_draw_count++;
+}
+
+static void st_hook_string(int x, int y, const char *s, int font, gr::Mode mode)
+{
+    int v[3] = { x, y, font };
+    st_record('s', v, 3, mode, s ? s : "(null)");
+    ST_CALL_ORIGINAL(&st_p_string, ui_gr_string(x, y, s, font, mode));
+}
+static void st_hook_bitmap(int bm, int x, int y, gr::Mode mode)
+{
+    int v[2] = { x, y };
+    st_record('b', v, 2, mode, bm_name(bm));
+    ST_CALL_ORIGINAL(&st_p_bitmap, ui_gr_bitmap(bm, x, y, mode));
+}
+static void st_hook_bitmap_ex(int bm, int x, int y, int w, int h, int sx, int sy, gr::Mode mode)
+{
+    int v[6] = { x, y, w, h, sx, sy };
+    st_record('e', v, 6, mode, bm_name(bm));
+    ST_CALL_ORIGINAL(&st_p_bitmap_ex, ui_gr_bitmap_ex(bm, x, y, w, h, sx, sy, mode));
+}
+static void st_hook_bitmap_st(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, gr::Mode mode)
+{
+    int v[8] = { x, y, w, h, sx, sy, sw, sh };
+    st_record('t', v, 8, mode, bm_name(bm));
+    ST_CALL_ORIGINAL(&st_p_bitmap_st, ui_gr_bitmap_stretched(bm, x, y, w, h, sx, sy, sw, sh, mode));
+}
+
+static void st_draws_install()
+{
+    st_patch_install(&st_p_string, (void *)&ui_gr_string, (void *)&st_hook_string);
+    st_patch_install(&st_p_bitmap, (void *)&ui_gr_bitmap, (void *)&st_hook_bitmap);
+    st_patch_install(&st_p_bitmap_ex, (void *)&ui_gr_bitmap_ex, (void *)&st_hook_bitmap_ex);
+    st_patch_install(&st_p_bitmap_st, (void *)&ui_gr_bitmap_stretched, (void *)&st_hook_bitmap_st);
+    modern_log("screen trace: draws %s", st_p_string.ok && st_p_bitmap.ok && st_p_bitmap_ex.ok && st_p_bitmap_st.ok
+                                             ? "recorded (four wrappers patched)" : "NOT recorded (VirtualProtect failed)");
+}
+
+static void st_dump_draws(int frame)
+{
+    static const char *const kinds = "sbet";
+    static const char *const names[] = { "string", "bitmap", "bitmap_ex", "stretched" };
+    int n = st_draw_count < ST_DRAWS_MAX ? st_draw_count : ST_DRAWS_MAX;
+    for (int k = 0; k < n; k++) {
+        const st_draw *d = &st_draws[k];
+        const char *name = names[strchr(kinds, d->kind) - kinds];
+        fprintf(st_file, "D %d W %d kind %s at %d,%d", frame, k, name, d->v[0], d->v[1]);
+        if (d->kind == 's')
+            fprintf(st_file, " font %d", d->v[2]);
+        else if (d->nv > 2) {
+            fprintf(st_file, " args ");
+            for (int j = 2; j < d->nv; j++)
+                fprintf(st_file, "%s%d", j > 2 ? "," : "", d->v[j]);
+        }
+        fprintf(st_file, " mode %x %s %s\n", d->mode, d->kind == 's' ? "text" : "bm", d->text);
+    }
+    if (st_draw_count > n)
+        fprintf(st_file, "D %d W more %d\n", frame, st_draw_count - n);
+}
+
 static void st_init()
 {
     st_on = 0;
@@ -192,6 +329,7 @@ static void st_init()
     st_to = modern_ini_int("Debug", "ScreenTraceDumpTo", -1);
     st_last = modern_ini_int("Debug", "ScreenTraceLast", 0);
     st_before_epoch = modern_ini_int("Debug", "ScreenTraceBeforeEpoch", 0);
+    st_draws_on = modern_ini_int("Debug", "ScreenTraceDraws", 0) != 0;
     char name[MAX_PATH];
     modern_ini_str("Debug", "ScreenTraceFile", "agent\\screentrace.txt", name, sizeof name);
     _snprintf(st_path, MAX_PATH, "%s\\%s", modern_dir(), name);
@@ -209,6 +347,15 @@ static void st_init()
     fprintf(st_file, "# screentrace 1\n");
     modern_log("screen trace: %s", st_path);
     st_on = 1;
+    if (st_draws_on)
+        st_draws_install();
+}
+
+// The per-frame draws are reset at every call, also on frames that write no line (before the epoch, after the last).
+static void st_draws_reset()
+{
+    st_draw_count = 0;
+    st_draw_hash.h = 1469598103934665603ull;
 }
 
 void modern_screen_trace_frame()
@@ -218,23 +365,31 @@ void modern_screen_trace_frame()
     if (!st_on)
         return;
     int epoch = exp_repro_epochs, frame = exp_repro_frame;
-    if (epoch == 0 && !st_before_epoch)
+    if ((epoch == 0 && !st_before_epoch) || (st_last > 0 && frame > st_last)) {
+        st_draws_reset();
         return;
-    if (st_last > 0 && frame > st_last)
-        return;
+    }
     if (epoch != st_epoch_seen) {
         st_epoch_seen = epoch;
         st_have_prev = false;
         fprintf(st_file, "E %d\n", epoch);
     }
-    unsigned long long h = st_hash();
-    fprintf(st_file, "S %d st %d scr %d m %d,%d h %016llx\n", frame, gameseq_state_cur, interface_cur_screen,
+    unsigned long long h = st_hash(), dh = st_draw_hash.h;
+    fprintf(st_file, "S %d st %d scr %d m %d,%d h %016llx", frame, gameseq_state_cur, interface_cur_screen,
             game_mouse_x, game_mouse_y, h);
-    if (!st_have_prev || h != st_prev_hash || (st_every > 0 && frame % st_every == 0) ||
-        (frame >= st_from && frame <= st_to))
+    if (st_draws_on)
+        fprintf(st_file, " d %016llx n %d", dh, st_draw_count);
+    fputc('\n', st_file);
+    if (!st_have_prev || h != st_prev_hash || (st_draws_on && dh != st_prev_draw_hash) ||
+        (st_every > 0 && frame % st_every == 0) || (frame >= st_from && frame <= st_to)) {
         st_dump(frame);
+        if (st_draws_on)
+            st_dump_draws(frame);
+    }
     st_prev_hash = h;
+    st_prev_draw_hash = dh;
     st_have_prev = true;
+    st_draws_reset();
     fflush(st_file);   // every frame: the run may end by the process being stopped
 }
 
