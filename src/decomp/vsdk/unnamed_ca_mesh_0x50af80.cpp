@@ -74,6 +74,20 @@ int ca_render_flags;                                  // 0x2682994
 // The eighth argument of lights_shade_vertices is not read (D4006); the renderers push the float 255.0.
 #define CA_SHADE_UNUSED_255 0x437f0000
 
+// D27580 (round 5, ca_mesh, to renumber at merge; clang builds only, MODERN_BUILD). The binary keeps some values
+// on the x87 stack (53 bits in the game) that the source holds in float locals: the morph frame and the blend
+// factors of ca_render_morph_vertices, the skinned y of each bone in the three back ends, 1 / z for the screen x,
+// and Glide's vfx alpha. VC6 compiles the float locals that way (its code is unchanged); a clang build rounded them
+// to float first. Under MODERN_BUILD they are doubles. The same entry: the clang builds evaluate a sum in source
+// order, VC6 reassociates it (D504), so the sums whose order the binary shows (the bone transforms, the view
+// rotation of the Glide and Direct3D back ends) are written in that order under MODERN_BUILD. The addresses are at
+// each use. Not in modern/vk_scene_mesh.cpp, the Vulkan copy of the OpenGL back end (a file of another owner).
+#ifdef MODERN_BUILD
+typedef double ca_x87;
+#else
+typedef float ca_x87;
+#endif
+
 // 0x50b130  Confidence: exact. vsdk\gr in sum.symbols, but its data lies in this object's .data.
 void gr_load_reflection_map()
 {
@@ -103,8 +117,10 @@ void ca_render_morph_vertices(vim_submesh *sm)
         if (v < 0)
             continue;
         skeleton_morph *m = &s->morphs[i];
-        float frame = (float)(ci->times[anim] - s->start) / (s->end - s->start)
-                      * s->num_morph_frames;
+        // D27580: frame, t and u stay on the x87 stack (0x50b21c fild; fidiv; fimul, never stored; 0x50b300
+        // fisubr; fidiv; fsub), and the fild of the tick difference is exact (no float rounding).
+        ca_x87 frame = (ca_x87)(ci->times[anim] - s->start) / (s->end - s->start)
+                       * s->num_morph_frames;
         if ((int)frame >= s->num_morph_frames - 1) {
 #ifdef PLAIN_SOURCE
             ca_morph_vertices[v].x = m->keys[m->num_keys - 1].v.x;
@@ -131,8 +147,8 @@ void ca_render_morph_vertices(vim_submesh *sm)
 
         anim_vec_key *k = &m->keys[key];
         anim_vec_key *p = &m->keys[key - 1];
-        float t = (k->time - frame) / (k->time - p->time);
-        float u = 1.0f - t;
+        ca_x87 t = (k->time - frame) / (k->time - p->time);
+        ca_x87 u = 1.0f - t;
 #ifdef PLAIN_SOURCE
         ca_morph_vertices[v].x = u * k->v.x + t * p->v.x;
         ca_morph_vertices[v].y = u * k->v.y + t * p->v.y;
@@ -235,6 +251,26 @@ void gr_glide_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_
                             continue;
                         float wt = (float)((ubyte *)mesh->submeshes[i].block5)[j * 8 + k];
                         matrix43 *m = &skin[((ubyte *)mesh->submeshes[i].block5)[j * 8 + k + 4]];
+#ifdef MODERN_BUILD
+                        // D27580: the binary's sums (0x50b783-0x50b7cb, 0x50b7f6-0x50b846: z, y, x, then the
+                        // translation), and y unrounded into the sum (0x50b86f fmul st, st(1)).
+                        ca_x87 pos_y = verts[j].z * m->m[2][1] + verts[j].y * m->m[1][1] + verts[j].x * m->m[0][1]
+                                       + m->m[3][1];
+                        bone_pos.y = pos_y;
+                        bone_pos.z = verts[j].z * m->m[2][2] + verts[j].y * m->m[1][2] + verts[j].x * m->m[0][2]
+                                     + m->m[3][2];
+                        bone_pos.x = verts[j].z * m->m[2][0] + verts[j].y * m->m[1][0] + verts[j].x * m->m[0][0]
+                                     + m->m[3][0];
+                        bone_nrm.y = normals[j].z * m->m[2][1] + normals[j].y * m->m[1][1]
+                                     + normals[j].x * m->m[0][1] + m->m[3][1];
+                        bone_nrm.z = normals[j].z * m->m[2][2] + normals[j].y * m->m[1][2]
+                                     + normals[j].x * m->m[0][2] + m->m[3][2];
+                        bone_nrm.x = normals[j].z * m->m[2][0] + normals[j].y * m->m[1][0]
+                                     + normals[j].x * m->m[0][0] + m->m[3][0];
+                        ca_skin_positions[j].x += bone_pos.x * wt;
+                        ca_skin_positions[j].y += pos_y * wt;
+                        ca_skin_positions[j].z += bone_pos.z * wt;
+#else
                         bone_pos.x = verts[j].x * m->m[0][0] + verts[j].y * m->m[1][0]
                                      + verts[j].z * m->m[2][0] + m->m[3][0];
                         bone_pos.y = verts[j].x * m->m[0][1] + verts[j].y * m->m[1][1]
@@ -252,6 +288,7 @@ void gr_glide_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_
                         ca_skin_positions[j].x += bone_pos.x * wt;
                         ca_skin_positions[j].y += bone_pos.y * wt;
                         ca_skin_positions[j].z += bone_pos.z * wt;
+#endif
                         ca_skin_normals[j].x += bone_nrm.x * wt;
                         ca_skin_normals[j].y += bone_nrm.y * wt;
                         ca_skin_normals[j].z += bone_nrm.z * wt;
@@ -279,6 +316,21 @@ void gr_glide_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_
                 ca_skin_positions[j].y -= gr_view_pos.y;
                 ca_skin_positions[j].z -= gr_view_pos.z;
                 float z = ca_skin_positions[j].z;
+#ifdef MODERN_BUILD
+                // D27580: the binary's sums (0x50b9d3-0x50ba47: z, x, y for u; z, y, x for f; z, x, y for r) and
+                // 1 / z unrounded for the screen x (0x50ba5f fst, then fmul).
+                float vy = gr_view_matrix.uvec.z * z + gr_view_matrix.uvec.x * ca_skin_positions[j].x
+                           + gr_view_matrix.uvec.y * ca_skin_positions[j].y;
+                float vz = gr_view_matrix.fvec.z * z + gr_view_matrix.fvec.y * ca_skin_positions[j].y
+                           + gr_view_matrix.fvec.x * ca_skin_positions[j].x;
+                ca_skin_positions[j].x = gr_view_matrix.rvec.z * z + gr_view_matrix.rvec.x * ca_skin_positions[j].x
+                                         + gr_view_matrix.rvec.y * ca_skin_positions[j].y;
+                ca_skin_positions[j].y = vy;
+                ca_x87 rz = 1.0f / vz;
+                ca_skin_positions[j].z = rz;
+                ca_skin_positions[j].x = (rz * ca_skin_positions[j].x + 1.0f) * gr_projection_xmul
+                                         + gr_screen.offset_x;
+#else
                 float vy = gr_view_matrix.uvec.x * ca_skin_positions[j].x
                            + gr_view_matrix.uvec.y * ca_skin_positions[j].y + gr_view_matrix.uvec.z * z;
                 float vz = gr_view_matrix.fvec.x * ca_skin_positions[j].x
@@ -290,6 +342,7 @@ void gr_glide_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_
                 ca_skin_positions[j].z = 1.0f / vz;
                 ca_skin_positions[j].x = (ca_skin_positions[j].z * ca_skin_positions[j].x + 1.0f)
                                          * gr_projection_xmul + gr_screen.offset_x;
+#endif
                 ca_skin_positions[j].y = (1.0f - ca_skin_positions[j].z * ca_skin_positions[j].y)
                                          * gr_projection_ymul + gr_screen.offset_y;
                 if (!((float)fabs(ca_skin_positions[j].x) < 1224.0f && (float)fabs(ca_skin_positions[j].y) < 1000.0f
@@ -366,7 +419,13 @@ void gr_glide_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_
                 float r = (float)light->tint[0];
                 float g = (float)light->tint[1];
                 float b = (float)light->tint[2];
+#ifdef MODERN_BUILD
+                // D27580: the float 1/255 (0x57f030, 0x3b808081), the product kept on the x87 stack (0x50bfab).
+                static const float inv_255 = 1.0f / 255.0f;
+                ca_x87 a = vfx_render_alpha * inv_255;
+#else
                 float a = vfx_render_alpha * (1.0f / 255.0f);
+#endif
                 for (j = 0; j < n; j++) {
                     ca_glide_mesh_verts[j].r = r;
                     ca_glide_mesh_verts[j].g = g;
@@ -483,6 +542,27 @@ void gr_d3d_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_li
                         continue;
                     float wt = (float)((ubyte *)sm->block5)[j * 8 + k];
                     matrix43 *m = &skin[((ubyte *)sm->block5)[j * 8 + k + 4]];
+#ifdef MODERN_BUILD
+                    // D27580: the binary's sums (0x50c4b7-0x50c4ff: y, x, z for the y and z rows, y, z, x for the x
+                    // row; 0x50c52b-0x50c57e: x, z, y for the normal's y and z, z, y, x for its x), and y unrounded
+                    // into the sum (0x50c5a3 fmul st, st(1)).
+                    ca_x87 pos_y = verts[j].y * m->m[1][1] + verts[j].x * m->m[0][1] + verts[j].z * m->m[2][1]
+                                   + m->m[3][1];
+                    bone_pos.y = pos_y;
+                    bone_pos.z = verts[j].y * m->m[1][2] + verts[j].x * m->m[0][2] + verts[j].z * m->m[2][2]
+                                 + m->m[3][2];
+                    bone_pos.x = verts[j].y * m->m[1][0] + verts[j].z * m->m[2][0] + verts[j].x * m->m[0][0]
+                                 + m->m[3][0];
+                    bone_nrm.y = normals[j].x * m->m[0][1] + normals[j].z * m->m[2][1]
+                                 + normals[j].y * m->m[1][1] + m->m[3][1];
+                    bone_nrm.z = normals[j].x * m->m[0][2] + normals[j].z * m->m[2][2]
+                                 + normals[j].y * m->m[1][2] + m->m[3][2];
+                    bone_nrm.x = normals[j].z * m->m[2][0] + normals[j].y * m->m[1][0]
+                                 + normals[j].x * m->m[0][0] + m->m[3][0];
+                    ca_skin_positions[j].x += bone_pos.x * wt;
+                    ca_skin_positions[j].y += pos_y * wt;
+                    ca_skin_positions[j].z += bone_pos.z * wt;
+#else
                     bone_pos.x = verts[j].x * m->m[0][0] + verts[j].y * m->m[1][0] + verts[j].z * m->m[2][0]
                                  + m->m[3][0];
                     bone_pos.y = verts[j].x * m->m[0][1] + verts[j].y * m->m[1][1] + verts[j].z * m->m[2][1]
@@ -499,6 +579,7 @@ void gr_d3d_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_li
                     ca_skin_positions[j].x += bone_pos.x * wt;
                     ca_skin_positions[j].y += bone_pos.y * wt;
                     ca_skin_positions[j].z += bone_pos.z * wt;
+#endif
                     ca_skin_normals[j].x += bone_nrm.x * wt;
                     ca_skin_normals[j].y += bone_nrm.y * wt;
                     ca_skin_normals[j].z += bone_nrm.z * wt;
@@ -525,6 +606,22 @@ void gr_d3d_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_li
             ca_skin_positions[j].y -= gr_view_pos.y;
             ca_skin_positions[j].z -= gr_view_pos.z;
             float z = ca_skin_positions[j].z;
+#ifdef MODERN_BUILD
+            // D27580: the binary's sums (0x50c6ef-0x50c76a: z, x, y for u and r; f as before) and 1 / z unrounded
+            // for the screen x (0x50c799 fst, then fmul).
+            float vy = gr_view_matrix.uvec.z * z + gr_view_matrix.uvec.x * ca_skin_positions[j].x
+                       + gr_view_matrix.uvec.y * ca_skin_positions[j].y;
+            float vz = gr_view_matrix.fvec.y * ca_skin_positions[j].y + gr_view_matrix.fvec.z * z
+                       + gr_view_matrix.fvec.x * ca_skin_positions[j].x;
+            ca_skin_positions[j].x = gr_view_matrix.rvec.z * z + gr_view_matrix.rvec.x * ca_skin_positions[j].x
+                                     + gr_view_matrix.rvec.y * ca_skin_positions[j].y;
+            ca_skin_positions[j].y = vy;
+            ca_skin_positions[j].z = vz;
+            v->specular_bytes[3] = (ubyte)gr_get_fog_alpha(ca_skin_positions[j].z);
+            ca_x87 rz = 1.0f / ca_skin_positions[j].z;
+            ca_skin_positions[j].z = rz;
+            ca_skin_positions[j].x = (rz * ca_skin_positions[j].x + 1.0f) * gr_projection_xmul + gr_screen.offset_x;
+#else
             float vy = gr_view_matrix.uvec.x * ca_skin_positions[j].x
                        + gr_view_matrix.uvec.y * ca_skin_positions[j].y + gr_view_matrix.uvec.z * z;
             float vz = gr_view_matrix.fvec.y * ca_skin_positions[j].y + gr_view_matrix.fvec.z * z
@@ -537,6 +634,7 @@ void gr_d3d_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_li
             ca_skin_positions[j].z = 1.0f / ca_skin_positions[j].z;
             ca_skin_positions[j].x = (ca_skin_positions[j].z * ca_skin_positions[j].x + 1.0f)
                                      * gr_projection_xmul + gr_screen.offset_x;
+#endif
             ca_skin_positions[j].y = (1.0f - ca_skin_positions[j].z * ca_skin_positions[j].y)
                                      * gr_projection_ymul + gr_screen.offset_y;
             ca_vertex_done[j] = 1;
@@ -692,6 +790,26 @@ void gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr
                             continue;
                         float wt = (float)((ubyte *)sm->block5)[j * 8 + k];
                         matrix43 *m = &skin[((ubyte *)sm->block5)[j * 8 + k + 4]];
+#ifdef MODERN_BUILD
+                        // D27580: the binary's sums (0x50d00e-0x50d056: z, y, x; 0x50d088-0x50d0db: x, z, y for the
+                        // normal's y and z, z, y, x for its x), and y unrounded into the sum (0x50d0fc).
+                        ca_x87 pos_y = verts[j].z * m->m[2][1] + verts[j].y * m->m[1][1] + verts[j].x * m->m[0][1]
+                                       + m->m[3][1];
+                        bone_pos.y = pos_y;
+                        bone_pos.z = verts[j].z * m->m[2][2] + verts[j].y * m->m[1][2] + verts[j].x * m->m[0][2]
+                                     + m->m[3][2];
+                        bone_pos.x = verts[j].z * m->m[2][0] + verts[j].y * m->m[1][0] + verts[j].x * m->m[0][0]
+                                     + m->m[3][0];
+                        bone_nrm.y = normals[j].x * m->m[0][1] + normals[j].z * m->m[2][1]
+                                     + normals[j].y * m->m[1][1] + m->m[3][1];
+                        bone_nrm.z = normals[j].x * m->m[0][2] + normals[j].z * m->m[2][2]
+                                     + normals[j].y * m->m[1][2] + m->m[3][2];
+                        bone_nrm.x = normals[j].z * m->m[2][0] + normals[j].y * m->m[1][0]
+                                     + normals[j].x * m->m[0][0] + m->m[3][0];
+                        ca_skin_positions[j].x += bone_pos.x * wt;
+                        ca_skin_positions[j].y += pos_y * wt;
+                        ca_skin_positions[j].z += bone_pos.z * wt;
+#else
                         bone_pos.x = verts[j].x * m->m[0][0] + verts[j].y * m->m[1][0]
                                      + verts[j].z * m->m[2][0] + m->m[3][0];
                         bone_pos.y = verts[j].x * m->m[0][1] + verts[j].y * m->m[1][1]
@@ -708,6 +826,7 @@ void gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr
                         ca_skin_positions[j].x += bone_pos.x * wt;
                         ca_skin_positions[j].y += bone_pos.y * wt;
                         ca_skin_positions[j].z += bone_pos.z * wt;
+#endif
                         ca_skin_normals[j].x += bone_nrm.x * wt;
                         ca_skin_normals[j].y += bone_nrm.y * wt;
                         ca_skin_normals[j].z += bone_nrm.z * wt;
@@ -743,9 +862,17 @@ void gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr
                                          + gr_view_matrix.rvec.z * z
                                          + gr_view_matrix.rvec.x * ca_skin_positions[j].x;
                 ca_skin_positions[j].y = vy;
+#ifdef MODERN_BUILD
+                // D27580: 1 / z unrounded for the screen x (0x50d2c9 fst, then fmul); the sums above are the binary's.
+                ca_x87 rz = 1.0f / vz;
+                ca_skin_positions[j].z = rz;
+                ca_skin_positions[j].x = (rz * ca_skin_positions[j].x + 1.0f) * gr_projection_xmul
+                                         + gr_screen.offset_x;
+#else
                 ca_skin_positions[j].z = 1.0f / vz;
                 ca_skin_positions[j].x = (ca_skin_positions[j].z * ca_skin_positions[j].x + 1.0f)
                                          * gr_projection_xmul + gr_screen.offset_x;
+#endif
                 ca_skin_positions[j].y = (1.0f - ca_skin_positions[j].y * ca_skin_positions[j].z)
                                          * gr_projection_ymul + gr_screen.offset_y;
                 if (ca_skin_positions[j].z < 0.0f) {
