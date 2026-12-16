@@ -26,6 +26,18 @@
 static const char *textbuffer_overrun_text = "Buffer overrun!";   // 0x5adb94 (labels ours)
 static int textbuffer_min_size = -1;                       // 0x5adb98 set on first use: strlen + 2
 
+// The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported members below are the C++
+// reference bodies, members of String_ps_cpp / TextBuffer_ps_cpp named cpp_<name> (operator= and operator[] keep their
+// names there), and the comparisons are in namespace ps_cpp (engine/rust/parse_strings_rust.h); the public names are
+// in modern/rust_parse_strings.cpp. Calls between the bodies of one window stay C++.
+#ifdef RUST_PARSE_STRINGS
+#include "engine/rust/parse_strings_rust.h"
+#define String String_ps_cpp
+#define assign_n cpp_assign_n
+#define assign_char cpp_assign_char
+#define alloc cpp_alloc
+#define free cpp_free
+#endif
 // 0x5566e0  Confidence: exact. The first n chars of s (all of it for n < 0 or n past its end).
 void String::assign_n(const char *s, int n)
 {
@@ -79,6 +91,14 @@ void String::free()
     }
 }
 
+#ifdef RUST_PARSE_STRINGS
+#undef String
+#undef assign_n
+#undef assign_char
+#undef alloc
+#undef free
+#endif
+
 // 0x5567f0  Confidence: exact.
 String::String()
 {
@@ -123,6 +143,15 @@ String::~String()
     free();
 }
 
+#ifdef RUST_PARSE_STRINGS
+#define String String_ps_cpp
+#define c_str cpp_c_str
+#define size cpp_size
+#define empty cpp_empty
+#define is_blank cpp_is_blank
+#define to_lower cpp_to_lower
+#define to_upper cpp_to_upper
+#endif
 // 0x5568c0  Confidence: exact.
 const char *String::c_str() const
 {
@@ -180,6 +209,16 @@ void String::to_upper()
         buf[i] = toupper(buf[i]);
 }
 
+#ifdef RUST_PARSE_STRINGS
+#undef String
+#undef c_str
+#undef size
+#undef empty
+#undef is_blank
+#undef to_lower
+#undef to_upper
+#endif
+
 // 0x5569d0  Confidence: exact.
 String String::substr(int begin, int end) const
 {
@@ -234,6 +273,15 @@ String String::mid(int start, int len) const
     return r;
 }
 
+#ifdef RUST_PARSE_STRINGS
+#define String String_ps_cpp
+#define find_nocase cpp_find_nocase
+#define trim_left cpp_trim_left
+#define trim_right cpp_trim_right
+#define to_float cpp_to_float
+#define trim cpp_trim
+#define clear_thunk cpp_clear_thunk
+#endif
 // 0x556cb0  Confidence: exact (the loop forms).
 int String::find_nocase(const char *s, bool from_end) const
 {
@@ -366,6 +414,16 @@ String &String::operator=(char c)
     return *this;
 }
 
+#ifdef RUST_PARSE_STRINGS
+#undef String
+#undef find_nocase
+#undef trim_left
+#undef trim_right
+#undef to_float
+#undef trim
+#undef clear_thunk
+#endif
+
 // 0x556f70  Confidence: exact.
 String operator+(const String &a, const String &b)
 {
@@ -456,6 +514,9 @@ String &String::append_char(char c)
     return *this;
 }
 
+#ifdef RUST_PARSE_STRINGS
+namespace ps_cpp {
+#endif
 // 0x557570  Confidence: exact.
 bool operator==(const String &a, const String &b)
 {
@@ -637,6 +698,10 @@ bool operator>=(const String &a, const char *s)
     return a.max_len != 0;
 }
 
+#ifdef RUST_PARSE_STRINGS
+}
+#define String String_ps_cpp
+#endif
 // 0x557ab0  Confidence: exact. Out of range: a zeroed spare char (.bss 0x2f53af0).
 char &String::operator[](int n)
 {
@@ -647,6 +712,10 @@ char &String::operator[](int n)
     none = '\0';
     return none;
 }
+
+#ifdef RUST_PARSE_STRINGS
+#undef String
+#endif
 
 // 0x557ae0  Confidence: exact.
 String String::from_int(int n)
@@ -739,6 +808,13 @@ TextBuffer::~TextBuffer()
         delete buf;
 }
 
+#ifdef RUST_PARSE_STRINGS
+#define TextBuffer TextBuffer_ps_cpp
+#define clear cpp_clear
+#define get_text cpp_get_text
+#define get_length cpp_get_length
+#define append cpp_append
+#endif
 // 0x5581a0  Confidence: exact.
 void TextBuffer::clear()
 {
@@ -790,6 +866,14 @@ void TextBuffer::append(const char *s)
         length = strlen(buf);
     }
 }
+
+#ifdef RUST_PARSE_STRINGS
+#undef TextBuffer
+#undef clear
+#undef get_text
+#undef get_length
+#undef append
+#endif
 
 // 0x558300  Confidence: exact.
 void TextBuffer_printf(TextBuffer *tb, const char *fmt, ...)
