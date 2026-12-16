@@ -23,6 +23,16 @@
 #include "summoner/player/player.h"
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
+#ifdef RUST_LS_LENELE
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
+// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
+// Not original code.
+#include "engine/rust/ls_lenele_rust.h"
+#define ls_lenele3d_init cpp_ls_lenele3d_init
+#define ls_lenele3d_frame cpp_ls_lenele3d_frame
+#define ls_ionaext02_leave cpp_ls_ionaext02_leave
+#define ls_lenele3d_use cpp_ls_lenele3d_use
+#endif // RUST_LS_LENELE
 
 // ---- .bss (0x257e9d0-0x257e9df) ------------------------------------------------------------------------
 // 0x4f0d80  Confidence: exact. static_init_ls_lenele3d_timer: "jmp 0x4f0d90" (initialiser entry 480).

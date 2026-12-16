@@ -24,6 +24,23 @@
 #include "summoner/player/player.h"
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
+#ifdef RUST_LS_LENELE
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
+// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
+// Not original code.
+#include "engine/rust/ls_lenele_rust.h"
+#define ls_lenele1e_init cpp_ls_lenele1e_init
+#define ls_lenele1e_use cpp_ls_lenele1e_use
+#define ls_lenele1d_init cpp_ls_lenele1d_init
+#define ls_lenele1d_frame cpp_ls_lenele1d_frame
+#define ls_lenele1d_use cpp_ls_lenele1d_use
+#define ls_lenele1c_init cpp_ls_lenele1c_init
+#define ls_lenele1c_frame cpp_ls_lenele1c_frame
+#define lsf_lenele1c_flag_found_flece cpp_lsf_lenele1c_flag_found_flece
+#define ls_lenele1c_flece_intro_cs_end cpp_ls_lenele1c_flece_intro_cs_end
+#define ls_lenele1c_flece_intro_p2_cs_end cpp_ls_lenele1c_flece_intro_p2_cs_end
+#define ls_lenele1c_use cpp_ls_lenele1c_use
+#endif // RUST_LS_LENELE
 
 void lsf_lenele1c_flag_found_flece();
 void ls_lenele1c_flece_intro_cs_end();

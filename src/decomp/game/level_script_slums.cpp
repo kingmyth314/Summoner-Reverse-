@@ -23,6 +23,19 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
+#ifdef RUST_LS_LENELE
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
+// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
+// Not original code.
+#include "engine/rust/ls_lenele_rust.h"
+#define ls_lenele1b_init cpp_ls_lenele1b_init
+#define ls_lenele1b_frame cpp_ls_lenele1b_frame
+#define lsf_lenele_slums_flag_prost1_speaks cpp_lsf_lenele_slums_flag_prost1_speaks
+#define lsf_lenele_slums_flag_prost2_speaks cpp_lsf_lenele_slums_flag_prost2_speaks
+#define lsf_lenele_slums_flag_ken_speaks cpp_lsf_lenele_slums_flag_ken_speaks
+#define ls_lenele1b_use cpp_ls_lenele1b_use
+#define ls_lenele1b_action cpp_ls_lenele1b_action
+#endif // RUST_LS_LENELE
 
 #define LEVEL_SEWER        9                         // "sewer_flag_found_crate" (0x4fb326)
 

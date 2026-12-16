@@ -18,6 +18,13 @@
 #include "summoner/gameplay.h"
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
+#ifdef RUST_LS_LENELE
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
+// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
+// Not original code.
+#include "engine/rust/ls_lenele_rust.h"
+#define ls_lenele1ab_init cpp_ls_lenele1ab_init
+#endif // RUST_LS_LENELE
 
 #define LEVEL_LPALACEINT   0x18                      // "lpalaceint_mq_gave_lanterns" (0x4ef8a7)
 

@@ -20,6 +20,18 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
+#ifdef RUST_LS_LENELE
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
+// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names. empty_function
+// keeps its name (the game's folded empty body, not ported). Not original code.
+#include "engine/rust/ls_lenele_rust.h"
+#define ls_lenele2aa_init cpp_ls_lenele2aa_init
+#define ls_lenele2aa_frame cpp_ls_lenele2aa_frame
+#define lsf_lenele2aa_flag_victim_dead cpp_lsf_lenele2aa_flag_victim_dead
+#define lsf_lenele2aa_flag_vengence_done cpp_lsf_lenele2aa_flag_vengence_done
+#define ls_lenele2aa_action cpp_ls_lenele2aa_action
+#define ls_lenele2aa_use cpp_ls_lenele2aa_use
+#endif // RUST_LS_LENELE
 
 void lsf_lenele2aa_flag_victim_dead();
 void lsf_lenele2aa_flag_vengence_done();
