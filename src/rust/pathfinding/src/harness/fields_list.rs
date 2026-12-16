@@ -1,0 +1,474 @@
+//! The field list of the harness (generated from src/decomp/include/engine/rust/harness_rust.h's HARNESS_FIELDS,
+//! same names, same order): one index per descriptor of the C++ table rs_harness_fields[]. Checked against the
+//! table's names at start (fields::check).
+#![allow(dead_code)]
+
+pub const G_EXP_FRAME: usize = 0;
+pub const G_EXP_EPOCHS: usize = 1;
+pub const G_EXP_VIRTUAL: usize = 2;
+pub const G_EXP_DT: usize = 3;
+pub const G_EXP_TICKER_BASE: usize = 4;
+pub const G_EXP_REALTIME_BASE: usize = 5;
+pub const G_EXP_UNPAUSED_BASE: usize = 6;
+pub const G_EXP_TICK_HOOK: usize = 7;
+pub const G_EXP_EPOCH_HOOK: usize = 8;
+pub const G_TICKER: usize = 9;
+pub const G_REALTIME_TICKER: usize = 10;
+pub const G_UNPAUSED: usize = 11;
+pub const G_STATE: usize = 12;
+pub const G_SCREEN: usize = 13;
+pub const G_GAME_FLAGS: usize = 14;
+pub const K_GF_CUTSCENE: usize = 15;
+pub const G_LEVEL_TIME: usize = 16;
+pub const G_FPS: usize = 17;
+pub const G_MAIN_WND_ACTIVE: usize = 18;
+pub const G_LIVING_LIST: usize = 19;
+pub const G_CUR_CHARACTER: usize = 20;
+pub const G_CUR_SUMMON: usize = 21;
+pub const CH_LIVE_NEXT: usize = 22;
+pub const CH_HANDLE: usize = 23;
+pub const CH_TYPE: usize = 24;
+pub const CH_NAME: usize = 25;
+pub const CH_POS: usize = 26;
+pub const CH_ORIENT: usize = 27;
+pub const CH_HP: usize = 28;
+pub const CH_AP: usize = 29;
+pub const CH_FLAGS: usize = 30;
+pub const CH_LAYER: usize = 31;
+pub const CH_CUR_ANIM: usize = 32;
+pub const CH_VELOCITY: usize = 33;
+pub const CH_FORWARD_SPEED: usize = 34;
+pub const CH_OBJ_FLAGS: usize = 35;
+pub const CH_LAST_POS: usize = 36;
+pub const CH_LEVEL: usize = 37;
+pub const CH_XP: usize = 38;
+pub const CH_TEAM: usize = 39;
+pub const CH_BASE_MAX_HP: usize = 40;
+pub const CH_BASE_MAX_AP: usize = 41;
+pub const CH_HIT_BY_PARTY: usize = 42;
+pub const CH_TIMER2EC: usize = 43;
+pub const CH_EQUIPMENT: usize = 44;
+pub const K_CF_HIDDEN: usize = 45;
+pub const K_CF_DEAD: usize = 46;
+pub const K_CF_SUMMONLIKE: usize = 47;
+pub const AI_MODE: usize = 48;
+pub const AI_SUBMODE: usize = 49;
+pub const AI_PREV_MODE: usize = 50;
+pub const AI_PREV_SUBMODE: usize = 51;
+pub const AI_PENDING_MODE: usize = 52;
+pub const AI_PENDING_SUBMODE: usize = 53;
+pub const AI_COMBAT_STYLE: usize = 54;
+pub const AI_PRIORITY: usize = 55;
+pub const AI_FLAGS: usize = 56;
+pub const AI_TARGET: usize = 57;
+pub const AI_PREV_TARGET: usize = 58;
+pub const AI_APPROACH_POS: usize = 59;
+pub const AI_APPROACH_LAYER: usize = 60;
+pub const AI_ATTACK_RANGE: usize = 61;
+pub const AI_UNK48: usize = 62;
+pub const AI_CAST_POINT: usize = 63;
+pub const AI_CAST_ARG: usize = 64;
+pub const AI_WANDER_RADIUS: usize = 65;
+pub const AI_UNK7C: usize = 66;
+pub const AI_MODE_TARGET: usize = 67;
+pub const AI_CUR_GOAL: usize = 68;
+pub const AI_EMERGE_MOVE: usize = 69;
+pub const AI_DISABLE_MS: usize = 70;
+pub const AI_PATH_STARTED: usize = 71;
+pub const AI_PATH_STEP: usize = 72;
+pub const AI_PATH_FLAGS: usize = 73;
+pub const AI_PATH_START: usize = 74;
+pub const AI_TIMER: usize = 75;
+pub const AI_TIMER30: usize = 76;
+pub const AI_TIMER3C: usize = 77;
+pub const AI_TIMER40: usize = 78;
+pub const AI_TIMER44: usize = 79;
+pub const AI_TIMER19C: usize = 80;
+pub const AI_DISABLE_TIMER: usize = 81;
+pub const AI_PERCEPTION_TIMER: usize = 82;
+pub const AI_TIMER224: usize = 83;
+pub const AI_PATH_TIMER_A: usize = 84;
+pub const AI_PATH_TIMER_B: usize = 85;
+pub const AI_GOALS: usize = 86;
+pub const S_AI_GOAL: usize = 87;
+pub const GOAL_TYPE: usize = 88;
+pub const GOAL_FLAGS: usize = 89;
+pub const GOAL_ID: usize = 90;
+pub const GOAL_TIME: usize = 91;
+pub const GOAL_PRIORITY: usize = 92;
+pub const GOAL_POS: usize = 93;
+pub const GOAL_LAYER: usize = 94;
+pub const GOAL_SPELL: usize = 95;
+pub const GOAL_TARGET: usize = 96;
+pub const GOAL_ARG: usize = 97;
+pub const AI_ATTACK_POINT_USERS: usize = 98;
+pub const AI_TRAVEL_DEST: usize = 99;
+pub const CB_TARGET: usize = 100;
+pub const CB_TIMER: usize = 101;
+pub const CB_STATE: usize = 102;
+pub const CB_MOVE_VARIANT: usize = 103;
+pub const CB_CHAIN_LEARN: usize = 104;
+pub const CB_CHAIN_COUNT: usize = 105;
+pub const CB_CHAIN_INDEX: usize = 106;
+pub const CB_LAST_CHAIN_SKILL: usize = 107;
+pub const CB_ATTACK_TURN: usize = 108;
+pub const CB_ANIM: usize = 109;
+pub const CB_CHAIN_SKILL: usize = 110;
+pub const CB_SKILL: usize = 111;
+pub const CB_HITS: usize = 112;
+pub const CB_FLINCH_ANIM: usize = 113;
+pub const CB_POS_MOD: usize = 114;
+pub const CB_COOLDOWN: usize = 115;
+pub const CB_BACKSTAB_FULL: usize = 116;
+pub const CH_STATUS: usize = 117;
+pub const S_STATUS: usize = 118;
+pub const K_NUM_STATUS: usize = 119;
+pub const ST_KIND: usize = 120;
+pub const ST_TIMER: usize = 121;
+pub const ST_FX: usize = 122;
+pub const ST_SOURCE: usize = 123;
+pub const ST_ITEM: usize = 124;
+pub const ST_SPELL: usize = 125;
+pub const ST_TICK_TIMER: usize = 126;
+pub const ST_TICK_MS: usize = 127;
+pub const ST_VALUE: usize = 128;
+pub const G_ITEM_TYPES: usize = 129;
+pub const S_ITEM_TYPE: usize = 130;
+pub const IT_NAME: usize = 131;
+pub const IT_FLAGS: usize = 132;
+pub const II_TYPE: usize = 133;
+pub const II_CHARGES: usize = 134;
+pub const G_PARTY_GOLD: usize = 135;
+pub const G_PARTY_INV_COUNT: usize = 136;
+pub const G_PARTY_INV: usize = 137;
+pub const S_PARTY_INV: usize = 138;
+pub const PI_COUNT: usize = 139;
+pub const PI_ITEM: usize = 140;
+pub const G_OBJ_ACTIVE_LIST: usize = 141;
+pub const OB_NEXT: usize = 142;
+pub const OB_HANDLE: usize = 143;
+pub const OB_TYPE: usize = 144;
+pub const OB_POS: usize = 145;
+pub const OB_ORIENT: usize = 146;
+pub const OB_OBJ_FLAGS: usize = 147;
+pub const CT_NUM_ITEMS: usize = 148;
+pub const CT_ITEMS: usize = 149;
+pub const K_MAX_CONTAINER_ITEMS: usize = 150;
+pub const IO_ITEM: usize = 151;
+pub const IO_COUNT: usize = 152;
+pub const G_SPELL_MISSILES: usize = 153;
+pub const S_SPELL_MISSILE: usize = 154;
+pub const K_MAX_SPELL_MISSILES: usize = 155;
+pub const SM_HANDLE: usize = 156;
+pub const SM_POS: usize = 157;
+pub const SM_ORIENT: usize = 158;
+pub const G_SPELL_EFFECTS: usize = 159;
+pub const S_SPELL_EFFECT: usize = 160;
+pub const K_MAX_SPELL_EFFECTS: usize = 161;
+pub const SE_DATA: usize = 162;
+pub const G_CAST_TRACKS: usize = 163;
+pub const S_CAST_TRACK: usize = 164;
+pub const K_MAX_CAST_TRACKS: usize = 165;
+pub const CTR_SPELL: usize = 166;
+pub const CTR_HANDLE: usize = 167;
+pub const CTR_TIME: usize = 168;
+pub const G_SPELL_COOLDOWNS: usize = 169;
+pub const S_SPELL_COOLDOWN: usize = 170;
+pub const K_MAX_SPELL_COOLDOWNS: usize = 171;
+pub const SC_HANDLE: usize = 172;
+pub const SC_SPELL: usize = 173;
+pub const SC_TIMER: usize = 174;
+pub const G_SPELL_GLOBAL_TIMERS: usize = 175;
+pub const S_GAMETIMER: usize = 176;
+pub const GT_VALUE: usize = 177;
+pub const G_SAVEGAME: usize = 178;
+pub const SG_VISIT_COUNTS: usize = 179;
+pub const SG_LEVELS: usize = 180;
+pub const S_SG_LEVEL: usize = 181;
+pub const SG_CONVERSATIONS: usize = 182;
+pub const S_SG_SECTION: usize = 183;
+pub const SG_QUEST_FLAGS: usize = 184;
+pub const SG_TWO_STAGE: usize = 185;
+pub const SG_LEVEL_ITEM_HASHES: usize = 186;
+pub const SG_MAP_LABELS: usize = 187;
+pub const K_SG_NUM_LEVELS: usize = 188;
+pub const K_SG_NUM_SLOTS: usize = 189;
+pub const LD_DATA: usize = 190;
+pub const LD_NUM_FLAGS: usize = 191;
+pub const LD_NUM_BITS: usize = 192;
+pub const LD_NUM_INTS: usize = 193;
+pub const LD_NUM_FLOATS: usize = 194;
+pub const LD_SIZE: usize = 195;
+pub const SS_DATA: usize = 196;
+pub const SS_SIZE: usize = 197;
+pub const G_CUR_LEVEL_INDEX: usize = 198;
+pub const G_FLECE_JOINED: usize = 199;
+pub const G_JEKHAR_JOINED: usize = 200;
+pub const G_ROSALIND_JOINED: usize = 201;
+pub const G_LS_EVENT_ACTIVE: usize = 202;
+pub const G_EXIT_BLOCK_FLAGS: usize = 203;
+pub const G_GAME_FROZEN: usize = 204;
+pub const G_SO_COUNT: usize = 205;
+pub const G_SCRIPT_OBJECTS: usize = 206;
+pub const S_SCRIPT_OBJECT: usize = 207;
+pub const K_MAX_SCRIPT_OBJECTS: usize = 208;
+pub const SO_END_MODE: usize = 209;
+pub const SO_NUM_ACTIONS: usize = 210;
+pub const SO_CUR_ACTION: usize = 211;
+pub const SO_HANDLE: usize = 212;
+pub const SO_SUSPENDED: usize = 213;
+pub const SO_HIDDEN: usize = 214;
+pub const SO_TRIGGER_LEVEL: usize = 215;
+pub const SO_TIMER: usize = 216;
+pub const SO_ACTIONS: usize = 217;
+pub const S_SO_ACTION: usize = 218;
+pub const SA_TYPE: usize = 219;
+pub const SA_ARG0C: usize = 220;
+pub const SA_ARG10: usize = 221;
+pub const SA_FLAG14: usize = 222;
+pub const SO_PATH: usize = 223;
+pub const SO_TRIGGER: usize = 224;
+pub const G_TRIGGER_COUNT: usize = 225;
+pub const G_TRIGGERS: usize = 226;
+pub const S_TRIGGER: usize = 227;
+pub const K_MAX_TRIGGERS: usize = 228;
+pub const K_TRIGGER_TRIPPED: usize = 229;
+pub const TR_FLAGS: usize = 230;
+pub const TR_TYPE: usize = 231;
+pub const TR_NAV: usize = 232;
+pub const TR_RADIUS: usize = 233;
+pub const TR_PATH: usize = 234;
+pub const TR_NAME: usize = 235;
+pub const NAV_POS: usize = 236;
+pub const NAV_LAYER: usize = 237;
+pub const NP_POINTS: usize = 238;
+pub const NP_COUNT: usize = 239;
+pub const G_NUM_DOORS: usize = 240;
+pub const G_DOORS: usize = 241;
+pub const S_DOOR: usize = 242;
+pub const DR_STATE: usize = 243;
+pub const DR_TIMER: usize = 244;
+pub const DR_LOCK: usize = 245;
+pub const DR_LOBJ_INDEX: usize = 246;
+pub const DR_NAMED_PATH: usize = 247;
+pub const DR_FLOOR_POINT: usize = 248;
+pub const G_NUM_LOBJS: usize = 249;
+pub const G_LOBJS: usize = 250;
+pub const S_LOBJ: usize = 251;
+pub const LO_CENTRE: usize = 252;
+pub const LO_ORIENT: usize = 253;
+pub const LO_FLAGS: usize = 254;
+pub const LO_POS: usize = 255;
+pub const LO_NAME: usize = 256;
+pub const LO_LAYERS: usize = 257;
+pub const G_PF_EDGES: usize = 258;
+pub const G_PF_EDGE_COUNT: usize = 259;
+pub const S_PF_EDGE: usize = 260;
+pub const PE_FLAGS: usize = 261;
+pub const PE_DOOR: usize = 262;
+pub const PE_A: usize = 263;
+pub const PE_B: usize = 264;
+pub const K_PF_EDGE_DOOR: usize = 265;
+pub const G_LEVEL_S3D: usize = 266;
+pub const S3D_DOOR_NAMES: usize = 267;
+pub const S_DOOR_NAME: usize = 268;
+pub const DN_DOOR: usize = 269;
+pub const DN_NAME: usize = 270;
+pub const G_CAMERA: usize = 271;
+pub const CA_MODE: usize = 272;
+pub const CA_PREV_MODE: usize = 273;
+pub const CA_FLAGS: usize = 274;
+pub const CA_NUM_SAVED_STATES: usize = 275;
+pub const CA_SEQUENCE: usize = 276;
+pub const CA_LOOK_AT: usize = 277;
+pub const CA_ORIENT_MODE: usize = 278;
+pub const CA_YAW: usize = 279;
+pub const CA_ZOOM: usize = 280;
+pub const CA_ELEVATION: usize = 281;
+pub const CA_FOV: usize = 282;
+pub const CA_DISTANCE: usize = 283;
+pub const CA_LOOK_HEIGHT: usize = 284;
+pub const CA_EYE_OFFSET: usize = 285;
+pub const CA_EYE_OFFSET_WANTED: usize = 286;
+pub const CA_SAVED_ZOOM: usize = 287;
+pub const CA_ZOOM_HIGH: usize = 288;
+pub const CA_ZOOM_LOW: usize = 289;
+pub const CA_EYE_POS: usize = 290;
+pub const CA_EYE_ORIENT: usize = 291;
+pub const CA_VIEW_POS: usize = 292;
+pub const CA_VIEW_ORIENT: usize = 293;
+pub const CA_HEIGHT: usize = 294;
+pub const CA_EYE_VELOCITY: usize = 295;
+pub const CA_HISTORY_INDEX: usize = 296;
+pub const CA_HISTORY_COUNT: usize = 297;
+pub const CA_AUTO_VIEW_TIMER: usize = 298;
+pub const CA_ENEMY_NEAR: usize = 299;
+pub const CA_INPUT_YAW: usize = 300;
+pub const CA_INPUT_ZOOM: usize = 301;
+pub const G_LS_USE_FN: usize = 302;
+pub const G_LS_ACTION_FN: usize = 303;
+pub const G_LS_FRAME_FN: usize = 304;
+pub const G_LS_TABLE: usize = 305;
+pub const S_LS_INFO: usize = 306;
+pub const K_NUM_LEVEL_SCRIPTS: usize = 307;
+pub const LS_NAME: usize = 308;
+pub const LS_FRAME: usize = 309;
+pub const LS_NUM_FLAGS: usize = 310;
+pub const LS_NUM_INTS: usize = 311;
+pub const LS_NUM_FLOATS: usize = 312;
+pub const LS_FLAG_HASHES: usize = 313;
+pub const LS_INT_HASHES: usize = 314;
+pub const LS_FLOAT_HASHES: usize = 315;
+pub const DA_NAME: usize = 316;
+pub const G_CUTSCENE: usize = 317;
+pub const CS_DATA: usize = 318;
+pub const CS_NUM_SEQUENCES: usize = 319;
+pub const CS_CUR_SEQUENCE: usize = 320;
+pub const CS_CUR_FADE_EVENT: usize = 321;
+pub const CS_SEQUENCE_STARTED: usize = 322;
+pub const CS_TIME_OFFSET: usize = 323;
+pub const CS_END_TIME: usize = 324;
+pub const CS_VIS_INDEX: usize = 325;
+pub const CS_FX_HANDLES: usize = 326;
+pub const K_MAX_CS_SHOT_EFFECTS: usize = 327;
+pub const G_CS_LAST_TIME: usize = 328;
+pub const G_CS_ENTRIES: usize = 329;
+pub const S_CS_ENTRY: usize = 330;
+pub const CE_NAME: usize = 331;
+pub const K_MAX_CUTSCENES: usize = 332;
+pub const G_CS_NUM_ENTRIES: usize = 333;
+pub const G_CS_PENDING_NAME: usize = 334;
+pub const G_CS_NUM_SAVED_ACTORS: usize = 335;
+pub const G_CS_SAVED_ACTORS: usize = 336;
+pub const S_CS_SAVED_ACTOR: usize = 337;
+pub const K_MAX_CS_SAVED_ACTORS: usize = 338;
+pub const CSA_NAME_HASH: usize = 339;
+pub const G_CS_SCRIPT_NAME: usize = 340;
+pub const G_CS_TIME: usize = 341;
+pub const G_CS_SO_COUNT: usize = 342;
+pub const G_CS_NAV_COUNT: usize = 343;
+pub const G_CS_SCRIPT_OBJECTS: usize = 344;
+pub const K_MAX_CS_SCRIPT_OBJECTS: usize = 345;
+pub const G_CS_DONE_CALLBACK: usize = 346;
+pub const G_CS_SAVED_FRAME_FN: usize = 347;
+pub const G_EXIT_TRIGGER: usize = 348;
+pub const G_EXIT_TRIGGER_INDEX: usize = 349;
+pub const G_PENDING_EXIT_NAME: usize = 350;
+pub const G_EXIT_RETURN_POS: usize = 351;
+pub const G_LS_RESTARTING: usize = 352;
+pub const G_NO_CUTSCENES: usize = 353;
+pub const G_DO_FRAME_CALLBACK: usize = 354;
+pub const G_LEVEL_MUSIC: usize = 355;
+pub const G_MUSIC_STOP_TIMER: usize = 356;
+pub const G_LC_COUNT: usize = 357;
+pub const G_LC_ENTRIES: usize = 358;
+pub const S_LC_ENTRY: usize = 359;
+pub const LC_FLAGS: usize = 360;
+pub const G_AVOID_SPLINES: usize = 361;
+pub const S_AVOID_SPLINE: usize = 362;
+pub const K_MAX_AVOID_SPLINES: usize = 363;
+pub const AS_KEY: usize = 364;
+pub const AS_SPLINE: usize = 365;
+pub const G_CONVERSATION_ACTIVE: usize = 366;
+pub const CV_STATE: usize = 367;
+pub const CV_SPEAKER: usize = 368;
+pub const CV_NAME: usize = 369;
+pub const G_DIALOGUE_MODE: usize = 370;
+pub const G_PICKUP_CONTAINER: usize = 371;
+pub const G_LEVEL_INFO: usize = 372;
+pub const LI_FILENAME: usize = 373;
+pub const LI_PREV_FILENAME: usize = 374;
+pub const LI_SCRIPT_NAME: usize = 375;
+pub const LI_ENTRY_POINT: usize = 376;
+pub const G_PLAYER_FREE_LIST: usize = 377;
+pub const PFL_NEXT: usize = 378;
+pub const G_DLG_TEXT_BOX: usize = 379;
+pub const DB_COUNT: usize = 380;
+pub const DB_FIRST: usize = 381;
+pub const DB_LINE: usize = 382;
+pub const S_DLG_LINE: usize = 383;
+pub const DL_KIND: usize = 384;
+pub const DL_TEXT: usize = 385;
+pub const G_DLG_TOPIC_BOX: usize = 386;
+pub const DT_X: usize = 387;
+pub const DT_Y: usize = 388;
+pub const DT_COUNT: usize = 389;
+pub const DT_SCROLL: usize = 390;
+pub const DT_ENTRY: usize = 391;
+pub const S_DLG_TOPIC_ENTRY: usize = 392;
+pub const DTE_TOP: usize = 393;
+pub const DTE_HEIGHT: usize = 394;
+pub const DTE_TOPIC: usize = 395;
+pub const TOPIC_TEXT: usize = 396;
+pub const G_CONVERSATION_SAVE_TABLE: usize = 397;
+
+pub const COUNT: usize = 398;
+pub static NAMES: [&str; COUNT] = [
+    "G_EXP_FRAME", "G_EXP_EPOCHS", "G_EXP_VIRTUAL", "G_EXP_DT", "G_EXP_TICKER_BASE", "G_EXP_REALTIME_BASE",
+    "G_EXP_UNPAUSED_BASE", "G_EXP_TICK_HOOK", "G_EXP_EPOCH_HOOK", "G_TICKER", "G_REALTIME_TICKER", "G_UNPAUSED",
+    "G_STATE", "G_SCREEN", "G_GAME_FLAGS", "K_GF_CUTSCENE", "G_LEVEL_TIME", "G_FPS",
+    "G_MAIN_WND_ACTIVE", "G_LIVING_LIST", "G_CUR_CHARACTER", "G_CUR_SUMMON", "CH_LIVE_NEXT", "CH_HANDLE",
+    "CH_TYPE", "CH_NAME", "CH_POS", "CH_ORIENT", "CH_HP", "CH_AP",
+    "CH_FLAGS", "CH_LAYER", "CH_CUR_ANIM", "CH_VELOCITY", "CH_FORWARD_SPEED", "CH_OBJ_FLAGS",
+    "CH_LAST_POS", "CH_LEVEL", "CH_XP", "CH_TEAM", "CH_BASE_MAX_HP", "CH_BASE_MAX_AP",
+    "CH_HIT_BY_PARTY", "CH_TIMER2EC", "CH_EQUIPMENT", "K_CF_HIDDEN", "K_CF_DEAD", "K_CF_SUMMONLIKE",
+    "AI_MODE", "AI_SUBMODE", "AI_PREV_MODE", "AI_PREV_SUBMODE", "AI_PENDING_MODE", "AI_PENDING_SUBMODE",
+    "AI_COMBAT_STYLE", "AI_PRIORITY", "AI_FLAGS", "AI_TARGET", "AI_PREV_TARGET", "AI_APPROACH_POS",
+    "AI_APPROACH_LAYER", "AI_ATTACK_RANGE", "AI_UNK48", "AI_CAST_POINT", "AI_CAST_ARG", "AI_WANDER_RADIUS",
+    "AI_UNK7C", "AI_MODE_TARGET", "AI_CUR_GOAL", "AI_EMERGE_MOVE", "AI_DISABLE_MS", "AI_PATH_STARTED",
+    "AI_PATH_STEP", "AI_PATH_FLAGS", "AI_PATH_START", "AI_TIMER", "AI_TIMER30", "AI_TIMER3C",
+    "AI_TIMER40", "AI_TIMER44", "AI_TIMER19C", "AI_DISABLE_TIMER", "AI_PERCEPTION_TIMER", "AI_TIMER224",
+    "AI_PATH_TIMER_A", "AI_PATH_TIMER_B", "AI_GOALS", "S_AI_GOAL", "GOAL_TYPE", "GOAL_FLAGS",
+    "GOAL_ID", "GOAL_TIME", "GOAL_PRIORITY", "GOAL_POS", "GOAL_LAYER", "GOAL_SPELL",
+    "GOAL_TARGET", "GOAL_ARG", "AI_ATTACK_POINT_USERS", "AI_TRAVEL_DEST", "CB_TARGET", "CB_TIMER",
+    "CB_STATE", "CB_MOVE_VARIANT", "CB_CHAIN_LEARN", "CB_CHAIN_COUNT", "CB_CHAIN_INDEX", "CB_LAST_CHAIN_SKILL",
+    "CB_ATTACK_TURN", "CB_ANIM", "CB_CHAIN_SKILL", "CB_SKILL", "CB_HITS", "CB_FLINCH_ANIM",
+    "CB_POS_MOD", "CB_COOLDOWN", "CB_BACKSTAB_FULL", "CH_STATUS", "S_STATUS", "K_NUM_STATUS",
+    "ST_KIND", "ST_TIMER", "ST_FX", "ST_SOURCE", "ST_ITEM", "ST_SPELL",
+    "ST_TICK_TIMER", "ST_TICK_MS", "ST_VALUE", "G_ITEM_TYPES", "S_ITEM_TYPE", "IT_NAME",
+    "IT_FLAGS", "II_TYPE", "II_CHARGES", "G_PARTY_GOLD", "G_PARTY_INV_COUNT", "G_PARTY_INV",
+    "S_PARTY_INV", "PI_COUNT", "PI_ITEM", "G_OBJ_ACTIVE_LIST", "OB_NEXT", "OB_HANDLE",
+    "OB_TYPE", "OB_POS", "OB_ORIENT", "OB_OBJ_FLAGS", "CT_NUM_ITEMS", "CT_ITEMS",
+    "K_MAX_CONTAINER_ITEMS", "IO_ITEM", "IO_COUNT", "G_SPELL_MISSILES", "S_SPELL_MISSILE", "K_MAX_SPELL_MISSILES",
+    "SM_HANDLE", "SM_POS", "SM_ORIENT", "G_SPELL_EFFECTS", "S_SPELL_EFFECT", "K_MAX_SPELL_EFFECTS",
+    "SE_DATA", "G_CAST_TRACKS", "S_CAST_TRACK", "K_MAX_CAST_TRACKS", "CTR_SPELL", "CTR_HANDLE",
+    "CTR_TIME", "G_SPELL_COOLDOWNS", "S_SPELL_COOLDOWN", "K_MAX_SPELL_COOLDOWNS", "SC_HANDLE", "SC_SPELL",
+    "SC_TIMER", "G_SPELL_GLOBAL_TIMERS", "S_GAMETIMER", "GT_VALUE", "G_SAVEGAME", "SG_VISIT_COUNTS",
+    "SG_LEVELS", "S_SG_LEVEL", "SG_CONVERSATIONS", "S_SG_SECTION", "SG_QUEST_FLAGS", "SG_TWO_STAGE",
+    "SG_LEVEL_ITEM_HASHES", "SG_MAP_LABELS", "K_SG_NUM_LEVELS", "K_SG_NUM_SLOTS", "LD_DATA", "LD_NUM_FLAGS",
+    "LD_NUM_BITS", "LD_NUM_INTS", "LD_NUM_FLOATS", "LD_SIZE", "SS_DATA", "SS_SIZE",
+    "G_CUR_LEVEL_INDEX", "G_FLECE_JOINED", "G_JEKHAR_JOINED", "G_ROSALIND_JOINED", "G_LS_EVENT_ACTIVE", "G_EXIT_BLOCK_FLAGS",
+    "G_GAME_FROZEN", "G_SO_COUNT", "G_SCRIPT_OBJECTS", "S_SCRIPT_OBJECT", "K_MAX_SCRIPT_OBJECTS", "SO_END_MODE",
+    "SO_NUM_ACTIONS", "SO_CUR_ACTION", "SO_HANDLE", "SO_SUSPENDED", "SO_HIDDEN", "SO_TRIGGER_LEVEL",
+    "SO_TIMER", "SO_ACTIONS", "S_SO_ACTION", "SA_TYPE", "SA_ARG0C", "SA_ARG10",
+    "SA_FLAG14", "SO_PATH", "SO_TRIGGER", "G_TRIGGER_COUNT", "G_TRIGGERS", "S_TRIGGER",
+    "K_MAX_TRIGGERS", "K_TRIGGER_TRIPPED", "TR_FLAGS", "TR_TYPE", "TR_NAV", "TR_RADIUS",
+    "TR_PATH", "TR_NAME", "NAV_POS", "NAV_LAYER", "NP_POINTS", "NP_COUNT",
+    "G_NUM_DOORS", "G_DOORS", "S_DOOR", "DR_STATE", "DR_TIMER", "DR_LOCK",
+    "DR_LOBJ_INDEX", "DR_NAMED_PATH", "DR_FLOOR_POINT", "G_NUM_LOBJS", "G_LOBJS", "S_LOBJ",
+    "LO_CENTRE", "LO_ORIENT", "LO_FLAGS", "LO_POS", "LO_NAME", "LO_LAYERS",
+    "G_PF_EDGES", "G_PF_EDGE_COUNT", "S_PF_EDGE", "PE_FLAGS", "PE_DOOR", "PE_A",
+    "PE_B", "K_PF_EDGE_DOOR", "G_LEVEL_S3D", "S3D_DOOR_NAMES", "S_DOOR_NAME", "DN_DOOR",
+    "DN_NAME", "G_CAMERA", "CA_MODE", "CA_PREV_MODE", "CA_FLAGS", "CA_NUM_SAVED_STATES",
+    "CA_SEQUENCE", "CA_LOOK_AT", "CA_ORIENT_MODE", "CA_YAW", "CA_ZOOM", "CA_ELEVATION",
+    "CA_FOV", "CA_DISTANCE", "CA_LOOK_HEIGHT", "CA_EYE_OFFSET", "CA_EYE_OFFSET_WANTED", "CA_SAVED_ZOOM",
+    "CA_ZOOM_HIGH", "CA_ZOOM_LOW", "CA_EYE_POS", "CA_EYE_ORIENT", "CA_VIEW_POS", "CA_VIEW_ORIENT",
+    "CA_HEIGHT", "CA_EYE_VELOCITY", "CA_HISTORY_INDEX", "CA_HISTORY_COUNT", "CA_AUTO_VIEW_TIMER", "CA_ENEMY_NEAR",
+    "CA_INPUT_YAW", "CA_INPUT_ZOOM", "G_LS_USE_FN", "G_LS_ACTION_FN", "G_LS_FRAME_FN", "G_LS_TABLE",
+    "S_LS_INFO", "K_NUM_LEVEL_SCRIPTS", "LS_NAME", "LS_FRAME", "LS_NUM_FLAGS", "LS_NUM_INTS",
+    "LS_NUM_FLOATS", "LS_FLAG_HASHES", "LS_INT_HASHES", "LS_FLOAT_HASHES", "DA_NAME", "G_CUTSCENE",
+    "CS_DATA", "CS_NUM_SEQUENCES", "CS_CUR_SEQUENCE", "CS_CUR_FADE_EVENT", "CS_SEQUENCE_STARTED", "CS_TIME_OFFSET",
+    "CS_END_TIME", "CS_VIS_INDEX", "CS_FX_HANDLES", "K_MAX_CS_SHOT_EFFECTS", "G_CS_LAST_TIME", "G_CS_ENTRIES",
+    "S_CS_ENTRY", "CE_NAME", "K_MAX_CUTSCENES", "G_CS_NUM_ENTRIES", "G_CS_PENDING_NAME", "G_CS_NUM_SAVED_ACTORS",
+    "G_CS_SAVED_ACTORS", "S_CS_SAVED_ACTOR", "K_MAX_CS_SAVED_ACTORS", "CSA_NAME_HASH", "G_CS_SCRIPT_NAME", "G_CS_TIME",
+    "G_CS_SO_COUNT", "G_CS_NAV_COUNT", "G_CS_SCRIPT_OBJECTS", "K_MAX_CS_SCRIPT_OBJECTS", "G_CS_DONE_CALLBACK", "G_CS_SAVED_FRAME_FN",
+    "G_EXIT_TRIGGER", "G_EXIT_TRIGGER_INDEX", "G_PENDING_EXIT_NAME", "G_EXIT_RETURN_POS", "G_LS_RESTARTING", "G_NO_CUTSCENES",
+    "G_DO_FRAME_CALLBACK", "G_LEVEL_MUSIC", "G_MUSIC_STOP_TIMER", "G_LC_COUNT", "G_LC_ENTRIES", "S_LC_ENTRY",
+    "LC_FLAGS", "G_AVOID_SPLINES", "S_AVOID_SPLINE", "K_MAX_AVOID_SPLINES", "AS_KEY", "AS_SPLINE",
+    "G_CONVERSATION_ACTIVE", "CV_STATE", "CV_SPEAKER", "CV_NAME", "G_DIALOGUE_MODE", "G_PICKUP_CONTAINER",
+    "G_LEVEL_INFO", "LI_FILENAME", "LI_PREV_FILENAME", "LI_SCRIPT_NAME", "LI_ENTRY_POINT", "G_PLAYER_FREE_LIST",
+    "PFL_NEXT", "G_DLG_TEXT_BOX", "DB_COUNT", "DB_FIRST", "DB_LINE", "S_DLG_LINE",
+    "DL_KIND", "DL_TEXT", "G_DLG_TOPIC_BOX", "DT_X", "DT_Y", "DT_COUNT",
+    "DT_SCROLL", "DT_ENTRY", "S_DLG_TOPIC_ENTRY", "DTE_TOP", "DTE_HEIGHT", "DTE_TOPIC",
+    "TOPIC_TEXT", "G_CONVERSATION_SAVE_TABLE",
+];
