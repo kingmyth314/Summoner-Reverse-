@@ -27,6 +27,8 @@ Nothing was run in the game (the brief). Five scenarios are queued for the game 
 | Trace test: first 0-difference run (20,000 cases) | about 07:12 |
 | 51 of 51 mutants caught | 07:17 |
 | First commit (adb84b1) | about 07:18 |
+| `--rust-check`, sweep, plain x64 and fixed builds (lock queue) | 07:17 to 08:00 |
+| End (notes, v2 scenarios, report) | about 08:12 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -118,7 +120,12 @@ What the comparison covers:
 - the snapshot holds the CRT rand state, the encounter timer and the three level names of `level_info`;
 - the searches write only their out parameter, which is compared with the returned navpoint;
 - everything else these functions reach is a read: `savegame::get_flag`, `game_stage_get`,
-  `party_count_item_by_name`, `Character::get_698`, `Ai_paused`, the navpoint table and the leader's position;
+  `party_count_item_by_name`, `Character::get_698` (`ai_suspended`: Ai_paused, the AI flags and modes,
+  `conversation_active.is_idle()`; read in the code, Observed; that `is_idle` writes nothing is Inferred), `Ai_paused`,
+  `GameTimer::elapsed` (compares `value` with the ticker, Observed), the navpoint table and the leader's position;
+- **nesting after the merge:** `savegame::get_flag`, `game_stage_get` and `party_count_item_by_name` belong to
+  ls_core / ls_common, which may run in Rust inside this snapshot; they only read, so the snapshot still covers what
+  the compared call writes (Inferred from their C++);
 - the early picker's `printf` lines are dropped on the Rust side of a comparison and not compared.
 
 **Ported, trace-only (42):**
@@ -225,13 +232,31 @@ coverage build):**
   init, the eight setups, frame, roll_encounter, cmd_iw, cmd_random_encounters. **No encounter fired** under the fixed
   seed (no picker, no search reached): the roll never passed (leader not moving at the timer, or frand > 0.5;
   Unknown which). A longer walk or another seed would be needed for the pickers.
-- The stage 4 / 9 / 15 scenarios had no result yet when this was written.
+- `ls_world-worldmap-stage4` (08:03): ran, identical twice over 4,800 frames (14 event lines). **An encounter fired:**
+  roll_encounter, pick_encounter_stage4, the hills / forest / grass searches, then rand-hills01's init and frame.
+- `ls_world-worldmap-stage9` (08:04) and `-stage15` (08:01): ran, identical twice. Init, the eight setups, frame, roll
+  and **leave** ran, so a click entered a location before any encounter; stage15's then reached KhosaniStrng's frame and
+  talked_to_portal. No stage 9 / 15 picker ran.
+- Second versions queued at about 08:10 (new files, so the game agent's copies of the first ones do not conflict):
+  `ls_world-worldmap-early-v2`, `-stage9-v2`, `-stage15-v2`: a click every 60 frames close to the leader, so the
+  leader is moving at every roll and no label is hit (Inferred). No result yet.
+- Harness limit (Observed in the `.addr` files): in the `--rust` and `--rust-check` exes, only the public names
+  (the glue's) have Sum.exe addresses: 0x4fbfd0, 0x4fc4b0, 0x4fcaf0 are there; 0x4fce40, the setups and the cutscene
+  ends (only `cpp_*` in those builds) are not, so `callt` cannot reach them there.
 
 ## Coverage classes (rust-port.md step 5)
 
 - **Class (b), all 51:** each is called directly by the trace test, and its own mutant was caught.
-- **Class (a): pending the game agent and the lead.** A level script reaches it only in a scenario that plays its
-  level with `StateTraceScripts=1`, run plain against `--rust`. Inferred, from the saves:
+- **Reached in a run (Observed, the game agent's coverage build, 2026-12-16):** 21 functions:
+  - the world map: init, the eight setups, frame, roll_encounter, leave, cmd_iw, cmd_random_encounters,
+    pick_encounter_stage4, nearest_hills / forest / grass;
+  - rand-hills01: init, frame;
+  - KhosaniStrng: frame, talked_to_portal.
+
+  Class (a) needs the lead's plain-against-`--rust` run of these scenarios (the game agent compared plain with the
+  coverage build only). Not yet reached in any run: the early, stage 9 and stage 15 pickers, the desert and orenian
+  searches.
+- **Should reach (Inferred, from the saves):**
 
 | Functions | Scenarios that should reach them |
 |---|---|
@@ -244,6 +269,8 @@ coverage build):**
 | KhosaniLab2 (init, frame, flag_pyrulstart, both ends) | `lateboss-pyrul` (19-pyrul.sav) |
 | Rand-Desert init | an encounter roll in the stage 9 band that picks `rand-desert` (seed-dependent; Unknown) |
 
+- **Class (b) only today:** among the compared nine, the early and stage 9 pickers and the desert / orenian searches;
+  also the stage 15 picker and Rand-Desert's init.
 - **Class (c):** none so far. Every function is in (b). Those with no scenario yet: the stage 15 picker's Tome and
   Haenul branches, `cmd_random_encounters` with an argument (the scenario sends none), and the escape ends' second call
   (`*_killed2` already set).
