@@ -1,7 +1,10 @@
 // The inversion spike's build (round 5 of the Rust port, 2026-12-15; src/rust/notes/spike.md): the 64-bit player
 // exe built by cargo, with a Rust entry (src/rust/game) that calls the C++ game linked as a static library.
 //
-//   node tools/spike-build.mjs [--from DIR] [--name NAME]
+//   node tools/spike-build.mjs [--from DIR] [--name NAME] [--std]
+//
+// --std: the entry with std linked (the crate's feature std; the pathfinding crate then leaves its panic handler out),
+// own target dir build/rust-game-std, default name Sum-exp-clang-x64-spike-std.
 //
 // 1. The C++: the objects tools/link-build.mjs compiled and listed for its last link (DIR/objs-x64.rsp; DIR defaults
 //    to build/link-exp-clang-x64-rust, the `--config experimental --compiler clang --arch x64 --rust` build, which
@@ -23,7 +26,8 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const from = resolve(opt("--from", join(repo, "build", "link-exp-clang-x64-rust")));
-const name = opt("--name", "Sum-exp-clang-x64-spike");
+const std = args.includes("--std");
+const name = opt("--name", "Sum-exp-clang-x64-spike" + (std ? "-std" : ""));
 const CLANG = process.env.CLANG_DIR;
 if (!CLANG || !existsSync(join(CLANG, "llvm-ar.exe"))) { console.error("CLANG_DIR must be llvm-mingw's bin (llvm-ar, clang)"); process.exit(2); }
 const cargo = findCargo();
@@ -45,16 +49,16 @@ let r = spawnSync(join(CLANG, "llvm-ar.exe"), ["rcs", lib, `@${join(out, "libsum
 if (r.status) { console.error(`llvm-ar failed\n${r.stdout}${r.stderr}`); process.exit(1); }
 
 // 2. cargo, offline: the crates come only from Cargo.lock and the local registry cache.
-const targetDir = join(repo, "build", "rust-game");
+const targetDir = join(repo, "build", std ? "rust-game-std" : "rust-game");
 const map = join(out, `${name}.map`);
-r = spawnSync(cargo, ["build", "--release", "--offline", "--target", RUST_TARGET], {
+r = spawnSync(cargo, ["build", "--release", "--offline", "--target", RUST_TARGET, ...(std ? ["--features", "std"] : [])], {
   cwd: join(repo, "src", "rust", "game"), encoding: "latin1", maxBuffer: 1 << 28,
   env: { ...process.env, CARGO_TARGET_DIR: targetDir, SUMMONER_CPP_LIB_DIR: out, SUMMONER_MAP: map,
     // rustc links with x86_64-w64-mingw32-clang, looked up on PATH
     PATH: `${CLANG}${delimiter}${process.env.PATH}` },
 });
 const text = (r.stdout || "") + (r.stderr || "");
-writeFileSync(join(out, "cargo.txt"), text);
+writeFileSync(join(out, `cargo${std ? "-std" : ""}.txt`), text);
 if (r.status) { console.error(`cargo build failed (exit ${r.status}; ${join(out, "cargo.txt")})\n${text.slice(-6000)}`); process.exit(1); }
 
 // 3. The exe and its address table.

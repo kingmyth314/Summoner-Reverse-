@@ -15,6 +15,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { join, resolve, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cargoBuildRust } from "./rust-build.mjs";
+import { writeX64AddrTable } from "./addr-table.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);

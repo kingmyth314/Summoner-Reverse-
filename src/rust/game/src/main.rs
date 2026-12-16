@@ -8,7 +8,7 @@
 //! `no_std` static library needs; a `std` exe brings its own and the two clash. A `std` entry needs those two items
 //! behind a feature of the pathfinding crate (the notes).
 
-#![no_std]
+#![cfg_attr(not(feature = "std"), no_std)]
 #![no_main]
 #![windows_subsystem = "windows"]
 

@@ -19,6 +19,11 @@ pathfinding = { path = "../pathfinding" }
 # crate's Cargo.lock): also the test of how its raw-dylib imports link in a cargo-built exe (notes/spike.md).
 windows-sys = { version = "0.61", features = ["Win32_System_LibraryLoader", "Win32_System_Environment", "Win32_System_Threading"] }
 
+[features]
+# The entry with std linked (notes/spike.md): the exe gets std's panic handler and runtime, the pathfinding crate
+# leaves its own out.
+std = ["pathfinding/std_host"]
+
 # A dependency's [profile] is ignored: the same settings as the pathfinding crate's, so the ported modules are
 # compiled as for link-build's static library.
 [profile.release]

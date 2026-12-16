@@ -12,7 +12,7 @@
 //! (tools/pfgeom-difftest.mjs) builds without it, because the search refers to C++ globals and shims that test does
 //! not link.
 
-#![cfg_attr(not(test), no_std)]
+#![cfg_attr(not(any(test, feature = "std_host")), no_std)]
 
 // The shared helpers of every module (2026-12-13): the aligned counters (rs_counters!) and the rounding helpers.
 // First, so its macro is visible in the modules below.
@@ -151,7 +151,8 @@ pub mod ui_gadget;
 #[cfg(feature = "search")]
 pub mod ui_widgets;
 
-#[cfg(not(test))]
+// Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
+#[cfg(not(any(test, feature = "std_host")))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     // Nothing in this crate panics on its own (no bounds-checked indexing, no unwrap); an integer division by zero
@@ -165,6 +166,6 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 /// The precompiled core of the stable toolchain is built for unwinding and its unwind tables name this personality
 /// routine; with panic = "abort" nothing unwinds, so it is never called. (A no_std staticlib on stable Rust needs it
 /// to link; the alternative, -Zbuild-std, needs nightly.)
-#[cfg(not(test))]
+#[cfg(not(any(test, feature = "std_host")))]
 #[no_mangle]
 pub extern "C" fn rust_eh_personality() {}
