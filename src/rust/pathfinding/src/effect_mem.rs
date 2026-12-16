@@ -18,7 +18,8 @@
 //! Float semantics: one expression, vfx_emitter_desc::get_length_seconds (vfx.h, inlined into
 //! vfx_instance_create), evaluated in f64 as `-ffp-eval-method=double` compiles it: `(rate + 1) * frames` times
 //! the double 1/4800 (clang folds `1.0f / 4800.0f` in double; the original multiplies by the float constant, see
-//! the notes), rounded to f32 at the return; float_max compares the two f32 arguments.
+//! the notes), rounded to f32 at the return; float_max compares the two f32 arguments. *Since the merge
+//! (2026-12-15, D27230) both vfx.h and this copy use the float constant widened, as the binary does.*
 // Not in `cargo test` builds: its externs are the game's and the glue's (the difftest links them).
 #![cfg(not(test))]
 #![allow(non_upper_case_globals, clippy::missing_safety_doc)]
@@ -1000,12 +1001,13 @@ pub unsafe extern "C" fn rs_effect_mem_effects_show_memory_usage() {
     count(F_SHOW_USAGE);
 }
 
-/// vfx_emitter_desc::get_length_seconds (vfx.h, inline) as the 64-bit build compiles it.
+/// vfx_emitter_desc::get_length_seconds (vfx.h, inline) as the 64-bit build compiles it (since D27230 with the float 1/4800).
 #[inline(always)]
 unsafe fn length_seconds(desc: *mut u8) -> f32 {
     let rate = (desc.add(0x24) as *mut f32).read_unaligned() as f64;
     let frames = (desc.add(0x20) as *mut i32).read_unaligned() as f64;
-    ((rate + 1.0) * frames * (1.0f64 / 4800.0)) as f32
+    // D27230 (merge, 2026-12-15): the float constant 1/4800 widened, as the binary and the fixed vfx.h.
+    ((rate + 1.0) * frames * ((1.0f32 / 4800.0f32) as f64)) as f32
 }
 #[inline(always)]
 fn float_max(a: f32, b: f32) -> f32 {

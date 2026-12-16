@@ -729,7 +729,14 @@ class vfx_emitter_desc {
 public:
     // (rate + 1) * frames / 4800 (thiscall; a COMDAT after effect_mem.cpp's record constructors).
     float get_length_seconds()                // 0x51e020 vfx_get_length_seconds
+#ifdef MODERN_BUILD
+    // D27230 (2026-12-15, round 5 merge, found by the effect_mem porter): with -ffp-eval-method=double clang folds
+    // 1.0f / 4800.0f in double; the binary multiplies by the float constant (0x395a740e). 29% of 182,912 sampled
+    // inputs gave a result one ulp off (Observed, effect_mem notes). The same as D27225 in the fx unit.
+    { return (rate + 1.0f) * frames * (float)(1.0f / 4800.0f); }
+#else
     { return (rate + 1.0f) * frames * (1.0f / 4800.0f); }
+#endif
     // decomp66: the header part is vfx_node_header's layout (+0x00..+0x0b; the emitter's +0x0c is links[0]).
     void relocate(char *header_base, char *base);   // 0x561190 vfx_emitter__relocate
     float get_rate(int frame)                 // 0x5622b0 vfx_emitter__get_rate (particles per frame / 320)

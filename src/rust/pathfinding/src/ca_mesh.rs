@@ -4,10 +4,10 @@
 //! Notes: src/rust/notes/ca_mesh.md. Glue: src/decomp/modern/rust_ca_mesh.cpp; header:
 //! src/decomp/include/engine/rust/ca_mesh_rust.h.
 //!
-//! As the 64-bit experimental build compiles the unit (clang x64, `-ffp-eval-method=double`, with D27580's
+//! As the 64-bit experimental build compiles the unit (clang x64, `-ffp-eval-method=double`, with D27228's
 //! MODERN_BUILD forms; read in its assembly on 2026-12-15):
 //! - every float expression is evaluated in double and rounded at a store, a float argument, a cast or a return; the
-//!   sums are in source order (the binary's order since D27580), and the values the binary keeps on the x87 stack are
+//!   sums are in source order (the binary's order since D27228), and the values the binary keeps on the x87 stack are
 //!   doubles (the morph frame and blend factors, each bone's skinned y, 1 / z for the screen x, Glide's vfx alpha);
 //! - `(int)` and `(ubyte)(int)` of a float expression are cvttsd2si (`glue::cvtt`), then the low bits;
 //! - the .vim and skeleton records hold 4-byte `__ptr32` pointers (u32 here, zero-extended); indexing one wraps in 32
@@ -550,7 +550,7 @@ mod game {
             if end == start {
                 count(E_MORPH_ZERO_LENGTH);
             }
-            // D27580: frame, t and u in double, the tick difference exact.
+            // D27228: frame, t and u in double, the tick difference exact.
             let frame = (*times.offset(anim as isize)).wrapping_sub(start) as f64 / end.wrapping_sub(start) as f64
                 * nframes as f64;
             let keys = (*m).keys;
@@ -625,7 +625,7 @@ mod game {
         cvtt(w(out.x) * 255.0)
     }
 
-    // ---- The skinning: each back end's sums (D27580: the binary's order; y kept in double) ------------------------------
+    // ---- The skinning: each back end's sums (D27228: the binary's order; y kept in double) ------------------------------
 
     /// One bone's contribution, already in the back end's order: (pos x, pos y unrounded, pos z, normal x, y, z).
     struct Bone {
@@ -714,7 +714,7 @@ mod game {
             *n = *nj;
         }
     }
-    /// The view rotation of each back end (D27580: Glide's and Direct3D's sums in the binary's order): (x, y, z) of
+    /// The view rotation of each back end (D27228: Glide's and Direct3D's sums in the binary's order): (x, y, z) of
     /// the camera-relative point into (x', vy, vz), each rounded.
     #[inline(always)]
     unsafe fn view(b: Backend, p: &V3) -> (f32, f32, f32) {
@@ -881,7 +881,7 @@ mod game {
                     let r = *tint as i32 as f32;
                     let gg = *tint.add(1) as i32 as f32;
                     let b = *tint.add(2) as i32 as f32;
-                    // D27580: the float 1/255, the product in double.
+                    // D27228: the float 1/255, the product in double.
                     let a = vfx_render_alpha as f64 * w(INV_255_F);
                     for j in 0..n {
                         let g = gv.offset(j as isize);

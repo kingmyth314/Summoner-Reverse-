@@ -5,7 +5,7 @@
 //! three console commands). src/rust/notes/conversation.md has the ledger.
 //!
 //! Each `rs_conversation_<name>` export behaves as the C++ function `<name>` of the 64-bit player build (clang x64,
-//! `-ffp-eval-method=double -O2`, FIXED_BUILD and EXPERIMENTAL_BUILD, with the pre-port fixes D27530-D27533), as read
+//! `-ffp-eval-method=double -O2`, FIXED_BUILD and EXPERIMENTAL_BUILD, with the pre-port fixes D27216-D27219), as read
 //! in the clang x64 assembly of the units (2026-12-15):
 //! - Every float expression of more than one operation is evaluated in f64 and rounded to f32 where the C++ stores
 //!   it (an assignment, a float parameter, a return). The vector3 operators round every component, so a vector sum or
@@ -1293,7 +1293,7 @@ mod game {
             look = add(mul(player_centre, 0.25), mul(speaker_centre, 0.75));
             let a = h(speaker);
             let b = h(cur);
-            look.y = (w(look.y) + (w((w(a) * 0.75) as f32) + w(b) * 0.25)) as f32; // D27531
+            look.y = (w(look.y) + (w((w(a) * 0.75) as f32) + w(b) * 0.25)) as f32; // D27217
             pos_a = add(sub(player_centre, d), side);
             pos_b = sub(sub(player_centre, d), side);
             pos_a.y = (w(h(cur)) + w(*at::<f32>(cur, CH_POS + 4))) as f32;
@@ -1316,7 +1316,7 @@ mod game {
             look = add(mul(player_centre, 0.25), mul(speaker_centre, 0.75));
             let a = h(speaker);
             let b = h(cur);
-            look.y = (w(look.y) + (w((w(a) * 0.75) as f32) + w(b) * 0.25)) as f32; // D27531
+            look.y = (w(look.y) + (w((w(a) * 0.75) as f32) + w(b) * 0.25)) as f32; // D27217
             pos_a = add(mul(side, 0.5), sub(player_centre, d));
             pos_b = sub(sub(player_centre, d), mul(side, 0.5));
             pos_a.y = (w(h(cur)) + w(*at::<f32>(cur, CH_POS + 4))) as f32;
@@ -1387,7 +1387,7 @@ mod game {
                 angle_b = (w(angle_b) + 2.0 * w(PI)) as f32;
             }
         }
-        // D27530: axis_b times the unrounded 1 - t, z's two products summed unrounded; the angle's 1 - t rounded
+        // D27216: axis_b times the unrounded 1 - t, z's two products summed unrounded; the angle's 1 - t rounded
         let omt = 1.0f64 - w(t);
         let axis = V3 {
             x: (w((w(axis_a.x) * w(t)) as f32) + w((w(axis_b.x) * omt) as f32)) as f32,
@@ -1511,7 +1511,7 @@ mod game {
                 }
                 let mut dir = sub(add(v3(cur, CH_POS), v3(cur, CH_CENTRE)), target);
                 rs_conversation_cb_normalize_safe(&mut dir);
-                // D27532: the radius in double, x and y products rounded, z's added unrounded
+                // D27218: the radius in double, x and y products rounded, z's added unrounded
                 let rr = w(rs_conversation_cb_size_radius(speaker)) + w(rs_conversation_cb_size_radius(cur)) + w(0.2f32);
                 dir.x = (w(dir.x) * rr) as f32;
                 dir.y = (w(dir.y) * rr) as f32;
@@ -1575,7 +1575,7 @@ mod game {
                         mz = d[1];
                         mx = d[0];
                     } else {
-                        // D27533: the quotient unrounded for both products
+                        // D27219: the quotient unrounded for both products
                         let q = w(reported_frametime) / w(len);
                         mx = (w(d[0]) * q) as f32;
                         mz = (w(d[1]) * q) as f32;

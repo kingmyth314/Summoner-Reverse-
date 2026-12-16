@@ -1,5 +1,7 @@
 # conversation: round 5 notes (2026-12-15)
 
+*Renumbered at the merge (2026-12-15): D27530-D27533 are now D27216-D27219, in DECISIONS.md; this page uses the new numbers ("to renumber at merge" below is the text as written).*
+
 Module `conversation`: the units `src/decomp/game/conversation.cpp` (Sum.exe 0x4d7b30-0x4d87ce: the conversation
 object `conversation_db`, its speakers and topics, the offered-topic list, the topic state in the savegame) and
 `src/decomp/game/conversationctl.cpp` (0x4d87d0-0x4db249: the running conversation `conversation_active`, the
@@ -41,25 +43,25 @@ of the unit, `-S -O2 -ffp-eval-method=double`):**
   difference in kind: the binary compares the unrounded `1 - remaining / total` with 1 (fcomp at 0x4d9f1f, the rounded
   value stored before it); the C++ compares the rounded float. They can differ only when the quotient is below 2^-25,
   which needs a move time of more than 2^25 ms; the times are 16-bit (Inferred: no difference in the game).
-- `camera_blend`: the easing and the axis-angle steps as the C++; **D27530** below.
+- `camera_blend`: the easing and the axis-angle steps as the C++; **D27216** below.
 - `camera_compute_shot`: the four branches, the side choice, the shot cut and the timer reads as the C++. The vector
-  operators of the binary are out of line (each component rounded), as the 64-bit build's inline ones; **D27531**
+  operators of the binary are out of line (each component rounded), as the 64-bit build's inline ones; **D27217**
   below. The unused `out.pos - chosen` is in the binary (0x4d99f4).
-- `frame`: the switch, the walk-up, the slide, the give-up path and the tail as the C++; **D27532** and **D27533**
+- `frame`: the switch, the walk-up, the slide, the give-up path and the tail as the C++; **D27218** and **D27219**
   below.
 
 **C++ fixes (one commit, 6f36e23; `MODERN_BUILD` only, so the VC6 bytes are unchanged: strict sweep of both units
 0 lost, Observed). D numbers "round 5, conversation, to renumber at merge":**
-- **D27530** (`camera_blend`): the binary multiplies `axis_b` by the unrounded `1 - t` (0x4d9c29-0x4d9c4f: fsub, then
+- **D27216** (`camera_blend`): the binary multiplies `axis_b` by the unrounded `1 - t` (0x4d9c29-0x4d9c4f: fsub, then
   fst and the three products from the register) and adds z's two products unrounded (0x4d9c7c); the angle uses the
   rounded `1 - t` (fst 0x4d9c37, read 0x4d9ca4). The 64-bit build rounded `1 - t` (the float parameter of the vector
   operator) and every product, and used the unrounded `1 - t` for the angle (double evaluation).
-- **D27531** (`camera_compute_shot`, the 0x1000 and the default branch): the binary rounds the speaker's height times
+- **D27217** (`camera_compute_shot`, the 0x1000 and the default branch): the binary rounds the speaker's height times
   0.75 to float (fstp 0x4d90d5, 0x4d97a6: the call that follows spills it); the 64-bit build kept it in double.
-- **D27532** (`frame`, the walk-up point): the binary keeps the radius sum on the x87 stack (0x4da646, 0x4da64c, no
+- **D27218** (`frame`, the walk-up point): the binary keeps the radius sum on the x87 stack (0x4da646, 0x4da64c, no
   store) for the three products, rounds the x and y products and adds the z product to `target.z` unrounded
   (0x4da666, 0x4da68e). The 64-bit build rounded the radius (a float local) and every product.
-- **D27533** (`frame`, the slide): the quotient stays on the x87 stack for both products (0x4da2bd-0x4da2d1); vector2's
+- **D27219** (`frame`, the slide): the quotient stays on the x87 stack for both products (0x4da2bd-0x4da2d1); vector2's
   `float * vector2` of the 64-bit build rounded it (the parameter). This one moves the player in the 64-bit build.
 
 These four change the plain 64-bit build (the camera during conversations, the walk-up point, the slide), so the
@@ -95,7 +97,7 @@ their state in the conversation records and the controller, which the checker ca
 - `camera_blend` 0x4d9ad0 (pure: three poses and t; writes `*out`) and `camera_compute_shot` 0x4d8f50 (reads the two
   characters, `camera_view_pos` and the camera timer, writes the controller 0x25464b0, 0x27c bytes), on
   `testsaves/playthrough/pt-03-lenele-arrival.sav` with `talkto Apothecary` (the scenario's first conversation; the
-  camera moves in at about frame 430-800). These test the VC6 code only: D27530-D27531 are 64-bit only.
+  camera moves in at about frame 430-800). These test the VC6 code only: D27216-D27217 are 64-bit only.
   `camera_compute_shot` reads side.y uninitialised: on the original both copies read the same stack garbage only if
   the checker's frames line up, so a difference in `shot` alone may be that.
 - `restore_state` 0x4d84d0 (reads the savegame, writes the speakers' and topics' flags in the pool at
@@ -222,4 +224,4 @@ All Observed 2026-12-15 on this branch:
   during conversations if the plain build's `side.y` garbage is not 0 (see above); the `--rust` and `--rust-check`
   builds should be identical to each other.
 - Step 4: the dual-call request above.
-- At the merge: renumber D27530-D27533 into DECISIONS.md (entries to write from the text above).
+- At the merge: renumber D27216-D27219 into DECISIONS.md (entries to write from the text above).

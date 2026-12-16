@@ -5,12 +5,12 @@
 //!
 //! Each `rs_fx_<name>` export behaves as the C++ function `<name>` of the 64-bit player build (clang x64,
 //! `-ffp-eval-method=double -O2`, FIXED_BUILD and EXPERIMENTAL_BUILD), as read in the clang x64 assembly of the unit
-//! (2026-12-15), with the round's 64-bit fixes D27540-D27547 (the unit's pre-port check) and round 4's D27205:
+//! (2026-12-15), with the round's 64-bit fixes D27220-D27227 (the unit's pre-port check) and round 4's D27205:
 //! - a float expression of more than one operation is evaluated in double and rounded at the store, the argument,
 //!   the cast or the return; a single float operation is written in f32; `(int)` of a double is cvttsd2si (`cvtt`);
 //! - the vector3 operators round each component; `cross` computes each component in double (so a component that is
 //!   `a*0 - b*0` keeps the sign of zero clang gives it);
-//! - float constants are f32 values widened to f64 (D27545 / D27546: the 1/4800 and 1/15 of the binary).
+//! - float constants are f32 values widened to f64 (D27225 / D27226: the 1/4800 and 1/15 of the binary).
 //! Left in C++: the effect_object constructor, destructor and virtual deinit (called through a shim), the static
 //! initialisers of fx_active_list and fx_pool, and the two empty hooks fx_link_hook / fx_summon_hook (folded into the
 //! shared empty function in the binary; called through shims).
@@ -37,7 +37,7 @@ pub mod maths {
         x as f64
     }
 
-    /// shadow_create_blob_bitmap's pixel of ramp i at (dx, y) (D27540: scale, root and v in double).
+    /// shadow_create_blob_bitmap's pixel of ramp i at (dx, y) (D27220: scale, root and v in double).
     pub fn blob_pixel(i: u32, dx: i32, y: i32) -> u8 {
         let scale = 32.0 / ((32u32.wrapping_sub(i)) as f64);
         let mut v = 32.0 - sqrt_f64((dx.wrapping_mul(dx).wrapping_add(y.wrapping_mul(y))) as f64);
@@ -57,19 +57,19 @@ pub mod maths {
         cvtt(255.0 - w(progress) * 235.0) as u8
     }
 
-    /// fx_is_finished's progress `1 - left / (frames * (1/15 as a float))` (D27546), rounded at the store.
+    /// fx_is_finished's progress `1 - left / (frames * (1/15 as a float))` (D27226), rounded at the store.
     pub fn progress(left: f32, frames: i16) -> f32 {
         let k: f32 = 1.0f32 / 15.0f32;
         (1.0 - w(left) / (frames as f64 * w(k))) as f32
     }
 
-    /// fx_frame kind 11: the radius step; returns (stored radius, done) (D27544: the compare on the double).
+    /// fx_frame kind 11: the radius step; returns (stored radius, done) (D27224: the compare on the double).
     pub fn area_radius(radius: f32, frametime: f32) -> (f32, bool) {
         let r = w(radius) + w(frametime) * w(4.72f32);
         (r as f32, r >= w(5.003f32))
     }
 
-    /// fx_frame kind 16: an emitter's run time in ms (D27545: unrounded, the float constant 1/4800).
+    /// fx_frame kind 16: an emitter's run time in ms (D27225: unrounded, the float constant 1/4800).
     pub fn emitter_ms(rate: f32, frames: i32) -> i32 {
         let k: f32 = 1.0f32 / 4800.0f32;
         cvtt((w(rate) + 1.0) * frames as f64 * w(k) * 1000.0)
@@ -85,12 +85,12 @@ pub mod maths {
         cvtt(((w(dist) * w(0.75)) * 1000.0) * w(0.05f32))
     }
 
-    /// A component times the unrounded frametime * k, rounded once (D27541 / D27542).
+    /// A component times the unrounded frametime * k, rounded once (D27221 / D27222).
     pub fn scale_step(c: f32, frametime: f32, k: f32) -> f32 {
         (w(c) * (w(frametime) * w(k))) as f32
     }
 
-    /// vector3::len_sq as the binary leaves it, unrounded (D27547): x*x + y*y + z*z in that order.
+    /// vector3::len_sq as the binary leaves it, unrounded (D27227): x*x + y*y + z*z in that order.
     pub fn len_sq_unrounded(x: f32, y: f32, z: f32) -> f64 {
         w(x) * w(x) + w(y) * w(y) + w(z) * w(z)
     }
@@ -111,11 +111,11 @@ mod tests {
 
     #[test]
     fn float_constants_are_floats() {
-        // D27546: 1/15 as a float, not as a double
+        // D27226: 1/15 as a float, not as a double
         let k = 1.0f32 / 15.0f32;
         assert_eq!(k.to_bits(), 0x3d88_8889);
         assert_eq!(progress(0.0, 30), 1.0);
-        // D27545: 1/4800 as a float (0x395a740e, the binary's 0x581ab4)
+        // D27225: 1/4800 as a float (0x395a740e, the binary's 0x581ab4)
         assert_eq!((1.0f32 / 4800.0f32).to_bits(), 0x395a_740e);
         assert_eq!(emitter_ms(0.0, 4800), 1000);
     }
@@ -728,7 +728,7 @@ mod game {
         rs_fx_cb_obj_from_handle(h)
     }
 
-    /// 0x489f10 shadow_create_blob_bitmap (D27540).
+    /// 0x489f10 shadow_create_blob_bitmap (D27220).
     #[no_mangle]
     pub unsafe extern "C" fn rs_fx_shadow_create_blob_bitmap() -> c_int {
         count(C_SHADOW_CREATE_BLOB_BITMAP);
@@ -1398,7 +1398,7 @@ mod game {
         true
     }
 
-    /// 0x48b7a0 fx_update_missile (D27541, D27547).
+    /// 0x48b7a0 fx_update_missile (D27221, D27227).
     #[no_mangle]
     pub unsafe extern "C" fn rs_fx_fx_update_missile(fx: Fx, frametime: f32) -> bool {
         count(C_FX_UPDATE_MISSILE);
@@ -1461,7 +1461,7 @@ mod game {
         false
     }
 
-    /// 0x48bac0 fx_missile_hit (with the inline spell part; D27542).
+    /// 0x48bac0 fx_missile_hit (with the inline spell part; D27222).
     #[no_mangle]
     pub unsafe extern "C" fn rs_fx_fx_missile_hit(fx: Fx, frametime: f32) -> bool {
         count(C_FX_MISSILE_HIT);
@@ -2134,7 +2134,7 @@ mod game {
         }
     }
 
-    /// 0x48d000 fx_is_finished (D27546).
+    /// 0x48d000 fx_is_finished (D27226).
     #[no_mangle]
     pub unsafe extern "C" fn rs_fx_fx_is_finished(h: c_int, progress: *mut f32) -> bool {
         count(C_FX_IS_FINISHED);
@@ -2263,7 +2263,7 @@ mod game {
         }
     }
 
-    /// 0x48d2b0 fx_find_spawn_point (D27543: the forward offset in double).
+    /// 0x48d2b0 fx_find_spawn_point (D27223: the forward offset in double).
     #[no_mangle]
     pub unsafe extern "C" fn rs_fx_fx_find_spawn_point(out: *mut M3, c: Ch, distance: f32) {
         count(C_FX_FIND_SPAWN_POINT);

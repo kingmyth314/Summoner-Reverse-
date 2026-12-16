@@ -119,21 +119,24 @@ void vk_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_light_
                             continue;
                         float wt = (float)((ubyte *)sm->block5)[j * 8 + k];
                         matrix43 *m = &skin[((ubyte *)sm->block5)[j * 8 + k + 4]];
-                        bone_pos.x = verts[j].x * m->m[0][0] + verts[j].y * m->m[1][0]
-                                     + verts[j].z * m->m[2][0] + m->m[3][0];
-                        bone_pos.y = verts[j].x * m->m[0][1] + verts[j].y * m->m[1][1]
-                                     + verts[j].z * m->m[2][1] + m->m[3][1];
-                        bone_pos.z = verts[j].x * m->m[0][2] + verts[j].y * m->m[1][2]
-                                     + verts[j].z * m->m[2][2] + m->m[3][2];
+                        // D27228 (round 5 merge, 2026-12-15): the sums in the binary's order and y unrounded into
+                        // the weighted sum, as gr_opengl_render_character_mesh (vsdk/unnamed_ca_mesh_0x50af80.cpp).
+                        double pos_y = verts[j].z * m->m[2][1] + verts[j].y * m->m[1][1] + verts[j].x * m->m[0][1]
+                                       + m->m[3][1];
+                        bone_pos.y = pos_y;
+                        bone_pos.z = verts[j].z * m->m[2][2] + verts[j].y * m->m[1][2] + verts[j].x * m->m[0][2]
+                                     + m->m[3][2];
+                        bone_pos.x = verts[j].z * m->m[2][0] + verts[j].y * m->m[1][0] + verts[j].x * m->m[0][0]
+                                     + m->m[3][0];
                         // The normal takes the bone's translation too, as in all three back ends.
-                        bone_nrm.x = normals[j].x * m->m[0][0] + normals[j].y * m->m[1][0]
-                                     + normals[j].z * m->m[2][0] + m->m[3][0];
-                        bone_nrm.y = normals[j].x * m->m[0][1] + normals[j].y * m->m[1][1]
-                                     + normals[j].z * m->m[2][1] + m->m[3][1];
-                        bone_nrm.z = normals[j].x * m->m[0][2] + normals[j].y * m->m[1][2]
-                                     + normals[j].z * m->m[2][2] + m->m[3][2];
+                        bone_nrm.y = normals[j].x * m->m[0][1] + normals[j].z * m->m[2][1]
+                                     + normals[j].y * m->m[1][1] + m->m[3][1];
+                        bone_nrm.z = normals[j].x * m->m[0][2] + normals[j].z * m->m[2][2]
+                                     + normals[j].y * m->m[1][2] + m->m[3][2];
+                        bone_nrm.x = normals[j].z * m->m[2][0] + normals[j].y * m->m[1][0]
+                                     + normals[j].x * m->m[0][0] + m->m[3][0];
                         ca_skin_positions[j].x += bone_pos.x * wt;
-                        ca_skin_positions[j].y += bone_pos.y * wt;
+                        ca_skin_positions[j].y += pos_y * wt;
                         ca_skin_positions[j].z += bone_pos.z * wt;
                         ca_skin_normals[j].x += bone_nrm.x * wt;
                         ca_skin_normals[j].y += bone_nrm.y * wt;
@@ -170,9 +173,11 @@ void vk_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_light_
                                          + gr_view_matrix.rvec.z * z
                                          + gr_view_matrix.rvec.x * ca_skin_positions[j].x;
                 ca_skin_positions[j].y = vy;
-                ca_skin_positions[j].z = 1.0f / vz;
-                ca_skin_positions[j].x = (ca_skin_positions[j].z * ca_skin_positions[j].x + 1.0f)
-                                         * gr_projection_xmul + gr_screen.offset_x;
+                // D27228: 1 / z unrounded for the screen x, as the OpenGL back end.
+                double rz = 1.0f / vz;
+                ca_skin_positions[j].z = rz;
+                ca_skin_positions[j].x = (rz * ca_skin_positions[j].x + 1.0f) * gr_projection_xmul
+                                         + gr_screen.offset_x;
                 ca_skin_positions[j].y = (1.0f - ca_skin_positions[j].y * ca_skin_positions[j].z)
                                          * gr_projection_ymul + gr_screen.offset_y;
                 if (ca_skin_positions[j].z < 0.0f) {   // behind the viewer: its triangles are not drawn

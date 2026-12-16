@@ -333,7 +333,7 @@ void conversation_controller::camera_capture()
 // char_info flags 0x1000 / 0x2000 / 0x4000 select wider shots for big creatures.
 // Game bug kept: side.y is never set (the binary writes only +0x54 and +0x5c of the vector), so its
 // normalisation reads stack garbage.
-// D27531 (round 5, conversation, to renumber at merge; 64-bit build only): in the 0x1000 and the default branch the
+// D27217 (round 5, conversation, first numbered D27531; 64-bit build only): in the 0x1000 and the default branch the
 // binary rounds the speaker's height times 0.75 to float (fstp at 0x4d90d5 and 0x4d97a6: the call that follows spills
 // it) before adding the player's quarter height and look.y; the 64-bit build kept the product in double.
 void conversation_controller::camera_compute_shot()
@@ -361,7 +361,7 @@ void conversation_controller::camera_compute_shot()
     if (f & 0x1000) {
         look = player_centre * 0.25f + speaker_centre * 0.75f;
 #ifdef MODERN_BUILD
-        look.y += (float)(speaker->size_height() * 0.75f) + cur_character->size_height() * 0.25f;   // D27531
+        look.y += (float)(speaker->size_height() * 0.75f) + cur_character->size_height() * 0.25f;   // D27217
 #else
         look.y += speaker->size_height() * 0.75f + cur_character->size_height() * 0.25f;
 #endif
@@ -386,7 +386,7 @@ void conversation_controller::camera_compute_shot()
     } else {
         look = player_centre * 0.25f + speaker_centre * 0.75f;
 #ifdef MODERN_BUILD
-        look.y += (float)(speaker->size_height() * 0.75f) + cur_character->size_height() * 0.25f;   // D27531
+        look.y += (float)(speaker->size_height() * 0.75f) + cur_character->size_height() * 0.25f;   // D27217
 #else
         look.y += speaker->size_height() * 0.75f + cur_character->size_height() * 0.25f;
 #endif
@@ -491,7 +491,7 @@ void conversation_controller::camera_blend(dialog_camera_pose *out, dialog_camer
     }
 
 #ifdef MODERN_BUILD
-    // D27530 (round 5, conversation, to renumber at merge; 64-bit build only): the binary multiplies axis_b by the
+    // D27216 (round 5, conversation, first numbered D27530; 64-bit build only): the binary multiplies axis_b by the
     // unrounded 1 - t (0x4d9c29..0x4d9c4f: fsub, then fst and the three products from the register) and adds z's two
     // products unrounded (0x4d9c7c); the angle takes the rounded 1 - t (fst at 0x4d9c37, read at 0x4d9ca4). The vector3
     // operators of the 64-bit build rounded 1 - t (the float parameter) and every product, and the angle's product
@@ -641,7 +641,7 @@ int conversation_controller::frame()
         dir = cur_character->pos + cur_character->centre_offset - target;
         dir.normalize_safe();
 #ifdef MODERN_BUILD
-        // D27532 (round 5, conversation, to renumber at merge; 64-bit build only): the binary keeps the radius sum on
+        // D27218 (round 5, conversation, first numbered D27532; 64-bit build only): the binary keeps the radius sum on
         // the x87 stack (0x4da646 fadd, 0x4da64c fadd 0.2, no store) for the three products, rounds the x and y
         // products (fstp 0x4da658, 0x4da662) and adds the z product to target.z unrounded (0x4da666 fmul, 0x4da68e
         // fadd). The 64-bit build rounded the radius (a float local) and every product.
@@ -716,7 +716,7 @@ int conversation_controller::frame()
                 mx = d.x;
             } else {
 #ifdef MODERN_BUILD
-                // D27533 (round 5, conversation, to renumber at merge; 64-bit build only): the quotient stays on the
+                // D27219 (round 5, conversation, first numbered D27533; 64-bit build only): the quotient stays on the
                 // x87 stack for both products (0x4da2bd..0x4da2d1, as D26600 says); vector2's float * vector2 of the
                 // 64-bit build rounded it to float (the parameter).
                 double q = reported_frametime / len;

@@ -10,7 +10,7 @@
 //!   initialisers, constructors and destructors stay C++.
 //!
 //! The arithmetic follows the 64-bit build (`-ffp-eval-method=double`: every expression in f64, rounded to f32 at
-//! stores, arguments and returns), with the round-5 fixes D27530-D27532 (the values the binary keeps on the x87 stack:
+//! stores, arguments and returns), with the round-5 fixes D27213-D27215 (the values the binary keeps on the x87 stack:
 //! the sort's other-point differences, float_lerp_range's unrounded result and the d < 0 test of the initial edge
 //! lists, the BSP side value). See `maths`.
 //!
@@ -33,14 +33,14 @@
 
 #![allow(non_upper_case_globals, non_camel_case_types, non_snake_case, clippy::missing_safety_doc)]
 
-/// The float arithmetic of the visibility unit, as the 64-bit build (with D27530-D27532) evaluates it.
+/// The float arithmetic of the visibility unit, as the 64-bit build (with D27213-D27215) evaluates it.
 pub mod maths {
-    /// float_lerp_range's expression in double, without its return's rounding (D27531).
+    /// float_lerp_range's expression in double, without its return's rounding (D27214).
     #[inline(always)]
     pub fn lerp_range_wide(x: f32, x0: f32, y0: f32, x1: f32, y1: f32) -> f64 {
         (y1 as f64 - y0 as f64) / (x1 as f64 - x0 as f64) * (x as f64 - x0 as f64) + y0 as f64
     }
-    /// The BSP split by a line (pathvis_bsp_contains, type 2): the side of p against the edge a-b, unrounded (D27532).
+    /// The BSP split by a line (pathvis_bsp_contains, type 2): the side of p against the edge a-b, unrounded (D27215).
     #[inline(always)]
     pub fn bsp_side(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f64 {
         let nx = by as f64 - ay as f64;
@@ -53,7 +53,7 @@ pub mod maths {
         ((b as f64 + a as f64) * 0.5) as f32
     }
     /// sort_points_clockwise's tie break: the new point (dx, dy: stored floats) nearer than the listed one, whose
-    /// differences stay unrounded (D27530).
+    /// differences stay unrounded (D27213).
     #[inline(always)]
     pub fn nearer(dx: f32, dy: f32, px: f32, py: f32, ptx: f32, pty: f32) -> bool {
         let pdx = px as f64 - ptx as f64;

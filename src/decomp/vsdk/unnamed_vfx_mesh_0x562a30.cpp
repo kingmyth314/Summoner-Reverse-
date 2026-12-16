@@ -315,7 +315,7 @@ void fx_rec98::render_mesh(vfx_node_desc *desc, float t)
         vn[1] = &desc->vnormals[face->vn[1]];
         vn[2] = &desc->vnormals[face->vn[2]];
 
-        // D27213 (round 5, vfx, to renumber at merge): the key is passed as the float it is (the binary pushes
+        // D27229 (round 5, vfx, first numbered D27213): the key is passed as the float it is (the binary pushes
         // its dword, 0x563481); `*(int *)&sort->key` converted its bits to a float.
         gr_poly_begin(level, sort->key, 0, 0, 0);
         gr_poly_vertex(g0);

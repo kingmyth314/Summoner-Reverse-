@@ -1,5 +1,7 @@
 # visibility_states: round 5 notes (2026-12-15)
 
+*Renumbered at the merge (2026-12-15): D27530-D27532 are now D27213-D27215, in DECISIONS.md; this page uses the new numbers ("to renumber at merge" below is the text as written).*
+
 Module `visibility_states`, two units:
 - `src/decomp/game/pathfinding_visibility.cpp` (Sum.exe 0x4b77f0-0x4b87bd): the point visibility of the pathfinding
   graphs, a rotational sweep (the graph points sorted by direction round the query point, the cell edges below it as
@@ -61,19 +63,19 @@ float. All three are 64-bit-only errors; the VC6 code is right in each, and its 
 
 **Fixed first, own commit 7cf3a0e** (`MODERN_BUILD` only; D numbers of round 5, visibility_states, to renumber at
 merge; DECISIONS.md is not this porter's file, so the entries are here and in the code comments):
-- **D27530**, `sort_points_clockwise`, the tie break of two points in one direction: `dx`/`dy` of the new point are
+- **D27213**, `sort_points_clockwise`, the tie break of two points in one direction: `dx`/`dy` of the new point are
   stored (`fstp` at 0x4b78c3 / 0x4b78cd), but the listed point's differences stay on the stack
   (0x4b79b7..0x4b79dd). Under `MODERN_BUILD` `pdx`, `pdy` are doubles. The difference of two floats of different
   magnitude often needs more than 24 bits, so the old rounding changed the comparison's operands in their last bits
   (Inferred); it decides the order of points on one ray.
-- **D27531**, `make_initial_edge_tree`: `float_lerp_range` (0x4a4f00) returns its x87 result without rounding (no
+- **D27214**, `make_initial_edge_tree`: `float_lerp_range` (0x4a4f00) returns its x87 result without rounding (no
   `fstp` before the `ret`), and the caller subtracts `pt->y` from it, stores the float `d` (`fst` at 0x4b7c33) and tests
   the unrounded value (`fcomp` at 0x4b7c37). The 64-bit `float_lerp_range` rounds its return (its own unit, pfgeom,
   already ported, keeps that: it is the C++ function's signature). Under `MODERN_BUILD` the unit computes the
   expression in double itself (`pathvis_lerp_range_wide`, static inline, the same expression), stores `(float)` of the
   difference and tests the double. Effect: `d`, the stored `dist` and the `dx`/`dy` of the initial edges could be one
   unit in the last place off, through double rounding (Inferred).
-- **D27532**, `pathvis_bsp_contains`: case 2 keeps the split line's normal and the side value on the stack
+- **D27215**, `pathvis_bsp_contains`: case 2 keeps the split line's normal and the side value on the stack
   (0x4b870e..0x4b872a, then `fcom` against the float constants); the 64-bit build rounded the normal (the `vector2`
   constructor's float parameters) and compared the side as a float (clang folds that into a double compare against
   9.9999993835808723e-5, Observed in its assembly). Case 1 compares the unrounded `pt->x - p->x`
@@ -81,8 +83,8 @@ merge; DECISIONS.md is not this porter's file, so the entries are here and in th
   could take the other side or the both-sides path (Inferred).
 
 Checks of the fix: the strict sweep of both units stays 0 lost (20 matched, Observed, twice: after the fix and after
-the windows). The difftest's three float controls (each undoes one fix in a copy of the unit) are caught: D27530 825
-differences in 8,000 calls of the sort, D27531 3,177 of 8,000, D27532 1 of 8,000 direct calls (14 in all, through the
+the windows). The difftest's three float controls (each undoes one fix in a copy of the unit) are caught: D27213 825
+differences in 8,000 calls of the sort, D27214 3,177 of 8,000, D27215 1 of 8,000 direct calls (14 in all, through the
 visibility check and the sweep) (Observed, 200,000 cases each). Whether the game sees them is Unknown: the unit runs
 only with `precalc_vis_method`.
 
@@ -112,7 +114,7 @@ on `testsaves/01-barbarian-fighter.sav`, each in its own run:
   timing report) and the four read_tsc totals (0x247ec88, 0x247ecf4, 0x247fca0, 0x247fcb8: rdtsc is not on the
   virtual clock).
 - `pathvis_add_edge_node` 0x4b7d30 (kind `i`).
-These test the VC6 code only; D27530-D27532 are 64-bit-only and are not seen by them.
+These test the VC6 code only; D27213-D27215 are 64-bit-only and are not seen by them.
 Struck: `state_title_enter` 0x431e20 (the other non-matching function): it resets the objects, the party inventory and
 the items and starts music, which allocate and free heap memory, and the checker must not be given such functions
 (docs/tools.md). Its reading above found no difference.
@@ -178,8 +180,8 @@ once per side, and each of those is one outermost comparison here (the depth gua
   glue's shim stores are the renamed copies: the test maps them back before comparing. And `file_find_files`' nodes
   come from the heap, so the entry texts pointing into them differed between the sides: the test's `operator new` is a
   bump arena that restarts per side.
-- The float controls: undoing D27531's compare alone (`d < 0.0f` for `dw < 0.0`) cannot be seen (the sign survives the
-  rounding); the control that undoes the unrounded lerp is the one that shows. D27532's rounded normal shows only with
+- The float controls: undoing D27214's compare alone (`d < 0.0f` for `dw < 0.0`) cannot be seen (the sign survives the
+  rounding); the control that undoes the unrounded lerp is the one that shows. D27215's rounded normal shows only with
   points near a split line: the difftest puts half its BSP queries within 1e-6 to 1.1e-4 of the node's split.
 
 ## Check results
@@ -203,4 +205,4 @@ once per side, and each of those is one outermost comparison here (the depth gua
 - In `--rust-check` runs: the `rust visibility_states:` lines (12 compared functions; with the sweep off only
   `state_boot_leave` is compared) and the event counters (expected 0).
 - The dual calls above (step 4).
-- At the merge: renumber D27530-D27532 and add them to DECISIONS.md (text in "Pre-port check").
+- At the merge: renumber D27213-D27215 and add them to DECISIONS.md (text in "Pre-port check").

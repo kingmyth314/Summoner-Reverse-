@@ -15830,3 +15830,53 @@ field. Under `MODERN_BUILD` it uses `SPELL_HIT_PARAMS` (after `power`); the VC6 
 direct hit of a prepared cast (combat skills' self-casts, triggered abilities, multiplayer packets) was applied with
 wrong fields in the 64-bit game (Inferred; the round-3 scenarios never call the function). The same error in
 FX_FILL_HIT is D27205.
+
+**D27213-D27215 (2026-12-15, game/pathfinding_visibility.cpp; 64-bit build only, `MODERN_BUILD`). Round 5,
+visibility_states porter, first numbered D27530-D27532.** Three values the binary keeps on the x87 stack that the
+64-bit build rounded to float: D27213 `sort_points_clockwise`'s tie-break differences `pdx`/`pdy` (0x4b79b7..0x4b79dd);
+D27214 `make_initial_edge_tree`, the unrounded return of `float_lerp_range` minus `pt->y` and the `d < 0` test on the
+unrounded value (0x4b7c33, 0x4b7c37; the unit computes it in a static inline `pathvis_lerp_range_wide`); D27215
+`pathvis_bsp_contains`, the split normal, the side value and case 1's difference (0x4b870e..0x4b8774). Under
+`MODERN_BUILD` these are doubles. The code runs only with `Precalc_vis_method` on (off in the shipped game). VC6 code
+unchanged (strict sweep of the unit 0 lost). Details: src/rust/notes/visibility_states.md.
+
+**D27216-D27219 (2026-12-15, game/conversationctl.cpp; 64-bit build only, `MODERN_BUILD`). Round 5, conversation
+porter, first numbered D27530-D27533.** D27216 `camera_blend`: `axis_b` times the unrounded `1 - t` and z's two
+products added unrounded (0x4d9c29-0x4d9c7c); D27217 `camera_compute_shot`: the speaker's height times 0.75 rounded to
+float (0x4d90d5, 0x4d97a6); D27218 `frame`, the walk-up point: the radius sum kept on the stack (0x4da646..0x4da68e);
+D27219 `frame`, the slide: the quotient unrounded for both products (0x4da2bd-0x4da2d1). These change the plain 64-bit
+build in conversations (the camera, the walk-up point; D27219 moves the player). VC6 code unchanged. Details:
+src/rust/notes/conversation.md.
+
+**D27220-D27227 (2026-12-15, game/unnamed_fx_0x489c40.cpp; 64-bit build only, `MODERN_BUILD`). Round 5, fx porter,
+first numbered D27540-D27547.** Values the binary keeps on the x87 stack, and float constants the 64-bit build folded
+in double: D27220 `shadow_create_blob_bitmap`'s pixel maths (the blob bitmaps are never drawn); D27221
+`fx_update_missile`, `frametime * 20` unrounded (0x48b865-0x48b8a5); D27222 `fx_missile_hit`, the weapon trail step
+(0x48bcdf-0x48bd27); D27223 `fx_find_spawn_point`, `distance * fvec.x` (0x48d2c9); D27224 `fx_frame` kind 11, the spell
+area's radius compare on the unrounded sum (0x48a8ed-0x48a906); D27225 `fx_frame` kind 16, the emitter run time with
+the float constant 1/4800 (0x581ab4) and the inline's result unrounded; D27226 `fx_is_finished`, the float 1/15
+(0x581a08); D27227 `fx_update_missile`'s trail test on `len_sq`'s unrounded sum (0x4d9a80). These change the plain
+64-bit build. VC6 code unchanged (strict sweep 52 matched, 0 lost). Details: src/rust/notes/fx.md.
+
+**D27228 (2026-12-15, vsdk/unnamed_ca_mesh_0x50af80.cpp and modern/vk_scene_mesh.cpp; clang builds only,
+`MODERN_BUILD`). Round 5, ca_mesh porter, first numbered D27580.** The character mesh renderer: the binary keeps the
+morph frame and blend factors (0x50b21c, 0x50b300), each bone's skinned y, 1 / z for the screen x and Glide's vfx
+alpha on the x87 stack, and sums the bone transforms (and the Glide and Direct3D view rotations) in an order VC6's
+reassociation (D504) hid; clang follows the source order. Under `MODERN_BUILD` `ca_x87` is a double and those sums are
+written in the binary's order. The merge applied the OpenGL back end's forms to the Vulkan copy
+(`modern/vk_scene_mesh.cpp`), so OpenGL and Vulkan stay alike. Effect: the last bits of drawn vertices (Inferred: the
+buffers feed only drawing). VC6 code unchanged (strict sweep 9 matched, 0 lost). Details: src/rust/notes/ca_mesh.md.
+
+**D27229 (2026-12-15, vsdk/unnamed_vfx_mesh_0x562a30.cpp; every build, a decompilation error). Round 5, vfx porter,
+first numbered D27213.** `render_mesh` (0x562f60) passed `*(int *)&sort->key` to `gr_poly_begin`: the key's bits
+converted to a float (an extra `fild`). The binary pushes the key's dword, the float itself (0x563481). `gr_poly_begin`
+stores that z for buffered level meshes, and `gr_poly_buffer_flush` sorts by it, so buffered level-mesh faces sorted
+wrongly in every rebuilt build (Inferred from the code, not seen in the game). The function did not byte-match before
+the fix either; strict sweep of the three vfx units 0 lost. Details: src/rust/notes/vfx.md.
+
+**D27230 (2026-12-15, include/vsdk/geom/vfx.h; 64-bit build only, `MODERN_BUILD`). Round 5 merge, found by the
+effect_mem porter.** `vfx_emitter_desc::get_length_seconds` (0x51e020) multiplies by `1.0f / 4800.0f`, which clang
+folds in double under `-ffp-eval-method=double`; the binary multiplies by the float constant. 29% of 182,912 sampled
+inputs gave a result one ulp off (Observed, src/rust/notes/effect_mem.md). Under `MODERN_BUILD` the constant is cast to
+float; effect_mem's Rust copy (`length_seconds`) changed with it. The same error as D27225, which the fx unit expands
+inline.

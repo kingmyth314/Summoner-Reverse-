@@ -1,5 +1,7 @@
 # fx (Rust port round 5, 2026-12-15)
 
+*Renumbered at the merge (2026-12-15): D27540-D27547 are now D27220-D27227, in DECISIONS.md; this page uses the new numbers ("to renumber at merge" below is the text as written).*
+
 Unit: `src/decomp/game/unnamed_fx_0x489c40.cpp` (Sum.exe 0x489c40-0x48d7bf): the game's effect objects (the pool of 48,
 the active list, the 20 character links, the per-frame update `fx_frame` with its 17 kinds, the missiles, every fx_*
 creator, the status holders and stone effects, the cutscene pause) and the blob shadow bitmaps. 1,537 code lines
@@ -16,7 +18,7 @@ Files: `src/rust/pathfinding/src/fx.rs` (2,176 code lines), `src/decomp/modern/r
 | Step | Time |
 |---|---|
 | Start (step 0: 3dfb832 is an ancestor; Sum.exe and hybrid-addrs.txt copied) | 21:25 |
-| Pre-port check done, the C++ fix commits (1ca2650 D27540-D27546, 4234c75 D27547) | 21:35 / 21:45 |
+| Pre-port check done, the C++ fix commits (1ca2650 D27220-D27226, 4234c75 D27227) | 21:35 / 21:45 |
 | First build of the Rust (`cargo check`, the crate with fx.rs) | 21:54 |
 | Difftest built, 0 differences (100,000 cases seed 1, 300,000 seed 7) | 22:13 |
 | All checks done (mutants, check-glue, sweep, four builds) | 22:50 |
@@ -36,25 +38,25 @@ Files: `src/rust/pathfinding/src/fx.rs` (2,176 code lines), `src/decomp/modern/r
    -O2`, the player build's flags) against the original, for the D27201 / D27208 kind of error.
    - **The 64-bit build only (`MODERN_BUILD`; the VC6 code was right). Fixed, as two commits before the port; the
      numbers are "round 5, fx, to renumber at merge"; DECISIONS.md is not edited.**
-     - D27540 `shadow_create_blob_bitmap`: the binary keeps the scale `32 / (32 - i)`, the `fsqrt` and `v` on the x87
+     - D27220 `shadow_create_blob_bitmap`: the binary keeps the scale `32 / (32 - i)`, the `fsqrt` and `v` on the x87
        stack until `_ftol` (0x489f5a-0x489fcd); the 64-bit build rounded each to float (clang even used `sqrtps`). A
        model of both forms gives 60 of the 65,536 pixels one step apart (Inferred). Nothing reads the 16 blob
        bitmaps (shadows use Shadow01.tga), so the game does not change.
-     - D27541 `fx_update_missile`: `frametime * 20` (or 12) stays on the stack and each step component is multiplied by
+     - D27221 `fx_update_missile`: `frametime * 20` (or 12) stays on the stack and each step component is multiplied by
        it unrounded (0x48b865-0x48b8a5); the 64-bit build stored `speed` as a float (`cvtsd2ss`, then `mulss`).
-     - D27542 `fx_missile_hit`, the weapon trail: the binary scales by the unrounded `frametime * 20`, stores x and y,
+     - D27222 `fx_missile_hit`, the weapon trail: the binary scales by the unrounded `frametime * 20`, stores x and y,
        and adds z's product to `start.z` without storing it (0x48bcdf-0x48bd27); `operator*=` rounded both.
-     - D27543 `fx_find_spawn_point`: `distance * fvec.x` stays on the stack for the forward and back ends
+     - D27223 `fx_find_spawn_point`: `distance * fvec.x` stays on the stack for the forward and back ends
        (0x48d2c9); fz, rx, rz are stored. The 64-bit build rounded all four.
-     - D27544 `fx_frame` kind 11 (the spell area): `fst` stores the radius and the compare with 5.003 uses the
+     - D27224 `fx_frame` kind 11 (the spell area): `fst` stores the radius and the compare with 5.003 uses the
        unrounded sum (0x48a8ed-0x48a906); the 64-bit build compared the stored float (clang's threshold constant
        `0x4014031250000001` is exactly that).
-     - D27545 `fx_frame` kind 16: the binary expands `vfx_emitter_desc::get_length_seconds` without rounding its
+     - D27225 `fx_frame` kind 16: the binary expands `vfx_emitter_desc::get_length_seconds` without rounding its
        result and multiplies by the float constant 1/4800 (0x581ab4) and then 1000 (0x48b17e-0x48b18f). The 64-bit
        build rounded the inline's return and folded `1.0f / 4800.0f` in double (2.0833333333333335E-4 against the
        binary's 2.0833333837799728E-4).
-     - D27546 `fx_is_finished`: `1.0f / 15.0f` folded in double; the binary multiplies by the float 1/15 (0x581a08).
-     - D27547 `fx_update_missile`, the trail test `distance_squared(&pos, &start) >= 9`: the binary's
+     - D27226 `fx_is_finished`: `1.0f / 15.0f` folded in double; the binary multiplies by the float 1/15 (0x581a08).
+     - D27227 `fx_update_missile`, the trail test `distance_squared(&pos, &start) >= 9`: the binary's
        `distance_squared` returns `vector3::len_sq`'s sum unrounded in st0 (0x4d9a80: x*x + y*y + z*z, no store);
        the 64-bit one rounds at the return. Expanded in the unit (the difference rounded per component, as
        `operator-` 0x45b6b0 stores it; the sum in double).
@@ -102,7 +104,7 @@ Files: `src/rust/pathfinding/src/fx.rs` (2,176 code lines), `src/decomp/modern/r
      readers sign-extend it: `movsxd`). That needs the image below 2 GB (link-build's `--image-base 0x400000`), as
      the PTR32 fields of the vfx records do; the Rust does the same truncation and sign extension.
 4. **Step 4 (dual calls against the original): request to the lead.** The checker runs our VC6 build against Sum.exe,
-   so it can see the three VC6 differences above; D27540-D27547 are 64-bit only and invisible to it. It copies
+   so it can see the three VC6 differences above; D27220-D27227 are 64-bit only and invisible to it. It copies
    `.data` / `.bss` (the effect pool is in `.bss`) but not the heap; whether the vfx instances live in a static pool
    is Unknown, so a difference in an instance's own records would be the copy, not the code. Requested
    (`[Hybrid] Dual=`, kind in brackets):
@@ -239,7 +241,7 @@ ran with the bit set).
 - `node tools/rust-fx-difftest.mjs`, `--check-glue`, `--mutate all`.
 - The scenarios that reach the unit (every spell scene; Pyrul and the Giant Salamanka for the missiles; the cutscene
   ones for the pause; Titus for the rock eruption), plain against `--rust` and `--rust-check`, and
-  `fx-firewall-areas` (queued). **D27540-D27547 change the plain 64-bit build**: compare against a plain build of
+  `fx-firewall-areas` (queued). **D27220-D27227 change the plain 64-bit build**: compare against a plain build of
   this branch, not round 4's traces.
 - The `rust fx:` report lines (`NOT CALLED`, `differs`, and the two event counts at the end of the total line) in
   experimental.log.

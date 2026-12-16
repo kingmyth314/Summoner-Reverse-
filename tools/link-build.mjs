@@ -318,19 +318,40 @@ if (x64) {
     "dxguid", "opengl32", "glu32", "comdlg32", "version", "rasapi32", "wininet", "msacm32", "winmm"].map((l) => `-l${l}`);
   writeFileSync(join(out, "objs-x64.rsp"), objs.map((o) => `"${o.replace(/\\/g, "/")}"`).join("\n") + "\n");
   const r = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-mwindows", "-static", "-o", `${exeName}.exe`,
-    "@objs-x64.rsp", ...mingwLibs, `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
+    "@objs-x64.rsp", ...mingwLibs, `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
     ...(flag("--force") ? ["-Wl,--unresolved-symbols=ignore-all"] : [])],
     { cwd: out, encoding: "latin1", maxBuffer: 1 << 28 });
   text = (r.stdout || "") + (r.stderr || "") + (r.status ? `\n(exit ${r.status})` : "");
   // Not large-address aware (and no high-entropy ASLR): Windows then keeps the exe, its heap, stacks and every later
   // allocation below 2 GB, so the 4-byte PTR32 fields of the relocated file formats (vsdk.h) hold any address the
-  // game makes. lld's MinGW driver has no switch for it, so the PE header's flags are cleared here.
+  // game makes. lld's MinGW driver has no flag of its own for it, but -Xlink passes lld's COFF switches (found by the
+  // round-5 spike, 2026-12-15; this comment said "no switch" before). The PE header's flags are also cleared and then
+  // checked here: on 2026-12-15 the header write failed with EBUSY (the new exe held, probably by a virus scan), the
+  // exe stayed large-address aware, and every --rust exe of that build crashed at the save load (pointers above 4 GB
+  // cut by the PTR32 fields). Now a held file is retried, and an exe whose flags are still set ends the build.
   const exePath = join(out, `${exeName}.exe`);
   if (!r.status && existsSync(exePath)) {
-    const pe = readFileSync(exePath), at = pe.readUInt32LE(0x3c);
-    pe.writeUInt16LE(pe.readUInt16LE(at + 0x16) & ~0x20, at + 0x16);   // IMAGE_FILE_LARGE_ADDRESS_AWARE
-    pe.writeUInt16LE(pe.readUInt16LE(at + 24 + 70) & ~0x20, at + 24 + 70);   // IMAGE_DLLCHARACTERISTICS_HIGH_ENTROPY_VA
-    writeFileSync(exePath, pe);
+    const flagsSet = (pe) => { const at = pe.readUInt32LE(0x3c);
+      return (pe.readUInt16LE(at + 0x16) & 0x20) | (pe.readUInt16LE(at + 24 + 70) & 0x20); };
+    let err = null;
+    for (let i = 0; i < 20; i++) {
+      try {
+        const pe = readFileSync(exePath), at = pe.readUInt32LE(0x3c);
+        if (flagsSet(pe)) {
+          pe.writeUInt16LE(pe.readUInt16LE(at + 0x16) & ~0x20, at + 0x16);   // IMAGE_FILE_LARGE_ADDRESS_AWARE
+          pe.writeUInt16LE(pe.readUInt16LE(at + 24 + 70) & ~0x20, at + 24 + 70);   // IMAGE_DLLCHARACTERISTICS_HIGH_ENTROPY_VA
+          writeFileSync(exePath, pe);
+        }
+        if (!flagsSet(readFileSync(exePath))) { err = null; break; }
+        err = new Error("the flags are still set after the write");
+      } catch (e) { err = e; }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);   // the file may be held for a moment
+    }
+    if (err) {
+      console.error(`link-build: ${exeName}.exe is still large-address aware or high-entropy (${err.message}); ` +
+        "it would crash once the heap goes above 4 GB. Rebuild when the file is free.");
+      process.exit(1);
+    }
   }
 } else if (useClang) {
   // lld in MSVC mode, VC6's libraries; /SAFESEH:NO because VC6's objects carry no SafeSEH tables.

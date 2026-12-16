@@ -1,5 +1,7 @@
 # Module ca_mesh (Rust port round 5, 2026-12-15)
 
+*Renumbered at the merge (2026-12-15): D27580 is now D27228, in DECISIONS.md; this page uses the new numbers ("to renumber at merge" below is the text as written).*
+
 Unit: `src/decomp/vsdk/unnamed_ca_mesh_0x50af80.cpp` (Sum.exe 0x50af80-0x50d9ab, 885 lines at the prep commit, 766 code
 lines). Rust: `src/rust/pathfinding/src/ca_mesh.rs`. Glue: `src/decomp/modern/rust_ca_mesh.cpp`; header:
 `src/decomp/include/engine/rust/ca_mesh_rust.h`. Difftest: `tools/rust-ca_mesh-difftest.mjs` with
@@ -46,13 +48,13 @@ logic agree with the source in all three back ends. The float order did not:
 - **The view rotations** of Glide and Direct3D sum z, x, y (and z, y, x for Glide's forward row) where the source
   has x, y, z; the OpenGL back end's source already has the binary's order.
 
-**C++ fix (D27580, round 5, ca_mesh, to renumber at merge; commit af6b1fb).** Under `MODERN_BUILD` only: the sums in the
+**C++ fix (D27228, round 5, ca_mesh, to renumber at merge; commit af6b1fb).** Under `MODERN_BUILD` only: the sums in the
 binary's order and the stack values as doubles (`typedef double ca_x87`, as D27208 did). VC6 code unchanged: strict sweep
 of the unit 9 matched, 0 lost (Observed, 2026-12-15). Effect: the clang builds' skinned and projected vertices now round as
 the original's (last bits of the screen positions, the colours derived from them, and the back-face test of near-edge
 triangles); nothing in the game state (Inferred: the buffers feed only drawing). **Not reached by the fix:**
 `modern/vk_scene_mesh.cpp`, the Vulkan copy of the OpenGL back end (not this module's file): it keeps the old order,
-so OpenGL and Vulkan now differ in the last bits. Shared change for the lead: apply D27580's OpenGL forms there. **Open
+so OpenGL and Vulkan now differ in the last bits. Shared change for the lead: apply D27228's OpenGL forms there. **Open
 (VC6 build only):** our VC6 build reassociates the OpenGL and Direct3D normal rows and reloads the rounded y, so the
 VC6 (fixed, shipped-reference) build still differs from the binary there; the functions did not byte-match before and do
 not now.
@@ -74,14 +76,14 @@ not now.
 
 **Step 4, dual calls against the original.** Request to the lead: `ca_render_morph_vertices` 0x50b150 writes only
 .bss (`ca_morph_vertices`) and the morph records' cached key (heap, `skeleton_morph::_unk08`), which `dualcall.c` does not
-copy, so a dual call would see the first call's key; it byte-matches anyway, and its x87 semantics are what D27580 moved
+copy, so a dual call would see the first call's key; it byte-matches anyway, and its x87 semantics are what D27228 moved
 the clang build to. Struck for the three back ends: they draw (Glide / Direct3D / OpenGL calls), lock the vertex buffer,
 push and pop the light selection and the instance, so a second call is not side-effect free. Struck for the setters (byte
 matches). No request.
 
 ## Port
 
-As the 64-bit experimental build compiles the unit with D27580 (details in the head comment of ca_mesh.rs). All data
+As the 64-bit experimental build compiles the unit with D27228 (details in the head comment of ca_mesh.rs). All data
 stays C++'s: the Rust reads and writes the unit's buffers and the gr globals through their (unmangled) symbols, and the
 records at the 64-bit offsets asserted in ca_mesh_rust.h and the glue. Calls out through `ca_mesh_cb_*` shims (bm_load,
 the bezier, vector3 rotate / unrotate / normalize, the 3D instance, the lights, the back ends' graphics calls, the
@@ -106,7 +108,7 @@ covers everything it writes (it calls nothing). No ported function draws random 
 
 All 12 compiled functions ported (the nine `vector3` buffer initialisers and `ca_ramp_points`' initialiser are
 compiler-generated and stay C++; nothing else left in C++). Calls: the game agent's preliminary reach.md of
-2026-12-15 22:15 (40 scenarios, coverage build of 3dfb832, before D27580).
+2026-12-15 22:15 (40 scenarios, coverage build of 3dfb832, before D27228).
 
 | Function | Addr | Check mode | Calls (40 scenarios) | Class |
 |---|---|---|---|---|
@@ -150,7 +152,7 @@ zero-length anims), views in front and random, fog, tint, the vfx pass, Direct3D
   `ca_render_morph_vertices` is byte-wise; a morph with two keys at the same time or a zero-length anim gives NaN
   vertices, whose sign could differ the same way (not seen in the difftest's 653 zero-length cases, which compared
   bitwise equal before the change).
-- Mutants: **12 of 12 caught** (300 rounds each), among them D27580's two forms (each bone's y rounded to float in
+- Mutants: **12 of 12 caught** (300 rounds each), among them D27228's two forms (each bone's y rounded to float in
   Glide and OpenGL, the morph blend factor rounded): 110 to 300 of 300 cases differ per mutant.
 
 ## Builds and checks (Observed, 2026-12-15)
@@ -160,7 +162,7 @@ zero-length anims), views in front and random, fog, tint, the vfx pass, Direct3D
 - `--rust-check`, plain x64 (both with the Vulkan SDK) and `--config fixed` (VC6): unresolved 0, multiply defined 0 each;
   `.addr` beside each 64-bit exe.
 - Strict sweep of the unit (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_ca_mesh --check src/decomp/vc6-matches.txt`):
-  9 matched, 0 lost (after D27580, and again at 22:37 with the rename windows).
+  9 matched, 0 lost (after D27228, and again at 22:37 with the rename windows).
 
 ## What the lead must run
 
@@ -172,16 +174,16 @@ zero-length anims), views in front and random, fog, tint, the vfx pass, Direct3D
    morph length 0).
 2. `tools/repro/ca_mesh-captures.txt` plain, `--rust` and `--rust-check`, and compare the five captures picture by
    picture (the trace cannot see the drawing).
-3. **Shared changes (not made, files of other owners):** apply D27580's OpenGL forms to `modern/vk_scene_mesh.cpp` (the
-   Vulkan copy of the OpenGL back end), or OpenGL and Vulkan differ in the last bits of the vertices; renumber D27580
+3. **Shared changes (not made, files of other owners):** apply D27228's OpenGL forms to `modern/vk_scene_mesh.cpp` (the
+   Vulkan copy of the OpenGL back end), or OpenGL and Vulkan differ in the last bits of the vertices; renumber D27228
    and add its entry to DECISIONS.md (text: the comment above `typedef ca_x87` in the unit and the pre-port check
    above).
-4. Plain x64 changed with D27580 (rendering only, Inferred): a trace difference against a pre-D27580 plain build is not
+4. Plain x64 changed with D27228 (rendering only, Inferred): a trace difference against a pre-D27228 plain build is not
    expected, a capture difference is (last-bit vertex positions).
 
 ## Times (from `date`, 2026-12-15)
 
-Start 21:25:52. Pre-port check done and D27580 committed 21:39. First build of the Rust (cargo, the crate) 21:48.
+Start 21:25:52. Pre-port check done and D27228 committed 21:39. First build of the Rust (cargo, the crate) 21:48.
 Difftest 0 differences 22:10, mutants 12 of 12 22:13. The four link builds 22:16-22:34, the last sweep 22:37. End 22:40.
 Code lines: C++ unit 766 (prep commit), Rust 1,169 non-comment lines (the mirrors and the three back ends written out),
 glue 337.

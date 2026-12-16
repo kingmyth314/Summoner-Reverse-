@@ -1,5 +1,7 @@
 # vfx: round 5 notes (2026-12-15)
 
+*Renumbered at the merge (2026-12-15): D27213 is now D27229, in DECISIONS.md; this page uses the new numbers ("to renumber at merge" below is the text as written).*
+
 Module `vfx` (slot `RUST_VFX`): the particle systems, three vsdk\geom objects of Sum.exe:
 `src/decomp/vsdk/unnamed_vfx_0x536950.cpp` (the vfx object: instances, tags, the effect camera, the render state;
 0x536950-0x538647), `src/decomp/vsdk/unnamed_vfx_emitter_0x55ff00.cpp` (the particle emitters; 0x55ff00-0x562a2b) and
@@ -43,7 +45,7 @@ the sequence of x87 instructions and calls of our VC6 listing (`tools/vc6-compar
 (differences are registers, scheduling and stack slots, as their comments say; `fiadd` against `fild` + `faddp` in
 init_particle is the same value). One did not:
 
-- **render_mesh (0x562f60): a confirmed error, fixed (D27213, round 5, vfx, to renumber at merge; commit 6bd57f2).**
+- **render_mesh (0x562f60): a confirmed error, fixed (D27229, round 5, vfx, to renumber at merge; commit 6bd57f2).**
   The second pass called `gr_poly_begin(level, *(int *)&sort->key, 0, 0, 0)`: the key's bits converted to a float
   (an extra `fild`). The binary pushes the key's dword (0x563481: `mov eax, [edx]; push eax`), i.e. the float itself.
   gr_poly_begin stores z in the poly buffer for buffered (level) meshes, and `gr_poly_buffer_flush` sorts the buffered
@@ -251,13 +253,13 @@ of last_t, the game's usual step.
 - Strict sweep of the three units (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only
   "unnamed_vfx_0x536950|unnamed_vfx_emitter_0x55ff00|unnamed_vfx_mesh_0x562a30" --check src/decomp/vc6-matches.txt`):
   40 match, 0 lost. Once, at 21:30, a `--help` that the sweep does not have ran the whole sweep outside the build lock
-  (5,618 match after the D27213 fix); every other build went through the lock.
+  (5,618 match after the D27229 fix); every other build went through the lock.
 - Difftest: 0 differences (3 x 300 rounds), 45 of 45 mutants caught.
 - The game was not run.
 
 ## For the lead
 
-- The C++ fix D27213 changes every build's render_mesh (the shipped configuration too: its bytes moved closer to the
+- The C++ fix D27229 changes every build's render_mesh (the shipped configuration too: its bytes moved closer to the
   binary's; the function still does not byte-match, as before). Renumber at the merge (DECISIONS.md entry to write).
 - Run the scenarios that reach the units (reach.md: lateboss-titus, late_bosses-titus-console, ikaemos-hover,
   late_bosses-luminar-fight, combat-golems, combat-skills, lateboss-pyrul, ai_combat-summons) plain against `--rust` and

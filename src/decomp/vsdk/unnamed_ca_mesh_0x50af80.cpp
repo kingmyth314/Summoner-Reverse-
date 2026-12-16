@@ -77,7 +77,7 @@ int ca_render_flags;                                  // 0x2682994
 // The eighth argument of lights_shade_vertices is not read (D4006); the renderers push the float 255.0.
 #define CA_SHADE_UNUSED_255 0x437f0000
 
-// D27580 (round 5, ca_mesh, to renumber at merge; clang builds only, MODERN_BUILD). The binary keeps some values
+// D27228 (round 5, ca_mesh, first numbered D27580; clang builds only, MODERN_BUILD). The binary keeps some values
 // on the x87 stack (53 bits in the game) that the source holds in float locals: the morph frame and the blend
 // factors of ca_render_morph_vertices, the skinned y of each bone in the three back ends, 1 / z for the screen x,
 // and Glide's vfx alpha. VC6 compiles the float locals that way (its code is unchanged); a clang build rounded them
@@ -129,7 +129,7 @@ void ca_render_morph_vertices(vim_submesh *sm)
         if (v < 0)
             continue;
         skeleton_morph *m = &s->morphs[i];
-        // D27580: frame, t and u stay on the x87 stack (0x50b21c fild; fidiv; fimul, never stored; 0x50b300
+        // D27228: frame, t and u stay on the x87 stack (0x50b21c fild; fidiv; fimul, never stored; 0x50b300
         // fisubr; fidiv; fsub), and the fild of the tick difference is exact (no float rounding).
         ca_x87 frame = (ca_x87)(ci->times[anim] - s->start) / (s->end - s->start)
                        * s->num_morph_frames;
@@ -276,7 +276,7 @@ void gr_glide_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_
                         float wt = (float)((ubyte *)mesh->submeshes[i].block5)[j * 8 + k];
                         matrix43 *m = &skin[((ubyte *)mesh->submeshes[i].block5)[j * 8 + k + 4]];
 #ifdef MODERN_BUILD
-                        // D27580: the binary's sums (0x50b783-0x50b7cb, 0x50b7f6-0x50b846: z, y, x, then the
+                        // D27228: the binary's sums (0x50b783-0x50b7cb, 0x50b7f6-0x50b846: z, y, x, then the
                         // translation), and y unrounded into the sum (0x50b86f fmul st, st(1)).
                         ca_x87 pos_y = verts[j].z * m->m[2][1] + verts[j].y * m->m[1][1] + verts[j].x * m->m[0][1]
                                        + m->m[3][1];
@@ -341,7 +341,7 @@ void gr_glide_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_
                 ca_skin_positions[j].z -= gr_view_pos.z;
                 float z = ca_skin_positions[j].z;
 #ifdef MODERN_BUILD
-                // D27580: the binary's sums (0x50b9d3-0x50ba47: z, x, y for u; z, y, x for f; z, x, y for r) and
+                // D27228: the binary's sums (0x50b9d3-0x50ba47: z, x, y for u; z, y, x for f; z, x, y for r) and
                 // 1 / z unrounded for the screen x (0x50ba5f fst, then fmul).
                 float vy = gr_view_matrix.uvec.z * z + gr_view_matrix.uvec.x * ca_skin_positions[j].x
                            + gr_view_matrix.uvec.y * ca_skin_positions[j].y;
@@ -444,7 +444,7 @@ void gr_glide_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_
                 float g = (float)light->tint[1];
                 float b = (float)light->tint[2];
 #ifdef MODERN_BUILD
-                // D27580: the float 1/255 (0x57f030, 0x3b808081), the product kept on the x87 stack (0x50bfab).
+                // D27228: the float 1/255 (0x57f030, 0x3b808081), the product kept on the x87 stack (0x50bfab).
                 static const float inv_255 = 1.0f / 255.0f;
                 ca_x87 a = vfx_render_alpha * inv_255;
 #else
@@ -573,7 +573,7 @@ void gr_d3d_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_li
                     float wt = (float)((ubyte *)sm->block5)[j * 8 + k];
                     matrix43 *m = &skin[((ubyte *)sm->block5)[j * 8 + k + 4]];
 #ifdef MODERN_BUILD
-                    // D27580: the binary's sums (0x50c4b7-0x50c4ff: y, x, z for the y and z rows, y, z, x for the x
+                    // D27228: the binary's sums (0x50c4b7-0x50c4ff: y, x, z for the y and z rows, y, z, x for the x
                     // row; 0x50c52b-0x50c57e: x, z, y for the normal's y and z, z, y, x for its x), and y unrounded
                     // into the sum (0x50c5a3 fmul st, st(1)).
                     ca_x87 pos_y = verts[j].y * m->m[1][1] + verts[j].x * m->m[0][1] + verts[j].z * m->m[2][1]
@@ -637,7 +637,7 @@ void gr_d3d_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_li
             ca_skin_positions[j].z -= gr_view_pos.z;
             float z = ca_skin_positions[j].z;
 #ifdef MODERN_BUILD
-            // D27580: the binary's sums (0x50c6ef-0x50c76a: z, x, y for u and r; f as before) and 1 / z unrounded
+            // D27228: the binary's sums (0x50c6ef-0x50c76a: z, x, y for u and r; f as before) and 1 / z unrounded
             // for the screen x (0x50c799 fst, then fmul).
             float vy = gr_view_matrix.uvec.z * z + gr_view_matrix.uvec.x * ca_skin_positions[j].x
                        + gr_view_matrix.uvec.y * ca_skin_positions[j].y;
@@ -832,7 +832,7 @@ void gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr
                         float wt = (float)((ubyte *)sm->block5)[j * 8 + k];
                         matrix43 *m = &skin[((ubyte *)sm->block5)[j * 8 + k + 4]];
 #ifdef MODERN_BUILD
-                        // D27580: the binary's sums (0x50d00e-0x50d056: z, y, x; 0x50d088-0x50d0db: x, z, y for the
+                        // D27228: the binary's sums (0x50d00e-0x50d056: z, y, x; 0x50d088-0x50d0db: x, z, y for the
                         // normal's y and z, z, y, x for its x), and y unrounded into the sum (0x50d0fc).
                         ca_x87 pos_y = verts[j].z * m->m[2][1] + verts[j].y * m->m[1][1] + verts[j].x * m->m[0][1]
                                        + m->m[3][1];
@@ -904,7 +904,7 @@ void gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr
                                          + gr_view_matrix.rvec.x * ca_skin_positions[j].x;
                 ca_skin_positions[j].y = vy;
 #ifdef MODERN_BUILD
-                // D27580: 1 / z unrounded for the screen x (0x50d2c9 fst, then fmul); the sums above are the binary's.
+                // D27228: 1 / z unrounded for the screen x (0x50d2c9 fst, then fmul); the sums above are the binary's.
                 ca_x87 rz = 1.0f / vz;
                 ca_skin_positions[j].z = rz;
                 ca_skin_positions[j].x = (rz * ca_skin_positions[j].x + 1.0f) * gr_projection_xmul

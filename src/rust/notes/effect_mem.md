@@ -1,5 +1,7 @@
 # effect_mem (round 5, 2026-12-15)
 
+*Merge (2026-12-15): the vfx.h constant proposed below is applied as D27230 (MODERN_BUILD only), with the same change in `length_seconds`; see DECISIONS.md.*
+
 The module `effect_mem` of round 5 of the parallel Rust port (`docs/future/rust-port.md`; plan
 `src/rust/notes/round5-plan.md`): `src/decomp/vsdk/effect_mem.cpp` (1,126 lines), the engine's effect memory: the
 effect bases of `effects.arr`, their stream slots in the Effects mempool, the effect names and their node cache, and

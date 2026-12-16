@@ -64,7 +64,7 @@ const MUTANTS = [
   ["loadgame_load_cb", "gr_set_vsync(false);", "gr_set_vsync(true);"],
   ["state_loadgame_frame", "else if (key == KEY_ENTER)", "else if (key == KEY_ESC)"],
   ["state_loadgame_leave", "loadgame_window.dtor();", "loadgame_cancel_button.press();"],
-  // Float controls (not counted as the per-function mutants): each undoes one of the round-5 fixes D27530-D27532 in
+  // Float controls (not counted as the per-function mutants): each undoes one of the round-5 fixes D27213-D27215 in
   // the C++ (the 64-bit build's old rounding), so the test must see the difference the fix makes.
   ["sort_points_clockwise", "double pdx, pdy;", "float pdx, pdy;"],
   ["make_initial_edge_tree", "double dw = pathvis_lerp_range_wide(", "double dw = float_lerp_range("],
