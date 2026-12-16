@@ -646,12 +646,18 @@ flags, level script world), the first frame where the game state differs, the `R
 present, and from the dumps before and after it the characters and objects (by handle), their AI and combat records,
 the script objects (by index), the spells, inventory, story, level and camera lines, and the fields that differ
 ([the widened trace](future/repeatable-runs.md#the-widened-trace-2026-12-13)). Older traces without the new parts
-compare as before. Exit
+compare as before. With `StateTraceScripts` (2026-12-15) it also compares the `w` / `q` / `e` columns (script
+variables, cutscene queue, script triggers and events), the `T` event lines (`identical` then needs them equal too;
+when different, it prints both runs' events at the divergent frame and the first frame where the events differ) and
+the `W Q E Y J Z` dumps, and names the save's flags, ints and floats by their name hashes (`N` lines) against the string
+literals of `src/decomp/game` (`src/rust/notes/scripts-check.md`). Exit
 code 0 identical, 1 different.
 
 The keys (first `[Debug]` section): `FixedSeed=N`, `FixedFrameTime=1/60` (or ms), `FixedFramePace=1`, `StateTrace=1`,
 `StateTraceFile` (default `agent\statetrace.txt`), `StateTraceEvery` (60), `StateTraceDumpFrom` / `StateTraceDumpTo`,
-`StateTraceLast`, `StateTraceRand`. `FixedFrameTime` also switches the agent to frame mode (`atframe`, `waitframes`;
+`StateTraceLast`, `StateTraceRand`, `StateTraceScripts` (2026-12-15, off by default: the level scripts' own state, the
+`w q e` columns, `T` / `N` lines and `W Q E Y J Z` dumps; with it off the trace is byte for byte as before; set it for one
+run with a `#ini Debug StateTraceScripts=1` line in the scenario). `FixedFrameTime` also switches the agent to frame mode (`atframe`, `waitframes`;
 `click`, `key`, `postkey`, `drag` and `wait` become frame steps; see the agent commands below and the page). The
 fixed seed, the fixed frame time and the epoch exist in every fixed and experimental build; the trace and frame mode
 in the clang builds' host.

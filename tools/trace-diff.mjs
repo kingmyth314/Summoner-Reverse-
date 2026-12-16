@@ -4,8 +4,14 @@
 // line differ (rand state, clocks, game state, camera, party, living characters, other objects), the first frame where
 // the game state itself differs (the rand column alone can differ first, e.g. another FixedSeed), and from the nearest
 // full dump at or after it the objects and fields that differ (and the last dump before it, which should match).
+// With [Debug] StateTraceScripts=1 (2026-12-15) the traces also hold the level scripts' state: the w / q / e columns,
+// the T (events of the frame) and N (save variable name hashes) lines and the W Q E Y J Z dumps; the report then also
+// gives the first frame where the events differ, the events of both runs at the divergent frame, and names the save's
+// flags, ints and floats (by their name hashes, against the string literals of src/decomp/game).
 // Exit code 0 identical, 1 different, 2 usage.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const files = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1] === "--max"));
@@ -33,14 +39,20 @@ const PARTS = [
   ["inventory and gold", (f) => part(f, "i")],
   ["story flags (save blocks, quests, conversations, doors)", (f) => part(f, "g")],
   ["level script world (script objects, triggers, doors, level objects)", (f) => part(f, "v")],
+  // StateTraceScripts (2026-12-15); traces without the key lack them, which compares as equal
+  ["script variables (the level script units' globals)", (f) => part(f, "w")],
+  ["cutscene queue (cutscene, shot, pending, cutscene script, parked hook)", (f) => part(f, "q")],
+  ["script triggers and events (triggers, exit, hook calls, script object actions, conversation)", (f) => part(f, "e")],
 ];
 const STATE_PARTS = new Set(PARTS.map(([n]) => n).filter((n) => n !== "rand" && n !== "clocks"));
 // Dump lines (D <frame> <kind> ...): L character, O object, A AI and combat of a character (all by handle), P script
 // object (by index); G globals, M spells, I inventory, S story, V level, C camera (one each).
-const KEYED = new Set(["L", "O", "A", "P"]);
+const KEYED = new Set(["L", "O", "A", "P", "W", "Y", "J", "Z"]);
+// StateTraceScripts dumps: W <unit>, Y <level>, J <script object>, Z <cutscene script object>, Q, E; key=value tokens.
+const KV = new Set(["W", "Q", "E", "Y", "J", "Z"]);
 
 function load(path) {
-  const frames = new Map(), dumps = new Map(), rands = new Map();
+  const frames = new Map(), dumps = new Map(), rands = new Map(), events = new Map(), names = new Map();
   let epochs = 0;
   for (const line of readFileSync(path, "latin1").split(/\r?\n/)) {
     if (line.startsWith("E ")) { epochs++; if (epochs > 1) break; continue; }   // the first epoch only
@@ -54,6 +66,13 @@ function load(path) {
       frames.set(f.frame, f);
     } else if (line.startsWith("R ")) {
       rands.set(Number(line.split(" ")[1]), line);
+    } else if (line.startsWith("T ")) {
+      events.set(Number(line.split(" ")[1]), line.split(" ").slice(2));
+    } else if (line.startsWith("N ")) {
+      // N <level> f h,h i h,h d h,h: the name hashes of the level's flags, ints and floats
+      const w = line.split(" "), lv = Number(w[1]), m = {};
+      for (let i = 2; i + 1 < w.length; i += 2) m[w[i]] = w[i + 1] === "-" ? [] : w[i + 1].split(",").map((h) => parseInt(h, 16) >>> 0);
+      names.set(lv, m);
     } else if (line.startsWith("D ")) {
       const w = line.split(" "), frame = Number(w[1]), kind = w[2];
       if (!dumps.has(frame)) dumps.set(frame, new Map());
@@ -61,7 +80,7 @@ function load(path) {
       dumps.get(frame).set(key, { kind, words: w.slice(3), line });
     }
   }
-  return { frames, dumps, rands };
+  return { frames, dumps, rands, events, names };
 }
 
 // "name v v v name v ..." into fields; L: handle type name first, O: handle type first.
@@ -71,6 +90,13 @@ function fields(entry) {
   if (entry.kind === "L") { out.set("handle", w[0]); out.set("type", w[1]); out.set("name", w[2]); i = 3; }
   else if (entry.kind === "O") { out.set("handle", w[0]); out.set("type", w[1]); i = 2; }
   else if (entry.kind === "A" || entry.kind === "P") { out.set("id", w[0]); i = 1; }
+  if (KV.has(entry.kind)) {
+    for (const t of w.slice(KEYED.has(entry.kind) ? 1 : 0)) {
+      const e = t.indexOf("=");
+      if (e > 0) out.set(t.slice(0, e), t.slice(e + 1));
+    }
+    return out;
+  }
   while (i < w.length) {
     const key = w[i++], vals = [];
     while (i < w.length && /^([-+0-9.]|nan|inf|-nan|[0-9a-f]+(,|$))/i.test(w[i])) vals.push(w[i++]);   // the keys all have a non-hex letter and no comma
@@ -84,20 +110,65 @@ function compareDumps(da, db, frame) {
   const keys = new Set([...da.keys(), ...db.keys()]);
   for (const k of keys) {
     const ea = da.get(k), eb = db.get(k);
-    const KIND_NAMES = { G: "globals", M: "spells", I: "inventory", S: "story", V: "level", C: "camera" };
-    const label = (e) => e.kind === "L" ? `character ${e.words[0]} (${e.words[2]}, type ${e.words[1]})` : e.kind === "O" ? `object ${e.words[0]} (type ${e.words[1]})` : e.kind === "A" ? `AI and combat of character ${e.words[0]}` : e.kind === "P" ? `script object ${e.words[0]}` : KIND_NAMES[e.kind] || e.kind;
+    const KIND_NAMES = { G: "globals", M: "spells", I: "inventory", S: "story", V: "level", C: "camera", Q: "cutscene queue", E: "script triggers and events" };
+    const SCRIPT_LABELS = { W: (x) => `script variables of ${x}`, Y: (x) => `save variables of level ${x}`, J: (x) => `actions of script object ${x}`, Z: (x) => `cutscene script object ${x}` };
+    const label = (e) => e.kind === "L" ? `character ${e.words[0]} (${e.words[2]}, type ${e.words[1]})` : e.kind === "O" ? `object ${e.words[0]} (type ${e.words[1]})` : e.kind === "A" ? `AI and combat of character ${e.words[0]}` : e.kind === "P" ? `script object ${e.words[0]}` : SCRIPT_LABELS[e.kind] ? SCRIPT_LABELS[e.kind](e.words[0]) : KIND_NAMES[e.kind] || e.kind;
     if (!ea || !eb) { lines.push(`  ${label(ea || eb)}: only in ${ea ? "A" : "B"}`); continue; }
     if (ea.line === eb.line) continue;
     const fa = fields(ea), fb = fields(eb);
     const diffs = [];
     for (const f of new Set([...fa.keys(), ...fb.keys()]))
-      if (fa.get(f) !== fb.get(f)) diffs.push(`${f}: ${fa.get(f) ?? "-"} | ${fb.get(f) ?? "-"}`);
+      if (fa.get(f) !== fb.get(f)) diffs.push(ea.kind === "Y" ? saveVarDiff(Number(ea.words[0]), f, fa.get(f), fb.get(f)) : `${f}: ${fa.get(f) ?? "-"} | ${fb.get(f) ?? "-"}`);
     lines.push(`  ${label(ea)}: ${diffs.join("; ")}`);
   }
   return lines;
 }
 
+// ---- naming the save's script variables (StateTraceScripts) ----
+// name_hash_nocase (game/level_scripts.cpp): CRC-32 (reflected 0xedb88320, start 0, no final xor) of the lower case.
+const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const nameHash = (s) => { let v = 0; for (const ch of Buffer.from(s.toLowerCase(), "latin1")) v = (CRC[(v ^ ch) & 0xff] ^ (v >>> 8)) >>> 0; return v; };
+let literalNames = null;
+function literals() {
+  // the string literals of the game's code: the scripts name their flags, ints and floats so
+  if (literalNames) return literalNames;
+  literalNames = new Map();
+  const dir = join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "src", "decomp", "game");
+  try {
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".cpp")))
+      for (const m of readFileSync(join(dir, f), "latin1").matchAll(/"([A-Za-z_][A-Za-z0-9_ ]{0,60})"/g))
+        if (!literalNames.has(nameHash(m[1]))) literalNames.set(nameHash(m[1]), m[1].toLowerCase());
+  } catch {}
+  return literalNames;
+}
+let NAMES = new Map();
+function varName(level, kind, index) {
+  const hs = NAMES.get(level)?.[kind];
+  if (!hs || index >= hs.length) return "";
+  const n = literals().get(hs[index]);
+  return n ? ` ${n}` : ` #${hs[index].toString(16)}`;
+}
+function saveVarDiff(level, field, va, vb) {
+  if (field === "flags") {
+    const sa = new Set(va && va !== "-" ? va.split(",") : []), sb = new Set(vb && vb !== "-" ? vb.split(",") : []);
+    const d = [...sa].filter((x) => !sb.has(x)).map((x) => `flag ${x}${varName(level, "f", Number(x))} set in A only`)
+      .concat([...sb].filter((x) => !sa.has(x)).map((x) => `flag ${x}${varName(level, "f", Number(x))} set in B only`));
+    return d.join("; ");
+  }
+  if (field === "ints" || field === "floats") {
+    const a = (va || "").split(","), b = (vb || "").split(","), d = [];
+    for (let k = 0; k < Math.max(a.length, b.length); k++)
+      if (a[k] !== b[k]) d.push(`${field.slice(0, -1)} ${k}${varName(level, field === "ints" ? "i" : "d", k)}: ${a[k] ?? "-"} | ${b[k] ?? "-"}`);
+    return d.join("; ");
+  }
+  return `${field}: ${va ?? "-"} | ${vb ?? "-"}`;
+}
+// an event with its save variable named: flag:L.I:.. int:L.I:.. float:L.I:..
+const nameEvent = (ev) => ev.replace(/^(flag|int|float):(\d+)\.(\d+):/, (m, k, l, i) => `${k}:${l}.${i}(${varName(Number(l), k[0] === "f" && k !== "float" ? "f" : k === "int" ? "i" : "d", Number(i)).trim() || "?"}):`);
+const showEvents = (t, f) => (t.events.has(f) ? t.events.get(f).map(nameEvent).join(" ") : "none");
+
 const A = load(files[0]), B = load(files[1]);
+NAMES = A.names.size ? A.names : B.names;
 const common = [...A.frames.keys()].filter((f) => B.frames.has(f)).sort((x, y) => x - y);
 if (!common.length) { console.log("no common frames (is StateTrace on, and did both runs reach an epoch?)"); process.exit(1); }
 let first = -1, firstState = -1;
@@ -108,7 +179,15 @@ for (const f of common) {
 }
 const span = `frames ${common[0]}-${common[common.length - 1]}`;
 if (first < 0) {
-  console.log(`identical: ${common.length} frames (${span}); A has ${A.frames.size}, B ${B.frames.size}`);
+  // the frame lines agree; with StateTraceScripts the event lines must too
+  const evDiff = common.find((f) => (A.events.get(f) || []).join(" ") !== (B.events.get(f) || []).join(" "));
+  if (evDiff !== undefined) {
+    console.log(`different: the frame lines agree (${common.length} frames, ${span}), but the script events differ first at frame ${evDiff}`);
+    console.log(`  A: ${showEvents(A, evDiff)}\n  B: ${showEvents(B, evDiff)}`);
+    process.exit(1);
+  }
+  const ev = A.events.size || B.events.size ? `; script events identical (${A.events.size} event lines)` : "";
+  console.log(`identical: ${common.length} frames (${span}); A has ${A.frames.size}, B ${B.frames.size}${ev}`);
   process.exit(0);
 }
 const a = A.frames.get(first), b = B.frames.get(first);
@@ -118,6 +197,13 @@ console.log(`  A: ${a.line}\n  B: ${b.line}`);
 if (A.rands.has(first) || B.rands.has(first)) {
   // StateTraceRand: the rand callers of the frame (image offsets; look them up in the exe's .map)
   console.log(`  rand callers A: ${A.rands.get(first) ?? "none"}\n  rand callers B: ${B.rands.get(first) ?? "none"}`);
+}
+if (A.events.size || B.events.size) {
+  const evFirst = common.find((f) => (A.events.get(f) || []).join(" ") !== (B.events.get(f) || []).join(" "));
+  console.log(`  script events at frame ${first}: A: ${showEvents(A, first)}\n                         B: ${showEvents(B, first)}`);
+  if (evFirst !== undefined && evFirst !== first)
+    console.log(`  first frame where the script events differ: ${evFirst}\n    A: ${showEvents(A, evFirst)}\n    B: ${showEvents(B, evFirst)}`);
+  else if (evFirst === undefined) console.log("  the script events are the same in every common frame");
 }
 if (firstState < 0) console.log("  the game state never differs in the common frames (only the rand state or the clocks)");
 else {
