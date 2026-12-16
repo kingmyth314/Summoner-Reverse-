@@ -340,7 +340,7 @@ char *byte_count_to_string(char *dest, int size, int bytes)
     if (bytes < 999) {
         sprintf(buf, "%d bytes", bytes);
     } else {
-        // D27552 (round 5, parse_strings, to renumber at merge; MODERN_BUILD, the clang builds): the binary passes the unrounded
+        // D27232 (round 5, parse_strings, first numbered D27552; MODERN_BUILD, the clang builds): the binary passes the unrounded
         // product to sprintf (0x515783-0x5157b9: fild; fmul 1/1024; ... fstp qword), the 64-bit build rounded kb to
         // float first (a different "%.2f" for some counts of 16 MB and more).
 #ifdef MODERN_BUILD

@@ -1,5 +1,7 @@
 # parse_strings: round 5 notes (2026-12-15)
 
+*Renumbered at the merge (2026-12-15): D27551-D27552 are now D27231-D27232, in DECISIONS.md; this page uses the new numbers.*
+
 Module `parse_strings` (slot `RUST_PARSE_STRINGS`): three leaf units.
 - `src/decomp/vsdk/parse.cpp` (Sum.exe 0x515960-0x5172eb): the table parser, class `TextFile`, and its to-text helpers.
 - `src/decomp/vsdk/unnamed_string_0x5566e0.cpp` (0x5566e0-0x558337): the vsdk `String` class and `TextBuffer`.
@@ -20,7 +22,7 @@ Files:
 | Step | Time |
 |---|---|
 | Start (step 0: base 3dfb832 checked; Sum.exe and hybrid-addrs.txt copied) | 21:25 |
-| End of the pre-port check (D27551 / D27552 committed, strict sweep 0 lost) | 21:33 |
+| End of the pre-port check (D27231 / D27232 committed, strict sweep 0 lost) | 21:33 |
 | Rename windows in the three units (strict sweep 0 lost) | 21:41 |
 | First build of the Rust (`cargo check` of the crate, the module's first compile) | 21:46 |
 | Glue and difftest written | 22:01 |
@@ -50,7 +52,7 @@ once.
   The difference is layout only (the first-char test is shared between the two paths).
 - **The x87 order (the D27200 lesson).** The units hold three float sites; each was read in the original and in the
   64-bit build's clang output (`clang -S` of the unit with the player build's flags):
-  - **`ParseFloat` 0x516460 (D27551, a decompilation error of the 64-bit build).**
+  - **`ParseFloat` 0x516460 (D27231, a decompilation error of the 64-bit build).**
     - The original keeps `frac` and `scale` on the x87 stack through the digit loop: `fld 0.0f; fld 0.1f`, then per
       digit `fild; fmul st, st(1); faddp st(2); fmul dword [0.1f]` (0x51648a-0x5164c9), at the game's 53-bit
       precision (DECISIONS.md, the `fimul` notes: "53 bits in the game").
@@ -65,7 +67,7 @@ once.
       scenarios. The check: revert 73c5239 alone, and they should be identical again (Inferred; not run).
     - Every fractional number of every table reaches this function. Inferred: the 64-bit build parsed some of them one
       unit in the last place off the original.
-  - **`byte_count_to_string` 0x515760 (D27552, 64-bit build).**
+  - **`byte_count_to_string` 0x515760 (D27232, 64-bit build).**
     - The original passes the unrounded `bytes * (1/1024)` to `sprintf` (`fild; fmul; ... fstp qword`).
     - The 64-bit build rounded `kb` to float first, which changes "%.2f" for some counts of 16 MB and more (Inferred
       from the formats).
@@ -110,9 +112,9 @@ event slot after the 103 functions, shown in the report's `events:` line. None i
 - 139 of the 140 functions byte-match, so their VC6 build is the original's code; a dual call adds nothing for them.
 - The one that does not match, `ParseUInt` 0x516380, has no caller: no call of it outside parse.cpp in the decomp
   tree (grep), and 0 calls in reach.md. A dual call would never trigger.
-- The two fixes (D27551, D27552) are in the clang builds only. Dual calls run the VC6 code, so they cannot see them.
+- The two fixes (D27231, D27232) are in the clang builds only. Dual calls run the VC6 code, so they cannot see them.
 - **A request to the lead instead.** The repeatable runs of the table-loading scenarios (below), plain before and
-  after the fix commit 73c5239. They show what D27551 changes in the 64-bit build: a parsed float one unit in the last
+  after the fix commit 73c5239. They show what D27231 changes in the 64-bit build: a parsed float one unit in the last
   place, now as the original.
 
 ## The function ledger
@@ -141,7 +143,7 @@ Check mode:
 | gr_string_truncate_ellipsis 0x5153b0 | c | a (300; screens-journal) | gr_get_string_size runs on both sides; its only write is gr_current_font, which ends the same |
 | strcat_char 0x5154d0, strlwr 0x5155e0, strupr 0x515620 | c | strlwr a (33,520); others b | in place: the Rust works on a copy |
 | stristr 0x515500 | c | a (53.3 million) | the hottest function of the module; pure, compared every call |
-| int_to_string, int_to_hex_string, float_to_string, byte_count_to_string, vector3_to_string_buf, ptr_to_hex_string (0x515660-0x515880) | c | b | byte_count_to_string holds D27552 |
+| int_to_string, int_to_hex_string, float_to_string, byte_count_to_string, vector3_to_string_buf, ptr_to_hex_string (0x515660-0x515880) | c | b | byte_count_to_string holds D27232 |
 | string_to_wide_charmap 0x5158d0, wide_charmap_to_string 0x515910 | c | b | the scratch starts as dest (unwritten bytes) |
 | format_indented_column 0x515030, format_indented_column_b 0x515170 | left | | variadic |
 

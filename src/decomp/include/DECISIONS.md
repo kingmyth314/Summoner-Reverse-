@@ -15880,3 +15880,13 @@ folds in double under `-ffp-eval-method=double`; the binary multiplies by the fl
 inputs gave a result one ulp off (Observed, src/rust/notes/effect_mem.md). Under `MODERN_BUILD` the constant is cast to
 float; effect_mem's Rust copy (`length_seconds`) changed with it. The same error as D27225, which the fx unit expands
 inline.
+
+**D27231-D27232 (2026-12-15, vsdk/parse.cpp and vsdk/plainstring.cpp; the clang builds, `MODERN_BUILD`). Round 5,
+parse_strings porter, first numbered D27551-D27552.** D27231 `ParseFloat` (0x516460): the binary keeps `frac` and
+`scale` on the x87 stack through the digit loop (0x51648a-0x5164c9) and returns `frac + whole` unrounded; the 64-bit
+build rounded both locals to float at every digit. D27232 `byte_count_to_string` (0x515760): the binary passes the
+unrounded `bytes * (1/1024)` to `sprintf`; the 64-bit build rounded `kb` to float first. Under `MODERN_BUILD` both are
+doubles. D27231 changes the plain 64-bit build: every fractional number of every table passes through it, and some
+parsed one unit in the last place off the original (Inferred). VC6 code unchanged (strict sweep of the three units 0
+lost). Not fixed, outside the unit: 15 call sites that use `ParseFloat()` inside an expression, where the original
+computes with the unrounded value (listed in src/rust/notes/parse_strings.md).

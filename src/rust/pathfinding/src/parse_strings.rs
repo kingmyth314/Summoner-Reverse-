@@ -1,7 +1,7 @@
 //! Round 5 of the parallel Rust port (2026-12-15; src/rust/notes/parse_strings.md): the table parser
 //! (vsdk/parse.cpp, class TextFile and the to-text helpers), the vsdk String class and TextBuffer
 //! (vsdk/unnamed_string_0x5566e0.cpp) and the plain C string helpers (vsdk/plainstring.cpp), as the 64-bit
-//! experimental build compiles them (`FIXED_BUILD`, `EXPERIMENTAL_BUILD`, `MODERN_BUILD`: D27551 and D27552 of the
+//! experimental build compiles them (`FIXED_BUILD`, `EXPERIMENTAL_BUILD`, `MODERN_BUILD`: D27231 and D27232 of the
 //! pre-port check included).
 //!
 //! The data stays C++'s (the String and TextFile objects belong to their callers; `wide_charmap_table` and the
@@ -464,7 +464,7 @@ pub unsafe extern "C" fn rs_parse_strings_byte_count_to_string(dest: *mut c_char
     if bytes < 999 {
         sprintf(b, c"%d bytes".as_ptr(), bytes);
     } else {
-        // D27552: the unrounded kB value (a double in the 64-bit build, the x87 register in the original).
+        // D27232: the unrounded kB value (a double in the 64-bit build, the x87 register in the original).
         let kb: f64 = bytes as f64 / 1024.0;
         if kb < 999.99f32 as f64 {
             sprintf(b, c"%.2f KB".as_ptr(), kb);
@@ -1277,7 +1277,7 @@ unsafe fn tf_parse_float(t: *mut TextFile) -> f32 {
             return whole as f32;
         }
     }
-    // D27551: frac and scale unrounded (doubles in the 64-bit build, the x87 stack in the original).
+    // D27231: frac and scale unrounded (doubles in the 64-bit build, the x87 stack in the original).
     let mut frac: f64 = 0.0f32 as f64;
     let mut scale: f64 = 0.1f32 as f64;
     adv(t, 1);
