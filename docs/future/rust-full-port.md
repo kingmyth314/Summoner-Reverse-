@@ -244,6 +244,22 @@ At most 15 agents, with round 4's lock and worktree setup:
 The pilots' results set the order of the later phases. Round 5 needs the owner's go once its plan is written in
 `src/rust/notes/round5-plan.md`.
 
+*Results (Observed, 2026-12-15 and 2026-12-16;
+[Parallel round 5](rust-port.md#parallel-round-5-2026-12-15)):* the owner gave the go, and all four pilots passed.
+- **The inversion spike:** a cargo-built exe whose Rust `main` calls the existing C++ plays a scenario identically to
+  `--rust`. The Rust-first layout can start (the spike branch is not merged).
+- **The host unit:** `modern/registry.cpp` is in Rust through `windows-sys`, which links through raw-dylib with no
+  change to the tooling. Further Win32 host units can use the same crate.
+- **The interface screen:** the main menu is in Rust, with a screen trace. A per-frame hash of the interface state is
+  not enough: a fault that only changes what is drawn needs the draw hash as well (`ScreenTraceDraws`). Interface
+  ports need both.
+- **The script check:** `[Debug] StateTraceScripts=1` puts the level scripts' state in the trace, the first
+  workstream-0 check.
+- **Multiplayer reach:** no. Only 7 of 372 multiplayer functions run in single-player play, so multiplayer stays last
+  and needs its own check.
+- **Step 0.3:** following the owner's word that the C++ project stays as it is, plain `blend_bone_keys` keeps its
+  never-written quaternion and `avoid_add_primitive`'s VC6 rounding is not fixed.
+
 ## Next
 
 Round 4 is drafted in `src/rust/notes/round4-plan.md` and waits for the owner's go. Its first steps are the lock and
@@ -251,3 +267,10 @@ worktree fixes and a reach survey. The first workstream-0 check, script state in
 
 *Update (2026-12-15):* round 4 ran and is done ([Parallel round 4](rust-port.md#parallel-round-4-2026-12-15)). Next is
 round 5 as defined in the [revised plan](#revised-plan-2026-12-15): its plan file (drafted 2026-12-15: `src/rust/notes/round5-plan.md`, with the crates found for the host work), then the owner's go.
+
+*Update (2026-12-16):* round 5 ran and is done ([Parallel round 5](rust-port.md#parallel-round-5-2026-12-15)). 46 modules
+and 1,854 functions are in Rust. Round 6 is not planned yet. The pilots point to these next steps:
+- the cargo workspace as the build of the 64-bit exe (the spike);
+- more host units through `windows-sys`;
+- interface screens with both screen hashes;
+- script checks for the level scripts.

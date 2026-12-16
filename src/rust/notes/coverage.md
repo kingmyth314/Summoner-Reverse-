@@ -514,3 +514,28 @@ were not run (the last two crash on plain, the game agent's runs).
 In all, 377 of 451 ported functions are class (a). No undefined-behaviour event counter of the ten modules was
 non-zero in any scenario (Observed); the only non-zero counts are the Tentacle grab's (picks, takes, throws,
 landings, drops in tentacle-fight and tentacle-grab-golems), which are game events, not faults.
+
+## Round 5 (lead, 2026-12-16)
+
+Class (a): ran in Rust in at least one of the 109 scenarios on `--rust` or `--rust-check` (the union of the at-exit
+counters of both builds, merged tree, 2026-12-15/16). 102 of those scenarios were identical frame for frame against the
+merged plain build; the other seven differ through two known reads of never-written values (docs/future/rust-port.md,
+"Parallel round 5"). Check mode found 0 differences in all of them (Observed). Class (b): every ported function has a
+one-line mutant caught by its difftest (434 mutants, each porter's run; the merged tree reran the difftests, 0
+differences, not the mutants). Class (c): none.
+
+| Module | (a) | (b) only: never ran in Rust in a scenario |
+|---|---|---|
+| characterinfo | 55 of 65 | multi_charinfo_slot multi_charinfo_slot_release multi_charinfo_slots_clear charinfo_get_multi_appearance (multiplayer), skill_find_by_display_name character_set_chain_skill character_learn_chain_skill chain_config_find_skill chain_skill_get_points chain_skill_set_points |
+| visibility_states | 13 of 25 | sort_points_clockwise make_initial_edge_tree pathvis_add_edge_node pathvis_edge_pool_init pathvis_insert_sorted add_or_remove_edge pathvis_free_edge_node pathvis_insert_by_side do_single_vis_check determine_point_visibility pathvis_bsp_contains loadgame_load_cb (the edge-tree code runs only with precalc_vis_method; the dual calls ran four of them in Sum-orig) |
+| conversation | 50 of 51 | conversation::set_topic_available |
+| fx | 49 of 54 | fx_level_restart fx_create_status_effect fx_create_spell_area character_equip_item_fx fx_summon_hook_stub |
+| effect_mem | 33 of 37 | vfx_preload_by_name effects_alloc_stream_slot effects_preload_slot_ptr vfx_all_resident |
+| vfx | 41 of 45 | vfx_base_clear init_vis_flags page_in_particle_bitmaps mesh_stub_ret10 |
+| parse_strings | 26 of 103 | 77, most of them the String class (String_alloc, String_c_str, String_trim ...) and the number-to-string helpers; the game agent's survey found the String unit never reached (Observed); why the 64-bit game never calls them is Unknown |
+| ca_mesh | 6 of 12 | ca_ramp_curve_eval gr_glide_render_character_mesh gr_d3d_render_character_mesh ca_render_has_mesh ca_render_set_flags ca_render_stub_ret (the Glide and Direct3D paths are not used by the 64-bit build) |
+| mainmenu (pilot) | 9 of 15 | mouse_in_panel start_new_game check_network_cb2 ui_open_options quit button_action (the scenarios load saves; the pilot's screen trace ran the rest, src/rust/notes/mainmenu.md) |
+| registry (pilot) | 15 of 17 | RegDeleteValueA RegDeleteKeyA |
+
+In all, 297 of 424 ported functions are class (a). Across every module of rounds 1-5, check mode compared about
+1,602 million calls with 0 differences (agg5.mjs over the runs' logs, not committed).

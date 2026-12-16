@@ -227,3 +227,30 @@ writer.
 | cutscene | game/unnamed_cutscene_0x434900.cpp | 19 | 3 / 16 | |
 
 Results and the speed: docs/future/rust-port.md, "Parallel round 4"; coverage: `coverage.md`, "Round 4".
+
+## Round 5 (2026-12-15)
+
+Plan: `round5-plan.md`; prep commit 3dfb832 (ten slots and the `windows-sys` dependency). This is the first round of the
+full rewrite ([The full Rust port](../../../docs/future/rust-full-port.md#revised-plan-2026-12-15)). It had 14 agents
+(eight porters, four pilots, the game agent, the scenario writer) and a fifteenth for the dual calls. Round 4's lock
+was used, and a 30-minute watchdog checked every agent's folder.
+
+| Module | Unit(s) | Functions ported | Notes |
+|---|---|---|---|
+| characterinfo | game/characterinfo.cpp and its table code | 65 of 70 | Rust owns the mutable records (about 640 KB) |
+| visibility_states | pathfinding visibility, the boot, title and load-game states | 25 | D27213-D27215 (64-bit, only with precalc_vis_method) |
+| conversation | conversation.cpp, conversationctl.cpp | 51 | D27216-D27219 (64-bit; change plain); under the define the C++ reads the unwritten `side.y` as 0.0 |
+| fx | the game's effects | 54 | D27220-D27227 (64-bit; change plain) |
+| effect_mem | vsdk/geom/effect_mem.cpp | 37 | proposed D27230 (vfx.h, 64-bit) |
+| vfx | vfx, emitter and mesh units | 45 of 48 | D27229: a decompilation error in every build |
+| parse_strings | the parser, String, plainstring | 103 | D27231-D27232 (64-bit; ParseFloat changes plain) |
+| ca_mesh | the character mesh renderer | 12 | D27228 (64-bit), also applied to modern/vk_scene_mesh.cpp |
+| mainmenu (pilot) | the main menu screen | 15 | new `ScreenTrace` / `ScreenTraceDraws` keys, tools/screen-trace-diff.mjs |
+| registry (pilot) | modern/registry.cpp | 17 | the first host unit and the first crate dependency (`windows-sys`) |
+
+The other two pilots added no module:
+- **Script state in the trace** (`scripts-check.md`).
+- **The inversion spike**, a cargo-built exe. Its branch `worktree-agent-a5fc515b51d9ebecb` is not merged.
+
+Results, the dual calls and the speed: docs/future/rust-port.md, "Parallel round 5". Coverage: `coverage.md`,
+"Round 5".

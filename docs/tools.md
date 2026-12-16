@@ -601,6 +601,40 @@ its two weak mutants; Observed in each module's notes). On the merged tree of 20
 | `node tools/rust-skeleton-difftest.mjs [--rounds N]` | vsdk/skeleton.cpp and vsdk/character.cpp (48; 48 mutants); built on its own with rustc |
 | `node tools/rust-cutscene-difftest.mjs` | the cutscene player (19; 19 mutants) |
 
+### Round 5 (added 2026-12-15)
+
+The eight porting modules and two pilots of round 5 (`src/rust/notes/<module>.md`), the same options as above where
+the notes do not say otherwise. Each porter's `--mutate all` caught every mutant (434 in all; Observed in each
+module's notes). On the merged tree of 2026-12-15 every difftest exited 0 with 0 differences (Observed, 23:16-23:21;
+the mutants were not rerun there).
+
+| Command | Tests |
+|---|---|
+| `node tools/rust-characterinfo-difftest.mjs` | the character, skill and chain-skill tables (65 functions; 68 mutants); runs the real TextFile over generated `.tbl` text |
+| `node tools/rust-visibility_states-difftest.mjs` | the pathfinding visibility and the boot, title and load-game states (25; 25 mutants and 3 float controls that undo D27213-D27215) |
+| `node tools/rust-conversation-difftest.mjs` | conversation.cpp and conversationctl.cpp (51; 51 mutants) |
+| `node tools/rust-fx-difftest.mjs [--check-glue]` | the game's effects (54; 54 mutants) |
+| `node tools/rust-effect_mem-difftest.mjs` | the engine's effect memory (37; 37 mutants) |
+| `node tools/rust-vfx-difftest.mjs` | the particle systems: vfx, emitter and mesh units (45; 45 mutants) |
+| `node tools/rust-parse_strings-difftest.mjs` | the table parser, the String unit and plainstring (103; 103 mutants), with or without game tables |
+| `node tools/rust-ca_mesh-difftest.mjs` | the character mesh renderer (12; 12 mutants) |
+| `node tools/rust-mainmenu-difftest.mjs` | the main menu screen, the round's interface pilot (15; 15 mutants) |
+| `node tools/rust-registry-difftest.mjs` | the host's registry layer, `modern/registry.cpp` (17 and the CRT pieces it uses; 24 mutants), 40 ini variants |
+
+New checks of round 5 (Observed in their notes):
+- `[Debug] ScreenTrace=1` (64-bit build, off by default; `modern/screen_trace.cpp`): a per-frame hash of the
+  interface state (screen, game state, mouse, focused gadget, popups, message box text) into its own file beside the
+  trace; `ScreenTraceDraws=1` adds a hash of the interface's 2D draws (strings, bitmaps, positions). `node
+  tools/screen-trace-diff.mjs A B` names the first field that differs. The main menu pilot found that the state hash
+  alone missed a draw-only fault, which the draw hash caught (src/rust/notes/mainmenu.md).
+- `[Debug] RegistryDump=1` (64-bit build): a probe of every value the registry layer returns, and every call the game
+  makes to it, into `registry-dump.txt` beside the exe (src/rust/notes/registry.md).
+- `[Debug] StateTraceScripts=1`: the level scripts' state in the trace (the section on `tools/repro-run.mjs` below;
+  src/rust/notes/scripts-check.md).
+- `link-build` (2026-12-15): the 64-bit link passes `-Xlink=-largeaddressaware:no` and `-Xlink=-highentropyva:no`,
+  and the PE-header step retries a held exe and ends the build if either flag is still set. Before, a failed header
+  write (EBUSY) left the exe large-address aware, and it crashed once the heap went above 4 GB.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

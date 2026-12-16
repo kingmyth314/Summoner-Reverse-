@@ -47,6 +47,14 @@ compared calls. The reading against the original found eight more decompilation 
 layout errors of the 64-bit build in spell hits. 36 modules, 1,430 functions are in Rust
 ([Parallel round 4](#parallel-round-4-2026-12-15)).
 
+**Update 2026-12-16:** round 5, the first round of the full rewrite, ran with 15 agents. It ported eight modules (392
+functions: the character tables, pathfinding visibility, conversations, effects, effect memory, the particle systems,
+the parser and strings, the character mesh renderer). It also ran four pilots, all passed: the main menu with a screen
+check, the registry through `windows-sys`, script state in the trace, and a cargo-built exe. Check mode found 0
+differences in about 1,602 million compared calls. 102 of 109 scenarios are identical in every frame; the other seven
+differ through two known reads of never-written values in the original, not through porting errors. 46 modules,
+1,854 functions are in Rust ([Parallel round 5](#parallel-round-5-2026-12-15)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -1184,3 +1192,171 @@ DLL built from the merged main with `--only`. As in round 3 these test the VC6 c
   has to be noticed sooner (its branch and folder had not changed since 07:11).
 - **For round 5:** check every agent's folder for activity every 30 minutes; end the game agent when the porters are
   done rather than at a fixed budget.
+
+## Parallel round 5 (2026-12-15)
+
+**Summary (Observed):** the first round of the full rewrite ([The full Rust port](rust-full-port.md#revised-plan-2026-12-15)),
+with 14 agents and a fifteenth for the dual calls. It had two parts:
+- **Eight porting modules:** the character tables (Rust now owns their mutable records, about 640 KB), pathfinding
+  visibility and the game states, conversations, effects, effect memory, the particle systems, the parser and
+  strings, and the character mesh renderer. They come to 392 functions from 13,978 whole-file lines; the two code pilots add 32.
+- **Four pilots:**
+  - the main menu, the first interface screen, with a new screen-state check;
+  - `modern/registry.cpp`, the first host unit, through the crate's first dependency, `windows-sys`;
+  - script state in the trace;
+  - the inversion spike, a cargo-built exe.
+
+All four pilots passed. With rounds 1-4, 1,854 functions in 46 modules are in Rust.
+
+**Times:**
+- Launched 21:25 from the prep commit 3dfb832.
+- The spike ended at 21:45. The porters ended 22:18-23:10. The other pilots ended 22:15-22:53.
+- Nine branches were merged at 22:58. The rest were merged one at a time by 23:42.
+- The dual calls ran 22:58-23:51.
+- The merged tree's builds, strict sweep and difftests ran 23:16-23:21.
+- The scenarios on three builds ran until 01:27 on 2026-12-16 (a first start was stopped and restarted, below).
+
+**Results:**
+- Check mode found **0 differences** in about 1,602 million compared calls over all five rounds' modules; 241 million
+  of them are round 5's.
+- 102 of 109 scenarios are identical frame for frame on plain, `--rust` and `--rust-check`. The other seven differ the
+  same way on `--rust` and `--rust-check`. Both causes are known reads of values the original never writes, and they
+  are explained below.
+- The round made 19 rounding fixes for the 64-bit build (D27213-D27228, D27230-D27232) and fixed one decompilation error in every
+  build (D27229). Several of these change the plain 64-bit game, so the merged plain build differs from the plain
+  before the round in most scenarios. That is expected, as in round 4.
+
+Plan: `src/rust/notes/round5-plan.md`. Notes per module: `src/rust/notes/<module>.md`. Coverage: `coverage.md`,
+"Round 5".
+
+### The modules
+
+| Module | Unit(s) | Ported | Porter's end |
+|---|---|---|---|
+| characterinfo | game/characterinfo.cpp and its table code | 65 of 70; Rust owns the records, moves, multiplayer copies and the cast-spell list | 23:10 |
+| visibility_states | engine/ai/pathfinding_visibility.cpp, the boot, title and load-game states | 25 (12 compared, 13 trace-only) | 22:18 |
+| conversation | conversation.cpp, conversationctl.cpp | 51 (28 / 23) | 22:28 |
+| fx | the game's effects | 54 (15 / 39) | 22:50 |
+| effect_mem | vsdk/geom/effect_mem.cpp | 37 (31 / 6) | 22:51 |
+| vfx | the vfx, emitter and mesh units | 45 of 48 (30 / 15) | 22:53 |
+| parse_strings | the table parser, the String unit, plainstring | 103 (99 compared) | 23:03 |
+| ca_mesh | the character mesh renderer | 12 (7 / 5) | 22:37 |
+
+| Pilot | Result (Observed) | End |
+|---|---|---|
+| Inversion spike | A cargo-built exe, whose Rust `main` calls the existing C++, plays `walk-masad` identically to `--rust` over 4,800 frames (also with `std`). Branch `worktree-agent-a5fc515b51d9ebecb`, not merged: a spike | 21:45 |
+| Script state in the trace | `[Debug] StateTraceScripts=1`. With the key off the trace is byte-identical. A planted fault was caught at frame 2,903. The 48-level run twice gave identical traces, and plain against `--rust` with the key on was identical (src/rust/notes/scripts-check.md) | about 22:15 |
+| Registry (`modern/registry.cpp`, 17 functions) | `windows-sys` links through raw-dylib with no change to the tooling. `RegistryDump` gave identical dumps in 3 builds and 2 inis. Check mode: 402 calls, 0 differences. 24 of 24 mutants caught | 22:50 |
+| Main menu (15 functions) | The screen trace was identical on plain and `--rust`. The state hash alone missed a fault that only changes what is drawn; the draw hash (`ScreenTraceDraws`) caught it. Check mode: 1,372 calls, 0 differences | 22:53 |
+
+The other two agents:
+- **The game agent** checked that the coverage build plays as plain, and ran 24 of the porters' scenarios twice
+  each (all repeat).
+  - **Multiplayer reach: no.** Only 7 of 372 multiplayer functions run in single-player play, all of them
+    initialisation or early returns. So the multiplayer code cannot be checked in the game the way the rest is
+    ([One code base](rust-full-port.md#one-code-base-owner-2026-12-15): multiplayer last).
+- **The scenario writer** wrote 17 scenarios, and all repeat. They reach 30 of the 74 round-4 functions that had no
+  scenario. The other 44 have no path in single-player play: 22 are multiplayer only, 11 have no caller, the rest
+  need states the harness cannot set up.
+
+### Results (Observed, 2026-12-15 and 2026-12-16)
+
+| Test | Result |
+|---|---|
+| Builds, merged tree | `--rust`, `--rust-check`, plain x64, the 32-bit clang build, `--config fixed`: unresolved 0, multiply defined 0 (the 32-bit clang build needed two fixes in `modern/screen_trace.cpp`, below); cargo test 154 passed |
+| Strict sweep | `VC6_STRICT=1 check.mjs`: 5,618 matched, 0 lost |
+| Difftests | 0 differences in all ten new ones on the merged tree; each porter's mutants were all caught (434; [tools](../tools.md#round-5-added-2026-12-15)) |
+| 109 scenarios, plain against `--rust` and `--rust-check` | 102 identical in every frame of both pairs; 7 differ, the same way in both pairs (below). Not run: `ai_think-stealth`, `writer-gameplay-character`, `avoidance-console`, `player-console` (they crash or stop on plain, rounds 3-4) |
+| Check mode in the scenarios | 0 differences, about 1,602 million compared calls in all. Round 5: parse_strings 104.5 million, conversation 39.2 million, effect_mem 34.0 million, vfx 27.0 million, fx 16.2 million, ca_mesh 14.9 million, characterinfo 5.6 million, mainmenu 32,000, registry 4,200, visibility_states 111 |
+| Merged plain against the plain before the round | different in most scenarios from frame 1-3 on, as expected from the rounding fixes that change plain (D27216-D27227, D27228, D27231); not reverted unit by unit this time |
+| Coverage | 297 of 424 functions class (a) (coverage.md, "Round 5"); none class (c) |
+
+**The seven scenarios that differ:**
+- **`gametarget-mouse`:** frames 2,065-2,070 differ, in the camera, while a conversation opens. Conversation's event
+  counter shows 180 reads of `side.y` in `conversation_camera_compute_shot`, a value the original never writes. Under
+  `RUST_CONVERSATION` both sides read it as 0.0; plain reads whatever the stack holds. The owner chose to leave the
+  C++ as it is, so this difference stays (src/rust/notes/conversation.md).
+- **The six Phoenix Rider scenarios** (save 09): only frame 4 differs. The cause is the Phoenix Rider's position and
+  orientation for that one frame; from frame 5 on the runs match again.
+  - The runs repeat: plain twice and `--rust` twice each gave identical traces.
+  - A plain build with `--define CI_RESULT_IDENTITY` is identical to `--rust` in every frame. That define starts the
+    quaternion `blend_bone_keys` never writes at the identity, as the Rust builds do
+    (src/rust/notes/trace-differences.md).
+  - So this is round 4's known never-written quaternion, not a porting error. Plain reads stack garbage there, and
+    round 5's changes moved what the stack holds at that point. In round 4 these six scenarios were identical.
+
+### Found in the round
+
+- **Decisions D27213-D27232** (src/decomp/include/DECISIONS.md; numbered at the merge, with the porters' numbers in
+  the entries):
+  - **D27229 (every build):** `render_mesh` passed the bits of the float sort key to `gr_poly_begin` as an int; the
+    original passes the float. This was a real decompilation error.
+  - **D27213-D27228, D27230-D27232 (`MODERN_BUILD`):** values the original keeps on the x87 stack or sums in another
+    order, rounded differently in the 64-bit build. Several change the plain game:
+    - conversations (D27216-D27219; one moves the player);
+    - effects (D27220-D27227);
+    - character mesh rendering, in its last bits (D27228; also applied to the Vulkan renderer's
+      `modern/vk_scene_mesh.cpp`);
+    - `ParseFloat` for every table (D27231).
+
+    D27230 makes `vfx::get_length_seconds` use the float constant 1/4800, as the original does.
+- **Owner's decisions applied at the merge:** the C++ project is not to be changed for the port. Plain
+  `blend_bone_keys` therefore keeps its never-written quaternion. `avoid_add_primitive`'s VC6 rounding (round 4, open)
+  is not fixed. Under `RUST_CONVERSATION` the C++ reads `side.y` as 0.0; plain does not.
+- **Build fixes at the merge:**
+  - `modern/screen_trace.cpp` used `strnlen`, which VC6's headers (used by the 32-bit clang build) lack. It now uses
+    `memchr`. Its mirror struct is now named `ui_message_box_state`, because MSVC name mangling includes a variable's
+    type and the link failed without it.
+  - `link-build`'s PE-header step could fail with EBUSY and leave the 64-bit exe large-address aware, which crashes
+    once the heap goes above 4 GB. The link now clears both flags itself, and the step retries and ends the build if a
+    flag is still set ([tools](../tools.md#round-5-added-2026-12-15)).
+- **A lead error, corrected:** the first scenario run had no `[Debug] ExperimentalLog=1` in the test ini, so check
+  mode wrote no report lines and the "differs" column was empty. The run was stopped after 12 scenarios and restarted
+  with the key set for the length of the run. The ini was restored afterwards and checked against its original.
+- **Open** (not fixed):
+  - the first call of `conversation_camera_compute_shot` differs from the original by 16 units in the last place in
+    `dir.y` (dual calls, below);
+  - `fx_update_missile`'s three differences against the original are in the bitmap manager (below);
+  - never reached in any scenario: 12 functions of visibility_states, most of them the edge-tree code, 77 functions of the
+    parse_strings unit (most of the String class), the multiplayer character slots, `character_learn_chain_skill`
+    (coverage.md).
+
+### Dual calls against the original (Observed, 2026-12-15, 22:58-23:51)
+
+One agent ran the porters' requests on Sum-orig.exe with SummonerFix's checker and a hybrid DLL built from the merge
+commit 925acca. As in rounds 3 and 4, these test the VC6 code; the `MODERN_BUILD` fixes are not seen by them.
+
+| Function | Save | Same / differ |
+|---|---|---|
+| `vfx_emitter_instance::move_particles` 0x560a00, 0x5612b0, `vfx_mesh_instance::update_frame` 0x563a40 | 02 | 200 / 0 each |
+| `vfx_instance_init_nodes` 0x536a70 | 02 / 08 | 7 / 0; 117 / 0 |
+| `vfx_instance_create` 0x51d250 | 01 / 08 | 6 / 0; 112 / 0 |
+| `pathvis_bsp_contains` 0x4b86e0, `pathvis_add_edge_node` 0x4b7d30, `do_single_vis_check` 0x4b8230 | 02 | 300 / 0 each |
+| `determine_point_visibility` 0x4b8350 | 02 | 4 / 0 |
+| `conversation_camera_blend` 0x4d9ad0 | pt-03 | 222 / 0 |
+| `conversation_restore_state` 0x4d84d0 | pt-03 (twice) | 1 / 0 each (only on loading a save) |
+| `fx_update_missile` 0x48b7a0 | 19 / 08 | 42 / 0; **299 / 1**, and 298 / 2 in a second run |
+| `conversation_camera_compute_shot` 0x4d8f50 | pt-03 | **0 / 92** |
+
+- **`conversation_camera_compute_shot`:** every call differs, because the original reads the never-written
+  `side.y`, which is garbage on both sides and differs between them. In call 1, `dir.y` also differs by 16 units in
+  the last place. That one is open.
+- **`fx_update_missile` on save 08:** every difference is in the bitmap manager and texture state: a texture loaded
+  lazily on the first use, which the checker cannot undo (Inferred, as for round 4's `spell_cast_execute`).
+- Not reached: `fx_find_spawn_point` 0x48d2b0 (0 calls in two runs), `character_learn_chain_skill`, and a
+  `conversation_restore_state` call made during play rather than on loading.
+
+### What the round says about the speed (Inferred)
+
+- **Porting:** the eight porters took 53 to 105 minutes each, about 10.8 agent-hours for 13,978 whole-file lines.
+  That is about 1,300 lines per agent-hour, against round 4's 1,700. Characterinfo, the slowest, also moved its data
+  into Rust.
+- **From launch to verified:** about 4 hours, as in round 4. The porting and merging took 2 h 20 min. Most of the rest
+  was the 109 scenarios on three builds, which ran twice because the first start lacked the log key. The 30-minute
+  watchdog found no stopped agent.
+- **The pilots, for the plan:**
+  - a cargo-built exe works, so the Rust-first layout can start;
+  - one dependency crate links with no tooling change;
+  - an interface screen needs the draw hash as well as the state hash;
+  - the multiplayer code cannot be checked in play;
+  - the level scripts now have a trace check.
