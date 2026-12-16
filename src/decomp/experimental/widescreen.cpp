@@ -56,6 +56,23 @@ namespace gr {
 void ui_set_clip(int x, int y, int w, int h);   // as in ui_shift.h, which this file does not include (its macros)
 }
 
+#ifdef MODERN_BUILD
+// The screen trace's recorder of the interface's 2D draws ([Debug] ScreenTraceDraws=1, modern/screen_trace.cpp, which
+// defines it; round 6, ui_screens, 2026-12-16). NULL unless that key is set: then each wrapper below reports its call
+// first, with the arguments the interface passed (before the shift). kind: 's' string, 'b' bitmap, 'e' bitmap_ex,
+// 't' bitmap_stretched, 'f' bitmap_float, 'r' rect, 'l' line, 'c' clip. Replaces the round-5 pilot's patching of
+// these functions' code.
+extern void (*exp_ui_draw_hook)(char kind, int bm, const char *text, const int *iv, int ni, const float *fv, int nf,
+                                const gr::Mode *mode);
+#define WS_DRAW_HOOK(kind, bm, text, iv, ni, fv, nf, mode)                                                             \
+    do {                                                                                                               \
+        if (exp_ui_draw_hook)                                                                                          \
+            exp_ui_draw_hook(kind, bm, text, iv, ni, fv, nf, mode);                                                    \
+    } while (0)
+#else
+#define WS_DRAW_HOOK(kind, bm, text, iv, ni, fv, nf, mode) do { } while (0)
+#endif
+
 int exp_ws_clip_shifted;              // the current clip was set by interface code and includes the shift
 int exp_mouse_raw_x, exp_mouse_raw_y; // the cursor in game pixels, unshifted (read by world code)
 static int ws_shift = -1;             // x; -1 = not known yet
@@ -110,45 +127,85 @@ static int ws_draw_dx() { return exp_ws_clip_shifted ? 0 : ws_dx(); }
 static int ws_draw_dy() { return exp_ws_clip_shifted ? 0 : ws_dy(); }
 
 // ---- the wrappers (ui_shift.h) ----
+// With the screen trace's hook (MODERN_BUILD, above) each wrapper first reports its arguments and the shift it applies
+// (the last two ints).
 void ui_gr_bitmap(int bm, int x, int y, gr::Mode mode)
 {
+#ifdef MODERN_BUILD
+    if (exp_ui_draw_hook) { int v[4] = { x, y, ws_draw_dx(), ws_draw_dy() }; WS_DRAW_HOOK('b', bm, NULL, v, 4, NULL, 0, &mode); }
+#endif
     gr_bitmap(bm, x + ws_draw_dx(), y + ws_draw_dy(), mode);
 }
 
 void ui_gr_bitmap_ex(int bm, int x, int y, int w, int h, int sx, int sy, gr::Mode mode)
 {
+#ifdef MODERN_BUILD
+    if (exp_ui_draw_hook) { int v[8] = { x, y, w, h, sx, sy, ws_draw_dx(), ws_draw_dy() }; WS_DRAW_HOOK('e', bm, NULL, v, 8, NULL, 0, &mode); }
+#endif
     gr_bitmap_ex(bm, x + ws_draw_dx(), y + ws_draw_dy(), w, h, sx, sy, mode);
 }
 
 void ui_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, gr::Mode mode)
 {
+#ifdef MODERN_BUILD
+    if (exp_ui_draw_hook) {
+        int v[10] = { x, y, w, h, sx, sy, sw, sh, ws_draw_dx(), ws_draw_dy() };
+        WS_DRAW_HOOK('t', bm, NULL, v, 10, NULL, 0, &mode);
+    }
+#endif
     gr_bitmap_stretched(bm, x + ws_draw_dx(), y + ws_draw_dy(), w, h, sx, sy, sw, sh, mode);
 }
 
 void ui_gr_bitmap_float(int bm, float x, float y, float scale, float angle, gr::Mode mode)
 {
+#ifdef MODERN_BUILD
+    if (exp_ui_draw_hook) {
+        int v[2] = { ws_draw_dx(), ws_draw_dy() };
+        float f[4] = { x, y, scale, angle };
+        WS_DRAW_HOOK('f', bm, NULL, v, 2, f, 4, &mode);
+    }
+#endif
     gr_bitmap_float(bm, x + (float)ws_draw_dx(), y + (float)ws_draw_dy(), scale, angle, mode);
 }
 
 void ui_gr_string(int x, int y, const char *s, int font, gr::Mode mode)
 {
+#ifdef MODERN_BUILD
+    if (exp_ui_draw_hook) { int v[5] = { x, y, font, ws_draw_dx(), ws_draw_dy() }; WS_DRAW_HOOK('s', -1, s, v, 5, NULL, 0, &mode); }
+#endif
     gr_string(x != GR_CENTER_X ? x + ws_draw_dx() : x, y + ws_draw_dy(), s, font, mode);
 }
 
 void ui_gr_rect(int x, int y, int w, int h, gr::Mode mode, float z)
 {
+#ifdef MODERN_BUILD
+    if (exp_ui_draw_hook) {
+        int v[6] = { x, y, w, h, ws_draw_dx(), ws_draw_dy() };
+        WS_DRAW_HOOK('r', -1, NULL, v, 6, &z, 1, &mode);
+    }
+#endif
     gr_rect(x + ws_draw_dx(), y + ws_draw_dy(), w, h, mode, z);
 }
 
 void ui_gr_line(float x1, float y1, float x2, float y2, gr::Mode mode)
 {
     float dx = (float)ws_draw_dx(), dy = (float)ws_draw_dy();
+#ifdef MODERN_BUILD
+    if (exp_ui_draw_hook) {
+        int v[2] = { ws_draw_dx(), ws_draw_dy() };
+        float f[4] = { x1, y1, x2, y2 };
+        WS_DRAW_HOOK('l', -1, NULL, v, 2, f, 4, &mode);
+    }
+#endif
     gr_line(x1 + dx, y1 + dy, x2 + dx, y2 + dy, mode);
 }
 
 void gr::ui_set_clip(int x, int y, int w, int h)
 {
     int dx = ws_dx(), dy = ws_dy();
+#ifdef MODERN_BUILD
+    if (exp_ui_draw_hook) { int v[6] = { x, y, w, h, dx, dy }; WS_DRAW_HOOK('c', -1, NULL, v, 6, NULL, 0, NULL); }
+#endif
     gr::set_clip(x + dx, y + dy, w, h);   // clears exp_ws_clip_shifted
     exp_ws_clip_shifted = dx != 0 || dy != 0;
     ws_clip_dx = dx;

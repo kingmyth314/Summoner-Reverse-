@@ -1,6 +1,7 @@
-// screen_trace.cpp - the interface's screen-state trace (round 5 pilot "mainmenu", 2026-12-15; src/rust/notes/mainmenu.md).
-// Not original source. The 64-bit host only (FIXED_BUILD and MODERN_BUILD); called once per frame from exp_frame_end
-// (experimental/exp_hooks.cpp), after the state's frame ran and before FrameEnd.
+// screen_trace.cpp - the interface's screen-state trace (round 5 pilot "mainmenu", 2026-12-15; src/rust/notes/mainmenu.md;
+// hardened in round 6 by ui_screens, 2026-12-16, src/rust/notes/ui_screens.md). Not original source. The 64-bit host only
+// (FIXED_BUILD and MODERN_BUILD); called once per frame from exp_frame_end (experimental/exp_hooks.cpp), after the
+// state's frame ran and before FrameEnd.
 //
 // [Debug] ScreenTrace=1 (off by default; with it off this file does nothing, not even open a file): one line per game
 // frame from the first epoch on (a save load, experimental/repro.cpp; the same frame numbers as the StateTrace of
@@ -11,8 +12,10 @@
 //   - the focused VSDK gadget (ui_current_gadget: none, or its kind, rectangle, hidden and disabled bytes);
 //   - the popups: the message box (flags, mouse mode, title, text, position, button labels, hovered button), the
 //     choice popup (flags, mouse mode), the tooltip flag, ui_input_locked;
-//   - the current screen's own state. Only the main menu (screen 14) so far: its mouse mode, pressed button and the
-//     13 button records (flags, bitmap by file name, position, size). A later screen port adds its own part here.
+//   - the current screen's own state: the main menu (screen 14: mouse mode, pressed button, the 13 button records with
+//     flags, bitmap by file name, position, size), the play menu (screen 9: mouse mode, pressed button, flags, the 9
+//     records) and the help pages (screen 22: page, pause flags, background bitmap by file name). A later screen port
+//     adds its own part here (st_screen_hash / st_screen_dump).
 // Whenever the hash differs from the previous frame's (and every ScreenTraceEvery frames, default 0 = never, and every
 // frame from ScreenTraceDumpFrom to ScreenTraceDumpTo), the readable fields follow as "D <frame> ..." lines, so that
 // tools/screen-trace-diff.mjs can name the field that differs: a frame's state is that of the last D lines at or
@@ -20,11 +23,19 @@
 // epoch (epoch 0; their frame numbers depend on load times, so two runs only line up after an epoch).
 //
 // [Debug] ScreenTraceDraws=1 (off by default; needs ScreenTrace=1) adds the 2D draws of the interface: every call of
-// the widescreen wrappers ui_gr_string / ui_gr_bitmap / ui_gr_bitmap_ex / ui_gr_bitmap_stretched in the frame (kind,
-// position, sizes, mode, the string or the bitmap's file name), as a second hash on the S line ("d <hash> n <count>")
-// and as "D <frame> W <i> ..." lines when either hash changed. Without a hook in those files (not the pilot's to
-// change) it patches the wrappers at start (below); text drawn by gr_string directly, outside the interface's
-// wrappers, is not seen (Inferred from the code, 2026-12-15).
+// the widescreen wrappers (experimental/widescreen.cpp: ui_gr_string, ui_gr_bitmap, ui_gr_bitmap_ex,
+// ui_gr_bitmap_stretched, ui_gr_bitmap_float, ui_gr_rect, ui_gr_line, gr::ui_set_clip) in the frame, reported through
+// the hook pointer exp_ui_draw_hook that this file defines and sets (round 6; the round-5 pilot patched the wrappers'
+// code instead): kind, the integer and float arguments, the shift the wrapper applies, the mode, the current colour
+// (gr_color) and the string or the bitmap's file name. As a second hash on the S line ("d <hash> n <count>") and as
+// "D <frame> W <i> ..." lines when either hash changed. ScreenTraceDrawsSkip=N (default 2): the draws of the first N
+// frames of each epoch are not hashed ("d - n -"): the load's last loading-screen draw falls into one of them and
+// depends on how long the load took (mainmenu.md, "Frame 1 of the check build"). Text drawn by gr_string directly,
+// outside the interface's wrappers, is not seen (Inferred from the code, 2026-12-15).
+//
+// Format 2 (2026-12-16): the header "# screentrace 2"; the W lines carry "rgba", the shift "sh" and "f" floats; the
+// kinds float, rect, line and clip are new; screens 9 and 22. tools/screen-trace-diff.mjs refuses to compare two
+// different formats.
 #ifdef FIXED_BUILD
 
 #include <windows.h>
@@ -32,6 +43,7 @@
 #include <string.h>
 #include "modern/modern.h"
 #include "experimental/experimental.h"
+#include "vsdk/gr/gr.h"
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/ui/ui.h"
 #include "summoner/summoner.h"
@@ -49,17 +61,25 @@ struct ui_message_box_state {
     int hover_button;
 };
 extern ui_message_box_state ui_message_box;
-// The main menu's records (game/new_mainmenu.cpp; no header declares them).
+// The screens' records (no header declares them): the main menu (game/new_mainmenu.cpp), the play menu
+// (game/new_playmenu.cpp), the help pages (game/new_help.cpp).
 extern ui_button_state mainmenu_buttons[13];
 extern int mainmenu_mouse_mode;
 extern int mainmenu_pressed_button;
+extern ui_button_state playmenu_buttons[9];
+extern int playmenu_mouse_mode;
+extern int playmenu_pressed_button;
+extern unsigned int playmenu_flags;
+extern int help_page;
+extern int help_paused_game;
+extern int help_bkgrnd_bm;
 extern int game_mouse_z;                // game/unnamed_dialogue_table_0x4feb50.cpp (no header declares it)
 
 static int st_on = -1;          // -1: the keys not read yet
 static FILE *st_file;
 static char st_path[MAX_PATH];
-static int st_every, st_from, st_to, st_last, st_before_epoch;
-static int st_epoch_seen = -1;
+static int st_every, st_from, st_to, st_last, st_before_epoch, st_draws_skip;
+static int st_epoch_seen = -1, st_epoch_frames;
 static unsigned long long st_prev_hash, st_prev_draw_hash;
 static bool st_have_prev;
 
@@ -104,6 +124,71 @@ static void st_word(char *out, size_t cap, const char *t, size_t max)
     out[k] = 0;
 }
 
+// ---- The screens' own state -------------------------------------------------------------------------------------------
+
+static void st_hash_buttons(st_hasher &x, const ui_button_state *b, int n)
+{
+    for (int k = 0; k < n; k++, b++) {
+        x.i(b->flags);
+        x.s(bm_name(b->bitmap), 64);
+        x.i(b->x); x.i(b->y); x.i(b->w); x.i(b->h);
+    }
+}
+
+static void st_dump_buttons(FILE *f, int frame, int screen, const ui_button_state *b, int n)
+{
+    for (int k = 0; k < n; k++, b++) {
+        char nm[80];
+        st_word(nm, sizeof nm, bm_name(b->bitmap), 64);
+        fprintf(f, "D %d B%d %d flags %x bm %s rect %d,%d,%d,%d\n", frame, screen, k, b->flags, nm, b->x, b->y, b->w, b->h);
+    }
+}
+
+static void st_screen_hash(st_hasher &x)
+{
+    switch (interface_cur_screen) {
+    case 14:
+        x.i(mainmenu_mouse_mode);
+        x.i(mainmenu_pressed_button);
+        st_hash_buttons(x, mainmenu_buttons, 13);
+        break;
+    case 9:
+        x.i(playmenu_mouse_mode);
+        x.i(playmenu_pressed_button);
+        x.i((int)playmenu_flags);
+        st_hash_buttons(x, playmenu_buttons, 9);
+        break;
+    case 22:
+        x.i(help_page);
+        x.i(help_paused_game);
+        x.s(bm_name(help_bkgrnd_bm), 64);
+        break;
+    }
+}
+
+static void st_screen_dump(FILE *f, int frame)
+{
+    switch (interface_cur_screen) {
+    case 14:
+        fprintf(f, "D %d S14 mode %d pressed %d\n", frame, mainmenu_mouse_mode, mainmenu_pressed_button);
+        st_dump_buttons(f, frame, 14, mainmenu_buttons, 13);
+        break;
+    case 9:
+        fprintf(f, "D %d S9 mode %d pressed %d flags %x\n", frame, playmenu_mouse_mode, playmenu_pressed_button,
+                playmenu_flags);
+        st_dump_buttons(f, frame, 9, playmenu_buttons, 9);
+        break;
+    case 22: {
+        char nm[80];
+        st_word(nm, sizeof nm, bm_name(help_bkgrnd_bm), 64);
+        fprintf(f, "D %d S22 page %d paused %x bm %s\n", frame, help_page, help_paused_game, nm);
+        break;
+    }
+    }
+}
+
+// ---- The interface's state ------------------------------------------------------------------------------------------
+
 static unsigned long long st_hash()
 {
     st_hasher x = { 1469598103934665603ull };
@@ -138,16 +223,7 @@ static unsigned long long st_hash()
     x.i(ui_choice_popup_mouse_mode);
     x.i(ui_tooltip_visible ? 1 : 0);
     x.i(ui_input_locked ? 1 : 0);
-    if (interface_cur_screen == 14) {
-        x.i(mainmenu_mouse_mode);
-        x.i(mainmenu_pressed_button);
-        for (int k = 0; k < 13; k++) {
-            const ui_button_state *b = &mainmenu_buttons[k];
-            x.i(b->flags);
-            x.s(bm_name(b->bitmap), 64);
-            x.i(b->x); x.i(b->y); x.i(b->w); x.i(b->h);
-        }
-    }
+    st_screen_hash(x);
     return x.h;
 }
 
@@ -176,147 +252,95 @@ static void st_dump(int frame)
         }
         fputc('\n', f);
     }
-    if (interface_cur_screen == 14) {
-        fprintf(f, "D %d S14 mode %d pressed %d\n", frame, mainmenu_mouse_mode, mainmenu_pressed_button);
-        for (int k = 0; k < 13; k++) {
-            const ui_button_state *b = &mainmenu_buttons[k];
-            char n[80];
-            st_word(n, sizeof n, bm_name(b->bitmap), 64);
-            fprintf(f, "D %d B14 %d flags %x bm %s rect %d,%d,%d,%d\n", frame, k, b->flags, n, b->x, b->y, b->w, b->h);
-        }
-    }
+    st_screen_dump(f, frame);
 }
 
-// ---- [Debug] ScreenTraceDraws=1: the 2D draws of the interface (a pilot's workaround) ---------------------------------
-// The interface's 2D drawing goes through the widescreen wrappers ui_gr_string / ui_gr_bitmap / ui_gr_bitmap_ex /
-// ui_gr_bitmap_stretched (experimental/widescreen.cpp; every interface unit calls them through experimental/ui_shift.h's
-// defines). Neither that file nor gr_font.cpp was the pilot's to change, so with this key the trace patches the four
-// wrappers' first 12 bytes at start with a jump here (mov rax, imm64; jmp rax); each hook records the call, puts the
-// original bytes back, calls the wrapper, and writes the jump again. Single-threaded: only the game thread draws. The
-// proper form is one hook pointer per wrapper (the request in src/rust/notes/mainmenu.md). Off by default: without the
-// key nothing is patched. Each frame's draws go into a second hash ("d <hash> n <count>" on the S line) and, when either
-// hash changed, "D <frame> W <i> ..." lines (at most 400 per frame).
-void ui_gr_bitmap(int bm, int x, int y, gr::Mode mode);
-void ui_gr_bitmap_ex(int bm, int x, int y, int w, int h, int sx, int sy, gr::Mode mode);
-void ui_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, gr::Mode mode);
-void ui_gr_string(int x, int y, const char *s, int font, gr::Mode mode);
-
-struct st_patch {
-    unsigned char *fn;
-    unsigned char orig[12], jmp[12];
-    bool ok;
-};
-static st_patch st_p_string, st_p_bitmap, st_p_bitmap_ex, st_p_bitmap_st;
+// ---- [Debug] ScreenTraceDraws=1: the 2D draws of the interface ---------------------------------------------------------
+// The hook the widescreen wrappers call first (experimental/widescreen.cpp, under MODERN_BUILD); NULL unless the key is
+// set. Single-threaded: only the game thread draws. Each frame's draws go into a second hash ("d <hash> n <count>" on
+// the S line) and, when either hash changed, "D <frame> W <i> ..." lines (at most 400 per frame).
+void (*exp_ui_draw_hook)(char kind, int bm, const char *text, const int *iv, int ni, const float *fv, int nf,
+                         const gr::Mode *mode);
 static int st_draws_on;
-
-static void st_patch_install(st_patch *p, void *fn, void *hook)
-{
-    p->fn = (unsigned char *)fn;
-    memcpy(p->orig, p->fn, 12);
-    p->jmp[0] = 0x48;                 // mov rax, imm64
-    p->jmp[1] = 0xb8;
-    memcpy(p->jmp + 2, &hook, 8);
-    p->jmp[10] = 0xff;                // jmp rax
-    p->jmp[11] = 0xe0;
-    DWORD old;
-    p->ok = VirtualProtect(p->fn, 12, PAGE_EXECUTE_READWRITE, &old) != 0;
-    if (p->ok) {
-        memcpy(p->fn, p->jmp, 12);
-        FlushInstructionCache(GetCurrentProcess(), p->fn, 12);
-    }
-}
-#define ST_CALL_ORIGINAL(p, call)                                                                                    \
-    do {                                                                                                               \
-        memcpy((p)->fn, (p)->orig, 12);                                                                                \
-        call;                                                                                                          \
-        memcpy((p)->fn, (p)->jmp, 12);                                                                                 \
-    } while (0)
 
 #define ST_DRAWS_MAX 400
 struct st_draw {
-    char kind;                        // 's' string, 'b' bitmap, 'e' bitmap_ex, 't' bitmap_stretched
-    int v[9];                         // x, y and the rest of the integer arguments
+    char kind;                        // 's' string, 'b' bitmap, 'e' bitmap_ex, 't' stretched, 'f' float, 'r' rect, 'l' line, 'c' clip
+    int v[10];                        // the integer arguments, then the shift (the last two)
     int nv;
-    unsigned mode;
+    float f[4];
+    int nf;
+    unsigned mode;                    // the mode's dword, or 0xffffffff without one (clip)
+    unsigned rgba;                    // gr_color, r in the low byte
     char text[72];                    // the string, or the bitmap's file name
 };
 static st_draw st_draws[ST_DRAWS_MAX];
 static int st_draw_count;
 static st_hasher st_draw_hash = { 1469598103934665603ull };
 
-static void st_record(char kind, const int *v, int nv, gr::Mode mode, const char *text)
+static void st_draw_record(char kind, int bm, const char *text, const int *iv, int ni, const float *fv, int nf,
+                           const gr::Mode *mode)
 {
-    unsigned m;
-    memcpy(&m, &mode, sizeof m);
+    if (ni > 10)
+        ni = 10;
+    if (nf > 4)
+        nf = 4;
+    unsigned m = 0xffffffffu;
+    if (mode)
+        memcpy(&m, mode, sizeof m);
+    unsigned rgba;
+    memcpy(&rgba, &gr_color, sizeof rgba);
+    const char *t = kind == 's' ? (text ? text : "(null)") : (kind == 'b' || kind == 'e' || kind == 't' || kind == 'f')
+                                                                 ? bm_name(bm) : "";
     st_hasher &x = st_draw_hash;
     x.i(kind);
-    for (int k = 0; k < nv; k++)
-        x.i(v[k]);
+    x.i(ni);
+    for (int k = 0; k < ni; k++)
+        x.i(iv[k]);
+    x.i(nf);
+    x.bytes(fv, sizeof(float) * nf);
     x.i((int)m);
-    x.s(text, 1024);
+    x.i((int)rgba);
+    x.s(t, 1024);
     if (st_draw_count < ST_DRAWS_MAX) {
         st_draw *d = &st_draws[st_draw_count];
         d->kind = kind;
-        d->nv = nv;
-        memcpy(d->v, v, sizeof(int) * nv);
+        d->nv = ni;
+        memcpy(d->v, iv, sizeof(int) * ni);
+        d->nf = nf;
+        if (nf)
+            memcpy(d->f, fv, sizeof(float) * nf);
         d->mode = m;
-        st_word(d->text, sizeof d->text, text, 64);
+        d->rgba = rgba;
+        st_word(d->text, sizeof d->text, t, 64);
     }
     st_draw_count++;
 }
 
-static void st_hook_string(int x, int y, const char *s, int font, gr::Mode mode)
-{
-    int v[3] = { x, y, font };
-    st_record('s', v, 3, mode, s ? s : "(null)");
-    ST_CALL_ORIGINAL(&st_p_string, ui_gr_string(x, y, s, font, mode));
-}
-static void st_hook_bitmap(int bm, int x, int y, gr::Mode mode)
-{
-    int v[2] = { x, y };
-    st_record('b', v, 2, mode, bm_name(bm));
-    ST_CALL_ORIGINAL(&st_p_bitmap, ui_gr_bitmap(bm, x, y, mode));
-}
-static void st_hook_bitmap_ex(int bm, int x, int y, int w, int h, int sx, int sy, gr::Mode mode)
-{
-    int v[6] = { x, y, w, h, sx, sy };
-    st_record('e', v, 6, mode, bm_name(bm));
-    ST_CALL_ORIGINAL(&st_p_bitmap_ex, ui_gr_bitmap_ex(bm, x, y, w, h, sx, sy, mode));
-}
-static void st_hook_bitmap_st(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, gr::Mode mode)
-{
-    int v[8] = { x, y, w, h, sx, sy, sw, sh };
-    st_record('t', v, 8, mode, bm_name(bm));
-    ST_CALL_ORIGINAL(&st_p_bitmap_st, ui_gr_bitmap_stretched(bm, x, y, w, h, sx, sy, sw, sh, mode));
-}
-
-static void st_draws_install()
-{
-    st_patch_install(&st_p_string, (void *)&ui_gr_string, (void *)&st_hook_string);
-    st_patch_install(&st_p_bitmap, (void *)&ui_gr_bitmap, (void *)&st_hook_bitmap);
-    st_patch_install(&st_p_bitmap_ex, (void *)&ui_gr_bitmap_ex, (void *)&st_hook_bitmap_ex);
-    st_patch_install(&st_p_bitmap_st, (void *)&ui_gr_bitmap_stretched, (void *)&st_hook_bitmap_st);
-    modern_log("screen trace: draws %s", st_p_string.ok && st_p_bitmap.ok && st_p_bitmap_ex.ok && st_p_bitmap_st.ok
-                                             ? "recorded (four wrappers patched)" : "NOT recorded (VirtualProtect failed)");
-}
-
 static void st_dump_draws(int frame)
 {
-    static const char *const kinds = "sbet";
-    static const char *const names[] = { "string", "bitmap", "bitmap_ex", "stretched" };
+    static const char *const kinds = "sbetfrlc";
+    static const char *const names[] = { "string", "bitmap", "bitmap_ex", "stretched", "float", "rect", "line", "clip" };
     int n = st_draw_count < ST_DRAWS_MAX ? st_draw_count : ST_DRAWS_MAX;
     for (int k = 0; k < n; k++) {
         const st_draw *d = &st_draws[k];
-        const char *name = names[strchr(kinds, d->kind) - kinds];
-        fprintf(st_file, "D %d W %d kind %s at %d,%d", frame, k, name, d->v[0], d->v[1]);
-        if (d->kind == 's')
-            fprintf(st_file, " font %d", d->v[2]);
-        else if (d->nv > 2) {
-            fprintf(st_file, " args ");
-            for (int j = 2; j < d->nv; j++)
-                fprintf(st_file, "%s%d", j > 2 ? "," : "", d->v[j]);
+        const char *kp = strchr(kinds, d->kind);
+        fprintf(st_file, "D %d W %d kind %s", frame, k, kp ? names[kp - kinds] : "?");
+        // The integers without the shift (the last two), then the shift.
+        int ni = d->nv >= 2 ? d->nv - 2 : 0;
+        fprintf(st_file, " args ");
+        for (int j = 0; j < ni; j++)
+            fprintf(st_file, "%s%d", j ? "," : "", d->v[j]);
+        if (!ni)
+            fputc('~', st_file);
+        if (d->nf) {
+            fprintf(st_file, " f ");
+            for (int j = 0; j < d->nf; j++)
+                fprintf(st_file, "%s%.9g", j ? "," : "", d->f[j]);
         }
-        fprintf(st_file, " mode %x %s %s\n", d->mode, d->kind == 's' ? "text" : "bm", d->text);
+        if (d->nv >= 2)
+            fprintf(st_file, " sh %d,%d", d->v[d->nv - 2], d->v[d->nv - 1]);
+        fprintf(st_file, " mode %x rgba %08x %s %s\n", d->mode, d->rgba, d->kind == 's' ? "text" : "bm", d->text);
     }
     if (st_draw_count > n)
         fprintf(st_file, "D %d W more %d\n", frame, st_draw_count - n);
@@ -333,6 +357,7 @@ static void st_init()
     st_last = modern_ini_int("Debug", "ScreenTraceLast", 0);
     st_before_epoch = modern_ini_int("Debug", "ScreenTraceBeforeEpoch", 0);
     st_draws_on = modern_ini_int("Debug", "ScreenTraceDraws", 0) != 0;
+    st_draws_skip = modern_ini_int("Debug", "ScreenTraceDrawsSkip", 2);
     char name[MAX_PATH];
     modern_ini_str("Debug", "ScreenTraceFile", "agent\\screentrace.txt", name, sizeof name);
     _snprintf(st_path, MAX_PATH, "%s\\%s", modern_dir(), name);
@@ -347,11 +372,11 @@ static void st_init()
         return;
     }
     setvbuf(st_file, NULL, _IOFBF, 1 << 18);
-    fprintf(st_file, "# screentrace 1\n");
-    modern_log("screen trace: %s", st_path);
+    fprintf(st_file, "# screentrace 2\n");
+    modern_log("screen trace: %s%s", st_path, st_draws_on ? " (draws recorded through the widescreen hook)" : "");
     st_on = 1;
     if (st_draws_on)
-        st_draws_install();
+        exp_ui_draw_hook = st_draw_record;
 }
 
 // The per-frame draws are reset at every call, also on frames that write no line (before the epoch, after the last).
@@ -374,19 +399,24 @@ void modern_screen_trace_frame()
     }
     if (epoch != st_epoch_seen) {
         st_epoch_seen = epoch;
+        st_epoch_frames = 0;
         st_have_prev = false;
         fprintf(st_file, "E %d\n", epoch);
     }
-    unsigned long long h = st_hash(), dh = st_draw_hash.h;
+    bool draws_hashed = st_draws_on && st_epoch_frames >= st_draws_skip;
+    st_epoch_frames++;
+    unsigned long long h = st_hash(), dh = draws_hashed ? st_draw_hash.h : 0;
     fprintf(st_file, "S %d st %d scr %d m %d,%d h %016llx", frame, gameseq_state_cur, interface_cur_screen,
             game_mouse_x, game_mouse_y, h);
-    if (st_draws_on)
+    if (draws_hashed)
         fprintf(st_file, " d %016llx n %d", dh, st_draw_count);
+    else if (st_draws_on)
+        fprintf(st_file, " d - n -");
     fputc('\n', st_file);
-    if (!st_have_prev || h != st_prev_hash || (st_draws_on && dh != st_prev_draw_hash) ||
+    if (!st_have_prev || h != st_prev_hash || (draws_hashed && dh != st_prev_draw_hash) ||
         (st_every > 0 && frame % st_every == 0) || (frame >= st_from && frame <= st_to)) {
         st_dump(frame);
-        if (st_draws_on)
+        if (draws_hashed)
             st_dump_draws(frame);
     }
     st_prev_hash = h;

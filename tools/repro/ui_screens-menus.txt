@@ -1,0 +1,127 @@
+# testsaves/01-barbarian-fighter.sav (Masad), 2026-12-16, round 6 module ui_screens (src/rust/notes/ui_screens.md): the
+# play menu (screen 9, game/new_playmenu.cpp) and the help pages (screen 22, game/new_help.cpp) through the player's
+# own keys and clicks, with the screen trace and its draw list on ([Debug] ScreenTrace=1, ScreenTraceDraws=1,
+# agent\screentrace.txt; compare with tools/screen-trace-diff.mjs) and captures (agent\ui-*.bmp).
+# Esc opens the play menu (hud_key_playmenu); the cursor over every entry and the close box; a press on New dragged off
+# and released (mouse mode 1, no action); New then No (playmenu_confirm_new_game, mainmenu_confirm_new_game_cb 1);
+# Save (playmenu_open_save: in this save the save screen, 8, open_saveload's screen; Esc closes it), Esc (the play
+# menu again) and the close box (button 7). F1 in play
+# (help_init in game): Right, Right, PageDown, Space (wraps to page 0), Left (to page 3), Up, Esc (back to play).
+# Esc twice (open, then playmenu_handle_click's Esc). Esc, Quit, Yes (mainmenu_confirm_quit_cb 0,
+# game_abandon_to_menu: the player's path to the main menu, state 1); F1 on the main menu (help_init from the menu),
+# Right, Esc (back to screen 14). Positions are capture pixels of the 2560x1440 test window, from the play menu's
+# records in an exploration run (game x = (2 cx - 320) / 1.875, y = 2 cy / 1.875; no widescreen shift in this window).
+# 1,800 frames = 30 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1800
+atframe 60
+postkey Esc
+atframe 100
+move 300 200
+atframe 130
+move 626 332
+atframe 160
+move 640 352
+atframe 190
+move 640 371
+atframe 200
+capture ui-a
+atframe 220
+move 640 391
+atframe 250
+move 637 418
+atframe 280
+move 626 451
+atframe 310
+move 704 313
+atframe 320
+capture ui-b
+atframe 340
+move 640 352
+atframe 350
+down left
+atframe 370
+capture ui-c
+atframe 380
+move 300 200
+atframe 400
+up left
+atframe 420
+move 640 352
+atframe 430
+click 640 352
+atframe 480
+capture ui-d
+atframe 490
+move 702 438
+atframe 500
+click 702 438
+atframe 550
+move 640 371
+atframe 560
+click 640 371
+atframe 610
+capture ui-e
+atframe 620
+info
+postkey Esc
+atframe 660
+postkey Esc
+atframe 690
+move 704 313
+atframe 700
+click 704 313
+atframe 740
+info
+atframe 760
+postkey F1
+atframe 800
+capture ui-f
+atframe 820
+postkey Right
+atframe 860
+postkey Right
+atframe 880
+capture ui-g
+atframe 900
+postkey PageDown
+atframe 940
+postkey Space
+atframe 980
+postkey Left
+atframe 1000
+capture ui-h
+atframe 1020
+postkey Up
+atframe 1060
+postkey Esc
+atframe 1120
+postkey Esc
+atframe 1160
+postkey Esc
+atframe 1220
+postkey Esc
+atframe 1250
+move 626 451
+atframe 1260
+click 626 451
+atframe 1300
+move 554 438
+atframe 1320
+click 554 438
+atframe 1400
+info
+atframe 1440
+postkey F1
+atframe 1480
+capture ui-i
+atframe 1500
+postkey Right
+atframe 1540
+postkey Esc
+atframe 1600
+capture ui-j
+atframe 1700
+info
+atframe 1800
