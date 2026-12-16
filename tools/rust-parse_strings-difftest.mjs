@@ -117,7 +117,7 @@ const MUTANTS = [
   ["string", "float String::to_float()", "return (float)atof(buf);", "return (float)atof(buf) + 1.0f;"],
   ["string", "void String::trim()", "trim_left();", ";"],
   ["string", "bool String::clear_thunk()", "return empty();", "return !empty();"],
-  ["string", "String &String::operator=(const String &other)", "strcpy(buf, other.buf);", "strcpy(buf, other.buf); buf[0] ^= 1;"],
+  ["string", "String &String::operator=(const String &other)", "strcpy(buf, other.buf);", "{ strcpy(buf, other.buf); buf[0] ^= 1; }"],
   ["string", "String &String::operator=(const char *s)", "assign_n(\"\", -1);", "assign_n(\"n\", -1);"],
   ["string", "String &String::operator=(char c)", "p[0] = c;", "p[0] = c + 1;"],
   ["string", "char &String::operator[](int n)", "if (n >= 0 && n < max_len)", "if (n > 0 && n < max_len)"],
