@@ -17,6 +17,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <ctype.h>
+#include <setjmp.h>
 #include "vsdk/os/console.h"
 #include "vsdk/os/debug.h"
 #include "vsdk/os/memory.h"
@@ -43,6 +44,8 @@
 #include "summoner/level_info.h"
 #include "summoner/player/player.h"
 #include "summoner/interface/interface.h"
+#include "vsdk/geom/effect_mem.h"
+#include <new>
 #include "engine/rust/characterinfo_rust.h"
 
 // ---- The log, the streams ---------------------------------------------------------------------------------------------
@@ -102,13 +105,13 @@ extern "C" long long difftest_stub_hit(const char *name)
 }
 
 // The error path: DebugError ends the call (both sides must stop at the same point).
-static void *g_jmp[5];
+static jmp_buf g_jmp;   // the CRT longjmp (an unwind on Win64: every frame, Rust ones included, has unwind data)
 static bool g_jmp_set;
 void DebugError(const char *file, int line, const char *msg)
 {
     L("DebugError %d %s\n", line, S(msg));
     if (g_jmp_set)
-        __builtin_longjmp(g_jmp, 1);
+        longjmp(g_jmp, 1);
     fprintf(stderr, "DebugError outside a case: %s\n", S(msg));
     exit(4);
 }
@@ -296,7 +299,11 @@ struct fake_inst_t { alignas(16) unsigned char b[sizeof(character_instance)]; };
 struct fake_char_t { alignas(16) unsigned char b[sizeof(Character)]; };
 struct fake_player_t { alignas(16) unsigned char b[sizeof(Player)]; };
 enum { NCA = 3, NCH = 4, NPL = 3 };
+struct fake_item_t { alignas(16) unsigned char b[sizeof(item_info)]; };
+struct fake_type_t { alignas(16) unsigned char b[sizeof(ItemType)]; };
 struct world_t {
+    fake_item_t item[2];
+    fake_type_t type[2];
     fake_ca_t ca[NCA];
     fake_inst_t inst[NCH];
     fake_char_t ch[NCH];
@@ -308,11 +315,13 @@ static character_instance *INST(int i) { return (character_instance *)W.inst[i].
 static Character *CH(int i) { return (Character *)W.ch[i].b; }
 static Player *PL(int i) { return (Player *)W.pl[i].b; }
 
+static bool g_rec_only;   // the level-load tests: records only (a slot copy lacks the moves s_records adds)
+static bool g_ca_always;   // level_load_preload reads ca->name without a NULL test (as the original): no NULL there
 ca_character *ca_find_character(const char *name)
 {
     unsigned h = hs(name) ^ g_hash_salt;
     L("ca_find_character %s\n", S(name));
-    return h % 5 == 0 ? NULL : CA(h % NCA);
+    return h % 5 == 0 && !g_ca_always ? NULL : CA(h % NCA);
 }
 int ca_character::add_skeleton(const char *filename, const char *name, bool is_state, int unused, bool check_dup,
                                bool root_rotation)
@@ -385,6 +394,37 @@ void process_command(int arg_types)
     L("process_command %d -> %u\n", arg_types, arg_type);
 }
 void print_to_console(const char *text, int flags) { L("print_to_console %s %d\n", S(text), flags); }
+// The level-load mocks (the five anim and stat screen functions).
+Player party_list, player_list_other;
+Character living_list, living_list_inactive;
+void set_current_mempool(Mempool *pool) { L("set_current_mempool %p\n", (void *)pool); }
+void ca_load_preload_index(const char *name) { L("ca_load_preload_index %s\n", S(name)); }
+vfx_base *vfx_preload(const char *name, int *out_index)
+{
+    L("vfx_preload %s %p\n", S(name), (void *)out_index);
+    return NULL;
+}
+void Character::apply_hero_model(int heavy) { L("apply_hero_model %p %d\n", (void *)this, heavy); }
+void character_instance::rewind_anim(int anim) { L("rewind_anim %p %d\n", (void *)this, anim); }
+void ca_character::free_skeleton(int index) { L("free_skeleton %p %d\n", (void *)this, index); }
+// operator new: inside a case one scratch block (the anim buffers are only handed to the Mempool mock), logged.
+alignas(16) static char new_block[1 << 20];
+void *operator new(size_t n)
+{
+    if (g_in_case) {
+        L("operator new %zu\n", n);
+        return new_block;
+    }
+    void *p = malloc(n ? n : 1);
+    if (!p)
+        abort();
+    return p;
+}
+void operator delete(void *p) noexcept
+{
+    if (p != new_block)
+        free(p);
+}
 
 // ---- The public names: the side under test --------------------------------------------------------------------------
 #define SIDE(RS, CPP) return g_side ? RS : CPP
@@ -445,7 +485,11 @@ void multi_charinfo_slot_release(char_info *info) { SIDE(rs_characterinfo_multi_
 void multi_charinfo_slots_clear() { SIDE(rs_characterinfo_multi_charinfo_slots_clear(), cpp_multi_charinfo_slots_clear()); }
 void *charinfo_get_multi_appearance(char_info *info) { SIDE(rs_characterinfo_charinfo_get_multi_appearance(info), cpp_charinfo_get_multi_appearance(info)); }
 void cmd_All_summons() { SIDE(rs_characterinfo_cmd_All_summons(), cpp_cmd_All_summons()); }
-void cmd_Quick_combo() { SIDE(rs_characterinfo_cmd_Quick_combo(), cpp_cmd_Quick_combo()); }
+void cmd_Quick_combo() { SIDE(rs_characterinfo_cmd_Quick_combo(), cpp_cmd_Quick_combo()); }void characterinfo_load_party_anims(char_info *info, int anim_class, bool load_sounds, int summon) { SIDE(rs_characterinfo_characterinfo_load_party_anims(info, anim_class, load_sounds, summon), cpp_characterinfo_load_party_anims(info, anim_class, load_sounds, summon)); }
+void level_load_preload(char_info *info, bool load_sounds, int summon, Mempool *pool) { SIDE(rs_characterinfo_level_load_preload(info, load_sounds, summon, pool), cpp_level_load_preload(info, load_sounds, summon, pool)); }
+void characterinfo_alloc_level_buffers() { SIDE(rs_characterinfo_characterinfo_alloc_level_buffers(), cpp_characterinfo_alloc_level_buffers()); }
+void statscreen_load_anim(Character *c, int heavy) { SIDE(rs_characterinfo_statscreen_load_anim(c, heavy), cpp_statscreen_load_anim(c, heavy)); }
+void statscreen_unload_anim(Character *c) { SIDE(rs_characterinfo_statscreen_unload_anim(c), cpp_statscreen_unload_anim(c)); }
 const char *material_names[MAX_MATERIALS] = { "default", "flesh", "leather", "stone", "wood", "bone", "fire", "water", "gas",
     "ice", "copper", "gold", "bronze", "iron", "silver", "admantium", "volitionite" };   // as items.cpp
 const char *anim_class_names[9] = { "none", "swords", "large swords", "maces", "staves", "pole arms", "bows", "crossbows",
@@ -469,6 +513,10 @@ int charinfo_collect_moves(move_info **out, int max, char_info *info, int catego
 
 // ---- The fake world -----------------------------------------------------------------------------------------------------
 extern bool charinfo_party_loaded;
+extern void *joseph_anim_buffer, *jekhar_anim_buffer, *flece_anim_buffer, *rosalind_anim_buffer, *summon_anim_buffer,
+    *statscreen_anim_buffer;
+extern int joseph_anim_buffer_size, jekhar_anim_buffer_size, flece_anim_buffer_size, rosalind_anim_buffer_size,
+    summon_anim_buffer_size, statscreen_anim_buffer_size, charinfo_level_mem_used, charinfo_anim_mem_total;
 static const char *const rec_names[] = {
     "Joseph", "Jekhar", "Flece", "Rosalind", "Golem", "Blue Imp", "Mist Elemental", "Red Minotaur", "Wraith",
     "Tiger Rider", "Mummy", "Onif", "Blood Elemental", "Jade Golem", "Celestial Samurai", "Spirit of Laharah",
@@ -493,6 +541,8 @@ static move_info *MV(int i) { return &move_infos[i]; }
 
 static void make_world(int nrec)
 {
+    g_ca_always = false;
+    g_rec_only = false;
     memset(char_infos, 0, sizeof(char_infos));
     memset(move_infos, 0, sizeof(move_infos));
     memset(multi_charinfo_slots, 0, sizeof(multi_charinfo_slots));
@@ -598,8 +648,11 @@ static void make_world(int nrec)
         for (int t = 0; t < 6; t++)
             multi_charinfo_slots[s].textures[t] = wi(0, 99);
     }
-    for (int i = 0; i < NCA; i++)
+    static const char *const ca_names[] = { "joseph", "tigr_rider", "gsal" };   // the hash of a skeleton set name has 4+ digits
+    for (int i = 0; i < NCA; i++) {
         *(int *)(W.ca[i].b + offsetof(ca_character, num_anims)) = wi(-1, 5);
+        strcpy((char *)W.ca[i].b, ca_names[i]);
+    }
     for (int i = 0; i < NCH; i++) {
         Character *c = CH(i);
         *(character_instance **)(W.ch[i].b + offsetof(Character, instance)) = INST(i);
@@ -610,8 +663,37 @@ static void make_world(int nrec)
         c->cur_anim = wi(0, 9);
         c->default_prop_tag = wi(0, 9);
     }
+    for (int i = 0; i < 2; i++) {
+        item_info *it = (item_info *)W.item[i].b;
+        ItemType *ty = (ItemType *)W.type[i].b;
+        it->type = ty;
+        ty->weapon_class = wi(0, 8);
+        ty->slot = wb(50) ? 8 : wi(0, 9);
+    }
+    for (int i = 0; i < NCH; i++) {
+        Character *c = CH(i);
+        for (int e = 0; e < 10; e++)
+            c->equipment[e] = wb(40) ? (item_info *)W.item[wi(0, 1)].b : NULL;
+    }
+    // the living lists: each character in one of them, or none
+    living_list.live_next = living_list.live_prev = &living_list;
+    living_list_inactive.live_next = living_list_inactive.live_prev = &living_list_inactive;
+    for (int i = 0; i < NCH; i++) {
+        Character *head = wb(60) ? &living_list : (wb(50) ? &living_list_inactive : NULL);
+        if (head)
+            live_list_append(head, CH(i));
+    }
+    party_list.next = party_list.prev = &party_list;
+    player_list_other.next = player_list_other.prev = &player_list_other;
     for (int i = 0; i < NPL; i++) {
         Player *p = PL(i);
+        Player *head = wb(70) ? &party_list : (wb(50) ? &player_list_other : NULL);
+        if (head) {
+            p->prev = head->prev;
+            p->next = head;
+            head->prev->next = p;
+            head->prev = p;
+        }
         p->char_info = nrec ? wi(0, nrec - 1) : 0;
         p->handle = wi(0, NCH + 1);
         p->default_chain = wi(0, 5);
@@ -656,6 +738,9 @@ static void gen_resistances()
         T("  \"%s\" \"%s\"\r\n", damage_type_names[wi(0, 6)], resistance_level_type_names[wi(0, 5)]);
     T("#Resistances End\r\n");
 }
+// load_party: at most one cast move per file (160 files share the text; charinfo_cast_spells holds 250, and the
+// original writes past it: counted, and the neighbour of the Rust static is not the C++'s).
+static int g_cast_moves_max = -1;
 static void gen_record(int max_moves, int alt_pct)
 {
     T("$Character: \"%s\"\r\n", species_name());
@@ -726,7 +811,10 @@ static void gen_record(int max_moves, int alt_pct)
     if (wb(40))
         T("+Sound Folder: \"sounds%d\"\r\n", wi(0, 3));
     for (int n = wi(0, max_moves); n > 0; n--) {
-        T("+Move: \"%s\"\r\n", move_type_names[wi(0, 14)]);
+        int ty = wi(0, 14);
+        if (g_cast_moves_max >= 0 && ty == MOVE_TYPE_CAST && g_cast_moves_max-- == 0)
+            ty = 8;
+        T("+Move: \"%s\"\r\n", move_type_names[ty]);
         T("  $Animation: \"%s\"\r\n", anim_files[wi(0, 15)]);
         if (wb(20))
             T("  +Turning\r\n");
@@ -781,6 +869,8 @@ static void gen_file(int records, int max_moves, int alt_pct)
     file_blast_buffer = g_text;   // parse.cpp global: TextFile::Open takes the text from it (packfile_find_in_packfile below)
 }
 
+static void s_records();
+static void s_records_ca() { s_records(); g_ca_always = true; }
 // ---- The tests ------------------------------------------------------------------------------------------------------------
 static long long g_result;
 static unsigned g_result_f;
@@ -792,7 +882,7 @@ static void set_name_arg()
                                       "Jade Dragon", "INVALID", "str37", "Mist Elemental" };
     snprintf(A_s, sizeof A_s, "%s", ns[wi(0, 11)]);
 }
-static char_info *rec_arg() { return num_char_infos && wb(85) ? REC(wi(0, num_char_infos - 1)) : &multi_charinfo_slots[wi(0, 3)].info; }
+static char_info *rec_arg() { return num_char_infos && (g_rec_only || wb(85)) ? REC(wi(0, num_char_infos - 1)) : &multi_charinfo_slots[wi(0, 3)].info; }
 static move_info *mv_arg()
 {
     char_info *c = REC(wi(0, num_char_infos - 1));
@@ -818,7 +908,52 @@ static void no_setup() {}
 static void s_ints() { for (int i = 0; i < 8; i++) A_i[i] = wi(-3, 300); A_i[0] = wi(-2, 0x58); A_i[1] = wi(-1, 5); }
 static void s_name() { s_ints(); set_name_arg(); }
 static void s_parse() { s_ints(); gen_file(wi(1, 3), wi(0, 25), 25); }
-static void s_party() { s_ints(); charinfo_party_loaded = wb(5); gen_file(1, wi(0, 8), 0); }   // every one of the 160 files gets this text: no alternate (256 records)
+// Every record gets its stat screen moves (0x9e, 0x9f; loaded, every class), and every character points at a record
+// (the functions read the moves through NULL when they are missing, as the original; and a multiplayer slot's record
+// would send charinfo_create_character_instance into the mesh of a NULL skeleton set).
+static void s_records()
+{
+    s_ints();
+    int nm = MAX_TOTAL_MOVES - 1;
+    for (int i = 0; i < num_char_infos; i++) {
+        REC(i)->anim_class |= 1;
+        static const int ids[] = { 0x9f, 0x9e, 0x92 };   // 0x92: the town remap reads its anim without a NULL test
+        for (int id : ids) {
+            move_info *m = MV(nm--);
+            m->id = id;
+            m->category = MOVE_TYPE_STATE;
+            m->anim = wi(0, 6);
+            m->anim_class = 0x1ff;
+            m->anim_file = intern("stat_anim");
+            m->action = intern("statscreen light");
+            m->next = (move_info *)REC(i)->moves[MOVE_TYPE_STATE];
+            REC(i)->moves[MOVE_TYPE_STATE] = m;
+        }
+    }
+    // the free list must not hold the moves taken above
+    move_info_free_list = NULL;
+    // not a town (nor templeint): the town remap reads the 0x92 move's anim with the loaded-only test, which an unload
+    // before it can make NULL (the original's crash); charinfo_remap_town_moves itself covers the town branch
+    level_is_town = false;
+    if (!_stricmp(level_info.filename, "templeint"))
+        strcpy(level_info.filename, "sewer");
+    g_rec_only = true;
+    for (int i = 0; i < NCH; i++)
+        CH(i)->info = REC(wi(0, num_char_infos - 1));
+}
+// The remap: every record has its 0x92 state move (read without a NULL test in towns), towns and levels at random.
+static void s_remap()
+{
+    bool town = level_is_town;
+    char f[32];
+    memcpy(f, level_info.filename, sizeof f);
+    s_records();
+    level_is_town = town;
+    memcpy(level_info.filename, f, sizeof f);
+}
+static void s_ca() { s_records(); g_ca_always = true; }
+static void s_records_ca();
+static void s_party() { s_ints(); charinfo_party_loaded = wb(5); g_cast_moves_max = 1; gen_file(1, wi(0, 8), 0); g_cast_moves_max = -1; }   // every one of the 160 files gets this text: no alternate (256 records)
 
 static fn_test tests[] = {
     { "move_skip_on_level", 30, s_ints, [] { R(move_skip_on_level(rec_arg(), mv_arg(), A_i[2] & 1)); } },
@@ -851,7 +986,7 @@ static fn_test tests[] = {
     { "skill_has_flag8", 0, s_ints, [] { R(skill_has_flag8(wi(0, MAX_SKILLS - 1))); } },
     { "skill_is_combat_special", 0, s_ints, [] { R(skill_is_combat_special(A_i[0] % 0x14)); } },
     { "charinfo_load_move_anim", 8, s_ints, [] { charinfo_load_move_anim(rec_arg(), CA(wi(0, NCA - 1)), mv_arg(), A_i[2] & 1, A_i[3], A_i[4] & 1); } },
-    { "charinfo_remap_town_moves", 10, s_ints, [] { charinfo_remap_town_moves(rec_arg(), A_i[2] & 1); } },
+    { "charinfo_remap_town_moves", 10, s_remap, [] { charinfo_remap_town_moves(rec_arg(), A_i[2] & 1); } },
     { "str_hash_nocase_rol6", 0, s_name, [] { char b[64]; snprintf(b, sizeof b, "%s%c%c", A_s, (char)wi(-128, 127), (char)wi(1, 255));
         R(str_hash_nocase_rol6(wb(5) ? NULL : b)); } },
     { "charinfo_mark_anims_loaded", 20, s_ints, [] { charinfo_mark_anims_loaded(rec_arg()); } },
@@ -888,6 +1023,12 @@ static fn_test tests[] = {
     { "charinfo_get_multi_appearance", 5, s_ints, [] { RP(charinfo_get_multi_appearance(rec_arg())); } },
     { "cmd_All_summons", 0, no_setup, [] { cmd_All_summons(); } },
     { "cmd_Quick_combo", 0, no_setup, [] { cmd_Quick_combo(); } },
+    { "characterinfo_load_party_anims", 10, s_ca, [] { characterinfo_load_party_anims(rec_arg(), wi(-1, 9), A_i[2] & 1, wi(0, 1)); } },
+    { "level_load_preload", 10, s_ca, [] { static Mempool *const pools[] = { NULL, &summon_mempool, &joseph_anim_mempool };
+        level_load_preload(rec_arg(), A_i[2] & 1, wi(0, 1), pools[wi(0, 2)]); } },
+    { "characterinfo_alloc_level_buffers", 10, s_records_ca, [] { characterinfo_alloc_level_buffers(); } },
+    { "statscreen_load_anim", 6, s_records, [] { statscreen_load_anim(CH(wi(0, NCH - 1)), wi(0, 1)); } },
+    { "statscreen_unload_anim", 6, s_records, [] { statscreen_unload_anim(CH(wi(0, NCH - 1))); } },
 };
 #define NTESTS (int)(sizeof tests / sizeof tests[0])
 static_assert(NTESTS == RS_CHARACTERINFO_FUNCS, "one test per ported function");
@@ -901,12 +1042,16 @@ struct state_t {
     int n, used;
     move_info *free_list;
     world_t w;
+    unsigned char lists[2 * sizeof(Player) + 2 * sizeof(Character)];
     sg_var sg[64];
     int sg_n;
     int gf;
     bool town, all, quick, party_loaded;
     unsigned summon_off, arg;
     char sbuf[0x400];
+    void *bufs[6];
+    int sizes[8];
+    int preload_loaded;
 };
 static state_t st0, stA, stB;
 static void take(state_t *s)
@@ -919,6 +1064,10 @@ static void take(state_t *s)
     s->used = charinfo_cast_spells_used;
     s->free_list = move_info_free_list;
     s->w = W;
+    memcpy(s->lists, &party_list, sizeof(Player));
+    memcpy(s->lists + sizeof(Player), &player_list_other, sizeof(Player));
+    memcpy(s->lists + 2 * sizeof(Player), &living_list, sizeof(Character));
+    memcpy(s->lists + 2 * sizeof(Player) + sizeof(Character), &living_list_inactive, sizeof(Character));
     memcpy(s->sg, sg, sizeof sg);
     s->sg_n = sg_n;
     s->gf = game_flags;
@@ -929,6 +1078,13 @@ static void take(state_t *s)
     s->summon_off = summon_mempool.offset;
     s->arg = arg_type;
     memcpy(s->sbuf, string_buffer, sizeof s->sbuf);
+    void *b[6] = { joseph_anim_buffer, jekhar_anim_buffer, flece_anim_buffer, rosalind_anim_buffer, summon_anim_buffer,
+                   statscreen_anim_buffer };
+    memcpy(s->bufs, b, sizeof b);
+    int z[8] = { joseph_anim_buffer_size, jekhar_anim_buffer_size, flece_anim_buffer_size, rosalind_anim_buffer_size,
+                 summon_anim_buffer_size, statscreen_anim_buffer_size, charinfo_level_mem_used, charinfo_anim_mem_total };
+    memcpy(s->sizes, z, sizeof z);
+    s->preload_loaded = ca_preload_loaded;
 }
 static void put(const state_t *s)
 {
@@ -940,6 +1096,10 @@ static void put(const state_t *s)
     charinfo_cast_spells_used = s->used;
     move_info_free_list = s->free_list;
     W = s->w;
+    memcpy(&party_list, s->lists, sizeof(Player));
+    memcpy(&player_list_other, s->lists + sizeof(Player), sizeof(Player));
+    memcpy(&living_list, s->lists + 2 * sizeof(Player), sizeof(Character));
+    memcpy(&living_list_inactive, s->lists + 2 * sizeof(Player) + sizeof(Character), sizeof(Character));
     memcpy(sg, s->sg, sizeof sg);
     sg_n = s->sg_n;
     game_flags = s->gf;
@@ -950,6 +1110,12 @@ static void put(const state_t *s)
     summon_mempool.offset = s->summon_off;
     arg_type = s->arg;
     memcpy(string_buffer, s->sbuf, sizeof s->sbuf);
+    joseph_anim_buffer = s->bufs[0]; jekhar_anim_buffer = s->bufs[1]; flece_anim_buffer = s->bufs[2];
+    rosalind_anim_buffer = s->bufs[3]; summon_anim_buffer = s->bufs[4]; statscreen_anim_buffer = s->bufs[5];
+    joseph_anim_buffer_size = s->sizes[0]; jekhar_anim_buffer_size = s->sizes[1]; flece_anim_buffer_size = s->sizes[2];
+    rosalind_anim_buffer_size = s->sizes[3]; summon_anim_buffer_size = s->sizes[4]; statscreen_anim_buffer_size = s->sizes[5];
+    charinfo_level_mem_used = s->sizes[6]; charinfo_anim_mem_total = s->sizes[7];
+    ca_preload_loaded = s->preload_loaded;
 }
 static const char *first_diff(const char *what, const void *a, const void *b, size_t n)
 {
@@ -968,7 +1134,7 @@ static const char *diff(const state_t *a, const state_t *b)
     if ((w = first_diff("char_infos", a->ci, b->ci, sizeof a->ci)) || (w = first_diff("move_infos", a->mv, b->mv, sizeof a->mv))
         || (w = first_diff("multi_charinfo_slots", a->slots, b->slots, sizeof a->slots))
         || (w = first_diff("charinfo_cast_spells", a->cast, b->cast, sizeof a->cast))
-        || (w = first_diff("world", &a->w, &b->w, sizeof a->w)) || (w = first_diff("savegame", a->sg, b->sg, sizeof a->sg))
+        || (w = first_diff("world", &a->w, &b->w, sizeof a->w)) || (w = first_diff("lists", a->lists, b->lists, sizeof a->lists)) || (w = first_diff("savegame", a->sg, b->sg, sizeof a->sg))
         || (w = first_diff("string_buffer", a->sbuf, b->sbuf, sizeof a->sbuf)))
         return w;
     if (a->n != b->n) return "num_char_infos";
@@ -980,11 +1146,16 @@ static const char *diff(const state_t *a, const state_t *b)
     if (a->party_loaded != b->party_loaded) return "charinfo_party_loaded";
     if (a->summon_off != b->summon_off) return "summon_mempool.offset";
     if (a->arg != b->arg) return "arg_type";
+    if (memcmp(a->bufs, b->bufs, sizeof a->bufs)) return "anim buffers";
+    if (memcmp(a->sizes, b->sizes, sizeof a->sizes)) return "anim buffer sizes / mem counters";
+    if (a->preload_loaded != b->preload_loaded) return "ca_preload_loaded";
     return NULL;
 }
 
 static char log_c[sizeof g_log];
-// noinline, and the test through a static: __builtin_longjmp restores only the frame and stack pointers.
+// noinline, and the test through a static (a local is not reliable after a longjmp). __builtin_setjmp was tried first:
+// on Win64 it restored neither the xmm6-15 of the frames it skipped nor this frame's own saves, and main's xmm12 came back
+// wrong.
 static fn_test *volatile g_t;
 __attribute__((noinline)) static void run_side(fn_test *t, int side, unsigned long long ret_seed, unsigned long long world_seed)
 {
@@ -998,7 +1169,7 @@ __attribute__((noinline)) static void run_side(fn_test *t, int side, unsigned lo
     g_in_case = true;
     g_jmp_set = true;
     g_t = t;
-    if (__builtin_setjmp(g_jmp) == 0)
+    if (setjmp(g_jmp) == 0)
         g_t->run();
     else
         L("(ended by DebugError)\n");
@@ -1045,9 +1216,12 @@ int main(int argc, char **argv)
         int stubs_c = g_stub_hits;
         memcpy(log_c, g_log, g_len);
         size_t len_c = g_len;
+        log_c[len_c < sizeof log_c ? len_c : sizeof log_c - 1] = 0;   // strstr below reads to the NUL
         if (strstr(log_c, "(ended by DebugError)")) {
             errors++;
             t->errs++;
+            if (getenv("CI_DIFFTEST_ERRLOG") && t->errs == 1)
+                fprintf(stderr, "first DebugError of %s:\n%.*s\n", t->name, (int)(len_c > 600 ? 600 : len_c), log_c + (len_c > 600 ? len_c - 600 : 0));
         }
         take(&stA);
         put(&st0);

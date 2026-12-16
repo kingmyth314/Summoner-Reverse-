@@ -1,5 +1,5 @@
 // The differential test of the Rust port's characterinfo module (2026-12-15, round 5; src/rust/notes/characterinfo.md):
-// all 60 ported functions of game/characterinfo.cpp on random fake worlds and generated .tbl text, the C++ reference body
+// all 65 ported functions of game/characterinfo.cpp on random fake worlds and generated .tbl text, the C++ reference body
 // against the Rust export, with mocks that log every call into other C++ (name and arguments, in order). See
 // src/rust/pathfinding/src/characterinfo/difftest.cpp. No game files.
 //
@@ -7,7 +7,7 @@
 //
 // --mutate NAME: the negative control. game/characterinfo.cpp is copied into the build folder with one deliberate
 // one-line change in function NAME (the table below; never in the source tree), and the test must report differences
-// for that function. --mutate all runs every mutant in turn (20,000 cases each, so about 333 per function) and prints
+// for that function. --mutate all runs every mutant in turn (20,000 cases each, so about 308 per function) and prints
 // one line per mutant; exit code 0 only if every mutant was caught.
 //
 // Built as tools/rust-gameplay-difftest.mjs builds its test: the Rust module alone with rustc
@@ -97,6 +97,11 @@ const MUTANTS = [
   ["ci", "charinfo_get_multi_appearance", "return slot->textures;", "return slot->textures + 1;"],
   ["ci", "cmd_All_summons", "All_summons ^= 1;", "All_summons = 1;"],
   ["ci", "cmd_Quick_combo", "Quick_combo ^= 1;", "Quick_combo = 1;"],
+  ["ci", "characterinfo_load_party_anims", "pool = &jekhar_anim_mempool;", "pool = &flece_anim_mempool;"],
+  ["ci", "level_load_preload", "strcat(name, \".svf\");", "strcat(name, \".svg\");"],
+  ["ci", "characterinfo_alloc_level_buffers", "flece_anim_buffer_size = 0x57800;", "flece_anim_buffer_size = 0x57000;"],
+  ["ci", "statscreen_load_anim", "statscreen_mempool.Copy((char *)statscreen_anim_buffer, 0x7800, \"statscreen\");", "statscreen_mempool.Copy((char *)statscreen_anim_buffer, 0x7000, \"statscreen\");"],
+  ["ci", "statscreen_unload_anim", "c->anim_statscreen = -1;", "c->anim_statscreen = -2;"],
 ];
 
 function mutate(text, [, fn, from, to]) {

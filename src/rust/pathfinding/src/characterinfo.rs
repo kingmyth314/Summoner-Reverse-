@@ -167,6 +167,9 @@ pub const CH_LEVEL: usize = 1636;
 pub const CH_CUR_ANIM: usize = 1840;
 pub const CH_INFO: usize = 1928;
 pub const CH_DEFAULT_PROP_TAG: usize = 1940;
+pub const CH_LIVE_NEXT: usize = 816;
+pub const CH_ANIM_STATSCREEN: usize = 1620;
+pub const PL_NEXT: usize = 0;
 pub const PL_CHAR_INFO: usize = 16;
 pub const PL_HANDLE: usize = 20;
 pub const PL_DEFAULT_CHAIN: usize = 412;
@@ -310,15 +313,21 @@ pub const F_SLOTS_CLEAR: usize = 56;
 pub const F_MULTI_APPEARANCE: usize = 57;
 pub const F_CMD_ALL_SUMMONS: usize = 58;
 pub const F_CMD_QUICK_COMBO: usize = 59;
-pub const F_FUNCS: usize = 60;
+pub const F_LOAD_PARTY_ANIMS: usize = 60;
+pub const F_LEVEL_LOAD_PRELOAD: usize = 61;
+pub const F_ALLOC_LEVEL_BUFFERS: usize = 62;
+pub const F_STATSCREEN_LOAD: usize = 63;
+pub const F_STATSCREEN_UNLOAD: usize = 64;
+pub const F_FUNCS: usize = 65;
 /// Events after the functions (the original's unchecked indexes, characterinfo-design.md section 6).
-pub const E_CHARINFO_FULL: usize = 60; // parse_table / +Alternate character: at num_char_infos >= 256
-pub const E_NO_HERO_RECORD: usize = 61; // chain_config_reset_defaults: charinfo_find_by_species gave -1
-pub const E_DEFAULT_WEAPONS: usize = 62; // a third $Default Weapon: (past the two slots)
-pub const E_TRIGGERS: usize = 63; // a fourth $Trigger: (past the three slots)
-pub const E_UNKNOWN_SKILL: usize = 64; // $Skill: with an unknown name (writes skill[84] = up_skill)
-pub const E_CAST_SPELLS_FULL: usize = 65; // load_party: a cast spell past charinfo_cast_spells[250]
-pub const C_COUNT: usize = 66;
+pub const E_CHARINFO_FULL: usize = 65; // parse_table / +Alternate character: at num_char_infos >= 256
+pub const E_NO_HERO_RECORD: usize = 66; // chain_config_reset_defaults: charinfo_find_by_species gave -1
+pub const E_DEFAULT_WEAPONS: usize = 67; // a third $Default Weapon: (past the two slots)
+pub const E_TRIGGERS: usize = 68; // a fourth $Trigger: (past the three slots)
+pub const E_UNKNOWN_SKILL: usize = 69; // $Skill: with an unknown name (writes skill[84] = up_skill)
+pub const E_CAST_SPELLS_FULL: usize = 70; // load_party: a cast spell past charinfo_cast_spells[250]
+pub const E_SHORT_HASH: usize = 71; // level_load_preload: a name hash of fewer than 4 digits (reads before its buffer)
+pub const C_COUNT: usize = 72;
 
 rs_counters!(rs_characterinfo_counters, CharacterinfoCounters, C_COUNT);
 
@@ -495,6 +504,44 @@ mod game {
         static mut string_buffer: [c_char; 0];
         // the glue's table of the nine pools characterinfo_load_party copies (pool, buffer, sizeof, name)
         static rs_characterinfo_party_pools: [PartyPool; 9];
+        static mut joseph_anim_mempool: u8;
+        static mut jekhar_anim_mempool: u8;
+        static mut flece_anim_mempool: u8;
+        static mut rosalind_anim_mempool: u8;
+        static mut statscreen_mempool: u8;
+        static mut joseph_anim_buffer: *mut u8;
+        static mut jekhar_anim_buffer: *mut u8;
+        static mut flece_anim_buffer: *mut u8;
+        static mut rosalind_anim_buffer: *mut u8;
+        static mut summon_anim_buffer: *mut u8;
+        static mut statscreen_anim_buffer: *mut u8;
+        static mut joseph_anim_buffer_size: i32;
+        static mut jekhar_anim_buffer_size: i32;
+        static mut flece_anim_buffer_size: i32;
+        static mut rosalind_anim_buffer_size: i32;
+        static mut summon_anim_buffer_size: i32;
+        static mut statscreen_anim_buffer_size: i32;
+        static mut charinfo_level_mem_used: i32;
+        static mut charinfo_anim_mem_total: i32;
+        static mut ca_preload_loaded: i32;
+        static mut living_list: u8;
+        static mut living_list_inactive: u8;
+        static mut party_list: u8;
+        static mut player_list_other: u8;
+        fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
+        fn strcat(d: *mut c_char, s: *const c_char) -> *mut c_char;
+        fn strlen(s: *const c_char) -> usize;
+        fn rs_characterinfo_cb_set_current_mempool(pool: *mut u8);
+        fn rs_characterinfo_cb_ca_load_preload_index(name: *const c_char);
+        fn rs_characterinfo_cb_vfx_preload(name: *const c_char);
+        fn rs_characterinfo_cb_reset_anims(c: *mut u8);
+        fn rs_characterinfo_cb_operator_new(size: u64) -> *mut u8;
+        fn rs_characterinfo_cb_create_character_instance(info: *mut u8, summon: c_int) -> *mut u8;
+        fn rs_characterinfo_cb_apply_hero_model(c: *mut u8, heavy: c_int);
+        fn rs_characterinfo_cb_heavy_armour(c: *mut u8) -> bool;
+        fn rs_characterinfo_cb_weapon_class(c: *mut u8) -> c_int;
+        fn rs_characterinfo_cb_rewind_anim(c: *mut u8, anim: c_int);
+        fn rs_characterinfo_cb_ca_free_skeleton(ca: *mut u8, anim: c_int);
 
         // the C runtime
         fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
@@ -2275,6 +2322,382 @@ mod game {
             return null_mut();
         }
         s.add(SLOT_TEXTURES)
+    }
+
+    // ---- 0x447410 / 0x447b10: the anim loads of a record -----------------------------------------------------------
+
+
+    #[no_mangle]
+    pub unsafe extern "C" fn rs_characterinfo_characterinfo_load_party_anims(info: *mut u8, anim_class: c_int, load_sounds: bool,
+                                                                             summon: c_int) {
+        count(F_LOAD_PARTY_ANIMS);
+        let mut mask: u32 = 1u32.wrapping_shl(anim_class as u32);
+        let mut full_set = false;
+        let ca = find_ca(info);
+        if mask & rd::<u32>(info, ci::ANIM_CLASS) != 0 {
+            return;
+        }
+        rs_characterinfo_charinfo_unload_anims(info);
+        let species: i32 = rd(info, ci::SPECIES);
+        if rs_characterinfo_species_is_hero(species) == 0 {
+            rs_characterinfo_level_load_preload(info, load_sounds, summon, null_mut());
+            return;
+        }
+        if (game_flags & 2) == 0 && on_masad_v1() && rd::<i32>(info, ci::SPECIES) != 0 {
+            printf(c!("Trying to load animations for a non joseph character in masad!\n"));
+            return;
+        }
+        let pool: *mut u8 = match rd::<i32>(info, ci::SPECIES) {
+            0 => {
+                rs_characterinfo_cb_mempool_copy(addr_of_mut!(joseph_anim_mempool), joseph_anim_buffer, joseph_anim_buffer_size, c!("Joseph Anims"));
+                full_set = true;
+                addr_of_mut!(joseph_anim_mempool)
+            }
+            1 => {
+                rs_characterinfo_cb_mempool_copy(addr_of_mut!(jekhar_anim_mempool), jekhar_anim_buffer, jekhar_anim_buffer_size, c!("Jekhar Anims"));
+                addr_of_mut!(jekhar_anim_mempool)
+            }
+            3 => {
+                rs_characterinfo_cb_mempool_copy(addr_of_mut!(rosalind_anim_mempool), rosalind_anim_buffer, rosalind_anim_buffer_size,
+                                                 c!("Rosalind Anims"));
+                addr_of_mut!(rosalind_anim_mempool)
+            }
+            2 => {
+                rs_characterinfo_cb_mempool_copy(addr_of_mut!(flece_anim_mempool), flece_anim_buffer, flece_anim_buffer_size, c!("Flece Anims"));
+                full_set = true;
+                addr_of_mut!(flece_anim_mempool)
+            }
+            _ => {
+                printf(c!("What the heehaw -- we have %s in the level\n"), rd::<*const c_char>(info, ci::NAME));
+                addr_of_mut!(level_mempool)
+            }
+        };
+        rs_characterinfo_cb_set_current_mempool(pool);
+        if (game_flags & 2) != 0 {
+            full_set = true;
+            rs_characterinfo_level_load_preload(info, load_sounds, summon, pool);
+        } else {
+            mask |= 1;
+            for i in 0..NUM_MOVE_TYPES {
+                let mut m = moves_head(info, i as isize);
+                while !m.is_null() {
+                    let id: i32 = rd(m, mv::ID);
+                    if id != 0x9e && id != 0x9f && (rd::<u32>(m, mv::ANIM_CLASS) & mask) != 0 {
+                        rs_characterinfo_charinfo_load_move_anim(info, ca, m, load_sounds, rd(info, ci::ANIM_FOLDER), full_set);
+                    }
+                    m = next(m);
+                }
+            }
+        }
+        rs_characterinfo_cb_set_current_mempool(addr_of_mut!(player_instance_mempool));
+        let sb = addr_of_mut!(string_buffer) as *mut c_char;
+        match rd::<i32>(info, ci::SPECIES) {
+            0 => { sprintf(sb, c!("Usage in Joseph's pool is %d\n"), rd::<u32>(addr_of_mut!(joseph_anim_mempool), MP_OFFSET)); }
+            1 => { sprintf(sb, c!("Usage in Jekhar's pool is %d\n"), rd::<u32>(addr_of_mut!(jekhar_anim_mempool), MP_OFFSET)); }
+            3 => { sprintf(sb, c!("Usage in Rosalind's pool is %d\n"), rd::<u32>(addr_of_mut!(rosalind_anim_mempool), MP_OFFSET)); }
+            2 => { sprintf(sb, c!("Usage in Flece's pool is %d\n"), rd::<u32>(addr_of_mut!(flece_anim_mempool), MP_OFFSET)); }
+            _ => {}
+        }
+        wr::<u32>(info, ci::ANIM_CLASS, mask);
+        rs_characterinfo_charinfo_remap_town_moves(info, full_set);
+        for head in [addr_of_mut!(living_list), addr_of_mut!(living_list_inactive)] {
+            let mut c: *mut u8 = rd(head, CH_LIVE_NEXT);
+            while c != head {
+                if rd::<*mut u8>(c, CH_INFO) == info {
+                    rs_characterinfo_character_reinit_anims(c, anim_class);
+                }
+                c = rd(c, CH_LIVE_NEXT);
+            }
+        }
+        let other = addr_of_mut!(player_list_other);
+        let mut p: *mut u8 = rd(other, PL_NEXT);
+        while p != other {
+            let c = rs_characterinfo_cb_living_from_handle(rd(p, PL_HANDLE));
+            if !c.is_null() && rd::<*mut u8>(c, CH_INFO) == info {
+                rs_characterinfo_character_reinit_anims(c, anim_class);
+            }
+            p = rd(p, PL_NEXT);
+        }
+        rs_characterinfo_cb_set_current_mempool(null_mut());
+    }
+
+    #[no_mangle]
+    pub unsafe extern "C" fn rs_characterinfo_level_load_preload(info: *mut u8, load_sounds: bool, summon: c_int, pool: *mut u8) {
+        count(F_LEVEL_LOAD_PRELOAD);
+        let mut full_set = false;
+        let mp: *mut u8 = if pool.is_null() {
+            if summon == 0 {
+                addr_of_mut!(level_mempool)
+            } else {
+                full_set = true;
+                addr_of_mut!(summon_mempool)
+            }
+        } else {
+            pool
+        };
+        if _stricmp(rd(info, ci::NAME), c!("Tiger Rider")) == 0 {
+            full_set = true;
+        }
+        if (game_flags & 2) != 0 {
+            full_set = true;
+        }
+        rs_characterinfo_cb_set_current_mempool(mp);
+        let start: u32 = rd(mp, MP_OFFSET);
+        let ca = find_ca(info);
+        ca_preload_loaded = 0;
+        let mut name = [0 as c_char; 0x20];
+        let mut hash = [0 as c_char; 0x20];
+        strncpy(name.as_mut_ptr(), ca as *const c_char, 4);
+        name[4] = 0;
+        sprintf(hash.as_mut_ptr(), c!("%d"), rs_characterinfo_str_hash_nocase_rol6(ca as *const c_char));
+        let len = strlen(hash.as_ptr());
+        if len < 4 {
+            count(E_SHORT_HASH);
+        }
+        strcat(name.as_mut_ptr(), hash.as_ptr().wrapping_add(len).wrapping_sub(4));
+        strcat(name.as_mut_ptr(), c!(".svf"));
+        rs_characterinfo_cb_ca_load_preload_index(name.as_ptr());
+        for i in 0..NUM_MOVE_TYPES {
+            let mut m = moves_head(info, i as isize);
+            while !m.is_null() {
+                rs_characterinfo_charinfo_load_move_anim(info, ca, m, load_sounds, rd(info, ci::ANIM_FOLDER), full_set);
+                m = next(m);
+            }
+        }
+        ca_preload_loaded = 0;
+        let parent: *mut u8 = rd(info, ci::ALT_PARENT);
+        rs_characterinfo_charinfo_mark_anims_loaded(if parent.is_null() { info } else { parent });
+        rs_characterinfo_charinfo_remap_town_moves(info, full_set);
+        let head = addr_of_mut!(living_list);
+        let mut c: *mut u8 = rd(head, CH_LIVE_NEXT);
+        while c != head {
+            if rd::<*mut u8>(c, CH_INFO) == info {
+                rs_characterinfo_cb_reset_anims(c);
+            }
+            c = rd(c, CH_LIVE_NEXT);
+        }
+        rs_characterinfo_cb_set_current_mempool(null_mut());
+        charinfo_level_mem_used = charinfo_level_mem_used.wrapping_add(rd::<u32>(mp, MP_OFFSET).wrapping_sub(start) as i32);
+        rs_characterinfo_cb_set_current_mempool(addr_of_mut!(level_mempool));
+        let sp: i32 = rd(info, ci::SPECIES);
+        if sp == 0xc4 || sp == 0xc1 || sp == 0xb7 || sp == 0x5a {
+            for i in 0..NUM_MOVE_TYPES {
+                let mut m = moves_head(info, i as isize);
+                while !m.is_null() {
+                    let e: *const c_char = rd(m, mv::EFFECT);
+                    if !e.is_null() {
+                        rs_characterinfo_cb_vfx_preload(e);
+                    }
+                    m = next(m);
+                }
+            }
+        }
+        if level_filename_is(c!("templeint2")) {
+            let sp: i32 = rd(info, ci::SPECIES);
+            if sp == 0xc5 {
+                for n in [c!("Mach-MeteorStorm.vfx"), c!("Mach-DarkVoid-Source.vfx"), c!("mach-scream-source.vfx"),
+                          c!("mach-teleport-in.vfx"), c!("mach-teleport-out.vfx"), c!("mach-quake.vfx")] {
+                    rs_characterinfo_cb_vfx_preload(n);
+                }
+            } else if sp == 0xb1 {
+                for n in [c!("urath-Blind-source.vfx"), c!("urath-silence-source.vfx"), c!("urath-death-source.vfx"),
+                          c!("urath-curse-source.vfx"), c!("urath-poison-source.vfx"), c!("urath-paralyze-source.vfx"),
+                          c!("urath-darkspear-source.vfx")] {
+                    rs_characterinfo_cb_vfx_preload(n);
+                }
+            }
+            for n in [c!("spell-sleep-target.vfx"), c!("spell-silence-target.vfx"), c!("spell-blind-target.vfx")] {
+                rs_characterinfo_cb_vfx_preload(n);
+            }
+        }
+        rs_characterinfo_cb_set_current_mempool(null_mut());
+    }
+
+    // ---- 0x448800 characterinfo_alloc_level_buffers -------------------------------------------------------------------
+
+    #[no_mangle]
+    pub unsafe extern "C" fn rs_characterinfo_characterinfo_alloc_level_buffers() {
+        count(F_ALLOC_LEVEL_BUFFERS);
+        rs_characterinfo_cb_set_current_mempool(addr_of_mut!(level_mempool));
+        charinfo_level_mem_used = 0;
+        charinfo_anim_mem_total = 0;
+        if (game_flags & 2) == 0 {
+            if level_is_town != 0 {
+                rosalind_anim_buffer_size = 0x25800;
+                joseph_anim_buffer_size = 0x19000;
+                jekhar_anim_buffer_size = 0x19000;
+                flece_anim_buffer_size = 0x19000;
+                summon_anim_buffer_size = 0xfa000;
+            } else {
+                if level_filename_is(c!("templeint")) {
+                    jekhar_anim_buffer_size = 0x19000;
+                    rosalind_anim_buffer_size = 0x25800;
+                } else {
+                    jekhar_anim_buffer_size = 0x46c00;
+                    rosalind_anim_buffer_size = 0x70800;
+                }
+                joseph_anim_buffer_size = 0x4f800;
+                flece_anim_buffer_size = 0x57800;
+                summon_anim_buffer_size = 0xfa000;
+                if on_masad_v1() {
+                    joseph_anim_buffer_size = 0x4f800;
+                    flece_anim_buffer_size = 300;
+                    jekhar_anim_buffer_size = 300;
+                    rosalind_anim_buffer_size = 300;
+                    summon_anim_buffer_size = 0xfa000;
+                }
+            }
+        } else {
+            joseph_anim_buffer_size = 0x7e400;
+            flece_anim_buffer_size = 0x8ac00;
+            jekhar_anim_buffer_size = 0x69c00;
+            rosalind_anim_buffer_size = 0xa1800;
+            summon_anim_buffer_size = 0xfa000;
+        }
+        joseph_anim_buffer = rs_characterinfo_cb_operator_new(joseph_anim_buffer_size as i64 as u64);
+        jekhar_anim_buffer = rs_characterinfo_cb_operator_new(jekhar_anim_buffer_size as i64 as u64);
+        rosalind_anim_buffer = rs_characterinfo_cb_operator_new(rosalind_anim_buffer_size as i64 as u64);
+        flece_anim_buffer = rs_characterinfo_cb_operator_new(flece_anim_buffer_size as i64 as u64);
+        summon_anim_buffer = rs_characterinfo_cb_operator_new(summon_anim_buffer_size as i64 as u64);
+        rs_characterinfo_cb_mempool_copy(addr_of_mut!(summon_mempool), summon_anim_buffer, summon_anim_buffer_size, c!("Summon"));
+        statscreen_anim_buffer_size = 0x7800;
+        charinfo_anim_mem_total = joseph_anim_buffer_size.wrapping_add(jekhar_anim_buffer_size).wrapping_add(flece_anim_buffer_size)
+            .wrapping_add(rosalind_anim_buffer_size);
+        statscreen_anim_buffer = rs_characterinfo_cb_operator_new(0x7800);
+        rs_characterinfo_cb_set_current_mempool(null_mut());
+        let p8 = &rs_characterinfo_party_pools[8];
+        rs_characterinfo_cb_mempool_copy(p8.pool, p8.buffer, p8.size, p8.name);
+        let party = addr_of_mut!(party_list);
+        let mut p: *mut u8 = rd(party, PL_NEXT);
+        while p != party {
+            let c = rs_characterinfo_cb_living_from_handle(rd(p, PL_HANDLE));
+            if !c.is_null() {
+                rs_characterinfo_charinfo_unload_anims(rd(c, CH_INFO));
+            }
+            p = rd(p, PL_NEXT);
+        }
+        let mut p: *mut u8 = rd(party, PL_NEXT);
+        while p != party {
+            let c = rs_characterinfo_cb_living_from_handle(rd(p, PL_HANDLE));
+            if !c.is_null() {
+                if (game_flags & 2) == 0 && on_masad_v1() && rd::<i32>(rd::<*mut u8>(c, CH_INFO), ci::SPECIES) != 0 {
+                    printf(c!("Cannot load any non joseph characters in masad!!\n"));
+                } else {
+                    wr::<*mut u8>(c, CH_INSTANCE, rs_characterinfo_cb_create_character_instance(rd(c, CH_INFO), 0));
+                    if (game_flags & 2) != 0 {
+                        rs_characterinfo_cb_apply_hero_model(c, rs_characterinfo_cb_heavy_armour(c) as c_int);
+                    }
+                    rs_characterinfo_characterinfo_load_party_anims(rd(c, CH_INFO), rs_characterinfo_cb_weapon_class(c), true, 0);
+                }
+            }
+            p = rd(p, PL_NEXT);
+        }
+        if (game_flags & 1) != 0 {
+            let other = addr_of_mut!(player_list_other);
+            let mut p: *mut u8 = rd(other, PL_NEXT);
+            while p != other {
+                let c = rs_characterinfo_cb_living_from_handle(rd(p, PL_HANDLE));
+                if !c.is_null() {
+                    if on_masad_v1() && rd::<i32>(rd::<*mut u8>(c, CH_INFO), ci::SPECIES) != 0 {
+                        printf(c!("Cannot load any non joseph characters in masad!!\n"));
+                    } else {
+                        rs_characterinfo_charinfo_unload_anims(rd(c, CH_INFO));
+                        wr::<*mut u8>(c, CH_INSTANCE, rs_characterinfo_cb_create_character_instance(rd(c, CH_INFO), 0));
+                        rs_characterinfo_characterinfo_load_party_anims(rd(c, CH_INFO), rs_characterinfo_cb_weapon_class(c), true, 0);
+                    }
+                }
+                p = rd(p, PL_NEXT);
+            }
+        }
+    }
+
+    // ---- 0x448f60 / 0x449100: the stat screen anim --------------------------------------------------------------------
+
+    /// `p->char_info == c->info - char_infos` (the pointer difference in records, as an int).
+    unsafe fn party_member_of(c: *mut u8) -> *mut u8 {
+        // clang's exact division by 1160: an arithmetic shift by 3, then a 64-bit multiply by the inverse of 145; the
+        // compare is with the sign-extended int (a multiplayer slot's record gives a value no player holds).
+        let diff = (rd::<*mut u8>(c, CH_INFO) as i64).wrapping_sub(addr_of_mut!(char_infos) as i64);
+        let idx = (diff >> 3).wrapping_mul(0x70fe3c070fe3c071u64 as i64);
+        let party = addr_of_mut!(party_list);
+        let mut p: *mut u8 = rd(party, PL_NEXT);
+        while p != party {
+            if rd::<i32>(p, PL_CHAR_INFO) as i64 == idx {
+                let lc = rs_characterinfo_cb_living_from_handle(rd(p, PL_HANDLE));
+                if !lc.is_null() {
+                    return lc;
+                }
+            }
+            p = rd(p, PL_NEXT);
+        }
+        null_mut()
+    }
+
+    #[no_mangle]
+    pub unsafe extern "C" fn rs_characterinfo_statscreen_load_anim(c: *mut u8, heavy: c_int) {
+        count(F_STATSCREEN_LOAD);
+        let info: *mut u8 = rd(c, CH_INFO);
+        if rs_characterinfo_species_is_hero(rd(info, ci::SPECIES)) == 0 {
+            return;
+        }
+        if (game_flags & 2) != 0 {
+            let m = rs_characterinfo_charinfo_find_move(info, MOVE_TYPE_STATE as c_int, if heavy == 0 { 0x9e } else { 0x9f }, false);
+            let anim: i32 = rd(m, mv::ANIM); // NULL not checked, as the C++
+            wr::<i32>(c, CH_ANIM_STATSCREEN, anim);
+            rs_characterinfo_cb_rewind_anim(c, anim);
+            return;
+        }
+        rs_characterinfo_cb_mempool_copy(addr_of_mut!(statscreen_mempool), statscreen_anim_buffer, 0x7800, c!("statscreen"));
+        rs_characterinfo_cb_set_current_mempool(addr_of_mut!(statscreen_mempool));
+        let ca = rs_characterinfo_cb_ca_find_character(rd(info, ci::NAME));
+        let mut m = moves_head(info, MOVE_TYPE_STATE as isize);
+        while !m.is_null() {
+            let id: i32 = rd(m, mv::ID);
+            if heavy == 0 {
+                if id == 0x9e {
+                    printf(c!("Loading light armor version for %s\n"), rd::<*const c_char>(info, ci::NAME));
+                    rs_characterinfo_charinfo_load_move_anim(info, ca, m, true, rd(info, ci::ANIM_FOLDER), false);
+                    break;
+                }
+            } else if id == 0x9f {
+                printf(c!("Loading heavy armor version for %s\n"), rd::<*const c_char>(info, ci::NAME));
+                rs_characterinfo_charinfo_load_move_anim(info, ca, m, true, rd(info, ci::ANIM_FOLDER), false);
+                break;
+            }
+            m = next(m);
+        }
+        rs_characterinfo_cb_set_current_mempool(null_mut());
+        let lc = party_member_of(c);
+        if !lc.is_null() {
+            let anim: i32 = rd(m, mv::ANIM); // m is NULL when the record has no such move: not checked, as the C++
+            wr::<i32>(lc, CH_ANIM_STATSCREEN, anim);
+            rs_characterinfo_cb_rewind_anim(lc, anim);
+        }
+    }
+
+    #[no_mangle]
+    pub unsafe extern "C" fn rs_characterinfo_statscreen_unload_anim(c: *mut u8) {
+        count(F_STATSCREEN_UNLOAD);
+        let info: *mut u8 = rd(c, CH_INFO);
+        if rs_characterinfo_species_is_hero(rd(info, ci::SPECIES)) == 0 {
+            return;
+        }
+        if (game_flags & 2) != 0 {
+            wr::<i32>(c, CH_ANIM_STATSCREEN, -1);
+            return;
+        }
+        printf(c!("Unloading stat screen animation for %s\n"), rd::<*const c_char>(info, ci::NAME));
+        let mut m = rs_characterinfo_charinfo_find_move(info, MOVE_TYPE_STATE as c_int, 0x9e, true);
+        if m.is_null() {
+            m = rs_characterinfo_charinfo_find_move(info, MOVE_TYPE_STATE as c_int, 0x9f, true);
+        }
+        let anim: i32 = rd(m, mv::ANIM);
+        let ch = rs_characterinfo_cb_ca_find_character(rd(info, ci::NAME));
+        rs_characterinfo_cb_ca_free_skeleton(ch, anim);
+        let lc = party_member_of(c);
+        if !lc.is_null() {
+            wr::<i32>(lc, CH_ANIM_STATSCREEN, -1);
+        }
     }
 
     // ---- the console toggles (0x444a50, 0x449590) -------------------------------------------------------------------

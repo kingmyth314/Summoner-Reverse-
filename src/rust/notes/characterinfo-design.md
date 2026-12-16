@@ -86,3 +86,17 @@ writes `skill[84]`, which is `up_skill` in both layouts) or `num_char_infos` (25
 addresses as clang (raw pointer arithmetic, no bounds check), so it writes where the C++ writes; only past the end of
 `char_infos` does the neighbour differ (Rust's `.bss` order), and that is counted. `chain_config_reset_defaults`
 indexes `char_infos[-1]` if a hero has no record: counted too (the four hero tables always load, Inferred).
+
+## Corrections after the port (2026-12-15, 23:00)
+
+- Section 1's counts as built: 38 of 65 ported functions compared, 27 trace-only; the parse is compared C++ first (the
+  real parse, then the Rust on a second TextFile over the restored tables), which section 1 did not foresee: the string
+  pool, the sound table and the path table answer a second parse with the entries of the first (Observed by reading
+  `StringPool::AddUnique`, `snd_get_handle`, `file_add_path`), so the two parses must give the same bytes.
+- Section 2, the re-grep for writers into the moves (advisor): `sound_ref_load(`, `->sound.handle`, `cur_move->`,
+  `->triggers` outside the unit find only readers and pointer holders (the boss flinch tables of serpent, tiger,
+  phoenix and Giant Salamanka keep `move_info *` from `info->moves[4]`); the only writer outside the parse is the
+  unit's own `summon_stash_for_cutscene` (left in C++, it moves a summon's trigger times).
+- Section 5: `characterinfo_load_party_anims`, `level_load_preload`, `characterinfo_alloc_level_buffers` and the
+  stat screen pair were ported too (trace-only); left in C++: `charinfo_load_script_anim`,
+  `charinfo_create_character_instance`, the cutscene stash and restore, `cmd_levelchars` (characterinfo.md).

@@ -6,16 +6,16 @@
 // charinfo_cast_spells_used (src/rust/notes/characterinfo-design.md): one instance, the Rust statics, which every C++
 // unit and both sides of a comparison use. The first frame logs the layout check (`rust characterinfo: layout ...`).
 //
-// --rust (RUST_CHARACTERINFO): each of the 60 ported public names forwards to the Rust export
+// --rust (RUST_CHARACTERINFO): each of the 65 ported public names forwards to the Rust export
 // rs_characterinfo_<name> (src/rust/pathfinding/src/characterinfo.rs); the C++ bodies, renamed cpp_<name> in the unit,
 // are linked but not called. characterinfo_parse_table keeps its frame here (the File and TextFile locals, whose
 // destructors close the file) around the Rust body. The Rust's call counters are logged every 5 s and at exit
 // ([Debug] ExperimentalLog=1).
 //
 // --rust-check (RUST_CHARACTERINFO_CHECK as well):
-//   - the 21 trace-only functions run the C++ only: the parse helpers (they advance the TextFile and add to the
+//   - the 27 trace-only functions run the C++ only: the parse helpers (they advance the TextFile and add to the
 //     string pool), the load of the party (pools, the parse of every table), the anim loaders and unloaders
-//     (skeletons, sounds, the character instances), the level unload, the chain functions that write savegame values
+//     (skeletons, sounds, pools, the character instances, the level buffers, the stat screen anim), the level unload, the chain functions that write savegame values
 //     or show messages (chain_config_get may reset the defaults), and the two console toggles.
 //   - the 38 compared functions run both sides, the Rust first; only the outermost entry compares (the depth guard
 //     sends nested calls straight to the C++ body, counted as C++ calls). Snapshots: the move record for
@@ -53,6 +53,7 @@
 #include "vsdk/math/matrix.h"
 #include "vsdk/ca/character.h"
 #include "vsdk/ca/character_instance.h"
+#include "vsdk/geom/effect_mem.h"
 #include "summoner/summoner.h"
 #include "summoner/level_info.h"
 #include "summoner/player/player.h"
@@ -128,7 +129,12 @@ enum {
     F_MULTI_APPEARANCE = 57,
     F_CMD_ALL_SUMMONS = 58,
     F_CMD_QUICK_COMBO = 59,
-    F_FUNCS = 60
+    F_LOAD_PARTY_ANIMS = 60,
+    F_LEVEL_LOAD_PRELOAD = 61,
+    F_ALLOC_LEVEL_BUFFERS = 62,
+    F_STATSCREEN_LOAD = 63,
+    F_STATSCREEN_UNLOAD = 64,
+    F_FUNCS = 65
 };
 static_assert(F_FUNCS == RS_CHARACTERINFO_FUNCS, "rust_characterinfo: the Rust counters follow this order");
 static const char *const fn_names[F_FUNCS] = {
@@ -192,10 +198,15 @@ static const char *const fn_names[F_FUNCS] = {
     "charinfo_get_multi_appearance",
     "cmd_All_summons",
     "cmd_Quick_combo",
+    "characterinfo_load_party_anims",
+    "level_load_preload",
+    "characterinfo_alloc_level_buffers",
+    "statscreen_load_anim",
+    "statscreen_unload_anim",
 };
 // 1: check mode (both sides compared); 0: trace-only (the C++ alone in --rust-check).
 static const unsigned char fn_checked[F_FUNCS] = {
-    1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0,
+    1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,
 };
 
 // ---- The data the shims and the layout check name ---------------------------------------------------------------------
@@ -312,6 +323,20 @@ void rs_characterinfo_cb_reinit_instance(Character *c)
 void rs_characterinfo_cb_process_command(int types) { process_command(types); }
 void rs_characterinfo_cb_print_to_console(const char *text) { print_to_console(text, 0); }
 char_info *rs_characterinfo_cb_parse_table(const char *filename) { return characterinfo_parse_table(filename); }
+void rs_characterinfo_cb_set_current_mempool(Mempool *pool) { set_current_mempool(pool); }
+void rs_characterinfo_cb_ca_load_preload_index(const char *name) { ca_load_preload_index(name); }
+void rs_characterinfo_cb_vfx_preload(const char *name) { vfx_preload(name, NULL); }
+void rs_characterinfo_cb_reset_anims(Character *c) { c->instance->reset_anims(true); }
+void *rs_characterinfo_cb_operator_new(unsigned long long size) { return operator new(size); }
+character_instance *rs_characterinfo_cb_create_character_instance(char_info *info, int summon)
+{
+    return charinfo_create_character_instance(info, summon);
+}
+void rs_characterinfo_cb_apply_hero_model(Character *c, int heavy) { c->apply_hero_model(heavy); }
+bool rs_characterinfo_cb_heavy_armour(Character *c) { return c->equipment[7] && c->equipment[7]->type->slot == 8; }
+int rs_characterinfo_cb_weapon_class(Character *c) { return c->equipment[5] ? c->equipment[5]->type->weapon_class : 0; }
+void rs_characterinfo_cb_rewind_anim(Character *c, int anim) { c->instance->rewind_anim(anim); }
+void rs_characterinfo_cb_ca_free_skeleton(ca_character *ca, int anim) { ca->free_skeleton(anim); }
 }
 
 // ---- The counters and the report ------------------------------------------------------------------------------------
@@ -330,7 +355,8 @@ static void report_extra(char *buf, size_t n)
 {
     const unsigned long long *e = rs_characterinfo_counters + F_FUNCS;
     snprintf(buf, n, "; events: char_infos full %llu, no hero record %llu, default weapons past 2 %llu, triggers past 3 "
-             "%llu, unknown $Skill %llu, cast spells past 250 %llu", e[0], e[1], e[2], e[3], e[4], e[5]);
+             "%llu, unknown $Skill %llu, cast spells past 250 %llu, short preload hash %llu", e[0], e[1], e[2], e[3], e[4], e[5],
+             e[6]);
 }
 static void report_at_exit()
 {
@@ -574,5 +600,10 @@ void multi_charinfo_slots_clear() { CI_SNAPV(F_SLOTS_CLEAR, rg_snap_add(&snap, "
 void *charinfo_get_multi_appearance(char_info *info) { CI_PURE(F_MULTI_APPEARANCE, void *, rg_ck_p, rs_characterinfo_charinfo_get_multi_appearance(info), cpp_charinfo_get_multi_appearance(info)); }
 void cmd_All_summons() { CI_TRACE(F_CMD_ALL_SUMMONS, rs_characterinfo_cmd_All_summons(), cpp_cmd_All_summons()); }
 void cmd_Quick_combo() { CI_TRACE(F_CMD_QUICK_COMBO, rs_characterinfo_cmd_Quick_combo(), cpp_cmd_Quick_combo()); }
+void characterinfo_load_party_anims(char_info *info, int anim_class, bool load_sounds, int summon) { CI_TRACE(F_LOAD_PARTY_ANIMS, rs_characterinfo_characterinfo_load_party_anims(info, anim_class, load_sounds, summon), cpp_characterinfo_load_party_anims(info, anim_class, load_sounds, summon)); }
+void level_load_preload(char_info *info, bool load_sounds, int summon, Mempool *pool) { CI_TRACE(F_LEVEL_LOAD_PRELOAD, rs_characterinfo_level_load_preload(info, load_sounds, summon, pool), cpp_level_load_preload(info, load_sounds, summon, pool)); }
+void characterinfo_alloc_level_buffers() { CI_TRACE(F_ALLOC_LEVEL_BUFFERS, rs_characterinfo_characterinfo_alloc_level_buffers(), cpp_characterinfo_alloc_level_buffers()); }
+void statscreen_load_anim(Character *c, int heavy) { CI_TRACE(F_STATSCREEN_LOAD, rs_characterinfo_statscreen_load_anim(c, heavy), cpp_statscreen_load_anim(c, heavy)); }
+void statscreen_unload_anim(Character *c) { CI_TRACE(F_STATSCREEN_UNLOAD, rs_characterinfo_statscreen_unload_anim(c), cpp_statscreen_unload_anim(c)); }
 
 #endif // RUST_CHARACTERINFO

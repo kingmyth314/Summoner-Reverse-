@@ -2107,6 +2107,9 @@ bool skill_is_combat_special(int skill)
 #undef skill_is_combat_special
 #endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_load_party_anims cpp_characterinfo_load_party_anims
+#endif
 // 0x447410  Confidence: exact (VC6 byte match) (the two species switches, jump tables 0x44775c / 0x44776c, are written
 // with the cases in the order of their bodies: Joseph, Jekhar, Rosalind, Flece). Loads the anims of a
 // record for one more weapon class (anim_class bit): non-heroes go through level_load_preload, heroes
@@ -2207,6 +2210,9 @@ void characterinfo_load_party_anims(char_info *info, int anim_class, bool load_s
     }
     set_current_mempool(NULL);
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_load_party_anims
+#endif
 
 #ifdef RUST_CHARACTERINFO
 #define charinfo_load_move_anim cpp_charinfo_load_move_anim
@@ -2303,6 +2309,9 @@ void charinfo_remap_town_moves(char_info *info, bool full_set)
 #undef charinfo_remap_town_moves
 #endif
 
+#ifdef RUST_CHARACTERINFO
+#define level_load_preload cpp_level_load_preload
+#endif
 // 0x447b10  Confidence: exact (VC6 byte match, m-1019 w1, D10000). The name is the first four letters of
 // the skeleton set and the last four digits of its name hash. Loads a non-hero record's anims into the given
 // pool (default: the level pool, or the summon pool for summons) through its .svf preload index, and the
@@ -2390,6 +2399,9 @@ void level_load_preload(char_info *info, bool load_sounds, int summon, Mempool *
     }
     set_current_mempool(NULL);
 }
+#ifdef RUST_CHARACTERINFO
+#undef level_load_preload
+#endif
 
 #ifdef RUST_CHARACTERINFO
 #define str_hash_nocase_rol6 cpp_str_hash_nocase_rol6
@@ -2753,6 +2765,9 @@ const char *offense_point_name(int i)
 #undef offense_point_name
 #endif
 
+#ifdef RUST_CHARACTERINFO
+#define characterinfo_alloc_level_buffers cpp_characterinfo_alloc_level_buffers
+#endif
 // 0x448800  Confidence: likely (the town and multiplayer branches share the summon size store). The
 // per-level anim blocks: sizes by level kind, the summon pool, the stat screen block, then every party
 // member's (and in single player the other players') instance and anims rebuilt.
@@ -2848,6 +2863,9 @@ void characterinfo_alloc_level_buffers()
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef characterinfo_alloc_level_buffers
+#endif
 
 #ifdef RUST_CHARACTERINFO
 #define characterinfo_level_unload cpp_characterinfo_level_unload
@@ -3000,6 +3018,9 @@ Mempool *charinfo_select_mempool(int species, int summon)
 #undef charinfo_select_mempool
 #endif
 
+#ifdef RUST_CHARACTERINFO
+#define statscreen_load_anim cpp_statscreen_load_anim
+#endif
 // 0x448f60  Confidence: exact (VC6 byte match, m-1019 w1, D10000). The stat screen idle anim (state move 0x9e light / 0x9f heavy armour):
 // in multiplayer it is already loaded; else it goes into the stat screen pool. The party member using
 // the record gets it (m is NULL when the record has no such move: not checked).
@@ -3048,7 +3069,13 @@ void statscreen_load_anim(Character *c, int heavy)
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef statscreen_load_anim
+#endif
 
+#ifdef RUST_CHARACTERINFO
+#define statscreen_unload_anim cpp_statscreen_unload_anim
+#endif
 // 0x449100  Confidence: exact (VC6 byte match).
 void statscreen_unload_anim(Character *c)
 {
@@ -3077,6 +3104,9 @@ void statscreen_unload_anim(Character *c)
         }
     }
 }
+#ifdef RUST_CHARACTERINFO
+#undef statscreen_unload_anim
+#endif
 
 #ifdef RUST_CHARACTERINFO
 #define chain_config_set cpp_chain_config_set

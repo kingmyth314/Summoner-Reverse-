@@ -85,15 +85,17 @@ static_assert(offsetof(Mempool, offset) == 12, "characterinfo_rust: Mempool");
 static_assert(offsetof(Character, instance) == 808 && offsetof(Character, ap) == 1634 && offsetof(Character, level) == 1636
               && offsetof(Character, cur_anim) == 1840 && offsetof(Character, info) == 1928
               && offsetof(Character, default_prop_tag) == 1940, "characterinfo_rust: Character");
-static_assert(offsetof(Player, char_info) == 16 && offsetof(Player, handle) == 20 && offsetof(Player, default_chain) == 412,
+static_assert(offsetof(Character, live_next) == 816 && offsetof(Character, anim_statscreen) == 1620,
+              "characterinfo_rust: Character lists");
+static_assert(offsetof(Player, next) == 0 && offsetof(Player, char_info) == 16 && offsetof(Player, handle) == 20 && offsetof(Player, default_chain) == 412,
               "characterinfo_rust: Player");
 static_assert(offsetof(character_instance, character) == 64 && offsetof(ca_character, num_anims) == 72,
               "characterinfo_rust: character_instance / ca_character");
 #pragma clang diagnostic pop
 #endif
 
-#define RS_CHARACTERINFO_FUNCS 60
-#define RS_CHARACTERINFO_COUNT 66     // the functions, then six event counters (characterinfo.rs E_*)
+#define RS_CHARACTERINFO_FUNCS 65
+#define RS_CHARACTERINFO_COUNT 72     // the functions, then seven event counters (characterinfo.rs E_*)
 
 // The C++ bodies (the unit's rename windows).
 int cpp_move_skip_on_level(char_info *info, move_info *m, bool full_set);
@@ -156,6 +158,11 @@ void cpp_multi_charinfo_slots_clear();
 void *cpp_charinfo_get_multi_appearance(char_info *info);
 void cpp_cmd_All_summons();
 void cpp_cmd_Quick_combo();
+void cpp_characterinfo_load_party_anims(char_info *info, int anim_class, bool load_sounds, int summon);
+void cpp_level_load_preload(char_info *info, bool load_sounds, int summon, Mempool *pool);
+void cpp_characterinfo_alloc_level_buffers();
+void cpp_statscreen_load_anim(Character *c, int heavy);
+void cpp_statscreen_unload_anim(Character *c);
 
 // The Rust exports (src/rust/pathfinding/src/characterinfo.rs).
 extern "C" {
@@ -219,6 +226,11 @@ void rs_characterinfo_multi_charinfo_slots_clear();
 void *rs_characterinfo_charinfo_get_multi_appearance(char_info *info);
 void rs_characterinfo_cmd_All_summons();
 void rs_characterinfo_cmd_Quick_combo();
+void rs_characterinfo_characterinfo_load_party_anims(char_info *info, int anim_class, bool load_sounds, int summon);
+void rs_characterinfo_level_load_preload(char_info *info, bool load_sounds, int summon, Mempool *pool);
+void rs_characterinfo_characterinfo_alloc_level_buffers();
+void rs_characterinfo_statscreen_load_anim(Character *c, int heavy);
+void rs_characterinfo_statscreen_unload_anim(Character *c);
 }
 extern "C" {
 extern unsigned long long rs_characterinfo_counters[RS_CHARACTERINFO_COUNT];
