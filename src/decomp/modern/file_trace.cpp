@@ -16,7 +16,7 @@
 // <frame> is exp_repro_frame, or "-" before the first epoch (whose frame numbers depend on load times).
 // The tables are read from the game's arrays at the end of the first frame after any TextFile::Open (and at the end of
 // the first frame): items, materials, spells, experience, the character records with their move lists, the music
-// tracks, the localized strings. A table whose bytes did not change since its last dump writes its T line with
+// tracks, the localized strings, the level script table (events.tbl hashes). A table whose bytes did not change since its last dump writes its T line with
 // "same" and no records. The dump reads the public arrays, which are the same symbols when Rust owns the data
 // (char_infos, move_infos, localize_strings: Rust statics under those names), so the C++ and the --rust builds dump
 // alike.
@@ -44,6 +44,7 @@
 #include "engine/characterinfo/characterinfo.h"
 #include "engine/gamesound/gamesound.h"
 #include "vsdk/localize/localize.h"
+#include "levelscripts/level_scripts.h"
 
 extern alt_texture_set *alt_texture_lists[256];
 
@@ -565,6 +566,46 @@ static void ft_dump_music(const char *fr)
     ft_emit(5, fr, "music", n, sizeof(music_track), &o);
 }
 
+// The level script table: events.tbl's flag / int / float name hashes per level (events_parse_table) and the automap
+// layers. The function pointers differ between builds (C++ or Rust bodies): only NULL or not is printed.
+static void ft_hashes(ft_rec &r, size_t off, const char *field, const unsigned int *h, int n)
+{
+    r.zero(off, sizeof(void *));
+    if (!h || n <= 0 || n > 4096) {
+        r.o->addf("P %d %s %s\n", r.i, field, h ? "?" : "-");
+        return;
+    }
+    char f[64];
+    for (int k = 0; k < n; k += 64) {
+        _snprintf(f, sizeof f, "%s[%d]", field, k);
+        f[sizeof f - 1] = 0;
+        r.block((size_t)-1, f, h + k, (size_t)((n - k < 64 ? n - k : 64) * 4));
+    }
+}
+
+static void ft_dump_level_scripts(const char *fr)
+{
+    ft_out o = {};
+    for (int i = 0; i < NUM_LEVEL_SCRIPTS; i++) {
+        const level_script_info *l = &level_script_table[i];
+        ft_rec r;
+        r.begin(&o, i, l, sizeof *l);
+        r.str(OFS(level_script_info, name), "name", l->name);
+        r.index(OFS(level_script_info, init), "init", 1, l->init == NULL);
+        r.index(OFS(level_script_info, frame), "frame", 1, l->frame == NULL);
+        r.index(OFS(level_script_info, leave), "leave", 1, l->leave == NULL);
+        r.index(OFS(level_script_info, use), "use", 1, l->use == NULL);
+        r.index(OFS(level_script_info, unused14), "unused14", 1, l->unused14 == NULL);
+        r.index(OFS(level_script_info, action), "action", 1, l->action == NULL);
+        r.str(OFS(level_script_info, music), "music", l->music);
+        ft_hashes(r, OFS(level_script_info, flag_hashes), "flag_hashes", l->flag_hashes, l->num_flags);
+        ft_hashes(r, OFS(level_script_info, int_hashes), "int_hashes", l->int_hashes, l->num_ints);
+        ft_hashes(r, OFS(level_script_info, float_hashes), "float_hashes", l->float_hashes, l->num_floats);
+        r.end();
+    }
+    ft_emit(7, fr, "level_scripts", NUM_LEVEL_SCRIPTS, sizeof(level_script_info), &o);
+}
+
 static void ft_dump_strings(const char *fr)
 {
     ft_out o = {};
@@ -588,6 +629,7 @@ static void ft_dump_tables()
     ft_dump_charinfo(fr);
     ft_dump_music(fr);
     ft_dump_strings(fr);
+    ft_dump_level_scripts(fr);
     fflush(ft_file);
 }
 
