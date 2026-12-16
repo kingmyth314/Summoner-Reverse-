@@ -1596,7 +1596,7 @@ int ai_state::choose_offensive_spell(boss_target *list, int count, boss_target *
 // distance it approaches first.
 void ai_state::combat_cast_frame(Character *target)
 {
-#ifdef RUST_AI_COMBAT
+#if defined(RUST_AI_COMBAT) || defined(SETTLE_UNINIT)
     // The Rust builds only (src/rust/notes/ai_combat.md, "Undefined behaviour"): the list starts zeroed (the game
     // reads records nothing wrote: consider_life_drain's old score, the appended record's dist), with an 11th record
     // for the healer branch's overrun (10 enemies, none of them the owner), as the Rust's.
@@ -1614,7 +1614,7 @@ void ai_state::combat_cast_frame(Character *target)
     int i;
     int self;
 
-#ifdef RUST_AI_COMBAT
+#if defined(RUST_AI_COMBAT) || defined(SETTLE_UNINIT)
     memset(list, 0, sizeof list);
 #endif
     owner->set_6ac(0.0f);

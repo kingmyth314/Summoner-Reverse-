@@ -1279,13 +1279,15 @@ The other two agents:
 - **`gametarget-mouse`:** frames 2,065-2,070 differ, in the camera, while a conversation opens. Conversation's event
   counter shows 180 reads of `side.y` in `conversation_camera_compute_shot`, a value the original never writes. Under
   `RUST_CONVERSATION` both sides read it as 0.0; plain reads whatever the stack holds. That this read causes the
-  difference is Inferred: there is no define that sets `side.y` alone in a plain build, so it was not tested. The
+  difference was first Inferred, with no define to test it. *Tested 2026-12-16 (Observed):* on the settled reference
+  build (`--define SETTLE_UNINIT`, [tools](../tools.md)) this scenario is identical to `--rust` in every frame. The
   owner chose to leave the C++ as it is, so this difference stays (src/rust/notes/conversation.md).
 - **The six Phoenix Rider scenarios** (save 09): only frame 4 differs, in each of the six (counted from all eighteen traces). The cause is the Phoenix Rider's position and
   orientation for that one frame; from frame 5 on the runs match again.
   - The runs repeat: plain twice and `--rust` twice each gave identical traces.
   - A plain build with `--define CI_RESULT_IDENTITY` is identical to `--rust` in every frame of a 300-frame run on
-    save 09 with no input (the six scenarios themselves were not rerun with it; for them it is Inferred). That define starts the
+    save 09 with no input. *2026-12-16 (Observed):* all six scenarios are identical to `--rust` in every frame on the
+    settled reference build (`SETTLE_UNINIT`, which includes this quaternion). That define starts the
     quaternion `blend_bone_keys` never writes at the identity, as the Rust builds do
     (src/rust/notes/trace-differences.md).
   - So this is round 4's known never-written quaternion, not a porting error. Plain reads stack garbage there, and

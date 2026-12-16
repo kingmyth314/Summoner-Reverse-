@@ -349,7 +349,7 @@ void conversation_controller::camera_compute_shot()
     side.z = -d.x;
     d.y = 0.0f;
     side.x = d.z;
-#ifdef RUST_CONVERSATION
+#if defined(RUST_CONVERSATION) || defined(SETTLE_UNINIT)
     // The Rust port (src/rust/notes/conversation.md): side.y is never written by the original (stack garbage, read by
     // normalize_safe); under RUST_CONVERSATION both sides use 0, so this C++ differs from the plain build's there.
     side.y = 0.0f;

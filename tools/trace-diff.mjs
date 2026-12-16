@@ -1,5 +1,5 @@
 // Compare two state traces of repeatable runs ([Debug] StateTrace, docs/future/repeatable-runs.md, 2026-12-12).
-// usage: node tools/trace-diff.mjs A B [--max N]
+// usage: node tools/trace-diff.mjs A B [--max N] [--common]
 // Reports "identical" over the frames both traces have, or the first frame where they differ: which parts of the frame
 // line differ (rand state, clocks, game state, camera, party, living characters, other objects), the first frame where
 // the game state itself differs (the rand column alone can differ first, e.g. another FixedSeed), and from the nearest
@@ -17,7 +17,7 @@ const args = process.argv.slice(2);
 const files = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1] === "--max"));
 const maxShown = Number(args.includes("--max") ? args[args.indexOf("--max") + 1] : 40);
 if (files.length !== 2) {
-  console.error("usage: node tools/trace-diff.mjs A B [--max N]");
+  console.error("usage: node tools/trace-diff.mjs A B [--max N] [--common]");
   process.exit(2);
 }
 
@@ -202,6 +202,12 @@ if (first < 0) {
     process.exit(1);
   }
   const ev = A.events.size || B.events.size ? `; script events identical (${A.events.size} event lines)` : "";
+  // Since 2026-12-16 (Rust port round 6): traces of different lengths are "different", even when every common frame
+  // agrees, since a run that stopped early (a crash) must not count as identical. --common keeps the old verdict.
+  if (A.frames.size !== B.frames.size && !args.includes("--common")) {
+    console.log(`different: the lengths differ (A has ${A.frames.size} frames, B ${B.frames.size}); the ${common.length} common frames (${span}) agree${ev}`);
+    process.exit(1);
+  }
   console.log(`identical: ${common.length} frames (${span}); A has ${A.frames.size}, B ${B.frames.size}${ev}`);
   process.exit(0);
 }

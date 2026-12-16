@@ -209,7 +209,7 @@ void character_instance::rewind_anim(int anim)
 void character_instance::blend_bone_keys(matrix43 *out, quaternion *rots, vector3 *positions,
                                          float *weights, int count)
 {
-#if !defined(RUST_CHARACTER_INSTANCE) && !defined(CI_RESULT_IDENTITY)
+#if !defined(RUST_CHARACTER_INSTANCE) && !defined(CI_RESULT_IDENTITY) && !defined(SETTLE_UNINIT)
     quaternion result;
 #elif !defined(RUST_CHARACTER_INSTANCE)
     // CI_RESULT_IDENTITY (link-build --define, not in any configuration; src/rust/notes/trace-differences.md,

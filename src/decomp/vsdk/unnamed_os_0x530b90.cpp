@@ -28,6 +28,9 @@
 #include <cpuid.h>                                   // __cpuid: the modern build has no __asm (L3)
 #endif
 #include "vsdk/os/os.h"
+#ifdef MODERN_BUILD
+#include "modern/modern.h"                          // modern_ini_int: [Debug] MultiInstance in os_init
+#endif
 #include "modern/modern.h"                            // MODERN_BUILD only (the in-source host's window, L3b)
 #include "vsdk/os/timer.h"
 #include "vsdk/os/console.h"
@@ -131,6 +134,12 @@ void os_init(const char *name, const char *title)
     strcpy(os_window_title, title);
     strcpy(os_window_class, name);
 
+#ifdef MODERN_BUILD
+    // [Debug] MultiInstance=1 (64-bit host only, off by default; Rust port round 6, 2026-12-16): skip the
+    // single-instance check so that several test folders can run the game at the same time (parallel
+    // repeatable runs). The mutex is not created at all, so a normal copy started later still runs.
+    if (!modern_ini_int("Debug", "MultiInstance", 0)) {
+#endif
     HANDLE mutex = OpenMutexA(MUTEX_ALL_ACCESS, FALSE, os_mutex_name);
     if (mutex) {
         ReleaseMutex(mutex);
@@ -146,6 +155,9 @@ void os_init(const char *name, const char *title)
             SetForegroundWindow(wnd);
         exit(1);
     }
+#ifdef MODERN_BUILD
+    }
+#endif
     CoInitialize(NULL);
     InitializeCriticalSection(&os_critical_section);
     os_init_window(0);

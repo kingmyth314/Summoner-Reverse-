@@ -317,7 +317,7 @@ int vim_read(FileReader *r, vim *mesh, int reload, int bm_arg, vim_header *hdr)
 vim *vim_load_file(FileReader *r, int bm_arg)
 {
     vim_header hdr;
-#ifdef RUST_SKELETON
+#if defined(RUST_SKELETON) || defined(SETTLE_UNINIT)
     // Round 4 (skeleton.md, step 3): a short header leaves hdr.center unwritten (read_vector stops), and vim_read
     // copies it into the mesh; both sides start from zeros.
     memset((void *)&hdr, 0, sizeof hdr);
@@ -589,7 +589,7 @@ quaternion skeleton::get_root_rotation(float t)
     quaternion q;
     float d = (float)(end - start) * (1.0f / 160.0f);
 
-#ifdef RUST_SKELETON
+#if defined(RUST_SKELETON) || defined(SETTLE_UNINIT)
     // Rust port round 4 (src/rust/notes/skeleton.md, step 3): the start quaternion is never written (stack
     // garbage in the original); under RUST_SKELETON both sides start from the identity.
     quaternion_slerp(&q, &(const quaternion &)quaternion(0.0f, 0.0f, 0.0f, 1.0f), &root_rot,
@@ -710,7 +710,7 @@ bool skeleton::read(FileReader *r, const char *name, int path_id)
                     t->rot_keys[k].ease_out = (signed char)(r->read_float() * 2.54f);
                 } else {
                     quaternion q;
-#ifdef RUST_SKELETON
+#if defined(RUST_SKELETON) || defined(SETTLE_UNINIT)
                     // Round 4 (skeleton.md, step 3): a short read_quaternion leaves q unwritten; both sides 0.
                     q.x = q.y = q.z = q.w = 0.0f;
 #endif
@@ -751,7 +751,7 @@ bool skeleton::read(FileReader *r, const char *name, int path_id)
         fade_out = r->read_int() * MVF_TICKS_PER_FRAME;
         for (i = 0; i < 5; i++) {
             char buf[256];
-#ifdef RUST_SKELETON
+#if defined(RUST_SKELETON) || defined(SETTLE_UNINIT)
             // Round 4 (skeleton.md, step 3): a failed read leaves buf unwritten and buf[255] is never written,
             // so strlen read stack garbage; both sides start from zeros.
             memset(buf, 0, sizeof buf);

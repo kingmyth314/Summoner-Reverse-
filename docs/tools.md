@@ -685,7 +685,9 @@ variables, cutscene queue, script triggers and events), the `T` event lines (`id
 when different, it prints both runs' events at the divergent frame and the first frame where the events differ) and
 the `W Q E Y J Z` dumps, and names the save's flags, ints and floats by their name hashes (`N` lines) against the string
 literals of `src/decomp/game` (`src/rust/notes/scripts-check.md`). Exit
-code 0 identical, 1 different.
+code 0 identical, 1 different. *Since 2026-12-16:* two traces of different lengths are `different: the lengths differ`
+(exit 1), even when every common frame agrees, because a run that crashed early must not count as identical (round 5
+counted `items-popup` that way). `--common` gives the old verdict over the common frames.
 
 The keys (first `[Debug]` section): `FixedSeed=N`, `FixedFrameTime=1/60` (or ms), `FixedFramePace=1`, `StateTrace=1`,
 `StateTraceFile` (default `agent\statetrace.txt`), `StateTraceEvery` (60), `StateTraceDumpFrom` / `StateTraceDumpTo`,
@@ -695,6 +697,25 @@ run with a `#ini Debug StateTraceScripts=1` line in the scenario). `FixedFrameTi
 `click`, `key`, `postkey`, `drag` and `wait` become frame steps; see the agent commands below and the page). The
 fixed seed, the fixed frame time and the epoch exist in every fixed and experimental build; the trace and frame mode
 in the clang builds' host.
+
+**Parallel runs (2026-12-16):** `[Debug] MultiInstance=1` (64-bit build, off by default) skips the game's
+single-instance check (`os_init` in `vsdk/unnamed_os_0x530b90.cpp`, under `MODERN_BUILD`; the shipped bytes do not
+change, strict sweep 0 lost). With it, two test folders, each with its own exe name (agent.mjs finds and stops the
+game by exe name) and its own ini, `agent\` and `savetest\`, can run `repro-run.mjs --game DIR --exe NAME` at the
+same time. **Observed:** `walk-masad` (4,800 frames) gave the same trace solo and in both of two runs started
+together. On this machine (8 cores, integrated GPU) two runs together took 18 s against 10 s for one, so the gain is
+about 10%, not double.
+
+**The settled reference build (2026-12-16):** `link-build ... --define SETTLE_UNINIT` gives a plain build that
+sets the original's never-written reads to the values the Rust builds use (no configuration defines it):
+- `blend_bone_keys`' quaternion (identity; the same as `CI_RESULT_IDENTITY`);
+- conversation's `side.y` (0);
+- `combat_cast_frame`'s target list (zeroed);
+- skeleton's four reads (identity or zeros).
+
+Rust-port scenarios are compared against it, so that known garbage does not hide new differences; check mode and the
+dual calls still use plain. **Observed:** the seven round-5 scenarios that differed between plain and `--rust` are
+identical to `--rust` on this build, in every frame.
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
