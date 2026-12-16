@@ -1,0 +1,38 @@
+# testsaves/19-pyrul.sav (KhosaniLab2), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN. Target: lobj_door_is_open
+# (goals_doors), as writer-goals_doors-locked-door.txt: object_try_unlock_or_open on a door locked with lock value 0
+# and no key ("Cannot be opened"). That scenario's X presses reached door_toggle_state (Observed, its .result) but on
+# Gate-Room2, an open door 2.4 units from $rm2 (its `doors 8` line), not on a lock-0 one. khosanilab2_script.tbl has
+# BOSS-GateA-Door01 and BOSS-GateB-Door01 with "+Locked: 0.00" and no "+Key:" (tables.vpp, read 2026-12-15,
+# Observed); save 19 stands about 7 units from $salstart, Pyrul's door (testsaves/README.md), so a boss gate is the
+# likely nearest door (Inferred). The party does not move before the presses (the intro's trigger fires within 4 of
+# $salstart). Kind: the player's interact key X with camera turns between presses (as gametarget-lab-interact.txt);
+# `doors 15` (one listing) prints the doors near for the next try. An equivalence test, not a claim about the game.
+# 1,200 frames = 20 s.
+atframe 100
+party
+doors 15
+key X
+atframe 130
+postkey Left 40
+atframe 180
+key X
+atframe 210
+postkey Left 40
+atframe 260
+key X
+atframe 290
+postkey Left 40
+atframe 340
+key X
+atframe 370
+postkey Left 40
+atframe 420
+key X
+atframe 450
+postkey Right 120
+atframe 600
+key X
+atframe 900
+party
+atframe 1200
+info
