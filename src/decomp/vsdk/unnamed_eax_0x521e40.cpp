@@ -10,6 +10,10 @@
 // .data 0x5a8960-0x5a8b4b (the 26 environment names, their literals, "wt", the formats, "rt"), .bss
 // 0x2cbf488-0x2cbf497.
 
+#ifdef MODERN_BUILD
+#define SOUND_TRACE_UNIT_EAX
+#include "modern/sound_trace.h"     // round 6: the sound call log, [Debug] SoundTrace (modern/sound_trace.cpp)
+#endif
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/snd/snd.h"

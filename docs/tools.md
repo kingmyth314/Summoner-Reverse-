@@ -734,11 +734,22 @@ sets the original's never-written reads to the values the Rust builds use (no co
 - `blend_bone_keys`' quaternion (identity; the same as `CI_RESULT_IDENTITY`);
 - conversation's `side.y` (0);
 - `combat_cast_frame`'s target list (zeroed);
-- skeleton's four reads (identity or zeros).
+- skeleton's four reads (identity or zeros);
+- the footstep's pitch, `Character::play_footstep`'s `frequency` when `snd_get_frequency` fails (0; also under
+  `RUST_OBJECTS`; found by the sound log, src/rust/notes/sound_log.md).
 
 Rust-port scenarios are compared against it, so that known garbage does not hide new differences; check mode and the
 dual calls still use plain. **Observed:** the seven round-5 scenarios that differed between plain and `--rust` are
 identical to `--rust` on this build, in every frame.
+
+**The sound call log (round 6 pilot, 2026-12-16):** `[Debug] SoundTrace=1` (64-bit `FIXED_BUILD` builds, off by
+default; `modern/sound_trace.cpp`) writes one line per call the game makes into the sound library (the snd_* layer,
+the emitters, EAX: sample, volume, pan, position, sig, channel, results) to `agent\soundtrace.txt`, with the trace's
+frame numbers, until `SoundTraceLast` (default `StateTraceLast`). `repro-run.mjs` does not copy it: copy it after the
+run. `node tools/sound-trace-diff.mjs A B [--top] [--no-results] [--skip NAME] [--all]` names the first call that
+differs and whether only a sound-system answer (device or real time) differs. **Observed:** two plain runs identical
+on `walk-masad` by default and on the Undead Rider with `--top --no-results` (real-time answers change the game's own
+sound calls there); the settled build identical to `--rust` on both; the log depends on the sound device and setting.
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`

@@ -207,6 +207,9 @@ void exp_frame_end()
 #if defined(MODERN_BUILD) && defined(_WIN64)
     { void modern_gr_trace_frame(); modern_gr_trace_frame(); }   // modern/gr_trace.cpp: [Debug] GrTrace
 #endif
+#if defined(MODERN_BUILD) && defined(_WIN64)
+    { void modern_sound_trace_frame(); modern_sound_trace_frame(); }     // modern/sound_trace.cpp: [Debug] SoundTrace
+#endif
 }
 
 void exp_level_loaded(bool ok)

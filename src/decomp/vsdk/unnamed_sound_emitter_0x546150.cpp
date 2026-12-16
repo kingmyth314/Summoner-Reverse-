@@ -17,6 +17,10 @@
 // The DirectSound3D path of sound_emitter_play / sound_emitter_update_position is dead:
 // sound_emitter_stub_false always returns false, and both test it with `cmp al, 1`.
 
+#ifdef MODERN_BUILD
+#define SOUND_TRACE_UNIT_EMITTER
+#include "modern/sound_trace.h"     // round 6: the sound call log, [Debug] SoundTrace (modern/sound_trace.cpp)
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
