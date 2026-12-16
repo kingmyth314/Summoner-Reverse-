@@ -49,7 +49,8 @@ The `--rust` run against plain is the lead's.
 | `--rust` (lock wait 240 s) | 07:17:00 to 07:28:56 |
 | `--rust-check` (lock wait 865 s) | 07:28:56 to 07:50:31 |
 | Trace test's stage mode (after the advisor's second review), rerun: 0 differences, 67 of 67 mutants, the stage-swap mutant | about 07:52 to 08:05 |
-| plain x64, `--config fixed` | from 07:50:31 (see the end) |
+| plain x64, `--config fixed` | 07:50:31 to 08:09:38, both unresolved 0 |
+| End | about 08:12 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-3 and 5)
 
@@ -283,3 +284,6 @@ the strict sweep of the nine units is below.
   levels had no `.result` yet when this was written.
 
 ## Builds, the last two
+
+Observed, 2026-12-16, through the build lock: plain x64 experimental clang 07:50:31 to 08:07:18 and `--config fixed`
+(VC6) 08:07:18 to 08:09:38, both `unresolved 0; multiply defined 0`, no warning in the nine units.
