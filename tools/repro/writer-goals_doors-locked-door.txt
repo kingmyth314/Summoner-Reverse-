@@ -1,0 +1,70 @@
+# testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory), round-5 writer, 2026-12-15,
+# WRITTEN WITHOUT A RUN. Target: lobj_door_is_open (goals_doors). Its only caller is object_try_unlock_or_open
+# (gametarget.cpp), the interact of a door, when door_toggle_state fails on a door that is locked with lock value 0
+# and no key: "Cannot be closed" / "Cannot be opened". Such doors come from the level script's "+Locked: 0.00" with no
+# "+Key:" (level_scripts_common.cpp, #Doors); khosanilab_script.tbl (tables.vpp, read 2026-12-15, Observed) has eleven:
+# LAB-Rm3-DoorPylon01..06, LAB-Rm4-Door01, LAB-Rm4-Door04, BOSS-GateA-Door01, BOSS-GateB-Door01 (and more in other
+# levels: eleh's portcullises, the sewer gates, TempleInt_v2, WolongCaverns). Room 4's two doors are next to the room's
+# navpoint $rm4 (Inferred from the names; khosani-rooms.txt uses $rm4). Kind: harness teleport (navgoto) and the
+# player's interact key X (the game path of gametarget-lab-interact.txt), with camera turns between presses so a door
+# comes into view; `doors 8` (one short listing per stop: the agent's output buffer overflowed with long ones in round 4)
+# prints each nearby door's lock and state for the next try. Unknown: whether X picks one of these doors from the
+# navpoint. An equivalence test, not a claim about the game. 2,400 frames = 40 s.
+atframe 300
+navgoto $rm4
+atframe 420
+doors 8
+key X
+atframe 450
+postkey Left 40
+atframe 500
+key X
+atframe 530
+postkey Left 40
+atframe 580
+key X
+atframe 610
+postkey Left 40
+atframe 660
+key X
+atframe 690
+postkey Left 40
+atframe 740
+key X
+atframe 900
+navgoto $rm2
+atframe 1020
+doors 8
+key X
+atframe 1050
+postkey Left 40
+atframe 1100
+key X
+atframe 1130
+postkey Left 40
+atframe 1180
+key X
+atframe 1210
+postkey Left 40
+atframe 1260
+key X
+atframe 1500
+navgoto $rm5
+atframe 1620
+key X
+atframe 1650
+postkey Left 40
+atframe 1700
+key X
+atframe 1730
+postkey Left 40
+atframe 1780
+key X
+atframe 1810
+postkey Left 40
+atframe 1860
+key X
+atframe 2100
+party
+atframe 2400
+info
