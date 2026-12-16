@@ -1,0 +1,75 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav, round 6 (ls_iona porter), 2026-12-16, WRITTEN WITHOUT A RUN. Target:
+# the level scripts of the module ls_iona (game/level_script_ionaext.cpp, _iona_ext2, _ikaemosu, _ikaemosl2,
+# _ikaemosext, _ikaemosext2, _ikaemosbottomint, _catacombs, _sewers): every init / frame hook of their 10
+# level_script_table records, the script-name variants (sewer_v2, sewer_v3, Ionaext02_v2), and the use hooks through
+# level_script_use (callstr 4d5e20, the hook pointer, as scripts-check.md's khosani-rooms variant). As the 48-level run
+# of scripts-check.md: No_cutscenes (0x2493a16) on first, so no cutscene starts on a level load (level during a
+# cutscene crashes even the original) and script_play_cutscene calls each continuation (the cs_end functions) at
+# once. The uses are harness calls: they prove the port, not the game's input path. Unknown: which world objects the
+# uses find (the Catacombs' ball effects need the level objects Puzzle-Ball01 / 02). An equivalence test (plain
+# against --rust, StateTraceScripts), not a claim about the game. 6,300 frames = 105 s.
+#ini Debug StateTraceScripts=1
+atframe 60
+poke 2493a16 1
+atframe 300
+level IonaExt IonaExt
+atframe 600
+party
+level IonaExt02 IonaExt02
+atframe 900
+level IonaExt02 Ionaext02_v2
+atframe 1200
+level IkaemosExt IkaemosExt
+atframe 1500
+level IkaemosExt2 IkaemosExt2
+atframe 1800
+level IkaemosBottomInt IkaemosBottomInt
+atframe 2100
+level IkaemosBottomInt2 IkaemosBottomInt2
+atframe 2400
+level IkaemosTopInt IkaemosTopInt
+atframe 2550
+callstr 4d5e20 Bellias02
+callstr 4d5e20 Puzzle-Slot01
+callstr 4d5e20 Puzzle-Slot02
+callstr 4d5e20 Puzzle-Slot02
+callstr 4d5e20 Puzzle-Slot03
+callstr 4d5e20 Puzzle-Slot04
+callstr 4d5e20 ikaemosext
+atframe 2700
+level Catacombs Catacombs
+atframe 2850
+callstr 4d5e20 Puzzle-Ball01
+callstr 4d5e20 Puzzle-Pedestal02
+callstr 4d5e20 cry_kinge
+callstr 4d5e20 cry_kingf
+callstr 4d5e20 cry_tombcen
+atframe 3300
+level sewer sewer
+atframe 3450
+callstr 4d5e20 S1-CRmB-LevB02
+callstr 4d5e20 lpalaceint
+callstr 4d5e20 lenele3d
+atframe 3600
+level sewer sewer_v2
+atframe 3900
+level sewer sewer_v3
+atframe 4200
+level sewerboss sewerboss
+atframe 4350
+callstr 4d5e20 lpalaceint
+atframe 4500
+level Catacombs Catacombs
+atframe 4800
+level IkaemosTopInt IkaemosTopInt
+atframe 5100
+level IonaExt IonaExt
+atframe 5400
+level IonaExt02 Ionaext02_v2
+atframe 5700
+level sewerboss sewerboss
+atframe 6000
+party
+atframe 6300
+info
+party

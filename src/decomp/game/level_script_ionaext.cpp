@@ -31,6 +31,14 @@
 #include "levelscripts/conversation.h"
 #include "levelscripts/script_internal.h"
 
+#ifdef RUST_LS_IONA
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_iona.md): the rename window. The level_script_table hooks are
+// defined as cpp_<name>; modern/rust_ls_iona.cpp defines the public names. Not original code.
+#define ls_ionaext_init cpp_ls_ionaext_init
+#define ls_ionaext_frame cpp_ls_ionaext_frame
+#define ls_ionaext_action cpp_ls_ionaext_action
+#endif
+
 #define LEVEL_LENELE1D   7                           // "lenele1d_mq_talked_to_captain" (0x4f724d)
 
 void lsf_iona_ext_flag_chick_cam();
@@ -48,6 +56,11 @@ int ls_ionaext_cutscene_state;                       // 0x257eb08 the lift: 0 id
 bool ls_ionaext_go_up;                               // 0x257eb0c "GoUp" (entry point 4)
 bool ls_ionaext_go_down;                             // 0x257eb0d "GoDown" (entry point 3)
 bool ls_ionaext_go_home;                             // 0x257eb0e "GoHome" (set and cleared, nothing else)
+#ifdef RUST_LS_IONA
+// Rust port round 6: the lift's timer (the function-local static of ls_ionaext_fade_place_party_frame, 0x257eb00) at
+// file scope, so the Rust port uses the same object. GameTimer() is its only initialisation either way. Not original.
+GameTimer ls_ionaext_elevator_timer;
+#endif
 
 // 0x4f7220  Confidence: exact. level_script_table init (stage 2). Sister Qelah is gone once Joseph talked to
 // the captain in lenele1d.
@@ -169,7 +182,11 @@ void ls_ionaext_fade_place_party_frame()
 {
     if (game_flags & GF_CONVERSATION)
         return;
+#ifdef RUST_LS_IONA
+    GameTimer &timer = ls_ionaext_elevator_timer;    // the file-scope copy (Rust port round 6)
+#else
     static GameTimer timer;                          // 0x257eb00 ls_ionaext_elevator_timer (guard 0x257eb04)
+#endif
     switch (ls_ionaext_cutscene_state) {
     case 0:
         if (ls_ionaext_go_up || ls_ionaext_go_down) {

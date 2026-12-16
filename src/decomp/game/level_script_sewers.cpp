@@ -29,6 +29,20 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 
+#ifdef RUST_LS_IONA
+// Rust port round 6 (2026-12-16; src/rust/notes/ls_iona.md): the rename window. The level_script_table hooks of
+// "sewer" and "sewerboss" are defined as cpp_<name>; modern/rust_ls_iona.cpp defines the public names.
+// ls_sewerboss_golems_dead is renamed only around its definition (below), so ls_sewerboss_frame calls the public name
+// (compared in the check build). Not original code.
+#define ls_sewer_init cpp_ls_sewer_init
+#define ls_sewerboss_init cpp_ls_sewerboss_init
+#define ls_sewerboss_leave cpp_ls_sewerboss_leave
+#define ls_sewer_frame cpp_ls_sewer_frame
+#define ls_sewerboss_frame cpp_ls_sewerboss_frame
+#define ls_sewer_use cpp_ls_sewer_use
+#define ls_sewer_action cpp_ls_sewer_action
+#endif
+
 // The level indices the boss lair reads its flags from (level_script_table order).
 #define LEVEL_SEWER        9                         // "sewer_found_tb", "tb_killed" (0x4ee265, 0x4ee177)
 #define LEVEL_LPALACEINT   0x18                      // "got_ring_of_darkness" (0x4edc56)
@@ -346,6 +360,9 @@ void ls_sewerboss_frame()
     }
 }
 
+#ifdef RUST_LS_IONA
+#define ls_sewerboss_golems_dead cpp_ls_sewerboss_golems_dead
+#endif
 // 0x4ee220  Confidence: exact. The two broken brass golems and the iron golem (the beast's guards).
 bool ls_sewerboss_golems_dead()
 {
@@ -354,6 +371,9 @@ bool ls_sewerboss_golems_dead()
         return true;
     return false;
 }
+#ifdef RUST_LS_IONA
+#undef ls_sewerboss_golems_dead
+#endif
 
 // 0x4ee260  Confidence: exact. $tbintro within 10: TB-Intro, the exits become script-use triggers.
 void lsf_sewer_found_tb()
