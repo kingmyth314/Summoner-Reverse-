@@ -203,6 +203,9 @@ void exp_frame_end()
 #ifdef MODERN_BUILD
     { void modern_screen_trace_frame(); modern_screen_trace_frame(); }   // modern/screen_trace.cpp: [Debug] ScreenTrace
 #endif
+#if defined(MODERN_BUILD) && defined(_WIN64)
+    { void modern_gr_trace_frame(); modern_gr_trace_frame(); }   // modern/gr_trace.cpp: [Debug] GrTrace
+#endif
 }
 
 void exp_level_loaded(bool ok)
