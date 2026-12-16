@@ -1,0 +1,17 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers), 2026-12-16, round 6 pilot save_check (src/rust/notes/save_check.md):
+# the file trace's scenario (repro-run --filetrace). Three saves at three game states: savenow before anything moves,
+# the quicksave key (F3; the game may refuse it in this area or in combat, then nothing is written) after a click that
+# walks Joseph and Flece toward the Iron Golem (combat-golems' click), and savenow during the walk. The saves go to
+# savetest\ (test saves only); the file trace holds their bytes. 1,500 frames = 25 s.
+atframe 200
+savenow
+atframe 300
+click 185 190
+atframe 600
+postkey F3
+atframe 900
+savenow
+atframe 1400
+party
+savenow
+atframe 1500

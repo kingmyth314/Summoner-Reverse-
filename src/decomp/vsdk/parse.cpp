@@ -282,6 +282,9 @@ int TextFile::Open(const char *name, int path_id)
         f.close();
     }
 
+#ifdef MODERN_BUILD
+    { void modern_ft_table_open(const char *, const char *, int); modern_ft_table_open(filename, buffer, size); }   // modern/file_trace.cpp
+#endif
     Rewind();
     return 0;
 }

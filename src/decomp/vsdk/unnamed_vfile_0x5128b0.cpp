@@ -1081,6 +1081,9 @@ int File::open_found(int mode)
         fs->num_ops = 0;
         found = true;
         fs->size = 0;
+#ifdef MODERN_BUILD
+        { void modern_ft_file_open(int, const char *); modern_ft_file_open(s, full_path); }   // modern/file_trace.cpp
+#endif
         return 0;
     }
 
@@ -1151,6 +1154,9 @@ int File::close()
     file_slot *s = &file_slots[slot];
     int r;
 
+#ifdef MODERN_BUILD
+    { void modern_ft_file_close(int); if (!packentry) modern_ft_file_close(slot); }   // modern/file_trace.cpp
+#endif
     if (packentry) {
         r = 0;
         packfile_fclose(packentry);

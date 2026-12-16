@@ -533,6 +533,9 @@ void File::write(const void *buf, int len)
     s->num_ops++;
     if (s->error || len == 0)
         return;
+#ifdef MODERN_BUILD
+    { void modern_ft_file_write(int, const void *, int); modern_ft_file_write(slot, buf, len); }  // modern/file_trace.cpp
+#endif
     if (s->flags & 1) {
         s->cipher.get_key(key);
         s->cipher.crypt((void *)buf, len);
