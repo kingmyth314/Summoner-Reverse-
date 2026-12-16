@@ -28,7 +28,7 @@ Nothing was run in the game (the brief). Five scenarios are queued for the game 
 | 51 of 51 mutants caught | 07:17 |
 | First commit (adb84b1) | about 07:18 |
 | `--rust-check`, sweep, plain x64 and fixed builds (lock queue) | 07:17 to 08:00 |
-| End (notes, v2 scenarios, report) | about 08:12 |
+| End (notes, v2 scenarios, report) | 08:06 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -237,7 +237,7 @@ coverage build):**
 - `ls_world-worldmap-stage9` (08:04) and `-stage15` (08:01): ran, identical twice. Init, the eight setups, frame, roll
   and **leave** ran, so a click entered a location before any encounter; stage15's then reached KhosaniStrng's frame and
   talked_to_portal. No stage 9 / 15 picker ran.
-- Second versions queued at about 08:10 (new files, so the game agent's copies of the first ones do not conflict):
+- Second versions queued at about 08:05 (new files, so the game agent's copies of the first ones do not conflict):
   `ls_world-worldmap-early-v2`, `-stage9-v2`, `-stage15-v2`: a click every 60 frames close to the leader, so the
   leader is moving at every roll and no label is hit (Inferred). No result yet.
 - Harness limit (Observed in the `.addr` files): in the `--rust` and `--rust-check` exes, only the public names
