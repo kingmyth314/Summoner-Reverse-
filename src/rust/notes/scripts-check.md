@@ -27,6 +27,11 @@ differs. Results (all **Observed**, 2026-12-15, plain 64-bit experimental build 
   use hook, directly) changed to `callstr 4d5e20` (`level_script_use`, through the hook pointer: 46 `use:` events,
   81 event lines). That last pair also shows the hook wrapper has no side effect: the old columns are identical between
   the direct call and the call through the wrapped pointer.
+- **Not observed in any run (2026-12-15):** the `trip`, `in`, `out`, `cross`, `exit`, `tflags` and `action:` events;
+  `use:` only through the harness `callstr 4d5e20`, not through a click, a door or a trigger. So "which triggers
+  fired" is built and its wrapper proven, but not yet on the game's own path. The 48-level run suppresses cutscenes,
+  so its repeat says nothing about `q`; `q`'s evidence is walk-masad (Barbarian-Intro) and cutscene-console (Ghost-Intro,
+  Ghost-Dismount, the escape cutscene) in plain and `--rust`.
 - **Cost:** about +10 to +15 us per frame (walk-masad mean 107 to 120 us per traced frame, cutscene-console 58 to 68 us;
   run-to-run noise is of the same size: the 3dfb832 exe gave 129 and 51 us).
 
@@ -45,8 +50,15 @@ differs. Results (all **Observed**, 2026-12-15, plain 64-bit experimental build 
 | `--rust` build | 21:50:17 to 21:55:14 |
 | Plain against `--rust`, key on | 21:56:50 to 21:57:53, and 22:02:36 to 22:03:05 |
 
-`check.mjs` (21:43 to 21:44): 0 errors, 0 warnings; the sweep was skipped ("no game, engine or header change against
-origin/main"): this change touches only `modern/repro.cpp`, which no VC6 build compiles.
+`check.mjs` (21:43 and again 22:13, after the last change): 0 errors, 0 warnings; the sweep was skipped ("no game, engine or header change against
+origin/main"): this change touches only `modern/repro.cpp`, which no VC6 build compiles. Builds (Observed): x64 plain
+and `--rust`, and the 32-bit clang build (`--config experimental --compiler clang`, 22:08 to 22:13, which compiles
+repro.cpp against VC6's headers): `unresolved 0; multiply defined 0`, no warning in repro.cpp. Test folder restored at
+22:12 (ini identical to the state before the round's runs by `cmp`, the eight exe and `.addr` files removed).
+
+`trace-diff` with one trace from each side of the key (a key-on run against a reference without it) leaves out the
+script columns, events and dumps and says so in a `note:` line: walk-masad and cutscene-console key on against key off
+give `identical` (Observed). Its output on four pairs of older traces is the same as before the change.
 
 ## What the key adds (Observed in the code, 2026-12-15)
 
@@ -109,7 +121,9 @@ globals under `MODERN_BUILD` (a layout change only in that build) or give the un
 
 - Baseline: an exe of 3dfb832 built before the first edit, so commit drift could not be mistaken for the change. The
   round-4 game agent's traces (`round4/game/traces/*-p1.txt`) **differ** from today's 3dfb832 exe: walk-masad from
-  frame 1253, cutscene-console from 1680, the camera's `vieworient` in the 7th digit, nothing else first. So round 5
+  frame 1253, cutscene-console from 1680, the camera's `vieworient` in the 7th digit, nothing else first. The round-5
+  game agent's own plain walk-masad trace equals the 3dfb832 baseline byte for byte, so this is code drift since round 4,
+  not build variance. So round 5
   should compare against traces of a 3dfb832 exe, not round 4's files.
 - Scenarios: the key is set per run with a `#ini Debug StateTraceScripts=1` line in a scratch copy of the scenario
   (repro-run.mjs unchanged). The copy must keep the scenario's own `#ini` lines: the first copy of cutscene-console

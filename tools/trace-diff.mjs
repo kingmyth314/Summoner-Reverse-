@@ -39,7 +39,7 @@ const PARTS = [
   ["inventory and gold", (f) => part(f, "i")],
   ["story flags (save blocks, quests, conversations, doors)", (f) => part(f, "g")],
   ["level script world (script objects, triggers, doors, level objects)", (f) => part(f, "v")],
-  // StateTraceScripts (2026-12-15); traces without the key lack them, which compares as equal
+  // StateTraceScripts (2026-12-15); a trace without the key against one with it is compared without them (below)
   ["script variables (the level script units' globals)", (f) => part(f, "w")],
   ["cutscene queue (cutscene, shot, pending, cutscene script, parked hook)", (f) => part(f, "q")],
   ["script triggers and events (triggers, exit, hook calls, script object actions, conversation)", (f) => part(f, "e")],
@@ -169,6 +169,21 @@ const showEvents = (t, f) => (t.events.has(f) ? t.events.get(f).map(nameEvent).j
 
 const A = load(files[0]), B = load(files[1]);
 NAMES = A.names.size ? A.names : B.names;
+// One trace with StateTraceScripts and one without: compare what both have (the frame lines without w / q / e, no
+// event lines, no script dumps).
+const scripted = (t) => [...t.frames.values()].some((f) => f.w);
+const scriptedA = scripted(A);
+if (scriptedA !== scripted(B)) {
+  for (const t of [A, B]) {
+    for (const f of t.frames.values()) {
+      f.line = f.line.replace(/ w [0-9a-f]+ q [0-9a-f]+ e [0-9a-f]+$/, "");
+      delete f.w; delete f.q; delete f.e;
+    }
+    t.events.clear();
+    for (const d of t.dumps.values()) for (const [k, e] of [...d]) if (KV.has(e.kind)) d.delete(k);
+  }
+  console.log(`note: only ${scriptedA ? "A" : "B"} has StateTraceScripts; its script columns, events and dumps are left out`);
+}
 const common = [...A.frames.keys()].filter((f) => B.frames.has(f)).sort((x, y) => x - y);
 if (!common.length) { console.log("no common frames (is StateTrace on, and did both runs reach an epoch?)"); process.exit(1); }
 let first = -1, firstState = -1;
