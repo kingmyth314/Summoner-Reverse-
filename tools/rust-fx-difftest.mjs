@@ -41,7 +41,7 @@ const unitPath = join(src, "game", "unnamed_fx_0x489c40.cpp");
 // the function's definition line.
 const MUTANTS = [
   ["fx_alloc", "fx_count++;", "fx_count += 2;"],
-  ["obj_from_handle_b", "return obj_from_handle(handle);", "return obj_from_handle(handle + 1);"],
+  ["obj_from_handle_b", "return obj_from_handle(handle);", "return handle % 5 == 1 ? NULL : obj_from_handle(handle);"],
   ["shadow_create_blob_bitmap", "shadow_blob_palette[i * 3 + 1] = (ubyte)i;", "shadow_blob_palette[i * 3 + 1] = (ubyte)(i + 1);"],
   ["shadows_init", "bm_load(\"Shadow01.tga\", -1, -1);", "bm_load(\"Shadow01.tga\", -1, 0);"],
   ["fx_lists_init", "for (i = 0; i < MAX_FX_CHAR_LINKS; i++)", "for (i = 1; i < MAX_FX_CHAR_LINKS; i++)"],
@@ -86,9 +86,9 @@ const MUTANTS = [
   ["fx_remove_missiles_from", "found = true;", "found = false;"],
   ["fx_end_owned", "if (!destroy)", "if (destroy)"],
   ["level_light_get", "type != -1", "type != 0"],
-  ["fx_summon_hook_stub", "fx_summon_hook(o, arg);", "fx_summon_hook(o, arg); o->kind = 3;"],
+  ["fx_summon_hook_stub", "effect_object *o = (effect_object *)obj_from_handle_b(fx);", "effect_object *o = (effect_object *)obj_from_handle_b(fx); if (o) o->kind = 3;"],
   ["fx_link_character_obj", "l->_unk0c = 0;", "l->_unk0c = 1;"],
-  ["fx_link_character", "fx_link_character_obj((effect_object *)o, c, hook);", "if (c) c->flags ^= 1; fx_link_character_obj((effect_object *)o, c, hook);"],
+  ["fx_link_character", "obj *o = obj_from_handle(fx);", "obj *o = obj_from_handle(fx); if (c) c->flags ^= 1;"],
   ["fx_find_spawn_point", "out->fvec = -out->fvec;", "out->fvec = out->fvec;"],
   ["fx_disable_by_effect_name", "fx->obj_flags &= ~1;", "fx->obj_flags &= ~2;"],
   ["fx_pause_for_cutscene", "(fx->obj_flags & ~1) | 0x40;", "(fx->obj_flags & ~1) | 0x41;"],

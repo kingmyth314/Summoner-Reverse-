@@ -104,8 +104,9 @@ mod tests {
     fn blob_centre_and_edge() {
         assert_eq!(blob_pixel(0, 0, 0), 255);
         assert_eq!(blob_pixel(0, 32, 32), 0);
-        // ramp 15 is steeper: 32 / 17; at radius 16 it is clamped to 32
-        assert_eq!(blob_pixel(15, 16, 0), 255);
+        // ramp 15 is steeper: 32 / 17; at radius 10 it is clamped to 32, at radius 16 it is 240
+        assert_eq!(blob_pixel(15, 10, 0), 255);
+        assert_eq!(blob_pixel(15, 16, 0), 240);
     }
 
     #[test]

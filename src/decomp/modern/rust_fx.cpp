@@ -8,13 +8,13 @@
 // The Rust's call counters are logged every 5 s and at exit ([Debug] ExperimentalLog=1).
 //
 // --rust-check (RUST_FX_CHECK as well):
-//   - the 41 trace-only functions run the C++ only: every function that takes an object from the pool (fx_alloc's
+//   - the 39 trace-only functions run the C++ only: every function that takes an object from the pool (fx_alloc's
 //     obj::link_new writes the objects module's Rust-owned slots), loads or frees a vfx instance, processes, stops or
 //     binds one, creates or deletes a sound emitter, a bitmap, a lamp glow or an avoidance area, hits or cures a
 //     character, or destroys an object (the virtual deinit). Their test is the frame-by-frame state trace of the
 //     --rust build against the plain build (it sees the effect objects' handles, types, positions, orientations and
 //     flags; not what is drawn) and the difftest.
-//   - the 13 check-mode functions run both sides, the Rust first; only the outermost entry compares (the depth guard
+//   - the 15 check-mode functions run both sides, the Rust first; only the outermost entry compares (the depth guard
 //     sends nested calls straight to the C++ body, counted as C++ calls). The snapshot: the link records and heads and
 //     the character's flags word (fx_lists_init, fx_link_character(_obj)); fx_sky_list and fx_num_sky; the target
 //     word of the object (fx_set_target); *progress (fx_is_finished); the pool and the list head (the cutscene pause /
