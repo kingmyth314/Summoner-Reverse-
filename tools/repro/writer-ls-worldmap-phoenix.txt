@@ -1,0 +1,132 @@
+# testsaves/playthrough/pt-12-khosani-lab-ring-of-fire.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN (second version, after the first run: the map clicks far apart
+# left the leader standing after 30 units, and no encounter rolled). Targets: level_script_worldmap.cpp's forced
+# encounter (the Ring of Fire held, phoenix_intro_played unset: ls_worldmap1_roll_encounter sets the roll to 0;
+# ls_worldmap1_pick_encounter_stage4 picks rand-hills01_v2), then level_script_rand_hills01.cpp on that level: the intro and its cs_end, the dismount and
+# its cs_end, the escape and its cs_end. Path: `exitto worldmap1 worldmap1 1` stands in for the walk out of the
+# level (harness, keeps the story), then a player's clicks on the map, short and every 90 frames, round the screen
+# centre where the leader stands, so it is walking at each 10 s check; in the fight immortal (console) and npcgoto /
+# npchp / npckill (harness) for the rider's stages. Timing Inferred. An equivalence test. 15,000 frames = 250 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto worldmap1 worldmap1 1
+atframe 1200
+info
+click 520 300
+atframe 1290
+click 760 300
+atframe 1380
+click 640 240
+atframe 1470
+click 640 330
+atframe 1560
+click 520 300
+atframe 1650
+click 760 300
+atframe 1740
+click 640 240
+atframe 1830
+click 640 330
+atframe 1920
+info
+click 520 300
+atframe 2010
+click 760 300
+atframe 2100
+click 640 240
+atframe 2190
+click 640 330
+atframe 2280
+click 520 300
+atframe 2370
+click 760 300
+atframe 2460
+click 640 240
+atframe 2550
+click 640 330
+atframe 2640
+info
+click 520 300
+atframe 2730
+click 760 300
+atframe 2820
+click 640 240
+atframe 2910
+click 640 330
+atframe 3000
+click 520 300
+atframe 3090
+click 760 300
+atframe 3180
+click 640 240
+atframe 3270
+click 640 330
+atframe 3360
+info
+click 520 300
+atframe 3450
+click 760 300
+atframe 3540
+click 640 240
+atframe 3630
+click 640 330
+atframe 3720
+click 520 300
+atframe 3810
+click 760 300
+atframe 3900
+click 640 240
+atframe 3990
+click 640 330
+atframe 4080
+info
+click 520 300
+atframe 4170
+click 760 300
+atframe 4260
+click 640 240
+atframe 4350
+click 640 330
+atframe 4440
+click 520 300
+atframe 4530
+click 760 300
+atframe 4620
+click 640 240
+atframe 4710
+click 640 330
+atframe 4800
+info
+click 520 300
+atframe 5400
+info
+party
+flag phoenix_intro_played
+atframe 6000
+npcgoto Phoenix Rider
+atframe 6300
+npchp 0.45 Phoenix Rider
+atframe 7500
+flag phoenix_dismount_played
+info
+atframe 8700
+npcgoto Phoenix Rider
+atframe 9000
+npchp 0.2 Phoenix Rider
+atframe 10200
+npcgoto Phoenix Rider
+atframe 10500
+npckill Phoenix Rider
+atframe 12000
+flag phoenix_killed
+npcdead Phoenix Rider
+info
+party
+atframe 15000
+info
+party

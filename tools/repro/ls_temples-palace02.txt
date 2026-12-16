@@ -1,0 +1,31 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (LPalaceInt02, stage 16), 2026-12-16, Rust round 6
+# (module ls_temples, src/rust/notes/ls_temples.md). WRITTEN WITHOUT A RUN. Harness path: the use hook with
+# worldmap1 (callstr 0x4f27f0 = ls_lpalaceint02_use: Jekhar's line); npcgoto Sornehan (within 10: SG-Intro, its end
+# sends Sornehan and Galienne; then the boss music); npckill both (sornehan_dead, galienne_dead; bothdead also needs the
+# Khosani Scrolls in the party); then `level LPalaceInt lpalaceint_v2` once no cutscene runs: the leave hook of
+# LPalaceInt02 (stage 16: nobody rejoins) and the palace's init and frame in its v2 branch (stage 4 and up).
+# 9,000 frames = 150 s; the cutscene length is Unknown (the level change waits until frame 6,000).
+#ini Debug StateTraceScripts=1
+atframe 300
+party
+callstr 4f27f0 worldmap1
+atframe 420
+npcgoto Sornehan
+atframe 2700
+party
+npcgoto Sornehan
+atframe 2800
+npckill Sornehan
+atframe 3000
+npcgoto Galienne
+atframe 3100
+npckill Galienne
+atframe 3600
+npcdead Sornehan
+npcdead Galienne
+flag sornehan_dead
+flag galienne_dead
+atframe 6000
+level LPalaceInt lpalaceint_v2
+atframe 9000
+party

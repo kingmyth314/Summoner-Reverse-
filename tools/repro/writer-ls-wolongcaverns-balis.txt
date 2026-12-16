@@ -1,0 +1,87 @@
+# testsaves/playthrough/pt-22-wolong-draught.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_wolong_caverns.cpp's Balis the Demilich
+# maze: ls_wolongcaverns_action (MazeEnd / MazeStart) and ls_wolongcaverns_demilich_sequence (input off, the fade,
+# the party moved to start 3 or 2, Balis #1 / #2 swapped) if his first topics carry them. Path: `exitto
+# WolongCaverns WolongCaverns 1` (harness, keeps the story), npcgoto next to him (harness teleport), talkto Balis
+# (as a click on him) and clicks on the first offered topic (conversation-merden's point). One conversation, last.
+# Timing Inferred. An equivalence test. 6,600 frames = 110 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto WolongCaverns WolongCaverns 1
+atframe 1500
+info
+party
+npcgoto Balis the Demilich#1
+atframe 1600
+talkto Balis
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3000
+dlg
+move 245 214
+atframe 3010
+click 245 214
+atframe 3300
+dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3600
+dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4200
+dlg
+move 245 214
+atframe 4210
+click 245 214
+atframe 4500
+dlg
+move 245 214
+atframe 4510
+click 245 214
+atframe 4800
+dlg
+move 245 214
+atframe 4810
+click 245 214
+atframe 5100
+dlg
+move 245 214
+atframe 5110
+click 245 214
+atframe 5400
+dlg
+move 245 214
+atframe 5410
+click 245 214
+atframe 5700
+dlg
+atframe 6600
+info
+party
+dlg

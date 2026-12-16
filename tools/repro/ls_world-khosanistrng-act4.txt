@@ -1,0 +1,20 @@
+# testsaves/playthrough/pt-31-act4-khosani-stronghold.sav (KhosaniStrng, act 4), 2026-12-16, for the Rust round-6 module
+# ls_world (src/rust/notes/ls_world.md): the Khosani stronghold's script (game/level_script_khosanistrng.cpp). The save
+# loads in the stronghold: ls_khosanistrng_init (the script version's branch: stage, the two flip-labyrinth doors, the
+# portal / Ulsadana flags, the lab exits; found_khosani; the act 4 extras), then ls_khosanistrng_frame every frame
+# (after the Ring of Fire: lsf_khosani_strng_talked_to_portal, Act4-Intro on the v3 script, Ulsadana's talk near
+# $npc064). No input for 30 s (a cutscene or a talk may start by itself: Unknown which on this save), then the leader
+# walks ahead in three clicks. Written by the porter, not run by it. 3,600 frames = 60 s.
+#ini Debug StateTraceScripts=1
+atframe 600
+party
+atframe 1800
+party
+click 640 250 1
+atframe 2100
+click 640 250 1
+atframe 2400
+click 640 250 1
+party
+atframe 3600
+party

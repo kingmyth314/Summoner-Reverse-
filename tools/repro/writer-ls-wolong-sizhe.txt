@@ -1,0 +1,89 @@
+# testsaves/playthrough/pt-21-wolong-rosalind-rejoined.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_wolong.cpp's ls_wolong_action (CheckItems,
+# GotDraught) through Sizhe's conversation (the draught quest), if its first topics carry them. Path: the save's own
+# level; talkto Sizhe (as a click on him: the party walks up; Sizhe is not a level script object, so no npcgoto)
+# with clicks on the first offered topic (conversation-merden's point). One conversation, last. Timing Inferred. An
+# equivalence test. 6,000 frames = 100 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+talkto Sizhe
+atframe 900
+dlg
+move 245 214
+atframe 910
+click 245 214
+atframe 1200
+dlg
+move 245 214
+atframe 1210
+click 245 214
+atframe 1500
+dlg
+move 245 214
+atframe 1510
+click 245 214
+atframe 1800
+dlg
+move 245 214
+atframe 1810
+click 245 214
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3000
+dlg
+move 245 214
+atframe 3010
+click 245 214
+atframe 3300
+dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3600
+dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4200
+dlg
+move 245 214
+atframe 4210
+click 245 214
+atframe 4500
+dlg
+move 245 214
+atframe 4510
+click 245 214
+atframe 4800
+dlg
+move 245 214
+atframe 4810
+click 245 214
+atframe 5100
+dlg
+atframe 6000
+info
+party
+dlg

@@ -1,0 +1,85 @@
+# testsaves/playthrough/pt-22-wolong-draught.sav (Wolong, the draught got; the caverns never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_wolong_caverns.cpp on a first visit:
+# ls_wolongcaverns_init and _update_triggers (Jekhar leaves), ls_wolongcaverns_plants_remark ($nearplants),
+# ls_wolongcaverns_trap1_frame / _trap1_fire (a party member within 3 of $spike1a), _ptrap_frame / _ptrap_fire
+# ($poisontrap), ls_wolongcaverns_use (Switch-01 / 02 / 04: the doors; Switch-03: ls_wolongcaverns_trap2_fire;
+# SkeletonSummoner: Ngaru's Ghost talks; a Plant01- object: the cure, wc_nali_used), lsf_wc_nali_used's three
+# cases at $healpoint ("Not yet!", "The Ring of Water must be around here somewhere.", then Hand-Restoration with
+# the strip of the party's gear and _update_triggers again). Balis the Demilich is in writer-ls-wolongcaverns-balis.txt.
+# Path: `exitto WolongCaverns WolongCaverns 1` stands in for the walk from Wolong (harness, keeps the story);
+# navgoto to the navpoints (harness teleports to spots a player walks to); `callstr 4d5e20 NAME` is level_script_use
+# as a click on that object calls it (harness; "Plant01-01" is a guess at an object name: the hook tests only the
+# prefix); `callstr 46bb00 Ring~of~Water 1 -1` (party_inventory_add_by_name, harness) stands in for picking the ring
+# up from where the story leaves it. immortal (console) against the traps. Timing Inferred. An equivalence test.
+# 9,000 frames = 150 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto WolongCaverns WolongCaverns 1
+atframe 1200
+info
+party
+navgoto $nearplants
+atframe 1500
+flag wc_near_plants
+navgoto $spike1a
+atframe 1800
+party
+navgoto $poisontrap
+atframe 2100
+party
+navgoto $healpoint
+atframe 2400
+callstr 4d5e20 Switch-01
+callstr 4d5e20 Switch-02
+callstr 4d5e20 Switch-04
+callstr 4d5e20 Switch-03
+atframe 2500
+party
+callstr 4d5e20 Plant01-01
+atframe 2600
+flag wc_nali_used
+navgoto $nearplants
+atframe 2900
+navgoto $healpoint
+atframe 3200
+identify Ring~of~Water
+callstr 46bb00 Ring~of~Water 1 -1
+atframe 3300
+flag wc_picked_up_ring
+atframe 3700
+flag got_ring_of_water
+atframe 6600
+info
+party
+callstr 4d5e20 SkeletonSummoner
+atframe 6900
+dlg
+move 245 214
+atframe 6910
+click 245 214
+atframe 7200
+dlg
+move 245 214
+atframe 7210
+click 245 214
+atframe 7500
+dlg
+move 245 214
+atframe 7510
+click 245 214
+atframe 7800
+dlg
+move 245 214
+atframe 7810
+click 245 214
+atframe 8100
+dlg
+atframe 9000
+info
+party
+dlg

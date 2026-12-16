@@ -1,0 +1,109 @@
+# testsaves/playthrough/pt-16-lenele-besieged.sav (Lenele's gate, act 2; the temple's first scenes ahead)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_temple_inside.cpp (TempleInt, not v2):
+# ls_templeint_init, ls_templeint_action (the Hierophant's topics set the UrathMyth flags), the eight UrathMyth
+# cutscenes of the frame hook and ls_templeint_urathmyth_cs_end (the Hierophant talks again), ls_templeint_use
+# (lenele1c). Path: `exitto TempleInt TempleInt 1` stands in for the temple door (harness, keeps the story);
+# talkto Hierophant (as a click on him) with clicks on the first offered topic, then on the first topic again after
+# each cutscene (the Hierophant reopens the talk), closed with Esc; `callstr 4d5e20 lenele1c` is level_script_use
+# (harness). Whether the first topics are the myth topics is Unknown. Timing Inferred. An equivalence test.
+# 18,000 frames = 300 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto TempleInt TempleInt 1
+atframe 1500
+info
+party
+callstr 4d5e20 lenele1c
+npcgoto Hierophant
+talkto Hierophant
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3300
+dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4500
+dlg
+move 245 214
+atframe 4510
+click 245 214
+atframe 5100
+dlg
+move 245 214
+atframe 5110
+click 245 214
+atframe 5700
+dlg
+move 245 214
+atframe 5710
+click 245 214
+atframe 6300
+dlg
+move 245 214
+atframe 6310
+click 245 214
+atframe 6900
+dlg
+move 245 214
+atframe 6910
+click 245 214
+atframe 7500
+dlg
+move 245 214
+atframe 7510
+click 245 214
+atframe 8100
+dlg
+move 245 214
+atframe 8110
+click 245 214
+atframe 8700
+dlg
+move 245 214
+atframe 8710
+click 245 214
+atframe 9300
+dlg
+move 245 214
+atframe 9310
+click 245 214
+atframe 9900
+dlg
+move 245 214
+atframe 9910
+click 245 214
+atframe 10500
+dlg
+move 245 214
+atframe 10510
+click 245 214
+atframe 11100
+dlg
+info
+atframe 12000
+dlg
+info
+party
+atframe 18000
+info
+party
+dlg
