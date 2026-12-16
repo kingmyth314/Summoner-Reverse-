@@ -1,0 +1,351 @@
+# testsaves/04-undead-rider.sav (the Undead Rider fight), game agent, round 5, 2026-12-15: chain attacks as a player
+# makes them, for characterinfo.cpp's chain-skill functions (character_get_chain_skill, character_cycle_default_chain,
+# character_learn_chain_skill ...). A right click in combat is chain_attack_select (gametarget.cpp 0x43c830): outside
+# its 1 s timer it takes the chain slot from the held key (Shift 1, Ctrl 2, Alt 3, none: the leader's default) and
+# tests the current character's chain window ("Chain ...!", "Too slow!", "Too fast!"). Right clicks every 45 frames
+# from frame 300 near the middle of the screen (capture pixels of the 2560x1440 window), some with Shift or Ctrl held
+# (keydown / keyup). The fight itself runs as in undead-rider.txt. 4,800 frames = 80 s.
+atframe 300
+click right 640 360
+atframe 345
+keydown LShift
+click right 640 360
+atframe 365
+keyup LShift
+atframe 390
+keydown LCtrl
+click right 640 360
+atframe 410
+keyup LCtrl
+atframe 435
+click right 640 360
+atframe 480
+click right 640 360
+atframe 525
+keydown LShift
+click right 640 360
+atframe 545
+keyup LShift
+atframe 570
+keydown LCtrl
+click right 640 360
+atframe 590
+keyup LCtrl
+atframe 615
+click right 640 360
+atframe 660
+click right 640 360
+atframe 705
+keydown LShift
+click right 640 360
+atframe 725
+keyup LShift
+atframe 750
+keydown LCtrl
+click right 640 360
+atframe 770
+keyup LCtrl
+atframe 795
+click right 640 360
+atframe 840
+click right 640 360
+atframe 885
+keydown LShift
+click right 640 360
+atframe 905
+keyup LShift
+atframe 930
+keydown LCtrl
+click right 640 360
+atframe 950
+keyup LCtrl
+atframe 975
+click right 640 360
+atframe 1020
+click right 640 360
+atframe 1065
+keydown LShift
+click right 640 360
+atframe 1085
+keyup LShift
+atframe 1110
+keydown LCtrl
+click right 640 360
+atframe 1130
+keyup LCtrl
+atframe 1155
+click right 640 360
+atframe 1200
+click right 640 360
+atframe 1245
+keydown LShift
+click right 640 360
+atframe 1265
+keyup LShift
+atframe 1290
+keydown LCtrl
+click right 640 360
+atframe 1310
+keyup LCtrl
+atframe 1335
+click right 640 360
+atframe 1380
+click right 640 360
+atframe 1425
+keydown LShift
+click right 640 360
+atframe 1445
+keyup LShift
+atframe 1470
+keydown LCtrl
+click right 640 360
+atframe 1490
+keyup LCtrl
+atframe 1515
+click right 640 360
+atframe 1560
+click right 640 360
+atframe 1605
+keydown LShift
+click right 640 360
+atframe 1625
+keyup LShift
+atframe 1650
+keydown LCtrl
+click right 640 360
+atframe 1670
+keyup LCtrl
+atframe 1695
+click right 640 360
+atframe 1740
+click right 640 360
+atframe 1785
+keydown LShift
+click right 640 360
+atframe 1805
+keyup LShift
+atframe 1830
+keydown LCtrl
+click right 640 360
+atframe 1850
+keyup LCtrl
+atframe 1875
+click right 640 360
+atframe 1920
+click right 640 360
+atframe 1965
+keydown LShift
+click right 640 360
+atframe 1985
+keyup LShift
+atframe 2010
+keydown LCtrl
+click right 640 360
+atframe 2030
+keyup LCtrl
+atframe 2055
+click right 640 360
+atframe 2100
+click right 640 360
+atframe 2145
+keydown LShift
+click right 640 360
+atframe 2165
+keyup LShift
+atframe 2190
+keydown LCtrl
+click right 640 360
+atframe 2210
+keyup LCtrl
+atframe 2235
+click right 640 360
+atframe 2280
+click right 640 360
+atframe 2325
+keydown LShift
+click right 640 360
+atframe 2345
+keyup LShift
+atframe 2370
+keydown LCtrl
+click right 640 360
+atframe 2390
+keyup LCtrl
+atframe 2415
+click right 640 360
+atframe 2460
+click right 640 360
+atframe 2505
+keydown LShift
+click right 640 360
+atframe 2525
+keyup LShift
+atframe 2550
+keydown LCtrl
+click right 640 360
+atframe 2570
+keyup LCtrl
+atframe 2595
+click right 640 360
+atframe 2640
+click right 640 360
+atframe 2685
+keydown LShift
+click right 640 360
+atframe 2705
+keyup LShift
+atframe 2730
+keydown LCtrl
+click right 640 360
+atframe 2750
+keyup LCtrl
+atframe 2775
+click right 640 360
+atframe 2820
+click right 640 360
+atframe 2865
+keydown LShift
+click right 640 360
+atframe 2885
+keyup LShift
+atframe 2910
+keydown LCtrl
+click right 640 360
+atframe 2930
+keyup LCtrl
+atframe 2955
+click right 640 360
+atframe 3000
+click right 640 360
+atframe 3045
+keydown LShift
+click right 640 360
+atframe 3065
+keyup LShift
+atframe 3090
+keydown LCtrl
+click right 640 360
+atframe 3110
+keyup LCtrl
+atframe 3135
+click right 640 360
+atframe 3180
+click right 640 360
+atframe 3225
+keydown LShift
+click right 640 360
+atframe 3245
+keyup LShift
+atframe 3270
+keydown LCtrl
+click right 640 360
+atframe 3290
+keyup LCtrl
+atframe 3315
+click right 640 360
+atframe 3360
+click right 640 360
+atframe 3405
+keydown LShift
+click right 640 360
+atframe 3425
+keyup LShift
+atframe 3450
+keydown LCtrl
+click right 640 360
+atframe 3470
+keyup LCtrl
+atframe 3495
+click right 640 360
+atframe 3540
+click right 640 360
+atframe 3585
+keydown LShift
+click right 640 360
+atframe 3605
+keyup LShift
+atframe 3630
+keydown LCtrl
+click right 640 360
+atframe 3650
+keyup LCtrl
+atframe 3675
+click right 640 360
+atframe 3720
+click right 640 360
+atframe 3765
+keydown LShift
+click right 640 360
+atframe 3785
+keyup LShift
+atframe 3810
+keydown LCtrl
+click right 640 360
+atframe 3830
+keyup LCtrl
+atframe 3855
+click right 640 360
+atframe 3900
+click right 640 360
+atframe 3945
+keydown LShift
+click right 640 360
+atframe 3965
+keyup LShift
+atframe 3990
+keydown LCtrl
+click right 640 360
+atframe 4010
+keyup LCtrl
+atframe 4035
+click right 640 360
+atframe 4080
+click right 640 360
+atframe 4125
+keydown LShift
+click right 640 360
+atframe 4145
+keyup LShift
+atframe 4170
+keydown LCtrl
+click right 640 360
+atframe 4190
+keyup LCtrl
+atframe 4215
+click right 640 360
+atframe 4260
+click right 640 360
+atframe 4305
+keydown LShift
+click right 640 360
+atframe 4325
+keyup LShift
+atframe 4350
+keydown LCtrl
+click right 640 360
+atframe 4370
+keyup LCtrl
+atframe 4395
+click right 640 360
+atframe 4440
+click right 640 360
+atframe 4485
+keydown LShift
+click right 640 360
+atframe 4505
+keyup LShift
+atframe 4530
+keydown LCtrl
+click right 640 360
+atframe 4550
+keyup LCtrl
+atframe 4575
+click right 640 360
+atframe 4620
+click right 640 360
+atframe 4665
+keydown LShift
+click right 640 360
+atframe 4685
+keyup LShift
+atframe 4800
