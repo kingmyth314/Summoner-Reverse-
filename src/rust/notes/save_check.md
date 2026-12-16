@@ -91,4 +91,4 @@ renderer hash is the place to find the cause.
 ## Times (2026-12-16, from `date`)
 
 Start 06:44; file trace, hooks and tool written 06:51; plain and `--rust` built 06:55 / 06:59; sweep 0 lost 06:59;
-first good runs 07:04-07:05; fault builds 07:03 / 07:11; cross-load and fault runs 07:12-07:15; notes 07:20.
+first good runs 07:04-07:05; fault builds 07:03 / 07:11; cross-load and fault runs 07:12-07:15; notes committed 07:17.
