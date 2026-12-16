@@ -49,6 +49,9 @@ ui_button_state mainmenu_buttons[MAINMENU_NUM_BUTTONS];      // 0x5c2f98
 int mainmenu_mouse_mode;                                     // 0x5c30d0  0 idle, 1 button held, 2 message box open
 int mainmenu_pressed_button;                                 // 0x5c30d4
 
+#ifdef RUST_MAINMENU
+#define mainmenu_load_bitmaps cpp_mainmenu_load_bitmaps
+#endif
 // 0x41d740  Confidence: exact. Unlike the play menu: no progress_update, names that already have an
 // extension are loaded as they are and not scaled, bm_get_dimensions is called without a handle test,
 // and an empty name leaves the whole record (position too) at its cleared values.
@@ -89,7 +92,13 @@ void mainmenu_load_bitmaps()
         }
     }
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_load_bitmaps
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_init cpp_mainmenu_init
+#endif
 // 0x41d8b0  Confidence: exact. "Title" is the pooled copy at 0x58a144 (new_credits.cpp's .data).
 void mainmenu_init()
 {
@@ -104,13 +113,25 @@ void mainmenu_init()
     }
     music_play(music_find_by_name("Title"), 1);
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_init
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_leave cpp_mainmenu_leave
+#endif
 // folded (0x4f13e0, empty_function): the screen's leave function is empty; the linker folded it into
 // empty_function (identical-code folding). interface_set_screen calls each by name (D7903); name ours.
 void mainmenu_leave()
 {
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_leave
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_mouse_in_panel cpp_mainmenu_mouse_in_panel
+#endif
 // folded (0x4063a0, ui_return_true): the screen has no panel of its own, so its mouse_in_panel returns true;
 // the linker folded the identical copies into one (identical-code folding). interface_mouse_over_panel
 // calls each by name (D7903); name ours.
@@ -118,7 +139,13 @@ bool mainmenu_mouse_in_panel(int x, int y)
 {
     return true;
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_mouse_in_panel
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_frame cpp_mainmenu_frame
+#endif
 // 0x41d910  Confidence: exact. Case 0 returns the click handler's result directly (the play menu stores
 // it back into key instead).
 int mainmenu_frame(int key)
@@ -140,7 +167,13 @@ int mainmenu_frame(int key)
     }
     return key;
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_frame
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_handle_click cpp_mainmenu_handle_click
+#endif
 // 0x41d960  Confidence: exact. Key switch: byte table 0x41da78 over key-1 (0..0x3b) into the jump
 // table 0x41da5c. N/S and L share the click sound tail (cross-jumping), so they are written separately.
 int mainmenu_handle_click(int key)
@@ -189,7 +222,13 @@ int mainmenu_handle_click(int key)
     }
     return key;
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_handle_click
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_start_new_game cpp_mainmenu_start_new_game
+#endif
 // 0x41dac0  Confidence: exact. Starts level_script_table[3] (0x59f1e8). The second argument is the
 // dword at 0x2538a10, which sum.symbols places inside conversation_save_table (entry 84); its real
 // name and type are unknown.
@@ -197,7 +236,13 @@ void mainmenu_start_new_game()
 {
     game_change_level(level_script_table[3].name, conversation_save_table[84]);
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_start_new_game
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_check_network cpp_mainmenu_check_network
+#endif
 // 0x41dae0  Confidence: exact (the three message boxes share one call; the mouse mode store after it is
 // common to all three, the winsock path returns before it).
 void mainmenu_check_network()
@@ -226,13 +271,25 @@ void mainmenu_check_network()
     }
     mainmenu_mouse_mode = 2;
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_check_network
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_check_network_cb cpp_mainmenu_check_network_cb
+#endif
 // 0x41dbc0  Confidence: exact.
 void mainmenu_check_network_cb(int)
 {
     mainmenu_mouse_mode = 0;
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_check_network_cb
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_check_network_cb2 cpp_mainmenu_check_network_cb2
+#endif
 // 0x41dbd0  Confidence: exact. Button 1 (Cancel) returns to the menu, Ok goes on to state 10.
 void mainmenu_check_network_cb2(int button)
 {
@@ -241,19 +298,37 @@ void mainmenu_check_network_cb2(int button)
     else
         gameseq_set_state(10);
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_check_network_cb2
+#endif
 
+#ifdef RUST_MAINMENU
+#define ui_open_options cpp_ui_open_options
+#endif
 // 0x41dbf0  Confidence: exact (untagged; between mainmenu_check_network_cb2 and mainmenu_quit).
 void ui_open_options()
 {
     interface_set_screen(12, 0);
 }
+#ifdef RUST_MAINMENU
+#undef ui_open_options
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_quit cpp_mainmenu_quit
+#endif
 // 0x41dc00  Confidence: exact.
 void mainmenu_quit()
 {
     gameseq_set_state(3);
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_quit
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_update_buttons cpp_mainmenu_update_buttons
+#endif
 // 0x41dc10  Confidence: exact. Tests and acts on the Press entry after the pressed HiLite entry. The two
 // "mode = 0" exits are one store in the binary; written as the early return plus the mode-1 test.
 void mainmenu_update_buttons()
@@ -273,7 +348,13 @@ void mainmenu_update_buttons()
     }
     mainmenu_mouse_mode = 0;
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_update_buttons
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_button_action cpp_mainmenu_button_action
+#endif
 // 0x41dca0  Confidence: exact (jump table 0x41dd5c over button-2, 0..10; the odd entries are HiLites).
 void mainmenu_button_action(int button)
 {
@@ -304,7 +385,13 @@ void mainmenu_button_action(int button)
         break;
     }
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_button_action
+#endif
 
+#ifdef RUST_MAINMENU
+#define mainmenu_draw cpp_mainmenu_draw
+#endif
 // 0x41dd90  Confidence: exact (untagged; screen 14 draw from interface_draw).
 void mainmenu_draw()
 {
@@ -317,3 +404,6 @@ void mainmenu_draw()
             ui_bitmap_scaled(b->bitmap, b->x, b->y, gr_bitmap_wrap_mode);
     }
 }
+#ifdef RUST_MAINMENU
+#undef mainmenu_draw
+#endif

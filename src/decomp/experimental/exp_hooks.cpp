@@ -173,6 +173,9 @@ void exp_frame_end()
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
+#ifdef MODERN_BUILD
+    { void modern_screen_trace_frame(); modern_screen_trace_frame(); }   // modern/screen_trace.cpp: [Debug] ScreenTrace
+#endif
 }
 
 void exp_level_loaded(bool ok)
