@@ -29,8 +29,8 @@ declarations), the rename windows in both units, the difftest (`tools/rust-visib
 | First build of the Rust (cargo, the game target) | 21:44 |
 | Difftest: 0 differences, 25 of 25 mutants, 3 float controls | 21:50-21:54 |
 | Strict sweep of both units after the windows; port committed (10f3da5) | 21:55 |
-| Link builds (four, through the lock) | from 21:56 |
-| End | see the last commit |
+| Link builds (four, through the lock; about 10 minutes of lock wait) | 21:56-22:17 |
+| End | 22:18 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -190,7 +190,7 @@ once per side, and each of those is one outermost comparison here (the depth gua
 | Difftest, 1,000,000 cases (40,000 per function) | 0 differences, 15 s (Observed) |
 | Mutants (`--mutate all`, 20,000 cases each) | 25 of 25 caught, and the three float controls (Observed) |
 | Strict sweep of both units | 20 matched, 0 lost (Observed) |
-| Link builds | see "What the lead must run" |
+| Link builds (Observed, 22:17) | `--rust`, `--rust-check`, plain x64 (experimental clang) and `--config fixed` (VC6): unresolved 0, multiply defined 0; each wrote its `.addr` |
 
 ## What the lead must run
 
