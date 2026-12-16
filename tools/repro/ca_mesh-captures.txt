@@ -1,0 +1,92 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), 2026-12-15, for the Rust round 5 (module ca_mesh,
+# src/rust/notes/ca_mesh.md), not run by its author (the porters do not run the game): inventory-shop.txt's moves with
+# captures added. The mesh renderer's output (the skinned, lit and projected vertices) is drawn, not hashed by the state
+# trace, so a trace alone cannot see a rendering difference: compare the captures of plain against --rust (and
+# --rust-check), picture by picture. Reached: the OpenGL back end for the characters (skinned, with an instance), the
+# shop's and the inventory's item meshes (ca_render_mesh without an instance: the unskinned path) and the items on the
+# ground (the gold pile). The clicks are inventory-shop's (capture pixels of the 2560x1440 test window). 3,600 frames.
+#ini ConsoleKeys Numpad1=add_gold 500
+atframe 300
+postkey Numpad1
+atframe 360
+npcgoto Apothecary
+atframe 480
+talkto Apothecary
+atframe 600
+dlg
+click 300 215
+atframe 700
+capture ca_mesh-street
+atframe 720
+click 650 98
+atframe 780
+click 296 196
+atframe 820
+click 828 549
+atframe 880
+click 650 98
+atframe 940
+click 320 444
+atframe 980
+click 828 549
+atframe 1040
+click 320 421
+atframe 1080
+click 828 549
+atframe 1140
+click 320 196
+atframe 1180
+click 828 549
+atframe 1240
+capture ca_mesh-shop
+atframe 1260
+click 304 606
+atframe 1300
+click 364 606
+atframe 1340
+click 424 606
+atframe 1380
+click 486 606
+atframe 1420
+click 546 606
+atframe 1500
+click 1077 44
+atframe 1600
+useitem Healing Draught
+atframe 1660
+useitem Recovery Draught
+atframe 1760
+postkey I
+atframe 1840
+capture ca_mesh-inventory
+atframe 1860
+click 760 557
+atframe 1900
+click 821 557
+atframe 1940
+click 881 557
+atframe 1980
+click 941 557
+atframe 2020
+click 1002 557
+atframe 2100
+click 1077 44
+atframe 2200
+goldpile 40
+atframe 2260
+items 6
+party
+atframe 2290
+capture ca_mesh-goldpile
+atframe 2300
+move 555 370
+atframe 2400
+click 900 480
+atframe 2700
+click 848 290
+atframe 3200
+capture ca_mesh-walk
+atframe 3300
+dlg
+info
+atframe 3600
