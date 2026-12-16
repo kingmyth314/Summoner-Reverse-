@@ -5,7 +5,7 @@
 # map's found_khosani) and ls_rand_hills01_goto_khosanistrng (the frame hook's tail: the level change to the
 # stronghold) if the encounter's conversation opens and its first topics carry GotoKhosani; on arrival
 # level_script_khosanistrng.cpp (Nar-KhosaniStronghold, the guardian's first talk). Path: `navgoto $hills001` on the
-# map (harness teleport onto a map navpoint; Unknown whether navgoto works on the world map), then a player's clicks
+# map (harness teleport onto a map navpoint; Unknown whether navgoto works on the world map), then a player's short clicks every 90 frames round the screen centre (second version)
 # alternating between two points so the leader walks at the 10 s checks; clicks at the first topic of any
 # conversation that opens (conversation-merden's point). Which encounter the seed gives is Unknown. An equivalence
 # test. 15,000 frames = 250 s.
@@ -21,22 +21,98 @@ info
 party
 atframe 600
 info
-click 350 200
-atframe 900
-click 950 260
-atframe 1200
-click 350 200
-atframe 1500
-click 950 260
-atframe 1800
+click 520 300
+atframe 690
+click 760 300
+atframe 780
+click 640 240
+atframe 870
+click 640 330
+atframe 960
+click 520 300
+atframe 1050
+click 760 300
+atframe 1140
+click 640 240
+atframe 1230
+click 640 330
+atframe 1320
 info
-click 350 200
-atframe 2100
-click 950 260
+click 520 300
+atframe 1410
+click 760 300
+atframe 1500
+click 640 240
+atframe 1590
+click 640 330
+atframe 1680
+click 520 300
+atframe 1770
+click 760 300
+atframe 1860
+click 640 240
+atframe 1950
+click 640 330
+atframe 2040
+info
+click 520 300
+atframe 2130
+click 760 300
+atframe 2220
+click 640 240
+atframe 2310
+click 640 330
 atframe 2400
-click 350 200
-atframe 2700
-click 950 260
+click 520 300
+atframe 2490
+click 760 300
+atframe 2580
+click 640 240
+atframe 2670
+click 640 330
+atframe 2760
+info
+click 520 300
+atframe 2850
+click 760 300
+atframe 2940
+click 640 240
+atframe 3030
+click 640 330
+atframe 3120
+click 520 300
+atframe 3210
+click 760 300
+atframe 3300
+click 640 240
+atframe 3390
+click 640 330
+atframe 3480
+info
+click 520 300
+atframe 3570
+click 760 300
+atframe 3660
+click 640 240
+atframe 3750
+click 640 330
+atframe 3840
+click 520 300
+atframe 3930
+click 760 300
+atframe 4020
+click 640 240
+atframe 4110
+click 640 330
+atframe 4200
+info
+click 520 300
+atframe 4290
+click 760 300
+atframe 4380
+click 640 240
+atframe 4470
+click 640 330
 atframe 4800
 dlg
 move 245 214
