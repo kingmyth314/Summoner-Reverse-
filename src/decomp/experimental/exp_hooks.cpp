@@ -140,6 +140,36 @@ void exp_frame_end()
 #ifdef RUST_CUTSCENE
     rust_cutscene_frame();
 #endif
+#ifdef RUST_CHARACTERINFO
+    rust_characterinfo_frame();
+#endif
+#ifdef RUST_VISIBILITY_STATES
+    rust_visibility_states_frame();
+#endif
+#ifdef RUST_CONVERSATION
+    rust_conversation_frame();
+#endif
+#ifdef RUST_FX
+    rust_fx_frame();
+#endif
+#ifdef RUST_EFFECT_MEM
+    rust_effect_mem_frame();
+#endif
+#ifdef RUST_VFX
+    rust_vfx_frame();
+#endif
+#ifdef RUST_PARSE_STRINGS
+    rust_parse_strings_frame();
+#endif
+#ifdef RUST_CA_MESH
+    rust_ca_mesh_frame();
+#endif
+#ifdef RUST_MAINMENU
+    rust_mainmenu_frame();
+#endif
+#ifdef RUST_REGISTRY
+    rust_registry_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -253,6 +283,36 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_CUTSCENE
     rust_cutscene_level_loaded();
+#endif
+#ifdef RUST_CHARACTERINFO
+    rust_characterinfo_level_loaded();
+#endif
+#ifdef RUST_VISIBILITY_STATES
+    rust_visibility_states_level_loaded();
+#endif
+#ifdef RUST_CONVERSATION
+    rust_conversation_level_loaded();
+#endif
+#ifdef RUST_FX
+    rust_fx_level_loaded();
+#endif
+#ifdef RUST_EFFECT_MEM
+    rust_effect_mem_level_loaded();
+#endif
+#ifdef RUST_VFX
+    rust_vfx_level_loaded();
+#endif
+#ifdef RUST_PARSE_STRINGS
+    rust_parse_strings_level_loaded();
+#endif
+#ifdef RUST_CA_MESH
+    rust_ca_mesh_level_loaded();
+#endif
+#ifdef RUST_MAINMENU
+    rust_mainmenu_level_loaded();
+#endif
+#ifdef RUST_REGISTRY
+    rust_registry_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

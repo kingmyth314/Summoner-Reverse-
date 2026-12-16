@@ -10,6 +10,11 @@ crate-type = ["staticlib"]
 doctest = false
 path = "src/lib.rs"
 
+# Round 5 (2026-12-15, owner's yes): Microsoft's raw Win32 declarations, first used by the registry pilot
+# (modern/registry.cpp in Rust). Features are added as the host modules need them.
+[dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Registry", "Win32_System_WindowsProgramming"] }
+
 [features]
 default = ["search"]
 # The second module (game/pathfinding.cpp). Off only for the pilot's differential test (tools/pfgeom-difftest.mjs),

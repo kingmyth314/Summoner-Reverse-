@@ -93,6 +93,27 @@ pub mod evil_joseph;
 pub mod skeleton;
 #[cfg(feature = "search")]
 pub mod cutscene;
+// Round 5 of the parallel port (2026-12-15).
+#[cfg(feature = "search")]
+pub mod characterinfo;
+#[cfg(feature = "search")]
+pub mod visibility_states;
+#[cfg(feature = "search")]
+pub mod conversation;
+#[cfg(feature = "search")]
+pub mod fx;
+#[cfg(feature = "search")]
+pub mod effect_mem;
+#[cfg(feature = "search")]
+pub mod vfx;
+#[cfg(feature = "search")]
+pub mod parse_strings;
+#[cfg(feature = "search")]
+pub mod ca_mesh;
+#[cfg(feature = "search")]
+pub mod mainmenu;
+#[cfg(feature = "search")]
+pub mod registry;
 
 #[cfg(not(test))]
 #[panic_handler]

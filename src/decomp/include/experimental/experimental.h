@@ -218,6 +218,56 @@ void rust_skeleton_level_loaded();
 void rust_cutscene_frame();
 void rust_cutscene_level_loaded();
 #endif
+#ifdef RUST_CHARACTERINFO
+// modern/rust_characterinfo.cpp (Rust port round 5, game/characterinfo.cpp (shared data)): counters every 5 s from exp_frame_end, level hook.
+void rust_characterinfo_frame();
+void rust_characterinfo_level_loaded();
+#endif
+#ifdef RUST_VISIBILITY_STATES
+// modern/rust_visibility_states.cpp (Rust port round 5, game/pathfinding_visibility.cpp and game/unnamed_states_0x431870.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_visibility_states_frame();
+void rust_visibility_states_level_loaded();
+#endif
+#ifdef RUST_CONVERSATION
+// modern/rust_conversation.cpp (Rust port round 5, game/conversation.cpp and game/conversationctl.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_conversation_frame();
+void rust_conversation_level_loaded();
+#endif
+#ifdef RUST_FX
+// modern/rust_fx.cpp (Rust port round 5, game/unnamed_fx_0x489c40.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_fx_frame();
+void rust_fx_level_loaded();
+#endif
+#ifdef RUST_EFFECT_MEM
+// modern/rust_effect_mem.cpp (Rust port round 5, vsdk/effect_mem.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_effect_mem_frame();
+void rust_effect_mem_level_loaded();
+#endif
+#ifdef RUST_VFX
+// modern/rust_vfx.cpp (Rust port round 5, vsdk/unnamed_vfx_0x536950.cpp, unnamed_vfx_emitter_0x55ff00.cpp and unnamed_vfx_mesh_0x562a30.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_vfx_frame();
+void rust_vfx_level_loaded();
+#endif
+#ifdef RUST_PARSE_STRINGS
+// modern/rust_parse_strings.cpp (Rust port round 5, vsdk/parse.cpp, vsdk/unnamed_string_0x5566e0.cpp and vsdk/plainstring.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_parse_strings_frame();
+void rust_parse_strings_level_loaded();
+#endif
+#ifdef RUST_CA_MESH
+// modern/rust_ca_mesh.cpp (Rust port round 5, vsdk/unnamed_ca_mesh_0x50af80.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_ca_mesh_frame();
+void rust_ca_mesh_level_loaded();
+#endif
+#ifdef RUST_MAINMENU
+// modern/rust_mainmenu.cpp (Rust port round 5, game/new_mainmenu.cpp (pilot: the first interface screen)): counters every 5 s from exp_frame_end, level hook.
+void rust_mainmenu_frame();
+void rust_mainmenu_level_loaded();
+#endif
+#ifdef RUST_REGISTRY
+// modern/rust_registry.cpp (Rust port round 5, modern/registry.cpp (pilot: the first host unit)): counters every 5 s from exp_frame_end, level hook.
+void rust_registry_frame();
+void rust_registry_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

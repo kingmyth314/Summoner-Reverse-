@@ -1,0 +1,1 @@
+//! Round 5 of the parallel Rust port (2026-12-15): vsdk/unnamed_vfx_0x536950.cpp, unnamed_vfx_emitter_0x55ff00.cpp and unnamed_vfx_mesh_0x562a30.cpp. Slot created by the lead; filled in by the module's agent.
