@@ -1,0 +1,72 @@
+// The inversion spike's build (round 5 of the Rust port, 2026-12-15; src/rust/notes/spike.md): the 64-bit player
+// exe built by cargo, with a Rust entry (src/rust/game) that calls the C++ game linked as a static library.
+//
+//   node tools/spike-build.mjs [--from DIR] [--name NAME]
+//
+// 1. The C++: the objects tools/link-build.mjs compiled and listed for its last link (DIR/objs-x64.rsp; DIR defaults
+//    to build/link-exp-clang-x64-rust, the `--config experimental --compiler clang --arch x64 --rust` build, which
+//    must be current), without the pathfinding crate's static library, archived with llvm-ar into
+//    build/spike/libsumgame.a.
+// 2. The exe: `cargo build --release --offline` of src/rust/game (target dir build/rust-game). Its build.rs links the
+//    archive whole, link-build's libraries, the static C++ runtime, the image base 0x400000 without large-address
+//    awareness, and writes the map. The ported modules come from the pathfinding crate as an rlib.
+// 3. build/spike/NAME.exe (default Sum-exp-clang-x64-spike) and its .addr (tools/addr-table.mjs, from the map), which
+//    cargo cannot write: it has no step after the link.
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, unlinkSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { join, resolve, dirname, delimiter } from "node:path";
+import { fileURLToPath } from "node:url";
+import { findCargo, RUST_TARGET } from "./rust-build.mjs";
+import { writeX64AddrTable } from "./addr-table.mjs";
+
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+const from = resolve(opt("--from", join(repo, "build", "link-exp-clang-x64-rust")));
+const name = opt("--name", "Sum-exp-clang-x64-spike");
+const CLANG = process.env.CLANG_DIR;
+if (!CLANG || !existsSync(join(CLANG, "llvm-ar.exe"))) { console.error("CLANG_DIR must be llvm-mingw's bin (llvm-ar, clang)"); process.exit(2); }
+const cargo = findCargo();
+if (!cargo) { console.error("cargo not found"); process.exit(2); }
+
+const out = join(repo, "build", "spike");
+mkdirSync(out, { recursive: true });
+const rsp = join(from, "objs-x64.rsp");
+if (!existsSync(rsp)) { console.error(`${rsp} missing: run tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust first`); process.exit(2); }
+const objs = readFileSync(rsp, "latin1").split(/\r?\n/).map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
+const cppObjs = objs.filter((o) => !/libpathfinding\.a$/.test(o));
+console.log(`C++: ${cppObjs.length} objects from ${rsp} (${objs.length - cppObjs.length} Rust library left out)`);
+
+// 1. The archive, made new each time (llvm-ar r would keep members of objects no longer listed).
+const lib = join(out, "libsumgame.a");
+if (existsSync(lib)) unlinkSync(lib);
+writeFileSync(join(out, "libsumgame.rsp"), cppObjs.map((o) => `"${o}"`).join("\n") + "\n");
+let r = spawnSync(join(CLANG, "llvm-ar.exe"), ["rcs", lib, `@${join(out, "libsumgame.rsp")}`], { encoding: "latin1" });
+if (r.status) { console.error(`llvm-ar failed\n${r.stdout}${r.stderr}`); process.exit(1); }
+
+// 2. cargo, offline: the crates come only from Cargo.lock and the local registry cache.
+const targetDir = join(repo, "build", "rust-game");
+const map = join(out, `${name}.map`);
+r = spawnSync(cargo, ["build", "--release", "--offline", "--target", RUST_TARGET], {
+  cwd: join(repo, "src", "rust", "game"), encoding: "latin1", maxBuffer: 1 << 28,
+  env: { ...process.env, CARGO_TARGET_DIR: targetDir, SUMMONER_CPP_LIB_DIR: out, SUMMONER_MAP: map,
+    // rustc links with x86_64-w64-mingw32-clang, looked up on PATH
+    PATH: `${CLANG}${delimiter}${process.env.PATH}` },
+});
+const text = (r.stdout || "") + (r.stderr || "");
+writeFileSync(join(out, "cargo.txt"), text);
+if (r.status) { console.error(`cargo build failed (exit ${r.status}; ${join(out, "cargo.txt")})\n${text.slice(-6000)}`); process.exit(1); }
+
+// 3. The exe and its address table.
+const built = join(targetDir, RUST_TARGET, "release", "summoner.exe");
+const exe = join(out, `${name}.exe`);
+copyFileSync(built, exe);
+const pe = readFileSync(exe), at = pe.readUInt32LE(0x3c);
+const base = pe.readBigUInt64LE(at + 24 + 24), chars = pe.readUInt16LE(at + 0x16), dllChars = pe.readUInt16LE(at + 24 + 70);
+console.log(`image base 0x${base.toString(16)}, large-address aware ${chars & 0x20 ? "yes (wrong)" : "no"}, high-entropy VA ${dllChars & 0x20 ? "yes (wrong)" : "no"}`);
+if (base !== 0x400000n || chars & 0x20 || dllChars & 0x20) { console.error("the exe's PE header is not link-build's"); process.exit(1); }
+if (existsSync(join(repo, "build", "hybrid-all", "hybrid-addrs.txt")) && existsSync(map)) {
+  const n = writeX64AddrTable(repo, map, join(out, `${name}.addr`));
+  console.log(`address table: ${n} symbols (${name}.addr, against base 0x400000)`);
+} else console.log("no address table: build/hybrid-all/hybrid-addrs.txt or the map missing");
+console.log(`-> ${exe}`);
