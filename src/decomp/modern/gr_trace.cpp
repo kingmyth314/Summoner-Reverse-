@@ -53,6 +53,7 @@
 #include "vsdk/ca/unnamed_ca_mesh_0x50af80.h"
 #include "engine/rendering/levelrender.h"
 #include "engine/s3d/s3d.h"
+#include "vsdk/geom/vfx.h"
 #include "modern/modern.h"
 #include "experimental/experimental.h"
 
@@ -286,6 +287,22 @@ static void grt_simple(int kind)
     grt_end();
 }
 
+// Parts of a composite call (level, mesh): each hashed on its own, folded into the call's hash, and printed in the C
+// lines as label:hash8, so a dump names the part that differs.
+static grt_hasher grt_saved;
+static void grt_part_begin()
+{
+    grt_saved = grt_call;
+    grt_call.reset();
+}
+static void grt_part_end(const char *label)
+{
+    unsigned long long p = grt_call.h;
+    grt_call = grt_saved;
+    grt_call.bytes(&p, sizeof p);
+    grt_det_add(" %s:%08x", label, (unsigned)(p ^ (p >> 32)));
+}
+
 static void grt_view()
 {
     grt_call.bytes(&gr_view_pos, sizeof gr_view_pos);
@@ -508,8 +525,11 @@ void grt_levelrender_draw_list(lobj *l, int alpha, unsigned int num_lights, atta
     }
     grt_call.s(l->name);
     grt_call.i((int)l->flags);
+    grt_part_begin();
     grt_view();
     grt_call.f(Small_mesh_threshold);
+    grt_part_end("view");
+    grt_part_begin();
     for (unsigned int k = 0; k < num_lights && lights; k++) {
         const gr_light *g = (const gr_light *)lights[k];
         if (!g) {
@@ -522,6 +542,7 @@ void grt_levelrender_draw_list(lobj *l, int alpha, unsigned int num_lights, atta
         grt_call.i(g->has_range ? 1 : 0);
         grt_call.f(g->range_near); grt_call.f(g->range_far);
     }
+    grt_part_end("lights");
     const s3d_geometry *m = l->mesh;
     int nv = 0, nf = 0;
     if (m) {
@@ -529,17 +550,24 @@ void grt_levelrender_draw_list(lobj *l, int alpha, unsigned int num_lights, atta
         nf = m->num_faces;
         grt_call.i(nv); grt_call.i(nf); grt_call.i(m->num_groups);
         grt_call.f(m->_unk30);
+        grt_part_begin();
         if (nv > 0) {
             grt_call.bulk(m->vertices, (size_t)nv * sizeof(vector3));
             grt_call.bulk(m->normals, (size_t)nv * sizeof(vector3));
             grt_call.bulk(m->uvs, (size_t)nv * sizeof(vector2));
             grt_call.bulk(m->vertex_dup, (size_t)nv * sizeof(short));
-            grt_call.bulk(l->vertex_rgb, (size_t)nv * 3);
         }
+        grt_part_end("geom");
+        grt_part_begin();
+        if (nv > 0)
+            grt_call.bulk(l->vertex_rgb, (size_t)nv * 3);
+        grt_part_end("rgb");
+        grt_part_begin();
         if (nf > 0) {
             grt_call.bulk(l->faces, (size_t)nf * sizeof(lobj_face));
             grt_call.bulk(m->faces, (size_t)nf * sizeof(s3d_face));
         }
+        grt_part_end("faces");
         if (m->num_groups > 0)
             grt_call.bulk(m->groups, (size_t)m->num_groups * sizeof(s3d_render_group));
     }
@@ -566,18 +594,32 @@ void grt_gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient
         grt_end();
         return;
     }
+    grt_part_begin();
     if (pos)
         grt_call.bytes(pos, sizeof *pos);
     if (orient)
         grt_call.bytes(orient, sizeof *orient);
+    grt_part_end("place");
+    grt_part_begin();
     grt_view();
+    grt_part_end("view");
+    grt_part_begin();
+    // Only the fields the renderer reads: _unk08 (alpha), model_prefix (an int mask in a pointer field, D1711), the
+    // appearance table, and the tint only for the effect pass (vfx_render_bitmap). The constructor leaves +0x0c and
+    // the tint unset, and the item meshes' descriptions are stack locals: hashing them gave run-to-run differences
+    // (Observed 2026-12-16, frames 1-4 of combat-golems).
     if (light) {
-        grt_call.i(light->_unk00); grt_call.i(light->_unk04); grt_call.i(light->_unk08);
-        grt_call.f(light->_unk0c); grt_call.f(light->f14);
-        grt_call.bytes(light->tint, 3);
-        grt_call.i((int)(intptr_t)light->model_prefix);   // an int mask in a pointer field (D1711)
+        grt_call.i(light->_unk08);
+        grt_call.i((int)(intptr_t)light->model_prefix);
         grt_call.i(light->appearance ? 1 : 0);
     }
+    grt_call.i(vfx_render_bitmap >= 0 ? 1 : 0);
+    if (vfx_render_bitmap >= 0) {
+        grt_bm(vfx_render_bitmap);
+        if (light)
+            grt_call.bytes(light->tint, 3);
+    }
+    grt_part_end("light");
     grt_call.i(mesh->num_vertices);
     grt_call.i(mesh->num_submeshes);
     grt_call.bytes(&mesh->center, sizeof mesh->center);
@@ -588,6 +630,7 @@ void grt_gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient
         grt_call.i(sm->size0); grt_call.i(sm->size1);
         if (sm->size1 == 0 || sm->_unk18 < 0)
             continue;
+        grt_part_begin();
         int tex = light && light->appearance ? ((int *)light->appearance)[sm->_unk18] : mesh->textures[sm->_unk18];
         grt_bm(tex);
         int n = sm->size0 <= CA_MAX_MESH_VERTS ? sm->size0 : CA_MAX_MESH_VERTS;
@@ -598,17 +641,32 @@ void grt_gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient
         if (sm->block5)
             grt_call.bulk(sm->block5, (size_t)n * 8);
         grt_call.bulk(sm->block3, (size_t)sm->size1 * sizeof(ca_mesh_tri));
+        char lab[8];
+        _snprintf(lab, sizeof lab, "s%d", k);
+        lab[sizeof lab - 1] = 0;
+        grt_part_end(lab);
     }
     character_instance *ci = has_instance ? ca_render_instance : NULL;
     if (ci) {
+        grt_part_begin();
         grt_call.i(ci->action_anim); grt_call.i(ci->state_anim); grt_call.i(ci->frame);
         grt_call.f(ci->phase);
         int anim = ci->action_anim > -1 ? ci->action_anim : ci->state_anim;
         if (ci->times && anim > -1 && anim < 100)
             grt_call.i(ci->times[anim]);
-        int nb = mesh->skin.num_bones;
+        grt_part_end("anim");
+        // The skin matrices: as many as the instance allocated (character_instance::alloc_buffers: its character's
+        // current mesh's bones), not more than this mesh has.
+        int nb = mesh->skin.num_bones, nc = -1;
+        if (ci->character && ci->character->mesh && ci->character->mesh->skin)
+            nc = ci->character->mesh->skin->num_bones;
+        if (nc >= 0 && nc < nb)
+            nb = nc;
+        grt_part_begin();
         if (ci->skin_matrices && nb > 0 && nb <= 512)
             grt_call.bulk(ci->skin_matrices, (size_t)nb * sizeof(matrix43));
+        grt_part_end("skin");
+        grt_det_add(" bones %d/%d", mesh->skin.num_bones, nc);
     }
     grt_det_add(" verts %d subs %d inst %d a5 %d a7 %d a8 %d", mesh->num_vertices, mesh->num_submeshes,
                 ci ? 1 : 0, a5, a7, a8);

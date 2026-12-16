@@ -635,6 +635,18 @@ New checks of round 5 (Observed in their notes):
   and the PE-header step retries a held exe and ends the build if either flag is still set. Before, a failed header
   write (EBUSY) left the exe large-address aware, and it crashed once the heap went above 4 GB.
 
+### The renderer call hash (round 6 pilot gr_hash, 2026-12-16)
+
+- `[Debug] GrTrace=1` (64-bit build, off by default; `modern/gr_trace.cpp`, hooked in `modern/vk_dispatch.cpp`): a
+  per-frame hash of every call the game makes into the renderer back end (every `gr_opengl_*` entry point, the level
+  draw list and the character mesh renderer, with their arguments, the drawing state, bitmaps by name and the vertex
+  data), taken where OpenGL and Vulkan meet, so it is the same for both. One `F` line per frame in
+  `agent\grtrace.txt` (`GrTraceFile`), with a count and sub-hash per kind of call; `C` lines (each call with readable
+  arguments) for `GrTraceDumpFrom`..`GrTraceDumpTo` or, with `GrTraceCalls=1`, every frame; `GrTraceLast=N`. Set the
+  keys with `#ini Debug ...` lines in a scenario; `repro-run.mjs` does not copy the file.
+- `node tools/gr-trace-diff.mjs A B [--all] [--common]` names the first frame, the kind of call and (with `C` lines
+  for that frame) the call and part that differ. Results and limits: `src/rust/notes/gr_hash.md`.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same
