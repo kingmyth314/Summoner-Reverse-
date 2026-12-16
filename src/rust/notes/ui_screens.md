@@ -185,13 +185,15 @@ play, 1120 / 1220 play menu, 1330 main menu, 1440 help, 1540 main menu). The scr
 | plain against plain (two exes, one folder, 08:36) | identical, 1,801 frames | identical, 1,800 frames |
 | plain against `--rust` (same session) | **identical, 1,801 frames** | identical, 1,800 frames |
 | plain against `--rust-check` (08:44) | identical, 1,801 frames (the load frames' draws are skipped: round 5's frame-1 difference does not recur) | identical, 1,800 frames |
-| state faults (`--rust` scratch exe: play menu record x + 2 in `rs_ui_screens_playmenu_load_bitmaps`; help page wrap at 3 in `rs_ui_screens_help_next_page`) | **caught at frame 60** (`B9 0 rect: 384,218,... / 386,218,...`, state and draw hash); the help fault **at frame 900** (`S22 page`: PageDown from page 2 wraps to 0) | identical before the save screen (below) |
-| draw faults (`--rust` scratch exe: play menu bitmap drawn at x + 2 in `rs_ui_screens_playmenu_draw` only; help headings white instead of green in pages 1-3) | **state hash unchanged; draw hash caught at frame 60** (`W 25 args: 384,... / 386,...`); the colour fault **at frame 820, by `rgba` alone** (`ff0be20b / ffffffff` on `Keyboard_Controls`): in frames 760-1060 the state hash is equal in every frame and the draw hash differs in 201 | |
+| state faults (`--rust` scratch exe: play menu record x + 2 in `rs_ui_screens_playmenu_load_bitmaps`; help page wrap at 3 in `rs_ui_screens_help_next_page`) | **caught at frame 60** (`B9 0 rect: 384,218,... / 386,218,...`, state and draw hash); the help fault **at frame 900** (`S22 page`: PageDown from page 2 wraps to 0); 1,059 of 1,801 frames differ | identical, 1,800 frames (the module's state is not in the state trace) |
+| draw faults (`--rust` scratch exe: play menu bitmap drawn at x + 2 in `rs_ui_screens_playmenu_draw` only; help headings white instead of green in pages 1-3) | **state hash unchanged; draw hash caught at frame 60** (`W 25 args: 384,... / 386,...`); the colour fault **at frame 820, by `rgba` alone** (`ff0be20b / ffffffff` on `Keyboard_Controls`): in frames 760-1060 the state hash is equal in every frame and the draw hash differs in 200; in the whole run the state hash differs in 0 frames and the draw hash in 1,099 | identical, 1,800 frames |
 | the round-5 scenario `mainmenu-screen.txt` in format 2, plain against `--rust` | identical, 901 frames | identical, 900 frames |
 
-The fault runs used the first version of the scenario (with Save, below) and were compared with a plain run of that
-version from the other game folder; their differences after frame 569 include the save screen's folder-dependent
-draws, but each fault's first difference comes before it. The colour fault is the gap of format 1 shown directly:
+The fault exes ran the final scenario in the folder `rebuilt-test2` (08:17) and are compared with the plain run of the
+same scenario in the same folder (08:36). They were built by `faults.sh` (scratch, not committed); a first copy of
+it, started with a shell `&` that did not survive, kept its build-lock ticket, so two builds of the state-fault exe
+ran in the same folder at once (lock log, 12:41:22 UTC). The fault exes behaved as planted, and the `--rust` exe
+rebuilt after the restore differs from the accepted one in 4 bytes (the PE time stamp and checksum). The colour fault is the gap of format 1 shown directly:
 format 1 hashed kind, integers, mode and text, not the colour (Inferred from the round-5 code, not run with a format-1
 exe).
 
