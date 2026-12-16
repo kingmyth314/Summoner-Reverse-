@@ -543,8 +543,16 @@ float TextFile::ParseFloat()
         }
     }
 
-    float frac = 0.0f;
-    float scale = 0.1f;
+    // D27551 (round 5, parse_strings, to renumber at merge; 64-bit build only): the binary keeps frac and scale on
+    // the x87 stack through the loop (0x51648a-0x5164c9: fld; fmul st, st(1); faddp; fmul 0.1f, at 53 bits), as VC6
+    // does with the float locals; the 64-bit build rounded both to float at every digit.
+#ifdef MODERN_BUILD
+    typedef double parse_frac;
+#else
+    typedef float parse_frac;
+#endif
+    parse_frac frac = 0.0f;
+    parse_frac scale = 0.1f;
     cursor++;
     while (*cursor >= '0' && *cursor <= '9') {
         frac += (*cursor - '0') * scale;
