@@ -540,3 +540,30 @@ differences, not the mutants). Class (c): none.
 In all, 295 of 424 ported functions are class (a). *Corrected 2026-12-16:* the first count, 297, also took functions
 that only the C++ side ran in check mode (vfx `set_stopped`, `SkipWhitespace`). Across every module of rounds 1-5, check mode compared about
 1,602 million calls with 0 differences (agg5.mjs over the runs' logs, not committed).
+
+## Round 6 (lead, 2026-12-16)
+
+Class (a): ran in Rust (Rust calls, not C++ calls) in at least one of the 176 scenarios on `--rust` or `--rust-check`
+(the union of the at-exit counters of both builds, merged tree b0b36f8). The scenarios were compared against the
+settled reference build (`SETTLE_UNINIT`), no longer against plain (docs/future/rust-port.md, "Parallel round 6").
+Check mode found 0 differences in all of them (Observed). Class (b): every ported function has a one-line mutant
+caught by its difftest (each porter's run: 504 mutants over the seven level-script modules and ui_screens; the
+merged tree reran the difftests, 0 differences, not the mutants). Class (c): none.
+
+| Module | (a) | (b) only: never ran in Rust in a scenario |
+|---|---|---|
+| ls_core | 91 of 113 | savegame::report_sizes report_read_sizes write_character read_character read_groups get_visit_count set_visit_count get_bit get_float find_flag_level quest_evaluate level_item_remove automap_label_add automap_label_remove automap_labels_reset_level automap_label_count hot_button_clear hot_button_set, savegame_refresh_object_flags savegame_refresh_character_flags level_table_find_id level_table_display_name |
+| ls_common | 83 of 103 | cmd_dont_load_fx cmd_do_frame_callback cmd_eax_save_props cmd_No_cutscenes level_script_restart level_script_reload level_ambient_find_at lc_entry_add lc_entry_clear lc_entry_exists lc_entry_mark_used lc_find_by_name script_guard_sees_player script_avoid_spline_find_free script_avoid_spline_in_use script_alloc_avoid_spline script_build_avoid_spline filename_has_cscript_suffix script_action_do_state script_check_visit_count |
+| ls_lenele | 68 of 72 | ls_masad_leaving_cs_end ls_lenele1aa_action ls_test_use ls_eleh_action |
+| ls_world | 47 of 51 | f01_action h01_goto_khosani h01_action desert_init |
+| ls_iona | 61 of 67 | ionaext_rosl_intro_cs_end ionaext_action ionaext02_luminar_death_cs_end ionaext02_rosalind_remark ikaemosbottomint2_jekhar_remark sewer_action |
+| ls_wolong | 60 of 63 | w2_pijian_death_cs_end wc_action jt_finish |
+| ls_temples | 30 of 43 | goto_credits lp2_sg_intro_cs_end lp_sneak_frame lp_guard_in_group lp_sneak_remark lsf_lpalaceint_talked_to_joe lp_king_meeting_aoqi_cs_end lp_meeting_with_yago_cs_end lp_king_audience_b_cs_end ti_tiger_dismount_cs_end ti_tiger_escape_cs_end ti_act2_outro_cs_end ti_eavesdropping_cs_end (the palace sneak scenario crashes every build, below the table) |
+| ui_screens | 26 of 28 | playmenu_open_save open_saveload_screen (the save screen's list depends on the test folder, so the scenarios leave it out) |
+| harness | not counted per function | both units run in every scenario; under `--rust-check` the dual trace made 8,624 expand checks with 0 differences; the agent's 13 scenarios were byte-identical under the C++ and the Rust harness (harness.md) |
+
+In all, 466 of 540 ported functions are class (a). Most of the rest are cutscene ends and actions the scenarios do not
+reach, and save-game helpers; why each is not reached is not yet worked out (Unknown; the reach survey, reach.md, has the callers). Across
+every module of rounds 1-6, check mode compared about 3,125 million calls with 0 differences; about 91 million of them
+are round 6's, most in ls_core (61.0 million) and ls_common (29.9 million). Most level-file functions are trace-only,
+so they have no compared-call count (agg6r.mjs over the runs' logs, not committed).

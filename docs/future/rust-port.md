@@ -56,6 +56,14 @@ every build, as before); the other seven differ through two known reads of never
 through porting errors. 46 modules,
 1,854 functions are in Rust ([Parallel round 5](#parallel-round-5-2026-12-15)).
 
+**Update 2026-12-16, afternoon:** round 6 ran with 15 agents. All the level scripts (the machinery and the 38 level
+files), the test harness and two interface screens are now in Rust, and three new checks (save bytes, the back-end
+call hash, the sound calls) and the first retirement of a module's C++ passed. Check mode found 0 differences in about
+3,125 million compared calls. 172 of 176 scenarios are identical to a new settled reference build. The one real
+difference was a never-written read in round 2's pathfinding that the reference build lacked; with it added, that
+scenario is identical too. One scenario crashes through the original's undefined behaviour, one crashes on every build, and one needs a save from
+another run. 2,394 functions in 54 modules are in Rust, plus the harness ([Parallel round 6](#parallel-round-6-2026-12-16)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -1272,7 +1280,7 @@ The other two agents:
 | Difftests | 0 differences in all ten new ones on the merged tree; each porter's mutants were all caught (434; [tools](../tools.md#round-5-added-2026-12-15)) |
 | 109 scenarios, plain against `--rust` and `--rust-check` | 101 identical in every frame of both pairs; `items-popup` crashes every build (rounds 3-4 too; *corrected 2026-12-16* from 102, which counted it); 7 differ, the same way in both pairs (below). Not run: `ai_think-stealth`, `writer-gameplay-character`, `avoidance-console`, `player-console` (they crash or stop on plain, rounds 3-4) |
 | Check mode in the scenarios | 0 differences, about 1,602 million compared calls in all. Round 5: parse_strings 104.5 million, conversation 39.2 million, effect_mem 34.0 million, vfx 27.0 million, fx 16.2 million, ca_mesh 14.9 million, characterinfo 5.6 million, mainmenu 32,000, registry 4,200, visibility_states 111 |
-| Merged plain against the plain before the round | 64 different, 22 identical, 23 without an old trace (counted 2026-12-16), as expected from the rounding fixes that change plain (D27216-D27227, D27228, D27231; Inferred). No run with the fixed units reverted was made this time, so it is not shown that the fixes cause every difference; that run is round 6's step 0 |
+| Merged plain against the plain before the round | 64 different, 22 identical, 23 without an old trace (counted 2026-12-16), as expected from the rounding fixes that change plain (D27216-D27227, D27228, D27231; Inferred). No run with the fixed units reverted was made this time, so it is not shown that the fixes cause every difference; that run is round 6's step 0. *Done 2026-12-16 (Observed):* with D27213-D27232 reverted (the units, vfx.h and vk_scene_mesh.cpp back at 3dfb832), 59 of the 64 are identical to the old plain in every frame; the other five are the four Phoenix scenarios (frame 4, the never-written quaternion) and gametarget-mouse (frame 1,981, the never-written side.y), whose stack garbage depends on the build (Inferred). So the rounding fixes cause every other difference |
 | Coverage | 295 of 424 functions class (a) (*corrected 2026-12-16* from 297, which also counted functions only the C++ side ran) (coverage.md, "Round 5"); none class (c) |
 
 **The seven scenarios that differ:**
@@ -1369,3 +1377,113 @@ commit 925acca. As in rounds 3 and 4, these test the VC6 code; the `MODERN_BUILD
   - an interface screen needs the draw hash as well as the state hash;
   - the multiplayer code cannot be checked in play;
   - the level scripts now have a trace check.
+
+## Parallel round 6 (2026-12-16)
+
+**Summary (Observed):** the second round of the full rewrite ([The full Rust port](rust-full-port.md#revised-plan-2026-12-15)),
+with 15 agents. Plan: `src/rust/notes/round6-plan.md`. Before launch the lead ran a serial step 0:
+- `trace-diff` reports traces of unequal length as different (`--common` keeps the old verdict);
+- a settled reference build, `--define SETTLE_UNINIT`, which sets every known never-written read of the original
+  the way the Rust builds do (owner's yes, 2026-12-16). The round's scenarios are compared against it, no longer
+  against plain;
+- `[Debug] MultiInstance=1`, so two test folders run the game at once (two game slots in the round's lock).
+
+The round itself:
+- **Seven level-script porters:** the machinery (`level_scripts.cpp`, `level_scripts_common.cpp`,
+  `script_internal.cpp`) and all 38 level files, 512 functions.
+- **The test harness** (`modern/agent.cpp`, `modern/repro.cpp`) in Rust, with `[Debug] RustHarness` choosing the side.
+- **Two interface screens** (the play menu and help, 28 functions).
+- **Three new checks:** save and table bytes (`FileTrace`), the back-end call hash (`GrTrace`), the sound calls
+  (`SoundTrace`).
+- **The first retirement:** `link-build --retire khosani_lab` builds a Rust exe without that module's C++.
+- **The game agent** (a reach survey of the whole game, and the porters' scenarios twice each) and **the scenario
+  writer** (47 level-script scenarios).
+
+With rounds 1-5, 2,394 functions in 54 modules are in Rust, plus the harness.
+
+**Times:**
+- Launched 06:44 from the prep commit e26a2fb.
+- The first agent ended at 07:33 (the writer), the porters at 07:56-09:00, the last agent at 09:33 (the harness).
+- Merged one by one 08:57-09:33; the merged tree's builds, cargo test and strict sweep at 09:34-09:35.
+- The 176 scenarios on three builds ran 09:35-12:09, on two game slots.
+
+**Results:**
+- Check mode found **0 differences** in about 3,125 million compared calls over all six rounds' modules; about 91
+  million of them are round 6's (ls_core 61.0 million, ls_common 29.9 million; most level-file functions are
+  trace-only and have no compared calls).
+- 172 of 176 scenarios are identical frame for frame against the settled build on both `--rust` and `--rust-check`
+  (three of them only after a rerun: their first runs left no trace, the logs empty; Inferred: a lost job in the run
+  script's queue). The other four:
+  - **`writer-ls-sewerboss`** differed at frame 7,201, on entering the sewer, in one character: a standing Bacite
+    Shaman that the C++ pushed 0.015 units on its first frame and the Rust did not. An agent found the cause
+    (Observed, debug builds): a zero-length move makes `seg2d_intersect_params` return without writing `u`, and
+    `pf_sweep_test_wall`'s corner tests read it anyway. The original's stack held 0, a corner hit; under
+    `RUST_PATHFINDING` both sides start from NaN (since 2026-12-12), so check mode saw nothing. That settle, and two
+    more from rounds 1-2, had never been added to `SETTLE_UNINIT`; they are now (docs/tools.md). With them the settled
+    build is identical to `--rust` in all 12,000 frames. Not a porting error.
+  - **`writer-ls-console`** crashes on settled, `--rust` and `--rust-check` near frame 957 and runs on plain. It sends
+    `door_open SewerGrateBarHor17` at frame 900. Inferred: the name is not a door of that level, so the original
+    passes an unwritten `lobj *` (ls_core's settle site); plain survives by luck, the settled and Rust builds pass NULL
+    and crash. The original's undefined behaviour, made certain; the scenario needs a real door name.
+  - **`writer-ls-lpalaceint-sneak`** crashes on every build, plain included (the game agent saw the same).
+  - **`save_check-load`** needs a save extracted from another run (`file-trace-diff.mjs --extract`), so the batch
+    could not run it; the save_check pilot ran it.
+- **Round 5's reverted-fix run (step 0.1), finished 12:47:** 59 of the 64 scenarios that differed from the old plain are
+  identical to it once D27213-D27232 are reverted; the other five are reads of stack garbage (round 5's table, updated).
+- Not run, as in round 5: `ai_think-stealth`, `writer-gameplay-character`, `avoidance-console`, `player-console`,
+  `items-popup`.
+
+### The modules
+
+| Module | Unit(s) | Ported | Porter's end |
+|---|---|---|---|
+| ls_core | level_scripts.cpp | 113 of 124 (73 compared, 40 trace-only) | 08:34 |
+| ls_common | level_scripts_common.cpp, script_internal.cpp | 103 (37 / 66) | 09:00 |
+| ls_lenele | the Masad and Lenele level files | 72 (3 / 69) | 08:18 |
+| ls_world | the world map and the random levels | 51 (9 / 42) | 08:06 |
+| ls_iona | the Iona and Ikaemosu level files | 67 (2 / 65) | 08:12 |
+| ls_wolong | the Wolong and Liangshan level files | 63 (all trace-only) | 08:10 |
+| ls_temples | the temples, palace, sewers, catacombs and the rest | 43 (2 / 41) | 07:56 |
+| ui_screens | the play menu and help screens | 28 (13 / 15) | 08:50 |
+| harness | modern/agent.cpp, modern/repro.cpp (about 2,630 C++ code lines) | both units | 09:33 |
+
+Each porter's difftest found 0 differences, and every one-line mutant was caught: 504 over the seven level-script
+modules and ui_screens, 10 for the harness. The trace-only functions are checked by each module's trace test against
+the C++ and by the state trace with `[Debug] StateTraceScripts=1`.
+
+| Pilot | Result (Observed) | End |
+|---|---|---|
+| save_check | `[Debug] FileTrace=1` logs every save and table read or written; `tools/file-trace-diff.mjs`. Two plain runs, and plain against `--rust`, identical (the save thumbnail excluded: it does not repeat, cause Unknown). A planted save fault and a table fault were caught; the table fault is invisible to the state trace | 08:21 |
+| gr_hash | `[Debug] GrTrace=1` hashes the calls into the back end each frame; `tools/gr-trace-diff.mjs`. Identical on two plain runs, OpenGL against Vulkan, plain against `--rust`, settled against `--rust`; a colour fault caught at frame 119. Found `interface_pulse_time` not reset at a repro epoch (fixed in experimental/repro.cpp) | 08:22 |
+| sound_log | `[Debug] SoundTrace=1`; `tools/sound-trace-diff.mjs`. Two plain runs identical; the Undead Rider needs `--top --no-results` (a real-time `snd_is_playing`); settled against `--rust` identical; 2 faults caught. One more never-written read: `play_footstep`'s pitch when `ds_get_frequency` fails | 08:40 |
+| retire | `--retire khosani_lab` (implies `--rust`): 0 `cpp_*` copies of the module left (45 in `--rust`). Three scenarios twice each identical to the settled build; a planted fault caught at frame 2,102 | 08:03 |
+| harness | `RustHarness=0/1/2`. 13 scenarios byte-identical under the C++ and the Rust harness; 10 of 10 mutants caught. Under `--rust-check` the dual trace made 8,624 checks in the 176 scenarios, 0 differences | 09:33 |
+
+### Found in the round
+
+- **D27233 (`MODERN_BUILD`, ls_common):** `script_build_avoid_spline`'s rounding in the 64-bit build. The porter
+  first numbered it D27661.
+- **New never-written reads, settled under the module's define and under `SETTLE_UNINIT`:**
+  - ls_core: the door console commands pass an unwritten `lobj *`; `write_party_state` copies up to 31 bytes of stack
+    garbage into every save, in the summon's name;
+  - ls_common: `script_parse_objects`' trigger buffer; `script_object_spawn_at_navpoint`'s position and orientation
+    when the navpoint is missing;
+  - khosani_lab (found by the retirement pilot): two reads;
+  - sound_log: `play_footstep`'s pitch.
+- **Harness:** `npckill` and `npchp` read a freed name (C++ fix 851ee0c, harness only).
+- **A trap for porters:** in `d.len_sq() < 9.0f`, LLVM folds the rounding of the double sum to float into the
+  constant 9 - 2^-21. A Rust compare with 9.0 gave 34 differences in 20,000 cases (src/rust/notes/ls_wolong.md, "Traps found").
+- **Dual-call requests, not run this round:** ls_core's `set_speaker_bit`, `set_topic_bit`, `init_conversation_slot`,
+  `two_stage_set/get`, `hot_button_set` and `get_int` on save pt-03; ls_common's 0x4ddc60 on a palace-sneak save.
+- **The game agent's reach survey** (src/rust/notes/reach.md): 1,861 of 3,754 functions run in the scenarios and the
+  48-level run. Multiplayer (502) and the level editor (121) never run. 53 level-script functions are reached by
+  nothing.
+- **Open:** the `vector.h` navpoint distance rounds differently in the 64-bit build (shared header, not changed);
+  round 5's camera `dir.y` (16 units in the last place).
+
+### What the round says about the speed (Inferred)
+
+- **Porting:** the seven level-script porters took 72 to 136 minutes each for 512 functions, most of them short.
+- **From launch to verified:** about 5.5 hours. The agents' work took 2 h 50 min. The 176 scenarios on three builds
+  took 2 h 35 min, even with two game slots (two runs together finish only about 10% sooner than one after the other, step 0). The game is still
+  the bottleneck.

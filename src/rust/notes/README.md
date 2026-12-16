@@ -254,3 +254,30 @@ The other two pilots added no module:
 
 Results, the dual calls and the speed: docs/future/rust-port.md, "Parallel round 5". Coverage: `coverage.md`,
 "Round 5".
+
+## Round 6 (2026-12-16)
+
+Plan: `round6-plan.md`; prep commit e26a2fb (nine slots). Launched 06:44 with 15 agents: seven level-script porters,
+the harness, one interface porter, three new checks, the retirement pilot, the game agent and the scenario writer.
+Round 4's lock, now with two game slots, each with its own test folder (`[Debug] MultiInstance=1`).
+
+| Module | Unit(s) | Functions ported | Notes |
+|---|---|---|---|
+| ls_core | level_scripts.cpp | 113 of 124 | two new settle sites: the door commands' `lobj *`, `write_party_state`'s summon name (up to 31 bytes of every save were stack garbage) |
+| ls_common | level_scripts_common.cpp, script_internal.cpp | 103 | D27233 (64-bit, `script_build_avoid_spline` rounding; first numbered D27661); two new settle sites |
+| ls_lenele | the Masad and Lenele level files | 72 | |
+| ls_world | the world map and random levels | 51 | open: `vector.h` navpoint distance rounding (64-bit against x87) |
+| ls_iona | the Iona and Ikaemosu level files | 67 | |
+| ls_wolong | the Wolong and Liangshan level files | 63 | trap: LLVM folds a `len_sq` float rounding into a constant (ls_wolong.md, "Traps found") |
+| ls_temples | the temples, palace, sewers, catacombs and the rest | 43 | |
+| harness | modern/agent.cpp, modern/repro.cpp | both units | `[Debug] RustHarness`; C++ fix 851ee0c (`npckill`/`npchp` read a freed name) |
+| ui_screens | the play menu and help screens | 28 | screen trace format 2 (`ScreenTraceDrawsSkip`) |
+
+The other pilots added no module:
+- **save_check** (`save_check.md`): `[Debug] FileTrace`, every save and table byte; `tools/file-trace-diff.mjs`.
+- **gr_hash** (`gr_hash.md`): `[Debug] GrTrace`, a per-frame hash of the back-end calls; OpenGL equals Vulkan.
+- **sound_log** (`sound_log.md`): `[Debug] SoundTrace`; one more settle site (`play_footstep`'s pitch).
+- **retire** (`retire.md`): `link-build --retire khosani_lab`, the first module whose C++ leaves the Rust exe.
+
+The game agent's reach survey is `reach.md`; the writer's targets are `round6-writer-targets.md`. Results:
+docs/future/rust-port.md, "Parallel round 6". Coverage: `coverage.md`, "Round 6".

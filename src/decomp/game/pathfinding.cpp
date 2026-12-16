@@ -704,7 +704,7 @@ bool pf_sweep_test_wall(pf_sweep *s)
     int kind;
     bool ok;
 
-#ifdef RUST_PATHFINDING
+#if defined(RUST_PATHFINDING) || defined(SETTLE_UNINIT)
     // The Rust builds only (docs/future/rust-port.md, 2026-12-12): when seg2d_intersect_params finds the move
     // parallel to the wall (|den| < 1e-6) it writes no u, and the corner tests below read it anyway: stack garbage in
     // Sum.exe (0x49dc20) and in this C++ alike. The Rust cannot reproduce garbage, so both sides start from NaN,
@@ -1650,7 +1650,7 @@ ai_path *pf_graph_search(const vector3 *from, int from_layer, vector3 *to, int t
     goal_entry.parent = NULL;
     goal_entry.num_links = 1;
     goal_entry.layer = (short)to_layer;
-#ifdef RUST_PATHFINDING
+#if defined(RUST_PATHFINDING) || defined(SETTLE_UNINIT)
     // The Rust builds only (docs/future/rust-port.md, 2026-12-12): Sum.exe never stores goal_entry.flags,
     // goal_node.flags or goal_node.layer (0x49fdc0-0x49fe1c write the other fields only), and neither does this C++;
     // they are read when goal_entry is expanded (PFN_FROM_GOAL) and by pf_add_avoidance_nodes (the layer compare, the

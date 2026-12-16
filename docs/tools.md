@@ -659,6 +659,31 @@ New checks of round 5 (Observed in their notes):
 - `node tools/gr-trace-diff.mjs A B [--all] [--common]` names the first frame, the kind of call and (with `C` lines
   for that frame) the call and part that differ. Results and limits: `src/rust/notes/gr_hash.md`.
 
+### Round 6 (added 2026-12-16)
+
+The level-script porters' and the interface porter's difftests (`src/rust/notes/<module>.md`). Each porter's
+`--mutate all` caught every mutant (Observed in each module's notes); on the merged tree of 2026-12-16 each exited 0
+with 0 differences (Observed, 09:23; the mutants were not rerun there).
+
+| Command | Tests |
+|---|---|
+| `node tools/rust-ls_core-difftest.mjs` | `game/level_scripts.cpp`, the level-script machinery part 1 (113 functions; 76 mutants) |
+| `node tools/rust-ls_common-difftest.mjs` | `level_scripts_common.cpp` and `script_internal.cpp` (103; 103 mutants; a mutant run over 60 s counts as caught) |
+| `node tools/rust-ls_lenele-difftest.mjs` | the Masad, Lenele, Eleh and test level scripts (72; 72 mutants) |
+| `node tools/rust-ls_world-difftest.mjs` | the worldmap, random-level and Khosani level scripts (51; 51 mutants) |
+| `node tools/rust-ls_iona-difftest.mjs` | the Iona, Ikaemosu, catacombs and sewers level scripts (67; 67 mutants) |
+| `node tools/rust-ls_wolong-difftest.mjs [--naive]` | the Wolong, Liangshan and Jade Temple level scripts (63; 64 mutants; `--naive` is the unrounded-float negative control) |
+| `node tools/rust-ls_temples-difftest.mjs` | the palace and temple interior level scripts (43; 43 mutants) |
+| `node tools/rust-ui_screens-difftest.mjs` | the play menu (screen 9) and the help pages (screen 22) (28; 28 mutants) |
+| `node tools/rust-harness-difftest.mjs --out DIR --exe NAME SCENARIO...` | the harness in Rust (`modern/agent.cpp`, `modern/repro.cpp`): runs each scenario with `[Debug] RustHarness=0` and `=1` on one `--rust` exe and compares traces and agent results (runs the game; src/rust/notes/harness.md) |
+
+New keys and options of round 6 (Observed in their notes):
+- `[Debug] RustHarness=0|1|2` (`--rust` builds): 0 the C++ harness (default under `--rust`), 1 the Rust harness, 2
+  the C++ harness plus the Rust trace of the same frames in `<trace>.rs` (default under `--rust-check`).
+- `[Debug] ScreenTraceDrawsSkip=N` (default 2): the first N frames after a load are not draw-hashed (screen trace
+  format 2, which also records each draw's colour and shift; src/rust/notes/ui_screens.md).
+- `link-build --retire <module>`: the `--rust` exe without that module's C++ (src/rust/notes/retire.md; above).
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same
@@ -740,7 +765,18 @@ sets the original's never-written reads to the values the Rust builds use (no co
   `RUST_OBJECTS`; found by the sound log, src/rust/notes/sound_log.md).
 - the Khosani lab's flipper number when `sscanf` converts nothing (-1) and `$badplace`'s position when the navpoint
   is missing (zeros; both added 2026-12-16 by the retirement pilot: the Rust had them since round 1, the reference
-  build did not).
+  build did not);
+- two reads in the level-script machinery (ls_core, 2026-12-16): the door console commands' `lobj *` (NULL) and
+  `write_party_state`'s summon name (zeroed: up to 31 bytes of every save were stack garbage, so plain saves can
+  differ from `--rust` saves there; src/rust/notes/ls_core.md);
+- two in `script_internal.cpp` (ls_common, 2026-12-16): `script_parse_objects`' trigger buffer on the `+No create`
+  path, and `script_object_spawn_at_navpoint`'s position and orientation when the start navpoint is missing (zeros;
+  src/rust/notes/ls_common.md);
+- three from rounds 1-2 that the first list missed (added 2026-12-16, after round 6's scenarios): pathfinding's `u`
+  in `pf_sweep_test_wall` (NaN), when a zero-length or parallel move leaves `seg2d_intersect_params` without writing it;
+  `pf_graph_search`'s `goal_entry.flags`, `goal_node.flags` and `goal_node.layer` (0, 0, -1); ai_think's attack-slot
+  direction `sd` (zeros). The first was found by `writer-ls-sewerboss`: the original's stack held 0 there, which
+  counted as a corner hit and pushed a standing Bacite Shaman 0.015 units on its first frame in the sewer.
 
 Rust-port scenarios are compared against it, so that known garbage does not hide new differences; check mode and the
 dual calls still use plain. **Observed:** the seven round-5 scenarios that differed between plain and `--rust` are

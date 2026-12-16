@@ -1177,7 +1177,7 @@ void ai_state::party_spread_attackers()
             Character *m, *t;
             vector3 sd, dir, dest;
             float r;
-#ifdef RUST_AI_THINK
+#if defined(RUST_AI_THINK) || defined(SETTLE_UNINIT)
             // The Rust builds only (src/rust/notes/ai_think.md, "Undefined behaviour"): a slot of 5 or more (slot +
             // 1.0 or + 0.75 is not wrapped) makes attack_slot_direction write nothing, so sd would be read
             // uninitialised; both sides start from zero here.

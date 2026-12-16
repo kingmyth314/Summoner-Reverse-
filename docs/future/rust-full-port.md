@@ -292,3 +292,9 @@ The round itself ports the level scripts (7 porters) and runs these pilots:
 - the first retirement of a module's C++ from the Rust exe.
 
 After it, about eleven more porting rounds (Inferred) take the rest, each area only once its check exists.
+
+*Update (2026-12-16, afternoon):* round 6 ran and is done ([Parallel round 6](rust-port.md#parallel-round-6-2026-12-16)).
+All the level scripts, the test harness and two more interface screens are in Rust: 2,394 functions in 54 modules,
+plus the harness. Four of round 6's pilots passed and are now checks: save and table bytes, the back-end call hash,
+the sound calls, and the first module whose C++ is removed from the Rust exe (`--retire khosani_lab`). Step 0.6, the
+spike as a second build path, was not done and moves to round 7.

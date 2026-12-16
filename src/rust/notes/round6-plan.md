@@ -65,7 +65,7 @@ rounds come. Remove the merged worktrees after a backup: done, bundle and untrac
   gain is only about 10% on this machine (18 s for two runs together against 10 s for one), so two game slots are
   used, not three. The round lock gives each game slot its own folder (`rebuilt-test`, `rebuilt-test2`) through
   `SUMMONER_GAME`.
-- **0.1:** the reverted-fix run is running at launch; its result goes into the round's page.
+- **0.1:** the reverted-fix run is running at launch; its result goes into the round's page. *Done 12:47 (the first run stopped at 07:02 under build load; rerun on one folder):* 59 of 64 identical to the old plain, the other five are stack-garbage reads (rust-port.md, "Parallel round 6").
 - **Not done before launch:**
   - 0.5, the reach survey: the game agent runs it first thing in the round, as in round 5.
   - 0.6, the spike rebase: the lead does it at the merge.
@@ -152,6 +152,13 @@ porters' float functions on Sum-orig.exe.
 
 About 4 hours from launch to verified, as in rounds 4 and 5. Step 0 is about 2 hours before launch, mostly the reach
 survey and the reverted-fix run. With two or three game slots the scenario part should shorten.
+
+### Results (2026-12-16)
+
+The round ran 06:44-09:33, and its scenarios ran until 12:09. Results, findings and times are on
+docs/future/rust-port.md, "Parallel round 6"; coverage is in `coverage.md`, "Round 6"; the modules are in
+`README.md`, "Round 6". Not done: step 0.6 (the spike rebase, moved to round 7) and the dual-call agent (the
+porters' requests are listed on the results page).
 
 ## The rounds after round 6 (Inferred, no dates)
 
