@@ -87,6 +87,8 @@ pub unsafe fn load(p: *const u8, i: usize) -> i64 {
         (HK_UINT, 2) => (p as *const u16).read_unaligned() as i64,
         (HK_UINT, 4) => (p as *const u32).read_unaligned() as i64,
         (HK_UINT, 8) | (HK_PTR, 8) => (p as *const u64).read_unaligned() as i64,
+        // a PTR32 field of the 64-bit build (__ptr32 __uptr: zero-extended)
+        (HK_PTR, 4) => (p as *const u32).read_unaligned() as i64,
         (HK_F32, 4) => crate::glue::cvtt((p as *const f32).read_unaligned() as f64) as i64,
         (HK_F64, 8) => crate::glue::cvtt((p as *const f64).read_unaligned()) as i64,
         _ => 0,

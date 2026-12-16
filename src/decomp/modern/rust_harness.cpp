@@ -80,7 +80,7 @@ template <class T> constexpr int hk_kind()
 }
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-#define HL_F(N, T, M) { #N, (long long)offsetof(T, M), (int)sizeof(((T *)0)->M), hk_kind<decltype(((T *)0)->M)>() },
+#define HL_F(N, T, M) { #N, (long long)offsetof(T, M), (int)sizeof(((T *)0)->M), hk_kind<std::remove_reference<decltype(((T *)0)->M)>::type>() },
 #define HL_G(N, X) { #N, (long long)(size_t)&(X), (int)sizeof(X), hk_kind<std::remove_reference<decltype(X)>::type>() },
 #define HL_S(N, T) { #N, (long long)sizeof(T), 0, HK_CONST },
 #define HL_K(N, V) { #N, (long long)(V), 0, HK_CONST },
