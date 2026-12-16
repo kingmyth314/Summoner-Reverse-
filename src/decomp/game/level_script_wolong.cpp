@@ -33,7 +33,7 @@
 #define ls_wolong_action cpp_ls_wolong_action
 #endif
 
-#define LEVEL_WOLONG2     0x1c                      // "got_ring_of_wind" (0x4fe913)
+#define LEVEL_WOLONG2      0x1c                      // "got_ring_of_wind" (0x4fe913)
 
 // ---- .bss (0x257ed7c) ----------------------------------------------------------------------------------
 bool ls_wolong_place_pending;                        // 0x257ed7c
