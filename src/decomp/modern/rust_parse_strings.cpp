@@ -126,12 +126,12 @@ static const bool check = false;
 static void report(const char *when)
 {
     const unsigned long long *e = rs_parse_strings_counters;
-    char extra[400];
+    char extra[480];
     snprintf(extra, sizeof extra,
              "; events: error past end %llu, hex NUL %llu, multiline before start %llu, list over max %llu, stristr long %llu,"
-             " wide unwritten %llu, empty NULL buf %llu; pool-skipped %llu",
+             " wide unwritten %llu, empty NULL buf %llu, text buffer drop past end %llu; pool-skipped %llu",
              e[PS_EV_ERROR_PAST_END], e[PS_EV_HEX_NUL], e[PS_EV_MULTILINE_BEFORE], e[PS_EV_LIST_OVER_MAX],
-             e[PS_EV_STRISTR_LONG], e[PS_EV_WIDE_UNWRITTEN], e[PS_EV_EMPTY_NULL], pool_skipped);
+             e[PS_EV_STRISTR_LONG], e[PS_EV_WIDE_UNWRITTEN], e[PS_EV_EMPTY_NULL], e[PS_EV_TB_DROP_PAST], pool_skipped);
     rg_report(&M, &fmt, check, when, extra);
 }
 static void report_at_exit() { report("at exit"); }
@@ -694,7 +694,9 @@ static TextBuffer *tb_dup(tb_copy *c, const TextBuffer *t)
     TextBuffer *ct = (TextBuffer *)c->raw;
     memcpy(ct, t, sizeof(TextBuffer));
     size_t n = t->size > 0 ? (size_t)t->size : 1;
-    c->mem = (char *)malloc(n + 1);
+    // Twice the size, zeroed past it: an append that drops more lines than the text has (too few newlines) copies from
+    // past the terminator and can then write past size (the original's overrun, notes); the copy must not overrun the heap.
+    c->mem = (char *)calloc(2 * n + 2, 1);
     memcpy(c->mem, t->buf, n);
     ct->buf = c->mem;
     return ct;

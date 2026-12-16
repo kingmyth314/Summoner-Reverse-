@@ -172,6 +172,7 @@ enum {
     PS_EV_STRISTR_LONG,                // stristr with a string of 512 chars or more (the copies overflow)
     PS_EV_WIDE_UNWRITTEN,              // wide_charmap_to_string left a byte of dest unwritten
     PS_EV_EMPTY_NULL,                  // String::empty read through a NULL buf (max_len > 0)
+    PS_EV_TB_DROP_PAST,                // TextBuffer::append dropped lines from past the terminator (too few newlines)
     PS_SLOTS
 };
 

@@ -1012,6 +1012,10 @@ static void test_textbuffer()
 {
     int size = 17 + rn(110);   // at least the overrun text and its terminator (the constructor's minimum; smaller external buffers overflow on both sides)
     char *b0 = (char *)malloc((size_t)size + 1);
+    // The whole buffer defined, a NUL at its end: an append with too few newlines copies from past the text.
+    for (int i = 0; i < size; i++)
+        b0[i] = (char)('A' + rn(26));
+    b0[size] = 0;
     int len = rn(size);
     int lines = 1;
     for (int i = 0; i < len; i++) {
@@ -1024,7 +1028,8 @@ static void test_textbuffer()
     char *bufs[3];
     for (int s = 0; s < 3; s++) {
         TextBuffer *t = (TextBuffer *)raw[s];
-        bufs[s] = (char *)malloc((size_t)size + 1);
+        // Twice the size: an append that drops more lines than the text has writes past size (the original's overrun).
+        bufs[s] = (char *)calloc(2 * (size_t)size + 2, 1);
         memcpy(bufs[s], b0, (size_t)size + 1);
         t->buf = bufs[s];
         t->external = true;
@@ -1067,7 +1072,7 @@ static void test_textbuffer()
     TextBuffer *both[2] = { r, g };
     for (TextBuffer *x : both)
         if (x->length != k->length || x->num_lines != k->num_lines || x->size != k->size || x->max_lines != k->max_lines ||
-            memcmp(x->buf, k->buf, (size_t)size + 1))
+            memcmp(x->buf, k->buf, 2 * (size_t)size + 2))
             diff(f, "%s: length %d/%d lines %d/%d \"%.40s\" \"%.40s\"", x == r ? "direct" : "glue", x->length, k->length,
                  x->num_lines, k->num_lines, x->buf, k->buf);
     for (int i = 0; i < 3; i++)
@@ -1197,9 +1202,9 @@ int main(int argc, char **argv)
     }
     const unsigned long long *e = rs_parse_strings_counters;
     fprintf(stderr, "events: error past end %llu, hex NUL %llu, multiline before start %llu, list over max %llu, stristr long %llu,"
-                    " wide unwritten %llu, empty NULL buf %llu\n",
+                    " wide unwritten %llu, empty NULL buf %llu, text buffer drop past end %llu\n",
             e[PS_EV_ERROR_PAST_END], e[PS_EV_HEX_NUL], e[PS_EV_MULTILINE_BEFORE], e[PS_EV_LIST_OVER_MAX], e[PS_EV_STRISTR_LONG],
-            e[PS_EV_WIDE_UNWRITTEN], e[PS_EV_EMPTY_NULL]);
+            e[PS_EV_WIDE_UNWRITTEN], e[PS_EV_EMPTY_NULL], e[PS_EV_TB_DROP_PAST]);
     fprintf(stderr, "tables: %d; total differences: %llu\n", ntables, total);
     return total ? 1 : 0;
 }

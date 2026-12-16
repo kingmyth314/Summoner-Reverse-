@@ -118,7 +118,8 @@ pub const EV_LIST_OVER_MAX: usize = 106;
 pub const EV_STRISTR_LONG: usize = 107;
 pub const EV_WIDE_UNWRITTEN: usize = 108;
 pub const EV_EMPTY_NULL: usize = 109;
-pub const C_COUNT: usize = 110;
+pub const EV_TB_DROP_PAST: usize = 110;
+pub const C_COUNT: usize = 111;
 
 rs_counters!(rs_parse_strings_counters, ParseStringsCounters, C_COUNT);
 
@@ -1007,6 +1008,10 @@ pub unsafe extern "C" fn rs_parse_strings_TextBuffer_append(t: *mut TextBuffer, 
                     }
                 }
                 i += 1;
+            }
+            if i >= (*t).length {
+                // Fewer newlines than lines to drop: the copy starts past the terminator (an out-of-range read).
+                count(EV_TB_DROP_PAST);
             }
             strcpy((*t).buf, (*t).buf.offset((i + 1) as isize));
             (*t).length += -1 - i;
