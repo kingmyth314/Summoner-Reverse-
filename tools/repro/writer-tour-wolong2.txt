@@ -1,0 +1,49 @@
+# testsaves/playthrough/pt-24-wolong-under-siege.sav (Wolong2), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN. Target: lobj_find_textured_record
+# (goals_doors), whose only caller is levelrender_wave_lobj (levelrender.cpp), drawn for level objects with flag
+# 0x20 (LOBJ_FLAG_TEXTURED, set for the objects of the level's textured records). The level files' headers
+# (s3d_read_header, num_textured, read from levelm.vpp of the test folder on 2026-12-15, Observed): of the v65554
+# levels only IonaExt, Wolong2, Rand-Iceland01 and rand-icelandnite01 have any (one each); round 4's tours (Wolong,
+# Liangshan, Eleh, KhosaniStrng) had none, which is why they missed it. Wolong2's names include $Water02 (the town is on the sea wall), the likely waving object (Inferred). Kind: the player's camera keys (postkey
+# Left / Right, F12) at the save's spot, then navgoto to the level's entry navpoints ($player1-01, $player2-01;
+# harness teleports) and the camera again; immortal (console) in case enemies are near. Unknown: where the waving
+# object is and whether it is in view from these spots. An equivalence test, not a claim about the game.
+# 4,800 frames = 80 s.
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+postkey Left 180
+atframe 600
+postkey Left 180
+atframe 900
+key F12
+atframe 960
+postkey Right 180
+atframe 1260
+key F12
+atframe 1500
+navgoto $player2-01
+atframe 1620
+postkey Left 180
+atframe 1920
+postkey Left 180
+atframe 2400
+party
+navgoto $player1-01
+atframe 2520
+postkey Left 180
+atframe 2820
+postkey Left 180
+atframe 3120
+key F12
+atframe 3180
+postkey Right 180
+atframe 3480
+key F12
+atframe 3600
+party
+postkey Numpad1
+atframe 4800
+info
+party

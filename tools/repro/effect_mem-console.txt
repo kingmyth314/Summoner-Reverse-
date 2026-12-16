@@ -1,0 +1,29 @@
+# testsaves/01-barbarian-fighter.sav (Masad), 2026-12-15, for the Rust round-5 effect_mem module (src/rust/notes/effect_mem.md):
+# the functions of vsdk/effect_mem.cpp that only the console or nothing calls, then walk-masad.txt's walk (its two
+# clicks reach the Barbarian Fighter's intro cutscene, then the fight runs: effect instances made and freed). At frame
+# 600 the console's show_effect_mem (cmd_show_effect_mem, then the empty effects_show_memory_usage); at 700 calli of
+# effects_stub_ret1 (0x51dca0, no caller; its argument is not read), callt of effect_base_set_info (0x51c860, no caller) with index 0x1000, past
+# effects_num_bases, so it writes nothing (its other arguments are not read then); at 720-760 callstr of the read-only
+# lookups effects_base_is_resident (0x51de90), effects_find_base (0x51c810) and vfx_find_name (0x51bf70). Harness calls,
+# not player input: an equivalence test only. Written by the porter, not run by it (the game agent runs it twice on
+# plain first). 4,800 frames = 80 s.
+#ini ConsoleKeys Numpad1=show_effect_mem
+atframe 600
+postkey Numpad1
+atframe 700
+calli 51dca0 0
+callt 51c860 0x1000 0 0
+atframe 720
+callstr 51de90 preload.rfx
+atframe 740
+callstr 51c810 preload.rfx
+atframe 760
+callstr 51bf70 data\effects\nar-smoke.vfx
+atframe 800
+click 700 260
+atframe 1200
+click 430 260
+atframe 3000
+party
+postkey Right 60
+atframe 4800

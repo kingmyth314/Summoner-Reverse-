@@ -1,0 +1,53 @@
+# testsaves/playthrough/pt-01-masad-after-barbarian.sav (Masad), round-5 writer, 2026-12-15, WRITTEN WITHOUT A RUN.
+# Targets: the console commands of the round-5 units that R5\reach.md (preliminary, 22:15) lists as never called:
+# cmd_All_summons, cmd_Quick_combo, cmd_levelchars (characterinfo); cmd_dialogue_make_topic_available,
+# cmd_dialogue_make_topic_unavailable (conversationctl) and through them conversation::set_topic_available
+# (conversation; it returns at once for an unknown speaker or topic, so Nath, Masad's speaker, is named; the topic
+# name is a guess); cmd_dcamera (conversationctl); cmd_show_effect_mem and effects_show_memory_usage (effect_mem);
+# cmd_dump_mesh_frames (vfx_mesh); cmd_us_open_demo (states). Each toggle is pressed twice so the flag ends as it
+# began; dcamera 1, then 0 (Unknown which is the default). Kind: developer console commands ([ConsoleKeys] #ini lines,
+# postkey); no player path. An equivalence test, not a claim about the game. 1,800 frames = 30 s.
+#ini ConsoleKeys Numpad1=All_summons
+#ini ConsoleKeys Numpad2=Quick_combo
+#ini ConsoleKeys Numpad3=levelchars
+#ini ConsoleKeys Numpad4=dialogue_make_topic_unavailable Nath Farewell
+#ini ConsoleKeys Numpad5=dialogue_make_topic_available Nath Farewell
+#ini ConsoleKeys Numpad6=dcamera 1
+#ini ConsoleKeys Numpad7=dcamera 0
+#ini ConsoleKeys Numpad8=show_effect_mem
+#ini ConsoleKeys Numpad9=dump_mesh_frames
+#ini ConsoleKeys Numpad0=us_open_demo
+atframe 300
+party
+postkey Numpad1
+atframe 330
+postkey Numpad1
+atframe 360
+postkey Numpad2
+atframe 390
+postkey Numpad2
+atframe 420
+postkey Numpad3
+atframe 480
+postkey Numpad4
+atframe 510
+postkey Numpad5
+atframe 540
+postkey Numpad6
+atframe 570
+postkey Numpad7
+atframe 600
+postkey Numpad8
+atframe 660
+postkey Numpad9
+atframe 720
+postkey Numpad9
+atframe 750
+postkey Numpad0
+atframe 780
+postkey Numpad0
+atframe 1200
+party
+atframe 1800
+info
+party

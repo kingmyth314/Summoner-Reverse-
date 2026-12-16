@@ -1,0 +1,33 @@
+# testsaves/01-barbarian-fighter.sav (Masad), 2026-12-15, for the Rust round-5 module visibility_states
+# (src/rust/notes/visibility_states.md). WRITTEN WITHOUT A RUN (porters do not run the game). Targets: the whole
+# point-visibility unit game/pathfinding_visibility.cpp (11 functions, never called in round 4's reach survey: it runs
+# only with the console's precalc_vis_method on, off by default) and the us_open_demo console command (cmd_us_open_demo
+# 0x431ba0). Kind: [ConsoleKeys] bindings sent with postkey. Numpad1 toggles precalc_vis_method (on), then
+# walk-masad.txt's two clicks walk Joseph toward the bridge, so the party's path searches (pf_compute_endpoint_visibility)
+# run the edge sweep twice per search (start and goal); the Barbarian Fighter's intro and fight follow by themselves,
+# with the AI's own searches. Numpad2-4: us_open_demo with no argument (toggle), "true", "false". Numpad1 again at the
+# end switches the sweep off. Developer commands, not player input: an equivalence test only (plain against --rust,
+# and --rust-check's 12 compared functions). The sweep writes its timing report into string_buffer (not printed).
+# 4800 frames = 80 s.
+#ini ConsoleKeys Numpad1=precalc_vis_method
+#ini ConsoleKeys Numpad2=us_open_demo
+#ini ConsoleKeys Numpad3=us_open_demo true
+#ini ConsoleKeys Numpad4=us_open_demo false
+atframe 700
+postkey Numpad1
+atframe 760
+postkey Numpad2
+atframe 770
+postkey Numpad3
+atframe 780
+postkey Numpad4
+atframe 800
+click 700 260
+atframe 1200
+click 430 260
+atframe 3000
+party
+postkey Right 60
+atframe 4700
+postkey Numpad1
+atframe 4800
