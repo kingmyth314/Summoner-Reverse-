@@ -28,8 +28,10 @@ flags, spawns, the puzzle grid, the script variables with `StateTraceScripts`) a
 1. **`link-build --retire khosani_lab`** (`tools/link-build.mjs`, a table `RETIRE` of one entry): implies `--rust`,
    refused with `--rust-check`; defines `RUST_KHOSANI_LAB_RETIRED`; own folder and exe name
    (`build/link-exp-clang-x64-rust-retire-khosani_lab`, `Sum-exp-clang-x64-rust-retire-khosani_lab.exe`). The normal
-   builds are unchanged: no new define, folder or argument without the option (the `--rust` build of this branch
-   linked as before, Observed).
+   builds are unchanged: no new define, folder or argument without the option. Observed 07:50 and 08:03: the normal
+   `--rust` and the `--define SETTLE_UNINIT` builds rerun with the committed script printed no "defines changed",
+   recompiled one unit (the lab unit, edited while the first builds ran), linked with unresolved 0 and multiply
+   defined 0, and wrote the same `.addr` byte for byte as before the change.
 2. **The unit** compiles none of its 45 functions under the retire define (one `#ifndef` around everything after the
    data). The data stays C++'s: the Rust, the glue's shims and the state trace (`modern/repro.cpp`) use it.
 3. **The glue** (`modern/rust_khosani_lab.cpp`) compiles no forwarder and no check code under the retire define. The
@@ -101,8 +103,12 @@ none in both: **45 of 45** ported functions ran in Rust across the two scenarios
 a real retirement); the module's own difftest was not rerun (it compiles the unit without the retire define, so it is
 unaffected, Inferred). The second game folder (`rebuilt-test2`) could not be used: a game exe not started by this
 agent (`Sum-revert-b.exe`) held its `agent\repro-statetrace.txt`, so repro-run failed there with EBUSY on every try;
-the session script now skips a folder whose trace file is held, and all runs above are from `rebuilt-test`. Both
-folders had a `summonerfix.ini.before-repro` from 06:25, before this agent's first run (not this agent's).
+the session script now skips a folder whose trace file is held, and all runs above are from `rebuilt-test`. Each of
+those failed tries (about 15, 07:02 to 07:04) had already backed up and rewritten the ini and copied its save to
+`savetest\repro.sav` before the EBUSY; repro-run's `finally` put the ini back each time (no `StateTraceScripts` or
+`ExperimentalLog` key of this agent is left in either ini, Observed 07:40), but the other run's `repro.sav` was
+overwritten while it ran. *Corrected 2026-12-16:* a first version of this paragraph dated a `before-repro` file by its
+modification time (06:25); `copyFileSync` keeps the source's time, so that date says nothing about who made it.
 
 ## What retirement needed, and what it would take for every module (Inferred unless marked)
 
@@ -153,3 +159,4 @@ For each other module the same steps, with these differences:
 | Waiting for the game lock (0 slots until about 07:02) and for `rebuilt-test2` | 06:51-07:05 |
 | Reference, `--rust`, retired x2 and mutant sessions | 07:02-07:34 |
 | Notes | 07:35 |
+| Normal builds rerun with the committed script (the build lock queue took most of it) | 07:37-08:03 |
