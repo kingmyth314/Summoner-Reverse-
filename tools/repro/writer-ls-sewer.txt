@@ -1,0 +1,81 @@
+# testsaves/playthrough/pt-04-sewer-flece-joined.sav (the sewer, first visit, stage 0; only sewer_flece_tutorial set)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_sewers.cpp ("sewer"): the six remark
+# triggers lsf_sewers_flag_smell / where / passage / different / crate_comment ($npc096-$npc100) and
+# lsf_sewer_flag_scene_a ($ControlA), lsf_sewer_flag_found_crate (the three thieves dead), lsf_sewers_flag_doll_comment
+# (the bacite "doll" dead), ls_sewer_use (S1-CRmB-LevB02: "The lift doesn't work."; lpalaceint; lenele3d: "That
+# passage is blocked.") and ls_sewer_action (the gate wheels' OpenGate* topics, if a wheel's conversation opens).
+# Path: navgoto to each remark navpoint (harness teleports to spots a player walks past); npcgoto + npckill
+# (harness) for the thieves and the doll; `callstr 4d5e20 NAME` is level_script_use as a click on that object or
+# trigger calls it (harness); npcgoto Golem#A1 and `talkto Golem` as a click on the gate golem (its topics: Hail, "Open Gate A1.", "Yes.": OpenGateA1;
+# sewer_dlg.tbl) and clicks on the first offered topic. Timing Inferred. An equivalence test.
+# 9,600 frames = 160 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 400
+navgoto $npc096
+atframe 800
+flag sewers_flag_smell_comment
+navgoto $npc097
+atframe 1200
+flag sewers_flag_where_comment
+navgoto $npc098
+atframe 1600
+flag sewers_flag_passage_comment
+navgoto $npc099
+atframe 2000
+flag sewers_flag_different_comment
+navgoto $npc100
+atframe 2400
+flag sewers_flag_crate_comment
+navgoto $ControlA
+atframe 2800
+flag sewer_flag_scene_a
+npcgoto Thief#$npc092
+atframe 3000
+npckill Thief#$npc092
+npckill Thief#$npc093
+npckill Thief#$npc094
+atframe 3900
+npcdead Thief#$npc092
+flag sewer_flag_found_crate
+npcgoto Brown Bacite#doll
+atframe 4100
+npckill Brown Bacite#doll
+atframe 5000
+npcdead Brown Bacite#doll
+flag sewers_flag_doll_comment
+callstr 4d5e20 S1-CRmB-LevB02
+atframe 5100
+callstr 4d5e20 lenele3d
+atframe 5400
+party
+npcgoto Golem#A1
+talkto Golem
+atframe 6000
+dlg
+move 245 214
+atframe 6010
+click 245 214
+atframe 6300
+dlg
+move 245 214
+atframe 6310
+click 245 214
+atframe 6600
+dlg
+move 245 214
+atframe 6610
+click 245 214
+atframe 6900
+dlg
+atframe 7200
+dlg
+info
+party
+atframe 9600
+info
+party

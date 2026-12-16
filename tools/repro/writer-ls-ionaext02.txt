@@ -1,0 +1,78 @@
+# testsaves/playthrough/pt-32-act4-after-ulsadana.sav (the Khosani stronghold, act 4; Iona in the snow never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_iona_ext2.cpp (IonaExt02, act 4):
+# ls_ionaext02_init, the frame hook's found_yago -> ROSL-GreatLibrary branch (Yago's conversation sets found_yago),
+# ls_ionaext02_leave (on the way out), and the Luminar branches if he is within 20 (Luminar-Intro,
+# ls_ionaext02_luminar_intro_cs_end, ls_ionaext02_rosalind_remark without the Ring of Light). Path:
+# `exitto IonaExt02 IonaExt02 1` stands in for the world map (harness, keeps the story); talkto Yago (as a click
+# on him) with clicks on the first offered topic, closed with Esc; `exitto worldmap1 worldmap1 1` at the end for
+# the leave hook (harness). Where Yago stands is Unknown; talkto walks the party up. Timing Inferred. An equivalence
+# test. 12,000 frames = 200 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto IonaExt02 IonaExt02 1
+atframe 1500
+info
+party
+npcgoto Yago
+talkto Yago
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3000
+dlg
+move 245 214
+atframe 3010
+click 245 214
+atframe 3300
+dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3600
+dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4200
+dlg
+move 245 214
+atframe 4210
+click 245 214
+atframe 4500
+dlg
+flag found_yago
+key escape
+atframe 4700
+dlg
+flag rosl_gl
+atframe 8400
+info
+party
+flag rosl_gl
+atframe 9000
+exitto worldmap1 worldmap1 1
+atframe 12000
+info
+party

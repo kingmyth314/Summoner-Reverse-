@@ -1,0 +1,120 @@
+# testsaves/playthrough/pt-19-act3-eleh.sav (Eleh, act 3, Flece alone; found_joseph unset)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_eleh.cpp: ls_eleh_action (JoinJoseph:
+# the join of the frame hook, the gear strip, the slave driver's go; TopFloor / GroundFloor / BottomFloor:
+# ls_eleh_fade_place_party_frame) through Joseph's and the lift's conversations if their first topics carry them,
+# the Portcullis at $porttrig once Joseph is found, and ls_eleh_use (worldmap1). Path: the save's own level;
+# talkto Joseph (as a click on him; the prisoner is Joseph#$npc) with clicks on the first offered topic, closed with
+# Esc; navgoto $porttrig (harness teleport); `callstr 4d5e20 worldmap1` is level_script_use as the exit trigger
+# calls it (harness). Where Joseph is held is Unknown; talkto walks Flece up. Timing Inferred. An equivalence test.
+# 11,700 frames = 195 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+callstr 4d5e20 worldmap1
+atframe 600
+npcgoto Joseph#$npc
+talkto Joseph
+atframe 1200
+dlg
+move 245 214
+atframe 1210
+click 245 214
+atframe 1500
+dlg
+move 245 214
+atframe 1510
+click 245 214
+atframe 1800
+dlg
+move 245 214
+atframe 1810
+click 245 214
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3000
+dlg
+move 245 214
+atframe 3010
+click 245 214
+atframe 3300
+dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3600
+dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4200
+dlg
+move 245 214
+atframe 4210
+click 245 214
+atframe 4500
+dlg
+move 245 214
+atframe 4510
+click 245 214
+atframe 4800
+dlg
+move 245 214
+atframe 4810
+click 245 214
+atframe 5100
+dlg
+move 245 214
+atframe 5110
+click 245 214
+atframe 5400
+dlg
+move 245 214
+atframe 5410
+click 245 214
+atframe 5700
+dlg
+move 245 214
+atframe 5710
+click 245 214
+atframe 6000
+dlg
+move 245 214
+atframe 6010
+click 245 214
+atframe 6300
+dlg
+flag found_joseph
+key escape
+atframe 6500
+dlg
+info
+party
+atframe 7500
+navgoto $porttrig
+atframe 8100
+party
+callstr 4d5e20 worldmap1
+atframe 11700
+info
+party

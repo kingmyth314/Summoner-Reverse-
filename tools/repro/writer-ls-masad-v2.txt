@@ -1,0 +1,27 @@
+# testsaves/playthrough/pt-20-eleh-joseph-found.sav (Eleh, act 3, stage 9+; the world map then offers masad_v2)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_masad.cpp's masad_v2 (the burnt
+# village): ls_masad_init's v2 branch, ls_masad_reset_fire (stage 0, the fires out, the doors' saved state),
+# ls_masad_frame's and ls_masad_leave's v2 paths (each a folded empty hook), and ls_masad_use with worldmap1 (the
+# Barbarian dead: Nar-Leaving-Masad, ls_masad_leaving_cs_end). Path: `exitto masad masad_v2 1` stands in for the
+# world map's Masad label at stage 9+ (ls_worldmap1_setup_masad; harness, keeps the story); `callstr 4d5e20
+# worldmap1` is level_script_use as the exit trigger calls it (harness). Timing Inferred. An equivalence test.
+# 9,000 frames = 150 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto masad masad_v2 1
+atframe 1800
+info
+party
+atframe 2400
+callstr 4d5e20 worldmap1
+atframe 6000
+info
+party
+atframe 9000
+info
+party

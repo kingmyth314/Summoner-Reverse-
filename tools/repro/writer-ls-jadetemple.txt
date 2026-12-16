@@ -1,0 +1,102 @@
+# testsaves/playthrough/pt-28-jade-temple-arrival.sav (the Jade Temple, arrival; no jadetemple flag set)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_jadetemple.cpp (jadetemple, stage 14):
+# lsf_tg_intro (Tiger-Ghost-Intro at $tgtrigger, ls_jadetemple_tiger_ghost_intro_cs_end, the boss music, FrontDoor
+# and the level music once both riders are dead), lsf_murod_intro (Murod-Intro at $murodtrigger and its cs_end,
+# Murod-Trans and ls_jadetemple_murod_trans_cs_end, Murod-Death and ls_jadetemple_murod_death_cs_end: the Ring of
+# Jade, the companions leave, the temple's NPCs take label 1), ls_jadetemple_action (CheckScales with two dragon
+# scales in the party, EndCutscene), if the
+# conversations reach them. Path: the save's own level; navgoto $tgtrigger / $murodtrigger (harness teleports to
+# spots a player walks to); npcgoto + npckill (harness) for the riders, Murod and Murod Oni, each after its
+# cutscene; `callstr 46bb00 NAME 1 -1` (party_inventory_add_by_name, harness) gives two dragon scales;
+# npcgoto and talkto Gongji (one conversation, last; Qifeng is in writer-ls-jadetemple-qifeng.txt) with clicks on the first offered topic (conversation-merden's point), closed with Esc.
+# immortal (console). Cutscene lengths Inferred (3,000 frames allowed each). An equivalence test.
+# 21,000 frames = 350 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+navgoto $tgtrigger
+atframe 400
+flag tg_intro
+atframe 3400
+info
+party
+npcgoto Tiger Rider
+atframe 3600
+npckill Tiger Rider
+atframe 4200
+npcgoto Ghost Rider
+atframe 4400
+npckill Ghost Rider
+atframe 5400
+flag tiger_dead
+flag ghost_dead
+info
+navgoto $murodtrigger
+atframe 5500
+flag murod_intro
+atframe 8500
+info
+party
+npcgoto Murod
+atframe 8700
+npckill Murod
+atframe 9000
+flag murod_xform
+atframe 12000
+info
+npcgoto Murod Oni
+atframe 12200
+npckill Murod Oni
+atframe 12500
+npcdead Murod Oni
+atframe 15500
+info
+party
+flag got_ring_of_jade
+identify Green~Dragon~Scale
+identify Red~Dragon~Scale
+callstr 46bb00 Green~Dragon~Scale 1 -1
+callstr 46bb00 Red~Dragon~Scale 1 -1
+atframe 15600
+npcgoto Gongji
+atframe 15700
+talkto Gongji
+atframe 16100
+dlg
+move 245 214
+atframe 16110
+click 245 214
+atframe 16400
+dlg
+move 245 214
+atframe 16410
+click 245 214
+atframe 16700
+dlg
+move 245 214
+atframe 16710
+click 245 214
+atframe 17000
+dlg
+move 245 214
+atframe 17010
+click 245 214
+atframe 17300
+dlg
+move 245 214
+atframe 17310
+click 245 214
+atframe 17600
+dlg
+move 245 214
+atframe 17610
+click 245 214
+atframe 17900
+dlg
+atframe 21000
+info
+party
+dlg

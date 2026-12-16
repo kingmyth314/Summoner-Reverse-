@@ -1,0 +1,69 @@
+# testsaves/playthrough/pt-33-iona-yago-found.sav (Iona in the snow, act 4)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_rand_forest01.cpp's rand-forest01_v6 (the
+# Tome quest's forest): ls_rand_forest01_init's five-way choice of who stands there (by the Tome pages held),
+# ls_rand_forest01_action (EnterTome) and the frame hook's level change to jadetemple_v2 if Gesualdo's first topics
+# carry it. Path: `exitto rand-forest01 rand-forest01_v6 1` stands in for the world map's stage-15 Tome encounter
+# (harness, keeps the story); talkto Gesualdo (as a click on him) with clicks on the first offered topic, closed
+# with Esc. Which Gesualdo stands there with the pages pt-33 holds is Unknown. Timing Inferred. An equivalence
+# test. 9,000 frames = 150 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto rand-forest01 rand-forest01_v6 1
+atframe 1800
+info
+party
+talkto Gesualdo
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3000
+dlg
+move 245 214
+atframe 3010
+click 245 214
+atframe 3300
+dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3600
+dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4200
+dlg
+move 245 214
+atframe 4210
+click 245 214
+atframe 4500
+dlg
+move 245 214
+atframe 4510
+click 245 214
+atframe 4800
+dlg
+atframe 5000
+dlg
+info
+party
+atframe 9000
+info
+party

@@ -1,0 +1,74 @@
+# testsaves/playthrough/pt-05-palace-ring-of-darkness.sav (the Lenele palace, act 1 done; Iona never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_ionaext.cpp on a first visit:
+# lsf_iona_ext_played_intro (Nar-Iona, ls_ionaext_nar_iona_cs_end -> IonaIntro), lsf_iona_ext_flag_chick_cam
+# ($npc058), lsf_iona_ext_flag_sweep ($npc036), lsf_iona_ext_flag_wood_cam ($npc042), lsf_iona_ext_found_rosalind
+# (within 4 of Abbot Laurent: ROSL-Intro, ls_ionaext_rosl_intro_cs_end -> the abbot talks), and ls_ionaext_action /
+# ls_ionaext_fade_place_party_frame (GoUp / GoDown / GoHome) if a clicked topic carries them. Path:
+# `exitto IonaExt IonaExt 1` stands in for the world map (harness, keeps the story); navgoto to the navpoints
+# (harness teleports to spots a player walks past); talkto Abbot~Laurent (as a click on him: the party walks up
+# to talking range, within 4) and clicks on the first offered topic, closed with Esc. Timing Inferred (the two
+# intro cutscenes: 6,000 frames allowed). An equivalence test. 14,400 frames = 240 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto IonaExt IonaExt 1
+atframe 1200
+flag iona_ext_played_intro
+atframe 7200
+info
+party
+navgoto $npc058
+atframe 7500
+flag iona_ext_flag_chick_cam
+navgoto $npc036
+atframe 7800
+flag iona_ext_flag_sweep
+navgoto $npc042
+atframe 8100
+flag iona_ext_flag_wood_cam
+npcgoto Abbot Laurent
+talkto Abbot~Laurent
+atframe 8700
+flag iona_ext_found_rosalind
+atframe 11400
+info
+atframe 11500
+dlg
+move 245 214
+atframe 11510
+click 245 214
+atframe 11800
+dlg
+move 245 214
+atframe 11810
+click 245 214
+atframe 12100
+dlg
+move 245 214
+atframe 12110
+click 245 214
+atframe 12400
+dlg
+move 245 214
+atframe 12410
+click 245 214
+atframe 12700
+dlg
+move 245 214
+atframe 12710
+click 245 214
+atframe 13000
+dlg
+move 245 214
+atframe 13010
+click 245 214
+atframe 13300
+dlg
+atframe 14400
+info
+party
+dlg

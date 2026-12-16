@@ -1,0 +1,47 @@
+# testsaves/playthrough/pt-07-catacombs-ring-of-light.sav (the catacombs, act 1 done; lenele1d's act2_intro unset)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_courtyard.cpp: lenele1d_v2
+# (ls_lenele1d_init's v2 branch, ls_lenele1d_frame's Nar-Act2, ls_lenele1d_use with FISH-trout02: the Iven quest),
+# then lenele1e (ls_lenele1e_init, ls_lenele1e_use with lpalaceint) and level_script_lenele1aa.cpp's lenele1aa_v2
+# (ls_lenele1aa_init's v2 branch, lsf_lenele_flag_cart_played at $apc073, ls_lenele1aa_use with sewer) and
+# level_script_lenele1ab.cpp's lenele1ab_v2 init. Path: `exitto LEVEL SCRIPT 1` for each district stands in for the
+# boat and the walks between districts (harness, keeps the story); `callstr 4d5e20 NAME` is level_script_use as a
+# click on that object or exit calls it (harness); navgoto $apc073 (harness teleport). The script names follow the
+# world map's act-2 setup (ls_worldmap1_setup_lenele: lenele1d_v2) and the act-2 courtyard (Inferred). Timing
+# Inferred. An equivalence test. 13,200 frames = 220 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto lenele1d lenele1d_v2 1
+atframe 1200
+flag act2_intro
+atframe 6000
+info
+party
+callstr 4d5e20 FISH-trout02
+atframe 6300
+exitto lenele1e lenele1e_v2 1
+atframe 7200
+info
+party
+callstr 4d5e20 lpalaceint
+atframe 7500
+exitto lenele1aa lenele1aa_v2 1
+atframe 8400
+info
+party
+navgoto $apc073
+atframe 8700
+flag lenele_flag_cart_played
+callstr 4d5e20 sewer
+atframe 9000
+exitto lenele1ab lenele1ab_v2 1
+atframe 10200
+info
+party
+atframe 13200
+info
+party
