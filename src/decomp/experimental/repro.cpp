@@ -34,6 +34,7 @@
 #include "vsdk/os/frametime.h"
 
 extern bool loading_screen_active;     // 0x609fbc (summoner/gameplay.h; not included: it brings in the level headers)
+extern float interface_pulse_time;     // 0x58bdc4 (summoner/interface/interface.h; 1.0 at start)
 
 int exp_repro_frame;                   // frames since the epoch (since the start before the first epoch)
 int exp_repro_epochs;                  // epochs so far
@@ -169,6 +170,12 @@ void exp_repro_epoch()
         repro_qpc_next.QuadPart = 0;
     }
     repro_ms_carry = 0.0;
+    // The interface pulse (interface_pulse_update) sums the frame times since the start, menu included, and drives the
+    // hover tint of the object under the cursor (world_hover_tint_object) and the blinking interface: its phase at the
+    // epoch depended on how long the menu was shown. The state trace does not see it; the renderer call hash
+    // ([Debug] GrTrace, modern/gr_trace.cpp) found it on 2026-12-16 (combat-golems frame 1634, tint 0.93 / 0.50 / 0.57
+    // in three runs of the same exe). Back to its start value, as the clocks above.
+    interface_pulse_time = 1.0f;
     key_flush();
     exp_repro_ticker_base = Timestamp_ticker;
     exp_repro_realtime_base = Timestamp_realtime_ticker;

@@ -204,6 +204,9 @@ void exp_frame_end()
     { void modern_screen_trace_frame(); modern_screen_trace_frame(); }   // modern/screen_trace.cpp: [Debug] ScreenTrace
     { void modern_file_trace_frame(); modern_file_trace_frame(); }       // modern/file_trace.cpp: [Debug] FileTrace
 #endif
+#if defined(MODERN_BUILD) && defined(_WIN64)
+    { void modern_gr_trace_frame(); modern_gr_trace_frame(); }   // modern/gr_trace.cpp: [Debug] GrTrace
+#endif
 }
 
 void exp_level_loaded(bool ok)
