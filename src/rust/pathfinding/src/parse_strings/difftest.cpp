@@ -221,7 +221,7 @@ static const char *const tokens[] = {
     " ", "  ", "\t", "\r\n", "\r\n", "\r", "\n", "\x0b", "\x0c", "// a comment\r\n", "/* block\r\n comment */", "/* open", "/",
     "*", "*/", "123", "-45", "0", "007", "0x1F", "0XfF", "0x", "-0x10", "2147483647", "4294967296", "99999999999", "1.5",
     "-0.25", ".5", "-.75", "3.", "0.1", "12.3456789", "1.0000001", "16777217.5", "--1", "-", "\"name\"", "\"\"",
-    "\"a b c\"", "\"unterminated", "\" spaced\"", "\"x\"", "\"" , "< 1, 2, 3 >", "<1 2 3>", "< 1.5,-2.25, .5>", "< 1, 2",
+    "\"a b c\"", "\"alpha\"", "\"Beta\" ", "( \"alpha\" \"gamma\" \"delta\" )", "( \"a\" \"b c\" )", "( 7 0x1f -3 )", "\"unterminated", "\" spaced\"", "\"x\"", "\"" , "< 1, 2, 3 >", "<1 2 3>", "< 1.5,-2.25, .5>", "< 1, 2",
     "[ < 1, 0, 0 >, < 0, 1, 0 >, < 0, 0, 1 > ]", "[ <1 2 3> <4 5 6> ]", "( \"alpha\" \"beta\" )", "( 1 2 0x3 -4 )",
     "( 1.5 2 -3.25 )", "( \"gamma\" )", "( \"bogus\" )", "()", "(", ")", "true", "false", "yes", "no", "TRUE", "No",
     "maybe", "$name:", "$end", "$end text", "#end", "$Flags:", "+", ",", ";", "\xe9t\xe9", "\x85", "\x01", "word", "Word2",
@@ -465,6 +465,8 @@ static void compare_sides(int f, const Side *r, const Side *k, const Args &a, co
 
 static const char *const strs[] = { ",", "$end", "$end text", "\r\n", "x", "true", "\"", "<", ">", "(", ")", "//", "*/",
                                     "name", "$", "#end", "zz_not_there", " ", "a", "" };
+static const char *hint_str;    // the walk's choice of str (the quoted name at the cursor)
+static int hint_dsize = -1000;  // the walk's choice of dsize (the line's length: ReadLine's limit)
 static void test_tf_at(const Text &txt, char *cursor, int f)
 {
     TextFile base;   // the C++ constructor (not ported): buffer, cursor NULL, filename ""
@@ -494,6 +496,12 @@ static void test_tf_at(const Text &txt, char *cursor, int f)
         a.term = "$end";
     static const int dsizes[] = { 1, 2, 5, 16, 64, 256, 4096, 0, -1 };
     a.dsize = dsizes[rn(sizeof dsizes / sizeof dsizes[0])];
+    if (hint_dsize != -1000)
+        a.dsize = hint_dsize;
+    if (hint_str)
+        a.str = hint_str;
+    hint_dsize = -1000;
+    hint_str = NULL;
     if (f == PS_CopyUntil && a.dsize <= 0)
         a.dsize = 4096;
     a.max_count = rn(4) == 0 ? 0 : 1 + rn(40);
@@ -584,24 +592,48 @@ static void test_text(const Text &txt, int positions)
 static void walk_text(const Text &txt)
 {
     char *cursor = txt.buf;
-    for (int steps = 0; steps < 4000 && cursor < txt.buf + txt.size; steps++) {
+    for (int steps = 0; steps < 20000 && cursor < txt.buf + txt.size; steps++) {
         TextFile t;
         t.buffer = txt.buf;
         t.cursor = cursor;
         strcpy(t.filename, "walk.tbl");
         t.line = 1;
         t.size = txt.size;
+        // The line functions at the raw position (before the whitespace), with the line's length as the limit sometimes.
+        if (rn(4) == 0) {
+            int ln = 0;
+            while (cursor[ln] && cursor[ln] != '\r')
+                ln++;
+            static const int line_fns[] = { PS_SkipWhitespaceAndLine, PS_SkipLine, PS_ReadLine, PS_ReadNextLine, PS_SkipSpaces,
+                                            PS_SkipWhitespace, PS_SkipToNextLine };
+            int lf = line_fns[rn(sizeof line_fns / sizeof line_fns[0])];
+            if ((lf == PS_ReadLine || lf == PS_ReadNextLine) && rn(2))
+                hint_dsize = ln + rn(3) - 1;
+            test_tf_at(txt, cursor, lf);
+        }
         rs_parse_strings_SkipWhitespace(&t);
         char c = *t.cursor;
         int f = PS_SkipToNextLine;
-        if (c == '"')
-            f = rn(2) ? PS_ParseString : PS_ParseDelimitedString;
+        static char quoted[64];
+        if (c == '"') {
+            int k = 0;
+            while (k < 60 && t.cursor[k + 1] && t.cursor[k + 1] != '"')
+                k++;
+            memcpy(quoted, t.cursor + 1, (size_t)k);
+            quoted[k] = 0;
+            int pick = rn(5);
+            f = pick == 0 ? PS_ParseString : pick == 1 ? PS_ParseDelimitedString : pick == 2 ? PS_ParseTypeString : PS_AcceptQuoted;
+            if (f == PS_AcceptQuoted && quoted[0] && rn(4))
+                hint_str = quoted;
+            if (f == PS_ParseString && rn(2))
+                hint_dsize = 256;
+        }
         else if (c == '<')
             f = PS_ParseVector;
         else if (c == '[')
             f = PS_ParseMatrix;
         else if (c == '(')
-            f = rn(3) == 0 ? PS_ParseIntList : rn(2) ? PS_ParseFloatList : PS_ParseStringList;
+            f = rn(4) == 0 ? PS_ParseIntList : rn(3) == 0 ? PS_ParseFloatList : rn(2) ? PS_ParseStringList : PS_ParseFlags;
         else if (c == '-' || c == '.' || (c >= '0' && c <= '9'))
             f = rn(3) == 0 ? PS_ParseInt : PS_ParseFloat;
         else if (c == '$')
@@ -609,14 +641,20 @@ static void walk_text(const Text &txt)
         else if (c == 't' || c == 'f' || c == 'y' || c == 'n')
             f = PS_ParseBool;
         test_tf_at(txt, t.cursor, f);
-        // Advance past the token (the Rust's SkipToNextLine on a copy; then one more char so a CR is passed).
-        TextFile u = t;
-        rs_parse_strings_SkipToNextLine(&u);
-        cursor = u.cursor > t.cursor ? u.cursor : t.cursor + 1;
-        if (*cursor == '\r')
-            cursor++;
-        if (*cursor == '\n')
-            cursor++;
+        // Advance past the token: a quoted string to its closing quote, else to the next whitespace (every token is
+        // tested, the ones inside lists and vectors too).
+        char *p = t.cursor;
+        if (*p == '"') {
+            p++;
+            while (*p && *p != '"' && *p != '\r')
+                p++;
+            if (*p == '"')
+                p++;
+        } else {
+            while (*p && !(*p == ' ' || (*p >= '\t' && *p <= '\r')))
+                p++;
+        }
+        cursor = p > t.cursor ? p : t.cursor + 1;
     }
 }
 
@@ -854,6 +892,13 @@ static void test_string()
     String *s0 = str_raw(m0), *r = str_raw(mr), *k = str_raw(mk), *o = str_raw(mo), *g = str_raw(mg);
     str_random(s0);
     str_random(o);
+    if (rn(3) == 0 && s0->buf && s0->max_len > 0) {
+        // the same max_len, other bytes: operator=(const String &)'s in-place copy
+        str_drop(o);
+        str_dup(o, s0);
+        for (int i = 0; o->buf[i]; i++)
+            o->buf[i] = (char)('a' + rn(26));
+    }
     const char *cs = rn(8) == 0 ? NULL : pick_s();
     int n = rn(10) - 2;
     char ch = (char)(rn(256));
