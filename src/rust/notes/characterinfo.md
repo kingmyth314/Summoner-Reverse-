@@ -28,7 +28,9 @@ guards in the unit, the difftest (`tools/rust-characterinfo-difftest.mjs`,
 | Difftest: 0 differences in 30,000 cases (60 functions) | 22:17 |
 | `--rust-check` link, strict sweep, `--config fixed` link (the 60-function state) | 22:10-22:35 |
 | Five more functions ported (the anim loaders, the level buffers, the stat screen) | 22:20-22:45 |
-| End | see the final commit |
+| `--rust` / `--rust-check` / fixed / plain links and the sweep of the final sources | 22:56-23:00 |
+| Difftest 300,000 cases: 0 differences; 68 of 68 mutants caught | 23:05-23:09 |
+| End | 23:10 |
 
 ## Pre-port check (rust-port.md "Before porting a module", steps 1-5)
 
@@ -93,61 +95,65 @@ guards in the unit, the difftest (`tools/rust-characterinfo-difftest.mjs`,
   0x714e54, 0x7e12e8, 0x7916dc, 0x7def08, 0x88904c and 0x68e1f4 to the Rust statics.
 - **Check mode:** one instance. 38 of 65 functions compared, Rust first over a snapshot of what they write, the C++
   result used; `characterinfo_parse_table` C++ first (the real parse), then the Rust on a second TextFile over the
-  restored tables, compared byte for byte, the C++'s tables kept (AddUnique, snd_get_handle and file_add_path return
-  the existing entries on the second parse: read in vsdk/stringpool, unnamed_snd_0x5204c0.cpp:194,
-  unnamed_vfile_0x5128b0.cpp:219). 27 trace-only (they change the TextFile position, the string pool, skeletons,
+  restored tables, compared byte for byte, the C++'s tables kept. Why a second parse gives the same bytes (Observed
+  by reading, 2026-12-15): `StringPool::AddUnique` (stringpool.cpp:103) returns the first case-insensitive match;
+  `file_add_path` (unnamed_vfile_0x5128b0.cpp:219) returns the id of a directory already in the table;
+  `snd_get_handle` (unnamed_snd_0x5204c0.cpp:194) returns the slot of a sound with the same name and exactly equal
+  stored volume, rolloff and min_range. **Exception:** it stores a min_range <= 0 as 1.0, so a `+Footstep sounds:`
+  line with a first number <= 0 (or a NaN parameter) takes a new sound slot on the second parse: the check build would
+  then log a parse difference in `footstep_sounds_*` and hold more sound slots than plain. Whether a table has such a
+  line is Unknown (the game data are not in the repository); the default footsteps use 5.0. The `--rust` build is not
+  affected (it parses once). 27 trace-only (they change the TextFile position, the string pool, skeletons,
   sounds, pools, character instances, savegame values or the console; `chain_config_get` may reset the defaults).
   The design note's re-grep (advisor): no writer into `move_infos` outside the unit (`sound_ref_load(`,
   `->sound.handle`, `cur_move->`, `->triggers` give only readers; the boss flinch tables hold move pointers).
 
 ## The function ledger
 
-c = ported, compared in check mode; t = ported, trace-only. Coverage: (a) reached in a scenario; (b) difftest with a
-caught mutant; (c) unverified. reach.md of round 5 was not written when the port ended, so (a) is Inferred from the
-call sites (every run loads the tables at start and loads anims at every level load) and must be confirmed by the
-lead's runs; every function is also (b).
+c = ported, compared in check mode; t = ported, trace-only. Coverage (Observed): (a) reached in a scenario of the
+round-5 `reach.md` (the game agent's source-coverage build over the 86 scenarios, 2026-12-15; calls in brackets) or in
+a round-5 scenario that ran twice identical on plain (`characterinfo-chains-console`, `characterinfo-chain`, the game
+agent's results of 22:50-22:51); (b) not reached, covered by the difftest with its per-function mutant caught. Every (a)
+function has its mutant too. None is (c).
 
-| # | Function | Mode | Coverage |
-|---|---|---|---|
-| 0 | move_skip_on_level | c (the move record) | (a) Inferred, every level load; (b) |
-| 1 | characterinfo_load_party | t | (a) Inferred, every start; (b) |
-| 2 | characterinfo_parse_table (body; the File / TextFile frame is the glue's) | c, C++ first | (a) Inferred, 160 tables at start; (b) |
-| 3 | characterinfo_add_move | c (free list) | (a) Inferred; (b) |
-| 4 | move_info_free | c (free list, record) | (a) Inferred (hurt moves at the parse); (b) |
-| 5 | sound_ref_parse | t | (a) Inferred; (b) |
-| 6 | characterinfo_parse_name | t | (a) Inferred; (b) |
-| 7 | characterinfo_parse_resistances | t | (a) Inferred; (b) |
-| 8 | living_entity_setup_head (the bone transform in one shim) | t | (a) Inferred; (b) |
-| 9-16 | charinfo_find_by_name, _by_species, summon_find_charinfo, summon_skill_creature_name (strings compared), charinfo_find_move_any, charinfo_find_move, charinfo_find_move_alt, charinfo_collect_moves (Rust list in a scratch array) | c | (a) Inferred (combat, AI); (b) |
-| 17-22 | multi_charinfo_slot, move_get_trigger_time, skill_is_summon, character_can_use_summon, skill_has_flag8, skill_is_combat_special | c | (a) Inferred; (b) |
-| 23 | charinfo_load_move_anim | t | (a) Inferred; (b) |
-| 24 | charinfo_remap_town_moves | c (all of move_infos) | (a) Inferred; (b) |
-| 25 | str_hash_nocase_rol6 | c | (a) Inferred; (b) |
-| 26 | charinfo_mark_anims_loaded | c (char_infos, slots) | (a) Inferred; (b) |
-| 27 | character_reinit_anims | t | (a) Inferred; (b) |
-| 28 | charinfo_free_moves | t | (a) Inferred (after cutscenes); (b) |
-| 29 | charinfo_mark_anims_unloaded | c (char_infos, slots) | (a) Inferred; (b) |
-| 30-31 | charinfo_unload_anims, charinfo_page_in_sounds | t | (a) Inferred; (b) |
-| 32 | offense_point_name | c | (a) Inferred (bosses); (b) |
-| 33 | characterinfo_level_unload | t | (a) Inferred; (b) |
-| 34-37 | resistance_level_damage_mult, summon_skill_from_creature_name, skill_find_by_display_name, charinfo_find_anim | c | (a) Inferred; (b) |
-| 38 | charinfo_select_mempool | c (summon_mempool.offset) | (a) Inferred; (b) |
-| 39-41 | chain_config_set, chain_config_get, chain_points_set | t | (a) Inferred (combat chains); (b) |
-| 42 | chain_points_get | c | (a) Inferred; (b) |
-| 43-45 | chain_config_reset_defaults, character_set_chain_skill, character_get_chain_skill | t | (a) Inferred / (b) |
-| 46 | character_cycle_default_chain | c (default_chain) | (b) |
-| 47 | character_learn_chain_skill | t | (a) `characterinfo-chains-console` (to be run); (b) |
-| 48-49 | chain_count_unlocked_skills, chain_get_unlocked_skill | c | (b) |
-| 50 | chain_config_find_skill | t | (b) |
-| 51 | chain_skill_get_points | c | (b) |
-| 52 | chain_skill_set_points | t | (b) |
-| 53 | species_is_hero | c | (a) Inferred; (b) |
-| 54-57 | characterinfo_find_multi_slot, multi_charinfo_slot_release, multi_charinfo_slots_clear, charinfo_get_multi_appearance | c (slots) | (a) Inferred for release / find (single player takes the record itself); (b) |
-| 58-59 | cmd_All_summons, cmd_Quick_combo | t | (a) `characterinfo-chains-console` (to be run); (b) |
-| 60 | characterinfo_load_party_anims | t | (a) Inferred, every level load; (b) |
-| 61 | level_load_preload | t | (a) Inferred; (b) |
-| 62 | characterinfo_alloc_level_buffers | t | (a) Inferred, every level load; (b) |
-| 63-64 | statscreen_load_anim, statscreen_unload_anim | t | (a) `writer-statscreen` (round 4's scenario); (b) |
+| Function | Mode | Coverage |
+|---|---|---|
+| move_skip_on_level | c (the move record) | (a) 31,834 |
+| characterinfo_load_party | t | (a) 85 (load) |
+| characterinfo_parse_table (body; the File / TextFile frame is the glue's) | c, C++ first | (a) 13,600 (load) |
+| characterinfo_add_move | c (free list) | (a) 259,243 |
+| move_info_free | c (free list, record) | (a) 27,895 |
+| sound_ref_parse, characterinfo_parse_name, characterinfo_parse_resistances | t | (a) 259,250 / 18,955 / 18,955 (load) |
+| living_entity_setup_head (the bone transform in one shim) | t | (a) 4,958 |
+| charinfo_find_by_name, charinfo_find_by_species, summon_find_charinfo | c | (a) 1,950,476 / 4,456 / 97,803 |
+| summon_skill_creature_name (strings compared: the Rust's "" is its own) | c | (a) 8,840 |
+| charinfo_find_move_any, charinfo_find_move, charinfo_find_move_alt | c | (a) 586 / 47,181 / 2,104 |
+| charinfo_collect_moves (the Rust's list in a scratch array) | c | (a) 2,034 |
+| move_get_trigger_time, skill_is_summon, skill_has_flag8, skill_is_combat_special | c | (a) 2,609 / 698,038 / 5 / 4,176 |
+| character_can_use_summon | c | (a) 3 |
+| charinfo_load_move_anim | t | (a) 31,834 |
+| charinfo_remap_town_moves | c (all of move_infos) | (a) 1,148 |
+| str_hash_nocase_rol6 | c | (a) 764 |
+| charinfo_mark_anims_loaded, charinfo_mark_anims_unloaded | c (char_infos, slots) | (a) 764 / 1,189 |
+| character_reinit_anims, charinfo_free_moves, charinfo_unload_anims, charinfo_page_in_sounds | t | (a) 399 / 20,962 / 1,189 / 4,681 |
+| offense_point_name, resistance_level_damage_mult, summon_skill_from_creature_name, charinfo_find_anim | c | (a) 670 / 7,454 / 586 / 96,844 |
+| charinfo_select_mempool | c (summon_mempool.offset) | (a) 4,978 |
+| characterinfo_level_unload | t | (a) 99 |
+| chain_config_set, chain_config_get, chain_points_set, chain_config_reset_defaults | t | (a) 4,112 / 10 / 4,112 / 257 |
+| chain_points_get, chain_count_unlocked_skills, chain_get_unlocked_skill | c | (a) 260 / 10 / 40 |
+| character_get_chain_skill | t | (a) 10 |
+| character_cycle_default_chain | c (default_chain) | (a) `characterinfo-chain` |
+| species_is_hero | c | (a) 66,609 |
+| characterinfo_find_multi_slot | c (slots) | (a) 4,958 |
+| cmd_All_summons, cmd_Quick_combo | t | (a) `characterinfo-chains-console` |
+| characterinfo_load_party_anims, level_load_preload, characterinfo_alloc_level_buffers | t | (a) 6,988 / 764 / 99 |
+| statscreen_load_anim, statscreen_unload_anim | t | (a) 5 / 5 (`writer-statscreen`) |
+| character_set_chain_skill, chain_config_find_skill, chain_skill_set_points, character_learn_chain_skill | t | (b) never reached (learn: no landed chain attack in either chain scenario) |
+| chain_skill_get_points | c | (b) |
+| multi_charinfo_slot, multi_charinfo_slot_release, multi_charinfo_slots_clear, charinfo_get_multi_appearance | c (slots) | (b) multiplayer only |
+| skill_find_by_display_name | c | (b) |
+
+Counts: 65 ported (38 compared, 27 trace-only), 5 left in C++; coverage 55 (a), 10 (b), 0 (c).
 
 **Left in C++ (5 functions and the static initialisers), with the reason:**
 - `charinfo_load_script_anim` 0x4482a0: a `File` local with a destructor (the brief's rule).
@@ -160,7 +166,6 @@ lead's runs; every function is also (b).
 - The static initialisers (the skill and chain tables, `resistance_level_names`, the 15 pools, the two StringPools
   with their atexit destructors, the four console commands): constructors and C++-owned data.
 
-Counts: 65 ported (38 compared, 27 trace-only), 5 left in C++.
 
 ## Traps (Observed in the clang x64 assembly of the unit, 2026-12-15)
 
@@ -182,10 +187,21 @@ Counts: 65 ported (38 compared, 27 trace-only), 5 left in C++.
 ## Check results
 
 - `cargo test --release`: 133 passed (Observed).
-- Builds (Observed, 2026-12-15): `--rust` and `--rust-check` (x64 clang, experimental): unresolved 0, multiply defined
-  0; `--config fixed` (VC6): exit 0; strict sweep of the unit (`VC6_STRICT=1 vc6-sweep --only characterinfo`):
-  68 matched, 0 lost. The final numbers after the last five windows: below.
-- Difftest: see "Final runs" below.
+- Builds of the final sources (Observed, 2026-12-15, 22:56-23:00, after all 65 windows): `--rust`, `--rust-check`,
+  `--config fixed` (VC6) and plain x64: each "unresolved 0; multiply defined 0"; strict sweep of the unit
+  (`VC6_STRICT=1 vc6-sweep --only characterinfo --check`): 68 match, 1 wrong target, 1 differ, "68 matched there, 68
+  now, 0 lost".
+- Difftest (Observed): 0 differences in 100,000 cases (seed 1) and in 300,000 cases (seed 7; 4,615 per function; 2,145
+  cases ended by DebugError on the C++ side and the same way on the Rust side, mostly the parser's generated errors:
+  unknown species, missing weapons, a missing file). The 100,000-case run of 22:5x reported higher DebugError counts:
+  its copy of the C++ log was not NUL-terminated, so the count read stale text (fixed; the differences were not
+  affected, they compare by length).
+- Difftest bugs found and fixed on the way (none in the port): the arguments drawn inside a run came from a stream the
+  first side had advanced; `__builtin_longjmp` on Win64 returned with main's xmm12 clobbered (the CRT longjmp now);
+  the generated text gave 160 tables the same alternates (past 256 records) and too many cast moves (past 250 cast
+  spells), the original's unchecked writes, which in the test hit the Rust statics' neighbours; the fake skeleton sets had
+  no names (a short hash, read before its buffer on both sides); records without the 0x92 and stat screen moves sent
+  both sides through NULL, as the original would.
 
 ## What the lead must run
 
@@ -198,3 +214,13 @@ Counts: 65 ported (38 compared, 27 trace-only), 5 left in C++.
   here (Inferred).
 
 ## Final runs
+
+- **Mutants (Observed, 2026-12-15, 23:05-23:09):** `--mutate all`, 68 one-line mutants (one per function, three more
+  late in the parser: the trigger-time constant, the hurt-variation free, `alt->alt_index`), each run on that function's
+  cases only: 66 caught at once. Two were not reached by the inputs and were replaced: `character_can_use_summon`'s
+  `level >= 16` (multiplayer, skill 0x24, level 15 only) by the `All_summons` return (242 differences in 1,539
+  calls), and `skill_find_by_display_name` caught after its inputs got the summons' display names (1,075 in 1,538).
+  So 68 of 68 caught.
+- Difftest again after the input change: 0 differences in 300,000 cases (seed 7).
+- `cargo test --release`: 133 passed.
+- End of the porter's work: 23:10 (date).

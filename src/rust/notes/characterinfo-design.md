@@ -100,3 +100,6 @@ indexes `char_infos[-1]` if a hero has no record: counted too (the four hero tab
 - Section 5: `characterinfo_load_party_anims`, `level_load_preload`, `characterinfo_alloc_level_buffers` and the
   stat screen pair were ported too (trace-only); left in C++: `charinfo_load_script_anim`,
   `charinfo_create_character_instance`, the cutscene stash and restore, `cmd_levelchars` (characterinfo.md).
+- The parse check's premise, read in full after the port (Observed): `snd_get_handle` stores a min_range <= 0 as 1.0, so
+  a footstep line with such a first number would take a new sound slot on the second parse (a false difference in
+  check mode, more sound slots in the check build); characterinfo.md, "Design as built".

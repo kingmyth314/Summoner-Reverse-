@@ -7,7 +7,7 @@
 //
 // --mutate NAME: the negative control. game/characterinfo.cpp is copied into the build folder with one deliberate
 // one-line change in function NAME (the table below; never in the source tree), and the test must report differences
-// for that function. --mutate all runs every mutant in turn (20,000 cases each, so about 308 per function) and prints
+// for that function. --mutate all runs every mutant in turn (the mutated function's cases only: about 600 of 40,000) and prints
 // one line per mutant; exit code 0 only if every mutant was caught.
 //
 // Built as tools/rust-gameplay-difftest.mjs builds its test: the Rust module alone with rustc
@@ -57,7 +57,7 @@ const MUTANTS = [
   ["ci", "multi_charinfo_slot", "for (i = 0; i < 4; i++)", "for (i = 0; i < 3; i++)"],
   ["ci", "move_get_trigger_time", "return 0.0f;", "return 1.0f;"],
   ["ci", "skill_is_summon", ">> 2) & 1", ">> 1) & 1"],
-  ["ci", "character_can_use_summon", "return c->level >= 16;", "return c->level >= 15;"],
+  ["ci", "character_can_use_summon", "if (All_summons)\n        return true;", "if (All_summons)\n        return false;"],
   ["ci", "skill_has_flag8", ">> 3) & 1", ">> 4) & 1"],
   ["ci", "skill_is_combat_special", "skill <= SKILL_AIMED_ATTACK", "skill < SKILL_AIMED_ATTACK"],
   ["ci", "charinfo_load_move_anim", "m->triggers[i].time * 30.000002f", "m->triggers[i].time * 30.0f"],
@@ -102,6 +102,10 @@ const MUTANTS = [
   ["ci", "characterinfo_alloc_level_buffers", "flece_anim_buffer_size = 0x57800;", "flece_anim_buffer_size = 0x57000;"],
   ["ci", "statscreen_load_anim", "statscreen_mempool.Copy((char *)statscreen_anim_buffer, 0x7800, \"statscreen\");", "statscreen_mempool.Copy((char *)statscreen_anim_buffer, 0x7000, \"statscreen\");"],
   ["ci", "statscreen_unload_anim", "c->anim_statscreen = -1;", "c->anim_statscreen = -2;"],
+  // three more in the parser: late in a record (the triggers, the hurt-variation unlink, the alternates)
+  ["ci", "characterinfo_parse_table", "tf.ParseFloat() * 0.03333333f", "tf.ParseFloat() * 0.0333333f"],
+  ["ci", "characterinfo_parse_table", "move_info_free(m);", ";"],
+  ["ci", "characterinfo_parse_table", "alt->alt_index = 1;", "alt->alt_index = 2;"],
 ];
 
 function mutate(text, [, fn, from, to]) {
@@ -142,7 +146,7 @@ if (rw.status) { console.error(`llvm-objcopy failed\n${rw.stdout}${rw.stderr}`);
 const testObj = compile(join(repo, "src", "rust", "pathfinding", "src", "characterinfo", "difftest.cpp"), join(out, "difftest.o"));
 
 function build(unitFiles, tag) {
-  const objs = [compile(unitFiles.ci, join(out, `ci${tag}.o`)), compile(unitFiles.pf, join(out, `pf${tag}.o`)), glueObj, testObj];
+  const objs = [compile(unitFiles.ci, join(out, `ci${tag}.o`)), (unitFiles.pf === UNITS.pf && existsSync(join(out, "pf.o")) ? join(out, "pf.o") : compile(unitFiles.pf, join(out, `pf${tag}.o`))), glueObj, testObj];
   const exe = join(out, `characterinfo-difftest${tag}.exe`);
   const link = (extra) => spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...objs, ...extra, lib], { encoding: "latin1" });
   const l0 = link(["-Wl,--no-demangle", "-Wl,--error-limit=0"]);
@@ -180,7 +184,9 @@ for (const m of list) {
   const file = join(out, `mutant-${m[0]}.cpp`);
   writeFileSync(file, mutate(readFileSync(UNITS[m[0]], "utf8"), m));
   const { exe } = build({ ...UNITS, [m[0]]: file }, "-mutant");
-  const r = spawnSync(exe, [opt("--cases", mut === "all" ? "20000" : "100000"), opt("--seed", "1")], { encoding: "latin1" });
+    // only the mutated function's cases (its own row decides; parse.cpp is unchanged, so its object is reused)
+  const r = spawnSync(exe, [opt("--cases", mut === "all" ? "40000" : "100000"), opt("--seed", "1")],
+    { encoding: "latin1", env: { ...process.env, CI_DIFFTEST_ONLY: m[1] } });
   const text = r.stderr || "";
   const row = new RegExp(`^\\s+${m[1]}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(text);
   const total = /characterinfo difftest: (\d+) differences/.exec(text);

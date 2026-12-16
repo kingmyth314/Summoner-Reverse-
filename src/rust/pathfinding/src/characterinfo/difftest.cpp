@@ -907,6 +907,13 @@ struct fn_test {
 static void no_setup() {}
 static void s_ints() { for (int i = 0; i < 8; i++) A_i[i] = wi(-3, 300); A_i[0] = wi(-2, 0x58); A_i[1] = wi(-1, 5); }
 static void s_name() { s_ints(); set_name_arg(); }
+// A summon's display name (its localize text) most of the time, so skill_find_by_display_name finds one.
+static void s_display()
+{
+    s_name();
+    if (wb(70))
+        snprintf(A_s, sizeof A_s, "%s", localize_string_or_invalid(skill_table[wi(0x24, 0x33)].display_name));
+}
 static void s_parse() { s_ints(); gen_file(wi(1, 3), wi(0, 25), 25); }
 // Every record gets its stat screen moves (0x9e, 0x9f; loaded, every class), and every character points at a record
 // (the functions read the moves through NULL when they are missing, as the original; and a multiplayer slot's record
@@ -999,7 +1006,7 @@ static fn_test tests[] = {
     { "characterinfo_level_unload", 20, s_ints, [] { characterinfo_level_unload(A_i[2] & 1); } },
     { "resistance_level_damage_mult", 0, s_ints, [] { RF(resistance_level_damage_mult(A_i[1] - 1)); } },
     { "summon_skill_from_creature_name", 0, s_name, [] { R(summon_skill_from_creature_name(A_s)); } },
-    { "skill_find_by_display_name", 0, s_name, [] { R(skill_find_by_display_name(A_s)); } },
+    { "skill_find_by_display_name", 0, s_display, [] { R(skill_find_by_display_name(A_s)); } },
     { "charinfo_find_anim", 10, s_ints, [] { R(charinfo_find_anim(rec_arg(), actions[wi(0, 5)])); } },
     { "charinfo_select_mempool", 0, s_ints, [] { RP(charinfo_select_mempool(wi(-2, 6), A_i[2] & 1)); } },
     { "chain_config_set", 0, s_ints, [] { chain_config_set(wi(-1, 5), wi(0, 4), A_i[3]); } },
