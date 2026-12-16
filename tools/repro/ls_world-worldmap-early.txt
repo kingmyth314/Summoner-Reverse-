@@ -1,0 +1,54 @@
+# testsaves/playthrough/pt-02-worldmap-after-masad.sav (worldmap1, stage < 4), 2026-12-16, for the Rust round-6 module
+# ls_world (src/rust/notes/ls_world.md): the world map's script with the player's own input. The save loads on the map
+# (ls_worldmap1_init: the eight location setups, the party hidden but the leader). Two developer commands first
+# ([ConsoleKeys], postkey; not player input): random_encounters twice (cmd_random_encounters, the toggle branch: off,
+# then on again) and iw (cmd_iw: ls_worldmap1_init again, a new 20 s timer). Then the leader walks: a click every 5 s,
+# alternately ahead-right and ahead-left of the screen centre, so the leader is moving when the 10 s encounter timer
+# runs out (ls_worldmap1_roll_encounter: frand <= 0.5 while moving); an encounter saves the map position
+# (worldmap_last_pos_*), picks a level with ls_worldmap1_pick_encounter_early (the nearest $hills / $forest / $grass
+# navpoint) and loads it (rand-hills01 / -forest01 / -grassland01 or the night ones). The clicks go on there (they walk
+# in the encounter level). Unknown before the first run: which encounter level the fixed seed gives, and whether a
+# click lands on a location label (a label click enters that location instead: still the world map's script).
+# Written by the porter, not run by it. 4,800 frames = 80 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=random_encounters
+#ini ConsoleKeys Numpad2=iw
+atframe 120
+postkey Numpad1
+atframe 150
+postkey Numpad1
+atframe 180
+postkey Numpad2
+atframe 300
+click 840 250 1
+atframe 600
+click 440 250 1
+atframe 900
+click 840 250 1
+atframe 1200
+click 440 250 1
+party
+atframe 1500
+click 840 250 1
+atframe 1800
+click 440 250 1
+atframe 2100
+click 840 250 1
+atframe 2400
+click 440 250 1
+party
+atframe 2700
+click 840 250 1
+atframe 3000
+click 440 250 1
+atframe 3300
+click 840 250 1
+atframe 3600
+click 440 250 1
+party
+atframe 3900
+click 840 250 1
+atframe 4200
+click 440 250 1
+atframe 4800
+party
