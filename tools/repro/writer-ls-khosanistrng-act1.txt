@@ -1,0 +1,105 @@
+# testsaves/playthrough/pt-10-worldmap-after-undead-rider.sav (the world map; the Khosani stronghold never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_khosanistrng.cpp before the Ring of
+# Fire (khosanistrng): ls_khosanistrng_init, the frame hook's Nar-KhosaniStronghold, the guardian's two talks, the
+# two gates at $npc059 / $npc063 (when the guardian stands there), Ulsadana's talk at $npc064, and
+# ls_khosanistrng_action (LeadPlayer, LeadPlayer2, Ulsadana, OpenLab2 ...) if the clicked topics carry them.
+# Path: `exitto khosanistrng khosanistrng 1` stands in for the encounter's GotoKhosani (harness, keeps the story);
+# each conversation paged by clicks on the first offered topic, closed with Esc; navgoto to the navpoints (harness
+# teleports). The guardian's walk to the gates is Unknown. Timing Inferred. An equivalence test.
+# 15,000 frames = 250 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto khosanistrng khosanistrng 1
+atframe 1200
+flag khosani_intro
+atframe 4800
+info
+party
+atframe 4900
+dlg
+move 245 214
+atframe 4910
+click 245 214
+atframe 5200
+dlg
+move 245 214
+atframe 5210
+click 245 214
+atframe 5500
+dlg
+move 245 214
+atframe 5510
+click 245 214
+atframe 5800
+dlg
+move 245 214
+atframe 5810
+click 245 214
+atframe 6100
+dlg
+move 245 214
+atframe 6110
+click 245 214
+atframe 6400
+dlg
+move 245 214
+atframe 6410
+click 245 214
+atframe 6700
+dlg
+flag khosani_strng_guardian1
+key escape
+atframe 7000
+dlg
+navgoto $npc059
+atframe 8000
+flag khosani_strng_gate1
+navgoto $npc063
+atframe 9000
+flag khosani_strng_gate2
+navgoto $npc064
+atframe 9300
+dlg
+move 245 214
+atframe 9310
+click 245 214
+atframe 9600
+dlg
+move 245 214
+atframe 9610
+click 245 214
+atframe 9900
+dlg
+move 245 214
+atframe 9910
+click 245 214
+atframe 10200
+dlg
+move 245 214
+atframe 10210
+click 245 214
+atframe 10500
+dlg
+move 245 214
+atframe 10510
+click 245 214
+atframe 10800
+dlg
+move 245 214
+atframe 10810
+click 245 214
+atframe 11100
+dlg
+flag khosani_strng_ulsadana2
+atframe 12000
+dlg
+info
+party
+atframe 15000
+info
+party

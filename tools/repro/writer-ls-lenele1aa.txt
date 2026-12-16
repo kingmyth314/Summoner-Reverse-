@@ -1,0 +1,62 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, arrival; the marketplace never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_lenele1aa.cpp on the first visit
+# (lenele1aa, stage 0): ls_lenele1aa_init's first-visit branch, lsf_lenele_flag_cart_played ($apc073),
+# lsf_lenele1aa_jekhar_talk ($apc012 within 5: Jekhar#$npc012 talks), ls_lenele1aa_action (CheckBlood) if his
+# first topics carry it, ls_lenele1aa_use (sewer). Tancred is in writer-ls-tancredhouse.txt.
+# Path: `exitto lenele1aa lenele1aa 1` stands in for the walk from the slums (harness, keeps the story); navgoto
+# (harness teleports); Jekhar's talk (it starts by itself at $apc012) paged by clicks on the first offered topic
+# (conversation-merden's point): one conversation, last; `callstr 4d5e20 sewer` is level_script_use (harness).
+# Timing Inferred. An equivalence test. 6,000 frames = 100 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto lenele1aa lenele1aa 1
+atframe 1500
+info
+party
+navgoto $apc073
+atframe 1800
+flag lenele_flag_cart_played
+callstr 4d5e20 sewer
+navgoto $apc012
+atframe 2200
+dlg
+move 245 214
+atframe 2210
+click 245 214
+atframe 2500
+dlg
+move 245 214
+atframe 2510
+click 245 214
+atframe 2800
+dlg
+move 245 214
+atframe 2810
+click 245 214
+atframe 3100
+dlg
+move 245 214
+atframe 3110
+click 245 214
+atframe 3400
+dlg
+move 245 214
+atframe 3410
+click 245 214
+atframe 3700
+dlg
+move 245 214
+atframe 3710
+click 245 214
+atframe 4000
+dlg
+flag lenele1aa_jekhar_talk
+atframe 6000
+info
+party
+dlg

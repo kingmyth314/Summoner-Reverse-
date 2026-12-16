@@ -1,0 +1,92 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_slums.cpp: lsf_lenele_slums_flag_ken_speaks
+# (within 3 of Ken) and ls_lenele1b_action (CheckEyes, CheckTongue, CheckReleaseOrder, CheckGold ... SalamankaActive,
+# TradeBacite) through Ken's conversation, if its first topics carry them. Path: the save's own level; talkto Ken
+# (as a click on him: the party walks up to talking range, so the 3-unit trigger fires) with clicks on the first
+# offered topic (conversation-merden's point). One conversation, last. Timing Inferred. An equivalence test.
+# 6,000 frames = 100 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+talkto Ken
+atframe 800
+flag lenele_slums_flag_ken_speaks
+atframe 1000
+dlg
+move 245 214
+atframe 1010
+click 245 214
+atframe 1300
+dlg
+move 245 214
+atframe 1310
+click 245 214
+atframe 1600
+dlg
+move 245 214
+atframe 1610
+click 245 214
+atframe 1900
+dlg
+move 245 214
+atframe 1910
+click 245 214
+atframe 2200
+dlg
+move 245 214
+atframe 2210
+click 245 214
+atframe 2500
+dlg
+move 245 214
+atframe 2510
+click 245 214
+atframe 2800
+dlg
+move 245 214
+atframe 2810
+click 245 214
+atframe 3100
+dlg
+move 245 214
+atframe 3110
+click 245 214
+atframe 3400
+dlg
+move 245 214
+atframe 3410
+click 245 214
+atframe 3700
+dlg
+move 245 214
+atframe 3710
+click 245 214
+atframe 4000
+dlg
+move 245 214
+atframe 4010
+click 245 214
+atframe 4300
+dlg
+move 245 214
+atframe 4310
+click 245 214
+atframe 4600
+dlg
+move 245 214
+atframe 4610
+click 245 214
+atframe 4900
+dlg
+move 245 214
+atframe 4910
+click 245 214
+atframe 5200
+dlg
+atframe 6000
+info
+party
+dlg

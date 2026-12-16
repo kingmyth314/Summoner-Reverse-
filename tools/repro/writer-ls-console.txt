@@ -1,0 +1,56 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: the level-script machinery's console commands, never
+# reached in the preliminary reach survey (R6 reach.md, 07:24): cmd_No_cutscenes, cmd_do_frame_callback,
+# cmd_dont_load_fx (level_scripts_common.cpp), cmd_Preparse_scripts, cmd_gamestage (usage, then stage 1),
+# cmd_door_open / cmd_door_close / cmd_door_toggle on the slums' sewer grate, cmd_savegame (a test save
+# "writerls" in savetest, TestSaves=1) (level_scripts.cpp), and savegame::write with its write_* parts through the
+# agent's savenow. Kind: developer console ([ConsoleKeys] #ini lines, postkey) and the harness savenow; no player
+# path. Each toggle is sent twice, so the state ends as it began. Not sent: loadgame (a load starts a new epoch),
+# eax_save_props (writes a file outside the save folder). An equivalence test. 3,000 frames = 50 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=No_cutscenes
+#ini ConsoleKeys Numpad2=do_frame_callback
+#ini ConsoleKeys Numpad3=dont_load_fx
+#ini ConsoleKeys Numpad4=Preparse_scripts
+#ini ConsoleKeys Numpad5=gamestage
+#ini ConsoleKeys Numpad6=gamestage 1
+#ini ConsoleKeys Numpad7=door_open SewerGrateBarHor17
+#ini ConsoleKeys Numpad8=door_close SewerGrateBarHor17
+#ini ConsoleKeys Numpad9=door_toggle SewerGrateBarHor17
+#ini ConsoleKeys Numpad0=savegame writerls
+atframe 300
+info
+postkey Numpad1
+atframe 360
+postkey Numpad1
+atframe 420
+postkey Numpad2
+atframe 480
+postkey Numpad2
+atframe 540
+postkey Numpad3
+atframe 600
+postkey Numpad3
+atframe 660
+postkey Numpad4
+atframe 720
+postkey Numpad4
+atframe 780
+postkey Numpad5
+atframe 840
+postkey Numpad6
+atframe 900
+postkey Numpad7
+atframe 1200
+postkey Numpad8
+atframe 1500
+postkey Numpad9
+atframe 1800
+postkey Numpad9
+atframe 2100
+postkey Numpad0
+atframe 2400
+savenow
+atframe 3000
+info
+party

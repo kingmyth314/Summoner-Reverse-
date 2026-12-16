@@ -1,0 +1,51 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_slums.cpp: lsf_lenele_slums_flag_prost1_speaks
+# / prost2_speaks (within 3 of Prostitute#1 / #2). Path: the save's own level; talkto Prostitute (as a click on the
+# nearer one: the party walks up to talking range) and clicks on the first offered topic (conversation-merden's
+# point). One conversation, last. Timing Inferred. An equivalence test. 3,600 frames = 60 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+talkto Prostitute
+atframe 900
+flag lenele_slums_flag_prost1_speaks
+flag lenele_slums_flag_prost2_speaks
+atframe 1000
+dlg
+move 245 214
+atframe 1010
+click 245 214
+atframe 1300
+dlg
+move 245 214
+atframe 1310
+click 245 214
+atframe 1600
+dlg
+move 245 214
+atframe 1610
+click 245 214
+atframe 1900
+dlg
+move 245 214
+atframe 1910
+click 245 214
+atframe 2200
+dlg
+move 245 214
+atframe 2210
+click 245 214
+atframe 2500
+dlg
+move 245 214
+atframe 2510
+click 245 214
+atframe 2800
+dlg
+atframe 3600
+info
+party
+dlg

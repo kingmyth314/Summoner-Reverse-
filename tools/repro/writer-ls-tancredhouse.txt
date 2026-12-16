@@ -1,0 +1,78 @@
+# testsaves/playthrough/pt-17-occupied-lenele.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_tancredhouse.cpp: ls_tancredhouse_init (the
+# tancredhouse_v3 branch, stage 7+) and ls_tancredhouse_action DieTancred through Tancred's conversation
+# (tancredhouse_v3_dlg.tbl: Hail, "One last thing?", "Lies? What do you mean?", "You murdered her?", each the only
+# topic added). Path: `exitto tancredhouse tancredhouse_v3 1` stands in for the door of occupied Lenele (harness,
+# keeps the story; the v3 script is Inferred to be act 2's, from the init's stage test); npcgoto + talkto Tancred
+# with clicks on the first offered topic (conversation-merden's point). One conversation, last. Timing Inferred.
+# An equivalence test. 6,600 frames = 110 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto tancredhouse tancredhouse_v3 1
+atframe 1500
+info
+party
+npcgoto Tancred
+atframe 1600
+talkto Tancred
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3000
+dlg
+move 245 214
+atframe 3010
+click 245 214
+atframe 3300
+dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3600
+dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4200
+dlg
+move 245 214
+atframe 4210
+click 245 214
+atframe 4500
+dlg
+move 245 214
+atframe 4510
+click 245 214
+atframe 4800
+dlg
+move 245 214
+atframe 4810
+click 245 214
+atframe 5100
+dlg
+atframe 6600
+info
+party
+dlg

@@ -1,0 +1,37 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b, arrival; no lenele1b flag set)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_slums.cpp ls_lenele1b_use
+# (SewerGrateBarHor17 opened, then closed again), then level_script_courtyard.cpp lenele1c: ls_lenele1c_init,
+# lsf_lenele1c_flag_found_flece (Flece-Intro at $fleceintro, ls_lenele1c_flece_intro_cs_end -> Flece-Intro-p2,
+# ls_lenele1c_flece_intro_p2_cs_end -> the sewer) and ls_lenele1c_use (lenele1e, stage below 4). The slums talks
+# are in writer-ls-slums-ken.txt and writer-ls-slums-prost.txt. Path: `callstr 4d5e20 NAME` is level_script_use
+# as a click on the grate or the exit calls it (harness); `exitto lenele1c lenele1c 1` stands in for the walk to
+# the market gate (harness, keeps the story); navgoto $fleceintro (harness teleport). Timing Inferred. An
+# equivalence test. 15,000 frames = 250 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+callstr 4d5e20 SewerGrateBarHor17
+atframe 1300
+flag sewer_grate_open
+callstr 4d5e20 SewerGrateBarHor17
+atframe 1400
+flag sewer_grate_open
+atframe 4500
+exitto lenele1c lenele1c 1
+atframe 5400
+info
+party
+callstr 4d5e20 lenele1e
+atframe 5500
+navgoto $fleceintro
+atframe 5600
+flag lenele1c_flag_found_flece
+atframe 12000
+info
+party
+atframe 15000
+info
+party

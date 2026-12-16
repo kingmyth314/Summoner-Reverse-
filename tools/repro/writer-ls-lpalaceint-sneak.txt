@@ -1,0 +1,118 @@
+# testsaves/playthrough/pt-04-sewer-flece-joined.sav (the sewer, Flece joined; the palace never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_lpalaceint.cpp on the first visit (stage
+# 1, Joseph left at the entrance as Joseph#npc): ls_lpalaceint_init's act-1 branch, lsf_lpalaceint_talked_to_joe
+# (Joseph#npc talks once), ls_lpalaceint_sneak_frame's caught path without the disguise (states 0-2: a guard shouts,
+# the fade, Flece back at start 0, the attempt counted; at 4 attempts Palace Guard#1a goes to $Teleport001),
+# ls_lpalaceint_guard_in_group, ls_lpalaceint_sneak_remark (Joseph's and Flece's remarks per attempt),
+# King-Meeting-Aoqi at $kingtrig and ls_lpalaceint_king_meeting_aoqi_cs_end, ls_lpalaceint_use (lenele1e: "I'm not
+# leaving until I find Yago."), and a try at Yago's conversation (StartCutscene -> Meeting-With-Yago and its cs_end,
+# ls_lpalaceint_action) by clicking the first offered topic. Path: `exitto lpalaceint lpalaceint 1` stands in for the
+# sewer's palace exit (harness, keeps the story); Esc closes Joseph's talk (a player's key; Unknown whether his
+# topic allows it); npcgoto next to four guards in turn (harness teleport to a spot a player can walk to, so a guard
+# sees Flece); navgoto $kingtrig (harness teleport); `callstr 4d5e20 lenele1e` is level_script_use as a click on the
+# exit would call it (harness); talkto Yago and clicks at the first topic (conversation-merden's point 245 214).
+# Guard positions, the dialogue's layout and every timing are Inferred. An equivalence test. 15,000 frames = 250 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto lpalaceint lpalaceint 1
+atframe 1200
+info
+party
+dlg
+atframe 1500
+dlg
+key escape
+atframe 1600
+dlg
+info
+atframe 1800
+npcgoto Palace Guard#3a
+atframe 2700
+party
+flag lpalaceint_talked_to_joe
+npcgoto Palace Guard#3b
+atframe 3600
+party
+npcgoto Palace Guard#3stairs
+atframe 4500
+party
+npcgoto Palace Guard#2stairs
+atframe 5400
+party
+npcgoto Palace Guard#1a
+atframe 6600
+party
+callstr 4d5e20 lenele1e
+atframe 6900
+navgoto $kingtrig
+atframe 7000
+flag found_aoqi
+atframe 9600
+info
+party
+atframe 9700
+npcgoto Yago
+talkto Yago
+atframe 10200
+dlg
+move 245 214
+atframe 10210
+click 245 214
+atframe 10500
+dlg
+move 245 214
+atframe 10510
+click 245 214
+atframe 10800
+dlg
+move 245 214
+atframe 10810
+click 245 214
+atframe 11100
+dlg
+move 245 214
+atframe 11110
+click 245 214
+atframe 11400
+dlg
+move 245 214
+atframe 11410
+click 245 214
+atframe 11700
+dlg
+move 245 214
+atframe 11710
+click 245 214
+atframe 12000
+dlg
+move 245 214
+atframe 12010
+click 245 214
+atframe 12300
+dlg
+move 245 214
+atframe 12310
+click 245 214
+atframe 12600
+dlg
+move 245 214
+atframe 12610
+click 245 214
+atframe 12900
+dlg
+move 245 214
+atframe 12910
+click 245 214
+atframe 13200
+dlg
+flag lpalaceint_yago_found
+atframe 15000
+info
+party
+dlg
+flag lpalaceint_yago_found

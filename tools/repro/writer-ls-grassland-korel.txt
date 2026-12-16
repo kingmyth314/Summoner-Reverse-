@@ -1,0 +1,63 @@
+# testsaves/05-lord-korel.sav (Rand-Grassland01, Rand-grassland01_v3: Korel 10 units away)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: unnamed_rand_levels_0x4ee840.cpp's
+# ls_rand_grassland01_action (KorelHostile) through Korel's conversation, as testsaves/README.md plays it (fight saves
+# 05 / 06: "Have you paid for that sword?, One condition?, Yes."), and the fight that follows. Path: talkto Korel (as a click on him: the party walks up) and clicks
+# on the first offered topic (conversation-merden's point) each 300 frames; whether the README's answers are the
+# first topics each time is Unknown (the dlg lines show them for a second version). immortal (console). An
+# equivalence test. 7,200 frames = 120 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+talkto Korel
+atframe 900
+dlg
+move 245 214
+atframe 910
+click 245 214
+atframe 1200
+dlg
+move 245 214
+atframe 1210
+click 245 214
+atframe 1500
+dlg
+move 245 214
+atframe 1510
+click 245 214
+atframe 1800
+dlg
+move 245 214
+atframe 1810
+click 245 214
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3000
+dlg
+move 245 214
+atframe 3010
+click 245 214
+atframe 3300
+dlg
+atframe 3600
+dlg
+info
+party
+atframe 7200
+info
+party

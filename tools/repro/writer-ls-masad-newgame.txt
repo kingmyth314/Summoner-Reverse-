@@ -1,0 +1,75 @@
+# testsaves/playthrough/pt-01-masad-after-barbarian.sav (Masad)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_masad.cpp as a new game plays it:
+# lsf_masad_intro (the Tunic, Game-Pre-Intro), ls_masad_game_pre_intro_cs_end (Game-Intro),
+# ls_masad_game_intro_cs_end (the CS# characters stop thinking), lsf_masad_flag_gathering (Nath within 10),
+# lsf_masad_talked_to_nath ($nath_trigger, Nath talks), ls_masad_action (TalkNath, if a clicked topic carries it),
+# lsf_masad_barb (Barbarian-Intro at $cuttrig, the boss music, the level music after his death), ls_masad_use
+# (worldmap1 after his death: Nar-Leaving-Masad) and ls_masad_leaving_cs_end (to the world map, entry 2).
+# Path: `level masad masad` (harness: game_change_level, a new game started in Masad, so masad_intro is unset;
+# Joseph alone, as in a new game); then npcgoto Nath and navgoto $nath_trigger / $cuttrig (harness teleports to spots
+# a player walks to); Nath's talk paged by clicks on the first topic and closed with Esc; npckill (harness) for the
+# Barbarian; `callstr 4d5e20 worldmap1` is level_script_use as the exit trigger calls it (harness). The two intro
+# cutscenes' length is Unknown (12,000 frames are allowed). An equivalence test. 24,000 frames = 400 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+atframe 400
+level masad masad
+atframe 1000
+info
+flag masad_intro
+atframe 6000
+info
+atframe 12000
+info
+party
+postkey Numpad1
+atframe 12300
+npcgoto Nath
+atframe 12600
+flag masad_flag_gathering
+navgoto $nath_trigger
+atframe 13200
+dlg
+flag masad_talked_to_nath
+move 245 214
+atframe 13210
+click 245 214
+atframe 13500
+dlg
+move 245 214
+atframe 13510
+click 245 214
+atframe 13800
+dlg
+move 245 214
+atframe 13810
+click 245 214
+atframe 14100
+dlg
+atframe 14400
+dlg
+key escape
+atframe 14500
+dlg
+info
+atframe 15000
+navgoto $cuttrig
+atframe 15100
+flag masad_barb
+atframe 18000
+info
+party
+npcgoto Barbarian Fighter#$npc037
+atframe 18300
+npckill Barbarian Fighter#$npc037
+atframe 19500
+npcdead Barbarian Fighter#$npc037
+info
+atframe 19800
+callstr 4d5e20 worldmap1
+atframe 24000
+info
+party

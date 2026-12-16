@@ -1,0 +1,41 @@
+# testsaves/02-iron-golem.sav (the sewer boss room, sewerboss; sewer_found_tb unset)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_sewers.cpp's sewerboss record:
+# ls_sewerboss_init, lsf_sewer_found_tb (TB-Intro within 10 of $tbintro), ls_sewer_tb_intro_cs_end (the tentacles,
+# the boss music timer, ls_sewer_create_avoid_spline), ls_sewerboss_frame with ls_sewerboss_golems_dead (the three
+# boss golems dead: tb_killed, the block golems leave, the exits open, the spline goes), ls_sewer_use (lpalaceint,
+# while the exits are script uses) and ls_sewerboss_leave on the way out. Path: navgoto $tbintro (harness teleport to
+# the spot the save's README walks to); npcgoto + npckill (harness) for the three golems after the intro;
+# `callstr 4d5e20 lpalaceint` is level_script_use as the blocked exit calls it (harness); `exitto sewer sewer 1` at
+# the end for the leave hook (harness). immortal (console). Timing Inferred. An equivalence test.
+# 12,000 frames = 200 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+navgoto $tbintro
+atframe 400
+flag sewer_found_tb
+atframe 3400
+info
+party
+callstr 4d5e20 lpalaceint
+npcgoto Iron Golem#boss
+atframe 3600
+npckill Iron Golem#boss
+npckill Broken Brass Golem#boss1
+npckill Broken Brass Golem#boss2
+atframe 5400
+flag tb_killed
+info
+party
+atframe 7200
+info
+exitto sewer sewer 1
+atframe 9000
+info
+party
+atframe 12000
+info
+party

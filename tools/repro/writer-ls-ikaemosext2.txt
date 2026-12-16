@@ -1,0 +1,21 @@
+# testsaves/playthrough/pt-39-iona-luminar-trapped.sav (Iona, act 4; the second Ikaemos exterior never visited)
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_ikaemosext2.cpp (ls_ikaemosext2_init,
+# ls_ikaemosext2_frame's Nar-IkaemosAct4 on the first visit). Path: `exitto IkaemosExt2 IkaemosExt2 1` stands in
+# for the world map (harness, keeps the story); then no input. Timing Inferred. An equivalence test.
+# 6,000 frames = 100 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto IkaemosExt2 IkaemosExt2 1
+atframe 1200
+flag ikaemos2_intro
+atframe 4200
+info
+party
+atframe 6000
+info
+party

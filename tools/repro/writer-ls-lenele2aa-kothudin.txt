@@ -1,0 +1,80 @@
+# testsaves/playthrough/pt-17-occupied-lenele.sav
+# Round-6 writer, 2026-12-16, WRITTEN WITHOUT A RUN. Targets: level_script_lenele2aa.cpp's ls_lenele2aa_action
+# psycho_chat_done (Kothudin: Hail, "Prince?", "Kin?", "King?", "Duke?", "Alone?", "Darkest hour?", each the only
+# topic added; Lenele2aa_dlg.tbl). Path: the save's own level; npcgoto + talkto Kothudin with clicks on the first
+# offered topic (conversation-merden's point). One conversation, last. An equivalence test. 5,400 frames = 90 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+npcgoto Kothudin
+atframe 400
+talkto Kothudin
+atframe 900
+dlg
+move 245 214
+atframe 910
+click 245 214
+atframe 1200
+dlg
+move 245 214
+atframe 1210
+click 245 214
+atframe 1500
+dlg
+move 245 214
+atframe 1510
+click 245 214
+atframe 1800
+dlg
+move 245 214
+atframe 1810
+click 245 214
+atframe 2100
+dlg
+move 245 214
+atframe 2110
+click 245 214
+atframe 2400
+dlg
+move 245 214
+atframe 2410
+click 245 214
+atframe 2700
+dlg
+move 245 214
+atframe 2710
+click 245 214
+atframe 3000
+dlg
+move 245 214
+atframe 3010
+click 245 214
+atframe 3300
+dlg
+move 245 214
+atframe 3310
+click 245 214
+atframe 3600
+dlg
+move 245 214
+atframe 3610
+click 245 214
+atframe 3900
+dlg
+move 245 214
+atframe 3910
+click 245 214
+atframe 4200
+dlg
+move 245 214
+atframe 4210
+click 245 214
+atframe 4500
+dlg
+atframe 5400
+info
+party
+dlg
