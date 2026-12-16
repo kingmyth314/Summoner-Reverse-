@@ -13,12 +13,16 @@ summonerfix.ini, as SummonerFix's `reghook.c` does for the 32-bit builds.
   `dlltool`, no import library, no `windows-link` library; the C++ side's own imports of the same DLLs merge into the
   same import descriptor. `--rust` and `--rust-check` build with `unresolved 0; multiply defined 0`.
 - **The port**: 17 functions of the unit plus the CRT pieces the C++ leans on (`_snprintf`'s truncation, `_stricmp`,
-  `strstr`, `atoi`, `strtoul`, `sscanf("%2x")`), 799 lines of Rust. Every public function is compared in
+  `strstr`, `atoi`, `strtoul`, `sscanf("%2x")`), about 800 lines of Rust (887 with the `cargo test` stand-ins and tests). Every public function is compared in
   `--rust-check`, including the calls that change the world (the real registry, the ini writes, the log lines),
   through a recorder (below).
 - **The check of a host unit** works without a Sum.exe original: the reference is the C++ host, run in the same
   process. The difftest found one CRT quirk the first Rust got wrong (UCRT's `sscanf("%2x")` on `0x`: no match).
-- **Acceptance**: see "Acceptance results".
+- **Acceptance** (Observed, 2026-12-15): the RegistryDump file is byte-identical in plain, `--rust` and `--rust-check`
+  for the test folder's ini (514 lines) and for an ini with every key the layer reads changed (572 lines), and so are
+  the ini after the run and the layer's 278 / 316 log lines. In the game the check mode compared 402 calls with 0
+  differences. The difftest: 0 differences in 126,744 calls of the seven functions over 40 ini variants and 3,000,000
+  calls of the CRT pieces; every one of 24 mutants (one per function) caught.
 
 ## Times (from `date`, 2026-12-15, EST)
 
@@ -29,7 +33,8 @@ summonerfix.ini, as SummonerFix's `reghook.c` does for the 32-bit builds.
 | the crate spike linked (`--rust-check`, unresolved 0) | 21:39 |
 | first build of the Rust (cargo, the port) | 21:44 |
 | difftest 0 differences (40 ini variants x 3000 cases) | 21:52 |
-| end | (see the final section) |
+| in-game acceptance runs (game lock) | 22:12-22:20, 22:26-22:28 |
+| end | 22:40 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -92,7 +97,8 @@ All Observed on 2026-12-15 with rustc 1.100.1, cargo offline (`CARGO_NET_OFFLINE
    import the same advapi32 functions through `-ladvapi32`) and in `--rust`. The exe has **one** `advapi32.dll`
    import descriptor, named in lower case (the Rust members' spelling: they come before `-ladvapi32` on the link
    line), with all eight advapi32 functions under it, `RegCreateKeyExA` included, which windows-sys does not give
-   (below) and so came from llvm-mingw's `libadvapi32.a`: lld merges the two sources by DLL name. All hints are 0.
+   (below) and so came from llvm-mingw's `libadvapi32.a`: lld merges the two sources by DLL name. All hints are 0 (in the plain exe too, whose descriptor is llvm-mingw's
+   `ADVAPI32.dll`).
 4. **Feature gates.** windows-sys gates `RegCreateKeyExA` on `Win32_Security` (its `SECURITY_ATTRIBUTES` argument),
    `lstrcpynA` is in `Win32_Globalization`, `CharLowerA` in `Win32_UI_WindowsAndMessaging`; none is enabled. The Rust
    declares these three by hand (`#[link(name = "advapi32")]` / `"kernel32"` / `"user32"` `extern "system"`); in a
@@ -176,17 +182,115 @@ then the helpers, which only the Rust counts; one `NOT CALLED` line for function
 `node tools/rust-registry-difftest.mjs [--cases N] [--variants V] [--mutate NAME|all]` (through the build lock).
 registry.cpp in check mode, the glue in check mode, the Rust alone (rustc; windows-sys from the cargo build), and a
 host stand-in over a scratch ini (`build/registry-difftest/`). Per ini variant one process (the size is read once):
-ten `[Display]` shapes (numbers, junk, empty, Auto with and without the interface scale and CenterHud, out-of-range
-scales, every Renderer spelling) times four `[Sound]` shapes, and 24 random `[Registry]` keys with values of every
+twelve `[Display]` shapes (numbers, 1, junk, empty, Auto in any case with and without the interface scale and CenterHud,
+out-of-range scales, every Renderer spelling) times four `[Sound]` shapes, and 24 random `[Registry]` keys with values of every
 shape (`dword:` with junk, signs, `0x`, overflow; `sz:` short and up to 2,090 bytes; `hex:` odd, signed, spaced,
 long; unknown prefixes). Random calls of the seven functions: the predefined keys, open fake keys, unused fake
 values, paths with the marker in any case and place and long enough to be cut, names (the config names in any case,
-the ini's keys, unknown, NULL, ""), every buffer shape, every value type and size (no terminator, negative
+the ini's keys, unknown, NULL, ""), every buffer shape (none, short, exactly four bytes, large), every value type and size (no terminator, negative
 precision), the host switched off now and then; the table fills now and then. The real registry is only read: writes
 go to fake keys or to invalid handles. Then the pure pieces against the CRT on random strings.
 
-Results (Observed, 2026-12-15): see "Acceptance results".
+Results (Observed, 2026-12-15, `--cases 3000 --variants 40`, 171 s):
+
+| Row | Calls | Differences |
+|---|---|---|
+| RegOpenKeyExA | 21,758 | 0 |
+| RegCreateKeyExA | 7,301 | 0 |
+| RegQueryValueExA | 45,715 | 0 |
+| RegSetValueExA | 16,601 | 0 |
+| RegDeleteValueA | 7,304 | 0 |
+| RegDeleteKeyA | 4,665 | 0 |
+| RegCloseKey | 23,100 | 0 |
+| atoi, strtoul16, scan_hex2, clamp_scale, cat3 (against the CRT / the C) | 600,000 each | 0 |
+
+What the first runs found (all in the Rust, fixed before the numbers above): the `_snprintf` device left the buffer's
+last byte untouched when the text fitted (the C++ always zeroes it); `sscanf("%2x")` on `0x` (above).
+
+**Mutants** (`--mutate all`: one change per Rust function, 12 variants x 800 cases each; the table is in the tool):
+24 of 24 caught, after three rounds. The first round caught 18: the open mutant (`ERROR_NOT_ENOUGH_MEMORY`) and
+`fake_index` (slot 15) were not caught because the test never filled the handle table (it now does, now and then),
+`read_size` (`GameWidth=1`) because no ini had that width (now one has), and three mutants could not change
+anything (an "other:" value that fails either way, an `atoi` overflow bound no random string reached, a clamp bound
+that gives the same value): replaced. Weakest catches: `read_size` (1 difference: one ini variant has
+`GameWidth=1`), `return_value`'s exact-size test (153, after an exact four-byte buffer shape was added; 1 before).
 
 ## Acceptance results
 
-(filled in below)
+All Observed on 2026-12-15 in the test folder (`SummonerToolchain/rebuilt-test`), through the game lock, with the
+exes built from commit e5c3388's sources (the Rust's game code is the same in 1814e93, which added only test code): plain (`--config experimental --compiler clang --arch x64`), `--rust` and
+`--rust-check`. Script: the pilot's `session.sh` (scratch folder): per ini and exe, the ini written fresh,
+`agent.mjs start`, `info`, `stop`; then the dump, the ini after the run and summonerfix.log copied out.
+
+| Ini | What | plain = --rust | plain = --rust-check |
+|---|---|---|---|
+| A: the test folder's + `[Debug] RegistryDump=2` | registry-dump.txt (514 lines: 474 probe, 40 game) | identical (cmp) | identical |
+| A | summonerfix.ini after the run (the game's own writes: `Version\*`, `InstallPath`; the probe's writes and deletes) | identical | identical |
+| A | the layer's log lines (`reg query`, `reg set`, `registry:`; 278, time stamps cut) | identical | identical |
+| B: A with every key changed | registry-dump.txt (572 lines: 541 probe, 31 game) | identical | identical |
+| B | the ini after the run | identical | identical |
+| B | the log lines (316) | identical | identical |
+
+Ini B changes `[Display] GameWidth=Auto, GameHeight=600, Renderer=Glide, InterfaceScale=80, CenterHud=1`,
+`[Sound] Soundcard`, and `[Registry]` (the three Version values, InstallPath, and five new keys: `sz:`, odd and spaced
+`hex:`, `dword:0x10`, an unknown prefix); `[Debug] Agent=1` and `TestSaves=1` stay. The size came out 1706x960
+(the screen's shape at 80 %) in all three. **With ini B none of the three exes reached the main menu** (state 0,
+frame 0 after 120 s, killed): the same in plain, so not the port's doing; which key stops it is Unknown (Inferred:
+`Renderer=Glide`, the only renderer choice changed). The dump was complete anyway (it is written at the layer's
+first call, before the renderer starts).
+
+What the dump covers: the probe (level 2) reads the six config names in two spellings, unknown names, NULL and "",
+every `[Registry]` key of the ini from the root and from its sub key, each in five buffer shapes (64-byte buffer filled
+with 0xCC and written out whole, a size query, a 4-byte buffer, data without a size, the type alone); sub keys from
+HKCU, HKLM, a fake parent, nested, the marker in another place, a 400-byte path; the handle table filled (two opens
+fail with 8); create with and without a disposition; delete key; one real key (`HKCU\Control Panel\Desktop`, read
+only: the passthrough); and writes of every type (dword, short dword, sz with and without the terminator, expand_sz,
+binary, empty, multi_sz, 1,500 bytes), each read back, deleted and read again, also through a sub key. Then every call
+the game makes (40 with ini A: 9 opens and 13 closes of the game key, 4 creates, 4 sets, 10 queries).
+
+**Check mode in the game** (a second session, ini A with `[Debug] ExperimentalLog=1`; the test folder's
+experimental.log restored after): `rust registry: at exit: 0 differences in 402 compared calls; 2156 Rust calls, 402
+C++ calls`, every public function compared (Open 46, Create 6, Query 275, Set 14, DeleteValue 10, DeleteKey 2,
+Close 49). With ini B the game never reached a frame, so there is no report (the dump of the check exe is identical,
+but it holds the C++ side's results, so it shows only that the check did not disturb the run).
+
+The test folder's ini was restored byte for byte after each session (`cmp`), and the exes, their `.addr` files and
+the dump were removed (none left: `ls | grep -c r5reg` = 0).
+
+## Builds and checks (Observed, 2026-12-15)
+
+- `--config experimental --compiler clang --arch x64`: plain, `--rust`, `--rust-check`: each `unresolved 0; multiply
+  defined 0`, each with its `.addr`.
+- The exes' advapi32 imports: plain `ADVAPI32.dll` (llvm-mingw's import library), `--rust` and `--rust-check`
+  `advapi32.dll` (the Rust archive's members), the same eight functions in each (`GetUserNameA`, the seven `Reg*`);
+  `CharLowerA` under USER32, `lstrcpynA` / `WritePrivateProfileStringA` under KERNEL32.
+- `cargo test --release`: 132 passed (2 of them this module's: the CRT pieces, a fake key opened, queried and closed).
+  This needed `cargo test` stand-ins for the C++ data and the glue's shims (`#[cfg(test)] mod test_env`, as camera.rs
+  does): without them the test exe does not link (the module's `#[no_mangle]` exports keep the references).
+- registry.cpp is not a VC6 unit (MODERN_BUILD only), and vsdk/registry.cpp did not change; see the final report for the
+  sweep and the VC6 build.
+
+## What the lead must run at the merge
+
+- `node tools/rust-registry-difftest.mjs` (and `--mutate all`) through the build lock: 0 differences, 24 of 24.
+- The merged `--rust` / `--rust-check` builds, and one start with `[Debug] RegistryDump=1` per build if wanted:
+  the dump must equal plain's.
+- Cargo.toml (the lead's file): if the hand declarations should become windows-sys calls, add the features
+  `Win32_Security` (RegCreateKeyExA), `Win32_Globalization` (lstrcpynA), `Win32_UI_WindowsAndMessaging` (CharLowerA),
+  then replace the three `#[link]` blocks in registry.rs with `use` lines.
+- docs/tools.md (not this pilot's file): rows for `[Debug] RegistryDump` (1 read only, 2 with writes into
+  `[Registry]`; `registry-dump.txt` beside the exe) and `tools/rust-registry-difftest.mjs`.
+
+## What the later phases should do differently
+
+- **Host units can be ported with a check like the game units**, if the check also compares the calls that change
+  the world: the recorder device here (the Rust in a dry mode names its world calls; the C++'s are `#define`d to
+  recorders) is reusable for any host unit that writes files, the registry or the log.
+- **Use windows-sys freely**: no tooling change. Expect each feature to add import members to the static library;
+  lld merges them with llvm-mingw's import libraries by DLL name.
+- **Write the CRT out with a test against the CRT**, not from memory: the two places the first Rust was wrong were CRT
+  details (`sscanf` widths, `_snprintf`'s last byte).
+- **A host unit's acceptance needs a probe**: the game itself makes 40 registry calls at start, which reach a third of
+  the shapes; the probe in the dump reached the rest in the game, the difftest everything.
+- **Mutants need a look**: three of the first 24 could not change any result, and two were caught only once the test
+  reached a state (a full handle table, `GameWidth=1`) it had not reached.

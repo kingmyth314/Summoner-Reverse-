@@ -55,7 +55,7 @@ const MUTANTS = [
   ["rs_registry_atoi", "while is_space(*p) {", "while *p == b' ' {", "atoi"],
   ["rs_registry_strtoul16", "(v as u32).wrapping_neg()", "v as u32", "strtoul16"],
   ["rs_registry_scan_hex2", "let mut width = 2;", "let mut width = 3;", "scan_hex2"],
-  ["clamp_scale", "if p <= 0 || p > 100 {", "if p <= 0 || p > 99 {", "clamp_scale"],
+  ["clamp_scale", "if p <= 0 || p > 100 {", "if p < 0 || p > 100 {", "clamp_scale"],
   ["cat_into", "if n >= cap - 1 {", "if n >= cap {", "cat3"],
   ["stricmp_eq", "if lower(x) != lower(y) {", "if x != y {", "RegQueryValueExA"],
 ];

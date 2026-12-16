@@ -217,7 +217,7 @@ static void one_case()
         memset(buf, pick(256), sizeof buf);
         DWORD type = rnd(), cb;
         int shape = pick(6);
-        cb = shape == 0 ? 0 : shape == 1 ? (DWORD)pick(8) : shape == 2 ? (DWORD)pick(64) : (DWORD)pick(2400);
+        cb = shape == 0 ? 0 : shape == 1 ? (DWORD)pick(8) : shape == 2 ? (DWORD)pick(64) : shape == 5 ? 4 : (DWORD)pick(2400);
         LONG r = modern_RegQueryValueExA(h, rand_name(nb), NULL, pick(3) ? &type : NULL, pick(5) ? buf : NULL, pick(6) ? &cb : NULL);
         (void)r;
         calls[2]++;
