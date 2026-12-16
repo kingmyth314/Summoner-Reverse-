@@ -1,0 +1,56 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), 2026-12-15, for the Rust round-5 module
+# conversation (src/rust/notes/conversation.md), written by the porter, who cannot run the game: not run when written.
+# Three conversations with the Apothecary, as tools/repro/inventory-shop.txt starts its one: npcgoto (a harness
+# teleport) beside him, talkto (player_talk_to, as a click on him: the walk-up, conversation_frame's approach and
+# the camera's move in), dlg, then the topic click of inventory-shop.txt (300 215, "Buy Potions", which opens his shop
+# through conversation_end_cleanup(true)) and the shop's close button (1077 44), so no conversation is left open
+# (screen 13) when the next talkto comes (AGENTS.md: talkto there crashes even the original). Between the three, the
+# console through [ConsoleKeys]: dcamera 2 (zoom only on important characters), dcamera 0, dcamera 7 (out of range:
+# the usage text), dialogue_make_topic_unavailable with a name no speaker has (set_topic_available's -1) and with one
+# word (the usage text). The camera's move out after each shop close runs conversation_camera_update's blend. 3,000
+# frames = 50 s.
+#ini ConsoleKeys Numpad1=dcamera 2
+#ini ConsoleKeys Numpad2=dcamera 0
+#ini ConsoleKeys Numpad3=dcamera 7
+#ini ConsoleKeys Numpad4=dialogue_make_topic_unavailable Nobody quest
+#ini ConsoleKeys Numpad5=dialogue_make_topic_unavailable Apothecary
+atframe 300
+npcgoto Apothecary
+atframe 420
+talkto Apothecary
+atframe 600
+dlg
+atframe 660
+postkey Numpad1
+atframe 720
+click 300 215
+atframe 900
+click 1077 44
+atframe 1100
+postkey Numpad3
+atframe 1160
+talkto Apothecary
+atframe 1340
+dlg
+atframe 1400
+click 300 215
+atframe 1580
+click 1077 44
+atframe 1700
+postkey Numpad2
+atframe 1760
+postkey Numpad4
+atframe 1820
+postkey Numpad5
+atframe 1900
+talkto Apothecary
+atframe 2080
+dlg
+atframe 2140
+click 300 215
+atframe 2320
+click 1077 44
+atframe 2700
+dlg
+info
+atframe 3000

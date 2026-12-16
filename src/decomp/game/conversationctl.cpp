@@ -42,6 +42,14 @@
 #include "summoner/interface/new_buysell.h"
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/conversation.h"
+// The Rust port, round 5 (src/rust/notes/conversation.md, 2026-12-15): with RUST_CONVERSATION (tools/link-build.mjs
+// --rust / --rust-check, clang x64 only) a window around each ported function renames its definition to the C++
+// reference cpp_<name> (the members become members of the window classes of engine/rust/conversation_rust.h), while
+// the calls in the bodies keep the public names, which modern/rust_conversation.cpp defines. Nothing changes without
+// RUST_CONVERSATION.
+#ifdef RUST_CONVERSATION
+#include "engine/rust/conversation_rust.h"
+#endif
 
 #define PI 3.1415927f
 
@@ -59,8 +67,16 @@ conversation_controller conversation_active;          // 0x25464b0 (tagged livin
 // 0x254672c: pf_find_nearest_navigable_point's result for the walk-up point, written and read only by
 // conversation_frame. Absolute address, right after the controller's 0x27c bytes, so a separate variable
 // (DECISIONS.md C4). It could also be a function-local static of conversation_frame. Name ours.
+#ifdef RUST_CONVERSATION
+bool conversation_dest_found;   // external linkage under RUST_CONVERSATION: the Rust and the difftest share it
+#else
 static bool conversation_dest_found;
+#endif
 
+#ifdef RUST_CONVERSATION
+#define add_talker cpp_add_talker
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4d8880  Confidence: exact. NULL when all 16 slots are in use.
 conversation_slot *conversation_controller::add_talker(Character *c, int kind)
 {
@@ -75,7 +91,15 @@ conversation_slot *conversation_controller::add_talker(Character *c, int kind)
     list_append(&active, s);
     return s;
 }
+#ifdef RUST_CONVERSATION
+#undef add_talker
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define topic_talker cpp_topic_talker
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4d8900  Confidence: exact. Only quoted text is spoken (a talk animation is played).
 conversation_slot *conversation_controller::topic_talker(conversation_topic *topic)
 {
@@ -84,7 +108,15 @@ conversation_slot *conversation_controller::topic_talker(conversation_topic *top
         return NULL;
     return add_talker(cur_character, 0);
 }
+#ifdef RUST_CONVERSATION
+#undef topic_talker
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define line_talker cpp_line_talker
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4d8940  Confidence: exact (D20503: the line text through a local) (switch through the table at 0x4d8a6c). The party lines go to the first
 // living entity of that species.
 conversation_slot *conversation_controller::line_talker(conversation_line *line)
@@ -126,7 +158,15 @@ conversation_slot *conversation_controller::line_talker(conversation_line *line)
     }
     return NULL;
 }
+#ifdef RUST_CONVERSATION
+#undef line_talker
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define update_talk_anims cpp_update_talk_anims
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4d8a90  Confidence: exact (the loops match; `(first + i) % 64` is written in the operand order of
 // each loop's lea). The first talker is retired when its move ended; every talker of a line up to the last
 // visible one starts talking; the talkers before the one of the first visible line are retired when they
@@ -185,6 +225,10 @@ void conversation_controller::update_talk_anims()
             s->move = s->character->play_move(move, 1.0f, 0, 0, 0);
     }
 }
+#ifdef RUST_CONVERSATION
+#undef update_talk_anims
+#undef conversation_controller
+#endif
 
 // 0x4d8ca0  Confidence: exact (prev is cleared before next).
 conversation_slot::conversation_slot()
@@ -201,6 +245,10 @@ conversation_slot::~conversation_slot()
 {
 }
 
+#ifdef RUST_CONVERSATION
+#define reset cpp_reset
+#define conversation_slot conversation_slot_cv_cpp
+#endif
 // 0x4d8cc0  Confidence: exact.
 void conversation_slot::reset()
 {
@@ -209,6 +257,10 @@ void conversation_slot::reset()
     talking = false;
     kind = -1;
 }
+#ifdef RUST_CONVERSATION
+#undef reset
+#undef conversation_slot
+#endif
 
 // 0x4d8ce0  Confidence: exact (members built in order: the two GameTimers, the heads, the slot array
 // through `eh vector constructor iterator`; then the body).
@@ -223,6 +275,10 @@ conversation_controller::conversation_controller()
         list_append(&free_slots, &slots[i]);
 }
 
+#ifdef RUST_CONVERSATION
+#define open_dialogue cpp_open_dialogue
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4d8db0  Confidence: exact (VC6 byte match, match9; was likely: state is stored between the flag load and store).
 void conversation_controller::open_dialogue()
 {
@@ -235,7 +291,15 @@ void conversation_controller::open_dialogue()
     select_topic(conversation_db.select_greeting());
     busy = 0;
 }
+#ifdef RUST_CONVERSATION
+#undef open_dialogue
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define camera_capture cpp_camera_capture
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4d8e10  Confidence: exact (VC6 byte match, m-1020d w10, D16402: matrix43::transform expanded inline on
 // a temporary forward vector, whose constructor stays a call; a named local was folded to constants).
 // The game camera's eye and forward this frame; it is the blend start unless the shot changed sides
@@ -246,6 +310,10 @@ void conversation_controller::camera_capture()
     if (!shot_cut || cam_mode == 3)
         start = game;
 }
+#ifdef RUST_CONVERSATION
+#undef camera_capture
+#undef conversation_controller
+#endif
 
 // 0x4d8f00 dialog_camera_pose__set: COMDAT of the inline dialog_camera_pose::set(vector3, vector3)
 // (levelscripts/conversation.h), six dword stores, ret 0x18. Confidence: exact.
@@ -254,6 +322,10 @@ void conversation_controller::camera_capture()
 // 0x4d8f40 game_camera__get_orient: COMDAT of camera::get_orient(), lea eax, [ecx+0x1b0]. Confidence:
 // exact.
 
+#ifdef RUST_CONVERSATION
+#define camera_compute_shot cpp_camera_compute_shot
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4d8f50  Confidence: unsure (the arithmetic follows the binary; which operators were expanded inline,
 // the operand order of the commutative sums and the shared tails are the compiler's or guesses).
 // Two camera points beside the player, on either side of the line between the two characters; the one
@@ -261,6 +333,9 @@ void conversation_controller::camera_capture()
 // char_info flags 0x1000 / 0x2000 / 0x4000 select wider shots for big creatures.
 // Game bug kept: side.y is never set (the binary writes only +0x54 and +0x5c of the vector), so its
 // normalisation reads stack garbage.
+// D27531 (round 5, conversation, to renumber at merge; 64-bit build only): in the 0x1000 and the default branch the
+// binary rounds the speaker's height times 0.75 to float (fstp at 0x4d90d5 and 0x4d97a6: the call that follows spills
+// it) before adding the player's quarter height and look.y; the 64-bit build kept the product in double.
 void conversation_controller::camera_compute_shot()
 {
     vector3 speaker_centre = speaker->pos + speaker->centre_offset;
@@ -274,13 +349,22 @@ void conversation_controller::camera_compute_shot()
     side.z = -d.x;
     d.y = 0.0f;
     side.x = d.z;
+#ifdef RUST_CONVERSATION
+    // The Rust port (src/rust/notes/conversation.md): side.y is never written by the original (stack garbage, read by
+    // normalize_safe); under RUST_CONVERSATION both sides use 0, so this C++ differs from the plain build's there.
+    side.y = 0.0f;
+#endif
     d.normalize_safe();
     side.normalize_safe();
 
     f = speaker->info->flags;
     if (f & 0x1000) {
         look = player_centre * 0.25f + speaker_centre * 0.75f;
+#ifdef MODERN_BUILD
+        look.y += (float)(speaker->size_height() * 0.75f) + cur_character->size_height() * 0.25f;   // D27531
+#else
         look.y += speaker->size_height() * 0.75f + cur_character->size_height() * 0.25f;
+#endif
         pos_a = player_centre - d + side;
         pos_b = player_centre - d - side;
         pos_a.y = cur_character->size_height() + cur_character->pos.y;
@@ -301,7 +385,11 @@ void conversation_controller::camera_compute_shot()
         pos_b.y = cur_character->size_height() + cur_character->pos.y;
     } else {
         look = player_centre * 0.25f + speaker_centre * 0.75f;
+#ifdef MODERN_BUILD
+        look.y += (float)(speaker->size_height() * 0.75f) + cur_character->size_height() * 0.25f;   // D27531
+#else
         look.y += speaker->size_height() * 0.75f + cur_character->size_height() * 0.25f;
+#endif
         pos_a = side * 0.5f + (player_centre - d);
         pos_b = player_centre - d - 0.5f * side;
         pos_a.y = cur_character->size_height() + cur_character->pos.y;
@@ -348,12 +436,20 @@ void conversation_controller::camera_compute_shot()
     shot.pos = chosen;
     shot.dir = look - chosen;
 }
+#ifdef RUST_CONVERSATION
+#undef camera_compute_shot
+#undef conversation_controller
+#endif
 
 // 0x4d9a80 vector3__len_sq: COMDAT of vector3::len_sq() (vsdk/math/vector.h), x*x + y*y + z*z.
 // Confidence: exact.
 // 0x4d9aa0 dialog_camera_pose__assign: COMDAT of dialog_camera_pose::operator= (conversation.h), six
 // dword copies, returns this. Confidence: exact.
 
+#ifdef RUST_CONVERSATION
+#define camera_blend cpp_camera_blend
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4d9ad0  Confidence: likely (thiscall, `this` not used). out = a * t + b * (1 - t) with t eased
 // (2t^2 below one half, 4t - 2t^2 - 1 above); the direction is interpolated as axis and angle, the axis of
 // b flipped to a's side and the angles kept less than pi apart. Precision as the binary (D9807): 1 - t is one
@@ -394,13 +490,35 @@ void conversation_controller::camera_blend(dialog_camera_pose *out, dialog_camer
             angle_b += 2 * PI;
     }
 
+#ifdef MODERN_BUILD
+    // D27530 (round 5, conversation, to renumber at merge; 64-bit build only): the binary multiplies axis_b by the
+    // unrounded 1 - t (0x4d9c29..0x4d9c4f: fsub, then fst and the three products from the register) and adds z's two
+    // products unrounded (0x4d9c7c); the angle takes the rounded 1 - t (fst at 0x4d9c37, read at 0x4d9ca4). The vector3
+    // operators of the 64-bit build rounded 1 - t (the float parameter) and every product, and the angle's product
+    // used the unrounded 1 - t (double evaluation).
+    double omt = 1.0f - t;
+    vector3 axis;
+    axis.x = (float)(axis_a.x * t) + (float)(axis_b.x * omt);
+    axis.y = (float)(axis_a.y * t) + (float)(axis_b.y * omt);
+    axis.z = axis_a.z * t + axis_b.z * omt;
+    m.set_from_axis_angle(axis, angle_a * t + angle_b * (float)omt);
+#else
     vector3 axis = axis_a * t + axis_b * (1.0f - t);
     vector3 unused0, unused1, unused2;  // D23900: inline budget (see above)
     m.set_from_axis_angle(axis, angle_a * t + angle_b * (1.0f - t));
+#endif
     out->dir = matrix43(m).transform(vector3(0.0f, 0.0f, 1.0f));
     out->pos = t * a->pos + (1.0f - t) * b->pos;
 }
+#ifdef RUST_CONVERSATION
+#undef camera_blend
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define camera_update cpp_camera_update
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4d9d90  Confidence: likely (the `cam_mode == 3` test of the no-zoom branch is reached through two
 // earlier compares in the binary, written as the three tests below; the copies of a pose are
 // member by member here, the pose assignment elsewhere). Returns -1 when the camera is back and the
@@ -465,7 +583,15 @@ int conversation_controller::camera_update()
     camera_view_orient.set_from_forward(out.dir);
     return result;
 }
+#ifdef RUST_CONVERSATION
+#undef camera_update
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define frame cpp_frame
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4da010  Confidence: likely (the switch, the gotos to the shared give-up code and the expanded
 // get_center / len_sq are written to the binary's blocks; the operand order of the sums is a guess).
 // Returns -1 when no conversation runs, the camera's -1 when it ended, else 0.
@@ -514,9 +640,25 @@ int conversation_controller::frame()
         }
         dir = cur_character->pos + cur_character->centre_offset - target;
         dir.normalize_safe();
+#ifdef MODERN_BUILD
+        // D27532 (round 5, conversation, to renumber at merge; 64-bit build only): the binary keeps the radius sum on
+        // the x87 stack (0x4da646 fadd, 0x4da64c fadd 0.2, no store) for the three products, rounds the x and y
+        // products (fstp 0x4da658, 0x4da662) and adds the z product to target.z unrounded (0x4da666 fmul, 0x4da68e
+        // fadd). The 64-bit build rounded the radius (a float local) and every product.
+        {
+            double r = speaker->size_radius() + cur_character->size_radius() + 0.2f;
+            dir.x = dir.x * r;
+            dir.y = dir.y * r;
+            target.x = target.x + dir.x;
+            target.y = target.y + dir.y;
+            target.z = target.z + dir.z * r;
+            radius = (float)r;
+        }
+#else
         radius = speaker->size_radius() + cur_character->size_radius() + 0.2f;
         dir = dir * radius;
         target = target + dir;
+#endif
         dest = target;
         conversation_dest_found = pf_find_nearest_navigable_point(&dest, cur_character->info->size,
                                                                   speaker->layer);
@@ -573,9 +715,18 @@ int conversation_controller::frame()
                 mz = d.y;
                 mx = d.x;
             } else {
+#ifdef MODERN_BUILD
+                // D27533 (round 5, conversation, to renumber at merge; 64-bit build only): the quotient stays on the
+                // x87 stack for both products (0x4da2bd..0x4da2d1, as D26600 says); vector2's float * vector2 of the
+                // 64-bit build rounded it to float (the parameter).
+                double q = reported_frametime / len;
+                mx = d.x * q;
+                mz = d.y * q;
+#else
                 vector2 m = (reported_frametime / len) * d;
                 mx = m.x;
                 mz = m.y;
+#endif
             }
             move.x = mx;
             move.z = mz;
@@ -639,17 +790,31 @@ int conversation_controller::frame()
     busy = 0;
     return 0;
 }
+#ifdef RUST_CONVERSATION
+#undef frame
+#undef conversation_controller
+#endif
 
 // 0x4da830 character_get_center: COMDAT of Character::get_center() (engine/objects/living_entity.h), the
 // position +0x10 plus the centre offset +0x28 into the hidden result. Confidence: exact.
 
+#ifdef RUST_CONVERSATION
+#define character_has_ai_goal_10 cpp_character_has_ai_goal_10
+#endif
 // 0x4da860  Confidence: exact (cdecl; setne). Goal type 10 is the turn-to-face goal of walk_to_point (the
 // type's name is not known).
 bool character_has_ai_goal_10(Character *c)
 {
     return c->ai.goal_find(1, 10, 0, 0, -1, 0, 0, 0x6c) != -1;
 }
+#ifdef RUST_CONVERSATION
+#undef character_has_ai_goal_10
+#endif
 
+#ifdef RUST_CONVERSATION
+#define camera_begin cpp_camera_begin
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4da890  Confidence: exact (m-1021e w18 D23902: the speaker direction as
 // `matrix43(orient).transform((0, 0, 1))` assigned directly, the flags read before the name store, and the
 // two bit-field clears after the three int zeroes).
@@ -691,7 +856,15 @@ int conversation_controller::camera_begin(const char *name, Character *character
     shot_valid = 0;
     return 0;
 }
+#ifdef RUST_CONVERSATION
+#undef camera_begin
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define end_cleanup cpp_end_cleanup
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4daa70  Confidence: exact (the two pose copies are expanded in place; the shop branch closes the
 // dialogue screen itself and returns).
 void conversation_controller::end_cleanup(bool open_shop)
@@ -716,7 +889,15 @@ void conversation_controller::end_cleanup(bool open_shop)
     }
     dialogue_screen_close();
 }
+#ifdef RUST_CONVERSATION
+#undef end_cleanup
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define choose_topic cpp_choose_topic
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4dabb0  Confidence: exact. From dialogue_frame (topic box click).
 void conversation_controller::choose_topic(conversation_topic *topic)
 {
@@ -727,7 +908,15 @@ void conversation_controller::choose_topic(conversation_topic *topic)
         busy = 0;
     }
 }
+#ifdef RUST_CONVERSATION
+#undef choose_topic
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define request_end cpp_request_end
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4dabf0  Confidence: exact (tail jump into conversation_end).
 void conversation_controller::request_end()
 {
@@ -737,19 +926,43 @@ void conversation_controller::request_end()
             end();
     }
 }
+#ifdef RUST_CONVERSATION
+#undef request_end
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define reset_state cpp_reset_state
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4dac10  Confidence: exact.
 void conversation_controller::reset_state()
 {
     state = 0;
 }
+#ifdef RUST_CONVERSATION
+#undef reset_state
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define is_idle cpp_is_idle
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4dac20  Confidence: exact.
 bool conversation_controller::is_idle()
 {
     return state == 0;
 }
+#ifdef RUST_CONVERSATION
+#undef is_idle
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define end cpp_end
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4dac30  Confidence: exact. The lines are over: farewell and shop topics end the conversation, else
 // the remaining topics are offered.
 void conversation_controller::end()
@@ -772,7 +985,15 @@ void conversation_controller::end()
     end_cleanup(false);
 
 }
+#ifdef RUST_CONVERSATION
+#undef end
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define select_topic cpp_select_topic
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4dacb0  Confidence: exact (each flag read as its own bool, the binary's two shift-and-test reads of +4;
 // the clamp is the inline max then min macros through a local, min's setge / dec / and; the scroll search
 // indexes the line array without a pointer, D11306).
@@ -826,7 +1047,15 @@ void conversation_controller::select_topic(conversation_topic *topic)
         }
     }
 }
+#ifdef RUST_CONVERSATION
+#undef select_topic
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define load_for_level cpp_load_for_level
+#define conversation_controller conversation_controller_cv_cpp
+#endif
 // 0x4daef0  Confidence: exact (the slot record's speaker count is read as an int through the void*
 // table). From state_game_enter with (level_filename, level_script_name).
 int conversation_controller::load_for_level(const char *level_name, const char *script_name)
@@ -840,7 +1069,14 @@ int conversation_controller::load_for_level(const char *level_name, const char *
         return conversation_db.load(level_name, script_name);
     return 0;
 }
+#ifdef RUST_CONVERSATION
+#undef load_for_level
+#undef conversation_controller
+#endif
 
+#ifdef RUST_CONVERSATION
+#define conversation_begin cpp_conversation_begin
+#endif
 // 0x4daf50  Confidence: exact. cur_character stops (unless fighting) and loses status 8.
 int conversation_begin(const char *name, Character *speaker)
 {
@@ -854,6 +1090,9 @@ int conversation_begin(const char *name, Character *speaker)
     }
     return conversation_active.camera_begin(name, speaker);
 }
+#ifdef RUST_CONVERSATION
+#undef conversation_begin
+#endif
 
 // ---- console commands ----------------------------------------------------------------------------
 // 0x4dafe0 static_init_ccmd_dialogue_make_topic_available (jmp) /
@@ -863,6 +1102,9 @@ console_command ccmd_dialogue_make_topic_available("dialogue_make_topic_availabl
                                                    "mark a specific dialogue topic as available.",
                                                    cmd_dialogue_make_topic_available);   // 0x2546740
 
+#ifdef RUST_CONVERSATION
+#define cmd_dialogue_make_topic_available cpp_cmd_dialogue_make_topic_available
+#endif
 // 0x4db010  Confidence: exact (_alloca of the argument copy, frame pointer; the two usage prints are one
 // call in the binary).
 void cmd_dialogue_make_topic_available()
@@ -885,6 +1127,9 @@ void cmd_dialogue_make_topic_available()
     if (doing_help_for_comand)
         print_to_console("Usage: dialogue_make_topic_available person topic", 0);
 }
+#ifdef RUST_CONVERSATION
+#undef cmd_dialogue_make_topic_available
+#endif
 
 // 0x4db0d0 static_init_ccmd_dialogue_make_topic_unavailable (jmp) /
 // 0x4db0e0 init_ccmd_dialogue_make_topic_unavailable. Confidence: exact.
@@ -893,6 +1138,9 @@ console_command ccmd_dialogue_make_topic_unavailable("dialogue_make_topic_unavai
                                                      "mark a specific dialogue topic as unavailable.",
                                                      cmd_dialogue_make_topic_unavailable);   // 0x2546730
 
+#ifdef RUST_CONVERSATION
+#define cmd_dialogue_make_topic_unavailable cpp_cmd_dialogue_make_topic_unavailable
+#endif
 // 0x4db100  Confidence: exact (as cmd_dialogue_make_topic_available; the false is the zero of the
 // strtok test, `push eax`).
 void cmd_dialogue_make_topic_unavailable()
@@ -915,11 +1163,17 @@ void cmd_dialogue_make_topic_unavailable()
     if (doing_help_for_comand)
         print_to_console("Usage: dialogue_make_topic_unavailable person topic", 0);
 }
+#ifdef RUST_CONVERSATION
+#undef cmd_dialogue_make_topic_unavailable
+#endif
 
 // 0x4db1c0 static_init_ccmd_dcamera (jmp) /
 // 0x4db1d0 init_ccmd_dcamera. Confidence: exact.
 console_command ccmd_dcamera("dcamera", "Change the dialog camera options.", cmd_dcamera);   // 0x2546750
 
+#ifdef RUST_CONVERSATION
+#define cmd_dcamera cpp_cmd_dcamera
+#endif
 // 0x4db1f0  Confidence: exact (an out-of-range value sets doing_help_for_comand, and the compiler jumps
 // straight to the print).
 void cmd_dcamera()
@@ -934,3 +1188,6 @@ void cmd_dcamera()
     if (doing_help_for_comand)
         print_to_console("Usage: 0 -- always zoom, 1 -- never zoom, 2 -- zoom only on important characters", 0);
 }
+#ifdef RUST_CONVERSATION
+#undef cmd_dcamera
+#endif
