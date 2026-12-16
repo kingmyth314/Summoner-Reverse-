@@ -29,6 +29,9 @@
 #include "vsdk/gr/unnamed_gr_line_0x53e520.h"
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/os/console.h"
+#ifdef RUST_VFX
+#include "engine/rust/vfx_rust.h"   // the reference classes of the windows below
+#endif
 
 void cmd_dump_mesh_frames();
 
@@ -37,6 +40,9 @@ void cmd_dump_mesh_frames();
 console_command ccmd_dump_mesh_frames("dump_mesh_frames", "Toggles Dump_mesh_frames", cmd_dump_mesh_frames);   // 0x2f91a60
 bool Dump_mesh_frames;                // 0x2f91a6c (nothing reads it)
 
+#ifdef RUST_VFX
+#define cmd_dump_mesh_frames cpp_cmd_dump_mesh_frames
+#endif
 // 0x562a60  Confidence: exact (the console's bool command macro).
 void cmd_dump_mesh_frames()
 {
@@ -59,7 +65,14 @@ void cmd_dump_mesh_frames()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_VFX
+#undef cmd_dump_mesh_frames
+#endif
 
+#ifdef RUST_VFX
+#define init cpp_init
+#define fx_rec98 fx_rec98_vfx_cpp
+#endif
 // 0x562b20  Confidence: exact (VC6 byte match, cl 8966; was likely: the three flag bits are one AND / OR in the
 // code). Hidden until the first update_frame; not bound, not placed.
 void fx_rec98::init(vfx_node_desc *desc)
@@ -73,12 +86,28 @@ void fx_rec98::init(vfx_node_desc *desc)
     m2c.make_identity();
     glow = 0;
 }
+#ifdef RUST_VFX
+#undef init
+#undef fx_rec98
+#endif
 
+#ifdef RUST_VFX
+#define stub_ret10 cpp_stub_ret10
+#define fx_rec98 fx_rec98_vfx_cpp
+#endif
 // 0x562b90  Confidence: exact (VC6 byte match, match23; was unsure; an empty function with four stack arguments, ret 0x10; no caller).
 void fx_rec98::stub_ret10(int a, int b, int c, int d)
 {
 }
+#ifdef RUST_VFX
+#undef stub_ret10
+#undef fx_rec98
+#endif
 
+#ifdef RUST_VFX
+#define render cpp_render
+#define fx_rec98 fx_rec98_vfx_cpp
+#endif
 // 0x562ba0  Confidence: exact. The frame is computed once per instance and frame (vfx_last_mesh_instance);
 // pos / orient replace the local transform when given. The glow bitmap is drawn at the mesh's origin.
 void fx_rec98::render(vfx_node_desc *desc, float t, const vector3 *pos, const matrix *orient)
@@ -107,7 +136,15 @@ void fx_rec98::render(vfx_node_desc *desc, float t, const vector3 *pos, const ma
         gr_bitmap_3d(&p, 0.0f, desc->glow_radius, gr_mode_particle_additive);
     }
 }
+#ifdef RUST_VFX
+#undef render
+#undef fx_rec98
+#endif
 
+#ifdef RUST_VFX
+#define render_billboards cpp_render_billboards
+#define fx_rec98 fx_rec98_vfx_cpp
+#endif
 // 0x562ca0  Confidence: exact (VC6 byte match, cl 8966; was likely: the order of the two pass blocks). The face
 // material is the mesh's first
 // material. A sprite is drawn as an oriented bitmap of width x height, a line as a quad of that width
@@ -153,7 +190,15 @@ void fx_rec98::render_billboards(vfx_node_desc *desc, float t)
         }
     }
 }
+#ifdef RUST_VFX
+#undef render_billboards
+#undef fx_rec98
+#endif
 
+#ifdef RUST_VFX
+#define render_mesh cpp_render_mesh
+#define fx_rec98 fx_rec98_vfx_cpp
+#endif
 // 0x562f60  Confidence: unsure (the frame layout of this long function: which locals share slots and
 // the order of the per-face blocks; the calls, their arguments and the control flow follow the code).
 // sum.symbols vfx_mesh_render. Pass 1 lights each shared vertex once (the mean of its faces' normals,
@@ -349,7 +394,15 @@ void fx_rec98::render_mesh(vfx_node_desc *desc, float t)
     lights_pop_selection();
     gr_stop_instance();
 }
+#ifdef RUST_VFX
+#undef render_mesh
+#undef fx_rec98
+#endif
 
+#ifdef RUST_VFX
+#define update_frame cpp_update_frame
+#define fx_rec98 fx_rec98_vfx_cpp
+#endif
 // 0x563a40  Confidence: likely (the frame layout and the source shape of the three branches; the calls
 // and their order follow the code). t is in 1/15 s. Outside the mesh's frames (before start_time or past
 // num_frames) it is hidden. Animated meshes take the anim record (billboards), the morph targets or the
@@ -561,7 +614,14 @@ void fx_rec98::update_frame(vfx_node_desc *desc, float t)
         }
     }
 }
+#ifdef RUST_VFX
+#undef update_frame
+#undef fx_rec98
+#endif
 
+#ifdef RUST_VFX
+#define vfx_node_desc vfx_node_desc_vfx_cpp
+#endif
 // 0x5645b0  Confidence: exact. The header (name, parent against header_base; base), the record
 // pointers, the glow bitmap name; then the records. glow_bm is set to -1 and later to 0 (load_bitmap
 // sets it when the mesh has a glow).
@@ -604,7 +664,14 @@ void vfx_node_desc::relocate(char *header_base, char *base)
         xform->relocate(base);
     glow_bm = 0;
 }
+#ifdef RUST_VFX
+#undef vfx_node_desc
+#endif
 
+#ifdef RUST_VFX
+#define load_bitmap cpp_load_bitmap
+#define vfx_node_desc vfx_node_desc_vfx_cpp
+#endif
 // 0x564720  Confidence: exact. A handle of 0 is taken as a failure and loaded again (without the flags).
 void vfx_node_desc::load_bitmap(int flags)
 {
@@ -614,6 +681,10 @@ void vfx_node_desc::load_bitmap(int flags)
             glow_bm = bm_load(glow_name, -1, -1);
     }
 }
+#ifdef RUST_VFX
+#undef load_bitmap
+#undef vfx_node_desc
+#endif
 
 // COMDATs (inline members of vsdk/geom/vfx.h and vsdk/geom/effect_mem.h), one per line, exact unless noted:
 // 0x564770 vfx_mesh_xform::relocate
