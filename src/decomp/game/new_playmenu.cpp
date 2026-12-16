@@ -51,6 +51,9 @@ int playmenu_pressed_button;                                 // 0x5c3b7c
 ui_button_state playmenu_buttons[PLAYMENU_NUM_BUTTONS];      // 0x5c3b80
 unsigned int playmenu_flags;                                 // 0x5c3c58  bit 0: playmenu_init paused the game
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_load_bitmaps cpp_playmenu_load_bitmaps
+#endif
 // 0x421590  Confidence: exact.
 void playmenu_load_bitmaps()
 {
@@ -93,7 +96,13 @@ void playmenu_load_bitmaps()
             b->flags |= 1;
     }
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_load_bitmaps
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_init cpp_playmenu_init
+#endif
 // 0x4216f0  Confidence: exact (VC6 byte match, match24; was likely). Both branches of the multiplayer test store playmenu_mouse_mode first;
 // written once after the if/else here (the stores may also have been inside each branch). The order of
 // the three button stores (3, 4, 2 in the binary) is scheduling.
@@ -122,14 +131,26 @@ void playmenu_init()
     }
     playmenu_mouse_mode = 0;
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_init
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_leave cpp_playmenu_leave
+#endif
 // 0x4217b0  Confidence: exact (tail call).
 void playmenu_leave()
 {
     if (playmenu_flags & 1)
         game_unpause();
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_leave
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_frame cpp_playmenu_frame
+#endif
 // 0x4217c0  Confidence: exact (VC6 8966 byte match: two early returns, D12300). Key 1 (Esc) is handled in playmenu_handle_click.
 int playmenu_frame(int key)
 {
@@ -152,7 +173,13 @@ int playmenu_frame(int key)
     }
     return key;
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_frame
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_handle_click cpp_playmenu_handle_click
+#endif
 // 0x421820  Confidence: exact.
 int playmenu_handle_click(int key)
 {
@@ -185,7 +212,13 @@ int playmenu_handle_click(int key)
     }
     return key;
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_handle_click
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_update_buttons cpp_playmenu_update_buttons
+#endif
 // 0x421900  Confidence: exact. Entries with table flag 4 (the close hot spot) test and light the next
 // entry's state instead of their own.
 void playmenu_update_buttons()
@@ -209,7 +242,13 @@ void playmenu_update_buttons()
     }
     playmenu_mouse_mode = 0;
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_update_buttons
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_button_action cpp_playmenu_button_action
+#endif
 // 0x4219c0  Confidence: exact (jump table 0x421a7c for buttons 2..7).
 void playmenu_button_action(int button)
 {
@@ -240,7 +279,13 @@ void playmenu_button_action(int button)
         break;
     }
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_button_action
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_confirm_new_game cpp_playmenu_confirm_new_game
+#endif
 // 0x421aa0  Confidence: exact.
 void playmenu_confirm_new_game()
 {
@@ -251,7 +296,13 @@ void playmenu_confirm_new_game()
                         localize_strings[682],   // "Are you sure?"
                         -1, -1, 2, buttons, mainmenu_confirm_new_game_cb, 0);
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_confirm_new_game
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define mainmenu_confirm_new_game_cb cpp_mainmenu_confirm_new_game_cb
+#endif
 // 0x421ae0  Confidence: exact.
 void mainmenu_confirm_new_game_cb(int button)
 {
@@ -260,7 +311,13 @@ void mainmenu_confirm_new_game_cb(int button)
         game_flags |= 0x8000;
     }
 }
+#ifdef RUST_UI_SCREENS
+#undef mainmenu_confirm_new_game_cb
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_open_save cpp_playmenu_open_save
+#endif
 // 0x421b00  Confidence: exact (VC6 8966 byte match: each case's locals in its own block, so they share the
 // frame from offset 0; save is bool[4] as in open_saveload_screen, D7200 / D12300). Jump table 0x421c68 for
 // 0..3. The button array store sits before level_format_display_name in case 2, so it is written first in
@@ -317,7 +374,13 @@ void playmenu_open_save()
     }
     }
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_open_save
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define open_saveload_screen cpp_open_saveload_screen
+#endif
 // 0x421c80  Confidence: exact (VC6 byte match, match14; was exact). The screen argument is a pointer to a "save" byte (0 = load).
 void open_saveload_screen()
 {
@@ -325,7 +388,13 @@ void open_saveload_screen()
     save[0] = false;
     interface_set_screen(8, save);
 }
+#ifdef RUST_UI_SCREENS
+#undef open_saveload_screen
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_confirm_quit cpp_playmenu_confirm_quit
+#endif
 // 0x421ca0  Confidence: exact.
 void playmenu_confirm_quit()
 {
@@ -336,14 +405,26 @@ void playmenu_confirm_quit()
                         localize_strings[682],   // "Are you sure?"
                         -1, -1, 2, buttons, mainmenu_confirm_quit_cb, 0);
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_confirm_quit
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define mainmenu_confirm_quit_cb cpp_mainmenu_confirm_quit_cb
+#endif
 // 0x421ce0  Confidence: exact (tail call).
 void mainmenu_confirm_quit_cb(int button)
 {
     if (button == 0)
         game_abandon_to_menu();
 }
+#ifdef RUST_UI_SCREENS
+#undef mainmenu_confirm_quit_cb
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_draw cpp_playmenu_draw
+#endif
 // 0x421cf0  Confidence: exact (VC6 byte match, match14; was exact).
 void playmenu_draw()
 {
@@ -356,14 +437,26 @@ void playmenu_draw()
             ui_bitmap_scaled(b->bitmap, b->x, b->y, gr_bitmap_wrap_mode);
     }
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_draw
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define playmenu_mouse_in_panel cpp_playmenu_mouse_in_panel
+#endif
 // 0x421d40  Confidence: exact.
 bool playmenu_mouse_in_panel(int x, int y)
 {
     return point_in_rect(x, y, playmenu_buttons[0].x, playmenu_buttons[0].y,
                          playmenu_buttons[0].w, playmenu_buttons[0].h);
 }
+#ifdef RUST_UI_SCREENS
+#undef playmenu_mouse_in_panel
+#endif
 
+#ifdef RUST_UI_SCREENS
+#define game_abandon_to_menu cpp_game_abandon_to_menu
+#endif
 // 0x421d70  Confidence: exact (VC6 byte match, match24; was likely) (untagged in sum.symbols; placed here because it sits right after
 // playmenu_mouse_in_panel and its only caller is mainmenu_confirm_quit_cb). A dead party leader pays the
 // XP penalty; in multiplayer the local player leaves (reason 2 when hosting), else back to state 1.
@@ -381,3 +474,6 @@ void game_abandon_to_menu()
         gameseq_set_state(1);
     }
 }
+#ifdef RUST_UI_SCREENS
+#undef game_abandon_to_menu
+#endif

@@ -1,5 +1,6 @@
 // Compare two screen traces ([Debug] ScreenTrace=1, src/decomp/modern/screen_trace.cpp; round 5 pilot mainmenu,
-// 2026-12-15, src/rust/notes/mainmenu.md) frame by frame, and name the interface field that differs first.
+// 2026-12-15, src/rust/notes/mainmenu.md; round 6 ui_screens, 2026-12-16, src/rust/notes/ui_screens.md) frame by
+// frame, and name the interface field that differs first.
 //
 //   node tools/screen-trace-diff.mjs A.txt B.txt [--all]
 //
@@ -8,7 +9,10 @@
 // frame whose line differs (or that only one trace has), the state of each side is its last D lines at or before that
 // frame in the same epoch (the trace writes them whenever the hash changes); the D fields that differ are printed by
 // name. --all: list every differing frame's S lines (at most 50), not only the first. Exit code: 0 identical, 1 differs,
-// 2 usage or a missing file.
+// 2 usage, a missing file, or two traces of different formats ("# screentrace N", 2 since 2026-12-16).
+// Since 2026-12-16 (round 6): a trace without S lines is an error, not "identical"; a frame or epoch that only one trace
+// has counts as a difference (so a run that ended early differs); the records of every screen (B9, B14 ...) are keyed
+// by screen and index.
 import { readFileSync, existsSync } from "node:fs";
 
 const args = process.argv.slice(2);
@@ -22,8 +26,10 @@ if (files.length !== 2 || !files.every(existsSync)) {
 function load(file) {
   const epochs = new Map();
   let ep = null;
+  epochs.format = null;
   for (const line of readFileSync(file, "latin1").split(/\r?\n/)) {
-    if (line.startsWith("E ")) {
+    if (line.startsWith("# screentrace ")) epochs.format = line.slice(14).trim();
+    else if (line.startsWith("E ")) {
       ep = { s: new Map(), d: new Map(), frames: [] };
       epochs.set(Number(line.slice(2)), ep);
     } else if (ep && line.startsWith("S ")) {
@@ -50,7 +56,7 @@ function keyed(lines) {
   const m = new Map();
   for (const l of lines) {
     const t = l.split(" ").slice(2);
-    const key = t[0] === "B14" || t[0] === "W" ? `${t[0]} ${t[1]}` : t[0];
+    const key = /^B\d+$/.test(t[0]) || t[0] === "W" ? `${t[0]} ${t[1]}` : t[0];
     m.set(key, t.slice(key.split(" ").length));
   }
   return m;
@@ -70,6 +76,15 @@ function fieldDiffs(a, b) {
 }
 
 const A = load(files[0]), B = load(files[1]);
+if (A.format !== B.format) {
+  console.error(`different trace formats: ${A.format ?? "none"} / ${B.format ?? "none"} (rebuild both exes from one source)`);
+  process.exit(2);
+}
+const nS = (E) => [...E.values()].reduce((n, ep) => n + ep.frames.length, 0);
+if (!nS(A) || !nS(B)) {
+  console.error(`no S lines in ${!nS(A) ? files[0] : files[1]} (ScreenTrace off, no save loaded, or the run ended before the first epoch)`);
+  process.exit(2);
+}
 let frames = 0, first = null, hDiff = 0, dDiff = 0;
 const field = (s, k) => { const w = (s || "").split(" "); const i = w.indexOf(k); return i >= 0 ? w[i + 1] : undefined; };
 const diffs = [];
