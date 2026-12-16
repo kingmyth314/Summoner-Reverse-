@@ -41,6 +41,15 @@
 #define pathvis_list_insert_after(pos, elem)  do { (pos)->next->prev = (elem); (elem)->next = (pos)->next; \
                                                    (elem)->prev = (pos); (pos)->next = (elem); } while (0)
 
+#ifdef MODERN_BUILD
+// D27531 (64-bit build only): float_lerp_range's expression (unnamed_pfgeom_0x4a4ee0.cpp, 0x4a4f00) without the
+// return's rounding to float, as the binary's caller gets it on the x87 stack. Name ours, not original code.
+static inline double pathvis_lerp_range_wide(float x, float x0, float y0, float x1, float y1)
+{
+    return ((double)y1 - y0) / ((double)x1 - x0) * ((double)x - x0) + y0;
+}
+#endif
+
 // ---- .bss (address order) -----------------------------------------------------------------------------
 pathvis_edge pathvis_edge_lists[PF_MAX_LAYERS];         // 0x247e968
 int pathvis_edge_cycles;                                // 0x247ec88
@@ -71,7 +80,15 @@ pf_vis_node *sort_points_clockwise(const vector2 *pt)
     profile_label label("sort_points_clockwise");
     pf_vis_node quad0, quad1, quad2, quad3;
     pf_vis_node *n, *prev, *p, *tail;
+#ifdef MODERN_BUILD
+    // D27530 (round 5, visibility_states, to renumber at merge; 64-bit build only): the binary stores dx and dy
+    // (fstp at 0x4b78c3 / 0x4b78cd) but keeps the other point's differences on the x87 stack for the distance
+    // test (0x4b79b7..0x4b79dd); the 64-bit build rounded them to float first.
+    float dx, dy;
+    double pdx, pdy;
+#else
     float dx, dy, pdx, pdy;
+#endif
     int layer, i;
 
     pathvis_sort_cycles = read_tsc();
@@ -203,8 +220,18 @@ void make_initial_edge_tree(const vector2 *pt)
                 } else if (!a_left)
                     goto next;
                 if (e->a->x != e->b->x) {
+#ifdef MODERN_BUILD
+                    // D27531 (round 5, visibility_states, to renumber at merge; 64-bit build only): float_lerp_range
+                    // returns its x87 result unrounded (0x4a4f20: no fstp before the ret) and the binary subtracts
+                    // pt->y from it, stores the float (fst at 0x4b7c33) and tests the unrounded value (fcomp at
+                    // 0x4b7c37). The 64-bit float_lerp_range rounds its return, and the test read the stored float.
+                    double dw = pathvis_lerp_range_wide(pt->x, e->a->x, e->a->y, e->b->x, e->b->y) - pt->y;
+                    d = (float)dw;
+                    if (dw < 0.0) {
+#else
                     d = float_lerp_range(pt->x, e->a->x, e->a->y, e->b->x, e->b->y) - pt->y;
                     if (d < 0.0f) {
+#endif
                         n = pathvis_add_edge_node();
                         if (e->a->x > e->b->x) {
                             n->a = e->a;
@@ -554,8 +581,17 @@ bool pathvis_bsp_contains(const vector2 *pt, pf_bsp *node)
         switch (node->type) {
         case 2: {
             pf_edge *split = (pf_edge *)node->data;
+#ifdef MODERN_BUILD
+            // D27532 (round 5, visibility_states, to renumber at merge; 64-bit build only): the binary keeps the
+            // normal and the side value on the x87 stack (0x4b870e..0x4b872a, then fcom against the float
+            // constants); the 64-bit build rounded the normal (the vector2 constructor's float parameters) and the
+            // side to float. Case 1 likewise compares the unrounded difference (0x4b8763..0x4b8774).
+            double nx = split->b->y - split->a->y, ny = split->a->x - split->b->x;
+            double side = (pt->y - split->a->y) * ny + (pt->x - split->a->x) * nx;
+#else
             vector2 n(split->b->y - split->a->y, split->a->x - split->b->x);
             float side = (pt->y - split->a->y) * n.y + (pt->x - split->a->x) * n.x;
+#endif
             if (side > -PATHVIS_EPSILON && side < PATHVIS_EPSILON) {
                 goto both;
             } else if (side <= 0.0f) {
@@ -567,7 +603,11 @@ bool pathvis_bsp_contains(const vector2 *pt, pf_bsp *node)
         }
         case 1: {
             vector2 *p = (vector2 *)node->data;
+#ifdef MODERN_BUILD
+            double d = pt->x - p->x;    // D27532
+#else
             float d = pt->x - p->x;
+#endif
             if (d > -PATHVIS_EPSILON && d < PATHVIS_EPSILON) {
                 goto both;
             } else if (pt->x < p->x) {
