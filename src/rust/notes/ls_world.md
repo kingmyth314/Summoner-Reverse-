@@ -192,8 +192,12 @@ The world map's timer is a `GameTimer` object of the unit (not saved), set throu
 | `cargo test --release` (src/rust/pathfinding) | 157 passed (3 new: the C string helpers) |
 | `node tools/rust-ls_world-difftest.mjs --cases 100000 --seed 1/2/3` | **0 differences** in 100,000 cases each (408,599 / 406,203 / 408,321 logged world calls). About 9,900 cases per seed called a compared entry through the check wrapper. Comparisons in the wrapper, nested ones included: 28,355 / 28,770 / 28,784, **0 differences** |
 | `--mutate all` (51 mutants, 20,000 cases each) | **51 of 51 caught**. The weakest rows: fn1_frame 4 differences in 358 cases, the location setups 11-20 in about 350 (a stage threshold moved by one) |
+| the check wrapper against the nine compared functions' mutants (the mutant exes, 20,000 cases, seed 1) | the wrapper reports differences for every one: roll 234 of 592 compared calls, early 43 / 216, stage 4 36 / 233, stage 9 85 / 273, hills 220 / 1,072, forest 340 / 1,050, grass 404 / 1,053, desert 256 / 566, orenian 278 / 572 |
 | `--rust` link build | unresolved 0; multiply defined 0 (07:11) |
-| `--rust-check`, plain x64, `--config fixed` (VC6), strict sweep of the seven units | see the end of this section |
+| `--rust-check` link build | unresolved 0; multiply defined 0 (07:33) |
+| plain x64 and `--config fixed` (VC6) link builds | unresolved 0; multiply defined 0 each (finished 08:00) |
+| `VC6_STRICT=1 vc6-sweep --only` the seven units | 51 match, **0 lost** |
+| clang warnings in the glue and the seven units (`--rust`, `--rust-check` warnings.txt) | none |
 
 **The trace test** (`src/rust/pathfinding/src/ls_world/tracetest.cpp`):
 - **Mocks:** every game function the units and the glue call is a mock that logs the call with its arguments (floats
@@ -213,9 +217,15 @@ The world map's timer is a `GameTimer` object of the unit (not saved), set throu
 - **Limit:** it tests the port against the C++ on an invented world, not the game (Inferred: a world the mocks cannot
   make, such as a flag that stays set once set within one call, is not covered).
 
-**Builds still running at the time of writing:** `--rust-check`, plain x64, `--config fixed` and the strict sweep of
-the seven units, queued behind other agents in the build lock. Their results are in the commit that adds this line's
-update.
+**Scenario results (the game agent, 2026-12-16 07:59-08:00, Observed in its `.result` files; plain twice and the
+coverage build):**
+- `ls_world-khosanistrng-act4`: ran, two plain runs identical over 3,600 frames (11 script event lines). It reached
+  `ls_khosanistrng_frame` and `lsf_khosani_strng_talked_to_portal` (init runs on the load, in the baseline too).
+- `ls_world-worldmap-early`: ran, two plain runs identical over 4,800 frames. It reached 13 of the world map's 23:
+  init, the eight setups, frame, roll_encounter, cmd_iw, cmd_random_encounters. **No encounter fired** under the fixed
+  seed (no picker, no search reached): the roll never passed (leader not moving at the timer, or frand > 0.5;
+  Unknown which). A longer walk or another seed would be needed for the pickers.
+- The stage 4 / 9 / 15 scenarios had no result yet when this was written.
 
 ## Coverage classes (rust-port.md step 5)
 
