@@ -147,7 +147,7 @@ plain-vs-`--rust` runs (not available to the porter when this was written: see "
 | 35 | effect_is_cutscene_base | 0x51dec0 | c | | (b) |
 | 36 | effects_release_cutscene_memory | 0x51def0 | c/t | the cascade | (b) |
 
-Totals: 37 ported: 13 always compared, 17 compared per call, 7 trace-only. Left in C++ (2 functions):
+Totals: 37 ported: 15 always compared, 16 compared per call, 6 trace-only. Left in C++ (2 functions):
 `effect_base_read` (0x51c8b0) and `effects_load_bases` (0x51cf60), each with a `File` local whose destructor runs on
 every exit (an EH frame in the original). Not ported either: the static initialisers 0x51bb70-0x51bd70 (no source
 text: the definitions' constructors) and the COMDATs 0x51df10-0x51e06a (header inlines: the record constructors, the
@@ -210,12 +210,15 @@ Results (Observed, 2026-12-15): see "Results" below.
 
 ## Coverage
 
-The round's `reach.md` was not written when the porter finished (the game agent's survey runs alongside). Every
-function above is class (b). The lead's step: take the functions that `R5\reach.md` shows called in the scenarios,
-run those scenarios plain against `--rust`, and move them to class (a). Expected from the callers (Inferred): every
-function but `vfx_all_resident`, `effects_stub_ret1` and `effect_base_set_info` (no caller in the source; the last two
-in `effect_mem-console.txt`) and `cmd_show_effect_mem` (console only, in the same scenario) is reached at start,
-level changes or effect creation.
+Every ported function is class (b) (the difftest calls it; its mutant is caught: Results). For class (a), the game
+agent's **preliminary** `reach.md` (2026-12-15 22:15, 40 of the 86 scenarios, C++ build; Observed) shows 29 of the 37
+ported functions called (`effect_get_base` 11,104,811 times; the loaders at every level load): candidates for class (a)
+once the lead runs those scenarios plain against `--rust` (it is not class (a) before that run). Never called there:
+`cmd_show_effect_mem`, `effects_show_memory_usage`, `effects_stub_ret1`, `effect_base_set_info` (all four in
+`effect_mem-console.txt`, queued), `effects_alloc_stream_slot` and `effects_preload_slot_ptr` (the big stream slots:
+a streamed base between 250,048 and 500,032 bytes, or a stream slot not free), `vfx_all_resident` and
+`vfx_preload_by_name` (no caller in the source). The last four stay class (b) unless a later scenario reaches them.
+None is class (c).
 
 ## What the lead must run
 
@@ -229,3 +232,26 @@ level changes or effect creation.
 5. The vfx.h constant (above): a decision and a D number.
 
 ## Results
+
+All Observed, 2026-12-15 (the porter's worktree):
+
+| Check | Result |
+|---|---|
+| `cargo test --release` (src/rust/pathfinding) | 130 passed (effect_mem.rs is `#![cfg(not(test))]`: its externs need the game and the glue) |
+| Difftest, 100,000 cases (seed 1) | **0 differences** (53.9 s); every function called (effect_get_base 3,530, vfx_instance_create 14,466, the others 1,800-2,100 each); events: parse 33 names 25, parse long token 501. Seeds 2-9 at 20,000 cases: 0 differences |
+| Mutants (`--mutate all`, 20,000 cases each) | 37 of 37 caught (35 in the full run; the two weak ones, effects_release_range and vfx_all_resident, replaced by stronger one-line changes and run alone: see below) |
+| `--rust` link build | unresolved 0; multiply defined 0; `.addr` written (8,830 symbols) |
+| `--rust-check` link build | unresolved 0; multiply defined 0; `.addr` written (8,828 symbols) |
+| Strict sweep `--only vsdk/effect_mem` (`VC6_STRICT=1`) | 35 match, 4 differ (the four above), **0 lost** |
+| Plain x64 and `--config fixed` (VC6) | see the final report |
+
+**What the difftest found in the Rust** (fixed before the results above): (1) `effect_get_base` read the node before
+the range tests (the C++ source's order; the 64-bit build reads after: see the pre-port check); (2) **PTR32
+arithmetic**: in the 64-bit build a PTR32 pointer plus an int (and an index into a PTR32 array) is computed in 32 bits
+and then zero-extended (Observed in clang's output: `addl`, `imull`), while a difference of two PTR32 pointers is
+64-bit. The Rust first added in 64 bits (`effects_mempool.destination` in `effect_base_alloc_stream_buffer` differed
+in its high half when `size + table_size` was negative); it now wraps in 32 bits there, in `effect_base_finish_stream`'s
+relocation end and in `vfx_instance_create`'s emitter index. No other module is known to have this trap; any module
+that adds to a PTR32 field has it (Inferred).
+
+Times: end 22:50 (see the final report).
