@@ -29,7 +29,7 @@ layouts), the five units (rename windows and one data table each), `tools/rust-m
 | the limiter's compiled compare found and matched | 20:58 |
 | difftest 0 differences, 55/55 mutants | 21:23 |
 | "check mode passed" written (150,000 cases, 0 differences; --rust / --rust-check built) | 21:28 |
-| end | 21:32 |
+| end | 21:40 |
 
 ## The allocator question (measured first, 2026-12-16)
 
@@ -86,7 +86,7 @@ experimental build, so the x64 code of the units was read (clang with link-build
   `target <= t`** (clang folds the subtraction because its overflow is undefined), and `remain > 1500` to an unsigned
   compare of the wrapped difference (`cmpl $0x5dd; jb`); `frametime_wait_us` is inlined with its argument
   zero-extended. They differ from the source's reading when `target` and the clock are more than 2^31 µs apart, and
-  **that is reachable** (correction, 2026-12-16 21:55, after a review): `timer_get(1000000)` passes `INT_MAX` after
+  **that is reachable** (correction, 2026-12-16 21:37, after a review): `timer_get(1000000)` passes `INT_MAX` after
   35.8 minutes of timer time (and every 71.6 minutes). With `now = 0x7FFFFD00`, `previous_done_time = now - 2000`
   and the minimum 1/120 s, `target = now + 8333 - 2000` wraps negative, the compiled `target <= t` ends the loop at
   once although the wrapped difference says about 6 ms are left; the next frames (an overflowing frame, then the
@@ -210,7 +210,7 @@ commands reach `key_mark`, which reads the clock). The recorders also record onl
 All Observed on 2026-12-16 in this worktree.
 - `cargo test --release` (src/rust/pathfinding): 171 passed (the module's three: the timers' wrap, FrameDone over a
   scripted clock with the limiter, DebugError's cut text).
-- **The check mode, out of the game** (`tools/rust-mem_time-difftest.mjs`, final run 21:27): the five units and the
+- **The check mode, out of the game** (`tools/rust-mem_time-difftest.mjs`, final run 21:26): the five units and the
   glue compiled with `RUST_MEM_TIME_CHECK` and the player build's flags, the Rust compiled alone; 5 runs x 30,000
   random calls of every public name over random states, and 60 `DebugError` runs (one process each, ending in
   exit(1) after the comparison): **0 differences**. Compared calls per function in that run: FrameDone 28,056,
@@ -219,7 +219,7 @@ All Observed on 2026-12-16 in this worktree.
 - **Mutants** (`--mutate all`): **55 of 55 caught** by the check's own report (one or more per ported function;
   FrameDone has 15: each branch, the float forms of the frame and the history sum, the limiter's two compares, the
   clamps, the history reset and wrap, the fps forms, the carry, the divisor). Run at 21:23 on the generator before its
-  last two hang fixes and again on the final code at 21:50: 55 of 55 again.
+  last two hang fixes and again on the final code at 21:30: 55 of 55 again.
 - What the difftest found:
   1. the limiter's compiled compares (above, "Pre-port check"): the first Rust looped forever on a state where
      `now - previous_done_time` overflows;
@@ -231,7 +231,7 @@ All Observed on 2026-12-16 in this worktree.
      box text); the generator keeps the text within the buffer, and the Rust's cut is pinned by a cargo test.
 - Builds (through the lock): `--config experimental --compiler clang --arch x64 --rust` and `--rust-check`:
   `unresolved 0; multiply defined 0`, each with its `.addr`; plain x64 (experimental clang) and `--config fixed` (VC6):
-  `unresolved 0; multiply defined 0` (21:30-21:48).
+  `unresolved 0; multiply defined 0` (all four between 21:24 and 21:31).
 - Strict sweep of the five units (`VC6_STRICT=1 ... --only "vsdk/(timer|timestamp|frametime|debug|unnamed_debug_stubs_0x531c10)\.cpp"`,
   after the windows, 19:57): 50 match, **0 lost**. (One full sweep ran outside the lock by mistake at 19:56: a
   `--help` that the tool does not know; it only read.)
