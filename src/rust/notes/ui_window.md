@@ -189,6 +189,7 @@ find_nearest_* and hit_test, ui_widgets' get_size, input_os' mouse) run their ow
 | `node tools/rust-ui_window-difftest.mjs` (38,000 cases) | **0 differences** (07:18) |
 | `node tools/rust-ui_window-difftest.mjs` (380,000 cases, 10,000 per function) | **0 differences** (6.0 s) |
 | `--mutate all` (38,000 cases each) | 36 of 38 first; `is_disabled` (the world had no group below the current one: fixed) and `pickup_page_up` (`(pos <= 0) - 1` -> `(pos < 0) - 1` is equivalent: at 0 both clear; replaced by `> 0` -> `> 1`); both re-run with 380,000 cases: caught (1,550 and 749 differences). **38 of 38 caught** |
+| Final sources (f25ede98 and later): difftest 380,000 cases; `--mutate draw`, `--mutate process` | **0 differences**; caught (608 and 1,607 differences) |
 | `--rust` link (x64 experimental clang) | 259 units, unresolved 0, multiply defined 0, `.addr` written |
 | `--rust-check` link | 259 units, unresolved 0, multiply defined 0 |
 
@@ -207,7 +208,10 @@ Exes Sum-uiwin-rust2 / -rustcheck2 (f25ede98) against the game agent's settled (
 
 The rc GrTrace difference is frame 1 alone in every scenario (the save's load: the check exe loads slower and draws a
 different number of loading-screen frames; every later frame identical; the game agent's note, Inferred). Not called
-in any run: `nav_up` .. `nav_right`, `get_flags` (as expected). **Planted faults (Observed, same results folder): all four caught** against the settled build:
+in any run: `nav_up` .. `nav_right`, `get_flags` (as expected). **ui_window-state8-nav ran** (08:11, repeatable on two plain
+runs, coverage vs plain identical) but reached no `nav_*` either: handle_arrow_key ran, so the arrows never got there
+with a selection (Inferred: the focused list box's process eats them first, or no arrow reaches ui_process in state 8;
+not investigated further). The four `nav_*` and `get_flags` stay class (b). **Planted faults (Observed, same results folder): all four caught** against the settled build:
 - 1 (state, pickup), writer-pickup-bag copy: draw hash from frame 240 (569 frames), GrTrace frame 240, state trace from
   frame 470 (a different item taken); the screen state hash did not see it (no S4 part in these exes);
 - 2 (state, window mouse_over), state8-widgets-v2 copy: state hash (the focused gadget part) in 312 frames, draw hash
