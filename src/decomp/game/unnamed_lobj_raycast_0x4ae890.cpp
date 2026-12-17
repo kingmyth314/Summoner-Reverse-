@@ -23,6 +23,20 @@
 #include "engine/s3d/s3d.h"
 #include "engine/rendering/levelrender.h"
 
+#ifdef RUST_GAME_MISC
+// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. Every function of the unit is defined as
+// cpp_<name> (and calls its siblings so: a nested call never looks outermost to the check mode); the public names
+// are modern/rust_game_misc.cpp's.
+#include "engine/rust/game_misc_rust.h"
+#define lobj_raycast cpp_lobj_raycast
+#define lobj_ray_test_geometry cpp_lobj_ray_test_geometry
+#define lobj_ray_test_faces cpp_lobj_ray_test_faces
+#define lobj_sphere_test_faces cpp_lobj_sphere_test_faces
+#define lobj_raycast_bsp cpp_lobj_raycast_bsp
+#define lobj_raycast_all cpp_lobj_raycast_all
+#define lighting_sample_stub cpp_lighting_sample_stub
+#endif
+
 // One node of the geometry's tree (12 bytes; s3d_geom_block +0x04 is the array). Type and names ours.
 struct lobj_bsp_node {
     unsigned int plane;               // +0 normal x, y, z in bits 0-9, 10-19, 20-29 (n = v * 2/1023 - 1);

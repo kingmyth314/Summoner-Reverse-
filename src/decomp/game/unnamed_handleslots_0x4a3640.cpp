@@ -19,6 +19,15 @@
 #include "vsdk/os/timestamp.h"
 #include "vsdk/math/vector.h"
 
+#ifdef RUST_GAME_MISC
+// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. The three functions are defined as
+// cpp_<name> (the slot constructor stays C++ in every build); the public names are modern/rust_game_misc.cpp's.
+#include "engine/rust/game_misc_rust.h"
+#define handle_slot_release cpp_handle_slot_release
+#define handle_slots_reset_thunk cpp_handle_slots_reset_thunk
+#define handle_slots_reset cpp_handle_slots_reset
+#endif
+
 // A slot (0x38 bytes). The constructor clears the fields the initialiser stores; +0x0c..+0x1b and
 // +0x20 are left alone (a vector3 at +0x0c is assumed for the gap).
 struct handle_slot {
