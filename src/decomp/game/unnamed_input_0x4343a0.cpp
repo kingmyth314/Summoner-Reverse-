@@ -29,6 +29,10 @@
 #include "engine/camera/camera.h"
 #include "levelscripts/level_scripts.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (widescreen)
+#ifdef RUST_INPUT_OS
+#define INPUT_OS_UNIT                                  // the Rust port's rename windows and check-mode recorder (input_os)
+#include "engine/rust/input_os_rust.h"
+#endif
 
 #ifdef FIXED_BUILD
 // fixed build: widescreen. This unit's reads of the cursor (the mouse record for world clicks, the camera's
@@ -64,6 +68,9 @@ bool player_mouse_held;               // 0x5fccb6
 bool camera_edge_mouse_held;          // 0x5fccb7 (name ours)
 bool camera_edge_turn_blocked;        // 0x5fccb8 (name ours)
 
+#ifdef RUST_INPUT_OS
+#define cmd_slew cpp_cmd_slew
+#endif
 // 0x4343d0  Confidence: exact (VC6 byte match, match24; was likely) (the two `not al; test al, 1` tests are slew_mode_on(), each an if / else of two calls, D8304).
 void cmd_slew()
 {
@@ -82,7 +89,11 @@ void cmd_slew()
     if (doing_help_for_comand)
         print_to_console("Usage: slew\n", 0);
 }
+#undef cmd_slew
 
+#ifdef RUST_INPUT_OS
+#define input_drain_events cpp_input_drain_events
+#endif
 // 0x434440  Confidence: exact. Polls until no key is left; the interface sees the keys in single player,
 // in a conversation (game_flags 0x101) and in multiplayer once the local player's state is 5 or more.
 void input_drain_events()
@@ -96,7 +107,11 @@ void input_drain_events()
             key = interface_frame(key);
     } while (key != 0);
 }
+#undef input_drain_events
 
+#ifdef RUST_INPUT_OS
+#define player_input_frame cpp_player_input_frame
+#endif
 // 0x434470  Confidence: exact (camera_frame is a tail jump).
 void player_input_frame()
 {
@@ -109,7 +124,11 @@ void player_input_frame()
     camera_process_input(player_input);
     game_camera.frame();
 }
+#undef player_input_frame
 
+#ifdef RUST_INPUT_OS
+#define player_read_mouse_input cpp_player_read_mouse_input
+#endif
 // 0x4344b0  Confidence: exact (the profile_label text is ours: the inline constructor leaves only the EH
 // state store, the unwind funclet 0x57c020 calls ~profile_label at 0x434650, as in pathfinding.cpp).
 // in = {flags, mouse x, mouse y}. The left click ASSIGNS 4, so the Shift, Alt and right-button bits set
@@ -156,11 +175,15 @@ void player_read_mouse_input(unsigned int *in)
         move_target_decal_visible = false;
     }
 }
+#undef player_read_mouse_input
 
 // 0x434650 profile_label::~profile_label (vsdk/os/profile.h): the inline destructor's COMDAT, emitted in
 // this unit after its first user and kept by the linker for all 91 callers (identical bare RETs folded).
 // Compiler-generated from the header; nothing to write. Confidence: exact.
 
+#ifdef RUST_INPUT_OS
+#define camera_process_input cpp_camera_process_input
+#endif
 // 0x434660  Confidence: exact (VC6 byte match, match24; was likely) (local order; the dead edge test below is reproduced as the code has it).
 // Left / Right (and the screen edges) turn, Up / Down and the wheel zoom; on the world map (level 4) only
 // the turn. GAME BUG (latent, NOTES.md B1): camera_edge_mouse_held is set from PI_LEFT_HELD just before the test
@@ -225,25 +248,41 @@ void camera_process_input(unsigned int *in)
     game_camera.set_input(config_camera_speed * yaw, config_camera_speed * zoom,
                           config_camera_speed * extra);
 }
+#undef camera_process_input
 
+#ifdef RUST_INPUT_OS
+#define camera_key_yaw cpp_camera_key_yaw
+#endif
 // 0x434840  Confidence: exact. key_down_time(Left) - key_down_time(Right), truncated (_ftol).
 int camera_key_yaw()
 {
     return (int)(key_down_time(DIK_LEFT) - key_down_time(DIK_RIGHT));
 }
+#undef camera_key_yaw
 
+#ifdef RUST_INPUT_OS
+#define camera_key_zoom cpp_camera_key_zoom
+#endif
 // 0x434870  Confidence: exact. key_down_time(Down) - key_down_time(Up): the zoom rate (camera +0x240).
 int camera_key_zoom()
 {
     return (int)(key_down_time(DIK_DOWN) - key_down_time(DIK_UP));
 }
+#undef camera_key_zoom
 
+#ifdef RUST_INPUT_OS
+#define camera_key_extra_axis cpp_camera_key_extra_axis
+#endif
 // 0x4348a0  Confidence: exact. The third camera axis (camera +0x244); no key drives it.
 int camera_key_extra_axis()
 {
     return 0;
 }
+#undef camera_key_extra_axis
 
+#ifdef RUST_INPUT_OS
+#define slew_set_enabled cpp_slew_set_enabled
+#endif
 // 0x4348b0  Confidence: exact (camera_pop_state is a tail jump).
 void slew_set_enabled(int on)
 {
@@ -255,3 +294,4 @@ void slew_set_enabled(int on)
         game_camera.pop_state();
     }
 }
+#undef slew_set_enabled
