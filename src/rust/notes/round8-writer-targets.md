@@ -37,7 +37,8 @@ screen's acceptance (plan step 0.2); mixed and harness runs count toward class (
 | writer-hud-buttons | pt-08 | every HUD button once (combat, status, spells, journal, inventory, skills, menu, map, solo, pause; toggles twice), portraits (left and right click), tooltips | player | RAN 07:08, repeatable (3,000); NEW hud_key_pause, hud_toggle_solo_mode, hud_key_automap, hud_toggle_combat_mode, hud_portraits_handle_click, hud_portrait_action |
 | writer-pickup-bag | pt-08 | the pickup screen: X on a loot bag, a row unchecked, the check button, X, Enter, a second bag closed by its close button | mixed (`bag`) | RAN 07:08, repeatable (1,800); NEW pickup_take_selected, pickup_close, pickup_button_action, pickup_update_buttons, pickup_list_handle_click, pickup_leave |
 | writer-dialogue-wolong (v1-v3) | pt-21 | a conversation started by a click on an NPC, paged by clicks on "more" / the first topic | player | v1 07:08, v2 07:10, v3 07:15: repeatable, but **no conversation opened**: the woman with the talk mark on the Wolong dock does not answer a click (v1 walked the party beside her; v2 clicked her at 703, 345; v3 at her right side, clear of Joseph, and at her shoulder). Whether she can be talked to at all is Unknown |
-| writer-shop-npcclick | pt-08 | the merchant clicked (after a teleport), his trade topic, buy, sell, close | mixed (`npcgoto`) | queued 07:18 |
+| writer-shop-npcclick (v1), -v2 | pt-08 | the merchant clicked (after a teleport), his trade topic, buy, sell, close | mixed (`npcgoto`) | v1 RAN 07:19, repeatable, no conversation: the camera (AUTO) keeps turning after the teleport, so a click planned from another run's capture missed. v2 (07:27) times the press on frame 600, where writer-recon-teleport-tm8 shows him at (583, 230) |
+| writer-dialogue-azha | 13-azha | Azha clicked from the load point (testsaves README: "click Azha, 5 units away"), the press timed on frame 700 from writer-recon-npc-f13's capture, then clicks on "more" / the first topic | player | queued 07:26 |
 
 ## Further scenarios (the porters' requests, R8\writer\requests.md)
 
@@ -46,9 +47,17 @@ screen's acceptance (plan step 0.2); mixed and harness runs count toward class (
 | writer-inv-more | pt-35 | scroll arrows, thumb, mouse wheel (WM_MOUSEWHEEL posted), right click -> Info / Esc / Destroy No / Destroy Yes / Use, an equipped item's popup, unequip by drag, the top arrows, Q and R | player (one `postmsg`) | RAN 07:09, repeatable (3,000); NEW ui_choice_popup_*, inventory_popup_result, inventory_confirm_destroy(_cb), inventory_destroy_selected_item, inventory_use_selected_item, inventory_scroll_up/down, inventory_page_up/down, inventory_drag_scrollbar |
 | writer-status-more | pt-03 | a row tooltip, right click on a chain row (the modifier-key popup), the combat-style popup, the top arrows, I and Q from the status screen, the close X | player | RAN 07:10, repeatable (2,000); NEW status_ai_popup_show / _frame, status_confirm_inventory, status_goto_shop_or_inventory, ui_has_owner_character, ui_choice_popup_show |
 | writer-hud-keys | pt-08 | Tab x3, Shift+Tab, Space, H, Enter (twice each), M, C, S, Q, I, R (each closed by Esc), the play menu, F1, X, Ctrl+S (quicksave), Ctrl+L (quickload) | player (`#ini KeyBindings`) | RAN 07:15; NEW party_cycle, quicksave, quickload and the HUD toggles |
-| writer-window-arrows | pt-03 | ui_window::handle_arrow_key -> nav_* in the debug Load state's window, the only window with arrows | harness (`calli 401020 8`) | queued 07:13 |
-| writer-skill-more | pt-08 | a skill tooltip, the Summon popup (Creation tab, Esc), Flece's six tabs captured (for the aimed-attack popup), casting Heal from the Spells roll-out with a portrait as target | player | queued 07:17 |
-| writer-shop-more | pt-08 | the open shop: scroll arrows, wheel, thumb, the five categories, a category tooltip, Info (the popup over the shop), Buy, a double-click buy, sell mode, Sell, the top arrows (status and back, journal) | mixed (`shop`) | queued 07:18 |
+| writer-window-arrows (v1), -v2 | pt-03 | ui_window::handle_arrow_key -> nav_* in the debug Load state's window, the only window with arrows (grep) | harness (`calli 401020 8`) | v1 RAN 07:18, repeatable: handle_arrow_key ran, no nav_* (Tab gave no keyboard selection); v2 (07:25) clicks a list first |
+| writer-skill-more (v1), -v2 | pt-08 / pt-35 | a skill tooltip, the Summon popup, every tab of every member captured, casting Heal | player | v1 RAN 07:17: skills_show_tooltip reached; Summon greyed on pt-08 (skill_is_available false: the skill_spell porter), so Esc closed the roll-out and the rest went to the world. v2 (pt-35, all four members, no Esc) queued 07:23 |
+| writer-spell-more | pt-35 | the Spells roll-out of all four members: six class tabs each, a still hover on a row (spells_show_tooltip) | player | queued 07:24 |
+| writer-shop-more | pt-08 | the open shop: scroll arrows, wheel, thumb, the five categories, a category tooltip, Info (the popup over the shop), Buy, a double-click buy, sell mode, Sell, the top arrows (status and back, journal) | mixed (`shop`) | RAN 07:18, repeatable (2,600); new_buysell 33/42; NEW buysell_page_up/down, buysell_goto_status / _inventory, item_info_popup_open_type and the popup over the shop |
+
+## Round 9 screens (the player's path)
+
+| Scenario | Save | What it reaches | Path | Result |
+|---|---|---|---|---|
+| writer-r9-journal-automap | pt-08 | journal (Q): rows of both lists, the arrows, the top arrows, the close; map (M): layer arrows, recenter, drag, Ctrl+click label typed and deleted, the close | player | RAN 07:24, repeatable (2,400); the round-9 units are not in round 8's coverage build, so their reach is not measured yet |
+| writer-r9-help-credits | pt-03 | the help screen (F1) from play and from the main menu, its pages; the credits from the main menu | player | queued 07:21 |
 
 ## Recon runs (read-only, not for acceptance)
 

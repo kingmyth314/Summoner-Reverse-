@@ -1,0 +1,76 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN, for round 9: the controls help (screen 22, game/new_help.cpp)
+# from play and from the main menu, and the credits (game/new_credits.cpp), through the player's own keys and clicks
+# only (info / capture only read).
+#  1. In play: F1 (hud_key_help -> help_init from the game), Right three times (the four pages), Left, Esc.
+#  2. Esc, Quit, Yes (to the main menu, as ui_screens-menus does, which ran). F1 on the main menu (mainmenu's key ->
+#     help_init from the menu), Right, Esc (back to the menu; the help's Esc, not the menu's).
+#  3. The main menu's Credits entry (button 9 -> goto_credits), 600 frames of the credits, Esc (the credits' key
+#     handler: back to the menu). Never Esc on the main menu itself (it quits).
+# Positions (capture pixels of the 2560x1440 test window): the play menu's Quit (626, 451) and the box's Yes
+# (554, 438) as ui_screens-menus; the main menu's Credits (935, 585) as mainmenu-screen (both ran). The help pages
+# change by keys only (help_handle_keys: Right / Space / Enter / PageDown next, Left / Up / PageUp previous).
+# Inferred, not run. 2,000 frames = 33 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2000
+atframe 120
+info
+postkey F1
+atframe 200
+info
+capture hc-a
+atframe 220
+postkey Right
+atframe 280
+postkey Right
+atframe 340
+capture hc-b
+postkey Right
+atframe 400
+postkey Left
+atframe 460
+capture hc-c
+postkey Esc
+atframe 540
+info
+atframe 560
+postkey Esc
+atframe 600
+move 626 451
+atframe 620
+click 626 451
+atframe 660
+move 554 438
+atframe 680
+click 554 438
+atframe 780
+info
+atframe 800
+postkey F1
+atframe 880
+info
+capture hc-d
+atframe 900
+postkey Right
+atframe 960
+postkey Esc
+atframe 1040
+info
+capture hc-e
+atframe 1060
+move 935 585
+atframe 1080
+click 935 585
+atframe 1160
+info
+capture hc-f
+atframe 1700
+capture hc-g
+atframe 1760
+postkey Esc
+atframe 1860
+info
+capture hc-h
+atframe 2000
+info

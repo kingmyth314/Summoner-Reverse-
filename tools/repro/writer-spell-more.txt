@@ -1,0 +1,152 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace, LPalaceInt02; all four, levels 21-22)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. For the skill_spell porter (requests.md 07:27): the Spells roll-out
+# of each of the four members through the player's clicks only: the HUD's Spells icon, then for each member the six
+# class tabs (spells_page0 .. 5; Dark / Energy / Ice need Jekhar's or Flece's spells), each captured (for a
+# location-spell cast in a later version), and a still hover of 90 frames on row 0's name on the last tab with rows
+# (spells_show_tooltip needs interface_input_ready: the mouse still); the roll-out's next-member arrow between members.
+# No row is pressed (a release would cast). Positions as writer-skill-rollout / writer-spell-assign (which ran).
+# 2,400 frames = 40 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2400
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 120
+info
+party
+move 939 652
+atframe 140
+click 939 652
+atframe 200
+click 216 143
+atframe 230
+capture spm-m0-t0
+atframe 250
+click 285 143
+atframe 280
+capture spm-m0-t1
+atframe 300
+click 353 143
+atframe 330
+capture spm-m0-t2
+atframe 350
+click 422 143
+atframe 380
+capture spm-m0-t3
+atframe 400
+click 490 143
+atframe 430
+capture spm-m0-t4
+atframe 450
+click 558 143
+atframe 480
+capture spm-m0-t5
+atframe 500
+click 216 143
+atframe 540
+move 360 272
+atframe 630
+capture spm-m0-tip
+atframe 650
+click 592 90
+atframe 710
+click 216 143
+atframe 740
+capture spm-m1-t0
+atframe 760
+click 285 143
+atframe 790
+capture spm-m1-t1
+atframe 810
+click 353 143
+atframe 840
+capture spm-m1-t2
+atframe 860
+click 422 143
+atframe 890
+capture spm-m1-t3
+atframe 910
+click 490 143
+atframe 940
+capture spm-m1-t4
+atframe 960
+click 558 143
+atframe 990
+capture spm-m1-t5
+atframe 1010
+click 216 143
+atframe 1050
+move 360 272
+atframe 1140
+capture spm-m1-tip
+atframe 1160
+click 592 90
+atframe 1220
+click 216 143
+atframe 1250
+capture spm-m2-t0
+atframe 1270
+click 285 143
+atframe 1300
+capture spm-m2-t1
+atframe 1320
+click 353 143
+atframe 1350
+capture spm-m2-t2
+atframe 1370
+click 422 143
+atframe 1400
+capture spm-m2-t3
+atframe 1420
+click 490 143
+atframe 1450
+capture spm-m2-t4
+atframe 1470
+click 558 143
+atframe 1500
+capture spm-m2-t5
+atframe 1520
+click 216 143
+atframe 1560
+move 360 272
+atframe 1650
+capture spm-m2-tip
+atframe 1670
+click 592 90
+atframe 1730
+click 216 143
+atframe 1760
+capture spm-m3-t0
+atframe 1780
+click 285 143
+atframe 1810
+capture spm-m3-t1
+atframe 1830
+click 353 143
+atframe 1860
+capture spm-m3-t2
+atframe 1880
+click 422 143
+atframe 1910
+capture spm-m3-t3
+atframe 1930
+click 490 143
+atframe 1960
+capture spm-m3-t4
+atframe 1980
+click 558 143
+atframe 2010
+capture spm-m3-t5
+atframe 2030
+click 216 143
+atframe 2070
+move 360 272
+atframe 2160
+capture spm-m3-tip
+atframe 2180
+click 592 90
+atframe 2240
+info
+party
+atframe 2400
+info
