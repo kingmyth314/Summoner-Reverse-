@@ -1,0 +1,122 @@
+# testsaves/playthrough/pt-21-wolong-rosalind-rejoined.sav (Wolong, the dock at night; Joseph, Rosalind, Flece)
+# VERSION 3 (07:14), after v2 (RAN 07:10, repeatable; the click at (703, 345) at frame 520 opened nothing: in the
+# capture dw-talk the woman stands as in v1, Joseph's cloak just left of her; the click may have picked Joseph, who
+# overlaps her left side, or she has no conversation). v3 hovers and clicks her right side, clear of Joseph, at
+# (716, 330), and once more at (708, 300) (her shoulder) 150 frames later if nothing opened.
+# VERSION 2 (07:11), after v1 (RAN 07:08, repeatable on two plain runs and coverage, 2,800 frames; Observed in its captures
+# dw-load .. dw-i, second test folder): the load view is not the 2026-11-04 one (the camera turns by itself for the
+# first frames); the first click (322, 335) walked the party to the dock's end beside the woman, and her conversation
+# did not open. From frame 500 on the view is still: the woman in green stands at capture (703, 345), her talk mark at
+# (705, 255) (dw-a, dw-b). v2 keeps the walk (now a player's walk) and clicks her at frame 520; the paging clicks
+# follow 300 frames later.
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. A conversation started by the player's click on an NPC and paged
+# by the player's clicks (screen 13: game/new_dialogue.cpp, the dialogue box and table units). The player's path:
+# no talkto, no dlg paging (`dlg` is read-only here: it prints the mode, it presses nothing). The game has no key
+# that advances a conversation; the mouse press on "more" (text mode) or on a topic line (topic mode) does
+# (dialogue_frame), and Esc or the X close it.
+#  1. A hover, then a left click on the woman in green beside the lantern, left of the dock, with the talk mark over
+#     her head (the save's load capture lc-pt-21, 2026-11-04: at capture (320, 350)). The click walks the party up
+#     and opens her conversation (player_talk_to through world_mouse_frame), Inferred.
+#  2. Twelve clicks, 180 frames apart, at the topic box's origin, where "more" is drawn in text mode and where the
+#     first topic line is in topic mode (dialogue_topic_pos 42, 211 from the panel at 18, 6: game (70, 225) ->
+#     capture (240, 214); conversation-merden clicked topics at (245, 214), which ran). Each click either pages the
+#     text (dialogue_box::scroll_next_page; or end_cleanup after the last page) or picks the first topic.
+#  3. `dlg` after each click reports the mode; the conversation is expected to end before the last click. Clicks
+#     after its end land on the dock (the party walks a few steps; repeatable, but a different end state).
+# The capture positions are from a capture taken before the save was re-placed on 2026-11-06 (testsaves README):
+# the first capture here (dw-load) is for checking the NPC's place; a miss is fixed in v2. 3,100 frames = 52 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=3100
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3100
+atframe 100
+info
+party
+capture dw-load
+atframe 120
+move 322 335
+atframe 180
+capture dw-hover
+atframe 200
+click 322 335
+atframe 480
+info
+capture dw-a
+atframe 490
+move 716 330
+atframe 520
+capture dw-hover2
+click 716 330
+atframe 650
+dlg
+atframe 670
+move 708 300
+atframe 690
+click 708 300
+atframe 800
+info
+dlg
+capture dw-talk
+atframe 820
+move 240 214
+atframe 840
+click 240 214
+atframe 1000
+dlg
+capture dw-b
+atframe 1020
+click 240 214
+atframe 1180
+dlg
+capture dw-c
+atframe 1200
+click 240 214
+atframe 1360
+dlg
+capture dw-d
+atframe 1380
+click 240 214
+atframe 1540
+dlg
+capture dw-e
+atframe 1560
+click 240 214
+atframe 1720
+dlg
+capture dw-f
+atframe 1740
+click 240 214
+atframe 1900
+dlg
+capture dw-g
+atframe 1920
+click 240 214
+atframe 2080
+dlg
+atframe 2100
+click 240 214
+atframe 2260
+dlg
+capture dw-h
+atframe 2280
+click 240 214
+atframe 2440
+dlg
+atframe 2460
+click 240 214
+atframe 2620
+dlg
+atframe 2640
+click 240 214
+atframe 2800
+dlg
+atframe 2820
+click 240 214
+atframe 2980
+info
+dlg
+capture dw-i
+party
+atframe 3100
+info

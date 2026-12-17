@@ -90,6 +90,9 @@ item_page_slot item_page_slots[MAX_ITEM_PAGE_SLOTS] = {        // 0x59a750
     { -1, -1, &ip_general_mempool[17], 0 },
 };
 
+#ifdef RUST_SHOPS
+#define item_page_in_stub cpp_item_page_in_stub
+#endif
 // 0x46c7c0  Confidence: exact. Always 0 (a disabled cache lookup?); only caller item_page_in.
 int item_page_in_stub(ItemType *type, item_page_slot *slot)
 {
@@ -97,7 +100,13 @@ int item_page_in_stub(ItemType *type, item_page_slot *slot)
     (void)slot;
     return 0;
 }
+#ifdef RUST_SHOPS
+#undef item_page_in_stub
+#endif
 
+#ifdef RUST_SHOPS
+#define item_page_in_mesh cpp_item_page_in_mesh
+#endif
 // 0x46c7d0  Confidence: exact. The mesh pointer is reloaded from the type after every call.
 // Drop points are looked up for weapons (kind 0) only.
 int item_page_in_mesh(ItemType *type, item_page_slot *slot)
@@ -119,7 +128,13 @@ int item_page_in_mesh(ItemType *type, item_page_slot *slot)
     }
     return 1;
 }
+#ifdef RUST_SHOPS
+#undef item_page_in_mesh
+#endif
 
+#ifdef RUST_SHOPS
+#define item_type_page_in cpp_item_type_page_in
+#endif
 // 0x46c880  Confidence: exact. Pages a whole item type into the "IP level" pool (slot 17); the
 // pool is not rewound first. The shared PUSH 0 before the branch is the two
 // set_current_mempool(NULL) calls merged.
@@ -138,7 +153,13 @@ int item_type_page_in(int type)
     set_current_mempool(NULL);
     return 1;
 }
+#ifdef RUST_SHOPS
+#undef item_type_page_in
+#endif
 
+#ifdef RUST_SHOPS
+#define items_reset_paging cpp_items_reset_paging
+#endif
 // 0x46c8f0  Confidence: exact. The first loop counts down (DEC ECX) because i is not otherwise
 // used; the second walks the pools and the slots together.
 void items_reset_paging()
@@ -156,7 +177,13 @@ void items_reset_paging()
         item_page_slots[i].pool = &ip_general_mempool[i];
     }
 }
+#ifdef RUST_SHOPS
+#undef items_reset_paging
+#endif
 
+#ifdef RUST_SHOPS
+#define item_page_in cpp_item_page_in
+#endif
 // 0x46c940  Confidence: exact (VC6 byte match, m-1019 w3; was likely; the stub test: when item_page_in_stub returns non-zero the code
 // skips straight to the success tail; the pool rewind stores the stub's 0 from EAX).
 int item_page_in(int type, int slot, int unused)
@@ -195,7 +222,13 @@ int item_page_in(int type, int slot, int unused)
     set_current_mempool(NULL);
     return 1;
 }
+#ifdef RUST_SHOPS
+#undef item_page_in
+#endif
 
+#ifdef RUST_SHOPS
+#define item_page_out_all cpp_item_page_out_all
+#endif
 // 0x46ca50  Confidence: likely (order of the two loads in the pool swap). Slot 17 is never paged
 // out. If another general slot (0-16) shows the same type, that slot takes over the pool that
 // holds the mesh; for the popup slot (18) the other slot is cleared instead and the function
@@ -240,7 +273,13 @@ void item_page_out_all(int slot)
     s->vim_arg = -1;
     s->paged = 0;
 }
+#ifdef RUST_SHOPS
+#undef item_page_out_all
+#endif
 
+#ifdef RUST_SHOPS
+#define item_type_is_paged_in cpp_item_type_is_paged_in
+#endif
 // 0x46cb30  Confidence: exact (int result from SETNE CL / MOV EAX, ECX).
 int item_type_is_paged_in(int type)
 {
@@ -248,7 +287,13 @@ int item_type_is_paged_in(int type)
         return 0;
     return item_types[type].mesh != NULL;
 }
+#ifdef RUST_SHOPS
+#undef item_type_is_paged_in
+#endif
 
+#ifdef RUST_SHOPS
+#define item_paging_find_player_slot cpp_item_paging_find_player_slot
+#endif
 // 0x46cb50  Confidence: exact (VC6 byte match, match24; was likely) (case order: the jump table 0x46cc50 maps 0,1,2,3 to bodies laid
 // out as 0,1,3,2, so the source lists case 3 before case 2). Two slots per hero: single player by
 // species (Joseph 0, Jekhar 1, Flece 2, Rosalind 3, the feedback.tbl order), multiplayer by
@@ -300,6 +345,9 @@ void item_paging_find_player_slot(Character *character, int *slot1, int *slot2)
     *slot1 = -1;
     *slot2 = -1;
 }
+#ifdef RUST_SHOPS
+#undef item_paging_find_player_slot
+#endif
 
 // The unit ends with the jump table 0x46cc50-0x46cc5f of item_paging_find_player_slot. The
 // RealtimeTimer at 0xa59a84 (mp_player_autosave_timer) and its initialiser pair 0x46cc60 / 0x46cc70,

@@ -10,6 +10,8 @@
 #     once (status_scroll_up).
 #  3. The scrollbar thumb dragged down and back (status_handle_click mode 2 -> status_drag_scrollbar while held).
 #  4. R closes.
+# Result (game agent, 2026-12-17 07:35): the drag acted (status_drag_scrollbar, 140 calls); the arrow clicks at x 1043
+# missed the arrows (left of them). status-scroll-v2.txt clicks them at x 1071 (scroll_down 3, scroll_up 1).
 # Positions (capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2 from the 1024
 # column, as writer-status-pages): the arrows (1043, 330) down / (1043, 152) up; the thumb's track starts at game
 # (963, 200), the thumb pressed 13 game pixels in: (1066, 200). Inferred, not run. 1,500 frames = 25 s.

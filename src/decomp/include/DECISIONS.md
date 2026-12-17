@@ -15915,3 +15915,17 @@ original's 32-bit address arithmetic wraps `index * 4` to offset 0, so it reads 
 below the table and crashed, in the C++ and in ai_move's Rust (`writer-ls-lpalaceint-sneak` of round 6 crashed every
 build there, frame about 7,920). Under `MODERN_BUILD` that one index reads entry 0, and ai_move's Rust does the same.
 Other out-of-range indexes are left as they were (they read next to the table on both builds). VC6 code unchanged.
+
+**D27236 (2026-12-17, game/unnamed_dialogue_box_0x4d6660.cpp; the clang builds, `MODERN_BUILD`). Round 8, found by the
+dialogue porter reading the disassembly.** `dialogue_box::draw` and `dialogue_topic_list::draw` add the elapsed time
+times 1/7 (0x581c74) to the scroll without storing the step (0x4d76bd, 0x4d796d: `fmul`, then `fadd` / `fsubr`, `fst`).
+The 64-bit build rounded the step to a float first, so the scroll animation took other values. Under `MODERN_BUILD` the
+step stays a double and the sum is rounded once, at the store, as in the binary; the dialogue Rust does the same. VC6
+code unchanged (strict sweep 55 match, 0 lost). Notes: src/rust/notes/dialogue.md.
+
+**D27237 (2026-12-17, game/new_dialogue.cpp; the 64-bit build, `MODERN_BUILD`). Round 8, found by the dialogue porter
+reading the clang assembly.** new_dialogue.cpp's view of the speaker and the topic (`conversation_node`) put the flag
+word at +4, as in the 32-bit records. In the 64-bit records +4 is the high half of the `next` pointer (the flags are at
++8), so the 64-bit build read 0: Esc and the close button ignored `Cflag_NoAbort`, and a farewell or shop topic ended at
+once instead of offering "end" (Inferred from the code). Under `MODERN_BUILD` the tests read the records' own fields
+(`DLG_NO_ABORT`, `DLG_FAREWELL`, `DLG_SHOP`); without the define the old expressions stay, byte-identical.
