@@ -18,6 +18,26 @@
 #include "vsdk/ca/skeleton.h"
 #include "engine/effects/effect_stream.h"
 
+#ifdef RUST_GAME_MISC
+// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. Every function of the unit is defined as
+// cpp_<name> (and calls its siblings so); the public names are modern/rust_game_misc.cpp's.
+#include "engine/rust/game_misc_rust.h"
+#define effects_read_all_bases cpp_effects_read_all_bases
+#define effect_stream_init cpp_effect_stream_init
+#define effect_stream_queue_add cpp_effect_stream_queue_add
+#define effect_stream_queue_contains cpp_effect_stream_queue_contains
+#define effect_stream_start cpp_effect_stream_start
+#define effect_stream_next cpp_effect_stream_next
+#define file_type_from_ext cpp_file_type_from_ext
+#define effect_stream_open_current cpp_effect_stream_open_current
+#define effect_stream_push_mempool cpp_effect_stream_push_mempool
+#define effect_stream_pop_mempool cpp_effect_stream_pop_mempool
+#define effect_stream_update cpp_effect_stream_update
+#define effect_stream_finish_entry cpp_effect_stream_finish_entry
+#define effect_stream_reset cpp_effect_stream_reset
+#define effect_stream_flush cpp_effect_stream_flush
+#endif
+
 #define EFFECT_FILE_PEG 0
 #define EFFECT_FILE_RFX 1
 #define EFFECT_FILE_MVF 2

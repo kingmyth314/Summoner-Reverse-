@@ -27,6 +27,21 @@
 #include "summoner/summoner.h"
 #include "summoner/multi/multi.h"
 
+#ifdef RUST_GAME_MISC
+// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. The eight ported functions are defined as
+// cpp_<name>; the public names are modern/rust_game_misc.cpp's. mp_level_find_boss and mp_level_complete_check
+// (multiplayer only, not ported) call the public names (the window is closed around them).
+#include "engine/rust/game_misc_rust.h"
+#define mp_send_level_complete cpp_mp_send_level_complete
+#define mp_handle_level_complete cpp_mp_handle_level_complete
+#define mp_mark_level_complete cpp_mp_mark_level_complete
+#define mp_send_difficulty_complete cpp_mp_send_difficulty_complete
+#define mp_handle_difficulty_complete cpp_mp_handle_difficulty_complete
+#define mp_mark_difficulty_complete cpp_mp_mark_difficulty_complete
+#define mp_send_living_combat cpp_mp_send_living_combat
+#define mp_handle_combat_sequence cpp_mp_handle_combat_sequence
+#endif
+
 // ---- .bss ----------------------------------------------------------------------------------------
 bool mp_level_done;                                  // 0x247e830
 int  mp_level_index;                                 // 0x247e834
@@ -116,6 +131,10 @@ void mp_mark_difficulty_complete(int difficulty)
         mp_send_difficulty_complete(difficulty);
 }
 
+#ifdef RUST_GAME_MISC
+#undef mp_mark_level_complete
+#undef mp_mark_difficulty_complete
+#endif
 // 0x4b0b50  Confidence: exact (VC6 byte match, m-1019 w3; was likely; jump table 0x4b10e4 over the 26 level_table indices; each boss case has
 // its own living-list loop with an inline strcmp, the found case is tail-merged). The levels without a
 // boss are completed at once.
@@ -241,6 +260,10 @@ void mp_level_complete_check()
         mp_mark_difficulty_complete(mp_game_difficulty);
 }
 
+#ifdef RUST_GAME_MISC
+#define mp_mark_level_complete cpp_mp_mark_level_complete
+#define mp_mark_difficulty_complete cpp_mp_mark_difficulty_complete
+#endif
 // 0x4b11a0  Confidence: exact (the send is buffered: the host to everyone, a client to the host).
 void mp_send_living_combat(int attacker, int defender, ubyte variant, move_info *defence, ubyte hit,
                            ubyte skill, bool special)

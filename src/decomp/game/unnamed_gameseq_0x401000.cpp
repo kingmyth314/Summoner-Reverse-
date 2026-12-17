@@ -27,6 +27,19 @@
 #include "summoner/unnamed_mlayout_0x43f9d0.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (docs/experimental-build.md)
 
+#ifdef RUST_GAME_MISC
+// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. Every function of the unit is defined as
+// cpp_<name> (and calls its siblings so); the public names are modern/rust_game_misc.cpp's.
+#include "engine/rust/game_misc_rust.h"
+#define gameseq_init cpp_gameseq_init
+#define gameseq_set_state cpp_gameseq_set_state
+#define gameseq_get_state cpp_gameseq_get_state
+#define gameseq_get_prev_state cpp_gameseq_get_prev_state
+#define gameseq_get_next_state cpp_gameseq_get_next_state
+#define GameTick cpp_GameTick
+#define GameStateSwap cpp_GameStateSwap
+#endif
+
 // ---- .data (0x588a70) ----------------------------------------------------------------------------------
 // {enter, frame, leave} per state (main-loop.md). States 0 and 3 (quit) are empty; the title, credits and
 // three multiplayer menus leave through the shared bare ret (empty_function).

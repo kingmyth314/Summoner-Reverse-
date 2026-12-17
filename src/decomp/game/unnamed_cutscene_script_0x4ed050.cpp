@@ -33,6 +33,16 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/script_internal.h"
 
+#ifdef RUST_GAME_MISC
+// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. Four functions are defined as cpp_<name>;
+// the public names are modern/rust_game_misc.cpp's. cutscene_script_load (destructor locals, C++ in every build) and
+// cutscene_script_rewind_actors (the script editor's, not ported) keep their names; load calls the public unload.
+#include "engine/rust/game_misc_rust.h"
+#define cutscene_script_entries_frame cpp_cutscene_script_entries_frame
+#define cutscene_script_table cpp_cutscene_script_table
+#define cutscene_script_is_active cpp_cutscene_script_is_active
+#endif
+
 // ---- .bss (0x256b750-0x257e997) ------------------------------------------------------------------------
 // 0x4ed050  Confidence: exact. static_init_cutscene_object_timers: "jmp 0x4ed060" (initialiser entry 474).
 // 0x4ed060  Confidence: exact. init_cutscene_object_timers: the implicit constructor of the 32 records (one
@@ -98,6 +108,9 @@ bool cutscene_script_load(const char *name)
     return true;
 }
 
+#ifdef RUST_GAME_MISC
+#define cutscene_script_unload cpp_cutscene_script_unload
+#endif
 // 0x4ed390  Confidence: exact. The saved equipment of the replace weapon / armor actions is put back (what
 // the actor wore instead is freed); the actors that exist only for the cutscene (start navpoint of type
 // cutscene, not a party member) are deleted; every other living entity runs its cutscene script object to
@@ -154,6 +167,9 @@ void cutscene_script_unload()
     game_camera.snap_to_target(1, 1);
 }
 
+#ifdef RUST_GAME_MISC
+#undef cutscene_script_unload
+#endif
 // 0x4ed550  Confidence: exact. The script editor's "< Time": the clock to 0, the saved equipment put back,
 // the cutscene actors back on their start navpoints (position, heading, layer; AI reset, flag 0x1000
 // cleared) and every cutscene script object to its start (cur_action -1).

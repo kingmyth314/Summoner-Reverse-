@@ -14,6 +14,16 @@
 #include "engine/objects/objects.h"
 #include "engine/objects/items.h"
 
+#ifdef RUST_GAME_MISC
+// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. Every function of the unit is defined as
+// cpp_<name>; the public names are modern/rust_game_misc.cpp's.
+#include "engine/rust/game_misc_rust.h"
+#define containers_reset cpp_containers_reset
+#define containers_free_all cpp_containers_free_all
+#define container_obj_create cpp_container_obj_create
+#define obj_mark_for_delete cpp_obj_mark_for_delete
+#endif
+
 // 0x489730  Confidence: exact. sinit_containers: static initialiser entry 250 (compiler-generated: calls
 //           the constructor loop below, then registers the destructor loop).
 // 0x489740  Confidence: exact. containers_construct: `eh vector constructor iterator`(containers, 0xe8, 0x28,
