@@ -980,8 +980,10 @@ struct mv_state {
 };
 static void mv_save(mv_state *s)
 {
-    *s = { movement_rot_tau, movement_tau, movement_max_vel, movement_max_rotvel, movement_rotvel, movement_turn_rate,
+    memset(s, 0, sizeof *s);
+    mv_state v = { movement_rot_tau, movement_tau, movement_max_vel, movement_max_rotvel, movement_rotvel, movement_turn_rate,
            movement_velocity, movement_turn_target, movement_inited };
+    s->rt = v.rt, s->t = v.t, s->a = v.a, s->b = v.b, s->c = v.c, s->d = v.d, s->e = v.e, s->f = v.f, s->i = v.i;
 }
 static void mv_load(const mv_state *s)
 {
@@ -1308,7 +1310,7 @@ static void test_vif()
                 // only the pools, so the heap particles are saved per record)
                 for (int i = 0; i < VIF_NUM_RECORDS; i++) {
                     vfx_inst21c *em = &vif_records[i];
-                    if (!(em->flags & 1) && (rnd() % 8))
+                    if (!(em->flags & 1) && (r == 12 || (rnd() % 8)))   // release only records in use (an unused one has no lists)
                         continue;
                     vfx_desc21c *dd = descs[rnd() % 24];
                     int flag = rnd() % 4 != 0;
@@ -1375,12 +1377,17 @@ static void test_vif()
                             if (p >= base && p < base + rr->count) return p - base;
                             return (long long)((char *)p - (char *)rr) + 100000;
                         };
-                        same = rel(qa.next, pa, &a.recs[i]) == rel(qb.next, pb, &b.recs[i]) && rel(qa.prev, pa, &a.recs[i]) == rel(qb.prev, pb, &b.recs[i]);
+                        same = rel(qa.next, pa, &vif_records[i]) == rel(qb.next, pb, &vif_records[i]) && rel(qa.prev, pa, &vif_records[i]) == rel(qb.prev, pb, &vif_records[i]);
                     }
                     a.recs[i].particles = b.recs[i].particles = NULL;
                     a.recs[i].free.next = b.recs[i].free.next = NULL;
                     a.recs[i].free.prev = b.recs[i].free.prev = NULL;
-                    row_check(same && vs_eq(&a, &b) && x == y, "level");
+                    {
+                        size_t o = 0;
+                        const unsigned char *pa_ = (const unsigned char *)&a.recs[i], *pb_ = (const unsigned char *)&b.recs[i];
+                        while (o < sizeof(vfx_inst21c) && pa_[o] == pb_[o]) o++;
+                        row_check(same && vs_eq(&a, &b) && x == y, "level: same %d rec %d first diff +0x%zx", same, i, o);
+                    }
                 } else {
                     row_check(vs_eq(&a, &b) && x == y, "level %d", level);
                 }

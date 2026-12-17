@@ -10,7 +10,9 @@ Files: Rust `src/rust/pathfinding/src/engine_misc.rs` and `engine_misc/{console,
 `src/decomp/modern/rust_engine_misc.cpp`; header `src/decomp/include/engine/rust/engine_misc_rust.h`; differential
 test `tools/rust-engine_misc-difftest.mjs` with `src/rust/pathfinding/src/engine_misc/difftest.cpp`.
 
-RESULTS: see "Check results" (filled in at the end of the round).
+**Summary (Observed, 2026-12-16):** 70 of 139 functions ported (63 compared in check mode, 7 trace-only), 15 left in
+C++, 54 not ported (no caller in the source, or the script editor only). No C++ fix; no settle site. Difftest 0
+differences on five seeds, 70 of 70 mutants caught; `--rust` / `--rust-check` build clean. Not run in the game.
 
 ## Times (Observed, from the clock)
 
@@ -21,6 +23,10 @@ RESULTS: see "Check results" (filled in at the end of the round).
 | Rename windows committed; sweep, plain x64 and fixed builds queued | 20:03 |
 | First build of the Rust (`cargo build`) | 20:14 |
 | Difftest written, first run queued | 20:27 |
+| `--rust` build clean (lock waits 6-10 minutes per call) | 20:49 |
+| First difftest run (0 differences but two harness errors) | 20:41 |
+| `--rust-check` build clean | 21:02 |
+| Five seeds 0 differences, 69 of 70 mutants | 21:18 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -130,13 +136,12 @@ mutant in the difftest.
 | Unit | Function | Ported | Check mode | Class |
 |---|---|---|---|---|
 | console | set_command_line | yes | compared | a, b |
-| console | get_next_char, skip_whitespace, make_lowercase_token, read_word | yes (Rust-internal) | through get_token | a, b |
-| console | read_quoted_string | yes (Rust-internal) | through get_token | b (writer request) |
+| console | get_next_char, skip_whitespace, make_lowercase_token, read_word, read_quoted_string | yes (Rust-internal) | through get_token | a, b |
 | console | get_token | yes | compared | a, b |
 | console | print_to_console | yes | compared (empty) | a, b |
 | console | init_char_types, build_char_types (internal) | yes | compared | a, b |
 | console | console_set_font | yes | compared | a, b |
-| console | load_script | yes | trace-only (files, runs commands) | b (writer request) |
+| console | load_script | yes | trace-only (files, runs commands) | a (missing-file path only), b |
 | console | console_command::console_command | left in C++ | constructor | |
 | console | execute_command_line | left in C++ | setjmp | |
 | console | process_command | left in C++ | longjmp to execute_command_line's frame | |
@@ -206,13 +211,49 @@ their own check modes run nested. compute_bone_matrix fills character_instance's
 not cover; the second side then reads the cached matrix, the same value it would compute (Inferred from
 build_bone_matrices: the cache is keyed by frame).
 
-## Traps found
+## Traps found (Observed in the clang x64 assembly, 2026-12-16)
 
-(Filled in from the difftest.)
+- **Constant expressions of float literals are folded in double**: `1.0f / 127.0f` (the anim key accessors),
+  `1.0f / 16383.0f` (unpack_short4), `1.0f / 255.0f` (the vif fog) are the double quotients, and the product is
+  rounded to float. A Rust `1.0f32 / 127.0` would differ in the last bit.
+- **`(short)` in calc_rot_tangents saturates** (`cvttpd2dq` + `packssdw`): out-of-range tangents give +-32767/-32768,
+  not the low 16 bits.
+- **`(double)(1.0f - t)` keeps the double** (bezier::blend's pow argument is not rounded to float first);
+  `atan(y / x)` in atan2_fast takes the unrounded double quotient; `(int)(remaining / interval)` in vif_emitter_update
+  truncates the unrounded double quotient.
+- **A sum compared unrounded**: `b + alpha <= 1.0f` in ix_point_in_polygon is `addsd` + `ucomisd` against 1.0 (the
+  sum is not rounded to float), and `1.0f - ease_to > t` in tcb_ease likewise. clang folds the other float compares
+  of rounded values into constants (`beta > 1.0f` against 1 + half an ulp; `alpha >= 0` against minus half the
+  smallest denormal), which equals comparing the rounded float: the Rust compares the float.
+- **`floor(t)` of a float is `floorf`** (C++ overload), spline::eval; `t - i` is an int converted to float, then a
+  float subtraction (`cvtdq2ps`, `subss`), also in perlin's `r0`.
+- A module loaded with `#[path]` (the difftest's crate root) looks for its `mod x;` files beside itself: engine_misc.rs
+  names each submodule's path (`#[path = "engine_misc/x.rs"]`), which works for cargo and for the stand-alone crate.
+- The difftest's first run showed two harness errors (struct padding compared in the movement state; the level
+  record's particle links measured against copies of the record), not port errors.
 
-## Check results
+## Check results (Observed, 2026-12-16)
 
-(Filled in at the end of the round.)
+- **Difftest** (`node tools/rust-engine_misc-difftest.mjs --cases 20000 --seed S`): **0 differences** on seeds 1-5, every
+  row (62 rows; the Rust-internal helpers are compared through their callers). The cases mix sane values with
+  specials (0, -0, NaN, infinity, 1e-20, 3e30). The vif rows build random pool states through the C++ (reset,
+  instantiate static and heap records, updates, releases) and compare the whole pools, the records, the counters, the
+  rand state and the gr call log.
+- **Mutants** (`--mutate all`): **70 of 70 caught** (69 in the first run; the ix_sphere_polygon mutant `best <= 0.9f`
+  was too weak for the test's hit distribution and was replaced by `best = 0.5f` at the start, caught; see below).
+- **Builds** (through the lock): `--rust` and `--rust-check`: 259 units, `unresolved 0; multiply defined 0`, `.addr`
+  written. C++ changed (the windows): plain x64 built; `--config fixed` (VC6) `unresolved 0; multiply defined 0`;
+  the strict sweep of the ten units: 126 matched, **0 lost**.
+- `cargo test --release`: 169 passed (the module is left out of the test build; see the header).
+- **Not tested outside the game: the check-mode glue itself** (no check-wrapper test as vecquat's; the lead's
+  `--rust-check` scenario runs are its first test). Inferred risk: a snapshot that misses a write would show as a
+  "differs" line, not as a wrong game.
+- Harness errors found and fixed on the way (not port errors): struct padding compared (movement), the heap record's
+  links measured against copies, and releasing an unused record (no lists: the C++ and the Rust both loop) in the
+  release row.
+
+Code lines (non-blank, not `//`): the Rust about 1,450, the glue about 700, the difftest about 1,150 (Inferred
+from the file sizes).
 
 ## What the lead must run
 
@@ -222,5 +263,6 @@ build_bone_matrices: the cache is keyed by frame).
   avoidance-console-v2, ...), camera-modes (movement), phoenix-console / phoenix-dive (vif), evil_joseph-fight and the
   cutscene scenarios (anim_track), stealth-skills (perlin), levels48 (ix, anim_track::relocate, vif), ai_combat-summons
   (spline).
-- The writer's console scenario (requested in `R7\writer\requests.md`): reaches read_quoted_string, load_script and the
-  three left-in-C++ commands.
+- The writer's `writer-console-engine` (written on this porter's request, ran repeatably on plain on 2026-12-16 20:07,
+  game agent): reaches read_quoted_string, load_script (the missing-file path), cmd_script, cmd_print_to_file and
+  cmd_movement_vel_change for the first time. Run it plain vs `--rust` and `--rust-check`.

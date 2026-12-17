@@ -169,7 +169,7 @@ const MUTANTS = [
   ["ix", "bool ix_point_in_polygon(const vector3 *p", "ix_point_in_polygon", "inside = alpha >= 0.0f && b + alpha <= 1.0f;", "inside = alpha >= 0.0f && b + alpha <= 1.1f;"],
   ["ix", "bool ix_sphere_polygon_plane(vector3 *out", "ix_sphere_polygon_plane", "*span = t1 - t0;", "*span = t1 + t0;"],
   ["ix", "bool ix_sphere_polygon_edge(vector3 *hit", "ix_sphere_polygon_edge", "t0 = 1e-6f;", "t0 = 1e-5f;"],
-  ["ix", "bool ix_sphere_polygon(vector3 *hit", "ix_sphere_polygon", "if (best <= 1.0f) {", "if (best <= 0.9f) {"],
+  ["ix", "bool ix_sphere_polygon(vector3 *hit", "ix_sphere_polygon", "float best = 3.4028235e38f;", "float best = 0.5f;"],
   ["ix", "bool ix_ray_plane(ix_ray *ray", "ix_ray_plane", "if (t < 0.0f)", "if (t < -1.0f)"],
   ["ix", "bool ix_linesegment_boundingbox(const vector3 *min", "ix_linesegment_boundingbox", "if (u <= max->x && u >= min->x && v <= max->y && v >= min->y)", "if (u <= max->x && u >= min->x && v <= max->y)"],
   ["ix", "int ix_slab_clip(const vector3 *min", "ix_slab_clip", "code |= 0x10;", "code |= 0x20;"],
