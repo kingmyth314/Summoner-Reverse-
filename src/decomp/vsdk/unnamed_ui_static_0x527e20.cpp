@@ -14,23 +14,42 @@
 // boundary right after it, so no padding is needed); it is kept apart because window.cpp's tagged
 // functions start at 0x528430.
 
+#ifdef RUST_UI_GADGET
+#include "engine/rust/ui_gadget_rust.h"   // first: the Rust port's reference classes (rename windows below)
+#endif
 #include <string.h>
 #include "vsdk/ui/ui_gadgets.h"
 #include "vsdk/gr/gr.h"
 #include "vsdk/gr/gr_font.h"
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
+#ifdef RUST_UI_GADGET
+#define ui_static ui_static_ug_cpp
+#define dtor cpp_dtor
+#endif
 // 0x527e20  vtable slot 0. Confidence: exact.
 void ui_static::dtor()
 {
+#ifdef RUST_UI_GADGET
+#undef ui_static
+#undef dtor
+#endif
     state_normal.clear();
     state_disabled.clear();
     ui_gadget::dtor();
 }
 
+#ifdef RUST_UI_GADGET
+#define ui_static ui_static_ug_cpp
+#define process cpp_process
+#endif
 // 0x527e50  vtable slot 5. Confidence: exact. Event 0x12 on a left press over the label.
 int ui_static::process(int key)
 {
+#ifdef RUST_UI_GADGET
+#undef ui_static
+#undef process
+#endif
     if (!is_disabled() && !is_hidden() && ui_left_pressed && is_mouse_over())
         send_event(0x12, UI_USE_ID);
     return key;
@@ -42,10 +61,18 @@ ui_static::ui_static()
     text[0] = '\0';
 }
 
+#ifdef RUST_UI_GADGET
+#define ui_static ui_static_ug_cpp
+#define create cpp_create
+#endif
 // 0x527f10  Confidence: exact (VC6 byte match, match11; was likely) (store order). The bitmap window is the whole gadget at offset 0, 0;
 // the text is left aligned, vertically centred.
 void ui_static::create(ui_element *window, int x, int y, int w, int h, int id, bool owned)
 {
+#ifdef RUST_UI_GADGET
+#undef ui_static
+#undef create
+#endif
     init(window, UI_TYPE_STATIC, x, y, w, h, id, owned);
     bm_h = h;
     text[0] = '\0';
@@ -60,10 +87,18 @@ void ui_static::create(ui_element *window, int x, int y, int w, int h, int id, b
     colors = ui_static_colors;
 }
 
+#ifdef RUST_UI_GADGET
+#define ui_static ui_static_ug_cpp
+#define set_tooltip cpp_set_tooltip
+#endif
 // 0x527fa0  Confidence: exact. The same code as ui_button::set_tooltip (the first tooltip is unlinked
 // and leaked).
 void ui_static::set_tooltip(const char *text, int x, int y, int delay)
 {
+#ifdef RUST_UI_GADGET
+#undef ui_static
+#undef set_tooltip
+#endif
     ui_tooltip *t = tooltips.next;
 
     if (t != (ui_tooltip *)&tooltips) {
@@ -89,15 +124,31 @@ void ui_static::set_tooltip(const char *text, int x, int y, int delay)
     last->next = t;
 }
 
+#ifdef RUST_UI_GADGET
+#define ui_static ui_static_ug_cpp
+#define set_text cpp_set_text
+#endif
 // 0x528060  Confidence: exact.
 void ui_static::set_text(const char *text)
 {
+#ifdef RUST_UI_GADGET
+#undef ui_static
+#undef set_text
+#endif
     strcpy(this->text, text);
 }
 
+#ifdef RUST_UI_GADGET
+#define ui_static ui_static_ug_cpp
+#define get_text cpp_get_text
+#endif
 // 0x528090  Confidence: exact. No caller.
 char *ui_static::get_text()
 {
+#ifdef RUST_UI_GADGET
+#undef ui_static
+#undef get_text
+#endif
     return text;
 }
 
@@ -117,6 +168,10 @@ void ui_static::set_text_offset(int u, int v)
     }
 }
 
+#ifdef RUST_UI_GADGET
+#define ui_static ui_static_ug_cpp
+#define draw cpp_draw
+#endif
 // 0x5280e0  vtable slot 7. Confidence: exact (VC6 8966 byte match: each branch has its own copy of the
 // whole text code, shadow and string included, and sets c itself; the compiler merges the two copies from
 // the shadow call on, D13801). Disabled: nothing. Hidden (sic, as ui_button::draw): the
@@ -124,6 +179,10 @@ void ui_static::set_text_offset(int u, int v)
 // is drawn with [1], its shadow with [2] when that alpha is not 0. Then the children (ui_gadget::draw).
 void ui_static::draw()
 {
+#ifdef RUST_UI_GADGET
+#undef ui_static
+#undef draw
+#endif
     if (is_disabled())
         return;
     int sx = get_screen_x(0);
