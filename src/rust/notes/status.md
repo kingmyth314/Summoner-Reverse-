@@ -7,7 +7,7 @@ Files: `src/rust/pathfinding/src/status.rs` (the Rust), `src/decomp/modern/rust_
 `src/decomp/include/engine/rust/status_rust.h` (layout asserts, declarations), the rename windows, extern declarations
 and the settle site in `game/new_status.cpp` (all under `RUST_STATUS`, the settle site also under `SETTLE_UNINIT`),
 `tools/rust-status-difftest.mjs` with `src/rust/pathfinding/src/status/difftest.cpp` and `difftest_root.rs`, the
-scenarios `tools/repro/status-scroll.txt` and `tools/repro/status-next-yes.txt`.
+scenarios `tools/repro/status-scroll.txt`, `status-scroll-v2.txt` and `status-next-yes.txt`.
 
 ## Times (Observed, from the clock, 2026-12-17)
 
@@ -19,6 +19,12 @@ scenarios `tools/repro/status-scroll.txt` and `tools/repro/status-next-yes.txt`.
 | First difftest run; 0 differences in 520,000 cases (after two fixes in the test's world) | 07:18 / 07:20 |
 | 52 of 52 mutants caught (one equivalent mutant replaced); port committed (8d2ddb9f) | 07:23 / 07:25 |
 | Link builds started (`--rust`, `--rust-check`, settled, plain, VC6 fixed, the strict sweep) | 07:26 |
+| `--rust` / `--rust-check` / settled / plain x64 / VC6 fixed linked, each `unresolved 0; multiply defined 0` | 07:33 / 07:49 / 07:56 / 08:09 / 08:16 |
+| Acceptance runs by the game agent (7 scenarios, 2 planted faults) | 07:57-08:20 |
+| Strict sweep: first run 50 lost (the window trap below); windows moved; rerun 50 match, 1 differ, 0 lost | 08:22 / 08:34 |
+
+The link builds and the acceptance exes predate the window move of 08:30, which moves preprocessor lines only (no
+change in any compiled code; the difftest was rerun after it).
 
 Code lines of the unit (non-blank, not a `//` comment or preprocessor line, data tables included): 1,267.
 
@@ -137,14 +143,14 @@ function also has a caught mutant in the difftest, so every function is (b) as w
 | status_show_prev_member | 0x42c380 | trace-only (member change) | (a) writer-status-pages; (b) |
 | status_confirm_skills_b_cb | 0x42c3a0 | trace-only | (a) writer-status-points; (b) |
 | status_show_next_member | 0x42c3c0 | trace-only | (a) writer-status-pages; (b) |
-| status_confirm_skills_b_cb2 | 0x42c3e0 | trace-only | (b); (a) pending: status-next-yes (queued) |
-| status_scroll_up | 0x42c400 | compared | (b); (a) pending: status-scroll (queued) |
-| status_scroll_down | 0x42c420 | compared | (b); (a) pending: status-scroll |
+| status_confirm_skills_b_cb2 | 0x42c3e0 | trace-only | (a) status-next-yes; (b) |
+| status_scroll_up | 0x42c400 | compared | (a) status-scroll-v2; (b) |
+| status_scroll_down | 0x42c420 | compared | (a) status-scroll-v2; (b) |
 | status_ai_popup_show | 0x42c450 | trace-only (popup) | (a) writer-status-more; (b) |
 | status_confirm_close | 0x42c4c0 | trace-only | (a) writer-status-more / -pages; (b) |
 | status_show_skill_tooltip | 0x42c4d0 | trace-only (tooltip) | (a) writer-status-more / -pages / -points; (b) |
 | status_update_buttons | 0x42c540 | compared when no release or auto-repeat would act | (a) writer-status-*; (b) |
-| status_drag_scrollbar | 0x42c630 | compared | (b); (a) pending: status-scroll |
+| status_drag_scrollbar | 0x42c630 | compared | (a) status-scroll (140 calls); (b) |
 | status_ai_popup_frame | 0x42c6c0 | trace-only (popup, AI style) | (a) writer-status-more; (b) |
 | status_handle_skill_buttons | 0x42c710 | compared unless the release over the pressed half acts | (a) writer-status-points; (b) |
 | status_skill_increment | 0x42c820 | compared (snapshot: the player's points) | (a) writer-status-points; (b) |
@@ -167,7 +173,7 @@ function also has a caught mutant in the difftest, so every function is (b) as w
 
 52 ported functions: 20 compared (5 of them only for the calls that cannot act), 32 trace-only; 0 left in C++ (the
 three dynamic initialisers, 0x42b1c0-0x42b230, are static initialisers, not functions the port takes); 0 not ported.
-Coverage: 45 in (a) before this module's scenarios, 50 if both run; 52 in (b); 0 in (c).
+Coverage: 50 in (a) (45 from the writer's scenarios, 5 more from status-scroll, -scroll-v2 and -next-yes); 52 in (b) (every function has a caught mutant); 0 in (c). The two (b)-only functions, status_page_up and status_page_down, need the mouse wheel, which the agent cannot send.
 
 ### Traps
 
@@ -177,6 +183,10 @@ Coverage: 45 in (a) before this module's scenarios, 50 if both run; 52 in (b); 0
   pointers the C++ passes, so the box calls the glue's forwarders.
 - **Float literals**: `0.1f` and `0.02f` are the f32 values widened (not the decimal doubles); `(float)` casts of an int
   round to f32 before the double division (the XP fraction's numerator can pass 2^24).
+- **The rename window goes above the address comment.** The first windows sat between the `// 0xADDR Confidence`
+  comment and the definition; `tools/vc6-compare.mjs` then finds no function (it pairs the comment with the next
+  line), and the strict sweep reported all 50 matches lost with an empty ERROR (08:22). The windows now open above the
+  comment block, as in new_playmenu.cpp (08:30): 50 match, 1 differ, 0 lost.
 - **Sed and backslash-free does not mean safe**: a `sed '/pattern/d'` on the glue removed a whole declaration line of
   four variables (caught by the next compile). Edit declarations with the Edit tool.
 
@@ -215,6 +225,35 @@ full build is needed on the shared machine):
 - `2`, a **draw** fault: `status_draw_level` draws the "Level:" value one pixel right; no state changes: only the draw
   hash and `GrTrace` can see it.
 
+### Acceptance (Observed, 2026-12-17, the game agent's runs 07:57-08:20; `R8\game\results\status-*.txt`)
+
+Exes built from 8d2ddb9f + the fault key (d85f0d97): settled (`--define SETTLE_UNINIT`), plain, `--rust`,
+`--rust-check`. Each scenario compared `--rust` against settled and plain: state trace, screen trace (state and draw
+hash), `GrTrace`.
+
+| Scenario | Frames | `--rust` vs settled / plain | `--rust-check` vs settled | check log |
+|---|---|---|---|---|
+| writer-status-pages | 1,500 | identical (all three traces) | state, screen identical; GrTrace frame 1 only | 0 `differs` |
+| writer-status-points | 1,800 | identical | the same | 0 `differs` (increment 3/3, decrement 1/1, handle_skill_buttons 16 compared of 20) |
+| writer-status-more | 2,000 | identical | the same | 0 `differs` |
+| status-scroll | 1,500 | identical | the same | 0 `differs` (drag_scrollbar 140/140) |
+| status-scroll-v2 | 1,500 | identical | the same | 0 `differs` (scroll_down 3, scroll_up 1) |
+| status-next-yes | 1,400 | identical | the same | 0 `differs` |
+| ui_screens-menus | 1,800 | identical | the same | 0 `differs` |
+
+Settled and plain are identical on every scenario (the settle site did not fire: every status character's name was in
+the table). The check build's one `GrTrace` difference is frame 1, the save's load (the slower check exe draws a
+different number of loading-screen frames; the game agent's note, Inferred; seen in every lane's check runs).
+
+**Planted faults** (`--rust` with `#ini Debug RustStatusFault=N` on writer-status-pages, against settled):
+- fault 1 (state, row 0's level + 1): **caught at frame 180** (the screen opens) by the draw hash (809 of 1,501 frames)
+  and `GrTrace`; the state hash unchanged, as expected without the lead's case 2;
+- fault 2 (draw, the Level value 1 px right): **caught at frame 180** by the draw hash (809 frames) and `GrTrace`; the
+  state hash and the state trace unchanged.
+
+The state-hash extension (case 2) is not yet in the trace code; its planted-fault proof waits for the lead's change
+(fault 1 is the one to rerun: it must then also differ in the state hash, in the `R2` line).
+
 ## For the lead
 
 - Difftest: `node tools/rust-status-difftest.mjs` and `--mutate all` (build lock).
@@ -222,7 +261,7 @@ full build is needed on the shared machine):
   (the settle site) and plain; VC6 `--config fixed`; `VC6_STRICT=1 node tools/vc6-sweep.mjs --only new_status --check
   src/decomp/vc6-matches.txt`.
 - Acceptance: the writer's `writer-status-pages`, `writer-status-points`, `writer-status-more`, this module's
-  `status-scroll` and `status-next-yes`, and `ui_screens-menus`, on the settled build against `--rust` (screen trace
+  `status-scroll`, `status-scroll-v2` and `status-next-yes`, and `ui_screens-menus`, on the settled build against `--rust` (screen trace
   with draws, `GrTrace`, state trace) and `--rust-check` (no `rust status: ... differs` line); the planted faults on
   the `--rust` exe with `#ini Debug RustStatusFault=1` / `=2`.
 - Shared-file request: the screen trace's case 2 (above).

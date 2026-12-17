@@ -209,10 +209,10 @@ static inline void status_set_bonus_color(float bonus)
         gr_set_color_ptr(&ui_color_text);
 }
 
-// 0x42b240  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_cameras_parse_table cpp_status_cameras_parse_table
 #endif
+// 0x42b240  Confidence: exact.
 void status_cameras_parse_table()
 {
     new_icam_load(&status_cameras, "status_cameras.tbl");
@@ -221,11 +221,11 @@ void status_cameras_parse_table()
 #undef status_cameras_parse_table
 #endif
 
-// 0x42b260  Confidence: exact (journal_load_bitmaps shape; the size of filename is a guess: 0x70 bytes in
-// the frame). The +/- bitmap sizes are not scaled, the scrollbar tile is (without + 0.5).
 #ifdef RUST_STATUS
 #define status_load_bitmaps cpp_status_load_bitmaps
 #endif
+// 0x42b260  Confidence: exact (journal_load_bitmaps shape; the size of filename is a guess: 0x70 bytes in
+// the frame). The +/- bitmap sizes are not scaled, the scrollbar tile is (without + 0.5).
 void status_load_bitmaps()
 {
     float scale = ui_get_scale();
@@ -274,12 +274,12 @@ void status_load_bitmaps()
 #undef status_load_bitmaps
 #endif
 
-// 0x42b480  Confidence: exact (VC6 byte match) (the found test after the loop survives as a dead compare: the refresh call
-// sits inside the loop and the shared not-found tail is duplicated). Without a character the first party
-// member (type 7, not dead / flag 0x100) is shown; with none the screen closes.
 #ifdef RUST_STATUS
 #define status_init cpp_status_init
 #endif
+// 0x42b480  Confidence: exact (VC6 byte match) (the found test after the loop survives as a dead compare: the refresh call
+// sits inside the loop and the shared not-found tail is duplicated). Without a character the first party
+// member (type 7, not dead / flag 0x100) is shown; with none the screen closes.
 void status_init()
 {
     status_flags = 6;
@@ -323,10 +323,10 @@ void status_init()
 #undef status_init
 #endif
 
-// 0x42b570  Confidence: exact (jump table 0x42b600 over the species 0..3).
 #ifdef RUST_STATUS
 #define status_update_species_tab cpp_status_update_species_tab
 #endif
+// 0x42b570  Confidence: exact (jump table 0x42b600 over the species 0..3).
 void status_update_species_tab()
 {
     status_buttons[1].flags &= ~1;
@@ -355,10 +355,10 @@ void status_update_species_tab()
 #undef status_update_species_tab
 #endif
 
-// 0x42b610  Confidence: exact. The summon does not count as a member.
 #ifdef RUST_STATUS
 #define status_update_member_buttons cpp_status_update_member_buttons
 #endif
+// 0x42b610  Confidence: exact. The summon does not count as a member.
 void status_update_member_buttons()
 {
     int count = party_count_active();
@@ -377,12 +377,12 @@ void status_update_member_buttons()
 #undef status_update_member_buttons
 #endif
 
-// 0x42b680  Confidence: exact (VC6 byte match) (the byte goes through a stack slot before fild; the unsigned char
-// conversion is read from the and 0xff). Multiplayer hides pick lock (0x15) and appraise (0x14). Skills with
-// a negative value are left out.
 #ifdef RUST_STATUS
 #define status_build_skill_list cpp_status_build_skill_list
 #endif
+// 0x42b680  Confidence: exact (VC6 byte match) (the byte goes through a stack slot before fild; the unsigned char
+// conversion is read from the and 0xff). Multiplayer hides pick lock (0x15) and appraise (0x14). Skills with
+// a negative value are left out.
 void status_build_skill_list()
 {
     Player *player;
@@ -431,11 +431,11 @@ void status_build_skill_list()
 #undef status_build_skill_list
 #endif
 
-// 0x42b800  Confidence: exact (VC6 byte match) (journal_update_list_scrollbar shape; page is a local because fild needs it in
-// memory).
 #ifdef RUST_STATUS
 #define status_update_scrollbar cpp_status_update_scrollbar
 #endif
+// 0x42b800  Confidence: exact (VC6 byte match) (journal_update_list_scrollbar shape; page is a local because fild needs it in
+// memory).
 void status_update_scrollbar()
 {
     int count = status_num_skills;
@@ -471,10 +471,10 @@ void status_update_scrollbar()
 #undef status_update_scrollbar
 #endif
 
-// 0x42b910  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_leave cpp_status_leave
 #endif
+// 0x42b910  Confidence: exact.
 void status_leave()
 {
     if (status_skills_dirty)
@@ -494,12 +494,12 @@ void status_leave()
 #undef status_leave
 #endif
 
-// folded (0x4063a0, ui_return_true): the screen has no panel of its own, so its mouse_in_panel returns true;
-// the linker folded the identical copies into one (identical-code folding). interface_mouse_over_panel
-// calls each by name (D7903); name ours.
 #ifdef RUST_STATUS
 #define status_mouse_in_panel cpp_status_mouse_in_panel
 #endif
+// folded (0x4063a0, ui_return_true): the screen has no panel of its own, so its mouse_in_panel returns true;
+// the linker folded the identical copies into one (identical-code folding). interface_mouse_over_panel
+// calls each by name (D7903); name ours.
 bool status_mouse_in_panel(int x, int y)
 {
     return true;
@@ -508,11 +508,11 @@ bool status_mouse_in_panel(int x, int y)
 #undef status_mouse_in_panel
 #endif
 
-// 0x42b970  Confidence: exact (VC6 byte match) (the binary sums the pending points in EDI and never reads the sum, written as
-// the dead local `spent`; the pending counts are not cleared). One level is 10 in the skill byte.
 #ifdef RUST_STATUS
 #define status_apply_skill_points cpp_status_apply_skill_points
 #endif
+// 0x42b970  Confidence: exact (VC6 byte match) (the binary sums the pending points in EDI and never reads the sum, written as
+// the dead local `spent`; the pending counts are not cleared). One level is 10 in the skill byte.
 void status_apply_skill_points()
 {
     int spent = 0;
@@ -536,10 +536,10 @@ void status_apply_skill_points()
 #undef status_apply_skill_points
 #endif
 
-// 0x42b9f0  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_cancel_skill_points cpp_status_cancel_skill_points
 #endif
+// 0x42b9f0  Confidence: exact.
 void status_cancel_skill_points()
 {
     Player *player;
@@ -560,10 +560,10 @@ void status_cancel_skill_points()
 #undef status_cancel_skill_points
 #endif
 
-// 0x42ba50  Confidence: exact (jump table 0x42badc over the mouse modes 0..5).
 #ifdef RUST_STATUS
 #define status_frame cpp_status_frame
 #endif
+// 0x42ba50  Confidence: exact (jump table 0x42badc over the mouse modes 0..5).
 int status_frame(int key)
 {
     int i;
@@ -600,15 +600,15 @@ int status_frame(int key)
 #undef status_frame
 #endif
 
+#ifdef RUST_STATUS
+#define status_handle_click cpp_status_handle_click
+#endif
 // 0x42bb00  Confidence: likely (the first font height call's result is dead in the binary; the order of the
 // key cases follows the body layout ESC/R, B, I, Q; the row y is i * font_h, strength-reduced in the binary;
 // D26902: the wheel delta's dx / dy / dz at function scope give the binary's 0x1c frame, 237 -> 191; left: the
 // skill-row loop's register permutation).
 // Left click on a row with points: the left half of the +/- pair raises, the right half lowers (mode 4, acted on
 // in status_handle_skill_buttons). Right click on a chain row: popup of the four modifier keys (mode 5).
-#ifdef RUST_STATUS
-#define status_handle_click cpp_status_handle_click
-#endif
 int status_handle_click(int key)
 {
     int i, rows;
@@ -738,11 +738,11 @@ int status_handle_click(int key)
 #undef status_handle_click
 #endif
 
-// 0x42bfc0  Confidence: exact. Whether a skill row shows the +/- buttons: not for chain rows; once true it stays
-// true until the screen opens again or the member changes, so spent points can be taken back after the last one.
 #ifdef RUST_STATUS
 #define status_get_skill_points cpp_status_get_skill_points
 #endif
+// 0x42bfc0  Confidence: exact. Whether a skill row shows the +/- buttons: not for chain rows; once true it stays
+// true until the screen opens again or the member changes, so spent points can be taken back after the last one.
 bool status_get_skill_points(int row)
 {
     Player *player;
@@ -761,10 +761,10 @@ bool status_get_skill_points(int row)
 #undef status_get_skill_points
 #endif
 
-// 0x42c020  Confidence: exact. screen: 0 HUD (close), 1 inventory, 7 buy/sell, 10 journal.
 #ifdef RUST_STATUS
 #define status_confirm_skills cpp_status_confirm_skills
 #endif
+// 0x42c020  Confidence: exact. screen: 0 HUD (close), 1 inventory, 7 buy/sell, 10 journal.
 void status_confirm_skills(int screen)
 {
     char *buttons[2];
@@ -783,10 +783,10 @@ void status_confirm_skills(int screen)
 #undef status_confirm_skills
 #endif
 
-// 0x42c080  Confidence: exact. Any other screen keeps the status model and the shopkeeper (bits 2 and 4).
 #ifdef RUST_STATUS
 #define status_goto_pending_screen cpp_status_goto_pending_screen
 #endif
+// 0x42c080  Confidence: exact. Any other screen keeps the status model and the shopkeeper (bits 2 and 4).
 void status_goto_pending_screen()
 {
     if (status_pending_screen)
@@ -803,11 +803,11 @@ void status_goto_pending_screen()
 #undef status_goto_pending_screen
 #endif
 
-// 0x42c0c0  Confidence: exact. Yes (0) keeps status_skills_dirty, so status_leave applies the points; No (1)
-// clears it, so they are returned. -2 = the box was dismissed.
 #ifdef RUST_STATUS
 #define status_confirm_skills_cb cpp_status_confirm_skills_cb
 #endif
+// 0x42c0c0  Confidence: exact. Yes (0) keeps status_skills_dirty, so status_leave applies the points; No (1)
+// clears it, so they are returned. -2 = the box was dismissed.
 void status_confirm_skills_cb(int button)
 {
     if (button == -2)
@@ -820,10 +820,10 @@ void status_confirm_skills_cb(int button)
 #undef status_confirm_skills_cb
 #endif
 
-// 0x42c0e0  Confidence: exact (VC6 byte match, m-1020: the clamp as `&= (x <= 0) - 1`, D10600).
 #ifdef RUST_STATUS
 #define status_page_up cpp_status_page_up
 #endif
+// 0x42c0e0  Confidence: exact (VC6 byte match, m-1020: the clamp as `&= (x <= 0) - 1`, D10600).
 void status_page_up()
 {
     if (status_scroll_pos > 0) {
@@ -836,10 +836,10 @@ void status_page_up()
 #undef status_page_up
 #endif
 
-// 0x42c110  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_page_down cpp_status_page_down
 #endif
+// 0x42c110  Confidence: exact.
 void status_page_down()
 {
     int pos = status_scroll_pos;
@@ -857,11 +857,11 @@ void status_page_down()
 #undef status_page_down
 #endif
 
-// 0x42c140  Confidence: exact (byte table 0x42c248 over button - 6, 0..14, into the jump table 0x42c224; the
-// two member cases share the call and sound 0x28).
 #ifdef RUST_STATUS
 #define status_button_action cpp_status_button_action
 #endif
+// 0x42c140  Confidence: exact (byte table 0x42c248 over button - 6, 0..14, into the jump table 0x42c224; the
+// two member cases share the call and sound 0x28).
 void status_button_action(int button)
 {
     switch (button) {
@@ -903,10 +903,10 @@ void status_button_action(int button)
 #undef status_button_action
 #endif
 
-// 0x42c260  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_confirm_inventory cpp_status_confirm_inventory
 #endif
+// 0x42c260  Confidence: exact.
 void status_confirm_inventory()
 {
     status_confirm_skills(1);
@@ -915,12 +915,12 @@ void status_confirm_inventory()
 #undef status_confirm_inventory
 #endif
 
-// 0x42c270  Confidence: exact (VC6 byte match) (written as nested ifs: ui_has_owner_character is called in both branches).
-// Buy/sell (7) while a shopkeeper is set, else the journal (10) in single player, the inventory (1) in
-// multiplayer.
 #ifdef RUST_STATUS
 #define status_goto_shop_or_inventory cpp_status_goto_shop_or_inventory
 #endif
+// 0x42c270  Confidence: exact (VC6 byte match) (written as nested ifs: ui_has_owner_character is called in both branches).
+// Buy/sell (7) while a shopkeeper is set, else the journal (10) in single player, the inventory (1) in
+// multiplayer.
 void status_goto_shop_or_inventory()
 {
     status_flags &= ~6;
@@ -940,10 +940,10 @@ void status_goto_shop_or_inventory()
 #undef status_goto_shop_or_inventory
 #endif
 
-// 0x42c2d0  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_confirm_skills_switch_member cpp_status_confirm_skills_switch_member
 #endif
+// 0x42c2d0  Confidence: exact.
 void status_confirm_skills_switch_member(bool next)
 {
     char *buttons[2];
@@ -972,10 +972,10 @@ void status_confirm_skills_switch_member(bool next)
 #undef status_confirm_skills_switch_member
 #endif
 
-// 0x42c380  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_show_prev_member cpp_status_show_prev_member
 #endif
+// 0x42c380  Confidence: exact.
 void status_show_prev_member()
 {
     status_scroll_pos = 0;
@@ -986,10 +986,10 @@ void status_show_prev_member()
 #undef status_show_prev_member
 #endif
 
-// 0x42c3a0  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_confirm_skills_b_cb cpp_status_confirm_skills_b_cb
 #endif
+// 0x42c3a0  Confidence: exact.
 void status_confirm_skills_b_cb(int button)
 {
     if (button == -2)
@@ -1004,10 +1004,10 @@ void status_confirm_skills_b_cb(int button)
 #undef status_confirm_skills_b_cb
 #endif
 
-// 0x42c3c0  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_show_next_member cpp_status_show_next_member
 #endif
+// 0x42c3c0  Confidence: exact.
 void status_show_next_member()
 {
     status_scroll_pos = 0;
@@ -1018,10 +1018,10 @@ void status_show_next_member()
 #undef status_show_next_member
 #endif
 
-// 0x42c3e0  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_confirm_skills_b_cb2 cpp_status_confirm_skills_b_cb2
 #endif
+// 0x42c3e0  Confidence: exact.
 void status_confirm_skills_b_cb2(int button)
 {
     if (button == -2)
@@ -1036,10 +1036,10 @@ void status_confirm_skills_b_cb2(int button)
 #undef status_confirm_skills_b_cb2
 #endif
 
-// 0x42c400  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_scroll_up cpp_status_scroll_up
 #endif
+// 0x42c400  Confidence: exact.
 void status_scroll_up()
 {
     if (status_scroll_pos > 0) {
@@ -1051,10 +1051,10 @@ void status_scroll_up()
 #undef status_scroll_up
 #endif
 
-// 0x42c420  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_scroll_down cpp_status_scroll_down
 #endif
+// 0x42c420  Confidence: exact.
 void status_scroll_down()
 {
     if (status_scroll_pos < status_num_skills - status_page_size[resolution_index]) {
@@ -1066,11 +1066,11 @@ void status_scroll_down()
 #undef status_scroll_down
 #endif
 
-// 0x42c450  Confidence: exact (VC6 byte match) (operand order of the two position sums). Mode 3 is entered by
-// status_update_buttons when the popup is up after the button release.
 #ifdef RUST_STATUS
 #define status_ai_popup_show cpp_status_ai_popup_show
 #endif
+// 0x42c450  Confidence: exact (VC6 byte match) (operand order of the two position sums). Mode 3 is entered by
+// status_update_buttons when the popup is up after the button release.
 void status_ai_popup_show()
 {
     char *names[6];
@@ -1086,10 +1086,10 @@ void status_ai_popup_show()
 #undef status_ai_popup_show
 #endif
 
-// 0x42c4c0  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_confirm_close cpp_status_confirm_close
 #endif
+// 0x42c4c0  Confidence: exact.
 void status_confirm_close()
 {
     status_confirm_skills(0);
@@ -1098,10 +1098,10 @@ void status_confirm_close()
 #undef status_confirm_close
 #endif
 
-// 0x42c4d0  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_show_skill_tooltip cpp_status_show_skill_tooltip
 #endif
+// 0x42c4d0  Confidence: exact.
 void status_show_skill_tooltip(int row)
 {
     int font_h = gr_get_font_height(-1);
@@ -1116,12 +1116,12 @@ void status_show_skill_tooltip(int row)
 #undef status_show_skill_tooltip
 #endif
 
-// 0x42c540  Confidence: exact (VC6 byte match, match22; release / held template, element pointer; was likely) (journal_update_buttons shape, but the release path ends in its own mode store:
-// 3 while the choice popup is up, written as a conditional on ui_choice_popup_flags, the inline form of
-// ui_choice_popup_is_active).
 #ifdef RUST_STATUS
 #define status_update_buttons cpp_status_update_buttons
 #endif
+// 0x42c540  Confidence: exact (VC6 byte match, match22; release / held template, element pointer; was likely) (journal_update_buttons shape, but the release path ends in its own mode store:
+// 3 while the choice popup is up, written as a conditional on ui_choice_popup_flags, the inline form of
+// ui_choice_popup_is_active).
 void status_update_buttons()
 {
     int button = status_pressed_button + 1;
@@ -1150,11 +1150,11 @@ void status_update_buttons()
 #undef status_update_buttons
 #endif
 
-// 0x42c630  Confidence: exact (VC6 byte match, match22; clamp through last; was likely) (order of the three terms of y; the clamp written as two conditionals on a
-// local, one store).
 #ifdef RUST_STATUS
 #define status_drag_scrollbar cpp_status_drag_scrollbar
 #endif
+// 0x42c630  Confidence: exact (VC6 byte match, match22; clamp through last; was likely) (order of the three terms of y; the clamp written as two conditionals on a
+// local, one store).
 void status_drag_scrollbar()
 {
     int y = status_drag_start_thumb_y - status_scrollbar_track[resolution_index][1] - status_drag_start_mouse_y + game_mouse_y;
@@ -1175,10 +1175,10 @@ void status_drag_scrollbar()
 #undef status_drag_scrollbar
 #endif
 
-// 0x42c6c0  Confidence: exact. The chosen style goes to ai_state +0x18 (ai_set_18).
 #ifdef RUST_STATUS
 #define status_ai_popup_frame cpp_status_ai_popup_frame
 #endif
+// 0x42c6c0  Confidence: exact. The chosen style goes to ai_state +0x18 (ai_set_18).
 int status_ai_popup_frame(int key)
 {
     int choice = ui_choice_popup_frame(key);
@@ -1198,11 +1198,11 @@ int status_ai_popup_frame(int key)
 #undef status_ai_popup_frame
 #endif
 
-// 0x42c710  Confidence: exact (VC6 byte match) (the pressed flag of the miss path is stored from the point_in_rect result
-// register, read as a second constant store). Acts on release over the half that was pressed.
 #ifdef RUST_STATUS
 #define status_handle_skill_buttons cpp_status_handle_skill_buttons
 #endif
+// 0x42c710  Confidence: exact (VC6 byte match) (the pressed flag of the miss path is stored from the point_in_rect result
+// register, read as a second constant store). Acts on release over the half that was pressed.
 void status_handle_skill_buttons()
 {
     int font_h = gr_get_font_height(-1);
@@ -1234,11 +1234,11 @@ void status_handle_skill_buttons()
 #undef status_handle_skill_buttons
 #endif
 
-// 0x42c820  Confidence: exact (VC6 byte match) (the (base + pending) * 10 spelling of the cap test). A skill cannot be raised
-// past the level's skill cap (xp_level_skill_cap, in levels).
 #ifdef RUST_STATUS
 #define status_skill_increment cpp_status_skill_increment
 #endif
+// 0x42c820  Confidence: exact (VC6 byte match) (the (base + pending) * 10 spelling of the cap test). A skill cannot be raised
+// past the level's skill cap (xp_level_skill_cap, in levels).
 void status_skill_increment(int row)
 {
     status_skill_entry *e;
@@ -1263,10 +1263,10 @@ void status_skill_increment(int row)
 #undef status_skill_increment
 #endif
 
-// 0x42c8d0  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_skill_decrement cpp_status_skill_decrement
 #endif
+// 0x42c8d0  Confidence: exact.
 void status_skill_decrement(int row)
 {
     status_skill_entry *e;
@@ -1290,10 +1290,10 @@ void status_skill_decrement(int row)
 #undef status_skill_decrement
 #endif
 
-// 0x42c940  Confidence: exact. The chosen modifier key slot (0 CAPS .. 3 ALT) gets the hovered chain skill.
 #ifdef RUST_STATUS
 #define status_chain_popup_frame cpp_status_chain_popup_frame
 #endif
+// 0x42c940  Confidence: exact. The chosen modifier key slot (0 CAPS .. 3 ALT) gets the hovered chain skill.
 int status_chain_popup_frame(int key)
 {
     int choice = ui_choice_popup_frame(key);
@@ -1317,10 +1317,10 @@ int status_chain_popup_frame(int key)
 #undef status_chain_popup_frame
 #endif
 
-// 0x42c9c0  Confidence: exact (VC6 byte match) (the mode test is written as a switch: sub 3 / je / sub 2 / jne).
 #ifdef RUST_STATUS
 #define status_draw cpp_status_draw
 #endif
+// 0x42c9c0  Confidence: exact (VC6 byte match) (the mode test is written as a switch: sub 3 / je / sub 2 / jne).
 void status_draw()
 {
     int i;
@@ -1352,12 +1352,12 @@ void status_draw()
 #undef status_draw
 #endif
 
-// 0x42ca50  Confidence: exact (VC6 byte match) (local order; the operand order of the two border rectangles' sums). The
-// model is animated only in single player. When gr_byte_25d921d is set the screen outside the view rectangle
-// is filled with black first (four rectangles: left, top, bottom, right).
 #ifdef RUST_STATUS
 #define status_draw_model cpp_status_draw_model
 #endif
+// 0x42ca50  Confidence: exact (VC6 byte match) (local order; the operand order of the two border rectangles' sums). The
+// model is animated only in single player. When gr_byte_25d921d is set the screen outside the view rectangle
+// is filled with black first (four rectangles: left, top, bottom, right).
 void status_draw_model()
 {
     int clip_w, clip_y, clip_h, clip_x;
@@ -1420,10 +1420,10 @@ void status_draw_model()
 #undef status_draw_model
 #endif
 
-// 0x42cce0  Confidence: exact. Jekhar (species 1) gets an extra x offset in multiplayer.
 #ifdef RUST_STATUS
 #define status_model_view_begin cpp_status_model_view_begin
 #endif
+// 0x42cce0  Confidence: exact. Jekhar (species 1) gets an extra x offset in multiplayer.
 void status_model_view_begin()
 {
     status_saved_gr_offset_x = gr_screen.offset_x;
@@ -1439,10 +1439,10 @@ void status_model_view_begin()
 #undef status_model_view_begin
 #endif
 
-// 0x42cd60  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_model_view_end cpp_status_model_view_end
 #endif
+// 0x42cd60  Confidence: exact.
 void status_model_view_end()
 {
     gr_screen.offset_x = status_saved_gr_offset_x;
@@ -1452,11 +1452,11 @@ void status_model_view_end()
 #undef status_model_view_end
 #endif
 
-// 0x42cd80  Confidence: exact (the clamp of the bar fraction as if / else if; the operand order of the
-// right-aligned x). Values right-aligned at x + status_level_value_right.
 #ifdef RUST_STATUS
 #define status_draw_level cpp_status_draw_level
 #endif
+// 0x42cd80  Confidence: exact (the clamp of the bar fraction as if / else if; the operand order of the
+// right-aligned x). Values right-aligned at x + status_level_value_right.
 void status_draw_level()
 {
     int font_h = gr_get_font_height(-1);
@@ -1503,13 +1503,13 @@ void status_draw_level()
 #undef status_draw_level
 #endif
 
+#ifdef RUST_STATUS
+#define status_draw_stats cpp_status_draw_stats
+#endif
 // 0x42cff0  Confidence: exact (the stack slot of max_hp is reused for the AP fraction; statement order of the
 // value computations follows the calls). HP and AP are drawn as "cur/" in the text colour, then the maximum
 // coloured by its equipment bonus, the whole "cur/max" right-aligned. Speed is skill 2 * 1000 (%), its bonus
 // the difference to the unequipped byte * 10. Damage is the weapon's (slot 5), 0 unarmed.
-#ifdef RUST_STATUS
-#define status_draw_stats cpp_status_draw_stats
-#endif
 void status_draw_stats()
 {
     int font_h = gr_get_font_height(-1);
@@ -1603,14 +1603,14 @@ void status_draw_stats()
 #undef status_draw_stats
 #endif
 
+#ifdef RUST_STATUS
+#define status_draw_skills cpp_status_draw_skills
+#endif
 // 0x42d640  Confidence: exact (VC6 byte match, m-1020: the row clamp as an if / else of two assignments
 // from the globals; jump table 0x42d9f4 over the chain slot 0..3; the key names are read from
 // localize_strings directly, not through status_modifier_key_names). Chain rows show their modifier key, skill
 // rows the level (with pending points) coloured by the equipment bonus and, when points can be spent, the +/-
 // pair (pressed halves while mode 4 holds on this row).
-#ifdef RUST_STATUS
-#define status_draw_skills cpp_status_draw_skills
-#endif
 void status_draw_skills()
 {
     int rows, x, y, font_h, i;
@@ -1693,10 +1693,10 @@ void status_draw_skills()
 #undef status_draw_skills
 #endif
 
-// 0x42da10  Confidence: exact (VC6 byte match) (journal_draw_list_scrollbar shape with the visibility test).
 #ifdef RUST_STATUS
 #define status_draw_scrollbar cpp_status_draw_scrollbar
 #endif
+// 0x42da10  Confidence: exact (VC6 byte match) (journal_draw_list_scrollbar shape with the visibility test).
 void status_draw_scrollbar()
 {
     int tiles, i;
@@ -1716,12 +1716,12 @@ void status_draw_scrollbar()
 #undef status_draw_scrollbar
 #endif
 
-// 0x42dac0  Confidence: exact (VC6 byte match) (one buffer and one w / h pair reused for the three strings, as the frame shows;
-// the colour lerp's operand order). "Skill points: %d" is centred on status_skill_points_pos; the number is
-// drawn separately and pulses between the disabled grey and white while points are left.
 #ifdef RUST_STATUS
 #define status_draw_skill_points cpp_status_draw_skill_points
 #endif
+// 0x42dac0  Confidence: exact (VC6 byte match) (one buffer and one w / h pair reused for the three strings, as the frame shows;
+// the colour lerp's operand order). "Skill points: %d" is centred on status_skill_points_pos; the number is
+// drawn separately and pulses between the disabled grey and white while points are left.
 void status_draw_skill_points()
 {
     Player *player = player_from_handle(status_character->handle);
@@ -1758,12 +1758,12 @@ void status_draw_skill_points()
 #undef status_draw_skill_points
 #endif
 
-// 0x42dcd0  Confidence: exact (VC6 byte match) (statement order of the fourteen value computations follows the calls; the
-// magic bonus subtracts the skill and level part that character_get_resistance adds: Magic resist * 0.5 +
-// level * 0.02). Fire, ice, energy and magic in the first column, slashing, piercing and blunt in the second.
 #ifdef RUST_STATUS
 #define status_draw_resistances cpp_status_draw_resistances
 #endif
+// 0x42dcd0  Confidence: exact (VC6 byte match) (statement order of the fourteen value computations follows the calls; the
+// magic bonus subtracts the skill and level part that character_get_resistance adds: Magic resist * 0.5 +
+// level * 0.02). Fire, ice, energy and magic in the first column, slashing, piercing and blunt in the second.
 void status_draw_resistances()
 {
     int fire = (int)(CHAR_M(status_character)->get_resistance(0) * 100.0f + 0.5f);
@@ -1847,12 +1847,12 @@ void status_draw_resistances()
 #undef status_draw_resistances
 #endif
 
-// 0x42e410  Confidence: exact (VC6 byte match) (the skipped ids 14, 15 and 17 are compared as pointers into status_effect_names
-// in the binary, written as a switch on the index; the "" initialiser of text). The active effects as one
-// comma-separated text, wrapped into at most 8 lines.
 #ifdef RUST_STATUS
 #define status_draw_status_effects cpp_status_draw_status_effects
 #endif
+// 0x42e410  Confidence: exact (VC6 byte match) (the skipped ids 14, 15 and 17 are compared as pointers into status_effect_names
+// in the binary, written as a switch on the index; the "" initialiser of text). The active effects as one
+// comma-separated text, wrapped into at most 8 lines.
 void status_draw_status_effects()
 {
     int lengths[8];
@@ -1898,10 +1898,10 @@ void status_draw_status_effects()
 #undef status_draw_status_effects
 #endif
 
-// 0x42e5c0  Confidence: exact.
 #ifdef RUST_STATUS
 #define status_draw_combat_style cpp_status_draw_combat_style
 #endif
+// 0x42e5c0  Confidence: exact.
 void status_draw_combat_style()
 {
     int x = status_combat_style_pos[resolution_index][0];
@@ -1915,10 +1915,10 @@ void status_draw_combat_style()
 #undef status_draw_combat_style
 #endif
 
-// 0x42e620  Confidence: exact (tail call). Entry 2 of the per-screen refresh table 0x58bdc8.
 #ifdef RUST_STATUS
 #define status_refresh_for_character cpp_status_refresh_for_character
 #endif
+// 0x42e620  Confidence: exact (tail call). Entry 2 of the per-screen refresh table 0x58bdc8.
 void status_refresh_for_character()
 {
     status_update_species_tab();
