@@ -1,0 +1,74 @@
+# testsaves/18-murod.sav (the Jade Temple; all four at level 22, Joseph selected; the intro plays only at the trigger)
+# Round-8 status porter, 2026-12-17, WRITTEN WITHOUT A RUN. The status screen's scrolling (game/new_status.cpp), never
+# reached in round 6's survey or by the writer's status scenarios: a member with more than a page (10 rows) of skill
+# rows. Joseph at level 22 has his progression entries reached at his level plus the unlocked chain attacks (Inferred:
+# more than 10; if not, the arrows are disabled and nothing scrolls, which the captures show). The player's keys and
+# clicks only (info / capture / party only read).
+#  1. F5 (Joseph), R (status_init).
+#  2. The skill list's down arrow three times (button 15, flag 2: acts on press, status_handle_click ->
+#     status_button_action 16 -> status_scroll_down; then mode 1, status_update_buttons until the release), the up arrow
+#     once (status_scroll_up).
+#  3. The scrollbar thumb dragged down and back (status_handle_click mode 2 -> status_drag_scrollbar while held).
+#  4. R closes.
+# Positions (capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2 from the 1024
+# column, as writer-status-pages): the arrows (1043, 330) down / (1043, 152) up; the thumb's track starts at game
+# (963, 200), the thumb pressed 13 game pixels in: (1066, 200). Inferred, not run. 1,500 frames = 25 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1500
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 120
+info
+party
+postkey F5
+atframe 180
+postkey R
+atframe 260
+info
+capture ss-a
+atframe 280
+move 1043 330
+atframe 300
+click 1043 330
+atframe 360
+click 1043 330
+atframe 420
+click 1043 330
+atframe 480
+capture ss-b
+atframe 500
+move 1043 152
+atframe 520
+click 1043 152
+atframe 580
+capture ss-c
+atframe 600
+move 1066 200
+atframe 620
+down left
+atframe 640
+move 1066 230
+atframe 660
+move 1066 270
+atframe 700
+capture ss-d
+up left
+atframe 740
+move 1066 250
+atframe 760
+down left
+atframe 780
+move 1066 190
+atframe 820
+up left
+atframe 860
+capture ss-e
+info
+atframe 900
+postkey R
+atframe 1000
+info
+party
+atframe 1500
+info

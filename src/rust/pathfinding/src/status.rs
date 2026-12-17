@@ -432,8 +432,8 @@ extern "C" {
     fn status_cb_strcat(dst: *mut c_char, src: *const c_char);
 }
 
-/// The planted faults of the acceptance (set by the glue at the first frame from `[Debug] RustStatusFault`, only in an
-/// exe built with `--define STATUS_PLANT`; 0 otherwise): 1 = a state fault (status_build_skill_list stores row 0's
+/// The planted faults of the acceptance (set by the glue at the first frame from `[Debug] RustStatusFault`, as
+/// ui_widgets' fault key; 0 or absent in every normal run): 1 = a state fault (status_build_skill_list stores row 0's
 /// level one higher: the screen trace's R2 part and the drawn number see it), 2 = a draw fault (status_draw_level
 /// draws the "Level:" value one pixel to the right; no state changes).
 #[no_mangle]

@@ -26,9 +26,10 @@
 // No function of the unit draws a random number. Differences go to experimental.log ("rust status: <name> differs
 // ..."), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 //
-// --define STATUS_PLANT (acceptance only): the glue reads [Debug] RustStatusFault at the first frame into the Rust's
-// rs_status_fault (1 a state fault, 2 a draw fault: status.rs) and logs "PLANTED FAULT". Without the define the key is
-// not read.
+// The planted faults (acceptance only, as ui_widgets' RustUiWidgetsFault): the glue reads [Debug] RustStatusFault at the
+// first frame into the Rust's rs_status_fault (1 a state fault, 2 a draw fault: status.rs; 0 or absent in every normal
+// run) and logs "PLANTED FAULT". Set it only through a scenario's #ini line. The C++ (plain, settled, and the check
+// build's compared C++ side) has no fault.
 #ifdef RUST_STATUS
 
 #include <stdio.h>
@@ -127,12 +128,9 @@ void rust_status_frame()
     static rg_ticker t;
     int r = rg_tick(&t, report_at_exit);
     if (r == 1) {
-#ifdef STATUS_PLANT
         rs_status_fault = exp_ini_int("Debug", "RustStatusFault", 0);
         if (rs_status_fault)
-            exp_log("rust status: PLANTED FAULT %d ([Debug] RustStatusFault, --define STATUS_PLANT): a test build, not a game",
-                    rs_status_fault);
-#endif
+            exp_log("rust status: PLANTED FAULT %d ([Debug] RustStatusFault): a test run, not a game", rs_status_fault);
         exp_log("rust status: %s", check ? "check mode (--rust-check)" : "--rust");
     }
     if (r == 2)

@@ -1,0 +1,61 @@
+# testsaves/playthrough/pt-05-palace-ring-of-darkness.sav (the Lenele palace; Joseph and Flece; Flece has 2 skill points)
+# Round-8 status porter, 2026-12-17, WRITTEN WITHOUT A RUN. The other half of writer-status-points: a point pending,
+# then the NEXT-member arrow and Yes (status_confirm_skills_switch_member(true) -> the box -> status_confirm_skills_b_cb2
+# with 0 -> status_apply_skill_points -> status_show_next_member), never reached before. The player's keys and clicks
+# only (info / capture / party only read).
+#  1. F6 (Flece), R (status_init).
+#  2. + on skill row 0 (status_handle_skill_buttons -> status_skill_increment): one point pending.
+#  3. The next-member arrow (button 11) -> "Accept changes to skills?" -> Yes: the point applied, the next member shown.
+#  4. R closes; F6, R: Flece's screen again (one point left, the raised value drawn); R closes.
+# Positions (capture pixels of the 2560x1440 test window, as writer-status-points, which ran): + (973, 143), the
+# next-member arrow (620, 100), Yes (554, 438). Inferred, not run. 1,400 frames.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1400
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1400
+atframe 120
+info
+party
+postkey F6
+atframe 180
+postkey R
+atframe 260
+info
+capture sn-a
+atframe 280
+move 973 143
+atframe 300
+click 973 143
+atframe 360
+capture sn-b
+atframe 380
+move 620 100
+atframe 400
+click 620 100
+atframe 460
+info
+capture sn-c
+atframe 480
+move 554 438
+atframe 500
+click 554 438
+atframe 580
+info
+capture sn-d
+atframe 620
+postkey R
+atframe 700
+postkey F6
+atframe 760
+postkey R
+atframe 840
+capture sn-e
+info
+atframe 880
+postkey R
+atframe 960
+info
+party
+atframe 1400
+info
