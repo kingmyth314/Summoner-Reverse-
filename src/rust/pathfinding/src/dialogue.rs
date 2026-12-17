@@ -368,7 +368,9 @@ unsafe fn strcmp_eq(a: *const u8, b: *const u8) -> bool {
 }
 
 /// dialogue_line::split_quotes 0x4d68c0: the segments of one wrapped line in and out of double quotes.
-pub unsafe fn split_quotes(count: *mut i32, lengths: *mut i32, starts: *mut i32, text: *const u8, in_quote: bool) -> bool {
+pub unsafe fn split_quotes(n: *mut i32, lengths: *mut i32, starts: *mut i32, text: *const u8, in_quote: bool) -> bool {
+    count(C_SPLIT_QUOTES);
+    let count = n;
     let mut quoted = in_quote || *text == b'"';
     let mut p = text;
     *count = 0;
@@ -613,11 +615,11 @@ unsafe fn db_shop() -> bool {
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_split_quotes(_this: *mut Line, n: *mut i32, lengths: *mut i32, starts: *mut i32,
                                                   text: *const u8, _max: i32, in_quote: bool) -> bool {
-    count(C_SPLIT_QUOTES);
     split_quotes(n, lengths, starts, text, in_quote)
 }
 
 unsafe fn box_layout(this: *mut TextBox) {
+    count(C_BOX_LAYOUT);
     (*this).base.text_height = 0;
     let mut i = 0;
     while i < (*this).base.count {
@@ -629,11 +631,11 @@ unsafe fn box_layout(this: *mut TextBox) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_box_layout(this: *mut TextBox) {
-    count(C_BOX_LAYOUT);
     box_layout(this)
 }
 
 unsafe fn alloc_label(this: *mut TextBox) -> *mut Label {
+    count(C_ALLOC_LABEL);
     for i in 0..LABELS {
         if (*label_at(this, i)).used == 0 {
             return label_at(this, i);
@@ -643,11 +645,11 @@ unsafe fn alloc_label(this: *mut TextBox) -> *mut Label {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_alloc_label(this: *mut TextBox) -> *mut Label {
-    count(C_ALLOC_LABEL);
     alloc_label(this)
 }
 
 unsafe fn free_label(this: *mut TextBox, text: *const u8) {
+    count(C_FREE_LABEL);
     for i in 0..LABELS {
         let lb = label_at(this, i);
         if addr_of!((*lb).text) as *const u8 == text {
@@ -659,11 +661,11 @@ unsafe fn free_label(this: *mut TextBox, text: *const u8) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_free_label(this: *mut TextBox, text: *const u8) {
-    count(C_FREE_LABEL);
     free_label(this, text)
 }
 
 unsafe fn topic_layout(this: *mut TopicList) {
+    count(C_TOPIC_LAYOUT);
     (*this).base.text_height = 0;
     let mut i = 0;
     while i < (*this).base.count {
@@ -675,11 +677,11 @@ unsafe fn topic_layout(this: *mut TopicList) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_topic_layout(this: *mut TopicList) {
-    count(C_TOPIC_LAYOUT);
     topic_layout(this)
 }
 
 unsafe fn line_init(this: *mut Line, text: *const u8, width: i32, kind: i32, talker: *mut c_void) {
+    count(C_LINE_INIT);
     let mut lengths = [0i32; MAX_WRAP as usize];
     let mut offsets = [0i32; MAX_WRAP as usize];
     (*this).width = width;
@@ -698,7 +700,6 @@ unsafe fn line_init(this: *mut Line, text: *const u8, width: i32, kind: i32, tal
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_line_init(this: *mut Line, text: *const u8, width: i32, kind: i32, talker: *mut c_void) {
-    count(C_LINE_INIT);
     line_init(this, text, width, kind, talker)
 }
 
@@ -723,6 +724,7 @@ unsafe fn wrap_rows(rows: &mut [[u8; ROW]; MAX_WRAP as usize], text: *const u8, 
 }
 
 unsafe fn line_draw(this: *mut Line, scroll: i32) {
+    count(C_LINE_DRAW);
     let mut rows = [[0u8; ROW]; MAX_WRAP as usize];
     let mut segment = [0u8; ROW];
     let mut seg_lengths = [0i32; SEG];
@@ -781,11 +783,11 @@ unsafe fn line_draw(this: *mut Line, scroll: i32) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_line_draw(this: *mut Line, scroll: i32) {
-    count(C_LINE_DRAW);
     line_draw(this, scroll)
 }
 
 unsafe fn entry_init(this: *mut Entry, topic: *mut Topic, width: i32, state: i32) {
+    count(C_ENTRY_INIT);
     let mut lengths = [0i32; MAX_WRAP as usize];
     let mut offsets = [0i32; MAX_WRAP as usize];
     (*this).topic = topic;
@@ -801,7 +803,6 @@ unsafe fn entry_init(this: *mut Entry, topic: *mut Topic, width: i32, state: i32
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_entry_init(this: *mut Entry, topic: *mut Topic, width: i32, state: i32) {
-    count(C_ENTRY_INIT);
     entry_init(this, topic, width, state)
 }
 
@@ -821,6 +822,7 @@ unsafe fn entry_draw_button(this: *mut Entry, scroll: i32, slot: *mut *mut c_cha
 }
 
 unsafe fn entry_draw(this: *mut Entry, scroll: i32) {
+    count(C_ENTRY_DRAW);
     let mut rows = [[0u8; ROW]; MAX_WRAP as usize];
     let fh = font_h();
     match (*this).state {
@@ -850,13 +852,13 @@ unsafe fn entry_draw(this: *mut Entry, scroll: i32) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_entry_draw(this: *mut Entry, scroll: i32) {
-    count(C_ENTRY_DRAW);
     entry_draw(this, scroll)
 }
 
 // ---- The boxes -----------------------------------------------------------------------------------------------------
 
 unsafe fn base_reset(this: *mut BoxBase) {
+    count(C_BASE_RESET);
     (*this).scroll = 0.0;
     (*this).scroll_target = 0;
     (*this).text_height = 0;
@@ -865,11 +867,11 @@ unsafe fn base_reset(this: *mut BoxBase) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_base_reset(this: *mut BoxBase) {
-    count(C_BASE_RESET);
     base_reset(this)
 }
 
 unsafe fn set_rect(this: *mut BoxBase, x: i32, y: i32, w: i32, lines: i32) {
+    count(C_SET_RECT);
     (*this).x = x;
     (*this).y = y;
     (*this).w = w;
@@ -878,11 +880,11 @@ unsafe fn set_rect(this: *mut BoxBase, x: i32, y: i32, w: i32, lines: i32) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_set_rect(this: *mut BoxBase, x: i32, y: i32, w: i32, lines: i32) {
-    count(C_SET_RECT);
     set_rect(this, x, y, w, lines)
 }
 
 unsafe fn add_text(this: *mut TextBox, text: *const u8, kind: i32, spacer: bool, talker: *mut c_void) -> *mut Line {
+    count(C_ADD_TEXT);
     let b = addr_of_mut!((*this).base);
     // an empty line between two texts
     if spacer && (*b).count > 0 {
@@ -944,7 +946,6 @@ unsafe fn add_text(this: *mut TextBox, text: *const u8, kind: i32, spacer: bool,
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_add_text(this: *mut TextBox, text: *const u8, kind: i32, spacer: bool, talker: *mut c_void) -> *mut Line {
-    count(C_ADD_TEXT);
     add_text(this, text, kind, spacer, talker)
 }
 
@@ -982,6 +983,7 @@ pub unsafe extern "C" fn rs_dialogue_last_visible_line(this: *mut TextBox) -> i3
 }
 
 unsafe fn scroll_next_page(this: *mut TextBox) {
+    count(C_SCROLL_NEXT_PAGE);
     let b = addr_of_mut!((*this).base);
     (*b).scroll_target = cvtt((*b).scroll as f64).wrapping_sub(font_h().wrapping_mul((*b).lines));
     let lim = font_h().wrapping_mul((*b).lines).wrapping_sub((*b).text_height);
@@ -1008,22 +1010,22 @@ unsafe fn scroll_next_page(this: *mut TextBox) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_scroll_next_page(this: *mut TextBox) {
-    count(C_SCROLL_NEXT_PAGE);
     scroll_next_page(this)
 }
 
 unsafe fn line_fits(this: *mut TextBox, i: i32) -> bool {
+    count(C_LINE_FITS);
     let l = line_at(this, i);
     let visible = font_h().wrapping_mul((*this).base.lines);
     cvtt((*this).base.scroll as f64).wrapping_add((*l).height).wrapping_add((*l).top) <= visible
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_line_fits(this: *mut TextBox, i: i32) -> bool {
-    count(C_LINE_FITS);
     line_fits(this, i)
 }
 
 unsafe fn box_reset(this: *mut TextBox) {
+    count(C_BOX_RESET);
     base_reset(addr_of_mut!((*this).base));
     for i in 0..LABELS {
         let lb = label_at(this, i);
@@ -1033,7 +1035,6 @@ unsafe fn box_reset(this: *mut TextBox) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_box_reset(this: *mut TextBox) {
-    count(C_BOX_RESET);
     box_reset(this)
 }
 
@@ -1086,6 +1087,7 @@ unsafe fn entry_top_height(r: *mut c_void) -> (i32, i32) {
 }
 
 unsafe fn box_draw(this: *mut TextBox) {
+    count(C_BOX_DRAW);
     let saved = DRAW_BOX;
     DRAW_BOX = this;
     draw_records(addr_of_mut!((*this).base), box_record, line_top_height);
@@ -1093,11 +1095,11 @@ unsafe fn box_draw(this: *mut TextBox) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_box_draw(this: *mut TextBox) {
-    count(C_BOX_DRAW);
     box_draw(this)
 }
 
 unsafe fn topic_add(this: *mut TopicList, topic: *mut Topic, kind: i32) -> *mut Entry {
+    count(C_TOPIC_ADD);
     let b = addr_of_mut!((*this).base);
     let e;
     if (*b).count == RING {
@@ -1117,37 +1119,40 @@ unsafe fn topic_add(this: *mut TopicList, topic: *mut Topic, kind: i32) -> *mut 
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_topic_add(this: *mut TopicList, topic: *mut Topic, kind: i32) -> *mut Entry {
-    count(C_TOPIC_ADD);
     topic_add(this, topic, kind)
 }
 
 unsafe fn item_visible(this: *mut TopicList, item: i32) -> bool {
+    count(C_ITEM_VISIBLE);
     let e = entry_at(this, item);
     let bottom = cvtt((*this).base.scroll as f64).wrapping_add((*e).height).wrapping_add((*e).top);
     bottom > 0 && bottom <= font_h().wrapping_mul((*this).base.lines)
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_item_visible(this: *mut TopicList, item: i32) -> bool {
-    count(C_ITEM_VISIBLE);
     item_visible(this, item)
 }
 
 unsafe fn item_y(this: *mut TopicList, item: i32) -> i32 {
+    count(C_ITEM_Y);
     cvtt((*this).base.scroll as f64).wrapping_add((*entry_at(this, item)).top)
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_item_y(this: *mut TopicList, item: i32) -> i32 {
-    count(C_ITEM_Y);
     item_y(this, item)
 }
 
-#[no_mangle]
-pub unsafe extern "C" fn rs_dialogue_topic_reset(this: *mut TopicList) {
+unsafe fn topic_reset(this: *mut TopicList) {
     count(C_TOPIC_RESET);
     base_reset(addr_of_mut!((*this).base))
 }
+#[no_mangle]
+pub unsafe extern "C" fn rs_dialogue_topic_reset(this: *mut TopicList) {
+    topic_reset(this)
+}
 
 unsafe fn topic_draw(this: *mut TopicList) {
+    count(C_TOPIC_DRAW);
     let saved = DRAW_LIST;
     DRAW_LIST = this;
     draw_records(addr_of_mut!((*this).base), list_record, entry_top_height);
@@ -1155,7 +1160,6 @@ unsafe fn topic_draw(this: *mut TopicList) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_topic_draw(this: *mut TopicList) {
-    count(C_TOPIC_DRAW);
     topic_draw(this)
 }
 
@@ -1164,7 +1168,7 @@ pub unsafe extern "C" fn rs_dialogue_topic_draw(this: *mut TopicList) {
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_topic_box_reset() {
     count(C_TOPIC_BOX_RESET);
-    base_reset(addr_of_mut!((*tl()).base))
+    topic_reset(tl())
 }
 
 #[no_mangle]
@@ -1326,7 +1330,7 @@ pub unsafe extern "C" fn rs_dialogue_frame(key: i32) -> i32 {
                 dialogue_cb_gr_get_string_size(&mut w, &mut h, cs!("more"), -1, -1);
                 if dialogue_cb_mouse_was_pressed(0) && dialogue_cb_point_in_rect(game_mouse_x, game_mouse_y, (*l).base.x, (*l).base.y, w, h) {
                     dialogue_cb_sound_play_2d(0x23, 1.0);
-                    base_reset(addr_of_mut!((*l).base)); // dialogue_topic_box.reset()
+                    topic_reset(l); // dialogue_topic_box.reset()
                     dialogue_topic_box_built = false;
                     scroll_next_page(t);
                 }

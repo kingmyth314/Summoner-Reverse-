@@ -35,6 +35,8 @@ extern bool dialogue_topic_box_built;
 extern int dialogue_mode;
 extern int game_mouse_z;
 extern "C" int rs_dialogue_plant;
+extern const int dialogue_up_arrow_pos[3][2];     // extern under RUST_DIALOGUE (DLG_RDATA)
+extern const int dialogue_down_arrow_pos[3][2];
 
 int game_mouse_x, game_mouse_y;
 int resolution_index;
@@ -743,7 +745,23 @@ int main(int argc, char **argv)
             if (!x.s && x.d == 1)
                 x.s = "";
             break;
-        case RS_DIALOGUE_FRAME: x.c = keys[rndi(7)]; break;
+        case RS_DIALOGUE_FRAME:
+            x.c = keys[rndi(7)];
+            if (rndi(2)) {
+                // the topic mode with both boxes still, the mouse on an arrow or on an entry
+                dialogue_box_base *bx[2] = { &dialogue_text_box, &dialogue_topic_box };
+                dialogue_mode = rndi(4) ? 3 : 1 + rndi(4);
+                for (int k = 0; k < 2; k++) {
+                    bx[k]->scroll = (float)(rndi(3) ? -rndi(200) : 0);
+                    bx[k]->scroll_target = (int)bx[k]->scroll;
+                }
+                if (rndi(2)) {
+                    const int (*pos)[2] = rndi(2) ? dialogue_up_arrow_pos : dialogue_down_arrow_pos;
+                    game_mouse_x = pos[resolution_index][0] + dialogue_buttons[0].x + rndi(4);
+                    game_mouse_y = pos[resolution_index][1] + dialogue_buttons[0].y + rndi(4);
+                }
+            }
+            break;
         case RS_DIALOGUE_MOUSE_IN_PANEL:
             x.c = dialogue_buttons[0].x + rndi(dialogue_buttons[0].w + 3) - 1;
             x.d = dialogue_buttons[0].y + rndi(dialogue_buttons[0].h + 3) - 1;

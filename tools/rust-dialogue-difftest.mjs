@@ -78,6 +78,8 @@ const MUTANTS = [
   ["panel", "init", "void dialogue_init(", "dialogue_mode = 1;", "dialogue_mode = 2;"],
   ["panel", "leave", "void dialogue_leave()", "localize_strings[476]", "localize_strings[477]"],
   ["panel", "frame", "int dialogue_frame(", "dialogue_selected_topic = i;", "dialogue_selected_topic = i + 1;"],
+  ["panel", "frame", "int dialogue_frame(", "&& last < dialogue_topic_box.count - 1) {", "&& last < dialogue_topic_box.count) {"],
+  ["panel", "frame", "int dialogue_frame(", "scroll_target = -dialogue_topic_box.entry[first - 1].top;", "scroll_target = -dialogue_topic_box.entry[first].top;"],
   ["panel", "draw", "void dialogue_draw()", "(i == dialogue_selected_topic) ? 4 : 3;", "(i == dialogue_selected_topic) ? 3 : 4;"],
   ["panel", "mouse_in_panel", "bool dialogue_mouse_in_panel(", "dialogue_buttons[0].w, dialogue_buttons[0].h);", "dialogue_buttons[0].h, dialogue_buttons[0].w);"],
   ["table", "speaker_init", "void conversation_speaker::init(", "move_out_time = 1500;", "move_out_time = 1501;"],

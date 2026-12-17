@@ -12,8 +12,9 @@
 //   changes state. Their callees outside the units only read (the font, gr_split_str, the mouse, the TextFile reads
 //   within its object) or write inside the snapshot; localize_topic_name rewrites its buffer with the same text.
 // - compared with a dry run (dialogue_frame, dialogue_leave, parse_cflags): the Rust runs first in dry mode, in which
-//   the shims that act on the world (the conversation's end_cleanup / request_end / choose_topic, sounds, the HUD
-//   message, TextFile::Close, the interface screen) do nothing and record that they were asked. If the Rust asked for
+//   the shims that act on the world (the conversation's end_cleanup / request_end / choose_topic, the HUD message,
+//   TextFile::Close, the interface screen) do nothing and record that they were asked; sounds are swallowed without
+//   a record (they change nothing the comparison reads; the C++ side plays them). If the Rust asked for
 //   none, the call is compared as above; if it asked for one, the snapshot is written back and the C++ runs alone (the
 //   call is counted as a C++ call, not as compared): the Rust is its own predictor of whether the call acts.
 // - trace-only (they draw, load bitmaps or change the screen): the two record drawers, the two box drawers (they also
@@ -221,7 +222,10 @@ void dialogue_cb_end_cleanup(bool open_shop)
 void dialogue_cb_empty_function() { empty_function(); }
 int dialogue_cb_sound_play_2d(int sound, float volume)
 {
-    DRY_RETURN(0);
+    // A sound changes nothing the comparison reads: the dry run swallows it and the call is still compared (the C++
+    // side plays it once).
+    if (dry)
+        return 0;
     return sound_play_2d(sound, volume);
 }
 void dialogue_cb_request_end()
