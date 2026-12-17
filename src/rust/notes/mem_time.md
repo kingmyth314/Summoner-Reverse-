@@ -85,9 +85,17 @@ experimental build, so the x64 code of the units was read (clang with link-build
   `remain = target - timer_get(); if (remain <= 0) break;` compiles to `subl; jle`, the **signed compare
   `target <= t`** (clang folds the subtraction because its overflow is undefined), and `remain > 1500` to an unsigned
   compare of the wrapped difference (`cmpl $0x5dd; jb`); `frametime_wait_us` is inlined with its argument
-  zero-extended. They differ from the source's reading only when `target` and the clock are more than 2^31 µs apart
-  (a `previous_done_time` over 35 minutes from `now`, with `now - previous_done_time` overflowing; not reachable in a
-  real frame, Inferred). The Rust follows the compiled form. One difference stays: for a wait argument of 2^31 µs or
+  zero-extended. They differ from the source's reading when `target` and the clock are more than 2^31 µs apart, and
+  **that is reachable** (correction, 2026-12-16 21:55, after a review): `timer_get(1000000)` passes `INT_MAX` after
+  35.8 minutes of timer time (and every 71.6 minutes). With `now = 0x7FFFFD00`, `previous_done_time = now - 2000`
+  and the minimum 1/120 s, `target = now + 8333 - 2000` wraps negative, the compiled `target <= t` ends the loop at
+  once although the wrapped difference says about 6 ms are left; the next frames (an overflowing frame, then the
+  clock's own wrap) also skip the wait. So the plain x64 exe drops the limiter for a few frames at that mark, against
+  its comment "wrap-safe signed difference" (Inferred from the disassembly and this arithmetic; not run).
+  **Candidate C++ fix (not applied; the lead's call, since it changes the reference of every build):** compute
+  `remain` as an unsigned subtraction cast to int in FrameDone's FIXED_BUILD loop (`(int)((unsigned)target -
+  (unsigned)timer_get(1000000))`), and give the Rust back its wrapping form (`target.wrapping_sub(t) <= 0`). The
+  Rust follows the compiled form for now, so the check and the traces stay equal to the reference. One difference stays: for a wait argument of 2^31 µs or
   more the plain C++ build's inlined wait zero-extends it, the Rust's call of `frametime_wait_us(int)` sign-extends
   it (the same unreachable case; in the check build both sides call the recorder with the same int).
 - `timer_get` is unoptimised (`#pragma optimize`, D8401, honoured by clang): `ticks * scale` is a signed 64-bit
@@ -234,11 +242,16 @@ All Observed on 2026-12-16 in this worktree.
 1. The game agent's runs requested in `R7\game\requests.md` (mem_time section): plain against `--rust` on
    walk-masad, undead-rider, writer-statscreen, khosani-lab or evil_joseph-fight, inventory-shop; `--rust-check` on
    walk-masad (the 'rust mem_time:' total line: 0 differences).
-2. **A free run of the `--rust-check` exe without FixedFrameTime** (a couple of minutes in a level): the only run of
+2. **A free run of the `--rust` exe without FixedFrameTime** (normal game speed, fps near the cap, the 'rust
+   mem_time:' counters of FrameDone and timer_get nonzero): the only test of the Rust's world shims making their calls
+   for real after start-up (the critical section, the counter, the waits). The difftest runs the check build, where
+   the Rust's calls are replayed or dry, and the scenarios take the virtual clock before the critical section. Read,
+   not run: an open risk until this run.
+3. **A free run of the `--rust-check` exe without FixedFrameTime** (a couple of minutes in a level): the only run of
    the measured FrameDone (limiter, clamps, history, fps, the FrameRateCap carry) and of timer_get's real clock in the
    game. Every scenario runs under FixedFrameTime, so the state traces never execute these paths; until such a run,
    they are class (b) only.
-3. At the merge: the full sweep (only the five units changed; no shipped byte changes) and check.mjs.
+4. At the merge: the full sweep (only the five units changed; no shipped byte changes) and check.mjs.
 
 ## Coverage notes
 
@@ -251,6 +264,14 @@ All Observed on 2026-12-16 in this worktree.
 - Scenario requests: `GameTimer::read` / `write` and `RealtimeTimer::reset` / `GetElapsedTime` to the writer
   (`R7\writer\requests.md`); no scenario of this lane's own (the paths it needs are the writer's save and conversation
   scenarios, and the measured frame needs a run without FixedFrameTime, which repro-run does not do).
+
+## Open risks
+
+- The limiter at the clock's 35.8-minute mark (above): a C++ behaviour the Rust reproduces; candidate fix for the lead.
+- The `--rust` exe's real-clock path after start-up is untested until the free run (item 2 above).
+- In the check exe: a full recorder counts a difference, and a Rust that runs past it stops the program
+  (`exit(3)`, logged); `DebugError`'s check keeps the module lock until the exit; `GameTimer::read`'s check compares
+  the Rust with `SetTimeout(int)` on the int read once (the body of `cpp_read`, not `cpp_read` itself).
 
 ## Traps
 
