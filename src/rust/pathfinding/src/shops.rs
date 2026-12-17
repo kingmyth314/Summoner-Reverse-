@@ -27,7 +27,7 @@
 //! (update_button_states, draw_item_list, the row click of handle_click) are dereferenced here too.
 
 use crate::glue::cvtt;
-use core::ffi::{c_char, c_void};
+use core::ffi::c_char;
 
 pub const C_UPDATE_BUTTON_STATES: usize = 0;
 pub const C_GET_LIST_ITEM: usize = 1;
@@ -266,6 +266,7 @@ pub use game::*;
 #[cfg(not(test))]
 mod game {
 use super::*;
+use core::ffi::c_void;
 use core::ptr::{addr_of, addr_of_mut};
 
 extern "C" {
@@ -1043,7 +1044,8 @@ pub unsafe extern "C" fn rs_shops_sell_item(row: i32) {
         return;
     }
     shops_cb_sound_play_2d(0x2b, 1.0);
-    party_gold = party_gold.wrapping_add((*entry).price);
+    // The planted state fault (SHOPS_PLANT_STATE) also pays one gold more per sale: the state trace's gold sees it.
+    party_gold = party_gold.wrapping_add((*entry).price).wrapping_add(shops_plant_state);
     (*inv(s)).count = (*inv(s)).count.wrapping_sub(1);
     if (*inv(s)).count <= 0 {
         shops_cb_party_inventory_remove(s, true, 1);
