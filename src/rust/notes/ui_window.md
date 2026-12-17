@@ -19,9 +19,10 @@ windows in `vsdk/window.cpp` and `game/new_pickup.cpp`; `tools/rust-ui_window-di
 | Rust and glue written; first Rust build (rustc, the difftest crate) | about 07:12 |
 | Difftest 0 differences (after three fixes in the test's world); port committed (534e5dd5) | 07:18 / 07:22 |
 | Mutants 36 of 38 (one equivalent, one world gap), fixed | 07:25 |
-| `--rust`, `--rust-check` link builds; notes | see "Checks" |
+| `--rust`, `--rust-check` link builds (unresolved 0); notes; acceptance request to the game agent | 07:40-08:00 |
 
-Code lines of the two units (non-blank, not a `//` comment or preprocessor line, before the windows): see "Checks".
+Code lines of the two units (non-blank, not a `//` comment or preprocessor line, at 35732b76): 1,320 + 469 = 1,789 (window.cpp's
+nine parsers and load_table, not ported, are most of its 1,320).
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -147,10 +148,11 @@ difftest.
 | pickup_init, take_selected, close, button_action, update_buttons, draw, draw_scrollbar, draw_item_list | t | (a) writer-pickup-bag (mixed path: the agent's bag, then the player's X and clicks) |
 | pickup_update_scrollbar, mouse_in_panel | c | (a) writer-pickup-bag |
 | pickup_frame, handle_click, list_handle_click, leave | c* | (a) writer-pickup-bag |
-| pickup_thumb_height, page_up, page_down, scroll_up, scroll_down, drag_scrollbar | c | (b); ui_window-pickup-scroll (queued) would make them (a) |
+| pickup_thumb_height, page_up, page_down, scroll_up, scroll_down, drag_scrollbar | c | (a) ui_window-pickup-scroll (the same mixed path; the posted mouse wheel reached page_up / page_down) |
 
-Counts: (a) 27, (b) 11, (c) 0 (Observed for the (a) reach in the game agent's queue results of 2026-12-17, 07:10 and
-07:18; ui_window-pickup-scroll pending).
+Counts: (a) 33, (b) 5, (c) 0 (Observed for the (a) reach in the game agent's queue results of 2026-12-17, 07:10, 07:18
+and 07:23: ui_window-pickup-scroll ran, two plain runs identical in the state trace, the screen trace and GrTrace, and
+reached 18 of the 21 pickup functions, among them all six above; with writer-pickup-bag and the load, all 21).
 
 **The "can act" predictions** (check mode, pure queries only): `pickup_handle_click` acts on Enter, Esc or a mouse
 press (`mouse_was_pressed(0)`); `pickup_frame` by its mouse mode (0: as handle_click; 1 always: update_buttons fires
@@ -179,7 +181,10 @@ find_nearest_* and hit_test, ui_widgets' get_size, input_os' mouse) run their ow
 | `--config fixed` (VC6) with the windows | 259 units, unresolved 0, multiply defined 0 |
 | `cargo test --release` | 182 passed |
 | `node tools/rust-ui_window-difftest.mjs` (38,000 cases) | **0 differences** (07:18) |
-| `--mutate all` (38,000 cases each) | 36 of 38 first; `is_disabled` (the world had no group below the current one) and `pickup_page_up` (`(pos <= 0) - 1` -> `(pos < 0) - 1` is equivalent: at 0 both clear) fixed / replaced |
+| `node tools/rust-ui_window-difftest.mjs` (380,000 cases, 10,000 per function) | **0 differences** (6.0 s) |
+| `--mutate all` (38,000 cases each) | 36 of 38 first; `is_disabled` (the world had no group below the current one: fixed) and `pickup_page_up` (`(pos <= 0) - 1` -> `(pos < 0) - 1` is equivalent: at 0 both clear; replaced by `> 0` -> `> 1`); both re-run with 380,000 cases: caught (1,550 and 749 differences). **38 of 38 caught** |
+| `--rust` link (x64 experimental clang) | 259 units, unresolved 0, multiply defined 0, `.addr` written |
+| `--rust-check` link | 259 units, unresolved 0, multiply defined 0 |
 
 ## Planted faults (for the acceptance runs)
 
@@ -219,5 +224,5 @@ run on the `--rust` exe, compare with the settled build):
 
 - The window half is reached only through the debug states screen (state 8, a harness entry): no player path exists in
   the game for a VSDK window this round (new_assess / new_itemtrade are round 9).
-- The pickup screen's scenario opens a harness-made bag (`bag N`), then follows the player's path.
+- The pickup screen's scenarios open a harness-made bag (`bag N`), then follows the player's path.
 - Check mode has not run in the game yet (Unknown until the game agent's `--rust-check` runs).
