@@ -17,12 +17,13 @@ difftest.cpp` and `difftest_root.rs`; the scenario `tools/repro/ui_gadget-loadga
 | Start (base fast-forwarded to 20682d9, Sum.exe and the address list copied) | 19:45 |
 | Glue design written and sent (`R7\ui_widgets\design.md`), reviewed with the advisor | about 19:55-20:00 |
 | Rename windows in the four units, syntax-checked both ways; strict sweep 0 lost; design corrections appended | 20:00 |
-| End of the pre-port check (all 84 functions byte-match; scope reasons confirmed) | 20:01 |
+| End of the pre-port check (all 84 functions byte-match) | 20:01 (the scope-ledger name scan ran later, about 20:29) |
 | Rust and glue written; first Rust build (cargo) | 20:05 |
 | `--rust` link build: unresolved 0, multiply defined 0, `.addr` written | 20:15 |
 | Difftest 0 differences (one fix in the test's world); 66 of 66 mutants (two replaced) | 20:20 / 20:27 |
 | Port committed (769cd2c); `--rust-check`, plain x64 and `--config fixed` builds started | 20:28 |
-| Notes | 20:30 |
+| Lead message: clear_focus defect confirmed in the disassembly and fixed (c5ac435) | 20:35 |
+| plain, fixed, check, final `--rust` / `--rust-check` builds; notes; end | 20:48-21:12 |
 
 Code lines ported (non-blank, not a comment or preprocessor line, of the four units before the windows): 419 + 500 +
 183 + 57 = 1,159 (data and the 18 functions not ported included).
@@ -145,6 +146,11 @@ is game code), draws (accepted on GrTrace and the screen trace's draw hash), sou
 calls in the survey). `ui_gadget-loadgame.txt` ran (game agent, 20:29: repeatable, screen trace identical on two plain runs) and reached
 clear_focus, fire_click, find_nearest_left, is_shown, get_mask_pixel and both is_selectable.
 
+**Virtual callees of compared functions (read, 2026-12-16):** `hit_test` / `get_mask_pixel` reach `ui_container::get_mask_pixel`
+(reads its mask; under `FIXED_BUILD` `exp_bm_real_point`, which reads the bitmap table) and `ui_window::get_mask_pixel` (reads);
+`find_nearest_*` reach the `is_selectable` of checkbox, input box and button (`is_shown() && !is_disabled()`), all reads.
+So they stay compared.
+
 **Check-mode snapshots:** the object (gadget part, or the whole button / static), the window object whole, the link
 fields of every gadget in the window's list (a block of its own in the glue, compared per gadget: the shared snapshot
 has 64 ranges), the old and new parent, `ui_next_auto_id` (written by ui_element::init), `ui_nav_best_gadget` /
@@ -157,8 +163,8 @@ members run that lane's own check (independent depth guard); only `ui_element::i
 |---|---|
 | `cargo test --release` | 169 passed (no test of its own: the module's code is behind `cfg(not(test))`; layouts are compile-time asserts in both builds) |
 | `--rust` link (`--config experimental --compiler clang --arch x64 --rust`) | 259 units, unresolved 0, multiply defined 0, `.addr` written (20:15) |
-| `--rust-check` (before D-R7-UG1), plain x64 (with it), `--config fixed` (VC6, with it) | each unresolved 0, multiply defined 0 (20:29-21:00) |
-| `--rust` and `--rust-check` relinked on the final sources | see the final report (FINAL_RUST) |
+| `--rust-check`, plain x64, `--config fixed` (VC6), all with D-R7-UG1 | each unresolved 0, multiply defined 0 (20:29-21:00) |
+| `--rust` and `--rust-check` relinked on the final sources (c5ac435 and later) | each unresolved 0, multiply defined 0, `.addr` beside every exe (21:11) |
 | Difftest after D-R7-UG1 (clear_focus with NULL `this` in one case of five) | 198,000 cases, 0 differences; the clear_focus mutant caught |
 | Strict sweep of the four units, windows in | 83 match, 0 lost |
 | `node tools/rust-ui_gadget-difftest.mjs` | 198,000 cases (3,000 per function), **0 differences** |
@@ -179,9 +185,13 @@ a button in state 5 with no drag reads NULL in both (not a game state).
   `ui_gadget-loadgame` and `levels48` (progress); with `[Debug] ScreenTrace` / `ScreenTraceDraws` and `GrTrace`:
   identical state and draw hashes. `writer-ui-options` reaches no widget unit (Observed by the game agent: the options
   screen draws its own button table). Requested in `R7\game\requests.md`.
-- Planted faults for the screen trace: build with one mutant of the difftest table applied to the **Rust** (e.g.
-  `button_face`'s `colors.add(10)` -> `add(9)` in `rs_ui_gadget_button_draw`, and `(*b).state = 7` -> `6` in
-  `fire_click`) as a scratch build; both must differ in the draw / state hash on `ui_gadget-loadgame`.
+- Planted faults (scratch builds, never committed): `R7\ui_gadget\fault-draw.patch` (a button's label one pixel to
+  the right: draw hash, GrTrace) and `R7\ui_gadget\fault-state.patch` (a left click never fires: Cancel no longer
+  leaves state 8: state trace); `git apply`, link `--rust`, run `writer-ui-state8-widgets-v2` or `ui_gadget-loadgame`
+  against plain: both must differ.
+- **Check mode in the game**: the acceptance scenarios once on `--rust-check`; expected no `rust ui_gadget: ... differs`
+  line. The difftest compiles the glue with `UI_GADGET_DIFFTEST`, which bypasses the check frames, so check mode has
+  not run anywhere yet (Unknown until then).
 - At the merge: the `MODERN_FINAL` shared change above.
 
 ## Open risks
@@ -189,4 +199,6 @@ a button in state 5 with no drag reads NULL in both (not a game state).
 - Most of the widget code is reached only by the debug load screen (state 8, harness entry): class (a) rests on
   `writer-states-loadgame` and the new scenario.
 - The final-class device until the header changes.
-- The scenario's click positions are Inferred from ui_screens-menus.txt's mapping (written without a run).
+- Check mode has not run (above).
+- D-R7-UG1's asm barrier is under `MODERN_BUILD`, which the 32-bit clang build also defines; only the x64 build was
+  built with it (GCC-style `__asm__` is accepted by clang in both targets; Inferred, not built).
