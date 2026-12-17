@@ -596,8 +596,10 @@ static void st_dump_hud(FILE *f, int frame)
 }
 
 // ---- Every frame: the interface core (round 8, ui_core; game/unnamed_interface_0x411270.cpp) ---------------------------
-// The choice popup's contents, the tooltip, the HUD message lines by validity and text, the pulse and the leader marker
-// phase, the cutscene loading bar, the UI model light count, status_character by handle.
+// The choice popup's contents, the tooltip, the HUD message lines by validity and text, the cutscene loading bar, the
+// UI model light count, status_character by handle. Not the pulse and the leader marker phase (round 8 merge,
+// 2026-12-17, as ui_core.md asked): they accumulate from process start, so frame 0 differed between two runs of one
+// exe (Observed by the game agent on three scenarios); their effect on colours is in the draw hash.
 static void st_hash_core(st_hasher &x)
 {
     if (ui_choice_popup_flags & 0x80000000u) {
@@ -623,10 +625,6 @@ static void st_hash_core(st_hasher &x)
     x.i(hud_chain_message_timer.value >= 0 ? 1 : 0);
     if (hud_chain_message_timer.value >= 0)
         x.s(hud_chain_message_text, 16);
-    x.bytes(&interface_pulse_time, 4);
-    x.bytes(&ui_pulse_scale_phase, 4);
-    x.bytes(&ui_pulse_rgb_phase, 4);
-    x.bytes(&leader_marker_phase, 4);
     x.i(cutscene_loading_progress); x.i(cutscene_loading_total);
     x.i(ui_3d_light_count);
     x.i(status_character ? status_character->handle : -1);   // by handle, never as a pointer
@@ -636,12 +634,10 @@ static void st_dump_core(FILE *f, int frame)
 {
     char t[0x110];
     st_word(t, sizeof t, ui_tooltip_visible ? ui_tooltip_text : "", 64);
-    fprintf(f, "D %d U0 tip %d at %d,%d size %d,%d rect %d,%d,%d,%d text %s msg %d chain %d pulse %08x scale %08x "
-            "rgb %08x marker %08x load %d/%d lights %d status %d\n", frame, ui_tooltip_visible ? 1 : 0, ui_tooltip_x,
+    fprintf(f, "D %d U0 tip %d at %d,%d size %d,%d rect %d,%d,%d,%d text %s msg %d chain %d load %d/%d lights %d status %d\n", frame, ui_tooltip_visible ? 1 : 0, ui_tooltip_x,
             ui_tooltip_y, ui_tooltip_text_w, ui_tooltip_text_h, ui_tooltip_rect_x, ui_tooltip_rect_y, ui_tooltip_rect_w,
             ui_tooltip_rect_h, t, hud_message_timer.value >= 0 ? 1 : 0, hud_chain_message_timer.value >= 0 ? 1 : 0,
-            st_fbits(interface_pulse_time), st_fbits(ui_pulse_scale_phase), st_fbits(ui_pulse_rgb_phase),
-            st_fbits(leader_marker_phase), cutscene_loading_progress, cutscene_loading_total, ui_3d_light_count,
+            cutscene_loading_progress, cutscene_loading_total, ui_3d_light_count,
             status_character ? status_character->handle : -1);
     if (ui_choice_popup_flags & 0x80000000u) {
         const ui_choice_popup_state &p = ui_choice_popup;
