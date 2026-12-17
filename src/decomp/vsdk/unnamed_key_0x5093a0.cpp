@@ -29,6 +29,10 @@
 #ifdef MODERN_BUILD
 #include "modern/modern.h"
 #endif
+#ifdef RUST_INPUT_OS
+#define INPUT_OS_UNIT                                  // the Rust port's rename windows and check-mode recorder (input_os)
+#include "engine/rust/input_os_rust.h"
+#endif
 
 // ---- .data (0x5a64bc-0x5a6cbf) -------------------------------------------------------------------------
 bool key_repeat_enabled = true;                      // 0x5a64bc held keys repeat in the queue (key_init sets it; name ours)
@@ -132,6 +136,9 @@ bool key_numlock_restore;                            // 0x25daa75
 bool key_numlock_fix_enabled;                        // 0x25daa76
 bool key_debug_modifier;                             // 0x25daa77
 
+#ifdef RUST_INPUT_OS
+#define key_mark cpp_key_mark
+#endif
 // 0x5093a0  Confidence: exact (D14001: key_tab as one object). The repeat test as an else-if that leaves
 // early; the compiler merged its unlock with the common one. The layout swap first; scan code 0xc5 (Pause) turns NumLock off again when the
 // fix is on. A release counts and adds the held time (0 when the clock went backwards); a press counts once,
@@ -197,7 +204,11 @@ void key_mark(int code, int state, int latency)
     }
     LeaveCriticalSection(&key_lock);
 }
+#undef key_mark
 
+#ifdef RUST_INPUT_OS
+#define key_remap_layout cpp_key_remap_layout
+#endif
 // 0x509560  Confidence: exact (D11400: the four layouts as an if chain in the code's order 1, 4, 2, 3, each
 // assigning code; layouts 2 and 3 are switches, layout 2's cases in the binary's block order). 1: the UK backslash 0x56 -> 0x2b; 2: AZERTY (A/Q, Z/W, M/;/,
 // rotated); 3: QWERTZ (Y/Z); 4: scan code 0 -> A (see NOTES).
@@ -227,17 +238,29 @@ int key_remap_layout(int code)
     }
     return code;
 }
+#undef key_remap_layout
 
+#ifdef RUST_INPUT_OS
+#define key_numlock_off cpp_key_numlock_off
+#endif
 // 0x509630  Confidence: exact.
 void key_numlock_off()
 {
+#if defined(RUST_INPUT_OS) || defined(SETTLE_UNINIT)
+    BYTE state[256] = {0};   // settled (input_os.md): unwritten if GetKeyboardState fails; the Rust reads 0
+#else
     BYTE state[256];
+#endif
 
     GetKeyboardState(state);
     state[VK_NUMLOCK] = 0;
     SetKeyboardState(state);
 }
+#undef key_numlock_off
 
+#ifdef RUST_INPUT_OS
+#define key_on_keydown cpp_key_on_keydown
+#endif
 // 0x509660  Confidence: exact (the three key_mark calls are the compiler's tail copies of one). The scan
 // code from lParam bits 16-23 (+0x80 for extended keys); Print Screen (VK_SNAPSHOT) is KEY_SYSRQ, the right
 // shift and alt keys count as the left ones.
@@ -258,7 +281,11 @@ void key_on_keydown(int vk, int lparam, int latency)
         scancode = KEY_LALT;
     key_mark(scancode, 1, latency);
 }
+#undef key_on_keydown
 
+#ifdef RUST_INPUT_OS
+#define key_on_keyup cpp_key_on_keyup
+#endif
 // 0x5096e0  Confidence: exact (as key_on_keydown). Windows sends Print Screen only on the way up, so it is
 // marked down and up here.
 void key_on_keyup(int vk, int lparam, int latency)
@@ -283,7 +310,11 @@ void key_on_keyup(int vk, int lparam, int latency)
         key_mark(scancode, 0, latency);
     }
 }
+#undef key_on_keyup
 
+#ifdef RUST_INPUT_OS
+#define key_init cpp_key_init
+#endif
 // 0x509770  Confidence: exact. key_flush runs before key_inited is set, so it returns at once (see NOTES).
 void key_init(int layout, bool fix_numlock)
 {
@@ -303,7 +334,11 @@ void key_init(int layout, bool fix_numlock)
     atexit(key_close);
     key_inited = true;
 }
+#undef key_init
 
+#ifdef RUST_INPUT_OS
+#define key_close cpp_key_close
+#endif
 // 0x509810  Confidence: exact.
 void key_close()
 {
@@ -316,17 +351,29 @@ void key_close()
     key_inited = false;
     DeleteCriticalSection(&key_lock);
 }
+#undef key_close
 
+#ifdef RUST_INPUT_OS
+#define key_numlock_on cpp_key_numlock_on
+#endif
 // 0x509850  Confidence: exact.
 void key_numlock_on()
 {
+#if defined(RUST_INPUT_OS) || defined(SETTLE_UNINIT)
+    BYTE state[256] = {0};   // settled (input_os.md): unwritten if GetKeyboardState fails; the Rust reads 0
+#else
     BYTE state[256];
+#endif
 
     GetKeyboardState(state);
     state[VK_NUMLOCK] = 1;
     SetKeyboardState(state);
 }
+#undef key_numlock_on
 
+#ifdef RUST_INPUT_OS
+#define key_msg_handler cpp_key_msg_handler
+#endif
 // 0x509880  Confidence: exact (GetMessageTime is called before timeGetTime; the order the two calls of the
 // subtraction are written in is a guess). The latency of the message (never negative); focus changes flush
 // the key states (two identical cases).
@@ -360,7 +407,11 @@ void key_msg_handler(UINT msg, WPARAM wparam, LPARAM lparam)
         break;
     }
 }
+#undef key_msg_handler
 
+#ifdef RUST_INPUT_OS
+#define key_numlock_fix cpp_key_numlock_fix
+#endif
 // 0x509a00  Confidence: exact. Windows 9x only: NumLock off (restored by key_close). -1 on NT.
 int key_numlock_fix()
 {
@@ -376,15 +427,24 @@ int key_numlock_fix()
     }
     return 0;
 }
+#undef key_numlock_fix
 
+#ifdef RUST_INPUT_OS
+#define key_numlock_is_on cpp_key_numlock_is_on
+#endif
 // 0x509a50  Confidence: exact.
 bool key_numlock_is_on()
 {
+#if defined(RUST_INPUT_OS) || defined(SETTLE_UNINIT)
+    BYTE state[256] = {0};   // settled (input_os.md): unwritten if GetKeyboardState fails; the Rust reads 0
+#else
     BYTE state[256];
+#endif
 
     GetKeyboardState(state);
     return state[VK_NUMLOCK] ? true : false;
 }
+#undef key_numlock_is_on
 
 // 0x509a80  Confidence: exact (a tail jump to key_inkey). Spins until a key is queued.
 int key_getch()
@@ -396,6 +456,9 @@ int key_getch()
     return key_inkey();
 }
 
+#ifdef RUST_INPUT_OS
+#define key_flush cpp_key_flush
+#endif
 // 0x509ab0  Confidence: exact (D14001: with key_tab one object the table loops stay loops; the key_down_state
 // clear inside the table loop, which 8966 moves out as rep stosd before it). Empties the queue and every key's state and counters.
 void key_flush()
@@ -423,6 +486,7 @@ void key_flush()
     }
     LeaveCriticalSection(&key_lock);
 }
+#undef key_flush
 
 // 0x509b50  Confidence: exact (D14001: key_tab as one object). One key's state (no bounds check).
 void key_clear(int key)
@@ -442,6 +506,9 @@ void key_clear(int key)
     LeaveCriticalSection(&key_lock);
 }
 
+#ifdef RUST_INPUT_OS
+#define key_down_time cpp_key_down_time
+#endif
 // 0x509bb0  Confidence: exact (the unsigned to float conversions: the code loads the held time as a 64-bit
 // integer and divides by the low dword of the elapsed time). The fraction of the time since the last call
 // the key was down: within 1 ms of the last call 1.0 while down, else 0.0; a released key returns its
@@ -477,7 +544,11 @@ float key_down_time(int key)
     LeaveCriticalSection(&key_lock);
     return (float)held / (float)elapsed;
 }
+#undef key_down_time
 
+#ifdef RUST_INPUT_OS
+#define key_to_ascii cpp_key_to_ascii
+#endif
 // 0x509ca0  Confidence: exact.
 int key_to_ascii(int key)
 {
@@ -496,7 +567,11 @@ int key_to_ascii(int key)
         return key_ascii_table_shifted[key];
     return key_ascii_table[key];
 }
+#undef key_to_ascii
 
+#ifdef RUST_INPUT_OS
+#define key_inkey cpp_key_inkey
+#endif
 // 0x509ce0  Confidence: exact.
 int key_inkey()
 {
@@ -514,6 +589,7 @@ int key_inkey()
     LeaveCriticalSection(&key_lock);
     return key;
 }
+#undef key_inkey
 
 // 0x509d40  Confidence: exact. A full queue is not checked: the tail then meets the head and the queued keys
 // are lost (see NOTES).
@@ -552,6 +628,9 @@ int key_get_shift_status()
     return status;
 }
 
+#ifdef RUST_INPUT_OS
+#define key_get_press_count cpp_key_get_press_count
+#endif
 // 0x509e20  Confidence: exact.
 int key_get_press_count(int key)
 {
@@ -565,6 +644,7 @@ int key_get_press_count(int key)
     LeaveCriticalSection(&key_lock);
     return count;
 }
+#undef key_get_press_count
 
 // 0x509e70  Confidence: exact.
 int key_get_release_count(int key)
@@ -580,6 +660,9 @@ int key_get_release_count(int key)
     return count;
 }
 
+#ifdef RUST_INPUT_OS
+#define key_queue_not_empty cpp_key_queue_not_empty
+#endif
 // 0x509ec0  Confidence: exact.
 int key_queue_not_empty()
 {
@@ -593,12 +676,17 @@ int key_queue_not_empty()
     LeaveCriticalSection(&key_lock);
     return result;
 }
+#undef key_queue_not_empty
 
+#ifdef RUST_INPUT_OS
+#define key_is_down cpp_key_is_down
+#endif
 // 0x509f00  Confidence: exact. No bounds check.
 bool key_is_down(int key)
 {
     return key_down_state[key];
 }
+#undef key_is_down
 
 // 0x509f10  Confidence: exact.
 void key_enable_debug_modifier()

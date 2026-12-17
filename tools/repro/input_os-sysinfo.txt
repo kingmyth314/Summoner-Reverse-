@@ -1,0 +1,27 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round 7, input_os porter, 2026-12-16, WRITTEN WITHOUT A RUN. The console's "sysinfo" (vsdk/unnamed_os_0x530b90.cpp:
+# cmd_sysinfo -> PrintSystemInfo -> cpu_identify -> cpu_read_tsc), which no scenario reached in round 6's survey, and
+# "slew" twice (cmd_slew -> slew_set_enabled, on and off: the camera's state push and pop), sent through [ConsoleKeys]
+# #ini lines and postkey as writer-console-engine.txt does. sysinfo spins on the real clock (CPU speed 100 ms, RAM test
+# 1 s) and prints into a text buffer that print_to_console drops (empty in this build); under FixedFrameTime the frame
+# times stay virtual, so the trace should not see it (Inferred). Its values (MHz, MB/s) differ from run to run, but
+# nothing stores them. 900 frames = 15 s.
+#ini ConsoleKeys Numpad1=sysinfo
+#ini ConsoleKeys Numpad2=slew
+#ini ConsoleKeys Numpad3=? slew
+atframe 120
+info
+postkey Numpad1
+atframe 300
+postkey Numpad2
+atframe 360
+postkey Numpad3
+atframe 480
+postkey Numpad2
+atframe 540
+postkey Numpad1
+atframe 720
+info
+party
+atframe 900
+info

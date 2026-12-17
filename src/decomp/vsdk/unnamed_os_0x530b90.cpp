@@ -35,17 +35,27 @@
 #include "vsdk/os/timer.h"
 #include "vsdk/os/console.h"
 #include "vsdk/os/vstring.h"
+#ifdef RUST_INPUT_OS
+#define INPUT_OS_UNIT                                  // the Rust port's rename windows and check-mode recorder (input_os)
+#include "engine/rust/input_os_rust.h"
+#endif
 
 // ---- .bss (0x2cbfce0-0x2cbff27, address order) ------------------------------------------------------
 char os_mutex_name[0x80];                // 0x2cbfce0
 os_msg_handler os_msg_handlers[32];      // 0x2cbfd60 (no bounds check in os_add_msg_handler)
 char os_window_title[0x80];              // 0x2cbfde0 (sum.symbols 0x98: the critical section starts at 0x2cbfe60)
-static CRITICAL_SECTION os_critical_section;   // 0x2cbfe60 (name ours) initialised by os_init, no other use
+#ifndef RUST_INPUT_OS
+static
+#endif
+CRITICAL_SECTION os_critical_section;          // 0x2cbfe60 (name ours) initialised by os_init, no other use (not static in the Rust builds: the Rust's os_init initialises it)
 char os_window_class[0x88];              // 0x2cbfe78
 // 0x2cbff00 ccmd_sysinfo (console_command, defined with the sysinfo code).
 int os_prev_instance_found;              // 0x2cbff0c
 HWND main_wnd;                           // 0x2cbff10
-static HANDLE os_main_thread;            // 0x2cbff14 (name ours) SetThreadPriority target, never set (NULL)
+#ifndef RUST_INPUT_OS
+static
+#endif
+HANDLE os_main_thread;                   // 0x2cbff14 (name ours) SetThreadPriority target, never set (NULL; not static in the Rust builds: the Rust reads it)
 HANDLE os_instance_mutex;                // 0x2cbff18
 bool is_main_wnd_active;                 // 0x2cbff1c
 int os_inited;                           // 0x2cbff20 (name ours) set by os_init, never read
@@ -53,6 +63,9 @@ int os_num_msg_handlers;                 // 0x2cbff24
 
 static void os_atexit_nop();
 
+#ifdef RUST_INPUT_OS
+#define os_find_window_callback cpp_os_find_window_callback
+#endif
 // 0x530b90  Confidence: exact.
 BOOL CALLBACK os_find_window_callback(HWND hwnd, LPARAM title)
 {
@@ -64,30 +77,47 @@ BOOL CALLBACK os_find_window_callback(HWND hwnd, LPARAM title)
     }
     return TRUE;
 }
+#undef os_find_window_callback
 
+#ifdef RUST_INPUT_OS
+#define timer_wait cpp_timer_wait
+#endif
 // 0x530bf0  Confidence: exact (sum.symbols module vsdk\os; declared in vsdk/os/timer.h).
 void timer_wait(int ms)
 {
     Sleep(ms);
 }
+#undef timer_wait
 
+#ifdef RUST_INPUT_OS
+#define os_get_main_wnd cpp_os_get_main_wnd
+#endif
 // 0x530c00  Confidence: exact.
 HWND os_get_main_wnd()
 {
     return main_wnd;
 }
+#undef os_get_main_wnd
 
+#ifdef RUST_INPUT_OS
+#define os_foreground cpp_os_foreground
+#endif
 // 0x530c10  Confidence: exact.
 bool os_foreground()
 {
     return is_main_wnd_active;
 }
+#undef os_foreground
 
+#ifdef RUST_INPUT_OS
+#define os_add_msg_handler cpp_os_add_msg_handler
+#endif
 // 0x530c20  Confidence: exact.
 void os_add_msg_handler(os_msg_handler handler)
 {
     os_msg_handlers[os_num_msg_handlers++] = handler;
 }
+#undef os_add_msg_handler
 
 // 0x530c40  Confidence: exact (VC6 byte match, match23; was likely; bare ret; no reference, so the signature is unknown).
 void os_stub_ret_530c40()
@@ -106,12 +136,19 @@ void os_set_window_title(const char *title)
     SetWindowTextA(main_wnd, os_window_title);
 }
 
+#ifdef RUST_INPUT_OS
+#define os_poll cpp_os_poll
+#endif
 // 0x530ca0  Confidence: exact. The message pump the game loops call (decomp76).
 void os_poll()
 {
     os_pump_messages(0);
 }
+#undef os_poll
 
+#ifdef RUST_INPUT_OS
+#define os_pump_messages cpp_os_pump_messages
+#endif
 // 0x530cb0  Confidence: exact (VC6 byte match, match23; was likely; the return value: 0 on both paths, the loop's from PeekMessage's 0). Every
 // waiting message is translated and dispatched; the argument is not read (decomp76).
 int os_pump_messages(int unused)
@@ -124,7 +161,11 @@ int os_pump_messages(int unused)
     }
     return 0;
 }
+#undef os_pump_messages
 
+#ifdef RUST_INPUT_OS
+#define os_init cpp_os_init
+#endif
 // 0x530d10  Confidence: exact.
 // A copy that finds the mutex calls ReleaseMutex on the handle it opened (it does not own it) and never
 // closes it; either way the running copy's window is brought to the front and this one exits.
@@ -165,7 +206,11 @@ void os_init(const char *name, const char *title)
     os_find_previous_instance();
     atexit(os_atexit_nop);
 }
+#undef os_init
 
+#ifdef RUST_INPUT_OS
+#define os_find_previous_instance cpp_os_find_previous_instance
+#endif
 // 0x530e40  Confidence: exact (VC6 byte match, match23; was likely; the backward scan: VC6 folded the first '\\' test against the NUL it had just
 // stored, so the loop tests '/' and ':' first).
 // Looks for a window titled "[run] - <exe name> -"; the result (os_prev_instance_found) is never read.
@@ -192,14 +237,22 @@ void os_find_previous_instance()
     sprintf(title, "[run] - %s -", p);
     EnumWindows(os_find_window_callback, (LPARAM)title);
 }
+#undef os_find_previous_instance
 
+#ifdef RUST_INPUT_OS
+#define os_init_window cpp_os_init_window
+#endif
 // 0x530ee0  Confidence: exact (os_init pushes 0; the argument is not read).
 int os_init_window(int unused)
 {
     os_create_window();
     return 0;
 }
+#undef os_init_window
 
+#ifdef RUST_INPUT_OS
+#define os_create_window cpp_os_create_window
+#endif
 // 0x530ef0  Confidence: exact (VC6 byte match, cl 8966; was likely: the WNDCLASSEX field stores are scheduled; the
 // source order is a guess).
 // A 32x32 WS_POPUP window in the screen centre; the renderers resize it.
@@ -233,7 +286,14 @@ int os_create_window()
     SetForegroundWindow(main_wnd);
     return 1;
 }
+#undef os_create_window
 
+#ifdef RUST_INPUT_OS
+#define os_wndproc cpp_os_wndproc
+#ifdef RUST_INPUT_OS_CHECK
+#define os_msg_handlers input_os_wp_handlers   // the handler calls through the recorder (input_os.md)
+#endif
+#endif
 // 0x530ff0  Confidence: exact (VC6 byte match, m-1020b w15; D13907: the handled messages break to one
 // `return 0` after the switch, DefWindowProc is the default, and the four ignored messages are separate
 // cases (one case group makes 8966 test 0x310-0x311 as a range); the 256-byte buffer is the sprintf target).
@@ -299,19 +359,28 @@ LRESULT CALLBACK os_wndproc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     }
     return 0;
 }
+#undef os_wndproc
+#undef os_msg_handlers
 
 // 0x531250  Confidence: exact (VC6 byte match, match23; was likely; bare ret; os_init registers it with atexit; no sum.symbols entry, name ours).
 static void os_atexit_nop()
 {
 }
 
+#ifdef RUST_INPUT_OS
+#define os_close_main_window cpp_os_close_main_window
+#endif
 // 0x531260  Confidence: exact.
 void os_close_main_window()
 {
     ReleaseMutex(os_instance_mutex);
     PostMessageA(main_wnd, WM_DESTROY, 0, 0);
 }
+#undef os_close_main_window
 
+#ifdef RUST_INPUT_OS
+#define os_seed_random cpp_os_seed_random
+#endif
 // 0x531280  Confidence: exact (the last rand is a tail jump).
 void os_seed_random(int seed)
 {
@@ -323,11 +392,15 @@ void os_seed_random(int seed)
     rand();
     rand();
 }
+#undef os_seed_random
 
 // 0x5312c0-0x531b43: cpu_read_tsc, cpu_identify, PrintSystemInfo, the sysinfo console command (module -;
 // written by decomp74, D5608). The original's optimisation switch stands before them:
 #pragma optimize("", off)
 
+#ifdef RUST_INPUT_OS
+#define cpu_read_tsc cpp_cpu_read_tsc
+#endif
 // 0x5312c0  Confidence: exact (/Od: frame, one local; the __asm block saves EBX / ESI / EDI). The low
 // dword of the time stamp counter.
 unsigned int cpu_read_tsc()
@@ -346,7 +419,11 @@ unsigned int cpu_read_tsc()
 #endif
     return t;
 }
+#undef cpu_read_tsc
 
+#ifdef RUST_INPUT_OS
+#define cpu_identify cpp_cpu_identify
+#endif
 // 0x5312d6  Confidence: exact (VC6 byte match, match23; was likely; /Od; locals renamed and declared in reverse so that the /Od frame order
 // (D6101 hash buckets, the same under 8966) gives the binary's slots, D7003; the zeroed CPUID result as a struct
 // whose first member is stored
@@ -575,7 +652,11 @@ done:
         }
     }
 }
+#undef cpu_identify
 
+#ifdef RUST_INPUT_OS
+#define PrintSystemInfo cpp_PrintSystemInfo
+#endif
 // 0x53171f  Confidence: exact (/Od; the two buffers through new and delete temporaries; locals renamed and
 // declared so that the D6101 / D7003 bucket order gives the binary's frame, D11301). Appends the CPU
 // type, speed, extensions and RAM size to tb; with test_ram, copies 256 KB blocks for one second and
@@ -659,6 +740,7 @@ void PrintSystemInfo(TextBuffer *tb, int unused, bool test_ram)
         TextBuffer_printf(tb, "RAM Speed: %d MB/s\n", speed3);
     }
 }
+#undef PrintSystemInfo
 
 // 0x531a80 init_ccmd_sysinfo_entry (/Od: push ebp; call 0x531a8a; pop ebp) /
 // 0x531a8a init_ccmd_sysinfo: the dynamic initialiser of the definition below. Compiler-generated.
