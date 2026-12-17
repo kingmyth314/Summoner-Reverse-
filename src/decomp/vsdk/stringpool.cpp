@@ -18,9 +18,22 @@
 #include "vsdk/os/debug.h"
 #include "vsdk/parse/parse.h"
 
+#ifdef RUST_FILES
+// The Rust port, round 7 (module files): the C++ reference bodies are renamed in windows below; in --rust-check
+// this unit's world calls go to the glue's recorder (modern/rust_files.cpp, "Check mode"). Not original code.
+#include "engine/rust/files_rust.h"
+#ifdef RUST_FILES_CHECK
+#define new new (files_rec_tag)
+#endif
+#endif
+
 // Original __FILE__ of this unit (literal 0x5aca04).
 #define STRINGPOOL_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\os\\stringpool.cpp"
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define Init cpp_Init
+#endif
 // 0x544b80  Confidence: exact (VC6 byte match, match14; was likely) (store order allocated, max_length, length, pool is the scheduler's).
 // count is not cleared.
 void StringPool::Init(char *pool, int max_length, bool allocated)
@@ -30,7 +43,15 @@ void StringPool::Init(char *pool, int max_length, bool allocated)
     length = 0;
     this->pool = pool;
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef Init
+#endif
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define Allocate cpp_Allocate
+#endif
 // 0x544ba0  Confidence: exact. new char[] reaches operator new (0x512550).
 void StringPool::Allocate(int max_length)
 {
@@ -40,14 +61,30 @@ void StringPool::Allocate(int max_length)
     count = 0;
     pool = new char[max_length];
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef Allocate
+#endif
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define Reset cpp_Reset
+#endif
 // 0x544bd0  Confidence: exact.
 void StringPool::Reset()
 {
     length = 0;
     count = 0;
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef Reset
+#endif
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define Release cpp_Release
+#endif
 // 0x544be0  Confidence: exact. Nothing is cleared when pool is NULL.
 void StringPool::Release()
 {
@@ -61,12 +98,24 @@ void StringPool::Release()
         count = 0;
     }
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef Release
+#endif
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define GetLength cpp_GetLength
+#endif
 // 0x544c10  Confidence: exact.
 int StringPool::GetLength()
 {
     return length;
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef GetLength
+#endif
 
 // 0x544c20  Confidence: exact.
 int StringPool::GetRemaining()
@@ -80,6 +129,10 @@ char *StringPool::GetBuffer()
     return pool;
 }
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define Add cpp_Add
+#endif
 // 0x544c40  Confidence: likely (register choice under 8966; m-1021b w11, D19201: new_length before dest, closer).
 // Error line 233 (0xe9).
 char *StringPool::Add(const char *s)
@@ -98,7 +151,15 @@ char *StringPool::Add(const char *s)
     count++;
     return dest;
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef Add
+#endif
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define AddUnique cpp_AddUnique
+#endif
 // 0x544cd0  Confidence: exact.
 const char *StringPool::AddUnique(const char *s)
 {
@@ -116,7 +177,15 @@ const char *StringPool::AddUnique(const char *s)
         return p;
     return Add(s);
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef AddUnique
+#endif
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define AddQuoted cpp_AddQuoted
+#endif
 // 0x544d40  Confidence: exact.
 char *StringPool::AddQuoted(TextFile *tf)
 {
@@ -125,7 +194,15 @@ char *StringPool::AddQuoted(TextFile *tf)
     tf->ParseString(buf, 256, '"', '"');
     return Add(buf);
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef AddQuoted
+#endif
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define AddUniqueQuoted cpp_AddUniqueQuoted
+#endif
 // 0x544d80  Confidence: exact.
 const char *StringPool::AddUniqueQuoted(TextFile *tf)
 {
@@ -134,6 +211,10 @@ const char *StringPool::AddUniqueQuoted(TextFile *tf)
     tf->ParseString(buf, 256, '"', '"');
     return AddUnique(buf);
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef AddUniqueQuoted
+#endif
 
 // 0x544dc0  Confidence: exact (VC6 byte match, match14; was exact).
 StringPool::StringPool()
@@ -163,9 +244,17 @@ StringPool::~StringPool()
     Release();
 }
 
+#ifdef RUST_FILES
+#define StringPool StringPool_files_cpp
+#define SetLength cpp_SetLength
+#endif
 // 0x544e30  Confidence: exact (the compare is unsigned: ja). Truncates back to a saved length.
 void StringPool::SetLength(unsigned int length)
 {
     if (length <= (unsigned int)max_length)
         this->length = length;
 }
+#ifdef RUST_FILES
+#undef StringPool
+#undef SetLength
+#endif

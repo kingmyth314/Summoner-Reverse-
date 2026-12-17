@@ -12,6 +12,17 @@
 #include "vsdk/os/debug.h"
 #include "vsdk/os/registry.h"
 
+#ifdef RUST_FILES
+// The Rust port, round 7 (module files): the C++ reference bodies are renamed in windows below; in --rust-check
+// this unit's world calls go to the glue's recorder (modern/rust_files.cpp, "Check mode"). Not original code.
+#include "engine/rust/files_rust.h"
+#ifdef RUST_FILES_CHECK
+#define GetCommandLineA files_w_GetCommandLineA
+#define atexit files_w_atexit
+#define new new (files_rec_tag)
+#endif
+#endif
+
 // ---- .bss, in address order (0x2dc6ea8-0x2dc705b) ------------------------------------------
 CmdArg cmdline_args[MAX_CMDLINE_ARGS];          // 0x2dc6ea8
 // The list head. Its definition is what produces the four compiler-generated functions at the
@@ -25,12 +36,19 @@ static CmdLineParam cmdline_params(NULL, NULL, true); // 0x2dc7038
 // Read before cmdline.cpp's own initialiser may have run (other files' parameters register first),
 // so it must be zero-initialised .bss, not a constructor-set member.
 static bool cmdline_params_initialized;         // 0x2dc7050
+#ifdef RUST_FILES
+// The Rust port, round 7 (module files): the list head's address for the Rust (files.rs). Not original code.
+extern "C" CmdLineParam *const files_cmdline_head = &cmdline_params;
+#endif
 int cmdline_num_args;                           // 0x2dc7054
 // 0x2dc7058: the default passed to os_registry_read_string. It is a .bss address, so it cannot be
 // a string literal (VC6 puts "" in initialised .data); a zero-filled char array reads as "".
 // Label and size are ours (4 bytes up to the next unit's 0x2dc7060 ccmd object, minus padding).
 static char cmdline_no_options[4];              // 0x2dc7058
 
+#ifdef RUST_FILES
+#define cmdline_init cpp_cmdline_init
+#endif
 // 0x53df10  Confidence: exact (the two 1 KB buffers: frame order cmd_line at +0, options at +0x400).
 // The second argument is pushed by the only caller (cmdline_read_params, push 0 / push 0) but never
 // read. strcpy/strcat are the inline intrinsics (rep movsd/movsb, repne scasb; " " is a 2-byte word
@@ -47,7 +65,13 @@ void cmdline_init(bool check_unknown, int unused)
     cmdline_parse(cmd_line, check_unknown, true);
     atexit(cmdline_free);
 }
+#ifdef RUST_FILES
+#undef cmdline_init
+#endif
 
+#ifdef RUST_FILES
+#define cmdline_free cpp_cmdline_free
+#endif
 // 0x53dfd0  Confidence: exact.
 // atexit handler registered above; also called by cmdline_reparse.
 void cmdline_free()
@@ -66,7 +90,13 @@ void cmdline_free()
     }
     cmdline_num_args = 0;
 }
+#ifdef RUST_FILES
+#undef cmdline_free
+#endif
 
+#ifdef RUST_FILES
+#define cmdline_parse cpp_cmdline_parse
+#endif
 // 0x53e030  Confidence: exact.
 void cmdline_parse(char *cmd_line, bool check_unknown, bool skip_first)
 {
@@ -75,7 +105,13 @@ void cmdline_parse(char *cmd_line, bool check_unknown, bool skip_first)
     if (check_unknown)
         cmdline_check_unknown(cmd_line);
 }
+#ifdef RUST_FILES
+#undef cmdline_parse
+#endif
 
+#ifdef RUST_FILES
+#define cmdline_split cpp_cmdline_split
+#endif
 // 0x53e060  Confidence: exact.
 // strtok on " \t"; a token holding exactly one '"' (strchr == strrchr) toggles the quoted state, and
 // tokens are joined with " " until the closing one. Each finished argument goes into cmdline_args.
@@ -120,7 +156,13 @@ void cmdline_split(char *cmd_line, bool skip_first)
         tok = strtok(NULL, " \t");
     }
 }
+#ifdef RUST_FILES
+#undef cmdline_split
+#endif
 
+#ifdef RUST_FILES
+#define cmdline_match_params cpp_cmdline_match_params
+#endif
 // 0x53e1e0  Confidence: exact.
 void cmdline_match_params()
 {
@@ -133,7 +175,13 @@ void cmdline_match_params()
         }
     }
 }
+#ifdef RUST_FILES
+#undef cmdline_match_params
+#endif
 
+#ifdef RUST_FILES
+#define cmdline_take_argument cpp_cmdline_take_argument
+#endif
 // 0x53e250  Confidence: likely (8966 stores is_done after the inline strcpy, the binary inside it).
 // The message is formatted into a local buffer and then dropped (the debug print is compiled out),
 // so a parameter followed by another option just gets no argument.
@@ -162,7 +210,13 @@ void cmdline_take_argument(CmdLineParam *param, int index)
         }
     }
 }
+#ifdef RUST_FILES
+#undef cmdline_take_argument
+#endif
 
+#ifdef RUST_FILES
+#define cmdline_check_unknown cpp_cmdline_check_unknown
+#endif
 // 0x53e310  Confidence: exact (VC6 byte match, match11; was likely) (the found-branch re-tests p against the list head; VC6 may emit
 // that from this shape or from a found flag). cmd_line is not used.
 // A parameter that takes an argument skips the next entry. Anything else starting with '-' is
@@ -186,6 +240,9 @@ void cmdline_check_unknown(char *cmd_line)
         }
     }
 }
+#ifdef RUST_FILES
+#undef cmdline_check_unknown
+#endif
 
 // 0x53e3c0  Confidence: exact. No reference in the image (dead code).
 void cmdline_reparse(char *cmd_line, bool check_unknown)
@@ -237,6 +294,10 @@ CmdLineParam::~CmdLineParam()
     }
 }
 
+#ifdef RUST_FILES
+#define CmdLineParam CmdLineParam_files_cpp
+#define free_arg cpp_free_arg
+#endif
 // 0x53e480  Confidence: exact.
 void CmdLineParam::free_arg()
 {
@@ -245,18 +306,38 @@ void CmdLineParam::free_arg()
         arg = NULL;
     }
 }
+#ifdef RUST_FILES
+#undef CmdLineParam
+#undef free_arg
+#endif
 
+#ifdef RUST_FILES
+#define CmdLineParam CmdLineParam_files_cpp
+#define found cpp_found
+#endif
 // 0x53e4a0  Confidence: exact.
 bool CmdLineParam::found()
 {
     return name_found;
 }
+#ifdef RUST_FILES
+#undef CmdLineParam
+#undef found
+#endif
 
+#ifdef RUST_FILES
+#define CmdLineParam CmdLineParam_files_cpp
+#define get_arg_int cpp_get_arg_int
+#endif
 // 0x53e4b0  Confidence: exact.
 int CmdLineParam::get_arg_int()
 {
     return atoi(arg);
 }
+#ifdef RUST_FILES
+#undef CmdLineParam
+#undef get_arg_int
+#endif
 
 // 0x53e4c0  Confidence: exact (VC6 byte match, match11; was likely) (float or double return: both leave atof's ST0 untouched).
 // No reference in the image.
