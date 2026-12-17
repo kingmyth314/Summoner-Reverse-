@@ -122,6 +122,10 @@ ui_message_box_show's player stop) are ported with their functions.
 | unpause only when the box's own pause took effect | ClearFrameFlag5bd504 | part of G170 |
 | every 2D draw, clip and screen size through the widescreen wrappers | (ui_shift.h, the whole unit) | FIXED_BUILD widescreen |
 
+The plan's count of 17 is a grep of `FIXED_BUILD` lines (Inferred). By `#ifdef` (Observed, 2026-12-17): 11 blocks in
+the interface unit (init_global 1, interface_frame 2, interface_draw 2, the two macro blocks around
+interface_set_view_clip, K170 1, G170 3: the static flag, show, clear) and the two FIXED_BUILD-only includes
+(`experimental.h`, `ui_shift.h`); the icam unit has none. All are in the table above.
 None has a runtime `[Fixes]` switch in the unit (unconditional under FIXED_BUILD). No `MODERN_BUILD` or
 `EXPERIMENTAL_BUILD` site in the two units.
 
@@ -243,9 +247,12 @@ none. Class (a) still needs the lead's plain vs --rust runs (the acceptance requ
 |---|---|
 | `cargo test --release` | 186 passed (4 ui_core) |
 | `node tools/rust-ui_core-difftest.mjs` (710,000 cases, 10,000 per function) | **0 differences**; 21 stubs (constructors, destructors, new_icam_load's TextFile, data the test writes); events 0 |
-| `--mutate all` (21,300 cases each) | 67 of 71 caught at once; the four not caught (interface_frame, point_in_rect, ui_message_box_frame, ui_message_box_hit_test) were inputs too random to reach the mutated case: the test now puts the mouse on button and rectangle edges with fixed font metrics and the world map level often; re-run with 71,000 cases each: all four caught (33 to 1,000 differences in 1,000 calls). **71 of 71** |
-| x64 experimental `--rust`, `--rust-check` | linked (08:04, 08:09); exes Sum-uicore-rust / Sum-uicore-check in both test folders |
-| Planted faults, strict sweep, VC6 `--config fixed`, plain x64 | queued (R8\ui_core\builds2.log) |
+| `--mutate all` (21,300 cases each) | 67 of 71 caught at once; the four not caught (interface_frame, point_in_rect, ui_message_box_frame, ui_message_box_hit_test) were inputs too random to reach the mutated case: the test now puts the mouse on button and rectangle edges with fixed font metrics and the world map level often; caught at 71,000 cases. Final run on the committed tree (08:22, the tool's default now 71,000 cases a mutant): **71 of 71 caught** |
+| x64 experimental `--rust`, `--rust-check` | unresolved 0, multiply defined 0 (link.txt: no undefined or duplicate symbol; 08:04, 08:09) |
+| Planted-fault exes (`--rust --define UI_CORE_PLANT_STATE` / `_DRAW`) | 259 units, unresolved 0; multiply defined 0 (08:17, 08:23) |
+| Strict sweep of the two units (`VC6_STRICT=1 ... --only ...`) | 68 match, 4 differ (the same four), **0 lost** (08:29) |
+| VC6 `--config fixed`; plain x64 experimental | unresolved 0; multiply defined 0 (08:29, 08:30) |
+| Exes for the acceptance | `R8\ui_core\exes\` (Sum-uicore-rust, -check, -pstate, -pdraw, each with .addr); removed from the test folders |
 | Acceptance (screen trace, GrTrace, state trace; check mode in the game) | requested from the game agent, last (R8\game\requests.md) |
 
 Difftest design: the test world has 6 fake characters, 5 players in a party circle, the living list, 3 character
