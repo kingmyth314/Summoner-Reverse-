@@ -60,7 +60,8 @@ const MUTANTS = [
   ["pickup", "pickup_leave", "if (pickup_flags & 1)", "if (pickup_flags & 3)"],
   ["pickup", "pickup_frame", "if (!(player_input[0] & 0x10))", "if (!(player_input[0] & 0x20))"],
   ["pickup", "pickup_handle_click", "pickup_button_timer.SetTimeout(500);", "pickup_button_timer.SetTimeout(501);"],
-  ["pickup", "pickup_page_up", "pickup_scroll_pos &= (pickup_scroll_pos <= 0) - 1;", "pickup_scroll_pos &= (pickup_scroll_pos < 0) - 1;"],
+  // (round 8: "(pos <= 0) - 1" -> "(pos < 0) - 1" is equivalent: at 0 both clear the position; replaced)
+  ["pickup", "pickup_page_up", "if (pickup_scroll_pos > 0) {", "if (pickup_scroll_pos > 1) {"],
   ["pickup", "pickup_page_down", "pickup_scroll_pos += pickup_page_size[resolution_index];", "pickup_scroll_pos += pickup_page_size[resolution_index] - 1;"],
   ["pickup", "pickup_take_selected", "picked += items[i]->count;", "picked += items[i]->count + 1;"],
   ["pickup", "pickup_close", "pickup_flags &= ~2;", "pickup_flags &= ~3;"],

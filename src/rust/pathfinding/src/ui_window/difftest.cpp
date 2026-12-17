@@ -419,7 +419,7 @@ static void random_world(int f)
         w->flags = (int)(rnd() & 0x7f);
         if (rndb(10))
             w->flags |= UI_WINDOW_DESTROY;
-        w->group = rndb(80) ? ui_group_depth : ui_group_depth + 1;
+        w->group = rndb(70) ? ui_group_depth : ui_group_depth + (rndb(50) ? 1 : -1);   // other groups above and below
         w->mask_bm = rndi(10) - 2;
         w->background_bm = rndb(50) ? -1 : rndi(100);
         w->refresh = rndb(30);
