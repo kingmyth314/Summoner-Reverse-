@@ -16,7 +16,7 @@
 # borderless 2560x1440 at 0,0, game 1024x768", summonerfix.log, Observed 2026-12-16), so capture pixels are
 # cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2: a level-list point (240, 150) is capture (385, 141), Cancel's
 # centre (375, 432) is capture (512, 405).
-# Version 2 (2026-12-16, 20:25): the first version (positions as if gr_screen were 2560x1440) crashed every build,
+# Version 2 (2026-12-16, 20:14): the first version (positions as if gr_screen were 2560x1440) crashed every build,
 # plain included, at its second click: a press inside the window but on no gadget runs
 # ui_current_gadget->clear_focus() (vsdk/window.cpp) with ui_current_gadget NULL; the original's "this" test
 # returns, but clang dropped the 64-bit build's MODERN_BUILD form of that test (the crash at

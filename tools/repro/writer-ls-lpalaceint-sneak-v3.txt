@@ -17,7 +17,7 @@
 # command as such (Inferred: which character, and whether the teleport to $kingtrig is what puts it on its node, is
 # Unknown). Reported to the lead as a candidate fix; the original scenario can run again once it is fixed.
 # Harness shortcuts as in the original (exitto, npcgoto, callstr): an equivalence test, not a claim about the game.
-# Version 3 (20:35): version 2 (the same, ending at frame 7,800) RAN 20:05, identical on two plain runs and coverage
+# Version 3 (20:15): version 2 (the same, ending at frame 7,800) RAN 20:05, identical on two plain runs and coverage
 # (Observed). The original died after frame 7,920, so this version idles on to frame 9,600 to show that the cut
 # removed the crash; if it still crashes, the cause is in the kept part (the sneak reset puts every guard on its
 # start navpoint, which a player's capture does too). The round-6 original is removed from tools/repro (it crashes

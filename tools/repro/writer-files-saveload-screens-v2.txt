@@ -1,7 +1,7 @@
 # testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
 # Round-7 writer, 2026-12-16. The Save and Load screen (screen 8, game/new_saveload.cpp) through the player's own keys
 # and clicks only, for the file lanes (FileTrace: the save written by the screen) and for round 8's screen port.
-# Version 2 (20:30), after the first run (RAN 20:07, Observed: the Save screen opened by F3, row 0 selected, the
+# Version 2 (20:14), after the first run (RAN 20:07, Observed: the Save screen opened by F3, row 0 selected, the
 # description edited to "No descriptwrt", the save written and the screen closed; the Load click loaded, but every
 # command after it ran LATE, because the script reads the next atframe before the game handles the button release
 # and resets the frame counter). Changes: the save now overwrites repro.sav (row 1, the newest save: repro-run copies
