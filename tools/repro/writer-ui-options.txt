@@ -1,0 +1,151 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round-7 writer, 2026-12-16, WRITTEN WITHOUT A RUN. The options screen (screen 12, game/new_options.cpp; 1 of 36
+# functions reached in reach-r6) through the player's own keys and clicks, three times, with the screen trace, its
+# draw list and the renderer call hash on (compare with tools/screen-trace-diff.mjs and tools/gr-trace-diff.mjs).
+# Player's path throughout (Esc, clicks, F2 on the main menu); no harness shortcut.
+#  1. In play: Esc (play menu), its Options entry (playmenu_button_action 5 -> ui_open_options; options_init with the
+#     game paused). The effects-volume knob (button 1) dragged from 0.5 to 0.8 and back to 0.5
+#     (options_drag_sliders, options_set_sfx_volume, options_draw_sfx_slider); "invert camera" on (button 16), then
+#     off (button 18), back to the saved value; Cancel (button 73 -> 74: options_close, options_leave ->
+#     options_restore_volumes).
+#  2. In play again: Esc, Options, invert camera on and off, Esc (options_handle_click's Esc -> options_close).
+#  3. Esc, Quit, Yes (to the main menu, as ui_screens-menus does); the main menu's Options entry (options_init from
+#     the menu, options_flags 2), invert on and off, Cancel (back to screen 14); F2 on the main menu (mainmenu's key
+#     for ui_open_options), Cancel.
+# Settings: nothing is accepted. Cancel and Esc never call options_apply_and_save, so Summoner_options and
+# summoner.cfg stay as they were (new_options.cpp); the volume is restored by options_restore_volumes and the two
+# values changed are set back by hand before closing as well. Never touched: gamma (applied live, not restored by
+# Cancel), EAX (eax_mute_reverb live), Accept (button 71, at game x 882; the Cancel click is at game x 974).
+# Never Esc on the main menu (quits). The test folder's summoner.cfg holds effects 0.5, invert off (Observed
+# 2026-12-16, both folders alike).
+# Positions: capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2, from the
+# 1024x768 entries of options_button_defs (the mapping and the play-menu / main-menu positions are those of
+# ui_screens-menus and mainmenu-screen, which ran). The bitmap sizes are Unknown: checkbox clicks are 10 game pixels
+# inside the hot spot's corner, the knob is pressed at its computed centre (game x 188 = 94 + 187 * 0.5), the
+# Cancel icon 15 pixels inside its corner. Inferred, not run.
+# Note for the widget lanes: the options screen draws its own button table (ui_button_state), not the vsdk widget
+# classes (ui_gadget, ui_slider, ui_checkbox ...); in reach-r6 those were reached only by writer-states-loadgame
+# (the debug Load state 8). Inferred from a source scan (game/new_options.cpp has no ui_gadget use).
+# 2,000 frames = 33 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2000
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2000
+atframe 60
+postkey Esc
+atframe 100
+move 637 418
+atframe 120
+capture opt-menu
+atframe 130
+click 637 418
+atframe 200
+info
+atframe 210
+capture opt-a
+atframe 230
+move 336 150
+atframe 250
+down left
+atframe 260
+move 350 150
+atframe 270
+move 370 150
+atframe 280
+move 389 150
+atframe 300
+up left
+atframe 320
+capture opt-b
+atframe 340
+move 389 150
+atframe 350
+down left
+atframe 360
+move 370 150
+atframe 370
+move 350 150
+atframe 380
+move 336 150
+atframe 400
+up left
+atframe 420
+capture opt-c
+atframe 440
+click 309 510
+atframe 500
+capture opt-d
+atframe 520
+click 400 510
+atframe 580
+capture opt-e
+atframe 600
+move 1073 44
+atframe 620
+click 1073 44
+atframe 680
+info
+atframe 700
+capture opt-f
+atframe 760
+postkey Esc
+atframe 800
+move 637 418
+atframe 820
+click 637 418
+atframe 880
+info
+atframe 900
+click 309 510
+atframe 960
+click 400 510
+atframe 1020
+postkey Esc
+atframe 1080
+info
+atframe 1100
+capture opt-g
+atframe 1160
+postkey Esc
+atframe 1190
+move 626 451
+atframe 1200
+click 626 451
+atframe 1240
+move 554 438
+atframe 1260
+click 554 438
+atframe 1340
+info
+atframe 1400
+move 935 513
+atframe 1420
+click 935 513
+atframe 1500
+info
+atframe 1510
+capture opt-h
+atframe 1520
+click 309 510
+atframe 1580
+click 400 510
+atframe 1640
+move 1073 44
+atframe 1660
+click 1073 44
+atframe 1720
+info
+atframe 1740
+capture opt-i
+atframe 1760
+postkey F2
+atframe 1820
+info
+atframe 1840
+move 1073 44
+atframe 1860
+click 1073 44
+atframe 1920
+info
+atframe 2000

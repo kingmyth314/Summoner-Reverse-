@@ -1,0 +1,68 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b)
+# Round-7 writer, 2026-12-16, WRITTEN WITHOUT A RUN. For the widget lanes (ui_gadget, ui_widgets): the vsdk widget
+# classes run in the single-player game only in the debug Load screen, state 8 (game/unnamed_states_0x431870.cpp:
+# a ui_window with two ui_listbox, two ui_button and a ui_static; never entered in v1.40). reach-r6 reached them
+# beyond load only through writer-states-loadgame (arrow keys). This adds:
+#  - Tab three times (ui_window::process's focus change: ui_gadget::clear_focus and each gadget's is_selectable,
+#    ui_button::is_selectable among them), Down in whatever has the focus;
+#  - C and A typed (ui_listbox::process -> key_to_ascii, the find-as-you-type of the focused list, if a list has
+#    the focus by then);
+#  - a click in the level list (mouse selection, ui_play_sound) and a click on Cancel (ui_button::process ->
+#    ui_button::fire_click -> loadgame_load_cb(1) -> state 1, the main menu; state_loadgame_leave).
+# Never Enter, Space or a double click (they press Load: game_change_level to the first .s3d level with no checks).
+# Never Esc after the Cancel click (Esc on the main menu quits); the scenario ends on the main menu, or in state 8 if
+# the click misses. Positions: state 8 lays its gadgets out in gr_screen pixels (Load at 240,420 50x25, Cancel at
+# 350,420 50x25, the level list at 170,70 200x300); gr_screen is 1024x768 in the test window ("modern display:
+# borderless 2560x1440 at 0,0, game 1024x768", summonerfix.log, Observed 2026-12-16), so capture pixels are
+# cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2: a level-list point (240, 150) is capture (385, 141), Cancel's
+# centre (375, 432) is capture (512, 405).
+# Version 2 (2026-12-16, 20:14): the first version (positions as if gr_screen were 2560x1440) crashed every build,
+# plain included, at its second click: a press inside the window but on no gadget runs
+# ui_current_gadget->clear_focus() (vsdk/window.cpp) with ui_current_gadget NULL; the original's "this" test
+# returns, but clang dropped the 64-bit build's MODERN_BUILD form of that test (the crash at
+# ui_gadget::clear_focus+0x14, "mov rax, [rcx]" with rcx 0; the disassembly has no NULL test; Observed in the
+# test folder's errorlog.txt and the exe, 20:09). A 64-bit port defect, reported to the lead; this version clicks
+# only on gadgets. Path: `calli 401020 8` (gameseq_set_state, harness;
+# a player cannot enter state 8), then keys and clicks. An equivalence test, not a claim about the game.
+# 1,200 frames = 20 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1200
+atframe 300
+info
+calli 401020 8
+atframe 420
+info
+capture st8-a
+atframe 440
+key Down
+atframe 480
+key Down
+atframe 520
+key Tab
+atframe 560
+key Down
+atframe 600
+key Tab
+atframe 640
+key Tab
+atframe 680
+key C
+atframe 720
+key A
+atframe 760
+move 385 141
+atframe 780
+click 385 141
+atframe 840
+capture st8-b
+atframe 860
+move 512 405
+atframe 880
+click 512 405
+atframe 960
+info
+capture st8-c
+atframe 1200
+info

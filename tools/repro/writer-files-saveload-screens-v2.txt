@@ -1,0 +1,114 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Round-7 writer, 2026-12-16. The Save and Load screen (screen 8, game/new_saveload.cpp) through the player's own keys
+# and clicks only, for the file lanes (FileTrace: the save written by the screen) and for round 8's screen port.
+# Version 2 (20:14), after the first run (RAN 20:07, Observed: the Save screen opened by F3, row 0 selected, the
+# description edited to "No descriptwrt", the save written and the screen closed; the Load click loaded, but every
+# command after it ran LATE, because the script reads the next atframe before the game handles the button release
+# and resets the frame counter). Changes: the save now overwrites repro.sav (row 1, the newest save: repro-run copies
+# it in with the current time), so the file name is the same in both test folders and nothing is left behind (the
+# first version wrote summoner<N>.sav, the first unused N: 23 in one folder, 0 in the other); the atframe numbers
+# after each Load click are larger than the click's frame, so they hold whether or not the reset has happened.
+#  1. F3 (hud_key_save -> saveload_init in save mode; the thumbnail captured). A click on row 1 (repro.sav:
+#     saveload_hover_thumbnail -> saveload_load_thumbnail(1), its description copied). A click in the description
+#     box (editing on), Backspace three times, W, R, T typed (key_to_ascii, the cursor timer), Enter. Save (entry 15
+#     -> action 16: saveload_save_or_load -> saveload_try_save -> saveload_confirm_overwrite, the message box); Yes
+#     (saveload_confirm_overwrite_cb 0 -> saveload_save_to_slot -> savegame::write to repro.sav; "Game Saved",
+#     saveload_close).
+#  2. Esc, the play menu's Load (open_saveload_screen in load mode: newest first, so row 0, selected by
+#     saveload_refresh, is repro.sav as just written). Load (saveload_load_selected: the epoch, set_pending_load,
+#     game_change_level).
+#  3. After the load: Esc, Quit, Yes (to the main menu, as ui_screens-menus does), L on the main menu
+#     (open_saveload_screen from the menu, saveload_flags 2), Load again: the same save, a third epoch.
+# Positions (capture pixels): row 1 at y 188 (rows 22.5 apart, row 0 at 165, from the first run's capture sl-b);
+# the description box (535, 525); Save / Load (763, 357), as in the first run, which hit both; the message box's
+# Yes (554, 438): the box has a fixed size per resolution and is centred (ui_message_box_show), so its Yes is where
+# ui_screens-menus clicked Yes for the quit question (Inferred). The play menu's Load (640, 391), Quit (626, 451).
+# The list shows each test folder's own saves, so the screen's draws differ between the folders; the state trace
+# should not. The time field is the wall clock, so screen 8's draw hash is not repeatable (Inferred).
+# Epoch 1: about 930 frames; epoch 2 about 1,750; epoch 3 2,400 (the last atframe).
+#ini Debug FileTrace=1
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+atframe 120
+info
+postkey F3
+atframe 200
+info
+capture sl-a
+atframe 220
+move 254 188
+atframe 240
+click 254 188
+atframe 300
+click 535 525
+atframe 340
+postkey Backspace
+atframe 360
+postkey Backspace
+atframe 380
+postkey Backspace
+atframe 400
+postkey W
+atframe 420
+postkey R
+atframe 440
+postkey T
+atframe 460
+postkey Enter
+atframe 480
+capture sl-b
+atframe 500
+move 763 357
+atframe 520
+click 763 357
+atframe 570
+capture sl-c
+atframe 580
+move 554 438
+atframe 600
+click 554 438
+atframe 680
+info
+capture sl-d
+atframe 740
+postkey Esc
+atframe 780
+move 640 391
+atframe 800
+click 640 391
+atframe 880
+info
+capture sl-e
+atframe 900
+move 763 357
+atframe 920
+click 763 357
+atframe 1300
+info
+party
+atframe 1400
+postkey Esc
+atframe 1430
+move 626 451
+atframe 1440
+click 626 451
+atframe 1480
+move 554 438
+atframe 1500
+click 554 438
+atframe 1600
+info
+atframe 1620
+postkey L
+atframe 1700
+info
+capture sl-f
+atframe 1720
+move 763 357
+atframe 1740
+click 763 357
+atframe 2100
+info
+party
+atframe 2400
+info

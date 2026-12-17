@@ -1,0 +1,35 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Round-7 writer, 2026-12-16, WRITTEN WITHOUT A RUN. writer-files-save-reload.txt with the reload through the
+# developer console's `loadgame quicksave` (cmd_loadgame -> savegame::read_info, set_pending_load,
+# game_change_level; load_pending -> savegame::read on the new level) instead of the agent's loadsave. The console
+# load starts no epoch (only the agent's loadsave and the Load screen do; ls_core-save-load ran 5,400 frames in one
+# epoch with it, Observed 2026-12-16), so the state trace covers the reload and tools/trace-diff.mjs compares it.
+# Run with repro-run --filetrace. Path: exitto (harness, the slums' exit to the marketplace), savenow (harness),
+# the console (developer command, [ConsoleKeys] #ini line, postkey). Leaves savetest\quicksave.sav. Timing Inferred.
+# An equivalence test. 3,600 frames = 60 s.
+#ini Debug FileTrace=1
+#ini ConsoleKeys Numpad1=loadgame quicksave
+atframe 300
+info
+party
+atframe 600
+exitto lenele1aa lenele1aa 1
+atframe 1500
+info
+party
+atframe 1600
+savenow
+atframe 1700
+info
+atframe 1800
+postkey Numpad1
+atframe 2400
+info
+party
+atframe 2700
+savenow
+atframe 3000
+info
+party
+atframe 3600
+info

@@ -1,0 +1,72 @@
+# testsaves/playthrough/pt-04-sewer-flece-joined.sav (the sewer, Flece joined; the palace never visited)
+# Round-7 writer, 2026-12-16, WRITTEN WITHOUT A RUN: writer-ls-lpalaceint-sneak.txt (round 6) cut before the crash
+# that stopped it on every build, plain included. Kept: frames 0-6,600 of the original (exitto the palace, Joseph's
+# talk closed with Esc, npcgoto next to five guards in turn: the caught path, ls_lpalaceint_guard_in_group,
+# ls_lpalaceint_sneak_remark, the counted attempts and Palace Guard#1a's move to $Teleport001 at 4,
+# lsf_lpalaceint_talked_to_joe, and `callstr 4d5e20 lenele1e` = ls_lpalaceint_use), then 1,200 frames without input.
+# Dropped: `navgoto $kingtrig` (frame 6,900), King-Meeting-Aoqi and the Yago conversation.
+# The crash (Observed 2026-12-16 in the test folders' errorlog.txt: plain 08:56 / 08:56 / 09:06 / 12:13, settled
+# 11:25, --rust 11:26, all after frame 7,920 of the original): an access violation reading ffffffffffffffff in
+# ai_state::follow_path (game/unnamed_ai_move_0x4b1410.cpp; the Rust port of ai_move crashes at the same place),
+# RAX = ffffffff80000000, at the load of ai_turn_speed_factors[(int)(dot(nd, dir) * 5 + 5.5)]. nd =
+# path->next->pos - owner->pos, normalized: when a character stands exactly on its next path node, nd is 0/0 = NaN
+# and the float-to-int conversion gives 0x80000000. Sum.exe does the same at 0x4b3b92 (_ftol, then
+# fld [eax*4 + 0x59d6e8], Observed bytes): in 32-bit addressing 0x80000000 * 4 wraps to 0, so the original reads
+# ai_turn_speed_factors[0] and goes on (Inferred). The 64-bit build sign-extends the index and reads 8 GB below the
+# table. So it is a defect of the 64-bit port (C++ MODERN_BUILD and Rust), not a game bug, and not caused by a harness
+# command as such (Inferred: which character, and whether the teleport to $kingtrig is what puts it on its node, is
+# Unknown). Reported to the lead as a candidate fix; the original scenario can run again once it is fixed.
+# Harness shortcuts as in the original (exitto, npcgoto, callstr): an equivalence test, not a claim about the game.
+# Version 3 (20:15): version 2 (the same, ending at frame 7,800) RAN 20:05, identical on two plain runs and coverage
+# (Observed). The original died after frame 7,920, so this version idles on to frame 9,600 to show that the cut
+# removed the crash; if it still crashes, the cause is in the kept part (the sneak reset puts every guard on its
+# start navpoint, which a player's capture does too). The round-6 original is removed from tools/repro (it crashes
+# every build). 9,600 frames = 160 s.
+#ini Debug StateTraceScripts=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 300
+info
+party
+postkey Numpad1
+atframe 600
+exitto lpalaceint lpalaceint 1
+atframe 1200
+info
+party
+dlg
+atframe 1500
+dlg
+key escape
+atframe 1600
+dlg
+info
+atframe 1800
+npcgoto Palace Guard#3a
+atframe 2700
+party
+flag lpalaceint_talked_to_joe
+npcgoto Palace Guard#3b
+atframe 3600
+party
+npcgoto Palace Guard#3stairs
+atframe 4500
+party
+npcgoto Palace Guard#2stairs
+atframe 5400
+party
+npcgoto Palace Guard#1a
+atframe 6600
+party
+callstr 4d5e20 lenele1e
+atframe 7200
+info
+party
+flag lpalaceint_talked_to_joe
+atframe 7800
+info
+party
+atframe 8700
+party
+atframe 9600
+info
+party
