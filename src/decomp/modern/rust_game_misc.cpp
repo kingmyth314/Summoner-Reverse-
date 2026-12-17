@@ -211,7 +211,8 @@ bool game_misc_cb_timer_elapsed(GameTimer *t) { return t->elapsed(); }
 // handle slots
 void game_misc_cb_effect_stream_flush() { effect_stream_flush(); }
 // containers
-void game_misc_cb_container_deinit(container *c) { c->container::deinit(); }   // a direct call, as the C++'s on an object
+// Through the vtable, as the 64-bit C++ calls it (Observed in clang's code: `call *(%rax)`; VC6 calls 0x46a920 directly).
+void game_misc_cb_container_deinit(container *c) { c->deinit(); }
 float game_misc_cb_frand_range(float lo, float hi) { return frand_range(lo, hi); }
 int game_misc_cb_item_type_find(const char *name) { return item_type_find(name); }
 void game_misc_cb_obj_link_new(container *c, int type) { c->link_new(type); }
