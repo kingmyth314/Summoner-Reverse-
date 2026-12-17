@@ -980,6 +980,12 @@ bool File::find(const char *name, int path_id)
 
     if (name == NULL || *name == '\0')
         return false;
+#if defined(RUST_VFILE) || defined(SETTLE_UNINIT)
+    // Settle site (Rust port round 7, module vfile; src/rust/notes/vfile.md): with an explicit path id whose lookup
+    // fails, the second loop below reads ext, which only the PATH_ANY branch writes (stack garbage in the original).
+    // The Rust and the settled reference build read it as "" (the first valid path whose list contains "").
+    ext[0] = '\0';
+#endif
     found = false;
     _unk10c = 0;
     if (is_absolute_path(name)) {
