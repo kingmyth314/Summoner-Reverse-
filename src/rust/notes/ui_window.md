@@ -207,7 +207,13 @@ Exes Sum-uiwin-rust2 / -rustcheck2 (f25ede98) against the game agent's settled (
 
 The rc GrTrace difference is frame 1 alone in every scenario (the save's load: the check exe loads slower and draws a
 different number of loading-screen frames; every later frame identical; the game agent's note, Inferred). Not called
-in any run: `nav_up` .. `nav_right`, `get_flags` (as expected). Planted faults: pending at the time of writing.
+in any run: `nav_up` .. `nav_right`, `get_flags` (as expected). **Planted faults (Observed, same results folder): all four caught** against the settled build:
+- 1 (state, pickup), writer-pickup-bag copy: draw hash from frame 240 (569 frames), GrTrace frame 240, state trace from
+  frame 470 (a different item taken); the screen state hash did not see it (no S4 part in these exes);
+- 2 (state, window mouse_over), state8-widgets-v2 copy: state hash (the focused gadget part) in 312 frames, draw hash
+  in 417, from frame 784; GrTrace 784; state trace from 891;
+- 3 (draw, pickup): draw hash from frame 240 (458 frames), GrTrace 240; state hash and state trace identical;
+- 4 (draw, window): draw hash from frame 300 (590 frames), GrTrace 300; state hash and state trace identical.
 
 ## Planted faults (for the acceptance runs)
 
