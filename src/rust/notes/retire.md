@@ -95,6 +95,10 @@ The fault was planted in `src/rust/pathfinding/src/khosani_lab.rs` in the workin
 folder (`--out build/retire-mutant`), and reverted with `git checkout`; the retired exe was then relinked from the
 reverted library and is byte for byte the tested one apart from 4 bytes (the PE time stamp).
 
+Both tested retired exes were linked (20:09, 20:16) before the first fault was planted (about 20:19); relinked
+from the reverted tree at 20:56-21:10 they equal the tested copies apart from 4 bytes (the PE time stamps). After
+the changes `node tools/check.mjs` (with the strict sweep): 5,618 matched, 0 lost, 0 errors, 0 warnings.
+
 **Other scenarios that reach the two bosses** (outside the `phoenix`/`rider` names; one retired run each against the
 settled build, Observed): `writer-ls-jadetemple-v2` (12,000 frames), `writer-ls-worldmap-ghost` (15,000) and
 `writer-ls-liangshan` (22,200) on the retired ghost_rider exe, `writer-ls-worldmap-phoenix` (15,000) on the retired
