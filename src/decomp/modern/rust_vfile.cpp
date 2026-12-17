@@ -986,7 +986,7 @@ static void *vf_out_add(void *real, size_t n)
 }
 // A string output with the size -1 (s3d.cpp's sync_string_buf(name, -1, ...): the C++ takes 0xffff and the real buffer is
 // smaller): only its current string (up to its first NUL, as strnlen reads it) is copied before the C++ runs, not
-// 64 KB; compared up to the longer of that and the C++'s terminator.
+// 64 KB; compared up to the shorter string's terminator (the File's state, position and error, is compared in full).
 static void *vf_out_cstr(void *real)
 {
     void *s = vf_out_add(real, 0x10001);
@@ -1144,8 +1144,10 @@ static R vf_cmp(int f, Snap snap, Cpp cpp, Rs rs)
     for (int i = 0; i < nouts; i++) {
         size_t n = outs[i].cmp < outs[i].n ? outs[i].cmp : outs[i].n;
         if (outs[i].cstr) {
-            size_t a = strnlen((const char *)outs[i].real, outs[i].n - 1) + 1;
-            n = a > outs[i].cmp ? a : outs[i].cmp;
+            // The caller's old bytes past its first NUL were not copied, and a short read leaves some of them in place:
+            // the two strings are compared up to the shorter one's terminator.
+            size_t a = strnlen((const char *)outs[i].real, outs[i].n - 1), b = strnlen((const char *)outs[i].scr, outs[i].n - 1);
+            n = a < b ? a : b;
         }
         if (memcmp(outs[i].scr, outs[i].real, n)) {
             size_t o = 0;

@@ -529,7 +529,7 @@ static void path_ops()
     case 12: { int id = file_add_path("tmp\\path", ".tmp"); if (id > 0 && rnd(2)) file_remove_path(id); } break;
     case 13: file_make_path_dirs(pid_out); snprintf(out, sizeof out, "%sout\\deep\\er", root); file_make_dirs(out); break;
     case 14: { char cwd[300]; _getcwd(cwd, sizeof cwd); snprintf(out, sizeof out, "%sdata", root); file_chdir(out); file_chdir("nonexistent_dir"); file_chdir(cwd); file_chdrive(_getdrive()); } break;
-    default: { File f; if (f.find(pick_name(), pick_id()) && f.open_found(FILE_READ) == 0) close_file(f); f.is_absolute_path(pick_name()); f.is_absolute_path(root); f.find_free_slot(); PackfileEntry *e; snprintf(out, sizeof out, "%sroot0.cfg", root); f.find_at(out, &e, rnd(2) != 0); f.find_in_path(pick_name(), pick_id_no_any(), &e, rnd(2) != 0); f.size(pick_name(), pick_id()); } break;
+    default: { File f; if (f.find(pick_name(), pick_id()) && f.open_found(FILE_READ) == 0) close_file(f); f.is_absolute_path(pick_name()); f.is_absolute_path(root); f.find_free_slot(); PackfileEntry *e; snprintf(out, sizeof out, "%sroot0.cfg", root); f.find_at(out, &e, rnd(2) != 0); f.find_in_path(pick_name(), pick_id_no_any(), &e, rnd(2) != 0); f.find_in_path("p2.pak", 0, &e, rnd(2) != 0); f.size(pick_name(), pick_id()); } break;
     }
 }
 static void file_ops()

@@ -159,8 +159,9 @@ The difftest compares every call (`rust_vfile_sample_all`).
 
 **String outputs with the size -1** (s3d.cpp's `sync_string_buf(name, -1, ...)`: the C++ takes 0xffff, the real
 buffer is smaller): only the caller's current string (up to its first NUL) is copied before the C++ runs, not 64 KB
-(that read could fault); the Rust writes a 64 KB copy, compared up to the longer of that string and the C++'s terminator
-(bytes after an embedded NUL are not compared). Found
+(that read could fault); the Rust writes a 64 KB copy, compared up to the shorter string's terminator (a
+weaker check: the old bytes past the caller's first NUL were not copied, and a short read leaves some in place, as the
+difftest showed; the File's position and error are still compared in full). Found
 by the advisor's review, 2026-12-16; the first `--rust-check` exe (20:51) was linked before this and before the 4 MB
 cap, the rebuilt one (see "Builds and checks") after.
 
