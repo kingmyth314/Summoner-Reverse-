@@ -37,6 +37,37 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "summoner/summoner.h"
 
+// The Rust port (round 7, module vfile; src/rust/notes/vfile.md): with RUST_VFILE the ported functions below are the C++
+// reference bodies: free functions cpp_<name>, File's and FileReader's members those of File_vf_cpp / FileReader_vf_cpp
+// under the same names (engine/rust/vfile_rust.h); the public names are in modern/rust_vfile.cpp. In --rust-check the
+// world calls go through the glue's recorder (the header's macros).
+#ifdef RUST_VFILE
+#define VFILE_UNIT
+#include "engine/rust/vfile_rust.h"
+#define file_get_full_dir cpp_file_get_full_dir
+#define file_make_path cpp_file_make_path
+#define file_make_cd_path cpp_file_make_cd_path
+#define file_path_id_valid cpp_file_path_id_valid
+#define file_shutdown cpp_file_shutdown
+#define file_init cpp_file_init
+#define file_add_path cpp_file_add_path
+#define file_remove_path cpp_file_remove_path
+#define file_change_ext cpp_file_change_ext
+#define file_strip_ext cpp_file_strip_ext
+#define file_get_filename cpp_file_get_filename
+#define file_get_ext cpp_file_get_ext
+#define file_make_path_dirs cpp_file_make_path_dirs
+#define file_make_dirs cpp_file_make_dirs
+#define vfile_raise_access_level cpp_vfile_raise_access_level
+#define vfile_lower_access_level cpp_vfile_lower_access_level
+#define file_find_files cpp_file_find_files
+#define file_exists_on_disk cpp_file_exists_on_disk
+#define file_delete cpp_file_delete
+#define file_chdrive cpp_file_chdrive
+#define file_chdir cpp_file_chdir
+#define file_set_cd_root cpp_file_set_cd_root
+#endif
+
 // ---- .bss ------------------------------------------------------------------------------------------
 file_path_entry file_path_table[FILE_MAX_PATHS];   // 0x2693068
 // 0x512900  init_file_slots: the dynamic initialiser (jmp to 0x512910: `vector constructor iterator`
@@ -395,6 +426,11 @@ void file_find_files(file_find_list *list, int path_id, const char *pattern, int
 
     list->next = (file_find_node *)list;
     list->prev = (file_find_node *)list;
+#if defined(RUST_VFILE) || defined(SETTLE_UNINIT)
+    // Settle site (round 7, vfile; notes): file_make_path leaves path unwritten for an invalid path id, and the call
+    // below then reads it (stack garbage in the original). The Rust and the settled build read "".
+    path[0] = '\0';
+#endif
     file_make_path(path_id, pattern, path);
     handle = _findfirst(path, &fd);
     if (handle == -1)
@@ -498,6 +534,11 @@ bool file_exists_on_disk(const char *name, int path_id)
 
     if (path_id == PATH_ANY || path_id == PATH_NONE)
         return false;
+#if defined(RUST_VFILE) || defined(SETTLE_UNINIT)
+    // Settle site (round 7, vfile; notes): file_make_path leaves path unwritten for an invalid path id, and the call
+    // below then reads it (stack garbage in the original). The Rust and the settled build read "".
+    path[0] = '\0';
+#endif
     file_make_path(path_id, name, path);
     if (_stat(path, &st) == 0)
         return true;
@@ -511,6 +552,11 @@ bool file_delete(const char *name, int path_id)
 
     if (!file_exists_on_disk(name, path_id))
         return false;
+#if defined(RUST_VFILE) || defined(SETTLE_UNINIT)
+    // Settle site (round 7, vfile; notes): file_make_path leaves path unwritten for an invalid path id, and the call
+    // below then reads it (stack garbage in the original). The Rust and the settled build read "".
+    path[0] = '\0';
+#endif
     file_make_path(path_id, name, path);
     SetFileAttributesA(path, FILE_ATTRIBUTE_NORMAL);
     return _unlink(path) == 0;
@@ -600,6 +646,9 @@ FileReader::FileReader()
     buffer = NULL;
 }
 
+#ifdef RUST_VFILE
+#define FileReader FileReader_vf_cpp
+#endif
 // 0x513a30  Confidence: exact.
 void FileReader::attach_memory(void *buf, int size)
 {
@@ -823,6 +872,9 @@ void FileReader::read_string(char *buf, int max)
     }
     file->read_string(buf, max, 0, 0);
 }
+#ifdef RUST_VFILE
+#undef FileReader
+#endif
 
 // 0x513e60  Confidence: exact.
 void file_set_cd_root(const char *path)
@@ -833,6 +885,9 @@ void file_set_cd_root(const char *path)
 
 // ---- File ------------------------------------------------------------------------------------------
 
+#ifdef RUST_VFILE
+#define File File_vf_cpp
+#endif
 // 0x513ec0  Confidence: exact (found = true, then the byte is returned).
 bool File::find_at(const char *path, PackfileEntry **entry, bool use_packfiles)
 {
@@ -904,6 +959,9 @@ int File::find_free_slot()
     return -1;
 }
 
+#ifdef RUST_VFILE
+#undef File
+#endif
 // 0x5140d0  Confidence: exact (store order).
 File::File()
 {
@@ -920,6 +978,9 @@ File::~File()
         close();
 }
 
+#ifdef RUST_VFILE
+#define File File_vf_cpp
+#endif
 // 0x514100  Confidence: exact.
 int File::check_flags(int mask)
 {
@@ -980,6 +1041,12 @@ bool File::find(const char *name, int path_id)
 
     if (name == NULL || *name == '\0')
         return false;
+#if defined(RUST_VFILE) || defined(SETTLE_UNINIT)
+    // Settle site (Rust port round 7, module vfile; src/rust/notes/vfile.md): with an explicit path id whose lookup
+    // fails, the second loop below reads ext, which only the PATH_ANY branch writes (stack garbage in the original).
+    // The Rust and the settled reference build read it as "" (the first valid path whose list contains "").
+    ext[0] = '\0';
+#endif
     found = false;
     _unk10c = 0;
     if (is_absolute_path(name)) {

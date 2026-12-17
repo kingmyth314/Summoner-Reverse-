@@ -13,6 +13,21 @@
 #include "vsdk/vfile/file.h"
 #include "vsdk/math/vector.h"
 
+// The Rust port (round 7, module vfile; src/rust/notes/vfile.md): with RUST_VFILE the ported functions below are the C++
+// reference bodies cpp_<name> (engine/rust/vfile_rust.h); the public names are in modern/rust_vfile.cpp. The two int
+// array helpers have no caller and are not ported (scope ledger).
+#ifdef RUST_VFILE
+#define VFILE_UNIT
+#include "engine/rust/vfile_rust.h"
+#define file_read_vector_array cpp_file_read_vector_array
+#define file_write_vector_array cpp_file_write_vector_array
+#define file_sync_vector_array cpp_file_sync_vector_array
+#define file_sync_float_pair_array cpp_file_sync_float_pair_array
+#define file_read_int16_array cpp_file_read_int16_array
+#define file_write_int16_array cpp_file_write_int16_array
+#define file_sync_int16_array cpp_file_sync_int16_array
+#endif
+
 // 0x544e50  Confidence: exact.
 int file_read_vector_array(File *f, vector3 *v, int count, int min_ver, const vector3 *def)
 {
