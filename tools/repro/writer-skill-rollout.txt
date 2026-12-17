@@ -1,0 +1,120 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The Skills roll-out (screen 6, game/new_skill.cpp) and the Spells
+# roll-out (screen 5, game/new_spell.cpp) through the player's own clicks only: the player's path (info / capture /
+# party only read). Skill points are spent on the status screen (writer-status-points), not here.
+#  1. F5 (Joseph). The HUD's Skills icon (hud button 60 -> hud_button_action 61 -> hud_key_skills; the S key is
+#     bound to Down in the test folders' [KeyBindings], so the icon is the way in).
+#  2. Skill row 0's icon dragged onto hot button 2 (skills_handle_click -> mouse mode 2; leaving the row with the
+#     button down -> skills_handle_mouse -> hud_drag_icon_begin, mode 3; released on the slot: hud_hot_buttons_drag
+#     stores it). Never released on a row, which would use the skill (character_use_skill).
+#  3. The six group tabs, left to right (skills_button_action 25 .. 40 -> skills_page0 .. 5), then back to tab 0.
+#  4. The party arrows: next (ui_party_next: Flece), previous (ui_party_prev: Joseph).
+#  5. The arrow to the Spells roll-out (button 17 -> skills_goto_spells); there the six class tabs, the arrow back
+#     to the Skills roll-out (spells_goto_skills); the close X (button 47 -> interface_close_screen).
+#  6. The HUD's Spells icon (hud_key_spells), the close X, the HUD's Skills icon again, Esc (skills_handle_click's Esc).
+# Positions (capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2, the 1024
+# column of skills_button_defs / spells_button_defs and new_hud.cpp's tables): the HUD icons at their middle, 16 game
+# pixels in (Skills (939, 693), Spells (939, 652); the icons in the Dec 13 capture `hud`); hot button 2 at (1087, 652)
+# (hud_hot_button_origin 887, 680, spacing 43, size 32); row 0's icon (43, 274) -> its middle (215, 272); the tabs at
+# game y 153 -> cy 143, x 60 / 133 / 206 / 279 / 352 / 425 -> cx 216 / 285 / 353 / 422 / 490 / 558; the party arrows
+# (198, 90) / (592, 90); the arrow between the roll-outs (385, 41); the close X (593, 49) (15 or 16 game pixels inside
+# each corner; the bitmap sizes are Unknown). Inferred, not run: the captures after each step check them.
+# The roll-outs do not pause the game (Inferred: no pause flag in skills_init); the party stands on the dock.
+# 2,200 frames = 37 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2200
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2200
+atframe 120
+info
+party
+postkey F5
+atframe 180
+move 939 693
+atframe 200
+click 939 693
+atframe 280
+info
+capture sk-a
+atframe 300
+drag 215 272 1087 652
+atframe 380
+info
+capture sk-b
+atframe 420
+click 216 143
+atframe 480
+click 285 143
+atframe 540
+click 353 143
+atframe 600
+capture sk-c
+atframe 620
+click 422 143
+atframe 680
+click 490 143
+atframe 740
+click 558 143
+atframe 800
+capture sk-d
+atframe 820
+click 216 143
+atframe 880
+click 592 90
+atframe 940
+info
+capture sk-e
+atframe 960
+click 198 90
+atframe 1020
+click 385 41
+atframe 1100
+info
+capture sk-f
+atframe 1120
+click 216 143
+atframe 1180
+click 285 143
+atframe 1240
+click 353 143
+atframe 1300
+click 422 143
+atframe 1360
+click 490 143
+atframe 1420
+click 558 143
+atframe 1480
+capture sk-g
+atframe 1500
+click 385 41
+atframe 1580
+info
+capture sk-h
+atframe 1600
+move 593 49
+atframe 1620
+click 593 49
+atframe 1700
+info
+atframe 1720
+move 939 652
+atframe 1740
+click 939 652
+atframe 1820
+info
+capture sk-i
+atframe 1840
+click 593 49
+atframe 1900
+click 939 693
+atframe 1980
+info
+atframe 2000
+postkey Esc
+atframe 2080
+info
+capture sk-j
+party
+atframe 2200
+info

@@ -1,0 +1,159 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. Every HUD button (game/new_hud.cpp, hud_button_defs and
+# hud_button_action) clicked once by the player's mouse; each screen it opens closed with Esc, each toggle clicked
+# twice so the state returns. The player's path (info / capture / party only read). Not clicked: the hot buttons
+# (they would use a skill or cast) and the level-up icons (none shown on this save).
+#  Order: Combat icon (43/46: hud_toggle_combat_mode) twice; Status icon (49: hud_key_status), Esc; Spells (52:
+#  hud_key_spells), Esc; Journal (55: hud_key_journal), Esc; Inventory (58: hud_key_inventory), Esc; Skills (61:
+#  hud_key_skills), Esc; Menu (34: hud_key_playmenu), Esc (playmenu's Esc -> interface_close_screen); Map (36:
+#  hud_key_automap), Esc; Solo (39: hud_toggle_solo_mode) twice; the pause sundial (32: hud_key_pause) twice;
+#  portrait 2 (23: hud_select_party_member 1, Flece), portrait 1 (21: Joseph); a right click on portrait 2
+#  (hud_portraits_handle_click -> hud_portrait_action 23: Flece's status screen), Esc, portrait 1 again (Joseph
+#  selected at the end, as loaded); then a hover over each of the six icons for 40 frames (hud_draw_tooltips).
+# Positions (capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2, 16 game
+# pixels inside each 32-pixel icon; checked against the Dec 13 capture `hud` and the pt-08 load capture): Combat
+# (857, 652), Status (898, 652), Spells (939, 652), Journal (857, 693), Inventory (898, 693), Skills (939, 693);
+# Menu (203, 642), Map (203, 672), Solo (203, 702) (the words in the capture); the sundial (665, 680); portraits 1
+# and 2 at (275, 662) and (352, 662) (testsaves.mjs clicks Joseph's portrait at 275, 660). Inferred, not run.
+# Clicks at least 60 frames apart (no double clicks). 3,000 frames = 50 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=3000
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3000
+atframe 120
+info
+party
+capture hud-a
+atframe 140
+move 857 652
+atframe 160
+click 857 652
+atframe 220
+info
+capture hud-combat
+atframe 240
+click 857 652
+atframe 300
+info
+atframe 320
+move 898 652
+atframe 340
+click 898 652
+atframe 420
+info
+capture hud-status
+atframe 440
+postkey Esc
+atframe 500
+move 939 652
+atframe 520
+click 939 652
+atframe 600
+info
+capture hud-spells
+atframe 620
+postkey Esc
+atframe 680
+move 857 693
+atframe 700
+click 857 693
+atframe 780
+info
+capture hud-journal
+atframe 800
+postkey Esc
+atframe 860
+move 898 693
+atframe 880
+click 898 693
+atframe 960
+info
+capture hud-inv
+atframe 980
+postkey Esc
+atframe 1040
+move 939 693
+atframe 1060
+click 939 693
+atframe 1140
+info
+capture hud-skills
+atframe 1160
+postkey Esc
+atframe 1220
+move 203 642
+atframe 1240
+click 203 642
+atframe 1320
+info
+capture hud-menu
+atframe 1340
+postkey Esc
+atframe 1400
+move 203 672
+atframe 1420
+click 203 672
+atframe 1500
+info
+capture hud-map
+atframe 1520
+postkey Esc
+atframe 1580
+move 203 702
+atframe 1600
+click 203 702
+atframe 1660
+info
+capture hud-solo
+atframe 1680
+click 203 702
+atframe 1740
+move 665 680
+atframe 1760
+click 665 680
+atframe 1820
+info
+capture hud-pause
+atframe 1840
+click 665 680
+atframe 1900
+info
+atframe 1920
+move 352 662
+atframe 1940
+click 352 662
+atframe 2000
+party
+atframe 2020
+click 275 662
+atframe 2080
+click right 352 662
+atframe 2160
+info
+capture hud-rstatus
+atframe 2180
+postkey Esc
+atframe 2240
+click 275 662
+atframe 2300
+move 857 652
+atframe 2340
+move 898 652
+atframe 2380
+move 939 652
+atframe 2420
+move 857 693
+atframe 2460
+move 898 693
+atframe 2500
+move 939 693
+atframe 2540
+capture hud-tip
+atframe 2560
+move 640 300
+atframe 2620
+info
+party
+atframe 3000
+info

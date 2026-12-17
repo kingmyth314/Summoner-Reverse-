@@ -1,0 +1,69 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The Spells roll-out (screen 5, game/new_spell.cpp): assigning a
+# spell to a hot button through the player's own keys and clicks only (the player's path; info / capture / party
+# only read).
+#  1. F7 (hud_select_party_member 2: Rosalind, the healer: Ring of Blessings, Hardwood Staff), the HUD's Spells icon
+#     (hud button 51 -> hud_button_action 52 -> hud_key_spells -> the roll-out on its first class with spells).
+#  2. Spell row 0's icon dragged onto hot button 1 (spells_handle_click -> mouse mode 2; leaving the row with the
+#     button down -> spells_handle_mouse -> hud_drag_icon_begin, mode 3; released on the slot: hud_hot_buttons_drag).
+#     Never released on a row, which would cast (character_cast_spell).
+#  3. Row 1's icon onto hot button 4 (the second row of slots), if Rosalind has a second spell on that page.
+#  4. C closes (spells' key handler: Esc / C), F5 (Joseph), C opens his roll-out, the next-member arrow
+#     (ui_party_next), Esc closes.
+# Positions (capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2):
+# the Spells icon (939, 652); spells_list_pos (134, 274), rows 40 apart: row 0's icon middle (300, 272), row 1's
+# (300, 310); hot button 1 (1047, 652), hot button 4 (1047, 693) (hud_hot_button_origin 887, 680, spacing 43, size
+# 32); the next-member arrow (592, 90). Inferred, not run. Hot buttons hold the save's own entries before; the drops
+# replace two of them (game state, not settings). 1,500 frames = 25 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1500
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 120
+info
+party
+postkey F7
+atframe 180
+move 939 652
+atframe 200
+click 939 652
+atframe 280
+info
+capture sa-a
+atframe 300
+drag 300 272 1047 652
+atframe 380
+info
+capture sa-b
+atframe 420
+drag 300 310 1047 693
+atframe 500
+capture sa-c
+atframe 540
+postkey C
+atframe 620
+info
+capture sa-d
+atframe 640
+postkey F5
+atframe 700
+postkey C
+atframe 780
+info
+capture sa-e
+atframe 800
+move 592 90
+atframe 820
+click 592 90
+atframe 880
+info
+capture sa-f
+atframe 900
+postkey Esc
+atframe 980
+info
+capture sa-g
+party
+atframe 1500
+info
