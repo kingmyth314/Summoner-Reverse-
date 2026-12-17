@@ -21,7 +21,12 @@ classes, declarations), the rename windows in the three units, the difftest (`to
 | First build of the Rust (cargo build / cargo test of the crate) | 07:11 |
 | Glue, header, windows; `--rust` link (unresolved 0, multiply defined 0) | 07:13-07:22 |
 | Difftest: 0 differences in 57,000 cases (after two fixes in the test's own world) | 07:28 |
-| Mutants, the five other link builds | 07:29- |
+| First `--mutate all`: 55 of 57 (two boundary mutants missed; the test strengthened) | 07:29-07:34 |
+| Advisor review: counters into the inner functions, sounds swallowed in dry mode, arrow cases (3efcbd92) | 07:40-07:45 |
+| Strict sweep after the windows (55 matched, 0 lost); full difftest 285,000 cases, 0 differences | 07:52 |
+| Links: `--rust-check`, settled, the two plant exes, `--rust` / `--rust-check` again from 3efcbd92 | 07:46-08:18 |
+| Final `--mutate all`: 59 of 59 caught; game acceptance results in | 08:25 |
+| Plain x64 and VC6 `--config fixed` linked; end | 08:33-08:36 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -124,9 +129,12 @@ Check mode (`--rust-check`), outermost call only: compared = Rust on a snapshot 
 `dialogue_selected_topic`, the panel's title, buttons, built flag and mode; plus the records a member writes: `this`,
 its argument, the list's tail; parse_cflags and the helpers also the TextFile object and their out arguments), the
 snapshot written back, the C++, results and bytes compared, the game keeps the C++'s. **Dry** = compared with the Rust
-in dry mode: the shims that act on the world (end_cleanup, request_end, choose_topic, sounds, the HUD message,
-TextFile::Close, the interface screen) only record that they were asked; if the Rust asked, the snapshot is written back
-and the C++ runs alone (a C++ call, not a compared one): the Rust is its own predictor. Trace-only = not run twice (they
+in dry mode: the shims that act on the world (end_cleanup, request_end, choose_topic, the HUD message, TextFile::Close,
+the interface screen) only record that they were asked; if the Rust asked, the snapshot is written back and the C++
+runs alone (a C++ call, not a compared one): the Rust is its own predictor. Sounds are swallowed in dry mode without a
+record (they change nothing the comparison reads; the C++ side plays them once), so the hover, the arrows and the
+"more" paging of dialogue_frame are compared too (advisor review, 2026-12-17; the first version skipped every call
+that played a sound). Trace-only = not run twice (they
 draw, load bitmaps, or open screens); the draw hash, `GrTrace` and the state hash compare them across builds.
 
 | # | Function | Address | Check mode | Coverage |
@@ -187,8 +195,12 @@ boxes' atexit helpers).
 
 Counts: 57 ported (49 compared, 3 of them dry; 8 trace-only), 5 left in C++, 0 not ported. Coverage: (a) means reached by
 the reach survey's scenarios on the C++ build (reach-r6.md, reach-update.md) and compared plain against `--rust` in the
-acceptance runs (pending, see below); every function also (b): a caught mutant in the difftest (pending the full run).
+acceptance runs (Observed identical, see "Acceptance in the game"); every function also (b): a caught mutant in the difftest (59 of 59).
 (b) only: `free_label`, `push_clear_important`. (c): none.
+
+**Counters.** Each Rust function counts in its inner body, so the calls the Rust makes to its own functions count
+(the first version counted only the exported entries, and about 15 functions whose callers are all Rust would have
+reported NOT CALLED under `--rust`; fixed in 3efcbd92 before any game run). The two events follow the functions.
 
 ### Traps
 
@@ -222,9 +234,38 @@ string) and the live entries' top / height / state / topic text. Keys S13, B13, 
 
 Observed 2026-12-17 on this branch:
 - `cargo test --release` (dialogue's two tests): passed.
-- Difftest `node tools/rust-dialogue-difftest.mjs --cases 57000`: 57,000 cases (1,000 per function), 0 differences.
-- Links: `--config experimental --compiler clang --arch x64 --rust`: unresolved 0, multiply defined 0, `.addr` written.
-- Strict sweep of the three units after the fixes: 55 matched, 0 lost.
+- Difftest `node tools/rust-dialogue-difftest.mjs`: 285,000 cases (5,000 per function), 0 differences (07:52).
+- `--mutate all` (28,500 cases each): **59 of 59 caught** (one per function, plus two more in dialogue_frame's arrow branch;
+  the step-rounding mutants of the two box drawers caught 11 and 7 times in 500 calls; dialogue_frame's three 15, 2, 4).
+  The first run (07:34) missed `first_visible_line` and `line_fits` (`>` / `>=` boundaries the random states never hit);
+  the test now puts lines exactly at the page edges (the font height answers 16 half the time).
+- Links (x64 experimental): `--rust` and `--rust-check` (from 3efcbd92), settled (`--define SETTLE_UNINIT`), the two
+  plant exes (`--out build/dlg-pstate`, `build/dlg-pdraw`): unresolved 0, multiply defined 0, `.addr` written each.
+- Strict sweep of the three units after the rename windows: 55 matched, 0 lost.
+- Plain x64 experimental (08:28) and VC6 `--config fixed` (08:33): unresolved 0, multiply defined 0.
+
+## Acceptance in the game (Observed, the game agent, 2026-12-17 08:17-08:25; `R8\game\results\dialogue-*.txt`)
+
+Exes from this branch (3efcbd92): settled (plain + `SETTLE_UNINIT`), `--rust`, `--rust-check`, the two plants.
+[Debug] ScreenTrace + ScreenTraceDraws (format 2, without the screen 13 extension: the lead had not applied it),
+GrTrace, the state trace.
+
+| Scenario | `--rust` vs settled | `--rust-check` vs settled |
+|---|---|---|
+| writer-dialogue-azha (player path: click on the NPC, paging by clicks; reaches scroll_next_page) | identical (2,400 frames: state trace, screen trace, GrTrace) | identical except GrTrace frame 1 (the load screen, timing); no `differs` line |
+| ui_screens-menus | identical (1,800) | as above |
+| conversation-apothecary | identical (3,000) | as above |
+| conversation-merden | identical (3,600) | as above |
+| writer-ls-eleh | identical (11,700) | as above |
+| writer-ls-lpalaceint-v2 (the quest line: alloc_label) | state and screen trace identical; GrTrace not repeatable on one exe (settled against settled differs from frame 644) | screen trace differs only at frame 600 (the loading screen of a level change); no `differs` |
+
+Planted faults on writer-dialogue-azha against `--rust`: **DIALOGUE_PLANT_STATE caught** (draw hash from frame 795 in
+1,606 frames, the state/mouse part in 457, GrTrace at 795, the state trace from 1157); **DIALOGUE_PLANT_DRAW caught**
+(draw hash only, from frame 795; the state trace identical). The screen 13 state extension is not yet in these exes,
+so its own planted-fault proof is still owed after the lead applies `R8\dialogue\st\screen13.diff`.
+
+Coverage from the runs' NOT CALLED lines: every function ran in Rust in some run except `free_label` and
+`push_clear_important` (class (b) only, as expected). Class (a): 55 of 57; (b) only: 2; (c): none.
 
 ## What the lead must run
 
