@@ -18,6 +18,12 @@ block in `game/new_hud.cpp`, `tools/rust-hud-difftest.mjs` with `src/rust/pathfi
 | Rust, glue, header, rename windows written and compiling | 07:10 |
 | First build of the Rust (`--rust` link build started; full recompile of the fresh worktree) | 07:20 |
 | Difftest written; WIP commit 90b5bf49 | 07:30 |
+| `--rust` linked (unresolved 0; multiply defined 0; `.addr` written) | 07:29 |
+| Difftest first runs: two crashes in the test's own world (a NULL `mp_local_player` in mouse mode 6, which the C++ reads without a test, multiplayer only), fixed in the test | 07:31-07:47 |
+| Difftest 610,000 cases, 0 differences | 07:49 |
+| Strict sweep of new_hud: 57 match, 3 differ, 0 lost | 07:43 |
+| `--rust-check` linked (unresolved 0; multiply defined 0) | 07:55 |
+| `--mutate all`: 60 of 61 caught; the 61st (`hud_confirm_level_exit`, level 50 against 51) needed the table edge more often in the test world: caught after (58 differences in 10,000 calls) | 07:57 / 08:06 |
 | (later rows: see "Results") | |
 
 Code lines (non-blank, not a `//` comment or preprocessor line): the unit 1,843 (data tables and the comments' code

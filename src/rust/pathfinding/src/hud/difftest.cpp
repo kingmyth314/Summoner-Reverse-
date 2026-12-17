@@ -347,7 +347,7 @@ static void world_build()
     world_interact_object = NULL;
     static char trig[] = "trigger";
     level_exit_trigger = rn(3) ? trig : NULL;
-    level_exit_block_flags = rn(4);
+    level_exit_block_flags = rn(2) ? 0 : rn(4);
     game_frozen = rn(4) == 0;
     level_exit_return_pos.x = 1.5f; level_exit_return_pos.y = 2.5f; level_exit_return_pos.z = -3.0f;
     combat_mode = rn(2);
@@ -597,7 +597,12 @@ bool game_is_paused() { call(58); return ans_bool(45, 40); }
 void game_pause(int a, int b) { call(59); lg(a); lg(b); }
 void game_unpause() { call(60); }
 void ai_service_request(ai_service_req *req) { call(61); lg(req->type); }
-int level_script_find(const char *name) { call(62); lg(sh(name)); return ans_int(46, 62) - 2; }
+int level_script_find(const char *name)
+{
+    static const int edge[] = { -2, -1, 0, 49, 50, 51, 52 };   // the 51-level table's edges often
+    call(62); lg(sh(name));
+    return ans_bool(46, 50) ? edge[ans_int(71, 7)] : ans_int(72, 62) - 2;
+}
 void level_format_display_name(char *out, int level)
 {
     static const char *const names[] = { "unknown", "UNKNOWN", "Wolong", "Lenele", "", "Iona" };
