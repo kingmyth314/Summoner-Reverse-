@@ -19,6 +19,7 @@
 //! check of the key or button), os_add_msg_handler (no check of the 32 slots), key_inkey's queue head, key_to_ascii's
 //! table (the key is masked to 0..255 first), os_find_previous_instance's backward scan (no lower bound).
 #![allow(clippy::missing_safety_doc)]
+#![cfg_attr(test, allow(unused_imports, dead_code))]
 
 use core::ffi::{c_char, c_int, c_void};
 use core::ptr::{addr_of, addr_of_mut, null, null_mut};
@@ -186,6 +187,147 @@ pub struct DiMouseState {
     pub lz: i32,
     pub buttons: [u8; 4],
 }
+
+// ---- C string helpers (the C runtime's, as the C++ uses them) ------------------------------------------------------------
+unsafe fn c_strlen(s: *const u8) -> usize {
+    let mut n = 0;
+    while *s.add(n) != 0 {
+        n += 1;
+    }
+    n
+}
+unsafe fn c_strcpy(dst: *mut u8, src: *const u8) {
+    let mut i = 0;
+    loop {
+        let c = *src.add(i);
+        *dst.add(i) = c;
+        if c == 0 {
+            break;
+        }
+        i += 1;
+    }
+}
+unsafe fn c_strcat(dst: *mut u8, src: *const u8) {
+    c_strcpy(dst.add(c_strlen(dst)), src);
+}
+/// strstr: the first occurrence, NULL if none; an empty needle matches at the start.
+unsafe fn c_strstr(hay: *const u8, needle: *const u8) -> *const u8 {
+    let n = c_strlen(needle);
+    if n == 0 {
+        return hay;
+    }
+    let mut p = hay;
+    while *p != 0 {
+        let mut i = 0;
+        while i < n && *p.add(i) == *needle.add(i) {
+            i += 1;
+        }
+        if i == n {
+            return p;
+        }
+        p = p.add(1);
+    }
+    null()
+}
+/// _stricmp in the C locale: 0 when equal ignoring the case of A-Z.
+unsafe fn c_stricmp(a: *const u8, b: *const u8) -> i32 {
+    let low = |c: u8| if c.is_ascii_uppercase() { c + 32 } else { c };
+    let mut i = 0;
+    loop {
+        let x = low(*a.add(i));
+        let y = low(*b.add(i));
+        if x != y {
+            return x as i32 - y as i32;
+        }
+        if x == 0 {
+            return 0;
+        }
+        i += 1;
+    }
+}
+/// A small text builder for the sprintf calls (no float, %d and %s only).
+struct Text<const N: usize> {
+    b: [u8; N],
+    n: usize,
+}
+impl<const N: usize> Text<N> {
+    fn new() -> Self {
+        Text { b: [0; N], n: 0 }
+    }
+    fn s(&mut self, s: &[u8]) -> &mut Self {
+        for &c in s {
+            if self.n < N - 1 {
+                self.b[self.n] = c;
+                self.n += 1;
+            }
+        }
+        self.b[self.n] = 0;
+        self
+    }
+    unsafe fn cs(&mut self, p: *const u8) -> &mut Self {
+        let mut i = 0;
+        while *p.add(i) != 0 {
+            let c = *p.add(i);
+            self.s(&[c]);
+            i += 1;
+        }
+        self
+    }
+    fn d(&mut self, v: i32) -> &mut Self {
+        let mut digits = [0u8; 12];
+        let mut k = 0;
+        let mut u = (v as i64).unsigned_abs();
+        loop {
+            digits[k] = b'0' + (u % 10) as u8;
+            k += 1;
+            u /= 10;
+            if u == 0 {
+                break;
+            }
+        }
+        if v < 0 {
+            self.s(b"-");
+        }
+        while k > 0 {
+            k -= 1;
+            let c = digits[k];
+            self.s(&[c]);
+        }
+        self
+    }
+    fn p(&self) -> *const u8 {
+        self.b.as_ptr()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn c_strings() {
+        unsafe {
+            assert_eq!(c_strstr(b"[run] - Sum -\0".as_ptr(), b"Sum\0".as_ptr()), b"[run] - Sum -\0".as_ptr().add(8));
+            assert!(c_strstr(b"abc\0".as_ptr(), b"abd\0".as_ptr()).is_null());
+            assert_eq!(c_strstr(b"abc\0".as_ptr(), b"\0".as_ptr()), b"abc\0".as_ptr());
+            assert_eq!(c_stricmp(b"AuthenticAMD\0".as_ptr(), b"authenticamd\0".as_ptr()), 0);
+            assert!(c_stricmp(b"GenuineIntel\0".as_ptr(), b"AuthenticAMD\0".as_ptr()) != 0);
+        }
+        let mut t = Text::<32>::new();
+        t.s(b"Intel i").d(-486).s(b"86");
+        assert_eq!(&t.b[..t.n], b"Intel i-48686");
+        let mut u = Text::<8>::new();
+        u.s(b"0123456789");
+        assert_eq!(u.n, 7);
+    }
+}
+
+#[cfg(not(test))]
+pub use game::*;
+
+// The game side: the C++ data and the glue's shims (not linked by cargo test).
+#[cfg(not(test))]
+mod game {
+use super::*;
 
 type Handler = unsafe extern "C" fn(u32, usize, isize);
 
@@ -420,118 +562,6 @@ unsafe fn btn(b: isize) -> *mut MouseButton {
 #[inline(always)]
 unsafe fn btn_live(b: isize) -> *mut MouseButton {
     (addr_of_mut!(mouse_buttons_live) as *mut MouseButton).offset(b)
-}
-
-// ---- C string helpers (the C runtime's, as the C++ uses them) ------------------------------------------------------------
-unsafe fn c_strlen(s: *const u8) -> usize {
-    let mut n = 0;
-    while *s.add(n) != 0 {
-        n += 1;
-    }
-    n
-}
-unsafe fn c_strcpy(dst: *mut u8, src: *const u8) {
-    let mut i = 0;
-    loop {
-        let c = *src.add(i);
-        *dst.add(i) = c;
-        if c == 0 {
-            break;
-        }
-        i += 1;
-    }
-}
-unsafe fn c_strcat(dst: *mut u8, src: *const u8) {
-    c_strcpy(dst.add(c_strlen(dst)), src);
-}
-/// strstr: the first occurrence, NULL if none; an empty needle matches at the start.
-unsafe fn c_strstr(hay: *const u8, needle: *const u8) -> *const u8 {
-    let n = c_strlen(needle);
-    if n == 0 {
-        return hay;
-    }
-    let mut p = hay;
-    while *p != 0 {
-        let mut i = 0;
-        while i < n && *p.add(i) == *needle.add(i) {
-            i += 1;
-        }
-        if i == n {
-            return p;
-        }
-        p = p.add(1);
-    }
-    null()
-}
-/// _stricmp in the C locale: 0 when equal ignoring the case of A-Z.
-unsafe fn c_stricmp(a: *const u8, b: *const u8) -> i32 {
-    let low = |c: u8| if c.is_ascii_uppercase() { c + 32 } else { c };
-    let mut i = 0;
-    loop {
-        let x = low(*a.add(i));
-        let y = low(*b.add(i));
-        if x != y {
-            return x as i32 - y as i32;
-        }
-        if x == 0 {
-            return 0;
-        }
-        i += 1;
-    }
-}
-/// A small text builder for the sprintf calls (no float, %d and %s only).
-struct Text<const N: usize> {
-    b: [u8; N],
-    n: usize,
-}
-impl<const N: usize> Text<N> {
-    fn new() -> Self {
-        Text { b: [0; N], n: 0 }
-    }
-    fn s(&mut self, s: &[u8]) -> &mut Self {
-        for &c in s {
-            if self.n < N - 1 {
-                self.b[self.n] = c;
-                self.n += 1;
-            }
-        }
-        self.b[self.n] = 0;
-        self
-    }
-    unsafe fn cs(&mut self, p: *const u8) -> &mut Self {
-        let mut i = 0;
-        while *p.add(i) != 0 {
-            let c = *p.add(i);
-            self.s(&[c]);
-            i += 1;
-        }
-        self
-    }
-    fn d(&mut self, v: i32) -> &mut Self {
-        let mut digits = [0u8; 12];
-        let mut k = 0;
-        let mut u = (v as i64).unsigned_abs();
-        loop {
-            digits[k] = b'0' + (u % 10) as u8;
-            k += 1;
-            u /= 10;
-            if u == 0 {
-                break;
-            }
-        }
-        if v < 0 {
-            self.s(b"-");
-        }
-        while k > 0 {
-            k -= 1;
-            let c = digits[k];
-            self.s(&[c]);
-        }
-        self
-    }
-    fn p(&self) -> *const u8 {
-        self.b.as_ptr()
-    }
 }
 
 // =========================================================================================================================
@@ -1960,3 +1990,5 @@ pub unsafe extern "C" fn rs_input_os_PrintSystemInfo(tb: *mut c_void, _unused: c
         tb_line(tb, t.p());
     }
 }
+
+} // mod game

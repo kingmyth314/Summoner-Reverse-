@@ -246,7 +246,11 @@ int key_remap_layout(int code)
 // 0x509630  Confidence: exact.
 void key_numlock_off()
 {
+#if defined(RUST_INPUT_OS) || defined(SETTLE_UNINIT)
+    BYTE state[256] = {0};   // settled (input_os.md): unwritten if GetKeyboardState fails; the Rust reads 0
+#else
     BYTE state[256];
+#endif
 
     GetKeyboardState(state);
     state[VK_NUMLOCK] = 0;
@@ -355,7 +359,11 @@ void key_close()
 // 0x509850  Confidence: exact.
 void key_numlock_on()
 {
+#if defined(RUST_INPUT_OS) || defined(SETTLE_UNINIT)
+    BYTE state[256] = {0};   // settled (input_os.md): unwritten if GetKeyboardState fails; the Rust reads 0
+#else
     BYTE state[256];
+#endif
 
     GetKeyboardState(state);
     state[VK_NUMLOCK] = 1;
@@ -427,7 +435,11 @@ int key_numlock_fix()
 // 0x509a50  Confidence: exact.
 bool key_numlock_is_on()
 {
+#if defined(RUST_INPUT_OS) || defined(SETTLE_UNINIT)
+    BYTE state[256] = {0};   // settled (input_os.md): unwritten if GetKeyboardState fails; the Rust reads 0
+#else
     BYTE state[256];
+#endif
 
     GetKeyboardState(state);
     return state[VK_NUMLOCK] ? true : false;

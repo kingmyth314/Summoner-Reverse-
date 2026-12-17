@@ -94,7 +94,11 @@ void mouse_msg_handler(UINT msg, WPARAM wparam, LPARAM lparam);
 void mouse_update()
 {
     int x, y;
+#if defined(RUST_INPUT_OS) || defined(SETTLE_UNINIT)
+    POINT pt = {0, 0};   // settled (input_os.md): GetCursorPos fails while another desktop is active; the Rust reads 0
+#else
     POINT pt;
+#endif
     int cx, cy;
     int i;
 

@@ -136,7 +136,7 @@ extern "C" {
 LONG dt_GetMessageTime() { return W.msg_time; }
 DWORD dt_timeGetTime() { return W.clock_ms += 1 + pick(3); }
 long long dt_time() { return 1700000000 + W.clock_ms; }
-unsigned long long dt_rdtsc() { return W.tsc += 1000003 + pick(1000); }
+unsigned long long dt_rdtsc() { return W.tsc += 1000000000ull + pick(1000) * 1000ull; }
 void dt_InitializeCriticalSection(CRITICAL_SECTION *) { W.cs_calls++; }
 void dt_EnterCriticalSection(CRITICAL_SECTION *) { W.cs_calls++; }
 void dt_LeaveCriticalSection(CRITICAL_SECTION *) { W.cs_calls++; }
@@ -427,6 +427,7 @@ static void randomize()
     W.msg_seed = rnd();
     for (int i = 0; i < 256; i++)
         W.kbd[i] = chance(10) ? (BYTE)rnd() : 0;
+    W.kbd[VK_NUMLOCK] = (BYTE)(chance(80) ? pick(3) : rnd());
     // the keyboard
     key_inited = chance(92);
     key_layout = pick(6);
@@ -445,6 +446,17 @@ static void randomize()
     if (chance(30))   // a few repeats of the same key, so key_down_time sees long and short gaps
         for (int i = 0xc8; i <= 0xd0; i++)
             key_tab.checked[i] = W.timer - pick(2000);
+    if (chance(25)) {
+        // one arrow key at 1.0 (checked within 1 ms, down) and its opposite at a tiny fraction (held 1 ms over 2^25 ms,
+        // up): 1.0 - 3e-8 truncates to 0 in double and to 1 in float (camera_key_yaw / camera_key_zoom)
+        static const int pairs[4][2] = {{0xcb, 0xcd}, {0xcd, 0xcb}, {0xd0, 0xc8}, {0xc8, 0xd0}};
+        const int *pr = pairs[pick(4)];
+        key_down_state[pr[0]] = true;
+        key_tab.checked[pr[0]] = W.timer;
+        key_down_state[pr[1]] = false;
+        key_tab.checked[pr[1]] = W.timer - (1 << 25);
+        key_tab.total[pr[1]] = 1;
+    }
     key_tab.queue_head = pick(16);
     key_tab.queue_tail = chance(30) ? key_tab.queue_head : pick(16);
     for (int i = 0; i < 16; i++) {
@@ -607,7 +619,14 @@ static const char *const names[IO_COUNT] = {
     "os_atexit_nop", "os_close_main_window", "os_seed_random", "cpu_read_tsc", "cpu_identify", "PrintSystemInfo",
 };
 static int rand_key() { return chance(80) ? pick(256) : chance(50) ? -pick(5) - 1 : 256 + pick(10); }
-static int rand_code() { return chance(85) ? pick(256) : rnd() & 0xffff; }
+static int rand_code()
+{
+    static const int interesting[] = {0, 0x01, 0x10, 0x11, 0x15, 0x1d, 0x1e, 0x27, 0x29, 0x2a, 0x2c, 0x32, 0x33, 0x36,
+                                      0x38, 0x56, 0x7e, 0x7f, 0x9d, 0xaa, 0xb7, 0xb8, 0xc5};
+    if (chance(50))
+        return interesting[pick(sizeof interesting / sizeof interesting[0])];
+    return chance(85) ? pick(256) : rnd() & 0xffff;
+}
 static int rand_lparam() { return (int)((pick(256) << 16) | (chance(30) ? 0x1000000 : 0) | (rnd() & 0xffff)); }
 static UINT rand_msg()
 {

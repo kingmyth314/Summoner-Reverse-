@@ -4,7 +4,7 @@
 // (C++ first, world calls recorded, the Rust replaying them) on a fake world (INPUT_OS_DIFFTEST: no real window, key,
 // cursor or clock is touched), random calls of every public function. See src/rust/pathfinding/src/input_os/difftest.cpp.
 //
-//   node tools/rust-input_os-difftest.mjs [--cases N (60000)] [--seed S (1)] [--seeds K (4)] [--no-run] [--mutate NAME|all]
+//   node tools/rust-input_os-difftest.mjs [--cases N (60000)] [--seed S (1)] [--seeds K (4)] [--no-run] [--mutate NAME[,NAME...]|all]
 //
 // --mutate NAME: the negative control. input_os.rs is copied into the build folder with one deliberate change in the
 // Rust function NAME (the table below; never in the source tree), and the row named in the table's last column must
@@ -55,7 +55,7 @@ const MUTANTS = [
   ["rs_input_os_key_numlock_is_on", "state[VK_NUMLOCK] != 0", "state[VK_NUMLOCK] > 1", "key_numlock_is_on"],
   ["rs_input_os_key_flush", "(*t).total[i] = 0;", "(*t).total[i] = 1;", "key_flush"],
   ["rs_input_os_key_down_time", "if elapsed <= 1 {", "if elapsed <= 2 {", "key_down_time"],
-  ["rs_input_os_key_to_ascii", "if key >= 0x7f {", "if key >= 0x7e {", "key_to_ascii"],
+  ["rs_input_os_key_to_ascii", "if shifted != 0 {", "if shifted == 0 {", "key_to_ascii"],
   ["rs_input_os_key_inkey", "if (*t).queue_head as u32 >= 16 {", "if (*t).queue_head as u32 >= 15 {", "key_inkey"],
   ["rs_input_os_key_get_press_count", "(*t).press_counts[key as usize] = 0;", "(*t).press_counts[key as usize] = n;", "key_get_press_count"],
   ["rs_input_os_key_queue_not_empty", "result = 1;", "result = 2;", "key_queue_not_empty"],
@@ -64,7 +64,7 @@ const MUTANTS = [
   ["rs_input_os_mouse_set_pos", "input_os_w_SetCursorPos(pt.x, pt.y);", "input_os_w_SetCursorPos(pt.y, pt.x);", "mouse_set_pos"],
   ["rs_input_os_mouse_di_read", "mouse_x = mouse_screen_w.wrapping_sub(1);", "mouse_x = mouse_screen_w;", "mouse_di_read"],
   ["rs_input_os_mouse_init", "mouse_y = mouse_screen_h / 2;", "mouse_y = mouse_screen_h / 3;", "mouse_init"],
-  ["rs_input_os_mouse_di_init", "rs_input_os_os_get_main_wnd(), 2 | 4)", "rs_input_os_os_get_main_wnd(), 4)", "mouse_di_init"],
+  ["rs_input_os_mouse_di_init", "mouse_di_active = 1;\n    0\n", "mouse_di_active = 1;\n    1\n", "mouse_di_init"],
   ["rs_input_os_mouse_msg_handler", "0x207 => input_os_c_mouse_button(2, true),", "0x207 => input_os_c_mouse_button(1, true),", "mouse_msg_handler"],
   ["rs_input_os_mouse_close", "mouse_inited = 0;", "mouse_inited = 2;", "mouse_close"],
   ["rs_input_os_mouse_di_close", "mouse_di_active = 0;", "mouse_di_active = 1;", "mouse_di_close"],
@@ -79,7 +79,7 @@ const MUTANTS = [
   ["rs_input_os_mouse_was_pressed", "(*btn(button as isize)).presses > 0", "(*btn(button as isize)).presses > 1", "mouse_was_pressed"],
   ["rs_input_os_mouse_was_released", "(*btn(button as isize)).releases > 0", "(*btn(button as isize)).releases >= 0", "mouse_was_released"],
   ["rs_input_os_mouse_get_delta", "*dz = mouse_dz;", "*dz = mouse_dy;", "mouse_get_delta"],
-  ["rs_input_os_clamp_int", "} else if *v > hi {", "} else if *v >= hi + 1 && *v != hi + 1 {", "clamp_int"],
+  ["rs_input_os_clamp_int", "        *v = hi;", "        *v = hi - 1;", "clamp_int"],
   ["rs_input_os_os_find_window_callback", "os_prev_instance_found = 1;", "os_prev_instance_found = 2;", "os_find_window_callback"],
   ["rs_input_os_timer_wait", "input_os_w_Sleep(ms as u32);", "input_os_w_Sleep(ms as u32 + 1);", "timer_wait"],
   ["rs_input_os_os_get_main_wnd", "    main_wnd\n}", "    os_instance_mutex\n}", "os_get_main_wnd"],
@@ -178,7 +178,7 @@ if (!mut) {
   process.exit(total || zero.length ? 1 : 0);
 }
 
-const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => m[0] === mut);
+const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => mut.split(",").includes(m[0]));
 if (!list.length) { console.error(`no mutant for ${mut}; known: ${MUTANTS.map((m) => m[0]).join(", ")}`); process.exit(2); }
 const text = readFileSync(join(rsDir, "input_os.rs"), "utf8");
 const glueRs = join(rsDir, "glue.rs").replace(/\\/g, "/");
