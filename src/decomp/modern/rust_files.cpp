@@ -185,6 +185,13 @@ static wrec *w_take(int kind, const char *f, ...)
         if (!wbad && wck)
             rg_note(wck, " world: extra %s(%s);", k_names[kind], a);
         wbad = true;
+        // A Rust that left the C++'s path can loop on replayed world calls (CdCheck's and cd_prompt_disc2's drive
+        // loops): after a million extra calls the check ends the process rather than hang.
+        static unsigned long long extra;
+        if (++extra > 1000000) {
+            exp_log("rust files: %s differs: the Rust made a million world calls the C++ did not; stopping", fn_names[wck ? wck->f : 0]);
+            exit(4);
+        }
         return NULL;
     }
     wrec *r = &wr[wpos++];
@@ -437,7 +444,8 @@ void *files_w_new_chars(size_t n)
 {
     if (wmode == W_REPLAY) {
         REPLAY(K_NEW, "%zu", n);
-        return r ? (void *)(intptr_t)r->ret : NULL;
+        // a Rust off the C++'s path gets a real block (leaked), so the check reports a difference instead of a crash
+        return r ? (void *)(intptr_t)r->ret : new char[n];
     }
     return new char[n];
 }

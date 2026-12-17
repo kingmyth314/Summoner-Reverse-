@@ -9,7 +9,7 @@
 //
 //   node tools/rust-files-difftest.mjs [--cases N (2000)] [--seed S (1)] [--runs R (4)] [--no-run] [--mutate NAME|all]
 //
-// --mutate NAME: the negative control. files.rs is copied into the build folder with one deliberate change in the Rust
+// --mutate NAME[,NAME...]: the negative control. files.rs is copied into the build folder with one deliberate change in the Rust
 // function NAME (the table below; never in the source tree), and the row named in the table's last column must report
 // differences. --mutate all runs every mutant in turn (fewer cases); exit code 0 only if every one was caught.
 // Needs CLANG_DIR (llvm-mingw) and rustc with the x86_64-pc-windows-gnullvm target. Output: build/files-difftest.
@@ -34,12 +34,12 @@ const rsDir = join(repo, "src", "rust", "pathfinding", "src");
 const MUTANTS = [
   ["rs_files_packfile_init", "packfile_initialized = 1;", "packfile_initialized = 2;", "packfile_init"],
   ["rs_files_packfile_release_string_pool", "if packfile_initialized != 0 {", "if packfile_initialized == 0 {", "packfile_release_string_pool"],
-  ["rs_files_packfile_lookup_insert", "slot += 1;", "slot += 2;", "packfile_read_directory"],
+  ["rs_files_packfile_lookup_insert", "(*l).entry = entry;", "(*l).entry = entry.add(1);", "packfile_read_directory"],
   ["rs_files_packfile_check_header", "(*header).version < 1", "(*header).version < 2", "packfile_check_header"],
   ["rs_files_packfile_read_directory", "(*e).hdd_file = null_mut();", "(*e).hdd_file = 8 as *mut FILE;", "packfile_read_directory"],
   ["rs_files_packfile_hash", "(h as i32).wrapping_abs()", "(h as i32).wrapping_abs() ^ 1", "packfile_hash"],
   ["rs_files_packfile_assign_offsets", "(*e).sector = sector;", "(*e).sector = sector + 1;", "packfile_assign_offsets"],
-  ["rs_files_packfile_alloc_directory", "packfile_num_entries = packfile_num_entries.wrapping_add((*pf).num_files);", "packfile_num_entries = packfile_num_entries.wrapping_add((*pf).num_files + 1);", "packfile_read_directory"],
+  ["rs_files_packfile_alloc_directory", "packfile_num_entries = packfile_num_entries.wrapping_add((*pf).num_files);", "packfile_num_entries = packfile_num_entries.wrapping_add((*pf).num_files + 1);", "packfile_alloc_directory"],
   ["load", "let n = if remaining > 32 { 32 } else { remaining };", "let n = if remaining > 31 { 31 } else { remaining };", "packfile_add"],
   ["rs_files_packfile_load_cd", "load(pf, files_cb_cd_root_path())", "load(pf, files_cb_install_path())", "packfile_add"],
   ["rs_files_packfile_load_hdd", "load(pf, files_cb_install_path())", "load(pf, files_cb_cd_root_path())", "packfile_init"],
@@ -50,9 +50,9 @@ const MUTANTS = [
   ["rs_files_packfile_fclose", "(*entry).hdd_file = null_mut();", "", "packfile_fclose"],
   ["rs_files_packfile_fseek", "return 0;\n        }\n        let off", "return 1;\n        }\n        let off", "packfile_fseek"],
   ["rs_files_packfile_fread", "r as c_int", "(r as c_int) & !1", "packfile_fread"],
-  ["plant_fault", "if n == 0 || len < 4", "if n == 0", "packfile_fread"],
+  ["rs_files_packfile_fread", "if rs_files_plant_fault != 0 &&", "if rs_files_plant_fault == 0 &&", "packfile_fread"],
   ["rs_files_packfile_fstatus", "    1\n", "    0\n", "packfile_fstatus"],
-  ["rs_files_packfile_read_whole_file", "if size < (*pf).file_size {", "if size <= (*pf).file_size {", "packfile_read_whole_file"],
+  ["rs_files_packfile_read_whole_file", "size, (*pf).file_size);", "(*pf).file_size, size);", "packfile_read_whole_file"],
   ["rs_files_packfile_find_in_packfile", "*offset = (*e).sector.wrapping_mul(SECTOR);", "*offset = (*e).sector;", "packfile_find_in_packfile"],
   ["rs_files_crc_init_table", "crc32_table_inited = true;", "crc32_table_inited = false;", "Crc32::init_table"],
   ["rs_files_crc_init", "(*c).value = 0;", "(*c).value = 1;", "Crc32::init"],
@@ -67,19 +67,19 @@ const MUTANTS = [
   ["rs_files_sp_add_unique", "if stricmp_eq(p, s) {", "if *p == *s {", "StringPool::AddUnique"],
   ["rs_files_sp_add_quoted", "rs_files_sp_add(sp, buf.as_ptr())", "rs_files_sp_add(sp, buf.as_ptr().add(1))", "StringPool::AddQuoted"],
   ["rs_files_sp_add_unique_quoted", "rs_files_sp_add_unique(sp, buf.as_ptr())", "rs_files_sp_add(sp, buf.as_ptr())", "StringPool::AddUniqueQuoted"],
-  ["rs_files_sp_set_length", "if length <= (*sp).max_length as u32 {", "if length < (*sp).max_length as u32 {", "StringPool::SetLength"],
-  ["rs_files_cmdline_init", "strcat(cmd_line.as_mut_ptr(), b\" \\0\".as_ptr());", "strcat(cmd_line.as_mut_ptr(), b\" -x \\0\".as_ptr());", "cmdline_init"],
+  ["rs_files_sp_set_length", "(*sp).length = length as i32;", "(*sp).length = length as i32 - 1;", "StringPool::SetLength"],
+  ["rs_files_cmdline_init", "files_w_atexit(files_cb_cmdline_free_public);", "", "cmdline_init"],
   ["rs_files_cmdline_free", "(*p).name_found = false;", "", "cmdline_free"],
-  ["rs_files_cmdline_parse", "if check_unknown {", "if false {", "cmdline_parse"],
+  ["rs_files_cmdline_parse", "rs_files_cmdline_split(cmd_line, skip_first);", "rs_files_cmdline_split(cmd_line, !skip_first);", "cmdline_parse"],
   ["strtok", "while *p == b' ' || *p == b'\\t' {", "while *p == b' ' {", "cmdline_parse"],
   ["rs_files_cmdline_split", "if !quote.is_null() && quote == strrchr(tok, b'\"') {", "if !quote.is_null() {", "cmdline_parse"],
   ["rs_files_cmdline_match_params", "(*p).name_found = true;", "", "cmdline_parse"],
   ["rs_files_cmdline_take_argument", "if *a == b'-' {", "if *a == b'+' {", "cmdline_parse"],
-  ["rs_files_cmdline_check_unknown", "i += 1;\n                    }\n                    break;", "i += 0;\n                    }\n                    break;", "cmdline_check_unknown"],
+  ["rs_files_cmdline_check_unknown", "if p == head && *a == b'-' {", "if *a == b'-' {", "cmdline_check_unknown"],
   ["rs_files_clp_free_arg", "(*p).arg = null_mut();", "", "CmdLineParam::free_arg"],
   ["rs_files_clp_found", "(*p).name_found\n", "!(*p).name_found\n", "CmdLineParam::found"],
   ["rs_files_clp_get_arg_int", "atoi_bytes(core::slice::from_raw_parts(a, strlen(a)))", "atoi_bytes(core::slice::from_raw_parts(a, strlen(a))) + 1", "CmdLineParam::get_arg_int"],
-  ["atoi_bytes", "if v > 0x8000_0000 {", "if v > 0x7000_0000 {", "CmdLineParam::get_arg_int"],
+  ["atoi_bytes", "v = v * 10 + (s[i] - b'0') as i64;", "v = v * 10 + (s[i] - b'0') as i64 + 1;", "CmdLineParam::get_arg_int"],
   ["rs_files_reg_write", "rval = -1;\n        } else if", "rval = -2;\n        } else if", "os_registry_write_string"],
   ["rs_files_reg_resolve_key", "strcat(out_path, b\"\\\\\\0\".as_ptr());", "strcat(out_path, b\"/\\0\".as_ptr());", "os_registry_resolve_key"],
   ["rs_files_reg_hkey_from_string", "return hkey(0x8000_0002);", "return hkey(0x8000_0001);", "os_registry_hkey_from_string"],
@@ -100,7 +100,7 @@ const MUTANTS = [
   ["stamp_sum", "sum >>= 1;", "sum = ((sum as u32) >> 1) as i32;", "build_stamp_check"],
   ["rs_files_build_stamp_get_name", "strcpy(out, addr_of_mut!(build_stamp_name) as *const u8);", "strcpy(out, (addr_of_mut!(build_stamp_name) as *const u8).add(1));", "build_stamp_get_name"],
   ["rs_files_lf_open_read", "files_w_setvbuf((*f).fp, null_mut(), 4, 0);", "files_w_setvbuf((*f).fp, null_mut(), 0, 0);", "LineFile_open"],
-  ["rs_files_lf_open_write", "(*f).flags &= !LINEFILE_READ;", "", "LineFile::open_write"],
+  ["rs_files_lf_open_write", "files_w_setvbuf((*f).fp, null_mut(), 0, size as isize as usize);", "files_w_setvbuf((*f).fp, null_mut(), 4, size as isize as usize);", "LineFile::open_write"],
   ["rs_files_lf_detect_eol", "if cr > next || (!lf.is_null() && (lf > next || lf < cr)) {", "if cr > next || (!lf.is_null() && lf > next) {", "LineFile_open"],
   ["rs_files_lf_fill_buffer", "if (got as u32) < (want as u32) {", "if (got as u32) <= (want as u32) {", "LineFile_open"],
   ["rs_files_lf_close", "(*f).buffer = null_mut();", "", "LineFile::close"],
@@ -167,7 +167,7 @@ function runAll(exe, cases, runs) {
   const rows = new Map();
   let firstDiffs = "", fail = "";
   for (let v = 0; v < runs; v++) {
-    const r = spawnSync(exe, [String(cases), String(Number(opt("--seed", "1")) + v)], { cwd: work, encoding: "latin1", maxBuffer: 1 << 28 });
+    const r = spawnSync(exe, [String(cases), String(Number(opt("--seed", "1")) + v)], { cwd: work, encoding: "latin1", maxBuffer: 1 << 28, timeout: 120000 });
     const o = (r.stdout || "") + (r.stderr || "");
     if (!/files difftest: done/.test(o) || !/at exit: per function/.test(o)) { fail += `run ${v}: no result (exit ${r.status})\n${o.slice(-1500)}\n`; continue; }
     for (const line of o.split("\n").filter((l) => /at exit: per function/.test(l)))
@@ -201,7 +201,7 @@ if (!mut) {
   process.exit(total || fail ? 1 : 0);
 }
 
-const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => m[0] === mut);
+const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => mut.split(",").includes(m[0]));
 if (!list.length) { console.error(`no mutant for ${mut}; known: ${MUTANTS.map((m) => m[0]).join(", ")}`); process.exit(2); }
 const text = readFileSync(join(rsDir, "files.rs"), "utf8");
 const glueRs = join(rsDir, "glue.rs").replace(/\\/g, "/");
@@ -213,7 +213,7 @@ for (const m of list) {
   writeFileSync(root, readFileSync(join(rsDir, "files", "difftest_root.rs"), "utf8")
     .replace('#[path = "../glue.rs"]', `#[path = "${glueRs}"]`).replace('#[path = "../files.rs"]', `#[path = "${file.replace(/\\/g, "/")}"]`));
   const exe = link(buildRust(root, join(out, "libfiles-mutant.a")), "-mutant");
-  const { rows, fail } = runAll(exe, mut === "all" ? 600 : 2000, mut === "all" ? 2 : 4);
+  const { rows, fail } = runAll(exe, list.length > 1 ? 600 : 2000, list.length > 1 ? 2 : 4);
   const row = rows.get(m[3]);
   // a mutant that makes the run stop (a crash, a DebugError) is caught as well
   const caught = (row && row[2] > 0) || !!fail;

@@ -31,7 +31,8 @@ world calls, layout asserts), the units (rename windows, the check build's recor
 | first build of the Rust (cargo) | 20:07 |
 | `--rust-check` link build, unresolved 0 | 20:31 |
 | difftest first 0 differences | 20:36 |
-| end | (below) |
+| difftest 0 differences, 76 of 76 mutants, final builds | 21:20 |
+| end | 21:25 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -143,8 +144,132 @@ same order (the difftest compares the order), so `FileTrace`'s hooks in vfile se
 Coverage classes (coverage.md): (a) reached by a scenario; (b) difftest row with a caught mutant; (c) unverified.
 Every ported function is compared in check mode. Reach from reach-r6.md (Observed on the C++ build).
 
-(the table: see "Results" for the counts and the mutant per function)
+| Function | Ported | Check mode | Survey calls (reach-r6) | Class | Mutant (row) |
+|---|---|---|---|---|---|
+| `packfile_init` | yes | compared | 108 | (a), (b) | packfile_init |
+| `packfile_release_string_pool` | yes | compared | 108 | (a), (b) | packfile_release_string_pool |
+| `packfile_lookup_insert` | yes | compared | 1375056 | (a), (b) | packfile_read_directory |
+| `packfile_check_header` | yes | compared | 1188 | (a), (b) | packfile_check_header |
+| `packfile_read_directory` | yes | compared | 43524 | (a), (b) | packfile_read_directory |
+| `packfile_hash` | yes | compared | 2013068 | (a), (b) | packfile_hash |
+| `packfile_assign_offsets` | yes | compared | 1188 | (a), (b) | packfile_assign_offsets |
+| `packfile_alloc_directory` | yes | compared | 1188 | (a), (b) | packfile_read_directory |
+| `packfile_load_cd` | yes | compared | 0 | (b) | packfile_add |
+| `packfile_load_hdd` | yes | compared | 1188 | (a), (b) | packfile_init |
+| `packfile_add` | yes | compared | 1380 | (a), (b) | packfile_add |
+| `packfile_find_packfile` | yes | compared | 0 | (b) | packfile_find_packfile |
+| `packfile_find` | yes | compared | 638012 | (a), (b) | packfile_find |
+| `packfile_fopen` | yes | compared | 304829 | (a), (b) | packfile_fopen |
+| `packfile_fclose` | yes | compared | 304829 | (a), (b) | packfile_fclose |
+| `packfile_fseek` | yes | compared | 2261 | (a), (b) | packfile_fseek |
+| `packfile_fread` | yes | compared | 356678 | (a), (b) | packfile_fread |
+| `packfile_fstatus` | yes | compared | 0 | (b) | packfile_fstatus |
+| `packfile_read_whole_file` | yes | compared | 0 | (b) | packfile_read_whole_file |
+| `packfile_find_in_packfile` | yes | compared | 0 | (b) | packfile_find_in_packfile |
+| `Crc32::init_table` | yes | compared | 108 | (a), (b) | Crc32::init_table |
+| `Crc32::init` | yes | compared | 26166499 | (a), (b) | Crc32::init |
+| `Crc32::update` | yes | compared | 26166499 | (a), (b) | Crc32::update |
+| `Crc32::get` | yes | compared | 0 | (b) | Crc32::get |
+| `StringPool::Init` | yes | compared | 1080 | (a), (b) | StringPool::Init |
+| `StringPool::Allocate` | yes | compared | 604 | (a), (b) | StringPool::Allocate |
+| `StringPool::Reset` | yes | compared | 952 | (a), (b) | StringPool::Reset |
+| `StringPool::Release` | yes | compared | 2116 | (a), (b) | StringPool::Release |
+| `StringPool::GetLength` | yes | compared | 457 | (a), (b) | StringPool::GetLength |
+| `StringPool::Add` | yes | compared | 2587422 | (a), (b) | StringPool::Add |
+| `StringPool::AddUnique` | yes | compared | 1087105 | (a), (b) | StringPool::AddUnique |
+| `StringPool::AddQuoted` | yes | compared | 39204 | (a), (b) | StringPool::AddQuoted |
+| `StringPool::AddUniqueQuoted` | yes | compared | 410184 | (a), (b) | StringPool::AddUniqueQuoted |
+| `StringPool::SetLength` | yes | compared | 172 | (a), (b) | StringPool::SetLength |
+| `cmdline_init` | yes | compared | 108 | (a), (b) | cmdline_init |
+| `cmdline_free` | yes | compared | 108 | (a), (b) | cmdline_free |
+| `cmdline_parse` | yes | compared | 108 | (a), (b) | cmdline_parse |
+| `cmdline_split` | yes | compared | 108 | (a), (b) | cmdline_parse |
+| `cmdline_match_params` | yes | compared | 108 | (a), (b) | cmdline_parse |
+| `cmdline_take_argument` | yes | compared | 0 | (b) | cmdline_parse |
+| `cmdline_check_unknown` | yes | compared | 0 | (b) | cmdline_check_unknown |
+| `CmdLineParam::free_arg` | yes | compared | 2916 | (a), (b) | CmdLineParam::free_arg |
+| `CmdLineParam::found` | yes | compared | 972 | (a), (b) | CmdLineParam::found |
+| `CmdLineParam::get_arg_int` | yes | compared | 0 | (b) | CmdLineParam::get_arg_int |
+| `os_registry_write` | yes | compared | 432 | (a), (b) | os_registry_write_string |
+| `os_registry_resolve_key` | yes | compared | 1404 | (a), (b) | os_registry_resolve_key |
+| `os_registry_hkey_from_string` | yes | compared | 0 | (b) | os_registry_hkey_from_string |
+| `os_registry_read` | yes | compared | 972 | (a), (b) | os_registry_read |
+| `os_registry_set_app_key` | yes | compared | 108 | (a), (b) | os_registry_set_app_key |
+| `os_registry_read_string_nodefault` | yes | compared | 108 | (a), (b) | os_registry_read_string_nodefault |
+| `os_registry_read_string` | yes | compared | 324 | (a), (b) | os_registry_read_string |
+| `os_registry_write_string` | yes | compared | 108 | (a), (b) | os_registry_write_string |
+| `os_registry_read_dword` | yes | compared | 540 | (a), (b) | os_registry_read_dword |
+| `os_registry_write_dword` | yes | compared | 324 | (a), (b) | os_registry_write_dword |
+| `cd_find_drive` | yes | compared | 216 | (a), (b) | cd_find_drive |
+| `cd_select_drive` | yes | compared | 108 | (a), (b) | cd_select_drive |
+| `cd_set_root` | yes | compared | 216 | (a), (b) | cd_set_root |
+| `cd_has_level_data` | yes | compared | 280 | (a), (b) | cd_has_level_data |
+| `CdCheck` | yes | compared | 108 | (a), (b) | CdCheck |
+| `cd_prompt_disc2` | yes | compared | 0 | (b) | cd_prompt_disc2 |
+| `build_stamp_check` | yes | compared | 108 | (a), (b) | build_stamp_check |
+| `build_stamp_get_name` | yes | compared | 0 | (b) | build_stamp_get_name |
+| `LineFile::open_read` | yes | compared | 0 | (b) | LineFile_open |
+| `LineFile::open_write` | yes | compared | 0 | (b) | LineFile::open_write |
+| `LineFile::detect_eol` | yes | compared | 0 | (b) | LineFile_open |
+| `LineFile::fill_buffer` | yes | compared | 0 | (b) | LineFile_open |
+| `LineFile::close` | yes | compared | 0 | (b) | LineFile::close |
+| `LineFile::read_line` | yes | compared | 0 | (b) | LineFile::read_line |
+| `LineFile::write` | yes | compared | 0 | (b) | LineFile::write |
+| `LineFile::flush` | yes | compared | 0 | (b) | LineFile::flush |
+| `LineFile_open` | yes | compared | 0 | (b) | LineFile_open |
+| helpers `load`, `plant_fault`, `strtok`, `atoi_bytes`, `stamp_sum` | yes | inside their callers | - | (b) | each its own mutant |
+| `StringPool::StringPool` x3, `~StringPool`, `CmdLineParam::CmdLineParam`, `~CmdLineParam`, `LineFile::LineFile`, `~LineFile` | left in C++ | - | - | - | constructors / destructors (brief) |
+| the 15 of the scope ledger (above) | not ported | - | 0 | - | no caller in the source |
+
+Counts: 71 ported, all compared in check mode (0 trace-only); 50 class (a) by the survey and 4 more by this module's scenario `files-console` (`packfile_find_packfile`, `packfile_fstatus`, `LineFile_open`, `LineFile::open_read`; the game agent ran it twice on plain and on the coverage build, identical, 2026-12-16 20:33): **54 class (a)** (each also (b)), **17 class (b)** only; none (c). The 17: `packfile_load_cd`, `packfile_read_whole_file`, `packfile_find_in_packfile`, `Crc32::get`, `cmdline_take_argument`, `cmdline_check_unknown`, `CmdLineParam::get_arg_int`, `os_registry_hkey_from_string`, `cd_prompt_disc2`, and the LineFile functions but the two above (no `.vcs` script file exists in a test folder). 8 left in C++, 15 not ported.
 
 ## Results
 
-(filled in below)
+All Observed on 2026-12-16 in this worktree.
+
+| Check | Result |
+|---|---|
+| `cargo test --release` | 173 passed (4 of them this module's: hash, CRC table, atoi, stamp checksum) |
+| Strict sweep, the eight units (`VC6_STRICT=1 vc6-sweep --only ...`) | 85 match, 8 differ (as before), **0 lost** |
+| `--config experimental --compiler clang --arch x64` plain, `--rust`, `--rust-check`, `--define SETTLE_UNINIT`; `--config fixed` (VC6) | each `unresolved 0; multiply defined 0`; the x64 exes with their `.addr` |
+| Difftest (`--cases 2000 --runs 4`, 9.5-22.6 s) | **0 differences**, all 71 functions called (rows from 4 calls, `packfile_init`, to 53,442, `CmdLineParam::free_arg`) |
+| Mutants (one per ported function and per Rust helper, 76) | **76 of 76 caught** (see below) |
+
+The difftest's runs found, before the numbers above (all in the test or the glue, none in the Rust):
+- the first check-mode glue snapshotted a LineFile's buffer in `close`, which frees it: writing the snapshot back
+  corrupted the heap (crash). Only the functions that write the buffer snapshot it now;
+- `fread` with a short last item (a `.vpp` shorter than a sector) writes a partial item; the recorder first kept only
+  `n * size` bytes, so the Rust's replayed header differed. It now records what the stream position moved;
+- the C++ crashed in `packfile_find_in_packfile` on a packfile whose header failed (the original's defect, above): the
+  driver no longer queries those.
+
+Mutants: the first `--mutate all` caught 66 of 76. Ten could not change any compared result in the test (a lookup
+collision the small tables never had, the plant switch off, `<` against `<=` at a value never met, a quoted
+executable path that swallowed the appended token, `check_unknown`'s only visible effect being the error, an atoi
+bound no argument reached, a READ flag never set before `open_write`, a `"C"` message whose condition the work folder
+never met) and were replaced; all ten replacements are caught. Nine mutants are caught by the run stopping rather
+than by a counted difference (`strtok`, `cmdline_split`, `cmdline_parse`, `cmdline_check_unknown` end in the
+original's `DebugError` or a crash once the arguments differ; `cd_find_drive`, `CdCheck`, `cd_prompt_disc2` made the
+Rust loop on replayed drive searches, which led to the glue's stop after a million unmatched world calls; the tool
+also gives each run 120 s). The planted fault itself is a mutant (`rs_files_packfile_fread`, the switch inverted):
+check mode caught it in 482 of 1,570 reads.
+
+Check mode in the game and the scenarios: not run by this porter (the game agent and the lead run them).
+
+Code: files.rs about 1,950 lines (about 1,500 of code), rust_files.cpp about 1,270, files_rust.h 330; the difftest
+driver 780, the tool 230.
+
+## What the lead must run
+
+- `node tools/rust-files-difftest.mjs` (0 differences expected) and `--mutate all` (every mutant caught), through the
+  build lock. Out of the game, about 25 s per run; no game files.
+- The merged `--rust` / `--rust-check` builds; in the scenarios check mode should log `rust files: ... 0 differences`.
+- **FileTrace acceptance** (brief, "vfile and files"): `[Debug] FileTrace=1` logs identical on plain and `--rust` for
+  the writer's `writer-files-save-reload` scenario, the `save_check` scenarios and the 48-level run
+  (`tools/file-trace-diff.mjs`).
+- **The planted read fault:** build `--config experimental --compiler clang --arch x64 --rust --define FILES_PLANT_FAULT`
+  (give the exe a name of its own), run any scenario that loads tables (e.g. `writer-files-save-reload`) with
+  `--filetrace` against plain: `file-trace-diff.mjs` must report the table dumps as different (bit 0 of byte 64 of every
+  `.tbl` entry read through `packfile_fread`). The state trace may or may not see it; FileTrace must.
+- The scenario `tools/repro/files-console.txt` (queued in `R7\scen-queue\`): plain against `--rust`.
+- docs/tools.md (not this module's file): a row for `tools/rust-files-difftest.mjs` and the define `FILES_PLANT_FAULT`.
