@@ -499,13 +499,18 @@ unsafe fn frame_done() {
         // FIXED_BUILD G1 FrameLimiter: wait until the frame's end, start the next frame there.
         let min_us = cvtt(*d.min as f64 * 1000000.0);
         let target = now.wrapping_add(min_us).wrapping_sub(delta);
+        // The compiled loop (x64 disassembly): `remain <= 0` is the signed compare target <= t (clang folds the
+        // subtraction, its overflow being undefined), and `remain > 1500` an unsigned compare of the wrapped
+        // difference; they differ from the source's reading only when target and t are over 2^31 apart (a
+        // previous_done_time more than 35 minutes away; the difftest's first run found it).
         loop {
-            let remain = target.wrapping_sub(timer_get(1000000));
-            if remain <= 0 {
+            let t = timer_get(1000000);
+            if target <= t {
                 break;
             }
-            if remain > 1500 {
-                mem_time_w_wait_us(remain - 1000);
+            let remain = target.wrapping_sub(t);
+            if remain as u32 > 1500 {
+                mem_time_w_wait_us(remain.wrapping_sub(1000));
             } else {
                 mem_time_w_timer_wait(0);
             }

@@ -78,6 +78,15 @@ experimental build, so the x64 code of the units was read (clang with link-build
   zeros (checked case by case), and the bits are copied unchanged.
 - `timestamp.cpp`: every add and subtract is a plain wrapping 32-bit instruction (`a - b > c` is computed as the
   wrapped difference against c, the side test from the subtraction's flags). The Rust uses `wrapping_*` throughout.
+- The G1 limiter loop (found by the difftest, then read in the disassembly; Observed 2026-12-16): the source's
+  `remain = target - timer_get(); if (remain <= 0) break;` compiles to `subl; jle`, the **signed compare
+  `target <= t`** (clang folds the subtraction because its overflow is undefined), and `remain > 1500` to an unsigned
+  compare of the wrapped difference (`cmpl $0x5dd; jb`); `frametime_wait_us` is inlined with its argument
+  zero-extended. They differ from the source's reading only when `target` and the clock are more than 2^31 µs apart
+  (a `previous_done_time` over 35 minutes from `now`, with `now - previous_done_time` overflowing; not reachable in a
+  real frame, Inferred). The Rust follows the compiled form. One difference stays: for a wait argument of 2^31 µs or
+  more the plain C++ build's inlined wait zero-extends it, the Rust's call of `frametime_wait_us(int)` sign-extends
+  it (the same unreachable case; in the check build both sides call the recorder with the same int).
 - `timer_get` is unoptimised (`#pragma optimize`, D8401, honoured by clang): `ticks * scale` is a signed 64-bit
   multiply, the quotient an unsigned 64-bit `divq` by the 32-bit frequency, truncated to 32 bits.
 
@@ -176,6 +185,12 @@ commands reach `key_mark`, which reads the clock). The recorders also record onl
 - Snapshots: the timer's data (not `timer_lock`, which the C++ side initialises and the Rust side must not touch),
   the tickers and pause counter, frametime's 18 values and the 16-entry history; the timer's `value`; the rand state for
   `SetRandomTimeout`.
+- Replay misses: when the Rust leaves the C++'s sequence of world calls (already a difference in the lists), a clock
+  read the replay has no answer for reads the real clock, so a Rust loop on the clock still ends. If the Rust runs
+  past the recorder's 131,072 entries without returning (a clock loop whose end the replay cannot give, as the first
+  limiter port did on an overflowing state), the glue counts the difference, logs
+  `rust mem_time: FrameDone differs ... did not return ...; stopping` and calls `exit(3)` (the report is written):
+  in a check run a hang would be worse.
 - Hot functions: `GameTimer::valid` / `invalidate` / `elapsed` run about 650,000 times per scenario (reach-r6.md);
   each check is a few dozen bytes of snapshot. Not sampled.
 

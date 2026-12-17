@@ -98,7 +98,7 @@ struct rec_entry {
     long long arg, arg2;      // compared
     long long res;            // the world's answer (not compared)
 };
-#define REC_MAX 32768
+#define REC_MAX 131072        // FrameDone's limiter yields in a loop: about 5 calls per microsecond-long turn
 struct rec_list {
     rec_entry e[REC_MAX];
     int n;
@@ -111,11 +111,23 @@ static int rec_side;
 static DWORD rec_thread;
 
 static inline bool rec_on() { return check && rec_mode != RM_OFF && GetCurrentThreadId() == rec_thread; }
+static int cur_fn;            // the function being compared (for the runaway stop below)
 static rec_entry *rec_push(int kind, long long arg, long long arg2)
 {
     rec_list &l = rec[rec_side];
     if (l.n >= REC_MAX) {
         l.overflow++;
+        // The Rust in replay ran far past the C++'s calls without returning: a loop on the clock whose end the
+        // replay cannot give (the G1 limiter with a wrong target). Count the difference and end the program with
+        // the report rather than hang.
+        if (check && rec_mode == RM_REPLAY && rec_side == 1 && l.overflow == 1 && rec[0].n < REC_MAX) {
+            M.diffs[cur_fn]++;
+            exp_log("rust mem_time: %s differs (#%llu of %llu compared calls): the Rust made %d world calls against the "
+                    "C++'s %d and did not return (a clock loop that does not end); stopping",
+                    fn_names[cur_fn], M.diffs[cur_fn], M.checks[cur_fn], REC_MAX, rec[0].n);
+            rec_mode = RM_OFF;
+            exit(3);
+        }
         static rec_entry spare;
         spare.kind = kind;
         return &spare;
@@ -132,8 +144,8 @@ static rec_entry *rec_push(int kind, long long arg, long long arg2)
 static const rec_entry *rec_replayed(int kind, long long arg, long long arg2)
 {
     int i = rec[1].n - 1;     // this call was just pushed
-    if (i < 0 || i >= rec[0].n)
-        return NULL;
+    if (i < 0 || i >= rec[0].n || rec[0].overflow || rec[1].overflow)
+        return NULL;          // (a full list has no answer: a clock read then reads the real clock, see CLOCK_MISS)
     const rec_entry &e = rec[0].e[i];
     return e.kind == kind && e.arg == arg && e.arg2 == arg2 ? &e : NULL;
 }
@@ -170,6 +182,19 @@ static void rec_stop(rg_check *c, bool first_is_rust)
     if (a.n != b.n)
         rg_note(c, " world calls: %s %d %s %d (next %s);", na, a.n, nb, b.n,
                 k_names[a.n > b.n ? a.e[n].kind : b.e[n].kind]);
+}
+
+// The recorder's state as text (the difftest's watchdog prints it when a call does not return).
+extern "C" void mem_time_debug_dump(char *buf, int n)
+{
+    int k = _snprintf(buf, (size_t)n, "mode %d side %d; first side %d calls, second %d;", rec_mode, rec_side, rec[0].n, rec[1].n);
+    for (int s = 0; s < 2 && k > 0 && k < n; s++) {
+        int from = rec[s].n > 6 ? rec[s].n - 6 : 0;
+        for (int i = from; i < rec[s].n && k > 0 && k < n; i++)
+            k += _snprintf(buf + k, (size_t)(n - k), " [%d] %d:%s(%lld,%lld)=%lld", s, i, k_names[rec[s].e[i].kind], rec[s].e[i].arg,
+                           rec[s].e[i].arg2, rec[s].e[i].res);
+    }
+    buf[n - 1] = 0;
 }
 
 // ---- The module lock (--rust-check): recursive, usable before any static initialiser ran -------------------------------
@@ -632,6 +657,7 @@ static void rf_end(rg_check *c)
     RG_NESTED(&M, f, cpp_expr);                                                                                        \
     rg_check c;                                                                                                        \
     rg_begin(&c, &M, f);                                                                                               \
+    cur_fn = f;                                                                                                        \
     rg_snap_clear(&snap)
 
 // timer.cpp

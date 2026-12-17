@@ -176,9 +176,9 @@ static void random_frametime_state()
     *d.min = pick(3) ? (float)(rnd() % 3000) / 1000000.0f : odd_min[pick(7)];
     *d.max = pick(4) ? 0.25f : pick(2) ? 0.000001f : rnd_float();
     *d.divisor = pick(4) ? 1.0f : rnd_float();
-    // (a negative clock takes the frame from reported_frametime; a large finite one there would make the C++'s limiter
-    // really wait that long: the odd values are NaN, infinities and 0)
-    static const float odd_rep[] = { 0.0f, NAN, INFINITY, -INFINITY, 1.0f / 120.0f, 0.25f };
+    // (a negative clock takes the frame from reported_frametime; a large, NaN or infinite one there gives a negative
+    // frame, and the C++'s limiter then really waits up to 2^31 us: the odd values stay finite and small)
+    static const float odd_rep[] = { 0.0f, -0.0f, 1e-30f, 1.0f / 120.0f, 0.25f, 0.3f };
     *d.reported = pick(3) ? (float)(rnd() % 300000) / 1000000.0f : odd_rep[pick(6)];
     *d.history_index = pick(6) == 0 ? -1 : pick(16);
     for (int k = 0; k < 16; k++)
@@ -208,6 +208,28 @@ static void random_frametime_state()
     }
 }
 
+extern "C" void mem_time_debug_dump(char *buf, int n);
+static volatile LONG call_serial;
+static char state_before[2048];
+// The watchdog: a call that runs over 10 s is reported with the state it started from and the recorder's lists.
+static DWORD WINAPI watchdog(void *)
+{
+    LONG last = -1;
+    int same = 0;
+    for (;;) {
+        Sleep(1000);
+        LONG s = call_serial;
+        same = s == last ? same + 1 : 0;
+        last = s;
+        if (same == 10) {
+            static char buf[4096];
+            mem_time_debug_dump(buf, sizeof buf);
+            fprintf(stderr, "STUCK in call %ld: %s\n  recorder: %s\n", s, state_before, buf);
+            fflush(stderr);
+            ExitProcess(3);
+        }
+    }
+}
 static double kind_ms[33];
 static int kind_n[33];
 static void one_call()
@@ -258,9 +280,20 @@ static void one_call()
         *mem_time_timer_d.qpc_shift = 0;
         random_tickers();
         random_frametime_state();
+        {
+            const mem_time_ft_data &d = mem_time_ft_d;
+            _snprintf(state_before, sizeof state_before,
+                      "FrameDone: init %d paused %d virt %d prev %d actual %08x reported %08x min %08x max %08x idx %d "
+                      "frames %d total %08x div %08x base %lld last %lld freq %u",
+                      *d.initialized, *d.paused, *d.repro_virtual, *d.previous_done_time, *(unsigned *)d.actual,
+                      *(unsigned *)d.reported, *(unsigned *)d.min, *(unsigned *)d.max, *d.history_index,
+                      *d.frames_rendered, *(unsigned *)d.total_history, *(unsigned *)d.divisor, *mem_time_timer_d.qpc_base,
+                      *mem_time_timer_d.qpc_last, *mem_time_timer_d.freq_low32);
+        }
         FrameDone();
         break;
     }
+    InterlockedIncrement(&call_serial);
     QueryPerformanceCounter(&q1);
     QueryPerformanceFrequency(&qf);
     int k = kind < 26 ? kind : 26;
@@ -277,6 +310,7 @@ int main(int argc, char **argv)
     for (int i = 0; i < 16; i++)
         rnd();
     rust_mem_time_frame();      // the glue's report at exit
+    CreateThread(NULL, 0, watchdog, NULL, 0, NULL);
     if (!strcmp(mode, "debug")) {
         static char file[700], msg[700];
         int fl = pick(600), ml = pick(600);

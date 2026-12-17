@@ -68,7 +68,8 @@ const MUTANTS = [
   ["frame_done", "update_ticker(ms);\n            if", "update_ticker(ms.wrapping_add(1));\n            if", "FrameDone"],
   ["frame_done", "cvtt(*d.reported as f64 * 1000000.0)", "cvtt(*d.reported as f64 * 1000.0)", "FrameDone"],
   ["frame_done", "(delta as f64 * (0.000001f32 as f64)) as f32", "delta as f32 * 0.000001f32", "FrameDone"],
-  ["frame_done", "if remain > 1500 {", "if remain > 1000 {", "FrameDone"],
+  ["frame_done", "if remain as u32 > 1500 {", "if remain as u32 > 1000 {", "FrameDone"],
+  ["frame_done", "if target <= t {", "if target < t {", "FrameDone"],
   ["frame_done", "*d.previous_done_time = target;", "*d.previous_done_time = now;", "FrameDone"],
   ["frame_done", "*d.reported = *d.max;", "*d.reported = *d.min;", "FrameDone"],
   ["frame_done", "*d.total_history = 0.0;\n    }", "*d.total_history = 1.0;\n    }", "FrameDone"],
@@ -150,8 +151,10 @@ function runAll(exe, cases, runs, debugRuns) {
   for (let r = 0; r < runs; r++) {
     const p = spawnSync(exe, [String(cases), String(seed * 1000 + r), "main"], { encoding: "latin1", maxBuffer: 1 << 26, timeout: 600000 });
     const o = (p.stdout || "") + (p.stderr || "");
-    if (!/mem_time difftest:/.test(o) || !/at exit: per function/.test(o)) { console.error(`run ${r}: no result (exit ${p.status})\n${o.slice(-2000)}`); process.exit(1); }
-    if (!info) info = o.split("\n").find((l) => /mem_time difftest:/.test(l));
+    // (exit 3: the glue stopped a Rust that did not return; its report is still written)
+    if (!/at exit: per function/.test(o)) { console.error(`run ${r}: no result (exit ${p.status})\n${o.slice(-2000)}`); process.exit(1); }
+    if (!info) info = o.split("\n").find((l) => /mem_time difftest:/.test(l)) || "";
+    if (p.status) firstDiffs += `run ${r}: exit ${p.status}\n`;
     add(o);
   }
   for (let r = 0; r < debugRuns; r++) {
