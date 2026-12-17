@@ -279,5 +279,5 @@ The other pilots added no module:
 - **sound_log** (`sound_log.md`): `[Debug] SoundTrace`; one more settle site (`play_footstep`'s pitch).
 - **retire** (`retire.md`): `link-build --retire khosani_lab`, the first module whose C++ leaves the Rust exe.
 
-The game agent's reach survey is `reach.md`; the writer's targets are `round6-writer-targets.md`. Results:
+The game agent's reach survey is `reach-r6.md` (with `reach-r6-game.md`; committed after the round, `reach.md` is round 2's); the writer's targets are `round6-writer-targets.md`. Results:
 docs/future/rust-port.md, "Parallel round 6". Coverage: `coverage.md`, "Round 6".

@@ -1475,7 +1475,7 @@ the C++ and by the state trace with `[Debug] StateTraceScripts=1`.
   constant 9 - 2^-21. A Rust compare with 9.0 gave 34 differences in 20,000 cases (src/rust/notes/ls_wolong.md, "Traps found").
 - **Dual-call requests, not run this round:** ls_core's `set_speaker_bit`, `set_topic_bit`, `init_conversation_slot`,
   `two_stage_set/get`, `hot_button_set` and `get_int` on save pt-03; ls_common's 0x4ddc60 on a palace-sneak save.
-- **The game agent's reach survey** (src/rust/notes/reach.md): 1,861 of 3,754 functions run in the scenarios and the
+- **The game agent's reach survey** (src/rust/notes/reach-r6.md, committed 2026-12-16 after the round; the queue scenarios in reach-r6-game.md): 1,861 of 3,754 functions run in the scenarios and the
   48-level run. Multiplayer (502) and the level editor (121) never run. 53 level-script functions are reached by
   nothing.
 - **Open:** the `vector.h` navpoint distance rounds differently in the 64-bit build (shared header, not changed);
