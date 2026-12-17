@@ -311,10 +311,16 @@ size_t files_w_fread(void *buf, size_t size, size_t count, FILE *fp)
         w_out(r, buf, 0, r->len);
         return (size_t)r->ret;
     }
+    long p0 = wmode == W_REC ? ftell(fp) : -1;
     size_t n = fread(buf, size, count, fp);
     if (wmode == W_REC) {
         wrec *r = w_add(K_FREAD, (long long)n, "%zu|%zu|%p", size, count, fp);
-        w_blob(r, buf, n * size);
+        // a short read writes a partial item too: the bytes written are what the position moved (binary streams)
+        size_t got = n * size;
+        long p1 = p0 >= 0 ? ftell(fp) : -1;
+        if (p0 >= 0 && p1 > p0 && (size_t)(p1 - p0) > got && (size_t)(p1 - p0) <= size * count)
+            got = (size_t)(p1 - p0);
+        w_blob(r, buf, got);
     }
     return n;
 }
@@ -448,7 +454,11 @@ LineFile *files_w_linefile_new()
 {
     if (wmode == W_REPLAY) {
         REPLAY(K_NEWOBJ, "%zu", sizeof(LineFile));
-        // the C++'s block, constructed again for the Rust (the C++ left its own end state in it)
+        // the C++'s block, constructed again for the Rust (the C++ left its own end state in it); when the C++ freed
+        // it again (LineFile_open failed), a scratch object instead, so nothing writes to the freed block
+        static LineFile scratch;
+        if (r && r->ret && w_skip_blocks)
+            return new (&scratch) LineFile;
         return r && r->ret ? new ((void *)(intptr_t)r->ret) LineFile : NULL;
     }
     return new LineFile;
@@ -1221,38 +1231,38 @@ void build_stamp_get_name(char *out, int size)
 
 #define LF_CPP RG_CPP_REF(LineFile_files_cpp, this)
 // The object, and its buffer when it has one.
-static void snap_lf(LineFile *f)
+static void snap_lf(LineFile *f, bool buffer)
 {
 #ifdef RUST_FILES_CHECK
     rg_snap_add(&snap, "linefile", f, sizeof *f);
-    if (f->buffer && f->buffer_size > 0)
+    if (buffer && f->buffer && f->buffer_size > 0)
         rg_snap_add(&snap, "linefile buffer", f->buffer, (size_t)f->buffer_size);
 #endif
 }
 int LineFile::open_read(const char *name, int size)
 {
-    CHECKED(int, FF_LF_OPEN_READ, snap_lf(this), LF_CPP->cpp_open_read(name, size), rs_files_lf_open_read(this, name, size), NOPOST);
+    CHECKED(int, FF_LF_OPEN_READ, snap_lf(this, false), LF_CPP->cpp_open_read(name, size), rs_files_lf_open_read(this, name, size), NOPOST);
 }
 int LineFile::open_write(const char *name, bool append, int size)
 {
-    CHECKED(int, FF_LF_OPEN_WRITE, snap_lf(this), LF_CPP->cpp_open_write(name, append, size),
+    CHECKED(int, FF_LF_OPEN_WRITE, snap_lf(this, false), LF_CPP->cpp_open_write(name, append, size),
             rs_files_lf_open_write(this, name, append, size), NOPOST);
 }
 int LineFile::detect_eol()
 {
-    CHECKED(int, FF_LF_DETECT_EOL, snap_lf(this), LF_CPP->cpp_detect_eol(), rs_files_lf_detect_eol(this), NOPOST);
+    CHECKED(int, FF_LF_DETECT_EOL, snap_lf(this, true), LF_CPP->cpp_detect_eol(), rs_files_lf_detect_eol(this), NOPOST);
 }
 int LineFile::fill_buffer()
 {
-    CHECKED(int, FF_LF_FILL_BUFFER, snap_lf(this), LF_CPP->cpp_fill_buffer(), rs_files_lf_fill_buffer(this), NOPOST);
+    CHECKED(int, FF_LF_FILL_BUFFER, snap_lf(this, true), LF_CPP->cpp_fill_buffer(), rs_files_lf_fill_buffer(this), NOPOST);
 }
 void LineFile::close()
 {
-    VCHECKED(FF_LF_CLOSE, snap_lf(this), LF_CPP->cpp_close(), rs_files_lf_close(this), NOPOST);
+    VCHECKED(FF_LF_CLOSE, snap_lf(this, false), LF_CPP->cpp_close(), rs_files_lf_close(this), NOPOST);
 }
 char *LineFile::read_line(char *buf, int size)
 {
-    CHECKED(char *, FF_LF_READ_LINE, snap_lf(this), LF_CPP->cpp_read_line(buf, size), rs_files_lf_read_line(this, buf, size),
+    CHECKED(char *, FF_LF_READ_LINE, snap_lf(this, true), LF_CPP->cpp_read_line(buf, size), rs_files_lf_read_line(this, buf, size),
             [&](char *v) { if (v) post_add("line", v, strlen(v) + 1); });
 }
 int LineFile::write(const char *s)
