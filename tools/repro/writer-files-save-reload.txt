@@ -1,0 +1,44 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Round-7 writer, 2026-12-16, WRITTEN WITHOUT A RUN. For the file lanes (vfile, files) and [Debug] FileTrace
+# (src/rust/notes/save_check.md): one level change, one save, one reload of that save, and a second save of the
+# reloaded state. Run it with repro-run --filetrace (the #ini line below turns the trace on; --filetrace copies it to
+# TRACE.files.txt); compare with tools/file-trace-diff.mjs.
+#  - frame 600: `exitto lenele1aa lenele1aa 1`, the slums' exit to the marketplace as a level exit does it (harness
+#    shortcut for the walk; it keeps the story; writer-ls-lenele1aa used the same and ran identically, Observed
+#    2026-12-16). The new level's tables are opened and parsed (FileTrace O lines and table dumps).
+#  - frame 1600: `savenow` (harness: quicksave.sav in savetest\, as the quicksave writes it, without the location
+#    rule): File::open write mode, File::write, File::close; savegame::write and its write_* parts.
+#  - frame 1800: `loadsave quicksave.sav` (harness: loaded as the Load screen loads it): the file read path and
+#    savegame::read. This starts a second epoch: the frame counter restarts at 0, so the atframe numbers after it
+#    count from the reload. tools/trace-diff.mjs compares the first epoch only; the file trace covers both, and
+#    writer-files-save-reload-console.txt is the same run with the console's loadgame (no epoch, one trace).
+#  - epoch 2, frame 600: `savenow` again: the reloaded state written; its sections should equal the first save's
+#    apart from the thumbnail (save_check.md: not repeatable) and the play time (Inferred).
+# Leaves savetest\quicksave.sav in the test folder (as save_check-saves does). Timing Inferred (the lenele1aa run
+# was in play at frame 1500 after the same exitto). An equivalence test, not a claim about the game.
+# 1,800 + 1,800 frames = 60 s.
+#ini Debug FileTrace=1
+atframe 300
+info
+party
+atframe 600
+exitto lenele1aa lenele1aa 1
+atframe 1500
+info
+party
+atframe 1600
+savenow
+atframe 1700
+info
+atframe 1800
+loadsave quicksave.sav
+atframe 300
+info
+party
+atframe 600
+savenow
+atframe 900
+info
+party
+atframe 1800
+info
