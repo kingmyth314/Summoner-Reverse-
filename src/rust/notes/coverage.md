@@ -567,3 +567,31 @@ reach, and save-game helpers; why each is not reached is not yet worked out (Unk
 every module of rounds 1-6, check mode compared about 3,125 million calls with 0 differences; about 91 million of them
 are round 6's, most in ls_core (61.0 million) and ls_common (29.9 million). Most level-file functions are trace-only,
 so they have no compared-call count (agg6r.mjs over the runs' logs, not committed).
+
+## Round 7 (lead, 2026-12-17)
+
+Class (a): ran in Rust (Rust calls) in at least one of the 185 scenarios on `--rust` or `--rust-check` (the union of
+the at-exit counters, merged tree a4d46561). The scenarios were compared against the settled build: all 185 identical.
+Check mode found 0 real differences (the 18 `set_parent` reports were the check's own fault, fixed and rerun; see
+docs/future/rust-port.md, "Parallel round 7"). Class (b): every ported function has a one-line mutant caught by its
+difftest (581 mutants over the eight modules, each porter's run). Class (c): none.
+
+| Module | (a) | (b) only: never ran in Rust in a scenario |
+|---|---|---|
+| game_misc | 42 of 55 | the multiplayer level-complete, difficulty and combat messages (8), iceland01_init desertnite01_init orenia01_init hillsnite01_init obj_mark_for_delete |
+| engine_misc | 60 of 70 | anim_track::calc_scale_controls factorial bezier::set_points bezier::blend bezier::eval BitArray::free cross_2d lfsr_cipher::set_key get_key crypt |
+| vfile | 73 of 113 | file_make_cd_path file_path_id_valid file_shutdown file_make_dirs file_exists_on_disk file_delete file_chdrive file_chdir FileReader_seek find_at find_in_path is_absolute_path find_free_slot open_found is_open Delete make_backup; the typed reads read_String_raw read_matrix read_matrix43 read_String read_string; the typed writes write_bool .. write_string_z (15); file_read/write_vector_array, file_read/write_int16_array |
+| files | 51 of 71 | packfile_release_string_pool packfile_load_cd packfile_read_whole_file packfile_find_in_packfile Crc32::get cmdline_free cmdline_take_argument cmdline_check_unknown CmdLineParam::free_arg get_arg_int os_registry_hkey_from_string cd_prompt_disc2 build_stamp_get_name; LineFile (7) |
+| mem_time | 27 of 36 | timer_close GameTimer::read GameTimer::write RealtimeTimer::reset SetRandomTimeout debug_error_deactivate_gr DebugError debug_noop_frame_end debug_noop_disp_rate |
+| input_os | 55 of 65 | key_numlock_off key_close key_numlock_on key_numlock_is_on key_queue_not_empty mouse_di_read mouse_close mouse_di_close timer_wait os_atexit_nop |
+| ui_gadget | 39 of 66 | unlink identity find_nearest_up find_nearest_down find_nearest_right is_shown get_first_child get_next_sibling set_hotkey clear_hotkeys set_hotspot set_disabled set_enabled clear_window_refs bitmap_set bitmap_draw; button_fire_click create_in_parent set_tooltip get_flags get_text get_drag_origin press draw_arrow; static_set_tooltip set_text get_text |
+| ui_widgets | 29 of 75 | ui_element set_position set_size set_disabled set_enabled; atexit_nop_52f710 ui_play_sound ui_push_group ui_pop_group; fill_inset draw_bevel; slider set_tooltip; ui_tooltip::draw; the checkbox (9), radio button (2), cb_line, input box (13) and container (10) |
+
+In all, 376 of 551 ported functions are class (a). Most of the rest are shutdown and close paths, multiplayer
+messages, the line-file unit (never used by the single-player game in a scenario), the typed save writes, and the
+checkbox, input box and container widgets that no screen reached so far opens. Why the typed save writes never ran
+in Rust although every `savenow` scenario writes a save is Unknown (the save code may write its blocks another way;
+not checked). Across every module of rounds 1-7, check mode compared about 4,711 million calls; about 1,406 million
+of them are round 7's (mem_time 593 million, game_misc 390 million, files 203 million, vfile 119 million, engine_misc
+81 million, input_os 17.7 million, ui_widgets 1.4 million, ui_gadget 0.35 million; agg7.mjs over the runs' logs, not
+committed).

@@ -64,6 +64,15 @@ difference was a never-written read in round 2's pathfinding that the reference 
 scenario is identical too. One scenario crashes through the original's undefined behaviour, one crashes on every build, and one needs a save from
 another run. 2,394 functions in 54 modules are in Rust, plus the harness ([Parallel round 6](#parallel-round-6-2026-12-16)).
 
+**Update 2026-12-17:** round 7 ran overnight with 12 agents. It ported 551 functions in eight modules: the game's and
+the engine's small units, the virtual file layer, the files, command line and line files, the timers and frame time,
+input and the OS, and the widget layer every interface screen is built on. The allocators stay in C++ (not measured
+clean). The cargo-built spike is on `main`. Check mode found 0 real differences in about 4,711 million compared calls;
+the 18 it reported were a fault of the check itself, now fixed. All 185 runnable scenarios are identical to the
+settled build on `--rust` and `--rust-check`, and identical under the Rust test harness, now the default of `--rust`. The writer found two defects of the 64-bit build, both fixed (D27234,
+D27235; the second was round 6's crash on every build), and `trace-diff` now compares every part of a scenario that
+reloads a save. 2,945 functions in 62 modules are in Rust, plus the harness ([Parallel round 7](#parallel-round-7-2026-12-16)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -1487,3 +1496,121 @@ the C++ and by the state trace with `[Debug] StateTraceScripts=1`.
 - **From launch to verified:** about 5.5 hours. The agents' work took 2 h 50 min. The 176 scenarios on three builds
   took 2 h 35 min, even with two game slots (two runs together finish only about 10% sooner than one after the other, step 0). The game is still
   the bottleneck.
+
+## Parallel round 7 (2026-12-16)
+
+**Summary (Observed):** the third round of the full rewrite, and the first of wave A, with 12 agents. Plan:
+`src/rust/notes/round7-plan.md` (revised with the advisor before launch). The round took "the rest" of the game's
+small units, the files, OS and input units, and the widget layer every interface screen is built on:
+- **Eight porters**, one per lane: `game_misc` (eight small game units), `engine_misc` (ten small engine units:
+  console tokenizer, animation tracks, splines, Bezier curves, bit arrays, the cipher, 2D segments, the particle
+  records), `vfile` (the virtual file layer), `files` (packfiles, the command line, CRC, the string pool, line files),
+  `mem_time` (timer, timestamps, frame time, debug output), `input_os` (input, keyboard, mouse, the OS unit),
+  `ui_gadget` and `ui_widgets` (the two halves of the widget layer).
+- **The retirement lane:** `link-build --retire` takes a list now; it measured and built retired exes for the Phoenix
+  Rider and the Undead Rider (owner's rule, 2026-12-16: the lane only measures; removing a module's C++ from the normal
+  build stays the owner's decision, module by module).
+- **The scenario writer** (the 88 functions whose caller runs but whose call is not made), **the game agent** (the
+  reach update and the lanes' scenarios) and **the dual-call agent** (calls against the original exe).
+- **The lead** rebased the spike (round 5's cargo-built exe) onto the prep commit and merged it: `tools/spike-build.mjs`
+  and `src/rust/game` are on `main`; the spike exe and `--rust` played `walk-masad` identically over 4,800 frames.
+
+The stateful lanes (files, virtual files, time, input) could not compare a second call on live state, so their check
+mode runs the C++ first and lets the Rust replay the C++'s calls into the world (the registry pilot's template).
+
+**The allocators stay in C++** (owner's rule, 2026-12-16: unless measured clean). The `mem_time` porter measured
+`memory.cpp` and `norlsallocpool.cpp`: the state trace hashes no pointer, and the contents of a fresh block cannot be
+shown equal, so the measurement is not clean, and they were not ported.
+
+With rounds 1-6, 2,945 functions in 62 modules are in Rust, plus the harness.
+
+**Times:**
+- Launched 19:44 from the prep commit 20682d9.
+- The writer ended at 20:29, the dual agent at 20:47, the porters at 21:02-21:40, the game agent at 21:30.
+- Merged 21:39-22:06; the merge fixes (D27234, D27235, the `trace-diff` correction) at 22:08; the merged tree's six
+  builds, cargo test (182 passed) and the strict sweep (5,618 match, 0 lost) before it.
+- The 185 runnable scenarios on three builds ran 22:08-00:29 (2026-12-17), on two game slots.
+
+**Results:**
+- Check mode found **0 real differences** in about 4,711 million compared calls over all seven rounds' modules; about
+  1,406 million of them are round 7's (mem_time 593 million, game_misc 390 million, files 203 million, vfile 119
+  million, engine_misc 81 million, input_os 17.7 million, ui_widgets 1.4 million, ui_gadget 0.35 million). It
+  reported 18 differences, all in `ui_gadget::set_parent`, 6 in each of the three scenarios that open the debug
+  widget window (state 8). They were a fault of the check, not of the port: the glue restored the gadgets it had
+  snapshotted (the gadget and its parents) before it read back the Rust's links, so it compared the C++'s result with
+  the state before the call. Fixed in `modern/rust_ui_gadget.cpp` on 2026-12-17; the three scenarios rerun in check
+  mode: 0 differences, the same 6 calls compared.
+- **185 of 185 scenarios are identical frame for frame** against the settled build on both `--rust` and
+  `--rust-check`, three of them over two or three save reloads each (`trace-diff` now compares every part, below).
+  `save_check-load` needs a save extracted from another run, as in round 6, so the batch could not run it. Not run, as
+  before: `ai_think-stealth`, `writer-gameplay-character`, `avoidance-console`, `player-console`, `items-popup`.
+- Each porter's difftest found 0 differences, and every one-line mutant was caught (581 over the eight modules).
+- **Planted faults in the game** (the game agent): ui_gadget's two (a draw fault and a state fault, patches in its
+  notes) and ui_widgets' two (`[Debug] RustUiWidgetsFault=1|2`) were caught on `writer-ui-state8-widgets-v2` by the
+  screen trace and `GrTrace`; on `ui_screens-menus`, which makes one widget call, they are not seen. The virtual-file
+  fault (`--define RUST_VFILE_FAULT`) was caught by `FileTrace` (`items.tbl`), not by the state trace. The time and
+  input lanes planted no fault in the game (their mutants only). The files fault (`--define FILES_PLANT_FAULT`, one byte of every table file read changed) stops
+  the `--rust` exe before the main menu, so it reaches the game but never shows in `FileTrace`; under `--rust-check` (built by the lead at the merge, 2026-12-17) the check caught it in `writer-files-save-reload`: 429 differences in 2.1 million compared calls, every one at byte 0x40 of a `packfile_fread` buffer, while the game, which gets the C++'s bytes in check mode, played identically to the settled build in both parts.
+- **The harness switch:** the 185 scenarios ran again on `--rust` with `[Debug] RustHarness=1` (00:31-01:22): every
+  trace identical to the C++ harness's run, and the Rust harness's own log lines in every run. So `RustHarness`
+  defaults to 1 under `--rust` since 2026-12-17 (`modern/rust_harness.cpp`; 0 still picks the C++ harness, and
+  `--rust-check` keeps 2). Checked after the change: the rebuilt `--rust` exe with no key runs the Rust harness, and
+  `walk-masad` is identical over 4,800 frames. The agents' answers (`--log`) were not compared, only the traces.
+- **The retired exes:** `--retire phoenix` played 6 scenarios (49,800 frames) and `--retire ghost_rider` 4 (18,000
+  frames), each twice and identical to the settled build, with 0 `cpp_*` copies of the module left; planted faults
+  were caught at frames 4,540 and 2. The lane's bar for retirement (src/rust/notes/retire.md): the Undead Rider is
+  closest; the Phoenix Rider has `set_dive_point` unreached; combat is not ready (the backstab path); the camera needs
+  work. A soak and test saves are still owed for every candidate.
+
+### The modules
+
+| Module | Units | Ported | Porter's end |
+|---|---|---|---|
+| game_misc | eight small game units (level complete, the ray unit, containers, the object list and others) | 55 (29 compared, 26 trace-only) | 21:20 |
+| engine_misc | ten small engine units | 70 (63 / 7); the plan's 106 counted 21 functions with no caller (a full grep; the survey's name scan missed them) | 21:31 |
+| vfile | the virtual file layer, three units | 113 (93 snapshot, 15 getters, 5 trace-only) | 21:32 |
+| files | packfiles, command line, CRC, string pool, registry paths, build stamp, line files (nine units) | 71, all compared (record and replay) | 21:25 |
+| mem_time | timer, timestamp, frame time, debug and its stubs (five units; the allocators stay C++) | 36, all compared (clock replay) | 21:40 |
+| input_os | input, keyboard, mouse, OS (five units) | 65 (60 compared) | 21:02 |
+| ui_gadget | gadget, button, static, state bitmap (four units) | 66 (45 / 21) | 21:12 |
+| ui_widgets | element, manager, slider, progress, checkbox, input box, container (six units) | 75 (39 / 36) | 21:33 |
+
+The functions of the 52 units not ported (the plan's 137, plus the counts each porter corrected) are listed with
+their reasons in each module's notes. Ran in Rust in at least one scenario (class (a), src/rust/notes/coverage.md,
+"Round 7"): 376 of the 551.
+
+### Found in the round
+
+- **D27234 (`MODERN_BUILD`, ui_gadget, found by the writer):** clang folded `ui_gadget::clear_focus`'s NULL test
+  (it assumes `this` is not NULL); `vsdk/window.cpp` calls it through a NULL `ui_current_gadget` on a press inside a
+  window but on no gadget, and the 64-bit exe crashed. The original's test returns. Kept with an asm barrier (first
+  numbered D-R7-UG1).
+- **D27235 (`MODERN_BUILD`, C++ and Rust, found by the writer):** `ai_state::follow_path` indexes
+  `ai_turn_speed_factors` with `(int)(dot * 5 + 5.5)`; a character exactly on its next node gives a NaN dot and the
+  index 0x80000000. The original's 32-bit addressing wraps to entry 0; the 64-bit build read 8 GB below the table
+  and crashed. This was round 6's `writer-ls-lpalaceint-sneak` crash on every build. The 64-bit C++ and the Rust
+  (`ai_move.rs`) now read entry 0, as the original does.
+- **`trace-diff` compared only the first part of a scenario** (until its first `loadsave`), found by the game agent.
+  It now compares every part (an `E` line starts one) and reports each; `--epoch N` and `--first-epoch` pick one.
+  Three earlier scenarios were affected (`ikaemos-hover`, `writer-files-save-reload` and its console variant); in this
+  round all three are identical in every part (docs/tools.md, the correction).
+- **New never-written reads,** settled under the module's define and under `SETTLE_UNINIT`: input_os 4, files 5,
+  vfile 4, ui_widgets 1 (each module's notes).
+- **The 64-bit rounding class (Observed in the code, open):** the original keeps intermediates on the x87 stack where
+  the 64-bit build rounds them to float: game_misc's `lobj_raycast_bsp`, engine_misc's `seg2d_intersect` and
+  `ix_sphere_polygon_edge`. The Rust copies the 64-bit C++ (its oracle). Whether to make the 64-bit build round as the
+  original does, as D27230-D27233 did for other functions, is a question for the owner.
+- **A candidate flaw of the 64-bit frame limiter (Inferred, not fixed):** the `FIXED_BUILD` limiter compiles to a
+  signed `target <= t`, so once the clock passes INT_MAX milliseconds (about 35.8 minutes) the wait is skipped
+  (src/rust/notes/mem_time.md).
+- **Dual calls against the original** (src/rust/notes/round7-plan.md, Results): 18 functions the same; one
+  difference in `smooth_approach_exp`, the agent's own keypress. Seven requested functions were not reached. The
+  original exe, like every 32-bit exe, is single-instance (`MultiInstance` is 64-bit only), so it runs in one slot.
+  `summon 47` crashed the original on save 04 (a candidate only).
+
+### What the round says about the speed (Inferred)
+
+- **Porting:** the eight porters took 78 to 116 minutes each for 551 functions; four of them first designed a check
+  for code with outside state.
+- **From launch to verified:** about 5 h 40 min (the plan said 8): the agents 1 h 56 min, the merge 30 minutes, the
+  185 scenarios on three builds 2 h 21 min, the harness run 51 minutes. The game is still the bottleneck.

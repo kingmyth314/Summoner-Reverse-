@@ -298,3 +298,9 @@ All the level scripts, the test harness and two more interface screens are in Ru
 plus the harness. Four of round 6's pilots passed and are now checks: save and table bytes, the back-end call hash,
 the sound calls, and the first module whose C++ is removed from the Rust exe (`--retire khosani_lab`). Step 0.6, the
 spike as a second build path, was not done and moves to round 7.
+
+*Update (2026-12-17):* round 7 ran and is done ([Parallel round 7](rust-port.md#parallel-round-7-2026-12-16)): "the
+rest" of the small units, files, OS and input, and the widget layer, 551 functions in eight modules; 2,945 functions in
+62 modules are in Rust, plus the harness. The spike is on `main`. The allocators (`memory.cpp`, `norlsallocpool.cpp`)
+stay in C++. About 1,900 functions are left outside multiplayer (src/rust/notes/round7-plan.md), so about three or
+four more porting rounds (Inferred).

@@ -1,10 +1,10 @@
-# Round 7 of the Rust port: plan (draft, 2026-12-16)
+# Round 7 of the Rust port: plan (2026-12-16) and results (2026-12-17)
 
 Drafted on 2026-12-16 at the owner's request, after round 6
 ([Parallel round 6](../../../docs/future/rust-port.md#parallel-round-6-2026-12-16)), and revised the same day after a
 review with the advisor. It is the first round of wave A in
-[round6-plan.md](round6-plan.md#the-rounds-after-round-6-inferred-no-dates). **Not launched:** it waits for the owner's
-go and the answers at the end.
+[round6-plan.md](round6-plan.md#the-rounds-after-round-6-inferred-no-dates). Launched 2026-12-16 19:44 with 12 agents after the owner's go;
+the results are at the end ([Results](#results-observed-2026-12-17)).
 
 Sources of the counts:
 - Function counts, reach and the never-reached reasons are from round 6's reach survey ([reach-r6.md](reach-r6.md)),
@@ -275,3 +275,40 @@ The game slots stay the bottleneck. A third slot gained only about 10% in round 
    Agreed?
 4. **No new crates.** The OS and input lanes may need more features of `windows-sys`, the crate already in use. A
    feature needs no download.
+
+## Results (Observed, 2026-12-17)
+
+The full account is on [Parallel round 7](../../../docs/future/rust-port.md#parallel-round-7-2026-12-16). Against
+this plan:
+- **Ported: 551 functions, not 645.** The porters corrected the ledger: engine_misc 70, not 106 (21 more have no
+  caller, by a full grep; the survey's name scan had counted callers that are not calls); mem_time 36, not 66 (the
+  allocators stay C++, as agreed: the measurement was not clean); the others lost 2 to 7 each to ledger corrections
+  written in their notes. game_misc 55, vfile 113, files 71, input_os 65, ui_gadget 66, ui_widgets 75.
+- **Class (a): 376 of 551** ran in Rust in at least one scenario (coverage.md, "Round 7"); every one has a caught
+  mutant (581 in all).
+- **The scenario writer** reached 9 of the 88 "caller runs, call not made" functions. Its two broken round-6
+  scenarios run now: `writer-ls-console` with a real door name, and the palace sneak as `writer-ls-lpalaceint-sneak-v2` and `-v3` (7,800 and 9,600 frames), identical on every
+  build of the merged tree, which has D27235.
+  `writer-ui-options` reaches no widget unit (the options screen draws its own button table), so the widget lanes'
+  acceptance used the debug widget window (state 8) instead. That is code exercised through the harness, not a
+  player's path.
+- **The game agent's reach update:** the queue's 15 scenarios repeat on plain and newly reach 28 of the 345
+  functions no survey scenario ran; 316 are still reached by nothing.
+- **Dual calls against the original** (19:48-20:45): 18 functions compared on test saves; all the same except one
+  call of `smooth_approach_exp` in 138, which differs only in the key-queue bytes of the agent's own keypress. Not
+  reached: `hot_button_set`, `script_build_avoid_spline` (0x4ddc60), `vif_compact_particles`, `vif_emitter_update`,
+  `seg2d_intersect`, `ix_sphere_polygon_edge`, `spline::eval`. `summon 47` on save 04 crashed the original twice
+  (outside the hybrid; a candidate only, not a confirmed bug). files' two requests (`StringPool::Add`,
+  `Crc32::update`) came after the agent had finished and were not run.
+- **The harness switch:** all 185 scenarios trace-identical under the C++ and the Rust harness, so `RustHarness`
+  defaults to 1 under `--rust` since 2026-12-17.
+- **Time:** about 5 h 40 min from launch to verified, not 8: step 0 ran alongside the agents.
+
+**Questions for the owner after the round:**
+1. Retirement, module by module: the lane's bar says the Undead Rider (`ghost_rider`) is closest and the Phoenix
+   Rider next (`set_dive_point` unreached); combat is not ready and the camera needs work. A soak and test saves are
+   owed for each before any yes.
+2. The 64-bit rounding class: three functions where the original keeps values on the x87 stack and the 64-bit build
+   rounds them to float (`lobj_raycast_bsp`, `seg2d_intersect`, `ix_sphere_polygon_edge`). D27230-D27233 made
+   other such functions round as the original under `MODERN_BUILD`.
+3. The frame limiter's 35.8-minute flaw (mem_time.md): a candidate `FIXED_BUILD` fix, not applied.

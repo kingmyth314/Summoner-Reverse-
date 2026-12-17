@@ -169,13 +169,10 @@ static void ring_add(ui_element *w)
     }
 }
 static void ring_save() { for (int i = 0; i < ring.n; i++) memcpy(ring.s0[i], (char *)ring.g[i] + LINKS, 40); }
-static void ring_mid()
-{
-    for (int i = 0; i < ring.n; i++) {
-        memcpy(ring.first[i], (char *)ring.g[i] + LINKS, 40);
-        memcpy((char *)ring.g[i] + LINKS, ring.s0[i], 40);
-    }
-}
+// Round 7 merge (2026-12-17): the Rust's links are taken before rg_snap_mid, which restores the snapshotted gadgets
+// (this, the parents) and so hid the Rust's result for them: set_parent reported two gadgets per call (cmp7).
+static void ring_take() { for (int i = 0; i < ring.n; i++) memcpy(ring.first[i], (char *)ring.g[i] + LINKS, 40); }
+static void ring_mid() { for (int i = 0; i < ring.n; i++) memcpy((char *)ring.g[i] + LINKS, ring.s0[i], 40); }
 static void ring_compare(rg_check *k)
 {
     if (ring.full)
@@ -213,6 +210,7 @@ static void snap_skip_timer(void *p, size_t n, size_t off, const char *name)
         rg_snap_save(&snap);                                                                                           \
         ring_save();                                                                                                   \
         auto r = RS;                                                                                                   \
+        ring_take();                                                                                                   \
         rg_snap_mid(&snap);                                                                                            \
         ring_mid();                                                                                                    \
         M.cpp[F]++;                                                                                                    \
@@ -237,6 +235,7 @@ static void snap_skip_timer(void *p, size_t n, size_t off, const char *name)
         rg_snap_save(&snap);                                                                                           \
         ring_save();                                                                                                   \
         RS;                                                                                                            \
+        ring_take();                                                                                                   \
         rg_snap_mid(&snap);                                                                                            \
         ring_mid();                                                                                                    \
         M.cpp[F]++;                                                                                                    \

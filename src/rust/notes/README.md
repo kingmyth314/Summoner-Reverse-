@@ -281,3 +281,23 @@ The other pilots added no module:
 
 The game agent's reach survey is `reach-r6.md` (with `reach-r6-game.md`; committed after the round, `reach.md` is round 2's); the writer's targets are `round6-writer-targets.md`. Results:
 docs/future/rust-port.md, "Parallel round 6". Coverage: `coverage.md`, "Round 6".
+
+## Round 7 (2026-12-16)
+
+Plan and results: `round7-plan.md`; prep commit 20682d9 (eight slots). Launched 19:44 with 12 agents: eight porters,
+the retirement lane, the game agent, the scenario writer (`round7-writer-targets.md`) and the dual-call agent. The
+spike (`spike.md`) was rebased and merged by the lead.
+
+| Module | Unit(s) | Functions ported | Notes |
+|---|---|---|---|
+| game_misc | eight small game units | 55 | the ray unit's 64-bit rounding (open); containers deinit called virtually by clang |
+| engine_misc | ten small engine units | 70 | `seg2d_intersect` / `ix_sphere_polygon_edge` 64-bit rounding (open); a `#define static` window in console.cpp |
+| vfile | the virtual file layer | 113 | four settle sites; `RUST_VFILE_FAULT` |
+| files | packfiles, command line, CRC, string pool, line files | 71 | record and replay check; five settle sites; `FILES_PLANT_FAULT` |
+| mem_time | timer, timestamp, frame time, debug | 36 | clock replay; the allocators stay C++; the limiter's 35.8-minute flaw (candidate) |
+| input_os | input, keyboard, mouse, OS | 65 | four settle sites |
+| ui_gadget | gadget, button, static, state bitmap | 66 | D27234 (`clear_focus`); check fault fixed at the merge |
+| ui_widgets | element, manager, slider, progress, checkbox, input box, container | 75 | one settle site; `[Debug] RustUiWidgetsFault` |
+
+The retirement lane (`retire.md`) made `--retire` a list and built retired exes for `phoenix` and `ghost_rider`.
+Results: docs/future/rust-port.md, "Parallel round 7". Coverage: `coverage.md`, "Round 7".

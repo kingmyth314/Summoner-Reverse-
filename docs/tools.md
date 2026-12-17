@@ -481,9 +481,13 @@ replay use. It finds `cargo` on PATH or in `%USERPROFILE%\.cargo\bin`, builds in
 geometry module alone: `build/rust-pfgeom-only`; with an experiment feature, a folder with its name), and returns the
 library's path.
 
-## `tools/spike-build.mjs` and `tools/addr-table.mjs` (the inversion spike, branch only)
+## `tools/spike-build.mjs` and `tools/addr-table.mjs` (the inversion spike)
 
-Added on the spike branch, 2026-12-15 (round 5; notes: `src/rust/notes/spike.md`).
+Added on the spike branch, 2026-12-15 (round 5; notes: `src/rust/notes/spike.md`). **On `main` since 2026-12-16**
+(round 7: rebased onto the prep commit 20682d9 and merged; `link-build` now writes its `.addr` through
+`tools/addr-table.mjs` too, with the `--retire` alias rows). Observed after the rebase: the spike exe and the `--rust`
+exe play `walk-masad` identically over 4,800 frames, and both `.addr` files have 8,719 rows; the `--std` variant was
+not rerun.
 `node tools/spike-build.mjs [--from DIR] [--name NAME] [--std]` builds the 64-bit player exe with cargo. The Rust
 entry is the bin crate `src/rust/game`. It calls the C++ `WinMain`, which comes in as `build/spike/libsumgame.a`: the
 objects of link-build's last `--config experimental --compiler clang --arch x64 --rust` build (DIR, default
@@ -690,11 +694,40 @@ with 0 differences (Observed, 09:23; the mutants were not rerun there).
 | `node tools/rust-harness-difftest.mjs --out DIR --exe NAME SCENARIO...` | the harness in Rust (`modern/agent.cpp`, `modern/repro.cpp`): runs each scenario with `[Debug] RustHarness=0` and `=1` on one `--rust` exe and compares traces and agent results (runs the game; src/rust/notes/harness.md) |
 
 New keys and options of round 6 (Observed in their notes):
-- `[Debug] RustHarness=0|1|2` (`--rust` builds): 0 the C++ harness (default under `--rust`), 1 the Rust harness, 2
+- `[Debug] RustHarness=0|1|2` (`--rust` builds): 0 the C++ harness (the default under `--rust` until 2026-12-16), 1 the Rust harness (the default under `--rust` since 2026-12-17: round 7's 185 scenarios were trace-identical under 0 and 1), 2
   the C++ harness plus the Rust trace of the same frames in `<trace>.rs` (default under `--rust-check`).
 - `[Debug] ScreenTraceDrawsSkip=N` (default 2): the first N frames after a load are not draw-hashed (screen trace
   format 2, which also records each draw's colour and shift; src/rust/notes/ui_screens.md).
 - `link-build --retire <module>`: the `--rust` exe without that module's C++ (src/rust/notes/retire.md; above).
+
+### Round 7 (added 2026-12-16)
+
+The round-7 porters' difftests (`src/rust/notes/<module>.md`). Each porter's `--mutate all` caught every mutant
+(Observed in each module's notes). Each builds the module's C++ and Rust into one test exe and compares them on
+generated cases.
+
+| Command | Tests |
+|---|---|
+| `node tools/rust-game_misc-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | eight small game units (55 functions; 55 mutants) |
+| `node tools/rust-engine_misc-difftest.mjs [--cases N] [--seed S] [--mutate ROW\|all]` | ten small engine units (70; 70 mutants; NaN-equal snapshot compare) |
+| `node tools/rust-vfile-difftest.mjs [--rounds N] [--mutate NAME\|all] [--fault]` | the virtual file layer (113; 113 mutants); `--fault` turns the planted read fault on, and the test must report differences |
+| `node tools/rust-files-difftest.mjs [--cases N] [--runs R] [--mutate NAME\|all]` | packfiles, command line, CRC, string pool, line files (71; 76 mutants): the record and replay check over generated packfiles and a fake registry |
+| `node tools/rust-mem_time-difftest.mjs [--cases N] [--runs R] [--debug-runs D] [--mutate NAME\|all]` | timer, timestamp, frame time, debug (36; 55 mutants), with clock replay |
+| `node tools/rust-input_os-difftest.mjs [--cases N] [--seeds K] [--mutate NAME\|all]` | input, keyboard, mouse, OS (65; 68 mutants) |
+| `node tools/rust-ui_gadget-difftest.mjs [--cases N] [--mutate NAME\|all]` | gadget, button, static, state bitmap (66; 66 mutants) |
+| `node tools/rust-ui_widgets-difftest.mjs [--cases N] [--mutate NAME\|all]` | element, manager, slider, progress, checkbox, input box, container (75; 78 mutants) |
+
+Planted faults (negative controls for the game checks; Observed in the game agent's runs, 2026-12-16):
+- `--define RUST_VFILE_FAULT`: the Rust changes one table byte; `FileTrace` catches it (`items.tbl`), the state trace does not.
+- `--define FILES_PLANT_FAULT`: the Rust's `packfile_fread` flips one byte of every `.tbl` read. Under `--rust` the
+  exe stops before the main menu, so `FileTrace` never sees it. Under `--rust-check` the check catches it (Observed 2026-12-17:
+  429 differences at byte 0x40 in `writer-files-save-reload`, the game identical to the settled build).
+- `[Debug] RustUiWidgetsFault=1|2` (`--rust` builds): a state fault or a draw fault in the widgets; the screen trace and
+  `GrTrace` catch both on `writer-ui-state8-widgets-v2`.
+- ui_gadget's two faults are patches (`src/rust/notes/ui_gadget.md`), not switches.
+
+Gotcha (2026-12-16): `[Debug] MultiInstance` exists only in the 64-bit build. `Sum-orig.exe`, and every 32-bit exe,
+stays single-instance, so two of them in two test folders fail: the second exits with code 1.
 
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 

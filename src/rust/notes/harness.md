@@ -1,5 +1,9 @@
 # Round 6 `harness`: the test harness in Rust (2026-12-16)
 
+
+**Update 2026-12-17 (round 7's merge):** `RustHarness` defaults to 1 under `--rust`. The 185 scenarios were trace-identical
+under 0 and 1 on the merged `--rust` build (docs/future/rust-port.md, "Parallel round 7"). 0 still picks the C++ harness;
+`--rust-check` keeps 2. The tables below describe the round-6 defaults.
 The slot `harness` of round 6 (`src/rust/notes/round6-plan.md`, the pilots' brief): `src/decomp/modern/agent.cpp`
 (agent mode, frame mode; 1,322 lines) and `src/decomp/modern/repro.cpp` (the state trace of repeatable runs; 1,581
 lines) in Rust under `RUST_HARNESS`. Host code with no Sum.exe original: the reference is the C++ harness itself.

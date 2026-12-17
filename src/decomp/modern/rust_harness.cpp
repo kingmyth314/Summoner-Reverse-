@@ -3,8 +3,9 @@
 // original code. Notes: src/rust/notes/harness.md.
 //
 // Under RUST_HARNESS the C++ harness stays compiled, its four entry points renamed cpp_modern_* (agent.cpp, repro.cpp),
-// and this file defines the public names. [Debug] RustHarness picks the side at start (default 0, so every other
-// module's --rust run keeps the C++ harness, the round's instrument):
+// and this file defines the public names. [Debug] RustHarness picks the side at start (default 1 under --rust since
+// 2026-12-17, after round 7's 185 scenarios were trace-identical under 0 and 1; round 6 had default 0; 2 under
+// --rust-check):
 //   0  the C++ harness (agent mode and the state trace), as without RUST_HARNESS;
 //   1  the Rust harness (src/rust/pathfinding/src/harness.rs): agent mode, frame mode, the state trace;
 //   2  the C++ harness, and the Rust trace written beside the C++ one (<trace>.rs) from the same frames: the trace
@@ -107,7 +108,7 @@ static int side()
 #ifdef RUST_HARNESS_CHECK
         harness_side = modern_host() ? modern_ini_int("Debug", "RustHarness", 2) : 0;
 #else
-        harness_side = modern_host() ? modern_ini_int("Debug", "RustHarness", 0) : 0;
+        harness_side = modern_host() ? modern_ini_int("Debug", "RustHarness", 1) : 0;
 #endif
         if (harness_side < 0 || harness_side > 2)
             harness_side = 0;
