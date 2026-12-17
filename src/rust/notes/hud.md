@@ -32,7 +32,7 @@ included), the Rust 2,258.
 ## Pre-port check (rust-port.md "Before porting a module")
 
 **Step 1, open functions (Observed, 2026-12-17).** 61 compiled functions (60 with an address, `hud_leave` folded into
-`empty_function`). 58 are `Confidence: exact` and byte-match (`src/decomp/vc6-matches.txt`). Three are `likely` and do
+`empty_function`). 57 of the 60 are `Confidence: exact` and byte-match (`src/decomp/vc6-matches.txt`). Three are `likely` and do
 not byte-match: `hud_handle_keys` 0x40d930, `hud_interact_nearest` 0x40e480, `hud_portrait_get_color` 0x40f880. The five
 dynamic initialisers of the GameTimer globals are exact; they stay C++ (static initialisers).
 
@@ -83,7 +83,7 @@ dynamic initialisers of the GameTimer globals are exact; they stay C++ (static i
 
 **Step 4 (dual calls against the original):** requested for the three non-matching functions in `R8\dual\requests.md`
 (2026-12-17 07:25): `hud_portrait_get_color` (pure), `hud_interact_nearest` (writes only the three world pick
-globals) and `hud_handle_keys` (frames with key 0 and no click only). Struck for the other 58: they byte-match, so a
+globals) and `hud_handle_keys` (frames with key 0 and no click only). Struck for the other 57 (and the folded empty `hud_leave`): they byte-match, so a
 dual call can only show what the byte match proves.
 
 **The scope ledger:** every function of the unit is ported; none is left out for scope. reach-r6.md's reasons for the
@@ -112,11 +112,11 @@ records, the portrait records, the four timers, the drag state, the mouse modes,
 `world_hover_portrait_character`, `world_pick_portrait_clicked`, `world_hover_object`, `world_interact_kind`,
 `world_interact_object`; `level_exit_trigger`, `game_frozen`; the tooltip's globals `ui_tooltip_*`), write the
 snapshot back, run the C++, compare. No function of the unit draws a random number. The callees of the compared paths
-were read (2026-12-17) and write nothing outside the snapshot: `point_in_rect`, `mouse_was_pressed` / `mouse_is_down`
+were read (2026-12-17) and write nothing outside the snapshot, with one idempotent exception: `Character::get_current_move` calls `move_playing`, which sets `cur_anim = -1` when the move has finished; the second run (the C++) then returns NULL by the shorter path and leaves the same state, so `hud_death_timer_frame` stays compared. Read: `point_in_rect`, `mouse_was_pressed` / `mouse_is_down`
 (read the press counts, no consume), `interface_input_ready`, `game_is_paused`, `living_from_handle`,
 `player_from_handle`, `ai_state::is_mode / get_mode / is_combat_e_or_sneak_attack`, `character_is_locally_controlled`,
-`Character::get_max_stat / get_current_move / get_display_name` (the name into the caller's buffer),
-`savegame::hot_button_get`, `item_obj::is_in_view`, `lobj_get_bbox`, `gr_cull_bounding_box`, `door_in_use_range`
+`Character::get_max_stat` (with `equip_bonus`) / `get_current_move` (with `move_playing`) / `get_display_name` (the name into the caller's buffer),
+`savegame::hot_button_get`, `item_obj::is_in_view` (with `gr_cull_sphere`), `lobj_get_bbox`, `gr_cull_bounding_box`, `door_in_use_range`
 (`floor_point()` is a plain accessor), `color_pulse_scale`, `ui_apply_pulse_rgb`, `gr_get_string_size`,
 `ui_gr_screen_width / _height`, `ui_choice_popup_is_active`; `ui_tooltip_set` writes only the tooltip globals (in the
 snapshot); the GameTimer members write their own dword (in the snapshot) and read the game-time ticker, which is fixed
@@ -223,7 +223,43 @@ draws.
 
 Built with `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust --define <D> --out
 build/link-exp-clang-x64-<d>` (the glue sets `rs_hud_plant`; the Rust reads it):
-- `HUD_PLANT_STATE`: `hud_pause_anim_time` drifts by 0.001 per frame in `rs_hud_update_anim_time` (state; the H0 line
-  of the requested hash from frame 1, the draw hash only when the pause icon's frame changes);
-- `HUD_PLANT_DRAW`: button 0 (the bar) drawn one pixel to the right in `rs_hud_draw` only (the draw hash; the state
+- `HUD_PLANT_STATE`: `hud_pause_anim_time` drifts by 0.001 per frame in `rs_hud_update_anim_time` (state). Seen only by
+  the H0 line of the requested hash: the draw record of the pause animation names the bitmap by file (`bm pause.vbm`
+  in every frame of the plain traces the game agent took, Observed 2026-12-17), so the draw hash cannot see the frame.
+  **Depends on the lead applying the H0 request.**
+- `HUD_PLANT_DRAW`: button 0 (the bar, `Main-HUD-MPH1024.tga`, drawn in single player: `W 1 kind stretched args
+  0,664,...` in the plain traces, Observed) drawn one pixel to the right in `rs_hud_draw` only (the draw hash; the state
   hash unchanged).
+
+## Results (Observed, 2026-12-17)
+
+- `cargo test --release` (src/rust/pathfinding): 188 passed (6 of them hud.rs's).
+- Difftest `node tools/rust-hud-difftest.mjs`: 610,000 cases (10,000 per function), **0 differences**. Two crashes on
+  the way were the test's own world (a NULL `mp_local_player` in mouse mode 6 / `hud_confirm_quit`, which the C++
+  dereferences without a test; multiplayer only): the test now keeps the pointer set there.
+- `--mutate all`: see the last line of this section (61 mutants, one per function).
+- Strict sweep `VC6_STRICT=1 node tools/vc6-sweep.mjs --only new_hud --check src/decomp/vc6-matches.txt`: 57 match,
+  3 differ, 0 lost.
+- Builds (x64 experimental clang): `--rust`, `--rust-check`, plain, `--rust --define HUD_PLANT_STATE`
+  (build/link-exp-clang-x64-hudps), `--rust --define HUD_PLANT_DRAW` (build/link-exp-clang-x64-hudpd): unresolved 0;
+  multiply defined 0. VC6 `--config fixed`: see below. No `SETTLE_UNINIT` build: no settle site was added.
+- Scenario `tools/repro/hud-hotbutton.txt`: ran twice on plain identically (game agent, 07:20); reaches
+  `hud_use_hot_button`, `hud_hot_buttons_handle_click`, `hud_hot_buttons_drag`, `hud_drag_icon_begin`.
+- Acceptance runs and dual calls: requested (`R8\game\requests.md`, `R8\dual\requests.md`); the HUD's acceptance
+  runs go last by design. Their results are not in these notes.
+
+## For the lead
+
+- Run `node tools/rust-hud-difftest.mjs` and `--mutate all` (build lock); the acceptance as requested in
+  `R8\game\requests.md` (writer-hud-buttons, writer-hud-keys, ui_screens-menus, hud-hotbutton; plain / settled
+  against `--rust`, `--rust-check` with no `differs` line, the two planted faults).
+- Apply the screen-trace request (`R8\lead\requests.md`, hud, H0 / P0 / B0) before the acceptance; without it the
+  state fault cannot be caught and the HUD's state is seen only through its draws.
+- `docs/tools.md` (not edited): the difftest `tools/rust-hud-difftest.mjs` (with `HUD_DT_TRACE=1` and a third
+  argument, the first case, for debugging), the scenario `tools/repro/hud-hotbutton.txt`, the defines
+  `HUD_PLANT_STATE` / `HUD_PLANT_DRAW`.
+- The 64-bit float order of `hud_interact_nearest`'s distances (pre-port check, step 2): one more 64-bit rounding spot,
+  no fix.
+- `hud` cannot be `--retire`d: its data (the button tables, records, timers) stays in the C++ unit.
+- Shared edits made by this module: none outside its slot, apart from the unit's rename windows and the `RUST_HUD`
+  block (extern declarations of the constant tables, layout asserts) in `game/new_hud.cpp`.

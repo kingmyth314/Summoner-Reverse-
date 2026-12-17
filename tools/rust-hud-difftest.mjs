@@ -43,7 +43,7 @@ const MUTANTS = [
   ["hud", "hud_portrait_set_state", "s->timer.SetTimeout(250);", "s->timer.SetTimeout(251);"],
   ["hud", "hud_update_anim_time", "hud_flash_paused_anim_time = 0;", "hud_flash_paused_anim_time = 1;"],
   ["hud", "hud_update_combat_buttons", "hud_buttons[HUD_BTN_COMBAT].flags |= 1;", "hud_buttons[HUD_BTN_COMBAT].flags |= 3;"],
-  ["hud", "hud_confirm_level_exit", "if (level < 51) {", "if (level < 50) {"],
+  ["hud", "hud_confirm_level_exit", "XSTR(\"New Area\", 656)", "XSTR(\"New Area\", 657)"],
   ["hud", "hud_level_exit_step_back_thunk", "hud_level_exit_step_back();", "hud_key_help();"],
   ["hud", "hud_level_exit_step_back", "CHAR_HM(cur_character)->set_6ac(0);", "CHAR_HM(cur_character)->set_6ac(1);"],
   ["hud", "hud_confirm_level_exit_cb", "game_frozen = true;", "game_frozen = false;"],
