@@ -7,6 +7,15 @@
 # agent's savenow. Kind: developer console ([ConsoleKeys] #ini lines, postkey) and the harness savenow; no player
 # path. Each toggle is sent twice, so the state ends as it began. Not sent: loadgame (a load starts a new epoch),
 # eax_save_props (writes a file outside the save folder). An equivalence test. 3,000 frames = 50 s.
+# Fixed by the round-7 writer, 2026-12-16 (WRITTEN WITHOUT A RUN): the door commands named "SewerGrateBarHor17",
+# which is no door name of lenele1b. door_find_by_name looks a door up by its named path's name; an unknown name
+# leaves cmd_door_open's lobj unwritten, which plain happened to survive and the settled, --rust and check builds
+# (lobj NULL) did not: their crash reports read address 0x11 from a NULL pointer (errorlog.txt of the test folder,
+# 10:54, Observed 2026-12-16). Now the door is $door04-02-01, one of the six "$door" named paths in lenele1b.s3d
+# ($door04-02-01, $door06-02-01, $door07-02-01, $door07-02-02, $door07-03-02, $door10-02-01; Observed in the file,
+# extracted from levelm.vpp with tools/vpp.mjs). That it is linked to a door record is Inferred (the Khosani lab's
+# "$doorNN-NN-NN" names were, writer-doors-console); the `doors 500` listing at frame 880 shows the level's doors.
+# Leaves savetest\writerls.sav (cmd_savegame) in the test folder: delete it after the run.
 #ini Debug StateTraceScripts=1
 #ini ConsoleKeys Numpad1=No_cutscenes
 #ini ConsoleKeys Numpad2=do_frame_callback
@@ -14,9 +23,9 @@
 #ini ConsoleKeys Numpad4=Preparse_scripts
 #ini ConsoleKeys Numpad5=gamestage
 #ini ConsoleKeys Numpad6=gamestage 1
-#ini ConsoleKeys Numpad7=door_open SewerGrateBarHor17
-#ini ConsoleKeys Numpad8=door_close SewerGrateBarHor17
-#ini ConsoleKeys Numpad9=door_toggle SewerGrateBarHor17
+#ini ConsoleKeys Numpad7=door_open $door04-02-01
+#ini ConsoleKeys Numpad8=door_close $door04-02-01
+#ini ConsoleKeys Numpad9=door_toggle $door04-02-01
 #ini ConsoleKeys Numpad0=savegame writerls
 atframe 300
 info
@@ -39,6 +48,8 @@ atframe 780
 postkey Numpad5
 atframe 840
 postkey Numpad6
+atframe 880
+doors 500
 atframe 900
 postkey Numpad7
 atframe 1200

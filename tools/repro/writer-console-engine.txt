@@ -1,0 +1,63 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round-7 writer, 2026-12-16, WRITTEN WITHOUT A RUN, for the engine_misc porter's request (R7\writer\requests.md)
+# and the console parser (vsdk/console.cpp, vsdk/unnamed_movement_0x531d20.cpp). Developer console commands bound
+# with [ConsoleKeys] #ini lines and sent with postkey; no player path. An equivalence test.
+#  - Numpad1 `script "nofile"`: a quoted argument (get_token -> read_quoted_string, process_command's quoted branch),
+#    cmd_script, load_script ("Couldn't find a script file": no .vcs file; the test folder's path has no '.', which
+#    load_script's strchr would cut at).
+#  - Numpad2 `script "abc`: an unterminated quote (read_quoted_string's other end).
+#  - Numpad3 `script`: the usage branch (no argument).
+#  - Numpad4 `movement_vel_change` (toggle: true -> false), Numpad9 `debug movement_vel_change` (the debug prefix's
+#    messages, then the call: false -> true), Numpad6 `... off` (false), Numpad5 `... on` (true): the bool command's
+#    three branches; Allow_movement_vel_change ends at its initial true.
+#  - Numpad7 `? movement_vel_change` (status mode), Numpad8 `help movement_vel_change` (help mode).
+#  - Numpad0 `slowdown_scaler 0x4`: a hex argument; 4.0 is ai.cpp's initial value (ai-console.txt), so nothing
+#    changes.
+#  - NumpadStar `nosuchcommand`: an unknown command (the search loop's end).
+#  - NumpadSlash `print_to_file`: cmd_print_to_file writes console_commands.txt into the game folder (File::open in
+#    text write mode 0x80000002, File::write_line per command, File::close). Leaves console_commands.txt in the
+#    test folder: delete it after the run.
+# Not covered: anim_track::calc_scale_controls (its porter: no scale keys on any track that init_tangents sees,
+# Inferred unreachable). 1,200 frames = 20 s.
+#ini ConsoleKeys Numpad1=script "nofile"
+#ini ConsoleKeys Numpad2=script "abc
+#ini ConsoleKeys Numpad3=script
+#ini ConsoleKeys Numpad4=movement_vel_change
+#ini ConsoleKeys Numpad5=movement_vel_change on
+#ini ConsoleKeys Numpad6=movement_vel_change off
+#ini ConsoleKeys Numpad7=? movement_vel_change
+#ini ConsoleKeys Numpad8=help movement_vel_change
+#ini ConsoleKeys Numpad9=debug movement_vel_change
+#ini ConsoleKeys Numpad0=slowdown_scaler 0x4
+#ini ConsoleKeys NumpadStar=nosuchcommand
+#ini ConsoleKeys NumpadSlash=print_to_file
+atframe 120
+info
+postkey Numpad1
+atframe 180
+postkey Numpad2
+atframe 240
+postkey Numpad3
+atframe 300
+postkey Numpad4
+atframe 360
+postkey Numpad9
+atframe 420
+postkey Numpad6
+atframe 480
+postkey Numpad5
+atframe 540
+postkey Numpad7
+atframe 600
+postkey Numpad8
+atframe 660
+postkey Numpad0
+atframe 720
+postkey NumpadStar
+atframe 780
+postkey NumpadSlash
+atframe 900
+info
+party
+atframe 1200
+info
