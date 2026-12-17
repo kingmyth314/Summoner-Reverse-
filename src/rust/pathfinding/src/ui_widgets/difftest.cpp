@@ -46,7 +46,7 @@ struct log_t {
 static log_t log_a, log_b, *cur_log;
 static void lg(uint64_t x)
 {
-    if (cur_log->n < LOG_MAX)
+    if (cur_log && cur_log->n < LOG_MAX)
         cur_log->v[cur_log->n++] = x;
 }
 static uint64_t fb(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
@@ -767,6 +767,8 @@ int main(int argc, char **argv)
         rnd_text(S1, rndb(90) ? 30 : 280);
         int pk = rndi(20);
         P1 = pk == 0 ? NULL : pk < 15 ? sets[pk % 15] : S1;
+        if (f == 71 || f == 72)   // the bitmap name goes into a 256-byte sprintf buffer (the original overflows past ~220)
+            rnd_text(S1, 100);
         if (f == 62 && pk >= 15)
             rnd_text(S1, 60);
         if (f == 60 || f == 61)   // set strings without characters >= 128 (the original writes past its table)

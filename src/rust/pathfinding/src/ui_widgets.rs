@@ -15,6 +15,7 @@
 //! Float semantics: `-ffp-eval-method=double` (f64 arithmetic, f32 at stores, arguments, casts, returns); float to
 //! int is x86's truncation (`glue::cvtt`, INT_MIN out of range and for NaN). Notes: src/rust/notes/ui_widgets.md.
 #![allow(clippy::missing_safety_doc, clippy::too_many_arguments, non_upper_case_globals)]
+#![cfg_attr(test, allow(unused_imports, dead_code))]
 
 use crate::glue::cvtt;
 use core::ffi::c_void;
@@ -30,6 +31,13 @@ pub const E_SET_INDEX_HIGH: usize = 75;
 pub const E_TEXT_OVERFLOW: usize = 76;
 pub const E_DRAW_TAIL_PAST: usize = 77;
 rs_counters!(rs_ui_widgets_counters, UiWidgetsCounters, 78);
+
+/// The planted faults of the acceptance (`[Debug] RustUiWidgetsFault`, set by the glue at the first frame; 0 in normal
+/// runs): 1 = a state fault (ui_element::init stores y + 1: every gadget created moves a pixel down, which the screen
+/// trace's focused-gadget record and the draws see), 2 = a draw fault (ui_draw_bevel
+/// draws the dark and the light edges swapped). Never set by default.
+#[no_mangle]
+pub static mut rs_ui_widgets_fault: i32 = 0;
 
 const F_EL_DTOR: usize = 0;
 const F_EL_INIT: usize = 1;
@@ -264,6 +272,31 @@ const _: () = {
     assert!(offset_of!(UiContainer, flags) == 0x3b0 && offset_of!(UiContainer, mask_data) == 0x3b8);
     assert!(offset_of!(UiContainer, font) == 0x3c0 && offset_of!(UiContainer, colors) == 0x3c8);
 };
+
+/// The range a-b of a set (either order; signed chars, as the original: memset(&allowed[(unsigned char)lo], 1,
+/// hi - lo + 1)).
+pub fn range(mark: &mut impl FnMut(u8), a: u8, bch: u8) {
+    let (a, bb) = (a as i8, bch as i8);
+    let lo = if a < bb { a } else { bb };
+    let hi = if a < bb { bb } else { a };
+    if lo <= hi {
+        let start = lo as u8 as usize;
+        let n = (hi as i32 - lo as i32 + 1) as usize;
+        for k in 0..n {
+            // Only ASCII ends reach here (digits, capitals or small letters); past 255 is never marked.
+            if start + k < 256 {
+                mark((start + k) as u8);
+            }
+        }
+    }
+}
+#[cfg(not(test))]
+pub use game::*;
+
+// The game side: the C++ data and the glue's shims (not linked by cargo test).
+#[cfg(not(test))]
+mod game {
+use super::*;
 
 // Offsets into classes this module does not mirror (x64; the glue header asserts them).
 const WIN_MASK_DATA: usize = 0x540; // ui_window::mask_data
@@ -524,7 +557,7 @@ pub unsafe extern "C" fn rs_ui_widgets_el_init(this: *mut c_void, kind: i32, x: 
     (*e).name[0] = 0;
     (*e).kind = kind;
     (*e).x = x;
-    (*e).y = y;
+    (*e).y = if rs_ui_widgets_fault == 1 { y.wrapping_add(1) } else { y };
     (*e).w = wd;
     (*e).callback = core::ptr::null();
     (*e).disabled = 0;
@@ -1131,6 +1164,7 @@ pub unsafe extern "C" fn rs_ui_widgets_draw_bevel(x1: i32, y1: i32, x2: i32, y2:
     draw_bevel(x1, y1, x2, y2, light, dark, width, inset);
 }
 unsafe fn draw_bevel(x1: i32, y1: i32, x2: i32, y2: i32, light: *mut Color, dark: *mut Color, width: i32, inset: i32) {
+    let (light, dark) = if rs_ui_widgets_fault == 2 { (dark, light) } else { (light, dark) };
     let mut x2 = x1.wrapping_add(x2).wrapping_sub(1).wrapping_sub(inset);
     let mut y2 = y1.wrapping_add(y2).wrapping_sub(1).wrapping_sub(inset);
     let mut x1 = x1.wrapping_add(inset);
@@ -2156,23 +2190,6 @@ unsafe fn set_chars(dst: *mut u8, chars: *const u8) -> i32 {
     *dst.add(n) = 0;
     1
 }
-/// The range a-b of a set (either order; signed chars, as the original: memset(&allowed[(unsigned char)lo], 1,
-/// hi - lo + 1)).
-fn range(mark: &mut impl FnMut(u8), a: u8, bch: u8) {
-    let (a, bb) = (a as i8, bch as i8);
-    let lo = if a < bb { a } else { bb };
-    let hi = if a < bb { bb } else { a };
-    if lo <= hi {
-        let start = lo as u8 as usize;
-        let n = (hi as i32 - lo as i32 + 1) as usize;
-        for k in 0..n {
-            // Only ASCII ends reach here (digits, capitals or small letters); past 255 is never marked.
-            if start + k < 256 {
-                mark((start + k) as u8);
-            }
-        }
-    }
-}
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_widgets_ib_set_valid_chars(this: *mut c_void, chars: *const u8) -> i32 {
     count(F_IB_SET_VALID);
@@ -2496,6 +2513,8 @@ pub unsafe extern "C" fn rs_ui_widgets_ct_draw(this: *mut c_void) {
     }
     ui_widgets_cb_g_draw(this);
 }
+
+} // mod game
 
 #[cfg(test)]
 mod tests {

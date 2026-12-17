@@ -193,6 +193,8 @@ static const bool check_build = true;
 static const bool check_build = false;
 #endif
 
+extern "C" int rs_ui_widgets_fault;   // the planted faults (ui_widgets.rs); [Debug] RustUiWidgetsFault, 0 = none
+
 unsigned long long rust_ui_widgets_differences() { return rg_total_diffs(&M); }
 
 // ---- The counters' report (both modes) --------------------------------------------------------------------------------
@@ -216,6 +218,9 @@ void rust_ui_widgets_frame()
     static rg_ticker tick;
     switch (rg_tick(&tick, report_at_exit)) {
     case 1:
+        rs_ui_widgets_fault = exp_ini_int("Debug", "RustUiWidgetsFault", 0);
+        if (rs_ui_widgets_fault)
+            exp_log("rust ui_widgets: PLANTED FAULT %d ([Debug] RustUiWidgetsFault): a test build, not a game", rs_ui_widgets_fault);
         if (check_build)
             exp_log("rust ui_widgets: check mode (--rust-check): the outermost call of each compared function runs the "
                     "Rust and the C++ (the C++ result is used); trace-only functions run the C++ alone");

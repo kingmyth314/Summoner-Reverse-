@@ -71,6 +71,10 @@ No C++ error found, so no C++ fix and no D number.
 - **`ui_container::load_mask_bitmap`:** a missing bitmap loops on `DebugError` for ever; the Rust calls a shim that
   does the same (`ui_widgets_cb_mask_load_error`). `set_mask_bitmap` formats a message nobody reads: the Rust does
   not (it writes only the C++'s stack).
+- **The bitmap name in `load_mask_bitmap` / `set_mask_bitmap`** goes into a 256-byte `sprintf` buffer: a name
+  longer than about 220 characters overflows the original's stack (Observed: the difftest's first long run crashed in
+  the C++ `cpp_set_mask_bitmap` on a 280-character name; the test now keeps names under 100). The Rust formats nothing
+  in `set_mask_bitmap`; `load_mask_bitmap`'s error shim formats as the C++ does. Callers pass table file names.
 - **`ui_play_sound(index)`** reads `ui_sounds[index]` unbounded; the Rust reads through the pointer, as the C++.
   Callers pass 2 to 6.
 
@@ -97,6 +101,14 @@ confirmed on 2026-12-16 by a whole-tree `grep -w` (src/, tools/), without filter
 | `ui_slider_base::set_count` 0x55eb40 | no caller | the same |
 | `ui_slider::get_range` 0x55ee50 | no caller | the same |
 | `ui_slider::set_visible_count` 0x55ee70 | no caller | the same |
+
+**Who creates the checkbox, radio button, input box and container** (the scenario writer's Inferred report, confirmed
+here on 2026-12-16 by `grep`, Observed in the source): in game code only `game/unnamed_script_editor_0x4de0b0.cpp`
+names these classes (its static objects and their `create` calls); the only other creators are
+`ui_window::parse_checkbox` / `parse_inputbox` / `parse_container` / `parse_radio_button`, reached only from
+`ui_window::load_table`, which has no caller in the source (reach-r6.md: never). So in the game these 34 functions
+(checkbox 12 ported, input box 12, container 9, plus `cb_line`) run only in the script editor, and they end in class
+(b), the difftest, with that reason. Multiplayer's chat has its own code (no `ui_inputbox`).
 
 reach-r6.md's checkbox table also lists six gadget-unit functions (`ui_gadget::set_disabled` ...,
 `ui_state_bitmap::get_bitmap`, `set`): they are ui_gadget's, not this module's, and the unit count (13) leaves them out.
@@ -192,9 +204,21 @@ difftest (class b). Class (c): none, once the difftest's mutants are all caught 
 
 (Filled in as they come; see the end of the round.)
 
+## Planted faults (for the acceptance)
+
+`[Debug] RustUiWidgetsFault=N` in the `--rust` exe (read by the glue at the first frame and logged as `rust ui_widgets:
+PLANTED FAULT N`; 0 or absent in every normal run; set it through a scenario's `#ini` line, never by hand):
+- `1`, a **state** fault: the Rust `ui_element::init` stores `y + 1`, so every gadget created (load game screen,
+  state 8) sits a pixel lower: the screen trace's focused-gadget record and every draw of it see it;
+- `2`, a **draw** fault: the Rust `ui_draw_bevel` swaps the light and dark edges (no state changes): only the draw
+  hash and GrTrace can see it.
+
 ## What the lead must run
 
 - `node tools/rust-ui_widgets-difftest.mjs` and `--mutate all` (build lock).
-- The scenarios of the widget lanes' acceptance (brief: `ui_screens-menus` and the writer's options-screen scenario,
-  screen trace and GrTrace, plain against `--rust`, and against `--define SETTLE_UNINIT`).
+- The scenarios of the acceptance, changed by the lead on 2026-12-16 (about 20:30; the game agent Observed that the
+  writer's options scenario reaches no widget unit: the options screen draws its own button table):
+  `writer-states-loadgame`, `writer-ui-state8-widgets-v2` (compared up to frame 1200 only: its screen trace differs
+  after frame 1672, past its last command) and `ui_screens-menus`; state trace, screen trace (state and draw hash) and
+  GrTrace, plain against `--rust` and `--define SETTLE_UNINIT` against `--rust`. Requested in `R7\game\requests.md`.
 - The strict sweep of the six units (done here: 0 lost) and the full sweep at the merge.
