@@ -1,0 +1,57 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Round 8, ui_window porter, 2026-12-17, WRITTEN WITHOUT A RUN. For vsdk/window.cpp's ui_window::nav_up / nav_down /
+# nav_left / nav_right (and handle_arrow_key's branch with a selection), which writer-window-arrows did not reach: a
+# window's keyboard selection (`selected`) is set only from the mouse (ui_window::process: the gadget under a still
+# mouse after a move or a release), so here the mouse rests on a gadget first, then the arrows come. The debug Load
+# state's window allows wrap (UI_WINDOW_ALLOW_WRAP, game/unnamed_states_0x431870.cpp), so process calls
+# handle_arrow_key. HARNESS entry (`calli 401020 8`, gameseq_set_state 8, as writer-ui-state8-widgets-v2), then the
+# mouse and postkey arrows; counts toward class (a) with a note only. Never Enter, Space or a double click (they press
+# Load: a level change); never Esc (back on the main menu it quits). Positions as writer-ui-state8-widgets-v2: the
+# Cancel button's centre (512, 405), the Load button (240, 420) 50x25 -> capture (433, 405). 1,200 frames = 20 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1200
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1200
+atframe 300
+info
+calli 401020 8
+atframe 420
+info
+move 512 405
+atframe 440
+move 513 405
+atframe 480
+capture wn-a
+postkey Left
+atframe 520
+postkey Left
+atframe 560
+postkey Right
+atframe 600
+postkey Up
+atframe 640
+postkey Down
+atframe 680
+capture wn-b
+move 433 405
+atframe 700
+move 434 405
+atframe 740
+postkey Right
+atframe 780
+postkey Down
+atframe 820
+postkey Up
+atframe 860
+postkey Left
+atframe 900
+capture wn-c
+move 512 405
+atframe 920
+click 512 405
+atframe 1000
+info
+capture wn-d
+atframe 1200
+info

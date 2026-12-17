@@ -14,12 +14,18 @@ windows in `vsdk/window.cpp` and `game/new_pickup.cpp`; `tools/rust-ui_window-di
 | Step | Time |
 |---|---|
 | Start (base fast-forwarded to 35732b76, Sum.exe and the address list copied) | 06:51 |
-| End of the pre-port check (three non-matching functions read with both jump tables decoded; scope confirmed) | about 07:00 |
-| Rename windows and header; strict sweep of the two units 57 match, 0 lost; committed (9cb08a81) | 07:05 |
-| Rust and glue written; first Rust build (rustc, the difftest crate) | about 07:12 |
-| Difftest 0 differences (after three fixes in the test's world); port committed (534e5dd5) | 07:18 / 07:22 |
-| Mutants 36 of 38 (one equivalent, one world gap), fixed | 07:25 |
-| `--rust`, `--rust-check` link builds (unresolved 0); notes; acceptance request to the game agent | 07:40-08:00 |
+| End of the pre-port check (three non-matching functions read with both jump tables decoded; scope confirmed) | 06:55 |
+| Rename windows and header; strict sweep of the two units 57 match, 0 lost; committed 9cb08a81 | 07:02 |
+| Requests to the lead (screen trace) and the dual agent (step 4 struck) | 07:03 |
+| Rust and glue written; first Rust build (rustc, the difftest crate) | about 07:10 |
+| Difftest 0 differences (38,000 cases, after three fixes in the test's world) | 07:20 |
+| Port committed (534e5dd5); plain x64 and `--config fixed` linked | 07:22 |
+| Mutants 36 of 38, the two fixed (46f0b049, 07:30); 380,000-case difftest 0 differences | 07:30-07:40 |
+| `--rust` linked (07:44), `--rust-check` linked (07:52); fault 4 moved (f25ede98, 07:45); both relinked and staged | 08:05 |
+| Acceptance requested from the game agent; ui_window-state8-nav queued | 07:44-08:10 |
+| End | see the final report |
+
+(From `date`, `git log` and `R8\ui_window\progress.txt`; the lock log is in UTC.)
 
 Code lines of the two units (non-blank, not a `//` comment or preprocessor line, at 35732b76): 1,320 + 469 = 1,789 (window.cpp's
 nine parsers and load_table, not ported, are most of its 1,320).
@@ -188,6 +194,9 @@ find_nearest_* and hit_test, ui_widgets' get_size, input_os' mouse) run their ow
 
 ## Planted faults (for the acceptance runs)
 
+A runtime key, not build defines (the brief's form): the precedent is ui_widgets' `[Debug] RustUiWidgetsFault`; one
+`--rust` exe serves all four faults and no extra link is needed.
+
 `[Debug] RustUiWindowFault=N` (read once by the glue at the first frame; the Rust alone has them, so plain and the
 check build's C++ side are unchanged; set it with an `#ini Debug RustUiWindowFault=N` line in a copy of the scenario,
 run on the `--rust` exe, compare with the settled build):
@@ -203,12 +212,22 @@ run on the `--rust` exe, compare with the settled build):
   no background and no border, flags 8: a border fault would draw nothing; moved 2026-12-17 07:58). Draw hash only, on
   writer-states-loadgame / writer-ui-state8-widgets-v2.
 
+**Owed:** faults 1 and 2 are seen, until the lead applies the screen-trace change, only by the draw hash and the
+state trace (fault 1) or the draw hash (fault 2: the hover highlight). The proof that the S4 and WN extensions see a
+state fault is owed after the change is in an exe (Unknown until then).
+
 ## Requests
 
 - **The lead (shared file `modern/screen_trace.cpp`)**: screen 4 in `st_screen_hash` / `st_screen_dump`, and a part for
   the VSDK window list (every window's flags, group, rectangle, hidden / disabled / refresh, bitmaps, and `selected` /
   `mouse_over` as list indexes), exact code in `R8\ui_window\screen_trace-request.txt` (line in `R8\lead\requests.md`).
-- **The game agent**: the acceptance runs in `R8\game\requests.md`; the scenario `ui_window-pickup-scroll` in the queue.
+- **The game agent**: the acceptance runs in `R8\game\requests.md`; the scenarios `ui_window-pickup-scroll` (ran 07:23, repeatable) and
+  `ui_window-state8-nav` (queued 08:10: the mouse rests on a gadget so that `selected` is set, then the arrows: for the
+  four `nav_*`; written without a run, `tools/repro/ui_window-state8-nav.txt`).
+- **For the lead, not edited by me (shared files):** `docs/tools.md`: `[Debug] RustUiWindowFault=1..4`, the difftest
+  `tools/rust-ui_window-difftest.mjs`, the scenarios `ui_window-pickup-scroll` and `ui_window-state8-nav`.
+  `tools/check.mjs`' setting-name cross-check reads `exp_ini_int("Debug", "RustUiWindowFault")` as a read key like
+  `RustUiWidgetsFault` (Inferred: that key is documented only in docs/tools.md).
 
 ## What the lead must run
 
@@ -225,4 +244,80 @@ run on the `--rust` exe, compare with the settled build):
 - The window half is reached only through the debug states screen (state 8, a harness entry): no player path exists in
   the game for a VSDK window this round (new_assess / new_itemtrade are round 9).
 - The pickup screen's scenarios open a harness-made bag (`bag N`), then follows the player's path.
-- Check mode has not run in the game yet (Unknown until the game agent's `--rust-check` runs).
+- Check mode has not run in the game yet (Unknown until the game agent's `--rust-check` runs). Expect `nav_up` ..
+  `nav_right` and `get_flags` in the NOT CALLED part of the check report unless ui_window-state8-nav runs (get_flags
+  needs a second window when one is created; no scenario has one).
+
+## Appendix: the requested screen-trace change (R8\ui_window\screen_trace-request.txt)
+
+```
+ui_window (round 8, 2026-12-17): the exact change to src/decomp/modern/screen_trace.cpp (shared file; the lead applies it).
+
+1. Includes and externs (near the other externs):
+    #include "vsdk/ui/window.h"
+    #include "summoner/interface/new_pickup.h"
+    #include "summoner/interface/interface.h"      // ui_button_state (already included)
+    #include "engine/objects/objects.h"           // container::num_items
+    extern bool pickup_item_selected[16];
+    extern int pickup_mouse_mode, pickup_pressed_button, pickup_hover_item, pickup_scroll_pos;
+    extern int pickup_thumb_x, pickup_thumb_y, pickup_thumb_w, pickup_thumb_h;
+    extern unsigned int pickup_flags;
+    extern bool pickup_list_pressed, pickup_scrollbar_visible;
+    extern ui_button_state pickup_buttons[9];          // screen_button is a typedef of ui_button_state
+    extern container *pickup_container;
+
+2. Helpers above st_screen_hash (the VSDK window list: every screen, non-empty only in the debug states screen 8):
+    static int st_gadget_index(ui_window *w, ui_gadget *g)
+    {
+        if (!g) return -1;
+        int i = 0;
+        for (ui_gadget *p = w->gadgets.window_next; p && p != &w->gadgets && i < 512; p = p->window_next, i++)
+            if (p == g) return i;
+        return -2;   // not in the list
+    }
+    static void st_hash_windows(st_hasher &x)
+    {
+        int n = 0;
+        for (ui_window *w = ui_window_sentinel.next; w && w != &ui_window_sentinel && n < 16; w = w->next, n++) {
+            x.i(w->flags); x.i(w->group); x.i(w->x); x.i(w->y); x.i(w->w); x.i(w->h);
+            x.i(w->hidden ? 1 : 0); x.i(w->disabled ? 1 : 0); x.i(w->refresh ? 1 : 0);
+            x.i(w->mask_bm); x.i(w->background_bm);
+            x.i(st_gadget_index(w, w->selected)); x.i(st_gadget_index(w, w->mouse_over));
+        }
+        x.i(n);
+    }
+    static void st_dump_windows(FILE *f, int frame)
+    {
+        int n = 0;
+        for (ui_window *w = ui_window_sentinel.next; w && w != &ui_window_sentinel && n < 16; w = w->next, n++)
+            fprintf(f, "D %d WN %d flags %x group %d rect %d,%d,%d,%d hid %d dis %d refresh %d mask %d bg %d sel %d over %d\n",
+                    frame, n, w->flags, w->group, w->x, w->y, w->w, w->h, w->hidden ? 1 : 0, w->disabled ? 1 : 0,
+                    w->refresh ? 1 : 0, w->mask_bm, w->background_bm, st_gadget_index(w, w->selected),
+                    st_gadget_index(w, w->mouse_over));
+    }
+   Call st_hash_windows(x) at the end of st_hash() (after st_screen_hash(x)) and st_dump_windows(f, frame) at the end of
+   st_dump(). (ui_window_sentinel is only valid after ui_init; before it, its next is NULL or itself: the loop's
+   `w &&` test covers a zeroed sentinel.) Key names for screen-trace-diff: WN <i>.
+
+3. In st_screen_hash:
+    case 4:
+        x.i(pickup_mouse_mode); x.i(pickup_pressed_button); x.i((int)pickup_flags); x.i(pickup_scroll_pos);
+        x.i(pickup_hover_item); x.i(pickup_list_pressed ? 1 : 0); x.i(pickup_scrollbar_visible ? 1 : 0);
+        x.i(pickup_thumb_x); x.i(pickup_thumb_y); x.i(pickup_thumb_w); x.i(pickup_thumb_h);
+        x.i(pickup_container ? pickup_container->num_items : -1);
+        x.bytes(pickup_item_selected, 16);
+        st_hash_buttons(x, pickup_buttons, 9);
+        break;
+   In st_screen_dump:
+    case 4: {
+        char sel[17];
+        for (int k = 0; k < 16; k++) sel[k] = pickup_item_selected[k] ? '1' : '0';
+        sel[16] = 0;
+        fprintf(f, "D %d S4 mode %d pressed %d flags %x scroll %d hover %d listp %d sb %d thumb %d,%d,%d,%d items %d sel %s\n",
+                frame, pickup_mouse_mode, pickup_pressed_button, pickup_flags, pickup_scroll_pos, pickup_hover_item,
+                pickup_list_pressed ? 1 : 0, pickup_scrollbar_visible ? 1 : 0, pickup_thumb_x, pickup_thumb_y,
+                pickup_thumb_w, pickup_thumb_h, pickup_container ? pickup_container->num_items : -1, sel);
+        st_dump_buttons(f, frame, 4, pickup_buttons, 9);
+        break;
+    }
+   Left out on purpose: the container pointer itself and pickup_button_timer (a clock reading).```
