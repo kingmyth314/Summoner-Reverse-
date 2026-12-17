@@ -22,6 +22,20 @@
 #include "vsdk/os/timer.h"
 #include "vsdk/os/debug.h"
 
+#ifdef RUST_FILES
+// The Rust port, round 7 (module files): the C++ reference bodies are renamed in windows below; in --rust-check
+// this unit's world calls go to the glue's recorder (modern/rust_files.cpp, "Check mode"). Not original code.
+#include "engine/rust/files_rust.h"
+#ifdef RUST_FILES_CHECK
+#define fopen files_w_fopen
+#define fclose files_w_fclose
+#define fread files_w_fread
+#define fseek files_w_fseek
+#define printf files_w_printf
+#define timer_get files_w_timer_get
+#endif
+#endif
+
 // Original __FILE__ of this unit (the DebugError call pushes this literal, 0x5a9be0).
 #define FILE_PACKFILE_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\vfile\\packfile\\file_packfile.cpp"
 
@@ -42,6 +56,9 @@ int packfile_num_entries;                               // 0x2d90ec8
 int Num_packfiles;                                      // 0x2d90ecc
 int packfile_initialized;                               // 0x2d90ed0
 
+#ifdef RUST_FILES
+#define packfile_init cpp_packfile_init
+#endif
 // 0x533df0  Confidence: exact (the load time is an int local converted with fild; the two timer_get
 // arguments are left on the stack and the double is stored over them, which is the compiler's).
 void packfile_init()
@@ -71,14 +88,26 @@ void packfile_init()
     printf("TOTAL PACKFILE FILES: %d\n", packfile_num_entries);
     packfile_initialized = 1;
 }
+#ifdef RUST_FILES
+#undef packfile_init
+#endif
 
+#ifdef RUST_FILES
+#define packfile_release_string_pool cpp_packfile_release_string_pool
+#endif
 // 0x533ef0  Confidence: exact (tail jump to StringPool::Release).
 void packfile_release_string_pool()
 {
     if (packfile_initialized)
         packfile_string_pool.Release();
 }
+#ifdef RUST_FILES
+#undef packfile_release_string_pool
+#endif
 
+#ifdef RUST_FILES
+#define packfile_lookup_insert cpp_packfile_lookup_insert
+#endif
 // 0x533f10  Confidence: exact. Linear probing; a full table drops the entry silently.
 void packfile_lookup_insert(PackfileEntry *entry)
 {
@@ -96,7 +125,13 @@ void packfile_lookup_insert(PackfileEntry *entry)
             slot = 0;
     }
 }
+#ifdef RUST_FILES
+#undef packfile_lookup_insert
+#endif
 
+#ifdef RUST_FILES
+#define packfile_check_header cpp_packfile_check_header
+#endif
 // 0x533f60  Confidence: exact (the success value is the file count still in EAX; written as a return of
 // pf->num_files). A packfile with no files fails like a bad header.
 int packfile_check_header(Packfile *pf, packfile_header *header)
@@ -107,7 +142,13 @@ int packfile_check_header(Packfile *pf, packfile_header *header)
         return 0;
     return pf->num_files;
 }
+#ifdef RUST_FILES
+#undef packfile_check_header
+#endif
 
+#ifdef RUST_FILES
+#define packfile_read_directory cpp_packfile_read_directory
+#endif
 // 0x533f90  Confidence: likely (the name is copied with a 15-dword rep movsd: memcpy of 60 bytes; the loop
 // counts down in the argument slot; the guarded copy p gives the binary's rotated loop, D6803). cd_file and
 // the sector are set later by packfile_assign_offsets.
@@ -135,7 +176,13 @@ int packfile_read_directory(Packfile *pf, ubyte *sector, int num, int *index)
     }
     return 1;
 }
+#ifdef RUST_FILES
+#undef packfile_read_directory
+#endif
 
+#ifdef RUST_FILES
+#define packfile_hash cpp_packfile_hash
+#endif
 // 0x534090  Confidence: exact (rol through _rotl; the character is tolower's result as a char; abs is the
 // intrinsic cdq / xor / sub; the name walked through a local pointer, D6800).
 int packfile_hash(const char *name)
@@ -153,7 +200,13 @@ int packfile_hash(const char *name)
     }
     return abs((int)h);
 }
+#ifdef RUST_FILES
+#undef packfile_hash
+#endif
 
+#ifdef RUST_FILES
+#define packfile_assign_offsets cpp_packfile_assign_offsets
+#endif
 // 0x5340d0  Confidence: exact. Each file starts on the sector after the previous one ends.
 void packfile_assign_offsets(Packfile *pf, int first_sector)
 {
@@ -166,7 +219,13 @@ void packfile_assign_offsets(Packfile *pf, int first_sector)
         sector += (pf->entries[i].size + PACKFILE_SECTOR_SIZE - 1) >> 11;
     }
 }
+#ifdef RUST_FILES
+#undef packfile_assign_offsets
+#endif
 
+#ifdef RUST_FILES
+#define packfile_alloc_directory cpp_packfile_alloc_directory
+#endif
 // 0x534110  Confidence: exact (the count is stored before the pointer is formed). Error line 423 (0x1a7).
 // The result tests the pointer, which is never NULL.
 int packfile_alloc_directory(Packfile *pf)
@@ -181,7 +240,13 @@ int packfile_alloc_directory(Packfile *pf)
     packfile_num_entries += pf->num_files;
     return pf->entries != NULL;
 }
+#ifdef RUST_FILES
+#undef packfile_alloc_directory
+#endif
 
+#ifdef RUST_FILES
+#define packfile_load_cd cpp_packfile_load_cd
+#endif
 // 0x5341a0  Confidence: exact (frame: path 0x80, sector 0x800, index and the sector count as locals;
 // the count of the last batch is taken before the fread). Sector 0 is the header, then one sector per 32
 // directory records; the data starts after the directory.
@@ -192,6 +257,10 @@ int packfile_load_cd(Packfile *pf)
     char path[128];
     ubyte sector[PACKFILE_SECTOR_SIZE];
     int remaining, n;
+#if defined(RUST_FILES) || defined(SETTLE_UNINIT)
+    // Settled (round 7, files): a .vpp shorter than one sector leaves this unwritten for the header test.
+    memset(sector, 0, sizeof(sector));
+#endif
 
     index = 0;
     sprintf(path, "%s%s", cd_root_path, pf->name);
@@ -223,7 +292,13 @@ int packfile_load_cd(Packfile *pf)
     fclose(fp);
     return 1;
 }
+#ifdef RUST_FILES
+#undef packfile_load_cd
+#endif
 
+#ifdef RUST_FILES
+#define packfile_load_hdd cpp_packfile_load_hdd
+#endif
 // 0x5342e0  Confidence: exact (as packfile_load_cd, with install_path).
 int packfile_load_hdd(Packfile *pf)
 {
@@ -232,6 +307,10 @@ int packfile_load_hdd(Packfile *pf)
     char path[128];
     ubyte sector[PACKFILE_SECTOR_SIZE];
     int remaining, n;
+#if defined(RUST_FILES) || defined(SETTLE_UNINIT)
+    // Settled (round 7, files): a .vpp shorter than one sector leaves this unwritten for the header test.
+    memset(sector, 0, sizeof(sector));
+#endif
 
     index = 0;
     sprintf(path, "%s%s", install_path, pf->name);
@@ -263,7 +342,13 @@ int packfile_load_hdd(Packfile *pf)
     fclose(fp);
     return 1;
 }
+#ifdef RUST_FILES
+#undef packfile_load_hdd
+#endif
 
+#ifdef RUST_FILES
+#define packfile_add cpp_packfile_add
+#endif
 // 0x534420  Confidence: exact (the open test is shared by both fopen calls: where is set on each path and
 // one fclose follows; the three checks as one condition give the shared `return 0` block, D6803). The hard
 // drive wins over the CD. The NULL test of name comes after name was already
@@ -312,7 +397,13 @@ int packfile_add(const char *name)
     }
     return 0;
 }
+#ifdef RUST_FILES
+#undef packfile_add
+#endif
 
+#ifdef RUST_FILES
+#define packfile_find_packfile cpp_packfile_find_packfile
+#endif
 // 0x5345a0  Confidence: exact.
 Packfile *packfile_find_packfile(const char *name)
 {
@@ -324,7 +415,13 @@ Packfile *packfile_find_packfile(const char *name)
     }
     return NULL;
 }
+#ifdef RUST_FILES
+#undef packfile_find_packfile
+#endif
 
+#ifdef RUST_FILES
+#define packfile_find cpp_packfile_find
+#endif
 // 0x5345f0  Confidence: exact (the NULL-name test returns instead of probing on). Only the file part of
 // the name is looked up, so two packfiles with the same file name shadow each other (the first one added
 // wins: insertion stops at the first free slot and the search returns the first match).
@@ -351,7 +448,13 @@ PackfileEntry *packfile_find(const char *name)
     }
     return NULL;
 }
+#ifdef RUST_FILES
+#undef packfile_find
+#endif
 
+#ifdef RUST_FILES
+#define packfile_fopen cpp_packfile_fopen
+#endif
 // 0x534690  Confidence: exact (the two fseek calls are merged into one tail by the compiler). Fails when
 // the entry is open already.
 int packfile_fopen(PackfileEntry *entry)
@@ -378,7 +481,13 @@ int packfile_fopen(PackfileEntry *entry)
     }
     return 1;
 }
+#ifdef RUST_FILES
+#undef packfile_fopen
+#endif
 
+#ifdef RUST_FILES
+#define packfile_fclose cpp_packfile_fclose
+#endif
 // 0x5347e0  Confidence: exact. The CD stream is closed without a NULL test.
 void packfile_fclose(PackfileEntry *entry)
 {
@@ -392,7 +501,13 @@ void packfile_fclose(PackfileEntry *entry)
         entry->hdd_file = NULL;
     }
 }
+#ifdef RUST_FILES
+#undef packfile_fclose
+#endif
 
+#ifdef RUST_FILES
+#define packfile_fseek cpp_packfile_fseek
+#endif
 // 0x534830  Confidence: exact. The offset is relative to the entry for every origin, so SEEK_END seeks
 // from the end of the .vpp, not of the entry (File__seek is the only caller).
 int packfile_fseek(PackfileEntry *entry, int offset, int origin)
@@ -408,7 +523,13 @@ int packfile_fseek(PackfileEntry *entry, int offset, int origin)
     offset += entry->sector * PACKFILE_SECTOR_SIZE;
     return fseek(entry->hdd_file, offset, origin) == 0;
 }
+#ifdef RUST_FILES
+#undef packfile_fseek
+#endif
 
+#ifdef RUST_FILES
+#define packfile_fread cpp_packfile_fread
+#endif
 // 0x5348a0  Confidence: exact. "FREAD BAIL" is printed for a NULL entry or packfile, not for a short read;
 // a hard drive entry that is not open returns 0 silently.
 int packfile_fread(void *buf, int size, int count, PackfileEntry *entry, int unused)
@@ -423,13 +544,25 @@ int packfile_fread(void *buf, int size, int count, PackfileEntry *entry, int unu
         return 0;
     return fread(buf, size, count, entry->hdd_file);
 }
+#ifdef RUST_FILES
+#undef packfile_fread
+#endif
 
+#ifdef RUST_FILES
+#define packfile_fstatus cpp_packfile_fstatus
+#endif
 // 0x5348f0  Confidence: exact. File__get_async_status calls it only for CD entries.
 int packfile_fstatus(PackfileEntry *entry)
 {
     return 1;
 }
+#ifdef RUST_FILES
+#undef packfile_fstatus
+#endif
 
+#ifdef RUST_FILES
+#define packfile_read_whole_file cpp_packfile_read_whole_file
+#endif
 // 0x534900  Confidence: exact. Called by file_blast_into_buffer (parse.cpp). Defects: the .vpp is opened by
 // its bare name (relative to the current directory, not install_path), and a packfile on the CD reports
 // success without reading anything into buf.
@@ -455,7 +588,13 @@ int packfile_read_whole_file(char *buf, int size, const char *name)
     }
     return 1;
 }
+#ifdef RUST_FILES
+#undef packfile_read_whole_file
+#endif
 
+#ifdef RUST_FILES
+#define packfile_find_in_packfile cpp_packfile_find_in_packfile
+#endif
 // 0x5349a0  Confidence: exact. A linear _stricmp search of one packfile's directory (TextFile::Open).
 int packfile_find_in_packfile(const char *vpp, const char *name, int *size, int *offset)
 {
@@ -473,3 +612,6 @@ int packfile_find_in_packfile(const char *vpp, const char *name, int *size, int 
     }
     return 0;
 }
+#ifdef RUST_FILES
+#undef packfile_find_in_packfile
+#endif

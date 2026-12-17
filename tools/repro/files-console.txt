@@ -1,0 +1,30 @@
+# testsaves/01-barbarian-fighter.sav (Masad), 2026-12-16, for the Rust round-7 files module (src/rust/notes/files.md):
+# functions of the module that no survey scenario reached (src/rust/notes/reach-r6.md). At frame 300 the console's
+# `script files_nosuch` (cmd_script, load_script): the .vcs file does not exist, so LineFile_open and
+# LineFile::open_read run and fail at the fopen ("Couldn't find a script file"). At 400-460 harness calls of read-only
+# or state-neutral functions: callstr of packfile_find_packfile (0x5345a0) with a loaded and an unknown packfile,
+# callstr of cd_find_drive (0x43e660) with "SUMMONER_2" and "SUMMONER_1" (the volume branches; it restores the current
+# folder), calli of cd_has_level_data (0x43e940), packfile_fstatus (0x5348f0, returns 1, reads nothing) and
+# cd_set_root (0x43e8e0) with drive 0 (cd_root is ".\" already in the 64-bit build, so nothing changes). Then the
+# party stands for the rest of the run. Harness calls and a developer command, not player input: an equivalence test
+# only. Written by the porter, not run by it (the game agent runs it twice on plain first). 1,200 frames = 20 s.
+#ini ConsoleKeys Numpad1=script files_nosuch
+atframe 300
+postkey Numpad1
+atframe 400
+callstr 5345a0 tables.vpp
+atframe 410
+callstr 5345a0 files_none.vpp
+atframe 420
+callstr 43e660 SUMMONER_2
+atframe 430
+callstr 43e660 SUMMONER_1
+atframe 440
+calli 43e940 0
+atframe 450
+calli 5348f0 0
+atframe 460
+calli 43e8e0 0
+atframe 600
+party
+atframe 1200
