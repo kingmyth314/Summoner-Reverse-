@@ -44,7 +44,7 @@ const MUTANTS = [
   [I, "interface_init_global", "ui_scale_640 = screen_w * 0.0015625f;", "ui_scale_640 = screen_w * 0.0015626f;"],
   [I, "interface_reset_state", "game_unpause();", ";"],
   [I, "interface_load_all", "hud_target_mode = -1;", "hud_target_mode = -2;"],
-  [I, "interface_frame", "cur_level_index == 4", "cur_level_index == 5"],
+  [I, "interface_frame", "if (hud_message_timer.elapsed())", "if (!hud_message_timer.elapsed())"],
   [I, "ui_tooltip_hide_on_mouse_activity", "SetTimeout(600)", "SetTimeout(601)"],
   [I, "interface_draw", "if (interface_cur_screen != SCREEN_DIALOGUE", "if (interface_cur_screen != 12"],
   [I, "ui_tooltip_draw", "ui_tooltip_pad_top + 1, ui_tooltip_text", "ui_tooltip_pad_top + 2, ui_tooltip_text"],

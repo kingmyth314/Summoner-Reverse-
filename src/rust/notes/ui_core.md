@@ -26,7 +26,10 @@ units (Observed, 2026-12-17); 1,854 in `ui_core.rs`, 916 in the glue.
 | End of the pre-port check (4 non-matching functions read against the disassembly; no C++ fix) | 06:58 |
 | Rust written (71 functions), `cargo check` of the game library clean | 07:05 |
 | Header, rename windows, glue (shims, --rust forwarders, check mode) compiled | 07:12 |
-| Difftest written; first difftest run (waited for the build lock) | 07:17 / TBD |
+| Difftest written; first run (the test world hung: a player outside the party circle) | 07:17 / 07:43 |
+| Difftest 710,000 cases, 0 differences; mutants 67 of 71 caught at once | 07:57 / 08:05 |
+| --rust and --rust-check linked; the four weak mutants caught after stronger inputs | 08:04, 08:09 / 08:10 |
+| Exes in both test folders; acceptance requested (last, as every-frame units) | 08:14 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -195,7 +198,7 @@ timers are compared too: both GameTimer and RealtimeTimer read a per-frame ticke
 | game_draw_leader_marker | 0x4145e0 | trace-only (mixed: the phase and the ground decal; a draw) | (a); (b) |
 | ui_input_lock | 0x4146a0 | compared | (a); (b) |
 | ui_input_unlock | 0x4146b0 | compared | (a); (b) |
-| options_draw_version | 0x4146c0 | trace-only (draws) | (b); (a) if tools/repro/ui_core-options.txt runs |
+| options_draw_version | 0x4146c0 | trace-only (draws) | (a) ui_core-options (RAN twice identical, 07:27); (b) |
 | ui_tooltip_set | 0x414750 | compared | (a); (b) |
 | interface_start_input_delay | 0x4148c0 | compared | (a); (b) |
 | interface_input_ready | 0x4148e0 | compared (pure; 31 million calls in reach-r6's runs, no snapshot) | (a); (b) |
@@ -211,10 +214,11 @@ timers are compared too: both GameTimer and RealtimeTimer read a per-frame ticke
 Counts: 72 functions; **71 ported** (39 compared, some only for the calls that cannot act; 32 trace-only); **1 left
 in C++** (`new_icam_load`); 0 not ported. The 25 static initialisers of the interface unit (17 colours, 3 timers,
 `ui_character_instance`'s constructor and destructor registration, the empty vector3 initialiser, `ccmd_show_ui`) stay
-C++ (constructors). Coverage: class (a) 66 (reach-r6.md's 52 reached plus the 13 the round-8 writer scenarios reach,
-`R8\scen-queue\*.result`, plus the icam pair... counted per function above), class (b) all 71 (the difftest, each
-with its mutant), class (b) only: statscreen_set_reduced_textures, ui_choice_popup_wait_release,
-ui_choice_popup_is_active, options_draw_version (unless ui_core-options runs), cmd_show_ui. Class (c): none.
+C++ (constructors). Coverage (Observed in reach-r6.md and the round-8 queue results `R8\scen-queue\*.result`, 2026-12-17):
+class (a) **67** of 71 (reach-r6.md's 54 reached, the 12 the writer scenarios reach, options_draw_version by
+ui_core-options: 321 calls on the coverage build), each also with a caught mutant; class (b) only, 4:
+statscreen_set_reduced_textures, ui_choice_popup_wait_release, ui_choice_popup_is_active, cmd_show_ui. Class (c):
+none. Class (a) still needs the lead's plain vs --rust runs (the acceptance request).
 
 ### Traps
 
@@ -226,11 +230,46 @@ ui_choice_popup_is_active, options_draw_version (unless ui_core-options runs), c
 - **The int-cast pointers** of `ui_choice_popup_show` need the exe below 2 GB: the difftest is linked like the game
   (0x400000, not large-address aware) and refuses to run otherwise.
 - **The empty set-up calls**: the difftest's `empty_function` stand-in does not log (the Rust skips the calls).
+- **Argument order.** clang evaluates call arguments left to right: `gr::set_clip(0, 0, gr_screen_width(),
+  (int)(exp_ws_real_screen_height() * 0.875f + 0.5f))` asks for the width first. The first Rust version computed the
+  height first; the difftest's call log caught it (interface_init_global).
+- **A const in an `extern "C" { }` block is still internal**: `ui_core_sizeof_character_instance` needed an
+  `extern` declaration, or the Rust's memset of `ui_character_instance` (interface_reset_state) linked to nothing
+  (the difftest's stub list showed it).
 
-## Results
+## Results (Observed, 2026-12-17)
 
-TBD
+| Check | Result |
+|---|---|
+| `cargo test --release` | 186 passed (4 ui_core) |
+| `node tools/rust-ui_core-difftest.mjs` (710,000 cases, 10,000 per function) | **0 differences**; 21 stubs (constructors, destructors, new_icam_load's TextFile, data the test writes); events 0 |
+| `--mutate all` (21,300 cases each) | 67 of 71 caught at once; the four not caught (interface_frame, point_in_rect, ui_message_box_frame, ui_message_box_hit_test) were inputs too random to reach the mutated case: the test now puts the mouse on button and rectangle edges with fixed font metrics and the world map level often; re-run with 71,000 cases each: all four caught (33 to 1,000 differences in 1,000 calls). **71 of 71** |
+| x64 experimental `--rust`, `--rust-check` | linked (08:04, 08:09); exes Sum-uicore-rust / Sum-uicore-check in both test folders |
+| Planted faults, strict sweep, VC6 `--config fixed`, plain x64 | queued (R8\ui_core\builds2.log) |
+| Acceptance (screen trace, GrTrace, state trace; check mode in the game) | requested from the game agent, last (R8\game\requests.md) |
+
+Difftest design: the test world has 6 fake characters, 5 players in a party circle, the living list, 3 character
+instances with their mesh chain, 6 lights in a circular or open list, the icam table; every stand-in logs its call and
+answers from a hash, so the order of calls is compared, including every renderer call and its arguments (strings by
+content, colours by identity and bytes). The world (the units' state, the fake objects, the light and camera globals,
+the out-arguments) is compared after each side.
+
+## Planted faults
+
+`rs_ui_core_plant` (a Rust static, 0 normally) is set by the glue at the first frame only in builds made with
+`--define UI_CORE_PLANT_STATE` (bit 0: `interface_pulse_time` gains 0.0001 a frame in `rs_ui_core_interface_pulse_update`)
+or `--define UI_CORE_PLANT_DRAW` (bit 1: the message box title drawn one pixel right in `rs_ui_core_ui_message_box_draw`).
+Build: `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust --define UI_CORE_PLANT_STATE --out build/ui_core-plant-state`
+(and `..._DRAW --out build/ui_core-plant-draw`). The state fault is seen by the screen trace's U0 part (the lead's
+extension, below); the draw fault by the draw hash only (ui_screens-menus: the New and Quit boxes).
 
 ## For the lead
 
-TBD
+- **Shared change requested:** the interface core's state in `modern/screen_trace.cpp` (every frame: the choice popup's
+  contents, the tooltip, the HUD message lines by validity and text, the pulse and leader-marker phase, the loading
+  bar, the UI light count, status_character by handle): the exact code is `R8\ui_core\screen_trace-request.txt`.
+- Run `node tools/rust-ui_core-difftest.mjs` and `--mutate all` (build lock); the acceptance runs of
+  R8\game\requests.md (ui_core line) after the other lanes; with the planted-fault exes.
+- C++ edits: only the rename windows in the two units and `ui_message_box_paused` not static, all under
+  `RUST_UI_CORE`; no settle site; no D number.
+- Not ported: `new_icam_load` (TextFile local with a destructor) and the 25 static initialisers.

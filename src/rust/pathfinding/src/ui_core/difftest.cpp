@@ -322,13 +322,19 @@ void reset_clip() { CALL("gr::reset_clip"); }
 }
 int ui_gr_screen_width() { uint64_t h = CALL("ui_gr_screen_width"); return 640 + ans_int(h, 1300); }
 int ui_gr_screen_height() { uint64_t h = CALL("ui_gr_screen_height"); return 480 + ans_int(h, 900); }
+static bool fixed_metrics;   // fixed font metrics (60 x 12), so a test can put the mouse on a message box button's edge
 void gr_get_string_size(int *w, int *h, const char *s, int len, int font)
 {
     uint64_t k = CALL("gr_get_string_size"); lg(sh(s)); lg(len); lg(font);
+    if (fixed_metrics) {
+        *w = 60;
+        *h = 12;
+        return;
+    }
     *w = ans_int(k, 3) == 0 ? 0 : ans_int(k + 1, 400);
     *h = ans_int(k + 2, 30);
 }
-int gr_get_font_height(int font) { uint64_t h = CALL("gr_get_font_height"); lg(font); return 1 + ans_int(h, 30); }
+int gr_get_font_height(int font) { uint64_t h = CALL("gr_get_font_height"); lg(font); return fixed_metrics ? 12 : 1 + ans_int(h, 30); }
 int gr_split_str(int *len, int *off, const char *s, int max_w, int max_lines, char ignore, int font)
 {
     uint64_t h = CALL("gr_split_str"); lg(sh(s)); lg(max_w); lg(max_lines); lg(ignore); lg(font);
@@ -993,6 +999,11 @@ int main(int argc, char **argv)
         a.i[5] = rndi(20) - 2;
         a.i[6] = rndi(8) != 0;
         a.i[7] = (int)(rnd() & 0xf);
+        if (f == RS_UI_CORE_POINT_IN_RECT && rndi(2)) {   // a point on the rectangle's edges
+            a.i[3] = rndi(900) - 20;   // y (the mode bits of the other functions)
+            a.i[0] = a.i[2] + (rndi(2) ? a.i[4] : 0) + rndi(3) - 1;
+            a.i[1] = a.i[3] + (rndi(2) ? a.i[5] : 0) + rndi(3) - 1;
+        }
         if (f == RS_UI_CORE_INTERFACE_FRAME || f == RS_UI_CORE_UI_TOOLTIP_HIDE_ON_MOUSE_ACTIVITY || f == RS_UI_CORE_UI_CHOICE_POPUP_FRAME
             || f == RS_UI_CORE_UI_CHOICE_POPUP_HANDLE_CLICK || f == RS_UI_CORE_UI_MESSAGE_BOX_FRAME || f == RS_UI_CORE_UI_MESSAGE_BOX_HANDLE_CLICK)
             a.i[0] = keys[rndi((int)(sizeof keys / sizeof keys[0]))];
@@ -1014,6 +1025,25 @@ int main(int argc, char **argv)
         if (f == RS_UI_CORE_INTERFACE_SET_SCREEN || f == RS_UI_CORE_INTERFACE_REFRESH_CUR_SCREEN || f == RS_UI_CORE_STATSCREEN_REFRESH_ANIM
             || f == RS_UI_CORE_STATSCREEN_SHOW_NEXT_MEMBER || f == RS_UI_CORE_STATSCREEN_SHOW_PREV_MEMBER)
             interface_cur_screen = rndi(23);
+        // The message box's hit tests and the point test: the mouse on a button's or the rectangle's edge, often.
+        fixed_metrics = false;
+        if ((f == RS_UI_CORE_UI_MESSAGE_BOX_FRAME || f == RS_UI_CORE_UI_MESSAGE_BOX_HIT_TEST || f == RS_UI_CORE_UI_MESSAGE_BOX_UPDATE_BUTTONS
+             || f == RS_UI_CORE_UI_MESSAGE_BOX_HANDLE_CLICK) && rndi(4)) {
+            fixed_metrics = true;
+            ui_message_box.button_count = 1 + rndi(3);
+            int b = rndi(ui_message_box.button_count);
+            int bx = (int)((float)(b + 1) / (ui_message_box.button_count + 1) * ui_message_box_size[resolution_index][0] + 0.5f) + ui_message_box.x;
+            int by = ui_message_box_text_pos[resolution_index][1] + ui_message_box_text_size[resolution_index][1] + ui_message_box.y - 12;
+            static const int dx[] = { -31, -30, -29, 0, 28, 29, 30 }, dy[] = { -1, 0, 5, 11, 12 };
+            game_mouse_x = bx + dx[rndi(7)];
+            game_mouse_y = by + dy[rndi(5)];
+            ui_message_box.hover_button = rndi(3) ? b : rndi(4) - 1;
+            if (rndi(2))
+                ui_message_box_mouse_mode = 1;
+            ui_message_box_flags |= 0x80000000u;
+        }
+        if (f == RS_UI_CORE_INTERFACE_FRAME && rndi(2))
+            cur_level_index = 4;
         if (f == RS_UI_CORE_STATSCREEN_CLONE_INSTANCE)
             a.i[0] = rndi(19) - 1;
         a.f = rndi(6) ? rndf(-0.5f, 2.0f) : (rndi(2) ? 0.0f : rndf(-50, 50));
