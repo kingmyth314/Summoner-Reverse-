@@ -227,3 +227,36 @@ Built with `--rust --define SHOPS_PLANT_STATE` or `--define SHOPS_PLANT_DRAW` (t
   same: only the screen state hash's S7 part sees it, from the first shop frame with the cursor off the list), and
   `buysell_sell_item` pays one gold more per sale (the state trace's gold and the drawn gold see it at the first sale).
 - `SHOPS_PLANT_DRAW` (a draw function): `buysell_draw_item_list` draws each price 2 pixels right (the draw hash only).
+
+## Checks and acceptance (Observed, 2026-12-17)
+
+- `cargo test --release`: 185 passed. Difftest 500,000 cases (10,000 per function): 0 differences (08:18); `--mutate
+  all` with the three replaced mutants: 50 of 50 caught.
+- Builds through the lock, all `unresolved 0; multiply defined 0`: x64 experimental `--rust` (07:16, 07:30),
+  `--rust-check` (07:42), `--define SETTLE_UNINIT` (07:53), the two planted-fault exes (08:05, 08:18), plain x64
+  (08:33), VC6 `--config fixed` (08:34). Strict sweep of the two units: 48 match, 0 lost (07:12).
+- **Acceptance (game agent, 07:35-08:32, `R8\game\results\shops-*.txt`)**, `--rust` and `--rust-check` against this
+  branch's settled build, with `ScreenTrace` + `ScreenTraceDraws`, `GrTrace` and the state trace:
+  | Scenario | `--rust` vs settled | `--rust-check` vs settled |
+  |---|---|---|
+  | writer-shop-npcclick-v2 (the player path: a click on the merchant), 2,220 frames | all identical | no `differs` line; identical except GrTrace frame 1 |
+  | writer-shop-more (harness opening), 2,600 | all identical | the same |
+  | inventory-shop (harness), 3,600 | all identical | the same |
+  | ui_screens-menus, 1,800 | all identical | the same |
+  | characters-levels (item paging across 6 level changes), 7,800 | all identical | no `differs` line; GrTrace differs in 7 loading frames, ScreenTrace draw hash in 3 of them |
+
+  The check exe's extra loading-screen frames are the load's wall-clock pacing (the game agent's note, Inferred),
+  not the module.
+- **Planted faults, on writer-shop-npcclick-v2 against `--rust`:** `SHOPS_PLANT_STATE` caught: the state trace
+  diverges at frame 1630 (the first sale's gold) and the draw hash at frame 1629 (the gold drawn). Its hover part is
+  not seen yet: the screen state hash has no screen-7 case until the lead applies the request. `SHOPS_PLANT_DRAW`
+  caught by the draw hash alone from frame 766 (983 of 2,221 frames; state trace identical).
+
+## For the lead
+
+- Apply the screen-7 case of `modern/screen_trace.cpp` (`R8\lead\requests.md`), then rerun plantS against `--rust` on
+  writer-shop-npcclick-v2: the S7 part should differ from the first shop frame (the hover row -2).
+- Run `node tools/rust-shops-difftest.mjs` and `--mutate all` (build lock).
+- Shared edits by this module: none outside its slot. The two units have the rename windows, the `extern` table
+  declarations (both under `RUST_SHOPS`) and the settle site (`RUST_SHOPS || SETTLE_UNINIT`).
+- `docs/tools.md` (not edited): the difftest and the `SHOPS_PLANT_*` defines.
