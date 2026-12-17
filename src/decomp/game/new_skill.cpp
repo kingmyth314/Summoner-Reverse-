@@ -46,6 +46,16 @@
 
 // ---- .rdata --------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024); names ours.
+#ifdef RUST_SKILL_SPELL
+// The Rust port, round 8 (skill_spell, src/rust/notes/skill_spell.md): external linkage for the const tables the Rust
+// reads by name (a namespace-scope const has internal linkage otherwise). Each function below sits in a window that
+// renames its definition to cpp_<name>; modern/rust_skill_spell.cpp defines the public names.
+extern const int skills_list_pos[3][2];
+extern const int skills_text_offset[3][2];
+extern const int skills_text_width[3];
+extern const int skills_row_height[3];
+extern const ui_button_def skills_button_defs[SKILLS_NUM_BUTTONS];
+#endif
 const int skills_list_pos[3][2]    = { { 27, 171 }, { 34, 214 }, { 43, 274 } };     // 0x580710 first row icon
 const int skills_text_offset[3][2] = { { 45, 8 }, { 56, 10 }, { 72, 4 } };         // 0x580728 name from icon
 const int skills_text_width[3]     = { 270, 338, 432 };                            // 0x580740 level right edge
@@ -147,6 +157,9 @@ int  skills_list[SKILLS_MAX_ROWS];                            // 0x5f4fcc active
 int  skills_icon_bms[SKILLS_NUM_ICONS][4];                    // 0x5f4fe8
 bool skills_popup_enabled[SKILLS_MAX_POPUP];                  // 0x5f5368
 
+#ifdef RUST_SKILL_SPELL
+#define skills_load_bitmaps cpp_skills_load_bitmaps
+#endif
 // 0x427240  Confidence: exact (VC6 byte match, match31; was likely; the icon buffer at function scope beside the button
 // buffer, both 128 bytes: frame 0x10c; element pointers b / d, D9003). Names with '#' get the resolution between the base and the state
 // letter: "Skillicon-CombatA#" -> "Skillicon-Combat640A.tga".
@@ -219,7 +232,13 @@ void skills_load_bitmaps()
     }
     skills_page = -1;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_load_bitmaps
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_init cpp_skills_init
+#endif
 // 0x427520  Confidence: exact (tail jump).
 void skills_init()
 {
@@ -233,7 +252,13 @@ void skills_init()
     else
         skills_set_page(skills_page);
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_init
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_count_in_group cpp_skills_count_in_group
+#endif
 // 0x427570  Confidence: exact (the summon branch's spell test is a for loop with the found test after it; the
 // two branches as if / else with the one `return count` at the end, D7700).
 // A party member counts the skills of its progression reached at its level, but the table walked is
@@ -282,7 +307,13 @@ int skills_count_in_group(int group)
     }
     return count;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_count_in_group
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_update_species_tab cpp_skills_update_species_tab
+#endif
 // 0x4276a0  Confidence: exact (byte table 0x427874 over the species 0..0xce into the jump table 0x427830;
 // the same mapping as spells_update_species_tab). The 16 flag clears are written out: cl 8966 keeps a
 // loop as a loop, the binary has 16 and / store pairs (D7700).
@@ -331,7 +362,13 @@ void skills_update_species_tab()
         skills_buttons[tab].flags |= 1;
     }
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_update_species_tab
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_count_page cpp_skills_count_page
+#endif
 // 0x427950  Confidence: exact (byte table 0x427b3c over i - 23; each case body written out, D7700).
 void skills_count_page()
 {
@@ -360,7 +397,13 @@ void skills_count_page()
     }
 #undef SKILLS_GROUP_TAB
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_count_page
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_set_page cpp_skills_set_page
+#endif
 // 0x427b50  Confidence: exact (byte table 0x427d80 over skill - 1 into the jump table 0x427d5c; the six
 // tab clears written out, D7700; the protection and speed attributes are never listed). With a summon out the Creation page holds only
 // Banish summon.
@@ -445,7 +488,13 @@ void skills_set_page(int page)
         }
     }
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_set_page
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_select_first_page cpp_skills_select_first_page
+#endif
 // 0x427db0  Confidence: exact.
 void skills_select_first_page()
 {
@@ -461,14 +510,26 @@ void skills_select_first_page()
     }
     skills_set_page(-1);
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_select_first_page
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_leave cpp_skills_leave
+#endif
 // 0x427df0  Confidence: exact (tail jump). Closes a popup left open.
 void skills_leave()
 {
     if (skills_mouse_mode >= 4 && skills_mouse_mode <= 5)
         ClearFrameFlag5bd77c();
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_leave
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_frame cpp_skills_frame
+#endif
 // 0x427e10  Confidence: exact (jump table 0x427eb4 over the mouse modes 0..5). The Creation page is rebuilt
 // every frame (the summon may come or go).
 int skills_frame(int key)
@@ -506,7 +567,13 @@ int skills_frame(int key)
     }
     return key;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_frame
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_update_member_buttons cpp_skills_update_member_buttons
+#endif
 // 0x427ed0  Confidence: exact.
 void skills_update_member_buttons()
 {
@@ -522,7 +589,13 @@ void skills_update_member_buttons()
         skills_buttons[21].flags &= ~4;
     }
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_update_member_buttons
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_handle_click cpp_skills_handle_click
+#endif
 // 0x427f30  Confidence: exact (VC6 byte match, match31; was likely) (as spells_handle_click; key switch: byte table 0x4281a8 over key - 1 into the
 // jump table 0x428194). The passive rows only show tooltips.
 int skills_handle_click(int key)
@@ -614,7 +687,13 @@ int skills_handle_click(int key)
     }
     return key;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_handle_click
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_row_hit_icon cpp_skills_row_hit_icon
+#endif
 // 0x4281e0  Confidence: exact (no bounds test, unlike spells_row_hit_icon).
 bool skills_row_hit_icon(int row)
 {
@@ -625,7 +704,13 @@ bool skills_row_hit_icon(int row)
 
     return point_in_rect(game_mouse_x, game_mouse_y, x, y, w, h);
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_row_hit_icon
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_row_hit_text cpp_skills_row_hit_text
+#endif
 // 0x428230  Confidence: exact. The whole name column up to the level's right edge.
 bool skills_row_hit_text(int row)
 {
@@ -636,7 +721,13 @@ bool skills_row_hit_text(int row)
 
     return point_in_rect(game_mouse_x, game_mouse_y, x, y, w, gr_get_font_height(-1));
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_row_hit_text
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_category_tooltip cpp_skills_category_tooltip
+#endif
 // 0x4282a0  Confidence: exact (byte table 0x428380 over button - 24 into the jump table 0x428364).
 void skills_category_tooltip(int button)
 {
@@ -655,7 +746,13 @@ void skills_category_tooltip(int button)
     ui_button_state *b = &skills_buttons[button];
     ui_tooltip_set(b->x, b->y, b->w, b->h, text);
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_category_tooltip
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_show_tooltip cpp_skills_show_tooltip
+#endif
 // 0x428390  Confidence: exact. An active row shows its +0x30 text when it has one, else the +0x2c
 // description; a passive row its description.
 void skills_show_tooltip(int row, bool icon)
@@ -687,7 +784,13 @@ void skills_show_tooltip(int row, bool icon)
                        localize_string_or_invalid(skill_table[skills_groups[row - skills_list_count]].description));
     }
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_show_tooltip
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_update_buttons cpp_skills_update_buttons
+#endif
 // 0x4284d0  Confidence: exact.
 void skills_update_buttons()
 {
@@ -705,7 +808,13 @@ void skills_update_buttons()
     }
     skills_mouse_mode = 0;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_update_buttons
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_button_action cpp_skills_button_action
+#endif
 // 0x428550  Confidence: exact (byte table 0x428680 over button - 18 into the jump table 0x428654).
 void skills_button_action(int button)
 {
@@ -750,31 +859,79 @@ void skills_button_action(int button)
         break;
     }
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_button_action
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_goto_spells cpp_skills_goto_spells
+#endif
 // 0x4286a0  Confidence: exact.
 void skills_goto_spells()
 {
     interface_set_screen(5, 0);
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_goto_spells
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_page0 cpp_skills_page0
+#endif
 // 0x4286b0  Confidence: exact.
 void skills_page0() { skills_set_page(0); }
+#ifdef RUST_SKILL_SPELL
+#undef skills_page0
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_page1 cpp_skills_page1
+#endif
 // 0x4286c0  Confidence: exact.
 void skills_page1() { skills_set_page(1); }
+#ifdef RUST_SKILL_SPELL
+#undef skills_page1
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_page2 cpp_skills_page2
+#endif
 // 0x4286d0  Confidence: exact.
 void skills_page2() { skills_set_page(2); }
+#ifdef RUST_SKILL_SPELL
+#undef skills_page2
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_page3 cpp_skills_page3
+#endif
 // 0x4286e0  Confidence: exact.
 void skills_page3() { skills_set_page(3); }
+#ifdef RUST_SKILL_SPELL
+#undef skills_page3
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_page4 cpp_skills_page4
+#endif
 // 0x4286f0  Confidence: exact.
 void skills_page4() { skills_set_page(4); }
+#ifdef RUST_SKILL_SPELL
+#undef skills_page4
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_page5 cpp_skills_page5
+#endif
 // 0x428700  Confidence: exact.
 void skills_page5() { skills_set_page(5); }
+#ifdef RUST_SKILL_SPELL
+#undef skills_page5
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_handle_mouse cpp_skills_handle_mouse
+#endif
 // 0x428710  Confidence: exact (skills_list[skills_hover_row] is read before the hit test, also when the row
 // is -1; the jump table 0x428938 over skill - 0x11 through the byte table 0x428950). Released on the row: aimed
 // attack and summon open their popups, identify opens the inventory in identify mode, pick lock waits for a
@@ -842,7 +999,13 @@ void skills_handle_mouse()
         skills_mouse_mode = 0;
     }
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_handle_mouse
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_build_summon_menu cpp_skills_build_summon_menu
+#endif
 // 0x428980  Confidence: exact (VC6 byte match) (the ring gates are skill_is_available's, inlined by hand or a macro; the
 // count test sits after character_can_use_summon). One entry per summon skill 0x24..0x33 the character may
 // use, greyed when not available now.
@@ -870,7 +1033,13 @@ void skills_build_summon_menu()
         }
     }
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_build_summon_menu
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_build_aimed_attack_menu cpp_skills_build_aimed_attack_menu
+#endif
 // 0x428a80  Confidence: exact. Eyes, arms, legs (skills 0x35..0x37).
 void skills_build_aimed_attack_menu()
 {
@@ -888,7 +1057,13 @@ void skills_build_aimed_attack_menu()
         skills_popup_count++;
     }
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_build_aimed_attack_menu
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_row_hit cpp_skills_row_hit
+#endif
 // 0x428b10  Confidence: exact.
 bool skills_row_hit(int row)
 {
@@ -896,14 +1071,26 @@ bool skills_row_hit(int row)
         return true;
     return skills_row_hit_text(row) ? true : false;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_row_hit
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_release_drag cpp_skills_release_drag
+#endif
 // 0x428b40  Confidence: exact.
 void skills_release_drag()
 {
     if (!mouse_is_down(0))
         skills_mouse_mode = 0;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_release_drag
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_summon_popup_frame cpp_skills_summon_popup_frame
+#endif
 // 0x428b60  Confidence: exact. -1 still open, -2 cancelled (the key is eaten).
 int skills_summon_popup_frame(int key)
 {
@@ -928,7 +1115,13 @@ int skills_summon_popup_frame(int key)
     }
     return key;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_summon_popup_frame
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_aimed_attack_popup_frame cpp_skills_aimed_attack_popup_frame
+#endif
 // 0x428bd0  Confidence: exact.
 int skills_aimed_attack_popup_frame(int key)
 {
@@ -948,7 +1141,13 @@ int skills_aimed_attack_popup_frame(int key)
     interface_set_screen(0, 0);
     return key;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_aimed_attack_popup_frame
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_draw cpp_skills_draw
+#endif
 // 0x428c30  Confidence: exact.
 void skills_draw()
 {
@@ -968,7 +1167,13 @@ void skills_draw()
         ui_choice_popup_draw();
     gr::set_clip(x, y, w, h);
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_draw
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_draw_list cpp_skills_draw_list
+#endif
 // 0x428cf0  Confidence: exact (VC6 byte match, match31; was likely) (as spells_draw_list; the level text buffer is 8 bytes in the frame). Level =
 // skill * 10, right-aligned at skills_text_width; the passive rows use icon state 3 and the disabled colour.
 void skills_draw_list()
@@ -1037,7 +1242,13 @@ void skills_draw_list()
         y += skills_row_height[resolution_index];
     }
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_draw_list
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_refresh_for_character cpp_skills_refresh_for_character
+#endif
 // 0x429050  Confidence: exact (tail jump). Entry 6 of the per-screen refresh table 0x58bdc8.
 void skills_refresh_for_character()
 {
@@ -1045,19 +1256,37 @@ void skills_refresh_for_character()
     skills_count_page();
     skills_select_first_page();
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_refresh_for_character
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_get_panel_width cpp_skills_get_panel_width
+#endif
 // 0x429060  Confidence: exact.
 int skills_get_panel_width()
 {
     return skills_buttons[0].w;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_get_panel_width
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skills_mouse_in_panel cpp_skills_mouse_in_panel
+#endif
 // 0x429070  Confidence: exact.
 bool skills_mouse_in_panel(int x, int y)
 {
     return point_in_rect(x, y, skills_buttons[0].x, skills_buttons[0].y, skills_buttons[0].w, skills_buttons[0].h);
 }
+#ifdef RUST_SKILL_SPELL
+#undef skills_mouse_in_panel
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skill_is_usable cpp_skill_is_usable
+#endif
 // 0x4290a0  Confidence: exact (VC6 byte match) (town filter: byte table 0x4291b4 over skill - 0xd into the jump table
 // 0x4291ac). Whether the skill can be triggered now: not passive, no second summon, Banish only for a summon
 // that is out (and in multiplayer only for one's own), in towns only the non-combat skills (and no summon),
@@ -1107,7 +1336,13 @@ bool skill_is_usable(int skill, Character *c)
         return false;
     return true;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skill_is_usable
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define skill_is_available cpp_skill_is_available
+#endif
 // 0x4291d0  Confidence: exact (VC6 byte match, match31; was likely) (the comparison results return through mov eax, 1 / xor eax, eax). Whether the
 // character has the skill ready: the summoning ring gates of the story (single player), no identify / pick
 // lock in multiplayer, enough AP, the cooldown (the summon skills share skill 0x1b's, the aimed attacks 0x11's),
@@ -1160,7 +1395,13 @@ bool skill_is_available(int skill, Character *c)
         return false;
     return c->equipment[5]->type->weapon_class == 8 ? true : false;
 }
+#ifdef RUST_SKILL_SPELL
+#undef skill_is_available
+#endif
 
+#ifdef RUST_SKILL_SPELL
+#define character_use_skill cpp_character_use_skill
+#endif
 // 0x429410  Confidence: exact (VC6 byte match, D23502: the pick-lock test as `skill + 0.05f >= (double)door->lock`;
 // match31: the hide / sneak test as if / else-if with a goto past the payment;
 // the appraise root needs no variable: 8966 itself stores the sqrt in the dead target slot (D15203); the
@@ -1304,3 +1545,6 @@ paid:
     }
     return true;
 }
+#ifdef RUST_SKILL_SPELL
+#undef character_use_skill
+#endif
