@@ -10,6 +10,10 @@
 // implicit constructor is a COMDAT of the script editor (0x4deeb0). Only the script editor uses these
 // gadgets.
 
+#ifdef RUST_UI_WIDGETS
+// The Rust port, round 7: the reference classes of the rename windows below (first: the final-class device).
+#include "engine/rust/ui_widgets_rust.h"
+#endif
 #include <string.h>
 #include "vsdk/ui/ui_gadgets.h"
 #include "vsdk/gr/gr.h"
@@ -18,12 +22,20 @@
 #include "vsdk/os/mouse.h"
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
+#ifdef RUST_UI_WIDGETS
+#define ui_checkbox ui_checkbox_uw_cpp
+#define process cpp_process
+#endif
 // 0x553ba0  vtable slot 5. Confidence: exact. state is recomputed each frame (the previous one decides
 // the release click). A hidden box only plays sound 3 on a click or its hotkey. The hotkey, or Enter
 // while it has the keyboard selection, toggles it and swallows the key; a release over it after a press
 // toggles it too. Event 0x13 (name ours: toggled) each time.
 int ui_checkbox::process(int key)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_checkbox
+#undef process
+#endif
     int prev_state = state;
     state = 0;
 
@@ -58,9 +70,17 @@ int ui_checkbox::process(int key)
     return key;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_checkbox ui_checkbox_uw_cpp
+#define dtor cpp_dtor
+#endif
 // 0x553cd0  vtable slot 0 (sum.symbols ui_checkbox__dtor). Confidence: exact (jmp ui_gadget::dtor).
 void ui_checkbox::dtor()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_checkbox
+#undef dtor
+#endif
     ui_gadget::dtor();
 }
 
@@ -71,6 +91,10 @@ ui_checkbox::ui_checkbox()
     label[0] = '\0';
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_checkbox ui_checkbox_uw_cpp
+#define create cpp_create
+#endif
 // 0x553d00  Confidence: exact (VC6 byte match, m-1020: the width in a local computed before the height; 8966
 // then keeps label / font in EDI / EBP and puts tw / th in their dead argument slots). The gadget is as wide as the box, the label offset and
 // the label, as high as the higher of the box and the label. The label is measured with
@@ -79,6 +103,10 @@ ui_checkbox::ui_checkbox()
 void ui_checkbox::create(ui_element *window, int x, int y, int box_w, int box_h, const char *label,
                          int label_x, int label_y, int font, bool checked, int id, bool owned)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_checkbox
+#undef create
+#endif
     int tw, th;
 
     gr_get_string_size(&tw, &th, label, font, -1);
@@ -101,9 +129,17 @@ void ui_checkbox::create(ui_element *window, int x, int y, int box_w, int box_h,
     colors = &ui_checkbox_colors.g0.c0;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_checkbox ui_checkbox_uw_cpp
+#define set_tooltip cpp_set_tooltip
+#endif
 // 0x553e00  Confidence: exact (as ui_inputbox::set_tooltip, the same code).
 void ui_checkbox::set_tooltip(const char *text, int x, int y, int delay)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_checkbox
+#undef set_tooltip
+#endif
     ui_tooltip *t = tooltips.next;
 
     if (t != &tooltips) {
@@ -129,21 +165,45 @@ void ui_checkbox::set_tooltip(const char *text, int x, int y, int delay)
     last->next = t;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_checkbox ui_checkbox_uw_cpp
+#define toggle cpp_toggle
+#endif
 // 0x553ec0  Confidence: exact.
 void ui_checkbox::toggle()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_checkbox
+#undef toggle
+#endif
     checked = !checked;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_checkbox ui_checkbox_uw_cpp
+#define set_checked cpp_set_checked
+#endif
 // 0x553ee0  Confidence: exact.
 void ui_checkbox::set_checked(bool checked)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_checkbox
+#undef set_checked
+#endif
     this->checked = checked;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_checkbox ui_checkbox_uw_cpp
+#define is_checked cpp_is_checked
+#endif
 // 0x553ef0  Confidence: exact.
 bool ui_checkbox::is_checked()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_checkbox
+#undef is_checked
+#endif
     return checked;
 }
 
@@ -154,11 +214,19 @@ static inline void cb_line(float x0, float y0, float x1, float y1)
     gr_line(x0, y0, x1, y1, gr_line_mode);
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_checkbox ui_checkbox_uw_cpp
+#define draw cpp_draw
+#endif
 // 0x553f00  vtable slot 7. Confidence: exact (D24800: the cross's lines through cb_line). The box is a bitmap when
 // one is set for the state, else a filled rectangle with a cross (two lines) when checked; the label
 // right of it, with a shadow one pixel down-right when the shadow colour is not transparent.
 void ui_checkbox::draw()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_checkbox
+#undef draw
+#endif
     int sx = get_screen_x(0);
     int sy = get_screen_y(0);
 
@@ -255,18 +323,34 @@ void ui_checkbox::draw()
     }
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_checkbox ui_checkbox_uw_cpp
+#define is_selectable cpp_is_selectable
+#endif
 // 0x5546e0  vtable slot 8. Confidence: exact.
 bool ui_checkbox::is_selectable()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_checkbox
+#undef is_selectable
+#endif
     return is_shown() && !is_disabled();
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_radio_button ui_radio_button_uw_cpp
+#define process cpp_process
+#endif
 // 0x554710  vtable slot 5. Confidence: exact. As ui_checkbox::process with sound 2, a pressed state only
 // while unchecked, and the group behaviour: checking one clears the parent's other children. The
 // hotkey / Enter path clears every child (set_checked writes byte +0x274 of whatever gadget it is, see
 // NOTES.md) and sends no event; the click path clears only radio buttons and sends 0x13.
 int ui_radio_button::process(int key)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_radio_button
+#undef process
+#endif
     int prev_state = state;
     ui_gadget *g;
     state = 0;
@@ -307,12 +391,20 @@ int ui_radio_button::process(int key)
     return key;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_radio_button ui_radio_button_uw_cpp
+#define create cpp_create
+#endif
 // 0x5548a0  Confidence: exact (m-1020c: the width in a local first, the height as an if / else of the two
 // values, font / label_x / label_y stored in ui_checkbox::create's order; D14701). In the parent's window, checked when it is the
 // parent's first child; the same measuring slip as ui_checkbox::create.
 void ui_radio_button::create(ui_gadget *parent, int x, int y, int box_w, int box_h, const char *label,
                              int label_x, int label_y, int font, int id, bool owned)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_radio_button
+#undef create
+#endif
     int tw, th;
 
     gr_get_string_size(&tw, &th, label, font, -1);

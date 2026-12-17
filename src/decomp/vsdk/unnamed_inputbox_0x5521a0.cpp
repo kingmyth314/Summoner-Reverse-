@@ -9,6 +9,10 @@
 // own (the colours are the UI manager's ui_inputbox_colors 0x2cbfc70); the character set string
 // 0x581ebc is in .rdata. Only the script editor uses input boxes (multiplayer chat has its own code).
 
+#ifdef RUST_UI_WIDGETS
+// The Rust port, round 7: the reference classes of the rename windows below (first: the final-class device).
+#include "engine/rust/ui_widgets_rust.h"
+#endif
 #include <string.h>
 #include <ctype.h>
 #include "vsdk/ui/ui_gadgets.h"
@@ -24,10 +28,18 @@
 static const char ui_inputbox_charset[] =
     " !\"#$%^'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define numpad_to_ascii cpp_numpad_to_ascii
+#endif
 // 0x5521a0  Confidence: exact. Keypad digits (scan codes 0x47..0x52) as the digit keys; Num Lock
 // state is not looked at.
 int ui_inputbox::numpad_to_ascii(int key)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef numpad_to_ascii
+#endif
     switch (key) {
     case 0x52: return key_to_ascii(0x0b);   // keypad 0 -> 0
     case 0x4f: return key_to_ascii(0x02);   // 1
@@ -43,9 +55,17 @@ int ui_inputbox::numpad_to_ascii(int key)
     }
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define is_char_allowed cpp_is_char_allowed
+#endif
 // 0x552280  Confidence: exact.
 bool ui_inputbox::is_char_allowed(char c)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef is_char_allowed
+#endif
     if (strlen(invalid_chars) != 0 && strchr(invalid_chars, c))
         return false;
     if (strlen(valid_chars) != 0 && !strchr(valid_chars, c))
@@ -55,12 +75,20 @@ bool ui_inputbox::is_char_allowed(char c)
     return true;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define process cpp_process
+#endif
 // 0x552310  Confidence: exact (D27100: the backspace test and the typed-character path written with the
 // success paths as the then-blocks, so the failure exits are laid out after them). A click on a hidden box only plays sound
 // 4; a click on a shown one focuses it; only the focused box takes keys. Backspace, Left and Delete all
 // remove the last character; Esc (unless UI_INPUTBOX_NO_ESCAPE) and Home clear the text.
 int ui_inputbox::process(int key)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef process
+#endif
     char buf[0x100];
     int tw, th, c;
 
@@ -127,9 +155,17 @@ int ui_inputbox::process(int key)
     return key;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define dtor cpp_dtor
+#endif
 // 0x5526a0  vtable slot 0 (sum.symbols ui_inputbox__vfunc0). Confidence: exact (jmp).
 void ui_inputbox::dtor()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef dtor
+#endif
     ui_gadget::dtor();
 }
 
@@ -145,9 +181,17 @@ ui_inputbox::ui_inputbox()
     bm_disabled = -1;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define create cpp_create
+#endif
 // 0x552700  Confidence: exact (the store order of the defaults).
 void ui_inputbox::create(ui_element *window, int x, int y, int w, int h, int id, int flags, bool owned)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef create
+#endif
     init(window, UI_TYPE_INPUTBOX, x, y, w, h, id, owned);
     this->flags = flags;
     cursor_h = h - 2;
@@ -165,10 +209,18 @@ void ui_inputbox::create(ui_element *window, int x, int y, int w, int h, int id,
     colors = &ui_inputbox_colors.g0.c0;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define set_tooltip cpp_set_tooltip
+#endif
 // 0x5527b0  Confidence: exact (the unlink is written with locals: the NULL stores come before the
 // neighbours' updates). Replaces the first tooltip, as ui_button::set_tooltip.
 void ui_inputbox::set_tooltip(const char *text, int x, int y, int delay)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef set_tooltip
+#endif
     ui_tooltip *t = tooltips.next;
 
     if (t != &tooltips) {
@@ -203,6 +255,10 @@ void ui_inputbox::set_tooltip(const char *text, int x, int y, int delay)
             memset(&allowed[(unsigned char)lo], 1, hi - lo + 1);        \
     }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define set_valid_chars cpp_set_valid_chars
+#endif
 // 0x552870  Confidence: likely (the case order of the five switches; the range code may have been a
 // macro, as here; D27101: one function-scope lo / hi, the binary's 0x8c frame; the binary does not
 // cross-jump the three range blocks, 8966 does). A state machine over the set string: 0 start, 1 / 3 / 5 a digit / capital / small
@@ -212,6 +268,10 @@ void ui_inputbox::set_tooltip(const char *text, int x, int y, int delay)
 // malformed set ("a-", "a-5", "x-5").
 int ui_inputbox::set_valid_chars(const char *chars)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef set_valid_chars
+#endif
     char allowed[128];
     int state = 0;
     unsigned int len, i, j;
@@ -348,9 +408,17 @@ int ui_inputbox::set_valid_chars(const char *chars)
     return 1;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define set_invalid_chars cpp_set_invalid_chars
+#endif
 // 0x552c50  Confidence: likely. set_valid_chars into the invalid set (the same code).
 int ui_inputbox::set_invalid_chars(const char *chars)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef set_invalid_chars
+#endif
     char allowed[128];
     int state = 0;
     unsigned int len, i, j;
@@ -487,9 +555,17 @@ int ui_inputbox::set_invalid_chars(const char *chars)
     return 1;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define set_text cpp_set_text
+#endif
 // 0x553030  Confidence: exact.
 int ui_inputbox::set_text(const char *text)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef set_text
+#endif
     if (text == NULL) {
         this->text[0] = '\0';
         return 1;
@@ -500,18 +576,34 @@ int ui_inputbox::set_text(const char *text)
     return 1;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define get_text cpp_get_text
+#endif
 // 0x5530a0  Confidence: exact.
 char *ui_inputbox::get_text()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef get_text
+#endif
     return text;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define draw cpp_draw
+#endif
 // 0x5530b0  Confidence: exact (D14104: the tail is measured as &buf[len - n]; 8966 strength-reduces it to the binary's pointer). Not drawn when disabled.
 // Text that does not fit is drawn from the longest tail that does. The widths are measured with the
 // default font (-1) although the text is drawn with the box's font (process measures with the box's
 // font). With a negative width left the tail pointer starts past the terminator (n stays 1).
 void ui_inputbox::draw()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef draw
+#endif
     char buf[0x100];
     int sx = get_screen_x(0);
     int sy = get_screen_y(0);
@@ -521,6 +613,12 @@ void ui_inputbox::draw()
     Color *c;
     int bm;
     char *s;
+#if defined(RUST_UI_WIDGETS) || defined(SETTLE_UNINIT)
+    // The Rust port, round 7 (ui_widgets.md): a settled never-written read. With less than no room left
+    // (avail < 0) the tail pointer starts one past the terminator and reads buf's unwritten bytes; the Rust
+    // builds and the settled reference build read zeros there.
+    memset(buf, 0, sizeof(buf));
+#endif
 
     if (is_disabled())
         return;
@@ -612,8 +710,16 @@ void ui_inputbox::draw()
     }
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_inputbox ui_inputbox_uw_cpp
+#define is_selectable cpp_is_selectable
+#endif
 // 0x5534c0  vtable slot 8. Confidence: exact.
 bool ui_inputbox::is_selectable()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_inputbox
+#undef is_selectable
+#endif
     return is_shown() && !is_disabled();
 }
