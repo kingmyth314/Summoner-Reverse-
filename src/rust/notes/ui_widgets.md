@@ -28,7 +28,8 @@ makes, also on `this`, goes through a one-line shim.
 - Pre-port check done 19:51 (the four open functions read; the scope ledger checked); the design arrived 19:57.
 - Windows in the six units, header, Rust: 20:00-20:10 (`cargo build` clean 20:09); the strict sweep of the six
   units 0 lost at 20:12.
-- First link build of the Rust: queued 20:14 (see "Check results").
+- First link build of the Rust: 20:25 (`--rust`, unresolved 0); difftest 0 differences 21:00; mutants 21:05-21:27;
+  the final builds 21:19-21:30. End 21:33 (about 1 h 50 min, a good part of it waiting for the build lock).
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -207,8 +208,10 @@ difftest (class b). Class (c): none, once the difftest's mutants are all caught 
 
 All Observed on 2026-12-16 in this worktree (ui_gadget's units still C++ here).
 
-- **Builds:** `--rust` and `--rust-check` (x64 experimental): `unresolved 0; multiply defined 0` (20:25 and 20:43,
-  before the planted-fault switch; the final builds are listed below). `cargo test --release`: 171 passed.
+- **Builds** (final, at commit 8083dfa's sources, 21:19-21:30), each `unresolved 0; multiply defined 0`: x64
+  experimental `--rust`, `--rust-check`, `--define SETTLE_UNINIT`, plain x64, and VC6 `--config fixed`. (The settled
+  and the plain x64 builds write the same output folder, so only the plain exe is left in it.) `cargo test
+  --release`: 171 passed.
 - **Strict sweep of the six units** (`VC6_STRICT=1 vc6-sweep --only ...`): 85 match, 4 differ (the four open
   functions, which were not in `vc6-matches.txt` before), **0 lost**.
 - **Difftest** (`tools/rust-ui_widgets-difftest.mjs`): 150,000 cases (2,000 per function), **0 differences** (21:00).
