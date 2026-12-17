@@ -24,7 +24,8 @@ block in `game/new_hud.cpp`, `tools/rust-hud-difftest.mjs` with `src/rust/pathfi
 | Strict sweep of new_hud: 57 match, 3 differ, 0 lost | 07:43 |
 | `--rust-check` linked (unresolved 0; multiply defined 0) | 07:55 |
 | `--mutate all`: 60 of 61 caught; the 61st (`hud_confirm_level_exit`, level 50 against 51) needed the table edge more often in the test world: caught after (58 differences in 10,000 calls) | 07:57 / 08:06 |
-| (later rows: see "Results") | |
+| Plant builds, VC6 `--config fixed`, `--mutate all` 61 of 61 | 08:17-08:34 |
+| End (report) | 08:37 |
 
 Code lines (non-blank, not a `//` comment or preprocessor line): the unit 1,843 (data tables and the comments' code
 included), the Rust 2,258.
@@ -237,12 +238,14 @@ build/link-exp-clang-x64-<d>` (the glue sets `rs_hud_plant`; the Rust reads it):
 - Difftest `node tools/rust-hud-difftest.mjs`: 610,000 cases (10,000 per function), **0 differences**. Two crashes on
   the way were the test's own world (a NULL `mp_local_player` in mouse mode 6 / `hud_confirm_quit`, which the C++
   dereferences without a test; multiplayer only): the test now keeps the pointer set there.
-- `--mutate all`: see the last line of this section (61 mutants, one per function).
+- `--mutate all` (08:33, after the last change to the test world and the mutant table): **61 of 61 caught**, exit 0; the
+  weakest: `hud_hot_buttons_handle_click` 1, `hud_button_action` 4, `hud_handle_keys` 8 differences in 1,000 calls; most
+  100 to 1,000.
 - Strict sweep `VC6_STRICT=1 node tools/vc6-sweep.mjs --only new_hud --check src/decomp/vc6-matches.txt`: 57 match,
   3 differ, 0 lost.
 - Builds (x64 experimental clang): `--rust`, `--rust-check`, plain, `--rust --define HUD_PLANT_STATE`
   (build/link-exp-clang-x64-hudps), `--rust --define HUD_PLANT_DRAW` (build/link-exp-clang-x64-hudpd): unresolved 0;
-  multiply defined 0. VC6 `--config fixed`: see below. No `SETTLE_UNINIT` build: no settle site was added.
+  multiply defined 0; a `.addr` beside each exe. VC6 `--config fixed`: unresolved 0; multiply defined 0 (08:34). No `SETTLE_UNINIT` build: no settle site was added.
 - Scenario `tools/repro/hud-hotbutton.txt`: ran twice on plain identically (game agent, 07:20); reaches
   `hud_use_hot_button`, `hud_hot_buttons_handle_click`, `hud_hot_buttons_drag`, `hud_drag_icon_begin`.
 - Acceptance runs and dual calls: requested (`R8\game\requests.md`, `R8\dual\requests.md`); the HUD's acceptance
