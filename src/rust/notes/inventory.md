@@ -19,7 +19,11 @@ sites in the two units, `tools/rust-inventory-difftest.mjs` with `src/rust/pathf
 | Rust, glue and header written; cargo check and the glue's syntax check (both modes) clean; committed | 07:15 |
 | First `--rust` link (unresolved 0, multiply defined 0, `.addr` written) | 07:15-07:22 |
 | Difftest first run: the only differences were the light record's tint (a never-written read, settled) | 07:31 |
-| (the rest: see "Checks" below) | |
+| Difftest 465,000 cases, 0 differences (after test-world fixes); mutants 88, then 93 of 93 | 07:58 / 08:12 |
+| Acceptance 1 (five scenarios) passed; planted faults caught | 08:31 / 08:45 |
+| plain x64 and VC6 `--config fixed` linked; final `--rust` relink; notes; end | 08:40-08:50 |
+
+About 2 h, of which roughly 50 minutes went to waiting for the build lock (waits of 4 to 8 minutes per build).
 
 Code lines of the two units (non-blank, not a `//` comment or preprocessor line, data tables included, before the
 windows): 1,507 + 343 (Inferred from a line count of the source; not an exact tool count).
@@ -210,6 +214,8 @@ build/inv-plant-draw`).
 | `--rust-check` link | unresolved 0, multiply defined 0 (08:02) |
 | settled reference (`--define SETTLE_UNINIT`, with this module's settle sites) | unresolved 0, multiply defined 0 (08:14) |
 | planted-fault exes (`INVENTORY_PLANT_STATE`, `INVENTORY_PLANT_DRAW`) | each unresolved 0, multiply defined 0 (08:32, 08:36) |
+| plain x64 experimental; VC6 `--config fixed` | each unresolved 0, multiply defined 0 (08:40, 08:41) |
+| final `--rust` relink on the last sources | unresolved 0, multiply defined 0 (08:42) |
 | Difftest `node tools/rust-inventory-difftest.mjs` | 465,000 cases (3,719 to 5,000 per function), **0 differences** |
 | `--mutate all` | **93 of 93 caught** (46,500 cases each). First pass 88: five mutants were too weak for the test's world (the thumb-press paths of the two handle_click, the `<= 0` clamp of the two page_up, and draw_item_preview's view slot, invisible because the stand-ins did not log the clip origin); replaced by mutants on always-run lines, and the 3D stand-ins now log `gr_screen.offset_x / y`; all five caught (40 to 466 differences in 500 calls) |
 
@@ -224,9 +230,10 @@ build/inv-plant-draw`).
   item_info_popup_scroll_up / _down / drag_scrollbar). Every trace identical except GrTrace's frame 1 (the save's
   load: the check exe loads slower and draws a different number of loading-screen frames; the game agent sees the same
   for every check exe).
-- Planted faults: requested 08:40 (results below when they arrive).
-- The `--rust` exe of these runs was linked at 07:53, from the Rust before the change that made the two
-  resolution-indexed reads raw (no behavioural change for indexes 0-2); the `--rust-check` and fault exes include it.
+- Planted faults (game agent 08:39-08:45, each against this module's settled build): `INVENTORY_PLANT_STATE` on `writer-inv-more`: **caught at frame 120** (the first frame of the screen) by the draw hash (1,749 of 3,001 frames differ) and GrTrace (kind bitmap: the scroll bar tiles); the state hash unchanged, as expected without the screen-1 extension; the state trace identical (the module's state is not in it). `INVENTORY_PLANT_DRAW` on `writer-inv-basic`: **caught at frame 180** by the draw hash (1,629 of 2,101 frames) and GrTrace; the state hash and the state trace identical in every frame, as a draw-only fault should be.
+- The `--rust` exe of these runs was linked at 07:53, possibly from the Rust before the change that made the two
+  resolution-indexed reads raw (no behavioural change for indexes 0-2); the `--rust-check` and fault exes include it,
+  and the final relink (08:42) does.
 
 ## What the lead must run
 
