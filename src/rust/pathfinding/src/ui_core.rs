@@ -769,8 +769,10 @@ pub unsafe extern "C" fn rs_ui_core_interface_init_global() {
     interface_cur_screen = 0;
     ui_scale_640 = (w(screen_w) * w(0.0015625f32)) as f32;
     // fixed build: InterfaceScale (the fov measured on the real screen's shape).
+    // The arguments left to right, as clang evaluates them: the width first.
+    let sw = ui_core_cb_gr_screen_width();
     let h = cvtt(ui_core_cb_ws_real_screen_height() as f64 * 0.875 + 0.5);
-    ui_core_cb_gr_set_clip(0, 0, ui_core_cb_gr_screen_width(), h);
+    ui_core_cb_gr_set_clip(0, 0, sw, h);
     let fov = ui_core_cb_camera_fov();
     ui_core_cb_gr_setup_3d_camera(fov);
     let mut h_fov: f32 = 0.0;

@@ -230,6 +230,7 @@ static unsigned bits_of(gr::Mode m)
 static int dry;   // > 0 while a compared call's Rust side runs
 
 extern "C" {
+extern const size_t ui_core_sizeof_character_instance;   // extern: a const at namespace scope is internal otherwise
 const size_t ui_core_sizeof_character_instance = sizeof(character_instance);
 
 // interface_set_view_clip's forms: written before ui_shift.h is included, so these are the raw clip and the 3D view's

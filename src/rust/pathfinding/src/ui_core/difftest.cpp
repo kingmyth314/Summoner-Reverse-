@@ -182,6 +182,7 @@ alignas(16) static unsigned char mpp_mem[sizeof(mp_player)];
 alignas(16) static unsigned char cutscene_mem[64];
 static Character *chars[NCHAR];
 static Player *players[NPLAYER];
+static int party_count;   // players[0..party_count) are in the party circle
 static int multi_textures[6];
 alignas(16) static unsigned char icam_mem[0x3628];
 static matrix out_orient;
@@ -466,7 +467,8 @@ V0(skills_refresh_for_character)
 Player *player_from_handle(int h)
 {
     uint64_t k = CALL("player_from_handle"); lg(h);
-    return h >= 100 && h < 100 + NPLAYER && ans_bool(k, 90) ? players[h - 100] : NULL;
+    // a party member only (the game's player_from_handle finds records of the party list)
+    return h >= 100 && h < 100 + party_count && ans_bool(k, 90) ? players[h - 100] : NULL;
 }
 Character *living_from_handle(int h)
 {
@@ -689,6 +691,7 @@ static void random_world()
     prev->live_next = &living_list;
     // the party: players 0..n-1 in a circle through party_list; player i is character i
     int np = 1 + rndi(NPLAYER);
+    party_count = np;
     Player *pp = &party_list;
     for (int i = 0; i < np; i++) {
         Player *p = players[i];
@@ -898,7 +901,7 @@ static long long run(int f, bool rust, const args_t &a)
     R(RS_UI_CORE_INTERFACE_MOUSE_OVER_PANEL, interface_mouse_over_panel)
     V(RS_UI_CORE_INTERFACE_REFRESH_CUR_SCREEN, interface_refresh_cur_screen)
     V(RS_UI_CORE_STATSCREEN_SET_REDUCED_TEXTURES, statscreen_set_reduced_textures, a.i[0])
-    V(RS_UI_CORE_STATSCREEN_REFRESH_ANIM, statscreen_refresh_anim, a.i[1] ? chars[a.i[2] % NCHAR] : NULL)
+    V(RS_UI_CORE_STATSCREEN_REFRESH_ANIM, statscreen_refresh_anim, a.i[1] ? chars[(unsigned)a.i[2] % NCHAR] : NULL)
     V(RS_UI_CORE_STATSCREEN_CLONE_INSTANCE, statscreen_clone_instance, a.i[0])
     V(RS_UI_CORE_STATSCREEN_RESTORE_INSTANCE, statscreen_restore_instance)
     P(RS_UI_CORE_PARTY_FIND_NEXT_MEMBER, party_find_next_member, a.i[1] != 0)
