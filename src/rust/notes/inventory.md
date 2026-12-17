@@ -65,7 +65,7 @@ the popup). The static initialisers (0x414d30-0x414db0, 0x418580 / 0x418590; `in
   `#if defined(RUST_INVENTORY) || defined(SETTLE_UNINIT)`. Found by the difftest (Observed: 527 differences in 9,300
   cases before, all in the logged tint, values 0x7ff6, 0x5a, 0x400000 against 0). `inventory_render_character` is not
   a site: `character_instance::render` writes the tint before it reads it (vsdk/unnamed_ca_render_0x520420.cpp).
-  `_unk0c` is read by nothing (Observed by grep).
+  `_unk0c` has no reader of the light record in src/decomp or src/rust (Observed by grep of `_unk0c` in both trees, 2026-12-17: the other hits are other structures, e.g. a vfx instance's; the Rust ca_mesh reads the record at +0x08, +0x10, +0x1c, +0x20 only).
 - No other uninitialised read: every out-parameter local is written by its callee first (`item_paging_find_player_slot`
   writes both slots on every path, `character_equip_item` sets both outputs to NULL first, `mouse_get_delta` writes
   all three; read 2026-12-17).
@@ -219,6 +219,8 @@ build/inv-plant-draw`).
 | Difftest `node tools/rust-inventory-difftest.mjs` | 465,000 cases (3,719 to 5,000 per function), **0 differences** |
 | `--mutate all` | **93 of 93 caught** (46,500 cases each). First pass 88: five mutants were too weak for the test's world (the thumb-press paths of the two handle_click, the `<= 0` clamp of the two page_up, and draw_item_preview's view slot, invisible because the stand-ins did not log the clip origin); replaced by mutants on always-run lines, and the 3D stand-ins now log `gr_screen.offset_x / y`; all five caught (40 to 466 differences in 500 calls) |
 
+**Class (a) from the Rust side (Observed):** the union of the `--rust` exe's Rust call counters over the five acceptance runs is non-zero for exactly the 82 class (a) functions and zero for the 11 class (b) ones.
+
 **Acceptance runs (game agent, 2026-12-17 08:20-08:31, `R8\game\results\inventory-*.txt`):** `writer-inv-basic`,
 `writer-inv-more`, `inventory-more`, `ui_screens-menus`, `inventory-shop` (harness: class (a) only), with
 `ScreenTrace` + `ScreenTraceDraws`, `GrTrace` and the state trace:
@@ -240,6 +242,13 @@ build/inv-plant-draw`).
 - `node tools/rust-inventory-difftest.mjs` and `--mutate all` (build lock).
 - The five scenarios above, plain / settled against `--rust` and `--rust-check` (ScreenTrace + draws, GrTrace,
   state trace), with the screen-trace extension applied (`R8\inventory\screen_trace-request.patch.txt`).
-- At the merge: apply the screen-trace extension (screen 1 and the popup); then a planted state fault (build with
+- At the merge: apply the screen-trace extension (screen 1 and the popup; `R8\inventory\stpatch.mjs` applies the hash part and was syntax-checked on a copy); then a planted state fault (build with
   `--define INVENTORY_PLANT_STATE`) should also change the state hash (`S1 ... sb`).
 - `tools/repro/inventory-more.txt` is new (ran twice on plain, identical; game agent 07:51).
+
+## Open risks
+
+- The state-hash extension is not applied or shown yet (the state fault was caught by the draw hash and GrTrace only).
+- The two settle sites change the settled reference at the merge (no traced difference on the five scenarios).
+- Never compared in the game (difftest only): inventory_leave, inventory_can_identify, the popup's scroll_up / scroll_down / drag_scrollbar.
+- The shop (new_buysell, round 8 shops lane) calls the popup's public names: a shops check-mode comparison that reaches item_info_popup_frame runs this module's nested check inside it (independent depth guards); watch the first shops + inventory `--rust-check` run with the popup open over the shop.
