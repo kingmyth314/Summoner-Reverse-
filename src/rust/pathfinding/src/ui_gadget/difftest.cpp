@@ -517,6 +517,11 @@ static uint64_t run(int f, World &w, Args &A, bool rust)
     case UG_CLEAR_FOCUS:
         if (A.k & 1)
             ui_current_gadget = g;
+        if (A.k % 5 == 0) {
+            // ui_window::process's `ui_current_gadget->clear_focus()` with no focus: this is NULL (D-R7-UG1)
+            ui_current_gadget = NULL;
+            g = NULL;
+        }
         rust ? rs_ui_gadget_clear_focus(g) : g->clear_focus();
         return 0;
     case UG_IS_SELECTED: return rust ? rs_ui_gadget_is_selected(g) : g->is_selected();

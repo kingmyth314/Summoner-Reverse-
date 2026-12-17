@@ -1,0 +1,38 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b), round 7 module ui_gadget (src/rust/notes/ui_gadget.md),
+# 2026-12-16, WRITTEN WITHOUT A RUN. The debug load screen (state 8, game/unnamed_states_0x431870.cpp), the one screen
+# built on the vsdk widgets that the survey reached (writer-states-loadgame.txt enters it the same way), with the mouse:
+# the cursor over Cancel (ui_button::draw's highlighted branch), a click on empty window space (ui_window::process ->
+# ui_gadget::clear_focus of the focused level list), a press on the title static (ui_static::process, event 0x12),
+# Right and Left (the window has UI_WINDOW_ALLOW_WRAP: keys the lists leave go to handle_arrow_key), then a click on
+# Cancel (ui_button::process states 2 -> 6, fire_click, the callback: back to state 1, the main menu). The screen trace
+# with its draw list is on (compare with tools/screen-trace-diff.mjs). Kind: harness entry (calli), then the player's
+# mouse and keys; an equivalence test, not a claim about the game. Positions: capture pixels of the 2560x1440 test
+# window by ui_screens-menus.txt's mapping (cx = (1.875 x + 320) / 2, cy = 1.875 y / 2; Inferred for this window:
+# Cancel 350..400 x 420..445, title 220..520 x 390..420, empty space at 100, 600). 1,200 frames = 20 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1200
+atframe 300
+info
+calli 401020 8
+atframe 420
+info
+move 512 405
+atframe 450
+capture ui_gadget-hover
+atframe 480
+click 254 562
+atframe 540
+click 507 380
+atframe 600
+key Right
+atframe 640
+key Left
+atframe 700
+capture ui_gadget-before-cancel
+atframe 720
+click 512 405
+atframe 900
+info
+atframe 1200
+info
