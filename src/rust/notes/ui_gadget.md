@@ -157,7 +157,9 @@ members run that lane's own check (independent depth guard); only `ui_element::i
 |---|---|
 | `cargo test --release` | 169 passed (no test of its own: the module's code is behind `cfg(not(test))`; layouts are compile-time asserts in both builds) |
 | `--rust` link (`--config experimental --compiler clang --arch x64 --rust`) | 259 units, unresolved 0, multiply defined 0, `.addr` written (20:15) |
-| `--rust-check`, plain x64, `--config fixed` (VC6) | see "Builds" below |
+| `--rust-check` (before D-R7-UG1), plain x64 (with it), `--config fixed` (VC6, with it) | each unresolved 0, multiply defined 0 (20:29-21:00) |
+| `--rust` and `--rust-check` relinked on the final sources | see the final report (FINAL_RUST) |
+| Difftest after D-R7-UG1 (clear_focus with NULL `this` in one case of five) | 198,000 cases, 0 differences; the clear_focus mutant caught |
 | Strict sweep of the four units, windows in | 83 match, 0 lost |
 | `node tools/rust-ui_gadget-difftest.mjs` | 198,000 cases (3,000 per function), **0 differences** |
 | `--mutate all` | **66 of 66 caught** (first run 64: `set_hotspot`'s `size < 1` -> `< 0` is equivalent, `progress_update`'s `0x9b` -> `0x9a` almost never differs in the test's ranges; both replaced by mutants that change a stored value) |
