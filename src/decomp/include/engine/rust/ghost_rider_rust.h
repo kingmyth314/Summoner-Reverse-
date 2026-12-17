@@ -64,6 +64,7 @@ static_assert(sizeof(boss_attack) == 0x20 && sizeof(boss_threat) == 0x18 && size
 #pragma clang diagnostic pop
 #endif
 
+#ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider defines none of these (src/rust/notes/retire.md)
 // The eight ai_state members' C++ bodies (game/unnamed_ghost_rider_0x4b9e70.cpp under RUST_GHOST_RIDER).
 struct ai_state_gr_cpp : ai_state {
     void cpp_ghost_rider_boss_load();
@@ -108,6 +109,7 @@ void cpp_ghost_resolve_hit(Character *c);
 void cpp_ghost_revive_minions();
 void cpp_ghost_set_solo(Character *rider);
 void cpp_ghost_minions_deactivate();
+#endif // RUST_GHOST_RIDER_RETIRED
 
 // The Rust exports (src/rust/pathfinding/src/ghost_rider.rs). The members take the ai_state as `self_`.
 extern "C" {

@@ -221,9 +221,17 @@ void rust_ghost_rider_frame() {}
 
 void rust_ghost_rider_level_loaded() {}
 
+#if defined(RUST_GHOST_RIDER_RETIRED)
+// Round 7 (2026-12-16; src/rust/notes/retire.md): link-build --retire ghost_rider links the 39 public names straight
+// to their Rust exports (lld's /alternatename, one per name, from the RETIRE table of tools/link-build.mjs), so no C++
+// forwarder is compiled; the unit's C++ bodies are compiled out, and there is no check build. What stays here: the
+// shims above (the Rust's calls into the C++ game) and the counters' report.
+#else
 static ai_state_gr_cpp *cpp_ai(ai_state *s) { return RG_CPP_REF(ai_state_gr_cpp, s); }
+#endif
 
-#ifndef RUST_GHOST_RIDER_CHECK
+#if defined(RUST_GHOST_RIDER_RETIRED)
+#elif !defined(RUST_GHOST_RIDER_CHECK)
 
 // ---- --rust: every name forwards to the Rust --------------------------------------------------------------------------
 
