@@ -36,6 +36,13 @@
 // Format 2 (2026-12-16): the header "# screentrace 2"; the W lines carry "rgba", the shift "sh" and "f" floats; the
 // kinds float, rect, line and clip are new; screens 9 and 22. tools/screen-trace-diff.mjs refuses to compare two
 // different formats.
+//
+// Format 3 (2026-12-17, round 8: the porters' requests, applied by the lead's trace helper): screens 1 (inventory, and
+// the item info popup "IP" / "B101" whenever it is shown, also over the shop), 2 (status, "S2" / "R2"), 4 (pickup),
+// 5 and 6 (spells, skills), 7 (shop), 13 (conversation: "S13", "X13 <box>", "E13 <topic>"); and in every frame the
+// VSDK window list ("WN <i>"), the HUD ("H0", "P0 <slot>", "B0 <i>") and the interface core ("U0", "C0 head",
+// "C0 <k>"). Strings are hashed by content, pointers by validity or handle, timers by validity, floats by bits,
+// bitmaps by file name.
 #ifdef FIXED_BUILD
 
 #include <windows.h>
@@ -48,6 +55,14 @@
 #include "vsdk/ui/ui.h"
 #include "summoner/summoner.h"
 #include "summoner/interface/interface.h"
+#include "summoner/interface/unnamed_item_info_popup_0x418580.h"
+#include "summoner/interface/new_pickup.h"
+#include "vsdk/ui/window.h"
+#include "engine/objects/objects.h"
+#include "engine/objects/items.h"
+#include "engine/objects/living_entity.h"
+#include "levelscripts/level_scripts.h"
+#include "levelscripts/conversation.h"
 
 // The interface manager's message box object (game/unnamed_interface_0x411270.cpp, D8603; its struct is the unit's
 // own). In the 64-bit (MinGW) build a variable's name carries no type; the 32-bit clang build uses MSVC names, which
@@ -74,6 +89,93 @@ extern int help_page;
 extern int help_paused_game;
 extern int help_bkgrnd_bm;
 extern int game_mouse_z;                // game/unnamed_dialogue_table_0x4feb50.cpp (no header declares it)
+
+// ---- Round 8 (2026-12-17): the in-game screens' .bss, as the round's porters requested (src/rust/notes/<module>.md).
+// A unit's own record types are mirrored here under the unit's own struct name (as ui_message_box_state above), so
+// the declarations link in the 64-bit build (names without types) and in the 32-bit clang build (MSVC names with
+// types) alike; no asm labels.
+// Screen 1, the inventory (game/new_inventory.cpp); the item info popup is declared by its header.
+extern int inventory_mouse_mode, inventory_pressed_button, inventory_selected_row, inventory_scroll_pos,
+    inventory_row_count, inventory_scrollbar_x, inventory_scrollbar_y, inventory_scrollbar_w, inventory_scrollbar_h,
+    inventory_item_action_count, inventory_item_actions[5], inventory_paused_game;
+extern bool inventory_open_mode, inventory_scrollbar_visible, inventory_selection_is_list_row,
+    inventory_item_action_enabled[5];
+extern ui_button_state inventory_buttons[45];
+// Screen 2, the status screen (game/new_status.cpp; its 0x14-byte row).
+struct status_skill_entry {
+    bool is_chain;
+    int skill, base_level, level, pending;
+};
+extern status_skill_entry status_skill_entries[35];
+extern ui_button_state status_buttons[21];
+extern int status_mouse_mode, status_pressed_button, status_scroll_pos, status_num_skills, status_hover_row;
+extern int status_skills_dirty, status_pending_screen;
+extern unsigned int status_flags;
+extern bool status_skill_buttons_shown, status_skill_button_side, status_skill_button_pressed, status_scrollbar_visible;
+extern int status_thumb_x, status_thumb_y, status_thumb_w, status_thumb_h;
+// Screen 4, the pickup window (game/new_pickup.cpp).
+extern bool pickup_item_selected[16];
+extern int pickup_mouse_mode, pickup_pressed_button, pickup_hover_item, pickup_scroll_pos;
+extern int pickup_thumb_x, pickup_thumb_y, pickup_thumb_w, pickup_thumb_h;
+extern unsigned int pickup_flags;
+extern bool pickup_list_pressed, pickup_scrollbar_visible;
+extern ui_button_state pickup_buttons[9];
+extern container *pickup_container;
+// Screens 6 and 5, the skills and the spells (game/new_skill.cpp, game/new_spell.cpp).
+extern ui_button_state skills_buttons[49];
+extern int skills_page, skills_mouse_mode, skills_pressed_button, skills_hover_row, skills_list_count, skills_list[7],
+    skills_group_count, skills_groups[7], skills_popup_count, skills_popup_flags[16];
+extern bool skills_popup_pending, skills_popup_enabled[16];
+extern char *skills_popup_skills[16];
+extern ui_button_state spells_buttons[49];
+extern int spells_page, spells_mouse_mode, spells_pressed_button, spells_hover_row, spells_list_count, spells_list[7];
+extern bool spells_popup_pending;
+// Screen 7, the shop (game/new_buysell.cpp).
+extern ui_button_state buysell_buttons[40];
+extern int buysell_mode, buysell_scroll_pos, buysell_selected_item, buysell_hover_row, buysell_row_count,
+    buysell_list_count, buysell_mouse_mode, buysell_pressed_button, buysell_paused_game, buysell_scrollbar_x,
+    buysell_scrollbar_y, buysell_scrollbar_w, buysell_scrollbar_h;
+extern bool buysell_scrollbar_visible;
+extern shopkeeper *buysell_shop;
+// Screen 13, the conversation panel (game/new_dialogue.cpp; the boxes are declared by conversation.h).
+extern char dialogue_title[64];
+extern ui_button_state dialogue_buttons[2];
+extern bool dialogue_topic_box_built;
+extern int dialogue_mode;
+// The HUD (game/new_hud.cpp; every frame: its records persist under the other screens). Its two record types.
+struct hud_portrait_slot {
+    Character *character;
+    int state;
+    GameTimer timer;
+    int species;
+};
+struct hud_drag_state {
+    unsigned int active : 1, slot : 3, is_skill : 1, id : 27;
+};
+extern hud_portrait_slot hud_portrait_slots[5];
+extern ui_button_state hud_buttons[62];
+extern int hud_mouse_mode, hud_hover_button, hud_hot_button_hover, hud_hot_button_used, hud_selected_portrait,
+    hud_portrait_count, hud_shown_camera_mode, hud_drag_icon_x, hud_drag_icon_y, hud_drag_icon_w, hud_drag_icon_h;
+extern hud_drag_state hud_drag_flags;
+extern float hud_pause_anim_time, hud_flash_paused_anim_time;
+extern GameTimer hud_hot_button_timer, hud_death_timer, hud_camera_forced_timer, hud_camera_mode_timer;
+// The interface core (game/unnamed_interface_0x411270.cpp, D8603): the choice popup's object (the unit's struct name,
+// as the message box's) and the tooltip, the cutscene loading bar, the UI model lights, the leader marker.
+struct ui_choice_popup_state {
+    char  title[0x201];
+    int   x, y, w, h;
+    int   count;
+    char *choices[16];
+    int  *values;
+    bool *enabled;
+    int   hover;
+};
+extern ui_choice_popup_state ui_choice_popup;
+extern int   ui_tooltip_rect_x, ui_tooltip_rect_y, ui_tooltip_rect_w, ui_tooltip_rect_h;
+extern int   ui_tooltip_x, ui_tooltip_y, ui_tooltip_text_w, ui_tooltip_text_h;
+extern char  ui_tooltip_text[64];
+extern int   cutscene_loading_progress, cutscene_loading_total, ui_3d_light_count;
+extern float leader_marker_phase;
 
 static int st_on = -1;          // -1: the keys not read yet
 static FILE *st_file;
@@ -144,9 +246,129 @@ static void st_dump_buttons(FILE *f, int frame, int screen, const ui_button_stat
     }
 }
 
+// A float's bits, for the D lines (never through a printf conversion that could round).
+static unsigned st_fbits(float v)
+{
+    unsigned u;
+    memcpy(&u, &v, sizeof u);
+    return u;
+}
+
+// Comma-separated ints for the D lines (one word).
+static const char *st_ints(char *out, size_t cap, const int *v, int n)
+{
+    size_t k = 0;
+    out[0] = 0;
+    for (int j = 0; j < n && k + 16 < cap; j++)
+        k += (size_t)_snprintf(out + k, cap - k, "%s%d", j ? "," : "", v[j]);
+    return out;
+}
+
+// Screen 13: one of the two conversation boxes (the scroll as its bits; the timer, a clock reading, left out).
+static void st_hash_box(st_hasher &x, const dialogue_box_base &b)
+{
+    x.i(b.x); x.i(b.y); x.i(b.w); x.i(b.lines);
+    x.bytes(&b.scroll, 4);
+    x.i(b.scroll_target); x.i(b.text_height); x.i(b.first); x.i(b.count);
+}
+
+// The pickup window's container, by its item count (never the pointer).
+static int st_pickup_items()
+{
+    return pickup_container ? pickup_container->num_items : -1;
+}
+
+static const char *st_shop_name()
+{
+    return buysell_shop && buysell_shop->name ? buysell_shop->name : "-";
+}
+
+static const char *st_popup_item_name()
+{
+    return item_info_popup_item && item_info_popup_item->type && item_info_popup_item->type->name
+               ? item_info_popup_item->type->name : "-";
+}
+
 static void st_screen_hash(st_hasher &x)
 {
     switch (interface_cur_screen) {
+    case 1:
+        x.i(inventory_mouse_mode); x.i(inventory_pressed_button); x.i(inventory_selected_row);
+        x.i(inventory_scroll_pos); x.i(inventory_row_count); x.i(inventory_open_mode ? 1 : 0);
+        x.i(inventory_paused_game); x.i(inventory_selection_is_list_row ? 1 : 0);
+        x.i(inventory_scrollbar_visible ? 1 : 0);
+        x.i(inventory_scrollbar_x); x.i(inventory_scrollbar_y); x.i(inventory_scrollbar_w); x.i(inventory_scrollbar_h);
+        x.i(inventory_item_action_count);
+        for (int k = 0; k < 5; k++) { x.i(inventory_item_actions[k]); x.i(inventory_item_action_enabled[k] ? 1 : 0); }
+        st_hash_buttons(x, inventory_buttons, 45);
+        break;
+    case 2: {
+        x.i(status_mouse_mode); x.i(status_pressed_button); x.i((int)status_flags); x.i(status_scroll_pos);
+        x.i(status_num_skills); x.i(status_hover_row); x.i(status_skills_dirty); x.i(status_pending_screen);
+        x.i(status_skill_buttons_shown ? 1 : 0); x.i(status_skill_button_side ? 1 : 0);
+        x.i(status_skill_button_pressed ? 1 : 0); x.i(status_scrollbar_visible ? 1 : 0);
+        x.i(status_thumb_x); x.i(status_thumb_y); x.i(status_thumb_w); x.i(status_thumb_h);
+        st_hash_buttons(x, status_buttons, 21);
+        int n = status_num_skills < 0 ? 0 : status_num_skills > 35 ? 35 : status_num_skills;
+        for (int k = 0; k < n; k++) {
+            const status_skill_entry &r = status_skill_entries[k];
+            x.i(r.is_chain ? 1 : 0); x.i(r.skill); x.i(r.base_level); x.i(r.level); x.i(r.pending);
+        }
+        break;
+    }
+    case 4:
+        x.i(pickup_mouse_mode); x.i(pickup_pressed_button); x.i((int)pickup_flags); x.i(pickup_scroll_pos);
+        x.i(pickup_hover_item); x.i(pickup_list_pressed ? 1 : 0); x.i(pickup_scrollbar_visible ? 1 : 0);
+        x.i(pickup_thumb_x); x.i(pickup_thumb_y); x.i(pickup_thumb_w); x.i(pickup_thumb_h);
+        x.i(st_pickup_items());
+        for (int k = 0; k < 16; k++)
+            x.i(pickup_item_selected[k] ? 1 : 0);
+        st_hash_buttons(x, pickup_buttons, 9);
+        break;
+    case 5:
+        x.i(spells_page); x.i(spells_mouse_mode); x.i(spells_pressed_button); x.i(spells_hover_row);
+        x.i(spells_popup_pending ? 1 : 0); x.i(spells_list_count);
+        for (int k = 0; k < 7; k++) x.i(spells_list[k]);
+        st_hash_buttons(x, spells_buttons, 49);
+        break;
+    case 6:
+        x.i(skills_page); x.i(skills_mouse_mode); x.i(skills_pressed_button); x.i(skills_hover_row);
+        x.i(skills_popup_pending ? 1 : 0); x.i(skills_list_count);
+        for (int k = 0; k < 7; k++) x.i(skills_list[k]);
+        x.i(skills_group_count);
+        for (int k = 0; k < 7; k++) x.i(skills_groups[k]);
+        x.i(skills_popup_count);
+        for (int k = 0; k < 16; k++) {
+            x.i(skills_popup_flags[k]); x.i(skills_popup_enabled[k] ? 1 : 0);
+            x.s(skills_popup_skills[k] ? skills_popup_skills[k] : "", 64);
+        }
+        st_hash_buttons(x, skills_buttons, 49);
+        break;
+    case 7:
+        x.i(buysell_mode); x.i(buysell_scroll_pos); x.i(buysell_selected_item); x.i(buysell_hover_row);
+        x.i(buysell_row_count); x.i(buysell_list_count); x.i(buysell_mouse_mode); x.i(buysell_pressed_button);
+        x.i(buysell_paused_game); x.i(buysell_scrollbar_visible ? 1 : 0);
+        x.i(buysell_scrollbar_x); x.i(buysell_scrollbar_y); x.i(buysell_scrollbar_w); x.i(buysell_scrollbar_h);
+        x.s(st_shop_name(), 64);
+        st_hash_buttons(x, buysell_buttons, 40);
+        break;
+    case 13:
+        x.i(dialogue_mode); x.i(dialogue_topic_box_built ? 1 : 0); x.i(dialogue_selected_topic);
+        x.s(dialogue_title, 64);
+        st_hash_buttons(x, dialogue_buttons, 2);
+        st_hash_box(x, dialogue_text_box);
+        for (int k = 0; k < dialogue_text_box.count && k < 64; k++) {
+            const dialogue_line &l = dialogue_text_box.line[(dialogue_text_box.first + k) % 64];
+            x.i(l.top); x.i(l.height); x.i(l.kind);
+            x.s(l.text, 0x400);   // by content (kind 1 lines point into the box's labels)
+        }
+        st_hash_box(x, dialogue_topic_box);
+        for (int k = 0; k < dialogue_topic_box.count && k < 64; k++) {
+            const dialogue_topic_entry &e = dialogue_topic_box.entry[(dialogue_topic_box.first + k) % 64];
+            x.i(e.top); x.i(e.height); x.i(e.state);
+            x.s(e.topic ? e.topic->text : 0, 0x400);
+        }
+        break;
     case 14:
         x.i(mainmenu_mouse_mode);
         x.i(mainmenu_pressed_button);
@@ -164,11 +386,108 @@ static void st_screen_hash(st_hasher &x)
         x.s(bm_name(help_bkgrnd_bm), 64);
         break;
     }
+    // The item info popup whenever it is shown (it also opens over the shop, screen 7).
+    if (item_info_popup_visible) {
+        x.i(0x1f0);
+        x.i(item_info_popup_mouse_mode); x.i(item_info_popup_pressed_button); x.i(item_info_popup_scroll_pos);
+        x.i(item_info_popup_line_count); x.i(item_info_popup_source); x.i(item_info_popup_scrollbar_visible ? 1 : 0);
+        x.i(item_info_popup_scrollbar_x); x.i(item_info_popup_scrollbar_y); x.i(item_info_popup_scrollbar_w);
+        x.i(item_info_popup_scrollbar_h);
+        x.s(st_popup_item_name(), 64);
+        st_hash_buttons(x, item_info_popup_buttons, 7);
+    }
 }
 
 static void st_screen_dump(FILE *f, int frame)
 {
+    char r1[160], r2[160];
     switch (interface_cur_screen) {
+    case 1:
+        fprintf(f, "D %d S1 mode %d pressed %d row %d scroll %d rows %d open %d paused %x list %d sb %d rect %d,%d,%d,%d "
+                "actions %d", frame, inventory_mouse_mode, inventory_pressed_button, inventory_selected_row,
+                inventory_scroll_pos, inventory_row_count, inventory_open_mode ? 1 : 0, inventory_paused_game,
+                inventory_selection_is_list_row ? 1 : 0, inventory_scrollbar_visible ? 1 : 0, inventory_scrollbar_x,
+                inventory_scrollbar_y, inventory_scrollbar_w, inventory_scrollbar_h, inventory_item_action_count);
+        for (int k = 0; k < 5; k++)
+            fprintf(f, " a%d %d/%d", k, inventory_item_actions[k], inventory_item_action_enabled[k] ? 1 : 0);
+        fputc('\n', f);
+        st_dump_buttons(f, frame, 1, inventory_buttons, 45);
+        break;
+    case 2: {
+        fprintf(f, "D %d S2 mode %d pressed %d flags %x scroll %d n %d hover %d dirty %d pending %d shown %d side %d bpress %d "
+                "sb %d thumb %d,%d,%d,%d\n", frame, status_mouse_mode, status_pressed_button, status_flags, status_scroll_pos,
+                status_num_skills, status_hover_row, status_skills_dirty, status_pending_screen,
+                status_skill_buttons_shown ? 1 : 0, status_skill_button_side ? 1 : 0, status_skill_button_pressed ? 1 : 0,
+                status_scrollbar_visible ? 1 : 0, status_thumb_x, status_thumb_y, status_thumb_w, status_thumb_h);
+        st_dump_buttons(f, frame, 2, status_buttons, 21);
+        int n = status_num_skills < 0 ? 0 : status_num_skills > 35 ? 35 : status_num_skills;
+        fprintf(f, "D %d R2", frame);   // one line of name / value pairs (r<k> chain,skill,base,level,pending)
+        for (int k = 0; k < n; k++) {
+            const status_skill_entry &r = status_skill_entries[k];
+            fprintf(f, " r%d %d,%d,%d,%d,%d", k, r.is_chain ? 1 : 0, r.skill, r.base_level, r.level, r.pending);
+        }
+        fputc('\n', f);
+        break;
+    }
+    case 4: {
+        char sel[17];
+        for (int k = 0; k < 16; k++)
+            sel[k] = pickup_item_selected[k] ? '1' : '0';
+        sel[16] = 0;
+        fprintf(f, "D %d S4 mode %d pressed %d flags %x scroll %d hover %d listp %d sb %d thumb %d,%d,%d,%d items %d sel %s\n",
+                frame, pickup_mouse_mode, pickup_pressed_button, pickup_flags, pickup_scroll_pos, pickup_hover_item,
+                pickup_list_pressed ? 1 : 0, pickup_scrollbar_visible ? 1 : 0, pickup_thumb_x, pickup_thumb_y,
+                pickup_thumb_w, pickup_thumb_h, st_pickup_items(), sel);
+        st_dump_buttons(f, frame, 4, pickup_buttons, 9);
+        break;
+    }
+    case 5:
+        fprintf(f, "D %d S5 page %d mode %d pressed %d hover %d pending %d list %d rows %s\n", frame, spells_page,
+                spells_mouse_mode, spells_pressed_button, spells_hover_row, spells_popup_pending ? 1 : 0,
+                spells_list_count, st_ints(r1, sizeof r1, spells_list, 7));
+        st_dump_buttons(f, frame, 5, spells_buttons, 49);
+        break;
+    case 6:
+        fprintf(f, "D %d S6 page %d mode %d pressed %d hover %d pending %d list %d rows %s groups %d grows %s popup %d",
+                frame, skills_page, skills_mouse_mode, skills_pressed_button, skills_hover_row,
+                skills_popup_pending ? 1 : 0, skills_list_count, st_ints(r1, sizeof r1, skills_list, 7),
+                skills_group_count, st_ints(r2, sizeof r2, skills_groups, 7), skills_popup_count);
+        for (int k = 0; k < 16; k++) {
+            char nm[80];
+            st_word(nm, sizeof nm, skills_popup_skills[k], 64);
+            fprintf(f, " p%d %x/%d/%s", k, skills_popup_flags[k], skills_popup_enabled[k] ? 1 : 0, nm);
+        }
+        fputc('\n', f);
+        st_dump_buttons(f, frame, 6, skills_buttons, 49);
+        break;
+    case 7: {
+        char nm[80];
+        st_word(nm, sizeof nm, st_shop_name(), 64);
+        fprintf(f, "D %d S7 mode %d scroll %d sel %d hover %d rows %d list %d mmode %d pressed %d paused %x sb %d "
+                "rect %d,%d,%d,%d shop %s\n", frame, buysell_mode, buysell_scroll_pos, buysell_selected_item,
+                buysell_hover_row, buysell_row_count, buysell_list_count, buysell_mouse_mode, buysell_pressed_button,
+                buysell_paused_game, buysell_scrollbar_visible ? 1 : 0, buysell_scrollbar_x, buysell_scrollbar_y,
+                buysell_scrollbar_w, buysell_scrollbar_h, nm);
+        st_dump_buttons(f, frame, 7, buysell_buttons, 40);
+        break;
+    }
+    case 13: {
+        char t[80];
+        st_word(t, sizeof t, dialogue_title, 64);
+        fprintf(f, "D %d S13 mode %d built %d sel %d title %s\n", frame, dialogue_mode, dialogue_topic_box_built ? 1 : 0,
+                dialogue_selected_topic, t);
+        st_dump_buttons(f, frame, 13, dialogue_buttons, 2);
+        const dialogue_box_base *bx[2] = { &dialogue_text_box, &dialogue_topic_box };
+        for (int k = 0; k < 2; k++)
+            fprintf(f, "D %d X13 %d rect %d,%d,%d,%d scroll %08x target %d height %d first %d count %d\n", frame, k,
+                    bx[k]->x, bx[k]->y, bx[k]->w, bx[k]->lines, st_fbits(bx[k]->scroll), bx[k]->scroll_target,
+                    bx[k]->text_height, bx[k]->first, bx[k]->count);
+        for (int k = 0; k < dialogue_topic_box.count && k < 64; k++) {
+            const dialogue_topic_entry &e = dialogue_topic_box.entry[(dialogue_topic_box.first + k) % 64];
+            fprintf(f, "D %d E13 %d top %d h %d state %d\n", frame, k, e.top, e.height, e.state);
+        }
+        break;
+    }
     case 14:
         fprintf(f, "D %d S14 mode %d pressed %d\n", frame, mainmenu_mouse_mode, mainmenu_pressed_button);
         st_dump_buttons(f, frame, 14, mainmenu_buttons, 13);
@@ -184,6 +503,156 @@ static void st_screen_dump(FILE *f, int frame)
         fprintf(f, "D %d S22 page %d paused %x bm %s\n", frame, help_page, help_paused_game, nm);
         break;
     }
+    }
+    if (item_info_popup_visible) {
+        char nm[80];
+        st_word(nm, sizeof nm, st_popup_item_name(), 64);
+        fprintf(f, "D %d IP mode %d pressed %d scroll %d lines %d source %d sb %d rect %d,%d,%d,%d item %s\n", frame,
+                item_info_popup_mouse_mode, item_info_popup_pressed_button, item_info_popup_scroll_pos,
+                item_info_popup_line_count, item_info_popup_source, item_info_popup_scrollbar_visible ? 1 : 0,
+                item_info_popup_scrollbar_x, item_info_popup_scrollbar_y, item_info_popup_scrollbar_w,
+                item_info_popup_scrollbar_h, nm);
+        st_dump_buttons(f, frame, 101, item_info_popup_buttons, 7);   // "B101": the popup's records
+    }
+}
+
+// ---- Every screen: the VSDK window list (round 8, ui_window; non-empty only in the debug states, screen 8) -------------
+// A gadget as its index in the window's gadget list (-1 none, -2 not in the list), never as a pointer.
+static int st_gadget_index(ui_window *w, ui_gadget *g)
+{
+    if (!g)
+        return -1;
+    int i = 0;
+    for (ui_gadget *p = w->gadgets.window_next; p && p != &w->gadgets && i < 512; p = p->window_next, i++)
+        if (p == g)
+            return i;
+    return -2;
+}
+
+// The window's bitmaps by file name (as the button records), not by handle.
+static void st_hash_windows(st_hasher &x)
+{
+    int n = 0;
+    for (ui_window *w = ui_window_sentinel.next; w && w != &ui_window_sentinel && n < 16; w = w->next, n++) {
+        x.i(w->flags); x.i(w->group); x.i(w->x); x.i(w->y); x.i(w->w); x.i(w->h);
+        x.i(w->hidden ? 1 : 0); x.i(w->disabled ? 1 : 0); x.i(w->refresh ? 1 : 0);
+        x.s(bm_name(w->mask_bm), 64); x.s(bm_name(w->background_bm), 64);
+        x.i(st_gadget_index(w, w->selected)); x.i(st_gadget_index(w, w->mouse_over));
+    }
+    x.i(n);
+}
+
+static void st_dump_windows(FILE *f, int frame)
+{
+    int n = 0;
+    for (ui_window *w = ui_window_sentinel.next; w && w != &ui_window_sentinel && n < 16; w = w->next, n++) {
+        char mk[80], bg[80];
+        st_word(mk, sizeof mk, bm_name(w->mask_bm), 64);
+        st_word(bg, sizeof bg, bm_name(w->background_bm), 64);
+        fprintf(f, "D %d WN %d flags %x group %d rect %d,%d,%d,%d hid %d dis %d refresh %d mask %s bg %s sel %d over %d\n",
+                frame, n, w->flags, w->group, w->x, w->y, w->w, w->h, w->hidden ? 1 : 0, w->disabled ? 1 : 0,
+                w->refresh ? 1 : 0, mk, bg, st_gadget_index(w, w->selected), st_gadget_index(w, w->mouse_over));
+    }
+}
+
+// ---- Every frame: the HUD (round 8, hud; game/new_hud.cpp) -------------------------------------------------------------
+// The timers by validity only (never the clock value), the portraits' characters by presence, the floats by bits.
+static unsigned st_hud_drag()
+{
+    unsigned u;
+    memcpy(&u, &hud_drag_flags, sizeof u);
+    return u;
+}
+
+static void st_hash_hud(st_hasher &x)
+{
+    x.i(hud_mouse_mode); x.i(hud_hover_button); x.i(hud_hot_button_hover); x.i(hud_hot_button_used);
+    x.i(hud_selected_portrait); x.i(hud_portrait_count); x.i(hud_shown_camera_mode); x.i((int)st_hud_drag());
+    x.i(hud_drag_icon_x); x.i(hud_drag_icon_y); x.i(hud_drag_icon_w); x.i(hud_drag_icon_h);
+    x.i(hud_target_mode);
+    x.bytes(&hud_pause_anim_time, 4);
+    x.bytes(&hud_flash_paused_anim_time, 4);
+    x.i(hud_hot_button_timer.value != -1); x.i(hud_death_timer.value != -1);
+    x.i(hud_camera_forced_timer.value != -1); x.i(hud_camera_mode_timer.value != -1);
+    for (int k = 0; k < 5; k++) {
+        x.i(hud_portrait_slots[k].state); x.i(hud_portrait_slots[k].species);
+        x.i(hud_portrait_slots[k].character != 0);
+    }
+    st_hash_buttons(x, hud_buttons, 62);
+}
+
+static void st_dump_hud(FILE *f, int frame)
+{
+    fprintf(f, "D %d H0 mode %d hover %d hot %d used %d sel %d count %d cam %d drag %x icon %d,%d,%d,%d target %d "
+            "anim %08x flash %08x timers %d%d%d%d\n", frame, hud_mouse_mode, hud_hover_button, hud_hot_button_hover,
+            hud_hot_button_used, hud_selected_portrait, hud_portrait_count, hud_shown_camera_mode, st_hud_drag(),
+            hud_drag_icon_x, hud_drag_icon_y, hud_drag_icon_w, hud_drag_icon_h, hud_target_mode,
+            st_fbits(hud_pause_anim_time), st_fbits(hud_flash_paused_anim_time), hud_hot_button_timer.value != -1,
+            hud_death_timer.value != -1, hud_camera_forced_timer.value != -1, hud_camera_mode_timer.value != -1);
+    for (int k = 0; k < 5; k++)
+        fprintf(f, "D %d P0 %d state %d species %d char %d\n", frame, k, hud_portrait_slots[k].state,
+                hud_portrait_slots[k].species, hud_portrait_slots[k].character != 0);
+    st_dump_buttons(f, frame, 0, hud_buttons, 62);
+}
+
+// ---- Every frame: the interface core (round 8, ui_core; game/unnamed_interface_0x411270.cpp) ---------------------------
+// The choice popup's contents, the tooltip, the HUD message lines by validity and text, the pulse and the leader marker
+// phase, the cutscene loading bar, the UI model light count, status_character by handle.
+static void st_hash_core(st_hasher &x)
+{
+    if (ui_choice_popup_flags & 0x80000000u) {
+        const ui_choice_popup_state &p = ui_choice_popup;
+        x.s(p.title, sizeof p.title);
+        x.i(p.x); x.i(p.y); x.i(p.w); x.i(p.h); x.i(p.hover);
+        int n = p.count;
+        x.i(n);
+        for (int k = 0; k < n && k < 16; k++) {
+            x.s(p.choices[k], 64);
+            x.i(p.enabled ? (p.enabled[k] ? 1 : 0) : -1);
+            x.i(p.values && (ui_choice_popup_flags & 4) ? p.values[k] : 0);
+        }
+    }
+    if (ui_tooltip_visible) {
+        x.i(ui_tooltip_x); x.i(ui_tooltip_y); x.i(ui_tooltip_text_w); x.i(ui_tooltip_text_h);
+        x.i(ui_tooltip_rect_x); x.i(ui_tooltip_rect_y); x.i(ui_tooltip_rect_w); x.i(ui_tooltip_rect_h);
+        x.s(ui_tooltip_text, 64);
+    }
+    x.i(hud_message_timer.value >= 0 ? 1 : 0);   // validity only, never the clock value
+    if (hud_message_timer.value >= 0)
+        x.s(hud_message_text, 68);
+    x.i(hud_chain_message_timer.value >= 0 ? 1 : 0);
+    if (hud_chain_message_timer.value >= 0)
+        x.s(hud_chain_message_text, 16);
+    x.bytes(&interface_pulse_time, 4);
+    x.bytes(&ui_pulse_scale_phase, 4);
+    x.bytes(&ui_pulse_rgb_phase, 4);
+    x.bytes(&leader_marker_phase, 4);
+    x.i(cutscene_loading_progress); x.i(cutscene_loading_total);
+    x.i(ui_3d_light_count);
+    x.i(status_character ? status_character->handle : -1);   // by handle, never as a pointer
+}
+
+static void st_dump_core(FILE *f, int frame)
+{
+    char t[0x110];
+    st_word(t, sizeof t, ui_tooltip_visible ? ui_tooltip_text : "", 64);
+    fprintf(f, "D %d U0 tip %d at %d,%d size %d,%d rect %d,%d,%d,%d text %s msg %d chain %d pulse %08x scale %08x "
+            "rgb %08x marker %08x load %d/%d lights %d status %d\n", frame, ui_tooltip_visible ? 1 : 0, ui_tooltip_x,
+            ui_tooltip_y, ui_tooltip_text_w, ui_tooltip_text_h, ui_tooltip_rect_x, ui_tooltip_rect_y, ui_tooltip_rect_w,
+            ui_tooltip_rect_h, t, hud_message_timer.value >= 0 ? 1 : 0, hud_chain_message_timer.value >= 0 ? 1 : 0,
+            st_fbits(interface_pulse_time), st_fbits(ui_pulse_scale_phase), st_fbits(ui_pulse_rgb_phase),
+            st_fbits(leader_marker_phase), cutscene_loading_progress, cutscene_loading_total, ui_3d_light_count,
+            status_character ? status_character->handle : -1);
+    if (ui_choice_popup_flags & 0x80000000u) {
+        const ui_choice_popup_state &p = ui_choice_popup;
+        st_word(t, sizeof t, p.title, sizeof p.title);
+        fprintf(f, "D %d C0 head title %s at %d,%d,%d,%d hover %d count %d\n", frame, t, p.x, p.y, p.w, p.h, p.hover,
+                p.count);
+        for (int k = 0; k < p.count && k < 16; k++) {
+            st_word(t, sizeof t, p.choices[k], 64);
+            fprintf(f, "D %d C0 %d text %s en %d val %d\n", frame, k, t, p.enabled ? (p.enabled[k] ? 1 : 0) : -1,
+                    p.values && (ui_choice_popup_flags & 4) ? p.values[k] : 0);
+        }
     }
 }
 
@@ -224,6 +693,9 @@ static unsigned long long st_hash()
     x.i(ui_tooltip_visible ? 1 : 0);
     x.i(ui_input_locked ? 1 : 0);
     st_screen_hash(x);
+    st_hash_windows(x);   // round 8: the parts of every frame
+    st_hash_hud(x);
+    st_hash_core(x);
     return x.h;
 }
 
@@ -253,6 +725,9 @@ static void st_dump(int frame)
         fputc('\n', f);
     }
     st_screen_dump(f, frame);
+    st_dump_windows(f, frame);   // round 8: the parts of every frame
+    st_dump_hud(f, frame);
+    st_dump_core(f, frame);
 }
 
 // ---- [Debug] ScreenTraceDraws=1: the 2D draws of the interface ---------------------------------------------------------
@@ -372,7 +847,7 @@ static void st_init()
         return;
     }
     setvbuf(st_file, NULL, _IOFBF, 1 << 18);
-    fprintf(st_file, "# screentrace 2\n");
+    fprintf(st_file, "# screentrace 3\n");
     modern_log("screen trace: %s%s", st_path, st_draws_on ? " (draws recorded through the widescreen hook)" : "");
     st_on = 1;
     if (st_draws_on)

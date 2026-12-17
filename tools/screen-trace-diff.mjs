@@ -9,7 +9,7 @@
 // frame whose line differs (or that only one trace has), the state of each side is its last D lines at or before that
 // frame in the same epoch (the trace writes them whenever the hash changes); the D fields that differ are printed by
 // name. --all: list every differing frame's S lines (at most 50), not only the first. Exit code: 0 identical, 1 differs,
-// 2 usage, a missing file, or two traces of different formats ("# screentrace N", 2 since 2026-12-16).
+// 2 usage, a missing file, or two traces of different formats ("# screentrace N", 2 since 2026-12-16, 3 since 2026-12-17).
 // Since 2026-12-16 (round 6): a trace without S lines is an error, not "identical"; a frame or epoch that only one trace
 // has counts as a difference (so a run that ended early differs); the records of every screen (B9, B14 ...) are keyed
 // by screen and index.
@@ -51,12 +51,15 @@ function stateAt(ep, frame) {
   return best < 0 ? { frame: -1, lines: [] } : { frame: best, lines: ep.d.get(best) };
 }
 
-// A D line without its frame number, keyed by its kind and record ("G", "P", "M", "S14", "B14 3", "W 12").
+// A D line without its frame number, keyed by its kind and record ("G", "P", "M", "S14", "B14 3", "W 12"). Format 3
+// (2026-12-17, round 8) adds the records "X13 <box>", "E13 <topic>", "WN <window>", "P0 <portrait>", "C0 head" /
+// "C0 <k>" and "B101 <i>" (the item info popup); its single lines (S1 .. S13, R2, IP, H0, U0) key by kind.
+const RECORD_KINDS = /^(B\d+|W|X\d+|E\d+|WN|P0|C0)$/;
 function keyed(lines) {
   const m = new Map();
   for (const l of lines) {
     const t = l.split(" ").slice(2);
-    const key = /^B\d+$/.test(t[0]) || t[0] === "W" ? `${t[0]} ${t[1]}` : t[0];
+    const key = RECORD_KINDS.test(t[0]) ? `${t[0]} ${t[1]}` : t[0];
     m.set(key, t.slice(key.split(" ").length));
   }
   return m;
