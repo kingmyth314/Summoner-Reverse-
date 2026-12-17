@@ -84,6 +84,8 @@ colour lerp.
 **Step 4 (dual calls against the original):** requested for `status_handle_click` (the only non-matching function) in
 `R8\dual\requests.md` (the status screen open, key 0, no press: the calls that cannot act). Struck for the other 51:
 they byte-match, so a dual call can only show what the byte match proves.
+**Result (Observed, the game agent's `R8\dual\results.md`, run s5, 07:31):** `status_handle_click` against the original,
+pt-08, screen 2 open, key 0, no press: **120 of 120 calls the same**.
 
 **The scope ledger:** every function of the unit is ported. The "never reached" functions of reach-r6.md all have
 callers in the running source (status_frame, status_handle_click, status_button_action and the message box
@@ -204,7 +206,8 @@ resolutions, both suffixes, the cursor on a button / the thumb / a row and its +
 takes and others, the stand-ins' answers (skill values -999999 / 0 / negative / positive, max HP 0, XP for level 0 /
 negative / large, chain slots -1..4, popup answers -3..5, text split into 0..8 lines up to 2 bytes past the end, a
 missing camera entry), "INVALID" names, an empty chain key name, format 747 with and without `%d`, the gr modes and
-colours. `--mutate all`: **52 of 52 mutants caught** (52,000 cases each). The first draw_level mutant (`xp_next <= 0` to
+colours. **52 of 52 mutants caught**: 51 in the `--mutate all` run (52,000 cases each), the replaced `status_draw_level`
+mutant run alone (10,000 calls); `status_frame`'s rerun after the window move: caught (727 differences). The first draw_level mutant (`xp_next <= 0` to
 `< 0`) was equivalent (both store 0) and was replaced by `xp_next = 1` (2,027 differences in 10,000 calls).
 
 ## The screen check
@@ -213,7 +216,10 @@ colours. `--mutate all`: **52 of 52 mutants caught** (52,000 cases each). The fi
 module's file. The exact change (screen 2: mouse mode, pressed button, flags, scroll position, row count, hovered row,
 dirty flag, pending screen, the latch, the +/- side and pressed flag, the scrollbar's visibility and thumb rectangle,
 the 21 records, and the skill rows by member as one `R2` name / value line) is in `R8\status\screen_trace_case2.txt`
-and listed in `R8\lead\requests.md` (06:59). Until it is applied, the state hash sees the status screen only through
+and listed in `R8\lead\requests.md` (06:59; corrected 08:40: the row mirror carries the unit's struct name
+`status_skill_entry`, which the 32-bit clang build's type-mangled variable names need; the patched copy passes clang
+`-fsyntax-only`). The lead's trace helper branch (bf8399e0, screen trace format 3) has the case with that name
+(Observed by `git show`, 2026-12-17). Until it is merged, the state hash sees the status screen only through
 the popups (message box, choice popup, tooltip) and the draws.
 
 **Planted faults** (`[Debug] RustStatusFault=N` in the normal `--rust` exe, read by the glue at the first frame and
@@ -241,8 +247,8 @@ hash), `GrTrace`.
 | status-next-yes | 1,400 | identical | the same | 0 `differs` |
 | ui_screens-menus | 1,800 | identical | the same | 0 `differs` |
 
-Settled and plain are identical on every scenario (the settle site did not fire: every status character's name was in
-the table). The check build's one `GrTrace` difference is frame 1, the save's load (the slower check exe draws a
+Settled and plain are identical on every scenario (Inferred: the settle site's miss path was not taken, every status
+character's name being in the table). The check build's one `GrTrace` difference is frame 1, the save's load (the slower check exe draws a
 different number of loading-screen frames; the game agent's note, Inferred; seen in every lane's check runs).
 
 **Planted faults** (`--rust` with `#ini Debug RustStatusFault=N` on writer-status-pages, against settled):
@@ -251,8 +257,10 @@ different number of loading-screen frames; the game agent's note, Inferred; seen
 - fault 2 (draw, the Level value 1 px right): **caught at frame 180** by the draw hash (809 frames) and `GrTrace`; the
   state hash and the state trace unchanged.
 
-The state-hash extension (case 2) is not yet in the trace code; its planted-fault proof waits for the lead's change
-(fault 1 is the one to rerun: it must then also differ in the state hash, in the `R2` line).
+**Owed:** the state-hash extension's planted-fault proof. These runs predate the trace helper's format 3; at the merge,
+rerun fault 1 (`R8\status\status-fault1.txt`) on the merged `--rust` exe: it must then also differ in the state hash
+(the `R2` line). Also open: `status_page_up` / `status_page_down` are class (b) only and had no compared call in the
+game (the agent has no wheel command).
 
 ## For the lead
 
