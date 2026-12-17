@@ -244,8 +244,9 @@ PLANTED FAULT N`; 0 or absent in every normal run; set it through a scenario's `
   never-reached functions (Observed in that file, 2026-12-16).
 - Some branches were compared only a few times per 200 calls (the mutants of `ui_draw`, `rb_process`,
   `ib_numpad_to_ascii`, `ib_set_text`, `ib_process` were caught in 1 to 3); `ui_process` and `ui_draw` have one
-  mutant each, none on drag and drop, the double-click flags or the dragged button's text, which no scenario reaches
-  either. Open risk; more mutants there would make class (b) mean more.
+  mutant each at first; three more were added at 21:25 (the drop onto another button, the double-click flag, the
+  dragged button's text shadow) and caught (3, 70 and 59 differences in 200 calls): **78 of 78 mutants caught**. The
+  first mutants of `ui_draw` and of the drop are still caught only 1 to 18 times in 200 calls (open risk, small).
 
 ## For the lead
 

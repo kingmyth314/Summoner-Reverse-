@@ -63,6 +63,10 @@ const MUTANTS = [
   ["ui_init", "mg", "void ui_init()", "ui_slider_colors.c4.set(128, 128, 128, 255);", "ui_slider_colors.c4.set(128, 128, 127, 255);"],
   ["ui_draw", "mg", "void ui_draw(", "if (t->font == pixel)", "if (t->font != pixel)"],
   ["ui_process", "mg", "int ui_process(", "ui_tooltip_timer.SetTimeout(1000);", "ui_tooltip_timer.SetTimeout(999);"],
+  // More for the two longest functions: the drop onto another button, the dragged button's text, the double clicks.
+  ["ui_process", "mg", "int ui_process(", "ui_drag_gadget->send_event(0x11, UI_USE_ID);", "ui_drag_gadget->send_event(0x12, UI_USE_ID);"],
+  ["ui_process", "mg", "int ui_process(", "ui_left_double_click_ok = !ui_left_double_clicked;", "ui_left_double_click_ok = ui_left_double_clicked;"],
+  ["ui_draw", "mg", "void ui_draw(", "gr_string(x + 1, y + 1, text", "gr_string(x + 2, y + 1, text"],
   ["push_group", "mg", "void ui_push_group()", "ui_group_depth++;", "ui_group_depth += 2;"],
   ["pop_group", "mg", "void ui_pop_group()", "ui_group_depth--;", "ui_group_depth -= 2;"],
   ["ct_get_mask_buffer", "mg", "ui_container::get_mask_buffer()", "return mask_data;", "return mask_data + 1;"],
