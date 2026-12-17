@@ -22,6 +22,21 @@
 
 #define DIALOGUE_NUM_BUTTONS 2
 
+// The flag tests of dialogue_frame / dialogue_draw: the speaker's Cflag_NoAbort, the topic's +Farewell and +Shop.
+#ifdef MODERN_BUILD
+// D28441 (round 8, dialogue, to renumber at merge): conversation_node's view reads the flag word at +4, where the
+// 32-bit records keep it; in the 64-bit records +4 is the high half of the `next` pointer and the flags are at +8
+// (conversation_rust.h asserts it), so the 64-bit build tested pointer bits: NoAbort was ignored and a farewell or shop
+// topic ended at once (request_end) instead of offering "end". The typed records give the binary's bits in both.
+#define DLG_NO_ABORT   ((conversation_db.speaker->flags & CFLAG_NO_ABORT) != 0)
+#define DLG_FAREWELL   ((bool)conversation_db.topic->farewell)
+#define DLG_SHOP       ((bool)conversation_db.topic->shop)
+#else
+#define DLG_NO_ABORT   (conversation_db.cur_topic->flag2)
+#define DLG_FAREWELL   ((bool)conversation_db.cur_line->flag2)
+#define DLG_SHOP       (conversation_db.cur_line->flag6)
+#endif
+
 // ---- .rdata (names ours) -------------------------------------------------------------------
 // Offsets from the panel origin (dialogue_buttons[0].x/y) per resolution_index.
 static const int dialogue_title_pos[3][2]   = { { 18, 9 }, { 23, 11 }, { 29, 11 } };     // 0x57eb88
@@ -143,7 +158,7 @@ int dialogue_frame(int key)
         return key;
     }
 
-    if (key == KEY_ESC && !conversation_db.cur_topic->flag2) {
+    if (key == KEY_ESC && !DLG_NO_ABORT) {
         conversation_active.end_cleanup(false);
         empty_function();
         sound_play_2d(0x24, 1.0f);
@@ -154,7 +169,7 @@ int dialogue_frame(int key)
     if (point_in_rect(game_mouse_x, game_mouse_y, dialogue_buttons[1].x, dialogue_buttons[1].y,
                       dialogue_buttons[1].w, dialogue_buttons[1].h)) {
         dialogue_buttons[1].flags |= 2;
-        if (mouse_was_pressed(0) && !conversation_db.cur_topic->flag2) {
+        if (mouse_was_pressed(0) && !DLG_NO_ABORT) {
             conversation_active.end_cleanup(false);
             empty_function();
             sound_play_2d(0x24, 1.0f);
@@ -175,9 +190,9 @@ int dialogue_frame(int key)
         // Text: "more" (drawn by the topic box at its origin) pages on, or ends the conversation
         // after the last line.
         bool fits = dialogue_text_box.line_fits((dialogue_text_box.first + dialogue_text_box.count - 1) % 64);
-        bool end_after = conversation_db.cur_line->flag6;
+        bool end_after = DLG_SHOP;
         if (fits) {
-            if (!(bool)conversation_db.cur_line->flag2 && !end_after) {
+            if (!DLG_FAREWELL && !end_after) {
                 conversation_active.request_end();
             } else {
                 gr_get_string_size(&w, &h, "more", -1, -1);
@@ -308,8 +323,8 @@ void dialogue_draw()
         // topic box under the last line.
         if (dialogue_text_box.scroll_target == dialogue_text_box.scroll) {
             if (dialogue_text_box.line_fits((dialogue_text_box.count + dialogue_text_box.first - 1) % 64)
-                && !(bool)conversation_db.cur_line->flag6) {
-                if (!(bool)conversation_db.cur_line->flag2)
+                && !(bool)DLG_SHOP) {
+                if (!DLG_FAREWELL)
                     break;
                 if (dialogue_topic_box.count == 0)
                     dialogue_topic_box.add(0, 6);
