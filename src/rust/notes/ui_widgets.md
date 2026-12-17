@@ -52,8 +52,10 @@ No C++ error found, so no C++ fix and no D number.
   Reached only by the script editor's boxes (Inferred).
 - **`ui_container::create` reads the member `owned`** (the eighth argument is never read; `init` gets `this->owned`).
   For a fresh heap container (`ui_window::parse_container`, `new ui_container`) nothing has written it: a
-  never-written read in the original. **Not settled:** the Rust reads the same byte of the same C++ object, so the
-  builds cannot differ through it (Inferred). The script editor's static containers are zero (`.bss`).
+  never-written read in the original. **Not settled, for reachability:** that container comes only from
+  `parse_container`, reached only from `ui_window::load_table`, which has no caller in the source; the script editor's
+  static containers are zero (`.bss`). (The two sides would differ on a garbage byte: the Rust passes it on as a 0 / 1
+  `bool`, the C++ passes the byte as it is.)
 - **`set_valid_chars` / `set_invalid_chars`:** the 128-byte table is indexed by `(unsigned char)`, so a set character
   >= 128 writes past it on the original's stack. The Rust table is 256 bytes; such a mark is counted
   (`E_SET_INDEX_HIGH`) and has no effect on the result (only the 95 charset characters are read back). The callers
@@ -177,8 +179,9 @@ on the others, **t** = trace-only (C++ alone in the check build). Coverage: **a*
 | ui_slider_base::set_marker_size | c | a, b | | ui_container::get_mask_pixel | c | b |
 | ui_slider_base::set_page_size | c | a, b | | ui_container::draw | t (draw) | b |
 
-Counts: 75 ported; compared 37 (of them 6 compared on some calls only), trace-only 38 (cb_line counted trace-only: no
-public name). Class (a) 31 by reach-r6.md (the survey's "reached" column); every ported function has a mutant in the
+Counts (the glue's `fn_checked`): 75 ported; compared **39** (of them 6 compared on some calls only: set_hidden,
+set_visible, set_disabled, set_enabled, ui_init, is_char_allowed), trace-only **36** (cb_line counted trace-only: it
+has no public name, so in the check build both sides of its counters stay at 0 and the report lists it NOT CALLED). Class (a) 31 by reach-r6.md (the survey's "reached" column); every ported function has a mutant in the
 difftest (class b). Class (c): none, once the difftest's mutants are all caught (see "Check results").
 
 ### Traps
@@ -226,9 +229,32 @@ All Observed on 2026-12-16 in this worktree (ui_gadget's units still C++ here).
 `[Debug] RustUiWidgetsFault=N` in the `--rust` exe (read by the glue at the first frame and logged as `rust ui_widgets:
 PLANTED FAULT N`; 0 or absent in every normal run; set it through a scenario's `#ini` line, never by hand):
 - `1`, a **state** fault: the Rust `ui_element::init` stores `y + 1`, so every gadget created (load game screen,
-  state 8) sits a pixel lower: the screen trace's focused-gadget record and every draw of it see it;
+  state 8) sits a pixel lower. The draws see it; the screen trace's state part records only `ui_current_gadget`, so
+  the state hash sees it only if a scenario focuses a gadget (Inferred: not checked which scenario does). The game
+  agent is asked to report which hash caught each fault;
 - `2`, a **draw** fault: the Rust `ui_draw_bevel` swaps the light and dark edges (no state changes): only the draw
   hash and GrTrace can see it.
+
+### Limits of the checks
+
+- **The difftest does not test the glue.** It renames the glue's public names away and calls the Rust exports
+  directly, so class (b) verifies the Rust bodies and the shims, not the `--rust` forwarder lines. For the 44
+  functions no scenario reaches, each forwarder line is checked only by the compiler and by reading.
+- Class (a) is round 6's survey; `R7\reach-update.md` (round 6's queue scenarios) reaches none of the module's 46
+  never-reached functions (Observed in that file, 2026-12-16).
+- Some branches were compared only a few times per 200 calls (the mutants of `ui_draw`, `rb_process`,
+  `ib_numpad_to_ascii`, `ib_set_text`, `ib_process` were caught in 1 to 3); `ui_process` and `ui_draw` have one
+  mutant each, none on drag and drop, the double-click flags or the dragged button's text, which no scenario reaches
+  either. Open risk; more mutants there would make class (b) mean more.
+
+## For the lead
+
+- `docs/tools.md` (not edited): the difftest `tools/rust-ui_widgets-difftest.mjs` and the debug key
+  `[Debug] RustUiWidgetsFault` (0 by default; it ships in the normal `--rust` exe and only plants faults when set).
+- Shared-change requests: none beyond ui_gadget's (`MODERN_FINAL` on `ui_window`: the module header empties it in
+  the TUs that include it first, as ui_gadget does for `ui_button` / `ui_static`).
+- Code: 1,916 lines of C++ code (no comments or blank lines) in the six units; the Rust module is 2,535 lines with
+  comments, the glue 564.
 
 ## What the lead must run
 
@@ -237,5 +263,6 @@ PLANTED FAULT N`; 0 or absent in every normal run; set it through a scenario's `
   writer's options scenario reaches no widget unit: the options screen draws its own button table):
   `writer-states-loadgame`, `writer-ui-state8-widgets-v2` (compared up to frame 1200 only: its screen trace differs
   after frame 1672, past its last command) and `ui_screens-menus`; state trace, screen trace (state and draw hash) and
-  GrTrace, plain against `--rust` and `--define SETTLE_UNINIT` against `--rust`. Requested in `R7\game\requests.md`.
+  GrTrace, plain against `--rust` and `--define SETTLE_UNINIT` against `--rust`, and once on `--rust-check` (its
+  `rust ui_widgets:` lines must show 0 differences). Requested in `R7\game\requests.md`.
 - The strict sweep of the six units (done here: 0 lost) and the full sweep at the merge.
