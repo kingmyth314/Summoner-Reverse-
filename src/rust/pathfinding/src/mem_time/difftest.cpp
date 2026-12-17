@@ -196,15 +196,33 @@ static void random_frametime_state()
         const mem_time_timer_data &t = mem_time_timer_d;
         LARGE_INTEGER q;
         QueryPerformanceCounter(&q);
-        long long el = (q.QuadPart >> *t.qpc_shift) - *t.qpc_base;
+        long long r = q.QuadPart >> *t.qpc_shift;
+        long long el = r < *t.qpc_last ? 0 : r - *t.qpc_base;          // a counter behind the last reading: base = now
         now = (int)(unsigned)((unsigned long long)(el * 1000000) / *t.freq_low32);
     }
     switch (pick(5)) {
     case 0: *d.previous_done_time = now - pick(3000); break;
     case 1: *d.previous_done_time = now - (1 << 25) - pick(1 << 20); break;
     case 2: *d.previous_done_time = now + 1 + pick(100000); break;
-    case 3: *d.previous_done_time = rnd_int(); break;
+    case 3:
+        *d.previous_done_time = rnd_int();     // (now - previous may overflow: the compiled limiter's signed compare)
+        break;
     default: *d.previous_done_time = now - 10000 - pick(300000); break;
+    }
+    // The C++ really waits in the limiter until target = now + min_us - delta: a state whose wait would be over 5 ms
+    // (an overflowing or negative frame with a negative minimum, a backwards counter with previous far below...) gets a
+    // short previous frame instead.
+    {
+        int prev = *d.previous_done_time;
+        int delta = now < prev ? (now < 0 ? (int)((double)*d.reported * 1000000.0) : now) : (int)((unsigned)now - (unsigned)prev);
+        float actual = (float)((double)delta * (double)0.000001f);
+        if (actual < *d.min) {
+            double min_us = (double)*d.min * 1000000.0;
+            int mu = min_us > -2147483649.0 && min_us < 2147483648.0 ? (int)min_us : INT_MIN;
+            int target = (int)((unsigned)now + (unsigned)mu - (unsigned)delta);
+            if (target > now && (unsigned)target - (unsigned)now > 5000u)
+                *d.previous_done_time = now - pick(3000);
+        }
     }
 }
 
@@ -313,7 +331,7 @@ int main(int argc, char **argv)
     CreateThread(NULL, 0, watchdog, NULL, 0, NULL);
     if (!strcmp(mode, "debug")) {
         static char file[700], msg[700];
-        int fl = pick(600), ml = pick(600);
+        int fl = pick(450), ml = pick(450);   // (the text stays within the C++'s 0x418 bytes: past it the C++ overruns its stack)
         for (int i = 0; i < fl; i++) file[i] = (char)(' ' + pick(95));
         for (int i = 0; i < ml; i++) msg[i] = (char)(' ' + pick(95));
         DebugError(pick(8) ? file : NULL, rnd_int(), pick(8) ? msg : NULL);

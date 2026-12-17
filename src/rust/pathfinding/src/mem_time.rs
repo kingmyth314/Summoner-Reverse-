@@ -855,6 +855,24 @@ mod tests {
     }
 
     #[test]
+    fn debug_error_text_cut() {
+        // A text past the C++'s 0x418 bytes (where its sprintf overruns the stack) is cut and counted, never overrun.
+        unsafe {
+            let long = [b'x'; 1200];
+            let mut msg = [0u8; 1201];
+            msg[..1200].copy_from_slice(&long);
+            let before = rs_mem_time_counters.0[C_TEXT_OVERFLOW];
+            rs_mem_time_DebugError(b"f.cpp\0".as_ptr() as *const c_char, -12, msg.as_ptr() as *const c_char);
+            assert_eq!(rs_mem_time_counters.0[C_TEXT_OVERFLOW], before + 1);
+            let mut t = Text { b: [0; TEXT_CAP], n: 0, cut: false };
+            t.put_int(i32::MIN);
+            t.put(b" ");
+            t.put_c(core::ptr::null());
+            assert_eq!(&t.b[..t.n], b"-2147483648 (null)");
+        }
+    }
+
+    #[test]
     fn frame_done_scripted_clock() {
         unsafe {
             // timer: 1 MHz counter, base 0
