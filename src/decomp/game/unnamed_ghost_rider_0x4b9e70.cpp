@@ -79,6 +79,7 @@ bool ghost_loaded;                    // 0x2480944
 // 0x4b9e80  Confidence: exact. init_ccmd_ghost_stage (console_command constructor).
 console_command ccmd_ghost_stage("ghost_stage", "Set Ghost rider's current combat stage", cmd_ghost_stage);   // 0x2480928
 
+#ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_GHOST_RIDER
 #define cmd_ghost_stage cpp_cmd_ghost_stage
 #endif
@@ -94,11 +95,13 @@ void cmd_ghost_stage()
 #ifdef RUST_GHOST_RIDER
 #undef cmd_ghost_stage
 #endif
+#endif // RUST_GHOST_RIDER_RETIRED
 
 // 0x4b9ed0  Confidence: exact. static_init_ccmd_ghost_unlink: "jmp 0x4b9ee0" (entry 310).
 // 0x4b9ee0  Confidence: exact. init_ccmd_ghost_unlink (console_command constructor).
 console_command ccmd_ghost_unlink("ghost_unlink", "Unlinks ghost from mount", cmd_ghost_unlink);   // 0x2480910
 
+#ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_GHOST_RIDER
 #define cmd_ghost_unlink cpp_cmd_ghost_unlink
 #endif
@@ -133,11 +136,13 @@ void cmd_ghost_unlink()
 #ifdef RUST_GHOST_RIDER
 #undef cmd_ghost_unlink
 #endif
+#endif // RUST_GHOST_RIDER_RETIRED
 
 // 0x4b9f90  Confidence: exact. static_init_ccmd_ghost_combat: "jmp 0x4b9fa0" (entry 311).
 // 0x4b9fa0  Confidence: exact. init_ccmd_ghost_combat (console_command constructor).
 console_command ccmd_ghost_combat("ghost_combat", "Puts ghost rider in combat state", cmd_ghost_combat);   // 0x2480300
 
+#ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_GHOST_RIDER
 #define cmd_ghost_combat cpp_cmd_ghost_combat
 #endif
@@ -169,12 +174,14 @@ Character *ghost_find_rider()
 #ifdef RUST_GHOST_RIDER
 #undef ghost_find_rider
 #endif
+#endif // RUST_GHOST_RIDER_RETIRED
 
 // 0x4ba020  Confidence: exact. static_init_ccmd_ghost_solo: "jmp 0x4ba030" (entry 312).
 // 0x4ba030  Confidence: exact. init_ccmd_ghost_solo (console_command constructor; the help text ends
 // with a newline in the binary).
 console_command ccmd_ghost_solo("ghost_solo", "Set ghost without horse\n", cmd_ghost_solo);   // 0x2480938
 
+#ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_GHOST_RIDER
 #define cmd_ghost_solo cpp_cmd_ghost_solo
 #endif
@@ -1423,3 +1430,4 @@ void ghost_minions_deactivate()
 #ifdef RUST_GHOST_RIDER
 #undef ghost_minions_deactivate
 #endif
+#endif // RUST_GHOST_RIDER_RETIRED

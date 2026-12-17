@@ -78,6 +78,7 @@ static_assert(sizeof(boss_attack) == 0x20 && sizeof(boss_threat) == 0x18 && size
 #pragma clang diagnostic pop
 #endif
 
+#ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix defines none of these (src/rust/notes/retire.md)
 // The twelve ai_state members' C++ bodies (game/unnamed_phoenix_0x497ac0.cpp under RUST_PHOENIX).
 struct ai_state_px_cpp : ai_state {
     void cpp_phoenix_set_dive_point();
@@ -121,6 +122,7 @@ void cpp_phoenix_dismount(Character *c);
 void cpp_phoenix_set_ride_anims(Character *c);
 void cpp_phoenix_set_solo(Character *rider);
 void cpp_phoenix_evaluate_target(Character *boss, boss_target *t);
+#endif // RUST_PHOENIX_RETIRED
 
 // The Rust exports (src/rust/pathfinding/src/phoenix.rs). The members take the ai_state as `self_`.
 extern "C" {

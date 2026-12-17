@@ -83,6 +83,7 @@ bool phoenix_loaded;                                          // 0x2452a68
 console_command ccmd_phoenix_stage("phoenix_stage", "Set phoenix rider's current combat stage",
                                    cmd_phoenix_stage);       // 0x24529f8
 
+#ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_PHOENIX
 #define cmd_phoenix_stage cpp_cmd_phoenix_stage
 #endif
@@ -96,11 +97,13 @@ void cmd_phoenix_stage()
 #ifdef RUST_PHOENIX
 #undef cmd_phoenix_stage
 #endif
+#endif // RUST_PHOENIX_RETIRED
 
 // 0x497b20 init_ccmd_phoenix_unlink_thunk (jmp, static initialiser entry 279). Confidence: exact.
 // 0x497b30 init_ccmd_phoenix_unlink (console_command constructor). Confidence: exact.
 console_command ccmd_phoenix_unlink("phoenix_unlink", "Unlinks phoenix to mount", cmd_phoenix_unlink);   // 0x2452a58
 
+#ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_PHOENIX
 #define cmd_phoenix_unlink cpp_cmd_phoenix_unlink
 #endif
@@ -145,11 +148,13 @@ Character *phoenix_find_rider()
 #ifdef RUST_PHOENIX
 #undef phoenix_find_rider
 #endif
+#endif // RUST_PHOENIX_RETIRED
 
 // 0x497c20 init_ccmd_phoenix_solo_thunk (jmp, static initialiser entry 280). Confidence: exact.
 // 0x497c30 init_ccmd_phoenix_solo (console_command constructor). Confidence: exact.
 console_command ccmd_phoenix_solo("phoenix_solo", "Set phoenix without horse\n", cmd_phoenix_solo);   // 0x2452a38
 
+#ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_PHOENIX
 #define cmd_phoenix_solo cpp_cmd_phoenix_solo
 #endif
@@ -163,12 +168,14 @@ void cmd_phoenix_solo()
 #ifdef RUST_PHOENIX
 #undef cmd_phoenix_solo
 #endif
+#endif // RUST_PHOENIX_RETIRED
 
 // 0x497c70 init_ccmd_phoenix_combat_thunk (jmp, static initialiser entry 281). Confidence: exact.
 // 0x497c80 init_ccmd_phoenix_combat (console_command constructor). Confidence: exact.
 console_command ccmd_phoenix_combat("phoenix_combat", "Sets phoenix rider in combat state",
                                     cmd_phoenix_combat);     // 0x2452a48
 
+#ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_PHOENIX
 #define cmd_phoenix_combat cpp_cmd_phoenix_combat
 #endif
@@ -1456,3 +1463,4 @@ void phoenix_evaluate_target(Character *boss, boss_target *t)
 #ifdef RUST_PHOENIX
 #undef phoenix_evaluate_target
 #endif
+#endif // RUST_PHOENIX_RETIRED

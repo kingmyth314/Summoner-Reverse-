@@ -209,9 +209,17 @@ void rust_phoenix_frame() {}
 
 void rust_phoenix_level_loaded() {}
 
+#if defined(RUST_PHOENIX_RETIRED)
+// Round 7 (2026-12-16; src/rust/notes/retire.md): link-build --retire phoenix links the 38 public names straight to
+// their Rust exports (lld's /alternatename, one per name, from the RETIRE table of tools/link-build.mjs), so no C++
+// forwarder is compiled; the unit's C++ bodies are compiled out, and there is no check build. What stays here: the
+// shims above (the Rust's calls into the C++ game) and the counters' report.
+#else
 static ai_state_px_cpp *cpp_ai(ai_state *s) { return RG_CPP_REF(ai_state_px_cpp, s); }
+#endif
 
-#ifndef RUST_PHOENIX_CHECK
+#if defined(RUST_PHOENIX_RETIRED)
+#elif !defined(RUST_PHOENIX_CHECK)
 
 // ---- --rust: every name forwards to the Rust --------------------------------------------------------------------------
 

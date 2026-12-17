@@ -3,7 +3,7 @@
 // temporary libjpeg stub), linked against VC6's libraries into build/link/Sum-rebuilt.exe.
 //
 //   node tools/link-build.mjs [--config shipped|fixed|experimental] [--recompile] [--force] [--define NAME ...] [--out DIR]
-//                             [--compiler clang [--arch x64 [--rust | --rust-check | --retire MODULE] [--profile-units U1,U2]]]
+//                             [--compiler clang [--arch x64 [--rust | --rust-check | --retire M1,M2] [--profile-units U1,U2]]]
 //
 // Objects are cached in DIR/obj and rebuilt when the source or a header it includes is newer (or with --recompile;
 // shader files need it). A build with other --define options than the last one (DIR/defines.txt) recompiles everything: a
@@ -62,17 +62,21 @@ if (x64 && !useClang) { console.error("--arch x64 needs --compiler clang"); proc
 // sides, returns the C++ result and logs differences and per-function counters to experimental.log. --rust means
 // every ported module. Own output folders (<dir>-rust, <dir>-rustcheck) and exe names, so the normal player build is
 // untouched.
-// --retire M (round 6, the retirement pilot, 2026-12-16; src/rust/notes/retire.md): a --rust build without module M's
-// C++. It defines RUST_<M>_RETIRED, under which the module's unit compiles none of its ported functions (no cpp_*
-// reference copies) and its glue no forwarders and no check code; the public names the rest of the game calls are
-// linked straight to the Rust exports by lld's /alternatename (RETIRE[M].aliases), and the address table gets their
-// rows from the Rust names. Implies --rust; not with --rust-check (a retired module has no C++ to compare with). Own
-// output folder and exe name (suffix -rust-retire-<m>), so no other build changes. The module is then checked across
-// two exes: this one against the settled reference build (--define SETTLE_UNINIT).
+// --retire M1,M2 (round 6, the retirement pilot, 2026-12-16; round 7 made it a table of modules, 2026-12-16;
+// src/rust/notes/retire.md): a --rust build without the C++ of the listed modules. Each defines RUST_<M>_RETIRED, under
+// which the module's unit(s) compile none of their ported functions (no cpp_* reference copies) and its glue no
+// forwarders and no check code; the public names the rest of the game calls are linked straight to the Rust exports by
+// lld's /alternatename (RETIRE[M].aliases), and the address table gets their rows from the Rust names. Implies --rust;
+// not with --rust-check (a retired module has no C++ to compare with). Own output folder and exe name (suffix
+// -rust-retire-<m1>-<m2>), so no other build changes. The modules are then checked across two exes: this one against
+// the settled reference build (--define SETTLE_UNINIT). A row: the define; the unit(s), glue and header (paths under
+// src/decomp; the link reports the .text the units and the glue keep); the aliases, [qualified name as lld's map lists
+// it, Itanium-mangled symbol the C++ callers use, Rust export]. Every forwarder of the normal --rust glue is a lone tail
+// call (jmp rs_<name>), so the rows can be generated from that glue object (llvm-objdump -d -r; retire.md, "Round 7").
 const RETIRE = {
   khosani_lab: {
     define: "RUST_KHOSANI_LAB_RETIRED",
-    // [qualified name as lld's map lists it, Itanium-mangled symbol the C++ callers use, Rust export]
+    units: ["game/level_script_khosani_lab.cpp"], glue: "modern/rust_khosani_lab.cpp", header: "include/engine/rust/khosani_lab_rust.h",
     aliases: [
       ["ls_khosanilab_init", "_Z18ls_khosanilab_initv", "rs_ls_khosanilab_init"],
       ["ls_khosanilab_frame", "_Z19ls_khosanilab_framev", "rs_ls_khosanilab_frame"],
@@ -83,16 +87,107 @@ const RETIRE = {
       ["ls_khosanilab_puzzle_build_grid", "_Z31ls_khosanilab_puzzle_build_gridv", "rs_ls_khosanilab_puzzle_build_grid"],
     ],
   },
+  phoenix: {
+    define: "RUST_PHOENIX_RETIRED",
+    units: ["game/unnamed_phoenix_0x497ac0.cpp"], glue: "modern/rust_phoenix.cpp", header: "include/engine/rust/phoenix_rust.h",
+    aliases: [
+      ["cmd_phoenix_stage", "_Z17cmd_phoenix_stagev", "rs_cmd_phoenix_stage"],
+      ["cmd_phoenix_unlink", "_Z18cmd_phoenix_unlinkv", "rs_cmd_phoenix_unlink"],
+      ["phoenix_find_rider", "_Z18phoenix_find_riderv", "rs_phoenix_find_rider"],
+      ["cmd_phoenix_solo", "_Z16cmd_phoenix_solov", "rs_cmd_phoenix_solo"],
+      ["cmd_phoenix_combat", "_Z18cmd_phoenix_combatv", "rs_cmd_phoenix_combat"],
+      ["ai_state::phoenix_set_dive_point", "_ZN8ai_state22phoenix_set_dive_pointEv", "rs_phoenix_set_dive_point"],
+      ["ai_state::phoenix_reposition_update", "_ZN8ai_state25phoenix_reposition_updateEv", "rs_phoenix_reposition_update"],
+      ["ai_state::phoenix_wander_update", "_ZN8ai_state21phoenix_wander_updateEv", "rs_phoenix_wander_update"],
+      ["phoenix_timer_c4_set_random", "_Z27phoenix_timer_c4_set_randomii", "rs_phoenix_timer_c4_set_random"],
+      ["ai_state::phoenix_end_move_3a", "_ZN8ai_state19phoenix_end_move_3aEv", "rs_phoenix_end_move_3a"],
+      ["ai_state::phoenix_end_move_3b", "_ZN8ai_state19phoenix_end_move_3bEv", "rs_phoenix_end_move_3b"],
+      ["ai_state::phoenix_seat_rider", "_ZN8ai_state18phoenix_seat_riderEv", "rs_phoenix_seat_rider"],
+      ["ai_state::phoenix_boss_load", "_ZN8ai_state17phoenix_boss_loadEv", "rs_phoenix_boss_load"],
+      ["phoenix_rider_set_flinch", "_Z24phoenix_rider_set_flinchP9move_info", "rs_phoenix_rider_set_flinch"],
+      ["phoenix_set_stage1_anims", "_Z24phoenix_set_stage1_animsP9Character", "rs_phoenix_set_stage1_anims"],
+      ["phoenix_setup_anims_wrapper", "_Z27phoenix_setup_anims_wrapperP9Character", "rs_phoenix_setup_anims_wrapper"],
+      ["phoenix_setup_anims", "_Z19phoenix_setup_animsP9Character", "rs_phoenix_setup_anims"],
+      ["phoenix_unload", "_Z14phoenix_unloadv", "rs_phoenix_unload"],
+      ["ai_state::phoenix_ai_idle", "_ZN8ai_state15phoenix_ai_idleEv", "rs_phoenix_ai_idle"],
+      ["ai_state::phoenix_choose_attack", "_ZN8ai_state21phoenix_choose_attackEv", "rs_phoenix_choose_attack"],
+      ["phoenix_timer_c0_set_random", "_Z27phoenix_timer_c0_set_randomii", "rs_phoenix_timer_c0_set_random"],
+      ["phoenix_pick_weighted_move", "_Z26phoenix_pick_weighted_moveP11boss_targetiibb", "rs_phoenix_pick_weighted_move"],
+      ["phoenix_threat_find", "_Z19phoenix_threat_findi", "rs_phoenix_threat_find"],
+      ["ai_state::phoenix_ai_frame", "_ZN8ai_state16phoenix_ai_frameEv", "rs_phoenix_ai_frame"],
+      ["ai_state::phoenix_stage_transition_move", "_ZN8ai_state29phoenix_stage_transition_moveEv", "rs_phoenix_stage_transition_move"],
+      ["ai_state::phoenix_check_stage", "_ZN8ai_state19phoenix_check_stageEv", "rs_phoenix_check_stage"],
+      ["phoenix_get_attack_range", "_Z24phoenix_get_attack_rangeP9CharacterPf", "rs_phoenix_get_attack_range"],
+      ["phoenix_cast_special", "_Z20phoenix_cast_specialP9Characteri", "rs_phoenix_cast_special"],
+      ["phoenix_special_strike", "_Z22phoenix_special_strikeP9CharacterS0_", "rs_phoenix_special_strike"],
+      ["phoenix_select_ranged_move", "_Z26phoenix_select_ranged_moveP9Character", "rs_phoenix_select_ranged_move"],
+      ["phoenix_anim_remap_in", "_Z21phoenix_anim_remap_inP9CharacterPi", "rs_phoenix_anim_remap_in"],
+      ["phoenix_anim_remap_out", "_Z22phoenix_anim_remap_outP9CharacterPi", "rs_phoenix_anim_remap_out"],
+      ["phoenix_set_foot_anims", "_Z22phoenix_set_foot_animsP9Character", "rs_phoenix_set_foot_anims"],
+      ["phoenix_script_hook", "_Z19phoenix_script_hookP9Character", "rs_phoenix_script_hook"],
+      ["phoenix_dismount", "_Z16phoenix_dismountP9Character", "rs_phoenix_dismount"],
+      ["phoenix_set_ride_anims", "_Z22phoenix_set_ride_animsP9Character", "rs_phoenix_set_ride_anims"],
+      ["phoenix_set_solo", "_Z16phoenix_set_soloP9Character", "rs_phoenix_set_solo"],
+      ["phoenix_evaluate_target", "_Z23phoenix_evaluate_targetP9CharacterP11boss_target", "rs_phoenix_evaluate_target"],
+    ],
+  },
+  ghost_rider: {
+    define: "RUST_GHOST_RIDER_RETIRED",
+    units: ["game/unnamed_ghost_rider_0x4b9e70.cpp"], glue: "modern/rust_ghost_rider.cpp", header: "include/engine/rust/ghost_rider_rust.h",
+    aliases: [
+      ["cmd_ghost_stage", "_Z15cmd_ghost_stagev", "rs_cmd_ghost_stage"],
+      ["cmd_ghost_unlink", "_Z16cmd_ghost_unlinkv", "rs_cmd_ghost_unlink"],
+      ["cmd_ghost_combat", "_Z16cmd_ghost_combatv", "rs_cmd_ghost_combat"],
+      ["ghost_find_rider", "_Z16ghost_find_riderv", "rs_ghost_find_rider"],
+      ["cmd_ghost_solo", "_Z14cmd_ghost_solov", "rs_cmd_ghost_solo"],
+      ["ghost_find_floor_below", "_Z22ghost_find_floor_belowP9CharacteriP7vector3", "rs_ghost_find_floor_below"],
+      ["ai_state::ghost_rider_boss_load", "_ZN8ai_state21ghost_rider_boss_loadEv", "rs_ghost_rider_boss_load"],
+      ["ghost_timer_set_random", "_Z22ghost_timer_set_randomii", "rs_ghost_timer_set_random"],
+      ["ghost_set_stage1_anims", "_Z22ghost_set_stage1_animsP9Character", "rs_ghost_set_stage1_anims"],
+      ["ghost_setup_anims_unmounted", "_Z27ghost_setup_anims_unmountedP9Character", "rs_ghost_setup_anims_unmounted"],
+      ["ghost_setup_anims", "_Z17ghost_setup_animsP9Character", "rs_ghost_setup_anims"],
+      ["ghost_init_move_ptrs", "_Z20ghost_init_move_ptrsv", "rs_ghost_init_move_ptrs"],
+      ["ghost_unload", "_Z12ghost_unloadv", "rs_ghost_unload"],
+      ["ghost_script_hook", "_Z17ghost_script_hookP9Character", "rs_ghost_script_hook"],
+      ["ai_state::ghost_seat_rider", "_ZN8ai_state16ghost_seat_riderEv", "rs_ghost_seat_rider"],
+      ["ai_state::ghost_ai_idle", "_ZN8ai_state13ghost_ai_idleEv", "rs_ghost_ai_idle"],
+      ["ai_state::ghost_wander_update", "_ZN8ai_state19ghost_wander_updateEv", "rs_ghost_wander_update"],
+      ["ai_state::ghost_wander_start", "_ZN8ai_state18ghost_wander_startEv", "rs_ghost_wander_start"],
+      ["ai_state::ghost_choose_attack", "_ZN8ai_state19ghost_choose_attackEv", "rs_ghost_choose_attack"],
+      ["ghost_timer2_set_random", "_Z23ghost_timer2_set_randomii", "rs_ghost_timer2_set_random"],
+      ["ghost_update_attack_points", "_Z26ghost_update_attack_pointsP9Character", "rs_ghost_update_attack_points"],
+      ["ghost_choose_move_target", "_Z24ghost_choose_move_targetP9Character", "rs_ghost_choose_move_target"],
+      ["ai_state::ghost_ai_frame", "_ZN8ai_state14ghost_ai_frameEv", "rs_ghost_ai_frame"],
+      ["ai_state::ghost_update_stage", "_ZN8ai_state18ghost_update_stageEv", "rs_ghost_update_stage"],
+      ["ghost_anim_remap_in", "_Z19ghost_anim_remap_inP9CharacterPi", "rs_ghost_anim_remap_in"],
+      ["ghost_anim_remap_out", "_Z20ghost_anim_remap_outP9CharacterPi", "rs_ghost_anim_remap_out"],
+      ["ghost_set_foot_anims", "_Z20ghost_set_foot_animsP9Character", "rs_ghost_set_foot_anims"],
+      ["ghost_dismount", "_Z14ghost_dismountP9Character", "rs_ghost_dismount"],
+      ["ghost_set_ride_anims", "_Z20ghost_set_ride_animsP9Character", "rs_ghost_set_ride_anims"],
+      ["ghost_cast_special", "_Z18ghost_cast_specialP9Characteri", "rs_ghost_cast_special"],
+      ["ghost_fire_attack", "_Z17ghost_fire_attackP9CharacterS0_", "rs_ghost_fire_attack"],
+      ["ghost_target_flags", "_Z18ghost_target_flagsP9CharacterP11boss_target", "rs_ghost_target_flags"],
+      ["ghost_is_own_move", "_Z17ghost_is_own_moveP9Character", "rs_ghost_is_own_move"],
+      ["ghost_attack_test", "_Z17ghost_attack_testP9Character", "rs_ghost_attack_test"],
+      ["ghost_point_in_attack_cone", "_Z26ghost_point_in_attack_coneP9CharacterP11boss_attack", "rs_ghost_point_in_attack_cone"],
+      ["ghost_resolve_hit", "_Z17ghost_resolve_hitP9Character", "rs_ghost_resolve_hit"],
+      ["ghost_revive_minions", "_Z20ghost_revive_minionsv", "rs_ghost_revive_minions"],
+      ["ghost_set_solo", "_Z14ghost_set_soloP9Character", "rs_ghost_set_solo"],
+      ["ghost_minions_deactivate", "_Z24ghost_minions_deactivatev", "rs_ghost_minions_deactivate"],
+    ],
+  },
 };
-const retireName = opt("--retire"), retire = retireName ? RETIRE[retireName] : null;
-if (retireName && !retire) { console.error(`--retire: unknown module ${retireName} (${Object.keys(RETIRE).join(", ")})`); process.exit(2); }
+const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
+const retireUnknown = retireNames.filter((m) => !RETIRE[m]);
+if (args.includes("--retire") && !retireNames.length || retireUnknown.length) { console.error(`--retire: unknown module ${retireUnknown.join(", ") || "(none given)"} (${Object.keys(RETIRE).join(", ")})`); process.exit(2); }
+const retires = retireNames.map((m) => RETIRE[m]), retire = retires.length > 0, retireAliases = retires.flatMap((r) => r.aliases);
 if (retire && flag("--rust-check")) { console.error("--retire cannot go with --rust-check (the retired module has no C++ to compare)"); process.exit(2); }
 const rustCheck = flag("--rust-check"), rust = rustCheck || flag("--rust") || !!retire;
 if (rust && !x64) { console.error("--rust / --rust-check need --compiler clang --arch x64 (the Rust port is 64-bit only)"); process.exit(2); }
 // Round 1 of the parallel port (2026-12-13): one define pair per module slot; each module's files are its own.
 const RUST_MODULES = ["PFGEOM", "PATHFINDING", "COMBAT", "GHOST_RIDER", "CAMERA", "MATRIX", "KHOSANI_LAB", "LOCALIZE", "PARTY_INVENTORY", "AI_THINK", "GAMETARGET", "PHOENIX", "AI", "AI_COMBAT", "AI_MOVE", "BOSS_AI", "SERPENT", "TIGER", "SMALL_BOSSES", "PLAYER", "ITEMS", "VECQUAT", "CHARACTER_INSTANCE", "OBJECTS", "AI_GROUPS", "CHARACTERS", "AVOIDANCE", "GOALS_DOORS", "SPELLS", "GAMEPLAY", "PYRUL_MACHIVAL", "LATE_BOSSES", "TENTACLE", "EVIL_JOSEPH", "SKELETON", "CUTSCENE", "CHARACTERINFO", "VISIBILITY_STATES", "CONVERSATION", "FX", "EFFECT_MEM", "VFX", "PARSE_STRINGS", "CA_MESH", "MAINMENU", "REGISTRY", "LS_CORE", "LS_COMMON", "LS_LENELE", "LS_WORLD", "LS_IONA", "LS_WOLONG", "LS_TEMPLES", "HARNESS", "UI_SCREENS", "GAME_MISC", "ENGINE_MISC", "VFILE", "FILES", "MEM_TIME", "INPUT_OS", "UI_GADGET", "UI_WIDGETS"];  // round 2: 2026-12-13; round 3: 2026-12-14; round 4 and 5: 2026-12-15; round 6: 2026-12-16; round 7: 2026-12-16
 if (rust) defines.push(...RUST_MODULES.map((m) => "RUST_" + m), ...(rustCheck ? RUST_MODULES.map((m) => "RUST_" + m + "_CHECK") : []));
-if (retire) defines.push(retire.define);
+if (retire) defines.push(...retires.map((r) => r.define));
 // --profile-units U1,U2 (2026-12-13, round 2 of the Rust port; 64-bit clang only): the listed units (paths as in
 // vc6-matches.txt, e.g. game/gametarget.cpp) are compiled with clang's source-based coverage
 // (-fprofile-instr-generate -fcoverage-mapping) and the exe links the profile runtime; it writes a .profraw at a normal
@@ -101,7 +196,7 @@ if (retire) defines.push(retire.define);
 const profileUnits = opt("--profile-units") ? opt("--profile-units").split(",").map((u) => u.trim().replace(/\\/g, "/")).filter(Boolean) : [];
 if (profileUnits.length && !x64) { console.error("--profile-units needs --compiler clang --arch x64"); process.exit(2); }
 const profileFlags = ["-fprofile-instr-generate", "-fcoverage-mapping"];
-const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireName}` : "") + (profileUnits.length ? "-prof" : "");
+const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireNames.join("-")}` : "") + (profileUnits.length ? "-prof" : "");
 // VULKAN_SDK: see the in-source host below (the Vulkan back end, L4).
 const vulkanSdk = x64 && process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h")) ? process.env.VULKAN_SDK : null;
 const exeName = config.name + (useClang ? "-clang" : "") + (x64 ? "-x64" : "") + rustSuffix;
@@ -345,7 +440,7 @@ if (x64) {
     "dxguid", "opengl32", "glu32", "comdlg32", "version", "rasapi32", "wininet", "msacm32", "winmm"].map((l) => `-l${l}`);
   writeFileSync(join(out, "objs-x64.rsp"), objs.map((o) => `"${o.replace(/\\/g, "/")}"`).join("\n") + "\n");
   const r = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-mwindows", "-static", "-o", `${exeName}.exe`,
-    "@objs-x64.rsp", ...mingwLibs, ...(retire ? retire.aliases.map(([, sym, rs]) => `-Wl,-Xlink=-alternatename:${sym}=${rs}`) : []), `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
+    "@objs-x64.rsp", ...mingwLibs, ...retireAliases.map(([, sym, rs]) => `-Wl,-Xlink=-alternatename:${sym}=${rs}`), `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
     ...(flag("--force") ? ["-Wl,--unresolved-symbols=ignore-all"] : [])],
     { cwd: out, encoding: "latin1", maxBuffer: 1 << 28 });
   text = (r.stdout || "") + (r.stderr || "") + (r.status ? `\n(exit ${r.status})` : "");
@@ -409,6 +504,21 @@ if (useClang) {
 for (const n of unres) console.log(`  unresolved ${n}`);
 for (const n of multi) console.log(`  multiple ${n}`);
 const exe = join(out, `${exeName}.exe`);
+// --retire (round 7): the .text each retired module's unit(s) and glue keep in the exe, from the map (the unit keeps
+// only what is not ported: static initialisers, constructors, console-command objects; the glue its shims and report).
+if (retire && existsSync(join(out, `${exeName}.map`))) {
+  const map = readFileSync(join(out, `${exeName}.map`), "latin1");
+  const textOf = (src) => {
+    const obj = `/obj/${src.replace(/\.(cpp|c)$/, "").replace(/\//g, "_")}.obj:(.text`;
+    let n = 0;
+    for (const l of map.split(/\r?\n/)) if (l.includes(obj)) n += parseInt(l.slice(9, 17), 16);
+    return n;
+  };
+  for (const m of retireNames) {
+    const r = RETIRE[m];
+    console.log(`retired ${m}: .text kept ${r.units.map((u) => `${u} ${textOf(u)}`).join(", ")}, ${r.glue} ${textOf(r.glue)} bytes; ${r.aliases.length} aliases`);
+  }
+}
 
 // The address table SummonerFix's agent mode uses in the rebuilt exe (src/summonerfix/rebuilt.c): Sum.exe address,
 // size (up to the next sum.symbols entry) and the rebuilt address of every symbol both builds know, joined through
@@ -419,7 +529,7 @@ if (x64 && existsSync(dump) && existsSync(mapPath)) {
   // The x64 exe's table, for the in-source agent mode: tools/addr-table.mjs (shared with tools/spike-build.mjs).
   // --retire: a retired module's public names exist only as /alternatename aliases, which the map does not list; their
   // rows (callstr, callt ...) take the Rust export's address.
-  const n = writeX64AddrTable(repo, mapPath, join(out, `${exeName}.addr`), retire ? retire.aliases : []);
+  const n = writeX64AddrTable(repo, mapPath, join(out, `${exeName}.addr`), retireAliases);
   console.log(`address table: ${n} symbols (${exeName}.addr, against base 0x400000)`);
 } else if (x64) {
   console.log("no address table: build/hybrid-all/hybrid-addrs.txt missing (run a full hybrid-build first)");
