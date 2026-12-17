@@ -25,6 +25,14 @@
 #include "vsdk/math/vector.h"
 #include "vsdk/math/matrix.h"
 
+// The Rust port (round 7, module vfile; src/rust/notes/vfile.md): with RUST_VFILE File's members below are the C++
+// reference bodies, members of File_vf_cpp under the same names (engine/rust/vfile_rust.h); the public names are in
+// modern/rust_vfile.cpp. In --rust-check the world calls go through the glue's recorder (the header's macros).
+#ifdef RUST_VFILE
+#define VFILE_UNIT
+#include "engine/rust/vfile_rust.h"
+#endif
+
 // ---- .bss ------------------------------------------------------------------------------------------
 // The constructors are the empty default ones (0x505530 for all three small types, folded; 0x50f660
 // matrix::matrix). Initialiser order = definition order: 0x525720, 0x525740, 0x525760, 0x525780 (each a
@@ -40,6 +48,9 @@ quaternion file_identity_quaternion;       // 0x2cbf4c8
 matrix file_default_matrix;                // 0x2cbf518
 matrix43 file_default_matrix43;            // 0x2cbf4e8
 
+#ifdef RUST_VFILE
+#define File File_vf_cpp
+#endif
 // 0x5257a0  Confidence: exact (cdecl: a static member). uint16 length, then the text.
 void File::read_String_raw(File *f, String *s)
 {
