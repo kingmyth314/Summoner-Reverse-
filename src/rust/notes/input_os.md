@@ -212,3 +212,26 @@ See the final section, "Results" (filled in at the end of the round).
   cmd_sysinfo, PrintSystemInfo, cpu_identify, cpu_read_tsc and cmd_slew / slew_set_enabled.
 
 ## Results
+
+All Observed on 2026-12-16 in this worktree:
+- `cargo test --release` (src/rust/pathfinding): 170 passed, 0 failed (input_os's own test: the C string helpers and
+  the text builder; the game side is `#[cfg(not(test))]`, as ui_screens does).
+- **Difftest** (`node tools/rust-input_os-difftest.mjs --cases 30000 --seeds 4`): **0 differences** in 120,000 random
+  calls, every one of the 65 functions called (about 1,800 calls each), 6.9 s. Through the glue's check (C++ first,
+  recorder, replay) for 62 (cpu_identify and PrintSystemInfo with `input_os_check_heavy = 1`), directly for the three
+  trace-only ones.
+- **Mutants** (`--mutate all`, one change per Rust function, 68 in all, `slew_mode_on`, `set_numlock` and `scancode_of`
+  included): the first run caught 61 of 68; the 7 missed were 4 weak cases in the difftest (the f32/f64 truncation of
+  camera_key_yaw, the AZERTY codes, NumLock state 1, the TSC step too small for cpu_identify's MHz rounding) and 3 weak
+  or equivalent mutants (key_to_ascii's 0x7e entry is 0xff either way; mouse_di_init's coop flags are not observed by
+  the fake device; clamp_int's off-by-one at hi + 1 only). After strengthening the difftest and replacing the three
+  mutants: **7 of 7 caught**, so 68 of 68 (the 61 were caught on the weaker difftest; the stronger one only adds cases).
+- `--rust-check` and `--rust` (x64 experimental clang): unresolved 0; multiply defined 0.
+- Plain x64, `--define SETTLE_UNINIT` (x64) and `--config fixed` (VC6): unresolved 0; multiply defined 0.
+- Strict sweep of the five units (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only 'unnamed_(input_0x4343a0|key_0x5093a0|mouse_0x500a30|os_0x530b90|os_0x531bf0)' --check src/decomp/vc6-matches.txt`):
+  88 match, 88 matched before, **0 lost** (the survey's 89 counts the inline slew_mode_on, which VC6 does not emit
+  separately).
+- Not run (Unknown until the game agent runs it): any scenario on the `--rust` / `--rust-check` exes; requested in
+  `R7\game\requests.md` (walk-masad, writer-console-engine, gametarget-mouse, inventory-shop, camera-modes,
+  input_os-sysinfo; plain and settled against `--rust`, and the `rust input_os:` lines of a `--rust-check` run).
+- End: 2026-12-16 21:02.
