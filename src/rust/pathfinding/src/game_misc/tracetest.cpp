@@ -755,6 +755,31 @@ int main(int argc, char **argv)
         A.hit_rec = the_hit;
         A.g = g0;
         A.face = &g0->faces[rnd() % g0->num_faces];
+        if (!chain && rnd() % 4) {
+            // Aim the ray at a point of a face (so that the hit paths run): from one side of its plane through it, in the
+            // object's frame (local_start / local_dir, for the face and tree tests called directly) and in the world
+            // (start / dir, for lobj_raycast and _all, whose transform gives about the same local ray).
+            s3d_face *f = coin() ? A.face : &g0->faces[rnd() % g0->num_faces];
+            vector3 *v0 = &g0->vertices[f->v[0]], *v1 = &g0->vertices[f->v[1]], *v2 = &g0->vertices[f->v[2]];
+            float u = rf(0, 1), v = rf(0, 1);
+            if (u + v > 1.0f) { u = 1.0f - u; v = 1.0f - v; }
+            vector3 p = *v0 + (*v1 - *v0) * u + (*v2 - *v0) * v;
+            vector3 n = f->normal * (coin() ? 1.0f : -1.0f);
+            if (rnd() % 3 == 0)
+                n = vector3(rf(-1, 1), rf(-1, 1), rf(-1, 1));
+            the_ray->local_start = p + n * rf(0.2f, 3.0f);
+            the_ray->local_dir = (p - the_ray->local_start) * rf(1.05f, 2.5f);
+            lobj *l0 = &the_lobjs[0];
+            the_ray->start = l0->pos + the_ray->local_start.unrotated(l0->orient);
+            the_ray->dir = the_ray->local_dir.unrotated(l0->orient);
+            the_ray->face = f;
+            if (coin()) {
+                the_ray->require_flags = 0;
+                the_ray->exclude_flags = 0;
+            }
+            if (coin())
+                A.face = f;
+        }
         A.block = &g0->block;
         A.root = g0->block._unk04;
         if (A.i >= nl)
@@ -769,6 +794,8 @@ int main(int argc, char **argv)
             f = 48 + (int)(rnd() % 2) * 4;   // lobj_raycast or lobj_raycast_bsp on the chain
         if (pub && !rows[f].pub)
             pub = false;
+        if ((f == 8 || f == 11) && rnd() % 4)   // the L_CMPLT / D_CMPLT handlers: mostly a level or difficulty in range
+            memcpy(A.data, &A.level, 4);
         if (f == 37 && !A.name)   // queue_contains: the C runtime's _stricmp faults on NULL on both sides (no caller passes it)
             A.name = file_names[0];
         if (verbose) {

@@ -12,7 +12,7 @@ the main loop's one frame), `_level_complete_0x4b0960`, `_rand_levels_0x4ee840`,
 - **Pre-port check:** no behavioural C++ error. Three open rounding differences of the 64-bit build in the ray unit
   are listed (not fixed: below). One dual-call request (`lobj_raycast_bsp`).
 - **Outside the game (Observed):** the trace test found **0 differences** in 100,000 cases (seed 1), and the check
-  wrapper's 5,653 comparisons on the way found 0. Mutants: see "Check results".
+  wrapper's 5,496 comparisons on the way found 0. **55 of 55 per-function mutants caught.**
 - No `SETTLE_UNINIT` site: no never-written read was found.
 
 Nothing was run in the game (the brief). No new scenario: 46 of the 55 ported functions are reached by existing
@@ -23,11 +23,13 @@ scenarios (class a); the other 9 have no single-player path or a writer request 
 | Step | Clock |
 |---|---|
 | Start (step 0: fast-forward to 20682d9, Sum.exe and hybrid-addrs.txt copied) | 19:45:37 |
-| End of the pre-port check (three non-matching functions read; requests to the writer and the dual-call agent) | about 19:58 |
+| End of the pre-port check (three non-matching functions read; requests to the writer and the dual-call agent) | about 19:57 |
 | Rust, glue and rename windows written; cargo check clean; all units compile with both defines | about 20:11 |
 | First commit (abdb9fa); strict sweep of the eight units: 0 lost | 20:12 to 20:14 |
-| Trace test: first 0-difference run (100,000 cases) | about 20:33 |
-| Mutants; link builds `--rust`, `--rust-check`, plain x64, `--config fixed` (lock queue) | from 20:34 |
+| Trace test: first 0-difference run (100,000 cases) | about 20:22 |
+| Mutants, first run (48 of 55 caught); the ray cases aimed at faces, three mutants replaced | 20:23 to 20:27 |
+| Link builds `--rust` (first build of the Rust, 20:24 to about 20:45), `--rust-check`, plain x64, `--config fixed` (lock queue) | 20:24 to about 21:15 |
+| All 55 mutants caught; notes; end | 21:20 |
 
 ## The function ledger
 
@@ -186,13 +188,22 @@ two .bss words, and reads the level geometry. Struck for the rest: every other p
 
 - `cargo test --release`: the module's 3 tests pass (string helpers, the double-folded BSP normal, dot / centroid /
   ray end).
-- Trace test (`node tools/rust-game_misc-difftest.mjs`): **0 differences in 100,000 cases** (seed 1; 184,327 logged
-  world calls; 5,653 cases through the check wrapper, 0 differences). Each function ran in 1,425 to 1,767 cases (the
-  two chain cases' functions about 5,260).
-- Mutants: MUTANTS_RESULT
+- Trace test (`node tools/rust-game_misc-difftest.mjs`): **0 differences in 100,000 cases** (seed 1; 182,582 logged
+  world calls; 5,496 cases through the check wrapper, 0 differences). Each function ran in about 1,400 to 1,800 cases
+  (`lobj_raycast` and `lobj_raycast_bsp` about 5,200 each, with the chain cases). A first version (random rays, 184,327
+  calls, 0 differences) left the hit paths of the ray tests nearly unexercised: 7 of 55 mutants were not caught. Since
+  then three ray cases in four aim at a point of a face.
+- Mutants (`--mutate all`, 20,000 cases each, plus reruns of the replaced ones): **55 of 55 caught**. Replaced as too
+  weak (equal results by construction): `effect_stream_queue_add` (a strncpy length past every test name),
+  `lobj_raycast_bsp` (a crossing band of 0.03), `lobj_raycast_all` (t == stop_t), `lobj_sphere_test_faces`
+  (`_unk20 = 2` on the edge path). **Weak spot:** the sphere test's edge / vertex hit path (`ix_sphere_polygon` after a
+  missed plane hit) is rarely or never taken in the trace test; it runs in the game (878,416 calls of the function in
+  the survey) and is covered there by the lead's traces.
+- `cargo test --release` (the whole crate): 172 passed.
 - Strict sweep of the eight units (`VC6_STRICT=1 ... --only "unnamed_(gameseq|...)_"`): 56 match, 3 differ (as before),
   **0 lost**.
-- Builds: BUILDS_RESULT
+- Builds (through the lock): `--rust`, `--rust-check`, plain x64 and `--config fixed` (VC6): each
+  "unresolved 0; multiply defined 0"; the `--rust` build wrote its `.addr`.
 
 ## Events (counters after the functions)
 

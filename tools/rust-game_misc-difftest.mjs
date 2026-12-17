@@ -84,7 +84,7 @@ const MUTANTS = [
   ["cutscene_script_is_active", "cutscene_script", "cutscene_script_is_active", "(game_flags & GF_CUTSCENE)", "(game_flags & 0x40)"],
   ["effects_read_all_bases", "effectstream", "effects_read_all_bases", "effect_base_read(i,", "effect_base_read(i + 1,"],
   ["effect_stream_init", "effectstream", "effect_stream_init", "effect_stream_state = EFFECT_STREAM_IDLE;", "effect_stream_state = EFFECT_STREAM_DONE;"],
-  ["effect_stream_queue_add", "effectstream", "effect_stream_queue_add", "EFFECT_STREAM_NAME_LEN);", "EFFECT_STREAM_NAME_LEN - 1);"],
+  ["effect_stream_queue_add", "effectstream", "effect_stream_queue_add", "effect_stream_queue_count >= EFFECT_STREAM_QUEUE_SIZE", "effect_stream_queue_count >= 5"],
   ["effect_stream_queue_contains", "effectstream", "effect_stream_queue_contains", "== 0)", "!= 0)"],
   ["effect_stream_start", "effectstream", "effect_stream_start", "effect_stream_cur = -1;", "effect_stream_cur = 0;"],
   ["effect_stream_next", "effectstream", "effect_stream_next", "return 1;", "return 2;"],
@@ -99,9 +99,9 @@ const MUTANTS = [
   ["lobj_raycast", "lobj_raycast", "lobj_raycast", "if (ray->exclude_flags & l->flags)", "if (ray->exclude_flags & l->flags & 7)"],
   ["lobj_ray_test_geometry", "lobj_raycast", "lobj_ray_test_geometry", "ray->_unk18 < 0.0001f", "ray->_unk18 <= 0.0001f"],
   ["lobj_ray_test_faces", "lobj_raycast", "lobj_ray_test_faces", "if (!(face->flags & 0x200))", "if (!(face->flags & 0x220))"],
-  ["lobj_sphere_test_faces", "lobj_raycast", "lobj_sphere_test_faces", "hit->_unk20 = 1;", "hit->_unk20 = 2;"],
-  ["lobj_raycast_bsp", "lobj_raycast", "lobj_raycast_bsp", "if (lo <= LOBJ_BSP_EPSILON && hi >= -LOBJ_BSP_EPSILON)", "if (lo <= LOBJ_BSP_EPSILON && hi >= 0.0f)"],
-  ["lobj_raycast_all", "lobj_raycast", "lobj_raycast_all", "if ((ray->flags & 4) && hit->t < ray->stop_t)", "if ((ray->flags & 4) && hit->t <= ray->stop_t)"],
+  ["lobj_sphere_test_faces", "lobj_raycast", "lobj_sphere_test_faces", "if (t < 0.0f || t > 1.0f) {", "if (t < 0.0f || t > 0.5f) {"],
+  ["lobj_raycast_bsp", "lobj_raycast", "lobj_raycast_bsp", "local.num_hits += hit->num_hits;", "local.num_hits += hit->num_hits + 1;"],
+  ["lobj_raycast_all", "lobj_raycast", "lobj_raycast_all", "if ((ray->flags & 1) && hit->num_hits > 0)", "if ((ray->flags & 1) && hit->num_hits > 1)"],
   ["lighting_sample_stub", "lobj_raycast", "lighting_sample_stub", "*g = 0xff;", "*g = 0xfe;"],
 ];
 
