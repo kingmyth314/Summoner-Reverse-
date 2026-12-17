@@ -192,6 +192,23 @@ find_nearest_* and hit_test, ui_widgets' get_size, input_os' mouse) run their ow
 | `--rust` link (x64 experimental clang) | 259 units, unresolved 0, multiply defined 0, `.addr` written |
 | `--rust-check` link | 259 units, unresolved 0, multiply defined 0 |
 
+## Acceptance runs (Observed, game agent, 2026-12-17 08:10-08:11; R8\game\results\ui_window-*.txt)
+
+Exes Sum-uiwin-rust2 / -rustcheck2 (f25ede98) against the game agent's settled (set) and plain (pl) references.
+
+| Scenario | rs vs set: state trace / ScreenTrace (state + draws) / GrTrace | rc vs set | rc experimental.log |
+|---|---|---|---|
+| writer-pickup-bag (1,800 frames) | identical / identical / identical | state and screen identical; GrTrace frame 1 only | 0 differs; pickup_frame 443 compared of 458, handle_click 439 / 443, list_handle_click 4 / 5, update_scrollbar 3, mouse_in_panel 1,820 |
+| ui_window-pickup-scroll (1,200) | identical / identical / identical | the same | 0 differs; thumb_height 70, update_scrollbar 70, frame 559 / 669, handle_click 499 / 504, page_up 1, page_down 1, scroll_up 2, scroll_down 14, drag_scrollbar 60, mouse_in_panel 2,672 |
+| writer-states-loadgame (900) | identical / identical / identical | the same | 0 differs (the window's compared functions called on both sides; Rust calls in rs: draw 964, process 964, get_mask_pixel 964, is_hidden 80,736, is_disabled 105,076) |
+| writer-window-arrows, -v2 (1,500) | identical / identical / identical | the same | 0 differs |
+| writer-ui-state8-widgets-v2 (1,200) | identical / identical / identical | the same | 0 differs |
+| ui_gadget-loadgame (1,200), ui_screens-menus | identical / identical / identical | the same | 0 differs |
+
+The rc GrTrace difference is frame 1 alone in every scenario (the save's load: the check exe loads slower and draws a
+different number of loading-screen frames; every later frame identical; the game agent's note, Inferred). Not called
+in any run: `nav_up` .. `nav_right`, `get_flags` (as expected). Planted faults: pending at the time of writing.
+
 ## Planted faults (for the acceptance runs)
 
 A runtime key, not build defines (the brief's form): the precedent is ui_widgets' `[Debug] RustUiWidgetsFault`; one
@@ -244,7 +261,7 @@ state fault is owed after the change is in an exe (Unknown until then).
 - The window half is reached only through the debug states screen (state 8, a harness entry): no player path exists in
   the game for a VSDK window this round (new_assess / new_itemtrade are round 9).
 - The pickup screen's scenarios open a harness-made bag (`bag N`), then follows the player's path.
-- Check mode has not run in the game yet (Unknown until the game agent's `--rust-check` runs). Expect `nav_up` ..
+- Check mode ran (above, 0 differs); expect `nav_up` ..
   `nav_right` and `get_flags` in the NOT CALLED part of the check report unless ui_window-state8-nav runs (get_flags
   needs a second window when one is created; no scenario has one).
 
