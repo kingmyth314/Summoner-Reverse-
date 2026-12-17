@@ -286,3 +286,23 @@ plain (07:52), `--define SETTLE_UNINIT` (07:58), the two fault exes (08:12, 08:2
   evidence of `character_use_skill`, `skill_is_available` and `character_cast_spell`.
 - Shared edits made by this module: none outside its slot (the units' rename windows and `extern` declarations are
   under `RUST_SKILL_SPELL`).
+
+## Planted faults (Observed, game agent, 2026-12-17 08:33; `R8\game\results\skill_spell-faults-writer-skill-rollout.txt`)
+
+On writer-skill-rollout against the settled build:
+- **State fault** (`SKILL_SPELL_PLANT_STATE`): **caught** at frame 209 (the first Skills frame): the draw hash differs
+  in 1,992 of 2,201 frames, GrTrace from frame 209; the state hash does not differ, because these exes' screen trace
+  has no screen 6 part yet (the lead's request, `R8\lead\requests.md`, 07:15, is not applied in them); the state trace
+  is identical (the module's state is not in it). Showing that the S6 extension sees the fault needs one rerun after
+  the lead applies the request (Unknown until then).
+- **Draw fault** (`SKILL_SPELL_PLANT_DRAW`): **caught** at frame 209: draw hash in 1,031 frames, GrTrace from frame
+  209; state hash and state trace identical.
+Both exes logged their "PLANTED ... FAULT" line.
+
+## Open
+
+- The screen 5 / 6 state hash (lead's request) and one rerun of the state fault with it.
+- Class (a) for skill_is_available, character_use_skill, character_cast_spell needs the round-6 scenarios
+  (combat-skills, stealth-skills, gametarget-ground-point, ai_think-cast-spell) run plain against `--rust`; 12
+  functions are reached by no scenario yet (requested from the writer, `R8\writer\requests.md`, 07:27).
+- If the ui_core lane renames or moves the tooltip state, the check glue's `extern` declarations follow it.
