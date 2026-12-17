@@ -1,0 +1,1 @@
+//! Round 8 of the parallel Rust port (2026-12-17): the inventory screen and the item info popup: new_inventory, unnamed_item_info_popup_0x418580. Slot created by the lead; filled in by the module's agent.

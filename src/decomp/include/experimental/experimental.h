@@ -353,6 +353,46 @@ void rust_ui_gadget_level_loaded();
 void rust_ui_widgets_frame();
 void rust_ui_widgets_level_loaded();
 #endif
+#ifdef RUST_UI_WINDOW
+// modern/rust_ui_window.cpp (Rust port round 8, the VSDK window and the pickup screen: vsdk/window, new_pickup): counters every 5 s from exp_frame_end, level hook.
+void rust_ui_window_frame();
+void rust_ui_window_level_loaded();
+#endif
+#ifdef RUST_UI_CORE
+// modern/rust_ui_core.cpp (Rust port round 8, the interface core: unnamed_interface_0x411270, unnamed_icam_0x410760): counters every 5 s from exp_frame_end, level hook.
+void rust_ui_core_frame();
+void rust_ui_core_level_loaded();
+#endif
+#ifdef RUST_HUD
+// modern/rust_hud.cpp (Rust port round 8, the HUD: new_hud): counters every 5 s from exp_frame_end, level hook.
+void rust_hud_frame();
+void rust_hud_level_loaded();
+#endif
+#ifdef RUST_DIALOGUE
+// modern/rust_dialogue.cpp (Rust port round 8, the dialogue box, the dialogue table and new_dialogue): counters every 5 s from exp_frame_end, level hook.
+void rust_dialogue_frame();
+void rust_dialogue_level_loaded();
+#endif
+#ifdef RUST_INVENTORY
+// modern/rust_inventory.cpp (Rust port round 8, the inventory screen and the item info popup: new_inventory, unnamed_item_info_popup_0x418580): counters every 5 s from exp_frame_end, level hook.
+void rust_inventory_frame();
+void rust_inventory_level_loaded();
+#endif
+#ifdef RUST_SHOPS
+// modern/rust_shops.cpp (Rust port round 8, the shop screen and item paging: new_buysell, item_paging): counters every 5 s from exp_frame_end, level hook.
+void rust_shops_frame();
+void rust_shops_level_loaded();
+#endif
+#ifdef RUST_STATUS
+// modern/rust_status.cpp (Rust port round 8, the status screen: new_status): counters every 5 s from exp_frame_end, level hook.
+void rust_status_frame();
+void rust_status_level_loaded();
+#endif
+#ifdef RUST_SKILL_SPELL
+// modern/rust_skill_spell.cpp (Rust port round 8, the skill and spell screens: new_skill, new_spell): counters every 5 s from exp_frame_end, level hook.
+void rust_skill_spell_frame();
+void rust_skill_spell_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

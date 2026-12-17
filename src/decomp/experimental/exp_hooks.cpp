@@ -221,6 +221,30 @@ void exp_frame_end()
 #ifdef RUST_UI_WIDGETS
     rust_ui_widgets_frame();
 #endif
+#ifdef RUST_UI_WINDOW
+    rust_ui_window_frame();
+#endif
+#ifdef RUST_UI_CORE
+    rust_ui_core_frame();
+#endif
+#ifdef RUST_HUD
+    rust_hud_frame();
+#endif
+#ifdef RUST_DIALOGUE
+    rust_dialogue_frame();
+#endif
+#ifdef RUST_INVENTORY
+    rust_inventory_frame();
+#endif
+#ifdef RUST_SHOPS
+    rust_shops_frame();
+#endif
+#ifdef RUST_STATUS
+    rust_status_frame();
+#endif
+#ifdef RUST_SKILL_SPELL
+    rust_skill_spell_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -425,6 +449,30 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_UI_WIDGETS
     rust_ui_widgets_level_loaded();
+#endif
+#ifdef RUST_UI_WINDOW
+    rust_ui_window_level_loaded();
+#endif
+#ifdef RUST_UI_CORE
+    rust_ui_core_level_loaded();
+#endif
+#ifdef RUST_HUD
+    rust_hud_level_loaded();
+#endif
+#ifdef RUST_DIALOGUE
+    rust_dialogue_level_loaded();
+#endif
+#ifdef RUST_INVENTORY
+    rust_inventory_level_loaded();
+#endif
+#ifdef RUST_SHOPS
+    rust_shops_level_loaded();
+#endif
+#ifdef RUST_STATUS
+    rust_status_level_loaded();
+#endif
+#ifdef RUST_SKILL_SPELL
+    rust_skill_spell_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

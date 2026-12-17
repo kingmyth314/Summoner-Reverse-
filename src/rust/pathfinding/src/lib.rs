@@ -150,6 +150,23 @@ pub mod input_os;
 pub mod ui_gadget;
 #[cfg(feature = "search")]
 pub mod ui_widgets;
+// Round 8 of the parallel port (2026-12-17).
+#[cfg(feature = "search")]
+pub mod ui_window;
+#[cfg(feature = "search")]
+pub mod ui_core;
+#[cfg(feature = "search")]
+pub mod hud;
+#[cfg(feature = "search")]
+pub mod dialogue;
+#[cfg(feature = "search")]
+pub mod inventory;
+#[cfg(feature = "search")]
+pub mod shops;
+#[cfg(feature = "search")]
+pub mod status;
+#[cfg(feature = "search")]
+pub mod skill_spell;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]
