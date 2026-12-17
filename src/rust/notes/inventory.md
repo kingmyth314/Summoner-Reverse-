@@ -199,3 +199,40 @@ The glue defines `inventory_plant_flags` (0 in every normal build); the Rust rea
 Build: `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust --define
 INVENTORY_PLANT_STATE --out build/inv-plant-state` (and the same with `INVENTORY_PLANT_DRAW`, `--out
 build/inv-plant-draw`).
+
+## Checks (Observed, 2026-12-17)
+
+| Check | Result |
+|---|---|
+| `cargo test --release` | 184 passed (two tests of this module: the float forms, the hot-spot map) |
+| Strict sweep of the two units (windows and the two settle sites in) | 90 match, 2 differ (the two non-matching functions, as before), **0 lost** (07:00, again 08:18) |
+| `--rust` link | 259 units, unresolved 0, multiply defined 0, `.addr` written (07:22, 07:53) |
+| `--rust-check` link | unresolved 0, multiply defined 0 (08:02) |
+| settled reference (`--define SETTLE_UNINIT`, with this module's settle sites) | unresolved 0, multiply defined 0 (08:14) |
+| planted-fault exes (`INVENTORY_PLANT_STATE`, `INVENTORY_PLANT_DRAW`) | each unresolved 0, multiply defined 0 (08:32, 08:36) |
+| Difftest `node tools/rust-inventory-difftest.mjs` | 465,000 cases (3,719 to 5,000 per function), **0 differences** |
+| `--mutate all` | **93 of 93 caught** (46,500 cases each). First pass 88: five mutants were too weak for the test's world (the thumb-press paths of the two handle_click, the `<= 0` clamp of the two page_up, and draw_item_preview's view slot, invisible because the stand-ins did not log the clip origin); replaced by mutants on always-run lines, and the 3D stand-ins now log `gr_screen.offset_x / y`; all five caught (40 to 466 differences in 500 calls) |
+
+**Acceptance runs (game agent, 2026-12-17 08:20-08:31, `R8\game\results\inventory-*.txt`):** `writer-inv-basic`,
+`writer-inv-more`, `inventory-more`, `ui_screens-menus`, `inventory-shop` (harness: class (a) only), with
+`ScreenTrace` + `ScreenTraceDraws`, `GrTrace` and the state trace:
+- `--rust` against this module's settled build and against the round's settled build at 35732b76 (without the two
+  tint settles): **identical in every frame** (state trace, screen trace with draws, GrTrace) on all five. The two
+  settles make no traced difference here (the vfx pass never ran during the inventory's draws: Inferred).
+- `--rust-check`: no `differs` line; **256,117 compared calls, 0 differences**, 40 of the 45 compared functions
+  compared (never in these runs: inventory_leave (always unpauses here), inventory_can_identify,
+  item_info_popup_scroll_up / _down / drag_scrollbar). Every trace identical except GrTrace's frame 1 (the save's
+  load: the check exe loads slower and draws a different number of loading-screen frames; the game agent sees the same
+  for every check exe).
+- Planted faults: requested 08:40 (results below when they arrive).
+- The `--rust` exe of these runs was linked at 07:53, from the Rust before the change that made the two
+  resolution-indexed reads raw (no behavioural change for indexes 0-2); the `--rust-check` and fault exes include it.
+
+## What the lead must run
+
+- `node tools/rust-inventory-difftest.mjs` and `--mutate all` (build lock).
+- The five scenarios above, plain / settled against `--rust` and `--rust-check` (ScreenTrace + draws, GrTrace,
+  state trace), with the screen-trace extension applied (`R8\inventory\screen_trace-request.patch.txt`).
+- At the merge: apply the screen-trace extension (screen 1 and the popup); then a planted state fault (build with
+  `--define INVENTORY_PLANT_STATE`) should also change the state hash (`S1 ... sb`).
+- `tools/repro/inventory-more.txt` is new (ran twice on plain, identical; game agent 07:51).
