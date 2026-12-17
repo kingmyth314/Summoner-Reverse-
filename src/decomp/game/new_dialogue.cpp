@@ -18,6 +18,9 @@
 #include "engine/gamesound/gamesound.h"
 #include "levelscripts/conversation.h"
 #include "summoner/interface/new_dialogue.h"
+#ifdef RUST_DIALOGUE
+#include "engine/rust/dialogue_rust.h"   // the Rust port's reference classes (rename windows below)
+#endif
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 #define DIALOGUE_NUM_BUTTONS 2
@@ -37,17 +40,23 @@
 #define DLG_SHOP       (conversation_db.cur_line->flag6)
 #endif
 
+// RUST_DIALOGUE: the tables have external linkage, so the Rust reads the same data (src/rust/notes/dialogue.md).
+#ifdef RUST_DIALOGUE
+#define DLG_RDATA extern const
+#else
+#define DLG_RDATA static const
+#endif
 // ---- .rdata (names ours) -------------------------------------------------------------------
 // Offsets from the panel origin (dialogue_buttons[0].x/y) per resolution_index.
-static const int dialogue_title_pos[3][2]   = { { 18, 9 }, { 23, 11 }, { 29, 11 } };     // 0x57eb88
-static const int dialogue_text_pos[3][2]    = { { 18, 33 }, { 23, 41 }, { 29, 53 } };    // 0x57eba0
-static const int dialogue_text_lines[3]     = { 5, 5, 5 };                               // 0x57ebb8
-static const int dialogue_topic_pos[3][2]   = { { 26, 132 }, { 33, 165 }, { 42, 211 } }; // 0x57ebc4
-static const int dialogue_topic_lines[3]    = { 4, 4, 4 };                               // 0x57ebdc
-static const char dialogue_up_arrow[]       = "\xa9";                                    // 0x57ebe8 font glyph
-static const char dialogue_down_arrow[]     = "\xaa";                                    // 0x57ebec font glyph
-static const int dialogue_up_arrow_pos[3][2]   = { { 7, 126 }, { 9, 158 }, { 11, 202 } };  // 0x57ebf0
-static const int dialogue_down_arrow_pos[3][2] = { { 7, 186 }, { 9, 233 }, { 11, 298 } };  // 0x57ec08
+DLG_RDATA int dialogue_title_pos[3][2]   = { { 18, 9 }, { 23, 11 }, { 29, 11 } };     // 0x57eb88
+DLG_RDATA int dialogue_text_pos[3][2]    = { { 18, 33 }, { 23, 41 }, { 29, 53 } };    // 0x57eba0
+DLG_RDATA int dialogue_text_lines[3]     = { 5, 5, 5 };                               // 0x57ebb8
+DLG_RDATA int dialogue_topic_pos[3][2]   = { { 26, 132 }, { 33, 165 }, { 42, 211 } }; // 0x57ebc4
+DLG_RDATA int dialogue_topic_lines[3]    = { 4, 4, 4 };                               // 0x57ebdc
+DLG_RDATA char dialogue_up_arrow[]       = "\xa9";                                    // 0x57ebe8 font glyph
+DLG_RDATA char dialogue_down_arrow[]     = "\xaa";                                    // 0x57ebec font glyph
+DLG_RDATA int dialogue_up_arrow_pos[3][2]   = { { 7, 126 }, { 9, 158 }, { 11, 202 } };  // 0x57ebf0
+DLG_RDATA int dialogue_down_arrow_pos[3][2] = { { 7, 186 }, { 9, 233 }, { 11, 298 } };  // 0x57ec08
 
 // ---- .data ---------------------------------------------------------------------------------
 // 0x58a158  2 x 0x40: the panel and the close button.
@@ -63,11 +72,17 @@ bool dialogue_topic_box_built;                               // 0x5bc488
 int  dialogue_mode;                                          // 0x5bc48c  0 closed, 1 text, 2 text scrolling,
                                                              //           3 topics, 4 topics scrolling
 
+#ifdef RUST_DIALOGUE
+#define dialogue_load_bitmaps cpp_dialogue_load_bitmaps
+#endif
 // 0x408d80  Confidence: exact (VC6 byte match, cl 8966; was likely: the loop is exact; the set_rect width is
 // written as b1.x - 2*dx + b1.w,
 // the order the binary computes it in).
 void dialogue_load_bitmaps()
 {
+#ifdef RUST_DIALOGUE
+#undef dialogue_load_bitmaps
+#endif
     float scale = ui_get_scale();
     int i;
 
@@ -116,22 +131,37 @@ void dialogue_load_bitmaps()
                                 dialogue_topic_lines[resolution_index]);
 }
 
+#ifdef RUST_DIALOGUE
+#define dialogue_init cpp_dialogue_init
+#endif
 // 0x408f90  Confidence: exact.
 void dialogue_init(const char *name)
 {
+#ifdef RUST_DIALOGUE
+#undef dialogue_init
+#endif
     strcpy(dialogue_title, name);
     dialogue_text_box.start();
     dialogue_mode = 1;
     dialogue_topic_box_built = false;
 }
 
+#ifdef RUST_DIALOGUE
+#define dialogue_leave cpp_dialogue_leave
+#endif
 // 0x408fe0  Confidence: exact.
 void dialogue_leave()
 {
+#ifdef RUST_DIALOGUE
+#undef dialogue_leave
+#endif
     if (conversation_db.journal_updated)
         hud_show_message(localize_strings[476]);     // "Quest Journal Updated"
 }
 
+#ifdef RUST_DIALOGUE
+#define dialogue_frame cpp_dialogue_frame
+#endif
 // 0x409000  Confidence: likely. The mode update after the scroll tests appears twice with different code
 // (once kept in EAX for the switch, once as two stores); the Esc and
 // close-button exits differ in order (sound before / after the mode store) and in the value returned,
@@ -140,6 +170,9 @@ void dialogue_leave()
 // before the tail's mode test (the binary shares one exit with the mode == 0 path).
 int dialogue_frame(int key)
 {
+#ifdef RUST_DIALOGUE
+#undef dialogue_frame
+#endif
     int i;
     int w, h;
 
@@ -298,11 +331,17 @@ int dialogue_frame(int key)
     return key;
 }
 
+#ifdef RUST_DIALOGUE
+#define dialogue_draw cpp_dialogue_draw
+#endif
 // 0x409650  Confidence: exact (VC6 8966 byte match again: gr_string takes the gr::Mode by value since D11003,
 // so gr_string_mode is passed as the object, D12500). Each arrow's position is kept for the hit test and written out again for
 // gr_string (the binary reloads it after gr_set_color_ptr).
 void dialogue_draw()
 {
+#ifdef RUST_DIALOGUE
+#undef dialogue_draw
+#endif
     int i;
 
     gr_set_color(255, 255, 255, 255);
@@ -376,9 +415,15 @@ void dialogue_draw()
     }
 }
 
+#ifdef RUST_DIALOGUE
+#define dialogue_mouse_in_panel cpp_dialogue_mouse_in_panel
+#endif
 // 0x409980  Confidence: exact.
 bool dialogue_mouse_in_panel(int x, int y)
 {
+#ifdef RUST_DIALOGUE
+#undef dialogue_mouse_in_panel
+#endif
     return point_in_rect(x, y, dialogue_buttons[0].x, dialogue_buttons[0].y,
                          dialogue_buttons[0].w, dialogue_buttons[0].h);
 }
