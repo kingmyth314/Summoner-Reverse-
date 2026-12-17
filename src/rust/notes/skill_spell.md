@@ -238,7 +238,37 @@ choice popup's answers, NULL and empty localized strings.
 
 ## Results
 
-(Filled in below as the runs come back.)
+**Mutants (Observed, 2026-12-17 07:25-08:00):** `--mutate all` caught 71 of 78 (39,000 cases each); the 7 missed
+mutants changed rare paths (a seventh active row, the pick-lock branch, a hit on row 3, equal skill values, the
+radius-1 walls) or crashed the C++ side through a NULL `cur_character` (skills_refresh_for_character). They were
+replaced by mutants on common paths and rerun one by one (390,000 cases each): all 7 caught (42 to 5,000 differences
+in 5,000 calls of the function). **78 of 78 caught.**
+
+**Acceptance runs (Observed, game agent, 2026-12-17 07:47-07:48; `R8\game\results\skill_spell-*.txt`):** the
+`--rust` and `--rust-check` exes of 22ffd4c2 against the game agent's settled (`Sum-r8g-set0`) and plain
+(`Sum-r8g-pl0`) builds of 35732b76 (the units' C++ differs only by the rename windows):
+
+| Scenario | rs vs settled / plain: state trace, ScreenTrace (state + draws), GrTrace | rc vs settled | rc `differs` lines |
+|---|---|---|---|
+| writer-skill-rollout (2,200 frames) | identical / identical | state and screen trace identical; GrTrace identical but frame 1 | 0 |
+| writer-skill-more (1,900) | identical / identical | the same | 0 |
+| writer-spell-assign (1,500) | identical / identical | the same | 0 |
+| ui_screens-menus (1,800) | identical / identical | the same | 0 |
+
+The check exe's frame 1 (the save's load) draws one loading-screen frame fewer (flip, clear, viewport counts one
+lower): the loading screen is paced by the wall clock and the check exe loads slower (game agent, Inferred); every
+later frame is identical. Check-mode counters in writer-skill-rollout (C++ calls / compared, 0 differences): e.g.
+spells_mouse_in_panel 2,900, character_can_cast_now 860, spell_is_usable 163, spells_count_in_group 21; in
+writer-spell-assign spells_release_drag 48, spells_row_hit 10, character_can_cast_now 1,747. The screen trace of these
+runs has no screen 5 / 6 part yet (the lead's request is pending), so its state hash covers only the shared interface
+state there; the draw hash covers every draw of both screens.
+
+Functions run in Rust by these scenarios with identical traces (class (a)): every function of the ledger whose
+"Reached by" names writer-skill-rollout, writer-skill-more, writer-spell-assign (the `rs` NOT CALLED lists, Observed:
+skills_show_tooltip ran in writer-skill-more; spells_handle_mouse, spells_row_hit, spells_release_drag,
+spells_refresh_for_character in writer-spell-assign). Not reached by them: skill_is_available, character_use_skill,
+character_cast_spell (reached by round-6 scenarios through the HUD and AI: not yet run against `--rust` this round)
+and the 12 never-reached functions: class (b) for now.
 
 ## For the lead
 
