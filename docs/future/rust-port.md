@@ -73,6 +73,13 @@ settled build on `--rust` and `--rust-check`, and identical under the Rust test 
 D27235; the second was round 6's crash on every build), and `trace-diff` now compares every part of a scenario that
 reloads a save. 2,945 functions in 62 modules are in Rust, plus the harness ([Parallel round 7](#parallel-round-7-2026-12-16)).
 
+**Owner's decision (2026-12-17): no module's C++ leaves the Rust build one at a time.** Every module's C++ stays linked
+beside its Rust until the whole port is done, then all of it comes out in one step after a full test. The state before
+any removal is kept as the tag `cpp-reference-2026-12-17` (on GitHub) and a full bundle outside the repo. The C++ in
+`src/decomp` stays in the repository either way: it is the reference. `--retire` stays a measuring tool, and each
+round's merge rehearses the final removal on an extra exe. Round 8 is drafted in `src/rust/notes/round8-plan.md` (not
+launched).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |

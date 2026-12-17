@@ -304,3 +304,8 @@ rest" of the small units, files, OS and input, and the widget layer, 551 functio
 62 modules are in Rust, plus the harness. The spike is on `main`. The allocators (`memory.cpp`, `norlsallocpool.cpp`)
 stay in C++. About 1,900 functions are left outside multiplayer (src/rust/notes/round7-plan.md), so about three or
 four more porting rounds (Inferred).
+
+*Update (2026-12-17, later):* the owner decided that no module's C++ leaves the Rust build one at a time; all of it
+comes out in one step when the port is done (backup: the tag `cpp-reference-2026-12-17`). This replaces phase 3's
+per-module retirement above. Round 8, the in-game interface screens (530 functions), is drafted in
+`src/rust/notes/round8-plan.md`: five porting rounds (8 to 12), then the switch (Inferred).
