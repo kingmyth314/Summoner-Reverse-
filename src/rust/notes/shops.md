@@ -27,6 +27,14 @@ module.
 | Rust, header, glue, rename windows written; strict sweep of the two units 48 match, 0 lost; port committed | 07:12 |
 | First link build of the Rust (`--rust`: unresolved 0, multiply defined 0) | 07:16 |
 | Difftest 0 differences on the first run; 47 of 50 mutants caught, three weak mutants replaced | 07:20 / 07:25 |
+| Five builds (--rust, --rust-check, settled, two planted faults) | 07:30-08:18 |
+| Acceptance runs by the game agent (five scenarios, faults) | 07:35-08:32 |
+| Difftest 500,000 cases; plain x64 and VC6 `--config fixed` built | 08:18-08:34 |
+| Results read, notes, end | 08:40 |
+
+About 1 h 50 min, of which about 1 h went to builds and waiting for the build lock. Code lines of the two units
+(non-blank, not a `//` comment or preprocessor line, data tables included, at 35732b76): 862 + 210 = 1,072.
+**Settle sites added: 1** (buysell_draw_item_model).
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -246,7 +254,15 @@ Built with `--rust --define SHOPS_PLANT_STATE` or `--define SHOPS_PLANT_DRAW` (t
   | characters-levels (item paging across 6 level changes), 7,800 | all identical | no `differs` line; GrTrace differs in 7 loading frames, ScreenTrace draw hash in 3 of them |
 
   The check exe's extra loading-screen frames are the load's wall-clock pacing (the game agent's note, Inferred),
-  not the module.
+  not the module: an open risk until shown.
+- **Check mode, the `rc` exes' exit reports:** writer-shop-npcclick-v2 0 differences in 15,048 compared calls
+  (19,072 Rust calls, 25,136 C++ calls); writer-shop-more 0 in 32,855; inventory-shop 0 in 13,671; characters-levels
+  0 in 1,531; ui_screens-menus 0 in 167.
+- **Rust side reached** (the `rs` exes' NOT CALLED lines, all five runs together): every function except the six
+  class-(b) ones (scroll_up, scroll_down, drag_scrollbar, goto_armor, goto_jewelry, goto_misc), which no run called on
+  either side; they are covered by the difftest and its mutants only.
+- **Step 4 results** (`R8\dual\results.md`, game agent): item_page_out_all 20 compared, 20 same (07:32);
+  buysell_handle_click 80 compared, 80 same (07:33, screen-7 frames without a press).
 - **Planted faults, on writer-shop-npcclick-v2 against `--rust`:** `SHOPS_PLANT_STATE` caught: the state trace
   diverges at frame 1630 (the first sale's gold) and the draw hash at frame 1629 (the gold drawn). Its hover part is
   not seen yet: the screen state hash has no screen-7 case until the lead applies the request. `SHOPS_PLANT_DRAW`
