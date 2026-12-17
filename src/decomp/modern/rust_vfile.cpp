@@ -942,7 +942,7 @@ static bool vf_sample(int f)
 }
 
 // The caller's output buffers: the Rust writes a scratch copy (prefilled before the C++ runs).
-enum { VF_OUTS = 4, VF_OUT_MAX = 0x40000 };
+enum { VF_OUTS = 4, VF_OUT_MAX = 0x400000 };   // a save is one write of about 270 KB, a table one read
 struct vf_out {
     void *real;
     unsigned char *scr;
@@ -998,7 +998,7 @@ static void vf_begin_snap()
     nouts = 0;
     vf_skip = false;
     if (!scratch_mem) {
-        scratch_cap = 4 * (VF_OUT_MAX + 64);
+        scratch_cap = VF_OUT_MAX + 4 * 0x10000;
         scratch_mem = (unsigned char *)malloc(scratch_cap);
     }
     scratch_used = 0;
