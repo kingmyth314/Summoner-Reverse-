@@ -220,7 +220,7 @@ on a build that contains them. At the merge they go in last, after the other lan
 | Game agent | 1 | Step 0.5's reach update if needed, the porters' scenarios twice before the merge, and the game slots | |
 | Scenario writer | 1 | Scenarios for the 88 functions whose callers run but do not make the call. The save and load screen through the player's keys (it also serves round 8). The console. The level-complete path (`level_complete`: 0 of 10 reached). The write paths of `file_packfile` and `vfile_rw` | each repeats twice on plain |
 
-That is 13 agents. The two free places go to:
+That is 12 agents (first written as 13: the harness lane became a lead step at the merge, below). The three free places go to:
 - a second dual-call agent; or
 - a porter whose unit turns out larger than counted.
 
@@ -267,7 +267,7 @@ The game slots stay the bottleneck. A third slot gained only about 10% in round 
 
 ## Questions for the owner
 
-1. **The go for round 7**, with up to 15 agents as above (13 planned).
+1. **The go for round 7**, with up to 15 agents as above (12 planned; first written as 13).
 2. **The allocators:** recommended to keep `memory.cpp` and `norlsallocpool.cpp` in C++ unless lane 5's measurement
    is clean (see above). Agreed?
 3. **Retirement:** the lane measures and builds the retired exes, but the normal `--rust` build keeps every module's
