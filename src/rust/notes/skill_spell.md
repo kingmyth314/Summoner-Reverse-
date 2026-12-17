@@ -270,6 +270,11 @@ spells_refresh_for_character in writer-spell-assign). Not reached by them: skill
 character_cast_spell (reached by round-6 scenarios through the HUD and AI: not yet run against `--rust` this round)
 and the 12 never-reached functions: class (b) for now.
 
+**Builds (Observed, 2026-12-17, through the build lock):** x64 experimental `--rust` (07:31), `--rust-check` (07:41),
+plain (07:52), `--define SETTLE_UNINIT` (07:58), the two fault exes (08:12, 08:22), VC6 `--config fixed` (08:30): each
+`unresolved 0; multiply defined 0`. Strict sweep of the two units: 77 match, 0 lost. `cargo test --release`
+(whole crate): 186 passed (4 of them skill_spell's).
+
 ## For the lead
 
 - Run `node tools/rust-skill_spell-difftest.mjs` and `--mutate all` (build lock).
