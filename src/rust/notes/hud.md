@@ -157,13 +157,13 @@ Widgets: the HUD has no VSDK widgets (its buttons are plain records); none calle
 | quickload | 0x40e740 | trace-only (loads) | (a) writer-hud-keys; (b) |
 | quicksave | 0x40e7c0 | trace-only (writes a save) | (a) writer-hud-keys; (b) |
 | hud_key_camera | 0x40e980 | trace-only (camera) | (a); (b) |
-| hud_use_hot_button | 0x40e9d0 | trace-only | (a) if hud-hotbutton runs; (b) |
+| hud_use_hot_button | 0x40e9d0 | trace-only | (a) hud-hotbutton; (b) |
 | hud_draw_tooltips | 0x40eb30 | compared | (a); (b) |
 | hud_update_buttons | 0x40ee20 | compared unless a release would act | (a); (b) |
 | hud_button_action | 0x40eeb0 | compared with a button that is no case | (a); (b) |
 | hud_portraits_handle_click | 0x40f120 | compared unless a release would act | (a) writer-hud-buttons; (b) |
 | hud_portrait_action | 0x40f1b0 | compared with a button that is no case | (a) writer-hud-buttons; (b) |
-| hud_hot_buttons_handle_click | 0x40f230 | compared unless a release would use the button | (a) if hud-hotbutton runs; (b) |
+| hud_hot_buttons_handle_click | 0x40f230 | compared unless a release would use the button | (a) hud-hotbutton; (b) |
 | hud_hot_buttons_drag | 0x40f340 | compared while the button is held | (a) writer-skill-rollout; (b) |
 | hud_death_timer_frame | 0x40f570 | compared unless it would change the game state | (a); (b) |
 | hud_confirm_quit | 0x40f5d0 | compared with no choice popup | (b) (multiplayer) |
