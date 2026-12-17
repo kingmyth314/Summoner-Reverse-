@@ -74,7 +74,7 @@ rs_counters!(rs_ui_window_counters, UiWindowCounters, C_COUNT);
 
 /// The planted-fault switch ([Debug] RustUiWindowFault, set by the glue at the first frame; 0 in a game): 1 the pickup
 /// list opens with its first item unchecked, 2 the window never records the gadget under the mouse, 3 the pickup count
-/// column one pixel right, 4 the window's background or border one pixel right.
+/// column one pixel right, 4 the window does not draw its first top-level gadget.
 #[no_mangle]
 pub static mut rs_ui_window_fault: i32 = 0;
 
@@ -707,14 +707,13 @@ pub unsafe extern "C" fn rs_ui_window_draw(w: *mut UiWindow) {
         return;
     }
     ui_window_cb_gr_reset_clip();
-    let fx = if rs_ui_window_fault == 4 { 1 } else { 0 }; // planted draw fault 4
-    let (x, y, wd, h) = ((*w).e.x.wrapping_add(fx), (*w).e.y, (*w).e.w, (*w).e.h);
+    let (x, y, wd, h) = ((*w).e.x, (*w).e.y, (*w).e.w, (*w).e.h);
     if (*w).background_bm >= 0 {
         let mut bw: i32 = 0;
         let mut bh: i32 = 0;
         ui_window_cb_bm_get_dimensions((*w).background_bm, &mut bw, &mut bh);
         ui_window_cb_gr_set_color(255, 255, 255, 255);
-        ui_window_cb_gr_bitmap_stretched((*w).background_bm, x, (*w).e.y, (*w).e.w, (*w).e.h, 0, 0, bw, bh);
+        ui_window_cb_gr_bitmap_stretched((*w).background_bm, (*w).e.x, (*w).e.y, (*w).e.w, (*w).e.h, 0, 0, bw, bh);
     } else {
         let c = (*w).colors;
         match (*w).flags & UI_WINDOW_BORDER_MASK {
@@ -739,6 +738,9 @@ pub unsafe extern "C" fn rs_ui_window_draw(w: *mut UiWindow) {
     }
     rs_ui_window_send_event(w, UI_EVENT_DRAW_BEGIN, UI_NO_ID);
     let mut g = (*w).first_gadget;
+    if rs_ui_window_fault == 4 && !g.is_null() {
+        g = (*g).next_sibling; // planted draw fault 4: the first top-level gadget is not drawn
+    }
     while !g.is_null() {
         ui_window_cb_v_gadget_draw(g);
         g = (*g).next_sibling;

@@ -21,7 +21,7 @@
 // [Debug] RustUiWindowFault=N (a test switch for the planted faults, read once at the first frame; 0 = none): 1 the
 // pickup list opens with its first item unchecked (state: S4 sel, the state trace), 2 the window never records the
 // gadget under the mouse (state: WN over, and every hover highlight), 3 the pickup count column one pixel right (draw),
-// 4 the window's background or border one pixel right (draw). Only the Rust has them: plain and the C++ side of the
+// 4 the window does not draw its first top-level gadget (draw). Only the Rust has them: plain and the C++ side of the
 // check build are unchanged.
 #ifdef RUST_UI_WINDOW
 
