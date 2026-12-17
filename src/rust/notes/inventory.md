@@ -121,7 +121,7 @@ read 2026-12-17: none writes). Compared functions call only reads outside the un
 frame), `living_from_handle`, `item_has_magic_info`, `item_can_destroy`, `character_meets_item_requirements`).
 
 Coverage: (a) reached in a scenario (reach-r6.md, or the writer's `writer-inv-basic` / `writer-inv-more`, which ran
-and repeat on plain: game agent, 07:09-07:10); (b) the difftest with its mutant caught. Class (a) holds once the lead's
+and repeat on plain: game agent, 07:09-07:10; and this module's `tools/repro/inventory-more.txt` (pt-35), which ran and repeats on plain, game agent 07:51); (b) the difftest with its mutant caught. Class (a) holds once the lead's
 plain / settled against `--rust` comparison of those scenarios is identical (requested; see "What the lead must run").
 
 | Function | Mode | Class |
@@ -138,14 +138,14 @@ plain / settled against `--rust` comparison of those scenarios is identical (req
 | inventory_show_item_info | t (opens the popup) | (a) (writer-inv-basic) |
 | inventory_page_up, page_down, scroll_up, scroll_down | c | (a) (writer-inv-more) |
 | inventory_button_action, prev_member, next_member, interface_close_screen | t | (a) |
-| inventory_goto_other_screen, goto_status | t | (b) (writer-inv-more's step 8 did not reach them: Unknown why) |
-| inventory_goto_category0, 1, 2, 4 | c | (a) |
-| inventory_goto_category3 | c | (b) (the jewelry icon is disabled in the two saves: Inferred) |
+| inventory_goto_other_screen, goto_status | t | (a) (inventory-more; writer-inv-more's Use step closed the screen first) |
+| inventory_goto_category0, 1, 2, 3, 4 | c | (a) (3: inventory-more) |
 | inventory_update_buttons | c unless a release or repeat could act | (a) |
 | inventory_drag_scrollbar | c | (a) (writer-inv-more) |
 | inventory_popup_result, use_selected_item, confirm_destroy, destroy_selected_item | t | (a) (writer-inv-more) |
 | inventory_confirm_destroy_cb | c with a button other than 0 | (a) (writer-inv-more) |
-| inventory_use_list_item_begin, use_equipped_item_begin, identify_item, unequip_item | t | (b) |
+| inventory_use_list_item_begin, use_equipped_item_begin, identify_item | t | (b) (a targeted item / an unidentified item with an identifier in the party) |
+| inventory_unequip_item | t | (a) (inventory-more) |
 | inventory_drag_to_equip, drag_from_equip | c while the button is held | (a) (writer-inv-basic) |
 | inventory_equip_item, swap_rings | t | (a) (writer-inv-basic) |
 | inventory_draw, draw_list_rows, set_row_color, draw_scrollbar, draw_item_model, ui_render_item_mesh, draw_character, render_character | t (draw) | (a) |
@@ -158,13 +158,14 @@ plain / settled against `--rust` comparison of those scenarios is identical (req
 | item_info_popup_update_scrollbar | c | (a) |
 | item_info_popup_open_type | t | (b) (the shop's info on a type: a shop scenario with Info would reach it) |
 | item_info_popup_frame, handle_click | c unless they could act | (a) (writer-inv-basic) |
-| item_info_popup_page_up, page_down, scroll_up, scroll_down, drag_scrollbar | c | (b) (no item text longer than a page in the two scenarios: Inferred) |
+| item_info_popup_page_up, page_down | c | (a) (inventory-more: the wheel) |
+| item_info_popup_scroll_up, scroll_down, drag_scrollbar | c | (b) (no item text longer than a page in the scenarios: the arrows stay disabled; Inferred) |
 | item_info_popup_close, button_action | t | (a) |
 | item_info_popup_update_buttons | c unless a release or repeat could act | (a) |
 | item_info_popup_render, draw_title, draw_text, draw_scrollbar, draw_model | t (draw) | (a) |
 | item_info_popup_view_begin, view_end, is_active | c | (a) |
 
-Counts: class (a) 76 (59 of the screen, 17 of the popup), class (b) only 17, class (c) 0 (pending the acceptance
+Counts: class (a) 82 (63 of the screen, 19 of the popup), class (b) only 11, class (c) 0 (pending the acceptance
 runs for class (a)). Every function, class (a) included, has a mutant in the difftest.
 
 ## Traps

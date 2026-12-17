@@ -291,7 +291,8 @@ void gr_get_string_size(int *out_w, int *out_h, const char *s, int len, int font
 }
 int item_type_shop_category(int t) { call(72); lg(t); return ans_int(56, 7) - 1; }
 bool character_can_equip_item(Character *c, item_info *item) { call(73); lg(pv(c)); lg(pv(item)); return ans_bool(57, 60); }
-void ui_3d_begin(vector3 *pos) { call(74); lfloats(pos, 3); }
+// The 3D calls log the clip origin too (the view functions move it; the draw lands there).
+void ui_3d_begin(vector3 *pos) { call(74); lfloats(pos, 3); lg((uint32_t)gr_screen.offset_x); lg((uint32_t)gr_screen.offset_y); }
 void ui_3d_end() { call(75); }
 void matrix::make_identity()
 {
@@ -310,7 +311,10 @@ static void llight(gr_light_desc *l, bool tint = true)
     lg((uint32_t)l->_unk00); lg((uint32_t)l->_unk04); lg((uint32_t)l->_unk08); lg(pv(l->appearance)); lg(fb(l->f14));
     lg(tint ? (l->tint[0] | l->tint[1] << 8 | l->tint[2] << 16) : 0); lg(pv(l->model_prefix));
 }
-void ca_render_mesh(vector3 *pos, matrix *orient, gr_light_desc *light) { call(79); lfloats(pos, 3); lfloats(orient, 9); llight(light); }
+void ca_render_mesh(vector3 *pos, matrix *orient, gr_light_desc *light)
+{
+    call(79); lfloats(pos, 3); lfloats(orient, 9); llight(light); lg((uint32_t)gr_screen.offset_x); lg((uint32_t)gr_screen.offset_y);
+}
 gr_light_desc::gr_light_desc()
 {
     call(80);
