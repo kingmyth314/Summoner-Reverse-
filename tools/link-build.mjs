@@ -178,7 +178,7 @@ const RETIRE = {
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);
-if (opt("--retire") != null && !retireNames.length || retireUnknown.length) { console.error(`--retire: unknown module ${retireUnknown.join(", ") || "(none given)"} (${Object.keys(RETIRE).join(", ")})`); process.exit(2); }
+if (args.includes("--retire") && !retireNames.length || retireUnknown.length) { console.error(`--retire: unknown module ${retireUnknown.join(", ") || "(none given)"} (${Object.keys(RETIRE).join(", ")})`); process.exit(2); }
 const retires = retireNames.map((m) => RETIRE[m]), retire = retires.length > 0, retireAliases = retires.flatMap((r) => r.aliases);
 if (retire && flag("--rust-check")) { console.error("--retire cannot go with --rust-check (the retired module has no C++ to compare)"); process.exit(2); }
 const rustCheck = flag("--rust-check"), rust = rustCheck || flag("--rust") || !!retire;

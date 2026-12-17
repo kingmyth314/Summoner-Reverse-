@@ -95,6 +95,13 @@ The fault was planted in `src/rust/pathfinding/src/khosani_lab.rs` in the workin
 folder (`--out build/retire-mutant`), and reverted with `git checkout`; the retired exe was then relinked from the
 reverted library and is byte for byte the tested one apart from 4 bytes (the PE time stamp).
 
+**Other scenarios that reach the two bosses** (outside the `phoenix`/`rider` names; one retired run each against the
+settled build, Observed): `writer-ls-jadetemple-v2` (12,000 frames), `writer-ls-worldmap-ghost` (15,000) and
+`writer-ls-liangshan` (22,200) on the retired ghost_rider exe, `writer-ls-worldmap-phoenix` (15,000) on the retired
+phoenix exe: all four **identical** (md5 092b50ab, d9de5e03, 0a9b2c4d, df36ed48). The ghost_rider Rust ran in the first
+two (10,623 and 44,113 calls), not in liangshan (0); the phoenix Rust in worldmap-phoenix (61,925 calls). Not run:
+the many other scenarios on save 04 (they play the rider fight in the background; each is in round 6's 176).
+
 **The Rust ran:** the at-exit counters of the retired exe (`rust khosani_lab: at exit`) list 4 functions not called
 in khosani-rooms (the four `salamanka_*_cs_end`) and 17 in khosani-lab (the beam geometry and the room 1-7 handlers),
 none in both: **45 of 45** ported functions ran in Rust across the two scenarios, as in round 1.
@@ -160,3 +167,163 @@ For each other module the same steps, with these differences:
 | Reference, `--rust`, retired x2 and mutant sessions | 07:02-07:34 |
 | Notes | 07:35 |
 | Normal builds rerun with the committed script (the build lock queue took most of it) | 07:37-08:03 |
+
+## Round 7: `--retire` for several modules, and the bar for phoenix, ghost_rider, combat and camera (2026-12-16)
+
+The retirement agent of round 7 (`round7-plan.md`, "Retirement"). **The normal builds are unchanged:** no module's
+C++ leaves the normal `--rust` exe; that is the owner's decision, module by module, after this report.
+
+**Summary (Observed unless marked):** `link-build --retire a,b` now takes several modules from a table (`RETIRE`:
+khosani_lab, phoenix, ghost_rider). The retired exes of **phoenix** and **ghost_rider** contain 0 `cpp_*` copies of
+their module (38 and 39 in `--rust`) and are **identical in every frame, twice, to the settled reference build** on
+each module's own scenarios (phoenix 6 scenarios, 49,800 frames; ghost_rider 4, 18,000 frames); a planted fault was
+caught in each. On the bar of phase 3, phoenix and ghost_rider miss only one class (a) function each (both reasons
+below) plus the soak, the test saves and full dual calls; combat misses one reachable function (`update_special`) and
+needs a different retirement shape (its C++ bodies carry the hooks); camera meets the class (a) item but keeps 14
+functions in C++ and two of its forwarders are not plain tail calls.
+
+### What changed in link-build (job 1)
+
+- `--retire M1,M2` (a list; a module named twice counts once; an unknown name, a bare `--retire`, or `--retire`
+  with `--rust-check` is refused). Each `RETIRE` row: the define `RUST_<M>_RETIRED`, the unit(s), glue and header
+  (paths under `src/decomp`), and the aliases `[qualified name, Itanium-mangled symbol, rs_ export]`. The defines,
+  the `/alternatename` options and the address-table rows of all listed modules are joined; the exe and folder get
+  the suffix `-rust-retire-<m1>-<m2>` (one module: as before).
+- After the link it prints per retired module the `.text` the unit(s) and the glue keep (from the map), e.g.
+  `retired phoenix: .text kept game/unnamed_phoenix_0x497ac0.cpp 272, modern/rust_phoenix.cpp 1940 bytes; 38 aliases`.
+- **The alias rows are generated, not written by hand.** Every forwarder of the normal `--rust` glue is one tail
+  call: its body disassembles (`llvm-objdump -d -r`) to a lone `jmp` with one REL32 relocation to `rs_<name>`, the
+  rest is padding. A scratch script (`gen-aliases.mjs`, not committed: the brief allows no new tool) pairs the two
+  and demangles the name (`llvm-cxxfilt`). It reproduced round 6's seven khosani_lab rows exactly, and gave 38 rows for
+  phoenix and 39 for ghost_rider: every forwarder of both glues is a lone tail call, so `/alternatename` is
+  ABI-exact for all of them (bool, int, pointer and float arguments pass through untouched, as through the `jmp`).
+  Other functions in the glue objects: the shims (`rs_cb_px_*` 62, `rs_cb_gr_*` 65) and the counters' report.
+- **khosani_lab unchanged (Observed):** `--retire khosani_lab` built with the prep commit's script and with the new
+  one (relink, the 4 edited units recompiled) wrote the same `.addr` byte for byte and the same `llvm-nm` listing
+  (addresses included); round 6's `nmcheck.sh` on the new exe lists the same module symbols as round 6's
+  `nm-retired.txt` (4 aliases, 0 `cpp_*`, 12 Rust exports, 36 shims; addresses differ, the tree has grown since).
+  The normal `--rust` build before and after the change: same `.addr`, same `llvm-nm` listing.
+- `--retire khosani_lab,phoenix,ghost_rider` (all three at once, Observed): unresolved 0, multiply defined 0; 0 `cpp_*`
+  copies of any of the three; the same per-module `.text` as the single retirements; every materialised alias at its
+  `rs_` export's address. Not run in the game (each module was tested in its own exe).
+- Unit, glue and header changes, as round 6 did: phoenix's and ghost_rider's units wrap their ported functions in
+  four `#ifndef RUST_<M>_RETIRED` runs each (the console-command objects between them stay: they take the public
+  names' addresses, which the aliases supply); the glue compiles no forwarder, no check code and no `cpp_ai` under
+  the define; the header declares no `cpp_*` and no `ai_state_*_cpp`. Strict sweep of the two units: 70 matched there,
+  70 now, **0 lost**.
+
+### The retired exes (job 3)
+
+Exes of this branch, copied into both test folders as `Sum-retire7-ref.exe` (settled reference, `--define
+SETTLE_UNINIT`), `Sum-retire7-px.exe` / `-px2.exe` (`--retire phoenix`), `Sum-retire7-gr.exe` / `-gr2.exe`
+(`--retire ghost_rider`), `Sum-retire7-rust.exe` (normal `--rust`, control) and the two mutants, each with `.addr`.
+Scenarios: copies of `tools/repro/*.txt` with `#ini Debug StateTraceScripts=1` and `ExperimentalLog=1` prepended.
+Compared with `tools/trace-diff.mjs` (lengths checked) and by md5 of the trace without `# cost` lines.
+
+| | `--rust` | retired |
+|---|---|---|
+| phoenix `cpp_*` copies / C++ forwarders / Rust exports / shims | 38 / 38 / 38 / 62 | **0** / 0 (23 names remain as aliases, each at its `rs_` export's address; 15 have no caller left outside the unit) / 38 / 62 |
+| ghost_rider, the same | 39 / 39 / 39 / 65 | **0** / 0 (26 aliases at the `rs_` address) / 39 / 65 |
+| `.text` of the unit / the glue | phoenix 9,968 / 2,548; ghost_rider 9,460 / 2,612 bytes | phoenix 272 / 1,940; ghost_rider 260 / 1,988 (the unit keeps the console-command objects' and the timers' static initialisers) |
+| link | unresolved 0, multiply defined 0 | unresolved 0, multiply defined 0 |
+| `.addr` rows of retired names | | the Rust export's address (e.g. `498a20 800 6e6b60` = `rs_phoenix_choose_attack`) |
+
+| Scenario (frames) | retired run 1 vs settled | retired run 2 vs settled | md5 (settled = both runs) |
+|---|---|---|---|
+| combat-phoenix (6,000) | identical | identical | 5cae7fd3 |
+| phoenix-stages (9,000) | identical | identical | b2ff3e0c |
+| phoenix-console (14,400) | identical | identical | 0ba48493 |
+| phoenix-dive (6,000) | identical | identical (and a third run) | 62c35cc9 |
+| phoenix-porter-stages (9,600) | identical | identical | 4dfe4303 |
+| phoenix-porter-console (4,800) | identical | identical | cd1392e3 |
+| undead-rider (6,000) | identical | identical (and a third run) | de9656ae |
+| camera-rider (3,600) | identical | identical (and a third) | 88e14295 |
+| rider-stages (4,800) | identical | identical | 8e7ac1bf |
+| rider-console (3,600) | identical | identical (and a third) | c4a6c095 |
+
+**Planted faults** (built into `build/retire-mut-*` from a working-tree change, reverted with `git checkout` before
+any other build):
+- phoenix: `rs_phoenix_stage_transition_move` restores `max * 0.51` HP after the rebirth instead of `0.5`:
+  **caught at frame 4,540** in phoenix-stages and in combat-phoenix (part: living characters).
+- ghost_rider: `rs_ghost_seat_rider` puts the rider 0.001 higher on the saddle: **caught at frame 2** in
+  undead-rider and in rider-stages (part: living characters).
+
+**The Rust ran:** the retired exes' at-exit counters: **37 of 38** phoenix functions ran in Rust over the six
+scenarios (not `phoenix_set_dive_point`, also not in `phoenix-dive`, which was written for it: its last 5 s report
+lists it as not called), **38 of 39** ghost_rider functions over the four (not `ghost_script_hook`, an empty body).
+
+**A false alarm, Observed and explained:** the first retired runs of phoenix-console and phoenix-dive (and one
+rider-stages) ended with `repro-run: ... is not running (crashed?)` and `Sum.exe already running`, and one wrote an
+access violation in `skeleton::character_unload` (from `rs_party_remove_all` <- `party_level_reset` <-
+`rs_gameplay_state_game_leave` <- `exp_repro_tick`, a read at +0x44 of a pointer with garbage high bits). Cause: this
+agent ran two sessions with the **same exe name** in the two slots at once, and agent.mjs / repro-run find and stop
+the game by exe name (AGENTS.md's gotcha), so each run stopped the other. Rerun with distinct names (`-px2`, `-gr2`),
+every scenario completed at full length and identical (table). The normal `--rust` exe on the same three phoenix
+scenarios was identical too. Inferred: the access violation is the game's exit path being cut while another instance
+stops it; the same errorlog has the same signature for `Sum-revert-a.exe`, another agent's exe, earlier in the round.
+
+**Settle sites:** no new never-written read was found (every trace equal to the settled build's); none added.
+
+### The bar, item by item (job 2)
+
+| Item | phoenix | ghost_rider | combat | camera |
+|---|---|---|---|---|
+| Every function class (a), or (b) with a written reason it cannot run | 37 of 38 (a), Observed again on the retired exe. `phoenix_set_dive_point`: class (b) only, **no reason of the bar's kind**: it has a caller in the game (`phoenix_choose_attack`'s stage-1 dive after a reposition roll), and `phoenix-dive` did not reach it | 38 of 39 (a), Observed again on the retired exe. `ghost_script_hook`: class (b); an empty body (in Sum.exe folded into `empty_function`), so nothing can differ; its caller (the boss script hook after a mount action) did not come in any scenario | 55 of 58 (a) (coverage.md). `send_net`, `apply_net_exchange`: multiplayer only (callers in multiplayer code only: Observed by grep, `apply_net_exchange`'s one caller is `unnamed_level_complete_0x4b0960.cpp`, a network packet handler); **`update_special` (the backstab) has a caller in the game** (`update`, combat.cpp) and no scenario: it misses the bar | 41 of 41 (a) (coverage.md) |
+| Check mode 0 differences over the full scenario set | Yes: round 6's 176 scenarios, 0 differences in every module (rust-port.md, round 6) | the same | the same | the same |
+| Soak and test saves as the C++ build | Not run on the retired exe. The 48-level run was last run on `--rust` in round 5 (identical to plain); the 66 test saves have not been run as a set on a Rust exe (Unknown: no record found) | the same | the same | the same |
+| Dual calls against Sum.exe for its float functions | Round 2 (reach.md): `phoenix_choose_attack` 310 calls same, but only **4** compared the choice itself; `phoenix_anim_remap_in` 10 same; `phoenix_reposition_update` 1 same. Stage 2/3 branches not compared | **None run** (the one non-matching function, `ghost_anim_remap_in`, differs by register order only) | **None run** for its 7 non-matching functions (`melee_damage`, `get_protection`, `combat_position_modifier`, `chain_check_window`, `blood_splot_place`, `ai_choose_special`, `combat_get_weapon_tag_position`; searched in the dual-call tables of rounds 2-5) | **None needed by the usual rule** (all 47 written functions byte-match) and none run |
+| What stays C++, and why | 9: four console-command objects (thunk + constructor) and `init_phoenix_timers` (static initialisers) | 10: the same kind (four objects, the timers) | 11: three console commands (sprintf / console glue), their six initialisers, the `living_combat` constructor, the `operator*(float, vector3)` COMDAT with 16 callers in other units | 14: three console commands and their six initialisers, the constructor and destructor, two empty static destructors, `free_sequence` (deletes a C++ object) |
+
+Inferred, about the dual-call item: the dual-call checker compares the **VC6** code of `src/decomp` (a hybrid DLL)
+with Sum.exe; it never runs the Rust or the 64-bit C++. For a byte-matched function it can only say "same". What
+compares the Rust with the original's behaviour is the chain Rust = 64-bit C++ (trace, check mode, difftest) and VC6
+C++ = Sum.exe (byte match, or dual calls for the non-matching). For camera that chain is complete without dual calls;
+for ghost_rider one register-order difference; for combat seven functions and for phoenix the stage-2/3 paths of
+`phoenix_choose_attack` are open.
+
+### What combat and camera would need for a retired exe (job 4, Inferred from their glue)
+
+- **combat:** a different shape. Its C++ bodies keep the public names and divert through `RC_HOOK` at their first
+  line (`combat_rust.h`); the glue's `rc_*` forwarders (58, every one a lone tail call to `rs_combat_*`, Observed with
+  the generator) are called from those hooks. Retiring needs each of the 58 member bodies compiled out under
+  `RUST_COMBAT_RETIRED` (interleaved with the 11 kept functions, so many `#ifndef` runs) and aliases from the
+  members' own mangled names (`_ZN13living_combat...`) to `rs_combat_*`, checked to take the member's exact
+  signature (`this` first, float returns in xmm0); `rc_divert` and the `rc_*` forwarders go. And the bar first needs
+  a scenario for `update_special` (the backstab: a sneak attack from behind) and dual calls for the seven.
+- **camera:** 39 of its forwarders are lone tail calls; two are not: `camera::compute_eye_pos` and
+  `camera::get_target_offset` return a `vector3` by value, so the C++ caller passes a hidden result pointer that the
+  `rs_` export does not take. They stay as C++ forwarders (or the Rust exports take the C++ signature). The unit
+  renames the whole class to `cpp_camera` before its includes, so under a retire define it must still compile the
+  14 kept functions (constructor, destructor, `free_sequence`, the console commands) as members of the real
+  `camera`, or keep their `cpp_camera_*` entry points; the glue keeps those three forwarders and its shims. The
+  `camera-modes` replay mismatch in coverage.md is the **pathfinding** module's (`pf_find_nearest_navigable_point`
+  recorded during that scenario, after `exitto lenele1aa`), not the camera's; it blocks the camera only in that it is
+  unexplained in the scenario the camera relies on most. Scenarios: camera-rider, camera-modes, and every other
+  scenario (the camera runs in all).
+
+### What the owner would be deciding
+
+- **phoenix:** retire now with `phoenix_set_dive_point` tested by its difftest and mutant only (a stage-1 dive the
+  game can reach), or wait for a scenario that reaches it; and whether round 2's 4 compared choices count as the
+  dual-call item.
+- **ghost_rider:** retire now (its one class (b) function is empty; no dual calls run, the one non-matching
+  function differs by register order), or first run dual calls and the soak.
+- **combat:** not ready: a backstab scenario, dual calls for seven functions, and the retirement work above first.
+- **camera:** meets the class (a) item; needs the two by-value forwarders kept and the class-rename handled; the
+  replay mismatch explained or accepted.
+- For all four: the 48-level soak and the test saves on the retired exe, which the bar asks for and this round did not
+  run.
+
+### Times (Observed, from `date`)
+
+| Step | Time |
+|---|---|
+| Start, fast-forward to 20682d9, briefs read | 19:45 |
+| Baseline builds (old script `--retire khosani_lab`, `--rust`) | 19:49-19:58 |
+| Alias generator; link-build table written | 19:55-20:00 |
+| Unit, glue, header guards; five builds (khosani_lab, `--rust`, settled, phoenix, ghost_rider retired) | 20:01-20:16 |
+| Strict sweep of the two units, 0 lost; first commit (9dbbcab) | 20:17-20:20 |
+| Game sessions (two slots, queued behind other agents) | 20:17-20:45 |
+| Mutant builds | 20:19-20:33 |
+| Notes | 20:40 |
+| Extra scenarios, ghost mutant, `--retire khosani_lab,phoenix,ghost_rider`, clean relinks | 20:37-20:55 |
