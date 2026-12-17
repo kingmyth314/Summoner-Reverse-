@@ -1,0 +1,97 @@
+# testsaves/playthrough/pt-05-palace-ring-of-darkness.sav (the Lenele palace, lpalaceint; Joseph and Flece; Flece has 2 skill points)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. Spending a skill point. In this game points are spent on the
+# status (Character) screen, not on the Skills roll-out (screen 6, new_skill.cpp, which uses skills and drags them to
+# the hot buttons): new_status.cpp's +/- pair on a skill row. pt-05 is the only test save with points (Flece, level 5,
+# 2 points; tools/savinfo.mjs, 2026-12-17). The player's path throughout (info / capture / party only read).
+#  1. F6 (hud_select_party_member 1: Flece; her portrait is the second in the save's load capture), R (status_init).
+#  2. On skill row 0: + (the left half of the pair, status_skill_button_pos 312, 1 from the list at 547, 141:
+#     status_handle_click -> mouse mode 4 -> status_handle_skill_buttons -> status_skill_increment), + again (the
+#     second point, unless the skill is at the level's cap), - (status_skill_decrement): one point pending.
+#  3. R: status_confirm_skills(0) with status_skills_dirty -> "Accept changes to skills?" (ui_message_box_show) -> Yes
+#     (status_confirm_skills_cb 0 -> status_goto_pending_screen; status_leave applies the point:
+#     status_apply_skill_points). Flece keeps one point.
+#  4. R again (the new value drawn), + on row 0 (the last point), then the previous-member arrow: the switch question
+#     (status_confirm_skills_switch_member with a point pending -> the box) -> No (status_confirm_skills_b_cb: the
+#     point returned, status_cancel_skill_points). Then R closes.
+# Positions (capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2): + at
+# game (867, 152) -> (973, 143), - at (889, 152) -> (993, 143) (the pair's bitmap width is Unknown: 8 and 30 game
+# pixels right of its left edge); the message box's Yes (554, 438) and No (726, 438): the box is centred and has a
+# fixed size (ui_message_box_show), Yes as in ui_screens-menus and writer-files-saveload-screens-v2 (which ran), No
+# Inferred; the previous-member arrow (213, 100). Inferred, not run.
+# If the save loads with a tutorial message or a cutscene up, the first steps go to it (the captures say).
+# 1,800 frames = 30 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1800
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1800
+atframe 120
+info
+party
+capture sp-load
+postkey F6
+atframe 180
+postkey R
+atframe 260
+info
+capture sp-a
+atframe 280
+move 973 143
+atframe 300
+click 973 143
+atframe 360
+capture sp-b
+atframe 400
+click 973 143
+atframe 460
+capture sp-c
+atframe 500
+move 993 143
+atframe 520
+click 993 143
+atframe 580
+capture sp-d
+atframe 620
+postkey R
+atframe 700
+info
+capture sp-e
+atframe 720
+move 554 438
+atframe 740
+click 554 438
+atframe 820
+info
+capture sp-f
+atframe 860
+postkey R
+atframe 940
+capture sp-g
+atframe 960
+move 973 143
+atframe 980
+click 973 143
+atframe 1040
+capture sp-h
+atframe 1080
+move 213 100
+atframe 1100
+click 213 100
+atframe 1160
+info
+capture sp-i
+atframe 1180
+move 726 438
+atframe 1200
+click 726 438
+atframe 1280
+info
+capture sp-j
+atframe 1320
+postkey R
+atframe 1400
+info
+capture sp-k
+party
+atframe 1800
+info

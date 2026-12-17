@@ -1,0 +1,77 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; no fight)
+# Round 8, ui_window porter, 2026-12-17, WRITTEN WITHOUT A RUN. The pickup screen's scroll bar (screen 4,
+# game/new_pickup.cpp): pickup_thumb_height (FIXED_BUILD K12), the scroll arrows (pickup_button_action ids 4 and 6 ->
+# pickup_scroll_up / pickup_scroll_down, and pickup_update_buttons' auto-repeat while the arrow is held), the mouse wheel
+# (pickup_page_up / pickup_page_down) and the thumb drag (pickup_drag_scrollbar). These need a list longer than a page (7
+# rows). MIXED path, as writer-pickup-bag: the container is the agent's `bag 12` (a harness command: twelve rows of
+# Health Tonic beside Joseph); everything after it is the player's: X (hud_interact_nearest -> object_use_container ->
+# pickup_init) and the mouse. The wheel is a posted WM_MOUSEWHEEL (postmsg 20a): Unknown whether the game's mouse_dz
+# sees it (DirectInput); if not, page_up / page_down stay unreached.
+# Positions (capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2, the 1024
+# column of new_pickup.cpp's tables): the up arrow (615, 285) + 8 -> (744, 275), the down arrow (615, 421) + 8 ->
+# (744, 402), the thumb at the top of the track (622, 335) + (6, 5) -> (749, 319), the list (210, 293) -> (535, 330), the
+# close button (584, 229) + 18 -> (724, 232). Inferred, not run. 1,200 frames = 20 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1200
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1200
+atframe 120
+info
+party
+atframe 180
+bag 12
+atframe 240
+postkey X
+atframe 320
+info
+capture pks-a
+atframe 340
+move 744 402
+atframe 360
+click 744 402
+atframe 400
+capture pks-b
+atframe 420
+move 744 402
+atframe 430
+down left
+atframe 520
+up left
+atframe 540
+capture pks-c
+atframe 560
+move 744 275
+atframe 580
+click 744 275
+atframe 620
+move 535 330
+atframe 640
+postmsg 20a ff880000 0
+atframe 680
+capture pks-d
+postmsg 20a 780000 0
+atframe 720
+capture pks-e
+atframe 740
+move 749 319
+atframe 760
+down left
+atframe 780
+move 749 335
+atframe 800
+move 749 352
+atframe 820
+up left
+atframe 860
+info
+capture pks-f
+atframe 880
+move 724 232
+atframe 900
+click 724 232
+atframe 980
+info
+capture pks-g
+atframe 1200
+info

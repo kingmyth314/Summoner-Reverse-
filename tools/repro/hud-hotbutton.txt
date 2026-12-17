@@ -1,0 +1,66 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round-8 HUD porter, 2026-12-17, WRITTEN WITHOUT A RUN (made from the writer's writer-skill-rollout.txt, whose drag
+# of skill row 0 onto hot button 2 ran). The hot buttons by the player's own mouse and keys, for the never-reached
+# rows of reach-r6.md / reach-update.md in game/new_hud.cpp: hud_hot_buttons_handle_click and hud_use_hot_button
+# (a click on a filled hot button, released over it), and hud_handle_keys' number-key branch (key 3 = slot 2, the
+# same skill), with the hover tooltip of a hot button (hud_draw_tooltips(slot, true)).
+#  1. F5 (Joseph). The HUD's Skills icon (939, 693); skill row 0's icon dragged onto hot button 2 (1087, 652)
+#     (hud_drag_icon_begin, hud_hot_buttons_drag); Esc closes the roll-out.
+#  2. Hover over hot button 2 for 80 frames (the tooltip), then a click on it (mode 3: hud_hot_buttons_handle_click,
+#     released over it: hud_use_hot_button(2) -> the skill used or its failure sound).
+#  3. 200 frames later key 3 (hud_handle_keys: the hot button's usability tests, hud_use_hot_button(2) when usable,
+#     the 100 ms highlight of FIXED_BUILD K1).
+#  4. Esc (the play menu), Esc. Nothing after that.
+# Positions as writer-skill-rollout.txt (capture pixels of the 2560x1440 test window). Which skill row 0 holds on this
+# save is Unknown (Inferred: a combat skill of Joseph's; using it on the dock may only play the failure sound).
+# 1,400 frames = 23 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1400
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1400
+atframe 120
+info
+party
+postkey F5
+atframe 180
+move 939 693
+atframe 200
+click 939 693
+atframe 280
+info
+capture hb-a
+atframe 300
+drag 215 272 1087 652
+atframe 380
+info
+capture hb-b
+atframe 420
+postkey Esc
+atframe 500
+info
+move 1087 652
+atframe 580
+capture hb-tip
+atframe 600
+click 1087 652
+atframe 680
+info
+capture hb-used
+atframe 700
+move 640 300
+atframe 900
+postkey 3
+atframe 980
+info
+capture hb-key
+atframe 1100
+postkey Esc
+atframe 1180
+info
+postkey Esc
+atframe 1260
+info
+party
+atframe 1400
+info

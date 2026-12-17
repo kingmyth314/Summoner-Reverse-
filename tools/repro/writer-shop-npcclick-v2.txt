@@ -1,0 +1,81 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; 3,000 gold; no fight)
+# VERSION 2 (07:27), after v1 (RAN 07:19, repeatable, no conversation): after the teleport the camera keeps
+# turning (AUTO), so v1's click at frame 380 missed. writer-recon-teleport-tm8 (RAN 07:25, the same teleport at frame
+# 100) shows the merchant at capture (583, 230) at frame 600 (tm8-600); v2 times its press on frame 600 (a repeatable
+# run shows the same view at the same frame). Everything after shifts by 220 frames.
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The shop opened by the player's click on the merchant and on his
+# trade topic, after a HARNESS move: `npcgoto Arms Merchant` (party_teleport_to, 4 units from him; the camera reset)
+# stands in for the walk from the bridge, which needs the dock's layout (writer-recon-shop-r8a, RAN 07:09: the
+# market with the merchant's wagon is out of sight of the load point). Everything after the teleport is the player's:
+#  1. A hover, then a click on the Arms Merchant (the armoured man left of the wagon with the talk mark, at capture
+#     (330, 270) in r8a-npc, which is this teleport's view; Observed 07:09) -> world_mouse_frame -> player_talk_to ->
+#     his conversation (screen 13).
+#  2. Clicks on the first topic line (240, 214) and, 200 frames later, the second (240, 237): the trade topic opens
+#     the shop (screen 7) as the Apothecary's "Buy Potions" did in inventory-shop (Inferred: the topic order is
+#     Unknown; the captures say which line is which).
+#  3. In the shop: row 0 selected and bought (Buy at 828, 549), the sell toggle (650, 98), row 0 sold, the close
+#     button (1077, 44).
+# If the click on him opens nothing (as the clicks on the Wolong woman did: writer-dialogue-wolong v1-v3), the
+# capture sn-hover says whether he was under the cursor. 2,220 frames = 37 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2220
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2220
+atframe 100
+info
+party
+npcgoto Arms Merchant
+atframe 300
+party
+capture sn-a
+atframe 590
+capture sn-pre
+atframe 595
+click 583 230
+atframe 840
+info
+dlg
+capture sn-talk
+atframe 860
+move 240 214
+atframe 880
+click 240 214
+atframe 1080
+info
+dlg
+capture sn-b
+atframe 1100
+move 240 237
+atframe 1120
+click 240 237
+atframe 1320
+info
+dlg
+capture sn-c
+atframe 1340
+click 394 196
+atframe 1400
+click 828 549
+atframe 1480
+capture sn-d
+atframe 1500
+click 650 98
+atframe 1560
+click 394 196
+atframe 1620
+click 828 549
+atframe 1700
+info
+capture sn-e
+atframe 1720
+move 1077 44
+atframe 1740
+click 1077 44
+atframe 1820
+info
+dlg
+party
+capture sn-f
+atframe 2220
+info

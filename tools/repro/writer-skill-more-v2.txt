@@ -1,0 +1,182 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace, LPalaceInt02; all four, levels 21-22)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. VERSION 2 of writer-skill-more (v1 RAN 07:17 on pt-08,
+# repeatable; Observed in its captures skm-*: Joseph's Summon row is drawn grey there and a release on it gave no
+# popup (skill not usable on that save), so the Esc meant for the popup closed the roll-out and the following tab
+# clicks went to the world). The Skills roll-out through the player's clicks only, for each of the four members (the
+# roll-out's next-member arrow): every tab captured (for the aimed-attack popup), and on the Creation tab a press
+# and release on row 0 (Summon: skills_handle_mouse -> skills_build_summon_menu -> ui_choice_popup_show ->
+# skills_summon_popup_frame, if the member can summon here). No Esc: the Combat tab is clicked twice after it; with
+# the popup open the first click is a release outside the popup (ui_choice_popup_update_buttons: cancelled), without
+# it the first click just changes the tab. Positions as writer-skill-rollout (which ran). 3,000 frames = 50 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=3000
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3000
+atframe 120
+info
+party
+move 939 693
+atframe 140
+click 939 693
+atframe 200
+click 216 143
+atframe 230
+capture skm2-m0-t0
+atframe 250
+click 285 143
+atframe 280
+capture skm2-m0-t1
+atframe 300
+click 353 143
+atframe 330
+capture skm2-m0-t2
+atframe 350
+click 422 143
+atframe 380
+capture skm2-m0-t3
+atframe 400
+click 490 143
+atframe 430
+capture skm2-m0-t4
+atframe 450
+click 558 143
+atframe 480
+capture skm2-m0-t5
+atframe 500
+click 353 143
+atframe 550
+move 300 272
+atframe 570
+click 300 272
+atframe 630
+info
+capture skm2-m0-summon
+atframe 660
+click 216 143
+atframe 710
+click 216 143
+atframe 760
+click 592 90
+atframe 820
+click 216 143
+atframe 850
+capture skm2-m1-t0
+atframe 870
+click 285 143
+atframe 900
+capture skm2-m1-t1
+atframe 920
+click 353 143
+atframe 950
+capture skm2-m1-t2
+atframe 970
+click 422 143
+atframe 1000
+capture skm2-m1-t3
+atframe 1020
+click 490 143
+atframe 1050
+capture skm2-m1-t4
+atframe 1070
+click 558 143
+atframe 1100
+capture skm2-m1-t5
+atframe 1120
+click 353 143
+atframe 1170
+move 300 272
+atframe 1190
+click 300 272
+atframe 1250
+info
+capture skm2-m1-summon
+atframe 1280
+click 216 143
+atframe 1330
+click 216 143
+atframe 1380
+click 592 90
+atframe 1440
+click 216 143
+atframe 1470
+capture skm2-m2-t0
+atframe 1490
+click 285 143
+atframe 1520
+capture skm2-m2-t1
+atframe 1540
+click 353 143
+atframe 1570
+capture skm2-m2-t2
+atframe 1590
+click 422 143
+atframe 1620
+capture skm2-m2-t3
+atframe 1640
+click 490 143
+atframe 1670
+capture skm2-m2-t4
+atframe 1690
+click 558 143
+atframe 1720
+capture skm2-m2-t5
+atframe 1740
+click 353 143
+atframe 1790
+move 300 272
+atframe 1810
+click 300 272
+atframe 1870
+info
+capture skm2-m2-summon
+atframe 1900
+click 216 143
+atframe 1950
+click 216 143
+atframe 2000
+click 592 90
+atframe 2060
+click 216 143
+atframe 2090
+capture skm2-m3-t0
+atframe 2110
+click 285 143
+atframe 2140
+capture skm2-m3-t1
+atframe 2160
+click 353 143
+atframe 2190
+capture skm2-m3-t2
+atframe 2210
+click 422 143
+atframe 2240
+capture skm2-m3-t3
+atframe 2260
+click 490 143
+atframe 2290
+capture skm2-m3-t4
+atframe 2310
+click 558 143
+atframe 2340
+capture skm2-m3-t5
+atframe 2360
+click 353 143
+atframe 2410
+move 300 272
+atframe 2430
+click 300 272
+atframe 2490
+info
+capture skm2-m3-summon
+atframe 2520
+click 216 143
+atframe 2570
+click 216 143
+atframe 2620
+click 592 90
+atframe 2680
+info
+party
+atframe 3000
+info

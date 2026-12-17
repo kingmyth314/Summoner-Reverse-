@@ -1,0 +1,136 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; 3,000 gold; no fight)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The shops porter's wish list (R8\writer\requests.md) on the open
+# shop (screen 7, game/new_buysell.cpp, item_paging.cpp, the item popup over the shop). MIXED path: the shop is opened
+# by the harness (`shop Arms Merchant`: shop_set_shopkeeper_from_char and screen 7, as a click on him and his trade
+# topic do; items-shop-weapons, round 3, ran it); everything after is the player's clicks and keys. Counts toward
+# class (a) with a note; the shop's acceptance needs writer-shop-walk (the player's walk and click).
+#  1. The list's down arrow three times, up once (buysell_scroll_down / _up through buysell_button_action and the
+#     auto-repeat of buysell_update_buttons); the wheel down and up (WM_MOUSEWHEEL posted: buysell_page_down / _up);
+#     the thumb dragged (buysell_drag_scrollbar); the up arrow twice (back at the top).
+#  2. The five category icons (buysell_goto_weapons / _armor / _magic_items / _jewelry / _misc), a hover on the
+#     weapons icon for 60 frames (buysell_category_tooltip).
+#  3. Row 0 selected, the Info button (buysell_show_item_info -> item_info_popup_open_type over the shop: the popup
+#     opened from its own screen, not as items-popup's harness calls did), Esc (the popup only).
+#  4. Row 0 bought with the Buy button; row 1 bought with a double click.
+#  5. The right toggle arrow (sell mode: buysell_set_category), row 0 selected and sold with the Sell button, the left
+#     toggle arrow (buy mode).
+#  6. The top-left arrow (buysell_goto_status: the status screen; its top-right arrow back to the shop, as a
+#     shopkeeper is set: status_goto_shop_or_inventory, ui_has_owner_character), the top-right arrow (buysell_goto_
+#     inventory: the journal in single player), Esc.
+# Positions (capture pixels of the 2560x1440 test window, cx = 160 + 0.9375 gx, cy = 0.9375 gy, the 1024 column of
+# buysell_button_defs, 15 or 16 game pixels inside each corner): arrows up (687, 195), down (687, 520); the thumb
+# (685, 237) dragged to (685, 400); categories at y 606, x 304 / 364 / 424 / 486 / 546 (inventory-shop's, which ran);
+# rows from buysell_list_pos (43, 197), 24 game pixels apart: row 0 (394, 196), row 1 (394, 219); Buy / Sell (828, 549)
+# (inventory-shop's); Info (936, 547); the toggle arrows (650, 98) (inventory-shop's) / (204, 98); the top arrows
+# (204, 47) / (646, 47); the status screen's top-right arrow (620, 44). Inferred, not run. 2,600 frames = 43 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2600
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2600
+atframe 120
+info
+party
+shop Arms Merchant
+atframe 220
+info
+capture shm-a
+atframe 240
+click 687 520
+atframe 300
+click 687 520
+atframe 360
+click 687 520
+atframe 420
+click 687 195
+atframe 480
+capture shm-b
+move 394 300
+atframe 500
+postmsg 20a ff880000 0
+atframe 540
+postmsg 20a 780000 0
+atframe 580
+drag 685 237 685 400
+atframe 660
+capture shm-c
+atframe 680
+click 687 195
+atframe 740
+click 687 195
+atframe 800
+click 364 606
+atframe 860
+click 424 606
+atframe 920
+click 486 606
+atframe 980
+click 546 606
+atframe 1040
+click 304 606
+atframe 1100
+capture shm-d
+atframe 1120
+move 304 606
+atframe 1200
+capture shm-tip
+atframe 1220
+click 394 196
+atframe 1280
+move 936 547
+atframe 1300
+click 936 547
+atframe 1380
+info
+capture shm-info
+atframe 1400
+postkey Esc
+atframe 1460
+info
+capture shm-e
+atframe 1480
+click 394 196
+atframe 1540
+click 828 549
+atframe 1600
+capture shm-bought
+atframe 1640
+click 394 219 3
+click 394 219 3
+atframe 1720
+capture shm-f
+atframe 1740
+click 650 98
+atframe 1800
+capture shm-sell
+atframe 1820
+click 394 196
+atframe 1880
+click 828 549
+atframe 1940
+capture shm-sold
+atframe 1960
+click 204 98
+atframe 2020
+click 204 47
+atframe 2100
+info
+capture shm-status
+atframe 2120
+click 620 44
+atframe 2200
+info
+capture shm-back
+atframe 2220
+click 646 47
+atframe 2300
+info
+capture shm-g
+atframe 2320
+postkey Esc
+atframe 2400
+info
+party
+capture shm-end
+atframe 2600
+info

@@ -1,0 +1,115 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The inventory screen (screen 1, game/new_inventory.cpp) and the
+# item info popup (game/unnamed_item_info_popup_0x418580.cpp) through the player's own keys and clicks only: the
+# player's path (no harness command; info / capture / party only read).
+#  1. F5 (hud_select_party_member 0: Joseph), I (hud_key_inventory -> inventory_init).
+#  2. A click on list row 4 (Health Tonic x4, a misc item: no drag starts), then a double click on it
+#     (inventory_handle_click: mouse_was_double_clicked -> inventory_show_item_info -> item_info_popup_open_item,
+#     _setup, the popup's frame, render and draw functions). Closed by its green close button (def 5 at 1024 x 883,
+#     155: item_info_popup_handle_click flag 2 -> update_buttons -> button_action 6 -> item_info_popup_close).
+#  3. The double click again; closed by Esc (item_info_popup_handle_click's Esc: the popup only, the screen stays).
+#  4. Ring 1 dragged onto ring 2 (inventory_drag_from_equip -> inventory_swap_rings), twice: back as it was.
+#  5. Sharp Dagger (row 1) dragged onto the weapon hot spot (mouse mode 4: inventory_drag_to_equip,
+#     inventory_draw_drag_item / draw_item_preview -> inventory_equip_item; Sword of Spirits goes back to the list,
+#     row 0, as the list is sorted by category, then type index), then Sword of Spirits (row 0) dragged back: Joseph
+#     wields what he wielded. If Joseph cannot use the dagger (character_meets_item_requirements), the drop does
+#     nothing and step 5 leaves the state alone (the captures say which).
+#  6. The five category icons, the next-member arrow (Flece), the previous-member arrow (Joseph), the close X.
+# Not here (writer-inv-more): the right-click action popup, Destroy, Use, the scroll arrows.
+# Positions (capture pixels of the 2560x1440 test window): cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2 from the
+# 1024 column of inventory_button_defs and inventory_list_pos (547, 136); rows 24 game pixels apart (22.5 capture
+# pixels, as the list in the Dec 13 capture inv1), row i at cy 139 + 22.5 i; the close X at (1077, 44), the category
+# icons at y 557, as inventory-shop (which ran). The popup's close button: 12 game pixels inside its corner (its
+# bitmap size is Unknown). Ring 1 / ring 2 hot spots (37, 591) / (101, 591) -> (219, 577) / (279, 577); the weapon
+# hot spot (405, 142) -> its middle (588, 234). Inferred, not run: the captures after each step check them.
+# A double click is two presses within mouse_double_click_time (400 ms = 24 frames of the virtual clock); `click X Y 3`
+# twice gives presses 7 frames apart. Single clicks here are at least 40 frames apart, so none counts as a double.
+# The inventory pauses the game; nothing else moves. 2,100 frames = 35 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2100
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2100
+atframe 120
+info
+party
+postkey F5
+atframe 180
+postkey I
+atframe 260
+info
+capture inv-a
+atframe 280
+click 760 229
+atframe 330
+capture inv-b
+atframe 380
+click 760 229 3
+click 760 229 3
+atframe 440
+info
+capture inv-popup
+atframe 460
+move 999 157
+atframe 480
+click 999 157
+atframe 540
+capture inv-c
+atframe 580
+click 760 229 3
+click 760 229 3
+atframe 640
+capture inv-popup2
+atframe 660
+postkey Esc
+atframe 720
+info
+capture inv-d
+atframe 760
+drag 219 577 279 577
+atframe 840
+capture inv-e
+atframe 880
+drag 219 577 279 577
+atframe 960
+capture inv-f
+atframe 1000
+drag 760 161 588 234
+atframe 1080
+info
+capture inv-g
+atframe 1120
+drag 760 139 588 234
+atframe 1200
+capture inv-h
+atframe 1240
+click 760 557
+atframe 1300
+click 821 557
+atframe 1360
+click 881 557
+atframe 1420
+click 941 557
+atframe 1480
+click 1002 557
+atframe 1540
+capture inv-i
+atframe 1580
+click 620 100
+atframe 1640
+info
+capture inv-j
+atframe 1680
+click 213 100
+atframe 1740
+capture inv-k
+atframe 1780
+move 1077 44
+atframe 1800
+click 1077 44
+atframe 1880
+info
+capture inv-l
+party
+atframe 2100
+info

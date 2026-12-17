@@ -1,0 +1,38 @@
+# testsaves/01-barbarian-fighter.sav (Masad), 2026-12-17, round 8 module ui_core (src/rust/notes/ui_core.md), WRITTEN
+# WITHOUT A RUN. The options screen (screen 12) opened by the player from the play menu, for options_draw_version
+# (game/unnamed_interface_0x411270.cpp: "v1.40" at the bottom right; never reached in reach-r6.md) and the interface
+# core's screen switch in both directions (interface_set_screen 9 -> 12 -> 0, options_init(true), the input delay).
+# Esc opens the play menu (hud_key_playmenu); the cursor to Options (button 5, the fourth entry: capture 637, 418 as in
+# tools/repro/ui_screens-menus.txt's walk over the entries) and a click (playmenu_button_action 5 -> ui_open_options);
+# the options screen for about 4 s with the cursor moved over it; Esc (options_frame: options_close, back to play,
+# screen 0); Esc and Esc again (the play menu opened and closed). The options screen shows the configuration of
+# the game folder (summoner.cfg); if the two test folders' configurations differ, its draws differ between folders.
+# 900 frames = 15 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=900
+atframe 60
+postkey Esc
+atframe 120
+move 637 418
+atframe 150
+click 637 418
+atframe 260
+capture ui_core-a
+atframe 300
+move 400 300
+atframe 360
+move 800 500
+atframe 420
+capture ui_core-b
+atframe 480
+postkey Esc
+atframe 560
+capture ui_core-c
+atframe 600
+postkey Esc
+atframe 680
+postkey Esc
+atframe 760
+info
+atframe 900

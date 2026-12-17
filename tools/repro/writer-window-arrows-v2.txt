@@ -1,0 +1,64 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# VERSION 2 (07:25), after v1 (RAN 07:18, repeatable): handle_arrow_key ran but no nav_*: Tab gave no keyboard
+# selection (`selected` NULL takes the no-selection branch). v2 first clicks a gadget (the level list at capture
+# (400, 120), then the second list at (600, 100); the window's process sets `selected` on a click, Inferred from
+# ui_window::process), then the arrows; positions from v1's captures wa-a .. wa-c (the list at capture x 320-510,
+# y 66-344; Cancel at 512, 405).
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. For lane 1 (vsdk/window.cpp): ui_window::handle_arrow_key ->
+# nav_up / nav_down / nav_left / nav_right (reach-r6.md: "a caller runs, the call is not made"). The only window that
+# allows arrows in the source is the debug Load state's (loadgame_window.init(..., UI_WINDOW_ALLOW_WRAP),
+# game/unnamed_states_0x431870.cpp; grep 2026-12-17); the game screens of round 8 use their own button tables, not
+# ui_window. So the path is HARNESS: `calli 401020 8` (gameseq_set_state 8, as writer-ui-state8-widgets-v2, which
+# ran on 2026-12-16), then the player's keys: Tab moves the keyboard selection to a gadget (`selected`), then the four
+# arrows twice each (a list gadget may eat Up / Down first: g->process runs before handle_arrow_key), Tab again and
+# the arrows again; then the Cancel click (512, 405: back to the main menu, as v2). postkey (window messages), not
+# key, so the keys take the same path as a player's. Counts toward class (a) with a note only.
+# The test folders bind Tab to S ([KeyBindings]); the #ini line gives Tab back for this run. 1,500 frames = 25 s.
+#ini KeyBindings Tab=Tab
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1200
+atframe 300
+info
+calli 401020 8
+atframe 420
+info
+capture wa-a
+atframe 440
+move 400 120
+atframe 460
+click 400 120
+atframe 480
+postkey Right
+atframe 520
+postkey Right
+atframe 560
+postkey Left
+atframe 600
+postkey Left
+atframe 640
+postkey Up
+atframe 680
+postkey Down
+atframe 720
+capture wa-b
+click 600 100
+atframe 760
+postkey Right
+atframe 800
+postkey Down
+atframe 840
+postkey Left
+atframe 880
+postkey Up
+atframe 920
+capture wa-c
+atframe 940
+move 512 405
+atframe 960
+click 512 405
+atframe 1040
+info
+capture wa-d
+atframe 1500
+info

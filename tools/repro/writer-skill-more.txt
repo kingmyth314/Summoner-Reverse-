@@ -1,0 +1,111 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The skill_spell porter's wish list (R8\writer\requests.md), apart
+# from writer-skill-rollout / writer-spell-assign. The player's clicks and keys only (info / capture / party only
+# read). Positions from writer-skill-rollout's captures (RAN 07:10, Observed in sk-a .. sk-h, first test folder):
+# Joseph's Combat tab lists Push, Parry, Dodge; his Creation tab (the third tab) lists Summon (row 0); his Spells
+# roll-out's Heal class lists Heal and Cure. Rows at capture y 272, 310, 348; icons at x 216 (skills) / 300 (spells).
+#  1. F5, the HUD's Skills icon (939, 693). A hover on Combat row 0's name for 60 frames (skills_show_tooltip).
+#  2. The Creation tab (353, 143); a press and release on Summon's name (300, 272): skills_handle_mouse -> skill
+#     usable -> skills_build_summon_menu -> ui_choice_popup_show, mouse mode 4 -> skills_summon_popup_frame; Esc
+#     (nothing summoned).
+#  3. The next-member arrow (Flece), a capture of each of her six tabs (for the aimed-attack popup in a later
+#     version: skills_build_aimed_attack_menu needs the Aimed Attack row), the next-member arrow (Rosalind), her
+#     first tab captured; Esc.
+#  4. F5, the HUD's Spells icon (939, 652): Heal class. A hover on Heal's name (spells_show_tooltip), then a press and
+#     release on it (spells_handle_mouse -> character_can_cast_now / spell_is_usable -> character_cast_spell); if the
+#     spell waits for a target, a click on Joseph's portrait (275, 662) gives it (world_pick_portrait_clicked);
+#     no Esc after (on the HUD it would open the play menu). Joseph is at full health: the heal changes nothing but
+#     his AP.
+# 1,900 frames = 32 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1900
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1900
+atframe 120
+info
+party
+postkey F5
+atframe 180
+move 939 693
+atframe 200
+click 939 693
+atframe 280
+move 300 272
+atframe 360
+capture skm-tip
+atframe 380
+click 353 143
+atframe 440
+move 300 272
+atframe 460
+click 300 272
+atframe 540
+info
+capture skm-summon
+atframe 560
+postkey Esc
+atframe 620
+info
+capture skm-a
+atframe 640
+click 592 90
+atframe 700
+click 216 143
+atframe 730
+capture skm-f0
+atframe 760
+click 285 143
+atframe 790
+capture skm-f1
+atframe 820
+click 353 143
+atframe 850
+capture skm-f2
+atframe 880
+click 422 143
+atframe 910
+capture skm-f3
+atframe 940
+click 490 143
+atframe 970
+capture skm-f4
+atframe 1000
+click 558 143
+atframe 1030
+capture skm-f5
+atframe 1060
+click 592 90
+atframe 1120
+capture skm-r0
+info
+atframe 1140
+postkey Esc
+atframe 1200
+postkey F5
+atframe 1260
+move 939 652
+atframe 1280
+click 939 652
+atframe 1360
+move 360 272
+atframe 1440
+capture skm-stip
+atframe 1460
+click 360 272
+atframe 1540
+info
+capture skm-cast
+atframe 1560
+move 275 662
+atframe 1580
+click 275 662
+atframe 1660
+info
+capture skm-cast2
+atframe 1760
+info
+party
+capture skm-end
+atframe 1900
+info
