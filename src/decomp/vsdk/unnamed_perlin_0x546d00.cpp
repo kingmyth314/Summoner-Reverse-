@@ -57,6 +57,14 @@ float perlin_noise1(float arg)
     return PERLIN_LERP(sx, u, v);
 }
 
+#ifdef RUST_ENGINE_MISC
+// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
+// bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
+#include "engine/rust/engine_misc_rust.h"
+#define perlin_init cpp_perlin_init
+#define perlin_normalize2 cpp_perlin_normalize2
+#define perlin_normalize3 cpp_perlin_normalize3
+#endif
 // 0x546d80  Confidence: exact.
 void perlin_init()
 {
@@ -107,6 +115,11 @@ void perlin_normalize3(float v[3])
     v[1] = v[1] / s;
     v[2] = v[2] / s;
 }
+#ifdef RUST_ENGINE_MISC
+#undef perlin_init
+#undef perlin_normalize2
+#undef perlin_normalize3
+#endif
 
 // 0x546f70  Confidence: exact (ry0 is formed with fild / fsubr instead of fisub; the dot products sum the
 // y term first). No caller.
@@ -143,6 +156,9 @@ float perlin_noise2(vector2 vec)
     return PERLIN_LERP(sy, a, b);
 }
 
+#ifdef RUST_ENGINE_MISC
+#define perlin_noise3 cpp_perlin_noise3
+#endif
 // 0x5470e0  Confidence: exact (as perlin_noise2; the z dot term is summed first).
 float perlin_noise3(vector3 vec)
 {
@@ -190,3 +206,6 @@ float perlin_noise3(vector3 vec)
     d = PERLIN_LERP(sy, a, b);
     return PERLIN_LERP(sz, c, d);
 }
+#ifdef RUST_ENGINE_MISC
+#undef perlin_noise3
+#endif

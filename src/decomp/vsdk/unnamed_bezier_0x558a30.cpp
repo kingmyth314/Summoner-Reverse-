@@ -70,6 +70,12 @@ void bezier4::eval(vector3 *out, float t)
     }
 }
 
+#ifdef RUST_ENGINE_MISC
+// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
+// bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
+#include "engine/rust/engine_misc_rust.h"
+#define factorial cpp_factorial
+#endif
 // 0x558be0  Confidence: exact.
 int factorial(int n)
 {
@@ -80,6 +86,9 @@ int factorial(int n)
         r *= i;
     return r;
 }
+#ifdef RUST_ENGINE_MISC
+#undef factorial
+#endif
 
 // 0x558c00  Confidence: exact.
 bezier::bezier()
@@ -97,6 +106,9 @@ bezier::bezier(int n, vector3 **pts)
     set_points(n, pts);
 }
 
+#ifdef RUST_ENGINE_MISC
+#define bezier bezier_em_cpp
+#endif
 // 0x558c80  Confidence: exact.
 void bezier::set_points(int n, vector3 **pts)
 {
@@ -108,6 +120,9 @@ void bezier::set_points(int n, vector3 **pts)
             points[i] = *pts[i];
     }
 }
+#ifdef RUST_ENGINE_MISC
+#undef bezier
+#endif
 
 // 0x558cd0  Confidence: exact.
 void bezier::set_points_array(int n, const vector3 *pts)
@@ -119,6 +134,9 @@ void bezier::set_points_array(int n, const vector3 *pts)
         points[i] = pts[i];
 }
 
+#ifdef RUST_ENGINE_MISC
+#define bezier bezier_em_cpp
+#endif
 // 0x558d10  Confidence: exact (VC6 byte match, match11; was likely) (the two pow results go through float locals).
 float bezier::blend(int i, int n, float t)
 {
@@ -150,6 +168,9 @@ void bezier::eval(vector3 *out, float t)
         out->z += b * points[i].z;
     }
 }
+#ifdef RUST_ENGINE_MISC
+#undef bezier
+#endif
 
 // 0x558e00  Confidence: exact.
 spline::spline()
@@ -162,6 +183,9 @@ spline::spline(int n, const vector3 *pts)
     set_points(n, pts);
 }
 
+#ifdef RUST_ENGINE_MISC
+#define spline spline_em_cpp
+#endif
 // 0x558e50  Confidence: exact. The end points are pushed out by a tenth of the end segments.
 void spline::set_points(int n, const vector3 *pts)
 {
@@ -212,3 +236,6 @@ void spline::eval(vector3 *out, float t)
     out->y = b3 * p[2].y + b2 * p[1].y + b1 * p[0].y + b0 * p[-1].y;
     out->z = b3 * p[2].z + b2 * p[1].z + b1 * p[0].z + b0 * p[-1].z;
 }
+#ifdef RUST_ENGINE_MISC
+#undef spline
+#endif

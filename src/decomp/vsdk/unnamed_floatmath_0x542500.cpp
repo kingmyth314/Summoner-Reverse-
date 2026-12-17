@@ -109,11 +109,20 @@ void fast_sqrt_tables_init()
     }
 }
 
+#ifdef RUST_ENGINE_MISC
+// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
+// bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
+#include "engine/rust/engine_misc_rust.h"
+#define frand cpp_frand
+#endif
 // 0x5426e0  Confidence: exact.
 float frand()
 {
     return rand() * (1.0f / 32768.0f);
 }
+#ifdef RUST_ENGINE_MISC
+#undef frand
+#endif
 
 // 0x542700  Confidence: exact.
 int frand_chance_in_n_tries(float p, float n)
@@ -125,6 +134,10 @@ int frand_chance_in_n_tries(float p, float n)
     return frand() < (n + 1.0f) * p;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define frand_range cpp_frand_range
+#define atan2_fast cpp_atan2_fast
+#endif
 // 0x542770  Confidence: exact.
 float frand_range(float lo, float hi)
 {
@@ -148,6 +161,10 @@ float atan2_fast(float y, float x)
         a += 3.1415927f;
     return a;
 }
+#ifdef RUST_ENGINE_MISC
+#undef frand_range
+#undef atan2_fast
+#endif
 
 // 0x542800  Confidence: exact.
 float sqrt_abs(float x)
@@ -230,11 +247,17 @@ int float_format_buf(char *buf, float value, int size)
     return n;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define cross_2d cpp_cross_2d
+#endif
 // 0x542b50  Confidence: exact (matrix3::invert calls it).
 float cross_2d(float ax, float ay, float bx, float by)
 {
     return ax * by - ay * bx;
 }
+#ifdef RUST_ENGINE_MISC
+#undef cross_2d
+#endif
 
 // 0x542b70  Confidence: exact.
 int float_ptr_near_value(const float *a, float b)
