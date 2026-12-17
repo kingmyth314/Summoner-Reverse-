@@ -2275,6 +2275,11 @@ void ui_render_item_mesh(void *mesh, vector3 *pos, matrix3 *orient)
     gr_setup_3d(&view_orient, &view_pos, 60.0f, 1, 1);
     ca_render_set_mesh(mesh);
     light.f14 = 0.15f;
+#if defined(RUST_INVENTORY) || defined(SETTLE_UNINIT)
+    // Settled (round 8, inventory; src/rust/notes/inventory.md): the constructor leaves the tint alone, and
+    // ca_render_mesh reads it in its vfx pass (vfx_render_bitmap >= 0). The Rust builds read 0. Not original source.
+    light.tint[0] = light.tint[1] = light.tint[2] = 0;
+#endif
     ca_render_mesh(pos, orient, &light);
     ca_render_set_mesh(0);
 }
@@ -2346,6 +2351,11 @@ void inventory_draw_character()
     matrix3 cam_orient;
     matrix3 bone_orient;
 
+#if defined(RUST_INVENTORY) || defined(SETTLE_UNINIT)
+    // Settled (round 8, inventory): the weapon and shield passes give ca_render_mesh this record with the tint the
+    // constructor leaves alone (read in its vfx pass). The Rust builds read 0. Not original source.
+    light.tint[0] = light.tint[1] = light.tint[2] = 0;
+#endif
     if (game_flags & 1)
         ((character_instance *)status_character->instance)->process(reported_frametime, 0, 0);
     new_icam_get(&inventory_cameras, status_character->info->name, &cam_orient, &cam_pos);

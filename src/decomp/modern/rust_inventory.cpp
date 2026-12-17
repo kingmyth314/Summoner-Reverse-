@@ -221,6 +221,18 @@ extern "C" {
 // namespace scope would otherwise have internal linkage.
 extern void (*const inventory_cb_ptr_confirm_destroy_cb)(int);
 void (*const inventory_cb_ptr_confirm_destroy_cb)(int) = inventory_confirm_destroy_cb;
+// The planted faults of the acceptance runs (scratch builds only: link-build --define INVENTORY_PLANT_STATE, a thumb one
+// pixel low in inventory_update_scrollbar; --define INVENTORY_PLANT_DRAW, the list's counts one pixel right in
+// inventory_draw_list_rows). 0 in every normal build.
+extern const int inventory_plant_flags;
+const int inventory_plant_flags = 0
+#ifdef INVENTORY_PLANT_STATE
+    | 1
+#endif
+#ifdef INVENTORY_PLANT_DRAW
+    | 2
+#endif
+    ;
 
 void inventory_cb_new_icam_load(void *table, const char *name) { new_icam_load(table, name); }
 void inventory_cb_new_icam_get(void *table, const char *name, float *orient, float *pos)

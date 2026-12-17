@@ -435,6 +435,8 @@ extern "C" {
 
     // ---- the glue's shims (modern/rust_inventory.cpp)
     static inventory_cb_ptr_confirm_destroy_cb: extern "C" fn(i32);
+    // The planted faults of the acceptance runs: 0 in every normal build (the glue's INVENTORY_PLANT_* defines).
+    static inventory_plant_flags: i32;
     fn inventory_cb_new_icam_load(table: *mut c_void, name: *const c_char);
     fn inventory_cb_new_icam_get(table: *mut c_void, name: *const c_char, orient: *mut f32, pos: *mut f32);
     fn inventory_cb_ui_get_scale() -> f32;
@@ -900,6 +902,9 @@ pub unsafe extern "C" fn rs_inventory_update_scrollbar() {
         inventory_scrollbar_y = thumb(inventory_scroll_pos, inventory_row_count, th).wrapping_add(t2(track, r, 1));
         inventory_scrollbar_w = inventory_scrollbar_bm_w;
         inventory_scrollbar_h = thumb(page, inventory_row_count, th);
+        if inventory_plant_flags & 1 != 0 {
+            inventory_scrollbar_y += 1; // planted state fault (INVENTORY_PLANT_STATE)
+        }
     }
 }
 
@@ -2070,7 +2075,8 @@ pub unsafe extern "C" fn rs_inventory_draw_list_rows() {
         inventory_cb_gr_string(x, y, buf.as_ptr(), -1, gr_string_mode);
         inventory_cb_sprintf_d(buf.as_mut_ptr(), (*entry).count);
         inventory_cb_gr_get_string_size(&mut w, &mut h, buf.as_ptr(), -1, -1);
-        inventory_cb_gr_string(t1(addr_of!(inventory_list_width) as *const i32, ri()).wrapping_sub(w).wrapping_add(x), y,
+        let px = if inventory_plant_flags & 2 != 0 { 1 } else { 0 }; // planted draw fault (INVENTORY_PLANT_DRAW)
+        inventory_cb_gr_string(t1(addr_of!(inventory_list_width) as *const i32, ri()).wrapping_sub(w).wrapping_add(x) + px, y,
                                buf.as_ptr(), -1, gr_string_mode);
         y = y.wrapping_add(fh);
     }
