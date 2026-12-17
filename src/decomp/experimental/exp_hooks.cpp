@@ -197,6 +197,30 @@ void exp_frame_end()
 #ifdef RUST_UI_SCREENS
     rust_ui_screens_frame();
 #endif
+#ifdef RUST_GAME_MISC
+    rust_game_misc_frame();
+#endif
+#ifdef RUST_ENGINE_MISC
+    rust_engine_misc_frame();
+#endif
+#ifdef RUST_VFILE
+    rust_vfile_frame();
+#endif
+#ifdef RUST_FILES
+    rust_files_frame();
+#endif
+#ifdef RUST_MEM_TIME
+    rust_mem_time_frame();
+#endif
+#ifdef RUST_INPUT_OS
+    rust_input_os_frame();
+#endif
+#ifdef RUST_UI_GADGET
+    rust_ui_gadget_frame();
+#endif
+#ifdef RUST_UI_WIDGETS
+    rust_ui_widgets_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -377,6 +401,30 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_UI_SCREENS
     rust_ui_screens_level_loaded();
+#endif
+#ifdef RUST_GAME_MISC
+    rust_game_misc_level_loaded();
+#endif
+#ifdef RUST_ENGINE_MISC
+    rust_engine_misc_level_loaded();
+#endif
+#ifdef RUST_VFILE
+    rust_vfile_level_loaded();
+#endif
+#ifdef RUST_FILES
+    rust_files_level_loaded();
+#endif
+#ifdef RUST_MEM_TIME
+    rust_mem_time_level_loaded();
+#endif
+#ifdef RUST_INPUT_OS
+    rust_input_os_level_loaded();
+#endif
+#ifdef RUST_UI_GADGET
+    rust_ui_gadget_level_loaded();
+#endif
+#ifdef RUST_UI_WIDGETS
+    rust_ui_widgets_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

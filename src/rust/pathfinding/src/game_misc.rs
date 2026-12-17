@@ -1,0 +1,1 @@
+//! Round 7 of the parallel Rust port (2026-12-16): gameseq, level_complete, rand_levels, containers, handleslots, cutscene_script, effectstream, lobj_raycast. Slot created by the lead; filled in by the module's agent.

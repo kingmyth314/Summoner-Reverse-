@@ -1,0 +1,1 @@
+//! Round 7 of the parallel Rust port (2026-12-16): file_packfile, linefile, crc32, stringpool, cmdline, registry, summoner_cd, build_stamp, time_format. Slot created by the lead; filled in by the module's agent.

@@ -133,6 +133,23 @@ pub mod ls_temples;
 pub mod harness;
 #[cfg(feature = "search")]
 pub mod ui_screens;
+// Round 7 of the parallel port (2026-12-16).
+#[cfg(feature = "search")]
+pub mod game_misc;
+#[cfg(feature = "search")]
+pub mod engine_misc;
+#[cfg(feature = "search")]
+pub mod vfile;
+#[cfg(feature = "search")]
+pub mod files;
+#[cfg(feature = "search")]
+pub mod mem_time;
+#[cfg(feature = "search")]
+pub mod input_os;
+#[cfg(feature = "search")]
+pub mod ui_gadget;
+#[cfg(feature = "search")]
+pub mod ui_widgets;
 
 #[cfg(not(test))]
 #[panic_handler]

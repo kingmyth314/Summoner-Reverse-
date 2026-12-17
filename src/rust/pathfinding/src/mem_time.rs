@@ -1,0 +1,1 @@
+//! Round 7 of the parallel Rust port (2026-12-16): timer, timestamp, frametime, debug, debug_stubs (memory and norlsallocpool only if measured clean). Slot created by the lead; filled in by the module's agent.

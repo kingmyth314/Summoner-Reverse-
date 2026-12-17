@@ -15,6 +15,21 @@ Sources of the counts:
 
 Everything else is **Inferred**.
 
+**Owner's answers (2026-12-16):**
+- go for round 7;
+- the allocators: the recommendation is accepted (they stay in C++ unless lane 5's measurement is clean);
+- retirement: the lane only measures and builds; removing a module's C++ from the normal build stays the owner's
+  decision, module by module.
+
+**Launch order, changed by the lead at launch.** The agents start right after the prep commit, not after all of step
+0. Steps 0.3 to 0.5 run alongside them:
+- the lead does the spike rebase (0.3) in its own worktree; the porters' builds do not depend on it;
+- the scenario writer takes the two broken scenarios (0.2) and the two new ones (0.4) as its first targets;
+- the game agent does the reach update (0.5) first, as in round 6.
+
+This saves about three hours. The cost: the widget and file lanes wait for the options and save scenarios before their
+scenario acceptance.
+
 ## What round 6 left (Observed, 2026-12-16)
 
 - **Not done:**

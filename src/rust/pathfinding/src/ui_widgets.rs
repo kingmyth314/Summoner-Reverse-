@@ -1,0 +1,1 @@
+//! Round 7 of the parallel Rust port (2026-12-16): the widgets, part 2: ui_element, ui_manager, ui_slider, checkbox, inputbox, ui_container. Slot created by the lead; filled in by the module's agent.

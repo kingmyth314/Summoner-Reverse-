@@ -313,6 +313,46 @@ void rust_harness_level_loaded();
 void rust_ui_screens_frame();
 void rust_ui_screens_level_loaded();
 #endif
+#ifdef RUST_GAME_MISC
+// modern/rust_game_misc.cpp (Rust port round 7, gameseq, level_complete, rand_levels, containers, handleslots, cutscene_script, effectstream, lobj_raycast): counters every 5 s from exp_frame_end, level hook.
+void rust_game_misc_frame();
+void rust_game_misc_level_loaded();
+#endif
+#ifdef RUST_ENGINE_MISC
+// modern/rust_engine_misc.cpp (Rust port round 7, console, anim_track, bezier, bitarray, floatmath, ix, lfsr, movement, perlin, vif): counters every 5 s from exp_frame_end, level hook.
+void rust_engine_misc_frame();
+void rust_engine_misc_level_loaded();
+#endif
+#ifdef RUST_VFILE
+// modern/rust_vfile.cpp (Rust port round 7, the virtual files: vfile, vfile_rw, vfile_array): counters every 5 s from exp_frame_end, level hook.
+void rust_vfile_frame();
+void rust_vfile_level_loaded();
+#endif
+#ifdef RUST_FILES
+// modern/rust_files.cpp (Rust port round 7, file_packfile, linefile, crc32, stringpool, cmdline, registry, summoner_cd, build_stamp, time_format): counters every 5 s from exp_frame_end, level hook.
+void rust_files_frame();
+void rust_files_level_loaded();
+#endif
+#ifdef RUST_MEM_TIME
+// modern/rust_mem_time.cpp (Rust port round 7, timer, timestamp, frametime, debug, debug_stubs (memory and norlsallocpool only if measured clean)): counters every 5 s from exp_frame_end, level hook.
+void rust_mem_time_frame();
+void rust_mem_time_level_loaded();
+#endif
+#ifdef RUST_INPUT_OS
+// modern/rust_input_os.cpp (Rust port round 7, input, key, mouse and the two os units): counters every 5 s from exp_frame_end, level hook.
+void rust_input_os_frame();
+void rust_input_os_level_loaded();
+#endif
+#ifdef RUST_UI_GADGET
+// modern/rust_ui_gadget.cpp (Rust port round 7, the widgets, part 1: gadget, ui_button, ui_static, progress): counters every 5 s from exp_frame_end, level hook.
+void rust_ui_gadget_frame();
+void rust_ui_gadget_level_loaded();
+#endif
+#ifdef RUST_UI_WIDGETS
+// modern/rust_ui_widgets.cpp (Rust port round 7, the widgets, part 2: ui_element, ui_manager, ui_slider, checkbox, inputbox, ui_container): counters every 5 s from exp_frame_end, level hook.
+void rust_ui_widgets_frame();
+void rust_ui_widgets_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)
