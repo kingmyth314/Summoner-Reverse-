@@ -389,6 +389,8 @@ static void world_build()
     t_mode_timer = rn(3) == 0 ? -1 : rn(5000);
     hud_drag_icon_x = rn(1024); hud_drag_icon_y = rn(768); hud_drag_icon_w = rn(64); hud_drag_icon_h = rn(64);
     t_drag = (unsigned)rn(32) | ((unsigned)rn(38) << 5);
+    if (hud_mouse_mode == 6)
+        mp_local_player = mps[0];   // mode 6 (multiplayer only) reads the local player's id without a test
 }
 
 // ---- The state kept after each side -------------------------------------------------------------------------------------
@@ -846,7 +848,9 @@ static uint64_t run(int f, bool rust, const int *a)
             cur_character = NULL;
         R(rs_hud_death_timer_frame(key), cpp_hud_death_timer_frame(key));
     }
-    case RS_HUD_CONFIRM_QUIT: R(rs_hud_confirm_quit(key), cpp_hud_confirm_quit(key));
+    case RS_HUD_CONFIRM_QUIT:
+        mp_local_player = mps[0];   // the C++ reads its id without a test (multiplayer: always set)
+        R(rs_hud_confirm_quit(key), cpp_hud_confirm_quit(key));
     case RS_HUD_CONFIRM_QUIT_CB: V(rs_hud_confirm_quit_cb(a[1] % 3), cpp_hud_confirm_quit_cb(a[1] % 3));
     case RS_HUD_DEATH_POPUP: V(rs_hud_death_popup(), cpp_death_popup());
     case RS_HUD_DRAW: V(rs_hud_draw(), cpp_hud_draw());
@@ -892,13 +896,19 @@ int main(int argc, char **argv)
 {
     long long cases = argc > 1 ? atoll(argv[1]) : 61000;
     uint64_t seed = argc > 2 ? strtoull(argv[2], 0, 10) : 1;
+    long long first = argc > 3 ? atoll(argv[3]) : 0;   // debugging: start at this case
+    bool trace = getenv("HUD_DT_TRACE") != NULL;      // debugging: name each case on stderr before it runs
     static unsigned long long calls[RS_HUD_COUNT], diffs[RS_HUD_COUNT];
     world_alloc();
     static ui_button_def defs0[62];
     memcpy(defs0, hud_button_defs, sizeof defs0);
     long long total = 0;
-    for (long long c = 0; c < cases; c++) {
+    for (long long c = first; c < cases; c++) {
         int f = (int)(c % RS_HUD_COUNT);
+        if (trace) {
+            fprintf(stderr, "case %lld %s\n", c, names[f]);
+            fflush(stderr);
+        }
         case_seed = mix(seed * 1000003ull + (uint64_t)c);
         rng_s = case_seed;
         memcpy(hud_button_defs, defs0, sizeof defs0);
