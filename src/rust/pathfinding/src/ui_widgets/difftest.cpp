@@ -759,6 +759,12 @@ int main(int argc, char **argv)
         int f = (int)(c % RS_UI_WIDGETS_FN_COUNT);
         random_world();
         target_element_cur = target_element();
+        // The widget functions' own object as the target, so the focus and the tooltip globals can point at it.
+        if (f >= 29 && f <= 40) target_element_cur = W.sld.p();
+        else if (f == 51 || f == 52) target_element_cur = W.rad.p();
+        else if (f >= 42 && f <= 53) target_element_cur = W.cbx[0].p();
+        else if (f >= 54 && f <= 65) target_element_cur = W.ibx.p();
+        else if (f >= 66) target_element_cur = W.ctr.p();
         set_focus_and_tooltip(target_element_cur);
         for (int i = 0; i < 8; i++)
             A[i] = rndb(20) ? rndi(2000) - 1000 : rndi(60) - 10;

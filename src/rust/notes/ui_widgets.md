@@ -202,7 +202,24 @@ difftest (class b). Class (c): none, once the difftest's mutants are all caught 
 
 ## Check results
 
-(Filled in as they come; see the end of the round.)
+All Observed on 2026-12-16 in this worktree (ui_gadget's units still C++ here).
+
+- **Builds:** `--rust` and `--rust-check` (x64 experimental): `unresolved 0; multiply defined 0` (20:25 and 20:43,
+  before the planted-fault switch; the final builds are listed below). `cargo test --release`: 171 passed.
+- **Strict sweep of the six units** (`VC6_STRICT=1 vc6-sweep --only ...`): 85 match, 4 differ (the four open
+  functions, which were not in `vc6-matches.txt` before), **0 lost**.
+- **Difftest** (`tools/rust-ui_widgets-difftest.mjs`): 150,000 cases (2,000 per function), **0 differences** (21:00).
+  Two test faults found on the way, neither in the port: the stand-ins logged before the log existed (the objects'
+  constructors at start-up), and a 280-character bitmap name overflowed the C++ `set_mask_bitmap`'s 256-byte `sprintf`
+  buffer (the original's, listed above).
+- **Mutants** (`--mutate all`, 15,000 cases each, 21:05): 72 of 75 caught at the first run, among them the
+  "self-call made static" control (`ui_element::set_disabled`'s event 9 sent to `ui_gadget::send_event` statically:
+  13 differences in 200 calls, on window targets). Not caught: `sl_update_marker` (`size < 7` to `< 8`: only a size
+  of exactly 7 shows it), `tt_draw` (`py < 2` to `< 3`: only py exactly 2), `ib_process` (sound 5 to 4: only Backspace
+  on an empty focused box). Their mutants were made stronger (the clamp value, the x clamp, the character removed)
+  and the test now aims the focus and tooltip globals at the tested widget. Rerun (21:10-21:18): the difftest again
+  150,000 cases, **0 differences**; the three mutants caught (44, 17 and 3 differences in 200 calls): **75 of 75
+  mutants caught**.
 
 ## Planted faults (for the acceptance)
 
