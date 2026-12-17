@@ -33,7 +33,10 @@ shims and the units' check-build macros), the three units (the rename windows an
 | first build of the Rust (cargo) | 20:08 |
 | glue compiles in both modes | 20:20 |
 | difftest: 0 differences on ten seeds | 20:33 |
-| link builds, sweep, fault test, mutants | see "Builds and checks" |
+| strict sweep 0 lost; `--rust` linked | 20:41 / 20:51 |
+| mutants 110 of 113 (three replaced, then caught) | 21:14 / 21:25 |
+| final difftest, fault, `--rust-check` on the final tree | 21:27 |
+| end | 21:32 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -267,11 +270,30 @@ literal, above), the cipher writing into a string literal (crashes the C++ too; 
 `read_line` on a binary file overflowing the driver's 300-byte buffer (the size argument is never used: as the source
 says).
 
-Mutants: see "Builds and checks".
+Mutants (`--mutate all --rounds 200`, 21:08-21:14): 110 of 113 caught at the first run. Two mutants crashed the C++
+reference itself (`find_in_path` with `path_id + 1`, `check_version` with `>`; exit 0xC0000005, no row) and one
+(`is_absolute_path`) had no absolute name among its cases; replaced (`path_id ^ 1`; `|| min_ver == 1`) and a driver
+call added (`is_absolute_path(root)`, `find_in_path("p2.pak", 0, ...)`): all three caught (32, 2 and 12 differences).
+**113 of 113 caught.** Thinnest catches: `check_version` 2, `file_write_vector_array` / `file_write_int16_array` 13.
+
+After the advisor's review the size -1 string outputs changed form (see "Check mode"); the first run of that form
+showed 1 to 11 differences per seed, all the caller's old bytes past its first NUL (the compare's fault, not the
+Rust's), and the final form gives **0 differences on seeds 1-10** (8,716 to 9,655 compared calls each, 21:26).
 
 ## Builds and checks
 
-(Filled in below as they finish.)
+All Observed on 2026-12-16, through the build lock:
+- `VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_vfile --check src/decomp/vc6-matches.txt`: 3 units, 142 match,
+  0 lost (20:41).
+- `--config experimental --compiler clang --arch x64`: plain, `--define SETTLE_UNINIT`, `--rust` (20:51; its Rust and
+  `--rust` glue did not change after), `--rust-check` (rebuilt on the final tree, 21:27): each `unresolved 0; multiply
+  defined 0`, each with its `.addr`.
+- `--config fixed` (VC6): `unresolved 0; multiply defined 0` (21:18).
+- `cargo test --release`: 169 passed (vfile.rs is `#![cfg(not(test))]`, as parse_strings.rs).
+- The difftest: 0 differences, seeds 1-10 (above); mutants 113 of 113.
+- `--fault` (the planted read fault in the difftest, 400 rounds, seed 1): fired 7 times (the driver's items.tbl reads),
+  7 differences in the read rows: caught by the comparison.
+- Not run here (no game): the scenarios, FileTrace, the check-mode report in the game.
 
 ## What the lead must run at the merge
 
