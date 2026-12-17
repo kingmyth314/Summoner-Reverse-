@@ -78,6 +78,14 @@ void cmd_movement_vel_change()
     }
 }
 
+#ifdef RUST_ENGINE_MISC
+// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
+// bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
+#include "engine/rust/engine_misc_rust.h"
+#define movement_init cpp_movement_init
+#define movement_read_controls cpp_movement_read_controls
+#define smooth_approach_exp cpp_smooth_approach_exp
+#endif
 // 0x531ed0  Confidence: exact (the order of the six limit stores is scheduled). (maximum speed, maximum turn
 // rate, the two smoothing times): the input unit (0x4343a0) passes 10, 1, 0.1, 0.1.
 void movement_init(float max_vel, float max_rotvel, float a3, float a4)
@@ -171,3 +179,8 @@ void smooth_approach_exp(float tau, float target, float current, float dt, float
     if (out_current)
         *out_current = e * diff + target;
 }
+#ifdef RUST_ENGINE_MISC
+#undef movement_init
+#undef movement_read_controls
+#undef smooth_approach_exp
+#endif

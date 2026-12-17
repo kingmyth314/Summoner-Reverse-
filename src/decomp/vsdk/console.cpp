@@ -53,9 +53,21 @@ int current_command_count;                   // 0x25db918
 static bool char_types_initialized;          // 0x25db91c (name ours) tested by init_char_types, never set
 int debug_command_prefixed;                  // 0x25db920
 
+#ifdef RUST_ENGINE_MISC
+// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): set_command_line and get_token name the glue's
+// public functions (modern/rust_engine_misc.cpp), and their bodies below are the C++ reference bodies
+// cpp_engine_misc_*, without `static`; the other ported functions get the usual rename windows. The data stays here
+// (engine_misc_console_statics at the end of the unit).
+#include "engine/rust/engine_misc_rust.h"
+#define set_command_line engine_misc_set_command_line
+#define get_token engine_misc_get_token
+#else
 static void set_command_line(char *line);
+#endif
 static void get_next_char();
+#ifndef RUST_ENGINE_MISC
 static void get_token();
+#endif
 static void skip_whitespace();
 static void make_lowercase_token();
 static void read_word();
@@ -226,12 +238,22 @@ int execute_command_line(const char *line)
     return -1;
 }
 
+#ifdef RUST_ENGINE_MISC
+#undef set_command_line
+#define set_command_line cpp_engine_misc_set_command_line
+#define static
+#endif
 // 0x50a560  Confidence: exact (tail jump to get_next_char).
 static void set_command_line(char *line)
 {
     command_line_cursor = line;
     get_next_char();
 }
+#ifdef RUST_ENGINE_MISC
+#undef static
+#undef set_command_line
+#define set_command_line engine_misc_set_command_line
+#endif
 
 // 0x50a570  Confidence: exact. The cursor stops on the terminating NUL.
 static void get_next_char()
@@ -242,10 +264,16 @@ static void get_next_char()
         current_char = *command_line_cursor++;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define print_to_console cpp_print_to_console
+#endif
 // 0x50a5a0  Confidence: exact. Empty in the PC build.
 void print_to_console(const char *text, int flags)
 {
 }
+#ifdef RUST_ENGINE_MISC
+#undef print_to_console
+#endif
 
 // 0x50a5b0  Confidence: exact (the token-type mapping: the last case is a ternary, sub / neg / sbb).
 // Parses the next argument into original_arg / next_arg and sets arg_type; when none of arg_types'
@@ -359,6 +387,11 @@ void process_command(int arg_types)
     }
 }
 
+#ifdef RUST_ENGINE_MISC
+#undef get_token
+#define get_token cpp_engine_misc_get_token
+#define static
+#endif
 // 0x50a9a0  Confidence: exact (jump table 0x50aa18 over the five classes; the one-character case
 // stores through the pointer the compiler knows). Ends with a tail jump to make_lowercase_token.
 static void get_token()
@@ -387,6 +420,11 @@ static void get_token()
     }
     make_lowercase_token();
 }
+#ifdef RUST_ENGINE_MISC
+#undef static
+#undef get_token
+#define get_token engine_misc_get_token
+#endif
 
 // 0x50aa30  Confidence: exact (the loop is a jmp back to the entry).
 static void skip_whitespace()
@@ -445,6 +483,9 @@ static void read_quoted_string()
 
 static void build_char_types();
 
+#ifdef RUST_ENGINE_MISC
+#define init_char_types cpp_init_char_types
+#endif
 // 0x50ab60  Confidence: exact (VC6 8966 byte match, w1 / D11002: the table is built by a separate function,
 // 0x50ab70, reached by a tail jump: `je` to the `ret`, then `jmp`). The argument is not read
 // (LoadSettings passes 0). char_types_initialized is never set, so a second call would rebuild the table.
@@ -454,6 +495,9 @@ void init_char_types(int arg)
         return;
     build_char_types();
 }
+#ifdef RUST_ENGINE_MISC
+#undef init_char_types
+#endif
 
 // 0x50ab70  Confidence: exact (VC6 8966 byte match, w1 / D11002). Not in sum.symbols (no call: init_char_types
 // jumps to it); name ours. Builds the character class table (the order of the nine single stores is the
@@ -503,6 +547,9 @@ void cmd_script()
         print_to_console("Usage: script <scriptfilename>\n", 0);
 }
 
+#ifdef RUST_ENGINE_MISC
+#define load_script cpp_load_script
+#endif
 // 0x50acd0  Confidence: exact (unit /Ob0, D8402; the comment logic; the order of the two buffers). Path: the install
 // directory, "\", the name cut at its first '.', ".vcs". The cut uses strchr over the whole path, so a
 // '.' anywhere in the install directory truncates the path (strrchr was meant). "//" lines and lines
@@ -560,6 +607,9 @@ void load_script(const char *name)
     lf->close();
     delete lf;
 }
+#ifdef RUST_ENGINE_MISC
+#undef load_script
+#endif
 
 // 0x50aef0  Confidence: exact (the 2 KB buffer is "" initialised: the first byte from the .bss ""
 // literal 0x25db928, then 0x7ff zero bytes).
@@ -574,11 +624,32 @@ void console_printf(const char *fmt, ...)
     print_to_console(buf, 0);
 }
 
+#ifdef RUST_ENGINE_MISC
+#define console_set_font cpp_console_set_font
+#endif
 // 0x50af50  Confidence: exact. The font is stored and never used (no console drawing in this build).
 void console_set_font(int font)
 {
     console_font = font;
 }
+#ifdef RUST_ENGINE_MISC
+#undef console_set_font
+
+// The Rust port, round 7 (not original): the addresses of the tokenizer's file statics, for the module engine_misc's
+// glue and Rust (engine/rust/engine_misc_rust.h). The data stays this unit's.
+extern "C" void engine_misc_console_statics(engine_misc_console_vars *v)
+{
+    v->command_line_cursor = &command_line_cursor;
+    v->token = token;
+    v->token_write_ptr = &token_write_ptr;
+    v->token_type = &token_type;
+    v->char_types = char_types;
+    v->current_char = &current_char;
+    v->lowercase_token = lowercase_token;
+    v->char_types_initialized = &char_types_initialized;
+    v->console_font = &console_font;
+}
+#endif
 
 // 0x50af60 LineFile__scalar_deleting_dtor (compiler-generated for `delete lf` in load_script; COMDAT kept
 // from this object, also called by LineFile_open / LineFile_create). Confidence: exact.

@@ -29,6 +29,12 @@
 // The other two axes of a plane's largest normal component, swapped for a negative one (label ours).
 static int ix_axis_pairs[3][2] = { { 2, 1 }, { 0, 2 }, { 1, 0 } };   // 0x5abe9c
 
+#ifdef RUST_ENGINE_MISC
+// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
+// bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
+#include "engine/rust/engine_misc_rust.h"
+#define ix_ray_polygon cpp_ix_ray_polygon
+#endif
 // 0x53ac20  Confidence: exact. The segment p + t d (t in 0..1) against the plane through q with normal n.
 // 0x53ad30 atexit_nop_53ad30: the atexit handler of tmp (compiler-generated). Confidence: exact.
 bool ix_ray_polygon(ix_hit *out, const vector3 *p, const vector3 *d, const vector3 *q, const vector3 *n)
@@ -49,6 +55,9 @@ bool ix_ray_polygon(ix_hit *out, const vector3 *p, const vector3 *d, const vecto
     out->t = t;
     return true;
 }
+#ifdef RUST_ENGINE_MISC
+#undef ix_ray_polygon
+#endif
 
 // 0x53ad40  Confidence: exact. No caller.
 bool ix_linesegment_plane_t(ix_hit *out, const vector3 *p, const vector3 *d, plane *pl)
@@ -223,6 +232,9 @@ bool ix_linesegment_sphere(vector3 *out, const vector3 *a, const vector3 *b, con
     return false;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define ix_point_in_polygon cpp_ix_point_in_polygon
+#endif
 // 0x53b6f0  Confidence: exact (VC6 byte match; D20300: beta copied into a block local `b` for the last
 // test, so 8966 reloads it and adds alpha from the FPU stack. The local reuse; `inside` is only ever set by
 // the last test; D11602: a do / while, the first triangle is tested before the count, as the binary). A fan
@@ -287,6 +299,9 @@ bool ix_point_in_polygon(const vector3 *p, int n, vector3 **verts, plane *pl)
     } while (++i < n);
     return inside;
 }
+#ifdef RUST_ENGINE_MISC
+#undef ix_point_in_polygon
+#endif
 
 // 0x53b8f0  Confidence: exact. No caller.
 bool ix_sphere_sphere(const vector3 *a, const vector3 *b, float ra, float rb)
@@ -296,6 +311,9 @@ bool ix_sphere_sphere(const vector3 *a, const vector3 *b, float ra, float rb)
     return distance_squared(a, b) < s * s;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define ix_sphere_polygon_plane cpp_ix_sphere_polygon_plane
+#endif
 // 0x53b930  Confidence: exact. The times the moving sphere touches (t) and leaves the plane, sorted; when
 // it starts touching inside the move, out is the touch point moved onto the plane. True when the span
 // overlaps the move (t < 1, leaving after 0).
@@ -327,6 +345,9 @@ bool ix_sphere_polygon_plane(vector3 *out, const vector3 *p0, const vector3 *d, 
     }
     return false;
 }
+#ifdef RUST_ENGINE_MISC
+#undef ix_sphere_polygon_plane
+#endif
 
 // 0x53bad0  Confidence: exact. No caller. The sphere's nearest point to the plane against the plane.
 bool ix_sphere_plane_front(const vector3 *c, const vector3 *d, float r, plane *pl, float *t, vector3 *hit)
@@ -339,6 +360,10 @@ bool ix_sphere_plane_front(const vector3 *c, const vector3 *d, float r, plane *p
     return true;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define ix_sphere_polygon_edge cpp_ix_sphere_polygon_edge
+#define ix_sphere_polygon cpp_ix_sphere_polygon
+#endif
 // 0x53bb50  Confidence: unsure (the branch shape around the early times). The moving sphere against the
 // cylinder around a-b: an entry time in -0.05..0 counts as 1e-6, an earlier one (starting inside the
 // cylinder) or an entry outside the edge falls back to the sphere around a. The hit is the edge point.
@@ -457,6 +482,10 @@ bool ix_sphere_polygon(vector3 *hit, const vector3 *p0, const vector3 *d, float 
     }
     return false;
 }
+#ifdef RUST_ENGINE_MISC
+#undef ix_sphere_polygon_edge
+#undef ix_sphere_polygon
+#endif
 
 // 0x53c200  Confidence: exact. No caller.
 bool ix_boundingbox_boundingbox(const vector3 *min1, const vector3 *max1, const vector3 *min2,
@@ -684,6 +713,9 @@ bool ix_ray_plane_t(ix_ray *ray, plane *pl, float *t)
     return true;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define ix_ray_plane cpp_ix_ray_plane
+#endif
 // 0x53ce30  Confidence: exact. out is written before the t test.
 bool ix_ray_plane(ix_ray *ray, plane *pl, vector3 *out)
 {
@@ -698,6 +730,9 @@ bool ix_ray_plane(ix_ray *ray, plane *pl, vector3 *out)
         return false;
     return true;
 }
+#ifdef RUST_ENGINE_MISC
+#undef ix_ray_plane
+#endif
 
 // 0x53ced0  Confidence: exact. No caller.
 // 0x53d0c0 atexit_nop_53d0c0: the atexit handler of hi (compiler-generated). Confidence: exact.
@@ -811,6 +846,10 @@ bool ix_ray_boundingbox(const vector3 *min, const vector3 *max, const vector3 *o
     return true;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define ix_linesegment_boundingbox cpp_ix_linesegment_boundingbox
+#define ix_slab_clip cpp_ix_slab_clip
+#endif
 // 0x53d4d0  Confidence: exact (D6305: the clip masks are unsigned, `> 0` gives the binary's test / ja;
 // the two differences are computed once, the faces chosen with if / else; the two computed coordinates of
 // each face are the same two locals u, v, which take the binary's stack slots, D12702). Only the faces a lies outside of are tried.
@@ -896,6 +935,10 @@ int ix_slab_clip(const vector3 *min, const vector3 *max, const vector3 *p)
         code |= 0x10;
     return code;
 }
+#ifdef RUST_ENGINE_MISC
+#undef ix_linesegment_boundingbox
+#undef ix_slab_clip
+#endif
 
 // 0x53d7a0  Confidence: exact (VC6 byte match, match29; was likely) (the label is built after the first three statements). The ray length is
 // not read; t is not written when the origin is inside the sphere (hit = origin).
@@ -923,6 +966,9 @@ bool ix_ray_sphere(vector3 *hit, float *t, ix_ray *ray, float length, const vect
     return true;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define seg2d_intersect cpp_seg2d_intersect
+#endif
 // 0x53d8f0  Confidence: likely (the second den == 0 test is in the binary, 0x53d98b).
 bool seg2d_intersect(const vector2 *a, const vector2 *b, vector2 c, vector2 d)
 {
@@ -947,6 +993,9 @@ bool seg2d_intersect(const vector2 *a, const vector2 *b, vector2 c, vector2 d)
         return false;
     return true;
 }
+#ifdef RUST_ENGINE_MISC
+#undef seg2d_intersect
+#endif
 
 // 0x53d9d0  Confidence: exact. No caller. (sum.symbols names the static seg2d_intersect_tmp.)
 // 0x53da70 atexit_nop_53da70: the handler of rel (compiler-generated). Confidence: exact.
@@ -961,6 +1010,9 @@ float ix_ray_closest_point_t(const vector3 *p, ix_ray *ray, vector3 *out)
     return t;
 }
 
+#ifdef RUST_ENGINE_MISC
+#define ix_point_linesegment cpp_ix_point_linesegment
+#endif
 // 0x53da80  Confidence: exact. Returns the clamped distance of the closest point along a-b (0 for a
 // zero-length segment), not the point's distance.
 float ix_point_linesegment(const vector3 *p, const vector3 *a, const vector3 *b, vector3 *closest)
@@ -982,6 +1034,9 @@ float ix_point_linesegment(const vector3 *p, const vector3 *a, const vector3 *b,
     *closest = *a + n * t;
     return t;
 }
+#ifdef RUST_ENGINE_MISC
+#undef ix_point_linesegment
+#endif
 
 // 0x53dbb0  Confidence: exact (VC6 byte match, match29; was likely). No caller.
 float ix_linesegment_sphere_chord_length(const vector3 *a, const vector3 *b, const vector3 *centre, float r)

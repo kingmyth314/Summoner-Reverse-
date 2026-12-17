@@ -21,6 +21,12 @@
 #define LFSR_MASK_B 0x40000020
 #define LFSR_MASK_C 0x10000002
 
+#ifdef RUST_ENGINE_MISC
+// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
+// bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
+#include "engine/rust/engine_misc_rust.h"
+#define lfsr_cipher lfsr_cipher_em_cpp
+#endif
 // 0x559db0  Confidence: exact.
 void lfsr_cipher::set_key(const unsigned int *key)
 {
@@ -76,3 +82,6 @@ void lfsr_cipher::crypt(void *buf, int len)
         ((ubyte *)buf)[n] ^= key;
     }
 }
+#ifdef RUST_ENGINE_MISC
+#undef lfsr_cipher
+#endif
