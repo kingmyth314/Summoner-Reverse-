@@ -27,6 +27,7 @@ differences on five seeds, 70 of 70 mutants caught; `--rust` / `--rust-check` bu
 | First difftest run (0 differences but two harness errors) | 20:41 |
 | `--rust-check` build clean | 21:02 |
 | Five seeds 0 differences, 69 of 70 mutants | 21:18 |
+| Ledger re-verified, check-wrapper test, box stand-ins; 70 of 70 mutants, both builds clean | 21:31 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -59,7 +60,11 @@ the ix unit, `vector3::operator+(float)` / `operator+=(float)`, tagged likely bu
   inf - inf; no fix (Inferred: unreachable with finite level geometry). No C++ change.
 - `seg2d_intersect` (62): the original works in the argument slots and keeps `ex`, `ey` and `den` on the x87 stack (it
   divides `s` by the unrounded `den`, then tests the stored float `den` against 0 a second time); VC6 makes a frame.
-  The same expressions and branch order. No fix.
+  The same expressions and branch order. **A rounding divergence of the 64-bit build (Inferred):** the C++ stores
+  `den` to a float before the division, so the 64-bit build divides by the rounded value where the original divides by
+  the x87 value. Not fixed (the 64-bit build is the port's reference); left to the dual call requested below.
+- Likewise in `ix_sphere_polygon_edge` the original keeps `disc` and `s` (and the vertex case's `t1`) on the x87
+  stack, where the C++ rounds them to float: a 64-bit rounding divergence (Inferred), for the dual call.
 - `vif_compact_particles` (269): read in full. The live/free sentinels at +0x10 / +0x40 of the record, the particle
   links at +0x1c / +0x20, the signed division by 48 (`imul 0x2aaaaaab`, `sar 3`), `- shift`, `* 48 + new_base`,
   `first` stored as a dword masked to 16 bits, `particles = top + offset`. The same semantics; the distance is
@@ -99,8 +104,12 @@ records), and the never-reached non-matching functions (no caller in the source)
 
 ## The scope ledger (round7-plan.md; reach-r6.md's reasons checked by reading the callers)
 
-The plan counted 33 not ported for this lane. Reading the callers by receiver type (the survey's reasons are a name
-scan) moves 21 more functions to "no caller in the source"; the ledger below has 54 not ported:
+**70 ported against the plan's 106.** The plan counted 33 not ported for this lane. Reading the callers by receiver
+type (the survey's reasons are a name scan) moves 21 more functions to "no caller in the source"; the ledger below has 54
+not ported. Observed with untruncated greps over every .cpp, .h and .rs of src/decomp and src/rust (2026-12-16, 21:30;
+an earlier pass had cut its output short): the only references to the 21 are their own definitions and declarations,
+plus the script editor for ix_ray_box_oriented; for BitArray, the receivers (`frames_data` through frame_bit, the
+lights' `on.get` and `on.relocate`) call only get and relocate:
 - **BitArray** `alloc`, `attach`, `fill`, `set`: the survey's callers (packfile_init, snow_update, LoadSettings, the
   decals, the shadows, `ds_*`) call members of other classes with these names; nothing in the source calls them on a
   BitArray (the effect files are relocated in place, the only uses are `get` through vfx_mesh::frame_bit and the
@@ -165,7 +174,7 @@ mutant in the difftest.
 | floatmath | the other 16 | not ported | no caller | |
 | ix | ix_ray_polygon, ix_point_in_polygon, ix_sphere_polygon_plane, ix_sphere_polygon_edge, ix_sphere_polygon, ix_ray_plane, ix_linesegment_boundingbox, ix_slab_clip, seg2d_intersect, ix_point_linesegment | yes | compared (sampled) | a, b |
 | ix | the other 25 | not ported | no caller (24) / script editor (ix_ray_sphere) | |
-| lfsr | set_key, get_key, crypt | yes | compared | b (writer: the encrypted file path) |
+| lfsr | set_key, get_key, crypt | yes | compared | b (only on an encrypted file slot; no scenario known) |
 | movement | movement_init, smooth_approach_exp | yes | compared | a, b |
 | movement | movement_read_controls | yes | trace-only (key_down_time keeps per-key timer state) | a, b |
 | movement | cmd_movement_vel_change | left in C++ | calls process_command (longjmp) | |
@@ -204,6 +213,11 @@ tokenizer statics (get_token, set_command_line), `char_types`, perlin's tables (
 and records (`vif_reset_all`, `vif_compact_particles`: 311 KB, so `RG_SNAP_BYTES` is 0x50000 in this glue), a
 record and its particle range (vif_emitter_update, with the rand state), the record ring (vif_record_release).
 init_tangents and lfsr_cipher::crypt fall back to the C++ alone when their arrays exceed half the snapshot.
+**The report's NOT CALLED line (C++ side) always lists the eight Rust-internal helpers** (get_next_char,
+skip_whitespace, make_lowercase_token, read_word, read_quoted_string, build_char_types, anim_track_eval_pos_bezier,
+anim_track_interp_rotation): they have no public C++ name, so the glue never counts a C++ call of them. Expected.
+vif_emitter_update and vif_record_release fall back to the C++ alone when a record's particles exceed half the
+snapshot, as init_tangents does.
 **Sampling:** every compared function runs both sides on its first 2,000 calls, then one in 64 (the hot ones run
 millions of times a run: reach-r6.md); `EM_CHECK_FIRST` / `EM_CHECK_EVERY` in the environment change it.
 **Nested modules:** the Rust calls the vecquat, matrix and character_instance modules through their public C names;
@@ -239,15 +253,19 @@ build_bone_matrices: the cache is keyed by frame).
   specials (0, -0, NaN, infinity, 1e-20, 3e30). The vif rows build random pool states through the C++ (reset,
   instantiate static and heap records, updates, releases) and compare the whole pools, the records, the counters, the
   rand state and the gr call log.
-- **Mutants** (`--mutate all`): **70 of 70 caught** (69 in the first run; the ix_sphere_polygon mutant `best <= 0.9f`
-  was too weak for the test's hit distribution and was replaced by `best = 0.5f` at the start, caught; see below).
+- **Mutants** (`--mutate all`): **70 of 70 caught** (21:30; the ix_sphere_polygon mutant differs in 257 of 1,000 cases). A correction: the first runs counted 69 of 70 and then 70 with a
+  mutant that flips every case; the ix_sphere_polygon row never reached a hit, because the clip unit's `bbox_from_points`
+  / `bbox_expand_by_vector` were link stubs in the test (the swept box stayed empty). The test now has stand-ins for
+  both, and the mutant (`best = te * 1.5f`) changes only calls with a hit.
+- **Check-wrapper test** (`--check-wrapper`: the units with RUST_ENGINE_MISC_CHECK, the full glue, every call compared,
+  the glue's own difference count printed): **0 differences** in about 137,000 compared calls on each of seeds 1-3, and 0 in the rows. Its first run found 6 differences in 4,000 ix_ray_polygon calls
+  that were NaN payloads in the snapshot compare (the Rust's and the C++'s NaNs differ in sign or payload; the results
+  are equal as floats). The glue now compares snapshot words NaN-equal (`em_snap_compare`), as rg_feq does for results.
 - **Builds** (through the lock): `--rust` and `--rust-check`: 259 units, `unresolved 0; multiply defined 0`, `.addr`
   written. C++ changed (the windows): plain x64 built; `--config fixed` (VC6) `unresolved 0; multiply defined 0`;
   the strict sweep of the ten units: 126 matched, **0 lost**.
 - `cargo test --release`: 169 passed (the module is left out of the test build; see the header).
-- **Not tested outside the game: the check-mode glue itself** (no check-wrapper test as vecquat's; the lead's
-  `--rust-check` scenario runs are its first test). Inferred risk: a snapshot that misses a write would show as a
-  "differs" line, not as a wrong game.
+- The difftest tool kills a hung run after 120 s (reported as HUNG), so it cannot hold the build lock.
 - Harness errors found and fixed on the way (not port errors): struct padding compared (movement), the heap record's
   links measured against copies, and releasing an unused record (no lists: the C++ and the Rust both loop) in the
   release row.

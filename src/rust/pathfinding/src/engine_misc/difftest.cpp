@@ -108,12 +108,16 @@ void rs_engine_misc_reloc_ptr(void *p, char *base);
 }
 
 // ---- console.cpp's public names (the unit is compiled with RUST_ENGINE_MISC: its bodies are the cpp_ references) --------
+#ifndef EM_CHECK_WRAPPER
 void engine_misc_set_command_line(char *line) { cpp_engine_misc_set_command_line(line); }
 void engine_misc_get_token() { cpp_engine_misc_get_token(); }
 void print_to_console(const char *text, int flags) { cpp_print_to_console(text, flags); }
 void init_char_types(int arg) { cpp_init_char_types(arg); }
 void console_set_font(int font) { cpp_console_set_font(font); }
 void load_script(const char *name) { cpp_load_script(name); }
+#else
+extern "C" void engine_misc_check_totals(unsigned long long *checks, unsigned long long *diffs);
+#endif
 
 // ---- Stand-ins for the rest of the game ------------------------------------------------------------------------------------
 char string_buffer[4096];
@@ -202,6 +206,20 @@ void trim_whitespace(char *dest, const char *src, int max_length)
     dest[n] = 0;
 }
 void *NoRlsAllocPool::Alloc(int n) { return malloc(n); }
+// The clip unit's box helpers (ix_sphere_polygon's swept box): the box of two points, grown by a vector. Without them
+// (link stubs) the box stayed empty and the row never reached a hit (the first mutant run, 2026-12-16).
+void bbox_from_points(vector3 *mins, vector3 *maxs, const vector3 *a, const vector3 *b)
+{
+    mins->x = a->x < b->x ? a->x : b->x, maxs->x = a->x < b->x ? b->x : a->x;
+    mins->y = a->y < b->y ? a->y : b->y, maxs->y = a->y < b->y ? b->y : a->y;
+    mins->z = a->z < b->z ? a->z : b->z, maxs->z = a->z < b->z ? b->z : a->z;
+}
+void bbox_expand_by_vector(vector3 *mins, vector3 *maxs, const vector3 *d)
+{
+    if (d->x < 0) mins->x += d->x; else maxs->x += d->x;
+    if (d->y < 0) mins->y += d->y; else maxs->y += d->y;
+    if (d->z < 0) mins->z += d->z; else maxs->z += d->z;
+}
 
 // A console command that logs its calls (load_script runs it).
 static unsigned cmd_log_hash;
@@ -914,9 +932,10 @@ static void test_ix()
             vector3 v[6], *vp[6];
             int n = irange(1, 6);
             for (int i = 0; i < n; i++)
-                v[i] = vsane(4), vp[i] = &v[i];
-            vector3 p0 = vsane(4), d = vsane(4);
-            float r = frnd(0, 2);
+                v[i] = v3sane(2), vp[i] = &v[i];
+            // mostly moves that pass near the polygon (hits at every t in 0..1), some anywhere
+            vector3 p0 = vsane(4), target = v3sane(2), d = (rnd() % 4) ? (target - p0) * frnd(0.5f, 1.5f) : vsane(4);
+            float r = frnd(0, 1.5f);
             vector3 a(1, 2, 3), b(1, 2, 3);
             float ta = 5, tb = 5;
             bool x = ix_sphere_polygon(&a, &p0, &d, r, n, vp, &ta);
@@ -1416,6 +1435,13 @@ int main(int argc, char **argv)
     test_movement();
     test_perlin();
     test_vif();
+#ifdef EM_CHECK_WRAPPER
+    unsigned long long gc, gd;
+    engine_misc_check_totals(&gc, &gd);
+    fprintf(stderr, "glue (check mode): %llu differences in %llu compared calls\n", gd, gc);
+    if (gd)
+        total_diffs++;
+#endif
     fprintf(stderr, "total differences: %d\n", total_diffs);
     return total_diffs ? 1 : 0;
 }

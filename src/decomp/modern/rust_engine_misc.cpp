@@ -373,9 +373,38 @@ static bool sample(int f)
     rg_snap_clear(&snap)
 #define EM_MID() do { rg_snap_save(&snap); } while (0)
 #define EM_SWITCH(F) do { rg_snap_mid(&snap); M.cpp[F]++; } while (0)
+// rg_snap_compare with NaN-equal 32-bit words (two NaNs of different payload count as equal, as rg_feq does for
+// results: the payload depends on SSE operand order, which neither compiler promises; found by the check-wrapper test).
+static void em_snap_compare(rg_snapshot *s, rg_check *c)
+{
+    if (s->overflow != s->overflow0)
+        rg_note(c, " snapshot full;");
+    for (int i = 0; i < s->nr; i++) {
+        const rg_snapshot::range &g = s->r[i];
+        const unsigned char *a = s->first + g.off, *b = (const unsigned char *)g.p;
+        if (!memcmp(a, b, g.n))
+            continue;
+        size_t o = 0;
+        for (; o + 4 <= g.n; o += 4) {
+            unsigned x, y;
+            memcpy(&x, a + o, 4);
+            memcpy(&y, b + o, 4);
+            if (x != y && !(rg_is_nan_bits(x) && rg_is_nan_bits(y)))
+                break;
+        }
+        if (o + 4 <= g.n || memcmp(a + o, b + o, g.n - o)) {
+            unsigned x = 0, y = 0;
+            memcpy(&x, a + o, g.n - o >= 4 ? 4 : g.n - o);
+            memcpy(&y, b + o, g.n - o >= 4 ? 4 : g.n - o);
+            rg_note(c, " %s +0x%x rs %08x cpp %08x;", g.name, (unsigned)o, x, y);
+        }
+    }
+    if (s->with_rand)
+        rg_rand_compare(&s->rnd, c, true);
+}
 #define EM_END()                                                                                                       \
     do {                                                                                                               \
-        rg_snap_compare(&snap, &k, true);                                                                              \
+        em_snap_compare(&snap, &k);                                                                              \
         if (rg_end(&k))                                                                                                \
             rg_log_diff(&k, "compared calls):%s", k.why);                                                              \
     } while (0)
@@ -985,6 +1014,8 @@ static void vif_snap_record(vfx_inst21c *em)
 }
 void vif_emitter_update(vfx_inst21c *em, vfx_desc21c *rec, int flag, const vector3 *pos, const matrix *orient, int unk0c)
 {
+    if ((size_t)em->count * sizeof(vif_particle) > RG_SNAP_BYTES / 2)   // too large for the snapshot: the C++ alone
+        RG_TRACE_ONLY(&M, F_VIF_EMITTER_UPDATE, cpp_vif_emitter_update(em, rec, flag, pos, orient, unk0c));
     EM_BEGIN(F_VIF_EMITTER_UPDATE, cpp_vif_emitter_update(em, rec, flag, pos, orient, unk0c));
     vif_snap_record(em);
     rg_snap_rand(&snap);
@@ -1001,6 +1032,8 @@ vfx_inst21c *vif_instantiate_level(vfx_desc21c *desc, bool level)
 }
 void vif_record_release(vfx_inst21c *em, vfx_desc21c *desc)
 {
+    if ((size_t)em->count * sizeof(vif_particle) > RG_SNAP_BYTES / 2)
+        RG_TRACE_ONLY(&M, F_VIF_RECORD_RELEASE, cpp_vif_record_release(em, desc));
     EM_BEGIN(F_VIF_RECORD_RELEASE, cpp_vif_record_release(em, desc));
     RG_SNAP_VAR(&snap, vif_records);
     RG_SNAP_VAR(&snap, vif_record_list);
@@ -1055,6 +1088,20 @@ void reloc_ptr(void *p, char *base)
     cpp_reloc_ptr(p, base);
     EM_END();
 }
+#ifdef EM_CHECK_WRAPPER
+// The difftest's check-wrapper test (not in the game): the glue's own counts.
+extern "C" void engine_misc_check_totals(unsigned long long *checks, unsigned long long *diffs)
+{
+    *checks = 0;
+    *diffs = 0;
+    for (int f = 0; f < F_COUNT; f++) {
+        *checks += M.checks[f];
+        *diffs += M.diffs[f];
+        if (M.diffs[f])
+            fprintf(stderr, "glue: %s differs in %llu of %llu compared calls\n", fn_names[f], M.diffs[f], M.checks[f]);
+    }
+}
+#endif
 #endif // RUST_ENGINE_MISC_CHECK
 
 #endif // !EM_SHIMS_ONLY

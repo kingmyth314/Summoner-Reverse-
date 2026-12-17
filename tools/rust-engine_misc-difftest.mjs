@@ -25,7 +25,7 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const CLANG = process.env.CLANG_DIR;
 if (!CLANG || !existsSync(join(CLANG, "clang++.exe"))) { console.error("CLANG_DIR is not set (llvm-mingw's bin)"); process.exit(2); }
-const mutate = opt("--mutate");
+const mutate = opt("--mutate"), checkWrapper = args.includes("--check-wrapper");
 
 function findRustc() {
   const onPath = spawnSync("rustc", ["--version"], { encoding: "latin1" });
@@ -86,13 +86,15 @@ const compile = (file, defs, obj) => {
   return obj;
 };
 const unitObj = {};
-for (const [k, [f, defs]] of Object.entries(U)) unitObj[k] = compile(join(src, "vsdk", f), defs, join(out, `${k}.o`));
+const CW = checkWrapper ? ["RUST_ENGINE_MISC", "RUST_ENGINE_MISC_CHECK", "EM_CHECK_WRAPPER"] : [];
+for (const [k, [f, defs]] of Object.entries(U)) unitObj[k] = compile(join(src, "vsdk", f), checkWrapper ? CW : defs, join(out, `${k}${checkWrapper ? "-cw" : ""}.o`));
 const fixedObjs = [
   compile(join(src, "vsdk", "unnamed_vector_0x523f30.cpp"), [], join(out, "vector.o")),
   compile(join(src, "vsdk", "unnamed_quaternion_0x5225b0.cpp"), [], join(out, "quaternion.o")),
   compile(join(src, "vsdk", "matrix.cpp"), [], join(out, "matrix.o")),
-  compile(join(src, "modern", "rust_engine_misc.cpp"), ["RUST_ENGINE_MISC", "EM_SHIMS_ONLY"], join(out, "shims.o")),
-  compile(join(repo, "src", "rust", "pathfinding", "src", "engine_misc", "difftest.cpp"), [], join(out, "difftest.o")),
+  checkWrapper ? compile(join(src, "modern", "rust_engine_misc.cpp"), CW, join(out, "glue-cw.o"))
+    : compile(join(src, "modern", "rust_engine_misc.cpp"), ["RUST_ENGINE_MISC", "EM_SHIMS_ONLY"], join(out, "shims.o")),
+  compile(join(repo, "src", "rust", "pathfinding", "src", "engine_misc", "difftest.cpp"), checkWrapper ? ["EM_CHECK_WRAPPER"] : [], join(out, `difftest${checkWrapper ? "-cw" : ""}.o`)),
 ];
 
 // Not large-address aware, no high-entropy ASLR (as link-build.mjs patches the game's exe): everything below 4 GB.
@@ -169,7 +171,7 @@ const MUTANTS = [
   ["ix", "bool ix_point_in_polygon(const vector3 *p", "ix_point_in_polygon", "inside = alpha >= 0.0f && b + alpha <= 1.0f;", "inside = alpha >= 0.0f && b + alpha <= 1.1f;"],
   ["ix", "bool ix_sphere_polygon_plane(vector3 *out", "ix_sphere_polygon_plane", "*span = t1 - t0;", "*span = t1 + t0;"],
   ["ix", "bool ix_sphere_polygon_edge(vector3 *hit", "ix_sphere_polygon_edge", "t0 = 1e-6f;", "t0 = 1e-5f;"],
-  ["ix", "bool ix_sphere_polygon(vector3 *hit", "ix_sphere_polygon", "float best = 3.4028235e38f;", "float best = 0.5f;"],
+  ["ix", "bool ix_sphere_polygon(vector3 *hit", "ix_sphere_polygon", "best = te;", "best = te * 1.5f;"],
   ["ix", "bool ix_ray_plane(ix_ray *ray", "ix_ray_plane", "if (t < 0.0f)", "if (t < -1.0f)"],
   ["ix", "bool ix_linesegment_boundingbox(const vector3 *min", "ix_linesegment_boundingbox", "if (u <= max->x && u >= min->x && v <= max->y && v >= min->y)", "if (u <= max->x && u >= min->x && v <= max->y)"],
   ["ix", "int ix_slab_clip(const vector3 *min", "ix_slab_clip", "code |= 0x10;", "code |= 0x20;"],
@@ -200,8 +202,15 @@ const MUTANTS = [
   ["vif", "void reloc_ptr(void *p, char *base)", "reloc_ptr", "*slot = (unsigned int)(size_t)base;", "*slot = (unsigned int)(size_t)base + 4;"],
 ];
 
-const exe = join(out, "rust-engine_misc-difftest.exe");
-const run = (e, extraEnv, cases) => spawnSync(e, [String(cases), opt("--seed", "1")], { encoding: "latin1", env: { ...process.env, ...extraEnv } });
+const exe = join(out, `rust-engine_misc-${checkWrapper ? "checktest" : "difftest"}.exe`);
+// A hang (a loop in the inputs) ends after 120 s and counts as a failure, so the tool never holds the build lock.
+const run = (e, extraEnv, cases) => {
+  const r = spawnSync(e, [String(cases), opt("--seed", "1")], { encoding: "latin1", timeout: 120000, killSignal: "SIGKILL",
+    env: { ...process.env, EM_CHECK_FIRST: "1000000000000", ...extraEnv } });
+  if (r.error && r.error.code === "ETIMEDOUT") { r.stderr = (r.stderr || "") + "\nHUNG: killed after 120 s\n"; r.status = 3; }
+  return r;
+};
+if (checkWrapper && mutate) { console.error("--mutate runs on the plain units only"); process.exit(2); }
 if (!mutate) {
   const stubs = link(Object.values(unitObj), exe, "");
   console.log(`built ${exe} (${stubs.length} stubs)`);
