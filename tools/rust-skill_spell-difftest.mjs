@@ -109,9 +109,9 @@ const MUTANTS = [
   ["spell", "spells_get_panel_width", "return spells_buttons[0].w;", "return spells_buttons[0].x;"],
   ["spell", "spells_mouse_in_panel", "spells_buttons[0].x, spells_buttons[0].y,", "spells_buttons[0].y, spells_buttons[0].x,"],
   ["spell", "character_can_cast_now", "if (c->has_status(STATUS_SILENCE))", "if (c->has_status(STATUS_BLIND))"],
-  ["spell", "spell_is_usable", ">= spells[spell].skill;", "> spells[spell].skill;"],
+  ["spell", "spell_is_usable", "if (c->spell_on_cooldown(spell))", "if (!c->spell_on_cooldown(spell))"],
   ["spell", "spells_count_in_group", "if (!cur_character || group == -1)", "if (!cur_character || group == 0)"],
-  ["spell", "character_cast_spell", "ui_pick_override_y = 1.0f;", "ui_pick_override_y = 2.0f;"],
+  ["spell", "character_cast_spell", "hud_target_mode = 1;", "hud_target_mode = 2;"],
   ["spell", "character_use_skill_on", "target->info->level * 0.04f", "target->info->level * 0.05f"],
   ["spell", "character_cast_at_point", "hud_target_mode = -1;", "hud_target_mode = 0;"],
 ];
