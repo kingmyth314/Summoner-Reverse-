@@ -257,17 +257,17 @@ the out-arguments) is compared after each side.
 ## Planted faults
 
 `rs_ui_core_plant` (a Rust static, 0 normally) is set by the glue at the first frame only in builds made with
-`--define UI_CORE_PLANT_STATE` (bit 0: `interface_pulse_time` gains 0.0001 a frame in `rs_ui_core_interface_pulse_update`)
+`--define UI_CORE_PLANT_STATE` (bit 0: every tooltip placed one pixel right in `rs_ui_core_ui_tooltip_set`)
 or `--define UI_CORE_PLANT_DRAW` (bit 1: the message box title drawn one pixel right in `rs_ui_core_ui_message_box_draw`).
 Build: `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust --define UI_CORE_PLANT_STATE --out build/ui_core-plant-state`
 (and `..._DRAW --out build/ui_core-plant-draw`). The state fault is seen by the screen trace's U0 part (the lead's
-extension, below); the draw fault by the draw hash only (ui_screens-menus: the New and Quit boxes).
+extension, below); the draw fault by the draw hash only (ui_screens-menus: the New and Quit boxes); the state fault on writer-status-pages (the skill tooltips).
 
 ## For the lead
 
 - **Shared change requested:** the interface core's state in `modern/screen_trace.cpp` (every frame: the choice popup's
-  contents, the tooltip, the HUD message lines by validity and text, the pulse and leader-marker phase, the loading
-  bar, the UI light count, status_character by handle): the exact code is `R8\ui_core\screen_trace-request.txt`.
+  contents, the tooltip, the HUD message lines by validity and text, the loading
+  bar (not the pulse or the leader marker phase: they accumulate from process start, main-menu frames included), the UI light count, status_character by handle): the exact code is `R8\ui_core\screen_trace-request.txt`.
 - Run `node tools/rust-ui_core-difftest.mjs` and `--mutate all` (build lock); the acceptance runs of
   R8\game\requests.md (ui_core line) after the other lanes; with the planted-fault exes.
 - C++ edits: only the rename windows in the two units and `ui_message_box_paused` not static, all under

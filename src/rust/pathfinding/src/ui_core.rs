@@ -106,7 +106,7 @@ pub const C_COUNT: usize = 73;
 rs_counters!(rs_ui_core_counters, UiCoreCounters, C_COUNT);
 
 /// The planted faults of the acceptance check (src/rust/notes/ui_core.md): 0 in every normal build. The glue sets it
-/// at the first frame only when built with --define UI_CORE_PLANT_STATE (bit 0: the pulse clock drifts) or
+/// at the first frame only when built with --define UI_CORE_PLANT_STATE (bit 0: a tooltip placed one pixel right) or
 /// UI_CORE_PLANT_DRAW (bit 1: the message box title drawn one pixel right).
 #[no_mangle]
 pub static mut rs_ui_core_plant: u32 = 0;
@@ -998,9 +998,6 @@ extern "C" {
 pub unsafe extern "C" fn rs_ui_core_interface_pulse_update(frametime: f32) {
     count(C_INTERFACE_PULSE_UPDATE);
     interface_pulse_time = (w(interface_pulse_time) + w(frametime)) as f32;
-    if rs_ui_core_plant & 1 != 0 {
-        interface_pulse_time += 0.0001; // planted state fault (UI_CORE_PLANT_STATE)
-    }
     ui_pulse_scale_phase = ((w(sinf((w(interface_pulse_time) * w(3.1415927f32)) as f32)) + 1.0) * 0.5) as f32;
     ui_pulse_rgb_phase = ((w(sinf((w(interface_pulse_time) * w(9.424778f32)) as f32)) + 1.0) * 0.5) as f32;
 }
@@ -2103,6 +2100,9 @@ pub unsafe extern "C" fn rs_ui_core_ui_tooltip_set(x: i32, y: i32, w_: i32, h: i
         lim = ui_tooltip_y;
     }
     ui_tooltip_y = lim;
+    if rs_ui_core_plant & 1 != 0 {
+        ui_tooltip_x += 1; // planted state fault (UI_CORE_PLANT_STATE)
+    }
     c_cpy(addr_of_mut!(ui_tooltip_text) as *mut c_char, text);
     ui_tooltip_visible = true;
 }

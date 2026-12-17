@@ -8,7 +8,7 @@
 //
 // --mutate NAME: the negative control. The C++ unit holding NAME is copied into the build folder with one deliberate
 // one-line change in function NAME (the table below; never in the source tree), and the test must report differences
-// for that function. --mutate all runs every mutant in turn (21,300 cases each) and prints one line per mutant; exit
+// for that function. --mutate all runs every mutant in turn (71,000 cases each, 1,000 calls per function) and prints one line per mutant; exit
 // code 0 only if every mutant was caught.
 //
 // The Rust module is compiled alone with rustc (src/rust/pathfinding/src/ui_core/difftest_root.rs). The units are
@@ -188,7 +188,7 @@ for (const m of list) {
   const file = join(out, `mutant-${m[0]}.cpp`);
   writeFileSync(file, mutate(readFileSync(units[m[0]], "utf8"), m));
   const { exe } = build({ ...units, [m[0]]: file }, "-mutant");
-  const r = spawnSync(exe, [opt("--cases", mut === "all" ? "21300" : "710000"), opt("--seed", "1")], { encoding: "latin1" });
+  const r = spawnSync(exe, [opt("--cases", mut === "all" ? "71000" : "710000"), opt("--seed", "1")], { encoding: "latin1" });
   const row = new RegExp(`^\\s+${m[1]}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(r.stdout || "");
   const total = /(\d+) differences\s*$/m.exec((r.stdout || "").split("\n").find((l) => l.startsWith("ui_core difftest total")) || "");
   const caught = row && Number(row[2]) > 0;
