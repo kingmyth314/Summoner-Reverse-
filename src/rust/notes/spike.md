@@ -22,6 +22,16 @@ step after the link, so the `.addr` file is written by the wrapper script (`tool
 
 The branch stays a spike. It is not merged in the round.
 
+**Update (2026-12-16, round 7, step 0.3; Observed by the lead):** rebased onto round 7's prep commit 20682d9 and merged
+into `main` as a second build path beside `link-build` (the porters' builds do not use it).
+- **One conflict:** round 6 had added the `--retire` alias rows to the address-table code, which this branch had moved
+  into `tools/addr-table.mjs`. Both changes are kept: `writeX64AddrTable` takes the aliases as a fourth argument, and
+  link-build passes `retire.aliases`.
+- **Re-proof:** `link-build --rust` and `spike-build` from the rebased tree both link with unresolved 0; both `.addr`
+  tables have 8,719 rows. On `walk-masad` the spike exe's trace is identical to the `--rust` exe's, all 4,800 frames
+  (`trace-diff`, lengths checked; game slot 1, `rebuilt-test2`, 19:58).
+- The std variant was not rebuilt or rerun.
+
 ## Times (Observed, from `date`)
 
 | Step | Clock |
