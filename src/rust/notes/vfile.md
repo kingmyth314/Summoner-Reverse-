@@ -157,6 +157,21 @@ function compares its first 2,000 outermost calls, then one in 64 (as vecquat di
 (`sampled out` in the report). A call whose output buffer exceeds 4 MB (a save is one write of about 270 KB) runs the C++ alone (`skipped (large)`).
 The difftest compares every call (`rust_vfile_sample_all`).
 
+**String outputs with the size -1** (s3d.cpp's `sync_string_buf(name, -1, ...)`: the C++ takes 0xffff, the real
+buffer is smaller): only the caller's current string (up to its first NUL) is copied before the C++ runs, not 64 KB
+(that read could fault); the Rust writes a 64 KB copy, compared up to the longer of that string and the C++'s terminator
+(bytes after an embedded NUL are not compared). Found
+by the advisor's review, 2026-12-16; the first `--rust-check` exe (20:51) was linked before this and before the 4 MB
+cap, the rebuilt one (see "Builds and checks") after.
+
+**Threads:** the check keeps one snapshot, one recorder and a global mode, so it assumes File is used from one thread.
+The threads in the source (agent.cpp's command thread, keys.cpp's hotkey and ini watchers, ftp / http) use CreateFileA
+or raw fopen, never File (Observed by grep, 2026-12-16).
+
+**Other lanes' counters:** in a compared call `packfile_find`, `stristr`, `strlwr` and the pool's `Add` / `AddUnique`
+run on both sides, so files' and parse_strings' counters show those calls twice in `--rust-check` (the pool's second
+write is undone by the write-back).
+
 **Nested modules:** a callee of another module that runs inside the C++ side (packfile, stringpool, parse_strings'
 `stristr`, the cipher) makes its own calls with the layer off; the Rust side calls the same pure callees for real
 (`stristr`, `packfile_find`, the pool's Add, whose writes the snapshot covers and the write-back undoes). A call of a
@@ -171,7 +186,8 @@ Build: `node tools/link-build.mjs --config experimental --compiler clang --arch 
 (the glue sets `rs_vfile_fault = 1` at start; the banner line says `PLANTED READ FAULT`). Then every `File::read` of a
 file whose path ends in `items.tbl` changes the first digit after the first `$Weight` in the bytes read ('9' becomes
 '8', other digits go up by one). The item table is parsed from those bytes (TextFile::Open reads it with `File::read`;
-the blasted-packfile branch has no caller in the source, Observed by grep), so FileTrace's `items` table dump should
+the blasted-packfile branch has no caller anywhere in src/, Observed by grep; items.cpp opens "items.tbl" and expects
+`$Weight:`), so FileTrace's `O` line of items.tbl (the hash of the text read) and its `items` table dump should
 differ from plain's at the first dump (Inferred; the save_check pilot caught an armour `$Weight` change there). The
 report's `planted fault fired N` counts the firings: a run where it stays 0 proves nothing.
 Observed in the difftest (`--fault`): see "Builds and checks".

@@ -948,6 +948,7 @@ struct vf_out {
     unsigned char *scr;
     size_t n;
     size_t cmp;    // bytes compared after (default n; read_line sets it from the result)
+    bool cstr;     // no prefill (the caller's size is unknown); compared up to the C++'s terminator
 };
 static vf_out outs[VF_OUTS];
 static int nouts;
@@ -979,8 +980,25 @@ static void *vf_out_add(void *real, size_t n)
     o.scr = scratch_mem + scratch_used;
     o.n = n;
     o.cmp = n;
+    o.cstr = false;
     scratch_used += (n + 15) & ~(size_t)15;
     return o.scr;
+}
+// A string output with the size -1 (s3d.cpp's sync_string_buf(name, -1, ...): the C++ takes 0xffff and the real buffer is
+// smaller): only its current string (up to its first NUL, as strnlen reads it) is copied before the C++ runs, not
+// 64 KB; compared up to the longer of that and the C++'s terminator.
+static void *vf_out_cstr(void *real)
+{
+    void *s = vf_out_add(real, 0x10001);
+    if (s != real) {
+        vf_out &o = outs[nouts - 1];
+        o.cstr = true;
+        memset(s, 0, 0x10001);
+        size_t k = strnlen((const char *)real, 0x10000);
+        memcpy(s, real, k);
+        o.cmp = k + 1;
+    }
+    return s;
 }
 // An input pointer that lies inside an output buffer is given to the Rust inside the copy (in-place calls).
 template <class T> static T *vf_map(T *p)
@@ -1112,7 +1130,8 @@ static R vf_cmp(int f, Snap snap, Cpp cpp, Rs rs)
     rg_begin(&k, &M, f);
     rg_snap_save(&S);
     for (int i = 0; i < nouts; i++)
-        memcpy(outs[i].scr, outs[i].real, outs[i].n);
+        if (!outs[i].cstr)
+            memcpy(outs[i].scr, outs[i].real, outs[i].n);
     w_start_record();
     M.cpp[f]++;
     R c = cpp();
@@ -1124,6 +1143,10 @@ static R vf_cmp(int f, Snap snap, Cpp cpp, Rs rs)
     rg_snap_compare(&S, &k, false);
     for (int i = 0; i < nouts; i++) {
         size_t n = outs[i].cmp < outs[i].n ? outs[i].cmp : outs[i].n;
+        if (outs[i].cstr) {
+            size_t a = strnlen((const char *)outs[i].real, outs[i].n - 1) + 1;
+            n = a > outs[i].cmp ? a : outs[i].cmp;
+        }
         if (memcmp(outs[i].scr, outs[i].real, n)) {
             size_t o = 0;
             while (outs[i].scr[o] == ((unsigned char *)outs[i].real)[o])
@@ -1281,7 +1304,7 @@ void FileReader::read_quaternion(quaternion *out)
 void FileReader::read_string(char *buf, int max)
 {
     char *o;
-    CMP_V(F_fr_read_string, (snap_reader(this), o = (char *)vf_out_add(buf, max >= 0 ? (size_t)max + 1 : 0x10001)),
+    CMP_V(F_fr_read_string, (snap_reader(this), o = (char *)(max >= 0 ? vf_out_add(buf, (size_t)max + 1) : vf_out_cstr(buf))),
           FRC(this)->read_string(buf, max), rs_vfile_FileReader_read_string(this, o, max));
 }
 
@@ -1373,14 +1396,14 @@ void File::read_string_buf(char *b, int max, int mv, const char *def)
 {
     char *o;
     int m = max == -1 ? 0xffff : max;
-    CMP_V(F_read_string_buf, (snap_file(this), o = (char *)vf_out_add(b, m > 0 ? (size_t)m : 1)),
+    CMP_V(F_read_string_buf, (snap_file(this), o = (char *)(max == -1 ? vf_out_cstr(b) : vf_out_add(b, m > 0 ? (size_t)m : 1))),
           FC(this)->read_string_buf(b, max, mv, def), rs_vfile_File_read_string_buf(this, o, max, mv, def));
 }
 void File::read_string(char *b, int max, int mv, const char *def)
 {
     char *o;
     int m = max == -1 ? 0xffff : max;
-    CMP_V(F_read_string, (snap_file(this), o = (char *)vf_out_add(b, m >= 0 ? (size_t)m + 1 : 1)),
+    CMP_V(F_read_string, (snap_file(this), o = (char *)(max == -1 ? vf_out_cstr(b) : vf_out_add(b, m >= 0 ? (size_t)m + 1 : 1))),
           FC(this)->read_string(b, max, mv, def), rs_vfile_File_read_string(this, o, max, mv, def));
 }
 // read_line writes up to the line's end (its size argument is never used): the Rust writes a 64 KB copy, compared up
@@ -1505,7 +1528,8 @@ void File::sync_string_buf(char *b, int size, int mv, const char *def)
     int m = size == -1 ? 0xffff : size;
     // Written as strlen + 1 bytes, read as at most m bytes.
     size_t n = check_flags_raw(this) ? (m > 0 ? (size_t)m : 1) : strlen(b) + 1;
-    CMP_V(F_sync_string_buf, (snap_file(this), o = (char *)vf_out_add(b, n)), FC(this)->sync_string_buf(b, size, mv, def),
+    bool rd = check_flags_raw(this) != 0;
+    CMP_V(F_sync_string_buf, (snap_file(this), o = (char *)(rd && size == -1 ? vf_out_cstr(b) : vf_out_add(b, n))), FC(this)->sync_string_buf(b, size, mv, def),
           rs_vfile_File_sync_string_buf(this, o, size, mv, def));
 }
 void File::sync_bytes(void *b, int len, int mv)

@@ -400,7 +400,8 @@ static void read_ops(File &f, FileReader &r)
     int n = 1 + (int)rnd(12);
     for (int i = 0; i < n && f.slot >= 0; i++) {
         int mv = rnd(10) == 0 ? 1 : 0;
-        switch (rnd(34)) {
+        switch (rnd(35)) {
+        case 33: { static char big[0x10001]; f.read_string_buf(big, -1, mv, NULL); f.sync_string_buf(big, -1, mv, NULL); f.read_string(big, -1, mv, NULL); } break;   // the size -1 (s3d.cpp)
         case 0: f.read(buf, (int)rnd(5) == 0 ? 32768 + (int)rnd(40000) : (int)rnd(300), mv, 0); break;
         case 1: f.read_int(mv, -5); break;
         case 2: f.read_float(mv, 2.5f); break;
@@ -528,7 +529,7 @@ static void path_ops()
     case 12: { int id = file_add_path("tmp\\path", ".tmp"); if (id > 0 && rnd(2)) file_remove_path(id); } break;
     case 13: file_make_path_dirs(pid_out); snprintf(out, sizeof out, "%sout\\deep\\er", root); file_make_dirs(out); break;
     case 14: { char cwd[300]; _getcwd(cwd, sizeof cwd); snprintf(out, sizeof out, "%sdata", root); file_chdir(out); file_chdir("nonexistent_dir"); file_chdir(cwd); file_chdrive(_getdrive()); } break;
-    default: { File f; if (f.find(pick_name(), pick_id()) && f.open_found(FILE_READ) == 0) close_file(f); f.is_absolute_path(pick_name()); f.find_free_slot(); PackfileEntry *e; snprintf(out, sizeof out, "%sroot0.cfg", root); f.find_at(out, &e, rnd(2) != 0); f.find_in_path(pick_name(), pick_id_no_any(), &e, rnd(2) != 0); f.size(pick_name(), pick_id()); } break;
+    default: { File f; if (f.find(pick_name(), pick_id()) && f.open_found(FILE_READ) == 0) close_file(f); f.is_absolute_path(pick_name()); f.is_absolute_path(root); f.find_free_slot(); PackfileEntry *e; snprintf(out, sizeof out, "%sroot0.cfg", root); f.find_at(out, &e, rnd(2) != 0); f.find_in_path(pick_name(), pick_id_no_any(), &e, rnd(2) != 0); f.size(pick_name(), pick_id()); } break;
     }
 }
 static void file_ops()
