@@ -711,8 +711,8 @@ unsafe fn load_buttons(b0: *mut ButtonState, d0: *mut ButtonDef, n: i32, scale: 
             c_cpy(filename.as_mut_ptr(), (*d).name.as_ptr());
             c_cat(filename.as_mut_ptr(), *(addr_of!(ui_bitmap_suffix_tga) as *const *const c_char).offset(ui_hires as isize));
             (*b).bitmap = inventory_cb_bm_load(filename.as_ptr(), path_interface, -1);
-            (*b).x = (*d).pos[ri()][0];
-            (*b).y = (*d).pos[ri()][1];
+            (*b).x = t2(addr_of!((*d).pos) as *const [i32; 2], ri(), 0); // unbounded, as the C++
+            (*b).y = t2(addr_of!((*d).pos) as *const [i32; 2], ri(), 1);
             if i == hvy {
                 (*b).w = t2(addr_of!(inventory_hvyarmr_size) as *const [i32; 2], ri(), 0);
                 (*b).h = t2(addr_of!(inventory_hvyarmr_size) as *const [i32; 2], ri(), 1);
@@ -2172,8 +2172,8 @@ pub unsafe extern "C" fn rs_inventory_item_view_offset(t: *mut ItemType) {
     for i in 0..NUM_VIEW_OFFSETS {
         let e = vo.add(i);
         if c_eq((*e).name.as_ptr(), (*t).name) {
-            *gr_off_x() = (*gr_off_x()).wrapping_add((*e).offset[r][0]);
-            *gr_off_y() = (*gr_off_y()).wrapping_add((*e).offset[r][1]);
+            *gr_off_x() = (*gr_off_x()).wrapping_add(t2(addr_of!((*e).offset) as *const [i32; 2], r, 0));
+            *gr_off_y() = (*gr_off_y()).wrapping_add(t2(addr_of!((*e).offset) as *const [i32; 2], r, 1));
             break;
         }
     }
