@@ -18,8 +18,24 @@
 #include "vsdk/os/debug.h"
 #include "vsdk/gr/gr.h"
 
+#ifdef RUST_MEM_TIME
+// The Rust port, round 7 (module mem_time, src/rust/notes/mem_time.md; not original code): the ported bodies below
+// are the C++ reference cpp_* (rename windows); the glue modern/rust_mem_time.cpp defines the public names.
+#include "engine/rust/mem_time_rust.h"
+#endif
+
 void debug_error_deactivate_gr();
 
+#ifdef RUST_MEM_TIME
+#define debug_error_deactivate_gr cpp_debug_error_deactivate_gr
+#define DebugError cpp_DebugError
+#ifdef RUST_MEM_TIME_CHECK
+// the world calls, to the glue's recorders (the C++ never returns: the comparison is made in the exit recorder)
+#define gr_deactivate mem_time_cpp_gr_deactivate
+#define MessageBoxA mem_time_cpp_messagebox
+#define exit mem_time_cpp_exit
+#endif
+#endif
 // 0x531ca0  Confidence: exact (a function of its own that only tail-jumps to gr_deactivate; name ours from
 // sum.symbols; whether it is a debug.cpp helper or a separately compiled inline is not visible).
 void debug_error_deactivate_gr()
@@ -39,3 +55,10 @@ void DebugError(const char *file, int line, const char *msg)
     MessageBoxA(NULL, text, "Error!", MB_TASKMODAL | MB_SETFOREGROUND);
     exit(1);
 }
+#ifdef RUST_MEM_TIME
+#undef debug_error_deactivate_gr
+#undef DebugError
+#undef gr_deactivate
+#undef MessageBoxA
+#undef exit
+#endif
