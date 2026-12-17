@@ -729,6 +729,41 @@ Planted faults (negative controls for the game checks; Observed in the game agen
 Gotcha (2026-12-16): `[Debug] MultiInstance` exists only in the 64-bit build. `Sum-orig.exe`, and every 32-bit exe,
 stays single-instance, so two of them in two test folders fail: the second exits with code 1.
 
+### Round 8 (added 2026-12-17)
+
+The round-8 porters' difftests, the in-game interface screens (`src/rust/notes/<module>.md`). Each takes
+`[--cases N] [--seed S] [--no-run] [--mutate NAME|all]` (ui_core and status also `--stubs`). Every porter's
+`--mutate all` caught every mutant (Observed in each module's notes).
+
+| Command | Tests |
+|---|---|
+| `node tools/rust-ui_window-difftest.mjs` | the VSDK window and the pickup screen (38 functions; 38 mutants) |
+| `node tools/rust-ui_core-difftest.mjs` | the interface core: colours, shared drawing, the choice popup, message box, tooltip (71; 71) |
+| `node tools/rust-hud-difftest.mjs` | the HUD (61; 61) |
+| `node tools/rust-dialogue-difftest.mjs` | the conversation boxes and screen (57; 59) |
+| `node tools/rust-inventory-difftest.mjs` | the inventory screen and the item info popup (93; 93) |
+| `node tools/rust-shops-difftest.mjs` | the shop screen and item paging (50; 50) |
+| `node tools/rust-status-difftest.mjs` | the status screen (52; 52) |
+| `node tools/rust-skill_spell-difftest.mjs` | the skill and spell screens (78; 78) |
+
+**The screen trace, format 3** (`# screentrace 3`, 2026-12-17): the state hash now also covers the inventory (screen
+1, and the item popup wherever it shows), status (2), pickup (4), spells (5), skills (6), the shop (7) and the
+conversation panel (13), and in every frame the HUD (`H0`, `P0 <k>`, `B0 <i>`), the interface core (`U0`, `C0 <k>`:
+tooltip, choice popup, message lines) and the VSDK window list (`WN`). Strings are hashed by content, pointers by
+validity or handle, timers by validity, never a clock value; the interface pulse and the leader marker phase are left
+out because they count from process start (frame 0 differed between two runs of one exe, Observed 2026-12-17).
+`tools/screen-trace-diff.mjs` keys the new lines and refuses to compare a format-3 trace with a format-2 one.
+
+Planted faults (negative controls; each caught by the screen trace on the merged exes, Observed 2026-12-17):
+- `--define <MODULE>_PLANT_STATE` and `<MODULE>_PLANT_DRAW` for `HUD`, `UI_CORE`, `DIALOGUE`, `INVENTORY`, `SHOPS` and
+  `SKILL_SPELL` (with `--rust --out build/<name>`): the state fault is seen by the screen state hash (H0, U0, S13, S1,
+  S7, S6), the draw fault by the draw hash only.
+- `[Debug] RustStatusFault=1|2` and `RustUiWindowFault=1..4` (`--rust` builds): status's state fault is seen by R2,
+  the window's by S4 and WN.
+
+`GrTrace` does not repeat even on plain in three scenarios (Observed 2026-12-17), so compare it only before these
+frames: `writer-hud-buttons` 1429, `writer-hud-keys` 840 (the automap), `writer-ls-lpalaceint-v2` 644.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

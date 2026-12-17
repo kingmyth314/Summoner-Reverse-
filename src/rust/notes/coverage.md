@@ -595,3 +595,26 @@ not checked). Across every module of rounds 1-7, check mode compared about 4,711
 of them are round 7's (mem_time 593 million, game_misc 390 million, files 203 million, vfile 119 million, engine_misc
 81 million, input_os 17.7 million, ui_widgets 1.4 million, ui_gadget 0.35 million; agg7.mjs over the runs' logs, not
 committed).
+
+## Round 8 (lead, 2026-12-17)
+
+Class (a): ran in Rust (Rust calls) in at least one of the 219 scenarios on `--rust` or `--rust-check` (the
+union of the at-exit counters, merged tree 54abbd15). All 218 that run alone are identical to the settled build
+(`save_check-load` needs a save from another run; docs/future/rust-port.md, "Parallel round 8"). Class (b): every ported
+function has a one-line mutant caught by its difftest (each porter's run). Class (c): none.
+
+| Module | (a) | (b) only: never ran in Rust in a scenario |
+|---|---|---|
+| ui_window | 34 of 38 | nav_up nav_down nav_right get_flags |
+| ui_core | 68 of 71 | statscreen_set_reduced_textures ui_choice_popup_wait_release cmd_show_ui |
+| hud | 51 of 61 | hud_level_exit_step_back_thunk hud_level_exit_step_back hud_confirm_level_exit_cb hud_key_h_cb hud_confirm_quit hud_confirm_quit_cb death_popup hud_party_dead hud_dead_clear_popups hud_mode_reset |
+| dialogue | 55 of 57 | dialogue_box::free_label conversation_topic::push_clear_important |
+| inventory | 83 of 93 | inventory_can_identify inventory_use_list_item_begin inventory_use_equipped_item_begin inventory_identify_item world_use_item_on_object world_use_equipped_item_on_object world_use_item_at_point item_info_popup_scroll_up item_info_popup_scroll_down item_info_popup_drag_scrollbar |
+| shops | 44 of 50 | buysell_scroll_up buysell_scroll_down buysell_goto_armor buysell_goto_jewelry buysell_goto_misc buysell_drag_scrollbar |
+| status | 50 of 52 | status_page_up status_page_down |
+| skill_spell | 71 of 78 | skills_page1 skills_build_summon_menu skills_build_aimed_attack_menu skills_summon_popup_frame skills_aimed_attack_popup_frame character_use_skill_on character_cast_at_point |
+
+456 of 500. The gaps are mostly the scroll and page buttons (no scenario clicks them; the scroll wheel reaches some),
+the death and quit popups, and the summon and aimed-attack menus. Across every module of rounds 1-8, check mode
+compared about 5,379 million calls; about 216 million of them are round 8's (counted over the runs' logs by a scratch
+script, not committed).

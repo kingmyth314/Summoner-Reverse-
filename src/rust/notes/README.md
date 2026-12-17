@@ -301,3 +301,23 @@ spike (`spike.md`) was rebased and merged by the lead.
 
 The retirement lane (`retire.md`) made `--retire` a list and built retired exes for `phoenix` and `ghost_rider`.
 Results: docs/future/rust-port.md, "Parallel round 7". Coverage: `coverage.md`, "Round 7".
+
+## Round 8 (2026-12-17)
+
+Plan and results: `round8-plan.md`; prep commit 35732b76 (eight slots). Launched 06:51 with 10 agents: eight porters,
+the game agent and the scenario writer (`round8-writer-targets.md`); the lead added the trace helper (screen trace
+format 3).
+
+| Module | Unit(s) | Functions ported | Notes |
+|---|---|---|---|
+| ui_window | `vsdk/window.cpp`, pickup | 38 | `[Debug] RustUiWindowFault`; pickup's 16-item limit counted |
+| ui_core | the interface core, `new_icam` | 71 | `new_icam_load` stays C++ |
+| hud | `new_hud` | 61 | `hud_interact_nearest` 64-bit rounding (open) |
+| dialogue | dialogue box, table, `new_dialogue` | 57 | D27236, D27237 |
+| inventory | `new_inventory`, item popup | 93 | two settle sites (light tint) |
+| shops | `new_buysell`, `item_paging` | 50 | one settle site |
+| status | `new_status` | 52 | one settle site; `[Debug] RustStatusFault` |
+| skill_spell | `new_skill`, `new_spell` | 78 | the 8-byte level buffer (candidate overflow in the original) |
+
+No module was retired (owner, 2026-12-17); the merge rehearses the final removal instead. Results:
+docs/future/rust-port.md, "Parallel round 8". Coverage: `coverage.md`, "Round 8".

@@ -80,6 +80,14 @@ any removal is kept as the tag `cpp-reference-2026-12-17` (on GitHub) and a full
 round's merge rehearses the final removal on an extra exe. Round 8 is drafted in `src/rust/notes/round8-plan.md` (not
 launched).
 
+**Update 2026-12-17, later:** round 8 ran the same morning with 10 agents and a trace helper. It ported 500 functions
+in eight modules: the in-game interface screens (the window and pickup, the interface core, the HUD, conversations,
+inventory and the item popup, shops, status, skills and spells). All 218 scenarios that run alone are identical to the
+settled build on `--rust`, `--rust-check` and the first rehearsal of the final removal. Check mode logged one
+difference in about 5,379 million compared calls, inferred to be the harness's own `quit`. The dialogue porter found
+a defect of the 64-bit build (D27237: three conversation flags always read 0). 3,445 functions in 70 modules are in
+Rust, plus the harness ([Parallel round 8](#parallel-round-8-2026-12-17)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -1621,3 +1629,110 @@ their reasons in each module's notes. Ran in Rust in at least one scenario (clas
   for code with outside state.
 - **From launch to verified:** about 5 h 40 min (the plan said 8): the agents 1 h 56 min, the merge 30 minutes, the
   185 scenarios on three builds 2 h 21 min, the harness run 51 minutes. The game is still the bottleneck.
+
+## Parallel round 8 (2026-12-17)
+
+**Summary (Observed):** the fourth round of the full rewrite: the in-game interface screens. Plan:
+`src/rust/notes/round8-plan.md` (reviewed with the advisor before launch). Launched 06:51 from the prep commit
+35732b76 with 10 agents; the lead started an eleventh, the trace helper, during the round:
+- **Eight porters**, one per lane: `ui_window` (the VSDK window and the pickup screen), `ui_core` (the interface core
+  and its camera), `hud`, `dialogue` (the dialogue box, its table, the conversation screen), `inventory` (with the
+  item popup), `shops` (buy and sell, item paging), `status`, `skill_spell` (the skills and spells screens).
+- **The scenario writer** (22 scenarios, all repeatable), **the game agent** (the reach update, the lanes' acceptance
+  runs, the planted faults, the dual calls) and **the trace helper** (screen trace format 3: each screen's state, and
+  the HUD, the interface core and the window list every frame; docs/tools.md, "Round 8").
+
+**The owner's decision (2026-12-17):** no module's C++ leaves the Rust build one at a time; all of it comes out in one
+step at the end of the port (backup tag `cpp-reference-2026-12-17`). Each round's merge rehearses that step on an
+extra exe instead (below).
+
+With rounds 1-7, 3,445 functions in 70 modules are in Rust, plus the harness.
+
+**Times:**
+- Launched 06:51; the porters ended 08:30-08:47.
+- Merged by about 09:15 (eleven branches, no conflicts) with two fixes by the lead (below); the merged tree's four
+  builds (plain, settled, `--rust`, `--rust-check`) linked with `unresolved 0; multiply defined 0`, and
+  `VC6_STRICT=1 node tools/check.mjs` reported 5,618 match, 0 lost.
+- The 219 runnable scenarios on three builds ran about 09:00-11:55 on two game slots.
+
+**Results:**
+- **216 of 219 scenarios were identical frame for frame in the batch** against the settled build on both `--rust` and
+  `--rust-check`. The other three:
+  - `ai-machival-cast-point`: the batch lost its settled run (no run file). Rerun alone afterwards (12:00): identical
+    to both builds over 3,600 frames. So all 218 runnable scenarios are identical, `late_bosses-titus-console`'s
+    traces included.
+  - `save_check-load` needs a save extracted from another run, as in rounds 6 and 7, so the batch could not run it.
+  - `late_bosses-titus-console`: the traces are identical on both builds, but check mode logged one difference,
+    `game_misc::lobj_raycast`, in `gameseq_state_cur` (Rust 0x9e, C++ 4), the only one in about 2.5 million compared
+    calls of that run, at the end of the run. Inferred: the harness's `quit` runs on the agent thread and sets the
+    game state (`gameseq_set_state(3)` in `modern/agent.cpp`) while the main thread is inside a compared call, so the
+    snapshot after the Rust side saw the write and the restore before the C++ side undid it. Not a difference of the
+    port; not rerun.
+- **Check mode** compared about 5,379 million calls over all eight rounds' modules, with that one difference. Round 8's
+  share is about 216 million: ui_core 193 million, hud 19.0 million, dialogue 2.4 million, ui_window 1.2 million,
+  inventory 0.3 million, shops 0.2 million, status 0.1 million, skill_spell 0.1 million (the screens are drawn more
+  than they are changed, and draw functions are trace-only).
+- **Each porter's difftest** found 0 differences, and its one-line mutants were caught (each module's notes).
+- **Planted faults in the game** (the game agent, on the merged tree): each lane's state fault was caught by the
+  format-3 state hash in its own part: H0 (hud) at frame 1, U0 (ui_core) 684, X13 (dialogue) 795, S1 (inventory) 120,
+  S7 (shops) 1,400, S6 (skill_spell) 209, R2 (status) 180, S4 and WN (ui_window) 240 and 760. The draw faults were
+  caught by the draw hash and `GrTrace`.
+- **Dual calls against the original** (the game agent): `StringPool::Add` 300 of 300 the same, `Crc32::update` 300 of
+  300, `status_handle_click` and `inventory_handle_click` 120 of 120, the shops' requests the same; `dialogue_frame` one
+  difference, inferred to be the harness's `quit` again. `inventory_drag_to_equip` was not run.
+- **Reach:** of the 211 functions no scenario reached before the round, 8 are reached now; the 45 queued scenarios
+  reach 138 more on paper; 65 are reached by nothing. Ran in Rust in at least one scenario (class (a),
+  src/rust/notes/coverage.md, "Round 8"): 456 of the 500 ported.
+- **The player path:** every screen is opened by a player's input in at least one scenario except the shop, which is
+  opened by clicking a merchant but only after the harness puts the party beside one: no test save starts near a
+  merchant. A test save beside a merchant is owed.
+
+### The modules
+
+| Module | Units | Ported | Ran in Rust (a) | Porter's end |
+|---|---|---|---|---|
+| ui_window | `vsdk/window.cpp`, the pickup screen | 38 (21 not ported, 2 left in C++; notes) | 34 | 08:30 |
+| ui_core | the interface core, `new_icam` | 71 of 72 (`new_icam_load` stays C++) | 68 | 08:35 |
+| hud | `new_hud` | 61 of 61 | 51 | 08:37 |
+| dialogue | the dialogue box, its table, `new_dialogue` | 57 | 55 | 08:33 |
+| inventory | `new_inventory`, the item popup | 93 of 93 | 83 | 08:47 |
+| shops | `new_buysell`, `item_paging` | 50 of 50 | 44 | 08:40 |
+| status | `new_status` | 52 | 50 | 08:40 |
+| skill_spell | `new_skill`, `new_spell` | 78 of 78 | 71 | 08:42 |
+
+The listbox moved to round 12 with the script editor, its only real user (the plan).
+
+### Found in the round
+
+- **D27236 (`MODERN_BUILD`, dialogue):** the conversation's scroll step is kept in double, as the binary does.
+- **D27237 (`MODERN_BUILD`, dialogue):** in the 64-bit build the dialogue table read its flags at offset +4, which
+  there is the high half of the `next` pointer, so NoAbort, Farewell and Shop always read 0. Fixed in the 64-bit C++
+  and the Rust. (The porter numbered them D28440 and D28441; renumbered at the merge.)
+- **The screen trace hashed the interface's pulse phases** (the trace helper's first version), which count from the
+  start of the process, so frame 0 differed between two runs of the same build. The lead removed them from the hash
+  and the dump at the merge (`modern/screen_trace.cpp`).
+- **A candidate overflow in the original (Inferred, not a confirmed bug):** `skills_draw_list` writes a level text of 8
+  characters and its terminating zero into an 8-byte buffer. The Rust uses 16 bytes and counts the cases
+  (`rs_skill_spell_level_text_overflows`).
+- **New settle sites** (never-written reads, settled under the module's define and under `SETTLE_UNINIT`): status's
+  `status_draw_model` camera, shops' `buysell_draw_item_model`, inventory's two light-tint reads.
+- **A new 64-bit rounding spot (open):** `hud_interact_nearest`, with round 7's three (`lobj_raycast_bsp`,
+  `seg2d_intersect`, `ix_sphere_polygon_edge`). The Rust copies the 64-bit C++.
+- **`GrTrace` is not repeatable everywhere:** on plain, two runs of `writer-hud-buttons` differ from frame 1,429,
+  `writer-hud-keys` from 840 and `writer-ls-lpalaceint-v2` from 644, so those parts are not compared there.
+
+### The rehearsal of the final removal
+
+The rehearsal exe is the `--rust` build with every module `--retire` can take removed: `khosani_lab`, `phoenix`,
+`ghost_rider` (`link-build --rust --retire khosani_lab,phoenix,ghost_rider`). It linked with `unresolved 0`. All 218
+scenarios that run alone played on it identically to the settled build, frame for frame (12:00-12:52, two game slots;
+`ai-machival-cast-point` was skipped by the batch's job queue a second time and run alone afterwards, identical; the
+queue fault is in the lead's batch script and was not looked into). The other modules cannot be taken out yet: their
+C++ is still called by C++ that is not ported (src/rust/notes/retire.md). The rehearsal grows each round as more
+modules lose their last C++ caller.
+
+### What the round says about the speed (Inferred)
+
+- **Porting:** the eight porters took 99 to 116 minutes for 500 functions.
+- **From launch to verified:** about 5 hours for the agents, the merge and the 219 scenarios on three builds (the plan
+  said 7), plus 52 minutes for the rehearsal. The game is still the bottleneck: three quarters of the time is scenario runs.

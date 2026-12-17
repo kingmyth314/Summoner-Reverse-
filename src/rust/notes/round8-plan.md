@@ -153,3 +153,24 @@ About 7 hours from launch to verified:
 
 Still open from round 7, not blocking: the three 64-bit rounding spots (match the original or not), and the frame
 limiter's possible flaw after about 36 minutes (confirm and fix under `FIXED_BUILD`).
+
+## Results (Observed, 2026-12-17)
+
+The full account is on [Parallel round 8](../../../docs/future/rust-port.md#parallel-round-8-2026-12-17). Against
+this plan:
+- **Ported: 500 functions of the 530.** ui_window 38 (21 not ported, 2 left in C++: its notes), ui_core 71
+  (`new_icam_load` stays C++), dialogue 57, status 52; hud 61, inventory 93, shops 50 and skill_spell 78 are whole.
+- **Class (a): 456 of 500** ran in Rust in at least one scenario (coverage.md, "Round 8"); every one has a caught
+  mutant.
+- **The scenarios:** 219 on three builds in about 3 hours (the plan said 3). All 218 that can run alone are
+  identical (one after a rerun of a lost settled run); `save_check-load` needs a save from another run. Check mode's
+  one logged difference is inferred to be the harness's `quit` (the round's page).
+- **One player-path scenario per screen:** met for every screen except the shop. It opens by clicking a merchant,
+  but only after the harness places the party beside one, because no test save starts near a merchant.
+- **The screen trace format 3** (the trace helper, an eleventh agent started by the lead) carried every lane's state
+  fault into its own part of the trace. Its first version hashed the pulse phases, which made frame 0 differ between
+  two runs; fixed at the merge.
+- **The rehearsal exe** (every module `--retire` can take: `khosani_lab`, `phoenix`, `ghost_rider`) linked with
+  `unresolved 0`; all 218 scenarios that run alone are identical on it. The other modules cannot be taken out yet: their C++ is
+  still called by C++ that has not been ported (`retire.md`).
+- **Time:** about 5 hours from launch to verified, not 7.
