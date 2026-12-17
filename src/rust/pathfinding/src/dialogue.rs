@@ -17,7 +17,7 @@
 //! The 64-bit layouts (dialogue_line's text and dialogue_action's name / flag are PTR32: 4 bytes, truncated on store
 //! and zero-extended on read, as clang's __ptr32 __uptr) are asserted here and in engine/rust/dialogue_rust.h.
 //!
-//! Float semantics (-ffp-eval-method=double): the scroll step stays in double (D28440: the elapsed ms times the f32
+//! Float semantics (-ffp-eval-method=double): the scroll step stays in double (D27236: the elapsed ms times the f32
 //! constant 1/7, added to the f32 scroll in double and rounded once at the store); the compares of an int with the
 //! f32 scroll are both widened to double; the visibility sum is `(f64)(f32)height + top + scroll`; the scaled bitmap
 //! size is `(int)(w * scale + 0.5f)` in double, then cvttsd2si; `(int)scroll` is a truncation (cvtt).
@@ -274,7 +274,7 @@ const CTOPIC_LISTED_FRESH: u32 = 0x02 | 0x10;
 
 // ---- Pure helpers (also used by cargo test) -----------------------------------------------------------------------
 
-/// The scroll step of the two box drawers (D28440): the elapsed ms times 1/7 in double, added to the f32 scroll in
+/// The scroll step of the two box drawers (D27236): the elapsed ms times 1/7 in double, added to the f32 scroll in
 /// double, rounded once; then the clamp at the target. Returns the new scroll.
 #[inline(always)]
 pub fn scroll_step(scroll: f32, target_i: i32, elapsed: i32) -> f32 {
@@ -594,7 +594,7 @@ unsafe fn vcall1(obj: *mut c_void, slot: usize, a: i32) {
     f(obj, a)
 }
 
-// The conversation's records the panel tests (D28441: the typed records' flag words).
+// The conversation's records the panel tests (D27237: the typed records' flag words).
 unsafe fn db_no_abort() -> bool {
     let s = *((addr_of_mut!(conversation_db) as *mut u8).add(DB_SPEAKER) as *const *const Speaker);
     ((*s).flags & CFLAG_NO_ABORT) != 0

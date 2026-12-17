@@ -692,7 +692,7 @@ void dialogue_box::draw()
         return;
     if (timer.elapsed() && scroll_target != scroll) {
 #ifdef MODERN_BUILD
-        // D28440 (round 8, dialogue, to renumber at merge): the binary keeps the step on the x87 stack (0x4d76bd: fmul,
+        // D27236 (round 8, dialogue): the binary keeps the step on the x87 stack (0x4d76bd: fmul,
         // then fadd / fsubr with no store); a float local rounds it to float in the 64-bit build (cvtsd2ss), so the
         // scroll took other values on its way to the target. In double the sum is rounded once, at the store, as there.
         double step = timer.GetElapsedTime() * (double)DIALOGUE_SCROLL_SPEED;
@@ -817,7 +817,7 @@ void dialogue_topic_list::draw()
         return;
     if (timer.elapsed() && scroll_target != scroll) {
 #ifdef MODERN_BUILD
-        // part of D28440: the same step (0x4d796d).
+        // part of D27236: the same step (0x4d796d).
         double step = timer.GetElapsedTime() * (double)DIALOGUE_SCROLL_SPEED;
 #else
         float step = timer.GetElapsedTime() * DIALOGUE_SCROLL_SPEED;

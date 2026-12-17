@@ -44,7 +44,7 @@ three units: 55 matched, 0 lost (before and after the fixes).
   double, as clang's `cvtsi2sd` / `cvtss2sd`). No behavioural difference.
 - `dialogue_box::draw` / `dialogue_topic_list::draw`: the binary multiplies the elapsed ms by 1/7 (0x581c74) and adds the
   product to the scroll **without a store** (0x4d76bd / 0x4d796d: `fmul`, then `fadd` / `fsubr`, `fst`). The 64-bit
-  build rounded the step to a float local first (`cvtsd2ss`), so the scroll animation took other values: **D28440**
+  build rounded the step to a float local first (`cvtsd2ss`), so the scroll animation took other values: **D27236**
   below. After the `fst` the binary compares the unrounded sum with the target, the 64-bit build the rounded one;
   rounding is monotone and the clamp writes the target either way, so the result is the same (open, no effect). The
   visibility test `(float)height + top + scroll >= 0` is `fild; fiadd; fadd` in the binary, exact in double as clang's.
@@ -56,13 +56,13 @@ three units: 55 matched, 0 lost (before and after the fixes).
 - **The 64-bit records (found reading the clang assembly of new_dialogue.cpp):** `conversation_node`, the view
   new_dialogue.cpp has of the speaker and the topic, puts the flag word at +4, where the 32-bit records have it. In the
   64-bit records +4 is the high half of the `next` pointer (the flags are at +8: conversation_rust.h asserts it), and the
-  exe is linked below 2 GB, so the 64-bit build read 0: **D28441** below.
+  exe is linked below 2 GB, so the 64-bit build read 0: **D27237** below.
 
 **C++ fixes (each its own commit; `MODERN_BUILD` only, so the VC6 bytes are unchanged: the strict sweep stays 55 matched,
 0 lost). D numbers "round 8, dialogue, to renumber at merge":**
-- **D28440** (e7209221): the two box drawers keep the step in double (`double step = elapsed * (double)SPEED;`), so the
+- **D27236** (e7209221): the two box drawers keep the step in double (`double step = elapsed * (double)SPEED;`), so the
   sum is rounded once, at the store, as in the binary.
-- **D28441** (66a3102d): new_dialogue.cpp tests `conversation_db.speaker->flags & CFLAG_NO_ABORT`,
+- **D27237** (66a3102d): new_dialogue.cpp tests `conversation_db.speaker->flags & CFLAG_NO_ABORT`,
   `conversation_db.topic->farewell` and `->shop` under `MODERN_BUILD` (macros `DLG_NO_ABORT`, `DLG_FAREWELL`,
   `DLG_SHOP`; without the define the old expressions, byte-identical). Before: Esc and the close button ignored
   Cflag_NoAbort, and a farewell or shop topic ended at once (`request_end`) instead of offering "end" (Inferred from the
@@ -116,7 +116,7 @@ record `draw`): they reach the same glue forwarders. Calls of non-virtual member
 (`experimental/ui_shift.h`: `gr_string`, `gr::set_clip`, `gr_get_clip`, `mouse_get_pos` become `ui_gr_string`,
 `gr::ui_set_clip`, `ui_gr_get_clip`, `ui_mouse_get_pos`): the glue's shims call the wrappers under `FIXED_BUILD`, so the
 draw hash sees the Rust's draws (`ui_mouse_get_pos` writes `game_mouse_z` from a draw function, as the C++). `MODERN_BUILD`:
-D28440 (two sites) and D28441 (one macro set). `POOL64` (parse_table's pools, C++). No `EXPERIMENTAL_BUILD` site.
+D27236 (two sites) and D27237 (one macro set). `POOL64` (parse_table's pools, C++). No `EXPERIMENTAL_BUILD` site.
 **Widgets:** the screen uses none.
 
 **PTR32 fields:** `dialogue_line::text` and `dialogue_action::name` / `flag` are 4 bytes in the 64-bit layout (clang's
@@ -204,7 +204,7 @@ reported NOT CALLED under `--rust`; fixed in 3efcbd92 before any game run). The 
 
 ### Traps
 
-- **The flag offsets (D28441).** A view struct written for the 32-bit layout (`conversation_node`) silently reads other
+- **The flag offsets (D27237).** A view struct written for the 32-bit layout (`conversation_node`) silently reads other
   bytes in the 64-bit build; the existing layout asserts of round 5 covered the typed records, not the view.
 - **PTR32 fields** are 4 bytes in the 64-bit build: a Rust mirror with a pointer there would shift every later field
   (`talker` happens to stay at 0x20 by alignment, which hides it).
@@ -270,9 +270,9 @@ Coverage from the runs' NOT CALLED lines: every function ran in Rust in some run
 ## What the lead must run
 
 - `node tools/rust-dialogue-difftest.mjs` and `--mutate all` (build lock).
-- Build plain and the settled reference (`--define SETTLE_UNINIT`) **from this branch** (D28440, D28441 change plain).
+- Build plain and the settled reference (`--define SETTLE_UNINIT`) **from this branch** (D27236, D27237 change plain).
 - Apply the screen 13 change to `modern/screen_trace.cpp` (`R8\lead\requests.md`).
 - Acceptance on the writer's `writer-dialogue-*` (player path), `ui_screens-menus`, `conversation-apothecary` and
   `conversation-merden`: screen trace (state and draws), `GrTrace` and the state trace, settled against `--rust`;
   `--rust-check` with no `rust dialogue: ... differs` line; the two planted faults caught.
-- At the merge: renumber D28440 and D28441 into DECISIONS.md (texts above).
+- At the merge: renumber D27236 and D27237 into DECISIONS.md (texts above).

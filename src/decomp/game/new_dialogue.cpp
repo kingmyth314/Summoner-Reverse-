@@ -27,7 +27,7 @@
 
 // The flag tests of dialogue_frame / dialogue_draw: the speaker's Cflag_NoAbort, the topic's +Farewell and +Shop.
 #ifdef MODERN_BUILD
-// D28441 (round 8, dialogue, to renumber at merge): conversation_node's view reads the flag word at +4, where the
+// D27237 (round 8, dialogue): conversation_node's view reads the flag word at +4, where the
 // 32-bit records keep it; in the 64-bit records +4 is the high half of the `next` pointer and the flags are at +8
 // (conversation_rust.h asserts it), so the 64-bit build tested pointer bits: NoAbort was ignored and a farewell or shop
 // topic ended at once (request_end) instead of offering "end". The typed records give the binary's bits in both.
