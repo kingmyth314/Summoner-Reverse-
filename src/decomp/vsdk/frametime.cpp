@@ -84,11 +84,36 @@ static void frametime_wait_us(int us)
 }
 #endif
 
+#ifdef RUST_MEM_TIME
+// The Rust port, round 7 (module mem_time, src/rust/notes/mem_time.md; not original code): the ported bodies below
+// are the C++ reference cpp_* (rename windows); the glue modern/rust_mem_time.cpp defines the public names. The data
+// stays here; the Rust reaches it through this table. frametime_wait_us stays C++ (the Rust calls it as a world call
+// through the wrapper below). Under RUST_MEM_TIME_CHECK the windows' world calls go to the glue's recorders.
+#include "engine/rust/mem_time_rust.h"
+extern "C" const mem_time_ft_data mem_time_ft_d = {
+    &actual_frametime, &reported_frametime, &fps, &frametime_divisor, &min_reported_frametime, &max_reported_frametime,
+    &frametime_history_index, frametime_history, &frametime_saved_min, &frametime_saved_max, &frames_rendered,
+    &milliseconds_unpaused, &previous_done_time, &total_history_frametime, &Frametime_initialized, &Frametime_paused,
+    &Animation_timer_paused, &frametime_ms_carry, &exp_repro_virtual, &exp_repro_dt, &exp_display_exact_ms };
+void mem_time_frametime_wait_us(int us) { frametime_wait_us(us); }
+#endif
+
 // 0x501470 init_frametime_saved_min (jmp 0x501480, the store) /
 // 0x501490 init_frametime_saved_max (jmp 0x5014a0, the store): the compiler-generated
 // dynamic initialisers for the two definitions above (a jmp thunk into the store, VC6 $E pair).
 // Confidence: likely (order of the two .bss slots, see above).
 
+#ifdef RUST_MEM_TIME
+#define frametime_initialize cpp_frametime_initialize
+#define FrameDone cpp_FrameDone
+#define timer_get cpp_timer_get
+#define UpdateTicker cpp_UpdateTicker
+#ifdef RUST_MEM_TIME_CHECK
+#define exp_repro_frame_done mem_time_cpp_frame_done
+#define timer_wait mem_time_cpp_timer_wait
+#define frametime_wait_us mem_time_cpp_wait_us
+#endif
+#endif
 // 0x5014b0  Confidence: exact.
 // The store order in the binary matches this statement order. total_history_frametime = 0.0f is
 // stored as integer 0 from EAX (VC6 does this for float zero constants).
@@ -234,6 +259,16 @@ void FrameDone()
     }
 }
 
+#ifdef RUST_MEM_TIME
+#undef frametime_initialize
+#undef FrameDone
+#undef timer_get
+#undef UpdateTicker
+#undef exp_repro_frame_done
+#undef timer_wait
+#undef frametime_wait_us
+#endif
+
 // 0x5016d0  Confidence: exact.
 void frametime_set_divisor(float divisor)
 {
@@ -246,6 +281,9 @@ float frametime_get_divisor()
     return frametime_divisor;
 }
 
+#ifdef RUST_MEM_TIME
+#define frametime_set_limits cpp_frametime_set_limits
+#endif
 // 0x5016f0  Confidence: exact (VC6 byte match, m-1019 w3; was likely; b is copied as an integer through int pointers, D10202). FLD a / FCOM b; the smaller value becomes the minimum.
 void frametime_set_limits(float a, float b)
 {
@@ -257,6 +295,10 @@ void frametime_set_limits(float a, float b)
         *(int *)&min_reported_frametime = *(int *)&b;
     }
 }
+
+#ifdef RUST_MEM_TIME
+#undef frametime_set_limits
+#endif
 
 // 0x501720  Confidence: exact. No direct callers in Sum.exe.
 void frametime_get_limits(float *min_out, float *max_out)
@@ -275,11 +317,20 @@ void frametime_unlimit()
     frametime_set_limits(10.0f, 0.00001f);
 }
 
+#ifdef RUST_MEM_TIME
+#define frametime_restore_limits cpp_frametime_restore_limits
+#define frametime_set_limits cpp_frametime_set_limits
+#endif
 // 0x501780  Confidence: exact. Only caller cutscene_cleanup.
 void frametime_restore_limits()
 {
     frametime_set_limits(frametime_saved_min, frametime_saved_max);
 }
+
+#ifdef RUST_MEM_TIME
+#undef frametime_restore_limits
+#undef frametime_set_limits
+#endif
 
 // 0x5017a0  Confidence: exact.
 void increase_frametime_pause_counter()
@@ -294,6 +345,10 @@ void decrease_frametime_pause_counter()
     previous_done_time = timer_get(1000000);
 }
 
+#ifdef RUST_MEM_TIME
+#define increase_animation_pause_counter cpp_increase_animation_pause_counter
+#define decrease_animation_pause_counter cpp_decrease_animation_pause_counter
+#endif
 // 0x5017d0  Confidence: exact. Caller game_pause.
 void increase_animation_pause_counter()
 {
@@ -305,3 +360,7 @@ void decrease_animation_pause_counter()
 {
     Animation_timer_paused--;
 }
+#ifdef RUST_MEM_TIME
+#undef increase_animation_pause_counter
+#undef decrease_animation_pause_counter
+#endif

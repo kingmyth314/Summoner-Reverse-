@@ -12,7 +12,19 @@ int Timestamp_realtime_ticker = 1;  // 0x5a575c  only this file uses it
 
 // ---- .bss ----------------------------------------------------------------------------------
 static int Timestamp_paused;        // 0x257f0ac
+#ifdef RUST_MEM_TIME
+// The Rust port, round 7 (module mem_time, src/rust/notes/mem_time.md; not original code): the ported bodies below
+// are the C++ reference cpp_* (rename windows; the constructors stay C++); the glue modern/rust_mem_time.cpp defines
+// the public names. The data stays here; the Rust reaches it through this table.
+#include "engine/rust/mem_time_rust.h"
+extern "C" const mem_time_ts_data mem_time_ts_d = { &Timestamp_ticker, &Timestamp_realtime_ticker, &Timestamp_paused };
+#endif
 
+#ifdef RUST_MEM_TIME
+#define UpdateTicker cpp_UpdateTicker
+#define IncrementPauseCounter cpp_IncrementPauseCounter
+#define DecrementPauseCounter cpp_DecrementPauseCounter
+#endif
 // 0x5017f0  Confidence: exact (the "room" local may instead be written out twice; same code).
 // Called once per frame by FrameDone with the frame's milliseconds.
 void UpdateTicker(int ms)
@@ -44,6 +56,12 @@ void DecrementPauseCounter()
     Timestamp_paused--;
 }
 
+#ifdef RUST_MEM_TIME
+#undef UpdateTicker
+#undef IncrementPauseCounter
+#undef DecrementPauseCounter
+#endif
+
 // ==== GameTimer (Timestamp_ticker) ==========================================================
 
 // 0x501860  Confidence: exact (constructor returns this in EAX).
@@ -52,6 +70,19 @@ GameTimer::GameTimer()
     value = -1;
 }
 
+#ifdef RUST_MEM_TIME
+#define GameTimer GameTimer_mt_cpp
+#define reset cpp_reset
+#define SetTimeout cpp_SetTimeout
+#define SetRandomTimeout cpp_SetRandomTimeout
+#define invalidate cpp_invalidate
+#define elapsed cpp_elapsed
+#define GetRemainingTime cpp_GetRemainingTime
+#define GetElapsedTime cpp_GetElapsedTime
+#define valid cpp_valid
+#define read cpp_read
+#define write cpp_write
+#endif
 // 0x501870  Confidence: exact.
 void GameTimer::reset()
 {
@@ -137,6 +168,21 @@ void GameTimer::write(File *f)
     f->write_int(GetRemainingTime());
 }
 
+#ifdef RUST_MEM_TIME
+#undef GameTimer
+#undef RealtimeTimer
+#undef reset
+#undef SetTimeout
+#undef SetRandomTimeout
+#undef invalidate
+#undef elapsed
+#undef GetRemainingTime
+#undef GetElapsedTime
+#undef valid
+#undef read
+#undef write
+#endif
+
 // ==== RealtimeTimer (Timestamp_realtime_ticker) =============================================
 
 // 0x5019e0  Confidence: exact.
@@ -145,6 +191,19 @@ RealtimeTimer::RealtimeTimer()
     value = -1;
 }
 
+#ifdef RUST_MEM_TIME
+#define RealtimeTimer RealtimeTimer_mt_cpp
+#define reset cpp_reset
+#define SetTimeout cpp_SetTimeout
+#define SetRandomTimeout cpp_SetRandomTimeout
+#define invalidate cpp_invalidate
+#define elapsed cpp_elapsed
+#define GetRemainingTime cpp_GetRemainingTime
+#define GetElapsedTime cpp_GetElapsedTime
+#define valid cpp_valid
+#define read cpp_read
+#define write cpp_write
+#endif
 // 0x5019f0  Confidence: exact.
 void RealtimeTimer::reset()
 {
@@ -216,3 +275,17 @@ bool RealtimeTimer::valid()
 {
     return value >= 0 ? true : false;
 }
+#ifdef RUST_MEM_TIME
+#undef GameTimer
+#undef RealtimeTimer
+#undef reset
+#undef SetTimeout
+#undef SetRandomTimeout
+#undef invalidate
+#undef elapsed
+#undef GetRemainingTime
+#undef GetElapsedTime
+#undef valid
+#undef read
+#undef write
+#endif
