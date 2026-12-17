@@ -1,0 +1,124 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; five journal quests; no fight)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN, for round 9 (the menu and side screens; 82% never reached): the
+# journal (screen 10, game/new_journal.cpp) and the map (screen 3, game/new_automap.cpp) through the player's own keys
+# and clicks only (info / capture / party only read).
+#  Journal: Q; left list rows 0, 1, 4 (the active quests: journal_handle_click -> the description); the right list's
+#  row 0; the description's down and up arrows; the left list's down and up arrows; the top-left arrow (the status
+#  screen: no shopkeeper), Esc; Q; the top-right arrow (the inventory), Esc; Q, the green close button.
+#  Map: M; the layer arrows (down, up), the recenter button; a drag inside the map view (automap_drag_scroll);
+#  Ctrl + left click in the view (automap_add_label_at_mouse), T R G typed (automap_label_text_input, key_to_ascii;
+#  none of the three is rebound in the test folders), Enter; a click on the new marker (its label selected), Delete
+#  (the custom label removed: the save's labels as before); the green close button.
+# Positions (capture pixels of the 2560x1440 test window, cx = 160 + 0.9375 gx, cy = 0.9375 gy, the 1024 column, 15
+# or 16 game pixels inside each corner): journal rows from journal_list_pos (43, 152) / (565, 152), 24 apart, clicked
+# at game x 246 / 768: left row 0 (391, 154), row 1 (391, 176), row 4 (391, 244), right row 0 (880, 154); the
+# description arrows (1096, 477) / (1096, 664); the left list arrows (610, 159) / (610, 347); the top arrows
+# (204, 47) / (741, 47); the close (1074, 44). Map: the layer arrows (328, 550) / (455, 550), recenter (342, 598),
+# the view (automap_view_pos 22, 125, size 466 x 426) clicked at its middle (394, 317), the close (591, 48).
+# Inferred, not run. 2,400 frames = 40 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2400
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 120
+info
+postkey Q
+atframe 200
+info
+capture j-a
+atframe 220
+click 391 154
+atframe 280
+click 391 176
+atframe 340
+click 391 244
+atframe 400
+capture j-b
+atframe 420
+click 880 154
+atframe 480
+click 1096 664
+atframe 540
+click 1096 477
+atframe 600
+click 610 347
+atframe 660
+click 610 159
+atframe 720
+capture j-c
+atframe 740
+move 204 47
+atframe 760
+click 204 47
+atframe 840
+info
+atframe 860
+postkey Esc
+atframe 920
+postkey Q
+atframe 1000
+move 741 47
+atframe 1020
+click 741 47
+atframe 1100
+info
+atframe 1120
+postkey Esc
+atframe 1180
+postkey Q
+atframe 1260
+move 1074 44
+atframe 1280
+click 1074 44
+atframe 1360
+info
+atframe 1380
+postkey M
+atframe 1460
+info
+capture m-a
+atframe 1480
+click 328 550
+atframe 1540
+click 455 550
+atframe 1600
+click 342 598
+atframe 1660
+drag 394 317 440 350
+atframe 1740
+capture m-b
+atframe 1760
+move 394 317
+atframe 1780
+postkeydown LCtrl
+click 394 317
+postkeyup LCtrl
+atframe 1860
+info
+capture m-label
+atframe 1880
+postkey T
+atframe 1910
+postkey R
+atframe 1940
+postkey G
+atframe 1970
+postkey Enter
+atframe 2030
+capture m-c
+atframe 2060
+click 394 317
+atframe 2120
+postkey Delete
+atframe 2180
+capture m-d
+atframe 2200
+move 591 48
+atframe 2220
+click 591 48
+atframe 2300
+info
+party
+atframe 2400
+info

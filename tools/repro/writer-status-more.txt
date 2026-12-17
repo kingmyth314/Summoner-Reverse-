@@ -1,0 +1,97 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b; Joseph alone, level 3)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The status porter's wish list (R8\writer\requests.md), apart from
+# writer-status-pages / -points. The player's keys and clicks only (info / capture / party only read).
+#  1. R (status_init). A hover on skill row 0 for 80 frames (status_show_skill_tooltip).
+#  2. A right click on row 4 (ADDED BLOW, a chain attack, key CAPS: the rows of Joseph at level 3 in the Dec 13
+#     capture `hud`, which is this screen) -> the modifier-key popup (status_handle_click -> ui_choice_popup_show,
+#     mouse mode 5 -> status_chain_popup_frame), Esc (nothing changed).
+#  3. The combat-style arrow (button 17, 1024 at 130, 714; in the capture beside "MELEE" at 320, 683) ->
+#     status_ai_popup_show -> status_ai_popup_frame; Esc.
+#  4. The top-left arrow (button 5 -> status_confirm_inventory -> the inventory), Esc; R; the top-right arrow (button
+#     7 -> status_goto_shop_or_inventory: the journal in single player with no shopkeeper), Esc; R; I (the inventory
+#     from the status screen's key), Esc; R; Q (the journal), Esc; R; the close X.
+# Positions (capture pixels of the 2560x1440 test window; mapping as writer-status-pages): row 0 (800, 144), row 4
+# (760, 234), the style arrow (320, 683), the top arrows (213, 44) / (620, 44), the close X (1077, 44). Inferred, not
+# run. 2,000 frames = 33 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2000
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2000
+atframe 120
+info
+party
+postkey R
+atframe 200
+info
+capture sm-a
+atframe 220
+move 800 144
+atframe 300
+capture sm-tip
+atframe 320
+click right 760 234
+atframe 380
+info
+capture sm-chain
+atframe 400
+postkey Esc
+atframe 460
+move 320 683
+atframe 480
+click 320 683
+atframe 540
+info
+capture sm-ai
+atframe 560
+postkey Esc
+atframe 620
+capture sm-b
+atframe 640
+move 213 44
+atframe 660
+click 213 44
+atframe 740
+info
+capture sm-c
+atframe 760
+postkey Esc
+atframe 820
+postkey R
+atframe 900
+move 620 44
+atframe 920
+click 620 44
+atframe 1000
+info
+capture sm-d
+atframe 1020
+postkey Esc
+atframe 1080
+postkey R
+atframe 1160
+postkey I
+atframe 1240
+info
+atframe 1260
+postkey Esc
+atframe 1320
+postkey R
+atframe 1400
+postkey Q
+atframe 1480
+info
+atframe 1500
+postkey Esc
+atframe 1560
+postkey R
+atframe 1640
+move 1077 44
+atframe 1660
+click 1077 44
+atframe 1740
+info
+capture sm-e
+party
+atframe 2000
+info

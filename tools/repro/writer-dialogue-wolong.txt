@@ -1,0 +1,98 @@
+# testsaves/playthrough/pt-21-wolong-rosalind-rejoined.sav (Wolong, the dock at night; Joseph, Rosalind, Flece)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. A conversation started by the player's click on an NPC and paged
+# by the player's clicks (screen 13: game/new_dialogue.cpp, the dialogue box and table units). The player's path:
+# no talkto, no dlg paging (`dlg` is read-only here: it prints the mode, it presses nothing). The game has no key
+# that advances a conversation; the mouse press on "more" (text mode) or on a topic line (topic mode) does
+# (dialogue_frame), and Esc or the X close it.
+#  1. A hover, then a left click on the woman in green beside the lantern, left of the dock, with the talk mark over
+#     her head (the save's load capture lc-pt-21, 2026-11-04: at capture (320, 350)). The click walks the party up
+#     and opens her conversation (player_talk_to through world_mouse_frame), Inferred.
+#  2. Twelve clicks, 180 frames apart, at the topic box's origin, where "more" is drawn in text mode and where the
+#     first topic line is in topic mode (dialogue_topic_pos 42, 211 from the panel at 18, 6: game (70, 225) ->
+#     capture (240, 214); conversation-merden clicked topics at (245, 214), which ran). Each click either pages the
+#     text (dialogue_box::scroll_next_page; or end_cleanup after the last page) or picks the first topic.
+#  3. `dlg` after each click reports the mode; the conversation is expected to end before the last click. Clicks
+#     after its end land on the dock (the party walks a few steps; repeatable, but a different end state).
+# The capture positions are from a capture taken before the save was re-placed on 2026-11-06 (testsaves README):
+# the first capture here (dw-load) is for checking the NPC's place; a miss is fixed in v2. 2,800 frames = 47 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2800
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2800
+atframe 100
+info
+party
+capture dw-load
+atframe 120
+move 322 335
+atframe 180
+capture dw-hover
+atframe 200
+click 322 335
+atframe 500
+info
+dlg
+capture dw-a
+atframe 520
+move 240 214
+atframe 540
+click 240 214
+atframe 700
+dlg
+capture dw-b
+atframe 720
+click 240 214
+atframe 880
+dlg
+capture dw-c
+atframe 900
+click 240 214
+atframe 1060
+dlg
+capture dw-d
+atframe 1080
+click 240 214
+atframe 1240
+dlg
+capture dw-e
+atframe 1260
+click 240 214
+atframe 1420
+dlg
+capture dw-f
+atframe 1440
+click 240 214
+atframe 1600
+dlg
+capture dw-g
+atframe 1620
+click 240 214
+atframe 1780
+dlg
+atframe 1800
+click 240 214
+atframe 1960
+dlg
+capture dw-h
+atframe 1980
+click 240 214
+atframe 2140
+dlg
+atframe 2160
+click 240 214
+atframe 2320
+dlg
+atframe 2340
+click 240 214
+atframe 2500
+dlg
+atframe 2520
+click 240 214
+atframe 2680
+info
+dlg
+capture dw-i
+party
+atframe 2800
+info

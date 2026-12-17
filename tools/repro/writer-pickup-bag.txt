@@ -1,0 +1,78 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; no fight)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The pickup screen (screen 4, game/new_pickup.cpp; vsdk/window is
+# not used by it: Inferred, new_pickup.cpp draws its own screen_button table). MIXED path: the container is the
+# agent's `bag` (a harness command: a loot bag built as monster_drop_loot builds one, beside Joseph); everything
+# after it is the player's: X (hud_interact_nearest: the nearest container within 3 units -> object_use_container ->
+# pickup_init, screen 4; gametarget-bag, round 3, opened it this way) and clicks on the screen.
+#  1. bag 3 (three rows of Health Tonic, Inferred from the bag command), X.
+#  2. A click on row 1 (pickup_list_handle_click: its check box off), the check button (button 1 -> pickup_take_selected:
+#     rows 0 and 2 go to the party inventory), Inferred; the screen closes or stays with row 1.
+#  3. X again if it closed (the bag with one row; ignored if the screen is still up), Enter (pickup_handle_click's
+#     Enter: pickup_take_selected). No Esc: on the HUD it would open the play menu.
+#  4. bag 2, X, the green close button (button 7 -> pickup_close: nothing taken).
+# Positions (capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2, the 1024
+# column): rows from pickup_list_origin (210, 293), 24 game pixels high, clicked at game x 400: row 0 (535, 286),
+# row 1 (535, 309); the check button (585, 484) -> (725, 471), the close button (584, 229) -> (724, 232), 18 game
+# pixels inside their corners. Inferred, not run. 1,800 frames = 30 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1800
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1800
+atframe 120
+info
+party
+items 6
+atframe 180
+bag 3
+atframe 200
+items 6
+atframe 240
+postkey X
+atframe 320
+info
+capture pk-a
+atframe 340
+move 535 309
+atframe 360
+click 535 309
+atframe 420
+capture pk-b
+atframe 440
+move 725 471
+atframe 460
+click 725 471
+atframe 540
+info
+capture pk-c
+items 6
+atframe 580
+postkey X
+atframe 660
+info
+capture pk-d
+atframe 680
+postkey Enter
+atframe 760
+info
+capture pk-e
+atframe 860
+info
+items 6
+atframe 900
+bag 2
+atframe 940
+postkey X
+atframe 1020
+info
+capture pk-f
+atframe 1040
+move 724 232
+atframe 1060
+click 724 232
+atframe 1140
+info
+capture pk-g
+items 6
+atframe 1800
+info

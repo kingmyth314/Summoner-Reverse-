@@ -1,0 +1,79 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The status (Character) screen (screen 2, game/new_status.cpp)
+# through the player's own keys and clicks only: the player's path (info / capture / party only read).
+#  1. F5 (Joseph), R (hud_key_status -> status_init, the model view, the skill list).
+#  2. The next-member arrow (button 11, 1024 at 470, 95: status_button_action 12 ->
+#     status_confirm_skills_switch_member(true) -> status_show_next_member; no points pending, so no box) twice
+#     (Flece, Rosalind), the previous-member arrow (button 9 at 33, 95) twice (back to Joseph).
+#  3. The skill list's down and up arrows (buttons 15 / 13 at 957, 337 / 957, 147: status_scroll_down / _up, act on
+#     press; they scroll only with more than a page of rows, Unknown for Joseph at level 9).
+#  4. A hover on skill row 0 for 60 frames (status_show_skill_tooltip once the interface is ready).
+#  5. R closes (status_confirm_skills(0): nothing changed, so no question). Then R again and the close X (button 19
+#     at 959, 31: status_confirm_close).
+# Positions (capture pixels of the 2560x1440 test window, cx = (gx * 1.875 + 320) / 2, cy = gy * 1.875 / 2 from the
+# 1024 column): the member arrows at (620, 100) / (213, 100) (their bitmaps in the Dec 13 capture `hud`, which is this
+# screen), the close X at (1077, 44) (as the inventory's), the scroll arrows 15 game pixels inside their corners:
+# (1043, 152) / (1043, 330), skill row 0 at (800, 144). Inferred, not run.
+# The status screen pauses the game. 1,500 frames = 25 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1500
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 120
+info
+party
+postkey F5
+atframe 180
+postkey R
+atframe 260
+info
+capture st-a
+atframe 280
+move 620 100
+atframe 300
+click 620 100
+atframe 360
+capture st-b
+atframe 380
+click 620 100
+atframe 440
+info
+capture st-c
+atframe 460
+move 213 100
+atframe 480
+click 213 100
+atframe 540
+click 213 100
+atframe 600
+capture st-d
+atframe 620
+move 1043 330
+atframe 640
+click 1043 330
+atframe 700
+click 1043 152
+atframe 760
+move 800 144
+atframe 840
+capture st-e
+atframe 860
+postkey R
+atframe 940
+info
+atframe 980
+postkey R
+atframe 1060
+info
+capture st-f
+atframe 1080
+move 1077 44
+atframe 1100
+click 1077 44
+atframe 1180
+info
+capture st-g
+party
+atframe 1500
+info

@@ -1,0 +1,168 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace, LPalaceInt02; all four; 36 inventory rows)
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The inventory porter's wish list (R8\writer\requests.md), apart
+# from writer-inv-basic so that a fault here does not sink the screen's acceptance. The player's keys and clicks only
+# (info / capture / party / items only read); one `postmsg` (the mouse wheel as a window message, below).
+#  1. I. The scroll arrows (36 rows, 17 a page): down twice, up once (inventory_scroll_down / _up, act on press with
+#     repeat); the thumb dragged down (inventory_drag_scrollbar); the mouse wheel down and up through WM_MOUSEWHEEL
+#     posted to the window (inventory_page_down / _up; whether the host turns the message into mouse_get_delta's dz
+#     is Unknown); back at the top.
+#  2. Row 16 (Health Tonic x4; rows are the save's order, tools/savinfo.mjs): right click -> the action popup
+#     (inventory_update_item_buttons, inventory_can_identify; ui_choice_popup_show at the mouse): Info ->
+#     inventory_popup_result 0 -> the item popup, closed with Esc.
+#  3. Right click again -> Esc (the choice popup cancelled).
+#  4. Right click -> Destroy (expected the third entry: Info, Use, Destroy, Cancel) -> "Destroy item?" -> No; again ->
+#     Yes (inventory_confirm_destroy_cb -> inventory_destroy_selected_item: 4 -> 3).
+#  5. Row 15 (Recovery Tonic x3): right click -> Use (the second entry) -> inventory_use_selected_item ->
+#     inventory_use_list_item_begin / character_use_inventory_item on the shown member.
+#  6. A double click on the weapon hot spot (no drag starts on the weapon) -> the equipped item's popup, closed with
+#     its green close button.
+#  7. The necklace dragged off its hot spot onto the list (inventory_drag_from_equip -> inventory_unequip_item,
+#     inventory_draw_equipped_hover while outside): the member ends without it (game state only).
+#  8. The top-left arrow (button 5 -> inventory_goto_other_screen: the journal in single player), Esc; I, the
+#     top-right arrow (button 7 -> inventory_goto_status), Esc; I, Q (journal), Esc; I, R (status), Esc.
+# Positions (capture pixels of the 2560x1440 test window; mapping and rows as writer-inv-basic): down / up arrows
+# (1089, 484) / (1089, 152) (the 1024 column 975, 500 / 975, 146, 16 game pixels in; the arrows in capture inv1 at
+# 1087, 488 / 1087, 152); the thumb from (1087, 194) to (1087, 330); row 16 at (760, 499), row 15 at (760, 477); a
+# choice popup's entry i at (mouse x + 14, mouse y + 14 + 22.5 i) (ui_choice_popup_show / _hit_test: margins 5, 3,
+# rows one font height, 24 game pixels); the message box's Yes (554, 438), No (726, 438); the weapon hot spot
+# (588, 234), the necklace (486, 165), the popup's close (999, 157); the top arrows (213, 44) / (620, 44).
+# Inferred, not run. 3,000 frames = 50 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=3000
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3000
+atframe 120
+info
+party
+postkey I
+atframe 200
+info
+capture im-a
+atframe 220
+click 1089 484
+atframe 280
+click 1089 484
+atframe 340
+click 1089 152
+atframe 400
+capture im-b
+atframe 420
+drag 1087 194 1087 330
+atframe 500
+capture im-c
+atframe 520
+move 760 300
+atframe 540
+postmsg 20a ff880000 0
+atframe 580
+postmsg 20a 780000 0
+atframe 620
+postmsg 20a 780000 0
+atframe 660
+click 1089 152
+atframe 700
+click 1089 152
+atframe 760
+capture im-d
+atframe 780
+click right 760 499
+atframe 840
+capture im-pop1
+atframe 860
+click 774 513
+atframe 940
+info
+capture im-info
+atframe 960
+postkey Esc
+atframe 1020
+click right 760 499
+atframe 1080
+postkey Esc
+atframe 1140
+capture im-e
+atframe 1160
+click right 760 499
+atframe 1220
+click 774 558
+atframe 1300
+info
+capture im-destroy
+atframe 1320
+move 726 438
+atframe 1340
+click 726 438
+atframe 1400
+click right 760 499
+atframe 1460
+click 774 558
+atframe 1540
+move 554 438
+atframe 1560
+click 554 438
+atframe 1640
+info
+capture im-f
+atframe 1660
+click right 760 477
+atframe 1720
+capture im-pop2
+atframe 1740
+click 774 513
+atframe 1820
+info
+capture im-use
+atframe 1860
+move 588 234
+atframe 1880
+click 588 234 3
+click 588 234 3
+atframe 1960
+capture im-eqinfo
+atframe 1980
+move 999 157
+atframe 2000
+click 999 157
+atframe 2060
+drag 486 165 760 300
+atframe 2140
+capture im-g
+atframe 2160
+move 213 44
+atframe 2180
+click 213 44
+atframe 2260
+info
+capture im-h
+atframe 2280
+postkey Esc
+atframe 2340
+postkey I
+atframe 2420
+click 620 44
+atframe 2500
+info
+atframe 2520
+postkey Esc
+atframe 2580
+postkey I
+atframe 2640
+postkey Q
+atframe 2700
+info
+atframe 2720
+postkey Esc
+atframe 2780
+postkey I
+atframe 2840
+postkey R
+atframe 2900
+info
+atframe 2920
+postkey Esc
+atframe 2980
+info
+party
+atframe 3000
+info
