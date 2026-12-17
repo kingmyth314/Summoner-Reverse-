@@ -1,0 +1,94 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace, LPalaceInt02; all four; 36 inventory rows)
+# Round-8 inventory porter, 2026-12-17, WRITTEN WITHOUT A RUN (the porter may not run the game). The rest of
+# writer-inv-more (R8\writer): its Use step (frame 1740) closes the screen when the tonic is used, so its steps 6-8
+# ran outside the inventory. The player's keys and clicks only (info / capture read); two `postmsg` wheel messages.
+#  1. I; the jewelry and the magic category icons (inventory_goto_category3 if the jewelry icon is enabled in this save,
+#     inventory_goto_category2).
+#  2. A double click on the weapon hot spot -> the equipped weapon's item popup (inventory_show_item_info,
+#     item_info_popup_open_item); the wheel down and up (item_info_popup_page_down / _up, if the text is longer than a
+#     page: 13 lines at 1024; and if the host turns WM_MOUSEWHEEL into mouse_get_delta's dz: Unknown); the popup's down
+#     and up arrows (item_info_popup_scroll_down / _up, active only with a long text); closed with its green button.
+#  3. The necklace dragged off its hot spot onto the list (inventory_drag_from_equip -> inventory_unequip_item,
+#     inventory_draw_equipped_hover while outside).
+#  4. The top-left arrow (button 5 -> inventory_goto_other_screen: the journal in single player), Esc; I, the
+#     top-right arrow (button 7 -> inventory_goto_status: the status screen), Esc; I, Esc.
+# Positions (capture pixels of the 2560x1440 test window, the mapping of writer-inv-basic / -more): category icons at
+# y 557 (jewelry x 941, magic x 881), the weapon hot spot (588, 234), the necklace (486, 165), the list (760, 300), the
+# popup's close (999, 157), its arrows from its button table's 1024 column (608, 334) / (608, 590) + 8 game pixels ->
+# (737, 320) / (737, 560), the top arrows (213, 44) / (620, 44). Inferred, not run. 1,500 frames = 25 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1500
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 120
+info
+party
+postkey I
+atframe 200
+info
+capture iv-a
+atframe 220
+move 941 557
+atframe 240
+click 941 557
+atframe 300
+click 881 557
+atframe 340
+move 588 234
+atframe 360
+click 588 234 3
+click 588 234 3
+atframe 440
+info
+capture iv-pop
+atframe 460
+move 760 400
+atframe 480
+postmsg 20a ff880000 0
+atframe 520
+postmsg 20a 780000 0
+atframe 560
+click 737 560
+atframe 620
+click 737 320
+atframe 680
+capture iv-pop2
+atframe 700
+move 999 157
+atframe 720
+click 999 157
+atframe 780
+drag 486 165 760 300
+atframe 860
+info
+capture iv-b
+atframe 880
+move 213 44
+atframe 900
+click 213 44
+atframe 980
+info
+capture iv-c
+atframe 1000
+postkey Esc
+atframe 1060
+postkey I
+atframe 1140
+move 620 44
+atframe 1160
+click 620 44
+atframe 1240
+info
+capture iv-d
+atframe 1260
+postkey Esc
+atframe 1320
+postkey I
+atframe 1400
+postkey Esc
+atframe 1460
+info
+party
+atframe 1500
+info
