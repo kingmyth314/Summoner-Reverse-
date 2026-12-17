@@ -20,6 +20,10 @@
 // defined here (unknown, maybe padding): 0x2cbf62b-0x2cbf62f, 0x2cbf6a4, 0x2cbf704, 0x2cbf714,
 // 0x2cbfc1c, 0x2cbfc6c, 0x2cbfcda-0x2cbfcdf.
 
+#ifdef RUST_UI_WIDGETS
+// The Rust port, round 7: the reference classes of the rename windows below (first: the final-class device).
+#include "engine/rust/ui_widgets_rust.h"
+#endif
 #include <string.h>
 #include <stdlib.h>
 #include "vsdk/ui/window.h"
@@ -60,6 +64,12 @@ ui_colors2_x3 ui_listbox_entry_colors;          // 0x2cbfc50
 // 0x52f6f0 / 0x52f700  init_ui_global_2cbfc30 (ui_colors8). Compiler-generated.
 ui_colors8 ui_listbox_colors;                   // 0x2cbfc30
 
+// The Rust port, round 7: the file statics the Rust reads are extern under RUST_UI_WIDGETS.
+#ifdef RUST_UI_WIDGETS
+#define UW_STATIC
+#else
+#define UW_STATIC static
+#endif
 // ---- .bss (0x2cbf628-0x2cbfcd9), address order --------------------------------------------------------
 bool ui_left_pressed;                           // 0x2cbf628
 bool ui_right_released;                         // 0x2cbf629
@@ -73,30 +83,42 @@ int ui_mouse_wheel;                             // 0x2cbfca0
 bool ui_left_released;                          // 0x2cbfca4
 int ui_mouse_x;                                 // 0x2cbfca8
 int ui_mouse_y;                                 // 0x2cbfcac
-static int ui_last_mouse_x;                     // 0x2cbfcb0 the position before this frame's (name ours)
-static int ui_last_mouse_y;                     // 0x2cbfcb4 (name ours)
+UW_STATIC int ui_last_mouse_x;                     // 0x2cbfcb0 the position before this frame's (name ours)
+UW_STATIC int ui_last_mouse_y;                     // 0x2cbfcb4 (name ours)
 ui_button *ui_drag_gadget;                      // 0x2cbfcb8
 ui_gadget *ui_drop_target;                      // 0x2cbfcbc
 bool ui_drag_dropped;                           // 0x2cbfcc0
 ui_gadget *ui_current_gadget;                   // 0x2cbfcc4
 int ui_group_depth;                             // 0x2cbfcc8
 ui_element *ui_tooltip_gadget;                  // 0x2cbfccc
-static int ui_inited;                           // 0x2cbfcd0 ui_init's guard (name ours)
+UW_STATIC int ui_inited;                           // 0x2cbfcd0 ui_init's guard (name ours)
 ui_gadget *ui_last_gadget;                      // 0x2cbfcd4
 // 0x2cbfcd8 / 0x2cbfcd9: a press may count as a double click (cleared after a double click so the third
 // click starts over). Names ours.
-static bool ui_left_double_click_ok;            // 0x2cbfcd8
-static bool ui_right_double_click_ok;           // 0x2cbfcd9
+UW_STATIC bool ui_left_double_click_ok;            // 0x2cbfcd8
+UW_STATIC bool ui_right_double_click_ok;           // 0x2cbfcd9
 
+#ifdef RUST_UI_WIDGETS
+#define atexit_nop_52f710 cpp_atexit_nop_52f710
+#endif
 // 0x52f710  Confidence: exact. The empty function ui_init registers with atexit.
 void atexit_nop_52f710()
 {
+#ifdef RUST_UI_WIDGETS
+#undef atexit_nop_52f710
+#endif
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_play_sound cpp_ui_play_sound
+#endif
 // 0x52f720  Confidence: exact (the local for the handle). Missing sounds above index 1 fall back to
 // sound 1.
 void ui_play_sound(int index)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_play_sound
+#endif
     int handle = ui_sounds[index];
     if (handle < 0) {
         if (index <= 1)
@@ -108,10 +130,16 @@ void ui_play_sound(int index)
     snd_play(handle, 1.0f, 0.0f, 0, 0);
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_init cpp_ui_init
+#endif
 // 0x52f760  Confidence: exact (the set calls in the binary's order, which is not index order within a
 // set). Once: the empty window list, no sounds, the default colours of every gadget type.
 void ui_init()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_init
+#endif
     if (ui_inited)
         return;
 
@@ -214,12 +242,18 @@ void ui_init()
     ui_inited = 1;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_draw cpp_ui_draw
+#endif
 // 0x52ff30  Confidence: exact (the mask getters are out-of-line calls, D8403; the tooltip selection written with t = NULL for the "none" cases; the
 // code jumps past the final test there). Windows from the first to the last, the caller's overlay, the
 // hovered element's tooltip (containers and windows pick the one whose value matches the mask pixel under
 // the mouse; statics and input boxes show none), then the dragged button under the mouse.
 void ui_draw(void (*callback)())
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_draw
+#endif
     ui_window *win;
     char text[256];
 
@@ -311,6 +345,9 @@ void ui_draw(void (*callback)())
     }
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_process cpp_ui_process
+#endif
 // 0x530330  Confidence: exact (VC6 byte match, m-1020b w15; D13902: the three flags cleared by one chained
 // assignment, `win = prev` before the click-flag check, the restore stores in the binary's order, the drop
 // count added in place). The input pass:
@@ -329,6 +366,9 @@ void ui_draw(void (*callback)())
 //    button, then 0x10).
 int ui_process(int key, bool clear_clicks)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_process
+#endif
     bool any_click;
     bool left_pressed, left_released, right_pressed, right_released;
     bool left_double, right_double;
@@ -497,15 +537,27 @@ void ui_destroy_all_windows()
         ui_window_sentinel.next->dtor();
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_push_group cpp_ui_push_group
+#endif
 // 0x530910  Confidence: exact.
 void ui_push_group()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_push_group
+#endif
     ui_group_depth++;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_pop_group cpp_ui_pop_group
+#endif
 // 0x530920  Confidence: exact.
 void ui_pop_group()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_pop_group
+#endif
     ui_group_depth--;
 }
 
@@ -545,14 +597,30 @@ ui_window *ui_get_top_modal_window()
 // 0x530b30  ui_colors2::ui_colors2 (ui_colors2__ctor).
 // 0x530b50  ui_colors8::ui_colors8 (ui_colors8__ctor).
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define get_mask_buffer cpp_get_mask_buffer
+#endif
 // 0x530b70  Confidence: exact. Not inline: ui_draw calls it (D8403).
 ubyte *ui_container::get_mask_buffer()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef get_mask_buffer
+#endif
     return mask_data;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_window ui_window_uw_cpp
+#define get_mask_data cpp_get_mask_data
+#endif
 // 0x530b80  Confidence: exact. Not inline: ui_draw calls it (D8403).
 ubyte *ui_window::get_mask_data()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_window
+#undef get_mask_data
+#endif
     return mask_data;
 }

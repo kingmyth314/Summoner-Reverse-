@@ -9,6 +9,10 @@
 // 0x5ad9e0-0x5ada4f. Float constants: 1.0f 0x57e990, 2.0f 0x580200, 6.0f 0x581a38, 7.0f 0x581bf8,
 // 10.0f 0x57eb7c, 11.0f 0x581f64, 12.0f 0x581a2c (all float).
 
+#ifdef RUST_UI_WIDGETS
+// The Rust port, round 7: the reference classes of the rename windows below (first: the final-class device).
+#include "engine/rust/ui_widgets_rust.h"
+#endif
 #include "vsdk/gr/gr.h"
 #include "vsdk/os/debug.h"
 #include "vsdk/bmpman/bmpman.h"
@@ -19,9 +23,17 @@
 // Original __FILE__ of this unit (pushed by load_mask_bitmap, 0x5ad9f8).
 #define UI_CONTAINER_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\ui\\ui_container.cpp"
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define process cpp_process
+#endif
 // 0x5534f0  vtable slot 5. Confidence: exact. The children's result is ignored (EAX = key at the end).
 int ui_container::process(int key)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef process
+#endif
     if (is_hidden() || is_disabled())
         return key;
 
@@ -29,9 +41,17 @@ int ui_container::process(int key)
     return key;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define dtor cpp_dtor
+#endif
 // 0x553530  vtable slot 0. Confidence: exact. mask_data is left as it is.
 void ui_container::dtor()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef dtor
+#endif
     if (mask_bm >= 0) {
         bm_unlock(mask_bm);
         mask_bm = -1;
@@ -49,6 +69,10 @@ ui_container::ui_container()
     mask_bm = -1;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define create cpp_create
+#endif
 // 0x553590  Confidence: exact. The eighth argument (1 from ui_parse_container, 0 from
 // script_editor_create_ui) is never read: ui_gadget::init gets the member `owned` (byte +0x248) instead,
 // presumably a name clash in the original (see NOTES.md). flags is stored at +0x374, the font at +0x380
@@ -56,6 +80,10 @@ ui_container::ui_container()
 void ui_container::create(ui_element *window, int x, int y, int w, int h, int id, int flags,
                           bool allocated)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef create
+#endif
     init(window, 1, x, y, w, h, id, owned);
     label[0] = '\0';
     this->flags = flags;
@@ -63,10 +91,18 @@ void ui_container::create(ui_element *window, int x, int y, int w, int h, int id
     colors = ui_container_colors;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define set_tooltip cpp_set_tooltip
+#endif
 // 0x5535f0  Confidence: exact (store order: delay, x, y, font). Appends a node to the tooltip list;
 // unlike ui_button__set_tooltip it does not remove an existing one first.
 void ui_container::set_tooltip(const char *text, int font, int x, int y, int delay)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef set_tooltip
+#endif
     ui_tooltip *t = new ui_tooltip;
 
     t->owner = this;
@@ -83,15 +119,31 @@ void ui_container::set_tooltip(const char *text, int font, int x, int y, int del
     tooltips.prev = t;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define set_label cpp_set_label
+#endif
 // 0x553680  Confidence: exact.
 void ui_container::set_label(const char *label)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef set_label
+#endif
     strcpy(this->label, label);
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define load_mask_bitmap cpp_load_mask_bitmap
+#endif
 // 0x5536b0  Confidence: exact. Error line 266 (0x10a).
 void ui_container::load_mask_bitmap(const char *name)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef load_mask_bitmap
+#endif
     char error[256];
     int bm = bm_load(name, -1, -1);
 
@@ -103,10 +155,18 @@ void ui_container::load_mask_bitmap(const char *name)
     set_mask_bitmap(bm, name);
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define set_mask_bitmap cpp_set_mask_bitmap
+#endif
 // 0x553710  Confidence: exact (mask_bm is stored between the pushes for bm_get_dimensions, which
 // gets the argument; the width and height are not used). The message is formatted and never shown.
 void ui_container::set_mask_bitmap(int bm, const char *name)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef set_mask_bitmap
+#endif
     int w, h;
     char error[256];
 
@@ -124,10 +184,18 @@ void ui_container::set_mask_bitmap(int bm, const char *name)
     }
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define get_mask_pixel cpp_get_mask_pixel
+#endif
 // 0x5537a0  vtable slot 6. Confidence: exact. Mask byte under the screen point, -1 outside the gadget
 // or without a mask.
 int ui_container::get_mask_pixel(int x, int y)
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef get_mask_pixel
+#endif
     if (mask_data != 0) {
         x -= get_screen_x(0);
         y -= get_screen_y(0);
@@ -144,11 +212,19 @@ int ui_container::get_mask_pixel(int x, int y)
     return -1;
 }
 
+#ifdef RUST_UI_WIDGETS
+#define ui_container ui_container_uw_cpp
+#define draw cpp_draw
+#endif
 // 0x553800  vtable slot 7. Confidence: likely (float expression shapes; the two one-point lines are in
 // the binary as written). With a label: an etched frame (colour 0 one pixel in, colour 1 on the edge)
 // that leaves a gap for the label 10 pixels from the left; without one, flag 1 draws a double bevel.
 void ui_container::draw()
 {
+#ifdef RUST_UI_WIDGETS
+#undef ui_container
+#undef draw
+#endif
     gr::reset_clip();
 
     if (strlen(label) != 0) {
