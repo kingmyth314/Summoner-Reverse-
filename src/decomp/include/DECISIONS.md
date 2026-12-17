@@ -15898,3 +15898,20 @@ products are stored. The 64-bit build rounded the x products to float first. Bot
 fix computes the x sums in double from the unrounded product. VC6 code unchanged (strict sweep of the unit 0 lost). It
 changes the plain 64-bit game only in the last bit of a guard spline's x coordinates (Inferred); no scenario of round 6
 calls the function (src/rust/notes/ls_common.md).
+
+**D27234 (2026-12-16, vsdk/unnamed_gadget_0x52bfe0.cpp; the clang builds, `MODERN_BUILD`). Round 7, ui_gadget porter,
+first numbered D-R7-UG1.** `ui_gadget::clear_focus` (0x52c630) tests `ui_current_gadget == this && this`. clang
+-O2 assumes `this` is never NULL and dropped the test, also in the earlier `MODERN_BUILD` form (Observed in the x64
+disassembly, 2026-12-16); `ui_window::process` calls `ui_current_gadget->clear_focus()` with no focused gadget, so a
+click on empty window space crashed the 64-bit build (found by the round-7 scenario writer, `writer-ui-state8-widgets`
+v1). Under `MODERN_BUILD` the pointer passes an empty `asm` statement, so the compiler cannot prove it is `this` and
+keeps the test. VC6 code unchanged (strict sweep of the unit 0 lost). Built and run only in the x64 build on
+2026-12-16; the 32-bit clang build also defines `MODERN_BUILD`.
+
+**D27235 (2026-12-16, game/unnamed_ai_move_0x4b1410.cpp; the clang builds, `MODERN_BUILD`). Round 7 merge, found by
+the scenario writer.** `ai_state::follow_path` (0x4b3010) indexes `ai_turn_speed_factors` with
+`(int)(cos * 5 + 5.5)`. When the direction to the next path node is NaN, both builds convert it to 0x80000000. The
+original's 32-bit address arithmetic wraps `index * 4` to offset 0, so it reads entry 0; the 64-bit build read 8 GB
+below the table and crashed, in the C++ and in ai_move's Rust (`writer-ls-lpalaceint-sneak` of round 6 crashed every
+build there, frame about 7,920). Under `MODERN_BUILD` that one index reads entry 0, and ai_move's Rust does the same.
+Other out-of-range indexes are left as they were (they read next to the table on both builds). VC6 code unchanged.

@@ -521,7 +521,7 @@ void ui_gadget::clear_focus()
 #endif
 #ifdef MODERN_BUILD
     // The same test without `this` as a bool (a modern compiler may assume this != NULL and drop it).
-    // D-R7-UG1 (round 7, ui_gadget, to renumber at merge): clang -O2 dropped the NULL test of the earlier form
+    // D27234 (round 7, ui_gadget, first numbered D-R7-UG1): clang -O2 dropped the NULL test of the earlier form
     // `ui_current_gadget == this && ui_current_gadget != NULL` too (equal to `this`, so assumed non-NULL; Observed in
     // the x64 disassembly, 2026-12-16), and ui_window::process's `ui_current_gadget->clear_focus()` with no focus then
     // called send_event through NULL: a click on empty window space crashed the 64-bit build. The pointer now passes

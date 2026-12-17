@@ -1,5 +1,9 @@
 // Compare two state traces of repeatable runs ([Debug] StateTrace, docs/future/repeatable-runs.md, 2026-12-12).
-// usage: node tools/trace-diff.mjs A B [--max N] [--common]
+// usage: node tools/trace-diff.mjs A B [--max N] [--common] [--epoch N | --first-epoch]
+// Epochs (2026-12-16, round 7): a trace has one epoch per agent loadsave (its E line). Until 2026-12-16 only the first
+// epoch was compared, so a scenario that loads a save again was compared only up to that load. Now each epoch is
+// compared on its own (frames restart at each epoch), and traces with different epoch counts are different; --epoch N
+// compares only epoch N, --first-epoch is the old behaviour.
 // Reports "identical" over the frames both traces have, or the first frame where they differ: which parts of the frame
 // line differ (rand state, clocks, game state, camera, party, living characters, other objects), the first frame where
 // the game state itself differs (the rand column alone can differ first, e.g. another FixedSeed), and from the nearest
@@ -14,7 +18,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
-const files = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1] === "--max"));
+const files = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && (args[i - 1] === "--max" || args[i - 1] === "--epoch")));
+const epochSel = args.includes("--epoch") ? Number(args[args.indexOf("--epoch") + 1]) : args.includes("--first-epoch") ? 1 : 0;
 const maxShown = Number(args.includes("--max") ? args[args.indexOf("--max") + 1] : 40);
 if (files.length !== 2) {
   console.error("usage: node tools/trace-diff.mjs A B [--max N] [--common]");
@@ -55,7 +60,8 @@ function load(path) {
   const frames = new Map(), dumps = new Map(), rands = new Map(), events = new Map(), names = new Map();
   let epochs = 0;
   for (const line of readFileSync(path, "latin1").split(/\r?\n/)) {
-    if (line.startsWith("E ")) { epochs++; if (epochs > 1) break; continue; }   // the first epoch only
+    if (line.startsWith("E ")) { epochs++; if (epochs > (epochSel || 1)) break; continue; }   // epoch epochSel (default 1)
+    if (epochs > 0 && epochs < (epochSel || 1)) continue;
     if (line.startsWith("F ")) {
       const w = line.split(" "), f = { line, frame: Number(w[1]) };
       for (let i = 2; i < w.length;) {
@@ -167,6 +173,27 @@ function saveVarDiff(level, field, va, vb) {
 const nameEvent = (ev) => ev.replace(/^(flag|int|float):(\d+)\.(\d+):/, (m, k, l, i) => `${k}:${l}.${i}(${varName(Number(l), k[0] === "f" && k !== "float" ? "f" : k === "int" ? "i" : "d", Number(i)).trim() || "?"}):`);
 const showEvents = (t, f) => (t.events.has(f) ? t.events.get(f).map(nameEvent).join(" ") : "none");
 
+// Without --epoch / --first-epoch: count the epochs; with more than one in either trace, compare each epoch by running
+// this script with --epoch i, and report per epoch.
+if (!epochSel && files.length === 2) {
+  const count = (f) => readFileSync(f, "latin1").split(/\r?\n/).filter((l) => l.startsWith("E ")).length;
+  const ea = count(files[0]), eb = count(files[1]);
+  if (ea > 1 || eb > 1) {
+    const { spawnSync } = await import("node:child_process");
+    const rest = args.filter((a, i) => !files.includes(a));
+    let bad = ea !== eb, firstLine = null;
+    for (let i = 1; i <= Math.min(ea, eb); i++) {
+      const r = spawnSync(process.execPath, [process.argv[1], files[0], files[1], ...rest, "--epoch", String(i)], { encoding: "utf8" });
+      const out = (r.stdout || "") + (r.stderr || "");
+      if (r.status !== 0) { bad = true; if (!firstLine) { firstLine = `epoch ${i}: ${out.split(/\r?\n/)[0]}`; console.log(firstLine); console.log(out.split(/\r?\n/).slice(1).join("\n")); } }
+      else if (!firstLine) console.log(`epoch ${i}: ${out.split(/\r?\n/)[0]}`);
+    }
+    if (ea !== eb) console.log(`different: epoch counts differ (A has ${ea}, B ${eb})`);
+    else if (!bad) console.log(`identical: all ${ea} epochs`);
+    else console.log(`different: see the first differing epoch above`);
+    process.exit(bad ? 1 : 0);
+  }
+}
 const A = load(files[0]), B = load(files[1]);
 NAMES = A.names.size ? A.names : B.names;
 // One trace with StateTraceScripts and one without: compare what both have (the frame lines without w / q / e, no

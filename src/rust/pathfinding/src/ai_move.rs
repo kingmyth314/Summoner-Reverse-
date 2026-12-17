@@ -1345,7 +1345,10 @@ mod game {
             if !(0..=10).contains(&idx) {
                 count(E_TURN_FACTOR_INDEX);
             }
-            // The C++ reads the table at any index; so does this (the same address).
+            // The C++ reads the table at any index; so does this (the same address). D27235: i32::MIN (a NaN
+            // direction) reads entry 0, as the original's 32-bit address arithmetic does and the C++ does under
+            // MODERN_BUILD (round 7 merge).
+            let idx = if idx == i32::MIN { 0 } else { idx };
             factor = core::ptr::read_volatile((addr_of_mut!(ai_turn_speed_factors) as *const f32).offset(idx as isize));
         }
         factor *= sscale(o);

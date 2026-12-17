@@ -518,7 +518,7 @@ static uint64_t run(int f, World &w, Args &A, bool rust)
         if (A.k & 1)
             ui_current_gadget = g;
         if (A.k % 5 == 0) {
-            // ui_window::process's `ui_current_gadget->clear_focus()` with no focus: this is NULL (D-R7-UG1)
+            // ui_window::process's `ui_current_gadget->clear_focus()` with no focus: this is NULL (D27234, first numbered D-R7-UG1)
             ui_current_gadget = NULL;
             g = NULL;
         }

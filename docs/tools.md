@@ -734,8 +734,14 @@ the rest afterwards (for example `#ini ConsoleKeys Numpad1=ghost_combat`, so `po
 command); a comment starts with `#` at the start of a line or after white space, so a name such as `Iron Golem#1`
 keeps its `#` (before, everything after any `#` was dropped).
 
-`trace-diff.mjs A B [--max N]` compares the first epoch of two traces over the frames both have: `identical: N
-frames`, or the first divergent frame and the parts of its line that differ (rand, clocks, game state, camera, party,
+`trace-diff.mjs A B [--max N] [--epoch N | --first-epoch]` compares two traces epoch by epoch (an epoch starts at each
+agent `loadsave`, the trace's `E` line). **Correction (2026-12-16, round 7, found by the game agent):** until then it
+compared only the first epoch, so a scenario that loads a save again (on that date `ikaemos-hover`,
+`writer-files-save-reload` and `writer-files-save-reload-console`) was compared only up to that load. Now each epoch is
+compared on its own (`epoch i: ...` lines, then `identical: all N epochs`), different epoch counts are a difference,
+`--epoch N` compares one epoch and `--first-epoch` is the old behaviour. Observed: a party value planted at frame 900 of
+epoch 2 is reported by the new default and missed by `--first-epoch`. Within an epoch it compares the frames both have:
+`identical: N frames`, or the first divergent frame and the parts of its line that differ (rand, clocks, game state, camera, party,
 living characters, other objects; since 2026-12-13 also AI, combat records, status effects and spells, inventory, story
 flags, level script world), the first frame where the game state differs, the `R` lines of that frame if
 present, and from the dumps before and after it the characters and objects (by handle), their AI and combat records,

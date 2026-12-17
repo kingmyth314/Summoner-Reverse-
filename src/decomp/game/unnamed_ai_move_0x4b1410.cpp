@@ -1017,7 +1017,17 @@ moving:
         if (path && path->next) {
             vector3 nd = path->next->pos - owner->pos;
             nd.normalize();
+#ifdef MODERN_BUILD
+            // D27235 (64-bit build only): a NaN direction gives (int) 0x80000000 on both builds; the original's 32-bit
+            // address arithmetic wraps index * 4 to offset 0 and reads entry 0, the 64-bit build read 8 GB below the
+            // table and crashed (round 7, found by the scenario writer in writer-ls-lpalaceint-sneak).
+            {
+                int ti = (int)((nd.x * dir.x + nd.z * dir.z + nd.y * dir.y) * 5.0f + 5.5f);
+                factor = ai_turn_speed_factors[ti == (int)0x80000000 ? 0 : ti];
+            }
+#else
             factor = ai_turn_speed_factors[(int)((nd.x * dir.x + nd.z * dir.z + nd.y * dir.y) * 5.0f + 5.5f)];
+#endif
         }
         factor *= owner->speed_scale;
         if (factor < owner->forward_speed) {

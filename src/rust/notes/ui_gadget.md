@@ -76,7 +76,7 @@ draw_arrow's int-to-float line ends (`(float)(x + aw - d)`): exact for screen co
 The 64-bit build's own forms: `send_event` is `PLAIN_SOURCE` (a handled event returns true, D21001); `clear_focus`'s
 `this` test is the `MODERN_BUILD` form. No `FIXED_BUILD` / `EXPERIMENTAL_BUILD` branches in the units apart from the
 ui_shift wrappers.
-**C++ fix: D-R7-UG1** (round 7, ui_gadget, to renumber at merge; 64-bit only, under `MODERN_BUILD`; the shipped and
+**C++ fix: D27234** (first numbered D-R7-UG1; round 7, ui_gadget; 64-bit only, under `MODERN_BUILD`; the shipped and
 VC6 bytes are unchanged: strict sweep of the four units 83 match, 0 lost after it). `ui_gadget::clear_focus`'s
 `MODERN_BUILD` form `ui_current_gadget == this && ui_current_gadget != NULL` still lost its NULL test under clang -O2
 (Observed in the x64 disassembly, 2026-12-16 ~20:35: `cmpq %rcx, (ui_current_gadget); je` and then the store and the
