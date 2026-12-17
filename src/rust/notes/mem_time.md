@@ -25,8 +25,11 @@ layouts), the five units (rename windows and one data table each), `tools/rust-m
 | allocator measurement done | 19:55 |
 | end of the pre-port check (x64 disassembly read, scope confirmed) | 20:05 |
 | first build of the Rust (cargo test) | 20:12 |
-| first difftest run | 20:17 |
-| end | (below) |
+| first difftest run (the hangs below) | 20:17 |
+| the limiter's compiled compare found and matched | 20:58 |
+| difftest 0 differences, 55/55 mutants | 21:23 |
+| "check mode passed" written (150,000 cases, 0 differences; --rust / --rust-check built) | 21:28 |
+| end | 21:32 |
 
 ## The allocator question (measured first, 2026-12-16)
 
@@ -160,8 +163,8 @@ saved limits are not functions of the survey).
   its `read_tsc`, `restore_limits` its `set_limits` (through the public names the depth guard would route them to the
   C++, and `UpdateTicker` would never be compared). The C++ reference does the same: the windows rename the callees
   inside the reference bodies too (`#define timer_get cpp_timer_get` in FrameDone's window).
-- Lines: about 640 lines of Rust (with the cargo-test stand-ins and two tests), 690 of glue, 190 of header, 160 of
-  windows in the units, 420 of difftest.
+- Lines (`wc -l`): 909 of Rust (about 560 of port; the rest the cargo-test stand-ins and three tests), 960 of glue,
+  190 of header, 239 added to the five units (windows and data tables), 356 + 211 of difftest.
 
 ## Check mode
 
@@ -196,11 +199,58 @@ commands reach `key_mark`, which reads the clock). The recorders also record onl
 
 ## Check results
 
-(below)
+All Observed on 2026-12-16 in this worktree.
+- `cargo test --release` (src/rust/pathfinding): 171 passed (the module's three: the timers' wrap, FrameDone over a
+  scripted clock with the limiter, DebugError's cut text).
+- **The check mode, out of the game** (`tools/rust-mem_time-difftest.mjs`, final run 21:27): the five units and the
+  glue compiled with `RUST_MEM_TIME_CHECK` and the player build's flags, the Rust compiled alone; 5 runs x 30,000
+  random calls of every public name over random states, and 60 `DebugError` runs (one process each, ending in
+  exit(1) after the comparison): **0 differences**. Compared calls per function in that run: FrameDone 28,056,
+  timer_get 9,289 direct (19.8 million Rust calls with those inside FrameDone's limiter, each replayed against a
+  C++ call), every other function between 150 and 1,900; DebugError 60.
+- **Mutants** (`--mutate all`): **55 of 55 caught** by the check's own report (one or more per ported function;
+  FrameDone has 15: each branch, the float forms of the frame and the history sum, the limiter's two compares, the
+  clamps, the history reset and wrap, the fps forms, the carry, the divisor). Run at 21:23 on the generator before its
+  last two hang fixes and again on the final code at 21:50: 55 of 55 again.
+- What the difftest found:
+  1. the limiter's compiled compares (above, "Pre-port check"): the first Rust looped forever on a state where
+     `now - previous_done_time` overflows;
+  2. states where the **C++ itself** waits for minutes: a non-finite `reported_frametime` with a negative clock, or
+     an overflowing frame with a negative minimum, make the original's limiter wait up to 2^31 µs (about 36 minutes).
+     Not reachable in a real frame (Inferred: `reported_frametime` is always finite and the minimum positive); the
+     generator now keeps every limiter wait under 5 ms;
+  3. `DebugError` with a text over 0x418 bytes: the C++ overruns its buffer (one difftest case showed a different
+     box text); the generator keeps the text within the buffer, and the Rust's cut is pinned by a cargo test.
+- Builds (through the lock): `--config experimental --compiler clang --arch x64 --rust` and `--rust-check`:
+  `unresolved 0; multiply defined 0`, each with its `.addr`; plain x64 (experimental clang) and `--config fixed` (VC6):
+  `unresolved 0; multiply defined 0` (21:30-21:48).
+- Strict sweep of the five units (`VC6_STRICT=1 ... --only "vsdk/(timer|timestamp|frametime|debug|unnamed_debug_stubs_0x531c10)\.cpp"`,
+  after the windows, 19:57): 50 match, **0 lost**. (One full sweep ran outside the lock by mistake at 19:56: a
+  `--help` that the tool does not know; it only read.)
+- In the game: not run by this agent (the rule). Requested from the game agent (`R7\game\requests.md`).
 
 ## What the lead must run
 
-(below)
+1. The game agent's runs requested in `R7\game\requests.md` (mem_time section): plain against `--rust` on
+   walk-masad, undead-rider, writer-statscreen, khosani-lab or evil_joseph-fight, inventory-shop; `--rust-check` on
+   walk-masad (the 'rust mem_time:' total line: 0 differences).
+2. **A free run of the `--rust-check` exe without FixedFrameTime** (a couple of minutes in a level): the only run of
+   the measured FrameDone (limiter, clamps, history, fps, the FrameRateCap carry) and of timer_get's real clock in the
+   game. Every scenario runs under FixedFrameTime, so the state traces never execute these paths; until such a run,
+   they are class (b) only.
+3. At the merge: the full sweep (only the five units changed; no shipped byte changes) and check.mjs.
+
+## Coverage notes
+
+- Class (a) holds only for what FixedFrameTime runs: FrameDone's virtual branch, timer_get's virtual clock, the
+  timers and tickers, the pause counters, the limits after cutscenes, the start-up (timer_init, read_tsc,
+  frametime_initialize, debug_noop_cleanup at exit). The measured branch is class (b).
+- Class (c): DebugError's text past 0x418 bytes (undefined behaviour in the C++; the Rust cuts it and counts it);
+  wait arguments of 2^31 µs or more (sign against zero extension, above); a frequency of 0 and a random range of 0
+  (both sides fault / abort).
+- Scenario requests: `GameTimer::read` / `write` and `RealtimeTimer::reset` / `GetElapsedTime` to the writer
+  (`R7\writer\requests.md`); no scenario of this lane's own (the paths it needs are the writer's save and conversation
+  scenarios, and the measured frame needs a run without FixedFrameTime, which repro-run does not do).
 
 ## Traps
 
