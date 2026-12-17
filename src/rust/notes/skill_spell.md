@@ -23,6 +23,7 @@ units, `tools/rust-skill_spell-difftest.mjs` with `src/rust/pathfinding/src/skil
 | Header, glue (both modes), difftest written; first difftest run | 07:16 |
 | Difftest 780,000 cases, 0 differences (after two fixes in the test's world, one Rust change: below); port committed (771556cc) | 07:21 |
 | First link build of the Rust started (`--rust`, through the build lock) | 07:23 |
+| Acceptance (4 scenarios) and both planted faults back; notes final; exes removed from both folders | 08:42 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -153,7 +154,7 @@ difftest (every function has one); (c) none.
 | skills_get_panel_width | 0x429060 | compared | writer-skill-rollout |
 | skills_mouse_in_panel | 0x429070 | compared | writer-skill-rollout |
 | skill_is_usable | 0x4290a0 | compared | writer-skill-rollout (and the HUD every frame) |
-| skill_is_available | 0x4291d0 | compared | combat-skills, stealth-skills, writer-skill-rollout |
+| skill_is_available | 0x4291d0 | compared | combat-skills, stealth-skills (not called in the four screen scenarios: skill_is_usable refused every row there, Inferred: pt-08 is a town level) |
 | character_use_skill | 0x429410 | trace-only (AP, AI goals, doors, containers, sounds) | combat-skills, stealth-skills, gametarget-ground-point |
 | spells_load_bitmaps | 0x429850 | trace-only (bm_load) | every level load |
 | spells_init | 0x429b30 | compared | writer-spell-assign |
@@ -306,3 +307,8 @@ Both exes logged their "PLANTED ... FAULT" line.
   (combat-skills, stealth-skills, gametarget-ground-point, ai_think-cast-spell) run plain against `--rust`; 12
   functions are reached by no scenario yet (requested from the writer, `R8\writer\requests.md`, 07:27).
 - If the ui_core lane renames or moves the tooltip state, the check glue's `extern` declarations follow it.
+- (2026-12-17 08:40) In every screen scenario `skill_is_usable` refused every row before `skill_is_available` ran
+  (NOT CALLED in all four), Inferred because pt-08 (the Lenele dock) is a town level (`level_is_town`): the rows were
+  drawn greyed (state 3), so the hover / pressed draw branches, the popups and casting from a row have not run in Rust
+  in the game. Writer request corrected (a non-town save); the game-state scenarios requested from the game agent
+  (`R8\game\requests.md`, acceptance 3). Both are the top open items.
