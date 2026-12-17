@@ -1,0 +1,36 @@
+[package]
+name = "summoner"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The inversion spike (round 5, 2026-12-15): a cargo-built Summoner exe whose Rust entry calls the C++ game (src/rust/notes/spike.md)"
+
+# The exe. The C++ game comes in as a static library that tools/spike-build.mjs makes from link-build's objects
+# (build.rs links it); the ported modules come from the pathfinding crate, as an rlib (one copy of core).
+[[bin]]
+name = "summoner"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+pathfinding = { path = "../pathfinding" }
+# The entry's three Win32 calls, through the one crate allowed (windows-sys 0.61.2, already in the pathfinding
+# crate's Cargo.lock): also the test of how its raw-dylib imports link in a cargo-built exe (notes/spike.md).
+windows-sys = { version = "0.61", features = ["Win32_System_LibraryLoader", "Win32_System_Environment", "Win32_System_Threading"] }
+
+[features]
+# The entry with std linked (notes/spike.md): the exe gets std's panic handler and runtime, the pathfinding crate
+# leaves its own out.
+std = ["pathfinding/std_host"]
+
+# A dependency's [profile] is ignored: the same settings as the pathfinding crate's, so the ported modules are
+# compiled as for link-build's static library.
+[profile.release]
+panic = "abort"
+opt-level = 2
+debug = 1
+codegen-units = 1
+
+[profile.dev]
+panic = "abort"

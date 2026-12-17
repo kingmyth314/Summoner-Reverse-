@@ -6,7 +6,7 @@ publish = false
 description = "Summoner's pathfinding in Rust behind a C ABI: the geometry unit (the pilot) and the search unit (docs/future/rust-port.md)"
 
 [lib]
-crate-type = ["staticlib"]
+crate-type = ["staticlib", "rlib"]   # rlib: the spike exe (src/rust/game, notes/spike.md)
 doctest = false
 path = "src/lib.rs"
 
@@ -20,6 +20,9 @@ default = ["search"]
 # The second module (game/pathfinding.cpp). Off only for the pilot's differential test (tools/pfgeom-difftest.mjs),
 # which does not link the C++ globals and shims the search refers to.
 search = []
+# The spike exe with std (src/rust/game --features std, notes/spike.md): leaves out the panic handler and
+# rust_eh_personality, which std then provides. Never for link-build's static library.
+std_host = []
 # Experiments only (tools/pfgeom-difftest.mjs --features ...): the "obvious" port's arithmetic in the geometry unit,
 # to measure what the differential test catches. Never for the game.
 naive_f32 = []

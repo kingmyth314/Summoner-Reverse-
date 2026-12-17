@@ -481,6 +481,18 @@ replay use. It finds `cargo` on PATH or in `%USERPROFILE%\.cargo\bin`, builds in
 geometry module alone: `build/rust-pfgeom-only`; with an experiment feature, a folder with its name), and returns the
 library's path.
 
+## `tools/spike-build.mjs` and `tools/addr-table.mjs` (the inversion spike, branch only)
+
+Added on the spike branch, 2026-12-15 (round 5; notes: `src/rust/notes/spike.md`).
+`node tools/spike-build.mjs [--from DIR] [--name NAME] [--std]` builds the 64-bit player exe with cargo. The Rust
+entry is the bin crate `src/rust/game`. It calls the C++ `WinMain`, which comes in as `build/spike/libsumgame.a`: the
+objects of link-build's last `--config experimental --compiler clang --arch x64 --rust` build (DIR, default
+`build/link-exp-clang-x64-rust`), without the Rust library. The ported modules come from the pathfinding crate as an
+rlib. The tool runs `cargo build --release --offline` and writes `build/spike/<NAME>.exe` (default
+`Sum-exp-clang-x64-spike`) and its `.addr`. `--std` links Rust's std (the crate's feature `std`). Observed 2026-12-15:
+the walk-masad trace is identical to link-build's `--rust` exe.
+`tools/addr-table.mjs` (`writeX64AddrTable`) is the x64 `.addr` writer, moved out of link-build and shared by both tools.
+
 ## `tools/pathfinding-replay.mjs` and `[Debug] RustRecord` (the Rust port's second module)
 
 Added 2026-12-12 ([second module](future/rust-port.md#second-module-pathfindingcpp-2026-12-12)). The differential
