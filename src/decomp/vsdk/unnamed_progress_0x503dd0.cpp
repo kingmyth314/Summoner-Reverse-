@@ -13,6 +13,9 @@
 // between steps, which runs the callback every 100 ms (or every 0x9b updates when the step count is
 // known) and, when the caller allowed it, drains the key queue: Escape asks the load to stop.
 
+#ifdef RUST_UI_GADGET
+#include "engine/rust/ui_gadget_rust.h"   // first: the Rust port's reference classes (rename windows below)
+#endif
 #include <stddef.h>
 #include "vsdk/os/timer.h"
 #include "vsdk/os/key.h"
@@ -30,11 +33,17 @@ int progress_current;                                // 0x25c68a0 nonzero while 
 int progress_update_count;                           // 0x25c68a4 progress_update calls since the start
 int progress_last_draw;                              // 0x25c68a8 progress_update_count at the last callback
 
+#ifdef RUST_UI_GADGET
+#define progress_set_callback cpp_progress_set_callback
+#endif
 // 0x503dd0  Confidence: exact (VC6 byte match). NULL ends the progress with a final callback (-1, 0); a
 // callback starts it with (0, 0). Returns the progress_update calls counted so far (the level loader's real
 // step count).
 int progress_set_callback(void (*callback)(int step, int flags), int num_steps, bool abortable)
 {
+#ifdef RUST_UI_GADGET
+#undef progress_set_callback
+#endif
     if (callback == NULL) {
         progress_current++;
         progress_callback(-1, 0);
@@ -56,11 +65,17 @@ int progress_set_callback(void (*callback)(int step, int flags), int num_steps, 
     return progress_update_count;
 }
 
+#ifdef RUST_UI_GADGET
+#define progress_update cpp_progress_update
+#endif
 // 0x503e80  Confidence: exact (VC6 byte match; the key loop as a while loop; the aborted store reuses AL = 1).
 // Not while
 // the callback runs, not before the start, not without a callback. Returns true once Escape was pressed.
 bool progress_update(int flags)
 {
+#ifdef RUST_UI_GADGET
+#undef progress_update
+#endif
     int now;
 
     if (progress_current != 0)
