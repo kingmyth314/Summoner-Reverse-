@@ -16,6 +16,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#ifdef GR3D_CHECK_WRAPPER
+#define REPRO_RAND_STANDIN      // the glue's snapshot refers to the rand accessor
+#include "modern/repro_rand.h"
+#endif
 #include "engine/rust/gr3d_rust.h"
 #include "vsdk/gr/unnamed_clip_0x5590b0.h"
 #include "vsdk/os/console.h"
@@ -58,7 +62,13 @@ static void log_mem(const void *p, int n) { for (int i = 0; i + 4 <= n; i += 4) 
 void gr_zbuffer_clear(bool on) { log_word(0x1000 + on); }
 HRESULT gr_d3d_set_default_transforms(IDirect3DDevice7 *, float z) { log_word(0x2000); log_mem(&z, 4); return 0; }
 static const int bm_sizes[8][2] = { { 64, 128 }, { 256, 256 }, { 512, 256 }, { 1024, 512 }, { 2048, 2048 }, { 4096, 512 }, { 256, 4096 }, { 4096, 4096 } };
-void bm_get_dimensions(int bm, int *w, int *h) { log_word(0x3000 + bm); *w = bm_sizes[bm & 7][0]; *h = bm_sizes[bm & 7][1]; }
+void bm_get_dimensions(int bm, int *w, int *h)
+{
+#ifndef GR3D_CHECK_WRAPPER          // the check glue asks once for each side
+    log_word(0x3000 + bm);
+#endif
+    *w = bm_sizes[bm & 7][0]; *h = bm_sizes[bm & 7][1];
+}
 void gr_tmapper_multipass(int nv, gr_multipass_vertex **verts, int npasses, gr_tmapper_pass *passes)
 {
     log_word(0x4000 + nv);
@@ -267,8 +277,10 @@ static void fill_pass(gr_tmapper_pass *t, bool sections)
     t->vertex_alpha = ri(0, 1);
     t->stage = (ubyte)rnd();
     t->sectioned = sections && ri(0, 1);
-    if (t->sectioned)
+    if (t->sectioned) {
         t->bitmap = ri(2, 7);
+        t->enabled = true;     // else a clipped vertex keeps stale uvs, with any number of sections
+    }
     t->r = gb(); t->g = gb(); t->b = gb(); t->a = gb();
 }
 static void fill_rec(mrec *m, float uvmax)
@@ -385,7 +397,7 @@ static void record(int polys)
             int w[2] = { (int)rnd(), t == 0 && ri(0, 3) == 0 ? ri(2, 7) : ri(-1, 1) };     // one sectioned texture at most
             put_raw(w, 8);
             put_op(gb(), gb(), gb(), gb());
-            if (ri(0, 4))
+            if (w[1] >= 2 || ri(0, 4))
                 for (int i = 0; i < n; i++) { float uv[2] = { rf(0, 0.12f), rf(0, 0.12f) }; put_op(GR_POLY_OP_UV, 0, 0, 0); put_raw(uv, 8); }
             if (ri(0, 1))
                 for (int i = 0; i < n; i++) put_op(GR_POLY_OP_RGB, gb(), gb(), gb());
@@ -495,8 +507,9 @@ static void prep(int f)
     case GR3D_F_poly_end: {
         bool multi = f >= GR3D_F_poly_reset_clip_verts;
         polygon_vertices(n);
+        bool odd = w || ri(0, 7) == 0;     // a NaN, or codes that do not fit the positions: uvs of any size, so no sections
         if (w) A.v[ri(0, n - 1)].x = NAN;
-        if (ri(0, 7) == 0) {
+        else if (odd) {
             n = ri(3, 4);
             for (int i = 0; i < n; i++) A.v[i].codes = (ubyte)ri(0, 7);
         }
@@ -512,6 +525,7 @@ static void prep(int f)
             gr_poly_clip_vertex_count = 0;
             for (int i = 0; i < n; i++) gr_poly_vertices[i].v = &A.v[i];
             if (f == GR3D_F_poly_end) gr_poly_active = ri(0, 7) == 0;
+            if (odd) gr_poly_multitexture = false;
             if (gr_poly_multitexture)
                 {
                 // Few sections: the clip pool holds 64 vertices, and the C++ overflows it past that (notes, "undefined behaviour").

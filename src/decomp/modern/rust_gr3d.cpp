@@ -431,8 +431,22 @@ static inline void ck(rg_check *k, ubyte r, ubyte c) { rg_ck_i(k, "result", r, c
 static inline void ck(rg_check *k, bool r, bool c) { rg_ck_i(k, "result", r, c); }
 static inline void ck(rg_check *k, const void *r, const void *c) { rg_ck_p(k, "result", r, c); }
 
+// Two NaNs that differ in the sign alone count as equal: `1 - k * y` is compiled as `1 + (-k) * y` on one side (the
+// difftest, 2026-12-18). Not any two NaNs: four colour bytes can look like one (alpha 255, blue from 128).
+static void forgive_nan_signs()
+{
+    for (int i = 0; i < snap.nr; i++)
+        for (size_t o = 0; o + 4 <= snap.r[i].n; o += 4) {
+            unsigned a, b;
+            memcpy(&a, snap.first + snap.r[i].off + o, 4);
+            memcpy(&b, (const unsigned char *)snap.r[i].p + o, 4);
+            if ((a ^ b) == 0x80000000u && rg_is_nan_bits(a))
+                memcpy(snap.first + snap.r[i].off + o, &b, 4);
+        }
+}
 static void finish(rg_check *k)
 {
+    forgive_nan_signs();
     rg_snap_compare(&snap, k, true);
     if (rg_end(k))
         rg_log_diff(k, "compared calls):%s", k->why);
