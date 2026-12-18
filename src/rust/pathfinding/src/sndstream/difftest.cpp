@@ -26,6 +26,11 @@
 #if __has_include("modern/ds_shims.h")
 #include "modern/ds_shims.h"
 #endif
+#ifdef SNDSTREAM_DIFFTEST_CHECK
+// the glue's snapshot reads the rand state (rust_glue.h): the stand-in accessor (README, "Shared helpers")
+#define REPRO_RAND_STANDIN
+#include "modern/repro_rand.h"
+#endif
 
 // ---- the data the unit and the Rust read (the ds layer's, here) ------------------------------------------------------------
 RealtimeTimer::RealtimeTimer() {}
@@ -143,6 +148,7 @@ static FakeDSB g_dsb;
 // ---- the world: timer, mmio, ACM (the unit calls these as ds_shim_*, the Rust through sndstream_w_*) -------------------------
 static int g_side;   // 0 the C++, 1 the Rust
 static unsigned g_timer_next;
+#ifndef SNDSTREAM_DIFFTEST_CHECK
 extern "C" {
 MMRESULT ds_shim_timeSetEvent(UINT delay, UINT res, LPTIMECALLBACK fn, DWORD_PTR user, UINT flags)
 {
@@ -185,9 +191,9 @@ MMRESULT ds_shim_mmioDescend(HMMIO h, LPMMCKINFO ck, const MMCKINFO *parent, UIN
     DWORD in = ck->ckid;
     MMRESULT r = fail_now() ? MMIOERR_CHUNKNOTFOUND : mmioDescend(h, ck, parent, flags);
     L("mmioDescend m%d %08lx parent %s %u = %u: %08lx %lu %08lx %lu", g_mmio.get(h), (unsigned long)in,
-      parent ? "yes" : "no", flags, r, (unsigned long)ck->ckid, (unsigned long)ck->cksize,
+      parent ? "yes" : "no", flags, r, (unsigned long)ck->ckid, r ? 0ul : (unsigned long)ck->cksize,
       r == 0 && (ck->ckid == FOURCC_RIFF || ck->ckid == FOURCC_LIST) ? (unsigned long)ck->fccType : 0ul,
-      (unsigned long)ck->dwDataOffset);
+      r ? 0ul : (unsigned long)ck->dwDataOffset);   // a failed descend writes nothing; wav_open's ck is uninitialised
     return r;
 }
 MMRESULT ds_shim_mmioAscend(HMMIO h, LPMMCKINFO ck, UINT flags)
@@ -380,6 +386,65 @@ void sndstream_w_free(void *p) { L("free b%d", g_mem.get(p)); free(p); }
 LPTIMECALLBACK const sndstream_cb_timer_proc = snd_timer_proc;
 ACMDRIVERENUMCB const sndstream_cb_enum = acm_driver_enum_callback;
 }
+#else // SNDSTREAM_DIFFTEST_CHECK
+// ---- check mode: the game's own pieces around the glue, as stubs ----
+bool modern_host() { return false; }
+int modern_ini_int(const char *, const char *, int d) { return d; }
+void modern_ini_str(const char *, const char *, const char *d, char *out, int size) { snprintf(out, size, "%s", d); }
+const char *modern_dir() { return "."; }
+void modern_log(const char *, ...) {}
+int exp_repro_frame, exp_repro_epochs;
+static volatile LONG g_differs;
+static std::string g_report;
+static CRITICAL_SECTION g_report_lock;
+void exp_log(const char *fmt, ...)
+{
+    char b[4096];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(b, sizeof b, fmt, ap);
+    va_end(ap);
+    if (strstr(b, " differs (")) {
+        if (InterlockedIncrement(&g_differs) <= 10)
+            printf("%s\n", b);
+    } else if (strstr(b, "at exit") || strstr(b, "check mode")) {
+        printf("%s\n", b);
+    }
+    fflush(stdout);
+}
+extern const GUID IID_IKsPropertySet = { 0x31efac30, 0x515c, 0x11d0, { 0xa9, 0xaa, 0x00, 0xaa, 0x00, 0x61, 0xbe, 0x93 } };
+extern const GUID IID_IDirectSound3DBuffer = { 0x279afa86, 0x4981, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
+extern const GUID IID_IDirectSound3DListener = { 0x279afa84, 0x4981, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
+// The fake device the shims wrap (ds_shim_DirectSoundCreate calls DirectSoundCreate): its one buffer is the fake ring.
+struct FakeDS : IDirectSound {
+    HRESULT __stdcall QueryInterface(REFIID, void **) { return E_NOINTERFACE; }
+    ULONG __stdcall AddRef() { return 1; }
+    ULONG __stdcall Release() { return 1; }
+    HRESULT __stdcall CreateSoundBuffer(const DSBUFFERDESC *, IDirectSoundBuffer **out, IUnknown *) { *out = &g_dsb; return DS_OK; }
+    HRESULT __stdcall GetCaps(void *) { return E_NOTIMPL; }
+    HRESULT __stdcall DuplicateSoundBuffer(IDirectSoundBuffer *, IDirectSoundBuffer **) { return E_NOTIMPL; }
+    HRESULT __stdcall SetCooperativeLevel(HWND, DWORD) { return DS_OK; }
+    HRESULT __stdcall Compact() { return DS_OK; }
+    HRESULT __stdcall GetSpeakerConfig(DWORD *) { return E_NOTIMPL; }
+    HRESULT __stdcall SetSpeakerConfig(DWORD) { return E_NOTIMPL; }
+    HRESULT __stdcall Initialize(const GUID *) { return DS_OK; }
+};
+static FakeDS g_ds;
+extern "C" HRESULT __stdcall DirectSoundCreate(const GUID *, IDirectSound **out, IUnknown *)
+{
+    *out = &g_ds;
+    return DS_OK;
+}
+// EAX.DLL's creation call (imported by the shims; never called here)
+static HRESULT __stdcall fake_eax_create(const GUID *, IDirectSound **out, IUnknown *)
+{
+    *out = NULL;
+    return E_FAIL;
+}
+extern "C" HRESULT(__stdcall *__imp_EAXDirectSoundCreate)(const GUID *, IDirectSound **, IUnknown *) = fake_eax_create;
+static IDirectSoundBuffer *g_dsb_proxy;   // the shims' proxy of the fake ring
+void rust_sndstream_frame();
+#endif // SNDSTREAM_DIFFTEST_CHECK
 
 // ---- the two sides ------------------------------------------------------------------------------------------------------------
 struct side_fns {
@@ -429,8 +494,20 @@ static const side_fns SIDES[2] = {
       rs_sndstream_acm_init, rs_sndstream_acm_close, rs_sndstream_wav_open, rs_sndstream_wav_descend_data, rs_sndstream_wav_read,
       rs_sndstream_wav_close },
 };
+#ifdef SNDSTREAM_DIFFTEST_CHECK
+static void CALLBACK pub_timer_proc_cb(UINT a, UINT b, snd_callback_param c, snd_callback_param d, snd_callback_param e)
+{
+    snd_timer_proc(a, b, c, d, e);
+}
+static const side_fns PUBLIC = {
+    snd_start_timer, pub_timer_proc_cb, snd_stream_kill_timer, snd_stream_get_writable, snd_stream_fill_acm, snd_stream_fill_pcm,
+    snd_stream_fill_silence, snd_stream_stop, snd_stream_rewind, snd_stream_service, snd_stream_find_free, snd_stream_start,
+    snd_stream_init, snd_stream_close_all, acm_driver_enum_callback, acm_stream_open, acm_stream_close, acm_convert,
+    acm_stream_size, acm_stream_size_b, acm_init, acm_close, wav_open, wav_descend_data, wav_read, wav_close };
+#endif
 static const side_fns *S;
 
+#ifndef SNDSTREAM_DIFFTEST_CHECK
 // The public callbacks: the side under test (the C++ passes them, the Rust reads them from sndstream_cb_*).
 void CALLBACK snd_timer_proc(UINT id, UINT msg, snd_callback_param user, snd_callback_param a, snd_callback_param b)
 {
@@ -443,6 +520,7 @@ BOOL CALLBACK acm_driver_enum_callback(HACMDRIVERID id, snd_callback_param inst,
     L("enum callback = %d", r);
     return r;
 }
+#endif
 
 // ---- the test files -----------------------------------------------------------------------------------------------------------
 static std::vector<std::string> g_files;   // paths
@@ -549,6 +627,10 @@ static void make_files(const char *dir)
         // the extra bytes cut short (cbSize larger than the chunk holds)
         std::vector<unsigned char> v = riff(af.data(), 18, NULL, 0, 18);
         add_file(dir, "adpcm-short.wav", v, 0, -1);
+        // the data cut inside a block (37 bytes short of the last one): the converter leaves part of a read unused,
+        // and fill_acm seeks back over it (src_used < got)
+        DWORD cut = (DWORD)ad.size() > 4000 ? (DWORD)ad.size() - 37 : (DWORD)ad.size();
+        add_file(dir, "adpcm-cut.wav", riff(af.data(), (DWORD)af.size(), ad.data(), cut, (DWORD)af.size()), 0, 1);
     } else
         printf("sndstream difftest: no MS-ADPCM converter (ACM): the ADPCM cases are left out\n");
     if (make_adpcm(8000, 2, 9000, af, ad))
@@ -608,6 +690,9 @@ static void dump_state(const char *when)
 
 static void reset_world()
 {
+#ifdef SNDSTREAM_DIFFTEST_CHECK
+    EnterCriticalSection(&snd_stream_lock);
+#endif
     g_log.clear();
     g_mmio.reset();
     g_acms.reset();
@@ -628,6 +713,9 @@ static void reset_world()
     g_dsb.ring.clear();
     g_dsb.size = 0;
     g_dsb.play = 0;
+#ifdef SNDSTREAM_DIFFTEST_CHECK
+    LeaveCriticalSection(&snd_stream_lock);
+#endif
 }
 static void free_formats(WAVEFORMATEX **f, WAVEFORMATEX **p)
 {
@@ -749,9 +837,15 @@ static void case_enum()
 
 // Case kind 3: a stream: the buffer opened as ds_stream_open does, started, serviced by the timer callback with a
 // scripted play cursor, the stream functions also called directly, stopped, closed.
+#ifdef SNDSTREAM_DIFFTEST_CHECK
+static const bool g_check = true;
+#else
+static const bool g_check = false;
+#endif
 static void case_stream()
 {
-    S->init();
+    if (!g_check)
+        S->init();
     dump_state("init");
     int k = rnd_n(3) ? pick_adpcm() : (int)rnd_n(2);   // mostly MS-ADPCM, else one of the two PCM files
     if (k < 0)
@@ -766,14 +860,24 @@ static void case_stream()
     if (r == 0 && B->format->wFormatTag == WAVE_FORMAT_ADPCM)
         L("acm_stream_open = %d", S->acm_open(B->format, B->pcm_format, &B->acm_stream, B->pcm_format->wBitsPerSample));
     if (r == 0) {
+#ifdef SNDSTREAM_DIFFTEST_CHECK
+        EnterCriticalSection(&snd_stream_lock);
+#endif
         g_dsb.size = B->pcm_format->nAvgBytesPerSec * 2;
         g_dsb.ring.assign(g_dsb.size + SND_ACM_OUT_SIZE + 64, 0x3c);
         g_dsb.play = 0;
-        ds_channels[c].pdsb = &g_dsb;
+#ifdef SNDSTREAM_DIFFTEST_CHECK
+        LeaveCriticalSection(&snd_stream_lock);
+        IDirectSoundBuffer *dsb = g_dsb_proxy;
+#else
+        IDirectSoundBuffer *dsb = &g_dsb;
+#endif
+        ds_channels[c].pdsb = dsb;
         bool looping = rnd_n(2);
-        if (rnd_n(4) == 0) {   // another stream holds slot 0 already
-            snd_streams[0].flags = SND_STREAM_USED;
-        }
+        unsigned busy = rnd_n(8);   // other streams hold slots already: none, the first, all but the last, all
+        int nbusy = busy == 0 ? 1 : busy == 1 ? SND_MAX_STREAMS - 1 : busy == 2 ? SND_MAX_STREAMS : 0;
+        for (int k = 0; k < nbusy; k++)
+            snd_streams[k].flags = SND_STREAM_USED;
         L("find_free = %d", S->find_free());
         int i = S->start(b, c, looping);
         L("start %d %d %d = %d", b, c, looping, i);
@@ -785,6 +889,8 @@ static void case_stream()
             // read ds_channels[-1] / ds_buffers[-1] in both sides alike; only the timer and stop / restart then
             if (!(snd_streams[i].flags & SND_STREAM_USED) && op >= 70 && op < 92)
                 op = 0;
+            if (g_check && rnd_n(25) == 0)
+                Sleep(300);   // the real timer fires: snd_timer_proc compared on the timer's thread meanwhile
             if (op < 70) {
                 g_dsb.play = g_dsb.size ? (g_dsb.play + rnd_n(g_dsb.size / 2 + 1)) % g_dsb.size : 0;
                 S->timer_proc(1, 0, (snd_callback_param)i, 0, 0);
@@ -807,13 +913,16 @@ static void case_stream()
             } else if (op < 94) {
                 S->kill_timer(&snd_streams[i]);
             } else if (op < 96) {
-                L("start_timer = %u", S->start_timer(250, i));
+                MMRESULT id = S->start_timer(250, i);
+                L("start_timer = %u", id);
+                if (g_check && id)
+                    timeKillEvent(id);   // a real timer in check mode: not left running
             } else {
                 bool null_buf = rnd_n(3) == 0;   // snd_stream_stop checks the channel's buffer (the service does not)
                 if (null_buf)
                     ds_channels[c].pdsb = NULL;
                 S->stop(i);
-                ds_channels[c].pdsb = &g_dsb;
+                ds_channels[c].pdsb = dsb;
                 dump_state("stop");
                 if (rnd_n(2)) {
                     i = S->start(b, c, !looping);
@@ -824,8 +933,11 @@ static void case_stream()
             }
             dump_state("step");
         }
+        if (g_check && i >= 0)
+            S->stop(i);
     }
-    S->close_all();
+    if (!g_check)
+        S->close_all();
     dump_state("close_all");
     if (B->acm_stream)
         L("acm_stream_close = %d", S->acm_close_stream(B->acm_stream));
@@ -857,6 +969,29 @@ int main(int argc, char **argv)
     const char *dir = argc > 3 ? argv[3] : ".";
     make_files(dir);
     acmDriverEnum(collect, 0, ACM_DRIVERENUMF_DISABLED);
+#ifdef SNDSTREAM_DIFFTEST_CHECK
+    // The check mode itself: every call to the glue's public names is compared (the C++ first, its device calls
+    // recorded by the shims, the Rust replayed); the real multimedia timers call snd_timer_proc on their own thread.
+    IDirectSound *dev = NULL;
+    ds_shim_DirectSoundCreate(NULL, &dev, NULL);
+    DSBUFFERDESC desc;
+    memset(&desc, 0, sizeof desc);
+    desc.dwSize = sizeof desc;
+    void *bp = NULL;
+    ds_shim_ds_create_sound_buffer(dev, &desc, &bp, NULL);
+    g_dsb_proxy = (IDirectSoundBuffer *)bp;
+    rust_sndstream_frame();   // the banner, and the report at exit
+    S = &PUBLIC;
+    S->init();
+    for (int n = 0; n < cases; n++) {
+        reset_world();
+        run_case(seed * 100000 + n);
+    }
+    S->close_all();
+    printf("sndstream difftest (check mode): %d cases, %d files, %ld differences logged\n", cases, (int)g_files.size(),
+           (long)g_differs);
+    return 0;
+#endif
     InitializeCriticalSection(&snd_stream_lock);   // the sides' init / close_all delete and make it again
     int diffs = 0;
     for (int n = 0; n < cases; n++) {

@@ -92,15 +92,18 @@ static const bool check = false;
 static inline unsigned long long sx_add(unsigned long long *p) { return __atomic_add_fetch(p, 1, __ATOMIC_RELAXED); }
 static unsigned long long sx_nested_other;   // calls inside another module's check (C++ only)
 static unsigned long long sx_off_thread;     // compared calls on a thread other than the first one seen
+static unsigned long long sx_skipped_other;  // side calls skipped inside another module's replay (see sx_other_replay)
 
 #ifdef FIXED_BUILD
 static const rg_report_fmt fmt = { 6, false, true, NULL, NULL, NULL, NULL, RG_NC_PER_SIDE, true, NULL, NULL, false };
 static void report(const char *when)
 {
-    char extra[160];
-    snprintf(extra, sizeof extra, "; %llu calls inside another module's check (C++ only), %llu compared off the game thread",
+    char extra[240];
+    snprintf(extra, sizeof extra, "; %llu calls inside another module's check (C++ only), %llu compared off the game thread, "
+             "%llu side calls skipped in another module's replay",
              (unsigned long long)__atomic_load_n(&sx_nested_other, __ATOMIC_RELAXED),
-             (unsigned long long)__atomic_load_n(&sx_off_thread, __ATOMIC_RELAXED));
+             (unsigned long long)__atomic_load_n(&sx_off_thread, __ATOMIC_RELAXED),
+             (unsigned long long)__atomic_load_n(&sx_skipped_other, __ATOMIC_RELAXED));
     rg_report(&M, &fmt, check, when, check ? extra : NULL);
 }
 static void report_at_exit() { report("at exit"); }
@@ -238,6 +241,18 @@ static sx_ctx *sx_get()
     return t_sx;
 }
 static inline int sx_mode() { return t_sx ? t_sx->mode : 0; }
+// Another module's check replaying on this thread (ds_layer's, whose Rust calls this unit's public names, which then
+// run the C++): the shims answer the device calls, but the side calls are this file's. Those that would undo or repeat
+// what the recording side already did (free, InitializeCriticalSection, DeleteCriticalSection) are skipped and counted;
+// the rest (the lock, the DLL probe, malloc) are made (a block of the replay side's leaks: check builds only).
+static inline bool sx_other_replay()
+{
+#ifdef DS_SHIMS
+    return (!t_sx || t_sx->mode == 0) && ds_shim_mode() == 2;
+#else
+    return false;
+#endif
+}
 
 static void sx_side_diff(sx_ctx *x, const char *fmt, ...)
 {
@@ -317,6 +332,10 @@ void sndstream_w_InitializeCriticalSection(CRITICAL_SECTION *cs)
         sx_take(x, SX_INIT, (unsigned long long)cs, &r);
         return;
     }
+    if (sx_other_replay()) {
+        __atomic_add_fetch(&sx_skipped_other, 1, __ATOMIC_RELAXED);
+        return;
+    }
     InitializeCriticalSection(cs);
     if (x && x->mode == 1)
         sx_rec(x, SX_INIT, (unsigned long long)cs, 0);
@@ -327,6 +346,10 @@ void sndstream_w_DeleteCriticalSection(CRITICAL_SECTION *cs)
     unsigned long long r;
     if (x && x->mode == 2) {
         sx_take(x, SX_DELETE, (unsigned long long)cs, &r);
+        return;
+    }
+    if (sx_other_replay()) {
+        __atomic_add_fetch(&sx_skipped_other, 1, __ATOMIC_RELAXED);
         return;
     }
     DeleteCriticalSection(cs);
@@ -395,6 +418,10 @@ void sndstream_w_free(void *p)
     unsigned long long r;
     if (x && x->mode == 2) {
         sx_take(x, SX_FREE, sx_unscratch(x, p), &r);
+        return;
+    }
+    if (sx_other_replay()) {
+        __atomic_add_fetch(&sx_skipped_other, 1, __ATOMIC_RELAXED);
         return;
     }
     if (x && x->mode == 1)

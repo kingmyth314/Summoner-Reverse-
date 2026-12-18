@@ -5,7 +5,13 @@
 // their logs of world calls, results and state must be equal (src/rust/pathfinding/src/sndstream/difftest.cpp). No
 // game files.
 //
-//   node tools/rust-sndstream-difftest.mjs [--cases N (3000)] [--seed S (1)] [--no-run] [--mutate NAME|all]
+//   node tools/rust-sndstream-difftest.mjs [--check] [--cases N (3000)] [--seed S (1)] [--no-run] [--mutate NAME|all]
+//
+// --check: the check mode itself instead of the two-sided run: the unit, the glue modern/rust_sndstream.cpp in
+// RUST_SNDSTREAM_CHECK and helper_sound's shims (modern/ds_shims.cpp: the per-thread record / replay) are linked; every
+// call to a public name is compared by the glue (the C++ first, the Rust replayed), with real mmio, real ACM, real
+// multimedia timers (snd_timer_proc compared on the timer's own thread) and the fake ring behind a shim proxy. The
+// count is the glue's own "differs" lines. Mutants then count as caught when the check logs a difference.
 //
 // --mutate NAME: the negative control. sndstream.rs is copied into the build folder with one deliberate change in the
 // Rust function NAME (the table below; never in the source tree), and the run must report differences. --mutate all
@@ -92,14 +98,21 @@ const compile = (u, obj, extra = []) => {
   return obj;
 };
 const world = join(rsDir, "sndstream", "difftest_world.h");
-const objs = [
+const checkMode = args.includes("--check");
+const objs = checkMode ? [
+  compile(join(src, "vsdk", "unnamed_sndstream_0x566560.cpp"), join(out, "unit-check.o")),
+  compile(join(src, "modern", "rust_sndstream.cpp"), join(out, "glue-check.o")),
+  compile(join(src, "modern", "ds_shims.cpp"), join(out, "ds_shims.o")),
+  compile(join(rsDir, "sndstream", "difftest.cpp"), join(out, "difftest-check.o"), ["-DSNDSTREAM_DIFFTEST_CHECK"]),
+] : [
   compile(join(src, "vsdk", "unnamed_sndstream_0x566560.cpp"), join(out, "unit.o"), ["-DSNDSTREAM_DIFFTEST_UNIT", "-include", world]),
   compile(join(rsDir, "sndstream", "difftest.cpp"), join(out, "difftest.o"), ["-include", world]),
 ];
 
 function link(lib, tag) {
-  const exe = join(out, `sndstream-difftest${tag}.exe`);
-  const l = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...objs, lib, "-lmsacm32", "-lwinmm"],
+  const exe = join(out, `sndstream-difftest${checkMode ? "-check" : ""}${tag}.exe`);
+  const l = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...objs, lib, "-lmsacm32", "-lwinmm",
+    "-lole32", "-luuid"],
     { encoding: "latin1" });
   if (l.status) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
   return exe;
@@ -107,8 +120,9 @@ function link(lib, tag) {
 function run(exe, cases, seed) {
   const p = spawnSync(exe, [String(cases), String(seed), out], { encoding: "latin1", maxBuffer: 1 << 26, timeout: 900000 });
   const o = (p.stdout || "") + (p.stderr || "");
-  const m = /sndstream difftest: (\d+) cases, (\d+) files, (\d+) differences/.exec(o);
-  return { o, status: p.status, diffs: m ? Number(m[3]) : -1 };
+  const m = checkMode ? /rust sndstream: at exit: (\d+) differences in (\d+) compared calls/.exec(o)
+    : /sndstream difftest: (\d+) cases, (\d+) files, (\d+) differences/.exec(o);
+  return { o, status: p.status, diffs: m ? Number(checkMode ? m[1] : m[3]) : -1 };
 }
 
 const lib = buildRust(join(rsDir, "sndstream", "difftest_root.rs"), join(out, "libsndstream.a"));
