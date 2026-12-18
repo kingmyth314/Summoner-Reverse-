@@ -114,7 +114,7 @@ writer-assess-enemy-v2 ("23:30") were written ahead of the clock; the files were
 - **`cmd_save_map_labels`, `automap_labels_save`:** they rewrite automap_labels.tbl in the test folder: not sent.
 - **`state7_*`, `state_debug_help_enter`:** game state 7, entered only through the state table (no
   `gameseq_set_state(7)` in the source); writer-states-credits-debughelp enters it with the harness. *Correction
-  (23:40):* an earlier version of this line said the same of state 9; it is wrong: `goto_credits`
+  (23:37):* an earlier version of this line said the same of state 9; it is wrong: `goto_credits`
   (level_script_templeint2.cpp, called by the main menu's Credits) is `gameseq_set_state(9)`, and the game agent's
   reach update shows state_credits_enter / _frame reached by writer-r9-help-credits.
 - **`credits_mouse_in_panel`:** the credits screen (21) is current only in state 9, and every caller of
