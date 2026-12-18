@@ -764,6 +764,33 @@ Planted faults (negative controls; each caught by the screen trace on the merged
 `GrTrace` does not repeat even on plain in three scenarios (Observed 2026-12-17), so compare it only before these
 frames: `writer-hud-buttons` 1429, `writer-hud-keys` 840 (the automap), `writer-ls-lpalaceint-v2` 644.
 
+### Round 9 (added 2026-12-17)
+
+**The screen trace, format 4** (`# screentrace 4`, 2026-12-17, round 9's trace helper; fields in
+`src/rust/notes/screen_trace_r9.md`): the state hash now also covers the level automap (screen 3: `S3`, the labels
+`L3 <i>`), save and load (8: `S8`, the rows `R8 <i>`), the journal (10: `S10`), the options (12: `S12`, the edited
+values `O12`), assess (20: `S20`), the credits (21: `S21`), the tutorial hint whenever it is shown (`T0`) and, on the
+world map, its markers (`WM`, `WL <i>`), with each screen's button records (`B<screen> <i>`); in the options also the
+applied copy (`C12`). The save rows' file times (printed in `R8` as `t`) are hashed only with `[Debug]
+ScreenTraceSaveTimes=1`: they are the file system's, different per test folder and per run (repro-run.mjs dates
+`repro.sav` "now"); the new row's `time()` is hashed, fixed under repeatable runs by `modern_repro_time`
+(`include/modern/repro_time.h`, the next entry). `tools/screen-trace-diff.mjs` keys the new lines and refuses to compare format 4
+with format 3.
+
+**A fixed clock for the save screen** (2026-12-17, round 9; owner's answer the same day; notes
+`src/rust/notes/screen_trace_r9.md`, "Job 2"): under repeatable runs only (`[Debug] FixedFrameTime`, the clang builds'
+`FIXED_BUILD`), `modern_repro_time` (`include/modern/repro_time.h`, defined in `modern/repro.cpp`) gives the save
+list's new row the date 2026-01-01 12:00:00 UTC plus the virtual clock's seconds; without the key it is `time()`, the
+real clock. `game/new_saveload.cpp` routes `time()` to it under `MODERN_BUILD` (a macro after its includes; the VC6
+bytes are unchanged); the Rust saveload port calls the same function. Each call is logged in summonerfix.log ("repro
+time: fixed N" / "repro time: real N"). It is undone with the harness at the project's end
+([Before the switch](future/rust-full-port.md#before-the-switch-items-to-circle-back-to)). The save files' own dates
+stay the file system's (repro-run.mjs dates `repro.sav` "now"). *Changed later the same day (lead):* repro-run.mjs dates
+`repro.sav` 2027-01-01 00:00 UTC, a fixed date later than any real file, so it still sorts first and two runs draw
+the same date. Observed 2026-12-17: the same fixed value in two
+repeatable runs of `writer-files-saveload-screens-v2`, the real time in a plain agent session; and four round-9
+scenarios gave identical format-4 traces in two runs each, a planted `options_edit` change showing as `O12` (notes).
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

@@ -73,8 +73,6 @@ struct ds_proxy {
     IUnknown *real;
     char kind;                  // 'D' 'B' 'P' 'L' 'K'
     int id;
-    unsigned long long blk_h;   // the device log's 64 KiB block hash of what was unlocked into it
-    unsigned blk_fill, blk_n;
 };
 
 static SRWLOCK ds_lock = SRWLOCK_INIT;      // the proxy and handle tables, the log file
@@ -107,27 +105,35 @@ static void *ds_wrap(char kind, void *real)
     return p;
 }
 
-// Handles (mmio files, ACM streams and drivers, timers): value -> id, in creation order per kind.
-struct ds_handle { const void *h; char kind; int id; };
+// Handles (mmio files, ACM streams and drivers, ACM driver ids, timers): value -> id, in creation order per kind; and
+// the device log's 64 KiB block hashes of the data that came out of a handle (mmio reads, ACM conversions).
+struct ds_handle {
+    const void *h;
+    char kind;
+    int id;
+    unsigned long long blk_h;
+    unsigned blk_fill, blk_n;
+};
 #define DS_HANDLES 512
 static ds_handle ds_handles[DS_HANDLES];
 
-static void ds_handle_add(char kind, const void *h)
+static void ds_handle_add(char kind, const void *h)     // a handle already in the table keeps its id
 {
     if (!h)
         return;
     AcquireSRWLockExclusive(&ds_lock);
-    int id = ++ds_kind_count[(int)kind];
     int free_at = -1;
+    bool known = false;
     for (int k = 0; k < DS_HANDLES; k++) {
-        if (ds_handles[k].h == h && ds_handles[k].kind == kind) { free_at = k; break; }
+        if (ds_handles[k].h == h && ds_handles[k].kind == kind) { known = true; break; }
         if (!ds_handles[k].h && free_at < 0)
             free_at = k;
     }
-    if (free_at >= 0) {
+    if (!known && free_at >= 0) {
+        memset(&ds_handles[free_at], 0, sizeof ds_handles[free_at]);
         ds_handles[free_at].h = h;
         ds_handles[free_at].kind = kind;
-        ds_handles[free_at].id = id;
+        ds_handles[free_at].id = ++ds_kind_count[(int)kind];
     }
     ReleaseSRWLockExclusive(&ds_lock);
 }
@@ -239,6 +245,42 @@ static void dt_write(const char *line)      // one whole line (with its newline)
     AcquireSRWLockExclusive(&ds_lock);
     dt_epoch_locked();
     fputs(line, dt_file);
+    ReleaseSRWLockExclusive(&ds_lock);
+}
+
+// The data that came out of a handle (mmioRead and mmioAdvance's bytes, acmStreamConvert's output), hashed in 64 KiB
+// blocks from the handle's opening on, one "<frame> b blk <handle> <n> #hash" line per block in the log's window. Not
+// the bytes unlocked into a buffer: a stream refill unlocks the whole locked area but writes only what ACM produced,
+// so what an Unlock covers depends on the play cursor (real time).
+static void dt_hblocks(char kind, const void *h, const void *p, size_t n)
+{
+    if (dt_on != 1 || !p || !n)
+        return;
+    const unsigned char *s = (const unsigned char *)p;
+    bool emit = dt_window();
+    char line[96];
+    AcquireSRWLockExclusive(&ds_lock);
+    ds_handle *x = NULL;
+    for (int k = 0; k < DS_HANDLES && !x; k++)
+        if (ds_handles[k].h == h && ds_handles[k].kind == kind)
+            x = &ds_handles[k];
+    if (x) {
+        if (emit)
+            dt_epoch_locked();
+        for (size_t k = 0; k < n; k++) {
+            if (x->blk_fill == 0)
+                x->blk_h = DS_FNV0;
+            x->blk_h = (x->blk_h ^ s[k]) * 1099511628211ull;
+            if (++x->blk_fill == 65536) {
+                if (emit) {
+                    snprintf(line, sizeof line, "%d b blk %c%d %u #%016llx\n", dt_frame(), kind, x->id, x->blk_n, x->blk_h);
+                    fputs(line, dt_file);
+                }
+                x->blk_n++;
+                x->blk_fill = 0;
+            }
+        }
+    }
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
@@ -878,29 +920,6 @@ extern "C" HRESULT ds_shim_dsb_lock(void *self, DWORD offset, DWORD bytes, void 
     }
     return r;
 }
-static void dt_blocks(dsc &c, void *self, const void *p, DWORD n)
-{
-    // The 64 KiB block hashes of one buffer's data (log only; under the lock: the timer thread unlocks too).
-    if (!c.log || !p || !ds_is_proxy(self))
-        return;
-    ds_proxy *x = P(self);
-    const unsigned char *s = (const unsigned char *)p;
-    char line[96];
-    AcquireSRWLockExclusive(&ds_lock);
-    dt_epoch_locked();
-    if (x->blk_fill == 0)
-        x->blk_h = DS_FNV0;
-    for (DWORD k = 0; k < n; k++) {
-        x->blk_h = (x->blk_h ^ s[k]) * 1099511628211ull;
-        if (++x->blk_fill == 65536) {
-            snprintf(line, sizeof line, "%d b blk %c%d %u #%016llx\n", dt_frame(), x->kind, x->id, x->blk_n++, x->blk_h);
-            fputs(line, dt_file);
-            x->blk_fill = 0;
-            x->blk_h = DS_FNV0;
-        }
-    }
-    ReleaseSRWLockExclusive(&ds_lock);
-}
 extern "C" HRESULT ds_shim_dsb_unlock(void *self, void *p1, DWORD n1, void *p2, DWORD n2)
 {
     dsc c(M_DSB_UNLOCK, self);
@@ -916,8 +935,6 @@ extern "C" HRESULT ds_shim_dsb_unlock(void *self, void *p1, DWORD n1, void *p2, 
     if (c.on())
         c.put(" #%016llx", h);
     c.out_silent(0, (long long)h);
-    dt_blocks(c, self, p1, p1 ? n1 : 0);
-    dt_blocks(c, self, p2, p2 ? n2 : 0);
     HRESULT r = R<IDirectSoundBuffer>(self)->Unlock(p1, n1, p2, n2);
     c.resx(r);
     return r;
@@ -1130,7 +1147,8 @@ static thread_local ACMDRIVERENUMCB t_enum_fn;
 static BOOL CALLBACK ds_enum_tramp(HACMDRIVERID id, DWORD_PTR instance, DWORD support)
 {
     dsc c(M_ACM_ENUM_CB, NULL);
-    c.ap(id); c.ax(support);
+    ds_handle_add('i', id);   // the driver ids by the order of the enumeration
+    c.ah_('i', id); c.ax(support);
     c.pre();
     c.out_silent(0, (long long)id);
     c.out_silent(1, support);
@@ -1166,7 +1184,7 @@ extern "C" MMRESULT ds_shim_acmDriverEnum(ACMDRIVERENUMCB fn, DWORD_PTR instance
 extern "C" MMRESULT ds_shim_acmDriverDetailsA(HACMDRIVERID id, LPACMDRIVERDETAILSA details, DWORD flags)
 {
     dsc c(M_ACM_DETAILS, NULL);
-    c.ap(id); c.ai(details ? (long long)details->cbStruct : -1); c.ax(flags);
+    c.ah_('i', id); c.ai(details ? (long long)details->cbStruct : -1); c.ax(flags);
     size_t sz = details ? details->cbStruct : 0;
     if (sz > sizeof(ACMDRIVERDETAILSA))
         sz = sizeof(ACMDRIVERDETAILSA);
@@ -1185,7 +1203,7 @@ extern "C" MMRESULT ds_shim_acmDriverDetailsA(HACMDRIVERID id, LPACMDRIVERDETAIL
 extern "C" MMRESULT ds_shim_acmMetrics(HACMOBJ obj, UINT metric, LPVOID out)
 {
     dsc c(M_ACM_METRICS, NULL);
-    c.ap(obj); c.ai(metric);
+    c.ah_('i', obj); c.ai(metric);
     if (c.pre()) {
         c.rblob(0, out, sizeof(DWORD));
         return (MMRESULT)c.rres(MM_FAIL);
@@ -1201,7 +1219,7 @@ extern "C" MMRESULT ds_shim_acmMetrics(HACMOBJ obj, UINT metric, LPVOID out)
 extern "C" MMRESULT ds_shim_acmDriverOpen(LPHACMDRIVER out, HACMDRIVERID id, DWORD flags)
 {
     dsc c(M_ACM_DOPEN, NULL);
-    c.ap(id); c.ax(flags);
+    c.ah_('i', id); c.ax(flags);
     if (c.pre()) {
         if (out)
             *out = (HACMDRIVER)c.rout(0, 0);
@@ -1219,7 +1237,7 @@ extern "C" MMRESULT ds_shim_acmDriverOpen(LPHACMDRIVER out, HACMDRIVERID id, DWO
 extern "C" MMRESULT ds_shim_acmDriverPriority(HACMDRIVERID id, DWORD priority, DWORD flags)
 {
     dsc c(M_ACM_DPRIO, NULL);
-    c.ap(id); c.ai(priority); c.ax(flags);
+    c.ah_('i', id); c.ai(priority); c.ax(flags);
     if (c.pre())
         return (MMRESULT)c.rres(MM_FAIL);
     MMRESULT r = acmDriverPriority(id, priority, flags);
@@ -1351,6 +1369,7 @@ extern "C" MMRESULT ds_shim_acmStreamConvert(HACMSTREAM s, LPACMSTREAMHEADER h, 
         size_t used = r == 0 ? h->cbDstLengthUsed : 0;
         c.hash_word(h->pbDst, used);
         c.blob(1, h->pbDst, used);
+        dt_hblocks('a', s, h->pbDst, used);
     }
     return r;
 }
@@ -1423,6 +1442,7 @@ extern "C" LONG ds_shim_mmioRead(HMMIO h, HPSTR buf, LONG n)
     c.res(r);
     c.hash_word(buf, r > 0 ? r : 0);
     c.blob(0, buf, r > 0 ? r : 0);
+    dt_hblocks('m', h, buf, r > 0 ? r : 0);
     return r;
 }
 static void ds_arg_ck(dsc &c, const MMCKINFO *ck)
@@ -1539,6 +1559,8 @@ extern "C" MMRESULT ds_shim_mmioAdvance(HMMIO h, LPMMIOINFO info, UINT flags)
     MMRESULT r = mmioAdvance(h, info, flags);
     c.res(r);
     ds_info_out(c, info, r);
+    if (r == 0 && info && info->pchBuffer && info->pchEndRead > info->pchNext)
+        dt_hblocks('m', h, info->pchNext, (size_t)(info->pchEndRead - info->pchNext));
     return r;
 }
 extern "C" MMRESULT ds_shim_mmioSetInfo(HMMIO h, LPCMMIOINFO info, UINT flags)

@@ -56,13 +56,18 @@ without `MODERN_BUILD && _WIN64` (strict sweep: below).
   (`ds_init`, the first loads) unless `DsTraceBeforeEpoch=1`.
 - `m` the game thread, `t` another thread (the stream timer's `snd_timer_proc`).
 - Objects by kind and creation order, never a pointer: `D1`, `B12`, `P3`, `L1`, `K1`; handles `m4` (mmio file), `a2`
-  (ACM stream), `r1` (ACM driver), `t1` (timer). Numbers count from the process start, so they are stable when the
-  calls before the epoch are the same (Observed below).
+  (ACM stream), `r1` (ACM driver), `i3` (ACM driver id), `t1` (timer). Numbers count from the process start (the menu
+  before the save load plays sounds too, one buffer per play), so the tool renumbers them per kind by first appearance
+  in the log (`--raw-ids` keeps them), the game thread's lines first.
 - Floats `%.9g`; data as FNV-1a `#hash`: what an Unlock leaves in the locked area, what mmioRead read, what
   acmStreamConvert wrote, a property's data, a wave format. File names without their folder.
 - `?` names: answers of the device that depend on real time (`?dsb.get_status`, `?dsb.get_current_position`,
   `?dsb.get_frequency`).
-- `<frame> b blk <buffer> <n> #hash`: the n-th 64 KiB of everything unlocked into one buffer, in order, on any thread.
+- `<frame> b blk <handle> <n> #hash`: the n-th 64 KiB of the data that came out of an mmio file (mmioRead, mmioAdvance)
+  or an ACM stream (acmStreamConvert's output), counted from the handle's opening, in order, on any thread. First
+  written over the bytes unlocked into a buffer (session 1): wrong, because a stream refill unlocks the whole locked
+  area but ACM fills only `dst_used` of it (`snd_stream_fill_acm`), so what an Unlock covers depends on the play cursor
+  (Observed: block 0 of the music's buffer differed between two plain runs, 2026-12-17).
 - Writing: one lock for the file and the tables (the timer thread writes too); flushed at every frame end
   (`modern_sound_trace_frame`). With the key off a shim tests one flag and one thread-local pointer.
 
@@ -70,13 +75,16 @@ without `MODERN_BUILD && _WIN64` (strict sweep: below).
 1. the game thread's calls, in order, frame by frame. A first difference is classed `answer` (only a `?` result),
    `result` or `call`; for an answer the tool also names the first non-answer difference after it, and for a call an
    earlier answer that differed (the code branched on the device). `--no-results` drops results, out values and the
-   `?` calls (as `sound-trace-diff --no-results`); `--no-queries` the `?` calls only;
+   `?` calls (as `sound-trace-diff --no-results`), and the channel ends `dsb.stop`, `release`, `add_ref` (the ds
+   layer stops and releases a finished channel when `?dsb.get_status` says it no longer plays); `--no-queries` the `?`
+   calls only;
 2. the other threads' calls, in order, **without their frames and without the refill calls** (`?dsb.get_current_position`,
    `dsb.lock`, `dsb.unlock`, `mmio*`, `acmStream*` size / header / convert): the timer refills a stream from where the
    device has played to, so how many of those calls a refill makes, and in which frame, change with real time. What is
    left (stops, plays, volumes, timer kills) must come in the same order. `--strict-timer` compares all of them;
-3. the data: each buffer's `blk` hashes must agree up to the shorter run's count (a stream's bytes are the same and in
-   the same order, only the chunks differ; a run that went on longer in real time wrote more: reported, not counted).
+3. the data: each handle's `blk` hashes must agree block by block (by `n`) where both logs have the block (a stream's
+   bytes are the same and in the same order, only the chunks differ; a run that went on longer in real time decoded
+   more: reported, not counted).
 
 ## Check mode: the recorder (per thread)
 
