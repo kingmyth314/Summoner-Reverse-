@@ -151,7 +151,7 @@ which can flush and leave others behind (the full-buffer cases were added for it
 All Observed, 2026-12-18:
 - `cargo test --release`: 224 passed (3 of this module).
 - Links, "unresolved 0; multiply defined 0": x64 `--rust` (before the font fix 4d8f97b4 was merged), `--rust-check`,
-  `--config fixed` (VC6); plain x64: still in the queue. No settled build: no settle site.
+  `--config fixed` (VC6); plain x64: by the lead at the merge. No settled build: no settle site.
 - Strict sweep of the four units after the windows: 54 match, 0 lost.
 - The units' text outside the windows is unchanged since the D27610 commit (the window lines stripped and compared).
 - The game was not run by the porter. The acceptance runs had not come back when this was written (Unknown).
