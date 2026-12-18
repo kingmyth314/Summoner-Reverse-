@@ -165,6 +165,11 @@ static void grt_bm(int bm)
     bm_get_dimensions(bm, &w, &h);
     grt_call.i(w);
     grt_call.i(h);
+    // An animated texture: which of its frames is shown now (1..n; round 10). The name alone hid a clock that differed
+    // between runs: the water and the glows drew other pixels under an identical trace.
+    int anim = bm_get_current_frame(bm) - bm_handle_to_index(bm);
+    if (anim > 0)
+        grt_call.i(anim);
     char word[48];
     const char *n = grt_bm_name(bm);
     size_t k = 0;
@@ -172,6 +177,8 @@ static void grt_bm(int bm)
         word[k] = (n[k] <= ' ' || n[k] >= 0x7f) ? '_' : n[k];
     word[k] = 0;
     grt_det_add(" bm %d:%s:%dx%d", bm, word, w, h);
+    if (anim > 0)
+        grt_det_add(" frame %d", anim);
 }
 
 static void grt_mode(gr::Mode m)
@@ -576,6 +583,12 @@ void grt_levelrender_draw_list(lobj *l, int alpha, unsigned int num_lights, atta
         grt_part_end("faces");
         if (m->num_groups > 0)
             grt_call.bulk(m->groups, (size_t)m->num_groups * sizeof(s3d_render_group));
+        // Each group's texture, as the draw list picks it (the first face's), with an animated one's current frame.
+        grt_part_begin();
+        for (int g = 0, fb = 0; g < m->num_groups; fb += m->groups[g].num_faces, g++)
+            if (fb < nf && l->faces[fb].texture)
+                grt_bm(level_texture_bms[l->faces[fb].texture - 1]);
+        grt_part_end("tex");
     }
     char word[40];
     size_t k = 0;
