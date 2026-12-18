@@ -112,7 +112,9 @@ try {
   mkdirSync(join(game, "savetest"), { recursive: true });
   const dst = join(game, "savetest", "repro.sav");
   copyFileSync(save, dst);
-  const now = new Date(); utimesSync(dst, now, now);
+  // A fixed file date (2026-12-17, round 9): the save screen draws each save's date, so a run-time date made two runs
+  // differ. 2027-01-01 is later than any real file, so repro.sav still sorts first (newest) in the save list.
+  const fixedDate = new Date("2027-01-01T00:00:00Z"); utimesSync(dst, fixedDate, fixedDate);
   const tracePath = join(game, traceName);
   if (existsSync(tracePath)) unlinkSync(tracePath);
   const fileTracePath = join(game, fileTraceName);
