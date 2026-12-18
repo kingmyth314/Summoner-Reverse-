@@ -167,6 +167,23 @@ pub mod shops;
 pub mod status;
 #[cfg(feature = "search")]
 pub mod skill_spell;
+// Round 9 of the parallel port (2026-12-17, evening).
+#[cfg(feature = "search")]
+pub mod saveload;
+#[cfg(feature = "search")]
+pub mod options;
+#[cfg(feature = "search")]
+pub mod automap;
+#[cfg(feature = "search")]
+pub mod side_screens;
+#[cfg(feature = "search")]
+pub mod sound_lib;
+#[cfg(feature = "search")]
+pub mod ds_layer;
+#[cfg(feature = "search")]
+pub mod sndstream;
+#[cfg(feature = "search")]
+pub mod game_sound;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]

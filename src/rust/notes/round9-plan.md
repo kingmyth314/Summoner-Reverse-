@@ -1,7 +1,7 @@
 # Round 9 of the Rust port: plan (draft, 2026-12-17)
 
-Drafted on 2026-12-17 at the owner's request, after round 8 (pushed, fb3a211b), with the advisor. Not launched: it
-needs the owner's go.
+Drafted on 2026-12-17 at the owner's request, after round 8 (pushed, fb3a211b), with the advisor. Launched on the owner's go
+(2026-12-17, evening).
 
 ## Summary
 
@@ -112,3 +112,12 @@ about 3 hours (about 240 scenarios on three builds).
 
 Left: rendering (634 functions, rounds 10-11), then the script editor and listbox, `summoner.cpp`, the allocators
 and the host (round 12), then the switch.
+
+## The owner's answers (2026-12-17, evening)
+
+1. Go for round 9.
+2. The three multiplayer screens may be left out or pushed to the end.
+3. DirectSound through C++ shims is fine, with a note to circle back (docs/future/rust-full-port.md, "Before the
+   switch").
+4. The fixed clock for the save screen is fine if it helps testing, as long as everything is back to normal when the
+   whole project is finished (the same list).

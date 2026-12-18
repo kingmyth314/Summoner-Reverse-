@@ -245,6 +245,30 @@ void exp_frame_end()
 #ifdef RUST_SKILL_SPELL
     rust_skill_spell_frame();
 #endif
+#ifdef RUST_SAVELOAD
+    rust_saveload_frame();
+#endif
+#ifdef RUST_OPTIONS
+    rust_options_frame();
+#endif
+#ifdef RUST_AUTOMAP
+    rust_automap_frame();
+#endif
+#ifdef RUST_SIDE_SCREENS
+    rust_side_screens_frame();
+#endif
+#ifdef RUST_SOUND_LIB
+    rust_sound_lib_frame();
+#endif
+#ifdef RUST_DS_LAYER
+    rust_ds_layer_frame();
+#endif
+#ifdef RUST_SNDSTREAM
+    rust_sndstream_frame();
+#endif
+#ifdef RUST_GAME_SOUND
+    rust_game_sound_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -473,6 +497,30 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_SKILL_SPELL
     rust_skill_spell_level_loaded();
+#endif
+#ifdef RUST_SAVELOAD
+    rust_saveload_level_loaded();
+#endif
+#ifdef RUST_OPTIONS
+    rust_options_level_loaded();
+#endif
+#ifdef RUST_AUTOMAP
+    rust_automap_level_loaded();
+#endif
+#ifdef RUST_SIDE_SCREENS
+    rust_side_screens_level_loaded();
+#endif
+#ifdef RUST_SOUND_LIB
+    rust_sound_lib_level_loaded();
+#endif
+#ifdef RUST_DS_LAYER
+    rust_ds_layer_level_loaded();
+#endif
+#ifdef RUST_SNDSTREAM
+    rust_sndstream_level_loaded();
+#endif
+#ifdef RUST_GAME_SOUND
+    rust_game_sound_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

@@ -261,6 +261,19 @@ The pilots' results set the order of the later phases. Round 5 needs the owner's
 - **Step 0.3:** following the owner's word that the C++ project stays as it is, plain `blend_bone_keys` keeps its
   never-written quaternion and `avoid_add_primitive`'s VC6 rounding is not fixed.
 
+## Before the switch: items to circle back to
+
+Owner's rule (2026-12-17): anything done only to make the port or its tests easier is listed here, and each is
+undone, finished or decided before the project is called done. The lead adds to the list as items appear.
+
+| Item | Since | What must happen before the end |
+|---|---|---|
+| Every module's C++ is still linked beside its Rust | 2026-12-17 (owner) | taken out in one step after a full test (backup tag `cpp-reference-2026-12-17`) |
+| DirectSound is called through small C++ shims (round 9) | 2026-12-17 (owner) | the shims move into Rust as hand-written `#[repr(C)]` method tables when the host is ported (round 12); no new crate |
+| A fixed clock for the save screen under repeatable runs (round 9; 64-bit harness only) | 2026-12-17 (owner) | confirm the player build reads the real clock (the override is active only under `[Debug]` repeatable runs); remove it with the harness if the harness leaves the player build |
+| The multiplayer screens (character select, level select, item trade) are not ported | 2026-12-17 (owner: "left out or pushed to the end") | decide at the end with multiplayer itself (stubbed so far) |
+| The 64-bit rounding spots (`lobj_raycast_bsp`, `seg2d_intersect`, `ix_sphere_polygon_edge`, `hud_interact_nearest`) | 2026-12-17 (owner: leave them) | nothing, unless a game difference is ever traced to one |
+
 ## Next
 
 Round 4 is drafted in `src/rust/notes/round4-plan.md` and waits for the owner's go. Its first steps are the lock and

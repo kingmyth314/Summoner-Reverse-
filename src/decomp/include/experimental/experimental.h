@@ -393,6 +393,46 @@ void rust_status_level_loaded();
 void rust_skill_spell_frame();
 void rust_skill_spell_level_loaded();
 #endif
+#ifdef RUST_SAVELOAD
+// modern/rust_saveload.cpp (Rust port round 9, the save and load screen: new_saveload): counters every 5 s from exp_frame_end, level hook.
+void rust_saveload_frame();
+void rust_saveload_level_loaded();
+#endif
+#ifdef RUST_OPTIONS
+// modern/rust_options.cpp (Rust port round 9, the options screen: new_options): counters every 5 s from exp_frame_end, level hook.
+void rust_options_frame();
+void rust_options_level_loaded();
+#endif
+#ifdef RUST_AUTOMAP
+// modern/rust_automap.cpp (Rust port round 9, the automaps: new_automap, unnamed_worldmap_automap_0x42f1e0): counters every 5 s from exp_frame_end, level hook.
+void rust_automap_frame();
+void rust_automap_level_loaded();
+#endif
+#ifdef RUST_SIDE_SCREENS
+// modern/rust_side_screens.cpp (Rust port round 9, the journal, assessment, tutorial and credits screens: new_journal, new_assess, new_tutorial, new_credits): counters every 5 s from exp_frame_end, level hook.
+void rust_side_screens_frame();
+void rust_side_screens_level_loaded();
+#endif
+#ifdef RUST_SOUND_LIB
+// modern/rust_sound_lib.cpp (Rust port round 9, the sound library and EAX: unnamed_snd_0x5204c0, unnamed_eax_0x521e40): counters every 5 s from exp_frame_end, level hook.
+void rust_sound_lib_frame();
+void rust_sound_lib_level_loaded();
+#endif
+#ifdef RUST_DS_LAYER
+// modern/rust_ds_layer.cpp (Rust port round 9, the DirectSound layer: unnamed_ds_0x55bf90, unnamed_ds3d_0x55ddb0): counters every 5 s from exp_frame_end, level hook.
+void rust_ds_layer_frame();
+void rust_ds_layer_level_loaded();
+#endif
+#ifdef RUST_SNDSTREAM
+// modern/rust_sndstream.cpp (Rust port round 9, the sound streams: unnamed_sndstream_0x566560): counters every 5 s from exp_frame_end, level hook.
+void rust_sndstream_frame();
+void rust_sndstream_level_loaded();
+#endif
+#ifdef RUST_GAME_SOUND
+// modern/rust_game_sound.cpp (Rust port round 9, the game's sounds and emitters: gamesound, unnamed_sound_emitter_0x546150): counters every 5 s from exp_frame_end, level hook.
+void rust_game_sound_frame();
+void rust_game_sound_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)
