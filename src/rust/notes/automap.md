@@ -18,10 +18,14 @@ extern declarations in both units (all under `RUST_AUTOMAP`), `tools/rust-automa
 | End of the pre-port check (draw_map read against the disassembly) | 22:17 |
 | Requests written (lead: screen-trace fields; writer: scenarios) | 22:20 / 22:24 |
 | Rust, glue, header, windows written; first rustc build of the Rust (no warning) | 22:33 |
-| Difftest built (after a tool fix, below); first full run: 0 differences in 64,000 cases | 22:45 / 23:12 |
-| Port committed (95cc8469); helper_trace 3f7b748f merged (3deb697c) | 23:15 |
-
-(The rest of the table is filled in at the end.)
+| Difftest first built; two crashes of the test's world fixed (below); 0 differences in 64,000 cases, then 640,000 (seed 7) | 22:45 / 23:08 |
+| Port committed (95cc8469); helper_trace 3f7b748f merged (3deb697c) | 23:09 |
+| Strict sweep of both units: 66 match, 1 differ, 0 lost | 23:19 |
+| First `--mutate all` (stale exes: the tool trap below), found and fixed | 23:05-23:28 |
+| Plain x64 / `--rust` / VC6 fixed / `--rust-check` linked, each `unresolved 0; multiply defined 0` | 23:28 / 23:38 / 23:35 / 23:46 |
+| Second `--mutate all`: 62 of 64; two cases strengthened, both caught; third run: 64 of 64 | 23:41 / 23:44 / 23:47-00:10 |
+| Acceptance runs by the game agent (writer-automap-level-v3, writer-automap-worldmap, 4 planted faults) | 23:51-23:52 |
+| `cargo test --release`: needed the game side behind `cfg(not(test))` (below); 210 passed | 23:53 |
 
 Code lines of the two units (non-blank, not a `//` comment or preprocessor line, data tables included; base 25d67f0c):
 1,639, of which 145 are the four functions not ported here: 1,494 ported. The Rust: 1,989 such lines.
@@ -227,3 +231,77 @@ empty initialisers, stay C++ (static initialisers).
   (`automap-difftest.exe N SEED t` names each case on stderr, a fourth argument also each stand-in call).
 - **Exports with the unit's prefix:** names that already start with `automap_` export as `rs_automap_<rest>`, the
   others as `rs_automap_<name>`; the difftest's switch names both forms.
+- **`cargo test` links the crate's test binary, which has none of the C++ shims:** the game side of `automap.rs` (the
+  externs, the functions, the exports) sits in `#[cfg(not(test))] mod game` with `pub use game::*`, as status.rs and
+  the other screen modules do; the pure helpers (`map_px`, `fabs_f`, `bit_index`, the C string helpers) are outside it
+  and have four unit tests. The first `cargo test` (23:48) failed to link (`automap_cb_point_in_rect` undefined).
+  This moved code only; the exes the game agent ran (from 3deb697c) predate it, and the difftest was rerun on the moved
+  code (23:53: 0 differences in 640,000 cases).
+
+### Difftest (Observed, 2026-12-17)
+
+`node tools/rust-automap-difftest.mjs` (build lock): 640,000 cases (10,000 per function), **0 differences** (seed 1,
+23:53; also seed 7 at 23:08). The random state: every `.bss` / `.data` variable of both units (buttons, modes -1..7,
+the 32 labels with types 0..3, layers -1..3, texts up to 31 bytes with newlines, screen positions with -1, the selected
+label one of the labels, the label text up to 120 bytes, scales 0 or up to 60, the corners with 0, -0, NaN, inf and
+1e20 and equal corners, the reveal grid -1..39, the locations with flags 0..7 and navpoints, state 7's message), the
+level info (0..10 layers, layer maps with -1, the automap index table), the 51 levels' map layer counts (-1..3, tiny
+for automap_clear_all), the camera heading with NaN / inf, three characters, two players and four navpoints in
+living / party lists of 0..2 members, the console flags and argument bits, the gr modes, both string formats of
+localized string 639, the three resolutions and both suffixes, the cursor on a button / in the view / on the selected
+label's box / on the hovered marker / anywhere, every key the screen takes and others. The stand-ins answer from a
+hash (bitmaps -1 or a handle, sizes 0..2048, split lines up to 2 bytes past the text, vertices projected or behind,
+cull results, the savegame bits and the label count around 0x80, the label table file never opening).
+**64 of 64 mutants caught** (`--mutate all`, 64,000 cases each, 23:47-00:10; before that the two weakest,
+`automap_mouse_to_map_cell` (`>= 0` to `> 0`) and `automap_labels_hover` (the in-box mode), were caught only after
+their cases were strengthened: 900 and 713 differences in 10,000 calls).
+
+## The screen check
+
+**Screen trace (format 4, helper_trace's bc1f2d14, merged):** `S3` / `L3` / `B3` (the map screen: every field this
+module asked for at 22:20, `R9\lead\requests.md`) and `WM` / `WL` (the world map markers). No request left open.
+
+**Planted faults** (`[Debug] RustAutomapFault=N` in the normal `--rust` exe, read by the glue at the first frame and
+logged as `rust automap: PLANTED FAULT N`; 0 or absent in every normal run; set it only through a scenario's `#ini`
+line): `1` state (automap_center_on_player's centred scroll x + 1), `2` draw (the level name 1 px lower), `3` state
+(each world map location's label width + 1), `4` draw (the location name 1 px right).
+
+### Acceptance (Observed, 2026-12-17, the game agent's runs 23:51-23:52; `R9\game\results\automap-*.txt`)
+
+Exes built from 3deb697c: `--rust`, `--rust-check`; the game agent's settled reference and plain.
+
+| Scenario | Frames | `--rust` vs settled | `--rust-check` vs settled | check log |
+|---|---|---|---|---|
+| writer-automap-level-v3 | 3,190 | state trace and ScreenTrace (state and draw hash) identical; GrTrace first differs at frame 120, kind tmapper (count equal, sub-hash differs) | state, ScreenTrace identical; GrTrace frame 1 (the loading screen, as every lane's check exe) | 0 `differs` in 41,495 compared calls (automap_frame 2,064 compared of 2,072, handle_click 1,664 of 1,670, label_text_input 302, drag_scroll 70, is_cell_revealed 11,208 sampled of 168,398) |
+| writer-automap-worldmap | 1,580 | state trace and ScreenTrace identical; GrTrace first differs at frame 1340, kind tmapper | state, ScreenTrace identical; GrTrace frame 1 | 0 `differs` in 6,323 compared calls (worldmap_frame 1,798 of 1,802; each marker function 1,801; reveal_cell 198,505) |
+
+The GrTrace tmapper differences: the same frames differ between the coverage build and plain (both C++ only) in the
+writer's own runs of these scenarios (`R9\scen-queue\writer-automap-level.result`, `-worldmap.result`: "coverage vs
+plain ... first difference: epoch 1 frame 120 / 1340, kind tmapper"), while two plain runs are identical; so the
+tmapper sub-hash depends on the exe, not on this port (Inferred; the tmapper is gr_bitmap_float's path: the camera
+icon and the world map markers). Open for the lead: name the call with `GrTraceDumpFrom/To` on both builds.
+
+**Planted faults (against settled):** fault 1 on writer-automap-level-v3: caught at frame 120 by the screen trace's
+state hash (1,732 frames) and the draw hash, and by the state trace from frame 660; fault 2: draw hash only (2,070
+frames), state trace and state hash unchanged; fault 3 on writer-automap-worldmap: state hash from frame 1 (1,580
+frames) and the draw hash; fault 4: draw hash only (1,079 frames). All four "PLANTED FAULT" lines logged.
+
+Still to run (requested, `R9\game\requests.md` 23:40): writer-automap-layers-palace / -catacombs, -label-click,
+automap-rdrag, writer-r9-journal-automap, writer-console-r9 and writer-states-credits-debughelp on these exes.
+
+## For the lead
+
+- Difftest: `node tools/rust-automap-difftest.mjs` and `--mutate all` (build lock; about 25 minutes for the 64
+  mutants). The test binary takes `CASES SEED [t [t]]`: a third argument names each case on stderr, a fourth each
+  stand-in call (to find a crash).
+- Builds: `--config experimental --compiler clang --arch x64` with `--rust`, `--rust-check` and plain; VC6
+  `--config fixed`; `VC6_STRICT=1 node tools/vc6-sweep.mjs --only "new_automap|unnamed_worldmap_automap" --check
+  src/decomp/vc6-matches.txt` (66 match, 1 differ, 0 lost). No settle site, so no settled build of this lane's own.
+- `cargo test --release` in src/rust/pathfinding (210 passed, 2026-12-17 23:53).
+- Acceptance: the scenarios above, settled against `--rust` (state trace, ScreenTrace with draws, GrTrace) and
+  `--rust-check` (no `rust automap: ... differs` line); the planted faults with `#ini Debug RustAutomapFault=1..4`.
+  Never run `save_map_labels` in a scenario (it rewrites automap_labels.tbl in the test folder).
+- Shared-file requests: none open (the screen-trace fields landed in format 4).
+- Open: the GrTrace tmapper difference between exes (above); `cmd_save_map_labels` is class (b) only on purpose;
+  states 7 and 9 are reached only through the harness (writer-states-credits-debughelp, `calli`), class (a) with that
+  note once it runs.

@@ -28,9 +28,9 @@
 //! by label index, automap_buttons[pressed + 1], automap_label_type_colors[type], level_layer_maps[layer],
 //! level_layer_automap_index[layer] and level_script_table[level]. Integer sums wrap as the C++'s do in practice.
 
-use crate::glue::{cvtt, sqrt_f64};
+use crate::glue::cvtt;
 use core::ffi::{c_char, c_void};
-use core::ptr::{addr_of, addr_of_mut, null, null_mut};
+use core::ptr::null;
 
 pub const C_LOAD_BITMAPS: usize = 0;
 pub const C_INIT: usize = 1;
@@ -228,6 +228,128 @@ pub struct Margins {
     pub top: i32,
     pub bottom: i32,
 }
+
+// ---- Pure helpers (cargo test builds these) ---------------------------------------------------------------------
+
+#[inline(always)]
+fn w(x: f32) -> f64 {
+    x as f64
+}
+#[inline(always)]
+fn wi(x: i32) -> f64 {
+    x as f64
+}
+unsafe fn c_strlen(s: *const c_char) -> usize {
+    let mut n = 0;
+    while *s.add(n) != 0 {
+        n += 1;
+    }
+    n
+}
+unsafe fn c_strcpy(d: *mut c_char, s: *const c_char) {
+    let mut i = 0;
+    loop {
+        let c = *s.add(i);
+        *d.add(i) = c;
+        if c == 0 {
+            break;
+        }
+        i += 1;
+    }
+}
+unsafe fn c_strcat(d: *mut c_char, s: *const c_char) {
+    c_strcpy(d.add(c_strlen(d)), s);
+}
+/// strncpy: at most n bytes, the rest of the n bytes zero when the source is shorter.
+unsafe fn c_strncpy(d: *mut c_char, s: *const c_char, n: usize) {
+    let mut i = 0;
+    while i < n && *s.add(i) != 0 {
+        *d.add(i) = *s.add(i);
+        i += 1;
+    }
+    while i < n {
+        *d.add(i) = 0;
+        i += 1;
+    }
+}
+unsafe fn c_strchr(s: *const c_char, c: u8) -> *const c_char {
+    let mut p = s;
+    loop {
+        if *p as u8 == c {
+            return p;
+        }
+        if *p == 0 {
+            return null();
+        }
+        p = p.add(1);
+    }
+}
+/// The player's map pixel (x or y) at the zoom: (int)(size * fraction * zoom + 0.5f).
+#[inline(always)]
+fn map_px(size: i32, frac: f32, z: f32) -> i32 {
+    cvtt(wi(size) * w(frac) * w(z) + 0.5)
+}
+/// (float)fabs(a - b) of two floats: the float overload (fabsf) of the difference rounded to float.
+#[inline(always)]
+fn fabs_f(d: f64) -> f32 {
+    let f = d as f32;
+    f32::from_bits(f.to_bits() & 0x7fff_ffff)
+}
+#[inline(always)]
+fn bit_index(layer: i32, x: i32, y: i32) -> i32 {
+    (((layer << 6).wrapping_add(y)) << 6).wrapping_add(x)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn map_pixel_in_double() {
+        // (int)(size * fraction * zoom + 0.5f) in double: 0.5 rounds up exactly, 1.25 zoom.
+        assert_eq!(map_px(100, 0.5, 1.25), 63);
+        assert_eq!(map_px(0, 0.3, 1.6), 0);
+        assert_eq!(map_px(2048, f32::NAN, 1.0), i32::MIN);
+    }
+    #[test]
+    fn fabs_of_the_rounded_difference() {
+        assert_eq!(fabs_f(-3.0), 3.0);
+        assert_eq!(fabs_f(1e300), f32::INFINITY);
+        assert_eq!(fabs_f(-0.0).to_bits(), 0);
+    }
+    #[test]
+    fn reveal_bit_index() {
+        assert_eq!(bit_index(0, 0, 0), 0);
+        assert_eq!(bit_index(1, 2, 3), (64 + 3) * 64 + 2);
+        assert_eq!(bit_index(-1, 5, 0), -4096 + 5);
+    }
+    #[test]
+    fn strncpy_pads() {
+        let src = *b"ab\0zz";
+        let mut dst = [7i8; 6];
+        unsafe { c_strncpy(dst.as_mut_ptr() as *mut c_char, src.as_ptr() as *const c_char, 5) };
+        assert_eq!(dst, [b'a' as i8, b'b' as i8, 0, 0, 0, 7]);
+        assert_eq!(unsafe { c_strlen(dst.as_ptr() as *const c_char) }, 2);
+        let mut buf = [0 as c_char; 8];
+        unsafe {
+            c_strcpy(buf.as_mut_ptr(), b"x\n\0".as_ptr() as *const c_char);
+            c_strcat(buf.as_mut_ptr(), b"y\0".as_ptr() as *const c_char);
+            assert_eq!(c_strlen(buf.as_ptr()), 3);
+            assert!(c_strchr(buf.as_ptr(), b'\n') == buf.as_ptr().add(1));
+            assert!(c_strchr(buf.as_ptr(), b'q').is_null());
+        }
+    }
+}
+
+#[cfg(not(test))]
+pub use game::*;
+
+// The game side: the C++ data and the glue's shims (not linked by cargo test).
+#[cfg(not(test))]
+mod game {
+use super::*;
+use core::ffi::{c_char, c_void};
+use core::ptr::{addr_of, addr_of_mut, null, null_mut};
+use crate::glue::{cvtt, sqrt_f64};
 
 #[allow(non_upper_case_globals)]
 extern "C" {
@@ -448,14 +570,6 @@ extern "C" {
 
 // ---- Helpers --------------------------------------------------------------------------------------------------------
 
-#[inline(always)]
-fn w(x: f32) -> f64 {
-    x as f64
-}
-#[inline(always)]
-fn wi(x: i32) -> f64 {
-    x as f64
-}
 
 /// automap_get_zoom (the inline of new_automap.cpp): the resolution zoom of the map bitmap.
 #[inline(always)]
@@ -474,51 +588,6 @@ macro_rules! cs {
     };
 }
 
-unsafe fn c_strlen(s: *const c_char) -> usize {
-    let mut n = 0;
-    while *s.add(n) != 0 {
-        n += 1;
-    }
-    n
-}
-unsafe fn c_strcpy(d: *mut c_char, s: *const c_char) {
-    let mut i = 0;
-    loop {
-        let c = *s.add(i);
-        *d.add(i) = c;
-        if c == 0 {
-            break;
-        }
-        i += 1;
-    }
-}
-unsafe fn c_strcat(d: *mut c_char, s: *const c_char) {
-    c_strcpy(d.add(c_strlen(d)), s);
-}
-/// strncpy: at most n bytes, the rest of the n bytes zero when the source is shorter.
-unsafe fn c_strncpy(d: *mut c_char, s: *const c_char, n: usize) {
-    let mut i = 0;
-    while i < n && *s.add(i) != 0 {
-        *d.add(i) = *s.add(i);
-        i += 1;
-    }
-    while i < n {
-        *d.add(i) = 0;
-        i += 1;
-    }
-}
-unsafe fn c_strchr(s: *const c_char, c: u8) -> *const c_char {
-    let mut p = s;
-    loop {
-        if *p as u8 == c {
-            return p;
-        }
-        if *p == 0 {
-            return null();
-        }
-        p = p.add(1);
-    }
-}
 #[inline(always)]
 unsafe fn view_pos(k: usize) -> i32 {
     *(addr_of!(automap_view_pos) as *const i32).offset(resolution_index as isize * 2 + k as isize)
@@ -681,11 +750,6 @@ unsafe fn select_label(index: i32) {
     }
 }
 
-/// The player's map pixel (x or y) at the zoom: (int)(size * fraction * zoom + 0.5f).
-#[inline(always)]
-fn map_px(size: i32, frac: f32, z: f32) -> i32 {
-    cvtt(wi(size) * w(frac) * w(z) + 0.5)
-}
 
 unsafe fn center_on_player() {
     count(C_CENTER_ON_PLAYER);
@@ -1822,12 +1886,6 @@ unsafe fn find_map_corners() {
     automap_cb_labels_parse_table();
 }
 
-/// (float)fabs(a - b) of two floats: the float overload (fabsf) of the difference rounded to float.
-#[inline(always)]
-fn fabs_f(d: f64) -> f32 {
-    let f = d as f32;
-    f32::from_bits(f.to_bits() & 0x7fff_ffff)
-}
 
 unsafe fn reveal_around_party() {
     count(C_REVEAL_AROUND_PARTY);
@@ -1878,10 +1936,6 @@ unsafe fn has_map_corners() -> i32 {
     automap_corners_found
 }
 
-#[inline(always)]
-fn bit_index(layer: i32, x: i32, y: i32) -> i32 {
-    (((layer << 6).wrapping_add(y)) << 6).wrapping_add(x)
-}
 
 unsafe fn is_cell_revealed(level: i32, layer: i32, x: i32, y: i32) -> i32 {
     count(C_IS_CELL_REVEALED);
@@ -2151,3 +2205,4 @@ export!(rs_automap_state7_frame => state7_frame());
 export!(rs_automap_state_credits_enter => state_credits_enter());
 export!(rs_automap_state_credits_frame => state_credits_frame());
 
+} // mod game
