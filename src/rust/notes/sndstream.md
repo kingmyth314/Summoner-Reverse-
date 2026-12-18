@@ -27,7 +27,7 @@ the MS-ADPCM converter through msacm32 (`acm_*`) and the RIFF wave reader throug
 - `snd_timer_proc` is compared on the multimedia timer's own thread, under `snd_stream_lock` (the glue takes it first:
   the lock order the game already has). All check state is per thread.
 - The differential test (two sides on the same world: real mmio and ACM, a fake ring buffer and timer, one injected
-  failure per case): 5,000 cases, 0 differences, all 26 functions called on the Rust side; 26 of 26 mutants caught.
+  failure per case): 5,000 cases, 0 differences, all 26 functions called on the Rust side; 27 of 27 mutants caught.
 - The check mode run out of the game (`--check`: the real glue, helper_sound's real shims, real mmio / ACM / timers):
   400 cases, 7,054 compared calls, 0 differences, 72 of them `snd_timer_proc` on the multimedia timer's thread; the
   check-mode mutants are caught (below).
@@ -48,6 +48,7 @@ the MS-ADPCM converter through msacm32 (`acm_*`) and the RIFF wave reader throug
 | difftest 5,000 cases; check-mode difftest 400 cases, 0 differences | 23:19 |
 | all builds done (plant builds, plain x64, fixed VC6, the unit's strict sweep) | 23:27 |
 | acceptance request written to `R9\game\requests.md` | 23:16 |
+| advisor review; fixes (lock, scratch hashes, mutants), 70bd49b3 merged, all exes rebuilt | 23:35-23:45 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -148,11 +149,18 @@ write; the caller's buffers ("post ranges", heap copies sized at entry: `*writte
 state kept and the state before written back; the Rust with `ds_shim_replay_begin` and the side calls answered;
 `ds_shim_replay_end` (missing, extra or differing device calls and bytes), the side lists, the results, the snapshot
 and the post ranges compared; the C++'s state and bytes written back (the game always goes on with the C++'s).
+- **The shared scratch buffers are not compared by hash** (corrected 23:35; the first version hashed both after each
+  side): the game thread's stream opens write `ds_stream_src_buffer` while the timer thread refills another stream (a
+  race the original has), so a hash could differ with no Rust error; a Rust that wrote wrong bytes there still shows
+  in the replay (Convert's source hash, Unlock's bytes). And since the same fix, the game thread's `wav_read` and
+  `acm_convert` comparisons take `snd_stream_lock` while it exists (between snd_stream_init's and snd_stream_close_all's
+  comparisons): their buffer can be `ds_stream_src_buffer` (ds_stream_read_chunk), which a timer comparison writes and
+  puts back.
 - **Snapshots, narrow on purpose:** a stream function snapshots only its own `snd_streams[i]` and that buffer's
   `data_ck` (wav_read counts it down); `snd_stream_start`, `_init` and `_close_all` the 16 slots; the acm functions the
   four driver globals. The two shared scratch buffers (`ds_stream_src_buffer`, 88,300 bytes; `snd_acm_out_buf`,
-  180,000) are compared by hash after each side and not written back: both sides write the same bytes when they agree
-  (the replayed convert writes the C++'s output), and every use refills them first.
+  180,000) are neither snapshotted nor written back: both sides write the same bytes when they agree (the replayed
+  convert writes the C++'s output), and every use refills them first.
 - **Threads:** the check state (depth, mode, snapshot, side records, scratch blocks) is one heap context per thread
   (`thread_local` pointer), and the shims' recorder is per thread too. `snd_timer_proc` compares on the timer thread
   with `snd_stream_lock` held by the glue around the whole comparison (the C++ side's own Enter is recursive); every
@@ -214,8 +222,14 @@ and the post ranges compared; the C++'s state and bytes written back (the game a
   cases; they only add cases). The two first not caught, and why: `find_free` returning -1 for slot 15 (no case had 15 busy slots: cases
   with 1, 15 and 16 busy slots added, now caught in 72 cases), and `fill_acm`'s seek back over an unconverted rest
   (`src_used < got`): the MS-ADPCM driver converted every read whole in every case, also with a data chunk cut inside a
-  block, so that branch is **not exercised** by the difftest (Unknown whether the game ever takes it); the mutant is
-  now the ENDED flag of the same function.
+  block, so that branch was not exercised (Unknown whether the game ever takes it).
+- **Correction (23:42, after the advisor's review):** the fake converter now makes its injected event a short use
+  (the last 7 source bytes left unused) instead of a failure, so the seek back runs; `fill_acm` has two mutants (the
+  ENDED flag and the seek's sign), and the acm_init mutant changes acmDriverPriority's arguments instead of the version
+  bound (which only one injected failure index could reach). The full `--mutate all` rerun on the final difftest:
+  **27 of 27 caught** (the seek mutant in 12 cases, the enum callback's in 20, the rest 72 to 1,080; acm_stream_size's
+  by a crash of the mutant). The plain run after the change: 5,000 cases, 0 differences; the check-mode run: 7,054
+  compared calls, 0 differences, 72 on the timer thread.
 - The check mode out of the game (`--check`, 400 cases, 36.8 s): the glue in RUST_SNDSTREAM_CHECK, the shims' record /
   replay, real mmio / ACM / timers, the fake ring behind a shim proxy: `rust sndstream: at exit: 0 differences in 7054
   compared calls; 21352 Rust calls, 7426 C++ calls; 0 calls inside another module's check (C++ only), 72 compared off
@@ -239,10 +253,16 @@ and the check build's side-call defines), difftest 1,029 + 105 + 22, tool 164.
 
 ## Open risks (Inferred unless tagged)
 
-- The game thread's wav_* / acm_* comparisons run without the stream lock; the only state they share with a timer
-  thread comparison is `acm_initialized` (the same value written back once the driver is up).
-- The timer thread's comparison holds `snd_stream_lock` a little longer than the C++ alone (a snapshot of 0x1c + 20
-  bytes and two hashes of 268 KB per tick); the game thread's ds calls that take the lock wait that long.
+- The game thread's wav_open / wav_descend_data / wav_close / acm_* comparisons (all but wav_read and acm_convert) run
+  without the stream lock; the only state they share with a timer thread comparison is `acm_initialized` (the same
+  value written back once the driver is up).
+- The timer thread's comparison holds `snd_stream_lock` a little longer than the C++ alone (a 48-byte snapshot and the
+  replay per tick), and the game thread's wav_read / acm_convert comparisons hold it too (a stream open's reads); the
+  other side waits that long. Inside ds_layer's check (merged build) those two calls run the C++ alone, without it.
+- The timer thread's compared refills and a game thread stream open can still meet in `ds_stream_src_buffer` outside
+  my comparisons (ds_layer's C++, or my C++-only nested calls): the original's race, which a replay compare could see
+  as a differing Convert source hash.
 - In another module's replay my unit's C++ makes its mallocs again (two ~40-byte blocks per replayed wav_open leak in
   check builds only) and skips its frees and its lock init / delete (counted).
-- fill_acm's seek back (`src_used < got`) is not exercised by any test (above).
+- fill_acm's seek back (`src_used < got`) runs only through the difftest's injected short use; Unknown whether the real
+  MS-ADPCM driver ever leaves a rest in the game.
