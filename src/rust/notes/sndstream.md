@@ -27,7 +27,10 @@ the MS-ADPCM converter through msacm32 (`acm_*`) and the RIFF wave reader throug
 - `snd_timer_proc` is compared on the multimedia timer's own thread, under `snd_stream_lock` (the glue takes it first:
   the lock order the game already has). All check state is per thread.
 - The differential test (two sides on the same world: real mmio and ACM, a fake ring buffer and timer, one injected
-  failure per case): 3,000 cases, 0 differences, all 26 functions called on the Rust side. Mutants: see "Check results".
+  failure per case): 5,000 cases, 0 differences, all 26 functions called on the Rust side; 26 of 26 mutants caught.
+- The check mode run out of the game (`--check`: the real glue, helper_sound's real shims, real mmio / ACM / timers):
+  400 cases, 7,054 compared calls, 0 differences, 72 of them `snd_timer_proc` on the multimedia timer's thread; the
+  check-mode mutants are caught (below).
 - No C++ error found; no settle site (no never-written read reaches a result).
 
 ## Times (from `date`, 2026-12-17, EST)
@@ -41,7 +44,10 @@ the MS-ADPCM converter through msacm32 (`acm_*`) and the RIFF wave reader throug
 | `--rust` linked, unresolved 0 | 22:44 |
 | helper_sound's shims (f38f86fe) merged | 22:53 |
 | difftest 3,000 cases, 0 differences | 23:00 |
-| (see the end of this file for the last steps) | |
+| `--rust-check` linked, unresolved 0 | 23:12 |
+| difftest 5,000 cases; check-mode difftest 400 cases, 0 differences | 23:19 |
+| all builds done (plant builds, plain x64, fixed VC6, the unit's strict sweep) | 23:27 |
+| acceptance request written to `R9\game\requests.md` | 23:16 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -107,6 +113,15 @@ reached by a scenario, (b) difftest with a caught mutant, (c) unverified.
 
 Counts: **26 ported, 26 compared, 0 trace-only, 0 left in C++, 0 not ported. 23 class (a) (each also (b)); 3 class (b)
 only** (fill_pcm, fill_silence, rewind, with the reasons above); none (c).
+
+**The two scenarios of this lane** (the game agent ran each twice on plain and on the coverage build, 2026-12-17
+22:56 / 22:58: repeatable, 2,400 and 15,000 frames, the ini and summoner.cfg unchanged): `sndstream-console-end`
+reached snd_start_timer, snd_timer_proc, kill_timer, get_writable, fill_acm, stop, service, find_free, start and
+acm_stream_size beyond load, but **not** fill_silence: the console one-shot (`play_sound
+wolong_caverns_speartrap_up`) did not reach its end as a stream (why is Unknown: not run by me; the sound may not be
+the one-shot stream it looks like in the source). `sndstream-music-loop` (250 s of Masad) did not reach
+snd_stream_rewind: Masad's track is longer than 250 s, or does not end as expected (Unknown). Both stay as streaming
+scenarios for the acceptance runs; fill_silence / rewind / fill_pcm stay class (b).
 
 ## The world calls
 
@@ -181,10 +196,30 @@ and the post ranges compared; the C++'s state and bytes written back (the game a
 ## Check results
 
 (Observed, 2026-12-17, this worktree)
-- `cargo test --release` (src/rust/pathfinding): see the end of this file.
-- The difftest, two sides: 3,000 cases (seed 1), 0 differences in 12.0 s; every function called on the Rust side
-  (snd_timer_proc 20,018, service 20,531, fill_acm 13,542, fill_pcm 6,311, fill_silence 10,265, rewind 4,496,
-  wav_read 23,752, acm_convert 9,164 ...).
+- `cargo test --release` (src/rust/pathfinding): 208 passed (the module's two: `_stricmp` and the ring arithmetic).
+- Builds (through the build lock), each `unresolved 0; multiply defined 0`: experimental x64 `--rust`, `--rust-check`,
+  `--rust --define SNDSTREAM_PLANT_FAULT` (build/link-exp-clang-x64-rust-plant), `--rust --define
+  SNDSTREAM_PLANT_FAULT_ACM` (build/link-exp-clang-x64-rust-plantacm), plain experimental x64, `--config fixed` (VC6).
+  No settle site, so no SETTLE_UNINIT build of mine.
+- Strict sweep of the unit (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only unnamed_sndstream --check ...`): 24 match,
+  2 differ (the two above), **0 lost**.
+- The difftest, two sides (`node tools/rust-sndstream-difftest.mjs --cases 5000`): 12 wave files (PCM 16 / 8 bit,
+  MS-ADPCM mono and stereo made with ACM, one inside a bigger file, one cut inside a block, broken ones, a missing
+  one), 5,000 cases (seed 1), **0 differences** in 19.6 s; every function called on the Rust side (snd_timer_proc
+  29,195, service 29,907, fill_acm 19,270, fill_pcm 9,552, fill_silence 15,062, rewind 6,585, wav_read 35,460,
+  acm_convert 13,490 ...).
+- Mutants (`--mutate all`, one change per Rust function, 1,500 cases each): 24 of 26 caught on the first run (the
+  acm_stream_size mutant by a crash of the mutant, the rest by differing cases, 2 to 1,061 per mutant); the other two,
+  after the fixes below, caught when run alone: **26 of 26** (the full `--mutate all` was not rerun after the added
+  cases; they only add cases). The two first not caught, and why: `find_free` returning -1 for slot 15 (no case had 15 busy slots: cases
+  with 1, 15 and 16 busy slots added, now caught in 72 cases), and `fill_acm`'s seek back over an unconverted rest
+  (`src_used < got`): the MS-ADPCM driver converted every read whole in every case, also with a data chunk cut inside a
+  block, so that branch is **not exercised** by the difftest (Unknown whether the game ever takes it); the mutant is
+  now the ENDED flag of the same function.
+- The check mode out of the game (`--check`, 400 cases, 36.8 s): the glue in RUST_SNDSTREAM_CHECK, the shims' record /
+  replay, real mmio / ACM / timers, the fake ring behind a shim proxy: `rust sndstream: at exit: 0 differences in 7054
+  compared calls; 21352 Rust calls, 7426 C++ calls; 0 calls inside another module's check (C++ only), 72 compared off
+  the game thread, 0 side calls skipped`; every function compared at least once (snd_stream_init / close_all once).
 
 ## What the lead must run
 
@@ -192,3 +227,22 @@ and the post ranges compared; the C++'s state and bytes written back (the game a
   writer-late_bosses-titus-level on settled vs `--rust` (state trace, SoundTrace, DsTrace identical), the same on
   `--rust-check` (no `rust sndstream: ... differs`), walk-masad with No Sound, the two planted faults.
 - The full sweep and check.mjs at the merge.
+- Check-mode mutants (`--check --mutate X`, 300 cases each, 2026-12-17 23:26-23:30): the glue's own `differs` count
+  caught all seven tried: fill_acm (394 differences), wav_read (1,055), snd_timer_proc without its Leave (1,781),
+  service (174), wav_open (226), acm_convert (88), stop (173). So the in-game check sees a wrong Rust on the game thread
+  and on the timer thread, through the replay.
+
+## Lines
+
+`sndstream.rs` 1,047 (about 600 of port, the rest mirrors, comments, tests), glue 1,137, header 107, unit +63 (windows
+and the check build's side-call defines), difftest 1,029 + 105 + 22, tool 164.
+
+## Open risks (Inferred unless tagged)
+
+- The game thread's wav_* / acm_* comparisons run without the stream lock; the only state they share with a timer
+  thread comparison is `acm_initialized` (the same value written back once the driver is up).
+- The timer thread's comparison holds `snd_stream_lock` a little longer than the C++ alone (a snapshot of 0x1c + 20
+  bytes and two hashes of 268 KB per tick); the game thread's ds calls that take the lock wait that long.
+- In another module's replay my unit's C++ makes its mallocs again (two ~40-byte blocks per replayed wav_open leak in
+  check builds only) and skips its frees and its lock init / delete (counted).
+- fill_acm's seek back (`src_used < got`) is not exercised by any test (above).

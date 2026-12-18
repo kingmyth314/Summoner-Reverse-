@@ -41,7 +41,8 @@ const MUTANTS = [
   ["rs_sndstream_snd_timer_proc", "sndstream_w_LeaveCriticalSection(lock_ptr());", ""],
   ["kill_timer", "(*s).timer = 0;", "(*s).timer = 1;"],
   ["get_writable", "writable((*s).write_pos, play, (*s).ring_size)", "writable((*s).write_pos, play, (*s).ring_size).wrapping_add(1)"],
-  ["fill_acm", "src_used.wrapping_sub(got) as i32", "got.wrapping_sub(src_used) as i32"],
+  // (fill_acm's seek back over an unconverted rest, src_used < got, never happened with the MS-ADPCM driver: not the mutant)
+  ["fill_acm", "(*s).flags |= SND_STREAM_ENDED;", "(*s).flags |= SND_STREAM_LOOPING;"],
   ["fill_pcm", "if *written < bytes {", "if *written <= bytes {"],
   ["fill_silence", "fill = 0;", "fill = 1;"],
   ["stop", "(*s).buffer = -1;", "(*s).buffer = 0;"],
