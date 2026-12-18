@@ -210,6 +210,14 @@ static inline bool rg_nested(rg_module *m, int f)
         __atomic_fetch_add(&m->cpp[f], 1, __ATOMIC_RELAXED);
         return true;
     }
+    // Claimed, but the depth is already > 0: set by hand without rg_begin (an out-of-game test's depth setter,
+    // rust_parse_strings_test_depth). Nested, as before round 9; the claim goes again if no comparison holds it.
+    if (m->depth > 0) {
+        m->cpp[f]++;
+        if (m->held <= 0)
+            rg_release(m);
+        return true;
+    }
     return false;
 }
 // A trace-only function in the check build: the C++ alone, counted (from any thread).
