@@ -91,7 +91,13 @@ int scene_effects_cb_clip(int n, const vector3 *pts, vector3 *out, const plane *
 void scene_effects_cb_poly_begin() { gr_poly_begin(0, 0, 0, 0, 0); }
 void scene_effects_cb_poly_vertex(gr_vertex *v) { gr_poly_vertex(v); }
 void scene_effects_cb_poly_texture(unsigned mode, int bm, ubyte rgb, ubyte a) { gr_poly_set_texture(mode_of(mode), bm, rgb, rgb, rgb, a, 0); }
-void scene_effects_cb_poly_uv(float u, float v) { gr_poly_uv(u, v); }
+void scene_effects_cb_poly_uv(float u, float v)
+{
+#ifdef SCENE_EFFECTS_FAULT_UV           // planted fault (acceptance): the blob shadows' texture is shifted; GrTrace sees it
+    u += 0.001f;
+#endif
+    gr_poly_uv(u, v);
+}
 void scene_effects_cb_poly_alpha(ubyte a) { gr_poly_alpha(a); }
 void scene_effects_cb_poly_end() { gr_poly_end(); }
 void scene_effects_cb_rotate_vertex(gr_vertex *v, const vector3 *p) { gr_rotate_vertex(v, p); }
@@ -146,7 +152,14 @@ int scene_effects_cb_tf_open(TextFile *tf) { return tf->Open("shadows.tbl", PATH
 void scene_effects_cb_tf_expect(TextFile *tf, const char *s) { tf->Expect(s); }
 bool scene_effects_cb_tf_accept(TextFile *tf, const char *s) { return tf->Accept(s); }
 void scene_effects_cb_tf_string(TextFile *tf, char *buf, int size) { tf->ParseString(buf, size, '"', '"'); }
-float scene_effects_cb_tf_float(TextFile *tf) { return tf->ParseFloat(); }
+float scene_effects_cb_tf_float(TextFile *tf)
+{
+    float f = tf->ParseFloat();
+#ifdef SCENE_EFFECTS_FAULT_TABLE        // planted fault (acceptance): shadows.tbl's numbers; only the check mode sees it, and
+    f *= 1.01f;                        // GrTrace with [Fixes] ShadowSizes=1
+#endif
+    return f;
+}
 void scene_effects_cb_tf_close(TextFile *tf) { tf->Close(); }
 void scene_effects_cb_lights_select(const vector3 *pos, float radius) { lights_select_nearest(-1, pos, radius); }
 void scene_effects_cb_lights_shade(gr_vertex *v, const vector3 *pos, const vector3 *normal, int colour)

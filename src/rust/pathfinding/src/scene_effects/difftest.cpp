@@ -146,7 +146,7 @@ static ai_state *walking;                 // is_traveling_sub0 holds for it
 static bool has_destination;
 static vector3 destination;
 static bool door_open[64];
-static door_info *doors[64];
+static door_info *door_of[64];
 static int shadow_sizes;                  // fixed for the process: both sides cache [Fixes] ShadowSizes
 
 static unsigned mix(unsigned a) { a *= 2654435761u; a ^= a >> 15; a *= 2246822519u; return a ^ (a >> 13); }
@@ -192,7 +192,7 @@ vector3 operator*(float s, const vector3 &v) { return vector3(s * v.x, s * v.y, 
 float fog_get_far_current() { return fog_far; }
 int lobj_get_count() { return num_lobjs; }
 lobj *lobj_from_index(int i) { return &lobjs[i]; }
-door_info *door_from_lobj(lobj *l) { return doors[l - lobjs]; }
+door_info *door_from_lobj(lobj *l) { return door_of[l - lobjs]; }
 void savegame::two_stage_get(bool *open, bool *locked, lobj *l) { *open = door_open[l - lobjs]; *locked = false; }
 void lobj_raycast(int i, lobj_ray *ray, lobj_hit *hit, bool clear)
 {
@@ -386,7 +386,7 @@ static void build_level()
         l->orient = rmat();
         l->centre = l->pos + rv(0.5f);
         l->flags = rb(85) ? (rb(50) ? 0x40 : 0x400) : 0;
-        doors[o] = NULL;
+        door_of[o] = NULL;
         if (rb(40)) {
             l->flags |= 0x100;
             door_info *d = &door_records[o];
@@ -399,7 +399,7 @@ static void build_level()
             d->timer.value = now_ms - ri(0, 2500);
             d->state = rnd();
             if (!rb(10))
-                doors[o] = d;
+                door_of[o] = d;
         }
         door_open[o] = rb(50);
         marks += (g->num_faces + 7) / 8;
@@ -770,8 +770,8 @@ static void level_cases()
                 int n;
                 if (cpp_buf)
                     memcpy((void *)rs_scene_effects_shadow_verts, (void *)cpp_buf, sizeof(gr_vertex) * 32);
-                DIRECT(F_SHADOW_PROJECT_FACE, gr_vertex *v = rs_scene_effects_shadow_project_face(l, f, s, pts, &n); project_result(v, n),
-                       gr_vertex *v = cpp_shadow_project_face(l, f, s, pts, &n); project_result(v, n); if (v) cpp_buf = v);
+                DIRECT(F_SHADOW_PROJECT_FACE, { gr_vertex *v = rs_scene_effects_shadow_project_face(l, f, s, pts, &n); project_result(v, n); },
+                       { gr_vertex *v = cpp_shadow_project_face(l, f, s, pts, &n); project_result(v, n); if (v) cpp_buf = v; });
                 shadow_project_face(l, f, s, pts, &n);
                 DIRECT(F_SHADOW_RENDER_ON_FACE, rs_scene_effects_shadow_render_on_face(s, l, f), cpp_shadow_render_on_face(s, l, f));
             }
