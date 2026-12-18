@@ -7,8 +7,8 @@
 //! `-ffp-eval-method=double -O2`), as read in the clang x64 assembly of the unit (2026-12-14):
 //! - an int that meets a float in an expression is converted straight to double (`cvtsi2sd`); an explicit `(float)`
 //!   cast goes through float first (`cvtsi2ss`, `cvtss2sd`);
-//! - the constants `1.0f / CI_TICKS_PER_FRAME` and `1.0f / CI_FRAMES_PER_SEC` are folded in double (0.00625,
-//!   1/30), not rounded to float;
+//! - the constants `1.0f / CI_TICKS_PER_FRAME` and `1.0f / CI_FRAMES_PER_SEC` are the binary's float constants
+//!   (0x581d64, 0x581d60; D27670), the products in double;
 //! - skeleton_get_bone_blend_weight: `(float)time / fade_in * w` in double, rounded once; `f > w` in double;
 //! - advance_anim_time: `(int)(dt * scale)` truncates the double product;
 //! - increment_tick: `rate += 1.0f / len * weight` and `phase += rate / total * dt` in double, rounded at the store;
@@ -122,9 +122,9 @@ pub mod maths {
         x as f64
     }
 
-    /// `1.0f / CI_TICKS_PER_FRAME` and `1.0f / CI_FRAMES_PER_SEC`, folded in double by clang.
-    pub const PER_TICK: f64 = 1.0 / 160.0;
-    pub const PER_FRAME: f64 = 1.0 / 30.0;
+    /// `1.0f / CI_TICKS_PER_FRAME` and `1.0f / CI_FRAMES_PER_SEC`: the binary's float constants (D27670).
+    pub const PER_TICK: f64 = (1.0f64 / 160.0) as f32 as f64;
+    pub const PER_FRAME: f64 = (1.0f64 / 30.0) as f32 as f64;
 
     /// skeleton_get_bone_blend_weight's ramp: `(float)num / den * w`, in double, rounded once.
     #[inline(always)]
@@ -1588,18 +1588,15 @@ mod tests {
 
     #[test]
     fn ticks_and_seconds() {
-        // 0.00625 and 1/30 in double: 4800 ticks are exactly one second.
+        // 4800 ticks are exactly one second.
         assert_eq!(ticks_to_seconds(4800), 1.0);
         assert_eq!(ticks_to_seconds(0), 0.0);
-        // The double constant differs from the float one for some counts (rounding once vs twice).
-        let float_way = |n: i32| (n as f32 * (1.0f32 / 160.0)) * (1.0f32 / 30.0);
-        let mut differ = 0;
-        for n in 0..100000 {
-            if ticks_to_seconds(n).to_bits() != float_way(n).to_bits() {
-                differ += 1;
-            }
-        }
-        assert!(differ > 0, "the double-folded constants must matter somewhere");
+        // The constants folded in double give another float for some counts.
+        let folded = |n: i32| (((n as f64 * (1.0f64 / 160.0)) as f32) as f64 * (1.0f64 / 30.0)) as f32;
+        assert!((0..100000).any(|n| ticks_to_seconds(n).to_bits() != folded(n).to_bits()));
+        // get_anim_elapsed (seconds * 30) reaches every whole frame at its tick, as Sum.exe does (D27670).
+        assert_eq!((1..=600).filter(|&k| ticks_to_seconds(160 * k) * 30.0 < k as f32).count(), 0);
+        assert!(folded(160 * 63) * 30.0 < 63.0);
     }
 
     #[test]

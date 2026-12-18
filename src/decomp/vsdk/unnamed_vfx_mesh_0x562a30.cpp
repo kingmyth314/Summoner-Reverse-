@@ -33,6 +33,15 @@
 #include "engine/rust/vfx_rust.h"   // the reference classes of the windows below
 #endif
 
+// D27670 (2026-12-18, round 10, constants, to renumber; MODERN_BUILD only): fx_rec98::update_frame turns the time into seconds
+// with the float constant 1/15 (0x581e68). clang (-ffp-eval-method=double) folded it in double: at effect frames 63, 125,
+// 126 ... the mesh frame came out one lower (src/rust/notes/const-fold.md). The class of D27610.
+#ifdef MODERN_BUILD
+#define VFX_MESH_INV_15 ((float)(1.0f / 15.0f))
+#else
+#define VFX_MESH_INV_15 (1.0f / 15.0f)
+#endif
+
 void cmd_dump_mesh_frames();
 
 // 0x562a30 init_ccmd_dump_mesh_frames_thunk (jmp, static initialiser entry 651). Confidence: exact.
@@ -412,7 +421,7 @@ void fx_rec98::render_mesh(vfx_node_desc *desc, float t)
 // In the xform branch the * 64 of VFX_MESH_X64 comes after the transform (see NOTES.md).
 void fx_rec98::update_frame(vfx_node_desc *desc, float t)
 {
-    float tsec = t * (1.0f / 15.0f);
+    float tsec = t * VFX_MESH_INV_15;
     float frame = (float)(desc->mesh_flags >> 6);   // D23600: fild rate, then tsec - start_time
     frame *= tsec - desc->start_time;
     int i, j;

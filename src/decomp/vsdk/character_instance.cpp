@@ -28,6 +28,17 @@
 #endif
 
 #define CHARACTER_INSTANCE_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\ca\\character_instance.cpp"
+// D27670 (2026-12-18, round 10, constants, to renumber; MODERN_BUILD only): get_anim_time_left, get_anim_elapsed and
+// get_anim_length use the float constants 1/160 (0x581d64) and 1/30 (0x581d60). clang (-ffp-eval-method=double) folded
+// them in double: get_anim_elapsed reached 13 of the whole frames 1-600 one tick late, the first at 63
+// (src/rust/notes/const-fold.md). The class of D27610.
+#ifdef MODERN_BUILD
+#define CI_INV_TICKS ((float)(1.0f / CI_TICKS_PER_FRAME))
+#define CI_INV_FRAMES ((float)(1.0f / CI_FRAMES_PER_SEC))
+#else
+#define CI_INV_TICKS (1.0f / CI_TICKS_PER_FRAME)
+#define CI_INV_FRAMES (1.0f / CI_FRAMES_PER_SEC)
+#endif
 #define TICKS_TO_SECONDS(t) ((t) * (1.0f / CI_TICKS_PER_FRAME) * (1.0f / CI_FRAMES_PER_SEC))
 
 // ---- .data (0x5a8484) ------------------------------------------------------------------------------
@@ -1021,8 +1032,8 @@ float character_instance::get_anim_time_left(int anim)
     if (weights[anim] == 0.0f)
         return 0.0f;
     int left = s->end - times[anim];
-    float t = imax(0, left) * (1.0f / CI_TICKS_PER_FRAME);
-    return t * (1.0f / CI_FRAMES_PER_SEC);
+    float t = imax(0, left) * CI_INV_TICKS;
+    return t * CI_INV_FRAMES;
 }
 #ifdef RUST_CHARACTER_INSTANCE
 #undef get_anim_time_left
@@ -1038,8 +1049,8 @@ float character_instance::get_anim_elapsed(int anim)
 {
     if (weights[anim] == 0.0f)
         return 0.0f;
-    float t = (times[anim] - character->skeletons[anim]->start) * (1.0f / CI_TICKS_PER_FRAME);
-    float secs = t * (1.0f / CI_FRAMES_PER_SEC);
+    float t = (times[anim] - character->skeletons[anim]->start) * CI_INV_TICKS;
+    float secs = t * CI_INV_FRAMES;
     return secs * 30.0f;
 }
 #ifdef RUST_CHARACTER_INSTANCE
@@ -1056,8 +1067,8 @@ float character_instance::get_anim_length(int anim)
 {
     skeleton *s = character->skeletons[anim];
     int len = s->end - s->start;
-    float t = imax(0, len) * (1.0f / CI_TICKS_PER_FRAME);
-    return t * (1.0f / CI_FRAMES_PER_SEC);
+    float t = imax(0, len) * CI_INV_TICKS;
+    return t * CI_INV_FRAMES;
 }
 #ifdef RUST_CHARACTER_INSTANCE
 #undef get_anim_length

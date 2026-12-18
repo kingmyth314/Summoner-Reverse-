@@ -8,7 +8,8 @@
 //! 2026-12-15):
 //! - every expression of more than one float operation is evaluated in double and rounded to float at the store, the
 //!   argument, the cast or the return; constant expressions such as `1.0f / 15.0f`, `1.0f / 4800.0f`, `1.0f / 255.0f`
-//!   and `1.0f / 16383.0f` are folded in double (the constant is the double quotient);
+//!   and `1.0f / 16383.0f` are folded in double (the constant is the double quotient), except
+//!   `INV_15` below;
 //! - the inline vector3 operators round each component (one operation each: written in f32 here); the out-of-line
 //!   vector, matrix and quaternion members (unrotate, rotate, normalize_safe, normalize, random_unit_vector,
 //!   to_matrix_b, make_identity, the matrix43 members, quaternion_slerp) and the key channels, materials, lights,
@@ -1039,7 +1040,7 @@ pub unsafe extern "C" fn rs_vfx_process(vi: *mut Inst, frametime: f32, pos: *con
     let mut frames = (*base).num_frames as f32;
     if (*vi).time >= frames {
         if (*vi).id_bits & 2 != 0 {
-            frames = (w(frames) * (1.0f64 / 15.0)) as f32;
+            frames = (w(frames) * INV_15) as f32;
             while (*vi).elapsed >= frames {
                 (*vi).elapsed -= frames;
             }
@@ -2007,6 +2008,9 @@ unsafe fn force_transforms(e: *mut Recb0, desc: *mut EmDesc, forces: &mut [Force
         i += 1;
     }
 }
+/// The binary's float constant 1/15 (0x581e68), in process and update_frame only (D27670).
+const INV_15: f64 = (1.0f64 / 15.0) as f32 as f64;
+
 /// EMITTER_SUBSTEPS(total): `total` is a float variable, or the constant `1.0f / 15.0f` (a double quotient).
 unsafe fn substeps(e: *mut Recb0, desc: *mut EmDesc, forces: &mut [ForceParams; 3], total: f64) {
     let mut elapsed: f32 = 0.0;
@@ -2591,7 +2595,7 @@ fn vmul(a: V3, b: V3) -> V3 {
 pub unsafe extern "C" fn rs_vfx_m_update_frame(m: *mut Rec98, desc: *mut NodeDesc, t: f32) {
     count(F_M_UPDATE_FRAME);
     let d = &mut *desc;
-    let tsec = (w(t) * (1.0f64 / 15.0)) as f32;
+    let tsec = (w(t) * INV_15) as f32;
     let mut frame = ((d.mesh_flags >> 6) as i32) as f32;
     frame = (w(frame) * (w(tsec) - w(d.start_time))) as f32;
     if frame < 0.0 || (d.num_frames as f32) < frame {
