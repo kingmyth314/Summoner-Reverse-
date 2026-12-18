@@ -34,6 +34,7 @@
 #include "vsdk/math/matrix.h"
 #include "vsdk/snd/snd.h"
 #include "vsdk/snd/ds.h"
+#include "modern/ds_shims.h"
 
 // ---- the bodies (renamed in their units by modern/sound_trace.h) -------------------------------------------------
 int  cpp_snd_init(HWND hwnd, int rate, int bits, int channels, bool use_ds3d, bool use_eax, bool no_sound, bool dsinit);
@@ -278,6 +279,7 @@ static void sl_init()
 // Once per frame from exp_frame_end (experimental/exp_hooks.cpp), on the game thread.
 void modern_sound_trace_frame()
 {
+    ds_trace_frame();   // round 9: the device log's flush (modern/ds_shims.cpp, [Debug] DsTrace)
     if (sl_on < 0)
         sl_init();
     if (sl_on != 1)
