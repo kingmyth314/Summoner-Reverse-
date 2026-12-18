@@ -1,0 +1,101 @@
+# scene_effects: round 10 notes (2026-12-18)
+
+Module `scene_effects` (slot `RUST_SCENE_EFFECTS`): six units of Sum.exe that put effects onto the scene.
+
+| Unit (`src/decomp/game/`) | What | Ported |
+|---|---|---|
+| `unnamed_shadows_0x4a37d0.cpp` | blob shadows, the obstacle debug lines, the draw-list ray test | 14 of 15 |
+| `unnamed_shadow_table_0x487440.cpp` | shadows.tbl, the characters' shadows, the walk and ground decals | 7 of 7 |
+| `unnamed_decals_0x4bbe80.cpp` | level decals, `s3d_geom_block` | 12 of 15 |
+| `unnamed_projectors_0x4c0250.cpp` | projected records, the face marks | 9 of 11 |
+| `unnamed_lamp_glow_0x4c0a40.cpp` | lamp glows | 7 of 7 |
+| `unnamed_snow_0x4946a0.cpp` | snow | 12 of 12 |
+
+Rust: `src/rust/pathfinding/src/scene_effects.rs` and `scene_effects/` (`layout.rs`, `decals.rs`, `snow.rs`). Glue:
+`src/decomp/modern/rust_scene_effects.cpp`. Header: `src/decomp/include/engine/rust/scene_effects_rust.h`. Difftest:
+`tools/rust-scene_effects-difftest.mjs` (harness `scene_effects/difftest.cpp`, crate root `scene_effects/difftest_root.rs`).
+
+Claims are tagged **Observed** (read or run), **Inferred** (concluded, not run) or **Unknown**.
+
+## Classification: what sees each function's result (read in `gr_trace.cpp`, `repeatable-runs.md`; Observed)
+
+| Seen by | Functions |
+|---|---|
+| `GrTrace` only (46) | the shadow list, records, projection and drawing (8: `shadow_list_clear` .. `shadow_collect_for_lobj` with `shadow_transform_to_lobj`); the anchor, `shadow_draw_character`, `shadows_draw_characters`; the walk and ground decals (3); the ten decal functions; the nine projector functions; the seven glow functions; `snow_cell::reset`, `snow_stop`, `snow_render`; `obstacles_debug_render` and the three console commands, only when a console command is used |
+| both traces (10) | `snow_cell_alloc`, `snow_cell_free`, `snow_cell::fill`, `fill_count`, `update`, `snow_start`, `snow_update` (they decide how many random numbers are drawn, and the state trace holds the rand state); `s3d_geom_block::read`, `clear`, `lobj_raycast_draw_lists` (ray hits: ground, picks, the camera) |
+| the state trace only (2) | `vector2::nearly_equal`, `vector2::to_vector3` (path finding) |
+| neither (3) | `frame_sleep_when_inactive` (sleeps), `pf_debug_search_step` (empty), `shadows_parse_table` (its table is read only with `[Fixes] ShadowSizes=1`): check mode and the difftest |
+
+How a drawn vertex reaches a record: the shadows go through `gr_poly_*` (uv and alpha per vertex, view position), the decals
+through `gr_poly` (uv, rgb, and alpha with attribute 8), glows and flakes through `gr_bitmap_3d`; all end in `tmapper`
+records, which hold position, uv, rgb and alpha by the vertex flags. The face marks and the projected records are seen
+only through the polygons they let through.
+
+## Pre-port check
+
+**Step 1.** Nine functions do not byte-match (the others do): `0x4a3890` obstacles_debug_render, `0x4a3ef0`
+shadow_record_add, `0x4a4890` shadow_transform_to_lobj, `0x4a4bb0` lobj_raycast_draw_lists, `0x494ab0` snow_start, `0x4bbf10`
+decal_build_clip_planes, `0x4bc6b0` decals_draw_for_lobj, `0x4c0250` projector_collect_lobj_faces, `0x4c0740`
+to_lobj_space.
+
+**Step 2, each read against the disassembly** (Observed, 2026-12-18): I compared the sequence of x87 instructions and calls
+of our VC6 object with the original's, then read the five that differ by hand.
+- **Same sequence:** obstacles_debug_render, lobj_raycast_draw_lists, decals_draw_for_lobj, snow_start.
+- **shadow_record_add: a value difference, fixed** (commit eb2fe654, **D27701, round 10, scene_effects, to renumber at
+  merge**). The original stores the x and y products of the sphere's centre and of the near point as floats before it adds
+  the position (all three for the far point, through out-of-line `vector3` constructors); the source kept them
+  unrounded. Written with the `vector3` operators, VC6 gives the original's pattern. It moves the centre and two planes' d
+  by at most the last bit, **in the plain and the settled 64-bit build too**.
+- **projector_collect_lobj_faces: read, left.** The original sums the first node distance z, y, x and the one in the
+  face loop x, y, z; the source says x, y, z for both, VC6 emits z, y, x for both, and clang x, y, z. The order can
+  only matter in the last bit of a 53-bit sum that is compared with the sphere's radius. Branches, the stack limit
+  and the object list are the same.
+- **decal_build_clip_planes: read, left** (D9805 covers it): VC6 expands one `len()` the original calls.
+- **shadow_transform_to_lobj, to_lobj_space: read, left:** the differences are which inline members are called.
+- 64-bit only, left as the owner decided for this kind (2026-12-17): values the original keeps on the x87 stack are
+  rounded at their float locals (`h` in shadow_record_add, `f` in the door pose, `lu` in decal_build_clip_planes, pt.z in
+  to_lobj_space, the node distance in projector_collect_lobj_faces).
+
+**Step 3, undefined behaviour.**
+- `shadows_parse_table` copies its stack record whole: `_unk40` and the bytes behind the name are never written.
+  **Settled** to zero, under `RUST_SCENE_EFFECTS || SETTLE_UNINIT` (one settle site). Nothing reads those bytes.
+- Vertices: `shadow_project_face`'s buffer and `decal_verts` are statics, so their unwritten fields hold the last polygon's
+  values, not stack garbage; the back end does not read them (Inferred from `gr_poly_vertex` and the attribute flags).
+- Kept as the original, through raw pointers: the 3-bit object count of a shadow record (K250: the eighth object lands
+  behind the array of seven, the ninth starts again), a face-mark offset of -1, no bound on `lamp_glow_add`, a BSP deeper
+  than 128. The Rust has no index check of its own on them.
+- `snow_start` compares pointers cut to 32 bits (`(int)cp`); true for addresses below 2 GB. The Rust counts 225 cells.
+
+**Step 4, dual calls: requested** in `R10\dual\requests.md` (all .bss state, no rand, no drawing): `0x4a3ef0` (checks
+D27701), `0x4c0740`, `0x4c0250`, `0x4bbf10`, `0x4a4890`. Struck: `0x4bc6b0` and `0x4a3890` (they draw; D9806 already ran the
+first), `0x494ab0` (rand, the original's state is on the heap), `0x4a4bb0` (writes the caller's stack records).
+
+## Port
+
+As the 64-bit experimental build compiles the units; the head comment of `scene_effects.rs` lists the rules.
+- The per-face chains (`shadows_render` -> `shadow_transform_to_lobj`, `shadow_render_on_face` -> `shadow_project_face`;
+  `lobj_project_records` -> the walk) call each other inside Rust. The vector members are private copies; the polygon
+  tests, the vertex transform and the drawing are called by their C names.
+- `projector_collect_lobj_faces`: the C++ repeats the node test for every face of a node. Nothing it reads changes between
+  two faces, so the Rust tests once.
+- No atomics; the counters are plain adds. The hottest function, `vector2::nearly_equal`, runs up to 90,743 times a scene
+  (reach-r6.md), far below the per-vertex functions of the other lanes.
+- **Hot C++ callers outside these units:** `nearly_equal` from `pathfinding.cpp` (30 million calls over the survey, in Rust
+  since the search module), `test_bounds` only through the two collect functions.
+
+## Function ledger
+
+Compared in check mode (48): every function not named below. **No sampling** (N = 1).
+Trace-only (13): `obstacles_debug_render`, `shadows_render`, `shadow_render_on_face`, `decals_draw_for_lobj`,
+`lamp_glow_draw`, `snow_render` (they draw); `lamp_glow_load`, `snow_start` (load a bitmap), `s3d_geom_block::read` (memory and the
+file); `frame_sleep_when_inactive` (sleeps); `cmd_obstacle_height_offset`, `cmd_snow`, `cmd_snow_render` (the console).
+
+Left in C++ (6): the constructors `decal_record`, `projector_record`, `shadow_record`, `s3d_geom_block`, the destructor
+`~s3d_geom_block`, and `~shadow_vertex_buffer` (empty). Not ported: none; every function has a caller.
+The three functions with a `profile_label` are ported: its destructor is empty and the 64-bit build emits nothing for it
+(as in ai_think.md).
+
+Two forms are special. `shadow_project_face` returns a function-local static buffer: each side has its own, the wrapper
+copies the C++'s into the Rust's first and compares all 32 vertices. `shadows_parse_table` runs the C++ first, then the Rust
+on a second `TextFile`. Not covered by a snapshot: a character's bone cache (filled by the first side, the same value for
+the second).
