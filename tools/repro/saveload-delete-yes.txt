@@ -1,0 +1,95 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Round-9 saveload porter, 2026-12-17, WRITTEN WITHOUT A RUN. The Save and Load screen (screen 8,
+# game/new_saveload.cpp) through the player's own keys and clicks only: the paths the writer's
+# writer-saveload-playmenu / -mainmenu leave out. Player path.
+# SAVETEST CONTENTS: as writer-saveload-playmenu (R9\writer\savetest-setup.mjs setup <folder> first, restore after):
+# repro.sav (newest) row 0 of the Load list, w10.sav ... w01.sav rows 1-10. THE RUN DELETES savetest\repro.sav (the
+# run's own copy, which repro-run copies in again at the next run).
+#  1. Esc (play menu), Load (open_saveload_screen in load mode: saveload_refresh selects row 0, repro.sav).
+#  2. Row 0 (saveload_hover_thumbnail -> saveload_load_thumbnail(0)); Delete (button 19 -> 20:
+#     saveload_confirm_delete); Yes (saveload_delete_save(0), C++: File::Delete of repro.sav, then
+#     saveload_refresh(load): the list is w10..w01, 10 rows, row 0 selected again).
+#  3. The right mode arrow (button 7 -> 8: saveload_refresh(save)): "<New Savegame>" row 0, w10.sav row 1.
+#  4. A double click on row 1 (w10.sav: saveload_handle_input's double click -> saveload_save_or_load ->
+#     saveload_try_save -> saveload_confirm_overwrite); No (the box's second button: nothing written).
+#  5. Row 1 again (selected), the description box (editing on), Q typed, Esc (the box's Esc: the text cleared,
+#     editing off, the screen stays), Esc (saveload_close: back to the game).
+# Positions as writer-saveload-playmenu (capture pixels, cx = 160 + 0.9375 gx, cy = 0.9375 gy): play menu Load
+# (640, 391); rows 165 + 22.5 r; Delete (252, 644); the mode arrow (647, 47); the description box (535, 525); the
+# message box's Yes (554, 438) (Observed in writer-files-saveload-screens-v2), No (708, 438) (Inferred, as in
+# writer-saveload-mainmenu). 1,500 frames = 25 s.
+#ini Debug FileTrace=1
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1500
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 120
+info
+atframe 140
+postkey Esc
+atframe 180
+move 640 391
+atframe 200
+click 640 391
+atframe 280
+info
+capture sld-a
+atframe 300
+move 254 165
+atframe 320
+click 254 165
+atframe 360
+move 252 644
+atframe 380
+click 252 644
+atframe 440
+capture sld-b
+atframe 460
+move 554 438
+atframe 480
+click 554 438
+atframe 560
+info
+capture sld-c
+atframe 600
+move 647 47
+atframe 620
+click 647 47
+atframe 700
+capture sld-d
+atframe 720
+move 254 188
+atframe 740
+click 254 188 3
+atframe 747
+click 254 188 3
+atframe 820
+capture sld-e
+atframe 840
+move 708 438
+atframe 860
+click 708 438
+atframe 940
+capture sld-f
+atframe 960
+move 254 188
+atframe 980
+click 254 188
+atframe 1040
+click 535 525
+atframe 1080
+postkey Q
+atframe 1120
+capture sld-g
+atframe 1140
+postkey Esc
+atframe 1200
+capture sld-h
+atframe 1240
+postkey Esc
+atframe 1320
+info
+capture sld-i
+atframe 1500
+info
