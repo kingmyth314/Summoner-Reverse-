@@ -20,9 +20,14 @@ declarations, layouts, the check build's renames), the two units (rename windows
 - **One trap found** (Observed): under `-ffp-eval-method=double` clang folds `1.0f / 255.0f` in double.
 - **Difftest:** 0 differences in 200,000 cases (seeds 1 and 7, through the real check glue); a one-line mutant of
   each of the 29 functions caught (Observed, 2026-12-17).
-- **Coverage:** 27 class (a) on round 6's reach (reach-r6.md), 2 class (b) (`sound_emitter_update_frequency`, never
-  reached; the dead DirectSound3D branch of `sound_emitter_update_position` is covered only by the stub_false mutant).
-  The game runs (acceptance) are the game agent's: requests in `R9\game\requests.md`.
+- **Coverage:** 28 class (a) by round 6's reach (reach-r6.md, Observed on the C++ build; the acceptance runs on the
+  Rust builds are pending, the game agent's: `R9\game\requests.md`), 1 class (b) (`sound_emitter_update_frequency`,
+  unreachable in the game). The dead DirectSound3D branches of `sound_emitter_play` / `_update_position` are run on
+  both sides by the difftest's `--force-3d` pass (0 differences; its negative control caught).
+- **Not tested:** the `--rust` build's forwarders (compiled and linked only; the difftest runs the check build).
+- **Build branches:** neither unit has a `FIXED_BUILD` or `EXPERIMENTAL_BUILD` site (Observed, grep, 2026-12-17); the
+  only `MODERN_BUILD` block is the emitter unit's SoundTrace include, which keeps firing (the glue defines the
+  `cpp_<name>` the trace's wrappers call).
 
 ## Times (Observed, from the clock, 2026-12-17)
 
@@ -149,7 +154,8 @@ times: about 0.5 s of copying per long scenario. No sampling.
 `[Debug] RustGameSoundFault=1` (read at the first frame; a `#ini Debug RustGameSoundFault=1` line in the scenario), or a build with `--define GS_PLANT_FAULT`, both in `--rust` and `--rust-check`: the glue sets `rs_game_sound_fault` and logs `rust game_sound: PLANTED FAULT 1`, and the Rust's
 `sound_emitter_update_volume` then hands `snd_set_volume` the volume times 255/256. Expected: SoundTrace differs at
 the first emitter volume update (`.snd_set_volume` under `sound_emitter_update_position`, every level with ambients:
-walk-masad), and `--rust-check` logs `sound_emitter_update_volume differs` (an out-call argument).
+walk-masad), and `--rust-check` logs `sound_emitter_update_position differs` (the outermost compared call: an
+out-call argument of its nested volume update).
 
 ## The function ledger
 
@@ -184,7 +190,7 @@ plain / settled vs `--rust`; (b) difftest only, with its mutant caught. Every fu
 | 23 | `sound_emitters_init` | ported, compared | (a) load |
 | 24 | `sound_create_emitter` | ported, compared | (a) |
 | 25 | `sound_emitter_delete` | ported, compared | (a) |
-| 26 | `sound_emitter_update_position` | ported, compared | (a); its dead DirectSound3D branch **(b)** (the stub_false mutant runs it on the C++ side only) |
+| 26 | `sound_emitter_update_position` | ported, compared | (a); its dead DirectSound3D branch by the difftest's `--force-3d` pass only (both sides; a mutant in it caught) |
 | 27 | `sound_emitter_pause` | ported, compared | (a) |
 | 28 | `sound_emitter_unpause` | ported, compared | (a) |
 | - | `surfaces_parse_table`, `music_feedback_parse_tables` | left in C++: File / TextFile locals with destructors (EH frames) | - |
@@ -192,7 +198,7 @@ plain / settled vs `--rust`; (b) difftest only, with its mutant caught. Every fu
 | - | `sinit/init/register_dtor/dtor_stringpool_941740`, `init_sound_emitters`, `init_sound_emitter_list_head`, `sound_emitter::sound_emitter`, `vector3::operator!=` (0x546cc0) | compiler-generated / header inlines, not ported | - |
 
 Counts: 29 ported (29 compared, 0 trace-only), 2 left in C++, 8 not ported (scope), 7 compiler-generated or header
-COMDATs. Classes: 27 (a), 2 (b) counting the dead branch as its own entry (28 (a) + 1 (b) by function), 0 (c).
+COMDATs. Classes: 28 (a), 1 (b), 0 (c).
 
 ## Traps found
 
@@ -212,6 +218,8 @@ COMDATs. Classes: 27 (a), 2 (b) counting the dead branch as its own entry (28 (a
 - `cargo test --release`: 206 passed (the module is left out of the test build: its externs are the game's).
 - Difftest (`node tools/rust-game_sound-difftest.mjs`): 200,000 cases, 0 differences (seeds 1 and 7); the glue's own
   report: 0 differences in 200,000 compared calls, 378,625 Rust and C++ calls, 0 replay mismatches.
+- `--force-3d` (both sides' `sound_emitter_stub_false` true: the Rust with `--cfg gs_force_3d`, the C++ from a copy):
+  200,000 cases, 0 differences; `--force-3d --mutate-3d` (a change in the C++ 3D branch): 285 differences, caught.
 - Mutants (`--mutate all`, 40,000 cases each): 29 of 29 caught (3 to 1,000+ differences in about 1,350 calls each;
   `sound_emitter_update_frequency` the weakest, 3).
 - Link builds (through the lock, 2026-12-17, after merging helper_trace 3f7b748f and helper_sound 1e1bf7f4):
