@@ -26,6 +26,125 @@
 #include "vsdk/parse/parse.h"
 #include "vsdk/math/ix.h"
 #include "engine/rust/sound_lib_rust.h"
+#include <stdarg.h>
+
+#ifdef RUST_SOUND_LIB_CHECK
+// The check-mode test (--check): the "Rust" side calls the glue's public names instead (the check: the C++ body with
+// its world calls made and recorded, then the Rust replaying them), against the C++ body alone. The two logs must be
+// the same (each world call made once), the states and results too, and the glue must log no "differs" line.
+// ---- the bodies (renamed in their units by modern/sound_trace.h) -------------------------------------------------
+int  cpp_snd_init(HWND hwnd, int rate, int bits, int channels, bool use_ds3d, bool use_eax, bool no_sound, bool dsinit);
+int  cpp_snd_get_handle(const char *name, float min_range, float volume, float rolloff, int group, bool from_start);
+int  cpp_snd_load(int handle, bool streamed);
+void cpp_snd_unload(int handle);
+void cpp_snd_free(int handle);
+void cpp_snd_level_page_in();
+void cpp_snd_level_release();
+int  cpp_snd_play(int handle, float volume, float pan, int a, int unused);
+int  cpp_snd_play_looping(int handle, float volume, float pan, int a, int unused);
+int  cpp_snd_play_streamed(int handle, float volume, float pan);
+int  cpp_snd_play_streamed_looping(int handle, float volume, float pan);
+int  cpp_snd_play_3d(int handle, const vector3 *pos, bool looping, int a, int unused);
+void cpp_snd_stop(int sig);
+void cpp_snd_stop_all();
+void cpp_snd_stop_fade(int sig, int ms);
+bool cpp_snd_is_playing(int sig);
+void cpp_snd_set_volume(int sig, float volume);
+void cpp_snd_set_volume_in_group(int handle, int sig, float volume);
+void cpp_snd_set_pan(int sig, float pan);
+void cpp_snd_set_frequency(int sig, int freq);
+int  cpp_snd_get_frequency(int sig, unsigned int *freq);
+void cpp_snd_set_group(int handle, int group);
+void cpp_snd_set_group_volume(int group, float volume);
+int  cpp_snd_get_num_playing_channels();
+void cpp_snd_change_listener(vector3 *pos, vector3 *vel, matrix *orient);
+void cpp_snd_do_frame();
+void cpp_snd_pause_all(int a, int b);
+void cpp_snd_unpause_all();
+float cpp_snd_calc_volume_3d(int handle, const vector3 *pos, float scale);
+float cpp_sound_emitter_calc_volume(int handle, const vector3 *a, const vector3 *b, float scale);
+float cpp_snd_calc_pan(const vector3 *pos);
+float cpp_sound_emitter_calc_pan(const vector3 *a, const vector3 *b);
+int  cpp_sound_emitter_calc_doppler(int freq, const vector3 *pos, const vector3 *vel);
+int  cpp_sound_emitter_calc_doppler_segment(int freq, const vector3 *a, const vector3 *b, const vector3 *vel);
+bool cpp_snd_is_eax_enabled();
+void cpp_snd_restore_reverb();
+void cpp_snd_mute_reverb();
+void cpp_snd_set_eax_environment(const char *name);
+void cpp_eax_mute_reverb();
+void cpp_eax_restore_reverb();
+int  cpp_eax_save_props(const char *filename);
+int  cpp_eax_load_props(const char *filename);
+void cpp_eax_set_listener_props(EAXLISTENERPROPERTIES *props);
+#define rs_sound_lib_snd_init cpp_snd_init
+#define rs_sound_lib_snd_get_handle cpp_snd_get_handle
+#define rs_sound_lib_snd_unload cpp_snd_unload
+#define rs_sound_lib_snd_free cpp_snd_free
+#define rs_sound_lib_snd_level_page_in cpp_snd_level_page_in
+#define rs_sound_lib_snd_level_release cpp_snd_level_release
+#define rs_sound_lib_snd_play cpp_snd_play
+#define rs_sound_lib_snd_play_looping cpp_snd_play_looping
+#define rs_sound_lib_snd_play_streamed cpp_snd_play_streamed
+#define rs_sound_lib_snd_play_streamed_looping cpp_snd_play_streamed_looping
+#define rs_sound_lib_snd_play_3d cpp_snd_play_3d
+#define rs_sound_lib_snd_stop cpp_snd_stop
+#define rs_sound_lib_snd_stop_all cpp_snd_stop_all
+#define rs_sound_lib_snd_stop_fade cpp_snd_stop_fade
+#define rs_sound_lib_snd_is_playing cpp_snd_is_playing
+#define rs_sound_lib_snd_set_volume cpp_snd_set_volume
+#define rs_sound_lib_snd_set_pan cpp_snd_set_pan
+#define rs_sound_lib_snd_set_frequency cpp_snd_set_frequency
+#define rs_sound_lib_snd_get_frequency cpp_snd_get_frequency
+#define rs_sound_lib_snd_set_group_volume cpp_snd_set_group_volume
+#define rs_sound_lib_snd_change_listener cpp_snd_change_listener
+#define rs_sound_lib_snd_do_frame cpp_snd_do_frame
+#define rs_sound_lib_snd_pause_all cpp_snd_pause_all
+#define rs_sound_lib_snd_unpause_all cpp_snd_unpause_all
+#define rs_sound_lib_snd_calc_volume_3d cpp_snd_calc_volume_3d
+#define rs_sound_lib_sound_emitter_calc_volume cpp_sound_emitter_calc_volume
+#define rs_sound_lib_snd_calc_pan cpp_snd_calc_pan
+#define rs_sound_lib_sound_emitter_calc_pan cpp_sound_emitter_calc_pan
+#define rs_sound_lib_sound_emitter_calc_doppler cpp_sound_emitter_calc_doppler
+#define rs_sound_lib_sound_emitter_calc_doppler_segment cpp_sound_emitter_calc_doppler_segment
+#define rs_sound_lib_snd_is_eax_enabled cpp_snd_is_eax_enabled
+#define rs_sound_lib_snd_set_eax_environment cpp_snd_set_eax_environment
+#define rs_sound_lib_eax_mute_reverb cpp_eax_mute_reverb
+#define rs_sound_lib_eax_restore_reverb cpp_eax_restore_reverb
+#define rs_sound_lib_eax_save_props cpp_eax_save_props
+#define rs_sound_lib_eax_load_props cpp_eax_load_props
+#define rs_sound_lib_eax_set_listener_props cpp_eax_set_listener_props
+#define rs_sound_lib_snd_init_sounds snd_init_sounds
+#define rs_sound_lib_snd_init_group_volumes snd_init_group_volumes
+#define rs_sound_lib_snd_close snd_close
+#define rs_sound_lib_snd_get_volume snd_get_volume
+#define rs_sound_lib_snd_get_format snd_get_format
+#define rs_sound_lib_snd_get_sound snd_get_sound
+#define rs_sound_lib_snd_get_sound_info snd_get_sound_info
+#define rs_sound_lib_sounds_parse_entry sounds_parse_entry
+#define rs_sound_lib_snd_is_ds3d_enabled snd_is_ds3d_enabled
+#define rs_sound_lib_snd_calc_rolloff snd_calc_rolloff
+#define rs_sound_lib_eax_set_environment eax_set_environment
+#define rs_sound_lib_eax_set_environment_by_name eax_set_environment_by_name
+#define rs_sound_lib_eax_close eax_close
+#define rs_sound_lib_eax_init eax_init
+#define rs_sound_lib_eax_buffer_init eax_buffer_init
+#define rs_sound_lib_eax_get_listener_props eax_get_listener_props
+static long glue_differs;
+void exp_log(const char *fmt, ...)
+{
+    char b[1200];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(b, sizeof b, fmt, ap);
+    va_end(ap);
+    if (strstr(b, " differs ")) {
+        if (glue_differs < 5)
+            printf("  glue: %s\n", b);
+        glue_differs++;
+    }
+}
+extern "C" int ds_shim_mode(void) { return 0; }
+#endif
 
 char string_buffer[0x1000];
 extern const GUID IID_IKsPropertySet = { 0x31efac30, 0x515c, 0x11d0, { 0xa9, 0xaa, 0x00, 0xaa, 0x00, 0x61, 0xbe, 0x93 } };
@@ -191,7 +310,8 @@ struct fake_ps : IKsPropertySet {
     }
 };
 static fake_ps the_ps;
-IKsPropertySet *ds_get_eax_property_set() { call(27); return ans_bool(24, 30) ? NULL : &the_ps; }
+IKsPropertySet *ds_eax_property_set;   // the ds layer's (eax_init's check reads it)
+IKsPropertySet *ds_get_eax_property_set() { call(27); return ds_eax_property_set; }
 
 struct fake_buffer : IUnknown {
     HRESULT __stdcall QueryInterface(REFIID, void **out)
@@ -206,44 +326,68 @@ struct fake_buffer : IUnknown {
 static fake_buffer the_buffer;
 
 // ---- The stand-ins: files, the parser, the command line, the maths ------------------------------------------------------
+// These are not world calls: the check runs them on both sides (a read, the maths, a parse whose cursor the glue puts
+// back). So they answer from their arguments (and the case), never from the call's place, and are logged only by the
+// plain test (in --check one log must hold each world call once).
+#ifdef RUST_SOUND_LIB_CHECK
+#define PURE(id) ((void)0)
+#define PURE_OFF 1
+#define PLG(x) ((void)0)
+#else
+#define PURE(id) call(id)
+#define PURE_OFF 0
+#define PLG(x) lg(x)
+#endif
+static uint64_t pans(uint64_t h, int id) { return mix(case_seed ^ (h * 0x9e3779b97f4a7c15ull) ^ (uint64_t)id * 1000003u); }
+static uint64_t vh(const vector3 *v) { return bh(v, sizeof *v); }
 
 File::File() {}
 File::~File() {}
-bool File::find(const char *name, int path_id) { call(50); lg(sh(name)); lg(path_id); return !ans_bool(26, 15); }
+bool File::find(const char *name, int path_id) { PURE(50); PLG(sh(name)); PLG(path_id); return pans(sh(name), 26) % 100 >= 15; }
+static char full_path_buf[64];
 char *File::get_full_path()
 {
-    call(51);
-    static char p[64];
-    snprintf(p, sizeof p, "data\\pack%d.vpp", ans_int(27, 9));
-    return p;
+    PURE(51);
+    snprintf(full_path_buf, sizeof full_path_buf, "data\\pack%d.vpp", (int)(pans(0, 27) % 9));
+    return full_path_buf;
 }
 bool File::get_packfile_path(char *out, int *offset, int max)
 {
-    call(52); lg(sh(out)); lg(*offset); lg(max);
-    if (ans_bool(28, 50)) {
-        *offset = ans_int(29, 100000);
-        snprintf(out, max, "data\\sounds%d.vpp", ans_int(30, 3));
+    PURE(52); PLG(sh(out)); PLG(*offset); PLG(max);
+    uint64_t h = sh(out);
+    if (pans(h, 28) % 2) {
+        *offset = (int)(pans(h, 29) % 100000);
+        snprintf(out, max, "data\\sounds%d.vpp", (int)(pans(h, 30) % 3));
         return true;
     }
     return false;
 }
-int File::size(const char *name, int path_id) { call(53); lg(sh(name)); lg(path_id); return ans_int(31, 100000); }
+int File::size(const char *name, int path_id) { PURE(53); PLG(sh(name)); PLG(path_id); return (int)(pans(sh(name), 31) % 100000); }
 CmdLineParam::CmdLineParam(const char *, const char *, bool) {}
 CmdLineParam::~CmdLineParam() {}
-bool CmdLineParam::found() { call(54); return ans_bool(32, 20); }
+bool CmdLineParam::found() { PURE(54); return pans(0, 32) % 100 < 20; }
 TextFile::TextFile() {}
 TextFile::~TextFile() {}
+// The parser's position is its line field (the TextFile object, which the glue snapshots).
 int TextFile::ParseString(char *dest, int size, char open_quote, char close_quote)
 {
-    call(55); lg(size); lg(open_quote); lg(close_quote);
+    PURE(55); PLG(size); PLG(open_quote); PLG(close_quote);
     static const char *const names[] = { "a.wav", "ambient\\wind.wav", "B.WAV", "", "voice\\x.wav", "c.wav" };
-    snprintf(dest, size, "%s", names[ans_int(33, 6)]);
+    snprintf(dest, size, "%s", names[pans((uint64_t)line++, 33) % 6]);
     return (int)strlen(dest);
 }
-float TextFile::ParseFloat() { call(56); return ans_f(34); }
+float TextFile::ParseFloat()
+{
+    PURE(56);
+    uint64_t h = pans((uint64_t)line++, 34);
+    int k = (int)(h % 24);
+    if (k < (int)(sizeof fpool / sizeof fpool[0]))
+        return fpool[k];
+    return (float)((int64_t)((h >> 8) % 2000001) - 1000000) / 1000.0f;
+}
 float vector3_normalized_dir(vector3 *out, const vector3 *a, const vector3 *b)
 {
-    call(57); lv(a); lv(b);
+    PURE(57); if (!PURE_OFF) { lv(a); lv(b); }
     out->x = a->x - b->x; out->y = a->y - b->y; out->z = a->z - b->z;
     float l = sqrtf(out->x * out->x + out->y * out->y + out->z * out->z);
     if (l > 0) { out->x /= l; out->y /= l; out->z /= l; }
@@ -251,20 +395,22 @@ float vector3_normalized_dir(vector3 *out, const vector3 *a, const vector3 *b)
 }
 float ix_point_linesegment(const vector3 *p, const vector3 *a, const vector3 *b, vector3 *closest)
 {
-    call(58); lv(p); lv(a); lv(b);
+    PURE(58); if (!PURE_OFF) { lv(p); lv(a); lv(b); }
     // The answer picks a, b or their midpoint (or the listener itself): enough for the branches.
-    int k = ans_int(35, 4);
+    int k = (int)(pans(vh(a) ^ (vh(b) << 1) ^ (vh(p) << 2), 35) % 4);
     if (k == 0) *closest = *a;
     else if (k == 1) *closest = *b;
     else if (k == 2) { closest->x = (a->x + b->x) * 0.5f; closest->y = (a->y + b->y) * 0.5f; closest->z = (a->z + b->z) * 0.5f; }
     else *closest = *p;
     return 0.0f;
 }
-void vector3::normalize() { call(59); }
+void vector3::normalize() { PURE(59); }
 
-// The public names the left-in-C++ sounds_parse_table calls (not tested here).
+#ifndef RUST_SOUND_LIB_CHECK
+// The public names the left-in-C++ sounds_parse_table calls (not tested here; the check build's glue defines them).
 void snd_init_sounds() { sound_lib_cpp_snd_init_sounds(); }
 void sounds_parse_entry(TextFile *tf, int index) { sound_lib_cpp_sounds_parse_entry(tf, index); }
+#endif
 
 // ---- The state --------------------------------------------------------------------------------------------------------
 
@@ -366,6 +512,7 @@ static void random_world()
     eax_saved_reverb = (long)(rnd() % 20001) - 10000;
     eax_property_set = rndi(5) ? (IKsPropertySet *)&the_ps : NULL;
     eax_enabled = rndi(2);
+    ds_eax_property_set = rndi(10) < 7 ? (IKsPropertySet *)&the_ps : NULL;
     if (eax_enabled)
         eax_property_set = &the_ps;   // the game sets both together (eax_init): a NULL set with EAX on crashes either side
     memset(&out_rec, 0xcd, sizeof out_rec);
@@ -482,6 +629,7 @@ static long long run(int f, bool rust, args_t *a)
     case SL_SND_GET_SOUND_INFO:
         return R(rs_sound_lib_snd_get_sound_info(a->h, &out_rec), sound_lib_cpp_snd_get_sound_info(a->h, &out_rec));
     case SL_SOUNDS_PARSE_ENTRY:
+        a->tf->line = a->sig & 7;   // the parser's position, the same for both sides
         V(rs_sound_lib_sounds_parse_entry(a->tf, a->h), sound_lib_cpp_sounds_parse_entry(a->tf, a->h));
         return 0;
     case SL_SND_IS_DS3D_ENABLED: return R(rs_sound_lib_snd_is_ds3d_enabled(), sound_lib_cpp_snd_is_ds3d_enabled());
@@ -651,6 +799,10 @@ int main(int argc, char **argv)
     printf("sound_lib difftest: %ld cases, seed %llu\n", cases, (unsigned long long)seed);
     for (int f = 1; f < SL_COUNT; f++)
         printf("  %-36s %8ld calls %8ld differences\n", fn_names[f], calls[f], diffs[f]);
+#ifdef RUST_SOUND_LIB_CHECK
+    printf("sound_lib difftest check mode: %ld glue differs lines\n", glue_differs);
+    total += glue_differs;
+#endif
     printf("sound_lib difftest total: %ld differences\n", total);
     fflush(stdout);
     _exit(total ? 1 : 0);   // no atexit handlers: the snd_init cases registered snd_close many times

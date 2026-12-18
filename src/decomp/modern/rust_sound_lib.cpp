@@ -660,10 +660,6 @@ static bool sl_enter(int f)
         sl_event(SL_EV_OFF_THREAD);
         return false;
     }
-    if (rg_nested(&M, f)) {
-        sl_event(SL_EV_NESTED);
-        return false;
-    }
 #ifdef SL_HAVE_DS_SHIMS
     if (ds_shim_mode() != 0) {
         M.cpp[f]++;
@@ -671,6 +667,11 @@ static bool sl_enter(int f)
         return false;
     }
 #endif
+    // Last: rg_nested claims the module's comparison for this thread (rust_glue.h, "Threads"); rg_begin follows at once.
+    if (rg_nested(&M, f)) {
+        sl_event(SL_EV_NESTED);
+        return false;
+    }
     return true;
 }
 static void sl_start(rg_check *k, int f)
@@ -1068,7 +1069,8 @@ void eax_close() { SL_CMP_VOID(SL_EAX_CLOSE, snap_eax(), sound_lib_cpp_eax_close
 int eax_init()
 {
     // With a property set to take, the support test is a COM call: the C++ alone.
-    if (eax_enabled != true && ds_get_eax_property_set() != NULL)
+    // (read as the data ds_get_eax_property_set returns, so the check makes no call of its own)
+    if (eax_enabled != true && ds_eax_property_set != NULL)
         SL_CPP_ALONE(SL_EAX_INIT, true, sound_lib_cpp_eax_init());
     SL_CMP(SL_EAX_INIT, int, snap_eax(), sound_lib_cpp_eax_init(), rs_sound_lib_eax_init(), rg_ck_i);
 }

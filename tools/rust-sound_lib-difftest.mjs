@@ -5,7 +5,12 @@
 // case and the call's place. See src/rust/pathfinding/src/sound_lib/difftest.cpp. No game files. Made from
 // tools/rust-mainmenu-difftest.mjs.
 //
-//   node tools/rust-sound_lib-difftest.mjs [--cases N (162000)] [--seed S (1)] [--no-run] [--mutate NAME|all]
+//   node tools/rust-sound_lib-difftest.mjs [--cases N (162000)] [--seed S (1)] [--no-run] [--mutate NAME|all] [--check]
+//
+// --check: the check mode itself (RUST_SOUND_LIB_CHECK): the units' world calls go through the glue's recorder and the
+// test calls the glue's public names against the C++ body alone. Each world call must be made once (the two call logs
+// equal), the results and states equal, and the glue must log no "differs" (a mutant is caught by that line). Output:
+// build/sound_lib-difftest-check.
 //
 // --mutate NAME: the negative control. The C++ unit is copied into the build folder with one deliberate one-line
 // change in function NAME (the table below; never in the source tree), and the test must report differences for that
@@ -29,7 +34,8 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const CLANG = process.env.CLANG_DIR;
 if (!CLANG || !existsSync(join(CLANG, "clang++.exe"))) { console.error("CLANG_DIR is not set (llvm-mingw's bin)"); process.exit(2); }
-const out = join(repo, "build", "sound_lib-difftest");
+const checkMode = args.includes("--check");
+const out = join(repo, "build", checkMode ? "sound_lib-difftest-check" : "sound_lib-difftest");
 mkdirSync(out, { recursive: true });
 const src = join(repo, "src", "decomp");
 const units = { snd: join(src, "vsdk", "unnamed_snd_0x5204c0.cpp"), eax: join(src, "vsdk", "unnamed_eax_0x521e40.cpp") };
@@ -114,7 +120,7 @@ if (rr.status) { console.error(`rustc failed\n${rr.stdout}${rr.stderr}`); proces
 // The 64-bit player build's flags (tools/link-build.mjs, clangFlags for x64) and defines, plus the module's.
 const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eval-method=double", "-fno-strict-aliasing",
   "-fno-exceptions", "-fno-cxx-exceptions", "-fno-sized-deallocation", "-O2", "-std=c++14", "-w", "-D_MT", "-D_WIN32", "-DWIN32",
-  ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_SOUND_LIB"].map((d) => `-D${d}`),
+  ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_SOUND_LIB", ...(checkMode ? ["RUST_SOUND_LIB_CHECK"] : [])].map((d) => `-D${d}`),
   "-I", join(src, "include"), "-I", join(src, "include", "vsdk"), "-I", join(src, "game")];
 const compile = (u, obj) => {
   const r = spawnSync(join(CLANG, "clang++.exe"), [...flags, "-c", u, "-o", obj], { encoding: "latin1" });
@@ -126,7 +132,7 @@ const glueObj = compile(join(src, "modern", "rust_sound_lib.cpp"), join(out, "ru
 const nm = spawnSync(join(CLANG, "llvm-nm.exe"), ["--defined-only", glueObj], { encoding: "latin1" });
 const renames = (nm.stdout || "").split(/\r?\n/).map((l) => /^\S+ T (\S+)$/.exec(l)).filter(Boolean).map((m) => m[1])
   .filter((n) => !n.startsWith("sound_lib_")).flatMap((n) => ["--redefine-sym", `${n}=difftest_glue_${n}`]);
-const rw = spawnSync(join(CLANG, "llvm-objcopy.exe"), [...renames, glueObj], { encoding: "latin1" });
+const rw = checkMode ? { status: 0 } : spawnSync(join(CLANG, "llvm-objcopy.exe"), [...renames, glueObj], { encoding: "latin1" });
 if (rw.status) { console.error(`llvm-objcopy failed\n${rw.stdout}${rw.stderr}`); process.exit(1); }
 const testObj = compile(join(repo, "src", "rust", "pathfinding", "src", "sound_lib", "difftest.cpp"), join(out, "difftest.o"));
 
@@ -169,7 +175,8 @@ for (const m of list) {
   const { exe } = build(files, "-mutant");
   const r = spawnSync(exe, [opt("--cases", mut === "all" ? "27000" : "162000"), opt("--seed", "1"), out], { encoding: "latin1" });
   const row = m[4] || m[0];
-  const hit = new RegExp(`^\\s+${row}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(r.stdout || "");
+  const hit = checkMode ? ((x) => x && [x[0], "-", x[1]])(/check mode: (\d+) glue differs/.exec(r.stdout || ""))
+    : new RegExp(`^\\s+${row}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(r.stdout || "");
   const total = /total: (\d+) differences/.exec(r.stdout || "");
   const caught = hit && Number(hit[2]) > 0;
   if (!caught) missed++;
