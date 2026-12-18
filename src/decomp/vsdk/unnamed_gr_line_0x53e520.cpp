@@ -35,10 +35,16 @@
 #include "vsdk/gr/glide/gr_glide.h"
 #include "vsdk/gr/opengl/gr_opengl.h"
 #include "vsdk/gr/unnamed_gr_line_0x53e520.h"
+#ifdef RUST_VFX_LINES
+#include "engine/rust/vfx_lines_rust.h"   // the Rust port, round 10 (not original): the reference classes of the windows below
+#endif
 
 // 2 pi as the float constant 0x580e28.
 #define GR_LINE_2PI 6.2831855f
 
+#ifdef RUST_VFX_LINES
+#define gr_line_3d cpp_gr_line_3d
+#endif
 // 0x53e520  Confidence: exact (D15006: local copies v0 / v1 of the vertex pointers, clipped / ret set after
 // the trivial reject and the clip failure joining the common exit with a goto: one exit, so 8966 saves EBX
 // after the early return as the binary; the clipped path frees the temporary vertices). False when both
@@ -84,7 +90,13 @@ done:
         gr_clip_free_temp_verts();
     return ret;
 }
+#ifdef RUST_VFX_LINES
+#undef gr_line_3d
+#endif
 
+#ifdef RUST_VFX_LINES
+#define gr_line_3d_world cpp_gr_line_3d_world
+#endif
 // 0x53e610  Confidence: exact (the two vertices are constructed in the binary, D1605).
 void gr_line_3d_world(const vector3 *a, const vector3 *b, gr::Mode mode)
 {
@@ -96,6 +108,9 @@ void gr_line_3d_world(const vector3 *a, const vector3 *b, gr::Mode mode)
     gr_rotate_vertex(&p1, b);
     gr_line_3d(&p0, &p1, mode);
 }
+#ifdef RUST_VFX_LINES
+#undef gr_line_3d_world
+#endif
 
 // ---- console command "use_buffered_alpha_polys" ----------------------------------------------------------
 int Use_buffered_alpha_polys;                           // 0x2dc706c
@@ -105,6 +120,9 @@ int Use_buffered_alpha_polys;                           // 0x2dc706c
 console_command ccmd_use_buffered_alpha_polys("use_buffered_alpha_polys", "Toggles Use_buffered_alpha_polys",
                                               cmd_use_buffered_alpha_polys);   // 0x2dc7060
 
+#ifdef RUST_VFX_LINES
+#define cmd_use_buffered_alpha_polys cpp_cmd_use_buffered_alpha_polys
+#endif
 // 0x53e6a0  Confidence: exact. The console's bool command macro (as cmd_load_mipmaps in bmpman.cpp).
 void cmd_use_buffered_alpha_polys()
 {
@@ -127,13 +145,25 @@ void cmd_use_buffered_alpha_polys()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_VFX_LINES
+#undef cmd_use_buffered_alpha_polys
+#endif
 
+#ifdef RUST_VFX_LINES
+#define gr_set_use_buffered_alpha_polys cpp_gr_set_use_buffered_alpha_polys
+#endif
 // 0x53e760  Confidence: exact. LoadSettings.
 void gr_set_use_buffered_alpha_polys(bool on)
 {
     Use_buffered_alpha_polys = on;
 }
+#ifdef RUST_VFX_LINES
+#undef gr_set_use_buffered_alpha_polys
+#endif
 
+#ifdef RUST_VFX_LINES
+#define gr_poly cpp_gr_poly
+#endif
 // 0x53e770  Confidence: exact (D15005: the translucency scan in its own `if (Use_buffered_alpha_polys)`
 // block and the test repeated in the begin condition; the scan then is a one-exit region, 8966 saves EBP
 // inside it and the two unbuffered begin calls share one tail, as in the binary). With the
@@ -179,6 +209,9 @@ bool gr_poly(int n, gr_vertex **verts, gr::Mode mode, bool fixed_depth, float de
     }
     return gr_poly_end();
 }
+#ifdef RUST_VFX_LINES
+#undef gr_poly
+#endif
 
 // 0x53e8d0  Confidence: exact (VC6 8966 byte match, w10: codes_or first, the vertex through a local). No caller. A polygon still outside one plane after clipping returns its
 // vertex count without writing out (dead code).
@@ -221,6 +254,9 @@ done:
     return n;
 }
 
+#ifdef RUST_VFX_LINES
+#define gr_clip_and_project_poly cpp_gr_clip_and_project_poly
+#endif
 // 0x53e9d0  Confidence: exact (VC6 8966 byte match, w10: codes_or declared before codes_and). The result list replaces verts (the caller's array has room for the
 // clipped vertices). A vertex behind the viewer returns 0 without freeing the temporary vertices.
 int gr_clip_and_project_poly(int n, gr_vertex **verts)
@@ -262,7 +298,13 @@ done:
         gr_clip_free_temp_verts();
     return n;
 }
+#ifdef RUST_VFX_LINES
+#undef gr_clip_and_project_poly
+#endif
 
+#ifdef RUST_VFX_LINES
+#define gr_bitmap_3d_projected cpp_gr_bitmap_3d_projected
+#endif
 // 0x53eae0  Confidence: exact (D15003: width / height set in each branch, bw / bh block-scoped, the divisors
 // as `bw * 1.0f`, codes_and set before the far-clip call and depth after it). FreeSpace's
 // g3_draw_rotated_bitmap in shape; the larger side of the bitmap is scaled up, the v coordinates are flipped
@@ -343,7 +385,13 @@ bool gr_bitmap_3d_projected(gr_vertex *pnt, float angle, float size, gr::Mode mo
     gr_noop_507d20(0x10);
     return gr_poly(4, list, mode, true, depth);
 }
+#ifdef RUST_VFX_LINES
+#undef gr_bitmap_3d_projected
+#endif
 
+#ifdef RUST_VFX_LINES
+#define gr_bitmap_3d_oriented_quad cpp_gr_bitmap_3d_oriented_quad
+#endif
 // 0x53edd0  Confidence: likely (as gr_bitmap_3d_projected with the given size, halved in place; no bitmap
 // lookup; D15003: codes_and before the far-clip call, one fstp of v[3] still scheduled differently).
 bool gr_bitmap_3d_oriented_quad(gr_vertex *pnt, float angle, float width, float height, gr::Mode mode)
@@ -403,6 +451,9 @@ bool gr_bitmap_3d_oriented_quad(gr_vertex *pnt, float angle, float width, float 
         return false;
     return gr_poly(4, list, mode, true, depth);
 }
+#ifdef RUST_VFX_LINES
+#undef gr_bitmap_3d_oriented_quad
+#endif
 
 // 0x53f060  Confidence: exact (D15002: bw / bh block-scoped, so the binary reuses their slots for the -w
 // temporary; the divisors as `bw * 1.0f` give its fild / fdivp). FreeSpace's g3_draw_polygon in shape: the
@@ -462,6 +513,9 @@ bool gr_bitmap_3d_oriented_quad_facing(const vector3 *pos, const matrix *orient,
     return gr_poly(4, list, mode, false, 0.0f);
 }
 
+#ifdef RUST_VFX_LINES
+#define gr_bitmap_3d cpp_gr_bitmap_3d
+#endif
 // 0x53f3b0  Confidence: exact (the binary constructs the vertex, D1605; the rest matches).
 bool gr_bitmap_3d(vector3 *pos, float angle, float size, gr::Mode mode)
 {
@@ -473,7 +527,13 @@ bool gr_bitmap_3d(vector3 *pos, float angle, float size, gr::Mode mode)
         return gr_bitmap_3d_projected(&pnt, angle, size, mode);
     return false;
 }
+#ifdef RUST_VFX_LINES
+#undef gr_bitmap_3d
+#endif
 
+#ifdef RUST_VFX_LINES
+#define gr_bitmap_3d_oriented cpp_gr_bitmap_3d_oriented
+#endif
 // 0x53f410  Confidence: exact (the binary constructs the vertex, D1605; the rest matches).
 bool gr_bitmap_3d_oriented(const vector3 *pos, float angle, float width, float height, gr::Mode mode)
 {
@@ -485,7 +545,13 @@ bool gr_bitmap_3d_oriented(const vector3 *pos, float angle, float width, float h
         return gr_bitmap_3d_oriented_quad(&pnt, angle, width, height, mode);
     return false;
 }
+#ifdef RUST_VFX_LINES
+#undef gr_bitmap_3d_oriented
+#endif
 
+#ifdef RUST_VFX_LINES
+#define gr_line_quad_3d cpp_gr_line_quad_3d
+#endif
 // 0x53f470  Confidence: exact (the order of the vertex declarations). A quad of the given width along
 // p0 - p1, facing the viewer; always buffered, sorted by the view z of its centre.
 bool gr_line_quad_3d(const vector3 *p0, const vector3 *p1, float width, gr::Mode mode)
@@ -527,6 +593,9 @@ bool gr_line_quad_3d(const vector3 *p0, const vector3 *p1, float width, gr::Mode
     gr_poly_end();
     return true;
 }
+#ifdef RUST_VFX_LINES
+#undef gr_line_quad_3d
+#endif
 
 // 0x53f720  Confidence: exact (D16102: the two scaled radii in float locals rs / rc, as the binary stores them
 // to the frame, and angle = 0 before step; the eye matrix copies are dead: each axis replaces the matrix; the

@@ -19,6 +19,9 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/math/vector.h"
 #include "vsdk/math/quaternion.h"
+#ifdef RUST_VFX_LINES
+#include "engine/rust/vfx_lines_rust.h"   // the Rust port, round 10 (not original): the reference classes of the windows below
+#endif
 
 // D27610 (2026-12-18, round 10, vfx_lines, to renumber at merge; 64-bit build only): the binary multiplies by the float
 // constants 1/15 (0x581e68) and 1/255 (0x57f030), and keeps the frame rate of get_frame_bitmap unrounded on the x87
@@ -39,6 +42,9 @@ typedef float vfx_fps_t;
 // 0x564d80 vfx_material_layer__dtor: its empty destructor (vfx.h, inline; both referenced only by
 // vfx_material's constructor and its unwind funclet 0x57db20). Confidence: exact.
 
+#ifdef RUST_VFX_LINES
+#define vfx_tex_layer vfx_tex_layer_vl_cpp
+#endif
 // 0x564d90  Confidence: exact (VC6 byte match, D18505: the call's bitmap read through a pointer local into
 // `bm` gives the binary's this / n registers). Frames run at the bitmap's frame count
 // over its animation time, times the layer rate, from the first frame; wrap (modes 0 and 2) or clamp.
@@ -73,7 +79,13 @@ int vfx_tex_layer::get_frame_bitmap(float t)
     }
     return bitmap;
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_tex_layer
+#endif
 
+#ifdef RUST_VFX_LINES
+#define vfx_tex_layer vfx_tex_layer_vl_cpp
+#endif
 // 0x564e40  Confidence: exact (VC6 byte match, match23; was likely). The frame at fraction f of a particle's life (all frames over the life),
 // counted from the first frame; negative frames wrap once, then clamp to 0.
 int vfx_tex_layer::get_frame_bitmap_frac(float frac)
@@ -108,6 +120,9 @@ int vfx_tex_layer::get_frame_bitmap_frac(float frac)
     }
     return bitmap;
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_tex_layer
+#endif
 
 // 0x564ef0 sum.symbols vfx_tex_layer__ctor: six dwords zeroed, so a 0x18-byte record, not the 0x14-byte
 // layer. No caller, no reference; the type is not known (name ours). Confidence: unsure.
@@ -182,6 +197,9 @@ void vfx_material::reset()
         return float_min(float_max(v, 0.0f), 1.0f);                                                \
     }
 
+#ifdef RUST_VFX_LINES
+#define vfx_material vfx_material_vl_cpp
+#endif
 // 0x564ff0  Confidence: exact (VC6 byte match, match23; was likely; the switch: modes 0 and 2 are separate cases in the binary).
 float vfx_material::eval_curve34(float t)
 {
@@ -195,19 +213,37 @@ float vfx_material::eval_curve34(float t)
     }
     return 0.0f;
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_material
+#endif
 
+#ifdef RUST_VFX_LINES
+#define vfx_material vfx_material_vl_cpp
+#endif
 // 0x5650e0  Confidence: exact (VC6 byte match, match23; was likely).
 float vfx_material::eval_curve44(float t)
 {
     VFX_EVAL_CURVE(num44, curve44)
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_material
+#endif
 
+#ifdef RUST_VFX_LINES
+#define vfx_material vfx_material_vl_cpp
+#endif
 // 0x5651b0  Confidence: exact (VC6 byte match, match23; was likely).
 float vfx_material::eval_curve48(float t)
 {
     VFX_EVAL_CURVE(num48, curve48)
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_material
+#endif
 
+#ifdef RUST_VFX_LINES
+#define vfx_material vfx_material_vl_cpp
+#endif
 // 0x565280  Confidence: exact.
 void vfx_material::relocate(char *header_base, char *base)
 {
@@ -221,7 +257,13 @@ void vfx_material::relocate(char *header_base, char *base)
     ptr_relocate(&curve48, base);
     bitmap = 0;
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_material
+#endif
 
+#ifdef RUST_VFX_LINES
+#define vfx_material vfx_material_vl_cpp
+#endif
 // 0x5652e0  Confidence: exact (VC6 byte match, match23; was likely; strlen is the inline `repne scasb`). The material's own bitmap: none for
 // an empty name or a "$" name; with the flags, else retried without.
 void vfx_material::load_bitmaps(int flags)
@@ -238,14 +280,26 @@ void vfx_material::load_bitmaps(int flags)
         bitmap = 0;
     }
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_material
+#endif
 
+#ifdef RUST_VFX_LINES
+#define vfx_tex_layer vfx_tex_layer_vl_cpp
+#endif
 // 0x565360  Confidence: exact.
 void vfx_tex_layer::relocate(char *header_base)
 {
     reloc_ptr(&name, header_base);
     bitmap = 0;
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_tex_layer
+#endif
 
+#ifdef RUST_VFX_LINES
+#define vfx_tex_layer vfx_tex_layer_vl_cpp
+#endif
 // 0x565380  Confidence: exact (VC6 byte match, match23; was likely; as vfx_material::load_bitmaps).
 void vfx_tex_layer::load_bitmap(int flags)
 {
@@ -257,6 +311,9 @@ void vfx_tex_layer::load_bitmap(int flags)
         bitmap = 0;
     }
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_tex_layer
+#endif
 
 // 0x5653e0 sum.symbols vfx_ptr_pair__ctor: two pointers zeroed; no caller, the type is not known (name
 // ours). 0x5653f0: an empty function (`ret`) right after it, no caller (its destructor, perhaps).
@@ -275,6 +332,9 @@ void vfx_stub_5653f0()
 {
 }
 
+#ifdef RUST_VFX_LINES
+#define vfx_base_tag vfx_base_tag_vl_cpp
+#endif
 // 0x565400 vfx_group__relocate  Confidence: exact (the header part as a vfx_node_header, D4606).
 void vfx_base_tag::relocate(char *header_base, char *base)
 {
@@ -285,8 +345,14 @@ void vfx_base_tag::relocate(char *header_base, char *base)
     for (i = 0; i < count; i++)
         refs[i].relocate(base);
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_base_tag
+#endif
 // 0x565450 vfx_group_entry__relocate = vfx_tag_ref::relocate (vfx.h, inline). Confidence: exact.
 
+#ifdef RUST_VFX_LINES
+#define vfx_camera_desc vfx_camera_desc_vl_cpp
+#endif
 // 0x565470  Confidence: exact (VC6 byte match, match23; was likely; t reused for the fraction). The position (4.12) and rotation blended
 // between the two frames around t, frames counted from start_frame; false outside start..end - 1.
 bool vfx_camera_desc::get_transform(float t, vector3 *pos, quaternion *rot)
@@ -309,7 +375,13 @@ bool vfx_camera_desc::get_transform(float t, vector3 *pos, quaternion *rot)
     quaternion_slerp(rot, &qa, &qb, t);
     return true;
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_camera_desc
+#endif
 
+#ifdef RUST_VFX_LINES
+#define vfx_camera_desc vfx_camera_desc_vl_cpp
+#endif
 // 0x5655c0  Confidence: exact (the header part as a vfx_node_header, D4606).
 void vfx_camera_desc::relocate(char *header_base, char *base)
 {
@@ -317,6 +389,9 @@ void vfx_camera_desc::relocate(char *header_base, char *base)
     pos.relocate(base);
     orient.relocate(base);
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_camera_desc
+#endif
 
 // 0x5655f0 vfx_camera__get_pos = vfx_camera_desc::get_pos, 0x565610 vfx_vec_channel::eval_fixed12
 // (vfx.h, inline). Confidence: exact.
