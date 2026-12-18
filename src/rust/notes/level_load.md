@@ -122,3 +122,36 @@ mutant in the difftest, except `screenshot_debug_hook` (empty).
 | `screenshot_save`, `screenshot_debug_hook` | ported, compared | (a): `writer-frame-printscreen`; (b) |
 | `cmd_show_framerate`, `cmd_show_hud_info`, `cmd_targa`, `cmd_net_stats`, `cmd_gr_info` | ported, compared | (a): `level_load-console`, `writer-console-frame`; (b) |
 | `script_disable_player_input`, `script_enable_player_input` | ported, compared | (a): `writer-scene-eleh-lift-fade`, `writer-scene-iona-lift-fade` (one call each); (b) |
+
+Counts: 61 ported, 61 compared, 0 trace-only, 0 left in C++ (two frames in the glue), 0 not ported. Class (a) 60, class (b) only 1, class (c) 0.
+
+## The difftest
+
+`tools/rust-level_load-difftest.mjs`: the three units, the glue in check mode, the real allocator and string pool, and stand-ins
+(a File and a TextFile over memory). The level files are made up by the test. It runs whole levels through the glue's own
+comparison one after another on the same pool (so on stale bytes), cut-off files among them; the same loads with the Rust's calls made
+for real, as `--rust` makes them; the write half; the readers one by one; the table; the frame unit over random states, with world calls
+that change the flags or call back into the module.
+
+What it cannot show (Inferred): that the stand-ins behave as the game's File, bitmaps and screens do. The acceptance runs show that.
+
+Damage the C++ reference itself does not survive, found while writing it (Observed in the test; only a damaged level file gets there):
+a door whose named path is read past the end in a level without named paths, and a release after a header cut short (lightmaps counted, no list).
+
+## Traps
+
+- **Two names of one field, one layout each.** `door_info` has 32-bit word names over two structures that hold pointers; in the
+  64-bit build the names no longer match (D27238). A search of the headers' unions (2026-12-18, read only) found no other whose arms set a pointer against plain words.
+- **The check mode needs the stale pool.** The pool is never cleared between levels; without the copy taken before the C++ side, every
+  never-written field would be a false difference.
+- **`new s3d_geometry[n]` has a count of 8 bytes before the array** (the type has a destructor, so the 64-bit ABI keeps it); `lobj` and `door_info`
+  have none.
+- **`qsort` stays the CRT's:** doors without a path all have the name `""`, and their order is the algorithm's.
+- **The crate's tests cannot link the port** (no C++ shims): it is in `level_load/port.rs` behind `cfg(not(test))`.
+
+## Planted faults for the acceptance runs
+
+- `--define LEVEL_LOAD_PLANT_NORMAL`: every face normal 0.001 off. GrTrace must differ (kind `level`).
+- `--define LEVEL_LOAD_PLANT_VERTEX_SET`: one byte of each vertex set. Nothing in the source reads the vertex sets, so it is the hardest to
+  see: only `--rust-check` can (`level_load_s3d differs`, `vertex_sets[`).
+Both sit in shims that only the Rust calls, so the C++ side stays right.
