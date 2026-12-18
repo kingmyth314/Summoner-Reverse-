@@ -15,7 +15,8 @@
 //      every call of part 2 with its frame;
 //   3. the data: each buffer's blk hashes. Two runs write a stream's data in other chunks but the same bytes in the
 //      same order, so the blocks must agree up to the shorter run's count (a run that went on longer in real time
-//      wrote more blocks: reported, not a difference).
+//      wrote more blocks: reported, not a difference). "b wrt" lines (round 10): the same, per 16 KiB of what an ACM
+//      stream's refills copied into the sound buffer (exactly the converter's count of bytes).
 // Options:
 //   --no-results  drops every result and out value, and every '?' call (a device answer that depends on real time:
 //                 ?dsb.get_status, ?dsb.get_current_position, ?dsb.get_frequency);
@@ -82,7 +83,7 @@ function load(file) {
       // mmio blocks only with --mmio-blocks: a stream's refill seeks back over the source bytes ACM did not use, so
       // what passes through mmio depends on the refill sizes (real time); the game thread's reads are compared in part 1.
       if (w[3][0] === "m" && !mmioBlocks) return;
-      const key = `${ep}:${w[3]}`;
+      const key = `${ep}:${w[3]}${name === "wrt" ? " (written)" : ""}`;
       if (!blocks.has(key)) blocks.set(key, []);
       blocks.get(key).push({ n: Number(w[4]), h: w[5], frame, ep, no: i + 1 });
       return;
@@ -195,7 +196,7 @@ const same = (a, b) => a.ep === b.ep && a.frame === b.frame && a.name === b.name
     total += common;
     if (a.length !== b.length) longer.push(`${key.split(":")[1]} ${a.length}/${b.length}`);
   }
-  if (!bad) console.log(`data: identical, ${total} blocks of 64 KiB in ${keys.length} handles` +
+  if (!bad) console.log(`data: identical, ${total} blocks in ${keys.length} handles` +
     (longer.length ? `; written longer in one run (the shorter's blocks equal): ${longer.slice(0, 8).join(", ")}${longer.length > 8 ? " ..." : ""}` : ""));
   else if (bad > 1) console.log(`  ${bad} buffers differ`);
 }

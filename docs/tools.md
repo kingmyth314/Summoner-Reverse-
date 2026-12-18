@@ -674,6 +674,20 @@ New checks of round 5 (Observed in their notes):
   keys with `#ini Debug ...` lines in a scenario; `repro-run.mjs` does not copy the file.
 - `node tools/gr-trace-diff.mjs A B [--all] [--common]` names the first frame, the kind of call and (with `C` lines
   for that frame) the call and part that differ. Results and limits: `src/rust/notes/gr_hash.md`.
+- Since 2026-12-18 (round 10) a bitmap's record also holds an animated texture's current frame, and a level object's
+  record its groups' textures. Before, two runs that drew other frames of the water had the same trace.
+
+### The OpenGL call hash (round 10, 2026-12-18)
+
+- `[Debug] GlTrace=1` (64-bit `FIXED_BUILD` builds, off by default; `modern/gl_shims.cpp`): a per-frame hash of every
+  OpenGL call of the drawing units (`vsdk/gr_opengl.cpp`, `game/levelrender.cpp`, the character mesh in C++ and Rust),
+  which go through small C functions (`gl_shim_*`) in every 64-bit build. `GrTrace` hashes what the game asks the back
+  end for; this hashes what the back end sends on: for a draw the bytes of the client arrays it reads, its indexes and
+  the content of its textures; for a texture upload its size, formats and pixels; the state changes. Textures are
+  numbered by first use since the save load. The format is `GrTrace`'s, in `agent\gltrace.txt` (`GlTraceFile`;
+  `GlTraceLast`, default `StateTraceLast`; `GlTraceDumpFrom` / `GlTraceDumpTo` for `C` lines).
+- `node tools/gl-trace-diff.mjs A B [--all] [--common]`: as `gr-trace-diff.mjs`. OpenGL only: with
+  `Renderer=Vulkan` the log has no calls. Results and limits: `src/rust/notes/gl_trace.md`.
 
 ### Round 6 (added 2026-12-16)
 
@@ -924,8 +938,10 @@ planted fault in the ds layer (volume - 1) is caught at frame 1 and not by Sound
 not the bytes a stream refill copies into the sound buffer (a refill unlocks more than ACM wrote, and the rest depends
 on the play cursor). So a fault in that copy is not seen: `SNDSTREAM_PLANT_FAULT_ACM` (the first byte of each copied
 chunk + 1; 40 Rust calls of `snd_stream_fill_acm` in `walk-masad`) gave an identical log with and without
-`--mmio-blocks`. The sndstream module's check mode and difftest compare that copy (src/rust/notes/sndstream.md); a
-hash of exactly the bytes each refill writes is a candidate for round 10.
+`--mmio-blocks`. The sndstream module's check mode and difftest compare that copy (src/rust/notes/sndstream.md).
+*Closed 2026-12-18 (round 10):* `b wrt` lines hash exactly the bytes each ACM refill copies, per stream in blocks of
+16 KiB, and `ds-trace-diff.mjs` compares them. **Observed** on `walk-masad` with `--no-results`: that fault is caught
+(4 streams differ) and only by these lines; two settled runs, and settled against `--rust`, are identical.
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
@@ -1078,8 +1094,8 @@ intro movies (2026-10-25). The main menu sets state 1 before it plays them, and 
 - `move X Y`, `click [left|right|middle] [X Y] [ms]`, `down/up BUTTON`, `drag X1 Y1 X2 Y2`;
 - `wait MS`, `capture NAME` (half size: every second pixel each way, the size agent coordinates are in);
   `capturefull NAME` (every pixel of the window; the in-source host of the clang builds only, 2026-10-26);
-- `info` (game state, screen, fps, cursor), `peek ADDR [N]`, `poke ADDR BYTE` (one byte of writable game
-  data, hex; used to test the script editor flag), `quit`;
+- `info` (game state, screen, fps, cursor), `peek ADDR [N]`, `poke ADDR BYTE` (**one byte** of writable game
+  data, hex: an int takes four pokes, and `poke ADDR 10000` writes 00; used to test the script editor flag), `quit`;
 - `flag NAME [0|1]` reads or sets a story flag of the current level (`savegame_get_flag` / `savegame_set_flag`),
   `navgoto NAVPOINT` puts the party on a level navpoint (for example `$end2trig`),
   `npcgoto NAME` puts it 4 units from a level script character (`script_object_find_character`; the name may contain spaces, for example
