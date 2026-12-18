@@ -563,7 +563,9 @@ static const char *const vis_names[] = { "$vis01", "$VIS-b", "set", "$vi" };
 #define PICK(a) a[rn(sizeof a / sizeof a[0])]
 
 static const char *level_name;
-static void make_level(bool no_free_objects)
+// to_cut: the file is cut short afterwards. The C++ itself crashes when a door read past the end (named path 0) is in a
+// level without named paths, so such a level has one.
+static void make_level(bool no_free_objects, bool to_cut)
 {
     static const char *const names[] = { "masad.s3d", "lpalaceint02.s3d", "LPalaceInt02-b.s3d", "ionaext.s3d", "IONAEXT.S3D",
                                          "ionaext2.s3d" };
@@ -571,7 +573,7 @@ static void make_level(bool no_free_objects)
     d.clear();
     level_name = PICK(names);
     int version = chance(60) ? 0x10012 : chance(50) ? 0x10011 : 0x10013;
-    int ng = rn(6) + 1, nm = chance(5) ? 0 : rn(12) + 1, nn = rn(8), nvs = rn(4), np = rn(5), nl = rn(4), nvis = rn(4), nd = rn(6),
+    int ng = rn(6) + 1, nm = chance(5) ? 0 : rn(12) + 1, nn = rn(8), nvs = rn(4), np = rn(to_cut ? 4 : 5) + (to_cut ? 1 : 0), nl = rn(4), nvis = rn(4), nd = rn(6),
         nlm = rn(4), nt = rn(5), ntx = rn(3), nc = rn(3);
     int gv[8], gf[8], gr_[8], refs = 0, bytes = 0, norms = 0, verts = 0, faces = 0;
     for (int g = 0; g < ng; g++) {
@@ -889,8 +891,9 @@ static void level_round()
     gr_screen.mode = chance(50) ? 0x67 : 0x68;
     S3d_load_lightmaps = chance(75);
     mem_bytes_allocated = rn(1000);
-    make_level(chance(6));
-    if (chance(8)) {
+    bool damaged = chance(8);
+    make_level(chance(6), damaged);
+    if (damaged) {
         int keep = 4 + rn(disk.n - 4);
         // Cut after the header the counts stand, so only the reads fail; cut inside it the load stops.
         disk.n = keep;
@@ -920,6 +923,8 @@ static void level_round()
     }
     // (A load after a load without the release between would leak the names, as the original does; the $vis_base list is
     // the part that must be right then.)
+    if (!(level_s3d.flags & 1))
+        level_s3d.num_lightmaps = 0;       // a header cut short: the C++ would release lightmaps through a NULL list
     if (chance(85) || !(level_s3d.flags & 1))
         level_free_s3d(&level_s3d);
 }
@@ -927,7 +932,7 @@ static void level_round()
 // The same load by each side with its world calls made: the calls, the result and the plain data must be the same.
 static void live_round()
 {
-    make_level(false);
+    make_level(false, false);
     if (level_vis_base_built)
         level_free_s3d(&level_s3d);
     unsigned long long seed = rnd(), log[2], calls[2];
