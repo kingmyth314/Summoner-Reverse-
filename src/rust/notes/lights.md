@@ -219,5 +219,12 @@ Request in `R10\game\requests.md` (2026-12-18). In short:
 
 ## Size and times
 
-1,004 code lines of Rust. 2026-12-18: start 16:51; pre-port check done about 17:00; first build of the Rust 17:04
-(difftest, 0 differences in its first run); first `--rust` link 17:14 (unresolved 0; multiply defined 0); end @@END@@.
+1,015 code lines of Rust. 2026-12-18: start 16:51; pre-port check done about 17:00; first build of the Rust 17:04
+(difftest, 0 differences in its first run); first `--rust` link about 17:16; end 18:20, of which about 60 minutes were the wait
+for the build lock.
+
+**Builds (Observed):** plain, `--config fixed` and the final `--rust` link with unresolved 0, multiply defined 0.
+`--rust-check` did too, before the last change to the shading loop (Rust only) and before eecf6860 was merged. The settled
+link build and the final `--rust-check` one were not made here: by the game agent (acceptance) and the lead (merged tree), as the
+lead decided at 18:14. The difftest, its mutants, its `--check` form and `cargo test` (221 passed) ran on the final code. The strict sweep
+of the three units (51 matched, 0 lost) ran after their last edit.
