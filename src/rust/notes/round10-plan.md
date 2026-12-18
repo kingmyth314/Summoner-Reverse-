@@ -37,6 +37,11 @@ Setting it by hand at frame 1 cut the largest summon difference from 6.4% to 0.5
 the other two. The wave timer in `levelrender_wave_lobj` was suspected and is unlikely: that code ran 1,948 times in
 the whole survey.
 
+*Correction (2026-12-18, after the launch; the helper):* the water's cause is `milliseconds_unpaused` as well. The agent's
+`poke` writes one byte, so the test above only cleared the counter's low byte. With all four bytes set, the water's
+difference falls from 12% of the pixels to 45 to 94 pixels, by at most 3 levels (Observed by the helper). The cause of
+those is still open.
+
 This is the third value of this kind, after the interface pulse (round 6) and the pulse phases (round 8).
 
 ## Round 10: scope
