@@ -1,104 +1,110 @@
 # testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
-# Round-7 writer, 2026-12-16, WRITTEN WITHOUT A RUN. The Save and Load screen (screen 8, game/new_saveload.cpp)
-# through the player's own keys and clicks only, for the file lanes (FileTrace: the save written by the screen) and
-# for round 8's screen port. No harness command after the load.
-#  1. F3 (hud_key_save -> saveload_init in save mode; the thumbnail captured). A click on row 0 "<New Savegame>"
-#     (press, release: saveload_hover_thumbnail -> saveload_load_thumbnail(0), selected). A click in the
-#     description box (editing on), Backspace three times, W, R, T typed (key_to_ascii, the cursor timer), Enter.
-#     The Save button (entry 15 -> action 16: saveload_save_or_load -> saveload_try_save -> saveload_save_to_slot:
-#     summoner<N>.sav, the first unused N, through savegame::write; "Game Saved", saveload_close).
-#  2. Esc, the play menu's Load (open_saveload_screen, load mode: saveload_scan_saves sorts newest first, so row 0,
-#     selected by saveload_refresh, is the save just written). The Load button (action 16 ->
-#     saveload_load_selected: the epoch, set_pending_load, game_change_level). Frames count from 0 again.
-#  3. After the load: Esc, Quit, Yes (to the main menu, as ui_screens-menus does), L on the main menu
-#     (open_saveload_screen from the menu, saveload_flags 2), the Load button again: the same save, a third epoch.
-# The location rule: cmd_savegame wrote a save in pt-03 at frame 2,100 (writer-ls-console, Observed 2026-12-16),
-# so saveload_try_save should not refuse here (Inferred). Positions: capture pixels, cx = (gx * 1.875 + 320) / 2,
-# cy = gy * 1.875 / 2, from the 1024x768 entries: row 0 at game (100, 171) (list at 43, 165; the font height is
-# Unknown, so 6 pixels into the row), the description box at (400, 560) (box 322, 499, 654 x 211), the Save / Load
-# button at (643, 381) (entry 15 at 623, 366); the play menu's Load (640, 391), Quit (626, 451) and Yes (554, 438)
-# are ui_screens-menus' points, which ran. The list shows the test folder's own saves, so the screen's draws differ
-# between the two folders (ui_screens-menus' note); the state trace should not. The time field is the wall clock
-# (saveload_scan_saves: time() for the new row), so the draw hash of screen 8 is not repeatable (Inferred).
-# Leaves savetest\summoner<N>.sav in the test folder: delete it after the run. Timing Inferred.
-# Epoch 1: about 850 frames (the load at the Load click); epoch 2 about 750; epoch 3 1,000 (the last atframe).
+# Setup: tools/savetest-setup.mjs setup before the run, restore after it.
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. VERSION 4 of round 7's scenario (same name, same purpose: a
+# save written by the Save screen, then loaded by the Load screen, twice). What it does does not depend on what is in
+# savetest\: repro.sav is dated 2027-01-01 by repro-run, so it is row 1 of the Save list (row 0 is the new save);
+# once overwritten it has the time of the run, so it is the newest file and row 0 of the Load list, which the screen
+# selects by itself. It writes repro.sav only, with or without the setup. The setup only makes the rows drawn the
+# same in both folders. VERSION 3 chose the LAST row and was run without its setup (17:10): it overwrote three older
+# test saves; do not use it. Player path: keys and clicks only (info / party / capture read). (1) F3; row 1; the
+# description edited (Backspace three times, W R T, Enter); Save, Yes (savegame::write, the thumbnail:
+# gr_read_backbuffer). (2) Esc, Load, the Load button: the save just written (epoch 2). (3) Esc, Quit, Yes, L on the
+# main menu, Load again (epoch 3). NOT COMPARABLE: the draws while the Load screen is open (the selected row shows
+# the file's time, the wall clock), and the 3 thumbnail bytes of the written file known from round 9. The state trace
+# should repeat in all epochs. Points: writer-files-saveload-screens-v2's (they ran). Atframes after a load are
+# larger than the load's frame, so they hold whether or not the counter has restarted.
+# 2600 frames = 43 s.
 #ini Debug FileTrace=1
 #ini Debug ScreenTrace=1
 #ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2600
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2600
 atframe 120
 info
+atframe 140
 postkey F3
-atframe 200
-info
-capture sl-a
 atframe 220
-move 254 160
+info
+capturefull sls-220
 atframe 240
-click 254 160
-atframe 300
-click 535 525
+move 254 188
+atframe 260
+click 254 188
+atframe 320
+capturefull sls-320
 atframe 340
-postkey Backspace
-atframe 360
-postkey Backspace
+click 535 525
 atframe 380
 postkey Backspace
 atframe 400
-postkey W
+postkey Backspace
 atframe 420
-postkey R
+postkey Backspace
 atframe 440
-postkey T
+postkey W
 atframe 460
+postkey R
+atframe 480
+postkey T
+atframe 500
 postkey Enter
-atframe 480
-capture sl-b
-atframe 500
+atframe 540
+capturefull sls-540
+atframe 560
 move 763 357
-atframe 520
+atframe 580
 click 763 357
-atframe 600
-info
-capture sl-c
+atframe 640
+capturefull sls-640
 atframe 660
-postkey Esc
-atframe 700
-move 640 391
-atframe 720
-click 640 391
-atframe 800
-info
-capture sl-d
-atframe 820
-move 763 357
-atframe 840
-click 763 357
-atframe 300
-info
-party
-atframe 400
-postkey Esc
-atframe 430
-move 626 451
-atframe 440
-click 626 451
-atframe 480
 move 554 438
-atframe 500
+atframe 680
 click 554 438
-atframe 600
+atframe 760
 info
-atframe 620
-postkey L
-atframe 700
+capturefull sls-760
+atframe 800
+postkey Esc
+atframe 840
+move 640 391
+atframe 860
+click 640 391
+atframe 940
 info
-capture sl-e
-atframe 720
+capturefull sls-940
+atframe 960
 move 763 357
-atframe 740
+atframe 980
 click 763 357
-atframe 300
+atframe 1400
 info
 party
-atframe 1000
+capturefull sls-1400
+atframe 1460
+postkey Esc
+atframe 1500
+move 626 451
+atframe 1520
+click 626 451
+atframe 1560
+move 554 438
+atframe 1580
+click 554 438
+atframe 1680
+info
+atframe 1700
+postkey L
+atframe 1780
+info
+capturefull sls-1780
+atframe 1800
+move 763 357
+atframe 1820
+click 763 357
+atframe 2300
+info
+party
+capturefull sls-2300
+atframe 2600
 info

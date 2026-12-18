@@ -1,0 +1,53 @@
+# testsaves/playthrough/pt-34-lenele-act4-rosalind-jekhar.sav (Lenele in act 4)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: scene_effects (snow drawn: snow_render's flakes, the grid
+# moving with the eye), render_scene. In writer-fxs-snow-luminar and writer-console-snow the party stands indoors, so
+# the snow runs but no flake is in view (Observed in their captures). Here the save's own level first, then lenele3a
+# (ls_lenele3a_init calls snow_start) entered as a level exit does; camera turns and zoom in each; then the console
+# command snow_render off and on, so the same view is drawn with and without flakes. Harness: exitto; the camera keys
+# are the player's; one console command.
+# 2000 frames = 33 s.
+#ini ConsoleKeys Numpad1=snow_render
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2000
+atframe 60
+info
+party
+atframe 190
+capturefull sst-190
+atframe 200
+postkey Left 90
+atframe 310
+capturefull sst-310
+atframe 320
+postkey Up 60
+atframe 450
+capturefull sst-450
+atframe 600
+info
+exitto lenele3a lenele3a 1
+atframe 1290
+capturefull sst-1290
+atframe 1300
+info
+party
+postkey Left 90
+atframe 1410
+capturefull sst-1410
+atframe 1420
+postkey Down 90
+atframe 1550
+capturefull sst-1550
+atframe 1560
+postkey Up 150
+atframe 1760
+capturefull sst-1760
+atframe 1800
+postkey Numpad1
+atframe 1840
+capturefull sst-1840
+atframe 1860
+postkey Numpad1
+atframe 1900
+capturefull sst-1900
+atframe 2000
+info

@@ -94,7 +94,8 @@ All in the **first** `[Debug]` section of `summonerfix.ini` (a second one is ign
 tickers' millisecond carry 0, and the key states are flushed (`key_flush`). So what the main menu did before (how many
 frames it ran and how many random numbers it drew, which depend on how long it was shown) no longer matters
 (**Observed**: 2,400 extra menu frames, the same trace). The game's tickers are not reset, because live timers hold
-absolute ticker values; the trace prints them relative to their values at the epoch. Without any of `FixedSeed`,
+absolute ticker values; the trace prints them relative to their values at the epoch. The interface pulse goes back to 1.0
+(2026-12-16) and the animated textures' clock to 0 (2026-12-18), their start values. Without any of `FixedSeed`,
 `FixedFrameTime` and `StateTrace` a load is not an epoch.
 
 ## Frame-numbered agent commands
@@ -160,6 +161,7 @@ its share alone was not measured (**Unknown**).
 | The loading screen's frames | `LoadingScreenDraw` calls `FrameDone` from the progress callback, which fires every 100 ms of `timer_get` | they advance nothing in this mode |
 | `timer_get` in game code | key event times and `key_down_time` (the camera keys), the progress callback; profiling elsewhere (AI, pathfinding, avoidance: results discarded or only summed into `ai_prof_*`) | the virtual clock: `timer_get` returns it (`vsdk/timer.cpp`); it moves T per game frame |
 | The cutscene clock | `timeGetTime() - sequence_start_time` in `game/unnamed_cutscene_0x434900.cpp` and the camera sampler (`unnamed_cutscene_camera_0x493e50.cpp`) | `timeGetTime` there is the virtual clock in this mode (a macro under `FIXED_BUILD`) |
+| The animated textures' clock (2026-12-18) | `bm_get_current_frame` (`vsdk/bmpman.cpp`) picks a frame from the absolute value of `milliseconds_unpaused`, which counts from the program's start, menu included: water and effect glows showed another frame in each run, 12% of the pixels on `walk-masad`, under identical state and renderer traces | the epoch sets it to 0; the trace prints it relative to the epoch, so state traces read as before |
 | Key message latency | `key_msg_handler`: `timeGetTime() - GetMessageTime()` subtracted from the key's time | 0 in this mode |
 | Agent commands timed by `Sleep` | `wait`, `click`, `key`, `postkey`, `drag` on the agent thread, landing on whatever frame was running | frame mode (above) |
 | Posted window messages | `postkey` landed at the next message pump, wherever that was | sent on the game thread at the frame boundary |

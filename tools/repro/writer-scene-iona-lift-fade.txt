@@ -1,0 +1,49 @@
+# testsaves/playthrough/pt-06-iona-rosalind-joined.sav (Iona; textured records)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: render_scene, gr2d (the fade pair and
+# gr_get_fade_level), level_load (Iona is one of the four levels with textured records; script_disable /
+# _enable_player_input). writer-ls-ionaext-lift clicked "No." (Observed in its log); here the second topic, "Yes."
+# (box 80 253), the end of the text, Esc. Harness: npcgoto, talkto; then player clicks.
+# 2100 frames = 35 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2100
+atframe 60
+capturefull sil-60
+atframe 300
+info
+party
+npcgoto Lift Golem#1
+atframe 400
+talkto Lift~Golem
+atframe 900
+dlg
+move 245 238
+atframe 920
+click 245 238
+atframe 1140
+dlg
+move 250 217
+atframe 1160
+click 250 217
+atframe 1300
+dlg
+postkey Esc
+atframe 1340
+capturefull sil-1340
+atframe 1380
+capturefull sil-1380
+atframe 1400
+capturefull sil-1400
+atframe 1420
+capturefull sil-1420
+atframe 1440
+capturefull sil-1440
+atframe 1520
+capturefull sil-1520
+atframe 1600
+capturefull sil-1600
+atframe 1700
+info
+party
+dlg
+atframe 2100
+info

@@ -1,0 +1,95 @@
+# gl_trace: repeatable pixels, the OpenGL shims and their log (round 10, helper, 2026-12-18)
+
+Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) or **Unknown**.
+
+## Job 1: the same pixels in every run
+
+Two causes, both older than the port:
+
+1. **The animated textures' clock.** `bm_get_current_frame` picks a frame from the absolute value of
+   `milliseconds_unpaused`, which counts from the program's start, menu included. The epoch (`experimental/repro.cpp`)
+   now sets it to 0, its start value, under the repeatable-run keys only. The state trace prints it relative to the
+   epoch, so it reads as before.
+   **Observed:** the water was this too. The first test of the clock used `poke 257f08c 10000`, but `poke` writes one
+   byte, so only the low byte was made equal. With all four bytes set, the difference on `walk-masad` fell from 12% of
+   the pixels to 45 and 94 pixels.
+   Why a reset and not a repeatable menu: the menu's length in frames depends on the wall clock; the other clocks are
+   reset at the epoch as well.
+2. **The font atlas.** `gr_font_create` allocates the atlas with `new uint16_t[]` and writes only the glyphs. The texels
+   between them are heap bytes, and texture filtering mixes them into the right and bottom edge of a glyph: 38 to 94
+   pixels, at most 6 levels, on the fading damage numbers. Settled to transparent under
+   `#if defined(RUST_GR2D) || defined(SETTLE_UNINIT)`.
+
+`GrTrace` did not see the first: it recorded an animated texture by name. It now adds the current frame, and for a level
+object its groups' textures. It cannot see the second, which is below the calls it records; `GlTrace` does.
+
+**Observed** (one folder, `walk-masad` at frames 300, 1,209, 2,400, 3,600, 4,500 and `writer-spells-summon-console` at 305, 800,
+1,300, 1,800, 2,300; a command given late runs at the next free frame, the same one in every run):
+
+| Runs | Result |
+|---|---|
+| the clock fix alone: settled four times, `--rust` once, the first run after copying the exe included | 8 of 10 captures byte-identical; the walk at 3,600 and 4,500 differed between most pairs, settled pairs included (the atlas) |
+| both fixes: settled twice, `--rust` once, the first run after the copy included | all 10 captures byte-identical |
+| state traces, settled against `--rust`: `combat-golems`, `fx-firewall-areas`, `mainmenu-screen`, `undead-rider`, `writer-saveload-playmenu-v3` (two epochs) | identical (before the atlas fix) |
+| without the repro keys | the clock went on from 0x8f4 to 0x964 over the load; no epoch line in experimental.log |
+| with them | `repro: epoch 1 (seed 12345, tickers 1 / 18784, animation clock 18783 -> 0)` |
+
+Two sessions of one agent must not use the same exe name, even in different folders: `agent.mjs stop` ends the game by
+name. An `undead-rider` run was lost that way and repeated under a name of its own.
+
+## Job 2: the shims and GlTrace
+
+- `modern/gl_shims.cpp`, `include/modern/gl_shims.h`: one C function per OpenGL call of `vsdk/gr_opengl.cpp`,
+  `game/levelrender.cpp` and `vsdk/unnamed_ca_mesh_0x50af80.cpp` (48 entry points, the two multitexture pointers
+  included), in the 64-bit builds. Each unit defines `GL_SHIM_UNIT` and includes the header last; its calls are then
+  macros. The bodies are unchanged. `modern/rust_ca_mesh.cpp` (the round 5 glue, which draws for the Rust) has the same include.
+- `glViewport` and `glReadPixels` still reach `modern_gl_viewport` and `modern_gl_read_pixels`, now from inside the shims.
+- The log: docs/tools.md, "The OpenGL call hash"; what each call contributes is at the top of `gl_shims.cpp`.
+- `tools/rust-ca_mesh-difftest.mjs` links the glue without `gl_shims.cpp`: the header holds a stand-in for it.
+
+**Observed** 2026-12-18:
+- Before the atlas fix, `GlTrace` differed between two settled runs from frame 1, in an upload, while `GrTrace` was
+  identical. After it, two settled runs, and settled against `--rust`, are identical in every frame of both scenarios.
+- **Planted fault** (not committed): one bit of the second level of every filtered texture, after `gl_build_mipmaps`.
+  Caught at frame 1: the 76 uploads that differ are all level 1, and the draws that use them follow. `GrTrace` of the same
+  `walk-masad` run is identical.
+- `Renderer=Vulkan` starts and plays the summon scenario; the log then has 0 calls a frame.
+- The strict sweep of the units touched: 0 lost (83 matched). Plain, settled, `--rust`, `--rust-check`, 32-bit clang and
+  `--config fixed` link with unresolved 0. The mesh difftest: 0 differences.
+
+### A GrTrace record that differs between sessions (Observed 2026-12-18)
+
+On the summon scenario `GrTrace` is identical within a session (settled twice, `--rust`) but not between sessions with
+other `#ini` lines: a `mesh` record, first at frame 1,440. The captures at frames 1,800 and 2,300 are byte-identical
+across those sessions, so it is not drawn. The recorder hashed `times[anim]` for any index below 100, while
+`alloc_buffers` sets only the character's own animations; it is bounded now. That this was the cause is **Inferred**.
+
+### What GlTrace does not see
+
+- **Places that reach OpenGL without a shim** (Observed, a search of `src/decomp` and `src/rust`, 2026-12-18):
+
+  | Where | What |
+  |---|---|
+  | `modern/gamma.cpp` | the brightness pass over the finished frame (`shader_init`, `shader_pass`) and the speed badge |
+  | `modern/display.cpp` | the bars beside the picture (`clear_rect`), captures (`save_frame`), and the real `glViewport` / `glReadPixels` behind the two shims |
+  | `vsdk/gr.cpp` | one `glFinish` in `gr_finish` |
+  | `vsdk/gr_opengl.cpp` | `wgl*`, the pixel format calls, `SwapBuffers`; `gluLookAt` / `gluPerspective` in a function without a caller |
+  | `experimental/display.cpp` | the swap interval (`wglSwapIntervalEXT`) |
+
+  No Rust source calls OpenGL itself: the character mesh draws through its glue.
+- The answers of `glReadPixels`, `glGetIntegerv` and `glGetString`: only the call is recorded.
+- The driver: the same calls can still give other pixels on another machine (Inferred). The captures stay the check there.
+- The Vulkan renderer: it makes none of these calls.
+- A texture coordinate array is left out while its unit has no texture on, because `gr_opengl_tmapper` leaves the
+  coordinates of untextured vertices unset.
+
+## Job 3: what a stream refill writes
+
+`DsTrace` now also hashes exactly the bytes each ACM refill copies into the sound buffer: the converter's count, taken
+from the `acmStreamConvert` between a thread's `Lock` and `Unlock`, as one running hash per stream in blocks of 16 KiB
+(`b wrt` lines). A PCM refill reads straight into the buffer through `mmioRead`, whose blocks were there already.
+
+**Observed** on `walk-masad` (`--no-results`): two settled runs, and settled against `--rust`, identical;
+`SNDSTREAM_PLANT_FAULT_ACM` differs in 4 streams, and is not seen when the `b wrt` lines are taken out. On the summon
+scenario the data is identical, but the order of two channels' volume calls differs between two settled runs as well
+(the same class as in ds_trace.md, real-time answers; Inferred).

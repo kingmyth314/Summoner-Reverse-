@@ -1,0 +1,38 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; four heroes)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Target: levelrender_fade_out_start (render_scene, never
+# reached): summon_create calls it only for the four dragons (skill_table flag 0x10: spells 0x32-0x35), with the
+# dragon's cutscene; then the level fades out (levelrender_fade_alpha 254 to 0, level objects drawn with alpha, then
+# the ground culled) and back (levelrender_fade_reset). Here the jade dragon (spell 50). Also vfx_lines and lights (a
+# large effect). Harness: summon, which calls summon_create as the summon spell does. Not save 04 (its second summon
+# crashes).
+# 1800 frames = 30 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1800
+atframe 290
+info
+party
+atframe 300
+summon 50
+atframe 310
+capturefull sdj-310
+atframe 330
+capturefull sdj-330
+atframe 360
+capturefull sdj-360
+atframe 400
+capturefull sdj-400
+atframe 480
+capturefull sdj-480
+atframe 600
+capturefull sdj-600
+atframe 800
+capturefull sdj-800
+atframe 1100
+capturefull sdj-1100
+atframe 1500
+capturefull sdj-1500
+atframe 1600
+info
+party
+atframe 1800
+info

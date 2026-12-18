@@ -1,0 +1,26 @@
+# testsaves/21-titus.sav (Ikaemos, IkaemosBottomInt2; the intro plays on loading)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: lights (spot lights; light_create_spot beyond the load in
+# the Titus runs). The intro without input to about frame 2,403 (Observed), then camera turns. Player path.
+# 3100 frames = 52 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3100
+atframe 60
+capturefull llt-60
+atframe 600
+capturefull llt-600
+atframe 1500
+capturefull llt-1500
+atframe 2590
+capturefull llt-2590
+atframe 2600
+info
+party
+postkey Left 120
+atframe 2800
+capturefull llt-2800
+atframe 2900
+postkey Right 60
+atframe 3050
+capturefull llt-3050
+atframe 3100
+info

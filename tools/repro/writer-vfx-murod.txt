@@ -1,0 +1,35 @@
+# testsaves/18-murod.sav (the Jade Temple; all four heroes)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: vfx_lines (40 of its functions in round 6's survey;
+# gr_bitmap_3d oriented quads already at the load), lights. small_bosses-murod's input (it ran and repeated) to the
+# summon. Player double clicks; the summon is harness.
+# 6280 frames = 105 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=6280
+atframe 100
+capturefull vmu-100
+atframe 150
+click 480 330 2
+click 480 330 2
+waitframes 90
+click 480 330 2
+click 480 330 2
+waitframes 90
+click 480 330 2
+click 480 330 2
+atframe 1500
+capturefull vmu-1500
+atframe 3500
+capturefull vmu-3500
+atframe 5100
+capturefull vmu-5100
+atframe 5160
+click 545 300 2
+click 545 300 2
+atframe 5700
+summon 38
+atframe 5900
+capturefull vmu-5900
+atframe 6250
+capturefull vmu-6250
+atframe 6280
+info

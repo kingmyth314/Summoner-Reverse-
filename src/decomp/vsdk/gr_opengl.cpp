@@ -46,6 +46,10 @@
 #define glReadPixels modern_gl_read_pixels
 // [Display] Antialiasing (2026-11-10): a multisampled pixel format for gr_opengl_set_pixel_format.
 #define ChoosePixelFormat modern_choose_pixel_format
+// The 64-bit build: the OpenGL calls below go through the shims of modern/gl_shims.h, which pass glViewport and
+// glReadPixels on to the two functions above (round 10; [Debug] GlTrace).
+#define GL_SHIM_UNIT
+#include "modern/gl_shims.h"
 #endif
 
 // Original __FILE__ of this unit (0x5ad91c and 0x5ad988; string pooling is off).
