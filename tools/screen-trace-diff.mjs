@@ -53,8 +53,10 @@ function stateAt(ep, frame) {
 
 // A D line without its frame number, keyed by its kind and record ("G", "P", "M", "S14", "B14 3", "W 12"). Format 3
 // (2026-12-17, round 8) adds the records "X13 <box>", "E13 <topic>", "WN <window>", "P0 <portrait>", "C0 head" /
-// "C0 <k>" and "B101 <i>" (the item info popup); its single lines (S1 .. S13, R2, IP, H0, U0) key by kind.
-const RECORD_KINDS = /^(B\d+|W|X\d+|E\d+|WN|P0|C0)$/;
+// "C0 <k>" and "B101 <i>" (the item info popup); its single lines (S1 .. S13, R2, IP, H0, U0) key by kind. Format 4
+// (2026-12-17, round 9) adds the records "L3 <label>", "R8 <row>" and "WL <location>"; its single lines S3, S8, S10,
+// S12, O12, S20, S21, T0 and WM key by kind.
+const RECORD_KINDS = /^(B\d+|W|X\d+|E\d+|WN|P0|C0|L3|R8|WL)$/;
 function keyed(lines) {
   const m = new Map();
   for (const l of lines) {
