@@ -621,6 +621,7 @@ static result res;
             if (shown++ < 25)                                                                                          \
                 fprintf(stderr, "differs: %s: %s\n", rust_scene_effects_function_name(F), why);                        \
         }                                                                                                              \
+        world_restore(&w0);      /* a public call after this starts from the same state */                              \
         dlog_n = 0;                                                                                                    \
     } while (0)
 

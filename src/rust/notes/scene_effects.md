@@ -99,3 +99,17 @@ Two forms are special. `shadow_project_face` returns a function-local static buf
 copies the C++'s into the Rust's first and compares all 32 vertices. `shadows_parse_table` runs the C++ first, then the Rust
 on a second `TextFile`. Not covered by a snapshot: a character's bone cache (filled by the first side, the same value for
 the second).
+
+## Coverage
+
+Reach: `reach-r6.md`, and this round's runs on the coverage build (the game agent's `.result` files, Observed).
+- **(a) reached by a scenario: 60.** 55 in round 6's survey; new this round: `cmd_obstacle_height_offset`, `cmd_snow`,
+  `cmd_snow_render` (`writer-console-snow`, console commands a player could type), `frame_sleep_when_inactive` and
+  `pf_debug_search_step` (`writer-debug-flags`, through poked debug variables: a note, no player path).
+- **(b) the difftest with a caught mutant: 1.** `lamp_glow_set` (its caller runs, its condition held in no scenario).
+- **(c) unverified: none.**
+
+Every one of the 61 also has its own mutant in the difftest. Scenario of this module:
+`tools/repro/scene_effects-shadow-sizes.txt` (`[Fixes] ShadowSizes=1`, the branch every other scenario leaves off; it ran twice
+identical on plain, Observed). `writer-fxs-palace-lamps` draws no lamp glow; `scene_effects-shadow-sizes`,
+`writer-fxs-shadows-fire-v2` and `writer-vfx-obstacle-lines` do.
