@@ -113,3 +113,27 @@ Every one of the 61 also has its own mutant in the difftest. Scenario of this mo
 `tools/repro/scene_effects-shadow-sizes.txt` (`[Fixes] ShadowSizes=1`, the branch every other scenario leaves off; it ran twice
 identical on plain, Observed). `writer-fxs-palace-lamps` draws no lamp glow; `scene_effects-shadow-sizes`,
 `writer-fxs-shadows-fire-v2` and `writer-vfx-obstacle-lines` do.
+
+## Results
+
+**Acceptance (Observed, the game agent, 2026-12-18, exes from ec6ad2c6):** nine scenarios (`walk-masad`, `combat-golems`,
+`writer-fxs-shadows-fire-v2`, `writer-fxs-snow-luminar`, `writer-scene-lab-doors`, `scene_effects-shadow-sizes`,
+`writer-console-snow`, `writer-vfx-obstacle-lines`, `writer-debug-flags`), settled against `--rust`: state trace, `GrTrace` and
+the 41 captures identical. `--rust-check`: no `differs` line in 4,377,125 compared calls (the nine runs together).
+
+**Planted faults:** `SCENE_EFFECTS_FAULT_UV` (the shadow texture shifted by 0.001): `GrTrace` differs in 3,982 of 4,801 frames of
+`walk-masad` (kind `tmapper` only), the state trace does not. `SCENE_EFFECTS_FAULT_TABLE` (shadows.tbl's numbers x 1.01): the check
+mode reports `shadows_parse_table`; with `--rust` every trace of `walk-masad` stays identical, as predicted, and
+`scene_effects-shadow-sizes` shows it (1,200 of 1,201 frames, all four captures).
+
+**Dual calls against Sum.exe (Observed, the game agent, 2026-12-18):** 0 differences in all five functions:
+`shadow_record_add` (with D27701), `to_lobj_space`, `projector_collect_lobj_faces`, `decal_build_clip_planes`: 60 calls in each
+of two sessions; `shadow_transform_to_lobj`: 60, 400 and 792, the last with doors swinging. So the different sum order in
+`projector_collect_lobj_faces` did not show in these calls.
+
+| Check | Result (Observed, 2026-12-18) |
+|---|---|
+| Strict sweep of the six units, after D27701 and the windows | 55 match, 0 lost |
+| `cargo test --release` | 221 passed (the module is behind `cfg(not(test))`, as vfile.rs) |
+| This branch's link builds | `--rust`, `--rust-check`, settled: unresolved 0, multiply defined 0 |
+| Plain x64, `--config fixed`, the full sweep, the merged tree's builds | **not run on this branch:** by the game agent / the lead (the lead's request, 18:15) |
