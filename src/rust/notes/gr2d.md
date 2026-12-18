@@ -145,8 +145,8 @@ only, 0 (c).
 
 | Check | Result |
 |---|---|
-| Difftest, seed 1 | 0 differences in 1,260,000 cases (20,000 per function) |
-| Difftest, seed 7, on the last commit's test | @SEED7@ |
+| Difftest, seed 1 (20,000 cases per function) | @SEED1@ |
+| Difftest, seed 7 | @SEED7@ |
 | Mutants, one per function | @MUT@ |
 | The check build's glue on the same random calls (`--check`) | @CHECK@ |
 | Planted faults 1, 2, 3 in that test | each reported (`gr_rect` through its callers, `gr_set_gamma`, `gr_font_create`) |
@@ -166,8 +166,12 @@ In check builds the Rust counter of `gr_font_create` stays 0 ("NOT CALLED", Rust
 
 ## Traps
 
-- **`__builtin_longjmp` does not restore xmm6-xmm15** on Win64. The difftest leaves a fatal error by it; the next cases'
-  random floats were infinities until `run` named those registers as clobbered.
+- **A difftest can pass because its inputs are broken.** The test leaves a fatal error by `__builtin_longjmp`, which on
+  Win64 does not bring back xmm6 to xmm15. After the first such case the random floats were constant or infinite, and the
+  first "0 differences in 1,260,000 cases" said almost nothing about the float functions. The mutants showed it: the
+  grey's mutant gave 0 differences where 7% of the calls should differ. Naming the registers as clobbered did not help;
+  the test now saves and restores them, and stops on a float that is not finite. Other difftests that leave a call by a
+  jump should be checked for the same (Inferred).
 - **A byte match says nothing about the 64-bit build's constants.** `1.0f / 255.0f` is a float in VC6's code and a double
   quotient under `-ffp-eval-method=double` (above). Worth a search in every unit (Inferred: other lanes found it too).
 

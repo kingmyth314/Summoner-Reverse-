@@ -663,11 +663,8 @@ static long long call_fn(int f, bool rust, const args_t &a)
     exit(2);
 }
 
-static __attribute__((noinline)) long long run(int f, bool rust, const args_t &a)
+static __attribute__((noinline)) long long run_jump(int f, bool rust, const args_t &a)
 {
-    // __builtin_longjmp does not restore the callee-saved xmm registers (Win64): naming them here makes this function
-    // save them at its entry and restore them at its exit, also after the jump.
-    __asm__ volatile("" : : : "xmm6", "xmm7", "xmm8", "xmm9", "xmm10", "xmm11", "xmm12", "xmm13", "xmm14", "xmm15");
     arena_on = f == G2_LOAD_FONT || f == G2_FONT_CREATE || f == G2_CLOSE_FONTS || f == G2_CLOSE;
     if (__builtin_setjmp(error_jump)) {
         arena_on = false;
@@ -675,6 +672,21 @@ static __attribute__((noinline)) long long run(int f, bool rust, const args_t &a
     }
     long long v = call_fn(f, rust, a);
     arena_on = false;
+    return v;
+}
+
+// __builtin_longjmp does not bring back the callee-saved xmm6 to xmm15 (Win64), so after a fatal error the caller's
+// hoisted constants were garbage: the random floats came out constant or infinite and the float functions went
+// untested (found by the mutants, 2026-12-18; naming the registers as clobbered was not enough). Saved and restored here.
+static __attribute__((noinline)) long long run(int f, bool rust, const args_t &a)
+{
+    alignas(16) unsigned char keep[160];
+#define XMM_ALL(op) op(0, 6) op(16, 7) op(32, 8) op(48, 9) op(64, 10) op(80, 11) op(96, 12) op(112, 13) op(128, 14) op(144, 15)
+#define XMM_OUT(at, n) "movaps %%xmm" #n ", " #at "(%0)\n\t"
+#define XMM_IN(at, n) "movaps " #at "(%0), %%xmm" #n "\n\t"
+    __asm__ volatile(XMM_ALL(XMM_OUT) : : "r"(keep) : "memory");
+    long long v = run_jump(f, rust, a);
+    __asm__ volatile(XMM_ALL(XMM_IN) : : "r"(keep) : "memory");
     return v;
 }
 
@@ -808,6 +820,11 @@ int main(int argc, char **argv)
         rnd_world(f, false, true);
         args_t a;
         rnd_args(f, a, true);
+        for (float x : a.f)
+            if (!(x >= -1e6f && x <= 1e6f)) {
+                printf("bad random input %g in case %ld: the test is broken\n", x, cs);
+                return 2;
+            }
         world_get(w0);
         case_seed = rnd();
 
