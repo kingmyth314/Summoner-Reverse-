@@ -19,7 +19,7 @@ Files: `src/rust/pathfinding/src/gr2d.rs` (the Rust), `src/decomp/modern/rust_gr
 | The lead's message: the font atlas cleared in the Rust | 17:14 |
 | Difftest first run | 17:18 |
 | The constant-folding fix (D27620), found from vfx_lines' request, measured and committed; 4d8f97b4 merged | 17:22 |
-| End | @END@ |
+| End | 18:57 |
 
 Code lines (neither blank, nor a `//` comment, nor a preprocessor line): the two units 1,766, the Rust 1,792 with its
 tests.
@@ -145,10 +145,10 @@ only, 0 (c).
 
 | Check | Result |
 |---|---|
-| Difftest, seed 1 (20,000 cases per function) | @SEED1@ |
-| Difftest, seed 7 | @SEED7@ |
-| Mutants, one per function | @MUT@ |
-| The check build's glue on the same random calls (`--check`) | @CHECK@ |
+| Difftest, seed 1 (20,000 cases per function) | 0 differences in 1,260,000 cases |
+| Difftest, seed 7 | 0 differences in 1,260,000 cases |
+| Mutants, one per function | 63 of 63 caught (59 before the test's float inputs were repaired and two weak mutants replaced: "Traps") |
+| The check build's glue on the same random calls (`--check`) | 0 differences in 554,512 compared calls |
 | Planted faults 1, 2, 3 in that test | each reported (`gr_rect` through its callers, `gr_set_gamma`, `gr_font_create`) |
 | `cargo test --release` | 226 passed |
 | Strict sweep of both units | 74 match, 4 differ, 0 lost |
