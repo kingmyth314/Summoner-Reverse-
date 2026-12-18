@@ -75,10 +75,8 @@ const G = "unnamed_gr_3d_0x50d9b0", C = "unnamed_clip_0x5590b0", P = "unnamed_po
 const units = Object.fromEntries([G, C, P, S, B].map((u) => [u, build(join(src, "vsdk", u + ".cpp"))]));
 const fixed = [...["matrix", "unnamed_vector_0x523f30", "unnamed_quaternion_0x5225b0", "unnamed_floatmath_0x542500"].map((u) => build(join(src, "vsdk", u + ".cpp"))),
   build(join(repo, "src", "rust", "pathfinding", "src", "gr3d", "difftest.cpp")), ...(wrapper ? [build(join(src, "modern", "rust_gr3d.cpp"))] : [])];
-// The unused console and level-file functions of the units refer to the File class and the console: unresolved symbols
-// are left to the linker's dead-section pass (nothing here calls them).
 const link = (objs, exe) => {
-  const l = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-Wl,--gc-sections", "-o", exe, ...objs, ...fixed, lib],
+  const l = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...objs, ...fixed, lib],
     { encoding: "latin1" });
   return l.status ? l.stderr || "link failed" : "";
 };

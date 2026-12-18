@@ -38,6 +38,15 @@ char string_buffer[1024];
 void process_command(int) {}
 void print_to_console(const char *, int) {}
 console_command::console_command(const char *, const char *, void (*)()) {}
+// What gr_light_record::read refers to (it has no caller and is not ported).
+vector3 file_zero_vector;
+quaternion file_identity_quaternion;
+char File::read_int8(int, char d) { return d; }
+bool File::read_bool(int, bool d) { return d; }
+float File::read_float(int, float d) { return d; }
+void File::read_string(char *, int, int, const char *) {}
+void File::read_vector(vector3 *, int, const vector3 *) {}
+void File::read_quaternion(quaternion *, int, const quaternion *) {}
 int imax(int a, int b) { return a > b ? a : b; }
 vector3 operator*(float s, const vector3 &v) { return vector3(v.x * s, v.y * s, v.z * s); }
 
@@ -266,8 +275,8 @@ static void fill_rec(mrec *m, float uvmax)
 {
     for (int k = 0; k < GR_POLY_MAX_PASSES; k++) {
         gr_pass_vertex_data *d = &m->pass[k];
-        d->u = ri(0, 9) ? rf(0, uvmax) : 0.25f;
-        d->v = ri(0, 9) ? rf(0, uvmax) : 0.5f;
+        d->u = ri(0, 9) ? rf(0, uvmax) : 0.25f * uvmax;
+        d->v = ri(0, 9) ? rf(0, uvmax) : 0.5f * uvmax;
         d->r = gb(); d->g = gb(); d->b = gb(); d->a = gb();
     }
 }
@@ -373,11 +382,11 @@ static void record(int polys)
         }
         for (int t = ri(0, 2); t >= 0; t--) {
             put_op(GR_POLY_OP_TEXTURE, rnd(), 0, 0);
-            int w[2] = { (int)rnd(), ri(0, 15) ? ri(-1, 4) : 7 };
+            int w[2] = { (int)rnd(), t == 0 && ri(0, 3) == 0 ? ri(2, 7) : ri(-1, 1) };     // one sectioned texture at most
             put_raw(w, 8);
             put_op(gb(), gb(), gb(), gb());
             if (ri(0, 4))
-                for (int i = 0; i < n; i++) { float uv[2] = { rf(0, 1), rf(0, 1) }; put_op(GR_POLY_OP_UV, 0, 0, 0); put_raw(uv, 8); }
+                for (int i = 0; i < n; i++) { float uv[2] = { rf(0, 0.12f), rf(0, 0.12f) }; put_op(GR_POLY_OP_UV, 0, 0, 0); put_raw(uv, 8); }
             if (ri(0, 1))
                 for (int i = 0; i < n; i++) put_op(GR_POLY_OP_RGB, gb(), gb(), gb());
             if (ri(0, 1))
@@ -504,7 +513,12 @@ static void prep(int f)
             for (int i = 0; i < n; i++) gr_poly_vertices[i].v = &A.v[i];
             if (f == GR3D_F_poly_end) gr_poly_active = ri(0, 7) == 0;
             if (gr_poly_multitexture)
-                for (gr_tmapper_pass &t : gr_poly_texture_slots) fill_pass(&t, true);
+                {
+                // Few sections: the clip pool holds 64 vertices, and the C++ overflows it past that (notes, "undefined behaviour").
+                fill_pass(&gr_poly_texture_slots[0], true);
+                for (mrec &m : gr_poly_vertices) fill_rec(&m, 0.12f);
+                for (mrec &m : A.mv) fill_rec(&m, 0.12f);
+            }
         }
         break;
     }

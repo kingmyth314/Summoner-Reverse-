@@ -58,8 +58,10 @@ Owner, 2026-12-17: such spots stay as they are unless a game difference is trace
 - Stack arrays without a bound, made larger in the Rust so that an overlong polygon cannot leave them (the C++ would
   overwrite its own stack): the two lists of `gr_poly_end` (32 there, 80 here), the vertices of `gr_poly_buffer_flush`
   (25, 40), the scratch polygon of `polygon_clip_to_planes` (32, 64). No difference below the C++'s bounds.
-- **A latent overflow of the original (Inferred, never reached):** `gr_poly_split_sections_draw` can cut a polygon 31
-  times and takes two pool vertices per cut, on top of those the clipper took: more than 64 are possible.
+- **A latent overflow of the original.** `gr_poly_split_sections_draw` can cut a polygon 31 times and takes two pool
+  vertices per cut, on top of those the clipper took, so it can ask for more than the pool's 64. The difftest's first inputs
+  did that and the plain C++ crashed in `gr_poly_alloc_clip_vertex` (Observed, 2026-12-18, out of the game). It needs a
+  bitmap larger than the card's limit, so no scenario reaches it. The Rust has the same flaw; the test now keeps to few sections.
 
 **Step 4 (dual calls):** requested for `gr_project_vertex` and `gr_setup_3d` (`R10\dual\requests.md`). Struck for the other
 four non-matching functions: two have no caller, and the two of the split unit run only with a bitmap larger than the
