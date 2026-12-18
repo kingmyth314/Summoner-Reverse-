@@ -137,3 +137,30 @@ of two sessions; `shadow_transform_to_lobj`: 60, 400 and 792, the last with door
 | `cargo test --release` | 221 passed (the module is behind `cfg(not(test))`, as vfile.rs) |
 | This branch's link builds | `--rust`, `--rust-check`, settled: unresolved 0, multiply defined 0 |
 | Plain x64, `--config fixed`, the full sweep, the merged tree's builds | **not run on this branch:** by the game agent / the lead (the lead's request, 18:15) |
+| Difftest and mutants | seeds 1-4, 300 rounds each: 0 differences in 1,064,762 comparisons, every function run; 61 of 61 mutants caught |
+
+The difftest's first full run caught 60 of 61 mutants. The missed one (`|=` to `^=` on the face marks in
+`projector_collect_lobj_faces`) showed only in the row of `lobj_project_records`, because the direct case always started
+from cleared marks. It now starts from partly set ones.
+
+## Size and times (Observed, from the clock)
+
+1,590 C++ code lines (the whole units), 2,116 Rust code lines (layouts and shims included).
+
+| Step | Time |
+|---|---|
+| Start | 16:51 |
+| Pre-port check done, D27701 committed | 17:01 |
+| Rust written | 17:11 |
+| First `--rust` link | 17:25 |
+| Difftest: first run with 0 differences | 17:56 |
+| Difftest final, 61 of 61 mutants | 18:53 |
+
+Most of the time after 17:15 was the build lock's queue (waits of 10 to 40 minutes a ticket).
+
+## For the lead
+
+- Renumber **D27701** and enter it in DECISIONS.md: it changes the plain, fixed and settled builds (last bit).
+- Build the merged tree (plain, `--config fixed`, settled, `--rust`, `--rust-check`), the full sweep, and the speed.
+- The two fault defines and `rust_scene_effects_test_depth` (for the difftest) stay in the glue; they do nothing by default.
+- Open: the sum order of `projector_collect_lobj_faces` (0 differences in 120 dual calls; left).
