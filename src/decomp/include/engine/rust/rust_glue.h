@@ -70,8 +70,21 @@ struct rg_module {
     unsigned long long *checks;       // compared calls
     unsigned long long *diffs;        // compared calls that differed
     const unsigned char *checked;     // NULL: every function compared; else 1 = compared, 0 = trace-only
-    int depth;                        // > 0 while an outermost comparison runs
+    int depth;                        // > 0 while an outermost comparison runs (the owner's)
+    // The threads (round 9, 2026-12-17; "Threads" below, src/rust/notes/ds_trace.md): one thread at a time owns the
+    // module's comparison. Zero-initialised by RG_MODULE.
+    const void *owner;                // rg_me() of the owning thread; NULL: free
+    unsigned long long off_thread;    // calls that ran the C++ alone: the claim did not come within RG_WAIT_MS
+    unsigned long long waits;         // calls that waited for another thread's claim
+    int waiting;                      // threads in line for the claim
+    int held;                         // the owner's comparisons begun and not ended (rg_begin / rg_end): the claim
+                                      // goes at 0. Not the depth, which some glue sets by hand (input_os zeroes it
+                                      // around a world call that calls back into the module)
+    unsigned long long stale;         // claims taken over from a thread that held one with depth 0 (RG_STALE_MS)
+    unsigned long long overlap;       // rg_begin without the claim (it did not come within RG_WAIT_MS): compared over
+                                      // another thread's comparison (a difference may be false)
 };
+#define RG_HAS_OFF_THREAD 1
 // The counter arrays of a module with N functions, as file statics of the including glue file.
 #define RG_COUNTERS(N) static unsigned long long cpp_calls[N], fn_checks[N], fn_diffs[N]
 // The module record over them: RG_MODULE(M, "matrix", F_COUNT, fn_names, rs_matrix_counters, NULL).
@@ -86,18 +99,129 @@ static inline unsigned long long rg_total_diffs(const rg_module *m)
     return d;
 }
 
-// The depth guard: true (and the call counted as a C++ call) when a comparison of this module is running, so the
-// caller runs the C++ body alone.
+// ---- Threads -------------------------------------------------------------------------------------------------------
+// The check state of a module (its depth guard, and the snapshot and recorders, statics of the glue file) is for one
+// comparison at a time. Before round 9 a call from another thread (the harness's agent thread, the stream timer) saw
+// the game thread's depth, ran the C++ alone in the middle of the game thread's comparison and changed the state
+// between its two sides (round 8's one logged difference, gameseq_set_state: docs/future/rust-port.md, round 8, the
+// correction), or began a second comparison over the same statics. Since round 9 (2026-12-17) a module's comparison
+// belongs to one thread at a time, `owner`, claimed in rg_nested (or rg_begin) and let go by the rg_end that brings
+// the depth back to 0; the depth guard is the owner's alone. A call from another thread waits for the claim (first in
+// line: the owner lets a waiting thread go before it claims again), then compares itself. If it waits RG_WAIT_MS (a
+// lock-order cycle of two modules on two threads, or a claim left by a glue path that returns between rg_nested and
+// rg_end without rg_end), the call runs the C++ alone and counts in off_thread. The claim is not the depth: code that
+// reads M.depth sees what it saw before (0 outside the owner's comparison).
+#ifndef RG_WAIT_MS
+#define RG_WAIT_MS 2000
+#endif
+#ifndef RG_STALE_MS
+#define RG_STALE_MS 10
+#endif
+#ifdef _WIN32
+extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) unsigned long long __stdcall GetTickCount64(void);
+#endif
+// The calling thread, as the address of a thread-local byte (one per thread; no Win32 call).
+static inline const void *rg_me()
+{
+    static thread_local char tag;
+    return &tag;
+}
+static inline bool rg_owned(const rg_module *m) { return __atomic_load_n(&m->owner, __ATOMIC_ACQUIRE) == rg_me(); }
+// Claims the module's comparison for this thread; false when RG_WAIT_MS passed first.
+static inline bool rg_claim(rg_module *m)
+{
+    const void *me = rg_me();
+    if (__atomic_load_n(&m->owner, __ATOMIC_ACQUIRE) == me)
+        return true;
+#ifdef _WIN32
+    // Fairness: a thread already in line goes first (else the game thread, comparing call after call, would win
+    // every time the claim is free for a moment).
+    if (__atomic_load_n(&m->waiting, __ATOMIC_ACQUIRE) > 0) {
+        unsigned long long t = GetTickCount64();
+        while (__atomic_load_n(&m->waiting, __ATOMIC_ACQUIRE) > 0 && GetTickCount64() - t < 5)
+            Sleep(0);
+    }
+#endif
+    const void *none = NULL;
+    if (__atomic_compare_exchange_n(&m->owner, &none, me, false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
+        m->held = 0;
+        return true;
+    }
+#ifdef _WIN32
+    __atomic_fetch_add(&m->waits, 1, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&m->waiting, 1, __ATOMIC_ACQ_REL);
+    unsigned long long t0 = GetTickCount64();
+    bool got = false;
+    const void *idle_owner = NULL;       // an owner seen with depth 0 (a claim no comparison uses), and since when
+    unsigned long long idle_since = 0;
+    for (;;) {
+        none = NULL;
+        if (__atomic_compare_exchange_n(&m->owner, &none, me, false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
+            m->held = 0;
+            got = true;
+            break;
+        }
+        unsigned long long now = GetTickCount64();
+        // A claim left behind: its owner holds it with depth 0. Taken over after RG_STALE_MS when no comparison of
+        // the owner is open (a glue path that returned after rg_nested without rg_begin), after 50 times that when
+        // one is (a comparison ended with M.depth-- instead of rg_end, or input_os's depth 0 around a world call).
+        const void *o = __atomic_load_n(&m->owner, __ATOMIC_ACQUIRE);
+        if (o && __atomic_load_n(&m->depth, __ATOMIC_ACQUIRE) == 0) {
+            if (o != idle_owner) {
+                idle_owner = o;
+                idle_since = now;
+            } else if (now - idle_since >= (__atomic_load_n(&m->held, __ATOMIC_ACQUIRE) ? 50 * RG_STALE_MS : RG_STALE_MS) &&
+                       __atomic_compare_exchange_n(&m->owner, &o, me, false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
+                __atomic_fetch_add(&m->stale, 1, __ATOMIC_RELAXED);
+                m->held = 0;
+                got = true;
+                break;
+            }
+        } else {
+            idle_owner = NULL;
+        }
+        if (now - t0 > RG_WAIT_MS)
+            break;
+        Sleep(0);
+    }
+    __atomic_fetch_sub(&m->waiting, 1, __ATOMIC_ACQ_REL);
+    return got;
+#else
+    return false;
+#endif
+}
+static inline void rg_release(rg_module *m) { __atomic_store_n(&m->owner, (const void *)NULL, __ATOMIC_RELEASE); }
+
+// The depth guard: true (and the call counted as a C++ call) when this thread's comparison of this module is
+// running, so the caller runs the C++ body alone. A call from another thread waits for the comparison (rg_claim) and
+// then goes on to compare (false); if the wait passes RG_WAIT_MS, true: the C++ alone, counted in off_thread.
 static inline bool rg_nested(rg_module *m, int f)
 {
-    if (m->depth) {
+    if (rg_owned(m)) {
+        if (m->depth) {
+            m->cpp[f]++;
+            return true;
+        }
+        return false;
+    }
+    if (!rg_claim(m)) {
+        __atomic_fetch_add(&m->off_thread, 1, __ATOMIC_RELAXED);
+        __atomic_fetch_add(&m->cpp[f], 1, __ATOMIC_RELAXED);
+        return true;
+    }
+    // Claimed, but the depth is already > 0: set by hand without rg_begin (an out-of-game test's depth setter,
+    // rust_parse_strings_test_depth). Nested, as before round 9; the claim goes again if no comparison holds it.
+    if (m->depth > 0) {
         m->cpp[f]++;
+        if (m->held <= 0)
+            rg_release(m);
         return true;
     }
     return false;
 }
-// A trace-only function in the check build: the C++ alone, counted.
-#define RG_TRACE_ONLY(m, f, expr) do { (m)->cpp[f]++; return expr; } while (0)
+// A trace-only function in the check build: the C++ alone, counted (from any thread).
+#define RG_TRACE_ONLY(m, f, expr) do { __atomic_fetch_add(&(m)->cpp[f], 1, __ATOMIC_RELAXED); return expr; } while (0)
 // The depth guard as a statement: runs `expr` (the C++ body) and returns when nested.
 #define RG_NESTED(m, f, expr) do { if (rg_nested(m, f)) return expr; } while (0)
 
@@ -141,6 +265,10 @@ static void rg_report(const rg_module *m, const rg_report_fmt *fmt, bool check, 
                 checks, fmt->compared_note ? fmt->compared_note : "", rs, rust_note, cpp, cpp_word, extra);
     else
         exp_log("rust %s: %s: %llu Rust calls%s%s", m->name, when, rs, rust_note, extra);
+    if (check && (m->off_thread || m->waits || m->overlap || m->stale))
+        exp_log("rust %s: %s: threads: %llu calls waited for another thread's comparison, %llu off-thread (the C++ "
+                "alone: it did not end within %d ms), %llu overlapping comparisons, %llu stale claims taken over", m->name,
+                when, m->waits, m->off_thread, RG_WAIT_MS, m->overlap, m->stale);
     const char *columns = !check ? "Rust calls"
                           : fmt->columns ? fmt->columns
                           : fmt->col_compared ? "Rust calls/C++ calls/compared/differences"
@@ -266,24 +394,32 @@ static inline void rg_ck_f(rg_check *c, const char *what, float r, float k)
         rg_note(c, " %s rs %08x cpp %08x;", what, rg_fbits(r), rg_fbits(k));
 }
 
-// Starts an outermost comparison: depth up, the call counted as compared.
+// Starts an outermost comparison: the claim (made by rg_nested, or here for a caller without it; waiting while
+// another thread holds it), depth up, the call counted as compared.
 static inline void rg_begin(rg_check *c, rg_module *m, int f)
 {
     c->m = m;
     c->f = f;
     c->n = 0;
     c->why[0] = 0;
+    if (!rg_owned(m) && !rg_claim(m))
+        __atomic_fetch_add(&m->overlap, 1, __ATOMIC_RELAXED);    // compared anyway, over the other thread's
+    __atomic_add_fetch(&m->held, 1, __ATOMIC_ACQ_REL);
     m->depth++;
     m->checks[f]++;
 }
-// Ends it: depth down; when the sides differed the difference is counted, and true is returned when it is to be
-// logged (the first 10 per function, then every 1000th).
+// Ends it: depth down (the claim let go when the owner's last begun comparison ends); when the sides differed the difference is counted, and true is
+// returned when it is to be logged (the first 10 per function, then every 1000th).
 static inline bool rg_end(rg_check *c)
 {
-    c->m->depth--;
+    unsigned long long d = c->n ? ++c->m->diffs[c->f] : 0;     // counted while the claim is still this thread's
+    --c->m->depth;
+    if (__atomic_sub_fetch(&c->m->held, 1, __ATOMIC_ACQ_REL) <= 0 && rg_owned(c->m)) {
+        c->m->held = 0;
+        rg_release(c->m);
+    }
     if (!c->n)
         return false;
-    unsigned long long d = ++c->m->diffs[c->f];
     return d <= 10 || d % 1000 == 0;
 }
 #ifdef FIXED_BUILD

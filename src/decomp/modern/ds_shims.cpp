@@ -1369,8 +1369,9 @@ extern "C" MMRESULT ds_shim_acmStreamConvert(HACMSTREAM s, LPACMSTREAMHEADER h, 
         size_t used = r == 0 ? h->cbDstLengthUsed : 0;
         c.hash_word(h->pbDst, used);
         c.blob(1, h->pbDst, used);
-        dt_hblocks('a', s, h->pbDst, used);
     }
+    if (h && r == 0)        // before the log's window too: the blocks count from the stream's opening
+        dt_hblocks('a', s, h->pbDst, h->cbDstLengthUsed);
     return r;
 }
 extern "C" MMRESULT ds_shim_acmStreamUnprepareHeader(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)
