@@ -1,0 +1,71 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; no fight)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-automap2.mjs). VERSION 2 of
+# writer-automap-level (v1 RAN 22:29, repeatable, 26 of 34 new_automap functions; two "LATE" lines from a generator
+# slip, fixed here). What v1 left: the selected label's box (mode 5, automap_label_box_hover -> mode 4: the text
+# edited again), a press on no marker. Player path (info / capture / party only read). The map of this level has one
+# layer ("Layer 1 of 1", Observed in aml-e), so the layer arrows stay disabled here: writer-automap-layers-* try
+# other levels. Positions: the label box from v1's capture aml-e (Observed); the rest as v1.
+# 1030 frames = 17 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1090
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1090
+atframe 120
+info
+party
+postkey M
+atframe 200
+info
+capture am2-a
+atframe 220
+move 394 317
+atframe 240
+postkeydown LCtrl
+click 394 317
+postkeyup LCtrl
+atframe 300
+capture am2-b
+atframe 320
+postkey T
+atframe 350
+postkey R
+atframe 380
+postkey G
+atframe 410
+postkey Enter
+atframe 470
+capture am2-c
+atframe 490
+move 396 286
+atframe 510
+click 396 286
+atframe 570
+capture am2-d
+atframe 590
+postkey X
+atframe 620
+postkey Backspace
+atframe 650
+postkey Enter
+atframe 710
+capture am2-e
+atframe 730
+move 394 312
+atframe 750
+click 394 312
+atframe 810
+postkey Delete
+atframe 870
+capture am2-f
+atframe 890
+move 300 400
+atframe 910
+click 300 400
+atframe 950
+postkey Esc
+atframe 1030
+info
+party
+atframe 1090
+info

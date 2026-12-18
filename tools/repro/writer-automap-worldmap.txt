@@ -1,0 +1,71 @@
+# testsaves/playthrough/pt-02-worldmap-after-masad.sav (the world map, worldmap1; Joseph)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-worldmap.mjs). The world map's automap
+# (game/unnamed_worldmap_automap_0x42f1e0.cpp: worldmap_frame every frame from interface_frame, the location
+# markers, automap_reveal_around_party) through the player's own keys only (info / capture / party only read).
+# Player path. The party stands (no click: a walk can roll an encounter or enter a location).
+#  L (DIK 0x26: worldmap_frame toggles worldmap_show_locations) on and off; the camera turned a full circle in four
+#  quarter turns (Left arrow held 90 frames each; tools.md: postkey Left 3000 ms is about half a circle, and frame mode holds a key for N frames, so 4 x 90 frames is about one
+#  circle), so the location markers pass from the screen's edge (worldmap_marker_place_on_edge / _clamp_to_edge)
+#  into view (worldmap_center_label, never beyond load in reach-r6.md); L, half a turn back (Right), L; M and M (the
+#  map screen on the world map, if the world map has a map: Unknown). Every frame on the world map runs the unit's
+#  per-frame code: the plan's "every-frame unit" (round9-plan.md), so this one goes to the full set last.
+# 1520 frames = 25 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1580
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1580
+atframe 120
+info
+atframe 120
+party
+atframe 120
+capture amw-a
+atframe 140
+postkey L
+atframe 200
+capture amw-b
+atframe 220
+postkey L
+atframe 280
+capture amw-c
+atframe 300
+postkey Left 90
+atframe 440
+capture amw-d
+atframe 460
+postkey Left 90
+atframe 600
+capture amw-e
+atframe 620
+postkey Left 90
+atframe 760
+capture amw-f
+atframe 780
+postkey Left 90
+atframe 920
+capture amw-g
+atframe 940
+postkey L
+atframe 1000
+postkey Right 180
+atframe 1240
+capture amw-h
+atframe 1260
+postkey L
+atframe 1320
+capture amw-i
+atframe 1340
+postkey M
+atframe 1420
+info
+atframe 1420
+capture amw-j
+atframe 1440
+postkey M
+atframe 1520
+info
+atframe 1520
+party
+atframe 1580
+info

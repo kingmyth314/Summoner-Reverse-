@@ -1,0 +1,91 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; no fight)
+# Round 9, module automap (src/rust/notes/automap.md), 2026-12-17. The map screen (screen 3, game/new_automap.cpp)
+# through the player's own keys and clicks only (info / capture / party only read):
+#  M; a RIGHT-button drag inside the map view (automap_handle_click's mouse_was_pressed(1) -> mode 2 ->
+#  automap_drag_scroll every frame until the release; the drag start from the centred scroll); a second right drag
+#  from the saved scroll (automap_centered false); the recenter button (automap_button_action 6 ->
+#  automap_show_player_layer); a left click in the view away from the markers (automap_select_label(-1)); the keys C
+#  (screen 5), Esc, M, I (screen 1), Esc, M, R (screen 2), Esc, M, S (screen 6), Esc, M; Esc closes it.
+# The `drag` command is a left drag, so the right drag is `down right`, `move` steps, `up right` (docs/tools.md: drag
+# is too fast for the inventory; here the steps are a frame apart in frame mode).
+# Positions as tools/repro/writer-r9-journal-automap.txt (capture pixels of the 2560x1440 test window, the 1024 column):
+# the view's middle (394, 317), the recenter button (342, 598).
+# Result (the game agent, R9\scen-queue\automap-rdrag.result, 2026-12-17 22:54; Observed): ran, two plain runs and the
+# coverage build identical (state trace, ScreenTrace); automap_drag_scroll newly reached (80 calls). 1,500 frames = 25 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1500
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 120
+info
+postkey M
+atframe 200
+info
+capture rd-a
+atframe 220
+move 394 317
+atframe 230
+down right
+atframe 240
+move 404 322
+atframe 250
+move 414 327
+atframe 260
+move 424 332
+atframe 270
+move 434 340
+atframe 280
+up right
+atframe 320
+capture rd-b
+atframe 340
+move 394 317
+atframe 350
+down right
+atframe 360
+move 384 310
+atframe 370
+move 374 300
+atframe 380
+up right
+atframe 420
+capture rd-c
+atframe 440
+click 342 598
+atframe 500
+click 300 250
+atframe 560
+capture rd-d
+atframe 580
+postkey C
+atframe 660
+info
+postkey Esc
+atframe 720
+postkey M
+atframe 800
+postkey I
+atframe 880
+info
+postkey Esc
+atframe 940
+postkey M
+atframe 1020
+postkey R
+atframe 1100
+info
+postkey Esc
+atframe 1160
+postkey M
+atframe 1240
+postkey S
+atframe 1320
+info
+postkey Esc
+atframe 1380
+postkey M
+atframe 1440
+postkey Esc
+atframe 1500
+info

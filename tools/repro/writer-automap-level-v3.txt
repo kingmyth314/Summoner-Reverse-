@@ -1,0 +1,196 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; no fight)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-automap.mjs). The level map (screen 3,
+# game/new_automap.cpp) through the player's own keys and clicks only (info / capture / party only read). Player
+# path. VERSION 3: v1 (RAN 22:29, repeatable) with no LATE line (v1 had two: a generator slip, repro-run exits 1 on
+# them); the same input otherwise. What writer-r9-journal-automap (round 8, ran) did not do: the RIGHT drag that scrolls (automap_drag_scroll
+# acts on mouse button 1; round 8's drag was a left one), the label text's Backspace and Esc, the label box hover
+# (mode 5) and marker hover (mode 6), the map's own keys C / I / R / S (automap_handle_click switches to screens 5 /
+# 1 / 2 / 6) and Esc / M, the HUD's Map button (hud_button_action -> hud_key_automap) and the close button.
+#  1. M; two right drags in the view; the layer arrows (automap_layer_down / _up -> automap_set_layer) and recenter
+#     (automap_show_player_layer).
+#  2. Ctrl + click: a label (automap_label_alloc, savegame::automap_label_add), T R G Backspace G typed, Enter; a
+#     click on its marker, the cursor over its box, Delete (automap_label_delete; the save's labels as before).
+#  3. A second label, G, Esc (text input's Esc), a click on it, Delete.
+#  4. C, I, R, S from the map (each closed by Esc, M back); M; the HUD's Map button; the close button; M; Esc.
+# [KeyBindings] of the test folders map S to Down and Tab to S: the #ini line gives S its own meaning for the run.
+# Positions (capture pixels, cx = 160 + 0.9375 gx, cy = 0.9375 gy, the 1024 column): the view's middle (394, 317)
+# (automap_view_pos 22, 125, size 466 x 426), the layer arrows (327, 549) / (453, 549), recenter (341, 596), the close
+# button (590, 47) (round 8's positions, which ran); the HUD's Map (203, 672) (writer-hud-buttons, ran).
+# 3130 frames = 52 s.
+#ini KeyBindings S=S
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=3190
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3190
+atframe 120
+info
+party
+postkey M
+atframe 200
+info
+capture aml-a
+atframe 220
+move 394 317
+atframe 240
+down right
+atframe 250
+move 420 330
+atframe 260
+move 450 345
+atframe 270
+move 480 360
+atframe 280
+up right
+atframe 320
+capture aml-b
+atframe 340
+move 394 317
+atframe 360
+down right
+atframe 370
+move 360 300
+atframe 380
+move 330 280
+atframe 390
+up right
+atframe 430
+move 327 549
+atframe 450
+click 327 549
+atframe 490
+move 453 549
+atframe 510
+click 453 549
+atframe 550
+move 341 596
+atframe 570
+click 341 596
+atframe 610
+capture aml-c
+atframe 630
+move 394 317
+atframe 650
+postkeydown LCtrl
+click 394 317
+postkeyup LCtrl
+atframe 710
+capture aml-d
+atframe 730
+postkey T
+atframe 760
+postkey R
+atframe 790
+postkey G
+atframe 820
+postkey Backspace
+atframe 850
+postkey G
+atframe 880
+postkey Enter
+atframe 940
+capture aml-e
+atframe 960
+move 394 317
+atframe 980
+click 394 317
+atframe 1040
+move 420 300
+atframe 1070
+move 450 290
+atframe 1100
+capture aml-f
+atframe 1120
+move 394 317
+atframe 1140
+postkey Delete
+atframe 1200
+capture aml-g
+atframe 1220
+move 430 360
+atframe 1240
+postkeydown LCtrl
+click 430 360
+postkeyup LCtrl
+atframe 1300
+postkey G
+atframe 1330
+postkey Esc
+atframe 1390
+capture aml-h
+atframe 1410
+move 430 360
+atframe 1430
+click 430 360
+atframe 1490
+postkey Delete
+atframe 1550
+capture aml-i
+atframe 1570
+postkey C
+atframe 1650
+info
+atframe 1670
+postkey Esc
+atframe 1730
+postkey M
+atframe 1810
+info
+atframe 1830
+postkey I
+atframe 1910
+info
+atframe 1930
+postkey Esc
+atframe 1990
+postkey M
+atframe 2070
+info
+atframe 2090
+postkey R
+atframe 2170
+info
+atframe 2190
+postkey Esc
+atframe 2250
+postkey M
+atframe 2330
+info
+atframe 2350
+postkey S
+atframe 2430
+info
+atframe 2450
+postkey Esc
+atframe 2510
+postkey M
+atframe 2590
+info
+atframe 2610
+postkey M
+atframe 2690
+info
+atframe 2710
+move 203 672
+atframe 2730
+click 203 672
+atframe 2810
+info
+capture aml-j
+atframe 2830
+move 590 47
+atframe 2850
+click 590 47
+atframe 2930
+info
+atframe 2950
+postkey M
+atframe 3030
+info
+atframe 3050
+postkey Esc
+atframe 3130
+info
+party
+atframe 3190
+info
