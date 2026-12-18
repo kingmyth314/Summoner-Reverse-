@@ -1,0 +1,32 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers; Joseph, Flece)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: render_scene (the fight, the numbers over the
+# characters, the hover tint), lights and vfx_lines (walls of fire). combat-golems' input (it ran and repeated) with
+# full-size captures. Player clicks; the summon and the walls of fire are harness commands.
+# 4200 frames = 70 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=4200
+atframe 300
+click 185 190
+atframe 320
+capturefull sgf-320
+atframe 1790
+capturefull sgf-1790
+atframe 1800
+click 300 140
+atframe 1990
+capturefull sgf-1990
+atframe 2400
+summon 38
+atframe 2500
+capturefull sgf-2500
+atframe 3000
+firewall 2 4
+atframe 3060
+capturefull sgf-3060
+atframe 3600
+party
+firewall 1 3 summon
+atframe 3660
+capturefull sgf-3660
+atframe 4200
+info

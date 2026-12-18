@@ -1,0 +1,48 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; all four heroes)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: vfx_lines (the blizzard's effect channels, a summon),
+# scene_effects. writer-blizzard-avoid's input (it ran and repeated) with captures. Harness: callstr, useitem, nudge,
+# summon.
+# 1700 frames = 28 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1700
+atframe 290
+capturefull vbl-290
+atframe 300
+party
+postkey Numpad1
+callstr 46bb00 Blizzard~Scroll 3 -1
+identify Blizzard~Scroll
+atframe 360
+useitem Blizzard Scroll@@
+atframe 420
+capturefull vbl-420
+atframe 480
+party
+nudge 5 0
+atframe 520
+capturefull vbl-520
+atframe 540
+useitem Blizzard Scroll@@
+atframe 590
+capturefull vbl-590
+atframe 600
+summon 38
+atframe 680
+capturefull vbl-680
+atframe 700
+party
+nudge -12 0
+atframe 900
+party
+nudge 12 3
+atframe 1100
+party
+atframe 1500
+useitem Blizzard Scroll@@
+atframe 1560
+capturefull vbl-1560
+atframe 1620
+nudge 0 -8
+atframe 1700
+info
