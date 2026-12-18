@@ -45,12 +45,22 @@
 
 // ---- .rdata (0x580d98; names ours) ------------------------------------------------------------------
 // The screen border the off-screen markers sit on, per resolution_index: {left, right} and {top, bottom}.
+#ifdef RUST_AUTOMAP
+// The Rust port, round 9 (src/rust/notes/automap.md): automap.rs reads these .rdata tables by name (a namespace-scope
+// const has internal linkage; the extern declarations give them external linkage).
+extern const int worldmap_screen_edge_x[3][2];
+extern const int worldmap_screen_edge_y[3][2];
+extern const int worldmap_marker_label_offset[3];
+#endif
 const int worldmap_screen_edge_x[3][2] = { { 10, 629 }, { 13, 786 }, { 16, 1006 } };   // 0x580d98
 const int worldmap_screen_edge_y[3][2] = { { 10, 377 }, { 13, 471 }, { 16, 603 } };    // 0x580db0
 // The label box margins (the same four values as new_automap.cpp's automap_label_margin, 0x57e958).
 struct worldmap_label_margins {
     int left, right, top, bottom;
 };
+#ifdef RUST_AUTOMAP
+extern const worldmap_label_margins worldmap_label_margin;
+#endif
 const worldmap_label_margins worldmap_label_margin = { 1, 0, 1, 1 };                   // 0x580dc8
 // How far an off-screen marker's label is pushed back from the border, per resolution_index.
 const int worldmap_marker_label_offset[3] = { 20, 25, 32 };                            // 0x580dd8
@@ -104,11 +114,17 @@ void pxo_read_login()
     pxo_login_state = pxo_login_request(&pxo_login_info, pxo_login_reply) ? 3 : 2;
 }
 
+#ifdef RUST_AUTOMAP
+#define pxo_login_reset cpp_pxo_login_reset
+#endif
 // 0x42f280  Confidence: exact.
 void pxo_login_reset()
 {
     pxo_login_state = 0;
 }
+#ifdef RUST_AUTOMAP
+#undef pxo_login_reset
+#endif
 
 // 0x42f290  Confidence: exact. 0 logged in, 1 no account, 2 cannot contact the server, 3 busy, 4 invalid
 // user name (multi.h); every final answer resets the state.
@@ -145,6 +161,9 @@ int pxo_login_step()
 
 // ---- world map location markers -----------------------------------------------------------------
 
+#ifdef RUST_AUTOMAP
+#define worldmap_load_overlay cpp_worldmap_load_overlay
+#endif
 // 0x42f320  Confidence: exact. Only on the world map (level 4): the marker bitmap and the locations.
 void worldmap_load_overlay()
 {
@@ -163,7 +182,13 @@ void worldmap_load_overlay()
         worldmap_show_locations = true;
     }
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_load_overlay
+#endif
 
+#ifdef RUST_AUTOMAP
+#define worldmap_init_locations cpp_worldmap_init_locations
+#endif
 // 0x42f3b0  Confidence: exact (VC6 byte match). Which locations the map shows by the
 // game stage: Masad before stage 9; Lenele, Iona (stage 2 on), Ikaemos (with the "got_ikaemos_map" flag of
 // level 5) and Khosani (with this level's "found_khosani" flag) outside stages 9-14; Eleh (14 on), Wolong
@@ -224,7 +249,13 @@ void worldmap_init_locations()
         }
     }
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_init_locations
+#endif
 
+#ifdef RUST_AUTOMAP
+#define worldmap_frame cpp_worldmap_frame
+#endif
 // 0x42f500  Confidence: exact (D20500: the distance stored through a float pointer). From interface_frame
 // on the world
 // map. Key 0x26 (L) toggles the markers (sound 0x27) and is eaten. With the party leader on screen, each
@@ -284,7 +315,13 @@ int worldmap_frame(int key)
     }
     return key;
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_frame
+#endif
 
+#ifdef RUST_AUTOMAP
+#define worldmap_marker_scale_for_distance cpp_worldmap_marker_scale_for_distance
+#endif
 // 0x42f6f0  Confidence: exact (the halving is its own statement: VC6 folds f * 0.5 + 0.5 into (f + 1) * 0.5). Full
 // size within 0 units, half size from 50 on.
 float worldmap_marker_scale_for_distance(float dist)
@@ -298,7 +335,13 @@ float worldmap_marker_scale_for_distance(float dist)
     f *= 0.5f;
     return f + 0.5f;
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_marker_scale_for_distance
+#endif
 
+#ifdef RUST_AUTOMAP
+#define worldmap_marker_screen_angle cpp_worldmap_marker_screen_angle
+#endif
 // 0x42f750  Confidence: exact. The angle of the point around the screen centre, measured from +x about +z.
 float worldmap_marker_screen_angle(const gr_vertex *v)
 {
@@ -311,7 +354,13 @@ float worldmap_marker_screen_angle(const gr_vertex *v)
     vector3 z_axis(0.0f, 0.0f, 1.0f);
     return vector3_angle_and_axis(&x_axis, &d, &z_axis);
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_marker_screen_angle
+#endif
 
+#ifdef RUST_AUTOMAP
+#define worldmap_marker_place_on_edge cpp_worldmap_marker_place_on_edge
+#endif
 // 0x42f7d0  Confidence: exact. The marker goes along the angle from the centre, scaled by the distance
 // to the border on that side (an ellipse-like path through the four border distances).
 void worldmap_marker_place_on_edge(worldmap_location *loc)
@@ -325,7 +374,13 @@ void worldmap_marker_place_on_edge(worldmap_location *loc)
     loc->y = (s >= 0.0f ? worldmap_screen_edge_y[resolution_index][1] - worldmap_center_y
                         : worldmap_center_y - worldmap_screen_edge_y[resolution_index][0]) * s + worldmap_center_y;
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_marker_place_on_edge
+#endif
 
+#ifdef RUST_AUTOMAP
+#define worldmap_marker_clamp_to_edge cpp_worldmap_marker_clamp_to_edge
+#endif
 // 0x42f870  Confidence: exact (D16001: the cos / sin factors of the last two lines parenthesised). Places
 // the label next to the marker:
 // the direction to the border is normalised, both half-diagonals of the label box are projected onto it,
@@ -371,14 +426,26 @@ void worldmap_marker_clamp_to_edge(worldmap_location *loc)
     loc->label_x -= worldmap_marker_label_offset[resolution_index] * ((float)cos(loc->angle)) + loc->label_w * 0.5f;
     loc->label_y -= worldmap_marker_label_offset[resolution_index] * ((float)sin(loc->angle)) + loc->label_h * 0.5f;
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_marker_clamp_to_edge
+#endif
 
+#ifdef RUST_AUTOMAP
+#define worldmap_center_label cpp_worldmap_center_label
+#endif
 // 0x42fa50  Confidence: exact.
 void worldmap_center_label(worldmap_location *loc, const gr_vertex *v)
 {
     loc->label_x = v->sx - loc->label_w * 0.5f;
     loc->label_y = v->sy - loc->label_h * 0.5f;
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_center_label
+#endif
 
+#ifdef RUST_AUTOMAP
+#define worldmap_draw_locations cpp_worldmap_draw_locations
+#endif
 // 0x42fa80  Confidence: exact. From interface_draw on the world map.
 void worldmap_draw_locations()
 {
@@ -391,7 +458,13 @@ void worldmap_draw_locations()
         }
     }
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_draw_locations
+#endif
 
+#ifdef RUST_AUTOMAP
+#define worldmap_draw_location cpp_worldmap_draw_location
+#endif
 // 0x42fac0  Confidence: exact. The marker bitmap points along the angle (+pi)
 // at the resolution's scale times the distance scale; the label is a text box with the name.
 void worldmap_draw_location(worldmap_location *loc)
@@ -426,6 +499,9 @@ void worldmap_draw_location(worldmap_location *loc)
                   gr_string_mode);
     }
 }
+#ifdef RUST_AUTOMAP
+#undef worldmap_draw_location
+#endif
 
 // ---- map corners, labels and the reveal grid -------------------------------------------------------
 
@@ -437,6 +513,9 @@ vector3 automap_lower_right;                  // 0x5f9e48 $mapLowerRight
 // 0x42fbf0 init_empty_42fbf0 (a bare ret). Confidence: likely.
 vector3 automap_upper_left;                   // 0x5f9e58 $mapUpperLeft
 
+#ifdef RUST_AUTOMAP
+#define automap_clear_all cpp_automap_clear_all
+#endif
 // 0x42fc00  Confidence: exact. From GameInit: every cell of every map layer of every level gets the value
 // 0, so the grid starts hidden (the name says reveal; D5805).
 void automap_clear_all()
@@ -452,7 +531,13 @@ void automap_clear_all()
                     automap_reveal_cell(level, layer, x, y, false);
     }
 }
+#ifdef RUST_AUTOMAP
+#undef automap_clear_all
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_find_map_corners cpp_automap_find_map_corners
+#endif
 // 0x42fc60  Confidence: exact. The corners come from the level-file markers;
 // every layer must have a map. The reveal grid has one cell per 16 world units.
 void automap_find_map_corners()
@@ -485,6 +570,9 @@ void automap_find_map_corners()
     automap_cells_z = (int)((float)fabs(automap_upper_left.z - automap_lower_right.z) * 0.0625f);
     automap_labels_parse_table();
 }
+#ifdef RUST_AUTOMAP
+#undef automap_find_map_corners
+#endif
 
 // 0x42fd40  Confidence: exact (D15001: the two level tests as separate early returns put the shared
 // early-exit epilogue after the Open test, as the binary). The section "#Script: "<level script>"" of
@@ -532,6 +620,9 @@ void automap_labels_parse_table()
     tf.Close();
 }
 
+#ifdef RUST_AUTOMAP
+#define automap_reveal_around_party cpp_automap_reveal_around_party
+#endif
 // 0x42ff50  Confidence: exact. From state_game_frame: the cell under each party member that is not hidden
 // or dying, on the map layer of the member's layer.
 void automap_reveal_around_party()
@@ -554,7 +645,13 @@ void automap_reveal_around_party()
         automap_reveal_cell(cur_level_index, layer, x, y, true);
     }
 }
+#ifdef RUST_AUTOMAP
+#undef automap_reveal_around_party
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_world_to_map cpp_automap_world_to_map
+#endif
 // 0x42ffe0  Confidence: exact. 0..1 fractions of the map from the upper left corner (x grows to the west,
 // z to the south).
 void automap_world_to_map(float *out_x, float *out_y, float x, float z)
@@ -565,14 +662,26 @@ void automap_world_to_map(float *out_x, float *out_y, float x, float z)
     *out_x = dx / (float)fabs(automap_upper_left.x - automap_lower_right.x);
     *out_y = dz / (float)fabs(automap_upper_left.z - automap_lower_right.z);
 }
+#ifdef RUST_AUTOMAP
+#undef automap_world_to_map
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_get_world_scale cpp_automap_get_world_scale
+#endif
 // 0x430030  Confidence: exact. One reveal cell (16 world units) as a fraction of the map.
 void automap_get_world_scale(float *out_x, float *out_z)
 {
     *out_x = 16.0f / (float)fabs(automap_upper_left.x - automap_lower_right.x);
     *out_z = 16.0f / (float)fabs(automap_upper_left.z - automap_lower_right.z);
 }
+#ifdef RUST_AUTOMAP
+#undef automap_get_world_scale
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_world_to_reveal_cell cpp_automap_world_to_reveal_cell
+#endif
 // 0x430070  Confidence: exact.
 void automap_world_to_reveal_cell(int *out_x, int *out_y, float x, float z)
 {
@@ -582,13 +691,25 @@ void automap_world_to_reveal_cell(int *out_x, int *out_y, float x, float z)
     *out_x = (int)(dx * 0.0625f);
     *out_y = (int)(dz * 0.0625f);
 }
+#ifdef RUST_AUTOMAP
+#undef automap_world_to_reveal_cell
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_has_map_corners cpp_automap_has_map_corners
+#endif
 // 0x4300b0  Confidence: exact.
 int automap_has_map_corners()
 {
     return automap_corners_found;
 }
+#ifdef RUST_AUTOMAP
+#undef automap_has_map_corners
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_is_cell_revealed cpp_automap_is_cell_revealed
+#endif
 // 0x4300c0  Confidence: exact. The savegame bit (layer * 64 + y) * 64 + x of the level; 0 out of range.
 int automap_is_cell_revealed(int level, int layer, int x, int y)
 {
@@ -596,7 +717,13 @@ int automap_is_cell_revealed(int level, int layer, int x, int y)
         return 0;
     return savegame_state.get_bit(level, (((layer << 6) + y) << 6) + x);
 }
+#ifdef RUST_AUTOMAP
+#undef automap_is_cell_revealed
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_reveal_cell cpp_automap_reveal_cell
+#endif
 // 0x430110  Confidence: exact (value is a bool passed on: set_bit tests its byte). The twin levels share their map:
 // the same bit is set in
 // the other one when both have as many map layers.
@@ -634,13 +761,25 @@ void automap_reveal_cell(int level, int layer, int x, int y, bool value)
     if (level_script_table[twin].automap_layers == level_script_table[level].automap_layers)
         savegame_state.set_bit(twin, bit, value);
 }
+#ifdef RUST_AUTOMAP
+#undef automap_reveal_cell
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_layer_map_index cpp_automap_layer_map_index
+#endif
 // 0x430220  Confidence: exact.
 int automap_layer_map_index(int layer)
 {
     return level_layer_automap_index[layer];
 }
+#ifdef RUST_AUTOMAP
+#undef automap_layer_map_index
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_label_alloc cpp_automap_label_alloc
+#endif
 // 0x430230  Confidence: exact. 0 (not -1) when the 32 labels are used.
 int automap_label_alloc()
 {
@@ -653,7 +792,13 @@ int automap_label_alloc()
     return 0;
 #endif
 }
+#ifdef RUST_AUTOMAP
+#undef automap_label_alloc
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_label_delete cpp_automap_label_delete
+#endif
 // 0x430250  Confidence: exact (the size is a pointer difference).
 void automap_label_delete(int index)
 {
@@ -663,13 +808,25 @@ void automap_label_delete(int index)
             (char *)&automap_labels[automap_num_labels] - (char *)&automap_labels[index + 1]);
     automap_num_labels--;
 }
+#ifdef RUST_AUTOMAP
+#undef automap_label_delete
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_labels_clear cpp_automap_labels_clear
+#endif
 // 0x4302a0  Confidence: exact.
 void automap_labels_clear()
 {
     automap_num_labels = 0;
 }
+#ifdef RUST_AUTOMAP
+#undef automap_labels_clear
+#endif
 
+#ifdef RUST_AUTOMAP
+#define automap_labels_reset_default cpp_automap_labels_reset_default
+#endif
 // 0x4302b0  Confidence: exact. From cmd_reset_map_labels: one permanent label at the start navpoint of
 // each level character that is a shopkeeper, with its display name. The shopkeeper is found by comparing
 // the name pointers (the table's name with character_get_name's result), not the strings (D5805).
@@ -712,12 +869,18 @@ int automap_labels_reset_default()
     }
     return 0;
 }
+#ifdef RUST_AUTOMAP
+#undef automap_labels_reset_default
+#endif
 
 // 0x430400 init_ccmd_save_map_labels_thunk (jmp, static initialiser entry 92). Confidence: exact.
 // 0x430410 init_ccmd_save_map_labels (console_command constructor). Confidence: exact.
 console_command ccmd_save_map_labels("save_map_labels", "Save automap labels for this level/script",
                                      cmd_save_map_labels);   // 0x5f9e38
 
+#ifdef RUST_AUTOMAP
+#define cmd_save_map_labels cpp_cmd_save_map_labels
+#endif
 // 0x430430  Confidence: exact. Only in game play (state 4).
 void cmd_save_map_labels()
 {
@@ -761,6 +924,9 @@ void cmd_save_map_labels()
         print_to_console(msg, 0);
     }
 }
+#ifdef RUST_AUTOMAP
+#undef cmd_save_map_labels
+#endif
 
 // 0x430580  Confidence: exact (D15000: the open results through a named local, compared with the zero register;
 // `while (1)` with the "#End" test's else-part last keeps the binary's unrotated loop). Copies
@@ -838,19 +1004,34 @@ int automap_labels_save()
 
 // ---- game states 7 and 9 ----------------------------------------------------------------------------
 
+#ifdef RUST_AUTOMAP
+#define state_debug_help_enter cpp_state_debug_help_enter
+#endif
 // 0x430ad0  Confidence: exact. State 7 enter (no code sets state 7 in v1.40).
 void state_debug_help_enter()
 {
     if (strlen(state7_message) == 0)
         strcpy(state7_message, "You forgot to set the 'Debug_help_str' variable up");
 }
+#ifdef RUST_AUTOMAP
+#undef state_debug_help_enter
+#endif
 
+#ifdef RUST_AUTOMAP
+#define state7_leave cpp_state7_leave
+#endif
 // 0x430b10  Confidence: exact.
 void state7_leave()
 {
     state7_message[0] = '\0';
 }
+#ifdef RUST_AUTOMAP
+#undef state7_leave
+#endif
 
+#ifdef RUST_AUTOMAP
+#define state7_frame cpp_state7_frame
+#endif
 // 0x430b20  Confidence: exact. The text at the top left on a cleared screen; a key returns to the previous
 // state.
 void state7_frame()
@@ -865,13 +1046,25 @@ void state7_frame()
     gr_set_color(0x60, 0x60, 0x60, 0xff);
     gr_string(0, 0, state7_message, -1, gr_string_mode);
 }
+#ifdef RUST_AUTOMAP
+#undef state7_frame
+#endif
 
+#ifdef RUST_AUTOMAP
+#define state_credits_enter cpp_state_credits_enter
+#endif
 // 0x430b80  Confidence: exact. State 9: the credits screen (21).
 void state_credits_enter()
 {
     interface_set_screen(21, NULL);
 }
+#ifdef RUST_AUTOMAP
+#undef state_credits_enter
+#endif
 
+#ifdef RUST_AUTOMAP
+#define state_credits_frame cpp_state_credits_frame
+#endif
 // 0x430b90  Confidence: exact.
 void state_credits_frame()
 {
@@ -881,3 +1074,6 @@ void state_credits_frame()
     interface_frame(PollInputEvents());
     interface_draw();
 }
+#ifdef RUST_AUTOMAP
+#undef state_credits_frame
+#endif
