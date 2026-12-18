@@ -218,7 +218,9 @@ void shadow_list_clear()
     num_blob_shadows = 0;
 }
 
-// 0x4a3ef0  Confidence: likely (the six frustum normals are built in the order the code stores them).
+// 0x4a3ef0  Confidence: likely (the six frustum normals are built in the order the code stores them; the sphere's
+// centre and the near and far points through the vector3 operators, whose products the binary rounds to float before
+// the sums: D27701, round 10, scene_effects, to renumber at merge).
 // shadow_draw_character: the next record (16 at most) with a frustum of four side planes through pos
 // (half angle fov), a near and a far plane, and a sphere at the middle of the depth range.
 void shadow_record_add(const vector3 *pos, const matrix *orient, float fov, float near_dist, float far_dist,
@@ -277,9 +279,7 @@ void shadow_record_add(const vector3 *pos, const matrix *orient, float fov, floa
     n_down.normalize();
     n_up.normalize();
     h = (near_dist + far_dist) * 0.5f;
-    centre.x = h * s->orient.uvec.x + pos->x;
-    centre.y = h * s->orient.uvec.y + pos->y;
-    centre.z = h * s->orient.uvec.z + pos->z;
+    centre = orient->uvec * h + *pos;
     s->proj.clear_planes();
     pl.set_normal_point(&n_left, pos);
     s->proj.set(&centre, (far_dist - near_dist) * 0.5f, pl);
@@ -289,10 +289,10 @@ void shadow_record_add(const vector3 *pos, const matrix *orient, float fov, floa
     s->proj.add_plane(pl);
     pl.set_normal_point(&n_back, pos);
     s->proj.add_plane(pl);
-    vector3 near_pt(n_up.x * s->near_dist + pos->x, n_up.y * s->near_dist + pos->y, n_up.z * s->near_dist + pos->z);
+    vector3 near_pt = n_up * s->near_dist + *pos;
     pl.set_normal_point(&n_down, &near_pt);
     s->proj.add_plane(pl);
-    vector3 far_pt(n_up.x * s->far_dist + pos->x, n_up.y * s->far_dist + pos->y, n_up.z * s->far_dist + pos->z);
+    vector3 far_pt = n_up * s->far_dist + *pos;
     s->proj.add_plane(plane(&n_up, &far_pt));
 }
 
