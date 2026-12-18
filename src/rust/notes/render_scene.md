@@ -126,10 +126,34 @@ No sampling was needed: the most frequent comparisons are about 75 light ranking
 - **`vector3` by value** is a pointer to a copy in the Win64 ABI (its copy constructor is user-written), so
   `rs_render_scene_levelrender_add_effect_entry` takes `const vector3 *`.
 
-## For the lead
+## The draw-entry pool in the 64-bit build (D27750, to renumber at merge)
 
-- **The entry pool in the 64-bit build (Observed in the code).** `levelrender_entry_pool` is 0xc800 bytes in every build,
-  but its entries grew with the pointers: 16 to 24 bytes (plain), 76 to 96 (attachment), 28 to 40 (effect). The 64-bit
-  build holds 2,133 plain entries, the original 3,200. A view with more drops objects, in C++ and Rust alike. Whether any
-  view reaches that is Unknown. `POOL64` would fix it. Not changed here: it is not a port matter.
-- What to run: `R10\game\requests.md`.
+**The fault (Observed in the code).** `levelrender_entry_pool` had 0xc800 bytes in every build, but its entries hold
+pointers, so they grew. Past the limit the allocation fails and the object is not drawn that frame.
+
+| Entry | Sum.exe, bytes / capacity | 64-bit before | 64-bit now |
+|---|---|---|---|
+| plain (object, level object, item, container) | 16 / 3,200 | 24 / 2,133 | 24 / 4,266 |
+| attachment | 76 / 673 | 96 / 533 | 96 / 1,066 |
+| effect | 28 / 1,828 | 40 / 1,280 | 40 / 2,560 |
+
+**The fix**, its own commit, at the lead's request: `LEVELRENDER_POOL_SIZE` is `POOL64(0xc800)`. The only test for a full pool
+(`LEVELRENDER_ALLOC`) compares bytes with the same constant, and the three lists' caps in `FIXED_BUILD` derive from it, so
+both follow. Shipped and 32-bit builds keep 0xc800. The Rust's constant is asserted against the C++'s in the glue header,
+with the capacity of each kind.
+
+**The difftest** fills the pool through the three builders on both sides: the entry at Sum.exe's capacity is kept, and both
+sides stop at the same entry with the same pool. @POOLTEST@
+
+**How near the old limit any run came:** not near it. The game logs of rounds 3 to 10 hold 16,053
+five-second "draw lists peak" reports from 3,138 runs (Observed, read on 2026-12-18): at most 364 sorted, 142 opaque and 633 attach
+entries, and at most 767 for the three peaks of one report together, against 2,133 plain entries before the fix. The
+reports count entries, not bytes: 767 entries pass the old 51,200 bytes only if well over half of them were attachments
+(props in hands), which no scene has (Inferred). So no run so far dropped an object, and the fix should change no baseline. The check build also reports its exact high-water mark, in this build's
+bytes and in Sum.exe's, at the end of the `rust render_scene:` total line.
+
+**The other raw buffers of the 24 rendering units (Observed):** none has the fault. `s3d`'s level pool already uses `POOL64`;
+`gr_poly_buffer` holds modes, ints, floats and vectors; `bm_name_pool` text; `s3d_lightmap_buffer` texels. This unit's other
+arrays are typed, so their capacity does not depend on the pointer size.
+
+What the lead must run: `R10\game\requests.md`.
