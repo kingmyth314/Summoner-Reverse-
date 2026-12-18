@@ -122,7 +122,7 @@ const lib = join(out, "libautomap.a");
 const rr = spawnSync(rustc, ["--edition", "2021", "--crate-type", "staticlib", "--crate-name", "automap", "--target", RUST_TARGET,
   "-C", "opt-level=2", "-C", "panic=abort", "-C", "codegen-units=1", "-o", lib,
   join(repo, "src", "rust", "pathfinding", "src", "automap", "difftest_root.rs")], { encoding: "latin1", maxBuffer: 1 << 28 });
-if (rr.automap) { console.error(`rustc failed\n${rr.stdout}${rr.stderr}`); process.exit(1); }
+if (rr.status !== 0) { console.error(`rustc failed\n${rr.stdout}${rr.stderr}`); process.exit(1); }
 
 // The 64-bit player build's flags (tools/link-build.mjs, clangFlags for x64) and defines, plus the module's.
 const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eval-method=double", "-fno-strict-aliasing",
@@ -131,7 +131,7 @@ const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eva
   "-I", join(src, "include"), "-I", join(src, "include", "vsdk"), "-I", join(src, "game")];
 const compile = (u, obj) => {
   const r = spawnSync(join(CLANG, "clang++.exe"), [...flags, "-c", u, "-o", obj], { encoding: "latin1", maxBuffer: 1 << 28 });
-  if (r.automap) { console.error(`compile failed: ${u}\n${r.stdout}${r.stderr}`); process.exit(1); }
+  if (r.status !== 0) { console.error(`compile failed: ${u}\n${r.stdout}${r.stderr}`); process.exit(1); }
   return obj;
 };
 const glueObj = compile(join(src, "modern", "rust_automap.cpp"), join(out, "rust_automap.o"));
@@ -140,7 +140,7 @@ const nm = spawnSync(join(CLANG, "llvm-nm.exe"), ["--defined-only", glueObj], { 
 const renames = (nm.stdout || "").split(/\r?\n/).map((l) => /^\S+ T (\S+)$/.exec(l)).filter(Boolean).map((m) => m[1])
   .filter((n) => !n.startsWith("automap_cb_")).flatMap((n) => ["--redefine-sym", `${n}=difftest_glue_${n}`]);
 const rw = spawnSync(join(CLANG, "llvm-objcopy.exe"), [...renames, glueObj], { encoding: "latin1", maxBuffer: 1 << 28 });
-if (rw.automap) { console.error(`llvm-objcopy failed\n${rw.stdout}${rw.stderr}`); process.exit(1); }
+if (rw.status !== 0) { console.error(`llvm-objcopy failed\n${rw.stdout}${rw.stderr}`); process.exit(1); }
 const testObj = compile(join(repo, "src", "rust", "pathfinding", "src", "automap", "difftest.cpp"), join(out, "difftest.o"));
 
 function build(files, tag) {
@@ -155,9 +155,9 @@ function build(files, tag) {
     "\t.bss\n" + data.map((s) => `\t.globl\t${s}\n\t.p2align\t4\n${s}:\n\t.zero\t65536\n`).join(""));
   const so = join(out, `stubs${tag}.o`);
   const rs = spawnSync(join(CLANG, "clang.exe"), ["--target=x86_64-w64-mingw32", "-c", join(out, `stubs${tag}.s`), "-o", so], { encoding: "latin1", maxBuffer: 1 << 28 });
-  if (rs.automap) { console.error(`stubs failed\n${rs.stdout}${rs.stderr}`); process.exit(1); }
+  if (rs.status !== 0) { console.error(`stubs failed\n${rs.stdout}${rs.stderr}`); process.exit(1); }
   const l = link([so]);
-  if (l.automap) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
+  if (l.status !== 0) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
   return { exe, stubs };
 }
 
@@ -169,16 +169,16 @@ if (!mut) {
   const t0 = Date.now();
   const r = spawnSync(exe, [opt("--cases", "640000"), opt("--seed", "1")], { stdio: "inherit" });
   console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-  process.exit(r.automap ?? 1);
+  process.exit(r.status ?? 1);
 }
 
 const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => m[1] === mut);
 if (!list.length) { console.error(`no mutant for ${mut}; known: ${MUTANTS.map((m) => m[1]).join(", ")}`); process.exit(2); }
 let missed = 0;
-for (const m of list) {
+for (const [mi, m] of list.entries()) {
   const file = join(out, `mutant-${m[0]}.cpp`);
   writeFileSync(file, mutate(readFileSync(units[m[0]], "utf8"), m));
-  const { exe } = build({ ...units, [m[0]]: file }, "-mutant");
+  const { exe } = build({ ...units, [m[0]]: file }, `-mutant${mi}`);
   const r = spawnSync(exe, [opt("--cases", mut === "all" ? "64000" : "640000"), opt("--seed", "1")], { encoding: "latin1", maxBuffer: 1 << 28 });
   const row = new RegExp(`^\\s+${m[1]}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(r.stdout || "");
   const total = /(\d+) differences\s*$/m.exec((r.stdout || "").split("\n").find((l) => l.startsWith("automap difftest total")) || "");

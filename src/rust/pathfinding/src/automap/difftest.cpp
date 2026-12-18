@@ -639,7 +639,7 @@ static void random_world(int f)
         p1->next = &party_list;
     }
     // The cursor near a target.
-    int kind = rndi(5);
+    int kind = rndi(6);
     if (kind == 0) {
         int on = rndi(9);
         game_mouse_x = automap_buttons[on].x + rndi(automap_buttons[on].w + 1);
@@ -652,6 +652,14 @@ static void random_world(int f)
         static const int vx[3] = { 14, 18, 22 }, vy[3] = { 78, 98, 125 };
         game_mouse_x = vx[resolution_index] + automap_scroll_x + automap_label_box_x + rndi(automap_label_w > 0 ? automap_label_w + 2 : 2);
         game_mouse_y = vy[resolution_index] + automap_scroll_y + automap_label_box_y + rndi(automap_label_h + 2);
+    } else if (kind == 3) {
+        // On the hovered label's marker (automap_labels_hover's hit test).
+        static const int vx[3] = { 14, 18, 22 }, vy[3] = { 78, 98, 125 };
+        int h = automap_hover_label;
+        game_mouse_x = automap_label_screen_pos[h][0] + vx[resolution_index] - automap_label_bm_w / 2 + automap_scroll_x
+                       + rndi(automap_label_bm_w + 1);
+        game_mouse_y = automap_label_screen_pos[h][1] + vy[resolution_index] - automap_label_bm_h / 2 + automap_scroll_y
+                       + rndi(automap_label_bm_h + 1);
     } else {
         game_mouse_x = rndi(1100) - 50;
         game_mouse_y = rndi(800) - 50;
@@ -793,6 +801,13 @@ int main(int argc, char **argv)
             a = rndi(56) - 2; b = rndi(6) - 1; c = rndi(70) - 3; d = rndi(70) - 3;
             break;
         case RS_AUTOMAP_LAYER_MAP_INDEX: a = rndi(40); break;
+        case RS_AUTOMAP_MOUSE_TO_MAP_CELL:
+            if (rndi(2)) {   // near the map's top left corner (the >= 0 tests)
+                static const int vx[3] = { 14, 18, 22 }, vy[3] = { 78, 98, 125 };
+                a = vx[resolution_index] + automap_scroll_x + rndi(8) - 3;
+                b = vy[resolution_index] + automap_scroll_y + rndi(8) - 3;
+            }
+            break;
         case RS_AUTOMAP_LABEL_DELETE:
             // index < the count, or out of range (the early return): the C++'s memmove size is negative otherwise.
             a = rndi(4) == 0 ? (rndi(2) ? -1 - rndi(3) : 32 + rndi(3)) : (automap_num_labels ? rndi(automap_num_labels) : -1);
