@@ -20,7 +20,7 @@ the unit, `tools/rust-render_scene-difftest.mjs` with `src/rust/pathfinding/src/
 | Difftest 77,000 cases, 0 differences | 17:30 |
 | The lead's request: the entry pool; fix committed | 17:36 / 17:38 |
 | Waiting in the build queue | 17:38-18:13 |
-| Sweep, difftests, mutants | 18:13-@END@ |
+| Sweep, difftests, mutants | 18:13-18:43, about 20 minutes of it queued |
 
 Code lines (not blank, not a `//` comment): the unit 2,325, the Rust 3,136 (with the offset tables and the unit tests).
 
@@ -148,7 +148,7 @@ Every function also has a mutant in the difftest.
 | Strict sweep of the unit, after the pool fix | 66 match, 11 differ, 0 lost |
 | `tools/rust-render_scene-difftest.mjs`, 770,000 cases, seeds 1, 2 and 3 | 0 differences |
 | the same with `--check-glue`, 154,000 cases (the check build's own wrappers and snapshots) | 0 differences, no `differs` line |
-| `--mutate all`, 77,000 cases each | 75 of 77 caught. The two missed (`levelrender_add_items`, `levelrender_add_lobj`) changed an edge the random world seldom meets; @MUT2@ |
+| `--mutate all`, 77,000 cases each | 75 of 77 caught. The two missed (`levelrender_add_items`, `levelrender_add_lobj`) changed an edge the random world seldom meets; replaced by stronger ones, both caught (39 and 2 differences in 1,000 calls each) |
 | Link builds | by the game agent / the lead (the lead's decision, 18:13). An earlier `--rust` link of this module, before the pool fix and the helper's merge, gave unresolved 0; multiply defined 0 |
 
 Not done here: no game run, no `--rust-check` link, no speed measurement.
