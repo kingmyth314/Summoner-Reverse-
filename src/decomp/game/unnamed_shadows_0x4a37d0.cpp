@@ -36,6 +36,9 @@
 #include "vsdk/gr/gr.h"
 #include "vsdk/math/vector.h"
 #include "vsdk/math/matrix.h"
+#ifdef RUST_SCENE_EFFECTS
+#include "engine/rust/scene_effects_rust.h"   // the reference classes of the windows below
+#endif
 
 // ---- .data (0x59cd8c-) and .bss without initialisers (address order) ----------------------------------
 int pf_debug_mode = 1;                        // 0x59cd8c compared with 7 by pf_graph_search
@@ -69,13 +72,22 @@ float shadow_exp_245cdcc = shadow_exp_245cdc8;                // 0x245cdcc (name
 vector3 shadow_unref_vec_a;                   // 0x245cdd0 ? (name ours)
 vector3 shadow_unref_vec_b;                   // 0x245cddc ? (name ours)
 
+#ifdef RUST_SCENE_EFFECTS
+#define frame_sleep_when_inactive cpp_frame_sleep_when_inactive
+#endif
 // 0x4a3870  Confidence: exact. state_game_frame passes (active, 1); the second argument is not read.
 void frame_sleep_when_inactive(int active, int a)
 {
     if (!active)
         timer_wait(10);
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef frame_sleep_when_inactive
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define pf_debug_search_step cpp_pf_debug_search_step
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. pf_graph_search's per-step debug hook (pathfinding.h):
 // empty in this build, so the linker folded it into empty_function. Placed with pf_debug_mode and
 // pf_debug_path, the other pathfinding debug items this unit defines (D3711; unit not proven).
@@ -83,6 +95,9 @@ void pf_debug_search_step(float sx, float sy, float gx, float gy, pf_vis_node *t
                           int unused, float range)
 {
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef pf_debug_search_step
+#endif
 
 // Draws one nav segment at the debug height (the shared tail of obstacles_debug_render's loops).
 #define OBSTACLE_LINE(pa, pb)                                                                           \
@@ -95,6 +110,9 @@ void pf_debug_search_step(float sx, float sy, float gx, float gy, pf_vis_node *t
         gr_line_3d_world(&p0, &p1, gr_line_3d_mode);                                                    \
     } while (0)
 
+#ifdef RUST_SCENE_EFFECTS
+#define obstacles_debug_render cpp_obstacles_debug_render
+#endif
 // 0x4a3890  Confidence: likely (D16702: the segment loop in vector2 operators, the macro's points assigned
 // from named to_vector3 results; D25003: the segment and corner fields indexed through sl, `sl->segs[k]`
 // and `sl->corners[ia]`, with no seg / corner pointers, and the midpoint as a + b; left: ESI / EDI swapped
@@ -181,6 +199,9 @@ void obstacles_debug_render()
         }
     }
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef obstacles_debug_render
+#endif
 
 // 0x4a3de0 static_init_ccmd_obstacle_height_offset (jmp, initialiser entry 296). Confidence: exact.
 // 0x4a3df0 init_ccmd_obstacle_height_offset (console_command constructor on 0x245cd90). Confidence: exact.
@@ -188,6 +209,9 @@ console_command ccmd_obstacle_height_offset("obstacle_height_offset",
                                             "Set the height level to draw obstacles relative to main player pos",
                                             cmd_obstacle_height_offset);   // 0x245cd90
 
+#ifdef RUST_SCENE_EFFECTS
+#define cmd_obstacle_height_offset cpp_cmd_obstacle_height_offset
+#endif
 // 0x4a3e10  Confidence: exact.
 void cmd_obstacle_height_offset()
 {
@@ -202,12 +226,18 @@ void cmd_obstacle_height_offset()
     if (doing_help_for_comand)
         print_to_console("Usage: obstacle_height_offset <distance> -- where distance is in meters.\n", 0);
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef cmd_obstacle_height_offset
+#endif
 
 // 0x4a3e80 static_init_shadow_records (jmp, initialiser entry 297). Confidence: exact.
 // 0x4a3e90 init_shadow_records  Confidence: exact. The implicit constructor of each record, i.e.
 // shadow_record's (0x4c0690) on +0x74, inline in a 16-step loop.
 blob_shadow blob_shadows[MAX_BLOB_SHADOWS];   // 0x245ce18
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadow_list_clear cpp_shadow_list_clear
+#endif
 // 0x4a3eb0  Confidence: exact. state_game_frame, before the characters add theirs.
 void shadow_list_clear()
 {
@@ -217,8 +247,16 @@ void shadow_list_clear()
         blob_shadows[i].proj.lobj_count = 0;
     num_blob_shadows = 0;
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadow_list_clear
+#endif
 
-// 0x4a3ef0  Confidence: likely (the six frustum normals are built in the order the code stores them).
+#ifdef RUST_SCENE_EFFECTS
+#define shadow_record_add cpp_shadow_record_add
+#endif
+// 0x4a3ef0  Confidence: likely (the six frustum normals are built in the order the code stores them; the sphere's
+// centre and the near and far points through the vector3 operators, whose products the binary rounds to float before
+// the sums: D27701, round 10, scene_effects, to renumber at merge).
 // shadow_draw_character: the next record (16 at most) with a frustum of four side planes through pos
 // (half angle fov), a near and a far plane, and a sphere at the middle of the depth range.
 void shadow_record_add(const vector3 *pos, const matrix *orient, float fov, float near_dist, float far_dist,
@@ -277,9 +315,7 @@ void shadow_record_add(const vector3 *pos, const matrix *orient, float fov, floa
     n_down.normalize();
     n_up.normalize();
     h = (near_dist + far_dist) * 0.5f;
-    centre.x = h * s->orient.uvec.x + pos->x;
-    centre.y = h * s->orient.uvec.y + pos->y;
-    centre.z = h * s->orient.uvec.z + pos->z;
+    centre = orient->uvec * h + *pos;
     s->proj.clear_planes();
     pl.set_normal_point(&n_left, pos);
     s->proj.set(&centre, (far_dist - near_dist) * 0.5f, pl);
@@ -289,17 +325,23 @@ void shadow_record_add(const vector3 *pos, const matrix *orient, float fov, floa
     s->proj.add_plane(pl);
     pl.set_normal_point(&n_back, pos);
     s->proj.add_plane(pl);
-    vector3 near_pt(n_up.x * s->near_dist + pos->x, n_up.y * s->near_dist + pos->y, n_up.z * s->near_dist + pos->z);
+    vector3 near_pt = n_up * s->near_dist + *pos;
     pl.set_normal_point(&n_down, &near_pt);
     s->proj.add_plane(pl);
-    vector3 far_pt(n_up.x * s->far_dist + pos->x, n_up.y * s->far_dist + pos->y, n_up.z * s->far_dist + pos->z);
+    vector3 far_pt = n_up * s->far_dist + *pos;
     s->proj.add_plane(plane(&n_up, &far_pt));
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadow_record_add
+#endif
 
 // 0x4a42e0 plane::plane(normal, point) (sum.symbols plane__plane, D3601). Confidence: exact.
 // 0x4a4320 matrix::operator= (matrix3__copy). Confidence: exact.
 // Both are COMDATs of inline members (vsdk/math/ix.h, vsdk/math/matrix.h) emitted with this unit.
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadows_render cpp_shadows_render
+#endif
 // 0x4a4360  Confidence: exact (D13500: the two counts read once, the shift in the loop increment).
 // levelrender_render_scene: every record over the faces of the level objects it was projected into that
 // are marked in the face bitmap.
@@ -337,7 +379,13 @@ void shadows_render()
         }
     }
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadows_render
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadow_render_on_face cpp_shadow_render_on_face
+#endif
 // 0x4a44b0  Confidence: exact (the profile label). An active record on one face: the face clipped to
 // the frustum and drawn with the shadow bitmap (shadow mode, or particle alpha with full_alpha).
 void shadow_render_on_face(blob_shadow *s, lobj *l, s3d_face *face)
@@ -373,6 +421,9 @@ void shadow_render_on_face(blob_shadow *s, lobj *l, s3d_face *face)
     }
     gr_poly_end();
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadow_render_on_face
+#endif
 
 // The vertex buffer of shadow_project_face: a function-local static with a guard bit (0x245ce10) and an
 // atexit destructor that is a bare ret (0x4a4880 atexit_nop_4a4880), i.e. a type with an empty
@@ -382,6 +433,9 @@ struct shadow_vertex_buffer {
     ~shadow_vertex_buffer() {}
 };
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadow_project_face cpp_shadow_project_face
+#endif
 // 0x4a46a0  Confidence: exact (VC6 byte match, m-1020d, D16700: the vertex indexed as buf.v[i], d a
 // block-scoped vector3 from operator-, world as l->pos + the unrotated point; D14603: pr and world built in
 // place, the alpha clamp through float_min / float_max). Clips the face to the frustum, then per vertex
@@ -417,10 +471,16 @@ gr_vertex *shadow_project_face(lobj *l, s3d_face *face, blob_shadow *s, const ve
     (void)face;
     return buf.v;
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadow_project_face
+#endif
 
 // 0x4a4880 atexit_nop_4a4880  Confidence: likely. The static's atexit destructor
 // (shadow_vertex_buffer's empty destructor, expanded).
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadow_transform_to_lobj cpp_shadow_transform_to_lobj
+#endif
 // 0x4a4890  Confidence: likely (the discarded vector3 copies before each rotate are the code's; D16704:
 // the door pose and local position through the vector3 operators give the binary's frame; left: which
 // inline members 8966 calls out of line). The
@@ -481,7 +541,13 @@ void shadow_transform_to_lobj(blob_shadow *s, lobj *l)
     s->local_orient.uvec.rotate(l->orient);
     s->local_orient.rvec.rotate(l->orient);
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadow_transform_to_lobj
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadow_collect_for_lobj cpp_shadow_collect_for_lobj
+#endif
 // 0x4a4b40  Confidence: exact. levelrender_lobj_collect_projections: the records whose frustum holds
 // the object's sphere (at most 64 listed); returns how many matched.
 int shadow_collect_for_lobj(lobj *l, shadow_record **list, int *count)
@@ -503,7 +569,13 @@ int shadow_collect_for_lobj(lobj *l, shadow_record **list, int *count)
     }
     return n;
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadow_collect_for_lobj
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define lobj_raycast_draw_lists cpp_lobj_raycast_draw_lists
+#endif
 // 0x4a4bb0  Confidence: likely (the stage byte goes through a char pointer; D14604: first is block-scoped so
 // 8966 keeps it in the dead hit argument slot, as the binary; ESI / EDI still swapped). Ray against the level
 // objects: with no attachment entries every object from *index on (unless attach_only); else the
@@ -599,7 +671,14 @@ int lobj_raycast_draw_lists(lobj_ray *ray, lobj_hit *hit, int *index, bool *bloc
     return 0;
     }
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef lobj_raycast_draw_lists
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define nearly_equal cpp_nearly_equal
+#define vector2 vector2_se_cpp
+#endif
 // 0x4a4e60  Confidence: exact. Static member, cdecl: both components within 0.001.
 bool vector2::nearly_equal(const vector2 *a, const vector2 *b)
 {
@@ -607,7 +686,15 @@ bool vector2::nearly_equal(const vector2 *a, const vector2 *b)
     float dy = a->y - b->y;
     return dx < 0.001f && dx > -0.001f && dy < 0.001f && dy > -0.001f;
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef nearly_equal
+#undef vector2
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define to_vector3 cpp_to_vector3
+#define vector2 vector2_se_cpp
+#endif
 // 0x4a4ec0  Confidence: exact. COMDAT of the member (thiscall, hidden result).
 vector3 vector2::to_vector3() const
 {
@@ -617,3 +704,7 @@ vector3 vector2::to_vector3() const
     r.z = y;
     return r;
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef to_vector3
+#undef vector2
+#endif

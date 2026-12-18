@@ -1,0 +1,29 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; all four heroes)
+# Round-10 scene_effects porter, 2026-12-18, WRITTEN WITHOUT A RUN. Target: the [Fixes] ShadowSizes branch of
+# shadow_draw_character (opt-in, off in every other scenario) and, through it, the records of shadows_parse_table, which
+# nothing else reads. Player path: two clicks walk the party, the camera turns, so the shadows move over several level
+# objects. GrTrace's tmapper records hold the projected shadow polygons.
+# 1200 frames = 20 s.
+#ini Fixes ShadowSizes=1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1200
+atframe 120
+party
+capturefull ssz-120
+atframe 200
+click 500 420
+atframe 420
+capturefull ssz-420
+atframe 480
+postkey Left 60
+atframe 620
+click 560 440
+atframe 860
+capturefull ssz-860
+atframe 900
+postkey Up 40
+atframe 1100
+capturefull ssz-1100
+atframe 1200
+party
+info

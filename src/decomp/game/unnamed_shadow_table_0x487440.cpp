@@ -35,6 +35,9 @@
 #include <math.h>
 #include "experimental/experimental.h"   // [Fixes] ShadowSizes (opt-in)
 #endif
+#ifdef RUST_SCENE_EFFECTS
+#include "engine/rust/scene_effects_rust.h"   // the reference classes of the windows below
+#endif
 
 #define SHADOW_DEG_TO_RAD 0.017453f   // 0x57ef38 (shared __real@ constant)
 
@@ -50,6 +53,9 @@ float shadow_far = 5.0f;              // 0x59c134 (name ours)
 shadow_entry shadow_entries[MAX_SHADOW_ENTRIES];   // 0x22fb720 (name ours)
 int shadows_num_entries;              // 0x22fedd0
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadow_get_character_anchor cpp_shadow_get_character_anchor
+#endif
 // 0x487440  Confidence: exact (the order of the position statements). The root bone of the current
 // mesh, an identity orientation whose uvec points down.
 void shadow_get_character_anchor(Character *c, vector3 *pos, matrix *orient)
@@ -64,7 +70,13 @@ void shadow_get_character_anchor(Character *c, vector3 *pos, matrix *orient)
     pos->z = c->pos.z + pos->z;
     pos->y = shadow_anchor_height + pos->y;
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadow_get_character_anchor
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadows_parse_table cpp_shadows_parse_table
+#endif
 // 0x4874c0  Confidence: exact (where the flags byte is cleared). "#Object Shadow info", then records
 // "$Object:" "name" "$Radius:" r "$Scale:" s ["+Prop:"] up to "#End"; at most 0xaf are kept. Nothing reads
 // the table back (shadow_entries is referenced only here).
@@ -73,6 +85,10 @@ void shadows_parse_table()
     TextFile tf;
     shadow_entry entry;
 
+#if defined(RUST_SCENE_EFFECTS) || defined(SETTLE_UNINIT)
+    // Settled (round 10): +0x40 and the bytes behind the name are never written, and the record is copied whole.
+    memset(&entry, 0, sizeof(entry));
+#endif
     shadows_num_entries = 0;
     if (tf.Open("shadows.tbl", PATH_ANY))
         return;
@@ -92,7 +108,13 @@ void shadows_parse_table()
     }
     tf.Close();
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadows_parse_table
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadow_draw_character cpp_shadow_draw_character
+#endif
 // 0x487630  Confidence: exact. Species 0xcd / 0xce / 9 cast no shadow in AI mode 6.
 void shadow_draw_character(Character *c, float radius, const vector3 *offset)
 {
@@ -144,7 +166,13 @@ void shadow_draw_character(Character *c, float radius, const vector3 *offset)
 #endif
     shadow_record_add(&pos, &orient, shadow_fov, shadow_near, shadow_far, shadow_bm, NULL, false);
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadow_draw_character
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define shadows_draw_characters cpp_shadows_draw_characters
+#endif
 // 0x4876b0  Confidence: exact. Living-entity entries within a sort key of 20 m, party members, NPCs and
 // monsters (types 7, 4, 5) whose char_info has no +No Shadow, from the end of the list.
 void shadows_draw_characters(const vector3 *eye_pos, const matrix *eye_orient, int count,
@@ -167,13 +195,25 @@ void shadows_draw_characters(const vector3 *eye_pos, const matrix *eye_orient, i
         shadow_draw_character(c, 20.0f, &vector3_zero);
     }
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef shadows_draw_characters
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define move_target_set_bitmap cpp_move_target_set_bitmap
+#endif
 // 0x487750  Confidence: exact.
 void move_target_set_bitmap(int bm)
 {
     move_target_bm = bm;
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef move_target_set_bitmap
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define move_target_draw_decal cpp_move_target_draw_decal
+#endif
 // 0x487760  Confidence: exact (the two axis vectors are built after the pushes, as inline constructors).
 // While cur_character walks to a clicked point (goal priority 999999), a one-frame 1 x 1 m decal at the
 // path's destination.
@@ -191,7 +231,13 @@ void move_target_draw_decal()
     vector3 u(0.5f, 0.0f, 0.0f);
     decal_place(move_target_bm, &dest, &u, &v, 0, false, 0, 0.75f);
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef move_target_draw_decal
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define place_ground_decal cpp_place_ground_decal
+#endif
 // 0x487800  Confidence: exact (the inline vector products). A one-frame decal turned by -yaw degrees:
 // u = fvec * w, v = rvec * h.
 void place_ground_decal(int bm, vector3 *pos, float yaw, float w, float h)
@@ -205,3 +251,6 @@ void place_ground_decal(int bm, vector3 *pos, float yaw, float w, float h)
     vector3 u = m.fvec * w;
     decal_place(bm, pos, &u, &v, 0, false, 0, 0.75f);
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef place_ground_decal
+#endif
