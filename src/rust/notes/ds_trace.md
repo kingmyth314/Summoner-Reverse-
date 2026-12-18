@@ -212,7 +212,8 @@ the comparison by default (`--mmio-blocks` includes them); the game thread's rea
 **Job 2's run** (`late_bosses-titus-console`, 12,000 frames, `--rust-check`, `ExperimentalLog=1`): with 761ed702 one
 difference, `input_os: os_init` (the correction in "Job 2"); with 94a2e722 **0 differences**: no `differs` line, every
 module's `at exit` line says 0 differences (70 lines), no `threads:` line (no call waited for another thread's
-claim in this run); its state trace identical to the 761ed702 run's.
+claim in this run); its state trace identical to the 761ed702 run's. Again with a0bcbcf2 (23:56): 0 differences, 70 `at
+exit` lines with 0, no `threads:` line, state trace identical to the 94a2e722 run's.
 
 **The out-of-game difftests with the final header** (Observed 23:50-23:52, through the build lock): `rust-mem_time-difftest`
 (4 runs x 20,000 cases + 40 DebugError runs, 0 differences), `rust-input_os-difftest` (4 seeds x 60,000 cases, 0),
