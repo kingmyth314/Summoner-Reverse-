@@ -23,7 +23,10 @@ unit), `tools/rust-sound_lib-difftest.mjs` with `src/rust/pathfinding/src/sound_
 | Rust written, `cargo test` passes, WIP commit | 22:38 |
 | First link build of the Rust (`--rust`; unresolved 1, a shim added after it started, fixed) | 22:44 |
 | Difftest: 54,000 cases, 0 differences | 22:46 |
-| (the rest below, in "Results") | |
+| All 54 mutants run: 53 caught; snd_get_handle's (the 0x28 name limit) missed: no name of 39-40 characters in the pool; fixed, caught | 22:55-23:00 |
+| Difftest 162,000 cases, 0 differences | 23:00 |
+| `--rust`, `--rust-check`, planted fault, settled builds (unresolved 0 each); acceptance request to the game agent | 23:05-23:30 |
+| Strict sweep of the two units (72 match, 0 lost), `--config fixed` (VC6) | 23:33-23:40 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -223,7 +226,17 @@ only, **0 class (c)**; 3 left in C++; 15 not ported (and the compiler-generated 
 
 ## Results
 
-(Filled in below as they come; Observed unless tagged.)
+Observed, 2026-12-17:
+- `cargo test --release`: the module's two unit tests (bit fields, sums) pass.
+- Difftest (`node tools/rust-sound_lib-difftest.mjs`): 162,000 cases (about 3,050 per function), **0 differences**,
+  28.6 s. `--mutate all` (27,000 cases each): **54 of 54 mutants caught** after one fix to the test (the first
+  snd_get_handle mutant moved the 0x28 name limit and no name of that length was in the pool; two names of 39 and 40
+  characters were added). The fewest differences: snd_play_3d 5, snd_calc_volume_3d 7, sound_emitter_calc_volume 10.
+- Builds (through the lock), each `unresolved 0; multiply defined 0`: x64 experimental `--rust`, `--rust-check`,
+  `--rust --define SOUND_LIB_PLANT_FAULT` (`--out build/link-exp-clang-x64-rust-slplant`), `--define SETTLE_UNINIT`
+  (`--out build/link-exp-clang-x64-settled`), plain x64, `--config fixed` (VC6). Strict sweep of the two units
+  (`--only "unnamed_snd_0x5204c0|unnamed_eax_0x521e40"`): 72 match, **0 lost**.
+- In the game: not run by this porter (the game agent runs the acceptance; request in `R9\game\requests.md`).
 
 ## What the lead must run
 
