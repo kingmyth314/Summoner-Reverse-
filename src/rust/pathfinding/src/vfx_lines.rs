@@ -1,0 +1,1 @@
+//! Round 10 of the parallel Rust port (2026-12-18): effect channels and materials, lines: unnamed_vfx_channel_0x55b440, unnamed_vfx_dummy_0x55fc70, unnamed_vfx_material_0x564d70, unnamed_gr_line_0x53e520. Slot created by the lead; filled in by the module's agent.

@@ -1,7 +1,7 @@
 # Round 10 of the Rust port: plan (draft, 2026-12-18)
 
-Drafted on 2026-12-18 at the owner's request, after round 9 (pushed, fa060460), with the advisor. **Not launched: it
-needs the owner's go.**
+Drafted on 2026-12-18 at the owner's request, after round 9 (pushed, fa060460), with the advisor. **Launched on the owner's
+go the same day.**
 
 ## Summary
 
@@ -125,3 +125,10 @@ About 7 hours from launch to verified: the agents about 3 hours, the merge 30 mi
 
 Round 11: the 146 functions below the trace. Round 12: the script editor and listbox, `summoner.cpp`, the allocators and
 the host, with the Vulkan renderer. Then the switch.
+
+## The owner's answers (2026-12-18)
+
+1. Go for round 10.
+2. The two-round split is fine.
+3. OpenGL through small C++ functions until the host round: yes; on the list "Before the switch"
+   (docs/future/rust-full-port.md).

@@ -269,6 +269,27 @@ void exp_frame_end()
 #ifdef RUST_GAME_SOUND
     rust_game_sound_frame();
 #endif
+#ifdef RUST_RENDER_SCENE
+    rust_render_scene_frame();
+#endif
+#ifdef RUST_SCENE_EFFECTS
+    rust_scene_effects_frame();
+#endif
+#ifdef RUST_LEVEL_LOAD
+    rust_level_load_frame();
+#endif
+#ifdef RUST_LIGHTS
+    rust_lights_frame();
+#endif
+#ifdef RUST_GR3D
+    rust_gr3d_frame();
+#endif
+#ifdef RUST_GR2D
+    rust_gr2d_frame();
+#endif
+#ifdef RUST_VFX_LINES
+    rust_vfx_lines_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -521,6 +542,27 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_GAME_SOUND
     rust_game_sound_level_loaded();
+#endif
+#ifdef RUST_RENDER_SCENE
+    rust_render_scene_level_loaded();
+#endif
+#ifdef RUST_SCENE_EFFECTS
+    rust_scene_effects_level_loaded();
+#endif
+#ifdef RUST_LEVEL_LOAD
+    rust_level_load_level_loaded();
+#endif
+#ifdef RUST_LIGHTS
+    rust_lights_level_loaded();
+#endif
+#ifdef RUST_GR3D
+    rust_gr3d_level_loaded();
+#endif
+#ifdef RUST_GR2D
+    rust_gr2d_level_loaded();
+#endif
+#ifdef RUST_VFX_LINES
+    rust_vfx_lines_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

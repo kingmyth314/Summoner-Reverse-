@@ -184,6 +184,21 @@ pub mod ds_layer;
 pub mod sndstream;
 #[cfg(feature = "search")]
 pub mod game_sound;
+// Round 10 of the parallel port (2026-12-18).
+#[cfg(feature = "search")]
+pub mod render_scene;
+#[cfg(feature = "search")]
+pub mod scene_effects;
+#[cfg(feature = "search")]
+pub mod level_load;
+#[cfg(feature = "search")]
+pub mod lights;
+#[cfg(feature = "search")]
+pub mod gr3d;
+#[cfg(feature = "search")]
+pub mod gr2d;
+#[cfg(feature = "search")]
+pub mod vfx_lines;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]

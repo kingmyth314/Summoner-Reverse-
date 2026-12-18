@@ -1,0 +1,1 @@
+//! Round 10 of the parallel Rust port (2026-12-18): shadows, decals, projectors, lamp glow, snow: unnamed_shadows_0x4a37d0, unnamed_shadow_table_0x487440, unnamed_decals_0x4bbe80, unnamed_projectors_0x4c0250, unnamed_lamp_glow_0x4c0a40, unnamed_snow_0x4946a0. Slot created by the lead; filled in by the module's agent.

@@ -433,6 +433,41 @@ void rust_sndstream_level_loaded();
 void rust_game_sound_frame();
 void rust_game_sound_level_loaded();
 #endif
+#ifdef RUST_RENDER_SCENE
+// modern/rust_render_scene.cpp (Rust port round 10, the scene: unnamed_render_scene_0x481680): counters every 5 s from exp_frame_end, level hook.
+void rust_render_scene_frame();
+void rust_render_scene_level_loaded();
+#endif
+#ifdef RUST_SCENE_EFFECTS
+// modern/rust_scene_effects.cpp (Rust port round 10, shadows, decals, projectors, lamp glow, snow: unnamed_shadows_0x4a37d0, unnamed_shadow_table_0x487440, unnamed_decals_0x4bbe80, unnamed_projectors_0x4c0250, unnamed_lamp_glow_0x4c0a40, unnamed_snow_0x4946a0): counters every 5 s from exp_frame_end, level hook.
+void rust_scene_effects_frame();
+void rust_scene_effects_level_loaded();
+#endif
+#ifdef RUST_LEVEL_LOAD
+// modern/rust_level_load.cpp (Rust port round 10, level loading and the frame: s3d, unnamed_alt_textures_0x4aac10, unnamed_frame_0x4323e0): counters every 5 s from exp_frame_end, level hook.
+void rust_level_load_frame();
+void rust_level_load_level_loaded();
+#endif
+#ifdef RUST_LIGHTS
+// modern/rust_lights.cpp (Rust port round 10, the lights: unnamed_lights_0x51e070, unnamed_attached_lights_0x51fb10, unnamed_ca_render_0x520420): counters every 5 s from exp_frame_end, level hook.
+void rust_lights_frame();
+void rust_lights_level_loaded();
+#endif
+#ifdef RUST_GR3D
+// modern/rust_gr3d.cpp (Rust port round 10, 3D projection, clipping and polygons: unnamed_gr_3d_0x50d9b0, unnamed_clip_0x5590b0, unnamed_poly_clip_0x5519c0, unnamed_poly_split_0x55f110, unnamed_gr_poly_0x5450c0): counters every 5 s from exp_frame_end, level hook.
+void rust_gr3d_frame();
+void rust_gr3d_level_loaded();
+#endif
+#ifdef RUST_GR2D
+// modern/rust_gr2d.cpp (Rust port round 10, the 2D drawing layer and fonts: gr, gr_font): counters every 5 s from exp_frame_end, level hook.
+void rust_gr2d_frame();
+void rust_gr2d_level_loaded();
+#endif
+#ifdef RUST_VFX_LINES
+// modern/rust_vfx_lines.cpp (Rust port round 10, effect channels and materials, lines: unnamed_vfx_channel_0x55b440, unnamed_vfx_dummy_0x55fc70, unnamed_vfx_material_0x564d70, unnamed_gr_line_0x53e520): counters every 5 s from exp_frame_end, level hook.
+void rust_vfx_lines_frame();
+void rust_vfx_lines_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

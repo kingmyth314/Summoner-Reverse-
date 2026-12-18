@@ -1,0 +1,1 @@
+//! Round 10 of the parallel Rust port (2026-12-18): the lights: unnamed_lights_0x51e070, unnamed_attached_lights_0x51fb10, unnamed_ca_render_0x520420. Slot created by the lead; filled in by the module's agent.

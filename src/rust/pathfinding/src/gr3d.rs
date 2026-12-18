@@ -1,0 +1,1 @@
+//! Round 10 of the parallel Rust port (2026-12-18): 3D projection, clipping and polygons: unnamed_gr_3d_0x50d9b0, unnamed_clip_0x5590b0, unnamed_poly_clip_0x5519c0, unnamed_poly_split_0x55f110, unnamed_gr_poly_0x5450c0. Slot created by the lead; filled in by the module's agent.
