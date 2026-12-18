@@ -170,8 +170,9 @@ In check builds the Rust counter of `gr_font_create` stays 0 ("NOT CALLED", Rust
   Win64 does not bring back xmm6 to xmm15. After the first such case the random floats were constant or infinite, and the
   first "0 differences in 1,260,000 cases" said almost nothing about the float functions. The mutants showed it: the
   grey's mutant gave 0 differences where 7% of the calls should differ. Naming the registers as clobbered did not help;
-  the test now saves and restores them, and stops on a float that is not finite. Other difftests that leave a call by a
-  jump should be checked for the same (Inferred).
+  the test now saves and restores them, and stops on a float that is not finite. The `items` difftest had found
+  this before and uses the C runtime's `longjmp`, which restores them. Two others still use the builtin (Observed):
+  `parse_strings` and `visibility_states`. Whether their results are affected is Unknown; not changed here.
 - **A byte match says nothing about the 64-bit build's constants.** `1.0f / 255.0f` is a float in VC6's code and a double
   quotient under `-ffp-eval-method=double` (above). Worth a search in every unit (Inferred: other lanes found it too).
 
