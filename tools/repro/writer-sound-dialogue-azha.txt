@@ -1,0 +1,70 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha 5 units away)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN. VOICES IN A CONVERSATION for the sound lanes: round 8's
+# writer-dialogue-azha (RAN 07:27, repeatable; the conversation opened by the player's click on Azha, paged by clicks)
+# with the sound call log and the device log on. Player path. The voiced lines play as streams (sndstream, the timer
+# thread) if they are voiced (Unknown which). Compare SoundTrace with tools/sound-trace-diff.mjs, DsTrace with
+# tools/ds-trace-diff.mjs.
+# The scenario it copies, unchanged below this header:
+# Round-8 writer, 2026-12-17, WRITTEN WITHOUT A RUN. A conversation opened by the player's click on an NPC, paged by the
+# player's clicks (screen 13: game/new_dialogue.cpp, the dialogue box and table units). The player's path (info /
+# capture / party / dlg only read). testsaves/README.md: "click Azha, 5 units away" opens his conversation (Observed
+# 2026-11-08 in the original). The camera turns by itself after loading (AUTO mode; Observed in writer-recon-npc-f13,
+# 07:25: the views at frames 400, 700 and 950 differ), but a repeatable run shows the same view at the same frame, so
+# the click is timed: its press lands on frame 700, where the capture rn-f13-700 shows Azha (the figure with the talk
+# mark) at capture (810, 160). Then clicks every 200 frames at the topic box's origin (240, 214): "more" in text mode,
+# the first topic in topic mode (conversation-merden's point, which ran). The README's answer "Challenge him to
+# combat." starts the fight; whether it is the first topic is Unknown (dz-talk shows the list). 2,400 frames = 40 s.
+#ini Debug SoundTrace=1
+#ini Debug DsTrace=1
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2400
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 100
+info
+party
+atframe 690
+capture dz-pre
+atframe 695
+click 810 160
+atframe 900
+info
+dlg
+capture dz-talk
+atframe 920
+move 240 214
+atframe 940
+click 240 214
+atframe 1120
+dlg
+capture dz-a
+atframe 1140
+click 240 214
+atframe 1320
+dlg
+capture dz-b
+atframe 1340
+click 240 214
+atframe 1520
+dlg
+capture dz-c
+atframe 1540
+click 240 214
+atframe 1720
+dlg
+capture dz-d
+atframe 1740
+click 240 214
+atframe 1920
+dlg
+capture dz-e
+atframe 1940
+click 240 214
+atframe 2200
+info
+dlg
+party
+capture dz-f
+atframe 2400
+info

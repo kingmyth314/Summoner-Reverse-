@@ -1,0 +1,26 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# VERSION 2 (2026-12-17 23:42): v1's input unchanged, queued again for the device log: v1 (RAN 22:35) ran before DsTrace
+# landed (the game agent merged it at 23:25), and this is the one run whose init calls differ (the 3D primary buffer,
+# the EAX buffer and its property-set query).
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The sound paths of a level, a boss intro and a fight, with the
+# sound setting EAX: tools/repro/walk-masad.txt unchanged (ran in every round since 2026-12-12; two clicks walk Joseph
+# along the grass toward the bridge, into the Barbarian Fighter's intro cutscene; the fight runs by itself; a camera
+# turn during it), with the sound call log (SoundTrace) and the device log (DsTrace, helper_sound's, once it lands;
+# an unknown key is ignored before). Player path (the clicks and the camera key only). What it plays: the level's
+# music and ambient sounds (level_ambient_sounds_frame), the cutscene's voice and music streams (sndstream, the
+# timer thread), the boss music and the level music after his death (music_play), the fight's one-shots, surfaces
+# and 3D sounds (game_play_sound, surface_play_sound, sound_play_3d_at, the emitters).
+# EAX ([Sound] Soundcard=EAX, a setting the player chooses in the original's setup: summoner.cpp reads the registry's Soundcard; the 64-bit build reads [Sound] of summonerfix.ini, modern/registry.cpp): cmdline_eax -> snd_init(use_eax) -> ds_init with ds3d_enabled: the primary buffer with DSBCAPS_CTRL3D, ds_eax_init, ds3d_init(true) (the listener), eax_init; the 64-bit EAXDirectSoundCreate is plain DirectSoundCreate (src/link/x64_stubs.c), so no EAX property set is found and EAX goes off (ds_disable_eax), while DirectSound3D stays if the device gives it (software 3D on Windows 10/11: Inferred). Then snd_play_3d -> ds_play_3d, ds_get_3d_interface, ds3d_update_buffer for the emitters: never reached in reach-r6.md.
+# Compare SoundTrace with tools/sound-trace-diff.mjs, DsTrace with tools/ds-trace-diff.mjs (helper_sound). The logs
+# depend on the device: both slots use the same machine. 4,800 frames = 80 s.
+#ini Sound Soundcard=EAX
+#ini Debug SoundTrace=1
+#ini Debug DsTrace=1
+atframe 800
+click 700 260
+atframe 1200
+click 430 260
+atframe 3000
+party
+postkey Right 60
+atframe 4800

@@ -1,0 +1,62 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums; loaded only to reach the main menu)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-credits.mjs). The credits (screen 21,
+# game/new_credits.cpp) from the MAIN MENU through the player's own clicks and keys only (info / capture only read).
+# Player path. Longer than round 8's writer-r9-help-credits (600 frames): 3,000 frames of scrolling, so more of the
+# credits table's line kinds are drawn (credits_draw_lines: '!', '@', '-', '&', '^', '*' prefixes, the fades at the
+# top and bottom), then Esc (credits_frame: credits_finish, the 500 ms fade, the 800 ms timer, geeks.bik,
+# credits_exit, credits_leave: the Title music again); a second visit closed by Esc after 120 frames (credits_init
+# and the table parse again). Never Esc on the main menu itself (it quits): each Esc is sent while the credits run.
+# Esc, Quit, Yes and the main menu's Credits (935, 585) ran in writer-r9-help-credits. 5120 frames = 85 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=5180
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=5180
+atframe 120
+info
+postkey Esc
+atframe 160
+move 626 451
+atframe 180
+click 626 451
+atframe 200
+move 554 438
+atframe 220
+click 554 438
+atframe 300
+info
+atframe 320
+move 935 585
+atframe 340
+click 935 585
+atframe 420
+info
+capture cr-a
+atframe 1420
+capture cr-b
+atframe 2420
+capture cr-c
+atframe 3420
+info
+capture cr-d
+atframe 3440
+postkey Esc
+atframe 3740
+info
+capture cr-e
+atframe 4340
+info
+capture cr-f
+atframe 4360
+move 935 585
+atframe 4380
+click 935 585
+atframe 4500
+info
+atframe 4520
+postkey Esc
+atframe 5120
+info
+capture cr-g
+atframe 5180
+info

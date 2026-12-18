@@ -1,0 +1,153 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN. MUSIC ACROSS A LEVEL CHANGE for the sound lanes:
+# writer-saveload-mainmenu-v2 with the sound call log and the device log on: the level's music stops on the way to the
+# main menu (Quit), the Title music plays there, and the load of w10.sav starts IkaemosTopInt's music. Player path.
+# Needs tools/savetest-setup.mjs setup-future around the run, as writer-saveload-mainmenu-v2.
+# The scenario it copies, unchanged below this header:
+# VERSION 2 (2026-12-17 22:50): the same input, frame for frame; only the savetest\ setup differs: tools/savetest-setup.mjs
+# SETUP-FUTURE (w01..w10.sav dated 2030-01-01 12:01..12:10, newer than any run). v1 (RAN 22:31: the state trace
+# repeatable, the screen draws not from frame 429) selected repro.sav, whose time is the run's start; here row 0 is
+# w10.sav and row 1 w09.sav (fixed times), repro.sav is the last row, never selected; saveload_draw_info draws only the
+# selected row's time, so the draws should repeat without a fixed clock (Inferred). The final Load loads w10.sav
+# (= testsaves/10-ikaemos-priest-king, IkaemosTopInt: epoch 2 there).
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The Load screen (screen 8, game/new_saveload.cpp) opened from
+# the MAIN MENU, through the player's own keys and clicks only (info / capture / party only read). Player path.
+# SAVETEST CONTENTS: tools/savetest-setup.mjs setup-future <folder> first, restore after (v1: setup):
+# w10.sav row 0 ... w01.sav row 9, repro.sav row 10; 11 rows. Nothing is written: no save from the main menu (refused there).
+#  1. Esc, Quit, Yes (game_abandon_to_menu: the main menu, screen 14; as ui_screens-menus, which ran).
+#  2. The main menu's Continue Game (button 3 -> 4: open_saveload_screen; saveload_init(load, not in game):
+#     saveload_flags 2, the mode arrows disabled). A click on the right mode arrow (disabled: nothing), the list's
+#     down arrow twice and up arrow once (saveload_scroll_*), the wheel down and up (saveload_page_*), the thumb
+#     dragged down and back (saveload_drag_scrollbar), row 1 (w09.sav: saveload_load_thumbnail(1)), row 0 (w10.sav).
+#  3. Delete (saveload_confirm_delete), the box's No (button 1: saveload_delete_save(1), nothing deleted; Esc is
+#     avoided on the main menu's paths: a key the screens return may reach the menu, where Esc quits).
+#  4. Cancel (saveload_close -> screen 14). L on the main menu (mainmenu_handle_click's L -> open_saveload_screen),
+#     the close X (saveload_close -> 14).
+#  5. Continue Game again, row 0, Load (15 -> 16: saveload_load_selected: the epoch, game_change_level: w10.sav, IkaemosTopInt).
+# Positions as writer-saveload-playmenu (capture pixels, cx = 160 + 0.9375 gx, cy = 0.9375 gy); the main menu's
+# Continue Game (859, 368) (tools.md: "main menu Load Saved Game (858, 368), then the load screen's Load (798,
+# 368)", and mainmenu-screen's hover, which ran); the message box's No (708, 438): the box is centred, its buttons at
+# 1/3 and 2/3 of its 469-pixel width (ui_message_box_hit_test), Yes observed at (554, 438), so No is 2/3 - 1/3 of the
+# width (147 capture pixels) to its right (Inferred). 2,400 frames = 40 s; the load at frame 1,860 starts epoch 2.
+#ini Debug SoundTrace=1
+#ini Debug DsTrace=1
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2400
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 120
+info
+postkey Esc
+atframe 180
+move 626 451
+atframe 200
+click 626 451
+atframe 240
+move 554 438
+atframe 260
+click 554 438
+atframe 360
+info
+atframe 400
+move 859 368
+atframe 420
+click 859 368
+atframe 500
+info
+capture slm-a
+atframe 520
+move 647 47
+atframe 540
+click 647 47
+atframe 580
+move 686 334
+atframe 600
+click 686 334
+atframe 640
+click 686 334
+atframe 680
+move 686 173
+atframe 700
+click 686 173
+atframe 740
+move 254 250
+atframe 760
+postmsg 20a ff880000 0
+atframe 800
+capture slm-b
+atframe 820
+postmsg 20a 780000 0
+atframe 860
+move 682 225
+atframe 880
+down left
+atframe 890
+move 682 260
+atframe 900
+move 682 300
+atframe 910
+capture slm-c
+atframe 920
+move 682 200
+atframe 930
+move 682 150
+atframe 940
+up left
+atframe 980
+move 254 188
+atframe 1000
+click 254 188
+atframe 1060
+capture slm-d
+atframe 1080
+move 254 165
+atframe 1100
+click 254 165
+atframe 1160
+move 252 644
+atframe 1180
+click 252 644
+atframe 1240
+capture slm-e
+atframe 1260
+move 708 438
+atframe 1280
+click 708 438
+atframe 1340
+info
+capture slm-f
+atframe 1360
+move 902 357
+atframe 1380
+click 902 357
+atframe 1440
+info
+atframe 1460
+postkey L
+atframe 1540
+info
+capture slm-g
+atframe 1560
+move 1073 44
+atframe 1580
+click 1073 44
+atframe 1640
+info
+atframe 1660
+move 859 368
+atframe 1680
+click 859 368
+atframe 1760
+move 254 165
+atframe 1780
+click 254 165
+atframe 1840
+move 763 357
+atframe 1860
+click 763 357
+atframe 2300
+info
+party
+atframe 2400
+info

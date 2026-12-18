@@ -1,0 +1,85 @@
+# testsaves/playthrough/pt-01-masad-after-barbarian.sav (Masad; loaded only to reach the main menu)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-tutorial.mjs). The tutorial hint box
+# (game/new_tutorial.cpp: tutorial_frame from hud_frame, tutorial_show, the pages, tutorial_close) as a NEW GAME shows
+# it, through the player's own keys and clicks only (info / capture / party / flag reads only). Player path.
+#  1. Esc, Quit, Yes (to the main menu); Start New Game (button 1 -> 2: mainmenu_start_new_game ->
+#     game_change_level(masad): level_entered_by_load is set for a new game's first script, the tutorials' gate).
+#  2. The two intro cutscenes play (Game-Pre-Intro, Game-Intro; Observed in round 6's writer-ls-masad-newgame, which
+#     started the same level with the harness's "level masad masad" at frame 400: tutorial_frame, called only once
+#     the HUD runs, ran 12,339 times by its frame 24,000, so play began near frame 11,700 there; here the click is at
+#     frame 440, so near 11,750). masad_intro set, half a second later tutorial_cond_basic_controls shows entry 0
+#     ("Basic Controls", 4 pages) and pauses the game.
+#  3. At frame 12,600 (the box up for about 850 frames, the game paused): Space (the next page, sound 0x23), a
+#     click inside the box (tutorial_ok_hit_test: the whole box is the OK area; box at game 96, 96, 768 wide ->
+#     capture x 250-970 from y 90), Esc on page 3 (sound 0x24, tutorial_close, mouse_flush).
+# If the box is not up at 12,600 (captures tut-b .. tut-d say), Space pauses the game instead (hud_key_pause): the
+# run stays repeatable, the timing is then to be fixed from the captures. The main menu's Start New (859, 296):
+# mainmenu-screen's hover over the entries (ran). 13460 frames = 224 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=13520
+#ini Debug StateTraceScripts=1
+atframe 120
+info
+postkey Esc
+atframe 160
+move 626 451
+atframe 180
+click 626 451
+atframe 200
+move 554 438
+atframe 220
+click 554 438
+atframe 300
+info
+atframe 320
+move 859 296
+atframe 340
+capture tut-menu
+atframe 340
+move 859 296
+atframe 360
+click 859 296
+atframe 560
+info
+atframe 2560
+info
+atframe 6560
+info
+atframe 10560
+info
+capture tut-a
+atframe 11560
+info
+flag masad_intro
+flag masad_basic_controls_tutorial
+capture tut-b
+atframe 12060
+info
+capture tut-c
+atframe 12560
+info
+flag masad_basic_controls_tutorial
+capture tut-d
+atframe 12600
+postkey Space
+atframe 12660
+capture tut-e
+atframe 12680
+move 600 150
+atframe 12700
+click 600 150
+atframe 12760
+capture tut-f
+atframe 12780
+postkey Esc
+atframe 12860
+info
+party
+capture tut-g
+atframe 13460
+info
+party
+capture tut-h
+atframe 13520
+info
