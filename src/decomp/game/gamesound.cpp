@@ -28,6 +28,12 @@
 #include "engine/objects/living_entity.h"
 #include "summoner/summoner.h"
 #include "summoner/player/player.h"
+#ifdef RUST_GAME_SOUND
+// The Rust port, round 9 (src/rust/notes/game_sound.md): the windows below name the ported bodies cpp_*; under
+// RUST_GAME_SOUND_CHECK the out-calls go to the glue's recorders. The file statics: game_sound_gs_d at the end.
+#define GAME_SOUND_UNIT
+#include "engine/rust/game_sound_rust.h"
+#endif
 
 // Original __FILE__ of this unit (literal 0x59a504).
 #define GAMESOUND_CPP "D:\\projects\\Summoner\\pccode\\Engine\\gamesound\\gamesound.cpp"
@@ -73,6 +79,9 @@ static ubyte feedback_chance[MAX_FEEDBACK_PARTY][MAX_FEEDBACK_EVENTS];      // 0
 static unsigned int num_feedback_sounds;              // 0x943898
 int num_music_tracks;                                 // 0x94389c
 
+#ifdef RUST_GAME_SOUND
+#define sound_ref_load cpp_sound_ref_load
+#endif
 // 0x468cd0  Confidence: exact. The three floats are computed in params[0], [1], [2] order but
 // passed as (p[1], p[0] / 255, p[2]), so the source used locals (or the call had them in this
 // order and VC6 evaluated left to right; it normally goes right to left). 0x3b808081 = 1/255.
@@ -96,7 +105,13 @@ void sound_ref_load(sound_ref *ref, bool load)
         }
     }
 }
+#ifdef RUST_GAME_SOUND
+#undef sound_ref_load
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define game_play_sound cpp_game_play_sound
+#endif
 // 0x468d90  Confidence: exact. Always returns 1.
 int game_play_sound(int handle, float volume, float pan, int unused, int group)
 {
@@ -104,13 +119,25 @@ int game_play_sound(int handle, float volume, float pan, int unused, int group)
         snd_play(handle, volume, pan, unused, group);
     return 1;
 }
+#ifdef RUST_GAME_SOUND
+#undef game_play_sound
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define sound_play_2d cpp_sound_play_2d
+#endif
 // 0x468dc0  Confidence: exact.
 int sound_play_2d(int sound, float volume)
 {
     return snd_play(sound, volume, 0.0f, 0, 1);
 }
+#ifdef RUST_GAME_SOUND
+#undef sound_play_2d
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define sound_play_3d_at cpp_sound_play_3d_at
+#endif
 // 0x468de0  Confidence: exact (the -1 is loaded before the test: an rval local or VC6
 // hoisting the else value).
 int sound_play_3d_at(int sound, const vector3 *pos)
@@ -121,7 +148,13 @@ int sound_play_3d_at(int sound, const vector3 *pos)
         rval = snd_play_3d(sound, pos, false, 0, 0);
     return rval;
 }
+#ifdef RUST_GAME_SOUND
+#undef sound_play_3d_at
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define surface_play_sound cpp_surface_play_sound
+#endif
 // 0x468e00  Confidence: exact. Index = surface * 17 + kind (shl 4 + add).
 int surface_play_sound(int surface, int kind, const vector3 *pos)
 {
@@ -131,6 +164,9 @@ int surface_play_sound(int surface, int kind, const vector3 *pos)
         return sound_play_3d_at(sound, pos);
     return -1;
 }
+#ifdef RUST_GAME_SOUND
+#undef surface_play_sound
+#endif
 
 // 0x468e30  Confidence: exact (VC6 8966 byte match, w1 / D11001: the missing table is an early return, which
 // makes 8966 keep the zero in EBX to the end; EH states: File is state 0, TextFile state 1).
@@ -167,6 +203,9 @@ void surfaces_parse_table(const char *level_name)
     tf.Close();
 }
 
+#ifdef RUST_GAME_SOUND
+#define lobj_face_get_surface cpp_lobj_face_get_surface
+#endif
 // 0x469010  Confidence: exact. Face texture index is 1-based (level_texture_bms[tex - 1]).
 int lobj_face_get_surface(int lobj_index, int face)
 {
@@ -179,7 +218,13 @@ int lobj_face_get_surface(int lobj_index, int face)
     }
     return surface_default;
 }
+#ifdef RUST_GAME_SOUND
+#undef lobj_face_get_surface
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define music_play cpp_music_play
+#endif
 // 0x469080  Confidence: exact. 200 ms fade (0xc8). The loop test uses the argument, not the
 // global it was just stored in.
 void music_play(int index, bool loop)
@@ -207,7 +252,13 @@ void music_play(int index, bool loop)
     else
         music_play_signature = snd_play_streamed(music_sound_handle, 1.0f, 0);
 }
+#ifdef RUST_GAME_SOUND
+#undef music_play
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define music_is_playing cpp_music_is_playing
+#endif
 // 0x469140  Confidence: exact.
 bool music_is_playing()
 {
@@ -215,7 +266,13 @@ bool music_is_playing()
         return false;
     return snd_is_playing(music_play_signature);
 }
+#ifdef RUST_GAME_SOUND
+#undef music_is_playing
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define music_get_current cpp_music_get_current
+#endif
 // 0x469160  Confidence: exact.
 int music_get_current()
 {
@@ -223,7 +280,13 @@ int music_get_current()
         return music_index;
     return -1;
 }
+#ifdef RUST_GAME_SOUND
+#undef music_get_current
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define music_stop cpp_music_stop
+#endif
 // 0x469180  Confidence: exact.
 void music_stop(int fade_ms)
 {
@@ -233,7 +296,13 @@ void music_stop(int fade_ms)
         music_index = -1;
     }
 }
+#ifdef RUST_GAME_SOUND
+#undef music_stop
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define music_set_volume cpp_music_set_volume
+#endif
 // 0x4691b0  Confidence: exact. Group 1 = music.
 void music_set_volume(float volume)
 {
@@ -241,6 +310,9 @@ void music_set_volume(float volume)
     if (music_play_signature >= 0)
         snd_set_volume(music_play_signature, volume);
 }
+#ifdef RUST_GAME_SOUND
+#undef music_set_volume
+#endif
 
 // 0x4691e0  Confidence: exact (VC6 8966 byte match, m1019: an unsigned event index and the event name read into a local before Expect; the event loop is compiled as a pointer walk over
 // feedback_event_names with a separate index).
@@ -323,6 +395,9 @@ void music_feedback_parse_tables()
 #define SET_SURFACE_SOUND(a, b, sound) \
     (surface_sound_table[a][b] = (sound), surface_sound_table[b][a] = (sound))
 
+#ifdef RUST_GAME_SOUND
+#define surface_sound_table_reset cpp_surface_sound_table_reset
+#endif
 // 0x469580  Confidence: exact (statement order). All 289 entries become -1, then a fixed
 // symmetric table of sound ids 0x0e-0x22 for surfaces 1-5 and 10-16 (the binary's store order is
 // the compiler's: it groups equal constants in EAX). The row loop for 10-16 compares the row
@@ -357,7 +432,13 @@ void surface_sound_table_reset()
         surface_sound_table[i][i] = 0x13;
     }
 }
+#ifdef RUST_GAME_SOUND
+#undef surface_sound_table_reset
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define music_find_by_name cpp_music_find_by_name
+#endif
 // 0x4696d0  Confidence: exact. The bound is reloaded every pass (num_music_tracks is a global
 // and _stricmp could change it).
 int music_find_by_name(const char *name)
@@ -368,7 +449,13 @@ int music_find_by_name(const char *name)
     }
     return -1;
 }
+#ifdef RUST_GAME_SOUND
+#undef music_find_by_name
+#endif
 
+#ifdef RUST_GAME_SOUND
+#define feedback_play cpp_feedback_play
+#endif
 // 0x469720  Confidence: exact (the byte compare of the roll: CMP AL, [chance] / JA implies an
 // unsigned byte on both sides; DIV implies an unsigned count). Events 1 (Attack) and 4 (Injured)
 // are positional; the rest play 2D. Switch shape from DEC EAX / SUB EAX, 3.
@@ -399,3 +486,14 @@ void feedback_play(int species, int event, const vector3 *pos)
         break;
     }
 }
+#ifdef RUST_GAME_SOUND
+#undef feedback_play
+#endif
+
+#ifdef RUST_GAME_SOUND
+// The file statics for the Rust (engine/rust/game_sound_rust.h).
+extern "C" const game_sound_data game_sound_gs_d = {
+    &surface_default, surface_types, &num_surface_types, feedback_sounds,
+    &feedback_first_sound[0][0], &feedback_sound_count[0][0], &feedback_chance[0][0],
+};
+#endif
