@@ -293,8 +293,16 @@ state hash (1,732 frames) and the draw hash, and by the state trace from frame 6
 frames), state trace and state hash unchanged; fault 3 on writer-automap-worldmap: state hash from frame 1 (1,580
 frames) and the draw hash; fault 4: draw hash only (1,079 frames). All four "PLANTED FAULT" lines logged.
 
-Still to run (requested, `R9\game\requests.md` 23:40): writer-automap-layers-palace / -catacombs, -label-click,
-automap-rdrag, writer-r9-journal-automap, writer-console-r9 and writer-states-credits-debughelp on these exes.
+**The other seven scenarios (Observed, the game agent's runs 23:53-00:00, the same exes):** automap-rdrag,
+writer-automap-label-click, -layers-catacombs, -layers-palace, writer-console-r9, writer-r9-journal-automap: `--rust` vs
+settled state trace and ScreenTrace identical, GrTrace first different only at the first gr_bitmap_float frame (kind
+tmapper, as above); `--rust-check` state and ScreenTrace identical, 0 `differs` (16,963 / 16,752 / 70,648 / 9,220 /
+12,351 / 18,271 compared calls). writer-states-credits-debughelp (states 7 and 9, no map): `--rust` vs settled
+identical in all three traces, GrTrace included; **its `--rust-check` run left no state trace** (the result file: "state
+trace: node:fs ... open", "rc: CHANGED by the run: summoner.cfg, summonerfix.ini": the run did not finish; why is
+Unknown: a crash of the check exe in state 7 or 9, or the run stopped from outside). Open: rerun it on the check exe.
+The player-path scenarios of this lane all passed state and screen traces; GrTrace is identical only where no
+gr_bitmap_float call is drawn.
 
 ## For the lead
 
