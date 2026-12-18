@@ -15,6 +15,10 @@
 // Every error path formats its message into a local buffer and drops it: the debug output macro of the
 // original evidently expanded to the sprintf alone in this build.
 
+#ifdef MODERN_BUILD
+#define DS_SHIM_UNIT
+#include "modern/ds_shims.h"   // round 9: the device shims and [Debug] DsTrace (modern/ds_shims.cpp); 64-bit builds only
+#endif
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdio.h>
