@@ -176,12 +176,18 @@ void exp_repro_epoch()
     // ([Debug] GrTrace, modern/gr_trace.cpp) found it on 2026-12-16 (combat-golems frame 1634, tint 0.93 / 0.50 / 0.57
     // in three runs of the same exe). Back to its start value, as the clocks above.
     interface_pulse_time = 1.0f;
+    // The animated textures' clock (round 10, 2026-12-18): bm_get_current_frame picks a frame from the absolute value of
+    // milliseconds_unpaused, which FrameDone sums from the program's start, menu included, so water and effect glows
+    // showed another frame in every run. Back to 0, its start value (frametime_initialize). The state trace prints it
+    // relative to exp_repro_unpaused_base, taken below, so it reads the same as before.
+    int unpaused_was = milliseconds_unpaused;
+    milliseconds_unpaused = 0;
     key_flush();
     exp_repro_ticker_base = Timestamp_ticker;
     exp_repro_realtime_base = Timestamp_realtime_ticker;
     exp_repro_unpaused_base = milliseconds_unpaused;
-    exp_log("repro: epoch %d (seed %s%d, tickers %d / %d)", exp_repro_epochs, repro_seed_set ? "" : "not set, ",
-            repro_seed, Timestamp_ticker, Timestamp_realtime_ticker);
+    exp_log("repro: epoch %d (seed %s%d, tickers %d / %d, animation clock %d -> 0)", exp_repro_epochs,
+            repro_seed_set ? "" : "not set, ", repro_seed, Timestamp_ticker, Timestamp_realtime_ticker, unpaused_was);
     if (exp_repro_epoch_hook)
         exp_repro_epoch_hook();
 }
