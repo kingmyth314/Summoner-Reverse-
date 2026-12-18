@@ -23,6 +23,16 @@
 
 // ---------------------------------------------------------------- .rdata (0x57eb34-0x57eb7b)
 // Per resolution_index (0 = 640, 1 = 800, 2 = 1024) layout of the credits column.
+#ifdef RUST_SIDE_SCREENS
+// The Rust port, round 9 (src/rust/notes/side_screens.md): side_screens.rs reads these .rdata tables by name (extern:
+// a const at namespace scope has internal linkage otherwise).
+extern const int credits_text_width[3];
+extern const int credits_column_x[3];
+extern const int credits_fade_top_start[3];
+extern const int credits_fade_top_end[3];
+extern const int credits_fade_bottom_start[3];
+extern const int credits_fade_bottom_end[3];
+#endif
 const int credits_text_width[3]        = { 464, 580, 742 };  // 0x57eb34 wrap width and left-aligned block width
 const int credits_column_x[3]          = { 380, 475, 608 };  // 0x57eb40 centre of the text column
 const int credits_fade_top_start[3]    = {  32,  40,  51 };  // 0x57eb4c alpha 0 at this y
@@ -51,6 +61,9 @@ float credits_scroll_y;                    // 0x5bc410 y of the first line
 // 0x408590 init_realtimetimer_5bc408_thunk (jmp, static_initializers entry 11). Confidence: exact.
 // 0x4085a0 init_realtimetimer_5bc408 (mov ecx, 0x5bc408 / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
+#ifdef RUST_SIDE_SCREENS
+#define credits_init cpp_credits_init
+#endif
 // 0x4085b0, screen 21 init. Confidence: exact
 void credits_init()
 {
@@ -61,6 +74,9 @@ void credits_init()
     music_play(music_find_by_name("Credits"), 1);
     credits_timer.invalidate();
 }
+#ifdef RUST_SIDE_SCREENS
+#undef credits_init
+#endif
 
 // 0x408620, reads the "#<language>" section of credits.tbl into credits_lines, wrapping lines
 // wider than the column. Confidence: exact (VC6 byte match, D24502: the piece length written out as
@@ -139,12 +155,21 @@ void credits_parse_table()
     tf.Close();
 }
 
+#ifdef RUST_SIDE_SCREENS
+#define credits_exit cpp_credits_exit
+#endif
 // 0x408970. Confidence: exact
 void credits_exit()
 {
     gameseq_set_state(1);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef credits_exit
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define credits_get_line_size cpp_credits_get_line_size
+#endif
 // 0x408980, a leading '*' (heading marker) is not measured. Confidence: exact
 void credits_get_line_size(int *w, int *h, char *s)
 {
@@ -153,7 +178,13 @@ void credits_get_line_size(int *w, int *h, char *s)
     else
         gr_get_string_size(w, h, s, -1, -1);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef credits_get_line_size
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define credits_leave cpp_credits_leave
+#endif
 // 0x4089c0, screen 21 leave: frees credits_lines by rewinding the level pool. Confidence: exact
 void credits_leave()
 {
@@ -161,7 +192,13 @@ void credits_leave()
     level_mempool.offset = credits_saved_mempool_offset;
     music_play(music_find_by_name("Title"), 1);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef credits_leave
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define credits_mouse_in_panel cpp_credits_mouse_in_panel
+#endif
 // folded (0x4063a0, ui_return_true): the screen has no panel of its own, so its mouse_in_panel returns true;
 // the linker folded the identical copies into one (identical-code folding). interface_mouse_over_panel
 // calls each by name (D7903); name ours.
@@ -169,7 +206,13 @@ bool credits_mouse_in_panel(int x, int y)
 {
     return true;
 }
+#ifdef RUST_SIDE_SCREENS
+#undef credits_mouse_in_panel
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define credits_frame cpp_credits_frame
+#endif
 // 0x4089f0, screen 21 per-frame input. Confidence: exact (the switch might have been written
 // with case 0 as its own case rather than merged with default; same code either way)
 int credits_frame(int key)
@@ -208,7 +251,13 @@ int credits_frame(int key)
     }
     return key;
 }
+#ifdef RUST_SIDE_SCREENS
+#undef credits_frame
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define credits_finish cpp_credits_finish
+#endif
 // 0x408a90, start the 500 ms fade out; credits_frame plays geeks.bik when the 800 ms timer ends.
 // Confidence: exact
 void credits_finish()
@@ -218,7 +267,13 @@ void credits_finish()
     music_stop(500);
     credits_timer.SetTimeout(800);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef credits_finish
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define credits_draw cpp_credits_draw
+#endif
 // 0x408ac0, screen 21 draw. Confidence: exact (VC6 byte match, match24; was likely)
 void credits_draw()
 {
@@ -241,7 +296,13 @@ void credits_draw()
     if (!credits_timer.valid() && y < -20)
         credits_finish();
 }
+#ifdef RUST_SIDE_SCREENS
+#undef credits_draw
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define credits_draw_lines cpp_credits_draw_lines
+#endif
 // 0x408ba0, draws one line. Prefixes:
 //   '-' ends '@' mode; '!' this line left-aligned; '@' this and the following lines left-aligned
 //   then '&' right column on the previous row, '^' right column on this row
@@ -305,3 +366,6 @@ int credits_draw_lines(int w, int y, char *s)
 
     return y;
 }
+#ifdef RUST_SIDE_SCREENS
+#undef credits_draw_lines
+#endif

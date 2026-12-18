@@ -34,6 +34,20 @@
 struct journal_list_origins {
     int pos[2][2];                                            // x, y of the first row of list 0 and list 1
 };
+#ifdef RUST_SIDE_SCREENS
+// The Rust port, round 9 (src/rust/notes/side_screens.md): side_screens.rs reads these .rdata tables by name. A const
+// at namespace scope has internal linkage; the extern declarations before the definitions give them external linkage.
+extern const journal_list_origins journal_list_pos[3];
+extern const int journal_list_width[3];
+extern const int journal_list_page[3];
+extern const int journal_desc_pos[3][2];
+extern const int journal_desc_width[3];
+extern const int journal_desc_page[3];
+extern const int journal_list_track_pos[3][2][2];
+extern const int journal_desc_track_pos[3][2];
+extern const int journal_list_track_h[3];
+extern const int journal_desc_track_h[3];
+#endif
 const journal_list_origins journal_list_pos[3] = {            // 0x57ff24
     { { { 27, 95 }, { 353, 95 } } },
     { { { 34, 117 }, { 441, 117 } } },
@@ -115,6 +129,9 @@ int journal_desc_first_line;                                  // 0x5c1ac8
 // 0x41a940 init_realtimetimer_5c18bc_thunk (jmp, entry 56). Confidence: exact.
 // 0x41a950 init_realtimetimer_5c18bc (journal_repeat_timer). Confidence: exact.
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_load_bitmaps cpp_journal_load_bitmaps
+#endif
 // 0x41a960  Confidence: exact. Like the play menu (progress_update per entry) but the position and size
 // are only set for named entries and bm_get_dimensions has no handle test. The scrollbar tile is scaled
 // without the + 0.5 rounding.
@@ -156,7 +173,13 @@ void journal_load_bitmaps()
     journal_scrollbar_bm_w = (int)(journal_scrollbar_bm_w * scale);
     journal_scrollbar_bm_h = (int)(journal_scrollbar_bm_h * scale);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_load_bitmaps
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_init cpp_journal_init
+#endif
 // 0x41ab10  Confidence: exact (VC6 byte match, match22; the two lists cleared in a loop; was likely) (the two pairs of zero stores use two registers, read as two chained
 // assignments).
 void journal_init()
@@ -192,7 +215,13 @@ void journal_init()
     for (i = 0; i < 2; i++)
         journal_update_list_scrollbar(i);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_init
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_update_list_scrollbar cpp_journal_update_list_scrollbar
+#endif
 // 0x41abf0  Confidence: exact (VC6 byte match, match22; count <= 0 branch first; was likely) (count and page are locals because fild needs them in memory: count goes
 // to the dead argument slot; the count > 0 guard of the else branch can never fail here).
 void journal_update_list_scrollbar(int list)
@@ -229,7 +258,13 @@ void journal_update_list_scrollbar(int list)
                                                      + 0.5f);
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_update_list_scrollbar
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_select_quest cpp_journal_select_quest
+#endif
 // 0x41ad40  Confidence: exact. The line count is the split lines plus the name and the blank line.
 void journal_select_quest(quest_info *quest)
 {
@@ -249,7 +284,13 @@ void journal_select_quest(quest_info *quest)
     }
     journal_update_desc_scrollbar();
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_select_quest
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_update_desc_scrollbar cpp_journal_update_desc_scrollbar
+#endif
 // 0x41ade0  Confidence: exact (VC6 byte match, match22; count <= 0 branch first; was likely) (same shape as journal_update_list_scrollbar).
 void journal_update_desc_scrollbar()
 {
@@ -282,7 +323,13 @@ void journal_update_desc_scrollbar()
                                          * journal_desc_track_h[resolution_index] + 0.5f);
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_update_desc_scrollbar
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_leave cpp_journal_leave
+#endif
 // 0x41aef0  Confidence: exact. Bits 2 and 4 are cleared by the screen-switch handlers so that the next
 // screen keeps the status model and the shopkeeper.
 void journal_leave()
@@ -294,7 +341,13 @@ void journal_leave()
     if (journal_leave_flags & 4)
         shop_set_shopkeeper_from_char(0);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_leave
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_mouse_in_panel cpp_journal_mouse_in_panel
+#endif
 // folded (0x4063a0, ui_return_true): the screen has no panel of its own, so its mouse_in_panel returns true;
 // the linker folded the identical copies into one (identical-code folding). interface_mouse_over_panel
 // calls each by name (D7903); name ours.
@@ -302,7 +355,13 @@ bool journal_mouse_in_panel(int x, int y)
 {
     return true;
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_mouse_in_panel
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_frame cpp_journal_frame
+#endif
 // 0x41af30  Confidence: exact.
 int journal_frame(int key)
 {
@@ -323,7 +382,13 @@ int journal_frame(int key)
     }
     return key;
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_frame
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_handle_click cpp_journal_handle_click
+#endif
 // 0x41af80  Confidence: likely (the order of the key cases is read from the body layout: B and I jump
 // into R's call, so R is written last; the 'I' case's zero byte lives in the dead key slot).
 int journal_handle_click(int key)
@@ -465,7 +530,13 @@ int journal_handle_click(int key)
     }
     return key;
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_handle_click
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_get_quest cpp_journal_get_quest
+#endif
 // 0x41b470  Confidence: exact (VC6 byte match) (the side test (list == 1) is hoisted out of the loop by the compiler).
 // The n-th quest of a list whose quest bit is set.
 quest_info *journal_get_quest(int list, int n)
@@ -485,7 +556,13 @@ quest_info *journal_get_quest(int list, int n)
     }
     return 0;
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_get_quest
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_list_page_up cpp_journal_list_page_up
+#endif
 // 0x41b4d0  Confidence: exact (VC6 byte match) (two stores of the element: the subtraction, then the clamp).
 void journal_list_page_up(int list)
 {
@@ -497,7 +574,13 @@ void journal_list_page_up(int list)
         journal_update_list_scrollbar(list);
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_list_page_up
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_list_page_down cpp_journal_list_page_down
+#endif
 // 0x41b520  Confidence: exact (VC6 byte match) (as journal_list_page_up).
 void journal_list_page_down(int list)
 {
@@ -510,7 +593,13 @@ void journal_list_page_down(int list)
         journal_update_list_scrollbar(list);
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_list_page_down
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_desc_page_up cpp_journal_desc_page_up
+#endif
 // 0x41b570  Confidence: exact (single store; tail call; the clamp at 0 in D10600's form, D11700).
 void journal_desc_page_up()
 {
@@ -520,7 +609,13 @@ void journal_desc_page_up()
         journal_update_desc_scrollbar();
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_desc_page_up
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_desc_page_down cpp_journal_desc_page_down
+#endif
 // 0x41b5a0  Confidence: exact.
 void journal_desc_page_down()
 {
@@ -535,7 +630,13 @@ void journal_desc_page_down()
         journal_update_desc_scrollbar();
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_desc_page_down
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_button_action cpp_journal_button_action
+#endif
 // 0x41b5d0  Confidence: exact (byte table 0x41b6d4 over button-2, 0..16, into the jump table 0x41b6ac;
 // the four list cases share the sound call).
 void journal_button_action(int button)
@@ -579,7 +680,13 @@ void journal_button_action(int button)
         break;
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_button_action
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_goto_shop_or_status cpp_journal_goto_shop_or_status
+#endif
 // 0x41b6f0  Confidence: exact. Buy/sell (7) while a shopkeeper is set, else status (2).
 void journal_goto_shop_or_status()
 {
@@ -589,7 +696,13 @@ void journal_goto_shop_or_status()
     else
         interface_set_screen(2, 0);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_goto_shop_or_status
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_goto_inventory cpp_journal_goto_inventory
+#endif
 // 0x41b720  Confidence: exact. Inventory (1) with a zero byte argument (page 0).
 void journal_goto_inventory()
 {
@@ -599,7 +712,13 @@ void journal_goto_inventory()
     page[0] = 0;
     interface_set_screen(1, page);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_goto_inventory
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_list_scroll_up cpp_journal_list_scroll_up
+#endif
 // 0x41b750  Confidence: exact.
 void journal_list_scroll_up(int list)
 {
@@ -610,7 +729,13 @@ void journal_list_scroll_up(int list)
         journal_update_list_scrollbar(list);
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_list_scroll_up
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_list_scroll_down cpp_journal_list_scroll_down
+#endif
 // 0x41b780  Confidence: exact.
 void journal_list_scroll_down(int list)
 {
@@ -621,7 +746,13 @@ void journal_list_scroll_down(int list)
         journal_update_list_scrollbar(list);
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_list_scroll_down
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_desc_scroll_up cpp_journal_desc_scroll_up
+#endif
 // 0x41b7c0  Confidence: exact.
 void journal_desc_scroll_up()
 {
@@ -630,7 +761,13 @@ void journal_desc_scroll_up()
         journal_update_desc_scrollbar();
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_desc_scroll_up
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_desc_scroll_down cpp_journal_desc_scroll_down
+#endif
 // 0x41b7e0  Confidence: exact.
 void journal_desc_scroll_down()
 {
@@ -639,7 +776,13 @@ void journal_desc_scroll_down()
         journal_update_desc_scrollbar();
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_desc_scroll_down
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_update_buttons cpp_journal_update_buttons
+#endif
 // 0x41b810  Confidence: exact. The Press entry after the pressed HiLite acts: on release when the repeat
 // timer is not running (flag-1 buttons), every 100 ms while held once the 500 ms delay set by
 // journal_handle_click has passed (flag-2 buttons).
@@ -666,7 +809,13 @@ void journal_update_buttons()
     }
     journal_mouse_mode = 0;
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_update_buttons
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_drag_scrollbar cpp_journal_drag_scrollbar
+#endif
 // 0x41b8e0  Confidence: exact (VC6 byte match, match22; the max before the last-line difference; was likely) (the list branch stores the element three times, the description branch
 // once: written as three assignments and one nested clamp).
 void journal_drag_scrollbar()
@@ -696,7 +845,13 @@ void journal_drag_scrollbar()
     if (!mouse_is_down(0))
         journal_mouse_mode = 0;
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_drag_scrollbar
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_draw cpp_journal_draw
+#endif
 // 0x41b9f0  Confidence: exact.
 void journal_draw()
 {
@@ -715,7 +870,13 @@ void journal_draw()
         journal_draw_list_scrollbar(i);
     journal_draw_desc_scrollbar();
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_draw
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_draw_quest_list cpp_journal_draw_quest_list
+#endif
 // 0x41ba60  Confidence: exact (VC6 byte match, match22; the origins copied element by element; was likely) (the struct copy of the two row origins; the early exit once both lists
 // are past their page). Rows before the scroll position are counted but not drawn.
 void journal_draw_quest_list()
@@ -761,7 +922,13 @@ void journal_draw_quest_list()
             break;
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_draw_quest_list
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_draw_description cpp_journal_draw_description
+#endif
 // 0x41bbf0  Confidence: exact (VC6 byte match) (the min() of the visible line count; lines are copied with strncpy and
 // terminated by hand).
 void journal_draw_description()
@@ -801,7 +968,13 @@ void journal_draw_description()
         y += font_h;
     }
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_draw_description
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_draw_list_scrollbar cpp_journal_draw_list_scrollbar
+#endif
 // 0x41bd40  Confidence: exact (VC6 byte match) (thumb y - tile h + thumb h for the last tile, in the binary's order).
 // The thumb is drawn as whole tiles plus one tile aligned to its bottom edge.
 void journal_draw_list_scrollbar(int list)
@@ -820,7 +993,13 @@ void journal_draw_list_scrollbar(int list)
                      journal_thumb_pos[list][1] - journal_scrollbar_bm_h + journal_list_scrollbar_size[list][1],
                      gr_bitmap_wrap_mode);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_draw_list_scrollbar
+#endif
 
+#ifdef RUST_SIDE_SCREENS
+#define journal_draw_desc_scrollbar cpp_journal_draw_desc_scrollbar
+#endif
 // 0x41be00  Confidence: exact (VC6 byte match) (as journal_draw_list_scrollbar). No visibility test: the description
 // thumb is always drawn, with the values of the last scrolling quest (journal_update_desc_scrollbar
 // leaves them alone when the text fits; all 0 before the first one).
@@ -837,3 +1016,6 @@ void journal_draw_desc_scrollbar()
                      journal_desc_scrollbar_y - journal_scrollbar_bm_h + journal_desc_scrollbar_h,
                      gr_bitmap_wrap_mode);
 }
+#ifdef RUST_SIDE_SCREENS
+#undef journal_draw_desc_scrollbar
+#endif
