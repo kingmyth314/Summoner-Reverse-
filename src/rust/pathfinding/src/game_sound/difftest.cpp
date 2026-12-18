@@ -139,6 +139,10 @@ static const char *const names[GS_F_COUNT] = {
 };
 // The glue reads its planted-fault key at the first frame: off here.
 int exp_ini_int(const char *, const char *, int def) { return def; }
+#if __has_include("modern/ds_shims.h")
+// helper_sound's recorder: no other module records here.
+extern "C" int ds_shim_mode(void) { return 0; }
+#endif
 static int quiet_log;
 void exp_log(const char *fmt, ...)
 {

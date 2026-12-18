@@ -41,6 +41,10 @@
 #include "experimental/experimental.h"
 #include "engine/rust/game_sound_rust.h"
 #include "engine/rust/rust_glue.h"
+#if __has_include("modern/ds_shims.h")
+#include "modern/ds_shims.h"            // ds_shim_mode (helper_sound's recorder, round 9)
+#define GS_HAVE_DS_SHIMS 1
+#endif
 
 int species_is_hero(int species);       // game/characterinfo.cpp
 
@@ -66,9 +70,11 @@ static unsigned long long off_thread_calls;   // check build: calls on another t
 static unsigned long long replay_misses;      // check build: out-calls of the Rust that did not match the C++'s record
 static DWORD gs_main_thread;                  // the game's thread (the first caller; the frame hook confirms it)
 
+static unsigned long long in_other_record;     // check build: calls inside another sound module's record or replay
 static void report_extra(char *buf, size_t n)
 {
-    _snprintf(buf, n, "; off-thread calls %llu; replay mismatches %llu", off_thread_calls, replay_misses);
+    _snprintf(buf, n, "; off-thread calls %llu; replay mismatches %llu; inside another module's record %llu", off_thread_calls,
+              replay_misses, in_other_record);
     buf[n - 1] = 0;
 }
 static void report_at_exit()
@@ -542,6 +548,8 @@ static void gs_snap_groups(rg_snapshot *s, int grp)
 }
 
 // True (the caller runs the C++ alone) on another thread, or nested inside a comparison of this module.
+// Inside another sound module's record or replay on this thread (ds_shim_mode, the sound lanes' rule): the C++ alone,
+// counted as nested, so no check starts inside someone else's.
 static bool gs_alone(int f)
 {
     DWORD me = GetCurrentThreadId();
@@ -552,6 +560,13 @@ static bool gs_alone(int f)
         off_thread_calls++;
         return true;
     }
+#ifdef GS_HAVE_DS_SHIMS
+    if (!M.depth && ds_shim_mode() != 0) {
+        M.cpp[f]++;
+        in_other_record++;
+        return true;
+    }
+#endif
     return rg_nested(&M, f);
 }
 
