@@ -51,7 +51,7 @@ const MUTANTS = [
   ["gr", "gr_get_fade_level", "return 0.0f;", "return 0.5f;"],
   ["gr", "gr_draw_fade", "gr_fade_time <= gr_fade_duration", "gr_fade_time < gr_fade_duration"],
   ["gr", "gr_close", "gr_close_fonts();", ";"],
-  ["gr", "cpp_set", "this->a = (ubyte)a;", "this->a = (ubyte)r;", "Color::set"],
+  ["gr", "Color::set", "this->a = (ubyte)a;", "this->a = (ubyte)r;"],
   ["gr", "gr::set_clip", "gr_screen.clip_right = -gr_screen.offset_x;", "gr_screen.clip_right = 0;"],
   ["gr", "gr_get_aspect", "return gr_screen.aspect;", "return gr_screen.aspect + 0.5f;"],
   ["gr", "gr_get_clip", "*w = gr_screen.clip_width;", "*w = gr_screen.clip_right;"],

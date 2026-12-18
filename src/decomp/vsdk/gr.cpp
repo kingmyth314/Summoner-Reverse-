@@ -728,18 +728,22 @@ gr::Mode::Mode(gr_mode v)
     value = v;
 }
 
-// 0x506820  Confidence: exact.
-#ifndef RUST_GR2D
-void Color::set(int r, int g, int b, int a)
-#else
-void Color_gr2d_cpp::cpp_set(int r, int g, int b, int a)
+#ifdef RUST_GR2D
+#define Color Color_gr2d_cpp
+#define set cpp_set
 #endif
+// 0x506820  Confidence: exact.
+void Color::set(int r, int g, int b, int a)
 {
     this->r = (ubyte)r;
     this->g = (ubyte)g;
     this->b = (ubyte)b;
     this->a = (ubyte)a;
 }
+#ifdef RUST_GR2D
+#undef Color
+#undef set
+#endif
 
 // ---- clipping --------------------------------------------------------------------------------------------
 
