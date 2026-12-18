@@ -23,7 +23,7 @@ extern declarations in both units (all under `RUST_AUTOMAP`), `tools/rust-automa
 | Strict sweep of both units: 66 match, 1 differ, 0 lost | 23:19 |
 | First `--mutate all` (stale exes: the tool trap below), found and fixed | 23:05-23:28 |
 | Plain x64 / `--rust` / VC6 fixed / `--rust-check` linked, each `unresolved 0; multiply defined 0` | 23:28 / 23:38 / 23:35 / 23:46 |
-| Second `--mutate all`: 62 of 64; two cases strengthened, both caught; third run: 64 of 64 | 23:41 / 23:44 / 23:47-00:10 |
+| Second `--mutate all`: 62 of 64; two cases strengthened, both caught; third run: 64 of 64 | 23:41 / 23:44 / 23:46-23:53 |
 | Acceptance runs by the game agent (writer-automap-level-v3, writer-automap-worldmap, 4 planted faults) | 23:51-23:52 |
 | `cargo test --release`: needed the game side behind `cfg(not(test))` (below); 210 passed | 23:53 |
 
@@ -217,7 +217,7 @@ empty initialisers, stay C++ (static initialisers).
 
 ### Traps
 
-- **A tool trap (mine, found and fixed 23:35):** the tool was made from the status difftest's by replacing "status"
+- **A tool trap (mine, found and fixed 23:28-23:35):** the tool was made from the status difftest's by replacing "status"
   with "automap", which also turned every `spawnSync(...).status` into `.automap` (undefined): no compile or link
   failure stopped the tool. A failed first compile printed "built" with no exe, and the first `--mutate all` run
   (23:05-23:27) ran stale mutant exes: 21 mutants reported "NOT CAUGHT" with totals that belonged to other mutants
@@ -252,7 +252,7 @@ localized string 639, the three resolutions and both suffixes, the cursor on a b
 label's box / on the hovered marker / anywhere, every key the screen takes and others. The stand-ins answer from a
 hash (bitmaps -1 or a handle, sizes 0..2048, split lines up to 2 bytes past the text, vertices projected or behind,
 cull results, the savegame bits and the label count around 0x80, the label table file never opening).
-**64 of 64 mutants caught** (`--mutate all`, 64,000 cases each, 23:47-00:10; before that the two weakest,
+**64 of 64 mutants caught** (`--mutate all`, 64,000 cases each, 23:46-23:53; before that the two weakest,
 `automap_mouse_to_map_cell` (`>= 0` to `> 0`) and `automap_labels_hover` (the in-box mode), were caught only after
 their cases were strengthened: 900 and 713 differences in 10,000 calls).
 
