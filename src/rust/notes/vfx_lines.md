@@ -6,6 +6,8 @@ Module `vfx_lines` (slot `RUST_VFX_LINES`): the data side of the effect files an
 - `src/decomp/vsdk/unnamed_vfx_material_0x564d70.cpp`: materials, texture layers, tags, the effect camera;
 - `src/decomp/vsdk/unnamed_gr_line_0x53e520.cpp`: 3D lines, `gr_poly`, camera-facing quads, line quads.
 
+Code lines (non-blank, not a `//` line): 1,111 C++ in the four units at e13592e0, 1,089 Rust.
+
 Rust: `src/rust/pathfinding/src/vfx_lines.rs`. Glue: `src/decomp/modern/rust_vfx_lines.cpp`. Header:
 `src/decomp/include/engine/rust/vfx_lines_rust.h`. Difftest: `tools/rust-vfx_lines-difftest.mjs`.
 
@@ -136,6 +138,9 @@ Results (Observed, 2026-12-18): MAIN_RESULT
 
 **What it found:** the shims called `sin` and `cos`; clang compiles `(float)sin(angle)` of a float to `sinf`, and 4 of
 8,000 quads differed in the last bit. The shims now hold the C++'s own expression.
+**The first mutant run caught 41 of 43** and showed two gaps in the test, not in the port: the sort key of a buffered
+polygon was in no compared value (the recorded bytes are now compared), and no polygon was clipped away wholly at a corner
+of the view (such vertices are now made). Then 43 of 43. The `frame_bitmap` mutant is the error D27610 fixed.
 **What it would not have found but reading did:** `gr_poly` must read the colour and texture *after* `gr_poly_begin`,
 which can flush and leave others behind (the full-buffer cases were added for it).
 
