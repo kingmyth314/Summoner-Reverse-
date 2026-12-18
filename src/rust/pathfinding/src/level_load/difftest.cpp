@@ -563,6 +563,8 @@ static const char *const vis_names[] = { "$vis01", "$VIS-b", "set", "$vi" };
 #define PICK(a) a[rn(sizeof a / sizeof a[0])]
 
 static const char *level_name;
+static int header_end, objects_end;      // offsets in the made-up file
+static int now_round, now_damaged;
 // to_cut: the file is cut short afterwards. The C++ itself crashes when a door read past the end (named path 0) is in a
 // level without named paths, so such a level has one.
 static void make_level(bool no_free_objects, bool to_cut)
@@ -611,6 +613,7 @@ static void make_level(bool no_free_objects, bool to_cut)
                    verts + rn(3), ints + rn(3), bytes ? bytes + rn(3) : rn(2), tn + rn(4), nc };
     d.put(head, sizeof head);
     d.v3();
+    header_end = d.n;
     d.i(tn);
     d.put(tex, tn);
     for (int i = 0; i < nlm; i++) {
@@ -688,6 +691,7 @@ static void make_level(bool no_free_objects, bool to_cut)
         d.i(rn(8) - 1);
         d.i(rnd() & ~(chance(60) ? 1 : 0));
     }
+    objects_end = d.n;
     for (int i = 0; i < nvs; i++) {
         d.i(vsn[i]);
         d.i(rnd());
@@ -892,11 +896,12 @@ static void level_round()
     S3d_load_lightmaps = chance(75);
     mem_bytes_allocated = rn(1000);
     bool damaged = chance(8);
+    now_damaged = damaged;
     make_level(chance(6), damaged);
     if (damaged) {
-        int keep = 4 + rn(disk.n - 4);
-        // Cut after the header the counts stand, so only the reads fail; cut inside it the load stops.
-        disk.n = keep;
+        // Cut inside the header the load stops; cut after the objects only the reads fail. Not between: an object whose
+        // face references were not all read keeps stale texture numbers, and the C++ itself crashes on them.
+        disk.n = chance(35) ? 4 + rn(header_end - 4) : objects_end + rn(disk.n - objects_end + 1);
         cut++;
     }
     const char *name = chance(3) ? "missing.s3d" : level_name;
@@ -932,6 +937,7 @@ static void level_round()
 // The same load by each side with its world calls made: the calls, the result and the plain data must be the same.
 static void live_round()
 {
+    now_damaged = 0;
     make_level(false, false);
     if (level_vis_base_built)
         level_free_s3d(&level_s3d);
@@ -1095,14 +1101,23 @@ static void frame_live()
         fail("live frame function %d", what);
 }
 
+static LONG WINAPI crashed(EXCEPTION_POINTERS *e)
+{
+    printf("CRASH %08lx in round %d, level damaged: %d\n", e->ExceptionRecord->ExceptionCode, now_round, now_damaged);
+    fflush(stdout);
+    _exit(4);
+}
+
 int main(int argc, char **argv)
 {
+    SetUnhandledExceptionFilter(crashed);
     int rounds = argc > 1 ? atoi(argv[1]) : 2000;
     rs_state = (argc > 2 ? strtoull(argv[2], 0, 10) : 1) * 0x9e3779b97f4a7c15ull | 1;
     world = rs_state * 3;
     mp_store = (mp_player *)calloc(1, sizeof *mp_store);
     level_mempool.size = 1 << 20;      // the check copies the whole pool; the made-up levels are small
     for (int r = 0; r < rounds; r++) {
+        now_round = r;
         level_round();
         if (r % 4 == 0)
             live_round();

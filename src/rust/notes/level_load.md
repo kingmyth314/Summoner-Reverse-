@@ -136,7 +136,8 @@ that change the flags or call back into the module.
 What it cannot show (Inferred): that the stand-ins behave as the game's File, bitmaps and screens do. The acceptance runs show that.
 
 Damage the C++ reference itself does not survive, found while writing it (Observed in the test; only a damaged level file gets there):
-a door whose named path is read past the end in a level without named paths, and a release after a header cut short (lightmaps counted, no list).
+a door whose named path is read past the end in a level without named paths, a release after a header cut short (lightmaps counted, no list),
+and an object whose face references were not all read (stale texture numbers). The test cuts its files only where the C++ goes on.
 
 ## Traps
 
