@@ -309,3 +309,6 @@ four more porting rounds (Inferred).
 comes out in one step when the port is done (backup: the tag `cpp-reference-2026-12-17`). This replaces phase 3's
 per-module retirement above. Round 8, the in-game interface screens (530 functions), is drafted in
 `src/rust/notes/round8-plan.md`: five porting rounds (8 to 12), then the switch (Inferred).
+
+*Update (2026-12-17, evening):* round 8 is done (500 functions, the in-game screens). Round 9, the menu screens
+and sound (417 functions; three multiplayer screens left out), is drafted in `src/rust/notes/round9-plan.md`.

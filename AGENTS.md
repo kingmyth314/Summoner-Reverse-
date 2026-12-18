@@ -26,7 +26,7 @@ only third-party source is AMD's FidelityFX Super Resolution 1 shader headers (M
 | `src/decomp/vc6-matches.txt` | the functions that match byte for byte; the sweep checks against it |
 | `src/link/` | link support for the standalone exes (stubs, no original code) |
 | `src/summonerfix/`, `src/summonerfix-config/` | SummonerFix and its config app (C, llvm-mingw) |
-| `testsaves/` | purpose-made test saves (README): fights from the boss list, and `playthrough/`, the main story in order |
+| `testsaves/` | purpose-made test saves (README): fights from the boss list, `playthrough/`, the main story in order, and `spots/`, a party placed beside something a test must reach |
 | `symbols/sum.symbols` | every Sum.exe name: the source of truth for names (`node tools/symbols.mjs`) |
 | `docs/sum-exe/` | one page per game system; `game-bugs.md` = the 357 bugs with ids (C/G/K + number) |
 | `docs/future/modern-port.md` | the clang / 64-bit port (rungs L1-L4), with a summary at the top |

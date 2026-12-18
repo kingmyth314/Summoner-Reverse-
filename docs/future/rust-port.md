@@ -84,7 +84,7 @@ launched).
 in eight modules: the in-game interface screens (the window and pickup, the interface core, the HUD, conversations,
 inventory and the item popup, shops, status, skills and spells). All 218 scenarios that run alone are identical to the
 settled build on `--rust`, `--rust-check` and the first rehearsal of the final removal. Check mode logged one
-difference in about 5,379 million compared calls, inferred to be the harness's own `quit`. The dialogue porter found
+difference in about 5,379 million compared calls, a race that did not repeat in three reruns (a cross-thread call into the check, Inferred). The dialogue porter found
 a defect of the 64-bit build (D27237: three conversation flags always read 0). 3,445 functions in 70 modules are in
 Rust, plus the harness ([Parallel round 8](#parallel-round-8-2026-12-17)).
 
@@ -1668,7 +1668,12 @@ With rounds 1-7, 3,445 functions in 70 modules are in Rust, plus the harness.
     calls of that run, at the end of the run. Inferred: the harness's `quit` runs on the agent thread and sets the
     game state (`gameseq_set_state(3)` in `modern/agent.cpp`) while the main thread is inside a compared call, so the
     snapshot after the Rust side saw the write and the restore before the C++ side undid it. Not a difference of the
-    port; not rerun.
+    port; not rerun. *Correction, 2026-12-17, later:* 0x9e is no game state, so that reading does not fit the value
+    (the advisor's review). Rerun three times on the check exe: 0 differences each time (Observed), so it is a race,
+    not a repeatable difference. The likelier cause (Inferred, not proven): `gameseq_set_state` is itself a compared
+    call, and game_misc's checks share one static snapshot buffer (`snap` in `modern/rust_game_misc.cpp`), so the
+    agent thread's `quit` wrote into the buffer of the main thread's `lobj_raycast` check. The check glue is not
+    safe across threads; that matters for sound, whose stream timer runs on its own thread (round 9).
 - **Check mode** compared about 5,379 million calls over all eight rounds' modules, with that one difference. Round 8's
   share is about 216 million: ui_core 193 million, hud 19.0 million, dialogue 2.4 million, ui_window 1.2 million,
   inventory 0.3 million, shops 0.2 million, status 0.1 million, skill_spell 0.1 million (the screens are drawn more
@@ -1680,7 +1685,7 @@ With rounds 1-7, 3,445 functions in 70 modules are in Rust, plus the harness.
   caught by the draw hash and `GrTrace`.
 - **Dual calls against the original** (the game agent): `StringPool::Add` 300 of 300 the same, `Crc32::update` 300 of
   300, `status_handle_click` and `inventory_handle_click` 120 of 120, the shops' requests the same; `dialogue_frame` one
-  difference, inferred to be the harness's `quit` again. `inventory_drag_to_equip` was not run.
+  difference, inferred to be the harness's `quit` again (after the titus correction above this reading is Unknown). `inventory_drag_to_equip` was not run.
 - **Reach:** of the 211 functions no scenario reached before the round, 8 are reached now; the 45 queued scenarios
   reach 138 more on paper; 65 are reached by nothing. Ran in Rust in at least one scenario (class (a),
   src/rust/notes/coverage.md, "Round 8"): 456 of the 500 ported.
@@ -1688,7 +1693,7 @@ With rounds 1-7, 3,445 functions in 70 modules are in Rust, plus the harness.
   opened by clicking a merchant but only after the harness puts the party beside one: no test save starts near a
   merchant. A test save beside a merchant is owed. *Done later the same day:* `testsaves/spots/shop-lenele-arms-merchant.sav` and
   `tools/repro/shop-walkup.txt` open the shop with the player's clicks only; two settled runs and the `--rust` run are
-  identical in the state, screen and draw traces.
+  identical in the state, screen and draw traces, and the `--rust-check` run logs 0 differences.
 
 ### The modules
 

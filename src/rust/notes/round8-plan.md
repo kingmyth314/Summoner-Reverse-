@@ -164,7 +164,7 @@ this plan:
   mutant.
 - **The scenarios:** 219 on three builds in about 3 hours (the plan said 3). All 218 that can run alone are
   identical (one after a rerun of a lost settled run); `save_check-load` needs a save from another run. Check mode's
-  one logged difference is inferred to be the harness's `quit` (the round's page).
+  one logged difference did not repeat in three reruns: a race in the check (the round's page).
 - **One player-path scenario per screen:** met for every screen except the shop. It opens by clicking a merchant,
   but only after the harness places the party beside one, because no test save starts near a merchant.
 - **The screen trace format 3** (the trace helper, an eleventh agent started by the lead) carried every lane's state
