@@ -34,19 +34,24 @@ developer console binding or a harness command does the work. Only player paths 
 |---|---|---|---|---|
 | writer-saveload-playmenu | pt-03 | Save from the play menu: mode arrows, list arrows, wheel, thumb drag, row 1, description typed, Delete then Esc on the question, Save over repro.sav (Yes); Load from the play menu: Cancel, the X, F3 + Esc, a double click that loads (epoch 2) | player (savetest setup) | RAN 22:32; state trace repeatable (5,511 frames, 2 epochs), FileTrace: 1 file written, 3 thumbnail bytes differ between plain runs (not compared); NEW 35 of new_saveload incl. try_save, save_to_slot, confirm_overwrite(_cb), drag_scrollbar, scroll_up/down, page_up/down, load_selected |
 | writer-saveload-mainmenu | pt-03 | Esc, Quit, Yes; Continue Game: list arrows, wheel, thumb, rows, Delete then No; Cancel; L; the X; Continue, row 0, Load (epoch 2) | player (savetest setup) | RAN 22:31; state trace repeatable (2 epochs); screen and GrTrace draws differ from frame 429: the auto-selected row 0 was repro.sav, whose file time is the run's start (repro-run), so its drawn time differs; NEW 31 incl. saveload_delete_save |
-| writer-saveload-playmenu-v2, -mainmenu-v2 | pt-03 | v1's input frame for frame, with `setup-future`: every selected row a w file (the Save overwrites w10.sav; the loads load w09.sav / w10.sav) | player (setup-future) | queued 22:52 |
+| writer-saveload-mainmenu-v2 | pt-03 | v1's input frame for frame, with `setup-future`: every selected row a w file; the Load loads w10.sav (10-ikaemos) | player (setup-future) | RAN 23:18; state and screen traces identical in both epochs (the drawn times now fixed); GrTrace identical in epoch 1, differs in epoch 2 from frame 2 ("kind level": the loaded level's rendering) |
+| writer-saveload-playmenu-v2 | pt-03 | v1's input with `setup-future`: the Save overwrites w10.sav, the double click loads w09.sav (09-phoenix-rider) | player (setup-future) | NOT REPEATABLE 23:19: epoch 1 identical (state, screen, file traces), epoch 2 (the phoenix-rider save) differs from its frame 5 |
+| writer-saveload-playmenu-v3 | pt-03 | v2's input with `setup-future3` (w09 / w10 = pt-03 copies, so the load is pt-03's level, which repeated in v1) | player (setup-future3) | queued 23:26 |
 | writer-options-playmenu | 01 | Esc, Options: the four knobs dragged and back, every box clicked and put back, Cancel; Options, invert / dialogue camera and back, Accept; Options, Esc | player | RAN 22:31, repeatable (4,200), cfg unchanged; NEW 35 of 36 (all but options_load_bitmaps) |
 | writer-options-mainmenu | 01 | Esc, Quit, Yes; Options: two knobs, invert, model detail, Accept; F2, dialogue camera, Cancel; Options, camera speed, Cancel | player | RAN 22:30, repeatable (1,890), cfg unchanged; NEW 34 |
 | writer-automap-level | pt-08 | M, right drags (scroll), layer arrows, recenter, Ctrl+click label typed (Backspace), marker, Delete, a second label closed by Esc; the map's keys C I R S; the HUD's Map button, the close, Esc | player (`#ini KeyBindings S=S`) | RAN 22:29, repeatable; 26/34 new_automap; two LATE lines (a generator slip: commands after a click in one step), fixed in v2 |
-| writer-automap-level-v3 | pt-08 | v1's input with no LATE line (the right drags and the map's keys C I R S are only in v1 / v3) | player | queued 22:54 |
+| writer-automap-level-v3 | pt-08 | v1's input with no LATE line (the right drags and the map's keys C I R S are only in v1 / v3) | player | RAN 23:01, repeatable, no LATE line |
+| writer-automap-label-click | pt-08 | a left click while typing a label (released on its box, and away from it), Delete | player | RAN 23:00, repeatable; automap_label_box_hover (15) |
 | writer-automap-level-v2 | pt-08 | the label's box (mode 5 -> typing again), marker, Delete, a press on no marker | player | RAN 22:34, repeatable; NEW incl. automap_label_box_hover |
 | writer-automap-layers-palace, -catacombs | pt-05 / pt-07 | the layer arrows, recenter | player | RAN 22:33, repeatable; the palace has layers: automap_layer_down (2), automap_layer_up (3); the catacombs' map one layer |
 | writer-automap-worldmap | pt-02 | the world map: L twice, the camera a full circle in four turns, L, back, L; M on the world map | player | RAN 22:29, repeatable; worldmap_center_label and the marker functions; the world map has an automap screen (16 new_automap functions) |
 | writer-journal-shop | spots/shop | the shop opened by the player (shop-walkup's first 1,125 frames), Q: rows, the wheel over both lists and the description, the description arrows, the top-left arrow (the shop), Q, B, Q, R, Esc, Q, I, Esc, Q, B, Q | player | RAN 22:30, repeatable; NEW journal_list_page_up / _down, journal_desc_page_up / _down, journal_goto_shop_or_status |
 | writer-assess-skill (v1) | 13 | Rosalind (F7), Skills roll-out, Examination tab, Assess, a party portrait as target | player | RAN 22:29, repeatable; no screen: a portrait click is no Assess target (Joseph's tooltip; the second selected Flece). Observed in captures as-a .. as-h |
 | writer-assess-skill-v2 | 13 | the same, Azha clicked at frame 480 where v1's capture shows him | player | RAN 22:33, repeatable; no screen: the click hit Azha (tinted), Rosalind walked toward him: 0.6 does not beat his level x 0.04 (Inferred from new_spell.cpp / living_entity.cpp) |
-| writer-assess-party | pt-35 | Rosalind (0.9) assesses Jekhar's and Joseph's portraits (levels 22 / 21: 0.88 / 0.84 lose to 0.9): valid if spell 0x46 is not offensive (Unknown); the arrows (one held 50 frames), wheel, track, close, Esc | player | queued 22:46 |
-| writer-assess-wolong | pt-21 | the Wolong dock: one click walks the party beside the villager in green, Assess on him (Rosalind 0.3: a target under level 7.5), the screen's arrows, wheel, track, close; again, Esc | player | queued 22:36 |
+| writer-assess-party | pt-35 | Assess on party portraits | player | RAN 22:59, repeatable; no screen: F6 did not select Rosalind (the save's HUD holds two members, Rosalind first: F5), and Assess is +Offensive in spells.tbl (Observed in extracted/tables/spells.tbl), so no party member is a valid target anyway |
+| writer-assess-wolong | pt-21 | Assess on the Wolong villager | player | RAN 23:00, repeatable; no screen: the current member was Flece (her roll-out showed Appraise; its release opened the inventory), and a villager is no enemy |
+| writer-recon-assess-f07 | 07 | recon: F7 (Rosalind), the Examination tab, Assess armed; captures every 150 frames | player (recon) | RAN 23:16, repeatable; Observed: Rosalind current, Assess 4, the cursor armed at frame 1,140 |
+| writer-assess-enemy | 07 | the recon's first 1,140 frames, then Assess on the Fire Salamanka (base level 8: 0.32 < Rosalind's 0.4) where the recon's frame-1,200 capture shows it; the screen's controls; a second try on the stone creature; Esc | player | queued 23:20 |
 | writer-tutorial-newgame | pt-01 | Esc, Quit, Yes, Start New Game; the intro cutscenes; the basic-controls hint: Space, a click on the box, Esc | player | queued 22:27 |
 | writer-credits-mainmenu | pt-03 | the credits from the main menu for 3,000 frames, Esc (the fade, geeks.bik, back), a second visit closed after 120 frames | player | queued 22:42 |
 | writer-r9-help-credits (round 8) | pt-03 | the credits from the main menu, Esc after 600 frames | player | RAN in round 8 (repeatable); round 9's units not measured there |
@@ -58,7 +63,7 @@ developer console binding or a harness command does the work. Only player paths 
 | writer-sound-masad-ds | 01 | walk-masad (level music, ambient, the boss intro, the fight, the music after) with SoundTrace and DsTrace, [Sound] DirectSound | player | RAN 22:33; SoundTrace identical in both plain runs and coverage (212,402 calls) |
 | writer-sound-masad-eax | 01 | the same with `#ini Sound Soundcard=EAX` | player (a setting) | RAN 22:35; SoundTrace identical (212,402); NEW ds_eax_init, ds_get_eax_property_set, ds3d_init. ds3d_init(true) needs the EAX property set and returns -1 without it, so DirectSound3D stays off (below) |
 | writer-sound-masad-nosound | 01 | the same with `Soundcard=No Sound` | player (a setting) | RAN 22:35; SoundTrace identical (10,383 calls) |
-| writer-sound-menu-music-loop | 01 | the main menu's looping Title music for 300 s of wall time (FixedFramePace=1): the stream's end | player | queued 22:34 (long: 18,000 paced frames) |
+| writer-sound-menu-music-loop | 01 | the main menu's looping Title music for 300 s of wall time (FixedFramePace=1): the stream's end | player | RAN 22:51, repeatable (state trace, SoundTrace 24,338 calls); NEW snd_stream_rewind (3), snd_stream_fill_silence (3) |
 | writer-sound-options-volume | 01 | writer-options-playmenu with SoundTrace / DsTrace: the effects and music knobs while music plays, Cancel, Accept | player | queued 22:55 |
 | writer-sound-dialogue-azha | 13 | writer-dialogue-azha with SoundTrace / DsTrace: a conversation's lines | player | queued 22:55 |
 | writer-sound-level-change | pt-03 | writer-saveload-mainmenu-v2 with SoundTrace / DsTrace: the level music, the Title music, the music of the loaded level | player (setup-future) | queued 22:55 |
@@ -79,6 +84,8 @@ checkout): for each writer build W it plays `save_check-saves.txt` with the file
 
 ## Never reached, and why no scenario reaches them (Inferred from the source, 2026-12-17)
 
+- **Assess on a party member or a villager:** Assess is +Offensive (spells.tbl), so world_mouse_hover_target accepts
+  only an enemy (writer-assess-party, -wolong).
 - **DirectSound3D and EAX:** `ds_init` calls `ds3d_init(true)` whenever 3D is asked for (the `-directsound3d` command
   line or Soundcard=EAX), and with `eax` true it needs the EAX reverb property set first; the 64-bit
   `EAXDirectSoundCreate` is plain DirectSound (src/link/x64_stubs.c), so there is none (Observed in
@@ -94,6 +101,10 @@ checkout): for each writer build W it plays `save_check-saves.txt` with the file
   PCM is Unknown (the packfiles were not read).
 - **Journal list scrolling** (`journal_list_scroll_*`, `journal_drag_scrollbar` for the lists): the arrows and thumbs
   act only with more than 10 quests in one list; no test save has more than 5 active quests (savinfo, all 66).
+- **The Assess screen with three or more extra resistances** (the automap / side_screens porters' request, for the
+  text past 9 lines): which enemies have them is Unknown; the Fire Salamanka's text length is in writer-assess-enemy's captures.
+- **A permanent (table) map label** to click: none is revealed on the dock, the palace or the catacombs maps (Observed
+  in the captures aml-a, aly-a).
 - **`cmd_save_map_labels`, `automap_labels_save`:** they rewrite automap_labels.tbl in the test folder: not sent.
 - **`state_credits_enter` / `_frame`, `state7_*`, `state_debug_help_enter`:** game states 9 and 7, entered only through
   the state table (no `gameseq_set_state(9)` or `(7)` in the source); a harness `calli 401020 9` would reach them.
