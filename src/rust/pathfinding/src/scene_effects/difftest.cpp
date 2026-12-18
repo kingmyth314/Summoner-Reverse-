@@ -745,9 +745,15 @@ static void level_cases()
             projector_record *r = recs[ri(0, k - 1)];
             r->to_lobj_space(l);
             geom_bsp_node *root = rb(97) ? (geom_bsp_node *)l->mesh->block._unk04 : NULL;
+            // some faces already marked, as by an earlier record (a mark is set, never toggled); put back below
+            ubyte *marks = &lobj_face_marks[lobj_face_mark_offsets[o]], kept[(MAX_FACES + 7) / 8];
+            memcpy(kept, marks, sizeof kept);
+            for (int i = 0; i < (l->mesh->num_faces + 7) / 8; i++)
+                marks[i] = (ubyte)(rb(50) ? rnd() : 0);
             DIRECT(F_PROJ_COLLECT, rs_scene_effects_projector_collect_lobj_faces(&l->mesh->block, root, o, r),
                    cpp_projector_collect_lobj_faces(&l->mesh->block, root, o, r));
             projector_collect_lobj_faces(&l->mesh->block, root, o, r);
+            memcpy(marks, kept, sizeof kept);
         }
         DIRECT(F_LOBJ_PROJECT, rs_scene_effects_lobj_project_records(o, recs, k), cpp_lobj_project_records(o, recs, k));
         for (int i = 0; i < k; i++)
