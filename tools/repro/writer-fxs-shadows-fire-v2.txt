@@ -1,0 +1,46 @@
+# testsaves/playthrough/pt-09-palace-jekhar-joined.sav (the Lenele palace, act 2; 28 spot lights, 245 lamp glows at the load)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. VERSION 2. Lanes: scene_effects (shadows of the party and a
+# golem under several lights, projected lights, ground decals), lights (attached lights of the walls of fire). v1
+# (pt-35, RAN 17:13) did not repeat: the AI of hostile characters differed from frame 736 in one of three runs. This
+# save is the palace before the Khosani took it, so no hostile AI should be near (Inferred). A camera turn at the end
+# moves the shadows' view. Harness: firewall, summon, nudge.
+# 2000 frames = 33 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2000
+atframe 120
+info
+party
+atframe 200
+postkey Numpad1
+atframe 290
+capturefull sf2-290
+atframe 300
+firewall 3 2
+atframe 360
+capturefull sf2-360
+atframe 420
+nudge 4 0
+atframe 480
+capturefull sf2-480
+atframe 600
+summon 38
+atframe 760
+firewall 2 3 summon
+atframe 800
+capturefull sf2-800
+atframe 1180
+capturefull sf2-1180
+atframe 1200
+party
+nudge -4 0
+atframe 1480
+capturefull sf2-1480
+atframe 1500
+postkey Left 60
+atframe 1600
+capturefull sf2-1600
+atframe 1900
+party
+atframe 2000
+info

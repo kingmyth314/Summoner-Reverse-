@@ -1,0 +1,29 @@
+# testsaves/20-luminar.sav (Iona, IonaExt02 in snow; the intro plays on loading)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: scene_effects (snow: snow_start, the cells, the flakes;
+# the party's shadows). No input until the intro is over (game_flags 0x20 to frame 1,983, Observed), then the
+# player's camera keys, so the snow grid moves with the eye. Player path.
+# 2700 frames = 45 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2700
+atframe 120
+capturefull ssn-120
+atframe 900
+capturefull ssn-900
+atframe 2090
+capturefull ssn-2090
+atframe 2100
+info
+party
+postkey Left 120
+atframe 2260
+capturefull ssn-2260
+atframe 2300
+postkey Up 60
+atframe 2420
+capturefull ssn-2420
+atframe 2460
+postkey Down 120
+atframe 2620
+capturefull ssn-2620
+atframe 2700
+info

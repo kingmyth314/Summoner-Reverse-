@@ -1,0 +1,33 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. VERSION 2 (before any run). Targets: screenshot_save,
+# screenshot_debug_hook (level_load's frame unit), gr_screenshot (gr2d), gr_read_backbuffer, the Targa writer;
+# cmd_targa. Print Screen (scan code 0xb7; key_on_keydown maps VK_SNAPSHOT) twice. The test window is 1,440 lines
+# high, so gameopts.cpp has turned Print_screen_as_targa on (bug C290: jpeg_write_file's row table holds 1,024 lines,
+# and a taller JPEG overwrites the stack). So NO JPEG here: the console command targa is only asked for its status
+# and its help, which reach cmd_targa and change nothing. jpeg_write_file (round 11) needs a window of at most 1,024
+# lines. Player path, except the console command. LEAVES two screenNNN.tga IN THE TEST FOLDER: list the folder before
+# and after and delete exactly the new files by name.
+# 600 frames = 10 s.
+#ini ConsoleKeys Numpad1=? targa
+#ini ConsoleKeys Numpad2=help targa
+#ini Debug FileTrace=1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=600
+atframe 120
+info
+atframe 290
+capturefull fps-290
+atframe 300
+postkey 0xb7
+atframe 340
+capturefull fps-340
+atframe 400
+postkey Numpad1
+atframe 430
+postkey Numpad2
+atframe 460
+postkey 0xb7
+atframe 500
+capturefull fps-500
+atframe 600
+info

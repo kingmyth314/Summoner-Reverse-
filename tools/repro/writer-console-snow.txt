@@ -1,0 +1,74 @@
+# testsaves/playthrough/pt-33-iona-yago-found.sav (Iona, IonaExt02 in snow)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Target: cmd_snow, cmd_snow_render, cmd_obstacle_height_offset,
+# the fog commands of gr.cpp and cmd_gr_show_stats. Developer console commands bound with [ConsoleKeys] (a player
+# could type them). Toggles are sent twice, so each ends as it began; a capture between.
+# 1050 frames = 18 s.
+#ini ConsoleKeys Numpad1=snow
+#ini ConsoleKeys Numpad2=snow_render
+#ini ConsoleKeys Numpad3=obstacle_height_offset 1
+#ini ConsoleKeys Numpad4=? obstacle_height_offset
+#ini ConsoleKeys Numpad5=level_fog 2
+#ini ConsoleKeys Numpad6=? level_fog
+#ini ConsoleKeys Numpad7=alpha_fog 0.5
+#ini ConsoleKeys Numpad8=? alpha_fog
+#ini ConsoleKeys Numpad9=gr_show_stats
+#ini ConsoleKeys Numpad0=antialiasing
+#ini ConsoleKeys NumpadStar=use_buffered_alpha_polys
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1050
+atframe 120
+postkey Numpad1
+atframe 160
+capturefull cs2-160
+atframe 180
+postkey Numpad1
+atframe 210
+postkey Numpad2
+atframe 250
+capturefull cs2-250
+atframe 270
+postkey Numpad2
+atframe 300
+postkey Numpad3
+atframe 340
+capturefull cs2-340
+atframe 360
+postkey Numpad4
+atframe 400
+capturefull cs2-400
+atframe 420
+postkey Numpad5
+atframe 460
+capturefull cs2-460
+atframe 480
+postkey Numpad6
+atframe 520
+capturefull cs2-520
+atframe 540
+postkey Numpad7
+atframe 580
+capturefull cs2-580
+atframe 600
+postkey Numpad8
+atframe 640
+capturefull cs2-640
+atframe 660
+postkey Numpad9
+atframe 700
+capturefull cs2-700
+atframe 720
+postkey Numpad9
+atframe 750
+postkey Numpad0
+atframe 790
+capturefull cs2-790
+atframe 810
+postkey Numpad0
+atframe 840
+postkey NumpadStar
+atframe 880
+capturefull cs2-880
+atframe 900
+postkey NumpadStar
+atframe 1050
+info

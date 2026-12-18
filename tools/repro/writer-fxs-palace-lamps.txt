@@ -1,0 +1,40 @@
+# testsaves/playthrough/pt-05-palace-ring-of-darkness.sav (the Lenele palace; 245 lamp glows and 28 spot lights at the load)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: scene_effects (lamp_glow_add, the glows fading as the
+# lamps leave the view), lights (28 spots), level_load (22 doors). A full circle of the camera in four turns, then
+# zoom in and out. Player path (camera keys).
+# 1500 frames = 25 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 60
+capturefull spl-60
+atframe 120
+info
+party
+atframe 290
+capturefull spl-290
+atframe 300
+postkey Left 90
+atframe 450
+capturefull spl-450
+atframe 500
+postkey Left 90
+atframe 650
+capturefull spl-650
+atframe 700
+postkey Left 90
+atframe 850
+capturefull spl-850
+atframe 900
+postkey Left 90
+atframe 1050
+capturefull spl-1050
+atframe 1100
+postkey Up 90
+atframe 1250
+capturefull spl-1250
+atframe 1300
+postkey Down 150
+atframe 1490
+capturefull spl-1490
+atframe 1500
+info

@@ -1,0 +1,63 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; all four heroes)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: vfx_lines (gr_line_3d, gr_line_3d_world), gr3d
+# (gr_clip_line), scene_effects (obstacles_debug_render). writer-avoidance-axis-age's input (it ran and repeated)
+# with captures, cut at 1,700. Developer console (render_3d_obstacles) and harness; no player path.
+# 1700 frames = 28 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini ConsoleKeys Numpad3=render_3d_obstacles
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1700
+atframe 300
+party
+postkey Numpad1
+callstr 46bb00 Blizzard~Scroll 8 -1
+identify Blizzard~Scroll
+atframe 320
+capturefull vol-320
+atframe 330
+postkey Numpad3
+poke 245ce08 1
+atframe 350
+capturefull vol-350
+atframe 360
+firewall 3 2
+atframe 420
+useitem Blizzard Scroll@@
+atframe 450
+nudge 1.5 0
+useitem Blizzard Scroll@@
+atframe 480
+nudge 1.5 0
+useitem Blizzard Scroll@@
+atframe 500
+capturefull vol-500
+atframe 540
+party
+firewall 3 -8
+atframe 600
+nudge 0 1.5
+useitem Blizzard Scroll@@
+atframe 640
+capturefull vol-640
+atframe 900
+party
+atframe 1200
+capturefull vol-1200
+atframe 1500
+party
+firewall 4 1
+atframe 1530
+useitem Blizzard Scroll@@
+atframe 1560
+nudge -1.5 0
+useitem Blizzard Scroll@@
+atframe 1590
+nudge -1.5 0
+useitem Blizzard Scroll@@
+atframe 1620
+nudge 0 -1.5
+useitem Blizzard Scroll@@
+atframe 1680
+capturefull vol-1680
+atframe 1700
+info

@@ -1,0 +1,32 @@
+# testsaves/09-phoenix-rider.sav (hills; the intro plays on loading)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: vfx_lines (trails and fire), lights. phoenix-dive's input
+# (it ran and repeated) with captures. Harness: npcgoto, summon.
+# 4300 frames = 72 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=4300
+atframe 300
+capturefull vph-300
+atframe 1000
+capturefull vph-1000
+atframe 2100
+party
+npcgoto Phoenix Rider
+atframe 2160
+summon 38
+atframe 2400
+capturefull vph-2400
+atframe 2700
+npcgoto Phoenix Rider
+atframe 3000
+capturefull vph-3000
+atframe 3300
+npcgoto Phoenix Rider
+atframe 3600
+capturefull vph-3600
+atframe 3900
+party
+npcgoto Phoenix Rider
+atframe 4200
+capturefull vph-4200
+atframe 4300
+info

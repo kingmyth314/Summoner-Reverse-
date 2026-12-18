@@ -1,0 +1,33 @@
+# testsaves/08-giant-salamanka.sav (the Khosani laboratory; 55 spot lights; all four heroes)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: lights (spot lights at the load, the most
+# lights_shade_point calls of any load but Pyrul's), gr3d (157,492 polygon clips at the load). khosani-lab's three
+# clicks (they ran) start the Salamanka's intro; then the fight with a summoned golem. Player clicks; the summon is
+# harness.
+# 4300 frames = 72 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=4300
+atframe 60
+capturefull llf-60
+atframe 600
+click 470 480
+atframe 700
+capturefull llf-700
+atframe 800
+click 470 480
+atframe 1000
+click 250 430
+atframe 1200
+flag salstart
+atframe 1500
+capturefull llf-1500
+atframe 3000
+capturefull llf-3000
+atframe 3300
+party
+summon 38
+atframe 3500
+capturefull llf-3500
+atframe 4200
+capturefull llf-4200
+atframe 4300
+info

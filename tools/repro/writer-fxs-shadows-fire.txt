@@ -1,0 +1,38 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; all four heroes)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: scene_effects (shadows of five characters under several
+# lights, projected lights, ground decals), lights (attached lights of the walls of fire). fx-firewall-areas' input
+# (it ran and repeated) with captures. Harness: firewall, summon, nudge.
+# 2100 frames = 35 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2100
+atframe 290
+capturefull sfi-290
+atframe 300
+party
+postkey Numpad1
+firewall 3 2
+atframe 360
+capturefull sfi-360
+atframe 420
+party
+nudge 4 0
+atframe 480
+capturefull sfi-480
+atframe 600
+summon 38
+atframe 760
+firewall 2 3 summon
+atframe 800
+capturefull sfi-800
+atframe 1200
+party
+nudge -4 0
+atframe 1260
+capturefull sfi-1260
+atframe 1800
+party
+atframe 1860
+capturefull sfi-1860
+atframe 2100
+info
