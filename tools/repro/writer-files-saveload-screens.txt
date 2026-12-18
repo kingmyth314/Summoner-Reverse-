@@ -1,25 +1,25 @@
 # testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
-# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. VERSION 3 of round 7's scenario (same name, same purpose: a
-# save written by the Save screen, then loaded by the Load screen, twice), rewritten so that it does not depend on
-# what is in savetest\. NEEDS tools/savetest-setup.mjs SETUP-FUTURE before the run and RESTORE after it: w01..w10.sav
-# are dated 2030, repro.sav 2027-01-01 (repro-run), so repro.sav is the LAST row of both lists, before and after it
-# is overwritten (until 2030). Player path: the player's keys and clicks only (info / party / capture read). (1) F3;
-# the list scrolled to its end (five clicks on the down arrow, more than the three it needs); the last row
-# (repro.sav); the description edited (Backspace three times, W R T, Enter); Save, Yes (savegame::write to repro.sav,
-# with the thumbnail: gr_read_backbuffer). (2) Esc, Load, the list's end, a double click on the last row: the save
-# just written (epoch 2). (3) Esc, Quit, Yes, L on the main menu, the end, the same double click (epoch 3). NOT
-# COMPARABLE: the draws of the few frames between a click on repro.sav after the save and its load, because the
-# screen draws the selected row's file time, which is then the wall clock; the 3 thumbnail bytes known from round 9
-# may differ in the written file. Points: writer-saveload-playmenu-v3's and -screens-v2's (they ran); the last
-# visible row at 165 + 22.5 x 8. Atframes after a load are larger than the load's frame, so they hold whether or not
-# the counter has restarted. Leaves nothing behind but repro.sav.
-# 3000 frames = 50 s.
+# Setup: tools/savetest-setup.mjs setup before the run, restore after it.
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. VERSION 4 of round 7's scenario (same name, same purpose: a
+# save written by the Save screen, then loaded by the Load screen, twice). What it does does not depend on what is in
+# savetest\: repro.sav is dated 2027-01-01 by repro-run, so it is row 1 of the Save list (row 0 is the new save);
+# once overwritten it has the time of the run, so it is the newest file and row 0 of the Load list, which the screen
+# selects by itself. It writes repro.sav only, with or without the setup. The setup only makes the rows drawn the
+# same in both folders. VERSION 3 chose the LAST row and was run without its setup (17:10): it overwrote three older
+# test saves; do not use it. Player path: keys and clicks only (info / party / capture read). (1) F3; row 1; the
+# description edited (Backspace three times, W R T, Enter); Save, Yes (savegame::write, the thumbnail:
+# gr_read_backbuffer). (2) Esc, Load, the Load button: the save just written (epoch 2). (3) Esc, Quit, Yes, L on the
+# main menu, Load again (epoch 3). NOT COMPARABLE: the draws while the Load screen is open (the selected row shows
+# the file's time, the wall clock), and the 3 thumbnail bytes of the written file known from round 9. The state trace
+# should repeat in all epochs. Points: writer-files-saveload-screens-v2's (they ran). Atframes after a load are
+# larger than the load's frame, so they hold whether or not the counter has restarted.
+# 2600 frames = 43 s.
 #ini Debug FileTrace=1
 #ini Debug ScreenTrace=1
 #ini Debug ScreenTraceDraws=1
-#ini Debug ScreenTraceLast=3000
+#ini Debug ScreenTraceLast=2600
 #ini Debug GrTrace=1
-#ini Debug GrTraceLast=3000
+#ini Debug GrTraceLast=2600
 atframe 120
 info
 atframe 140
@@ -28,127 +28,83 @@ atframe 220
 info
 capturefull sls-220
 atframe 240
-move 686 334
+move 254 188
 atframe 260
-click 686 334
-atframe 296
-click 686 334
-atframe 332
-click 686 334
-atframe 368
-click 686 334
-atframe 404
-click 686 334
-atframe 440
-move 254 345
-atframe 460
-click 254 345
-atframe 520
-capturefull sls-520
-atframe 540
+click 254 188
+atframe 320
+capturefull sls-320
+atframe 340
 click 535 525
-atframe 580
+atframe 380
 postkey Backspace
-atframe 600
+atframe 400
 postkey Backspace
-atframe 620
+atframe 420
 postkey Backspace
-atframe 640
+atframe 440
 postkey W
-atframe 660
+atframe 460
 postkey R
-atframe 680
+atframe 480
 postkey T
-atframe 700
+atframe 500
 postkey Enter
-atframe 740
-capturefull sls-740
-atframe 760
+atframe 540
+capturefull sls-540
+atframe 560
 move 763 357
-atframe 780
+atframe 580
 click 763 357
+atframe 640
+capturefull sls-640
+atframe 660
+move 554 438
+atframe 680
+click 554 438
+atframe 760
+info
+capturefull sls-760
+atframe 800
+postkey Esc
 atframe 840
-capturefull sls-840
-atframe 860
-move 554 438
-atframe 880
-click 554 438
-atframe 960
-info
-capturefull sls-960
-atframe 1000
-postkey Esc
-atframe 1040
 move 640 391
-atframe 1060
+atframe 860
 click 640 391
-atframe 1140
+atframe 940
 info
-capturefull sls-1140
-atframe 1160
-move 686 334
-atframe 1180
-click 686 334
-atframe 1216
-click 686 334
-atframe 1252
-click 686 334
-atframe 1288
-click 686 334
-atframe 1324
-click 686 334
-atframe 1350
-capturefull sls-1350
-atframe 1360
-move 254 345
-atframe 1380
-click 254 345 3
-atframe 1387
-click 254 345 3
-atframe 1800
+capturefull sls-940
+atframe 960
+move 763 357
+atframe 980
+click 763 357
+atframe 1400
 info
 party
-capturefull sls-1800
-atframe 1860
+capturefull sls-1400
+atframe 1460
 postkey Esc
-atframe 1900
+atframe 1500
 move 626 451
-atframe 1920
+atframe 1520
 click 626 451
-atframe 1960
+atframe 1560
 move 554 438
-atframe 1980
+atframe 1580
 click 554 438
-atframe 2080
+atframe 1680
 info
-atframe 2100
+atframe 1700
 postkey L
-atframe 2180
+atframe 1780
 info
-capturefull sls-2180
-atframe 2200
-move 686 334
-atframe 2220
-click 686 334
-atframe 2256
-click 686 334
-atframe 2292
-click 686 334
-atframe 2328
-click 686 334
-atframe 2364
-click 686 334
-atframe 2390
-capturefull sls-2390
-atframe 2400
-move 254 345
-atframe 2420
-click 254 345 3
-atframe 2427
-click 254 345 3
-atframe 2900
+capturefull sls-1780
+atframe 1800
+move 763 357
+atframe 1820
+click 763 357
+atframe 2300
 info
 party
-capturefull sls-2900
-atframe 3000
+capturefull sls-2300
+atframe 2600
 info
