@@ -196,7 +196,7 @@ every call with its arguments. Two NaNs count as equal.
 ## What the lead and the game agent must run
 
 Request in `R10\game\requests.md` (2026-12-18). In short:
-1. Settled against `--rust`: state trace, `GrTrace`, captures, and `GlTrace` when it exists, on `walk-masad`, `combat-golems`,
+1. Settled against `--rust`: state trace, `GrTrace`, `GlTrace` and captures, on `walk-masad`, `combat-golems`,
    `ca_mesh-captures` (characters, shop items, the interface's model lights), `lights-spot-captures` (new; ran twice
    identical on the settled build, captures byte-identical) and `writer-lights-lab-fight` (55 spot lights).
 2. `--rust-check` on `walk-masad`, `combat-golems` and `lights-spot-captures`: no `rust lights: ... differs`; the `walk-masad` run
@@ -206,7 +206,7 @@ Request in `R10\game\requests.md` (2026-12-18). In short:
      mesh is drawn (a fight with blood); captures and `GlTrace` differ wherever a character is drawn; check mode:
      `lights_shade_vertices differs`.
    - `LIGHTS_PLANT_INSTANCE` (the first selected light moved half a unit in the instance's frame; the hardest to see): on
-     characters `GrTrace` is expected to stay **identical**; captures and `GlTrace` must differ; check mode:
+     characters `GrTrace` is expected to stay **identical**; `GlTrace` and captures must differ; check mode:
      `lights_transform_selection differs`.
 4. **Speed:** `lights_shade_vertices` is the hottest chain of the game; the lead's three scenes.
 
