@@ -177,13 +177,24 @@ near a light or down a spot's axis, instances, inner radius 0, range 20,000, equ
 format, tracks with 0 to 40 frames, bones; one world in five holds zeros, denormals, infinities and NaNs. The stand-ins log
 every call with its arguments. Two NaNs count as equal.
 
-@@DT@@
+**Results (Observed, 2026-12-18).**
+- 10,000 rounds, seed 1,000,003: **0 differences** in 1,459,422 cases (400,000 each for `lights_shade_point` and
+  `lights_shade_vertices`).
+- `--mutate all` at 300 rounds: every mutant caught, at least one per function (two for `lights_shade_point`, the point and
+  the spot case; two for `light_delete`).
+- `--check` at 1,000 rounds, every call compared: 0 differences in 144,972 compared calls.
+- `--check --mutate all`: every mutant caught, except the two changes the glue does not compare and the tool therefore leaves
+  out: `character_instance::render` (trace-only) and `light_delete` of a type 1 or 4 light.
+- The first version missed the spot light's fade (a mutant of `cos_a` made no difference): its points were on the wrong
+  side of the spot. The worlds now put half of the near points down the light's axis.
+- `lights_calc_point_specular_color` and the other unported functions are not tested.
 
 ## What the lead and the game agent must run
 
 Request in `R10\game\requests.md` (2026-12-18). In short:
 1. Settled against `--rust`: state trace, `GrTrace`, captures, and `GlTrace` when it exists, on `walk-masad`, `combat-golems`,
-   `ca_mesh-captures` (characters, shop items, the interface's model lights) and `lights-spot-captures` (new; spot lights).
+   `ca_mesh-captures` (characters, shop items, the interface's model lights), `lights-spot-captures` (new; ran twice
+   identical on the settled build, captures byte-identical) and `writer-lights-lab-fight` (55 spot lights).
 2. `--rust-check` on `walk-masad`, `combat-golems` and `lights-spot-captures`: no `rust lights: ... differs`; the `walk-masad` run
    at most about three times the `--rust` run (the choice of N is **Inferred**, not timed: porters do not measure).
 3. Planted faults (`link-build --define NAME`, in the glue, on `--rust` and `--rust-check`):
