@@ -160,7 +160,10 @@ edges or unfinished geometry (content, not a crash; Inferred).
 each list to `LEVELRENDER_POOL_SIZE / sizeof(levelrender_entry)` (3200 in the 32-bit exes, fewer in the 64-bit exe,
 whose entries are larger): past that the allocation fails first and nothing is pushed. Whether the stock view ever
 comes near 500 is Unknown; `experimental.log`'s 5-second "draw lists peak" line now shows the peaks against the new
-size. Marker `// FIXED_BUILD: display FieldOfView` (both places), so `Sum-fixed.fixes` lists `FieldOfView`.
+size. *Correction, 2026-12-18 (round 10):* "fewer in the 64-bit exe" was a fault: the pool kept its 32-bit size while its
+entries grew, so the 64-bit exe held 2,133 plain entries and would have dropped objects sooner than the original in a very
+full view. The pool is `POOL64(0xc800)` now and holds 4,266 (Observed in the code and the module's difftest). The most any
+of 3,138 logged runs used is 767, so no test came near either limit. Marker `// FIXED_BUILD: display FieldOfView` (both places), so `Sum-fixed.fixes` lists `FieldOfView`.
 SummonerFix installs its own version only in the original exe (`gameopts.c` is not run in a rebuilt exe), so the
 two never both apply.
 
