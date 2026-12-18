@@ -77,6 +77,9 @@ struct rg_module {
     unsigned long long off_thread;    // calls that ran the C++ alone: the claim did not come within RG_WAIT_MS
     unsigned long long waits;         // calls that waited for another thread's claim
     int waiting;                      // threads in line for the claim
+    int held;                         // the owner's comparisons begun and not ended (rg_begin / rg_end): the claim
+                                      // goes at 0. Not the depth, which some glue sets by hand (input_os zeroes it
+                                      // around a world call that calls back into the module)
     unsigned long long stale;         // claims taken over from a thread that held one with depth 0 (RG_STALE_MS)
     unsigned long long overlap;       // rg_begin without the claim (it did not come within RG_WAIT_MS): compared over
                                       // another thread's comparison (a difference may be false)
@@ -141,8 +144,10 @@ static inline bool rg_claim(rg_module *m)
     }
 #endif
     const void *none = NULL;
-    if (__atomic_compare_exchange_n(&m->owner, &none, me, false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
+    if (__atomic_compare_exchange_n(&m->owner, &none, me, false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
+        m->held = 0;
         return true;
+    }
 #ifdef _WIN32
     __atomic_fetch_add(&m->waits, 1, __ATOMIC_RELAXED);
     __atomic_fetch_add(&m->waiting, 1, __ATOMIC_ACQ_REL);
@@ -153,20 +158,23 @@ static inline bool rg_claim(rg_module *m)
     for (;;) {
         none = NULL;
         if (__atomic_compare_exchange_n(&m->owner, &none, me, false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
+            m->held = 0;
             got = true;
             break;
         }
         unsigned long long now = GetTickCount64();
-        // A claim left behind (a glue path that returned after rg_nested without rg_end, or ended a comparison with
-        // M.depth-- instead of rg_end): its owner holds it with depth 0. Taken over after RG_STALE_MS of that.
+        // A claim left behind: its owner holds it with depth 0. Taken over after RG_STALE_MS when no comparison of
+        // the owner is open (a glue path that returned after rg_nested without rg_begin), after 50 times that when
+        // one is (a comparison ended with M.depth-- instead of rg_end, or input_os's depth 0 around a world call).
         const void *o = __atomic_load_n(&m->owner, __ATOMIC_ACQUIRE);
         if (o && __atomic_load_n(&m->depth, __ATOMIC_ACQUIRE) == 0) {
             if (o != idle_owner) {
                 idle_owner = o;
                 idle_since = now;
-            } else if (now - idle_since >= RG_STALE_MS &&
+            } else if (now - idle_since >= (__atomic_load_n(&m->held, __ATOMIC_ACQUIRE) ? 50 * RG_STALE_MS : RG_STALE_MS) &&
                        __atomic_compare_exchange_n(&m->owner, &o, me, false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
                 __atomic_fetch_add(&m->stale, 1, __ATOMIC_RELAXED);
+                m->held = 0;
                 got = true;
                 break;
             }
@@ -388,16 +396,20 @@ static inline void rg_begin(rg_check *c, rg_module *m, int f)
     c->why[0] = 0;
     if (!rg_owned(m) && !rg_claim(m))
         __atomic_fetch_add(&m->overlap, 1, __ATOMIC_RELAXED);    // compared anyway, over the other thread's
+    __atomic_add_fetch(&m->held, 1, __ATOMIC_ACQ_REL);
     m->depth++;
     m->checks[f]++;
 }
-// Ends it: depth down (the claim let go at 0); when the sides differed the difference is counted, and true is
+// Ends it: depth down (the claim let go when the owner's last begun comparison ends); when the sides differed the difference is counted, and true is
 // returned when it is to be logged (the first 10 per function, then every 1000th).
 static inline bool rg_end(rg_check *c)
 {
     unsigned long long d = c->n ? ++c->m->diffs[c->f] : 0;     // counted while the claim is still this thread's
-    if (--c->m->depth <= 0 && rg_owned(c->m))
+    --c->m->depth;
+    if (__atomic_sub_fetch(&c->m->held, 1, __ATOMIC_ACQ_REL) <= 0 && rg_owned(c->m)) {
+        c->m->held = 0;
         rg_release(c->m);
+    }
     if (!c->n)
         return false;
     return d <= 10 || d % 1000 == 0;
