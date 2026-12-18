@@ -606,6 +606,7 @@ float sound_lib_v3_normalized_dir(vector3 *out, const vector3 *a, const vector3 
 {
     return vector3_normalized_dir(out, a, b);
 }
+void sound_lib_v3_normalize(vector3 *v) { v->normalize(); }
 float sound_lib_ix_point_linesegment(const vector3 *p, const vector3 *a, const vector3 *b, vector3 *closest)
 {
     return ix_point_linesegment(p, a, b, closest);

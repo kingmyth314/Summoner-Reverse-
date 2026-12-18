@@ -311,6 +311,7 @@ int   sound_lib_snd_load(int handle, bool streamed);   // the C++ body (left in 
 bool  sound_lib_snd_file_exists(const char *name);     // the C++ (left in C++: a File local)
 void  sound_lib_name_too_long(const char *name);       // sprintf(string_buffer, "Sound filename %s too long\n", name)
 float sound_lib_v3_normalized_dir(vector3 *out, const vector3 *a, const vector3 *b);
+void  sound_lib_v3_normalize(vector3 *v);                 // vector3::normalize (sound_emitter_calc_volume's local)
 float sound_lib_ix_point_linesegment(const vector3 *p, const vector3 *a, const vector3 *b, vector3 *closest);
 int   sound_lib_tf_parse_string(TextFile *tf, char *dest, int size, char open_quote, char close_quote);
 float sound_lib_tf_parse_float(TextFile *tf);

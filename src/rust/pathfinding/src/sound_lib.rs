@@ -402,6 +402,7 @@ mod game {
         fn sound_lib_snd_file_exists(name: *const c_char) -> bool;
         fn sound_lib_name_too_long(name: *const c_char);
         fn sound_lib_v3_normalized_dir(out: *mut V3, a: *const V3, b: *const V3) -> f32;
+        fn sound_lib_v3_normalize(v: *mut V3);
         fn sound_lib_ix_point_linesegment(p: *const V3, a: *const V3, b: *const V3, closest: *mut V3) -> f32;
         fn sound_lib_tf_parse_string(tf: *mut c_void, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
         fn sound_lib_tf_parse_float(tf: *mut c_void) -> f32;
@@ -799,7 +800,7 @@ mod game {
     }
 
     /// 0x5210b0 sound_emitter_calc_volume: the same for the segment's point nearest to the listener; the scale always
-    /// applies. The C++'s dir.normalize() of its local changes nothing else and is not made.
+    /// applies. The C++'s dir.normalize() (its local, unused after) is made too, through the shim.
     #[no_mangle]
     pub unsafe extern "C" fn rs_sound_lib_sound_emitter_calc_volume(handle: c_int, a: *const V3, b: *const V3, scale: f32) -> f32 {
         count(C_SOUND_EMITTER_CALC_VOLUME);
@@ -809,8 +810,9 @@ mod game {
         if v3_eq(&p, &*listener()) {
             return volume3(group_volume(group_of(s)), (*s).volume, scale);
         }
-        let dir = v3_sub(&p, &*listener());
+        let mut dir = v3_sub(&p, &*listener());
         let dist = len(&dir);
+        sound_lib_v3_normalize(&mut dir);
         let v = (w((*s).volume) * w(scale)) as f32;
         falloff(v, dist, (*s).min_range, (*s).max_range, (*s).rolloff, group_volume(group_of(s)))
     }
