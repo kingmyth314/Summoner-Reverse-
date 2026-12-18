@@ -1,0 +1,90 @@
+# Round 9 scenario writer: targets (2026-12-17)
+
+Written without a run (the writer never runs the game); every result below is the game agent's
+(`R9\scen-queue\<name>.result`: two plain runs and one coverage run of the round's 15 units each). Scenarios:
+`tools/repro/writer-*.txt` on the writer's branch; most are made by small generators in the writer's scratch folder
+(`R9\writer\mk-*.mjs`, `gen.mjs`), so their frame numbers are regular. Kind: **player** = only the game's own input
+(keys, clicks, the wheel as a window message; `info`, `capture`, `party`, `dlg`, `flag` only read); **harness** = a
+developer console binding or a harness command does the work. Only player paths count for a screen's acceptance.
+"NEW" = functions of the round's units never reached in reach-r6.md or round 8's reach update.
+
+## How the positions were found (Inferred unless a run is named)
+
+- As round 8: capture pixel `cx = 160 + 0.9375 gx`, `cy = 0.9375 gy` from the **1024 column** of each unit's button
+  table, 10-15 game pixels inside a corner; slider knobs at their computed centre (slider x + value x width).
+- The options values both test folders start from were read from their `summoner.cfg` (64 bytes, identical in both,
+  Observed 2026-12-17): effects 0.5, music 0.5, EAX 1, invert 0, combat 0, solo 0, dialogue camera 0, details 2 / 2,
+  texture 2, lightmaps_off 1, cfg_21 1, detail_24 2, fog 0, antialias 0, gamma 1.0, cfg_34 1, camera 1.0, cfg_3c 1.
+  The scenarios put every value back before Cancel / Accept; knobs are released where `options_drag_sliders`'
+  rounding to 0.1 gives the start value back. The game agent's md5 of summoner.cfg and summonerfix.ini before and
+  after every run: unchanged (Observed, every run below).
+- The save list sorts newest first (`file_find_files` flag 2) and shows file times: `R9\writer\savetest-setup.mjs
+  setup|restore <folder>` gives both slots the same `savetest\` (the folder's saves moved aside; w01..w10.sav =
+  testsaves/01..10 with fixed times 2026-12-01 12:01..12:10; repro.sav, copied in by repro-run, is the newest). The
+  game agent ran it around every save/load run (Observed).
+- Frame mode holds a key for N frames (`postkey K N`), not N ms (modern/agent.cpp `frame_expand`).
+- Only Rosalind has Assess in any test save (savinfo --json, skill 0x13: 20-100 by save, every other member 0), and
+  `Character::get_skill` is the skill x 0.01: the screen opens only for a target whose level x 0.04 is below that.
+
+## One player-path scenario per screen
+
+| Scenario | Save | What it reaches | Path | Result |
+|---|---|---|---|---|
+| writer-saveload-playmenu | pt-03 | Save from the play menu: mode arrows, list arrows, wheel, thumb drag, row 1, description typed, Delete then Esc on the question, Save over repro.sav (Yes); Load from the play menu: Cancel, the X, F3 + Esc, a double click that loads (epoch 2) | player (savetest setup) | RAN 22:32; state trace repeatable (5,511 frames, 2 epochs), FileTrace: 1 file written, 3 thumbnail bytes differ between plain runs (not compared); NEW 35 of new_saveload incl. try_save, save_to_slot, confirm_overwrite(_cb), drag_scrollbar, scroll_up/down, page_up/down, load_selected |
+| writer-saveload-mainmenu | pt-03 | Esc, Quit, Yes; Continue Game: list arrows, wheel, thumb, rows, Delete then No; Cancel; L; the X; Continue, row 0, Load (epoch 2) | player (savetest setup) | RAN 22:31; state trace repeatable (2 epochs); screen and GrTrace draws differ from frame 429 (the list's file times and the clock: needs helper_trace's fixed clock); NEW 31 incl. saveload_delete_save |
+| writer-options-playmenu | 01 | Esc, Options: the four knobs dragged and back, every box clicked and put back, Cancel; Options, invert / dialogue camera and back, Accept; Options, Esc | player | RAN 22:31, repeatable (4,200), cfg unchanged; NEW 35 of 36 (all but options_load_bitmaps) |
+| writer-options-mainmenu | 01 | Esc, Quit, Yes; Options: two knobs, invert, model detail, Accept; F2, dialogue camera, Cancel; Options, camera speed, Cancel | player | RAN 22:30, repeatable (1,890), cfg unchanged; NEW 34 |
+| writer-automap-level | pt-08 | M, right drags (scroll), layer arrows, recenter, Ctrl+click label typed (Backspace), marker, Delete, a second label closed by Esc; the map's keys C I R S; the HUD's Map button, the close, Esc | player (`#ini KeyBindings S=S`) | RAN 22:29, repeatable; 26/34 new_automap; two LATE lines (a generator slip: commands after a click in one step), fixed in v2 |
+| writer-automap-level-v2 | pt-08 | the label's box (mode 5 -> typing again), marker, Delete, a press on no marker | player | RAN 22:34, repeatable; NEW incl. automap_label_box_hover |
+| writer-automap-layers-palace, -catacombs | pt-05 / pt-07 | the layer arrows, recenter | player | RAN 22:33, repeatable; the palace has layers: automap_layer_down (2), automap_layer_up (3); the catacombs' map one layer |
+| writer-automap-worldmap | pt-02 | the world map: L twice, the camera a full circle in four turns, L, back, L; M on the world map | player | RAN 22:29, repeatable; worldmap_center_label and the marker functions; the world map has an automap screen (16 new_automap functions) |
+| writer-journal-shop | spots/shop | the shop opened by the player (shop-walkup's first 1,125 frames), Q: rows, the wheel over both lists and the description, the description arrows, the top-left arrow (the shop), Q, B, Q, R, Esc, Q, I, Esc, Q, B, Q | player | RAN 22:30, repeatable; NEW journal_list_page_up / _down, journal_desc_page_up / _down, journal_goto_shop_or_status |
+| writer-assess-skill (v1) | 13 | Rosalind (F7), Skills roll-out, Examination tab, Assess, a party portrait as target | player | RAN 22:29, repeatable; no screen: a portrait click is no Assess target (Joseph's tooltip; the second selected Flece). Observed in captures as-a .. as-h |
+| writer-assess-skill-v2 | 13 | the same, Azha clicked at frame 480 where v1's capture shows him | player | RAN 22:33, repeatable; no screen: the click hit Azha (tinted), Rosalind walked toward him: 0.6 does not beat his level x 0.04 (Inferred from new_spell.cpp / living_entity.cpp) |
+| writer-assess-wolong | pt-21 | the Wolong dock: one click walks the party beside the villager in green, Assess on him (Rosalind 0.3: a target under level 7.5), the screen's arrows, wheel, track, close; again, Esc | player | queued 22:36 |
+| writer-tutorial-newgame | pt-01 | Esc, Quit, Yes, Start New Game; the intro cutscenes; the basic-controls hint: Space, a click on the box, Esc | player | queued 22:27 |
+| writer-r9-help-credits (round 8) | pt-03 | the credits from the main menu, Esc after 600 frames | player | RAN in round 8 (repeatable); round 9's units not measured there |
+
+## Sound
+
+| Scenario | Save | What it reaches | Path | Result |
+|---|---|---|---|---|
+| writer-sound-masad-ds | 01 | walk-masad (level music, ambient, the boss intro, the fight, the music after) with SoundTrace and DsTrace, [Sound] DirectSound | player | RAN 22:33; SoundTrace identical in both plain runs and coverage (212,402 calls) |
+| writer-sound-masad-eax | 01 | the same with `#ini Sound Soundcard=EAX` | player (a setting) | RAN 22:35; SoundTrace identical (212,402); NEW ds_eax_init, ds_get_eax_property_set, ds3d_init. ds3d_init(true) needs the EAX property set and returns -1 without it, so DirectSound3D stays off (below) |
+| writer-sound-masad-nosound | 01 | the same with `Soundcard=No Sound` | player (a setting) | RAN 22:35; SoundTrace identical (10,383 calls) |
+| writer-sound-menu-music-loop | 01 | the main menu's looping Title music for 300 s of wall time (FixedFramePace=1): the stream's end | player | queued 22:34 (long: 18,000 paced frames) |
+| (for the volume sliders) writer-options-playmenu / -mainmenu | 01 | the effects and music knobs while music plays | player | as above; run them with SoundTrace / DsTrace for the sound lanes |
+
+## Harness scenarios (class (a) with a note)
+
+| Scenario | Save | What it reaches | Result |
+|---|---|---|---|
+| writer-console-r9 | pt-08 | [ConsoleKeys] map_grid, map_mask, show_coordinates (map open), reset_map_labels, Ignore_tutorial (each twice; true / false forms) | RAN 22:34, repeatable; NEW cmd_map_mask, cmd_map_grid, cmd_show_coordinates, cmd_reset_map_labels, automap_labels_reset_default, cmd_Ignore_tutorial |
+
+## The input save_check-load needs
+
+`R9\writer\save-check-pair.sh EXE_A EXE_B OUTDIR` (a recipe, not run by the writer; run it inside one game slot from the
+checkout): for each writer build W it plays `save_check-saves.txt` with the file trace, extracts the frame-1,400 save
+(`tools/file-trace-diff.mjs <trace>.files.txt --extract 2 x-W.sav`), loads it in both builds with
+`save_check-load.txt` (file trace on), and compares the two loaders' state traces and saves, and the writers' saves.
+
+## Never reached, and why no scenario reaches them (Inferred from the source, 2026-12-17)
+
+- **DirectSound3D and EAX:** `ds_init` calls `ds3d_init(true)` whenever 3D is asked for (the `-directsound3d` command
+  line or Soundcard=EAX), and with `eax` true it needs the EAX reverb property set first; the 64-bit
+  `EAXDirectSoundCreate` is plain DirectSound (src/link/x64_stubs.c), so there is none (Observed in
+  writer-sound-masad-eax: ds3d_init ran, nothing after it). So `ds3d_init_listener`, `ds_get_primary_buffer`,
+  `ds_play_3d`, `ds_get_3d_interface`, `eax_init`, `eax_buffer_init` and the rest of EAX stay class (b): no EAX device.
+- **`ds3d_update_buffer`, the emitters' segment and doppler code:** the branch that calls `ds3d_update_buffer` is
+  behind `sound_emitter_stub_false() == true` (always false); `sound_emitter_calc_volume` / `_calc_pan` need the
+  SEGMENT flag, set only by `sound_emitter_create_segment`, which has no caller; `sound_emitter_update_frequency` runs
+  only for a non-zero velocity, and every caller outside the script editor passes zero (`level_ambient_sounds_frame`)
+  or NULL (fx).
+- **`snd_stream_fill_pcm`, `ds_create_buffer`, `ds_fill_buffer`:** PCM streams and PCM one-shots; every sound the
+  scenarios load is ADPCM (Inferred from their never being reached in round 6's 200 runs); which files, if any, are
+  PCM is Unknown (the packfiles were not read).
+- **Journal list scrolling** (`journal_list_scroll_*`, `journal_drag_scrollbar` for the lists): the arrows and thumbs
+  act only with more than 10 quests in one list; no test save has more than 5 active quests (savinfo, all 66).
+- **`cmd_save_map_labels`, `automap_labels_save`:** they rewrite automap_labels.tbl in the test folder: not sent.
+- **`state_credits_enter` / `_frame`, `state7_*`, `state_debug_help_enter`:** game states 9 and 7, entered only through
+  the state table (no `gameseq_set_state(9)` or `(7)` in the source); a harness `calli 401020 9` would reach them.

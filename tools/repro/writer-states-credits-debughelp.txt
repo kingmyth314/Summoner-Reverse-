@@ -1,0 +1,41 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN. HARNESS (no player path): the game states 7 (the debug help text)
+# and 9 (the credits state) of game/unnamed_worldmap_automap_0x42f1e0.cpp, which nothing in the source enters
+# (reach-r6.md: "only through a table or pointer, never invoked"): `calli 401020 7` and `calli 401020 9` call
+# gameseq_set_state as writer-help-state.txt and writer-states-loadgame.txt did for states 5 and 8.
+#  1. State 7 from the game (state_game_leave, state_debug_help_enter: the "You forgot to set the 'Debug_help_str'
+#     variable up" text, state7_frame), a key (ui_poll_and_process returns 1: gameseq_set_state(prev), state7_leave).
+#  2. State 9 (state_credits_enter: interface_set_screen(21), state_credits_frame), Esc after 400 frames
+#     (credits_frame: credits_finish, the fade, the 800 ms timer, geeks.bik, credits_exit).
+# Whether the key in state 7 is taken (ui_poll_and_process with no window) and where credits_exit leads from state 9
+# are Unknown; info after each step says. An equivalence test for class (a), with this note. 1,800 frames = 30 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1800
+atframe 120
+info
+calli 401020 7
+atframe 240
+info
+capture sd-a
+atframe 260
+postkey Space
+atframe 340
+info
+atframe 400
+postkey Enter
+atframe 480
+info
+capture sd-b
+atframe 600
+calli 401020 9
+atframe 700
+info
+capture sd-c
+atframe 1000
+postkey Esc
+atframe 1300
+info
+capture sd-d
+atframe 1800
+info

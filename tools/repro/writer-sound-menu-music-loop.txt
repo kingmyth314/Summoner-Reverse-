@@ -1,0 +1,37 @@
+# testsaves/01-barbarian-fighter.sav (Masad; loaded only to reach the main menu)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN. A looping music stream reaching its end: the main menu's "Title"
+# music (music_play(..., loop 1) on the way to the menu and in credits_leave) left playing for five minutes of WALL
+# time, so the stream's file ends and snd_stream_service, on the multimedia-timer thread under snd_stream_lock, takes
+# its end branch: snd_stream_rewind (looping) and snd_stream_fill_silence (vsdk/unnamed_sndstream_0x566560.cpp; both
+# never reached in reach-r6.md, reason "a caller runs, the call is not made"). The stream thread runs in real time
+# (timeSetEvent, 250 ms) while the repeatable runs' frames are virtual and unpaced, so a long run in frames can be a
+# short run in wall time: hence FixedFramePace=1 (each frame takes its 1/60 s), 18,000 frames = 300 s of wall time.
+# The length of the Title track is Unknown; if it is longer than about 4.5 minutes, the end is not reached (raise the
+# frames). Player path: Esc, Quit, Yes, then nothing (Esc on the main menu would quit). An every-frame sound run: the
+# plan's "full set last". SoundTrace's stream calls come from the timer thread, so the log's order against the main
+# thread may differ between runs (Inferred); compare with sound-trace-diff's --top, and the state trace as usual.
+# 18,000 frames = 300 s (paced).
+#ini Debug FixedFramePace=1
+#ini Debug SoundTrace=1
+#ini Debug DsTrace=1
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceLast=18000
+atframe 120
+info
+postkey Esc
+atframe 160
+move 626 451
+atframe 180
+click 626 451
+atframe 220
+move 554 438
+atframe 240
+click 554 438
+atframe 340
+info
+atframe 6000
+info
+atframe 12000
+info
+atframe 18000
+info

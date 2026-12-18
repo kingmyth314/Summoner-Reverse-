@@ -1,0 +1,148 @@
+# testsaves/playthrough/pt-21-wolong-rosalind-rejoined.sav (Wolong, the dock at night; Joseph, Rosalind, Flece; Rosalind current)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-assess3.mjs). VERSION 3 of the Assess
+# scenario. v1 / v2 on 13-azha (RAN 22:29 / 22:33, repeatable, no screen): a portrait is no target (v1), and on
+# Azha (v2: the click hit him, he was tinted, Rosalind then walked toward him) the skill lost: Character::get_skill
+# is the skill x 0.01 plus equipment (living_entity.cpp), so Rosalind's 60 is 0.6, and character_use_skill_on opens
+# the screen only when it beats the target's level x 0.04 (a level under 15), else the cooldown and the miss feedback.
+# Here Rosalind has 30 (0.3: a target under level 7.5) and the target is the Wolong villager in green on the dock,
+# whom the party stands beside after one click (writer-dialogue-wolong-v2, ran: from frame 500 the view is still; he
+# stands at capture (700, 350) in its capture dw-b, Observed; his level is Unknown, a villager's is likely low).
+# Player path (info / capture / party only read):
+#  1. The click (322, 335) of writer-dialogue-wolong-v2 at the same frame (200): the party walks to the dock's end.
+#  2. Frame 520 on: the HUD's Skills icon, the Examination tab, row 0 (Assess, the target cursor), a click on the
+#     villager (character_use_skill_on(0x46): interface_set_screen(20) if the skill wins).
+#  3. On the screen: the arrows, the wheel, a drag on the track, the close button; a second use after 300 frames
+#     (the cooldown, if the first lost: Unknown), closed by Esc.
+# The current member is Rosalind already (the framed second portrait and the ring under her, in dw-b; her face is the
+# third portrait of 13-azha's as-a). Positions as writer-assess-skill (ran). 2400 frames = 40 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2460
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2460
+atframe 100
+info
+party
+capture as3-load
+atframe 120
+move 322 335
+atframe 200
+click 322 335
+atframe 480
+info
+party
+capture as3-a
+atframe 520
+move 939 693
+atframe 540
+click 939 693
+atframe 600
+move 422 143
+atframe 620
+click 422 143
+atframe 680
+capture as3-b
+atframe 700
+move 215 272
+atframe 720
+click 215 272
+atframe 760
+move 700 350
+atframe 780
+click 700 350
+atframe 840
+info
+capture as3-c
+atframe 860
+move 836 455
+atframe 880
+click 836 455
+atframe 920
+move 836 455
+atframe 940
+click 836 455
+atframe 980
+move 836 282
+atframe 1000
+click 836 282
+atframe 1040
+move 445 330
+atframe 1060
+postmsg 20a ff880000 0
+atframe 1090
+postmsg 20a 780000 0
+atframe 1120
+move 830 330
+atframe 1140
+down left
+atframe 1150
+move 830 360
+atframe 1160
+move 830 390
+atframe 1170
+up left
+atframe 1210
+capture as3-d
+atframe 1230
+move 814 230
+atframe 1250
+click 814 230
+atframe 1330
+info
+capture as3-e
+atframe 1630
+move 939 693
+atframe 1650
+click 939 693
+atframe 1710
+move 422 143
+atframe 1730
+click 422 143
+atframe 1790
+move 215 272
+atframe 1810
+click 215 272
+atframe 1850
+move 700 350
+atframe 1870
+click 700 350
+atframe 1930
+info
+capture as3b-c
+atframe 1950
+move 836 455
+atframe 1970
+click 836 455
+atframe 2010
+move 836 455
+atframe 2030
+click 836 455
+atframe 2070
+move 836 282
+atframe 2090
+click 836 282
+atframe 2130
+move 445 330
+atframe 2150
+postmsg 20a ff880000 0
+atframe 2180
+postmsg 20a 780000 0
+atframe 2210
+move 830 330
+atframe 2230
+down left
+atframe 2240
+move 830 360
+atframe 2250
+move 830 390
+atframe 2260
+up left
+atframe 2300
+capture as3b-d
+atframe 2320
+postkey Esc
+atframe 2400
+info
+party
+atframe 2460
+info
