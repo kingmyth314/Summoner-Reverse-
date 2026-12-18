@@ -1,0 +1,11 @@
+# testsaves/01-barbarian-fighter.sav (Masad), 2026-12-17, for the Rust round-9 sndstream module
+# (src/rust/notes/sndstream.md): the level music (a looping stream, music_play(.., true) -> snd_play_streamed_looping)
+# left to play past its end, so the timer thread reaches the loop: snd_stream_service sees SND_STREAM_ENDED, rewinds
+# (snd_stream_rewind -> wav_descend_data) and fills the rest of the window with silence (snd_stream_fill_silence),
+# neither reached by a survey scenario (reach-r6.md). The track's length is Unknown (not read: game files): 15,000
+# frames = 250 s, enough for a track under four minutes. The party stands; nothing else happens. If the run shows no
+# snd_stream_rewind call (the --profile-units build, or the rust sndstream report), the track is longer: say so in the
+# result. Written by the porter, not run by it (the game agent runs it twice on plain first).
+atframe 600
+party
+atframe 15000

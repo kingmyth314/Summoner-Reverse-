@@ -1,0 +1,25 @@
+# testsaves/01-barbarian-fighter.sav (Masad), 2026-12-17, for the Rust round-9 sndstream module
+# (src/rust/notes/sndstream.md): a streamed one-shot sound played to its end, which no survey scenario reached
+# (reach-r6.md: snd_stream_fill_silence never called). At frame 300 the console's `play_sound
+# wolong_caverns_speartrap_up` (cmd_play_sound: snd_get_handle, snd_play_streamed -> ds_play_streamed ->
+# snd_stream_start, a 250 ms stream timer). The short MS-ADPCM file is read out within a few timer ticks
+# (snd_stream_fill_acm sets SND_STREAM_ENDED), then snd_stream_service writes silence (snd_stream_fill_silence) every
+# tick until four ring sizes (8 s) of it, and the timer thread stops the stream (snd_stream_stop, snd_stream_kill_timer).
+# At 1500 the same sound twice in a row: the second command stops the first stream from the game thread
+# (console_sound_stop -> snd_stop -> ds_stop -> snd_stream_stop under snd_stream_lock) and starts a new one. At 1520
+# a sound that does not exist ("Unable to locate sound"). The level music streams all along. The party stands.
+# A developer command, not player input: an equivalence test only (the stream path is the music's and the cutscenes').
+# Written by the porter, not run by it (the game agent runs it twice on plain first). 2,400 frames = 40 s.
+#ini ConsoleKeys Numpad1=play_sound wolong_caverns_speartrap_up
+#ini ConsoleKeys Numpad2=play_sound sndstream_nosuch
+atframe 300
+postkey Numpad1
+atframe 1200
+party
+atframe 1500
+postkey Numpad1
+atframe 1505
+postkey Numpad1
+atframe 1520
+postkey Numpad2
+atframe 2400

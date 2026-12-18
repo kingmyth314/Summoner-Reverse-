@@ -20,6 +20,53 @@
 #include <stdlib.h>
 #include "vsdk/snd/unnamed_sndstream_0x566560.h"
 
+#ifdef RUST_SNDSTREAM
+// The Rust port, round 9 (2026-12-17, src/rust/notes/sndstream.md): the unit's functions become the C++ reference bodies
+// cpp_*, the public names are the glue's (modern/rust_sndstream.cpp), and the reference bodies call each other by
+// their cpp_ names. The two callbacks are renamed only around their own definitions: the bodies pass the public
+// snd_timer_proc / acm_driver_enum_callback to timeSetEvent / acmDriverEnum, as the Rust does, so the timer and the
+// driver enumeration always come back through the glue. The data below stays the unit's.
+#include "engine/rust/sndstream_rust.h"
+#define snd_start_timer cpp_snd_start_timer
+#define snd_stream_kill_timer cpp_snd_stream_kill_timer
+#define snd_stream_get_writable cpp_snd_stream_get_writable
+#define snd_stream_fill_acm cpp_snd_stream_fill_acm
+#define snd_stream_fill_pcm cpp_snd_stream_fill_pcm
+#define snd_stream_fill_silence cpp_snd_stream_fill_silence
+#define snd_stream_stop cpp_snd_stream_stop
+#define snd_stream_rewind cpp_snd_stream_rewind
+#define snd_stream_service cpp_snd_stream_service
+#define snd_stream_find_free cpp_snd_stream_find_free
+#define snd_stream_start cpp_snd_stream_start
+#define snd_stream_init cpp_snd_stream_init
+#define snd_stream_close_all cpp_snd_stream_close_all
+#define acm_stream_open cpp_acm_stream_open
+#define acm_stream_close cpp_acm_stream_close
+#define acm_convert cpp_acm_convert
+#define acm_stream_size cpp_acm_stream_size
+#define acm_stream_size_b cpp_acm_stream_size_b
+#define acm_init cpp_acm_init
+#define acm_close cpp_acm_close
+#define wav_open cpp_wav_open
+#define wav_descend_data cpp_wav_descend_data
+#define wav_read cpp_wav_read
+#define wav_close cpp_wav_close
+#endif
+#ifdef RUST_SNDSTREAM_CHECK
+// The check build's recorder for the calls helper_sound's shims do not see (the lock, the ACM DLL probe, the two
+// format blocks of wav_open): the glue makes them and records them while the C++ side of a comparison runs, and
+// answers the Rust's from the records (modern/rust_sndstream.cpp, "the side calls").
+#define EnterCriticalSection sndstream_w_EnterCriticalSection
+#define LeaveCriticalSection sndstream_w_LeaveCriticalSection
+#define InitializeCriticalSection sndstream_w_InitializeCriticalSection
+#define DeleteCriticalSection sndstream_w_DeleteCriticalSection
+#undef LoadLibrary
+#define LoadLibrary sndstream_w_LoadLibraryA
+#define FreeLibrary sndstream_w_FreeLibrary
+#define malloc sndstream_w_malloc
+#define free sndstream_w_free
+#endif
+
 // ---- .bss -------------------------------------------------------------------------------------------
 ubyte snd_acm_out_buf[SND_ACM_OUT_SIZE];          // 0x2f91a78
 CRITICAL_SECTION snd_stream_lock;                 // 0x2fbd998
@@ -35,6 +82,9 @@ MMRESULT snd_start_timer(int delay, int stream)
     return timeSetEvent(delay, delay, snd_timer_proc, stream, TIME_PERIODIC);
 }
 
+#ifdef RUST_SNDSTREAM
+#define snd_timer_proc cpp_snd_timer_proc
+#endif
 // 0x566580  Confidence: exact.
 void CALLBACK snd_timer_proc(UINT id, UINT msg, snd_callback_param user, snd_callback_param dw1,
                              snd_callback_param dw2)
@@ -43,6 +93,9 @@ void CALLBACK snd_timer_proc(UINT id, UINT msg, snd_callback_param user, snd_cal
     snd_stream_service(user);
     LeaveCriticalSection(&snd_stream_lock);
 }
+#ifdef RUST_SNDSTREAM
+#undef snd_timer_proc
+#endif
 
 // 0x5665b0  Confidence: exact.
 void snd_stream_kill_timer(snd_stream_slot *s)
@@ -323,6 +376,9 @@ void snd_stream_close_all()
     DeleteCriticalSection(&snd_stream_lock);
 }
 
+#ifdef RUST_SNDSTREAM
+#define acm_driver_enum_callback cpp_acm_driver_enum_callback
+#endif
 // 0x566d70  Confidence: exact (the FALSE of the found case is _stricmp's 0). Picks the "MS-ADPCM" driver
 // (none when it is disabled) and stops the enumeration there.
 BOOL CALLBACK acm_driver_enum_callback(HACMDRIVERID id, snd_callback_param instance, DWORD support)
@@ -343,6 +399,9 @@ BOOL CALLBACK acm_driver_enum_callback(HACMDRIVERID id, snd_callback_param insta
     }
     return TRUE;
 }
+#ifdef RUST_SNDSTREAM
+#undef acm_driver_enum_callback
+#endif
 
 // 0x566e20  Confidence: exact (the order of the format stores).
 int acm_stream_open(WAVEFORMATEX *src, WAVEFORMATEX *dst, HACMSTREAM *out, int bits)
