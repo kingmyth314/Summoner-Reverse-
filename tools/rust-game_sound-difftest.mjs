@@ -4,7 +4,11 @@
 // recorded (into a fake sound library, src/rust/pathfinding/src/game_sound/difftest.cpp), then the Rust with the calls
 // replayed, and compares the states, the results and the call lists. No game files.
 //
-//   node tools/rust-game_sound-difftest.mjs [--cases N (200000)] [--seed S (1)] [--no-run] [--mutate NAME|all]
+//   node tools/rust-game_sound-difftest.mjs [--cases N (200000)] [--seed S (1)] [--no-run] [--mutate NAME|all] [--force-3d]
+//
+// --force-3d: the dead DirectSound3D branches of sound_emitter_play / sound_emitter_update_position on both sides
+// (sound_emitter_stub_false returns true: the Rust with --cfg gs_force_3d, the C++ from a copy with the one line
+// changed); must report 0 differences. --force-3d --mutate-3d adds a change in the C++ 3D branch: must report some.
 //
 // --mutate NAME: the negative control. The C++ unit holding the function is copied into the build folder with one
 // deliberate one-line change in that function (the MUTANTS table); the test must then report differences for it.
@@ -26,7 +30,8 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const CLANG = process.env.CLANG_DIR;
 if (!CLANG || !existsSync(join(CLANG, "clang++.exe"))) { console.error("CLANG_DIR is not set (llvm-mingw's bin)"); process.exit(2); }
-const out = join(repo, "build", "game_sound-difftest");
+const force3d = args.includes("--force-3d");
+const out = join(repo, "build", "game_sound-difftest" + (force3d ? "-3d" : ""));
 mkdirSync(out, { recursive: true });
 const src = join(repo, "src", "decomp");
 const GS = join(src, "game", "gamesound.cpp"), EM = join(src, "vsdk", "unnamed_sound_emitter_0x546150.cpp");
@@ -79,7 +84,7 @@ if (!cargo) { console.error("cargo / rustc not found (rustup)"); process.exit(2)
 const rustc = cargo === "cargo" ? "rustc" : cargo.replace(/cargo(\.exe)?$/i, "rustc$1");
 const lib = join(out, "libgame_sound.a");
 const rr = spawnSync(rustc, ["--edition", "2021", "--crate-type", "staticlib", "--crate-name", "game_sound", "--target", RUST_TARGET,
-  "-C", "opt-level=2", "-C", "panic=abort", "-C", "codegen-units=1", "-o", lib,
+  "-C", "opt-level=2", "-C", "panic=abort", "-C", "codegen-units=1", ...(force3d ? ["--cfg", "gs_force_3d"] : []), "-o", lib,
   join(repo, "src", "rust", "pathfinding", "src", "game_sound", "difftest_root.rs")], { encoding: "latin1" });
 if (rr.status) { console.error(`rustc failed\n${rr.stdout}${rr.stderr}`); process.exit(1); }
 
@@ -116,7 +121,15 @@ function build(gsFile, emFile, tag) {
 
 const mut = opt("--mutate");
 if (!mut) {
-  const { exe, stubs } = build(GS, EM, "");
+  let em = EM;
+  if (force3d) {
+    em = join(out, "emitter-3d.cpp");
+    let t = mutate(readFileSync(EM, "utf8"), ["sound_emitter_stub_false", EM, "return false;", "return true;"]);
+    // --mutate-3d: the negative control of this pass (a change in the 3D branch; must report differences).
+    if (args.includes("--mutate-3d")) t = mutate(t, ["sound_emitter_update_position", EM, "e->volume_scale = scale;", "e->volume_scale = -scale;"]);
+    writeFileSync(em, t);
+  }
+  const { exe, stubs } = build(GS, em, "");
   console.log(`built ${exe} (${stubs.length} stubs: ${stubs.filter((s) => !s.startsWith("_Z")).join(", ") || "no data"})`);
   if (args.includes("--no-run")) process.exit(0);
   const t0 = Date.now();
