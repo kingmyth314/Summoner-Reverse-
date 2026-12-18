@@ -877,6 +877,18 @@ differs and whether only a sound-system answer (device or real time) differs. **
 on `walk-masad` by default and on the Undead Rider with `--top --no-results` (real-time answers change the game's own
 sound calls there); the settled build identical to `--rust` on both; the log depends on the sound device and setting.
 
+**The device log (round 9, helper_sound, 2026-12-17; `src/rust/notes/ds_trace.md`):** in every 64-bit build the
+sound units call DirectSound, ACM, mmio and the multimedia timer through small C functions (`modern/ds_shims.cpp`,
+`ds_shim_*`; the COM interfaces as proxy objects whose vtables are the shims), which the Rust port calls too.
+`[Debug] DsTrace=1` (64-bit `FIXED_BUILD` builds, off by default) writes one line per call to `agent\dstrace.txt`
+(`DsTraceFile`; `DsTraceLast`, default `StateTraceLast`; `DsTraceBeforeEpoch`): frame, thread (`m` the game, `t` the
+stream timer), method, object by kind and creation order (`B12`, never a pointer), arguments, result, out values, data
+as hashes, and a hash per 64 KiB of each buffer's data. Copy it after the run, as the sound log.
+`node tools/ds-trace-diff.mjs A B [--no-results] [--no-queries] [--strict-timer] [--skip NAME] [--all] [--last N]`
+compares the game thread's calls in order (first difference classed `answer` / `result` / `call`), the timer thread's
+calls without the refills whose number depends on real time, and the buffers' data blocks up to the shorter run.
+The shims also hold the sound lanes' check-mode recorder (`ds_shim_rec_*`, `ds_shim_replay_*`, per thread).
+
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
 diverged at frame 1 (rand) and 2 (characters); a click one frame later at that frame; the `--rust` build identical to
