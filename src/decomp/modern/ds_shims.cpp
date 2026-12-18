@@ -16,6 +16,8 @@
 // GetFrequency). Data as FNV-1a hashes (#...): what an Unlock leaves in the buffer, what mmioRead read, what
 // acmStreamConvert wrote. Besides, "<frame> b blk <buffer> <n> #hash" for every 64 KiB written into one buffer
 // (all its Unlocks in order, on any thread): a stream's data compared without the timer's chunking.
+// "<frame> b wrt <ACM stream> <n> #hash" (round 10, 2026-12-18): the same per 16 KiB of what the stream's refills copied
+// into the sound buffer, exactly the converter's count of bytes of each refill (not the rest of the unlocked area).
 // With the key off each shim tests a flag (and, for check mode, one thread-local pointer).
 //
 // Check mode (ds_shim_rec_* / ds_shim_replay_*): see the header and ds_trace.md.
@@ -111,8 +113,7 @@ struct ds_handle {
     const void *h;
     char kind;
     int id;
-    unsigned long long blk_h;
-    unsigned blk_fill, blk_n;
+    struct blocks { unsigned long long h; unsigned fill, n; } blk, wrt;
 };
 #define DS_HANDLES 512
 static ds_handle ds_handles[DS_HANDLES];
@@ -252,8 +253,9 @@ static void dt_write(const char *line)      // one whole line (with its newline)
 // blocks from the handle's opening on, one "<frame> b blk <handle> <n> #hash" line per block in the log's window. Not
 // the bytes unlocked into a buffer: a stream refill unlocks the whole locked area but writes only what ACM produced,
 // so what an Unlock covers depends on the play cursor (real time).
-static void dt_hblocks(char kind, const void *h, const void *p, size_t n)
+static void dt_hblocks(char kind, const void *h, const void *p, size_t n, bool written = false)
 {
+    const unsigned size = written ? 16384 : 65536;
     if (dt_on != 1 || !p || !n)
         return;
     const unsigned char *s = (const unsigned char *)p;
@@ -267,21 +269,38 @@ static void dt_hblocks(char kind, const void *h, const void *p, size_t n)
     if (x) {
         if (emit)
             dt_epoch_locked();
+        ds_handle::blocks &b = written ? x->wrt : x->blk;
         for (size_t k = 0; k < n; k++) {
-            if (x->blk_fill == 0)
-                x->blk_h = DS_FNV0;
-            x->blk_h = (x->blk_h ^ s[k]) * 1099511628211ull;
-            if (++x->blk_fill == 65536) {
+            if (b.fill == 0)
+                b.h = DS_FNV0;
+            b.h = (b.h ^ s[k]) * 1099511628211ull;
+            if (++b.fill == size) {
                 if (emit) {
-                    snprintf(line, sizeof line, "%d b blk %c%d %u #%016llx\n", dt_frame(), kind, x->id, x->blk_n, x->blk_h);
+                    snprintf(line, sizeof line, "%d b %s %c%d %u #%016llx\n", dt_frame(), written ? "wrt" : "blk", kind,
+                             x->id, b.n, b.h);
                     fputs(line, dt_file);
                 }
-                x->blk_n++;
-                x->blk_fill = 0;
+                b.n++;
+                b.fill = 0;
             }
         }
     }
     ReleaseSRWLockExclusive(&ds_lock);
+}
+
+// A stream refill (snd_stream_fill_acm, C++ or Rust) on this thread: Lock, acmStreamConvert into the work buffer, the
+// copy into the locked parts, Unlock. The converter's count says how many of the unlocked bytes the refill wrote.
+static thread_local struct { const void *buffer; HACMSTREAM stream; size_t used; } dt_refill;
+
+static void dt_refill_unlock(const void *buffer, const void *p1, DWORD n1, const void *p2, DWORD n2)
+{
+    if (dt_refill.buffer == buffer && dt_refill.stream) {
+        size_t a = dt_refill.used < n1 ? dt_refill.used : n1, b = dt_refill.used - a;
+        dt_hblocks('a', dt_refill.stream, p1, a, true);
+        dt_hblocks('a', dt_refill.stream, p2, b < n2 ? b : n2, true);
+    }
+    dt_refill.buffer = NULL;
+    dt_refill.stream = NULL;
 }
 
 extern "C" void ds_trace_frame(void)
@@ -910,6 +929,10 @@ extern "C" HRESULT ds_shim_dsb_lock(void *self, DWORD offset, DWORD bytes, void 
     }
     HRESULT r = R<IDirectSoundBuffer>(self)->Lock(offset, bytes, p1, n1, p2, n2, flags);
     c.resx(r);
+    if (r >= 0 && dt_on == 1) {
+        dt_refill.buffer = self;
+        dt_refill.stream = NULL;
+    }
     if (r >= 0) {
         DWORD a = n1 ? *n1 : 0, b = n2 ? *n2 : 0;
         c.out(0, a);
@@ -935,6 +958,8 @@ extern "C" HRESULT ds_shim_dsb_unlock(void *self, void *p1, DWORD n1, void *p2, 
     if (c.on())
         c.put(" #%016llx", h);
     c.out_silent(0, (long long)h);
+    if (dt_on == 1)
+        dt_refill_unlock(self, p1, p1 ? n1 : 0, p2, p2 ? n2 : 0);
     HRESULT r = R<IDirectSoundBuffer>(self)->Unlock(p1, n1, p2, n2);
     c.resx(r);
     return r;
@@ -1372,6 +1397,10 @@ extern "C" MMRESULT ds_shim_acmStreamConvert(HACMSTREAM s, LPACMSTREAMHEADER h, 
     }
     if (h && r == 0)        // before the log's window too: the blocks count from the stream's opening
         dt_hblocks('a', s, h->pbDst, h->cbDstLengthUsed);
+    if (h && r == 0 && dt_refill.buffer) {
+        dt_refill.stream = s;
+        dt_refill.used = h->cbDstLengthUsed;
+    }
     return r;
 }
 extern "C" MMRESULT ds_shim_acmStreamUnprepareHeader(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)

@@ -32,6 +32,8 @@
 #define RG_SNAP_BYTES 49152
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
+#define GL_SHIM_UNIT
+#include "modern/gl_shims.h"            // the OpenGL calls below go through the shims, as the C++ unit's (round 10)
 
 // The unit's work buffers (defined there, not in its header).
 extern vector3 ca_morph_vertices[CA_MAX_MESH_VERTS];

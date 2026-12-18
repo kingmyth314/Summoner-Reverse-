@@ -33,6 +33,11 @@
 #ifdef RUST_CA_MESH
 #include "engine/rust/ca_mesh_rust.h"   // the cpp_ names of the windows (Rust port round 5)
 #endif
+#ifdef MODERN_BUILD
+// The 64-bit build: the OpenGL calls below go through the shims of modern/gl_shims.h (round 10; [Debug] GlTrace).
+#define GL_SHIM_UNIT
+#include "modern/gl_shims.h"
+#endif
 
 // ---- .data (0x5a7280-0x5a7293) ------------------------------------------------------------------------
 int gr_reflection_map_bm = -1;                        // 0x5a7280 (the literal 0x5a7284 follows)
