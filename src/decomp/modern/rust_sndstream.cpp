@@ -499,6 +499,11 @@ static inline int ds_shim_replay_end(char *msg, int cap) { (void)msg; (void)cap;
 // taking it first here keeps its order (the main thread calls snd_stream_stop holding it).
 static inline void sx_lock() { EnterCriticalSection(&snd_stream_lock); }
 static inline void sx_unlock() { LeaveCriticalSection(&snd_stream_lock); }
+// The lock exists (set after snd_stream_init's comparison, cleared before snd_stream_close_all's): wav_read and
+// acm_convert take it around their comparison then, because the buffer they read into or convert from can be the shared
+// ds_stream_src_buffer (ds_stream_read_chunk) that a timer thread comparison writes and puts back meanwhile.
+static volatile bool sx_lock_ok;
+static inline bool sx_lock_if() { if (!__atomic_load_n(&sx_lock_ok, __ATOMIC_ACQUIRE)) return false; sx_lock(); return true; }
 
 static DWORD sx_first_thread;
 static inline void sx_note_thread()
@@ -514,8 +519,6 @@ static inline void sx_note_thread()
 struct sx_run {
     sx_ctx *x;
     rg_check k;
-    unsigned long long h_src, h_out;   // the two scratch buffers' hashes after the C++ (stream functions)
-    bool hash_bufs;
 };
 static unsigned long long sx_hash(const void *p, size_t n)
 {
@@ -528,7 +531,6 @@ static unsigned long long sx_hash(const void *p, size_t n)
 static void sx_begin(sx_run *r, sx_ctx *x, int f)
 {
     r->x = x;
-    r->hash_bufs = false;
     x->depth++;
     r->k.m = &M;
     r->k.f = f;
@@ -560,9 +562,10 @@ static void sx_post_add(sx_run *r, const char *name, void *p, size_t n)
     q.pre = (unsigned char *)malloc(n);
     q.cpp = (unsigned char *)malloc(n);
 }
-// The stream functions: the record of the stream (and the "data" chunk of its sound, which wav_read counts down), and
-// the two shared scratch buffers by hash (compared, not written back: both sides write the same bytes when they agree,
-// and both are refilled before every use).
+// The stream functions: the record of the stream (and the "data" chunk of its sound, which wav_read counts down). The two
+// shared scratch buffers (ds_stream_src_buffer, snd_acm_out_buf) are not snapshotted or hashed: the game thread's
+// stream opens write ds_stream_src_buffer while the timer refills another stream (the original's race), and a Rust
+// that wrote wrong bytes there shows in the replay anyway (Convert's source hash, Unlock's bytes).
 static void sx_snap_stream(sx_run *r, int stream)
 {
     if (stream < 0 || stream >= SND_MAX_STREAMS)
@@ -571,7 +574,6 @@ static void sx_snap_stream(sx_run *r, int stream)
     rg_snap_add(&r->x->snap, "snd_streams[i]", s, sizeof *s);
     if (s->buffer >= 0 && s->buffer < DS_MAX_BUFFERS)
         rg_snap_add(&r->x->snap, "ds_buffers[b].data_ck", &ds_buffers[s->buffer].data_ck, sizeof(MMCKINFO));
-    r->hash_bufs = true;
 }
 static void sx_snap_acm(sx_run *r)
 {
@@ -599,10 +601,6 @@ static void sx_cpp_end(sx_run *r)
     for (int i = 0; i < x->npost; i++) {
         memcpy(x->post[i].cpp, x->post[i].p, x->post[i].n);
         memcpy(x->post[i].p, x->post[i].pre, x->post[i].n);
-    }
-    if (r->hash_bufs) {
-        r->h_src = sx_hash(ds_stream_src_buffer, sizeof ds_stream_src_buffer);
-        r->h_out = sx_hash(snd_acm_out_buf, sizeof snd_acm_out_buf);
     }
     x->mode = 2;
     ds_shim_replay_begin();
@@ -643,12 +641,6 @@ static void sx_finish(sx_run *r)
         free(q.cpp);
     }
     x->npost = 0;
-    if (r->hash_bufs) {
-        if (sx_hash(ds_stream_src_buffer, sizeof ds_stream_src_buffer) != r->h_src)
-            rg_note(&r->k, " ds_stream_src_buffer differs;");
-        if (sx_hash(snd_acm_out_buf, sizeof snd_acm_out_buf) != r->h_out)
-            rg_note(&r->k, " snd_acm_out_buf differs;");
-    }
     for (int i = 0; i < x->nscratch; i++)
         free(x->scratch[i].p);
     x->nscratch = 0;
@@ -896,11 +888,13 @@ void snd_stream_init()
     rs_sndstream_snd_stream_init();
     sx_rs_end(&r);
     sx_finish(&r);
+    __atomic_store_n(&sx_lock_ok, true, __ATOMIC_RELEASE);
 }
 
 void snd_stream_close_all()
 {
     SX_ENTER(F_CLOSE_ALL, cpp_snd_stream_close_all(), rs_sndstream_snd_stream_close_all());
+    __atomic_store_n(&sx_lock_ok, false, __ATOMIC_RELEASE);
     sx_run r;
     sx_begin(&r, x, F_CLOSE_ALL);
     RG_SNAP_VAR(&x->snap, snd_streams);
@@ -968,6 +962,7 @@ int acm_convert(HACMSTREAM h, void *src, DWORD src_len, void *dst, DWORD dst_len
 {
     SX_ENTER(F_ACM_CONVERT, cpp_acm_convert(h, src, src_len, dst, dst_len, dst_used, src_used),
              rs_sndstream_acm_convert(h, src, src_len, dst, dst_len, dst_used, src_used));
+    bool locked = sx_lock_if();
     sx_run r;
     sx_begin(&r, x, F_ACM_CONVERT);
     sx_post_add(&r, "*dst_used", dst_used, sizeof *dst_used);
@@ -979,6 +974,8 @@ int acm_convert(HACMSTREAM h, void *src, DWORD src_len, void *dst, DWORD dst_len
     sx_rs_end(&r);
     rg_ck_i(&r.k, "result", s, c);
     sx_finish(&r);
+    if (locked)
+        sx_unlock();
     return c;
 }
 
@@ -1102,6 +1099,7 @@ int wav_descend_data(HMMIO *h, MMCKINFO *data, MMCKINFO *riff)
 int wav_read(HMMIO h, UINT bytes, BYTE *dest, MMCKINFO *ck, UINT *read)
 {
     SX_ENTER(F_WAV_READ, cpp_wav_read(h, bytes, dest, ck, read), rs_sndstream_wav_read(h, bytes, dest, ck, read));
+    bool locked = sx_lock_if();
     sx_run r;
     sx_begin(&r, x, F_WAV_READ);
     UINT n = ck && bytes > ck->cksize ? ck->cksize : bytes;
@@ -1115,6 +1113,8 @@ int wav_read(HMMIO h, UINT bytes, BYTE *dest, MMCKINFO *ck, UINT *read)
     sx_rs_end(&r);
     rg_ck_i(&r.k, "result", s, c);
     sx_finish(&r);
+    if (locked)
+        sx_unlock();
     return c;
 }
 

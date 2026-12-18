@@ -41,8 +41,9 @@ const MUTANTS = [
   ["rs_sndstream_snd_timer_proc", "sndstream_w_LeaveCriticalSection(lock_ptr());", ""],
   ["kill_timer", "(*s).timer = 0;", "(*s).timer = 1;"],
   ["get_writable", "writable((*s).write_pos, play, (*s).ring_size)", "writable((*s).write_pos, play, (*s).ring_size).wrapping_add(1)"],
-  // (fill_acm's seek back over an unconverted rest, src_used < got, never happened with the MS-ADPCM driver: not the mutant)
   ["fill_acm", "(*s).flags |= SND_STREAM_ENDED;", "(*s).flags |= SND_STREAM_LOOPING;"],
+  // the seek back over a rest the converter left (src_used < got): reached through the fake converter's injected short use
+  ["fill_acm", "src_used.wrapping_sub(got) as i32", "got.wrapping_sub(src_used) as i32"],
   ["fill_pcm", "if *written < bytes {", "if *written <= bytes {"],
   ["fill_silence", "fill = 0;", "fill = 1;"],
   ["stop", "(*s).buffer = -1;", "(*s).buffer = 0;"],
@@ -58,7 +59,7 @@ const MUTANTS = [
   ["convert", "*src_used = h.cb_src_length_used;", "*src_used = h.cb_dst_length_used;"],
   ["acm_size", "ACM_STREAMSIZEF_DESTINATION)", "ACM_STREAMSIZEF_SOURCE)"],
   ["rs_sndstream_acm_stream_size_b", "n as i32", "n as i32 + 1"],
-  ["acm_init_impl", "< 0x0332_0000", "< 0x0300_0000"],
+  ["acm_init_impl", "sndstream_w_acmDriverPriority(acm_driver_id, 0, 0)", "sndstream_w_acmDriverPriority(acm_driver_id, 1, 0)"],
   ["rs_sndstream_acm_close", "acm_initialized = 0;", ""],
   ["rs_sndstream_wav_open", "(*p).cb_size = 0;", "(*p).cb_size = 2;"],
   ["descend_data", ".wrapping_add(4)", ".wrapping_add(0)"],
@@ -143,7 +144,7 @@ if (!mut) {
   process.exit(diffs || zero.length || status ? 1 : 0);
 }
 
-const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => m[0] === mut);
+const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => m[0] === mut);   // a name can have two rows (fill_acm)
 if (!list.length) { console.error(`no mutant for ${mut}; known: ${MUTANTS.map((m) => m[0]).join(", ")}`); process.exit(2); }
 const text = readFileSync(join(rsDir, "sndstream.rs"), "utf8");
 const glueRs = join(rsDir, "glue.rs").replace(/\\/g, "/");

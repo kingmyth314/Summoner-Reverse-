@@ -310,7 +310,12 @@ MMRESULT ds_shim_acmStreamPrepareHeader(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD
 }
 MMRESULT ds_shim_acmStreamConvert(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)
 {
-    MMRESULT r = fail_now() ? MMSYSERR_ERROR : acmStreamConvert(s, h, flags);
+    // The injected event here is not a failure but a converter that leaves the last 7 source bytes unused (MS-ADPCM
+    // converted every read whole in every case): fill_acm and ds_stream_read_chunk then seek back over them.
+    bool short_use = fail_now();
+    MMRESULT r = acmStreamConvert(s, h, flags);
+    if (r == 0 && short_use && h->cbSrcLengthUsed > 7)
+        h->cbSrcLengthUsed -= 7;
     log_hdr("acmStreamConvert", s, h, r);
     return r;
 }
