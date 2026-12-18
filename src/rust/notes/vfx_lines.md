@@ -72,7 +72,7 @@ stubs (never called).
 | `gr_set_use_buffered_alpha_polys` (1) | check mode | a + b |
 | `gr_clip_and_project_poly` (1) | check mode, one call in 7 | a + b |
 | `gr_line_3d`, `gr_line_3d_world`, `gr_poly`, `gr_bitmap_3d_projected`, `gr_bitmap_3d_oriented_quad`, `gr_bitmap_3d`, `gr_bitmap_3d_oriented`, `gr_line_quad_3d` (8) | trace-only (they draw) | a + b |
-| `cmd_use_buffered_alpha_polys` (1) | trace-only (the console) | b; a once `vfx_lines-buffered-console` has run |
+| `cmd_use_buffered_alpha_polys` (1) | trace-only (the console) | a (`vfx_lines-buffered-console`, 4 calls on the coverage build, 17:16) + b |
 | `vfx_material::vfx_material`, `vfx_channel::vfx_channel` (2) | left in C++: constructors, no caller | - |
 | `vfx_material::reset`, `vfx_channel::clear` (2) | not ported: called only by those two constructors | - |
 | `vfx_zero_record18`, `vfx_stub_564f10`, `vfx_ptr_pair`, `vfx_stub_5653f0` (4) | not ported: no reference | - |
@@ -149,7 +149,11 @@ CHECKS
   same tree before comparing captures.
 - Acceptance (requested in `R10\game\requests.md`): `combat-golems`, `fx-firewall-areas`, `lateboss-titus`,
   `writer-gameplay-console` (the only scenario kind with 3D lines), `vfx_lines-buffered-console`.
-- Planted faults: `--define VFX_LINES_FAULT_QUAD` and `VFX_LINES_FAULT_FRAME` (glue, `--rust` builds only).
+- Planted faults (defines, in the glue): `VFX_LINES_FAULT_QUAD` (`--rust`; camera-facing quads 0.1% too large):
+  `GrTrace` must differ. `VFX_LINES_FAULT_FRAME` (an animated texture shows its next frame): `--rust-check` must log
+  `frame_bitmap differs`; with `--rust`, `GrTrace` is expected to stay identical and the captures (and `GlTrace`) to differ.
+- Compare captures settled against `--rust`, with the helper's font fix 4d8f97b4 in both. Two plain runs of
+  `vfx_lines-buffered-console` differed in 6 of 7 captures (game agent, 17:16, before that fix; the cause there is Inferred).
 
 ## Times (Observed, from the clock)
 
