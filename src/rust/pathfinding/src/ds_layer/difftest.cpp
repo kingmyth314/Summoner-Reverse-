@@ -53,6 +53,7 @@ static float rnd_float()
     case 4: { unsigned u = rnd() << 16 ^ rnd(); float f; memcpy(&f, &u, 4); return f; }
     case 5: return -(float)pick(1000) / 100.0f;
     case 6: return 1.0e10f;
+    case 7: case 8: return (float)(1 + pick(4)) / 4.0f;   // (fade steps that end on 0.0 exactly)
     default: return (float)pick(12000) / 10000.0f - 0.05f;
     }
 }
@@ -85,6 +86,7 @@ bool RealtimeTimer::elapsed() { return value >= 0 && fake_now >= value; }
 static const GUID G_3DBUF = { 0x279afa86, 0x4981, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
 static const GUID G_LISTENER = { 0x279afa84, 0x4981, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
 static const GUID G_KS = { 0x31efac30, 0x515c, 0x11d0, { 0xa9, 0xaa, 0x00, 0xaa, 0x00, 0x61, 0xbe, 0x93 } };
+static int force_fail_csb;   // the next CreateSoundBuffer fails (ds_init's primary buffer: the C2 retry)
 static HRESULT fhr() { return fails() ? (HRESULT)(0x88780000u | (unsigned)pick(0xb0)) : 0; }
 
 struct FakeKs : IKsPropertySet {
@@ -202,7 +204,8 @@ struct FakeDS : IDirectSound {
     {
         // (no failure for a 3D sound buffer: ds_create_buffer then asks the NULL buffer for its 3D interface, a crash of
         // the original too: notes, "Found on the way")
-        if (d->dwFlags != 0x200d2 && fails()) {
+        if (force_fail_csb > 0 || (d->dwFlags != 0x200d2 && fails())) {
+            force_fail_csb--;
             if (chance(50)) *out = NULL;
             return (HRESULT)0x8007000e;
         }
@@ -421,9 +424,18 @@ static bool paused_without_buffer()
     return false;
 }
 
+// The same state leaves a signature on a channel with no buffer: ds_get_frequency and ds_set_frequency call through it.
+static bool sig_has_buffer(int s)
+{
+    int ch = ds_get_channel(s);
+    return ch >= 0 && ds_channels[ch].pdsb;
+}
+
 static void do_init()
 {
+    force_fail_csb = chance(30) ? 1 + pick(2) : 0;
     ds_init((HWND)0x1234, 22050, 16, 2, chance(50), chance(30), chance(60));
+    force_fail_csb = 0;
     nsigs = 0;
 }
 
@@ -476,14 +488,15 @@ int main(int argc, char **argv)
             break;
         }
         case 11: case 12: ds_stop(any_sig()); break;
-        case 13: case 14: ds_stop_fade(any_sig(), pick(3) ? pick(3000) : pick(80)); break;
+        case 13: case 14: { static const int edge[] = { 0, 74, 75, 76, 149, 150, 225, 300, 750 };   // (the 75 ms steps)
+                            ds_stop_fade(any_sig(), pick(3) ? pick(3000) : edge[pick(9)]); break; }
         case 15: case 16: case 17: fake_now += 75; ds_do_frame(); break;
         case 18: ds_set_volume(any_sig(), rnd_float()); break;
         case 19: ds_set_pan(any_sig(), rnd_float()); break;
-        case 20: { int s = any_sig(); if (ds_get_channel(s) >= 0) ds_set_frequency(s, (unsigned)pick(100000)); break; }   // (not with a dead signature: ds_channels[-1])
+        case 20: { int s = any_sig(); if (sig_has_buffer(s)) ds_set_frequency(s, (unsigned)pick(100000)); break; }   // (not with a dead signature: ds_channels[-1])
         case 21: ds_is_playing(any_sig()); break;
         case 22: { int c = live_buffer(); if (c >= 0 && ds_buffers[c].pcm_format) { int r = 0, bb = 0, ch = 0; ds_get_format(c, &r, chance(50) ? &bb : NULL, &ch); } break; }
-        case 23: { unsigned f = 0; ds_get_frequency(any_sig(), &f); break; }
+        case 23: { unsigned f = 0; int s = any_sig(); if (ds_get_channel(s) < 0 || sig_has_buffer(s)) ds_get_frequency(s, &f); break; }
         case 24: ds_get_num_playing_channels(); break;
         case 25: ds_set_group_volume(pick(7) - 2, rnd_float()); break;
         case 26: if (b < 0 || b >= DS_MAX_BUFFERS || ds_buffers[b].pcm_format) ds_estimate_duration(b); break;
@@ -508,11 +521,11 @@ int main(int argc, char **argv)
         case 41: if (ds_primary_buffer && chance(20)) ds3d_init_listener(); break;
         case 42: if (chance(3)) ds3d_release_listener(); break;
         case 43: if (chance(3) && ds_direct_sound) ds_eax_init(); break;
-        case 44: if (chance(3)) { ds_close(); nloaded = 0; } break;
+        case 44: if (chance(8)) { ds_close(); nloaded = 0; } break;
         case 45: { int c = live_buffer(); if (c >= 0 && ds_buffers[c].pdsb) ds_is_3d_buffer(ds_buffers[c].pdsb); break; }
         case 46: { int c = live_buffer(); int ch = pick(DS_MAX_CHANNELS);
                    if (c >= 0 && ds_buffers[c].pdsb && !ds_channels[ch].pdsb) ds_duplicate_buffer(ds_buffers[c].pdsb, ch); break; }
-        case 47: { int c = live_buffer(); if (c >= 0 && ds_buffers[c].pdsb) { IDirectSound3DBuffer *o = NULL; ds_get_3d_interface(ds_buffers[c].pdsb, &o); } break; }
+        case 47: { int c = live_buffer(); if (c >= 0 && ds_buffers[c].pdsb) { IDirectSound3DBuffer *o = (IDirectSound3DBuffer *)(intptr_t)0x1230; ds_get_3d_interface(ds_buffers[c].pdsb, &o); } break; }
         case 48: ds_channel_is_playing(pick(DS_MAX_CHANNELS)); break;
         case 49: { int ch = pick(DS_MAX_CHANNELS); if (ds_channels[ch].pdsb) ds_channel_unpause(ch); break; }
         case 50: { int ch = pick(DS_MAX_CHANNELS); if (chance(30)) ds_channel_release(ch); else ds_channel_update_fade(ch); break; }

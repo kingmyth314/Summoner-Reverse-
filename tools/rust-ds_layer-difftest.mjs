@@ -92,7 +92,7 @@ const MUTANTS = [
   ["rs_ds_layer_ds3d_close", "ds3d_initialized = 0;", "", "ds3d_close"],
   ["rs_ds_layer_ds3d_release_listener", "ds3d_listener = null_mut();", "", "ds3d_release_listener"],
   ["rs_ds_layer_ds3d_init", "if (support & KSPROPERTY_SUPPORT_SET) | KSPROPERTY_SUPPORT_GET != 3 {", "if support != 3 {", "ds3d_init"],
-  ["rs_ds_layer_ds3d_init_listener", "ds3d_listener = null_mut();\n            return -1;", "return -1;", "ds3d_init_listener"],
+  ["rs_ds_layer_ds3d_init_listener", "ds3d_listener = null_mut();\n            return -1;", "ds3d_listener = null_mut();\n            return 0;", "ds3d_init_listener"],
 ];
 
 function mutate(text, [fn, from, to]) {
@@ -145,14 +145,20 @@ function link(lib, tag) {
 }
 
 // Runs R seeds; returns the rows of the check's at-exit report summed.
-function runAll(exe, cases, runs) {
+function runAll(exe, cases, runs, tolerant = false) {
   const rows = new Map();
-  let firstDiffs = "", info = "";
+  let firstDiffs = "", info = "", crashed = 0;
   const seed = Number(opt("--seed", "1"));
   for (let r = 0; r < runs; r++) {
     const p = spawnSync(exe, [String(cases), String(seed * 1000 + r)], { encoding: "latin1", maxBuffer: 1 << 27, timeout: 600000 });
     const o = (p.stdout || "") + (p.stderr || "");
-    if (!/at exit: per function/.test(o)) { console.error(`run ${r}: no result (exit ${p.status})\n${o.slice(-3000)}`); process.exit(1); }
+    if (!/at exit: per function/.test(o)) {
+      // A mutant may crash the Rust side (the C++ runs first, so the C++ state never carries the mutant's error);
+      // the unmutated driver never crashes (src/rust/notes/ds_layer.md).
+      if (tolerant) { crashed++; continue; }
+      console.error(`run ${r}: no result (exit ${p.status})\n${o.slice(-3000)}`);
+      process.exit(1);
+    }
     if (!info) info = o.split("\n").filter((l) => /ds_layer difftest:|at exit: \d+ differences|events:/.test(l)).join("\n");
     if (p.status) firstDiffs += `run ${r}: exit ${p.status}\n`;
     for (const line of o.split("\n")) {
@@ -164,7 +170,7 @@ function runAll(exe, cases, runs) {
     }
     if (/differs/.test(o) && firstDiffs.length < 4000) firstDiffs += o.split("\n").filter((l) => /differs/.test(l)).slice(0, 4).join("\n") + "\n";
   }
-  return { rows, firstDiffs, info };
+  return { rows, firstDiffs, info, crashed };
 }
 
 const lib = buildRust(join(rsDir, "ds_layer", "difftest_root.rs"), join(out, "libds_layer.a"));
@@ -202,11 +208,11 @@ for (const m of list) {
   writeFileSync(root, readFileSync(join(rsDir, "ds_layer", "difftest_root.rs"), "utf8")
     .replace('#[path = "../glue.rs"]', `#[path = "${glueRs}"]`).replace('#[path = "../ds_layer.rs"]', `#[path = "${file.replace(/\\/g, "/")}"]`));
   const exe = link(buildRust(root, join(out, "libds_layer-mutant.a")), "-mutant");
-  const { rows } = runAll(exe, cases, Math.min(runs, 6));
+  const { rows, crashed } = runAll(exe, cases, Math.min(runs, 6), true);
   const row = rows.get(m[3]);
-  const caught = row && row[2] > 0;
+  const caught = (row && row[2] > 0) || crashed > 0;
   if (!caught) missed++;
-  console.log(`mutant ${m[0]} (${m[1].replace(/\n/g, "\\n").slice(0, 50)}): ${row ? `${row[2]} differences in ${row[0]} ${m[3]} calls` : "no row"} -> ${caught ? "caught" : "NOT CAUGHT"}`);
+  console.log(`mutant ${m[0]} (${m[1].replace(/\n/g, "\\n").slice(0, 50)}): ${row ? `${row[2]} differences in ${row[0]} ${m[3]} calls` : "no row"}${crashed ? `, ${crashed} runs crashed` : ""} -> ${caught ? "caught" : "NOT CAUGHT"}`);
 }
 console.log(`${list.length - missed} of ${list.length} mutants caught`);
 process.exit(missed ? 1 : 0);
