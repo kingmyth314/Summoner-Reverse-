@@ -23,7 +23,10 @@
 //   --skip NAME   drops every call of that name (repeatable);
 //   --all         lists every differing frame of part 1 (at most 50);
 //   --last N      drops the frames after N (each epoch);
-//   --context N   lines of common history before the first difference (default 3).
+//   --context N   lines of common history before the first difference (default 3);
+//   --mmio-blocks also compares the mmio files' data blocks (left out by default: a stream's refill seeks back over
+//                 the source bytes ACM did not convert, so what passes through mmio depends on the refill sizes);
+//   --raw-ids     keeps the logged object ids (by default renumbered per kind by first appearance, game thread first).
 // The first difference of part 1 is classed: "answer" when only the result of a '?' call differs (the device or real
 // time, not the code), "result" when only another result or out value differs, else "call" (the code asked the device
 // for something else). Exit code: 0 identical, 1 differs, 2 usage or a missing file.
@@ -43,7 +46,7 @@ const all = flag("all");
 const skip = new Set(optAll("skip"));
 const context = Number(optAll("context")[0] ?? 3);
 const last = Number(optAll("last")[0] ?? 0);
-const rawIds = flag("raw-ids");
+const rawIds = flag("raw-ids"), mmioBlocks = flag("mmio-blocks");
 const lifecycle = new Set(["dsb.stop", "release", "add_ref"]);
 const timing = (name) => /^(\?dsb\.get_current_position|dsb\.lock|dsb\.unlock|mmio|acmStream(Size|PrepareHeader|Convert|UnprepareHeader))/.test(name);
 
@@ -76,6 +79,9 @@ function load(file) {
     w.line = w.join(" ");
     if (last > 0 && frame > last) return;
     if (thr === "b") {
+      // mmio blocks only with --mmio-blocks: a stream's refill seeks back over the source bytes ACM did not use, so
+      // what passes through mmio depends on the refill sizes (real time); the game thread's reads are compared in part 1.
+      if (w[3][0] === "m" && !mmioBlocks) return;
       const key = `${ep}:${w[3]}`;
       if (!blocks.has(key)) blocks.set(key, []);
       blocks.get(key).push({ n: Number(w[4]), h: w[5], frame, ep, no: i + 1 });
