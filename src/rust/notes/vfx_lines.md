@@ -59,7 +59,8 @@ the clip codes and the position, which `gr_rotate_vertex` writes. `gr_bitmap_3d*
 nothing reads it. The Rust starts all of them at zero. One exception in a function not ported: `gr_draw_sphere` and
 `gr_draw_arrow_3d` leave `_unk1a` unset, and `GrTrace` hashes it in `line_3d` (script editor only).
 
-**Step 4, dual calls:** requested for `0x55bc00` (`R10\dual\requests.md`). Struck for `0x53edd0` (it draws) and the three
+**Step 4, dual calls:** `0x55bc00` against the original in the game: 60 of 60 compared calls the same (Observed by the
+game agent, 2026-12-18, `02-iron-golem`, a summon and walls of fire; the C++ as at e13592e0, unchanged since). Struck for `0x53edd0` (it draws) and the three
 stubs (never called).
 
 ## The scope ledger
@@ -134,7 +135,8 @@ clip and polygon-buffer units; stand-ins for the projection, the back end, bitma
 functions run through the glue with every call compared; the 11 others directly, the whole world and the log of back-end
 calls compared. One drawing call in ten starts with a full polygon buffer, so `gr_poly_begin` flushes.
 
-Results (Observed, 2026-12-18): MAIN_RESULT
+Results (Observed, 2026-12-18): three runs of 20,000 rounds (seeds 1, 2, 3): 0 differences in all 43 rows,
+20,000 to 320,000 cases per function and seed. Mutants (400 rounds): 43 of 43 caught.
 
 **What it found:** the shims called `sin` and `cos`; clang compiles `(float)sin(angle)` of a float to `sinf`, and 4 of
 8,000 quads differed in the last bit. The shims now hold the C++'s own expression.
@@ -146,7 +148,13 @@ which can flush and leave others behind (the full-buffer cases were added for it
 
 ## Checks
 
-CHECKS
+All Observed, 2026-12-18:
+- `cargo test --release`: 224 passed (3 of this module).
+- Links, "unresolved 0; multiply defined 0": x64 `--rust` (before the font fix 4d8f97b4 was merged), `--rust-check`,
+  `--config fixed` (VC6); plain x64: still in the queue. No settled build: no settle site.
+- Strict sweep of the four units after the windows: 54 match, 0 lost.
+- The units' text outside the windows is unchanged since the D27610 commit (the window lines stripped and compared).
+- The game was not run by the porter. The acceptance runs had not come back when this was written (Unknown).
 
 ## For the lead
 
@@ -163,4 +171,5 @@ CHECKS
 ## Times (Observed, from the clock)
 
 Start 16:51. D27610 found and committed, Rust written: 17:03. First difftest build 17:08. 0 differences, committed:
-17:13. END
+17:13. The mutants, the test's gaps closed: 17:31. The
+rest was the build lock's queue (up to 24 minutes a turn): the VC6 build ended 17:57.
