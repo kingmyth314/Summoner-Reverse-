@@ -53,4 +53,39 @@ RESULTS (pending at the first commit: the game slots were held; see the next com
 
 ## Job 2: the fixed clock
 
-PENDING
+The save list's "new savegame" row is dated by `time()` (`saveload_scan_saves`, save mode), and the screen draws its
+hour and date (`saveload_draw_info`: `localtime`). Under repeatable runs that text changed from minute to minute.
+
+The hook (Observed in the code, 2026-12-17):
+- `include/modern/repro_time.h`: `extern "C" time_t modern_repro_time(time_t *t)`, a plain function for the C++ and
+  the Rust glue alike (a stand-in for out-of-game tests with `REPRO_TIME_STANDIN`).
+- `modern/repro.cpp` defines it in every clang build: under `FIXED_BUILD`, when `exp_repro_clock_on()` (the
+  virtual clock of `[Debug] FixedFrameTime`, experimental/repro.cpp) it returns 2026-01-01 12:00:00 UTC
+  (`REPRO_TIME_FIXED_BASE`, 1767268800) plus `exp_repro_timer_get(1)`, the virtual clock's whole seconds (1 at each
+  epoch, then the frame time per game frame); otherwise `time()` itself, the real clock. Each call is logged in
+  summonerfix.log ("repro time: fixed N (FixedFrameTime)" or "repro time: real N"), once per opening of the save
+  screen. The Rust builds' timer lanes call the same C++ `exp_repro_*` (modern/rust_mem_time.cpp), so the clock is
+  one in every build (Inferred from the code).
+- `game/new_saveload.cpp`, under `#ifdef MODERN_BUILD` after its includes and outside every function (the saveload
+  porter's rename windows go around the functions): `#include "modern/repro_time.h"` and
+  `#define time(p) modern_repro_time(p)`. The macro is function-like, so the row's `time` field and `e->time` are
+  untouched. The VC6 build never sees it: the strict sweep of the unit gives 37 matched, 0 lost (Observed).
+- The Rust saveload port calls `modern_repro_time` where the C++ calls `time()` (answered in the round's requests
+  file, 22:30).
+
+Outside repeatable runs everything reads the real clock: without `FixedFrameTime` the function is `time()`. That is
+the case in the player build (the key is a `[Debug]` key of the test folders only) and in the 32-bit clang build
+(no virtual clock is set). The item is listed in docs/future/rust-full-port.md, "Before the switch" (the lead's row,
+2026-12-17): it goes with the harness at the project's end.
+
+The save files' own dates are the file system's: the list shows every save in the folder's `savetest\` with its
+write time, and repro-run.mjs dates `repro.sav` "now" when it copies it in (`utimesSync(dst, now, now)`). So:
+- the state hash leaves the file rows' times out unless `#ini Debug ScreenTraceSaveTimes=1` (job 1);
+- for the same drawn dates in both slots and every run, a scenario needs the same saves in `savetest\` of both
+  folders with fixed dates. The simplest form: repro-run.mjs dates `repro.sav` with a fixed time instead of
+  `now` (e.g. `new Date(Date.UTC(2026, 0, 1, 12))`, the hook's base), and a save-screen scenario shows only
+  `repro.sav` (the folders hold different other saves: writer-files-saveload-screens-v2's notes) or the run copies
+  its own set of saves in and sets their dates (`utimesSync`) before the load. repro-run.mjs is not in my files: the
+  lead decides (proposed, not done).
+- until then compare save-screen runs in one folder: the rows are hashed by file name, level and description, and
+  those are a folder's own.
