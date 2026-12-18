@@ -55,6 +55,7 @@
 #include "engine/s3d/s3d.h"
 #include "vsdk/geom/vfx.h"
 #include "modern/modern.h"
+#include "modern/gl_shims.h"
 #include "experimental/experimental.h"
 
 int grt_on = -1;            // -1: the keys not read yet; 0 off; 1 on (vk_dispatch.cpp tests it before each call)
@@ -671,7 +672,8 @@ void grt_gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient
         grt_call.i(ci->action_anim); grt_call.i(ci->state_anim); grt_call.i(ci->frame);
         grt_call.f(ci->phase);
         int anim = ci->action_anim > -1 ? ci->action_anim : ci->state_anim;
-        if (ci->times && anim > -1 && anim < 100)
+        // Only the character's own animations: alloc_buffers sets no other entry of times[] (heap bytes; 2026-12-18).
+        if (ci->times && ci->character && anim > -1 && anim < ci->character->num_anims)
             grt_call.i(ci->times[anim]);
         grt_part_end("anim");
         // The skin matrices: as many as the instance allocated (character_instance::alloc_buffers: its character's
@@ -709,6 +711,7 @@ static void grt_frame_reset()
 
 void modern_gr_trace_frame()
 {
+    gl_trace_frame();       // [Debug] GlTrace (modern/gl_shims.cpp), at the same frame boundary
     if (grt_on < 0)
         grt_init();
     if (grt_on <= 0)

@@ -28,6 +28,12 @@
 #include "vsdk/gr/gr.h"
 #include "vsdk/geom/vfx.h"
 
+#ifdef MODERN_BUILD
+// The 64-bit build: the OpenGL calls below go through the shims of modern/gl_shims.h (round 10; [Debug] GlTrace).
+#define GL_SHIM_UNIT
+#include "modern/gl_shims.h"
+#endif
+
 // Original __FILE__ of this unit (literal 0x59c524).
 #define LEVELRENDER_CPP "D:\\projects\\Summoner\\pccode\\Engine\\rendering\\levelrender.cpp"
 
