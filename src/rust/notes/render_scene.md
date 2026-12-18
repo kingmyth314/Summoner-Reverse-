@@ -11,7 +11,18 @@ the unit, `tools/rust-render_scene-difftest.mjs` with `src/rust/pathfinding/src/
 
 ## Times (Observed, from the clock, 2026-12-18)
 
-@TIMES@
+| Step | Time |
+|---|---|
+| Start (base e13592e0) | 16:51 |
+| End of the pre-port check | 16:56 |
+| The Rust and the glue written, all compiling | 17:08 |
+| First `--rust` link (unresolved 0; multiply defined 0) | 17:19 |
+| Difftest 77,000 cases, 0 differences | 17:30 |
+| The lead's request: the entry pool; fix committed | 17:36 / 17:38 |
+| Waiting in the build queue | 17:38-18:13 |
+| Sweep, difftests, mutants | 18:13-@END@ |
+
+Code lines (not blank, not a `//` comment): the unit 2,325, the Rust 3,136 (with the offset tables and the unit tests).
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -115,7 +126,32 @@ buffer (`lobj_side`), because a level has thousands. The callees of the compared
 idempotent within a frame: `Character::get_move_fade_alpha` frees a finished fade, and the bone functions fill a cache.
 No sampling was needed: the most frequent comparisons are about 75 light rankings and 32 fog queries a frame.
 
-@RESULTS@
+### Coverage classes
+
+Class (a) needs the game agent's comparison (settled against `--rust`), not run yet on 2026-12-18 at 18:25.
+
+| Class | Functions |
+|---|---|
+| (a), reached by the scenarios of `reach-r6.md` | 64 |
+| (a), reached by the round's new scenarios | the eight `cmd_*` (`writer-console-scene`, which ran and repeated on the plain build) |
+| (a) if the dragon scenarios run (`writer-scene-dragon-forest`, `-jade`), and (b) | `levelrender_fade_out_start` |
+| (b), difftest with a caught mutant | `char_fog_set`, `fog_set_level_default`, `fog_restore_level_default`, `levelrender_get_flag_22fb6f7` |
+| (c) | none |
+
+Every function also has a mutant in the difftest.
+
+## Check results (Observed, 2026-12-18)
+
+| Check | Result |
+|---|---|
+| `cargo test --release` | 226 passed, 5 of them new |
+| Strict sweep of the unit, after the pool fix | 66 match, 11 differ, 0 lost |
+| `tools/rust-render_scene-difftest.mjs`, 770,000 cases, seeds 1, 2 and 3 | 0 differences |
+| the same with `--check-glue`, 154,000 cases (the check build's own wrappers and snapshots) | 0 differences, no `differs` line |
+| `--mutate all`, 77,000 cases each | 75 of 77 caught. The two missed (`levelrender_add_items`, `levelrender_add_lobj`) changed an edge the random world seldom meets; @MUT2@ |
+| Link builds | by the game agent / the lead (the lead's decision, 18:13). An earlier `--rust` link of this module, before the pool fix and the helper's merge, gave unresolved 0; multiply defined 0 |
+
+Not done here: no game run, no `--rust-check` link, no speed measurement.
 
 ## Traps (Observed)
 
@@ -143,7 +179,7 @@ both follow. Shipped and 32-bit builds keep 0xc800. The Rust's constant is asser
 with the capacity of each kind.
 
 **The difftest** fills the pool through the three builders on both sides: the entry at Sum.exe's capacity is kept, and both
-sides stop at the same entry with the same pool. @POOLTEST@
+sides stop at the same entry with the same pool. Observed: entries 3,200, 673 and 1,828 kept; both sides stop at 4,266, 1,066 and 2,560.
 
 **How near the old limit any run came:** not near it. The game logs of rounds 3 to 10 hold 16,053
 five-second "draw lists peak" reports from 3,138 runs (Observed, read on 2026-12-18): at most 364 sorted, 142 opaque and 633 attach
