@@ -883,11 +883,16 @@ sound units call DirectSound, ACM, mmio and the multimedia timer through small C
 `[Debug] DsTrace=1` (64-bit `FIXED_BUILD` builds, off by default) writes one line per call to `agent\dstrace.txt`
 (`DsTraceFile`; `DsTraceLast`, default `StateTraceLast`; `DsTraceBeforeEpoch`): frame, thread (`m` the game, `t` the
 stream timer), method, object by kind and creation order (`B12`, never a pointer), arguments, result, out values, data
-as hashes, and a hash per 64 KiB of each buffer's data. Copy it after the run, as the sound log.
-`node tools/ds-trace-diff.mjs A B [--no-results] [--no-queries] [--strict-timer] [--skip NAME] [--all] [--last N]`
-compares the game thread's calls in order (first difference classed `answer` / `result` / `call`), the timer thread's
-calls without the refills whose number depends on real time, and the buffers' data blocks up to the shorter run.
-The shims also hold the sound lanes' check-mode recorder (`ds_shim_rec_*`, `ds_shim_replay_*`, per thread).
+as hashes, and a hash per 64 KiB of each mmio file's and ACM stream's data. Copy it after the run, as the sound log.
+`node tools/ds-trace-diff.mjs A B [--no-results] [--no-queries] [--strict-timer] [--skip NAME] [--all] [--last N]
+[--raw-ids] [--mmio-blocks]` compares the game thread's calls in order (first difference classed `answer` / `result` /
+`call`), the timer thread's calls without the refills whose number depends on real time, and the ACM streams' decoded
+data blocks where both runs have them; ids are renumbered by first appearance. `--no-results` drops results, the
+device's real-time answers and the channel ends (stop, release) that follow them. The shims also hold the sound lanes'
+check-mode recorder (`ds_shim_rec_*`, `ds_shim_replay_*`, per thread). **Observed** 2026-12-17: unpaced runs go about 5
+times faster than real time, so by default two plain walks differ at a `?dsb.get_status` answer; with `--no-results`
+two plain walks, settled against `--rust` (walk, and the Undead Rider paced with `repro-run --pace`) are identical; a
+planted fault in the ds layer (volume - 1) is caught at frame 1 and not by SoundTrace or the state trace.
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
