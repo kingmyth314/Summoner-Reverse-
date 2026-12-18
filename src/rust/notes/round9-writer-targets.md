@@ -107,12 +107,21 @@ writer-assess-enemy-v2 ("23:30") were written ahead of the clock; the files were
 - **`snd_stream_fill_pcm`, `ds_create_buffer`, `ds_fill_buffer`:** PCM streams and PCM one-shots; every sound the
   scenarios load is ADPCM (Inferred from their never being reached in round 6's 200 runs); which files, if any, are
   PCM is Unknown (the packfiles were not read).
-- **Journal list scrolling** (`journal_list_scroll_*`, `journal_drag_scrollbar` for the lists): the arrows and thumbs
-  act only with more than 10 quests in one list; no test save has more than 5 active quests (savinfo, all 66).
 - **The Assess screen with three or more extra resistances** (the automap / side_screens porters' request, for the
   text past 9 lines): which enemies have them is Unknown; the Fire Salamanka's text length is in writer-assess-enemy's captures.
 - **A permanent (table) map label** to click: none is revealed on the dock, the palace or the catacombs maps (Observed
   in the captures aml-a, aly-a).
 - **`cmd_save_map_labels`, `automap_labels_save`:** they rewrite automap_labels.tbl in the test folder: not sent.
-- **`state_credits_enter` / `_frame`, `state7_*`, `state_debug_help_enter`:** game states 9 and 7, entered only through
-  the state table (no `gameseq_set_state(9)` or `(7)` in the source); a harness `calli 401020 9` would reach them.
+- **`state7_*`, `state_debug_help_enter`:** game state 7, entered only through the state table (no
+  `gameseq_set_state(7)` in the source); writer-states-credits-debughelp enters it with the harness. *Correction
+  (23:40):* an earlier version of this line said the same of state 9; it is wrong: `goto_credits`
+  (level_script_templeint2.cpp, called by the main menu's Credits) is `gameseq_set_state(9)`, and the game agent's
+  reach update shows state_credits_enter / _frame reached by writer-r9-help-credits.
+- **`credits_mouse_in_panel`:** the credits screen (21) is current only in state 9, and every caller of
+  `interface_mouse_over_panel` is gameplay or world-pick code that runs in state 4 (gameplay.cpp, gametarget.cpp,
+  unnamed_input_0x4343a0.cpp), so a mouse move over the credits calls nothing (Inferred from a source scan).
+- **Journal description scrolling** (`journal_desc_scroll_*`, the description thumb): the longest quest stage text
+  in events.tbl is 441 characters (Durgan's Lucky Charm; Observed in extracted/tables/events.tbl), which wraps to
+  fewer lines than the page of 10 at the 1024 layout's 920-pixel width (Inferred: about 80 characters a line, plus
+  the two lines journal_select_quest adds). The list scrolling needs more than 10 active quests in one list: no test
+  save has more than 5 (a save made for it, for example with tools/testsaves/sidequests.mjs, could).
