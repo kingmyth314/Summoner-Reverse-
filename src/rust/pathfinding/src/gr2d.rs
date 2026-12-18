@@ -478,7 +478,7 @@ mod tests {
 
     #[test]
     fn grey() {
-        assert_eq!(lightened_grey(255.0, 255.0, 255.0), 1.0);
+        assert!((lightened_grey(255.0, 255.0, 255.0) - 1.0).abs() < 1e-6); // the float constants are not exact inverses
         assert!((lightened_grey(0.0, 0.0, 0.0) - 0.6).abs() < 1e-6);
     }
 }
