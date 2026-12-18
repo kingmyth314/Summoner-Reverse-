@@ -137,6 +137,10 @@ them is the header that declares them. They stay compiled in C++.
 
 - `lights_shade_vertices` runs `lights_shade_point`'s point-light case inline, with the colour sum in a local; only the spot
   light's case is a call. The table, the radii and the colours are read from C++'s records.
+- Nothing in the loop goes through memory but the records: the position (the world's, or the instance's) is an offset taken
+  once before the loop, because nothing changes `gr_instance_depth` during a shading call. The first version borrowed the
+  point and the position for the spot light's call, and LLVM then kept both on the stack for every light (Observed in the
+  disassembly; not timed).
 - **Counters on `--rust`:** one plain add per `lights_shade_vertices` call and one for its points together; no atomics.
 - **Callers outside the module, by calls:** the character renderer and the effect meshes (Rust, through the shims
   `ca_mesh_cb_shade` and vfx's), the decals (C++) and `vk_scene_mesh.cpp` (C++, Vulkan only). Each call passes the public

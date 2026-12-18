@@ -659,7 +659,7 @@ pub unsafe extern "C" fn rs_lights_select_nearest(_a: i32, pos: *const vector3, 
     for i in 0..kept {
         let l = *selection_at(d, i);
         let mut c = v3(0.0, 0.0, 0.0);
-        shade_point(l, &mut c, at, null(), true);
+        shade_point(l, &mut c, at, null(), 0);
         (*l).sort_key = float_max(float_max(c.x, c.y), c.z);
     }
     count_n(C_SHADE_POINT, kept as u64);
@@ -692,11 +692,24 @@ pub unsafe extern "C" fn rs_lights_transform_selection() {
 
 // ---- The shading (0x51ec70-0x51f3b0, 0x51f960) ----------------------------------------------------------------------------
 
+/// The floats from a light's pos to the position lights_shade_point uses: 0, or to inst_pos inside an instance. Nothing
+/// changes gr_instance_depth during a shading call, so shade_vertices takes it once, before its loop.
+#[inline(always)]
+unsafe fn position_offset(world: bool) -> usize {
+    if !world && gr_instance_depth != 0 {
+        (offset_of!(light, inst_pos) - offset_of!(light, pos)) / 4
+    } else {
+        0
+    }
+}
+
 /// lights_shade_point: the hottest function of the game, inlined into shade_vertices and select_nearest.
 #[inline(always)]
-unsafe fn shade_point(l: *const light, color: &mut vector3, pos: vector3, normal: *const vector3, world: bool) {
-    let lp = if !world && gr_instance_depth != 0 { (*l).inst_pos } else { (*l).pos };
-    let t = type_of((*l).bits);
+unsafe fn shade_point(l: *const light, color: &mut vector3, pos: vector3, normal: *const vector3, position: usize) {
+    let p = (addr_of!((*l).pos) as *const f32).add(position);
+    let lp = v3(*p, *p.add(1), *p.add(2));
+    // The type without its sign: equal to 2 or 3 exactly when the signed field is.
+    let t = ((*l).bits & 0x3fff) as i32;
     if t == LIGHT_TYPE_POINT {
         let d = sub3(lp, pos);
         let mut dot = if normal.is_null() { len3(d) } else { dot3(*normal, d) };
@@ -718,8 +731,11 @@ unsafe fn shade_point(l: *const light, color: &mut vector3, pos: vector3, normal
         color.y = (w(color.y) + w(f) * w((*l).g)) as f32;
         color.z = (w(color.z) + w(f) * w((*l).b)) as f32;
     } else if t == LIGHT_TYPE_SPOT {
+        // Copies for the call, so that the point light's values stay in registers (a borrow of lp or pos would keep both
+        // in memory in the hot loop).
+        let (spot_lp, spot_pos) = (lp, pos);
         let mut rgb = v3(0.0, 0.0, 0.0);
-        if shade_spot(l, &lp, &pos, normal, &mut rgb) {
+        if shade_spot(l, &spot_lp, &spot_pos, normal, &mut rgb) {
             *color = add3(*color, rgb);
         }
     }
@@ -786,7 +802,7 @@ pub unsafe extern "C" fn rs_lights_shade_point(
 ) {
     count(C_SHADE_POINT);
     let mut c = *color;
-    shade_point(l, &mut c, *pos, normal, world);
+    shade_point(l, &mut c, *pos, normal, position_offset(world));
     *color = c;
 }
 
@@ -858,6 +874,7 @@ pub unsafe extern "C" fn rs_lights_shade_vertices(
     lights_shade_light_total = lights_shade_light_total.wrapping_add(n);
     lights_shade_calls = lights_shade_calls.wrapping_add(1);
     let at = *pos;
+    let position = position_offset(false);
     let mut shaded = 0u64;
     let mut i = 0;
     while i < n {
@@ -870,7 +887,7 @@ pub unsafe extern "C" fn rs_lights_shade_vertices(
             continue;
         }
         shaded += 1;
-        shade_point(l, &mut c, at, normal, false);
+        shade_point(l, &mut c, at, normal, position);
     }
     count_n(C_SHADE_POINT, shaded);
     *r = to_byte(c.x);
