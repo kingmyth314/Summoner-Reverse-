@@ -1,0 +1,38 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock; three heroes)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Target: levelrender_fade_out_start (render_scene, never
+# reached): summon_create calls it only for the four dragons (skill_table flag 0x10: spells 0x32-0x35), with the
+# dragon's cutscene; then the level fades out (levelrender_fade_alpha 254 to 0, level objects drawn with alpha, then
+# the ground culled) and back (levelrender_fade_reset). Here the forest dragon (spell 53). Also vfx_lines and lights
+# (a large effect). Harness: summon, which calls summon_create as the summon spell does. Not save 04 (its second
+# summon crashes).
+# 1800 frames = 30 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1800
+atframe 290
+info
+party
+atframe 300
+summon 53
+atframe 310
+capturefull sdf-310
+atframe 330
+capturefull sdf-330
+atframe 360
+capturefull sdf-360
+atframe 400
+capturefull sdf-400
+atframe 480
+capturefull sdf-480
+atframe 600
+capturefull sdf-600
+atframe 800
+capturefull sdf-800
+atframe 1100
+capturefull sdf-1100
+atframe 1500
+capturefull sdf-1500
+atframe 1600
+info
+party
+atframe 1800
+info

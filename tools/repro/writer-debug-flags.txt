@@ -1,0 +1,28 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock; three heroes)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Targets: frame_sleep_when_inactive and pf_debug_search_step
+# (scene_effects), behind two debug variables no code of the game writes: gameplay_no_render_60a630 = 1
+# (state_game_frame then sleeps 10 ms a frame and draws nothing) and pf_debug_mode = 7 (pf_graph_search calls an
+# empty hook per step). Harness: poke; no player path, so class (a) with a note only. Both go back to their start
+# values (0 and 1). The click walks the party, so the search runs.
+# 660 frames = 11 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=660
+atframe 120
+info
+party
+poke 59cd8c 7
+atframe 140
+click 800 480
+atframe 400
+poke 59cd8c 1
+atframe 420
+capturefull sdb-420
+atframe 440
+poke 60a630 1
+atframe 500
+poke 60a630 0
+atframe 560
+capturefull sdb-560
+party
+atframe 660
+info
