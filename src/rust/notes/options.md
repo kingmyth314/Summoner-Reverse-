@@ -20,7 +20,10 @@ screen through the player's keys and clicks and touch every control (see "Covera
 | Rust, glue, header, windows written; first build of the Rust (cargo test; the difftest's rustc build) | 22:25 / 22:26 |
 | First difftest run: 24,982 differences, all at +0x3d of SummonerOptions (the trap below); fixed; 0 in 360,000 | 22:26 / 22:27 |
 | 35 of 36 mutants caught; the gamma slider's needed a better world (below); 36 of 36 | 22:28 / 22:33 |
-| Port committed (9fab93ee); strict sweep 0 lost; link builds started | 22:29 / 22:30 |
+| Port committed (9fab93ee); strict sweep (34 match, 1 differ, 0 lost); link builds started | 22:29 / 22:30 |
+| `--rust` / `--rust-check` / plain x64 / VC6 fixed linked, each `unresolved 0; multiply defined 0` | 22:37 / 22:42 / 22:47 / 22:52 |
+| `--mutate all` rerun after the world change: 36 of 36 caught | 22:34 |
+| Acceptance request to the game agent (`R9\game\requests.md`) | 22:45 |
 
 Code lines of the unit (non-blank, not a `//` comment or preprocessor line, data tables included): 816. Of the Rust
 (the same count): 854.
@@ -125,9 +128,9 @@ No function of the unit draws a random number; no other thread calls the unit (t
 
 ### Function ledger
 
-Coverage: (a) = reached by a scenario: the game agent's coverage run of `writer-options-mainmenu`
-(`R9\scen-queue\writer-options-mainmenu.result`, 2026-12-17 22:30: 34 of 36 functions beyond load) and, to come,
-`writer-options-playmenu`; every function also has a caught mutant in the difftest, so every function is (b) as well.
+Coverage: (a) = reached by a scenario: the game agent's coverage runs of `writer-options-playmenu` (22:31: 35 of 36
+functions beyond load) and `writer-options-mainmenu` (22:30: 34 of 36; both `R9\scen-queue\*.result`, 2026-12-17);
+every function also has a caught mutant in the difftest, so every function is (b) as well.
 
 | Function | Address | Check mode | Coverage |
 |---|---|---|---|
@@ -153,15 +156,15 @@ Coverage: (a) = reached by a scenario: the game agent's coverage run of `writer-
 | options_set_antialias | 0x41f9d0 | compared | (a); (b) |
 | options_set_cfg_34 | 0x41fa20 | compared | (a); (b) |
 | options_leave | 0x41fa60 | compared (dry: unpause); in the game nested in a screen change (above) | (a); (b) |
-| options_mouse_in_panel | folded (0x4063a0) | compared | (b) only: not called in the coverage run (below) |
+| options_mouse_in_panel | folded (0x4063a0) | compared | (a) writer-options-playmenu (7,102 calls); (b) |
 | options_apply_and_save | 0x41fa90 | compared (dry: cfg save, apply detail); in the game nested | (a) writer-options-mainmenu (Accept); (b) |
 | options_restore_volumes | 0x41fae0 | compared (dry); in the game nested | (a); (b) |
-| options_frame | 0x41fb00 | compared | (a) (1,239 calls); (b) |
+| options_frame | 0x41fb00 | compared | (a) (3,551 calls in writer-options-playmenu); (b) |
 | options_handle_click | 0x41fb50 | compared (nested in frame in the game) | (a); (b) |
 | options_close | 0x41fc50 | compared (dry: the screen change) | (a); (b) |
 | options_update_buttons | 0x41fc80 | compared | (a); (b) |
 | options_button_action | 0x41fd20 | compared (dry: sounds) | (a); (b) |
-| options_drag_sliders | 0x41fff0 | compared | (a) (240 calls); (b) |
+| options_drag_sliders | 0x41fff0 | compared | (a) (360 calls in writer-options-playmenu); (b) |
 | options_draw | 0x420320 | trace-only (draws) | (a); (b) |
 | options_draw_sfx_slider | 0x420430 | trace-only | (a); (b) |
 | options_draw_music_slider | 0x420490 | trace-only | (a); (b) |
@@ -169,12 +172,11 @@ Coverage: (a) = reached by a scenario: the game agent's coverage run of `writer-
 | options_draw_gamma_slider | 0x420550 | trace-only | (a); (b) |
 
 36 ported functions: 30 compared, 6 trace-only; 0 left in C++ (the dynamic initialiser pair 0x41ee90 / 0x41eea0 is a
-static initialiser, not a function the port takes); 0 not ported. Coverage: 35 in (a) (the coverage run's 34 named
-functions beyond load, and `options_load_bitmaps` at every load); 36 in (b) (every function has a caught mutant); 0 in
-(c). The one (b)-only function, `options_mouse_in_panel`, is called only by `interface_mouse_over_panel` with screen 12
-current, and that is called only by the world's input and targeting (`game/gameplay.cpp`, `game/gametarget.cpp`,
-`game/unnamed_input_0x4343a0.cpp`; grep, 2026-12-17), which do not ask while the full-screen options screen is up
-(Inferred from the coverage run: 0 calls; not read in those callers).
+static initialiser, not a function the port takes); 0 not ported. Coverage: 36 in (a): `writer-options-playmenu`'s
+coverage run (`R9\scen-queue\writer-options-playmenu.result`, 22:31) reaches 35 of 36 beyond load, and
+`options_load_bitmaps` runs at every load (reach-r6). `options_mouse_in_panel` is reached from the play menu (7,102
+calls: the world's input asks `interface_mouse_over_panel` while screen 12 is up in play) and not from the main menu
+(`writer-options-mainmenu` reached 34, without it). 36 in (b) (every function has a caught mutant); 0 in (c).
 
 ### Traps
 
