@@ -689,6 +689,13 @@ New checks of round 5 (Observed in their notes):
 - `node tools/gl-trace-diff.mjs A B [--all] [--common]`: as `gr-trace-diff.mjs`. OpenGL only: with
   `Renderer=Vulkan` the log has no calls. Results and limits: `src/rust/notes/gl_trace.md`.
 
+### Constants folded in double (round 10, 2026-12-18)
+
+- `node tools/const-fold-scan.mjs [--obj DIR] [--all] [--json FILE]`: the constant float expressions (`1.0f / 255.0f`) that
+  clang folded in double under `-ffp-eval-method=double`, where Sum.exe holds the float: every 8-byte constant in the
+  64-bit objects that is not the double of any float, with its source line and the constant the Sum.exe function reads. It
+  needs built objects, `CLANG_DIR` and `Summoner/Sum.exe`. Not found: divisions VC6 turned into a multiplication.
+
 ### Round 6 (added 2026-12-16)
 
 The level-script porters' and the interface porter's difftests (`src/rust/notes/<module>.md`). Each porter's
