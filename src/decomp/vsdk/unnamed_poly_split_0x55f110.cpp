@@ -13,12 +13,18 @@
 #include "vsdk/gr/unnamed_poly_split_0x55f110.h"
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/math/vector.h"
+#ifdef RUST_GR3D
+#include "engine/rust/gr3d_rust.h"
+#endif
 
 // ---- .bss -------------------------------------------------------------------------------------------
 gr_poly_split_rec *gr_poly_split_free_list;          // 0x2f8f750
 gr_poly_split_rec gr_poly_split_pool[GR_POLY_SPLIT_POOL];   // 0x2f8f758
 gr_poly_split_rec *gr_poly_split_active_list;        // 0x2f91a58
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_split_sections_draw cpp_gr_poly_split_sections_draw
+#endif
 // 0x55f110  Confidence: likely (the list code is vsdk.h's plist macros; the pool's free list is built in a
 // local first). A piece is cut while a section line crosses it; the scan restarts nowhere, it continues
 // with the second half.
@@ -113,7 +119,13 @@ void gr_poly_split_sections_draw(int nv, gr_multipass_vertex **verts, int npasse
             break;
     }
 }
+#ifdef RUST_GR3D
+#undef gr_poly_split_sections_draw
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_split_at_tex_line cpp_gr_poly_split_at_tex_line
+#endif
 // 0x55f580  Confidence: exact (D21400: the indices zeroed by one chained assignment, the nearest vertex
 // stored straight into e2a / e2b before the corner test, bestd through a pointer). Two crossed edges, or one crossed edge and the
 // vertex nearest the line (when the line runs through a corner), give the cut; a goes from the first
@@ -215,7 +227,13 @@ bool gr_poly_split_at_tex_line(gr_poly_split_rec *p, gr_poly_split_rec *a, gr_po
     b->nv++;
     return true;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_split_at_tex_line
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define float_strictly_between cpp_float_strictly_between
+#endif
 // 0x55f8b0  Confidence: exact (float_min / float_max out of line, D4004).
 bool float_strictly_between(float a, float b, float x)
 {
@@ -225,7 +243,13 @@ bool float_strictly_between(float a, float b, float x)
         return true;
     return false;
 }
+#ifdef RUST_GR3D
+#undef float_strictly_between
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_split_edge_vertex cpp_gr_poly_split_edge_vertex
+#endif
 // 0x55f900  Confidence: likely (the colour bytes are converted to float before the lerps, as in
 // gr_clip_edge; D24703: a->pass[i] / b->pass[i] / n->pass[i] indexed in place, no pass pointer locals,
 // gives the binary's induction pointers; only the load of b's red byte is scheduled one place later).
@@ -260,6 +284,9 @@ gr_multipass_vertex *gr_poly_split_edge_vertex(gr_multipass_vertex *a, gr_multip
     }
     return n;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_split_edge_vertex
+#endif
 
 // 0x55fb00  Confidence: exact. The section of the bitmap (in card-sized pieces) that holds the polygon's
 // mean uv, and the uv offset and scale into it. The bitmap size is clamped in place (bw / bh hold the
