@@ -218,7 +218,7 @@ struct FakeDS : IDirectSound {
     {
         if (fails() || !src)
             return (HRESULT)0x8878000a;
-        DSBCAPS c;
+        DSBCAPS c = {};
         c.dwSize = sizeof c;
         src->GetCaps(&c);
         *out = new FakeBuf(c.dwFlags, 64);
@@ -328,8 +328,11 @@ int acm_stream_size(HACMSTREAM, DWORD n) { return fails() ? -1 : (int)(n / 4 + (
 int acm_stream_size_b(HACMSTREAM, DWORD n) { return fails() ? -1 : (int)(n * 4 > (1u << 22) ? 1u << 22 : n * 4); }
 int acm_convert(HACMSTREAM, void *, DWORD src_len, void *dst, DWORD dst_len, DWORD *dst_used, DWORD *src_used)
 {
-    if (fails())
+    if (fails()) {
+        *dst_used = 0;   // (written, so the C++ reads no stack garbage: the driver is a function of its seed)
+        *src_used = src_len;
         return chance(50) ? -1 : 1;
+    }
     DWORD n = src_len * 4 < dst_len ? src_len * 4 : dst_len;
     for (DWORD i = 0; i < n; i++)
         ((BYTE *)dst)[i] = (BYTE)rnd();

@@ -59,10 +59,10 @@ static unsigned long long ev_foreign, ev_w_extra, ev_w_missing, ev_w_differ;
 
 static void report(const char *when)
 {
-    char extra[256];
+    char extra[384];
     _snprintf(extra, sizeof extra, "; events: set_frequency without a channel %llu, off-thread %llu, foreign %llu, "
-              "world extra %llu, missing %llu, differing %llu", rs_ds_layer_counters[E_SETFREQ_NO_CHANNEL], M.off_thread,
-              ev_foreign, ev_w_extra, ev_w_missing, ev_w_differ);
+              "world extra %llu, missing %llu, differing %llu, overlap %llu, stale %llu", rs_ds_layer_counters[E_SETFREQ_NO_CHANNEL],
+              M.off_thread, ev_foreign, ev_w_extra, ev_w_missing, ev_w_differ, M.overlap, M.stale);
     extra[sizeof extra - 1] = 0;
     rg_report(&M, &fmt, check, when, extra);
 }
@@ -703,11 +703,8 @@ static void snap_base()
     RG_SNAP_VAR(&snap, ds3d_initialized);
     RG_SNAP_VAR(&snap_ro, snd_streams);
 }
-static void snap_all()
-{
-    RG_SNAP_VAR(&snap, ds_buffers);
-    RG_SNAP_VAR(&snap, ds_stream_src_buffer);
-}
+// (not the stream source buffer: none of the four writes it, and the stream timer may, during ds_init and ds_close)
+static void snap_all() { RG_SNAP_VAR(&snap, ds_buffers); }
 static void snap_buffer(int b)
 {
     if (b >= 0 && b < DS_MAX_BUFFERS)
