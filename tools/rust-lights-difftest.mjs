@@ -88,6 +88,7 @@ const MUTANTS = [
   ["l", "light_alloc", "light_alloc", "light_count++;", "light_count += 2;"],
   ["l", "light_create_spot", "light_create_spot", "angle_a + 0.5f", "angle_a + 0.25f"],
   ["l", "light_delete", "light_delete", "l->type == 4)", "l->type == 5)"],
+  ["l", "light_delete", "light_delete", "light_count--;", "light_count -= 2;"],
   ["l", "light_set_spot_angles", "light_set_spot_angles", "cos(b * 0.5f)", "cos(b * 0.5000001f)"],
   ["l", "lights_collect_enabled", "lights_collect_enabled", " && l->enabled", ""],
   ["l", "lights_select_nearest", "lights_select_nearest", "< l->outer_sq)", "< l->outer_sq * 0.99f)"],
@@ -156,7 +157,8 @@ if (args.includes("--mutate")) {
   let caught = 0, total = 0;
   MUTANTS.forEach(([u, name, label, find, repl], i) => {
     if (which !== "all" && which !== name) return;
-    if (check && label === "character_instance::render") return;   // trace-only: the glue compares nothing
+    // What the glue does not compare: the trace-only render, and light_delete of a type 1 or 4 light (it unlocks a bitmap).
+    if (check && (label === "character_instance::render" || find === "l->type == 4)")) return;
     total++;
     const stem = join(out, "mutants", `m${i}${tag}`);
     writeFileSync(`${stem}.cpp`, mutate(readFileSync(unitPath(u), "latin1"), name, find, repl), "latin1");
