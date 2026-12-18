@@ -18,6 +18,7 @@
 #include "vsdk/ca/character.h"
 #include "vsdk/ca/character_instance.h"
 #include "vsdk/geom/vfx.h"
+#include "vsdk/geom/effect_mem.h"
 #include "engine/ai/ai.h"
 #include "engine/camera/camera.h"
 #include "engine/characterinfo/characterinfo.h"
