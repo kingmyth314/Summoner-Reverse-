@@ -19,7 +19,11 @@ and `difftest_root.rs`, the scenario `tools/repro/saveload-delete-yes.txt`.
 | First difftest run: 0 differences in 36,000 cases | 22:33 |
 | First `--mutate all`: 34 of 36 caught; the two misses were the test's world (below), both caught after the fix | 22:37 / 22:47 |
 | Port committed (a56ba511); helper_trace's fixed clock merged (3f7b748f), the glue's clock shim moved to it | 22:44 / 22:45 |
-| Link builds and the sweep started (one script, each step through the build lock) | 22:45 |
+| Link builds and the sweep started (one script, each step through the build lock; restarted 22:50 to put the settled exe in its own folder) | 22:45 |
+| Strict sweep of the unit: 37 match, 0 lost | 22:52 |
+| `--rust` / `--rust-check` / settled / plain x64 / VC6 fixed linked, each `unresolved 0; multiply defined 0` | 22:59 / 23:06 / 23:15 / 23:35 / 23:37 |
+| Second `--mutate all` (after the clock change): 36 of 36 caught | 23:26 |
+| Merged 70bd49b3 (repro-run's fixed repro.sav date, the DS shims); the exes above predate it (no saveload file changed) | 23:38 |
 
 Code lines of the unit (non-blank, not a `//` comment or preprocessor line, data tables included): 883. Rust: 1,236.
 
@@ -196,7 +200,8 @@ to 40 nodes with autosave names, `read_info` 0 / -1 without names / -1 / 1, leve
 sizes, the message box up or not, `key_to_ascii` letters or none, the backbuffer's formats 3, 7, 0, 6 with its bytes,
 `localtime`'s fields, text split into 0..9 lines up to 2 bytes past the end, "INVALID" names, display names with digits
 and '#'). **36 of 36 mutants caught** (34 in the first `--mutate all`, 36,000 cases each; the other two after the world
-fix above, 360,000 cases each).
+fix above, 360,000 cases each); rerun after the clock change (23:15-23:26): 0 differences in 360,000 cases and 36 of
+36 mutants caught in one `--mutate all`.
 
 ## The screen check
 
@@ -215,7 +220,11 @@ line; the same device as status's `RustStatusFault`):
 
 ### Acceptance
 
-Requested from the game agent (`R9\game\requests.md`); results pending at the time of writing.
+Requested from the game agent (`R9\game\requests.md`, 23:00) with this branch's own settled exe
+(`build/link-exp-clang-x64-settled`: the settle site is in this branch only); results pending at the time of writing.
+The scenario `saveload-delete-yes` **ran** on plain (the game agent, 22:54, `R9\scen-queue\saveload-delete-yes.result`):
+two plain runs identical (state trace, ScreenTrace with draws, GrTrace, FileTrace; 1,500 frames), the coverage build
+identical to plain, and it newly reached `saveload_confirm_delete` and `saveload_delete_save` (Observed).
 
 ## For the lead
 
