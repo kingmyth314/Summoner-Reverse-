@@ -21,7 +21,8 @@ Two causes, both older than the port:
    `#if defined(RUST_GR2D) || defined(SETTLE_UNINIT)`.
 
 `GrTrace` did not see the first: it recorded an animated texture by name. It now adds the current frame, and for a level
-object its groups' textures. It cannot see the second, which is below the calls it records; `GlTrace` does.
+object its groups' textures. **Observed:** with the clock set apart by hand at frame 1 of `walk-masad`, the new trace
+differs at that frame and names the call (`page_in` of `ftn.vbm`, frame 1 against 28). It cannot see the second, which is below the calls it records; `GlTrace` does.
 
 **Observed** (one folder, `walk-masad` at frames 300, 1,209, 2,400, 3,600, 4,500 and `writer-spells-summon-console` at 305, 800,
 1,300, 1,800, 2,300; a command given late runs at the next free frame, the same one in every run):
@@ -62,7 +63,9 @@ name. An `undead-rider` run was lost that way and repeated under a name of its o
 On the summon scenario `GrTrace` is identical within a session (settled twice, `--rust`) but not between sessions with
 other `#ini` lines: a `mesh` record, first at frame 1,440. The captures at frames 1,800 and 2,300 are byte-identical
 across those sessions, so it is not drawn. The recorder hashed `times[anim]` for any index below 100, while
-`alloc_buffers` sets only the character's own animations; it is bounded now. That this was the cause is **Inferred**.
+`alloc_buffers` sets only the character's own animations. With the index bounded, two of the `#ini` sets that had
+differed are identical, and so are OpenGL and Vulkan, which had differed too (**Observed**, one session). That the unset
+entries were the cause is **Inferred**: a dump of frame 1,440 before the change happened to show no difference.
 
 ### What GlTrace does not see
 
