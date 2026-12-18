@@ -1,6 +1,6 @@
 # Test saves
 
-Two sets of saves for testing the game, SummonerFix and the rebuilt exes. None comes from anyone's own play.
+Three sets of saves for testing the game, SummonerFix and the rebuilt exes. None comes from anyone's own play.
 - **The fight saves** (this folder, 2026-11-03): saves placed just before the major fights of Summoner, for combat,
   bosses, their stage changes and cutscenes. Made from a new game with the project's agent tools
   (`tools/testsaves/testsaves.mjs`). Each has the story party at levels that suit the fight, gear from a matching
@@ -8,6 +8,8 @@ Two sets of saves for testing the game, SummonerFix and the rebuilt exes. None c
 - **The play-through set** (`playthrough/`, 2026-11-04): 43 saves of the main story in order (44 since pt-42b, 2026-11-08), from Masad to the last
   fight, each with the story state of a real game (quests, journal, party). See
   [the play-through set](#the-play-through-set-started-2026-11-03).
+- **The spots** (`spots/`, 2026-12-17): saves that put the party beside something a test needs to reach by the
+  player's own input. See [the spots](#the-spots-2026-12-17).
 
 ## Using them
 
@@ -86,6 +88,17 @@ inventory and the journal; see `exitto` in `docs/tools.md`): their journal is em
 finishing step adds. These saves skip the story before the fight: only the flags a fight needs are set (for example `masad_talked_to_nath`
 for the Barbarian, `maindoor_open` for Carados, `ikaemos_main_door` for the Priest King). Quests, doors and NPCs
 elsewhere in the level may not match a real play-through.
+
+## The spots (2026-12-17)
+
+Saves made from a play-through save with `testsaves.mjs place`, nothing else changed, so that a scenario can reach a
+screen with the player's clicks only and no harness move:
+- `spots/shop-lenele-arms-merchant.sav`: from `playthrough/pt-08-act2-lenele-dock.sav` (the Lenele dock, 3,000 gold),
+  the party beside the Arms Merchant (Joseph at (-378.1, 0.0, 49.3), layer 0). After the load the merchant and his talk
+  mark are in view behind Joseph, at capture (650, 295). **Observed** 2026-12-17 in the 64-bit exe
+  (`tools/repro/shop-walkup.txt`): a click on him opens his conversation, the trade topic opens the shop, and a
+  Battleaxe is bought (gold 3,000 to 2,500); the run repeats, and the Rust build plays it identically (state, screen
+  and draw traces). `place` made it in the original `Sum.exe`; the shop was opened only in the 64-bit exe.
 
 ## The play-through set (started 2026-11-03)
 

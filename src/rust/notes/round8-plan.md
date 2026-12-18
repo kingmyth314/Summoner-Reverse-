@@ -174,3 +174,8 @@ this plan:
   `unresolved 0`; all 218 scenarios that run alone are identical on it. The other modules cannot be taken out yet: their C++ is
   still called by C++ that has not been ported (`retire.md`).
 - **Time:** about 5 hours from launch to verified, not 7.
+
+**The owner's answers (2026-12-17, after the round):** the 64-bit rounding spots stay as they are ("as long as the
+game works it should be fine"); the frame limiter's clock-wrap flaw was confirmed in the object code and fixed in the
+C++ and the Rust; the shop save beside a merchant was made (`testsaves/spots/shop-lenele-arms-merchant.sav`,
+`tools/repro/shop-walkup.txt`).

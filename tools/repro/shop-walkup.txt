@@ -1,0 +1,64 @@
+# testsaves/spots/shop-lenele-arms-merchant.sav (the Lenele dock, lenele1d_v2; 3,000 gold; no fight), made 2026-12-17
+# with `testsaves.mjs place` from playthrough/pt-08-act2-lenele-dock.sav: the party stands beside the Arms Merchant,
+# so the shop opens with the player's input only, with no harness move (writer-shop-npcclick-v2 needed `npcgoto`).
+# The view after the load shows the merchant with his talk mark behind Joseph, at capture (650, 295) (Observed,
+# shop-r400). A hover and a click on him -> his conversation (screen 13); the two topic lines and the shop clicks
+# of writer-shop-npcclick-v2, 195 frames earlier. 2,025 frames = 34 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2025
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2025
+atframe 100
+info
+party
+atframe 380
+move 650 295
+atframe 400
+click 650 295
+atframe 645
+info
+dlg
+capture sw-talk
+atframe 665
+move 240 214
+atframe 685
+click 240 214
+atframe 885
+info
+dlg
+capture sw-b
+atframe 905
+move 240 237
+atframe 925
+click 240 237
+atframe 1125
+info
+dlg
+capture sw-c
+atframe 1145
+click 394 196
+atframe 1205
+click 828 549
+atframe 1285
+capture sw-d
+atframe 1305
+click 650 98
+atframe 1365
+click 394 196
+atframe 1425
+click 828 549
+atframe 1505
+info
+capture sw-e
+atframe 1525
+move 1077 44
+atframe 1545
+click 1077 44
+atframe 1625
+info
+dlg
+party
+capture sw-f
+atframe 2025
+info

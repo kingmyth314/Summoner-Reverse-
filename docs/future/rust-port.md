@@ -1617,7 +1617,8 @@ their reasons in each module's notes. Ran in Rust in at least one scenario (clas
   original does, as D27230-D27233 did for other functions, is a question for the owner.
 - **A candidate flaw of the 64-bit frame limiter (Inferred, not fixed):** the `FIXED_BUILD` limiter compiles to a
   signed `target <= t`, so once the clock passes INT_MAX milliseconds (about 35.8 minutes) the wait is skipped
-  (src/rust/notes/mem_time.md).
+  (src/rust/notes/mem_time.md). *Correction, 2026-12-17:* the clock counts microseconds, not milliseconds (INT_MAX µs is the 35.8
+  minutes). Confirmed in the 64-bit object code and fixed the same day (Parallel round 8, the owner's answers).
 - **Dual calls against the original** (src/rust/notes/round7-plan.md, Results): 18 functions the same; one
   difference in `smooth_approach_exp`, the agent's own keypress. Seven requested functions were not reached. The
   original exe, like every 32-bit exe, is single-instance (`MultiInstance` is 64-bit only), so it runs in one slot.
@@ -1685,7 +1686,9 @@ With rounds 1-7, 3,445 functions in 70 modules are in Rust, plus the harness.
   src/rust/notes/coverage.md, "Round 8"): 456 of the 500 ported.
 - **The player path:** every screen is opened by a player's input in at least one scenario except the shop, which is
   opened by clicking a merchant but only after the harness puts the party beside one: no test save starts near a
-  merchant. A test save beside a merchant is owed.
+  merchant. A test save beside a merchant is owed. *Done later the same day:* `testsaves/spots/shop-lenele-arms-merchant.sav` and
+  `tools/repro/shop-walkup.txt` open the shop with the player's clicks only; two settled runs and the `--rust` run are
+  identical in the state, screen and draw traces.
 
 ### The modules
 
@@ -1730,6 +1733,16 @@ scenarios that run alone played on it identically to the settled build, frame fo
 queue fault is in the lead's batch script and was not looked into). The other modules cannot be taken out yet: their
 C++ is still called by C++ that is not ported (src/rust/notes/retire.md). The rehearsal grows each round as more
 modules lose their last C++ caller.
+
+### The owner's answers (2026-12-17, after the round)
+
+- **The 64-bit rounding spots** (`lobj_raycast_bsp`, `seg2d_intersect`, `ix_sphere_polygon_edge`,
+  `hud_interact_nearest`): left as they are. The owner: as long as the game works, it is fine. The differences are in
+  the last bits of intermediate results; every scenario plays the same on every build. The Rust keeps copying the
+  64-bit C++.
+- **The frame limiter's clock wrap:** confirmed in the 64-bit object code and fixed in the C++ and the Rust
+  (docs/sum-exe/timing-bugs.md, #3, the correction of 2026-12-17). The mem_time difftest: 0 differences.
+- **A test save beside a merchant:** made (above).
 
 ### What the round says about the speed (Inferred)
 
