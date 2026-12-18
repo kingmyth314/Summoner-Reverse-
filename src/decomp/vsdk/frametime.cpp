@@ -198,10 +198,17 @@ void FrameDone()
             // 2026-10-25 a wake-up a whole frame late resynchronised instead and the lateness was never counted:
             // with Sleep at 15.6 ms that was most frames, and the game clock ran at 82% of real time.)
             int min_us = (int)(min_reported_frametime * 1000000.0f);
-            int target = now + min_us - delta;
+            // FIXED_BUILD: G1 FrameLimiter, the clock wrap (2026-12-17). The sums are done in unsigned arithmetic:
+            // with signed ints the overflow is undefined, and clang compiled `remain <= 0` as the signed compare
+            // `target <= t` (sub + jle), which is wrong once target wraps past INT_MAX and the clock has not, 35.8
+            // minutes after start and every 71.6 minutes: the wait was skipped for a few frames (mem_time.md).
+            int target = (int)((unsigned)now + (unsigned)min_us - (unsigned)delta);
             for (;;) {
-                int remain = target - timer_get(1000000);   // wrap-safe signed difference
-                if (remain <= 0)
+                int remain = (int)((unsigned)target - (unsigned)timer_get(1000000));   // wrap-safe difference
+                // A wait longer than one minimum frame cannot be meant (target is at most one minimum frame past the
+                // frame's start); only a previous_done_time 2^31 us away gives one, and the loop ends there as the
+                // compiled signed compare did.
+                if (remain <= 0 || remain > min_us)
                     break;
                 if (remain > 1500)
                     frametime_wait_us(remain - 1000);

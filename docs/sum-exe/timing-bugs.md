@@ -173,6 +173,18 @@ check found it on 2026-10-25: after a fixed wait the party's 36 player timers sh
 the original showed 7.1 s. With the fix the same check finds 4 / 5 / 3 / 5 dwords beyond the original runs' spread on
 Wolong2, WolongCaverns, sewer and lenele2aa (155 / 510 / 256 / 155 before), the level of 2026-10-21.
 
+**Correction, 2026-12-17: the fix's own clock-wrap flaw (64-bit build; Observed in the code, fixed).** The fix's wait
+loop subtracted signed ints (`target - timer_get(1000000)`), whose overflow C++ leaves undefined. clang used that:
+the 64-bit object code (`vsdk_frametime.obj`, `FrameDone`) tests `remain <= 0` with `sub` then `jle`, which
+is the signed comparison `target <= now`, not the sign of the time left. The microsecond clock passes INT_MAX
+35.8 minutes after start (then every 71.6 minutes). In the frames where the target has wrapped past INT_MAX and the
+clock has not, the loop ended at once, so a few frames ran without the limit. Found in the round-7 port of the timers
+(src/rust/notes/mem_time.md); confirmed in the object code on 2026-12-17. Not seen in play: a few unlimited frames
+every 72 minutes would not show (Inferred). The loop now subtracts in unsigned arithmetic (the object code is now
+`sub`, `test`, `jle`), and it never waits longer than one minimum frame, which only an impossible
+`previous_done_time` could ask for. The same change is in the Rust (`mem_time.rs`). The 32-bit fixed build gets
+the same source; whether VC6 had the flaw was not checked (Unknown).
+
 ## Evidence
 
 | Claim | REA evidence ID |

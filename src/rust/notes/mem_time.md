@@ -268,6 +268,9 @@ All Observed on 2026-12-16 in this worktree.
 ## Open risks
 
 - The limiter at the clock's 35.8-minute mark (above): a C++ behaviour the Rust reproduces; candidate fix for the lead.
+  **Fixed 2026-12-17** (the owner asked for it): confirmed in the 64-bit object code (`sub` + `jle`); the C++ loop
+  now subtracts in unsigned arithmetic and waits at most one minimum frame, and the Rust breaks on the wrapped
+  difference with the same limit (docs/sum-exe/timing-bugs.md, #3, the correction). The difftest: 0 differences.
 - The `--rust` exe's real-clock path after start-up is untested until the free run (item 2 above).
 - In the check exe: a full recorder counts a difference, and a Rust that runs past it stops the program
   (`exit(3)`, logged); `DebugError`'s check keeps the module lock until the exit; `GameTimer::read`'s check compares
