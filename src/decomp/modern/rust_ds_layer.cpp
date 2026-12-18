@@ -22,8 +22,9 @@
 //      module is made: each is matched to the next record and gets the C++'s result and out values);
 //   5. compared: results, snapshot, device calls (ds_shim_replay_end), our calls (none missing or extra, same
 //      arguments); then the C++'s state is written back: the game always goes on with the C++.
-// A call while a comparison of this module runs (the depth guard), off the game thread, or while helper_sound's shims
-// record or replay for another module runs the C++ alone and is counted (nested, off-thread, foreign).
+// A call while a comparison of this module runs (the depth guard), from another thread that did not get the module's
+// claim in time (rust_glue.h), or while helper_sound's shims record or replay for another module runs the C++ alone and
+// is counted (nested, off-thread, foreign).
 #ifdef RUST_DS_LAYER
 
 #include <windows.h>
@@ -54,13 +55,13 @@ static const bool check = true;
 #else
 static const bool check = false;
 #endif
-static unsigned long long ev_off_thread, ev_foreign, ev_w_extra, ev_w_missing, ev_w_differ;
+static unsigned long long ev_foreign, ev_w_extra, ev_w_missing, ev_w_differ;
 
 static void report(const char *when)
 {
     char extra[256];
     _snprintf(extra, sizeof extra, "; events: set_frequency without a channel %llu, off-thread %llu, foreign %llu, "
-              "world extra %llu, missing %llu, differing %llu", rs_ds_layer_counters[E_SETFREQ_NO_CHANNEL], ev_off_thread,
+              "world extra %llu, missing %llu, differing %llu", rs_ds_layer_counters[E_SETFREQ_NO_CHANNEL], M.off_thread,
               ev_foreign, ev_w_extra, ev_w_missing, ev_w_differ);
     extra[sizeof extra - 1] = 0;
     rg_report(&M, &fmt, check, when, extra);
@@ -666,26 +667,20 @@ int ds3d_init_listener() { return rs_ds_layer_ds3d_init_listener(); }
 // ---- --rust-check: every function compared, C++ first ------------------------------------------------------------------
 static rg_snapshot snap;
 static rg_snapshot snap_ro;   // put back for the Rust, not compared: snd_streams (sndstream's; its calls write it)
-static DWORD main_thread;
 static bool ck_locked;
 
+// The depth guard and the thread claim (rust_glue.h, round 9): a call from another thread waits for the claim and then
+// compares on its own thread (the shims' recorder is per thread); without the claim within RG_WAIT_MS it runs the C++
+// alone (M.off_thread). A call while the shims record or replay for another module runs the C++ alone (foreign).
 static bool ck_enter(int f)
 {
-    if (M.depth) {
-        M.cpp[f]++;
+    if (rg_nested(&M, f))
         return false;
-    }
-    DWORD me = GetCurrentThreadId();
-    if (!main_thread)
-        main_thread = me;   // the first call is ds_init's, on the game thread
-    if (me != main_thread) {
-        M.cpp[f]++;
-        ev_off_thread++;
-        return false;
-    }
-    if (ds_shim_mode() != 0) {   // inside another module's record or replay: our device calls are theirs
+    if (ds_shim_mode() != 0) {
         M.cpp[f]++;
         ev_foreign++;
+        if (M.held <= 0)
+            rg_release(&M);
         return false;
     }
     return true;

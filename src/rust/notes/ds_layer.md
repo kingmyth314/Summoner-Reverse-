@@ -119,9 +119,13 @@ Rust replays its calls (round 7's files / mem_time form):
    bytes), our calls (none missing or extra, same arguments; input buffers by FNV-1a hash). Then the C++'s state is
    written back: the game always goes on with the C++.
 
-A call while a comparison of this module runs (the depth guard), from another thread (`off-thread`; none expected: no
-caller on the stream timer thread, Observed by grep) or while the shims record or replay for another module
-(`foreign`, `ds_shim_mode() != 0`) runs the C++ alone and is counted in the report's events.
+Threads (since the merge of helper_sound's job 2, main bdc2540a, 2026-12-18 00:05): the depth guard is rust_glue.h's
+`rg_nested` with the per-thread claim. A call from another thread (the harness's agent thread; none of these functions
+runs on the stream timer thread: no caller there, Observed by grep) waits for the module's claim and then compares on
+its own thread (the shims' recorder is per thread; the glue's statics belong to the claim's owner); without the claim
+within RG_WAIT_MS it runs the C++ alone (`off-thread` in the events). A call while the shims record or replay for another
+module (`foreign`, `ds_shim_mode() != 0`) runs the C++ alone too. (Before the merge the glue compared on the first
+thread only and let other threads run the C++ unguarded: the round 8 race; replaced.)
 
 Every one of the 62 functions is compared; none is trace-only.
 
