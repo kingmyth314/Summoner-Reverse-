@@ -28,7 +28,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
-#include <unordered_map>
+#include <stdlib.h>
 #include "modern/modern.h"
 #ifdef FIXED_BUILD
 #include "experimental/experimental.h"
@@ -65,7 +65,11 @@ static glt_array glt_vertex, glt_color, glt_tc[GLT_UNITS];
 static bool glt_tex2d[GLT_UNITS];
 static GLuint glt_bound[GLT_UNITS];
 static int glt_unit, glt_client_unit, glt_unpack = 4, glt_next_id, glt_id_epoch = -1;
-static std::unordered_map<GLuint, glt_texture> glt_textures;
+// Indexed by OpenGL name (the game gives them out from 1, one per bitmap slot). C memory, never a container: the game's
+// operator new allocates from the current mempool, so a node made at a bind while a pool was current lay in that pool and
+// was gone once the pool was emptied (a crash on two scenes, 2026-12-18; src/rust/notes/gl_trace.md).
+static glt_texture *glt_textures;
+static GLuint glt_textures_n;
 
 static void h_bytes(unsigned long long &h, const void *p, size_t n)
 {
@@ -187,6 +191,15 @@ static void reals(const char *name, int kind, int pname, int n, const double *v)
 // The texture an OpenGL name stands for; its number is given at the first bind of an epoch.
 static glt_texture &tex(GLuint name)
 {
+    if (name >= glt_textures_n) {
+        GLuint n = (name + 1024) & ~1023u;
+        glt_texture *p = (glt_texture *)realloc(glt_textures, n * sizeof *p);
+        if (!p)
+            abort();
+        memset(p + glt_textures_n, 0, (n - glt_textures_n) * sizeof *p);
+        glt_textures = p;
+        glt_textures_n = n;
+    }
     glt_texture &t = glt_textures[name];
     if (t.id == 0 || t.epoch != exp_repro_epochs) {
         if (glt_id_epoch != exp_repro_epochs) {
@@ -298,11 +311,10 @@ static void glt_glCullFace(GLenum mode) { ints("CullFace", T_STATE, 1, mode); }
 static void glt_glDeleteTextures(GLsizei n, const GLuint *textures)
 {
     for (int k = 0; k < n; k++) {
-        auto it = glt_textures.find(textures[k]);
-        int id = it != glt_textures.end() && it->second.epoch == exp_repro_epochs ? it->second.id : 0;
-        ints("DeleteTextures", T_DELETE, 1, id);    // 0: not bound since the epoch
-        if (it != glt_textures.end())
-            glt_textures.erase(it);
+        glt_texture *t = textures[k] < glt_textures_n ? &glt_textures[textures[k]] : NULL;
+        ints("DeleteTextures", T_DELETE, 1, t && t->epoch == exp_repro_epochs ? t->id : 0);    // 0: not bound since the epoch
+        if (t)
+            memset(t, 0, sizeof *t);
     }
 }
 static void glt_glDepthFunc(GLenum func) { ints("DepthFunc", T_STATE, 1, func); }
