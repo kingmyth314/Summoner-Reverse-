@@ -729,10 +729,10 @@ gr::Mode::Mode(gr_mode v)
 }
 
 // 0x506820  Confidence: exact.
-#ifdef RUST_GR2D
-void Color_gr2d_cpp::cpp_set(int r, int g, int b, int a)
-#else
+#ifndef RUST_GR2D
 void Color::set(int r, int g, int b, int a)
+#else
+void Color_gr2d_cpp::cpp_set(int r, int g, int b, int a)
 #endif
 {
     this->r = (ubyte)r;

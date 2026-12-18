@@ -257,6 +257,12 @@ unsigned int File::read_uint(int, unsigned int) { unsigned int v; read(&v, 4, 0,
 static void put(const void *p, int n) { memcpy(file_data + file_size, p, n); file_size += n; }
 static void put_i(int v) { put(&v, 4); }
 
+// Public names no header declares.
+void cmd_level_fog();
+void cmd_alpha_fog();
+void cmd_gr_show_stats();
+void cmd_antialiasing();
+
 #ifndef GR2D_TEST_CHECK
 // ---- The public names: the C++ bodies (they call each other by them) --------------------------------------------------
 
