@@ -240,6 +240,18 @@ Observed, 2026-12-17:
   `--rust --define SOUND_LIB_PLANT_FAULT` (`--out build/link-exp-clang-x64-rust-slplant`), `--define SETTLE_UNINIT`
   (`--out build/link-exp-clang-x64-settled`), plain x64, `--config fixed` (VC6). Strict sweep of the two units
   (`--only "unnamed_snd_0x5204c0|unnamed_eax_0x521e40"`): 72 match, **0 lost**.
+- **Check mode out of the game** (`--check`, 2026-12-17/18): the units and the glue built with RUST_SOUND_LIB_CHECK, the
+  test calling the glue's public names (the C++ with its world calls recorded, the Rust replaying them) against the
+  C++ body alone, with the non-world stand-ins (files, parser, maths, command line) answering from their arguments.
+  54,000 cases: **0 `differs` lines, the two call logs equal in every case** (each DirectSound-layer call made once:
+  nothing plays twice, no buffer twice), results and states equal. The first version of this test found one fault in
+  the glue (eax_init's check peeked with an extra `ds_get_eax_property_set` call; it now reads `ds_eax_property_set`),
+  and the order of `sl_enter` was changed for round 9's claim (rust_glue.h job 2: nothing returns between the claim
+  and `rg_begin`). `--check --mutate all`: 44 of 54 mutants caught by a `differs` line; the 10 not caught are the EAX
+  functions whose mutated lines run only with EAX on, where check mode runs the C++ alone (by design, above), and the
+  two trace-only ones. The plain difftest catches all 54.
+- Merged before the final builds: helper_trace 3f7b748f, helper_sound f38f86fe, d00c4b26 and main bdc2540a (job 2);
+  `--rust` and `--rust-check` rebuilt on e71e7003 (unresolved 0).
 - In the game: not run by this porter (the game agent runs the acceptance; request in `R9\game\requests.md`).
 
 ## What the lead must run
