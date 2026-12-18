@@ -5,7 +5,8 @@
 //!
 //! As the 64-bit experimental build compiles the two units (clang x64, `-ffp-eval-method=double`; read in its
 //! assembly, 2026-12-15):
-//! - `1.0f / 160.0f` and `1.0f / 30.0f` are folded in double (0.00625 and 1/30 as doubles), `2.54f`, `16383.0f` and
+//! - `1.0f / 160.0f` and `1.0f / 30.0f` are folded in double (0.00625 and 1/30 as doubles; not in the trigger
+//!   times, D27670), `2.54f`, `16383.0f` and
 //!   `127.0f` are the floats widened; an explicit `(float)` of an int goes through float (cvtsi2ss), each product is
 //!   evaluated in double and rounded once at the store, the cast or the argument;
 //! - `(short)` / `(signed char)` of a float product is cvttsd2si to 32 bits, then the low bits (`glue::cvtt`);
@@ -50,6 +51,8 @@ pub mod maths {
     /// 1.0f / 160.0f and 1.0f / 30.0f as clang folds them (in double).
     pub const TICK: f64 = 1.0 / 160.0;
     pub const THIRTIETH: f64 = 1.0 / 30.0;
+    /// The trigger times' 1/30: the binary's float constant (0x581d60; D27670).
+    pub const TRIGGER_THIRTIETH: f64 = (1.0f64 / 30.0) as f32 as f64;
     /// `float t = (float)(end - start) * (1.0f / 160.0f);`
     #[inline(always)]
     pub fn ticks_to_frames(end: i32, start: i32) -> f32 {
@@ -68,7 +71,7 @@ pub mod maths {
     /// The trigger time of add_skeleton_trigger / set_skeleton_trigger_time: frames -> seconds -> frames -> ticks.
     #[inline(always)]
     pub fn trigger_ticks(frame: f32) -> i32 {
-        let secs = (w(frame) * THIRTIETH) as f32;
+        let secs = (w(frame) * TRIGGER_THIRTIETH) as f32;
         let frames = secs * 30.0f32;
         crate::glue::cvtt(w(frames) * 160.0)
     }
@@ -1722,6 +1725,10 @@ mod tests {
         assert_eq!(trigger_ticks(1.0), 160);
         assert_eq!(trigger_ticks(0.0), 0);
         assert_eq!(trigger_ticks(-2.0), -320);
+        // Sum.exe: the float constant, every product on the x87 stack (53 bits). Equal at every whole frame (D27670).
+        let sum_exe = |n: i32| (n as f64 * TRIGGER_THIRTIETH * 30.0 * 160.0) as i32;
+        assert_eq!((0..=3000).filter(|&n| trigger_ticks(n as f32) != sum_exe(n)).count(), 0);
+        assert_eq!(trigger_ticks(63.0), 10080);
         assert_eq!(align16(0), 0);
         assert_eq!(align16(1), 16);
         assert_eq!(align16(16), 16);

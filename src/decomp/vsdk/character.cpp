@@ -33,6 +33,15 @@
 #include "engine/rust/skeleton_rust.h"   // the reference classes of the windows (Rust port round 4)
 #endif
 
+// D27670 (2026-12-18, round 10, constants, to renumber; MODERN_BUILD only): the trigger times use the float constant 1/30
+// (0x581d60). clang (-ffp-eval-method=double) folded it in double: 53 of the whole frames 0-3000 were stored one tick
+// (1/4800 s) early, the first at 63 (src/rust/notes/const-fold.md). The class of D27610.
+#ifdef MODERN_BUILD
+#define CA_TRIGGER_INV_30 ((float)(1.0f / 30.0f))
+#else
+#define CA_TRIGGER_INV_30 (1.0f / 30.0f)
+#endif
+
 #define CHARACTER_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\ca\\character.cpp"
 
 // The stripped name buffer of character_create_base: "" then 40 zero bytes (`mov al, ""; rep stosd`
@@ -318,7 +327,7 @@ void ca_character::add_skeleton_trigger(int anim, const char *name, float frame)
     if (i == CA_NUM_TRIGGERS)
         return;
     s->triggers[i].name = ca_string_pool.AddUnique(name);
-    float secs = frame * (1.0f / 30.0f);
+    float secs = frame * CA_TRIGGER_INV_30;
     float frames = secs * 30.0f;
     s->triggers[i].time = (int)(frames * 160.0f);
 }
@@ -362,7 +371,7 @@ void ca_character::set_skeleton_trigger_time(int anim, const char *name, float f
 
     for (int i = 0; i < CA_NUM_TRIGGERS; i++) {
         if (s->triggers[i].name != NULL && strcmp(s->triggers[i].name, name) != 0) {
-            float secs = frame * (1.0f / 30.0f);
+            float secs = frame * CA_TRIGGER_INV_30;
             float frames = secs * 30.0f;
             s->triggers[i].time = (int)(frames * 160.0f);
         }

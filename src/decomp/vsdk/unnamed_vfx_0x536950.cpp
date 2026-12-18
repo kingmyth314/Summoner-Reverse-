@@ -28,6 +28,16 @@
 #include "engine/rust/vfx_rust.h"   // the reference classes of the windows below
 #endif
 
+// D27670 (2026-12-18, round 10, constants, to renumber; MODERN_BUILD only): vfx_instance::process takes a looping effect's length
+// with the float constant 1/15 (0x581e68). clang (-ffp-eval-method=double) folded it in double, and effects wrapped a frame
+// early: a 3-frame effect showed another frame 25% of the time (src/rust/notes/const-fold.md). The class of D27610. The
+// constant only: our build still rounds `elapsed` and `time` where the binary keeps them on the x87 stack.
+#ifdef MODERN_BUILD
+#define VFX_LOOP_INV_15 ((float)(1.0f / 15.0f))
+#else
+#define VFX_LOOP_INV_15 (1.0f / 15.0f)
+#endif
+
 // ---- .bss / .data ---------------------------------------------------------------------------------------
 // The three initialisers run in definition order (table 0x5889d0, 0x5889d4, 0x5889d8), so the pool is
 // defined first although its .bss address is after the camera's (the .bss order is the compiler's).
@@ -320,7 +330,7 @@ bool vfx_instance::process(float frametime, const vector3 *pos, const matrix *or
     frames = base->num_frames;
     if (time >= frames) {
         if (id_bits & 2) {
-            frames = frames * (1.0f / 15.0f);
+            frames = frames * VFX_LOOP_INV_15;
             while (elapsed >= frames)
                 elapsed -= frames;
             id_bits |= 0x10;
