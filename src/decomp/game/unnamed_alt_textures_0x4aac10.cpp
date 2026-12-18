@@ -20,6 +20,10 @@
 #include "vsdk/os/memory.h"
 #include "engine/characterinfo/characterinfo.h"
 #include "summoner/summoner.h"
+#ifdef RUST_LEVEL_LOAD
+#define LEVEL_LOAD_UNIT
+#include "engine/rust/level_load_rust.h"
+#endif
 
 #define MAX_ALT_TEXTURE_BASES 256
 #define ALT_TEXTURE_BASE_LEN  0x21
@@ -31,6 +35,9 @@ char alt_texture_bases[MAX_ALT_TEXTURE_BASES][ALT_TEXTURE_BASE_LEN]; // 0x2476fb
 int  alt_texture_counts[MAX_ALT_TEXTURE_BASES];                     // 0x24790b8 sets per base
 int  num_alt_texture_bases;                                         // 0x24794b8
 
+#ifdef RUST_LEVEL_LOAD
+#define alt_textures_parse_table cpp_alt_textures_parse_table
+#endif
 // 0x4aac10  Confidence: exact (D24802: the base loop's exits as two `tf.Close(); break;` blocks, n = 0 before
 // GetPosition, the new array through a local; the two passes are read from the loop rotations; the second pass's counter
 // runs down in [esp + 0x10] with the entry offset in ebp, which is VC6's strength reduction of the j loop).
@@ -98,7 +105,13 @@ void alt_textures_parse_table()
         }
     }
 }
+#ifdef RUST_LEVEL_LOAD
+#undef alt_textures_parse_table
+#endif
 
+#ifdef RUST_LEVEL_LOAD
+#define alt_textures_free cpp_alt_textures_free
+#endif
 // 0x4aafb0  Confidence: exact. The counts and names are kept.
 void alt_textures_free()
 {
@@ -109,7 +122,13 @@ void alt_textures_free()
         }
     }
 }
+#ifdef RUST_LEVEL_LOAD
+#undef alt_textures_free
+#endif
 
+#ifdef RUST_LEVEL_LOAD
+#define alt_textures_find cpp_alt_textures_find
+#endif
 // 0x4aaff0  Confidence: exact. The set array of a base and its length; NULL / 0 when the base is unknown.
 void *alt_textures_find(const char *base, int *count)
 {
@@ -122,7 +141,13 @@ void *alt_textures_find(const char *base, int *count)
     *count = 0;
     return NULL;
 }
+#ifdef RUST_LEVEL_LOAD
+#undef alt_textures_find
+#endif
 
+#ifdef RUST_LEVEL_LOAD
+#define alt_textures_find_entry cpp_alt_textures_find_entry
+#endif
 // 0x4ab050  Confidence: exact (VC6 byte match, match11; was likely) (the base pointer lives in a stack slot, [esp + 0x10]). The set of that name
 // in the base's array; every base of that name is searched.
 void *alt_textures_find_entry(const char *base, const char *name)
@@ -137,3 +162,6 @@ void *alt_textures_find_entry(const char *base, const char *name)
     }
     return NULL;
 }
+#ifdef RUST_LEVEL_LOAD
+#undef alt_textures_find_entry
+#endif
