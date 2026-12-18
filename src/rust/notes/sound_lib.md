@@ -135,7 +135,11 @@ EAX on (an EAX device), the functions that would make a COM call run the C++ alo
 test folders has an EAX device (the 64-bit `EAXDirectSoundCreate` is plain DirectSoundCreate, src/link/x64_stubs.c).
 Trace-only always: `eax_save_props` (writes a file) and `eax_get_listener_props` (its Gets are unconditional).
 `snd_params_equal` is the unit's static: only the Rust's `snd_get_handle` calls the Rust's, and it is compared through
-`snd_get_handle`'s result and record (its C++ count stays 0 in the report, so it shows on the C++ side's NOT CALLED line).
+`snd_get_handle`'s result and record. The same holds for four functions that nothing outside the unit calls
+(Observed by grep, 2026-12-17): `snd_init_group_volumes` (snd_init), `snd_get_volume` (the plays), `snd_is_ds3d_enabled`
+(snd_play_3d), `snd_calc_rolloff` (get_handle, parse_entry): inside a comparison the C++ calls its bodies and the Rust
+its own, so their public names are never called. **In `--rust-check` these five show 0 C++ calls and 0 compared
+calls, and stand on the C++ side's NOT CALLED line; that is expected.**
 
 Threads (brief, "Threads"): no function of the two units is called on the stream timer thread (Observed: nothing in
 `unnamed_sndstream_0x566560.cpp`, `unnamed_ds*` calls a `snd_*` function; the ds layer calls `eax_init`, `eax_close`,
@@ -163,7 +167,7 @@ ported function has a mutant in the difftest.
 | `snd_params_equal` | yes | through `snd_get_handle` | 180,170 | (a), (b) (row `snd_get_handle`) |
 | `snd_init` | yes | compared | 108 | (a), (b) |
 | `snd_init_sounds` | yes | compared | 216 | (a), (b) |
-| `snd_init_group_volumes` | yes | compared | 108 | (a), (b) |
+| `snd_init_group_volumes` | yes | compared through its callers (no caller outside the unit) | 108 | (a), (b) |
 | `snd_close` | yes | compared | 216 | (a), (b) |
 | `snd_change_listener` | yes | compared | 702,351 | (a), (b) |
 | `snd_do_frame` | yes | compared | 750,338 | (a), (b) |
@@ -175,7 +179,7 @@ ported function has a mutant in the difftest.
 | `snd_level_page_in` | yes | compared | 292 | (a), (b) |
 | `snd_level_release` | yes | compared | 286 | (a), (b) |
 | `snd_play` | yes | compared | 22,483 | (a), (b) |
-| `snd_get_volume` | yes | compared | 24,042 | (a), (b) |
+| `snd_get_volume` | yes | compared through its callers (no caller outside the unit) | 24,042 | (a), (b) |
 | `snd_play_looping` | yes | compared | 911 | (a), (b) |
 | `snd_play_streamed` | yes | compared | 118 | (a), (b) |
 | `snd_play_streamed_looping` | yes | compared | 530 | (a), (b) |
@@ -199,14 +203,14 @@ ported function has a mutant in the difftest.
 | `snd_get_sound` | yes | compared | 3,476 | (a), (b) |
 | `snd_get_sound_info` | yes | compared | 1,049 | (a), (b) |
 | `sounds_parse_entry` | yes | compared | 4,752 | (a), (b) |
-| `snd_is_ds3d_enabled` | yes | compared | 21,734 | (a), (b) |
+| `snd_is_ds3d_enabled` | yes | compared through its callers (no caller outside the unit) | 21,734 | (a), (b) |
 | `snd_is_eax_enabled` | yes | compared | 108 | (a), (b) |
-| `snd_calc_rolloff` | yes | compared | 21,387 | (a), (b) |
+| `snd_calc_rolloff` | yes | compared through its callers (no caller outside the unit) | 21,387 | (a), (b) |
 | `snd_set_eax_environment` | yes | compared | 172 | (a), (b) |
 | `eax_set_environment` | yes | compared (EAX off) | 0 | (b) |
 | `eax_set_environment_by_name` | yes | compared (EAX off) | 0 | (b) |
 | `eax_close` | yes | compared | 108 | (a), (b) |
-| `eax_init` | yes | compared (EAX off) | 0 in round 6; 1 in `writer-sound-masad-eax` (game agent, 2026-12-17: `ds_get_eax_property_set` reached) | (a), (b) |
+| `eax_init` | yes | compared (EAX off) | 0 (round 6). `writer-sound-masad-eax` reaches `ds_get_eax_property_set`, but `ds3d_init` calls it too and the unit is listed as not reached beyond load: not shown reached | (b) |
 | `eax_buffer_init` | yes | compared (EAX off) | 0 | (b) |
 | `eax_mute_reverb` | yes | compared (EAX off) | 0 | (b) |
 | `eax_restore_reverb` | yes | compared (EAX off) | 0 | (b) |
@@ -221,7 +225,7 @@ ported function has a mutant in the difftest.
 | `eax_stub_ret_m1`, `eax_set_decay_time`, `eax_is_reverb_muted` | not ported: no caller (the last only from `snd_is_reverb_muted`) | - | 0 | - |
 | the static initialisers (`cmdline_param_nosound` and its destructor, the listener's vector / matrix) | not ported: compiler-generated constructors | - | - | - |
 
-Counts: **54 ported** (52 compared in check mode, 2 trace-only), **42 class (a)** (each also (b)), **12 class (b)**
+Counts: **54 ported** (52 compared in check mode, 2 trace-only), **41 class (a)** (each also (b)), **13 class (b)**
 only, **0 class (c)**; 3 left in C++; 15 not ported (and the compiler-generated initialisers).
 
 ## Results
