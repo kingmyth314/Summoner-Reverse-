@@ -772,8 +772,8 @@ frames: `writer-hud-buttons` 1429, `writer-hud-keys` 840 (the automap), `writer-
 values `O12`), assess (20: `S20`), the credits (21: `S21`), the tutorial hint whenever it is shown (`T0`) and, on the
 world map, its markers (`WM`, `WL <i>`), with each screen's button records (`B<screen> <i>`); in the options also the
 applied copy (`C12`). The save rows' file times (printed in `R8` as `t`) are hashed only with `[Debug]
-ScreenTraceSaveTimes=1`: they are the file system's, different per test folder and per run (repro-run.mjs dates
-`repro.sav` "now"); the new row's `time()` is hashed, fixed under repeatable runs by `modern_repro_time`
+ScreenTraceSaveTimes=1`: they are the file system's, different per test folder and per run (repro-run.mjs dated
+`repro.sav` "now" until 2026-12-18, and a fixed 2027-01-01 since: the next entry); the new row's `time()` is hashed, fixed under repeatable runs by `modern_repro_time`
 (`include/modern/repro_time.h`, the next entry). `tools/screen-trace-diff.mjs` keys the new lines and refuses to compare format 4
 with format 3.
 
@@ -920,6 +920,12 @@ check-mode recorder (`ds_shim_rec_*`, `ds_shim_replay_*`, per thread). **Observe
 times faster than real time, so by default two plain walks differ at a `?dsb.get_status` answer; with `--no-results`
 two plain walks, settled against `--rust` (walk, and the Undead Rider paced with `repro-run --pace`) are identical; a
 planted fault in the ds layer (volume - 1) is caught at frame 1 and not by SoundTrace or the state trace.
+**A gap (Observed 2026-12-18, the lead):** the data blocks hash what the converter (ACM) and the mmio files produced,
+not the bytes a stream refill copies into the sound buffer (a refill unlocks more than ACM wrote, and the rest depends
+on the play cursor). So a fault in that copy is not seen: `SNDSTREAM_PLANT_FAULT_ACM` (the first byte of each copied
+chunk + 1; 40 Rust calls of `snd_stream_fill_acm` in `walk-masad`) gave an identical log with and without
+`--mmio-blocks`. The sndstream module's check mode and difftest compare that copy (src/rust/notes/sndstream.md); a
+hash of exactly the bytes each refill writes is a candidate for round 10.
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`

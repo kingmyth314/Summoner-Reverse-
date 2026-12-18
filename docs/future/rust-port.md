@@ -88,6 +88,15 @@ difference in about 5,379 million compared calls, a race that did not repeat in 
 a defect of the 64-bit build (D27237: three conversation flags always read 0). 3,445 functions in 70 modules are in
 Rust, plus the harness ([Parallel round 8](#parallel-round-8-2026-12-17)).
 
+**Update 2026-12-18:** round 9 ran overnight with 12 agents. It ported 377 functions in eight modules: the menu and side
+screens (save and load, options, the automaps, journal, assess, tutorial, credits) and sound. Two helpers first built
+a log of every call into DirectSound and made the check glue safe across threads; sound is checked with the C++ first
+and the Rust replaying its device calls, so nothing plays twice. 251 of the 253 scenarios are identical to the settled
+build on `--rust` and `--rust-check`, and the other two are not differences of the port. Check mode compared about
+6,039 million calls with 0 differences. The game agent found why the renderer trace did not repeat: two values the
+original never writes, now settled or left out of the hash. 3,822 functions in 78 modules are in Rust, plus the
+harness ([Parallel round 9](#parallel-round-9-2026-12-17-to-18)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -1754,3 +1763,121 @@ modules lose their last C++ caller.
 - **Porting:** the eight porters took 99 to 116 minutes for 500 functions.
 - **From launch to verified:** about 5 hours for the agents, the merge and the 219 scenarios on three builds (the plan
   said 7), plus 52 minutes for the rehearsal. The game is still the bottleneck: three quarters of the time is scenario runs.
+
+## Parallel round 9 (2026-12-17 to 18)
+
+**Summary (Observed):** the fifth round of the full rewrite: the menu and side screens and sound. Plan:
+`src/rust/notes/round9-plan.md` (drafted with the advisor; the owner's go and answers on 2026-12-17, evening).
+Launched 22:12 from the prep commit 25d67f0c with 12 agents:
+- **Eight porters:** `saveload`, `options`, `automap` (the level and world map automaps), `side_screens` (journal,
+  assess, tutorial, credits), `sound_lib` (the sound library and EAX), `ds_layer` (the DirectSound layer), `sndstream`
+  (the music and voice streams, on the multimedia-timer thread) and `game_sound` (one-shots, surfaces, emitters).
+- **helper_trace:** screen trace format 4 (the new screens' state) and a fixed clock for repeatable runs.
+- **helper_sound:** the DirectSound shims, the device log `[Debug] DsTrace` with `tools/ds-trace-diff.mjs`, and check
+  glue that is safe across threads (round 8's one logged difference was a cross-thread call into the check).
+- **The scenario writer** and **the game agent**.
+
+**The owner's answers (2026-12-17):** the three multiplayer screens (character select, level select, item trade, 97
+functions) are left out or pushed to the end; DirectSound through C++ shims, with a note to circle back; a fixed clock
+for the save screen under repeatable runs only, back to normal at the end. All three are on the list "Before the
+switch" (docs/future/rust-full-port.md).
+
+With rounds 1-8, 3,822 functions in 78 modules are in Rust, plus the harness.
+
+**Times:**
+- Launched 22:12; helper_trace's format 4 on main at 22:45, helper_sound's shims and log at 23:14, its thread-safe glue
+  at 00:05.
+- The porters ended 23:07 (options) to 00:35 (ds_layer); the game agent at 01:08.
+- Merged about 00:30 (eleven branches, no conflicts) with two fixes by the lead (below); the merged tree's six builds
+  (plain, settled, `--rust`, `--rust-check`, the rehearsal exe, VC6 fixed) linked with `unresolved 0; multiply defined
+  0`; `cargo test` 221 passed; `VC6_STRICT=1 node tools/check.mjs`: 5,618 match, 0 lost; the eight difftests: 0
+  differences.
+- The 253 scenarios on three builds ran 01:15-04:20 on two game slots, each scenario's three runs in one folder.
+
+**Results:**
+- **251 of 253 scenarios are identical frame for frame** against the settled build on both `--rust` and
+  `--rust-check`, with no `differs` line. The other two:
+  - `save_check-load` needs a save from another run (rounds 6-8 too); the writer left a recipe
+    (`tools/save-check-pair.sh`), not yet run.
+  - `writer-files-saveload-screens` (round 7) reloaded a save in the batch's settled run only. Rerun the same night in
+    one folder: three settled runs and one `--rust` run, all identical and none of them reloads. The scenario saves a
+    new game into `savetest\` and loads row 0 of the list; every run adds a save, and since repro-run dates
+    `repro.sav` 2027-01-01 that file is row 0. Whether the load happens depends on the folder's save list, not on the
+    build (Observed: the reruns; Inferred: the cause). To be rewritten with the writer's fixed save setup.
+- **Check mode** compared about 6,039 million calls over all nine rounds' modules with 0 differences. Round 9's share is
+  about 54 million: game_sound 24.7 million, side_screens 14.7 million, sound_lib 8.7 million, ds_layer 4.1 million,
+  automap 1.5 million, sndstream 0.29 million, saveload 0.13 million, options 0.06 million. The sound modules' check
+  mode runs the C++ first and the Rust replays its device calls, so no sound plays twice; sndstream's is compared on
+  the timer thread under the game's own lock.
+- **Each porter's difftest** found 0 differences, and its one-line mutants were caught (each module's notes).
+- **Acceptance in the game** (the game agent, on the porters' exes): options, saveload, automap and side_screens
+  identical to the settled build in the state trace and the screen trace, and in `GrTrace` except automap's camera
+  icon (below); every planted state and draw fault caught. The sound lanes: the state trace identical and 0 `differs`
+  in every run; every planted fault caught except sndstream's converter fault (below). Some sound logs also differ at
+  voice plays or device answers in unpaced runs; no settled-against-settled pair was run for those, so the cause is
+  Unknown.
+- **Dual calls against the original:** `inventory_drag_to_equip` (owed from round 8) 60 of 60 the same, `options_init`
+  2 of 2, `journal_handle_click` 120 of 120. `assess_format_info` was not run (its clicks are timed to the frame on a
+  moving enemy).
+- **Reach:** of the 219 never-reached functions of the round's units, 108 are reached by scenarios added since round 6;
+  with this round's, 64 are reached by nothing (mostly EAX, functions with no caller, and emitter code behind a stub).
+  Ran in Rust in at least one batch scenario (class (a), src/rust/notes/coverage.md, "Round 9"): 343 of the 377
+  ported.
+
+### The modules
+
+| Module | Units | Ported | Ran in Rust (a) | Porter's end |
+|---|---|---|---|---|
+| saveload | `new_saveload` | 36 (2 stay C++: `File` locals) | 36 | 23:41 |
+| options | `new_options` | 36 | 36 | 23:07 |
+| automap | `new_automap`, `unnamed_worldmap_automap_0x42f1e0` | 64 (2 stay C++, 2 multiplayer) | 63 | 00:00 |
+| side_screens | `new_journal`, `new_assess`, `new_tutorial`, `new_credits` | 70 (1 stays C++) | 64 | 23:34 |
+| sound_lib | `unnamed_snd_0x5204c0`, `unnamed_eax_0x521e40` | 54 (3 stay C++, 15 no caller) | 41 | 00:10 |
+| ds_layer | `unnamed_ds_0x55bf90`, `unnamed_ds3d_0x55ddb0` | 62 (4 no caller) | 50 | 00:35 |
+| sndstream | `unnamed_sndstream_0x566560` | 26 | 25 | 23:50 |
+| game_sound | `gamesound`, `unnamed_sound_emitter_0x546150` | 29 (2 stay C++, 8 out of scope) | 28 | 23:56 |
+
+Not ported: `new_charselect`, `new_levelselect`, `new_itemtrade` (multiplayer, the owner's answer). Most of the
+functions never run in Rust are EAX and DirectSound3D (no EAX device in the test folders) and the journal's scroll
+paths (no test save has enough quests); each has its reason in the module's notes.
+
+### Found in the round
+
+- **Why `GrTrace` did not repeat (the game agent; round 8's open item):** the traces repeat within one test folder and
+  differed only between the two folders, at round 8's exact frames, from two values the original never writes:
+  - `gr_bitmap_float` never sets its vertices' `z`, which the back end reads (`gr_vertex_depth` = depth of `1 / z`).
+    The stale stack values seen were tiny positive floats, whose depth clamps to the maximum. Settled under
+    `RUST_AUTOMAP || SETTLE_UNINIT` as 1e-30, which gives the same depth (the lead, at the merge).
+  - the level loader never writes `lobj_face::_pad2`, which no code reads: `GrTrace` now hashes the faces field by
+    field.
+  Round 8's comparison batch had run its two plain runs in different folders; round 9's runs each scenario's builds
+  in one folder.
+- **The device log's gap:** `DsTrace` hashes what the converter produced, not the bytes a refill copies into the sound
+  buffer (the refill's extra bytes depend on the play cursor). sndstream's planted converter fault changes that copy,
+  so the log does not see it (Observed: the fault exe on the merged tree, 40 Rust calls of `snd_stream_fill_acm`, an
+  identical log). The module's check mode and difftest compare the copy. A hash of exactly the bytes each refill
+  writes is a candidate for round 10 (docs/tools.md).
+- **New settle sites:** saveload's level and script names after a failed `read_info`, game_sound's
+  `sound_emitter_play` info, sound_lib's EAX property saves, and the `gr_bitmap_float` z above.
+- **Traps:** clang folds `1.0f / 255.0f` in double under `-ffp-eval-method=double` (game_sound); clang's copy of
+  `SummonerOptions` leaves its 3 tail padding bytes (options); `time_t` is 8 bytes in the 64-bit build, so a save list
+  entry is 0x138 bytes (saveload).
+- **Candidate defects of the original (Inferred, difftest only, not in game-bugs.md):** `ds_create_buffer`,
+  `ds_unpause_all` and `ds_get_frequency` / `ds_set_frequency` can call through NULL after failed device calls;
+  `ds_set_frequency` reads `ds_channels[-1]` (src/rust/notes/ds_layer.md).
+- **The lead's other fixes:** repro-run dates `repro.sav` with a fixed date (the save screen draws it); the
+  parse_strings difftest links again (it had not since the FileTrace hook, c54f8593).
+
+### The rehearsal of the final removal
+
+The exe with every module `--retire` can take removed (`khosani_lab`, `phoenix`, `ghost_rider`) linked with
+`unresolved 0` on the merged tree. All 253 scenarios ran on it (04:30-05:30): 251 identical to the settled build,
+frame for frame; the same two as the main batch are not (`save_check-load` has no input save, and
+`writer-files-saveload-screens` did not reload, as the other non-reference runs).
+
+### What the round says about the speed (Inferred)
+
+- **Porting:** the eight porters took 56 to 143 minutes for 377 functions; the sound lanes took longest (check modes
+  with replay, the timer thread).
+- **From launch to verified:** about 6 hours 10 minutes: the agents about 3 hours, the merge 30 minutes, the batch 3
+  hours 5 minutes, plus an hour for the rehearsal. The game is still the bottleneck.

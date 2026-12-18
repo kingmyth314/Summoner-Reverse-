@@ -321,3 +321,24 @@ format 3).
 
 No module was retired (owner, 2026-12-17); the merge rehearses the final removal instead. Results:
 docs/future/rust-port.md, "Parallel round 8". Coverage: `coverage.md`, "Round 8".
+
+## Round 9 (2026-12-17 to 18)
+
+Plan and results: `round9-plan.md`; prep commit 25d67f0c (eight slots, the `windows-sys` media features). Launched
+22:12 with 12 agents: eight porters, two helpers (`screen_trace_r9.md`: format 4 and the fixed clock; `ds_trace.md`:
+the DirectSound shims, `DsTrace` and thread-safe check glue), the scenario writer (`round9-writer-targets.md`) and the
+game agent.
+
+| Module | Unit(s) | Functions ported | Notes |
+|---|---|---|---|
+| saveload | `new_saveload` | 36 | one settle site; `[Debug] RustSaveloadFault`; the fixed clock |
+| options | `new_options` | 36 | dry-mode check (registry template); `[Debug] RustOptionsFault` |
+| automap | `new_automap`, `unnamed_worldmap_automap_0x42f1e0` | 64 | `gr_bitmap_float` z settled at the merge; `[Debug] RustAutomapFault` |
+| side_screens | `new_journal`, `new_assess`, `new_tutorial`, `new_credits` | 70 | `[Debug] RustSideScreensFault=1..8` |
+| sound_lib | `unnamed_snd_0x5204c0`, `unnamed_eax_0x521e40` | 54 | C++ first, Rust replays; EAX mostly class (b) |
+| ds_layer | `unnamed_ds_0x55bf90`, `unnamed_ds3d_0x55ddb0` | 62 | candidate NULL calls of the original after failed device calls |
+| sndstream | `unnamed_sndstream_0x566560` | 26 | compared on the timer thread; the converter fault not seen by `DsTrace` |
+| game_sound | `gamesound`, `unnamed_sound_emitter_0x546150` | 29 | one settle site; `1.0f / 255.0f` folded in double |
+
+Not ported: the three multiplayer screens (the owner's answer). Results: docs/future/rust-port.md, "Parallel round 9".
+Coverage: `coverage.md`, "Round 9".

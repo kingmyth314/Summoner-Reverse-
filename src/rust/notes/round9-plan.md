@@ -121,3 +121,18 @@ and the host (round 12), then the switch.
    switch").
 4. The fixed clock for the save screen is fine if it helps testing, as long as everything is back to normal when the
    whole project is finished (the same list).
+
+## Results (Observed, 2026-12-18)
+
+The full account is on [Parallel round 9](../../../docs/future/rust-port.md#parallel-round-9-2026-12-17-to-18).
+Against this plan:
+- **Ported: 377 functions of the 417.** The rest stay C++ (destructor locals, compiler-generated) or have no caller,
+  each with its reason in the module's notes.
+- **Class (a): 343 of 377** (coverage.md, "Round 9"); every one has a caught mutant.
+- **Step 0 worked as planned:** format 4 was on main 33 minutes after launch, the shims and the device log after 62,
+  the thread-safe glue after 113; no lane had to rerun its acceptance for a late trace change. The device log has
+  one gap (the bytes a stream refill copies), recorded for round 10.
+- **The batch** ran all 253 scenarios (each scenario's three builds in one folder, the fix of round 8's cross-folder
+  pairs) in 3 hours 5 minutes; 251 identical; the two others are not differences of the port.
+- **The rehearsal exe** (`khosani_lab`, `phoenix`, `ghost_rider` removed): 251 of 253 identical, the same two.
+- **Time:** about 6 hours 10 minutes from launch to verified, not 7 (plus an hour for the rehearsal).

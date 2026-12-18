@@ -618,3 +618,24 @@ function has a one-line mutant caught by its difftest (each porter's run). Class
 the death and quit popups, and the summon and aimed-attack menus. Across every module of rounds 1-8, check mode
 compared about 5,379 million calls; about 216 million of them are round 8's (counted over the runs' logs by a scratch
 script, not committed).
+
+## Round 9 (lead, 2026-12-18)
+
+Class (a): ran in Rust (Rust calls) in at least one of the 253 batch scenarios on `--rust` or `--rust-check` (the
+union of the at-exit counters, the merged tree). 251 are identical to the settled build on both builds; the other two
+are explained in docs/future/rust-port.md, "Parallel round 9". Class (b): every ported function has a one-line mutant
+caught by its difftest (each porter's run; ds_layer's three through their public callers). Class (c): none.
+
+| Module | (a) | (b) only: never ran in Rust in a batch scenario |
+|---|---|---|
+| saveload | 36 of 36 | |
+| options | 36 of 36 | |
+| automap | 63 of 64 | cmd_save_map_labels (it rewrites automap_labels.tbl in the test folder: not run on purpose) |
+| side_screens | 64 of 70 | journal_list_scroll_up journal_list_scroll_down journal_desc_scroll_up journal_desc_scroll_down journal_drag_scrollbar (no test save has enough quests to scroll) credits_mouse_in_panel (the credits screen runs only in state 9, where no caller runs) |
+| sound_lib | 41 of 54 | sound_emitter_calc_volume sound_emitter_calc_pan sound_emitter_calc_doppler sound_emitter_calc_doppler_segment (behind sound_emitter_stub_false) eax_set_environment eax_set_environment_by_name eax_init eax_buffer_init eax_mute_reverb eax_restore_reverb eax_save_props eax_get_listener_props eax_set_listener_props (no EAX device) |
+| ds_layer | 50 of 62 | ds_create_buffer ds_fill_buffer ds_get_3d_interface ds_play_3d ds_get_num_playing_channels ds_get_primary_buffer ds_error_string ds_disable_eax ds_estimate_duration ds3d_update_buffer ds3d_release_listener ds3d_init_listener (no PCM files, no EAX, 3D off) |
+| sndstream | 25 of 26 | snd_stream_fill_pcm (no shipped stream is PCM) |
+| game_sound | 28 of 29 | sound_emitter_update_frequency (the game passes only a zero or NULL velocity) |
+
+343 of 377. Across every module of rounds 1-9, check mode compared about 6,039 million calls with 0 differences; about
+54 million of them are round 9's (counted over the runs' logs by a scratch script, not committed).

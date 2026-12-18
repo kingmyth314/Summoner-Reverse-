@@ -325,3 +325,6 @@ per-module retirement above. Round 8, the in-game interface screens (530 functio
 
 *Update (2026-12-17, evening):* round 8 is done (500 functions, the in-game screens). Round 9, the menu screens
 and sound (417 functions; three multiplayer screens left out), is drafted in `src/rust/notes/round9-plan.md`.
+
+*Update (2026-12-18):* round 9 is done (377 functions, the menu screens and sound). Left: rendering (rounds
+10-11), then the script editor and listbox, `summoner.cpp`, the allocators and the host (round 12), then the switch.
