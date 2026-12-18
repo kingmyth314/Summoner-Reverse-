@@ -22,6 +22,9 @@
 //! a face-mark offset of -1, a 301st lamp glow) are done the same way, through raw pointers.
 //! A ported function calls the other ported ones directly, so the per-face chains stay in Rust.
 
+// Left out of `cargo test` (it calls the C++ globals and shims, which a test does not link), as vfile.rs: the test is
+// tools/rust-scene_effects-difftest.mjs.
+#![cfg(not(test))]
 #![allow(clippy::missing_safety_doc)]
 #![allow(non_upper_case_globals)]
 

@@ -232,6 +232,8 @@ void rust_scene_effects_function_counts(int f, unsigned long long *rust, unsigne
 }
 const char *rust_scene_effects_function_name(int f) { return f >= 0 && f < F_COUNT ? fn_names[f] : "?"; }
 bool rust_scene_effects_function_checked(int f) { return fn_checked[f] != 0; }
+// While > 0 every public name runs its C++ body alone (rg_nested).
+void rust_scene_effects_test_depth(int d) { M.depth += d; }
 
 // ---- The public names -------------------------------------------------------------------------------------------------------
 

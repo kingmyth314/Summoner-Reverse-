@@ -48,6 +48,7 @@ void rust_scene_effects_function_counts(int f, unsigned long long *rust, unsigne
                                         unsigned long long *diffs);
 const char *rust_scene_effects_function_name(int f);
 bool rust_scene_effects_function_checked(int f);
+void rust_scene_effects_test_depth(int d);
 
 // ---- The random source --------------------------------------------------------------------------------------------------
 
@@ -78,7 +79,7 @@ static matrix rmat()
 
 // ---- The log of the stand-in calls --------------------------------------------------------------------------------------
 
-static unsigned char dlog[1 << 21];
+static unsigned char dlog[1 << 26];
 static int dlog_n;
 static void L(int tag, const void *p, size_t n)
 {
@@ -110,7 +111,7 @@ static void Lvert(int tag, const gr_vertex *v)     // the fields the units write
 
 // ---- The stand-ins' state -------------------------------------------------------------------------------------------------
 
-#define RAW(type, name, bytes) alignas(16) static unsigned char raw_##name[bytes] __asm__(#name) __attribute__((used)); \
+#define RAW(type, name, bytes) alignas(16) unsigned char raw_##name[bytes] __asm__(#name); \
     static type *const p_##name = (type *)raw_##name
 // Globals whose types have constructors: zeroed bytes under the real symbol (the units see the real type).
 RAW(s3d_level, level_s3d, sizeof(s3d_level));
@@ -605,7 +606,9 @@ static result res;
         world_save(&w1);                                                                                               \
         world_restore(&w0);                                                                                            \
         res.n = 0;                                                                                                     \
+        rust_scene_effects_test_depth(1);      /* the public names it calls: the C++ alone, or the log counts twice */ \
         CPP;                                                                                                           \
+        rust_scene_effects_test_depth(-1);                                                                             \
         cases[F]++;                                                                                                    \
         char why[200];                                                                                                 \
         bool bad = world_diff(&w1, why, sizeof why);                                                                   \
