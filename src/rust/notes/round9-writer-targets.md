@@ -74,11 +74,21 @@ developer console binding or a harness command does the work. Only player paths 
 |---|---|---|---|---|
 | writer-sound-masad-ds | 01 | walk-masad (level music, ambient, the boss intro, the fight, the music after) with SoundTrace and DsTrace, [Sound] DirectSound | player | RAN 22:33; SoundTrace identical in both plain runs and coverage (212,402 calls) |
 | writer-sound-masad-eax | 01 | the same with `#ini Sound Soundcard=EAX` | player (a setting) | RAN 22:35; SoundTrace identical (212,402); NEW ds_eax_init, ds_get_eax_property_set, ds3d_init. ds3d_init(true) needs the EAX property set and returns -1 without it, so DirectSound3D stays off (below) |
+| writer-sound-masad-eax-v2 | 01 | v1's input again, for the device log | player (a setting) | RAN 23:44; state trace and SoundTrace identical (212,402); DsTrace of two plain runs differs at frame 906, "class answer" (a device answer: dsb.get_status), 8,892 against 8,897 calls |
 | writer-sound-masad-nosound | 01 | the same with `Soundcard=No Sound` | player (a setting) | RAN 22:35; SoundTrace identical (10,383 calls) |
 | writer-sound-menu-music-loop | 01 | the main menu's looping Title music for 300 s of wall time (FixedFramePace=1): the stream's end | player | RAN 22:51, repeatable (state trace, SoundTrace 24,338 calls); NEW snd_stream_rewind (3), snd_stream_fill_silence (3) |
 | writer-sound-options-volume | 01 | writer-options-playmenu with SoundTrace / DsTrace: the effects and music knobs while music plays, Cancel, Accept | player | RAN 23:32; SoundTrace identical (29,068 calls), DsTrace identical (26,138 game-thread calls) |
 | writer-sound-dialogue-azha | 13 | writer-dialogue-azha with SoundTrace / DsTrace: a conversation's lines | player | RAN 23:21; SoundTrace identical (38,048 calls), DsTrace identical (18,184 game-thread calls, 209 data blocks) |
 | writer-sound-level-change | pt-03 | writer-saveload-mainmenu-v2 with SoundTrace / DsTrace: the level music, the Title music, the music of the loaded level | player (setup-future) | RAN 23:23; SoundTrace identical (63,341 calls); its DsTrace numbers equal writer-sound-dialogue-azha's (18,184 calls, 209 blocks): possibly a stale log, reported to the game agent |
+
+## Reach (the game agent's results, collected 23:44)
+
+The NEW lines of the writer's .result files name 136 unit:function pairs; 44 of the 111 functions that
+`R9\reach-update.md` (interim, 22:54) still lists as reached by no older scenario are among them. The 67 left are
+the ones under "Never reached" below (EAX / DirectSound3D, PCM sounds, functions with no caller, the script editor,
+multiplayer login, journal scrolling, credits_mouse_in_panel, save_map_labels) and state 7 (writer-states-credits-
+debughelp, its result pending at 23:44: its log shows state 7 entered, a key did not leave it, state 9 entered and
+left by Esc).
 
 ## Harness scenarios (class (a) with a note)
 
