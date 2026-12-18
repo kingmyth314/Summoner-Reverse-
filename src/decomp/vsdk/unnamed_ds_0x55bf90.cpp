@@ -29,6 +29,12 @@
 #include "vsdk/snd/snd.h"
 #include "vsdk/snd/unnamed_sndstream_0x566560.h"
 #include "vsdk/math/vector.h"
+#ifdef RUST_DS_LAYER
+// The Rust port, round 9 (ds_layer): the 62 ported functions become cpp_* (engine/rust/ds_layer_rust.h); the public
+// names are modern/rust_ds_layer.cpp's. In the check build the calls out of the module go to its recorders.
+#define DS_LAYER_UNIT
+#include "engine/rust/ds_layer_rust.h"
+#endif
 
 // ---- GUIDs (ds.h) ------------------------------------------------------------------------------------
 // In Sum.exe these are library .rdata, in the run of GUIDs at 0x5832c8-0x5833cf (with dinput.lib's

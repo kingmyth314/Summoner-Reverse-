@@ -15,6 +15,12 @@
 #include "vsdk/snd/ds.h"
 #include "vsdk/math/vector.h"
 #include "vsdk/math/matrix.h"
+#ifdef RUST_DS_LAYER
+// The Rust port, round 9 (ds_layer): the 6 ds3d functions become cpp_* (engine/rust/ds_layer_rust.h); the public
+// names are modern/rust_ds_layer.cpp's.
+#define DS_LAYER_UNIT
+#include "engine/rust/ds_layer_rust.h"
+#endif
 
 // ---- .data ------------------------------------------------------------------------------------------
 // {62a69bae-df9d-11d1-99a6-00c04fc99d46}, EAX 1.0's DSPROPSETID_EAX_ReverbProperties (in .data, so not
