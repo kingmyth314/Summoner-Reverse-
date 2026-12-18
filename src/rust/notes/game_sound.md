@@ -33,7 +33,8 @@ declarations, layouts, the check build's renames), the two units (rename windows
 | Advisor; design; windows, header, Rust, glue written; first `cargo check` | 22:17-22:28 |
 | First difftest run (60 differences: the constant trap and a stubbed `vector3::zero`) | 22:34 |
 | Difftest 0 differences; mutants 26 of 29, then 29 of 29 (three mutants changed, below) | 22:37-22:50 |
-| First commit a8fedca8; helper_trace's 3f7b748f merged; link builds | 22:52 |
+| First commit a8fedca8; helper_trace's 3f7b748f merged; first link builds (a preprocessor slip in the check glue fixed) | 22:52-23:00 |
+| helper_sound 1e1bf7f4 merged; all builds, difftest, sweep green | 23:00-23:42 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -133,8 +134,11 @@ Nested calls of the module's public names inside the C++ side run their C++ (the
 nested inside the C++ side's out-calls run once (they are recorded as one call). A call on another thread than the
 game's (the first caller; `rust_game_sound_frame` confirms it) runs the C++ alone and is counted (`off-thread calls`
 in the report); none is expected (the stream thread calls no function of this module: Inferred from the callers).
-Out-calls on another thread during a check are made, not recorded. The report adds `replay mismatches` (out-calls
-of the Rust that did not match the C++'s).
+Out-calls on another thread during a check are made, not recorded. A call that arrives while another sound module's
+record or replay is on for this thread (`ds_shim_mode() != 0`, helper_sound's `modern/ds_shims.h`; the sound lanes'
+common rule, ds_layer's proposal of 2026-12-17) runs the C++ alone too and is counted (`inside another module's
+record`): sound_lib's `snd_init` calls `sound_emitters_init` (Inferred: from inside its C++ side). The report adds
+`replay mismatches` (out-calls of the Rust that did not match the C++'s).
 
 **Speed (Inferred from reach-r6's counts):** `sound_emitter_update_position` is the hot one (about 10.7 million calls
 over the 90 scenarios of round 6, about 120,000 in a long one); each compared call copies the 16.5 KB snapshot three
@@ -176,7 +180,7 @@ plain / settled vs `--rust`; (b) difftest only, with its mutant caught. Every fu
 | 19 | `sound_emitter_stub_false` | ported, compared | (a) |
 | 20 | `sound_emitter_update_volume` | ported, compared | (a) |
 | 21 | `sound_emitter_update_pan` | ported, compared | (a) |
-| 22 | `sound_emitter_update_frequency` | ported, compared | **(b)**: never reached (no emitter moves with a velocity in any scenario) |
+| 22 | `sound_emitter_update_frequency` | ported, compared | **(b)**: unreachable in the game (Observed in the callers, 2026-12-17: `level_ambient_sounds_frame` passes a zero velocity, the effects pass NULL; only the script editor passes a moving one) |
 | 23 | `sound_emitters_init` | ported, compared | (a) load |
 | 24 | `sound_create_emitter` | ported, compared | (a) |
 | 25 | `sound_emitter_delete` | ported, compared | (a) |
@@ -210,14 +214,19 @@ COMDATs. Classes: 27 (a), 2 (b) counting the dead branch as its own entry (28 (a
   report: 0 differences in 200,000 compared calls, 378,625 Rust and C++ calls, 0 replay mismatches.
 - Mutants (`--mutate all`, 40,000 cases each): 29 of 29 caught (3 to 1,000+ differences in about 1,350 calls each;
   `sound_emitter_update_frequency` the weakest, 3).
-- Link builds: below (filled in at the end).
+- Link builds (through the lock, 2026-12-17, after merging helper_trace 3f7b748f and helper_sound 1e1bf7f4):
+  `--rust`, `--rust-check`, settled (`--define SETTLE_UNINIT`), plain x64 and `--config fixed` (VC6): each
+  `unresolved 0; multiply defined 0`; each x64 exe has its `.addr`.
+- Strict sweep of the two units (`VC6_STRICT=1 vc6-sweep --only gamesound|unnamed_sound_emitter_0x546150`): 39 match,
+  0 lost.
+- Game runs: the game agent's (`R9\game\results\game_sound-*.txt`); not run by the porter.
 
 ## What the lead must run
 
 - The acceptance runs (requests in `R9\game\requests.md`): settled vs `--rust` with the state trace, `SoundTrace`
   and `DsTrace` on `walk-masad` (emitters every frame), `writer-pyrul_machival-pyrul-range` (voice stealing, feedback)
   and `writer-late_bosses-titus-level` (music changes, surface sounds), one of them with `[Sound]` off; the same on
-  `--rust-check` with no `differs` line; the planted fault build (`--define GS_PLANT_FAULT`) on walk-masad.
+  `--rust-check` with no `differs` line; the planted fault (`#ini Debug RustGameSoundFault=1`) on walk-masad.
 - At the merge: the full sweep (the units changed only under `RUST_GAME_SOUND` / `SETTLE_UNINIT`).
 
 ## Code lines
