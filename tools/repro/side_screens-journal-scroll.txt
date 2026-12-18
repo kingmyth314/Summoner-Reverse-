@@ -1,0 +1,129 @@
+# testsaves/18-murod.sav (the Jade Temple; all four at level 22, Joseph selected; the intro plays only at the trigger)
+# Round-9 side_screens porter, 2026-12-17, WRITTEN WITHOUT A RUN. The journal's scrolling (game/new_journal.cpp), never
+# reached in round 6's survey: a late save, so that one list has more than a page (10 rows) of quests (Inferred: by the
+# Jade Temple the main list has more than 10 entries; if not, the arrows are disabled (flag 4) and nothing scrolls,
+# which the captures show). The player's keys and clicks only (info / capture / party only read).
+#  1. Q (the journal: hud key -> journal_init).
+#  2. The left list's down arrow held 1.2 s (button 7, flag 2: acts on press, journal_handle_click ->
+#     journal_button_action 8 -> journal_list_scroll_down; then mode 1, journal_update_buttons: after 500 ms the
+#     auto-repeat every 100 ms), released; the up arrow clicked twice (journal_list_scroll_up).
+#  3. The left list's thumb dragged down and back up (journal_handle_click mode 2 -> journal_drag_scrollbar while held).
+#  4. The right list's down and up arrows (buttons 11 / 9: journal_list_scroll_down / _up on list 1).
+#  5. A quest row (the description), the description's down arrow held 1 s and its thumb dragged (buttons 15 / 13 and
+#     the description thumb: journal_desc_scroll_down / _up, journal_drag_scrollbar index 3).
+#  6. R (the status screen: journal_handle_click's R key), R again closes it; Q, I (the inventory: the zero page byte),
+#     Esc; Q, B (no shopkeeper here: the key falls through to the wheel test), Esc (journal close).
+# Positions (capture pixels of the 2560x1440 test window, cx = 160 + 0.9375 gx, cy = 0.9375 gy from the 1024 column, as
+# writer-r9-journal-automap, which also clicks a few of them): the left list arrows (610, 159) up / (610, 347) down,
+# the right list arrows (1096, 159) / (1096, 347), the description arrows (1096, 477) / (1096, 664); the left thumb's
+# track top at game (469, 208): pressed 6 game pixels in, (605, 200); the description thumb's track top at game
+# (987, 547): (1091, 518); the left list's row 0 at (391, 154). Inferred, not run. 2,400 frames = 40 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2400
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 120
+info
+party
+postkey Q
+atframe 200
+info
+capture js-a
+atframe 220
+move 610 347
+atframe 240
+down left
+atframe 312
+up left
+atframe 340
+capture js-b
+atframe 360
+click 610 159
+atframe 400
+click 610 159
+atframe 440
+capture js-c
+atframe 460
+move 605 200
+atframe 480
+down left
+atframe 500
+move 605 230
+atframe 520
+move 605 260
+atframe 540
+move 605 290
+atframe 560
+move 605 230
+atframe 580
+move 605 200
+atframe 600
+up left
+atframe 620
+capture js-d
+atframe 640
+click 1096 347
+atframe 700
+click 1096 347
+atframe 760
+click 1096 159
+atframe 820
+capture js-e
+atframe 840
+click 391 154
+atframe 900
+move 1096 664
+atframe 920
+down left
+atframe 980
+up left
+atframe 1000
+capture js-f
+atframe 1020
+move 1091 518
+atframe 1040
+down left
+atframe 1060
+move 1091 560
+atframe 1080
+move 1091 600
+atframe 1100
+move 1091 520
+atframe 1120
+up left
+atframe 1140
+capture js-g
+atframe 1160
+move 640 400
+atframe 1180
+postkey R
+atframe 1260
+info
+atframe 1280
+postkey R
+atframe 1360
+postkey Q
+atframe 1440
+info
+atframe 1460
+postkey I
+atframe 1540
+info
+atframe 1560
+postkey Esc
+atframe 1640
+postkey Q
+atframe 1720
+info
+atframe 1740
+postkey B
+atframe 1820
+info
+capture js-h
+atframe 1840
+postkey Esc
+atframe 1920
+info
+atframe 2380
+info

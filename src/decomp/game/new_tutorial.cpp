@@ -55,6 +55,12 @@ struct tutorial_entry {
     int y;                        // +0x1c
     int w;                        // +0x20
 };
+#ifdef RUST_SIDE_SCREENS
+// The layouts side_screens.rs mirrors (round 9): a page reference is one pointer; the 64-bit entry is 0x30 bytes.
+static_assert(sizeof(tutorial_str_ref) == sizeof(char **), "tutorial: tutorial_str_ref is one pointer");
+static_assert(sizeof(tutorial_entry) == 0x30 && __builtin_offsetof(tutorial_entry, num_pages) == 0x10
+              && __builtin_offsetof(tutorial_entry, w) == 0x28, "tutorial: tutorial_entry");
+#endif
 
 bool tutorial_cond_basic_controls();
 bool tutorial_cond_combat_part1();
@@ -62,6 +68,11 @@ bool tutorial_cond_combat_part2();
 bool tutorial_cond_sewer_flece();
 bool tutorial_cond_ring();
 void cmd_Ignore_tutorial();
+#ifdef RUST_SIDE_SCREENS
+// The public names the renamed bodies call (round 9: modern/rust_side_screens.cpp defines them).
+void tutorial_layout(int *x, int *y, int *w, int *h, int *offsets, int *lengths);
+bool tutorial_ok_hit_test();
+#endif
 
 // ---- .bss (0x5f9610-0x5f966f) ----------------------------------------------------------------------
 // The definition order below is the static-initialiser order (entries 83..89); .bss puts the console
