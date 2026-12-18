@@ -52,8 +52,8 @@ developer console binding or a harness command does the work. Only player paths 
 | writer-assess-wolong | pt-21 | Assess on the Wolong villager | player | RAN 23:00, repeatable; no screen: the current member was Flece (her roll-out showed Appraise; its release opened the inventory), and a villager is no enemy |
 | writer-recon-assess-f07 | 07 | recon: F7 (Rosalind), the Examination tab, Assess armed; captures every 150 frames | player (recon) | RAN 23:16, repeatable; Observed: Rosalind current, Assess 4, the cursor armed at frame 1,140 |
 | writer-assess-enemy | 07 | the recon's first 1,140 frames, then Assess on the creature at the bottom of the view | player | RAN 23:20, repeatable; no screen: that creature is no enemy; the brown one the party then fought (fire effects) is the salamanka (Observed in as7-*) |
-| writer-assess-enemy-v2 | 07 | the same, the click at frame 1,200 on the brown salamanka (785, 212 in ra7-armed) | player | queued 23:31 |
-| writer-tutorial-newgame | pt-01 | Esc, Quit, Yes, Start New Game; the intro cutscenes; the basic-controls hint: Space, a click on the box, Esc | player | queued 22:27 |
+| writer-assess-enemy-v2 | 07 | the same, the click at frame 1,200 on the brown salamanka (785, 212 in ra7-armed) | player | queued 23:23 |
+| writer-tutorial-newgame | pt-01 | Esc, Quit, Yes, Start New Game; the intro cutscenes; the basic-controls hint: Space, a click on the box, Esc | player | queued 22:30 |
 | writer-credits-mainmenu | pt-03 | the credits from the main menu for 3,000 frames, Esc (the fade, geeks.bik, back), a second visit closed after 120 frames | player | RAN 23:22, repeatable in the state, screen and GrTrace (5,180 frames); nothing new beyond round 8's help-credits |
 | writer-r9-help-credits (round 8) | pt-03 | the credits from the main menu, Esc after 600 frames | player | RAN in round 8 (repeatable); round 9's units not measured there |
 
@@ -65,15 +65,15 @@ developer console binding or a harness command does the work. Only player paths 
 | writer-sound-masad-eax | 01 | the same with `#ini Sound Soundcard=EAX` | player (a setting) | RAN 22:35; SoundTrace identical (212,402); NEW ds_eax_init, ds_get_eax_property_set, ds3d_init. ds3d_init(true) needs the EAX property set and returns -1 without it, so DirectSound3D stays off (below) |
 | writer-sound-masad-nosound | 01 | the same with `Soundcard=No Sound` | player (a setting) | RAN 22:35; SoundTrace identical (10,383 calls) |
 | writer-sound-menu-music-loop | 01 | the main menu's looping Title music for 300 s of wall time (FixedFramePace=1): the stream's end | player | RAN 22:51, repeatable (state trace, SoundTrace 24,338 calls); NEW snd_stream_rewind (3), snd_stream_fill_silence (3) |
-| writer-sound-options-volume | 01 | writer-options-playmenu with SoundTrace / DsTrace: the effects and music knobs while music plays, Cancel, Accept | player | queued 22:55 |
+| writer-sound-options-volume | 01 | writer-options-playmenu with SoundTrace / DsTrace: the effects and music knobs while music plays, Cancel, Accept | player | queued 22:49 |
 | writer-sound-dialogue-azha | 13 | writer-dialogue-azha with SoundTrace / DsTrace: a conversation's lines | player | RAN 23:21; SoundTrace identical (38,048 calls), DsTrace identical (18,184 game-thread calls, 209 data blocks) |
-| writer-sound-level-change | pt-03 | writer-saveload-mainmenu-v2 with SoundTrace / DsTrace: the level music, the Title music, the music of the loaded level | player (setup-future) | queued 22:55 |
+| writer-sound-level-change | pt-03 | writer-saveload-mainmenu-v2 with SoundTrace / DsTrace: the level music, the Title music, the music of the loaded level | player (setup-future) | queued 22:49 |
 
 ## Harness scenarios (class (a) with a note)
 
 | Scenario | Save | What it reaches | Result |
 |---|---|---|---|
-| writer-states-credits-debughelp | pt-03 | `calli 401020 7` (state 7: the debug help text, a key back) and `calli 401020 9` (state 9: the credits state, Esc) | queued 22:41 |
+| writer-states-credits-debughelp | pt-03 | `calli 401020 7` (state 7: the debug help text, a key back) and `calli 401020 9` (state 9: the credits state, Esc) | queued 22:37 |
 | writer-console-r9 | pt-08 | [ConsoleKeys] map_grid, map_mask, show_coordinates (map open), reset_map_labels, Ignore_tutorial (each twice; true / false forms) | RAN 22:34, repeatable; NEW cmd_map_mask, cmd_map_grid, cmd_show_coordinates, cmd_reset_map_labels, automap_labels_reset_default, cmd_Ignore_tutorial |
 
 ## The input save_check-load needs
@@ -82,6 +82,12 @@ developer console binding or a harness command does the work. Only player paths 
 checkout): for each writer build W it plays `save_check-saves.txt` with the file trace, extracts the frame-1,400 save
 (`tools/file-trace-diff.mjs <trace>.files.txt --extract 2 x-W.sav`), loads it in both builds with
 `save_check-load.txt` (file trace on), and compares the two loaders' state traces and saves, and the writers' saves.
+
+## A correction (2026-12-17, 23:31)
+
+The times in the VERSION lines of writer-saveload-mainmenu-v2 / -playmenu-v2 ("22:50"), -playmenu-v3 ("23:25") and
+writer-assess-enemy-v2 ("23:30") were written ahead of the clock; the files were written at 22:47, 23:20 and 23:23
+(their modification times in the queue). The headers are left as the game agent ran and copied them.
 
 ## Never reached, and why no scenario reaches them (Inferred from the source, 2026-12-17)
 
