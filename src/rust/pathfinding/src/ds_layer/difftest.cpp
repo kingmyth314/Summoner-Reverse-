@@ -382,6 +382,23 @@ void eax_close() {}
 void eax_buffer_init(IUnknown *) {}
 int eax_set_environment_by_name(const char *) { return fails() ? -1 : 0; }
 
+// A crash prints where (the exe's offsets, for llvm-symbolizer) and the case.
+static int cur_case = -1, cur_op = -1;
+static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
+{
+    if (e->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION)
+        return EXCEPTION_CONTINUE_SEARCH;
+    void *frames[24];
+    USHORT n = RtlCaptureStackBackTrace(0, 24, frames, NULL);
+    char *base = (char *)GetModuleHandleA(NULL);
+    printf("CRASH case %d op %d at +0x%llx:", cur_case, cur_op, (unsigned long long)((char *)e->ExceptionRecord->ExceptionAddress - base));
+    for (USHORT i = 0; i < n; i++)
+        printf(" +0x%llx", (unsigned long long)((char *)frames[i] - base));
+    printf("\n");
+    fflush(stdout);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
 // ---- The driver ----------------------------------------------------------------------------------------------------------
 static const char *const names[] = { "foot_step", "FOOT_STEP", "music\\theme", "\xe9t\xe9", "a", "", "spell_fire",
     "spell_ice", "door", "Door", "voice_\x80\x81", "x" };
@@ -393,6 +410,17 @@ static int live_buffer() { return nloaded ? loaded[pick(nloaded)] : -1; }
 static void add_sig(int s) { if (s >= 0) sigs[nsigs < 64 ? nsigs++ : pick(64)] = s; }
 static vector3 rnd_vec() { vector3 v; v.x = rnd_float(); v.y = rnd_float(); v.z = rnd_float(); return v; }
 
+// A paused channel whose buffer is gone: the original's ds_unpause_all calls through NULL there (a fading, paused
+// channel is handed out by ds_find_free_channel without being released, and a failed DuplicateSoundBuffer then clears
+// its buffer but not its flags; notes, "Found on the way"). The driver does not unpause then.
+static bool paused_without_buffer()
+{
+    for (int i = 0; i < DS_MAX_CHANNELS; i++)
+        if ((ds_channels[i].flags & DS_CHANNEL_PAUSED) && !ds_channels[i].pdsb)
+            return true;
+    return false;
+}
+
 static void do_init()
 {
     ds_init((HWND)0x1234, 22050, 16, 2, chance(50), chance(30), chance(60));
@@ -402,6 +430,7 @@ static void do_init()
 int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
+    AddVectoredExceptionHandler(1, on_crash);
     int cases = argc > 1 ? atoi(argv[1]) : 2000;
     rng ^= (unsigned long long)(argc > 2 ? atoi(argv[2]) : 1) * 0x9e3779b97f4a7c15ull;
     fail_pct = 2 + pick(10);
@@ -418,6 +447,7 @@ int main(int argc, char **argv)
         fake_now += pick(100);
         int op = pick(61);
         int b = any_buffer();
+        cur_case = n, cur_op = op;
         if (trace)
             fprintf(stderr, "case %d op %d\n", n, op);
         switch (op) {
@@ -458,7 +488,7 @@ int main(int argc, char **argv)
         case 25: ds_set_group_volume(pick(7) - 2, rnd_float()); break;
         case 26: if (b < 0 || b >= DS_MAX_BUFFERS || ds_buffers[b].pcm_format) ds_estimate_duration(b); break;
         case 27: ds_pause_all(chance(50) ? 1 : chance(50) ? 0x200 : 0); break;
-        case 28: ds_unpause_all(); break;
+        case 28: if (!paused_without_buffer()) ds_unpause_all(); break;
         case 29: if (chance(20)) ds_stop_all(); break;
         case 30: ds_find_free_buffer(chance(5) ? NULL : names[pick(12)]); break;
         case 31: ds_find_buffer(names[pick(12)]); break;

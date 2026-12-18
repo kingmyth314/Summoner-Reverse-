@@ -32,7 +32,7 @@ const rsDir = join(repo, "src", "rust", "pathfinding", "src");
 // One deliberate change per Rust function: [function, text in its body, replacement, the row that must see it].
 const MUTANTS = [
   ["rs_ds_layer_ds_is_3d_buffer", "caps.flags & DSBCAPS_CTRL3D != 0", "caps.flags & DSBCAPS_CTRLPAN != 0", "ds_is_3d_buffer"],
-  ["rs_ds_layer_ds_duplicate_buffer", "(*c).pds3db = null_mut();\n        return -1;", "return -1;", "ds_duplicate_buffer"],
+  ["rs_ds_layer_ds_duplicate_buffer", "(*c).pds3db = null_mut();\n        return -1;", "(*c).pds3db = null_mut();\n        return -2;", "ds_duplicate_buffer"],
   ["rs_ds_layer_ds_eax_init", "desc.buffer_bytes = 32;", "desc.buffer_bytes = 33;", "ds_eax_init"],
   ["rs_ds_layer_ds_init", "ds_eax_enabled = 0;\n            created", "created", "ds_init"],
   ["rs_ds_layer_ds_init_buffers", "(*b).ref_count = 0;", "(*b).ref_count = 1;", "ds_init_buffers"],

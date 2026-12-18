@@ -158,6 +158,12 @@ C++ build), (b) = the difftest with a mutant caught. Every function has a mutant
   that call for that reason.
 - `ds_load_buffer_acm` dereferences the buffer after a CreateSoundBuffer that reports success with no buffer (only a
   broken driver would); `ds_create_buffer` and `ds_stream_open` test for it.
+- `ds_unpause_all` can call through NULL: a channel that is paused and fading is handed out by `ds_find_free_channel`
+  (its `ds_channel_release` returns at once for a fading channel), and when the new sound's DuplicateSoundBuffer then
+  fails, `ds_duplicate_buffer` clears the buffer but not the flags; the next `ds_unpause_all` plays a NULL buffer.
+  Observed in the difftest (the C++ side, under the fake device's failures, 2026-12-17); in the game it needs a failing
+  DuplicateSoundBuffer (Inferred: rare). The same root as the known fade-inheritance bug (the unit's comment at
+  `ds_channel_update_fade`). The driver does not unpause in that state.
 
 ## Check results
 

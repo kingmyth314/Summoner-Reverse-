@@ -10,6 +10,8 @@
 //! (modern/rust_ds_layer.cpp), which records the C++'s calls and replays them to this Rust in check mode, so no sound
 //! plays twice and no buffer is created twice. Floats follow `-ffp-eval-method=double`: products and quotients in f64,
 //! rounded to f32 at stores, arguments and returns. Notes: src/rust/notes/ds_layer.md.
+// Out of cargo test: the module is all C globals and shims, which the test binary does not link (the difftest is its test).
+#![cfg(not(test))]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
 #![allow(clippy::missing_safety_doc)]
