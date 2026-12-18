@@ -208,5 +208,17 @@ C++ build), (b) = the difftest with a mutant caught. Every function has a mutant
 - Check mode holds `snd_stream_lock` for each compared call when sound is on, so the stream timer waits while a
   long call (a sound load: file read and ADPCM conversion) is compared: a music refill can come late in the check build
   only (Inferred; the check build is a test build).
+- `ds_close` and `ds_init` are compared without the stream lock (they delete and create it). A stream timer refill
+  that runs between the two sides of `ds_close` writes the stream's `ds_buffers[].data_ck` (wav_read): a lone
+  `ds_close differs` on a `ds_buffers` offset of `data_ck` (+0x240 in a record) at exit is that flake; rerun before
+  believing it (Inferred; not seen). The stream source buffer is out of their snapshot (none of the four whole-module
+  functions writes it).
+- Lock order with sndstream: a compared call holds `snd_stream_lock` and then calls sndstream's public functions,
+  which take sndstream's claim; if the timer thread holds that claim before taking the lock, the call waits up to
+  RG_WAIT_MS and runs sndstream's C++ alone (counted in sndstream's off-thread). Read both modules' events lines
+  (ours: off-thread, foreign, overlap, stale, world extra / missing / differing; overlap means a difference may be false).
+- The order of verification: the mutant runs (62 caught), the plain x64 / fixed builds and the sweep predate the merge
+  of bdc2540a; after it, the base difftest (24 x 4,000, 0 differences), the three exes and a mutant rerun of the five
+  thinnest catches were redone.
 - The Rust's world calls are compared in order within each of the two record streams (the shims' and ours), not
   across them (Inferred: a Rust that swapped a device call with a call out of the module would not be seen).
