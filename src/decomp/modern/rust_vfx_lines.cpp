@@ -180,6 +180,26 @@ void rust_vfx_lines_function_counts(int f, unsigned long long *rust, unsigned lo
 }
 const char *rust_vfx_lines_function_name(int f) { return f >= 0 && f < F_COUNT ? fn_names[f] : NULL; }
 
+// ---- Planted faults (link-build --define; never in a normal build) --------------------------------------------------------
+// VFX_LINES_FAULT_QUAD (--rust): every camera-facing quad a thousandth too large; GrTrace must catch it.
+// VFX_LINES_FAULT_FRAME (both): an animated effect texture shows its next frame; GrTrace cannot see it (a frame has its
+// header's name there), so check mode, GlTrace or a capture must.
+#ifdef VFX_LINES_FAULT_QUAD
+#define FAULT_QUAD 1.001f
+#else
+#define FAULT_QUAD 1.0f
+#endif
+static inline int frame_bitmap(const vfx_tex_layer *l, float t)
+{
+    int r = rs_vfx_lines_frame_bitmap(l, t);
+#ifdef VFX_LINES_FAULT_FRAME
+    int n = l->bitmap > 0 ? bm_get_num_frames(l->bitmap, NULL) : 1;
+    if (n > 1)
+        r = l->bitmap + 1 + (r - l->bitmap) % n;
+#endif
+    return r;
+}
+
 // ---- The public names ---------------------------------------------------------------------------------------------------
 
 #ifndef RUST_VFX_LINES_CHECK
@@ -204,7 +224,7 @@ short vfx_channel::eval(int frame) { return rs_vfx_lines_channel_eval(this, fram
 void fx_rec2c::reset() { rs_vfx_lines_dummy_reset(this); }
 void fx_rec2c::update(vfx_dummy_desc *desc, float t) { rs_vfx_lines_dummy_update(this, desc, t); }
 void vfx_dummy_desc::relocate(char *header_base, char *base) { rs_vfx_lines_dummy_relocate(this, header_base, base); }
-int vfx_tex_layer::get_frame_bitmap(float t) { return rs_vfx_lines_frame_bitmap(this, t); }
+int vfx_tex_layer::get_frame_bitmap(float t) { return frame_bitmap(this, t); }
 int vfx_tex_layer::get_frame_bitmap_frac(float frac) { return rs_vfx_lines_frame_bitmap_frac(this, frac); }
 float vfx_material::eval_curve34(float t) { return rs_vfx_lines_curve34(this, t); }
 float vfx_material::eval_curve44(float t) { return rs_vfx_lines_curve44(this, t); }
@@ -228,7 +248,7 @@ bool gr_bitmap_3d_projected(gr_vertex *pnt, float angle, float size, gr::Mode mo
 { return rs_vfx_lines_bitmap_3d_projected(pnt, angle, size, mode.value); }
 bool gr_bitmap_3d_oriented_quad(gr_vertex *pnt, float angle, float width, float height, gr::Mode mode)
 { return rs_vfx_lines_oriented_quad(pnt, angle, width, height, mode.value); }
-bool gr_bitmap_3d(vector3 *pos, float angle, float size, gr::Mode mode) { return rs_vfx_lines_bitmap_3d(pos, angle, size, mode.value); }
+bool gr_bitmap_3d(vector3 *pos, float angle, float size, gr::Mode mode) { return rs_vfx_lines_bitmap_3d(pos, angle, size * FAULT_QUAD, mode.value); }
 bool gr_bitmap_3d_oriented(const vector3 *pos, float angle, float width, float height, gr::Mode mode)
 { return rs_vfx_lines_bitmap_3d_oriented(pos, angle, width, height, mode.value); }
 bool gr_line_quad_3d(const vector3 *p0, const vector3 *p1, float width, gr::Mode mode)
@@ -395,7 +415,7 @@ void vfx_dummy_desc::relocate(char *header_base, char *base)
 // The samplers read only (the layer, the material, the bitmap table): no range.
 int vfx_tex_layer::get_frame_bitmap(float t)
 {
-    return compared<int>(F_FRAME_BITMAP, [] {}, [&] { return rs_vfx_lines_frame_bitmap(this, t); },
+    return compared<int>(F_FRAME_BITMAP, [] {}, [&] { return frame_bitmap(this, t); },
                          [&] { return CPP(vfx_tex_layer)->get_frame_bitmap(t); });
 }
 int vfx_tex_layer::get_frame_bitmap_frac(float frac)
