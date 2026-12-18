@@ -12,6 +12,9 @@
 // constants 0x581f90 / 0x581f94.
 
 #include "vsdk/gr/unnamed_clip_0x5590b0.h"
+#ifdef RUST_GR3D
+#include "engine/rust/gr3d_rust.h"
+#endif
 
 // ---- .bss -------------------------------------------------------------------------------------------
 // 0x5590b0  init_gr_clip_temp_verts (jmp 0x5590c0). Confidence: likely (compiler-generated).
@@ -36,6 +39,9 @@ static const int bbox_silhouette_table[27][8] = {
     { 1, 0, 3, 7, 4, 5, 0, 0 }, { 3, 7, 4, 5, 1, 2, 0, 0 }, { 0, 3, 7, 6, 5, 1, 0, 0 },
 };
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_clip_edge cpp_gr_clip_edge
+#endif
 // 0x5590e0  Confidence: exact (VC6 byte match, match23; was likely; the side planes put the crossing on z = +-x or +-y; the colour lerps
 // convert the near vertex's bytes to float first).
 gr_vertex *gr_clip_edge(int plane, gr_vertex *on, gr_vertex *off)
@@ -109,7 +115,13 @@ gr_vertex *gr_clip_edge(int plane, gr_vertex *on, gr_vertex *off)
     gr_code_vertex(tmp);
     return tmp;
 }
+#ifdef RUST_GR3D
+#undef gr_clip_edge
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_clip_alloc_temp_vertex cpp_gr_clip_alloc_temp_vertex
+#endif
 // 0x559330  Confidence: exact. No bound check against the 64 vertices.
 gr_vertex *gr_clip_alloc_temp_vertex()
 {
@@ -118,7 +130,13 @@ gr_vertex *gr_clip_alloc_temp_vertex()
     v->flags = 4;
     return v;
 }
+#ifdef RUST_GR3D
+#undef gr_clip_alloc_temp_vertex
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_clip_line cpp_gr_clip_line
+#endif
 // 0x559350  Confidence: exact (VC6 byte match, m-1019 w3; was likely).
 void gr_clip_line(gr_vertex **p0, gr_vertex **p1, ubyte codes)
 {
@@ -138,7 +156,13 @@ void gr_clip_line(gr_vertex **p0, gr_vertex **p1, ubyte codes)
         }
     }
 }
+#ifdef RUST_GR3D
+#undef gr_clip_line
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_clip_plane cpp_gr_clip_plane
+#endif
 // 0x5593a0  Confidence: exact (VC6 byte match, m-1019 w3; was likely). src has room for n + 2 entries (the first two are repeated at the end).
 int gr_clip_plane(int plane, gr_vertex **src, gr_vertex **dst, int *nv, ubyte *codes)
 {
@@ -174,7 +198,13 @@ int gr_clip_plane(int plane, gr_vertex **src, gr_vertex **dst, int *nv, ubyte *c
     }
     return dst - start;
 }
+#ifdef RUST_GR3D
+#undef gr_clip_plane
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_clip_polygon cpp_gr_clip_polygon
+#endif
 // 0x559490  Confidence: exact.
 gr_vertex **gr_clip_polygon(gr_vertex **src, gr_vertex **tmp, int *nv, ubyte *codes)
 {
@@ -193,6 +223,9 @@ gr_vertex **gr_clip_polygon(gr_vertex **src, gr_vertex **tmp, int *nv, ubyte *co
     }
     return src;
 }
+#ifdef RUST_GR3D
+#undef gr_clip_polygon
+#endif
 
 // 0x5594f0  Confidence: likely (the distances are kept in a local array for the second pass; z read once,
 // D6803). D24600: the d[1] / d[2] / d[3] tests as one || chain keep xs and ys on the FPU stack and give the
@@ -219,6 +252,9 @@ int gr_classify_sphere_view(const vector3 *p, float r)
     return 0;
 }
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define bbox_from_points cpp_bbox_from_points
+#endif
 // 0x5595e0  Confidence: exact.
 void bbox_from_points(vector3 *min, vector3 *max, const vector3 *a, const vector3 *b)
 {
@@ -244,6 +280,9 @@ void bbox_from_points(vector3 *min, vector3 *max, const vector3 *a, const vector
         max->z = a->z;
     }
 }
+#ifdef RUST_GR3D
+#undef bbox_from_points
+#endif
 
 // 0x559660  Confidence: exact.
 void bbox_from_segment(vector3 *min, vector3 *max, const ix_ray *seg, float len)
@@ -290,6 +329,9 @@ void bbox_union(vector3 *min, vector3 *max, const vector3 *bmin, const vector3 *
     max->z = float_max(max->z, bmax->z);
 }
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define bbox_expand_by_vector cpp_bbox_expand_by_vector
+#endif
 // 0x559810  Confidence: exact.
 void bbox_expand_by_vector(vector3 *min, vector3 *max, const vector3 *v)
 {
@@ -306,6 +348,9 @@ void bbox_expand_by_vector(vector3 *min, vector3 *max, const vector3 *v)
     else
         max->z += v->z;
 }
+#ifdef RUST_GR3D
+#undef bbox_expand_by_vector
+#endif
 
 // 0x559890  Confidence: exact (VC6 byte match; D15402: the table row indexed in place and out[n]).
 int bbox_silhouette_corners(vector3 *out, const vector3 *p, const vector3 *min, const vector3 *max)
@@ -338,6 +383,9 @@ int bbox_silhouette_corners(vector3 *out, const vector3 *p, const vector3 *min, 
     return n;
 }
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define bbox_get_corner cpp_bbox_get_corner
+#endif
 // 0x559960  Confidence: exact (an eight-entry jump table at 0x559a54; vector3::set out of line).
 void bbox_get_corner(vector3 *out, int corner, const vector3 *min, const vector3 *max)
 {
@@ -352,7 +400,13 @@ void bbox_get_corner(vector3 *out, int corner, const vector3 *min, const vector3
     case 7: out->set(min->x, max->y, max->z); break;
     }
 }
+#ifdef RUST_GR3D
+#undef bbox_get_corner
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define bbox_corner_indices_from_normal cpp_bbox_corner_indices_from_normal
+#endif
 // 0x559a80  Confidence: exact.
 void bbox_corner_indices_from_normal(const vector3 *n, int *near_corner, int *far_corner)
 {
@@ -394,6 +448,9 @@ void bbox_corner_indices_from_normal(const vector3 *n, int *near_corner, int *fa
         }
     }
 }
+#ifdef RUST_GR3D
+#undef bbox_corner_indices_from_normal
+#endif
 
 // 0x559b80  Confidence: exact. (min, max, plane): the plane is the third argument (D6802; no caller).
 bool bbox_straddles_plane(const vector3 *min, const vector3 *max, plane *p)

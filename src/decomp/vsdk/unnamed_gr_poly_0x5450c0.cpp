@@ -27,6 +27,9 @@
 #include "vsdk/gr/unnamed_clip_0x5590b0.h"
 #include "vsdk/gr/unnamed_poly_split_0x55f110.h"
 #include "vsdk/gr/unnamed_gr_poly_0x5450c0.h"
+#ifdef RUST_GR3D
+#include "engine/rust/gr3d_rust.h"
+#endif
 
 // ---- .bss, in address order ------------------------------------------------------------------------------
 // 0x5450c0 init_gr_vertex_buf_2ee6338 (jmp 0x5450d0: `vector constructor iterator` over gr_poly_clip_vertices
@@ -65,6 +68,9 @@ ubyte *gr_poly_buffer_last = &gr_poly_buffer[GR_POLY_BUFFER_SIZE - 1];       // 
 ubyte *gr_poly_buffer_ptr = gr_poly_buffer;            // 0x5aca40
 bool gr_poly_buffer_first_overflow = true;              // 0x5aca44
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_reset_clip_verts cpp_gr_poly_reset_clip_verts
+#endif
 // 0x545120  Confidence: exact.
 void gr_poly_reset_clip_verts()
 {
@@ -77,7 +83,13 @@ void gr_poly_reset_clip_verts()
         r->v = &gr_poly_clip_vertices[i];
     }
 }
+#ifdef RUST_GR3D
+#undef gr_poly_reset_clip_verts
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_begin cpp_gr_poly_begin
+#endif
 // 0x545150  Confidence: exact (the cleared flag before the flush is what is left of a first-time
 // message).
 void gr_poly_begin(bool buffered, float z, int a2, bool fixed_depth, float depth)
@@ -113,26 +125,50 @@ void gr_poly_begin(bool buffered, float z, int a2, bool fixed_depth, float depth
     gr_poly_fixed_depth = fixed_depth;
     gr_poly_depth = depth;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_begin
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_skip cpp_gr_poly_buffer_skip
+#endif
 // 0x545260  Confidence: exact.
 void gr_poly_buffer_skip(int n)
 {
     gr_poly_buffer_ptr += n;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_skip
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_put_byte cpp_gr_poly_buffer_put_byte
+#endif
 // 0x545280  Confidence: exact.
 void gr_poly_buffer_put_byte(ubyte b)
 {
     *gr_poly_buffer_ptr++ = b;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_put_byte
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_put_float cpp_gr_poly_buffer_put_float
+#endif
 // 0x5452a0  Confidence: exact (VC6 byte match, cl 8966, /Ox /Ow (D8000), match21).
 void gr_poly_buffer_put_float(float f)
 {
     *(float *)gr_poly_buffer_ptr = f;
     gr_poly_buffer_ptr += 4;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_put_float
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_vertex cpp_gr_poly_vertex
+#endif
 // 0x5452c0  Confidence: exact. Buffered: the clip codes and the view-space position only.
 void gr_poly_vertex(gr_vertex *v)
 {
@@ -146,7 +182,13 @@ void gr_poly_vertex(gr_vertex *v)
     gr_poly_vertex_rec *rec = &gr_poly_vertices[gr_poly_num_vertices++];
     rec->v = v;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_vertex
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_put_vector cpp_gr_poly_buffer_put_vector
+#endif
 // 0x545310  Confidence: exact (VC6 byte match, cl 8966, /Ox /Ow (D8000), match21; was likely; a vector3 copy through a walking pointer, as gr_poly_buffer_get_vector,
 // which matches; the cursor store before the three dwords is what /Ow gives, D8000).
 void gr_poly_buffer_put_vector(const vector3 *v)
@@ -156,9 +198,15 @@ void gr_poly_buffer_put_vector(const vector3 *v)
     *p++ = *v;
     gr_poly_buffer_ptr = (ubyte *)p;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_put_vector
+#endif
 
 // m-1020 (D11600): float_max / float_min are called out of line here (0x50d960, 0x51faf0), as in gr_poly_rgb.
 #pragma inline_depth(0)
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_set_texture cpp_gr_poly_set_texture
+#endif
 // 0x545340  Confidence: exact (VC6 byte match, m-1020, D11600: inline_depth(0), one float local per
 // channel, the size locals in their block so that the frame is 8 bytes as the binary). The tint is applied to the colour (grey = r + g + b times each tint
 // factor, as gr_glide_apply_tint); a bitmap larger than the largest texture marks the pass sectioned.
@@ -213,22 +261,40 @@ void gr_poly_set_texture(gr::Mode mode, int bm, ubyte r, ubyte g, ubyte b, ubyte
     gr_poly_cur_texture->a = a;
     gr_poly_uv_cursor = gr_poly_rgb_cursor = gr_poly_alpha_cursor = gr_poly_vertices;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_set_texture
+#endif
 #pragma inline_depth()
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_put_int cpp_gr_poly_buffer_put_int
+#endif
 // 0x545550  Confidence: exact.
 void gr_poly_buffer_put_int(int i)
 {
     *(int *)gr_poly_buffer_ptr = i;
     gr_poly_buffer_ptr += 4;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_put_int
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_put_data cpp_gr_poly_buffer_put_data
+#endif
 // 0x545570  Confidence: exact (VC6 byte match, cl 8966, /Ox /Ow (D8000), match21).
 void gr_poly_buffer_put_data(const void *src, int n)
 {
     memcpy(gr_poly_buffer_ptr, src, n);
     gr_poly_buffer_ptr += n;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_put_data
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_uv cpp_gr_poly_uv
+#endif
 // 0x5455a0  Confidence: exact (VC6 byte match, cl 8966, /Ox /Ow (D8000), match21).
 void gr_poly_uv(float u, float v)
 {
@@ -246,10 +312,16 @@ void gr_poly_uv(float u, float v)
     gr_poly_uv_cursor->pass[gr_poly_cur_texture_index].v = v;
     gr_poly_uv_cursor++;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_uv
+#endif
 
 // m-1020 (D11600): float_max / float_min are called out of line here, as in the binary (0x50d960,
 // 0x51faf0); this unit otherwise expands its inlines, so inline expansion is off for this function only.
 #pragma inline_depth(0)
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_rgb cpp_gr_poly_rgb
+#endif
 // 0x545610  Confidence: exact (VC6 byte match, m-1020, D11600: inline_depth(0), each clamp's inner
 // call and product through locals, the pass record through a pointer and the cursor advanced last).
 // The copy-and-paste slip that the dead first result shows: the red tint is computed and dropped
@@ -284,8 +356,14 @@ void gr_poly_rgb(ubyte r, ubyte g, ubyte b)
     p->b = b;
     gr_poly_rgb_cursor++;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_rgb
+#endif
 #pragma inline_depth()
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_alpha cpp_gr_poly_alpha
+#endif
 // 0x545760  Confidence: exact (VC6 byte match, cl 8966, /Ox /Ow (D8000), match21).
 void gr_poly_alpha(ubyte a)
 {
@@ -299,7 +377,13 @@ void gr_poly_alpha(ubyte a)
     gr_poly_alpha_cursor->pass[gr_poly_cur_texture_index].a = a;
     gr_poly_alpha_cursor++;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_alpha
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_end cpp_gr_poly_end
+#endif
 // 0x5457b0  Confidence: exact. Rejects the polygon when one clip plane has every vertex outside.
 bool gr_poly_end()
 {
@@ -328,9 +412,15 @@ bool gr_poly_end()
         return false;
     return gr_poly_clip_and_draw(codes, list, tmp);
 }
+#ifdef RUST_GR3D
+#undef gr_poly_end
+#endif
 
 // m-1020b w8 (D13200): the binary calls the clip-vertex helpers out of line here and in gr_poly_clip_edge.
 #pragma inline_depth(0)
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_clip_and_draw cpp_gr_poly_clip_and_draw
+#endif
 // 0x545870  Confidence: exact (m-1020b w8, D13200: list copied to a local, an element pointer per vertex;
 // D21202: the multitexture draw as if / else into the shared free at done, so the region after the texture-count
 // test has one exit and 8966 pushes EBP / ESI / EDI after it, as D8701). A vertex behind the viewer drops the polygon; fixed depth sets
@@ -370,8 +460,14 @@ done:
     gr_poly_free_clip_verts();
     return true;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_clip_and_draw
+#endif
 #pragma inline_depth()
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_clip_planes cpp_gr_poly_clip_planes
+#endif
 // 0x545970  Confidence: exact. As gr_clip_polygon, but up to plane bit 0x20 (the behind plane included).
 gr_multipass_vertex **gr_poly_clip_planes(gr_multipass_vertex **src, gr_multipass_vertex **tmp, int *nv, ubyte *codes)
 {
@@ -390,7 +486,13 @@ gr_multipass_vertex **gr_poly_clip_planes(gr_multipass_vertex **src, gr_multipas
     }
     return src;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_clip_planes
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_clip_plane cpp_gr_poly_clip_plane
+#endif
 // 0x5459d0  Confidence: exact (VC6 byte match, cl 8966, /Ox /Ow (D8000), match21). As gr_clip_plane on the multipass vertices.
 int gr_poly_clip_plane(int plane, gr_multipass_vertex **src, gr_multipass_vertex **dst, int *nv, ubyte *codes)
 {
@@ -427,8 +529,14 @@ int gr_poly_clip_plane(int plane, gr_multipass_vertex **src, gr_multipass_vertex
     }
     return dst - start;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_clip_plane
+#endif
 
 #pragma inline_depth(0)
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_clip_edge cpp_gr_poly_clip_edge
+#endif
 // 0x545ac0  Confidence: exact (VC6 byte match, D17702; was likely) (m-1020b w8, D13200; the far crossing stores
 // z last; D17702: the pass index `unsigned i` with a signed `(int)i <` loop test gives the binary's base / index
 // order of the uv addresses, `[eax + esi]`). The pass values are
@@ -507,11 +615,17 @@ gr_multipass_vertex *gr_poly_clip_edge(int plane, gr_multipass_vertex *on, gr_mu
     }
     return tmp;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_clip_edge
+#endif
 #pragma inline_depth()
 
 // m-1020b w8 (D13200): the binary builds verts with `vector constructor iterator` (0x404880) and gr_vertex's
 // implicit constructor, so inline expansion is off for this function too (as gr.cpp's /Ob0, D12103).
 #pragma inline_depth(0)
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_flush cpp_gr_poly_buffer_flush
+#endif
 // 0x545d70  Confidence: exact (VC6 byte match, m-1020b w8, D13200: inline_depth(0), nv cleared before the
 // array, one a2 / z for both begin opcodes (the binary cross-jumps their gr_poly_begin calls), the end opcode
 // leaves the endless replay loop by a goto, as the binary's other opcodes jump straight back). Shell sort of the
@@ -616,14 +730,26 @@ void gr_poly_buffer_flush()
     gr_poly_buffer_ptr = gr_poly_buffer;
     gr_poly_buffer_count = 0;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_flush
+#endif
 #pragma inline_depth()
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_get_byte cpp_gr_poly_buffer_get_byte
+#endif
 // 0x546070  Confidence: exact.
 ubyte gr_poly_buffer_get_byte()
 {
     return *gr_poly_buffer_ptr++;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_get_byte
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_get_float cpp_gr_poly_buffer_get_float
+#endif
 // 0x546080  Confidence: exact.
 float gr_poly_buffer_get_float()
 {
@@ -632,7 +758,13 @@ float gr_poly_buffer_get_float()
     gr_poly_buffer_ptr += 4;
     return f;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_get_float
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_get_int cpp_gr_poly_buffer_get_int
+#endif
 // 0x546090  Confidence: exact.
 int gr_poly_buffer_get_int()
 {
@@ -641,7 +773,13 @@ int gr_poly_buffer_get_int()
     gr_poly_buffer_ptr += 4;
     return i;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_get_int
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_get_vector cpp_gr_poly_buffer_get_vector
+#endif
 // 0x5460b0  Confidence: exact (VC6 byte match, cl 8966; a vector3 copy through a walking pointer, D7002).
 void gr_poly_buffer_get_vector(vector3 *out)
 {
@@ -650,13 +788,22 @@ void gr_poly_buffer_get_vector(vector3 *out)
     *out = *p++;
     gr_poly_buffer_ptr = (ubyte *)p;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_get_vector
+#endif
 
+#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
+#define gr_poly_buffer_get_data cpp_gr_poly_buffer_get_data
+#endif
 // 0x5460e0  Confidence: exact (VC6 byte match, cl 8966, /Ox /Ow (D8000), match21).
 void gr_poly_buffer_get_data(void *dst, int n)
 {
     memcpy(dst, gr_poly_buffer_ptr, n);
     gr_poly_buffer_ptr += n;
 }
+#ifdef RUST_GR3D
+#undef gr_poly_buffer_get_data
+#endif
 
 // Compiler-generated and header inlines at the end of the object (not source here):
 // 0x546110 gr_mode_slot__ctor: the implicit constructor of gr_tmapper_pass (gr.h; gr::Mode() on +0).
