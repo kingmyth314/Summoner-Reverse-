@@ -1,5 +1,10 @@
 # Round 9 scenario writer: targets (2026-12-17)
 
+**Not in tools/repro** (kept in the round folder, `R9\writer\retired\`, for the record): the runs that opened no
+screen or did not repeat: writer-assess-skill, -skill-v2, -party, -wolong, -enemy, -enemy-v2, writer-recon-assess-f07
+(recon), writer-saveload-playmenu-v2 (epoch 2 not repeatable). writer-automap-level (v1) is on the game agent's branch
+with two LATE lines; v3 is the same input without them.
+
 Written without a run (the writer never runs the game); every result below is the game agent's
 (`R9\scen-queue\<name>.result`: two plain runs and one coverage run of the round's 15 units each). Scenarios:
 `tools/repro/writer-*.txt` on the writer's branch; most are made by small generators in the writer's scratch folder
@@ -12,6 +17,10 @@ developer console binding or a harness command does the work. Only player paths 
 
 - As round 8: capture pixel `cx = 160 + 0.9375 gx`, `cy = 0.9375 gy` from the **1024 column** of each unit's button
   table, 10-15 game pixels inside a corner; slider knobs at their computed centre (slider x + value x width).
+- **The registry:** no options path writes it. The only `os_registry_write*` calls in the source are at start-up
+  (summoner.cpp: Version, InstallPath) and in multiplayer character select (new_charselect.cpp); options_apply_and_save
+  writes summoner.cfg only (summoner_cfg_save), and gr_set_gamma writes nothing (Inferred from a grep, 2026-12-17). The
+  game agent's md5 of summonerfix.ini is taken after repro-run restores it, so it shows nothing about a registry write.
 - The options values both test folders start from were read from their `summoner.cfg` (64 bytes, identical in both,
   Observed 2026-12-17): effects 0.5, music 0.5, EAX 1, invert 0, combat 0, solo 0, dialogue camera 0, details 2 / 2,
   texture 2, lightmaps_off 1, cfg_21 1, detail_24 2, fog 0, antialias 0, gamma 1.0, cfg_34 1, camera 1.0, cfg_3c 1.
@@ -45,6 +54,7 @@ developer console binding or a harness command does the work. Only player paths 
 | writer-automap-level-v2 | pt-08 | the label's box (mode 5 -> typing again), marker, Delete, a press on no marker | player | RAN 22:34, repeatable; NEW incl. automap_label_box_hover |
 | writer-automap-layers-palace, -catacombs | pt-05 / pt-07 | the layer arrows, recenter | player | RAN 22:33, repeatable; the palace has layers: automap_layer_down (2), automap_layer_up (3); the catacombs' map one layer |
 | writer-automap-worldmap | pt-02 | the world map: L twice, the camera a full circle in four turns, L, back, L; M on the world map | player | RAN 22:29, repeatable; worldmap_center_label and the marker functions; the world map has an automap screen (16 new_automap functions) |
+| writer-journal-shop (note) | spots/shop | the journal is EMPTY on this save (Observed in every capture js-*; pt-08, which it was placed from, shows five quests in j-a): its row clicks selected nothing; rows are covered by round 8's writer-r9-journal-automap on pt-08 | | reported to the lead 23:42 |
 | writer-journal-shop | spots/shop | the shop opened by the player (shop-walkup's first 1,125 frames), Q: rows, the wheel over both lists and the description, the description arrows, the top-left arrow (the shop), Q, B, Q, R, Esc, Q, I, Esc, Q, B, Q | player | RAN 22:30, repeatable; NEW journal_list_page_up / _down, journal_desc_page_up / _down, journal_goto_shop_or_status |
 | writer-assess-skill (v1) | 13 | Rosalind (F7), Skills roll-out, Examination tab, Assess, a party portrait as target | player | RAN 22:29, repeatable; no screen: a portrait click is no Assess target (Joseph's tooltip; the second selected Flece). Observed in captures as-a .. as-h |
 | writer-assess-skill-v2 | 13 | the same, Azha clicked at frame 480 where v1's capture shows him | player | RAN 22:33, repeatable; no screen: the click hit Azha (tinted), Rosalind walked toward him: 0.6 does not beat his level x 0.04 (Inferred from new_spell.cpp / living_entity.cpp) |
@@ -53,7 +63,7 @@ developer console binding or a harness command does the work. Only player paths 
 | writer-recon-assess-f07 | 07 | recon: F7 (Rosalind), the Examination tab, Assess armed; captures every 150 frames | player (recon) | RAN 23:16, repeatable; Observed: Rosalind current, Assess 4, the cursor armed at frame 1,140 |
 | writer-assess-enemy | 07 | the recon's first 1,140 frames, then Assess on the creature at the bottom of the view | player | RAN 23:20, repeatable; no screen: that creature is no enemy; the brown one the party then fought (fire effects) is the salamanka (Observed in as7-*) |
 | writer-assess-enemy-v2 | 07 | the same, the click at frame 1,200 on the brown creature (785, 212 in ra7-armed) | player | RAN 23:32, repeatable; no screen: the cursor stayed armed (the click hit its shoulder; it had moved to 815, 265; Observed in as7-c) |
-| writer-assess-enemy-v3 | 07 | v2 plus two clicks while the cursor is still armed: the brown creature's body (815, 270) at frame 1,262, a small yellow figure behind it (752, 200) at 1,280; then the arrows (one held 50 frames), the wheel, the track, the close button; a second Assess, Esc | player | RAN 23:35, repeatable (state, screen, GrTrace); **the screen opened**: new_assess 17/18 incl. assess_init, assess_format_info, the scroll arrows, assess_page_up / _down, assess_drag_scrollbar (the text is longer than the page of 9) |
+| writer-assess-enemy-v3 | 07 | v2 plus two clicks while the cursor is still armed: the brown creature's body (815, 270) at frame 1,262, a small yellow figure behind it (752, 200) at 1,280; then the arrows (one held 50 frames), the wheel, the track, the close button; a second Assess, Esc | player | RAN 23:35, repeatable (state, screen, GrTrace); **the screen opened**: new_assess 17/18 incl. assess_init, assess_format_info, the scroll arrows, assess_page_up / _down, assess_drag_scrollbar. Observed in its captures: the click at frame 1,262 (as7-c2) opened it on an "Iron Golem" (the assess text: level 1, 12 lines with its resistances, so the scroll arrows act); the brown creature is that golem, not the salamanka. Its close button closed it; the second try opened nothing, so the screen's Esc was not exercised |
 | writer-tutorial-newgame | pt-01 | Esc, Quit, Yes, Start New Game; the intro cutscenes; the basic-controls hint: Space, a click on the box, Esc | player | RAN 23:34, repeatable (13,520 frames; script events identical); new_tutorial 12/15 incl. tutorial_show, tutorial_close, tutorial_layout, tutorial_ok_hit_test |
 | writer-credits-mainmenu | pt-03 | the credits from the main menu for 3,000 frames, Esc (the fade, geeks.bik, back), a second visit closed after 120 frames | player | RAN 23:22, repeatable in the state, screen and GrTrace (5,180 frames); nothing new beyond round 8's help-credits |
 | writer-r9-help-credits (round 8) | pt-03 | the credits from the main menu, Esc after 600 frames | player | RAN in round 8 (repeatable); round 9's units not measured there |
@@ -120,8 +130,9 @@ writer-assess-enemy-v2 ("23:30") were written ahead of the clock; the files were
 - **`credits_mouse_in_panel`:** the credits screen (21) is current only in state 9, and every caller of
   `interface_mouse_over_panel` is gameplay or world-pick code that runs in state 4 (gameplay.cpp, gametarget.cpp,
   unnamed_input_0x4343a0.cpp), so a mouse move over the credits calls nothing (Inferred from a source scan).
-- **Journal description scrolling** (`journal_desc_scroll_*`, the description thumb): the longest quest stage text
-  in events.tbl is 441 characters (Durgan's Lucky Charm; Observed in extracted/tables/events.tbl), which wraps to
-  fewer lines than the page of 10 at the 1024 layout's 920-pixel width (Inferred: about 80 characters a line, plus
-  the two lines journal_select_quest adds). The list scrolling needs more than 10 active quests in one list: no test
+- **Journal description scrolling** (`journal_desc_scroll_*`, the description thumb): the arrows act above 10 lines
+  (the stage's wrapped lines plus 2). A line holds about 56 characters at 1024 (Observed in round 9's capture j-b: "Rosalind
+  believes the Khosani might know where the Ring"), so only the longest stages (441 and 414 characters, Durgan's Lucky
+  Charm; 400 and 398, Pursued by Death; extracted/tables/events.tbl) can reach 10-11 lines: borderline, and no test
+  save holds those quests (savinfo over all 66). Needs a made save. The list scrolling needs more than 10 active quests in one list: no test
   save has more than 5 (a save made for it, for example with tools/testsaves/sidequests.mjs, could).
