@@ -7,6 +7,7 @@
 //
 //   node tools/rust-level_load-difftest.mjs [--rounds N (3000)] [--seed S (1)] [--no-run]
 //   node tools/rust-level_load-difftest.mjs --mutate all|NAME [--rounds N (400)]
+//   node tools/rust-level_load-difftest.mjs --all   (the test over three seeds, then every mutant)
 // --mutate: per function, a copy of its unit with one deliberate change in that function goes to
 // build/rust-level_load-difftest/mutants/ (never into the source tree); the test must report differences. Exit code 0 only
 // if every mutant was caught.
@@ -66,7 +67,12 @@ function link(objs, exe) {
   const l = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...objs, lib], { encoding: "latin1" });
   if (l.status) { console.error(`link failed\n${l.stdout}${l.stderr}`.slice(0, 6000)); process.exit(1); }
 }
-const run = (exe, rounds, seed) => spawnSync(exe, [String(rounds), String(seed)], { encoding: "latin1", maxBuffer: 1 << 26, timeout: 600000 });
+function run(exe, rounds, seed) {
+  const r = spawnSync(exe, [String(rounds), String(seed)], { encoding: "latin1", maxBuffer: 1 << 28, timeout: 600000 });
+  // The module's own printf lines (the screenshot's "EMPTY", the orientation warning).
+  r.stdout = (r.stdout || "").split(/\r?\n/).filter((l) => !/^(NOT_)?EMPTY$|^WARNING: mesh /.test(l)).join("\n");
+  return r;
+}
 
 buildRust();
 const fixedObjs = fixed.map((u) => compile(u, objName(u)));
@@ -137,9 +143,18 @@ const M = [
 ];
 const fnName = (d) => d.replace(/\(.*$/s, "").replace(/^.*[ *]/s, "");
 
-if (args.includes("--mutate")) {
+if (args.includes("--all")) {
+  const exe = join(out, "level_load-difftest.exe");
+  link([...fixedObjs, ...Object.values(unitObjs)], exe);
+  for (const seed of [1, 2, 3]) {
+    const r = run(exe, opt("--rounds", "3000"), seed);
+    process.stdout.write(`seed ${seed}: ${r.stdout}`);
+    if (r.status !== 0) { console.log(`exit ${r.status ?? r.signal}`); process.exit(r.status ?? 1); }
+  }
+}
+if (args.includes("--mutate") || args.includes("--all")) {
   const which = opt("--mutate", "all");
-  const rounds = opt("--rounds", "400");
+  const rounds = args.includes("--all") ? "400" : opt("--rounds", "400");
   let caught = 0, total = 0;
   for (const [unit, def, from, to] of M) {
     const name = fnName(def);

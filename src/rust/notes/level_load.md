@@ -4,7 +4,8 @@ Round 10, lane 3 ([round10-plan.md](round10-plan.md)). Units: `game/s3d.cpp` (th
 `game/unnamed_alt_textures_0x4aac10.cpp` (the alternate texture sets), `game/unnamed_frame_0x4323e0.cpp` (the end of every
 frame, pause, the input poll, screenshots, the cursor).
 
-Files: `src/rust/pathfinding/src/level_load.rs` and `level_load/decl.rs` (the Rust), `src/decomp/modern/rust_level_load.cpp`
+Files: `src/rust/pathfinding/src/level_load.rs` (the pure helpers, with unit tests), `level_load/port.rs` (the functions,
+behind `cfg(not(test))`: the crate's test binary has none of the C++'s shims) and `level_load/decl.rs`, `src/decomp/modern/rust_level_load.cpp`
 (the glue), `src/decomp/include/engine/rust/level_load_rust.h`, the three units (rename windows, one settle site),
 `tools/rust-level_load-difftest.mjs` with `level_load/difftest.cpp` and `difftest_root.rs`,
 `tools/repro/level_load-console.txt`. Claims are tagged **Observed**, **Inferred** or **Unknown**.
@@ -68,7 +69,9 @@ Nothing was proposed for round 11.
   - *Never written and never read, so left as they are:* `s3d_geometry::_unk34`, `lobj_face::_pad2`, `door_info::_unk78`,
     `alt_texture_set::_unk28` and the bytes after each name's end. The check compares the first three all the same: both
     sides start from the same stale pool.
-  - The readers' locals (`lightmap`, `hi`, `count`, the name buffers) are always written before they are read in read mode.
+  - The readers' locals (`lightmap`, `hi`, `count`, the name buffers) are always written before they are read in read mode. In write
+    mode, which nothing reaches, `s3d_read_mesh_ref` writes its two corners unset for a file version below 0x10012 (Observed by the
+    difftest: the bytes differed); the Rust writes zeros. Not settled in the C++: no build can get there.
 - **Other things the port keeps (Observed in the code):** the green-into-blue clamp of the colour record;
   `level_load_s3d` leaves `level_vis_base.indices` dangling when every object is in a `$vis` set, and the next load deletes it again
   (a double free; Unknown whether any level is like that); the first face reference is read for its lightmap also when an
@@ -118,4 +121,4 @@ mutant in the difftest, except `screenshot_debug_hook` (empty).
 | `ui_poll_and_process` | ported, compared | (a): `writer-help-state`; (b) |
 | `screenshot_save`, `screenshot_debug_hook` | ported, compared | (a): `writer-frame-printscreen`; (b) |
 | `cmd_show_framerate`, `cmd_show_hud_info`, `cmd_targa`, `cmd_net_stats`, `cmd_gr_info` | ported, compared | (a): `level_load-console`, `writer-console-frame`; (b) |
-| `script_disable_player_input`, `script_enable_player_input` | ported, compared | (b); (a) if `writer-scene-eleh-lift-fade` or `writer-scene-iona-lift-fade` reaches them |
+| `script_disable_player_input`, `script_enable_player_input` | ported, compared | (a): `writer-scene-eleh-lift-fade`, `writer-scene-iona-lift-fade` (one call each); (b) |

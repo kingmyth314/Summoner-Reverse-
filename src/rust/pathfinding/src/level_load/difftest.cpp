@@ -763,7 +763,8 @@ static void restart_world(unsigned long long s)
 static void write_half()
 {
     s3d_level *l = &level_s3d;
-    for (int version = 0x10011; version <= 0x10012; version++) {
+    // Not below 0x10012: there s3d_read_mesh_ref writes two corners it never set (stack bytes; notes).
+    for (int version = 0x10012; version <= 0x10013; version++) {
         blob a = { 0 }, b = { 0 };
         for (int side = 0; side < 2; side++) {
             File f;
@@ -797,8 +798,12 @@ static void write_half()
             memset((void *)&copy, 0, sizeof copy);
             (side ? b : a).put(slots[f.slot].out->p, slots[f.slot].out->n);
         }
-        if (a.n != b.n || memcmp(a.p, b.p, a.n))
-            fail("write half: rs %d bytes cpp %d bytes", b.n, a.n);
+        if (a.n != b.n || memcmp(a.p, b.p, a.n)) {
+            int o = 0;
+            while (o < a.n && o < b.n && a.p[o] == b.p[o])
+                o++;
+            fail("write half, version %x: rs %d bytes cpp %d bytes, first at %d", version, b.n, a.n, o);
+        }
         free(a.p);
         free(b.p);
         writes++;
@@ -1047,10 +1052,14 @@ static void frame_round()
 // The frame functions with the Rust's world calls made, against the C++'s (as --rust runs them).
 static void frame_live()
 {
-    struct st { int flags, count, cursor, lx, ly, info; unsigned input; } s0, s[2];
-    auto get = [](st *x) {
+    struct st { int flags, count, cursor, lx, ly; unsigned input; int info[7]; } s0, s[2];
+    int *const infos[7] = { &gr_info_total_time, &gr_info_point_rotation_time, &gr_info_backface_time, &gr_info_zsort_time,
+                            &gr_info_smooth_lighting_time, &gr_info_polygon_time, &gr_info_everything_else_time };
+    auto get = [&](st *x) {
         x->flags = game_flags; x->count = game_pause_count; x->cursor = cursor_type; x->lx = frame_last_mouse_x;
-        x->ly = frame_last_mouse_y; x->info = gr_info_total_time; x->input = player_input[0];
+        x->ly = frame_last_mouse_y; x->input = player_input[0];
+        for (int i = 0; i < 7; i++)
+            x->info[i] = *infos[i];
     };
     get(&s0);
     unsigned long long seed = rnd(), log[2];
@@ -1062,7 +1071,8 @@ static void frame_live()
         game_flags = s0.flags;
         game_pause_count = s0.count;
         cursor_type = s0.cursor;
-        gr_info_total_time = s0.info;
+        for (int i = 0; i < 7; i++)
+            *infos[i] = s0.info[i];
         player_input[0] = s0.input;
         input_debug_key_seen = seen;
         next_key = key;
@@ -1086,6 +1096,7 @@ int main(int argc, char **argv)
     rs_state = (argc > 2 ? strtoull(argv[2], 0, 10) : 1) * 0x9e3779b97f4a7c15ull | 1;
     world = rs_state * 3;
     mp_store = (mp_player *)calloc(1, sizeof *mp_store);
+    level_mempool.size = 1 << 20;      // the check copies the whole pool; the made-up levels are small
     for (int r = 0; r < rounds; r++) {
         level_round();
         if (r % 4 == 0)
