@@ -1,0 +1,54 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: gr3d (polygons cut at the screen edge and the near plane:
+# the camera flies through the walls), render_scene. camera-modes' free camera (console command slew, Ctrl with mouse
+# moves, the Up key), held longer, so it enters the houses. Developer console; no player path.
+# 1200 frames = 20 s.
+#ini ConsoleKeys Numpad8=slew
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1200
+atframe 120
+info
+atframe 300
+postkey Numpad8
+atframe 360
+keydown LCtrl
+move 700 300
+atframe 370
+move 760 340
+atframe 380
+move 800 360
+atframe 390
+keyup LCtrl
+atframe 400
+key Up 60
+atframe 470
+capturefull g3w-470
+atframe 480
+key Up 60
+atframe 550
+capturefull g3w-550
+atframe 560
+key Up 90
+atframe 660
+capturefull g3w-660
+atframe 680
+keydown LCtrl
+move 700 360
+atframe 690
+move 600 360
+atframe 700
+keyup LCtrl
+atframe 710
+key Up 90
+atframe 810
+capturefull g3w-810
+atframe 830
+key Up 90
+atframe 930
+capturefull g3w-930
+atframe 960
+postkey Numpad8
+atframe 1100
+capturefull g3w-1100
+atframe 1200
+info

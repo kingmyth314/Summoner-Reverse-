@@ -1,0 +1,36 @@
+# testsaves/playthrough/pt-02-worldmap-after-masad.sav (the world map)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: gr2d (gr_bitmap_float: the location labels and the
+# leader's marker), render_scene (the map's camera). The save is on the world map, so the path is the player's:
+# camera turns, L (the labels), M.
+# 1100 frames = 18 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1100
+atframe 60
+capturefull t2w-60
+atframe 120
+info
+party
+atframe 290
+capturefull t2w-290
+atframe 300
+postkey Left 120
+atframe 480
+capturefull t2w-480
+atframe 500
+postkey L
+atframe 600
+capturefull t2w-600
+atframe 700
+postkey L
+atframe 760
+capturefull t2w-760
+atframe 800
+postkey M
+atframe 900
+capturefull t2w-900
+atframe 950
+postkey Esc
+atframe 1050
+capturefull t2w-1050
+atframe 1100
+info

@@ -1,0 +1,71 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Target: cmd_far_min, cmd_far_max, cmd_zmult, cmd_zmax (status
+# and help forms, which change nothing) and the never-reached commands of s3d.cpp: the lightmaps off and on again.
+# Developer console commands bound with [ConsoleKeys] (a player could type them). Toggles are sent twice, so each
+# ends as it began; a capture between.
+# 990 frames = 17 s.
+#ini ConsoleKeys Numpad1=? far_min
+#ini ConsoleKeys Numpad2=? far_max
+#ini ConsoleKeys Numpad3=? zmult
+#ini ConsoleKeys Numpad4=? zmax
+#ini ConsoleKeys Numpad5=help zmult
+#ini ConsoleKeys Numpad6=lmap_off x
+#ini ConsoleKeys Numpad7=lmap_reset x
+#ini ConsoleKeys Numpad8=test_meshes_on_load
+#ini ConsoleKeys Numpad9=load_lightmaps
+#ini ConsoleKeys Numpad0=p3d_files
+#ini ConsoleKeys NumpadStar=help p3d_files
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=990
+atframe 120
+postkey Numpad1
+atframe 160
+capturefull cs3-160
+atframe 180
+postkey Numpad2
+atframe 220
+capturefull cs3-220
+atframe 240
+postkey Numpad3
+atframe 280
+capturefull cs3-280
+atframe 300
+postkey Numpad4
+atframe 340
+capturefull cs3-340
+atframe 360
+postkey Numpad5
+atframe 400
+capturefull cs3-400
+atframe 420
+postkey Numpad6
+atframe 460
+capturefull cs3-460
+atframe 480
+postkey Numpad7
+atframe 520
+capturefull cs3-520
+atframe 540
+postkey Numpad8
+atframe 580
+capturefull cs3-580
+atframe 600
+postkey Numpad8
+atframe 630
+postkey Numpad9
+atframe 670
+capturefull cs3-670
+atframe 690
+postkey Numpad9
+atframe 720
+postkey Numpad0
+atframe 760
+capturefull cs3-760
+atframe 780
+postkey Numpad0
+atframe 810
+postkey NumpadStar
+atframe 850
+capturefull cs3-850
+atframe 990
+info

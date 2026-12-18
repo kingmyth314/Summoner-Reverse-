@@ -1,0 +1,79 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Target: the never-reached console commands of render_scene.
+# Developer console commands bound with [ConsoleKeys] (a player could type them). Toggles are sent twice, so each
+# ends as it began; a capture between.
+# 1110 frames = 19 s.
+#ini ConsoleKeys Numpad1=render_level
+#ini ConsoleKeys Numpad2=render_characters
+#ini ConsoleKeys Numpad3=render_effects
+#ini ConsoleKeys Numpad4=Cull_ground
+#ini ConsoleKeys Numpad5=Cull_ground_too
+#ini ConsoleKeys Numpad6=set_fog 20 5
+#ini ConsoleKeys Numpad7=set_fog 60
+#ini ConsoleKeys Numpad8=? set_fog
+#ini ConsoleKeys Numpad9=lod_dist 5
+#ini ConsoleKeys Numpad0=main_lod_dist 5
+#ini ConsoleKeys NumpadStar=help lod_dist
+#ini ConsoleKeys NumpadSlash=set_fog 0 0
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1110
+atframe 120
+postkey Numpad1
+atframe 160
+capturefull cs1-160
+atframe 180
+postkey Numpad1
+atframe 210
+postkey Numpad2
+atframe 250
+capturefull cs1-250
+atframe 270
+postkey Numpad2
+atframe 300
+postkey Numpad3
+atframe 340
+capturefull cs1-340
+atframe 360
+postkey Numpad3
+atframe 390
+postkey Numpad4
+atframe 430
+capturefull cs1-430
+atframe 450
+postkey Numpad4
+atframe 480
+postkey Numpad5
+atframe 520
+capturefull cs1-520
+atframe 540
+postkey Numpad5
+atframe 570
+postkey Numpad6
+atframe 610
+capturefull cs1-610
+atframe 630
+postkey Numpad7
+atframe 670
+capturefull cs1-670
+atframe 690
+postkey Numpad8
+atframe 730
+capturefull cs1-730
+atframe 750
+postkey Numpad9
+atframe 790
+capturefull cs1-790
+atframe 810
+postkey Numpad0
+atframe 850
+capturefull cs1-850
+atframe 870
+postkey NumpadStar
+atframe 910
+capturefull cs1-910
+atframe 930
+postkey NumpadSlash
+atframe 970
+capturefull cs1-970
+atframe 1110
+info
