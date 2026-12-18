@@ -764,6 +764,19 @@ Planted faults (negative controls; each caught by the screen trace on the merged
 `GrTrace` does not repeat even on plain in three scenarios (Observed 2026-12-17), so compare it only before these
 frames: `writer-hud-buttons` 1429, `writer-hud-keys` 840 (the automap), `writer-ls-lpalaceint-v2` 644.
 
+### Round 9 (added 2026-12-17)
+
+**The screen trace, format 4** (`# screentrace 4`, 2026-12-17, round 9's trace helper; fields in
+`src/rust/notes/screen_trace_r9.md`): the state hash now also covers the level automap (screen 3: `S3`, the labels
+`L3 <i>`), save and load (8: `S8`, the rows `R8 <i>`), the journal (10: `S10`), the options (12: `S12`, the edited
+values `O12`), assess (20: `S20`), the credits (21: `S21`), the tutorial hint whenever it is shown (`T0`) and, on the
+world map, its markers (`WM`, `WL <i>`), with each screen's button records (`B<screen> <i>`); in the options also the
+applied copy (`C12`). The save rows' file times (printed in `R8` as `t`) are hashed only with `[Debug]
+ScreenTraceSaveTimes=1`: they are the file system's, different per test folder and per run (repro-run.mjs dates
+`repro.sav` "now"); the new row's `time()` is hashed, fixed under repeatable runs by `modern_repro_time`
+(`include/modern/repro_time.h`, the next entry). `tools/screen-trace-diff.mjs` keys the new lines and refuses to compare format 4
+with format 3.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same
