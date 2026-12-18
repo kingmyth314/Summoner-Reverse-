@@ -10,7 +10,8 @@
 //
 // --mutate NAME[,NAME...] / A-B (a slice of the table) / all: the negative control. ds_layer.rs is copied into the build folder with one deliberate change in the
 // Rust function NAME (the table below; never in the source tree), and the row named in the table's last column must
-// report differences. --mutate all runs every mutant in turn; exit code 0 only if every one was caught.
+// report differences (or, after a |, the public caller whose comparison runs the function: a function the game
+// reaches only inside another compared call). --mutate all runs every mutant in turn; exit code 0 only if every one was caught.
 //
 // Needs CLANG_DIR (llvm-mingw) and rustc with the x86_64-pc-windows-gnullvm target. Output: build/ds_layer-difftest.
 import { mkdirSync, existsSync, writeFileSync, readFileSync } from "node:fs";
@@ -64,7 +65,7 @@ const MUTANTS = [
   ["rs_ds_layer_ds_stop", "if ch >= 0 {", "if ch > 0 {", "ds_stop"],
   ["rs_ds_layer_ds_stop_fade", "if ms < 75 {", "if ms < 74 {", "ds_stop_fade"],
   ["rs_ds_layer_ds_do_frame", "for i in 0..DS_MAX_CHANNELS {", "for i in 1..DS_MAX_CHANNELS {", "ds_do_frame"],
-  ["rs_ds_layer_ds_channel_update_fade", "if v <= 0.0 {", "if v < 0.0 {", "ds_channel_update_fade"],
+  ["rs_ds_layer_ds_channel_update_fade", "if v <= 0.0 {", "if v < 0.0 {", "ds_channel_update_fade|ds_do_frame"],
   ["rs_ds_layer_ds_channel_is_playing", "(status & DSBSTATUS_PLAYING) as i32", "(status & 5) as i32", "ds_channel_is_playing"],
   ["rs_ds_layer_ds_pause_all", "if all as u8 != 0 ||", "if all != 0 ||", "ds_pause_all"],
   ["rs_ds_layer_ds_channel_unpause", "(*c).flags &= !DS_CHANNEL_PAUSED;", "", "ds_channel_unpause"],
@@ -89,9 +90,9 @@ const MUTANTS = [
   ["rs_ds_layer_ds_set_eax_environment", "if ds_eax_enabled != 0 {", "if ds_eax_enabled == 0 {", "ds_set_eax_environment"],
   ["rs_ds_layer_ds3d_update_buffer", "ds_shim_ds3db_set_min_distance(b, min_range, DS3D_DEFERRED);", "ds_shim_ds3db_set_min_distance(b, max_range, DS3D_DEFERRED);", "ds3d_update_buffer"],
   ["rs_ds_layer_ds3d_update_listener", "ds_shim_ds3dl_set_rolloff_factor(l, 2.0, DS3D_DEFERRED);", "ds_shim_ds3dl_set_rolloff_factor(l, 1.0, DS3D_DEFERRED);", "ds3d_update_listener"],
-  ["rs_ds_layer_ds3d_close", "ds3d_initialized = 0;", "", "ds3d_close"],
+  ["rs_ds_layer_ds3d_close", "ds3d_initialized = 0;", "", "ds3d_close|ds_close"],
   ["rs_ds_layer_ds3d_release_listener", "ds3d_listener = null_mut();", "", "ds3d_release_listener"],
-  ["rs_ds_layer_ds3d_init", "if (support & KSPROPERTY_SUPPORT_SET) | KSPROPERTY_SUPPORT_GET != 3 {", "if support != 3 {", "ds3d_init"],
+  ["rs_ds_layer_ds3d_init", "if (support & KSPROPERTY_SUPPORT_SET) | KSPROPERTY_SUPPORT_GET != 3 {", "if support != 3 {", "ds3d_init|ds_init"],
   ["rs_ds_layer_ds3d_init_listener", "ds3d_listener = null_mut();\n            return -1;", "ds3d_listener = null_mut();\n            return 0;", "ds3d_init_listener"],
 ];
 
@@ -209,7 +210,9 @@ for (const m of list) {
     .replace('#[path = "../glue.rs"]', `#[path = "${glueRs}"]`).replace('#[path = "../ds_layer.rs"]', `#[path = "${file.replace(/\\/g, "/")}"]`));
   const exe = link(buildRust(root, join(out, "libds_layer-mutant.a")), "-mutant");
   const { rows, crashed } = runAll(exe, cases, Math.min(runs, 6), true);
-  const row = rows.get(m[3]);
+  // the row(s) that must see it: the function itself, or (after a |) the public caller whose comparison contains it
+  const rowsOf = m[3].split("|").map((n) => rows.get(n)).filter(Boolean);
+  const row = rowsOf.find((r) => r[2] > 0) || rowsOf[0];
   const caught = (row && row[2] > 0) || crashed > 0;
   if (!caught) missed++;
   console.log(`mutant ${m[0]} (${m[1].replace(/\n/g, "\\n").slice(0, 50)}): ${row ? `${row[2]} differences in ${row[0]} ${m[3]} calls` : "no row"}${crashed ? `, ${crashed} runs crashed` : ""} -> ${caught ? "caught" : "NOT CAUGHT"}`);

@@ -167,7 +167,7 @@ struct FakeBuf : IDirectSoundBuffer {
     HRESULT __stdcall GetFrequency(DWORD *f) override { HRESULT h = fhr(); if (!h) *f = freq; return h; }
     HRESULT __stdcall GetStatus(DWORD *s) override
     {
-        if (status && chance(20))
+        if (status && chance(8))
             status = 0;                     // the sound ended by itself
         HRESULT h = fhr();
         if (!h)   // (a failing device writes no out value: the shims replay none then)
@@ -457,7 +457,7 @@ int main(int argc, char **argv)
                 continue;
         }
         fake_now += pick(100);
-        int op = pick(61);
+        int op = pick(62);
         int b = any_buffer();
         cur_case = n, cur_op = op;
         if (trace)
@@ -552,6 +552,26 @@ int main(int argc, char **argv)
         case 57: if (chance(2)) { ds_init_channels(); nsigs = 0; } break;   // (leaks the duplicates: a test only)
         case 59: if (chance(10)) ds_init_volume_table(); else if (chance(5)) { ds_init_buffers(); nloaded = 0; } break;
         case 58: { int ch = pick(DS_MAX_CHANNELS); if (!ds_channels[ch].pdsb) ds_channel_init(ch); break; }
+        case 60: {   // a fade that ends on 0.0 exactly: volume k/4 over 75 or 150 ms, two fade steps
+            int c = live_buffer();
+            if (c >= 0 && ds_buffers[c].pdsb) {
+                int s = ds_play(c, (float)(1 + pick(4)) / 4.0f, 0.0f, 0, 0);
+                add_sig(s);
+                ds_stop_fade(s, chance(50) ? 75 : 150);
+                for (int k = 0; k < 3; k++) { fake_now += 80; ds_do_frame(); }
+            }
+            break;
+        }
+        case 61:   // ds_init again with EAX asked and the primary buffer failing once (the C2 retry without 3D)
+            if (chance(30)) {
+                ds_close();
+                nloaded = 0;
+                force_fail_csb = 1;
+                ds_init((HWND)0x1234, 22050, 16, 2, chance(50), true, true);
+                force_fail_csb = 0;
+                nsigs = 0;
+            }
+            break;
         default: ds_get_channel(any_sig()); break;
         }
         fl++;
