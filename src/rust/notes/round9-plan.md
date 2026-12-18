@@ -70,7 +70,8 @@ counts are round 6's; step 0 measures them again.
 - **Eight porters**, one per lane, in worktrees, with round 8's rules.
 - **The scenario writer** and **the game agent** (acceptance runs, planted faults, dual calls, and the three
   scenarios whose `GrTrace` does not repeat: `writer-hud-buttons` from frame 1,429, `writer-hud-keys` from 840,
-  `writer-ls-lpalaceint-v2` from 644; rounds 10 and 11, rendering, rest on `GrTrace`).
+  `writer-ls-lpalaceint-v2` from 644; rounds 10 and 11, rendering, rest on `GrTrace`;
+  *corrected 2026-12-18:* not on it alone, see `round10-plan.md`).
 - **Helper A** (step 0's device log and glue; then it supports the sound lanes).
 - The lead merges, runs the batch and the rehearsal.
 
