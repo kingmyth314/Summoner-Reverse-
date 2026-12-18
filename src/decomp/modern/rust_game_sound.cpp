@@ -77,14 +77,28 @@ static void report_at_exit()
     report_extra(extra, sizeof extra);
     rg_report(&M, &fmt, check, "at exit", extra);
 }
+// The planted fault (the game agent's acceptance run; src/rust/notes/game_sound.md): [Debug] RustGameSoundFault=1
+// (read at the first frame; or build with --define GS_PLANT_FAULT). The Rust's emitter volume updates
+// (sound_emitter_update_volume's snd_set_volume) then reach the library 255/256 lower: SoundTrace shows it on every
+// level with ambients (the emitters' .snd_set_volume lines), and --rust-check notes it as an out-call argument
+// difference. The C++ side is untouched.
+extern "C" int rs_game_sound_fault;
+#ifdef GS_PLANT_FAULT
+static struct gs_fault_on { gs_fault_on() { rs_game_sound_fault = 1; } } gs_fault_on_;
+#endif
 void rust_game_sound_frame()
 {
     static rg_ticker t;
     if (!gs_main_thread)
         gs_main_thread = GetCurrentThreadId();
     int r = rg_tick(&t, report_at_exit);
-    if (r == 1)
+    if (r == 1) {
         exp_log("rust game_sound: %s", check ? "check mode (--rust-check: C++ first, its sound calls replayed to the Rust)" : "--rust");
+        if (int f = exp_ini_int("Debug", "RustGameSoundFault", 0))
+            rs_game_sound_fault = f;
+        if (rs_game_sound_fault)
+            exp_log("rust game_sound: PLANTED FAULT %d ([Debug] RustGameSoundFault): a test run, not a game", rs_game_sound_fault);
+    }
     if (r == 2) {
         char extra[128];
         report_extra(extra, sizeof extra);
@@ -279,14 +293,6 @@ static inline float gs_bitsf(unsigned long long b) { unsigned u = (unsigned)b; f
 #define DEC_P(b) ((snd_sound *)(uintptr_t)(b))
 #define ENC_P(v) ((unsigned long long)(uintptr_t)(v))
 
-// The planted fault (the game agent's acceptance run; src/rust/notes/game_sound.md): build with
-// --define GS_PLANT_FAULT. The Rust's emitter volume updates (sound_emitter_update_volume's snd_set_volume) then reach
-// the library 1/256 lower: SoundTrace shows it on every level with ambients (the emitters' .snd_set_volume lines), and
-// --rust-check notes it as an out-call argument difference. The C++ side is untouched.
-extern "C" int rs_game_sound_fault;
-#ifdef GS_PLANT_FAULT
-static struct gs_fault_on { gs_fault_on() { rs_game_sound_fault = 1; } } gs_fault_on_;
-#endif
 
 extern "C" {
 int game_sound_w_snd_get_handle(const char *name, float min_range, float volume, float rolloff, int group, bool from_start)

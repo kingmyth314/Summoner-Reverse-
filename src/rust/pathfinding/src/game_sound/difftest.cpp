@@ -137,6 +137,8 @@ static const char *const names[GS_F_COUNT] = {
     "sound_emitter_update_frequency", "sound_emitters_init", "sound_create_emitter", "sound_emitter_delete",
     "sound_emitter_update_position", "sound_emitter_pause", "sound_emitter_unpause",
 };
+// The glue reads its planted-fault key at the first frame: off here.
+int exp_ini_int(const char *, const char *, int def) { return def; }
 static int quiet_log;
 void exp_log(const char *fmt, ...)
 {
