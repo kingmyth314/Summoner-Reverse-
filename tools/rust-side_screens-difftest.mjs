@@ -110,7 +110,7 @@ const MUTANTS = [
   ["credits","credits_mouse_in_panel","return true;","return x < 500;"],
   ["credits","credits_frame","scale = 1.25f;","scale = 1.5f;"],
   ["credits","credits_finish","credits_timer.SetTimeout(800);","credits_timer.SetTimeout(801);"],
-  ["credits","credits_draw","if (!credits_timer.valid() && y < -20)","if (!credits_timer.valid() && y < -19)"],
+  ["credits","credits_draw","credits_left_align = 0;","credits_left_align = 1;"],
   ["credits","credits_draw_lines","if (y > -20)","if (y > -19)"],
 ];
 
