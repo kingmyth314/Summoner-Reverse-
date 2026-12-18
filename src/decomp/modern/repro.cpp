@@ -40,6 +40,7 @@
 #include <stdarg.h>
 #include "modern/modern.h"
 #include "modern/repro_rand.h"
+#include "modern/repro_time.h"
 #include "experimental/experimental.h"
 #include "vsdk/os/timestamp.h"
 #include "vsdk/os/frametime.h"
@@ -137,6 +138,26 @@ static volatile DWORD rand_log_tid;
 static unsigned int rand_log[1][3];
 static int rand_log_n;
 #endif
+
+// ---- the save screen's clock (round 9, helper_trace, 2026-12-17; modern/repro_time.h) ----
+// time() everywhere, except under repeatable runs ([Debug] FixedFrameTime: exp_repro_clock_on), where it is a fixed
+// date plus the virtual clock's whole seconds. Every call is logged (summonerfix.log), so a run shows which clock the
+// save screen read. Not renamed under RUST_HARNESS: one clock for both harnesses.
+extern "C" time_t modern_repro_time(time_t *t)
+{
+#ifdef FIXED_BUILD
+    if (exp_repro_clock_on()) {
+        time_t v = (time_t)REPRO_TIME_FIXED_BASE + (time_t)exp_repro_timer_get(1);
+        if (t)
+            *t = v;
+        modern_log("repro time: fixed %lld (FixedFrameTime)", (long long)v);
+        return v;
+    }
+#endif
+    time_t v = time(t);
+    modern_log("repro time: real %lld", (long long)v);
+    return v;
+}
 
 #ifdef FIXED_BUILD
 
