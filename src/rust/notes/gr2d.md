@@ -143,7 +143,26 @@ only, 0 (c).
 
 ## Results (Observed, 2026-12-18)
 
-@RESULTS@
+| Check | Result |
+|---|---|
+| Difftest, seed 1 | 0 differences in 1,260,000 cases (20,000 per function) |
+| Difftest, seed 7, on the last commit's test | @SEED7@ |
+| Mutants, one per function | @MUT@ |
+| The check build's glue on the same random calls (`--check`) | @CHECK@ |
+| Planted faults 1, 2, 3 in that test | each reported (`gr_rect` through its callers, `gr_set_gamma`, `gr_font_create`) |
+| `cargo test --release` | 226 passed |
+| Strict sweep of both units | 74 match, 4 differ, 0 lost |
+| `--rust` link build | unresolved 0; multiply defined 0 (one line of `gr.cpp`, `Color::set`'s rename window, changed while it waited or ran) |
+| `--rust-check` link build | the same, from before that change |
+| Link builds of the last commit (settled, `--rust`, `--rust-check`, plain, VC6 fixed), the full sweep | by the game agent / the lead (the lead's decision, 18:10: the build queue) |
+| The game | not run by this agent |
+
+Two findings of the tests themselves. The first `--check` run reported 8,742 differences, all in `gr_bitmap_float`: the
+test gave it random modes, and a multitexture mode makes the recorder hash `u2` and `v2`, which the original never
+writes. Its two callers pass `gr_bitmap_wrap_mode`, a one-texture mode (Observed in the code), so the test now uses those only.
+And the first sweep lost `Color::set`: an `#ifdef` between the address comment and the definition breaks their pairing,
+so that window renames by macros.
+In check builds the Rust counter of `gr_font_create` stays 0 ("NOT CALLED", Rust side): only its packing loop runs.
 
 ## Traps
 

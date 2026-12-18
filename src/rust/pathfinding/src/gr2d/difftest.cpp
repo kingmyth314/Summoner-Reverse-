@@ -523,7 +523,10 @@ static void rnd_world(int f, bool gl_only, bool errors)
     memset(text, 0, sizeof text);
     rnd_text(f == G2_SPLIT_STR ? 400 : 80);
     memset(len_array, 0x33, sizeof len_array); memset(offset_array, 0x44, sizeof offset_array);
-    uint32_t m = (uint32_t)rnd() & 0x3fffffff; memcpy(&arg_mode, &m, 4);
+    uint32_t m = (uint32_t)rnd() & 0x3fffffff;
+    if (f == G2_BITMAP_FLOAT)
+        m &= ~0x1cu;        // one texture, as its callers' modes: a multitexture mode would read the never-written u2, v2
+    memcpy(&arg_mode, &m, 4);
     if (f == G2_FONT_CREATE || f == G2_LOAD_FONT) {
         rnd_font_file(errors);
         sprintf(font_name, "font%d.vf", rndi(5));
