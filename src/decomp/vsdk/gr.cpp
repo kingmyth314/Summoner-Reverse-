@@ -45,6 +45,21 @@
 // Original __FILE__ of this unit (0x5a62d8 and 0x5a6364; string pooling is off).
 #define GR_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\gr\\gr.cpp"
 
+// D27620 (2026-12-18, round 10, gr2d, to renumber at merge; 64-bit build only): the binary multiplies by the float
+// constants 1/255 (0x57f030) and 1/3 (0x581a70) and keeps pow's result (gr_set_gamma) and the average
+// (rgb_to_lightened_grey) unrounded on the x87 stack. clang (-ffp-eval-method=double) folded the constants in double, and
+// the C++'s float steps rounded: one ramp entry came out one lower at 4 of 3,801 gammas from 0.2 to 4.0, and the grey
+// differed in its last bit (src/rust/notes/gr2d.md). The same class as D27225 / D27610. VC6 is unchanged.
+#ifdef MODERN_BUILD
+#define GR_INV_255 ((float)(1.0f / 255.0f))
+#define GR_INV_3   ((float)(1.0f / 3.0f))
+typedef double gr_x87_t;
+#else
+#define GR_INV_255 (1.0f / 255.0f)
+#define GR_INV_3   (1.0f / 3.0f)
+typedef float gr_x87_t;
+#endif
+
 // ---- .data (0x5a6058-0x5a606b) -----------------------------------------------------------------------
 float Gr_alpha_fog_ratio = 0.8f;                      // 0x5a6058 console "alpha_fog"
 float Gr_level_fog_multiplier = 1.0f;                 // 0x5a605c console "level_fog"
@@ -792,7 +807,7 @@ void gr_set_gamma(float gamma)
     gr_gamma_percent = (int)(gamma * 100.0f);
     gamma = 1.0f / gamma;
     for (i = 0; i < 256; i++) {
-        int v = (int)((float)pow(i * (1.0f / 255.0f), gamma) * 255.0f);
+        int v = (int)((gr_x87_t)pow(i * GR_INV_255, gamma) * 255.0f);
         if (v > 255)
             v = 255;
         else if (v < 0)
@@ -1530,8 +1545,8 @@ void gr_stub_ret_508080()
 // 0x508090  Confidence: exact (the reciprocal constants). Only caller combat_spawn_blood.
 float rgb_to_lightened_grey(float r, float g, float b)
 {
-    float avg = (r + g + b) * (1.0f / 3.0f);
-    return (avg + (255.0f - avg) * 0.6f) * (1.0f / 255.0f);
+    gr_x87_t avg = (r + g + b) * GR_INV_3;
+    return (avg + (255.0f - avg) * 0.6f) * GR_INV_255;
 }
 
 // 0x5080c0  Confidence: exact. Does nothing unless the card can (gr_antialias_enabled, set by the
