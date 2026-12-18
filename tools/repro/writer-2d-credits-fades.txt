@@ -1,0 +1,51 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (loaded only to reach the main menu)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: gr2d (gr_fade_out / _in of the credits, gr_font_center_x
+# if its lines use it, the menu's and the credits' fonts). writer-credits-mainmenu's input (it ran and repeated) with
+# captures, cut after the fade back. Player path.
+# 4000 frames = 67 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=5180
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=4000
+atframe 120
+info
+postkey Esc
+atframe 160
+move 626 451
+atframe 180
+click 626 451
+atframe 200
+move 554 438
+atframe 220
+click 554 438
+atframe 300
+info
+capturefull t2c-300
+atframe 320
+move 935 585
+atframe 340
+click 935 585
+atframe 420
+info
+atframe 430
+capturefull t2c-430
+atframe 600
+capturefull t2c-600
+atframe 1420
+capturefull t2c-1420
+atframe 3420
+info
+capturefull t2c-3420
+atframe 3440
+postkey Esc
+atframe 3460
+capturefull t2c-3460
+atframe 3480
+capturefull t2c-3480
+atframe 3740
+info
+atframe 3800
+capturefull t2c-3800
+atframe 4000
+info

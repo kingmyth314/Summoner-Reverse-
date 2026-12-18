@@ -1,0 +1,29 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Target: screenshot_save, screenshot_debug_hook, gr_screenshot,
+# cmd_targa (level_load, gr2d), gr_read_backbuffer, and jpeg_write_file (round 11). Print Screen (scan code 0xb7;
+# key_on_keydown maps VK_SNAPSHOT), then the console command targa and Print Screen again, targa off. Player path,
+# except the console command. LEAVES screenNNN.jpg / .tga IN THE TEST FOLDER: list the folder before and after and
+# delete exactly the new files by name.
+# 660 frames = 11 s.
+#ini ConsoleKeys Numpad1=targa
+#ini Debug FileTrace=1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=660
+atframe 120
+info
+atframe 290
+capturefull fps-290
+atframe 300
+postkey 0xb7
+atframe 340
+capturefull fps-340
+atframe 400
+postkey Numpad1
+atframe 460
+postkey 0xb7
+atframe 500
+capturefull fps-500
+atframe 560
+postkey Numpad1
+atframe 660
+info

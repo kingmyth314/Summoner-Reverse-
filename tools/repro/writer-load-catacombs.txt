@@ -1,0 +1,34 @@
+# testsaves/playthrough/pt-07-catacombs-ring-of-light.sav (the Iona catacombs; 18 doors, dark)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: level_load (doors, vis sets), lights (a dark level;
+# attached lights at the load), scene_effects (37 lamp glows). Captures from the first frames on, camera turns and a
+# blackfire elemental (console command summon: a moving light). Player path except the summon.
+# 1500 frames = 25 s.
+#ini ConsoleKeys Numpad1=summon blackfire
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 10
+capturefull lcb-10
+atframe 60
+capturefull lcb-60
+atframe 120
+info
+party
+atframe 300
+postkey Left 90
+atframe 450
+capturefull lcb-450
+atframe 500
+postkey Left 90
+atframe 650
+capturefull lcb-650
+atframe 700
+postkey Numpad1
+atframe 900
+capturefull lcb-900
+atframe 1100
+capturefull lcb-1100
+party
+atframe 1400
+capturefull lcb-1400
+atframe 1500
+info

@@ -1,0 +1,28 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: gr2d (gr_font_fit_string and gr_get_font_height2, reached
+# by nothing else in round 6's survey). writer-states-loadgame's input (it ran and repeated) with captures. The list
+# shows the files of savetest\, so captures and GrTrace compare only within one test folder. Harness: calli of
+# gameseq_set_state(8).
+# 700 frames = 12 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=700
+atframe 300
+info
+calli 401020 8
+atframe 420
+info
+key Down
+atframe 440
+capturefull t2l-440
+atframe 480
+key Down
+atframe 500
+capturefull t2l-500
+atframe 540
+key Up
+atframe 600
+info
+atframe 620
+capturefull t2l-620
+atframe 700
+info

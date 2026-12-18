@@ -1,0 +1,24 @@
+# testsaves/playthrough/pt-24-wolong-under-siege.sav (Wolong2: a level with textured records, the waving sea)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: level_load (s3d_read_textured_records on a plain load;
+# 4,800 frames of writer-tour-wolong2 repeated). Captures from the first frames on and two camera turns. Player path
+# (the load and the camera keys).
+# 900 frames = 15 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=900
+atframe 10
+capturefull lw2-10
+atframe 60
+capturefull lw2-60
+atframe 120
+info
+party
+atframe 300
+postkey Left 120
+atframe 480
+capturefull lw2-480
+atframe 500
+postkey Left 120
+atframe 680
+capturefull lw2-680
+atframe 900
+info

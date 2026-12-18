@@ -1,0 +1,49 @@
+# testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory; 81 doors, 55 spot lights)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: render_scene (level objects that move: doors opening and
+# closing), level_load (81 door records), lights (light_create_spot 55 times at the load). goals_doors-doors-v2's
+# input (it ran and repeated) with captures. Harness: dooropen. Whether doors 0-5 are in view from the save's spot is
+# Unknown.
+# 1800 frames = 30 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1800
+atframe 60
+capturefull sld-60
+atframe 300
+doors 60
+dooropen 0 1
+dooropen 1 1
+atframe 330
+dooropen 1 0
+atframe 345
+capturefull sld-345
+atframe 600
+dooropen 0 0
+dooropen 2 1
+dooropen 3 1
+atframe 620
+capturefull sld-620
+atframe 640
+dooropen 0 1
+atframe 900
+dooropen 2 0
+dooropen 3 0
+dooropen 4 1
+dooropen 5 1
+atframe 920
+capturefull sld-920
+atframe 930
+dooropen 3 1
+atframe 1200
+dooropen 0 0
+dooropen 4 0
+dooropen 5 0
+atframe 1215
+capturefull sld-1215
+atframe 1500
+dooropen 1 1
+dooropen 2 1
+atframe 1800
+dooropen 1 0
+dooropen 2 0
+dooropen 3 0
+info

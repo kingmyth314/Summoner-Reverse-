@@ -1,0 +1,39 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock; three heroes)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: gr3d (near objects cut at the screen edges with the
+# camera zoomed right in, then turned through a full circle; the far view after zooming out). Player path (camera
+# keys, F12).
+# 1260 frames = 21 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1260
+atframe 120
+info
+party
+postkey Up 170
+atframe 320
+capturefull g3c-320
+atframe 330
+postkey Left 90
+atframe 450
+capturefull g3c-450
+atframe 460
+postkey Left 90
+atframe 580
+capturefull g3c-580
+atframe 590
+postkey Left 90
+atframe 710
+capturefull g3c-710
+atframe 720
+postkey Left 90
+atframe 860
+key F12
+atframe 920
+capturefull g3c-920
+atframe 930
+key F12
+atframe 980
+postkey Down 200
+atframe 1200
+capturefull g3c-1200
+atframe 1260
+info
