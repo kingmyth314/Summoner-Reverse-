@@ -30,26 +30,40 @@ the console flags `Map_mask`, `Map_grid`, `Show_coordinates`; saveload for the c
 Clocks, by the brief's rule (never a value that counts from process start or real time):
 - the blink phases `saveload_cursor_visible` and `automap_label_cursor_on` are hashed: they follow a `RealtimeTimer`,
   whose ticker `Timestamp_realtime_ticker` advances by the frame time (vsdk/timestamp.cpp), so under `FixedFrameTime`
-  it is the virtual clock, and the timer is set when the screen opens (Inferred from the code, 2026-12-17; the
-  automap's label edit in writer-r9-journal-automap repeats, below).
+  it is the virtual clock, and the timer is set when the screen opens (Inferred from the code, 2026-12-17). Observed
+  the same day: writer-r9-journal-automap shows the label cursor on in 409 dumps, and its two runs are identical.
 - the save rows' times (`saveload_entry.time`): the "new savegame" row's (`time()`, fixed under repeatable runs by
   job 2) is hashed; the file rows' (the file system's write time) only with `[Debug] ScreenTraceSaveTimes=1` (an
   `#ini` line), because they differ between the two test folders and between runs: repro-run.mjs dates `repro.sav`
   at the moment of the run. All rows' times are printed in `R8` as `t`. Dates as drawn are in the draw hash.
 - timers by validity only (`credits_timer`); the HUD's `hud_pause_anim_time` (format 3) changes every paused frame
   (the automap pauses the game), so the automap writes D lines every frame. It is repeatable under `FixedFrameTime`
-  (Observed: two runs alike, below).
+  (Observed 2026-12-17: the two runs below are identical).
 
 Record kinds added to the diff tool's keys: `L3`, `R8`, `WL` (each with an index); `S3`, `S8`, `S10`, `S12`, `O12`,
 `C12`, `S20`, `S21`, `T0`, `WM` key by kind.
 
 ### Repeatability (Observed 2026-12-17)
 
-Two plain runs of each scenario (`Sum-exp-clang-x64.exe` of this commit, renamed `Sum-helper_trace-p.exe`), with
-`ScreenTrace`, `ScreenTraceDraws` (writer-states-loadgame got the three `#ini` lines in a scratch copy; it has none of
-its own):
+Two plain runs of each scenario in one test folder (rebuilt-test2, 23:02-23:09; the x64 player build of bc1f2d14,
+renamed `Sum-helper_trace-p.exe`), with `ScreenTrace` and `ScreenTraceDraws` (writer-states-loadgame got the three
+`#ini` lines in a scratch copy; it has none of its own). `tools/screen-trace-diff.mjs` and `tools/trace-diff.mjs`:
 
-RESULTS (pending at the first commit: the game slots were held; see the next commit)
+| Scenario | Screens reached (frames) | Screen trace (state and draws) | State trace |
+|---|---|---|---|
+| writer-r9-journal-automap | journal 867, automap 849 (labels added and removed), inventory 91, status 91 | identical, 2,401 frames | identical, 2,400 |
+| writer-states-loadgame (scratch copy) | state 8 (the debug Load state, screen 0) 601 | identical, 901 frames | identical, 900 |
+| writer-ui-options | options 1,030 (from play and the menu) | identical, 2,001 frames | identical, 2,000 |
+| writer-r9-help-credits | credits 719 (S21 every frame: the scroll), help 500 | identical, 2,001 frames | identical, 2,000 |
+
+The planted change: a copy of writer-ui-options with `poke 5c32ea 1` at frame 210 (`options_edit.unk_0a`, a field the
+game never reads; the agent answered `poke 5C32EA: 00 -> 01`) against the plain run: 419 of 2,001 frames differ, all
+in the state hash, none in the draw hash; first at frame 210, named `O12 u0a: 0 / 1` (Observed 2026-12-17). A trace
+copy with its header changed to `# screentrace 3` is refused (exit 2, "different trace formats: 4 / 3").
+
+The screen trace never reached screen 8 (save and load), 20 (assess) or the tutorial hint in these four scenarios:
+screen 8 is shown under job 2 below; assess and the tutorial are Unknown (no run). Not compared across the two test
+folders: the debug Load state lists the folder's own saves, so its draws would differ (Inferred).
 
 ## Job 2: the fixed clock
 
@@ -89,3 +103,22 @@ write time, and repro-run.mjs dates `repro.sav` "now" when it copies it in (`uti
   lead decides (proposed, not done).
 - until then compare save-screen runs in one folder: the rows are hashed by file name, level and description, and
   those are a folder's own.
+- a scenario that saves (writer-files-saveload-screens-v2 overwrites `repro.sav`) gives that file a real date at
+  the moment of the save, so dating the saves before the load does not cover a Load screen after it; such a
+  scenario's later draws differ until the file date is set after the save too (or the save's write is dated by the
+  hook as well, which the file system does not allow without a `utime` call: not done).
+
+### Runs (Observed 2026-12-17, rebuilt-test2)
+
+- writer-files-saveload-screens-v2 twice with the job-2 exe (build of 3f7b748f; `Sum-helper_trace-c.exe`):
+  summonerfix.log has `repro time: fixed 1767268803 (FixedFrameTime)` in both runs (the epoch's 1 s plus 2 s of
+  virtual time at frame 120); the new row is `R8 0 ... t 1767268803` in both. The state trace is identical in all
+  three epochs (929, 1,749 and 2,400 frames). The screen trace's state hash is the same in every common frame; the
+  draw hash differs in 269 frames, all where the Load screen draws `repro.sav`'s file date, which the scenario's
+  own save wrote at the real time (`11:09 pm` / `11:10 pm`, `R8 0 t` 1797566985 / 1797567005), and run 1's screen
+  trace has 20 more frames after the scenario's end (ScreenTraceLast is not set by that scenario; the process was
+  stopped later). The new row was never selected in this scenario (`sel -1` until a file row is clicked), so its
+  drawn date was not seen.
+- a plain agent session with the same exe and the test folder's own ini (no `FixedFrameTime`; `loadsave`, F3):
+  summonerfix.log has `repro time: real 1797567028`, which is 2026-12-17 23:10:28 EST, the moment of the run: the
+  real clock.
