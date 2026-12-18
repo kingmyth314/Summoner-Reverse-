@@ -15,6 +15,7 @@
 #if defined(_WIN64) && defined(MODERN_VULKAN)
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "vk_internal.h"
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/os/memory.h"
@@ -38,6 +39,17 @@ static int vk_block_count;
 
 struct vk_alloc { int block; VkDeviceSize offset, size; };
 
+// An array that outlives a level, grown with realloc, never with new: the game's operator new allocates from the current
+// mempool (vsdk/memory.cpp) while a level, a summon or an item page loads, and the array would be gone when that pool is
+// emptied (round 10, 2026-12-18; found by the same fault in gl_shims.cpp). Read in the code, not seen in a run.
+static void *vk_grow(void *old, size_t bytes)
+{
+    void *n = realloc(old, bytes);
+    if (!n)
+        abort();
+    return n;
+}
+
 static void vk_block_free_insert(vk_block *b, VkDeviceSize offset, VkDeviceSize size)
 {
     int i = 0;
@@ -45,11 +57,7 @@ static void vk_block_free_insert(vk_block *b, VkDeviceSize offset, VkDeviceSize 
         i++;
     if (b->free_count == b->free_cap) {
         b->free_cap = b->free_cap ? b->free_cap * 2 : 64;
-        vk_range *n = new vk_range[b->free_cap];
-        if (b->free_count)
-            memcpy(n, b->free_list, sizeof(vk_range) * b->free_count);
-        delete[] b->free_list;
-        b->free_list = n;
+        b->free_list = (vk_range *)vk_grow(b->free_list, sizeof(vk_range) * b->free_cap);
     }
     memmove(&b->free_list[i + 1], &b->free_list[i], sizeof(vk_range) * (b->free_count - i));
     b->free_list[i].offset = offset;
@@ -186,11 +194,7 @@ static void vk_retire_texture(vk_texture *t)
     vk_garbage *g = &vk_garbage_lists[vk_recording ? vk_frame_index : (vk_frame_index + VK_FRAMES - 1) % VK_FRAMES];
     if (g->count == g->cap) {
         g->cap = g->cap ? g->cap * 2 : 64;
-        vk_texture *n = new vk_texture[g->cap];
-        if (g->count)
-            memcpy(n, g->items, sizeof(vk_texture) * g->count);
-        delete[] g->items;
-        g->items = n;
+        g->items = (vk_texture *)vk_grow(g->items, sizeof(vk_texture) * g->cap);
     }
     g->items[g->count++] = *t;
     memset(t, 0, sizeof *t);
@@ -233,16 +237,16 @@ void vk_tcache_close_all()
     }
     for (int f = 0; f < VK_FRAMES; f++) {
         vk_destroy_buffer(&vk_staging[f]);
-        delete[] vk_garbage_lists[f].items;
+        free(vk_garbage_lists[f].items);
         memset(&vk_garbage_lists[f], 0, sizeof vk_garbage_lists[f]);
     }
     for (int b = 0; b < vk_block_count; b++) {
         vkFreeMemory(vkc.device, vk_blocks[b].memory, NULL);
-        delete[] vk_blocks[b].free_list;
+        free(vk_blocks[b].free_list);
     }
     memset(vk_blocks, 0, sizeof vk_blocks);
     vk_block_count = 0;
-    delete[] vk_convert_buffer;
+    free(vk_convert_buffer);
     vk_convert_buffer = NULL;
 }
 
@@ -501,8 +505,8 @@ static void vk_create_texture_timed(int bm, vk_entry *e, int update)
     for (int l = 0, lw = tex_w, lh = tex_h; l < img_levels; l++, lw = lw > 1 ? lw / 2 : 1, lh = lh > 1 ? lh / 2 : 1)
         total += (VkDeviceSize)lw * lh * 4;
     if (!vk_convert_buffer)
-        vk_convert_buffer = new ubyte[(size_t)VK_TEX_MAX_SIZE * VK_TEX_MAX_SIZE * 4 * 2];
-    ubyte *out = new ubyte[(size_t)total];
+        vk_convert_buffer = (ubyte *)vk_grow(NULL, (size_t)VK_TEX_MAX_SIZE * VK_TEX_MAX_SIZE * 4 * 2);
+    ubyte *out = (ubyte *)vk_grow(NULL, (size_t)total);   // not from the level's pool, which frees nothing before its end
 
     ubyte *src, *dst;
     if (levels > 1) {
@@ -565,13 +569,13 @@ static void vk_create_texture_timed(int bm, vk_entry *e, int update)
         if (!e->created)
             e->clamp = false;              // a new texture object: GL_REPEAT, OpenGL's default
         if (!vk_make_image(&e->tex, w0, h0, img_levels)) {
-            delete[] out;
+            free(out);
             set_current_mempool(old_pool);
             return;
         }
     }
     vk_upload_levels(&e->tex, out, out_at, fresh);
-    delete[] out;
+    free(out);
     e->bitmap = bm;
     e->created = true;
     set_current_mempool(old_pool);
