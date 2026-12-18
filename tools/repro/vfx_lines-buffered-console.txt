@@ -1,0 +1,44 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; Jekhar, Rosalind, Joseph, Flece), 2026-12-18,
+# round 10 porter (module vfx_lines, src/rust/notes/vfx_lines.md), WRITTEN WITHOUT A RUN (the porters do not run the game).
+# Targets: cmd_use_buffered_alpha_polys (never called in round 6's survey) (toggle, true, false;
+# not its help and status text), and gr_poly's unbuffered path for translucent polygons: with the flag off the walls of
+# fire's particles draw at once instead of through the sorted buffer. The captures are of animated effect textures: the frame an
+# animation shows (vfx_tex_layer::get_frame_bitmap) is not in GrTrace, only in the pictures and GlTrace.
+# The flag ends on (true), as LoadSettings sets it. Kind: harness (firewall) and developer console commands
+# ([ConsoleKeys] #ini lines, postkey). An equivalence test, not a claim about the game. 1,500 frames = 25 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini ConsoleKeys Numpad2=use_buffered_alpha_polys
+#ini ConsoleKeys Numpad3=use_buffered_alpha_polys true
+#ini ConsoleKeys Numpad5=use_buffered_alpha_polys false
+atframe 300
+party
+postkey Numpad1
+firewall 3 2
+atframe 420
+capture vfx_lines-buffered-420
+atframe 480
+postkey Numpad2
+atframe 540
+peek 2dc706c
+capture vfx_lines-buffered-540
+atframe 660
+postkey Numpad3
+atframe 720
+peek 2dc706c
+capture vfx_lines-buffered-720
+atframe 840
+postkey Numpad5
+atframe 900
+peek 2dc706c
+capture vfx_lines-buffered-900
+summon 38
+atframe 1080
+capture vfx_lines-buffered-1080
+atframe 1200
+postkey Numpad2
+atframe 1260
+peek 2dc706c
+capture vfx_lines-buffered-1260
+atframe 1500
+party
+capture vfx_lines-buffered-1500

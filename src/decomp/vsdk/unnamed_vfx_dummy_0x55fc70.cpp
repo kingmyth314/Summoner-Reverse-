@@ -13,7 +13,13 @@
 #include "vsdk/geom/effect_mem.h"
 #include "vsdk/geom/vfx.h"
 #include "vsdk/ca/character_instance.h"
+#ifdef RUST_VFX_LINES
+#include "engine/rust/vfx_lines_rust.h"   // the Rust port, round 10 (not original): the reference classes of the windows below
+#endif
 
+#ifdef RUST_VFX_LINES
+#define fx_rec2c fx_rec2c_vl_cpp
+#endif
 // 0x55fc70  Confidence: exact (one AND 0x1fffffff for the three bit clears).
 void fx_rec2c::reset()
 {
@@ -23,7 +29,13 @@ void fx_rec2c::reset()
     v08.zero();
     q14.make_identity();
 }
+#ifdef RUST_VFX_LINES
+#undef fx_rec2c
+#endif
 
+#ifdef RUST_VFX_LINES
+#define fx_rec2c fx_rec2c_vl_cpp
+#endif
 // 0x55fc90  Confidence: exact (unit /Ob0, D8402; the two unused-looking locals constructed before the bone test; their
 // order). Game bug (decomp66 NOTES.md): on a bone the rotation is never turned into the bone's frame:
 // the product is built in m, then q14.to_matrix(&m) overwrites it, q14 stays the effect-frame rotation
@@ -63,7 +75,13 @@ void fx_rec2c::update(vfx_dummy_desc *d, float t)
         q14.to_matrix((matrix *)&m);
     }
 }
+#ifdef RUST_VFX_LINES
+#undef fx_rec2c
+#endif
 
+#ifdef RUST_VFX_LINES
+#define vfx_dummy_desc vfx_dummy_desc_vl_cpp
+#endif
 // 0x55fed0  Confidence: exact.
 void vfx_dummy_desc::relocate(char *header_base, char *base)
 {
@@ -71,3 +89,6 @@ void vfx_dummy_desc::relocate(char *header_base, char *base)
     pos.relocate(base);
     orient.relocate(base);
 }
+#ifdef RUST_VFX_LINES
+#undef vfx_dummy_desc
+#endif
