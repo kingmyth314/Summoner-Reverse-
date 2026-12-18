@@ -22,7 +22,11 @@ The device is reached through helper_sound's shims (`modern/ds_shims.cpp`, `incl
 | The Rust written, first cargo build | 22:27 |
 | Header, rename windows, glue, difftest written; first difftest run (against helper_sound's draft shims) | 22:39 |
 | Difftest 0 differences (12 runs x 4,000 cases) | 22:50 |
-| (filled in below as the round goes on) | |
+| Commit 76205ec8; helper_sound f38f86fe merged; --rust linked | 22:58 / 23:10 |
+| --rust-check and the planted-fault exe linked; acceptance request to the game agent | 23:20 / 23:35 |
+| Strict sweep of both units, plain x64 and fixed (VC6) linked | 23:40 |
+| Lead base 70bd49b3 merged, exes rebuilt; all 62 mutants caught | 23:54 / 23:58 |
+| Main bdc2540a merged (job 2: the per-thread claim), the glue moved onto it, exes rebuilt | 00:05 / 00:20 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -169,6 +173,40 @@ C++ build), (b) = the difftest with a mutant caught. Every function has a mutant
   DuplicateSoundBuffer (Inferred: rare). The same root as the known fade-inheritance bug (the unit's comment at
   `ds_channel_update_fade`). The driver does not unpause in that state.
 
-## Check results
+## Check results (Observed, 2026-12-17/18)
 
-(Filled in below.)
+- `cargo test --release`: 206 passed (the module is out of the test binary: `#![cfg(not(test))]`, all C globals).
+- Link builds, each `unresolved 0; multiply defined 0`: x64 experimental `--rust`, `--rust-check`, `--rust --define
+  DS_LAYER_PLANT_FAULT`, plain x64 experimental, `--config fixed` (VC6).
+- Strict sweep `--only unnamed_ds`: 64 match, 2 differ (the two "likely"), **0 lost**.
+- Difftest (`node tools/rust-ds_layer-difftest.mjs`): 24 runs x 4,000 cases, **0 differences** (about 3,400 compared
+  outermost calls and 14,000 Rust calls per run; every one of the 62 functions compared; events all 0).
+- Mutants: **62 of 62 caught** (`--mutate 0-31`, `31-62`, and the three whose row is their public caller:
+  `ds_channel_update_fade|ds_do_frame`, `ds3d_close|ds_close`, `ds3d_init|ds_init`). Two first versions were
+  equivalent (a NULL the device or the earlier state already wrote) and were replaced; four needed the driver's
+  boundary cases (the 75 ms steps, a fade ending on 0.0, a failing primary buffer with EAX asked).
+- The driver avoids three crashes of the original's C++ under the fake device ("Found on the way").
+- Game runs: requested in R9\game\requests.md (writer-sound-masad-ds, -nosound, the music loops, level change,
+  dialogue, options volume, a pause screen; settled vs `--rust` on state trace, SoundTrace, DsTrace; `--rust-check`;
+  the planted fault on DsTrace). Results: (the game agent's, R9\game\results\ds_layer-*.txt).
+
+## Code ported
+
+1,153 C++ code lines (1,058 + 95, comments and blank lines left out) into 1,485 lines of Rust; the glue is 1,558 lines
+(the world recorder about 450, the 62 check wrappers about 870).
+
+## What the lead must run
+
+- The difftest: `node tools/rust-ds_layer-difftest.mjs` (0 differences) and `--mutate all` (62 caught; about 15 min).
+- The sound acceptance (with the other sound lanes): settled vs `--rust`: state trace, SoundTrace, DsTrace identical;
+  `--rust-check` with no `rust ds_layer: ... differs` and the events line all 0; the planted fault
+  (`--define DS_LAYER_PLANT_FAULT`): DsTrace differs, SoundTrace identical. No Sound runs compared too.
+- No settle site: the settled build needs nothing of this module.
+
+## Open
+
+- Check mode holds `snd_stream_lock` for each compared call when sound is on, so the stream timer waits while a
+  long call (a sound load: file read and ADPCM conversion) is compared: a music refill can come late in the check build
+  only (Inferred; the check build is a test build).
+- The Rust's world calls are compared in order within each of the two record streams (the shims' and ours), not
+  across them (Inferred: a Rust that swapped a device call with a call out of the module would not be seen).
