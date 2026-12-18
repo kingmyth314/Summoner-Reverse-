@@ -60,6 +60,7 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 #include "engine/rust/saveload_rust.h"
+#include "modern/repro_time.h"
 // The snapshot of the calls that read a save holds the read part of savegame_state's buffer (0xef16 bytes) and the
 // unit's list (0x2700 bytes).
 #define RG_SNAP_BYTES 0x20000
@@ -210,10 +211,12 @@ void saveload_cb_exp_repro_epoch()
     exp_repro_epoch();
 #endif
 }
+// The unit's time() is modern_repro_time under MODERN_BUILD (helper_trace's fixed clock of the repeatable runs, the
+// real clock otherwise: modern/repro_time.h); the Rust reads the same clock.
 long long saveload_cb_time(long long *t)
 {
     time_t now;
-    time(&now);
+    modern_repro_time(&now);
     *t = (long long)now;
     return (long long)now;
 }

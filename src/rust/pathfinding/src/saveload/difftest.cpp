@@ -38,6 +38,9 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 #include "experimental/experimental.h"
+// The unit's and the glue's clock (helper_trace's modern_repro_time) as time() itself: the _time64 stand-in below.
+#define REPRO_TIME_STANDIN
+#include "modern/repro_time.h"
 
 // ---- The unit's data (defined by the unit) ----------------------------------------------------------------------------
 
