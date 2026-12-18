@@ -43,6 +43,12 @@
 // VSDK window list ("WN <i>"), the HUD ("H0", "P0 <slot>", "B0 <i>") and the interface core ("U0", "C0 head",
 // "C0 <k>"). Strings are hashed by content, pointers by validity or handle, timers by validity, floats by bits,
 // bitmaps by file name.
+//
+// Format 4 (2026-12-17, round 9, helper_trace; src/rust/notes/screen_trace_r9.md): screens 3 (the level automap: "S3",
+// its labels "L3 <i>", "B3"), 8 (save and load: "S8", the rows "R8 <i>", "B8"), 10 (journal: "S10", "B10"), 12
+// (options: "S12", the edited values "O12", "B12"), 20 (assess: "S20", "B20"), 21 (credits: "S21"); and whenever shown
+// the tutorial hint ("T0"), and every frame on the world map (cur_level_index 4: "WM", the markers "WL <i>"). Left out
+// of the hash: the blink phases (RealtimeTimers) and the save rows' times (printed in R8 as "t", not hashed).
 #ifdef FIXED_BUILD
 
 #include <windows.h>
@@ -63,6 +69,13 @@
 #include "engine/objects/living_entity.h"
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/conversation.h"
+#include "vsdk/os/timestamp.h"
+#include "summoner/automap.h"
+#include "summoner/unnamed_worldmap_automap_0x42f1e0.h"
+#include "summoner/interface/new_automap.h"
+#include "summoner/interface/new_tutorial.h"
+#include "summoner/multi/multisave.h"
+#include <time.h>
 
 // The interface manager's message box object (game/unnamed_interface_0x411270.cpp, D8603; its struct is the unit's
 // own). In the 64-bit (MinGW) build a variable's name carries no type; the 32-bit clang build uses MSVC names, which
@@ -177,7 +190,84 @@ extern char  ui_tooltip_text[64];
 extern int   cutscene_loading_progress, cutscene_loading_total, ui_3d_light_count;
 extern float leader_marker_phase;
 
+// ---- Round 9 (2026-12-17, helper_trace): the menu and side screens' .bss (format 4). As round 8, a unit's own record
+// types are mirrored here under the unit's own struct name; the fields are the porters' requests (R9 lead\requests.md).
+// The blink phases (saveload_cursor_visible, automap_label_cursor_on) are hashed: they follow a RealtimeTimer, whose
+// ticker advances by the frame time (vsdk/timestamp.cpp), so it is the virtual clock under FixedFrameTime. The save
+// rows' file times are the file system's and differ between test folders and runs (repro-run.mjs dates repro.sav
+// "now"): hashed only with [Debug] ScreenTraceSaveTimes=1; the "new savegame" row's time (time(), fixed under
+// repeatable runs: modern_repro_time) always (src/rust/notes/screen_trace_r9.md). All are in the D lines.
+// Screen 8, save and load (game/new_saveload.cpp; its 0x130-byte row).
+struct saveload_entry {
+    char filename[0x20];
+    int level;
+    int script;
+    float level_time;
+    time_t time;
+    char name[0x100];
+};
+extern saveload_entry saveload_entries[32];
+extern ui_button_state saveload_buttons[23];
+extern int saveload_num_saves, saveload_scroll_pos, saveload_pressed_button, saveload_mouse_mode, saveload_hover_row,
+    saveload_thumb_x, saveload_thumb_y, saveload_thumb_w, saveload_thumb_h, saveload_selected_row, saveload_thumbnail_bm;
+extern unsigned int saveload_flags;
+extern bool saveload_save_mode, saveload_editing_name, saveload_list_pressed, saveload_scrollbar_visible,
+    saveload_cursor_visible;
+extern char saveload_name_input[256];
+// Screen 12, the options (game/new_options.cpp; SummonerOptions is summoner.h's).
+extern SummonerOptions options_edit;
+extern ui_button_state options_buttons[75];
+extern int options_mouse_mode, options_pressed_button;
+extern unsigned int options_flags;
+// Screen 3, the level automap (game/new_automap.cpp; the labels are summoner/automap.h's).
+extern ui_button_state automap_buttons[9];
+extern int automap_label_w, automap_label_h, automap_saved_scroll_x, automap_saved_scroll_y, automap_label_edit_mode,
+    automap_layer_w, automap_layer_h, automap_mouse_mode, automap_scroll_x, automap_scroll_y, automap_pressed_button,
+    automap_selected_label, automap_hover_label, automap_label_screen_pos[32][2], automap_label_box_x,
+    automap_label_box_y, automap_layer;
+extern bool automap_centered, automap_on_player_layer, automap_label_editing, automap_label_cursor_on;
+extern int automap_drag_start_mouse_x, automap_drag_start_mouse_y, automap_drag_start_scroll_x,
+    automap_drag_start_scroll_y;
+extern char automap_label_text[0x120];
+extern float automap_scale_x, automap_scale_y;
+// Screen 10, the journal (game/new_journal.cpp; quest_info is level_scripts.h's).
+extern ui_button_state journal_buttons[19];
+extern quest_info *journal_selected_quest, *journal_hover_quest;
+extern int journal_desc_line_count, journal_desc_scrollbar_x, journal_desc_scrollbar_y, journal_desc_scrollbar_w,
+    journal_desc_scrollbar_h, journal_mouse_mode, journal_pressed_button, journal_drag_scrollbar_index,
+    journal_list_scroll_pos[2], journal_thumb_pos[2][2], journal_list_count[2], journal_desc_first_line,
+    journal_list_scrollbar_size[2][2];
+extern bool journal_list_scrollbar_visible[2], journal_desc_scrollbar_visible;
+extern int journal_leave_flags;
+// Screen 20, assess (game/new_assess.cpp; screen_button is ui_button_state, D99).
+extern ui_button_state assess_buttons[7];
+extern int assess_scrollbar_w, assess_scrollbar_h, assess_scrollbar_x, assess_scrollbar_y, assess_paused_game,
+    assess_pressed_button, assess_scroll_pos, assess_line_count, assess_mouse_mode;
+extern bool assess_scrollbar_visible;
+extern char assess_text[256];
+// Screen 21, the credits (game/new_credits.cpp).
+extern int credits_left_align, credits_line_count, credits_bkgrnd_bm;
+extern char *credits_lines;
+extern float credits_scroll_y;
+extern RealtimeTimer credits_timer;
+// The tutorial hint (game/new_tutorial.cpp; over the HUD, every frame while shown). Its 0x24-byte entry.
+struct tutorial_str_ref;
+struct tutorial_entry {
+    bool (*cond)();
+    tutorial_str_ref *pages;
+    int num_pages;
+    int level;
+    int script;
+    int screen;
+    int x, y, w;
+};
+extern tutorial_entry tutorial_entries[5];
+extern tutorial_entry *tutorial_current;
+extern int tutorial_page;
+extern bool tutorial_was_paused;
+
 static int st_on = -1;          // -1: the keys not read yet
+static int st_save_times;       // [Debug] ScreenTraceSaveTimes: also hash the save rows' file times
 static FILE *st_file;
 static char st_path[MAX_PATH];
 static int st_every, st_from, st_to, st_last, st_before_epoch, st_draws_skip;
@@ -289,9 +379,159 @@ static const char *st_popup_item_name()
                ? item_info_popup_item->type->name : "-";
 }
 
+// ---- Round 9 (format 4): the menu and side screens ---------------------------------------------------------------------
+static int st_quest_index(const quest_info *q)
+{
+    return q ? (int)(q - quest_table) : -1;   // by index into quest_table, never the pointer
+}
+
+static int st_tutorial_index()
+{
+    return tutorial_current ? (int)(tutorial_current - tutorial_entries) : -1;
+}
+
+static int st_saveload_rows()
+{
+    return saveload_num_saves < 0 ? 0 : saveload_num_saves > 32 ? 32 : saveload_num_saves;
+}
+
+static int st_automap_labels()
+{
+    return automap_num_labels < 0 ? 0 : automap_num_labels > AUTOMAP_MAX_LABELS ? AUTOMAP_MAX_LABELS : automap_num_labels;
+}
+
+// The credits text: the first credits_line_count strings of credits_lines (each counted line wrote at least one
+// string, so the walk stays inside what credits_parse_table wrote). As one 32-bit fold of its own FNV hash.
+static int st_credits_text_hash()
+{
+    st_hasher x = { 1469598103934665603ull };
+    const char *p = credits_lines;
+    for (int k = 0; p && k < credits_line_count && p < credits_lines + 0x2000; k++) {
+        const char *z = (const char *)memchr(p, 0, (size_t)(credits_lines + 0x2000 - p));
+        size_t n = z ? (size_t)(z - p) : (size_t)(credits_lines + 0x2000 - p);
+        x.i((int)n);
+        x.bytes(p, n);
+        p += n + 1;
+    }
+    return (int)(x.h ^ (x.h >> 32));
+}
+
+static void st_hash_options(st_hasher &x, const SummonerOptions &o)
+{
+    x.bytes(&o.sfx_volume, 4); x.bytes(&o.music_volume, 4);
+    x.i(o.eax); x.i(o.invert_camera); x.i(o.unk_0a); x.i(o.unk_0b); x.i(o.combat_flag); x.i(o.solo_confirm);
+    x.i(o.dialogue_camera); x.i(o.detail_14); x.i(o.detail_18); x.i(o.texture_quality); x.i(o.lightmaps_off);
+    x.i(o.cfg_21); x.i(o.detail_24); x.i(o.fog_quality); x.i(o.antialias); x.bytes(&o.gamma_correction, 4);
+    x.i(o.cfg_34); x.bytes(&o.camera_speed, 4); x.i(o.cfg_3c);
+}
+
+// Every frame on the world map (cur_level_index 4: worldmap_frame runs from interface_frame on the HUD).
+static void st_hash_worldmap(st_hasher &x)
+{
+    x.i(0x4d0);
+    x.bytes(&worldmap_center_x, 4); x.bytes(&worldmap_center_y, 4);
+    x.i(worldmap_show_locations ? 1 : 0);
+    x.s(bm_name(worldmap_overlay_bm), 64);
+    for (int k = 0; k < WORLDMAP_NUM_LOCATIONS; k++) {
+        const worldmap_location &l = worldmap_locations[k];
+        x.i((int)l.flags); x.i(l.nav != 0);
+        x.bytes(&l.scale, 4); x.bytes(&l.angle, 4); x.bytes(&l.x, 4); x.bytes(&l.y, 4);
+        x.bytes(&l.label_x, 4); x.bytes(&l.label_y, 4); x.i(l.label_w); x.i(l.label_h);
+        x.s(l.name ? l.name : "", 64);
+    }
+}
+
+static void st_dump_worldmap(FILE *f, int frame)
+{
+    fprintf(f, "D %d WM center %08x,%08x show %d\n", frame, st_fbits(worldmap_center_x), st_fbits(worldmap_center_y),
+            worldmap_show_locations ? 1 : 0);
+    for (int k = 0; k < WORLDMAP_NUM_LOCATIONS; k++) {
+        const worldmap_location &l = worldmap_locations[k];
+        char nm[80];
+        st_word(nm, sizeof nm, l.name, 64);
+        fprintf(f, "D %d WL %d flags %x nav %d scale %08x angle %08x at %08x,%08x label %08x,%08x,%d,%d name %s\n", frame,
+                k, l.flags, l.nav != 0, st_fbits(l.scale), st_fbits(l.angle), st_fbits(l.x), st_fbits(l.y),
+                st_fbits(l.label_x), st_fbits(l.label_y), l.label_w, l.label_h, nm);
+    }
+}
+
 static void st_screen_hash(st_hasher &x)
 {
     switch (interface_cur_screen) {
+    case 3: {
+        x.i(automap_mouse_mode); x.i(automap_pressed_button); x.i(automap_scroll_x); x.i(automap_scroll_y);
+        x.i(automap_saved_scroll_x); x.i(automap_saved_scroll_y); x.i(automap_layer); x.i(automap_layer_w);
+        x.i(automap_layer_h); x.i(automap_centered ? 1 : 0); x.i(automap_on_player_layer ? 1 : 0);
+        x.bytes(&automap_scale_x, 4); x.bytes(&automap_scale_y, 4);
+        x.i(automap_selected_label); x.i(automap_hover_label); x.i(automap_label_edit_mode);
+        x.i(automap_label_editing ? 1 : 0); x.s(automap_label_text, sizeof automap_label_text);
+        x.i(automap_label_cursor_on ? 1 : 0);
+        x.i(automap_drag_start_mouse_x); x.i(automap_drag_start_mouse_y);
+        x.i(automap_drag_start_scroll_x); x.i(automap_drag_start_scroll_y);
+        x.i(Map_mask ? 1 : 0); x.i(Map_grid ? 1 : 0); x.i(Show_coordinates ? 1 : 0);
+        x.i(automap_label_w); x.i(automap_label_h); x.i(automap_label_box_x); x.i(automap_label_box_y);
+        int n = st_automap_labels();
+        x.i(n);
+        for (int k = 0; k < n; k++) {
+            const automap_label &l = automap_labels[k];
+            x.i(l.type); x.bytes(&l.x, 4); x.bytes(&l.z, 4); x.i(l.layer); x.s(l.text, sizeof l.text);
+            x.i(automap_label_screen_pos[k][0]); x.i(automap_label_screen_pos[k][1]);
+        }
+        st_hash_buttons(x, automap_buttons, 9);
+        break;
+    }
+    case 8: {
+        x.i(saveload_save_mode ? 1 : 0); x.i((int)saveload_flags); x.i(saveload_mouse_mode);
+        x.i(saveload_pressed_button); x.i(saveload_scroll_pos); x.i(saveload_selected_row); x.i(saveload_hover_row);
+        x.i(saveload_num_saves); x.i(saveload_editing_name ? 1 : 0); x.i(saveload_list_pressed ? 1 : 0);
+        x.i(saveload_scrollbar_visible ? 1 : 0); x.i(saveload_cursor_visible ? 1 : 0);
+        x.i(saveload_thumb_x); x.i(saveload_thumb_y); x.i(saveload_thumb_w); x.i(saveload_thumb_h);
+        x.i(saveload_thumbnail_bm >= 0);
+        x.s(saveload_name_input, sizeof saveload_name_input);
+        int n = st_saveload_rows();
+        for (int k = 0; k < n; k++) {
+            const saveload_entry &e = saveload_entries[k];
+            x.s(e.filename, sizeof e.filename); x.i(e.level); x.i(e.script); x.bytes(&e.level_time, 4);
+            x.s(e.name, sizeof e.name);
+            if (e.level == -1 || st_save_times)   // the file times only with ScreenTraceSaveTimes (the declarations)
+                x.bytes(&e.time, sizeof e.time);
+        }
+        st_hash_buttons(x, saveload_buttons, 23);
+        break;
+    }
+    case 10:
+        x.i(journal_mouse_mode); x.i(journal_pressed_button); x.i(journal_drag_scrollbar_index);
+        x.i(st_quest_index(journal_selected_quest)); x.i(st_quest_index(journal_hover_quest));
+        x.i(journal_desc_first_line); x.i(journal_desc_line_count);
+        x.i(journal_desc_scrollbar_x); x.i(journal_desc_scrollbar_y); x.i(journal_desc_scrollbar_w);
+        x.i(journal_desc_scrollbar_h); x.i(journal_desc_scrollbar_visible ? 1 : 0); x.i(journal_leave_flags);
+        for (int k = 0; k < 2; k++) {
+            x.i(journal_list_count[k]); x.i(journal_list_scroll_pos[k]); x.i(journal_list_scrollbar_visible[k] ? 1 : 0);
+            x.i(journal_thumb_pos[k][0]); x.i(journal_thumb_pos[k][1]);
+            x.i(journal_list_scrollbar_size[k][0]); x.i(journal_list_scrollbar_size[k][1]);
+        }
+        st_hash_buttons(x, journal_buttons, 19);
+        break;
+    case 12:
+        x.i((int)options_flags); x.i(options_mouse_mode); x.i(options_pressed_button);
+        st_hash_options(x, options_edit);
+        st_hash_options(x, Summoner_options);
+        x.i((int)pxo_cfg_flags); x.bytes(&gr_gamma, 4);
+        st_hash_buttons(x, options_buttons, 75);
+        break;
+    case 20:
+        x.i(assess_paused_game); x.i(assess_mouse_mode); x.i(assess_pressed_button); x.i(assess_scroll_pos);
+        x.i(assess_line_count); x.i(assess_scrollbar_visible ? 1 : 0);
+        x.i(assess_scrollbar_x); x.i(assess_scrollbar_y); x.i(assess_scrollbar_w); x.i(assess_scrollbar_h);
+        x.s(assess_text, sizeof assess_text);   // the target's formatted info
+        st_hash_buttons(x, assess_buttons, 7);
+        break;
+    case 21:
+        x.bytes(&credits_scroll_y, 4); x.i(credits_line_count); x.i(credits_left_align);
+        x.i(credits_timer.valid() ? 1 : 0);   // validity only, never the clock value
+        x.s(bm_name(credits_bkgrnd_bm), 64);
+        x.i(st_credits_text_hash());
+        break;
     case 1:
         x.i(inventory_mouse_mode); x.i(inventory_pressed_button); x.i(inventory_selected_row);
         x.i(inventory_scroll_pos); x.i(inventory_row_count); x.i(inventory_open_mode ? 1 : 0);
@@ -396,12 +636,113 @@ static void st_screen_hash(st_hasher &x)
         x.s(st_popup_item_name(), 64);
         st_hash_buttons(x, item_info_popup_buttons, 7);
     }
+    // Round 9: the tutorial hint whenever it is shown, the world map's markers on the world map.
+    if (tutorial_current) {
+        x.i(0x7c0);
+        x.i(st_tutorial_index()); x.i(tutorial_page); x.i(tutorial_was_paused ? 1 : 0); x.i(Ignore_tutorial ? 1 : 0);
+        x.i(tutorial_current->x); x.i(tutorial_current->y); x.i(tutorial_current->w);
+    }
+    if (cur_level_index == 4)
+        st_hash_worldmap(x);
+}
+
+static void st_dump_options(FILE *f, int frame, const char *kind, const SummonerOptions &o)
+{
+    fprintf(f, "D %d %s sfx %08x music %08x eax %d invert %d u0a %d u0b %d combat %d solo %d dcam %d d14 %d d18 %d "
+            "tex %d lmoff %d c21 %d d24 %d fog %d aa %d gamma %08x c34 %d camspeed %08x c3c %d\n", frame, kind,
+            st_fbits(o.sfx_volume), st_fbits(o.music_volume), o.eax, o.invert_camera, o.unk_0a, o.unk_0b,
+            o.combat_flag, o.solo_confirm, o.dialogue_camera, o.detail_14, o.detail_18, o.texture_quality,
+            o.lightmaps_off, o.cfg_21, o.detail_24, o.fog_quality, o.antialias, st_fbits(o.gamma_correction),
+            o.cfg_34, st_fbits(o.camera_speed), o.cfg_3c);
 }
 
 static void st_screen_dump(FILE *f, int frame)
 {
     char r1[160], r2[160];
     switch (interface_cur_screen) {
+    case 3: {
+        char t[0x140];
+        st_word(t, sizeof t, automap_label_text, sizeof automap_label_text);
+        fprintf(f, "D %d S3 mode %d pressed %d scroll %d,%d saved %d,%d layer %d size %d,%d centered %d onlayer %d "
+                "scale %08x,%08x sel %d hover %d editmode %d editing %d cursor %d drag %d,%d,%d,%d flags %d%d%d labelbox %d,%d,%d,%d "
+                "labels %d text %s\n", frame,
+                automap_mouse_mode, automap_pressed_button, automap_scroll_x, automap_scroll_y, automap_saved_scroll_x,
+                automap_saved_scroll_y, automap_layer, automap_layer_w, automap_layer_h, automap_centered ? 1 : 0,
+                automap_on_player_layer ? 1 : 0, st_fbits(automap_scale_x), st_fbits(automap_scale_y),
+                automap_selected_label, automap_hover_label, automap_label_edit_mode, automap_label_editing ? 1 : 0,
+                automap_label_cursor_on ? 1 : 0, automap_drag_start_mouse_x, automap_drag_start_mouse_y,
+                automap_drag_start_scroll_x, automap_drag_start_scroll_y, Map_mask ? 1 : 0, Map_grid ? 1 : 0,
+                Show_coordinates ? 1 : 0, automap_label_box_x, automap_label_box_y, automap_label_w, automap_label_h, automap_num_labels, t);
+        int n = st_automap_labels();
+        for (int k = 0; k < n; k++) {
+            const automap_label &l = automap_labels[k];
+            st_word(t, sizeof t, l.text, sizeof l.text);
+            fprintf(f, "D %d L3 %d type %d at %08x,%08x layer %d screen %d,%d text %s\n", frame, k, l.type, st_fbits(l.x),
+                    st_fbits(l.z), l.layer, automap_label_screen_pos[k][0], automap_label_screen_pos[k][1], t);
+        }
+        st_dump_buttons(f, frame, 3, automap_buttons, 9);
+        break;
+    }
+    case 8: {
+        char t[0x110];
+        st_word(t, sizeof t, saveload_name_input, sizeof saveload_name_input);
+        fprintf(f, "D %d S8 save %d flags %x mode %d pressed %d scroll %d sel %d hover %d n %d editing %d listp %d sb %d "
+                "cursor %d thumb %d,%d,%d,%d pic %d input %s\n", frame, saveload_save_mode ? 1 : 0, saveload_flags,
+                saveload_mouse_mode, saveload_pressed_button, saveload_scroll_pos, saveload_selected_row,
+                saveload_hover_row, saveload_num_saves, saveload_editing_name ? 1 : 0, saveload_list_pressed ? 1 : 0,
+                saveload_scrollbar_visible ? 1 : 0, saveload_cursor_visible ? 1 : 0, saveload_thumb_x, saveload_thumb_y, saveload_thumb_w,
+                saveload_thumb_h, saveload_thumbnail_bm >= 0, t);
+        int n = st_saveload_rows();
+        for (int k = 0; k < n; k++) {
+            const saveload_entry &e = saveload_entries[k];
+            char fn[0x30];
+            st_word(fn, sizeof fn, e.filename, sizeof e.filename);
+            st_word(t, sizeof t, e.name, sizeof e.name);
+            // "t": the row's time (hashed for the new row, the file rows only with ScreenTraceSaveTimes)
+            fprintf(f, "D %d R8 %d file %s level %d script %d ltime %08x t %lld name %s\n", frame, k, fn, e.level,
+                    e.script, st_fbits(e.level_time), (long long)e.time, t);
+        }
+        st_dump_buttons(f, frame, 8, saveload_buttons, 23);
+        break;
+    }
+    case 10:
+        fprintf(f, "D %d S10 mode %d pressed %d drag %d quest %d hover %d desc %d/%d dthumb %d,%d,%d,%d dsb %d leave %x", frame,
+                journal_mouse_mode, journal_pressed_button, journal_drag_scrollbar_index,
+                st_quest_index(journal_selected_quest), st_quest_index(journal_hover_quest), journal_desc_first_line,
+                journal_desc_line_count, journal_desc_scrollbar_x, journal_desc_scrollbar_y, journal_desc_scrollbar_w,
+                journal_desc_scrollbar_h, journal_desc_scrollbar_visible ? 1 : 0, journal_leave_flags);
+        for (int k = 0; k < 2; k++)
+            fprintf(f, " list%d %d/%d/%d/%d,%d,%d,%d", k, journal_list_count[k], journal_list_scroll_pos[k],
+                    journal_list_scrollbar_visible[k] ? 1 : 0, journal_thumb_pos[k][0], journal_thumb_pos[k][1],
+                    journal_list_scrollbar_size[k][0], journal_list_scrollbar_size[k][1]);
+        fputc('\n', f);
+        st_dump_buttons(f, frame, 10, journal_buttons, 19);
+        break;
+    case 12: {
+        fprintf(f, "D %d S12 flags %x mode %d pressed %d pxo %x gamma %08x\n", frame, options_flags, options_mouse_mode,
+                options_pressed_button, (unsigned)pxo_cfg_flags, st_fbits(gr_gamma));
+        st_dump_options(f, frame, "O12", options_edit);
+        st_dump_options(f, frame, "C12", Summoner_options);   // the applied options (Accept writes them)
+        st_dump_buttons(f, frame, 12, options_buttons, 75);
+        break;
+    }
+    case 20: {
+        char t[0x110];
+        st_word(t, sizeof t, assess_text, sizeof assess_text);
+        fprintf(f, "D %d S20 paused %x mode %d pressed %d scroll %d lines %d sb %d thumb %d,%d,%d,%d text %s\n", frame,
+                assess_paused_game, assess_mouse_mode, assess_pressed_button, assess_scroll_pos, assess_line_count,
+                assess_scrollbar_visible ? 1 : 0, assess_scrollbar_x, assess_scrollbar_y, assess_scrollbar_w,
+                assess_scrollbar_h, t);
+        st_dump_buttons(f, frame, 20, assess_buttons, 7);
+        break;
+    }
+    case 21: {
+        char nm[80];
+        st_word(nm, sizeof nm, bm_name(credits_bkgrnd_bm), 64);
+        fprintf(f, "D %d S21 y %08x lines %d left %d timer %d bm %s text %08x\n", frame, st_fbits(credits_scroll_y),
+                credits_line_count, credits_left_align, credits_timer.valid() ? 1 : 0, nm, (unsigned)st_credits_text_hash());
+        break;
+    }
     case 1:
         fprintf(f, "D %d S1 mode %d pressed %d row %d scroll %d rows %d open %d paused %x list %d sb %d rect %d,%d,%d,%d "
                 "actions %d", frame, inventory_mouse_mode, inventory_pressed_button, inventory_selected_row,
@@ -514,6 +855,11 @@ static void st_screen_dump(FILE *f, int frame)
                 item_info_popup_scrollbar_h, nm);
         st_dump_buttons(f, frame, 101, item_info_popup_buttons, 7);   // "B101": the popup's records
     }
+    if (tutorial_current)
+        fprintf(f, "D %d T0 entry %d page %d paused %d ignore %d box %d,%d,%d\n", frame, st_tutorial_index(), tutorial_page,
+                tutorial_was_paused ? 1 : 0, Ignore_tutorial ? 1 : 0, tutorial_current->x, tutorial_current->y, tutorial_current->w);
+    if (cur_level_index == 4)
+        st_dump_worldmap(f, frame);
 }
 
 // ---- Every screen: the VSDK window list (round 8, ui_window; non-empty only in the debug states, screen 8) -------------
@@ -829,6 +1175,7 @@ static void st_init()
     st_before_epoch = modern_ini_int("Debug", "ScreenTraceBeforeEpoch", 0);
     st_draws_on = modern_ini_int("Debug", "ScreenTraceDraws", 0) != 0;
     st_draws_skip = modern_ini_int("Debug", "ScreenTraceDrawsSkip", 2);
+    st_save_times = modern_ini_int("Debug", "ScreenTraceSaveTimes", 0);
     char name[MAX_PATH];
     modern_ini_str("Debug", "ScreenTraceFile", "agent\\screentrace.txt", name, sizeof name);
     _snprintf(st_path, MAX_PATH, "%s\\%s", modern_dir(), name);
@@ -843,7 +1190,7 @@ static void st_init()
         return;
     }
     setvbuf(st_file, NULL, _IOFBF, 1 << 18);
-    fprintf(st_file, "# screentrace 3\n");
+    fprintf(st_file, "# screentrace 4\n");
     modern_log("screen trace: %s%s", st_path, st_draws_on ? " (draws recorded through the widescreen hook)" : "");
     st_on = 1;
     if (st_draws_on)
