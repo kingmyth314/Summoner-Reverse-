@@ -1,0 +1,48 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Target: the never-reached commands of the frame unit.
+# show_framerate draws "FPS=60.0": with FixedFrameTime fps is 1 / T (vsdk/frametime.cpp), so it repeats. Developer
+# console commands bound with [ConsoleKeys] (a player could type them). Toggles are sent twice, so each ends as it
+# began; a capture between.
+# 720 frames = 12 s.
+#ini ConsoleKeys Numpad1=show_framerate
+#ini ConsoleKeys Numpad2=show_hud_info
+#ini ConsoleKeys Numpad3=net_stats
+#ini ConsoleKeys Numpad4=gr_info
+#ini ConsoleKeys Numpad5=help gr_info
+#ini ConsoleKeys Numpad6=? targa
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=720
+atframe 120
+postkey Numpad1
+atframe 160
+capturefull cs4-160
+atframe 180
+postkey Numpad1
+atframe 210
+postkey Numpad2
+atframe 250
+capturefull cs4-250
+atframe 270
+postkey Numpad2
+atframe 300
+postkey Numpad3
+atframe 340
+capturefull cs4-340
+atframe 360
+postkey Numpad3
+atframe 390
+postkey Numpad4
+atframe 430
+capturefull cs4-430
+atframe 450
+postkey Numpad4
+atframe 480
+postkey Numpad5
+atframe 520
+capturefull cs4-520
+atframe 540
+postkey Numpad6
+atframe 580
+capturefull cs4-580
+atframe 720
+info

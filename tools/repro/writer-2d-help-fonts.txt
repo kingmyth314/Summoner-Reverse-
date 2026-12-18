@@ -1,0 +1,34 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: gr2d (gr_font_center_x, the help screen's three fonts and
+# full-screen pictures). writer-help-state's input (it ran and repeated) with captures. Harness: calli of
+# gameseq_set_state(5); the pages by the player's keys.
+# 900 frames = 15 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=900
+atframe 290
+capturefull t2h-290
+atframe 300
+info
+calli 401020 5
+atframe 420
+info
+postkey Right
+atframe 440
+capturefull t2h-440
+atframe 480
+postkey Left
+atframe 500
+capturefull t2h-500
+atframe 540
+postkey Right
+atframe 560
+capturefull t2h-560
+atframe 660
+postkey Esc
+atframe 780
+info
+party
+atframe 800
+capturefull t2h-800
+atframe 900
+info

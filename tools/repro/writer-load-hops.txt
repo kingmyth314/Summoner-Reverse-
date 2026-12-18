@@ -1,0 +1,54 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele; then seven levels)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lane: level_load. Levels with features the survey saw rarely:
+# textured records (Rand-Iceland01, Rand-IcelandNite01, IonaExt), the carpet flag 0x200000 (LPalaceInt02), 81 doors
+# (KhosaniLab), 18 doors (Catacombs); two captures in each. No_cutscenes (0x2493a16) on, as the 48-level run did.
+# Harness: poke, level.
+# 2400 frames = 40 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 60
+poke 2493a16 1
+atframe 300
+level Rand-Iceland01 Rand-Iceland01
+atframe 420
+capturefull lhp-420
+atframe 590
+capturefull lhp-590
+atframe 600
+level LPalaceInt02 LPalaceInt02
+atframe 720
+capturefull lhp-720
+atframe 890
+capturefull lhp-890
+atframe 900
+level KhosaniLab KhosaniLab
+atframe 1020
+capturefull lhp-1020
+atframe 1190
+capturefull lhp-1190
+atframe 1200
+level Rand-IcelandNite01 Rand-IcelandNite01
+atframe 1320
+capturefull lhp-1320
+atframe 1490
+capturefull lhp-1490
+atframe 1500
+level IonaExt IonaExt
+atframe 1620
+capturefull lhp-1620
+atframe 1790
+capturefull lhp-1790
+atframe 1800
+level Catacombs Catacombs
+atframe 1920
+capturefull lhp-1920
+atframe 2090
+capturefull lhp-2090
+atframe 2100
+level masad masad
+atframe 2220
+capturefull lhp-2220
+atframe 2390
+capturefull lhp-2390
+atframe 2400
+info

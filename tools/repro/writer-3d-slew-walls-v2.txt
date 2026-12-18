@@ -1,0 +1,69 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. VERSION 2. Lane: gr3d (polygons cut at the near plane and the
+# screen edges: the camera flies through the houses), render_scene. v1 (RAN 17:01, repeatable) only turned the
+# camera: its Up key is no movement key of the free camera (Observed in its captures). movement_read_controls
+# (vsdk/unnamed_movement_0x531d20.cpp) reads A / Z (forward / back), Numpad4 / 6 (turn), Shift (five times the
+# speed). Console command slew; no player path. How far a press carries is Unknown, so a capture follows every press.
+# 1145 frames = 19 s.
+#ini ConsoleKeys Numpad8=slew
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1145
+atframe 120
+info
+atframe 300
+postkey Numpad8
+atframe 330
+key A 40
+atframe 375
+capturefull g4w-375
+atframe 385
+key A 40
+atframe 430
+capturefull g4w-430
+atframe 440
+key A 40
+atframe 485
+capturefull g4w-485
+atframe 495
+key A 40
+atframe 540
+capturefull g4w-540
+atframe 550
+key Numpad6 30
+atframe 595
+capturefull g4w-595
+atframe 605
+key A 40
+atframe 650
+capturefull g4w-650
+atframe 660
+key A 40
+atframe 705
+capturefull g4w-705
+atframe 715
+key A 40
+atframe 760
+capturefull g4w-760
+atframe 770
+key A 40
+atframe 815
+capturefull g4w-815
+atframe 825
+key Numpad4 60
+atframe 900
+keydown LShift
+key A 30
+atframe 935
+keyup LShift
+atframe 945
+capturefull g4w-945
+atframe 955
+key Z 60
+atframe 1025
+capturefull g4w-1025
+atframe 1035
+postkey Numpad8
+atframe 1095
+capturefull g4w-1095
+atframe 1145
+info

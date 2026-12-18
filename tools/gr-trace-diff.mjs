@@ -6,6 +6,8 @@
 //   --all     list every differing frame (default: the first, plus a count)
 //   --common  compare only the frames both traces have (default: a different frame count is a difference, as
 //             tools/trace-diff.mjs since 2026-12-16)
+// Also reads OpenGL call traces ([Debug] GlTrace=1, modern/gl_shims.cpp; round 10): the same format under another header.
+// tools/gl-trace-diff.mjs is that use's name.
 // Exit code: 0 identical, 1 different, 2 usage or unreadable input.
 import { readFileSync } from "node:fs";
 
@@ -23,7 +25,8 @@ function load(file) {
   let text;
   try { text = readFileSync(file, "utf8"); } catch (e) { console.error(`cannot read ${file}: ${e.message}`); process.exit(2); }
   const lines = text.split(/\r?\n/);
-  if (!lines[0].startsWith("# grtrace ")) { console.error(`${file}: not a gr trace (no "# grtrace" header)`); process.exit(2); }
+  const head = /^# (gr|gl)trace /.exec(lines[0]);
+  if (!head) { console.error(`${file}: not a gr or gl trace (no "# grtrace" / "# gltrace" header)`); process.exit(2); }
   const frames = [], byKey = new Map();
   let epoch = 0, pending = [];
   for (const l of lines) {
@@ -45,10 +48,12 @@ function load(file) {
       byKey.set(f.key, f);
     }
   }
-  return { frames, byKey };
+  return { frames, byKey, type: head[1] };
 }
 
 const A = load(files[0]), B = load(files[1]);
+if (A.type !== B.type) { console.error("one file is a gr trace, the other a gl trace"); process.exit(2); }
+const key = A.type === "gl" ? "GlTrace" : "GrTrace";
 const diffs = [];
 for (const fa of A.frames) {
   const fb = B.byKey.get(fa.key);
@@ -79,7 +84,7 @@ function explain(fa, fb) {
     }
   } else
     console.log(`  no C lines for this frame in ${fa.calls.length ? "B" : fb.calls.length ? "A" : "either trace"}: rerun with ` +
-      `"#ini Debug GrTraceDumpFrom=${fa.frame}" and "#ini Debug GrTraceDumpTo=${fa.frame}" to name the call`);
+      `"#ini Debug ${key}DumpFrom=${fa.frame}" and "#ini Debug ${key}DumpTo=${fa.frame}" to name the call`);
 }
 
 console.log(`A: ${A.frames.length} frames, B: ${B.frames.length} frames, ${A.frames.length - onlyA} in common`);
