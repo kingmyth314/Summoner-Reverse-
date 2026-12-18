@@ -785,7 +785,11 @@ real clock. `game/new_saveload.cpp` routes `time()` to it under `MODERN_BUILD` (
 bytes are unchanged); the Rust saveload port calls the same function. Each call is logged in summonerfix.log ("repro
 time: fixed N" / "repro time: real N"). It is undone with the harness at the project's end
 ([Before the switch](future/rust-full-port.md#before-the-switch-items-to-circle-back-to)). The save files' own dates
-stay the file system's (repro-run.mjs dates `repro.sav` "now").
+stay the file system's (repro-run.mjs dates `repro.sav` "now"). *Changed later the same day (lead):* repro-run.mjs dates
+`repro.sav` 2027-01-01 00:00 UTC, a fixed date later than any real file, so it still sorts first and two runs draw
+the same date. Observed 2026-12-17: the same fixed value in two
+repeatable runs of `writer-files-saveload-screens-v2`, the real time in a plain agent session; and four round-9
+scenarios gave identical format-4 traces in two runs each, a planted `options_edit` change showing as `O12` (notes).
 
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
