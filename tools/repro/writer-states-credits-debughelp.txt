@@ -1,8 +1,10 @@
 # testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
 # Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN. HARNESS (no player path): the game states 7 (the debug help text)
-# and 9 (the credits state) of game/unnamed_worldmap_automap_0x42f1e0.cpp, which nothing in the source enters
-# (reach-r6.md: "only through a table or pointer, never invoked"): `calli 401020 7` and `calli 401020 9` call
-# gameseq_set_state as writer-help-state.txt and writer-states-loadgame.txt did for states 5 and 8.
+# and 9 (the credits state) of game/unnamed_worldmap_automap_0x42f1e0.cpp: `calli 401020 7` and `calli 401020 9` call
+# gameseq_set_state as writer-help-state.txt and writer-states-loadgame.txt did for states 5 and 8. State 7 is entered
+# by nothing in the source (reach-r6.md: "only through a table or pointer"); state 9 is (correction, 23:38: the main
+# menu's Credits is goto_credits = gameseq_set_state(9), level_script_templeint2.cpp), so its part here only enters it
+# from the game instead of the menu.
 #  1. State 7 from the game (state_game_leave, state_debug_help_enter: the "You forgot to set the 'Debug_help_str'
 #     variable up" text, state7_frame), a key (ui_poll_and_process returns 1: gameseq_set_state(prev), state7_leave).
 #  2. State 9 (state_credits_enter: interface_set_screen(21), state_credits_frame), Esc after 400 frames
