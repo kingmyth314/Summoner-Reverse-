@@ -21,6 +21,9 @@
 #include "vsdk/math/vector.h"
 #include "vsdk/math/matrix.h"
 #include "vsdk/math/ix.h"
+#ifdef RUST_SCENE_EFFECTS
+#include "engine/rust/scene_effects_rust.h"   // the reference classes of the windows below
+#endif
 
 #define BSP_NODE_STACK 128
 #define BSP_UNPACK(v) ((float)(v) * (2.0f / 1023.0f) - 1.0f)   // 0x581ba4 (2/1023), 0x57e990 (1.0)
@@ -30,6 +33,9 @@ ubyte lobj_face_marks[0x2000];                              // 0x2483564
 short lobj_face_mark_offsets[MAX_FACE_MARK_LOBJS];          // 0x2485564
 // 0x24893e4: projector_collect_lobj_faces' single-face word (a function-local static below).
 
+#ifdef RUST_SCENE_EFFECTS
+#define projector_collect_lobj_faces cpp_projector_collect_lobj_faces
+#endif
 // 0x4c0250  Confidence: likely (the two node stacks are locals of 128 entries each, far children at
 // esp+0x7c and nodes at esp+0x27c; the node's signed distance is recomputed for every face of a popped
 // node, as the binary does). A node whose plane the record sphere straddles is pushed and its near child
@@ -134,6 +140,9 @@ pop:
         }
     }
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef projector_collect_lobj_faces
+#endif
 
 // 0x4c0670  Confidence: exact.
 projector_record::projector_record()
@@ -148,12 +157,24 @@ shadow_record::shadow_record()
     shadow = 1;
 }
 
+#ifdef RUST_SCENE_EFFECTS
+#define clear_planes cpp_clear_planes
+#define projector_record projector_record_se_cpp
+#endif
 // 0x4c06b0  Confidence: exact.
 void projector_record::clear_planes()
 {
     num_planes = 0;
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef clear_planes
+#undef projector_record
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define set cpp_set
+#define projector_record projector_record_se_cpp
+#endif
 // 0x4c06c0  Confidence: exact (clear_planes expanded; add_plane called).
 void projector_record::set(const vector3 *pos, float radius, const plane &p)
 {
@@ -162,7 +183,15 @@ void projector_record::set(const vector3 *pos, float radius, const plane &p)
     num_planes = 0;
     add_plane(p);
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef set
+#undef projector_record
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define add_plane cpp_add_plane
+#define projector_record projector_record_se_cpp
+#endif
 // 0x4c06f0  Confidence: exact. A seventh plane is dropped silently.
 void projector_record::add_plane(const plane &p)
 {
@@ -171,7 +200,15 @@ void projector_record::add_plane(const plane &p)
         num_planes++;
     }
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef add_plane
+#undef projector_record
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define to_lobj_space cpp_to_lobj_space
+#define projector_record projector_record_se_cpp
+#endif
 // 0x4c0740  Confidence: likely (the plane temporaries: the binary builds the local plane in one temporary,
 // copies its normal once more through the vector3 copy constructor (operator='s returned copy) and moves it
 // through a second temporary with the out-of-line plane::operator= 0x4c0a20). The position goes into the
@@ -195,7 +232,15 @@ void projector_record::to_lobj_space(lobj *lo)
         local_planes[i] = tmp;
     }
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef to_lobj_space
+#undef projector_record
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define test_bounds cpp_test_bounds
+#define projector_record projector_record_se_cpp
+#endif
 // 0x4c0870  Confidence: exact (one exit per outcome in the binary). Flag 0x10 stays set unless the level
 // object's bounding sphere (centre +0x44, the geometry's radius +0x30) lies wholly in front of a plane.
 void projector_record::test_bounds(lobj *lo)
@@ -210,7 +255,14 @@ void projector_record::test_bounds(lobj *lo)
     }
     inside = 1;
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef test_bounds
+#undef projector_record
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define lobj_project_records cpp_lobj_project_records
+#endif
 // 0x4c08d0  Confidence: exact. The exception frame (trylevel 0 for the whole body) is a profile_label scope
 // (D6102, D7304; its text is ours); the loop counters are unsigned (jbe). Called per level object with the
 // shadow and decal records that may touch it (levelrender_lobj_collect_projections).
@@ -236,7 +288,13 @@ void lobj_project_records(int lobj_index, projector_record **recs, unsigned int 
             recs[i]->inside = 0;
     }
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef lobj_project_records
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define lobj_face_marks_init cpp_lobj_face_marks_init
+#endif
 // 0x4c09a0  Confidence: exact. Objects flagged 0x440 get (faces + 7) / 8 bytes each; the others -1. No
 // bound check against the 0x2000-byte bitmap or the 8000 slots (levels stay well below).
 void lobj_face_marks_init()
@@ -254,12 +312,21 @@ void lobj_face_marks_init()
         }
     }
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef lobj_face_marks_init
+#endif
 
+#ifdef RUST_SCENE_EFFECTS
+#define lobj_face_marks_clear cpp_lobj_face_marks_clear
+#endif
 // 0x4c0a00  Confidence: exact (rep stosd of 0x800 dwords).
 void lobj_face_marks_clear()
 {
     memset(lobj_face_marks, 0, sizeof(lobj_face_marks));
 }
+#ifdef RUST_SCENE_EFFECTS
+#undef lobj_face_marks_clear
+#endif
 
 // 0x4c0a20  Confidence: exact. plane::operator=, compiler generated (the implicit copy assignment, emitted
 // out of line here for to_lobj_space; it returns this). No source text.
