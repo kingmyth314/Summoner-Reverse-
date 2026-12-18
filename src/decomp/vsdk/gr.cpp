@@ -41,6 +41,10 @@
 #define GL_MIN_NO_DLLIMPORT                           // glFinish through the linker thunk (D2004)
 #include "vsdk/gr/opengl/gr_opengl.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (widescreen)
+#ifdef RUST_GR2D
+#define GR2D_UNIT                        // the Rust port: the check build records this unit's back-end calls
+#include "engine/rust/gr2d_rust.h"
+#endif
 
 // Original __FILE__ of this unit (0x5a62d8 and 0x5a6364; string pooling is off).
 #define GR_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\gr\\gr.cpp"
@@ -165,6 +169,9 @@ void cmd_antialiasing();
 // 0x505b20 init_ccmd_level_fog  Confidence: exact.
 console_command ccmd_level_fog("level_fog", "Sets Gr_level_fog_multiplier", cmd_level_fog);   // 0x25d8cf0
 
+#ifdef RUST_GR2D
+#define cmd_level_fog cpp_cmd_level_fog
+#endif
 // 0x505b40  Confidence: exact. The console's float command macro.
 void cmd_level_fog()
 {
@@ -182,11 +189,17 @@ void cmd_level_fog()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_GR2D
+#undef cmd_level_fog
+#endif
 
 // 0x505bd0 init_ccmd_alpha_fog_thunk  Confidence: exact. Generated: the initialiser table entry, jmp to the next.
 // 0x505be0 init_ccmd_alpha_fog  Confidence: exact.
 console_command ccmd_alpha_fog("alpha_fog", "Sets Gr_alpha_fog_ratio", cmd_alpha_fog);   // 0x25d9210
 
+#ifdef RUST_GR2D
+#define cmd_alpha_fog cpp_cmd_alpha_fog
+#endif
 // 0x505c00  Confidence: exact.
 void cmd_alpha_fog()
 {
@@ -204,11 +217,17 @@ void cmd_alpha_fog()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_GR2D
+#undef cmd_alpha_fog
+#endif
 
 // 0x505c90 init_ccmd_gr_show_stats_thunk  Confidence: exact. Generated: the initialiser table entry, jmp to the next.
 // 0x505ca0 init_ccmd_gr_show_stats  Confidence: exact.
 console_command ccmd_gr_show_stats("gr_show_stats", "Toggles Gr_show_stats", cmd_gr_show_stats);   // 0x25d8de0
 
+#ifdef RUST_GR2D
+#define cmd_gr_show_stats cpp_cmd_gr_show_stats
+#endif
 // 0x505cc0  Confidence: exact. The console's bool command macro on a dword.
 void cmd_gr_show_stats()
 {
@@ -231,12 +250,18 @@ void cmd_gr_show_stats()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_GR2D
+#undef cmd_gr_show_stats
+#endif
 
 // 0x505d80 init_ccmd_antialiasing_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x505d90 init_ccmd_antialiasing  Confidence: likely (the help object). Name of the object ours
 // (0x25d8e00 has no sum.symbols name).
 console_command ccmd_antialiasing("antialiasing", ccmd_antialiasing_help, cmd_antialiasing);   // 0x25d8e00
 
+#ifdef RUST_GR2D
+#define cmd_antialiasing cpp_cmd_antialiasing
+#endif
 // 0x505db0  Confidence: exact. Hand-written: no help or status branch.
 void cmd_antialiasing()
 {
@@ -248,9 +273,15 @@ void cmd_antialiasing()
         print_to_console("antialiasing not supported on this card.", 0);
     }
 }
+#ifdef RUST_GR2D
+#undef cmd_antialiasing
+#endif
 
 // ---- init ------------------------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define gr_init cpp_gr_init
+#endif
 // 0x505e00  Confidence: likely (store order of the gr_screen fields, the work-area arithmetic).
 // D23503 (closer, 102 -> 54): case 201's exstyle as one SetWindowLongA call per branch (8966 cross-jumps them
 // to the binary's `push 0x20` / `push ebx`) and its aspect through two float locals (fild / fild / fdivp).
@@ -371,7 +402,13 @@ int gr_init(int w, int h, int mode, int window_mode, HWND hwnd, float far_z, boo
         gr_flip();
     return 0;
 }
+#ifdef RUST_GR2D
+#undef gr_init
+#endif
 
+#ifdef RUST_GR2D
+#define gr_check_dual_monitors cpp_gr_check_dual_monitors
+#endif
 // 0x506110  Confidence: exact (the store after the call). Fullscreen only: the 3dfx SST_DUALHEAD
 // variable (a number other than 0) turns on the dual-monitor handling of the Glide back end.
 void gr_check_dual_monitors()
@@ -384,31 +421,58 @@ void gr_check_dual_monitors()
             gr_screen.dual_monitors = true;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_check_dual_monitors
+#endif
 
+#ifdef RUST_GR2D
+#define gr_set_vsync cpp_gr_set_vsync
+#endif
 // 0x506160  Confidence: exact.
 void gr_set_vsync(bool on)
 {
     gr_screen.vsync = on;
 }
+#ifdef RUST_GR2D
+#undef gr_set_vsync
+#endif
 
+#ifdef RUST_GR2D
+#define gr_screen_width cpp_gr_screen_width
+#endif
 // 0x506170  Confidence: exact.
 int gr_screen_width()
 {
     return gr_screen.max_w;
 }
+#ifdef RUST_GR2D
+#undef gr_screen_width
+#endif
 
+#ifdef RUST_GR2D
+#define gr_screen_height cpp_gr_screen_height
+#endif
 // 0x506180  Confidence: exact.
 int gr_screen_height()
 {
     return gr_screen.max_h;
 }
+#ifdef RUST_GR2D
+#undef gr_screen_height
+#endif
 
+#ifdef RUST_GR2D
+#define gr_deactivate cpp_gr_deactivate
+#endif
 // 0x506190  Confidence: exact. Reached from DebugError (through 0x531ca0).
 void gr_deactivate()
 {
     if (gr_initialized && gr_screen.mode == GR_GLIDE)
         gr_glide_deactivate();
 }
+#ifdef RUST_GR2D
+#undef gr_deactivate
+#endif
 
 // 0x5061b0  Confidence: exact. Glide has nothing to do.
 void gr_init_context(HWND hwnd)
@@ -539,6 +603,9 @@ void gr_screenshot(const char *name, int format, int path_id)
 
 // ---- fades -------------------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define gr_fade_out cpp_gr_fade_out
+#endif
 // 0x5065e0  Confidence: exact (`ms <= 0`: test / jg, D6800). Black overlay 0 -> 1 over ms milliseconds;
 // ms < 1: black at once.
 void gr_fade_out(int ms)
@@ -552,7 +619,13 @@ void gr_fade_out(int ms)
     gr_fade_time = 0.0f;
     gr_fade_duration = ms * 0.001f;
 }
+#ifdef RUST_GR2D
+#undef gr_fade_out
+#endif
 
+#ifdef RUST_GR2D
+#define gr_fade_in cpp_gr_fade_in
+#endif
 // 0x506630  Confidence: exact (`ms <= 0`, D6800). Overlay 1 -> 0, then off (-1); ms < 1: off at once.
 void gr_fade_in(int ms)
 {
@@ -565,7 +638,13 @@ void gr_fade_in(int ms)
     gr_fade_time = 0.0f;
     gr_fade_duration = ms * 0.001f;
 }
+#ifdef RUST_GR2D
+#undef gr_fade_in
+#endif
 
+#ifdef RUST_GR2D
+#define gr_get_fade_level cpp_gr_get_fade_level
+#endif
 // 0x506680  Confidence: exact.
 float gr_get_fade_level()
 {
@@ -573,7 +652,13 @@ float gr_get_fade_level()
         return 0.0f;
     return gr_fade_level;
 }
+#ifdef RUST_GR2D
+#undef gr_get_fade_level
+#endif
 
+#ifdef RUST_GR2D
+#define gr_draw_fade cpp_gr_draw_fade
+#endif
 // 0x5066b0  Confidence: exact. From gr_flip: advances the fade by reported_frametime and draws the black
 // rectangle over the whole screen (it sets the colour twice).
 void gr_draw_fade()
@@ -599,7 +684,13 @@ void gr_draw_fade()
         gr_rect(0, 0, gr_screen_width(), gr_screen_height(), gr_rect_mode, 1.0f);
     }
 }
+#ifdef RUST_GR2D
+#undef gr_draw_fade
+#endif
 
+#ifdef RUST_GR2D
+#define gr_close cpp_gr_close
+#endif
 // 0x5067c0  Confidence: exact.
 void gr_close()
 {
@@ -616,6 +707,9 @@ void gr_close()
     }
     gr_close_fonts();
 }
+#ifdef RUST_GR2D
+#undef gr_close
+#endif
 
 // ---- Color and gr::Mode members (out of line in this unit) -----------------------------------------
 
@@ -635,7 +729,11 @@ gr::Mode::Mode(gr_mode v)
 }
 
 // 0x506820  Confidence: exact.
+#ifdef RUST_GR2D
+void Color_gr2d_cpp::cpp_set(int r, int g, int b, int a)
+#else
 void Color::set(int r, int g, int b, int a)
+#endif
 {
     this->r = (ubyte)r;
     this->g = (ubyte)g;
@@ -645,6 +743,9 @@ void Color::set(int r, int g, int b, int a)
 
 // ---- clipping --------------------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define set_clip cpp_set_clip
+#endif
 // 0x506840  Confidence: exact. The clip rectangle is (x, y, w, h) on the screen; offset_x / offset_y
 // are its origin and clip_left .. clip_bottom the part on the screen, relative to that origin. The right
 // edge is tested with >= and the bottom edge with >, as the binary does.
@@ -693,12 +794,21 @@ void gr::set_clip(int x, int y, int w, int h)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef set_clip
+#endif
 
+#ifdef RUST_GR2D
+#define gr_get_aspect cpp_gr_get_aspect
+#endif
 // 0x506950  Confidence: exact.
 float gr_get_aspect()
 {
     return gr_screen.aspect;
 }
+#ifdef RUST_GR2D
+#undef gr_get_aspect
+#endif
 
 // 0x506960  Confidence: exact. No caller.
 void gr_set_aspect(float aspect)
@@ -706,6 +816,9 @@ void gr_set_aspect(float aspect)
     gr_screen.aspect = aspect;
 }
 
+#ifdef RUST_GR2D
+#define gr_get_clip cpp_gr_get_clip
+#endif
 // 0x506970  Confidence: exact.
 void gr_get_clip(int *x, int *y, int *w, int *h)
 {
@@ -714,15 +827,27 @@ void gr_get_clip(int *x, int *y, int *w, int *h)
     *w = gr_screen.clip_width;
     *h = gr_screen.clip_height;
 }
+#ifdef RUST_GR2D
+#undef gr_get_clip
+#endif
 
+#ifdef RUST_GR2D
+#define reset_clip cpp_reset_clip
+#endif
 // 0x5069a0  Confidence: exact.
 void gr::reset_clip()
 {
     gr::set_clip(0, 0, gr_screen.max_w, gr_screen.max_h);
 }
+#ifdef RUST_GR2D
+#undef reset_clip
+#endif
 
 // ---- frame -------------------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define gr_clear cpp_gr_clear
+#endif
 // 0x5069c0  Confidence: exact.
 void gr_clear()
 {
@@ -738,7 +863,13 @@ void gr_clear()
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_clear
+#endif
 
+#ifdef RUST_GR2D
+#define gr_page_in cpp_gr_page_in
+#endif
 // 0x5069e0  Confidence: exact. Only Glide gets the second argument.
 void gr_page_in(int bm, int flags)
 {
@@ -754,7 +885,13 @@ void gr_page_in(int bm, int flags)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_page_in
+#endif
 
+#ifdef RUST_GR2D
+#define gr_flip cpp_gr_flip
+#endif
 // 0x506a20  Confidence: exact.
 void gr_flip()
 {
@@ -773,7 +910,13 @@ void gr_flip()
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_flip
+#endif
 
+#ifdef RUST_GR2D
+#define gr_zbuffer_clear cpp_gr_zbuffer_clear
+#endif
 // 0x506a50  Confidence: exact. Clears the z buffer only when enable is set; the flag is not read.
 void gr_zbuffer_clear(bool enable)
 {
@@ -794,7 +937,13 @@ void gr_zbuffer_clear(bool enable)
         gr_zbuffer_enabled = false;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_zbuffer_clear
+#endif
 
+#ifdef RUST_GR2D
+#define gr_set_gamma cpp_gr_set_gamma
+#endif
 // 0x506a90  Confidence: exact (the exponent overwrites gamma, the binary's argument slot; (float)pow, the inline
 // powf written out because the unit is /Ob0 (D12103); for the
 // float 255 multiplier, D6800). The reciprocal constants are written as multiplications (see NOTES).
@@ -831,9 +980,15 @@ void gr_set_gamma(float gamma)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_set_gamma
+#endif
 
 // ---- state -------------------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define gr_set_color cpp_gr_set_color
+#endif
 // 0x506b90  Confidence: exact. The back end hears of it only when the colour changes (and Glide never).
 void gr_set_color(int r, int g, int b, int a)
 {
@@ -853,26 +1008,50 @@ void gr_set_color(int r, int g, int b, int a)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_set_color
+#endif
 
+#ifdef RUST_GR2D
+#define gr_set_color_ptr cpp_gr_set_color_ptr
+#endif
 // 0x506c10  Confidence: exact.
 void gr_set_color_ptr(Color *c)
 {
     gr_set_color(c->r, c->g, c->b, c->a);
 }
+#ifdef RUST_GR2D
+#undef gr_set_color_ptr
+#endif
 
+#ifdef RUST_GR2D
+#define gr_set_alpha cpp_gr_set_alpha
+#endif
 // 0x506c40  Confidence: exact. Changes the alpha without telling the back end.
 void gr_set_alpha(int a)
 {
     gr_screen.current_color.a = (ubyte)a;
 }
+#ifdef RUST_GR2D
+#undef gr_set_alpha
+#endif
 
+#ifdef RUST_GR2D
+#define gr_set_texture cpp_gr_set_texture
+#endif
 // 0x506c50  Confidence: exact.
 void gr_set_texture(int bm, int bm2)
 {
     gr_screen.current_bitmap = bm;
     gr_screen.current_bitmap_2 = bm2;
 }
+#ifdef RUST_GR2D
+#undef gr_set_texture
+#endif
 
+#ifdef RUST_GR2D
+#define gr_mark_texture_dirty cpp_gr_mark_texture_dirty
+#endif
 // 0x506c70  Confidence: exact.
 void gr_mark_texture_dirty(int bm)
 {
@@ -888,9 +1067,15 @@ void gr_mark_texture_dirty(int bm)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_mark_texture_dirty
+#endif
 
 // ---- 2D drawing ------------------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define gr_bitmap_ex cpp_gr_bitmap_ex
+#endif
 // 0x506cb0  Confidence: exact (variable homes: bw lives in h's argument slot, dy1 in w's).
 // (bm, x, y, w, h, sx, sy, mode): the w x h part of the bitmap at (sx, sy) drawn at (x, y), clipped;
 // a negative sx / sy moves the destination and clips again.
@@ -958,7 +1143,13 @@ void gr_bitmap_ex(int bm, int x, int y, int w, int h, int sx, int sy, gr::Mode m
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_bitmap_ex
+#endif
 
+#ifdef RUST_GR2D
+#define gr_bitmap_stretched cpp_gr_bitmap_stretched
+#endif
 // 0x506ec0  Confidence: exact. Not clipped.
 void gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, gr::Mode mode)
 {
@@ -974,7 +1165,13 @@ void gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, int
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_bitmap_stretched
+#endif
 
+#ifdef RUST_GR2D
+#define gr_bitmap cpp_gr_bitmap
+#endif
 // 0x506f90  Confidence: exact (the w == 0 test's spelling). The whole bitmap at (x, y), clipped.
 void gr_bitmap(int bm, int x, int y, gr::Mode mode)
 {
@@ -1023,7 +1220,13 @@ void gr_bitmap(int bm, int x, int y, gr::Mode mode)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_bitmap
+#endif
 
+#ifdef RUST_GR2D
+#define gr_bitmap_float cpp_gr_bitmap_float
+#endif
 // 0x507100  Confidence: likely (D16003: the corner sums grouped `(a - b) + x`; the vertex array is built by the vector constructor iterator after
 // gr_set_texture, D12103; only hs / wc are locals, the w * sin / h * cos products written in the sums, which
 // gives the binary's order hs, wc, corner 0's x, then the two products kept on the FPU; corner 2's constants
@@ -1040,8 +1243,8 @@ void gr_bitmap_float(int bm, float x, float y, float scale, float angle, gr::Mod
 
     gr_set_texture(bm, -1);
     gr_vertex verts[4];
-#if defined(RUST_AUTOMAP) || defined(SETTLE_UNINIT)
-    // Never-written read (round 9, 2026-12-18; R9 game agent's GrTrace finding): the original never sets the
+#if defined(RUST_GR2D) || defined(SETTLE_UNINIT)
+    // Never-written read (round 9, 2026-12-18, then under RUST_AUTOMAP; R9 game agent's GrTrace finding): the original never sets the
     // vertices' z, and the back end reads it (gr_vertex_depth = gr_calc_depth(1 / z)). The stale stack values seen
     // were tiny positive floats (6.2e-36, 1.1e-35, 1.6e-42), whose depth clamps to Gr_3d_zmax; 1e-30 gives the same.
     for (int i = 0; i < 4; i++)
@@ -1090,7 +1293,13 @@ void gr_bitmap_float(int bm, float x, float y, float scale, float angle, gr::Mod
 
     gr_tmapper(4, vlist, mode);
 }
+#ifdef RUST_GR2D
+#undef gr_bitmap_float
+#endif
 
+#ifdef RUST_GR2D
+#define gr_line cpp_gr_line
+#endif
 // 0x507310  Confidence: likely (the swap's spelling). (x1, y1, x2, y2, mode): the line clipped to the
 // clip rectangle in floats, sorted top to bottom first; then the back end.
 void gr_line(float x1, float y1, float x2, float y2, gr::Mode mode)
@@ -1177,6 +1386,9 @@ void gr_line(float x1, float y1, float x2, float y2, gr::Mode mode)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_line
+#endif
 
 // 0x507690  Confidence: exact (float conversions inline, as the loop hoists them and the last segment
 // converts again; angle declared first, D6800). No caller. A circle of radius * 3 segments (5..128)
@@ -1198,6 +1410,9 @@ void gr_circle(int x, int y, int radius, gr::Mode mode)
             (float)x + (float)sin(0.0) * (float)radius, (float)y + (float)cos(0.0) * (float)radius, mode);
 }
 
+#ifdef RUST_GR2D
+#define gr_rect cpp_gr_rect
+#endif
 // 0x5077d0  Confidence: exact (D12103: the unit is /Ob0, so the vertex array is built by the vector
 // constructor iterator; the array is declared after the clipping; each corner is vlist, sx, sy, sw, flag). (x, y, w,
 // h, mode, z): a negative w or h extends left / up; clipped to whole pixels, then one quad through
@@ -1264,9 +1479,15 @@ void gr_rect(int x, int y, int w, int h, gr::Mode mode, float z)
 
     gr_tmapper(4, vlist, mode);
 }
+#ifdef RUST_GR2D
+#undef gr_rect
+#endif
 
 // ---- capabilities ----------------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define gr_is_mode_supported cpp_gr_is_mode_supported
+#endif
 // 0x5079b0  Confidence: exact. OpenGL claims every mode; an unknown renderer none.
 bool gr_is_mode_supported(gr::Mode *mode)
 {
@@ -1280,7 +1501,13 @@ bool gr_is_mode_supported(gr::Mode *mode)
     }
     return false;
 }
+#ifdef RUST_GR2D
+#undef gr_is_mode_supported
+#endif
 
+#ifdef RUST_GR2D
+#define gr_get_video_memory_mb cpp_gr_get_video_memory_mb
+#endif
 // 0x5079f0  Confidence: exact. OpenGL reports a constant 8 (GameInit picks the reduced textures at
 // <= 8; the SummonerFix bug fix patches this constant to 64).
 int gr_get_video_memory_mb()
@@ -1301,9 +1528,15 @@ int gr_get_video_memory_mb()
     }
     return 0;
 }
+#ifdef RUST_GR2D
+#undef gr_get_video_memory_mb
+#endif
 
 // ---- polygons --------------------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define gr_tmapper cpp_gr_tmapper
+#endif
 // 0x507a20  Confidence: exact.
 void gr_tmapper(int nv, gr_vertex **verts, gr::Mode mode)
 {
@@ -1319,7 +1552,13 @@ void gr_tmapper(int nv, gr_vertex **verts, gr::Mode mode)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_tmapper
+#endif
 
+#ifdef RUST_GR2D
+#define gr_tmapper_multipass cpp_gr_tmapper_multipass
+#endif
 // 0x507a80  Confidence: exact (VC6 byte match; D20302: each per-vertex loop reads through a
 // `gr_multipass_vertex *mv = verts[i]` local, which gives the binary's +8-biased pass offset). Direct3D and Glide draw all passes themselves; otherwise
 // (OpenGL) each pass is one gr_tmapper call: the pass's uv / colour / alpha are copied into the vertices
@@ -1391,12 +1630,24 @@ void gr_tmapper_multipass(int nv, gr_multipass_vertex **verts, int npasses, gr_t
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_tmapper_multipass
+#endif
 
+#ifdef RUST_GR2D
+#define gr_noop_507d20 cpp_gr_noop_507d20
+#endif
 // 0x507d20  Confidence: exact. Empty; gr_bitmap_3d_projected calls it with 0x10.
 void gr_noop_507d20(int flags)
 {
 }
+#ifdef RUST_GR2D
+#undef gr_noop_507d20
+#endif
 
+#ifdef RUST_GR2D
+#define gr_read_backbuffer cpp_gr_read_backbuffer
+#endif
 // 0x507d30  Confidence: exact. Returns the BM_FORMAT_* of the pixels (0 = renderer unknown).
 int gr_read_backbuffer(int x, int y, int w, int h, void *buf)
 {
@@ -1410,9 +1661,15 @@ int gr_read_backbuffer(int x, int y, int w, int h, void *buf)
     }
     return 0;
 }
+#ifdef RUST_GR2D
+#undef gr_read_backbuffer
+#endif
 
 // ---- fog and tint ------------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define gr_set_fog cpp_gr_set_fog
+#endif
 // 0x507db0  Confidence: exact. (enable, r, g, b, near, far): the near distance is limited to half the
 // far one (a quarter on Glide); with a negative near or far < near only the colour and the flag change.
 // The far distance is scaled by Gr_level_fog_multiplier; the alpha (vertex) fog starts at
@@ -1459,7 +1716,13 @@ void gr_set_fog(bool enable, int r, int g, int b, float near_dist, float far_dis
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_set_fog
+#endif
 
+#ifdef RUST_GR2D
+#define gr_set_tint cpp_gr_set_tint
+#endif
 // 0x507f70  Confidence: exact.
 void gr_set_tint(bool enable, float r, float g, float b)
 {
@@ -1470,6 +1733,9 @@ void gr_set_tint(bool enable, float r, float g, float b)
         gr_screen.tint_b = b;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_set_tint
+#endif
 
 // 0x507fa0  Confidence: exact. Empty, no reference.
 void gr_stub_ret_507fa0()
@@ -1491,6 +1757,9 @@ void gr_finish()
 
 // ---- texture cache -----------------------------------------------------------------------------------
 
+#ifdef RUST_GR2D
+#define gr_tcache_flush cpp_gr_tcache_flush
+#endif
 // 0x507fd0  Confidence: exact.
 void gr_tcache_flush()
 {
@@ -1508,7 +1777,13 @@ void gr_tcache_flush()
     gr_screen.current_bitmap = -1;
     gr_screen.current_bitmap_2 = -1;
 }
+#ifdef RUST_GR2D
+#undef gr_tcache_flush
+#endif
 
+#ifdef RUST_GR2D
+#define gr_tcache_free cpp_gr_tcache_free
+#endif
 // 0x508020  Confidence: exact.
 void gr_tcache_free(int bm)
 {
@@ -1524,6 +1799,9 @@ void gr_tcache_free(int bm)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_tcache_free
+#endif
 
 // 0x508060  Confidence: exact. No reference.
 bool gr_stub_ret_false_508060()
@@ -1542,13 +1820,22 @@ void gr_stub_ret_508080()
 {
 }
 
+#ifdef RUST_GR2D
+#define rgb_to_lightened_grey cpp_rgb_to_lightened_grey
+#endif
 // 0x508090  Confidence: exact (the reciprocal constants). Only caller combat_spawn_blood.
 float rgb_to_lightened_grey(float r, float g, float b)
 {
     gr_x87_t avg = (r + g + b) * GR_INV_3;
     return (avg + (255.0f - avg) * 0.6f) * GR_INV_255;
 }
+#ifdef RUST_GR2D
+#undef rgb_to_lightened_grey
+#endif
 
+#ifdef RUST_GR2D
+#define gr_set_antialias cpp_gr_set_antialias
+#endif
 // 0x5080c0  Confidence: exact. Does nothing unless the card can (gr_antialias_enabled, set by the
 // Direct3D back end); the Glide and OpenGL versions are empty. All three take the bool (the OpenGL call
 // pushes the dword unmasked; gr_opengl.h said int, D6801).
@@ -1568,7 +1855,13 @@ void gr_set_antialias(bool on)
         }
     }
 }
+#ifdef RUST_GR2D
+#undef gr_set_antialias
+#endif
 
+#ifdef RUST_GR2D
+#define gr_set_alpha_test cpp_gr_set_alpha_test
+#endif
 // 0x508110  Confidence: exact.
 void gr_set_alpha_test(bool enable)
 {
@@ -1581,6 +1874,9 @@ void gr_set_alpha_test(bool enable)
         break;
     }
 }
+#ifdef RUST_GR2D
+#undef gr_set_alpha_test
+#endif
 
 // 0x508140  Confidence: exact.
 void gr_flush_pipeline()
