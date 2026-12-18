@@ -346,6 +346,20 @@ static void fill_buffer()
         gr_poly_end();
     }
 }
+// Before and after one side: the polygon buffer cleared (its padding is never written) and filled on demand; then what
+// the call recorded goes to the log as bytes (the sort key is in no back-end call), and the flush draws it.
+static void side_begin()
+{
+    memset(gr_poly_buffer, 0, full_buffer ? sizeof gr_poly_buffer : 4096);
+    if (full_buffer)
+        fill_buffer();
+}
+static void side_end()
+{
+    if (gr_poly_buffer_ptr - gr_poly_buffer <= 4096)
+        L(50, gr_poly_buffer, gr_poly_buffer_ptr - gr_poly_buffer);
+    gr_poly_buffer_flush();
+}
 template <class Rs, class Cpp> static void direct(int f, Rs rs, Cpp cpp)
 {
     static int shown;
@@ -353,16 +367,14 @@ template <class Rs, class Cpp> static void direct(int f, Rs rs, Cpp cpp)
     dlog_n = 0;
     backend_calls = 0;
     world_save(&w0);
-    if (full_buffer)
-        fill_buffer();
+    side_begin();
     int r = rs();
-    gr_poly_buffer_flush();
+    side_end();
     world_save(&w1);
     world_restore(&w0);
-    if (full_buffer)
-        fill_buffer();
+    side_begin();
     int v = cpp();
-    gr_poly_buffer_flush();
+    side_end();
     world_save(&w2);
     const char *d = world_diff(why, sizeof why);
     if (!d && r != v) {
@@ -591,6 +603,20 @@ static void rvertex(gr_vertex *v, float spread)
     if (rb(20))
         gr_project_vertex(v);
 }
+// Vertices outside one side plane or its neighbour, not both: after the clip against the first, what is left can lie
+// wholly outside the second.
+static void rcorner(gr_vertex *v, int n)
+{
+    float sx = rb() ? 1.0f : -1.0f, sy = rb() ? 1.0f : -1.0f;
+    for (int i = 0; i < n; i++) {
+        bool x_out = rb();
+        v[i].z = rf(1, 50);
+        v[i].x = sx * v[i].z * (x_out ? rf(1.05f, 3) : rf(0.5f, 0.95f));
+        v[i].y = sy * v[i].z * (x_out ? rf(0.5f, 0.95f) : rf(1.05f, 3));
+        v[i].flags = 0;
+        gr_code_vertex(&v[i]);
+    }
+}
 static void test_draw()
 {
     static const int modes[3] = { GR_DIRECT3D, GR_GLIDE, GR_OPENGL };
@@ -610,6 +636,8 @@ static void test_draw()
     Use_buffered_alpha_polys = rb(70);
     for (gr_vertex &v : V)
         rvertex(&v, rb() ? 0.9f : 2.0f);
+    if (rb(30))
+        rcorner(V, 2);
 #define DRAW(F, RS, CPP) do { full_buffer = rb(10); direct(F, [&] { return (int)(RS); }, [&] { return (int)(CPP); }); } while (0)
     gr::Mode m = rmode();
     float ang = rb(20) ? 0.0f : rf(-7, 7), sz = rf(0, 4), wd = rf(0, 4), ht = rf(0, 4);
@@ -630,6 +658,8 @@ static void test_draw()
     DRAW(F_LINE_QUAD_3D, rs_vfx_lines_line_quad_3d(&a, &b, wd, m.value), cpp_gr_line_quad_3d(&a, &b, wd, m));
     for (gr_vertex &v : V)
         rvertex(&v, rb() ? 0.9f : 1.6f);
+    if (rb(40))
+        rcorner(V, n);
     for (int i = 0; i < n; i++)
         list[i] = &V[i];
     gr_clip_and_project_poly(n, list);   // through the check-mode glue
