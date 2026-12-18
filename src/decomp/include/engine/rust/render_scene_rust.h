@@ -208,6 +208,10 @@ static_assert(sizeof(Summoner_options) >= 0x35 && offsetof(__typeof__(Summoner_o
 static_assert(offsetof(gr__Screen, max_w) == 0x4 && offsetof(gr__Screen, max_h) == 0x8 && offsetof(gr__Screen, mode) == 0xc
               && offsetof(gr__Screen, offset_y) == 0x30 && offsetof(gr__Screen, clip_height) == 0x38
               && offsetof(gr__Screen, fog_far) == 0x6c, "render_scene_rust: gr_screen (the rest: the glue)");
+static_assert(LEVELRENDER_POOL_SIZE == 2 * 0xc800 && LEVELRENDER_POOL_SIZE / sizeof(levelrender_entry) >= 0xc800 / 0x10
+              && LEVELRENDER_POOL_SIZE / sizeof(levelrender_attach_entry) >= 0xc800 / 0x4c
+              && LEVELRENDER_POOL_SIZE / sizeof(levelrender_effect_entry) >= 0xc800 / 0x1c,
+              "render_scene_rust: the entry pool holds at least as many entries of each kind as Sum.exe's");
 #pragma clang diagnostic pop
 #endif
 

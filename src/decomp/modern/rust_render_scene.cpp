@@ -57,7 +57,7 @@
 #include "summoner/multi/multi.h"
 #include "engine/rust/render_scene_rust.h"
 #define RG_SNAP_RANGES 2048
-#define RG_SNAP_BYTES (1 << 18)
+#define RG_SNAP_BYTES (1 << 19)
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
 
@@ -122,7 +122,21 @@ static const bool check = true;
 static const bool check = false;
 #endif
 
-static void report_at_exit() { rg_report(&M, &fmt, check, "at exit", NULL); }
+// The check build's high-water mark of the entry pool over all frames (D27750): the most bytes asked for in this build's
+// entry sizes, and the same frame's entries in Sum.exe's sizes (16 / 76 / 28), against Sum.exe's pool of 0xc800 bytes.
+static long long pool_high, pool_high_orig;
+static int pool_high_entries, pool_frames_over_old, pool_frames_over_orig;
+static const char *pool_extra()
+{
+    static char s[256];
+    if (!check)
+        return NULL;
+    snprintf(s, sizeof s, "; entry pool high water %lld bytes, %d entries, %lld bytes in Sum.exe's sizes (its pool 51200); frames over "
+             "51200: %d, over Sum.exe's limit: %d", pool_high, pool_high_entries, pool_high_orig, pool_frames_over_old,
+             pool_frames_over_orig);
+    return s;
+}
+static void report_at_exit() { rg_report(&M, &fmt, check, "at exit", pool_extra()); }
 
 void rust_render_scene_frame()
 {
@@ -131,7 +145,7 @@ void rust_render_scene_frame()
     if (r == 1)
         exp_log("rust render_scene: %s", check ? "check mode (--rust-check)" : "--rust");
     if (r == 2)
-        rg_report(&M, &fmt, check, "5 s", NULL);
+        rg_report(&M, &fmt, check, "5 s", pool_extra());
 }
 void rust_render_scene_level_loaded() {}
 
@@ -387,7 +401,6 @@ void cmd_set_fog() { RG_TRACE_ONLY(&M, F_cmd_set_fog, cpp_cmd_set_fog()); }
 void character_draw_overhead_bitmap(Character *c, int bm) { RG_TRACE_ONLY(&M, F_character_draw_overhead_bitmap, cpp_character_draw_overhead_bitmap(c, bm)); }
 void cmd_Cull_ground() { RG_TRACE_ONLY(&M, F_cmd_Cull_ground, cpp_cmd_Cull_ground()); }
 void cmd_Cull_ground_too() { RG_TRACE_ONLY(&M, F_cmd_Cull_ground_too, cpp_cmd_Cull_ground_too()); }
-void levelrender_render_scene() { RG_TRACE_ONLY(&M, F_levelrender_render_scene, cpp_levelrender_render_scene()); }
 void levelrender_fog_enable() { RG_TRACE_ONLY(&M, F_levelrender_fog_enable, cpp_levelrender_fog_enable()); }
 void levelrender_fog_disable() { RG_TRACE_ONLY(&M, F_levelrender_fog_disable, cpp_levelrender_fog_disable()); }
 void levelrender_setup_level_lights() { RG_TRACE_ONLY(&M, F_levelrender_setup_level_lights, cpp_levelrender_setup_level_lights()); }
@@ -408,6 +421,29 @@ int level_vis_load(const char *level_name) { RG_TRACE_ONLY(&M, F_level_vis_load,
 void level_vis_parse(TextFile *tf) { RG_TRACE_ONLY(&M, F_level_vis_parse, cpp_level_vis_parse(tf)); }
 void fx_draw_flagged_particles() { RG_TRACE_ONLY(&M, F_fx_draw_flagged_particles, cpp_fx_draw_flagged_particles()); }
 void options_apply_detail() { RG_TRACE_ONLY(&M, F_options_apply_detail, cpp_options_apply_detail()); }
+static void pool_mark()
+{
+    long long used = levelrender_entry_pool_cursor - levelrender_entry_pool, orig = 0;
+    levelrender_entry **const l[3] = { levelrender_attach_list, levelrender_opaque_list, levelrender_sort_list };
+    const int n[3] = { levelrender_attach_count, levelrender_opaque_count, levelrender_sort_count };
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < n[i]; j++)
+            orig += l[i][j]->type == LRE_ATTACHMENT ? 0x4c : l[i][j]->type == LRE_EFFECT ? 0x1c : 0x10;
+    if (used > pool_high)
+        pool_high = used;
+    if (orig > pool_high_orig)
+        pool_high_orig = orig;
+    if (n[0] + n[1] + n[2] > pool_high_entries)
+        pool_high_entries = n[0] + n[1] + n[2];
+    pool_frames_over_old += used > 0xc800;
+    pool_frames_over_orig += orig > 0xc800;
+}
+void levelrender_render_scene()
+{
+    M.cpp[F_levelrender_render_scene]++;
+    cpp_levelrender_render_scene();
+    pool_mark();
+}
 static rg_snapshot snap;
 
 // One comparison: BEGIN(f), the ranges, RUN(rust, c++), END.

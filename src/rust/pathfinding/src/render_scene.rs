@@ -525,7 +525,7 @@ mod game {
     const LEVEL_NUM_LAYERS: usize = 20;
     const LEVEL_MAX_VIS_SETS: u32 = 0x200;
     const LEVEL_MAX_FORCED_VIS: u32 = 16;
-    const LEVELRENDER_POOL_SIZE: isize = 0xc800;
+    const LEVELRENDER_POOL_SIZE: isize = 2 * 0xc800; // POOL64 (D27750)
     const MAX_FLOAT_TEXTS: i32 = 16;
     const MAX_LEVEL_LIGHTS: i32 = 24;
     const MAX_DETAIL_LEVELS: i32 = 41;
@@ -685,7 +685,7 @@ mod game {
         static mut levelrender_attach_count: i32;
         static mut levelrender_sort_count: i32;
         static mut levelrender_opaque_count: i32;
-        static mut levelrender_entry_pool: [u8; 0xc800];
+        static mut levelrender_entry_pool: [u8; LEVELRENDER_POOL_SIZE as usize];
         static mut levelrender_entry_pool_cursor: P;
         static mut levelrender_num_float_texts: i32;
         static mut levelrender_float_texts: [P; 16];

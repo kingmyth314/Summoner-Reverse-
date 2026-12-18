@@ -1260,6 +1260,63 @@ static const char *const fn_names[RS_RENDER_SCENE_COUNT] = {
     "detail_apply_level_settings",
 };
 
+// The entry pool's limit (D27750): each builder called until the pool is full, on both sides. The entry at Sum.exe's
+// capacity (0xc800 bytes of its 16 / 76 / 28 byte entries) must be kept, and both sides must stop at the same entry with
+// the same pool and lists.
+static int pool_test()
+{
+    static const struct { const char *kind; int original; size_t size; } kinds[3] = {
+        { "plain (level object)", 0xc800 / 0x10, sizeof(levelrender_entry) },
+        { "attachment", 0xc800 / 0x4c, sizeof(levelrender_attach_entry) },
+        { "effect", 0xc800 / 0x1c, sizeof(levelrender_effect_entry) },
+    };
+    static unsigned char pool[2][LEVELRENDER_POOL_SIZE];
+    int bad = 0;
+    for (int kind = 0; kind < 3; kind++) {
+        rng_state = 77;
+        case_seed = 0;
+        random_world();
+        levelrender_no_lighting = false;
+        lobj *l = &lobjs[0];
+        l->flags = 0;
+        levelrender_lobj_states[0].flags = LRS_ALPHA_MASK;
+        effect_object *fx = W.fx[0].get();
+        fx->bits = 0;
+        item_types[0].mesh = (decltype(item_types[0].mesh))W.mesh[0].b;
+        while (gr_cull_sphere(&l->centre, l->mesh->_unk30, 0) || gr_cull_bounding_box(&l->bbox_min, &l->bbox_max))
+            case_seed++;
+        int count[2], kept[2];
+        for (int rust = 0; rust < 2; rust++) {
+            memset(levelrender_entry_pool, 0, LEVELRENDER_POOL_SIZE);
+            levelrender_entry_pool_cursor = levelrender_entry_pool;
+            levelrender_attach_count = levelrender_opaque_count = levelrender_sort_count = 0;
+            for (int i = 0; i < LEVELRENDER_POOL_SIZE / (int)kinds[kind].size + 50; i++) {
+                log_len = 0;
+                if (kind == 0)
+                    SIDE(levelrender_add_lobj, l, 0);
+                else if (kind == 1)
+                    SIDE(levelrender_push_attachment, &item_types[0], W.ch[0].get(), &W.v, &W.m, 0, 0.5f);
+                else if (rust)
+                    RS(levelrender_add_effect_entry)(RS_POS(W.v), 1, 1, fx, 0, 0, NULL, 0);
+                else
+                    cpp_levelrender_add_effect_entry(W.v, 1, 1, fx, 0, 0, NULL, 0);
+            }
+            levelrender_entry **list = kind == 2 ? levelrender_sort_list : levelrender_attach_list;
+            count[rust] = levelrender_attach_count + levelrender_opaque_count + levelrender_sort_count;
+            int n = kinds[kind].original;
+            kept[rust] = count[rust] >= n && (unsigned char *)list[n - 1] == levelrender_entry_pool + (n - 1) * kinds[kind].size
+                         && list[n - 1]->type == (kind == 0 ? LRE_LOBJ : kind == 1 ? LRE_ATTACHMENT : LRE_EFFECT);
+            memcpy(pool[rust], levelrender_entry_pool, LEVELRENDER_POOL_SIZE);
+        }
+        bool ok = kept[0] && kept[1] && count[0] == count[1] && count[0] == LEVELRENDER_POOL_SIZE / (int)kinds[kind].size
+                  && !memcmp(pool[0], pool[1], LEVELRENDER_POOL_SIZE);
+        bad += !ok;
+        printf("entry pool, %s: Sum.exe holds %d; kept cpp %d, rust %d; entry %d %s; %s\n", kinds[kind].kind, kinds[kind].original,
+               count[0], count[1], kinds[kind].original, kept[0] && kept[1] ? "kept" : "LOST", ok ? "ok" : "FAILED");
+    }
+    return bad;
+}
+
 int main(int argc, char **argv)
 {
     long cases = argc > 1 ? atol(argv[1]) : 77000;
@@ -1271,7 +1328,7 @@ int main(int argc, char **argv)
         s->b = (unsigned char *)malloc(image_size);
     static char log_cpp[sizeof call_log];
     static long calls[RS_RENDER_SCENE_COUNT], diffs[RS_RENDER_SCENE_COUNT];
-    long total = 0;
+    long total = pool_test();
     int shown = 0;
     for (long c = 0; c < cases; c++) {
         int f = only >= 0 ? only : (int)(c % RS_RENDER_SCENE_COUNT);

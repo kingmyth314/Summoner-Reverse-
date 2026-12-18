@@ -26,7 +26,7 @@
 // .rdata: this unit's own float constants are 0x581a80-0x581aa8 (2500, -256, 256, 24, 900, 50625, 1600,
 // 5625, 1200, 32, 127); the others are shared (__real@ pooling).
 //
-// The draw lists: every frame levelrender_render_scene resets the 0xc800-byte entry pool and fills three
+// The draw lists: every frame levelrender_render_scene resets the 0xc800-byte entry pool (64-bit: twice that) and fills three
 // lists: attach (attachments, items, containers and level objects without alpha), opaque (living entities
 // with an opaque model, level objects whose faces have alpha (lobj flag 0x10), the nodes of opaque effects) and sort
 // (everything translucent), the last sorted back to front by depth minus radius.
