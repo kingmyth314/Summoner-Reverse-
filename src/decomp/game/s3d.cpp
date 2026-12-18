@@ -1086,6 +1086,21 @@ int s3d_read_door(s3d_level *level, File *f, door_info *door)
     door->_unk5c = 0;
     door->state &= ~0xb;
     s3d_door_clear3(door->_unk48);
+#ifdef _WIN64
+    // D27238 (round 10, level_load, to renumber at merge): with 8-byte pointers a sound_ref is 16 bytes, so the
+    // whole-word names below (the 32-bit offsets) put the -1 of the handles into the names and left the handles as
+    // they were. The same resets, through the sound_refs.
+    door->open_sound.name = NULL;
+    door->open_sound.handle = -1;
+    door->open_sound.params[0] = 0;
+    door->open_sound.params[1] = 0;
+    door->open_sound.params[2] = 0;
+    door->close_sound.name = NULL;
+    door->close_sound.handle = -1;
+    door->close_sound.params[0] = 0;
+    door->close_sound.params[1] = 0;
+    door->close_sound.params[2] = 0;
+#else
     door->_unk60 = 0;
     door->_unk64 = -1;
     door->_unk68[0] = 0;
@@ -1096,6 +1111,7 @@ int s3d_read_door(s3d_level *level, File *f, door_info *door)
     door->_unk74[0] = 0;
     door->_unk74[1] = 0;
     door->_unk74[2] = 0;
+#endif
     return f->error() ? 0 : -1;
 }
 
