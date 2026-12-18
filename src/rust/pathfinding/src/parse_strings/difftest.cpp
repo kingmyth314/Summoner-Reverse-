@@ -110,6 +110,9 @@ void File::write_line(const char *text, int len)
 }
 void Crc32::init() { value = 0; }
 unsigned int Crc32::update(const void *, int) { return value; }
+// parse.cpp's FileTrace hook (round 6, c54f8593): nothing to trace out of the game (added 2026-12-18; the test had not
+// linked since).
+void modern_ft_table_open(const char *, const char *, int) {}
 void *allocate_in_commonblock(int size) { return malloc((size_t)size + 1); }
 void deallocate_from_commonblock(void *p) { logf("[dealloc %p]", p); }
 static int packfile_result;

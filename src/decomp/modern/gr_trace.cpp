@@ -564,7 +564,13 @@ void grt_levelrender_draw_list(lobj *l, int alpha, unsigned int num_lights, atta
         grt_part_end("rgb");
         grt_part_begin();
         if (nf > 0) {
-            grt_call.bulk(l->faces, (size_t)nf * sizeof(lobj_face));
+            // Field by field (round 9, 2026-12-18): the loader never writes lobj_face::_pad2, so its 8 raw bytes
+            // carried stale mempool contents that differed between test folders (R9 game agent's GrTrace finding).
+            for (int f = 0; f < nf; f++) {
+                grt_call.i(l->faces[f].texture);
+                grt_call.i(l->faces[f].lightmap);
+                grt_call.i(l->faces[f]._unk7);
+            }
             grt_call.bulk(m->faces, (size_t)nf * sizeof(s3d_face));
         }
         grt_part_end("faces");

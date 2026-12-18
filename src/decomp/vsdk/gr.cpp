@@ -1025,6 +1025,13 @@ void gr_bitmap_float(int bm, float x, float y, float scale, float angle, gr::Mod
 
     gr_set_texture(bm, -1);
     gr_vertex verts[4];
+#if defined(RUST_AUTOMAP) || defined(SETTLE_UNINIT)
+    // Never-written read (round 9, 2026-12-18; R9 game agent's GrTrace finding): the original never sets the
+    // vertices' z, and the back end reads it (gr_vertex_depth = gr_calc_depth(1 / z)). The stale stack values seen
+    // were tiny positive floats (6.2e-36, 1.1e-35, 1.6e-42), whose depth clamps to Gr_3d_zmax; 1e-30 gives the same.
+    for (int i = 0; i < 4; i++)
+        verts[i].z = 1e-30f;
+#endif
     vlist[0] = &verts[3];
     vlist[1] = &verts[2];
     vlist[2] = &verts[1];
