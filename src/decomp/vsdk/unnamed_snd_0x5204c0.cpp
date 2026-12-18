@@ -23,6 +23,11 @@
 #define SOUND_TRACE_UNIT_SND
 #include "modern/sound_trace.h"     // round 6: the sound call log, [Debug] SoundTrace (modern/sound_trace.cpp)
 #endif
+#ifdef RUST_SOUND_LIB
+#define SOUND_LIB_PART 1
+#include "engine/rust/sound_lib_rust.h"   // round 9: the ported bodies are sound_lib_cpp_<name> (src/rust/notes/sound_lib.md)
+#undef SOUND_LIB_PART
+#endif
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,6 +38,10 @@
 #include "vsdk/vfile/file.h"
 #include "vsdk/parse/parse.h"
 #include "vsdk/math/ix.h"
+#ifdef RUST_SOUND_LIB_CHECK
+#define SOUND_LIB_PART 2
+#include "engine/rust/sound_lib_rust.h"   // round 9: the world calls go through the check's recorder
+#endif
 
 // ---- .bss in initialiser order -----------------------------------------------------------------------
 // The help text of the -nosound parameter is a pointer into this unit's .bss (0x2cbf484, after
@@ -55,7 +64,11 @@ float snd_group_volumes[SND_NUM_GROUPS];          // 0x2cb542c
 snd_sound sounds[SND_MAX_SOUNDS];                 // 0x2cb5458
 int snd_backend;                                  // 0x2cbf47c 1 = DirectSound; every test is a one-case switch (D6003)
 bool snd_disabled;                                // 0x2cbf480
+#ifdef RUST_SOUND_LIB
+bool snd_sounds_initialized;                      // 0x2cbf481: global for the Rust (round 9)
+#else
 static bool snd_sounds_initialized;               // 0x2cbf481 (label ours)
+#endif
 
 // 0x520570  Confidence: exact (cdecl with the record pushed; sum.symbols names it snd_params_equal).
 // Exact compares of the stored parameters.
@@ -842,6 +855,13 @@ int snd_get_sound_info(int handle, snd_sound *out)
     return 0;
 }
 
+#ifdef RUST_SOUND_LIB
+// Left in C++ (the TextFile local): its two calls go to the public names (the Rust, or the check).
+#undef snd_init_sounds
+#undef sounds_parse_entry
+void snd_init_sounds();
+void sounds_parse_entry(TextFile *tf, int index);
+#endif
 // 0x521a60  Confidence: exact (VC6 8966 byte match with the index incremented after the call, m1019) (EH frame for the TextFile).
 void sounds_parse_table()
 {
@@ -858,6 +878,10 @@ void sounds_parse_table()
         tf.Close();
     }
 }
+#ifdef RUST_SOUND_LIB
+#define snd_init_sounds sound_lib_cpp_snd_init_sounds
+#define sounds_parse_entry sound_lib_cpp_sounds_parse_entry
+#endif
 
 // 0x521b10  Confidence: exact. "name" min_range volume rolloff; the group, the min_range clamp and the
 // handle are left alone (snd_init_sounds set the handle).
