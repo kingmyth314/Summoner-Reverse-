@@ -58,7 +58,9 @@ Nothing was proposed for round 11.
   code). `sound_ref_load` loads only a handle below 0, and `sound_play_3d_at` plays only one above 0, so a door whose level
   script gives it sounds was silent in the 64-bit build until some earlier load had left a -1 there; and a door without a
   script entry had a name pointer of garbage, read only if its stale handle was negative (Inferred: the effects; not heard
-  in the game). The shipped code is unchanged. **Plain, settled and `--rust` builds all change together:** sounds at doors can
+  in the game). **Confirmed in the game (Observed, the game agent,
+  2026-12-18, KhosaniLab, `pt-11`, doors 23, 24, 38):** the original holds sound handle 138 for all three; the 64-bit build before the
+  fix plays no `Open_Stone.wav` in 2,400 frames of `writer-doors-console`. The shipped code is unchanged. **Plain, settled and `--rust` builds all change together:** sounds at doors can
   differ from traces made before the merge.
 - **Step 3, the never-written reads:**
   - *Settled (1 site, `RUST_LEVEL_LOAD || SETTLE_UNINIT`):* `s3d_read_door` does `state &= ~0xb` on a word nothing has written:
@@ -156,3 +158,29 @@ and an object whose face references were not all read (stale texture numbers). T
 - `--define LEVEL_LOAD_PLANT_VERTEX_SET`: one byte of each vertex set. Nothing in the source reads the vertex sets, so it is the hardest to
   see: only `--rust-check` can (`level_load_s3d differs`, `vertex_sets[`).
 Both sit in shims that only the Rust calls, so the C++ side stays right.
+
+## Results (Observed, 2026-12-18)
+
+| Check | Result |
+|---|---|
+| `cargo test --release` | 226 passed (5 new) |
+| strict sweep of the three units, with the door fix and the settle site | 64 matched, 0 lost |
+| link builds made here: `--rust-check`, settled, plain x64, `--config fixed` | unresolved 0; multiply defined 0 |
+| link build `--rust` | not made here: by the game agent / the lead (the lead's request, 18:15) |
+| difftest, seeds 1, 2, 3, 3,000 rounds each | 9,000 whole levels, 2,250 live loads, 673,936 compared calls: 0 differences; every function ran in Rust |
+| mutants | 60 of 60 caught, over three runs: 57 in the first; `screenshot_save` after the test was made to number screenshots one after another (a real gap in it); two whose mutated C++ was detected but then crashed were replaced by others and caught |
+| the door fix against the original | confirmed (Pre-port check, above) |
+| acceptance (the game agent, exes of commit e77a043e) | settled against `--rust`: state trace, GrTrace and captures identical in writer-load-hops, level_load-console, walk-masad, writer-help-state, writer-load-wolong2, writer-scene-eleh-lift-fade; SoundTrace of writer-doors-console identical (13,690 calls). `--rust-check`: 0 `differs` (writer-load-hops: 8 whole levels, 25 MB). Both planted faults caught. `levels48` still running |
+| GrTrace of `--rust-check` against settled | differs only in the frames that load a level, in the number of progress bar draws. Inferred: the bar is drawn by the clock, and the check build loads more slowly. Not used for the acceptance |
+
+## Times (from `date`, 2026-12-18)
+
+Start 16:51; pre-port check done and the C++ fix committed about 17:10; first build of the Rust about 17:20; end 18:57. About 70 minutes of it
+were waits for a build slot (Inferred from the lock's log).
+
+## What the lead must run
+
+1. The one open acceptance run, `levels48`: the only one that reads waving objects (`s3d_read_textured_record`).
+2. At the merge: renumber D27238 in `s3d.cpp` and here, and add it to DECISIONS.md; `level_load-console.txt` and the tool to the docs.
+3. Decide whether the two candidates go to `game-bugs.md`: a door's leftover state after a reload, and the second delete of the `$vis_base`
+   list. Neither is confirmed in the game.

@@ -541,7 +541,8 @@ void file_find_files(file_find_list *list, int p, const char *pat, int f, void *
         case 1: strcpy(e->name, "screen"); break;
         case 2: strcpy(e->name, "screen99999999999"); break;
         case 3: strcpy(e->name, "screen12b"); break;
-        default: sprintf(e->name, "screen%03d", wn(1200)); break;
+        // Half of them small, so that one number often follows another.
+        default: sprintf(e->name, "screen%03d", wn(2) ? wn(4) : wn(1200)); break;
         }
         e->prev = list->prev;
         e->next = (file_find_node *)list;
