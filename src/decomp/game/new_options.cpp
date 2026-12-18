@@ -20,7 +20,39 @@
 #include "engine/rendering/levelrender.h"
 #include "summoner/multi/multi.h"
 #include "summoner/interface/new_options.h"
+#ifdef RUST_OPTIONS
+#include "engine/rust/options_rust.h"   // the Rust port, round 9 (src/rust/notes/options.md)
+#endif
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
+
+#ifdef RUST_OPTIONS
+// The Rust port, round 9 (src/rust/notes/options.md): options.rs reads these .rdata tables by name. A const at namespace
+// scope has internal linkage; the extern declarations before the definitions give them external linkage.
+extern const int options_slider_hit_margin[3];
+extern const int options_sfx_slider_pos[3][2];
+extern const int options_sfx_slider_size[3][2];
+extern const int options_music_slider_pos[3][2];
+extern const int options_music_slider_size[3][2];
+extern const int options_camera_slider_pos[3][2];
+extern const int options_camera_slider_size[3][2];
+extern const int options_gamma_slider_pos[3][2];
+extern const int options_gamma_slider_size[3][2];
+#endif
+#ifdef RUST_OPTIONS_CHECK
+// The check build only: the unit's calls that change the world outside it go through the glue's recorders, which log
+// them for the comparison and then make them (the registry module's device, src/rust/notes/registry.md).
+#define snd_set_group_volume options_rec_snd_set_group_volume
+#define music_set_volume options_rec_music_set_volume
+#define eax_restore_reverb options_rec_eax_restore_reverb
+#define eax_mute_reverb options_rec_eax_mute_reverb
+#define gr_set_gamma options_rec_gr_set_gamma
+#define game_pause options_rec_game_pause
+#define game_unpause options_rec_game_unpause
+#define summoner_cfg_save options_rec_summoner_cfg_save
+#define options_apply_detail options_rec_options_apply_detail
+#define game_play_sound options_rec_game_play_sound
+#define interface_set_screen options_rec_interface_set_screen
+#endif
 
 #define OPTIONS_NUM_BUTTONS 75
 
@@ -134,6 +166,9 @@ ui_button_state options_buttons[OPTIONS_NUM_BUTTONS];     // 0x5c3328
 // 0x41ee90 init_options_config_defaults_thunk (jmp, entry 61). Confidence: exact.
 // 0x41eea0 init_options_config_defaults (the inline SummonerOptions constructor on options_edit). Confidence: exact.
 
+#ifdef RUST_OPTIONS
+#define options_load_bitmaps cpp_options_load_bitmaps
+#endif
 // 0x41ef30  Confidence: exact (VC6 byte match, D23602) (byte table 0x41f09c over i 0..70 into the two-entry
 // jump table 0x41f094: the entries that are always drawn are written as a switch inside the load branch).
 void options_load_bitmaps()
@@ -174,7 +209,13 @@ void options_load_bitmaps()
         }
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_load_bitmaps
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_init cpp_options_init
+#endif
 // 0x41f0f0  Confidence: likely (options_mouse_mode is stored next to the rep movsd of the copy).
 // in_game = the previous screen was not the main menu (interface_set_screen passes prev != 14).
 void options_init(bool in_game)
@@ -212,7 +253,13 @@ void options_init(bool in_game)
     options_set_cfg_34(options_edit.cfg_34);
     options_apply_gamma(options_edit.gamma_correction);
 }
+#ifdef RUST_OPTIONS
+#undef options_init
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_sfx_volume cpp_options_set_sfx_volume
+#endif
 // 0x41f250  Confidence: exact. The knob (entry 1) is centred on the slider position of the value.
 void options_set_sfx_volume(float volume)
 {
@@ -222,7 +269,13 @@ void options_set_sfx_volume(float volume)
                          + (int)(options_sfx_slider_size[resolution_index][0] * volume + 0.5f)
                          - options_buttons[1].w / 2;
 }
+#ifdef RUST_OPTIONS
+#undef options_set_sfx_volume
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_music_volume cpp_options_set_music_volume
+#endif
 // 0x41f2b0  Confidence: exact.
 void options_set_music_volume(float volume)
 {
@@ -232,7 +285,13 @@ void options_set_music_volume(float volume)
                          + (int)(options_music_slider_size[resolution_index][0] * volume + 0.5f)
                          - options_buttons[2].w / 2;
 }
+#ifdef RUST_OPTIONS
+#undef options_set_music_volume
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_camera_speed cpp_options_set_camera_speed
+#endif
 // 0x41f300  Confidence: exact (VC6 byte match, match24; was likely) (the clamp tests: fcom + test ah, 0x41 is "<=", test ah, 1 / jne is ">=";
 // the clamped value stays on the FPU stack for the knob). Range 1.0..2.0.
 void options_set_camera_speed(float speed)
@@ -246,7 +305,13 @@ void options_set_camera_speed(float speed)
                           + (int)(options_camera_slider_size[resolution_index][0] * (speed - 1.0f) + 0.5f)
                           - options_buttons[19].w / 2;
 }
+#ifdef RUST_OPTIONS
+#undef options_set_camera_speed
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_apply_gamma cpp_options_apply_gamma
+#endif
 // 0x41f380  Confidence: exact (VC6 byte match, match9; was likely: the binary multiplies by the float 2/3 (0x580204):
 // written as the division
 // by the 1.5 range, which VC6 is assumed to turn into the reciprocal; see NOTES). Range 0.7..2.2.
@@ -263,7 +328,13 @@ void options_apply_gamma(float gamma)
                           + (int)(t * options_gamma_slider_size[resolution_index][0] + 0.5f)
                           - options_buttons[70].w / 2;
 }
+#ifdef RUST_OPTIONS
+#undef options_apply_gamma
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_eax cpp_options_set_eax
+#endif
 // 0x41f410  Confidence: exact (VC6 byte match, match24; was likely) (order of the two buttons in the no-EAX branch). Without EAX both radio
 // buttons are unticked and disabled; nothing here enables them again.
 void options_set_eax(bool on)
@@ -284,7 +355,13 @@ void options_set_eax(bool on)
         options_buttons[3].flags = (options_buttons[3].flags & ~1) | 4;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_eax
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_solo_confirm cpp_options_set_solo_confirm
+#endif
 // 0x41f490  Confidence: exact.
 void options_set_solo_confirm(bool on)
 {
@@ -297,7 +374,13 @@ void options_set_solo_confirm(bool on)
         options_buttons[7].flags &= ~1;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_solo_confirm
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_invert_camera cpp_options_set_invert_camera
+#endif
 // 0x41f4d0  Confidence: exact.
 void options_set_invert_camera(bool on)
 {
@@ -310,7 +393,13 @@ void options_set_invert_camera(bool on)
         options_buttons[15].flags &= ~1;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_invert_camera
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_dialogue_camera cpp_options_set_dialogue_camera
+#endif
 // 0x41f510  Confidence: exact (VC6 byte match, match24; was likely) (statement order inside the cases).
 void options_set_dialogue_camera(int mode)
 {
@@ -333,7 +422,13 @@ void options_set_dialogue_camera(int mode)
         break;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_dialogue_camera
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_cfg_3c cpp_options_set_cfg_3c
+#endif
 // 0x41f5c0  Confidence: exact. "On" is the right-hand box (28).
 void options_set_cfg_3c(bool on)
 {
@@ -346,7 +441,13 @@ void options_set_cfg_3c(bool on)
         options_buttons[28].flags &= ~1;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_cfg_3c
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_combat_flag cpp_options_set_combat_flag
+#endif
 // 0x41f600  Confidence: exact.
 void options_set_combat_flag(bool on)
 {
@@ -359,7 +460,13 @@ void options_set_combat_flag(bool on)
         options_buttons[11].flags &= ~1;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_combat_flag
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_party_model_detail cpp_options_set_party_model_detail
+#endif
 // 0x41f640  Confidence: exact (VC6 byte match, match24; was likely) (as options_set_dialogue_camera).
 void options_set_party_model_detail(int level)
 {
@@ -382,7 +489,13 @@ void options_set_party_model_detail(int level)
         break;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_party_model_detail
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_model_detail cpp_options_set_model_detail
+#endif
 // 0x41f6f0  Confidence: exact (VC6 byte match, match24; was likely) (as options_set_dialogue_camera).
 void options_set_model_detail(int level)
 {
@@ -405,7 +518,13 @@ void options_set_model_detail(int level)
         break;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_model_detail
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_texture_quality cpp_options_set_texture_quality
+#endif
 // 0x41f7a0  Confidence: exact. Only two boxes: 0 and 1 both tick the first one.
 void options_set_texture_quality(int quality)
 {
@@ -425,7 +544,13 @@ void options_set_texture_quality(int quality)
         break;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_texture_quality
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_lightmaps_off cpp_options_set_lightmaps_off
+#endif
 // 0x41f7f0  Confidence: exact. Without lightmap multitexturing the option is forced on.
 void options_set_lightmaps_off(bool off)
 {
@@ -440,7 +565,13 @@ void options_set_lightmaps_off(bool off)
         options_buttons[46].flags |= 1;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_lightmaps_off
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_cfg_21 cpp_options_set_cfg_21
+#endif
 // 0x41f840  Confidence: exact.
 void options_set_cfg_21(bool on)
 {
@@ -450,7 +581,13 @@ void options_set_cfg_21(bool on)
     else
         options_buttons[48].flags &= ~1;
 }
+#ifdef RUST_OPTIONS
+#undef options_set_cfg_21
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_detail_24 cpp_options_set_detail_24
+#endif
 // 0x41f870  Confidence: exact (VC6 byte match, match24; was likely) (as options_set_dialogue_camera).
 void options_set_detail_24(int level)
 {
@@ -473,7 +610,13 @@ void options_set_detail_24(int level)
         break;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_detail_24
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_fog_quality cpp_options_set_fog_quality
+#endif
 // 0x41f920  Confidence: exact (VC6 byte match, match24; was likely) (as options_set_dialogue_camera).
 void options_set_fog_quality(int quality)
 {
@@ -496,7 +639,13 @@ void options_set_fog_quality(int quality)
         break;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_fog_quality
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_antialias cpp_options_set_antialias
+#endif
 // 0x41f9d0  Confidence: exact (VC6 byte match, match24; was likely) (neg / sbb / and is VC6's form of "c ? x : 0").
 void options_set_antialias(bool on)
 {
@@ -509,7 +658,13 @@ void options_set_antialias(bool on)
         options_buttons[62].flags &= ~1;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_antialias
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_set_cfg_34 cpp_options_set_cfg_34
+#endif
 // 0x41fa20  Confidence: exact.
 void options_set_cfg_34(bool on)
 {
@@ -522,7 +677,13 @@ void options_set_cfg_34(bool on)
         options_buttons[66].flags &= ~1;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_set_cfg_34
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_leave cpp_options_leave
+#endif
 // 0x41fa60  Confidence: exact (both calls are tail jumps).
 void options_leave()
 {
@@ -533,7 +694,13 @@ void options_leave()
     else
         options_restore_volumes();
 }
+#ifdef RUST_OPTIONS
+#undef options_leave
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_mouse_in_panel cpp_options_mouse_in_panel
+#endif
 // folded (0x4063a0, ui_return_true): the screen has no panel of its own, so its mouse_in_panel returns true;
 // the linker folded the identical copies into one (identical-code folding). interface_mouse_over_panel
 // calls each by name (D7903); name ours.
@@ -541,7 +708,13 @@ bool options_mouse_in_panel(int x, int y)
 {
     return true;
 }
+#ifdef RUST_OPTIONS
+#undef options_mouse_in_panel
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_apply_and_save cpp_options_apply_and_save
+#endif
 // 0x41fa90  Confidence: exact. Accept: the working copy becomes Summoner_options and summoner.cfg.
 void options_apply_and_save()
 {
@@ -553,14 +726,26 @@ void options_apply_and_save()
     else
         pxo_cfg_flags = (pxo_cfg_flags & ~1) | 2;
 }
+#ifdef RUST_OPTIONS
+#undef options_apply_and_save
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_restore_volumes cpp_options_restore_volumes
+#endif
 // 0x41fae0  Confidence: exact. Cancel: the sliders changed the volumes live, so put them back.
 void options_restore_volumes()
 {
     snd_set_group_volume(0, Summoner_options.sfx_volume);
     music_set_volume(Summoner_options.music_volume);
 }
+#ifdef RUST_OPTIONS
+#undef options_restore_volumes
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_frame cpp_options_frame
+#endif
 // 0x41fb00  Confidence: exact.
 int options_frame(int key)
 {
@@ -582,7 +767,13 @@ int options_frame(int key)
     }
     return key;
 }
+#ifdef RUST_OPTIONS
+#undef options_frame
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_handle_click cpp_options_handle_click
+#endif
 // 0x41fb50  Confidence: exact.
 int options_handle_click(int key)
 {
@@ -625,7 +816,13 @@ int options_handle_click(int key)
     }
     return key;
 }
+#ifdef RUST_OPTIONS
+#undef options_handle_click
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_close cpp_options_close
+#endif
 // 0x41fc50  Confidence: exact. Back to the main menu (14) when opened from there, else to the game (0).
 void options_close()
 {
@@ -634,7 +831,13 @@ void options_close()
     else
         interface_set_screen(0, 0);
 }
+#ifdef RUST_OPTIONS
+#undef options_close
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_update_buttons cpp_options_update_buttons
+#endif
 // 0x41fc80  Confidence: exact. A HiLite entry (flag 1) acts through the Press entry after it.
 // The table flags are read before the range test, as in the binary.
 void options_update_buttons()
@@ -659,7 +862,13 @@ void options_update_buttons()
     }
     options_mouse_mode = 0;
 }
+#ifdef RUST_OPTIONS
+#undef options_update_buttons
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_button_action cpp_options_button_action
+#endif
 // 0x41fd20  Confidence: exact (VC6 byte match, match24; was likely) (byte table 0x41ff9c over button-4, 0..70, into the jump table 0x41ff0c).
 // Every box case has its own sound call; VC6 cross-jumped the identical tails into the last copy (cfg_34
 // off), which also explains why that tail sits before the accept / cancel cases. The case order is the
@@ -810,7 +1019,13 @@ void options_button_action(int button)
         break;
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_button_action
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_drag_sliders cpp_options_drag_sliders
+#endif
 // 0x41fff0  Confidence: exact (VC6 byte match, D23603) (byte table 0x4202cc over pressed-1, 0..69, into
 // 0x4202b8). The slider width is converted to a float local w for the clamp; the division converts the
 // width again (8966 spills that conversion and copies it into w, the "copied once more" of earlier notes);
@@ -879,7 +1094,13 @@ void options_drag_sliders()
     if (!mouse_is_down(0))
         options_mouse_mode = 0;
 }
+#ifdef RUST_OPTIONS
+#undef options_drag_sliders
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_draw cpp_options_draw
+#endif
 // 0x420320  Confidence: exact (VC6 byte match, match9; was likely: order of the two antialias tests: 63 is compared
 // first). Without card
 // support the "antialias on" box (62) and its hot spot (63) are not drawn. Mode 3 is never set in this
@@ -918,7 +1139,13 @@ void options_draw()
         ui_choice_popup_draw();
     options_draw_version();
 }
+#ifdef RUST_OPTIONS
+#undef options_draw
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_draw_sfx_slider cpp_options_draw_sfx_slider
+#endif
 // 0x420430  Confidence: exact (VC6 byte match, match9; was likely: operand order of the fill width). The filled part
 // ends under the knob centre.
 void options_draw_sfx_slider()
@@ -933,7 +1160,13 @@ void options_draw_sfx_slider()
         gr_rect(x, y, w, h, gr_rect_mode, 1.0f);
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_draw_sfx_slider
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_draw_music_slider cpp_options_draw_music_slider
+#endif
 // 0x420490  Confidence: exact (VC6 byte match, match9; was likely: as options_draw_sfx_slider).
 void options_draw_music_slider()
 {
@@ -947,7 +1180,13 @@ void options_draw_music_slider()
         gr_rect(x, y, w, h, gr_rect_mode, 1.0f);
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_draw_music_slider
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_draw_camera_speed_slider cpp_options_draw_camera_speed_slider
+#endif
 // 0x4204f0  Confidence: exact (VC6 byte match, match9; was likely: as options_draw_sfx_slider).
 void options_draw_camera_speed_slider()
 {
@@ -961,7 +1200,13 @@ void options_draw_camera_speed_slider()
         gr_rect(x, y, w, h, gr_rect_mode, 1.0f);
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_draw_camera_speed_slider
+#endif
 
+#ifdef RUST_OPTIONS
+#define options_draw_gamma_slider cpp_options_draw_gamma_slider
+#endif
 // 0x420550  Confidence: exact (VC6 byte match, match9; was likely: as options_draw_sfx_slider).
 void options_draw_gamma_slider()
 {
@@ -975,3 +1220,6 @@ void options_draw_gamma_slider()
         gr_rect(x, y, w, h, gr_rect_mode, 1.0f);
     }
 }
+#ifdef RUST_OPTIONS
+#undef options_draw_gamma_slider
+#endif
