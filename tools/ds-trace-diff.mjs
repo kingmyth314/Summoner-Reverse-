@@ -23,7 +23,10 @@
 //   --skip NAME   drops every call of that name (repeatable);
 //   --all         lists every differing frame of part 1 (at most 50);
 //   --last N      drops the frames after N (each epoch);
-//   --context N   lines of common history before the first difference (default 3).
+//   --context N   lines of common history before the first difference (default 3);
+//   --mmio-blocks also compares the mmio files' data blocks (left out by default: a stream's refill seeks back over
+//                 the source bytes ACM did not convert, so what passes through mmio depends on the refill sizes);
+//   --raw-ids     keeps the logged object ids (by default renumbered per kind by first appearance, game thread first).
 // The first difference of part 1 is classed: "answer" when only the result of a '?' call differs (the device or real
 // time, not the code), "result" when only another result or out value differs, else "call" (the code asked the device
 // for something else). Exit code: 0 identical, 1 differs, 2 usage or a missing file.
@@ -43,19 +46,42 @@ const all = flag("all");
 const skip = new Set(optAll("skip"));
 const context = Number(optAll("context")[0] ?? 3);
 const last = Number(optAll("last")[0] ?? 0);
+const rawIds = flag("raw-ids"), mmioBlocks = flag("mmio-blocks");
+const lifecycle = new Set(["dsb.stop", "release", "add_ref"]);
 const timing = (name) => /^(\?dsb\.get_current_position|dsb\.lock|dsb\.unlock|mmio|acmStream(Size|PrepareHeader|Convert|UnprepareHeader))/.test(name);
 
 function load(file) {
   const main = [], timer = [], blocks = new Map();
   let ep = 0, header = "";
-  readFileSync(file, "latin1").split(/\r?\n/).forEach((line, i) => {
+  // Object and handle ids count from the process start (the menu before the save load creates buffers too):
+  // renumbered per kind by first appearance in the log, unless --raw-ids.
+  const ids = new Map(), perKind = new Map();
+  const renum = (t) => {
+    if (rawIds || !/^[DBPLKmarti]\d+$/.test(t)) return t;
+    if (!ids.has(t)) { const k = t[0], n = (perKind.get(k) ?? 0) + 1; perKind.set(k, n); ids.set(t, k + n); }
+    return ids.get(t);
+  };
+  const text = readFileSync(file, "latin1").split(/\r?\n/);
+  // The game thread's lines number the ids first (in order), then the other threads' and the data lines: where a
+  // timer-thread line falls among the game thread's depends on real time.
+  for (const pass of ["m", "other"])
+    for (const line of text) {
+      const w = line.split(" ");
+      if (w.length < 4 || line.startsWith("#") || line.startsWith("E ") || (w[1] === "m") !== (pass === "m")) continue;
+      w.slice(3).forEach(renum);
+    }
+  text.forEach((line, i) => {
     if (!line) return;
     if (line.startsWith("#")) { header ||= line; return; }
     if (line.startsWith("E ")) { ep = Number(line.slice(2)); return; }
-    const w = line.split(" ");
+    const w = line.split(" ").map((t, k) => (k >= 3 ? renum(t) : t));
     const frame = Number(w[0]), thr = w[1], name = w[2];
+    w.line = w.join(" ");
     if (last > 0 && frame > last) return;
     if (thr === "b") {
+      // mmio blocks only with --mmio-blocks: a stream's refill seeks back over the source bytes ACM did not use, so
+      // what passes through mmio depends on the refill sizes (real time); the game thread's reads are compared in part 1.
+      if (w[3][0] === "m" && !mmioBlocks) return;
       const key = `${ep}:${w[3]}`;
       if (!blocks.has(key)) blocks.set(key, []);
       blocks.get(key).push({ n: Number(w[4]), h: w[5], frame, ep, no: i + 1 });
@@ -63,10 +89,12 @@ function load(file) {
     }
     if (skip.has(name) || skip.has(name.replace(/^\?/, ""))) return;
     if (noQueries && name.startsWith("?")) return;
+    // --no-results: a channel's end (stop, release) follows the device's ?dsb.get_status answers, so it is dropped.
+    if (noResults && lifecycle.has(name)) return;
     const eq = w.indexOf("=", 3);
     const callPart = (eq < 0 ? w.slice(3) : w.slice(3, eq)).join(" ");
     const resPart = eq < 0 ? "" : w.slice(eq + 1).join(" ");
-    const rec = { ep, frame, thr, name, call: callPart, result: noResults ? "" : resPart, line, no: i + 1 };
+    const rec = { ep, frame, thr, name, call: callPart, result: noResults ? "" : resPart, line: w.line, no: i + 1 };
     if (thr === "m") main.push(rec);
     else if (strictTimer || !timing(name)) timer.push(rec);
   });
@@ -148,22 +176,26 @@ const same = (a, b) => a.ep === b.ep && a.frame === b.frame && a.name === b.name
   let total = 0, bad = 0, longer = [];
   for (const key of keys) {
     const a = A.blocks.get(key) ?? [], b = B.blocks.get(key) ?? [];
-    const m = Math.min(a.length, b.length);
-    total += m;
-    for (let j = 0; j < m; j++) {
-      if (a[j].h !== b[j].h) {
+    const bn = new Map(b.map((x) => [x.n, x]));
+    let common = 0;
+    for (const x of a) {
+      const y = bn.get(x.n);
+      if (!y) continue;
+      common++;
+      if (x.h !== y.h) {
         if (bad++ === 0) {
           differs = true;
-          console.log(`data: buffer ${key.split(":")[1]} (epoch ${key.split(":")[0]}) differs at block ${j}`);
-          console.log(`  A      line ${a[j].no}: frame ${a[j].frame} ${a[j].h}`);
-          console.log(`  B      line ${b[j].no}: frame ${b[j].frame} ${b[j].h}`);
+          console.log(`data: ${key.split(":")[1]} (epoch ${key.split(":")[0]}) differs at block ${x.n}`);
+          console.log(`  A      line ${x.no}: frame ${x.frame} ${x.h}`);
+          console.log(`  B      line ${y.no}: frame ${y.frame} ${y.h}`);
         }
         break;
       }
     }
+    total += common;
     if (a.length !== b.length) longer.push(`${key.split(":")[1]} ${a.length}/${b.length}`);
   }
-  if (!bad) console.log(`data: identical, ${total} blocks of 64 KiB in ${keys.length} buffers` +
+  if (!bad) console.log(`data: identical, ${total} blocks of 64 KiB in ${keys.length} handles` +
     (longer.length ? `; written longer in one run (the shorter's blocks equal): ${longer.slice(0, 8).join(", ")}${longer.length > 8 ? " ..." : ""}` : ""));
   else if (bad > 1) console.log(`  ${bad} buffers differ`);
 }

@@ -19,6 +19,13 @@ Files: `src/decomp/modern/ds_shims.cpp`, `src/decomp/include/modern/ds_shims.h` 
 | Shim list agreed in the round folder (`shims.md`; the ds_layer and sndstream porters' requests answered) | 22:24 |
 | Shims, device log, recorder written; experimental x64 built (unresolved 0) | 22:32 |
 | `ds-trace-diff.mjs` written; job 2's design tested out of the game | 22:37 |
+| Job 1 committed (f38f86fe; the game slots were busy until 22:51) | 22:48 |
+| Session 1 (7 runs): walks, settled, `--rust`, the planted fault, the rider | 22:51-22:53 |
+| Follow-up 4cc2fee2 (data blocks, id renumbering); session 2 (titus, pre-shim, paced riders) | 23:08 / 23:11-23:15 |
+| Job 2 committed (761ed702) | 23:17 |
+| Session 3 (titus `--rust-check` showed the os_init difference) | 23:24-23:29 |
+| The claim fix 94a2e722 | 23:32 |
+| Session 5: walks with the ACM block fix, titus `--rust-check` 0 differences | 23:40-23:42 |
 
 ## Job 1: the shims
 
@@ -56,13 +63,18 @@ without `MODERN_BUILD && _WIN64` (strict sweep: below).
   (`ds_init`, the first loads) unless `DsTraceBeforeEpoch=1`.
 - `m` the game thread, `t` another thread (the stream timer's `snd_timer_proc`).
 - Objects by kind and creation order, never a pointer: `D1`, `B12`, `P3`, `L1`, `K1`; handles `m4` (mmio file), `a2`
-  (ACM stream), `r1` (ACM driver), `t1` (timer). Numbers count from the process start, so they are stable when the
-  calls before the epoch are the same (Observed below).
+  (ACM stream), `r1` (ACM driver), `i3` (ACM driver id), `t1` (timer). Numbers count from the process start (the menu
+  before the save load plays sounds too, one buffer per play), so the tool renumbers them per kind by first appearance
+  in the log (`--raw-ids` keeps them), the game thread's lines first.
 - Floats `%.9g`; data as FNV-1a `#hash`: what an Unlock leaves in the locked area, what mmioRead read, what
   acmStreamConvert wrote, a property's data, a wave format. File names without their folder.
 - `?` names: answers of the device that depend on real time (`?dsb.get_status`, `?dsb.get_current_position`,
   `?dsb.get_frequency`).
-- `<frame> b blk <buffer> <n> #hash`: the n-th 64 KiB of everything unlocked into one buffer, in order, on any thread.
+- `<frame> b blk <handle> <n> #hash`: the n-th 64 KiB of the data that came out of an mmio file (mmioRead, mmioAdvance)
+  or an ACM stream (acmStreamConvert's output), counted from the handle's opening, in order, on any thread. First
+  written over the bytes unlocked into a buffer (session 1): wrong, because a stream refill unlocks the whole locked
+  area but ACM fills only `dst_used` of it (`snd_stream_fill_acm`), so what an Unlock covers depends on the play cursor
+  (Observed: block 0 of the music's buffer differed between two plain runs, 2026-12-17).
 - Writing: one lock for the file and the tables (the timer thread writes too); flushed at every frame end
   (`modern_sound_trace_frame`). With the key off a shim tests one flag and one thread-local pointer.
 
@@ -70,13 +82,17 @@ without `MODERN_BUILD && _WIN64` (strict sweep: below).
 1. the game thread's calls, in order, frame by frame. A first difference is classed `answer` (only a `?` result),
    `result` or `call`; for an answer the tool also names the first non-answer difference after it, and for a call an
    earlier answer that differed (the code branched on the device). `--no-results` drops results, out values and the
-   `?` calls (as `sound-trace-diff --no-results`); `--no-queries` the `?` calls only;
+   `?` calls (as `sound-trace-diff --no-results`), and the channel ends `dsb.stop`, `release`, `add_ref` (the ds
+   layer stops and releases a finished channel when `?dsb.get_status` says it no longer plays); `--no-queries` the `?`
+   calls only;
 2. the other threads' calls, in order, **without their frames and without the refill calls** (`?dsb.get_current_position`,
    `dsb.lock`, `dsb.unlock`, `mmio*`, `acmStream*` size / header / convert): the timer refills a stream from where the
    device has played to, so how many of those calls a refill makes, and in which frame, change with real time. What is
    left (stops, plays, volumes, timer kills) must come in the same order. `--strict-timer` compares all of them;
-3. the data: each buffer's `blk` hashes must agree up to the shorter run's count (a stream's bytes are the same and in
-   the same order, only the chunks differ; a run that went on longer in real time wrote more: reported, not counted).
+3. the data: each handle's `blk` hashes must agree block by block (by `n`) where both logs have the block (a stream's
+   bytes are the same and in the same order, only the chunks differ; a run that went on longer in real time decoded
+   more: reported, not counted). The mmio blocks are left out unless `--mmio-blocks`: a refill seeks back over the
+   source bytes ACM did not convert, so what passes through mmio depends on the refill sizes (Observed, session 5).
 
 ## Check mode: the recorder (per thread)
 
@@ -111,13 +127,29 @@ over the same statics (snapshot, recorders), and the game thread then saw the ot
 calls as nested.
 
 **The fix: one thread owns a module's comparison at a time** (`rust_glue.h`, "Threads"). `rg_nested` claims the module
-for the calling thread (`owner`, a CAS on the address of a thread-local byte), `rg_end` lets it go when the depth comes
-back to 0, and the depth guard is the owner's alone. A call from another thread waits for the claim, first in line (the
+for the calling thread (`owner`, a CAS on the address of a thread-local byte), the `rg_end` of the owner's last begun
+comparison lets it go (a `held` count kept by `rg_begin` / `rg_end`), and the depth guard is the owner's alone. A call from another thread waits for the claim, first in line (the
 owner, about to claim again, lets a waiting thread go first: without that the game thread, comparing call after call,
 won nearly every time and the other thread timed out, Observed in the test below), then compares itself. If the claim
 does not come in `RG_WAIT_MS` (2,000; a lock-order cycle of two modules on two threads, or a claim left by a glue path
-that returns between `rg_nested` and `rg_end`), the call runs the C++ alone and counts in `off_thread`; the report
-then writes a `threads:` line (waits, off-thread, overlap). The claim is not the depth, so glue that reads `M.depth`
+that returns between `rg_nested` and `rg_end`), the call runs the C++ alone and counts in `off_thread`. A claim whose
+owner holds it with depth 0 is taken over after `RG_STALE_MS` (10) when no comparison of the owner is open, after 50
+times that when one is (counted `stale`). The report then writes a `threads:` line (waits, off-thread, overlap, stale).
+
+**A correction (Observed 2026-12-17, 23:29).** The first form (761ed702) let the claim go when the depth reached 0. The
+titus run on `--rust-check` then logged `input_os: os_init differs (#1 of 1 compared calls): world call 13: rs
+GetModuleHandleA cpp atexit`: `rust_input_os.cpp` sets `M.depth = 0` around a world call that calls back into the
+module (os_init's CreateWindow and `os_wndproc`); the callback's `rg_end` let the claim go inside os_init's comparison,
+so the nested `os_find_previous_instance` claimed afresh and was compared on its own, and its world calls went into its
+own record instead of os_init's. Fixed in 94a2e722 with the `held` count; the out-of-game test has that case now.
+
+**The out-of-game test** (`glue_threads.cpp`, source below; clang x64, linked with nothing else): (1) the game thread
+calls a compared setter 200,000 times while a second thread calls it now and then (the round-8 shape); (2) another
+thread takes the claim through `rg_nested` and returns without comparing; the game thread's 1,000 calls must not
+stall; (3) the input_os shape above. Observed: with the old header (1) differed in 9 of 9 runs (2 to 137 differences;
+in 7 of them the game thread also ran 51 to 98% of its 200,000 calls as nested, because of the other thread's depth); with 761ed702 (1) and (2) passed
+and (3) failed (the nested call compared: 2 compared, 0 nested); with 94a2e722 all three pass (3 runs of (1), 0
+differences, every call of both threads compared; (2): 1,000 calls in 15 ms, one stale claim taken over). The claim is not the depth, so glue that reads `M.depth`
 directly sees what it did before. `RG_TRACE_ONLY` and the off-thread counts are atomic adds. Chosen over
 `thread_local` check state because the snapshots and recorders are statics of each glue file: two threads comparing at
 once would share them; serialising keeps every glue file unchanged.
@@ -139,6 +171,180 @@ whose body takes it** (the critical section is recursive for the owning thread),
 otherwise the game thread (claim, then lock) and the timer (lock, then claim) wait 2 s on each other and the timer's
 call runs the C++ alone (off_thread).
 
-## Acceptance
+## Acceptance (Observed, 2026-12-17, slot 0 or 1 of the round's test folders, Windows 11, the machine's sound device)
 
-(see below; filled in as the runs come)
+Scenarios: `walk-masad` (4,800 frames; `testsaves/01-barbarian-fighter.sav`), `undead-rider` (6,000;
+`04-undead-rider.sav`), `late_bosses-titus-console` (12,000; `21-titus.sav`), each with `#ini Debug DsTrace=1` and
+`SoundTrace=1` added (the titus one also `ExperimentalLog=1`). Exes: the experimental x64 build of this branch (plain),
+`--define SETTLE_UNINIT` (settled), `--rust`, `--rust-check`, the planted-fault build, and the game agent's plain build
+of the prep commit 25d67f0c (no shims: "pre-shim").
+
+**Real time.** An unpaced repeatable run plays 4,800 frames in about 15 s of wall time (5 times faster than the game's
+clock), so sounds outlast their frames: which channel is still playing (`?dsb.get_status`), and in the Undead Rider
+whether a play finds a free channel at all (`snd_play_3d` = s-1 at frame 4,474 in one run, SoundTrace), depend on the
+wall clock. `repro-run --pace` plays at the game's speed (6,000 frames in 105 s).
+
+| Comparison | Result |
+|---|---|
+| plain walk against plain walk (session 1), default | game thread differs at frame 1,376, class **answer** (`?dsb.get_status` 1 against 0; then the ds layer stops that channel in one run) |
+| the same, `--no-results` | game thread **identical**, 5,109 calls; timer thread identical (0 calls left after the refills) |
+| settled walk against `--rust` walk (session 1), `--no-results` | game thread **identical**, 5,109 calls (default: an answer at frame 906, as above) |
+| plain Undead Rider, two unpaced runs, `--no-results` | differs at frame 4,474: a play that found no free channel in one run (above); SoundTrace sees the same (`s318` against `s-1`) |
+| plain Undead Rider, two paced runs, `--no-results` | game thread **identical**, 6,433 calls; SoundTrace identical by default, 68,295 calls; state traces identical |
+| data blocks of the session 1 and 2 logs | differed at block 0 of the music's buffer: the first block form (unlocked bytes) was wrong (see "The device log"); fixed in 4cc2fee2 |
+| session 3 (4cc2fee2): settled against `--rust` walk, `--no-results` | game thread identical; data: the music's ACM stream differed at block 0, because its output before the log's window was not counted (the stream opens in the menu); fixed in 94a2e722 |
+| session 3: settled against `--rust` Undead Rider, both paced, `--no-results` | **identical**: game thread 6,433 calls, data 225 blocks in 40 handles; SoundTrace identical by default (68,295 calls); state traces identical |
+| session 5 (94a2e722): plain walk against plain walk, `--no-results` | **identical**: game thread 5,109 calls, timer thread, data 60 blocks of 64 KiB in 24 handles (one run decoded one block more of a stream: reported, not counted); SoundTrace and state identical |
+| session 5: settled walk against `--rust` walk, `--no-results` | **identical**: game thread 5,109 calls, data 58 blocks; SoundTrace (212,402 calls) and state identical |
+| session 5: plain walk against settled walk | differs at frame 817 (`dsb.set_frequency` 100000 against 100): the footstep pitch, the settled never-written read of round 6 (expected; plain is not the reference for `--rust`) |
+| mmio data blocks (sessions 3 and 5) | differed once between settled and `--rust` (block 1 of a stream file, frame 2,901) and not between two plain runs: a refill seeks back over the source bytes ACM did not convert, so what passes through mmio depends on the refill sizes. Left out of the comparison by default (`--mmio-blocks` includes them); the game thread's reads are compared in part 1 and a stream's decoded data by its ACM blocks |
+| pre-shim (25d67f0c) walk against this branch's plain walk | state trace **identical** (4,800 frames), SoundTrace **identical** (212,402 calls): the shims change nothing the game does |
+| planted fault (`ds_volume_to_attenuation` returns the table's value - 1; a scratch build, not committed) against plain | DsTrace: **caught at frame 1** (`dsb.set_volume B106 -3184` against `-3185`, class call), default and `--no-results`; SoundTrace: identical (212,402 calls; also `--top --no-results`); state trace: identical |
+
+**Job 2's run** (`late_bosses-titus-console`, 12,000 frames, `--rust-check`, `ExperimentalLog=1`): with 761ed702 one
+difference, `input_os: os_init` (the correction in "Job 2"); with 94a2e722 **0 differences**: no `differs` line, every
+module's `at exit` line says 0 differences (70 lines), no `threads:` line (no call waited for another thread's
+claim in this run); its state trace identical to the 761ed702 run's.
+
+Also from the logs: no `!unshimmed` slot and no `!unwrapped` interface was called; the only failing HRESULTs are
+`?dsb.get_frequency` and `dsb.set_frequency` = `0x8878001e` (DSERR_CONTROLUNAVAIL), 19 each in the walk, 77 in the
+rider, 50 in the titus scenario. That answers round 6's Unknown in `sound_log.md` (why `ds_get_frequency` fails on
+every footstep): the buffers are created with flags `0xca` (STATIC, CTRL3D, CTRLPAN, CTRLVOLUME), without
+DSBCAPS_CTRLFREQUENCY (0x20), so DirectSound refuses frequency calls (Observed in the 64-bit build; the shipped
+Sum.exe makes the same CreateSoundBuffer call, so the same answer on real DirectSound is Inferred).
+
+## The thread test source (`glue_threads.cpp`)
+
+Build with `clang++ --target=x86_64-w64-mingw32 -O2 -Isrc/decomp/include glue_threads.cpp`; run with no argument
+(case 1), `stale` (case 2) or `zero` (case 3); exit code 0 = pass. Not committed as a file: the brief lists the files
+this helper may change.
+
+```cpp
+// Two threads calling one compared function (the shape of rust_game_misc.cpp's GM_COMPARE_V: the Rust first, the
+// C++ second, the snapshot compared), round 9 helper_sound job 2. Built against the old and the new rust_glue.h:
+//   clang++ --target=x86_64-w64-mingw32 -O2 -I<dir with engine/rust/rust_glue.h> -I<repo>/src/decomp/include glue_threads.cpp
+// Exit code 0 when no comparison differed.
+#define REPRO_RAND_STANDIN
+#include <windows.h>
+#include "engine/rust/rust_glue.h"
+
+static const char *const names[] = { "set_state", "inner" };
+extern "C" unsigned long long rs_test_counters[2];
+unsigned long long rs_test_counters[2];
+RG_COUNTERS(2);
+RG_MODULE(M, "test", 2, names, rs_test_counters, NULL);
+static rg_snapshot snap;
+static int state_cur;
+
+static void spin(int n) { for (volatile int i = 0; i < n; i++) {} }
+static void cpp_set(int s) { *(volatile int *)&state_cur = s; spin(300); }
+static void rs_set(int s) { spin(300); *(volatile int *)&state_cur = s; }
+
+void set_state(int s)
+{
+    RG_NESTED(&M, 0, cpp_set(s));
+    rg_check k;
+    rg_begin(&k, &M, 0);
+    rg_snap_clear(&snap);
+    RG_SNAP_VAR(&snap, state_cur);
+    rg_snap_save(&snap);
+    rs_set(s);
+    rg_snap_mid(&snap);
+    M.cpp[0]++;
+    cpp_set(s);
+    rg_snap_compare(&snap, &k, true);
+    rg_end(&k);
+}
+
+static volatile LONG stop;
+static DWORD WINAPI other(void *)
+{
+    // The harness's thread: a few calls now and then (the agent thread's quit, round 8).
+    int n = 0;
+    while (!stop) {
+        set_state(0x9e);
+        n++;
+        Sleep(0);
+    }
+    return n;
+}
+
+// Case 4 (input_os, os_init): a comparison sets M.depth to 0 around a world call that calls back into the module (a
+// compared function, compared there), restores it, then calls another compared function, which must run nested.
+static void inner()
+{
+    if (rg_nested(&M, 1))
+        return;
+    rg_check k;
+    rg_begin(&k, &M, 1);
+    rg_end(&k);
+}
+static void outer()
+{
+    if (rg_nested(&M, 0))
+        return;
+    rg_check k;
+    rg_begin(&k, &M, 0);
+    int saved = M.depth;
+    M.depth = 0;
+    inner();            // the callback: compared
+    M.depth = saved;
+    inner();            // after it: nested
+    rg_end(&k);
+}
+
+// Case 3: another thread takes the claim through rg_nested and returns without comparing (a glue path such as
+// spells.cpp creature-spell branch): the game thread must not stall on it.
+static void leaky() { if (rg_nested(&M, 0)) return; }
+static DWORD WINAPI leaker(void *) { leaky(); return 0; }
+
+int main(int argc, char **argv)
+{
+    if (argc > 1 && !strcmp(argv[1], "zero")) {
+        outer();
+        printf("zero case: inner compared %llu (want 1), C++ alone %llu (want 1), owner after %s\n", M.checks[1], M.cpp[1],
+#ifdef RG_HAS_OFF_THREAD
+               M.owner ? "held" : "free"
+#else
+               "n/a"
+#endif
+        );
+        return (M.checks[1] == 1 && M.cpp[1] == 1
+#ifdef RG_HAS_OFF_THREAD
+                && !M.owner
+#endif
+                ) ? 0 : 1;
+    }
+    if (argc > 1 && !strcmp(argv[1], "stale")) {
+        HANDLE t = CreateThread(NULL, 0, leaker, NULL, 0, NULL);
+        WaitForSingleObject(t, INFINITE);
+        DWORD t0 = GetTickCount();
+        for (int i = 0; i < 1000; i++)
+            set_state(i & 0xff);
+        DWORD ms = GetTickCount() - t0;
+#ifdef RG_HAS_OFF_THREAD
+        unsigned long long stale = M.stale, off = M.off_thread;
+#else
+        unsigned long long stale = 0, off = 0;
+#endif
+        printf("stale case: 1000 calls in %lu ms, compared %llu, differed %llu, stale claims taken over %llu, off-thread %llu\n",
+               ms, M.checks[0], M.diffs[0], stale, off);
+        return (ms < 500 && M.diffs[0] == 0 && M.checks[0] == 1000) ? 0 : 1;
+    }
+    HANDLE t = CreateThread(NULL, 0, other, NULL, 0, NULL);
+    for (int i = 0; i < 200000; i++)
+        set_state(i & 0xff);
+    stop = 1;
+    WaitForSingleObject(t, INFINITE);
+    DWORD n = 0;
+    GetExitCodeThread(t, &n);
+#ifdef RG_HAS_OFF_THREAD
+    unsigned long long off = M.off_thread;
+#else
+    unsigned long long off = 0;
+#endif
+    printf("compared %llu, differed %llu, C++ alone %llu, off-thread %llu, other thread's calls %lu\n", M.checks[0],
+           M.diffs[0], M.cpp[0], off, n);
+    return M.diffs[0] ? 1 : 0;
+}
+```
