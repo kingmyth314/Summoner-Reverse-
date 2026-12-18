@@ -329,6 +329,11 @@ int gr_font_create(const char *name)
     f->bm_height = bm_h;
 
     f->bm_bits = new uint16_t[f->bm_width * f->bm_height];
+#if defined(RUST_GR2D) || defined(SETTLE_UNINIT)
+    // The original writes only the glyphs: the texels between them are heap bytes, which the filtering mixes into a
+    // glyph's right and bottom edge (the damage numbers; round 10, src/rust/notes/gl_trace.md). Settled: transparent.
+    memset(f->bm_bits, 0, f->bm_width * f->bm_height * sizeof(uint16_t));
+#endif
     f->char_x_coords = new int[f->num_chars];
     f->char_y_coords = new int[f->num_chars];
 
