@@ -49,6 +49,7 @@ atframe 1145
 postkey Q
 atframe 1225
 info
+atframe 1225
 capture js-a
 atframe 1245
 move 391 154
@@ -120,6 +121,7 @@ atframe 2135
 click 204 47
 atframe 2215
 info
+atframe 2215
 capture js-e
 atframe 2235
 postkey Q
@@ -161,11 +163,13 @@ atframe 3135
 postkey B
 atframe 3215
 info
+atframe 3215
 capture js-f
 atframe 3235
 postkey Q
 atframe 3315
 info
+atframe 3315
 party
 atframe 3375
 info

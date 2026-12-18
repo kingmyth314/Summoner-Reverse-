@@ -1,0 +1,153 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace, LPalaceInt02; Jekhar 22, Rosalind 22, Joseph 21, Flece 21)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-assess4.mjs). The assessment screen
+# (screen 20, game/new_assess.cpp) opened by the Assess skill on a PARTY MEMBER, through the player's own keys and
+# clicks only (info / capture / party only read). Player path. Why this save (after v1 / v2 on 13-azha, which opened
+# no screen): character_use_skill_on opens the screen only when the user's get_skill(ASSESS) (the skill x 0.01 plus
+# equipment) beats the target's level x 0.04; here Rosalind has 90 (0.9), and every member is level 21-22 (0.84-0.88),
+# so each one passes (savinfo --json, 2026-12-17). In v1 the portrait targets were level 18-19 against 0.6: they lost,
+# which also explains v1's result (the cooldown, then a plain portrait click selecting Flece). A party member is a
+# valid target if spell 0x46 is not SPELL_OFFENSIVE (world_mouse_hover_target case 0: then the picked object must be
+# type 7, a party member; the portrait click goes through world_hover_portrait_character): Unknown (spells.tbl not
+# read); if it is offensive, only an enemy within the spell's distance is valid, and this scenario opens nothing.
+#  1. F6 (Rosalind, the second portrait; the save's party order), the Skills icon, the Examination tab, row 0
+#     (Assess), Jekhar's portrait (the first, 275, 662).
+#  2. On the screen: the down arrow, the down arrow held 50 frames (the repeat after 500 ms), the up arrow, the wheel
+#     down and up, a drag on the track, the close button.
+#  3. Again with Joseph's portrait (the third, 429, 662), closed by Esc.
+# Positions as writer-assess-skill (ran: the icon, the tab and the row hit); portraits 77 pixels apart
+# (writer-hud-buttons, ran). 2230 frames = 37 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2290
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2290
+atframe 120
+info
+party
+postkey F6
+atframe 180
+party
+atframe 200
+move 939 693
+atframe 220
+click 939 693
+atframe 300
+info
+capture as4-a
+atframe 320
+move 422 143
+atframe 340
+click 422 143
+atframe 400
+capture as4-b
+atframe 420
+move 215 272
+atframe 440
+click 215 272
+atframe 480
+capture as4-t
+atframe 490
+move 275 662
+atframe 510
+click 275 662
+atframe 570
+info
+capture as4-c
+atframe 590
+move 836 455
+atframe 610
+click 836 455
+atframe 650
+move 836 455
+atframe 670
+down left
+atframe 720
+up left
+atframe 760
+move 836 282
+atframe 780
+click 836 282
+atframe 820
+move 445 330
+atframe 840
+postmsg 20a ff880000 0
+atframe 870
+postmsg 20a 780000 0
+atframe 900
+move 830 330
+atframe 920
+down left
+atframe 930
+move 830 360
+atframe 940
+move 830 390
+atframe 950
+up left
+atframe 990
+capture as4-d
+atframe 1010
+move 814 230
+atframe 1030
+click 814 230
+atframe 1110
+info
+party
+capture as4-e
+atframe 1410
+move 939 693
+atframe 1430
+click 939 693
+atframe 1490
+move 422 143
+atframe 1510
+click 422 143
+atframe 1570
+move 215 272
+atframe 1590
+click 215 272
+atframe 1630
+move 429 662
+atframe 1650
+click 429 662
+atframe 1710
+info
+capture as4b-c
+atframe 1730
+move 836 455
+atframe 1750
+click 836 455
+atframe 1790
+move 836 455
+atframe 1810
+down left
+atframe 1860
+up left
+atframe 1900
+move 836 282
+atframe 1920
+click 836 282
+atframe 1960
+move 445 330
+atframe 1980
+postmsg 20a ff880000 0
+atframe 2010
+postmsg 20a 780000 0
+atframe 2040
+move 830 330
+atframe 2060
+down left
+atframe 2070
+move 830 360
+atframe 2080
+move 830 390
+atframe 2090
+up left
+atframe 2130
+capture as4b-d
+atframe 2150
+postkey Esc
+atframe 2230
+info
+party
+atframe 2290
+info

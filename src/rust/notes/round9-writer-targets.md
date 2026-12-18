@@ -18,10 +18,12 @@ developer console binding or a harness command does the work. Only player paths 
   The scenarios put every value back before Cancel / Accept; knobs are released where `options_drag_sliders`'
   rounding to 0.1 gives the start value back. The game agent's md5 of summoner.cfg and summonerfix.ini before and
   after every run: unchanged (Observed, every run below).
-- The save list sorts newest first (`file_find_files` flag 2) and shows file times: `R9\writer\savetest-setup.mjs
-  setup|restore <folder>` gives both slots the same `savetest\` (the folder's saves moved aside; w01..w10.sav =
+- The save list sorts newest first (`file_find_files` flag 2) and draws only the SELECTED row's file time and date
+  (`saveload_draw_info`; the "<New Savegame>" row's is time()): `tools/savetest-setup.mjs setup|setup-future|restore
+  <folder>` (also in `R9\writer\`) gives both slots the same `savetest\` (the folder's saves moved aside; w01..w10.sav =
   testsaves/01..10 with fixed times 2026-12-01 12:01..12:10; repro.sav, copied in by repro-run, is the newest). The
-  game agent ran it around every save/load run (Observed).
+  game agent ran it around every save/load run (Observed). `setup-future` dates the w files 2030-01-01, newer than any
+  run, so the -v2 scenarios select only fixed-time rows and need no fixed clock (Inferred).
 - Frame mode holds a key for N frames (`postkey K N`), not N ms (modern/agent.cpp `frame_expand`).
 - Only Rosalind has Assess in any test save (savinfo --json, skill 0x13: 20-100 by save, every other member 0), and
   `Character::get_skill` is the skill x 0.01: the screen opens only for a target whose level x 0.04 is below that.
@@ -31,18 +33,22 @@ developer console binding or a harness command does the work. Only player paths 
 | Scenario | Save | What it reaches | Path | Result |
 |---|---|---|---|---|
 | writer-saveload-playmenu | pt-03 | Save from the play menu: mode arrows, list arrows, wheel, thumb drag, row 1, description typed, Delete then Esc on the question, Save over repro.sav (Yes); Load from the play menu: Cancel, the X, F3 + Esc, a double click that loads (epoch 2) | player (savetest setup) | RAN 22:32; state trace repeatable (5,511 frames, 2 epochs), FileTrace: 1 file written, 3 thumbnail bytes differ between plain runs (not compared); NEW 35 of new_saveload incl. try_save, save_to_slot, confirm_overwrite(_cb), drag_scrollbar, scroll_up/down, page_up/down, load_selected |
-| writer-saveload-mainmenu | pt-03 | Esc, Quit, Yes; Continue Game: list arrows, wheel, thumb, rows, Delete then No; Cancel; L; the X; Continue, row 0, Load (epoch 2) | player (savetest setup) | RAN 22:31; state trace repeatable (2 epochs); screen and GrTrace draws differ from frame 429 (the list's file times and the clock: needs helper_trace's fixed clock); NEW 31 incl. saveload_delete_save |
+| writer-saveload-mainmenu | pt-03 | Esc, Quit, Yes; Continue Game: list arrows, wheel, thumb, rows, Delete then No; Cancel; L; the X; Continue, row 0, Load (epoch 2) | player (savetest setup) | RAN 22:31; state trace repeatable (2 epochs); screen and GrTrace draws differ from frame 429: the auto-selected row 0 was repro.sav, whose file time is the run's start (repro-run), so its drawn time differs; NEW 31 incl. saveload_delete_save |
+| writer-saveload-playmenu-v2, -mainmenu-v2 | pt-03 | v1's input frame for frame, with `setup-future`: every selected row a w file (the Save overwrites w10.sav; the loads load w09.sav / w10.sav) | player (setup-future) | queued 22:52 |
 | writer-options-playmenu | 01 | Esc, Options: the four knobs dragged and back, every box clicked and put back, Cancel; Options, invert / dialogue camera and back, Accept; Options, Esc | player | RAN 22:31, repeatable (4,200), cfg unchanged; NEW 35 of 36 (all but options_load_bitmaps) |
 | writer-options-mainmenu | 01 | Esc, Quit, Yes; Options: two knobs, invert, model detail, Accept; F2, dialogue camera, Cancel; Options, camera speed, Cancel | player | RAN 22:30, repeatable (1,890), cfg unchanged; NEW 34 |
 | writer-automap-level | pt-08 | M, right drags (scroll), layer arrows, recenter, Ctrl+click label typed (Backspace), marker, Delete, a second label closed by Esc; the map's keys C I R S; the HUD's Map button, the close, Esc | player (`#ini KeyBindings S=S`) | RAN 22:29, repeatable; 26/34 new_automap; two LATE lines (a generator slip: commands after a click in one step), fixed in v2 |
+| writer-automap-level-v3 | pt-08 | v1's input with no LATE line (the right drags and the map's keys C I R S are only in v1 / v3) | player | queued 22:54 |
 | writer-automap-level-v2 | pt-08 | the label's box (mode 5 -> typing again), marker, Delete, a press on no marker | player | RAN 22:34, repeatable; NEW incl. automap_label_box_hover |
 | writer-automap-layers-palace, -catacombs | pt-05 / pt-07 | the layer arrows, recenter | player | RAN 22:33, repeatable; the palace has layers: automap_layer_down (2), automap_layer_up (3); the catacombs' map one layer |
 | writer-automap-worldmap | pt-02 | the world map: L twice, the camera a full circle in four turns, L, back, L; M on the world map | player | RAN 22:29, repeatable; worldmap_center_label and the marker functions; the world map has an automap screen (16 new_automap functions) |
 | writer-journal-shop | spots/shop | the shop opened by the player (shop-walkup's first 1,125 frames), Q: rows, the wheel over both lists and the description, the description arrows, the top-left arrow (the shop), Q, B, Q, R, Esc, Q, I, Esc, Q, B, Q | player | RAN 22:30, repeatable; NEW journal_list_page_up / _down, journal_desc_page_up / _down, journal_goto_shop_or_status |
 | writer-assess-skill (v1) | 13 | Rosalind (F7), Skills roll-out, Examination tab, Assess, a party portrait as target | player | RAN 22:29, repeatable; no screen: a portrait click is no Assess target (Joseph's tooltip; the second selected Flece). Observed in captures as-a .. as-h |
 | writer-assess-skill-v2 | 13 | the same, Azha clicked at frame 480 where v1's capture shows him | player | RAN 22:33, repeatable; no screen: the click hit Azha (tinted), Rosalind walked toward him: 0.6 does not beat his level x 0.04 (Inferred from new_spell.cpp / living_entity.cpp) |
+| writer-assess-party | pt-35 | Rosalind (0.9) assesses Jekhar's and Joseph's portraits (levels 22 / 21: 0.88 / 0.84 lose to 0.9): valid if spell 0x46 is not offensive (Unknown); the arrows (one held 50 frames), wheel, track, close, Esc | player | queued 22:46 |
 | writer-assess-wolong | pt-21 | the Wolong dock: one click walks the party beside the villager in green, Assess on him (Rosalind 0.3: a target under level 7.5), the screen's arrows, wheel, track, close; again, Esc | player | queued 22:36 |
 | writer-tutorial-newgame | pt-01 | Esc, Quit, Yes, Start New Game; the intro cutscenes; the basic-controls hint: Space, a click on the box, Esc | player | queued 22:27 |
+| writer-credits-mainmenu | pt-03 | the credits from the main menu for 3,000 frames, Esc (the fade, geeks.bik, back), a second visit closed after 120 frames | player | queued 22:42 |
 | writer-r9-help-credits (round 8) | pt-03 | the credits from the main menu, Esc after 600 frames | player | RAN in round 8 (repeatable); round 9's units not measured there |
 
 ## Sound
@@ -53,12 +59,15 @@ developer console binding or a harness command does the work. Only player paths 
 | writer-sound-masad-eax | 01 | the same with `#ini Sound Soundcard=EAX` | player (a setting) | RAN 22:35; SoundTrace identical (212,402); NEW ds_eax_init, ds_get_eax_property_set, ds3d_init. ds3d_init(true) needs the EAX property set and returns -1 without it, so DirectSound3D stays off (below) |
 | writer-sound-masad-nosound | 01 | the same with `Soundcard=No Sound` | player (a setting) | RAN 22:35; SoundTrace identical (10,383 calls) |
 | writer-sound-menu-music-loop | 01 | the main menu's looping Title music for 300 s of wall time (FixedFramePace=1): the stream's end | player | queued 22:34 (long: 18,000 paced frames) |
-| (for the volume sliders) writer-options-playmenu / -mainmenu | 01 | the effects and music knobs while music plays | player | as above; run them with SoundTrace / DsTrace for the sound lanes |
+| writer-sound-options-volume | 01 | writer-options-playmenu with SoundTrace / DsTrace: the effects and music knobs while music plays, Cancel, Accept | player | queued 22:55 |
+| writer-sound-dialogue-azha | 13 | writer-dialogue-azha with SoundTrace / DsTrace: a conversation's lines | player | queued 22:55 |
+| writer-sound-level-change | pt-03 | writer-saveload-mainmenu-v2 with SoundTrace / DsTrace: the level music, the Title music, the music of the loaded level | player (setup-future) | queued 22:55 |
 
 ## Harness scenarios (class (a) with a note)
 
 | Scenario | Save | What it reaches | Result |
 |---|---|---|---|
+| writer-states-credits-debughelp | pt-03 | `calli 401020 7` (state 7: the debug help text, a key back) and `calli 401020 9` (state 9: the credits state, Esc) | queued 22:41 |
 | writer-console-r9 | pt-08 | [ConsoleKeys] map_grid, map_mask, show_coordinates (map open), reset_map_labels, Ignore_tutorial (each twice; true / false forms) | RAN 22:34, repeatable; NEW cmd_map_mask, cmd_map_grid, cmd_show_coordinates, cmd_reset_map_labels, automap_labels_reset_default, cmd_Ignore_tutorial |
 
 ## The input save_check-load needs

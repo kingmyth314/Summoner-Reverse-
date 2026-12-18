@@ -27,7 +27,9 @@
 #ini Debug GrTraceLast=2000
 atframe 120
 info
+atframe 120
 party
+atframe 120
 postkey F7
 atframe 180
 party
@@ -37,6 +39,7 @@ atframe 220
 click 939 693
 atframe 300
 info
+atframe 300
 capture as-a
 atframe 320
 move 422 143
@@ -50,6 +53,7 @@ atframe 440
 click 215 272
 atframe 480
 info
+atframe 480
 capture as-c
 atframe 500
 move 275 662
@@ -57,6 +61,7 @@ atframe 520
 click 275 662
 atframe 600
 info
+atframe 600
 capture as-d
 atframe 620
 move 836 455
@@ -110,6 +115,7 @@ atframe 1310
 click 215 295
 atframe 1350
 info
+atframe 1350
 capture as-f
 atframe 1370
 move 352 662
@@ -117,6 +123,7 @@ atframe 1390
 click 352 662
 atframe 1470
 info
+atframe 1470
 capture as-g
 atframe 1490
 move 836 455
@@ -152,6 +159,7 @@ atframe 1860
 postkey Esc
 atframe 1940
 info
+atframe 1940
 party
 atframe 2000
 info

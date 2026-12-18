@@ -17,7 +17,9 @@
 #ini Debug GrTraceLast=1580
 atframe 120
 info
+atframe 120
 party
+atframe 120
 capture amw-a
 atframe 140
 postkey L
@@ -57,11 +59,13 @@ atframe 1340
 postkey M
 atframe 1420
 info
+atframe 1420
 capture amw-j
 atframe 1440
 postkey M
 atframe 1520
 info
+atframe 1520
 party
 atframe 1580
 info
