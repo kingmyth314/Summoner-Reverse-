@@ -1,0 +1,52 @@
+# testsaves/playthrough/pt-20-eleh-joseph-found.sav (Eleh; Joseph, Flece)
+# Round-10 writer, 2026-12-18, WRITTEN WITHOUT A RUN. Lanes: render_scene (the floor and its vis sets change), gr2d
+# (gr_fade_out, gr_get_fade_level, gr_fade_in), level_load (script_disable_player_input, script_enable_player_input).
+# writer-ls-eleh-lift clicked the first topic, "Stay Here" (Observed in its log), so the lift never ran; here the
+# third, "Upper Level" (box 80 277), then the end of the text and Esc, because the lift waits until the conversation
+# is closed. Harness: npcgoto, talkto; then player clicks.
+# 2100 frames = 35 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2100
+atframe 300
+info
+party
+npcgoto Lift Golem#1
+atframe 400
+talkto Lift~Golem
+atframe 900
+dlg
+move 245 262
+atframe 920
+click 245 262
+atframe 1140
+dlg
+move 250 217
+atframe 1160
+click 250 217
+atframe 1300
+dlg
+postkey Esc
+atframe 1340
+capturefull sel-1340
+atframe 1360
+capturefull sel-1360
+atframe 1380
+capturefull sel-1380
+atframe 1400
+capturefull sel-1400
+atframe 1420
+capturefull sel-1420
+atframe 1440
+capturefull sel-1440
+atframe 1480
+capturefull sel-1480
+atframe 1520
+capturefull sel-1520
+atframe 1600
+capturefull sel-1600
+atframe 1700
+info
+party
+dlg
+atframe 2100
+info
