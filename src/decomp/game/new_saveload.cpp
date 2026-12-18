@@ -31,6 +31,13 @@
 #include "levelscripts/conversation.h"
 #include "summoner/interface/new_saveload.h"
 #include "experimental/experimental.h"   // FIXED_BUILD (exp_ws_clip_shifted, the thumbnail); EXPERIMENTAL_BUILD (autosave rows)
+#ifdef MODERN_BUILD
+// Repeatable runs (round 9, 2026-12-17): the new row's date is read through modern_repro_time (modern/repro_time.h), a
+// fixed clock under [Debug] FixedFrameTime and time() itself otherwise, so the C++ and the Rust port read one clock.
+// A macro outside the function bodies (the Rust port's rename windows go around the functions).
+#include "modern/repro_time.h"
+#define time(p) modern_repro_time(p)
+#endif
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 #define SAVELOAD_NUM_BUTTONS 23
