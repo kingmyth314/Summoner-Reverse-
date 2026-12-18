@@ -20,6 +20,21 @@
 #include "vsdk/math/vector.h"
 #include "vsdk/math/quaternion.h"
 
+// D27610 (2026-12-18, round 10, vfx_lines, to renumber at merge; 64-bit build only): the binary multiplies by the float
+// constants 1/15 (0x581e68) and 1/255 (0x57f030), and keeps the frame rate of get_frame_bitmap unrounded on the x87
+// stack. clang (-ffp-eval-method=double) folded both constants in double and rounded the rate: at exact multiples of a
+// frame the product fell just below the whole number, and the animation showed the frame before (about 10% of 194,616
+// sampled times, src/rust/notes/vfx_lines.md). The same error as D27225 / D27226 / D27230. VC6 is unchanged.
+#ifdef MODERN_BUILD
+#define VFX_INV_15  ((float)(1.0f / 15.0f))
+#define VFX_INV_255 ((float)(1.0f / 255.0f))
+typedef double vfx_fps_t;
+#else
+#define VFX_INV_15  (1.0f / 15.0f)
+#define VFX_INV_255 (1.0f / 255.0f)
+typedef float vfx_fps_t;
+#endif
+
 // 0x564d70 vfx_tex_layer's empty constructor /
 // 0x564d80 vfx_material_layer__dtor: its empty destructor (vfx.h, inline; both referenced only by
 // vfx_material's constructor and its unwind funclet 0x57db20). Confidence: exact.
@@ -39,8 +54,8 @@ int vfx_tex_layer::get_frame_bitmap(float t)
         n = bm_get_num_frames(bm, &secs);
         if (n == 1)
             return bitmap;
-        float fps = n / secs * rate;
-        f = imax(0, (int)floor((t - start) * fps * (1.0f / 15.0f)));
+        vfx_fps_t fps = n / secs * rate;
+        f = imax(0, (int)floor((t - start) * fps * VFX_INV_15));
         switch (mode) {
         case 0:
         case 2:
@@ -156,14 +171,14 @@ void vfx_material::reset()
         int i;                                                                                  \
         int j;                                                                                  \
         float v;                                                                                \
-        f = rate * t * (1.0f / 15.0f);                                                          \
+        f = rate * t * VFX_INV_15;                                                              \
         i = (int)floor(f);                                                                      \
         f -= i;                                                                                 \
         j = i + 1;                                                                              \
         if (j >= num)                                                                           \
-            v = data[num - 1] * (1.0f / 255.0f);                                                \
+            v = data[num - 1] * VFX_INV_255;                                                    \
         else                                                                                    \
-            v = (data[i] * (1.0f - f) + data[j] * f) * (1.0f / 255.0f);                         \
+            v = (data[i] * (1.0f - f) + data[j] * f) * VFX_INV_255;                             \
         return float_min(float_max(v, 0.0f), 1.0f);                                                \
     }
 
