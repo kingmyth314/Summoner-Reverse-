@@ -12,6 +12,10 @@
 // stream, ACM and wave parts could be three files (FreeSpace 2 has them apart); nothing in the layout
 // separates them, so they are one placeholder here.
 
+#ifdef MODERN_BUILD
+#define DS_SHIM_UNIT
+#include "modern/ds_shims.h"   // round 9: the device shims and [Debug] DsTrace (modern/ds_shims.cpp); 64-bit builds only
+#endif
 #include <windows.h>
 #include <mmsystem.h>
 #include <mmreg.h>
