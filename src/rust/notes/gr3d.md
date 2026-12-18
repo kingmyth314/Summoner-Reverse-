@@ -9,7 +9,10 @@ functions); differential test `tools/rust-gr3d-difftest.mjs` with `src/rust/path
 
 Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) or **Unknown**.
 
-@@SUMMARY@@
+**Summary (Observed, 2026-12-18):** 65 of the 93 functions ported, 60 of them compared in check mode (sampled) and 5
+trace-only. The pre-port check found no error in the C++ and no never-written read; it lists ten groups of 64-bit rounding
+spots, left as they are. Out of the game: 0 differences in 3,900,000 cases, and a mutant of every ported function caught
+(65 of 65). **Not run in the game yet** (the game agent's runs are requested). The speed is not measured.
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -151,4 +154,53 @@ caught mutant as well.
   needs its `class` tag in the 3D unit.
 - `gr_poly_rgb` keeps the original's slip (D5012): with the tint on, red takes the green result.
 
-@@RESULTS@@
+## Check results (Observed, 2026-12-18)
+
+| Check | Result |
+|---|---|
+| `node tools/rust-gr3d-difftest.mjs --cases 20000`, seeds 1 to 3 (the plain units against the Rust) | **0 differences** in 3,900,000 cases (65 functions) |
+| `--check-wrapper` (the units with the windows, the glue comparing every call) | 0 wrong results in 195,000 cases; the glue compared 3,439,683 calls and logged 0 differences |
+| `--mutate` (one change per function, 5,000 cases each) | **65 of 65 caught** |
+| `cargo test --release` | 226 passed (5 of them this module's) |
+| `link-build` x64: `--rust` | unresolved 0; multiply defined 0 |
+| `link-build` x64 `--rust-check` and plain, and `--config fixed` (VC6) | linked (the fixed build: unresolved 0; multiply defined 0). These builds are from 17:48, before the NaN change of the check glue (18:35); the final link builds are the game agent's and the lead's |
+| strict sweep of the five units | 87 match, 6 differ (the six above), **0 lost** |
+
+The test compares bit for bit, the content of every draw included (the stand-in for `gr_tmapper_multipass` logs the
+vertices, pass values and passes). The weakest mutant was `gr_offset_point_depth`'s (0.004 against 0.005): 4 of 5,000
+cases.
+
+**Test findings, not port errors:** the first inputs overflowed the clip pool in the C++ (above), then again through
+stale uvs of a sectioned pass that was not enabled; both are kept out of the inputs now. The first wrapper run logged 563
+NaN sign differences (now forgiven in the glue) and 1,319 false ones from the test's own log of the bitmap lookup (fixed).
+
+## Code lines (non-blank, not `//` comments; Observed)
+
+The five C++ units 1,977 before the windows; the Rust 1,974 (tests included); the glue 431, its header 149; the difftest
+about 880.
+
+## Times (Observed, from the clock)
+
+Start 16:51; end of the pre-port check 17:02; first build of the Rust 17:10; glue built 17:16; first difftest run 17:29
+(61 of 65 functions with 0 differences, the other four stopped by the test's own inputs); the link builds done 17:48;
+end 18:45. Waiting for the build lock took most of the time after 17:20.
+
+## What the lead must run
+
+1. The runs in `R10\game\requests.md`: settled against `--rust` (state trace, `GrTrace`, captures), `--rust-check`, and the
+   two planted faults (`--define GR3D_FAULT_PROJECT`: `GrTrace` must catch it; `--define GR3D_FAULT_FACING`: check mode,
+   `GlTrace` and the captures must).
+2. The speed of `--rust` against plain.
+3. After a merge: `node tools/rust-gr3d-difftest.mjs` (and `--mutate all`).
+
+Shared files to update at the merge: `docs/tools.md` (the difftest), `AGENTS.md` (`RUST_GR3D`), and the two `[Debug]` keys
+`RustGr3dCheckFirst` / `RustGr3dCheckEvery`.
+
+## Open risks
+
+- **Speed (Unknown):** `gr_check_normal_facing` runs about 38 million times a scenario, each through one more jump than in
+  the plain build.
+- Check mode forgives two NaNs that differ in the sign alone (the compilers write 1 - k * y in two ways; only NaNs or
+  0 / 0 give it). Other NaN differences in memory would be logged.
+- The module writes out vector and matrix arithmetic that the vecquat and matrix modules also hold. A later change of that
+  arithmetic must be made in both.
