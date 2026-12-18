@@ -121,6 +121,21 @@ reads `ui_choice_popup_flags`).
 - `interface_set_screen` is trace-only in round 8's ui_core glue (`modern/rust_ui_core.cpp`), so the screen change
   itself never runs twice.
 
+- **What is compared in the game, and how to tell that the check checks.** In play the outermost entries are
+  `options_frame` (the interface, every frame), `options_init` (the screen change into 12) and
+  `options_mouse_in_panel` (the world's input); `options_draw` and `options_load_bitmaps` are trace-only. Every
+  setter, the click handlers, the drag and the button action are compared only through the outer call (the Rust's
+  `rs_options_frame` calls the Rust children; the C++ side's calls of the public names run the C++ bodies, counted as
+  C++ calls). Expected in the check build's report (Inferred, not yet run; check mode has run only as a link, the
+  difftest compiles the glue without `RUST_OPTIONS_CHECK`): compared calls about frame + init + mouse_in_panel; Rust
+  and C++ counts alike for every function nested under them; "world calls recorded in dry mode" above 0; the Rust
+  side's NOT CALLED line naming exactly `options_leave`, `options_apply_and_save` and `options_restore_volumes` (plus
+  any function the scenario does not reach). Anything else means the check is not checking.
+- **One thing is made twice in the check build: a logged query.** SoundTrace logs `snd_is_eax_enabled` as a query
+  (`?snd_is_eax_enabled`, `modern/sound_trace.cpp`), and both sides ask it (`options_set_eax`, from `options_init`
+  and the EAX clicks), so the check build's SoundTrace has it twice there. Only the check build: `--rust` and plain
+  ask once. Nothing that changes the world is made twice.
+
 **Trace-only (6):** `options_load_bitmaps` (bitmap loads: the handles cannot be predicted in dry mode), `options_draw`
 and the four slider draws (draws: the screen trace's draw hash and `GrTrace` check them).
 
@@ -214,7 +229,7 @@ module's file. The fields for screen 12's format-4 part (mouse mode, flags, pres
 logged as `rust options: PLANTED FAULT N`; 0 or absent in every normal run; set it only through a scenario's `#ini`
 line, never by hand; status' device, chosen over a `--define` so that no extra full build is needed):
 - `1`, a **state** fault: `options_set_sfx_volume` puts the effects knob (record 1) one pixel right. The screen
-  trace's state part (once helper_trace's screen-12 part is in: the buttons' x) and the knob's draw see it.
+  trace's state part (format 4's screen-12 part, merged 22:55: the buttons' x) and the knob's draw see it.
 - `2`, a **draw** fault: `options_draw_sfx_slider` draws the filled part one pixel wider; no state changes: only the
   draw hash and `GrTrace` can see it.
 
@@ -226,6 +241,14 @@ and release the knobs where they quantize back, so Accept writes the same values
 summoner.cfg's bytes before and after each run (`writer-options-mainmenu`: "unchanged in every run", Observed by the
 game agent, 22:30). Gamma (live through `gr_set_gamma`) is back at 1.0 before the screen closes (the writer's note).
 The ini is restored by `repro-run.mjs` as for every scenario.
+
+## Base merges
+
+- 2026-12-17 22:55: helper_trace 3f7b748f (screen trace format 4, the fixed clock), as `R9\lead\base.txt` lists. Its
+  screen-12 part hashes `options_flags`, mode, pressed, `options_edit` and `Summoner_options`, `pxo_cfg_flags`,
+  `gr_gamma` and every button's flags, bitmap and rectangle (Observed in `modern/screen_trace.cpp`): planted fault 1
+  (record 1's x) is in the state part. `--rust` and `--rust-check` rebuilt on the merge for the acceptance runs.
+  `rust_glue.h` was not changed by it (helper_sound's thread-safe check state is not merged yet).
 
 ## For the lead
 
