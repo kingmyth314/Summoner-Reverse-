@@ -326,7 +326,8 @@ static float rndf()
     return (float)((int64_t)(rnd() % 200001) - 100000) / 1000.0f;
 }
 static const char *const pool_names[] = { "a.wav", "A.WAV", "ambient\\wind.wav", "b.wav", "voice\\x.wav", "c.wav",
-    "interface_confirm.wav", "x", "averyveryveryverylongsoundfilename_0123456789.wav", "d.wav" };
+    "interface_confirm.wav", "x", "averyveryveryverylongsoundfilename_0123456789.wav", "d.wav",
+    "ambient\\abcdefghijklmnopqrstuvwxyz0.wav", "ambient\\abcdefghijklmnopqrstuvwxyz01.wav" };   // 39 and 40 characters
 static void rnd_vec(vector3 *v)
 {
     if (rndi(5) == 0) { *v = snd_listener_pos; return; }
@@ -593,7 +594,7 @@ int main(int argc, char **argv)
         else if (rndi(10) == 0)
             strcpy(a.name, pool_names[8]);
         else
-            strcpy(a.name, pool_names[rndi(10)]);
+            strcpy(a.name, pool_names[rndi(12)]);
         if (f == SL_SND_GET_HANDLE && rndi(3) == 0) {
             // A name, and often the parameters, of a record in use: the search's match path.
             int k = rndi(20);

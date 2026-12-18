@@ -46,7 +46,7 @@ const MUTANTS = [
   ["snd_do_frame", "ds_do_frame();", "ds_do_frame(); ds_do_frame();", "snd"],
   ["snd_pause_all", "ds_pause_all(b);", "ds_pause_all(a);", "snd"],
   ["snd_unpause_all", "ds_unpause_all();", "ds_stop_all();", "snd"],
-  ["snd_get_handle", "if (strlen(buf) >= 0x28)", "if (strlen(buf) >= 0x27)", "snd"],
+  ["snd_get_handle", "if (strlen(buf) >= 0x28)", "if (strlen(buf) >= 0x29)", "snd"],
   ["snd_unload", "s->handle = -1;", "s->handle = -3;", "snd"],
   ["snd_free", "sounds[handle].load_failed = 0;", "sounds[handle].load_failed = 1;", "snd"],
   ["snd_level_page_in", "s->level_refs++;", "s->level_refs += 2;", "snd"],
