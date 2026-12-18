@@ -14,10 +14,19 @@
 #define SOUND_TRACE_UNIT_EAX
 #include "modern/sound_trace.h"     // round 6: the sound call log, [Debug] SoundTrace (modern/sound_trace.cpp)
 #endif
+#ifdef RUST_SOUND_LIB
+#define SOUND_LIB_PART 1
+#include "engine/rust/sound_lib_rust.h"   // round 9: the ported bodies are sound_lib_cpp_<name> (src/rust/notes/sound_lib.md)
+#undef SOUND_LIB_PART
+#endif
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/snd/snd.h"
 #include "vsdk/math/vector.h"
+#ifdef RUST_SOUND_LIB_CHECK
+#define SOUND_LIB_PART 2
+#include "engine/rust/sound_lib_rust.h"   // round 9: the world calls go through the check's recorder
+#endif
 
 // ---- GUIDs (ds.h) ------------------------------------------------------------------------------------
 // The EAX 2.0 property sets. In Sum.exe library .rdata at the end of the GUID run 0x5832c8-0x5833cf (see
@@ -179,6 +188,11 @@ int eax_save_props(const char *filename)
 
     if (f == NULL)
         return 0;
+#if defined(RUST_SOUND_LIB) || defined(SETTLE_UNINIT)
+    // Settle site (Rust port round 9, sound_lib; src/rust/notes/sound_lib.md): a failing Get leaves its field
+    // unwritten and the original prints stack garbage. The Rust and the settled reference build print 0.
+    memset(&p, 0, sizeof(p));
+#endif
     eax_get_listener_props(&p);
     fprintf(f, "%d\n", p.lRoom);
     fprintf(f, "%d\n", p.lRoomHF);
@@ -233,6 +247,11 @@ int eax_load_props(const char *filename)
     f = fopen(filename, "rt");
     if (f == NULL)
         return 0;
+#if defined(RUST_SOUND_LIB) || defined(SETTLE_UNINIT)
+    // Settle site (round 9, sound_lib): a short file leaves the fields fscanf did not read unwritten, and the
+    // original sets them from the stack. The Rust and the settled reference build set them to 0.
+    memset(&p, 0, sizeof(p));
+#endif
     fscanf(f, "%d\n", &p.lRoom);
     fscanf(f, "%d\n", &p.lRoomHF);
     fscanf(f, "%f\n", &p.flRoomRolloffFactor);
