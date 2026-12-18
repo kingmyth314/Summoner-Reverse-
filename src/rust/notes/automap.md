@@ -26,15 +26,16 @@ extern declarations in both units (all under `RUST_AUTOMAP`), `tools/rust-automa
 | Second `--mutate all`: 62 of 64; two cases strengthened, both caught; third run: 64 of 64 | 23:41 / 23:44 / 23:46-23:53 |
 | Acceptance runs by the game agent (writer-automap-level-v3, writer-automap-worldmap, 4 planted faults) | 23:51-23:52 |
 | `cargo test --release`: needed the game side behind `cfg(not(test))` (below); 210 passed | 23:53 |
+| `--rust` / `--rust-check` relinked from ab24a26e (the moved Rust), each `unresolved 0; multiply defined 0` | 23:59 |
 
 Code lines of the two units (non-blank, not a `//` comment or preprocessor line, data tables included; base 25d67f0c):
 1,639, of which 145 are the four functions not ported here: 1,494 ported. The Rust: 1,989 such lines.
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
-**Step 1, open functions (Observed, 2026-12-17).** 68 addressed functions, the folded `automap_leave`
-(`empty_function`, 0x4f13e0) and the inline `automap_get_zoom`. In `src/decomp/vc6-matches.txt` 67 match and one
-differs: `automap_draw_map` (0x403750, `Confidence: likely`: the two map draws end in one shared call that VC6
+**Step 1, open functions (Observed, 2026-12-17).** 67 addressed functions (32 + 35), the folded `automap_leave`
+(`empty_function`, 0x4f13e0) and the inline `automap_get_zoom`. In `src/decomp/vc6-matches.txt` 66 match and one
+differs (the strict sweep says the same: 66 match, 1 differ): `automap_draw_map` (0x403750, `Confidence: likely`: the two map draws end in one shared call that VC6
 cross-jumps; the i / j counters share stack slots with the map origin).
 
 **Step 2, reading against the disassembly (Observed).** `automap_draw_map` read instruction by instruction against
@@ -49,7 +50,7 @@ revealed-cell rectangles); the camera icon (`size = (int)(cam_h * mask_scale * z
 * 0.5 + 0.5) + view_x + sx`, y = `view_y - (int)(cos(h) * size * 0.5 + 0.5) + sy`, scale `mask_scale * zoom`, the
 heading); the you-are-here marker (the multiplayer party loop without the view offset, as the source); the label loop
 (`point_in_rect(pos, 0, 0, map_w, map_h)`, then `automap_map_point_revealed(.., true)`, then `automap_draw_label`); the
-clip restored. No behavioural difference. Every other function byte-matches, so its constants, branches, call targets
+clip restored. No behavioural difference. The other 66 byte-match, so its constants, branches, call targets
 and x87 order are the original's by construction. The 64-bit build's float expressions (in double,
 `-ffp-eval-method=double`) are reproduced in the Rust and checked by the difftest against clang's own compile of the
 C++.
@@ -78,10 +79,10 @@ C++.
 - `automap_labels_parse_table` keeps the original's latent loop (label 0 overwritten when full); in the 64-bit build
   `FIXED_BUILD: K6 MapLabelLimit` makes `automap_label_alloc` return -1 when full (ported as the fixed build's branch).
 
-**Step 4 (dual calls against the original):** struck for all 68, with the reason. `automap_draw_map`, the only
+**Step 4 (dual calls against the original):** struck for all 67, with the reason. `automap_draw_map`, the only
 non-matching function, only draws: the dual-call checker compares memory and the return value, and `automap_draw_map`
 writes no game memory (the clip it sets it puts back; its other effects are draw calls, which GrTrace and the screen
-trace's draw hash compare between the builds, and which a dual call would issue twice). The other 67 byte-match, so a
+trace's draw hash compare between the builds, and which a dual call would issue twice). The other 66 byte-match, so a
 dual call can only show what the byte match proves. Nothing was written to `R9\dual\requests.md`.
 
 **The scope ledger (callers read in the source, 2026-12-17):**
@@ -201,11 +202,11 @@ mutant in the difftest (every function has one: the mutant list in `tools/rust-a
 | automap_labels_clear | 0x4302a0 | compared | (a) load; (b) |
 | automap_labels_reset_default | 0x4302b0 | compared | (a) writer-console-r9; (b) |
 | cmd_save_map_labels | 0x430430 | trace-only (console, files) | (b) only: kept out of every game scenario on purpose (it rewrites automap_labels.tbl in the test folder) |
-| state_debug_help_enter | 0x430ad0 | compared | (b); (a) if writer-states-credits-debughelp reaches state 7 |
-| state7_leave | 0x430b10 | compared | (b); as above |
-| state7_frame | 0x430b20 | trace-only (input, state, draws) | (b); as above |
-| state_credits_enter | 0x430b80 | trace-only (screen) | (b); (a) writer-credits-mainmenu / writer-states-credits-debughelp when run |
-| state_credits_frame | 0x430b90 | trace-only | (b); as above |
+| state_debug_help_enter | 0x430ad0 | compared | (a) writer-states-credits-debughelp, through the harness only (`calli 401020 7`: no code sets state 7); (b) |
+| state7_leave | 0x430b10 | compared | (a) as above (harness); (b) |
+| state7_frame | 0x430b20 | trace-only (input, state, draws) | (a) as above (harness, 480 calls); (b) |
+| state_credits_enter | 0x430b80 | trace-only (screen) | (a) writer-credits-mainmenu (player path: the main menu's credits button, goto_credits, state 9); (b) |
+| state_credits_frame | 0x430b90 | trace-only | (a) writer-credits-mainmenu; (b) |
 | automap_labels_parse_table | 0x42fd40 | left in C++ (TextFile local with a destructor) | - |
 | automap_labels_save | 0x430580 | left in C++ (TextFile and File locals) | - |
 | pxo_read_login | 0x42f1e0 | not ported (multiplayer only) | - |
@@ -275,11 +276,17 @@ Exes built from 3deb697c: `--rust`, `--rust-check`; the game agent's settled ref
 | writer-automap-level-v3 | 3,190 | state trace and ScreenTrace (state and draw hash) identical; GrTrace first differs at frame 120, kind tmapper (count equal, sub-hash differs) | state, ScreenTrace identical; GrTrace frame 1 (the loading screen, as every lane's check exe) | 0 `differs` in 41,495 compared calls (automap_frame 2,064 compared of 2,072, handle_click 1,664 of 1,670, label_text_input 302, drag_scroll 70, is_cell_revealed 11,208 sampled of 168,398) |
 | writer-automap-worldmap | 1,580 | state trace and ScreenTrace identical; GrTrace first differs at frame 1340, kind tmapper | state, ScreenTrace identical; GrTrace frame 1 | 0 `differs` in 6,323 compared calls (worldmap_frame 1,798 of 1,802; each marker function 1,801; reveal_cell 198,505) |
 
-The GrTrace tmapper differences: the same frames differ between the coverage build and plain (both C++ only) in the
-writer's own runs of these scenarios (`R9\scen-queue\writer-automap-level.result`, `-worldmap.result`: "coverage vs
+The GrTrace tmapper differences. Observed in the source (2026-12-17 23:58): `gr_bitmap_float` (vsdk/gr.cpp, 0x507100)
+fills its four stack vertices' sx, sy, u, v, sw and `_unk1a = 1` but never `z`, and `modern/gr_trace.cpp`'s
+`grt_vertex` hashes `v->z` of every tmapper vertex: each gr_bitmap_float call hashes stale stack bytes. Both scenarios'
+first difference is the first frame with a gr_bitmap_float call (the map's camera icon at frame 120; the world map's
+off-screen markers at frame 1340), the call counts are equal, and the screen trace's draw hash, which takes
+ui_gr_bitmap_float's arguments, is identical: the Rust passes the same values. Reported to the lead
+(`R9\lead\requests.md`, 23:59, with a proposed settle site or a narrower hash) and the C-line dump requested of the
+game agent to make the z difference itself Observed. Also, the same frames differ between the coverage build and plain
+(both C++ only) in the writer's own runs of these scenarios (`R9\scen-queue\writer-automap-level.result`, `-worldmap.result`: "coverage vs
 plain ... first difference: epoch 1 frame 120 / 1340, kind tmapper"), while two plain runs are identical; so the
-tmapper sub-hash depends on the exe, not on this port (Inferred; the tmapper is gr_bitmap_float's path: the camera
-icon and the world map markers). Open for the lead: name the call with `GrTraceDumpFrom/To` on both builds.
+tmapper sub-hash depends on the exe, not on this port (Inferred from those runs and the source read above).
 
 **Planted faults (against settled):** fault 1 on writer-automap-level-v3: caught at frame 120 by the screen trace's
 state hash (1,732 frames) and the draw hash, and by the state trace from frame 660; fault 2: draw hash only (2,070
@@ -302,6 +309,8 @@ automap-rdrag, writer-r9-journal-automap, writer-console-r9 and writer-states-cr
   `--rust-check` (no `rust automap: ... differs` line); the planted faults with `#ini Debug RustAutomapFault=1..4`.
   Never run `save_map_labels` in a scenario (it rewrites automap_labels.tbl in the test folder).
 - Shared-file requests: none open (the screen-trace fields landed in format 4).
-- Open: the GrTrace tmapper difference between exes (above); `cmd_save_map_labels` is class (b) only on purpose;
-  states 7 and 9 are reached only through the harness (writer-states-credits-debughelp, `calli`), class (a) with that
-  note once it runs.
+- Open: the GrTrace tmapper difference (above: gr_bitmap_float's unwritten z hashed by gr_trace; GrTrace is not
+  identical between settled and `--rust` until the lead settles or narrows it); `cmd_save_map_labels` is class (b) only
+  on purpose; state 7 is reached only through the harness (writer-states-credits-debughelp, `calli`).
+- The `--rust` / `--rust-check` exes of the acceptance runs above are from 3deb697c; rebuilt from ab24a26e (the
+  cfg(not(test)) move, no code change) for the remaining runs (`R9\automap\builds4.log`).
