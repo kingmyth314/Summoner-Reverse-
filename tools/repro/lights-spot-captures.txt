@@ -1,0 +1,33 @@
+# testsaves/21-titus.sav (IkaemosBottomInt2), 2026-12-18, round 10 porter (module lights, src/rust/notes/lights.md), WRITTEN
+# WITHOUT A RUN (the porters do not run the game). The level is one of the few with spot lights (round 6's reach:
+# light_create_spot runs only in levels48 and the two writer-late_bosses-titus scenarios). The first 7,200 frames of
+# writer-late_bosses-titus-level, with captures: what lights_shade_vertices gives the character meshes is inside the
+# renderer trace's "mesh" call and in no record, so only the pictures (and GlTrace) see it. Reached: the spot light's case
+# of lights_shade_point on characters (instances: inst_pos, inst_dir), the selection of the nearest lights, the attached
+# lights of the fight's effects. `level` at 2,700 with the intro's game_flags bit clear, as that scenario.
+# Kind: harness (level, npcgoto, immortal).
+#ini ConsoleKeys Numpad1=immortal
+atframe 1200
+capture lights-spot-1200
+atframe 2700
+info
+party
+poke 609fe0 1
+level IkaemosBottomInt2 IkaemosBottomInt2
+atframe 3600
+info
+capture lights-spot-3600
+atframe 4800
+capture lights-spot-4800
+atframe 6000
+info
+postkey Numpad1
+npcgoto Titus
+atframe 6300
+capture lights-spot-6300
+atframe 6600
+party
+capture lights-spot-6600
+atframe 7200
+capture lights-spot-7200
+party

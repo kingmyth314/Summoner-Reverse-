@@ -12,7 +12,14 @@
 #include "vsdk/ca/character_instance.h"
 #include "vsdk/ca/character.h"
 #include "vsdk/gr/gr.h"
+#ifdef RUST_LIGHTS
+#include "engine/rust/lights_rust.h"   // the Rust port (round 10): the windows below
+#endif
 
+#ifdef RUST_LIGHTS
+#define render cpp_render
+#define character_instance character_instance_lights_cpp
+#endif
 // 0x520420  Confidence: exact (thiscall, ret 0xc). Skips everything when light->_unk08 is 0; sets the
 // matrices, copies the tint into the light record and makes this instance current; then (unless bit 0
 // of light->_unk00, which returns with the instance still current) draws the current LOD's mesh, or
@@ -35,3 +42,7 @@ void character_instance::render(vector3 *pos, matrix *orient, gr_light_desc *lig
     ca_render_mesh(pos, orient, light);
     ca_render_set_instance(NULL, NULL);
 }
+#ifdef RUST_LIGHTS
+#undef render
+#undef character_instance
+#endif

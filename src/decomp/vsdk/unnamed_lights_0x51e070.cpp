@@ -20,6 +20,9 @@
 #include "vsdk/gr/gr.h"
 #include "vsdk/bmpman/bmpman.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (HiResInterface)
+#ifdef RUST_LIGHTS
+#include "engine/rust/lights_rust.h"   // the Rust port (round 10): the windows below
+#endif
 
 // ---- .data -----------------------------------------------------------------------------------------
 int lights_max_per_object = 2;                    // 0x5a8900
@@ -42,6 +45,9 @@ bool lights_dynamic_enabled;                      // 0x2cb45c1
 int lights_shade_calls;                           // 0x2cb45c4
 int lights_shade_light_total;                     // 0x2cb45c8
 
+#ifdef RUST_LIGHTS
+#define light_reset_all cpp_light_reset_all
+#endif
 // 0x51e0c0  Confidence: exact (memset as REP STOSD of 0x39d0 dwords; light_count = 0 written before it, VC6
 // stores the constant after).
 void light_reset_all()
@@ -52,7 +58,13 @@ void light_reset_all()
     memset(lights, 0, sizeof(lights));
     lights_collect_enabled();
 }
+#ifdef RUST_LIGHTS
+#undef light_reset_all
+#endif
 
+#ifdef RUST_LIGHTS
+#define light_set_all_enabled cpp_light_set_all_enabled
+#endif
 // 0x51e100  Confidence: exact (a bool argument into the signed one-bit field: `and cl, 1 / movzx cx, cl`, and
 // `and dh, -0x41` for the clear; D7904 amends D4006).
 void light_set_all_enabled(bool on)
@@ -62,7 +74,13 @@ void light_set_all_enabled(bool on)
     for (l = light_list_head.next; l != &light_list_head; l = l->next)
         l->enabled = on;
 }
+#ifdef RUST_LIGHTS
+#undef light_set_all_enabled
+#endif
 
+#ifdef RUST_LIGHTS
+#define light_transform_to_instance cpp_light_transform_to_instance
+#endif
 // 0x51e140  Confidence: exact (the temporaries of the out-of-line operators share stack slots).
 // The position (and a spot light's direction) in the space of the current gr instance.
 void light_transform_to_instance(light *l)
@@ -83,7 +101,13 @@ void light_transform_to_instance(light *l)
     }
     }
 }
+#ifdef RUST_LIGHTS
+#undef light_transform_to_instance
+#endif
 
+#ifdef RUST_LIGHTS
+#define light_set_ambient cpp_light_set_ambient
+#endif
 // 0x51e230  Confidence: exact.
 void light_set_ambient(float r, float g, float b)
 {
@@ -92,6 +116,9 @@ void light_set_ambient(float r, float g, float b)
     light_ambient_g = g;
     light_ambient_b = b;
 }
+#ifdef RUST_LIGHTS
+#undef light_set_ambient
+#endif
 
 // 0x51e260  Confidence: exact.
 void light_get_ambient(float *r, float *g, float *b)
@@ -101,6 +128,9 @@ void light_get_ambient(float *r, float *g, float *b)
     *b = light_ambient_b;
 }
 
+#ifdef RUST_LIGHTS
+#define light_create_point cpp_light_create_point
+#endif
 // 0x51e290  Confidence: exact. No check of light_alloc's -1: with 400 lights in use the record before
 // the table (the end of lights_selection) is written (game bug, NOTES.md).
 int light_create_point(const vector3 *pos, float inner, float outer, float intensity, float r,
@@ -124,13 +154,25 @@ int light_create_point(const vector3 *pos, float inner, float outer, float inten
         light_change_count++;
     return i;
 }
+#ifdef RUST_LIGHTS
+#undef light_create_point
+#endif
 
+#ifdef RUST_LIGHTS
+#define light_get cpp_light_get
+#endif
 // 0x51e360  Confidence: exact.
 light *light_get(int index)
 {
     return &lights[index];
 }
+#ifdef RUST_LIGHTS
+#undef light_get
+#endif
 
+#ifdef RUST_LIGHTS
+#define light_alloc cpp_light_alloc
+#endif
 // 0x51e380  Confidence: exact (the loop's normal exit returns -1 directly; the >= 400 test after it
 // only guards the break).
 int light_alloc()
@@ -147,7 +189,13 @@ int light_alloc()
     list_append(&light_list_head, &lights[i]);
     return i;
 }
+#ifdef RUST_LIGHTS
+#undef light_alloc
+#endif
 
+#ifdef RUST_LIGHTS
+#define light_create_spot cpp_light_create_spot
+#endif
 // 0x51e3f0  Confidence: exact (D19600: the clamp stored through a one-float array, which places its fstp
 // after the type store). Intensity clamped to 0..1 (the point lights are not clamped).
 int light_create_spot(const vector3 *pos, const vector3 *dir, float angle_a, float angle_b, float inner,
@@ -180,7 +228,13 @@ int light_create_spot(const vector3 *pos, const vector3 *dir, float angle_a, flo
         light_change_count++;
     return i;
 }
+#ifdef RUST_LIGHTS
+#undef light_create_spot
+#endif
 
+#ifdef RUST_LIGHTS
+#define light_delete cpp_light_delete
+#endif
 // 0x51e540  Confidence: exact. Unlocks the bitmap only for types 1 and 4, which this unit never makes:
 // a spot light's projected bitmap (type 3, locked by light_sample_projected_bitmap) stays locked.
 void light_delete(int index)
@@ -202,6 +256,9 @@ void light_delete(int index)
     list_remove(l);
     light_count--;
 }
+#ifdef RUST_LIGHTS
+#undef light_delete
+#endif
 
 // 0x51e5e0  Confidence: exact.
 void light_set_pos(int index, const vector3 *pos)
@@ -305,6 +362,9 @@ void light_get_spot_dir(int index, vector3 *dir)
     }
 }
 
+#ifdef RUST_LIGHTS
+#define light_set_spot_angles cpp_light_set_spot_angles
+#endif
 // 0x51e850  Confidence: exact (FCOS inline: cos with /Oi).
 void light_set_spot_angles(int index, float a, float b)
 {
@@ -319,6 +379,9 @@ void light_set_spot_angles(int index, float a, float b)
             light_change_count++;
     }
 }
+#ifdef RUST_LIGHTS
+#undef light_set_spot_angles
+#endif
 
 // 0x51e8c0  Confidence: exact.
 void light_get_spot_angles(int index, float *a, float *b)
@@ -334,6 +397,9 @@ void light_get_spot_angles(int index, float *a, float *b)
     }
 }
 
+#ifdef RUST_LIGHTS
+#define lights_collect_enabled cpp_lights_collect_enabled
+#endif
 // 0x51e910  Confidence: exact (the count is kept in a register and stored at the end). Selection
 // level 0: every light with a type and the enabled bit; one level is in use afterwards.
 void lights_collect_enabled()
@@ -347,7 +413,13 @@ void lights_collect_enabled()
             lights_selection[0][lights_selection_counts[0]++] = l;
     }
 }
+#ifdef RUST_LIGHTS
+#undef lights_collect_enabled
+#endif
 
+#ifdef RUST_LIGHTS
+#define lights_select_nearest cpp_lights_select_nearest
+#endif
 // 0x51e970  Confidence: exact (D11203). Rebuilds level 0, then pushes a level with the enabled point and spot
 // lights (dynamic ones only when lights_dynamic_enabled) whose outer radius reaches pos, sorted by
 // their brightest channel at pos, cut to lights_max_per_object. a and radius are not read.
@@ -385,7 +457,13 @@ int lights_select_nearest(int a, const vector3 *pos, float radius)
         lights_selection_counts[d] = lights_max_per_object;
     return lights_selection_counts[d];
 }
+#ifdef RUST_LIGHTS
+#undef lights_select_nearest
+#endif
 
+#ifdef RUST_LIGHTS
+#define light_compare_brightness cpp_light_compare_brightness
+#endif
 // 0x51eb10  Confidence: exact. Brightest first.
 int light_compare_brightness(const void *a, const void *b)
 {
@@ -398,13 +476,25 @@ int light_compare_brightness(const void *a, const void *b)
         return 1;
     return 0;
 }
+#ifdef RUST_LIGHTS
+#undef light_compare_brightness
+#endif
 
+#ifdef RUST_LIGHTS
+#define lights_pop_selection cpp_lights_pop_selection
+#endif
 // 0x51eb50  Confidence: exact.
 void lights_pop_selection()
 {
     lights_selection_depth--;
 }
+#ifdef RUST_LIGHTS
+#undef lights_pop_selection
+#endif
 
+#ifdef RUST_LIGHTS
+#define lights_transform_selection cpp_lights_transform_selection
+#endif
 // 0x51eb60  Confidence: exact.
 void lights_transform_selection()
 {
@@ -417,6 +507,9 @@ void lights_transform_selection()
             light_transform_to_instance(lights_selection[d][i]);
     }
 }
+#ifdef RUST_LIGHTS
+#undef lights_transform_selection
+#endif
 
 // 0x51ebb0  Confidence: exact.
 int lights_get_selection_count()
@@ -448,6 +541,9 @@ light *lights_get_selected(int i)
     return lights_selection[lights_selection_depth - 1][i];
 }
 
+#ifdef RUST_LIGHTS
+#define lights_shade_point cpp_lights_shade_point
+#endif
 // 0x51ec70  Confidence: exact (D19601: the spot case has its own dot, keeps the minimum in atten and
 // takes ang_u through a one-float array). Point lights: the cosine to the normal (or 1 without one),
 // full inside the inner radius, fading linearly to 0 at the outer one. Spot lights: within the cone
@@ -551,7 +647,13 @@ void lights_shade_point(light *l, vector3 *color, const vector3 *pos, const vect
     }
     }
 }
+#ifdef RUST_LIGHTS
+#undef lights_shade_point
+#endif
 
+#ifdef RUST_LIGHTS
+#define light_sample_projected_bitmap cpp_light_sample_projected_bitmap
+#endif
 // 0x51f0d0  Confidence: exact. (u, v) wrapped onto the bitmap; locked when it has no data (and never
 // unlocked here). Formats 1 and 3-7; any other leaves the colour uninitialised (game bug, NOTES.md).
 vector3 light_sample_projected_bitmap(float u, float v, int bm)
@@ -564,6 +666,10 @@ vector3 light_sample_projected_bitmap(float u, float v, int bm)
     int x, y;
     ubyte *p;
     ushort px;
+
+#if defined(RUST_LIGHTS) || defined(SETTLE_UNINIT)
+    c.set(0.0f, 0.0f, 0.0f);   // any other format: the Rust port's settled value (src/rust/notes/lights.md)
+#endif
 
 #ifdef FIXED_BUILD
     // fixed build: HiResInterface. The pixels are read here, so the real size (bm_get_dimensions may report
@@ -624,7 +730,13 @@ vector3 light_sample_projected_bitmap(float u, float v, int bm)
     }
     return vector3(c);
 }
+#ifdef RUST_LIGHTS
+#undef light_sample_projected_bitmap
+#endif
 
+#ifdef RUST_LIGHTS
+#define lights_shade_vertices cpp_lights_shade_vertices
+#endif
 // 0x51f3b0  Confidence: exact (D11203). The ambient light (unless dynamic_only) plus every enabled light of the
 // current selection: dynamic ones when `dynamic`, static ones unless `dynamic_only`; each channel
 // clamped to 0..1. colour is not read.
@@ -662,24 +774,45 @@ void lights_shade_vertices(ubyte *r, ubyte *g, ubyte *b, const vector3 *pos, con
     *g = (ubyte)(c.y * 255.0f);
     *b = (ubyte)(c.z * 255.0f);
 }
+#ifdef RUST_LIGHTS
+#undef lights_shade_vertices
+#endif
 
+#ifdef RUST_LIGHTS
+#define lights_set_max_per_object cpp_lights_set_max_per_object
+#endif
 // 0x51f530  Confidence: exact.
 void lights_set_max_per_object(int n)
 {
     lights_max_per_object = n;
 }
+#ifdef RUST_LIGHTS
+#undef lights_set_max_per_object
+#endif
 
+#ifdef RUST_LIGHTS
+#define lights_set_detail_flag cpp_lights_set_detail_flag
+#endif
 // 0x51f540  Confidence: exact.
 void lights_set_detail_flag(bool on)
 {
     lights_detail_flag = on;
 }
+#ifdef RUST_LIGHTS
+#undef lights_set_detail_flag
+#endif
 
+#ifdef RUST_LIGHTS
+#define lights_set_dynamic_enabled cpp_lights_set_dynamic_enabled
+#endif
 // 0x51f550  Confidence: exact.
 void lights_set_dynamic_enabled(bool on)
 {
     lights_dynamic_enabled = on;
 }
+#ifdef RUST_LIGHTS
+#undef lights_set_dynamic_enabled
+#endif
 
 // 0x51f560  Confidence: likely (the order of the temporaries in the reflection expression). For each
 // enabled point light of the selection (dynamic ones only when `dynamic`) within its outer radius and
@@ -764,6 +897,9 @@ bool lights_calc_point_specular_color(const vector3 *pos, const vector3 *normal,
     return found;
 }
 
+#ifdef RUST_LIGHTS
+#define gr_env_map_uv cpp_gr_env_map_uv
+#endif
 // 0x51f960  Confidence: likely (atan2 as the FPATAN intrinsic). u from the angle of the reflected view
 // vector around y, v from its height.
 void gr_env_map_uv(float *u, float *v, const vector3 *pos, const vector3 *normal)
@@ -776,6 +912,9 @@ void gr_env_map_uv(float *u, float *v, const vector3 *pos, const vector3 *normal
     *u = ((float)atan2(r.z, r.x) * 0.31830987f + 1.0f) * 0.5f;
     *v = (1.0f - r.y) * 0.5f;
 }
+#ifdef RUST_LIGHTS
+#undef gr_env_map_uv
+#endif
 
 // 0x51fa20  Confidence: exact (no AND 1: a bool argument; the light pointer in a local).
 void light_set_dynamic(int index, bool dynamic)
