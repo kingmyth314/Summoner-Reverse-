@@ -1,0 +1,171 @@
+# testsaves/spots/shop-lenele-arms-merchant.sav (the Lenele dock beside the Arms Merchant; five journal quests)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-journal.mjs). The journal (screen 10,
+# game/new_journal.cpp) through the player's own keys and clicks only, first with a shopkeeper set (the shop opened
+# by the player as in tools/repro/shop-walkup.txt, whose first 1,125 frames are copied here unchanged: a click on the
+# merchant, his trade topic), then without. Player path (info / capture / party / dlg only read).
+#  1. Q in the shop (buysell_handle_click's Q -> screen 10). Rows of both lists (journal_select_quest); the wheel over
+#     the left list, the right list and the description (journal_list_page_down / _up (0) and (1),
+#     journal_desc_page_down / _up: called whatever the counts; the lists hold at most 5 quests, under the page of
+#     10, so the list arrows stay disabled); the description's arrows (enabled only for a description longer than 10
+#     lines: Unknown which quest has one).
+#  2. The top-left arrow (journal_goto_shop_or_status with a shopkeeper: the shop, screen 7); Q (journal); B
+#     (journal's B with a shopkeeper: the shop); Q; R (status); Esc; Q; I (inventory); Esc.
+#  3. Q (the shopkeeper is cleared when the shop closed to the game: Unknown); B (without one: no screen change); Q
+#     closes (journal's Q).
+# Positions as writer-r9-journal-automap (round 8, ran): rows at game x 246 / 768 from y 152, 24 apart (capture
+# 391 / 880, 154 + 22.5 r), the description arrows (1096, 477) / (1096, 664), the top-left arrow (204, 47); the
+# description at journal_desc_pos (48, 493) -> capture (205, 462), the wheel at (400, 480) over its first lines.
+# 3315 frames = 55 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=3375
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3375
+atframe 100
+info
+party
+atframe 380
+move 650 295
+atframe 400
+click 650 295
+atframe 645
+info
+dlg
+capture sw-talk
+atframe 665
+move 240 214
+atframe 685
+click 240 214
+atframe 885
+info
+dlg
+capture sw-b
+atframe 905
+move 240 237
+atframe 925
+click 240 237
+atframe 1125
+atframe 1145
+postkey Q
+atframe 1225
+info
+capture js-a
+atframe 1245
+move 391 154
+atframe 1265
+click 391 154
+atframe 1305
+move 391 176
+atframe 1325
+click 391 176
+atframe 1365
+move 391 199
+atframe 1385
+click 391 199
+atframe 1425
+move 880 154
+atframe 1445
+click 880 154
+atframe 1485
+move 880 176
+atframe 1505
+click 880 176
+atframe 1545
+capture js-b
+atframe 1565
+move 391 200
+atframe 1585
+postmsg 20a ff880000 0
+atframe 1615
+postmsg 20a 780000 0
+atframe 1635
+move 880 200
+atframe 1655
+postmsg 20a ff880000 0
+atframe 1685
+postmsg 20a 780000 0
+atframe 1705
+move 391 154
+atframe 1725
+click 391 154
+atframe 1765
+move 400 480
+atframe 1785
+postmsg 20a ff880000 0
+atframe 1815
+capture js-c
+atframe 1825
+postmsg 20a 780000 0
+atframe 1855
+move 1096 664
+atframe 1875
+click 1096 664
+atframe 1915
+move 1096 664
+atframe 1935
+click 1096 664
+atframe 1975
+move 1096 477
+atframe 1995
+click 1096 477
+atframe 2035
+move 1096 477
+atframe 2055
+click 1096 477
+atframe 2095
+capture js-d
+atframe 2115
+move 204 47
+atframe 2135
+click 204 47
+atframe 2215
+info
+capture js-e
+atframe 2235
+postkey Q
+atframe 2315
+info
+atframe 2335
+postkey B
+atframe 2415
+info
+atframe 2435
+postkey Q
+atframe 2515
+info
+atframe 2535
+postkey R
+atframe 2615
+info
+atframe 2635
+postkey Esc
+atframe 2715
+info
+atframe 2735
+postkey Q
+atframe 2815
+info
+atframe 2835
+postkey I
+atframe 2915
+info
+atframe 2935
+postkey Esc
+atframe 3015
+info
+atframe 3035
+postkey Q
+atframe 3115
+info
+atframe 3135
+postkey B
+atframe 3215
+info
+capture js-f
+atframe 3235
+postkey Q
+atframe 3315
+info
+party
+atframe 3375
+info

@@ -1,0 +1,94 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind, Jekhar; Azha near, not yet fighting)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-assess2.mjs). VERSION 2 of
+# writer-assess-skill (v1 RAN 22:29, repeatable, the screen did not open; Observed in its captures: the Examination
+# tab of Rosalind's roll-out holds Assess as row 0 (skill 6), the row's release closed the roll-out and armed the
+# target cursor (as-c, frame 480), but a click on a party PORTRAIT is no Assess target: it showed Joseph's tooltip,
+# and the second one selected Flece). The assessment screen (screen 20, game/new_assess.cpp) opened by the Assess
+# skill on a character in the world, through the player's own keys and clicks only (info / capture / party only
+# read). Player path.
+#  1. F7 (Rosalind), the HUD's Skills icon, the Examination tab (4th), row 0 (Assess: character_use_skill ->
+#     ui_pending_use_skill 0x46, the target cursor), as in v1 up to frame 480.
+#  2. Frame 480: a click on Azha, where v1's capture of that frame shows him (590, 150; the AUTO camera turns, so the
+#     click is timed to that frame: a repeatable run shows the same view at the same frame) -> world_mouse_frame ->
+#     character_use_skill_on(0x46, Azha): Rosalind's skill against his level x 0.04 -> interface_set_screen(20):
+#     assess_init, assess_format_info. If the skill loses, the cooldown and the miss feedback play instead (captures
+#     say).
+#  3. On the screen: the down arrow twice, the up arrow (assess_scroll_*), the wheel down and up over the text
+#     (assess_page_*), a drag on the scrollbar track (assess_drag_scrollbar if the thumb is there), the close button.
+# Positions as v1 (which hit the HUD icon, the tab and the row). 1630 frames = 27 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1690
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1690
+atframe 120
+info
+party
+postkey F7
+atframe 180
+party
+atframe 200
+move 939 693
+atframe 220
+click 939 693
+atframe 300
+info
+capture as2-a
+atframe 320
+move 422 143
+atframe 340
+click 422 143
+atframe 400
+capture as2-b
+atframe 420
+move 215 272
+atframe 440
+click 215 272
+atframe 480
+click 590 150
+atframe 540
+info
+capture as2-c
+atframe 560
+move 836 455
+atframe 580
+click 836 455
+atframe 620
+move 836 455
+atframe 640
+click 836 455
+atframe 680
+move 836 282
+atframe 700
+click 836 282
+atframe 740
+move 445 330
+atframe 760
+postmsg 20a ff880000 0
+atframe 790
+postmsg 20a 780000 0
+atframe 820
+move 830 330
+atframe 840
+down left
+atframe 850
+move 830 360
+atframe 860
+move 830 390
+atframe 870
+up left
+atframe 910
+capture as2-d
+atframe 930
+move 814 230
+atframe 950
+click 814 230
+atframe 1030
+info
+capture as2-e
+atframe 1630
+info
+party
+capture as2-f
+atframe 1690
+info

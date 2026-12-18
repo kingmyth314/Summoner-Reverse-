@@ -1,0 +1,357 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-options.mjs). The options screen (screen 12,
+# game/new_options.cpp) opened from the PLAY MENU, every control through the player's own clicks and keys (info /
+# capture only read). Player path. Three visits:
+#  1. Esc, Options (playmenu_button_action 5 -> ui_open_options -> options_init(in game): pauses). The four knobs dragged
+#     (options_drag_sliders): effects 0.5 -> 0.8 -> 0.0 -> 0.5 (options_set_sfx_volume, live), music 0.5 -> 1.0 -> 0.5
+#     (options_set_music_volume), camera speed 1.0 -> 2.0 -> 1.0 (options_set_camera_speed), gamma 1.0 -> 1.75 -> 1.0
+#     (options_apply_gamma, live: gr_set_gamma). Every box clicked and put back: EAX off / on (disabled without an EAX
+#     device: nothing happens), solo confirm, combat chaining, invert camera, the dialogue camera 1, 2, 0, cfg_3c,
+#     party model detail 0, 1, 2, model detail 0, 1, 2, texture quality 0, 2, lightmaps twice, cfg_21 twice, detail_24
+#     0, 1, 2, fog 1, 2, 0, antialias on (hidden and inert without card support) / off, cfg_34 off / on. Cancel (73 ->
+#     74: options_close, options_leave -> options_restore_volumes; nothing saved).
+#  2. Esc, Options, invert on / off, dialogue camera 1 / 0, Accept (71 -> 72: options_flags 4, options_leave ->
+#     options_apply_and_save: Summoner_options, summoner_cfg_save, options_apply_detail).
+#  3. Esc, Options, Esc (options_handle_click's Esc).
+# SETTINGS LEFT AS FOUND: both test folders' summoner.cfg hold (Observed 2026-12-17, read with xxd, the two files
+# alike): effects 0.5, music 0.5, EAX 1, invert 0, combat 0, solo 0, dialogue camera 0, details 2 / 2, texture 2,
+# lightmaps_off 1, cfg_21 1, detail_24 2, fog 0, antialias 0, gamma 1.0, cfg_34 1, camera 1.0, cfg_3c 1. Every value
+# is put back before Cancel or Accept, and the knobs are released where they quantize back to the start (0.5 =
+# 5 x 0.1, camera speed at the left end = 1.0, gamma step 2 = 0.7 + 0.3 = 1.0; options_drag_sliders rounds to 0.1),
+# so the Accept writes the same values. Check: compare summoner.cfg's bytes before and after the run (the game agent).
+# The registry is not written by this screen (summoner_cfg_save writes summoner.cfg only: game/summoner.cpp); gamma is
+# also live (gr_set_gamma) and is back at 1.0 before the screen closes.
+# Positions: capture pixels of the 2560x1440 test window, cx = 160 + 0.9375 gx, cy = 0.9375 gy from the 1024 column
+# of options_button_defs, 10 game pixels inside each box's corner (invert on (309, 510) and off (400, 510) ran in
+# writer-ui-options), the knobs at their computed centres (slider x + value * width), y 5 game pixels inside;
+# Accept (1001, 43) and Cancel (1073, 44) (Cancel ran) 15 pixels inside; the play menu's Options (637, 418) ran.
+# 4140 frames = 69 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=4200
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=4200
+atframe 120
+info
+postkey Esc
+atframe 160
+move 637 418
+atframe 180
+click 637 418
+atframe 240
+info
+capture opp-a
+atframe 260
+move 336 150
+atframe 280
+down left
+atframe 290
+move 354 150
+atframe 300
+move 371 150
+atframe 310
+move 389 150
+atframe 320
+up left
+atframe 350
+capture opp-b
+atframe 360
+move 389 150
+atframe 380
+down left
+atframe 390
+move 338 150
+atframe 400
+move 287 150
+atframe 410
+move 236 150
+atframe 420
+up left
+atframe 440
+move 248 150
+atframe 460
+down left
+atframe 470
+move 277 150
+atframe 480
+move 307 150
+atframe 490
+move 336 150
+atframe 500
+up left
+atframe 530
+move 336 215
+atframe 550
+down left
+atframe 560
+move 367 215
+atframe 570
+move 399 215
+atframe 580
+move 430 215
+atframe 590
+up left
+atframe 620
+capture opp-c
+atframe 630
+move 424 215
+atframe 650
+down left
+atframe 660
+move 395 215
+atframe 670
+move 365 215
+atframe 680
+move 336 215
+atframe 690
+up left
+atframe 720
+move 463 503
+atframe 740
+down left
+atframe 750
+move 513 503
+atframe 760
+move 564 503
+atframe 770
+move 614 503
+atframe 780
+up left
+atframe 810
+capture opp-d
+atframe 820
+move 614 503
+atframe 840
+down left
+atframe 850
+move 556 503
+atframe 860
+move 498 503
+atframe 870
+move 440 503
+atframe 880
+up left
+atframe 910
+move 886 659
+atframe 930
+down left
+atframe 940
+move 925 659
+atframe 950
+move 965 659
+atframe 960
+move 1004 659
+atframe 970
+up left
+atframe 1000
+capture opp-e
+atframe 1010
+move 997 659
+atframe 1030
+down left
+atframe 1040
+move 960 659
+atframe 1050
+move 923 659
+atframe 1060
+move 886 659
+atframe 1070
+up left
+atframe 1100
+capture opp-f
+atframe 1140
+move 406 330
+atframe 1160
+click 406 330
+atframe 1200
+move 315 330
+atframe 1220
+click 315 330
+atframe 1260
+move 315 454
+atframe 1280
+click 315 454
+atframe 1320
+move 406 454
+atframe 1340
+click 406 454
+atframe 1380
+move 527 454
+atframe 1400
+click 527 454
+atframe 1440
+move 647 454
+atframe 1460
+click 647 454
+atframe 1500
+move 309 510
+atframe 1520
+click 309 510
+atframe 1560
+move 400 510
+atframe 1580
+click 400 510
+atframe 1620
+move 566 582
+atframe 1640
+click 566 582
+atframe 1680
+move 566 609
+atframe 1700
+click 566 609
+atframe 1740
+move 438 582
+atframe 1760
+click 438 582
+atframe 1800
+move 394 668
+atframe 1820
+click 394 668
+atframe 1860
+move 558 668
+atframe 1880
+click 558 668
+atframe 1920
+move 814 214
+atframe 1940
+click 814 214
+atframe 1980
+move 814 241
+atframe 2000
+click 814 241
+atframe 2040
+move 814 268
+atframe 2060
+click 814 268
+atframe 2100
+move 1032 214
+atframe 2120
+click 1032 214
+atframe 2160
+move 1032 241
+atframe 2180
+click 1032 241
+atframe 2220
+move 1032 268
+atframe 2240
+click 1032 268
+atframe 2280
+move 842 334
+atframe 2300
+click 842 334
+atframe 2340
+move 992 334
+atframe 2360
+click 992 334
+atframe 2400
+move 1001 412
+atframe 2420
+click 1001 412
+atframe 2460
+move 1001 412
+atframe 2480
+click 1001 412
+atframe 2520
+move 1001 438
+atframe 2540
+click 1001 438
+atframe 2580
+move 1001 438
+atframe 2600
+click 1001 438
+atframe 2640
+move 796 507
+atframe 2660
+click 796 507
+atframe 2700
+move 914 507
+atframe 2720
+click 914 507
+atframe 2760
+move 1038 507
+atframe 2780
+click 1038 507
+atframe 2820
+move 914 571
+atframe 2840
+click 914 571
+atframe 2880
+move 1038 571
+atframe 2900
+click 1038 571
+atframe 2940
+move 796 571
+atframe 2960
+click 796 571
+atframe 3000
+move 773 629
+atframe 3020
+click 773 629
+atframe 3060
+move 864 629
+atframe 3080
+click 864 629
+atframe 3120
+move 1066 629
+atframe 3140
+click 1066 629
+atframe 3180
+move 975 629
+atframe 3200
+click 975 629
+atframe 3240
+capture opp-g
+atframe 3260
+move 1073 44
+atframe 3280
+click 1073 44
+atframe 3340
+info
+capture opp-h
+atframe 3380
+postkey Esc
+atframe 3420
+move 637 418
+atframe 3440
+click 637 418
+atframe 3500
+info
+atframe 3520
+move 309 510
+atframe 3540
+click 309 510
+atframe 3580
+move 400 510
+atframe 3600
+click 400 510
+atframe 3640
+move 566 582
+atframe 3660
+click 566 582
+atframe 3700
+move 438 582
+atframe 3720
+click 438 582
+atframe 3760
+capture opp-i
+atframe 3780
+move 1001 43
+atframe 3800
+click 1001 43
+atframe 3880
+info
+capture opp-j
+atframe 3920
+postkey Esc
+atframe 3960
+move 637 418
+atframe 3980
+click 637 418
+atframe 4040
+info
+atframe 4080
+postkey Esc
+atframe 4140
+info
+atframe 4200
+info
