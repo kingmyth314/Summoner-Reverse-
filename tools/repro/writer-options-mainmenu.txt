@@ -1,0 +1,170 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-options-mm.mjs). The options screen (screen
+# 12, game/new_options.cpp) opened from the MAIN MENU (options_init(false): options_flags 2, no pause), through the
+# player's own clicks and keys only (info / capture only read). Player path.
+#  1. Esc, Quit, Yes (to the main menu, screen 14; ui_screens-menus' path, which ran).
+#  2. The main menu's Options (button 7 -> 8: ui_open_options). Effects 0.5 -> 0.8 -> 0.5 and music 0.5 -> 0.8 -> 0.5
+#     (knobs released where they quantize back), invert camera on / off, model detail 1 / 2, Accept
+#     (options_apply_and_save from the menu: summoner.cfg rewritten with the values as found; options_close -> 14).
+#  3. F2 on the main menu (mainmenu_handle_click's F2 -> ui_open_options), dialogue camera 1 / 0, Cancel.
+#  4. Options again, camera speed 1.0 -> 2.0 -> 1.0, Cancel.
+# Never Esc on the main menu or on a screen opened from it (Esc on the menu quits; a key a screen returns may reach
+# the menu). Settings left as found: see writer-options-playmenu (the values of both folders' summoner.cfg, Observed
+# 2026-12-17); compare summoner.cfg's bytes before and after the run. Positions as writer-options-playmenu; the main
+# menu's Options (935, 513) ran in writer-ui-options. 1830 frames = 31 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1890
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1890
+atframe 120
+info
+postkey Esc
+atframe 160
+move 626 451
+atframe 180
+click 626 451
+atframe 200
+move 554 438
+atframe 220
+click 554 438
+atframe 300
+info
+atframe 320
+move 935 513
+atframe 340
+click 935 513
+atframe 400
+info
+capture opm-a
+atframe 420
+move 336 150
+atframe 440
+down left
+atframe 450
+move 354 150
+atframe 460
+move 371 150
+atframe 470
+move 389 150
+atframe 480
+up left
+atframe 510
+move 389 150
+atframe 530
+down left
+atframe 540
+move 371 150
+atframe 550
+move 354 150
+atframe 560
+move 336 150
+atframe 570
+up left
+atframe 600
+move 336 215
+atframe 620
+down left
+atframe 630
+move 354 215
+atframe 640
+move 371 215
+atframe 650
+move 389 215
+atframe 660
+up left
+atframe 690
+move 389 215
+atframe 710
+down left
+atframe 720
+move 371 215
+atframe 730
+move 354 215
+atframe 740
+move 336 215
+atframe 750
+up left
+atframe 790
+move 309 510
+atframe 810
+click 309 510
+atframe 850
+move 400 510
+atframe 870
+click 400 510
+atframe 910
+move 1032 241
+atframe 930
+click 1032 241
+atframe 970
+move 1032 268
+atframe 990
+click 1032 268
+atframe 1030
+capture opm-b
+atframe 1050
+move 1001 43
+atframe 1070
+click 1001 43
+atframe 1150
+info
+capture opm-c
+atframe 1170
+postkey F2
+atframe 1230
+info
+capture opm-d
+atframe 1250
+move 566 582
+atframe 1270
+click 566 582
+atframe 1310
+move 438 582
+atframe 1330
+click 438 582
+atframe 1370
+move 1073 44
+atframe 1390
+click 1073 44
+atframe 1450
+info
+atframe 1470
+move 935 513
+atframe 1490
+click 935 513
+atframe 1550
+info
+atframe 1570
+move 463 503
+atframe 1590
+down left
+atframe 1600
+move 513 503
+atframe 1610
+move 564 503
+atframe 1620
+move 614 503
+atframe 1630
+up left
+atframe 1660
+move 614 503
+atframe 1680
+down left
+atframe 1690
+move 556 503
+atframe 1700
+move 498 503
+atframe 1710
+move 440 503
+atframe 1720
+up left
+atframe 1750
+move 1073 44
+atframe 1770
+click 1073 44
+atframe 1830
+info
+capture opm-e
+atframe 1890
+info

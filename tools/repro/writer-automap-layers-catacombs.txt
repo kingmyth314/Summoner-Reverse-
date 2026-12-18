@@ -1,0 +1,56 @@
+# testsaves/playthrough/pt-07-catacombs-ring-of-light.sav (the Iona catacombs, Catacombs)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-automap2.mjs). The level map's layer
+# arrows (automap_button_action 2 / 4 -> automap_layer_down / _up -> automap_set_layer, automap_update_layer_buttons)
+# and recenter (automap_show_player_layer), on a level whose map may have more than one layer (Unknown: the
+# captures aly-* show "Layer N of M"). Player path: M, the left arrow twice, the right arrow three times, recenter,
+# Esc. Positions as writer-automap-level (ran). 760 frames = 13 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=820
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=820
+atframe 120
+info
+party
+postkey M
+atframe 200
+info
+capture aly-a
+atframe 220
+move 327 549
+atframe 240
+click 327 549
+atframe 280
+capture aly-b
+atframe 300
+move 327 549
+atframe 320
+click 327 549
+atframe 360
+capture aly-c
+atframe 380
+move 453 549
+atframe 400
+click 453 549
+atframe 440
+move 453 549
+atframe 460
+click 453 549
+atframe 500
+move 453 549
+atframe 520
+click 453 549
+atframe 560
+capture aly-d
+atframe 580
+move 341 596
+atframe 600
+click 341 596
+atframe 660
+capture aly-e
+atframe 680
+postkey Esc
+atframe 760
+info
+atframe 820
+info

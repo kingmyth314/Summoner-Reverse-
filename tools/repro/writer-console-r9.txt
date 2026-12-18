@@ -1,0 +1,69 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-console.mjs). HARNESS (developer console
+# through [ConsoleKeys] bindings and postkey; no player path): the round's console commands, never reached in
+# reach-r6.md ("only through a table or pointer"): cmd_map_grid, cmd_map_mask, cmd_show_coordinates (new_automap.cpp;
+# the map open, so automap_draw_map draws the grid / the unmasked map / the coordinates hook), cmd_reset_map_labels
+# (automap_labels_reset_default: this level's labels back to the table's, in this run only; nothing is saved),
+# cmd_Ignore_tutorial (new_tutorial.cpp); and the console's usage / status forms ("map_grid ?" style arguments are
+# Unknown: the plain and "true" / "false" forms only). Each toggle is sent twice, so the state ends as it began.
+# Not sent: save_map_labels (writes automap_labels.tbl into the game folder). An equivalence test for class (a),
+# with this note. 1160 frames = 19 s.
+#ini ConsoleKeys Numpad1=map_grid
+#ini ConsoleKeys Numpad2=map_mask
+#ini ConsoleKeys Numpad3=show_coordinates
+#ini ConsoleKeys Numpad4=reset_map_labels
+#ini ConsoleKeys Numpad5=Ignore_tutorial
+#ini ConsoleKeys Numpad6=Ignore_tutorial true
+#ini ConsoleKeys Numpad7=Ignore_tutorial false
+#ini ConsoleKeys Numpad8=map_grid true
+#ini ConsoleKeys Numpad9=map_grid false
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1220
+atframe 120
+info
+postkey M
+atframe 200
+info
+capture cr-a
+atframe 220
+postkey Numpad1
+atframe 280
+capture cr-b
+atframe 300
+postkey Numpad1
+atframe 360
+postkey Numpad2
+atframe 420
+capture cr-c
+atframe 440
+postkey Numpad2
+atframe 500
+postkey Numpad3
+atframe 560
+capture cr-d
+atframe 580
+postkey Numpad3
+atframe 640
+postkey Numpad4
+atframe 700
+capture cr-e
+atframe 720
+postkey Esc
+atframe 780
+postkey Numpad5
+atframe 840
+postkey Numpad5
+atframe 900
+postkey Numpad6
+atframe 960
+postkey Numpad7
+atframe 1020
+postkey Numpad8
+atframe 1080
+postkey Numpad9
+atframe 1160
+info
+party
+atframe 1220
+info

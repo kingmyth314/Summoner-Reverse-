@@ -1,0 +1,63 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN (made by R9\writer\mk-automap4.mjs). The automap porter's request
+# (R9\writer\requests.md, 22:24): a left click WHILE typing a label (automap_label_text_input's mouse path: the label
+# removed from and added to the save again, mode 5), once released on the label's box (back to typing) and once away
+# from it (deselected). Player path. M; Ctrl+click a label, T R, a click on its box, G, Enter; a click on the box, X,
+# a click away (300, 420); the marker clicked, Delete (the save's labels as before); Esc. The box position from the
+# capture aml-e (Observed; writer-automap-level-v2 used it). 1020 frames = 17 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1080
+atframe 120
+info
+postkey M
+atframe 200
+info
+atframe 220
+move 394 317
+atframe 240
+postkeydown LCtrl
+click 394 317
+postkeyup LCtrl
+atframe 300
+postkey T
+atframe 330
+postkey R
+atframe 360
+move 396 286
+atframe 380
+click 396 286
+atframe 440
+capture am4-a
+atframe 460
+postkey G
+atframe 490
+postkey Enter
+atframe 550
+capture am4-b
+atframe 570
+move 396 286
+atframe 590
+click 396 286
+atframe 650
+postkey X
+atframe 680
+move 300 420
+atframe 700
+click 300 420
+atframe 760
+capture am4-c
+atframe 780
+move 394 312
+atframe 800
+click 394 312
+atframe 860
+postkey Delete
+atframe 920
+capture am4-d
+atframe 940
+postkey Esc
+atframe 1020
+info
+atframe 1080
+info

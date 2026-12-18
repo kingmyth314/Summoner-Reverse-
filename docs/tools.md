@@ -926,6 +926,23 @@ extra menu frames) and over 12,000 frames in 2; the walk scenario identical over
 diverged at frame 1 (rand) and 2 (characters); a click one frame later at that frame; the `--rust` build identical to
 the C++ build on both scenarios.
 
+### The save list's files, and the save check pair (round 9 writer, added 2026-12-17)
+
+- `node tools/savetest-setup.mjs setup|setup-future|setup-future3|restore|show GAMEFOLDER` gives two test folders the same
+  `savetest\` for the save / load screen scenarios (`tools/repro/writer-saveload-*`): `setup` moves the folder's saves
+  except repro.sav into `savetest-aside\` (nothing deleted) and copies testsaves/01..10 in as w01..w10.sav with fixed
+  file times (2026-12-01 12:01..12:10; `setup-future`: 2030-01-01, newer than any run, for the -v2 scenarios, which
+  then select only fixed-time rows: the screen draws only the selected row's time, game/new_saveload.cpp;
+  `setup-future3`: w09 / w10 are pt-03 copies, the rows writer-saveload-playmenu-v3 loads);
+  `restore` deletes exactly w01..w10.sav and moves the others back. The Load list then has 11 rows, more than its page
+  of 9, so its arrows, wheel and thumb act. **Observed** 2026-12-17: the game agent ran it around every
+  writer-saveload run in both slots; with `setup-future` / `-future3` the save screen's state and screen traces
+  repeat in both epochs (writer-saveload-mainmenu-v2, -playmenu-v3).
+- `bash tools/save-check-pair.sh EXE_A EXE_B OUTDIR` (inside one game slot, from the checkout): the input
+  `tools/repro/save_check-load.txt` needs. For each writer build it plays `save_check-saves.txt` with the file
+  trace, extracts the frame-1,400 save (`file-trace-diff.mjs --extract 2`), loads it in both builds with
+  `save_check-load.txt`, and compares the loaders' state traces and saves. **Inferred**: written 2026-12-17, not run.
+
 ## `tools/hybrid-build.mjs` (the hybrid game)
 
 Added 2026-10-18. It compiles `src/decomp` files with VC6 into a DLL whose functions replace the original ones

@@ -1,0 +1,23 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round-9 writer, 2026-12-17, WRITTEN WITHOUT A RUN. The sound paths of a level, a boss intro and a fight, with the
+# sound setting DirectSound: tools/repro/walk-masad.txt unchanged (ran in every round since 2026-12-12; two clicks walk Joseph
+# along the grass toward the bridge, into the Barbarian Fighter's intro cutscene; the fight runs by itself; a camera
+# turn during it), with the sound call log (SoundTrace) and the device log (DsTrace, helper_sound's, once it lands;
+# an unknown key is ignored before). Player path (the clicks and the camera key only). What it plays: the level's
+# music and ambient sounds (level_ambient_sounds_frame), the cutscene's voice and music streams (sndstream, the
+# timer thread), the boss music and the level music after his death (music_play), the fight's one-shots, surfaces
+# and 3D sounds (game_play_sound, surface_play_sound, sound_play_3d_at, the emitters).
+# DirectSound (the test folders' setting, [Sound] Soundcard): plain DirectSound, no 3D buffers (ds3d_enabled false), so snd_play_3d pans and scales by itself.
+# Compare SoundTrace with tools/sound-trace-diff.mjs, DsTrace with tools/ds-trace-diff.mjs (helper_sound). The logs
+# depend on the device: both slots use the same machine. 4,800 frames = 80 s.
+#ini Sound Soundcard=DirectSound
+#ini Debug SoundTrace=1
+#ini Debug DsTrace=1
+atframe 800
+click 700 260
+atframe 1200
+click 430 260
+atframe 3000
+party
+postkey Right 60
+atframe 4800
