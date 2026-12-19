@@ -1,0 +1,16 @@
+# testsaves/01-barbarian-fighter.sav (Masad, the walk of walk-masad, lightmaps on)
+# Round 11, game agent, 2026-12-19. Target: the lightmapped drawing of levelrender (the first half of levelrender_draw_list_opengl, `lightmapped` in levelrender.rs).
+# The option "lightmaps off" is on by default and sets flag 0x80000 on every level object, so no scenario had ever run that code (2.12 million objects with a lightmap, all
+# of them drawn the plain way; Observed in the coverage profiles). The console command lmap_reset clears the flag, as the option does when it is turned off.
+# Player path but for the console command.
+#ini ConsoleKeys Numpad7=lmap_reset
+atframe 40
+postkey Numpad7
+atframe 800
+click 700 260
+atframe 1200
+click 430 260
+atframe 2400
+capturefull glm-end
+atframe 2420
+info
