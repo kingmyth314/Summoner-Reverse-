@@ -60,7 +60,7 @@ which write only .bss: no difference (Observed, `R11\dual\results.md`). Struck f
 
 | Function | Form | Coverage class |
 |---|---|---|
-| `cmd_time_mult` 0x48dc50, `cmd_space_mult` 0x48dd10, `cmd_small_mesh_threshold` 0x48ddd0 | ported, trace-only (they parse the console's input and print) | (b); (a) once `writer-wave-console` has run |
+| `cmd_time_mult` 0x48dc50, `cmd_space_mult` 0x48dd10, `cmd_small_mesh_threshold` 0x48ddd0 | ported, trace-only (they parse the console's input and print) | (a) `writer-wave-console` (the coverage run of 16:21), (b) |
 | `levelrender_wave_lobj` 0x48de60 | ported, compared, every call | (a) `writer-tour-wolong2`, (b) |
 | `levelrender_create_vertex_buffer` 0x48e470, `levelrender_free_d3d_vertex_buffer` 0x48e4f0 | ported, compared outside Direct3D (there they do nothing), trace-only with it | (a) for the test of the mode, (b) for the rest |
 | `level_lights_setup` 0x48e520 | ported, compared by record and replay, every call | (a), (b) |
@@ -116,8 +116,8 @@ compared and the C++'s put back.
 | `node tools/rust-levelrender-difftest.mjs --cases 3000`, seeds 1 to 3 (the plain unit against the Rust) | **0 differences** in 270,000 cases; per seed about 78,000 draws of 1.4 million vertices and 155,000 clipped polygons |
 | `--check-wrapper --cases 1000` (the windows and the glue in check mode, every call compared) | 0 wrong results and 0 logged differences in 30,000 cases |
 | `--check-wrapper --define LEVELRENDER_FAULT_DRAW`, `LEVELRENDER_FAULT_WAVE` | both reported by check mode (the draw fault as a differing `glDrawArrays` count, the wave fault in the wave's and the draw list's comparisons) |
-| `--mutate all` (600 cases each) | **33 of 33 caught**; the weakest: `lm_batch_limit` (5 cases), `lm_over_8` and `pl_cap` (9 each) |
-| dual calls against `Sum-orig.exe` (the game agent, `R11\dual\results.md`) | `levelrender_wave_lobj` 285 calls (Wolong2), `levelrender_face_vertex_colors` 1,000 calls: no difference |
+| `--mutate all` (600 cases each) | **33 of 33 caught**; the weakest, about 1% of the cases: `lm_batch_limit`, `lm_over_8`, `pl_cap` |
+| dual calls of our C++ (not the Rust) against `Sum-orig.exe` (the game agent, `R11\dual\results.md`) | `levelrender_wave_lobj` 285 calls (Wolong2), `levelrender_face_vertex_colors` 1,000 calls: no difference |
 | `cargo test --release` | 248 passed (4 of them this module's) |
 | strict sweep of the unit | 7 match, 5 differ (the five above), **0 lost** |
 | `link-build --rust` | unresolved 0; multiply defined 0 (16:21, before the merge of the helper's commits) |
@@ -150,5 +150,5 @@ difftest 655.
 ## Times (from the clock, 2026-12-19)
 
 Start 15:47; end of the pre-port check 16:12 (beside the port: the OpenGL path was read before the Rust was written); first
-build of the Rust 15:55; first difftest with 0 differences 16:03; link build 16:21; end 16:26. Waiting for the link build took most
+build of the Rust 15:55; first difftest with 0 differences 16:03; link build 16:21; end 16:32. Waiting for the link build took most
 of the time after 16:13.
