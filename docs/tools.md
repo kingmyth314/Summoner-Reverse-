@@ -497,6 +497,34 @@ rlib. The tool runs `cargo build --release --offline` and writes `build/spike/<N
 the walk-masad trace is identical to link-build's `--rust` exe.
 `tools/addr-table.mjs` (`writeX64AddrTable`) is the x64 `.addr` writer, moved out of link-build and shared by both tools.
 
+## `tools/cpp-census.mjs` (what is still C++ in the Rust game)
+
+Added 2026-12-19 (round 11). Reads the objects of a finished 64-bit `--rust` link build and the Rust library it linked, builds the
+program's call graph and starts at `WinMain` and the static initialisers. Code comes from `llvm-objdump -d -r`, inlined copies
+from the debug information (`llvm-symbolizer`), data (tables, vtables) and the Rust from the COFF relocations. Every C++ function of a
+`game/` or `vsdk/` unit gets one answer: **reference** (a `cpp_*` copy, or a body whose hook always goes to the Rust), **ported**
+(live in the plain build, no live referrer here: the Rust replaced its callers), **unreachable** (dead in both) or **live**, with
+"only via" multiplayer, the script editor, Direct3D and Glide or the test harness. It also lists the references that live code still
+calls (a module with one cannot be retired) and the size of everything outside `game/` and `vsdk/`. About 25 s.
+
+```
+node tools/cpp-census.mjs build/link-exp-clang-x64 --list plain.tsv            # once: a build without Rust (plain or settled)
+node tools/cpp-census.mjs --plain plain.tsv --list census.tsv --answers src/rust/notes/cpp-left.md
+```
+
+| Option | Meaning |
+|---|---|
+| `BUILDDIR` | the build folder (default `build/link-exp-clang-x64-rust`; needs `obj/*.obj` and `objs.rsp`) |
+| `--plain FILE` | the `--list` of a build without Rust. Without it "ported" is only a name match |
+| `--list FILE` | every function, tab separated: unit, name, instructions, kind, answer, via, count, callers, symbol, class |
+| `--answers NOTES` | compares with the ledger's rows: live or dead bodies without a row, and rows whose function is gone |
+| `--profile X.profdata` | adds the calls of a merged coverage profile |
+| `--unit NAME` | prints that unit's functions with their callers |
+
+Checked on 2026-12-19 (Observed): of 1,861 functions that ran in round 6's survey, 10 are called unreachable in the plain build, all of
+them 7 instructions or fewer (the inlined copy left no instruction of its own); of 148 `living_entity.cpp` functions that ran in the
+round-11 survey, none. "Live" means reachable, not that it runs: a function behind a multiplayer test inside a game unit is live.
+
 ## `tools/pathfinding-replay.mjs` and `[Debug] RustRecord` (the Rust port's second module)
 
 Added 2026-12-12 ([second module](future/rust-port.md#second-module-pathfindingcpp-2026-12-12)). The differential

@@ -28,6 +28,7 @@
 static const char ui_inputbox_charset[] =
     " !\"#$%^'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_inputbox ui_inputbox_uw_cpp
 #define numpad_to_ascii cpp_numpad_to_ascii
@@ -168,6 +169,7 @@ void ui_inputbox::dtor()
 #endif
     ui_gadget::dtor();
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x5526b0  Confidence: exact.
 ui_inputbox::ui_inputbox()
@@ -181,6 +183,7 @@ ui_inputbox::ui_inputbox()
     bm_disabled = -1;
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_inputbox ui_inputbox_uw_cpp
 #define create cpp_create
@@ -245,6 +248,7 @@ void ui_inputbox::set_tooltip(const char *text, int x, int y, int delay)
     t->prev = last;
     last->next = t;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // The range a-b of a set (either order). lo / hi are the caller's function-scope locals (D27101).
 #define INPUTBOX_MARK_RANGE(a, b)                                       \
@@ -255,6 +259,7 @@ void ui_inputbox::set_tooltip(const char *text, int x, int y, int delay)
             memset(&allowed[(unsigned char)lo], 1, hi - lo + 1);        \
     }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_inputbox ui_inputbox_uw_cpp
 #define set_valid_chars cpp_set_valid_chars
@@ -723,3 +728,4 @@ bool ui_inputbox::is_selectable()
 #endif
     return is_shown() && !is_disabled();
 }
+#endif // RUST_UI_WIDGETS_RETIRED

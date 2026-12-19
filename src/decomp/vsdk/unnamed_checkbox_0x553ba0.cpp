@@ -22,6 +22,7 @@
 #include "vsdk/os/mouse.h"
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_checkbox ui_checkbox_uw_cpp
 #define process cpp_process
@@ -83,6 +84,7 @@ void ui_checkbox::dtor()
 #endif
     ui_gadget::dtor();
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x553ce0  Confidence: exact.
 ui_checkbox::ui_checkbox()
@@ -91,6 +93,7 @@ ui_checkbox::ui_checkbox()
     label[0] = '\0';
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_checkbox ui_checkbox_uw_cpp
 #define create cpp_create
@@ -206,6 +209,7 @@ bool ui_checkbox::is_checked()
 #endif
     return checked;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // A line in gr_line_mode, for ui_checkbox::draw's cross (D24800; ours: the helper's call boundary is what
 // gives 8966 the binary's order of the int-to-float temporaries and the far-corner lea).
@@ -214,6 +218,7 @@ static inline void cb_line(float x0, float y0, float x1, float y1)
     gr_line(x0, y0, x1, y1, gr_line_mode);
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_checkbox ui_checkbox_uw_cpp
 #define draw cpp_draw
@@ -432,3 +437,4 @@ void ui_radio_button::create(ui_gadget *parent, int x, int y, int box_w, int box
     colors = &ui_checkbox_colors.g0.c0;
     set_parent(parent);
 }
+#endif // RUST_UI_WIDGETS_RETIRED

@@ -23,6 +23,7 @@
 // Original __FILE__ of this unit (pushed by load_mask_bitmap, 0x5ad9f8).
 #define UI_CONTAINER_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\ui\\ui_container.cpp"
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_container ui_container_uw_cpp
 #define process cpp_process
@@ -58,6 +59,7 @@ void ui_container::dtor()
     }
     ui_gadget::dtor();
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x553560  Confidence: exact (the three stores follow the vtable store in this order: +0x37c, +0x274,
 // +0x378; an initialiser list would give the same code if the members were declared in that order,
@@ -69,6 +71,7 @@ ui_container::ui_container()
     mask_bm = -1;
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_container ui_container_uw_cpp
 #define create cpp_create
@@ -272,3 +275,4 @@ void ui_container::draw()
 
     ui_gadget::draw();
 }
+#endif // RUST_UI_WIDGETS_RETIRED

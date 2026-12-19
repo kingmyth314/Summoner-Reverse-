@@ -21,6 +21,7 @@
 #include "vsdk/os/mouse.h"
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_draw_bevel cpp_ui_draw_bevel
 #endif
@@ -65,6 +66,7 @@ void ui_draw_raised(int x, int y, int w, int h, Color *colors, int width)
     gr_rect(x + width, y + width, w - width * 2, h - width * 2, gr_rect_mode, 1.0f);
     ui_draw_bevel(x, y, w, h, &colors[0], &colors[1], width, 0);
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55e210  Confidence: exact.
 void ui_draw_sunken(int x, int y, int w, int h, Color *colors, int width)
@@ -74,6 +76,7 @@ void ui_draw_sunken(int x, int y, int w, int h, Color *colors, int width)
     ui_draw_bevel(x, y, w, h, &colors[1], &colors[0], width, 0);
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_gadget ui_gadget_uw_cpp
 #define fill_inset cpp_fill_inset
@@ -252,6 +255,7 @@ int ui_slider_base::process(int key)
         drag_state = UI_SLIDER_IDLE;
     return key;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55e780  Confidence: exact (the vtable store after the members).
 ui_slider_base::ui_slider_base()
@@ -261,6 +265,7 @@ ui_slider_base::ui_slider_base()
     drag_state = UI_SLIDER_IDLE;
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_slider_base ui_slider_base_uw_cpp
 #define create cpp_create
@@ -363,6 +368,7 @@ int ui_slider_base::get_pos()
 #endif
     return pos;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55eb20  Confidence: exact.
 int ui_slider_base::get_count()
@@ -370,6 +376,7 @@ int ui_slider_base::get_count()
     return count;
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_slider_base ui_slider_base_uw_cpp
 #define set_pos cpp_set_pos
@@ -383,6 +390,7 @@ void ui_slider_base::set_pos(int p)
 #endif
     pos = p;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55eb40  Confidence: exact.
 void ui_slider_base::set_count(int c)
@@ -390,6 +398,7 @@ void ui_slider_base::set_count(int c)
     count = c;
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_slider_base ui_slider_base_uw_cpp
 #define set_marker_size cpp_set_marker_size
@@ -521,6 +530,7 @@ void ui_slider::create_scrollbar(ui_gadget *listbox, bool horiz, int msize, int 
     set_page_size(view);
     update_marker();
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55ee50  Confidence: exact.
 int ui_slider::get_range()
@@ -541,6 +551,7 @@ void ui_slider::set_visible_count(int n)
     update_marker();
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_slider ui_slider_uw_cpp
 #define set_range cpp_set_range
@@ -582,12 +593,14 @@ void ui_slider::update_marker()
         size = 7;
     set_marker_size(size);
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55ef50  Confidence: exact.
 ui_tooltip::~ui_tooltip()
 {
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_tooltip ui_tooltip_uw_cpp
 #define draw cpp_draw
@@ -635,3 +648,4 @@ void ui_tooltip::draw()
     gr_set_color_ptr(&colors[1]);
     gr_string(px + 1, py + 1, text, -1, gr_string_mode);
 }
+#endif // RUST_UI_WIDGETS_RETIRED

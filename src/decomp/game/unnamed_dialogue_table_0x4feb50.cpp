@@ -58,6 +58,7 @@ struct dialogue_pending_speaker {        // 0xc bytes, pool at esp+0xc0
 
 // ---- conversation_speaker / conversation_topic ----------------------------------------------------------
 
+#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE
 #define conversation_speaker conversation_speaker_dl_cpp
 #define init cpp_init
@@ -469,6 +470,7 @@ DLG_INLINE bool dialogue_accept_ref_kind(TextFile *tf, int *kind, bool *no_arg)
         return false;
     return true;
 }
+#endif // RUST_DIALOGUE_RETIRED
 
 // 0x4fee50  Confidence: unsure (the shape of the whole: which tests are inline helpers, loops or if
 // chains; the calls, constants, record layouts and the order of every check are from the code, D5311).
@@ -967,6 +969,7 @@ int conversation::parse_table(const char *script_name)
     return 0;
 }
 
+#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE
 #define dialogue_action dialogue_action_dl_cpp
 #define init cpp_init
@@ -1025,3 +1028,4 @@ void conversation_line::append_action(dialogue_action *a)
         a->next = NULL;
     }
 }
+#endif // RUST_DIALOGUE_RETIRED

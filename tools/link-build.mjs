@@ -87,6 +87,7 @@ const RETIRE = {
   combat: bodiesOnly("COMBAT", ["game/combat.cpp"]),
   conversation: bodiesOnly("CONVERSATION", ["game/conversation.cpp", "game/conversationctl.cpp"]),
   cutscene: bodiesOnly("CUTSCENE", ["game/unnamed_cutscene_0x434900.cpp"]),
+  dialogue: bodiesOnly("DIALOGUE", ["game/new_dialogue.cpp", "game/unnamed_dialogue_box_0x4d6660.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp"]),
   effect_mem: bodiesOnly("EFFECT_MEM", ["vsdk/effect_mem.cpp"]),
   evil_joseph: bodiesOnly("EVIL_JOSEPH", ["game/unnamed_cutscene_camera_0x493e50.cpp", "game/unnamed_evil_joseph_0x4c3470.cpp"]),
   files: bodiesOnly("FILES", ["game/summoner_cd.cpp", "vsdk/cmdline.cpp", "vsdk/file_packfile.cpp", "vsdk/registry.cpp", "vsdk/stringpool.cpp", "vsdk/unnamed_build_stamp_0x52f450.cpp", "vsdk/unnamed_crc32_0x5520d0.cpp", "vsdk/unnamed_linefile_0x558340.cpp"]),
@@ -126,6 +127,7 @@ const RETIRE = {
   tiger: bodiesOnly("TIGER", ["game/unnamed_tiger_0x499e50.cpp"]),
   ui_core: bodiesOnly("UI_CORE", ["game/unnamed_icam_0x410760.cpp", "game/unnamed_interface_0x411270.cpp"]),
   ui_screens: bodiesOnly("UI_SCREENS", ["game/new_help.cpp", "game/new_playmenu.cpp"]),
+  ui_widgets: bodiesOnly("UI_WIDGETS", ["vsdk/ui_container.cpp", "vsdk/unnamed_checkbox_0x553ba0.cpp", "vsdk/unnamed_inputbox_0x5521a0.cpp", "vsdk/unnamed_ui_element_0x542cd0.cpp", "vsdk/unnamed_ui_manager_0x52f570.cpp", "vsdk/unnamed_ui_slider_0x55e040.cpp"]),
   vfx_lines: bodiesOnly("VFX_LINES", ["vsdk/unnamed_gr_line_0x53e520.cpp", "vsdk/unnamed_vfx_channel_0x55b440.cpp", "vsdk/unnamed_vfx_dummy_0x55fc70.cpp", "vsdk/unnamed_vfx_material_0x564d70.cpp"]),
   visibility_states: bodiesOnly("VISIBILITY_STATES", ["game/pathfinding_visibility.cpp", "game/unnamed_states_0x431870.cpp"]),
   khosani_lab: {

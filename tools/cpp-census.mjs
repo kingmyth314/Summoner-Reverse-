@@ -201,6 +201,11 @@ const lg = rows.filter((x) => x.klass === "game" && x.answer === "live" && !x.vi
 for (const k of [...new Set(lg.map((x) => x.kind))]) console.log(`  ${k.padEnd(26)}${T(lg.filter((x) => x.kind === k))}`);
 const per = {}; for (const r of lg) (per[r.unit] ??= []).push(r);
 console.log("\nby unit:"); for (const [u, r] of Object.entries(per).sort((a, b) => b[1].reduce((s, x) => s + x.ins, 0) - a[1].reduce((s, x) => s + x.ins, 0)).slice(0, 40)) console.log(`  ${u.padEnd(44)}${T(r)}`);
+// The rest of the exe: every object outside game/ and vsdk/, live functions only.
+const groupOf = (u) => /^modern_rust_/.test(u) ? "glue of the Rust modules (modern/rust_*)" : /^modern_vk_/.test(u) ? "Vulkan renderer (modern/vk_*)" : /^modern_(agent|repro|screen_trace|sound_trace|file_trace|gr_trace|pix_trace)/.test(u) ? "test harness and traces (modern/)"
+  : /^modern_(gl|ds)_shims/.test(u) ? "shim layers (modern/gl_shims, ds_shims)" : /^modern_/.test(u) ? "host (modern/)" : /^experimental_/.test(u) ? "features (experimental/)" : /^j[a-z]+$/.test(u) ? "libjpeg 6b (C)" : "link support (src/link)";
+const rest = {}; for (const n of nodes) if (n.code && !n.rust && live[n.id] && n.ins && !/^(game|vsdk)_/.test(n.unit) && (n.local || globals.get(n.name) === n.id)) { const g = (rest[groupOf(n.unit)] ??= { n: 0, ins: 0, units: new Set() }); g.n++; g.ins += n.ins; g.units.add(n.unit); }
+console.log("\noutside game/ and vsdk/, live C++ and C:"); for (const [g, x] of Object.entries(rest).sort((a, b) => b[1].ins - a[1].ins)) console.log(`  ${g.padEnd(44)}${String(x.units.size).padStart(4)} units ${String(x.n).padStart(5)} functions, ${String(x.ins).padStart(7)} instructions`);
 if (opt("--unit")) for (const r of rows.filter((x) => x.unit.includes(opt("--unit")))) console.log([r.name, r.ins, r.kind, r.answer, r.via, r.count ?? "", r.callers.slice(0, 5).join(", ")].join(" | "));
 if (opt("--list")) writeFileSync(opt("--list"), rows.map((r) => [r.unit, r.name, r.ins, r.kind, r.answer, r.via, r.count ?? "", r.callers.slice(0, 12).join(","), r.sym, r.klass].join("\t")).join("\n") + "\n");
 if (opt("--answers")) {

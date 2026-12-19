@@ -98,6 +98,7 @@ ui_gadget *ui_last_gadget;                      // 0x2cbfcd4
 UW_STATIC bool ui_left_double_click_ok;            // 0x2cbfcd8
 UW_STATIC bool ui_right_double_click_ok;           // 0x2cbfcd9
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define atexit_nop_52f710 cpp_atexit_nop_52f710
 #endif
@@ -529,6 +530,7 @@ focus:
         mouse_clear_clicks();
     return key;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x5308e0  Confidence: exact. No caller. Slot 0 (dtor) of the first window unlinks it.
 void ui_destroy_all_windows()
@@ -537,6 +539,7 @@ void ui_destroy_all_windows()
         ui_window_sentinel.next->dtor();
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_push_group cpp_ui_push_group
 #endif
@@ -560,6 +563,7 @@ void ui_pop_group()
 #endif
     ui_group_depth--;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x530930  Confidence: exact. No caller.
 ui_gadget *ui_find_gadget_by_name(const char *name)
@@ -597,6 +601,7 @@ ui_window *ui_get_top_modal_window()
 // 0x530b30  ui_colors2::ui_colors2 (ui_colors2__ctor).
 // 0x530b50  ui_colors8::ui_colors8 (ui_colors8__ctor).
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_container ui_container_uw_cpp
 #define get_mask_buffer cpp_get_mask_buffer
@@ -624,3 +629,4 @@ ubyte *ui_window::get_mask_data()
 #endif
     return mask_data;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
