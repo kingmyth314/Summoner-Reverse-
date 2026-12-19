@@ -10,43 +10,72 @@ Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) 
 ## Results
 
 <!-- table -->
-| Scenario | Save | What it draws or reaches | Path | Result |
+| Scenario | Save | What it reaches | Path | Result |
 |---|---|---|---|---|
-| writer-harm-damage-all | 13 | char_harm | harness | no result yet |
-| writer-harm-death-revive | 13 | char_harm | harness | no result yet |
-| writer-harm-dragons-enemies | 13 | char_harm (the dragons' spells 0x68 to 0x6b on monsters and on the party: damage, resurrection, statuses, blessings) | harness | no result yet |
-| writer-harm-items-enemies | 07 | char_harm, char_records | harness | no result yet |
-| writer-harm-joseph-dies | 13 | char_harm, char_records | harness | no result yet |
-| writer-harm-monsters-fight | 13 | char_harm (monsters' specials on the heroes, regeneration and death in a real fight), char_motion (a crowd that pushes, flinches, footsteps), char_records (experience from a kill) | harness | no result yet |
-| writer-harm-party-casts | 13 | char_harm (can_cast_spell, perform_spell_cast, the recovery times), char_motion (the props' fade during a cast, get_move_fade_alpha) | harness | no result yet |
-| writer-harm-portrait-casts | 13 | char_harm, char_motion | harness | no result yet |
-| writer-harm-regen-potions | 13 | char_harm | harness | no result yet |
-| writer-harm-status-all | 13 | char_harm | harness | no result yet |
-| writer-harm-summon-abilities-a | 13 | char_harm (get_hit_by_spell with source types 1 and 2: special and reflex abilities) | harness | no result yet |
-| writer-harm-summon-abilities-b | 13 | char_harm (source types 1 and 2) | harness | no result yet |
-| writer-harm-worn-effects | 02 | char_harm (status_effect_add_from_item, refresh_item_status_effects, the statuses held by an item), char_records | harness | no result yet |
-| writer-motion-dock | pt-08 | char_motion | harness | no result yet |
-| writer-motion-palace | pt-09 | char_motion | harness | no result yet |
-| writer-motion-sewer | pt-04 | char_motion | harness | no result yet |
-| writer-motion-snow | pt-33 | char_motion | harness | no result yet |
-| writer-motion-stairs-iona | pt-06 | char_motion | harness | no result yet |
-| writer-records-armour-models | pt-35 | char_records (apply_hero_model, set_underwear_textures, hero_model_prefix), bitmaps (textures replaced at run time) | player | no result yet |
-| writer-records-levelup | 13 | char_records | console + harness | no result yet |
-| writer-records-loot-golems | 07 | char_records | harness | no result yet |
-| writer-records-loot-named | 13 | char_records | harness | no result yet |
-| writer-records-save-effects | 13 | char_records (save_state, load_state), char_harm | harness | no result yet |
-| writer-records-summon-dismiss | 13 | char_records (create, deinit), char_harm (summon_return_lent_max_hp, cmd_kill_summon) | harness | no result yet |
-| writer-wave-iona | pt-06 | levelrender (levelrender_wave_lobj) | harness | no result yet |
+| writer-harm-console | 13 | char_harm, char_records: the unit's console commands in every form (the two toggles twice, so each ends as it began) | console + harness | RAN; state identical, captures none |
+| writer-harm-console-health | 07 | char_harm (cmd_health, kill) | player + console | RAN; state identical, captures identical |
+| writer-harm-damage-all | 13 | char_harm | harness | RAN; state identical, captures identical |
+| writer-harm-dark-void | 13 | char_harm | harness | RAN; state identical, captures none |
+| writer-harm-death-revive | 13 | char_harm | harness | RAN; state identical, captures identical |
+| writer-harm-dragons-enemies | 13 | char_harm (the dragons' spells 0x68 to 0x6b on monsters and on the party: damage, resurrection, statuses, blessings) | harness | RAN; state identical, captures identical |
+| writer-harm-ice-coffin | 13 | char_harm | harness | RAN; state identical, captures identical |
+| writer-harm-ice-coffin-save | 13 | char_harm (status_set_8, status_set_1c), char_records (load_state's coffin branch) | harness | RAN; state identical, captures identical |
+| writer-harm-items-enemies | 07 | char_harm, char_records | harness | NOT REPEATABLE; state identical, captures identical |
+| writer-harm-joseph-dies | 13 | char_harm, char_records | harness | RAN; state identical, captures identical |
+| writer-harm-monsters-fight | 13 | char_harm (monsters' specials on the heroes, regeneration and death in a real fight), char_motion (a crowd that pushes, flinches, footsteps), char_records (experience from a kill) | harness | RAN; state identical, captures identical |
+| writer-harm-party-casts | 13 | char_harm (can_cast_spell, perform_spell_cast, the recovery times), char_motion (the props' fade during a cast, get_move_fade_alpha) | harness | RAN; state identical, captures identical |
+| writer-harm-portrait-casts | 13 | char_harm, char_motion | player + harness | RAN; state identical, captures identical |
+| writer-harm-portrait-casts-v2 | 13 | char_harm, char_motion | player | RAN; state identical, captures identical |
+| writer-harm-regen-potions | 13 | char_harm | harness | RAN; state identical, captures none |
+| writer-harm-status-all | 13 | char_harm | harness | RAN; state identical, captures identical |
+| writer-harm-summon-abilities-a | 13 | char_harm (get_hit_by_spell with source types 1 and 2: special and reflex abilities) | harness | RAN; state identical, captures identical |
+| writer-harm-summon-abilities-b | 13 | char_harm (source types 1 and 2) | harness | RAN; state identical, captures identical |
+| writer-harm-worn-effects | 02 | char_harm (status_effect_add_from_item, refresh_item_status_effects, the statuses held by an item), char_records | player + harness | RAN; state identical, captures identical |
+| writer-motion-dock | pt-08 | char_motion | player + harness | RAN; state identical, captures identical |
+| writer-motion-join-eleh | pt-19 | char_motion (place_at_marker, find_ground), char_records (a hero created and joined in the middle of a level) | harness | RAN; state identical, captures identical |
+| writer-motion-join-wolong | pt-20 | char_motion (place_at_marker, find_ground), char_records (a hero created and joined in the middle of a level) | harness | RAN; state identical, captures identical |
+| writer-motion-join-wolong2 | pt-24 | char_motion (place_at_marker, find_ground), char_records (a hero created and joined in the middle of a level) | harness | RAN; state identical, captures identical |
+| writer-motion-palace | pt-09 | char_motion | player + harness | RAN; state identical, captures identical |
+| writer-motion-sewer | pt-04 | char_motion | player + harness | RAN; state identical, captures identical |
+| writer-motion-snow | pt-33 | char_motion | player + harness | RAN; state identical, captures identical |
+| writer-motion-stairs-iona | pt-06 | char_motion | player + harness | RAN; state identical, captures identical |
+| writer-motion-steer-dock | pt-08 | char_motion (ai_travel_offset, walk and run blends, stops, turns, followers, footsteps), and the camera | player | RAN; state identical, captures identical |
+| writer-motion-steer-dock-v2 | pt-08 | char_motion (ai_travel_offset, walk and run blends, stops, turns, followers, footsteps) | player | RAN; state identical, captures identical |
+| writer-motion-steer-iona | pt-06 | char_motion (ai_travel_offset, walk and run blends, stops, turns, followers, footsteps), and the camera | player | RAN; state identical, captures identical |
+| writer-motion-steer-siege | pt-24 | char_motion (ai_travel_offset, walk and run blends, stops, turns, followers, footsteps), and the camera | player | RAN; state identical, captures identical |
+| writer-motion-summon-cast | 02 | char_motion (character_start_move_fade and get_move_fade_alpha: a hero's props fade while he casts a summon), char_harm (perform_spell_cast with a summon's AP cost, recovery) | player + console + harness | RAN; state identical, captures identical |
+| writer-motion-summon-cast-v2 | 02 | char_motion (character_start_move_fade, get_move_fade_alpha: a hero's props fade while he casts a summon), char_harm (perform_spell_cast with a summon's AP cost, the recovery) | player + harness | RAN; state identical, captures identical |
+| writer-records-armour-models | pt-35 | char_records (apply_hero_model, set_underwear_textures, hero_model_prefix), bitmaps (textures replaced at run time) | player | RAN; state identical, captures identical |
+| writer-records-armour-models-v2 | pt-35 | char_records (apply_hero_model with the light and the heavy mesh), bitmaps (textures replaced at run time) | player | RAN; state identical, captures identical |
+| writer-records-levelup | 13 | char_records | console + harness | RAN; state identical, captures identical |
+| writer-records-levelup-v2 | 13 | char_records | console | RAN; state identical, captures identical |
+| writer-records-loot-golems | 07 | char_records | harness | RAN; state identical, captures identical |
+| writer-records-loot-guardian | 16 | char_records (monster_drop_loot: the Guardian of the Shrine's Ring of Forest, a unique drop by name) | harness | RAN; state identical, captures identical |
+| writer-records-loot-guardian-v2 | 16 | char_records (monster_drop_loot: the Guardian of the Shrine's Ring of Forest) | harness | no result yet |
+| writer-records-loot-haenul | 05 | char_records (monster_drop_loot: Haenul's Eraekor Gemstone, a unique drop by name, and the experience of a strong miniboss), char_harm | harness | no result yet |
+| writer-records-loot-korel-north | 05 | char_records (monster_drop_loot, unique drops by name: Lord Korel's Jarl's Sword, Haenul's Eraekor Gemstone, Mortankas' Tome Page 8) | harness | RAN; state identical, captures none |
+| writer-records-loot-masad | pt-01 | char_records (monster_drop_loot: the Worn Katana that the scout $npc002 always drops in Masad, and other scouts' weapons) | harness | RAN; state identical, captures none |
+| writer-records-loot-masad-v2 | pt-01 | char_records (monster_drop_loot: the Worn Katana that the scout $npc002 always drops in Masad) | harness | no result yet |
+| writer-records-loot-named | 13 | char_records | harness | RAN; state identical, captures identical |
+| writer-records-loot-sornehan | pt-09 | char_records (monster_drop_loot: the dropped weapon, slot 5, and the dropped second weapon, slot 9) | harness | no result yet |
+| writer-records-loot-weapons | pt-20 | char_records (monster_drop_loot: the dropped weapon and shield, unlocked and locked containers, the Slave Pit Key) | harness | RAN; state identical, captures identical |
+| writer-records-loot-zane-cerval | 06 | char_records (monster_drop_loot, unique drops by name: Zane's Bow, Cerval's Silk Garments) | harness | RAN; state identical, captures none |
+| writer-records-save-effects | 13 | char_records (save_state, load_state), char_harm | harness | RAN; state identical, captures none |
+| writer-records-summon-dismiss | 13 | char_records (create, deinit), char_harm (summon_return_lent_max_hp, cmd_kill_summon) | console + harness | RAN; state identical, captures none |
+| writer-wave-console | pt-24 | levelrender (cmd_space_mult, cmd_time_mult, cmd_small_mesh_threshold, levelrender_wave_lobj) | console + harness | RAN; state identical, captures identical; NEW cmd_time_mult, cmd_space_mult, cmd_small_mesh_threshold |
+| writer-wave-iona | pt-06 | levelrender (levelrender_wave_lobj) | harness | FIRST RUN OK; state none, captures none |
 | writer-wave-iona-vulkan | pt-06 | levelrender (levelrender_wave_lobj), under Vulkan | harness | no result yet |
 | writer-wave-wolong2-vulkan | pt-24 | levelrender, gl_backend's callers under Vulkan | harness | no result yet |
-| writer-lights-fire | pt-09 | levelrender (many point lights on level geometry), gl_backend | harness | no result yet |
-| writer-lights-fire-vulkan | pt-09 | levelrender (many point lights on level geometry: levelrender_sum_point_lights, levelrender_face_vertex_colors) under Vulkan; seven walls of fire and a blackfire elemental in a hall with lamps | harness | no result yet |
-| writer-tint-door-hover | pt-11 | levelrender, gl_backend (the hover tint on a level object), render_scene | player | no result yet |
-| writer-tint-palace | pt-09 | levelrender (the tint branches of the level's draw lists), gl_backend (gr_opengl_apply_tint) | harness | no result yet |
-| writer-tint-palace-vulkan | pt-09 | levelrender (the tint branches of the level's draw lists), gl_backend (gr_opengl_apply_tint), under Vulkan | harness | no result yet |
-| writer-tex-formats | pt-08 | gl_backend (every pixel converter), bitmaps (bm_set_reduced, bm_set_reduce_textures, total sizes) | console + harness | no result yet |
+| writer-lights-fire | pt-09 | levelrender (many point lights on level geometry), gl_backend | console + harness | RAN; state identical, captures identical |
+| writer-lights-fire-vulkan | pt-09 | levelrender (many point lights on level geometry: levelrender_sum_point_lights, levelrender_face_vertex_colors) under Vulkan; seven walls of fire and a blackfire elemental in a hall with lamps | console + harness | RAN; state identical, captures identical |
+| writer-tint-door-hover | pt-11 | levelrender, gl_backend (the hover tint on a level object), render_scene | player | RAN; state identical, captures identical |
+| writer-tint-door-rest | pt-11 | levelrender, gl_backend, render_scene (the hover tint on a level object) | player | no result yet |
+| writer-tint-palace | pt-09 | levelrender (the tint branches of the level's draw lists), gl_backend (gr_opengl_apply_tint) | player + harness | no result yet |
+| writer-tint-palace-vulkan | pt-09 | levelrender (the tint branches of the level's draw lists), gl_backend (gr_opengl_apply_tint), under Vulkan | player + harness | no result yet |
+| writer-tex-formats | pt-08 | gl_backend (every pixel converter), bitmaps (bm_set_reduced, bm_set_reduce_textures, total sizes) | console + harness | RAN; state identical, captures identical; NEW cmd_change_texture_res, bm_set_reduced, gl_convert_888_to_rgba5551, gl_convert_8888_to_rgba4444 |
+| writer-tex-packed-load | pt-03 | gl_backend (the packed converters for 4444 and 1555 pixels) | harness | NOT REPEATABLE; state identical, captures identical; NEW gl_convert_4444_to_rgba4444, gl_convert_1555_to_rgba5551, gl_convert_888_to_rgba5551, gl_convert_8888_to_rgba4444 |
 | writer-tex-unpacked-load | pt-06 | gl_backend, bitmaps | console + harness | no result yet |
-| writer-shot-jpeg | pt-08 | bitmaps (jpeg_write_file) | player + console | no result yet |
+| writer-shot-jpeg | pt-08 | bitmaps (jpeg_write_file) | player + console | RAN; state identical, captures identical; NEW tga_rle_encode_row, tga_convert_pixels, bytes_equal, jpeg_write_file |
 <!-- /table -->
 
 ## How the character scenarios reach their functions
@@ -79,6 +108,17 @@ Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) 
   the flag set before a level is loaded (`writer-tex-packed-load`).
 - **The harness's `summon` uses the current character as the caster,** so in save 13 Flece, not Joseph, paid for each summon: `summon_create` takes the
   skill's share of the caster's max HP and caps the HP (Observed in spells.cpp and in the traces). `summon_return_lent_max_hp` gives it back to Joseph only.
+- **`writer-wave-iona` does not reach `levelrender_wave_lobj`** (its first run, Observed): Iona's textured record is in none of its three views.
+  `writer-wave-console`, `writer-motion-steer-siege`, `writer-motion-join-wolong2` and `writer-records-loot-korel-north` reach it.
+
+## Loot (Observed in the code, the tables and the traces, 2026-12-19)
+
+- **A character whose script waits for "go" stays dying** (0 HP, flag 0x8, never 0x80) after `npckill`, and drops nothing: the Masad scout $npc002. The
+  version 2 scenarios call `script_npc_send_go` (0x4ce320) first. That the Guardian of the Shrine has the same cause is Inferred.
+- **A dropped weapon or shield** needs a default weapon without the "no drop" flag. In the character tables read here only Carados, Evil Joseph, Galienne,
+  Generic Mage, Jekhar, Medevan Soldier1, Rosalind and Sornehan have one; Sornehan has two, so he covers both branches.
+- **Haenul is no level script object,** so `npckill` and `npcgoto` do not find him; he is reached by his handle.
+- **A summon is cast as a skill** (`character_use_skill`, skill 0x24 for the golem), and its place must be 3 to 13 units away on open floor.
 
 ## No path found, with the reason
 
