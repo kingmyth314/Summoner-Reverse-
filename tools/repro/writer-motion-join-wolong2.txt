@@ -1,0 +1,26 @@
+# testsaves/playthrough/pt-24-wolong-under-siege.sav (Wolong under siege; three heroes)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_motion (place_at_marker, find_ground), char_records
+# (a hero created and joined in the middle of a level). Jekhar joins as at the end of the story's conversation: the
+# level script waits for one flag, ls_wolong2_alert_pending, which the conversation's last topic sets; it is poked
+# here, so the join itself is the game's own code. Harness: poke.
+# 1200 frames = 20 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1200
+atframe 300
+info
+party
+capturefull mjx-a
+atframe 360
+poke 257e9f4 1
+atframe 480
+party
+capturefull mjx-b
+atframe 600
+postkey F5
+atframe 660
+postkey F6
+atframe 1100
+info
+party
+atframe 1200
+info

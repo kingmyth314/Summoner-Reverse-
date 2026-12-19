@@ -1,12 +1,13 @@
 # testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
-# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_harm (get_hit_by_spell with source types 1 and 2:
-# special and reflex abilities). Four summons fight Frozen Bone Knights (icicle, iceshield) in turn: the wraith
-# (leech), the mist elemental (iceshield), the blood elemental (leech, vitalize), the jade golem (protect). The party
-# can be hurt and die. Harness: npcgoto, summon, calli of summon_dismiss (0x47f270). Whether each ability's chance
-# comes up in the time given is Unknown until the coverage run.
-# 6400 frames = 107 s.
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. VERSION 2: without the jade golem. Version 1 ended the game in
+# all three runs on the frame of summon 47 (the same summon is a known crash on save 04), so it is no fault of that
+# save. Lane: char_harm (get_hit_by_spell with source types 1 and 2: special and reflex abilities). Three summons
+# fight Frozen Bone Knights (icicle, iceshield) in turn: the wraith (leech), the mist elemental (iceshield), the
+# blood elemental (leech, vitalize). The party can be hurt and die. Harness: npcgoto, summon, calli of summon_dismiss
+# (0x47f270).
+# 4700 frames = 78 s.
 #ini Debug GrTrace=1
-#ini Debug GrTraceLast=6400
+#ini Debug GrTraceLast=4700
 atframe 120
 info
 party
@@ -31,16 +32,11 @@ calli 47f270 0
 atframe 3300
 npcgoto Frozen Bone Knight#1b
 summon 43
+atframe 3900
+capturefull hsa-3900
 atframe 4140
 party
 atframe 4200
 calli 47f270 0
-atframe 4800
-npcgoto Frozen Bone Knight#1n
-summon 47
-atframe 5640
-party
-atframe 5700
-calli 47f270 0
-atframe 6400
+atframe 4700
 info

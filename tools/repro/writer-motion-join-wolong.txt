@@ -1,0 +1,30 @@
+# testsaves/playthrough/pt-20-eleh-joseph-found.sav (Eleh; Joseph, Flece; then Wolong)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_motion (place_at_marker, find_ground), char_records
+# (a hero created and joined in the middle of a level). Rosalind joins as at the end of the story's conversation: the
+# level script waits for one flag, ls_wolong_place_pending, which the conversation's last topic sets; it is poked
+# here, so the join itself is the game's own code. Harness: poke, exitto.
+# 1800 frames = 30 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1800
+atframe 60
+poke 2493a16 1
+atframe 120
+exitto Wolong Wolong 1
+atframe 900
+info
+party
+capturefull mjw-a
+atframe 960
+poke 257ed7c 1
+atframe 1080
+party
+capturefull mjw-b
+atframe 1200
+postkey F5
+atframe 1260
+postkey F6
+atframe 1700
+info
+party
+atframe 1800
+info
