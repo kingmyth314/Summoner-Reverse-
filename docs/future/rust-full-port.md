@@ -272,6 +272,7 @@ undone, finished or decided before the project is called done. The lead adds to 
 | DirectSound is called through small C++ shims (round 9) | 2026-12-17 (owner) | the shims move into Rust as hand-written `#[repr(C)]` method tables when the host is ported (round 12); no new crate |
 | A fixed clock for the save screen under repeatable runs (round 9; 64-bit harness only) | 2026-12-17 (owner) | confirm the player build reads the real clock (the override is active only under `[Debug]` repeatable runs); remove it with the harness if the harness leaves the player build |
 | OpenGL is called through small C++ functions (round 10) | 2026-12-18 (owner) | they move into Rust with the host (round 12), as DirectSound's do; the `gl` crate is already approved |
+| JPEG screenshots use libjpeg 6b, a C library | 2026-12-19 | replaced in the host round, for example by Windows' GDI+ (in `windows-sys`, no download): the same picture, not the same bytes |
 | Counters that run from the program's start are reset at a load under repeatable runs (round 10; 64-bit harness only) | 2026-12-18 (under the owner's rule above) | confirm the player build never does it; it goes with the harness, as the fixed clock |
 | The multiplayer screens (character select, level select, item trade) are not ported | 2026-12-17 (owner: "left out or pushed to the end") | decide at the end with multiplayer itself (stubbed so far) |
 | The 64-bit rounding spots (`lobj_raycast_bsp`, `seg2d_intersect`, `ix_sphere_polygon_edge`, `hud_interact_nearest`) | 2026-12-17 (owner: leave them) | nothing, unless a game difference is ever traced to one |
@@ -332,7 +333,13 @@ and sound (417 functions; three multiplayer screens left out), is drafted in `sr
 *Update (2026-12-18):* round 9 is done (377 functions, the menu screens and sound). Left: rendering (rounds
 10-11), then the script editor and listbox, `summoner.cpp`, the allocators and the host (round 12), then the switch.
 
-*Update (2026-12-18, later):* round 10 is in `src/rust/notes/round10-plan.md`; done the same day (403 functions). Rendering is split by
+*Update (2026-12-18, later):* round 10 is in `src/rust/notes/round10-plan.md`; done the same day (403 functions).
+
+*Update (2026-12-19):* round 11 is drafted in `src/rust/notes/round11-plan.md` (not launched): the rest of rendering, and
+`game/living_entity.cpp`. **A correction to every plan since round 6:** that file, the characters themselves (5,952 lines),
+was never in the function survey the plans were made from, so no round had it. A count of the compiled objects found it, with
+up to 462 functions of real logic that still run as C++ in the `--rust` exe (an upper limit: many have no live caller). So
+the rounds after 11 are two at least, not one: the rest of the game and the engine, then the host; then the switch. Rendering is split by
 what the checks can see: round 10 takes the 488 functions whose results reach the renderer trace, round 11 the 146
 below it (the OpenGL back end, the level drawing, the texture files), for which round 10 first builds a check.
 **Observed** the same day: the renderer trace can be identical while 12% of the pixels differ, because it records an
