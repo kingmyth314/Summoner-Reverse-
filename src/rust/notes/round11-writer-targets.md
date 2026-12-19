@@ -67,6 +67,19 @@ Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) 
   the coverage run on the frame of that summon on save 13, after three other summons had worked (Observed, 2026-12-19). Cause Unknown.
   Version 2 leaves it out; do not use summon 47 in a scenario.
 
+## What the first runs corrected (Observed, 2026-12-19, traces and captures)
+
+- **Save 13's leader is Flece, not Joseph.** Experience from the console goes to the current character, so `writer-records-levelup` gave the rings
+  nothing; version 2 presses F5 first.
+- **pt-35:** F5 is Rosalind, F6 is Jekhar. `writer-records-armour-models` undressed the wrong hero for most of its run; version 2 uses F6.
+- **`max_skills` does not raise a hero's skill levels:** a spell above them is refused, and the click on a portrait then selects that member.
+  `writer-harm-portrait-casts-v2` raises Rosalind with `xpto` first.
+- **pt-08:** the party stands at the bridge's railing; walking up the first view goes nowhere. The way is to the right.
+- **`change_texture_res` uploads only textures with mipmaps again** (`bm_set_reduced` skips the others), so the packed converters for 4444 and 1555 need
+  the flag set before a level is loaded (`writer-tex-packed-load`).
+- **The harness's `summon`, called with Joseph not selected,** hurt Flece in save 13: her HP fell when each summon was made (cause not looked at; Inferred:
+  the summoner lends the summon max HP).
+
 ## No path found, with the reason
 
 - **`spell_apply_hit_effects`** (char_harm): every caller is behind the multiplayer flag (`game_flags & 2`; Observed in `spells.cpp` and the fx unit).
