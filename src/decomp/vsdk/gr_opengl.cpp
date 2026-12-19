@@ -51,6 +51,10 @@
 #define GL_SHIM_UNIT
 #include "modern/gl_shims.h"
 #endif
+#ifdef RUST_GL_BACKEND
+#define GL_BACKEND_UNIT                  // the Rust port (round 11): the ported functions are cpp_<name> in this unit
+#include "engine/rust/gl_backend_rust.h"
+#endif
 
 // Original __FILE__ of this unit (0x5ad91c and 0x5ad988; string pooling is off).
 #define GR_OPENGL_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\gr\\opengl\\gr_opengl.cpp"
@@ -1468,6 +1472,12 @@ void gr_opengl_tmapper(int nv, gr_vertex **verts, gr::Mode mode)
             t[0] = (t[3] = v->sw) * v->u * gr_opengl_texture_u_scale;
             t[1] = t[3] * (gr_opengl_texture_v_scale * v->v);
         }
+#if defined(RUST_GL_BACKEND) || defined(SETTLE_UNINIT)
+        else {                           // never written in the original (read by OpenGL with a texture on)
+            t[0] = t[1] = t[2] = 0.0f;
+            t[3] = 1.0f;
+        }
+#endif
         p->x = v->sx;
         p->y = v->sy;
         p->z = gr_vertex_depth(v);
