@@ -119,3 +119,28 @@ from the `acmStreamConvert` between a thread's `Lock` and `Unlock`, as one runni
 `SNDSTREAM_PLANT_FAULT_ACM` differs in 4 streams, and is not seen when the `b wrt` lines are taken out. On the summon
 scenario the data is identical, but the order of two channels' volume calls differs between two settled runs as well
 (the same class as in ds_trace.md, real-time answers; Inferred).
+
+## The recorder: check mode for the drawing units (round 11, helper, 2026-12-19)
+
+`modern/gl_shims.cpp` records and replays, as `ds_shims.cpp` does for the sound. The C++ side runs first, its calls made and
+recorded; then the Rust side runs, and each of its calls is matched to the next record and answered from it. None of the Rust
+side's calls reaches OpenGL or `GlTrace`. The interface is in `include/modern/gl_shims.h`.
+
+**Rules**
+- A call is compared by name, by its value arguments (floats by their bits, every NaN alike) and by the data it reads: an
+  upload's pixels, a draw's indexes and the bytes of the enabled arrays for the vertices it reads. Never a pointer.
+- A texture coordinate array is left out while its unit has no texture on, as in the log.
+- A draw counts the bound textures by their OpenGL names, not by content: in the replay the C++ side's uploads have already
+  happened. The uploads are compared themselves.
+- Answers: `glGetIntegerv`, `glReadPixels` (the bytes) and `glGetString` (the pointer), from the record.
+- The arrays and the bound textures may have been set before the comparison. So the shims follow them from the program's start in
+  every build that checks a drawing module; the replay works on a copy taken at `gl_shim_rec_begin`.
+- Nesting: a begin inside a comparison only counts. `gl_shim_suspend` / `_resume` put a record aside, 8 deep, with room for a
+  comparison inside. What the suspended calls left behind is noted in the record, and the replay takes it over at that place.
+- `GrTrace` records nothing during a replay, so a Rust side that calls the dispatcher is not counted twice.
+
+**Limits**
+- Vulkan has no recorder. A compared function that reaches `vk_dispatch.cpp` by a public name would act twice under
+  `Renderer=Vulkan`; such calls are recorded one level up, in the glue.
+- At most 65,536 calls a comparison; the rest is counted only, and `gl_shim_replay_end` says so.
+- A difference names the call, its first six values and its place, not the vertex.

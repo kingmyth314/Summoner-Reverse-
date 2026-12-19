@@ -239,6 +239,8 @@ static bool grt_recording()
         grt_init();
     if (grt_on <= 0)
         return false;
+    if (gl_shim_mode() == 2)        // check mode's Rust side (modern/gl_shims.h): the C++ side's calls were recorded
+        return false;
     if (exp_repro_epochs == 0 && !grt_before_epoch)
         return false;
     if (grt_last > 0 && exp_repro_frame > grt_last)
