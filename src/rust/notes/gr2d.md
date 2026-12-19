@@ -37,7 +37,7 @@ tests.
 - `gr_init`: the store list, the three window modes with their calls in order, the aspects, the tail. Same.
 - `gr_screenshot`: the format switch, the TGA header, the three JPEG conversions. Same (it stays in C++).
 
-**A C++ fix, its own commit 6d87261c (D27620, to renumber; 64-bit build only).** The binary multiplies by the float
+**A C++ fix, its own commit 6d87261c (D27620; 64-bit build only).** The binary multiplies by the float
 constants 1/255 (0x57f030 = 0x3b808081) and 1/3 (0x581a70 = 0x3eaaaaab) and keeps `pow`'s result and the grey's average
 unrounded. clang folded the constants in double and the C++'s float steps rounded. The byte match cannot show this: it
 is VC6's code that matches. Measured (a script over both formulas, 2026-12-18):

@@ -23,7 +23,7 @@
 #include "engine/rust/vfx_lines_rust.h"   // the Rust port, round 10 (not original): the reference classes of the windows below
 #endif
 
-// D27610 (2026-12-18, round 10, vfx_lines, to renumber at merge; 64-bit build only): the binary multiplies by the float
+// D27610 (2026-12-18, round 10, vfx_lines; 64-bit build only): the binary multiplies by the float
 // constants 1/15 (0x581e68) and 1/255 (0x57f030), and keeps the frame rate of get_frame_bitmap unrounded on the x87
 // stack. clang (-ffp-eval-method=double) folded both constants in double and rounded the rate: at exact multiples of a
 // frame the product fell just below the whole number, and the animation showed the frame before (about 10% of 194,616

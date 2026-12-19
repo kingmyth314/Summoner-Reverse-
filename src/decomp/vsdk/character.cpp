@@ -33,7 +33,7 @@
 #include "engine/rust/skeleton_rust.h"   // the reference classes of the windows (Rust port round 4)
 #endif
 
-// D27670 (2026-12-18, round 10, constants, to renumber; MODERN_BUILD only): the trigger times use the float constant 1/30
+// D27670 (2026-12-18, round 10, constants; MODERN_BUILD only): the trigger times use the float constant 1/30
 // (0x581d60). clang (-ffp-eval-method=double) folded it in double: 53 of the whole frames 0-3000 were stored one tick
 // (1/4800 s) early, the first at 63 (src/rust/notes/const-fold.md). The class of D27610.
 #ifdef MODERN_BUILD

@@ -256,7 +256,7 @@ void shadow_list_clear()
 #endif
 // 0x4a3ef0  Confidence: likely (the six frustum normals are built in the order the code stores them; the sphere's
 // centre and the near and far points through the vector3 operators, whose products the binary rounds to float before
-// the sums: D27701, round 10, scene_effects, to renumber at merge).
+// the sums: D27701, round 10, scene_effects).
 // shadow_draw_character: the next record (16 at most) with a frustum of four side planes through pos
 // (half angle fov), a near and a far plane, and a sphere at the middle of the depth range.
 void shadow_record_add(const vector3 *pos, const matrix *orient, float fov, float near_dist, float far_dist,

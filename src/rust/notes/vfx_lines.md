@@ -37,7 +37,7 @@ the same. No function is proposed for round 11.
 cursor) and results in every branch; only registers and block layout differ. `gr_bitmap_3d_oriented_quad`: the same
 order of float operations, the same constants. The three stubs zero six dwords, zero two dwords, and return: as written.
 
-**One confirmed error, in the 64-bit build only: D27610 (to renumber at the merge), commit b8152285.** In
+**One confirmed error, in the 64-bit build only: D27610, commit b8152285.** In
 `get_frame_bitmap` and the three curve samplers the binary multiplies by the **float** constants 1/15 (0x581e68,
 0x3d888889) and 1/255 (0x57f030, 0x3b808081), and `get_frame_bitmap` keeps the frame rate unrounded on the x87 stack
 (0x564dc8-0x564de1). clang (`-ffp-eval-method=double`) folded both constants in double and rounded the rate. The double
@@ -158,7 +158,7 @@ All Observed, 2026-12-18:
 
 ## For the lead
 
-- Renumber D27610 (DECISIONS.md entry to write). It changes the plain build: rebuild plain, settled and `--rust` from the
+- (Done at the merge: D27610 is in DECISIONS.md.) It changes the plain build: rebuild plain, settled and `--rust` from the
   same tree before comparing captures.
 - Acceptance (requested in `R10\game\requests.md`): `combat-golems`, `fx-firewall-areas`, `lateboss-titus`,
   `writer-gameplay-console` (the only scenario kind with 3D lines), `vfx_lines-buffered-console`.

@@ -15929,3 +15929,30 @@ word at +4, as in the 32-bit records. In the 64-bit records +4 is the high half 
 +8), so the 64-bit build read 0: Esc and the close button ignored `Cflag_NoAbort`, and a farewell or shop topic ended at
 once instead of offering "end" (Inferred from the code). Under `MODERN_BUILD` the tests read the records' own fields
 (`DLG_NO_ABORT`, `DLG_FAREWELL`, `DLG_SHOP`); without the define the old expressions stay, byte-identical.
+
+**D27238 (2026-12-18, game/s3d.cpp; the 64-bit build). Round 10, found by the level loading porter.** `s3d_read_door`
+reset a door's two sounds through 32-bit word names. A `sound_ref` is 16 bytes with 8-byte pointers, so the -1 went into
+the names and the handles kept their old value; `sound_ref_load` loads only a handle below 0, and doors with a sound were
+silent. The 64-bit build resets the `sound_ref`s themselves; the shipped code is unchanged (strict sweep 0 lost).
+**Observed** in the game (Khosani laboratory, doors 23, 24, 38): the original holds sound handle 138; the 64-bit build
+played no door sound before the fix, and plays it at each of the three openings after it.
+
+**D27610 (2026-12-18, vsdk/unnamed_vfx_material_0x564d70.cpp), D27620 (vsdk/gr.cpp) and D27670 (vsdk/character.cpp,
+character_instance.cpp, unnamed_vfx_0x536950.cpp, unnamed_vfx_mesh_0x562a30.cpp; all `MODERN_BUILD`, 2026-12-18). Round
+10: constants folded in double.** With `-ffp-eval-method=double` clang computes `1.0f / 15.0f` in double, where Sum.exe
+holds the float, so a product can land on the other side of a whole number. Computed outside the game: animated effect
+textures one frame early at about 10% of sampled times (D27610); one gamma ramp entry at 4 of 3,801 gammas and the blood
+grey's last bit (D27620); a 3-frame looping effect showing another frame 25% of the time, effect mesh frames one lower at
+frames 63, 125 ..., trigger times one tick early, `get_anim_elapsed` one tick late (D27670). The cast `(float)(1.0f / x)`
+gives the binary's constant; the VC6 code is unchanged. Last-bit cases are left as they are (the owner's rule of
+2026-12-17). All 94 places, fixed or left: src/rust/notes/const-fold.md; the search: `tools/const-fold-scan.mjs`.
+
+**D27701 (2026-12-18, game/unnamed_shadows_0x4a37d0.cpp; every build). Round 10, found by the scene effects porter.**
+`shadow_record_add` stores the x and y products as floats before the sums, as the binary does (0x4a41a5 to 0x4a4286); the
+source kept them unrounded, which changed the last bit of a shadow record's centre and of two planes. Strict sweep 0 lost;
+dual calls against the original: 0 differences.
+
+**D27750 (2026-12-18, game/unnamed_render_scene_0x481680.cpp; the 64-bit build, `POOL64`). Round 10, found by the scene
+porter.** `levelrender_entry_pool` kept its 0xc800 bytes while its entries grew with the pointers (16 to 24 bytes), so the
+64-bit build held 2,133 plain entries against the original's 3,200 and would have dropped objects sooner in a very full
+view. It is `POOL64(0xc800)` now (4,266 plain entries). The most any of 3,138 logged runs used is 767: not seen in play.

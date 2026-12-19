@@ -33,7 +33,7 @@
 #include "engine/rust/vfx_rust.h"   // the reference classes of the windows below
 #endif
 
-// D27670 (2026-12-18, round 10, constants, to renumber; MODERN_BUILD only): fx_rec98::update_frame turns the time into seconds
+// D27670 (2026-12-18, round 10, constants; MODERN_BUILD only): fx_rec98::update_frame turns the time into seconds
 // with the float constant 1/15 (0x581e68). clang (-ffp-eval-method=double) folded it in double: at effect frames 63, 125,
 // 126 ... the mesh frame came out one lower (src/rust/notes/const-fold.md). The class of D27610.
 #ifdef MODERN_BUILD

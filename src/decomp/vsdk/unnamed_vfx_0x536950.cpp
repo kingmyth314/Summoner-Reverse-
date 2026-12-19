@@ -28,7 +28,7 @@
 #include "engine/rust/vfx_rust.h"   // the reference classes of the windows below
 #endif
 
-// D27670 (2026-12-18, round 10, constants, to renumber; MODERN_BUILD only): vfx_instance::process takes a looping effect's length
+// D27670 (2026-12-18, round 10, constants; MODERN_BUILD only): vfx_instance::process takes a looping effect's length
 // with the float constant 1/15 (0x581e68). clang (-ffp-eval-method=double) folded it in double, and effects wrapped a frame
 // early: a 3-frame effect showed another frame 25% of the time (src/rust/notes/const-fold.md). The class of D27610. The
 // constant only: our build still rounds `elapsed` and `time` where the binary keeps them on the x87 stack.

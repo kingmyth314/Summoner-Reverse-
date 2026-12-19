@@ -162,7 +162,7 @@ Not done here: no game run, no `--rust-check` link, no speed measurement.
 - **`vector3` by value** is a pointer to a copy in the Win64 ABI (its copy constructor is user-written), so
   `rs_render_scene_levelrender_add_effect_entry` takes `const vector3 *`.
 
-## The draw-entry pool in the 64-bit build (D27750, to renumber at merge)
+## The draw-entry pool in the 64-bit build (D27750)
 
 **The fault (Observed in the code).** `levelrender_entry_pool` had 0xc800 bytes in every build, but its entries hold
 pointers, so they grew. Past the limit the allocation fails and the object is not drawn that frame.

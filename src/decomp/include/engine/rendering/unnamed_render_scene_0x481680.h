@@ -28,7 +28,7 @@ class TextFile;
 #define LEVEL_MAX_FORCED_VIS   16     // level_vis_force_list (cutscene $VisSet)
 #define LEVELRENDER_MAX_ATTACH 2000   // levelrender_attach_list
 #define LEVELRENDER_MAX_SORTED 500    // levelrender_sort_list / levelrender_opaque_list
-// levelrender_entry_pool, bytes. D27750 (round 10, render_scene, to renumber at merge): POOL64, because the entries hold
+// levelrender_entry_pool, bytes. D27750 (round 10, render_scene): POOL64, because the entries hold
 // pointers (16 / 76 / 28 bytes become 24 / 96 / 40): at 0xc800 a 64-bit build held 2,133 plain entries, Sum.exe 3,200.
 #define LEVELRENDER_POOL_SIZE  POOL64(0xc800)
 #define LEVELRENDER_MAX_FLOAT_TEXTS 16

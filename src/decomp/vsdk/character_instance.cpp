@@ -28,7 +28,7 @@
 #endif
 
 #define CHARACTER_INSTANCE_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\ca\\character_instance.cpp"
-// D27670 (2026-12-18, round 10, constants, to renumber; MODERN_BUILD only): get_anim_time_left, get_anim_elapsed and
+// D27670 (2026-12-18, round 10, constants; MODERN_BUILD only): get_anim_time_left, get_anim_elapsed and
 // get_anim_length use the float constants 1/160 (0x581d64) and 1/30 (0x581d60). clang (-ffp-eval-method=double) folded
 // them in double: get_anim_elapsed reached 13 of the whole frames 1-600 one tick late, the first at 63
 // (src/rust/notes/const-fold.md). The class of D27610.

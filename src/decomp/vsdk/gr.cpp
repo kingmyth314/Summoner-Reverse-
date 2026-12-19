@@ -49,7 +49,7 @@
 // Original __FILE__ of this unit (0x5a62d8 and 0x5a6364; string pooling is off).
 #define GR_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\gr\\gr.cpp"
 
-// D27620 (2026-12-18, round 10, gr2d, to renumber at merge; 64-bit build only): the binary multiplies by the float
+// D27620 (2026-12-18, round 10, gr2d; 64-bit build only): the binary multiplies by the float
 // constants 1/255 (0x57f030) and 1/3 (0x581a70) and keeps pow's result (gr_set_gamma) and the average
 // (rgb_to_lightened_grey) unrounded on the x87 stack. clang (-ffp-eval-method=double) folded the constants in double, and
 // the C++'s float steps rounded: one ramp entry came out one lower at 4 of 3,801 gammas from 0.2 to 4.0, and the grey

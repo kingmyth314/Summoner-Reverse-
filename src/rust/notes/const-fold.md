@@ -74,7 +74,7 @@ the constant, and float locals that our build rounds where Sum.exe keeps the val
   `character_instance.cpp:439`, `gr_direct3d.cpp:1037`, `unnamed_vfx_material:143`), and ln 2 that clang made from a pow
   (`unnamed_ds_0x55bf90.cpp:283`; its table was not compared).
 
-## The fixes of group 1 (D27670, to renumber)
+## The fixes of group 1 (D27670)
 
 The same arithmetic with the fixed code:
 

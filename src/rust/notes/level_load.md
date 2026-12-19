@@ -51,7 +51,7 @@ Nothing was proposed for round 11.
   x87 sums (z, y, x: the warning only), the compares (a NaN does not warn), the name tests and their lengths, the flag bits,
   the untextured scan and the lightmap clearing are the source's. No difference. `screenshot_debug_hook` is marked `unsure`
   (whether the source had it); its address is a shared bare `ret`.
-- **A C++ fix, 64-bit only (commit 75a432cd, D27238, round 10, level_load, to renumber at merge).** `s3d_read_door` cleared the door's two
+- **A C++ fix, 64-bit only (commit 75a432cd, D27238, round 10, level_load).** `s3d_read_door` cleared the door's two
   `sound_ref`s through the 32-bit field names `_unk60` .. `_unk74`. In the 64-bit build a `sound_ref` is 16 bytes, so the
   handles' -1 went into the upper half of `open_sound.name` and the lower half of `close_sound.name`, and the handles at
   +0x68 and +0x78 kept what the pool held: 0 on a first load (Observed: the offsets, printed by a test program, and the
@@ -181,6 +181,6 @@ were waits for a build slot (Inferred from the lock's log).
 ## What the lead must run
 
 1. The one open acceptance run, `levels48`: the only one that reads waving objects (`s3d_read_textured_record`).
-2. At the merge: renumber D27238 in `s3d.cpp` and here, and add it to DECISIONS.md; `level_load-console.txt` and the tool to the docs.
+2. (Done at the merge: D27238 is in DECISIONS.md.) `level_load-console.txt` and the tool to the docs.
 3. Decide whether the two candidates go to `game-bugs.md`: a door's leftover state after a reload, and the second delete of the `$vis_base`
    list. Neither is confirmed in the game.

@@ -41,7 +41,7 @@ to_lobj_space.
 **Step 2, each read against the disassembly** (Observed, 2026-12-18): I compared the sequence of x87 instructions and calls
 of our VC6 object with the original's, then read the five that differ by hand.
 - **Same sequence:** obstacles_debug_render, lobj_raycast_draw_lists, decals_draw_for_lobj, snow_start.
-- **shadow_record_add: a value difference, fixed** (commit eb2fe654, **D27701, round 10, scene_effects, to renumber at
+- **shadow_record_add: a value difference, fixed** (commit eb2fe654, **D27701, round 10, scene_effects at
   merge**). The original stores the x and y products of the sphere's centre and of the near point as floats before it adds
   the position (all three for the far point, through out-of-line `vector3` constructors); the source kept them
   unrounded. Written with the `vector3` operators, VC6 gives the original's pattern. It moves the centre and two planes' d
@@ -160,7 +160,7 @@ Most of the time after 17:15 was the build lock's queue (waits of 10 to 40 minut
 
 ## For the lead
 
-- Renumber **D27701** and enter it in DECISIONS.md: it changes the plain, fixed and settled builds (last bit).
+- (Done at the merge: D27701 is in DECISIONS.md.) It changes the plain, fixed and settled builds (last bit).
 - Build the merged tree (plain, `--config fixed`, settled, `--rust`, `--rust-check`), the full sweep, and the speed.
 - The two fault defines and `rust_scene_effects_test_depth` (for the difftest) stay in the glue; they do nothing by default.
 - Open: the sum order of `projector_collect_lobj_faces` (0 differences in 120 dual calls; left).
