@@ -2,7 +2,8 @@
 
 **Summary (Observed, e0fe820c).** Outside this round's units, multiplayer, the script editor, Direct3D and Glide, the `--rust` exe still
 holds 829 C++ functions that are not `cpp_*` references. **430 of them are to port** (25,476 instructions): 146 bodies with 18,857 and
-284 small ones. 72 are already ported and only kept their name, 327 are dead, none is unknown. The largest parts to port are the table
+284 small ones. 72 are already ported and only kept their name, 327 are dead, none is unknown. Of those to port, 65 (4,147 instructions) are reachable but ran in no scenario:
+whether a player can reach them is Unknown (the list says "never reached"). 52 of the 430 are the listbox's. The largest parts to port are the table
 parsers, the listbox (in the game only the debug states screen uses it), the main loop, the path graph loader and the spell cast.
 A whole block had never been named by any plan: the path graph loader (below).
 
@@ -13,8 +14,9 @@ through multiplayer, the script editor, Direct3D or Glide, or the test harness. 
 
 **Does it run? (Observed.)** A coverage build of the `--rust` exe with every unit instrumented played 60 scenarios. It also checks the
 graph from the other side: the only references that ran are the ones live code calls (camera's constructor, destructor and
-`free_sequence`, `cpp_snd_load`) and `combat`'s bodies, which are entered and divert at their first line. Eight tiny constructors,
-destructors and getters that the graph calls ported or dead did run (their inlined copies leave no call): they are under "to port".
+`free_sequence`, `cpp_snd_load`) and `combat`'s bodies, which are entered and divert at their first line. Some tiny constructors,
+destructors and getters that the graph calls ported or dead did run (the compiler folds their calls away): they are under "to port". No other
+constructor or destructor answered dead ran in any scenario.
 So are four that the graph reaches only through a dead unit or the harness and that ran all the same: three widget constructors and
 `snd_file_exists` (the game calls it through the sound trace's wrappers).
 
@@ -123,7 +125,7 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_combat | `cmd_bloodspots()` | 53 | to port | console; never reached in a scenario |
 | game_combat | `cmd_death()` | 53 | to port | console; never reached in a scenario |
 | game_combat | `cmd_Super_power()` | 53 | to port | console; never reached in a scenario |
-| game_combat | `living_combat::living_combat()` | 28 | to port | object life (only inlined copies, seen in the coverage); runs |
+| game_combat | `living_combat::living_combat()` | 28 | to port | object life; runs |
 | game_combat | `_GLOBAL__sub_I_combat.cpp` | 17 | to port | static data; runs |
 | game_combat | `operator*(float, vector3 const&)` | 9 | to port | small rest; runs |
 | game_conversation | `conversation::conversation()` | 65 | to port | object life; runs |
