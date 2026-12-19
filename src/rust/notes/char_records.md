@@ -122,3 +122,58 @@ Not ported here, of the split's 32:
 - `living_entity_create` (0x461b80): already Rust since round 3 (module `characters`).
 - `Character::Character` (0x44e060): a constructor, left in C++.
 - `mesh_tag`: an inline helper of one line; `init`'s use is the shim `char_records_mesh_tag`, and char_motion's C++ still needs it.
+
+## The difftest
+
+`node tools/rust-char_records-difftest.mjs [--cases N] [--seed S] [--mutate NAME|all]`. The tool cuts the 29 windows out of
+the unit, so it runs the unit's current text. Each case is a random world and one call, made through the C++ body and
+through the public name, with a mock of every callee. Compared: the result, every byte of the world, the random numbers
+drawn, the ordered log of the calls into other code. It builds two exes:
+- **the Rust build:** the C++ against the Rust;
+- **the check build:** the C++ against the glue's check mode. It shows that check mode changes nothing: the same end state, the
+  same random numbers, and every call that changes the game made once. The world mocks draw random numbers and change the
+  character on purpose.
+
+RESULTS
+
+A false difference found on the way (Observed): the first world handed out an item record that the character still held, and
+the replay read the changed record (35 of 10,000 loot calls). The game's item pool never gives out a record in use. It shows
+what the recorded form relies on: **records the Rust reads during the replay must not be changed by the recorded calls**,
+except the character itself, whose bytes the record puts back.
+
+Other checks (Observed, 2026-12-19): `cargo test --release`: 246 passed. Strict sweep of the unit with the
+windows in: 130 match, 2 differ (as before the round), 0 lost. One `--rust` link build: 259 units, unresolved 0, multiply defined 0 (done at 16:53, at 9fe85192; later commits changed the test tool and merged 7116bdd2).
+
+## What the lead and the game agent must run
+
+In `R11\game\requests.md`, with the commit: `writer-records-save-effects`, `-levelup`, `-armour-models`, `-loot-golems`,
+`-loot-named`, `-summon-dismiss`, and `writer-ls-wolongcaverns` for `say`; saves across builds (`tools/save-check-pair.sh`, and
+a `--rust` save in the original). Planted faults: `[Debug] RustCharRecordsFault=N` (only the Rust's shims have them):
+
+| N | Fault | Scenario | Must be caught by |
+|---|---|---|---|
+| 1 | a saved timer is 1,000 ms too long | writer-records-save-effects | FileTrace; `save_state differs` in check mode |
+| 2 | a level-up gives 1 HP more | writer-records-levelup | the state trace; `add_xp differs` |
+| 3 (hard) | a helmet's render mask is the next hero model's | writer-records-armour-models | GrTrace / PixTrace / captures only; `hero_model_prefix differs` |
+
+## Open
+
+- At the merge with the other two character lanes: all three headers empty `MODERN_FINAL`; in their builds clang then warns once
+  about the pool object's destructor call (`-Wdelete-non-abstract-non-virtual-dtor`, living_entity.cpp 165).
+- With all three lanes in, the last callers of `round_to_step` and `mesh_tag` in the Rust build are the `cpp_*` bodies. They stay.
+- Nothing here ran in the game yet (Unknown until the game agent's acceptance).
+
+## Times (2026-12-19, from the clock)
+
+| Step | Time |
+|---|---|
+| Start | 15:47 |
+| The shared layout announced (a corrected copy at 15:49) | 15:49 |
+| End of the pre-port check | 15:56 |
+| Rust, glue and windows committed, both configurations compiling | 16:05 |
+| First difftest run (its world then corrected three times) | 16:17 |
+| Difftest clean in both builds | 16:46 |
+| The link build clean; acceptance requested | 16:55 |
+
+Most of the time after 16:14 was the build queue (2 to 14 minutes a turn). 1,114 C++ code lines ported; the Rust has 1,660 lines
+without the layout, the glue 816.

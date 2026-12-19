@@ -9,14 +9,15 @@
 //
 // --mutate NAME: the negative control. One deliberate change in the cut C++ text of function NAME (the table below); the
 // plain exe must report differences for that function, and the check exe (except for the trace-only functions) must log
-// "differs". --mutate all runs every mutant (58,000 cases each); exit code 0 only if every one was caught by both.
+// "differs". --mutate all runs every mutant (2,000 cases of its function each, two
+// mutants at a time); exit code 0 only if every one was caught by both.
 //
 // The Rust module is compiled alone with rustc. Symbols nothing here defines become stubs (named by a first link). The
 // exe is linked as the game is (image base 0x400000, not large-address aware: 32-bit pointers in ItemType). Needs
 // CLANG_DIR (llvm-mingw) and rustc with the x86_64-pc-windows-gnullvm target. Output: build/char_records-difftest. It
 // links exes: run it through the build lock.
 import { mkdirSync, existsSync, writeFileSync, readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findCargo, RUST_TARGET } from "./rust-build.mjs";
@@ -46,7 +47,7 @@ const MUTANTS = [
   ["deinit", "!(flags & 0x40000)", "(flags & 0x40000)"],
   ["deinit", "if (live_next != NULL && live_prev != NULL)\n        live_list_remove(this);", "if (live_next != NULL && type == 7)\n        live_list_remove(this);"],
   ["add_xp", "ring_xp / 8", "ring_xp / 7"],
-  ["add_xp", "skill[sk] < 100", "skill[sk] < 30"],
+  ["add_xp", "skill[sk] += 10;", "skill[sk] += 9;"],
   ["add_xp", "if (level == max_level)\n                break;", ""],
   ["ring_add_xp", "\"Ring of Stone\"", "\"Ring of Rocks\""],
   ["ring_check_summon_unlock", "new_xp >= 60000", "new_xp > 60000"],
@@ -123,6 +124,14 @@ const compile = (cpp, obj, check) => {
   if (r.status) { console.error(`compile failed: ${cpp}\n${r.stdout}${r.stderr}`); process.exit(1); }
   return obj;
 };
+// As spawnSync, without blocking: the mutants are built and run two at a time.
+const start = (cmd, a, timeout = 0) => new Promise((done) => {
+  const p = spawn(cmd, a, { timeout });
+  let text = "";
+  for (const s of [p.stdout, p.stderr]) { s.setEncoding("latin1"); s.on("data", (d) => { text += d; }); }
+  p.on("error", (e) => done({ status: -1, text: String(e) }));
+  p.on("close", (status) => done({ status, text }));
+});
 const SIDES = [["rust", false], ["check", true]];
 // The glue and the test, once per side.
 writeFileSync(join(out, "glue.cpp"), includes + printfOut + `#include "${slash(join(src, "modern", "rust_char_records.cpp"))}"\n`);
@@ -142,17 +151,20 @@ const rr = spawnSync(rustc, ["--edition", "2021", "--crate-type", "staticlib", "
   "-C", "opt-level=2", "-C", "panic=abort", "-C", "codegen-units=1", "-A", "warnings", "-o", lib, join(out, "root.rs")], { encoding: "latin1" });
 if (rr.status) { console.error(`rustc failed\n${rr.stdout}${rr.stderr}`); process.exit(1); }
 
-function build(side, check, ws, tag) {
-  const cpp = join(out, `extract${tag}.cpp`);
+async function build(side, check, ws, tag) {
+  const cpp = join(out, `extract${tag}-${side}.cpp`);
   writeFileSync(cpp, "// Cut from game/living_entity.cpp by tools/rust-char_records-difftest.mjs.\n" + includes + printfOut + head + [...ws.values()].join("\n"));
-  const objs = [compile(cpp, join(out, `extract${tag}-${side}.o`), check), ...fixed[side]];
+  const obj = join(out, `extract${tag}-${side}.o`);
+  const c = await start(join(CLANG, "clang++.exe"), [...flags, ...(check ? ["-DRUST_CHAR_RECORDS_CHECK"] : []), "-c", cpp, "-o", obj]);
+  if (c.status) { console.error(`compile failed: ${cpp}\n${c.text}`); process.exit(1); }
+  const objs = [obj, ...fixed[side]];
   const exe = join(out, `char_records-difftest-${side}${tag}.exe`);
-  const link = (extra) => spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-Wl,--image-base,0x400000",
-    "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", "-o", exe, ...objs, ...extra, lib], { encoding: "latin1" });
+  const link = (extra) => start(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-Wl,--image-base,0x400000",
+    "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", "-o", exe, ...objs, ...extra, lib]);
   const so = join(out, `stubs-${side}.o`);
   if (!build.stubs[side]) {
-    const l0 = link(["-Wl,--no-demangle", "-Wl,--error-limit=0"]);
-    const stubs = [...new Set([...((l0.stdout || "") + (l0.stderr || "")).matchAll(/undefined symbol: (\S+)/g)].map((m) => m[1]))].sort();
+    const l0 = await link(["-Wl,--no-demangle", "-Wl,--error-limit=0"]);
+    const stubs = [...new Set([...l0.text.matchAll(/undefined symbol: (\S+)/g)].map((m) => m[1]))].sort();
     const fns = stubs.filter((s) => s.startsWith("_Z")), data = stubs.filter((s) => !s.startsWith("_Z"));
     writeFileSync(join(out, `stubs-${side}.s`), "\t.text\n" + fns.map((s) => `\t.globl\t${s}\n${s}:\n\tud2\n`).join("") +
       "\t.bss\n" + data.map((s) => `\t.globl\t${s}\n\t.p2align\t4\n${s}:\n\t.zero\t65536\n`).join(""));
@@ -160,24 +172,21 @@ function build(side, check, ws, tag) {
     if (rs.status) { console.error(`stubs failed\n${rs.stdout}${rs.stderr}`); process.exit(1); }
     build.stubs[side] = stubs;
   }
-  const l = link([so]);
-  if (l.status) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
+  const l = await link([so]);
+  if (l.status) { console.error(`link failed\n${l.text}`); process.exit(1); }
   return exe;
 }
 build.stubs = {};
-const run = (exe, cases) => {
-  const r = spawnSync(exe, [String(cases), opt("--seed", "1")], { encoding: "latin1", maxBuffer: 1 << 26, timeout: 300000 });
-  return { status: r.status, text: (r.stdout || "") + (r.stderr || "") };
-};
+const run = (exe, cases, ...only) => start(exe, [String(cases), opt("--seed", "1"), ...only.map(String)], 120000);
 
 const mut = opt("--mutate");
 if (!mut) {
   let bad = 0;
   for (const [side, check] of SIDES) {
-    const exe = build(side, check, windows, "");
+    const exe = await build(side, check, windows, "");
     console.log(`built ${exe} (${build.stubs[side].length} stubs: ${build.stubs[side].join(" ")})`);
     if (args.includes("--no-run")) continue;
-    const r = run(exe, opt("--cases", "290000"));
+    const r = await run(exe, opt("--cases", "290000"));
     process.stdout.write(r.text);
     if (r.status !== 0 || !/^total: 0 differences, 0 logged by the glue\r?$/m.test(r.text)) { bad++; console.log(`FAIL (${side}, exit ${r.status})`); }
   }
@@ -186,25 +195,31 @@ if (!mut) {
 const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => m[0] === mut);
 if (!list.length) { console.error(`no mutant for ${mut}`); process.exit(2); }
 for (const f of windows.keys()) if (!MUTANTS.some((m) => m[0] === f)) { console.error(`no mutant for ${f}`); process.exit(2); }
-let missed = 0;
-for (const [fn, from, to] of list) {
-  const text = windows.get(fn);
-  const body = text.indexOf("\n{\n"), at = text.indexOf(from, Math.max(0, body));
-  if (at < 0) { console.error(`mutant ${fn}: "${from}" not found`); process.exit(2); }
-  const ws = new Map(windows);
-  ws.set(fn, text.slice(0, at) + to + text.slice(at + from.length));
-  const res = [];
-  for (const [side, check] of SIDES) {
-    if (check && TRACE_ONLY.has(fn)) { res.push("check: trace-only"); continue; }
-    const r = run(build(side, check, ws, "-mutant"), opt("--cases", "58000"));
-    const row = new RegExp(`^  ${fn} (\\d+) calls (\\d+) differences (\\d+) logged by the glue`, "m").exec(r.text);
-    // A mutated body that crashes is caught too, when the crash is in that function (its C++ side).
-    const crashed = new RegExp(`^crash: .* function ${[...windows.keys()].indexOf(fn)},`, "m").test(r.text);
-    const n = row ? Number(row[check ? 3 : 2]) : crashed ? 1 : -1;
-    if (n <= 0) missed++;
-    res.push(`${side}: ${row ? `${n} of ${row[1]}` : `${crashed ? "crashed in it" : "no result"} (exit ${r.status})`}${n > 0 ? "" : " NOT CAUGHT"}`);
+const order = [...windows.keys()];          // the functions' numbers in the test (address order)
+for (const [side, check] of SIDES) await build(side, check, windows, "");   // names the stubs, once
+let missed = 0, next = 0;
+const worker = async (w) => {
+  while (next < list.length) {
+    const [fn, from, to] = list[next++];
+    const text = windows.get(fn);
+    const at = text.indexOf(from, Math.max(0, text.indexOf("\n{\n")));
+    if (at < 0) { console.error(`mutant ${fn}: "${from}" not found`); process.exit(2); }
+    const ws = new Map(windows);
+    ws.set(fn, text.slice(0, at) + to + text.slice(at + from.length));
+    const res = [];
+    for (const [side, check] of SIDES) {
+      if (check && TRACE_ONLY.has(fn)) { res.push("check: trace-only"); continue; }
+      const r = await run(await build(side, check, ws, `-mutant${w}`), opt("--cases", "2000"), order.indexOf(fn));
+      const row = new RegExp(`^  ${fn} (\\d+) calls (\\d+) differences (\\d+) logged by the glue`, "m").exec(r.text);
+      // A mutated body that crashes is caught too.
+      const crashed = /^crash: .* C\+\+ side/m.test(r.text);
+      const n = row ? Number(row[check ? 3 : 2]) : crashed ? 1 : -1;
+      if (n <= 0) missed++;
+      res.push(`${side}: ${row ? `${n} of ${row[1]}` : `${crashed ? "crashed in it" : "no result"} (exit ${r.status})`}${n > 0 ? "" : " NOT CAUGHT"}`);
+    }
+    console.log(`mutant ${fn} (${JSON.stringify(from.split("\n").pop().trim().slice(0, 50))}): ${res.join(", ")}`);
   }
-  console.log(`mutant ${fn} (${JSON.stringify(from.split("\n").pop().trim().slice(0, 50))}): ${res.join(", ")}`);
-}
+};
+await Promise.all([worker(0), worker(1)]);
 console.log(missed ? `${missed} NOT CAUGHT` : `all ${list.length} mutants caught`);
 process.exit(missed ? 1 : 0);

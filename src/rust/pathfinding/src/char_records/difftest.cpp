@@ -13,7 +13,7 @@
 // A pure mock answers from a hash of the case and its arguments; a world mock also from how many world calls came
 // before it. frand() is the real generator over a seeded state.
 //
-//   difftest.exe CASES SEED
+//   difftest.exe CASES SEED [FUNCTION NUMBER]
 #include "engine/rust/char_records_rust.h"
 #include <windows.h>
 #include <stdarg.h>
@@ -730,6 +730,7 @@ int main(int argc, char **argv)
 {
     int cases = argc > 1 ? atoi(argv[1]) : 290000;
     rng = 0x9e3779b97f4a7c15ull ^ (unsigned long long)(argc > 2 ? atoll(argv[2]) : 1) * 0x2545f4914f6cdd1dull;
+    int only = argc > 3 ? atoi(argv[3]) : -1;   // one function alone (the mutants)
 #ifdef RUST_CHAR_RECORDS_CHECK
     const bool check = true;
 #else
@@ -768,7 +769,7 @@ int main(int argc, char **argv)
     int fails = 0;
     unsigned long long world_calls = 0, dead_loads = 0, drops = 0;
     for (int k = 0; k < cases; k++) {
-        int fn = k % CR_COUNT;
+        int fn = only >= 0 ? only : k % CR_COUNT;
         cur_case = k;
         cur_fn = fn;
         cur_side = 0;
