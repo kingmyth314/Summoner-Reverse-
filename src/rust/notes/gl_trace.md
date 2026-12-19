@@ -67,6 +67,29 @@ across those sessions, so it is not drawn. The recorder hashed `times[anim]` for
 differed are identical, and so are OpenGL and Vulkan, which had differed too (**Observed**, one session). That the unset
 entries were the cause is **Inferred**: a dump of frame 1,440 before the change happened to show no difference.
 
+### A crash of the log itself, fixed (2026-12-18)
+
+`GlTrace=1` ended the game on `writer-lights-lab-fight` after frame 227 and on `lights-spot-captures` after frame 2,699, at
+its level change, on the settled, `--rust` and `--rust-check` builds alike (the game agent's finding). The fault was the
+log's, not the game's or the driver's: with the table changed and nothing else, both scenes run to the end. The log kept its textures in a
+`std::unordered_map`, and the game replaces the global `operator new` with one that allocates from the current mempool
+(`vsdk/memory.cpp`). A texture first bound while a pool was current got its node inside that pool, and the node
+was gone when the pool was emptied. The table is now an array from `realloc`, indexed by the OpenGL name.
+
+**Observed** 2026-12-18:
+- The old table with a probe (not committed) crashed at the same frames, 227 and 2,699, after placing 9 and 7 nodes in game
+  mempools at frame 1. Which pools they were is **Unknown**; that their emptying caused the crash is **Inferred** from this and
+  from the fix.
+- With the new table, settled twice and `--rust` once, in one folder, are identical in every frame of the log and of the
+  state trace: both scenes to their ends (4,300 and 7,200 frames, the second with a level change), `writer-sound-level-change`
+  and `writer-saveload-playmenu-v3` (two epochs each, a load from the menu and a reload).
+
+A `GlTrace=1` run made before this fix took memory from the game's pools: do not use one to judge stale-memory questions.
+
+**For any code in `modern/`:** no `new` and no C++ container for something that outlives a call. It lands in the game's
+current pool, and it also moves what the game allocates next. `gl_shims.cpp` was the only file in `modern/` or
+`experimental/` that used such a container (a search, 2026-12-18).
+
 ### What GlTrace does not see
 
 - **Places that reach OpenGL without a shim** (Observed, a search of `src/decomp` and `src/rust`, 2026-12-18):
