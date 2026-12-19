@@ -51,30 +51,30 @@ Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) 
 | writer-records-levelup-v2 | 13 | char_records | console | RAN; state identical, captures identical |
 | writer-records-loot-golems | 07 | char_records | harness | RAN; state identical, captures identical |
 | writer-records-loot-guardian | 16 | char_records (monster_drop_loot: the Guardian of the Shrine's Ring of Forest, a unique drop by name) | harness | RAN; state identical, captures identical |
-| writer-records-loot-guardian-v2 | 16 | char_records (monster_drop_loot: the Guardian of the Shrine's Ring of Forest) | harness | no result yet |
-| writer-records-loot-haenul | 05 | char_records (monster_drop_loot: Haenul's Eraekor Gemstone, a unique drop by name, and the experience of a strong miniboss), char_harm | harness | no result yet |
+| writer-records-loot-guardian-v2 | 16 | char_records (monster_drop_loot: the Guardian of the Shrine's Ring of Forest) | harness | RAN; state identical, captures none |
+| writer-records-loot-haenul | 05 | char_records (monster_drop_loot: Haenul's Eraekor Gemstone, a unique drop by name, and the experience of a strong miniboss), char_harm | harness | RAN; state identical, captures identical |
 | writer-records-loot-korel-north | 05 | char_records (monster_drop_loot, unique drops by name: Lord Korel's Jarl's Sword, Haenul's Eraekor Gemstone, Mortankas' Tome Page 8) | harness | RAN; state identical, captures none |
 | writer-records-loot-masad | pt-01 | char_records (monster_drop_loot: the Worn Katana that the scout $npc002 always drops in Masad, and other scouts' weapons) | harness | RAN; state identical, captures none |
-| writer-records-loot-masad-v2 | pt-01 | char_records (monster_drop_loot: the Worn Katana that the scout $npc002 always drops in Masad) | harness | no result yet |
+| writer-records-loot-masad-v2 | pt-01 | char_records (monster_drop_loot: the Worn Katana that the scout $npc002 always drops in Masad) | harness | RAN; state identical, captures none |
 | writer-records-loot-named | 13 | char_records | harness | RAN; state identical, captures identical |
-| writer-records-loot-sornehan | pt-09 | char_records (monster_drop_loot: the dropped weapon, slot 5, and the dropped second weapon, slot 9) | harness | no result yet |
+| writer-records-loot-sornehan | pt-09 | char_records (monster_drop_loot: the dropped weapon, slot 5, and the dropped second weapon, slot 9) | harness | CRASHED; state DIFFERS, captures none |
 | writer-records-loot-weapons | pt-20 | char_records (monster_drop_loot: the dropped weapon and shield, unlocked and locked containers, the Slave Pit Key) | harness | RAN; state identical, captures identical |
 | writer-records-loot-zane-cerval | 06 | char_records (monster_drop_loot, unique drops by name: Zane's Bow, Cerval's Silk Garments) | harness | RAN; state identical, captures none |
 | writer-records-save-effects | 13 | char_records (save_state, load_state), char_harm | harness | RAN; state identical, captures none |
 | writer-records-summon-dismiss | 13 | char_records (create, deinit), char_harm (summon_return_lent_max_hp, cmd_kill_summon) | console + harness | RAN; state identical, captures none |
 | writer-wave-console | pt-24 | levelrender (cmd_space_mult, cmd_time_mult, cmd_small_mesh_threshold, levelrender_wave_lobj) | console + harness | RAN; state identical, captures identical; NEW cmd_time_mult, cmd_space_mult, cmd_small_mesh_threshold |
 | writer-wave-iona | pt-06 | levelrender (levelrender_wave_lobj) | harness | FIRST RUN OK; state none, captures none |
-| writer-wave-iona-vulkan | pt-06 | levelrender (levelrender_wave_lobj), under Vulkan | harness | no result yet |
-| writer-wave-wolong2-vulkan | pt-24 | levelrender, gl_backend's callers under Vulkan | harness | no result yet |
+| writer-wave-iona-vulkan | pt-06 | levelrender (levelrender_wave_lobj), under Vulkan | harness | RAN; state identical, captures identical |
+| writer-wave-wolong2-vulkan | pt-24 | levelrender, gl_backend's callers under Vulkan | harness | RAN; state identical, captures identical |
 | writer-lights-fire | pt-09 | levelrender (many point lights on level geometry), gl_backend | console + harness | RAN; state identical, captures identical |
 | writer-lights-fire-vulkan | pt-09 | levelrender (many point lights on level geometry: levelrender_sum_point_lights, levelrender_face_vertex_colors) under Vulkan; seven walls of fire and a blackfire elemental in a hall with lamps | console + harness | RAN; state identical, captures identical |
 | writer-tint-door-hover | pt-11 | levelrender, gl_backend (the hover tint on a level object), render_scene | player | RAN; state identical, captures identical |
-| writer-tint-door-rest | pt-11 | levelrender, gl_backend, render_scene (the hover tint on a level object) | player | no result yet |
-| writer-tint-palace | pt-09 | levelrender (the tint branches of the level's draw lists), gl_backend (gr_opengl_apply_tint) | player + harness | no result yet |
-| writer-tint-palace-vulkan | pt-09 | levelrender (the tint branches of the level's draw lists), gl_backend (gr_opengl_apply_tint), under Vulkan | player + harness | no result yet |
+| writer-tint-door-rest | pt-11 | levelrender, gl_backend, render_scene (the hover tint on a level object) | player | RAN; state identical, captures identical |
+| writer-tint-palace | pt-09 | levelrender (the tint branches of the level's draw lists), gl_backend (gr_opengl_apply_tint) | player + harness | RAN; state identical, captures identical |
+| writer-tint-palace-vulkan | pt-09 | levelrender (the tint branches of the level's draw lists), gl_backend (gr_opengl_apply_tint), under Vulkan | player + harness | RAN; state identical, captures identical |
 | writer-tex-formats | pt-08 | gl_backend (every pixel converter), bitmaps (bm_set_reduced, bm_set_reduce_textures, total sizes) | console + harness | RAN; state identical, captures identical; NEW cmd_change_texture_res, bm_set_reduced, gl_convert_888_to_rgba5551, gl_convert_8888_to_rgba4444 |
 | writer-tex-packed-load | pt-03 | gl_backend (the packed converters for 4444 and 1555 pixels) | harness | NOT REPEATABLE; state identical, captures identical; NEW gl_convert_4444_to_rgba4444, gl_convert_1555_to_rgba5551, gl_convert_888_to_rgba5551, gl_convert_8888_to_rgba4444 |
-| writer-tex-unpacked-load | pt-06 | gl_backend, bitmaps | console + harness | no result yet |
+| writer-tex-unpacked-load | pt-06 | gl_backend, bitmaps | console + harness | RAN; state identical, captures identical; NEW cmd_load_mipmaps |
 | writer-shot-jpeg | pt-08 | bitmaps (jpeg_write_file) | player + console | RAN; state identical, captures identical; NEW tga_rle_encode_row, tga_convert_pixels, bytes_equal, jpeg_write_file |
 <!-- /table -->
 
@@ -111,14 +111,18 @@ Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) 
 - **`writer-wave-iona` does not reach `levelrender_wave_lobj`** (its first run, Observed): Iona's textured record is in none of its three views.
   `writer-wave-console`, `writer-motion-steer-siege`, `writer-motion-join-wolong2` and `writer-records-loot-korel-north` reach it.
 
-## Loot (Observed in the code, the tables and the traces, 2026-12-19)
+## Loot (2026-12-19)
 
-- **A character whose script waits for "go" stays dying** (0 HP, flag 0x8, never 0x80) after `npckill`, and drops nothing: the Masad scout $npc002. The
-  version 2 scenarios call `script_npc_send_go` (0x4ce320) first. That the Guardian of the Shrine has the same cause is Inferred.
+Seven of the nine unique drops and both container paths are reached (Observed, the game agent's coverage). Not reached:
+- **The Worn Katana (Masad's scout $npc002) and the Ring of Forest (the Guardian of the Shrine):** after `npckill` both stay dying (0 HP, flag 0x8, never 0x80)
+  and `monster_drop_loot` is never called (Observed). **Correction:** this file first gave "his script waits for go" as the cause. The version 2 scenarios
+  send that go (`script_npc_send_go`, 0x4ce320) and nothing changes (Observed), so the cause is Unknown.
 - **A dropped weapon or shield** needs a default weapon without the "no drop" flag. In the character tables read here only Carados, Evil Joseph, Galienne,
-  Generic Mage, Jekhar, Medevan Soldier1, Rosalind and Sornehan have one; Sornehan has two, so he covers both branches.
-- **Haenul is no level script object,** so `npckill` and `npcgoto` do not find him; he is reached by his handle.
-- **A summon is cast as a skill** (`character_use_skill`, skill 0x24 for the golem), and its place must be 3 to 13 units away on open floor.
+  Generic Mage, Jekhar, Medevan Soldier1, Rosalind and Sornehan have one (Observed). `npckill` of Prince Sornehan or Queen Galienne on pt-09 **crashes the
+  original game too** (get_anim_length from update_head_look; Observed by the game agent): a known crash, and `writer-records-loot-sornehan` is
+  therefore not in `tools/repro`. The others were not tried.
+- **Haenul is no level script object,** so `npckill` and `npcgoto` do not find him; `writer-records-loot-haenul` reaches him by his handle.
+- **A summon is cast as a skill** (`character_use_skill`, skill 0x24 for the golem); its place must be 3 to 13 units away on open floor.
 
 ## No path found, with the reason
 
@@ -128,3 +132,9 @@ Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) 
   `bm_load_animation`, `bm_get_total_size`, `bm_is_missing_placeholder`, `pcx_write`:** only their definitions were found in `game`, `vsdk`,
   `modern` and `experimental` (Observed, a grep of the `.cpp` files; a use through a macro or a header is not excluded).
 - **The MPEG-2 and PCX readers:** they need such a file in the archives; the game ships none (Inferred, the plan says so).
+- **`gr_opengl_apply_tint`:** no scenario reaches it, though the poke scenarios were written for it (Observed). Its callers draw 2D bitmaps, and the tint is
+  cleared before the interface is drawn (Inferred).
+- **`gl_convert_a8_to_rgba8888`:** not reached by the three texture scenarios (Observed); which texture has that format is Unknown.
+- **`update_layer`:** only the console command `character` calls it (`writer-gameplay-character`, round 4).
+- **Reached by older scenarios, not by these** (the ledger's survey, Observed): `status_time_left` (combat-serpent, writer-ls-worldmap-serpent-v2),
+  `move_trigger_mark` (tiger-fight), `get_move_effect` (evil_joseph-fight, writer-pyrul_machival-machival-fight).
