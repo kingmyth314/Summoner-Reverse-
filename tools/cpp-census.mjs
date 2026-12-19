@@ -155,8 +155,8 @@ function reach(block) {
 }
 const live = reach(null), callers = new Map();
 for (const n of nodes) if (live[n.id]) for (const r of n.refs) { const t = target(r); if (t !== undefined && t !== n.id) (callers.get(t) || callers.set(t, new Set()).get(t)).add(n.id); }
-// "via": the first class whose code, taken out, makes the function unreachable (then all the dead classes together).
-const vias = [["harness"], ["multiplayer"], ["script editor"], ["Direct3D, Glide"], ["harness", "multiplayer", "script editor", "Direct3D, Glide"]].map((c) => [c.length > 1 ? "several" : c[0], reach((n) => n.code && c.includes(n.klass))]);
+// "via": the first class whose code and tables, taken out, makes the function unreachable (then all the dead classes together).
+const vias = [["harness"], ["multiplayer"], ["script editor"], ["Direct3D, Glide"], ["harness", "multiplayer", "script editor", "Direct3D, Glide"]].map((c) => [c.length > 1 ? "several" : c[0], reach((n) => c.includes(n.klass))]);
 
 // ---- The functions ---------------------------------------------------------------------------------------------------
 const fns = nodes.filter((n) => n.code && !n.rust && /^(game|vsdk)_/.test(n.unit) && n.ins > 0 && (n.local || globals.get(n.name) === n.id) && !n.name.startsWith("."));

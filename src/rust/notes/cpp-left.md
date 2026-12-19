@@ -1,8 +1,8 @@
 # What is still C++ in the Rust game (the ledger of round 11, 2026-12-19)
 
 **Summary (Observed, e0fe820c).** Outside this round's units, multiplayer, the script editor, Direct3D and Glide, the `--rust` exe still
-holds 829 C++ functions that are not `cpp_*` references. **420 of them are to port** (25,379 instructions): 146 bodies with 18,864 and
-274 small ones. 75 are already ported and only kept their name, 334 are dead, none is unknown. The largest parts to port are the table
+holds 829 C++ functions that are not `cpp_*` references. **426 of them are to port** (25,409 instructions): 145 bodies with 18,831 and
+281 small ones. 72 are already ported and only kept their name, 331 are dead, none is unknown. The largest parts to port are the table
 parsers, the listbox (in the game only the debug states screen uses it), the main loop, the path graph loader and the spell cast.
 A whole block had never been named by any plan: the path graph loader (below).
 
@@ -11,35 +11,40 @@ graph from the objects, from `WinMain` and the static initialisers (docs/tools.m
 live in the plain build and nothing live refers to it in the `--rust` build. "Dead" is unreachable in both builds, or reachable only
 through multiplayer, the script editor, Direct3D or Glide, or the test harness. The controls: docs/tools.md.
 
+**Does it run? (Observed.)** A coverage build of the `--rust` exe with every unit instrumented played 43 scenarios. It also checks the
+graph from the other side: the only references that ran are the ones live code calls (camera's constructor, destructor and
+`free_sequence`, `cpp_snd_load`) and `combat`'s bodies, which are entered and divert at their first line. Eight tiny constructors,
+destructors and getters that the graph calls ported or dead did run (their inlined copies leave no call): they are under "to port".
+
 ## Totals by answer
 
 | Answer | Bodies | Instructions | Small ones | Instructions |
 |---|---|---|---|---|
-| to port | 146 | 18,864 | 274 | 6,515 |
-| ported | 68 | 3,759 | 7 | 92 |
-| dead | 221 | 15,890 | 113 | 679 |
+| to port | 145 | 18,831 | 281 | 6,578 |
+| ported | 68 | 3,759 | 4 | 33 |
+| dead | 222 | 15,923 | 109 | 675 |
 | unknown | 0 | 0 | 0 | 0 |
 
 "Small ones" are static initialisers, constructors, destructors, operators, console commands and functions of six instructions or fewer.
 
 ## What is to port, by module
 
-"Runs" = called in a scenario (round 6's survey or this round's coverage of the `--rust` exe).
+"Runs" = called in a scenario (round 6's survey or this round's coverage of the `--rust` exe); static initialisers run at start-up.
 
 | Module | Functions | Instructions | Runs | Never reached in a scenario | Not measured | Largest |
 |---|---|---|---|---|---|---|
-| tables | 22 | 6,300 | 10 | 1 | 11 | `conversation::parse_table` 1250, `items_parse_table` 1172, `level_parse_table` 515 |
+| tables | 23 | 6,387 | 22 | 1 | 0 | `conversation::parse_table` 1250, `items_parse_table` 1172, `level_parse_table` 515 |
 | listbox | 52 | 3,316 | 33 | 19 | 0 | `ui_listbox::draw` 324, `ui_listbox::process` 254, `ui_listbox::scroll_page_down` 231 |
-| static data | 118 | 2,785 | 0 | 0 | 118 | `_GLOBAL__sub_I_unnamed_cutscene_0x434900.cpp` 140, `_GLOBAL__sub_I_gameplay.cpp` 138, `_GLOBAL__sub_I_unnamed_interface_0x411270.cpp` 131 |
-| main loop | 33 | 2,229 | 9 | 10 | 14 | `RecordExceptionInfo` 626, `LoadSettings` 299, `state_game_frame` 198 |
-| console | 38 | 2,190 | 6 | 8 | 24 | `process_command` 252, `execute_command_line` 197, `cmd_ai_state` 195 |
-| object life | 80 | 2,168 | 31 | 2 | 47 | `quaternion::quaternion` 207, `quaternion::quaternion` 204, `summon_stash_for_cutscene` 164 |
-| path graph | 11 | 1,567 | 0 | 0 | 11 | `pathfinding_load_graph` 920, `pf_read_region` 164, `pf_read_typed_refs` 88 |
-| asset files | 20 | 1,518 | 3 | 0 | 17 | `gr_font_read_file` 222, `new_icam_load` 206, `effects_load_bases` 196 |
-| spell cast | 2 | 1,258 | 0 | 0 | 2 | `spell_cast_execute` 849, `spell_spawn_creature` 409 |
+| static data | 118 | 2,785 | 118 | 0 | 0 | `_GLOBAL__sub_I_unnamed_cutscene_0x434900.cpp` 140, `_GLOBAL__sub_I_gameplay.cpp` 138, `_GLOBAL__sub_I_unnamed_interface_0x411270.cpp` 131 |
+| object life | 87 | 2,231 | 79 | 8 | 0 | `quaternion::quaternion` 207, `quaternion::quaternion` 204, `summon_stash_for_cutscene` 164 |
+| main loop | 33 | 2,229 | 22 | 11 | 0 | `RecordExceptionInfo` 626, `LoadSettings` 299, `state_game_frame` 198 |
+| console | 38 | 2,190 | 15 | 23 | 0 | `process_command` 252, `execute_command_line` 197, `cmd_ai_state` 195 |
+| path graph | 11 | 1,567 | 11 | 0 | 0 | `pathfinding_load_graph` 920, `pf_read_region` 164, `pf_read_typed_refs` 88 |
+| asset files | 20 | 1,518 | 19 | 1 | 0 | `gr_font_read_file` 222, `new_icam_load` 206, `effects_load_bases` 196 |
+| spell cast | 2 | 1,258 | 2 | 0 | 0 | `spell_cast_execute` 849, `spell_spawn_creature` 409 |
 | saves | 11 | 829 | 7 | 4 | 0 | `automap_labels_save` 215, `savegame::read` 154, `savegame::write` 99 |
-| small rest | 9 | 512 | 2 | 1 | 6 | `gr_screenshot` 338, `level_parse_automap_table` 87, `mp_handle_new_mon` 33 |
 | allocators | 22 | 409 | 22 | 0 | 0 | `NoRlsAllocPool::Alloc` 56, `allocate_in_commonblock` 54, `operator new` 35 |
+| small rest | 7 | 392 | 5 | 2 | 0 | `gr_screenshot` 338, `vector3::cross` 22, `TextBuffer_printf` 18 |
 | host (movies) | 2 | 298 | 0 | 2 | 0 | `movie_blit_frame` 225, `movie_play` 73 |
 
 ## The lead's count, answered
@@ -48,7 +53,7 @@ through multiplayer, the script editor, Direct3D or Glide, or the test harness. 
 
 | | To port | Ported or a reference | Dead |
 |---|---|---|---|
-| 354 real bodies outside `living_entity` | 87 (12,763 instructions) | 81 (7,378) | 186 (14,412) |
+| 354 real bodies outside `living_entity` | 86 (12,728) | 81 (7,378) | 187 (14,447) |
 | 326 small ones outside `living_entity` | 236 (6,170) | 5 (87) | 85 (464) |
 | 135 of `living_entity` | 135 (14,608) | | |
 
@@ -89,140 +94,143 @@ Every linked object was checked against the notes and plans, then every live fun
 One row per function, outside this round's units (`living_entity`, `gr_opengl`, `bmpman`, `targautils`, `levelrender`, the JPEG writer),
 multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census.mjs --answers` checks it.
 
-### To port (420)
+### To port (426)
 
 | Unit | Function | Instructions | Answer | Module or reason |
 |---|---|---|---|---|
-| game_ai | `cmd_ai_state()` | 195 | to port | console; not measured |
-| game_ai | `cmd_pause_ai()` | 53 | to port | console; not measured |
-| game_ai | `cmd_ai_wander()` | 53 | to port | console; not measured |
-| game_ai | `_GLOBAL__sub_I_ai.cpp` | 41 | to port | static data; not measured |
-| game_ai | `cmd_ai_frame_update_rate()` | 39 | to port | console; not measured |
-| game_ai | `ai_state::ai_state()` | 38 | to port | object life; not measured |
-| game_ai | `cmd_slowdown_scaler()` | 34 | to port | console; not measured |
-| game_ai | `cmd_attack_point()` | 33 | to port | console; not measured |
-| game_ai | `cmd_offense_point()` | 11 | to port | console; not measured |
-| game_ai | `ai_state::~ai_state()` | 1 | to port | object life; not measured |
-| game_boss_ai | `boss_ai_parse_table(char const*, int, boss_attack (*) [10], int)` | 209 | to port | tables; not measured |
-| game_boss_ai | `_GLOBAL__sub_I_boss_ai.cpp` | 2 | to port | static data; not measured |
-| game_characterinfo | `summon_stash_for_cutscene()` | 164 | to port | object life; not measured |
-| game_characterinfo | `charinfo_load_script_anim(char_info*, char const*, int)` | 114 | to port | asset files; not measured |
-| game_characterinfo | `cmd_levelchars()` | 105 | to port | console; not measured |
-| game_characterinfo | `summon_restore_after_cutscene()` | 91 | to port | object life; not measured |
-| game_characterinfo | `charinfo_create_character_instance(char_info*, int)` | 80 | to port | object life; not measured |
-| game_characterinfo | `_GLOBAL__sub_I_characterinfo.cpp` | 36 | to port | static data; not measured |
-| game_characterinfo | `__dtor_charinfo_string_pool` | 2 | to port | static data; not measured |
-| game_characterinfo | `__dtor_charinfo_script_anim_pool` | 2 | to port | static data; not measured |
-| game_combat | `cmd_bloodspots()` | 53 | to port | console; not measured |
-| game_combat | `cmd_death()` | 53 | to port | console; not measured |
-| game_combat | `cmd_Super_power()` | 53 | to port | console; not measured |
-| game_combat | `_GLOBAL__sub_I_combat.cpp` | 17 | to port | static data; not measured |
-| game_combat | `operator*(float, vector3 const&)` | 9 | to port | small rest; not measured |
-| game_conversation | `conversation::conversation()` | 65 | to port | object life; not measured |
-| game_conversation | `_GLOBAL__sub_I_conversation.cpp` | 63 | to port | static data; not measured |
-| game_conversation | `__dtor_conversation_db` | 2 | to port | static data; not measured |
-| game_conversationctl | `conversation_controller::conversation_controller()` | 136 | to port | object life; not measured |
-| game_conversationctl | `_GLOBAL__sub_I_conversationctl.cpp` | 19 | to port | static data; not measured |
-| game_conversationctl | `conversation_slot::conversation_slot()` | 3 | to port | object life; not measured |
-| game_gameplay | `state_game_frame()` | 198 | to port | main loop; not measured |
-| game_gameplay | `_GLOBAL__sub_I_gameplay.cpp` | 138 | to port | static data; not measured |
-| game_gameplay | `level_script_read_town_characters(char const*, bool*, int*, int*)` | 120 | to port | tables; not measured |
-| game_gameplay | `game_render_frame()` | 92 | to port | main loop; not measured |
-| game_gameplay | `level_load()` | 71 | to port | main loop; not measured |
-| game_gameplay | `__dtor_game_camera` | 2 | to port | static data; not measured |
-| game_gameplay | `__dtor_gameplay_help_window` | 2 | to port | static data; not measured |
+| game_ai | `cmd_ai_state()` | 195 | to port | console; never reached in a scenario |
+| game_ai | `cmd_pause_ai()` | 53 | to port | console; never reached in a scenario |
+| game_ai | `cmd_ai_wander()` | 53 | to port | console; never reached in a scenario |
+| game_ai | `_GLOBAL__sub_I_ai.cpp` | 41 | to port | static data; runs |
+| game_ai | `cmd_ai_frame_update_rate()` | 39 | to port | console; never reached in a scenario |
+| game_ai | `ai_state::ai_state()` | 38 | to port | object life; runs |
+| game_ai | `cmd_slowdown_scaler()` | 34 | to port | console; runs |
+| game_ai | `cmd_attack_point()` | 33 | to port | console; never reached in a scenario |
+| game_ai | `cmd_offense_point()` | 11 | to port | console; never reached in a scenario |
+| game_ai | `ai_state::~ai_state()` | 1 | to port | object life; runs |
+| game_boss_ai | `boss_ai_parse_table(char const*, int, boss_attack (*) [10], int)` | 209 | to port | tables; runs |
+| game_boss_ai | `_GLOBAL__sub_I_boss_ai.cpp` | 2 | to port | static data; runs |
+| game_characterinfo | `summon_stash_for_cutscene()` | 164 | to port | object life; runs |
+| game_characterinfo | `charinfo_load_script_anim(char_info*, char const*, int)` | 114 | to port | asset files; runs |
+| game_characterinfo | `cmd_levelchars()` | 105 | to port | console; never reached in a scenario |
+| game_characterinfo | `summon_restore_after_cutscene()` | 91 | to port | object life; runs |
+| game_characterinfo | `charinfo_create_character_instance(char_info*, int)` | 80 | to port | object life; runs |
+| game_characterinfo | `_GLOBAL__sub_I_characterinfo.cpp` | 36 | to port | static data; runs |
+| game_characterinfo | `__dtor_charinfo_string_pool` | 2 | to port | static data; runs |
+| game_characterinfo | `__dtor_charinfo_script_anim_pool` | 2 | to port | static data; runs |
+| game_combat | `cmd_bloodspots()` | 53 | to port | console; never reached in a scenario |
+| game_combat | `cmd_death()` | 53 | to port | console; never reached in a scenario |
+| game_combat | `cmd_Super_power()` | 53 | to port | console; never reached in a scenario |
+| game_combat | `living_combat::living_combat()` | 28 | to port | object life (only inlined copies, seen in the coverage); runs |
+| game_combat | `_GLOBAL__sub_I_combat.cpp` | 17 | to port | static data; runs |
+| game_combat | `operator*(float, vector3 const&)` | 9 | to port | small rest; runs |
+| game_conversation | `conversation::conversation()` | 65 | to port | object life; runs |
+| game_conversation | `_GLOBAL__sub_I_conversation.cpp` | 63 | to port | static data; runs |
+| game_conversation | `__dtor_conversation_db` | 2 | to port | static data; runs |
+| game_conversationctl | `conversation_controller::conversation_controller()` | 136 | to port | object life; runs |
+| game_conversationctl | `_GLOBAL__sub_I_conversationctl.cpp` | 19 | to port | static data; runs |
+| game_conversationctl | `conversation_slot::conversation_slot()` | 3 | to port | object life; runs |
+| game_conversationctl | `conversation_slot::~conversation_slot()` | 1 | to port | object life (only inlined copies, seen in the coverage); runs |
+| game_gameplay | `state_game_frame()` | 198 | to port | main loop; runs |
+| game_gameplay | `_GLOBAL__sub_I_gameplay.cpp` | 138 | to port | static data; runs |
+| game_gameplay | `level_script_read_town_characters(char const*, bool*, int*, int*)` | 120 | to port | tables; runs |
+| game_gameplay | `game_render_frame()` | 92 | to port | main loop; runs |
+| game_gameplay | `level_load()` | 71 | to port | main loop; runs |
+| game_gameplay | `__dtor_game_camera` | 2 | to port | static data; runs |
+| game_gameplay | `__dtor_gameplay_help_window` | 2 | to port | static data; runs |
 | game_gamesound | `music_feedback_parse_tables()` | 287 | to port | tables; runs |
 | game_gamesound | `surfaces_parse_table(char const*)` | 99 | to port | tables; runs |
-| game_gamesound | `_GLOBAL__sub_I_gamesound.cpp` | 9 | to port | static data; not measured |
-| game_gamesound | `__dtor_feedback_string_pool` | 2 | to port | static data; not measured |
-| game_gametarget | `_GLOBAL__sub_I_gametarget.cpp` | 6 | to port | static data; not measured |
-| game_item_paging | `_GLOBAL__sub_I_item_paging.cpp` | 100 | to port | static data; not measured |
-| game_items | `items_parse_table()` | 1172 | to port | tables; not measured |
-| game_items | `materials_parse_table()` | 79 | to port | tables; not measured |
-| game_items | `_GLOBAL__sub_I_items.cpp` | 6 | to port | static data; not measured |
-| game_items | `__dtor_items_alloc_pool` | 2 | to port | static data; not measured |
-| game_level_script_eleh | `_GLOBAL__sub_I_level_script_eleh.cpp` | 2 | to port | static data; not measured |
-| game_level_script_ikaemosl2 | `_GLOBAL__sub_I_level_script_ikaemosl2.cpp` | 2 | to port | static data; not measured |
-| game_level_script_iona_ext2 | `_GLOBAL__sub_I_level_script_iona_ext2.cpp` | 2 | to port | static data; not measured |
-| game_level_script_ionaext | `_GLOBAL__sub_I_level_script_ionaext.cpp` | 2 | to port | static data; not measured |
-| game_level_script_jadetemple | `_GLOBAL__sub_I_level_script_jadetemple.cpp` | 6 | to port | static data; not measured |
-| game_level_script_khosani_lab | `_GLOBAL__sub_I_level_script_khosani_lab.cpp` | 2 | to port | static data; not measured |
+| game_gamesound | `_GLOBAL__sub_I_gamesound.cpp` | 9 | to port | static data; runs |
+| game_gamesound | `__dtor_feedback_string_pool` | 2 | to port | static data; runs |
+| game_gametarget | `_GLOBAL__sub_I_gametarget.cpp` | 6 | to port | static data; runs |
+| game_item_paging | `_GLOBAL__sub_I_item_paging.cpp` | 100 | to port | static data; runs |
+| game_items | `items_parse_table()` | 1172 | to port | tables; runs |
+| game_items | `materials_parse_table()` | 79 | to port | tables; runs |
+| game_items | `_GLOBAL__sub_I_items.cpp` | 6 | to port | static data; runs |
+| game_items | `__dtor_items_alloc_pool` | 2 | to port | static data; runs |
+| game_level_script_eleh | `_GLOBAL__sub_I_level_script_eleh.cpp` | 2 | to port | static data; runs |
+| game_level_script_ikaemosl2 | `_GLOBAL__sub_I_level_script_ikaemosl2.cpp` | 2 | to port | static data; runs |
+| game_level_script_iona_ext2 | `_GLOBAL__sub_I_level_script_iona_ext2.cpp` | 2 | to port | static data; runs |
+| game_level_script_ionaext | `_GLOBAL__sub_I_level_script_ionaext.cpp` | 2 | to port | static data; runs |
+| game_level_script_jadetemple | `_GLOBAL__sub_I_level_script_jadetemple.cpp` | 6 | to port | static data; runs |
+| game_level_script_khosani_lab | `_GLOBAL__sub_I_level_script_khosani_lab.cpp` | 2 | to port | static data; runs |
 | game_level_script_lenele2aa | `empty_function()` | 1 | to port | small rest; runs |
-| game_level_script_lenele3d | `_GLOBAL__sub_I_level_script_lenele3d.cpp` | 2 | to port | static data; not measured |
-| game_level_script_lpalaceint | `_GLOBAL__sub_I_level_script_lpalaceint.cpp` | 6 | to port | static data; not measured |
-| game_level_script_sewers | `_GLOBAL__sub_I_level_script_sewers.cpp` | 2 | to port | static data; not measured |
-| game_level_script_wolong_caverns | `_GLOBAL__sub_I_level_script_wolong_caverns.cpp` | 8 | to port | static data; not measured |
-| game_level_script_worldmap | `_GLOBAL__sub_I_level_script_worldmap.cpp` | 14 | to port | static data; not measured |
+| game_level_script_lenele3d | `_GLOBAL__sub_I_level_script_lenele3d.cpp` | 2 | to port | static data; runs |
+| game_level_script_lpalaceint | `_GLOBAL__sub_I_level_script_lpalaceint.cpp` | 6 | to port | static data; runs |
+| game_level_script_sewers | `_GLOBAL__sub_I_level_script_sewers.cpp` | 2 | to port | static data; runs |
+| game_level_script_wolong_caverns | `_GLOBAL__sub_I_level_script_wolong_caverns.cpp` | 8 | to port | static data; runs |
+| game_level_script_worldmap | `_GLOBAL__sub_I_level_script_worldmap.cpp` | 14 | to port | static data; runs |
 | game_level_scripts | `events_parse_table()` | 418 | to port | tables; runs |
 | game_level_scripts | `savegame::read(char const*, int)` | 154 | to port | saves; runs |
 | game_level_scripts | `script_filenames_parse_table()` | 134 | to port | tables; runs |
 | game_level_scripts | `savegame::write(char const*, int, char const*)` | 99 | to port | saves; runs |
 | game_level_scripts | `savegame_build_layout()` | 90 | to port | saves; runs |
-| game_level_scripts | `level_parse_automap_table()` | 87 | to port | small rest; runs |
-| game_level_scripts | `_GLOBAL__sub_I_level_scripts.cpp` | 83 | to port | static data; not measured |
+| game_level_scripts | `level_parse_automap_table()` | 87 | to port | tables; runs |
+| game_level_scripts | `_GLOBAL__sub_I_level_scripts.cpp` | 83 | to port | static data; runs |
 | game_level_scripts | `savegame::read_info(char const*, char*, char*, int*, float*, char*, int*)` | 57 | to port | saves; runs |
 | game_level_scripts | `savegame::read_thumbnail_file(char const*, int)` | 41 | to port | saves; never reached in a scenario |
 | game_level_scripts | `savegame_alloc()` | 28 | to port | saves; runs |
 | game_level_scripts | `level_create_world_effects()` | 27 | to port | saves; runs |
 | game_level_scripts | `savegame::savegame()` | 15 | to port | saves; runs |
-| game_level_scripts | `__dtor_level_script_stringpool` | 2 | to port | static data; not measured |
-| game_level_scripts | `__dtor_events_string_pool` | 2 | to port | static data; not measured |
-| game_level_scripts | `__dtor_script_filenames_string_pool` | 2 | to port | static data; not measured |
+| game_level_scripts | `__dtor_level_script_stringpool` | 2 | to port | static data; runs |
+| game_level_scripts | `__dtor_events_string_pool` | 2 | to port | static data; runs |
+| game_level_scripts | `__dtor_script_filenames_string_pool` | 2 | to port | static data; runs |
 | game_level_scripts_common | `level_parse_table()` | 515 | to port | tables; runs |
 | game_level_scripts_common | `level_script_parse_table()` | 446 | to port | tables; runs |
 | game_level_scripts_common | `level_items_parse_table()` | 216 | to port | tables; runs |
-| game_level_scripts_common | `_GLOBAL__sub_I_level_scripts_common.cpp` | 24 | to port | static data; not measured |
-| game_new_assess | `_GLOBAL__sub_I_new_assess.cpp` | 2 | to port | static data; not measured |
-| game_new_automap | `_GLOBAL__sub_I_new_automap.cpp` | 36 | to port | static data; not measured |
-| game_new_buysell | `_GLOBAL__sub_I_new_buysell.cpp` | 2 | to port | static data; not measured |
+| game_level_scripts_common | `_GLOBAL__sub_I_level_scripts_common.cpp` | 24 | to port | static data; runs |
+| game_new_assess | `_GLOBAL__sub_I_new_assess.cpp` | 2 | to port | static data; runs |
+| game_new_automap | `_GLOBAL__sub_I_new_automap.cpp` | 36 | to port | static data; runs |
+| game_new_buysell | `_GLOBAL__sub_I_new_buysell.cpp` | 2 | to port | static data; runs |
 | game_new_credits | `credits_parse_table()` | 224 | to port | tables; never reached in a scenario |
-| game_new_credits | `_GLOBAL__sub_I_new_credits.cpp` | 2 | to port | static data; not measured |
-| game_new_hud | `_GLOBAL__sub_I_new_hud.cpp` | 20 | to port | static data; not measured |
-| game_new_inventory | `_GLOBAL__sub_I_new_inventory.cpp` | 2 | to port | static data; not measured |
-| game_new_journal | `_GLOBAL__sub_I_new_journal.cpp` | 2 | to port | static data; not measured |
-| game_new_pickup | `_GLOBAL__sub_I_new_pickup.cpp` | 2 | to port | static data; not measured |
+| game_new_credits | `_GLOBAL__sub_I_new_credits.cpp` | 2 | to port | static data; runs |
+| game_new_hud | `_GLOBAL__sub_I_new_hud.cpp` | 20 | to port | static data; runs |
+| game_new_inventory | `_GLOBAL__sub_I_new_inventory.cpp` | 2 | to port | static data; runs |
+| game_new_journal | `_GLOBAL__sub_I_new_journal.cpp` | 2 | to port | static data; runs |
+| game_new_pickup | `_GLOBAL__sub_I_new_pickup.cpp` | 2 | to port | static data; runs |
 | game_new_saveload | `saveload_save_to_slot()` | 61 | to port | saves; never reached in a scenario |
 | game_new_saveload | `saveload_delete_save(int)` | 42 | to port | saves; never reached in a scenario |
-| game_new_saveload | `_GLOBAL__sub_I_new_saveload.cpp` | 6 | to port | asset files; not measured |
-| game_new_status | `_GLOBAL__sub_I_new_status.cpp` | 2 | to port | static data; not measured |
-| game_new_tutorial | `_GLOBAL__sub_I_new_tutorial.cpp` | 58 | to port | static data; not measured |
-| game_objects | `Character::fill_locomotion_anims()` | 88 | to port | object life; not measured |
-| game_objects | `Character::process_anim(float)` | 81 | to port | object life; not measured |
-| game_objects | `obj::deinit()` | 64 | to port | object life; not measured |
-| game_objects | `Character::anim_lod_skip()` | 26 | to port | object life; not measured |
-| game_objects | `item_obj::deinit()` | 20 | to port | object life; not measured |
-| game_objects | `container::deinit()` | 14 | to port | object life; not measured |
-| game_objects | `item_obj::item_obj()` | 12 | to port | object life; not measured |
-| game_objects | `container::container()` | 10 | to port | object life; not measured |
-| game_objects | `obj::obj()` | 8 | to port | object life; not measured |
-| game_objects | `item_obj::~item_obj()` | 1 | to port | object life; not measured |
-| game_objects | `container::~container()` | 1 | to port | object life; not measured |
-| game_pathfinding | `pathfinding_load_graph(char const*)` | 920 | to port | path graph; not measured |
-| game_pathfinding | `pf_read_region(File*, pf_grid*)` | 164 | to port | path graph; not measured |
-| game_pathfinding | `pf_read_typed_refs(File*, int, pf_bsp*)` | 88 | to port | path graph; not measured |
-| game_pathfinding | `pathfinding_free_graph()` | 87 | to port | path graph; not measured |
-| game_pathfinding | `pf_compute_graph_bounds()` | 87 | to port | path graph; not measured |
-| game_pathfinding | `pf_read_edges(int*, File*, int)` | 77 | to port | path graph; not measured |
-| game_pathfinding | `cmd_precalc_vis_method()` | 53 | to port | console; not measured |
-| game_pathfinding | `pf_read_edge_list(File*, pf_grid_cell*)` | 51 | to port | path graph; not measured |
-| game_pathfinding | `pathfinding_init()` | 32 | to port | path graph; not measured |
-| game_pathfinding | `ai_path_pool_init()` | 30 | to port | path graph; not measured |
-| game_pathfinding | `pf_skip_node_floats(File*)` | 25 | to port | path graph; not measured |
-| game_pathfinding | `pathfinding_atexit_free()` | 6 | to port | path graph; not measured |
-| game_pathfinding | `_GLOBAL__sub_I_pathfinding.cpp` | 5 | to port | static data; not measured |
-| game_player | `_GLOBAL__sub_I_player.cpp` | 67 | to port | static data; not measured |
-| game_s3d | `_GLOBAL__sub_I_s3d.cpp` | 39 | to port | static data; not measured |
-| game_s3d | `__dtor_level_s3d` | 2 | to port | static data; not measured |
-| game_spells | `spell_cast_execute(Character*, int, int, vector3*, int, int, int, int)` | 849 | to port | spell cast; not measured |
-| game_spells | `spell_spawn_creature(Character**, Character*, int)` | 409 | to port | spell cast; not measured |
-| game_spells | `spells_parse_table()` | 357 | to port | tables; not measured |
-| game_spells | `vector3::cross(vector3 const&) const` | 22 | to port | small rest; not measured |
-| game_spells | `_GLOBAL__sub_I_spells.cpp` | 12 | to port | static data; not measured |
-| game_spells | `__dtor_spell_string_pool` | 2 | to port | static data; not measured |
+| game_new_saveload | `_GLOBAL__sub_I_new_saveload.cpp` | 6 | to port | asset files; runs |
+| game_new_status | `_GLOBAL__sub_I_new_status.cpp` | 2 | to port | static data; runs |
+| game_new_tutorial | `_GLOBAL__sub_I_new_tutorial.cpp` | 58 | to port | static data; runs |
+| game_objects | `Character::fill_locomotion_anims()` | 88 | to port | object life; runs |
+| game_objects | `Character::process_anim(float)` | 81 | to port | object life; runs |
+| game_objects | `obj::deinit()` | 64 | to port | object life; runs |
+| game_objects | `Character::anim_lod_skip()` | 26 | to port | object life; runs |
+| game_objects | `item_obj::deinit()` | 20 | to port | object life; runs |
+| game_objects | `container::deinit()` | 14 | to port | object life; runs |
+| game_objects | `item_obj::item_obj()` | 12 | to port | object life; runs |
+| game_objects | `container::container()` | 10 | to port | object life; runs |
+| game_objects | `obj::obj()` | 8 | to port | object life; runs |
+| game_objects | `obj::obj(int)` | 5 | to port | object life (only inlined copies, seen in the coverage); runs |
+| game_objects | `item_obj::~item_obj()` | 1 | to port | object life; never reached in a scenario |
+| game_objects | `container::~container()` | 1 | to port | object life; runs |
+| game_pathfinding | `pathfinding_load_graph(char const*)` | 920 | to port | path graph; runs |
+| game_pathfinding | `pf_read_region(File*, pf_grid*)` | 164 | to port | path graph; runs |
+| game_pathfinding | `pf_read_typed_refs(File*, int, pf_bsp*)` | 88 | to port | path graph; runs |
+| game_pathfinding | `pathfinding_free_graph()` | 87 | to port | path graph; runs |
+| game_pathfinding | `pf_compute_graph_bounds()` | 87 | to port | path graph; runs |
+| game_pathfinding | `pf_read_edges(int*, File*, int)` | 77 | to port | path graph; runs |
+| game_pathfinding | `cmd_precalc_vis_method()` | 53 | to port | console; never reached in a scenario |
+| game_pathfinding | `pf_read_edge_list(File*, pf_grid_cell*)` | 51 | to port | path graph; runs |
+| game_pathfinding | `pathfinding_init()` | 32 | to port | path graph; runs |
+| game_pathfinding | `ai_path_pool_init()` | 30 | to port | path graph; runs |
+| game_pathfinding | `pf_skip_node_floats(File*)` | 25 | to port | path graph; runs |
+| game_pathfinding | `pathfinding_atexit_free()` | 6 | to port | path graph; runs |
+| game_pathfinding | `_GLOBAL__sub_I_pathfinding.cpp` | 5 | to port | static data; runs |
+| game_player | `_GLOBAL__sub_I_player.cpp` | 67 | to port | static data; runs |
+| game_s3d | `_GLOBAL__sub_I_s3d.cpp` | 39 | to port | static data; runs |
+| game_s3d | `__dtor_level_s3d` | 2 | to port | static data; runs |
+| game_spells | `spell_cast_execute(Character*, int, int, vector3*, int, int, int, int)` | 849 | to port | spell cast; runs |
+| game_spells | `spell_spawn_creature(Character**, Character*, int)` | 409 | to port | spell cast; runs |
+| game_spells | `spells_parse_table()` | 357 | to port | tables; runs |
+| game_spells | `vector3::cross(vector3 const&) const` | 22 | to port | small rest; runs |
+| game_spells | `_GLOBAL__sub_I_spells.cpp` | 12 | to port | static data; runs |
+| game_spells | `__dtor_spell_string_pool` | 2 | to port | static data; runs |
 | game_summoner | `LoadSettings()` | 299 | to port | main loop; runs |
 | game_summoner | `GameInit()` | 163 | to port | main loop; runs |
 | game_summoner | `setup_data_paths()` | 144 | to port | main loop; runs |
-| game_summoner | `_GLOBAL__sub_I_summoner.cpp` | 97 | to port | main loop; not measured |
+| game_summoner | `_GLOBAL__sub_I_summoner.cpp` | 97 | to port | main loop; runs |
 | game_summoner | `game_cleanup()` | 75 | to port | main loop; runs |
 | game_summoner | `cmd_play_sound()` | 70 | to port | main loop; never reached in a scenario |
 | game_summoner | `summoner_cfg_load()` | 61 | to port | main loop; runs |
@@ -236,143 +244,146 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_summoner | `WinMain` | 12 | to port | main loop; runs |
 | game_summoner | `game_shutdown_systems()` | 7 | to port | main loop; runs |
 | game_summoner | `modern_crash_filter(_EXCEPTION_POINTERS*)` | 6 | to port | main loop; never reached in a scenario |
-| game_summoner | `__dtor_cmdline_param_port` | 2 | to port | main loop; not measured |
-| game_summoner | `__dtor_cmdline_param_directsound3d` | 2 | to port | main loop; not measured |
-| game_summoner | `__dtor_cmdline_param_eax` | 2 | to port | main loop; not measured |
-| game_summoner | `__dtor_cmdline_param_pack` | 2 | to port | main loop; not measured |
-| game_summoner | `__dtor_cmdline_param_glide` | 2 | to port | main loop; not measured |
-| game_summoner | `__dtor_cmdline_param_direct3d` | 2 | to port | main loop; not measured |
-| game_summoner | `__dtor_cmdline_param_800` | 2 | to port | main loop; not measured |
-| game_summoner | `__dtor_cmdline_param_1024` | 2 | to port | main loop; not measured |
-| game_summoner | `__dtor_cmdline_param_dsinit` | 2 | to port | main loop; not measured |
-| game_unnamed_ai_groups_0x492b00 | `_GLOBAL__sub_I_unnamed_ai_groups_0x492b00.cpp` | 5 | to port | static data; not measured |
-| game_unnamed_ai_move_0x4b1410 | `cmd_Turn_anims()` | 53 | to port | console; not measured |
-| game_unnamed_ai_move_0x4b1410 | `cmd_turn_scaler()` | 34 | to port | console; not measured |
-| game_unnamed_ai_move_0x4b1410 | `_GLOBAL__sub_I_unnamed_ai_move_0x4b1410.cpp` | 12 | to port | static data; not measured |
-| game_unnamed_avoidance_0x4a6710 | `_GLOBAL__sub_I_unnamed_avoidance_0x4a6710.cpp` | 5 | to port | static data; not measured |
-| game_unnamed_camera_0x4778b0 | `cmd_geom_avoid()` | 53 | to port | console; not measured |
-| game_unnamed_camera_0x4778b0 | `cmd_mlook_sensitivity()` | 34 | to port | console; not measured |
-| game_unnamed_camera_0x4778b0 | `cmd_zoom_limit()` | 33 | to port | console; not measured |
-| game_unnamed_camera_0x4778b0 | `_GLOBAL__sub_I_unnamed_camera_0x4778b0.cpp` | 17 | to port | static data; not measured |
-| game_unnamed_containers_0x489730 | `__dtor_containers` | 85 | to port | static data; not measured |
-| game_unnamed_containers_0x489730 | `_GLOBAL__sub_I_unnamed_containers_0x489730.cpp` | 84 | to port | static data; not measured |
-| game_unnamed_cutscene_0x434900 | `cutscene_parse_table()` | 393 | to port | tables; not measured |
-| game_unnamed_cutscene_0x434900 | `_GLOBAL__sub_I_unnamed_cutscene_0x434900.cpp` | 140 | to port | static data; not measured |
-| game_unnamed_cutscene_0x434900 | `cutscene::load_files(cutscene_entry*)` | 119 | to port | asset files; not measured |
-| game_unnamed_cutscene_0x434900 | `cutscene_entry::cutscene_entry()` | 45 | to port | object life; not measured |
-| game_unnamed_cutscene_0x434900 | `cutscene::cutscene()` | 27 | to port | object life; not measured |
-| game_unnamed_cutscene_0x434900 | `cmd_play_cutscene()` | 23 | to port | console; not measured |
-| game_unnamed_cutscene_0x434900 | `cmd_play_and_load_cutscene()` | 23 | to port | console; not measured |
-| game_unnamed_cutscene_0x434900 | `__dtor_the_cutscene` | 14 | to port | static data; not measured |
-| game_unnamed_cutscene_0x434900 | `cutscene::~cutscene()` | 14 | to port | object life; not measured |
-| game_unnamed_cutscene_0x434900 | `__dtor_cutscene_alloc_pool` | 2 | to port | static data; not measured |
-| game_unnamed_cutscene_camera_0x493e50 | `_GLOBAL__sub_I_unnamed_cutscene_camera_0x493e50.cpp` | 34 | to port | static data; not measured |
-| game_unnamed_cutscene_camera_0x493e50 | `camera_sequence::camera_sequence(int)` | 4 | to port | object life; not measured |
-| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::cutscene_camera_sequence()` | 4 | to port | object life; not measured |
-| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::get_pos()` | 2 | to port | small rest; not measured |
-| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::get_orient()` | 2 | to port | small rest; not measured |
-| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::~cutscene_camera_sequence()` | 1 | to port | object life; not measured |
-| game_unnamed_cutscene_camera_0x493e50 | `camera_sequence::~camera_sequence()` | 1 | to port | object life; not measured |
-| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::~cutscene_camera_sequence()` | 1 | to port | object life; not measured |
+| game_summoner | `__dtor_cmdline_param_port` | 2 | to port | main loop; runs |
+| game_summoner | `__dtor_cmdline_param_directsound3d` | 2 | to port | main loop; runs |
+| game_summoner | `__dtor_cmdline_param_eax` | 2 | to port | main loop; runs |
+| game_summoner | `__dtor_cmdline_param_pack` | 2 | to port | main loop; runs |
+| game_summoner | `__dtor_cmdline_param_glide` | 2 | to port | main loop; runs |
+| game_summoner | `__dtor_cmdline_param_direct3d` | 2 | to port | main loop; runs |
+| game_summoner | `__dtor_cmdline_param_800` | 2 | to port | main loop; runs |
+| game_summoner | `__dtor_cmdline_param_1024` | 2 | to port | main loop; runs |
+| game_summoner | `__dtor_cmdline_param_dsinit` | 2 | to port | main loop; runs |
+| game_unnamed_ai_groups_0x492b00 | `_GLOBAL__sub_I_unnamed_ai_groups_0x492b00.cpp` | 5 | to port | static data; runs |
+| game_unnamed_ai_move_0x4b1410 | `cmd_Turn_anims()` | 53 | to port | console; never reached in a scenario |
+| game_unnamed_ai_move_0x4b1410 | `cmd_turn_scaler()` | 34 | to port | console; never reached in a scenario |
+| game_unnamed_ai_move_0x4b1410 | `_GLOBAL__sub_I_unnamed_ai_move_0x4b1410.cpp` | 12 | to port | static data; runs |
+| game_unnamed_avoidance_0x4a6710 | `_GLOBAL__sub_I_unnamed_avoidance_0x4a6710.cpp` | 5 | to port | static data; runs |
+| game_unnamed_camera_0x4778b0 | `cmd_geom_avoid()` | 53 | to port | console; never reached in a scenario |
+| game_unnamed_camera_0x4778b0 | `cmd_mlook_sensitivity()` | 34 | to port | console; never reached in a scenario |
+| game_unnamed_camera_0x4778b0 | `cmd_zoom_limit()` | 33 | to port | console; never reached in a scenario |
+| game_unnamed_camera_0x4778b0 | `_GLOBAL__sub_I_unnamed_camera_0x4778b0.cpp` | 17 | to port | static data; runs |
+| game_unnamed_containers_0x489730 | `__dtor_containers` | 85 | to port | static data; runs |
+| game_unnamed_containers_0x489730 | `_GLOBAL__sub_I_unnamed_containers_0x489730.cpp` | 84 | to port | static data; runs |
+| game_unnamed_cutscene_0x434900 | `cutscene_parse_table()` | 393 | to port | tables; runs |
+| game_unnamed_cutscene_0x434900 | `_GLOBAL__sub_I_unnamed_cutscene_0x434900.cpp` | 140 | to port | static data; runs |
+| game_unnamed_cutscene_0x434900 | `cutscene::load_files(cutscene_entry*)` | 119 | to port | asset files; runs |
+| game_unnamed_cutscene_0x434900 | `cutscene_entry::cutscene_entry()` | 45 | to port | object life; runs |
+| game_unnamed_cutscene_0x434900 | `cutscene::cutscene()` | 27 | to port | object life; runs |
+| game_unnamed_cutscene_0x434900 | `cmd_play_cutscene()` | 23 | to port | console; runs |
+| game_unnamed_cutscene_0x434900 | `cmd_play_and_load_cutscene()` | 23 | to port | console; never reached in a scenario |
+| game_unnamed_cutscene_0x434900 | `__dtor_the_cutscene` | 14 | to port | static data; runs |
+| game_unnamed_cutscene_0x434900 | `cutscene::~cutscene()` | 14 | to port | object life; runs |
+| game_unnamed_cutscene_0x434900 | `__dtor_cutscene_alloc_pool` | 2 | to port | static data; runs |
+| game_unnamed_cutscene_camera_0x493e50 | `_GLOBAL__sub_I_unnamed_cutscene_camera_0x493e50.cpp` | 34 | to port | static data; runs |
+| game_unnamed_cutscene_camera_0x493e50 | `camera_sequence::camera_sequence(int)` | 4 | to port | object life; runs |
+| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::cutscene_camera_sequence()` | 4 | to port | object life; runs |
+| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::get_pos()` | 2 | to port | small rest; runs |
+| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::get_orient()` | 2 | to port | small rest; runs |
+| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::~cutscene_camera_sequence()` | 1 | to port | object life; never reached in a scenario |
+| game_unnamed_cutscene_camera_0x493e50 | `camera_sequence::~camera_sequence()` | 1 | to port | object life; never reached in a scenario |
+| game_unnamed_cutscene_camera_0x493e50 | `cutscene_camera_sequence::~cutscene_camera_sequence()` | 1 | to port | object life; never reached in a scenario |
 | game_unnamed_cutscene_script_0x4ed050 | `cutscene_script_load(char const*)` | 130 | to port | asset files; runs |
-| game_unnamed_cutscene_script_0x4ed050 | `_GLOBAL__sub_I_unnamed_cutscene_script_0x4ed050.cpp` | 73 | to port | static data; not measured |
-| game_unnamed_cutscene_script_0x4ed050 | `__dtor_cutscene_script_stringpool` | 2 | to port | static data; not measured |
-| game_unnamed_decals_0x4bbe80 | `_GLOBAL__sub_I_unnamed_decals_0x4bbe80.cpp` | 24 | to port | static data; not measured |
+| game_unnamed_cutscene_script_0x4ed050 | `_GLOBAL__sub_I_unnamed_cutscene_script_0x4ed050.cpp` | 73 | to port | static data; runs |
+| game_unnamed_cutscene_script_0x4ed050 | `__dtor_cutscene_script_stringpool` | 2 | to port | static data; runs |
+| game_unnamed_decals_0x4bbe80 | `_GLOBAL__sub_I_unnamed_decals_0x4bbe80.cpp` | 24 | to port | static data; runs |
 | game_unnamed_decals_0x4bbe80 | `decal_record::decal_record()` | 15 | to port | object life; runs |
 | game_unnamed_decals_0x4bbe80 | `s3d_geom_block::s3d_geom_block()` | 1 | to port | object life; runs |
-| game_unnamed_dialogue_box_0x4d6660 | `_GLOBAL__sub_I_unnamed_dialogue_box_0x4d6660.cpp` | 73 | to port | static data; not measured |
+| game_unnamed_dialogue_box_0x4d6660 | `_GLOBAL__sub_I_unnamed_dialogue_box_0x4d6660.cpp` | 73 | to port | static data; runs |
 | game_unnamed_dialogue_box_0x4d6660 | `dialogue_box::dialogue_box()` | 69 | to port | object life; runs |
 | game_unnamed_dialogue_box_0x4d6660 | `dialogue_topic_list::dialogue_topic_list()` | 37 | to port | object life; runs |
 | game_unnamed_dialogue_box_0x4d6660 | `dialogue_box_base::dialogue_box_base()` | 19 | to port | object life; runs |
+| game_unnamed_dialogue_box_0x4d6660 | `dialogue_box_base::~dialogue_box_base()` | 1 | to port | object life (only inlined copies, seen in the coverage); runs |
 | game_unnamed_dialogue_table_0x4feb50 | `conversation::parse_table(char const*)` | 1250 | to port | tables; runs |
-| game_unnamed_effectstream_0x440400 | `_GLOBAL__sub_I_unnamed_effectstream_0x440400.cpp` | 6 | to port | static data; not measured |
-| game_unnamed_effectstream_0x440400 | `__dtor_effect_stream_file` | 2 | to port | static data; not measured |
-| game_unnamed_evil_joseph_0x4c3470 | `_GLOBAL__sub_I_unnamed_evil_joseph_0x4c3470.cpp` | 19 | to port | static data; not measured |
-| game_unnamed_evil_urath_0x4c4170 | `_GLOBAL__sub_I_unnamed_evil_urath_0x4c4170.cpp` | 19 | to port | static data; not measured |
-| game_unnamed_experience_0x489930 | `experience_parse_table()` | 122 | to port | tables; not measured |
-| game_unnamed_frame_0x4323e0 | `_GLOBAL__sub_I_unnamed_frame_0x4323e0.cpp` | 29 | to port | static data; not measured |
-| game_unnamed_fx_0x489c40 | `__dtor_fx_pool` | 101 | to port | static data; not measured |
-| game_unnamed_fx_0x489c40 | `effect_object::deinit()` | 74 | to port | object life; not measured |
-| game_unnamed_fx_0x489c40 | `_GLOBAL__sub_I_unnamed_fx_0x489c40.cpp` | 47 | to port | static data; not measured |
-| game_unnamed_fx_0x489c40 | `effect_object::effect_object()` | 19 | to port | object life; not measured |
-| game_unnamed_fx_0x489c40 | `__dtor_fx_active_list` | 2 | to port | static data; not measured |
-| game_unnamed_fx_0x489c40 | `effect_object::~effect_object()` | 1 | to port | object life; not measured |
-| game_unnamed_fx_0x489c40 | `fx_summon_hook(effect_object*, int)` | 1 | to port | object life; not measured |
-| game_unnamed_ghost_rider_0x4b9e70 | `_GLOBAL__sub_I_unnamed_ghost_rider_0x4b9e70.cpp` | 42 | to port | static data; not measured |
-| game_unnamed_giant_salamanka_0x4c8030 | `_GLOBAL__sub_I_unnamed_giant_salamanka_0x4c8030.cpp` | 24 | to port | static data; not measured |
-| game_unnamed_goals_doors_0x475180 | `mp_handle_new_mon(unsigned char*, void*)` | 33 | to port | small rest; not measured |
-| game_unnamed_goals_doors_0x475180 | `lobj::lobj()` | 2 | to port | object life; not measured |
-| game_unnamed_handleslots_0x4a3640 | `_GLOBAL__sub_I_unnamed_handleslots_0x4a3640.cpp` | 79 | to port | static data; not measured |
+| game_unnamed_effectstream_0x440400 | `_GLOBAL__sub_I_unnamed_effectstream_0x440400.cpp` | 6 | to port | static data; runs |
+| game_unnamed_effectstream_0x440400 | `__dtor_effect_stream_file` | 2 | to port | static data; runs |
+| game_unnamed_evil_joseph_0x4c3470 | `_GLOBAL__sub_I_unnamed_evil_joseph_0x4c3470.cpp` | 19 | to port | static data; runs |
+| game_unnamed_evil_urath_0x4c4170 | `_GLOBAL__sub_I_unnamed_evil_urath_0x4c4170.cpp` | 19 | to port | static data; runs |
+| game_unnamed_experience_0x489930 | `experience_parse_table()` | 122 | to port | tables; runs |
+| game_unnamed_frame_0x4323e0 | `_GLOBAL__sub_I_unnamed_frame_0x4323e0.cpp` | 29 | to port | static data; runs |
+| game_unnamed_fx_0x489c40 | `__dtor_fx_pool` | 101 | to port | static data; runs |
+| game_unnamed_fx_0x489c40 | `effect_object::deinit()` | 74 | to port | object life; runs |
+| game_unnamed_fx_0x489c40 | `_GLOBAL__sub_I_unnamed_fx_0x489c40.cpp` | 47 | to port | static data; runs |
+| game_unnamed_fx_0x489c40 | `effect_object::effect_object()` | 19 | to port | object life; runs |
+| game_unnamed_fx_0x489c40 | `__dtor_fx_active_list` | 2 | to port | static data; runs |
+| game_unnamed_fx_0x489c40 | `effect_object::~effect_object()` | 1 | to port | object life; runs |
+| game_unnamed_fx_0x489c40 | `fx_summon_hook(effect_object*, int)` | 1 | to port | object life; never reached in a scenario |
+| game_unnamed_ghost_rider_0x4b9e70 | `_GLOBAL__sub_I_unnamed_ghost_rider_0x4b9e70.cpp` | 42 | to port | static data; runs |
+| game_unnamed_giant_salamanka_0x4c8030 | `_GLOBAL__sub_I_unnamed_giant_salamanka_0x4c8030.cpp` | 24 | to port | static data; runs |
+| game_unnamed_goals_doors_0x475180 | `lobj::lobj()` | 2 | to port | object life; runs |
+| game_unnamed_handleslots_0x4a3640 | `_GLOBAL__sub_I_unnamed_handleslots_0x4a3640.cpp` | 79 | to port | static data; runs |
 | game_unnamed_icam_0x410760 | `new_icam_load(void*, char const*)` | 206 | to port | asset files; runs |
-| game_unnamed_input_0x4343a0 | `_GLOBAL__sub_I_unnamed_input_0x4343a0.cpp` | 5 | to port | static data; not measured |
-| game_unnamed_interface_0x411270 | `_GLOBAL__sub_I_unnamed_interface_0x411270.cpp` | 131 | to port | static data; not measured |
-| game_unnamed_interface_0x411270 | `__dtor_ui_character_instance` | 2 | to port | static data; not measured |
-| game_unnamed_item_info_popup_0x418580 | `_GLOBAL__sub_I_unnamed_item_info_popup_0x418580.cpp` | 2 | to port | static data; not measured |
-| game_unnamed_luminar_0x4c8d10 | `_GLOBAL__sub_I_unnamed_luminar_0x4c8d10.cpp` | 17 | to port | static data; not measured |
-| game_unnamed_machival_0x4c0c40 | `_GLOBAL__sub_I_unnamed_machival_0x4c0c40.cpp` | 31 | to port | static data; not measured |
-| game_unnamed_murod_0x4c5140 | `_GLOBAL__sub_I_unnamed_murod_0x4c5140.cpp` | 20 | to port | static data; not measured |
-| game_unnamed_murod_oni_0x4c5c20 | `_GLOBAL__sub_I_unnamed_murod_oni_0x4c5c20.cpp` | 20 | to port | static data; not measured |
-| game_unnamed_party_inventory_0x46b460 | `_GLOBAL__sub_I_unnamed_party_inventory_0x46b460.cpp` | 5 | to port | static data; not measured |
-| game_unnamed_phoenix_0x497ac0 | `_GLOBAL__sub_I_unnamed_phoenix_0x497ac0.cpp` | 44 | to port | static data; not measured |
+| game_unnamed_input_0x4343a0 | `_GLOBAL__sub_I_unnamed_input_0x4343a0.cpp` | 5 | to port | static data; runs |
+| game_unnamed_interface_0x411270 | `_GLOBAL__sub_I_unnamed_interface_0x411270.cpp` | 131 | to port | static data; runs |
+| game_unnamed_interface_0x411270 | `__dtor_ui_character_instance` | 2 | to port | static data; runs |
+| game_unnamed_item_info_popup_0x418580 | `_GLOBAL__sub_I_unnamed_item_info_popup_0x418580.cpp` | 2 | to port | static data; runs |
+| game_unnamed_luminar_0x4c8d10 | `_GLOBAL__sub_I_unnamed_luminar_0x4c8d10.cpp` | 17 | to port | static data; runs |
+| game_unnamed_machival_0x4c0c40 | `_GLOBAL__sub_I_unnamed_machival_0x4c0c40.cpp` | 31 | to port | static data; runs |
+| game_unnamed_murod_0x4c5140 | `_GLOBAL__sub_I_unnamed_murod_0x4c5140.cpp` | 20 | to port | static data; runs |
+| game_unnamed_murod_oni_0x4c5c20 | `_GLOBAL__sub_I_unnamed_murod_oni_0x4c5c20.cpp` | 20 | to port | static data; runs |
+| game_unnamed_party_inventory_0x46b460 | `_GLOBAL__sub_I_unnamed_party_inventory_0x46b460.cpp` | 5 | to port | static data; runs |
+| game_unnamed_phoenix_0x497ac0 | `_GLOBAL__sub_I_unnamed_phoenix_0x497ac0.cpp` | 44 | to port | static data; runs |
 | game_unnamed_projectors_0x4c0250 | `projector_record::projector_record()` | 8 | to port | object life; runs |
 | game_unnamed_projectors_0x4c0250 | `shadow_record::shadow_record()` | 8 | to port | object life; runs |
-| game_unnamed_pyrul_0x4b87c0 | `_GLOBAL__sub_I_unnamed_pyrul_0x4b87c0.cpp` | 30 | to port | static data; not measured |
-| game_unnamed_render_scene_0x481680 | `_GLOBAL__sub_I_unnamed_render_scene_0x481680.cpp` | 42 | to port | static data; not measured |
-| game_unnamed_serpent_0x495290 | `_GLOBAL__sub_I_unnamed_serpent_0x495290.cpp` | 48 | to port | static data; not measured |
-| game_unnamed_shadows_0x4a37d0 | `_GLOBAL__sub_I_unnamed_shadows_0x4a37d0.cpp` | 43 | to port | static data; not measured |
-| game_unnamed_snow_0x4946a0 | `_GLOBAL__sub_I_unnamed_snow_0x4946a0.cpp` | 12 | to port | static data; not measured |
-| game_unnamed_states_0x431870 | `_GLOBAL__sub_I_unnamed_states_0x431870.cpp` | 35 | to port | static data; not measured |
-| game_unnamed_states_0x431870 | `__dtor_loadgame_load_button` | 17 | to port | asset files; not measured |
-| game_unnamed_states_0x431870 | `__dtor_loadgame_cancel_button` | 17 | to port | asset files; not measured |
-| game_unnamed_states_0x431870 | `__dtor_loadgame_level_listbox` | 12 | to port | asset files; not measured |
-| game_unnamed_states_0x431870 | `__dtor_loadgame_save_listbox` | 12 | to port | asset files; not measured |
-| game_unnamed_states_0x431870 | `__dtor_loadgame_title_static` | 11 | to port | asset files; not measured |
-| game_unnamed_states_0x431870 | `__dtor_loadgame_window` | 2 | to port | asset files; not measured |
-| game_unnamed_states_0x431870 | `__dtor_loadgame_window_unused` | 2 | to port | asset files; not measured |
-| game_unnamed_tentacle_beast_0x4c6480 | `_GLOBAL__sub_I_unnamed_tentacle_beast_0x4c6480.cpp` | 94 | to port | static data; not measured |
-| game_unnamed_tentacle_beast_0x4c6480 | `tentacle_slot::tentacle_slot()` | 2 | to port | object life; not measured |
-| game_unnamed_tiger_0x499e50 | `_GLOBAL__sub_I_unnamed_tiger_0x499e50.cpp` | 36 | to port | static data; not measured |
-| game_unnamed_titus_0x4c20e0 | `_GLOBAL__sub_I_unnamed_titus_0x4c20e0.cpp` | 34 | to port | static data; not measured |
+| game_unnamed_pyrul_0x4b87c0 | `_GLOBAL__sub_I_unnamed_pyrul_0x4b87c0.cpp` | 30 | to port | static data; runs |
+| game_unnamed_render_scene_0x481680 | `_GLOBAL__sub_I_unnamed_render_scene_0x481680.cpp` | 42 | to port | static data; runs |
+| game_unnamed_serpent_0x495290 | `_GLOBAL__sub_I_unnamed_serpent_0x495290.cpp` | 48 | to port | static data; runs |
+| game_unnamed_shadows_0x4a37d0 | `_GLOBAL__sub_I_unnamed_shadows_0x4a37d0.cpp` | 43 | to port | static data; runs |
+| game_unnamed_snow_0x4946a0 | `_GLOBAL__sub_I_unnamed_snow_0x4946a0.cpp` | 12 | to port | static data; runs |
+| game_unnamed_states_0x431870 | `_GLOBAL__sub_I_unnamed_states_0x431870.cpp` | 35 | to port | static data; runs |
+| game_unnamed_states_0x431870 | `__dtor_loadgame_load_button` | 17 | to port | asset files; runs |
+| game_unnamed_states_0x431870 | `__dtor_loadgame_cancel_button` | 17 | to port | asset files; runs |
+| game_unnamed_states_0x431870 | `__dtor_loadgame_level_listbox` | 12 | to port | asset files; runs |
+| game_unnamed_states_0x431870 | `__dtor_loadgame_save_listbox` | 12 | to port | asset files; runs |
+| game_unnamed_states_0x431870 | `__dtor_loadgame_title_static` | 11 | to port | asset files; runs |
+| game_unnamed_states_0x431870 | `__dtor_loadgame_window` | 2 | to port | asset files; runs |
+| game_unnamed_states_0x431870 | `__dtor_loadgame_window_unused` | 2 | to port | asset files; runs |
+| game_unnamed_tentacle_beast_0x4c6480 | `_GLOBAL__sub_I_unnamed_tentacle_beast_0x4c6480.cpp` | 94 | to port | static data; runs |
+| game_unnamed_tentacle_beast_0x4c6480 | `tentacle_slot::tentacle_slot()` | 2 | to port | object life; runs |
+| game_unnamed_tiger_0x499e50 | `_GLOBAL__sub_I_unnamed_tiger_0x499e50.cpp` | 36 | to port | static data; runs |
+| game_unnamed_titus_0x4c20e0 | `_GLOBAL__sub_I_unnamed_titus_0x4c20e0.cpp` | 34 | to port | static data; runs |
 | game_unnamed_worldmap_automap_0x42f1e0 | `automap_labels_save()` | 215 | to port | saves; never reached in a scenario |
 | game_unnamed_worldmap_automap_0x42f1e0 | `automap_labels_parse_table()` | 118 | to port | tables; runs |
-| game_unnamed_worldmap_automap_0x42f1e0 | `_GLOBAL__sub_I_unnamed_worldmap_automap_0x42f1e0.cpp` | 5 | to port | static data; not measured |
-| vsdk_character | `ca_character::add_skeleton(char const*, char const*, bool, int, bool, bool)` | 134 | to port | asset files; not measured |
-| vsdk_character | `ca_load_preload_index(char const*)` | 88 | to port | asset files; not measured |
-| vsdk_character | `_GLOBAL__sub_I_character.cpp` | 6 | to port | static data; not measured |
-| vsdk_character | `__dtor_ca_string_pool` | 2 | to port | static data; not measured |
-| vsdk_character_instance | `cmd_high_lod()` | 53 | to port | console; not measured |
-| vsdk_character_instance | `character_instance::character_instance(ca_character*)` | 47 | to port | object life; not measured |
-| vsdk_character_instance | `character_instance::character_instance()` | 17 | to port | object life; not measured |
-| vsdk_character_instance | `character_instance::~character_instance()` | 5 | to port | object life; not measured |
-| vsdk_character_instance | `_GLOBAL__sub_I_character_instance.cpp` | 5 | to port | static data; not measured |
+| game_unnamed_worldmap_automap_0x42f1e0 | `_GLOBAL__sub_I_unnamed_worldmap_automap_0x42f1e0.cpp` | 5 | to port | static data; runs |
+| vsdk_character | `ca_character::add_skeleton(char const*, char const*, bool, int, bool, bool)` | 134 | to port | asset files; runs |
+| vsdk_character | `ca_load_preload_index(char const*)` | 88 | to port | asset files; runs |
+| vsdk_character | `_GLOBAL__sub_I_character.cpp` | 6 | to port | static data; runs |
+| vsdk_character | `__dtor_ca_string_pool` | 2 | to port | static data; runs |
+| vsdk_character | `ca_character::ca_character()` | 1 | to port | object life (only inlined copies, seen in the coverage); runs |
+| vsdk_character | `ca_character::~ca_character()` | 1 | to port | object life (only inlined copies, seen in the coverage); runs |
+| vsdk_character_instance | `cmd_high_lod()` | 53 | to port | console; never reached in a scenario |
+| vsdk_character_instance | `character_instance::character_instance(ca_character*)` | 47 | to port | object life; runs |
+| vsdk_character_instance | `character_instance::character_instance()` | 17 | to port | object life; runs |
+| vsdk_character_instance | `character_instance::~character_instance()` | 5 | to port | object life; runs |
+| vsdk_character_instance | `_GLOBAL__sub_I_character_instance.cpp` | 5 | to port | static data; runs |
 | vsdk_cmdline | `CmdLineParam::CmdLineParam(char const*, char const*, bool)` | 20 | to port | console; runs |
 | vsdk_cmdline | `CmdLineParam::~CmdLineParam()` | 13 | to port | console; runs |
-| vsdk_cmdline | `_GLOBAL__sub_I_cmdline.cpp` | 12 | to port | console; not measured |
-| vsdk_cmdline | `__dtor__ZL14cmdline_params` | 11 | to port | console; not measured |
+| vsdk_cmdline | `_GLOBAL__sub_I_cmdline.cpp` | 12 | to port | console; runs |
+| vsdk_cmdline | `__dtor__ZL14cmdline_params` | 11 | to port | console; runs |
 | vsdk_console | `process_command(int)` | 252 | to port | console; runs |
 | vsdk_console | `execute_command_line(char const*)` | 197 | to port | console; runs |
-| vsdk_console | `_GLOBAL__sub_I_console.cpp` | 168 | to port | console; not measured |
+| vsdk_console | `_GLOBAL__sub_I_console.cpp` | 168 | to port | console; runs |
 | vsdk_console | `console_command::console_command(char const*, char const*, void (*)())` | 99 | to port | console; runs |
-| vsdk_console | `cmd_print_to_file()` | 71 | to port | console; never reached in a scenario |
+| vsdk_console | `cmd_print_to_file()` | 71 | to port | console; runs |
 | vsdk_console | `console_printf(char const*, ...)` | 24 | to port | console; runs |
-| vsdk_console | `engine_misc_console_statics` | 19 | to port | console; not measured |
-| vsdk_console | `cmd_script()` | 18 | to port | console; never reached in a scenario |
-| vsdk_effect_mem | `effects_load_bases()` | 196 | to port | asset files; not measured |
-| vsdk_effect_mem | `effect_base_read(unsigned int, int*, int*, int*, int*)` | 61 | to port | asset files; not measured |
-| vsdk_effect_mem | `_GLOBAL__sub_I_effect_mem.cpp` | 16 | to port | static data; not measured |
-| vsdk_effect_mem | `__dtor_effects_string_pool` | 2 | to port | static data; not measured |
-| vsdk_file_packfile | `_GLOBAL__sub_I_file_packfile.cpp` | 6 | to port | static data; not measured |
-| vsdk_file_packfile | `__dtor_packfile_string_pool` | 2 | to port | static data; not measured |
+| vsdk_console | `engine_misc_console_statics` | 19 | to port | console; runs |
+| vsdk_console | `cmd_script()` | 18 | to port | console; runs |
+| vsdk_effect_mem | `effects_load_bases()` | 196 | to port | asset files; runs |
+| vsdk_effect_mem | `effect_base_read(unsigned int, int*, int*, int*, int*)` | 61 | to port | asset files; runs |
+| vsdk_effect_mem | `_GLOBAL__sub_I_effect_mem.cpp` | 16 | to port | static data; runs |
+| vsdk_effect_mem | `__dtor_effects_string_pool` | 2 | to port | static data; runs |
+| vsdk_file_packfile | `_GLOBAL__sub_I_file_packfile.cpp` | 6 | to port | static data; runs |
+| vsdk_file_packfile | `__dtor_packfile_string_pool` | 2 | to port | static data; runs |
 | vsdk_frametime | `frametime_wait_us(int)` | 66 | to port | main loop; never reached in a scenario |
-| vsdk_frametime | `mem_time_frametime_wait_us(int)` | 1 | to port | main loop; not measured |
+| vsdk_frametime | `mem_time_frametime_wait_us(int)` | 1 | to port | main loop; never reached in a scenario |
 | vsdk_gr | `gr_screenshot(char const*, int, int)` | 338 | to port | small rest; never reached in a scenario |
-| vsdk_gr | `_GLOBAL__sub_I_gr.cpp` | 52 | to port | static data; not measured |
+| vsdk_gr | `_GLOBAL__sub_I_gr.cpp` | 52 | to port | static data; runs |
 | vsdk_gr | `Color::Color(int, int, int, int)` | 6 | to port | object life; runs |
 | vsdk_gr_font | `gr_font_read_file(char const*, Font*)` | 222 | to port | asset files; runs |
-| vsdk_matrix | `matrix43::matrix43(vector3 const&, matrix const&)` | 25 | to port | object life; not measured |
-| vsdk_matrix | `matrix::matrix(vector3 const&, vector3 const&, vector3 const&)` | 19 | to port | object life; not measured |
-| vsdk_matrix | `matrix::matrix(matrix const&)` | 7 | to port | object life; not measured |
-| vsdk_matrix | `matrix::matrix(float, float, float)` | 1 | to port | object life; not measured |
+| vsdk_matrix | `matrix43::matrix43(vector3 const&, vector3 const&, vector3 const&, vector3 const&)` | 26 | to port | object life (only inlined copies, seen in the coverage); runs |
+| vsdk_matrix | `matrix43::matrix43(vector3 const&, matrix const&)` | 25 | to port | object life; runs |
+| vsdk_matrix | `matrix::matrix(vector3 const&, vector3 const&, vector3 const&)` | 19 | to port | object life; runs |
+| vsdk_matrix | `matrix::matrix(matrix const&)` | 7 | to port | object life; runs |
+| vsdk_matrix | `matrix::matrix(float, float, float)` | 1 | to port | object life; runs |
 | vsdk_memory | `allocate_in_commonblock(int)` | 54 | to port | allocators; runs |
 | vsdk_memory | `operator new(unsigned long long, char const*, int)` | 35 | to port | allocators; runs |
 | vsdk_memory | `operator new[](unsigned long long, char const*, int)` | 35 | to port | allocators; runs |
@@ -395,24 +406,24 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_norlsallocpool | `NoRlsAllocPool::~NoRlsAllocPool()` | 15 | to port | allocators; runs |
 | vsdk_norlsallocpool | `NoRlsAllocPool::Align()` | 15 | to port | allocators; runs |
 | vsdk_norlsallocpool | `NoRlsAllocPool::NoRlsAllocPool()` | 5 | to port | allocators; runs |
-| vsdk_parse | `TextFile::Open(char const*, int)` | 76 | to port | tables; not measured |
-| vsdk_parse | `TextFile::Checksum()` | 16 | to port | tables; not measured |
-| vsdk_parse | `TextFile::TextFile()` | 4 | to port | tables; not measured |
-| vsdk_parse | `TextFile::~TextFile()` | 1 | to port | tables; not measured |
-| vsdk_skeleton | `skeleton::~skeleton()` | 98 | to port | object life; not measured |
-| vsdk_skeleton | `vim_load(char const*, int)` | 66 | to port | asset files; not measured |
-| vsdk_skeleton | `vim_reload_bitmaps(char const*, vim*)` | 60 | to port | asset files; not measured |
-| vsdk_skeleton | `skeleton::skeleton(char const*, char const*, bool, int, bool)` | 43 | to port | object life; not measured |
-| vsdk_skeleton | `vim::vim()` | 1 | to port | object life; not measured |
+| vsdk_parse | `TextFile::Open(char const*, int)` | 76 | to port | tables; runs |
+| vsdk_parse | `TextFile::Checksum()` | 16 | to port | tables; runs |
+| vsdk_parse | `TextFile::TextFile()` | 4 | to port | tables; runs |
+| vsdk_parse | `TextFile::~TextFile()` | 1 | to port | tables; runs |
+| vsdk_skeleton | `skeleton::~skeleton()` | 98 | to port | object life; never reached in a scenario |
+| vsdk_skeleton | `vim_load(char const*, int)` | 66 | to port | asset files; runs |
+| vsdk_skeleton | `vim_reload_bitmaps(char const*, vim*)` | 60 | to port | asset files; never reached in a scenario |
+| vsdk_skeleton | `skeleton::skeleton(char const*, char const*, bool, int, bool)` | 43 | to port | object life; runs |
+| vsdk_skeleton | `vim::vim()` | 1 | to port | object life; runs |
 | vsdk_stringpool | `StringPool::StringPool()` | 5 | to port | object life; runs |
 | vsdk_stringpool | `StringPool::StringPool(char*, int, bool)` | 1 | to port | object life; runs |
 | vsdk_stringpool | `StringPool::StringPool(int)` | 1 | to port | object life; runs |
 | vsdk_stringpool | `StringPool::~StringPool()` | 1 | to port | object life; runs |
 | vsdk_timestamp | `GameTimer::GameTimer()` | 2 | to port | object life; runs |
 | vsdk_timestamp | `RealtimeTimer::RealtimeTimer()` | 2 | to port | object life; runs |
-| vsdk_unnamed_attached_lights_0x51fb10 | `_GLOBAL__sub_I_unnamed_attached_lights_0x51fb10.cpp` | 50 | to port | static data; not measured |
+| vsdk_unnamed_attached_lights_0x51fb10 | `_GLOBAL__sub_I_unnamed_attached_lights_0x51fb10.cpp` | 50 | to port | static data; runs |
 | vsdk_unnamed_bezier_0x558a30 | `spline::spline(int, vector3 const*)` | 1 | to port | object life; runs |
-| vsdk_unnamed_ds_0x55bf90 | `_GLOBAL__sub_I_unnamed_ds_0x55bf90.cpp` | 66 | to port | static data; not measured |
+| vsdk_unnamed_ds_0x55bf90 | `_GLOBAL__sub_I_unnamed_ds_0x55bf90.cpp` | 66 | to port | static data; runs |
 | vsdk_unnamed_exceptionhandler_0x5419a0 | `RecordExceptionInfo(_EXCEPTION_POINTERS*, char const*)` | 626 | to port | main loop; never reached in a scenario |
 | vsdk_unnamed_exceptionhandler_0x5419a0 | `hprintf(void*, char const*, ...)` | 23 | to port | main loop; never reached in a scenario |
 | vsdk_unnamed_gadget_0x52bfe0 | `ui_gadget::ui_gadget()` | 10 | to port | object life; runs |
@@ -423,11 +434,11 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_unnamed_gr_3d_0x50d9b0 | `cmd_far_max()` | 41 | to port | console; never reached in a scenario |
 | vsdk_unnamed_gr_3d_0x50d9b0 | `cmd_zmult()` | 41 | to port | console; never reached in a scenario |
 | vsdk_unnamed_gr_3d_0x50d9b0 | `cmd_zmax()` | 41 | to port | console; never reached in a scenario |
-| vsdk_unnamed_gr_3d_0x50d9b0 | `_GLOBAL__sub_I_unnamed_gr_3d_0x50d9b0.cpp` | 22 | to port | static data; not measured |
+| vsdk_unnamed_gr_3d_0x50d9b0 | `_GLOBAL__sub_I_unnamed_gr_3d_0x50d9b0.cpp` | 22 | to port | static data; runs |
 | vsdk_unnamed_gr_3d_0x50d9b0 | `gr_light_desc::gr_light_desc()` | 1 | to port | object life; runs |
-| vsdk_unnamed_gr_line_0x53e520 | `_GLOBAL__sub_I_unnamed_gr_line_0x53e520.cpp` | 5 | to port | static data; not measured |
-| vsdk_unnamed_linefile_0x558340 | `LineFile::~LineFile()` | 16 | to port | object life; never reached in a scenario |
-| vsdk_unnamed_linefile_0x558340 | `LineFile::LineFile()` | 4 | to port | object life; never reached in a scenario |
+| vsdk_unnamed_gr_line_0x53e520 | `_GLOBAL__sub_I_unnamed_gr_line_0x53e520.cpp` | 5 | to port | static data; runs |
+| vsdk_unnamed_linefile_0x558340 | `LineFile::~LineFile()` | 16 | to port | object life; runs |
+| vsdk_unnamed_linefile_0x558340 | `LineFile::LineFile()` | 4 | to port | object life; runs |
 | vsdk_unnamed_listbox_0x52ca60 | `ui_listbox::draw()` | 324 | to port | listbox; runs |
 | vsdk_unnamed_listbox_0x52ca60 | `ui_listbox::process(int)` | 254 | to port | listbox; runs |
 | vsdk_unnamed_listbox_0x52ca60 | `ui_listbox::scroll_page_down()` | 231 | to port | listbox; never reached in a scenario |
@@ -480,45 +491,44 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_unnamed_listbox_0x52ca60 | `ui_listbox_entry::set_text(char const*)` | 2 | to port | listbox; never reached in a scenario |
 | vsdk_unnamed_listbox_0x52ca60 | `ui_listbox::get_selected()` | 2 | to port | listbox; runs |
 | vsdk_unnamed_listbox_0x52ca60 | `ui_listbox_entry::~ui_listbox_entry()` | 1 | to port | listbox; runs |
-| vsdk_unnamed_mouse_0x500a30 | `_GLOBAL__sub_I_unnamed_mouse_0x500a30.cpp` | 14 | to port | static data; not measured |
-| vsdk_unnamed_movement_0x531d20 | `cmd_movement_vel_change()` | 53 | to port | console; never reached in a scenario |
-| vsdk_unnamed_movement_0x531d20 | `_GLOBAL__sub_I_unnamed_movement_0x531d20.cpp` | 5 | to port | static data; not measured |
+| vsdk_unnamed_mouse_0x500a30 | `_GLOBAL__sub_I_unnamed_mouse_0x500a30.cpp` | 14 | to port | static data; runs |
+| vsdk_unnamed_movement_0x531d20 | `cmd_movement_vel_change()` | 53 | to port | console; runs |
+| vsdk_unnamed_movement_0x531d20 | `_GLOBAL__sub_I_unnamed_movement_0x531d20.cpp` | 5 | to port | static data; runs |
 | vsdk_unnamed_movie_0x5172f0 | `movie_blit_frame(BINK*)` | 225 | to port | host (movies); never reached in a scenario |
 | vsdk_unnamed_movie_0x5172f0 | `movie_play(char const*)` | 73 | to port | host (movies); never reached in a scenario |
 | vsdk_unnamed_os_0x530b90 | `cmd_sysinfo()` | 28 | to port | console; never reached in a scenario |
-| vsdk_unnamed_os_0x530b90 | `_GLOBAL__sub_I_unnamed_os_0x530b90.cpp` | 5 | to port | static data; not measured |
-| vsdk_unnamed_quaternion_0x5225b0 | `quaternion::quaternion(matrix const*)` | 207 | to port | object life; not measured |
-| vsdk_unnamed_quaternion_0x5225b0 | `quaternion::quaternion(matrix const&)` | 204 | to port | object life; not measured |
+| vsdk_unnamed_os_0x530b90 | `_GLOBAL__sub_I_unnamed_os_0x530b90.cpp` | 5 | to port | static data; runs |
+| vsdk_unnamed_quaternion_0x5225b0 | `quaternion::quaternion(matrix const*)` | 207 | to port | object life; runs |
+| vsdk_unnamed_quaternion_0x5225b0 | `quaternion::quaternion(matrix const&)` | 204 | to port | object life; runs |
 | vsdk_unnamed_snd_0x5204c0 | `sounds_parse_table()` | 44 | to port | tables; runs |
-| vsdk_unnamed_snd_0x5204c0 | `_GLOBAL__sub_I_unnamed_snd_0x5204c0.cpp` | 9 | to port | static data; not measured |
-| vsdk_unnamed_snd_0x5204c0 | `__dtor_cmdline_param_nosound` | 2 | to port | static data; not measured |
-| vsdk_unnamed_sound_emitter_0x546150 | `_GLOBAL__sub_I_unnamed_sound_emitter_0x546150.cpp` | 19 | to port | static data; not measured |
-| vsdk_unnamed_string_0x5566e0 | `TextBuffer::TextBuffer(char*, int, int)` | 35 | to port | object life; not measured |
-| vsdk_unnamed_string_0x5566e0 | `TextBuffer_printf(TextBuffer*, char const*, ...)` | 18 | to port | small rest; not measured |
-| vsdk_unnamed_string_0x5566e0 | `TextBuffer::~TextBuffer()` | 7 | to port | object life; not measured |
+| vsdk_unnamed_snd_0x5204c0 | `_GLOBAL__sub_I_unnamed_snd_0x5204c0.cpp` | 9 | to port | static data; runs |
+| vsdk_unnamed_snd_0x5204c0 | `__dtor_cmdline_param_nosound` | 2 | to port | static data; runs |
+| vsdk_unnamed_sound_emitter_0x546150 | `_GLOBAL__sub_I_unnamed_sound_emitter_0x546150.cpp` | 19 | to port | static data; runs |
+| vsdk_unnamed_string_0x5566e0 | `TextBuffer::TextBuffer(char*, int, int)` | 35 | to port | object life; never reached in a scenario |
+| vsdk_unnamed_string_0x5566e0 | `TextBuffer_printf(TextBuffer*, char const*, ...)` | 18 | to port | small rest; never reached in a scenario |
+| vsdk_unnamed_string_0x5566e0 | `TextBuffer::~TextBuffer()` | 7 | to port | object life; never reached in a scenario |
 | vsdk_unnamed_ui_button_0x526940 | `ui_button::ui_button()` | 45 | to port | object life; runs |
 | vsdk_unnamed_ui_element_0x542cd0 | `ui_element::~ui_element()` | 12 | to port | object life; runs |
 | vsdk_unnamed_ui_element_0x542cd0 | `ui_element::ui_element()` | 8 | to port | object life; runs |
-| vsdk_unnamed_ui_manager_0x52f570 | `_GLOBAL__sub_I_unnamed_ui_manager_0x52f570.cpp` | 8 | to port | static data; not measured |
-| vsdk_unnamed_ui_manager_0x52f570 | `__dtor_ui_window_sentinel` | 2 | to port | static data; not measured |
+| vsdk_unnamed_ui_manager_0x52f570 | `_GLOBAL__sub_I_unnamed_ui_manager_0x52f570.cpp` | 8 | to port | static data; runs |
+| vsdk_unnamed_ui_manager_0x52f570 | `__dtor_ui_window_sentinel` | 2 | to port | static data; runs |
 | vsdk_unnamed_ui_slider_0x55e040 | `ui_slider_base::ui_slider_base()` | 15 | to port | object life; runs |
 | vsdk_unnamed_ui_slider_0x55e040 | `ui_tooltip::~ui_tooltip()` | 1 | to port | object life; runs |
 | vsdk_unnamed_ui_static_0x527e20 | `ui_static::ui_static()` | 15 | to port | object life; runs |
-| vsdk_unnamed_vfile_0x5128b0 | `_GLOBAL__sub_I_unnamed_vfile_0x5128b0.cpp` | 17 | to port | static data; not measured |
+| vsdk_unnamed_vfile_0x5128b0 | `_GLOBAL__sub_I_unnamed_vfile_0x5128b0.cpp` | 17 | to port | static data; runs |
 | vsdk_unnamed_vfile_0x5128b0 | `File::File()` | 4 | to port | object life; runs |
 | vsdk_unnamed_vfile_0x5128b0 | `FileReader::FileReader()` | 3 | to port | object life; runs |
 | vsdk_unnamed_vfile_0x5128b0 | `File::~File()` | 3 | to port | object life; runs |
-| vsdk_unnamed_vfile_0x5128b0 | `__dtor_file_string_pool` | 2 | to port | static data; not measured |
-| vsdk_unnamed_vfx_mesh_0x562a30 | `vfx_face_uv_anim::relocate(char*)` | 43 | to port | asset files; not measured |
-| vsdk_unnamed_vfx_mesh_0x562a30 | `_GLOBAL__sub_I_unnamed_vfx_mesh_0x562a30.cpp` | 5 | to port | static data; not measured |
+| vsdk_unnamed_vfile_0x5128b0 | `__dtor_file_string_pool` | 2 | to port | static data; runs |
+| vsdk_unnamed_vfx_mesh_0x562a30 | `vfx_face_uv_anim::relocate(char*)` | 43 | to port | asset files; runs |
+| vsdk_unnamed_vfx_mesh_0x562a30 | `_GLOBAL__sub_I_unnamed_vfx_mesh_0x562a30.cpp` | 5 | to port | static data; runs |
 | vsdk_window | `ui_window::ui_window()` | 21 | to port | object life; runs |
 | vsdk_window | `ui_window::~ui_window()` | 13 | to port | object life; runs |
 
-### Ported (75)
+### Ported (72)
 
 | Unit | Function | Instructions | Answer | Module or reason |
 |---|---|---|---|---|
-| game_combat | `living_combat::living_combat()` | 28 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_level_script_catacombs | `lsf_catacombs_boss_dead()` | 73 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_level_script_catacombs | `lsf_maindoor_open()` | 55 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_level_script_catacombs | `lsf_carados_cutscene()` | 51 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
@@ -559,7 +569,6 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_level_script_sewers | `lsf_sewers_flag_doll_comment()` | 28 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_level_script_sewers | `lsf_sewer_flag_scene_a()` | 24 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_level_script_sewers | `ls_sewer_create_avoid_spline()` | 17 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
-| game_objects | `obj::obj(int)` | 5 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_player | `party_lists_atexit_cleanup()` | 27 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_s3d | `s3d_read_meshes(s3d_level*, lobj*, File*)` | 409 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_s3d | `s3d_alloc_level_arrays(s3d_level*)` | 218 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
@@ -591,19 +600,17 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_unnamed_tentacle_beast_0x4c6480 | `exp_tentacle_on()` | 53 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_unnamed_tentacle_beast_0x4c6480 | `exp_tentacle_hold_tick(Character*, int)` | 41 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | game_unnamed_tentacle_beast_0x4c6480 | `exp_tentacle_trace(char const*, ...)` | 22 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
-| vsdk_matrix | `matrix43::matrix43(vector3 const&, vector3 const&, vector3 const&, vector3 const&)` | 26 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | vsdk_matrix | `matrix43::matrix43(matrix const&)` | 21 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 
-### Dead (334)
+### Dead (331)
 
 | Unit | Function | Instructions | Answer | Module or reason |
 |---|---|---|---|---|
 | game_conversation | `conversation_speaker::release()` | 1 | dead | no live caller in either build |
-| game_conversationctl | `conversation_slot::~conversation_slot()` | 1 | dead | no live caller in either build |
 | game_unnamed_cutscene_script_0x4ed050 | `cutscene_script_rewind_actors()` | 92 | dead | only the script editor leads to it |
 | game_unnamed_decals_0x4bbe80 | `s3d_geom_block::~s3d_geom_block()` | 17 | dead | no live caller in either build |
-| game_unnamed_dialogue_box_0x4d6660 | `dialogue_box_base::~dialogue_box_base()` | 1 | dead | no live caller in either build |
 | game_unnamed_fx_0x489c40 | `fx_link_hook(effect_object*, Character*)` | 1 | dead | no live caller in either build |
+| game_unnamed_goals_doors_0x475180 | `mp_handle_new_mon(unsigned char*, void*)` | 33 | dead | only multiplayer leads to it |
 | game_unnamed_level_complete_0x4b0960 | `mp_level_find_boss()` | 294 | dead | only multiplayer leads to it |
 | game_unnamed_level_complete_0x4b0960 | `mp_level_complete_check()` | 19 | dead | only multiplayer leads to it |
 | game_unnamed_states_0x431870 | `loadgame_debug_hook(char const*)` | 1 | dead | no live caller in either build |
@@ -611,8 +618,6 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_unnamed_worldmap_automap_0x42f1e0 | `pxo_read_login()` | 33 | dead | only multiplayer leads to it |
 | vsdk_character | `ca_vertex_weights::ca_vertex_weights()` | 2 | dead | no live caller in either build |
 | vsdk_character | `ca_vertex_weights::~ca_vertex_weights()` | 1 | dead | no live caller in either build |
-| vsdk_character | `ca_character::ca_character()` | 1 | dead | no live caller in either build |
-| vsdk_character | `ca_character::~ca_character()` | 1 | dead | no live caller in either build |
 | vsdk_cmdline | `cmdline_get_unclaimed_arg(int)` | 21 | dead | no live caller in either build |
 | vsdk_cmdline | `cmdline_reparse(char*, bool)` | 13 | dead | no live caller in either build |
 | vsdk_cmdline | `CmdLineParam::get_arg_float()` | 6 | dead | no live caller in either build |
