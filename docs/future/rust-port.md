@@ -97,6 +97,14 @@ build on `--rust` and `--rust-check`, and the other two are not differences of t
 original never writes, now settled or left out of the hash. 3,822 functions in 78 modules are in Rust, plus the
 harness ([Parallel round 9](#parallel-round-9-2026-12-17-to-18)).
 
+**Update 2026-12-18, later:** round 10 took the first half of rendering with 10 agents: 403 functions in seven modules (the
+scene, shadows and other scene effects, level loading, lights, 3D and polygons, 2D and fonts, effect materials and lines).
+All 289 scenarios are identical to the settled build in the state trace, and the pictures are now compared too: repeatable
+runs draw the same bytes, and the 823 captures match except where a save file's real date is drawn. `--rust` is 0.6% to 2.2%
+slower than the C++ build on three scenes. The round found and fixed faults of the 64-bit build (doors without their sounds,
+a draw list smaller than the original's, effect frames shown early) and built `GlTrace`, the check round 11 needs. 4,225
+functions in 85 modules are in Rust, plus the harness ([Parallel round 10](#parallel-round-10-2026-12-18)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -1881,3 +1889,123 @@ frame for frame; the same two as the main batch are not (`save_check-load` has n
   with replay, the timer thread).
 - **From launch to verified:** about 6 hours 10 minutes: the agents about 3 hours, the merge 30 minutes, the batch 3
   hours 5 minutes, plus an hour for the rehearsal. The game is still the bottleneck.
+
+## Parallel round 10 (2026-12-18)
+
+**Summary (Observed):** the sixth round of the full rewrite: rendering above the back end, the code that decides what is
+drawn. Plan: `src/rust/notes/round10-plan.md` (drafted with the advisor; the owner's go on 2026-12-18). Launched 16:50 from
+the prep commit e13592e0 with 10 agents:
+- **Seven porters:** `render_scene`, `scene_effects` (shadows, decals, projectors, lamp glow, snow), `level_load` (the level
+  files and the frame unit), `lights`, `gr3d` (projection, clipping, polygons), `gr2d` (the drawing layer and the fonts),
+  `vfx_lines` (effect channels and materials, lines and quads).
+- **The helper:** the same pixels in every repeatable run, then `[Debug] GlTrace`, a log of what reaches OpenGL.
+- **The scenario writer** (34 scenes) and **the game agent**.
+
+**Why rendering takes two rounds.** Before the round, two runs of one exe gave identical state traces and identical `GrTrace`
+while up to 12.6% of the pixels differed. `GrTrace` records what the game asks of the back end, not what is drawn. So round
+10 took the functions whose results reach it and built the missing checks; round 11 takes the 146 functions below it.
+
+**The owner's answers (2026-12-18):** the go; the two-round split; OpenGL through small C++ functions until the host round
+(on the list "Before the switch", docs/future/rust-full-port.md).
+
+With rounds 1-9, 4,225 functions in 85 modules are in Rust, plus the harness.
+
+**Times:**
+- Launched 16:50; repeatable pixels on main at 17:08 and 17:22, `GlTrace` at 17:35.
+- The porters reported between 18:13 (vfx_lines) and 19:00 (level_load); the game agent at 19:22. The build queue was the
+  limit from about 17:40 to 18:40 (the processor at 100%, 28 jobs waiting), until each build was made only once.
+- Merged by 19:05, all branches without a conflict. The merged tree: six builds with `unresolved 0; multiply defined 0`,
+  `cargo test` 244 passed, `VC6_STRICT=1 node tools/check.mjs` 5,618 match and 0 lost, eleven difftests with 0 differences.
+- The 289 scenarios on four builds (1,156 runs) ran 19:23-22:25 in four test folders, each scenario's four runs in one folder.
+  Two folders (`rebuilt-test3`, `rebuilt-test4`) were added for it. The speed test ran last, alone on the machine.
+
+**Results:**
+- **The state trace is identical in all 289 scenarios** on `--rust`, `--rust-check` and the rehearsal exe, against the settled
+  build; no run was missing. **Of 823 captures, all but two are byte-identical** between the settled build and `--rust`. Those
+  two (`writer-files-saveload-screens`), and a few of three save-screen scenarios on the other exes, show the real date and
+  time of a save file written in the run.
+- **Check mode** compared about 9,580 million calls over all ten rounds' modules; about 2,346 million are round 10's (vfx_lines
+  990, gr3d 798, render_scene 205, scene_effects 158, gr2d 124, lights 55, level_load 16; the hottest functions are
+  sampled). It logged 5 differences, all in `gr_bitmap_float`: the world map's landmark arrow has NaN corners for one frame
+  after a load, on both sides, and only the NaN's sign differed (Observed: `GrTrace`'s dump of frame 305). The check and
+  `GrTrace` now take every NaN as the same; both scenarios rerun: 0 differences.
+- **Each porter's difftest** found 0 differences, and its one-line mutants were caught (each module's notes).
+- **Acceptance in the game** (the game agent, on the porters' exes): 53 scenarios over the seven modules, the settled build
+  and `--rust` identical in the state trace, `GrTrace` and every capture, `--rust-check` with no `differs` line, and every
+  planted fault caught by the check that should see it. In `writer-scene-lab-doors` a fault in gr3d's facing test left
+  `GrTrace` identical while all 5 captures differed; a fault in the characters' lighting was seen by `GlTrace` (3,365 of 3,601
+  frames) and the captures, not by `GrTrace`.
+- **Vulkan** (the lead, the merged exes): 11 scenarios, one with a level change and one with a save reload. The state trace is
+  identical to OpenGL's, and all 61 captures are identical between the settled build and `--rust`. `GrTrace` is identical
+  too inside the scenarios (the summon scene first differed
+  at frame 1,440: the log hashed the never-written header of a mesh without submeshes; fixed, then identical on OpenGL).
+- **Dual calls against the original:** 11 functions, 0 differences; `level_vis_reset` and `overhead_label_place` were compared
+  once each, which is thin evidence.
+- **Saves:** `tools/save-check-pair.sh` ran for the first time (the input `save_check-load` had lacked since round 6): the
+  settled build and `--rust` read each other's saves and play them identically. Repeated on the merged exes:
+  the saves the two builds write are identical too, thumbnails included.
+- **Reach:** of the 131 never-reached functions of the round's units, 42 are reached by this round's scenarios and 1 by older
+  ones; 89 by nothing (most have no caller, or belong to the script editor or the Direct3D and Glide back ends). Ran in
+  Rust in at least one batch scenario, by the modules' counters (class (a), src/rust/notes/coverage.md, "Round 10"): 373 of
+  the 403 ported.
+- **`GlTrace=1`** runs to the end in the eight scenes that had crashed it, the settled build and `--rust` identical.
+- **Speed (Observed; the lead, nothing else running):** round 9's and round 10's plain and `--rust` exes in turn, 12 unpaced
+  runs each on three scenes. `--rust` against plain, the median of the per-round ratios: `walk-masad` +1.3%,
+  `writer-tour-wolong2` +0.6%, `combat-golems` +2.2% (the limit was 5%). Round 9's were 0.0%, 0.0% and -3.0%. One exe's
+  runs differ by 10% or more, so these are at the edge of what the test can show.
+
+### The modules
+
+| Module | Units | Ported | Compared / trace-only | Ran in Rust (a) |
+|---|---|---|---|---|
+| render_scene | `unnamed_render_scene_0x481680` | 77 | 47 / 30 | 73 |
+| scene_effects | `unnamed_shadows`, `unnamed_shadow_table`, `unnamed_decals`, `unnamed_projectors`, `unnamed_lamp_glow`, `unnamed_snow` | 61 (6 constructors and destructors stay C++) | 48 / 13 | 60 |
+| level_load | `s3d`, `unnamed_alt_textures`, `unnamed_frame` | 61 | 61 / 0 | 60 |
+| lights | `unnamed_lights`, `unnamed_attached_lights`, `unnamed_ca_render` | 33 (20 no caller) | 32 / 1 | 30 |
+| gr3d | `unnamed_gr_3d`, `unnamed_clip`, `unnamed_poly_clip`, `unnamed_poly_split`, `unnamed_gr_poly` | 65 (5 stay C++, 23 not ported) | 60 / 5 | 60 |
+| gr2d | `gr`, `gr_font` | 63 (3 stay C++, 12 no caller) | 52 / 11 | 59 |
+| vfx_lines | `unnamed_vfx_channel`, `unnamed_vfx_dummy`, `unnamed_vfx_material`, `unnamed_gr_line` | 43 (2 stay C++, 14 no live caller) | 32 / 11 | 31 |
+
+### Found in the round
+
+- **Why the pixels did not repeat, two causes (the helper):**
+  - Animated textures pick their frame from `milliseconds_unpaused`, which counts from the program's start, menu included. It
+    is set to 0 at the load under repeatable runs. (The plan first called the water's cause unknown: the agent's `poke`
+    writes one byte, so the lead's test never set the counter.)
+  - `gr_font_create` never clears the font atlas between the glyphs, so old heap bytes show faintly at a glyph's right and
+    bottom edge. Settled under `RUST_GR2D || SETTLE_UNINIT`.
+- **D27238, door sounds (64-bit build, `level_load`):** `s3d_read_door` reset a door's sounds at the 32-bit offsets, so they were
+  never loaded. **Observed** in the Khosani laboratory: the original holds sound handle 138 for doors 23, 24 and 38; the
+  64-bit build played no door sound in 2,400 frames before the fix, and plays it at each of the three openings after it.
+- **D27750, the draw-entry pool (64-bit build, `render_scene`):** it kept its 32-bit size while its entries grew, so it held 2,133
+  plain entries against the original's 3,200, and a very full view would have lost objects sooner. Now 4,266. The most any
+  logged run used is 767: not seen in play.
+- **D27610, D27620, D27670, constants folded in double (64-bit build):** clang computes `1.0f / 15.0f` in double where the
+  original holds a float. The cases that can be seen are fixed: animated effect textures, the length of looping effects,
+  effect mesh frames, trigger times, the gamma ramp. A search of the whole tree found 94 places; the rest change a last bit
+  at most and stay, after the owner's rule (`src/rust/notes/const-fold.md`, `tools/const-fold-scan.mjs`).
+- **D27701 (`scene_effects`, every build):** `shadow_record_add` rounds its products as the original does (a last bit).
+- **Memory from the game's pools in our own code:** the game's `operator new` allocates from the current memory pool, which is
+  emptied after a level. `GlTrace`'s table lived there and crashed the game in eight scenes (fixed). The Vulkan renderer's
+  texture lists could end up there too, if they grew during a load: found by reading, fixed, never seen in a run.
+- **Two difftests were weaker than thought:** `__builtin_longjmp` does not restore xmm6 to xmm15 on Win64, so the random floats
+  after a fatal error could be garbage. Found in gr2d's test by its mutants; `parse_strings` and `visibility_states` had the
+  same harness. Repaired and rerun: 0 differences.
+- **Candidate defects of the original (not in game-bugs.md: not confirmed in the game):** `gr_poly_clip_and_draw` can overflow
+  its 64-vertex pool for a bitmap larger than the back end's limit (the plain C++ crashed on it in the difftest; the texture
+  pack cannot reach it while the hi-res switch is on, **Inferred**); a door can keep a leftover state after a level is
+  loaded again; the `$vis_base` list can be deleted twice.
+- **A mistake of the round:** a scenario that writes saves ran without its prepared folder and overwrote three old test saves
+  in a test folder. Two were restored; `autosave2.sav` (2026-11-03, used by nothing) is lost. The runner now stops when a
+  setup fails, and the batch copies the save folders first and compares them afterwards.
+
+### The rehearsal of the final removal
+
+The exe with every module `--retire` can take removed (`khosani_lab`, `phoenix`, `ghost_rider`) linked with `unresolved 0`
+and played all 289 scenarios identically to the settled build (the captures too, but for the save dates above).
+
+### What the round says about the speed of the work (Inferred)
+
+- **Porting:** the seven porters took 82 to 129 minutes for 403 functions, about an hour of it in the build queue for some.
+- **From launch to verified:** about 6 hours 40 minutes: the agents 2 hours 32 minutes, the batch 3 hours 2 minutes, the last
+  checks and the speed test about an hour. Building each branch once, and four test folders, saved the most time.

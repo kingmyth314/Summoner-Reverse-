@@ -332,7 +332,7 @@ and sound (417 functions; three multiplayer screens left out), is drafted in `sr
 *Update (2026-12-18):* round 9 is done (377 functions, the menu screens and sound). Left: rendering (rounds
 10-11), then the script editor and listbox, `summoner.cpp`, the allocators and the host (round 12), then the switch.
 
-*Update (2026-12-18, later):* round 10 is in `src/rust/notes/round10-plan.md`, launched on 2026-12-18. Rendering is split by
+*Update (2026-12-18, later):* round 10 is in `src/rust/notes/round10-plan.md`; done the same day (403 functions). Rendering is split by
 what the checks can see: round 10 takes the 488 functions whose results reach the renderer trace, round 11 the 146
 below it (the OpenGL back end, the level drawing, the texture files), for which round 10 first builds a check.
 **Observed** the same day: the renderer trace can be identical while 12% of the pixels differ, because it records an

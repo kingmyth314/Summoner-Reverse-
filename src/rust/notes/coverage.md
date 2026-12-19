@@ -639,3 +639,22 @@ caught by its difftest (each porter's run; ds_layer's three through their public
 
 343 of 377. Across every module of rounds 1-9, check mode compared about 6,039 million calls with 0 differences; about
 54 million of them are round 9's (counted over the runs' logs by a scratch script, not committed).
+
+## Round 10 (lead, 2026-12-18)
+
+Class (a): ran in Rust in at least one of the 289 batch scenarios on `--rust` or `--rust-check` (the union of the at-exit
+counters, the merged tree). All 289 are identical to the settled build in the state trace. The counters sit at the exported
+functions: one that only its own module calls can run without being counted (**Inferred** for most of vfx_lines' twelve and
+for `light_set_spot_angles`, which the C++ builds reach). Every ported function has a one-line mutant caught by its difftest.
+
+| Module | (a) | Not counted in the batch |
+|---|---|---|
+| render_scene | 73 of 77 | char_fog_set fog_set_level_default fog_restore_level_default (no active table line) levelrender_get_flag_22fb6f7 (its timer never starts) |
+| scene_effects | 60 of 61 | lamp_glow_set |
+| level_load | 60 of 61 | s3d_read_color_record (the count is 0 in every level file) |
+| lights | 30 of 33 | light_set_spot_angles light_sample_projected_bitmap gr_env_map_uv |
+| gr3d | 60 of 65 | gr_project_size gr_poly_split_sections_draw gr_poly_split_at_tex_line float_strictly_between gr_poly_split_edge_vertex (a texture above the back end's limit) |
+| gr2d | 59 of 63 | gr_deactivate gr_get_aspect gr_get_video_memory_mb gr_set_alpha_test |
+| vfx_lines | 31 of 43 | node_get_pos node_get_orient get_channel64 get_channel70 get_channel7c get_channel88 get_channel94 tex_relocate tex_load_bitmap line_3d bitmap_3d_projected oriented_quad |
+
+373 of 403. Check mode compared about 9,580 million calls over rounds 1-10, about 2,346 million of them round 10's.

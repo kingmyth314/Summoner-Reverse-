@@ -137,3 +137,18 @@ the host, with the Vulkan renderer. Then the switch.
 2. The two-round split is fine.
 3. OpenGL through small C++ functions until the host round: yes; on the list "Before the switch"
    (docs/future/rust-full-port.md).
+
+## Results (Observed, 2026-12-18)
+
+The full account is on [Parallel round 10](../../../docs/future/rust-port.md#parallel-round-10-2026-12-18). Against this plan:
+- **Ported: 403 functions of the 488.** The rest have no caller, belong to Direct3D, Glide or the editor, or stay C++
+  (constructors, console commands); each module's notes say which.
+- **Step 0:** pixels repeat (both causes found), `GlTrace` and the `DsTrace` refill hash are built, the save pair ran,
+  `writer-files-saveload-screens` is rewritten. The speed baseline was too noisy, so old and new exes were measured in turn
+  at the end.
+- **Checks:** 289 scenarios identical on three exes, 823 captures (two differ by a save's date), Vulkan on 11 scenarios,
+  every planted fault caught, `--rust` at most 2.2% slower.
+- **Not foreseen:** the build queue was the limit for an hour; a scenario overwrote three old test saves (one is lost).
+- **Time:** about 6 hours 40 minutes, not 7.
+- **For round 11:** `gr_opengl`, `bmpman`, `targautils`, `levelrender`, the JPEG writer (146 functions). `GlTrace` does not see
+  `gamma.cpp`, `display.cpp`, read-backs or Vulkan (gl_trace.md). `vk_scene_level` and `vk_scene_mesh` copy two of the bodies.
