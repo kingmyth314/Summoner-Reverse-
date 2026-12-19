@@ -50,17 +50,21 @@ The constructors of the two console commands and of the name pool stay C++ (stat
 | Functions | Check | Class |
 |---|---|---|
 | `bm_load`, `bm_load_internal`, `bm_lock`, `bm_unlock`, `bm_free_data`, `bm_release`, `bm_create`, `bm_create_missing`, `bm_replace_file`, `bm_set_mark`, `bm_release_from_mark`, `bm_init`, `bm_close`, `bm_free_entry`, `bm_alloc_entry`, `bm_alloc_entries`, `bm_hash_insert`, `bm_prefer_vbm`, `bm_read_header`, `bm_read_vbm_header`, `bm_lock_tga`, `bm_lock_vbm`, `bm_set_reduce_textures`, `bm_set_preload_on_load`, `tga_read_header` | C++ first, recorded; the Rust replays; whole state and every allocated block | a |
-| `bm_set_reduced`, `cmd_load_mipmaps`, `cmd_change_texture_res` | the same | a with `writer-tex-formats` and `bitmaps-console` (not run yet), else b |
+| `bm_set_reduced`, `cmd_load_mipmaps`, `cmd_change_texture_res` | the same | a (`writer-tex-formats`, `bitmaps-console`) |
 | `bm_reload`, `bm_lock_pcx`, `bm_lock_m2v`, `m2v_read_header`, `m2v_read_bitmap` | the same | b |
 | `bm_handle_to_index`, `bm_get_current_frame`, `bm_get_num_frames`, `bm_get_dimensions`, `bm_get_format`, `bm_has_alpha`, `imin` | results, one outermost call in 61 | a |
 | `bm_find`, `bm_hash_name`, `bm_calc_num_pixels`, `bm_bytes_per_pixel`, `bm_get_type_from_ext`, `bm_is_valid_size`, `bm_get_mipmap_info`, `bm_get_filename`, `bm_image_error_string` | results, every call | a |
-| `bm_bits_per_pixel`, `bm_get_data`, `bytes_equal` | results, every call | b |
+| `bm_bits_per_pixel`, `bm_get_data` | results, every call | b |
+| `bytes_equal` | results, every call | a (`writer-shot-jpeg`) |
 | `tga_read_bitmap`, `tga_rle_decode`, `copy_pixels_advance` | inside `bm_lock` (the pixels are its blocks); a call from outside would be trace-only, there is none | a |
-| `pcx_read_header`, `pcx_read_bitmap`, `tga_convert_pixels` | inside `bm_load`, `bm_lock`, `tga_rle_encode_row`, likewise | b |
-| `tga_rle_encode_row` | the Rust into memory of its own, the row restored between | a with `writer-shot-jpeg` (not run yet), else b |
-| `jpeg_write_file` | the Rust writes `<name>.rust-check`; the files are compared, the second removed | a with `writer-shot-jpeg`, else b |
+| `pcx_read_header`, `pcx_read_bitmap` | inside `bm_load` and `bm_lock`, likewise | b |
+| `tga_convert_pixels` | inside `tga_rle_encode_row`, likewise | a (`writer-shot-jpeg`) |
+| `tga_rle_encode_row` | the Rust into memory of its own, the row restored between | a (`writer-shot-jpeg`) |
+| `jpeg_write_file` | the Rust writes `<name>.rust-check`; the files are compared, the second removed | a (`writer-shot-jpeg`) |
 
-Every one of the 60 has a mutant in the difftest, so none is class (c).
+The reach is Observed on the C++ build (reach-r6.md and the game agent's runs of 2026-12-19). Class a also needs the identical
+traces of the acceptance, which had not run when this was written. Every one of the 60 has a mutant in the difftest, so none is
+class (c).
 
 ## How the check mode works
 
@@ -81,7 +85,8 @@ Every one of the 60 has a mutant in the difftest, so none is class (c).
   one (Inferred). The difftest does, so it compares that slot as well.
 - **`bm_create`'s name is each side's own literal** `"USERBMAP"`: compared as text.
 - **A name outside the pool must lie below it** in memory (`bm_release_from_mark` tests `name - bm_name_pool`). Literals are in
-  `.rdata`, the pool in `.bss`. True of the difftest's exe; **the game exe's own order was not looked at here** (Inferred).
+  `.rdata`, the pool in `.data`. Observed in the linked `--rust` exe (2026-12-19): `.rdata` starts at 0x830000, the pool is at
+  0x42abac0.
 - **`tga_convert_pixels` can leave bytes of a packet unwritten** (16-bit to 16-bit, or a smaller source pixel): the original's. Not
   asked for by `gr_screenshot`.
 - **An animation header with `num_frames` 0 divides by zero** in `bm_get_current_frame`, in both. A .vbm with 256 frames would do it.
