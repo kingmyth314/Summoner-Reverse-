@@ -142,7 +142,10 @@ drawn, the ordered log of the calls into other code. It builds two exes:
   same random numbers, and every call that changes the game made once. The world mocks draw random numbers and change the
   character on purpose.
 
-RESULTS
+**Results (Observed, 2026-12-19, 17:45, seed 1):** 290,000 cases (10,000 per function) in each build: **0 differences**, and 0 logged
+by the glue. **All 45 mutants caught** (2,000 cases of the function each), by the Rust build and, for the 25 checked
+functions, by check mode's own log too. The glue logs a function's first 10 differences, so its counts stop near 10. The
+thinnest: `say`'s choice between two records with exactly equal time left (2 of 2,000 cases).
 
 **A hole the mutants found (Observed, 2026-12-19, 17:22).** The first two clean runs (290,000 cases in each build) proved less than
 they seemed to: the unit's tables `team_enemy_masks`, `character_speech_times` and `hero_model_prefix_table` lie outside the
@@ -173,6 +176,9 @@ a `--rust` save in the original). Planted faults: `[Debug] RustCharRecordsFault=
 
 ## Open
 
+- **The merge:** main (30e09303, with char_harm and char_motion) and this branch conflict in one place, the include blocks at the
+  top of `game/living_entity.cpp`: keep all three. Tried in a scratch folder: the unit and the three glue files compile plain, as
+  `--rust` and as `--rust-check` (Observed; not linked, not run).
 - At the merge with the other two character lanes: all three headers empty `MODERN_FINAL`; in their builds clang then warns once
   about the pool object's destructor call (`-Wdelete-non-abstract-non-virtual-dtor`, living_entity.cpp 165).
 - With all three lanes in, the last callers of `round_to_step` and `mesh_tag` in the Rust build are the `cpp_*` bodies. They stay.
@@ -187,8 +193,8 @@ a `--rust` save in the original). Planted faults: `[Debug] RustCharRecordsFault=
 | End of the pre-port check | 15:56 |
 | Rust, glue and windows committed, both configurations compiling | 16:05 |
 | First difftest run (its world then corrected three times) | 16:17 |
-| Difftest clean in both builds | 16:46 |
 | The link build clean; acceptance requested | 16:55 |
+| Difftest clean with the unit's own tables, all mutants caught | 17:45 |
 
 Most of the time after 16:14 was the build queue (2 to 14 minutes a turn). 1,114 C++ code lines ported; the Rust has 1,660 lines
 without the layout, the glue 816.
