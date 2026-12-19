@@ -77,8 +77,8 @@ Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) 
 - **pt-08:** the party stands at the bridge's railing; walking up the first view goes nowhere. The way is to the right.
 - **`change_texture_res` uploads only textures with mipmaps again** (`bm_set_reduced` skips the others), so the packed converters for 4444 and 1555 need
   the flag set before a level is loaded (`writer-tex-packed-load`).
-- **The harness's `summon`, called with Joseph not selected,** hurt Flece in save 13: her HP fell when each summon was made (cause not looked at; Inferred:
-  the summoner lends the summon max HP).
+- **The harness's `summon` uses the current character as the caster,** so in save 13 Flece, not Joseph, paid for each summon: `summon_create` takes the
+  skill's share of the caster's max HP and caps the HP (Observed in spells.cpp and in the traces). `summon_return_lent_max_hp` gives it back to Joseph only.
 
 ## No path found, with the reason
 
