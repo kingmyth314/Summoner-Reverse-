@@ -342,3 +342,22 @@ game agent.
 
 Not ported: the three multiplayer screens (the owner's answer). Results: docs/future/rust-port.md, "Parallel round 9".
 Coverage: `coverage.md`, "Round 9".
+
+## Round 10 (2026-12-18)
+
+Plan and results: `round10-plan.md`; prep commit e13592e0 (seven slots). Launched 16:50 with 10 agents: seven porters, the
+helper (`gl_trace.md`: repeatable pixels and the OpenGL log; `const-fold.md`: constants folded in double), the scenario writer
+(`round10-writer-targets.md`) and the game agent.
+
+| Module | Unit(s) | Functions ported | Notes |
+|---|---|---|---|
+| render_scene | `unnamed_render_scene_0x481680` | 77 | D27750 (the 64-bit draw-entry pool); five settle sites |
+| scene_effects | shadows, shadow table, decals, projectors, lamp glow, snow | 61 | D27701; one settle site |
+| level_load | `s3d`, alt textures, the frame unit | 61 | D27238 (door sounds in the 64-bit build); whole levels compared |
+| lights | `unnamed_lights`, attached lights, `unnamed_ca_render` | 33 | characters' colours are not in `GrTrace`; sampled check |
+| gr3d | `unnamed_gr_3d`, clip, polygon clip, split and buffer | 65 | facing faults are not in `GrTrace`; sampled check |
+| gr2d | `gr`, `gr_font` | 63 | D27620; the font atlas and `gr_bitmap_float` settle sites |
+| vfx_lines | effect channels, dummies, materials; `unnamed_gr_line` | 43 | D27610 |
+
+Left for round 11: `gr_opengl`, `bmpman`, `targautils`, `levelrender`, the JPEG writer. Results: docs/future/rust-port.md,
+"Parallel round 10". Coverage: `coverage.md`, "Round 10".

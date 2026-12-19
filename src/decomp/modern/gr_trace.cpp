@@ -104,7 +104,16 @@ struct grt_hasher {
         bytes(b + k, n - k);
     }
     void i(int v) { bytes(&v, sizeof v); }
-    void f(float v) { bytes(&v, sizeof v); }
+    // Every NaN alike: its sign and payload follow the compiler's order of operands, not the game (the world map's landmark
+    // arrow has NaN corners for one frame after the load; writer-ls-worldmap-khosani frame 305, 2026-12-18).
+    void f(float v)
+    {
+        unsigned u;
+        memcpy(&u, &v, 4);
+        if ((u & 0x7fffffff) > 0x7f800000)
+            u = 0x7fc00000;
+        bytes(&u, 4);
+    }
     void s(const char *t)
     {
         size_t n = t ? strlen(t) : 0;
@@ -640,10 +649,17 @@ void grt_gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient
             grt_call.bytes(light->tint, 3);
     }
     grt_part_end("light");
-    grt_call.i(mesh->num_vertices);
+    // A mesh without submeshes draws nothing, and its loader may leave num_vertices unset (heap bytes: the same in every run
+    // of one exe in one folder, other in another; writer-spells-summon-console from frame 1,440, 2026-12-18).
+    int nv = mesh->num_submeshes > 0 ? mesh->num_vertices : 0;
+    grt_call.i(nv);
     grt_call.i(mesh->num_submeshes);
-    grt_call.bytes(&mesh->center, sizeof mesh->center);
-    grt_call.f(mesh->radius);
+    if (mesh->num_submeshes > 0) {
+        grt_call.bytes(&mesh->center, sizeof mesh->center);
+        grt_call.f(mesh->radius);
+    } else {
+        grt_det_add(" (no submeshes; not hashed: center %g,%g,%g radius %g)", mesh->center.x, mesh->center.y, mesh->center.z, mesh->radius);
+    }
     for (int k = 0; k < mesh->num_submeshes && mesh->submeshes; k++) {
         const vim_submesh *sm = &mesh->submeshes[k];
         grt_call.i(sm->_unk18);
@@ -689,7 +705,7 @@ void grt_gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient
         grt_part_end("skin");
         grt_det_add(" bones %d/%d", mesh->skin.num_bones, nc);
     }
-    grt_det_add(" verts %d subs %d inst %d a5 %d a7 %d a8 %d", mesh->num_vertices, mesh->num_submeshes,
+    grt_det_add(" verts %d subs %d inst %d a5 %d a7 %d a8 %d", nv, mesh->num_submeshes,
                 ci ? 1 : 0, a5, a7, a8);
     if (pos)
         grt_det_add(" pos %g,%g,%g", pos->x, pos->y, pos->z);

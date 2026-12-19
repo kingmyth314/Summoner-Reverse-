@@ -275,6 +275,7 @@ undone, finished or decided before the project is called done. The lead adds to 
 | Counters that run from the program's start are reset at a load under repeatable runs (round 10; 64-bit harness only) | 2026-12-18 (under the owner's rule above) | confirm the player build never does it; it goes with the harness, as the fixed clock |
 | The multiplayer screens (character select, level select, item trade) are not ported | 2026-12-17 (owner: "left out or pushed to the end") | decide at the end with multiplayer itself (stubbed so far) |
 | The 64-bit rounding spots (`lobj_raycast_bsp`, `seg2d_intersect`, `ix_sphere_polygon_edge`, `hud_interact_nearest`) | 2026-12-17 (owner: leave them) | nothing, unless a game difference is ever traced to one |
+| More rounding spots found in round 10, and constants that clang folds in double: 94 places, the ones that could be seen are fixed (D27610, D27620, D27670) | 2026-12-18 (the same rule) | nothing, as above; the lists: `src/rust/notes/const-fold.md`, `gr3d.md`, `lights.md`, `render_scene.md`, `gr2d.md` |
 
 ## Next
 

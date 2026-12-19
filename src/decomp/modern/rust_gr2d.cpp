@@ -137,6 +137,16 @@ struct w_hash {
             h = (h ^ ((const unsigned char *)p)[i]) * 1099511628211ull;
     }
     template <class T> w_hash &operator<<(const T &v) { bytes(&v, sizeof v); return *this; }
+    // Every NaN alike (gr_trace.cpp, grt f): a NaN's sign follows the order of operands.
+    w_hash &operator<<(const float &v)
+    {
+        unsigned u;
+        memcpy(&u, &v, 4);
+        if ((u & 0x7fffffff) > 0x7f800000)
+            u = 0x7fc00000;
+        bytes(&u, 4);
+        return *this;
+    }
 };
 
 #define W_MAX 4096
