@@ -1,0 +1,101 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_harm, char_motion. Version 2 of
+# writer-harm-portrait-casts, where only the heal and one bless were cast: a spell above the hero's skill leaves the
+# click to select the portrait's member (Observed in its trace). Rosalind is raised to level 40 first (xpto, which
+# spends the skill points) and chosen again with F7 before every cast: heal, regenerate, cure, bless and empower on
+# Joseph and Flece, who are hurt, poisoned and blinded for it; then Flece is killed (no_resist on) and revived. The
+# spell is chosen with calli of character_cast_spell (0x42af30), the target by the player's click on a portrait.
+# Which spells her new skills reach is Unknown.
+# 2900 frames = 48 s.
+#ini ConsoleKeys Numpad1=max_skills
+#ini ConsoleKeys Numpad2=no_resist
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2900
+atframe 100
+info
+party
+postkey Numpad1
+atframe 110
+postkey Numpad2
+xpto Rosalind 40
+atframe 130
+callt 48cab0 0xf 1967160 1965158 100 0 0
+callt 48cab0 0x6 1967160 1965158 100 0 0
+callt 48cab0 0x7 1965158 1967160 100 0 0
+atframe 300
+postkey F7
+atframe 340
+calli 42af30 0 0
+move 258 650
+atframe 360
+capture hpq-360
+click 258 650
+atframe 500
+party
+atframe 560
+postkey F7
+atframe 600
+calli 42af30 2 0
+move 258 650
+atframe 620
+capture hpq-620
+click 258 650
+atframe 760
+party
+atframe 820
+postkey F7
+atframe 860
+calli 42af30 1 0
+move 258 650
+atframe 880
+capture hpq-880
+click 258 650
+atframe 1020
+party
+atframe 1080
+postkey F7
+atframe 1120
+calli 42af30 1 0
+move 335 650
+atframe 1140
+capture hpq-1140
+click 335 650
+atframe 1280
+party
+atframe 1340
+postkey F7
+atframe 1380
+calli 42af30 19 0
+move 335 650
+atframe 1400
+capture hpq-1400
+click 335 650
+atframe 1540
+party
+atframe 1600
+postkey F7
+atframe 1640
+calli 42af30 16 0
+move 258 650
+atframe 1660
+capture hpq-1660
+click 258 650
+atframe 1800
+party
+atframe 1860
+callt 48cab0 0xc 1965158 1967160 100 0 0
+atframe 2160
+postkey F7
+atframe 2200
+calli 42af30 5 0
+move 335 650
+atframe 2220
+capture hpq-2220
+click 335 650
+atframe 2360
+party
+atframe 2800
+party
+postkey Numpad2
+atframe 2900
+info

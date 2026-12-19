@@ -1,0 +1,55 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_harm, char_records: the unit's console commands in
+# every form (the two toggles twice, so each ends as it began). With Spell_ap off Joseph casts light, which then
+# costs no AP, and again with it on. Console commands, and calli of character_cast_spell (harness).
+# 1300 frames = 22 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini ConsoleKeys Numpad2=? immortal
+#ini ConsoleKeys Numpad3=help immortal
+#ini ConsoleKeys Numpad4=Spell_ap
+#ini ConsoleKeys Numpad5=? Spell_ap
+#ini ConsoleKeys Numpad6=help Spell_ap
+#ini ConsoleKeys Numpad7=? no_resist
+#ini ConsoleKeys Numpad8=help no_resist
+#ini ConsoleKeys Numpad9=? chance_gold
+#ini ConsoleKeys Numpad0=help chance_gold
+#ini ConsoleKeys NumpadStar=max_skills
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1300
+atframe 120
+info
+party
+postkey NumpadStar
+atframe 180
+postkey Numpad1
+atframe 210
+postkey Numpad2
+atframe 240
+postkey Numpad3
+atframe 270
+postkey Numpad4
+atframe 300
+postkey Numpad5
+atframe 330
+postkey Numpad6
+atframe 360
+postkey Numpad7
+atframe 390
+postkey Numpad8
+atframe 420
+postkey Numpad9
+atframe 450
+postkey Numpad0
+atframe 500
+postkey Numpad1
+calli 42af30 14 0
+atframe 800
+party
+postkey Numpad4
+atframe 840
+calli 42af30 14 0
+atframe 1200
+party
+postkey NumpadStar
+atframe 1300
+info
