@@ -70,6 +70,7 @@ decal_record::decal_record()
     in_use = 0;
 }
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define decal_build_clip_planes cpp_decal_build_clip_planes
 #endif
@@ -474,6 +475,7 @@ void decals_recycle_unused()
 #ifdef RUST_SCENE_EFFECTS
 #undef decals_recycle_unused
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // 0x4bcd40  Confidence: exact.
 s3d_geom_block::s3d_geom_block()
@@ -496,6 +498,7 @@ s3d_geom_block::~s3d_geom_block()
     }
 }
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define clear cpp_clear
 #define s3d_geom_block s3d_geom_block_se_cpp
@@ -538,3 +541,4 @@ void s3d_geom_block::read(File *f)
 #ifdef RUST_SCENE_EFFECTS
 #undef s3d_geom_block
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED

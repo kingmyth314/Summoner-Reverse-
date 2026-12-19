@@ -59,6 +59,7 @@ cutscene_saved_item cutscene_saved_equipment[MAX_CUTSCENE_SAVED_ITEMS];   // 0x2
 int cutscene_saved_equipment_count;                                      // 0x2546820
 
 // ---- the two file name helpers before the parsers (0x4db250-0x4db33e, untagged; D5601) ---------------
+#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
 #define str_copy_append_32 cpp_str_copy_append_32
 #endif
@@ -1806,3 +1807,4 @@ int script_build_avoid_spline(Character *c, Character *target)
 #ifdef RUST_LS_COMMON
 #undef script_build_avoid_spline
 #endif
+#endif // RUST_LS_COMMON_RETIRED

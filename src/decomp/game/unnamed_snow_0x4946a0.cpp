@@ -61,6 +61,7 @@ bool Snow_enabled = true;                                     // 0x59c5e8
 bool Snow_render = true;                                      // 0x59c5e9
 int snow_flake_bm = -1;                                       // 0x59c5ec
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define snow_cell_alloc cpp_snow_cell_alloc
 #endif
@@ -421,12 +422,14 @@ void snow_render()
 #ifdef RUST_SCENE_EFFECTS
 #undef snow_render
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // ---- console commands -------------------------------------------------------------------------------
 // 0x4950b0 init_ccmd_snow_thunk (jmp, static initialiser entry 271). Confidence: exact.
 // 0x4950c0 init_ccmd_snow (console_command constructor). Confidence: exact.
 console_command ccmd_snow("snow", "Toggles Snow_enabled", cmd_snow);   // 0x2451d50
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define cmd_snow cpp_cmd_snow
 #endif
@@ -455,11 +458,13 @@ void cmd_snow()
 #ifdef RUST_SCENE_EFFECTS
 #undef cmd_snow
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // 0x4951a0 init_ccmd_snow_render_thunk (jmp, static initialiser entry 272). Confidence: exact.
 // 0x4951b0 init_ccmd_snow_render (console_command constructor). Confidence: exact.
 console_command ccmd_snow_render("snow_render", "Toggles Snow_render", cmd_snow_render);   // 0x24445a0
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define cmd_snow_render cpp_cmd_snow_render
 #endif
@@ -488,3 +493,4 @@ void cmd_snow_render()
 #ifdef RUST_SCENE_EFFECTS
 #undef cmd_snow_render
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED

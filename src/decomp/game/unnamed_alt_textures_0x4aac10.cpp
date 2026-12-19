@@ -35,6 +35,7 @@ char alt_texture_bases[MAX_ALT_TEXTURE_BASES][ALT_TEXTURE_BASE_LEN]; // 0x2476fb
 int  alt_texture_counts[MAX_ALT_TEXTURE_BASES];                     // 0x24790b8 sets per base
 int  num_alt_texture_bases;                                         // 0x24794b8
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define alt_textures_parse_table cpp_alt_textures_parse_table
 #endif
@@ -165,3 +166,4 @@ void *alt_textures_find_entry(const char *base, const char *name)
 #ifdef RUST_LEVEL_LOAD
 #undef alt_textures_find_entry
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED

@@ -135,6 +135,7 @@ help_string help_automap_lines[][2] = {
 
 #define HELP_NUM_LINES(t) ((int)(sizeof(t) / sizeof(t[0])))
 
+#ifndef RUST_UI_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_SCREENS
 #define help_draw_page_mouse cpp_help_draw_page_mouse
 #endif
@@ -257,6 +258,7 @@ HELP_PAGE_STATIC void help_draw_page_automap()
 #ifdef RUST_UI_SCREENS
 #undef help_draw_page_automap
 #endif
+#endif // RUST_UI_SCREENS_RETIRED
 
 // ---------------------------------------------------------------- .data (0x58ac48-0x58ac83)
 // Strings stored in reverse order ("demohelp1024.tga" 0x58ac60, "DemoHelp640.tga" 0x58ac74).
@@ -268,6 +270,7 @@ void (*help_page_draw_table[4])() = {                                      // 0x
     help_draw_page_automap,
 };
 
+#ifndef RUST_UI_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_SCREENS
 #define help_reset_page cpp_help_reset_page
 #endif
@@ -442,3 +445,4 @@ void help_draw()
 #ifdef RUST_UI_SCREENS
 #undef help_draw
 #endif
+#endif // RUST_UI_SCREENS_RETIRED

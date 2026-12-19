@@ -37,6 +37,7 @@ int gr_text_pos_y;                  // 0x25d94d0
 static char gr_font_empty_line[4];  // 0x25d94d4
 static char gr_font_empty_rest[4];  // 0x25d94d8
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define gr_close_fonts cpp_gr_close_fonts
 #endif
@@ -406,6 +407,7 @@ int gr_font_create(const char *name)
 #ifdef RUST_GR2D
 #undef gr_font_create
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x508970  Confidence: exact (VC6 byte match, match23; was likely; kern pair addressing, see the loop).
 // Version 0 files have no format field (4-bit alpha) and two extra ints after the kern count;
@@ -480,6 +482,7 @@ bool gr_font_read_file(const char *name, Font *f)
     return true;
 }
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define gr_string cpp_gr_string
 #endif
@@ -549,6 +552,7 @@ int gr_font_center_x(const char *s)
 #ifdef RUST_GR2D
 #undef gr_font_center_x
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x508dc0  Confidence: exact. No direct callers.
 void gr_string_at_text_pos(const char *s, int font, gr::Mode mode)
@@ -607,6 +611,7 @@ String gr_fit_string_String(String &str, int max_w, int font)
     return line;
 }
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define gr_font_fit_string cpp_gr_font_fit_string
 #endif
@@ -764,3 +769,4 @@ int gr_split_str(int *len_array, int *offset_array, const char *s, int max_w, in
 #ifdef RUST_GR2D
 #undef gr_split_str
 #endif
+#endif // RUST_GR2D_RETIRED

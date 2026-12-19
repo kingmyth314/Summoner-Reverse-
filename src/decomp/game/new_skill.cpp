@@ -157,6 +157,7 @@ int  skills_list[SKILLS_MAX_ROWS];                            // 0x5f4fcc active
 int  skills_icon_bms[SKILLS_NUM_ICONS][4];                    // 0x5f4fe8
 bool skills_popup_enabled[SKILLS_MAX_POPUP];                  // 0x5f5368
 
+#ifndef RUST_SKILL_SPELL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKILL_SPELL
 #define skills_load_bitmaps cpp_skills_load_bitmaps
 #endif
@@ -1548,3 +1549,4 @@ paid:
 #ifdef RUST_SKILL_SPELL
 #undef character_use_skill
 #endif
+#endif // RUST_SKILL_SPELL_RETIRED

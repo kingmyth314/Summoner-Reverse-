@@ -20,6 +20,7 @@
 #include "engine/rust/vfx_lines_rust.h"   // the Rust port, round 10 (not original): the reference classes of the windows below
 #endif
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define fx_rec4c fx_rec4c_vl_cpp
 #endif
@@ -283,6 +284,7 @@ void vfx_quat_channel::relocate(char *base)
 #ifdef RUST_VFX_LINES
 #undef vfx_quat_channel
 #endif
+#endif // RUST_VFX_LINES_RETIRED
 
 // 0x55bbb0  Confidence: exact (D6303: a memset of the 12 bytes, expanded as three dword stores of 0).
 void vfx_channel::clear()
@@ -296,6 +298,7 @@ vfx_channel::vfx_channel()
     clear();
 }
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define vfx_node_header vfx_node_header_vl_cpp
 #endif
@@ -381,3 +384,4 @@ bad:
 #ifdef RUST_VFX_LINES
 #undef vfx_channel
 #endif
+#endif // RUST_VFX_LINES_RETIRED

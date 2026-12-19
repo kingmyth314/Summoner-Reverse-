@@ -16,6 +16,7 @@
 #include "engine/rust/lights_rust.h"   // the Rust port (round 10): the windows below
 #endif
 
+#ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS
 #define render cpp_render
 #define character_instance character_instance_lights_cpp
@@ -46,3 +47,4 @@ void character_instance::render(vector3 *pos, matrix *orient, gr_light_desc *lig
 #undef render
 #undef character_instance
 #endif
+#endif // RUST_LIGHTS_RETIRED

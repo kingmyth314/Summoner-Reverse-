@@ -554,6 +554,7 @@ void ai_path_pool_init()
     ai_path_peak_used = 500;
 }
 
+#ifndef RUST_PATHFINDING_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PATHFINDING
 #define pf_next_search_id cpp_pf_next_search_id
 #endif
@@ -565,6 +566,7 @@ int pf_next_search_id()
 #ifdef RUST_PATHFINDING
 #undef pf_next_search_id
 #endif
+#endif // RUST_PATHFINDING_RETIRED
 
 // 0x49d980  Confidence: exact (VC6 byte match, match27: the pointer stores written before the two memsets,
 // which 8966 schedules after them with the memsets' zero EAX; the atexit argument is pushed before them).
@@ -641,6 +643,7 @@ void pathfinding_free_graph()
     avoid_seglists_clear_refs();
 }
 
+#ifndef RUST_PATHFINDING_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PATHFINDING
 #define seg2d_closest_point cpp_seg2d_closest_point
 #endif
@@ -912,6 +915,7 @@ bool pf_sweep_segment(pf_sweep *s)
 #ifdef RUST_PATHFINDING
 #undef pf_sweep_segment
 #endif
+#endif // RUST_PATHFINDING_RETIRED
 
 // The x / z of a position into a vector2 through float arguments: the binary copies them with fld / fstp
 // (an inline with float parameters, perhaps a vector2 member in the original; plain member copies are
@@ -922,6 +926,7 @@ static inline void pf_set_xz(vector2 *v, float x, float z)
     v->y = z;
 }
 
+#ifndef RUST_PATHFINDING_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PATHFINDING
 #define pf_slide_move cpp_pf_slide_move
 #endif
@@ -1943,3 +1948,4 @@ int pf_node_index(const vector2 *node)
 #ifdef RUST_PATHFINDING
 #undef pf_node_index
 #endif
+#endif // RUST_PATHFINDING_RETIRED

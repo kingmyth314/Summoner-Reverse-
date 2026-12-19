@@ -246,6 +246,7 @@ inventory_str_ref inventory_action_strings[5] = {
 // 0x414db0 init_realtimetimer_5c0ffc (inventory_repeat_timer: mov ecx, 0x5c0ffc / jmp RealtimeTimer::RealtimeTimer).
 //          Confidence: exact.
 
+#ifndef RUST_INVENTORY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_INVENTORY
 #define inv_cameras_parse_table cpp_inv_cameras_parse_table
 #endif
@@ -2619,3 +2620,4 @@ void world_use_item_at_point(party_inventory_entry *entry, void *point, int arg)
 #ifdef RUST_INVENTORY
 #undef world_use_item_at_point
 #endif
+#endif // RUST_INVENTORY_RETIRED

@@ -65,6 +65,7 @@ vector3 ci_vertex_buf_b[3000];        // 0x2719b70
 bool High_lod;                        // 0x2722810
 // 0x2722818: the "" passed to mem_report_line by report_memory (an all-zero literal in .bss).
 
+#ifndef RUST_CHARACTER_INSTANCE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTER_INSTANCE
 #define free_buffers cpp_free_buffers
 #define character_instance character_instance_ci_cpp
@@ -123,6 +124,7 @@ void character_instance::alloc_buffers()
 #undef alloc_buffers
 #undef character_instance
 #endif
+#endif // RUST_CHARACTER_INSTANCE_RETIRED
 
 // 0x5196b0  Confidence: exact.
 // For the static ui_character_instance (init_character_instance_5bd820); everything zero.
@@ -169,6 +171,7 @@ character_instance::~character_instance()
         free_buffers(1);
 }
 
+#ifndef RUST_CHARACTER_INSTANCE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTER_INSTANCE
 #define reset_anims cpp_reset_anims
 #define character_instance character_instance_ci_cpp
@@ -1372,6 +1375,7 @@ void character_instance::set_tint(ubyte r, ubyte g, ubyte b)
 #undef set_tint
 #undef character_instance
 #endif
+#endif // RUST_CHARACTER_INSTANCE_RETIRED
 
 // 0x51b5f0  Confidence: exact. Expansion of the console's bool command macro (as player.cpp).
 void cmd_high_lod()
@@ -1405,6 +1409,7 @@ void cmd_high_lod()
 // result. Confidence: exact.
 // 0x51b730 quaternion copy constructor (quaternion__assign_b).
 
+#ifndef RUST_CHARACTER_INSTANCE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTER_INSTANCE
 #define imax cpp_imax
 #endif
@@ -1417,3 +1422,4 @@ int imax(int a, int b)
 #ifdef RUST_CHARACTER_INSTANCE
 #undef imax
 #endif
+#endif // RUST_CHARACTER_INSTANCE_RETIRED

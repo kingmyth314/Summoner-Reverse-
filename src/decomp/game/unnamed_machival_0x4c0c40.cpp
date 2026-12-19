@@ -75,6 +75,7 @@ boss_attack *machival_move_melee;     // 0x248b378 [0][0]
 console_command ccmd_machival_combat("machival_combat", "Sets machival in combat state",
                                      cmd_machival_combat);   // 0x248b010
 
+#ifndef RUST_PYRUL_MACHIVAL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PYRUL_MACHIVAL
 #define cmd_machival_combat cpp_cmd_machival_combat
 #endif
@@ -886,3 +887,4 @@ void machival_unload()
 #ifdef RUST_PYRUL_MACHIVAL
 #undef machival_unload
 #endif
+#endif // RUST_PYRUL_MACHIVAL_RETIRED

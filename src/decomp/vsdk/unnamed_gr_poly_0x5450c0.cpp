@@ -68,6 +68,7 @@ ubyte *gr_poly_buffer_last = &gr_poly_buffer[GR_POLY_BUFFER_SIZE - 1];       // 
 ubyte *gr_poly_buffer_ptr = gr_poly_buffer;            // 0x5aca40
 bool gr_poly_buffer_first_overflow = true;              // 0x5aca44
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_reset_clip_verts cpp_gr_poly_reset_clip_verts
 #endif
@@ -201,9 +202,11 @@ void gr_poly_buffer_put_vector(const vector3 *v)
 #ifdef RUST_GR3D
 #undef gr_poly_buffer_put_vector
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // m-1020 (D11600): float_max / float_min are called out of line here (0x50d960, 0x51faf0), as in gr_poly_rgb.
 #pragma inline_depth(0)
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_set_texture cpp_gr_poly_set_texture
 #endif
@@ -264,8 +267,10 @@ void gr_poly_set_texture(gr::Mode mode, int bm, ubyte r, ubyte g, ubyte b, ubyte
 #ifdef RUST_GR3D
 #undef gr_poly_set_texture
 #endif
+#endif // RUST_GR3D_RETIRED
 #pragma inline_depth()
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_buffer_put_int cpp_gr_poly_buffer_put_int
 #endif
@@ -315,10 +320,12 @@ void gr_poly_uv(float u, float v)
 #ifdef RUST_GR3D
 #undef gr_poly_uv
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // m-1020 (D11600): float_max / float_min are called out of line here, as in the binary (0x50d960,
 // 0x51faf0); this unit otherwise expands its inlines, so inline expansion is off for this function only.
 #pragma inline_depth(0)
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_rgb cpp_gr_poly_rgb
 #endif
@@ -359,8 +366,10 @@ void gr_poly_rgb(ubyte r, ubyte g, ubyte b)
 #ifdef RUST_GR3D
 #undef gr_poly_rgb
 #endif
+#endif // RUST_GR3D_RETIRED
 #pragma inline_depth()
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_alpha cpp_gr_poly_alpha
 #endif
@@ -415,9 +424,11 @@ bool gr_poly_end()
 #ifdef RUST_GR3D
 #undef gr_poly_end
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // m-1020b w8 (D13200): the binary calls the clip-vertex helpers out of line here and in gr_poly_clip_edge.
 #pragma inline_depth(0)
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_clip_and_draw cpp_gr_poly_clip_and_draw
 #endif
@@ -463,8 +474,10 @@ done:
 #ifdef RUST_GR3D
 #undef gr_poly_clip_and_draw
 #endif
+#endif // RUST_GR3D_RETIRED
 #pragma inline_depth()
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_clip_planes cpp_gr_poly_clip_planes
 #endif
@@ -532,8 +545,10 @@ int gr_poly_clip_plane(int plane, gr_multipass_vertex **src, gr_multipass_vertex
 #ifdef RUST_GR3D
 #undef gr_poly_clip_plane
 #endif
+#endif // RUST_GR3D_RETIRED
 
 #pragma inline_depth(0)
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_clip_edge cpp_gr_poly_clip_edge
 #endif
@@ -618,11 +633,13 @@ gr_multipass_vertex *gr_poly_clip_edge(int plane, gr_multipass_vertex *on, gr_mu
 #ifdef RUST_GR3D
 #undef gr_poly_clip_edge
 #endif
+#endif // RUST_GR3D_RETIRED
 #pragma inline_depth()
 
 // m-1020b w8 (D13200): the binary builds verts with `vector constructor iterator` (0x404880) and gr_vertex's
 // implicit constructor, so inline expansion is off for this function too (as gr.cpp's /Ob0, D12103).
 #pragma inline_depth(0)
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_buffer_flush cpp_gr_poly_buffer_flush
 #endif
@@ -733,8 +750,10 @@ void gr_poly_buffer_flush()
 #ifdef RUST_GR3D
 #undef gr_poly_buffer_flush
 #endif
+#endif // RUST_GR3D_RETIRED
 #pragma inline_depth()
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_buffer_get_byte cpp_gr_poly_buffer_get_byte
 #endif
@@ -804,6 +823,7 @@ void gr_poly_buffer_get_data(void *dst, int n)
 #ifdef RUST_GR3D
 #undef gr_poly_buffer_get_data
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // Compiler-generated and header inlines at the end of the object (not source here):
 // 0x546110 gr_mode_slot__ctor: the implicit constructor of gr_tmapper_pass (gr.h; gr::Mode() on +0).

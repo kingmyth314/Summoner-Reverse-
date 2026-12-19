@@ -33,6 +33,7 @@ long build_stamp_expiry = 0x02020202;    // 0x5a9608
 // 0x5a960c. The size is 69 to 72 (the first literal follows at 0x5a9654, 4-aligned); 72 assumed (D4204).
 char build_stamp_name[72] = "Read the Foundation Novels from Asimov.  I liked them.";
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define build_stamp_check cpp_build_stamp_check
 #endif
@@ -74,6 +75,7 @@ int build_stamp_check()
 #ifdef RUST_FILES
 #undef build_stamp_check
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x52f530  Confidence: exact. No caller.
 void build_stamp_get_name_String(String *out)
@@ -81,6 +83,7 @@ void build_stamp_get_name_String(String *out)
     *out = build_stamp_name;
 }
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define build_stamp_get_name cpp_build_stamp_get_name
 #endif
@@ -92,3 +95,4 @@ void build_stamp_get_name(char *out, int size)
 #ifdef RUST_FILES
 #undef build_stamp_get_name
 #endif
+#endif // RUST_FILES_RETIRED

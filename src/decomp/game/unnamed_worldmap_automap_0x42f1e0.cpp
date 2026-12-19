@@ -114,6 +114,7 @@ void pxo_read_login()
     pxo_login_state = pxo_login_request(&pxo_login_info, pxo_login_reply) ? 3 : 2;
 }
 
+#ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP
 #define pxo_login_reset cpp_pxo_login_reset
 #endif
@@ -125,6 +126,7 @@ void pxo_login_reset()
 #ifdef RUST_AUTOMAP
 #undef pxo_login_reset
 #endif
+#endif // RUST_AUTOMAP_RETIRED
 
 // 0x42f290  Confidence: exact. 0 logged in, 1 no account, 2 cannot contact the server, 3 busy, 4 invalid
 // user name (multi.h); every final answer resets the state.
@@ -161,6 +163,7 @@ int pxo_login_step()
 
 // ---- world map location markers -----------------------------------------------------------------
 
+#ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP
 #define worldmap_load_overlay cpp_worldmap_load_overlay
 #endif
@@ -502,6 +505,7 @@ void worldmap_draw_location(worldmap_location *loc)
 #ifdef RUST_AUTOMAP
 #undef worldmap_draw_location
 #endif
+#endif // RUST_AUTOMAP_RETIRED
 
 // ---- map corners, labels and the reveal grid -------------------------------------------------------
 
@@ -513,6 +517,7 @@ vector3 automap_lower_right;                  // 0x5f9e48 $mapLowerRight
 // 0x42fbf0 init_empty_42fbf0 (a bare ret). Confidence: likely.
 vector3 automap_upper_left;                   // 0x5f9e58 $mapUpperLeft
 
+#ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP
 #define automap_clear_all cpp_automap_clear_all
 #endif
@@ -573,6 +578,7 @@ void automap_find_map_corners()
 #ifdef RUST_AUTOMAP
 #undef automap_find_map_corners
 #endif
+#endif // RUST_AUTOMAP_RETIRED
 
 // 0x42fd40  Confidence: exact (D15001: the two level tests as separate early returns put the shared
 // early-exit epilogue after the Open test, as the binary). The section "#Script: "<level script>"" of
@@ -620,6 +626,7 @@ void automap_labels_parse_table()
     tf.Close();
 }
 
+#ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP
 #define automap_reveal_around_party cpp_automap_reveal_around_party
 #endif
@@ -872,12 +879,14 @@ int automap_labels_reset_default()
 #ifdef RUST_AUTOMAP
 #undef automap_labels_reset_default
 #endif
+#endif // RUST_AUTOMAP_RETIRED
 
 // 0x430400 init_ccmd_save_map_labels_thunk (jmp, static initialiser entry 92). Confidence: exact.
 // 0x430410 init_ccmd_save_map_labels (console_command constructor). Confidence: exact.
 console_command ccmd_save_map_labels("save_map_labels", "Save automap labels for this level/script",
                                      cmd_save_map_labels);   // 0x5f9e38
 
+#ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP
 #define cmd_save_map_labels cpp_cmd_save_map_labels
 #endif
@@ -927,6 +936,7 @@ void cmd_save_map_labels()
 #ifdef RUST_AUTOMAP
 #undef cmd_save_map_labels
 #endif
+#endif // RUST_AUTOMAP_RETIRED
 
 // 0x430580  Confidence: exact (D15000: the open results through a named local, compared with the zero register;
 // `while (1)` with the "#End" test's else-part last keeps the binary's unrotated loop). Copies
@@ -1004,6 +1014,7 @@ int automap_labels_save()
 
 // ---- game states 7 and 9 ----------------------------------------------------------------------------
 
+#ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP
 #define state_debug_help_enter cpp_state_debug_help_enter
 #endif
@@ -1077,3 +1088,4 @@ void state_credits_frame()
 #ifdef RUST_AUTOMAP
 #undef state_credits_frame
 #endif
+#endif // RUST_AUTOMAP_RETIRED

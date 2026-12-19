@@ -79,6 +79,7 @@ char **dialogue_more_text = XSTR_SLOT("more", 949);  // 0x2545b58
 char **dialogue_end_text = XSTR_SLOT("end", 950);    // 0x25443fc
 int dialogue_selected_topic;                         // 0x25443b4 (no initialiser)
 
+#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE
 #define dialogue_line dialogue_line_dl_cpp
 #define split_quotes cpp_split_quotes
@@ -421,6 +422,7 @@ void dialogue_topic_entry::draw(int scroll)
     }
     }
 }
+#endif // RUST_DIALOGUE_RETIRED
 
 // ---- the boxes ------------------------------------------------------------------------------------
 // 0x4d70f0  Confidence: exact (VC6 byte match) (+0x20 / +0x24 are not cleared here; the stores follow the timer's
@@ -441,6 +443,7 @@ dialogue_box_base::~dialogue_box_base()
 {
 }
 
+#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE
 #define dialogue_box_base dialogue_box_base_dl_cpp
 #define reset cpp_reset
@@ -458,6 +461,7 @@ void dialogue_box_base::reset()
     first = 0;
     count = 0;
 }
+#endif // RUST_DIALOGUE_RETIRED
 
 // 0x4d66a0  Confidence: exact (the line records' implicit constructors store only their vtable; the labels'
 // clear the two bytes).
@@ -470,6 +474,7 @@ dialogue_topic_list::dialogue_topic_list()
 {
 }
 
+#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE
 #define dialogue_box_base dialogue_box_base_dl_cpp
 #define set_rect cpp_set_rect
@@ -911,3 +916,4 @@ void dialogue_show_line(const char *text, int kind, conversation_slot *talker)
 #endif
     dialogue_text_box.add_text(text, kind, true, talker);
 }
+#endif // RUST_DIALOGUE_RETIRED

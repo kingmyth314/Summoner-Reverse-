@@ -94,6 +94,7 @@ int  item_info_popup_scroll_pos;                              // 0x5c1568 first 
 // 0x418580 init_realtimetimer_5c1544_thunk (jmp, entry 53). Confidence: exact.
 // 0x418590 init_realtimetimer_5c1544 (mov ecx, 0x5c1544 / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
+#ifndef RUST_INVENTORY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_INVENTORY
 #define item_info_popup_load_bitmaps cpp_item_info_popup_load_bitmaps
 #endif
@@ -634,3 +635,4 @@ bool item_info_popup_is_active()
 #ifdef RUST_INVENTORY
 #undef item_info_popup_is_active
 #endif
+#endif // RUST_INVENTORY_RETIRED

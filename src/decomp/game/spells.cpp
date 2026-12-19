@@ -311,6 +311,7 @@ void spells_parse_table()
     }
 }
 
+#ifndef RUST_SPELLS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SPELLS
 #define spells_parse_sound cpp_spells_parse_sound
 #endif
@@ -1005,6 +1006,7 @@ spell_cast_params spell_prepare_cast(Character *caster, int spell, int target, I
 #ifdef RUST_SPELLS
 #undef spell_prepare_cast
 #endif
+#endif // RUST_SPELLS_RETIRED
 
 // 0x47bd30  Confidence: exact (VC6 byte match, m-1020 w11, D12006: each count cleared after its list head, and
 // n_others decremented after the append as n_friends is; the list walks and the two-step pick as the binary does them; the EH states
@@ -1126,6 +1128,7 @@ void spell_spawn_creature(Character **out, Character *caster, int spell)
     }
 }
 
+#ifndef RUST_SPELLS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SPELLS
 #define spell_compute_resist cpp_spell_compute_resist
 #endif
@@ -1156,6 +1159,7 @@ void spell_compute_resist(float *out_magic_resist, float *out_resist, int spell,
 #ifdef RUST_SPELLS
 #undef spell_compute_resist
 #endif
+#endif // RUST_SPELLS_RETIRED
 
 // The type of spell_cast_execute's `where`: a vector with an empty destructor (the EH frame of 0x47c5d0
 // whose state goes to 0 at the start of the single-player part and is never unwound visibly), as
@@ -1530,6 +1534,7 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
         o_->spell_effect = spell_effect_add((spell_effect *)&(req)->params); \
     } while (0)
 
+#ifndef RUST_SPELLS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SPELLS
 #define spell_cast_launch_effects cpp_spell_cast_launch_effects
 #endif
@@ -1901,6 +1906,7 @@ void spell_play_sound_34(int spell, const vector3 *pos)
 #ifdef RUST_SPELLS
 #undef spell_play_sound_34
 #endif
+#endif // RUST_SPELLS_RETIRED
 
 // The x / z pair of an avoidance description, through float arguments: the binary copies the six floats
 // with fld / fstp (an inline with float parameters; plain member copies are integer moves). Name ours.
@@ -1910,6 +1916,7 @@ static inline void set_xz(float *d, float x, float z)
     d[1] = z;
 }
 
+#ifndef RUST_SPELLS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SPELLS
 #define spell_place_ground_effect cpp_spell_place_ground_effect
 #endif
@@ -2615,11 +2622,13 @@ void spell_effect_free(spell_effect *e)
 #ifdef RUST_SPELLS
 #undef spell_effect_free
 #endif
+#endif // RUST_SPELLS_RETIRED
 
 // 0x47f700 init_ccmd_summon_thunk (jmp). Confidence: exact.
 // 0x47f710 init_ccmd_summon (console_command constructor). Confidence: exact.
 console_command ccmd_summon("summon", "Summon a creature", cmd_summon);   // 0x22e9240
 
+#ifndef RUST_SPELLS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SPELLS
 #define cmd_summon cpp_cmd_summon
 #endif
@@ -2648,3 +2657,4 @@ void cmd_summon()
 #ifdef RUST_SPELLS
 #undef cmd_summon
 #endif
+#endif // RUST_SPELLS_RETIRED

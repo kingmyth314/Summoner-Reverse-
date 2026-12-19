@@ -39,6 +39,7 @@ static const int bbox_silhouette_table[27][8] = {
     { 1, 0, 3, 7, 4, 5, 0, 0 }, { 3, 7, 4, 5, 1, 2, 0, 0 }, { 0, 3, 7, 6, 5, 1, 0, 0 },
 };
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_clip_edge cpp_gr_clip_edge
 #endif
@@ -226,6 +227,7 @@ gr_vertex **gr_clip_polygon(gr_vertex **src, gr_vertex **tmp, int *nv, ubyte *co
 #ifdef RUST_GR3D
 #undef gr_clip_polygon
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x5594f0  Confidence: likely (the distances are kept in a local array for the second pass; z read once,
 // D6803). D24600: the d[1] / d[2] / d[3] tests as one || chain keep xs and ys on the FPU stack and give the
@@ -252,6 +254,7 @@ int gr_classify_sphere_view(const vector3 *p, float r)
     return 0;
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define bbox_from_points cpp_bbox_from_points
 #endif
@@ -283,6 +286,7 @@ void bbox_from_points(vector3 *min, vector3 *max, const vector3 *a, const vector
 #ifdef RUST_GR3D
 #undef bbox_from_points
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x559660  Confidence: exact.
 void bbox_from_segment(vector3 *min, vector3 *max, const ix_ray *seg, float len)
@@ -329,6 +333,7 @@ void bbox_union(vector3 *min, vector3 *max, const vector3 *bmin, const vector3 *
     max->z = float_max(max->z, bmax->z);
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define bbox_expand_by_vector cpp_bbox_expand_by_vector
 #endif
@@ -351,6 +356,7 @@ void bbox_expand_by_vector(vector3 *min, vector3 *max, const vector3 *v)
 #ifdef RUST_GR3D
 #undef bbox_expand_by_vector
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x559890  Confidence: exact (VC6 byte match; D15402: the table row indexed in place and out[n]).
 int bbox_silhouette_corners(vector3 *out, const vector3 *p, const vector3 *min, const vector3 *max)
@@ -383,6 +389,7 @@ int bbox_silhouette_corners(vector3 *out, const vector3 *p, const vector3 *min, 
     return n;
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define bbox_get_corner cpp_bbox_get_corner
 #endif
@@ -451,6 +458,7 @@ void bbox_corner_indices_from_normal(const vector3 *n, int *near_corner, int *fa
 #ifdef RUST_GR3D
 #undef bbox_corner_indices_from_normal
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x559b80  Confidence: exact. (min, max, plane): the plane is the third argument (D6802; no caller).
 bool bbox_straddles_plane(const vector3 *min, const vector3 *max, plane *p)

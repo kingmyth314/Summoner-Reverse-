@@ -72,6 +72,7 @@ GameTimer murod_spell_timer;          // 0x248bfec
 // 0x4c5150  Confidence: likely. init_murod_timers: the GameTimer constructor for the five threat records,
 // then the attack, leap, heal and spell timers.
 
+#ifndef RUST_SMALL_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SMALL_BOSSES
 #define murod_start_leap cpp_murod_start_leap
 #define ai_state ai_state_sb_cpp
@@ -514,3 +515,4 @@ void murod_filter_target(Character *boss, boss_target *t)
 #ifdef RUST_SMALL_BOSSES
 #undef murod_filter_target
 #endif
+#endif // RUST_SMALL_BOSSES_RETIRED

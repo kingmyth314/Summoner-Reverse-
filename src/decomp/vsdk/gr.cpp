@@ -169,6 +169,7 @@ void cmd_antialiasing();
 // 0x505b20 init_ccmd_level_fog  Confidence: exact.
 console_command ccmd_level_fog("level_fog", "Sets Gr_level_fog_multiplier", cmd_level_fog);   // 0x25d8cf0
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define cmd_level_fog cpp_cmd_level_fog
 #endif
@@ -192,11 +193,13 @@ void cmd_level_fog()
 #ifdef RUST_GR2D
 #undef cmd_level_fog
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x505bd0 init_ccmd_alpha_fog_thunk  Confidence: exact. Generated: the initialiser table entry, jmp to the next.
 // 0x505be0 init_ccmd_alpha_fog  Confidence: exact.
 console_command ccmd_alpha_fog("alpha_fog", "Sets Gr_alpha_fog_ratio", cmd_alpha_fog);   // 0x25d9210
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define cmd_alpha_fog cpp_cmd_alpha_fog
 #endif
@@ -220,11 +223,13 @@ void cmd_alpha_fog()
 #ifdef RUST_GR2D
 #undef cmd_alpha_fog
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x505c90 init_ccmd_gr_show_stats_thunk  Confidence: exact. Generated: the initialiser table entry, jmp to the next.
 // 0x505ca0 init_ccmd_gr_show_stats  Confidence: exact.
 console_command ccmd_gr_show_stats("gr_show_stats", "Toggles Gr_show_stats", cmd_gr_show_stats);   // 0x25d8de0
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define cmd_gr_show_stats cpp_cmd_gr_show_stats
 #endif
@@ -253,12 +258,14 @@ void cmd_gr_show_stats()
 #ifdef RUST_GR2D
 #undef cmd_gr_show_stats
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x505d80 init_ccmd_antialiasing_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x505d90 init_ccmd_antialiasing  Confidence: likely (the help object). Name of the object ours
 // (0x25d8e00 has no sum.symbols name).
 console_command ccmd_antialiasing("antialiasing", ccmd_antialiasing_help, cmd_antialiasing);   // 0x25d8e00
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define cmd_antialiasing cpp_cmd_antialiasing
 #endif
@@ -473,6 +480,7 @@ void gr_deactivate()
 #ifdef RUST_GR2D
 #undef gr_deactivate
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x5061b0  Confidence: exact. Glide has nothing to do.
 void gr_init_context(HWND hwnd)
@@ -603,6 +611,7 @@ void gr_screenshot(const char *name, int format, int path_id)
 
 // ---- fades -------------------------------------------------------------------------------------------
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define gr_fade_out cpp_gr_fade_out
 #endif
@@ -710,6 +719,7 @@ void gr_close()
 #ifdef RUST_GR2D
 #undef gr_close
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // ---- Color and gr::Mode members (out of line in this unit) -----------------------------------------
 
@@ -728,6 +738,7 @@ gr::Mode::Mode(gr_mode v)
     value = v;
 }
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define Color Color_gr2d_cpp
 #define set cpp_set
@@ -813,6 +824,7 @@ float gr_get_aspect()
 #ifdef RUST_GR2D
 #undef gr_get_aspect
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x506960  Confidence: exact. No caller.
 void gr_set_aspect(float aspect)
@@ -820,6 +832,7 @@ void gr_set_aspect(float aspect)
     gr_screen.aspect = aspect;
 }
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define gr_get_clip cpp_gr_get_clip
 #endif
@@ -1393,6 +1406,7 @@ void gr_line(float x1, float y1, float x2, float y2, gr::Mode mode)
 #ifdef RUST_GR2D
 #undef gr_line
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x507690  Confidence: exact (float conversions inline, as the loop hoists them and the last segment
 // converts again; angle declared first, D6800). No caller. A circle of radius * 3 segments (5..128)
@@ -1414,6 +1428,7 @@ void gr_circle(int x, int y, int radius, gr::Mode mode)
             (float)x + (float)sin(0.0) * (float)radius, (float)y + (float)cos(0.0) * (float)radius, mode);
 }
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define gr_rect cpp_gr_rect
 #endif
@@ -1740,6 +1755,7 @@ void gr_set_tint(bool enable, float r, float g, float b)
 #ifdef RUST_GR2D
 #undef gr_set_tint
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x507fa0  Confidence: exact. Empty, no reference.
 void gr_stub_ret_507fa0()
@@ -1761,6 +1777,7 @@ void gr_finish()
 
 // ---- texture cache -----------------------------------------------------------------------------------
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define gr_tcache_flush cpp_gr_tcache_flush
 #endif
@@ -1806,6 +1823,7 @@ void gr_tcache_free(int bm)
 #ifdef RUST_GR2D
 #undef gr_tcache_free
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x508060  Confidence: exact. No reference.
 bool gr_stub_ret_false_508060()
@@ -1824,6 +1842,7 @@ void gr_stub_ret_508080()
 {
 }
 
+#ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
 #define rgb_to_lightened_grey cpp_rgb_to_lightened_grey
 #endif
@@ -1881,6 +1900,7 @@ void gr_set_alpha_test(bool enable)
 #ifdef RUST_GR2D
 #undef gr_set_alpha_test
 #endif
+#endif // RUST_GR2D_RETIRED
 
 // 0x508140  Confidence: exact.
 void gr_flush_pipeline()

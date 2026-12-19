@@ -93,6 +93,7 @@ ubyte shadow_blob_pixels[NUM_SHADOW_BLOBS][SHADOW_BLOB_SIZE * SHADOW_BLOB_SIZE];
 effect_object *fx_sky_list[MAX_FX_SKY];               // 0x2318e2c
 int fx_count;                                         // 0x2318e40
 
+#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FX
 #define fx_alloc cpp_fx_alloc
 #endif
@@ -114,6 +115,7 @@ effect_object *fx_alloc()
 #ifdef RUST_FX
 #undef fx_alloc
 #endif
+#endif // RUST_FX_RETIRED
 
 // 0x489d30  Confidence: exact (VC6 byte match) (the order of the stores after the timers). Bits 20-23 cleared, 24-31 set.
 effect_object::effect_object()
@@ -168,6 +170,7 @@ void effect_object::deinit()
     obj::deinit();
 }
 
+#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FX
 #define obj_from_handle_b cpp_obj_from_handle_b
 #endif
@@ -239,8 +242,10 @@ int shadow_create_blob_bitmap()
 #ifdef RUST_FX
 #undef shadow_create_blob_bitmap
 #endif
+#endif // RUST_FX_RETIRED
 #undef FX_BLOB_SQRT
 
+#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FX
 #define shadows_init cpp_shadows_init
 #endif
@@ -390,6 +395,7 @@ void fx_level_restart()
 #ifdef RUST_FX
 #undef fx_level_restart
 #endif
+#endif // RUST_FX_RETIRED
 
 // The hit record that the network game sends for a spell effect: the effect's spell, caster, position /
 // orientation or none, the source type and item of the casting item, then the spell effect record.
@@ -406,6 +412,7 @@ void fx_level_restart()
         (h).orient = (o); (h).source_type = (fx)->target ? 5 : 0; (h).item = (ItemType *)(fx)->target; \
         (h).power = 0.0f; memcpy(FX_HIT_EFFECT_AT(h), (fx)->spell_effect, sizeof(::spell_effect)); } while (0)
 
+#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FX
 #define fx_frame cpp_fx_frame
 #endif
@@ -1065,6 +1072,7 @@ bool fx_update_missile(effect_object *fx, float frametime)
 #ifdef RUST_FX
 #undef fx_update_missile
 #endif
+#endif // RUST_FX_RETIRED
 
 // Inlined into fx_missile_hit (not a function of the binary; D24503): the spell-missile part. As a helper
 // 8966 saves EBP / ESI only around it, as the binary does. Name ours.
@@ -1102,6 +1110,7 @@ static inline bool fx_missile_spell_part(effect_object *fx, float frametime)
     return true;
 }
 
+#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FX
 #define fx_missile_hit cpp_fx_missile_hit
 #endif
@@ -2247,6 +2256,7 @@ void fx_resume_after_cutscene()
 #ifdef RUST_FX
 #undef fx_resume_after_cutscene
 #endif
+#endif // RUST_FX_RETIRED
 
 // ---- the hooks (their code is the shared empty function 0x4f13e0, so no address of their own) ----------
 

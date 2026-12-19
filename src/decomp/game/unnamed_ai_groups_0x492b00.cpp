@@ -58,6 +58,7 @@ Character *ai_think_members[6];                               // 0x243e3c0
 #endif // RUST_AI_GROUPS
 bool Party_controller_check = true;                           // 0x59c594
 
+#ifndef RUST_AI_GROUPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_GROUPS
 #define ai_groups_reset cpp_ai_groups_reset
 #endif
@@ -768,6 +769,7 @@ void ai_group_shuffle_enemies(ai_group *g)
 #ifdef RUST_AI_GROUPS
 #undef ai_group_shuffle_enemies
 #endif
+#endif // RUST_AI_GROUPS_RETIRED
 
 // ---- console command -------------------------------------------------------------------------------
 // 0x493d60 init_ccmd_party_controller_check_thunk (jmp, static initialiser entry 264). Confidence: exact.
@@ -775,6 +777,7 @@ void ai_group_shuffle_enemies(ai_group *g)
 console_command ccmd_party_controller_check("party_controller_check", "Toggles Party_controller_check",
                                             cmd_party_controller_check);   // 0x243e388
 
+#ifndef RUST_AI_GROUPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_GROUPS
 #define cmd_party_controller_check cpp_cmd_party_controller_check
 #endif
@@ -803,3 +806,4 @@ void cmd_party_controller_check()
 #ifdef RUST_AI_GROUPS
 #undef cmd_party_controller_check
 #endif
+#endif // RUST_AI_GROUPS_RETIRED

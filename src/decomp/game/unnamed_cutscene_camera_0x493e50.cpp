@@ -76,6 +76,7 @@ camera_sequence::~camera_sequence()
 {
 }
 
+#ifndef RUST_EVIL_JOSEPH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EVIL_JOSEPH
 #define get_state cpp_get_state
 #define camera_sequence camera_sequence_ej_cpp
@@ -89,6 +90,7 @@ int camera_sequence::get_state()
 #undef get_state
 #undef camera_sequence
 #endif
+#endif // RUST_EVIL_JOSEPH_RETIRED
 
 // ---- cutscene_camera_sequence -----------------------------------------------------------------------
 // 0x493f80  Confidence: exact.
@@ -103,6 +105,7 @@ cutscene_camera_sequence::~cutscene_camera_sequence()
 {
 }
 
+#ifndef RUST_EVIL_JOSEPH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EVIL_JOSEPH
 #define read_track cpp_read_track
 #define cutscene_camera_sequence cutscene_camera_sequence_ej_cpp
@@ -220,6 +223,7 @@ void cutscene_camera_sequence::sample()
 #undef sample
 #undef cutscene_camera_sequence
 #endif
+#endif // RUST_EVIL_JOSEPH_RETIRED
 
 // 0x4943d0  Confidence: exact. Vtable 0x581af0 slot 1.
 vector3 *cutscene_camera_sequence::get_pos()
@@ -234,6 +238,7 @@ matrix3 *cutscene_camera_sequence::get_orient()
 }
 
 // ---- camera_blend_sequence (D3401) ------------------------------------------------------------------
+#ifndef RUST_EVIL_JOSEPH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EVIL_JOSEPH
 #define time_left cpp_time_left
 #define camera_blend_sequence camera_blend_sequence_ej_cpp
@@ -315,3 +320,4 @@ void cutscene_camera_tracks_clear()
 #ifdef RUST_EVIL_JOSEPH
 #undef cutscene_camera_tracks_clear
 #endif
+#endif // RUST_EVIL_JOSEPH_RETIRED

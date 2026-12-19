@@ -51,6 +51,7 @@ int vim_saved_bitmap_count;           // 0x2ee4574
 // 0x2ee4578-0x2ee4590: the seven "" literals of the name buffers (vim_write_cache 2, vim_read 1,
 // vim_load 2, vim_reload_bitmaps 2). 0x2ee4594: no reference (a literal or variable of unknown use).
 
+#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON
 #define ui_stub_ret_543030 cpp_ui_stub_ret_543030
 #endif
@@ -96,6 +97,7 @@ void vim_free(vim *mesh)
 #ifdef RUST_SKELETON
 #undef vim_free
 #endif
+#endif // RUST_SKELETON_RETIRED
 
 // 0x5430e0  Confidence: exact.
 // Writes the mesh as name.vim into path_id. Unreferenced.
@@ -116,6 +118,7 @@ int vim_write_cache(vim *mesh, const char *name, int path_id)
     return ok;
 }
 
+#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON
 #define vim_write_header cpp_vim_write_header
 #endif
@@ -334,6 +337,7 @@ vim *vim_load_file(FileReader *r, int bm_arg)
 #ifdef RUST_SKELETON
 #undef vim_load_file
 #endif
+#endif // RUST_SKELETON_RETIRED
 
 // 0x543920  Confidence: exact (the error text is formatted into a local buffer and never shown; the
 // message call of the original was probably compiled out).
@@ -377,6 +381,7 @@ void vim_reload_bitmaps(const char *name, vim *mesh)
     }
 }
 
+#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON
 #define vim_copy_bitmaps cpp_vim_copy_bitmaps
 #endif
@@ -472,6 +477,7 @@ int vim_bitmaps_loaded(vim *mesh)
 #ifdef RUST_SKELETON
 #undef vim_bitmaps_loaded
 #endif
+#endif // RUST_SKELETON_RETIRED
 
 // 0x543d00  Confidence: exact (written out because it sits among the unit's functions; an implicit
 // constructor would compile the same).
@@ -558,6 +564,7 @@ skeleton::~skeleton()
     filename[0] = 0;
 }
 
+#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON
 #define skeleton skeleton_sk_cpp
 #define get_root_velocity cpp_get_root_velocity
@@ -868,6 +875,7 @@ int skeleton_read_tag_records(FileReader *r, anim_pos_key *keys, unsigned int n)
 #ifdef RUST_SKELETON
 #undef skeleton_read_tag_records
 #endif
+#endif // RUST_SKELETON_RETIRED
 
 // 0x544ad0 anim_pos_key::anim_pos_key,
 // 0x544b20 anim_key__ctor: anim_key::anim_key(time), +0 = time, returns this; inline in skeleton.h.

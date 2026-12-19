@@ -36,7 +36,9 @@ extern "C" void gr3d_cb_tmapper_multipass(int nv, gr_multipass_vertex **verts, i
     gr_tmapper_multipass(nv, verts, npasses, passes);
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 void cpp_gr3d_light_desc_reset(gr_light_desc *d) { RG_CPP_REF(gr3d_light_desc_cpp, d)->reset(); }
+#endif
 void gr_light_desc::reset() { gr3d_light_desc_reset(this); }
 
 // ---- The planted faults ------------------------------------------------------------------------------------------------

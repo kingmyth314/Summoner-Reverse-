@@ -129,6 +129,7 @@ int journal_desc_first_line;                                  // 0x5c1ac8
 // 0x41a940 init_realtimetimer_5c18bc_thunk (jmp, entry 56). Confidence: exact.
 // 0x41a950 init_realtimetimer_5c18bc (journal_repeat_timer). Confidence: exact.
 
+#ifndef RUST_SIDE_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SIDE_SCREENS
 #define journal_load_bitmaps cpp_journal_load_bitmaps
 #endif
@@ -1019,3 +1020,4 @@ void journal_draw_desc_scrollbar()
 #ifdef RUST_SIDE_SCREENS
 #undef journal_draw_desc_scrollbar
 #endif
+#endif // RUST_SIDE_SCREENS_RETIRED

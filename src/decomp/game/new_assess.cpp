@@ -88,6 +88,7 @@ int assess_mouse_mode;             // 0x5b29d4 0 idle, 1 button held, 2 dragging
 // 0x4011b0 init_realtimetimer_5b28bc_thunk (jmp, static_initializers entry 0). Confidence: exact.
 // 0x4011c0 init_realtimetimer_5b28bc (mov ecx, 0x5b28bc / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
+#ifndef RUST_SIDE_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SIDE_SCREENS
 #define assess_load_bitmaps cpp_assess_load_bitmaps
 #endif
@@ -588,3 +589,4 @@ bool assess_mouse_in_panel(int x, int y)
 #ifdef RUST_SIDE_SCREENS
 #undef assess_mouse_in_panel
 #endif
+#endif // RUST_SIDE_SCREENS_RETIRED

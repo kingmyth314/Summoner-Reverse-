@@ -132,6 +132,7 @@ int buysell_pressed_button;                                   // 0x5b6800 presse
 // 0x4048b0 init_realtimetimer_5b640c_thunk ("jmp 0x4048c0", static_initializers entry 8). Confidence: exact.
 // 0x4048c0 init_realtimetimer_5b640c (mov ecx, 0x5b640c / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
+#ifndef RUST_SHOPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SHOPS
 #define buysell_update_button_states cpp_buysell_update_button_states
 #endif
@@ -1339,3 +1340,4 @@ bool ui_return_true(int x, int y)
 #ifdef RUST_SHOPS
 #undef ui_return_true
 #endif
+#endif // RUST_SHOPS_RETIRED

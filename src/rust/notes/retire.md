@@ -331,3 +331,102 @@ for ghost_rider one register-order difference; for combat seven functions and fo
 | Mutant builds | 20:19-20:33 |
 | Notes | 20:40 |
 | Extra scenarios, ghost mutant, `--retire khosani_lab,phoenix,ghost_rider`, clean relinks | 20:37-20:55 |
+
+## Round 11: 56 modules in one exe (2026-12-19)
+
+**Summary (Observed).** One exe with the C++ bodies of **56 modules** compiled out links with unresolved 0 and multiply defined 0. `llvm-nm`
+finds none of their `cpp_*` (2,694 symbols gone; the code of their units goes from 864,503 to 105,168 bytes). It plays **52 of 52
+scenarios identically** to the settled build: 322,880 frames, with the level scripts' events, both exes of a scenario in one folder. Fewer than four
+scenarios: serpent 3. The strict sweep: 5,618 matched, 0 lost.
+Not compared: pixels, the interface and drawing traces; not run: the soak, the test saves, a planted fault.
+
+**What changed.** Round 7 replaced the glue's forwarders by linker aliases, one table per module. The ledger (cpp-left.md) shows that this
+is not needed to get the C++ bodies out: in a `--rust` build nothing live refers to them, except 8 bodies of camera, sound_lib and vfile
+(Observed, `tools/cpp-census.mjs`). So a new kind of row, `bodiesOnly`, compiles out only the reference bodies, and the glue keeps its
+forwarders (one jump each). 53 modules have such a row; `khosani_lab`, `phoenix` and `ghost_rider` keep their aliases.
+
+- **The blocks** (`#ifndef RUST_<M>_RETIRED` around the rename windows, 103 units) were written by a script and only add lines.
+  Each unit was compiled alone before it was changed: the symbols it loses had to be functions the census calls reference, ported or
+  dead, and no global data. Windows that close inside the function's head (`dialogue`, `ui_widgets`) end at the function's brace.
+- **combat** needs one line in `combat_rust.h`: under the define every hook returns at once, so the compiler drops the body behind it.
+  **gr3d** needs one block in its glue: a check-mode helper there called the reference body (the first link found it: 1 unresolved).
+- **The normal builds do not change:** nothing but `--retire` sets the defines (owner, 2026-12-17: no module's C++ leaves a normal build).
+- **A long list makes too long a file name.** `link-build` puts every module name into the exe's name; 56 names are over Windows' limit.
+  The exe above came from a scratch copy of the tool whose suffix is `-retire-<count>` above four names. Proposed for the tool itself
+  (one line, outside this round's brief): `` (retireNames.length > 4 ? `-retire-${retireNames.length}` : ...) ``.
+
+**What holds the others (Observed in the source unless marked):**
+
+| Module | What holds it |
+|---|---|
+| camera | live code calls three of its C++ bodies: the constructor, the destructor and `free_sequence` (round 7 says why) |
+| sound_lib | `cpp_snd_load` is called by the glue and by the sound trace; the whole unit is one renamed block |
+| vfile | `file_delete_small_files` calls three `cpp_file_*` bodies, the glue calls `File::get_attributes` (the `File` class stays C++) |
+| ai | `reset`, `go_idle`, `path_find_new`: their windows close before the body's brace |
+| boss_ai, ai_move, ui_window, ca_mesh, vfx | one function each without a plain window (`boss_turn_rate_override`, `mode_traveling_frame`, `pickup_thumb_height`, `gr_opengl_render_character_mesh`, `vfx_node_desc::relocate`) |
+| ui_gadget | 13 members of `ui_gadget` renamed by class |
+| ls_iona, ls_lenele, ls_wolong, ls_world, ls_temples | one rename for the whole file: the timers and their initialisers stand between the functions |
+| vecquat, parse_strings, mem_time, engine_misc, game_misc, ds_layer, sndstream, input_os, game_sound, pfgeom | renamed by class, namespace or whole unit, with data or constructors that stay between the functions |
+| localize, objects, characters | the Rust owns their data; the C++ left is its access |
+| the six of round 11 | a porter's this round |
+
+None of these is blocked for good (Inferred): all but the first three need blocks placed by hand.
+
+| Module | Scenarios with its Rust running, all identical | Rust calls in all |
+|---|---|---|
+| ai_combat | 41 | 1,061,130 |
+| ai_groups | 52 | 271,991 |
+| ai_think | 52 | 3,477,726 |
+| automap | 52 | 11,839,644 |
+| avoidance | 52 | 29,019,807 |
+| character_instance | 52 | 304,337,008 |
+| characterinfo | 52 | 2,309,023 |
+| combat | 52 | 934,761 |
+| conversation | 52 | 21,340,967 |
+| cutscene | 52 | 340,844 |
+| dialogue | 52 | 137,225 |
+| effect_mem | 52 | 12,818,127 |
+| evil_joseph | 29 | 285,643 |
+| files | 52 | 32,067,294 |
+| fx | 52 | 12,626,642 |
+| gameplay | 52 | 718,813 |
+| gametarget | 52 | 1,246,186 |
+| ghost_rider | 10 | 106,682 |
+| goals_doors | 52 | 96,484,084 |
+| gr2d | 52 | 281,062,852 |
+| gr3d | 52 | 153,956,429 |
+| hud | 52 | 6,254,371 |
+| inventory | 52 | 176,282 |
+| items | 52 | 1,593,235 |
+| khosani_lab | 4 | 228,930 |
+| late_bosses | 40 | 182,714 |
+| level_load | 52 | 9,927,267 |
+| lights | 52 | 3,828,691,015 |
+| ls_common | 52 | 18,789,845 |
+| ls_core | 52 | 32,290,335 |
+| mainmenu | 52 | 112,972 |
+| matrix | 52 | 149,026,008 |
+| options | 52 | 35,099 |
+| party_inventory | 52 | 360,342 |
+| pathfinding | 52 | 38,680,717 |
+| phoenix | 8 | 111,949 |
+| player | 52 | 13,047,114 |
+| pyrul_machival | 6 | 57,947 |
+| render_scene | 52 | 293,259,845 |
+| saveload | 52 | 56 |
+| scene_effects | 52 | 62,237,260 |
+| serpent | 3 | 87,332 |
+| shops | 52 | 69,420 |
+| side_screens | 52 | 1,671,934 |
+| skeleton | 52 | 61,398,197 |
+| skill_spell | 52 | 29,069 |
+| small_bosses | 6 | 72,151 |
+| spells | 52 | 486,082 |
+| status | 52 | 73,505 |
+| tentacle | 5 | 729,550 |
+| tiger | 9 | 125,961 |
+| ui_core | 52 | 49,671,646 |
+| ui_screens | 52 | 4,206 |
+| ui_widgets | 52 | 782 |
+| vfx_lines | 52 | 446,254,933 |
+| visibility_states | 52 | 37,940 |

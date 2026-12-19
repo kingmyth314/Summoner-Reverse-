@@ -66,6 +66,7 @@ int tiger_wander_misses;                                      // 0x2452cb4
 // 0x499ea0 init_ccmd_tiger_stage (console_command constructor). Confidence: exact.
 console_command ccmd_tiger_stage("tiger_stage", "Set Tiger rider's current combat stage", cmd_tiger_stage);   // 0x2452a80
 
+#ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER
 #define cmd_tiger_stage cpp_cmd_tiger_stage
 #endif
@@ -83,11 +84,13 @@ void cmd_tiger_stage()
 #ifdef RUST_TIGER
 #undef cmd_tiger_stage
 #endif
+#endif // RUST_TIGER_RETIRED
 
 // 0x499f00 init_ccmd_tiger_unlink_thunk (jmp, static initialiser entry 285). Confidence: exact.
 // 0x499f10 init_ccmd_tiger_unlink (console_command constructor). Confidence: exact.
 console_command ccmd_tiger_unlink("tiger_unlink", "Unlinks tiger to mount", cmd_tiger_unlink);   // 0x2452ca8
 
+#ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER
 #define cmd_tiger_unlink cpp_cmd_tiger_unlink
 #endif
@@ -114,11 +117,13 @@ void cmd_tiger_unlink()
 #ifdef RUST_TIGER
 #undef cmd_tiger_unlink
 #endif
+#endif // RUST_TIGER_RETIRED
 
 // 0x499fc0 init_ccmd_tiger_combat_thunk (jmp, static initialiser entry 286). Confidence: exact.
 // 0x499fd0 init_ccmd_tiger_combat (console_command constructor). Confidence: exact.
 console_command ccmd_tiger_combat("tiger_combat", "Sets tiger in combat state", cmd_tiger_combat);   // 0x2452c98
 
+#ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER
 #define cmd_tiger_combat cpp_cmd_tiger_combat
 #endif
@@ -147,11 +152,13 @@ Character *tiger_find_rider()
 #ifdef RUST_TIGER
 #undef tiger_find_rider
 #endif
+#endif // RUST_TIGER_RETIRED
 
 // 0x49a050 init_ccmd_tiger_solo_thunk (jmp, static initialiser entry 287). Confidence: exact.
 // 0x49a060 init_ccmd_tiger_solo (console_command constructor). Confidence: exact.
 console_command ccmd_tiger_solo("tiger_solo", "Set tiger without horse\n", cmd_tiger_solo);   // 0x2452a70
 
+#ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER
 #define cmd_tiger_solo cpp_cmd_tiger_solo
 #endif
@@ -856,6 +863,7 @@ int tiger_threat_find(int handle)
 #ifdef RUST_TIGER
 #undef tiger_threat_find
 #endif
+#endif // RUST_TIGER_RETIRED
 
 // One candidate of tiger_pick_target (0x10 bytes, five on its stack). Name ours.
 struct tiger_candidate {
@@ -865,6 +873,7 @@ struct tiger_candidate {
     float score;                      // +0xc cumulative weight
 };
 
+#ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER
 #define tiger_pick_target cpp_tiger_pick_target
 #endif
@@ -1836,3 +1845,4 @@ void tiger_set_solo(Character *rider)
 #ifdef RUST_TIGER
 #undef tiger_set_solo
 #endif
+#endif // RUST_TIGER_RETIRED

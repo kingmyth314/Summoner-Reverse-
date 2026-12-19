@@ -129,6 +129,7 @@ ca_vertex_weights::~ca_vertex_weights()
 {
 }
 
+#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON
 #define ca_vertex_weights ca_vertex_weights_sk_cpp
 #define add cpp_add
@@ -165,6 +166,7 @@ void ca_vertex_weights::clear_b(int a, int b)
 #undef ca_vertex_weights
 #undef clear_b
 #endif
+#endif // RUST_SKELETON_RETIRED
 
 // ---- ca_character -------------------------------------------------------------------------------------
 
@@ -235,6 +237,7 @@ found:
     return i;
 }
 
+#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON
 #define ca_character ca_character_sk_cpp
 #define free_skeletons cpp_free_skeletons
@@ -835,6 +838,7 @@ void character_release_all()
 #ifdef RUST_SKELETON
 #undef character_release_all
 #endif
+#endif // RUST_SKELETON_RETIRED
 
 // ---- the preload index ------------------------------------------------------------------------------
 
@@ -866,6 +870,7 @@ void ca_load_preload_index(const char *name)
     }
 }
 
+#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON
 #define ca_preload_find cpp_ca_preload_find
 #endif
@@ -892,6 +897,7 @@ int ca_preload_find(const char *name, int *offset, int *size)
 #ifdef RUST_SKELETON
 #undef ca_preload_find
 #endif
+#endif // RUST_SKELETON_RETIRED
 
 // ---- compiler-generated (0x541960-0x54199b) -----------------------------------------------------------
 // 0x541960  Confidence: exact (generated: ~ca_character_holder, jmp ~ca_character)

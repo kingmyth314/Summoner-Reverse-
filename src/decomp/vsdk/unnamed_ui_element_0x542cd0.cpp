@@ -20,6 +20,7 @@
 // The next automatic id (init with id < 0): -1, -2, ...; back to -1 should it ever turn positive (label ours).
 int ui_next_auto_id = -1;                             // 0x5ac8dc
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_element ui_element_uw_cpp
 #define dtor cpp_dtor
@@ -44,6 +45,7 @@ void ui_element::dtor()
     }
     initialized = 0;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x542d20  Confidence: exact.
 ui_element::ui_element()
@@ -59,6 +61,7 @@ ui_element::~ui_element()
     ui_element::dtor();
 }
 
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_element ui_element_uw_cpp
 #define init cpp_init
@@ -161,12 +164,14 @@ void ui_element::get_size(int *w, int *h)
     *w = this->w;
     *h = this->h;
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 #ifdef RUST_UI_WIDGETS
 // The reference bodies of set_hidden .. set_enabled compare ui_current_gadget (ui_gadget *) with this
 // (ui_element_uw_cpp *): seen as a ui_element * here (the same pointer, ui_element is the first base).
 #define ui_current_gadget (*(ui_element **)&ui_current_gadget)
 #endif
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_element ui_element_uw_cpp
 #define set_hidden cpp_set_hidden
@@ -250,10 +255,12 @@ void ui_element::set_enabled(bool enabled)
     else
         send_event(10, UI_USE_ID);
 }
+#endif // RUST_UI_WIDGETS_RETIRED
 
 #ifdef RUST_UI_WIDGETS
 #undef ui_current_gadget
 #endif
+#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
 #define ui_element ui_element_uw_cpp
 #define is_hidden cpp_is_hidden
@@ -295,3 +302,4 @@ bool ui_element::is_disabled()
 #endif
     return disabled;
 }
+#endif // RUST_UI_WIDGETS_RETIRED

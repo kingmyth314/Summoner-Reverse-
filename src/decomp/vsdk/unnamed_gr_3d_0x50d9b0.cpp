@@ -193,6 +193,7 @@ int gr_num_frustum_planes;                            // 0x2692e98
 // 0x2692e9c: the "" literal gr_light_record::read passes as its default name (VC6 put it in .bss, as
 // console.cpp's two).
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_setup_3d cpp_gr_setup_3d
 #endif
@@ -405,6 +406,7 @@ void gr_set_far_clip(float dist)
 #ifdef RUST_GR3D
 #undef gr_set_far_clip
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x50e810  Confidence: exact.
 ubyte gr_code_point(const vector3 *p)
@@ -426,6 +428,7 @@ ubyte gr_code_point(const vector3 *p)
     return codes;
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_code_vertex cpp_gr_code_vertex
 #endif
@@ -467,6 +470,7 @@ ubyte gr_rotate_vertex(gr_vertex *out, const vector3 *p)
 #ifdef RUST_GR3D
 #undef gr_rotate_vertex
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x50e960  Confidence: exact.
 void gr_rotate_delta_vec(vector3 *out, const vector3 *in)
@@ -474,6 +478,7 @@ void gr_rotate_delta_vec(vector3 *out, const vector3 *in)
     *out = in->rotated(gr_view_matrix);
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_rotate_vertices cpp_gr_rotate_vertices
 #endif
@@ -558,6 +563,7 @@ bool gr_check_normal_facing(const vector3 *normal, const vector3 *point)
 #ifdef RUST_GR3D
 #undef gr_check_normal_facing
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x50eb70  Confidence: exact.
 bool gr_plane_faces_viewer(plane *p)
@@ -573,6 +579,7 @@ float gr_get_normal_facing_dot(const vector3 *normal, const vector3 *point)
     return v.dot(*normal);
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_screen_to_world_ray cpp_gr_screen_to_world_ray
 #endif
@@ -656,6 +663,7 @@ bool gr_cull_sphere(const vector3 *pos, float radius, bool ignore_far)
 #ifdef RUST_GR3D
 #undef gr_cull_sphere
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x50ed60  Confidence: exact (VC6 byte match, D26000: returns the plane count; no caller reads it, but the
 // binary keeps the count in EAX for the return).
@@ -673,6 +681,7 @@ int gr_get_frustum_planes(plane *out, ubyte *flags)
     return n;
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_cull_bounding_box cpp_gr_cull_bounding_box
 #endif
@@ -694,6 +703,7 @@ bool gr_cull_bounding_box(vector3 *mins, vector3 *maxs)
 #ifdef RUST_GR3D
 #undef gr_cull_bounding_box
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x50ee70  Confidence: exact (VC6 byte match, m-1020d w10, D16401: plane::transform returns the plane by
 // value, so the local is its hidden result and gets no constructor call).
@@ -713,6 +723,7 @@ bool gr_cull_bounding_box_transformed(const vector3 *pos, const matrix *orient, 
     return false;
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_get_eye cpp_gr_get_eye
 #endif
@@ -725,6 +736,7 @@ void gr_get_eye(vector3 *pos, matrix *orient)
 #ifdef RUST_GR3D
 #undef gr_get_eye
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x50ef60  Confidence: exact (the order of the scalar copies is the compiler's).
 void gr_save_3d_state()
@@ -800,6 +812,7 @@ void gr_restore_3d_state()
         gr_frustum_planes[i] = gr_saved_3d_state.frustum_planes[i];
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define sort_by_float_key cpp_sort_by_float_key
 #endif
@@ -849,6 +862,7 @@ void matrix43_compose(const matrix *orient_a, const vector3 *pos_a, matrix *orie
 #ifdef RUST_GR3D
 #undef matrix43_compose
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x50f3e0  Confidence: exact (VC6 byte match, match30; was likely). The binary first runs vector3() on +0xc
 // (a vector3 member there, which gr.h splits into _unk0c / appearance / f14 because the callers store a
@@ -862,6 +876,7 @@ gr_light_desc::gr_light_desc()
     reset();
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_light_desc gr3d_light_desc_cpp
 #endif
@@ -878,6 +893,7 @@ void gr_light_desc::reset()
 #ifdef RUST_GR3D
 #undef gr_light_desc
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x50f420  Confidence: exact.
 void gr_light_record::reset()

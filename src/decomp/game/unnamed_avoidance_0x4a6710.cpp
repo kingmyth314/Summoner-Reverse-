@@ -80,6 +80,7 @@ int avoidance_prohibit = 1;                               // 0x59ce94
 static inline float min_f(float a, float b) { return a < b ? a : b; }
 static inline float max_f(float a, float b) { return a > b ? a : b; }
 
+#ifndef RUST_AVOIDANCE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AVOIDANCE
 #define cmd_avoidance cpp_cmd_avoidance
 #endif
@@ -275,12 +276,14 @@ bool avoid_prim_test(const vector2 *p, const avoid_obstacle *ob, float margin)
 #ifdef RUST_AVOIDANCE
 #undef avoid_prim_test
 #endif
+#endif // RUST_AVOIDANCE_RETIRED
 
 // D13302: an inline setter with both values as arguments (as vector3::set; possibly the original's
 // vector2 member): the arguments are evaluated right to left and stored straight into the target, which
 // is the binary's `fld x / fld y / fchs / fstp / fstp` for axis_b. Name ours.
 static inline void vec2_set(vector2 &v, float x, float y) { v.x = x; v.y = y; }
 
+#ifndef RUST_AVOIDANCE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AVOIDANCE
 #define avoid_prim_from_segment cpp_avoid_prim_from_segment
 #endif
@@ -1639,6 +1642,7 @@ void avoid_merge_shared_segments(avoid_seglist *sl)
 #ifdef RUST_AVOIDANCE
 #undef avoid_merge_shared_segments
 #endif
+#endif // RUST_AVOIDANCE_RETIRED
 
 // The wall crossings of one polygon edge (8 bytes; avoid_clip_segments' stack, sorted by t).
 struct avoid_clip_hit {
@@ -1646,6 +1650,7 @@ struct avoid_clip_hit {
     pf_edge *wall;
 };
 
+#ifndef RUST_AVOIDANCE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AVOIDANCE
 #define avoid_clip_segments cpp_avoid_clip_segments
 #endif
@@ -1965,6 +1970,7 @@ clip_failed:
 #ifdef RUST_AVOIDANCE
 #undef avoid_create_obstacle_polys
 #endif
+#endif // RUST_AVOIDANCE_RETIRED
 
 // The x / z of a vector3 into a vector2 through float arguments: avoid_area_add copies them with fld / fstp
 // (an inline with float parameters, as pathfinding.cpp's pf_set_xz, D8601; plain member copies are integer
@@ -1975,6 +1981,7 @@ static inline void avoid_set_xz(vector2 *v, float x, float z)
     v->y = z;
 }
 
+#ifndef RUST_AVOIDANCE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AVOIDANCE
 #define avoid_area_add cpp_avoid_area_add
 #endif
@@ -2353,3 +2360,4 @@ vector2 *avoid_record_axis_at(avoid_seglist *sl, int corner)
 #ifdef RUST_AVOIDANCE
 #undef avoid_record_axis_at
 #endif
+#endif // RUST_AVOIDANCE_RETIRED

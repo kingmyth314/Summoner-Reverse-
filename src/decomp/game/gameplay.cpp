@@ -161,6 +161,7 @@ int loading_bar_corners[8] = {                                // 0x609fc0 never 
 // 0x4377e0 init_ccmd_full_party (console_command constructor). Confidence: exact.
 console_command ccmd_full_party("full_party", "Toggles Full_party", cmd_full_party);   // 0x609f70
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define cmd_full_party cpp_cmd_full_party
 #endif
@@ -189,11 +190,13 @@ void cmd_full_party()
 #ifdef RUST_GAMEPLAY
 #undef cmd_full_party
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 // 0x4378c0 init_ccmd_dump_sound_usage_thunk (jmp, entry 119). Confidence: exact.
 // 0x4378d0 init_ccmd_dump_sound_usage (console_command constructor). Confidence: exact.
 console_command ccmd_dump_sound_usage("dump_sound_usage", "Toggles Dump_sound_usage", cmd_dump_sound_usage);   // 0x609fb0
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define cmd_dump_sound_usage cpp_cmd_dump_sound_usage
 #endif
@@ -222,11 +225,13 @@ void cmd_dump_sound_usage()
 #ifdef RUST_GAMEPLAY
 #undef cmd_dump_sound_usage
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 // 0x4379b0 init_ccmd_add_xp_thunk (jmp, entry 120). Confidence: exact.
 // 0x4379c0 init_ccmd_add_xp (console_command constructor). Confidence: exact.
 console_command ccmd_add_xp("add_xp", "Adds experience points to currently selected character", cmd_add_xp);   // 0x609f90
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define cmd_add_xp cpp_cmd_add_xp
 #endif
@@ -246,6 +251,7 @@ void cmd_add_xp()
 #ifdef RUST_GAMEPLAY
 #undef cmd_add_xp
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 // 0x437a40  Confidence: exact (VC6 byte match, match9; was likely: the local layout: TextFile at esp+0, file name
 // +0x1d0, the seen table
@@ -290,6 +296,7 @@ void level_script_read_town_characters(const char *script_name, bool *is_town, i
     tf.Close();
 }
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define loading_screen_load_bitmap cpp_loading_screen_load_bitmap
 #endif
@@ -443,6 +450,7 @@ void party_level_reset(bool leaving_game)
 #ifdef RUST_GAMEPLAY
 #undef party_level_reset
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 void cmd_Give_all_items();
 
@@ -450,6 +458,7 @@ void cmd_Give_all_items();
 // 0x438050 init_ccmd_Give_all_items (console_command constructor). Confidence: exact.
 console_command ccmd_Give_all_items("Give_all_items", "Toggles Give_all_items", cmd_Give_all_items);   // 0x609f60
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define cmd_Give_all_items cpp_cmd_Give_all_items
 #endif
@@ -617,6 +626,7 @@ void state_game_enter()
 #ifdef RUST_GAMEPLAY
 #undef state_game_enter
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 // 0x438570  Confidence: exact (VC6 byte match, match24; was likely) (the eight counter stores are in the binary's order; the comparison
 // `== true` gives the cmp al, 1 / sete of 0x438683). Adds the level packfiles when they are not on the
@@ -659,6 +669,7 @@ bool level_load()
     return ok;
 }
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define level_load_files cpp_level_load_files
 #endif
@@ -897,6 +908,7 @@ void state_game_leave()
 #ifdef RUST_GAMEPLAY
 #undef state_game_leave
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 // 0x438d60 sinit_game_camera (call init, jmp register; static initialiser entry 122). Confidence: exact.
 // 0x438d70 init_game_camera (mov ecx, 0x60a018; jmp camera::camera). Confidence: exact.
@@ -1074,6 +1086,7 @@ void state_game_frame()
     level_apply_pending_change();
 }
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define gameplay_update_cursor cpp_gameplay_update_cursor
 #endif
@@ -1292,6 +1305,7 @@ void items_reset_for_new_game()
 #ifdef RUST_GAMEPLAY
 #undef items_reset_for_new_game
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 void cmd_render_3d_obstacles();
 
@@ -1300,6 +1314,7 @@ void cmd_render_3d_obstacles();
 console_command ccmd_render_3d_obstacles("render_3d_obstacles", "Toggles Render_3d_obstacles",
                                          cmd_render_3d_obstacles);   // 0x60a648
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define cmd_render_3d_obstacles cpp_cmd_render_3d_obstacles
 #endif
@@ -1328,6 +1343,7 @@ void cmd_render_3d_obstacles()
 #ifdef RUST_GAMEPLAY
 #undef cmd_render_3d_obstacles
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 void cmd_character();
 
@@ -1335,6 +1351,7 @@ void cmd_character();
 // 0x439910 init_ccmd_character (console_command constructor). Confidence: exact.
 console_command ccmd_character("character", "Set the current main character", cmd_character);   // 0x60a420
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define cmd_character cpp_cmd_character
 #endif
@@ -1447,6 +1464,7 @@ Character *party_member_join(const char *name, int level, bool leader, bool plac
 #ifdef RUST_GAMEPLAY
 #undef party_member_join
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 void cmd_flece();
 
@@ -1454,6 +1472,7 @@ void cmd_flece();
 // 0x439d60 init_ccmd_flece (console_command constructor). Confidence: exact.
 console_command ccmd_flece("flece", "Add Flece to the game", cmd_flece);   // 0x60a410
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define cmd_flece cpp_cmd_flece
 #endif
@@ -1465,6 +1484,7 @@ void cmd_flece()
 #ifdef RUST_GAMEPLAY
 #undef cmd_flece
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 void cmd_jekhar();
 
@@ -1472,6 +1492,7 @@ void cmd_jekhar();
 // 0x439db0 init_ccmd_jekhar (console_command constructor). Confidence: exact.
 console_command ccmd_jekhar("jekhar", "Add Jekhar to the game", cmd_jekhar);   // 0x60a638
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define cmd_jekhar cpp_cmd_jekhar
 #endif
@@ -1483,6 +1504,7 @@ void cmd_jekhar()
 #ifdef RUST_GAMEPLAY
 #undef cmd_jekhar
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 void cmd_rosalind();
 
@@ -1490,6 +1512,7 @@ void cmd_rosalind();
 // 0x439e00 init_ccmd_rosalind (console_command constructor). Confidence: exact.
 console_command ccmd_rosalind("rosalind", "Add Rosalind to the game", cmd_rosalind);   // 0x60a658
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define cmd_rosalind cpp_cmd_rosalind
 #endif
@@ -1501,6 +1524,7 @@ void cmd_rosalind()
 #ifdef RUST_GAMEPLAY
 #undef cmd_rosalind
 #endif
+#endif // RUST_GAMEPLAY_RETIRED
 
 // 0x439e40 sinit_ui_window_60a670 (call init, jmp register; entry 129). Confidence: exact.
 // 0x439e50 init_ui_window_60a670 (mov ecx, 0x60a670; jmp ui_window::ui_window). Confidence: exact.
@@ -1541,6 +1565,7 @@ void (*help_page_draw_funcs[NUM_HELP_PAGES])(int y) = {      // 0x59412c
     help_controls_window_draw,
 };
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define help_controls_window_draw cpp_help_controls_window_draw
 #endif
@@ -1680,3 +1705,4 @@ void state_help_leave()
 #ifdef RUST_GAMEPLAY
 #undef state_help_leave
 #endif
+#endif // RUST_GAMEPLAY_RETIRED

@@ -66,6 +66,7 @@ console_command ccmd_gs_stage("gs_stage", "Set Giant salamanka's current combat 
 // 0x4c80e0  Confidence: exact. init_ccmd_gsal_combat (console_command constructor).
 console_command ccmd_gsal_combat("gsal_combat", "Sets gsal in combat state", cmd_gsal_combat);   // 0x248c7b0
 
+#ifndef RUST_SMALL_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SMALL_BOSSES
 #define cmd_gs_stage cpp_cmd_gs_stage
 #endif
@@ -684,3 +685,4 @@ bool giant_salamanka_stage_attack_enabled(int index)
 #ifdef RUST_SMALL_BOSSES
 #undef giant_salamanka_stage_attack_enabled
 #endif
+#endif // RUST_SMALL_BOSSES_RETIRED

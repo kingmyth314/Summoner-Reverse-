@@ -93,6 +93,7 @@ int  evil_urath_248bf24;              // 0x248bf24 never accessed
 // 0x4c41c0  Confidence: exact. init_ccmd_urath_combat (console_command constructor).
 console_command ccmd_urath_combat("urath_combat", "Sets urath in combat state", cmd_urath_combat);   // 0x248bf28
 
+#ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LATE_BOSSES
 #define cmd_urath_combat cpp_cmd_urath_combat
 #endif
@@ -758,3 +759,4 @@ void evil_urath_set_attack_timer(int min_ms, int max_ms)
 #ifdef RUST_LATE_BOSSES
 #undef evil_urath_set_attack_timer
 #endif
+#endif // RUST_LATE_BOSSES_RETIRED

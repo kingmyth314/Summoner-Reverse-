@@ -25,6 +25,7 @@
 // constructor 0x520280). Confidence: exact.
 attached_light attached_light_slots[MAX_ATTACHED_LIGHTS];   // 0x2cb45d0
 
+#ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS
 // (the member keeps its name: the body calls the channels' relocate)
 #define vfx_light_track vfx_light_track_lights_cpp
@@ -192,6 +193,7 @@ void attached_lights_clear_slots()
 #ifdef RUST_LIGHTS
 #undef attached_lights_clear_slots
 #endif
+#endif // RUST_LIGHTS_RETIRED
 
 // 0x5200b0  Confidence: exact (the slot search returns -1 straight from the loop's normal exit, as
 // light_alloc). No caller found.
@@ -222,6 +224,7 @@ int attached_light_create_b(const vector3 *pos, float intensity, float angle_a, 
     return i;
 }
 
+#ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS
 #define attached_light_create cpp_attached_light_create
 #endif
@@ -294,6 +297,7 @@ void attached_light::reset()
 #undef reset
 #undef attached_light
 #endif
+#endif // RUST_LIGHTS_RETIRED
 
 // ---- COMDATs at the end of the object (bodies in vsdk/geom/vfx.h and vsdk/math/fixed.h) -----------
 // 0x520280 attached_light__ctor: attached_light() { reset(); } (quaternion, pos, world_pos first). Confidence: exact.

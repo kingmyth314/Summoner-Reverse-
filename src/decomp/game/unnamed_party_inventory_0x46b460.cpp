@@ -80,6 +80,7 @@ party_inventory_entry party_inventory[MAX_PARTY_INVENTORY];   // 0x970820
 int party_gold;                                               // 0x971868
 int party_inventory_count;                                    // 0x97186c
 
+#ifndef RUST_PARTY_INVENTORY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PARTY_INVENTORY
 #define party_inventory_find_next_in_category cpp_party_inventory_find_next_in_category
 #endif
@@ -929,6 +930,7 @@ bool character_wearing_servant_disguise(Character *c)
 #ifdef RUST_PARTY_INVENTORY
 #undef character_wearing_servant_disguise
 #endif
+#endif // RUST_PARTY_INVENTORY_RETIRED
 
 // ---- console command -----------------------------------------------------------------------------------
 // The compiler's dynamic initialiser pair of the object:
@@ -937,6 +939,7 @@ bool character_wearing_servant_disguise(Character *c)
 void cmd_add_gold();
 console_command ccmd_add_gold("add_gold", "Adds gold to party inventory", cmd_add_gold);   // 0x970810
 
+#ifndef RUST_PARTY_INVENTORY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PARTY_INVENTORY
 #define cmd_add_gold cpp_cmd_add_gold
 #endif
@@ -955,3 +958,4 @@ void cmd_add_gold()
 #ifdef RUST_PARTY_INVENTORY
 #undef cmd_add_gold
 #endif
+#endif // RUST_PARTY_INVENTORY_RETIRED

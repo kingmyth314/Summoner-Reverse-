@@ -198,6 +198,7 @@ unsigned short saveload_thumbnail_pixels[SAVELOAD_THUMB_W * SAVELOAD_THUMB_H]; /
 bool saveload_save_mode;                                   // 0x5f4a46  true = SAVE mode (see the top)
 // 0x5f4a48 saveload_month_names (above)
 
+#ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SAVELOAD
 #define saveload_load_bitmaps cpp_saveload_load_bitmaps
 #endif
@@ -863,6 +864,7 @@ int saveload_try_save()
 #ifdef RUST_SAVELOAD
 #undef saveload_try_save
 #endif
+#endif // RUST_SAVELOAD_RETIRED
 
 // 0x426370  Confidence: exact (VC6 byte match, match22; the write result in a local, selected_row + scroll_pos; was likely) (declaration order of the two locals). The new row gets the first unused
 // summoner<n>.sav. Returns 0 when savegame_write succeeded.
@@ -886,6 +888,7 @@ int saveload_save_to_slot()
     return ok == 0;
 }
 
+#ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SAVELOAD
 #define saveload_load_selected cpp_saveload_load_selected
 #endif
@@ -1025,6 +1028,7 @@ void saveload_confirm_delete()
 #ifdef RUST_SAVELOAD
 #undef saveload_confirm_delete
 #endif
+#endif // RUST_SAVELOAD_RETIRED
 
 // 0x426700  Confidence: exact. Message box callback; button 0 = Yes.
 void saveload_delete_save(int button)
@@ -1040,6 +1044,7 @@ void saveload_delete_save(int button)
     }
 }
 
+#ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SAVELOAD
 #define saveload_update_buttons cpp_saveload_update_buttons
 #endif
@@ -1353,6 +1358,7 @@ void saveload_draw_scrollbar()
 #ifdef RUST_SAVELOAD
 #undef saveload_draw_scrollbar
 #endif
+#endif // RUST_SAVELOAD_RETIRED
 
 #ifdef FIXED_BUILD
 // fixed build: widescreen (part of FIXED_BUILD Widescreen CenterHud). The thumbnail is read back from (0, 0)
@@ -1365,6 +1371,7 @@ void saveload_draw_scrollbar()
 #undef gr_get_clip
 #define gr__set_clip gr::set_clip
 #endif
+#ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SAVELOAD
 #define saveload_capture_thumbnail cpp_saveload_capture_thumbnail
 #endif
@@ -1420,6 +1427,7 @@ void saveload_capture_thumbnail()
 #ifdef RUST_SAVELOAD
 #undef saveload_capture_thumbnail
 #endif
+#endif // RUST_SAVELOAD_RETIRED
 #ifdef FIXED_BUILD
 #undef gr__set_clip
 #define gr__set_clip gr::ui_set_clip

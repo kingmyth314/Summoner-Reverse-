@@ -38,6 +38,7 @@ void experience_parse_table()
     tf.Close();
 }
 
+#ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
 #define experience_parse_level cpp_experience_parse_level
 #endif
@@ -177,3 +178,4 @@ int xp_max_level()
 #ifdef RUST_GAMEPLAY
 #undef xp_max_level
 #endif
+#endif // RUST_GAMEPLAY_RETIRED

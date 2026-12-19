@@ -210,6 +210,7 @@ bool levelrender_layer_fog_applied;       // 0x22fb718
 // 0x4816f0 init_ccmd_lod_dist: the dynamic initialiser of ccmd_lod_dist (console_command::console_command). Confidence: exact.
 console_command ccmd_lod_dist("lod_dist", "Sets Character_lod_dist", cmd_lod_dist);   // 0x22ec4d8
 
+#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
 #define cmd_lod_dist cpp_cmd_lod_dist
 #endif
@@ -233,11 +234,13 @@ void cmd_lod_dist()
 #ifdef RUST_RENDER_SCENE
 #undef cmd_lod_dist
 #endif
+#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x4817a0 init_ccmd_main_lod_dist_thunk: jmp init_ccmd_main_lod_dist (static initialiser entry 243). Confidence: exact.
 // 0x4817b0 init_ccmd_main_lod_dist: the dynamic initialiser of ccmd_main_lod_dist (console_command::console_command). Confidence: exact.
 console_command ccmd_main_lod_dist("main_lod_dist", "Sets Main_character_lod_dist", cmd_main_lod_dist);   // 0x22f8d78
 
+#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
 #define cmd_main_lod_dist cpp_cmd_main_lod_dist
 #endif
@@ -261,6 +264,7 @@ void cmd_main_lod_dist()
 #ifdef RUST_RENDER_SCENE
 #undef cmd_main_lod_dist
 #endif
+#endif // RUST_RENDER_SCENE_RETIRED
 
 // The console's bool command macro (as cmd_geom_avoid in the camera unit).
 #define LR_BOOL_COMMAND(var, name)                                                                      \
@@ -287,6 +291,7 @@ void cmd_main_lod_dist()
 // 0x481870 init_ccmd_render_level: the dynamic initialiser of ccmd_render_level (console_command::console_command). Confidence: exact.
 console_command ccmd_render_level("render_level", "Toggles Render_level", cmd_render_level);   // 0x22f8cf0
 
+#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
 #define cmd_render_level cpp_cmd_render_level
 #endif
@@ -298,12 +303,14 @@ void cmd_render_level()
 #ifdef RUST_RENDER_SCENE
 #undef cmd_render_level
 #endif
+#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481950 init_ccmd_render_characters_thunk: jmp init_ccmd_render_characters (static initialiser entry 245). Confidence: exact.
 // 0x481960 init_ccmd_render_characters: the dynamic initialiser of ccmd_render_characters (console_command::console_command). Confidence: exact.
 console_command ccmd_render_characters("render_characters", "Toggles Render_characters",
                                        cmd_render_characters);   // 0x22faed0
 
+#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
 #define cmd_render_characters cpp_cmd_render_characters
 #endif
@@ -315,11 +322,13 @@ void cmd_render_characters()
 #ifdef RUST_RENDER_SCENE
 #undef cmd_render_characters
 #endif
+#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481a40 init_ccmd_render_effects_thunk: jmp init_ccmd_render_effects (static initialiser entry 246). Confidence: exact.
 // 0x481a50 init_ccmd_render_effects: the dynamic initialiser of ccmd_render_effects (console_command::console_command). Confidence: exact.
 console_command ccmd_render_effects("render_effects", "Toggles Render_effects", cmd_render_effects);   // 0x22f8d00
 
+#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
 #define cmd_render_effects cpp_cmd_render_effects
 #endif
@@ -331,11 +340,13 @@ void cmd_render_effects()
 #ifdef RUST_RENDER_SCENE
 #undef cmd_render_effects
 #endif
+#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481b30 init_ccmd_set_fog_thunk: jmp init_ccmd_set_fog (static initialiser entry 247). Confidence: exact.
 // 0x481b40 init_ccmd_set_fog: the dynamic initialiser of ccmd_set_fog (console_command::console_command). Confidence: exact.
 console_command ccmd_set_fog("set_fog", "Set the fogging clip plane.", cmd_set_fog);   // 0x22f9d80
 
+#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
 #define cmd_set_fog cpp_cmd_set_fog
 #endif
@@ -456,11 +467,13 @@ float char_fog_get_far()
 #ifdef RUST_RENDER_SCENE
 #undef char_fog_get_far
 #endif
+#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481e70 init_ccmd_Cull_ground_thunk: jmp init_ccmd_Cull_ground (static initialiser entry 248). Confidence: exact.
 // 0x481e80 init_ccmd_Cull_ground: the dynamic initialiser of ccmd_Cull_ground (console_command::console_command). Confidence: exact.
 console_command ccmd_Cull_ground("Cull_ground", "Toggles Cull_ground", cmd_Cull_ground);   // 0x22ec4c8
 
+#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
 #define cmd_Cull_ground cpp_cmd_Cull_ground
 #endif
@@ -472,11 +485,13 @@ void cmd_Cull_ground()
 #ifdef RUST_RENDER_SCENE
 #undef cmd_Cull_ground
 #endif
+#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481f60 init_ccmd_Cull_ground_too_thunk: jmp init_ccmd_Cull_ground_too (static initialiser entry 249). Confidence: exact.
 // 0x481f70 init_ccmd_Cull_ground_too: the dynamic initialiser of ccmd_Cull_ground_too (console_command::console_command). Confidence: exact.
 console_command ccmd_Cull_ground_too("Cull_ground_too", "Toggles Cull_ground_too", cmd_Cull_ground_too);   // 0x22f9dd0
 
+#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
 #define cmd_Cull_ground_too cpp_cmd_Cull_ground_too
 #endif
@@ -3277,3 +3292,4 @@ void detail_apply_level_settings()
 #ifdef RUST_RENDER_SCENE
 #undef detail_apply_level_settings
 #endif
+#endif // RUST_RENDER_SCENE_RETIRED

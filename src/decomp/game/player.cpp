@@ -110,6 +110,7 @@ bool Max_skills;                      // 0x5fcc91
 // unit) and player_input_reset is a Player member here, so it is defined here.
 unsigned int player_input[3];         // 0x5fcc98
 
+#ifndef RUST_PLAYER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PLAYER
 #define cmd_max_skills cpp_cmd_max_skills
 #endif
@@ -553,9 +554,11 @@ void Player::init_from_character(Character *c)
 #undef init_from_character
 #undef Player
 #endif
+#endif // RUST_PLAYER_RETIRED
 
 static void party_lists_atexit_cleanup();
 
+#ifndef RUST_PLAYER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PLAYER
 #define party_lists_init cpp_party_lists_init
 #endif
@@ -582,6 +585,7 @@ void party_lists_init()
 #ifdef RUST_PLAYER
 #undef party_lists_init
 #endif
+#endif // RUST_PLAYER_RETIRED
 
 // 0x433d10  Confidence: exact. Same loops as the start of party_remove_all.
 static void party_lists_atexit_cleanup()
@@ -594,6 +598,7 @@ static void party_lists_atexit_cleanup()
         party_remove_player(p, true);
 }
 
+#ifndef RUST_PLAYER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PLAYER
 #define party_set_leader cpp_party_set_leader
 #endif
@@ -849,3 +854,4 @@ int party_count_active()
 #ifdef RUST_PLAYER
 #undef party_count_active
 #endif
+#endif // RUST_PLAYER_RETIRED

@@ -107,6 +107,7 @@ void cmd_p3d_files();
 console_command ccmd_test_meshes_on_load("test_meshes_on_load", "Toggles Test_meshes_on_load",
                                          cmd_test_meshes_on_load);   // 0x22e43e8
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define cmd_test_meshes_on_load cpp_cmd_test_meshes_on_load
 #endif
@@ -135,12 +136,14 @@ void cmd_test_meshes_on_load()
 #ifdef RUST_LEVEL_LOAD
 #undef cmd_test_meshes_on_load
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x46deb0 init_ccmd_load_lightmaps_thunk (jmp). Confidence: exact.
 // 0x46dec0 init_ccmd_load_lightmaps (console_command constructor). Confidence: exact.
 console_command ccmd_load_lightmaps("load_lightmaps", "Toggles S3d_load_lightmaps",
                                     cmd_load_lightmaps);   // 0x22c4388
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define cmd_load_lightmaps cpp_cmd_load_lightmaps
 #endif
@@ -169,11 +172,13 @@ void cmd_load_lightmaps()
 #ifdef RUST_LEVEL_LOAD
 #undef cmd_load_lightmaps
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x46dfa0 init_ccmd_p3d_files_thunk (jmp). Confidence: exact.
 // 0x46dfb0 init_ccmd_p3d_files (console_command constructor). Confidence: exact.
 console_command ccmd_p3d_files("p3d_files", "Toggles P3D_files", cmd_p3d_files);   // 0x22e43a8
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define cmd_p3d_files cpp_cmd_p3d_files
 #endif
@@ -202,12 +207,14 @@ void cmd_p3d_files()
 #ifdef RUST_LEVEL_LOAD
 #undef cmd_p3d_files
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // The two lightmap commands take their help text from the pooled "" (0x5bd0d0) and call a body that
 // follows the handler (the handler is a single tail jump). Body names ours.
 void lmap_reset_all();
 void lmap_off_all();
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define ccmd_lmap_reset_handler cpp_ccmd_lmap_reset_handler
 #endif
@@ -219,11 +226,13 @@ void ccmd_lmap_reset_handler()
 #ifdef RUST_LEVEL_LOAD
 #undef ccmd_lmap_reset_handler
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x46e090 init_ccmd_lmap_reset_thunk (jmp). Confidence: exact.
 // 0x46e0a0 init_ccmd_lmap_reset (console_command constructor). Confidence: exact.
 console_command ccmd_lmap_reset("lmap_reset", "", ccmd_lmap_reset_handler);   // 0x22e4398
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define lmap_reset_all cpp_lmap_reset_all
 #endif
@@ -250,11 +259,13 @@ void ccmd_lmap_off_handler()
 #ifdef RUST_LEVEL_LOAD
 #undef ccmd_lmap_off_handler
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x46e110 init_ccmd_lmap_off_thunk (jmp). Confidence: exact.
 // 0x46e120 init_ccmd_lmap_off (console_command constructor). Confidence: exact.
 console_command ccmd_lmap_off("lmap_off", "", ccmd_lmap_off_handler);   // 0x22e4408
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define lmap_off_all cpp_lmap_off_all
 #endif
@@ -269,6 +280,7 @@ void lmap_off_all()
 #ifdef RUST_LEVEL_LOAD
 #undef lmap_off_all
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x46e190 s3d_geometry__dtor: the compiler's destructor of s3d_geometry (add ecx, 0x38 / jmp
 // ~s3d_geom_block), passed to the eh vector constructor iterator by s3d_alloc_level_arrays.
@@ -302,6 +314,7 @@ void s3d_level_clear(s3d_level *level)
     memset((void *)level, 0, sizeof(s3d_level));
 }
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define level_load_s3d cpp_level_load_s3d
 #endif
@@ -451,6 +464,7 @@ int level_load_s3d(const char *filename, s3d_level *level, int names_size)
 #ifdef RUST_LEVEL_LOAD
 #undef level_load_s3d
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x46e910  Confidence: exact (VC6 byte match, m-1020b w15; D13906: the face indexed as g->faces[i] throughout,
 // no face pointer). One geometry record: the arrays come from the level pools in read mode
@@ -930,6 +944,7 @@ void s3d_alloc_level_arrays(s3d_level *level)
 // 0x46fdb0 s3d_geometry__ctor: the compiler's constructor of s3d_geometry (s3d_geom_block() on +0x38,
 // returns this). Confidence: exact (compiler-generated).
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define level_free_s3d cpp_level_free_s3d
 #endif
@@ -1011,6 +1026,7 @@ void level_page_in_textures()
 #ifdef RUST_LEVEL_LOAD
 #undef level_page_in_textures
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x46ff50  Confidence: exact.
 int s3d_read_face(File *f, s3d_face *face)

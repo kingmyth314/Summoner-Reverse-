@@ -61,6 +61,7 @@ float credits_scroll_y;                    // 0x5bc410 y of the first line
 // 0x408590 init_realtimetimer_5bc408_thunk (jmp, static_initializers entry 11). Confidence: exact.
 // 0x4085a0 init_realtimetimer_5bc408 (mov ecx, 0x5bc408 / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
+#ifndef RUST_SIDE_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SIDE_SCREENS
 #define credits_init cpp_credits_init
 #endif
@@ -77,6 +78,7 @@ void credits_init()
 #ifdef RUST_SIDE_SCREENS
 #undef credits_init
 #endif
+#endif // RUST_SIDE_SCREENS_RETIRED
 
 // 0x408620, reads the "#<language>" section of credits.tbl into credits_lines, wrapping lines
 // wider than the column. Confidence: exact (VC6 byte match, D24502: the piece length written out as
@@ -155,6 +157,7 @@ void credits_parse_table()
     tf.Close();
 }
 
+#ifndef RUST_SIDE_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SIDE_SCREENS
 #define credits_exit cpp_credits_exit
 #endif
@@ -369,3 +372,4 @@ int credits_draw_lines(int w, int y, char *s)
 #ifdef RUST_SIDE_SCREENS
 #undef credits_draw_lines
 #endif
+#endif // RUST_SIDE_SCREENS_RETIRED

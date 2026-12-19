@@ -22,6 +22,7 @@ gr_poly_split_rec *gr_poly_split_free_list;          // 0x2f8f750
 gr_poly_split_rec gr_poly_split_pool[GR_POLY_SPLIT_POOL];   // 0x2f8f758
 gr_poly_split_rec *gr_poly_split_active_list;        // 0x2f91a58
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define gr_poly_split_sections_draw cpp_gr_poly_split_sections_draw
 #endif
@@ -287,6 +288,7 @@ gr_multipass_vertex *gr_poly_split_edge_vertex(gr_multipass_vertex *a, gr_multip
 #ifdef RUST_GR3D
 #undef gr_poly_split_edge_vertex
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x55fb00  Confidence: exact. The section of the bitmap (in card-sized pieces) that holds the polygon's
 // mean uv, and the uv offset and scale into it. The bitmap size is clamped in place (bw / bh hold the

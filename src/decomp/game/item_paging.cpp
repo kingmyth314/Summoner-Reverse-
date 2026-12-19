@@ -90,6 +90,7 @@ item_page_slot item_page_slots[MAX_ITEM_PAGE_SLOTS] = {        // 0x59a750
     { -1, -1, &ip_general_mempool[17], 0 },
 };
 
+#ifndef RUST_SHOPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SHOPS
 #define item_page_in_stub cpp_item_page_in_stub
 #endif
@@ -348,6 +349,7 @@ void item_paging_find_player_slot(Character *character, int *slot1, int *slot2)
 #ifdef RUST_SHOPS
 #undef item_paging_find_player_slot
 #endif
+#endif // RUST_SHOPS_RETIRED
 
 // The unit ends with the jump table 0x46cc50-0x46cc5f of item_paging_find_player_slot. The
 // RealtimeTimer at 0xa59a84 (mp_player_autosave_timer) and its initialiser pair 0x46cc60 / 0x46cc70,

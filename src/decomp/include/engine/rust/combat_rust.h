@@ -89,7 +89,11 @@ extern "C" unsigned long long rs_combat_counters[RS_COMBAT_COUNTERS];
 
 // The hook (see the top). rc_divert counts the C++ body's runs when it says no.
 bool rc_divert(int f);
+#ifdef RUST_COMBAT_RETIRED   // link-build --retire combat: every hook returns at once, so the C++ body behind it is not compiled in
+#define RC_HOOK(f, ...) { __VA_ARGS__ }
+#else
 #define RC_HOOK(f, ...) if (rc_divert(f)) { __VA_ARGS__ }
+#endif
 
 #ifdef RUST_COMBAT_CHECK
 // The unit's direct rand() / frand() calls under RUST_COMBAT_CHECK (game/combat.cpp #defines them to these): the

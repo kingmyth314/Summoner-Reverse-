@@ -72,6 +72,7 @@ bool dialogue_topic_box_built;                               // 0x5bc488
 int  dialogue_mode;                                          // 0x5bc48c  0 closed, 1 text, 2 text scrolling,
                                                              //           3 topics, 4 topics scrolling
 
+#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE
 #define dialogue_load_bitmaps cpp_dialogue_load_bitmaps
 #endif
@@ -427,3 +428,4 @@ bool dialogue_mouse_in_panel(int x, int y)
     return point_in_rect(x, y, dialogue_buttons[0].x, dialogue_buttons[0].y,
                          dialogue_buttons[0].w, dialogue_buttons[0].h);
 }
+#endif // RUST_DIALOGUE_RETIRED

@@ -72,6 +72,7 @@ titus_boss titus;                     // 0x248b3a8-0x248b957: stage .. rock_erup
 // 0x4c2160  Confidence: exact. init_ccmd_titus_stage (console_command constructor).
 console_command ccmd_titus_stage("titus_stage", "Set Titus's current combat stage", cmd_titus_stage);   // 0x248b968
 
+#ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LATE_BOSSES
 #define cmd_titus_stage cpp_cmd_titus_stage
 #endif
@@ -89,12 +90,14 @@ void cmd_titus_stage()
 #ifdef RUST_LATE_BOSSES
 #undef cmd_titus_stage
 #endif
+#endif // RUST_LATE_BOSSES_RETIRED
 
 // 0x4c21c0  Confidence: exact. static_init_ccmd_titus_combat: "jmp 0x4c21d0" (entry 322).
 // 0x4c21d0  Confidence: exact. init_ccmd_titus_combat (console_command constructor).
 console_command ccmd_titus_combat("titus_combat", "Sets titus in combat state", cmd_titus_combat);   // 0x248b958
 boss_attack *titus_move_20;           // 0x248b964 [2][0] (between the two command objects)
 
+#ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LATE_BOSSES
 #define cmd_titus_combat cpp_cmd_titus_combat
 #endif
@@ -935,3 +938,4 @@ void titus_rock_erupt_damage(const vector3 *pos, int source)
 #ifdef RUST_LATE_BOSSES
 #undef titus_rock_erupt_damage
 #endif
+#endif // RUST_LATE_BOSSES_RETIRED
