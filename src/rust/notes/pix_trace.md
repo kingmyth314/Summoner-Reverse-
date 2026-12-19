@@ -63,10 +63,12 @@ The save the run wrote was dated 2026-12-31 12:00:27 UTC in the settled and in t
 Now and then one cell of one picture differs between two runs of the same exe. It is one pixel. In `lateboss-titus`, whose runs
 were repeated most: frame 200, pixel 1216,688 was 74,74,74 in one run of thirteen and 0,0,0 otherwise; frame 2,040, pixel 1088,527
 was 64,65,63 in one run and 18,16,9 in two others. Every other pixel, and the state, OpenGL and renderer traces of every
-frame, were identical. Both x are multiples of 64, and both y lie at a multiple of 16. It was seen under OpenGL (three scenarios of
-the first 60 pairs) and under Vulkan (2 of 15 runs).
-**Inferred:** it arises below our calls, in the driver or the GPU (Intel Arc 140V, driver 32.0.101.8331). There is no value of the
-game to settle.
+frame, were identical. Both x are multiples of 64, and both y lie at a multiple of 16 (two cases, no more). A single cell also
+differed under OpenGL in `goals_doors-doors-v2` (frame 900, cell 9,4) and under Vulkan in 2 of 15 runs of `walk-masad` (frames 2,940 and
+3,480); no picture of those was saved. The GPU was an Intel Arc 140V, driver 32.0.101.8331.
+The cause is **Unknown**. `GlTrace` does not see what `modern/` draws itself (the bars, the brightness), and whether the pixel is in
+the window's buffer or only in the reading was not tested: `--pixref` reads such a picture twice and writes the result as a `#`
+line in the trace, but no run has used that yet.
 
 **For the batch:** a picture that differs in one cell is looked at, not waved through. Run the second exe again with
 `--pixref` (the first run's `.pix.txt`): a real difference comes back at the same frame, and `node tools/pix-trace-diff.mjs A.bmp
