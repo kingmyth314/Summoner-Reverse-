@@ -361,3 +361,20 @@ helper (`gl_trace.md`: repeatable pixels and the OpenGL log; `const-fold.md`: co
 
 Left for round 11: `gr_opengl`, `bmpman`, `targautils`, `levelrender`, the JPEG writer. Results: docs/future/rust-port.md,
 "Parallel round 10". Coverage: `coverage.md`, "Round 10".
+
+## Round 11 (2026-12-19)
+
+The rest of rendering, and the characters (`game/living_entity.cpp`, missing from every plan until 2026-12-18). Three modules share
+that one file, each with its own functions, include block and windows; `char_layout_rust.h` holds the structures' checked offsets.
+245 functions ported. Each module's own checks are in its notes.
+
+| Module | Units | Ported | Compared / trace-only | To know |
+|---|---|---|---|---|
+| gl_backend | `vsdk/gr_opengl.cpp` | 44 (9 no caller) | 38 / 6 | one settle site: texture coordinates the original never writes; check mode uses the recorder (`gl_trace.md`) |
+| bitmaps | the bitmap manager and the picture files | 60 (18 no caller) | 55 / 5 | a JPEG taller than 1,024 rows (C290) is written correctly, on purpose |
+| levelrender | `game/levelrender.cpp` | 11 (the Direct3D and Glide lists stay C++) | 7 / 3, 1 inline | `GrTrace` cannot see inside it; it holds its own copy of `gr_check_normal_facing` (gr3d): change both together |
+| char_harm | `game/living_entity.cpp`: damage, statuses, spells, death | 41 | 41 / 0 | `spell_apply_hit_effects` has multiplayer callers only: the difftest alone covers it |
+| char_motion | the same file: movement, animation | 60 | 48 / 12 | `ai_move_frame` and `move_frame` are checked by the traces only |
+| char_records | the same file: experience, loot, speech, loading | 29 | 25 / 4 | `init`, `deinit`, `load_state` have no check mode: saves across builds cover them; `Character`'s vtable comes from its glue |
+
+Also new: `pix_trace.md` (the picture hash), "The recorder" in `gl_trace.md`, `round11-writer-targets.md` (63 scenarios).
