@@ -163,7 +163,7 @@ void exp_log(const char *fmt, ...)
 
 int exp_ini_int(const char *, const char *, int def) { return def; }
 
-static const char *const strings[] = { "Goblin", "Oni Female", "Wraith of the deep, a long one", "+Level!", "Sixteen letters.", "abc", "", "Joseph acquired" };
+static const char *const strings[] = { "Goblin", "Oni Female", "Wraith of the deep, a long one", "+Level!", "Sixteen letters.", "Seventeen letters", "", "Joseph acquired" };
 
 // Items and loot.
 static int next_item;
@@ -394,7 +394,7 @@ static unsigned rnd()
 static int pick(int n) { return (int)(rnd() % (unsigned)n); }
 
 static const char *const char_names[] = { "Slave Driver#$key", "Mortankas", "Azha the Archlich", "Lord Korel", "Zane", "Cerval",
-    "Haenul", "Guardian of the Shrine", "Orenian Scout#$npc002", "Goblin#12", "onif#3", "#odd", "$x", "3rd", "", "Plain name", "Onif" };
+    "Haenul", "Guardian of the Shrine", "Orenian Scout#$npc002", "Goblin#12", "onif#3", "#odd", "$x", "3rd", "", "Plain name", "Onif", "Thief$b" };
 static const char *const info_names[] = { "Joseph", "Rosalind", "flece", "JEKHAR", "Goblin", "Wraith" };
 static const char *const type_names[] = { "Ring of Darkness", "Ring of Light", "ring of fire", "Ring of Stone", "Ring of Water",
     "Ring of Four Winds", "Ring of Forest", "Ring of Jade", "Short Sword", "Worn Katana" };
@@ -439,7 +439,7 @@ static void make_character(int i)
     c->obj_flags = rnd();
     c->team = pick(4);
     c->enemy_team_mask = team_enemy_masks[c->team] | (pick(6) == 0 ? rnd() : 0);
-    strcpy(c->name, char_names[pick(17)]);
+    strcpy(c->name, char_names[pick(18)]);
     c->instance = (character_instance *)W.insts[i];
     c->flags = 0;
     static const unsigned bits[] = { 0x80, 0x100, 0x800, 0x40000, 0x2000000, 0x4, 0x2, 0x1 };
@@ -634,7 +634,7 @@ static void make_case(int fn)
         A.i[2] = pick(20) - 2;
         never_null = true;
         break;
-    case CR_SET_NAME: A.s = char_names[pick(17)]; break;
+    case CR_SET_NAME: A.s = char_names[pick(18)]; break;
     case CR_ADD_XP:
         A.i[0] = pick(5) ? pick(2500) : pick(9000);
         if (pick(2))

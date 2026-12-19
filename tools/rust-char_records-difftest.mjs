@@ -36,7 +36,7 @@ const slash = (p) => p.replace(/\\/g, "/");
 const TRACE_ONLY = new Set(["init", "deinit", "load_state", "cmd_chance_gold"]);
 // One deliberate change each: [function, text in its body, replacement].
 const MUTANTS = [
-  ["scale_stats_to_level", "(float)sqrt(hp_mult) * hp_mult", "sqrt(hp_mult) * hp_mult * 1.0000002"],
+  ["scale_stats_to_level", "(float)sqrt(hp_mult) * hp_mult", "(float)sqrt(hp_mult) * hp_mult * 1.001f"],
   ["scale_stats_to_level", "if (i == SKILL_PROTECTION)", "if (i == SKILL_PROTECTION + 3)"],
   ["init", "weapon_typev = 0;\n    if (this->info->default_weapons[0] != -1)", "weapon_typev = 0;\n    if (this->info->default_weapons[0] > 0)"],
   ["init", "slot = iv + 8;", "slot = iv + 7;"],
@@ -52,7 +52,7 @@ const MUTANTS = [
   ["ring_add_xp", "\"Ring of Stone\"", "\"Ring of Rocks\""],
   ["ring_check_summon_unlock", "new_xp >= 60000", "new_xp > 60000"],
   ["rings_add_xp_all", "RING_XP_ADD(\"dark_ring_xp\");", "RING_XP_ADD(\"dark_ring_xp\"); ring_check_summon_unlock(\"Ring of Light\", oldv, total);"],
-  ["monster_drop_loot", "roll_v -= 0.01f;", "roll_v -= 0.0100001f;"],
+  ["monster_drop_loot", "roll_v -= 0.01f;", "roll_v -= 0.012f;"],
   ["monster_drop_loot", "drop_pos1 -= orient.rvec + 0.5f;", "drop_pos1 -= orient.rvec * 0.5f;"],
   ["monster_drop_loot", "chances[i_b] > 0.98f", "chances[i_b] >= 0.98f"],
   ["monster_drop_loot", "box_c->pos.y += 0.2f;", "box_c->pos.y += 0.25f;"],
@@ -70,7 +70,7 @@ const MUTANTS = [
   ["get_team", "return team;", "return team + 1;"],
   ["say", "best > character_speech[i].time_left", "best >= character_speech[i].time_left"],
   ["say", "lens[i] + total + 1 > 0xff", "lens[i] + total > 0xe0"],
-  ["set_floating_text", "> 16", "> 15"],
+  ["set_floating_text", "> 16", "> 17"],
   ["get_display_name", "\"#$01234567890\"", "\"#01234567890\""],
   ["is_main_hero", "\"Flece\"", "\"Flea\""],
   ["apply_hero_model", "if (t->slot == 8)", "if (t->slot == 4)"],
@@ -78,6 +78,7 @@ const MUTANTS = [
   ["set_underwear_textures", "{ 5, 1, 0, 3, 4, 2 }", "{ 5, 1, 0, 4, 3, 2 }"],
   ["set_armour_alt_texture", "else if (!force)", "else if (force)"],
   ["living_entity_reset_tables", "spell_global_timers[i].SetTimeout(0);", "spell_global_timers[i].SetTimeout(1);"],
+  ["hero_model_prefix", "hero_model_prefix_table[2]", "hero_model_prefix_table[1]"],
   ["hero_model_prefix", "strcat(model, \"heavy \");", "strcat(model, \"heavy\");"],
   ["cmd_chance_gold", "Chance_to_drop_gold = command_argument_float;", ""],
 ];
@@ -108,7 +109,14 @@ const inline = (name) => {
   if (i < 0) { console.error(`inline ${name} not found`); process.exit(1); }
   return unit.slice(i, unit.indexOf("}", i) + 1).join("\n") + "\n";
 };
-const head = "#undef XSTR\n" + ["XSTR", "ASSIGN_MAX", "ASSIGN_MIN", "RING_XP_ADD", "LOOT_SCATTER", "LOOT_UNIQUE", "LE_PUT", "LE_PUT_VECTOR",
+// The unit's own tables, with their real values. (Until 2026-12-19 they were zeroed stubs here, and the test could not see
+// set_team's mask or say's line width: two mutants showed it.)
+const table = (name) => {
+  const l = unit.find((x) => new RegExp(`^(const unsigned )?int ${name}\\[\\d\\] = \\{.*\\};`).test(x));
+  if (!l) { console.error(`table ${name} not found`); process.exit(1); }
+  return l + "\n";
+};
+const head = ["team_enemy_masks", "character_speech_times", "hero_model_prefix_table"].map(table).join("") + "#undef XSTR\n" + ["XSTR", "ASSIGN_MAX", "ASSIGN_MIN", "RING_XP_ADD", "LOOT_SCATTER", "LOOT_UNIQUE", "LE_PUT", "LE_PUT_VECTOR",
   "LE_PUT_BOOL", "LE_GET", "LE_GET_VECTOR", "LE_GET_BOOL", "LE_PUT_STATUSES", "LE_PUT_SCRIPT", "LE_GET_STATUSES", "LE_GET_SCRIPT"].map(macro).join("") +
   inline("mesh_tag") + inline("round_to_step");
 const test = readFileSync(join(rsDir, "char_records", "difftest.cpp"), "utf8");
@@ -166,6 +174,8 @@ async function build(side, check, ws, tag) {
     const l0 = await link(["-Wl,--no-demangle", "-Wl,--error-limit=0"]);
     const stubs = [...new Set([...l0.text.matchAll(/undefined symbol: (\S+)/g)].map((m) => m[1]))].sort();
     const fns = stubs.filter((s) => s.startsWith("_Z")), data = stubs.filter((s) => !s.startsWith("_Z"));
+    const odd = [...fns, ...data.filter((s) => !DATA.has(s))];
+    if (odd.length) { console.error(`undefined, and not in the test's list of zeroed data: ${odd.join(" ")}`); process.exit(1); }
     writeFileSync(join(out, `stubs-${side}.s`), "\t.text\n" + fns.map((s) => `\t.globl\t${s}\n${s}:\n\tud2\n`).join("") +
       "\t.bss\n" + data.map((s) => `\t.globl\t${s}\n\t.p2align\t4\n${s}:\n\t.zero\t65536\n`).join(""));
     const rs = spawnSync(join(CLANG, "clang.exe"), ["--target=x86_64-w64-mingw32", "-c", join(out, `stubs-${side}.s`), "-o", so], { encoding: "latin1" });
@@ -176,6 +186,11 @@ async function build(side, check, ws, tag) {
   if (l.status) { console.error(`link failed\n${l.text}`); process.exit(1); }
   return exe;
 }
+// The game's data the test fills in itself (zeroed storage at the start).
+const DATA = new Set(["Chance_to_drop_gold", "Max_skills", "calling_a_command_function", "character_speech", "checking_status_for_command",
+  "command_argument_float", "cur_character", "cur_level_index", "cur_summon", "doing_help_for_comand", "game_flags", "item_types", "level_info",
+  "level_mempool", "living_list", "living_list_inactive", "localize_strings", "move_fades", "mp_local_player", "mp_netgame", "resolution_index",
+  "savegame_state", "script_objects", "spell_cooldowns", "spell_global_timers", "spells", "string_buffer", "summon_mempool"]);
 build.stubs = {};
 const run = (exe, cases, ...only) => start(exe, [String(cases), opt("--seed", "1"), ...only.map(String)], 120000);
 

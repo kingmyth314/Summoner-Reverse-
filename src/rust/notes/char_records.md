@@ -43,8 +43,9 @@ differences are two register choices (D21601). **No behavioural error, no C++ fi
 - `set_underwear_textures`' tables are indexed by `part` without a check, as in the C++ (every caller passes 0 to 5).
 - No read of a never-written value was found: **no settle site**.
 
-**Step 4 (dual calls): requested for `say`, struck for the other 29** (byte matches: a dual call could only repeat the
-proof). The request is in `R11\dual\requests.md`.
+**Step 4 (dual calls): done for `say`, struck for the other 29** (byte matches: a dual call could only repeat the proof).
+`say` against the original: 400 calls on pt-22 (the Wolong caverns), 400 the same, 0 different (the game agent, Observed,
+2026-12-19; new and repeated lines are not told apart in its log).
 
 **The scope ledger.** Every function of the lane has a caller in the running source (read, 2026-12-19). None is left out for
 scope. `cmd_chance_gold` is reached from the console only.
@@ -119,9 +120,11 @@ scenario reaches it; (b): the difftest covers it and a mutant of it is caught.
 | cmd_chance_gold | 0x463080 | trace-only | 0 | (a) since: `writer-harm-console` and two more; (b) |
 
 **Branches of `monster_drop_loot` (the game agent's branch counts, Observed, 2026-12-19).** Reached: gold, the table, the
-container (locked and unlocked), one unique item (Azha's Femur). Reached by no run so far, so class (b) alone: the other
-eight unique items and the dropped weapon and shield. `tools/repro/char_records-loot-korel.txt` and `-loot-zane.txt` aim at
-two of those items and at the held weapon (written without a run). The multiplayer lines are class (b) too.
+container (unlocked, rolled without a lock, locked), six unique items (Slave Pit Key, Tome Page 8, Azha's Femur, Jarl's Sword,
+Zane's Bow, Silk Garments). Class (b) alone: the Eraekor Gemstone, the Ring of Forest, the Worn Katana, the multiplayer
+lines, and the drop of a held weapon or shield. All 32 weapons and shields the runs saw had bit 2 of `weapon_flags`, which
+refuses the drop; whether any monster carries one without it is Unknown. `tools/repro/char_records-loot-korel.txt` and
+`-loot-zane.txt` ran (repeatable on the settled build).
 
 Not ported here, of the split's 32:
 - `living_entity_create` (0x461b80): already Rust since round 3 (module `characters`).
@@ -140,6 +143,13 @@ drawn, the ordered log of the calls into other code. It builds two exes:
   character on purpose.
 
 RESULTS
+
+**A hole the mutants found (Observed, 2026-12-19, 17:22).** The first two clean runs (290,000 cases in each build) proved less than
+they seemed to: the unit's tables `team_enemy_masks`, `character_speech_times` and `hero_model_prefix_table` lie outside the
+windows, so the test linked them as zeroed stubs. Every team had the mask 0 and every speech the line width 0. The mutants of
+`set_team` and `say` were not caught, which showed it. Now the tables are cut from the unit too, and an undefined symbol that
+is not in the test's list of data it fills in itself stops the build. Four more mutants were missed: one for want of a name with
+a `$` in it, two changed only a float's last bits before a rounding to a whole number, one was equivalent to the original.
 
 A false difference found on the way (Observed): the first world handed out an item record that the character still held, and
 the replay read the changed record (35 of 10,000 loot calls). The game's item pool never gives out a record in use. It shows
