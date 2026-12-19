@@ -5,6 +5,7 @@
 //   --all     every differing frame with its cells (default: the first, and the count)
 //   --common  compare only the frames both traces have (default: other frames are a difference)
 // Cells are column,row from the top left (0,0 to 15,8); the pixel area of each is printed, at the window's size.
+//        node tools/pix-trace-diff.mjs A.bmp B.bmp     the pixels in which two saved pictures differ (repro-run --pixref)
 // Two traces without a picture are never "identical". Exit code: 0 identical, 1 different, 2 usage or not comparable
 // (another renderer, window size or grid).
 import { readFileSync } from "node:fs";
@@ -13,6 +14,23 @@ const args = process.argv.slice(2), files = args.filter((a) => !a.startsWith("--
 const all = args.includes("--all"), common = args.includes("--common");
 const stop = (m) => { console.error(m); process.exit(2); };
 if (files.length !== 2) stop("usage: node tools/pix-trace-diff.mjs A.txt B.txt [--all] [--common]");
+
+if (files.every((f) => /\.bmp$/i.test(f))) {
+  const pic = (f) => {
+    const b = readFileSync(f), off = b.readUInt32LE(10), w = b.readInt32LE(18), hh = b.readInt32LE(22), bytes = b.readUInt16LE(28) / 8;
+    const h = Math.abs(hh), stride = (w * bytes + 3) & ~3;
+    return { w, h, at: (x, y) => { const p = off + (hh > 0 ? h - 1 - y : y) * stride + x * bytes; return (b[p + 2] << 16) | (b[p + 1] << 8) | b[p]; } };
+  };
+  const P = pic(files[0]), Q = pic(files[1]), rgb = (v) => `${v >> 16},${(v >> 8) & 255},${v & 255}`;
+  if (P.w !== Q.w || P.h !== Q.h) stop("not comparable: other sizes");
+  let n = 0;
+  for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) {
+    const a = P.at(x, y), b = Q.at(x, y);
+    if (a !== b && n++ < 12) console.log(`  pixel ${x},${y}: ${rgb(a)} against ${rgb(b)}`);
+  }
+  console.log(n ? `different: ${n} pixels` : "identical");
+  process.exit(n ? 1 : 0);
+}
 
 function load(file) {
   let text;

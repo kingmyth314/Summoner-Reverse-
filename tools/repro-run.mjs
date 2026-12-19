@@ -13,6 +13,8 @@
 // --pixtrace N, --gltrace, --grtrace: also the picture hash every N frames ([Debug] PixTrace, modern/pix_trace.cpp), the
 // OpenGL call hash (GlTrace) and the renderer call hash (GrTrace), copied to TRACE.pix.txt, .gl.txt and .gr.txt; compare with
 // tools/pix-trace-diff.mjs, gl-trace-diff.mjs, gr-trace-diff.mjs. A scenario's own #ini lines for these keys are overridden.
+// --pixref TRACE.pix.txt: with --pixtrace, the pictures that differ from that run's are saved too, as TRACE.odd-EPOCH-FRAME.bmp;
+// --pixsave FRAME: that frame's picture is.
 // --log FILE: the agent's whole answer to the script (every command's output: party, flag, npcdead ... lines).
 // --before "CMDS": commands run before the load (e.g. "wait 30000" in the menu; the epoch makes them not matter).
 // --rand: also the callers of every rand call ("R" lines; StateTraceRand). --game / --exe default to SUMMONER_GAME / SUMMONER_EXE (as tools/agent.mjs). The script holds agent commands, one
@@ -20,7 +22,7 @@
 // a duration (click, key, postkey, drag, wait) are turned into frame steps by the game (modern/agent.cpp). A line
 // "#ini SECTION KEY=VALUE" sets that ini key for the run (restored afterwards), e.g. "#ini ConsoleKeys Numpad1=slew".
 // --frames: the frame to stop at (default: the script's last atframe). Compare two traces with tools/trace-diff.mjs.
-import { readFileSync, writeFileSync, existsSync, renameSync, unlinkSync, copyFileSync, mkdirSync, utimesSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, renameSync, unlinkSync, copyFileSync, mkdirSync, utimesSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -44,6 +46,7 @@ const fileTraceName = "agent\\repro-filetrace.txt";
 const extra = [["pixtrace", "PixTrace", opt("pixtrace"), "repro-pixtrace.txt", ".pix.txt"], ["gltrace", "GlTrace", "1", "repro-gltrace.txt", ".gl.txt"],
   ["grtrace", "GrTrace", "1", "repro-grtrace.txt", ".gr.txt"]].filter(([o]) => flag(o));
 if (flag("pixtrace") && !(Number(opt("pixtrace")) > 0)) { console.error("--pixtrace needs a number of frames"); process.exit(2); }
+const oddPictures = () => readdirSync(agentDir).filter((f) => /^pixodd-\d+-\d+\.bmp$/.test(f));     // modern/pix_trace.cpp's
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The keys go into the first section of that name (a second [Debug] is ignored by the game).
@@ -118,6 +121,9 @@ try {
     text = setIni(text, "Debug", key + "Last", String(frames));
     if (existsSync(join(agentDir, file))) unlinkSync(join(agentDir, file));
   }
+  if (flag("pixref")) text = setIni(text, "Debug", "PixTraceRef", resolve(opt("pixref")));
+  if (flag("pixsave")) text = setIni(text, "Debug", "PixTraceSave", opt("pixsave"));
+  for (const f of oddPictures()) unlinkSync(join(agentDir, f));
   text = setIni(text, "Game", "SkipIntroMovies", "1");          // frame mode routes key presses to the frame loop
   text = setIni(text, "Experimental", "Autosave", "0");
   writeFileSync(ini, text, "latin1");
@@ -154,6 +160,7 @@ try {
     copyFileSync(join(agentDir, file), out + suffix);
     console.log(`${o}: ${out}${suffix}`);
   }
+  for (const f of oddPictures()) { const to = `${out}.${f.slice(3)}`; copyFileSync(join(agentDir, f), to); unlinkSync(join(agentDir, f)); console.log(`picture saved: ${to}`); }
   if (flag("filetrace") && existsSync(fileTracePath)) {
     copyFileSync(fileTracePath, out + ".files.txt");
     console.log(`file trace: ${out}.files.txt`);

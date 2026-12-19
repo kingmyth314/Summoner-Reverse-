@@ -706,6 +706,9 @@ New checks of round 5 (Observed in their notes):
   Another renderer or window size is "not comparable" (exit code 2), never a pass.
 - `repro-run.mjs --pixtrace N`, `--gltrace`, `--grtrace` turn the picture, OpenGL and renderer hashes on and copy them to
   `TRACE.pix.txt`, `.gl.txt` and `.gr.txt`.
+- `repro-run.mjs --pixref TRACE.pix.txt` (`PixTraceRef`) also saves each picture that differs from that run's, 10 at most, as
+  `TRACE.odd-EPOCH-FRAME.bmp`; `--pixsave FRAME` (`PixTraceSave`) saves that frame's. A difference that does not come back can
+  be looked at this way.
 - Compare pictures of the settled build and a Rust build, in one test folder. Plain is not settled. Results, costs and limits:
   `src/rust/notes/pix_trace.md`.
 

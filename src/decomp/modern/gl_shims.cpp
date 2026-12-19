@@ -859,6 +859,11 @@ static inline void call_glGetIntegerv(GLenum pname, GLint *params)
         gls_note(params, query_size(pname));
 #endif
 }
+// How often the game has cleared: a frame without a clear shows what the window's buffer held before (modern/pix_trace.cpp).
+extern "C" unsigned gl_shim_clears;
+unsigned gl_shim_clears;
+static inline void call_glClear(GLbitfield mask) { gl_shim_clears++; glClear(mask); }
+#define glClear call_glClear
 #define glViewport call_glViewport
 #define glReadPixels call_glReadPixels
 #define glGetIntegerv call_glGetIntegerv

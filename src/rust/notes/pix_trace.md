@@ -21,7 +21,11 @@ How to use it: docs/tools.md, "The picture hash".
 - One hash for each cell of a 16 x 9 grid, rows from the top in both back ends, and one over the cells.
 - The loading screen is left out, and so is the rest of a frame that showed it: how often it draws depends on real time, and the
   frame of a level load shows what it left in the window's buffers. **Observed** (the game agent): the picture of `bitmaps-console` at
-  frame 600, where it loads a level, came out in two versions, with the OpenGL and renderer traces identical. Nothing is written before the first save load.
+  frame 600, where it loads a level, came out in two versions, with the OpenGL and renderer traces identical. 
+- **Correction, the same day:** that picture is not the loading screen's. **Observed** in `writer-tex-packed-load`: frame 600, which
+  orders the load, makes 277 OpenGL calls, one draw and no clear, against 4,473 calls and 2 clears the frame before; the load
+  itself runs in frame 601. So the frame draws the interface over whatever older picture the swapped buffer holds (which one, the
+  driver decides: Inferred). Under OpenGL a frame in which the game clears nothing is now left out. Vulkan clears every frame. Nothing is written before the first save load.
 - Frame 0 is left out too. It is the rest of the frame that asked for the load, so it shows the main menu, whose animation runs on
   real time. **Observed:** the first version wrote it, and one of six runs differed there, in two cells.
 - The pixels lie in one `malloc` buffer. The game's `operator new` takes memory from its current pool, so a buffer from `new`
@@ -54,8 +58,19 @@ Settled twice and `--rust` once, in one folder, 2560 x 1440. "All four": the sta
 
 The save the run wrote was dated 2026-12-31 12:00:27 UTC in the settled and in the Rust run.
 
-**One Vulkan picture that did not repeat:** in the first session one `--rust` run under Vulkan differed from all others in one
-cell of one picture (frame 3,480, cell 8,3). Eight other runs, three of them `--rust`, had the usual picture. The cause is **Unknown**.
+## One pixel that does not repeat (Observed, 2026-12-19)
+
+Now and then one cell of one picture differs between two runs of the same exe. It is one pixel. In `lateboss-titus`, whose runs
+were repeated most: frame 200, pixel 1216,688 was 74,74,74 in one run of thirteen and 0,0,0 otherwise; frame 2,040, pixel 1088,527
+was 64,65,63 in one run and 18,16,9 in two others. Every other pixel, and the state, OpenGL and renderer traces of every
+frame, were identical. Both x are multiples of 64, and both y lie at a multiple of 16. It was seen under OpenGL (three scenarios of
+the first 60 pairs) and under Vulkan (2 of 15 runs).
+**Inferred:** it arises below our calls, in the driver or the GPU (Intel Arc 140V, driver 32.0.101.8331). There is no value of the
+game to settle.
+
+**For the batch:** a picture that differs in one cell is looked at, not waved through. Run the second exe again with
+`--pixref` (the first run's `.pix.txt`): a real difference comes back at the same frame, and `node tools/pix-trace-diff.mjs A.bmp
+B.bmp` shows its pixels.
 
 ## What it costs (Observed, 2026-12-19; a rough figure, the machine was shared with nine agents)
 
