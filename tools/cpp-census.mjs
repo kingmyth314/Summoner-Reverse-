@@ -10,11 +10,13 @@
 //   live         reachable; "via" says when only multiplayer / editor / Direct3D, Glide / harness units lead to it
 // A live function may still never run (its caller's condition): that is for the notes, and --profile adds the counts.
 //
-// usage: node tools/cpp-census.mjs [BUILDDIR] [--plain PLAIN.tsv] [--list FILE.tsv] [--profile MERGED.profdata] [--answers NOTES.md] [--unit NAME]
+// usage: node tools/cpp-census.mjs [BUILDDIR] [--plain PLAIN.tsv] [--skip UNITS] [--list FILE.tsv] [--profile MERGED.profdata] [--answers NOTES.md] [--unit NAME]
 //   BUILDDIR: default build/link-exp-clang-x64-rust (a finished build: obj/*.obj, objs.rsp). Needs CLANG_DIR.
 //   --plain: the --list of a build without Rust (plain or settled): makes "ported" a proof. Without it "ported" is a name match.
 //   --list: one line per function: unit, name, instructions, kind, answer, via, count, callers (tab separated).
-//   --answers: the notes' list (rows "| unit | `name` | n | answer ..."): reports functions that have no row, and rows that are gone.
+//   --skip: a regular expression of units to leave out of the ledger's totals and of --answers (a round's own units).
+//   --answers: the notes' list (rows "| unit | `name` | n | answer | reason |"): functions without a row, rows whose answer
+//              changed, rows whose function is gone.
 //   --unit: prints that unit's functions.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
@@ -23,7 +25,7 @@ import { fileURLToPath } from "node:url";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), ".."), args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-const valued = ["--plain", "--list", "--profile", "--answers", "--unit"];
+const valued = ["--skip", "--plain", "--list", "--profile", "--answers", "--unit"];
 const dir = resolve(args.find((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1])) || join(repo, "build", "link-exp-clang-x64-rust"));
 const CLANG = process.env.CLANG_DIR;
 if (!CLANG || !existsSync(join(dir, "objs.rsp"))) { console.error("set CLANG_DIR, and name a finished --rust build folder (objs.rsp)"); process.exit(2); }
@@ -143,7 +145,8 @@ const klass = (u) => u.startsWith("rust:") ? "rust" : /^modern_(agent|repro|.*tr
 for (const n of nodes) n.klass = klass(n.unit);
 // combat.cpp's hooks: the body after rc_divert() never runs without RUST_COMBAT_CHECK (rc_divert returns true).
 for (const n of nodes) if (n.code && !n.rust && n.refs.has("_Z9rc_diverti") && !/^modern_rust_/.test(n.unit)) {
-  n.hook = true; for (const r of [...n.refs]) if (typeof r !== "string" || !/^_Z\d+rc_/.test(r)) n.refs.delete(r);
+  // Its alias (a constructor's other name at the same address) stays: living_combat() holds an inlined hook.
+  n.hook = true; for (const r of [...n.refs]) if (typeof r === "string" ? !/^_Z\d+rc_/.test(r) : !(nodes[r].unit === n.unit && nodes[r].at === n.at && nodes[r].code)) n.refs.delete(r);
 }
 const target = (r) => (typeof r === "string" ? globals.get(r) : r);
 function reach(block) {
@@ -182,9 +185,12 @@ const rows = fns.map((n) => {
   const isCpp = /(^|::|[ *&])cpp_|^[a-z_]+_cpp_|_cpp::/.test(n.d.replace(/\(.*/, "")), kind = kindOf(n);
   const answer = isCpp || n.hook ? "reference" : live[n.id] ? "live" : plain ? (plain.has(key(n.d)) ? "ported" : "unreachable") : twins.has(baseOf(n.d)) ? "ported" : "unreachable";
   const via = answer === "live" ? (vias.find(([, s]) => !s[n.id]) || [""])[0] : "";
-  return { unit: n.unit, klass: n.klass, name: n.d.replace(/\t/g, " "), sym: n.name, ins: n.ins, kind, answer, via, hook: !!n.hook, count: counts ? counts.get(n.name) : undefined,
+  return { unit: n.unit, klass: n.klass, name: n.d.replace(/\t/g, " "), sym: n.name, ins: n.ins, kind, answer, via, hook: !!n.hook, count: counts ? counts.get(n.name) || 0 : undefined,
     callers: [...(callers.get(n.id) || [])].map((i) => `${nodes[i].unit.replace(/^rust:.*/, "rust")}:${nodes[i].d.replace(/\(.*/, "")}`) };
 });
+// The ledger's answer. A run measured by --profile beats the graph: the compiler folds some calls away (a tiny inlined body, a global's
+// constructor turned into data), and the function still has to be ported.
+for (const r of rows) r.final = r.answer === "reference" ? "reference" : r.count > 0 || (r.answer === "live" && !r.via) ? "to port" : r.answer === "ported" ? "ported" : "dead";
 const T = (rs) => `${String(rs.length).padStart(5)} functions, ${String(rs.reduce((s, r) => s + r.ins, 0)).padStart(7)} instructions`;
 console.log(`${objs.length} objects, ${nodes.length} symbols, ${rows.length} C++ functions in game/ and vsdk/ units`);
 for (const k of ["game", "multiplayer", "script editor", "Direct3D, Glide"]) {
@@ -208,13 +214,18 @@ const rest = {}; for (const n of nodes) if (n.code && !n.rust && live[n.id] && n
 console.log("\noutside game/ and vsdk/, live C++ and C:"); for (const [g, x] of Object.entries(rest).sort((a, b) => b[1].ins - a[1].ins)) console.log(`  ${g.padEnd(44)}${String(x.units.size).padStart(4)} units ${String(x.n).padStart(5)} functions, ${String(x.ins).padStart(7)} instructions`);
 if (opt("--unit")) for (const r of rows.filter((x) => x.unit.includes(opt("--unit")))) console.log([r.name, r.ins, r.kind, r.answer, r.via, r.count ?? "", r.callers.slice(0, 5).join(", ")].join(" | "));
 if (opt("--list")) writeFileSync(opt("--list"), rows.map((r) => [r.unit, r.name, r.ins, r.kind, r.answer, r.via, r.count ?? "", r.callers.slice(0, 12).join(","), r.sym, r.klass].join("\t")).join("\n") + "\n");
+const skip = opt("--skip") ? new RegExp(opt("--skip")) : null;
+const led = rows.filter((x) => x.klass === "game" && x.final !== "reference" && !(skip && skip.test(x.unit)));
+console.log(`\nthe ledger's totals (game units${skip ? " without " + opt("--skip") : ""}${counts ? ", with the profile's runs" : ""}):`);
+for (const a of ["to port", "ported", "dead"]) { const r = led.filter((x) => x.final === a), b = r.filter((x) => x.kind === "body"); console.log(`  ${a.padEnd(9)}${T(r)}, of them bodies ${T(b).trim()}${counts && a === "to port" ? "; never run in the profile " + r.filter((x) => !x.count && x.kind !== "static initialiser").length : ""}`); }
 if (opt("--answers")) {
-  const key = (u, n) => u + "|" + n.replace(/\(.*/, ""), have = new Set();
-  for (const l of readFileSync(opt("--answers"), "utf8").split(/\r?\n/)) { const m = /^\| (\S+) \| `([^`]+)` \| \d+ \|/.exec(l); if (m) have.add(key(m[1], m[2])); }
-  const now = rows.filter((x) => x.klass === "game" && x.answer !== "reference"), nk = new Set(now.map((r) => key(r.unit, r.name)));
-  const miss = now.filter((r) => r.kind === "body" && !have.has(key(r.unit, r.name))), gone = [...have].filter((k) => !nk.has(k));
-  console.log(`\n${opt("--answers")}: ${have.size} rows; ${miss.length} bodies without a row; ${gone.length} rows whose function is gone`);
+  const key = (u, n) => u + "|" + n.replace(/\s+/g, ""), have = new Map();
+  for (const l of readFileSync(opt("--answers"), "utf8").split(/\r?\n/)) { const m = /^\| (\S+) \| `(.+?)` \| \d+ \| ([^|]+?) \| (.*) \|$/.exec(l); if (m) have.set(key(m[1], m[2].replace(/\\\|/g, "|")), [m[3], m[4]]); }
+  const nk = new Map(led.map((r) => [key(r.unit, r.name), r])), miss = led.filter((r) => !have.has(key(r.unit, r.name))), gone = [...have.keys()].filter((k) => !nk.has(k));
+  // Without --profile a row that rests on the coverage cannot be judged again, so it is not called changed.
+  const changed = [...have].filter(([k, [a, why]]) => nk.has(k) && nk.get(k).final !== a && !(!counts && /coverage/.test(why)));
+  console.log(`\n${opt("--answers")}: ${have.size} rows; ${miss.length} functions without a row; ${changed.length} rows whose answer changed; ${gone.length} rows whose function is gone or now a reference`);
   const mu = {}; for (const r of miss) mu[r.unit] = (mu[r.unit] || 0) + 1;
   for (const [u, n] of Object.entries(mu).sort((x, y) => y[1] - x[1])) console.log(`  ${String(n).padStart(4)} without a row in ${u}`);
-  for (const r of miss.slice(0, 60)) console.log(`  no row: ${r.unit} ${r.name} ${r.ins} ${r.answer}`); for (const g of gone.slice(0, 60)) console.log(`  gone: ${g}`);
+  for (const [k, [a]] of changed) console.log(`  changed: ${k}: ${a} -> ${nk.get(k).final}`); for (const g of gone) console.log(`  gone: ${g}`);
 }
