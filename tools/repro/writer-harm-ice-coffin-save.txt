@@ -1,0 +1,39 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Setup: tools/savetest-setup.mjs setup before the run, restore
+# after it. Lanes: char_harm (status_set_8, status_set_1c), char_records (load_state's coffin branch). Flece and
+# Rosalind are put in ice coffins (no_resist on) and one hit is taken by Flece's; the game is saved while both last,
+# and that save is loaded: the coffins' effects are made again; then both run out. WRITES savetest\quicksave.sav.
+# Harness: callt of fx_create_spell_effect_at, savenow, loadsave. After the load the frame counter restarts and no
+# hit is given: the coffins only run out.
+# 700 + 2400 frames = 52 s.
+#ini ConsoleKeys Numpad1=no_resist
+#ini Debug FileTrace=1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=700
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+callt 48cab0 0x24 1965158 1967160 100 0 0
+atframe 260
+callt 48cab0 0x24 1965158 1968161 100 0 0
+atframe 400
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 520
+party
+savenow
+atframe 600
+party
+atframe 700
+info
+loadsave quicksave.sav
+atframe 300
+info
+party
+capturefull hcs-300
+atframe 1200
+party
+atframe 2400
+info
+party

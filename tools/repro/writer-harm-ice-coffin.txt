@@ -1,0 +1,57 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_harm. The ice coffin's own HP: Flece and Rosalind
+# are frozen (no_resist on), then hit by lightning until the coffin's value is used up (add_hp with status 16,
+# status_set_1c) and it breaks; a sleeper woken by a hit; a third coffin left to run out. Harness: callt of
+# fx_create_spell_effect_at (0x48cab0), as writer-harm-status-all.
+# 3000 frames = 50 s.
+#ini ConsoleKeys Numpad1=no_resist
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3000
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+callt 48cab0 0x24 1965158 1967160 100 0 0
+atframe 260
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 320
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 380
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 440
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 500
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 560
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 700
+party
+callt 48cab0 0x24 1965158 1968161 100 0 0
+atframe 780
+callt 48cab0 0xf 1965158 1968161 100 0 0
+atframe 840
+callt 48cab0 0xf 1965158 1968161 100 0 0
+atframe 900
+callt 48cab0 0xf 1965158 1968161 100 0 0
+atframe 960
+callt 48cab0 0xf 1965158 1968161 100 0 0
+atframe 1020
+callt 48cab0 0xf 1965158 1968161 100 0 0
+atframe 1080
+callt 48cab0 0xf 1965158 1968161 100 0 0
+atframe 1200
+party
+callt 48cab0 0x43 1965158 1967160 100 0 0
+atframe 1300
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 1400
+callt 48cab0 0x5 1965158 1967160 100 0 0
+callt 48cab0 0x24 1968161 1965158 100 0 0
+atframe 1500
+party
+capturefull hic-1500
+atframe 2900
+party
+atframe 3000
+info

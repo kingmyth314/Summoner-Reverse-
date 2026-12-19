@@ -1,0 +1,51 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; Jekhar in Hero's Platemail, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_records (apply_hero_model with the light and the
+# heavy mesh), bitmaps (textures replaced at run time). Version 2: version 1 undressed Rosalind and only took
+# Jekhar's suit off, since F6 is Jekhar here (Observed). Jekhar's suit off (light model), on (heavy), the Warrior's
+# Platemail in its place, the Chainmail Tunic (heavy to light), the Hero's Platemail on again. Player path. Rows from
+# version 1's capture of the list.
+# 1300 frames = 22 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1300
+atframe 120
+info
+party
+postkey F6
+atframe 180
+postkey I
+atframe 260
+capturefull ra2-260
+atframe 280
+drag 243 230 760 420
+atframe 360
+capturefull ra2-360
+atframe 380
+drag 760 454 243 230
+atframe 460
+capturefull ra2-460
+atframe 480
+drag 760 432 243 230
+atframe 560
+capturefull ra2-560
+atframe 580
+drag 760 409 243 212
+atframe 660
+capturefull ra2-660
+atframe 680
+postkey Esc
+atframe 840
+party
+capturefull ra2-840
+atframe 860
+postkey I
+atframe 940
+drag 760 432 243 230
+atframe 1020
+capturefull ra2-1020
+atframe 1040
+postkey Esc
+atframe 1200
+party
+capturefull ra2-1200
+atframe 1300
+info

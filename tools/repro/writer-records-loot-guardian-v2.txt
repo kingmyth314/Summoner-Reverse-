@@ -1,0 +1,25 @@
+# testsaves/16-general-wentao.sav (Liangshan; all four heroes)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records (monster_drop_loot: the Guardian of the
+# Shrine's Ring of Forest). Version 2: in version 1 the character stayed "dying" at 0 HP and dropped nothing, because
+# his script waits for "go" (Observed in the trace and the script table). Here he gets it first, through the game's
+# own function. Harness: callstr of script_npc_send_go (0x4ce320), npcgoto, npckill.
+# 800 frames = 13 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=800
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+npcgoto Guardian of the Shrine
+callstr 4ce320 Guardian~of~the~Shrine
+atframe 240
+callstr 4ce320 Guardian~of~the~Shrine
+atframe 300
+npckill Guardian of the Shrine
+atframe 640
+items 14
+party
+atframe 800
+info

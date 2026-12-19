@@ -1,0 +1,35 @@
+# testsaves/playthrough/pt-01-masad-after-barbarian.sav (Masad; Joseph)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records (monster_drop_loot: the Worn Katana that the
+# scout $npc002 always drops in Masad). Version 2: in version 1 the character stayed "dying" at 0 HP and dropped
+# nothing, because his script waits for "go" (Observed in the trace and the script table). Here he gets it first,
+# through the game's own function. Harness: callstr of script_npc_send_go (0x4ce320), npcgoto, npckill.
+# 1300 frames = 22 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1300
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+npcgoto Orenian Scout#$npc002
+callstr 4ce320 Orenian~Scout#$npc002
+atframe 240
+callstr 4ce320 Orenian~Scout#$npc002
+atframe 300
+npckill Orenian Scout#$npc002
+atframe 640
+items 14
+party
+atframe 680
+npcgoto Orenian Scout#$npc031
+callstr 4ce320 Orenian~Scout#$npc031
+atframe 740
+callstr 4ce320 Orenian~Scout#$npc031
+atframe 800
+npckill Orenian Scout#$npc031
+atframe 1140
+items 14
+party
+atframe 1300
+info

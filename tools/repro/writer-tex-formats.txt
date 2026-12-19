@@ -1,0 +1,39 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock; three heroes)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: gl_backend (every pixel converter), bitmaps
+# (bm_set_reduced, bm_set_reduce_textures, total sizes). The driver test result gl_packed_pixels_supported
+# (0x2f1335c) is poked to 1, then to 0; after each, the console's change_texture_res halves all textures and restores
+# them, which marks every texture for upload again, so each format goes through the packed and the plain converters.
+# Console command and harness (poke).
+# 760 frames = 13 s.
+#ini ConsoleKeys Numpad1=change_texture_res
+#ini Registry PackedPixels=dword:00000001
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=760
+atframe 60
+capturefull tfm-60
+atframe 100
+info
+peek 2f1335c 1
+poke 2f1335c 1
+postkey Numpad1
+atframe 160
+capturefull tfm-160
+atframe 200
+postkey Numpad1
+atframe 260
+capturefull tfm-260
+postkey Left 90
+atframe 400
+poke 2f1335c 0
+postkey Numpad1
+atframe 460
+capturefull tfm-460
+atframe 500
+postkey Numpad1
+atframe 560
+capturefull tfm-560
+postkey Left 90
+atframe 700
+info
+atframe 760
+info

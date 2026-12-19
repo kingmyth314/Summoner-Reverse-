@@ -1,0 +1,58 @@
+# testsaves/playthrough/pt-20-eleh-joseph-found.sav (Eleh; Joseph, Flece; Orenian soldiers)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records (monster_drop_loot: the dropped weapon and
+# shield, unlocked and locked containers, the Slave Pit Key). Samurai, archers and a soldier who wield what they
+# drop, then the Slave Driver with the key. Harness: npcgoto, npckill (no experience: its damage has no source).
+# 2400 frames = 40 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+npcdead Orenian Samurai#$npc031
+npcgoto Orenian Samurai#$npc031
+atframe 220
+npckill Orenian Samurai#$npc031
+atframe 480
+items 14
+atframe 520
+npcdead Orenian Archer#$npc028
+npcgoto Orenian Archer#$npc028
+atframe 560
+npckill Orenian Archer#$npc028
+atframe 820
+items 14
+atframe 860
+npcdead Orenian Soldier#$npc024
+npcgoto Orenian Soldier#$npc024
+atframe 900
+npckill Orenian Soldier#$npc024
+atframe 1160
+items 14
+atframe 1200
+npcdead Orenian Samurai#$npc116
+npcgoto Orenian Samurai#$npc116
+atframe 1240
+npckill Orenian Samurai#$npc116
+atframe 1500
+items 14
+atframe 1540
+npcdead Orenian Archer#$npc013
+npcgoto Orenian Archer#$npc013
+atframe 1580
+npckill Orenian Archer#$npc013
+atframe 1840
+items 14
+atframe 1880
+npcdead Slave Driver#$key
+npcgoto Slave Driver#$key
+atframe 1920
+npckill Slave Driver#$key
+atframe 2180
+items 14
+atframe 2240
+capturefull rlw-2240
+atframe 2400
+info

@@ -1,0 +1,55 @@
+# testsaves/07-fire-salamanka.sav (the hills; all four heroes)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records. monster_drop_loot for three golem kinds and
+# the Fire Salamanka with gold always dropped: gold alone, items in a container, locks. Harness: npcgoto and npckill
+# (no experience: its damage has no source). Then X picks up what is near.
+# 2600 frames = 43 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2600
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+npcgoto Broken Brass Golem#$npc026
+atframe 220
+npckill Broken Brass Golem#$npc026
+atframe 500
+items 12
+atframe 540
+npcgoto Brass Golem#$npc034
+atframe 580
+npckill Brass Golem#$npc034
+atframe 860
+items 12
+atframe 900
+npcgoto Iron Golem#$npc035
+atframe 940
+npckill Iron Golem#$npc035
+atframe 1220
+items 12
+atframe 1260
+npcgoto Iron Golem#$npc036
+atframe 1300
+npckill Iron Golem#$npc036
+atframe 1580
+items 12
+atframe 1620
+npcgoto Broken Brass Golem#$npc027
+atframe 1660
+npckill Broken Brass Golem#$npc027
+atframe 1940
+items 12
+atframe 1980
+npcgoto Fire Salamanka
+atframe 2020
+npckill Fire Salamanka
+atframe 2300
+items 12
+atframe 2360
+key X
+atframe 2420
+info
+capturefull rlg-2420
+atframe 2600
+info

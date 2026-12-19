@@ -1,0 +1,66 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers; Joseph, Flece; two potions in the inventory)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_harm (status_effect_add_from_item,
+# refresh_item_status_effects, the statuses held by an item), char_records. Four pieces with a lasting effect are
+# added (Luminos Ring: light, Ring of Invisibility, Onslaught Ring: empower, Necklace of Anshu: regenerate), then put
+# on and taken off by dragging on the inventory screen, the player's way. Harness only for the four items (callt
+# 46b980, identify). Rows as the list is sorted: 2 potions, then the rings by type. Positions from
+# inventory_button_defs, as writer-inv-basic, whose drags equipped.
+# 2700 frames = 45 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2700
+atframe 100
+info
+party
+callt 46b980 202 1 -1 1
+callt 46b980 203 1 -1 1
+callt 46b980 212 1 -1 1
+callt 46b980 256 1 -1 1
+identify Luminos~Ring
+identify Ring~of~Invisibility
+identify Onslaught~Ring
+identify Necklace~of~Anshu
+items 1
+atframe 120
+postkey F5
+atframe 180
+postkey I
+atframe 260
+capture hwe-260
+atframe 280
+drag 760 252 481 165
+atframe 360
+drag 760 229 219 577
+atframe 440
+drag 760 229 279 577
+atframe 520
+capture hwe-520
+atframe 540
+postkey Esc
+atframe 900
+party
+capture hwe-900
+atframe 960
+postkey I
+atframe 1040
+drag 760 207 219 577
+atframe 1120
+capture hwe-1120
+atframe 1140
+postkey Esc
+atframe 1800
+party
+postkey I
+atframe 1880
+drag 279 577 760 300
+atframe 1960
+drag 481 165 760 300
+atframe 2040
+drag 219 577 760 300
+atframe 2120
+capture hwe-2120
+atframe 2140
+postkey Esc
+atframe 2400
+party
+atframe 2700
+info
