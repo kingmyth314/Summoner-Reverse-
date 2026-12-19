@@ -65,7 +65,7 @@ The constructors of the two console commands and of the name pool stay C++ (stat
 | `jpeg_write_file` | the Rust writes `<name>.rust-check`; the files are compared, the second removed | a (`writer-shot-jpeg`) |
 
 The reach is Observed on the C++ build (reach-r6.md and the game agent's runs of 2026-12-19). Class a also needs the identical
-traces of the acceptance; see Results for what had run. Every one of the 60 has a mutant in the difftest, so none is
+traces of the acceptance: see Results. Every one of the 60 has a mutant in the difftest, so none is
 class (c).
 
 ## How the check mode works
@@ -107,11 +107,28 @@ Where the Rust differs on purpose (both counted in the report line):
 
 ## Results
 
-@@RESULTS@@
+Observed, 2026-12-19:
+
+| Check | Result |
+|---|---|
+| `cargo test --release` | 248 passed (4 new) |
+| strict sweep of the three units | 71 matched, 0 lost |
+| the one link build, `--rust` (commit 70ddae89) | unresolved 0; multiply defined 0 |
+| difftest | seeds 1, 2 and 3: each the 8,461 pictures of the 11 archives and 200,000 random calls, about 6 GB of pixels and buffers: 0 differences |
+| mutants | 60 of 60 caught |
+| check build in the difftest | 0 differences in 86,120 compared calls; faults 1 and 2 both reported |
+| acceptance (the game agent, exes of b6359c61) | **accepted**: `writer-load-hops`, `writer-tex-formats`, `writer-shot-jpeg`, `bitmaps-console` and, under Vulkan, `bitmaps-console-vulkan`, `writer-lights-fire-vulkan`: settled against `--rust` identical in state, GrTrace, GlTrace, captures and every picture that counts; 4 JPEGs and 2 Targas byte-identical |
+| `--rust-check` in the game, 4 scenarios | 0 differences in 3.6 million compared calls; names cut 0, JPEGs above 1,024 rows 0 |
+| planted faults | 1 caught by GlTrace (2,393 of 2,401 frames), 33 pictures and all 14 captures, not by GrTrace or the state; 2 caught by `--rust-check` alone (`bm_load differs`) |
+| not counted | PixTrace pictures taken on a frame that loads a level differ with identical OpenGL calls; the settled build does the same against itself. The check exe draws the loading bar another number of times (level_load.md) |
+
+Found while the tests were written, all in the tests, none in the port: made-up .tga files whose packets ran past the file's end;
+a mutant that changed nothing; an index range too small to show the `bm_handle_to_index` mutant; and a case of `bm_replace_file`
+(a half-size bitmap replaced by a file without levels) that came up only by luck and is now set up on purpose.
 
 ## What the lead must run
 
-1. The acceptance requested in `R11\game\requests.md` (settled against `--rust`, `--rust-check`, the two faults).
+1. (Done: the acceptance, by the game agent, 2026-12-19 17:48.)
 2. The merged tree's builds, the full sweep and `check.mjs`.
 3. `tools/rust-bitmaps-difftest.mjs` to `docs/tools.md`, and C290's note: the Rust build writes the tall picture.
 
@@ -120,4 +137,4 @@ counter, and the report line says so. Their cost was not measured (the round's r
 
 ## Times (from `date`, 2026-12-19)
 
-Start 15:47; pre-port check done about 15:55; first build of the Rust 16:01; first full difftest about 16:08; end @@END@@.
+Start 15:47; pre-port check done about 15:55; first build of the Rust 16:01; first full difftest about 16:08; end 18:07.
