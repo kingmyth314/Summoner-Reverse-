@@ -116,7 +116,12 @@ scenario reaches it; (b): the difftest covers it and a mutant of it is caught.
 | set_armour_alt_texture | 0x462c80 | recorded | 59 | (a), (b) |
 | living_entity_reset_tables | 0x462d80 | compared | 107 | (a), (b) |
 | hero_model_prefix | 0x462ec0 | compared | 1,924,188 | (a), (b) |
-| cmd_chance_gold | 0x463080 | trace-only | 0 | (b); (a) by the writer's `writer-records-loot-*` once run |
+| cmd_chance_gold | 0x463080 | trace-only | 0 | (a) since: `writer-harm-console` and two more; (b) |
+
+**Branches of `monster_drop_loot` (the game agent's branch counts, Observed, 2026-12-19).** Reached: gold, the table, the
+container (locked and unlocked), one unique item (Azha's Femur). Reached by no run so far, so class (b) alone: the other
+eight unique items and the dropped weapon and shield. `tools/repro/char_records-loot-korel.txt` and `-loot-zane.txt` aim at
+two of those items and at the held weapon (written without a run). The multiplayer lines are class (b) too.
 
 Not ported here, of the split's 32:
 - `living_entity_create` (0x461b80): already Rust since round 3 (module `characters`).
