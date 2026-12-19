@@ -1,0 +1,48 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_harm. What writer-harm-damage-all gave a corpse
+# (Flece had died at frame 960): the failed dark void 0x67 (five statuses at once), then cured; dark void 0x65 with
+# resistance (it fails into 0x67 or kills), revived after each; the four winds dragon's 0x6a on a healthy target; the
+# water dragon's 0x69 on the living. Harness: callt of fx_create_spell_effect_at (0x48cab0), as
+# writer-harm-damage-all.
+# 2400 frames = 40 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 120
+info
+party
+atframe 180
+callt 48cab0 0x67 1965158 1968161 100 0 0
+atframe 300
+callt 48cab0 0x1 1965158 1968161 100 0 0
+atframe 360
+callt 48cab0 0x65 1965158 1968161 100 0 0
+atframe 620
+callt 48cab0 0x5 1965158 1968161 100 0 0
+atframe 760
+callt 48cab0 0x1 1965158 1968161 100 0 0
+atframe 820
+callt 48cab0 0x6a 1965158 1968161 100 0 0
+atframe 960
+callt 48cab0 0x1 1965158 1968161 100 0 0
+callt 48cab0 0x5 1965158 1968161 100 0 0
+atframe 1080
+callt 48cab0 0x67 1965158 1967160 100 0 0
+atframe 1200
+callt 48cab0 0x1 1965158 1967160 100 0 0
+atframe 1260
+callt 48cab0 0x65 1965158 1967160 100 0 0
+atframe 1520
+callt 48cab0 0x5 1965158 1967160 100 0 0
+atframe 1660
+callt 48cab0 0x1 1965158 1967160 100 0 0
+atframe 1720
+callt 48cab0 0x6a 1965158 1967160 100 0 0
+atframe 1860
+callt 48cab0 0x1 1965158 1967160 100 0 0
+callt 48cab0 0x5 1965158 1967160 100 0 0
+atframe 2000
+callt 48cab0 0x69 1965158 1967160 100 0 0
+atframe 2100
+party
+atframe 2400
+info

@@ -1,0 +1,29 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_harm (monsters' specials on the heroes,
+# regeneration and death in a real fight), char_motion (a crowd that pushes, flinches, footsteps), char_records
+# (experience from a kill). The party is put beside a Blue Minotaur, then Frozen Bone Knights, and fights by its own
+# AI with no immortal. Harness: npcgoto only.
+# 3300 frames = 55 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3300
+atframe 120
+info
+party
+postkey Numpad1
+atframe 200
+npcgoto Blue Minotaur#1m
+atframe 900
+party
+capturefull hmf-900
+atframe 1500
+party
+npcgoto Frozen Bone Knight#1b
+atframe 2200
+party
+capturefull hmf-2200
+atframe 3000
+party
+items 15
+atframe 3300
+info
