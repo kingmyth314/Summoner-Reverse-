@@ -1,0 +1,61 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha stands by, no enemy within 27 units)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_harm. The spells that take or give HP, AP or a
+# level, on Flece, with resistance as it is: lightning, icy sleep, meteor, Pyrul's and Machival's meteor, life drain,
+# power leech, the dragons' 0x6a and 0x6b, dark void and its failure, then heal, vitalize and cure. Laharah's scream
+# (0x66) last: everyone but its caster. Harness: callt of fx_create_spell_effect_at (0x48cab0: spell, caster handle,
+# target handle, ms, 0, 0), the effect spell_cast_execute makes for the death spells; its hit runs get_hit_by_spell
+# as a cast does (source type 0). The handles (Joseph 1965158, Flece 1967160, Rosalind 1968161) are those of round
+# 10's traces of this save.
+# 2400 frames = 40 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 120
+info
+party
+atframe 180
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 250
+callt 48cab0 0x21 1965158 1967160 100 0 0
+atframe 320
+callt 48cab0 0x1c 1965158 1967160 100 0 0
+atframe 390
+callt 48cab0 0x0 1965158 1967160 100 0 0
+atframe 460
+callt 48cab0 0x4f 1965158 1967160 100 0 0
+atframe 530
+callt 48cab0 0x64 1965158 1967160 100 0 0
+atframe 600
+callt 48cab0 0x4 1965158 1967160 100 0 0
+atframe 670
+callt 48cab0 0xd 1965158 1967160 100 0 0
+atframe 740
+callt 48cab0 0x11 1965158 1967160 100 0 0
+atframe 810
+callt 48cab0 0x6b 1965158 1967160 100 0 0
+atframe 880
+callt 48cab0 0x0 1965158 1967160 100 0 0
+atframe 950
+callt 48cab0 0x6a 1965158 1967160 100 0 0
+atframe 1020
+callt 48cab0 0x1 1965158 1967160 100 0 0
+atframe 1090
+callt 48cab0 0x0 1965158 1967160 100 0 0
+atframe 1160
+callt 48cab0 0x67 1965158 1967160 100 0 0
+atframe 1230
+callt 48cab0 0x1 1965158 1967160 100 0 0
+atframe 1300
+callt 48cab0 0x0 1965158 1967160 100 0 0
+atframe 1400
+party
+callt 48cab0 0x66 1965158 1965158 100 0 0
+atframe 1500
+capturefull hda-1500
+atframe 1700
+party
+atframe 1760
+callt 48cab0 0x66 1968161 1968161 100 0 0
+atframe 2000
+party
+atframe 2400
+info
