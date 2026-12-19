@@ -10,7 +10,8 @@
 //     E <epoch>
 //     P <frame> <w>x<h> h <hash of the cells> <144 cell hashes, row by row from the top left>
 // Nothing before the first epoch (a save load) nor at its frame 0, which is the rest of the frame that asked for the load
-// (the main menu, whose pictures depend on real time); nothing from the loading screen (how often it draws depends on real time),
+// (the main menu, whose pictures depend on real time); nothing from the loading screen, nor from the rest of a
+// frame that showed it (how often it draws, and so what it leaves in the window's buffers, depends on real time),
 // one line a frame at most. PixTraceLast (default StateTraceLast): the last frame, always written; none after it.
 // PixTracePlant=FRAME X Y (OpenGL): a test of the check itself: at that frame the red of the window's pixel X, Y (from the
 // top left) is changed by one level before the picture is read. FRAME must be one that is written.
@@ -41,6 +42,7 @@ enum { PT_COLS = 16, PT_ROWS = 9 };
 
 static int pt_every = -1;               // -1: the keys not read yet; 0 off
 static int pt_last, pt_epoch = -1, pt_frame = -1;
+static int pt_load_epoch = -1, pt_load_frame = -1;      // the last frame in which the loading screen was shown
 static int pt_plant[3] = { -1, 0, 0 };
 static char pt_path[MAX_PATH];
 static FILE *pt_file;
@@ -82,7 +84,14 @@ bool modern_pix_trace_wanted()
             return false;
     }
     int frame = exp_repro_frame;
-    if (exp_repro_epochs <= 0 || frame <= 0 || loading_screen_active || (pt_last > 0 && frame > pt_last))
+    if (loading_screen_active) {
+        pt_load_epoch = exp_repro_epochs;
+        pt_load_frame = frame;
+        return false;
+    }
+    if (exp_repro_epochs <= 0 || frame <= 0 || (pt_last > 0 && frame > pt_last))
+        return false;
+    if (pt_load_frame == frame && pt_load_epoch == exp_repro_epochs)
         return false;
     if (frame % pt_every != 0 && frame != pt_last)
         return false;

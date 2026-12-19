@@ -1,0 +1,26 @@
+# testsaves/05-lord-korel.sav (beside Lord Korel)
+# Round-11 char_records porter, 2026-12-19, WRITTEN WITHOUT A RUN. Target: monster_drop_loot's branches that no run had
+# reached (the game agent's count, 2026-12-19): the unique drop "Jarl's Sword" and the dropped weapon and shield. Gold always
+# dropped (the console's chance_gold 1). Harness: npcgoto, npckill; X then opens what lies near. An equivalence test,
+# not a claim about the game. 1500 frames = 25 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+npcgoto Lord Korel
+atframe 240
+npckill Lord Korel
+atframe 700
+npcdead Lord Korel
+items 15
+atframe 760
+key X
+atframe 1000
+capturefull crl-korel-1000
+party
+atframe 1500
+info

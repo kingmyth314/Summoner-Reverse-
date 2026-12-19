@@ -32,6 +32,9 @@
 #ifdef RUST_CHAR_HARM
 #include "engine/rust/char_harm_rust.h"   // the Rust port, round 11 (first: it empties MODERN_FINAL)
 #endif
+#ifdef RUST_CHAR_RECORDS
+#include "engine/rust/char_records_rust.h"   // first: it empties MODERN_FINAL (round 11 of the Rust port)
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -274,6 +277,10 @@ inline float round_to_step(float x, float step)
     return (float)(int)((x + step * 0.5f) / step) * step;
 }
 
+#ifdef RUST_CHAR_RECORDS
+#define scale_stats_to_level cpp_scale_stats_to_level
+#define Character cr_cls
+#endif
 // 0x44ddb0  Confidence: exact (D14403: the divisor cast in its own parentheses gives the binary's fild /
 // fdivp, the bare cast fidiv; D10701; the skill copy is a struct assignment of 0x54 bytes, rep movsd 0x15). Frame: ap_mult
 // -4, v -8, hp_mult -0xc, i -0x10, sk -0x14, ap_cap -0x18, cur_ap -0x1c (the two clamped AP values, named
@@ -322,6 +329,10 @@ void Character::scale_stats_to_level()
         skill[i] = (ubyte)(int)(sk + 0.5f);
     }
 }
+#ifdef RUST_CHAR_RECORDS
+#undef scale_stats_to_level
+#undef Character
+#endif
 
 // 0x44e060  Confidence: exact. The members are built in declaration order: the 18 status slots (the
 // compiler's loop over the two GameTimers at +4 / +0x14 of each, count at ebp-0x18, stride 0x20),
@@ -340,6 +351,10 @@ Character::~Character()
     type = 0;
 }
 
+#ifdef RUST_CHAR_RECORDS
+#define init cpp_init
+#define Character cr_cls
+#endif
 // 0x44e1c0 living_entity_init  Confidence: exact (a VC6 byte match once charinfo_create_character_instance
 // takes `int summon`, the m-1020 worker 9 header change; with the bool declaration only the setne differs;
 // D11703: locals renamed for the D6101 buckets, the mempool choice through a local, the hero test a switch,
@@ -349,6 +364,9 @@ Character::~Character()
 // -0x78, this -0xe0; the rest are inline-expansion temporaries. The fifth argument (a bool, D6105) is not read.
 void Character::init(int type, int info_index, const vector3 *pos, const matrix *orient, bool unused,
                      int level)
+#ifdef RUST_CHAR_RECORDS
+#undef init
+#endif
 {
     Mempool *pool;
     vector3 light_posk;
@@ -519,23 +537,49 @@ void Character::init(int type, int info_index, const vector3 *pos, const matrix 
     }
     find_foot_bones();
 }
+#ifdef RUST_CHAR_RECORDS
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define get_name cpp_get_name
+#define Character cr_cls
+#endif
 // 0x44ed90  Confidence: exact.
 char *Character::get_name()
 {
     return name;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef get_name
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define set_name cpp_set_name
+#define Character cr_cls
+#endif
 // 0x44edb0  Confidence: exact (strcpy expanded as repne scasb / rep movs: VC6 /Od keeps strcpy
 // intrinsic).
 void Character::set_name(const char *name)
 {
     strcpy(this->name, name);
 }
+#ifdef RUST_CHAR_RECORDS
+#undef set_name
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define deinit cpp_deinit
+#define Character cr_cls
+#endif
 // 0x44edf0 living_entity__vfunc0 (vtable slot 0)  Confidence: exact. p at ebp-4, c at ebp-8, this
 // at ebp-0xc. The model is released when no other living entity uses the same ca_character.
 void Character::deinit()
+#ifdef RUST_CHAR_RECORDS
+#undef deinit
+#endif
 {
     Player *p;
     Character *c;
@@ -573,6 +617,9 @@ void Character::deinit()
         live_list_remove(this);
     type = 0;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef Character
+#endif
 
 #ifdef RUST_CHAR_MOTION
 #define is_in_view cpp_is_in_view
@@ -733,6 +780,13 @@ bool Character::has_line_of_sight_to(Character *target)
 #undef has_line_of_sight_to
 #endif
 
+#ifdef RUST_CHAR_RECORDS
+#define add_xp cpp_add_xp
+#define Character cr_cls
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 // 0x44fab0  Confidence: exact. Frame: lvl_up -4 (bool), max_level -8, ring_xp -0xc, points -0x10, cap
 // -0x14, msg -0x64, p -0x68, i -0x6c, pl -0x70, k -0x74, sk -0x78, this -0x7c. With `quiet` the level
 // feedback sound is skipped and a party member spends its skill points at once, round-robin over its
@@ -816,7 +870,20 @@ void Character::add_xp(int xp, bool quiet, bool from_net)
         }
     }
 }
+#ifdef RUST_CHAR_RECORDS
+#undef add_xp
+#undef Character
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define ring_add_xp cpp_ring_add_xp
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 // 0x44ffc0  Confidence: exact (key at ebp-0x1c, total -0x20, old -0x24; strcpy expanded). The ring's
 // experience is kept as a level-4 savegame integer, capped at `cap`.
 void ring_add_xp(const char *ring, int xp, int cap)
@@ -849,7 +916,19 @@ void ring_add_xp(const char *ring, int xp, int cap)
     savegame_state.set_int(4, key, total);
     ring_check_summon_unlock(ring, old, total);
 }
+#ifdef RUST_CHAR_RECORDS
+#undef ring_add_xp
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define ring_check_summon_unlock cpp_ring_check_summon_unlock
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 // 0x450220  Confidence: exact (the ?: temporaries of the seven XSTRs at ebp-4 .. -0x1c). A ring
 // crossing 60000 experience unlocks its summon; the four dragon rings must also be in the party
 // inventory. The Ring of Darkness has no message, and a ring that lands on exactly 60000 shows none
@@ -878,6 +957,12 @@ void ring_check_summon_unlock(const char *ring, int old_xp, int new_xp)
             hud_show_message(XSTR("Joseph acquired Summon Jade Dragon!", 320));
     }
 }
+#ifdef RUST_CHAR_RECORDS
+#undef ring_check_summon_unlock
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 
 // Shared body of rings_add_xp_all's eight blocks (a macro of ours: the code repeats it with the old
 // value kept in `old`).
@@ -889,6 +974,12 @@ void ring_check_summon_unlock(const char *ring, int old_xp, int new_xp)
     ASSIGN_MIN(total, total, cap);                                 \
     savegame_state.set_int(4, key, total)
 
+#ifdef RUST_CHAR_RECORDS
+#define rings_add_xp_all cpp_rings_add_xp_all
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 // 0x450420  Confidence: exact (oldv -4, key -0x20, total -0x24). Every ring gets the share, worn or
 // not; the darkness ring has no unlock check.
 void rings_add_xp_all(int xp, int cap)
@@ -913,6 +1004,12 @@ void rings_add_xp_all(int xp, int cap)
     RING_XP_ADD("jade_ring_xp");
     ring_check_summon_unlock("Ring of Jade", oldv, total);
 }
+#ifdef RUST_CHAR_RECORDS
+#undef rings_add_xp_all
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 
 #ifdef RUST_CHAR_HARM
 #define add_hp cpp_add_hp
@@ -1074,6 +1171,13 @@ bool Character::kill(int death_sub)
     if (drops[nx] != NULL)                                                             \
         nx++
 
+#ifdef RUST_CHAR_RECORDS
+#define monster_drop_loot cpp_monster_drop_loot
+#define Character cr_cls
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 // 0x450e30  Confidence: exact (D11703: locals renamed and declared bottom first for the D6101 buckets;
 // the three difficulty tests are one condition; the many inline-expansion temporaries
 // -0xc0..-0x470 are not declared). Frame: j -4, lock -8, box -0xc, bone -0x10, drops -0x50 (16),
@@ -1265,6 +1369,13 @@ void Character::monster_drop_loot()
     if (MP_IS_HOST() && nx > 0)
         container_spawn_loot(nx, drops, highlight, lock, &drop_pos1);
 }
+#ifdef RUST_CHAR_RECORDS
+#undef monster_drop_loot
+#undef Character
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 
 #ifdef RUST_CHAR_MOTION
 #define update_head_look cpp_update_head_look
@@ -1723,19 +1834,39 @@ float Character::distance_between_edges(Character *other, bool flat, int point)
 #undef distance_between_edges
 #endif
 
+#ifdef RUST_CHAR_RECORDS
+#define set_team cpp_set_team
+#define Character cr_cls
+#endif
 // 0x454610  Confidence: exact.
 void Character::set_team(int team)
 {
     set_team_mask(team, team_enemy_masks[team]);
 }
+#ifdef RUST_CHAR_RECORDS
+#undef set_team
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define set_team_mask cpp_set_team_mask
+#define Character cr_cls
+#endif
 // 0x454640  Confidence: exact.
 void Character::set_team_mask(int team, unsigned int mask)
 {
     this->team = team;
     enemy_team_mask = mask;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef set_team_mask
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define set_flag_2_4 cpp_set_flag_2_4
+#define Character cr_cls
+#endif
 // 0x454670  Confidence: exact.
 void Character::set_flag_2_4(int arg)
 {
@@ -1743,7 +1874,15 @@ void Character::set_flag_2_4(int arg)
     if (arg >= 0)
         flags |= 0x4;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef set_flag_2_4
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define clear_flag_2_4 cpp_clear_flag_2_4
+#define Character cr_cls
+#endif
 // 0x4546b0  Confidence: exact.
 void Character::clear_flag_2_4()
 {
@@ -1751,6 +1890,10 @@ void Character::clear_flag_2_4()
         flags &= ~0x4;
     flags &= ~CF_SUMMONLIKE;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef clear_flag_2_4
+#undef Character
+#endif
 
 #ifdef RUST_CHAR_HARM
 #define status_effect_add cpp_status_effect_add
@@ -2855,6 +2998,10 @@ void Character::boss_anim_remap_out(int *anims)
         LE_PUT_BOOL(false);                                                             \
     }
 
+#ifdef RUST_CHAR_RECORDS
+#define save_state cpp_save_state
+#define Character cr_cls
+#endif
 // 0x457150  Confidence: exact (D14407: the bool puts as `x == 1 ? true : false` (cmp / sete) in a do-while,
 // the script part without one; block locals id / play / n by the hash rule. Statement order and widths are the code's; the macro shapes are ours,
 // see above). Frame: p -4, b -8, sort_order -0x50 (18), ofs -0x54, h -0x58, i -0x5c, the per-put copies
@@ -2951,12 +3098,22 @@ int Character::save_state(ubyte *out)
         LE_PUT(ubyte, 0);
     return ofs;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef save_state
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define character_save_state_size cpp_character_save_state_size
+#endif
 // 0x4587f0  Confidence: exact.
 int character_save_state_size()
 {
     return 0x17c;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef character_save_state_size
+#endif
 
 // One status record read back (load_state). A remaining time of MAX_TIME (an invalid timer's) leaves
 // the timer invalid; the ice coffin (16) gets its effect re-attached (spells[0x24].misc_effect).
@@ -3011,6 +3168,10 @@ int character_save_state_size()
         LE_GET_BOOL(ignored);                                                           \
     }
 
+#ifdef RUST_CHAR_RECORDS
+#define load_state cpp_load_state
+#define Character cr_cls
+#endif
 // 0x458800  Confidence: exact (D14407: LE_GET_BOOL as `b != 0 ? true : false` in a do-while, the script part
 // without one; case 7's locals eid / pla / fx / old_a / prev_b by the hash rule; as save_state). Frame: ignored -4 (bool), b -8, hp_f -0xc, ofs -0x10, i -0x14,
 // word -0x18, this -0xa8, the switch value -0xac. The reverse of save_state; type 4 also recomputes xp
@@ -3162,6 +3323,10 @@ int Character::load_state(const ubyte *in)
     }
     return ofs;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef load_state
+#undef Character
+#endif
 
 #ifdef RUST_CHAR_MOTION
 #define update_locomotion_anim cpp_update_locomotion_anim
@@ -5781,6 +5946,10 @@ void cmd_health()
 #include "engine/rust/char_harm_unwin.h"
 #endif
 
+#ifdef RUST_CHAR_RECORDS
+#define is_enemy cpp_is_enemy
+#define Character cr_cls
+#endif
 // 0x461ad0  Confidence: exact. Types 4 and 1 and the dead are never enemies; otherwise the team mask,
 // and party members (team 0) treat another team-0 character in the ice coffin (status 16) as one.
 bool Character::is_enemy(Character *c)
@@ -5793,12 +5962,24 @@ bool Character::is_enemy(Character *c)
         return true;
     return false;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef is_enemy
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define get_team cpp_get_team
+#define Character cr_cls
+#endif
 // 0x461b60  Confidence: exact.
 int Character::get_team()
 {
     return team;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef get_team
+#undef Character
+#endif
 
 #ifdef RUST_CHARACTERS
 #define living_entity_create cpp_living_entity_create   // the Rust port's rename window (round 3, characters)
@@ -5877,6 +6058,10 @@ Character *living_entity_create(int type, int info_index, const vector3 *pos, co
 #pragma optimize("", on)
 #endif
 
+#ifdef RUST_CHAR_RECORDS
+#define say cpp_say
+#define Character cr_cls
+#endif
 // 0x461dc0  Confidence: likely (the frame is 0x134 bytes, so the quoted text is at most 240 bytes:
 // unsure). One speech bubble per character: its own record, else a free one, else the one with the
 // least time left (all are below 100 s). The text is quoted, split to the line width of the resolution
@@ -5935,7 +6120,15 @@ void Character::say(const char *text, float seconds)
         strncat(r->text, quoted + offsets[i], lens[i]);
     }
 }
+#ifdef RUST_CHAR_RECORDS
+#undef say
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define set_floating_text cpp_set_floating_text
+#define Character cr_cls
+#endif
 // 0x461fe0  Confidence: exact. Up to 16 characters of floating text, its time and colour; the length
 // test is signed (D6106).
 void Character::set_floating_text(const char *text, float seconds, ubyte r, ubyte g, ubyte b)
@@ -5951,7 +6144,15 @@ void Character::set_floating_text(const char *text, float seconds, ubyte r, ubyt
     float_text_rgb[1] = g;
     float_text_rgb[2] = b;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef set_floating_text
+#undef Character
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define get_display_name cpp_get_display_name
+#define Character cr_cls
+#endif
 // 0x462070  Confidence: exact (the last two branches are the same code: two calls that may have been
 // different functions before identical-code folding, unsure). The name up to its '#' / digit suffix,
 // localised; "onif" is the Oni Female; multiplayer party members keep their player names.
@@ -5983,6 +6184,10 @@ void Character::get_display_name(char *buf)
         strcpy(buf, XSTR("Unknown", 352));
     }
 }
+#ifdef RUST_CHAR_RECORDS
+#undef get_display_name
+#undef Character
+#endif
 
 #ifdef RUST_CHAR_MOTION
 #define set_ai_active cpp_set_ai_active
@@ -6065,6 +6270,10 @@ ubyte Character::get_move_fade_alpha()
 #undef get_move_fade_alpha
 #endif
 
+#ifdef RUST_CHAR_RECORDS
+#define is_main_hero cpp_is_main_hero
+#define Character cr_cls
+#endif
 // 0x462380  Confidence: exact.
 int Character::is_main_hero()
 {
@@ -6073,6 +6282,10 @@ int Character::is_main_hero()
         return 1;
     return 0;
 }
+#ifdef RUST_CHAR_RECORDS
+#undef is_main_hero
+#undef Character
+#endif
 
 #ifdef RUST_CHAR_HARM
 #define skill_allowed cpp_skill_allowed
@@ -6342,6 +6555,14 @@ int Character::get_max_stat(int stat)
 #include "engine/rust/char_harm_unwin.h"
 #endif
 
+#ifdef RUST_CHAR_RECORDS
+#define apply_hero_model cpp_apply_hero_model
+#define Character cr_cls
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#define instance crw_instance(this->instance)
+#endif
+#endif
 // 0x4628a0  Confidence: exact. Reloads a hero's mesh (Joseph, Jekhar and Flece have a heavy model 1,
 // Rosalind none) and sets the six underwear / armour textures: helmet (equipment 7: head, body, arms; a
 // heavy helmet also its leg texture), cuirass (4), cloak (3, alternate texture with CF 0x2000000) and
@@ -6401,7 +6622,23 @@ void Character::apply_hero_model(int heavy)
     for (i = 0; i < 6; i++)
         set_underwear_textures(i, tex[i]);
 }
+#ifdef RUST_CHAR_RECORDS
+#undef apply_hero_model
+#undef Character
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#undef instance
+#endif
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define set_underwear_textures cpp_set_underwear_textures
+#define Character cr_cls
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#define instance crw_instance(this->instance)
+#endif
+#endif
 // 0x462a20  Confidence: exact (both tables are locals built at every call; defaults declared first,
 // D8700). Puts a part's texture (or the underwear default; Joseph's arms with the alternate cloak flag
 // get "Arms_Underwear1A") on the hero model's texture slot; in multiplayer on the appearance bitmap
@@ -6446,7 +6683,22 @@ void Character::set_underwear_textures(int part, const char *texture)
     if (app != NULL)
         bm_replace_file(app[slots[info->species][part]], texture, -1);
 }
+#ifdef RUST_CHAR_RECORDS
+#undef set_underwear_textures
+#undef Character
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#undef instance
+#endif
+#endif
 
+#ifdef RUST_CHAR_RECORDS
+#define set_armour_alt_texture cpp_set_armour_alt_texture
+#define Character cr_cls
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 // 0x462c80  Confidence: exact (one else-if chain shares the force test, D8700). Joseph's alternate cloak
 // texture (CF 0x2000000); `force` re-applies it unchanged.
 void Character::set_armour_alt_texture(bool on, bool force)
@@ -6470,6 +6722,13 @@ void Character::set_armour_alt_texture(bool on, bool force)
         set_underwear_textures(5, NULL);
     }
 }
+#ifdef RUST_CHAR_RECORDS
+#undef set_armour_alt_texture
+#undef Character
+#ifdef RUST_CHAR_RECORDS_CHECK
+#include "engine/rust/char_records_world.h"
+#endif
+#endif
 
 #ifdef RUST_CHAR_MOTION
 #define get_mount cpp_get_mount
@@ -6546,6 +6805,9 @@ bool Character::is_rider()
 #undef is_rider
 #endif
 
+#ifdef RUST_CHAR_RECORDS
+#define living_entity_reset_tables cpp_living_entity_reset_tables
+#endif
 // 0x462d80  Confidence: exact.
 void living_entity_reset_tables()
 {
@@ -6560,6 +6822,9 @@ void living_entity_reset_tables()
     for (i = 0; i < MAX_SPELLS; i++)
         spell_global_timers[i].SetTimeout(0);
 }
+#ifdef RUST_CHAR_RECORDS
+#undef living_entity_reset_tables
+#endif
 
 #ifdef RUST_CHAR_MOTION
 #define ai_suspended cpp_ai_suspended
@@ -6601,6 +6866,10 @@ int Character::is_moving()
 #undef is_moving
 #endif
 
+#ifdef RUST_CHAR_RECORDS
+#define hero_model_prefix cpp_hero_model_prefix
+#define Character cr_cls
+#endif
 // 0x462ec0  Confidence: exact. Not a prefix: the hero model render mask (the declaration keeps its
 // const char * for new_status.cpp / new_inventory.cpp, D1711). Without a helmet the default mask per
 // hero {6, 6, 2, 2}; with one, the helmet's +RenderMask: byte for "[heavy ]<hero>".
@@ -6646,11 +6915,18 @@ const char *Character::hero_model_prefix()
         return 0;
     return (const char *)(int)equipment[7]->type->render_mask[index];
 }
+#ifdef RUST_CHAR_RECORDS
+#undef hero_model_prefix
+#undef Character
+#endif
 
 // 0x463050 init_ccmd_chance_gold_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463060 init_ccmd_chance_gold: the console_command constructor. Confidence: exact.
 console_command ccmd_chance_gold("chance_gold", "Sets Chance_to_drop_gold", cmd_chance_gold);   // 0x8eca30
 
+#ifdef RUST_CHAR_RECORDS
+#define cmd_chance_gold cpp_cmd_chance_gold
+#endif
 // 0x463080  Confidence: exact (the console's float command macro).
 void cmd_chance_gold()
 {
@@ -6668,6 +6944,9 @@ void cmd_chance_gold()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CHAR_RECORDS
+#undef cmd_chance_gold
+#endif
 
 // 0x463110 init_ccmd_kill_summon_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463120 init_ccmd_kill_summon: the console_command constructor. Confidence: exact.
