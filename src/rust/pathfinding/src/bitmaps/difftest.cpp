@@ -783,7 +783,7 @@ static void random_case()
     case BMF_CLOSE: if (rndi(only == a.f ? 4 : 60)) return; break;
     case BMF_FREE_DATA: case BMF_SET_REDUCED: case BMF_GET_NUM_FRAMES: case BMF_GET_CURRENT_FRAME: case BMF_GET_FORMAT:
     case BMF_GET_DATA: case BMF_GET_MIPMAP_INFO: case BMF_GET_FILENAME: case BMF_HAS_ALPHA: case BMF_GET_DIMENSIONS:
-    case BMF_UNLOCK: case BMF_RELEASE: case BMF_FREE_ENTRY: case BMF_LOCK: case BMF_HANDLE_TO_INDEX:
+    case BMF_UNLOCK: case BMF_RELEASE: case BMF_FREE_ENTRY: case BMF_LOCK:
         a.i[0] = any;
         if (any < 0) return;
         if (rndi(3) == 0) {                              // an animation
@@ -808,6 +808,7 @@ static void random_case()
                     if (e[k].type != BM_TYPE_VBM || e[k].num_frames != k) return;
         }
         break;
+    case BMF_HANDLE_TO_INDEX: a.i[0] = rndr(-5, 5000); break;
     case BMF_BYTES_PER_PIXEL: case BMF_BITS_PER_PIXEL: a.i[0] = rndr(-1, 10); break;
     case BMF_FIND: a.name = rndi(2) && any >= 0 && bm_bitmaps[any].name ? bm_bitmaps[any].name : pick_any_name(false); break;
     case BMF_HASH_NAME: case BMF_GET_TYPE_FROM_EXT:
