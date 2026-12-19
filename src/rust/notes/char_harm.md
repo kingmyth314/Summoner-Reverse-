@@ -18,7 +18,7 @@ copy of char_records'), 41 rename windows in the unit, `tools/rust-char_harm-dif
 | All Rust compiles | 16:05 |
 | Glue compiles in both modes | 16:09 |
 | First difftest run, 0 differences | 16:17 |
-| End | TIME_END |
+| End | 17:30 (about 70 minutes of it waiting for the build lock) |
 
 ## Pre-port check
 
@@ -142,11 +142,11 @@ Observed, 2026-12-19:
 | Check | Result |
 |---|---|
 | `cargo test --release` (src/rust/pathfinding) | 247 passed |
-| Difftest, seeds 1, 2, 3 (400,000 cases each) | 0 differences, 0 records too full to compare |
-| Mutants (56, at least one per function; 60,000 cases each) | MUTANTS |
+| Difftest, seeds 1, 2, 3, 5 (400,000 cases each) | 0 differences, 0 records too full to compare |
+| Mutants (56, at least one per function; 60,000 cases each) | 56 of 56 caught. The first run caught 53: one mutant was equivalent (`add_ap`, replaced), one ended the test in a caller (`has_status`, now run alone), one crashed before any difference was logged (`refresh_item_status_effects`, replaced). Those were rerun, not the other 53 |
 | Strict sweep of the unit | 130 match, 0 lost (the 2 that differ are the other lanes') |
 | `--rust` link build (commit e1fd6581) | unresolved 0, multiply defined 0; `.addr` written |
-| In the game | not run by this lane: the acceptance is requested, its result is open |
+| In the game | the game agent's acceptance is under way. char_harm-kill-summon: settled and `--rust` identical (17:25). `--rust-check`, the other scenarios and the planted faults are open |
 
 The difftest runs the real unit and the real glue in check mode over random worlds. Its mocks answer at random and change characters
 behind the calls. What it cannot see: the --rust build's plain forwarders, and the shims' own arguments to the game.

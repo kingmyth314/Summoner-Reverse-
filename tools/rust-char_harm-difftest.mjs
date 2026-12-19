@@ -58,7 +58,7 @@ const MUTANTS = [
   ["status_set_1c", "status", ".value = value;", ".value = value + 1.0;"],
   ["status_set_8", "status", ".fx = fx;", ".fx = fx + 1;"],
   ["clear_all_effects", "status", "(*c).float_text_scale = 0.0;", ""],
-  ["refresh_item_status_effects", "status", "while e < 9 && item", "while e < 8 && item"],
+  ["refresh_item_status_effects", "status", "status_effect_modifier(id, best);", "status_effect_modifier(id, best + 1);"],
   ["refresh_item_status_effects", "status", "if l > best {", "if l >= best {", "best_item"],
   ["update_status_effects", "status", "matches!(id, ST_INVISIBLE | ST_PARALYZE | ST_FIREWALL | ST_BLIZZARD)", "matches!(id, ST_INVISIBLE | ST_PARALYZE | ST_FIREWALL)"],
   ["update_status_effects", "status", "if !(v < 0.0) {", "if v < 0.0 {", "status_tick"],
