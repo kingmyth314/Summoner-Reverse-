@@ -1,0 +1,48 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers; Joseph with the Ring of Darkness, Flece)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_motion (character_start_move_fade,
+# get_move_fade_alpha: a hero's props fade while he casts a summon), char_harm (perform_spell_cast with a summon's AP
+# cost, the recovery). Version 2: version 1 called the spell list's function and clicked within 3 units of Joseph,
+# where the place is refused (the red mark in its captures). Here the skill is used as the skill list does (callt of
+# character_use_skill 0x429410 with skill 0x24, summon golem; harness), and the player clicks on the open floor to
+# the right. All_summons on, Joseph at level 20 (xpto).
+# 1400 frames = 23 s.
+#ini ConsoleKeys Numpad1=All_summons
+#ini ConsoleKeys Numpad2=max_skills
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1400
+atframe 100
+info
+party
+postkey F5
+atframe 120
+postkey Numpad1
+atframe 130
+postkey Numpad2
+xpto Joseph 20
+atframe 200
+callt 429410 0x24 0 0
+move 960 400
+atframe 225
+capturefull ms3-225
+atframe 230
+click 960 400
+atframe 260
+capturefull ms3-260
+atframe 290
+capturefull ms3-290
+atframe 330
+party
+capturefull ms3-330
+atframe 700
+party
+callt 429410 0x24 0 0
+move 900 330
+atframe 730
+click 900 330
+atframe 800
+party
+capturefull ms3-800
+atframe 1300
+party
+atframe 1400
+info
