@@ -28,7 +28,7 @@ Files: `src/rust/pathfinding/src/char_motion.rs`, `char_motion/layout.rs` (char_
 | Difftest at 0 differences | 16:15 |
 | All planted changes caught | 16:17 |
 | Link build linked (about 9 minutes in the queue) | 16:31 |
-| End | 16:33 |
+| End | 16:32 |
 
 ## Pre-port check
 
