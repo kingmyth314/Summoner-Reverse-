@@ -38,6 +38,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
+#include <io.h>
 #include "modern/modern.h"
 #include "modern/repro_rand.h"
 #include "modern/repro_time.h"
@@ -157,6 +158,23 @@ extern "C" time_t modern_repro_time(time_t *t)
     time_t v = time(t);
     modern_log("repro time: real %lld", (long long)v);
     return v;
+}
+
+// The date of a file the game has just written (repro_time.h). What is buffered is written first; a file time set through
+// the handle then stays when the handle closes (nothing is written after it).
+extern "C" void modern_repro_stamp(FILE *fp)
+{
+#if defined(FIXED_BUILD) && defined(_WIN64)
+    if (!fp || !exp_repro_clock_on())
+        return;
+    fflush(fp);
+    unsigned long long t = ((unsigned long long)modern_repro_time(NULL) + 11644473600ull) * 10000000ull;
+    FILETIME ft = { (DWORD)t, (DWORD)(t >> 32) };
+    if (!SetFileTime((HANDLE)_get_osfhandle(_fileno(fp)), NULL, NULL, &ft))
+        modern_log("repro time: a file's date could not be set (error %lu)", GetLastError());
+#else
+    (void)fp;
+#endif
 }
 
 #ifdef FIXED_BUILD
