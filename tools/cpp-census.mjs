@@ -214,5 +214,7 @@ if (opt("--answers")) {
   const now = rows.filter((x) => x.klass === "game" && x.answer !== "reference"), nk = new Set(now.map((r) => key(r.unit, r.name)));
   const miss = now.filter((r) => r.kind === "body" && !have.has(key(r.unit, r.name))), gone = [...have].filter((k) => !nk.has(k));
   console.log(`\n${opt("--answers")}: ${have.size} rows; ${miss.length} bodies without a row; ${gone.length} rows whose function is gone`);
+  const mu = {}; for (const r of miss) mu[r.unit] = (mu[r.unit] || 0) + 1;
+  for (const [u, n] of Object.entries(mu).sort((x, y) => y[1] - x[1])) console.log(`  ${String(n).padStart(4)} without a row in ${u}`);
   for (const r of miss.slice(0, 60)) console.log(`  no row: ${r.unit} ${r.name} ${r.ins} ${r.answer}`); for (const g of gone.slice(0, 60)) console.log(`  gone: ${g}`);
 }

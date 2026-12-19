@@ -1,8 +1,8 @@
 # What is still C++ in the Rust game (the ledger of round 11, 2026-12-19)
 
 **Summary (Observed, e0fe820c).** Outside this round's units, multiplayer, the script editor, Direct3D and Glide, the `--rust` exe still
-holds 829 C++ functions that are not `cpp_*` references. **426 of them are to port** (25,409 instructions): 145 bodies with 18,831 and
-281 small ones. 72 are already ported and only kept their name, 331 are dead, none is unknown. The largest parts to port are the table
+holds 829 C++ functions that are not `cpp_*` references. **430 of them are to port** (25,476 instructions): 146 bodies with 18,857 and
+284 small ones. 72 are already ported and only kept their name, 327 are dead, none is unknown. The largest parts to port are the table
 parsers, the listbox (in the game only the debug states screen uses it), the main loop, the path graph loader and the spell cast.
 A whole block had never been named by any plan: the path graph loader (below).
 
@@ -11,18 +11,20 @@ graph from the objects, from `WinMain` and the static initialisers (docs/tools.m
 live in the plain build and nothing live refers to it in the `--rust` build. "Dead" is unreachable in both builds, or reachable only
 through multiplayer, the script editor, Direct3D or Glide, or the test harness. The controls: docs/tools.md.
 
-**Does it run? (Observed.)** A coverage build of the `--rust` exe with every unit instrumented played 43 scenarios. It also checks the
+**Does it run? (Observed.)** A coverage build of the `--rust` exe with every unit instrumented played 60 scenarios. It also checks the
 graph from the other side: the only references that ran are the ones live code calls (camera's constructor, destructor and
 `free_sequence`, `cpp_snd_load`) and `combat`'s bodies, which are entered and divert at their first line. Eight tiny constructors,
 destructors and getters that the graph calls ported or dead did run (their inlined copies leave no call): they are under "to port".
+So are four that the graph reaches only through a dead unit or the harness and that ran all the same: three widget constructors and
+`snd_file_exists` (the game calls it through the sound trace's wrappers).
 
 ## Totals by answer
 
 | Answer | Bodies | Instructions | Small ones | Instructions |
 |---|---|---|---|---|
-| to port | 145 | 18,831 | 281 | 6,578 |
+| to port | 146 | 18,857 | 284 | 6,619 |
 | ported | 68 | 3,759 | 4 | 33 |
-| dead | 222 | 15,923 | 109 | 675 |
+| dead | 221 | 15,897 | 106 | 634 |
 | unknown | 0 | 0 | 0 | 0 |
 
 "Small ones" are static initialisers, constructors, destructors, operators, console commands and functions of six instructions or fewer.
@@ -33,19 +35,19 @@ destructors and getters that the graph calls ported or dead did run (their inlin
 
 | Module | Functions | Instructions | Runs | Never reached in a scenario | Not measured | Largest |
 |---|---|---|---|---|---|---|
-| tables | 23 | 6,387 | 22 | 1 | 0 | `conversation::parse_table` 1250, `items_parse_table` 1172, `level_parse_table` 515 |
+| tables | 23 | 6,387 | 23 | 0 | 0 | `conversation::parse_table` 1250, `items_parse_table` 1172, `level_parse_table` 515 |
 | listbox | 52 | 3,316 | 33 | 19 | 0 | `ui_listbox::draw` 324, `ui_listbox::process` 254, `ui_listbox::scroll_page_down` 231 |
 | static data | 118 | 2,785 | 118 | 0 | 0 | `_GLOBAL__sub_I_unnamed_cutscene_0x434900.cpp` 140, `_GLOBAL__sub_I_gameplay.cpp` 138, `_GLOBAL__sub_I_unnamed_interface_0x411270.cpp` 131 |
-| object life | 87 | 2,231 | 79 | 8 | 0 | `quaternion::quaternion` 207, `quaternion::quaternion` 204, `summon_stash_for_cutscene` 164 |
-| main loop | 33 | 2,229 | 22 | 11 | 0 | `RecordExceptionInfo` 626, `LoadSettings` 299, `state_game_frame` 198 |
-| console | 38 | 2,190 | 15 | 23 | 0 | `process_command` 252, `execute_command_line` 197, `cmd_ai_state` 195 |
+| object life | 90 | 2,272 | 82 | 8 | 0 | `quaternion::quaternion` 207, `quaternion::quaternion` 204, `summon_stash_for_cutscene` 164 |
+| main loop | 33 | 2,229 | 23 | 10 | 0 | `RecordExceptionInfo` 626, `LoadSettings` 299, `state_game_frame` 198 |
+| console | 38 | 2,190 | 17 | 21 | 0 | `process_command` 252, `execute_command_line` 197, `cmd_ai_state` 195 |
 | path graph | 11 | 1,567 | 11 | 0 | 0 | `pathfinding_load_graph` 920, `pf_read_region` 164, `pf_read_typed_refs` 88 |
 | asset files | 20 | 1,518 | 19 | 1 | 0 | `gr_font_read_file` 222, `new_icam_load` 206, `effects_load_bases` 196 |
 | spell cast | 2 | 1,258 | 2 | 0 | 0 | `spell_cast_execute` 849, `spell_spawn_creature` 409 |
 | saves | 11 | 829 | 7 | 4 | 0 | `automap_labels_save` 215, `savegame::read` 154, `savegame::write` 99 |
+| small rest | 8 | 418 | 6 | 2 | 0 | `gr_screenshot` 338, `snd_file_exists` 26, `vector3::cross` 22 |
 | allocators | 22 | 409 | 22 | 0 | 0 | `NoRlsAllocPool::Alloc` 56, `allocate_in_commonblock` 54, `operator new` 35 |
-| small rest | 7 | 392 | 5 | 2 | 0 | `gr_screenshot` 338, `vector3::cross` 22, `TextBuffer_printf` 18 |
-| host (movies) | 2 | 298 | 0 | 2 | 0 | `movie_blit_frame` 225, `movie_play` 73 |
+| host (movies) | 2 | 298 | 2 | 0 | 0 | `movie_blit_frame` 225, `movie_play` 73 |
 
 ## The lead's count, answered
 
@@ -94,7 +96,7 @@ Every linked object was checked against the notes and plans, then every live fun
 One row per function, outside this round's units (`living_entity`, `gr_opengl`, `bmpman`, `targautils`, `levelrender`, the JPEG writer),
 multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census.mjs --answers` checks it.
 
-### To port (426)
+### To port (430)
 
 | Unit | Function | Instructions | Answer | Module or reason |
 |---|---|---|---|---|
@@ -112,7 +114,7 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_boss_ai | `_GLOBAL__sub_I_boss_ai.cpp` | 2 | to port | static data; runs |
 | game_characterinfo | `summon_stash_for_cutscene()` | 164 | to port | object life; runs |
 | game_characterinfo | `charinfo_load_script_anim(char_info*, char const*, int)` | 114 | to port | asset files; runs |
-| game_characterinfo | `cmd_levelchars()` | 105 | to port | console; never reached in a scenario |
+| game_characterinfo | `cmd_levelchars()` | 105 | to port | console; runs |
 | game_characterinfo | `summon_restore_after_cutscene()` | 91 | to port | object life; runs |
 | game_characterinfo | `charinfo_create_character_instance(char_info*, int)` | 80 | to port | object life; runs |
 | game_characterinfo | `_GLOBAL__sub_I_characterinfo.cpp` | 36 | to port | static data; runs |
@@ -182,7 +184,7 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_new_assess | `_GLOBAL__sub_I_new_assess.cpp` | 2 | to port | static data; runs |
 | game_new_automap | `_GLOBAL__sub_I_new_automap.cpp` | 36 | to port | static data; runs |
 | game_new_buysell | `_GLOBAL__sub_I_new_buysell.cpp` | 2 | to port | static data; runs |
-| game_new_credits | `credits_parse_table()` | 224 | to port | tables; never reached in a scenario |
+| game_new_credits | `credits_parse_table()` | 224 | to port | tables; runs |
 | game_new_credits | `_GLOBAL__sub_I_new_credits.cpp` | 2 | to port | static data; runs |
 | game_new_hud | `_GLOBAL__sub_I_new_hud.cpp` | 20 | to port | static data; runs |
 | game_new_inventory | `_GLOBAL__sub_I_new_inventory.cpp` | 2 | to port | static data; runs |
@@ -237,7 +239,7 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_summoner | `launch_updater()` | 57 | to port | main loop; never reached in a scenario |
 | game_summoner | `cmd_gamma()` | 41 | to port | main loop; never reached in a scenario |
 | game_summoner | `cmdline_read_params()` | 26 | to port | main loop; runs |
-| game_summoner | `summoner_cfg_save()` | 24 | to port | main loop; never reached in a scenario |
+| game_summoner | `summoner_cfg_save()` | 24 | to port | main loop; runs |
 | game_summoner | `cmd_stop_sound()` | 22 | to port | main loop; never reached in a scenario |
 | game_summoner | `MainLoop()` | 18 | to port | main loop; runs |
 | game_summoner | `console_sound_stop()` | 12 | to port | main loop; never reached in a scenario |
@@ -270,7 +272,7 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_unnamed_cutscene_0x434900 | `cutscene_entry::cutscene_entry()` | 45 | to port | object life; runs |
 | game_unnamed_cutscene_0x434900 | `cutscene::cutscene()` | 27 | to port | object life; runs |
 | game_unnamed_cutscene_0x434900 | `cmd_play_cutscene()` | 23 | to port | console; runs |
-| game_unnamed_cutscene_0x434900 | `cmd_play_and_load_cutscene()` | 23 | to port | console; never reached in a scenario |
+| game_unnamed_cutscene_0x434900 | `cmd_play_and_load_cutscene()` | 23 | to port | console; runs |
 | game_unnamed_cutscene_0x434900 | `__dtor_the_cutscene` | 14 | to port | static data; runs |
 | game_unnamed_cutscene_0x434900 | `cutscene::~cutscene()` | 14 | to port | object life; runs |
 | game_unnamed_cutscene_0x434900 | `__dtor_cutscene_alloc_pool` | 2 | to port | static data; runs |
@@ -421,8 +423,10 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_stringpool | `StringPool::~StringPool()` | 1 | to port | object life; runs |
 | vsdk_timestamp | `GameTimer::GameTimer()` | 2 | to port | object life; runs |
 | vsdk_timestamp | `RealtimeTimer::RealtimeTimer()` | 2 | to port | object life; runs |
+| vsdk_ui_container | `ui_container::ui_container()` | 13 | to port | object life (the graph sees only script editor callers, but it ran in the coverage); runs |
 | vsdk_unnamed_attached_lights_0x51fb10 | `_GLOBAL__sub_I_unnamed_attached_lights_0x51fb10.cpp` | 50 | to port | static data; runs |
 | vsdk_unnamed_bezier_0x558a30 | `spline::spline(int, vector3 const*)` | 1 | to port | object life; runs |
+| vsdk_unnamed_checkbox_0x553ba0 | `ui_checkbox::ui_checkbox()` | 12 | to port | object life (the graph sees only script editor callers, but it ran in the coverage); runs |
 | vsdk_unnamed_ds_0x55bf90 | `_GLOBAL__sub_I_unnamed_ds_0x55bf90.cpp` | 66 | to port | static data; runs |
 | vsdk_unnamed_exceptionhandler_0x5419a0 | `RecordExceptionInfo(_EXCEPTION_POINTERS*, char const*)` | 626 | to port | main loop; never reached in a scenario |
 | vsdk_unnamed_exceptionhandler_0x5419a0 | `hprintf(void*, char const*, ...)` | 23 | to port | main loop; never reached in a scenario |
@@ -437,6 +441,7 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_unnamed_gr_3d_0x50d9b0 | `_GLOBAL__sub_I_unnamed_gr_3d_0x50d9b0.cpp` | 22 | to port | static data; runs |
 | vsdk_unnamed_gr_3d_0x50d9b0 | `gr_light_desc::gr_light_desc()` | 1 | to port | object life; runs |
 | vsdk_unnamed_gr_line_0x53e520 | `_GLOBAL__sub_I_unnamed_gr_line_0x53e520.cpp` | 5 | to port | static data; runs |
+| vsdk_unnamed_inputbox_0x5521a0 | `ui_inputbox::ui_inputbox()` | 16 | to port | object life (the graph sees only script editor callers, but it ran in the coverage); runs |
 | vsdk_unnamed_linefile_0x558340 | `LineFile::~LineFile()` | 16 | to port | object life; runs |
 | vsdk_unnamed_linefile_0x558340 | `LineFile::LineFile()` | 4 | to port | object life; runs |
 | vsdk_unnamed_listbox_0x52ca60 | `ui_listbox::draw()` | 324 | to port | listbox; runs |
@@ -494,13 +499,14 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_unnamed_mouse_0x500a30 | `_GLOBAL__sub_I_unnamed_mouse_0x500a30.cpp` | 14 | to port | static data; runs |
 | vsdk_unnamed_movement_0x531d20 | `cmd_movement_vel_change()` | 53 | to port | console; runs |
 | vsdk_unnamed_movement_0x531d20 | `_GLOBAL__sub_I_unnamed_movement_0x531d20.cpp` | 5 | to port | static data; runs |
-| vsdk_unnamed_movie_0x5172f0 | `movie_blit_frame(BINK*)` | 225 | to port | host (movies); never reached in a scenario |
-| vsdk_unnamed_movie_0x5172f0 | `movie_play(char const*)` | 73 | to port | host (movies); never reached in a scenario |
+| vsdk_unnamed_movie_0x5172f0 | `movie_blit_frame(BINK*)` | 225 | to port | host (movies); runs |
+| vsdk_unnamed_movie_0x5172f0 | `movie_play(char const*)` | 73 | to port | host (movies); runs |
 | vsdk_unnamed_os_0x530b90 | `cmd_sysinfo()` | 28 | to port | console; never reached in a scenario |
 | vsdk_unnamed_os_0x530b90 | `_GLOBAL__sub_I_unnamed_os_0x530b90.cpp` | 5 | to port | static data; runs |
 | vsdk_unnamed_quaternion_0x5225b0 | `quaternion::quaternion(matrix const*)` | 207 | to port | object life; runs |
 | vsdk_unnamed_quaternion_0x5225b0 | `quaternion::quaternion(matrix const&)` | 204 | to port | object life; runs |
 | vsdk_unnamed_snd_0x5204c0 | `sounds_parse_table()` | 44 | to port | tables; runs |
+| vsdk_unnamed_snd_0x5204c0 | `snd_file_exists(char const*)` | 26 | to port | small rest (the graph sees only harness callers, but it ran in the coverage); runs |
 | vsdk_unnamed_snd_0x5204c0 | `_GLOBAL__sub_I_unnamed_snd_0x5204c0.cpp` | 9 | to port | static data; runs |
 | vsdk_unnamed_snd_0x5204c0 | `__dtor_cmdline_param_nosound` | 2 | to port | static data; runs |
 | vsdk_unnamed_sound_emitter_0x546150 | `_GLOBAL__sub_I_unnamed_sound_emitter_0x546150.cpp` | 19 | to port | static data; runs |
@@ -602,7 +608,7 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | game_unnamed_tentacle_beast_0x4c6480 | `exp_tentacle_trace(char const*, ...)` | 22 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 | vsdk_matrix | `matrix43::matrix43(matrix const&)` | 21 | ported | its callers are in Rust now (live in the plain build, no live referrer here) |
 
-### Dead (331)
+### Dead (327)
 
 | Unit | Function | Instructions | Answer | Module or reason |
 |---|---|---|---|---|
@@ -669,7 +675,6 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_stringpool | `StringPool::GetRemaining()` | 3 | dead | no live caller in either build |
 | vsdk_stringpool | `StringPool::GetBuffer()` | 2 | dead | no live caller in either build |
 | vsdk_timer | `timer_tsc_to_seconds(int)` | 7 | dead | no live caller in either build |
-| vsdk_ui_container | `ui_container::ui_container()` | 13 | dead | only the script editor leads to it |
 | vsdk_unnamed_attached_lights_0x51fb10 | `attached_light_create_b(vector3 const*, float, float, float, float, float, float, float, float, bool)` | 134 | dead | no live caller in either build |
 | vsdk_unnamed_bezier_0x558a30 | `bezier4::eval(vector3*, float)` | 154 | dead | no live caller in either build |
 | vsdk_unnamed_bezier_0x558a30 | `bezier::bezier()` | 56 | dead | no live caller in either build |
@@ -687,7 +692,6 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_unnamed_bitarray_0x55bd80 | `BitArray::fill(bool)` | 5 | dead | no live caller in either build |
 | vsdk_unnamed_bitarray_0x55bd80 | `BitArray::BitArray()` | 2 | dead | no live caller in either build |
 | vsdk_unnamed_bitarray_0x55bd80 | `BitArray::~BitArray()` | 1 | dead | no live caller in either build |
-| vsdk_unnamed_checkbox_0x553ba0 | `ui_checkbox::ui_checkbox()` | 12 | dead | only the script editor leads to it |
 | vsdk_unnamed_clip_0x5590b0 | `bbox_transform(matrix*, vector3 const*, vector3*, vector3*, vector3*, vector3*)` | 114 | dead | no live caller in either build |
 | vsdk_unnamed_clip_0x5590b0 | `bbox_silhouette_corners(vector3*, vector3 const*, vector3 const*, vector3 const*)` | 99 | dead | no live caller in either build |
 | vsdk_unnamed_clip_0x5590b0 | `bbox_straddles_plane(vector3 const*, vector3 const*, plane*)` | 79 | dead | no live caller in either build |
@@ -746,7 +750,6 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_unnamed_gr_line_0x53e520 | `gr_draw_axes_3d(vector3 const*, matrix const*, float)` | 123 | dead | no live caller in either build |
 | vsdk_unnamed_gr_line_0x53e520 | `gr_poly_project_to_screen(int, gr_vertex**, vector2*)` | 94 | dead | no live caller in either build |
 | vsdk_unnamed_gr_line_0x53e520 | `gr_line_3d_points(float, float, float, float, float, float, int, int, int)` | 42 | dead | no live caller in either build |
-| vsdk_unnamed_inputbox_0x5521a0 | `ui_inputbox::ui_inputbox()` | 16 | dead | only the script editor leads to it |
 | vsdk_unnamed_ix_0x53ac20 | `ix_box_oriented_box_oriented(float const (*) [4], vector3 const*, vector3 const*, vector3 const*)` | 455 | dead | no live caller in either build |
 | vsdk_unnamed_ix_0x53ac20 | `ix_ray_quad(ix_ray*, vector3*, vector3*, vector3*, vector3*, vector3*, float*)` | 307 | dead | no live caller in either build |
 | vsdk_unnamed_ix_0x53ac20 | `ix_linesegment_sphere(vector3*, vector3 const*, vector3 const*, vector3 const*, float)` | 257 | dead | no live caller in either build |
@@ -843,7 +846,6 @@ multiplayer's, the script editor's and Direct3D's and Glide's. `tools/cpp-census
 | vsdk_unnamed_snd_0x5204c0 | `snd_estimate_file_duration(int)` | 71 | dead | no live caller in either build |
 | vsdk_unnamed_snd_0x5204c0 | `snd_calc_duration(int)` | 63 | dead | no live caller in either build |
 | vsdk_unnamed_snd_0x5204c0 | `snd_unload_all()` | 30 | dead | no live caller in either build |
-| vsdk_unnamed_snd_0x5204c0 | `snd_file_exists(char const*)` | 26 | dead | only the test harness leads to it |
 | vsdk_unnamed_snd_0x5204c0 | `snd_get_duration(int)` | 11 | dead | no live caller in either build |
 | vsdk_unnamed_snd_0x5204c0 | `snd_get_rolloff(int)` | 8 | dead | no live caller in either build |
 | vsdk_unnamed_snd_0x5204c0 | `snd_get_group_volume(int)` | 4 | dead | no live caller in either build |
