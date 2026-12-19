@@ -13,6 +13,9 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/localize/localize.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (HiResInterface fonts)
+#ifdef RUST_GR2D
+#include "engine/rust/gr2d_rust.h"
+#endif
 
 // One kern pair in Font.kern_data (3 bytes). The bytes are read with movsx, so they are plain
 // (signed) char; types.h types the pointer as uint8_t*.
@@ -34,6 +37,9 @@ int gr_text_pos_y;                  // 0x25d94d0
 static char gr_font_empty_line[4];  // 0x25d94d4
 static char gr_font_empty_rest[4];  // 0x25d94d8
 
+#ifdef RUST_GR2D
+#define gr_close_fonts cpp_gr_close_fonts
+#endif
 // 0x5081d0  Confidence: exact.
 // Frees the seven tables of every used font. The bitmap (bm_handle) is not released and
 // gr_num_fonts is not reset.
@@ -75,7 +81,13 @@ void gr_close_fonts()
         }
     }
 }
+#ifdef RUST_GR2D
+#undef gr_close_fonts
+#endif
 
+#ifdef RUST_GR2D
+#define gr_font_is_whitespace cpp_gr_font_is_whitespace
+#endif
 // 0x508290  Confidence: exact (int result: callers test EAX).
 int gr_font_is_whitespace(char c)
 {
@@ -83,7 +95,13 @@ int gr_font_is_whitespace(char c)
         return 1;
     return 0;
 }
+#ifdef RUST_GR2D
+#undef gr_font_is_whitespace
+#endif
 
+#ifdef RUST_GR2D
+#define gr_font_is_space cpp_gr_font_is_space
+#endif
 // 0x5082b0  Confidence: exact.
 int gr_font_is_space(char c)
 {
@@ -91,7 +109,13 @@ int gr_font_is_space(char c)
         return 1;
     return 0;
 }
+#ifdef RUST_GR2D
+#undef gr_font_is_space
+#endif
 
+#ifdef RUST_GR2D
+#define gr_font_french_punct cpp_gr_font_french_punct
+#endif
 // 0x5082d0  Confidence: exact.
 // French typography puts a space before : ? !, so with the French table a space followed by one of
 // these is not a break point (gr_split_str).
@@ -101,7 +125,13 @@ int gr_font_french_punct(char c)
         return 1;
     return 0;
 }
+#ifdef RUST_GR2D
+#undef gr_font_french_punct
+#endif
 
+#ifdef RUST_GR2D
+#define gr_get_font_height cpp_gr_get_font_height
+#endif
 // 0x508300  Confidence: exact.
 // One store to gr_current_font for both cases (EAX holds the pointer), so a conditional
 // expression, not an if/else with two stores as in gr_string.
@@ -112,7 +142,13 @@ int gr_get_font_height(int font)
         return gr_current_font->height;
     return 16;
 }
+#ifdef RUST_GR2D
+#undef gr_get_font_height
+#endif
 
+#ifdef RUST_GR2D
+#define gr_get_font_height2 cpp_gr_get_font_height2
+#endif
 // 0x508330  Confidence: exact.
 int gr_get_font_height2(int font)
 {
@@ -121,7 +157,13 @@ int gr_get_font_height2(int font)
         return gr_current_font->height2;
     return 16;
 }
+#ifdef RUST_GR2D
+#undef gr_get_font_height2
+#endif
 
+#ifdef RUST_GR2D
+#define gr_get_string_size cpp_gr_get_string_size
+#endif
 // 0x508360  Confidence: exact (VC6 byte match, match23; was likely; loop rotation; the compiler keeps c and the spacing in the
 // dead argument slots).
 // Width of the widest line and the height of all lines; len < 0 means the whole string.
@@ -158,7 +200,13 @@ void gr_get_string_size(int *out_w, int *out_h, const char *s, int len, int font
     *out_h = h;
     *out_w = max_w;
 }
+#ifdef RUST_GR2D
+#undef gr_get_string_size
+#endif
 
+#ifdef RUST_GR2D
+#define gr_font_get_char cpp_gr_font_get_char
+#endif
 // 0x508440  Confidence: exact (VC6 byte match, m-1019 w1, D10000; the kern pair count in a local).
 // Glyph index of c in gr_current_font, or -1 (width 0, default spacing). The kern search starts at
 // the character's first pair and stops at the first pair that is not (i, < j); only ch1 is
@@ -193,7 +241,13 @@ int gr_font_get_char(char c, char next, int *width, int *spacing)
     }
     return i;
 }
+#ifdef RUST_GR2D
+#undef gr_font_get_char
+#endif
 
+#ifdef RUST_GR2D
+#define gr_load_font cpp_gr_load_font
+#endif
 // 0x508510  Confidence: exact.
 // The first font loaded becomes the default; height2 > -1 overrides the file's second height.
 int gr_load_font(const char *name, int height2)
@@ -207,7 +261,13 @@ int gr_load_font(const char *name, int height2)
         gr_fonts[i].height2 = height2;
     return i;
 }
+#ifdef RUST_GR2D
+#undef gr_load_font
+#endif
 
+#ifdef RUST_GR2D
+#define gr_font_create cpp_gr_font_create
+#endif
 // 0x508560  Confidence: exact (VC6 byte match, D21300; was likely: one function-scope `row` for the
 // three glyph loops takes the binary's frame slots, and the ALPHA4 gamma value goes through an int local).
 // Returns the index of an already loaded font with the same name, or loads it into the slot after
@@ -343,6 +403,9 @@ int gr_font_create(const char *name)
 #endif
     return i;
 }
+#ifdef RUST_GR2D
+#undef gr_font_create
+#endif
 
 // 0x508970  Confidence: exact (VC6 byte match, match23; was likely; kern pair addressing, see the loop).
 // Version 0 files have no format field (4-bit alpha) and two extra ints after the kern count;
@@ -417,6 +480,9 @@ bool gr_font_read_file(const char *name, Font *f)
     return true;
 }
 
+#ifdef RUST_GR2D
+#define gr_string cpp_gr_string
+#endif
 // 0x508c60  Confidence: exact (VC6 8966 byte match, w1 / D11003: mode is a gr::Mode passed by value, not an
 // int converted by the Mode constructor; if/else for the font: two stores in the binary).
 // x == GR_CENTER_X centres every line. Control characters other than '\n' are skipped. Known
@@ -461,7 +527,13 @@ void gr_string(int x, int y, const char *s, int font, gr::Mode mode)
     gr_text_pos_x = cx;
     gr_text_pos_y = cy;
 }
+#ifdef RUST_GR2D
+#undef gr_string
+#endif
 
+#ifdef RUST_GR2D
+#define gr_font_center_x cpp_gr_font_center_x
+#endif
 // 0x508d70  Confidence: exact.
 // Uses gr_current_font as set by the caller (gr_string).
 int gr_font_center_x(const char *s)
@@ -474,6 +546,9 @@ int gr_font_center_x(const char *s)
     }
     return (gr_screen.clip_width - w) / 2;
 }
+#ifdef RUST_GR2D
+#undef gr_font_center_x
+#endif
 
 // 0x508dc0  Confidence: exact. No direct callers.
 void gr_string_at_text_pos(const char *s, int font, gr::Mode mode)
@@ -532,6 +607,9 @@ String gr_fit_string_String(String &str, int max_w, int font)
     return line;
 }
 
+#ifdef RUST_GR2D
+#define gr_font_fit_string cpp_gr_font_fit_string
+#endif
 // 0x509030  Confidence: exact (VC6 byte match, match11; was likely) (loop rotation of the space skip).
 // How much of s fits in max_w: *split_at gets the length of the first line, the result points at
 // the start of the next one (NULL when s fits or nothing is left). A '\n' inside the fitting part
@@ -576,7 +654,13 @@ char *gr_font_fit_string(int *split_at, char *s, int max_w, int font)
         return NULL;
     return &s[i];
 }
+#ifdef RUST_GR2D
+#undef gr_font_fit_string
+#endif
 
+#ifdef RUST_GR2D
+#define gr_split_str cpp_gr_split_str
+#endif
 // 0x509130  Confidence: exact (D14103: the '\n' case and the overflow case each have their own
 // line-end block, as FreeSpace's split_str; 8966 merges them into the binary's one block with END in
 // EAX; the overflow test is `w >= max_w` with the break-point case first).
@@ -677,3 +761,6 @@ int gr_split_str(int *len_array, int *offset_array, const char *s, int max_w, in
     }
     return num_lines;
 }
+#ifdef RUST_GR2D
+#undef gr_split_str
+#endif
