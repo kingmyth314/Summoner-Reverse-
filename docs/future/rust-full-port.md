@@ -345,3 +345,25 @@ what the checks can see: round 10 takes the 488 functions whose results reach th
 below it (the OpenGL back end, the level drawing, the texture files), for which round 10 first builds a check.
 **Observed** the same day: the renderer trace can be identical while 12% of the pixels differ, because it records an
 animated texture by name and not by frame, and sees nothing the back end computes.
+
+**What is left, counted (2026-12-19).** Round 11's ledger ([cpp-left.md](../../src/rust/notes/cpp-left.md), `tools/cpp-census.mjs`)
+follows the call graph of the `--rust` build instead of comparing sizes. Without round 11's own units, multiplayer, the script
+editor, Direct3D and Glide (**Observed**, on commit e0fe820c):
+
+| Answer | Functions | Instructions |
+|---|---|---|
+| to port | 430 (146 larger bodies, 284 small ones) | 25,476 |
+| already ported, only the name remains | 72 | 3,792 |
+| dead: nothing the game runs reaches them | 327 | 16,531 |
+
+- The largest parts to port: the table parsers (6,387 instructions), the listbox (3,316), static data, object lifetimes, the main
+  loop, the console, the path graph loader, the spell cast.
+- **Another correction:** the path graph loader of `game/pathfinding.cpp` (8 functions, 1,499 instructions; it reads every level's
+  path graph) was in no plan. The file has had a Rust module since 2026-12-12 and so counted as done, as `living_entity.cpp` did.
+  No whole unit is missing any more: each of the 410 linked objects belongs to a plan.
+- 65 of the 430 ran in no scenario. Whether a player can reach them is **Unknown**.
+- The rehearsal of the switch (`link-build --retire`) now builds the Rust exe without the C++ of 56 modules, up from 3. It stays a
+  rehearsal: no module's C++ leaves a normal build before the end (owner, 2026-12-17).
+
+**The order from here (Inferred):** round 12 takes the 430, the script editor and the listbox; round 13 the host, the Vulkan renderer,
+the features and the OpenGL and DirectSound functions, for which the tables above still say round 12; then the switch.
