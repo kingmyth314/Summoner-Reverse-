@@ -138,3 +138,5 @@ Seven of the nine unique drops and both container paths are reached (Observed, t
 - **`update_layer`:** only the console command `character` calls it (`writer-gameplay-character`, round 4).
 - **Reached by older scenarios, not by these** (the ledger's survey, Observed): `status_time_left` (combat-serpent, writer-ls-worldmap-serpent-v2),
   `move_trigger_mark` (tiger-fight), `get_move_effect` (evil_joseph-fight, writer-pyrul_machival-machival-fight).
+- **The level tint:** four captures looked at (two of `writer-tint-palace`, two of `writer-tint-door-rest`) show no visible tint (Observed). These scenarios ran and
+  repeat, but they are no evidence for the tint branches of the draw lists; whether `writer-tint-door-hover` crossed a door is Unknown.
