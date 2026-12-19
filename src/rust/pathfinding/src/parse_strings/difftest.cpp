@@ -406,7 +406,7 @@ static void side_free(Side *s)
 }
 // __builtin_longjmp restores only the frame and stack pointers: what the code after the jump reads is in statics.
 static Side *volatile run_s;
-static void run_side(int f, int side, Side *s, const Args &a)
+static __attribute__((noinline)) void run_side_jump(int f, int side, Side *s, const Args &a)
 {
     run_s = s;
     call_log_n = 0;
@@ -428,6 +428,19 @@ static void run_side(int f, int side, Side *s, const Args &a)
     in_jb = false;
     strncpy(s->err_text, err_text, sizeof s->err_text - 1);
     strncpy(s->log, call_log, sizeof s->log - 1);
+}
+// __builtin_longjmp does not bring back the callee-saved xmm6 to xmm15 (Win64), so after a fatal error the caller's float
+// constants could be garbage and later cases tested other inputs than meant (found in gr2d's difftest by its mutants,
+// 2026-12-18). Saved and restored around every case.
+#define XMM_ALL(op) op(0, 6) op(16, 7) op(32, 8) op(48, 9) op(64, 10) op(80, 11) op(96, 12) op(112, 13) op(128, 14) op(144, 15)
+#define XMM_OUT(at, n) "movaps %%xmm" #n ", " #at "(%0)\n\t"
+#define XMM_IN(at, n) "movaps " #at "(%0), %%xmm" #n "\n\t"
+static __attribute__((noinline)) void run_side(int f, int side, Side *s, const Args &a)
+{
+    alignas(16) unsigned char keep[160];
+    __asm__ volatile(XMM_ALL(XMM_OUT) : : "r"(keep) : "memory");
+    run_side_jump(f, side, s, a);
+    __asm__ volatile(XMM_ALL(XMM_IN) : : "r"(keep) : "memory");
 }
 static void compare_sides(int f, const Side *r, const Side *k, const Args &a, const char *which)
 {

@@ -579,7 +579,7 @@ struct args_t {
     const char *name;
     void *arg;
 };
-static long long run_side(int t, const args_t &a, bool rust)
+static __attribute__((noinline)) long long run_side_jump(int t, const args_t &a, bool rust)
 {
     long long r = 0;
     heap_used = 0;
@@ -624,6 +624,20 @@ static long long run_side(int t, const args_t &a, bool rust)
     case T_LOAD_LEAVE: rust ? rs_visibility_states_state_loadgame_leave() : cpp_state_loadgame_leave(); break;
     }
     jmp_armed = false;
+    return r;
+}
+// __builtin_longjmp does not bring back the callee-saved xmm6 to xmm15 (Win64), so after a fatal error the caller's float
+// constants could be garbage and later cases tested other inputs than meant (found in gr2d's difftest by its mutants,
+// 2026-12-18). Saved and restored around every case.
+#define XMM_ALL(op) op(0, 6) op(16, 7) op(32, 8) op(48, 9) op(64, 10) op(80, 11) op(96, 12) op(112, 13) op(128, 14) op(144, 15)
+#define XMM_OUT(at, n) "movaps %%xmm" #n ", " #at "(%0)\n\t"
+#define XMM_IN(at, n) "movaps " #at "(%0), %%xmm" #n "\n\t"
+static __attribute__((noinline)) long long run_side(int t, const args_t &a, bool rust)
+{
+    alignas(16) unsigned char keep[160];
+    __asm__ volatile(XMM_ALL(XMM_OUT) : : "r"(keep) : "memory");
+    long long r = run_side_jump(t, a, rust);
+    __asm__ volatile(XMM_ALL(XMM_IN) : : "r"(keep) : "memory");
     return r;
 }
 
