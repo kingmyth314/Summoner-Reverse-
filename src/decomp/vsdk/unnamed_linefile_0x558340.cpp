@@ -36,6 +36,7 @@
 // ---- .data ------------------------------------------------------------------------------------------
 const char *LineFile_eol = "\r\n";                       // 0x5adbe8
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define LineFile LineFile_files_cpp
 #define open_read cpp_open_read
@@ -165,6 +166,7 @@ int LineFile::fill_buffer()
 #undef LineFile
 #undef fill_buffer
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x558580  Confidence: exact.
 LineFile::LineFile()
@@ -188,6 +190,7 @@ LineFile::~LineFile()
         deallocate_from_commonblock(buffer);
 }
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define LineFile LineFile_files_cpp
 #define close cpp_close
@@ -340,6 +343,7 @@ int LineFile::write(const char *s)
 #undef LineFile
 #undef write
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x5588d0  Confidence: exact.
 int LineFile_printf(LineFile *f, const char *fmt, ...)
@@ -352,6 +356,7 @@ int LineFile_printf(LineFile *f, const char *fmt, ...)
     return f->write(tmp);
 }
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define LineFile_open cpp_LineFile_open
 #endif
@@ -371,6 +376,7 @@ LineFile *LineFile_open(const char *name, int size)
 #ifdef RUST_FILES
 #undef LineFile_open
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x558960  Confidence: exact.
 LineFile *LineFile_create(const char *name, bool append, int size)
@@ -394,6 +400,7 @@ int LineFile::putc(char c)
     return fputc(c, fp) == EOF;
 }
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define LineFile LineFile_files_cpp
 #define flush cpp_flush
@@ -408,3 +415,4 @@ void LineFile::flush()
 #undef LineFile
 #undef flush
 #endif
+#endif // RUST_FILES_RETIRED

@@ -88,6 +88,7 @@ bool evil_joseph_loaded;              // 0x248bcfc
 // 0x4c34c0  Confidence: exact. init_ccmd_darkjo_combat (console_command constructor).
 console_command ccmd_darkjo_combat("darkjo_combat", "Sets dark josesph in combat state", cmd_darkjo_combat);   // 0x248b980
 
+#ifndef RUST_EVIL_JOSEPH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EVIL_JOSEPH
 #define cmd_darkjo_combat cpp_cmd_darkjo_combat
 #endif
@@ -675,3 +676,4 @@ void evil_joseph_destroy_effects()
 #ifdef RUST_EVIL_JOSEPH
 #undef evil_joseph_destroy_effects
 #endif
+#endif // RUST_EVIL_JOSEPH_RETIRED

@@ -73,6 +73,7 @@ matrix::matrix(float p, float b, float h)
     set_from_angles(p, b, h);
 }
 
+#ifndef RUST_MATRIX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)
 #define matrix cpp_matrix_ref::matrix
 #endif
@@ -138,6 +139,7 @@ bool matrix::rows_match(const matrix &m) const
 #ifdef RUST_MATRIX
 #undef matrix
 #endif
+#endif // RUST_MATRIX_RETIRED
 
 // 0x50fff0  Confidence: exact.
 matrix::matrix(const vector3 &axis, float angle)
@@ -145,6 +147,7 @@ matrix::matrix(const vector3 &axis, float angle)
     set_from_axis_angle(axis, angle);
 }
 
+#ifndef RUST_MATRIX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)
 #define matrix cpp_matrix_ref::matrix
 #endif
@@ -626,6 +629,7 @@ void matrix::set_from_forward_right(const vector3 &fwd, const vector3 &right)
 #ifdef RUST_MATRIX
 #undef matrix
 #endif
+#endif // RUST_MATRIX_RETIRED
 
 // ==== matrix43 =======================================================================================
 
@@ -658,6 +662,7 @@ matrix43::matrix43(const vector3 &pos, const matrix &rot)
     m[3][0] = pos.x; m[3][1] = pos.y; m[3][2] = pos.z;
 }
 
+#ifndef RUST_MATRIX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)
 #define matrix cpp_matrix_ref::matrix
 #define matrix43 cpp_matrix_ref::matrix43
@@ -860,6 +865,7 @@ void matrix43::transpose_in_place()
 #undef matrix
 #undef matrix43
 #endif
+#endif // RUST_MATRIX_RETIRED
 
 // ==== header inlines emitted out of line at the end of this object (D500) ===========================
 // Bodies in vsdk/math/vector.h and matrix.h; this object was built without inline expansion, so its

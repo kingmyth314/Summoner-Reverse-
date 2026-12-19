@@ -100,6 +100,7 @@ vector3 ai_combat_aim_point;          // 0x2483558
 // 0x4bce70  Confidence: likely. init_empty_4bce70: a bare ret, the compiler's initialiser for
 // ai_combat_aim_point (vector3() is empty; the call to it is gone, the registration stays).
 
+#ifndef RUST_AI_COMBAT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_COMBAT
 #define within_attack_radius cpp_within_attack_radius
 #define ai_state ai_state_ac_cpp
@@ -422,6 +423,7 @@ bool ai_state::combat_start_approach(Character *target, bool random_offset)
 #undef combat_start_approach
 #undef ai_state
 #endif
+#endif // RUST_AI_COMBAT_RETIRED
 
 // D23002: 1 when a goal_do_cast_at_target result is 0, as an int (the binary's neg / sbb / inc before the
 // bool conversion in combat_approach).
@@ -432,6 +434,7 @@ static inline int cast_result_zero(int r)
     return 1;
 }
 
+#ifndef RUST_AI_COMBAT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_COMBAT
 #define combat_approach cpp_combat_approach
 #define ai_state ai_state_ac_cpp
@@ -1879,3 +1882,4 @@ check_owner:
 #undef mode_combat_frame
 #undef ai_state
 #endif
+#endif // RUST_AI_COMBAT_RETIRED

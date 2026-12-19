@@ -53,6 +53,7 @@ boss_attack *murod_oni_move_2;        // 0x248c318 [0][2]
 // 0x4c5c30  Confidence: likely. init_murod_oni_timers: the GameTimer constructor for the five threat records,
 // then the attack, crowd, unused and second timers.
 
+#ifndef RUST_SMALL_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SMALL_BOSSES
 #define murod_oni_ai_idle cpp_murod_oni_ai_idle
 #define ai_state ai_state_sb_cpp
@@ -460,3 +461,4 @@ bool murod_oni_cast_special(Character *c, int anim)
 #ifdef RUST_SMALL_BOSSES
 #undef murod_oni_cast_special
 #endif
+#endif // RUST_SMALL_BOSSES_RETIRED

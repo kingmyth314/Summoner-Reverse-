@@ -59,6 +59,7 @@ bool os_registry_app_key_set;           // 0x2692ff8  (written as a byte)
 static char os_registry_write_class[4];  // 0x2692ffc  os_registry_write
 static char os_registry_delete_class[4]; // 0x2693000  os_registry_delete
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define os_registry_write cpp_os_registry_write
 #endif
@@ -205,6 +206,7 @@ int os_registry_set_app_key(const char *company, const char *app)
 #ifdef RUST_FILES
 #undef os_registry_set_app_key
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x5121c0  Confidence: exact. No callers in Sum.exe.
 int os_registry_read_String(const char *subkey, const char *name, String *out)
@@ -218,6 +220,7 @@ int os_registry_read_String(const char *subkey, const char *name, String *out)
     return -1;
 }
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define os_registry_read_string_nodefault cpp_os_registry_read_string_nodefault
 #endif
@@ -299,6 +302,7 @@ int os_registry_write_dword(const char *subkey, const char *name, DWORD value)
 #ifdef RUST_FILES
 #undef os_registry_write_dword
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x512390  Confidence: exact. Same code as os_registry_read_dword.
 int os_registry_read_int(const char *subkey, const char *name, int *out, int default_value)

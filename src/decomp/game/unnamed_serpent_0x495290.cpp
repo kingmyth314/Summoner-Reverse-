@@ -74,6 +74,7 @@ bool serpent_boss_needs_setup = true;                         // 0x59c65c
 console_command ccmd_serpent_stage("serpent_stage", "Set Serpent rider's current combat stage",
                                    cmd_serpent_stage);       // 0x24523e8
 
+#ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SERPENT
 #define cmd_serpent_stage cpp_cmd_serpent_stage
 #endif
@@ -87,11 +88,13 @@ void cmd_serpent_stage()
 #ifdef RUST_SERPENT
 #undef cmd_serpent_stage
 #endif
+#endif // RUST_SERPENT_RETIRED
 
 // 0x495370 init_ccmd_serpent_unlink_thunk (jmp, static initialiser entry 275). Confidence: exact.
 // 0x495380 init_ccmd_serpent_unlink (console_command constructor). Confidence: exact.
 console_command ccmd_serpent_unlink("serpent_unlink", "Unlinks serpent to mount", cmd_serpent_unlink);   // 0x24523f8
 
+#ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SERPENT
 #define cmd_serpent_unlink cpp_cmd_serpent_unlink
 #endif
@@ -127,11 +130,13 @@ Character *serpent_get_rider()
 #ifdef RUST_SERPENT
 #undef serpent_get_rider
 #endif
+#endif // RUST_SERPENT_RETIRED
 
 // 0x495420 init_ccmd_serpent_solo_thunk (jmp, static initialiser entry 276). Confidence: exact.
 // 0x495430 init_ccmd_serpent_solo (console_command constructor). Confidence: exact.
 console_command ccmd_serpent_solo("serpent_solo", "Set serpent without horse\n", cmd_serpent_solo);   // 0x24523d8
 
+#ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SERPENT
 #define cmd_serpent_solo cpp_cmd_serpent_solo
 #endif
@@ -145,12 +150,14 @@ void cmd_serpent_solo()
 #ifdef RUST_SERPENT
 #undef cmd_serpent_solo
 #endif
+#endif // RUST_SERPENT_RETIRED
 
 // 0x495470 init_ccmd_serpent_combat_thunk (jmp, static initialiser entry 277). Confidence: exact.
 // 0x495480 init_ccmd_serpent_combat (console_command constructor). Confidence: exact.
 console_command ccmd_serpent_combat("serpent_combat", "Sets serpent rider in combat state",
                                     cmd_serpent_combat);     // 0x2452408
 
+#ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SERPENT
 #define cmd_serpent_combat cpp_cmd_serpent_combat
 #endif
@@ -1598,3 +1605,4 @@ void serpent_set_solo(Character *rider)
 #ifdef RUST_SERPENT
 #undef serpent_set_solo
 #endif
+#endif // RUST_SERPENT_RETIRED

@@ -117,6 +117,7 @@ int polygon_clip_2d(int num_edges, const vector2 *edges, int n, vector2 *verts, 
     return n;
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define polygon_clip_to_plane cpp_polygon_clip_to_plane
 #endif
@@ -176,6 +177,7 @@ int plane_classify_point(const plane *pl, const vector3 *p, float offset)
 #ifdef RUST_GR3D
 #undef plane_classify_point
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x551e50  Confidence: exact. No caller.
 int polygon_any_point_in_front(int n, const vector3 *pts, const plane *pl)
@@ -187,6 +189,7 @@ int polygon_any_point_in_front(int n, const vector3 *pts, const plane *pl)
     return 0;
 }
 
+#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
 #define polygon_clip_to_planes cpp_polygon_clip_to_planes
 #endif
@@ -245,6 +248,7 @@ int polygon_touches_planes(int n, const vector3 *pts, const plane *planes, int n
 #ifdef RUST_GR3D
 #undef polygon_touches_planes
 #endif
+#endif // RUST_GR3D_RETIRED
 
 // 0x552010  Confidence: exact. No caller.
 bool sphere_intersects_plane_volume(const vector3 *p, float radius, plane *planes, int num_planes, float offset)

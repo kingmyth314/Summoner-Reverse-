@@ -59,6 +59,7 @@
 int ai_goal_next_id = 1;              // 0x59b7c8 (saved in the LENT chunk by level_scripts.cpp)
 
 // ---- multiplayer helpers -----------------------------------------------------------------------------
+#ifndef RUST_GOALS_DOORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GOALS_DOORS
 #define mp_player_find_by_addr cpp_mp_player_find_by_addr
 #endif
@@ -291,6 +292,7 @@ void mp_broadcast_packet_3e()
 #ifdef RUST_GOALS_DOORS
 #undef mp_broadcast_packet_3e
 #endif
+#endif // RUST_GOALS_DOORS_RETIRED
 
 // 0x475610  Confidence: exact. NEW_MON: the local NPCs and monsters (types 4, 5, 9) are deleted before the
 // host sends its own.
@@ -312,6 +314,7 @@ void mp_handle_new_mon(ubyte *data, void *from)
     }
 }
 
+#ifndef RUST_GOALS_DOORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GOALS_DOORS
 #define mp_quantize_position cpp_mp_quantize_position
 #endif
@@ -1748,6 +1751,7 @@ int lobj_get_layer(int lobj_index)
 #ifdef RUST_GOALS_DOORS
 #undef lobj_get_layer
 #endif
+#endif // RUST_GOALS_DOORS_RETIRED
 
 // 0x4775e0  Confidence: exact (VC6 byte match) (one dword store of -1; a constructor: it returns this; D803).
 lobj::lobj()
@@ -1755,6 +1759,7 @@ lobj::lobj()
     *(int *)layers = -1;
 }
 
+#ifndef RUST_GOALS_DOORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GOALS_DOORS
 #define get_layer_n cpp_get_layer_n
 #define lobj lobj_gd_cpp
@@ -1931,3 +1936,4 @@ void lobjs_show_by_prefix(const char *prefix)
 #ifdef RUST_GOALS_DOORS
 #undef lobjs_show_by_prefix
 #endif
+#endif // RUST_GOALS_DOORS_RETIRED

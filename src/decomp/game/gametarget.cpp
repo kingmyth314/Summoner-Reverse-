@@ -96,6 +96,7 @@ bool  world_click_handled;                                    // 0x60aba0
 const char *world_pick_filter;                                // 0x60aba4
 int   world_pick_lobj_counter;                                // 0x60aba8
 
+#ifndef RUST_GAMETARGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMETARGET
 #define world_pick_set_skill_filter cpp_world_pick_set_skill_filter
 #endif
@@ -811,11 +812,13 @@ int world_mouse_hover_target(unsigned int *input, lobj *l, lobj *door, int face,
 #ifdef RUST_GAMETARGET
 #undef world_mouse_hover_target
 #endif
+#endif // RUST_GAMETARGET_RETIRED
 
 // D8902: by-value inline float min / max (as the camera unit, D7500); names ours.
 static inline float pick_min(float a, float b) { return a < b ? a : b; }
 static inline float pick_max(float a, float b) { return a > b ? a : b; }
 
+#ifndef RUST_GAMETARGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMETARGET
 #define world_pick_ground_point cpp_world_pick_ground_point
 #endif
@@ -1310,3 +1313,4 @@ void hud_set_timed_highlight(int handle)
 #ifdef RUST_GAMETARGET
 #undef hud_set_timed_highlight
 #endif
+#endif // RUST_GAMETARGET_RETIRED

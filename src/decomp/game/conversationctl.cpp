@@ -73,6 +73,7 @@ bool conversation_dest_found;   // external linkage under RUST_CONVERSATION: the
 static bool conversation_dest_found;
 #endif
 
+#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
 #define add_talker cpp_add_talker
 #define conversation_controller conversation_controller_cv_cpp
@@ -229,6 +230,7 @@ void conversation_controller::update_talk_anims()
 #undef update_talk_anims
 #undef conversation_controller
 #endif
+#endif // RUST_CONVERSATION_RETIRED
 
 // 0x4d8ca0  Confidence: exact (prev is cleared before next).
 conversation_slot::conversation_slot()
@@ -245,6 +247,7 @@ conversation_slot::~conversation_slot()
 {
 }
 
+#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
 #define reset cpp_reset
 #define conversation_slot conversation_slot_cv_cpp
@@ -261,6 +264,7 @@ void conversation_slot::reset()
 #undef reset
 #undef conversation_slot
 #endif
+#endif // RUST_CONVERSATION_RETIRED
 
 // 0x4d8ce0  Confidence: exact (members built in order: the two GameTimers, the heads, the slot array
 // through `eh vector constructor iterator`; then the body).
@@ -275,6 +279,7 @@ conversation_controller::conversation_controller()
         list_append(&free_slots, &slots[i]);
 }
 
+#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
 #define open_dialogue cpp_open_dialogue
 #define conversation_controller conversation_controller_cv_cpp
@@ -1093,6 +1098,7 @@ int conversation_begin(const char *name, Character *speaker)
 #ifdef RUST_CONVERSATION
 #undef conversation_begin
 #endif
+#endif // RUST_CONVERSATION_RETIRED
 
 // ---- console commands ----------------------------------------------------------------------------
 // 0x4dafe0 static_init_ccmd_dialogue_make_topic_available (jmp) /
@@ -1102,6 +1108,7 @@ console_command ccmd_dialogue_make_topic_available("dialogue_make_topic_availabl
                                                    "mark a specific dialogue topic as available.",
                                                    cmd_dialogue_make_topic_available);   // 0x2546740
 
+#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
 #define cmd_dialogue_make_topic_available cpp_cmd_dialogue_make_topic_available
 #endif
@@ -1130,6 +1137,7 @@ void cmd_dialogue_make_topic_available()
 #ifdef RUST_CONVERSATION
 #undef cmd_dialogue_make_topic_available
 #endif
+#endif // RUST_CONVERSATION_RETIRED
 
 // 0x4db0d0 static_init_ccmd_dialogue_make_topic_unavailable (jmp) /
 // 0x4db0e0 init_ccmd_dialogue_make_topic_unavailable. Confidence: exact.
@@ -1138,6 +1146,7 @@ console_command ccmd_dialogue_make_topic_unavailable("dialogue_make_topic_unavai
                                                      "mark a specific dialogue topic as unavailable.",
                                                      cmd_dialogue_make_topic_unavailable);   // 0x2546730
 
+#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
 #define cmd_dialogue_make_topic_unavailable cpp_cmd_dialogue_make_topic_unavailable
 #endif
@@ -1166,11 +1175,13 @@ void cmd_dialogue_make_topic_unavailable()
 #ifdef RUST_CONVERSATION
 #undef cmd_dialogue_make_topic_unavailable
 #endif
+#endif // RUST_CONVERSATION_RETIRED
 
 // 0x4db1c0 static_init_ccmd_dcamera (jmp) /
 // 0x4db1d0 init_ccmd_dcamera. Confidence: exact.
 console_command ccmd_dcamera("dcamera", "Change the dialog camera options.", cmd_dcamera);   // 0x2546750
 
+#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
 #define cmd_dcamera cpp_cmd_dcamera
 #endif
@@ -1191,3 +1202,4 @@ void cmd_dcamera()
 #ifdef RUST_CONVERSATION
 #undef cmd_dcamera
 #endif
+#endif // RUST_CONVERSATION_RETIRED

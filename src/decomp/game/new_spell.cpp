@@ -132,6 +132,7 @@ int  spells_pressed_button;                                   // 0x5f5a9c
 int  spells_hover_row;                                        // 0x5f5aa0
 // 0x5f5aa4: 4 bytes nothing references.
 
+#ifndef RUST_SKILL_SPELL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKILL_SPELL
 #define spells_load_bitmaps cpp_spells_load_bitmaps
 #endif
@@ -1144,3 +1145,4 @@ void character_cast_at_point(int spell, vector3 *pos, int layer, int priority, C
 #ifdef RUST_SKILL_SPELL
 #undef character_cast_at_point
 #endif
+#endif // RUST_SKILL_SPELL_RETIRED

@@ -253,6 +253,7 @@ GameTimer hud_camera_mode_timer;                              // 0x5bd0cc (init_
 // evaluates an argument that is a call before the others, and the binary loads the slot argument first.
 #define hud_member() (hud_portrait_slots[hud_selected_portrait].species)
 
+#ifndef RUST_HUD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_HUD
 #define hud_load_bitmaps cpp_hud_load_bitmaps
 #endif
@@ -2702,3 +2703,4 @@ void hud_mode_reset()
 #ifdef RUST_HUD
 #undef hud_mode_reset
 #endif
+#endif // RUST_HUD_RETIRED

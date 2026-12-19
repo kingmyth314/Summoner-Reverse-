@@ -28,6 +28,7 @@ int lamp_glow_bitmap = -1;            // 0x59db70
 lamp_glow lamp_glows[MAX_LAMP_GLOWS]; // 0x24893e8
 int lamp_glow_count;                  // 0x248b008
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define lamp_glow_load cpp_lamp_glow_load
 #endif
@@ -133,3 +134,4 @@ void lamp_glow_fade_in(int index, float frametime)
 #ifdef RUST_SCENE_EFFECTS
 #undef lamp_glow_fade_in
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED

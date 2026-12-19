@@ -112,6 +112,7 @@ void new_icam_load(void *table_arg, const char *filename)
     tf.Close();
 }
 
+#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE
 #define new_icam_find cpp_new_icam_find
 #endif
@@ -166,6 +167,7 @@ void new_icam_get(void *table_arg, const char *name, matrix *orient, vector3 *po
 #ifdef RUST_UI_CORE
 #undef new_icam_get
 #endif
+#endif // RUST_UI_CORE_RETIRED
 
 // 0x410cd0 vector3::vector3(const vector3 &) (vsdk/math/vector.h): the COMDAT of the inline copy
 // constructor, emitted after this unit's last function (its first out-of-line use, new_icam_get).

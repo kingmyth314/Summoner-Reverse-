@@ -179,6 +179,7 @@ bool Map_grid;                                                // 0x5b2db4
 // 0x401ea0 init_colors_5b29e0_thunk (jmp, entry 2). Confidence: exact.
 // 0x401eb0 init_colors_5b29e0 (two Color::Color calls). Confidence: exact.
 
+#ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP
 #define automap_load_bitmaps cpp_automap_load_bitmaps
 #endif
@@ -1435,6 +1436,7 @@ void cmd_reset_map_labels()
 #ifdef RUST_AUTOMAP
 #undef cmd_reset_map_labels
 #endif
+#endif // RUST_AUTOMAP_RETIRED
 
 // A dynamic initialiser with an empty body (static_initializers entry 7), i.e. a static object defined
 // after ccmd_reset_map_labels whose constructor is an empty inline. Nothing in the unit's .bss is left for

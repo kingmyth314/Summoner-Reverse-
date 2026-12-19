@@ -53,6 +53,7 @@ conversation::conversation()
         list_append(&free_entries, &entries[i]);
 }
 
+#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
 #define alloc_storage cpp_alloc_storage
 #define conversation conversation_cv_cpp
@@ -210,11 +211,13 @@ void conversation::clear_speaker()
 #undef clear_speaker
 #undef conversation
 #endif
+#endif // RUST_CONVERSATION_RETIRED
 
 // An empty member of the speaker, folded into empty_function (0x4f13e0). Confidence: unsure (its name is ours;
 // D18000).
 void conversation_speaker::release() {}
 
+#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
 #define set_topic cpp_set_topic
 #define conversation conversation_cv_cpp
@@ -561,6 +564,7 @@ void conversation::save_topics()
 #undef save_topics
 #undef conversation
 #endif
+#endif // RUST_CONVERSATION_RETIRED
 
 // D23200: restore_state's first three topic-bit reads go through this inline helper (the fourth is a plain
 // call); it moves 8966's argument loads closer to the binary's (distance 30 -> 18; not a match).
@@ -569,6 +573,7 @@ static inline int rs_topic_bit(int level, int slot, const char *sn, const char *
     return savegame_state.get_topic_bit(level, slot, sn, tn, k);
 }
 
+#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
 #define restore_state cpp_restore_state
 #define conversation conversation_cv_cpp
@@ -694,3 +699,4 @@ void conversation::farewell()
 #undef farewell
 #undef conversation
 #endif
+#endif // RUST_CONVERSATION_RETIRED

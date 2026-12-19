@@ -45,6 +45,7 @@ bool lights_dynamic_enabled;                      // 0x2cb45c1
 int lights_shade_calls;                           // 0x2cb45c4
 int lights_shade_light_total;                     // 0x2cb45c8
 
+#ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS
 #define light_reset_all cpp_light_reset_all
 #endif
@@ -119,6 +120,7 @@ void light_set_ambient(float r, float g, float b)
 #ifdef RUST_LIGHTS
 #undef light_set_ambient
 #endif
+#endif // RUST_LIGHTS_RETIRED
 
 // 0x51e260  Confidence: exact.
 void light_get_ambient(float *r, float *g, float *b)
@@ -128,6 +130,7 @@ void light_get_ambient(float *r, float *g, float *b)
     *b = light_ambient_b;
 }
 
+#ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS
 #define light_create_point cpp_light_create_point
 #endif
@@ -259,6 +262,7 @@ void light_delete(int index)
 #ifdef RUST_LIGHTS
 #undef light_delete
 #endif
+#endif // RUST_LIGHTS_RETIRED
 
 // 0x51e5e0  Confidence: exact.
 void light_set_pos(int index, const vector3 *pos)
@@ -362,6 +366,7 @@ void light_get_spot_dir(int index, vector3 *dir)
     }
 }
 
+#ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS
 #define light_set_spot_angles cpp_light_set_spot_angles
 #endif
@@ -382,6 +387,7 @@ void light_set_spot_angles(int index, float a, float b)
 #ifdef RUST_LIGHTS
 #undef light_set_spot_angles
 #endif
+#endif // RUST_LIGHTS_RETIRED
 
 // 0x51e8c0  Confidence: exact.
 void light_get_spot_angles(int index, float *a, float *b)
@@ -397,6 +403,7 @@ void light_get_spot_angles(int index, float *a, float *b)
     }
 }
 
+#ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS
 #define lights_collect_enabled cpp_lights_collect_enabled
 #endif
@@ -510,6 +517,7 @@ void lights_transform_selection()
 #ifdef RUST_LIGHTS
 #undef lights_transform_selection
 #endif
+#endif // RUST_LIGHTS_RETIRED
 
 // 0x51ebb0  Confidence: exact.
 int lights_get_selection_count()
@@ -541,6 +549,7 @@ light *lights_get_selected(int i)
     return lights_selection[lights_selection_depth - 1][i];
 }
 
+#ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS
 #define lights_shade_point cpp_lights_shade_point
 #endif
@@ -813,6 +822,7 @@ void lights_set_dynamic_enabled(bool on)
 #ifdef RUST_LIGHTS
 #undef lights_set_dynamic_enabled
 #endif
+#endif // RUST_LIGHTS_RETIRED
 
 // 0x51f560  Confidence: likely (the order of the temporaries in the reflection expression). For each
 // enabled point light of the selection (dynamic ones only when `dynamic`) within its outer radius and
@@ -897,6 +907,7 @@ bool lights_calc_point_specular_color(const vector3 *pos, const vector3 *normal,
     return found;
 }
 
+#ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS
 #define gr_env_map_uv cpp_gr_env_map_uv
 #endif
@@ -915,6 +926,7 @@ void gr_env_map_uv(float *u, float *v, const vector3 *pos, const vector3 *normal
 #ifdef RUST_LIGHTS
 #undef gr_env_map_uv
 #endif
+#endif // RUST_LIGHTS_RETIRED
 
 // 0x51fa20  Confidence: exact (no AND 1: a bool argument; the light pointer in a local).
 void light_set_dynamic(int index, bool dynamic)

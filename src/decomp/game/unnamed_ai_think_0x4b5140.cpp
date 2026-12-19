@@ -95,6 +95,7 @@ int ai_formation_count;                                       // 0x247e960
 // vector3 arrays above would give two such pairs, the binary has one; which object it is is not known,
 // so none is written).
 
+#ifndef RUST_AI_THINK_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_THINK
 #define group_assign_formation cpp_group_assign_formation
 #define ai_state ai_state_at_cpp
@@ -990,6 +991,7 @@ void ai_state::clear_target_and_idle()
 #undef clear_target_and_idle
 #undef ai_state
 #endif
+#endif // RUST_AI_THINK_RETIRED
 
 // 0x4b6a70  Confidence: exact. qsort comparator of the {handle, angle} pairs of ai_party_spread_attackers.
 static int qsort_cmp_float_field4(const void *a, const void *b)
@@ -999,6 +1001,7 @@ static int qsort_cmp_float_field4(const void *a, const void *b)
     return 1;
 }
 
+#ifndef RUST_AI_THINK_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_THINK
 #define ai_choose_attack_slot cpp_ai_choose_attack_slot
 #endif
@@ -1049,6 +1052,7 @@ float ai_choose_attack_slot(Character *attacker, Character *target)
 #ifdef RUST_AI_THINK
 #undef ai_choose_attack_slot
 #endif
+#endif // RUST_AI_THINK_RETIRED
 
 // A GameTimer with an empty destructor (name ours, D4806): ai_party_spread_attackers' function-static
 // timer registers an atexit destructor (0x4b71b0, a bare RET), which GameTimer itself does not have (as
@@ -1059,6 +1063,7 @@ public:
 };
 // 0x4b71b0 atexit_nop_4b71b0: the atexit destructor of the timer below (~spread_timer). Confidence: likely.
 
+#ifndef RUST_AI_THINK_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_THINK
 #define party_spread_attackers cpp_party_spread_attackers
 #define ai_state ai_state_at_cpp
@@ -1385,3 +1390,4 @@ void ai_state::think()
 #undef think
 #undef ai_state
 #endif
+#endif // RUST_AI_THINK_RETIRED

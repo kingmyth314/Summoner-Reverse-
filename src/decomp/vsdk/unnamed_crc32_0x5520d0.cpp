@@ -24,6 +24,7 @@
 unsigned int crc32_table[256];        // 0x2f136e8
 bool crc32_table_inited;              // 0x2f13ae8
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define Crc32 Crc32_files_cpp
 #define init_table cpp_init_table
@@ -99,3 +100,4 @@ unsigned int Crc32::get()
 #undef Crc32
 #undef get
 #endif
+#endif // RUST_FILES_RETIRED

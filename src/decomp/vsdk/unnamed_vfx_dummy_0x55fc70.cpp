@@ -17,6 +17,7 @@
 #include "engine/rust/vfx_lines_rust.h"   // the Rust port, round 10 (not original): the reference classes of the windows below
 #endif
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define fx_rec2c fx_rec2c_vl_cpp
 #endif
@@ -92,3 +93,4 @@ void vfx_dummy_desc::relocate(char *header_base, char *base)
 #ifdef RUST_VFX_LINES
 #undef vfx_dummy_desc
 #endif
+#endif // RUST_VFX_LINES_RETIRED

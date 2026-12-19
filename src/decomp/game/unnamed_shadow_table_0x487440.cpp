@@ -53,6 +53,7 @@ float shadow_far = 5.0f;              // 0x59c134 (name ours)
 shadow_entry shadow_entries[MAX_SHADOW_ENTRIES];   // 0x22fb720 (name ours)
 int shadows_num_entries;              // 0x22fedd0
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define shadow_get_character_anchor cpp_shadow_get_character_anchor
 #endif
@@ -254,3 +255,4 @@ void place_ground_decal(int bm, vector3 *pos, float yaw, float w, float h)
 #ifdef RUST_SCENE_EFFECTS
 #undef place_ground_decal
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED

@@ -70,6 +70,7 @@
 // ---- .bss ---------------------------------------------------------------------------------------------
 char cd_root[64];                     // 0x60ad7c
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define cd_find_drive cpp_cd_find_drive
 #endif
@@ -291,3 +292,4 @@ void cd_prompt_disc2()
 #ifdef RUST_FILES
 #undef cd_prompt_disc2
 #endif
+#endif // RUST_FILES_RETIRED

@@ -42,6 +42,7 @@
 // 2 pi as the float constant 0x580e28.
 #define GR_LINE_2PI 6.2831855f
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define gr_line_3d cpp_gr_line_3d
 #endif
@@ -111,6 +112,7 @@ void gr_line_3d_world(const vector3 *a, const vector3 *b, gr::Mode mode)
 #ifdef RUST_VFX_LINES
 #undef gr_line_3d_world
 #endif
+#endif // RUST_VFX_LINES_RETIRED
 
 // ---- console command "use_buffered_alpha_polys" ----------------------------------------------------------
 int Use_buffered_alpha_polys;                           // 0x2dc706c
@@ -120,6 +122,7 @@ int Use_buffered_alpha_polys;                           // 0x2dc706c
 console_command ccmd_use_buffered_alpha_polys("use_buffered_alpha_polys", "Toggles Use_buffered_alpha_polys",
                                               cmd_use_buffered_alpha_polys);   // 0x2dc7060
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define cmd_use_buffered_alpha_polys cpp_cmd_use_buffered_alpha_polys
 #endif
@@ -212,6 +215,7 @@ bool gr_poly(int n, gr_vertex **verts, gr::Mode mode, bool fixed_depth, float de
 #ifdef RUST_VFX_LINES
 #undef gr_poly
 #endif
+#endif // RUST_VFX_LINES_RETIRED
 
 // 0x53e8d0  Confidence: exact (VC6 8966 byte match, w10: codes_or first, the vertex through a local). No caller. A polygon still outside one plane after clipping returns its
 // vertex count without writing out (dead code).
@@ -254,6 +258,7 @@ done:
     return n;
 }
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define gr_clip_and_project_poly cpp_gr_clip_and_project_poly
 #endif
@@ -454,6 +459,7 @@ bool gr_bitmap_3d_oriented_quad(gr_vertex *pnt, float angle, float width, float 
 #ifdef RUST_VFX_LINES
 #undef gr_bitmap_3d_oriented_quad
 #endif
+#endif // RUST_VFX_LINES_RETIRED
 
 // 0x53f060  Confidence: exact (D15002: bw / bh block-scoped, so the binary reuses their slots for the -w
 // temporary; the divisors as `bw * 1.0f` give its fild / fdivp). FreeSpace's g3_draw_polygon in shape: the
@@ -513,6 +519,7 @@ bool gr_bitmap_3d_oriented_quad_facing(const vector3 *pos, const matrix *orient,
     return gr_poly(4, list, mode, false, 0.0f);
 }
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define gr_bitmap_3d cpp_gr_bitmap_3d
 #endif
@@ -596,6 +603,7 @@ bool gr_line_quad_3d(const vector3 *p0, const vector3 *p1, float width, gr::Mode
 #ifdef RUST_VFX_LINES
 #undef gr_line_quad_3d
 #endif
+#endif // RUST_VFX_LINES_RETIRED
 
 // 0x53f720  Confidence: exact (D16102: the two scaled radii in float locals rs / rc, as the binary stores them
 // to the frame, and angle = 0 before step; the eye matrix copies are dead: each axis replaces the matrix; the

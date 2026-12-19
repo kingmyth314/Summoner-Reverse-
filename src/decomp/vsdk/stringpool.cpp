@@ -30,6 +30,7 @@
 // Original __FILE__ of this unit (literal 0x5aca04).
 #define STRINGPOOL_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\os\\stringpool.cpp"
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define StringPool StringPool_files_cpp
 #define Init cpp_Init
@@ -116,6 +117,7 @@ int StringPool::GetLength()
 #undef StringPool
 #undef GetLength
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x544c20  Confidence: exact.
 int StringPool::GetRemaining()
@@ -129,6 +131,7 @@ char *StringPool::GetBuffer()
     return pool;
 }
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define StringPool StringPool_files_cpp
 #define Add cpp_Add
@@ -215,6 +218,7 @@ const char *StringPool::AddUniqueQuoted(TextFile *tf)
 #undef StringPool
 #undef AddUniqueQuoted
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x544dc0  Confidence: exact (VC6 byte match, match14; was exact).
 StringPool::StringPool()
@@ -244,6 +248,7 @@ StringPool::~StringPool()
     Release();
 }
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define StringPool StringPool_files_cpp
 #define SetLength cpp_SetLength
@@ -258,3 +263,4 @@ void StringPool::SetLength(unsigned int length)
 #undef StringPool
 #undef SetLength
 #endif
+#endif // RUST_FILES_RETIRED

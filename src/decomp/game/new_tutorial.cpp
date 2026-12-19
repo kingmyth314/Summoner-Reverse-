@@ -158,6 +158,7 @@ tutorial_entry tutorial_entries[TUTORIAL_NUM_ENTRIES] = {
 // 0x42e8f0 init_ccmd_Ignore_tutorial: the constructor call of ccmd_Ignore_tutorial. Confidence: exact
 //          (compiler-generated).
 
+#ifndef RUST_SIDE_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SIDE_SCREENS
 #define cmd_Ignore_tutorial cpp_cmd_Ignore_tutorial
 #endif
@@ -514,3 +515,4 @@ bool tutorial_mouse_in_panel(int x, int y)
 #ifdef RUST_SIDE_SCREENS
 #undef tutorial_mouse_in_panel
 #endif
+#endif // RUST_SIDE_SCREENS_RETIRED

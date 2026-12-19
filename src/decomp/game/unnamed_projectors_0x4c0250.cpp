@@ -33,6 +33,7 @@ ubyte lobj_face_marks[0x2000];                              // 0x2483564
 short lobj_face_mark_offsets[MAX_FACE_MARK_LOBJS];          // 0x2485564
 // 0x24893e4: projector_collect_lobj_faces' single-face word (a function-local static below).
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define projector_collect_lobj_faces cpp_projector_collect_lobj_faces
 #endif
@@ -143,6 +144,7 @@ pop:
 #ifdef RUST_SCENE_EFFECTS
 #undef projector_collect_lobj_faces
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // 0x4c0670  Confidence: exact.
 projector_record::projector_record()
@@ -157,6 +159,7 @@ shadow_record::shadow_record()
     shadow = 1;
 }
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define clear_planes cpp_clear_planes
 #define projector_record projector_record_se_cpp
@@ -327,6 +330,7 @@ void lobj_face_marks_clear()
 #ifdef RUST_SCENE_EFFECTS
 #undef lobj_face_marks_clear
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // 0x4c0a20  Confidence: exact. plane::operator=, compiler generated (the implicit copy assignment, emitted
 // out of line here for to_lobj_space; it returns this). No source text.

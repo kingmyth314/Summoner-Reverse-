@@ -209,6 +209,7 @@ static inline void status_set_bonus_color(float bonus)
         gr_set_color_ptr(&ui_color_text);
 }
 
+#ifndef RUST_STATUS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_STATUS
 #define status_cameras_parse_table cpp_status_cameras_parse_table
 #endif
@@ -1928,3 +1929,4 @@ void status_refresh_for_character()
 #ifdef RUST_STATUS
 #undef status_refresh_for_character
 #endif
+#endif // RUST_STATUS_RETIRED

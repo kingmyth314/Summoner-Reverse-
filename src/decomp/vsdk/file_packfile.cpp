@@ -56,6 +56,7 @@ int packfile_num_entries;                               // 0x2d90ec8
 int Num_packfiles;                                      // 0x2d90ecc
 int packfile_initialized;                               // 0x2d90ed0
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define packfile_init cpp_packfile_init
 #endif
@@ -615,3 +616,4 @@ int packfile_find_in_packfile(const char *vpp, const char *name, int *size, int 
 #ifdef RUST_FILES
 #undef packfile_find_in_packfile
 #endif
+#endif // RUST_FILES_RETIRED

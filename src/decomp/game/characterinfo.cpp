@@ -913,6 +913,7 @@ Mempool jekhar_model_mempool;                 // 0x8b3c48
 // 0x444a30 init_ccmd_All_summons (console_command constructor). Confidence: exact.
 console_command ccmd_All_summons("All_summons", "Toggles All_summons", cmd_All_summons);   // 0x68e200
 
+#ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO
 #define cmd_All_summons cpp_cmd_All_summons
 #endif
@@ -941,6 +942,7 @@ void cmd_All_summons()
 #ifdef RUST_CHARACTERINFO
 #undef cmd_All_summons
 #endif
+#endif // RUST_CHARACTERINFO_RETIRED
 
 // 0x444b10 sinit_stringpool_68e1a8 (call init, jmp register). Confidence: exact.
 // 0x444b20 init_stringpool_68e1a8: StringPool(buffer, 0x14c00, false). Confidence: exact.
@@ -955,6 +957,7 @@ StringPool charinfo_script_anim_pool(charinfo_script_anim_pool_buffer, sizeof(ch
 
 // ---- functions -----------------------------------------------------------------------------------------
 
+#ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO
 #define move_skip_on_level cpp_move_skip_on_level
 #endif
@@ -2472,6 +2475,7 @@ void character_reinit_anims(Character *c, int anim_class)
 #ifdef RUST_CHARACTERINFO
 #undef character_reinit_anims
 #endif
+#endif // RUST_CHARACTERINFO_RETIRED
 
 // 0x448000  Confidence: exact (VC6 byte match, m-1019 w1, D10000). Before a cutscene: finishes the summon's emerge (it fast-forwards the
 // emerge anim and moves the move's trigger times, a permanent edit of the shared move record), frees its
@@ -2606,6 +2610,7 @@ int charinfo_load_script_anim(char_info *info, const char *name, int path_id)
     return m->anim;
 }
 
+#ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO
 #define charinfo_free_moves cpp_charinfo_free_moves
 #endif
@@ -2632,6 +2637,7 @@ void charinfo_free_moves(char_info *info)
 #ifdef RUST_CHARACTERINFO
 #undef charinfo_free_moves
 #endif
+#endif // RUST_CHARACTERINFO_RETIRED
 
 // 0x448500  Confidence: exact (VC6 byte match, m-1019 w1, D10000). After the cutscene: drops every script anim, puts the stashed summon back
 // (party or object lists), rebuilds its instance and anims in the summon pool and restores the level pool
@@ -2676,6 +2682,7 @@ void summon_restore_after_cutscene()
     level_mempool.offset = summon_stash_level_offset;
 }
 
+#ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO
 #define charinfo_mark_anims_unloaded cpp_charinfo_mark_anims_unloaded
 #endif
@@ -2964,6 +2971,7 @@ int charinfo_find_anim(char_info *info, const char *name)
 #ifdef RUST_CHARACTERINFO
 #undef charinfo_find_anim
 #endif
+#endif // RUST_CHARACTERINFO_RETIRED
 
 // 0x448de0  Confidence: exact (VC6 byte match, m-1020 w9; was likely). Loads the skeleton set and mesh (the parent's for +Alternate character:
 // copies, with the copy's texture entry) into the record's pool and wraps it in a new instance; the
@@ -3000,6 +3008,7 @@ character_instance *charinfo_create_character_instance(char_info *info, int summ
     return ci;
 }
 
+#ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO
 #define charinfo_select_mempool cpp_charinfo_select_mempool
 #endif
@@ -3271,11 +3280,13 @@ void character_cycle_default_chain(Player *p)
 #ifdef RUST_CHARACTERINFO
 #undef character_cycle_default_chain
 #endif
+#endif // RUST_CHARACTERINFO_RETIRED
 
 // 0x449560 init_ccmd_Quick_combo_thunk (jmp). Confidence: exact.
 // 0x449570 init_ccmd_Quick_combo (console_command constructor). Confidence: exact.
 console_command ccmd_Quick_combo("Quick_combo", "Toggles Quick_combo", cmd_Quick_combo);   // 0x65e998
 
+#ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO
 #define cmd_Quick_combo cpp_cmd_Quick_combo
 #endif
@@ -3565,6 +3576,7 @@ void *charinfo_get_multi_appearance(char_info *info)
 #ifdef RUST_CHARACTERINFO
 #undef charinfo_get_multi_appearance
 #endif
+#endif // RUST_CHARACTERINFO_RETIRED
 
 // 0x449ba0 init_ccmd_charinfo_thunk (jmp). Confidence: exact.
 // 0x449bb0 init_ccmd_charinfo. Confidence: likely (the command's function is the shared

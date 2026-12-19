@@ -49,6 +49,7 @@ ui_button_state mainmenu_buttons[MAINMENU_NUM_BUTTONS];      // 0x5c2f98
 int mainmenu_mouse_mode;                                     // 0x5c30d0  0 idle, 1 button held, 2 message box open
 int mainmenu_pressed_button;                                 // 0x5c30d4
 
+#ifndef RUST_MAINMENU_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MAINMENU
 #define mainmenu_load_bitmaps cpp_mainmenu_load_bitmaps
 #endif
@@ -407,3 +408,4 @@ void mainmenu_draw()
 #ifdef RUST_MAINMENU
 #undef mainmenu_draw
 #endif
+#endif // RUST_MAINMENU_RETIRED

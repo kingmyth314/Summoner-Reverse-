@@ -42,6 +42,7 @@ typedef float vfx_fps_t;
 // 0x564d80 vfx_material_layer__dtor: its empty destructor (vfx.h, inline; both referenced only by
 // vfx_material's constructor and its unwind funclet 0x57db20). Confidence: exact.
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define vfx_tex_layer vfx_tex_layer_vl_cpp
 #endif
@@ -123,6 +124,7 @@ int vfx_tex_layer::get_frame_bitmap_frac(float frac)
 #ifdef RUST_VFX_LINES
 #undef vfx_tex_layer
 #endif
+#endif // RUST_VFX_LINES_RETIRED
 
 // 0x564ef0 sum.symbols vfx_tex_layer__ctor: six dwords zeroed, so a 0x18-byte record, not the 0x14-byte
 // layer. No caller, no reference; the type is not known (name ours). Confidence: unsure.
@@ -197,6 +199,7 @@ void vfx_material::reset()
         return float_min(float_max(v, 0.0f), 1.0f);                                                \
     }
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define vfx_material vfx_material_vl_cpp
 #endif
@@ -314,6 +317,7 @@ void vfx_tex_layer::load_bitmap(int flags)
 #ifdef RUST_VFX_LINES
 #undef vfx_tex_layer
 #endif
+#endif // RUST_VFX_LINES_RETIRED
 
 // 0x5653e0 sum.symbols vfx_ptr_pair__ctor: two pointers zeroed; no caller, the type is not known (name
 // ours). 0x5653f0: an empty function (`ret`) right after it, no caller (its destructor, perhaps).
@@ -332,6 +336,7 @@ void vfx_stub_5653f0()
 {
 }
 
+#ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES
 #define vfx_base_tag vfx_base_tag_vl_cpp
 #endif
@@ -392,6 +397,7 @@ void vfx_camera_desc::relocate(char *header_base, char *base)
 #ifdef RUST_VFX_LINES
 #undef vfx_camera_desc
 #endif
+#endif // RUST_VFX_LINES_RETIRED
 
 // 0x5655f0 vfx_camera__get_pos = vfx_camera_desc::get_pos, 0x565610 vfx_vec_channel::eval_fixed12
 // (vfx.h, inline). Confidence: exact.

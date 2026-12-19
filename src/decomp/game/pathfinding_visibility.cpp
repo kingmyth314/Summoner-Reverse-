@@ -66,6 +66,7 @@ pathvis_edge pathvis_free_edges;                        // 0x247fcc0
 bool pathvis_alt_mode;                                  // 0x247fce8
 int pathvis_edge_pool_inited;                           // 0x247fcec
 
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VISIBILITY_STATES
 #define sort_points_clockwise cpp_sort_points_clockwise
 #endif
@@ -345,10 +346,12 @@ void pathvis_insert_sorted(pathvis_edge *e, int layer)
 #ifdef RUST_VISIBILITY_STATES
 #undef pathvis_insert_sorted
 #endif
+#endif // RUST_VISIBILITY_STATES_RETIRED
 
 #ifdef _MSC_VER
 #pragma optimize("", off)
 #endif
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VISIBILITY_STATES
 #define add_or_remove_edge cpp_add_or_remove_edge
 #endif
@@ -415,10 +418,12 @@ void add_or_remove_edge(pf_edge *edge, int layer, vector2 *pos)
 #ifdef RUST_VISIBILITY_STATES
 #undef add_or_remove_edge
 #endif
+#endif // RUST_VISIBILITY_STATES_RETIRED
 #ifdef _MSC_VER
 #pragma optimize("", on)
 #endif
 
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VISIBILITY_STATES
 #define pathvis_free_edge_node cpp_pathvis_free_edge_node
 #endif
@@ -694,3 +699,4 @@ bool pathvis_bsp_contains(const vector2 *pt, pf_bsp *node)
 #ifdef RUST_VISIBILITY_STATES
 #undef pathvis_bsp_contains
 #endif
+#endif // RUST_VISIBILITY_STATES_RETIRED

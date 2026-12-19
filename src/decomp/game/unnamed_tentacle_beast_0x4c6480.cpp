@@ -755,6 +755,7 @@ static void exp_tentacle_frame_hook(Character *c)
 }
 #endif // EXPERIMENTAL_BUILD
 
+#ifndef RUST_TENTACLE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TENTACLE
 #define tentacle_beast_ai_select_action cpp_tentacle_beast_ai_select_action
 #define ai_state ai_state_tn_cpp
@@ -1622,11 +1623,13 @@ void tentacle_beast_frame_hook(Character *c)
 #ifdef RUST_TENTACLE
 #undef tentacle_beast_frame_hook
 #endif
+#endif // RUST_TENTACLE_RETIRED
 
 // 0x4c7c90  Confidence: exact. static_init_ccmd_tentacles: "jmp 0x4c7ca0" (entry 331).
 // 0x4c7ca0  Confidence: exact. init_ccmd_tentacles (console_command constructor).
 console_command ccmd_tentacles("tentacles", "Start battle with tentacle beasts", cmd_tentacles);   // 0x248c788
 
+#ifndef RUST_TENTACLE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TENTACLE
 #define cmd_tentacles cpp_cmd_tentacles
 #endif
@@ -1675,12 +1678,14 @@ void cmd_tentacles()
 #ifdef RUST_TENTACLE
 #undef cmd_tentacles
 #endif
+#endif // RUST_TENTACLE_RETIRED
 
 // 0x4c7e60  Confidence: exact. static_init_ccmd_tentacle_test: "jmp 0x4c7e70" (entry 332).
 // 0x4c7e70  Confidence: exact. init_ccmd_tentacle_test (console_command constructor).
 console_command ccmd_tentacle_test("tentacle_test", "Makes tentacles go in and out of water quickly -- no attacks",
                                    cmd_tentacle_test);   // 0x248c778
 
+#ifndef RUST_TENTACLE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TENTACLE
 #define cmd_tentacle_test cpp_cmd_tentacle_test
 #endif
@@ -1728,3 +1733,4 @@ void cmd_tentacle_test()
 #ifdef RUST_TENTACLE
 #undef cmd_tentacle_test
 #endif
+#endif // RUST_TENTACLE_RETIRED

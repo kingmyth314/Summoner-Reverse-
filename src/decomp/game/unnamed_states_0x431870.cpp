@@ -117,6 +117,7 @@ static inline void loadgame_fill_save_list(ui_listbox_entry *e)
     }
 }
 
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VISIBILITY_STATES
 #define game_change_level cpp_game_change_level
 #endif
@@ -160,11 +161,13 @@ void game_change_level(const char *filename, void *arg)
 #ifdef RUST_VISIBILITY_STATES
 #undef game_change_level
 #endif
+#endif // RUST_VISIBILITY_STATES_RETIRED
 
 // 0x431b70  init_ccmd_us_open_demo_thunk (static_initializers entry 99, jmp). Confidence: exact (compiler-generated).
 // 0x431b80  init_ccmd_us_open_demo: console_command::console_command. Confidence: exact (compiler-generated).
 console_command ccmd_us_open_demo("us_open_demo", "Toggles US_open_demo", cmd_us_open_demo);   // 0x5fade0
 
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VISIBILITY_STATES
 #define cmd_us_open_demo cpp_cmd_us_open_demo
 #endif
@@ -307,6 +310,7 @@ void state_title_frame()
 #ifdef RUST_VISIBILITY_STATES
 #undef state_title_frame
 #endif
+#endif // RUST_VISIBILITY_STATES_RETIRED
 
 // The four uses of the level name pass it to a bare ret (0x40acc0, the folded copy in new_gamelist.cpp's
 // range; D3102). No address of its own: identical-code folding keeps one bare ret. Name ours.
@@ -315,6 +319,7 @@ void loadgame_debug_hook(const char *level)
 {
 }
 
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VISIBILITY_STATES
 #define state_loadgame_enter cpp_state_loadgame_enter
 #endif
@@ -484,3 +489,4 @@ void state_loadgame_leave()
 #ifdef RUST_VISIBILITY_STATES
 #undef state_loadgame_leave
 #endif
+#endif // RUST_VISIBILITY_STATES_RETIRED

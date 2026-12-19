@@ -166,6 +166,7 @@ ui_button_state options_buttons[OPTIONS_NUM_BUTTONS];     // 0x5c3328
 // 0x41ee90 init_options_config_defaults_thunk (jmp, entry 61). Confidence: exact.
 // 0x41eea0 init_options_config_defaults (the inline SummonerOptions constructor on options_edit). Confidence: exact.
 
+#ifndef RUST_OPTIONS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OPTIONS
 #define options_load_bitmaps cpp_options_load_bitmaps
 #endif
@@ -1223,3 +1224,4 @@ void options_draw_gamma_slider()
 #ifdef RUST_OPTIONS
 #undef options_draw_gamma_slider
 #endif
+#endif // RUST_OPTIONS_RETIRED

@@ -201,6 +201,7 @@ bool cutscene::load_files(cutscene_entry *e)
     return true;
 }
 
+#ifndef RUST_CUTSCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CUTSCENE
 #define bind_actors cpp_bind_actors
 #define cutscene cutscene_cs_cpp
@@ -271,6 +272,7 @@ bool cutscene::load_sounds(cutscene_entry *e)
 #undef load_sounds
 #undef cutscene
 #endif
+#endif // RUST_CUTSCENE_RETIRED
 
 // 0x4350b0  Confidence: exact. The eh vector constructor of sequences[] (cutscene_camera_sequence ctor /
 // dtor, 50 x 0x70) is compiler-generated; then the body. i ebp-4. cur_fade_event is not set.
@@ -300,6 +302,7 @@ cutscene::~cutscene()
 {
 }
 
+#ifndef RUST_CUTSCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CUTSCENE
 #define unload cpp_unload
 #define cutscene cutscene_cs_cpp
@@ -488,6 +491,7 @@ void cutscene::apply_vis_overrides()
 #undef apply_vis_overrides
 #undef cutscene
 #endif
+#endif // RUST_CUTSCENE_RETIRED
 
 // 0x4355e0  Confidence: likely (m-1020, D11104: locals renamed for D6101 buckets, short ternary temporaries;
 // left: a one-register shift of the /Od rotation from the $Fog count increment on; the two short temporaries of the length expression: the record's length is
@@ -637,6 +641,7 @@ void cutscene_parse_table()
     tbl.Close();
 }
 
+#ifndef RUST_CUTSCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CUTSCENE
 #define cutscene_parse_visset cpp_cutscene_parse_visset
 #endif
@@ -1156,6 +1161,7 @@ void cutscene_change_level_for(const char *name)
 #ifdef RUST_CUTSCENE
 #undef cutscene_change_level_for
 #endif
+#endif // RUST_CUTSCENE_RETIRED
 
 // Compiler-generated:
 // 0x4374a0 init_ccmd_play_cutscene_thunk (ebp frame, call; static_initializers entry 114). Confidence: exact.
@@ -1200,6 +1206,7 @@ void cmd_play_and_load_cutscene()
 // 0x437630 init_ccmd_stop_cutscene. Confidence: exact.
 console_command ccmd_stop_cutscene("stop_cutscene", "Stop the current cutscene", cmd_stop_cutscene);   // 0x609f20
 
+#ifndef RUST_CUTSCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CUTSCENE
 #define cmd_stop_cutscene cpp_cmd_stop_cutscene
 #endif
@@ -1211,6 +1218,7 @@ void cmd_stop_cutscene()
 #ifdef RUST_CUTSCENE
 #undef cmd_stop_cutscene
 #endif
+#endif // RUST_CUTSCENE_RETIRED
 
 #ifdef _MSC_VER
 #pragma optimize("", on)

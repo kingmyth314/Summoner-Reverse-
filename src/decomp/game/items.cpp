@@ -118,6 +118,7 @@ char **status_effect_names[18] = {            // 0x8ec9e8
         (dest) = _s; \
     }
 
+#ifndef RUST_ITEMS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ITEMS
 #define items_init cpp_items_init
 #endif
@@ -132,6 +133,7 @@ void items_init()
 #ifdef RUST_ITEMS
 #undef items_init
 #endif
+#endif // RUST_ITEMS_RETIRED
 
 // 0x449f60  Confidence: exact. The record name after "$Material:" is not read (Expect only); the
 // index is stored in +0.
@@ -573,6 +575,7 @@ void items_parse_table()
     tf.Close();
 }
 
+#ifndef RUST_ITEMS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ITEMS
 #define item_types_free cpp_item_types_free
 #endif
@@ -1005,6 +1008,7 @@ bool character_species_can_use_type(Character *c, ItemType *type)
 #ifdef RUST_ITEMS
 #undef character_species_can_use_type
 #endif
+#endif // RUST_ITEMS_RETIRED
 
 // The "+N / -N" rounding of ring_format_info: x * 10 rounded to an int, converted to float and back
 // again (fadd 0.5 / _ftol / fild / _ftol; the negative branch uses 0.5 - x * 10). Name ours; a macro so
@@ -1020,6 +1024,7 @@ bool character_species_can_use_type(Character *c, ItemType *type)
 #define RING_TEXT(s) sprintf(text, s)
 #endif
 
+#ifndef RUST_ITEMS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ITEMS
 #define ring_format_info cpp_ring_format_info
 #endif
@@ -1585,3 +1590,4 @@ int hero_model_index(const char *name)
 #ifdef RUST_ITEMS
 #undef hero_model_index
 #endif
+#endif // RUST_ITEMS_RETIRED

@@ -92,6 +92,7 @@ bool input_debug_key_seen;            // 0x5fc029
 // 0x4323f0  init_ccmd_show_framerate: console_command::console_command. Confidence: exact (compiler-generated).
 console_command ccmd_show_framerate("show_framerate", "Toggles Gamewide_show_framerate", cmd_show_framerate);   // 0x5fbfe8
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define cmd_show_framerate cpp_cmd_show_framerate
 #endif
@@ -120,12 +121,14 @@ void cmd_show_framerate()
 #ifdef RUST_LEVEL_LOAD
 #undef cmd_show_framerate
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x4324d0  init_realtimetimer_5fbf48_thunk (static_initializers entry 101, jmp). Confidence: exact (compiler-generated).
 // 0x4324e0  init_realtimetimer_5fbf48: RealtimeTimer() (0x5019e0). Confidence: exact (compiler-generated).
 // How long FrameEnd shows game_status_message. Nothing sets it in v1.40 (name ours).
 RealtimeTimer game_status_message_timer;   // 0x5fbf48
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define screenshot_debug_hook cpp_screenshot_debug_hook
 #endif
@@ -575,11 +578,13 @@ void script_enable_player_input()
 #ifdef RUST_LEVEL_LOAD
 #undef script_enable_player_input
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x432f80  init_ccmd_show_hud_info_thunk (static_initializers entry 102, jmp). Confidence: exact (compiler-generated).
 // 0x432f90  init_ccmd_show_hud_info. Confidence: exact (compiler-generated).
 console_command ccmd_show_hud_info("show_hud_info", "Toggles Gamewide_show_hud_info", cmd_show_hud_info);   // 0x5fbf20
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define cmd_show_hud_info cpp_cmd_show_hud_info
 #endif
@@ -608,11 +613,13 @@ void cmd_show_hud_info()
 #ifdef RUST_LEVEL_LOAD
 #undef cmd_show_hud_info
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x433070  init_ccmd_targa_thunk (static_initializers entry 103, jmp). Confidence: exact (compiler-generated).
 // 0x433080  init_ccmd_targa. Confidence: exact (compiler-generated).
 console_command ccmd_targa("targa", "Toggles Print_screen_as_targa", cmd_targa);   // 0x5fbff8
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define cmd_targa cpp_cmd_targa
 #endif
@@ -641,11 +648,13 @@ void cmd_targa()
 #ifdef RUST_LEVEL_LOAD
 #undef cmd_targa
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x433160  init_ccmd_net_stats_thunk (static_initializers entry 104, jmp). Confidence: exact (compiler-generated).
 // 0x433170  init_ccmd_net_stats. Confidence: exact (compiler-generated).
 console_command ccmd_net_stats("net_stats", "Toggles Gamewide_show_net_stats", cmd_net_stats);   // 0x5fc008
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define cmd_net_stats cpp_cmd_net_stats
 #endif
@@ -674,11 +683,13 @@ void cmd_net_stats()
 #ifdef RUST_LEVEL_LOAD
 #undef cmd_net_stats
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x433250  init_ccmd_gr_info_thunk (static_initializers entry 105, jmp). Confidence: exact (compiler-generated).
 // 0x433260  init_ccmd_gr_info. Confidence: exact (compiler-generated).
 console_command ccmd_gr_info("gr_info", "Toggles Gamewide_show_gr_info", cmd_gr_info);   // 0x5fbf30
 
+#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
 #define cmd_gr_info cpp_cmd_gr_info
 #endif
@@ -707,3 +718,4 @@ void cmd_gr_info()
 #ifdef RUST_LEVEL_LOAD
 #undef cmd_gr_info
 #endif
+#endif // RUST_LEVEL_LOAD_RETIRED

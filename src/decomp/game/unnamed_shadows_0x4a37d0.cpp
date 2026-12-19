@@ -72,6 +72,7 @@ float shadow_exp_245cdcc = shadow_exp_245cdc8;                // 0x245cdcc (name
 vector3 shadow_unref_vec_a;                   // 0x245cdd0 ? (name ours)
 vector3 shadow_unref_vec_b;                   // 0x245cddc ? (name ours)
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define frame_sleep_when_inactive cpp_frame_sleep_when_inactive
 #endif
@@ -98,6 +99,7 @@ void pf_debug_search_step(float sx, float sy, float gx, float gy, pf_vis_node *t
 #ifdef RUST_SCENE_EFFECTS
 #undef pf_debug_search_step
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // Draws one nav segment at the debug height (the shared tail of obstacles_debug_render's loops).
 #define OBSTACLE_LINE(pa, pb)                                                                           \
@@ -110,6 +112,7 @@ void pf_debug_search_step(float sx, float sy, float gx, float gy, pf_vis_node *t
         gr_line_3d_world(&p0, &p1, gr_line_3d_mode);                                                    \
     } while (0)
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define obstacles_debug_render cpp_obstacles_debug_render
 #endif
@@ -202,6 +205,7 @@ void obstacles_debug_render()
 #ifdef RUST_SCENE_EFFECTS
 #undef obstacles_debug_render
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // 0x4a3de0 static_init_ccmd_obstacle_height_offset (jmp, initialiser entry 296). Confidence: exact.
 // 0x4a3df0 init_ccmd_obstacle_height_offset (console_command constructor on 0x245cd90). Confidence: exact.
@@ -209,6 +213,7 @@ console_command ccmd_obstacle_height_offset("obstacle_height_offset",
                                             "Set the height level to draw obstacles relative to main player pos",
                                             cmd_obstacle_height_offset);   // 0x245cd90
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define cmd_obstacle_height_offset cpp_cmd_obstacle_height_offset
 #endif
@@ -229,12 +234,14 @@ void cmd_obstacle_height_offset()
 #ifdef RUST_SCENE_EFFECTS
 #undef cmd_obstacle_height_offset
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // 0x4a3e80 static_init_shadow_records (jmp, initialiser entry 297). Confidence: exact.
 // 0x4a3e90 init_shadow_records  Confidence: exact. The implicit constructor of each record, i.e.
 // shadow_record's (0x4c0690) on +0x74, inline in a 16-step loop.
 blob_shadow blob_shadows[MAX_BLOB_SHADOWS];   // 0x245ce18
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define shadow_list_clear cpp_shadow_list_clear
 #endif
@@ -424,6 +431,7 @@ void shadow_render_on_face(blob_shadow *s, lobj *l, s3d_face *face)
 #ifdef RUST_SCENE_EFFECTS
 #undef shadow_render_on_face
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // The vertex buffer of shadow_project_face: a function-local static with a guard bit (0x245ce10) and an
 // atexit destructor that is a bare ret (0x4a4880 atexit_nop_4a4880), i.e. a type with an empty
@@ -433,6 +441,7 @@ struct shadow_vertex_buffer {
     ~shadow_vertex_buffer() {}
 };
 
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
 #define shadow_project_face cpp_shadow_project_face
 #endif
@@ -708,3 +717,4 @@ vector3 vector2::to_vector3() const
 #undef to_vector3
 #undef vector2
 #endif
+#endif // RUST_SCENE_EFFECTS_RETIRED

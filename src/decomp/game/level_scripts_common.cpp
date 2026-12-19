@@ -119,6 +119,7 @@ vector3 level_exit_return_pos;                       // 0x2493a08
 // 0x4ca770 init_ccmd_dont_load_fx. Confidence: exact.
 console_command ccmd_dont_load_fx("dont_load_fx", "Toggles Dont_load_fx", cmd_dont_load_fx);   // 0x2490c80
 
+#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
 #define cmd_dont_load_fx cpp_cmd_dont_load_fx
 #endif
@@ -148,12 +149,14 @@ void cmd_dont_load_fx()
 #ifdef RUST_LS_COMMON
 #undef cmd_dont_load_fx
 #endif
+#endif // RUST_LS_COMMON_RETIRED
 
 // 0x4ca850 static_init_ccmd_do_frame_callback (jmp). Confidence: exact.
 // 0x4ca860 init_ccmd_do_frame_callback. Confidence: exact.
 console_command ccmd_do_frame_callback("do_frame_callback", "Toggles Do_frame_callback",
                                        cmd_do_frame_callback);   // 0x2490c68
 
+#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
 #define cmd_do_frame_callback cpp_cmd_do_frame_callback
 #endif
@@ -182,12 +185,14 @@ void cmd_do_frame_callback()
 #ifdef RUST_LS_COMMON
 #undef cmd_do_frame_callback
 #endif
+#endif // RUST_LS_COMMON_RETIRED
 
 // 0x4ca940 static_init_ccmd_eax_save_props (jmp). Confidence: exact.
 // 0x4ca950 init_ccmd_eax_save_props. Confidence: exact.
 console_command ccmd_eax_save_props("eax_save_props", "Saves the EAX properties to disk",
                                     cmd_eax_save_props);   // 0x24902b8
 
+#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
 #define cmd_eax_save_props cpp_cmd_eax_save_props
 #endif
@@ -527,6 +532,7 @@ void level_script_reparse()
 #ifdef RUST_LS_COMMON
 #undef level_script_reparse
 #endif
+#endif // RUST_LS_COMMON_RETIRED
 
 // 0x4cb430  Confidence: exact (VC6 byte match, m-1019 w3; was likely; one shared text buffer; the two messages are only formatted, never shown).
 // The "#Level:" section of the current level: every record is kept; the ones of the current script whose
@@ -783,6 +789,7 @@ void level_parse_table()
     level_create_world_effects();
 }
 
+#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
 #define level_parse_ambient cpp_level_parse_ambient
 #endif
@@ -1259,11 +1266,13 @@ void script_cutscene_done()
 #ifdef RUST_LS_COMMON
 #undef script_cutscene_done
 #endif
+#endif // RUST_LS_COMMON_RETIRED
 
 // 0x4cce10 static_init_ccmd_No_cutscenes (jmp). Confidence: exact.
 // 0x4cce20 init_ccmd_No_cutscenes. Confidence: exact.
 console_command ccmd_No_cutscenes("No_cutscenes", "Toggles No_cutscenes", cmd_No_cutscenes);   // 0x2490c90
 
+#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
 #define cmd_No_cutscenes cpp_cmd_No_cutscenes
 #endif
@@ -1615,6 +1624,7 @@ int lc_find_by_hash(unsigned int hash)
 #ifdef RUST_LS_COMMON
 #undef lc_find_by_hash
 #endif
+#endif // RUST_LS_COMMON_RETIRED
 
 // 0x4cd5f0  Confidence: likely (one name buffer shared by the file name and the door names; the File object
 // is constructed and never used). <script>_script.tbl: #Town, #Navpoints, #Objects, #Doors (sounds, lock,
@@ -1752,6 +1762,7 @@ int level_script_parse_table()
     return 0;
 }
 
+#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
 #define script_object_resume cpp_script_object_resume
 #endif
@@ -2622,3 +2633,4 @@ void script_free_avoid_spline(int handle)
 #ifdef RUST_LS_COMMON
 #undef script_free_avoid_spline
 #endif
+#endif // RUST_LS_COMMON_RETIRED

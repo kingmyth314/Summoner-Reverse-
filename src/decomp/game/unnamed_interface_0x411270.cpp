@@ -302,6 +302,7 @@ int   ui_3d_light_count;                                // 0x5bd964
 vfx_instance *ui_model_lights_vfx;                      // 0x5bd968
 float leader_marker_phase;                              // 0x5bd96c
 
+#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE
 #define interface_init_global cpp_interface_init_global
 #endif
@@ -700,6 +701,7 @@ void interface_pulse_update(float frametime)
 #ifdef RUST_UI_CORE
 #undef interface_pulse_update
 #endif
+#endif // RUST_UI_CORE_RETIRED
 
 #ifdef FIXED_BUILD
 // fixed build: widescreen. This function sizes the 3D view, so it is not interface drawing: the real screen
@@ -717,6 +719,7 @@ void interface_pulse_update(float frametime)
 #define skills_get_panel_width() exp_ws_panel_width(skills_get_panel_width())
 #define itemtrade_get_panel_width() exp_ws_panel_width(itemtrade_get_panel_width())
 #endif
+#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE
 #define interface_set_view_clip cpp_interface_set_view_clip
 #endif
@@ -810,6 +813,7 @@ void interface_set_view_clip()
 #ifdef RUST_UI_CORE
 #undef interface_set_view_clip
 #endif
+#endif // RUST_UI_CORE_RETIRED
 #ifdef FIXED_BUILD
 #undef gr_screen_width
 #undef automap_get_panel_width
@@ -822,6 +826,7 @@ void interface_set_view_clip()
 #define gr_screen_height ui_gr_screen_height
 #endif
 
+#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE
 #define ui_load_model_lights cpp_ui_load_model_lights
 #endif
@@ -930,6 +935,7 @@ int interface_get_screen()
 #ifdef RUST_UI_CORE
 #undef interface_get_screen
 #endif
+#endif // RUST_UI_CORE_RETIRED
 
 // The empty leave functions of these screens, each in its own unit, folded by the linker into empty_function
 // (0x4f13e0). Named apart: calls to one function in several cases are merged by VC6 (D7903). Not yet defined
@@ -943,6 +949,7 @@ void charselect_leave();
 void gamecreate_leave();
 void levelselect_leave();
 
+#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE
 #define interface_set_screen cpp_interface_set_screen
 #endif
@@ -1127,6 +1134,7 @@ bool interface_screen_is_fullscreen()
 #ifdef RUST_UI_CORE
 #undef interface_screen_is_fullscreen
 #endif
+#endif // RUST_UI_CORE_RETIRED
 
 // The screens without a panel of their own have a mouse_in_panel each that returns true; the linker folds
 // them into one copy, 0x4063a0 (identical-code folding; ui_return_true in new_buysell.cpp, the buy / sell
@@ -1146,6 +1154,7 @@ bool levelselect_mouse_in_panel(int x, int y);
 bool credits_mouse_in_panel(int x, int y);
 bool help_mouse_in_panel(int x, int y);
 
+#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE
 #define interface_mouse_over_panel cpp_interface_mouse_over_panel
 #endif
@@ -1804,6 +1813,7 @@ bool ui_choice_popup_is_active()
 #ifdef RUST_UI_CORE
 #undef ui_choice_popup_is_active
 #endif
+#endif // RUST_UI_CORE_RETIRED
 
 #ifdef FIXED_BUILD
 // part of FIXED_BUILD G170: set when a box's pause took effect, cleared when the box unpauses.
@@ -1814,6 +1824,7 @@ static bool ui_message_box_paused;
 #endif
 #endif
 
+#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE
 #define ui_message_box_show cpp_ui_message_box_show
 #endif
@@ -2433,6 +2444,7 @@ void ui_apply_pulse_rgb(float *r, float *g, float *b, float offset)
 #ifdef RUST_UI_CORE
 #undef ui_apply_pulse_rgb
 #endif
+#endif // RUST_UI_CORE_RETIRED
 
 // The show_ui command object (moved from new_inventory.cpp, decomp48). Its static initialiser lies here,
 // after the last function and before cmd_show_ui, so the definition is placed at this point of the file.
@@ -2441,6 +2453,7 @@ void ui_apply_pulse_rgb(float *r, float *g, float *b, float offset)
 // (compiler-generated).
 console_command_M ccmd_show_ui("show_ui", "Toggles the visibility state of the HUD", cmd_show_ui);
 
+#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE
 #define cmd_show_ui cpp_cmd_show_ui
 #endif
@@ -2466,3 +2479,4 @@ void cmd_show_ui()
 #ifdef RUST_UI_CORE
 #undef cmd_show_ui
 #endif
+#endif // RUST_UI_CORE_RETIRED

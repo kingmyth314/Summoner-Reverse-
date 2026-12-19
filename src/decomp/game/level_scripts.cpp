@@ -160,6 +160,7 @@ savegame savegame_state;                             // 0x2493a38
 console_command ccmd_Preparse_scripts("Preparse_scripts", "Toggles Preparse_scripts",
                                       cmd_Preparse_scripts);   // 0x2493a28
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define cmd_Preparse_scripts cpp_cmd_Preparse_scripts
 #endif
@@ -188,6 +189,7 @@ void cmd_Preparse_scripts()
 #ifdef RUST_LS_CORE
 #undef cmd_Preparse_scripts
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // ---- the header's size table ------------------------------------------------------------------------
 // One printf and one stored dword per section, written out as in the binary.
@@ -196,6 +198,7 @@ void cmd_Preparse_scripts()
     *(int *)(header.data + *off) = value; \
     *off += 4
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define report_sizes cpp_report_sizes
 #define savegame savegame_lsc_cpp
@@ -233,6 +236,7 @@ void savegame::report_sizes(int *off)
 #undef report_sizes
 #undef savegame
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // The read side: the saved size must equal the current layout's.
 #define SAVEGAME_CHECK_SIZE(text, value) \
@@ -243,6 +247,7 @@ void savegame::report_sizes(int *off)
         return 0; \
     }
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define report_read_sizes cpp_report_read_sizes
 #define savegame savegame_lsc_cpp
@@ -513,6 +518,7 @@ int savegame::read_groups(int *off)
 #undef read_groups
 #undef savegame
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // ---- the object and the per-level data --------------------------------------------------------------
 // 0x4cfb80 savegame_state__clear  Confidence: exact. The constructor (init_savegame_state jumps here); it
@@ -531,6 +537,7 @@ savegame::savegame()
     }
 }
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define init_buffer cpp_init_buffer
 #define savegame savegame_lsc_cpp
@@ -2147,6 +2154,7 @@ void savegame::layout_hot_buttons()
 #undef layout_hot_buttons
 #undef savegame
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // ---- writing ---------------------------------------------------------------------------------------------
 // 0x4d1c40  Confidence: exact (EH frame for the File; the stubs stand for the untagged sections, which are
@@ -2192,6 +2200,7 @@ int savegame::write(const char *filename, int unk, const char *description)
     return 1;
 }
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define write_header cpp_write_header
 #define savegame savegame_lsc_cpp
@@ -2492,6 +2501,7 @@ int savegame::chunk_stub()
 #undef chunk_stub
 #undef savegame
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // ---- reading ---------------------------------------------------------------------------------------------
 // 0x4d25b0  Confidence: exact (VC6 byte match, D18302: the thumbnail size read into an int local `n` for the
@@ -2607,6 +2617,7 @@ int savegame::read_thumbnail_file(const char *filename, int unk)
     return 1;
 }
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define read_header cpp_read_header
 #define savegame savegame_lsc_cpp
@@ -3163,6 +3174,7 @@ int savegame::load_pending()
 #undef load_pending
 #undef savegame
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d3920  Confidence: exact (an unused TextFile local; EH frame). From GameInit.
 void savegame_alloc()
@@ -3333,6 +3345,7 @@ void level_parse_automap_table()
     }
 }
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define level_script_event_flag_clear cpp_level_script_event_flag_clear
 #endif
@@ -3344,6 +3357,7 @@ void level_script_event_flag_clear()
 #ifdef RUST_LS_CORE
 #undef level_script_event_flag_clear
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d4160  Confidence: exact (EH frame for the TextFile). The buffer order is the call order; the level
 // item list starts as every $Name: of level_items.tbl.
@@ -3380,6 +3394,7 @@ void savegame_build_layout()
 }
 
 // ---- game stages (console command gamestage) -------------------------------------------------------------
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define game_stage_set cpp_game_stage_set
 #endif
@@ -3620,12 +3635,14 @@ int savegame_location_allowed()
 #ifdef RUST_LS_CORE
 #undef savegame_location_allowed
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d4bc0 static_init_ccmd_gamestage (jmp) /
 // 0x4d4bd0 init_ccmd_gamestage. Compiler-generated. Confidence: exact.
 console_command ccmd_gamestage("gamestage", "Set the important event flags to different stages of the game.",
                                cmd_gamestage);   // 0x24dfb30
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define cmd_gamestage cpp_cmd_gamestage
 #endif
@@ -3647,11 +3664,13 @@ void cmd_gamestage()
 #ifdef RUST_LS_CORE
 #undef cmd_gamestage
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d4c50 static_init_ccmd_savegame (jmp) /
 // 0x4d4c60 init_ccmd_savegame. Compiler-generated. Confidence: exact.
 console_command ccmd_savegame("savegame", "Save the game to a file", cmd_savegame);   // 0x2494b20
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define cmd_savegame cpp_cmd_savegame
 #endif
@@ -3710,11 +3729,13 @@ void cmd_savegame()
 #ifdef RUST_LS_CORE
 #undef cmd_savegame
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d4e70 static_init_ccmd_loadgame (jmp) /
 // 0x4d4e80 init_ccmd_loadgame. Compiler-generated. Confidence: exact.
 console_command ccmd_loadgame("loadgame", "Load a previously saved game", cmd_loadgame);   // 0x2493a18
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define cmd_loadgame cpp_cmd_loadgame
 #endif
@@ -3759,6 +3780,7 @@ void cmd_loadgame()
 #ifdef RUST_LS_CORE
 #undef cmd_loadgame
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d4ff0 static_init_script_object_timers (jmp) /
 // 0x4d5000 init_script_object_timers: the implicit
@@ -3893,6 +3915,7 @@ void level_create_world_effects()
         level_effects[i].handle = fx_create_world(level_effects[i].name, level_effects[i].flag);
 }
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define level_script_select cpp_level_script_select
 #endif
@@ -4196,11 +4219,13 @@ char level_script_use(const char *name)
 #ifdef RUST_LS_CORE
 #undef level_script_use
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d5e40 static_init_ccmd_door_open (jmp) /
 // 0x4d5e50 init_ccmd_door_open. Compiler-generated. Confidence: exact.
 console_command ccmd_door_open("door_open", "open a specified door in the level.", cmd_door_open);   // 0x25388b0
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define cmd_door_open cpp_cmd_door_open
 #endif
@@ -4353,6 +4378,7 @@ int quest_get_current_step(int quest)
 #ifdef RUST_LS_CORE
 #undef quest_get_current_step
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d6100  Confidence: exact (m-1020c: both loops are top-tested whiles, `while (!Accept("#End"))` and
 // `while (Accept("+Script:"))`, and every save info field goes through CONVERSATION_SAVE_INFO; D14702).
@@ -4401,6 +4427,7 @@ void script_filenames_parse_table()
     }
 }
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define level_script_find cpp_level_script_find
 #endif
@@ -4532,11 +4559,13 @@ void level_ambient_unpause_all()
 #ifdef RUST_LS_CORE
 #undef level_ambient_unpause_all
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d6550 static_init_ccmd_door_close (jmp) /
 // 0x4d6560 init_ccmd_door_close. Compiler-generated. Confidence: exact.
 console_command ccmd_door_close("door_close", "closes a specified door in the level.", cmd_door_close);   // 0x253ef30
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define cmd_door_close cpp_cmd_door_close
 #endif
@@ -4561,12 +4590,14 @@ void cmd_door_close()
 #ifdef RUST_LS_CORE
 #undef cmd_door_close
 #endif
+#endif // RUST_LS_CORE_RETIRED
 
 // 0x4d65d0 static_init_ccmd_door_toggle (jmp) /
 // 0x4d65e0 init_ccmd_door_toggle. Compiler-generated. Confidence: exact.
 console_command ccmd_door_toggle("door_toggle", "opens or closes a specified door in the level.",
                                  cmd_door_toggle);   // 0x24ed5f0
 
+#ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
 #define cmd_door_toggle cpp_cmd_door_toggle
 #endif
@@ -4591,3 +4622,4 @@ void cmd_door_toggle()
 #ifdef RUST_LS_CORE
 #undef cmd_door_toggle
 #endif
+#endif // RUST_LS_CORE_RETIRED

@@ -51,6 +51,7 @@ int playmenu_pressed_button;                                 // 0x5c3b7c
 ui_button_state playmenu_buttons[PLAYMENU_NUM_BUTTONS];      // 0x5c3b80
 unsigned int playmenu_flags;                                 // 0x5c3c58  bit 0: playmenu_init paused the game
 
+#ifndef RUST_UI_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_SCREENS
 #define playmenu_load_bitmaps cpp_playmenu_load_bitmaps
 #endif
@@ -477,3 +478,4 @@ void game_abandon_to_menu()
 #ifdef RUST_UI_SCREENS
 #undef game_abandon_to_menu
 #endif
+#endif // RUST_UI_SCREENS_RETIRED

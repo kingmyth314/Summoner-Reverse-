@@ -118,6 +118,7 @@ vfx_face_uv vfx_mesh_face_uvs[2200];              // 0x2c98a90
     if ((head) == NULL) { (rec)->next = (rec); (rec)->prev = (rec); (head) = (rec); } \
     else { (rec)->prev = (head)->prev; (rec)->next = (head); (head)->prev->next = (rec); (head)->prev = (rec); }
 
+#ifndef RUST_EFFECT_MEM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EFFECT_MEM
 #define cmd_show_effect_mem cpp_cmd_show_effect_mem
 #endif
@@ -673,6 +674,7 @@ void effect_base_set_info(unsigned int index, ushort num_nodes, int table_size, 
 #ifdef RUST_EFFECT_MEM
 #undef effect_base_set_info
 #endif
+#endif // RUST_EFFECT_MEM_RETIRED
 
 // 0x51c8b0  Confidence: exact (EH frame for the File destructor; the header is read into an
 // effect_base-shaped local, 0x14 bytes). The open and read failures return from inside the File block
@@ -700,6 +702,7 @@ void effect_base_read(unsigned int index, int *out_nodes, int *out_table_size, i
     }
 }
 
+#ifndef RUST_EFFECT_MEM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EFFECT_MEM
 #define vfx_preload cpp_vfx_preload
 #endif
@@ -881,6 +884,7 @@ void effects_init_pools()
 #ifdef RUST_EFFECT_MEM
 #undef effects_init_pools
 #endif
+#endif // RUST_EFFECT_MEM_RETIRED
 
 // 0x51cf60  Confidence: likely (D24701: category is not reset per line, as the binary; the parser
 // sets it before every success). Returns -1 (File destructor only, no close) when a parse fails,
@@ -955,6 +959,7 @@ int effects_load_bases()
     return 0;
 }
 
+#ifndef RUST_EFFECT_MEM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EFFECT_MEM
 #define effects_show_memory_usage cpp_effects_show_memory_usage
 #endif
@@ -1345,6 +1350,7 @@ void effects_release_cutscene_memory()
 #ifdef RUST_EFFECT_MEM
 #undef effects_release_cutscene_memory
 #endif
+#endif // RUST_EFFECT_MEM_RETIRED
 
 // ---- COMDATs at the end of the object (bodies in the headers) --------------------------------------
 // 0x51df10 fx_rec48__ctor: vfx_instance's implicit constructor (vector3 at +0x30). Confidence: exact.

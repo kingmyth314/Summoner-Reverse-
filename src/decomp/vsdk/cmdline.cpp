@@ -46,6 +46,7 @@ int cmdline_num_args;                           // 0x2dc7054
 // Label and size are ours (4 bytes up to the next unit's 0x2dc7060 ccmd object, minus padding).
 static char cmdline_no_options[4];              // 0x2dc7058
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define cmdline_init cpp_cmdline_init
 #endif
@@ -243,6 +244,7 @@ void cmdline_check_unknown(char *cmd_line)
 #ifdef RUST_FILES
 #undef cmdline_check_unknown
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x53e3c0  Confidence: exact. No reference in the image (dead code).
 void cmdline_reparse(char *cmd_line, bool check_unknown)
@@ -294,6 +296,7 @@ CmdLineParam::~CmdLineParam()
     }
 }
 
+#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
 #define CmdLineParam CmdLineParam_files_cpp
 #define free_arg cpp_free_arg
@@ -338,6 +341,7 @@ int CmdLineParam::get_arg_int()
 #undef CmdLineParam
 #undef get_arg_int
 #endif
+#endif // RUST_FILES_RETIRED
 
 // 0x53e4c0  Confidence: exact (VC6 byte match, match11; was likely) (float or double return: both leave atof's ST0 untouched).
 // No reference in the image.

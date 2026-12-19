@@ -76,6 +76,7 @@ boss_attack *pyrul_move_3_1;          // 0x24802dc
 // 0x4b8830  Confidence: exact. init_ccmd_pyrul_stage (console_command constructor).
 console_command ccmd_pyrul_stage("pyrul_stage", "Set Pyrul's current combat stage", cmd_pyrul_stage);   // 0x247fcf0
 
+#ifndef RUST_PYRUL_MACHIVAL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PYRUL_MACHIVAL
 #define cmd_pyrul_stage cpp_cmd_pyrul_stage
 #endif
@@ -94,11 +95,13 @@ void cmd_pyrul_stage()
 #ifdef RUST_PYRUL_MACHIVAL
 #undef cmd_pyrul_stage
 #endif
+#endif // RUST_PYRUL_MACHIVAL_RETIRED
 
 // 0x4b8890  Confidence: exact. static_init_ccmd_pyrul_combat: "jmp 0x4b88a0" (entry 308).
 // 0x4b88a0  Confidence: exact. init_ccmd_pyrul_combat (console_command constructor).
 console_command ccmd_pyrul_combat("pyrul_combat", "Sets pyrul in combat state", cmd_pyrul_combat);   // 0x247fd18
 
+#ifndef RUST_PYRUL_MACHIVAL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PYRUL_MACHIVAL
 #define cmd_pyrul_combat cpp_cmd_pyrul_combat
 #endif
@@ -926,3 +929,4 @@ int random_stun_duration()
 #ifdef RUST_PYRUL_MACHIVAL
 #undef random_stun_duration
 #endif
+#endif // RUST_PYRUL_MACHIVAL_RETIRED
