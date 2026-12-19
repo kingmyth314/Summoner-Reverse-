@@ -27,6 +27,10 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/bmpman/targautils.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (HiResInterface)
+#ifdef RUST_BITMAPS
+#define BITMAPS_UNIT                     // the Rust port: the check build records this unit's outside calls
+#include "engine/rust/bitmaps_rust.h"
+#endif
 
 // Original __FILE__ of this unit (0x5a58f0 and its copies; string pooling is off).
 #define BMPMAN_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\bmpman\\bmpman.cpp"
@@ -60,6 +64,9 @@ int bm_preload_on_load;                                // 0x25c6894
 // 0x501b30 init_ccmd_load_mipmaps: the dynamic initialiser of this definition. Confidence: exact.
 console_command ccmd_load_mipmaps("load_mipmaps", "Toggles Load_mipmaps", cmd_load_mipmaps);   // 0x25c3048
 
+#ifdef RUST_BITMAPS
+#define cmd_load_mipmaps cpp_cmd_load_mipmaps
+#endif
 // 0x501b50  Confidence: exact. The console's bool command macro (as cmd_Super_power in combat.cpp); the
 // usage text names the command first and the variable second, the status line the command.
 void cmd_load_mipmaps()
@@ -83,6 +90,9 @@ void cmd_load_mipmaps()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_BITMAPS
+#undef cmd_load_mipmaps
+#endif
 
 // ---- the name pool ---------------------------------------------------------------------------------------
 // 0x501c10 init_bm_name_pool (call 0x501c20, jmp 0x501c40; initialiser table 0x5887d8): compiler-generated.
@@ -98,6 +108,9 @@ console_command ccmd_change_texture_res("change_texture_res",
                                         "Toggle the texture resolution between high and low resolutions.",
                                         cmd_change_texture_res);   // 0x25c5c80
 
+#ifdef RUST_BITMAPS
+#define cmd_change_texture_res cpp_cmd_change_texture_res
+#endif
 // 0x501c90  Confidence: exact. No calling_a_command_function test: help and status toggle it too.
 void cmd_change_texture_res()
 {
@@ -107,9 +120,15 @@ void cmd_change_texture_res()
     sprintf(buf, "Low resolution textures are now %s!\n", bm_reduce_textures ? "enabled" : "disabled");
     print_to_console(buf, 0);
 }
+#ifdef RUST_BITMAPS
+#undef cmd_change_texture_res
+#endif
 
 // ---- functions -------------------------------------------------------------------------------------------
 
+#ifdef RUST_BITMAPS
+#define bm_calc_num_pixels cpp_bm_calc_num_pixels
+#endif
 // 0x501ce0  Confidence: exact (VC6 counts the loop down).
 int bm_calc_num_pixels(int w, int h, int num_levels)
 {
@@ -123,7 +142,14 @@ int bm_calc_num_pixels(int w, int h, int num_levels)
     }
     return total;
 }
+#ifdef RUST_BITMAPS
+#undef bm_calc_num_pixels
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_read_vbm_header cpp_bm_read_vbm_header
+#define File BITMAPS_FILE
+#endif
 // 0x501d20  Confidence: exact.
 // "VBM " signature, version, width, height, format (0 1555, 1 4444, other 565), fps, frame count and
 // the number of extra mip levels. Without Load_mipmaps only the first level is used.
@@ -157,7 +183,14 @@ void bm_read_vbm_header(const char *name, int *w, int *h, int *format, int *num_
         *num_levels = 1;
     f.close();
 }
+#ifdef RUST_BITMAPS
+#undef bm_read_vbm_header
+#undef File
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_set_mark cpp_bm_set_mark
+#endif
 // 0x501eb0  Confidence: exact (the call to 0x503db0, a thiscall stub that jumps to
 // StringPool::GetLength, is written as a direct GetLength call; see 0x503db0 below).
 void bm_set_mark()
@@ -172,7 +205,13 @@ void bm_set_mark()
         e->mark_count++;
     memcpy(bm_hash_table_mark, bm_hash_table, sizeof(bm_hash_table));
 }
+#ifdef RUST_BITMAPS
+#undef bm_set_mark
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_release_from_mark cpp_bm_release_from_mark
+#endif
 // 0x501f20  Confidence: exact (the first loop reloads bm_used_list.next after each release, which the
 // second loop then starts from: a local `first`, D12705). Frees the bitmaps loaded since bm_set_mark, restores the hash table and
 // the name pool length, and re-adds the names that lay past the restored length (bm_replace_file renames).
@@ -204,7 +243,13 @@ void bm_release_from_mark()
         }
     }
 }
+#ifdef RUST_BITMAPS
+#undef bm_release_from_mark
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_hash_insert cpp_bm_hash_insert
+#endif
 // 0x502040  Confidence: exact. Linear probing from name_checksum.
 void bm_hash_insert(bitmap_entry *e)
 {
@@ -214,7 +259,13 @@ void bm_hash_insert(bitmap_entry *e)
         i++;
     bm_hash_table[i % BM_HASH_SIZE] = e;
 }
+#ifdef RUST_BITMAPS
+#undef bm_hash_insert
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_close cpp_bm_close
+#endif
 // 0x502090  Confidence: exact (the loop is rotated; StringPool::Reset is a tail jump).
 void bm_close()
 {
@@ -226,7 +277,14 @@ void bm_close()
     bm_inited = false;
     bm_name_string_pool.Reset();
 }
+#ifdef RUST_BITMAPS
+#undef bm_close
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_free_data cpp_bm_free_data
+#define ubyte BITMAPS_UBYTE
+#endif
 // 0x5020f0  Confidence: exact (block order: VC6 places the single-bitmap branch first; the frames are
 // cleared through a walking entry pointer, D12706). Single bitmaps
 // are freed at once (user bitmaps never); an animation's shared block is freed through its header when
@@ -270,13 +328,26 @@ void bm_free_data(int bm, bool force)
         }
     }
 }
+#ifdef RUST_BITMAPS
+#undef bm_free_data
+#undef ubyte
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_handle_to_index cpp_bm_handle_to_index
+#endif
 // 0x5021d0  Confidence: exact.
 int bm_handle_to_index(int bm)
 {
     return bm;
 }
+#ifdef RUST_BITMAPS
+#undef bm_handle_to_index
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_set_reduce_textures cpp_bm_set_reduce_textures
+#endif
 // 0x5021e0  Confidence: exact.
 void bm_set_reduce_textures(bool reduce)
 {
@@ -288,7 +359,13 @@ void bm_set_reduce_textures(bool reduce)
     for (e = bm_used_list.next; e != &bm_used_list; e = e->next)
         bm_set_reduced(e - bm_bitmaps, reduce);
 }
+#ifdef RUST_BITMAPS
+#undef bm_set_reduce_textures
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_set_reduced cpp_bm_set_reduced
+#endif
 // 0x502240  Confidence: likely (differs under cl 8966 in match26; the new level count as an int n of the byte
 // result, `n = (ubyte)(levels +- 1); e->num_levels = n;` (D18702), gives the binary's byte inc / dec in AL, the
 // `and eax, 0xff` and the dirty index's registers; left: 8966 schedules the and and the width / height loads
@@ -319,6 +396,9 @@ void bm_set_reduced(int bm, bool reduce)
     e->num_pixels = bm_calc_num_pixels(e->width, e->height, n);
     gr_mark_texture_dirty(e - bm_bitmaps);
 }
+#ifdef RUST_BITMAPS
+#undef bm_set_reduced
+#endif
 
 // 0x502300  Confidence: exact (a dead lea of the entry address stays in the code).
 bool bm_is_reduced(int bm)
@@ -327,6 +407,9 @@ bool bm_is_reduced(int bm)
     return e->reduced;
 }
 
+#ifdef RUST_BITMAPS
+#define bm_init cpp_bm_init
+#endif
 // 0x502320  Confidence: exact (the list macros: VC6 keeps bm_used_list.prev in a register through the
 // append loop and drops list_init's dead store). Every entry is appended to the used list and then moved
 // to the free list by bm_free_entry. The missing-bitmap pixels: 888 pink-grey with a grey line every
@@ -363,7 +446,13 @@ void bm_init()
     }
     bm_inited = true;
 }
+#ifdef RUST_BITMAPS
+#undef bm_init
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_free_entry cpp_bm_free_entry
+#endif
 // 0x5023e0  Confidence: exact.
 // anim_type, num_frames, frames_per_ms, path_id and reduced are left as they were.
 void bm_free_entry(int index)
@@ -386,7 +475,13 @@ void bm_free_entry(int index)
     e->total_bytes = 0;
     e->mark_count = 0;
 }
+#ifdef RUST_BITMAPS
+#undef bm_free_entry
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_bytes_per_pixel cpp_bm_bytes_per_pixel
+#endif
 // 0x502450  Confidence: exact (case order; jump table 0x50247c for formats 1-8).
 int bm_bytes_per_pixel(int format)
 {
@@ -406,12 +501,21 @@ int bm_bytes_per_pixel(int format)
     }
     return 1;
 }
+#ifdef RUST_BITMAPS
+#undef bm_bytes_per_pixel
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_bits_per_pixel cpp_bm_bits_per_pixel
+#endif
 // 0x5024a0  Confidence: exact.
 int bm_bits_per_pixel(int format)
 {
     return bm_bytes_per_pixel(format) * 8;
 }
+#ifdef RUST_BITMAPS
+#undef bm_bits_per_pixel
+#endif
 
 // 0x5024c0  Confidence: exact (the failure return is `or eax, eax` with eax already -1, not the usual
 // `or eax, -1`: the source may return the index itself).
@@ -434,6 +538,9 @@ int bm_get_type(int bm)
     return bm_bitmaps[i].type;
 }
 
+#ifdef RUST_BITMAPS
+#define bm_get_num_frames cpp_bm_get_num_frames
+#endif
 // 0x502500  Confidence: exact. *anim_secs = num_frames / frames_per_ms * 0.001, the length of the whole
 // animation (not the time per frame).
 int bm_get_num_frames(int bm, float *anim_secs)
@@ -449,7 +556,13 @@ int bm_get_num_frames(int bm, float *anim_secs)
         *anim_secs = 1.0f;
     return 1;
 }
+#ifdef RUST_BITMAPS
+#undef bm_get_num_frames
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_get_current_frame cpp_bm_get_current_frame
+#endif
 // 0x502560  Confidence: exact (milliseconds_unpaused is converted as unsigned: fild qword with a zero high
 // dword, D1103).
 int bm_get_current_frame(int bm)
@@ -461,7 +574,13 @@ int bm_get_current_frame(int bm)
         return (int)((unsigned int)milliseconds_unpaused * e->frames_per_ms) % e->num_frames + i + 1;
     return i;
 }
+#ifdef RUST_BITMAPS
+#undef bm_get_current_frame
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_find cpp_bm_find
+#endif
 // 0x5025d0  Confidence: exact.
 int bm_find(const char *name)
 {
@@ -476,7 +595,13 @@ int bm_find(const char *name)
     }
     return -1;
 }
+#ifdef RUST_BITMAPS
+#undef bm_find
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_hash_name cpp_bm_hash_name
+#endif
 // 0x502650  Confidence: exact (rol 6 from the shift pair, abs inline). The lower-case character is
 // sign-extended from a char.
 int bm_hash_name(const char *name)
@@ -491,6 +616,9 @@ int bm_hash_name(const char *name)
         hash = _rotl(hash, 6) ^ (char)tolower(*p);
     return abs((int)hash);
 }
+#ifdef RUST_BITMAPS
+#undef bm_hash_name
+#endif
 
 // 0x502690  Confidence: exact. Despite the name, true only for bm_create_missing's placeholders: user
 // bitmaps whose name is not "USERBMAP".
@@ -506,6 +634,9 @@ bool bm_is_missing_placeholder(int bm)
     return false;
 }
 
+#ifdef RUST_BITMAPS
+#define bm_load cpp_bm_load
+#endif
 // 0x5026e0  Confidence: exact. The third argument is not read.
 int bm_load(const char *name, int path_id, int unk)
 {
@@ -515,7 +646,13 @@ int bm_load(const char *name, int path_id, int unk)
         gr_page_in(bm, 0);
     return bm;
 }
+#ifdef RUST_BITMAPS
+#undef bm_load
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_load_internal cpp_bm_load_internal
+#endif
 // 0x502720  Confidence: likely (store order in the entry set-up). The header is read from any path
 // (PATH_ANY), the entry keeps path_id for bm_lock. With force_new the name is not hashed, so the copy is
 // never found by name (bm_reload). A missing file gives bm_create_missing's placeholder.
@@ -615,7 +752,13 @@ int bm_load_internal(const char *name, int path_id, int force_new)
 #endif
     return index;
 }
+#ifdef RUST_BITMAPS
+#undef bm_load_internal
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_read_header cpp_bm_read_header
+#endif
 // 0x502a00  Confidence: likely (jump tables 0x502de0 on type - 1 and 0x502df4 / byte table 0x502e08 on
 // bpp - 8; the "Cannot determine" message uses the base-name buffer's stack slot, written here as that
 // buffer). Fills the header fields, *size only for m2v. TGA mip levels are counted from the files
@@ -712,7 +855,13 @@ int bm_read_header(const char *name, int *w, int *h, int *format, int *num_level
         VSDK_ERROR(BMPMAN_CPP, 0x340, base_name);
     }
 }
+#ifdef RUST_BITMAPS
+#undef bm_read_header
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_get_type_from_ext cpp_bm_get_type_from_ext
+#endif
 // 0x502e30  Confidence: exact. 0 without an extension or for an unknown one.
 int bm_get_type_from_ext(const char *name)
 {
@@ -731,7 +880,13 @@ int bm_get_type_from_ext(const char *name)
         return BM_TYPE_M2V;
     return BM_TYPE_NONE;
 }
+#ifdef RUST_BITMAPS
+#undef bm_get_type_from_ext
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_alloc_entry cpp_bm_alloc_entry
+#endif
 // 0x502eb0  Confidence: exact. Free list head to the front of the used list.
 bitmap_entry *bm_alloc_entry()
 {
@@ -751,7 +906,13 @@ bitmap_entry *bm_alloc_entry()
 #endif
     return e;
 }
+#ifdef RUST_BITMAPS
+#undef bm_alloc_entry
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_alloc_entries cpp_bm_alloc_entries
+#endif
 // 0x502ee0  Confidence: exact. The first run of count entries with type 0,
 // moved to the end of the used list; NULL when there is none (bm_load_internal does not test it).
 bitmap_entry *bm_alloc_entries(int count)
@@ -780,7 +941,14 @@ bitmap_entry *bm_alloc_entries(int count)
     }
     return NULL;
 }
+#ifdef RUST_BITMAPS
+#undef bm_alloc_entries
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_prefer_vbm cpp_bm_prefer_vbm
+#define File BITMAPS_FILE
+#endif
 // 0x502f70  Confidence: exact (the memcpy / strcat intrinsics; the not-found case returns from inside the
 // File block, D15102, so that 8966 pushes ESI / EDI at the entry as the binary does). For a .tga name,
 // switches to name.vbm when that bitmap is loaded (*handle = its handle) or the file exists (*handle = -1).
@@ -804,7 +972,14 @@ void bm_prefer_vbm(char *name, int *handle, int path_id)
     *handle = bm;
     strcpy(name, vbm_name);
 }
+#ifdef RUST_BITMAPS
+#undef bm_prefer_vbm
+#undef File
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_create_missing cpp_bm_create_missing
+#endif
 // 0x5030a0  Confidence: exact. The flag is set but never stops the creation: every missing name gets its
 // own 32x32 888 copy of the checker, registered under that name.
 int bm_create_missing(const char *name)
@@ -821,6 +996,9 @@ int bm_create_missing(const char *name)
     bm_hash_insert(e);
     return bm;
 }
+#ifdef RUST_BITMAPS
+#undef bm_create_missing
+#endif
 
 // 0x503110  Confidence: exact. Returns the header's handle (bm_load_animation returns the first frame).
 int bm_load_animation_path(const char *name, int *num_frames, int *fps, int path_id)
@@ -838,6 +1016,9 @@ int bm_load_animation_path(const char *name, int *num_frames, int *fps, int path
     return bm;
 }
 
+#ifdef RUST_BITMAPS
+#define bm_reload cpp_bm_reload
+#endif
 // 0x503190  Confidence: exact. A second, unhashed entry for the same file (charinfo_create_character_instance).
 int bm_reload(int bm)
 {
@@ -845,7 +1026,13 @@ int bm_reload(int bm)
 
     return bm_load_internal(e->name, e->path_id, 1);
 }
+#ifdef RUST_BITMAPS
+#undef bm_reload
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_replace_file cpp_bm_replace_file
+#endif
 // 0x5031c0  Confidence: exact (VC6 byte match, w7: w halved before h). Points an unlocked single bitmap at another file of the
 // same size, levels and pixel count (m2v and unsupported files refused); 0 on success, -1 otherwise.
 int bm_replace_file(int bm, const char *name, int path_id)
@@ -893,6 +1080,9 @@ int bm_replace_file(int bm, const char *name, int path_id)
     gr_mark_texture_dirty(bm);
     return 0;
 }
+#ifdef RUST_BITMAPS
+#undef bm_replace_file
+#endif
 
 // Texture sizes bm_is_valid_size accepts: n rounded up through 4, 8, .. 128, 256 (name ours; inline,
 // so expanded twice in bm_is_valid_size).
@@ -913,6 +1103,9 @@ static inline int bm_round_texture_size(int n)
     return 256;
 }
 
+#ifdef RUST_BITMAPS
+#define bm_is_valid_size cpp_bm_is_valid_size
+#endif
 // 0x5033c0  Confidence: exact (the rounding may be written out twice or as a macro). Both dimensions
 // powers of two from 4 to 256.
 bool bm_is_valid_size(int w, int h)
@@ -924,6 +1117,9 @@ bool bm_is_valid_size(int w, int h)
         return true;
     return false;
 }
+#ifdef RUST_BITMAPS
+#undef bm_is_valid_size
+#endif
 
 // 0x503480  Confidence: exact. Returns the first frame's handle for an animation.
 int bm_load_animation(const char *name, int *num_frames, int *fps)
@@ -942,6 +1138,9 @@ int bm_load_animation(const char *name, int *num_frames, int *fps)
 
 }
 
+#ifdef RUST_BITMAPS
+#define bm_get_dimensions cpp_bm_get_dimensions
+#endif
 // 0x503500  Confidence: exact.
 void bm_get_dimensions(int bm, int *w, int *h)
 {
@@ -960,7 +1159,13 @@ void bm_get_dimensions(int bm, int *w, int *h)
     *w = bm_bitmaps[i].width;
     *h = bm_bitmaps[i].height;
 }
+#ifdef RUST_BITMAPS
+#undef bm_get_dimensions
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_get_mipmap_info cpp_bm_get_mipmap_info
+#endif
 // 0x503550  Confidence: exact. Only w and h are cleared for an empty entry.
 void bm_get_mipmap_info(int bm, int *w, int *h, int *num_pixels, int *num_levels)
 {
@@ -975,13 +1180,25 @@ void bm_get_mipmap_info(int bm, int *w, int *h, int *num_pixels, int *num_levels
     *num_pixels = bm_bitmaps[i].num_pixels;
     *num_levels = bm_bitmaps[i].num_levels;
 }
+#ifdef RUST_BITMAPS
+#undef bm_get_mipmap_info
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_get_format cpp_bm_get_format
+#endif
 // 0x5035c0  Confidence: exact.
 int bm_get_format(int bm)
 {
     return bm_bitmaps[bm_get_current_frame(bm)].format;
 }
+#ifdef RUST_BITMAPS
+#undef bm_get_format
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_has_alpha cpp_bm_has_alpha
+#endif
 // 0x5035e0  Confidence: exact (the || result is built in EAX, the early false in AL).
 bool bm_has_alpha(int bm)
 {
@@ -992,7 +1209,13 @@ bool bm_has_alpha(int bm)
     format = bm_get_format(bm);
     return format == BM_FORMAT_4444 || format == BM_FORMAT_8888 || format == BM_FORMAT_1555;
 }
+#ifdef RUST_BITMAPS
+#undef bm_has_alpha
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_get_data cpp_bm_get_data
+#endif
 // 0x503610  Confidence: exact.
 int bm_get_data(int bm, void **data, void **palette)
 {
@@ -1002,7 +1225,13 @@ int bm_get_data(int bm, void **data, void **palette)
     *palette = e->palette;
     return e->format;
 }
+#ifdef RUST_BITMAPS
+#undef bm_get_data
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_lock cpp_bm_lock
+#endif
 // 0x503650  Confidence: exact. Type 3 is tested before the switch: its jump table slot 0x5036f0 + 8 is
 // the error. Loads the pixels every time (no test for data already present, except an animation's shared
 // block in bm_lock_vbm); returns the format, 0 when a loader fails.
@@ -1036,7 +1265,14 @@ int bm_lock(int bm, ubyte **data, ubyte **palette)
     *palette = (ubyte *)e->palette;
     return e->format;
 }
+#ifdef RUST_BITMAPS
+#undef bm_lock
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_lock_tga cpp_bm_lock_tga
+#define new BITMAPS_NEW
+#endif
 // 0x503710  Confidence: likely (D21702: frame slots of h / loaded swapped, distance 12). One file without
 // mip levels; otherwise every level from its own file (level 0 the name itself, level n "<base>-mip<n>.tga", one further when reduced), packed one after the
 // other. The mip reads are not checked; the fourth tga_read_bitmap argument is a bool (pushed as a dword
@@ -1087,7 +1323,16 @@ bool bm_lock_tga(int index)
     }
     return true;
 }
+#ifdef RUST_BITMAPS
+#undef bm_lock_tga
+#undef new
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_lock_vbm cpp_bm_lock_vbm
+#define File BITMAPS_FILE
+#define new BITMAPS_NEW
+#endif
 // 0x5038f0  Confidence: exact (VC6 byte match, D21703). Pixels start at offset 0x20; a reduced bitmap skips
 // the full-size level (4 * the halved size). Animations load the whole block once through the header and point each frame
 // into it; the header's lock_count becomes the frame count. Called only for a frame or a single bitmap.
@@ -1128,7 +1373,16 @@ void bm_lock_vbm(int index)
         }
     }
 }
+#ifdef RUST_BITMAPS
+#undef bm_lock_vbm
+#undef File
+#undef new
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_lock_pcx cpp_bm_lock_pcx
+#define new BITMAPS_NEW
+#endif
 // 0x503aa0  Confidence: exact (VC6 byte match, D24202; no entry pointer: every field is indexed; the bytes per
 // pixel in a local first gives the binary's `imul ecx, eax` (D18703); D24202: indexing through a copy of the
 // array base (`bm = bm_bitmaps`) keeps 9 * index scaled by 8 in each address, as the binary does).
@@ -1144,7 +1398,14 @@ bool bm_lock_pcx(int index)
         return false;
     return true;
 }
+#ifdef RUST_BITMAPS
+#undef bm_lock_pcx
+#undef new
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_lock_m2v cpp_bm_lock_m2v
+#endif
 // 0x503b20  Confidence: exact. The raw file becomes the data (m2v_read_bitmap allocates it).
 bool bm_lock_m2v(int index)
 {
@@ -1152,13 +1413,25 @@ bool bm_lock_m2v(int index)
         return true;
     return false;
 }
+#ifdef RUST_BITMAPS
+#undef bm_lock_m2v
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_unlock cpp_bm_unlock
+#endif
 // 0x503b50  Confidence: exact.
 void bm_unlock(int bm)
 {
     bm_free_data(bm, false);
 }
+#ifdef RUST_BITMAPS
+#undef bm_unlock
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_get_filename cpp_bm_get_filename
+#endif
 // 0x503b60  Confidence: exact.
 const char *bm_get_filename(int bm)
 {
@@ -1168,6 +1441,9 @@ const char *bm_get_filename(int bm)
         e -= e->num_frames;
     return e->name;
 }
+#ifdef RUST_BITMAPS
+#undef bm_get_filename
+#endif
 
 // 0x503ba0  Confidence: exact (D1102: the product reads a second stack argument; the mip info's w, h and
 // level count are unused, and num_pixels lands in the dead argument slot of bm).
@@ -1196,6 +1472,9 @@ void bm_read_pcx_header_of(int bm, ubyte *palette)
     }
 }
 
+#ifdef RUST_BITMAPS
+#define bm_release cpp_bm_release
+#endif
 // 0x503c80  Confidence: exact (the two bm_free_entry tails are separate in the code). An animation
 // header frees the frames' texture cache slots but only its own entry; the frames stay on the used list.
 void bm_release(int bm)
@@ -1211,7 +1490,13 @@ void bm_release(int bm)
     }
     bm_free_entry(bm_handle_to_index(bm));
 }
+#ifdef RUST_BITMAPS
+#undef bm_release
+#endif
 
+#ifdef RUST_BITMAPS
+#define bm_create cpp_bm_create
+#endif
 // 0x503cf0  Confidence: exact (VC6 passes the stored width / height and the constant level count to
 // bm_calc_num_pixels). The caller's buffer becomes the data (never freed by bm_free_data); the sixth
 // argument is not read.
@@ -1234,6 +1519,9 @@ int bm_create(int format, int w, int h, void *data, void *palette, int a6)
     e->reduced = 0;
     return e - bm_bitmaps;
 }
+#ifdef RUST_BITMAPS
+#undef bm_create
+#endif
 
 // 0x503d90  Confidence: exact. No caller.
 void *bm_malloc(int size)
@@ -1241,17 +1529,26 @@ void *bm_malloc(int size)
     return operator new(size);
 }
 
+#ifdef RUST_BITMAPS
+#define bm_set_preload_on_load cpp_bm_set_preload_on_load
+#endif
 // 0x503da0  Confidence: exact.
 void bm_set_preload_on_load(int on)
 {
     bm_preload_on_load = on;
 }
+#ifdef RUST_BITMAPS
+#undef bm_set_preload_on_load
+#endif
 
 // 0x503db0  Confidence: unsure. bm_name_pool_get_length: `jmp StringPool::GetLength` with ECX from the
 // caller (bm_set_mark), at the end of the object next to imin, so presumably an out-of-line copy of a
 // header inline member that forwards to GetLength. Which inline it is is not known; bm_set_mark is
 // written with GetLength directly (NOTES open question).
 
+#ifdef RUST_BITMAPS
+#define imin cpp_imin
+#endif
 // 0x503dc0  Confidence: exact. imin: the out-of-line copy of a vsdk\math header inline that closes this
 // object (callers bm_read_header and File::read; the linker keeps this one copy). Defined here,
 // not inline in vector.h, so that the callers keep their out-of-line calls under /Ob1 (D5606).
@@ -1259,3 +1556,6 @@ int imin(int a, int b)
 {
     return a < b ? a : b;
 }
+#ifdef RUST_BITMAPS
+#undef imin
+#endif

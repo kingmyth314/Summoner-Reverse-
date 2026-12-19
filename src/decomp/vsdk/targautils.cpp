@@ -14,6 +14,10 @@
 #include <string.h>
 #include "vsdk/os/debug.h"
 #include "vsdk/bmpman/targautils.h"
+#ifdef RUST_BITMAPS
+#define BITMAPS_UNIT                     // the Rust port: the check build records this unit's outside calls
+#include "engine/rust/bitmaps_rust.h"
+#endif
 
 // Original __FILE__ of this unit (pushed by tga_read_bitmap, 0x5ada90).
 #define TARGAUTILS_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\bmpman\\targautils.cpp"
@@ -139,6 +143,10 @@ int m2v_skip_macroblock_stuffing(m2v_bitstream *bs)
     return 0;
 }
 
+#ifdef RUST_BITMAPS
+#define m2v_read_header cpp_m2v_read_header
+#define File BITMAPS_FILE
+#endif
 // 0x554b60  Confidence: exact (the byte swap: a 16-bit half swap then a byte swap inside each half
 // gives exactly the register use of 0x554c72-0x554c9c). Reads the sequence header code and the
 // size word (big endian: 12 bits width, 12 bits height, aspect and frame rate). Returns the file size.
@@ -178,7 +186,17 @@ int m2v_read_header(const char *name, int *w, int *h, int unused)
     f.close();
     return size;
 }
+#ifdef RUST_BITMAPS
+#undef m2v_read_header
+#undef File
+#endif
 
+#ifdef RUST_BITMAPS
+#define m2v_read_bitmap cpp_m2v_read_bitmap
+#define File BITMAPS_FILE
+#define new BITMAPS_NEW
+#define delete BITMAPS_DELETE
+#endif
 // 0x554d00  Confidence: exact. Loads the whole file into a new buffer; returns its size, 0 on failure.
 // *data keeps the freed pointer after a read error.
 int m2v_read_bitmap(const char *name, ubyte **data, int unused)
@@ -206,7 +224,16 @@ int m2v_read_bitmap(const char *name, ubyte **data, int unused)
     f.close();
     return size;
 }
+#ifdef RUST_BITMAPS
+#undef m2v_read_bitmap
+#undef File
+#undef new
+#undef delete
+#endif
 
+#ifdef RUST_BITMAPS
+#define tga_rle_encode_row cpp_tga_rle_encode_row
+#endif
 // 0x554ea0  Confidence: likely (the 0x81 and end-of-row packet headers may have been written with
 // `|= 0x80`; the raw-packet header uses min_run where dup would be equal). TGA RLE packets for one
 // row (gr_screenshot) or a whole image (tga_write_rle). count is the packet's pixel count plus one;
@@ -276,7 +303,13 @@ int tga_rle_encode_row(ubyte *dst, ubyte *src, int dst_bpp, int src_bpp, int row
     }
     return out - dst;
 }
+#ifdef RUST_BITMAPS
+#undef tga_rle_encode_row
+#endif
 
+#ifdef RUST_BITMAPS
+#define tga_convert_pixels cpp_tga_convert_pixels
+#endif
 // 0x555020  Confidence: exact (the 565 channels scaled with `* 8` / `* 4`: the binary keeps the masks,
 // D6800). 16-bit to 16-bit toggles bit 15 of the SOURCE pixels in place and
 // writes nothing to dst (the caller still advances by the returned size); 16 (565) to 24 expands to
@@ -307,7 +340,13 @@ int tga_convert_pixels(ubyte *dst, ubyte *src, int count, int src_bpp, int dst_b
     memcpy(dst, src, count * src_bpp);
     return count * dst_bpp;
 }
+#ifdef RUST_BITMAPS
+#undef tga_convert_pixels
+#endif
 
+#ifdef RUST_BITMAPS
+#define bytes_equal cpp_bytes_equal
+#endif
 // 0x5550d0  Confidence: exact. 1 when the first n bytes are equal (the first byte is compared even
 // for n <= 0).
 int bytes_equal(ubyte *a, ubyte *b, int n)
@@ -318,12 +357,19 @@ int bytes_equal(ubyte *a, ubyte *b, int n)
     } while (--n > 0);
     return 1;
 }
+#ifdef RUST_BITMAPS
+#undef bytes_equal
+#endif
 
 // ---- .data ---------------------------------------------------------------------------------------
 // 0x5ada64, between m2v_read_bitmap's ".m2v" and tga_read_header's ".tga": defined here. Set from the
 // File's path id by both TGA readers and never read (name ours).
 int tga_last_path_id = -1;
 
+#ifdef RUST_BITMAPS
+#define tga_read_header cpp_tga_read_header
+#define File BITMAPS_FILE
+#endif
 // 0x555110  Confidence: exact (VC6 byte match, m-1020, D11101: an `opened` flag, so both failures share one
 // out-of-line `return 1`; the order of the inline strcpy/strcat; the second open tests == 0, the
 // first < 0, as in the binary). Without an extension ".tga" is appended; a name with a '.' fails at
@@ -372,7 +418,14 @@ int tga_read_header(const char *name, int *w, int *h, int *bpp, void *unused1, v
     f.close();
     return 0;
 }
+#ifdef RUST_BITMAPS
+#undef tga_read_header
+#undef File
+#endif
 
+#ifdef RUST_BITMAPS
+#define tga_rle_decode cpp_tga_rle_decode
+#endif
 // 0x555330  Confidence: exact (`c &= ~0x80` gives the binary's byte `and bl, 0x7f`, D10800; the run loop is a do-while on the packet's count field; the header byte
 // as an int: the source cursor then lives in dst's argument slot as in the binary, D6803). Decodes
 // num_pixels pixels of TGA RLE packets; returns the source bytes used.
@@ -402,7 +455,13 @@ int tga_rle_decode(ubyte *dst, ubyte *src, int num_pixels, int pixel_size)
     }
     return s - src;
 }
+#ifdef RUST_BITMAPS
+#undef tga_rle_decode
+#endif
 
+#ifdef RUST_BITMAPS
+#define copy_pixels_advance cpp_copy_pixels_advance
+#endif
 // 0x555410  Confidence: exact (both pointers read before the stores, D6800). Copies n pixels and
 // advances both pointers. (The symbol comment's argument order "(n, size, &dst, &src)" is wrong: size
 // is the last argument.)
@@ -416,7 +475,16 @@ void copy_pixels_advance(int n, ubyte **dst, ubyte **src, int size)
     *dst = d + bytes;
     *src = s + bytes;
 }
+#ifdef RUST_BITMAPS
+#undef copy_pixels_advance
+#endif
 
+#ifdef RUST_BITMAPS
+#define tga_read_bitmap cpp_tga_read_bitmap
+#define File BITMAPS_FILE
+#define new BITMAPS_NEW
+#define delete BITMAPS_DELETE
+#endif
 // 0x555450  Confidence: exact (the row loops are written with y and strength-reduced by the compiler
 // into a top and a bottom pointer, which the binary has; the colour map fill order is the chained
 // assignment's right-to-left order). Error line 598 (0x256). Reads the image into data (rows bottom-up
@@ -518,6 +586,12 @@ int tga_read_bitmap(const char *name, ubyte *data, ubyte *palette, int unused, i
     f.close();
     return 0;
 }
+#ifdef RUST_BITMAPS
+#undef tga_read_bitmap
+#undef File
+#undef new
+#undef delete
+#endif
 
 // 0x555970  Confidence: exact. Unreferenced. Writes an RLE (type 10) .tga, top-left origin; the
 // whole image is encoded as one row into a buffer twice the image size. 0 on success, -1 on failure.
@@ -597,6 +671,10 @@ static char bm_image_error_strings[] =
     "Couldn't find palette information.\0"
     "Error writing data.";
 
+#ifdef RUST_BITMAPS
+#define pcx_read_header cpp_pcx_read_header
+#define File BITMAPS_FILE
+#endif
 // 0x555cf0  Confidence: exact. Accepts only 8-bit single-plane RLE version 5 files. The 0x300-byte
 // palette is the last 768 bytes of the file.
 int pcx_read_header(const char *name, int *w, int *h, int *bpp, ubyte *palette, int path_id)
@@ -635,7 +713,15 @@ int pcx_read_header(const char *name, int *w, int *h, int *bpp, ubyte *palette, 
     f.close();
     return 0;
 }
+#ifdef RUST_BITMAPS
+#undef pcx_read_header
+#undef File
+#endif
 
+#ifdef RUST_BITMAPS
+#define pcx_read_bitmap cpp_pcx_read_bitmap
+#define File BITMAPS_FILE
+#endif
 // 0x555f60  Confidence: likely (the decode loop; c is initialised at the top and count = 0 (D15301): then
 // every read before the loop pushes the zero in EBP as the binary does; with `int pos = 0;` after the last
 // read (D18701) that read also pushes EBP; left: the binary clears pos (ESI) just before that call, 8966 after).
@@ -713,6 +799,10 @@ int pcx_read_bitmap(const char *name, ubyte *data, ubyte *palette, int path_id)
     f.close();
     return 0;
 }
+#ifdef RUST_BITMAPS
+#undef pcx_read_bitmap
+#undef File
+#endif
 
 // 0x5562a0  Confidence: exact (filename is 512 bytes: the frame is 0x394, D6800). Unreferenced. Writes
 // an 8-bit RLE .pcx from an array of row pointers, then the 0x0c marker and the 768-byte palette.
@@ -811,6 +901,9 @@ int pcx_encode_byte(ubyte byte, ubyte count, File *f)
     return 0;
 }
 
+#ifdef RUST_BITMAPS
+#define bm_image_error_string cpp_bm_image_error_string
+#endif
 // 0x5565a0  Confidence: exact (the NULL test inside the loop is in the binary). The n-th message of
 // bm_image_error_strings (the PCX return codes).
 const char *bm_image_error_string(int n)
@@ -824,3 +917,6 @@ const char *bm_image_error_string(int n)
     }
     return s;
 }
+#ifdef RUST_BITMAPS
+#undef bm_image_error_string
+#endif

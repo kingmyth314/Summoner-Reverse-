@@ -1,0 +1,44 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_harm (the dragons' spells 0x68 to 0x6b on monsters
+# and on the party: damage, resurrection, statuses, blessings). Round 10's two dragon scenarios had no enemy near;
+# here each of the four dragons is called beside Frozen Bone Knights. Harness: npcgoto, summon.
+# 5200 frames = 87 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=5200
+atframe 120
+info
+party
+atframe 300
+npcgoto Frozen Bone Knight#1b
+summon 50
+atframe 900
+party
+capturefull hde-900
+atframe 1400
+party
+atframe 1500
+npcgoto Frozen Bone Knight#1n
+summon 51
+atframe 2100
+party
+capturefull hde-2100
+atframe 2600
+party
+atframe 2700
+npcgoto Frozen Bone Knight#1b
+summon 52
+atframe 3300
+party
+capturefull hde-3300
+atframe 3800
+party
+atframe 3900
+npcgoto Frozen Bone Knight#1n
+summon 53
+atframe 4500
+party
+capturefull hde-4500
+atframe 5000
+party
+atframe 5200
+info

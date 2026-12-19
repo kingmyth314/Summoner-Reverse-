@@ -1,0 +1,35 @@
+# testsaves/playthrough/pt-01-masad-after-barbarian.sav (Masad; Joseph)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records (monster_drop_loot: the Worn Katana that the
+# scout $npc002 always drops in Masad, and other scouts' weapons). Harness: npcgoto, npckill (no experience: its
+# damage has no source).
+# 1300 frames = 22 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1300
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+npcdead Orenian Scout#$npc002
+npcgoto Orenian Scout#$npc002
+atframe 220
+npckill Orenian Scout#$npc002
+atframe 480
+items 14
+atframe 520
+npcdead Orenian Scout#$npc036
+npcgoto Orenian Scout#$npc036
+atframe 560
+npckill Orenian Scout#$npc036
+atframe 820
+items 14
+atframe 860
+npcdead Orenian Scout#$npc031
+npcgoto Orenian Scout#$npc031
+atframe 900
+npckill Orenian Scout#$npc031
+atframe 1160
+items 14
+atframe 1300
+info

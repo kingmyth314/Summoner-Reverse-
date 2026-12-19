@@ -1,0 +1,62 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_harm, char_motion. Rosalind (F7) casts on the party
+# by a click on a portrait: heal and regenerate on the first, bless and empower on the second, cure on the first,
+# then revive on Flece, killed at 1,500 by the harness. The spell is chosen with calli of character_cast_spell
+# (0x42af30, the spell list's function), the target by the player's click. Max_skills on. Portrait positions from
+# hud_button_defs, Inferred.
+# 2500 frames = 42 s.
+#ini ConsoleKeys Numpad1=max_skills
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2500
+atframe 120
+info
+party
+postkey Numpad1
+callt 48cab0 0xf 1967160 1965158 100 0 0
+atframe 200
+postkey F7
+atframe 300
+calli 42af30 0 0
+move 258 650
+atframe 320
+capture hpo-320
+click 258 650
+atframe 520
+calli 42af30 2 0
+move 258 650
+atframe 540
+capture hpo-540
+click 258 650
+atframe 740
+calli 42af30 19 0
+move 335 650
+atframe 760
+capture hpo-760
+click 335 650
+atframe 960
+calli 42af30 16 0
+move 335 650
+atframe 980
+capture hpo-980
+click 335 650
+atframe 1180
+calli 42af30 1 0
+move 258 650
+atframe 1200
+capture hpo-1200
+click 258 650
+atframe 1440
+party
+atframe 1500
+callt 48cab0 0xc 1965158 1967160 100 0 0
+atframe 1800
+party
+calli 42af30 5 0
+move 335 650
+atframe 1820
+capture hpo-1820
+click 335 650
+atframe 2400
+party
+atframe 2500
+info

@@ -1,0 +1,45 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha stands by, no enemy within 27 units)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Setup: tools/savetest-setup.mjs setup before the run, restore
+# after it. Lanes: char_records (save_state, load_state), char_harm. A save while effects run: regenerate, bless,
+# curse, poison and light on Flece, a hurt Joseph, his golem out; then that save is loaded, the effects run on, and
+# it is saved again. WRITES savetest\quicksave.sav. Harness: callt of fx_create_spell_effect_at (0x48cab0: spell,
+# caster handle, target handle, ms, 0, 0), the effect spell_cast_execute makes for the death spells; its hit runs
+# get_hit_by_spell as a cast does (source type 0). The handles (Joseph 1965158, Flece 1967160, Rosalind 1968161) are
+# those of round 10's traces of this save. Also summon, savenow, loadsave. After the load the frame counter restarts.
+# 1100 + 1200 frames = 38 s.
+#ini Debug FileTrace=1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1100
+atframe 120
+info
+party
+atframe 180
+callt 48cab0 0x2 1968161 1967160 100 0 0
+atframe 220
+callt 48cab0 0x13 1968161 1967160 100 0 0
+atframe 260
+callt 48cab0 0x17 1968161 1967160 100 0 0
+atframe 300
+callt 48cab0 0x6 1968161 1967160 100 0 0
+atframe 340
+callt 48cab0 0xe 1968161 1967160 100 0 0
+atframe 400
+callt 48cab0 0xf 1968161 1965158 100 0 0
+atframe 440
+summon 38
+atframe 900
+party
+savenow
+atframe 1000
+party
+atframe 1100
+info
+loadsave quicksave.sav
+atframe 300
+info
+party
+atframe 600
+savenow
+atframe 1200
+info
+party

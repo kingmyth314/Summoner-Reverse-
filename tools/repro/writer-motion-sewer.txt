@@ -1,0 +1,30 @@
+# testsaves/playthrough/pt-04-sewer-flece-joined.sav (the sewer; Joseph, Flece)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_motion. Down the sewer's entry ramp (y 23.4 to
+# 23.2). talkto Golem#Entry makes the party walk there by pathfinding, as a click on the character does, and opens
+# the conversation (talk moves). Harness: talkto; the walk itself is the player's.
+# 2400 frames = 40 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 120
+info
+party
+atframe 180
+talkto Golem#Entry
+atframe 400
+party
+capturefull mse-400
+atframe 700
+party
+capturefull mse-700
+atframe 1100
+party
+capturefull mse-1100
+atframe 1600
+party
+capturefull mse-1600
+atframe 2300
+info
+party
+dlg
+atframe 2400
+info

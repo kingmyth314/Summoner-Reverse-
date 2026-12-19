@@ -1,0 +1,57 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace; Jekhar in Hero's Platemail, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records (apply_hero_model, set_underwear_textures,
+# hero_model_prefix), bitmaps (textures replaced at run time). On the inventory screen, the armour page: Jekhar's
+# heavy suit is dragged off (the light model) and on again (the heavy one), the Warrior's Platemail in its place,
+# then boots and gauntlets off; then Rosalind's robe off. Player path. Rows Inferred: the page holds 307, 334, 335,
+# 337, 340, 352, 365, then the suit (366) as row 7.
+# 1700 frames = 28 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1700
+atframe 120
+info
+party
+postkey F5
+atframe 180
+postkey I
+atframe 260
+click 821 557
+atframe 320
+capture ram-320
+atframe 340
+drag 243 230 760 400
+atframe 420
+capturefull ram-420
+atframe 440
+drag 760 297 243 230
+atframe 520
+capturefull ram-520
+atframe 540
+drag 760 274 243 230
+atframe 620
+capturefull ram-620
+atframe 640
+drag 235 478 760 400
+atframe 720
+drag 585 535 760 400
+atframe 800
+capturefull ram-800
+atframe 820
+postkey Esc
+atframe 1000
+capturefull ram-1000
+party
+atframe 1040
+postkey F6
+atframe 1100
+postkey I
+atframe 1180
+drag 243 212 760 400
+atframe 1260
+capturefull ram-1260
+atframe 1280
+postkey Esc
+atframe 1500
+party
+capturefull ram-1500
+atframe 1700
+info

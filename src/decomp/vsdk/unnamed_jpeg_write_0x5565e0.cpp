@@ -13,7 +13,14 @@
 #include <stdio.h>
 #include "vsdk/bmpman/targautils.h"
 #include "vsdk/bmpman/jpeg_min.h"
+#ifdef RUST_BITMAPS
+#define BITMAPS_UNIT                     // the Rust port: the check build records this unit's outside calls
+#include "engine/rust/bitmaps_rust.h"
+#endif
 
+#ifdef RUST_BITMAPS
+#define jpeg_write_file cpp_jpeg_write_file
+#endif
 // 0x5565e0  Confidence: exact (rows[i] = &rgb[i * w * 3], strength-reduced; the row table is the 4 KB array at the top of the 0x11fc frame; the
 // _chkstk call is the compiler's for a frame above one page).
 // (name, rgb, w, h): R, G, B bytes, w * 3 per row, top-down. Default quality, the float DCT.
@@ -46,3 +53,6 @@ void jpeg_write_file(const char *name, ubyte *rgb, int w, int h)
     fclose(fp);
     jpeg_destroy_compress(&cinfo);
 }
+#ifdef RUST_BITMAPS
+#undef jpeg_write_file
+#endif

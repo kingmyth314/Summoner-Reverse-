@@ -1,0 +1,29 @@
+# testsaves/playthrough/pt-09-palace-jekhar-joined.sav (the Lenele palace; four heroes)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: levelrender (many point lights on level geometry),
+# gl_backend. The same input as writer-lights-fire-vulkan, under OpenGL. Harness: firewall; console: summon,
+# immortal.
+# 1100 frames = 18 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini ConsoleKeys Numpad2=summon blackfire
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1100
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+firewall 4 3
+atframe 240
+postkey Numpad2
+atframe 400
+capturefull lfi-400
+firewall 3 -8
+atframe 520
+capturefull lfi-520
+postkey Left 120
+atframe 700
+capturefull lfi-700
+atframe 1000
+postkey Numpad1
+atframe 1100
+info

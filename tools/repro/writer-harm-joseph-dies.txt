@@ -1,0 +1,33 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha stands by, no enemy within 27 units)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_harm, char_records. Joseph dies while his golem is
+# out: the summon turns hostile (on_death), fights Flece and Rosalind, and he is revived (the lent max HP, the hot
+# buttons). No immortal. Harness: callt of fx_create_spell_effect_at (0x48cab0: spell, caster handle, target handle,
+# ms, 0, 0), the effect spell_cast_execute makes for the death spells; its hit runs get_hit_by_spell as a cast does
+# (source type 0). The handles (Joseph 1965158, Flece 1967160, Rosalind 1968161) are those of round 10's traces of
+# this save.
+# 2700 frames = 45 s.
+#ini ConsoleKeys Numpad1=no_resist
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2700
+atframe 120
+info
+party
+atframe 200
+summon 38
+atframe 600
+party
+postkey Numpad1
+atframe 640
+callt 48cab0 0xc 1968161 1965158 100 0 0
+atframe 900
+party
+capturefull hjd-900
+atframe 1500
+callt 48cab0 0x5 1968161 1965158 100 0 0
+atframe 1700
+party
+atframe 2400
+party
+capturefull hjd-2400
+atframe 2700
+info

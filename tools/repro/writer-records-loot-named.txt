@@ -1,0 +1,38 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha stands by, no enemy within 27 units)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records. A named character's own drop (Azha's
+# Femur), then two bone knights and a minotaur, with gold always dropped. Harness: npcgoto, npckill.
+# 1900 frames = 32 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1900
+atframe 120
+info
+party
+postkey Numpad1
+npckill Azha the Archlich
+atframe 500
+items 15
+capturefull rln-500
+atframe 560
+npcdead Frozen Bone Knight#1b
+npcgoto Frozen Bone Knight#1b
+atframe 600
+npckill Frozen Bone Knight#1b
+atframe 900
+items 15
+atframe 960
+npcdead Bone Knight#1zz
+npcgoto Bone Knight#1zz
+atframe 1000
+npckill Bone Knight#1zz
+atframe 1300
+items 15
+atframe 1360
+npcdead Blue Minotaur#1m
+npcgoto Blue Minotaur#1m
+atframe 1400
+npckill Blue Minotaur#1m
+atframe 1700
+items 15
+atframe 1900
+info

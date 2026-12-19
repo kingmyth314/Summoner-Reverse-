@@ -1,0 +1,45 @@
+# testsaves/05-lord-korel.sav (the grassland encounter; all four heroes; then two snow encounters)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records (monster_drop_loot, unique drops by name:
+# Lord Korel's Jarl's Sword, Haenul's Eraekor Gemstone, Mortankas' Tome Page 8). The two snow levels are entered by
+# exitto with the script that places each of them. Harness: npcgoto, npckill (no experience: its damage has no
+# source), exitto. No_cutscenes on.
+# 2500 frames = 42 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2500
+atframe 60
+poke 2493a16 1
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+npcdead Lord Korel
+npcgoto Lord Korel
+atframe 220
+npckill Lord Korel
+atframe 480
+items 14
+atframe 560
+exitto Rand-Iceland01 Rand-Iceland01_v4 1
+atframe 1100
+npcdead Haenul
+npcgoto Haenul
+atframe 1140
+npckill Haenul
+atframe 1400
+items 14
+atframe 1480
+exitto Rand-IcelandNite01 Rand-IcelandNite01_v2 1
+atframe 2020
+npcdead Mortankas
+npcgoto Mortankas
+atframe 2060
+npckill Mortankas
+atframe 2320
+items 14
+atframe 2400
+info
+party
+atframe 2500
+info

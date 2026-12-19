@@ -1,0 +1,41 @@
+# testsaves/playthrough/pt-24-wolong-under-siege.sav (Wolong2; the sea)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: levelrender, gl_backend's callers under Vulkan.
+# writer-tour-wolong2's input (it reached levelrender_wave_lobj and repeated) with the Vulkan renderer and captures.
+# Camera keys, and navgoto (harness).
+# 3000 frames = 50 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini Display Renderer=Vulkan
+atframe 280
+capturefull wwv-280
+atframe 300
+info
+party
+postkey Numpad1
+postkey Left 180
+atframe 600
+postkey Left 180
+atframe 880
+capturefull wwv-880
+atframe 900
+key F12
+atframe 960
+postkey Right 180
+atframe 1260
+key F12
+atframe 1500
+navgoto $player2-01
+atframe 1600
+capturefull wwv-1600
+atframe 1620
+postkey Left 180
+atframe 1920
+postkey Left 180
+atframe 2200
+capturefull wwv-2200
+atframe 2400
+party
+navgoto $player1-01
+atframe 2520
+postkey Left 180
+atframe 3000
+info

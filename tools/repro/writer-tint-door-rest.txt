@@ -1,0 +1,38 @@
+# testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: levelrender, gl_backend, render_scene (the hover tint on
+# a level object). The cursor rests on the door left of the party (seen in writer-tint-door-hover's capture), then on
+# three points around it, long enough for the tint's pulse, and a click opens it while tinted. Player path.
+# 800 frames = 13 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=800
+atframe 60
+info
+party
+atframe 80
+move 544 190
+atframe 140
+capturefull tdr-140
+atframe 180
+capturefull tdr-180
+atframe 200
+move 544 120
+atframe 240
+capturefull tdr-240
+atframe 260
+move 560 230
+atframe 300
+capturefull tdr-300
+atframe 320
+move 530 170
+atframe 360
+capturefull tdr-360
+atframe 380
+click 544 190
+atframe 460
+capturefull tdr-460
+atframe 700
+doors 12
+party
+capturefull tdr-700
+atframe 800
+info

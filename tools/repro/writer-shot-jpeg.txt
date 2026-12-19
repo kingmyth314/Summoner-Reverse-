@@ -1,0 +1,33 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. VERSION 2 (before any run: the game size set too). Lane:
+# bitmaps (jpeg_write_file). Print Screen twice with a 1280x960 game and window, so the picture is a JPEG (over 1,024
+# lines it is a Targa: C290); then targa on, once more, targa off. Keys only, since the positions of the other
+# scenarios do not fit this window. Player path but for the console command. LEAVES screenNNN.jpg and one .tga IN THE
+# TEST FOLDER: list the folder before and after and delete exactly the new files by name. Needs third_party/jpeg6b in
+# the build.
+# 700 frames = 12 s.
+#ini ConsoleKeys Numpad1=targa
+#ini Display Mode=Window
+#ini Display WindowWidth=1280
+#ini Display WindowHeight=960
+#ini Display GameWidth=1280
+#ini Display GameHeight=960
+#ini Debug FileTrace=1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=700
+atframe 120
+info
+atframe 300
+postkey 0xb7
+atframe 360
+postkey Left 60
+atframe 460
+postkey 0xb7
+atframe 520
+postkey Numpad1
+atframe 580
+postkey 0xb7
+atframe 640
+postkey Numpad1
+atframe 700
+info

@@ -1,0 +1,47 @@
+# testsaves/07-fire-salamanka.sav (the hills; all four heroes)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_harm (cmd_health, kill). The console's health
+# command acts on the character under the mouse. The cursor rests on the middle of the view, where Joseph stands
+# (Inferred), for half health, its status and its help; then it is moved over the golem 7 units away while the
+# command that kills is given at four points. Console commands and the player's mouse.
+# 800 frames = 13 s.
+#ini ConsoleKeys Numpad1=health 0.5
+#ini ConsoleKeys Numpad2=? health
+#ini ConsoleKeys Numpad3=help health
+#ini ConsoleKeys Numpad4=health 0
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=800
+atframe 120
+info
+party
+move 640 360
+atframe 160
+postkey Numpad2
+atframe 200
+postkey Numpad1
+atframe 240
+postkey Numpad2
+atframe 280
+postkey Numpad3
+party
+capturefull hch-280
+atframe 340
+move 560 300
+atframe 370
+postkey Numpad4
+atframe 400
+move 480 300
+atframe 430
+postkey Numpad4
+atframe 460
+move 720 280
+atframe 490
+postkey Numpad4
+atframe 520
+move 800 300
+atframe 550
+postkey Numpad4
+atframe 640
+party
+capturefull hch-640
+atframe 800
+info

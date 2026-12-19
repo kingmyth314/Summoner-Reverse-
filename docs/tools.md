@@ -712,6 +712,30 @@ New checks of round 5 (Observed in their notes):
 - Compare pictures of the settled build and a Rust build, in one test folder. Plain is not settled. Results, costs and limits:
   `src/rust/notes/pix_trace.md`.
 
+### Round 11 (added 2026-12-19)
+
+The comparison tests of the round's six modules. Like the earlier ones they run outside the game and need only the
+compilers; `--mutate` / `--mutants` is the negative control (a deliberate fault in a copy, which the test must report).
+
+| Command | Compares |
+|---|---|
+| `node tools/rust-gl_backend-difftest.mjs [--cases N] [--seed S] [--check] [--mutate NAME\|all]` | the OpenGL back end (44 functions; 44 mutants); `--check` runs the check-mode glue with the real recorder |
+| `node tools/rust-bitmaps-difftest.mjs [--game DIR] [--cases N] [--seed S] [--check] [--mutate NAME\|all]` | textures and picture files (60; 60 mutants); with `--game` every picture of the game's archives (8,461), without it made-up files only |
+| `node tools/rust-levelrender-difftest.mjs [--cases N] [--seed S] [--check-wrapper] [--mutate NAME\|all]` | the level's drawing (11; 33 mutants); `--check-wrapper` runs the check-mode glue |
+| `node tools/rust-char_harm-difftest.mjs [--cases N] [--seed S] [--only F] [--mutate NAME\|all]` | characters: damage, statuses, spells, death (41; 56 mutants) |
+| `node tools/rust-char_motion-difftest.mjs [--cases N] [--seed S] [--only F] [--mutants] [--check-glue]` | characters: movement and animation (60; 88 mutants, and 63 of the glue) |
+| `node tools/rust-char_records-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | characters: experience, loot, speech, loading (29; 45 mutants) |
+
+Planted faults, in the Rust side only, off unless the key is set. They show that a check in the game can see a fault at all:
+
+| Key | Fault | Seen by |
+|---|---|---|
+| `[Debug] RustGlBackendFault=1\|2` | a blend mode drawn as additive; one bit of the last texel of a texture's last level | `src/rust/notes/gl_backend.md` |
+| `[Debug] RustBitmapsFault=1\|2` | `src/rust/notes/bitmaps.md` | 1: `GlTrace`, `PixTrace` and captures, not the state trace or `GrTrace`; 2: check mode only (**Observed**) |
+| `LEVELRENDER_FAULT_DRAW`, `LEVELRENDER_FAULT_WAVE` (build defines) | a lightmapped draw in 64 loses its last triangle; the waving objects' noise 2% too large | `src/rust/notes/levelrender.md` |
+| `[Debug] RustCharHarmFault=1\|2` | a status lasts twice as long; an elemental resistance is wrong | `src/rust/notes/char_harm.md` |
+| `[Debug] RustCharMotionFault=1..3`, `RustCharRecordsFault=1..3` | tables in `src/rust/notes/char_motion.md` and `char_records.md` | the same tables |
+
 ### Constants folded in double (round 10, 2026-12-18)
 
 - `node tools/const-fold-scan.mjs [--obj DIR] [--all] [--json FILE]`: the constant float expressions (`1.0f / 255.0f`) that
