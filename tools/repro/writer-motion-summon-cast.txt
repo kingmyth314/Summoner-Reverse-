@@ -1,0 +1,49 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers; Joseph with the Ring of Darkness, Flece)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_motion (character_start_move_fade and
+# get_move_fade_alpha: a hero's props fade while he casts a summon), char_harm (perform_spell_cast with a summon's AP
+# cost, recovery). Joseph casts summon golem through the spell list's function (calli 42af30 38, harness), and the
+# place is the player's click on the ground, tried at three points because which of them is valid is Unknown.
+# All_summons on (console), Joseph raised to level 20 (xpto).
+# 1100 frames = 18 s.
+#ini ConsoleKeys Numpad1=All_summons
+#ini ConsoleKeys Numpad2=max_skills
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1100
+atframe 100
+info
+party
+postkey F5
+atframe 120
+postkey Numpad1
+atframe 130
+postkey Numpad2
+xpto Joseph 20
+atframe 200
+calli 42af30 38 0
+move 640 420
+atframe 230
+click 640 420
+atframe 250
+capturefull msu-250
+atframe 290
+calli 42af30 38 0
+move 560 330
+atframe 320
+click 560 330
+atframe 340
+capturefull msu-340
+atframe 380
+calli 42af30 38 0
+move 720 300
+atframe 410
+click 720 300
+atframe 430
+capturefull msu-430
+atframe 470
+party
+capturefull msu-470
+atframe 900
+party
+capturefull msu-900
+atframe 1100
+info

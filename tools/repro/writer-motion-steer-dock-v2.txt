@@ -1,0 +1,52 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock; three heroes)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_motion (ai_travel_offset, walk and run blends,
+# stops, turns, followers, footsteps). Version 2: version 1 pushed the party against the bridge's railing, where it
+# stood still for two of its three legs (Observed). The bridge runs to the right of the first view: the button is
+# held there, near for a walk, farther for a run, with two turns back. Player path.
+# 1600 frames = 27 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1600
+atframe 100
+info
+party
+atframe 150
+move 760 440
+atframe 156
+down left
+atframe 256
+move 1000 470
+atframe 356
+move 1060 440
+atframe 456
+up left
+atframe 480
+party
+capturefull ms2-480
+atframe 520
+move 1060 440
+atframe 526
+down left
+atframe 676
+move 300 480
+atframe 826
+up left
+atframe 850
+party
+capturefull ms2-850
+atframe 900
+move 1000 470
+atframe 906
+down left
+atframe 1026
+move 680 560
+atframe 1146
+move 1060 440
+atframe 1266
+move 700 380
+atframe 1386
+up left
+atframe 1420
+party
+capturefull ms2-1420
+atframe 1600
+info

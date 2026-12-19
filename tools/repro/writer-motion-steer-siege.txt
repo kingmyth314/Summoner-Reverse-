@@ -1,0 +1,55 @@
+# testsaves/playthrough/pt-24-wolong-under-siege.sav (Wolong under siege; three heroes)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_motion (ai_travel_offset, walk and run blends,
+# stops, turns, followers, footsteps), and the camera. Player path: the left button is held and the cursor steers the
+# leader, as a player walks; three legs, with a camera turn between them. Streets and steps outdoors.
+# 1900 frames = 32 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1900
+atframe 100
+info
+party
+atframe 150
+move 640 200
+atframe 156
+down left
+atframe 276
+move 500 220
+atframe 396
+move 780 200
+atframe 516
+up left
+atframe 560
+party
+capturefull msg-560
+atframe 580
+postkey Left 90
+atframe 700
+move 640 180
+atframe 706
+down left
+atframe 846
+move 900 260
+atframe 986
+move 640 200
+atframe 1126
+up left
+atframe 1160
+party
+capturefull msg-1160
+atframe 1180
+postkey Right 120
+atframe 1330
+move 640 330
+atframe 1336
+down left
+atframe 1456
+move 640 160
+atframe 1576
+move 400 300
+atframe 1696
+up left
+atframe 1740
+party
+capturefull msg-1740
+atframe 1900
+info
