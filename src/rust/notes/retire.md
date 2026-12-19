@@ -335,10 +335,13 @@ for ghost_rider one register-order difference; for combat seven functions and fo
 ## Round 11: 56 modules in one exe (2026-12-19)
 
 **Summary (Observed).** One exe with the C++ bodies of **56 modules** compiled out links with unresolved 0 and multiply defined 0. `llvm-nm`
-finds none of their `cpp_*` (2,694 symbols gone; the code of their units goes from 864,503 to 105,168 bytes). It plays **52 of 52
-scenarios identically** to the settled build: 322,880 frames, with the level scripts' events, both exes of a scenario in one folder. Fewer than four
-scenarios: serpent 3. The strict sweep: 5,618 matched, 0 lost.
-Not compared: pixels, the interface and drawing traces; not run: the soak, the test saves, a planted fault.
+finds none of their `cpp_*` (2,694 symbols gone; the code of their units goes from 864,503 to 105,168 bytes). It plays **76 of 76
+scenarios identically** to the settled build: 385,065 frames, with the level scripts' events, both exes of a scenario in one folder. Every
+module's Rust ran in at least four of them (the exe's at-exit counters; table below). The strict sweep: 5,618 matched, 0 lost.
+39 of the scenarios, the interface ones among them, were also compared by the screen trace (with the draw hash) and the drawing trace
+(`GrTrace`): the same in all, up to the scenario's last frame. After it the game runs on until the quit command arrives, at a moment the wall
+clock decides; 17 of the 39 differ only there, and so does the settled exe against itself
+(`inventory-shop`, the control). Not compared: pixels. Not run: the soak, the test saves, a planted fault.
 
 **What changed.** Round 7 replaced the glue's forwarders by linker aliases, one table per module. The ledger (cpp-left.md) shows that this
 is not needed to get the C++ bodies out: in a `--rust` build nothing live refers to them, except 8 bodies of camera, sound_lib and vfile
@@ -351,7 +354,8 @@ forwarders (one jump each). 53 modules have such a row; `khosani_lab`, `phoenix`
 - **combat** needs one line in `combat_rust.h`: under the define every hook returns at once, so the compiler drops the body behind it.
   **gr3d** needs one block in its glue: a check-mode helper there called the reference body (the first link found it: 1 unresolved).
 - **The normal builds do not change:** nothing but `--retire` sets the defines (owner, 2026-12-17: no module's C++ leaves a normal build).
-- **A long list makes too long a file name.** `link-build` puts every module name into the exe's name; 56 names are over Windows' limit.
+- **A long list makes too long a file name.** `link-build` puts every module name into the exe's name; 56 names make about 570
+  characters, over Windows' limit (Inferred, not tried).
   The exe above came from a scratch copy of the tool whose suffix is `-retire-<count>` above four names. Proposed for the tool itself
   (one line, outside this round's brief): `` (retireNames.length > 4 ? `-retire-${retireNames.length}` : ...) ``.
 
@@ -374,59 +378,59 @@ None of these is blocked for good (Inferred): all but the first three need block
 
 | Module | Scenarios with its Rust running, all identical | Rust calls in all |
 |---|---|---|
-| ai_combat | 41 | 1,061,130 |
-| ai_groups | 52 | 271,991 |
-| ai_think | 52 | 3,477,726 |
-| automap | 52 | 11,839,644 |
-| avoidance | 52 | 29,019,807 |
-| character_instance | 52 | 304,337,008 |
-| characterinfo | 52 | 2,309,023 |
-| combat | 52 | 934,761 |
-| conversation | 52 | 21,340,967 |
-| cutscene | 52 | 340,844 |
-| dialogue | 52 | 137,225 |
-| effect_mem | 52 | 12,818,127 |
-| evil_joseph | 29 | 285,643 |
-| files | 52 | 32,067,294 |
-| fx | 52 | 12,626,642 |
-| gameplay | 52 | 718,813 |
-| gametarget | 52 | 1,246,186 |
-| ghost_rider | 10 | 106,682 |
-| goals_doors | 52 | 96,484,084 |
-| gr2d | 52 | 281,062,852 |
-| gr3d | 52 | 153,956,429 |
-| hud | 52 | 6,254,371 |
-| inventory | 52 | 176,282 |
-| items | 52 | 1,593,235 |
+| ai_combat | 54 | 1,112,744 |
+| ai_groups | 76 | 325,858 |
+| ai_think | 76 | 3,978,037 |
+| automap | 76 | 17,267,670 |
+| avoidance | 76 | 29,037,381 |
+| character_instance | 76 | 351,755,271 |
+| characterinfo | 76 | 3,060,049 |
+| combat | 76 | 1,037,895 |
+| conversation | 76 | 26,809,992 |
+| cutscene | 76 | 362,035 |
+| dialogue | 76 | 178,146 |
+| effect_mem | 76 | 14,239,225 |
+| evil_joseph | 31 | 298,889 |
+| files | 76 | 44,134,358 |
+| fx | 76 | 14,848,476 |
+| gameplay | 76 | 867,916 |
+| gametarget | 76 | 1,528,391 |
+| ghost_rider | 14 | 106,714 |
+| goals_doors | 76 | 112,083,432 |
+| gr2d | 76 | 326,343,630 |
+| gr3d | 76 | 183,295,114 |
+| hud | 76 | 7,462,094 |
+| inventory | 76 | 421,115 |
+| items | 76 | 2,122,627 |
 | khosani_lab | 4 | 228,930 |
-| late_bosses | 40 | 182,714 |
-| level_load | 52 | 9,927,267 |
-| lights | 52 | 3,828,691,015 |
-| ls_common | 52 | 18,789,845 |
-| ls_core | 52 | 32,290,335 |
-| mainmenu | 52 | 112,972 |
-| matrix | 52 | 149,026,008 |
-| options | 52 | 35,099 |
-| party_inventory | 52 | 360,342 |
-| pathfinding | 52 | 38,680,717 |
-| phoenix | 8 | 111,949 |
-| player | 52 | 13,047,114 |
+| late_bosses | 54 | 185,103 |
+| level_load | 76 | 13,424,264 |
+| lights | 76 | 4,219,237,998 |
+| ls_common | 76 | 23,450,135 |
+| ls_core | 76 | 43,833,276 |
+| mainmenu | 76 | 165,431 |
+| matrix | 76 | 171,585,218 |
+| options | 76 | 76,033 |
+| party_inventory | 76 | 623,514 |
+| pathfinding | 76 | 44,151,043 |
+| phoenix | 12 | 111,977 |
+| player | 76 | 16,344,480 |
 | pyrul_machival | 6 | 57,947 |
-| render_scene | 52 | 293,259,845 |
-| saveload | 52 | 56 |
-| scene_effects | 52 | 62,237,260 |
-| serpent | 3 | 87,332 |
-| shops | 52 | 69,420 |
-| side_screens | 52 | 1,671,934 |
-| skeleton | 52 | 61,398,197 |
-| skill_spell | 52 | 29,069 |
+| render_scene | 76 | 357,138,906 |
+| saveload | 76 | 81 |
+| scene_effects | 76 | 74,481,638 |
+| serpent | 4 | 173,230 |
+| shops | 76 | 168,246 |
+| side_screens | 76 | 1,990,573 |
+| skeleton | 76 | 69,917,498 |
+| skill_spell | 76 | 178,176 |
 | small_bosses | 6 | 72,151 |
-| spells | 52 | 486,082 |
-| status | 52 | 73,505 |
-| tentacle | 5 | 729,550 |
-| tiger | 9 | 125,961 |
-| ui_core | 52 | 49,671,646 |
-| ui_screens | 52 | 4,206 |
-| ui_widgets | 52 | 782 |
-| vfx_lines | 52 | 446,254,933 |
-| visibility_states | 52 | 37,940 |
+| spells | 76 | 518,549 |
+| status | 76 | 94,227 |
+| tentacle | 5 | 718,850 |
+| tiger | 13 | 126,013 |
+| ui_core | 76 | 59,515,548 |
+| ui_screens | 76 | 15,067 |
+| ui_widgets | 76 | 775,405 |
+| vfx_lines | 76 | 482,584,097 |
+| visibility_states | 76 | 66,489 |
