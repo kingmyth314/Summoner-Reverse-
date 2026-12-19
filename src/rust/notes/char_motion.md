@@ -27,7 +27,8 @@ Files: `src/rust/pathfinding/src/char_motion.rs`, `char_motion/layout.rs` (char_
 | Port and glue committed | 16:10 |
 | Difftest at 0 differences | 16:15 |
 | All planted changes caught | 16:17 |
-| Link build, end | see "Builds" |
+| Link build linked (about 9 minutes in the queue) | 16:31 |
+| End | 16:33 |
 
 ## Pre-port check
 
@@ -110,7 +111,7 @@ Inferred until the game agent's comparison. Every function is also in the diffte
 | `is_in_view`, `has_line_of_sight_to_point`, `has_line_of_sight_to`, `size_radius`, `size_height`, `shown_height`, `distance_between_edges`, `find_ground`, `character_probe_lobj_ground`, `find_overlap`, `anim_speed_at_blend`, `get_698`, `get_forward_velocity`, `get_speed`, `set_6ac`, `boss_anim_remap_in`, `boss_anim_remap_out`, `update_locomotion_anim`, `set_locomotion_speed`, `stopping_distance`, `distance_to_reach_blend`, `distance_to_reach_speed`, `clip_move_to_navmesh`, `character_update_render_flag`, `find_foot_bones`, `get_attack_range`, `find_move`, `find_move_alt`, `move_progress`, `move_playing`, `move_finished`, `get_current_move`, `pick_talk_move`, `move_has_trigger`, `move_trigger_time_left`, `move_trigger_mark`, `move_trigger_fired`, `get_move_effect`, `set_speed_scale`, `get_move_fade_alpha`, `get_mount`, `get_rider`, `is_mount`, `is_rider`, `ai_suspended`, `is_moving` (46) | check mode | (a) + (b) |
 | `update_layer`, `character_start_move_fade` (2) | check mode | (b); the second is (a) if a scenario below reaches it |
 | `place_at_party_start`, `update_head_look`, `ai_travel_offset`, `walk_to_point`, `ai_add_goal9`, `ai_move_frame`, `move_frame`, `play_footstep`, `update_footsteps`, `play_move`, `set_ai_active` (11) | trace-only | (a) + (b) |
-| `place_at_marker` (1) | trace-only | (b); (a) if a scenario below reaches it |
+| `place_at_marker` (1) | trace-only | (a) + (b): `writer-motion-join-eleh` reaches it on the C++ build (game agent, 16:26) |
 
 Left in C++: 0. Not ported: 0. Class (c): none as a function. **One path is unverified:** `update_layer`'s error, the endless
 error box for an object without a layer. The test's worlds do not go there.
@@ -137,7 +138,9 @@ points in `update_regen_and_status`.
 
 ## Builds
 
-See the end of this section for the one `--rust` link build.
+One `--rust` link build (`--config experimental --compiler clang --arch x64`, 2026-12-19, 16:31, with the helper's picture trace
+76dda9e7 merged): 259 units, 0 failed, **unresolved 0; multiply defined 0**; `.addr` written. No `--rust-check` link build was
+made (brief): the unit and the glue compile with `RUST_CHAR_MOTION_CHECK`, and the difftest links the glue in that mode.
 
 ## What the lead must run
 
