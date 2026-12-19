@@ -31,6 +31,12 @@
 #include "engine/rust/gl_backend_rust.h"
 #include "experimental/experimental.h"
 
+// The entry points' names in the 64-bit build (as modern/vk_dispatch.cpp declares them).
+#define DECLARE_GL(ret, name, params, args) ret name##_gl params;
+GL_REDIRECT_ENTRIES(DECLARE_GL)
+void gr_opengl_init_context_gl(HWND hwnd);
+void gr_opengl_init_gl(HWND hwnd);
+
 // ---- Other units' data ------------------------------------------------------------------------------------------------
 
 gr__Screen gr_screen;
@@ -39,7 +45,7 @@ float gr_color_gamma_lut[256];
 float gr_depth_scale, Gr_3d_zmult, Gr_3d_zmax;
 char string_buffer[0x800];
 
-enum { NB = MAX_BITMAPS, SRC = 1 << 16, BUF = 96 * 1024, MAX_NV = 30 };
+enum { NB = MAX_BITMAPS, SRC = 1 << 16, BUF = 160 * 160 * 4, MAX_NV = 30 };
 static gl_tcache_entry table[NB];
 static ubyte convert[BUF], pixels[SRC + 64], back[4096];
 static gr_vertex vtx[MAX_NV];
@@ -499,6 +505,8 @@ static void rnd_world(int f, args_t &a)
     a_v.on = a_c.on = true; client_unit = 0; unpack = rndi(2) ? 2 : 4;
 #else
     gl_active_texture_arb = no_unit; gl_client_active_texture_arb = no_unit;
+    // The glue takes the conversion buffer's size from these two, as gr_opengl_texture_init sets them.
+    gr_screen.max_bitmap_w = gr_screen.max_bitmap_h = 160;
 #endif
     gr_opengl_vertex_color = rndi(2); gr_opengl_vertex_alpha = rndi(2);
     gr_opengl_texture_u_scale = rndf(0.1f, 1.0f); gr_opengl_texture_v_scale = rndf(0.1f, 1.0f);
@@ -518,6 +526,14 @@ static void rnd_world(int f, args_t &a)
 
     unsigned m = rnd_mode();
     gr_opengl_current_mode = mode_of(rndi(4) == 0 ? m : rndi(3) == 0 ? ~0u : rnd_mode());
+#ifdef GLB_TEST_CHECK
+    // The recorder follows OpenGL's state from call to call, so the mode must be set again after a random world, and one
+    // texture only: nothing here sets the second unit's array, which a multitexture draw would read.
+    if (f == GB_BITMAP || f == GB_TMAPPER) {
+        m &= ~0x1cu;
+        gr_opengl_current_mode.invalidate();
+    }
+#endif
     a.mode = m;
     a.b = rndi(2);
     a.s = gl_text(GL_EXTENSIONS);

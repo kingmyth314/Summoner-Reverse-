@@ -529,7 +529,7 @@ enum { HOT = 61, DRAW = 7 };
         c.done();                                                                                                      \
     }
 
-// The bytes gl_build_mipmaps writes at most.
+// The bytes gl_build_mipmaps writes at most (the 565 filter rounds an odd side up).
 static size_t mipmap_bytes(int format, int levels, int w, int h)
 {
     size_t n = 0, bpp = bm_bytes_per_pixel(format);
@@ -539,11 +539,11 @@ static size_t mipmap_bytes(int format, int levels, int w, int h)
         h /= 2;
     }
     while (w > 1 || h > 1) {
-        n += (size_t)(w > 0 ? w : 1) * (h > 0 ? h : 1) * bpp;
+        n += (size_t)(w + 1) * (h + 1) * bpp;
         w /= 2;
         h /= 2;
     }
-    return n + 4 * bpp;
+    return n + 8 * bpp;
 }
 // The converters write max(bitmap, texture) rows at most, each of the texture's width, or the bitmap's when that is larger.
 static size_t converted_bytes(int tex_h, int tex_w, int bm_h, int bm_w, int px)

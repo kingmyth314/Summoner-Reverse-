@@ -78,7 +78,7 @@ const MUTANTS = [
   ["gr_opengl_read_backbuffer", "top[3] = 0xff;", ";"],
   ["gr_opengl_set_fog", "* 1.01f;", "* 1.02f;"],
   ["gr_opengl_set_antialias", "{\n}", "{ gl_frame_count += on; }"],
-  ["clamp_ubyte", "else if (*v > hi)", "else if (*v > hi + 1)"],
+  ["clamp_ubyte", "*v = hi;", "*v = lo;"],
 ];
 
 function mutate(text, [fn, from, to]) {
