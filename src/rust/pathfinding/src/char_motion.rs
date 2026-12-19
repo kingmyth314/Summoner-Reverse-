@@ -22,6 +22,7 @@
 #![allow(unexpected_cfgs)]
 
 #[allow(dead_code)]
+#[path = "char_motion/layout.rs"] // spelled out: the difftest includes this file by path
 pub mod layout;
 
 /// The arithmetic worth a host test.
