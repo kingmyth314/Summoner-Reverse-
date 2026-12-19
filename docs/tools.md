@@ -689,6 +689,26 @@ New checks of round 5 (Observed in their notes):
 - `node tools/gl-trace-diff.mjs A B [--all] [--common]`: as `gr-trace-diff.mjs`. OpenGL only: with
   `Renderer=Vulkan` the log has no calls. Results and limits: `src/rust/notes/gl_trace.md`.
 
+### The OpenGL recorder (round 11, 2026-12-19)
+
+- `modern/gl_shims.cpp` also records the C++ side's OpenGL calls and answers the Rust side's from the record, for the check mode
+  of the drawing modules (`gl_shim_rec_begin`, `gl_shim_replay_begin` and the others in `include/modern/gl_shims.h`).
+  `node tools/gl-recorder-test.mjs` tests it out of the game. Rules and limits: `src/rust/notes/gl_trace.md`, "The recorder".
+
+### The picture hash (round 11, 2026-12-19)
+
+- `[Debug] PixTrace=N` (64-bit `FIXED_BUILD` builds, off by default; `modern/pix_trace.cpp`): at every frame N divides and at
+  the last one, a hash of the finished picture, the one an agent `capture` takes (after the bars, the brightness and the
+  badge), at full size, under OpenGL and under Vulkan. One `P` line each in `agent\pixtrace.txt` (`PixTraceFile`;
+  `PixTraceLast`, default `StateTraceLast`), with a hash for each cell of a 16 x 9 grid. Nothing before the first save load,
+  nothing from the loading screen. `PixTracePlant=FRAME X Y` (OpenGL) changes one pixel by one level first: a test of the check.
+- `node tools/pix-trace-diff.mjs A B [--all] [--common]` names the first picture that differs and its cells, with their pixels.
+  Another renderer or window size is "not comparable" (exit code 2), never a pass.
+- `repro-run.mjs --pixtrace N`, `--gltrace`, `--grtrace` turn the picture, OpenGL and renderer hashes on and copy them to
+  `TRACE.pix.txt`, `.gl.txt` and `.gr.txt`.
+- Compare pictures of the settled build and a Rust build, in one test folder. Plain is not settled. Results, costs and limits:
+  `src/rust/notes/pix_trace.md`.
+
 ### Constants folded in double (round 10, 2026-12-18)
 
 - `node tools/const-fold-scan.mjs [--obj DIR] [--all] [--json FILE]`: the constant float expressions (`1.0f / 255.0f`) that

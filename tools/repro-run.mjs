@@ -10,6 +10,9 @@
 //        [--pace] [--rand] [--before CMDS] [--game DIR] [--exe NAME] [--log FILE] [--filetrace]
 // --filetrace: also the file trace ([Debug] FileTrace, src/decomp/modern/file_trace.cpp: the saves written and the tables
 // parsed), copied to TRACE.files.txt; compare two with tools/file-trace-diff.mjs.
+// --pixtrace N, --gltrace, --grtrace: also the picture hash every N frames ([Debug] PixTrace, modern/pix_trace.cpp), the
+// OpenGL call hash (GlTrace) and the renderer call hash (GrTrace), copied to TRACE.pix.txt, .gl.txt and .gr.txt; compare with
+// tools/pix-trace-diff.mjs, gl-trace-diff.mjs, gr-trace-diff.mjs. A scenario's own #ini lines for these keys are overridden.
 // --log FILE: the agent's whole answer to the script (every command's output: party, flag, npcdead ... lines).
 // --before "CMDS": commands run before the load (e.g. "wait 30000" in the menu; the epoch makes them not matter).
 // --rand: also the callers of every rand call ("R" lines; StateTraceRand). --game / --exe default to SUMMONER_GAME / SUMMONER_EXE (as tools/agent.mjs). The script holds agent commands, one
@@ -37,6 +40,10 @@ const ini = join(game, "summonerfix.ini"), backup = ini + ".before-repro";
 const agentDir = join(game, "agent");
 const traceName = "agent\\repro-statetrace.txt";
 const fileTraceName = "agent\\repro-filetrace.txt";
+// The optional traces: [option, ini key, its value, file in agent\\, suffix of the copy].
+const extra = [["pixtrace", "PixTrace", opt("pixtrace"), "repro-pixtrace.txt", ".pix.txt"], ["gltrace", "GlTrace", "1", "repro-gltrace.txt", ".gl.txt"],
+  ["grtrace", "GrTrace", "1", "repro-grtrace.txt", ".gr.txt"]].filter(([o]) => flag(o));
+if (flag("pixtrace") && !(Number(opt("pixtrace")) > 0)) { console.error("--pixtrace needs a number of frames"); process.exit(2); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The keys go into the first section of that name (a second [Debug] is ignored by the game).
@@ -105,6 +112,12 @@ try {
     ["StateTraceRand", flag("rand") ? "1" : "0"], ["FileTrace", flag("filetrace") ? "1" : "0"], ["FileTraceFile", fileTraceName]];
   for (const [k, v] of keys) text = setIni(text, "Debug", k, v);
   for (const [sec, k, v] of iniLines) text = setIni(text, sec, k, v);
+  for (const [, key, value, file] of extra) {
+    text = setIni(text, "Debug", key, value);
+    text = setIni(text, "Debug", key + "File", "agent\\" + file);
+    text = setIni(text, "Debug", key + "Last", String(frames));
+    if (existsSync(join(agentDir, file))) unlinkSync(join(agentDir, file));
+  }
   text = setIni(text, "Game", "SkipIntroMovies", "1");          // frame mode routes key presses to the frame loop
   text = setIni(text, "Experimental", "Autosave", "0");
   writeFileSync(ini, text, "latin1");
@@ -136,6 +149,11 @@ try {
   mkdirSync(dirname(resolve(out)), { recursive: true });
   copyFileSync(tracePath, out);
   console.log(`trace: ${out}`);
+  for (const [o, , , file, suffix] of extra) {
+    if (!existsSync(join(agentDir, file))) throw new Error(`--${o}: the run wrote no trace (does this exe have it?)`);
+    copyFileSync(join(agentDir, file), out + suffix);
+    console.log(`${o}: ${out}${suffix}`);
+  }
   if (flag("filetrace") && existsSync(fileTracePath)) {
     copyFileSync(fileTracePath, out + ".files.txt");
     console.log(`file trace: ${out}.files.txt`);
