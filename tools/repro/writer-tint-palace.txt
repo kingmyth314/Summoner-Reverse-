@@ -1,0 +1,50 @@
+# testsaves/playthrough/pt-09-palace-jekhar-joined.sav (the Lenele palace; four heroes)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. VERSION 2. Lanes: levelrender (the tint branches of the level's
+# draw lists), gl_backend (gr_opengl_apply_tint). The game tints only the level object under the cursor
+# (render_scene: hover_tint_char), and clears the tint after the draw lists. Here gr_tint_enabled and the three
+# factors are poked, so the interface and the first level objects of a frame are tinted until that clear; poked again
+# five times, with camera turns. Harness: poke. The player's way is writer-tint-door-hover.
+# 420 frames = 7 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=420
+atframe 60
+info
+party
+atframe 100
+poke 25d8dc4 cd
+poke 25d8dc5 cc
+poke 25d8dc6 cc
+poke 25d8dc7 3e
+poke 25d8dc8 9a
+poke 25d8dc9 99
+poke 25d8dca 99
+poke 25d8dcb 3e
+poke 25d8dcc cd
+poke 25d8dcd cc
+poke 25d8dce 4c
+poke 25d8dcf 3e
+poke 25d8dc0 1
+capturefull tnt-100
+atframe 110
+postkey Left 40
+atframe 160
+poke 25d8dc0 1
+atframe 161
+poke 25d8dc0 1
+atframe 162
+poke 25d8dc0 1
+atframe 163
+poke 25d8dc0 1
+atframe 164
+capturefull tnt-164
+atframe 170
+postkey Left 90
+atframe 300
+poke 25d8dc0 1
+atframe 301
+capturefull tnt-301
+atframe 360
+poke 25d8dc0 0
+capturefull tnt-360
+atframe 420
+info

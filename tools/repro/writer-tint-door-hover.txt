@@ -1,0 +1,242 @@
+# testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory; 81 doors)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: levelrender, gl_backend (the hover tint on a level
+# object), render_scene. The cursor sweeps the view in steps of 100 pixels, then again after two camera turns, so it
+# passes over the doors and golems in view. Player path: mouse moves and camera keys only. Which points lie on a door
+# is Unknown; a later version can rest on one.
+# 1700 frames = 28 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1700
+atframe 60
+info
+party
+doors 40
+atframe 100
+move 240 150
+atframe 110
+move 340 150
+atframe 120
+move 440 150
+atframe 130
+move 540 150
+atframe 140
+move 640 150
+atframe 150
+move 740 150
+atframe 160
+move 840 150
+atframe 170
+move 940 150
+atframe 180
+move 1040 150
+atframe 190
+move 240 250
+atframe 200
+move 340 250
+atframe 210
+move 440 250
+atframe 220
+move 540 250
+atframe 230
+move 640 250
+atframe 240
+move 740 250
+atframe 250
+move 840 250
+atframe 260
+move 940 250
+atframe 270
+move 1040 250
+atframe 280
+move 240 350
+atframe 290
+move 340 350
+atframe 300
+move 440 350
+atframe 310
+move 540 350
+atframe 320
+move 640 350
+atframe 330
+move 740 350
+atframe 340
+move 840 350
+atframe 350
+move 940 350
+atframe 360
+move 1040 350
+atframe 370
+move 240 450
+atframe 380
+move 340 450
+atframe 390
+move 440 450
+atframe 400
+move 540 450
+atframe 410
+move 640 450
+atframe 420
+move 740 450
+atframe 430
+move 840 450
+atframe 440
+move 940 450
+atframe 450
+move 1040 450
+atframe 465
+capturefull tdh-465
+atframe 480
+postkey Left 100
+atframe 620
+move 240 150
+atframe 630
+move 340 150
+atframe 640
+move 440 150
+atframe 650
+move 540 150
+atframe 660
+move 640 150
+atframe 670
+move 740 150
+atframe 680
+move 840 150
+atframe 690
+move 940 150
+atframe 700
+move 1040 150
+atframe 710
+move 240 250
+atframe 720
+move 340 250
+atframe 730
+move 440 250
+atframe 740
+move 540 250
+atframe 750
+move 640 250
+atframe 760
+move 740 250
+atframe 770
+move 840 250
+atframe 780
+move 940 250
+atframe 790
+move 1040 250
+atframe 800
+move 240 350
+atframe 810
+move 340 350
+atframe 820
+move 440 350
+atframe 830
+move 540 350
+atframe 840
+move 640 350
+atframe 850
+move 740 350
+atframe 860
+move 840 350
+atframe 870
+move 940 350
+atframe 880
+move 1040 350
+atframe 890
+move 240 450
+atframe 900
+move 340 450
+atframe 910
+move 440 450
+atframe 920
+move 540 450
+atframe 930
+move 640 450
+atframe 940
+move 740 450
+atframe 950
+move 840 450
+atframe 960
+move 940 450
+atframe 970
+move 1040 450
+atframe 985
+capturefull tdh-985
+atframe 1000
+postkey Left 100
+atframe 1140
+move 240 150
+atframe 1150
+move 340 150
+atframe 1160
+move 440 150
+atframe 1170
+move 540 150
+atframe 1180
+move 640 150
+atframe 1190
+move 740 150
+atframe 1200
+move 840 150
+atframe 1210
+move 940 150
+atframe 1220
+move 1040 150
+atframe 1230
+move 240 250
+atframe 1240
+move 340 250
+atframe 1250
+move 440 250
+atframe 1260
+move 540 250
+atframe 1270
+move 640 250
+atframe 1280
+move 740 250
+atframe 1290
+move 840 250
+atframe 1300
+move 940 250
+atframe 1310
+move 1040 250
+atframe 1320
+move 240 350
+atframe 1330
+move 340 350
+atframe 1340
+move 440 350
+atframe 1350
+move 540 350
+atframe 1360
+move 640 350
+atframe 1370
+move 740 350
+atframe 1380
+move 840 350
+atframe 1390
+move 940 350
+atframe 1400
+move 1040 350
+atframe 1410
+move 240 450
+atframe 1420
+move 340 450
+atframe 1430
+move 440 450
+atframe 1440
+move 540 450
+atframe 1450
+move 640 450
+atframe 1460
+move 740 450
+atframe 1470
+move 840 450
+atframe 1480
+move 940 450
+atframe 1490
+move 1040 450
+atframe 1505
+capturefull tdh-1505
+atframe 1520
+postkey Left 100
+atframe 1700
+info
