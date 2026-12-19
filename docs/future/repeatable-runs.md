@@ -87,6 +87,7 @@ All in the **first** `[Debug]` section of `summonerfix.ini` (a second one is ign
 | `StateTraceEvery=N` | a full dump every N frames (default 60; 0 never) |
 | `StateTraceDumpFrom=A`, `StateTraceDumpTo=B` | a full dump every frame from A to B as well |
 | `StateTraceLast=N` | no trace lines after frame N (0: no limit) |
+| `PixTrace=N` | a hash of the finished picture every N frames and at the last one (2026-12-19; [tools](../tools.md#the-picture-hash-round-11-2026-12-19)) |
 | `StateTraceRand=1` | an `R` line per frame with the callers of each `rand` call (three levels, image offsets for the exe's `.map`) |
 
 **The epoch** is the start of a scenario: a save load, by the agent's `loadsave` or by the Load screen
@@ -97,6 +98,11 @@ frames it ran and how many random numbers it drew, which depend on how long it w
 absolute ticker values; the trace prints them relative to their values at the epoch. The interface pulse goes back to 1.0
 (2026-12-16) and the animated textures' clock to 0 (2026-12-18), their start values. Without any of `FixedSeed`,
 `FixedFrameTime` and `StateTrace` a load is not an epoch.
+
+**File dates (2026-12-19).** Under `FixedFrameTime`, the 64-bit build gives every file the game writes through `File` (the
+saves) the fixed clock's date (`modern/repro_time.h`: 2026-12-31 12:00 UTC plus the seconds since the epoch), because the save
+screen draws a save's date. The base was 2026-01-01 until then. It moved so that a save just written keeps its place in the list,
+which is sorted by date: after `repro.sav` (2027-01-01) and before the older ones. In normal play the files keep the real date.
 
 ## Frame-numbered agent commands
 
