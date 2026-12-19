@@ -1,0 +1,26 @@
+# testsaves/playthrough/pt-06-iona-rosalind-joined.sav (Iona; textured records)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: gl_backend, bitmaps. The registry value PackedPixels=0
+# from the start, and mipmaps off before a second level is loaded: single-level textures. Player settings, then a
+# console command and exitto (harness).
+# 1300 frames = 22 s.
+#ini ConsoleKeys Numpad1=load_mipmaps
+#ini Registry PackedPixels=dword:00000000
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1300
+atframe 60
+capturefull tul-60
+info
+atframe 120
+postkey Numpad1
+atframe 200
+exitto catacombs catacombs 1
+atframe 900
+info
+capturefull tul-900
+atframe 1000
+postkey Left 90
+atframe 1150
+capturefull tul-1150
+postkey Numpad1
+atframe 1300
+info

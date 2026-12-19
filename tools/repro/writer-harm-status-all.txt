@@ -1,0 +1,111 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha stands by, no enemy within 27 units)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_harm. Each status spell given to Flece with
+# no_resist on, then cured, then each again with resistance rolls: regenerate, poison, blind, silence, empower,
+# bless, protect, faith, curse, freeze, ice coffin, sleep, ghost fear, Urath's five, Titus' gaze. Harness: callt of
+# fx_create_spell_effect_at (0x48cab0: spell, caster handle, target handle, ms, 0, 0), the effect spell_cast_execute
+# makes for the death spells; its hit runs get_hit_by_spell as a cast does (source type 0). The handles (Joseph
+# 1965158, Flece 1967160, Rosalind 1968161) are those of round 10's traces of this save.
+# 3600 frames = 60 s.
+#ini ConsoleKeys Numpad1=no_resist
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3600
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+callt 48cab0 0x2 1968161 1967160 100 0 0
+atframe 225
+callt 48cab0 0x6 1968161 1967160 100 0 0
+atframe 270
+callt 48cab0 0x7 1968161 1967160 100 0 0
+atframe 315
+callt 48cab0 0x8 1968161 1967160 100 0 0
+atframe 360
+callt 48cab0 0x10 1968161 1967160 100 0 0
+atframe 405
+callt 48cab0 0x13 1968161 1967160 100 0 0
+atframe 450
+callt 48cab0 0x15 1968161 1967160 100 0 0
+atframe 495
+callt 48cab0 0x16 1968161 1967160 100 0 0
+atframe 540
+callt 48cab0 0x17 1968161 1967160 100 0 0
+atframe 620
+capturefull hsa-620
+party
+atframe 640
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 720
+callt 48cab0 0x22 1968161 1967160 100 0 0
+atframe 770
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 820
+callt 48cab0 0x24 1968161 1967160 100 0 0
+atframe 870
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 920
+callt 48cab0 0x25 1968161 1967160 100 0 0
+atframe 970
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 1020
+callt 48cab0 0x43 1968161 1967160 100 0 0
+atframe 1070
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 1120
+callt 48cab0 0x50 1968161 1967160 100 0 0
+atframe 1170
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 1220
+callt 48cab0 0x55 1968161 1967160 100 0 0
+atframe 1270
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 1320
+callt 48cab0 0x56 1968161 1967160 100 0 0
+atframe 1370
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 1420
+callt 48cab0 0x58 1968161 1967160 100 0 0
+atframe 1470
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 1520
+callt 48cab0 0x59 1968161 1967160 100 0 0
+atframe 1570
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 1620
+callt 48cab0 0x5a 1968161 1967160 100 0 0
+atframe 1670
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 1720
+callt 48cab0 0x4c 1968161 1967160 100 0 0
+atframe 1770
+callt 48cab0 0x1 1968161 1967160 100 0 0
+atframe 1830
+party
+postkey Numpad1
+atframe 1900
+callt 48cab0 0x6 1965158 1968161 100 0 0
+atframe 1960
+callt 48cab0 0x7 1965158 1968161 100 0 0
+atframe 2020
+callt 48cab0 0x8 1965158 1968161 100 0 0
+atframe 2080
+callt 48cab0 0x17 1965158 1968161 100 0 0
+atframe 2140
+callt 48cab0 0x22 1965158 1968161 100 0 0
+atframe 2200
+callt 48cab0 0x24 1965158 1968161 100 0 0
+atframe 2260
+callt 48cab0 0x25 1965158 1968161 100 0 0
+atframe 2320
+callt 48cab0 0x43 1965158 1968161 100 0 0
+atframe 2380
+callt 48cab0 0x55 1965158 1968161 100 0 0
+atframe 2440
+callt 48cab0 0x56 1965158 1968161 100 0 0
+atframe 2560
+callt 48cab0 0x1 1965158 1968161 100 0 0
+atframe 2700
+party
+atframe 3600
+info

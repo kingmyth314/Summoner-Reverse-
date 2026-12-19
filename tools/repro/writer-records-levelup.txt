@@ -1,0 +1,35 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha stands by, no enemy within 27 units)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records. Experience: the console's add_xp 60000 (the
+# level message, ring experience past 60,000: the summon unlock messages), then xpto (the quiet path that spends the
+# skill points) for Flece and Rosalind, then add_xp 900000 three times, to the highest level. Console commands and
+# harness.
+# 1800 frames = 30 s.
+#ini ConsoleKeys Numpad1=add_xp 60000
+#ini ConsoleKeys Numpad2=add_xp 900000
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1800
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+capturefull rlu-180
+atframe 400
+party
+postkey Numpad1
+atframe 700
+xpto Flece 22
+xpto Rosalind 24
+party
+atframe 1000
+postkey Numpad2
+atframe 1060
+capturefull rlu-1060
+atframe 1200
+postkey Numpad2
+atframe 1400
+postkey Numpad2
+atframe 1600
+party
+atframe 1800
+info

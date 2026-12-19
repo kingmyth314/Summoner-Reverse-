@@ -1,0 +1,51 @@
+# testsaves/playthrough/pt-06-iona-rosalind-joined.sav (Iona; a level with a textured (waving) record)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: levelrender (levelrender_wave_lobj), under Vulkan. The
+# camera turns a full circle from the church's upper floor, then from two lower places reached by npcgoto (harness),
+# looking out. Where the waving object is in view is Unknown: the reach run says.
+# 2050 frames = 34 s.
+#ini Display Renderer=Vulkan
+atframe 60
+info
+party
+atframe 140
+postkey Left 110
+atframe 270
+capturefull wiv-270
+atframe 300
+postkey Left 110
+atframe 430
+capturefull wiv-430
+atframe 460
+postkey Left 130
+atframe 620
+capturefull wiv-620
+atframe 740
+npcgoto Sister Llio
+atframe 780
+postkey Left 110
+atframe 910
+capturefull wiv-910
+atframe 940
+postkey Left 110
+atframe 1070
+capturefull wiv-1070
+atframe 1100
+postkey Left 130
+atframe 1260
+capturefull wiv-1260
+atframe 1380
+npcgoto Brother Ovaard
+atframe 1420
+postkey Left 110
+atframe 1550
+capturefull wiv-1550
+atframe 1580
+postkey Left 110
+atframe 1710
+capturefull wiv-1710
+atframe 1740
+postkey Left 130
+atframe 1900
+capturefull wiv-1900
+atframe 2050
+info

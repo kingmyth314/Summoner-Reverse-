@@ -1,0 +1,36 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha stands by, no enemy within 27 units)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_harm. Regeneration over time: Flece is hurt by
+# lightning twice, then Joseph drinks a Recovery Draught, Drithen's Brew, Tristan's Libation and Nandi's Potion
+# (self-only items: regenerate, empower, bless) and a Healing Elixir, with 40 s of ticks, AP regeneration and the
+# expiries of empower. Harness: callt of fx_create_spell_effect_at (0x48cab0: spell, caster handle, target handle,
+# ms, 0, 0), the effect spell_cast_execute makes for the death spells; its hit runs get_hit_by_spell as a cast does
+# (source type 0). The handles (Joseph 1965158, Flece 1967160, Rosalind 1968161) are those of round 10's traces of
+# this save. Also useitem and callt of party_inventory_add_type.
+# 3000 frames = 50 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3000
+atframe 120
+info
+party
+callt 46b980 168 1 -1 1
+callt 46b980 80 1 -1 1
+callt 46b980 81 1 -1 1
+atframe 160
+callt 48cab0 0xf 1968161 1965158 100 0 0
+callt 48cab0 0xf 1965158 1967160 100 0 0
+atframe 300
+party
+useitem Recovery Draught
+atframe 360
+useitem Drithen's Brew
+atframe 420
+useitem Tristan's Libation
+atframe 480
+useitem Nandi's Potion
+atframe 900
+party
+useitem Healing Elixir
+atframe 2400
+party
+atframe 3000
+info

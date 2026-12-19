@@ -1,0 +1,72 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha stands by, no enemy within 27 units)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_harm (can_cast_spell, perform_spell_cast, the
+# recovery times), char_motion (the props' fade during a cast, get_move_fade_alpha). Each hero, chosen by F5 to F7,
+# casts spells that need no target: light, protect, faith, vitalize, curse, inferno, with max_skills on. Harness:
+# calli of character_cast_spell (0x42af30), the function of the spell list and the hot buttons.
+# 3000 frames = 50 s.
+#ini ConsoleKeys Numpad1=max_skills
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3000
+atframe 120
+info
+party
+postkey Numpad1
+atframe 200
+postkey F5
+atframe 260
+calli 42af30 14 0
+atframe 350
+capturefull hpc-350
+atframe 390
+calli 42af30 21 0
+atframe 520
+calli 42af30 22 0
+atframe 650
+calli 42af30 4 0
+atframe 780
+calli 42af30 23 0
+atframe 910
+calli 42af30 30 0
+atframe 1060
+party
+atframe 1100
+postkey F6
+atframe 1160
+calli 42af30 14 0
+atframe 1250
+capturefull hpc-1250
+atframe 1290
+calli 42af30 21 0
+atframe 1420
+calli 42af30 22 0
+atframe 1550
+calli 42af30 4 0
+atframe 1680
+calli 42af30 23 0
+atframe 1810
+calli 42af30 30 0
+atframe 1960
+party
+atframe 2000
+postkey F7
+atframe 2060
+calli 42af30 14 0
+atframe 2150
+capturefull hpc-2150
+atframe 2190
+calli 42af30 21 0
+atframe 2320
+calli 42af30 22 0
+atframe 2450
+calli 42af30 4 0
+atframe 2580
+calli 42af30 23 0
+atframe 2710
+calli 42af30 30 0
+atframe 2860
+party
+atframe 2900
+party
+postkey Numpad1
+atframe 3000
+info

@@ -1,0 +1,41 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind; Azha stands by, no enemy within 27 units)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_records (create, deinit), char_harm
+# (summon_return_lent_max_hp, cmd_kill_summon). Three summons made and ended in three ways: dismissed (calli 47f270),
+# removed by the console's kill_summon, and worn down by Laharah's scream. Harness: callt of
+# fx_create_spell_effect_at (0x48cab0: spell, caster handle, target handle, ms, 0, 0), the effect spell_cast_execute
+# makes for the death spells; its hit runs get_hit_by_spell as a cast does (source type 0). The handles (Joseph
+# 1965158, Flece 1967160, Rosalind 1968161) are those of round 10's traces of this save.
+# 3700 frames = 62 s.
+#ini ConsoleKeys Numpad1=kill_summon
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3700
+atframe 120
+info
+party
+summon 38
+atframe 600
+party
+calli 47f270 0
+atframe 1100
+party
+summon 46
+atframe 1700
+party
+postkey Numpad1
+atframe 1900
+party
+summon 44
+atframe 2500
+callt 48cab0 0x66 1965158 1965158 100 0 0
+atframe 2700
+callt 48cab0 0x66 1965158 1965158 100 0 0
+atframe 2900
+callt 48cab0 0x66 1965158 1965158 100 0 0
+atframe 3100
+callt 48cab0 0x66 1965158 1965158 100 0 0
+atframe 3300
+callt 48cab0 0x66 1965158 1965158 100 0 0
+atframe 3600
+party
+atframe 3700
+info
