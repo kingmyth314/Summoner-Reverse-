@@ -320,6 +320,9 @@ static void make_files(bool errors)
     }
     make_tga("a-name-far-too-long-for-a-level-of-its-own.tga", 64, 64, 24, false);
     make_tga("noext.tga", 8, 8, 24, false);
+    make_tga("two.tga", 32, 32, 24, false);               // at half size it has the size and the one level of one.tga
+    make_tga("two-mip1.tga", 16, 16, 24, false);
+    make_tga("one.tga", 16, 16, 24, false);
     for (int i = 0; i < 50; i++) {                        // some beside a .tga of the same name
         int frames = rndi(2) ? 1 : rndr(2, 40), w = 4 << rndi(6), h = 4 << rndi(6), levels = rndi(2) ? rndi(4) : 0;
         put('V'); put('B'); put('M'); put(' '); put32(1); put32(w); put32(h); put32(rndi(4)); put32(rndi(5) ? rndr(1, 30) : 0);
@@ -830,6 +833,13 @@ static void random_case()
         if (!find_file(bm_bitmaps[a.i[0]].name, PATH_ANY)) return;
         break;
     case BMF_REPLACE_FILE:
+        if (rndi(8) == 0) {                              // a half-size bitmap gets a file without levels: no longer reduced
+            bm_set_reduce_textures(true);
+            a.i[0] = bm_load_internal("two.tga", PATH_ANY, 1);
+            a.i[1] = PATH_ANY;
+            a.name = "one.tga";
+            break;
+        }
         a.i[0] = pick_entry(rndi(2) ? BM_TYPE_TGA : BM_TYPE_VBM);
         if (a.i[0] < 0) return;
         a.i[1] = rnd_path();

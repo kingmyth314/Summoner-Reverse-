@@ -23,7 +23,9 @@ The data stays the C++'s. Code lines: 1,689 of C++ in the three units, about 180
 - **Step 3, never-written reads.** None found in the units (**Inferred**, from reading). New memory that stays unwritten is data,
   not a read: a grey .tga (types 3 and 11) leaves its pixels as the pool had them, in both languages. No settle site.
 - **No C++ fix.** The strict sweep of the three units: 71 matched, 0 lost (Observed).
-- **Step 4, dual calls:** requested in `R11\dual\requests.md` for `bm_read_header`, `bm_set_reduced` and `tga_rle_encode_row`.
+- **Step 4, dual calls against the original (the game agent, 2026-12-19, Observed):** `bm_read_header` 1,200 calls, `bm_set_reduced`
+  1,500, `tga_rle_encode_row` 1,500: no difference in any of them. 35 calls of `bm_read_header` were flagged for other data only,
+  the loading bar's redraw timer (`progress_next_time`, `progress_last_draw`), which the checker's second clock moves.
   Struck: `bm_load_internal`, `bm_lock_tga` (they allocate from the heap and the name pool), `pcx_read_bitmap` (the game has no
   .pcx), `m2v_skip_extension_and_user_data` (no caller).
 
@@ -63,7 +65,7 @@ The constructors of the two console commands and of the name pool stay C++ (stat
 | `jpeg_write_file` | the Rust writes `<name>.rust-check`; the files are compared, the second removed | a (`writer-shot-jpeg`) |
 
 The reach is Observed on the C++ build (reach-r6.md and the game agent's runs of 2026-12-19). Class a also needs the identical
-traces of the acceptance, which had not run when this was written. Every one of the 60 has a mutant in the difftest, so none is
+traces of the acceptance; see Results for what had run. Every one of the 60 has a mutant in the difftest, so none is
 class (c).
 
 ## How the check mode works
