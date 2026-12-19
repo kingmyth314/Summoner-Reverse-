@@ -170,14 +170,11 @@ int gl_backend_w_bm_lock(int bm, ubyte **data, ubyte **palette)
                 w_recs[i].kind = 0;
                 w_twice = true;
             }
-    // The lock reads files; what it does with OpenGL, if anything, is its own.
+    // The lock reads files and makes no OpenGL call. The recorder is not suspended: its resume would hand the C++'s array
+    // pointers to the replay, and a lock that fails twice comes after they are set (false differences, the difftest).
     int mode = w_mode;
     w_mode = W_OFF;
-    if (mode == W_REC)
-        gl_shim_suspend();
     int format = bm_lock(bm, data, palette);
-    if (mode == W_REC)
-        gl_shim_resume();
     w_mode = mode;
     if (w_mode == W_REC) {
         w_rec *r = w_call(W_LOCK, bm);
@@ -412,14 +409,14 @@ struct gb_cmp {
     }
     // The slot of a bitmap the call sets, and for an upload the part of the conversion buffer it can read or write:
     // the texture is at most 4 times the bitmap, the levels and what is read past them at most twice, 4 bytes a texel.
-    void texture(int bm)
+    void texture(int bm, bool always = false)
     {
         gl_tcache_entry *e = entry_of(bm);
         if (!e)
             return;
         add("slot", e, sizeof *e);
         add("string_buffer", string_buffer, 96);
-        if (uploads(bm)) {
+        if (always || uploads(bm)) {
             int w = 0, h = 0, pixels = 0, levels = 0;
             bm_get_mipmap_info(bm, &w, &h, &pixels, &levels);
             size_t n = 24 * (size_t)w * h + 64 * ((size_t)w + h) + 1024;
@@ -598,7 +595,7 @@ void gr_opengl_tcache_flush_gl() { COMPARE(GB_TCACHE_FLUSH, c.add_all(), rs_gl_b
 void gr_opengl_tcache_frame_gl() { COMPARE(GB_TCACHE_FRAME, c.add_all(), rs_gl_backend_tcache_frame(), cpp_gr_opengl_tcache_frame_gl()) }
 void gr_opengl_create_texture(int bm, gl_tcache_entry *e, int update, int unused)
 {
-    COMPARE(GB_CREATE_TEXTURE, c.add("slot", e, sizeof *e); c.texture(bm), rs_gl_backend_create_texture(bm, e, update, unused),
+    COMPARE(GB_CREATE_TEXTURE, c.add("slot", e, sizeof *e); c.texture(bm, true), rs_gl_backend_create_texture(bm, e, update, unused),
             cpp_gr_opengl_create_texture(bm, e, update, unused))
 }
 int gr_opengl_tcache_set_gl(int bm, float *u_scale, float *v_scale, int stage)

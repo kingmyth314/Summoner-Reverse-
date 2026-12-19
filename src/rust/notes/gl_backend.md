@@ -20,7 +20,7 @@ site in the unit, `tools/rust-gl_backend-difftest.mjs` with `src/rust/pathfindin
 | The Rust written, first cargo build | 16:03 |
 | Header, glue, difftest written; first difftest run, 0 differences | 16:13 |
 | The recorder merged (2a1971fd) | 16:19 |
-| End | END_TIME |
+| End | 17:30 |
 
 Code lines (neither blank, nor a `//` comment, nor a preprocessor line): the unit 1,312, the Rust 1,302 with its tests,
 the glue 609.
@@ -129,7 +129,19 @@ have a mutant.
 
 ## Check results (Observed, 2026-12-19)
 
-RESULTS
+- `cargo test --release`: 249 passed (5 of this module).
+- Difftest: 440,000 cases, seed 1, 10,000 of each function: **0 differences** (20,269 packed levels, 4,468 levels without a
+  converter). Not varied there: more than 30 vertices, textures over 64 texels a side.
+- Mutants: **44 of 44 caught**. `clamp_ubyte`'s first one was caught by one case only; its replacement by 334 of 1,000.
+- Strict sweep `--only gr_opengl`: 50 match, 4 differ, **0 lost**.
+- `--rust` link (x64 experimental): unresolved 0, multiply defined 0. It was made at dd69ca46 with 2a1971fd merged; only
+  check-mode code, the difftest and notes changed after it.
+- Check mode out of the game (`--check`, the glue and the real recorder): 0 differences in 168,011 and 168,039 compared calls (seeds 1 and 7); planted faults 1 and 2 are reported (2,946 and 17,552 differences).
+- Game runs: none by this lane; asked for in R11\game\requests.md.
+
+What `--check` found in the glue, not in the Rust (all fixed): the mipmap bound ignored that the 565 filter rounds an odd side
+up; a direct `create_texture` did not put the conversion buffer back; suspending the recorder around the bitmap lock handed
+the C++'s array pointers to the replay. Each showed as a difference where the direct comparison had none.
 
 ## What the lead must run
 
