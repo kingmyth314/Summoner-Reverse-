@@ -1,0 +1,34 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records. Version 2: the save's leader is Flece, so
+# version 1's experience went to her and no ring got any (Observed). Joseph is chosen first (F5): add_xp 60000 twice
+# (his worn ring by name, all eight rings by their share, the level messages), then 900000 twice, which takes the
+# rings past 60,000: the summon unlock messages. Console commands.
+# 1500 frames = 25 s.
+#ini ConsoleKeys Numpad1=add_xp 60000
+#ini ConsoleKeys Numpad2=add_xp 900000
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 100
+info
+party
+postkey F5
+atframe 160
+party
+postkey Numpad1
+atframe 220
+capturefull rl2-220
+atframe 400
+postkey Numpad1
+atframe 700
+party
+postkey Numpad2
+atframe 760
+capturefull rl2-760
+atframe 1100
+postkey Numpad2
+atframe 1160
+capturefull rl2-1160
+atframe 1400
+party
+atframe 1500
+info
