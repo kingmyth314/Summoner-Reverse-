@@ -14,6 +14,8 @@
 #include "summoner/player/player.h"
 
 #ifdef _WIN64
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(sizeof(status_effect) == 32 && alignof(status_effect) == 4, "status_effect");
 static_assert(offsetof(status_effect, kind) == 0, "status_effect::kind");
 static_assert(offsetof(status_effect, timer) == 4, "status_effect::timer");
@@ -427,6 +429,7 @@ static_assert(offsetof(alt_texture_set, _unk28) == 40, "alt_texture_set::_unk28"
 static_assert(offsetof(alt_texture_set, bitmaps) == 44, "alt_texture_set::bitmaps");
 static_assert(offsetof(alt_texture_set, count) == 104, "alt_texture_set::count");
 static_assert(offsetof(alt_texture_set, names) == 106, "alt_texture_set::names");
+#pragma clang diagnostic pop
 #endif // _WIN64
 
 #endif // ENGINE_RUST_CHAR_LAYOUT_RUST_H
