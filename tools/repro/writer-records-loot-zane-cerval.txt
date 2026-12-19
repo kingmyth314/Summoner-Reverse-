@@ -1,0 +1,37 @@
+# testsaves/06-zane.sav (the grassland encounter; all four heroes; then the sewer)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: char_records (monster_drop_loot, unique drops by name:
+# Zane's Bow, Cerval's Silk Garments). The story flag that shows Cerval is set before the sewer is entered. Harness:
+# npcgoto, npckill (no experience: its damage has no source), flagl, exitto. No_cutscenes on.
+# 1700 frames = 28 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1700
+atframe 60
+poke 2493a16 1
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+npcdead Zane
+npcgoto Zane
+atframe 220
+npckill Zane
+atframe 480
+items 14
+atframe 540
+flagl 0 unhide_cerval 1
+atframe 560
+exitto sewer sewer 1
+atframe 1200
+npcdead Cerval
+npcgoto Cerval
+atframe 1240
+npckill Cerval
+atframe 1500
+items 14
+atframe 1600
+info
+party
+atframe 1700
+info
