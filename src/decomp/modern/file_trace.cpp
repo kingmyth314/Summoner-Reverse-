@@ -36,6 +36,8 @@
 
 #ifdef FIXED_BUILD
 #include "modern/modern.h"
+#include "modern/repro_time.h"
+#include "vsdk/vfile/file.h"
 #include "experimental/experimental.h"
 #include "summoner/summoner.h"
 #include "levelscripts/savegame.h"
@@ -199,6 +201,9 @@ static void ft_section(const char *name, const ubyte *data, int size)
 
 void modern_ft_file_close(int slot)
 {
+    // Whether FileTrace is on or not: a file written in a repeatable run gets the fixed clock's date (modern/repro_time.h).
+    if (slot >= 0 && slot < FILE_MAX_OPEN && (file_slots[slot].mode & FILE_WRITE))
+        modern_repro_stamp(file_slots[slot].fp);
     if (ft_on != 1 || slot < 0 || slot >= 8 || !ft_slots[slot].open)
         return;
     ft_wfile *w = &ft_slots[slot];

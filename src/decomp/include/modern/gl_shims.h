@@ -86,6 +86,22 @@ GL_SHIM_VOID_ENTRIES(GL_SHIM_DECLARE)
 #undef GL_SHIM_DECLARE
 const GLubyte *gl_shim_glGetString(GLenum name);
 void gl_trace_frame(void);      // once per game frame (modern/gr_trace.cpp, which exp_frame_end calls)
+
+// ---- check mode: record and replay (round 11, 2026-12-19; src/rust/notes/gl_trace.md, "The recorder") ----
+// The C++ side first, its calls made and recorded; then the Rust side, whose calls are not made: each is matched to the
+// next record by name, arguments and the data it reads, and answered from it. Per thread. A nested begin only counts (its
+// end uncounts): a compared function called while gl_shim_mode() is not 0 runs its C++ alone and does not compare.
+int  gl_shim_mode(void);                        // 0 off, 1 recording, 2 replaying
+void gl_shim_rec_begin(void);
+void gl_shim_rec_end(void);
+void gl_shim_replay_begin(void);
+int  gl_shim_replay_end(char *why, int cap);    // the number of differences, the first described; the record is dropped
+void gl_shim_rec_abandon(void);
+int  gl_shim_rec_count(void);                   // calls recorded since rec_begin
+void gl_shim_suspend(void);                     // puts the record aside (8 deep): the calls are made and not recorded, and
+void gl_shim_resume(void);                      // a comparison of its own may run inside
+void gl_shim_track(void);                       // follow the arrays and the state from now on: by itself in the builds that
+                                                // check a drawing module, else before the first OpenGL call
 #ifdef __cplusplus
 }
 #endif
