@@ -52,7 +52,7 @@ void rust_char_records_frame();
 
 // ---- The world --------------------------------------------------------------------------------------------------------
 #define N_CHARS 5
-#define N_ITEMS 64
+#define N_ITEMS 128
 #define N_TYPES 40
 struct world {
     alignas(16) unsigned char chars[N_CHARS][sizeof(Character)];
@@ -161,13 +161,15 @@ void exp_log(const char *fmt, ...)
     }
 }
 
+int exp_ini_int(const char *, const char *, int def) { return def; }
+
 static const char *const strings[] = { "Goblin", "Oni Female", "Wraith of the deep, a long one", "+Level!", "Sixteen letters.", "abc", "", "Joseph acquired" };
 
 // Items and loot.
 static int next_item;
 static item_info *make_item(unsigned r, int type)
 {
-    item_info *it = &W.items[20 + L->worlds % (N_ITEMS - 20)];
+    item_info *it = &W.items[64 + L->worlds % 64];   // never a record in use, as the pool
     it->type = &item_types[type];
     it->charges = (int)(r >> 20) % 5;
     return it;

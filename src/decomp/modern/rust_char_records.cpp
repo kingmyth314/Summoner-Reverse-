@@ -253,6 +253,11 @@ void crw_model::replace_texture(int index, const char *file)
     crw_call("replace_texture", crw_hash().i(index).s(file).h, [&] { real->replace_texture(index, file); return 0ll; });
 }
 
+// [Debug] RustCharRecordsFault=N (acceptance only, default 0): a planted fault in one shim, so only the Rust side has it.
+// 1: a saved timer is 1,000 ms long (save bytes); 2: a level-up gives one more HP (state trace); 3: a helmet's render mask
+// is the next hero model's (pictures only).
+static int cr_fault;
+
 // ---- The shims (the Rust's calls out) -------------------------------------------------------------------------------
 
 extern "C" {
@@ -312,7 +317,7 @@ void char_records_replace_texture(Character *c, int slot, const char *texture)
 void char_records_replace_bitmap(int bm, const char *texture) { crw_bm_replace_file(bm, texture, -1); }
 int *char_records_multi_appearance(char_info *info) { return (int *)charinfo_get_multi_appearance(info); }
 int char_records_bm_load(const char *name) { return bm_load(name, -1, -1); }
-int char_records_hero_model_index(const char *name) { return hero_model_index(name); }
+int char_records_hero_model_index(const char *name) { int i = hero_model_index(name); return cr_fault == 3 && i >= 0 ? (i + 1) % NUM_HERO_MODELS : i; }
 // The character tables.
 int char_records_summon_skill(const char *name) { return summon_skill_from_creature_name(name); }
 char_info *char_records_find_info(int index) { return characterinfo_find_multi_slot(index); }
@@ -390,6 +395,8 @@ bool char_records_xp_reached(int level, int xp) { return xp_level_reached(level,
 void char_records_xp_gains(int species, short *level, float *hp, short *ap, int *points, int *cap)
 {
     xp_level_up_gains(species, level, hp, ap, points, cap);
+    if (cr_fault == 2)
+        *hp += 1.0f;
 }
 int char_records_save_get(const char *name) { return crw_save.get_int(4, name); }
 void char_records_save_set(const char *name, int value) { crw_save.set_int(4, name, value); }
@@ -398,7 +405,7 @@ const char *char_records_level_script_name() { return level_script_name; }
 int char_records_split(int *lens, int *offsets, const char *text, int width) { return gr_split_str(lens, offsets, text, width, 5, 0, -1); }
 const char *char_records_localize_name(const char *name) { return localize_script_name(name); }
 void char_records_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
-int char_records_timer_remaining(GameTimer *t) { return t->GetRemainingTime(); }
+int char_records_timer_remaining(GameTimer *t) { return t->GetRemainingTime() + (cr_fault == 1 ? 1000 : 0); }
 void char_records_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
 float char_records_heading(const matrix *m)
 {
@@ -464,6 +471,9 @@ void rust_char_records_frame()
     static rg_ticker tick;
     switch (rg_tick(&tick, report_at_exit)) {
     case 1:
+        cr_fault = exp_ini_int("Debug", "RustCharRecordsFault", 0);
+        if (cr_fault)
+            exp_log("rust char_records: PLANTED FAULT %d ([Debug] RustCharRecordsFault): a test run, not a game", cr_fault);
         exp_log("rust char_records: %s", check_build
                     ? "check mode (--rust-check): 25 of living_entity.cpp's 29 record functions compared, 4 trace-only"
                     : "--rust: 29 record functions of living_entity.cpp in Rust");
