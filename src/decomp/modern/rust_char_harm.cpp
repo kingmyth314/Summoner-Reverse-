@@ -668,31 +668,58 @@ static void finish(rg_check *k)
 static unsigned pure_calls[CHH_COUNT];
 static bool skip_pure(int f)
 {
+#ifdef CHAR_HARM_DIFFTEST
+    return false;
+#endif
     unsigned n = __atomic_fetch_add(&pure_calls[f], 1, __ATOMIC_RELAXED);
     return n >= 2000 && (n & 63) != 0;
 }
-#define PURE(F, T, ck, cpp, rs)                                                                                       \
+// Two world functions are called millions of times with nothing to do (a status that is not there is cured, a living
+// character does not die): those calls are sampled the same way.
+static bool idle_cure(Character *c, int id)
+{
+    if (id < 0 || id >= NUM_STATUS_EFFECTS)
+        return false;
+    const status_effect &s = c->status[id];
+    return s.kind == -1 && s.timer.value == -1 && s.fx == -1 && s.tick_timer.value == -1 && s.tick_ms == 0 && s.value == 0.0f;
+}
+static bool idle_death(Character *c) { return (c->flags & CF_DEAD) || c->hp > 0.0f; }
+#define IDLE(F, cond, CP)                                                                                             \
+    if (!M.depth && (cond) && skip_pure(F)) {                                                                         \
+        __atomic_fetch_add(&M.cpp[F], 1, __ATOMIC_RELAXED);                                                           \
+        CP;                                                                                                           \
+        return;                                                                                                       \
+    }
+#define PURE(F, T, ck, CP, RS)                                                                                       \
     if (skip_pure(F)) {                                                                                               \
         __atomic_fetch_add(&M.cpp[F], 1, __ATOMIC_RELAXED);                                                           \
-        return cpp;                                                                                                   \
+        return CP;                                                                                                    \
     }                                                                                                                 \
-    RG_NESTED(&M, F, cpp);                                                                                            \
+    RG_NESTED(&M, F, CP);                                                                                             \
     rg_check k;                                                                                                       \
     rg_begin(&k, &M, F);                                                                                              \
     M.cpp[F]++;                                                                                                       \
-    T v = cpp;                                                                                                        \
-    T r = rs;                                                                                                         \
+    T v = CP;                                                                                                         \
+    T r = RS;                                                                                                         \
     ck(&k, "result", r, v);                                                                                           \
     finish(&k);                                                                                                       \
     return v
 
 #else
 
+#define IDLE(F, cond, CP)
 #define WORLD_V(F, c, cpp, rs) rs
 #define WORLD_R(F, c, cpp, rs) return rs
 #define PURE(F, T, ck, cpp, rs) return rs
 
 #endif // RUST_CHAR_HARM_CHECK
+
+#ifdef CHAR_HARM_DIFFTEST   // tools/rust-char_harm-difftest.mjs: the counts of one function
+unsigned long long char_harm_test_diffs(int f) { return fn_diffs[f]; }
+unsigned long long char_harm_test_checks(int f) { return fn_checks[f]; }
+const char *char_harm_test_name(int f) { return fn_names[f]; }
+unsigned long long char_harm_test_overflows() { return overflows; }
+#endif
 
 // ---- The public names ------------------------------------------------------------------------------------------------------------
 void spell_cooldown_start(int spell, Character *c, int ms)
@@ -726,6 +753,7 @@ void Character::summon_return_lent_max_hp()
 }
 void Character::on_death()
 {
+    IDLE(CHH_ON_DEATH, idle_death(this), REF(this)->cpp_on_death());
     WORLD_V(CHH_ON_DEATH, this, REF(this)->cpp_on_death(), rs_char_harm_on_death(this));
 }
 void Character::resurrect()
@@ -744,6 +772,7 @@ void Character::status_effect_add_from_item(int id, item_info *item, float value
 }
 void Character::status_effect_cure(int id, bool force, bool restore_fx)
 {
+    IDLE(CHH_STATUS_EFFECT_CURE, idle_cure(this, id), REF(this)->cpp_status_effect_cure(id, force, restore_fx));
     WORLD_V(CHH_STATUS_EFFECT_CURE, this, REF(this)->cpp_status_effect_cure(id, force, restore_fx),
             rs_char_harm_status_effect_cure(this, id, force, restore_fx));
 }
