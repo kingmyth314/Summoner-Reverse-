@@ -1,0 +1,56 @@
+# testsaves/01-barbarian-fighter.sav (Masad, the save of walk-masad.txt; the party stands still)
+# Targets (s3d.cpp, unnamed_frame_0x4323e0.cpp): cmd_test_meshes_on_load, cmd_load_lightmaps, cmd_p3d_files,
+# ccmd_lmap_off_handler / lmap_off_all, ccmd_lmap_reset_handler / lmap_reset_all, cmd_show_framerate (and FrameEnd's
+# FPS text), cmd_show_hud_info, cmd_targa, cmd_net_stats, cmd_gr_info. Kind: developer console commands
+# ([ConsoleKeys] #ini lines, postkey), direct.
+# Round 10, level_load porter, 2026-12-18, WRITTEN WITHOUT A RUN. Every toggle is put back (the second press), so only
+# the command functions and what they switch are new: lmap_off sets bit 0x80000 in every level object's flags (the state
+# trace's level hash and GrTrace's level records show it) and lmap_reset clears it 300 frames later; show_framerate draws
+# "FPS=.." for 120 frames. No Print Screen here: the file's number depends on what is in the test folder.
+#ini ConsoleKeys Numpad1=show_framerate
+#ini ConsoleKeys Numpad2=lmap_off
+#ini ConsoleKeys Numpad3=lmap_reset
+#ini ConsoleKeys Numpad4=test_meshes_on_load
+#ini ConsoleKeys Numpad5=load_lightmaps
+#ini ConsoleKeys Numpad6=p3d_files
+#ini ConsoleKeys Numpad7=show_hud_info
+#ini ConsoleKeys Numpad8=targa
+#ini ConsoleKeys Numpad9=net_stats
+#ini ConsoleKeys Numpad0=gr_info
+atframe 300
+postkey Numpad1
+atframe 420
+postkey Numpad1
+atframe 480
+postkey Numpad2
+atframe 780
+postkey Numpad3
+atframe 840
+postkey Numpad4
+atframe 870
+postkey Numpad4
+atframe 900
+postkey Numpad5
+atframe 930
+postkey Numpad5
+atframe 960
+postkey Numpad6
+atframe 990
+postkey Numpad6
+atframe 1020
+postkey Numpad7
+atframe 1050
+postkey Numpad7
+atframe 1080
+postkey Numpad8
+atframe 1110
+postkey Numpad8
+atframe 1140
+postkey Numpad9
+atframe 1170
+postkey Numpad9
+atframe 1200
+postkey Numpad0
+atframe 1230
+postkey Numpad0
+atframe 1500
