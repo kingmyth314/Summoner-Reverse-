@@ -1,0 +1,41 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock)
+# Round 11, module bitmaps, 2026-12-19, WRITTEN WITHOUT A RUN. The two console commands of the bitmap table, then a level
+# loaded under each: load_mipmaps off (one level a texture: bm_read_header, bm_read_vbm_header), then on again;
+# change_texture_res on (bm_set_reduced over the whole table), a level loaded at half size (bm_load_internal,
+# bm_lock_tga and bm_lock_vbm past the first level), then off in that level. No_cutscenes (0x2493a16) on.
+# Harness: poke, level. Keys: the console commands.
+# The same under Vulkan.
+# 1500 frames = 25 s.
+#ini ConsoleKeys Numpad1=load_mipmaps
+#ini ConsoleKeys Numpad2=change_texture_res
+#ini Display Renderer=Vulkan
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1500
+atframe 60
+poke 2493a16 1
+atframe 100
+postkey Numpad1
+atframe 200
+level Rand-Iceland01 Rand-Iceland01
+atframe 400
+capturefull bmv-400
+atframe 440
+postkey Numpad1
+atframe 500
+postkey Numpad2
+atframe 560
+capturefull bmv-560
+atframe 600
+level KhosaniLab KhosaniLab
+atframe 800
+capturefull bmv-800
+atframe 860
+postkey Numpad2
+atframe 960
+capturefull bmv-960
+atframe 1000
+level LPalaceInt02 LPalaceInt02
+atframe 1200
+capturefull bmv-1200
+atframe 1500
+info
