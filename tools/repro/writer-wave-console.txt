@@ -1,0 +1,56 @@
+# testsaves/playthrough/pt-24-wolong-under-siege.sav (Wolong2; the waving sea)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: levelrender (cmd_space_mult, cmd_time_mult,
+# cmd_small_mesh_threshold, levelrender_wave_lobj). The console changes the waves' size in space and their speed, so
+# the same vertices move otherwise, then the size below which a mesh is left out; every form of the three commands.
+# writer-tour-wolong2's first view and its navgoto, where the wave function ran. Console commands and camera keys;
+# navgoto is harness. The values stay changed to the end of the run only.
+# 1250 frames = 21 s.
+#ini ConsoleKeys Numpad1=space_mult 3
+#ini ConsoleKeys Numpad2=time_mult 4
+#ini ConsoleKeys Numpad3=? space_mult
+#ini ConsoleKeys Numpad4=help space_mult
+#ini ConsoleKeys Numpad5=? time_mult
+#ini ConsoleKeys Numpad6=help time_mult
+#ini ConsoleKeys Numpad7=small_mesh_threshold 50
+#ini ConsoleKeys Numpad8=? small_mesh_threshold
+#ini ConsoleKeys Numpad9=help small_mesh_threshold
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1250
+atframe 120
+info
+navgoto $player2-01
+atframe 200
+postkey Left 180
+atframe 400
+capturefull wvc-400
+postkey Numpad1
+atframe 460
+capturefull wvc-460
+postkey Numpad2
+atframe 520
+capturefull wvc-520
+atframe 530
+postkey Left 180
+atframe 720
+capturefull wvc-720
+atframe 740
+postkey Numpad3
+atframe 770
+postkey Numpad4
+atframe 800
+postkey Numpad5
+atframe 830
+postkey Numpad6
+atframe 880
+postkey Numpad7
+atframe 920
+capturefull wvc-920
+postkey Numpad8
+atframe 960
+postkey Numpad9
+atframe 980
+postkey Left 180
+atframe 1170
+capturefull wvc-1170
+atframe 1250
+info
