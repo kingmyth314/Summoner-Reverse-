@@ -1237,6 +1237,12 @@ void vk_read_swapchain(int x, int y, int w, int h, ubyte *bgra)
     vk_read_image(vkc.images[vk_image_index], vkc.extent.width, vkc.extent.height, x, y, w, h, bgra);
 }
 
+#ifdef FIXED_BUILD
+bool modern_pix_trace_wanted();          // modern/pix_trace.cpp: [Debug] PixTrace
+unsigned char *modern_pix_trace_buffer(int w, int h);
+void modern_pix_trace_picture(const unsigned char *px, int w, int h, bool bottom_up, const char *renderer);
+#endif
+
 void vk_end_frame()
 {
     if (!vk_recording)
@@ -1245,11 +1251,24 @@ void vk_end_frame()
     if (modern_capture_wanted()) {
         // Agent mode's capture (modern/display.cpp) of the finished picture.
         int w = (int)vkc.extent.width, h = (int)vkc.extent.height;
-        ubyte *pixels = new ubyte[(size_t)w * h * 4];
-        vk_read_swapchain(0, 0, w, h, pixels);
-        modern_capture_bgra(pixels, w, h);
-        delete[] pixels;
+        // malloc, not new: the game's operator new allocates from the current mempool and would move its next blocks.
+        ubyte *pixels = (ubyte *)malloc((size_t)w * h * 4);
+        if (pixels) {
+            vk_read_swapchain(0, 0, w, h, pixels);
+            modern_capture_bgra(pixels, w, h);
+            free(pixels);
+        }
     }
+#ifdef FIXED_BUILD
+    if (modern_pix_trace_wanted()) {
+        int w = (int)vkc.extent.width, h = (int)vkc.extent.height;
+        unsigned char *pixels = modern_pix_trace_buffer(w, h);
+        if (pixels) {
+            vk_read_swapchain(0, 0, w, h, pixels);
+            modern_pix_trace_picture(pixels, w, h, false, "vk");
+        }
+    }
+#endif
     vk_suspend_rendering();
     vk_frame *f = &vk_frames[vk_frame_index];
     vk_image_barrier(f->cmd, vkc.images[vk_image_index], VK_IMAGE_ASPECT_COLOR_BIT,
