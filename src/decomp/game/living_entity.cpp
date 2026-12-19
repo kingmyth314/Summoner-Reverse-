@@ -26,6 +26,9 @@
 // Local variables: VC6 12.00.8168 lays out /Od locals by a hash of their names (DECISIONS.md D6101): the
 // names and declaration order are chosen so that it reproduces the frame offsets the notes give.
 
+#ifdef RUST_CHAR_MOTION
+#include "engine/rust/char_motion_rust.h"   // first: it makes Character derivable
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -544,6 +547,10 @@ void Character::deinit()
     type = 0;
 }
 
+#ifdef RUST_CHAR_MOTION
+#define is_in_view cpp_is_in_view
+#define Character cm_cls
+#endif
 // 0x44f020  Confidence: exact. Frame: centre -0xc, r -0x10, far -0x14, d -0x20, this -0x38;
 // the rest inline temporaries. Type 0x79 (in a cutscene, game_flags 0x20) adds the centre offset;
 // species 0x58 culls with a 1.5 x larger sphere.
@@ -568,7 +575,15 @@ bool Character::is_in_view(float radius_scale)
         return gr_cull_sphere(&centre, 1.5f * r * radius_scale, 0);
     return gr_cull_sphere(&centre, r * radius_scale, 0);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef is_in_view
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define place_at_party_start cpp_place_at_party_start
+#define Character cm_cls
+#endif
 // 0x44f1a0  Confidence: exact. t at ebp-4, this at ebp-0xa0 (the rest inline temporaries). Slots 0-3
 // are the level's player starts, later ones the formation slot behind cur_character. After the store the
 // start is read back through start_navpoint (+0x34), not the table (D6103).
@@ -598,7 +613,15 @@ void Character::place_at_party_start(int slot)
         hp = 0.0f;
     }
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef place_at_party_start
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define place_at_marker cpp_place_at_marker
+#define Character cm_cls
+#endif
 // 0x44f5f0  Confidence: exact (as place_at_party_start, from a navpoint). t at ebp-4, this at ebp-0x6c.
 void Character::place_at_marker(navpoint *marker)
 {
@@ -620,7 +643,15 @@ void Character::place_at_marker(navpoint *marker)
         hp = 0.0f;
     }
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef place_at_marker
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define has_line_of_sight_to_point cpp_has_line_of_sight_to_point
+#define Character cm_cls
+#endif
 // 0x44f880  Confidence: exact. Frame: hit -0x2c, hidden -0x30, eye_pt -0x3c, ray -0x88 (its inline
 // constructor's store at -0x58 is the first instruction), li -0x8c, this -0xd0.
 bool Character::has_line_of_sight_to_point(vector3 *point)
@@ -648,7 +679,15 @@ bool Character::has_line_of_sight_to_point(vector3 *point)
         return false;
     return true;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef has_line_of_sight_to_point
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define has_line_of_sight_to cpp_has_line_of_sight_to
+#define Character cm_cls
+#endif
 // 0x44fa20  Confidence: exact (p at ebp-0xc, the operator= copy at ebp-0x18, this at ebp-0x20). A
 // living target is aimed at its head height.
 bool Character::has_line_of_sight_to(Character *target)
@@ -662,6 +701,10 @@ bool Character::has_line_of_sight_to(Character *target)
     }
     return has_line_of_sight_to_point(&target->pos);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef has_line_of_sight_to
+#endif
 
 // 0x44fab0  Confidence: exact. Frame: lvl_up -4 (bool), max_level -8, ring_xp -0xc, points -0x10, cap
 // -0x14, msg -0x64, p -0x68, i -0x6c, pl -0x70, k -0x74, sk -0x78, this -0x7c. With `quiet` the level
@@ -1172,6 +1215,10 @@ void Character::monster_drop_loot()
         container_spawn_loot(nx, drops, highlight, lock, &drop_pos1);
 }
 
+#ifdef RUST_CHAR_MOTION
+#define update_head_look cpp_update_head_look
+#define Character cm_cls
+#endif
 // 0x4530d0  Confidence: exact (VC6 byte match, m-1022 w3 D25500: locals named for the hash order, four
 // unused locals for the binary's empty slots, ray.dir.set (its inline expansions give the binary's
 // out-of-line vector3 calls in last_orient = orient), v constructed from the difference, v.dot; the
@@ -1278,6 +1325,10 @@ void Character::update_head_look()
     else
         move_turn_angle = 0.0f;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef update_head_look
+#endif
 
 // 0x4536c0  Confidence: exact (p at ebp-4, c -8, this -0xc; `this` is not read). Gives Joseph
 // (species 0) back the max HP lent to the summon; in single player also searched in the other list.
@@ -1497,6 +1548,10 @@ void Character::resurrect()
     live_list_append(&living_list, this);
 }
 
+#ifdef RUST_CHAR_MOTION
+#define size_radius cpp_size_radius
+#define Character cm_cls
+#endif
 // 0x4542b0  Confidence: exact.
 float Character::size_radius()
 {
@@ -1504,7 +1559,15 @@ float Character::size_radius()
         return charinfo_boss_radius(info);
     return character_size_radii[info->size];
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef size_radius
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define size_height cpp_size_height
+#define Character cm_cls
+#endif
 // 0x4542f0  Confidence: exact. The boss height is computed and thrown away (`fstp st(0)`): the
 // statement has no `return`, so every boss gets the size-table height (NOTES.md, game bugs).
 float Character::size_height()
@@ -1513,8 +1576,16 @@ float Character::size_height()
         charinfo_boss_height(info);
     return character_size_heights[info->size];
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef size_height
+#endif
 
 #ifdef FIXED_BUILD
+#ifdef RUST_CHAR_MOTION
+#define shown_height cpp_shown_height
+#define Character cm_cls
+#endif
 // FIXED_BUILD: K30 BossHeight. Not in Sum.exe. The height that places a character's health bar, speech and float
 // texts and its pick cylinder: a boss's own height (the Luminar 5.5, Evil Urath 8, the Tentacle Beast 15) when
 // [Fixes] BossHeight=1, else size_height() as the original. Off by default: the owner kept K30 (2026-10-17), and
@@ -1528,8 +1599,16 @@ float Character::shown_height()
         return charinfo_boss_height(info);
     return size_height();
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef shown_height
+#endif
 #endif
 
+#ifdef RUST_CHAR_MOTION
+#define distance_between_edges cpp_distance_between_edges
+#define Character cm_cls
+#endif
 // 0x454330  Confidence: exact (the radius ?: temporaries at ebp-0xa4 / -0xa8; the NULL test is made
 // twice, as in the code). Frame: result -4, a -0x10, b -0x1c, m -0x40, this -0xa0. Centre to centre, minus
 // both radii; with a target point (char_info +0x18a bone) the distance to that bone, radii not taken
@@ -1564,6 +1643,10 @@ float Character::distance_between_edges(Character *other, bool flat, int point)
     }
     return result;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef distance_between_edges
+#endif
 
 // 0x454610  Confidence: exact.
 void Character::set_team(int team)
@@ -2073,13 +2156,25 @@ void Character::refresh_item_status_effects()
     }
 }
 
+#ifdef RUST_CHAR_MOTION
+#define ai_travel_offset cpp_ai_travel_offset
+#define Character cm_cls
+#endif
 // 0x455e00  Confidence: exact (VC6 byte match with `pos + offset`, D12901: pos is the operator+ object,
 // the offset its argument; the sum is built in the argument slot through the inline copy constructor). this at ebp-0x1c.
 void Character::ai_travel_offset(vector3 offset)
 {
     ai.travel_to_xyz(pos + offset);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef ai_travel_offset
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define walk_to_point cpp_walk_to_point
+#define Character cm_cls
+#endif
 // 0x455e70  Confidence: exact. Frame: dirn -0xc, to_target -0x18, this -0x40 (both vectors built in place
 // from the inline operator- under 8966; to_target named for its hash bucket, D6101 / D7803). The normalised direction is
 // computed and not used: the test is on the raw difference, so a travel order is skipped only when that
@@ -2092,7 +2187,15 @@ void Character::walk_to_point(vector3 p, int priority)
     if (to_target.dot(orient.fvec) != 1.0f)
         ai.travel_to_point(&p, priority);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef walk_to_point
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define ai_add_goal9 cpp_ai_add_goal9
+#define Character cm_cls
+#endif
 // 0x455f50  Confidence: exact.
 void Character::ai_add_goal9(vector3 *pos, int layer, int priority, bool a)
 {
@@ -2100,7 +2203,15 @@ void Character::ai_add_goal9(vector3 *pos, int layer, int priority, bool a)
         ai.go_idle();
     ai.add_travel(pos, layer, priority, a);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef ai_add_goal9
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define find_ground cpp_find_ground
+#define Character cm_cls
+#endif
 // 0x455fb0  Confidence: exact (D11703: the frame by the D6101 buckets; the unused 0x2c-byte record at
 // -0x3c is a lobj_hit whose hit count is cleared; the ray, the list and the first label are initialised in
 // that order). Three profile labels (the EH unwind
@@ -2227,7 +2338,14 @@ void Character::find_ground()
     pos.y = best_y;
     flags |= CF_ON_GROUND;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef find_ground
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define character_probe_lobj_ground cpp_character_probe_lobj_ground
+#endif
 // 0x456750  Confidence: exact. cdecl (no `this`). Frame: hit -0x2c, ray -0x78 (constructor store
 // -0x48 first), hy -0x7c. A ray 20 m down (4 m once on the ground) into one level object; with
 // `use_face` only the remembered face is tested (ray flag 2). The highest hit above *best_y wins.
@@ -2271,7 +2389,14 @@ bool character_probe_lobj_ground(unsigned int flags, int lobj_index, vector3 *po
     }
     return false;
 }
+#ifdef RUST_CHAR_MOTION
+#undef character_probe_lobj_ground
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define update_layer cpp_update_layer
+#define Character cm_cls
+#endif
 // 0x4568e0  Confidence: exact (text at ebp-0x100, this at -0x104; the error is the endless
 // DebugError loop, line 3850).
 void Character::update_layer()
@@ -2292,7 +2417,15 @@ void Character::update_layer()
         }
     }
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef update_layer
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define find_overlap cpp_find_overlap
+#define Character cm_cls
+#endif
 // 0x4569c0  Confidence: exact (D10701: locals renamed for the bucket order; the self test wraps the rest
 // of the loop body, 0x456b48 jumps to the loop's end at 0x456e9a). One profile label pl at -0x28 (EH
 // state 0); every return goes through a byte temporary (ebp-0x58, -0x5c, -0x84, -0xac, -0xb0, -0xb4) and
@@ -2363,7 +2496,15 @@ bool Character::find_overlap(vector3 *move, int unused, bool relative)
     }
     return false;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef find_overlap
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define anim_speed_at_blend cpp_anim_speed_at_blend
+#define Character cm_cls
+#endif
 // 0x456ed0  Confidence: exact (VC6 byte match with vector3::len of D12900; speed -4, old -8, the returned vector -0x14, its pointer -0x18, the
 // sqrt cast temporary -0x20, this -0x1c). The root speed of the locomotion blend at `blend`, the
 // current blend restored afterwards.
@@ -2384,7 +2525,15 @@ float Character::anim_speed_at_blend(float blend)
     }
     return speed;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef anim_speed_at_blend
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define get_698 cpp_get_698
+#define Character cm_cls
+#endif
 // 0x456f80  Confidence: exact.
 float Character::get_698()
 {
@@ -2392,7 +2541,15 @@ float Character::get_698()
         return 0.0f;
     return forward_speed;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef get_698
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define get_forward_velocity cpp_get_forward_velocity
+#define Character cm_cls
+#endif
 // 0x456fb0  Confidence: exact (an output pointer, not a returned vector3: EAX is not set).
 void Character::get_forward_velocity(vector3 *out)
 {
@@ -2402,7 +2559,15 @@ void Character::get_forward_velocity(vector3 *out)
     }
     *out = orient.fvec * forward_speed;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef get_forward_velocity
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define get_speed cpp_get_speed
+#define Character cm_cls
+#endif
 // 0x457060  Confidence: exact (VC6 byte match with vector3::len of D12900: the cast temporary at
 // ebp-0x10, the inline return at -8).
 float Character::get_speed()
@@ -2411,26 +2576,54 @@ float Character::get_speed()
         return 0.0f;
     return velocity.len();
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef get_speed
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define set_6ac cpp_set_6ac
+#define Character cm_cls
+#endif
 // 0x4570d0  Confidence: exact.
 void Character::set_6ac(float v)
 {
     target_speed = v;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef set_6ac
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define boss_anim_remap_in cpp_boss_anim_remap_in
+#define Character cm_cls
+#endif
 // 0x4570f0  Confidence: exact.
 void Character::boss_anim_remap_in(int *anims)
 {
     if (type == 9)
         ::boss_anim_remap_in(this, anims);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef boss_anim_remap_in
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define boss_anim_remap_out cpp_boss_anim_remap_out
+#define Character cm_cls
+#endif
 // 0x457120  Confidence: exact.
 void Character::boss_anim_remap_out(int *anims)
 {
     if (type == 9)
         ::boss_anim_remap_out(this, anims);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef boss_anim_remap_out
+#endif
 
 // The LENT record macros (names ours). Every value goes through two nested do-while (0) levels with a
 // block-local copy (save) or straight into its destination (load); a vector is a third level around
@@ -2807,6 +3000,10 @@ int Character::load_state(const ubyte *in)
     return ofs;
 }
 
+#ifdef RUST_CHAR_MOTION
+#define update_locomotion_anim cpp_update_locomotion_anim
+#define Character cm_cls
+#endif
 // 0x45a120  Confidence: exact (D10701: locals renamed for the D6101 bucket order, declared bottom first).
 // One profile label (EH state 0). Frame: idx -0x10, walk -0x14, mix -0x28 (count, two anims, two weights:
 // the record boss_anim_remap_in / _out rewrite), profile -0x2c, combat (ready) -0x30, rider -0x34, nset
@@ -2937,7 +3134,15 @@ void Character::update_locomotion_anim()
     for (idx = 0; idx < mix.count; idx++)
         instance->set_state_weight(mix.anim[idx], mix.weight[idx]);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef update_locomotion_anim
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define set_locomotion_speed cpp_set_locomotion_speed
+#define Character cm_cls
+#endif
 // 0x45a6e0  Confidence: exact (d at ebp-4, 16 unused bytes, the block's diff at -0x18, this -0x1c; the
 // first case returns, D8707). Maps a speed to
 // loco_blend: up to the walk speed 0..0.5 (0..1 when walk and run speeds are within 0.01), above it
@@ -2973,7 +3178,15 @@ void Character::set_locomotion_speed(float speed)
             loco_blend = speed / d / 2.0f + 0.5f;
     }
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef set_locomotion_speed
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define stopping_distance cpp_stopping_distance
+#define Character cm_cls
+#endif
 // 0x45a840  Confidence: exact (VC6 byte match with vector3::len rounding then promoting, D12900; `l1` for
 // the length so the D6101 hash gives rate -4, l1 -8, vec -0x14, dst -0x18, the returned reference -0x34, this -0x38). v^2 / (2 * deceleration) at the current root speed; the root velocity is
 // copied to out_vel when given.
@@ -2994,7 +3207,15 @@ float Character::stopping_distance(vector3 *out_vel)
         *out_vel = vec;
     return dst;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef stopping_distance
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define distance_to_reach_blend cpp_distance_to_reach_blend
+#define Character cm_cls
+#endif
 // 0x45a930  Confidence: exact (VC6 byte match, D12900: vector3::len, and the result through `dst`, which
 // the binary stores at -0x20; a -4, want_speed -8, t -0xc, vmag -0x10, vec -0x1c, this -0x34). The
 // distance covered while the root speed changes from now to the speed at `blend` (speed-up rate of
@@ -3019,7 +3240,15 @@ float Character::distance_to_reach_blend(float blend)
     dst = vmag * t + a * t * t / 2.0f;
     return dst;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef distance_to_reach_blend
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define distance_to_reach_speed cpp_distance_to_reach_speed
+#define Character cm_cls
+#endif
 // 0x45aa20  Confidence: exact (VC6 byte match; as distance_to_reach_blend with the target speed given).
 float Character::distance_to_reach_speed(float speed)
 {
@@ -3039,7 +3268,15 @@ float Character::distance_to_reach_speed(float speed)
     dst = vmag * t + a * t * t / 2.0f;
     return dst;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef distance_to_reach_speed
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define clip_move_to_navmesh cpp_clip_move_to_navmesh
+#define Character cm_cls
+#endif
 // 0x45ab00  Confidence: likely for the flow, unsure for the temporaries (the inline budget runs out
 // in this function: the later vector3 constructors and finally operator+ / operator- are called out of
 // line, the last two through the COMDATs 0x45b680 / 0x45b6b0 emitted here). One profile label (EH
@@ -3138,6 +3375,10 @@ bool Character::clip_move_to_navmesh(vector3 *move)
     }
     return moved;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef clip_move_to_navmesh
+#endif
 
 // 0x45b680 vector3::operator+(const vector3 &) const (vsdk/math/vector.h): the COMDAT of the inline
 // operator, emitted after its first out-of-line use (character_clip_move_to_navmesh, above). The code is
@@ -3387,6 +3628,10 @@ void Character::update_regen_and_status()
     }
 }
 
+#ifdef RUST_CHAR_MOTION
+#define ai_move_frame cpp_ai_move_frame
+#define Character cm_cls
+#endif
 // 0x45c340  Confidence: exact (VC6 byte match, m-1022 w3 D25502: names for the hash order; q constructed
 // from take_turn_delta, t from the sum and in its block, t.dot for the projection, `pos + delta_v`). One
 // profile label (EH state 0). Frame: p -0x10, mdist -0x14, q -0x24, delta_v -0x30, speed -0x34, b -0x38,
@@ -3474,7 +3719,14 @@ int Character::ai_move_frame(int unused, vector3 *plane_normal)
     frametime = 0.0f;
     return ret;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef ai_move_frame
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define character_update_render_flag cpp_character_update_render_flag
+#endif
 // 0x45ccb0  Confidence: exact. cdecl (the character is the argument). Characters flagged 0x40000 or
 // placed at a navpoint stop rendering (object flag 1 cleared); the others get object flag 4.
 void character_update_render_flag(Character *c)
@@ -3484,7 +3736,14 @@ void character_update_render_flag(Character *c)
     else
         c->obj_flags |= 4;
 }
+#ifdef RUST_CHAR_MOTION
+#undef character_update_render_flag
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define move_frame cpp_move_frame
+#define Character cm_cls
+#endif
 // 0x45cd00 living_entity_move_frame  Confidence: exact (VC6 byte match, m-1022 w3 D25501: the locals in
 // their blocks, which come after the function scope's in the frame and give the binary's inline
 // expansions of the two orient = m * orient; an unused delta in the binary's empty slot; `pos + move`
@@ -3576,7 +3835,15 @@ void Character::move_frame()
     if (move.len() > 0.1f)
         find_ground();
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef move_frame
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define find_foot_bones cpp_find_foot_bones
+#define Character cm_cls
+#endif
 // 0x45d4c0  Confidence: exact (left_tag -4, right_tag -8, the ca_character copies -0xc / -0x10 are the
 // returns of an inline accessor, written here as the member read; this -0x14).
 void Character::find_foot_bones()
@@ -3591,7 +3858,15 @@ void Character::find_foot_bones()
     foot_tag_l = (short)left_tag;
     foot_tag_r = (short)right_tag;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef find_foot_bones
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define play_footstep cpp_play_footstep
+#define Character cm_cls
+#endif
 // 0x45d540  Confidence: exact. Frame: sample -4, sounds -8, surface -0xc, fmax -0x10, h -0x14, fmin -0x18, frequency
 // -0x1c, this -0x20, the ?: temporary -0x24. The left / right footstep table of the char_info, by the
 // floor surface (one set, or a random one of several), played at a random 90-100% of its frequency.
@@ -3635,7 +3910,15 @@ void Character::play_footstep(vector3 *at, bool left_foot)
 #endif
     }
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef play_footstep
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define update_footsteps cpp_update_footsteps
+#define Character cm_cls
+#endif
 // 0x45d690  Confidence: exact (p -0xc, tag_value -0x1c (named for its D6101 bucket, D8707), w -0x18,
 // this -0x70; the rest inline temporaries). A foot's animation trigger plays its footstep at the foot
 // tag; the left foot first.
@@ -3660,7 +3943,15 @@ void Character::update_footsteps()
             play_footstep(&w, false);
     }
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef update_footsteps
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define get_attack_range cpp_get_attack_range
+#define Character cm_cls
+#endif
 // 0x45d830  Confidence: exact (ratio -4, style_id -8, wpn -0xc, this -0x10). Spell-casting combat styles
 // (4, 5) keep 8 m while they have AP (party members above 25%, others above 5%) and may cast; a
 // ranged weapon gives its attack radius. Bosses use their own table.
@@ -3688,6 +3979,10 @@ bool Character::get_attack_range(float *out)
     }
     return false;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef get_attack_range
+#endif
 
 // 0x45d980  Confidence: exact (group -4, this -8, the fild temporary -0xc, the result -0x10).
 bool Character::can_cast_spell(int spell)
@@ -3780,6 +4075,9 @@ int Character::perform_spell_cast(int spell, bool arg)
     return anim;
 }
 
+#ifdef RUST_CHAR_MOTION
+#define character_start_move_fade cpp_character_start_move_fade
+#endif
 // 0x45dd80  Confidence: exact. cdecl. i at ebp-4, cur -8, dur -0xc. The first free fade record gets
 // the character, its move and a rate of half a fade per animation length.
 void character_start_move_fade(Character *c, int move)
@@ -3799,6 +4097,9 @@ void character_start_move_fade(Character *c, int move)
         }
     }
 }
+#ifdef RUST_CHAR_MOTION
+#undef character_start_move_fade
+#endif
 
 // 0x45de20  Confidence: exact (move -4, this -8). Bosses do not flinch.
 void Character::play_flinch(int variant)
@@ -4811,6 +5112,10 @@ void Character::spell_apply_hit_effects(spell_hit *h)
         ai.retaliate_on_hit(h->source);
 }
 
+#ifdef RUST_CHAR_MOTION
+#define play_move cpp_play_move
+#define Character cm_cls
+#endif
 // 0x460f20  Confidence: exact (the move record arrives as an int: the declaration keeps D303's text;
 // ii -4, mi -8, fx -0xc, pt -0x18, this -0x2c, the switch value -0x30). Starts a move: refused while a
 // boss emerges (AI +0x194) in combat or, unless `keep`, once the current move's trigger 9 time is
@@ -4882,7 +5187,15 @@ int Character::play_move(int m, float speed, bool keep, bool clear_actions, bool
     }
     return cur_anim;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef play_move
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define find_move cpp_find_move
+#define Character cm_cls
+#endif
 // 0x461370  Confidence: exact. Bosses have no flinch moves (category 4).
 move_info *Character::find_move(int category, int id)
 {
@@ -4890,7 +5203,15 @@ move_info *Character::find_move(int category, int id)
         return NULL;
     return charinfo_find_move(info, category, id, 1);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef find_move
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define find_move_alt cpp_find_move_alt
+#define Character cm_cls
+#endif
 // 0x4613b0  Confidence: exact.
 move_info *Character::find_move_alt(int category, int id)
 {
@@ -4898,7 +5219,15 @@ move_info *Character::find_move_alt(int category, int id)
         return NULL;
     return charinfo_find_move_alt(info, category, id, 1);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef find_move_alt
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define move_progress cpp_move_progress
+#define Character cm_cls
+#endif
 // 0x4613f0  Confidence: exact (t -4, len -8: the fst keeps the length for the division). 0..1 of the
 // move, 1 when it is not playing.
 float Character::move_progress(int anim)
@@ -4911,7 +5240,15 @@ float Character::move_progress(int anim)
     len = instance->get_anim_length(cur_move->anim);
     return (len - t) / len;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef move_progress
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define move_playing cpp_move_playing
+#define Character cm_cls
+#endif
 // 0x461450  Confidence: exact (rem -4, tmp -8, this -0xc). The move serial `anim` is still the current
 // one and its animation has time left; an ended move clears cur_anim.
 bool Character::move_playing(int anim, float *t)
@@ -4933,13 +5270,29 @@ bool Character::move_playing(int anim, float *t)
     }
     return true;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef move_playing
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define move_finished cpp_move_finished
+#define Character cm_cls
+#endif
 // 0x4614d0  Confidence: exact.
 bool Character::move_finished(int anim)
 {
     return !move_playing(anim, NULL);
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef move_finished
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define get_current_move cpp_get_current_move
+#define Character cm_cls
+#endif
 // 0x461500  Confidence: exact.
 move_info *Character::get_current_move()
 {
@@ -4947,7 +5300,15 @@ move_info *Character::get_current_move()
         return cur_move;
     return NULL;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef get_current_move
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define pick_talk_move cpp_pick_talk_move
+#define Character cm_cls
+#endif
 // 0x461540  Confidence: exact (mv -4, first -8, pick -0xc, n -0x10). A random "talk*" move of the
 // char_info's category 8 list; returned as an int (the play_move argument, D303).
 int Character::pick_talk_move()
@@ -4980,7 +5341,15 @@ int Character::pick_talk_move()
     }
     return 0;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef pick_talk_move
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define move_has_trigger cpp_move_has_trigger
+#define Character cm_cls
+#endif
 // 0x461620  Confidence: exact. The current move record is not checked for NULL.
 bool Character::move_has_trigger(int trigger)
 {
@@ -4992,7 +5361,15 @@ bool Character::move_has_trigger(int trigger)
     }
     return false;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef move_has_trigger
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define move_trigger_time_left cpp_move_trigger_time_left
+#define Character cm_cls
+#endif
 // 0x461670  Confidence: exact. Seconds until the trigger's time from the move's start (negative once
 // passed); 0 without a move or trigger. It reads cur_move even after the move ended.
 float Character::move_trigger_time_left(int trigger)
@@ -5007,7 +5384,15 @@ float Character::move_trigger_time_left(int trigger)
     }
     return 0.0f;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef move_trigger_time_left
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define move_trigger_mark cpp_move_trigger_mark
+#define Character cm_cls
+#endif
 // 0x4616f0  Confidence: exact.
 void Character::move_trigger_mark(int trigger)
 {
@@ -5020,7 +5405,15 @@ void Character::move_trigger_mark(int trigger)
         break;
     }
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef move_trigger_mark
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define move_trigger_fired cpp_move_trigger_fired
+#define Character cm_cls
+#endif
 // 0x461740  Confidence: exact. 1 once when the trigger time has passed (latched), 0 before or when
 // already reported, -1 without a move or trigger. `latch` is set for trigger 9 and never read.
 int Character::move_trigger_fired(int trigger, bool latch)
@@ -5048,6 +5441,10 @@ int Character::move_trigger_fired(int trigger, bool latch)
     }
     return -1;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef move_trigger_fired
+#endif
 
 // 0x4617f0  Confidence: exact. Below 30% of max HP, or slowed.
 bool Character::is_badly_hurt()
@@ -5059,11 +5456,19 @@ bool Character::is_badly_hurt()
     return false;
 }
 
+#ifdef RUST_CHAR_MOTION
+#define get_move_effect cpp_get_move_effect
+#define Character cm_cls
+#endif
 // 0x461840  Confidence: exact.
 int Character::get_move_effect()
 {
     return move_fx;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef get_move_effect
+#endif
 
 // 0x461860 init_ccmd_immortal_thunk: calls the initialiser (frame-pointer wrapper). Confidence: exact.
 // 0x461870 init_ccmd_immortal: the console_command constructor. Confidence: exact.
@@ -5335,6 +5740,10 @@ void Character::get_display_name(char *buf)
     }
 }
 
+#ifdef RUST_CHAR_MOTION
+#define set_ai_active cpp_set_ai_active
+#define Character cm_cls
+#endif
 // 0x462200  Confidence: exact.
 void Character::set_ai_active(int on)
 {
@@ -5348,7 +5757,15 @@ void Character::set_ai_active(int on)
         ai.go_inactive();
     }
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef set_ai_active
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define set_speed_scale cpp_set_speed_scale
+#define Character cm_cls
+#endif
 // 0x462260  Confidence: exact. A negative speed resets it to the run speed; flag 0x200 (slow-walk).
 void Character::set_speed_scale(float speed, bool walk)
 {
@@ -5360,7 +5777,15 @@ void Character::set_speed_scale(float speed, bool walk)
     else
         flags &= ~0x200;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef set_speed_scale
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define get_move_fade_alpha cpp_get_move_fade_alpha
+#define Character cm_cls
+#endif
 // 0x4622b0  Confidence: exact. The alpha of the props while a move fade runs: fading out over the
 // first `rate` of the move, back in over the last; a finished move frees its record.
 ubyte Character::get_move_fade_alpha()
@@ -5391,6 +5816,10 @@ ubyte Character::get_move_fade_alpha()
     }
     return alpha;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef get_move_fade_alpha
+#endif
 
 // 0x462380  Confidence: exact.
 int Character::is_main_hero()
@@ -5734,6 +6163,11 @@ void Character::set_armour_alt_texture(bool on, bool force)
     }
 }
 
+#ifdef RUST_CHAR_MOTION
+#define get_mount cpp_get_mount
+#define Character Character_cm_cpp
+#define living_from_handle (Character_cm_cpp *)living_from_handle
+#endif
 // 0x462d20  Confidence: exact.
 Character *Character::get_mount()
 {
@@ -5744,7 +6178,17 @@ Character *Character::get_mount()
         return c;
     return NULL;
 }
+#ifdef RUST_CHAR_MOTION
+#undef living_from_handle
+#undef Character
+#undef get_mount
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define get_rider cpp_get_rider
+#define Character Character_cm_cpp
+#define living_from_handle (Character_cm_cpp *)living_from_handle
+#endif
 // 0x462d40  Confidence: exact.
 Character *Character::get_rider()
 {
@@ -5755,7 +6199,16 @@ Character *Character::get_rider()
         return c;
     return NULL;
 }
+#ifdef RUST_CHAR_MOTION
+#undef living_from_handle
+#undef Character
+#undef get_rider
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define is_mount cpp_is_mount
+#define Character cm_cls
+#endif
 // 0x462d60  Confidence: exact. The binary tests the low byte of the flags loaded as a dword (`shr al`,
 // D8700: a register copy narrowed to ubyte).
 bool Character::is_mount()
@@ -5764,7 +6217,15 @@ bool Character::is_mount()
 
     return ((ubyte)f & 2) ? true : false;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef is_mount
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define is_rider cpp_is_rider
+#define Character cm_cls
+#endif
 // 0x462d70  Confidence: exact (as is_mount, D8700).
 bool Character::is_rider()
 {
@@ -5772,6 +6233,10 @@ bool Character::is_rider()
 
     return ((ubyte)f & 1) ? true : false;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef is_rider
+#endif
 
 // 0x462d80  Confidence: exact.
 void living_entity_reset_tables()
@@ -5788,6 +6253,10 @@ void living_entity_reset_tables()
         spell_global_timers[i].SetTimeout(0);
 }
 
+#ifdef RUST_CHAR_MOTION
+#define ai_suspended cpp_ai_suspended
+#define Character cm_cls
+#endif
 // 0x462de0  Confidence: exact. With pause_ai every AI character is suspended; while a conversation is
 // not idle, characters in combat (except combat sub-mode 0xe) and type-5 characters are.
 bool Character::ai_suspended()
@@ -5800,7 +6269,15 @@ bool Character::ai_suspended()
     }
     return false;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef ai_suspended
+#endif
 
+#ifdef RUST_CHAR_MOTION
+#define is_moving cpp_is_moving
+#define Character cm_cls
+#endif
 // 0x462e40  Confidence: exact. Travelling, or a travel goal (9) pending, or moving faster than
 // sqrt(0.1).
 int Character::is_moving()
@@ -5811,6 +6288,10 @@ int Character::is_moving()
         return 0;
     return 1;
 }
+#ifdef RUST_CHAR_MOTION
+#undef Character
+#undef is_moving
+#endif
 
 // 0x462ec0  Confidence: exact. Not a prefix: the hero model render mask (the declaration keeps its
 // const char * for new_status.cpp / new_inventory.cpp, D1711). Without a helmet the default mask per
