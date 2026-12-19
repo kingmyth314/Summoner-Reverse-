@@ -54,7 +54,7 @@ copy of char_records'), 41 rename windows in the unit, `tools/rust-char_harm-dif
   does). In a window `Character` is `Character_ch_cpp`, derived without data, and `char_harm_win.h` sends every call out of the module to
   the shims: free functions by macros, other lanes' members by shadowing members, and `ai`, `combat`, `instance` through typed views with
   the same member names. The function bodies are unchanged. `perform_spell_cast`'s window leaves `instance` alone (there it is an effect's).
-- **One set of shims for both languages.** The C++ bodies and the Rust call the same 82 `char_harm_w_*` functions. `char_harm_p_*` are pure
+- **One set of shims for both languages.** The C++ bodies and the Rust call the same 85 `char_harm_w_*` functions. `char_harm_p_*` are pure
   look-ups that the C++ bodies call directly.
 - **Data stays the C++'s.** The Rust uses raw pointers and reads a field again where the C++ does after a call.
 - `update_regen_and_status` has a `profile_label` on its stack whose constructor and destructor are empty (`profile.h`), so it is
