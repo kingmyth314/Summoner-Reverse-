@@ -528,6 +528,11 @@ static void clear_rect(int x, int y, int w, int h)
     glClear(GL_COLOR_BUFFER_BIT);
 }
 
+#if defined(FIXED_BUILD) && defined(_WIN64)
+bool modern_pix_trace_wanted();          // modern/pix_trace.cpp: [Debug] PixTrace
+void modern_pix_trace_gl(int w, int h);
+#endif
+
 BOOL modern_swap_buffers(HDC dc)
 {
     display_map m;
@@ -557,6 +562,10 @@ BOOL modern_swap_buffers(HDC dc)
             save_frame(&m, capture_path);
             InterlockedExchange((LONG *)&capture_wanted, 0);
         }
+#if defined(FIXED_BUILD) && defined(_WIN64)
+        if (modern_pix_trace_wanted())
+            modern_pix_trace_gl(m.cw, m.ch);
+#endif
     }
     return SwapBuffers(dc);
 }
