@@ -689,6 +689,12 @@ New checks of round 5 (Observed in their notes):
 - `node tools/gl-trace-diff.mjs A B [--all] [--common]`: as `gr-trace-diff.mjs`. OpenGL only: with
   `Renderer=Vulkan` the log has no calls. Results and limits: `src/rust/notes/gl_trace.md`.
 
+### The OpenGL recorder (round 11, 2026-12-19)
+
+- `modern/gl_shims.cpp` also records the C++ side's OpenGL calls and answers the Rust side's from the record, for the check mode
+  of the drawing modules (`gl_shim_rec_begin`, `gl_shim_replay_begin` and the others in `include/modern/gl_shims.h`).
+  `node tools/gl-recorder-test.mjs` tests it out of the game. Rules and limits: `src/rust/notes/gl_trace.md`, "The recorder".
+
 ### The picture hash (round 11, 2026-12-19)
 
 - `[Debug] PixTrace=N` (64-bit `FIXED_BUILD` builds, off by default; `modern/pix_trace.cpp`): at every frame N divides and at
