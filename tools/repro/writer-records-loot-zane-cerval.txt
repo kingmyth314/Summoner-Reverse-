@@ -20,7 +20,7 @@ npckill Zane
 atframe 480
 items 14
 atframe 540
-flagl 0 unhide_cerval 1
+flagl 35 unhide_cerval 1
 atframe 560
 exitto sewer sewer 1
 atframe 1200
