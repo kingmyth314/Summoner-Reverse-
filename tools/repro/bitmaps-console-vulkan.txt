@@ -1,5 +1,6 @@
 # testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock)
-# Round 11, module bitmaps, 2026-12-19, WRITTEN WITHOUT A RUN. The two console commands of the bitmap table, then a level
+# Round 11, module bitmaps, 2026-12-19. VERSION 2: the second level load at frame 610, not 600 (PixTrace
+# takes a picture every 60 frames, and one taken on the frame of a level load did not repeat under OpenGL). The two console commands of the bitmap table, then a level
 # loaded under each: load_mipmaps off (one level a texture: bm_read_header, bm_read_vbm_header), then on again;
 # change_texture_res on (bm_set_reduced over the whole table), a level loaded at half size (bm_load_internal,
 # bm_lock_tga and bm_lock_vbm past the first level), then off in that level. No_cutscenes (0x2493a16) on.
@@ -25,7 +26,7 @@ atframe 500
 postkey Numpad2
 atframe 560
 capturefull bmv-560
-atframe 600
+atframe 610
 level KhosaniLab KhosaniLab
 atframe 800
 capturefull bmv-800
