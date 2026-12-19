@@ -1,0 +1,61 @@
+# testsaves/05-lord-korel.sav (the grassland encounter; all four heroes; then the snow encounter with Haenul)
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lanes: char_records (monster_drop_loot: Haenul's Eraekor
+# Gemstone, a unique drop by name, and the experience of a strong miniboss), char_harm. Haenul is no level script
+# object, so npckill cannot find him (Observed); he is worn down by 12 hits of the Four Winds Dragon's spell (0x6a)
+# from Joseph, through callt of fx_create_spell_effect_at (0x48cab0) with the two handles of
+# writer-records-loot-korel-north's trace: the commands before are that scenario's, so the handles are the same. The
+# party is immortal meanwhile. Harness: also npckill, exitto, posgoto.
+# 1784 frames = 30 s.
+#ini ConsoleKeys Numpad1=chance_gold 1
+#ini ConsoleKeys Numpad2=immortal
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1784
+atframe 60
+poke 2493a16 1
+atframe 120
+info
+party
+postkey Numpad1
+atframe 180
+npcdead Lord Korel
+npcgoto Lord Korel
+atframe 220
+npckill Lord Korel
+atframe 480
+items 14
+atframe 560
+exitto Rand-Iceland01 Rand-Iceland01_v4 1
+atframe 1100
+party
+postkey Numpad2
+posgoto -46.20 42.08 -20.76 0
+atframe 1140
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1152
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1164
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1176
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1188
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1200
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1212
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1224
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1236
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1248
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1260
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1272
+callt 48cab0 0x6a 875010 895030 100 0 0
+atframe 1684
+items 20
+party
+capturefull rlh-end
+atframe 1784
+info
