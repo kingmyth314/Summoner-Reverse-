@@ -290,6 +290,24 @@ void exp_frame_end()
 #ifdef RUST_VFX_LINES
     rust_vfx_lines_frame();
 #endif
+#ifdef RUST_GL_BACKEND
+    rust_gl_backend_frame();
+#endif
+#ifdef RUST_BITMAPS
+    rust_bitmaps_frame();
+#endif
+#ifdef RUST_LEVELRENDER
+    rust_levelrender_frame();
+#endif
+#ifdef RUST_CHAR_HARM
+    rust_char_harm_frame();
+#endif
+#ifdef RUST_CHAR_MOTION
+    rust_char_motion_frame();
+#endif
+#ifdef RUST_CHAR_RECORDS
+    rust_char_records_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -563,6 +581,24 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_VFX_LINES
     rust_vfx_lines_level_loaded();
+#endif
+#ifdef RUST_GL_BACKEND
+    rust_gl_backend_level_loaded();
+#endif
+#ifdef RUST_BITMAPS
+    rust_bitmaps_level_loaded();
+#endif
+#ifdef RUST_LEVELRENDER
+    rust_levelrender_level_loaded();
+#endif
+#ifdef RUST_CHAR_HARM
+    rust_char_harm_level_loaded();
+#endif
+#ifdef RUST_CHAR_MOTION
+    rust_char_motion_level_loaded();
+#endif
+#ifdef RUST_CHAR_RECORDS
+    rust_char_records_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

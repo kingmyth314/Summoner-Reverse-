@@ -199,6 +199,19 @@ pub mod gr3d;
 pub mod gr2d;
 #[cfg(feature = "search")]
 pub mod vfx_lines;
+// Round 11 of the parallel port (2026-12-19).
+#[cfg(feature = "search")]
+pub mod gl_backend;
+#[cfg(feature = "search")]
+pub mod bitmaps;
+#[cfg(feature = "search")]
+pub mod levelrender;
+#[cfg(feature = "search")]
+pub mod char_harm;
+#[cfg(feature = "search")]
+pub mod char_motion;
+#[cfg(feature = "search")]
+pub mod char_records;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]

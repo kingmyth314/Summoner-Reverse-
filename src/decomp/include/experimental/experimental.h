@@ -468,6 +468,36 @@ void rust_gr2d_level_loaded();
 void rust_vfx_lines_frame();
 void rust_vfx_lines_level_loaded();
 #endif
+#ifdef RUST_GL_BACKEND
+// modern/rust_gl_backend.cpp (Rust port round 11, the OpenGL back end: gr_opengl): counters every 5 s from exp_frame_end, level hook.
+void rust_gl_backend_frame();
+void rust_gl_backend_level_loaded();
+#endif
+#ifdef RUST_BITMAPS
+// modern/rust_bitmaps.cpp (Rust port round 11, the bitmap table, the picture files and the JPEG writer: bmpman, targautils, unnamed_jpeg_write_0x5565e0): counters every 5 s from exp_frame_end, level hook.
+void rust_bitmaps_frame();
+void rust_bitmaps_level_loaded();
+#endif
+#ifdef RUST_LEVELRENDER
+// modern/rust_levelrender.cpp (Rust port round 11, the level drawing: levelrender): counters every 5 s from exp_frame_end, level hook.
+void rust_levelrender_frame();
+void rust_levelrender_level_loaded();
+#endif
+#ifdef RUST_CHAR_HARM
+// modern/rust_char_harm.cpp (Rust port round 11, characters, harm: living_entity (damage, spells, status effects, stats, death)): counters every 5 s from exp_frame_end, level hook.
+void rust_char_harm_frame();
+void rust_char_harm_level_loaded();
+#endif
+#ifdef RUST_CHAR_MOTION
+// modern/rust_char_motion.cpp (Rust port round 11, characters, motion: living_entity (movement, ground, head, moves, the frame)): counters every 5 s from exp_frame_end, level hook.
+void rust_char_motion_frame();
+void rust_char_motion_level_loaded();
+#endif
+#ifdef RUST_CHAR_RECORDS
+// modern/rust_char_records.cpp (Rust port round 11, characters, records: living_entity (creation, names, experience, loot, models, save and load)): counters every 5 s from exp_frame_end, level hook.
+void rust_char_records_frame();
+void rust_char_records_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

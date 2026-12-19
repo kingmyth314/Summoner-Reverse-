@@ -335,7 +335,7 @@ and sound (417 functions; three multiplayer screens left out), is drafted in `sr
 
 *Update (2026-12-18, later):* round 10 is in `src/rust/notes/round10-plan.md`; done the same day (403 functions).
 
-*Update (2026-12-19):* round 11 is drafted in `src/rust/notes/round11-plan.md` (not launched): the rest of rendering, and
+*Update (2026-12-19):* round 11 is in `src/rust/notes/round11-plan.md`, launched the same day: the rest of rendering, and
 `game/living_entity.cpp`. **A correction to every plan since round 6:** that file, the characters themselves (5,952 lines),
 was never in the function survey the plans were made from, so no round had it. A count of the compiled objects found it, with
 up to 462 functions of real logic that still run as C++ in the `--rust` exe (an upper limit: many have no live caller). So

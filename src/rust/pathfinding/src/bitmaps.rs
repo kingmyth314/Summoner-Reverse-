@@ -1,0 +1,1 @@
+//! Round 11 of the parallel Rust port (2026-12-19): the bitmap table, the picture files and the JPEG writer: bmpman, targautils, unnamed_jpeg_write_0x5565e0. Slot created by the lead; filled in by the module's agent.

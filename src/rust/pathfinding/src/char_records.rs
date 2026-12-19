@@ -1,0 +1,1 @@
+//! Round 11 of the parallel Rust port (2026-12-19): characters, records: living_entity (creation, names, experience, loot, models, save and load). Slot created by the lead; filled in by the module's agent.

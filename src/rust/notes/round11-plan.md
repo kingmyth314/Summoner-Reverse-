@@ -1,7 +1,7 @@
 # Round 11 of the Rust port: plan (draft, 2026-12-19)
 
-Drafted on 2026-12-19 at the owner's request, after round 10 (pushed, 7e9c4e16), with the advisor. **Not launched: it
-needs the owner's go.**
+Drafted on 2026-12-19 at the owner's request, after round 10 (pushed, 7e9c4e16), with the advisor. **Launched on the
+owner's go the same day.**
 
 ## Summary
 
@@ -133,3 +133,8 @@ The earlier plans said "round 12, then the switch". With the count above, that i
   (docs/future/rust-full-port.md) worked off.
 
 How many rounds that really takes depends on the ledger (Unknown until it is done). No date.
+
+## The owner's answers (2026-12-19)
+
+1. Go for round 11.
+2. The characters go in this round.
