@@ -60,6 +60,12 @@ Claims are tagged **Observed** (run or read), **Inferred** (concluded, not run) 
 - **`npckill` gives no experience:** its damage has no source, so `hit_by_party` is 0 (Observed in the code). Kills that must give
   experience use an item's spell or the party's own fight.
 - **The screen tint** has a player path: the level object under the cursor is tinted (`hover_tint_char`, render_scene).
+- **The joins** (Joseph in Eleh, Rosalind in Wolong, Jekhar in Wolong2): the level script's frame waits for one flag that the conversation's
+  last topic sets; the scenarios poke it (`ls_eleh_join_joseph` 0x257e9ef, `ls_wolong_place_pending` 0x257ed7c, `ls_wolong2_alert_pending`
+  0x257e9f4), so the join is the game's own code and the conversation is skipped (Observed in the code).
+- **The crash of summon 47** (the jade golem) is not save 04's alone: `writer-harm-summon-abilities-a` version 1 ended in two settled runs and
+  the coverage run on the frame of that summon on save 13, after three other summons had worked (Observed, 2026-12-19). Cause Unknown.
+  Version 2 leaves it out; do not use summon 47 in a scenario.
 
 ## No path found, with the reason
 

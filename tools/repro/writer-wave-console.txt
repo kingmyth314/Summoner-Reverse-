@@ -1,9 +1,10 @@
 # testsaves/playthrough/pt-24-wolong-under-siege.sav (Wolong2; the waving sea)
 # Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: levelrender (cmd_space_mult, cmd_time_mult,
 # cmd_small_mesh_threshold, levelrender_wave_lobj). The console changes the waves' size in space and their speed, so
-# the same vertices move otherwise, then the size below which a mesh is left out; every form of the three commands.
-# writer-tour-wolong2's first view and its navgoto, where the wave function ran. Console commands and camera keys;
-# navgoto is harness. The values stay changed to the end of the run only.
+# the same vertices move otherwise, then the radius up to which a mesh counts as small and takes the alpha fog range
+# (50 instead of 3); every form of the three commands. writer-tour-wolong2's first view and its navgoto, where the
+# wave function ran. Console commands and camera keys; navgoto is harness. The values stay changed to the end of the
+# run only.
 # 1250 frames = 21 s.
 #ini ConsoleKeys Numpad1=space_mult 3
 #ini ConsoleKeys Numpad2=time_mult 4
