@@ -26,6 +26,9 @@
 // Local variables: VC6 12.00.8168 lays out /Od locals by a hash of their names (DECISIONS.md D6101): the
 // names and declaration order are chosen so that it reproduces the frame offsets the notes give.
 
+#ifdef RUST_CHAR_HARM
+#include "engine/rust/char_harm_rust.h"   // the Rust port, round 11 (first: it empties MODERN_FINAL)
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -179,6 +182,10 @@ bool No_resist;                       // 0x941705
 int move_play_serial;                 // 0x941708
 // Bloodspots (0x94173c) and Debug_death (.data 0x59a16c) are combat.cpp's (D6100).
 
+#ifdef RUST_CHAR_HARM
+#define spell_cooldown_start cpp_spell_cooldown_start
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x44dbd0  Confidence: exact. i at ebp-4.
 void spell_cooldown_start(int spell, Character *c, int ms)
 {
@@ -195,7 +202,15 @@ void spell_cooldown_start(int spell, Character *c, int ms)
     spell_cooldowns[i].timer.SetTimeout(ms * 1000);
     spell_global_timers[spell].SetTimeout(ms * 1000);
 }
+#ifdef RUST_CHAR_HARM
+#undef spell_cooldown_start
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define start_spell_recovery cpp_start_spell_recovery
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x44dc70  Confidence: exact (the summon-type test is `if (type == 5) { switch ... }` with the
 // default case storing into the argument; the three spells share the cooldown of spell 0x1c).
 // this at ebp-4, the switch value at ebp-8.
@@ -221,7 +236,15 @@ void Character::start_spell_recovery(int spell, int extra, int ms)
         return;
     spell_cooldown_start(spell, this, extra + ms);
 }
+#ifdef RUST_CHAR_HARM
+#undef start_spell_recovery
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define spell_on_cooldown cpp_spell_on_cooldown
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x44dd30  Confidence: exact. i at ebp-4, this at ebp-8.
 int Character::spell_on_cooldown(int spell)
 {
@@ -236,6 +259,10 @@ int Character::spell_on_cooldown(int spell)
     }
     return 0;
 }
+#ifdef RUST_CHAR_HARM
+#undef spell_on_cooldown
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // Rounding to a step. An inline function of the original (name ours): the step is multiplied by 0.5 at
 // run time (an inline argument is not folded with the constant; D7801), before x is computed.
@@ -844,6 +871,10 @@ void rings_add_xp_all(int xp, int cap)
     ring_check_summon_unlock("Ring of Jade", oldv, total);
 }
 
+#ifdef RUST_CHAR_HARM
+#define add_hp cpp_add_hp
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x450850  Confidence: exact. Frame: c -4, v -8, can_apply -0xc (bool), max_hp -0x10, this -0x14, the
 // ?: temporaries -0x18 / -0x1c. Returns false when the character is (now) dead. Multiplayer hosts
 // scale damage dealt by bosses / 0x40-flagged attackers by 4 and by other non-party attackers by 2.
@@ -923,7 +954,15 @@ bool Character::add_hp(float delta, int source, int a, bool from_net)
         return !kill(0x22);
     return true;
 }
+#ifdef RUST_CHAR_HARM
+#undef add_hp
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define add_ap cpp_add_ap
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x450c70  Confidence: exact. Frame: buf -0x10, new_ap -0x14, max_ap -0x18, this -0x1c, the XSTR
 // temporary -0x20.
 void Character::add_ap(float delta)
@@ -946,7 +985,15 @@ void Character::add_ap(float delta)
         mp_broadcast_ap(this, (short)new_ap);
     ap = (short)new_ap;
 }
+#ifdef RUST_CHAR_HARM
+#undef add_ap
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define kill cpp_kill
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x450d90  Confidence: exact (the one condition with the client test first). Returns true when the
 // character starts dying (CF_HIDDEN set; character_on_death finishes it). Party members (type 7) and,
 // in single player, bosses never die here; Debug_death 0 ("death") makes everything immortal except
@@ -963,6 +1010,10 @@ bool Character::kill(int death_sub)
     flags |= CF_HIDDEN;
     return true;
 }
+#ifdef RUST_CHAR_HARM
+#undef kill
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // Scatters a drop position in the character's ground plane: pos, then +/- 0.5 along the right and
 // forward axes. Every drop of monster_drop_loot repeats these three statements (expanded inline:
@@ -1279,6 +1330,10 @@ void Character::update_head_look()
         move_turn_angle = 0.0f;
 }
 
+#ifdef RUST_CHAR_HARM
+#define summon_return_lent_max_hp cpp_summon_return_lent_max_hp
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4536c0  Confidence: exact (p at ebp-4, c -8, this -0xc; `this` is not read). Gives Joseph
 // (species 0) back the max HP lent to the summon; in single player also searched in the other list.
 void Character::summon_return_lent_max_hp()
@@ -1311,7 +1366,15 @@ void Character::summon_return_lent_max_hp()
     }
     savegame_state.hot_buttons_clear_member(4);
 }
+#ifdef RUST_CHAR_HARM
+#undef summon_return_lent_max_hp
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define on_death cpp_on_death
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4537f0  Confidence: exact (D11703). Frame: p -4, q -8, scale -0xc, xp_total -0x10, ratio -0x14, killers
 // -0x24 (4), n -0x28, dist -0x2c, c -0x30, share -0x34, text -0xb4, i -0xb8, pl -0xbc, c2 -0xc0, this
 // -0xe4, the switch value -0x100 (locals renamed and declared bottom first for the D6101 buckets).
@@ -1448,7 +1511,15 @@ void Character::on_death()
     live_list_remove(this);
     live_list_append(&living_list_inactive, this);
 }
+#ifdef RUST_CHAR_HARM
+#undef on_death
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define resurrect cpp_resurrect
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x454070  Confidence: exact (switch bodies in the order 8, 6, 10: the compare chain tests 6, 8, 10).
 // p at ebp-4, this -8, the switch value -0xc. Joseph gets back the max HP he lent to the summon.
 void Character::resurrect()
@@ -1496,6 +1567,10 @@ void Character::resurrect()
         live_list_remove(this);
     live_list_append(&living_list, this);
 }
+#ifdef RUST_CHAR_HARM
+#undef resurrect
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x4542b0  Confidence: exact.
 float Character::size_radius()
@@ -1594,6 +1669,10 @@ void Character::clear_flag_2_4()
     flags &= ~CF_SUMMONLIKE;
 }
 
+#ifdef RUST_CHAR_HARM
+#define status_effect_add cpp_status_effect_add
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x454700  Confidence: exact. Frame: time -4, caster -8, remain_ms -0xc, fobj -0x10, this -0x14, the three
 // switch values -0x18 / -0x28 / -0x2c / -0x30, kind -0x1c, the fabs temporaries -0x20 / -0x24, the XSTR
 // temporaries -0x34 .. -0x60. A status is not stacked: the longer of the remaining and the new time is
@@ -1763,7 +1842,15 @@ void Character::status_effect_add(int id, int ms, int spell, float value, int so
         break;
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef status_effect_add
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define status_effect_add_from_item cpp_status_effect_add_from_item
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x454ff0  Confidence: exact (each immunity test is made twice, as the code has it). this at ebp-4,
 // switch values -8 / -0xc / -0x18 / -0x1c, the fabs temporaries -0x10 / -0x14. An item-held status
 // (kind 1): no duration (the timer is set to 1,000,000 ms), the slot's spell field holds the item.
@@ -1850,7 +1937,15 @@ void Character::status_effect_add_from_item(int id, item_info *item, float value
         break;
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef status_effect_add_from_item
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define status_effect_cure cpp_status_effect_cure
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4553a0  Confidence: exact. Frame: had -4, this -8, XSTR temporaries -0xc / -0x18 .. -0x44, the
 // spell switch value -0x10, the message switch value -0x14. Without `force` a permanent (kind 2) status
 // shows "Cant cure!". `restore_fx` re-attaches the spell's hit effect (or restarts the status 8 effect)
@@ -1935,7 +2030,15 @@ void Character::status_effect_cure(int id, bool force, bool restore_fx)
             mp_broadcast_status_cure(this, id, restore_fx);
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef status_effect_cure
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define has_status cpp_has_status
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x455950  Confidence: exact (`== 1` on the returned byte).
 bool Character::has_status(int id)
 {
@@ -1943,7 +2046,15 @@ bool Character::has_status(int id)
         return true;
     return false;
 }
+#ifdef RUST_CHAR_HARM
+#undef has_status
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define status_active cpp_status_active
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x455990  Confidence: exact. Active and not a permanent (kind 2) status.
 bool Character::status_active(int id)
 {
@@ -1951,7 +2062,15 @@ bool Character::status_active(int id)
         return true;
     return false;
 }
+#ifdef RUST_CHAR_HARM
+#undef status_active
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define status_time_left cpp_status_time_left
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4559e0  Confidence: exact.
 int Character::status_time_left(int id)
 {
@@ -1959,25 +2078,57 @@ int Character::status_time_left(int id)
         return status[id].timer.GetRemainingTime();
     return 0;
 }
+#ifdef RUST_CHAR_HARM
+#undef status_time_left
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define status_value cpp_status_value
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x455a30  Confidence: exact.
 float Character::status_value(int id)
 {
     return status[id].value;
 }
+#ifdef RUST_CHAR_HARM
+#undef status_value
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define status_set_1c cpp_status_set_1c
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x455a50  Confidence: exact.
 void Character::status_set_1c(int id, float value)
 {
     status[id].value = value;
 }
+#ifdef RUST_CHAR_HARM
+#undef status_set_1c
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define status_set_8 cpp_status_set_8
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x455a70  Confidence: exact.
 void Character::status_set_8(int id, int fx)
 {
     status[id].fx = fx;
 }
+#ifdef RUST_CHAR_HARM
+#undef status_set_8
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define clear_all_effects cpp_clear_all_effects
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x455a90  Confidence: exact. i at ebp-4, this at ebp-8.
 void Character::clear_all_effects()
 {
@@ -1990,7 +2141,15 @@ void Character::clear_all_effects()
     instance->set_tint(0xff, 0xff, 0xff);
     float_text_scale = 0.0f;
 }
+#ifdef RUST_CHAR_HARM
+#undef clear_all_effects
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define refresh_item_status_effects cpp_refresh_item_status_effects
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x455b20  Confidence: exact. Frame: s -4, e -8, ilvl -0xc, pick -0x10, best_level -0x14, l2 -0x18,
 // fill_item -0x1c, bl2 -0x20, l3 -0x24, l4 -0x28, mod -0x2c, this -0x30. Statuses 0-8 from the
 // equipment: an item-held status follows its item (or the best other item giving it, by +Effect: level,
@@ -2072,6 +2231,10 @@ void Character::refresh_item_status_effects()
         }
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef refresh_item_status_effects
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x455e00  Confidence: exact (VC6 byte match with `pos + offset`, D12901: pos is the operator+ object,
 // the offset its argument; the sum is built in the argument slot through the inline copy constructor). this at ebp-0x1c.
@@ -3147,6 +3310,10 @@ bool Character::clip_move_to_navmesh(vector3 *move)
 // 0x45b6b0 vector3::operator-(const vector3 &) const: the COMDAT as above. Confidence: exact
 // (compiler-generated from the header).
 
+#ifdef RUST_CHAR_HARM
+#define update_status_effects cpp_update_status_effects
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x45b6e0  Confidence: exact (D8707: locals named for their D6101 buckets, the expiry code inside the
 // `case 0: case 2:` of the kind switch, the magic clamp in one expression). Frame: invis -4, n_active
 // -8, some -0xc, s -0x10, petrified -0x14, v -0x18, res -0x1c, res_magic -0x20, src -0x24, aura -0x28,
@@ -3317,6 +3484,10 @@ void Character::update_status_effects()
     else if (!petrified && !invis)
         fx_get_status_holder(handle);
 }
+#ifdef RUST_CHAR_HARM
+#undef update_status_effects
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // The AP clamp of character_update_regen_and_status evaluates its arguments right to left into two
 // short temporaries (ebp-0x2c, -0x28) and a third for the result (-0x30): an inline function, not the
@@ -3329,6 +3500,10 @@ inline short short_min(short a, short b)
     return b;
 }
 
+#ifdef RUST_CHAR_HARM
+#define update_regen_and_status cpp_update_regen_and_status
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x45bf70  Confidence: exact (D10701 / D10703). One profile label pl (EH state 0). Frame: ft -0x10,
 // pl -0x14, amount -0x18, cb -0x1c, cr -0x20, cg -0x24, the short_min temporaries -0x28 / -0x2c / -0x30,
 // this -0x34, the AP multiplier spilled across get_max_stat -0x38. The light sum is accumulated in float
@@ -3386,6 +3561,10 @@ void Character::update_regen_and_status()
         light_level = light_level * 0.55f;
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef update_regen_and_status
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x45c340  Confidence: exact (VC6 byte match, m-1022 w3 D25502: names for the hash order; q constructed
 // from take_turn_delta, t from the sum and in its block, t.dot for the projection, `pos + delta_v`). One
@@ -3689,6 +3868,10 @@ bool Character::get_attack_range(float *out)
     return false;
 }
 
+#ifdef RUST_CHAR_HARM
+#define can_cast_spell cpp_can_cast_spell
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x45d980  Confidence: exact (group -4, this -8, the fild temporary -0xc, the result -0x10).
 bool Character::can_cast_spell(int spell)
 {
@@ -3707,7 +3890,16 @@ bool Character::can_cast_spell(int spell)
         return false;
     return get_skill(spell_group_skill[group]) >= spells[spell].skill;
 }
+#ifdef RUST_CHAR_HARM
+#undef can_cast_spell
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define perform_spell_cast cpp_perform_spell_cast
+#define CHAR_HARM_NO_INSTANCE
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x45da60  Confidence: exact (locals named for their D6101 buckets, D8707). Frame: spell_fx -4, fx_id -8,
 // mi -0xc, anim -0x10, recovery -0x14, fx_base -0x18, fx_obj -0x1c, vi -0x20, this -0x24, the switch
 // value -0x28. Plays the cast move (bosses keep
@@ -3779,6 +3971,10 @@ int Character::perform_spell_cast(int spell, bool arg)
     }
     return anim;
 }
+#ifdef RUST_CHAR_HARM
+#undef perform_spell_cast
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x45dd80  Confidence: exact. cdecl. i at ebp-4, cur -8, dur -0xc. The first free fade record gets
 // the character, its move and a rate of half a fade per animation length.
@@ -3800,6 +3996,10 @@ void character_start_move_fade(Character *c, int move)
     }
 }
 
+#ifdef RUST_CHAR_HARM
+#define play_flinch cpp_play_flinch
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x45de20  Confidence: exact (move -4, this -8). Bosses do not flinch.
 void Character::play_flinch(int variant)
 {
@@ -3814,6 +4014,10 @@ void Character::play_flinch(int variant)
         combat.state = COMBAT_IDLE;
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef play_flinch
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // The hit effect of a spell on its target: the preloaded effect name, or spell_get_hit_effect's
 // (resolved at run time). Every use repeats the two calls; a macro of ours.
@@ -3834,6 +4038,10 @@ static inline void ghs_assign_min(float &x, const float &a, float b)
     if (a < b) x = a; else x = b;
 }
 
+#ifdef RUST_CHAR_HARM
+#define get_hit_by_spell cpp_get_hit_by_spell
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x45dea0 living_entity_get_hit_by_spell  Confidence: exact (VC6 byte match, m-1022 w3 D25504: names
 // for the hash order of the function scope and of each case block; preloaded an int; the source-type 6
 // chain factor in each branch; the curse arrays declared after the two stores; the stun durations and
@@ -4568,7 +4776,15 @@ leech_drained:
     if (retaliate)
         ai.retaliate_on_hit(source);
 }
+#ifdef RUST_CHAR_HARM
+#undef get_hit_by_spell
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define spell_apply_hit_effects cpp_spell_apply_hit_effects
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x460190  Confidence: exact (D10701: locals renamed for the D6101 bucket order; D10702). Two jump tables:
 // by spell, byte-indexed 0x460e90 / 0x460e58, and by the result kind 0x460ef8; case bodies in the code's
 // order. Frame: haspos -4, origin -8, play_sound -0xc, where -0x18, do_fx -0x1c, flinch -0x20, status
@@ -4810,6 +5026,10 @@ void Character::spell_apply_hit_effects(spell_hit *h)
     if (MP_IS_HOST() && (spells[h->spell].flags & SPELL_OFFENSIVE))
         ai.retaliate_on_hit(h->source);
 }
+#ifdef RUST_CHAR_HARM
+#undef spell_apply_hit_effects
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x460f20  Confidence: exact (the move record arrives as an int: the declaration keeps D303's text;
 // ii -4, mi -8, fx -0xc, pt -0x18, this -0x2c, the switch value -0x30). Starts a move: refused while a
@@ -5049,6 +5269,10 @@ int Character::move_trigger_fired(int trigger, bool latch)
     return -1;
 }
 
+#ifdef RUST_CHAR_HARM
+#define is_badly_hurt cpp_is_badly_hurt
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4617f0  Confidence: exact. Below 30% of max HP, or slowed.
 bool Character::is_badly_hurt()
 {
@@ -5058,6 +5282,10 @@ bool Character::is_badly_hurt()
         return true;
     return false;
 }
+#ifdef RUST_CHAR_HARM
+#undef is_badly_hurt
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x461840  Confidence: exact.
 int Character::get_move_effect()
@@ -5069,6 +5297,10 @@ int Character::get_move_effect()
 // 0x461870 init_ccmd_immortal: the console_command constructor. Confidence: exact.
 console_command ccmd_immortal("immortal", "Toggles Players_immortal", cmd_immortal);   // 0x8ed970
 
+#ifdef RUST_CHAR_HARM
+#define cmd_immortal cpp_cmd_immortal
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x461890  Confidence: exact (the console's bool command macro; the "TRUE" / "FALSE" ?: temporary at
 // ebp-4).
 void cmd_immortal()
@@ -5092,11 +5324,19 @@ void cmd_immortal()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef cmd_immortal
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x461980 init_ccmd_health_thunk: calls the initialiser (frame-pointer wrapper). Confidence: exact.
 // 0x461990 init_ccmd_health: the console_command constructor. Confidence: exact.
 console_command ccmd_health("health", "Sets the percentage health for the debug object", cmd_health);   // 0x941508
 
+#ifdef RUST_CHAR_HARM
+#define cmd_health cpp_cmd_health
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4619b0  Confidence: exact (c at ebp-4, v -8, the fild temporary -0xc). Sets the HP of the
 // character under the mouse to a fraction (0..1) of its char_info max HP; 0 kills it.
 void cmd_health()
@@ -5131,6 +5371,10 @@ void cmd_health()
         print_to_console("Usage: health <percentage> -- where percentage is the percent to set the debug\n"
                          "characters health to (i.e. between 0.0 and 1.0).", 0);
 }
+#ifdef RUST_CHAR_HARM
+#undef cmd_health
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x461ad0  Confidence: exact. Types 4 and 1 and the dead are never enemies; otherwise the team mask,
 // and party members (team 0) treat another team-0 character in the ice coffin (status 16) as one.
@@ -5401,6 +5645,10 @@ int Character::is_main_hero()
     return 0;
 }
 
+#ifdef RUST_CHAR_HARM
+#define skill_allowed cpp_skill_allowed
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x462400  Confidence: exact. A party member's skill must be unlocked; everyone else has all skills.
 bool Character::skill_allowed(int skill)
 {
@@ -5411,7 +5659,15 @@ bool Character::skill_allowed(int skill)
         return p->skill_unlocked(skill);
     return true;
 }
+#ifdef RUST_CHAR_HARM
+#undef skill_allowed
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define get_skill cpp_get_skill
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x462440  Confidence: exact. skill level * 0.01 plus the equipment: speed is multiplied by the
 // equipment factor, banish is always 1, a summon skill counts as the summon skill; the weapon and combat
 // skills (3..0x23) are rounded to steps of 0.05 (at least 0.05). -999999 when not allowed.
@@ -5439,7 +5695,15 @@ float Character::get_skill(int skill)
     }
     return r;
 }
+#ifdef RUST_CHAR_HARM
+#undef get_skill
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define skill_equip_mod cpp_skill_equip_mod
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x462540  Confidence: exact. The +Skill Mod: sum of the ten equipment slots (a party member must have
 // the skill at its level); in multiplayer appraise (0x14) counts as aimed attack (0x11) and pick lock
 // (0x15) as dark (0x1d). For speed it is (1 + sum) times 1 / each weapon's or armour's speed.
@@ -5494,7 +5758,15 @@ float Character::skill_equip_mod(int skill)
         return (sum + 1.0f) * mult;
     return sum;
 }
+#ifdef RUST_CHAR_HARM
+#undef skill_equip_mod
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define resist_equip_bonus cpp_resist_equip_bonus
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x462660  Confidence: exact.
 float Character::resist_equip_bonus(int type)
 {
@@ -5515,7 +5787,15 @@ float Character::resist_equip_bonus(int type)
     }
     return r;
 }
+#ifdef RUST_CHAR_HARM
+#undef resist_equip_bonus
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define get_resistance cpp_get_resistance
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4626b0  Confidence: exact (the level and the factor through locals, D11700). Magic (3): half the magic resist skill, the equipment, minus a curse,
 // plus 2% per level, at least the faith value. The others: the char_info resistance level's factor plus
 // the equipment. The curse is tested with the type's register (3 = STATUS_CURSE).
@@ -5551,7 +5831,15 @@ float Character::get_resistance(int type)
     r = resistance_level_damage_mult(lv2);
     return r + resist_equip_bonus(type);
 }
+#ifdef RUST_CHAR_HARM
+#undef get_resistance
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define equip_bonus cpp_equip_bonus
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4627c0  Confidence: exact (8966: the item type through a local, D8700).
 int Character::equip_bonus(int stat)
 {
@@ -5574,7 +5862,15 @@ int Character::equip_bonus(int stat)
     }
     return sum;
 }
+#ifdef RUST_CHAR_HARM
+#undef equip_bonus
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define ap_regen_mult cpp_ap_regen_mult
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x462810  Confidence: exact.
 float Character::ap_regen_mult()
 {
@@ -5588,7 +5884,15 @@ float Character::ap_regen_mult()
     }
     return m;
 }
+#ifdef RUST_CHAR_HARM
+#undef ap_regen_mult
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
+#ifdef RUST_CHAR_HARM
+#define get_max_stat cpp_get_max_stat
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x462840  Confidence: exact. Max HP at least 1, max AP at least 0.
 int Character::get_max_stat(int stat)
 {
@@ -5604,6 +5908,10 @@ int Character::get_max_stat(int stat)
     }
     return 0;
 }
+#ifdef RUST_CHAR_HARM
+#undef get_max_stat
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x4628a0  Confidence: exact. Reloads a hero's mesh (Joseph, Jekhar and Flece have a heavy model 1,
 // Rosalind none) and sets the six underwear / armour textures: helmet (equipment 7: head, body, arms; a
@@ -5884,6 +6192,10 @@ void cmd_chance_gold()
 // 0x463120 init_ccmd_kill_summon: the console_command constructor. Confidence: exact.
 console_command ccmd_kill_summon("kill_summon", "kills off friendly summoned creature", cmd_kill_summon);   // 0x8eca50
 
+#ifdef RUST_CHAR_HARM
+#define cmd_kill_summon cpp_cmd_kill_summon
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x463140  Confidence: exact. Removes (and deletes) every summon record of the party but the leader.
 // The next link is read before each loop test (the original's safe-iteration shape, D6106).
 void cmd_kill_summon()
@@ -5896,11 +6208,19 @@ void cmd_kill_summon()
             party_remove_player(p, true);
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef cmd_kill_summon
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x463180 init_ccmd_no_resist_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463190 init_ccmd_no_resist: the console_command constructor. Confidence: exact.
 console_command ccmd_no_resist("no_resist", "Toggles No_resist", cmd_no_resist);   // 0x940428
 
+#ifdef RUST_CHAR_HARM
+#define cmd_no_resist cpp_cmd_no_resist
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4631b0  Confidence: exact (the console's bool command macro).
 void cmd_no_resist()
 {
@@ -5923,11 +6243,19 @@ void cmd_no_resist()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef cmd_no_resist
+#include "engine/rust/char_harm_unwin.h"
+#endif
 
 // 0x463270 init_ccmd_Spell_ap_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463280 init_ccmd_Spell_ap: the console_command constructor. Confidence: exact.
 console_command ccmd_Spell_ap("Spell_ap", "Toggles Use_spell_ap", cmd_Spell_ap);   // 0x8eca40
 
+#ifdef RUST_CHAR_HARM
+#define cmd_Spell_ap cpp_cmd_Spell_ap
+#include "engine/rust/char_harm_win.h"
+#endif
 // 0x4632a0  Confidence: exact.
 void cmd_Spell_ap()
 {
@@ -5950,3 +6278,7 @@ void cmd_Spell_ap()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CHAR_HARM
+#undef cmd_Spell_ap
+#include "engine/rust/char_harm_unwin.h"
+#endif
