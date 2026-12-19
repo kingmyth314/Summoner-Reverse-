@@ -422,7 +422,7 @@ static void init_types()
                 x[k] = (i + k) % 6 == 0 ? NULL : (char *)tex_names[(i * 3 + k) % 5];
         } else {
             t->weapon_flags = (ushort)(i % 4);
-            t->weapon_class = i % 9;
+            t->weapon_class = 1 + i % 9;
         }
     }
 }

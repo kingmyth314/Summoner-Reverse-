@@ -198,9 +198,11 @@ for (const [fn, from, to] of list) {
     if (check && TRACE_ONLY.has(fn)) { res.push("check: trace-only"); continue; }
     const r = run(build(side, check, ws, "-mutant"), opt("--cases", "58000"));
     const row = new RegExp(`^  ${fn} (\\d+) calls (\\d+) differences (\\d+) logged by the glue`, "m").exec(r.text);
-    const n = row ? Number(row[check ? 3 : 2]) : -1;
+    // A mutated body that crashes is caught too, when the crash is in that function (its C++ side).
+    const crashed = new RegExp(`^crash: .* function ${[...windows.keys()].indexOf(fn)},`, "m").test(r.text);
+    const n = row ? Number(row[check ? 3 : 2]) : crashed ? 1 : -1;
     if (n <= 0) missed++;
-    res.push(`${side}: ${row ? `${n} of ${row[1]}` : `no result (exit ${r.status})`}${n > 0 ? "" : " NOT CAUGHT"}`);
+    res.push(`${side}: ${row ? `${n} of ${row[1]}` : `${crashed ? "crashed in it" : "no result"} (exit ${r.status})`}${n > 0 ? "" : " NOT CAUGHT"}`);
   }
   console.log(`mutant ${fn} (${JSON.stringify(from.split("\n").pop().trim().slice(0, 50))}): ${res.join(", ")}`);
 }
