@@ -86,7 +86,7 @@ scenarios `writer-harm-*`. (a) = reached by a scenario, to be confirmed by the a
 
 | Function | Address | Mode | Coverage |
 |---|---|---|---|
-| spell_cooldown_start | 0x44dbd0 | W | (a), (b) |
+| spell_cooldown_start | 0x44dbd0 | W | (a) undead-rider, combat-phoenix, (b) |
 | start_spell_recovery | 0x44dc70 | W | (a), (b) |
 | spell_on_cooldown | 0x44dd30 | P | (a), (b) |
 | add_hp | 0x450850 | W | (a), (b) |
@@ -100,7 +100,7 @@ scenarios `writer-harm-*`. (a) = reached by a scenario, to be confirmed by the a
 | status_effect_cure | 0x4553a0 | W | (a), (b) |
 | has_status | 0x455950 | P | (a), (b) |
 | status_active | 0x455990 | P | (a), (b) |
-| status_time_left | 0x4559e0 | P | (a), (b) |
+| status_time_left | 0x4559e0 | P | (a) combat-serpent, (b) |
 | status_value | 0x455a30 | P | (a), (b) |
 | status_set_1c | 0x455a50 | W | (a) writer-harm-ice-coffin, (b) |
 | status_set_8 | 0x455a70 | W | (a) writer-harm-ice-coffin-save, (b) |
@@ -124,7 +124,7 @@ scenarios `writer-harm-*`. (a) = reached by a scenario, to be confirmed by the a
 | equip_bonus | 0x4627c0 | P | (a), (b) |
 | ap_regen_mult | 0x462810 | P | (a), (b) |
 | get_max_stat | 0x462840 | P | (a), (b) |
-| cmd_kill_summon | 0x463140 | W | (b); (a) if writer-harm-console reaches it |
+| cmd_kill_summon | 0x463140 | W | (b); (a) char_harm-kill-summon |
 | cmd_no_resist | 0x4631b0 | W | (a) writer-harm-console, (b) |
 | cmd_Spell_ap | 0x4632a0 | W | (a) writer-harm-console, (b) |
 
@@ -137,7 +137,19 @@ scenarios `writer-harm-*`. (a) = reached by a scenario, to be confirmed by the a
 
 ## Check results
 
-RESULTS
+Observed, 2026-12-19:
+
+| Check | Result |
+|---|---|
+| `cargo test --release` (src/rust/pathfinding) | 247 passed |
+| Difftest, seeds 1, 2, 3 (400,000 cases each) | 0 differences, 0 records too full to compare |
+| Mutants (56, at least one per function; 60,000 cases each) | MUTANTS |
+| Strict sweep of the unit | 130 match, 0 lost (the 2 that differ are the other lanes') |
+| `--rust` link build (commit e1fd6581) | unresolved 0, multiply defined 0; `.addr` written |
+| In the game | not run by this lane: the acceptance is requested, its result is open |
+
+The difftest runs the real unit and the real glue in check mode over random worlds. Its mocks answer at random and change characters
+behind the calls. What it cannot see: the --rust build's plain forwarders, and the shims' own arguments to the game.
 
 ## What the lead must run
 

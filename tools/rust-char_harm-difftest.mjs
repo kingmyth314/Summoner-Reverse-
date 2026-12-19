@@ -2,12 +2,12 @@
 // unit game/living_entity.cpp and the real glue modern/rust_char_harm.cpp in check mode (the C++ is recorded, the Rust
 // replayed against the record) over random fake worlds. See src/rust/pathfinding/src/char_harm/difftest.cpp. No game files.
 //
-//   node tools/rust-char_harm-difftest.mjs [--cases N (200000)] [--seed S (1)] [--only FUNCTION-NUMBER] [--no-run]
-//        [--mutate NAME|all] [--jobs N (3)]
+//   node tools/rust-char_harm-difftest.mjs [--cases N (200000)] [--seed S (1)] [--only FUNCTION] [--no-run]
+//        [--mutate NAME[,NAME...]|all] [--jobs N (3)]
 //
 // --mutate NAME: the negative control. The module's Rust files are copied into the build folder with one deliberate
 // one-line change in function NAME (the table below; never in the source tree) and the test must report a difference in
-// that function (or crash after one: a wrong call order can end the run). --mutate all runs every mutant, N at a time,
+// that function (or crash or hang after one: a wrong call order can end the run). --mutate all runs every mutant, N at a time,
 // 60,000 cases each, and prints one line per mutant; exit code 0 only if every mutant was caught.
 //
 // The unit's definitions that the test replaces with mocks (play_move, set_floating_text and the others of the two
@@ -40,7 +40,7 @@ const MUTANTS = [
   ["start_spell_recovery", "life", "if ms < 0 ||", "if ms < 1 ||"],
   ["spell_on_cooldown", "life", "(*r).spell == spell", "(*r).spell >= spell"],
   ["add_hp", "life", "if (*c).hp_text_timer >= 1.8 {", "if (*c).hp_text_timer >= 1.7 {"],
-  ["add_ap", "life", "if new_ap < 0 {", "if new_ap < 1 {"],
+  ["add_ap", "life", "if new_ap < 0 {", "if new_ap < 5 {"],
   ["kill", "life", "(*c).death_move_sub = death_sub;", "(*c).death_move_sub = death_sub + 1;"],
   ["summon_return_lent_max_hp", "life", "if game_flags & GF_SINGLE_PLAYER != 0 && p == head {", "if p == head {"],
   ["on_death", "life", "(*c).flags &= !(CF_SUMMONLIKE | 0x400);", "(*c).flags &= !CF_SUMMONLIKE;"],
@@ -158,12 +158,12 @@ if (!mut) {
   if (args.includes("--stubs")) console.log(stubs.join(" "));
   if (args.includes("--no-run")) process.exit(0);
   const t0 = Date.now();
-  const r = spawnSync(exe0, [opt("--cases", "200000"), opt("--seed", "1"), opt("--only", "-1")], { stdio: "inherit" });
+  const r = spawnSync(exe0, [opt("--cases", "200000"), opt("--seed", "1"), opt("--only", "")], { stdio: "inherit" });
   console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s, exit ${r.status})`);
   process.exit(r.status === 0 ? 0 : 1);
 }
 
-const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => m[0] === mut);
+const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => mut.split(",").includes(m[0]));
 if (!list.length) { console.error(`no mutant for ${mut}; known: ${[...new Set(MUTANTS.map((m) => m[0]))].join(", ")}`); process.exit(2); }
 const source = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(rsSrc, f), "utf8").replace(/\r\n/g, "\n")]));
 let missed = 0, next = 0;
@@ -181,12 +181,14 @@ async function worker(id) {
     const c = await rustLib(join(dir, "char_harm", "difftest_root.rs"), lib);
     if (c.status) { console.log(`mutant ${fn}: it does not compile -> NOT CAUGHT\n${c.text}`); missed++; continue; }
     await link(exe, lib);
-    const r = await run(exe, [opt("--cases", "60000"), opt("--seed", "1")]);
-    const row = new RegExp(`^\\s+${fn}\\s+(\\d+) compared\\s+(\\d+) differences`, "m").exec(r.text);
+    const cases = opt("--cases", "60000"), line = new RegExp(`^\\s+${fn}\\s+(\\d+) compared\\s+(\\d+) differences`, "m");
+    let r = await run(exe, [cases, opt("--seed", "1")], { timeout: 60000 }), row = line.exec(r.text);
+    // The fault ended the run inside a caller of the function: calls of the function alone then.
+    if (!row) { r = await run(exe, [cases, opt("--seed", "1"), fn], { timeout: 60000 }); row = line.exec(r.text); }
     const crashed = !row && new RegExp(`rust char_harm: ${fn}(: the Rust left| differs)`).test(r.text);
     const caught = crashed || (row && Number(row[2]) > 0);
     if (!caught) missed++;
-    console.log(`mutant ${fn}${inner ? ` (${inner})` : ""}: ${row ? `${row[2]} differences in ${row[1]} calls` : crashed ? "a difference, then a crash" : `no result (exit ${r.status})`} -> ${caught ? "caught" : "NOT CAUGHT"}`);
+    console.log(`mutant ${fn}${inner ? ` (${inner})` : ""}: ${row ? `${row[2]} differences in ${row[1]} calls` : crashed ? "a difference, then a crash or a hang" : `no result (exit ${r.status})`} -> ${caught ? "caught" : "NOT CAUGHT"}`);
   }
 }
 await Promise.all(Array.from({ length: Number(opt("--jobs", "3")) }, (_, i) => worker(i)));

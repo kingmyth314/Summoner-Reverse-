@@ -577,7 +577,10 @@ int main(int argc, char **argv)
 {
     long cases = argc > 1 ? atol(argv[1]) : 200000;
     unsigned seed = argc > 2 ? (unsigned)atoi(argv[2]) : 1;
-    int only = argc > 3 ? atoi(argv[3]) : -1;
+    int only = -1;                                             // the third argument: one function's name
+    for (int f = 0; f < CHH_COUNT; f++)
+        if (argc > 3 && !strcmp(argv[3], char_harm_test_name(f)))
+            only = f;
     const bool trace = getenv("CH_DIFFTEST_TRACE") != NULL;    // names each case on stderr before it runs (a crash)
     rng_state = 0x9e3779b97f4a7c15ull ^ ((uint64_t)seed << 20) ^ seed;
     for (int i = 0; i < 40; i++)

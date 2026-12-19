@@ -1,0 +1,23 @@
+# testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
+# Round-11 char_harm porter, 2026-12-19. Lane: char_harm (cmd_kill_summon, which no other
+# scenario calls): Joseph's golem is summoned and the console's kill_summon removes it, twice; once more with no summon
+# out. An equivalence test, not a claim about the game. Harness: summon; the console command through its key.
+# 1600 frames = 27 s.
+#ini ConsoleKeys Numpad1=kill_summon
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1600
+atframe 200
+summon 38
+atframe 600
+party
+postkey Numpad1
+atframe 700
+party
+atframe 800
+summon 38
+atframe 1200
+postkey Numpad1
+atframe 1300
+party
+postkey Numpad1
+atframe 1600
