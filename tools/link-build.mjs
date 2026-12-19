@@ -252,7 +252,8 @@ if (retire) defines.push(...retires.map((r) => r.define));
 const profileUnits = opt("--profile-units") ? opt("--profile-units").split(",").map((u) => u.trim().replace(/\\/g, "/")).filter(Boolean) : [];
 if (profileUnits.length && !x64) { console.error("--profile-units needs --compiler clang --arch x64"); process.exit(2); }
 const profileFlags = ["-fprofile-instr-generate", "-fcoverage-mapping"];
-const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireNames.join("-")}` : "") + (profileUnits.length ? "-prof" : "");
+// More than four retired modules: their number only (all 56 names make a file name Windows refuses; round 11).
+const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireNames.length > 4 ? `${retireNames.length}modules` : retireNames.join("-")}` : "") + (profileUnits.length ? "-prof" : "");
 // VULKAN_SDK: see the in-source host below (the Vulkan back end, L4).
 const vulkanSdk = x64 && process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h")) ? process.env.VULKAN_SDK : null;
 const exeName = config.name + (useClang ? "-clang" : "") + (x64 ? "-x64" : "") + rustSuffix;
