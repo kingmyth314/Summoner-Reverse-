@@ -232,6 +232,7 @@ const RETIRE = {
       ["ghost_minions_deactivate", "_Z24ghost_minions_deactivatev", "rs_ghost_minions_deactivate"],
     ],
   },
+  tables_game: bodiesOnly("TABLES_GAME", ["game/boss_ai.cpp", "game/gamesound.cpp", "game/items.cpp", "game/new_credits.cpp", "game/spells.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp", "game/unnamed_experience_0x489930.cpp", "vsdk/unnamed_snd_0x5204c0.cpp"]),   // round 12 (2026-12-20)
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);

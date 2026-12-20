@@ -60,6 +60,9 @@ struct tables_game_gs_data {
 };
 static_assert(sizeof(tables_game_gs_data) == 9 * sizeof(void *), "tables_game_gs_data: the Rust mirrors it field by field");
 extern "C" const tables_game_gs_data tables_game_gs_d;
+// new_credits.cpp's wrap widths ([3]) and the dialogue table unit's five stored action names ("AdjustXP" .. "Lose Item").
+extern "C" const int *const tables_game_credits_text_width;
+extern "C" const char *const tables_game_dlg_names[5];
 
 // ---- The Rust (src/rust/pathfinding/src/tables_game.rs) -------------------------------------------------------------
 // Each body parses into a TextFile its caller constructed (and destroys after); the glue keeps the frame (the File /

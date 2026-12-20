@@ -333,7 +333,8 @@ extern "C" {
     static mut surface_default: c_int;
     static mut credits_lines: *mut c_char;
     static mut credits_line_count: c_int;
-    static credits_text_width: [c_int; 3];
+    static tables_game_credits_text_width: *const c_int; // new_credits.cpp's credits_text_width[3]
+    static tables_game_dlg_names: [*const c_char; 5]; // the dialogue unit's literals "AdjustXP" .. "Lose Item"
     static mut resolution_index: c_int;
     static species_table: [u8; SPECIES_INFO_SIZE * 4]; // only the first four (the heroes) are read here
 }
@@ -1101,7 +1102,7 @@ pub unsafe extern "C" fn rs_tables_game_credits_parse_table(tf: Tf, pos: *mut c_
     while rs_tables_game_cb_tf_read_line(tf, lp, 0x200) {
         rs_tables_game_cb_localize_remap_charset(lp, 1);
         rs_tables_game_cb_credits_get_line_size(&mut wd, &mut h, lp);
-        let width = *credits_text_width.as_ptr().wrapping_offset(resolution_index as isize);
+        let width = *tables_game_credits_text_width.wrapping_offset(resolution_index as isize);
         if wd > width {
             let mut start: c_int = 0;
             let cnt = rs_tables_game_cb_gr_split_str(lengths.as_mut_ptr(), starts.as_mut_ptr(), lp, width, 16, 0, -1);
@@ -1576,7 +1577,7 @@ pub unsafe extern "C" fn rs_tables_game_conversation_parse_table(conv: *mut u8, 
                             }
                         }
                         let a = rs_tables_game_cb_pool_alloc(pool, ACTION_SIZE);
-                        rs_tables_game_cb_action_init(a, c"AdjustXP".as_ptr(), 1, value, species);
+                        rs_tables_game_cb_action_init(a, tables_game_dlg_names[0], 1, value, species);
                         rs_tables_game_cb_line_append_action(line, a);
                     } else if accept(tf, c"+AddSP:") {
                         // the member's name is required here (no Peek)
@@ -1590,24 +1591,24 @@ pub unsafe extern "C" fn rs_tables_game_conversation_parse_table(conv: *mut u8, 
                             }
                         }
                         let a = rs_tables_game_cb_pool_alloc(pool, ACTION_SIZE);
-                        rs_tables_game_cb_action_init(a, c"AdjustSP".as_ptr(), 2, value, species);
+                        rs_tables_game_cb_action_init(a, tables_game_dlg_names[1], 2, value, species);
                         rs_tables_game_cb_line_append_action(line, a);
                     } else if accept(tf, c"+AdjustGP:") {
                         let value = parse_int(tf);
                         let a = rs_tables_game_cb_pool_alloc(pool, ACTION_SIZE);
-                        rs_tables_game_cb_action_init(a, c"AdjustGP".as_ptr(), 3, value, -1);
+                        rs_tables_game_cb_action_init(a, tables_game_dlg_names[2], 3, value, -1);
                         rs_tables_game_cb_line_append_action(line, a);
                     } else if accept(tf, c"+Gain item:") {
                         parse_string(tf, np, 0x100, QQ, QQ);
                         let value = rs_tables_game_cb_item_type_find(np);
                         let a = rs_tables_game_cb_pool_alloc(pool, ACTION_SIZE);
-                        rs_tables_game_cb_action_init(a, c"Gain Item".as_ptr(), 4, value, -1);
+                        rs_tables_game_cb_action_init(a, tables_game_dlg_names[3], 4, value, -1);
                         rs_tables_game_cb_line_append_action(line, a);
                     } else if accept(tf, c"+Lose item:") {
                         parse_string(tf, np, 0x100, QQ, QQ);
                         let value = rs_tables_game_cb_item_type_find(np);
                         let a = rs_tables_game_cb_pool_alloc(pool, ACTION_SIZE);
-                        rs_tables_game_cb_action_init(a, c"Lose Item".as_ptr(), 5, value, -1);
+                        rs_tables_game_cb_action_init(a, tables_game_dlg_names[4], 5, value, -1);
                         rs_tables_game_cb_line_append_action(line, a);
                     } else {
                         break;

@@ -384,3 +384,9 @@ int credits_draw_lines(int w, int y, char *s)
 #undef credits_draw_lines
 #endif
 #endif // RUST_SIDE_SCREENS_RETIRED
+
+#ifdef RUST_TABLES_GAME
+// The Rust port, round 12 (src/rust/notes/tables_game.md): the wrap widths credits_parse_table reads (const: internal
+// linkage unless RUST_SIDE_SCREENS declares them extern), for src/rust/pathfinding/src/tables_game.rs.
+extern "C" const int *const tables_game_credits_text_width = credits_text_width;
+#endif
