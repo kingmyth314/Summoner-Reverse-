@@ -557,11 +557,11 @@ static void prep_skeleton(void *p)
     strcpy(sfile, rnd_in(2) ? "w.ske" : "r.ske");
 }
 #define CF_C(X) { #X "()", sizeof(X), std::is_polymorphic<X>::value, [](void *p) { new (p) X##_ol_cpp(); }, [](void *p) { rs_object_life_##X##_ctor(p); }, prep_none }
-#define CF_D(X) { "~" #X, sizeof(X), std::is_polymorphic<X>::value, [](void *p) { ((X##_ol_cpp *)p)->~X##_ol_cpp(); }, [](void *p) { rs_object_life_##X##_dtor(p); }, prep_none }
+#define CF_D(X) { "~" #X, sizeof(X), std::is_polymorphic<X>::value, [](void *p) { ((X##_ol_cpp *)p)->X##_ol_cpp::~X##_ol_cpp(); }, [](void *p) { rs_object_life_##X##_dtor(p); }, prep_none }
 static const Cf CFS[] = {
     CF_C(ai_state), CF_D(ai_state), CF_C(living_combat), CF_C(conversation), CF_C(conversation_controller),
     CF_C(conversation_slot), CF_D(conversation_slot), CF_C(cutscene_entry), CF_C(cutscene), CF_D(cutscene),
-    { "~cutscene_camera_sequence", sizeof(cutscene_camera_sequence), true, [](void *p) { ((cutscene_camera_sequence_ol_cpp *)p)->~cutscene_camera_sequence_ol_cpp(); }, [](void *p) { rs_object_life_cutscene_camera_sequence_dtor(p); }, prep_none },
+    { "~cutscene_camera_sequence", sizeof(cutscene_camera_sequence), true, [](void *p) { ((cutscene_camera_sequence_ol_cpp *)p)->cutscene_camera_sequence_ol_cpp::~cutscene_camera_sequence_ol_cpp(); }, [](void *p) { rs_object_life_cutscene_camera_sequence_dtor(p); }, prep_none },
     CF_D(camera_sequence), CF_C(decal_record), CF_C(s3d_geom_block), CF_C(dialogue_box), CF_C(dialogue_topic_list),
     CF_D(dialogue_box_base), CF_C(effect_object), CF_D(effect_object), CF_C(lobj), CF_C(projector_record),
     CF_C(shadow_record), CF_C(tentacle_slot), CF_C(ca_character), CF_D(ca_character),
@@ -573,7 +573,7 @@ static const Cf CFS[] = {
     { "matrix(const matrix&)", sizeof(matrix), false, [](void *p) { new (p) matrix_ol_cpp(static_cast<const matrix_ol_cpp &>(ma)); }, [](void *p) { rs_object_life_matrix_ctor_copy(p, &ma); }, prep_vec },
     { "matrix(p,b,h)", sizeof(matrix), false, [](void *p) { new (p) matrix_ol_cpp(fa[0], fa[1], fa[2]); }, [](void *p) { rs_object_life_matrix_ctor_angles(p, fa[0], fa[1], fa[2]); }, prep_vec },
     { "skeleton(...)", sizeof(skeleton), false, [](void *p) { new (p) skeleton_ol_cpp(sfile, sname, ia & 1, ia, ia & 2); }, [](void *p) { rs_object_life_skeleton_ctor(p, sfile, sname, ia & 1, ia, ia & 2); }, prep_skeleton },
-    { "~skeleton", sizeof(skeleton), false, [](void *p) { ((skeleton_ol_cpp *)p)->~skeleton_ol_cpp(); }, [](void *p) { rs_object_life_skeleton_dtor(p); }, prep_skeleton },
+    { "~skeleton", sizeof(skeleton), false, [](void *p) { ((skeleton_ol_cpp *)p)->skeleton_ol_cpp::~skeleton_ol_cpp(); }, [](void *p) { rs_object_life_skeleton_dtor(p); }, prep_skeleton },
     CF_C(vim),
     { "spline(n,pts)", sizeof(spline), false, [](void *p) { new (p) spline_ol_cpp(ia, va); }, [](void *p) { rs_object_life_spline_ctor(p, ia, va); }, prep_vec },
     CF_C(ui_container), CF_C(ui_checkbox), CF_C(ui_gadget), CF_D(ui_gadget), CF_C(ui_state_bitmap), CF_D(ui_state_bitmap),
