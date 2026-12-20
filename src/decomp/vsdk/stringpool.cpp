@@ -18,6 +18,9 @@
 #include "vsdk/os/debug.h"
 #include "vsdk/parse/parse.h"
 
+#ifdef RUST_FILE_OBJECTS
+#include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
+#endif
 #ifdef RUST_FILES
 // The Rust port, round 7 (module files): the C++ reference bodies are renamed in windows below; in --rust-check
 // this unit's world calls go to the glue's recorder (modern/rust_files.cpp, "Check mode"). Not original code.
@@ -220,6 +223,10 @@ const char *StringPool::AddUniqueQuoted(TextFile *tf)
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define StringPool StringPool_fo_cpp
+#endif
 // 0x544dc0  Confidence: exact (VC6 byte match, match14; was exact).
 StringPool::StringPool()
 {
@@ -229,24 +236,52 @@ StringPool::StringPool()
     pool = NULL;
     count = 0;
 }
+#ifdef RUST_FILE_OBJECTS
+#undef StringPool
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define StringPool StringPool_fo_cpp
+#endif
 // 0x544de0  Confidence: exact.
 StringPool::StringPool(char *pool, int max_length, bool allocated)
 {
     Init(pool, max_length, allocated);
 }
+#ifdef RUST_FILE_OBJECTS
+#undef StringPool
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define StringPool StringPool_fo_cpp
+#endif
 // 0x544e00  Confidence: exact. StringPool__StringPool_size (localize_init_string_pool).
 StringPool::StringPool(int max_length)
 {
     Allocate(max_length);
 }
+#ifdef RUST_FILE_OBJECTS
+#undef StringPool
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define StringPool StringPool_fo_cpp
+#endif
 // 0x544e20  Confidence: exact (jmp Release).
 StringPool::~StringPool()
 {
     Release();
 }
+#ifdef RUST_FILE_OBJECTS
+#undef StringPool
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

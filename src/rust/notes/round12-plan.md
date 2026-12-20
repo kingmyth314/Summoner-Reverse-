@@ -1,6 +1,8 @@
 # Round 12 of the Rust port: plan (draft, 2026-12-20)
 
-Drafted on 2026-12-20 at the owner's request, after round 11 (pushed, c418525a), with the advisor. **Not launched.**
+Drafted on 2026-12-20 at the owner's request, after round 11 (pushed, c418525a), with the advisor. *(Was: "Not launched.")* **Launched on
+2026-12-20 at 15:22** from 7f28d2f8 with 12 agents, after the owner's go. The lanes' function lists were made by the lead's `split12.mjs` from
+`cpp-left.md` (236 functions, 18,673 instructions, as in the scope table).
 
 ## Summary
 
@@ -146,10 +148,13 @@ builds; round 11 needed 4 hours 16 minutes).
 The two pilots decide whether the data fits into round 13 and the glue into round 15. SummonerFix patches the original exe and is in none of
 these rounds (question 3).
 
-## Questions for the owner
+## Questions for the owner (answered 2026-12-20)
 
 1. **The go for round 12**, with 12 agents.
 2. **The script editor in round 13** instead of now. Recommended: its C++ must first be shown to work, otherwise there is nothing to
    compare the Rust with.
 3. **SummonerFix after the switch.** The owner wants it ported and merged (2026-12-15). Recommended: after the switch, because it patches the
    original exe and the Rust game does not need it.
+
+**Answers (owner, 2026-12-20):** 1. go. 2. yes, the script editor can wait. 3. yes, after the switch, but SummonerFix is then incorporated
+directly into the game's own code.
