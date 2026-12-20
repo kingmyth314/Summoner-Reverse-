@@ -79,6 +79,19 @@ Counts: 22 ported; 9 compared in check mode (Alloc partly), 13 trace-only; 0 lef
 nonzero, the note; off (`0`, the normal case after the first call) it is one load and a branch in both builds. Scenarios
 for the lead's measurement: the 48-level run (level loads allocate most) and one long combat scenario.
 
-## Results
+## Results (Observed 2026-12-20)
 
-See the end of this file (filled in as the checks ran).
+- **Strict sweep** of the eight units (both modules), `VC6_STRICT=1`: 284 matched before, 284 now, **0 lost** (16:2x).
+- **`--rust` link** (commit 3ac66223 + the cfg(test) fix): 259 units, unresolved 0, multiply defined 0, `.addr` written (8,726 rows).
+- **`--retire file_objects,allocators`** link: unresolved 0, multiply defined 0; `llvm-nm -C`: 58 reference symbols of the two
+  modules (`*_fo_cpp::`, `*_al_cpp::`, `allocators_cpp::`, the `cpp_` free functions) in `--rust`, **0** in the retired exe.
+- **cargo test --release**: 266 passed (the two modules are `#![cfg(not(test))]`: game side only).
+- **Difftest** (`tools/rust-file_objects-difftest.mjs`, 3 runs x 3,000 cases): **0 differences in 42 rows** (40 functions, device 2,
+  device 3's `wvsprintfA`); the glue's own check mode ran beside it (no `differs` line).
+- **Mutants**: first pass 36 of 41 caught; the five misses were weak tests or equivalent mutants (an equal-size boundary in the
+  TextBuffer constructor; a `delete` the test's no-op `free` did not see; the pool's exact-fit boundary; two File mutants that crash
+  the run through `File::close` on a fake slot). Fixed (the frees are part of the compared world, an exact-fit case, a crash under a
+  mutant counts as caught and is printed as such); second pass: see the final report.
+- **In game**: the game agent's acceptance (`R12\game\requests.md`, helper_a): the allocation log settled against `--rust`
+  on six scenarios incl. levels48 and a reload, `--rust-check`, two planted faults, the FillAlloc pixel question. Pending at the
+  time of writing.

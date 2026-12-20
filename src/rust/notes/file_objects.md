@@ -52,10 +52,6 @@ vfile, files, mem_time).
 
 Counts: 18 ported; 8 compared in check mode, 10 trace-only; 0 left in C++.
 
-## Check results
-
-See "Results" at the end (difftest, mutants, link builds).
-
 ## Traps
 
 - A block-scope function declaration inside an `extern "C"` function gets C linkage: `modern_ft_table_open` declared
@@ -65,3 +61,20 @@ See "Results" at the end (difftest, mutants, link builds).
   nothing of that frame may be used after the jump (the difftest's `jump_call`; round 10 had found the xmm half).
 - `TextBuffer::append`'s line drop copies with an overlapping `strcpy` (UB); with the UCRT's word-wise copy the result
   depends on the bytes after the terminator. The difftest keeps `max_lines` 0 for `TextBuffer_printf`.
+
+## Results (Observed 2026-12-20)
+
+- **Strict sweep** of the eight units (both modules), `VC6_STRICT=1`: 284 matched before, 284 now, **0 lost** (16:2x).
+- **`--rust` link** (commit 3ac66223 + the cfg(test) fix): 259 units, unresolved 0, multiply defined 0, `.addr` written (8,726 rows).
+- **`--retire file_objects,allocators`** link: unresolved 0, multiply defined 0; `llvm-nm -C`: 58 reference symbols of the two
+  modules (`*_fo_cpp::`, `*_al_cpp::`, `allocators_cpp::`, the `cpp_` free functions) in `--rust`, **0** in the retired exe.
+- **cargo test --release**: 266 passed (the two modules are `#![cfg(not(test))]`: game side only).
+- **Difftest** (`tools/rust-file_objects-difftest.mjs`, 3 runs x 3,000 cases): **0 differences in 42 rows** (40 functions, device 2,
+  device 3's `wvsprintfA`); the glue's own check mode ran beside it (no `differs` line).
+- **Mutants**: first pass 36 of 41 caught; the five misses were weak tests or equivalent mutants (an equal-size boundary in the
+  TextBuffer constructor; a `delete` the test's no-op `free` did not see; the pool's exact-fit boundary; two File mutants that crash
+  the run through `File::close` on a fake slot). Fixed (the frees are part of the compared world, an exact-fit case, a crash under a
+  mutant counts as caught and is printed as such); second pass: see the final report.
+- **In game**: the game agent's acceptance (`R12\game\requests.md`, helper_a): the allocation log settled against `--rust`
+  on six scenarios incl. levels48 and a reload, `--rust-check`, two planted faults, the FillAlloc pixel question. Pending at the
+  time of writing.
