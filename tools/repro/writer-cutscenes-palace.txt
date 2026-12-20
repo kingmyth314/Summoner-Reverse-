@@ -1,0 +1,36 @@
+# testsaves/playthrough/pt-09-palace-jekhar-joined.sav (the Lenele palace, lpalaceint_v2)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Lane path_assets: cutscene::load_files, cutscene_script_load,
+# new_icam_load (and the cutscene player) on cutscene files no scenario in tools/repro names: King-Audience-A, Meeting-With-Yago
+# (cutscene.tbl). Both are LPalaceInt's (King-Audience-A of script LPalaceInt_v2, this save's; Meeting-With-Yago of the first visit).
+# Each is started by the developer console's play_cutscene (cmd_play_cutscene -> cutscene_play; console path, a
+# [ConsoleKeys] key) and stopped by stop_cutscene 1800 frames later, before the next (cmd_stop_cutscene ->
+# cutscene_cleanup; it returns at once when the cutscene has ended). Whether the actors bind after the story moved on
+# is Unknown (writer-cutscene-play did the same with King-Audience-B). An equivalence test, not a claim about the game.
+# 4020 frames = 67 s.
+#ini ConsoleKeys Numpad0=stop_cutscene
+#ini ConsoleKeys Numpad1=play_cutscene King-Audience-A
+#ini ConsoleKeys Numpad2=play_cutscene Meeting-With-Yago
+#ini ConsoleKeys NumpadStar=immortal
+atframe 120
+info
+party
+postkey NumpadStar
+atframe 300
+info
+postkey Numpad1
+atframe 600
+info
+capturefull wcs-king-audience-a
+atframe 2070
+postkey Numpad0
+atframe 2100
+info
+postkey Numpad2
+atframe 2400
+info
+capturefull wcs-meeting-with-yago
+atframe 3870
+postkey Numpad0
+atframe 4020
+info
+party

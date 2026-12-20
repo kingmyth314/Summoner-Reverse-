@@ -1,0 +1,305 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers; Joseph, Flece; three golems stand still 14 to 40 units ahead)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Lane object_life: spell_cast_execute for the heroes' own spells.
+# The spells are those writer-spells-recon-02 (RAN 15:44) found armed for each hero at level 40 (hud_target_mode set by
+# character_cast_spell): Joseph heal, cure, bless (on a portrait), blind, silence, fire arrow, fireball (on the near
+# Brass Golem, 13.8 units off: it stood at the same place through all of writer-spells-summons-b's 10,440 frames,
+# Observed in its captures); Flece blind. Untargeted spells (vitalize, light, protect, faith, curse, burning hands,
+# meteor storm, inferno) are tried by both heroes: those a hero cannot cast return at once. The spell is chosen with
+# calli of character_cast_spell (0x42af30, the function of the spell list and the hot buttons: harness), the target by
+# the player's click (portraits (276, 660) / (353, 660), the golem (460, 195), from capture wssa-24-a). The fireball
+# comes last, since the golem may then come. After each cast hud_target_mode is poked back to -1 in case the click
+# missed. Heroes at level 40 (xpto), max_skills, immortal on. Plan: F5 heal, F5 cure, F5 bless, F6 vitalize, F6 light, F6 protect, F6 faith, F6 curse, F6 burning hands, F6 meteor storm, F6 inferno, F5 vitalize, F5 light, F5 protect, F5 faith, F5 curse, F5 burning hands, F5 meteor storm, F5 inferno, F5 blind, F5 silence, F6 blind, F5 fire arrow, F5 fireball.
+# An equivalence test, not a claim about the game. 6840 frames = 114 s.
+#ini ConsoleKeys Numpad3=max_skills
+#ini ConsoleKeys Numpad5=immortal
+atframe 100
+info
+party
+postkey Numpad3
+atframe 120
+postkey Numpad5
+xpto Joseph 40
+xpto Flece 40
+atframe 300
+postkey F5
+atframe 310
+calli 42af30 0x0 0
+move 353 660
+atframe 330
+click 353 660
+atframe 370
+capturefull wsh-0-F5
+atframe 550
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 570
+postkey F5
+atframe 580
+calli 42af30 0x1 0
+move 276 660
+atframe 600
+click 276 660
+atframe 640
+capturefull wsh-1-F5
+atframe 820
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 840
+postkey F5
+atframe 850
+calli 42af30 0x13 0
+move 353 660
+atframe 870
+click 353 660
+atframe 910
+capturefull wsh-13-F5
+atframe 1090
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1110
+postkey F6
+atframe 1120
+calli 42af30 0x4 0
+atframe 1360
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1380
+postkey F6
+atframe 1390
+calli 42af30 0xe 0
+atframe 1630
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1650
+postkey F6
+atframe 1660
+calli 42af30 0x15 0
+atframe 1900
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 1920
+postkey F6
+atframe 1930
+calli 42af30 0x16 0
+atframe 2170
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 2190
+postkey F6
+atframe 2200
+calli 42af30 0x17 0
+atframe 2440
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 2460
+postkey F6
+atframe 2470
+calli 42af30 0x1b 0
+atframe 2710
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 2730
+postkey F6
+atframe 2740
+calli 42af30 0x1c 0
+atframe 2980
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 3000
+postkey F6
+atframe 3010
+calli 42af30 0x1e 0
+atframe 3250
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 3270
+postkey F5
+atframe 3280
+calli 42af30 0x4 0
+atframe 3520
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 3540
+postkey F5
+atframe 3550
+calli 42af30 0xe 0
+atframe 3790
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 3810
+postkey F5
+atframe 3820
+calli 42af30 0x15 0
+atframe 4060
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 4080
+postkey F5
+atframe 4090
+calli 42af30 0x16 0
+atframe 4330
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 4350
+postkey F5
+atframe 4360
+calli 42af30 0x17 0
+atframe 4600
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 4620
+postkey F5
+atframe 4630
+calli 42af30 0x1b 0
+atframe 4870
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 4890
+postkey F5
+atframe 4900
+calli 42af30 0x1c 0
+atframe 5140
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 5160
+postkey F5
+atframe 5170
+calli 42af30 0x1e 0
+atframe 5410
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 5430
+postkey F5
+atframe 5440
+calli 42af30 0x7 0
+move 460 195
+atframe 5460
+click 460 195
+atframe 5500
+capturefull wsh-7-F5
+atframe 5680
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 5700
+postkey F5
+atframe 5710
+calli 42af30 0x8 0
+move 460 195
+atframe 5730
+click 460 195
+atframe 5770
+capturefull wsh-8-F5
+atframe 5950
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 5970
+postkey F6
+atframe 5980
+calli 42af30 0x7 0
+move 460 195
+atframe 6000
+click 460 195
+atframe 6040
+capturefull wsh-7-F6
+atframe 6220
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 6240
+postkey F5
+atframe 6250
+calli 42af30 0x19 0
+move 460 195
+atframe 6270
+click 460 195
+atframe 6310
+capturefull wsh-19-F5
+atframe 6490
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 6510
+postkey F5
+atframe 6520
+calli 42af30 0x1a 0
+move 460 195
+atframe 6540
+click 460 195
+atframe 6580
+capturefull wsh-1a-F5
+atframe 6760
+party
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 6840
+party
+info
