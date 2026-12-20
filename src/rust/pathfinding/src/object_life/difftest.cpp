@@ -27,6 +27,25 @@
 #include "summoner/multi/multispell.h"
 #include "levelscripts/level_scripts.h"
 #include "engine/rust/rust_glue.h"
+#include "engine/rust/object_life_ref.h"
+#include "summoner/unnamed_cutscene_0x434900.h"
+#include "engine/rendering/unnamed_decals_0x4bbe80.h"
+#include "engine/rendering/unnamed_projectors_0x4c0250.h"
+#include "engine/rendering/levelrender.h"
+#include "engine/s3d/s3d.h"
+#include "engine/ai/boss_ai.h"
+#include "engine/combat/combat.h"
+#include "levelscripts/conversation.h"
+#include "vsdk/math/bezier.h"
+#include "vsdk/ui/ui.h"
+#include "vsdk/ui/ui_gadgets.h"
+#include "vsdk/ui/window.h"
+#include "vsdk/ui/ui_container.h"
+#include "vsdk/os/debug.h"
+#include <windows.h>
+#include "vsdk/vfile/file.h"
+#include "vsdk/bmpman/targautils.h"
+#include <type_traits>
 
 extern unsigned int summon_stash_level_offset;   // characterinfo.cpp
 
@@ -424,6 +443,223 @@ int species_is_hero(int species) { return species == 0 || species == 0x58; }
 multi_charinfo_slot_t *multi_charinfo_slot(char_info *info) { lg("multi_charinfo_slot", (uint64_t)(uintptr_t)info); return NULL; }
 int bm_reload(int bm) { lg("bm_reload", bm); return bm + 1; }
 
+
+// ---- the constructors and destructors: the C++ body (the reference class's constructor / destructor; the public
+// base constructor it calls is a generated stub here, so only the body runs) against the Rust export, on a buffer
+// filled with 0xAA (a field the body leaves alone must stay 0xAA on both sides); the vtable pointer of a polymorphic
+// class is left out (the reference class stores its own). The skeleton's __ptr32 fields need memory below 4 GB. ----
+OL_REF_CD(ai_state)
+OL_REF_C(living_combat)
+OL_REF_C(conversation)
+OL_REF_C(conversation_controller)
+OL_REF_CD(conversation_slot)
+OL_REF_C(cutscene_entry)
+OL_REF_CD(cutscene)
+OL_REF_D(camera_sequence)
+OL_REF_C(decal_record)
+OL_REF_C(s3d_geom_block)
+OL_REF_C(dialogue_box)
+OL_REF_C(dialogue_topic_list)
+OL_REF_CD(dialogue_box_base)
+OL_REF_C(lobj)
+OL_REF_C(projector_record)
+OL_REF_C(shadow_record)
+OL_REF_C(tentacle_slot)
+OL_REF_CD(ca_character)
+OL_REF_CHARACTER_INSTANCE
+OL_REF_MATRIX
+OL_REF_MATRIX43
+OL_REF_SKELETON
+OL_REF_C(vim)
+OL_REF_SPLINE
+OL_REF_C(ui_container)
+OL_REF_C(ui_checkbox)
+OL_REF_CD(ui_gadget)
+OL_REF_CD(ui_state_bitmap)
+OL_REF_C(gr_light_desc)
+OL_REF_C(ui_inputbox)
+OL_REF_C(ui_button)
+OL_REF_CD(ui_element)
+OL_REF_C(ui_slider_base)
+OL_REF_D(ui_tooltip)
+OL_REF_C(ui_static)
+OL_REF_CD(ui_window)
+
+extern int skeleton_count, skeleton_count_limit, skeleton_mem_used;
+// the calls the bodies make (logged)
+void GameTimer::invalidate() { lg("GameTimer::invalidate", (uint64_t)(uintptr_t)this); *(int *)this = -7; }
+void living_combat::reset() { lg("living_combat::reset", (uint64_t)(uintptr_t)this); }
+void conversation::clear() { lg("conversation::clear", (uint64_t)(uintptr_t)this); }
+void conversation_slot::reset() { lg("conversation_slot::reset", (uint64_t)(uintptr_t)this); }
+void s3d_geom_block::clear() { lg("s3d_geom_block::clear", (uint64_t)(uintptr_t)this); }
+void projector_record::clear_planes() { lg("clear_planes", (uint64_t)(uintptr_t)this); }
+void character_instance::alloc_buffers() { lg("alloc_buffers", (uint64_t)(uintptr_t)this); held_anim = 77; }
+void character_instance::free_buffers(int unused) { lg("free_buffers", (uint64_t)(uintptr_t)this, unused); }
+void DebugError(const char *file, int line, const char *msg) { lg("DebugError", line); }
+const char *StringPool::AddUnique(const char *s) { lg("AddUnique", s[0]); return (const char *)(uintptr_t)(0x21000000 + s[0]); }
+void spline::set_points(int n, const vector3 *pts) { lg("spline::set_points", n, (uint64_t)(uintptr_t)pts); }
+void ui_state_bitmap::link(ui_state_bitmap *other) { lg("ui_state_bitmap::link", (uint64_t)(uintptr_t)this, (uint64_t)(uintptr_t)other); }
+void ui_state_bitmap::clear() { lg("ui_state_bitmap::clear", (uint64_t)(uintptr_t)this); }
+void gr_light_desc::reset() { lg("gr_light_desc::reset", (uint64_t)(uintptr_t)this); }
+void ui_element::dtor() { lg("ui_element::dtor", (uint64_t)(uintptr_t)this); }
+void ui_window::dtor() { lg("ui_window::dtor", (uint64_t)(uintptr_t)this); }
+void obj::link_new(int type) { lg("obj::link_new", (uint64_t)(uintptr_t)this, type); }
+
+// the public matrix constructors the other C++ here calls (the C++ bodies: matrix.cpp is compiled with the windows)
+matrix::matrix(const matrix &m) { new (this) matrix_ol_cpp(static_cast<const matrix_ol_cpp &>(m)); }
+matrix::matrix(const vector3 &r, const vector3 &u, const vector3 &f) { new (this) matrix_ol_cpp(r, u, f); }
+matrix::matrix(float p, float b, float h) { new (this) matrix_ol_cpp(p, b, h); }
+matrix43::matrix43(const vector3 &r, const vector3 &u, const vector3 &f, const vector3 &p) { new (this) matrix43_ol_cpp(r, u, f, p); }
+matrix43::matrix43(const vector3 &pos, const matrix &rot) { new (this) matrix43_ol_cpp(pos, rot); }
+
+alignas(16) static unsigned char cbuf[0x2000];
+static unsigned char *low;            // 64 KB below 4 GB (VirtualAlloc at 0x20000000)
+static vector3 va[4];
+static matrix ma;
+static float fa[3];
+static int ia;
+static char sname[16], sfile[16];
+struct Cf { const char *name; size_t size; bool poly; void (*cpp)(void *); void (*rs)(void *); void (*prep)(void *); };
+static void prep_none(void *) {}
+static void prep_vec(void *)
+{
+    for (int i = 0; i < 4; i++) rnd_vec(&va[i], 9.0f);
+    rnd_mat(&ma);
+    for (int i = 0; i < 3; i++) fa[i] = rnd_float(-3.2f, 3.2f);
+    ia = rnd_in(40) - 5;
+}
+// a skeleton below 4 GB with its arrays and list neighbours there too
+static void prep_skeleton(void *p)
+{
+    unsigned char *s = (unsigned char *)p;
+    memset(low, 0, 0x10000);
+    skeleton *k = (skeleton *)s;
+    uint32_t L = (uint32_t)(uintptr_t)low;
+    *(uint32_t *)((char *)k + offsetof(skeleton, next)) = L + 0x100;
+    *(uint32_t *)((char *)k + offsetof(skeleton, prev)) = L + 0x200;
+    k->num_bones = rnd_in(30);
+    k->num_rot_keys = rnd_in(30);
+    k->num_pos_keys = rnd_in(30);
+    k->num_morphs = rnd_in(4);
+    auto setp = [&](size_t off, uint32_t v) { *(uint32_t *)((char *)k + off) = rnd_in(4) ? v : 0; };
+    setp(offsetof(skeleton, bone_weights), L + 0x1000);
+    setp(offsetof(skeleton, tracks), L + 0x2000);
+    setp(offsetof(skeleton, rot_keys), L + 0x3000);
+    setp(offsetof(skeleton, pos_keys), L + 0x4000);
+    setp(offsetof(skeleton, morph_ids), L + 0x5000);
+    setp(offsetof(skeleton, morphs), L + 0x6000);
+    skeleton_morph *m = (skeleton_morph *)(low + 0x6000);
+    for (int i = 0; i < 4; i++) { m[i].num_keys = (short)rnd_in(9); *(uint32_t *)((char *)&m[i] + offsetof(skeleton_morph, keys)) = L + 0x7000 + i * 0x100; }
+    skeleton_count = rnd_in(50);
+    skeleton_count_limit = rnd_in(3) ? -1 : 1000;
+    skeleton_mem_used = rnd_in(100000);
+    strcpy(sname, rnd_in(2) ? "walk" : "run");
+    strcpy(sfile, rnd_in(2) ? "w.ske" : "r.ske");
+}
+#define CF_C(X) { #X "()", sizeof(X), std::is_polymorphic<X>::value, [](void *p) { new (p) X##_ol_cpp(); }, [](void *p) { rs_object_life_##X##_ctor(p); }, prep_none }
+#define CF_D(X) { "~" #X, sizeof(X), std::is_polymorphic<X>::value, [](void *p) { ((X##_ol_cpp *)p)->~X##_ol_cpp(); }, [](void *p) { rs_object_life_##X##_dtor(p); }, prep_none }
+static const Cf CFS[] = {
+    CF_C(ai_state), CF_D(ai_state), CF_C(living_combat), CF_C(conversation), CF_C(conversation_controller),
+    CF_C(conversation_slot), CF_D(conversation_slot), CF_C(cutscene_entry), CF_C(cutscene), CF_D(cutscene),
+    { "~cutscene_camera_sequence", sizeof(cutscene_camera_sequence), true, [](void *p) { ((cutscene_camera_sequence_ol_cpp *)p)->~cutscene_camera_sequence_ol_cpp(); }, [](void *p) { rs_object_life_cutscene_camera_sequence_dtor(p); }, prep_none },
+    CF_D(camera_sequence), CF_C(decal_record), CF_C(s3d_geom_block), CF_C(dialogue_box), CF_C(dialogue_topic_list),
+    CF_D(dialogue_box_base), CF_C(effect_object), CF_D(effect_object), CF_C(lobj), CF_C(projector_record),
+    CF_C(shadow_record), CF_C(tentacle_slot), CF_C(ca_character), CF_D(ca_character),
+    { "character_instance(ca)", sizeof(character_instance), false, [](void *p) { new (p) character_instance_ol_cpp((ca_character *)(uintptr_t)0x4444); }, [](void *p) { rs_object_life_character_instance_ctor_ca(p, (void *)(uintptr_t)0x4444); }, prep_none },
+    CF_C(character_instance), CF_D(character_instance),
+    { "matrix43(r,u,f,p)", sizeof(matrix43), false, [](void *p) { new (p) matrix43_ol_cpp(va[0], va[1], va[2], va[3]); }, [](void *p) { rs_object_life_matrix43_ctor_rufp(p, &va[0], &va[1], &va[2], &va[3]); }, prep_vec },
+    { "matrix43(pos,rot)", sizeof(matrix43), false, [](void *p) { new (p) matrix43_ol_cpp(va[0], ma); }, [](void *p) { rs_object_life_matrix43_ctor_pos_rot(p, &va[0], &ma); }, prep_vec },
+    { "matrix(r,u,f)", sizeof(matrix), false, [](void *p) { new (p) matrix_ol_cpp(va[0], va[1], va[2]); }, [](void *p) { rs_object_life_matrix_ctor_ruf(p, &va[0], &va[1], &va[2]); }, prep_vec },
+    { "matrix(const matrix&)", sizeof(matrix), false, [](void *p) { new (p) matrix_ol_cpp(static_cast<const matrix_ol_cpp &>(ma)); }, [](void *p) { rs_object_life_matrix_ctor_copy(p, &ma); }, prep_vec },
+    { "matrix(p,b,h)", sizeof(matrix), false, [](void *p) { new (p) matrix_ol_cpp(fa[0], fa[1], fa[2]); }, [](void *p) { rs_object_life_matrix_ctor_angles(p, fa[0], fa[1], fa[2]); }, prep_vec },
+    { "skeleton(...)", sizeof(skeleton), false, [](void *p) { new (p) skeleton_ol_cpp(sfile, sname, ia & 1, ia, ia & 2); }, [](void *p) { rs_object_life_skeleton_ctor(p, sfile, sname, ia & 1, ia, ia & 2); }, prep_skeleton },
+    { "~skeleton", sizeof(skeleton), false, [](void *p) { ((skeleton_ol_cpp *)p)->~skeleton_ol_cpp(); }, [](void *p) { rs_object_life_skeleton_dtor(p); }, prep_skeleton },
+    CF_C(vim),
+    { "spline(n,pts)", sizeof(spline), false, [](void *p) { new (p) spline_ol_cpp(ia, va); }, [](void *p) { rs_object_life_spline_ctor(p, ia, va); }, prep_vec },
+    CF_C(ui_container), CF_C(ui_checkbox), CF_C(ui_gadget), CF_D(ui_gadget), CF_C(ui_state_bitmap), CF_D(ui_state_bitmap),
+    CF_C(gr_light_desc), CF_C(ui_inputbox), CF_C(ui_button), CF_D(ui_element), CF_C(ui_slider_base), CF_D(ui_tooltip),
+    CF_C(ui_static), CF_C(ui_window), CF_D(ui_window), CF_C(item_obj), CF_D(item_obj), CF_C(container), CF_D(container),
+    CF_C(obj),
+    { "obj(int)", sizeof(obj), true, [](void *p) { new (p) obj_ol_cpp(ia); }, [](void *p) { rs_object_life_obj_ctor_int(p, ia); }, prep_vec },
+};
+
+// One case: the same 0xAA buffer and the same prepared state for both sides; the bytes, the log and the globals.
+static int ctor_case(const Cf &c, uint64_t seed, uint64_t *out)
+{
+    unsigned char a[0x2000], g[2][24];
+    uint64_t h[2];
+    int n[2];
+    for (int side = 0; side < 2; side++) {
+        rng_state = seed * 0x9e3779b97f4a7c15ull + 1;
+        memset(cbuf, 0xAA, sizeof(cbuf));
+        c.prep(cbuf);
+        H = 0xcbf29ce484222325ull;
+        NCALL = 0;
+        heap_used = 0;
+        (side ? c.rs : c.cpp)(cbuf);
+        if (c.poly) memset(cbuf, 0, 8);
+        h[side] = H;
+        n[side] = NCALL;
+        memcpy(g[side], &skeleton_count, 4); memcpy(g[side] + 4, &skeleton_mem_used, 4);
+        memcpy(g[side] + 8, low + 0x100, 8); memcpy(g[side] + 16, low + 0x200, 8);
+        if (side == 0) memcpy(a, cbuf, c.size);
+    }
+    *out = (uint64_t)n[0];
+    return memcmp(a, cbuf, c.size) != 0 || h[0] != h[1] || n[0] != n[1] || memcmp(g[0], g[1], sizeof(g[0])) != 0;
+}
+
+// ---- gr_screenshot: the back buffer, the TGA writer and the JPEG writer are mocks (the bytes they get are logged) ----
+static int shot_format, shot_w, shot_h, shot_kind, shot_path;
+int gr_read_backbuffer(int x, int y, int w, int h, void *buf)
+{
+    lg("gr_read_backbuffer", x, y, w, h);
+    unsigned char *b = (unsigned char *)buf;
+    for (int i = 0; i < w * h * 4; i++) b[i] = (unsigned char)(i * 37 + (i >> 5) * 11 + shot_kind);
+    return shot_format;
+}
+int tga_rle_encode_row(ubyte *dst, ubyte *src, int dst_bpp, int src_bpp, int row_bytes)
+{
+    uint64_t s = 0;
+    for (int i = 0; i < row_bytes; i++) s = s * 131 + src[i];
+    lg("tga_rle_encode_row", s, dst_bpp, src_bpp, row_bytes);
+    for (int i = 0; i < 8; i++) dst[i] = (ubyte)(s >> (i * 8));
+    return 8;
+}
+void jpeg_write_file(const char *name, ubyte *rgb, int w, int h)
+{
+    uint64_t s = 0;
+    for (int i = 0; i < w * h * 3; i++) s = s * 131 + rgb[i];
+    uint64_t n = 0;
+    for (const char *p = name; *p; p++) n = n * 31 + (unsigned char)*p;
+    lg("jpeg_write_file", n, s, w, h);
+}
+int File::open(const char *name, int mode, int path_id)
+{
+    uint64_t n = 0;
+    for (const char *p = name; *p; p++) n = n * 31 + (unsigned char)*p;
+    lg("File::open", n, mode, path_id);
+    return 0;
+}
+void File::write_uint8(ubyte v) { lg("File::write_uint8", v); }
+void File::write_uint16(ushort v) { lg("File::write_uint16", v); }
+void File::write(const void *buf, int len) { uint64_t s = 0; for (int i = 0; i < len; i++) s = s * 131 + ((const ubyte *)buf)[i]; lg("File::write", s, len); }
+int File::close() { lg("File::close"); return 0; }
+static void shot_pick()
+{
+    static const int fmts[] = { 3, 6, 7 };
+    shot_format = fmts[rnd_in(3)];
+    shot_w = 1 + rnd_in(24);
+    shot_h = 1 + rnd_in(16);
+    shot_kind = rnd_in(256);
+    shot_path = rnd_in(5);
+    gr_screen.clip_width = shot_w;
+    gr_screen.clip_height = shot_h;
+    gr_screen.clip_left = rnd_in(9);
+    gr_screen.clip_top = rnd_in(9);
+}
+static uint64_t c_shot() { shot_pick(); cpp_gr_screenshot(rnd_in(2) ? "screen007" : "shot", rnd_in(2) ? 0 : 1, shot_path); return 0; }
+static uint64_t r_shot() { shot_pick(); rs_object_life_gr_screenshot(rnd_in(2) ? "screen007" : "shot", rnd_in(2) ? 0 : 1, shot_path); return 0; }
+
 // ---- the cases ----
 struct Fn {
     const char *name;
@@ -559,6 +795,7 @@ static const Fn FNS[] = {
     { "camseq_orient", c_cori, r_cori },
     { "op_mul", c_mul, r_mul },
     { "color", c_color, r_color },
+    { "gr_screenshot", c_shot, r_shot },
 };
 
 int main(int argc, char **argv)
@@ -600,6 +837,24 @@ int main(int argc, char **argv)
         }
         fprintf(stderr, "%s %d cases, %d differences, %llu logged calls, %d changed the world%s\n", f.name, cases, diffs,
                 (unsigned long long)nlog, changed, diffs ? " <<<" : "");
+        total_diffs += diffs;
+    }
+    low = (unsigned char *)VirtualAlloc((void *)(uintptr_t)0x20000000, 0x10000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    if (!low) { fprintf(stderr, "VirtualAlloc below 4 GB failed\n"); return 2; }
+    for (const Cf &c : CFS) {
+        if (strcmp(only, "all") && strcmp(only, c.name))
+            continue;
+        int diffs = 0;
+        uint64_t nlog = 0;
+        for (int i = 0; i < cases / 10 + 1; i++) {
+            uint64_t k;
+            if (ctor_case(c, seed0 * 7777ull + (uint64_t)i, &k)) {
+                if (!diffs) fprintf(stderr, "  %s case %d differs\n", c.name, i);
+                diffs++;
+            }
+            nlog += k;
+        }
+        fprintf(stderr, "%s %d cases, %d differences, %llu logged calls%s\n", c.name, cases / 10 + 1, diffs, (unsigned long long)nlog, diffs ? " <<<" : "");
         total_diffs += diffs;
     }
     fprintf(stderr, "total differences: %d\n", total_diffs);

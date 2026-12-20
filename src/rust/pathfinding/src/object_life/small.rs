@@ -76,3 +76,140 @@ pub unsafe extern "C" fn rs_object_life_empty_function() {
 pub unsafe extern "C" fn rs_object_life_fx_summon_hook(_fx: *mut u8, _arg: i32) {
     count(C_FX_SUMMON_HOOK);
 }
+
+// ---- gr_screenshot (vsdk/gr.cpp) -----------------------------------------------------------------------------------
+extern "C" {
+    static mut gr_screen: u8; // gr__Screen
+    fn object_life_cb_new_array(n: usize) -> *mut u8;
+    fn object_life_cb_delete_array(p: *mut u8);
+    fn object_life_cb_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut u8) -> i32;
+    fn object_life_cb_screenshot_error();
+    fn object_life_cb_tga_rle_encode_row(dst: *mut u8, src: *mut u8, dst_bpp: i32, src_bpp: i32, row_bytes: i32) -> i32;
+    fn object_life_cb_jpeg_write_file(name: *const i8, rgb: *mut u8, w: i32, h: i32);
+    fn file_objects_File_ctor(p: *mut u8);
+    fn file_objects_File_dtor(p: *mut u8);
+    fn object_life_cb_file_open(f: *mut u8, name: *const i8, mode: i32, path_id: i32) -> i32;
+    fn object_life_cb_file_write_uint8(f: *mut u8, v: u8);
+    fn object_life_cb_file_write_uint16(f: *mut u8, v: u16);
+    fn object_life_cb_file_write(f: *mut u8, buf: *const u8, len: i32);
+    fn object_life_cb_file_close(f: *mut u8) -> i32;
+    fn strcpy(d: *mut i8, s: *const i8) -> *mut i8;
+    fn strcat(d: *mut i8, s: *const i8) -> *mut i8;
+}
+const GS_CLIP_WIDTH: usize = 0x34;
+const GS_CLIP_HEIGHT: usize = 0x38;
+const GS_CLIP_LEFT: usize = 0x44;
+const GS_CLIP_TOP: usize = 0x4c;
+const FILE_SIZE: usize = 0x118;
+
+/// gr_screenshot 0x5061f0: the clip rectangle as name.tga (format 0: 24-bit RLE, rows bottom-up) or name.jpg. The
+/// File is the C++ object (helper_a's device 1: built and destroyed through its C names, in the C++ order).
+#[no_mangle]
+pub unsafe extern "C" fn rs_object_life_gr_screenshot(name: *const i8, format: i32, path_id: i32) {
+    count(C_GR_SCREENSHOT);
+    let gs = core::ptr::addr_of_mut!(gr_screen) as *mut u8;
+    let w: i32 = rd(gs, GS_CLIP_WIDTH);
+    let h: i32 = rd(gs, GS_CLIP_HEIGHT);
+    let mut filename = [0i8; 512];
+    let buf = object_life_cb_new_array(w.wrapping_mul(h).wrapping_mul(4) as isize as usize);
+    if buf.is_null() {
+        return;
+    }
+    let (bpp, pitch): (i32, i32) =
+        match object_life_cb_read_backbuffer(rd(gs, GS_CLIP_LEFT), rd(gs, GS_CLIP_TOP), w, h, buf) {
+            3 => (2, w.wrapping_mul(2)),
+            6 => (3, w.wrapping_mul(3)),
+            7 => (4, w.wrapping_mul(4)),
+            _ => loop {
+                // VSDK_ERROR: for (;;) DebugError(...)
+                object_life_cb_screenshot_error();
+            },
+        };
+    strcpy(filename.as_mut_ptr(), name);
+    if format == 0 {
+        strcat(filename.as_mut_ptr(), b".tga\0".as_ptr() as *const i8);
+        let rle = object_life_cb_new_array(w.wrapping_mul(8) as isize as usize);
+        if rle.is_null() {
+            object_life_cb_delete_array(buf);
+            return;
+        }
+        #[repr(C, align(8))]
+        struct FileStore([u8; FILE_SIZE]);
+        let mut fs = core::mem::MaybeUninit::<FileStore>::uninit();
+        let f = fs.as_mut_ptr() as *mut u8;
+        file_objects_File_ctor(f);
+        object_life_cb_file_open(f, filename.as_ptr(), 2, path_id);
+        object_life_cb_file_write_uint8(f, 0);
+        object_life_cb_file_write_uint8(f, 0);
+        object_life_cb_file_write_uint8(f, 10);
+        object_life_cb_file_write_uint16(f, 0);
+        object_life_cb_file_write_uint16(f, 0);
+        object_life_cb_file_write_uint8(f, 0);
+        object_life_cb_file_write_uint16(f, 0);
+        object_life_cb_file_write_uint16(f, 0);
+        object_life_cb_file_write_uint16(f, w as u16);
+        object_life_cb_file_write_uint16(f, h as u16);
+        object_life_cb_file_write_uint8(f, 24);
+        object_life_cb_file_write_uint8(f, 0);
+        let mut y = h - 1;
+        while y >= 0 {
+            let len = object_life_cb_tga_rle_encode_row(rle, buf.offset(y.wrapping_mul(pitch) as isize), 3, bpp, pitch);
+            object_life_cb_file_write(f, rle, len);
+            y -= 1;
+        }
+        object_life_cb_file_close(f);
+        object_life_cb_delete_array(rle);
+        file_objects_File_dtor(f);
+    } else {
+        strcat(filename.as_mut_ptr(), b".jpg\0".as_ptr() as *const i8);
+        match bpp {
+            2 => {
+                let rgb = object_life_cb_new_array(w.wrapping_mul(h).wrapping_mul(3) as isize as usize);
+                let mut row = buf as *const u16;
+                let mut d = rgb;
+                for _y in 0..h {
+                    let mut s = row;
+                    for _x in 0..w {
+                        let p = *s as i32;
+                        s = s.add(1);
+                        *d = ((p >> 8) & 0xf8) as u8;
+                        *d.add(1) = ((p >> 3) & 0xfc) as u8;
+                        *d.add(2) = (p << 3) as u8;
+                        d = d.add(3);
+                    }
+                    row = row.offset((pitch / 2) as isize);
+                }
+                object_life_cb_jpeg_write_file(filename.as_ptr(), rgb, w, h);
+                object_life_cb_delete_array(rgb);
+            }
+            3 => {
+                let mut p = buf;
+                for _y in 0..h {
+                    for _x in 0..w {
+                        let t = *p;
+                        *p = *p.add(2);
+                        *p.add(2) = t;
+                        p = p.add(3);
+                    }
+                }
+                object_life_cb_jpeg_write_file(filename.as_ptr(), buf, w, h);
+            }
+            4 => {
+                let mut s = buf as *const u8;
+                let mut d = buf;
+                for _y in 0..h {
+                    for _x in 0..w {
+                        *d = *s;
+                        *d.add(1) = *s.add(1);
+                        *d.add(2) = *s.add(2);
+                        s = s.add(4);
+                        d = d.add(3);
+                    }
+                }
+                object_life_cb_jpeg_write_file(filename.as_ptr(), buf, w, h);
+            }
+            _ => {}
+        }
+    }
+    object_life_cb_delete_array(buf);
+}

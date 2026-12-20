@@ -125,6 +125,7 @@ static_assert(sizeof(Character_ol_cpp) == sizeof(Character), "object_life_rust: 
 #endif
 
 // The free functions' C++ bodies.
+void cpp_gr_screenshot(const char *name, int format, int path_id);
 void cpp_spell_spawn_creature(Character **out, Character *caster, int spell);
 void cpp_spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, int layer, int a, int source_type,
                             int b);
@@ -137,7 +138,7 @@ namespace ol_ref { vector3 operator*(float s, const vector3 &v); }
 #endif // !OL_PART_VSDK
 
 // The function order of the counters (object_life.rs C_*).
-#define RS_OBJECT_LIFE_COUNT 80
+#define RS_OBJECT_LIFE_COUNT 81
 
 extern "C" {
 extern unsigned long long rs_object_life_counters[RS_OBJECT_LIFE_COUNT];
@@ -223,6 +224,7 @@ void rs_object_life_container_ctor(void *p);
 void rs_object_life_container_dtor(void *p);
 void rs_object_life_obj_ctor(void *p);
 void rs_object_life_obj_ctor_int(void *p, int type);
+void rs_object_life_gr_screenshot(const char *name, int format, int path_id);
 }
 
 #endif // ENGINE_RUST_OBJECT_LIFE_RUST_H

@@ -61,6 +61,8 @@
 #include "vsdk/ui/window.h"
 #include "vsdk/ui/ui_container.h"
 #include "vsdk/os/debug.h"
+#include "vsdk/vfile/file.h"
+#include "vsdk/bmpman/targautils.h"
 #include "engine/rust/file_objects_rust.h"
 #include "engine/rust/object_life_ref.h"
 #include "engine/rust/rust_glue.h"
@@ -114,7 +116,7 @@ enum {
     F_ITEM_OBJ_DEINIT, F_CONTAINER_DEINIT, F_FX_DEINIT, F_SUMMON_STASH, F_SUMMON_RESTORE, F_CREATE_INSTANCE,
     F_CAMSEQ_POS, F_CAMSEQ_ORIENT, F_OP_MUL, F_COLOR, F_EMPTY, F_FX_SUMMON_HOOK,
     F_AI_STATE_CTOR, F_AI_STATE_DTOR, F_LIVING_COMBAT_CTOR, F_CONVERSATION_CTOR, F_CONVERSATION_CONTROLLER_CTOR, F_CONVERSATION_SLOT_CTOR, F_CONVERSATION_SLOT_DTOR, F_CUTSCENE_ENTRY_CTOR, F_CUTSCENE_CTOR, F_CUTSCENE_DTOR, F_CAMSEQ_DTOR, F_CAMERA_SEQUENCE_DTOR, F_DECAL_RECORD_CTOR, F_S3D_GEOM_BLOCK_CTOR, F_DIALOGUE_BOX_CTOR, F_DIALOGUE_TOPIC_LIST_CTOR, F_DIALOGUE_BOX_BASE_CTOR, F_DIALOGUE_BOX_BASE_DTOR, F_EFFECT_OBJECT_CTOR, F_EFFECT_OBJECT_DTOR, F_LOBJ_CTOR, F_PROJECTOR_RECORD_CTOR, F_SHADOW_RECORD_CTOR, F_TENTACLE_SLOT_CTOR, F_CA_CHARACTER_CTOR, F_CA_CHARACTER_DTOR, F_CHI_CTOR_CA, F_CHI_CTOR, F_CHI_DTOR, F_MATRIX43_RUFP, F_MATRIX43_POS_ROT, F_MATRIX_RUF, F_MATRIX_COPY, F_MATRIX_ANGLES, F_SKELETON_CTOR, F_SKELETON_DTOR, F_VIM_CTOR, F_SPLINE_CTOR, F_UI_CONTAINER_CTOR, F_UI_CHECKBOX_CTOR, F_UI_GADGET_CTOR, F_UI_GADGET_DTOR, F_UI_STATE_BITMAP_CTOR, F_UI_STATE_BITMAP_DTOR, F_GR_LIGHT_DESC_CTOR, F_UI_INPUTBOX_CTOR, F_UI_BUTTON_CTOR, F_UI_ELEMENT_DTOR, F_UI_ELEMENT_CTOR, F_UI_SLIDER_BASE_CTOR, F_UI_TOOLTIP_DTOR, F_UI_STATIC_CTOR, F_UI_WINDOW_CTOR, F_UI_WINDOW_DTOR, F_ITEM_OBJ_CTOR, F_ITEM_OBJ_DTOR, F_CONTAINER_CTOR, F_CONTAINER_DTOR, F_OBJ_CTOR, F_OBJ_CTOR_INT,
-    F_COUNT
+    F_GR_SCREENSHOT, F_COUNT
 };
 static_assert(F_COUNT == RS_OBJECT_LIFE_COUNT, "rust_object_life: the Rust counters follow this order");
 static const char *const fn_names[F_COUNT] = {
@@ -124,6 +126,7 @@ static const char *const fn_names[F_COUNT] = {
     "charinfo_create_character_instance", "cutscene_camera_sequence::get_pos", "cutscene_camera_sequence::get_orient",
     "operator*(float,vector3)", "Color::Color", "empty_function", "fx_summon_hook",
     "ai_state::ai_state", "ai_state::~ai_state", "living_combat::living_combat", "conversation::conversation", "conversation_controller::conversation_controller", "conversation_slot::conversation_slot", "conversation_slot::~conversation_slot", "cutscene_entry::cutscene_entry", "cutscene::cutscene", "cutscene::~cutscene", "cutscene_camera_sequence::~cutscene_camera_sequence", "camera_sequence::~camera_sequence", "decal_record::decal_record", "s3d_geom_block::s3d_geom_block", "dialogue_box::dialogue_box", "dialogue_topic_list::dialogue_topic_list", "dialogue_box_base::dialogue_box_base", "dialogue_box_base::~dialogue_box_base", "effect_object::effect_object", "effect_object::~effect_object", "lobj::lobj", "projector_record::projector_record", "shadow_record::shadow_record", "tentacle_slot::tentacle_slot", "ca_character::ca_character", "ca_character::~ca_character", "character_instance(ca_character*)", "character_instance()", "character_instance::~character_instance", "matrix43(r,u,f,p)", "matrix43(pos,rot)", "matrix(r,u,f)", "matrix(const matrix&)", "matrix(p,b,h)", "skeleton::skeleton", "skeleton::~skeleton", "vim::vim", "spline::spline", "ui_container::ui_container", "ui_checkbox::ui_checkbox", "ui_gadget::ui_gadget", "ui_gadget::~ui_gadget", "ui_state_bitmap::ui_state_bitmap", "ui_state_bitmap::~ui_state_bitmap", "gr_light_desc::gr_light_desc", "ui_inputbox::ui_inputbox", "ui_button::ui_button", "ui_element::~ui_element", "ui_element::ui_element", "ui_slider_base::ui_slider_base", "ui_tooltip::~ui_tooltip", "ui_static::ui_static", "ui_window::ui_window", "ui_window::~ui_window", "item_obj::item_obj", "item_obj::~item_obj", "container::container", "container::~container", "obj::obj()", "obj::obj(int)",
+    "gr_screenshot",
 };
 // 1: check mode (both sides compared); 0: trace-only (the C++ alone in --rust-check).
 static const unsigned char fn_checked[F_COUNT] = {
@@ -131,6 +134,7 @@ static const unsigned char fn_checked[F_COUNT] = {
     // the constructors and destructors: 1 compared (they only write their object); 0 the Rust in both builds (they
     // allocate, free or reach the world; a destructor cannot run twice), covered by the difftest
     1, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0,
+    0,   // gr_screenshot: trace-only (it reads the back buffer and writes a file)
 };
 
 // ---- The shims (the Rust's calls out of the module) ----------------------------------------------------------------
@@ -281,6 +285,25 @@ void object_life_cb_light_desc_reset(gr_light_desc *l) { l->reset(); }
 void object_life_cb_ui_element_dtor(ui_element *e) { e->ui_element::dtor(); }
 void object_life_cb_ui_window_dtor(ui_window *w) { w->ui_window::dtor(); }
 void object_life_cb_obj_link_new(obj *o, int type) { o->link_new(type); }
+
+// gr_screenshot
+void *object_life_cb_new_array(size_t n) { return new unsigned char[n]; }
+int object_life_cb_read_backbuffer(int x, int y, int w, int h, void *buf) { return gr_read_backbuffer(x, y, w, h, buf); }
+void object_life_cb_screenshot_error()
+{
+    DebugError("D:\\projects\\Summoner\\pccode\\vsdk\\gr\\gr.cpp", 0x22f,
+               "The current screen mode doesn't support print screen... see your graphics guy.\n");
+}
+int object_life_cb_tga_rle_encode_row(ubyte *dst, ubyte *src, int dst_bpp, int src_bpp, int row_bytes)
+{
+    return tga_rle_encode_row(dst, src, dst_bpp, src_bpp, row_bytes);
+}
+void object_life_cb_jpeg_write_file(const char *name, ubyte *rgb, int w, int h) { jpeg_write_file(name, rgb, w, h); }
+int object_life_cb_file_open(File *f, const char *name, int mode, int path_id) { return f->open(name, mode, path_id); }
+void object_life_cb_file_write_uint8(File *f, ubyte v) { f->write_uint8(v); }
+void object_life_cb_file_write_uint16(File *f, ushort v) { f->write_uint16(v); }
+void object_life_cb_file_write(File *f, const void *buf, int len) { f->write(buf, len); }
+int object_life_cb_file_close(File *f) { return f->close(); }
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------
@@ -716,5 +739,15 @@ OL_DEF_C(container, F_CONTAINER_CTOR, rs_object_life_container_ctor)
 OL_DEF_D(container, F_CONTAINER_DTOR, rs_object_life_container_dtor)
 OL_DEF_C(obj, F_OBJ_CTOR, rs_object_life_obj_ctor)
 obj::obj(int type) { FO_REF_SKIP(this, obj); rs_object_life_obj_ctor_int(this, type); }
+
+// gr_screenshot: trace-only in check mode (it reads the back buffer and writes a file).
+void gr_screenshot(const char *name, int format, int path_id)
+{
+#ifdef RUST_OBJECT_LIFE_CHECK
+    RG_TRACE_ONLY(&M, F_GR_SCREENSHOT, cpp_gr_screenshot(name, format, path_id));
+#else
+    rs_object_life_gr_screenshot(name, format, path_id);
+#endif
+}
 
 #endif // RUST_OBJECT_LIFE
