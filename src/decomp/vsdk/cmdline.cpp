@@ -23,6 +23,10 @@
 #endif
 #endif
 
+#ifdef RUST_CONSOLE_SAVES
+// The Rust port, round 12 (module console_saves): the reference class of its windows. Not original code.
+#include "engine/rust/console_saves_rust.h"
+#endif
 // ---- .bss, in address order (0x2dc6ea8-0x2dc705b) ------------------------------------------
 CmdArg cmdline_args[MAX_CMDLINE_ARGS];          // 0x2dc6ea8
 // The list head. Its definition is what produces the four compiler-generated functions at the
@@ -39,6 +43,12 @@ static bool cmdline_params_initialized;         // 0x2dc7050
 #ifdef RUST_FILES
 // The Rust port, round 7 (module files): the list head's address for the Rust (files.rs). Not original code.
 extern "C" CmdLineParam *const files_cmdline_head = &cmdline_params;
+#endif
+#ifdef RUST_CONSOLE_SAVES
+// The Rust port, round 12 (module console_saves: the constructor and destructor): the head and the flag for the Rust
+// (console_saves.rs). Functions, so they answer during the static initialisers too. Not original code.
+extern "C" CmdLineParam *console_saves_cmdline_head() { return &cmdline_params; }
+extern "C" bool *console_saves_cmdline_initialized() { return &cmdline_params_initialized; }
 #endif
 int cmdline_num_args;                           // 0x2dc7054
 // 0x2dc7058: the default passed to os_registry_read_string. It is a .bss address, so it cannot be
@@ -253,11 +263,19 @@ void cmdline_reparse(char *cmd_line, bool check_unknown)
     cmdline_parse(cmd_line, check_unknown, false);
 }
 
+#ifdef RUST_CONSOLE_SAVES
+// (round 12, console_saves: the reference body becomes CmdLineParam_cs_cpp's constructor; the class name is
+// renamed for the definition's head only, as the body declares CmdLineParam pointers)
+#define CmdLineParam CmdLineParam_cs_cpp
+#endif
 // 0x53e3e0  Confidence: exact (store order: the binary writes help and has_argument, reads
 // cmdline_params_initialized, then writes name, arg, name_found; VC6 scheduling).
 // The first constructor to run (any file's) sets up the circular list head; named parameters
 // append themselves at the tail. The head itself has no name and stays unlinked.
 CmdLineParam::CmdLineParam(const char *name, const char *help, bool has_argument)
+#ifdef RUST_CONSOLE_SAVES
+#undef CmdLineParam
+#endif
 {
     this->name = name;
     this->help = help;
@@ -280,10 +298,16 @@ CmdLineParam::CmdLineParam(const char *name, const char *help, bool has_argument
     }
 }
 
+#ifdef RUST_CONSOLE_SAVES
+#define CmdLineParam CmdLineParam_cs_cpp
+#endif
 // 0x53e450  Confidence: exact.
 // The binary loads prev and next, clears both, then relinks the neighbours, so the source keeps
 // them in locals (the stores to this-> come first).
 CmdLineParam::~CmdLineParam()
+#ifdef RUST_CONSOLE_SAVES
+#undef CmdLineParam
+#endif
 {
     free_arg();
     if (name) {

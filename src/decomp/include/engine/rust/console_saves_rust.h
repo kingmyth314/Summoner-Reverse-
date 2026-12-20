@@ -15,6 +15,10 @@
 #define ENGINE_RUST_CONSOLE_SAVES_RUST_H
 
 #include <setjmp.h>
+#include <stddef.h>
+#include "vsdk/os/console.h"
+#include "vsdk/os/cmdline.h"
+#include "levelscripts/savegame.h"
 
 // The addresses of console.cpp's tokenizer statics and of its error jump buffer (the data stays there).
 struct console_saves_console_vars {
@@ -77,6 +81,46 @@ void cpp_cmd_zmult();
 void cpp_cmd_zmax();
 void cpp_cmd_movement_vel_change();
 void cpp_level_create_world_effects();
+void cpp_cmd_print_to_file();
+void cpp_console_printf(const char *fmt, ...);
+void cpp_cmd_sysinfo();
+void cpp_savegame_alloc();
+void cpp_savegame_build_layout();
+int cpp_saveload_save_to_slot();
+void cpp_saveload_delete_save(int button);
+int cpp_automap_labels_save();
+
+// The reference classes of helper_a's device 1 (src/rust/notes/console_saves.md, "Devices"): the units' constructor,
+// destructor and savegame member bodies under RUST_CONSOLE_SAVES are these derived classes' members (the class name
+// is renamed around each definition). console_command and CmdLineParam get an empty protected base constructor under
+// the define (their headers); savegame's base constructor is the public one, which FO_REF_SKIP skips for the object a
+// reference run builds.
+struct console_command_cs_cpp : console_command {
+    console_command_cs_cpp(const char *name, const char *help, void (*func)());
+};
+struct CmdLineParam_cs_cpp : CmdLineParam {
+    CmdLineParam_cs_cpp(const char *name, const char *help, bool has_argument);
+    ~CmdLineParam_cs_cpp();
+};
+struct savegame_cs_cpp : savegame {
+    savegame_cs_cpp();
+    int write(const char *filename, int unk, const char *description);
+    int read(const char *filename, int unk);
+    int read_info(const char *filename, char *level_name, char *script_name, int *unk_a8, float *level_time,
+                  char *description, int *version);
+    int read_thumbnail_file(const char *filename, int unk);
+};
+#ifdef _WIN64
+// The 64-bit layouts the Rust mirrors assume (console_saves.rs asserts the same sizes).
+static_assert(sizeof(console_command) == 0x18 && sizeof(console_command_cs_cpp) == 0x18, "console_saves_rust: console_command");
+static_assert(sizeof(CmdLineParam) == 0x30 && offsetof(CmdLineParam, name) == 0x10 && offsetof(CmdLineParam, arg) == 0x20 &&
+                  offsetof(CmdLineParam, name_found) == 0x28 && offsetof(CmdLineParam, has_argument) == 0x29,
+              "console_saves_rust: CmdLineParam");
+static_assert(offsetof(savegame, buffer) == 0 && offsetof(savegame, used) == 0xc && offsetof(savegame, header) == 0x10 &&
+                  offsetof(savegame, thumbnail) == 0x20 && offsetof(savegame, levels) == 0x38 &&
+                  sizeof(savegame_level_data) == 0x20 && sizeof(savegame_cs_cpp) == sizeof(savegame),
+              "console_saves_rust: savegame");
+#endif
 
 // ---- The Rust exports ------------------------------------------------------------------------------------------------
 extern "C" {
@@ -111,6 +155,23 @@ void rs_console_saves_cmd_zmult();
 void rs_console_saves_cmd_zmax();
 void rs_console_saves_cmd_movement_vel_change();
 void rs_console_saves_level_create_world_effects();
+void rs_console_saves_cmd_print_to_file();
+void rs_console_saves_cmd_sysinfo();
+int rs_console_saves_savegame_write(savegame *sg, const char *filename, int unk, const char *description);
+int rs_console_saves_savegame_read(savegame *sg, const char *filename, int unk);
+int rs_console_saves_savegame_read_info(savegame *sg, const char *filename, char *level_name, char *script_name, int *unk_a8,
+                                        float *level_time, char *description, int *version);
+int rs_console_saves_savegame_read_thumbnail_file(savegame *sg, const char *filename, int unk);
+void rs_console_saves_savegame_build_layout();
+void rs_console_saves_savegame_alloc();
+int rs_console_saves_saveload_save_to_slot();
+void rs_console_saves_saveload_delete_save(int button);
+int rs_console_saves_automap_labels_save();
+void rs_console_saves_console_command_ctor(console_command *c, const char *name, const char *help, void (*func)());
+void rs_console_saves_cmdlineparam_ctor(CmdLineParam *p, const char *name, const char *help, bool has_argument);
+void rs_console_saves_cmdlineparam_dtor(CmdLineParam *p);
+void rs_console_saves_savegame_ctor(savegame *sg);
+void rs_console_saves_console_printf(const char *fmt, ...);
 }
 
 #endif // ENGINE_RUST_CONSOLE_SAVES_RUST_H

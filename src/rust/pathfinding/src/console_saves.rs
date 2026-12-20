@@ -1317,3 +1317,132 @@ pub unsafe extern "C" fn rs_console_saves_automap_labels_save() -> c_int {
     file_objects_TextFile_dtor(tf);
     r
 }
+
+// ---- The constructors and the destructor (helper_a's device 1: the reference is a derived class's constructor) --------
+
+/// console_command::console_command (0x50a180): inserts the command into Console_commands sorted by _stricmp; a full
+/// table or a name already registered leaves the object unlinked and its fields unset.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_console_command_ctor(this: *mut console_command, name: *const c_char,
+                                                               help: *const c_char, func: Option<unsafe extern "C" fn()>) {
+    count(F_CONSOLE_COMMAND_CTOR);
+    if current_command_count >= 300 {
+        return;
+    }
+    let cmds = addr_of_mut!(Console_commands) as *mut *mut console_command;
+    let mut i: c_int = 0;
+    while i < current_command_count {
+        let r = _stricmp((**cmds.offset(i as isize)).name, name);
+        if r == 0 {
+            return;
+        }
+        if r > 0 {
+            break;
+        }
+        i += 1;
+    }
+    if i < current_command_count {
+        let mut j = current_command_count;
+        while j > i {
+            *cmds.offset(j as isize) = *cmds.offset((j - 1) as isize);
+            j -= 1;
+        }
+        *cmds.offset(i as isize) = this;
+    } else {
+        *cmds.offset(current_command_count as isize) = this;
+    }
+    current_command_count += 1;
+    (*this).name = name;
+    (*this).description = help;
+    (*this).callback = func;
+}
+
+/// CmdLineParam (vsdk/os/cmdline.h; 0x30 bytes in the 64-bit build).
+#[repr(C)]
+pub struct CmdLineParam {
+    pub next: *mut CmdLineParam,
+    pub prev: *mut CmdLineParam,
+    pub name: *const c_char,
+    pub help: *const c_char,
+    pub arg: *mut c_char,
+    pub name_found: bool,
+    pub has_argument: bool,
+}
+const _: () = assert!(core::mem::size_of::<CmdLineParam>() == 0x30);
+
+extern "C" {
+    // vsdk/cmdline.cpp's two statics (accessors under RUST_CONSOLE_SAVES).
+    fn console_saves_cmdline_head() -> *mut CmdLineParam;
+    fn console_saves_cmdline_initialized() -> *mut bool;
+    fn console_saves_cb_CmdLineParam_free_arg(p: *mut CmdLineParam);
+}
+
+/// CmdLineParam::CmdLineParam (0x53e3e0): the store order is the binary's (help and has_argument, the initialised
+/// test, name, arg, name_found); the first constructor to run sets up the circular list head; named parameters append
+/// themselves at the tail.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_cmdlineparam_ctor(this: *mut CmdLineParam, name: *const c_char,
+                                                            help: *const c_char, has_argument: bool) {
+    count(F_CMDLINEPARAM_CTOR);
+    (*this).name = name;
+    (*this).help = help;
+    (*this).arg = null_mut();
+    (*this).name_found = false;
+    (*this).has_argument = has_argument;
+    let head = console_saves_cmdline_head();
+    let initialized = console_saves_cmdline_initialized();
+    if !*initialized {
+        (*head).next = head;
+        (*head).prev = head;
+        *initialized = true;
+    }
+    if !name.is_null() {
+        let tail = (*head).prev;
+        (*this).next = head;
+        (*tail).next = this;
+        (*this).prev = tail;
+        (*head).prev = this;
+    }
+}
+
+/// CmdLineParam::~CmdLineParam (0x53e450): frees the argument, unlinks.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_cmdlineparam_dtor(this: *mut CmdLineParam) {
+    count(F_CMDLINEPARAM_DTOR);
+    console_saves_cb_CmdLineParam_free_arg(this);
+    if !(*this).name.is_null() {
+        let p = (*this).prev;
+        let n = (*this).next;
+        (*this).next = null_mut();
+        (*this).prev = null_mut();
+        (*p).next = n;
+        (*n).prev = p;
+    }
+}
+
+/// savegame::savegame (0x4cfb80): the buffer pointer, the used size and four fields of each level block cleared.
+#[repr(C)]
+pub struct savegame_level_data {
+    pub data: *mut u8,
+    pub num_flags: u32,
+    pub num_bits: u32,
+    pub num_ints: c_int,
+    pub num_floats: c_int,
+    pub size: c_int,
+}
+const _: () = assert!(core::mem::size_of::<savegame_level_data>() == 0x20);
+const SAVEGAME_LEVELS_OFFSET: usize = 0x38;
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_savegame_ctor(this: *mut savegame_head) {
+    count(F_SAVEGAME_CTOR);
+    (*this).buffer = null_mut();
+    (*this).used = 0;
+    let levels = (this as *mut u8).add(SAVEGAME_LEVELS_OFFSET) as *mut savegame_level_data;
+    for i in 0..51 {
+        let l = levels.add(i);
+        (*l).data = null_mut();
+        (*l).num_flags = 0;
+        (*l).num_bits = 0;
+        (*l).num_ints = 0;
+    }
+}

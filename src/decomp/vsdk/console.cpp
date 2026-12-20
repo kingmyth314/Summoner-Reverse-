@@ -25,6 +25,10 @@
 #include "vsdk/os/plainstring.h"
 #include "vsdk/vfile/file.h"
 #include "vsdk/vfile/linefile.h"
+#ifdef RUST_CONSOLE_SAVES
+// The Rust port, round 12 (module console_saves): the reference classes of its windows. Not original code.
+#include "engine/rust/console_saves_rust.h"
+#endif
 
 // ---- .data (0x5a6f20-0x5a6f2b) ------------------------------------------------------------------------
 static const char *command_line_cursor = "";       // 0x5a6f20 -> the "" literal 0x25db924
@@ -79,6 +83,9 @@ static void read_quoted_string();
 console_command ccmd_print_to_file("print_to_file", "Print out console commands to the text file console.txt",
                                    cmd_print_to_file);   // 0x25dadf8
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_print_to_file cpp_cmd_print_to_file
+#endif
 // 0x50a030  Confidence: exact. Writes "name - description" (or the name alone) per command to
 // console_commands.txt, not console.txt as the description says. A failed open returns before the help
 // text.
@@ -107,7 +114,13 @@ void cmd_print_to_file()
     if (doing_help_for_comand)
         print_to_console("Print out console commands to the text file console.txt", 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_print_to_file
+#endif
 
+#ifdef RUST_CONSOLE_SAVES
+#define console_command console_command_cs_cpp
+#endif
 // 0x50a180  Confidence: exact (the append and the insert share the tail; the insert is a guarded
 // down-shift). Inserts the command into Console_commands sorted by _stricmp. A full table or a name that
 // is already registered leaves the object unlinked and its fields unset (still zero).
@@ -138,6 +151,9 @@ console_command::console_command(const char *name, const char *help, void (*func
     this->description = help;
     this->callback = func;
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef console_command
+#endif
 
 #ifdef RUST_CONSOLE_SAVES
 #define execute_command_line cpp_execute_command_line
@@ -629,6 +645,9 @@ void load_script(const char *name)
 #undef load_script
 #endif
 
+#ifdef RUST_CONSOLE_SAVES
+#define console_printf cpp_console_printf
+#endif
 // 0x50aef0  Confidence: exact (the 2 KB buffer is "" initialised: the first byte from the .bss ""
 // literal 0x25db928, then 0x7ff zero bytes).
 void console_printf(const char *fmt, ...)
@@ -641,6 +660,9 @@ void console_printf(const char *fmt, ...)
     va_end(args);
     print_to_console(buf, 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef console_printf
+#endif
 
 #ifdef RUST_ENGINE_MISC
 #define console_set_font cpp_console_set_font

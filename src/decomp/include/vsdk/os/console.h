@@ -12,6 +12,13 @@
 class console_command {
 public:
     console_command(const char *name, const char *help, void (*func)());   // 0x50a180
+#ifdef RUST_CONSOLE_SAVES
+    // The Rust port, round 12 (src/rust/notes/console_saves.md; not original): the empty base constructor of the C++
+    // reference class console_command_cs_cpp (engine/rust/console_saves_rust.h). Writes nothing; layout unchanged.
+protected:
+    console_command() {}
+public:
+#endif
     // fields (symbols/types.h console_command)
     const char *name;                    // +0x0
     const char *description;             // +0x4

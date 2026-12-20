@@ -15,6 +15,13 @@ class CmdLineParam {
 public:
     CmdLineParam(const char *name, const char *help, bool has_argument); // 0x53e3e0
     ~CmdLineParam();                                                     // 0x53e450
+#ifdef RUST_CONSOLE_SAVES
+    // The Rust port, round 12 (src/rust/notes/console_saves.md; not original): the empty base constructor of the C++
+    // reference class CmdLineParam_cs_cpp (engine/rust/console_saves_rust.h). Writes nothing; layout unchanged.
+protected:
+    CmdLineParam() {}
+public:
+#endif
     void free_arg();                                                     // 0x53e480
     bool found();                                                        // 0x53e4a0
     int get_arg_int();                                                   // 0x53e4b0

@@ -58,6 +58,10 @@
 #ifdef RUST_LS_CORE
 #include "engine/rust/ls_core_rust.h"
 #endif
+#ifdef RUST_CONSOLE_SAVES
+// The Rust port, round 12 (module console_saves): the reference classes of its windows. Not original code.
+#include "engine/rust/console_saves_rust.h"
+#endif
 
 // Chunk tags (little-endian dwords).
 #define SAVEGAME_TAG_HEADER 0x67564153      // "SAVg"
@@ -521,6 +525,9 @@ int savegame::read_groups(int *off)
 #endif // RUST_LS_CORE_RETIRED
 
 // ---- the object and the per-level data --------------------------------------------------------------
+#ifdef RUST_CONSOLE_SAVES
+#define savegame savegame_cs_cpp
+#endif
 // 0x4cfb80 savegame_state__clear  Confidence: exact. The constructor (init_savegame_state jumps here); it
 // clears the buffer pointer, the used size and four fields of each level block.
 savegame::savegame()
@@ -536,6 +543,9 @@ savegame::savegame()
         levels[i].num_ints = 0;
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef savegame
+#endif
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -2157,6 +2167,9 @@ void savegame::layout_hot_buttons()
 #endif // RUST_LS_CORE_RETIRED
 
 // ---- writing ---------------------------------------------------------------------------------------------
+#ifdef RUST_CONSOLE_SAVES
+#define savegame savegame_cs_cpp
+#endif
 // 0x4d1c40  Confidence: exact (EH frame for the File; the stubs stand for the untagged sections, which are
 // already current in the buffer). unk is not read.
 int savegame::write(const char *filename, int unk, const char *description)
@@ -2199,6 +2212,9 @@ int savegame::write(const char *filename, int unk, const char *description)
         return 0;
     return 1;
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef savegame
+#endif
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -2504,6 +2520,9 @@ int savegame::chunk_stub()
 #endif // RUST_LS_CORE_RETIRED
 
 // ---- reading ---------------------------------------------------------------------------------------------
+#ifdef RUST_CONSOLE_SAVES
+#define savegame savegame_cs_cpp
+#endif
 // 0x4d25b0  Confidence: exact (VC6 byte match, D18302: the thumbnail size read into an int local `n` for the
 // second File::read gives the binary's EAX / EDX choice in both later reads). The header, the thumbnail and the rest are read in three
 // File::read calls that together read the whole file; a header result <= 0 is returned as it is. The first
@@ -2584,7 +2603,13 @@ int savegame::read(const char *filename, int unk)
     }
     return 1;
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef savegame
+#endif
 
+#ifdef RUST_CONSOLE_SAVES
+#define savegame savegame_cs_cpp
+#endif
 // 0x4d2800  Confidence: exact. Reads the header part of the file into the buffer and checks it. The version
 // argument is not passed on: read_header gets NULL (0x4d2866 `push 0`, D7504; every caller passes NULL).
 int savegame::read_info(const char *filename, char *level_name, char *script_name, int *unk_a8,
@@ -2601,7 +2626,13 @@ int savegame::read_info(const char *filename, char *level_name, char *script_nam
     result = read_header(level_name, script_name, unk_a8, level_time, description, NULL);
     return result;
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef savegame
+#endif
 
+#ifdef RUST_CONSOLE_SAVES
+#define savegame savegame_cs_cpp
+#endif
 // 0x4d2910  Confidence: exact. The header and 0xed1e bytes from the header's end: the thumbnail starts at
 // 0x200, so its last 8 bytes are not reloaded for the preview.
 int savegame::read_thumbnail_file(const char *filename, int unk)
@@ -2616,6 +2647,9 @@ int savegame::read_thumbnail_file(const char *filename, int unk)
         return 0;
     return 1;
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef savegame
+#endif
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -3176,6 +3210,9 @@ int savegame::load_pending()
 #endif
 #endif // RUST_LS_CORE_RETIRED
 
+#ifdef RUST_CONSOLE_SAVES
+#define savegame_alloc cpp_savegame_alloc
+#endif
 // 0x4d3920  Confidence: exact (an unused TextFile local; EH frame). From GameInit.
 void savegame_alloc()
 {
@@ -3188,6 +3225,9 @@ void savegame_alloc()
     printf("SAVE GAME ALLOCATED : %d\n", savegame_state.used);
     savegame_thumbnail_bm = bm_create(3, 201, 151, savegame_state.thumbnail.data, NULL, -1);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef savegame_alloc
+#endif
 
 // ---- events.tbl, the automap tables ----------------------------------------------------------------------
 // 0x4d39c0  Confidence: exact (m-1020c: the $Level: loop a top-tested `while (!Accept("#End"))`, the
@@ -3359,6 +3399,9 @@ void level_script_event_flag_clear()
 #endif
 #endif // RUST_LS_CORE_RETIRED
 
+#ifdef RUST_CONSOLE_SAVES
+#define savegame_build_layout cpp_savegame_build_layout
+#endif
 // 0x4d4160  Confidence: exact (EH frame for the TextFile). The buffer order is the call order; the level
 // item list starts as every $Name: of level_items.tbl.
 void savegame_build_layout()
@@ -3392,6 +3435,9 @@ void savegame_build_layout()
         tf.Close();
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef savegame_build_layout
+#endif
 
 // ---- game stages (console command gamestage) -------------------------------------------------------------
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md

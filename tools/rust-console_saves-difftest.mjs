@@ -50,13 +50,13 @@ const units = {
 
 // One deliberate change per tested function: [unit, function, text in its body, replacement].
 const MUTANTS = [
-  ["console", "process_command", "memmove(next_arg, next_arg + 1, len - 2);", "memmove(next_arg, next_arg + 1, len - 1);"],
-  ["console", "execute_command_line", "if (strlen(line) < 1 || strlen(line) >= 255)", "if (strlen(line) < 1 || strlen(line) >= 254)"],
+  ["console", "process_command", "arg_type |= ARG_MINUS;", "arg_type |= ARG_PLUS;"],
+  ["console", "execute_command_line", "if (strstr(rest_of_command_line, \"?\") != NULL)", "if (strstr(rest_of_command_line, \"x\") != NULL)"],
   ["console", "cmd_script", "doing_help_for_comand = 1;", "doing_help_for_comand = 2;"],
   ["ai", "cmd_ai_state", "print_to_console(\"Error: Invalid state name\\n\", 0);", "print_to_console(\"Error: Invalid state\\n\", 0);"],
   ["ai", "cmd_pause_ai", "Ai_paused = false;", "Ai_paused = true;"],
   ["ai", "cmd_ai_wander", "\"ai_wander\", Ai_path_wandering_enabled ? \"TRUE\" : \"FALSE\");", "\"ai_wander\", Ai_path_wandering_enabled ? \"FALSE\" : \"FALSE\");"],
-  ["ai", "cmd_ai_frame_update_rate", "command_argument_int <= 30", "command_argument_int < 30"],
+  ["ai", "cmd_ai_frame_update_rate", "command_argument_int >= 1 &&", "command_argument_int >= 0 &&"],
   ["ai", "cmd_slowdown_scaler", "\"Slowdown scaler is %.3f\\n\"", "\"Slowdown scaler is %.4f\\n\""],
   ["ai", "cmd_attack_point", "command_argument_int > c->info->num_target_points", "command_argument_int >= c->info->num_target_points"],
   ["ai", "cmd_offense_point", "Ai_offense_point = command_argument_int;", "Ai_offense_point = command_argument_int + 1;"],
