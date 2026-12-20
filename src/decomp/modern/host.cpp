@@ -123,6 +123,7 @@ void modern_host_init()
         host_test_saves = true;
         modern_log("modern host: save folder -> savetest (TestSaves)");
     }
+    { void modern_globals_image_winmain(); modern_globals_image_winmain(); }   // [Debug] GlobalsImage (globals_image.cpp)
 }
 
 bool modern_host() { return host_on; }
