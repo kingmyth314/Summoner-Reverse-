@@ -1,0 +1,56 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN, on console_saves' request. Targets: the set forms of cmd_far_min,
+# cmd_far_max, cmd_zmult, cmd_zmax (vsdk/unnamed_gr_3d_0x50d9b0.cpp; writer-console-3d.txt has their status and help
+# forms only), each set to its start value (31.25, 250, 0.2, 0.998: gr_3d's initialisers), so the picture should not
+# change; and process_command's other paths (vsdk/console.cpp): an argument of the wrong type ("zmax abc": "invalid
+# type", the longjmp to console_error_jmp), a missing argument ("far_min": "Not enough parameters", longjmp), the
+# "debug" prefix ("debug zmax 0.998": the trace lines of process_command, with a float), an int and a hex argument under
+# "debug" (high_lod 0 / high_lod 0x0: both false, which is High_lod's start value), an unknown command, and a quoted
+# argument ("script "nosuch"": the quotes stripped, load_script finds no nosuch.vcs). Developer console commands bound
+# with [ConsoleKeys] #ini lines (console path, no harness command). Captures after the sets and after the errors.
+# An equivalence test, not a claim about the game. 900 frames = 15 s.
+#ini ConsoleKeys Numpad1=far_min 31.25
+#ini ConsoleKeys Numpad2=far_max 250
+#ini ConsoleKeys Numpad3=zmult 0.2
+#ini ConsoleKeys Numpad4=zmax 0.998
+#ini ConsoleKeys Numpad5=zmax abc
+#ini ConsoleKeys Numpad6=far_min
+#ini ConsoleKeys Numpad7=debug zmax 0.998
+#ini ConsoleKeys Numpad8=debug high_lod 0
+#ini ConsoleKeys Numpad9=debug high_lod 0x0
+#ini ConsoleKeys Numpad0=nosuchcmd
+#ini ConsoleKeys NumpadStar=script "nosuch"
+atframe 120
+info
+postkey Numpad1
+atframe 150
+postkey Numpad2
+atframe 180
+postkey Numpad3
+atframe 210
+postkey Numpad4
+atframe 260
+capturefull wga-260
+atframe 270
+postkey Numpad5
+atframe 300
+postkey Numpad6
+atframe 330
+postkey Numpad7
+atframe 360
+postkey Numpad8
+atframe 390
+postkey Numpad9
+atframe 420
+postkey Numpad0
+atframe 450
+postkey NumpadStar
+atframe 500
+capturefull wga-500
+atframe 510
+postkey Left 90
+atframe 640
+capturefull wga-640
+atframe 900
+party
+info

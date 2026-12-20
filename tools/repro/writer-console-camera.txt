@@ -1,0 +1,69 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock; three heroes)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Targets (game/unnamed_camera_0x4778b0.cpp, lane console_saves):
+# cmd_zoom_limit, cmd_geom_avoid, cmd_mlook_sensitivity, each set, asked for its status ("? x") and its help ("help x").
+# Developer console commands bound with [ConsoleKeys] #ini lines (console path); the camera moves between them with the
+# player's own camera keys (Down zooms out, Left turns; writer-3d-camera-close.txt). zoom_limit off sets the zoom's
+# maximum to 1000 (the default 1.0 is "on"), the camera is zoomed out past the usual limit, then zoom_limit on puts it
+# back. geom_avoid toggled twice (stored, never read: camera unit's comment). mlook_sensitivity set to 2.5 and back to
+# 1.0, its start value. Captures after each change. An equivalence test, not a claim about the game.
+# 1,500 frames = 25 s.
+#ini ConsoleKeys Numpad1=zoom_limit off
+#ini ConsoleKeys Numpad2=zoom_limit on
+#ini ConsoleKeys Numpad3=? zoom_limit
+#ini ConsoleKeys Numpad4=help zoom_limit
+#ini ConsoleKeys Numpad5=geom_avoid
+#ini ConsoleKeys Numpad6=? geom_avoid
+#ini ConsoleKeys Numpad7=help geom_avoid
+#ini ConsoleKeys Numpad8=mlook_sensitivity 2.5
+#ini ConsoleKeys Numpad9=mlook_sensitivity 1.0
+#ini ConsoleKeys Numpad0=? mlook_sensitivity
+#ini ConsoleKeys NumpadStar=help mlook_sensitivity
+atframe 120
+info
+postkey Numpad3
+atframe 150
+postkey Numpad1
+atframe 180
+postkey Numpad3
+postkey Down 240
+atframe 450
+capturefull wcc-450
+atframe 460
+postkey Left 90
+atframe 580
+capturefull wcc-580
+atframe 590
+postkey Numpad2
+atframe 620
+postkey Numpad4
+postkey Down 120
+atframe 780
+capturefull wcc-780
+atframe 790
+postkey Numpad5
+atframe 820
+postkey Numpad6
+atframe 850
+postkey Numpad5
+atframe 880
+postkey Numpad7
+atframe 910
+postkey Numpad0
+atframe 940
+postkey Numpad8
+atframe 970
+postkey Numpad0
+postkey Left 90
+atframe 1100
+capturefull wcc-1100
+atframe 1110
+postkey Numpad9
+atframe 1140
+postkey NumpadStar
+atframe 1170
+postkey Up 120
+atframe 1320
+capturefull wcc-1320
+atframe 1500
+party
+info
