@@ -7,6 +7,9 @@
 //! block handed out goes to `modern_alloc_note` when `modern_alloc_hooks` is set ([Debug] FillAlloc / AllocTrace,
 //! modern/repro_alloc.h), exactly where the C++ calls it, so both builds fill and log the same blocks.
 
+// The whole module is the game side (the glue's shims and the C++ data): not built by cargo test, which links none of them.
+#![cfg(not(test))]
+
 use core::ffi::{c_char, c_int, c_uint, c_void};
 use core::ptr::{addr_of_mut, null_mut};
 

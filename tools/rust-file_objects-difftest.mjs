@@ -156,7 +156,7 @@ for (const [i, m] of todo.entries()) {
     writeFileSync(join(dir, f), f === `${m[0]}.rs` ? mutate(t, m) : t);
   }
   writeFileSync(join(dir, "file_objects", "difftest_root.rs"), readFileSync(join(rsDir, "file_objects", "difftest_root.rs"), "utf8"));
-  const exe = link(buildRust(dir, join(out, "libmut.a")), "-mut");
+  const exe = link(buildRust(dir, join(out, `libmut${i}.a`)), `-mut${i}`);   // one name per mutant: a just-run exe can stay locked for a moment
   const { rows, fail, glueDiffs } = runAll(exe, cases, runs);
   const d = rows.get(m[4]) ? rows.get(m[4])[1] : 0;
   const ok = d > 0 || /differs/.test(glueDiffs);

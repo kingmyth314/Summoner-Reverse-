@@ -441,10 +441,12 @@ int main(int argc, char **argv)
             int k = rint_(1000);
             double d = (double)rint_(100000) / 7.0;
             const char *s = (rnd() & 1) ? "text" : "a longer piece of text\nwith a line break";
+            // max_lines 0: append's line drop (parse_strings' C++) copies with an overlapping strcpy, which with the
+            // word-wise copy of the UCRT depends on the never-written bytes after the text: not this function's test.
             heap_as_text = 1;
-            run_case(R_TB_PRINTF, sizeof(TextBuffer), [&](unsigned char *o) { new (o) TextBuffer(NULL, 200, 3); TextBuffer_printf((TextBuffer *)o, "%s", "x\ny\n"); },
-                     RS(TextBuffer_printf((TextBuffer *)o, "%d %.3f %s %c %x %%|%5.1e|%-6s|\n", k, d, s, 'q', k * 7, d, s); strcpy(text_r, ((TextBuffer *)o)->buf); return 0),
-                     CP(cpp_TextBuffer_printf((TextBuffer *)o, "%d %.3f %s %c %x %%|%5.1e|%-6s|\n", k, d, s, 'q', k * 7, d, s); strcpy(text_c, ((TextBuffer *)o)->buf); return 0));
+            run_case(R_TB_PRINTF, sizeof(TextBuffer), [&](unsigned char *o) { new (o) TextBuffer(NULL, 200, 0); TextBuffer_printf((TextBuffer *)o, "%s", "x\ny\n"); },
+                     RS(TextBuffer_printf((TextBuffer *)o, "%d %.3f %s %c %x %%|%5.1e|%-6s|\n", k, d, s, 'q', k * 7, d, s); strncpy(text_r, ((TextBuffer *)o)->buf, 1199); return 0),
+                     CP(cpp_TextBuffer_printf((TextBuffer *)o, "%d %.3f %s %c %x %%|%5.1e|%-6s|\n", k, d, s, 'q', k * 7, d, s); strncpy(text_c, ((TextBuffer *)o)->buf, 1199); return 0));
             heap_as_text = 0;
         }
         // destructors
