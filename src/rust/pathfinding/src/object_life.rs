@@ -39,26 +39,95 @@ pub const C_OP_MUL_FV: usize = 16;
 pub const C_COLOR_CTOR: usize = 17;
 pub const C_EMPTY_FUNCTION: usize = 18;
 pub const C_FX_SUMMON_HOOK: usize = 19;
-pub const C_COUNT: usize = 20;
+pub const C_AI_STATE_CTOR: usize = 20;
+pub const C_AI_STATE_DTOR: usize = 21;
+pub const C_LIVING_COMBAT_CTOR: usize = 22;
+pub const C_CONVERSATION_CTOR: usize = 23;
+pub const C_CONVERSATION_CONTROLLER_CTOR: usize = 24;
+pub const C_CONVERSATION_SLOT_CTOR: usize = 25;
+pub const C_CONVERSATION_SLOT_DTOR: usize = 26;
+pub const C_CUTSCENE_ENTRY_CTOR: usize = 27;
+pub const C_CUTSCENE_CTOR: usize = 28;
+pub const C_CUTSCENE_DTOR: usize = 29;
+pub const C_CUTSCENE_CAMERA_SEQUENCE_DTOR: usize = 30;
+pub const C_CAMERA_SEQUENCE_DTOR: usize = 31;
+pub const C_DECAL_RECORD_CTOR: usize = 32;
+pub const C_S3D_GEOM_BLOCK_CTOR: usize = 33;
+pub const C_DIALOGUE_BOX_CTOR: usize = 34;
+pub const C_DIALOGUE_TOPIC_LIST_CTOR: usize = 35;
+pub const C_DIALOGUE_BOX_BASE_CTOR: usize = 36;
+pub const C_DIALOGUE_BOX_BASE_DTOR: usize = 37;
+pub const C_EFFECT_OBJECT_CTOR: usize = 38;
+pub const C_EFFECT_OBJECT_DTOR: usize = 39;
+pub const C_LOBJ_CTOR: usize = 40;
+pub const C_PROJECTOR_RECORD_CTOR: usize = 41;
+pub const C_SHADOW_RECORD_CTOR: usize = 42;
+pub const C_TENTACLE_SLOT_CTOR: usize = 43;
+pub const C_CA_CHARACTER_CTOR: usize = 44;
+pub const C_CA_CHARACTER_DTOR: usize = 45;
+pub const C_CHARACTER_INSTANCE_CTOR_CA: usize = 46;
+pub const C_CHARACTER_INSTANCE_CTOR: usize = 47;
+pub const C_CHARACTER_INSTANCE_DTOR: usize = 48;
+pub const C_MATRIX43_CTOR_RUFP: usize = 49;
+pub const C_MATRIX43_CTOR_POS_ROT: usize = 50;
+pub const C_MATRIX_CTOR_RUF: usize = 51;
+pub const C_MATRIX_CTOR_COPY: usize = 52;
+pub const C_MATRIX_CTOR_ANGLES: usize = 53;
+pub const C_SKELETON_CTOR: usize = 54;
+pub const C_SKELETON_DTOR: usize = 55;
+pub const C_VIM_CTOR: usize = 56;
+pub const C_SPLINE_CTOR: usize = 57;
+pub const C_UI_CONTAINER_CTOR: usize = 58;
+pub const C_UI_CHECKBOX_CTOR: usize = 59;
+pub const C_UI_GADGET_CTOR: usize = 60;
+pub const C_UI_GADGET_DTOR: usize = 61;
+pub const C_UI_STATE_BITMAP_CTOR: usize = 62;
+pub const C_UI_STATE_BITMAP_DTOR: usize = 63;
+pub const C_GR_LIGHT_DESC_CTOR: usize = 64;
+pub const C_UI_INPUTBOX_CTOR: usize = 65;
+pub const C_UI_BUTTON_CTOR: usize = 66;
+pub const C_UI_ELEMENT_DTOR: usize = 67;
+pub const C_UI_ELEMENT_CTOR: usize = 68;
+pub const C_UI_SLIDER_BASE_CTOR: usize = 69;
+pub const C_UI_TOOLTIP_DTOR: usize = 70;
+pub const C_UI_STATIC_CTOR: usize = 71;
+pub const C_UI_WINDOW_CTOR: usize = 72;
+pub const C_UI_WINDOW_DTOR: usize = 73;
+pub const C_ITEM_OBJ_CTOR: usize = 74;
+pub const C_ITEM_OBJ_DTOR: usize = 75;
+pub const C_CONTAINER_CTOR: usize = 76;
+pub const C_CONTAINER_DTOR: usize = 77;
+pub const C_OBJ_CTOR: usize = 78;
+pub const C_OBJ_CTOR_INT: usize = 79;
+pub const C_COUNT: usize = 80;
 
 /// The quaternion conversions and the small float functions, as plain functions on values (host-testable).
+#[path = "object_life/maths.rs"]
 pub mod maths;
 
 #[cfg(not(test))]
 rs_counters!(rs_object_life_counters, ObjectLifeCounters, C_COUNT);
 
 #[cfg(not(test))]
+#[path = "object_life/spell.rs"]
 mod spell;
 #[cfg(not(test))]
 pub use spell::*;
 #[cfg(not(test))]
+#[path = "object_life/objs.rs"]
 mod objs;
 #[cfg(not(test))]
 pub use objs::*;
 #[cfg(not(test))]
+#[path = "object_life/small.rs"]
 mod small;
 #[cfg(not(test))]
 pub use small::*;
+#[cfg(not(test))]
+#[path = "object_life/ctors.rs"]
+mod ctors;
+#[cfg(not(test))]
+pub use ctors::*;
 
 /// The C++ layouts (64-bit) shared by the submodules.
 #[cfg(not(test))]
