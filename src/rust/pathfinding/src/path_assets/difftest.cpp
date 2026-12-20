@@ -347,20 +347,24 @@ void script_parse_navpoint(navpoint *nav, TextFile *tf)
     if (nav - cutscene_navpoints >= MAX_CUTSCENE_NAVPOINTS)
         fatal("navpoint table full");
     char b[256];
-    tf->ReadLine(b, sizeof b);
-    lg(sh(b));
-    if (++script_lines > 20000)
-        fatal("script loop");
+    do {
+        tf->ReadLine(b, sizeof b);
+        lg(sh(b));
+        if (++script_lines > 20000)
+            fatal("script loop");
+    } while (!tf->Peek("$Name:") && !tf->Peek("#Objects") && !tf->Peek("#end"));
     memset(nav, 0x11, 16);
 }
 void script_parse_objects(TextFile *tf, bool level)
 {
     call(71); lg(level);
     char b[256];
-    tf->ReadLine(b, sizeof b);
-    lg(sh(b));
-    if (++script_lines > 20000)
-        fatal("script loop");
+    do {
+        tf->ReadLine(b, sizeof b);
+        lg(sh(b));
+        if (++script_lines > 20000)
+            fatal("script loop");
+    } while (!tf->Peek("$Name:") && !tf->Peek("#end"));
 }
 int item_type_find(const char *name) { call(72); uint64_t h = sh(name); return h % 3 == 0 ? -1 : (int)(h % 400); }
 int charinfo_find_by_name(const char *name) { call(73); uint64_t h = sh(name); return h % 4 == 0 ? -1 : (int)(h % 300); }
@@ -427,7 +431,7 @@ int File::read_line(char *buf, int size, int min_ver)
     return n;
 }
 extern ca_character *ca_current_character;
-extern int skeleton_count;
+extern int skeleton_count, skeleton_count_limit;
 extern StringPool ca_string_pool;
 
 // ---- The public names: the C++ bodies (they call each other by them) ----------------------------------------------------------------
@@ -619,7 +623,7 @@ static long long call_fn(const args_t &a, bool rust)
 }
 
 static ubyte *w_start, *w_c, *w_r;
-static long long calls[PA_F_COUNT], diffs[PA_F_COUNT];
+static long long calls[PA_F_COUNT], diffs[PA_F_COUNT], fatals[PA_F_COUNT];
 static int only = -1;
 static bool caught;
 static volatile int jumped_flag;
@@ -678,6 +682,7 @@ static void one(const args_t &a)
 
     long long rc, rr;
     int jc = run_side(a, false, &rc);
+    fatals[a.f] += jc;
     world_get(w_c);
     extra_t ec = extra_get();
     // back to the start for the Rust
@@ -763,6 +768,7 @@ int main(int argc, char **argv)
         mapped += map_archive(argv[k]);
     int real_files = num_files;
     printf("%d archives, %d files of the module's types\n", mapped, real_files);
+    skeleton_count_limit = -1;          // as ca_init_globals_2ee4598 sets it (0 would make every skeleton fatal)
     static char ca_pool_buf[0x4000];
     ca_string_pool.Init(ca_pool_buf, sizeof ca_pool_buf, false);
 
@@ -898,7 +904,6 @@ int main(int argc, char **argv)
                 continue;
             if (ca->num_anims >= CA_MAX_SKELETONS)
                 ca->num_anims = rndi(10);
-            level_reset();
             one(A(PA_F_ADD_SKELETON, files[k].name, rndi(2), 7, rndi(2), rndi(2)));
             if (added % 17 == 0 && ca->num_anims > 0)   // a duplicate of an earlier one
                 one(A(PA_F_ADD_SKELETON, ca->skeletons[rndi(ca->num_anims)]->filename, 1, 7, 1, 0));
@@ -1001,7 +1006,7 @@ int main(int argc, char **argv)
         total += calls[f];
         nd += diffs[f];
         if (only < 0)
-            printf("  %-28s %6lld calls, %lld differ\n", fn_names[f], calls[f], diffs[f]);
+            printf("  %-28s %6lld calls (%lld ending in DebugError), %lld differ\n", fn_names[f], calls[f], fatals[f], diffs[f]);
     }
     printf("%lld differences in %lld calls\n", nd, total);
     fflush(stdout);

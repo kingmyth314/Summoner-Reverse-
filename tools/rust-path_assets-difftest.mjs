@@ -43,7 +43,7 @@ const MUTANTS = [
   ["pf", "pathfinding_load_graph", "pf_layer_links[w->layer_b] |= 1 << w->layer_a;", "", "pathfinding_load_graph"],
   ["pf", "pf_read_region", "grid->_unk28 = f->read_int(0, 0);", "grid->_unk28 = f->read_int(0, 0) + 1;", "pathfinding_load_graph"],
   ["pf", "pf_read_typed_refs", "b->back = NULL;", "b->back = b;", "pathfinding_load_graph"],
-  ["pf", "pathfinding_free_graph", "pf_border_edge_count = 0;", "", "pathfinding_free_graph"],
+  ["pf", "pathfinding_free_graph", "pf_edges = NULL;", "", "pathfinding_free_graph"],
   ["pf", "pf_compute_graph_bounds", "if (c->bounds.max_y > pf_bounds.max_y)", "if (c->bounds.max_y >= pf_bounds.max_y + 1.0f)", "pf_compute_graph_bounds"],
   ["pf", "pf_read_edges", "e->_pad0b = 0;", "e->_pad0b = 1;", "pathfinding_load_graph"],
   ["pf", "pf_read_edge_list", "cell->_unk00 = f->read_int(0, 0);", "cell->_unk00 = -f->read_int(0, 0);", "pathfinding_load_graph"],
