@@ -42,6 +42,8 @@ static inline bool fo_ref_take(void *o, const void *t)
 }
 #define FO_REF_SKIP(this_, X) do { if (fo_ref_take((void *)(this_), &fo_tag<X>::c)) return; } while (0)
 #define FO_CPP_CONSTRUCT(X, Xcpp, p, ...) do { fo_ref_guard fo_g_((void *)(p), &fo_tag<X>::c); new ((void *)(p)) Xcpp(__VA_ARGS__); } while (0)
+// The same as an expression (inside a check macro's argument).
+#define FO_CPP_CONSTRUCT_EXPR(X, Xcpp, p, ...) (fo_ref_guard((void *)(p), &fo_tag<X>::c), (void)new ((void *)(p)) Xcpp(__VA_ARGS__))
 #define FO_CPP_DESTRUCT(X, Xcpp, p) do { fo_ref_guard fo_g_((void *)(p), &fo_tag<X>::c); ((Xcpp *)(p))->~Xcpp(); } while (0)
 // After FO_CPP_CONSTRUCT of a class with a vtable: the derived reference class stored its own table; put the base's back.
 #define FO_VT_FIX(p, vt) (*(const void **)(p) = (vt))

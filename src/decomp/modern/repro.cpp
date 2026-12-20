@@ -1658,3 +1658,108 @@ void modern_repro_flush()
 void modern_repro_init() {}
 void modern_repro_flush() {}
 #endif // FIXED_BUILD
+
+// ---- [Debug] FillAlloc and [Debug] AllocTrace (round 12, helper_a, 2026-12-20; modern/repro_alloc.h) -----------------
+// Independent of the harness (the C++ or the Rust one): the keys are read by the first allocation that reaches here, so
+// they are on from the first block after the static initialisers start. Raw Win32 and the C runtime only: nothing here
+// may reach the game's operator new (it would recurse).
+#if defined(FIXED_BUILD)
+#include <stdlib.h>
+#include "modern/repro_alloc.h"
+#include "vsdk/os/memory.h"
+extern int exp_repro_epochs;
+
+extern "C" int modern_alloc_hooks = -1;
+static int alloc_fill = -1;
+static int alloc_trace_on;
+static FILE *alloc_trace_file;
+static DWORD alloc_main_thread;
+static unsigned long long alloc_ordinal, alloc_others;
+static int alloc_epoch_written = -1;
+static volatile LONG alloc_loading;
+
+static void alloc_load()
+{
+    if (InterlockedCompareExchange(&alloc_loading, 1, 0) != 0) {
+        while (modern_alloc_hooks == -1)
+            Sleep(0);
+        return;
+    }
+    char ini[MAX_PATH], dir[MAX_PATH], buf[64];
+    DWORD n = GetModuleFileNameA(NULL, dir, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH) {
+        modern_alloc_hooks = 0;
+        return;
+    }
+    char *slash = strrchr(dir, '\\');
+    if (slash)
+        *slash = 0;
+    _snprintf(ini, MAX_PATH, "%s\\summonerfix.ini", dir);
+    ini[MAX_PATH - 1] = 0;
+    // Repeatable runs only (experimental/repro.cpp's keys, read the same way).
+    char seed[32], dt[32];
+    GetPrivateProfileStringA("Debug", "FixedSeed", "", seed, sizeof seed, ini);
+    GetPrivateProfileStringA("Debug", "FixedFrameTime", "", dt, sizeof dt, ini);
+    int repeatable = (seed[0] && atoi(seed) != -1) || dt[0];
+    GetPrivateProfileStringA("Debug", "FillAlloc", "", buf, sizeof buf, ini);
+    if (buf[0] && repeatable) {
+        long v = strtol(buf, NULL, 0);
+        if (v >= 0 && v <= 255)
+            alloc_fill = (int)v;
+    }
+    alloc_trace_on = repeatable && GetPrivateProfileIntA("Debug", "AllocTrace", 0, ini) != 0;
+    if (alloc_trace_on) {
+        char name[MAX_PATH], path[MAX_PATH];
+        GetPrivateProfileStringA("Debug", "AllocTraceFile", "agent\\alloctrace.txt", name, sizeof name, ini);
+        _snprintf(path, MAX_PATH, "%s\\agent", dir);
+        path[MAX_PATH - 1] = 0;
+        CreateDirectoryA(path, NULL);
+        _snprintf(path, MAX_PATH, "%s\\%s", dir, name);
+        path[MAX_PATH - 1] = 0;
+        alloc_trace_file = fopen(path, "w");
+        if (alloc_trace_file) {
+            setvbuf(alloc_trace_file, NULL, _IOFBF, 1 << 16);
+            fprintf(alloc_trace_file, "# alloctrace 1: FillAlloc %d\n", alloc_fill);
+        } else {
+            alloc_trace_on = 0;
+        }
+    }
+    alloc_main_thread = GetCurrentThreadId();
+    modern_alloc_hooks = (alloc_fill >= 0 || alloc_trace_on) ? 1 : 0;
+}
+
+extern "C" void modern_alloc_note(int kind, unsigned long long size, const void *pool, unsigned int offset, void *p)
+{
+    if (modern_alloc_hooks == -1)
+        alloc_load();
+    if (!modern_alloc_hooks || p == NULL)
+        return;
+    if (alloc_fill >= 0)
+        memset(p, alloc_fill, (size_t)size);
+    if (!alloc_trace_on)
+        return;
+    if (GetCurrentThreadId() != alloc_main_thread) {
+        InterlockedIncrement64((volatile LONG64 *)&alloc_others);
+        return;
+    }
+    if (alloc_epoch_written != exp_repro_epochs) {
+        alloc_epoch_written = exp_repro_epochs;
+        fprintf(alloc_trace_file, "# other threads so far: %llu\nE %d\n", alloc_others, exp_repro_epochs);
+        fflush(alloc_trace_file);
+    }
+    alloc_ordinal++;
+    if (kind == 0) {
+        fprintf(alloc_trace_file, "%llu h %llu\n", alloc_ordinal, size);
+    } else {
+        char name[17];   // the Mempool's name (16 bytes, as Mempool::Copy's strcpy writes it)
+        memcpy(name, ((const Mempool *)pool)->name, 16);
+        name[16] = 0;
+        for (char *c = name; *c; c++)
+            if (*c == ' ')
+                *c = '_';
+        fprintf(alloc_trace_file, "%llu m %llu %s %u\n", alloc_ordinal, size, name[0] ? name : "-", offset);
+    }
+    if ((alloc_ordinal & 255) == 0)
+        fflush(alloc_trace_file);
+}
+#endif // FIXED_BUILD
