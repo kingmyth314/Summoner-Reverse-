@@ -1,0 +1,35 @@
+# testsaves/04-undead-rider.sav (night forest; the intro plays on loading, frames 2-723, then the fight runs by itself)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Lane object_life: spell_cast_execute with an offensive spell on an
+# enemy: Flece casts blind (0x7) at the Undead Rider. The input up to frame 1,012 is that of
+# writer-spells-recon-04 (RAN 16:00, repeatable; F6 here instead of F5), whose capture rc4-1016 shows the
+# rider on his horse at (605, 430) beside the party (Observed), so the player's click there at frame 1,012 (the button goes down
+# 4 frames later) should hit him. The spell is chosen with calli of character_cast_spell (0x42af30; harness), as the
+# spell list does; recon-02/-07 showed it armed for this hero at level 40. A first try on save 02 failed because its
+# golems are no enemies before their trigger (red tint: the target refused). The peeks of hud_target_mode before and after
+# the click say whether it was taken (-1 after). max_skills, immortal on. An equivalence test, not a claim about the
+# game. 1,600 frames = 27 s.
+#ini ConsoleKeys Numpad3=max_skills
+#ini ConsoleKeys Numpad5=immortal
+atframe 800
+info
+party
+postkey Numpad3
+atframe 820
+postkey Numpad5
+xpto Joseph 40
+xpto Flece 40
+atframe 1000
+postkey F6
+atframe 1010
+calli 42af30 0x7 0
+peek 58bdb8 4
+atframe 1012
+click 605 430
+atframe 1030
+peek 58bdb8 4
+capturefull wh4-7-flece
+atframe 1200
+party
+atframe 1600
+party
+info
