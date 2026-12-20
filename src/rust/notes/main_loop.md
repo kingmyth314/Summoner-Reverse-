@@ -155,6 +155,8 @@ All Observed, 2026-12-20, on this branch.
   71 matched, **0 lost** (after the windows, the check-mode recorders, the PlantCrash call and the settle site; all under
   defines the shipped build does not set).
 - **`--rust` link** (eb0bda1a): 259 units, unresolved 0, multiply defined 0, `.addr` written.
+- **`--retire main_loop`** (9a45cd85): unresolved 0, multiply defined 0; `llvm-nm` finds none of the module's 20 `cpp_*`
+  references in the exe (215 `rs_main_loop_*` symbols).
 - **cargo test --release**: 267 passed (main_loop's host test: the summoner.cfg decisions).
 - **The difftest** (`node tools/rust-main_loop-difftest.mjs`, defaults): frame mode 36,000 cases (2,000 per sequencer),
   wait mode 4 x 1,800 cases (each mix of present / missing timer functions), crash mode 6 records (access violation with
@@ -186,3 +188,25 @@ All Observed, 2026-12-20, on this branch.
   renaming them with llvm-objcopy would also have renamed the shim `rs_main_loop_cb_RecordExceptionInfo`'s reference).
 - CreateProcessA, SetUnhandledExceptionFilter and the timer functions are redirected to mocks (`__imp_` pointers with
   llvm-objcopy) so the test never starts a process or installs a filter.
+
+## What the lead must run
+
+- `node tools/rust-main_loop-difftest.mjs` (0 differences) and `--mutate all --cases 18000` (23 of 23 caught).
+- The acceptance (requested of the game agent): the whole batch settled vs `--rust` (main_loop is start-up and every
+  frame), `--rust-check` with no `rust main_loop: ... differs`, the planted crash (`[Debug] PlantCrash=<frame>`: both builds
+  write errorlog.txt; compare with the time line and the hex addresses masked), a free run with `[Experimental]
+  FrameRateCap` for frametime_wait_us, and the two planted faults (patches in the round folder: `main_loop\fault-easy.patch`,
+  the interface not drawn: GrTrace / GlTrace / PixTrace; `fault-hard.patch`, level_time no longer advances: only the state
+  trace's camera column sees it).
+- After helper_a's device 1 is on main: replace the glue shims `rs_main_loop_cb_file_ctor` / `_dtor` with
+  `file_objects_File_ctor` / `_dtor` (two names in main_loop.rs; the behaviour is the same: the public File constructor
+  forwards to helper_a's Rust under `RUST_FILE_OBJECTS`).
+
+## Open risks
+
+- Every sequencer is trace-only: the in-game proof is the batch (settled against `--rust`), which the difftest's mocks
+  cannot replace (the mocks know nothing of what the callees do).
+- The crash report's text is compared in-process by the difftest; the planted crash compares the files of two processes
+  (ASLR moves module bases between them: mask the hex addresses).
+- `--rust-check`'s RecordExceptionInfo comparison runs inside a crash: if the Rust's dry run itself faulted, the process
+  would end in the filter (the C++ report is already written by then).
