@@ -138,3 +138,51 @@ writer's round-12 scenarios and four older ones. So every "a?" above is class (a
 | `saveload-delete-yes` | saveload_delete_save, savegame::read_thumbnail_file |
 | `writer-saveload-playmenu-v3` | saveload_save_to_slot, savegame::read_thumbnail_file |
 | `writer-saves-automap-labels` | automap_labels_save |
+
+## Check results (Observed, 2026-12-20)
+
+- **Difftest** (`node tools/rust-console_saves-difftest.mjs`, through the build lock): **0 differences in 100,000 cases**
+  over the 44 functions it calls (all but `savegame_alloc`), 17:51. Each case runs both sides on the same random world
+  (the console's parse state and flags, string_buffer, every command's variable, savegame_state and the first 64 KB of
+  its buffer, the save list, the automap labels, the command-line list, the objects under construction) with logging
+  stand-ins for every call out (frame objects included: their constructions and destructions are logged too, so a
+  missing or extra `File` shows), and compares the result, the error jump, the call log, the world and the file
+  `cmd_levelchars` wrote.
+- **Mutants** (`--mutate all`): one per function, 44. Phase A: 26 of 29 caught at first; the three misses changed
+  nothing observable (a memmove length the next store overwrites, a line length of exactly 254, the value 30) and were
+  replaced by mutants that do. The full run's numbers: see the round's records (MUTANT_RESULT).
+- **Strict sweep** of the 16 units (`VC6_STRICT=1 ... --only <the 16 units> --check src/decomp/vc6-matches.txt`):
+  652 match, **0 lost** (17:11).
+- **`cargo test --release`**: 266 passed (the module is `#![cfg(not(test))]`: it calls C names).
+- **`--rust` link** (experimental clang x64): unresolved 0, multiply defined 0, `.addr` written (17:19).
+- **`--retire console_saves` link**: unresolved 0, multiply defined 0; `llvm-nm` shows none of the module's `cpp_*`
+  references nor its `*_cs_cpp` classes in the exe (17:50).
+
+## Settle sites
+
+None: no never-written read was found in the 45 functions (Inferred from reading each; the difftest's 0xAA-filled
+constructor buffers show the constructors write the same bytes as the references).
+
+## Traps found
+
+- **llvm-objcopy --redefine-sym takes a glue object's own calls along.** The difftest renames the glue's public
+  definitions so its own public names win; a shim in the same object that calls such a name (process_command,
+  savegame::write) then reached the glue's renamed definition, i.e. the Rust, not the test's stand-in. Fixed by
+  compiling the glue for the difftest with `CONSOLE_SAVES_DIFFTEST` (no public forwarders). Earlier difftests with
+  shims calling their own module's public names may have the same blind spot (Inferred; not checked).
+- `objcopy --weaken-symbol` is not supported for COFF (Observed): the stand-ins for unit functions come from compiling
+  the units with the neighbour modules' defines (RUST_ENGINE_MISC, RUST_AI, RUST_CUTSCENE, RUST_LS_CORE ...), which turn
+  those functions into cpp_ references and free their public names.
+- A rename window cannot rename a constructor whose body declares pointers of its own class (CmdLineParam's
+  `CmdLineParam *tail`): the class macro is undefined again right after the definition's head (cmdline.cpp). The strict
+  sweep of the unit stays 0 lost with that form.
+- The tokenizer's `token[128]` has no bound (engine_misc's get_token; the original's too), see step 3.
+
+## What the lead must run
+
+- The game agent's acceptance (`R12\game\requests.md`, "console_saves"): settled vs `--rust` and `--rust-check` on
+  ai-console, writer-console-gr3d-args, writer-console-combat, writer-console-camera, writer-saveload-playmenu-v3 (with
+  FileTrace), saveload-delete-yes (FileTrace), writer-saves-automap-labels (FileTrace), input_os-sysinfo; a save written
+  by `--rust` loaded by settled and Sum-orig.exe; the two planted faults (`[Debug] RustConsoleSavesFault=1|2`).
+- At the merge: `vsdk/console.h` and `vsdk/os/cmdline.h` gained a protected empty default constructor under
+  `RUST_CONSOLE_SAVES` (allowed by the lead, 2026-12-20); `--retire console_saves` is a bodiesOnly row.
