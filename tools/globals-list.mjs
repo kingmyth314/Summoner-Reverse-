@@ -37,7 +37,7 @@ for (const line of readFileSync(exe.replace(/\.exe$/i, ".map"), "latin1").split(
   const name = sym[1].trim().replace(/\s+/g, "_");   // one field: "guard variable for f()::x" -> guard_variable_for_f()::x
   if (/^\.refptr\.|^__imp_|^\.(data|bss)/.test(name)) continue;
   // Rust: only the unmangled (C) names are listed, but every symbol ends the one before it
-  const keep = !(cur.unit === "rust" && (/^_ZN|^_R|\$|::| /.test(name) || name.startsWith(".")));
+  const keep = !(cur.unit === "rust" && (/^_ZN|^_R|\$|::| |^__declspec/.test(name) || name.startsWith(".")));
   const last = cur.syms[cur.syms.length - 1];
   if (last && last.addr === addr && last.name === name) continue;   // the map repeats names
   cur.syms.push({ addr, name, keep });

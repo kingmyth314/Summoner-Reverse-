@@ -676,6 +676,17 @@ static int ti_cb(const char *fmt, ...)
         _snprintf(buf, sizeof buf, "%lld", v.i);
         break;
     }
+    if (!strncmp(name, "_unk", 4) && v.conv != 'f' && v.conv != 's' && v.conv != 'p') {
+        // an "_unk" whole number that holds an address of the exe image or of a registered range is the int member of
+        // an anonymous union over a pointer (clang's dump lists such members as the record's own: script_action's
+        // _unk08 over its text, door_info's _unk5c/_unk60/_unk70; Observed 2026-12-20): hashed as the pointer
+        unsigned long long a = (unsigned long long)v.i & 0xffffffffull;
+        if (a && ((a >= image_lo && a < image_hi) || range_find(a))) {
+            char pb[200];
+            fmt_ptr(pb, sizeof pb, (const void *)(size_t)a);
+            _snprintf(buf, sizeof buf, "as-ptr:%s", pb);
+        }
+    }
     emit(name, buf);
     raw_unresolved = false;
     return 0;
@@ -1125,7 +1136,7 @@ static const ti_table ti_tables[] = {
         rec_begin(1); char b[64]; _snprintf(b, sizeof b, "%d %d", ca_preload_count, ca_preload_size); emit("count_size", b); rec_end();
         bytes(ca_preload_data, (size_t)clampi(ca_preload_size, (int)sizeof ca_preload_data));
       }, NULL },
-    { "ca_characters", ca_char_table, "~next,~prev" },   // skeleton list links as the file holds them (never relocated)
+    { "ca_characters", ca_char_table, "next,prev" },   // the skeleton list links (run-time addresses; the 48-level run differed there between runs)
     { "ca_string_pool", [] { str_pool(ca_string_pool); }, NULL },
     { "cutscene_script", [] {
         recs(cutscene_script_objects, clampi(cutscene_script_object_count, COUNTOF(cutscene_script_objects)));

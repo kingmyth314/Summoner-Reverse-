@@ -92,7 +92,46 @@ address table (`modern_sum_va` with the Sum.exe addresses in that unit's comment
 
 A table you fill that is not in the list: write its global, type and count to `R12\helper_b\requests.md`.
 
-(Results below.)
+### Results (2026-12-20)
+
+All results below are **Observed**, on the 64-bit experimental clang builds of the worktree.
+
+**The plain build, twice:**
+- The short Undead Rider scenario (load and 120 frames: points `init` and `level rand-forestnite1`) gave identical images.
+- The 48-level scenario (`tools/repro/tableimage-levels48.txt`, 11,700 frames, 50 points) ran without a fault, but showed two
+  problems in the first version:
+  - The BSP walk visited shared subtrees again and again: 15 million records in one level and a 554 MB file. It now walks the
+    BSP pool in order.
+  - A `vector3` field faulted the walk: it arrives as `*%p`, see above. The fault handler (`TableImageVerbose`, the vectored
+    handler) named the table, record and field.
+
+**Settled twice** (`--define SETTLE_UNINIT`), four scenarios:
+- Identical at once: short and `conversation-merden`.
+- `characters-levels` and the 48-level run differed between the two runs, in `conversation` only. The cause was
+  `dialogue_action`'s int aliases of its anonymous unions (`_unk00` and others, which hold pointer bits) and its `flag` read
+  for kinds that do not set it.
+- After the fix, `characters-levels` was identical over 8 points and 568 table images.
+- The 48-level run is repeated in the final batch (below).
+
+**The planted fault:** `xp_level_table[7].groups[2].ap++` at the end of `experience_parse_table`, in a build of its own, never
+committed. Against plain, `table-image-diff` printed `xp_levels: records that differ: 1 (first: 7)` and
+`[7] groups[2].ap: 3 | 4`.
+
+**Fixed after the first runs** (each one seen in a dump):
+- `door_info::key` is a `PTR32`. Clang's dump passes such a pointer with its upper half undefined (`0x3fc99999_01069288`), so
+  only the low 32 bits are used.
+- Fields that the 64-bit build reads wider than the file wrote are written as numbers (`~name` in a table's list, `raw:<hex>`,
+  not counted):
+  - a BSP leaf's `data`, which holds numbers;
+  - the skeleton list links `next` and `prev`, which come from the file and are never relocated.
+- Some grid rows' `cells` read as two floats (`0x3dfc0000_3dc40000`): `pf_grid ~cells`. **Unknown** whether this is the walk or
+  the loader. Left for the path_assets lane to read.
+
+**Cost:**
+- Off: one test per frame.
+- On, **Observed** in the log's times (not measured, the machine is shared): a level point takes about 0.3 to 1.7 s; `init`
+  about 0.1 s.
+- The 48-level file is about 30 MB with the BSP fix.
 
 ## The start-up order
 
@@ -103,7 +142,17 @@ A table you fill that is not in the list: write its global, type and count to `R
   units' initialisers run in reverse link order. Not observed by running.
 
 The plain experimental x64 exe of 2026-12-20 has 120 initialisers. The tool lists them in that order and compares two exes by
-function name.
+function name: the order of the initialisers both exes have, then the ones only one of them has, each with the initialiser
+that runs before it.
+
+**Observed, 2026-12-20: settled (120 initialisers) against `--rust` (125), the worktree's builds after merging main
+3f8141d0.** The 118 initialisers both have run in the same order.
+
+| Only in | Initialisers | Reason |
+|---|---|---|
+| settled | `_GLOBAL__sub_I_unnamed_localize_0x503f60.cpp`, `_GLOBAL__sub_I_objects.cpp` | **Inferred:** Rust owns these units' data (localize since round 2, the object slots since round 3), so the C++ initialisers of those objects are not linked. |
+| `--rust` | the glue units `rust_parse_strings`, `rust_objects`, `rust_ls_wolong`, `rust_level_load`, `rust_ai_think` | They run first, right after libc++'s `chrono` initialiser. |
+| `--rust` | `level_script_ionaext`, `level_script_eleh` | **Unknown:** the C++ initialisers these two units have only in the Rust build. Left for round 13. |
 
 ## The globals image
 

@@ -20,12 +20,12 @@ function read(file) {
   for (const line of readFileSync(file, "latin1").split(/\r?\n/)) {
     if (line.startsWith("P ")) { p = { label: line.split(" ")[2], objs: [], dumps: new Map() }; points.push(p); continue; }
     if (!p) continue;
-    if (line.startsWith("G ")) { const [, unit, name, size, hash] = line.split(" "); p.objs.push({ unit, name, size: Number(size), hash }); }
+    if (line.startsWith("G ")) { const [, unit, name, size, hash, raw] = line.split(" "); p.objs.push({ unit, name, size: Number(size), hash, raw }); }
     else if (line.startsWith("D ")) {
-      const m = /^D (\S+) (\d+) (.*)$/.exec(line);
+      const m = /^D (\S+) (\d+) (\S+)(?: (\S+))?$/.exec(line);
       if (!m) continue;
       if (!p.dumps.has(m[1])) p.dumps.set(m[1], new Map());
-      p.dumps.get(m[1]).set(Number(m[2]), m[3]);
+      p.dumps.get(m[1]).set(Number(m[2]), { text: m[3], raw: m[4] });
     }
   }
   for (const pt of points) {
@@ -45,7 +45,7 @@ for (let i = 0; i < Math.min(A.length, B.length); i++) {
     const ob = pb.byKey.get(k);
     if (!ob) { onlyA.push(`${oa.unit}:${oa.name}`); continue; }
     if (oa.size !== ob.size) size.push(`${k} (${oa.size} | ${ob.size})`);
-    else if (oa.hash !== ob.hash) diff.push(oa.unit === ob.unit ? `${oa.unit}:${oa.name}` : `${oa.name} (${oa.unit} | ${ob.unit})`);
+    else if (oa.hash !== ob.hash && !(oa.raw && oa.raw === ob.raw)) diff.push(oa.unit === ob.unit ? `${oa.unit}:${oa.name}` : `${oa.name} (${oa.unit} | ${ob.unit})`);
   }
   for (const [k, ob] of pb.byKey) if (!pa.byKey.has(k)) onlyB.push(`${ob.unit}:${ob.name}`);
   const total = diff.length + onlyA.length + onlyB.length + size.length;
@@ -57,8 +57,10 @@ for (let i = 0; i < Math.min(A.length, B.length); i++) {
   for (const name of diff.map((d) => d.replace(/^[^:]*:/, "").replace(/ \(.*$/, ""))) {
     const da = pa.dumps.get(name), db = pb.dumps.get(name);
     if (!da || !db) continue;
-    const offs = [...new Set([...da.keys(), ...db.keys()])].sort((x, y) => x - y).filter((o) => da.get(o) !== db.get(o));
-    for (const o of offs.slice(0, 12)) console.log(`    ${name}+${o}: ${da.get(o)} | ${db.get(o)}`);
+    const same = (x, y) => x && y && (x.text === y.text || (x.raw !== undefined && x.raw === y.raw));
+    const offs = [...new Set([...da.keys(), ...db.keys()])].sort((x, y) => x - y).filter((o) => !same(da.get(o), db.get(o)));
+    if (!offs.length) console.log(`    ${name}: every word equal as text or as raw bytes (numbers that look like addresses)`);
+    for (const o of offs.slice(0, 12)) console.log(`    ${name}+${o}: ${da.get(o)?.text} | ${db.get(o)?.text}`);
     if (offs.length > 12) console.log(`    ${name}: ${offs.length - 12} more words`);
   }
 }
