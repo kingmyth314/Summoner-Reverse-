@@ -778,3 +778,542 @@ pub unsafe extern "C" fn rs_console_saves_level_create_world_effects() {
         i += 1;
     }
 }
+
+// =====================================================================================================================
+// The functions with frame objects (helper_a's device 1: the C names file_objects_*; constructed in a MaybeUninit slot,
+// destroyed explicitly on every return path, in the C++'s order) and the variadic console_printf (device 3).
+// =====================================================================================================================
+
+pub const F_CONSOLE_COMMAND_CTOR: usize = 2;
+pub const F_CMD_PRINT_TO_FILE: usize = 3;
+pub const F_CONSOLE_PRINTF: usize = 4;
+pub const F_CMDLINEPARAM_CTOR: usize = 6;
+pub const F_CMDLINEPARAM_DTOR: usize = 7;
+pub const F_CMD_SYSINFO: usize = 33;
+pub const F_SAVEGAME_READ: usize = 34;
+pub const F_SAVEGAME_WRITE: usize = 35;
+pub const F_SAVEGAME_BUILD_LAYOUT: usize = 36;
+pub const F_SAVEGAME_READ_INFO: usize = 37;
+pub const F_SAVEGAME_READ_THUMBNAIL_FILE: usize = 38;
+pub const F_SAVEGAME_ALLOC: usize = 39;
+pub const F_SAVEGAME_CTOR: usize = 41;
+pub const F_SAVELOAD_SAVE_TO_SLOT: usize = 42;
+pub const F_SAVELOAD_DELETE_SAVE: usize = 43;
+pub const F_AUTOMAP_LABELS_SAVE: usize = 44;
+
+/// File (vsdk/vfile/file.h): 0x118 bytes, 8-aligned in the 64-bit build (helper_a's devices.md; asserted by the glue).
+#[repr(C, align(8))]
+pub struct FileStore([u8; 0x118]);
+/// TextFile (vsdk/parse/parse.h): 0x58 bytes.
+#[repr(C, align(8))]
+pub struct TextFileStore([u8; 0x58]);
+/// TextBuffer (vsdk/os/vstring.h): 0x20 bytes.
+#[repr(C, align(8))]
+pub struct TextBufferStore([u8; 0x20]);
+
+/// savegame (levelscripts/savegame.h), the fields this module reads (64-bit offsets, asserted by the glue).
+#[repr(C)]
+pub struct savegame_section {
+    pub data: *mut u8,
+    pub size: c_int,
+}
+#[repr(C)]
+pub struct savegame_head {
+    pub buffer: *mut u8,       // +0x00
+    pub buffer_size: c_int,    // +0x08
+    pub used: c_int,           // +0x0c
+    pub header: savegame_section,    // +0x10
+    pub thumbnail: savegame_section, // +0x20
+}
+const _: () = assert!(core::mem::size_of::<savegame_section>() == 0x10);
+
+/// saveload_entry (game/new_saveload.cpp; 0x138 bytes in the 64-bit build).
+#[repr(C)]
+pub struct saveload_entry {
+    pub filename: [c_char; 0x20],
+    pub level: c_int,
+    pub script: c_int,
+    pub level_time: f32,
+    pub time: i64,
+    pub name: [c_char; 0x100],
+}
+const _: () = assert!(core::mem::size_of::<saveload_entry>() == 0x138);
+
+/// automap_label (summoner/automap.h; 0x30 bytes).
+#[repr(C)]
+pub struct automap_label {
+    pub type_: c_int,
+    pub x: f32,
+    pub z: f32,
+    pub layer: c_int,
+    pub text: [c_char; 0x20],
+}
+const _: () = assert!(core::mem::size_of::<automap_label>() == 0x30);
+
+extern "C" {
+    // helper_a's frame objects (module file_objects).
+    fn file_objects_File_ctor(p: *mut FileStore);
+    fn file_objects_File_dtor(p: *mut FileStore);
+    fn file_objects_TextFile_ctor(p: *mut TextFileStore);
+    fn file_objects_TextFile_dtor(p: *mut TextFileStore);
+    fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
+    fn file_objects_TextBuffer_ctor(p: *mut TextBufferStore, buf: *mut c_char, size: c_int, max_lines: c_int);
+    fn file_objects_TextBuffer_dtor(p: *mut TextBufferStore);
+
+    // The members of File, TextFile, TextBuffer and savegame the functions call (shims).
+    fn console_saves_cb_File_open(f: *mut FileStore, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;
+    fn console_saves_cb_File_read(f: *mut FileStore, buf: *mut c_void, len: c_int, min_ver: c_int, unused: c_int) -> c_int;
+    fn console_saves_cb_File_write(f: *mut FileStore, buf: *const c_void, len: c_int);
+    fn console_saves_cb_File_write_line(f: *mut FileStore, text: *const c_char, len: c_int);
+    fn console_saves_cb_File_close(f: *mut FileStore) -> c_int;
+    fn console_saves_cb_File_find(f: *mut FileStore, name: *const c_char, path_id: c_int) -> bool;
+    fn console_saves_cb_File_Delete(f: *mut FileStore, name: *const c_char, path_id: c_int) -> c_int;
+    fn console_saves_cb_File_make_backup(f: *mut FileStore, new_name: *const c_char, name: *const c_char, path_id: c_int) -> c_int;
+    fn console_saves_cb_TextFile_ReadLine(t: *mut TextFileStore, dest: *mut c_char, size: c_int) -> bool;
+    fn console_saves_cb_TextFile_SkipTo(t: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool;
+    fn console_saves_cb_TextFile_SkipPast(t: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool;
+    fn console_saves_cb_TextFile_Expect(t: *mut TextFileStore, s: *const c_char);
+    fn console_saves_cb_TextFile_ParseString(t: *mut TextFileStore, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
+    fn console_saves_cb_TextFile_Close(t: *mut TextFileStore);
+    fn console_saves_cb_TextBuffer_get_text(t: *mut TextBufferStore) -> *mut c_char;
+    fn console_saves_cb_PrintSystemInfo(t: *mut TextBufferStore, unused: c_int, test_ram: bool);
+    fn console_saves_cb_sg_read_header(sg: *mut savegame_head, level_name: *mut c_char, script_name: *mut c_char,
+                                       unk_a8: *mut c_int, level_time: *mut f32, description: *mut c_char,
+                                       version: *mut c_int) -> c_int;
+    /// The savegame member `which` with no argument but this (0 chunk_stub, 1 read_items, 2 read_inventory, 3 read_living,
+    /// 4 read_camera, 5 read_item_objects, 6 read_level_items, 7 read_two_stage, 8 read_automap_labels, 9 write_thumbnail,
+    /// 10 write_items, 11 write_inventory, 12 write_living, 13 write_camera, 14 write_item_objects, 15 clear_buffer,
+    /// 16..29 layout_header .. layout_hot_buttons in savegame_build_layout's order).
+    fn console_saves_cb_sg_member(sg: *mut savegame_head, which: c_int) -> c_int;
+    fn console_saves_cb_sg_write_header(sg: *mut savegame_head, description: *const c_char) -> c_int;
+    fn console_saves_cb_sg_init_buffer(sg: *mut savegame_head, buffer: *mut u8, size: c_int);
+    fn console_saves_cb_sg_level_item_add(sg: *mut savegame_head, name: *const c_char) -> c_int;
+    fn console_saves_cb_sg_write(sg: *mut savegame_head, filename: *const c_char, unk: c_int, description: *const c_char) -> c_int;
+    fn console_saves_cb_file_make_path_dirs(path_id: c_int) -> c_int;
+    fn console_saves_cb_gr_mark_texture_dirty(bm: c_int);
+    fn console_saves_cb_events_parse_table();
+    fn console_saves_cb_level_parse_automap_table();
+    fn console_saves_cb_savegame_build_layout();
+    fn console_saves_cb_chain_config_reset_defaults();
+    fn console_saves_cb_bm_create(format: c_int, w: c_int, h: c_int, data: *mut c_void, palette: *mut c_void, a6: c_int) -> c_int;
+    fn console_saves_cb_conversation_save_state();
+    fn console_saves_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: c_int, y: c_int, n: c_int,
+                                            buttons: *mut *mut c_char, cb: *mut c_void, a8: c_int);
+    fn console_saves_cb_saveload_refresh(save_mode: bool);
+    fn console_saves_cb_xstr(id: c_int) -> *mut c_char;
+
+    static mut path_savegame: c_int;
+    static mut path_tables: c_int;
+    static mut level_time: f32;
+    static mut savegame_file_version: c_int;
+    static mut savegame_state: savegame_head;
+    static mut savegame_buffer: [u8; 0x4b000];
+    static mut savegame_thumbnail_bm: c_int;
+    static mut level_script_event_active: bool;
+    static mut saveload_scroll_pos: c_int;
+    static mut saveload_selected_row: c_int;
+    static mut saveload_entries: [saveload_entry; 1];
+    static mut saveload_name_input: [c_char; 256];
+    static mut saveload_save_mode: bool;
+    static mut cur_level_index: c_int;
+    static mut automap_corners_found: c_int;
+    static mut automap_num_labels: c_int;
+    static mut automap_labels: [automap_label; 32];
+    static automap_label_type_names: [*const c_char; 2];
+    fn console_saves_cb_level_script_name_buf() -> *const c_char;
+
+    fn printf(fmt: *const c_char, ...) -> c_int;
+    fn strncmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
+    fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
+}
+
+macro_rules! slot {
+    ($t:ty) => {
+        core::mem::MaybeUninit::<$t>::uninit()
+    };
+}
+
+// ---- console.cpp: cmd_print_to_file (0x50a030) ----------------------------------------------------------------------
+
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_cmd_print_to_file() {
+    count(F_CMD_PRINT_TO_FILE);
+    if calling_a_command_function != 0 {
+        let mut fs = slot!(FileStore);
+        let f = fs.as_mut_ptr();
+        file_objects_File_ctor(f);
+        let mut line = [0 as c_char; 256];
+        if console_saves_cb_File_open(f, c"console_commands.txt".as_ptr(), 0x80000002u32 as c_int, 9999999) != 0 {
+            file_objects_File_dtor(f);
+            return;
+        }
+        let mut i: c_int = 0;
+        while i < current_command_count {
+            let c = Console_commands[i as usize];
+            if !c.is_null() {
+                if !(*c).description.is_null() {
+                    sprintf(line.as_mut_ptr(), c"%s - %s".as_ptr(), (*c).name, (*c).description);
+                } else {
+                    strcpy(line.as_mut_ptr(), (*c).name);
+                }
+                console_saves_cb_File_write_line(f, line.as_ptr(), -1);
+            }
+            i += 1;
+        }
+        console_saves_cb_File_close(f);
+        file_objects_File_dtor(f);
+    }
+    if doing_help_for_comand != 0 {
+        pr(c"Print out console commands to the text file console.txt".as_ptr());
+    }
+}
+
+// ---- console.cpp: console_printf (0x50aef0), the variadic (device 3) ---------------------------------------------------
+
+extern "C" {
+    fn vsprintf(b: *mut c_char, f: *const c_char, a: core::ffi::VaList<'_>) -> c_int;
+}
+/// The 2 KB buffer is "" initialised (its first byte from a "" literal, then zeros), vsprintf, print_to_console.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_console_printf(fmt: *const c_char, args: ...) {
+    count(F_CONSOLE_PRINTF);
+    let mut buf = [0 as c_char; 2048];
+    vsprintf(buf.as_mut_ptr(), fmt, args);
+    pr(buf.as_ptr());
+}
+
+// ---- unnamed_os: cmd_sysinfo (0x531aa8) -----------------------------------------------------------------------------
+
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_cmd_sysinfo() {
+    count(F_CMD_SYSINFO);
+    if calling_a_command_function != 0 {
+        let mut buffer = [0 as c_char; 0x800];
+        let mut ts = slot!(TextBufferStore);
+        let tb = ts.as_mut_ptr();
+        file_objects_TextBuffer_ctor(tb, buffer.as_mut_ptr(), 0x800, 0);
+        console_saves_cb_PrintSystemInfo(tb, 1, true);
+        pr(console_saves_cb_TextBuffer_get_text(tb));
+        file_objects_TextBuffer_dtor(tb);
+    }
+    if doing_help_for_comand != 0 {
+        pr(c"Shows system info".as_ptr());
+    }
+}
+
+// ---- level_scripts.cpp: the savegame file functions ------------------------------------------------------------------
+
+/// savegame::write (0x4d1c40). unk is not read.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_savegame_write(sg: *mut savegame_head, filename: *const c_char, _unk: c_int,
+                                                         description: *const c_char) -> c_int {
+    count(F_SAVEGAME_WRITE);
+    if console_saves_cb_sg_write_header(sg, description) == 0 {
+        return 0;
+    }
+    // write_thumbnail, two stubs, write_items, write_inventory, write_living, write_camera, write_item_objects, five stubs.
+    const SEQ: [c_int; 13] = [9, 0, 0, 10, 11, 12, 13, 14, 0, 0, 0, 0, 0];
+    for &m in SEQ.iter() {
+        if console_saves_cb_sg_member(sg, m) == 0 {
+            return 0;
+        }
+    }
+    if console_saves_cb_file_make_path_dirs(path_savegame) != 0 {
+        return 0;
+    }
+    let mut fs = slot!(FileStore);
+    let f = fs.as_mut_ptr();
+    file_objects_File_ctor(f);
+    if console_saves_cb_File_open(f, filename, 2, path_savegame) != 0 {
+        file_objects_File_dtor(f);
+        return 0;
+    }
+    console_saves_cb_File_write(f, (*sg).buffer as *const c_void, (*sg).used);
+    let r = if console_saves_cb_File_close(f) != 0 { 0 } else { 1 };
+    file_objects_File_dtor(f);
+    r
+}
+
+/// savegame::read (0x4d25b0): the header, the thumbnail and the rest in three reads; a header result <= 0 is returned as
+/// it is; the first failing check prints its marker.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_savegame_read(sg: *mut savegame_head, filename: *const c_char, _unk: c_int) -> c_int {
+    count(F_SAVEGAME_READ);
+    let mut fs = slot!(FileStore);
+    let f = fs.as_mut_ptr();
+    file_objects_File_ctor(f);
+    let mut unk_a8: c_int = 0;
+    let mut script_name = [0 as c_char; 0x20];
+    let mut level_name = [0 as c_char; 0x80];
+    let mut description = [0 as c_char; 0x100];
+    let r = 'body: {
+        if console_saves_cb_File_open(f, filename, 1, path_savegame) != 0 {
+            break 'body 0;
+        }
+        console_saves_cb_File_read(f, (*sg).buffer as *mut c_void, (*sg).header.size, 0, 0);
+        let result = console_saves_cb_sg_read_header(sg, level_name.as_mut_ptr(), script_name.as_mut_ptr(), &mut unk_a8,
+                                                     addr_of_mut!(level_time), description.as_mut_ptr(),
+                                                     addr_of_mut!(savegame_file_version));
+        if result <= 0 {
+            break 'body result;
+        }
+        let mut start = (*sg).header.size;
+        let n = (*sg).thumbnail.size;
+        console_saves_cb_File_read(f, (*sg).buffer.offset(start as isize) as *mut c_void, n, 0, 0);
+        start += (*sg).thumbnail.size;
+        console_saves_cb_File_read(f, (*sg).buffer.offset(start as isize) as *mut c_void, (*sg).used - start, 0, 0);
+        if console_saves_cb_File_close(f) != 0 {
+            break 'body 0;
+        }
+        // chunk_stub x3, read_items, read_inventory, read_living, read_camera, read_item_objects, chunk_stub,
+        // read_level_items, read_two_stage, read_automap_labels, chunk_stub; markers 1a, 3a .. 14a.
+        const SEQ: [(c_int, &core::ffi::CStr); 13] = [
+            (0, c"1a\n"), (0, c"3a\n"), (0, c"4a\n"), (1, c"5a\n"), (2, c"6a\n"), (3, c"7a\n"), (4, c"8a\n"),
+            (5, c"9a\n"), (0, c"10a\n"), (6, c"11a\n"), (7, c"12a\n"), (8, c"13a\n"), (0, c"14a\n"),
+        ];
+        for &(m, marker) in SEQ.iter() {
+            if console_saves_cb_sg_member(sg, m) == 0 {
+                printf(marker.as_ptr());
+                break 'body 0;
+            }
+        }
+        1
+    };
+    file_objects_File_dtor(f);
+    r
+}
+
+/// savegame::read_info (0x4d2800): the header part only; read_header gets NULL for the version (D7504).
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_savegame_read_info(sg: *mut savegame_head, filename: *const c_char,
+                                                             level_name: *mut c_char, script_name: *mut c_char,
+                                                             unk_a8: *mut c_int, level_time_out: *mut f32,
+                                                             description: *mut c_char, _version: *mut c_int) -> c_int {
+    count(F_SAVEGAME_READ_INFO);
+    let mut fs = slot!(FileStore);
+    let f = fs.as_mut_ptr();
+    file_objects_File_ctor(f);
+    let r = 'body: {
+        if console_saves_cb_File_open(f, filename, 1, path_savegame) != 0 {
+            break 'body 0;
+        }
+        console_saves_cb_File_read(f, (*sg).buffer as *mut c_void, (*sg).header.size, 0, 0);
+        if console_saves_cb_File_close(f) != 0 {
+            break 'body 0;
+        }
+        console_saves_cb_sg_read_header(sg, level_name, script_name, unk_a8, level_time_out, description, null_mut())
+    };
+    file_objects_File_dtor(f);
+    r
+}
+
+/// savegame::read_thumbnail_file (0x4d2910): the header and the thumbnail's size from the file's start.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_savegame_read_thumbnail_file(sg: *mut savegame_head, filename: *const c_char,
+                                                                       _unk: c_int) -> c_int {
+    count(F_SAVEGAME_READ_THUMBNAIL_FILE);
+    let mut fs = slot!(FileStore);
+    let f = fs.as_mut_ptr();
+    file_objects_File_ctor(f);
+    let r = 'body: {
+        if console_saves_cb_File_open(f, filename, 1, path_savegame) != 0 {
+            break 'body 0;
+        }
+        console_saves_cb_File_read(f, (*sg).buffer as *mut c_void, (*sg).thumbnail.size + (*sg).header.size, 0, 0);
+        console_saves_cb_gr_mark_texture_dirty(savegame_thumbnail_bm);
+        if console_saves_cb_File_close(f) != 0 {
+            break 'body 0;
+        }
+        1
+    };
+    file_objects_File_dtor(f);
+    r
+}
+
+/// savegame_build_layout (0x4d4160): the buffer order is the call order; the level item list starts as every $Name: of
+/// level_items.tbl.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_savegame_build_layout() {
+    count(F_SAVEGAME_BUILD_LAYOUT);
+    let mut ts = slot!(TextFileStore);
+    let tf = ts.as_mut_ptr();
+    file_objects_TextFile_ctor(tf);
+    let mut buf = [0 as c_char; 0x100];
+    let sg = addr_of_mut!(savegame_state);
+    level_script_event_active = false;
+    console_saves_cb_sg_member(sg, 15); // clear_buffer
+    for m in 16..30 {
+        console_saves_cb_sg_member(sg, m); // layout_header .. layout_hot_buttons
+    }
+    console_saves_cb_chain_config_reset_defaults();
+    if file_objects_TextFile_Open(tf, c"level_items.tbl".as_ptr(), path_tables) == 0 {
+        console_saves_cb_TextFile_Expect(tf, c"#Level Items".as_ptr());
+        while console_saves_cb_TextFile_SkipPast(tf, c"$Name:".as_ptr(), c"#End".as_ptr()) {
+            console_saves_cb_TextFile_ParseString(tf, buf.as_mut_ptr(), 0x100, b'"' as c_char, b'"' as c_char);
+            console_saves_cb_sg_level_item_add(sg, buf.as_ptr());
+        }
+        console_saves_cb_TextFile_Close(tf);
+    }
+    file_objects_TextFile_dtor(tf);
+}
+
+/// savegame_alloc (0x4d3920), from GameInit; the TextFile local is unused (constructed and destroyed as in the C++).
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_savegame_alloc() {
+    count(F_SAVEGAME_ALLOC);
+    let mut ts = slot!(TextFileStore);
+    let tf = ts.as_mut_ptr();
+    file_objects_TextFile_ctor(tf);
+    let sg = addr_of_mut!(savegame_state);
+    console_saves_cb_events_parse_table();
+    console_saves_cb_level_parse_automap_table();
+    console_saves_cb_sg_init_buffer(sg, addr_of_mut!(savegame_buffer) as *mut u8, 0x4b000);
+    console_saves_cb_savegame_build_layout();
+    printf(c"SAVE GAME ALLOCATED : %d\n".as_ptr(), (*sg).used);
+    savegame_thumbnail_bm = console_saves_cb_bm_create(3, 201, 151, (*sg).thumbnail.data as *mut c_void, null_mut(), -1);
+    file_objects_TextFile_dtor(tf);
+}
+
+// ---- new_saveload.cpp: the save slots ---------------------------------------------------------------------------------
+
+/// saveload_save_to_slot (0x426370): the new row gets the first unused summoner<n>.sav. 0 when the write succeeded.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_saveload_save_to_slot() -> c_int {
+    count(F_SAVELOAD_SAVE_TO_SLOT);
+    let mut fs = slot!(FileStore);
+    let f = fs.as_mut_ptr();
+    file_objects_File_ctor(f);
+    let mut filename = [0 as c_char; 64];
+    let index = saveload_scroll_pos + saveload_selected_row;
+    let entries = addr_of_mut!(saveload_entries) as *mut saveload_entry;
+    if index == 0 && (*entries).level == -1 {
+        let mut i: c_int = 0;
+        loop {
+            sprintf(filename.as_mut_ptr(), c"summoner%d%s".as_ptr(), i, c".sav".as_ptr());
+            i += 1;
+            if !console_saves_cb_File_find(f, filename.as_ptr(), path_savegame) {
+                break;
+            }
+        }
+    } else {
+        strcpy(filename.as_mut_ptr(), (*entries.offset(index as isize)).filename.as_ptr());
+    }
+    console_saves_cb_conversation_save_state();
+    let ok = console_saves_cb_sg_write(addr_of_mut!(savegame_state), filename.as_ptr(), 0,
+                                       addr_of!(saveload_name_input) as *const c_char);
+    file_objects_File_dtor(f);
+    (ok == 0) as c_int
+}
+
+/// saveload_delete_save (0x426700), a message box callback; button 0 = Yes.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_saveload_delete_save(button: c_int) {
+    count(F_SAVELOAD_DELETE_SAVE);
+    let mut fs = slot!(FileStore);
+    let f = fs.as_mut_ptr();
+    file_objects_File_ctor(f);
+    let mut buttons: [*mut c_char; 1] = [console_saves_cb_xstr(213)];
+    if button == 0 {
+        let entries = addr_of_mut!(saveload_entries) as *mut saveload_entry;
+        let e = entries.offset((saveload_scroll_pos + saveload_selected_row) as isize);
+        if console_saves_cb_File_Delete(f, (*e).filename.as_ptr(), path_savegame) != 0 {
+            console_saves_cb_ui_message_box_show(console_saves_cb_xstr(715), console_saves_cb_xstr(716), -1, -1, 1,
+                                                 buttons.as_mut_ptr(), null_mut(), 0);
+        } else {
+            console_saves_cb_saveload_refresh(saveload_save_mode);
+        }
+    }
+    file_objects_File_dtor(f);
+}
+
+// ---- unnamed_worldmap_automap: automap_labels_save (0x430580) ----------------------------------------------------------
+
+/// Copies automap_labels.tbl into automap_labels_temp.tbl up to this level's "#Script:" line (or up to "#End", where the
+/// section is appended), writes the permanent labels, copies the rest (or writes "#End"), then replaces the table. The
+/// first loop does not test ReadLine's result (as the C++). Locals in the C++'s order: tf, del, out; destroyed out, del,
+/// tf.
+#[no_mangle]
+pub unsafe extern "C" fn rs_console_saves_automap_labels_save() -> c_int {
+    count(F_AUTOMAP_LABELS_SAVE);
+    let mut ts = slot!(TextFileStore);
+    let mut ds = slot!(FileStore);
+    let mut os = slot!(FileStore);
+    let tf = ts.as_mut_ptr();
+    let del = ds.as_mut_ptr();
+    let out = os.as_mut_ptr();
+    file_objects_TextFile_ctor(tf);
+    file_objects_File_ctor(del);
+    file_objects_File_ctor(out);
+    let mut line = [0 as c_char; 0x200];
+    let mut header = [0 as c_char; 0x40];
+    let r = 'body: {
+        if cur_level_index == -1 {
+            break 'body 1;
+        }
+        if automap_corners_found == 0 {
+            break 'body 2;
+        }
+        if file_objects_TextFile_Open(tf, c"automap_labels.tbl".as_ptr(), path_tables) != 0 {
+            break 'body 3;
+        }
+        if console_saves_cb_File_open(out, c"automap_labels_temp.tbl".as_ptr(), 0x80000002u32 as c_int, path_tables) != 0 {
+            break 'body 4;
+        }
+        sprintf(header.as_mut_ptr(), c"#Script: \"%s\"".as_ptr(), console_saves_cb_level_script_name_buf());
+        let at_end: bool;
+        loop {
+            console_saves_cb_TextFile_ReadLine(tf, line.as_mut_ptr(), 0x200);
+            if strncmp(line.as_ptr(), c"#End".as_ptr(), 4) != 0 {
+                console_saves_cb_File_write_line(out, line.as_ptr(), -1);
+                if strcmp(line.as_ptr(), header.as_ptr()) == 0 {
+                    console_saves_cb_File_write_line(out, core::ptr::null(), -1);
+                    at_end = !console_saves_cb_TextFile_SkipTo(tf, c"#Script:".as_ptr(), c"#End".as_ptr());
+                    break;
+                }
+            } else {
+                console_saves_cb_File_write_line(out, header.as_ptr(), -1);
+                console_saves_cb_File_write_line(out, core::ptr::null(), -1);
+                at_end = true;
+                break;
+            }
+        }
+        let labels = addr_of_mut!(automap_labels) as *mut automap_label;
+        let mut i: c_int = 0;
+        while i < automap_num_labels {
+            let lab = labels.offset(i as isize);
+            if (*lab).type_ == 0 {
+                sprintf(line.as_mut_ptr(), c"\t$Label:\t\"%s\"".as_ptr(), (*lab).text.as_ptr());
+                console_saves_cb_File_write_line(out, line.as_ptr(), -1);
+                sprintf(line.as_mut_ptr(), c"\t$Type:\t\"%s\"".as_ptr(), automap_label_type_names[(*lab).type_ as usize]);
+                console_saves_cb_File_write_line(out, line.as_ptr(), -1);
+                sprintf(line.as_mut_ptr(), c"\t$Pos:\t\t%f, %f".as_ptr(), w((*lab).x), w((*lab).z));
+                console_saves_cb_File_write_line(out, line.as_ptr(), -1);
+                sprintf(line.as_mut_ptr(), c"\t$Layer:\t%d".as_ptr(), (*lab).layer);
+                console_saves_cb_File_write_line(out, line.as_ptr(), -1);
+                console_saves_cb_File_write_line(out, core::ptr::null(), -1);
+            }
+            i += 1;
+        }
+        if at_end {
+            console_saves_cb_File_write_line(out, c"#End".as_ptr(), -1);
+        } else {
+            while console_saves_cb_TextFile_ReadLine(tf, line.as_mut_ptr(), 0x200) {
+                console_saves_cb_File_write_line(out, line.as_ptr(), -1);
+            }
+        }
+        console_saves_cb_TextFile_Close(tf);
+        if console_saves_cb_File_Delete(del, c"automap_labels.tbl".as_ptr(), path_tables) != 0 {
+            break 'body 5;
+        }
+        console_saves_cb_File_close(out);
+        if console_saves_cb_File_make_backup(out, c"automap_labels.tbl".as_ptr(), c"automap_labels_temp.tbl".as_ptr(),
+                                             path_tables) != 0 {
+            break 'body 6;
+        }
+        0
+    };
+    file_objects_File_dtor(out);
+    file_objects_File_dtor(del);
+    file_objects_TextFile_dtor(tf);
+    r
+}
