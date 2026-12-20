@@ -192,6 +192,14 @@ Counts: 9 ported, 0 compared in check mode, 9 trace-only, 0 left in C++, 0 not p
 - The acceptance (`R12\game\requests.md`) waits for helper_a's devices on main (base.txt) and helper_b's `TableImage`; then merge
   the newest main commit into this branch first.
 
+- **`events_parse_table`'s endless loop on an unknown line (the original's behaviour, Observed 2026-12-20).** In a `$Level:`
+  section, a line that is none of `+Flag:` / `+Int:` / `+Float:` (and not `$Level:` / `#End`) never advances the file. The
+  original does the same: in the counting loop (0x4d3b63-0x4d3c14), when the third Accept fails, `je 0x4d3c04` goes straight back
+  to `Peek("$Level:")` and `Peek("#End")` with the cursor unchanged. The hashing loop after `SetPosition` has the same shape. The
+  C++ and the Rust keep it, and the retail events.tbl has no such line (the difftest's real cases end normally). It stays out of the
+  difftest because both sides would hang, and the loop calls only TextFile members, so the watchdog cannot see it. (The quest loop
+  is different: an unknown line there fails `Expect("+Stage:")` and reaches DebugError.)
+
 ## What the lead must run
 
 - The difftest (through the build lock) and its mutants: `node tools/rust-tables_levels-difftest.mjs`, `--mutate all`.
