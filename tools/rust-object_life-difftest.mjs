@@ -71,7 +71,7 @@ const MUTANTS = [
   ["container_deinit", "game/objects.cpp", "void container::deinit(", "    type = 0;\n}", "    type = 1;\n}"],
   ["effect_object_deinit", "game/unnamed_fx_0x489c40.cpp", "void effect_object::deinit(", "l->character->flags |= 0x200000;", "l->character->flags |= 0x100000;"],
   ["summon_stash", "game/characterinfo.cpp", "void summon_stash_for_cutscene(", "mv->triggers[i].time -= cur_summon->move_trigger_time_left(mv->triggers[i].id) + 0.1f;\n            }", "mv->triggers[i].time -= cur_summon->move_trigger_time_left(mv->triggers[i].id) + 0.2f;\n            }"],
-  ["summon_restore", "game/characterinfo.cpp", "void summon_restore_after_cutscene(", "cur_summon->flags &= ~8;", "cur_summon->flags &= ~9;"],
+  ["summon_restore", "game/characterinfo.cpp", "void summon_restore_after_cutscene(", "cur_summon->flags &= ~8;", "cur_summon->flags &= ~0x88;"],
   ["create_instance", "game/characterinfo.cpp", "character_instance *charinfo_create_character_instance(", "charinfo_level_mem_used += end - start;", "charinfo_level_mem_used += end - start + 1;"],
   ["camseq_pos", "game/unnamed_cutscene_camera_0x493e50.cpp", "vector3 *cutscene_camera_sequence::get_pos(", "return &pos;", "return (vector3 *)&orient;"],
   ["camseq_orient", "game/unnamed_cutscene_camera_0x493e50.cpp", "matrix3 *cutscene_camera_sequence::get_orient(", "return &orient;", "return (matrix3 *)&pos;"],

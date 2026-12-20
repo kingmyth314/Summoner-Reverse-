@@ -63,17 +63,51 @@ destructor, the abstract classes' constructors: helper_a's rule, a destructor ca
 (a) reached in a scenario (cpp-left.md "runs", to be confirmed by the game agent's runs), (b) the difftest with its mutant
 caught, (c) unverified. Function rows of `lanes12.md` that are the same function twice are one row here.
 
-(The table and the counts are filled in from the final runs below.)
+| Function(s) | Address | Mode | Coverage |
+|---|---|---|---|
+| spell_cast_execute | 0x47c5d0 | T | (a) runs; (b) |
+| spell_spawn_creature | 0x47bd30 | C (living order, out, rand; list rebuilt) | (a) runs; (b) |
+| quaternion(const matrix &) | 0x522610 | C | (a); (b) |
+| quaternion(const matrix *) | 0x522790 | C | (a); (b) |
+| Character::process_anim | 0x46adf0 | T | (a); (b) |
+| Character::fill_locomotion_anims | 0x46af70 | C | (a); (b) |
+| Character::anim_lod_skip | 0x46ad10 | C | (a); (b) |
+| obj::deinit | 0x469e10 | T | (a); (b) |
+| item_obj::deinit | 0x46a710 | T | (a); (b) |
+| container::deinit | 0x46a920 | T | (a); (b) |
+| effect_object::deinit | 0x489dc0 | T | (a); (b) |
+| summon_stash_for_cutscene | 0x448000 | T | (a); (b) |
+| summon_restore_after_cutscene | 0x448500 | T | (a); (b) |
+| charinfo_create_character_instance | 0x448de0 | T | (a); (b) |
+| cutscene_camera_sequence::get_pos / get_orient | 0x4943d0 / 0x4943e0 | C | (a); (b) |
+| operator*(float, vector3) | 0x468a90 | C | (a); (b) |
+| Color::Color | 0x5067f0 | C | (a); (b) |
+| empty_function, fx_summon_hook | 0x4f13e0 / folded | C | (a) empty_function; fx_summon_hook (c): never reached, an empty body (no mutant possible) |
+| gr_screenshot | 0x5061f0 | T | (a) writer-shot-jpeg (6 calls); (b) |
+| snd_file_exists | 0x5219a0 | T | (a); (b) |
+| camera_sequence(int) | 0x493f20 | R (abstract class) | (a); no difftest (abstract) |
+| cutscene_camera_sequence() | 0x493f80 | C | (a); empty body |
+| constructors that only write their object (27): ai_state, conversation_controller, conversation_slot, cutscene_entry, cutscene, decal_record, dialogue_box, dialogue_topic_list, effect_object, lobj, projector_record, shadow_record, tentacle_slot, ca_character, character_instance(), vim, ui_container, ui_checkbox, ui_gadget, ui_state_bitmap, gr_light_desc, ui_inputbox, ui_button, ui_slider_base, ui_static, ui_window, item_obj, container, obj() |  | C | (a) (runs, cpp-left.md); (b) for every one with a body (mutant caught); the empty ones (ai_state, dialogue_box, dialogue_topic_list, tentacle_slot, ca_character, vim, ui_gadget) have no mutant |
+| constructors that allocate or reach the world (8): living_combat, conversation, s3d_geom_block, character_instance(ca), skeleton(5 args), spline(n, pts), obj(int), the matrix and matrix43 constructors (5; hot) |  | R | (a); (b) |
+| abstract classes' constructors: dialogue_box_base(), ui_element() |  | R | (a) only (the reference cannot be built) |
+| destructors (19): ai_state, conversation_slot, cutscene, cutscene_camera_sequence, camera_sequence, dialogue_box_base, effect_object, ca_character, character_instance, skeleton, ui_gadget, ui_state_bitmap, ui_element, ui_tooltip, ui_window, item_obj, container |  | R | (a) where cpp-left says runs; never reached: item_obj, cutscene_camera_sequence, camera_sequence, skeleton (b) for skeleton; the empty ones (c) no mutant possible |
 
-## Not ported (5), with the reason (confirmed by reading the callers)
+Counts: **84 functions ported** (22 named rows above plus 62 constructors and destructors); in `--rust-check` 41 compared
+(C), 11 trace-only (T), 32 the Rust in both builds (R). 2 not ported and 2 helper_a's (below). Coverage: (a) 76 (cpp-left.md "runs" and
+writer-shot-jpeg, to be confirmed by the game agent's runs of the `--rust` build); (b) every function the difftest can
+call, with a mutant for each non-empty body; (c) the empty bodies never reached (fx_summon_hook, ~item_obj,
+~cutscene_camera_sequence, ~camera_sequence: nothing to mutate, run only at exit).
 
-- `camera_sequence::camera_sequence(int)` 0x493f20, `cutscene_camera_sequence::cutscene_camera_sequence()` 0x493f80: no default
-  constructor in camera_sequence, so their reference class needs a header edit (helper_a's device notes, "no default
-  constructor"); asked of the lead (`R12\lead\requests.md`). 4 instructions each.
+## Not ported (2 in the lane) and helper_a's (2)
+
 - `vector3::cross` (lanes12: game_spells): the header inline of `vsdk/math/vector.h`; clang emits it as a linkonce copy wherever
-  it is not inlined, so no unit owns a definition to window. Its 64-bit semantics are in the Rust of its callers here.
+  it is not inlined, so no unit owns a definition to window. Its 64-bit semantics are in the Rust of its callers here (the lead
+  accepted, 2026-12-20).
 - `TextBuffer_printf`: helper_a's (device 3), per the brief.
-- `ca_character::ca_character` / `~ca_character` are ported (they are out of line in vsdk/character.cpp in this build).
+- The two camera sequence constructors were first left C++ (no default constructor in camera_sequence); with the lead's
+  allowance (2026-12-20) `engine/camera/camera_sequence.h` has, under `RUST_OBJECT_LIFE`, a protected empty default
+  constructor (layout unchanged, a static_assert), and both are ported. cutscene_camera_sequence's mem-initialiser names
+  camera_sequence, an indirect base of the reference class: the window maps it to the direct base through a typedef.
 
 ## Traps (Observed)
 

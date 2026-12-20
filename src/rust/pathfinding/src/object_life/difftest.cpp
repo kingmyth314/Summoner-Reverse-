@@ -556,6 +556,9 @@ static void prep_skeleton(void *p)
     strcpy(sname, rnd_in(2) ? "walk" : "run");
     strcpy(sfile, rnd_in(2) ? "w.ske" : "r.ske");
 }
+// The 5-argument skeleton constructor's reference calls skeleton::skeleton() (vsdk/skeleton.cpp, not ported: a memset of
+// the object) before the body; in the game the public constructor does not. So the buffer starts zeroed for both.
+static void prep_skeleton_ctor(void *p) { prep_skeleton(p); memset(p, 0, sizeof(skeleton)); }
 #define CF_C(X) { #X "()", sizeof(X), std::is_polymorphic<X>::value, [](void *p) { new (p) X##_ol_cpp(); }, [](void *p) { rs_object_life_##X##_ctor(p); }, prep_none }
 #define CF_D(X) { "~" #X, sizeof(X), std::is_polymorphic<X>::value, [](void *p) { ((X##_ol_cpp *)p)->X##_ol_cpp::~X##_ol_cpp(); }, [](void *p) { rs_object_life_##X##_dtor(p); }, prep_none }
 static const Cf CFS[] = {
@@ -572,7 +575,7 @@ static const Cf CFS[] = {
     { "matrix(r,u,f)", sizeof(matrix), false, [](void *p) { new (p) matrix_ol_cpp(va[0], va[1], va[2]); }, [](void *p) { rs_object_life_matrix_ctor_ruf(p, &va[0], &va[1], &va[2]); }, prep_vec },
     { "matrix(const matrix&)", sizeof(matrix), false, [](void *p) { new (p) matrix_ol_cpp(static_cast<const matrix_ol_cpp &>(ma)); }, [](void *p) { rs_object_life_matrix_ctor_copy(p, &ma); }, prep_vec },
     { "matrix(p,b,h)", sizeof(matrix), false, [](void *p) { new (p) matrix_ol_cpp(fa[0], fa[1], fa[2]); }, [](void *p) { rs_object_life_matrix_ctor_angles(p, fa[0], fa[1], fa[2]); }, prep_vec },
-    { "skeleton(...)", sizeof(skeleton), false, [](void *p) { new (p) skeleton_ol_cpp(sfile, sname, ia & 1, ia, ia & 2); }, [](void *p) { rs_object_life_skeleton_ctor(p, sfile, sname, ia & 1, ia, ia & 2); }, prep_skeleton },
+    { "skeleton(...)", sizeof(skeleton), false, [](void *p) { new (p) skeleton_ol_cpp(sfile, sname, ia & 1, ia, ia & 2); }, [](void *p) { rs_object_life_skeleton_ctor(p, sfile, sname, ia & 1, ia, ia & 2); }, prep_skeleton_ctor },
     { "~skeleton", sizeof(skeleton), false, [](void *p) { ((skeleton_ol_cpp *)p)->skeleton_ol_cpp::~skeleton_ol_cpp(); }, [](void *p) { rs_object_life_skeleton_dtor(p); }, prep_skeleton },
     CF_C(vim),
     { "spline(n,pts)", sizeof(spline), false, [](void *p) { new (p) spline_ol_cpp(ia, va); }, [](void *p) { rs_object_life_spline_ctor(p, ia, va); }, prep_vec },
@@ -766,6 +769,12 @@ static uint64_t r_fxdeinit() { effect_object *f = (effect_object *)fx_store[rnd_
 // The stash needs the summon in a list (party: through the mocks; otherwise both object and living links).
 static void stash_prep()
 {
+    // half the cases take the emerge fast-forward (a summon not yet stashed, its move set)
+    if (cur_summon && rnd_in(2)) {
+        cur_summon->flags &= ~0x800u;
+        cur_summon->obj_flags &= ~1u;
+        if (!cur_summon->cur_move) cur_summon->cur_move = &move_store[0];
+    }
     if (cur_summon && !summon_player) {
         if (!cur_summon->live_next) live_append(&living_list, cur_summon);
         if (!cur_summon->next) { cur_summon->prev = obj_active_list.prev; cur_summon->next = &obj_active_list; obj_active_list.prev->next = cur_summon; obj_active_list.prev = cur_summon; }
