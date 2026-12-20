@@ -42,6 +42,9 @@
 #define SOUND_LIB_PART 2
 #include "engine/rust/sound_lib_rust.h"   // round 9: the world calls go through the check's recorder
 #endif
+#ifdef RUST_TABLES_GAME
+#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
+#endif
 
 // ---- .bss in initialiser order -----------------------------------------------------------------------
 // The help text of the -nosound parameter is a pointer into this unit's .bss (0x2cbf484, after
@@ -862,6 +865,10 @@ int snd_get_sound_info(int handle, snd_sound *out)
 void snd_init_sounds();
 void sounds_parse_entry(TextFile *tf, int index);
 #endif
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define sounds_parse_table cpp_sounds_parse_table
+#endif
 // 0x521a60  Confidence: exact (VC6 8966 byte match with the index incremented after the call, m1019) (EH frame for the TextFile).
 void sounds_parse_table()
 {
@@ -878,6 +885,10 @@ void sounds_parse_table()
         tf.Close();
     }
 }
+#ifdef RUST_TABLES_GAME
+#undef sounds_parse_table
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
 #ifdef RUST_SOUND_LIB
 #define snd_init_sounds sound_lib_cpp_snd_init_sounds
 #define sounds_parse_entry sound_lib_cpp_sounds_parse_entry

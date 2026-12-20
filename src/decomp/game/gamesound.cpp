@@ -34,6 +34,9 @@
 #define GAME_SOUND_UNIT
 #include "engine/rust/game_sound_rust.h"
 #endif
+#ifdef RUST_TABLES_GAME
+#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
+#endif
 
 // Original __FILE__ of this unit (literal 0x59a504).
 #define GAMESOUND_CPP "D:\\projects\\Summoner\\pccode\\Engine\\gamesound\\gamesound.cpp"
@@ -168,6 +171,10 @@ int surface_play_sound(int surface, int kind, const vector3 *pos)
 #undef surface_play_sound
 #endif
 
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define surfaces_parse_table cpp_surfaces_parse_table
+#endif
 // 0x468e30  Confidence: exact (VC6 8966 byte match, w1 / D11001: the missing table is an early return, which
 // makes 8966 keep the zero in EBX to the end; EH states: File is state 0, TextFile state 1).
 // "<level>_surfaces.tbl": a default surface type, then (bitmap name, surface type) pairs.
@@ -202,6 +209,10 @@ void surfaces_parse_table(const char *level_name)
     }
     tf.Close();
 }
+#ifdef RUST_TABLES_GAME
+#undef surfaces_parse_table
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
 
 #ifdef RUST_GAME_SOUND
 #define lobj_face_get_surface cpp_lobj_face_get_surface
@@ -314,6 +325,10 @@ void music_set_volume(float volume)
 #undef music_set_volume
 #endif
 
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define music_feedback_parse_tables cpp_music_feedback_parse_tables
+#endif
 // 0x4691e0  Confidence: exact (VC6 8966 byte match, m1019: an unsigned event index and the event name read into a local before Expect; the event loop is compiled as a pointer walk over
 // feedback_event_names with a separate index).
 // music.tbl: $Name: / $Filename: pairs into music_tracks (strings in feedback_string_pool).
@@ -390,6 +405,10 @@ void music_feedback_parse_tables()
         }
     }
 }
+#ifdef RUST_TABLES_GAME
+#undef music_feedback_parse_tables
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
 
 // Sets both [a][b] and [b][a] of the surface sound table (a pair of surfaces gives one sound).
 #define SET_SURFACE_SOUND(a, b, sound) \
@@ -495,5 +514,15 @@ void feedback_play(int species, int event, const vector3 *pos)
 extern "C" const game_sound_data game_sound_gs_d = {
     &surface_default, surface_types, &num_surface_types, feedback_sounds,
     &feedback_first_sound[0][0], &feedback_sound_count[0][0], &feedback_chance[0][0],
+};
+#endif
+
+#ifdef RUST_TABLES_GAME
+// The Rust port, round 12 (src/rust/notes/tables_game.md): the file statics the two parsers write
+// (surfaces_parse_table, music_feedback_parse_tables), for src/rust/pathfinding/src/tables_game.rs.
+extern "C" const tables_game_gs_data tables_game_gs_d = {
+    surface_type_names, surface_types, &num_surface_types, feedback_event_names,
+    &feedback_first_sound[0][0], &feedback_sound_count[0][0], &feedback_chance[0][0], &num_feedback_sounds,
+    feedback_sounds,
 };
 #endif
