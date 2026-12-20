@@ -29,6 +29,46 @@
 
 #![allow(non_upper_case_globals, non_camel_case_types, non_snake_case, clippy::missing_safety_doc, static_mut_refs)]
 
+/// The decisions of the module worth a host test (cargo test builds only these: the game part refers to C++ globals and
+/// shims that a host test does not link).
+pub mod maths {
+    /// summoner_cfg_load's "loaded": the unsigned test `size > 0x3f` (clang: cmpl $0x3f / ja), so a negative size counts.
+    pub fn cfg_loaded(size: i32) -> bool {
+        (size as u32) > 0x3f
+    }
+    /// summoner_cfg_load's pxo flags from the raw cfg_3c byte: `(flags & ~3) - b + 2`.
+    pub fn pxo_flags(flags: u32, b: u8) -> u32 {
+        (flags & !3u32).wrapping_sub(b as u32).wrapping_add(2)
+    }
+    /// LoadSettings' gr_init argument `cfg_34 ? true : false` as clang passes it: the sign-extended byte as a float.
+    pub fn cfg34_arg(b: u8) -> f32 {
+        b as i8 as i32 as f32
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::maths::*;
+    #[test]
+    fn cfg_decisions() {
+        assert!(cfg_loaded(0x40) && !cfg_loaded(0x3f) && !cfg_loaded(0) && cfg_loaded(-1));
+        assert_eq!(pxo_flags(0xf0, 1), 0xf1);
+        assert_eq!(pxo_flags(0xf3, 0), 0xf2);
+        assert_eq!(pxo_flags(0xf3, 2), 0xf0);
+        assert_eq!(cfg34_arg(1), 1.0);
+        assert_eq!(cfg34_arg(0), 0.0);
+        assert_eq!(cfg34_arg(0xff), -1.0);
+        assert_eq!(cfg34_arg(2), 2.0);
+    }
+}
+
+#[cfg(not(test))]
+pub use game::*;
+
+/// The game part (not built by cargo test).
+#[cfg(not(test))]
+mod game {
+use super::maths;
 use core::ffi::{c_char, c_int, c_void, VaList};
 use core::ptr::{addr_of_mut, null, null_mut};
 
@@ -661,7 +701,7 @@ unsafe fn load_settings() {
     let (w, h) = (res(ri, 0) as i32, res(ri, 1) as i32);
     let mode = if renderer == GR_OPENGL || rs_main_loop_cb_exp_ini_int(cs!("Display"), cs!("Windowed"), 0) != 0 { 200 } else { 201 };
     let wnd = rs_main_loop_cb_os_get_main_wnd();
-    let cfg34 = (*opts()).cfg_34 as i8 as i32 as f32; // movsbl / cvtsi2ss
+    let cfg34 = maths::cfg34_arg((*opts()).cfg_34); // movsbl / cvtsi2ss
     rs_main_loop_cb_gr_init(w, h, renderer, mode, wnd, cfg34, false);
     rs_main_loop_cb_ui_init();
     rs_main_loop_cb_gr_load_reflection_map();
@@ -913,7 +953,7 @@ unsafe fn summoner_cfg_load() {
         let size = if n < 0x40 { n } else { 0x40 };
         rs_main_loop_cb_file_read(f, opts() as *mut c_void, size, 0, 0);
         rs_main_loop_cb_file_close(f);
-        loaded = (size as u32) > 0x3f; // the unsigned test (a negative size counts as loaded)
+        loaded = maths::cfg_loaded(size); // the unsigned test (a negative size counts as loaded)
     }
     if !loaded && rs_main_loop_cb_gr_get_video_memory_mb() <= 8 {
         (*opts()).texture_quality = 0;
@@ -927,8 +967,7 @@ unsafe fn summoner_cfg_load() {
             rs_main_loop_cb_eax_mute_reverb();
         }
     }
-    let b = (*opts()).cfg_3c as u32;
-    *d.pxo_cfg_flags = (*d.pxo_cfg_flags & !3u32).wrapping_sub(b).wrapping_add(2);
+    *d.pxo_cfg_flags = maths::pxo_flags(*d.pxo_cfg_flags, (*opts()).cfg_3c);
     rs_main_loop_cb_file_dtor(f);
 }
 
@@ -1577,3 +1616,4 @@ pub unsafe extern "C" fn rs_main_loop_RecordExceptionInfo(data: *mut c_void, mes
     rs_main_loop_cb_log_close(log);
     0
 }
+} // mod game
