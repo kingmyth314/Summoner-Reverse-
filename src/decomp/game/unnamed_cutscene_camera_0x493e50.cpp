@@ -62,11 +62,22 @@ int cutscene_cam_keys12_count;                                // 0x24435f0
 cquat cutscene_cam_keys8[2 * CUTSCENE_CAM_ROT_KEYS];           // 0x24435f8
 
 // ---- camera_sequence --------------------------------------------------------------------------------
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+#include "engine/rust/object_life_rust.h"
+OL_REF_CAMERA_SEQUENCE
+#define camera_sequence camera_sequence_ol_cpp
+#endif
 // 0x493f20  Confidence: exact.
 camera_sequence::camera_sequence(int state)
 {
     this->state = state;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef camera_sequence
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x493f40 camera_sequence__scalar_deleting_dtor (compiler-generated: dtor, operator delete when bit 0).
 // Confidence: exact.
@@ -74,7 +85,6 @@ camera_sequence::camera_sequence(int state)
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
 #include "engine/rust/object_life_ref.h"
-OL_REF_D(camera_sequence)
 #define camera_sequence camera_sequence_ol_cpp
 #endif
 // 0x493f60  Confidence: exact.
@@ -103,10 +113,23 @@ int camera_sequence::get_state()
 #endif // RUST_EVIL_JOSEPH_RETIRED
 
 // ---- cutscene_camera_sequence -----------------------------------------------------------------------
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+// The reference class derives from cutscene_camera_sequence, so its mem-initialiser names the direct base: the public
+// constructor (the glue's) builds camera_sequence(0) itself, and is skipped for the reference (FO_REF_SKIP).
+typedef cutscene_camera_sequence ol_ccs_base;
+#define cutscene_camera_sequence cutscene_camera_sequence_ol_cpp
+#define camera_sequence(s) ol_ccs_base()
+#endif
 // 0x493f80  Confidence: exact.
 cutscene_camera_sequence::cutscene_camera_sequence() : camera_sequence(0)
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef camera_sequence
+#undef cutscene_camera_sequence
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x493fa0 cutscene_camera_sequence__scalar_deleting_dtor (compiler-generated). Confidence: exact.
 

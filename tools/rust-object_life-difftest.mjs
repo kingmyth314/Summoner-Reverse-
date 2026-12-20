@@ -44,7 +44,7 @@ const UNITS = [
   ["game/spells.cpp", "all"], ["game/objects.cpp", "all"], ["game/characterinfo.cpp", "all"],
   ["game/unnamed_fx_0x489c40.cpp", "all"], ["game/combat.cpp", "all"], ["vsdk/gr.cpp", "all"],
   ["game/unnamed_cutscene_camera_0x493e50.cpp", "all"], ["game/level_script_lenele2aa.cpp", "all"],
-  ["vsdk/unnamed_quaternion_0x5225b0.cpp", "ol"], ["vsdk/unnamed_vector_0x523f30.cpp", "plain"],
+  ["vsdk/unnamed_quaternion_0x5225b0.cpp", "ol"], ["vsdk/unnamed_snd_0x5204c0.cpp", "all"], ["vsdk/unnamed_vector_0x523f30.cpp", "plain"],
   // the constructors' and destructors' units (matrix.cpp with RUST_OBJECT_LIFE alone: its other functions stay the real
   // maths the vector unit and the cast call)
   ["vsdk/matrix.cpp", "ol"],
@@ -78,6 +78,7 @@ const MUTANTS = [
   ["op_mul", "game/combat.cpp", "vector3 operator*(float s, const vector3 &v)", "return vector3(s * v.x, s * v.y, s * v.z);", "return vector3(s * v.x, s * v.z, s * v.z);"],
   ["color", "vsdk/gr.cpp", "Color::Color(int r, int g, int b, int a)", "this->b = (ubyte)b;", "this->b = (ubyte)g;"],
   ["gr_screenshot", "vsdk/gr.cpp", "void gr_screenshot(const char *name, int format, int path_id)", "*d++ = (ubyte)((p >> 3) & 0xfc);", "*d++ = (ubyte)((p >> 2) & 0xfc);"],
+  ["snd_file_exists", "vsdk/unnamed_snd_0x5204c0.cpp", "bool snd_file_exists(const char *name)", "p ? p + 1 : name", "p ? p : name"],
   // the constructors and destructors with a body (the empty ones have nothing to change)
   ["living_combat()", "game/combat.cpp", "living_combat::living_combat()", "    reset();", "    ;"],
   ["conversation()", "game/conversation.cpp", "conversation::conversation()", "level = -1;", "level = -2;"],
@@ -170,7 +171,7 @@ function build(objs, tag) {
   const stubs = [...new Set([...((l0.stdout || "") + (l0.stderr || "")).matchAll(/undefined symbol: (\S+)/g)].map((m) => m[1]))].sort();
   // Functions: C++ names (_Z...) and the C names the units call (rs_*, cpp_* of other modules, ...): a bare return.
   // Data: everything else the linker reports (globals of units not linked): 64 KB of zeros each.
-  const isData = (s) => !s.startsWith("_Z") && !/^(rs_|cpp_|modern_|exp_|rg_|repro_|gl|wgl|__imp_)/.test(s) && !/_cb_|_w_|_p_/.test(s);
+  const isData = (s) => !s.startsWith("_Z") && !/^(rs_|cpp_|modern_|exp_|rg_|repro_|gl|wgl|__imp_|file_objects_|allocators_)/.test(s) && !/_cb_|_w_|_p_/.test(s);
   const fns = stubs.filter((s) => !isData(s)), data = stubs.filter(isData);
   writeFileSync(join(out, `stubs${tag}.s`), "\t.text\n" + fns.map((s) => `\t.globl\t${s}\n${s}:\n\txorl\t%eax, %eax\n\tretq\n`).join("") +
     "\t.bss\n" + data.map((s) => `\t.globl\t${s}\n\t.p2align\t4\n${s}:\n\t.zero\t65536\n`).join(""));

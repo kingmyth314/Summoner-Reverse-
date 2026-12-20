@@ -24,6 +24,8 @@
 #define OL_REF_SKELETON struct skeleton_ol_cpp : skeleton { \
     skeleton_ol_cpp(const char *filename, const char *name, bool is_state, int unused, bool root_rotation); \
     ~skeleton_ol_cpp(); };
+#define OL_REF_CAMERA_SEQUENCE struct camera_sequence_ol_cpp : camera_sequence { camera_sequence_ol_cpp(int state); \
+    ~camera_sequence_ol_cpp(); };
 #define OL_REF_SPLINE struct spline_ol_cpp : spline { spline_ol_cpp(int n, const vector3 *pts); };
 
 #endif // ENGINE_RUST_OBJECT_LIFE_REF_H

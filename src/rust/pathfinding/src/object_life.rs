@@ -100,7 +100,10 @@ pub const C_CONTAINER_DTOR: usize = 77;
 pub const C_OBJ_CTOR: usize = 78;
 pub const C_OBJ_CTOR_INT: usize = 79;
 pub const C_GR_SCREENSHOT: usize = 80;
-pub const C_COUNT: usize = 81;
+pub const C_CAMERA_SEQUENCE_CTOR: usize = 81;
+pub const C_CUTSCENE_CAMERA_SEQUENCE_CTOR: usize = 82;
+pub const C_SND_FILE_EXISTS: usize = 83;
+pub const C_COUNT: usize = 84;
 
 /// The quaternion conversions and the small float functions, as plain functions on values (host-testable).
 #[path = "object_life/maths.rs"]

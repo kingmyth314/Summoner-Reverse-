@@ -837,6 +837,10 @@ snd_sound *snd_get_sound(int handle)
     return NULL;
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define snd_file_exists cpp_snd_file_exists
+#endif
 // 0x5219a0  Confidence: exact (EH frame for the File).
 bool snd_file_exists(const char *name)
 {
@@ -845,6 +849,10 @@ bool snd_file_exists(const char *name)
 
     return f.find(p ? p + 1 : name, 9999999);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef snd_file_exists
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x521a30  Confidence: exact (the record copy is REP MOVSD of 16 dwords).
 int snd_get_sound_info(int handle, snd_sound *out)

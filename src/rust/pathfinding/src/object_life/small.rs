@@ -213,3 +213,37 @@ pub unsafe extern "C" fn rs_object_life_gr_screenshot(name: *const i8, format: i
     }
     object_life_cb_delete_array(buf);
 }
+
+// ---- the camera sequences' constructors (game/unnamed_cutscene_camera_0x493e50.cpp) -------------------------------
+/// camera_sequence::camera_sequence(int) 0x493f20: state at +0x8.
+#[no_mangle]
+pub unsafe extern "C" fn rs_object_life_camera_sequence_ctor(p: *mut u8, state: i32) {
+    count(C_CAMERA_SEQUENCE_CTOR);
+    wr::<i32>(p, 0x8, state);
+}
+/// cutscene_camera_sequence::cutscene_camera_sequence 0x493f80: an empty body (the base call is the compiler's).
+#[no_mangle]
+pub unsafe extern "C" fn rs_object_life_cutscene_camera_sequence_ctor(_p: *mut u8) {
+    count(C_CUTSCENE_CAMERA_SEQUENCE_CTOR);
+}
+
+// ---- snd_file_exists (vsdk/unnamed_snd_0x5204c0.cpp) ----------------------------------------------------------------
+extern "C" {
+    fn object_life_cb_file_find(f: *mut u8, name: *const i8, path_id: i32) -> bool;
+    fn strrchr(s: *const i8, c: i32) -> *const i8;
+}
+/// snd_file_exists 0x5219a0: the name after its last backslash, searched in every path (9999999); its File is the C++
+/// object, built and destroyed through helper_a's C names around the search.
+#[no_mangle]
+pub unsafe extern "C" fn rs_object_life_snd_file_exists(name: *const i8) -> bool {
+    count(C_SND_FILE_EXISTS);
+    #[repr(C, align(8))]
+    struct FileStore([u8; FILE_SIZE]);
+    let mut fs = core::mem::MaybeUninit::<FileStore>::uninit();
+    let f = fs.as_mut_ptr() as *mut u8;
+    file_objects_File_ctor(f);
+    let p = strrchr(name, b'\\' as i32);
+    let r = object_life_cb_file_find(f, if p.is_null() { name } else { p.add(1) }, 9999999);
+    file_objects_File_dtor(f);
+    r
+}

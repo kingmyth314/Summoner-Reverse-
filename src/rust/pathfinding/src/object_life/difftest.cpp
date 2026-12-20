@@ -331,7 +331,8 @@ void character_instance::process(float t, bool visible, int lod) { lg("instance_
 float character_instance::get_anim_length(int anim) { lg("get_anim_length", anim); return 1.0f + answer(300) * 0.01f; }
 void character_instance::clear_action_anims() { lg("clear_action_anims", (uint64_t)(uintptr_t)this); }
 void character_instance::clear_state_anims() { lg("clear_state_anims", (uint64_t)(uintptr_t)this); }
-character_instance::character_instance(ca_character *ch) { lg("character_instance", (uint64_t)(uintptr_t)ch); character = ch; }
+// the public constructor: the Rust, as in --rust (the glue's shim reaches the glue's own copy, which forwards there too)
+character_instance::character_instance(ca_character *ch) { rs_object_life_character_instance_ctor_ca(this, ch); }
 void container::remove_item(item_obj *it) { lg("container_remove_item", (uint64_t)(uintptr_t)this, (uint64_t)(uintptr_t)it); }
 void container::clear() { lg("container_clear", (uint64_t)(uintptr_t)this); num_items = 0; }
 void StringPool::Reset() { lg("StringPool::Reset", (uint64_t)(uintptr_t)this); }
@@ -488,7 +489,6 @@ OL_REF_CD(ui_window)
 extern int skeleton_count, skeleton_count_limit, skeleton_mem_used;
 // the calls the bodies make (logged)
 void GameTimer::invalidate() { lg("GameTimer::invalidate", (uint64_t)(uintptr_t)this); *(int *)this = -7; }
-void living_combat::reset() { lg("living_combat::reset", (uint64_t)(uintptr_t)this); }
 void conversation::clear() { lg("conversation::clear", (uint64_t)(uintptr_t)this); }
 void conversation_slot::reset() { lg("conversation_slot::reset", (uint64_t)(uintptr_t)this); }
 void s3d_geom_block::clear() { lg("s3d_geom_block::clear", (uint64_t)(uintptr_t)this); }
@@ -644,6 +644,16 @@ void File::write_uint8(ubyte v) { lg("File::write_uint8", v); }
 void File::write_uint16(ushort v) { lg("File::write_uint16", v); }
 void File::write(const void *buf, int len) { uint64_t s = 0; for (int i = 0; i < len; i++) s = s * 131 + ((const ubyte *)buf)[i]; lg("File::write", s, len); }
 int File::close() { lg("File::close"); return 0; }
+bool File::find(const char *name, int path_id)
+{
+    uint64_t n = 0;
+    for (const char *p = name; *p; p++) n = n * 31 + (unsigned char)*p;
+    lg("File::find", n, path_id);
+    return answer(2);
+}
+static const char *snd_names[] = { "wind.wav", "data\\sounds\\wind.wav", "a\\b\\", "\\x.wav", "" };
+static uint64_t c_snd() { return cpp_snd_file_exists(snd_names[rnd_in(5)]); }
+static uint64_t r_snd() { return rs_object_life_snd_file_exists(snd_names[rnd_in(5)]); }
 static void shot_pick()
 {
     static const int fmts[] = { 3, 6, 7 };
@@ -796,6 +806,7 @@ static const Fn FNS[] = {
     { "op_mul", c_mul, r_mul },
     { "color", c_color, r_color },
     { "gr_screenshot", c_shot, r_shot },
+    { "snd_file_exists", c_snd, r_snd },
 };
 
 int main(int argc, char **argv)
