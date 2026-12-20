@@ -1107,6 +1107,7 @@ pub unsafe extern "C" fn rs_ls_common_lc_find_by_name(name: *const c_char) -> c_
 }
 
 extern "C" {
+    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_ls_core_name_hash_nocase")]
     fn rs_ls_common_cb_name_hash_nocase(s: *const c_char) -> u32;
 }
 

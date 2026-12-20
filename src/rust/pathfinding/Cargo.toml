@@ -27,6 +27,11 @@ std_host = []
 # to measure what the differential test catches. Never for the game.
 naive_f32 = []
 naive_int = []
+# Round 12's pilots (2026-12-20, notes/pilots-r12.md). link-build sets them; a normal --rust build never does:
+# data_pilot for --define RUST_DATA_PILOT (game/new_journal.cpp's data defined in Rust); retired_ls_common when --retire
+# lists ls_common (its Rust calls the other modules' Rust directly instead of through the C++ glue).
+data_pilot = []
+retired_ls_common = []
 
 [profile.release]
 panic = "abort"
