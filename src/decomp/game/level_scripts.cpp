@@ -3190,6 +3190,10 @@ void savegame_alloc()
 }
 
 // ---- events.tbl, the automap tables ----------------------------------------------------------------------
+#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_LEVELS
+#define events_parse_table cpp_events_parse_table
+#endif
 // 0x4d39c0  Confidence: exact (m-1020c: the $Level: loop a top-tested `while (!Accept("#End"))`, the
 // language name lowered through an index, so 8966 makes the pointer after the first-character test; D14702).
 // The language section ("#english", ...)
@@ -3311,7 +3315,15 @@ void events_parse_table()
         }
     }
 }
+#ifdef RUST_TABLES_LEVELS
+#undef events_parse_table
+#endif
+#endif // RUST_TABLES_LEVELS_RETIRED
 
+#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_LEVELS
+#define level_parse_automap_table cpp_level_parse_automap_table
+#endif
 // 0x4d4020  Confidence: exact. The number of automap layers of each level: the highest $AutomapPC: number
 // in <level>.tbl's #Automap section.
 void level_parse_automap_table()
@@ -3344,6 +3356,10 @@ void level_parse_automap_table()
         level_script_table[i].automap_layers = layers;
     }
 }
+#ifdef RUST_TABLES_LEVELS
+#undef level_parse_automap_table
+#endif
+#endif // RUST_TABLES_LEVELS_RETIRED
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -4380,6 +4396,10 @@ int quest_get_current_step(int quest)
 #endif
 #endif // RUST_LS_CORE_RETIRED
 
+#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_LEVELS
+#define script_filenames_parse_table cpp_script_filenames_parse_table
+#endif
 // 0x4d6100  Confidence: exact (m-1020c: both loops are top-tested whiles, `while (!Accept("#End"))` and
 // `while (Accept("+Script:"))`, and every save info field goes through CONVERSATION_SAVE_INFO; D14702).
 // Up to 7 +Script: names per level with their +Dialogue: speaker and topic
@@ -4426,6 +4446,10 @@ void script_filenames_parse_table()
         tf.Close();
     }
 }
+#ifdef RUST_TABLES_LEVELS
+#undef script_filenames_parse_table
+#endif
+#endif // RUST_TABLES_LEVELS_RETIRED
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE

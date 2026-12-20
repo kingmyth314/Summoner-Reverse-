@@ -253,6 +253,10 @@ void cmd_add_xp()
 #endif
 #endif // RUST_GAMEPLAY_RETIRED
 
+#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_LEVELS
+#define level_script_read_town_characters cpp_level_script_read_town_characters
+#endif
 // 0x437a40  Confidence: exact (VC6 byte match, match9; was likely: the local layout: TextFile at esp+0, file name
 // +0x1d0, the seen table
 // +0xd8, the name +0x58). Reads "<script>_script.tbl": "#Town" sets *is_town (never in multiplayer), then
@@ -295,6 +299,10 @@ void level_script_read_town_characters(const char *script_name, bool *is_town, i
     tf.Rewind();
     tf.Close();
 }
+#ifdef RUST_TABLES_LEVELS
+#undef level_script_read_town_characters
+#endif
+#endif // RUST_TABLES_LEVELS_RETIRED
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
