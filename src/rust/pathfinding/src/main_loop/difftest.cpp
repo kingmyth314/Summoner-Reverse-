@@ -355,6 +355,11 @@ int RecordExceptionInfo(PEXCEPTION_POINTERS data, const char *message)
     return r;
 }
 
+// helper_a's device 1 C names (modern/rust_file_objects.cpp defines them the same way; that glue is not linked here).
+#include <new>
+extern "C" void file_objects_File_ctor(void *p) { new (p) File(); }
+extern "C" void file_objects_File_dtor(void *p) { ((File *)p)->~File(); }
+
 // ---- the world ------------------------------------------------------------------------------------------------------
 alignas(16) static unsigned char fake_character[sizeof(Character)];
 Character *cur_character = (Character *)fake_character;

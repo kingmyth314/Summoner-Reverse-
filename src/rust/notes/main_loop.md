@@ -96,10 +96,9 @@ they are ported as private Rust functions.
 - **hprintf** is a Rust variadic (`args: ...`, passed on to `wvsprintfA` as the C `va_list`), helper_a's device 3 pattern.
   It has no public C++ name (a static of the unit), so it needs no `FO_VARIADIC_JMP`.
 - **The File locals** (summoner_cfg_load, summoner_cfg_save, level_load, cmd_play_sound) live in a Rust `MaybeUninit`
-  slot of 0x118 bytes, constructed and destroyed explicitly on every path, in the C++ order. Until helper_a's device 1 is
-  merged they are built through the public C++ constructor and destructor (`rs_main_loop_cb_file_ctor` / `_dtor`: placement
-  new in the glue; under `RUST_FILE_OBJECTS` those are helper_a's forwarders to its Rust anyway). Planned: switch to
-  helper_a's C names `file_objects_File_ctor` / `_dtor` once its device is on main.
+  slot of 0x118 bytes, constructed and destroyed explicitly on every path, in the C++ order, through helper_a's device 1
+  (`file_objects_File_ctor` / `_dtor`, merged from main 3f8141d0; before that merge, glue shims doing the same placement
+  new were used).
 - **modern_crash_filter** is a Rust `extern "system"` function handed to `SetUnhandledExceptionFilter` by the Rust WinMain;
   it calls the public `RecordExceptionInfo` (glue), so in `--rust-check` the comparison runs from either side's filter.
 - **frametime_wait_us**: the C++ static stays the reference under its own name (FrameDone's C++ reference still calls it,
@@ -201,9 +200,6 @@ All Observed, 2026-12-20, on this branch.
   FrameRateCap` for frametime_wait_us, and the two planted faults (patches in the round folder: `main_loop\fault-easy.patch`,
   the interface not drawn: GrTrace / GlTrace / PixTrace; `fault-hard.patch`, level_time no longer advances: only the state
   trace's camera column sees it).
-- After helper_a's device 1 is on main: replace the glue shims `rs_main_loop_cb_file_ctor` / `_dtor` with
-  `file_objects_File_ctor` / `_dtor` (two names in main_loop.rs; the behaviour is the same: the public File constructor
-  forwards to helper_a's Rust under `RUST_FILE_OBJECTS`).
 
 ## Open risks
 
