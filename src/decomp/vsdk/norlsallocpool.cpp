@@ -16,7 +16,14 @@
 
 #include <string.h>
 #include "vsdk/os/norlsallocpool.h"
+#ifdef RUST_ALLOCATORS
+#include "engine/rust/allocators_rust.h"  // round 12, allocators: the reference windows below
+#endif
 
+#ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_ALLOCATORS
+#define NoRlsAllocPool NoRlsAllocPool_al_cpp
+#endif
 // 0x532360  Confidence: exact (VC6 byte match, match14; was likely) (store order start, blocks, the two bits, last_allocation).
 NoRlsAllocPool::NoRlsAllocPool()
 {
@@ -26,13 +33,30 @@ NoRlsAllocPool::NoRlsAllocPool()
     can_grow = 0;
     last_allocation = NULL;
 }
+#ifdef RUST_ALLOCATORS
+#undef NoRlsAllocPool
+#endif
+#endif // RUST_ALLOCATORS_RETIRED
 
+#ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_ALLOCATORS
+#define NoRlsAllocPool NoRlsAllocPool_al_cpp
+#endif
 // 0x532380  Confidence: exact (jmp Release).
 NoRlsAllocPool::~NoRlsAllocPool()
 {
     Release();
 }
+#ifdef RUST_ALLOCATORS
+#undef NoRlsAllocPool
+#endif
+#endif // RUST_ALLOCATORS_RETIRED
 
+#ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_ALLOCATORS
+#define NoRlsAllocPool NoRlsAllocPool_al_cpp
+#define Release cpp_Release
+#endif
 // 0x532390  Confidence: exact. Pools set up with Init (a caller's buffer) are left alone.
 void NoRlsAllocPool::Release()
 {
@@ -48,7 +72,17 @@ void NoRlsAllocPool::Release()
         start = NULL;
     }
 }
+#ifdef RUST_ALLOCATORS
+#undef NoRlsAllocPool
+#undef Release
+#endif
+#endif // RUST_ALLOCATORS_RETIRED
 
+#ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_ALLOCATORS
+#define NoRlsAllocPool NoRlsAllocPool_al_cpp
+#define AddBlock cpp_AddBlock
+#endif
 // 0x5323d0  Confidence: exact (VC6 byte match, match14; was exact). 0 = a new block is current, 1 = not owned or out of memory.
 int NoRlsAllocPool::AddBlock()
 {
@@ -66,7 +100,17 @@ int NoRlsAllocPool::AddBlock()
     Reset();
     return 0;
 }
+#ifdef RUST_ALLOCATORS
+#undef NoRlsAllocPool
+#undef AddBlock
+#endif
+#endif // RUST_ALLOCATORS_RETIRED
 
+#ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_ALLOCATORS
+#define NoRlsAllocPool NoRlsAllocPool_al_cpp
+#define InitBlocks cpp_InitBlocks
+#endif
 // 0x532420  Confidence: exact (VC6 byte match, match14; was exact) (neg / sbb / neg is the != 0).
 int NoRlsAllocPool::InitBlocks(int block_size, bool can_grow)
 {
@@ -75,7 +119,17 @@ int NoRlsAllocPool::InitBlocks(int block_size, bool can_grow)
     owns_blocks = 1;
     return AddBlock() != 0;
 }
+#ifdef RUST_ALLOCATORS
+#undef NoRlsAllocPool
+#undef InitBlocks
+#endif
+#endif // RUST_ALLOCATORS_RETIRED
 
+#ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_ALLOCATORS
+#define NoRlsAllocPool NoRlsAllocPool_al_cpp
+#define Init cpp_Init
+#endif
 // 0x532460  Confidence: exact.
 void NoRlsAllocPool::Init(void *buffer, int size)
 {
@@ -85,7 +139,17 @@ void NoRlsAllocPool::Init(void *buffer, int size)
     block_size = size;
     Reset();
 }
+#ifdef RUST_ALLOCATORS
+#undef NoRlsAllocPool
+#undef Init
+#endif
+#endif // RUST_ALLOCATORS_RETIRED
 
+#ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_ALLOCATORS
+#define NoRlsAllocPool NoRlsAllocPool_al_cpp
+#define Reset cpp_Reset
+#endif
 // 0x532480  Confidence: exact (tail jump to Align).
 void NoRlsAllocPool::Reset()
 {
@@ -94,7 +158,17 @@ void NoRlsAllocPool::Reset()
         Align();
     }
 }
+#ifdef RUST_ALLOCATORS
+#undef NoRlsAllocPool
+#undef Reset
+#endif
+#endif // RUST_ALLOCATORS_RETIRED
 
+#ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_ALLOCATORS
+#define NoRlsAllocPool NoRlsAllocPool_al_cpp
+#define Alloc cpp_Alloc
+#endif
 // 0x532490  Confidence: exact. A growing pool starts a new block when the current one is short; the
 // rest of the old block is lost.
 void *NoRlsAllocPool::Alloc(int size)
@@ -110,6 +184,11 @@ void *NoRlsAllocPool::Alloc(int size)
     last_allocation = p;
     return p;
 }
+#ifdef RUST_ALLOCATORS
+#undef NoRlsAllocPool
+#undef Alloc
+#endif
+#endif // RUST_ALLOCATORS_RETIRED
 
 // 0x5324e0  Confidence: exact (memset expanded: rep stosd / rep stosb).
 void *NoRlsAllocPool::AllocZeroed(int size)
@@ -121,6 +200,11 @@ void *NoRlsAllocPool::AllocZeroed(int size)
     return p;
 }
 
+#ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_ALLOCATORS
+#define NoRlsAllocPool NoRlsAllocPool_al_cpp
+#define Align cpp_Align
+#endif
 // 0x532510  Confidence: exact (the clamp: sets / dec / and is `r < 0 ? 0 : r`).
 void NoRlsAllocPool::Align()
 {
@@ -131,6 +215,11 @@ void NoRlsAllocPool::Align()
     int r = (int)(start + block_size - current);
     remaining = r < 0 ? 0 : r;
 }
+#ifdef RUST_ALLOCATORS
+#undef NoRlsAllocPool
+#undef Align
+#endif
+#endif // RUST_ALLOCATORS_RETIRED
 
 // 0x532540  Confidence: exact (loop shape). The current block counts its used bytes, every older block
 // counts in full (its tail is not known any more).
