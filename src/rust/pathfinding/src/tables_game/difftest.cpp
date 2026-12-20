@@ -170,6 +170,16 @@ int packfile_find_in_packfile(const char *vpp, const char *name, int *size, int 
     return 1;
 }
 void modern_ft_table_open(const char *, const char *, int) {}
+// helper_a's device 1 (modern/rust_file_objects.cpp, rust_allocators.cpp: the C names over the public constructors), as
+// those glue files define them, so the Rust frames (rs_tables_game_frame_*) run here as in the game.
+extern "C" {
+void file_objects_TextFile_ctor(void *p) { new (p) TextFile(); }
+void file_objects_TextFile_dtor(void *p) { ((TextFile *)p)->~TextFile(); }
+void file_objects_File_ctor(void *p) { new (p) File(); }
+void file_objects_File_dtor(void *p) { ((File *)p)->~File(); }
+void allocators_NoRlsAllocPool_ctor(void *p) { new (p) NoRlsAllocPool(); }
+void allocators_NoRlsAllocPool_dtor(void *p) { ((NoRlsAllocPool *)p)->~NoRlsAllocPool(); }
+}
 File::File() { memset((void *)this, 0, sizeof *this); }
 File::~File() {}
 bool File::find(const char *name, int path_id)

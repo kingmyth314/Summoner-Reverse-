@@ -1830,3 +1830,115 @@ pub unsafe extern "C" fn rs_tables_game_conversation_parse_table(conv: *mut u8, 
     }
     0
 }
+
+// ---- The frames (round 12's frame-object device, helper_a: file_objects_*, allocators_*) --------------------------
+// With RUST_FILE_OBJECTS the glue's public names call these: the Rust owns the C++'s locals (File, TextFile,
+// TextFilePosition, the pending pools and their buffers), constructs them in the C++'s order and destroys them in the
+// reverse order on the one return path, as the C++ compiler does. A DebugError never returns (the game), so it skips
+// the destructors on both sides alike.
+
+#[repr(C, align(8))]
+struct TextFileStore([u8; 0x58]);
+#[repr(C, align(8))]
+struct FileStore([u8; 0x118]);
+#[repr(C, align(8))]
+struct PoolStore([u8; 0x30]);
+#[repr(C, align(8))]
+struct PosStore([u8; 0x10]);
+#[repr(C, align(16))]
+struct PoolBuffer([u8; POOL64_2000 as usize]);
+
+extern "C" {
+    fn file_objects_TextFile_ctor(p: *mut c_void);
+    fn file_objects_TextFile_dtor(p: *mut c_void);
+    fn file_objects_File_ctor(p: *mut c_void);
+    fn file_objects_File_dtor(p: *mut c_void);
+    fn allocators_NoRlsAllocPool_ctor(p: *mut c_void);
+    fn allocators_NoRlsAllocPool_dtor(p: *mut c_void);
+}
+
+macro_rules! slot {
+    ($t:ty) => {
+        core::mem::MaybeUninit::<$t>::uninit()
+    };
+}
+
+/// A parser with one TextFile local.
+unsafe fn with_textfile(body: unsafe extern "C" fn(Tf)) {
+    let mut tf = slot!(TextFileStore);
+    let tf = tf.as_mut_ptr() as *mut c_void;
+    file_objects_TextFile_ctor(tf);
+    body(tf);
+    file_objects_TextFile_dtor(tf);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_boss_ai_parse_table(filename: *const c_char, num_stages: c_int, table: *mut u8,
+                                                                  num_offense_points: c_int) {
+    let mut f = slot!(FileStore);
+    let f = f.as_mut_ptr() as *mut c_void;
+    let mut tf = slot!(TextFileStore);
+    let tf = tf.as_mut_ptr() as *mut c_void;
+    file_objects_File_ctor(f);
+    file_objects_TextFile_ctor(tf);
+    rs_tables_game_boss_ai_parse_table(tf, filename, num_stages, table, num_offense_points);
+    file_objects_TextFile_dtor(tf);
+    file_objects_File_dtor(f);
+}
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_surfaces_parse_table(level_name: *const c_char) {
+    let mut f = slot!(FileStore);
+    let f = f.as_mut_ptr() as *mut c_void;
+    let mut tf = slot!(TextFileStore);
+    let tf = tf.as_mut_ptr() as *mut c_void;
+    file_objects_File_ctor(f);
+    file_objects_TextFile_ctor(tf);
+    rs_tables_game_surfaces_parse_table(f, tf, level_name);
+    file_objects_TextFile_dtor(tf);
+    file_objects_File_dtor(f);
+}
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_music_feedback_parse_tables() { with_textfile(rs_tables_game_music_feedback_parse_tables) }
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_items_parse_table() { with_textfile(rs_tables_game_items_parse_table) }
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_materials_parse_table() { with_textfile(rs_tables_game_materials_parse_table) }
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_spells_parse_table() { with_textfile(rs_tables_game_spells_parse_table) }
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_experience_parse_table() { with_textfile(rs_tables_game_experience_parse_table) }
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_sounds_parse_table() { with_textfile(rs_tables_game_sounds_parse_table) }
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_credits_parse_table() {
+    let mut tf = slot!(TextFileStore);
+    let tf = tf.as_mut_ptr() as *mut c_void;
+    let mut pos = slot!(PosStore); // TextFilePosition: a plain struct (no constructor)
+    file_objects_TextFile_ctor(tf);
+    rs_tables_game_credits_parse_table(tf, pos.as_mut_ptr() as *mut c_void);
+    file_objects_TextFile_dtor(tf);
+}
+#[no_mangle]
+pub unsafe extern "C" fn rs_tables_game_frame_conversation_parse_table(conv: *mut u8, script_name: *const c_char) -> c_int {
+    let mut pending_buffer = slot!(PoolBuffer);
+    let mut ext_buffer = slot!(PoolBuffer);
+    let mut speaker_buffer = slot!(PoolBuffer);
+    let mut pp = slot!(PoolStore);
+    let mut ep = slot!(PoolStore);
+    let mut sp = slot!(PoolStore);
+    let mut tf = slot!(TextFileStore);
+    let (pp, ep, sp) = (pp.as_mut_ptr() as *mut c_void, ep.as_mut_ptr() as *mut c_void, sp.as_mut_ptr() as *mut c_void);
+    let tf = tf.as_mut_ptr() as *mut c_void;
+    allocators_NoRlsAllocPool_ctor(pp);
+    allocators_NoRlsAllocPool_ctor(ep);
+    allocators_NoRlsAllocPool_ctor(sp);
+    file_objects_TextFile_ctor(tf);
+    let r = rs_tables_game_conversation_parse_table(conv, tf, pp, pending_buffer.as_mut_ptr() as *mut c_void, ep,
+                                                    ext_buffer.as_mut_ptr() as *mut c_void, sp,
+                                                    speaker_buffer.as_mut_ptr() as *mut c_void, script_name);
+    file_objects_TextFile_dtor(tf);
+    allocators_NoRlsAllocPool_dtor(sp);
+    allocators_NoRlsAllocPool_dtor(ep);
+    allocators_NoRlsAllocPool_dtor(pp);
+    r
+}

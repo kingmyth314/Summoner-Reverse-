@@ -113,13 +113,14 @@ const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eva
   "-fno-exceptions", "-fno-cxx-exceptions", "-fno-sized-deallocation", "-O2", "-std=c++14", "-w", "-D_MT", "-D_WIN32", "-DWIN32",
   ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_TABLES_GAME"].map((d) => `-D${d}`),
   "-I", join(src, "include"), "-I", join(src, "include", "vsdk"), "-I", join(src, "game")];
-const compile = (u, obj) => {
-  const r = spawnSync(join(CLANG, "clang++.exe"), [...flags, "-c", u, "-o", obj], { encoding: "latin1" });
+const compile = (u, obj, extra = []) => {
+  const r = spawnSync(join(CLANG, "clang++.exe"), [...flags, ...extra, "-c", u, "-o", obj], { encoding: "latin1" });
   if (r.status) { console.error(`compile failed: ${u}\n${r.stdout}${r.stderr}`); process.exit(1); }
   return obj;
 };
 const supportObjs = SUPPORT.map((u, i) => compile(u, join(out, `support${i}.o`)));
-const glueObj = compile(join(src, "modern", "rust_tables_game.cpp"), join(out, "rust_tables_game.o"));
+// The glue as the game builds it (the frames in Rust: RUST_FILE_OBJECTS and RUST_ALLOCATORS; the difftest defines their C names).
+const glueObj = compile(join(src, "modern", "rust_tables_game.cpp"), join(out, "rust_tables_game.o"), ["-DRUST_FILE_OBJECTS", "-DRUST_ALLOCATORS"]);
 const testObj = compile(join(repo, "src", "rust", "pathfinding", "src", "tables_game", "difftest.cpp"), join(out, "difftest.o"));
 const unitObj = {};
 for (const [k, u] of Object.entries(UNITS)) unitObj[k] = compile(u, join(out, `${k}.o`));

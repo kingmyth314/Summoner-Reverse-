@@ -113,11 +113,13 @@ name scan): items/materials from `items_init` (GameInit); spells, experience, mu
   out through the shims; the C library (strlen, strcpy, strncpy, strcat, strchr, memset, memmove, _stricmp, tolower, atoi,
   cos, sprintf, printf) directly. Strings into the pools are allocated with the same sizes in the same order as the C++
   (strlen + 1, the records' x64 sizes), so the pools' bytes and the pointers into them are the same.
-- **The frames stay in the glue** (Observed working; the planned device is helper_a's device 1, not yet on main at the time of
-  writing): each public name declares the C++'s locals in its order (`File`, `TextFile`, `TextFilePosition`, the three pending
-  `NoRlsAllocPool`s with their 0x4000-byte buffers) and passes them to the Rust, which initialises and closes them as the C++
-  body does; the destructors run at the end, as the C++'s do on every return. When device 1 is merged only these frames move
-  into Rust (`file_objects_TextFile_ctor` / `_dtor`, `allocators_NoRlsAllocPool_*`).
+- **The frames are Rust's** (helper_a's device 1, merged from main 3f8141d0 at 16:4x): `rs_tables_game_frame_<name>` owns the
+  C++'s locals in `MaybeUninit` slots (`File`, `TextFile`, `TextFilePosition`, the three pending `NoRlsAllocPool`s with their
+  0x4000-byte buffers), constructs them in the C++'s order through `file_objects_*_ctor` / `allocators_NoRlsAllocPool_ctor`,
+  calls the body, and destroys them in the reverse order (the bodies have one return path to the frame). The glue's public
+  names call the frames when `RUST_FILE_OBJECTS` and `RUST_ALLOCATORS` are on (every `--rust` build); without them (a build
+  of this module alone) the glue keeps the C++ frames. The difftest compiles the glue with both defines and the C names over
+  the public constructors (as helper_a's glue defines them), so the Rust frames are what it tests.
 - **Literals the records keep.** `conversation::parse_table` stores five literal pointers ("AdjustXP", "AdjustSP",
   "AdjustGP", "Gain Item", "Lose Item", as 32-bit pointers in `dialogue_action::name`). The Rust takes them from the
   dialogue unit (`tables_game_dlg_names`, the unit's own literals), so the records hold the addresses the C++ stores; the
@@ -176,4 +178,15 @@ base world's items left in place for the items cases (the pool filled up); the s
 conversation pool (the test's pool is 8 MB). Two differences were real, both fixed in the port: the stored literal pointers and
 the `credits_text_width` linkage (above).
 
-Results: (below, filled in at the end).
+Mutants (`--mutate all`, 3,000 cases each, only the mutated function's cases): 12 of 12 caught after one replacement:
+the first experience_parse_table mutant (`ParseInt` -> `ParseFloat` on the dropped level number) was not caught, because
+both consume the token alike (Observed, a weak mutant, not a gap of the test); its replacement (one level fewer) is caught
+(215 differences in 300 calls).
+
+## The table image's item_types report (lead, 17:00)
+
+helper_b's image showed 9 item records whose `weapon_triggered_effect` held two 32-bit addresses. Observed (items.tbl, parse
+order): the 9 are the armours with both a Rosalind body and a Rosalind cape / one-hand texture (records 341, 342, 368-374);
++0xd8 / +0xdc of the union are `armour_textures[0][3][0..1]`, two consecutive pool strings. Not a fault; every reader of
+`weapon_triggered_effect` in the popup is under `kind == 0`. Answered in `R12\lead\requests.md` (the image should hash the
+union by kind).

@@ -181,9 +181,29 @@ void rust_tables_game_level_loaded() {}
 
 // ---- The public names -----------------------------------------------------------------------------------------------
 // The frames: the locals the C++ declares, constructed in its order and destroyed at the end (the destructors run on
-// every return, as the C++'s do).
+// every return, as the C++'s do). In the game builds (--rust: RUST_FILE_OBJECTS and RUST_ALLOCATORS are on) the Rust owns
+// them (rs_tables_game_frame_*); the difftest, which links neither module, keeps them here.
 
-#ifndef RUST_TABLES_GAME_CHECK
+#if !defined(RUST_TABLES_GAME_CHECK) && defined(RUST_FILE_OBJECTS) && defined(RUST_ALLOCATORS)
+// The frames in Rust (helper_a's device 1: file_objects_* / allocators_* construct and destroy the locals).
+
+void boss_ai_parse_table(const char *filename, int num_stages, boss_attack table[][BOSS_MAX_OFFENSE_POINTS],
+                         int num_offense_points)
+{
+    rs_tables_game_frame_boss_ai_parse_table(filename, num_stages, &table[0][0], num_offense_points);
+}
+void music_feedback_parse_tables() { rs_tables_game_frame_music_feedback_parse_tables(); }
+void surfaces_parse_table(const char *level_name) { rs_tables_game_frame_surfaces_parse_table(level_name); }
+void items_parse_table() { rs_tables_game_frame_items_parse_table(); }
+void materials_parse_table() { rs_tables_game_frame_materials_parse_table(); }
+void credits_parse_table() { rs_tables_game_frame_credits_parse_table(); }
+void spells_parse_table() { rs_tables_game_frame_spells_parse_table(); }
+int conversation::parse_table(const char *script_name) { return rs_tables_game_frame_conversation_parse_table(this, script_name); }
+void experience_parse_table() { rs_tables_game_frame_experience_parse_table(); }
+void sounds_parse_table() { rs_tables_game_frame_sounds_parse_table(); }
+
+#elif !defined(RUST_TABLES_GAME_CHECK)
+// Without the frame-object device (the difftest): the frames in C++.
 
 void boss_ai_parse_table(const char *filename, int num_stages, boss_attack table[][BOSS_MAX_OFFENSE_POINTS],
                          int num_offense_points)

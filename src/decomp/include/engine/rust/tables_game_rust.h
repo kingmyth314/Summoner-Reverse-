@@ -82,6 +82,17 @@ int rs_tables_game_conversation_parse_table(conversation *self, TextFile *tf, No
                                             NoRlsAllocPool *speaker_pool, char *speaker_buffer, const char *script_name);
 void rs_tables_game_experience_parse_table(TextFile *tf);
 void rs_tables_game_sounds_parse_table(TextFile *tf);
+// The frames in Rust (helper_a's device 1), used when RUST_FILE_OBJECTS and RUST_ALLOCATORS are on.
+void rs_tables_game_frame_boss_ai_parse_table(const char *filename, int num_stages, boss_attack *table, int num_offense_points);
+void rs_tables_game_frame_music_feedback_parse_tables();
+void rs_tables_game_frame_surfaces_parse_table(const char *level_name);
+void rs_tables_game_frame_items_parse_table();
+void rs_tables_game_frame_materials_parse_table();
+void rs_tables_game_frame_credits_parse_table();
+void rs_tables_game_frame_spells_parse_table();
+int rs_tables_game_frame_conversation_parse_table(conversation *self, const char *script_name);
+void rs_tables_game_frame_experience_parse_table();
+void rs_tables_game_frame_sounds_parse_table();
 }
 
 // ---- The x64 layouts the Rust reads by offset (tables_game.rs, "Layouts") ------------------------------------------
