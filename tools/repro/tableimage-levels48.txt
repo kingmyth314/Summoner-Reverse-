@@ -1,0 +1,104 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav: 48 levels in a row (every level_script_table record but test, worldmap1 and
+# endgame), 240 frames each, No_cutscenes (0x2493a16) on as the 48-level run of round 6. Round 12, helper_b, 2026-12-20:
+# the table image ([Debug] TableImage: a point per level load, src/rust/notes/table_image.md). Harness: poke, level.
+# 11,820 frames = 197 s.
+atframe 60
+poke 2493a16 1
+atframe 300
+level Wolong Wolong
+atframe 540
+level Catacombs Catacombs
+atframe 780
+level masad masad
+atframe 1020
+level lenele1b lenele1b
+atframe 1260
+level lenele1c lenele1c
+atframe 1500
+level lenele1d lenele1d
+atframe 1740
+level lenele1e lenele1e
+atframe 1980
+level sewer sewer
+atframe 2220
+level rand-hills01 rand-hills01
+atframe 2460
+level IkaemosBottomInt IkaemosBottomInt
+atframe 2700
+level IkaemosTopInt IkaemosTopInt
+atframe 2940
+level IkaemosExt IkaemosExt
+atframe 3180
+level KhosaniLab KhosaniLab
+atframe 3420
+level IonaExt IonaExt
+atframe 3660
+level WolongCaverns WolongCaverns
+atframe 3900
+level TempleInt TempleInt
+atframe 4140
+level rand-forest01 rand-forest01
+atframe 4380
+level rand-forestnite1 rand-forestnite1
+atframe 4620
+level Liangshan Liangshan
+atframe 4860
+level Rand-Desert Rand-Desert
+atframe 5100
+level IonaExt02 IonaExt02
+atframe 5340
+level KhosaniStrng KhosaniStrng
+atframe 5580
+level LPalaceInt LPalaceInt
+atframe 5820
+level tancredhouse tancredhouse
+atframe 6060
+level LPalaceInt02 LPalaceInt02
+atframe 6300
+level KhosaniLab2 KhosaniLab2
+atframe 6540
+level Wolong2 Wolong2
+atframe 6780
+level eleh eleh
+atframe 7020
+level lenele2aa lenele2aa
+atframe 7260
+level lenele2ab lenele2ab
+atframe 7500
+level lenele3a lenele3a
+atframe 7740
+level lenele3d lenele3d
+atframe 7980
+level jadetemple jadetemple
+atframe 8220
+level lenele1aa lenele1aa
+atframe 8460
+level lenele1ab lenele1ab
+atframe 8700
+level TempleInt2 TempleInt2
+atframe 8940
+level IkaemosExt2 IkaemosExt2
+atframe 9180
+level IkaemosBottomInt2 IkaemosBottomInt2
+atframe 9420
+level Rand-HillsNite01 Rand-HillsNite01
+atframe 9660
+level Rand-Iceland01 Rand-Iceland01
+atframe 9900
+level Rand-Grassland01 Rand-Grassland01
+atframe 10140
+level Rand-Orenia01 Rand-Orenia01
+atframe 10380
+level Rand-OreniaNite01 Rand-OreniaNite01
+atframe 10620
+level Rand-DesertNite01 Rand-DesertNite01
+atframe 10860
+level Rand-GrasslandNite01 Rand-GrasslandNite01
+atframe 11100
+level Rand-IcelandNite01 Rand-IcelandNite01
+atframe 11340
+level lenele2d lenele2d
+atframe 11580
+level sewerboss sewerboss
+atframe 11700
+party
