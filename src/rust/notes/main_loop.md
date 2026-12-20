@@ -19,14 +19,16 @@ Results: see "Checks" (filled in as they come).
 
 ## Times (Observed, `date`)
 
-| Step | Time (2026-12-20, EST) |
+| Step | Time (2026-12-20, EST; progress.txt and the commit times) |
 |---|---|
-| start | 15:22 |
-| requests filed (lead, writer, dual strike) | 15:36 |
-| pre-port check done; PlantCrash committed | 15:53 |
-| Rust module written, cargo check ok | 16:15 |
-| glue, windows, retire row; sweep 0 lost; committed | 16:35 |
-| first `--rust` link build | (running) |
+| start | 15:23 |
+| requests filed (lead, writer, dual strike); PlantCrash committed (426e98c1) | 15:30-15:36 |
+| end of the pre-port check | 15:31 |
+| Rust module written, cargo check ok | 15:40 |
+| glue, windows, retire row, sweep 0 lost, committed (89c17f5e) | 15:48 |
+| first `--rust` link: unresolved 0, multiply defined 0 (eb0bda1a) | 15:59 |
+| difftest 0 differences after two fixes (f1b01062) | 16:07 |
+| cargo test 267 passed (18b3da0b) | 16:09 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -147,4 +149,40 @@ Counts: 23 ported, 2 check mode, 21 trace-only, 0 left in C++, 0 not ported.
 
 ## Checks
 
-(filled in below as they run)
+All Observed, 2026-12-20, on this branch.
+
+- **Strict sweep** of the four units (`VC6_STRICT=1 node tools/vc6-sweep.mjs --only "summoner\.cpp|gameplay\.cpp|frametime\.cpp|exceptionhandler"`):
+  71 matched, **0 lost** (after the windows, the check-mode recorders, the PlantCrash call and the settle site; all under
+  defines the shipped build does not set).
+- **`--rust` link** (eb0bda1a): 259 units, unresolved 0, multiply defined 0, `.addr` written.
+- **cargo test --release**: 267 passed (main_loop's host test: the summoner.cfg decisions).
+- **The difftest** (`node tools/rust-main_loop-difftest.mjs`, defaults): frame mode 36,000 cases (2,000 per sequencer),
+  wait mode 4 x 1,800 cases (each mix of present / missing timer functions), crash mode 6 records (access violation with
+  read / write, divide by zero, breakpoint, C++ exception, unknown code; 22 KB reports compared byte by byte with the time
+  line masked): **0 differences**.
+- **Mutants** (`--mutate all`, one change per function in the C++ reference; 18,000 frame cases each): **23 of 23 caught**
+  (state_game_frame 169 differences in 1,000 calls, LoadSettings 40, GameInit 24, summoner_cfg_load 75, the rest 191 to
+  1,000; RecordExceptionInfo and hprintf 6 of 6 crash runs; modern_crash_filter through WinMain's filter call, 499).
+- **What the difftest found** (fixed in f1b01062): the Rust had the renderer ids as 1-3 (they are `GR_DIRECT3D` 0x66,
+  `GR_GLIDE` 0x67, `GR_OPENGL` 0x68) and the console argument types as 2 / 4 (`ARG_FLOAT` 0x10, `ARG_STRING` 0x02); and a
+  never-written read of the original (below).
+
+### Settle sites (1)
+
+- `level_load` (gameplay.cpp): `num_models` is never written when the level's script table does not open
+  (level_script_read_town_characters returns early) and goes to `loading_screen_load_bitmap`, which ignores it. Settled to 0
+  under `#if defined(RUST_MAIN_LOOP) || defined(SETTLE_UNINIT)`; the Rust starts it at 0. Not observable in the game.
+  The same pattern stands in `party_level_reset` (module gameplay, round 4; told the lead, not settled here).
+
+### Difftest design (for whoever extends it)
+
+- The C++ reference and the Rust run from the same random world (the globals the functions read, Summoner_options with
+  random bytes in its bools, the camera, the flags); the world after each side and the ordered call log are compared.
+- Mocks: hand-written for the callees that write out-values or steer the body (the registry reads, File::size / read,
+  GameTick, interface_get_screen, the fog timer, vfx_get_camera, to_matrix_b, matrix::operator*, ...); every other callee is
+  generated from its demangled name by the .mjs (arguments logged by type; returns 0 or 1). level_script_read_town_characters
+  (another lane's parser, in gameplay.cpp) runs for real on both sides over the generated TextFile mocks.
+- The glue is compiled with `MAIN_LOOP_DIFFTEST` (its public names left out: the test defines them as the C++ references;
+  renaming them with llvm-objcopy would also have renamed the shim `rs_main_loop_cb_RecordExceptionInfo`'s reference).
+- CreateProcessA, SetUnhandledExceptionFilter and the timer functions are redirected to mocks (`__imp_` pointers with
+  llvm-objcopy) so the test never starts a process or installs a filter.
