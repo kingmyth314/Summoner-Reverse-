@@ -139,6 +139,9 @@ console_command::console_command(const char *name, const char *help, void (*func
     this->callback = func;
 }
 
+#ifdef RUST_CONSOLE_SAVES
+#define execute_command_line cpp_execute_command_line
+#endif
 // 0x50a210  Confidence: exact (mode in EBX: 0 call, 1 "?" status, 2 help; the "?" test reuses BL for
 // ARG_NONE). Frame pointer because of setjmp. An argument error inside the command (process_command's
 // longjmp) returns -1 from here.
@@ -237,6 +240,9 @@ int execute_command_line(const char *line)
     print_to_console(string_buffer, 0);
     return -1;
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef execute_command_line
+#endif
 
 #ifdef RUST_ENGINE_MISC
 #undef set_command_line
@@ -275,6 +281,9 @@ void print_to_console(const char *text, int flags)
 #undef print_to_console
 #endif
 
+#ifdef RUST_CONSOLE_SAVES
+#define process_command cpp_process_command
+#endif
 // 0x50a5b0  Confidence: exact (the token-type mapping: the last case is a ternary, sub / neg / sbb).
 // Parses the next argument into original_arg / next_arg and sets arg_type; when none of arg_types'
 // bits is set it reports the error and longjmps back into execute_command_line.
@@ -386,6 +395,9 @@ void process_command(int arg_types)
         longjmp(console_error_jmp, 1);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef process_command
+#endif
 
 #ifdef RUST_ENGINE_MISC
 #undef get_token
@@ -530,6 +542,9 @@ static void build_char_types()
 // 0x50ac40 init_ccmd_script (console_command constructor). Confidence: exact.
 console_command ccmd_script("script", "Runs a console script file (.vcs)", cmd_script);   // 0x25dae08
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_script cpp_cmd_script
+#endif
 // 0x50ac60  Confidence: exact. With no file name the usage is printed and the help flag set.
 void cmd_script()
 {
@@ -546,6 +561,9 @@ void cmd_script()
     if (doing_help_for_comand)
         print_to_console("Usage: script <scriptfilename>\n", 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_script
+#endif
 
 #ifdef RUST_ENGINE_MISC
 #define load_script cpp_load_script
@@ -649,6 +667,27 @@ extern "C" void engine_misc_console_statics(engine_misc_console_vars *v)
     v->char_types_initialized = &char_types_initialized;
     v->console_font = &console_font;
 }
+#endif
+
+#ifdef RUST_CONSOLE_SAVES
+// The Rust port, round 12 (src/rust/notes/console_saves.md; not original): the module console_saves's Rust parses the
+// arguments itself (process_command, execute_command_line); the tokenizer and its statics stay here. This hands the
+// glue the statics' addresses and the error jump buffer, and the tokenizer's get_token (engine_misc's public one with
+// RUST_ENGINE_MISC, else the unit's static) under a C name.
+#include "engine/rust/console_saves_rust.h"
+extern "C" void console_saves_console_statics(console_saves_console_vars *v)
+{
+    v->command_line_cursor = &command_line_cursor;
+    v->token = token;
+    v->token_write_ptr = &token_write_ptr;
+    v->token_type = &token_type;
+    v->char_types = char_types;
+    v->current_char = &current_char;
+    v->lowercase_token = lowercase_token;
+    v->error_jmp = &console_error_jmp;
+}
+extern "C" void console_saves_get_token() { get_token(); }
+extern "C" void console_saves_set_command_line(char *line) { set_command_line(line); }
 #endif
 
 // 0x50af60 LineFile__scalar_deleting_dtor (compiler-generated for `delete lf` in load_script; COMDAT kept

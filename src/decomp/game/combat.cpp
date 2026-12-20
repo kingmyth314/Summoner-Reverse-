@@ -95,6 +95,9 @@ bool Bloodspots;                                       // 0x94173c (only cmd_blo
 // 0x463370 init_ccmd_bloodspots: the console_command constructor. Confidence: exact.
 console_command ccmd_bloodspots("bloodspots", "Toggles Bloodspots", cmd_bloodspots);   // 0x941730
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_bloodspots cpp_cmd_bloodspots
+#endif
 // 0x463390  Confidence: exact.
 void cmd_bloodspots()
 {
@@ -117,11 +120,17 @@ void cmd_bloodspots()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_bloodspots
+#endif
 
 // 0x463450 init_ccmd_death_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463460 init_ccmd_death: the console_command constructor. Confidence: exact.
 console_command ccmd_death("death", "Toggles Debug_death", cmd_death);   // 0x941710
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_death cpp_cmd_death
+#endif
 // 0x463480  Confidence: exact.
 void cmd_death()
 {
@@ -144,6 +153,9 @@ void cmd_death()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_death
+#endif
 
 // 0x463540  Confidence: exact (VC6 8966 byte match with both net handles in locals before the send, m1019). Sends the exchange to the other machines:
 // the attacking side's handles first. D22505: state_arg is a bool (resolve_exchange passes its bool
@@ -624,6 +636,9 @@ bool living_combat_resolve_hit_vs(living_combat *c, living_combat *opp)
 // 0x464020 init_ccmd_Super_power (console_command constructor). Confidence: exact.
 console_command ccmd_Super_power("Super_power", "Toggles Super_power", cmd_Super_power);   // 0x941720
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_Super_power cpp_cmd_Super_power
+#endif
 // 0x464040  Confidence: exact (the console's bool command macro).
 void cmd_Super_power()
 {
@@ -646,6 +661,9 @@ void cmd_Super_power()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_Super_power
+#endif
 
 // 0x464100  Confidence: exact (byte-indexed jump table 0x4645a0 for 0xa..0x55; the shared status block
 // is written twice as in the binary; the clamps at 0 as `0.0f > x`, dodge reduced in place, D13103). The defender (this) rolls parry (skill 9) and dodge (skill 0xb)

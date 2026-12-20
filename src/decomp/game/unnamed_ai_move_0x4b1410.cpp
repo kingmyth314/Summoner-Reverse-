@@ -129,6 +129,9 @@ bool Use_turn_anims;                                          // 0x247e8c0
 // 0x4b1420 init_ccmd_Turn_anims (console_command constructor). Confidence: exact.
 console_command ccmd_Turn_anims("Turn_anims", "Toggles Use_turn_anims", cmd_Turn_anims);   // 0x247e890
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_Turn_anims cpp_cmd_Turn_anims
+#endif
 // 0x4b1440  Confidence: exact (the console's bool command macro).
 void cmd_Turn_anims()
 {
@@ -151,11 +154,17 @@ void cmd_Turn_anims()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_Turn_anims
+#endif
 
 // 0x4b1500 static_init_ccmd_turn_scaler (jmp, static initialiser entry 304). Confidence: exact.
 // 0x4b1510 init_ccmd_turn_scaler (console_command constructor). Confidence: exact.
 console_command ccmd_turn_scaler("turn_scaler", "Set the turn scaler", cmd_turn_scaler);   // 0x247e880
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_turn_scaler cpp_cmd_turn_scaler
+#endif
 // 0x4b1530  Confidence: exact.
 void cmd_turn_scaler()
 {
@@ -170,6 +179,9 @@ void cmd_turn_scaler()
     if (doing_help_for_comand)
         print_to_console("Usage: turn_scaler <value>\n", 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_turn_scaler
+#endif
 
 // ---- wall probes -----------------------------------------------------------------------------------
 #ifdef RUST_AI_MOVE

@@ -91,6 +91,9 @@ bool Camera_geometry_avoidance;       // 0x22e4b0c
 // 0x4778c0 init_ccmd_zoom_limit (console_command::console_command(0x22e4af0, ...)). Confidence: exact.
 console_command ccmd_zoom_limit("zoom_limit", "Toggle camera zoom limiting.", cmd_zoom_limit);   // 0x22e4af0
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_zoom_limit cpp_cmd_zoom_limit
+#endif
 // 0x4778e0  Confidence: exact (VC6 byte match) (the 1.0 store comes before the test). Not a toggle: "on" gives 1.0,
 // anything else 1000.0. The texts have no newline.
 void cmd_zoom_limit()
@@ -111,11 +114,17 @@ void cmd_zoom_limit()
     if (doing_help_for_comand)
         print_to_console("Usage: zoom_limit [on | off]", 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_zoom_limit
+#endif
 
 // 0x477960 init_ccmd_geom_avoid_thunk (jmp; entry 230). Confidence: exact.
 // 0x477970 init_ccmd_geom_avoid (console_command constructor). Confidence: exact.
 console_command ccmd_geom_avoid("geom_avoid", "Toggles Camera_geometry_avoidance", cmd_geom_avoid);   // 0x22e4b00
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_geom_avoid cpp_cmd_geom_avoid
+#endif
 // 0x477990  Confidence: exact (the console's bool command macro; nothing reads the variable).
 void cmd_geom_avoid()
 {
@@ -138,12 +147,18 @@ void cmd_geom_avoid()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_geom_avoid
+#endif
 
 // 0x477a50 init_ccmd_mlook_sensitivity_thunk (jmp; entry 231). Confidence: exact.
 // 0x477a60 init_ccmd_mlook_sensitivity (console_command constructor). Confidence: exact.
 console_command ccmd_mlook_sensitivity("mlook_sensitivity", "Sets the sensitivity value for mouse look.",
                                        cmd_mlook_sensitivity);   // 0x22e4ae0
 
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_mlook_sensitivity cpp_cmd_mlook_sensitivity
+#endif
 // 0x477a80  Confidence: exact.
 void cmd_mlook_sensitivity()
 {
@@ -158,6 +173,9 @@ void cmd_mlook_sensitivity()
     if (doing_help_for_comand)
         print_to_console("Sets the mouse look sensitivity.  Higher values cause higher sensitivity.\n", 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_mlook_sensitivity
+#endif
 
 // ---- the camera -------------------------------------------------------------------------------------
 // D8902: float clamps through by-value inline functions (D7500): the value stays on the FPU (`fcom`, then

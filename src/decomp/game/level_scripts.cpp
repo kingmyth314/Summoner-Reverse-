@@ -3905,6 +3905,9 @@ level_table_entry level_table[26] = {
 };
 
 // ---- level script selection and helpers ---------------------------------------------------------------
+#ifdef RUST_CONSOLE_SAVES
+#define level_create_world_effects cpp_level_create_world_effects
+#endif
 // 0x4d54e0  Confidence: exact (an unused File local; EH frame).
 void level_create_world_effects()
 {
@@ -3914,6 +3917,9 @@ void level_create_world_effects()
     for (i = 0; i < level_effect_count; i++)
         level_effects[i].handle = fx_create_world(level_effects[i].name, level_effects[i].flag);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef level_create_world_effects
+#endif
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
