@@ -498,7 +498,9 @@ void rust_main_loop_frame()
 void rust_main_loop_level_loaded() {}
 
 // ---- the public names ----------------------------------------------------------------------------------------------
-#ifndef RUST_MAIN_LOOP_CHECK
+// MAIN_LOOP_DIFFTEST (tools/rust-main_loop-difftest.mjs only): the test defines the public names itself.
+#if defined(MAIN_LOOP_DIFFTEST)
+#elif !defined(RUST_MAIN_LOOP_CHECK)
 void state_game_frame() { rs_main_loop_state_game_frame(); }
 void game_render_frame() { rs_main_loop_game_render_frame(); }
 bool level_load() { return rs_main_loop_level_load(); }

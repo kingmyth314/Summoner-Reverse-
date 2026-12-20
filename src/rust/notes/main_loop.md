@@ -1,0 +1,150 @@
+# main_loop: the main loop and the crash handler (round 12, 2026-12-20)
+
+Module `main_loop` of round 12 of the full rewrite (`RUST_MAIN_LOOP`, `RUST_MAIN_LOOP_CHECK`). Rust:
+`src/rust/pathfinding/src/main_loop.rs`; glue: `src/decomp/modern/rust_main_loop.cpp`; header:
+`src/decomp/include/engine/rust/main_loop_rust.h`; difftest: `tools/rust-main_loop-difftest.mjs` with
+`src/rust/pathfinding/src/main_loop/difftest.cpp` and `difftest_root.rs`.
+
+## Summary
+
+All 23 functions of the lane (`R12\lanes12.md`, "main_loop") are ported: the start-up and shutdown sequencers of
+`game/summoner.cpp` (WinMain, MainLoop, LoadSettings, GameInit, setup_data_paths, cmdline_read_params, game_cleanup,
+game_shutdown_systems), summoner.cfg, launch_updater, the console commands gamma / play_sound / stop_sound, game state 4's
+frame (state_game_frame, game_render_frame) and level_load of `game/gameplay.cpp`, frametime_wait_us (FIXED_BUILD code of
+`vsdk/frametime.cpp`) and the crash handler (`vsdk/unnamed_exceptionhandler_0x5419a0.cpp`: RecordExceptionInfo, hprintf and
+the six static helpers clang inlines into RecordExceptionInfo). Nothing is left in C++ and nothing is out of scope.
+Two functions are compared in check mode (RecordExceptionInfo, launch_updater: the C++ acts under recorders, then the
+Rust runs dry); the other 21 are trace-only (sequencers that change every subsystem; reasons in the ledger).
+Results: see "Checks" (filled in as they come).
+
+## Times (Observed, `date`)
+
+| Step | Time (2026-12-20, EST) |
+|---|---|
+| start | 15:22 |
+| requests filed (lead, writer, dual strike) | 15:36 |
+| pre-port check done; PlantCrash committed | 15:53 |
+| Rust module written, cargo check ok | 16:15 |
+| glue, windows, retire row; sweep 0 lost; committed | 16:35 |
+| first `--rust` link build | (running) |
+
+## Pre-port check (rust-port.md, "Before porting a module")
+
+- **Byte-match status (Observed, `src/decomp/vc6-matches.txt` and `tools/vc6-compare.mjs --score`, 2026-12-20):** every
+  function with an address matches the original bytes except `state_game_frame` (0x438f30, `differs`, distance 92) and
+  `WinMain` (0x43e5e0, `not_found`: its `__try`/`__except` frame). `frametime_wait_us`, `mem_time_frametime_wait_us` and
+  `modern_crash_filter` are not original code (FIXED_BUILD / MODERN_BUILD): no disassembly to read.
+- **state_game_frame, read against the disassembly (Observed, `tools/asm.mjs fn 0x438f30` against our VC6 listing):** the
+  difference starts at +0x201 (the original keeps the frame time in a stack slot and pushes it as an int move; ours loads it
+  with `fld`/`fstp`; the paused and cutscene branches are merged differently) and in the EH state stores of the empty
+  `profile_label` scopes. The calls, their order and arguments, the `game_flags` tests (0x1, 0x20, 0x100, 0x400, 0x4000,
+  `test al, 0xa0`), the shake order (`vfx_get_camera`, `to_matrix_b`, the three adds, `matrix3::multiply` and the copy back)
+  and the jump table at 0x439350 / 0x439358 (screens 4, 9, 13, 20 skip `world_mouse_frame`) are the source's. No behavioural
+  difference; no C++ fix.
+- **WinMain:** the code is the source's; the 64-bit build has no SEH, so the filter is an unhandled-exception filter
+  installed when the host runs (`modern_crash_filter`), as the C++ does.
+- **Float order:** the only float arithmetic is state_game_frame's time and shake adds (single float adds: exact in either
+  evaluation), GameInit's printf argument (`(double)(t1 - t0) * (double)0.001f`, never rounded to float: Observed in the
+  clang x64 assembly) and gr_init's `cfg_34 ? true : false` passed to a float parameter (clang: `movsbl` + `cvtsi2ss` of the
+  raw byte).
+- **Undefined behaviour / never-written reads:** none new. `cmdline_flag_60ad6d` / `_60ad6e` are read and never written
+  (zero, .bss): not a never-written read of fresh memory. No settle site added.
+- **Bytes from summoner.cfg (Observed, clang x64 assembly of summoner_cfg_load):** Summoner_options is read raw from the
+  file, so its bools can hold any byte; the Rust reads them as bytes and copies clang's tests: `eax == 1` (cmpb $1),
+  pxo flags `(flags & ~3) - cfg_3c + 2`, "loaded" as the unsigned test `size > 0x3f` (a negative `File::size` counts as
+  loaded), `cfg_34` sign-extended to float.
+- **Argument order (Observed):** clang evaluates the calls in argument lists left to right (snd_init: `os_get_main_wnd`
+  before `cmdline_param_dsinit.found()`; gr_init: `exp_ini_int` only when the renderer is not OpenGL, then `os_get_main_wnd`).
+
+### Step 4 (dual calls): struck for all 23 (copied to `R12\dual\requests.md`, 15:36)
+
+None has state the dual-call checker can copy and run twice: the sequencers (WinMain, MainLoop, LoadSettings, GameInit,
+game_cleanup, game_shutdown_systems, setup_data_paths, cmdline_read_params) run once per process and initialise the
+subsystems themselves; state_game_frame / game_render_frame are the whole frame and level_load the whole level load;
+summoner.cfg is file I/O plus sound and options state; the console commands drive the console parser and sound streams;
+the crash handler runs only in a crash; launch_updater starts a process (never run); frametime_wait_us is not original
+code and sleeps.
+
+### The scope ledger
+
+All 23 functions have callers in the single-player game (Observed, reach-r6.md and `R12\lanes12.md`): nothing is out of
+scope. The six static helpers of the crash handler (GetFilePart, GetExceptionDescription, PrintTime,
+RecordSystemInformation, ShowModuleInfo, RecordModuleList) are not in the census because clang inlines them into
+RecordExceptionInfo (626 instructions; Observed: `R12\rust.tsv` lists only RecordExceptionInfo and hprintf for the unit):
+they are ported as private Rust functions.
+
+## Design
+
+- **Data stays C++'s**, reached through one table of pointers, `main_loop_d` (the header's `main_loop_data`): several of
+  the names are macros into structures (`camera_view_pos` = `game_camera.view_pos`, `level_filename` = `level_info.filename`,
+  `mp_netgame_state`, `pxo_cfg_flags`), so the compiler resolves them. Size and offsets asserted in the glue
+  (`SummonerOptions` 0x40 with its offsets, the table's size, `File` 0x118, `GameTimer` 4).
+- **Rust-owned statics (a deviation from "data stays C++", listed as the advisor asked):** `fog_text_timer`
+  (game_render_frame's function-local `static GameTimer`, starts at -1 as its constructor sets it), `listener_velocity`
+  (state_game_frame's function-local `static vector3`, always zero), `been_here` (RecordExceptionInfo's function-local
+  flag), and frametime_wait_us' file statics (the waitable timer, its `SetWaitableTimer` pointer, the tried flag). The C++
+  keeps its own copies for the reference bodies; `--retire main_loop` removes those bodies, so the Rust must own them.
+- **Calls out** go through `extern "C"` shims `rs_main_loop_cb_*` with the C++'s arguments, except the C runtime (sprintf,
+  printf, _stricmp, strstr, strcpy, strcat, strrchr, memset) and the read-only Win32 calls of the crash handler and of
+  frametime_wait_us (GetModuleFileNameA, VirtualQuery, GetSystemInfo, GlobalMemoryStatus, GetUserNameA, the module file's
+  CreateFileA / GetFileSize / GetFileTime / CloseHandle, the file-time conversions, lstrcpyA / lstrlenA, wsprintfA /
+  wvsprintfA; GetModuleHandleA, GetProcAddress, WaitForSingleObject and the timer functions it looks up), declared
+  `extern "system"` in the Rust (no Cargo feature needed). The crash log's own create / seek / write / close and its clock
+  (`GetSystemTimeAsFileTime`) go through shims, so check mode can record them and the difftest can redirect them.
+- **hprintf** is a Rust variadic (`args: ...`, passed on to `wvsprintfA` as the C `va_list`), helper_a's device 3 pattern.
+  It has no public C++ name (a static of the unit), so it needs no `FO_VARIADIC_JMP`.
+- **The File locals** (summoner_cfg_load, summoner_cfg_save, level_load, cmd_play_sound) live in a Rust `MaybeUninit`
+  slot of 0x118 bytes, constructed and destroyed explicitly on every path, in the C++ order. Until helper_a's device 1 is
+  merged they are built through the public C++ constructor and destructor (`rs_main_loop_cb_file_ctor` / `_dtor`: placement
+  new in the glue; under `RUST_FILE_OBJECTS` those are helper_a's forwarders to its Rust anyway). Planned: switch to
+  helper_a's C names `file_objects_File_ctor` / `_dtor` once its device is on main.
+- **modern_crash_filter** is a Rust `extern "system"` function handed to `SetUnhandledExceptionFilter` by the Rust WinMain;
+  it calls the public `RecordExceptionInfo` (glue), so in `--rust-check` the comparison runs from either side's filter.
+- **frametime_wait_us**: the C++ static stays the reference under its own name (FrameDone's C++ reference still calls it,
+  so `--retire main_loop` keeps it); only its `mem_time_frametime_wait_us` wrapper is windowed.
+- **Planted crash:** `[Debug] PlantCrash=<frame>` (modern/repro.cpp, one block at its end, the lead's permission
+  2026-12-20; LoadSettings calls `modern_plant_crash_init` after `modern_repro_init`): at that frame of a repeatable run a
+  null write from the frame hook, chained in front of whichever harness hook is set, in every 64-bit build. For the list
+  "Before the switch" (the lead adds it).
+
+## Check mode (`--rust-check`)
+
+| Function | Form |
+|---|---|
+| RecordExceptionInfo | compared, C++ first: the C++ writes errorlog.txt for real, its `WriteFile` bytes and its `GetSystemTimeAsFileTime` value recorded (macros in the unit under `RUST_MAIN_LOOP_CHECK`); then the Rust runs dry (its log shims write into memory, its clock replays the C++'s); results and the texts compared byte by byte. A C++ report that wrote nothing (log not created, or the been-here flag) compares the result only. |
+| launch_updater | compared, C++ first: its `CreateProcess` goes through a recorder (acts and records); the Rust runs dry (the shim records); call count, command line and STARTUPINFO compared |
+| the other 21 | trace-only: start-up, the frame, the level load, shutdown, the console's sound commands, summoner.cfg change every subsystem (rendering, sound, files, the registry, the console parser) and cannot run twice; frametime_wait_us sleeps; hprintf and modern_crash_filter run inside RecordExceptionInfo / WinMain |
+
+## Function ledger
+
+| Function | Unit | State | Coverage class |
+|---|---|---|---|
+| state_game_frame | gameplay | ported, trace-only | (a) every scenario in state 4; (b) mutant |
+| game_render_frame | gameplay | ported, trace-only | (a); (b) mutant |
+| level_load | gameplay | ported, trace-only | (a) every level load; (b) mutant |
+| LoadSettings | summoner | ported, trace-only | (a) every run (start-up); (b) mutant |
+| GameInit | summoner | ported, trace-only | (a) every run; (b) mutant |
+| setup_data_paths | summoner | ported, trace-only | (a) every run; (b) mutant |
+| game_cleanup | summoner | ported, trace-only | (a) at exit; (b) mutant |
+| cmd_play_sound | summoner | ported, trace-only | (a) writer-console-summoner; (b) mutant |
+| summoner_cfg_load | summoner | ported, trace-only | (a) every run; (b) mutant |
+| launch_updater | summoner | ported, check mode | (b) mutant (never run: multiplayer's updater flag) |
+| cmd_gamma | summoner | ported, trace-only | (a) writer-console-summoner; (b) mutant |
+| cmdline_read_params | summoner | ported, trace-only | (a) every run; (b) mutant |
+| summoner_cfg_save | summoner | ported, trace-only | (a) options screen scenarios; (b) mutant |
+| cmd_stop_sound | summoner | ported, trace-only | (a) writer-console-summoner; (b) mutant |
+| MainLoop | summoner | ported, trace-only | (a) every run; (b) mutant |
+| console_sound_stop | summoner | ported, trace-only | (a) writer-console-summoner; (b) mutant |
+| WinMain | summoner | ported, trace-only | (a) every run; (b) mutant |
+| game_shutdown_systems | summoner | ported, trace-only | (a) at exit; (b) mutant |
+| modern_crash_filter | summoner | ported (Rust-internal), trace-only | (b) mutant (through WinMain's filter); planted crash |
+| frametime_wait_us | frametime | ported (Rust-internal), trace-only | (b) mutant; free run with FrameRateCap (game agent) |
+| mem_time_frametime_wait_us | frametime | ported, trace-only | (b) mutant; free run |
+| RecordExceptionInfo | exceptionhandler | ported, check mode | (b) mutant (crash mode); planted crash |
+| hprintf | exceptionhandler | ported (Rust-internal), trace-only | (b) mutant (crash mode); planted crash |
+
+Counts: 23 ported, 2 check mode, 21 trace-only, 0 left in C++, 0 not ported.
+
+## Checks
+
+(filled in below as they run)

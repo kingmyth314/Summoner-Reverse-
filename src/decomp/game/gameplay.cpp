@@ -639,7 +639,14 @@ void state_game_enter()
 bool level_load()
 {
     File f;
+#if defined(RUST_MAIN_LOOP) || defined(SETTLE_UNINIT)
+    // Round 12 (main_loop): when the level's script table does not open, level_script_read_town_characters writes no
+    // num_models and the never-written value goes to loading_screen_load_bitmap (which ignores it). Settled to 0, as the
+    // Rust (src/rust/notes/main_loop.md).
+    int num_characters = 0, num_models = 0;
+#else
     int num_characters, num_models;
+#endif
 
     level_mem_2693020 = 0;
     level_s3d_mem = 0;

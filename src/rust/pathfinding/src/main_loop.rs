@@ -186,12 +186,12 @@ const GF_CONVERSATION: i32 = 0x100;
 const GF_NO_RENDER: i32 = 0x400;
 const GF_NO_CLEAR: i32 = 0x4000;
 
-const GR_GLIDE: i32 = 1;
-const GR_DIRECT3D: i32 = 2;
-const GR_OPENGL: i32 = 3;
+const GR_GLIDE: i32 = 0x67;
+const GR_DIRECT3D: i32 = 0x66;
+const GR_OPENGL: i32 = 0x68;
 
-const ARG_FLOAT: i32 = 2;
-const ARG_STRING: i32 = 4;
+const ARG_FLOAT: i32 = 0x10;
+const ARG_STRING: i32 = 0x02;
 const PATH_ANY: i32 = 0x98967f;
 
 /// File, 0x118 bytes, align 8 (helper_a's device 1: file_objects_File_ctor / _dtor; its members through our shims).
