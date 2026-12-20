@@ -29,6 +29,9 @@
 #include "engine/camera/camera.h"
 #include "levelscripts/level_scripts.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (widescreen)
+#ifdef MODERN_BUILD
+#include "vsdk/ui/ui.h"                  // ui_process, for the script editor (input_drain_events)
+#endif
 #ifdef RUST_INPUT_OS
 #define INPUT_OS_UNIT                                  // the Rust port's rename windows and check-mode recorder (input_os)
 #include "engine/rust/input_os_rust.h"
@@ -102,6 +105,15 @@ void input_drain_events()
 
     do {
         key = PollInputEvents();
+#ifdef MODERN_BUILD
+        // The script editor's windows (game_flags 0x80) get the mouse and the keys. In v1.40 nothing in state 4
+        // calls ui_process (its only callers are state_loadgame_frame 0x4323b1 and ui_poll_and_process 0x432879,
+        // whose callers are the help, loading and automap states), so the editor's buttons, lists and input boxes
+        // were drawn but never answered, in the original as in ours (src/rust/notes/editor-trial.md, 2026-12-20).
+        // Outside the editor nothing changes. The trial patches the same lines into Sum.exe with pokecode.
+        if (game_flags & 0x80)
+            key = ui_process(key, 1);
+#endif
         if ((game_flags & (GF_SINGLE_PLAYER | GF_CONVERSATION))
             || (mp_local_player != NULL && mp_local_player->type >= 5))
             key = interface_frame(key);
