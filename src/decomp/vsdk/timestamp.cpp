@@ -12,6 +12,9 @@ int Timestamp_realtime_ticker = 1;  // 0x5a575c  only this file uses it
 
 // ---- .bss ----------------------------------------------------------------------------------
 static int Timestamp_paused;        // 0x257f0ac
+#ifdef RUST_FILE_OBJECTS
+#include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
+#endif
 #ifdef RUST_MEM_TIME
 // The Rust port, round 7 (module mem_time, src/rust/notes/mem_time.md; not original code): the ported bodies below
 // are the C++ reference cpp_* (rename windows; the constructors stay C++); the glue modern/rust_mem_time.cpp defines
@@ -64,11 +67,19 @@ void DecrementPauseCounter()
 
 // ==== GameTimer (Timestamp_ticker) ==========================================================
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define GameTimer GameTimer_fo_cpp
+#endif
 // 0x501860  Confidence: exact (constructor returns this in EAX).
 GameTimer::GameTimer()
 {
     value = -1;
 }
+#ifdef RUST_FILE_OBJECTS
+#undef GameTimer
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 #ifdef RUST_MEM_TIME
 #define GameTimer GameTimer_mt_cpp
@@ -185,11 +196,19 @@ void GameTimer::write(File *f)
 
 // ==== RealtimeTimer (Timestamp_realtime_ticker) =============================================
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define RealtimeTimer RealtimeTimer_fo_cpp
+#endif
 // 0x5019e0  Confidence: exact.
 RealtimeTimer::RealtimeTimer()
 {
     value = -1;
 }
+#ifdef RUST_FILE_OBJECTS
+#undef RealtimeTimer
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 #ifdef RUST_MEM_TIME
 #define RealtimeTimer RealtimeTimer_mt_cpp
