@@ -106,7 +106,7 @@ NoRlsAllocPool::~NoRlsAllocPool()
 // obj: the bytes the function may write (its object), plus Pool for the three pool functions.
 #define AL_CHECK(F, obj, n, rs_expr, cpp_expr, T, cmp)                                                                \
     do {                                                                                                              \
-        if (rg_nested(&M, F)) { cpp_expr; break; }                                                                    \
+        if (rg_nested(&M, F)) { result = cpp_expr; break; }                                                           \
         rg_check k;                                                                                                   \
         rg_begin(&k, &M, F);                                                                                          \
         unsigned char before[0x40], rs[0x40];                                                                         \
