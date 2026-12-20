@@ -104,6 +104,7 @@ void pf_wall_normal(pf_edge *wall, vector2 *out);
 void pf_sweep_record_hit(pf_sweep *s, float *t, pf_edge *wall, vector2 *pt, int *kind, vector2 **corner);
 bool pf_sweep_segment(pf_sweep *s);
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_precalc_vis_method cpp_cmd_precalc_vis_method
 #endif
@@ -132,6 +133,7 @@ void cmd_precalc_vis_method()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_precalc_vis_method
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x49c950  Confidence: exact. Registered by pathfinding_init; the second call is a tail jump.
 void pathfinding_atexit_free()

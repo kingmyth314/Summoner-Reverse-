@@ -525,6 +525,7 @@ int savegame::read_groups(int *off)
 #endif // RUST_LS_CORE_RETIRED
 
 // ---- the object and the per-level data --------------------------------------------------------------
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define savegame savegame_cs_cpp
 #endif
@@ -546,6 +547,7 @@ savegame::savegame()
 #ifdef RUST_CONSOLE_SAVES
 #undef savegame
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -2167,6 +2169,7 @@ void savegame::layout_hot_buttons()
 #endif // RUST_LS_CORE_RETIRED
 
 // ---- writing ---------------------------------------------------------------------------------------------
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define savegame savegame_cs_cpp
 #endif
@@ -2215,6 +2218,7 @@ int savegame::write(const char *filename, int unk, const char *description)
 #ifdef RUST_CONSOLE_SAVES
 #undef savegame
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -2520,6 +2524,7 @@ int savegame::chunk_stub()
 #endif // RUST_LS_CORE_RETIRED
 
 // ---- reading ---------------------------------------------------------------------------------------------
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define savegame savegame_cs_cpp
 #endif
@@ -2606,7 +2611,9 @@ int savegame::read(const char *filename, int unk)
 #ifdef RUST_CONSOLE_SAVES
 #undef savegame
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define savegame savegame_cs_cpp
 #endif
@@ -2629,7 +2636,9 @@ int savegame::read_info(const char *filename, char *level_name, char *script_nam
 #ifdef RUST_CONSOLE_SAVES
 #undef savegame
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define savegame savegame_cs_cpp
 #endif
@@ -2650,6 +2659,7 @@ int savegame::read_thumbnail_file(const char *filename, int unk)
 #ifdef RUST_CONSOLE_SAVES
 #undef savegame
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -3210,6 +3220,7 @@ int savegame::load_pending()
 #endif
 #endif // RUST_LS_CORE_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define savegame_alloc cpp_savegame_alloc
 #endif
@@ -3228,6 +3239,7 @@ void savegame_alloc()
 #ifdef RUST_CONSOLE_SAVES
 #undef savegame_alloc
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- events.tbl, the automap tables ----------------------------------------------------------------------
 // 0x4d39c0  Confidence: exact (m-1020c: the $Level: loop a top-tested `while (!Accept("#End"))`, the
@@ -3399,6 +3411,7 @@ void level_script_event_flag_clear()
 #endif
 #endif // RUST_LS_CORE_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define savegame_build_layout cpp_savegame_build_layout
 #endif
@@ -3438,6 +3451,7 @@ void savegame_build_layout()
 #ifdef RUST_CONSOLE_SAVES
 #undef savegame_build_layout
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- game stages (console command gamestage) -------------------------------------------------------------
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
@@ -3951,6 +3965,7 @@ level_table_entry level_table[26] = {
 };
 
 // ---- level script selection and helpers ---------------------------------------------------------------
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define level_create_world_effects cpp_level_create_world_effects
 #endif
@@ -3966,6 +3981,7 @@ void level_create_world_effects()
 #ifdef RUST_CONSOLE_SAVES
 #undef level_create_world_effects
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE

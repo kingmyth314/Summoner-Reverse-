@@ -11,6 +11,7 @@
 //! `execute_command_line` is split around its `setjmp`, which stays in the glue: `rs_console_saves_ecl_begin` is the
 //! part before it, `rs_console_saves_ecl_run` the part after. `process_command`'s error exit is the glue's
 //! `console_saves_cb_error_jump` (the CRT longjmp back to that setjmp): every Rust frame it unwinds owns nothing to drop.
+#![cfg(not(test))] // it calls C names (cargo test links no C++: src/rust/notes/devices.md)
 #![allow(non_upper_case_globals, non_snake_case, static_mut_refs, clippy::missing_safety_doc)]
 
 use core::ffi::{c_char, c_int, c_void};

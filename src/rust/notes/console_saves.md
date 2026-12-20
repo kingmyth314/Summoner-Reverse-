@@ -77,3 +77,43 @@ reference is the original's code; a dual call would compare the original with it
   compared, and when the C++ jumped the glue repeats the jump to the caller's `setjmp`.
 - trace-only: `execute_command_line` (it runs any command), `cmd_script` (runs a script), `cmd_levelchars` (appends to a
   file), the two cutscene commands, `level_create_world_effects` (creates effects).
+
+## The function ledger (45)
+
+Coverage classes: (a) reached by a scenario (reach-r6.md / cpp-left.md "runs", or a scenario written for this round),
+(b) the difftest with a per-function mutant caught, (c) unverified. "a?" = a scenario was requested from the writer
+(`R12\writer\requests.md`) and its result is in the round's records, not here.
+
+| Unit | Function | Form | Check build | Coverage |
+|---|---|---|---|---|
+| console | `process_command` | ported | compared (error jump compared) | a, b |
+| console | `execute_command_line` | ported, split around the glue's setjmp | trace-only | a, b |
+| console | `console_command::console_command` | ported (device 1, header base constructor) | trace-only (reference) | a (every start), b |
+| console | `cmd_print_to_file` | ported (File, device 1) | trace-only | a, b |
+| console | `console_printf` | ported (variadic, device 3) | the C++ (not counted) | a, b |
+| console | `cmd_script` | ported | trace-only | a, b |
+| cmdline | `CmdLineParam::CmdLineParam` | ported (device 1, header base constructor) | trace-only (reference) | a (every start), b |
+| cmdline | `CmdLineParam::~CmdLineParam` | ported (device 1) | trace-only (reference) | a (exit), b |
+| ai | `cmd_ai_state`, `cmd_pause_ai`, `cmd_ai_wander`, `cmd_ai_frame_update_rate`, `cmd_attack_point`, `cmd_offense_point` | ported | compared | a? (ai-console.txt), b |
+| ai | `cmd_slowdown_scaler` | ported | compared | a, b |
+| characterinfo | `cmd_levelchars` | ported | trace-only | a, b |
+| combat | `cmd_bloodspots`, `cmd_death`, `cmd_Super_power` | ported | compared | a?, b |
+| pathfinding | `cmd_precalc_vis_method` | ported | compared | a?, b |
+| ai_move | `cmd_Turn_anims`, `cmd_turn_scaler` | ported | compared | a?, b |
+| camera | `cmd_geom_avoid`, `cmd_mlook_sensitivity`, `cmd_zoom_limit` | ported | compared | a?, b |
+| cutscene | `cmd_play_cutscene`, `cmd_play_and_load_cutscene` | ported (unused File left out) | trace-only | a, b |
+| character_instance | `cmd_high_lod` | ported | compared | a?, b |
+| gr_3d | `cmd_far_min`, `cmd_far_max`, `cmd_zmult`, `cmd_zmax` | ported | compared | a?, b |
+| movement | `cmd_movement_vel_change` | ported | compared | a, b |
+| os | `cmd_sysinfo` | ported (TextBuffer, device 1) | trace-only (the text holds the PC's speed) | a?, b |
+| level_scripts | `savegame::read`, `savegame::write` | ported (File) | trace-only | a, b |
+| level_scripts | `savegame::read_info`, `savegame::read_thumbnail_file` | ported (File) | compared (file read twice) | a (read_info), a? (thumbnail), b |
+| level_scripts | `savegame_build_layout` | ported (TextFile) | trace-only | a, b |
+| level_scripts | `savegame_alloc` | ported (unused TextFile constructed and destroyed) | trace-only | a (GameInit, every scenario); no mutant: it calls events_parse_table and level_parse_automap_table, whose loops never end on the difftest's stand-in TextFile |
+| level_scripts | `savegame::savegame` | ported (device 1, FO_REF_SKIP) | trace-only (reference) | a (every start), b |
+| level_scripts | `level_create_world_effects` | ported (unused File left out) | trace-only | a, b |
+| new_saveload | `saveload_save_to_slot`, `saveload_delete_save` | ported (File) | trace-only | a?, b |
+| worldmap_automap | `automap_labels_save` | ported (TextFile, two File) | trace-only | a?, b |
+
+Counts: 45 ported, 0 left in C++, 0 not ported. Check build: 23 compared, 21 trace-only, 1 jumping straight to the C++
+(`console_printf`).

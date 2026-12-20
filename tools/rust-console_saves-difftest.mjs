@@ -37,8 +37,8 @@ const units = {
   console: [join(src, "vsdk", "console.cpp"), ["RUST_ENGINE_MISC"]],
   ai: [join(src, "game", "ai.cpp"), ["RUST_AI"]],
   combat: [join(src, "game", "combat.cpp"), []],
-  characterinfo: [join(src, "game", "characterinfo.cpp"), []],
-  level_scripts: [join(src, "game", "level_scripts.cpp"), []],
+  characterinfo: [join(src, "game", "characterinfo.cpp"), ["RUST_CHARACTERINFO"]],
+  level_scripts: [join(src, "game", "level_scripts.cpp"), ["RUST_LS_CORE"]],
   pathfinding: [join(src, "game", "pathfinding.cpp"), []],
   ai_move: [join(src, "game", "unnamed_ai_move_0x4b1410.cpp"), []],
   camera: [join(src, "game", "unnamed_camera_0x4778b0.cpp"), []],
@@ -46,6 +46,10 @@ const units = {
   character_instance: [join(src, "vsdk", "character_instance.cpp"), []],
   gr3d: [join(src, "vsdk", "unnamed_gr_3d_0x50d9b0.cpp"), []],
   movement: [join(src, "vsdk", "unnamed_movement_0x531d20.cpp"), []],
+  cmdline: [join(src, "vsdk", "cmdline.cpp"), ["RUST_FILES"]],
+  saveload: [join(src, "game", "new_saveload.cpp"), ["RUST_SAVELOAD"]],
+  automap: [join(src, "game", "unnamed_worldmap_automap_0x42f1e0.cpp"), ["RUST_AUTOMAP"]],
+  os: [join(src, "vsdk", "unnamed_os_0x530b90.cpp"), ["RUST_INPUT_OS"]],
 };
 
 // One deliberate change per tested function: [unit, function, text in its body, replacement].
@@ -79,12 +83,29 @@ const MUTANTS = [
   ["gr3d", "cmd_zmax", "Gr_3d_zmax = command_argument_float;", "Gr_3d_zmax = (float)command_argument_int;"],
   ["movement", "cmd_movement_vel_change", "process_command(0xc1);", "process_command(0x41);"],
   ["level_scripts", "level_create_world_effects", "level_effects[i].flag);", "!level_effects[i].flag);"],
+  ["console", "console_command", "if (r > 0)", "if (r >= 0)", "console_command::console_command"],
+  ["cmdline", "CmdLineParam", "cmdline_params.prev = this;", "cmdline_params.prev = tail;", "CmdLineParam::CmdLineParam"],
+  ["cmdline", "CmdLineParam::~CmdLineParam", "n->prev = p;", "n->prev = n;", "CmdLineParam::~CmdLineParam"],
+  ["level_scripts", "savegame", "levels[i].num_ints = 0;", "levels[i].num_floats = 0;", "savegame::savegame"],
+  ["console", "cmd_print_to_file", "sprintf(line, \"%s - %s\", c->name, c->description);", "sprintf(line, \"%s: %s\", c->name, c->description);"],
+  ["os", "cmd_sysinfo", "PrintSystemInfo(&tb, 1, true);", "PrintSystemInfo(&tb, 0, true);"],
+  ["console", "console_printf", "char buf[2048] = \"\";", "char buf[2048] = \"x\";"],
+  ["level_scripts", "savegame::write", "if (!write_living())", "if (!write_inventory())", "savegame::write"],
+  ["level_scripts", "savegame::read", "f.read(buffer + start, used - start, 0, 0);", "f.read(buffer + start, used - start - 1, 0, 0);", "savegame::read"],
+  ["level_scripts", "savegame::read_info", "description, NULL);", "description, version);", "savegame::read_info"],
+  ["level_scripts", "savegame::read_thumbnail_file", "gr_mark_texture_dirty(savegame_thumbnail_bm);", "gr_mark_texture_dirty(savegame_thumbnail_bm + 1);", "savegame::read_thumbnail_file"],
+  ["level_scripts", "savegame_build_layout", "savegame_state.layout_living();", "savegame_state.layout_items();"],
+  ["saveload", "saveload_save_to_slot", "sprintf(filename, \"summoner%d%s\", i++, \".sav\");", "sprintf(filename, \"summoner%d%s\", ++i, \".sav\");"],
+  ["saveload", "saveload_delete_save", "if (button == 0) {", "if (button <= 0) {"],
+  ["automap", "automap_labels_save", "\"\\t$Layer:\\t%d\", lab->layer);", "\"\\t$Layer:\\t%d\", lab->layer + 1);"],
 ];
 
 function mutate(text, [, fn, from, to]) {
   const t = text.replace(/\r\n/g, "\n");
   const f = from.replace(/\r\n/g, "\n"), r = to.replace(/\r\n/g, "\n");
-  const def = new RegExp(`^[A-Za-z_][\\w \\*:]*\\b${fn}\\([^;{]*\\)\\s*$`, "m").exec(t);
+  const esc = fn.replace(/[~]/g, "\\~");
+  const pat = /^\w/.test(fn) && !fn.includes("::") ? `\\b${esc}` : esc;
+  const def = new RegExp(`^(?:[A-Za-z_][\\w \\*:]*)?${pat}\\([^;{]*\\)?\\s*$`, "m").exec(t);
   if (!def) throw new Error(`mutant ${fn}: definition not found`);
   const at = t.indexOf(f, def.index);
   if (at < 0) throw new Error(`mutant ${fn}: "${from}" not found after the definition`);
@@ -166,10 +187,10 @@ for (const m of list) {
   writeFileSync(file, mutate(readFileSync(units[m[0]][0], "utf8"), m));
   const { exe } = build({ ...units, [m[0]]: [file, units[m[0]][1]] }, "-mutant");
   const r = spawnSync(exe, [opt("--cases", mut === "all" ? "27000" : "270000"), opt("--seed", "1"), out], { encoding: "latin1" });
-  const row = new RegExp(`^\\s+${m[1]}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(r.stdout || "");
+  const row = new RegExp(`^\\s+${(m[4] || m[1]).replace(/[~]/g, "\\~")}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(r.stdout || "");
   const total = /(\d+) differences\s*$/m.exec((r.stdout || "").split("\n").find((l) => l.startsWith("console_saves difftest total")) || "");
   const caught = row && Number(row[2]) > 0;
   if (!caught) missed++;
-  console.log(`mutant ${m[1]}: ${row ? `${row[2]} differences in ${row[1]} calls of it` : "no result"}${total ? `, ${total[1]} in all` : ""} -> ${caught ? "caught" : "NOT CAUGHT"}`);
+  console.log(`mutant ${m[4] || m[1]}: ${row ? `${row[2]} differences in ${row[1]} calls of it` : "no result"}${total ? `, ${total[1]} in all` : ""} -> ${caught ? "caught" : "NOT CAUGHT"}`);
 }
 process.exit(missed ? 1 : 0);

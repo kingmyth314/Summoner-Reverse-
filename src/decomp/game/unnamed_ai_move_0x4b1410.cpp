@@ -129,6 +129,7 @@ bool Use_turn_anims;                                          // 0x247e8c0
 // 0x4b1420 init_ccmd_Turn_anims (console_command constructor). Confidence: exact.
 console_command ccmd_Turn_anims("Turn_anims", "Toggles Use_turn_anims", cmd_Turn_anims);   // 0x247e890
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_Turn_anims cpp_cmd_Turn_anims
 #endif
@@ -157,11 +158,13 @@ void cmd_Turn_anims()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_Turn_anims
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x4b1500 static_init_ccmd_turn_scaler (jmp, static initialiser entry 304). Confidence: exact.
 // 0x4b1510 init_ccmd_turn_scaler (console_command constructor). Confidence: exact.
 console_command ccmd_turn_scaler("turn_scaler", "Set the turn scaler", cmd_turn_scaler);   // 0x247e880
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_turn_scaler cpp_cmd_turn_scaler
 #endif
@@ -182,6 +185,7 @@ void cmd_turn_scaler()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_turn_scaler
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- wall probes -----------------------------------------------------------------------------------
 #ifdef RUST_AI_MOVE

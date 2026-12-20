@@ -55,6 +55,7 @@ console_command ccmd_movement_vel_change("movement_vel_change", "Toggles Allow_m
 float movement_tau;                                  // 0x2cbff84 movement_init's third argument (name ours)
 bool movement_inited;                                // 0x2cbffa4 set by movement_init, not read (name ours)
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_movement_vel_change cpp_cmd_movement_vel_change
 #endif
@@ -83,6 +84,7 @@ void cmd_movement_vel_change()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_movement_vel_change
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifdef RUST_ENGINE_MISC
 // The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference

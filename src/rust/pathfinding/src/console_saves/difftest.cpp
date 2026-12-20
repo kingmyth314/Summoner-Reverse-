@@ -134,11 +134,6 @@ static const fn_t cmds[] = {
 };
 enum { T_PROCESS_COMMAND, T_EXECUTE_COMMAND_LINE, T_CMD0 };
 static const int N_CMDS = (int)(sizeof cmds / sizeof cmds[0]);
-static const int F_COUNT = T_CMD0 + N_CMDS;
-static const char *fname(int f)
-{
-    return f == T_PROCESS_COMMAND ? "process_command" : f == T_EXECUTE_COMMAND_LINE ? "execute_command_line" : cmds[f - T_CMD0].name;
-}
 
 // ---- The world ----------------------------------------------------------------------------------------------------------
 static console_saves_console_vars cv;
@@ -146,7 +141,7 @@ struct range {
     void *p;
     size_t n;
 };
-static range world[64];
+static range world[128];
 static int n_world;
 static size_t world_bytes;
 static void add(void *p, size_t n)
@@ -299,6 +294,373 @@ static void random_world(int f)
     (void)f;
 }
 
+
+// =====================================================================================================================
+// Phase B: the constructors, the save functions, the file commands, console_printf. Frame objects are stand-ins that
+// log their construction and destruction (helper_a's C names and the public constructors log the same id).
+// =====================================================================================================================
+#include "vsdk/parse/parse.h"
+#include "vsdk/os/vstring.h"
+#include "vsdk/os/cmdline.h"
+#include "summoner/automap.h"
+#include "summoner/level_info.h"
+#include "summoner/unnamed_worldmap_automap_0x42f1e0.h"
+#include "levelscripts/savegame.h"
+#include "levelscripts/conversation.h"
+#include "vsdk/localize/localize.h"
+#define FO_REF_STANDIN
+#include "engine/rust/file_objects_rust.h"
+
+struct sl_entry_t {
+    char filename[0x20];
+    int level, script;
+    float level_time;
+    time_t time;
+    char name[0x100];
+};
+extern sl_entry_t saveload_entries[32];
+extern int saveload_scroll_pos, saveload_selected_row;
+extern char saveload_name_input[256];
+extern bool saveload_save_mode;
+extern int savegame_file_version, savegame_thumbnail_bm;
+extern float level_time;
+extern unsigned char savegame_buffer[SAVEGAME_BUFFER_SIZE];
+extern "C" CmdLineParam *console_saves_cmdline_head();
+extern "C" bool *console_saves_cmdline_initialized();
+
+static uint64_t obj_id(const void *p);
+// File
+File::File() { call(40); lg(obj_id(this)); }
+File::~File() { call(41); lg(obj_id(this)); }
+extern "C" void file_objects_File_ctor(void *p) { new (p) File(); }
+extern "C" void file_objects_File_dtor(void *p) { ((File *)p)->~File(); }
+int File::open(const char *name, int mode, int path_id)
+{
+    call(42); lg(obj_id(this)); lg(sh(name)); lg((uint32_t)mode); lg(path_id);
+    return ans_int(1, 5) == 0 ? -4 : 0;
+}
+int File::read(void *buf, int len, int min_ver, int unused)
+{
+    call(43); lg(obj_id(this)); lg(obj_id(buf)); lg(len); lg(min_ver); lg(unused);
+    if (len > 0 && len <= 0x10000)
+        for (int i = 0; i < len; i++)
+            ((unsigned char *)buf)[i] = (unsigned char)(ans(2) >> (8 * (i & 7)));
+    return len;
+}
+void File::write(const void *buf, int len)
+{
+    call(44); lg(obj_id(this)); lg(obj_id(buf)); lg(len);
+}
+void File::write_line(const char *text, int len) { call(45); lg(obj_id(this)); lg(sh(text)); lg(len); }
+int File::close() { call(46); lg(obj_id(this)); return ans_int(1, 6) == 0 ? -1 : 0; }
+bool File::find(const char *name, int path_id) { call(47); lg(obj_id(this)); lg(sh(name)); lg(path_id); return ans_int(1, 3) != 0; }
+int File::Delete(const char *name, int path_id) { call(48); lg(obj_id(this)); lg(sh(name)); lg(path_id); return ans_int(1, 4) == 0 ? -1 : 0; }
+int File::make_backup(const char *n, const char *o, int path_id) { call(49); lg(obj_id(this)); lg(sh(n)); lg(sh(o)); lg(path_id); return ans_int(1, 4) == 0 ? -3 : 0; }
+// TextFile
+static const char *const tf_lines[] = { "#Script: \"default\"", "\t$Label:\t\"Old\"", "#Script: \"intro\"", "", "#End",
+                                        "#Script: \"scene2\"", "junk line", "#Endless", "  #End" };
+TextFile::TextFile() { call(50); lg(obj_id(this)); }
+TextFile::~TextFile() { call(51); lg(obj_id(this)); }
+extern "C" void file_objects_TextFile_ctor(void *p) { new (p) TextFile(); }
+extern "C" void file_objects_TextFile_dtor(void *p) { ((TextFile *)p)->~TextFile(); }
+int TextFile::Open(const char *name, int path_id) { call(52); lg(obj_id(this)); lg(sh(name)); lg(path_id); return ans_int(1, 5) == 0 ? -1 : 0; }
+extern "C" int file_objects_TextFile_Open(void *p, const char *name, int path_id) { return ((TextFile *)p)->Open(name, path_id); }
+bool TextFile::ReadLine(char *dest, int size)
+{
+    call(53); lg(obj_id(this)); lg(size);
+    int k = ans_int(1, 12);
+    if (k >= 9) {
+        dest[0] = 0;
+        return false;
+    }
+    snprintf(dest, size, "%s", tf_lines[k]);
+    return true;
+}
+bool TextFile::SkipTo(const char *s, const char *stop) { call(54); lg(obj_id(this)); lg(sh(s)); lg(sh(stop)); return ans_int(1, 2); }
+bool TextFile::SkipPast(const char *s, const char *stop) { call(55); lg(obj_id(this)); lg(sh(s)); lg(sh(stop)); return ans_int(1, 4) != 0; }
+void TextFile::Expect(const char *s) { call(56); lg(obj_id(this)); lg(sh(s)); }
+int TextFile::ParseString(char *dest, int size, char o, char c)
+{
+    call(57); lg(obj_id(this)); lg(size); lg(o); lg(c);
+    snprintf(dest, size, "item%d", ans_int(1, 50));
+    return (int)strlen(dest);
+}
+void TextFile::Close() { call(58); lg(obj_id(this)); }
+// TextBuffer
+TextBuffer::TextBuffer(char *b, int sz, int lines) { call(60); lg(obj_id(this)); lg(obj_id(b)); lg(sz); lg(lines); buf = b; }
+TextBuffer::~TextBuffer() { call(61); lg(obj_id(this)); }
+extern "C" void file_objects_TextBuffer_ctor(void *p, char *b, int sz, int lines) { new (p) TextBuffer(b, sz, lines); }
+extern "C" void file_objects_TextBuffer_dtor(void *p) { ((TextBuffer *)p)->~TextBuffer(); }
+char *TextBuffer::get_text() { call(62); lg(obj_id(this)); return buf; }
+void PrintSystemInfo(TextBuffer *tb, int unused, bool test_ram)
+{
+    call(63); lg(obj_id(tb)); lg(unused); lg(test_ram);
+    snprintf(tb->buf, 64, "CPU %d MHz", ans_int(1, 4000));
+}
+// savegame's other members (ls_core's public names) and the rest
+int savegame::read_header(char *l, char *s, int *u, float *t, char *d, int *v)
+{
+    call(70); lg(obj_id(this)); lg(obj_id(l)); lg(obj_id(s)); lg(obj_id(u)); lg(obj_id(t)); lg(obj_id(d)); lg(obj_id(v));
+    int k = ans_int(1, 4);
+    if (k == 0)
+        return -1;
+    snprintf(l, 0x80, "level%d", ans_int(2, 51));
+    snprintf(s, 0x20, "script%d", ans_int(3, 7));
+    *u = ans_int(4, 100);
+    *t = (float)ans_int(5, 100000) / 7.0f;
+    snprintf(d, 0x100, "desc %d", ans_int(6, 1000));
+    if (v)
+        *v = 0x27;
+    return k == 1 ? 0 : 1;
+}
+#define SG_STUB(n, id) int savegame::n() { call(id); lg(obj_id(this)); return ans_int(1, 12) != 0; }
+SG_STUB(chunk_stub, 71) SG_STUB(read_items, 72) SG_STUB(read_inventory, 73) SG_STUB(read_living, 74) SG_STUB(read_camera, 75)
+SG_STUB(read_item_objects, 76) SG_STUB(read_level_items, 77) SG_STUB(read_two_stage, 78) SG_STUB(read_automap_labels, 79)
+SG_STUB(write_thumbnail, 80) SG_STUB(write_items, 81) SG_STUB(write_inventory, 82) SG_STUB(write_living, 83)
+SG_STUB(write_camera, 84) SG_STUB(write_item_objects, 85)
+#define SG_VOID(n, id) void savegame::n() { call(id); lg(obj_id(this)); }
+SG_VOID(clear_buffer, 86) SG_VOID(layout_header, 87) SG_VOID(layout_thumbnail, 88) SG_VOID(layout_level_data, 89)
+SG_VOID(layout_inventory, 90) SG_VOID(layout_conversation, 91) SG_VOID(layout_items, 92) SG_VOID(layout_living, 93)
+SG_VOID(layout_camera, 94) SG_VOID(layout_item_objects, 95) SG_VOID(layout_quest_flags, 96) SG_VOID(layout_level_items, 97)
+SG_VOID(layout_two_stage, 98) SG_VOID(layout_automap_labels, 99) SG_VOID(layout_hot_buttons, 100)
+int savegame::write_header(const char *d) { call(101); lg(obj_id(this)); lg(sh(d)); return ans_int(1, 10) != 0; }
+int savegame::level_item_add(const char *n) { call(102); lg(obj_id(this)); lg(sh(n)); return 1; }
+int savegame::write(const char *f, int u, const char *d) { call(103); lg(obj_id(this)); lg(sh(f)); lg(u); lg(sh(d)); return ans_int(1, 2); }
+void CmdLineParam::free_arg() { call(104); lg(obj_id(this)); }
+int file_make_path_dirs(int p) { call(105); lg(p); return ans_int(1, 8) == 0; }
+void gr_mark_texture_dirty(int bm) { call(106); lg(bm); }
+void chain_config_reset_defaults() { call(107); }
+void conversation::save_state() { call(108); }
+void ui_message_box_show(const char *t, const char *x, int a, int b, int n, char **bt, void (*cb)(int), int fl)
+{
+    call(109); lg(sh(t)); lg(sh(x)); lg(a); lg(b); lg(n); lg(sh(bt[0])); lg(cb != NULL); lg(fl);
+}
+void saveload_refresh(bool m) { call(110); lg(m); }
+// The public constructors: the references (static initialisers run them too).
+console_command::console_command(const char *name, const char *help, void (*func)())
+{
+    FO_CPP_CONSTRUCT(console_command, console_command_cs_cpp, this, name, help, func);
+}
+CmdLineParam::CmdLineParam(const char *name, const char *help, bool a) { FO_CPP_CONSTRUCT(CmdLineParam, CmdLineParam_cs_cpp, this, name, help, a); }
+CmdLineParam::~CmdLineParam()
+{
+    FO_REF_SKIP(this, CmdLineParam);
+    FO_CPP_DESTRUCT(CmdLineParam, CmdLineParam_cs_cpp, this);
+}
+savegame::savegame()
+{
+    FO_REF_SKIP(this, savegame);
+    FO_CPP_CONSTRUCT(savegame, savegame_cs_cpp, this);
+}
+// The other public names of the ported functions (callers inside the units).
+PUB(cmd_print_to_file) PUB(cmd_sysinfo) PUB(savegame_build_layout)
+int saveload_save_to_slot() { return cpp_saveload_save_to_slot(); }
+void saveload_delete_save(int b) { cpp_saveload_delete_save(b); }
+int automap_labels_save() { return cpp_automap_labels_save(); }
+void console_printf(const char *fmt, ...) { (void)fmt; call(111); }   // not called by the tested code
+
+// The glue's console_printf (renamed by the tool): the jump to the Rust.
+void glue_console_printf(const char *fmt, ...) __asm__("difftest_glue__Z14console_printfPKcz");
+
+// Objects and buffers of the cases: logged as a small id, so both sides' frames compare.
+static unsigned char obj_a[0x200], obj_b[0x200], obj_c[0x200];
+static CmdLineParam *cl_nodes[4];
+static char ri_level[0x80], ri_script[0x20], ri_desc[0x100];
+static int ri_unk, ri_version;
+static float ri_time;
+static uint64_t obj_id(const void *p)
+{
+    const unsigned char *b = (const unsigned char *)p;
+    if (!p) return 0;
+    if (b >= (unsigned char *)&savegame_state && b < (unsigned char *)&savegame_state + sizeof(savegame)) return 0x100000 + (b - (unsigned char *)&savegame_state);
+    if (b >= savegame_buffer && b < savegame_buffer + SAVEGAME_BUFFER_SIZE) return 0x200000 + (b - savegame_buffer);
+    if (b >= obj_a && b < obj_a + sizeof obj_a) return 0x300000 + (b - obj_a);
+    if (p == ri_level) return 0x400001;
+    if (p == ri_script) return 0x400002;
+    if (p == ri_desc) return 0x400003;
+    if (p == &ri_unk) return 0x400004;
+    if (p == &ri_time) return 0x400005;
+    if (p == &ri_version) return 0x400006;
+    for (int i = 0; i < 4; i++)
+        if (p == cl_nodes[i]) return 0x500000 + i;
+    return 0x7;   // a local of the function (each side's own frame)
+}
+static const char *const fmts[] = { "plain text", "%d apples", "%s and %s", "%5.2f|%x|%c", "%%d %d %s", "", "%-8s|%3d|%g" };
+static int pf_fmt, pf_i;
+static double pf_d;
+static const char *pf_s[3] = { "alpha", "Beta gamma", "" };
+static int sg_extra_result;
+
+struct extra_t {
+    const char *name;
+    void (*run)(bool rust);
+};
+static void x_console_command_ctor(bool rust)
+{
+    static const char *const names[] = { "zmax", "aaa_first", "zzz_last", "Pause_AI", "new_cmd", "m" };
+    const char *name = names[ans_int(7, 6)];
+    if (rust)
+        rs_console_saves_console_command_ctor((console_command *)obj_a, name, "help", (void (*)())cmd_zmax);
+    else
+        FO_CPP_CONSTRUCT(console_command, console_command_cs_cpp, obj_a, name, "help", (void (*)())cmd_zmax);
+}
+static void x_cmdlineparam_ctor(bool rust)
+{
+    const char *name = ans_int(8, 4) ? "-foo" : NULL;
+    bool a = ans_int(9, 2);
+    if (rust)
+        rs_console_saves_cmdlineparam_ctor((CmdLineParam *)obj_a, name, "help", a);
+    else
+        FO_CPP_CONSTRUCT(CmdLineParam, CmdLineParam_cs_cpp, obj_a, name, "help", a);
+}
+static void x_cmdlineparam_dtor(bool rust)
+{
+    CmdLineParam *p = cl_nodes[1];
+    if (rust)
+        rs_console_saves_cmdlineparam_dtor(p);
+    else
+        FO_CPP_DESTRUCT(CmdLineParam, CmdLineParam_cs_cpp, p);
+}
+static void x_savegame_ctor(bool rust)
+{
+    if (rust)
+        rs_console_saves_savegame_ctor((savegame *)obj_a);
+    else
+        FO_CPP_CONSTRUCT(savegame, savegame_cs_cpp, obj_a);
+}
+static void x_print_to_file(bool rust) { (rust ? rs_console_saves_cmd_print_to_file : cpp_cmd_print_to_file)(); }
+static void x_sysinfo(bool rust) { (rust ? rs_console_saves_cmd_sysinfo : cpp_cmd_sysinfo)(); }
+static void x_printf(bool rust)
+{
+    const char *f = fmts[pf_fmt];
+    switch (pf_fmt) {
+    case 0: case 5: rust ? glue_console_printf(f) : cpp_console_printf(f); break;
+    case 1: rust ? glue_console_printf(f, pf_i) : cpp_console_printf(f, pf_i); break;
+    case 2: rust ? glue_console_printf(f, pf_s[0], pf_s[1]) : cpp_console_printf(f, pf_s[0], pf_s[1]); break;
+    case 3: rust ? glue_console_printf(f, pf_d, pf_i, 'q') : cpp_console_printf(f, pf_d, pf_i, 'q'); break;
+    case 4: rust ? glue_console_printf(f, pf_i, pf_s[2]) : cpp_console_printf(f, pf_i, pf_s[2]); break;
+    default: rust ? glue_console_printf(f, pf_s[1], pf_i, pf_d) : cpp_console_printf(f, pf_s[1], pf_i, pf_d); break;
+    }
+}
+static savegame *sg() { return &savegame_state; }
+static void x_sg_write(bool rust)
+{
+    sg_extra_result = rust ? rs_console_saves_savegame_write(sg(), "summoner3.sav", 7, "My save")
+                           : RG_CPP_REF(savegame_cs_cpp, sg())->write("summoner3.sav", 7, "My save");
+}
+static void x_sg_read(bool rust)
+{
+    sg_extra_result = rust ? rs_console_saves_savegame_read(sg(), "summoner3.sav", 1)
+                           : RG_CPP_REF(savegame_cs_cpp, sg())->read("summoner3.sav", 1);
+}
+static void x_sg_read_info(bool rust)
+{
+    int *v = ans_int(10, 2) ? &ri_version : NULL;
+    sg_extra_result = rust ? rs_console_saves_savegame_read_info(sg(), "x.sav", ri_level, ri_script, &ri_unk, &ri_time, ri_desc, v)
+                           : RG_CPP_REF(savegame_cs_cpp, sg())->read_info("x.sav", ri_level, ri_script, &ri_unk, &ri_time, ri_desc, v);
+}
+static void x_sg_read_thumb(bool rust)
+{
+    sg_extra_result = rust ? rs_console_saves_savegame_read_thumbnail_file(sg(), "y.sav", 0)
+                           : RG_CPP_REF(savegame_cs_cpp, sg())->read_thumbnail_file("y.sav", 0);
+}
+static void x_build_layout(bool rust) { (rust ? rs_console_saves_savegame_build_layout : cpp_savegame_build_layout)(); }
+static void x_save_to_slot(bool rust) { sg_extra_result = (rust ? rs_console_saves_saveload_save_to_slot : cpp_saveload_save_to_slot)(); }
+static void x_delete_save(bool rust)
+{
+    int b = ans_int(11, 3) - 1;
+    (rust ? rs_console_saves_saveload_delete_save : cpp_saveload_delete_save)(b);
+}
+static void x_automap(bool rust) { sg_extra_result = (rust ? rs_console_saves_automap_labels_save : cpp_automap_labels_save)(); }
+static const extra_t extras[] = {
+    { "console_command::console_command", x_console_command_ctor }, { "CmdLineParam::CmdLineParam", x_cmdlineparam_ctor },
+    { "CmdLineParam::~CmdLineParam", x_cmdlineparam_dtor }, { "savegame::savegame", x_savegame_ctor },
+    { "cmd_print_to_file", x_print_to_file }, { "cmd_sysinfo", x_sysinfo }, { "console_printf", x_printf },
+    { "savegame::write", x_sg_write }, { "savegame::read", x_sg_read }, { "savegame::read_info", x_sg_read_info },
+    { "savegame::read_thumbnail_file", x_sg_read_thumb }, { "savegame_build_layout", x_build_layout },
+    { "saveload_save_to_slot", x_save_to_slot }, { "saveload_delete_save", x_delete_save }, { "automap_labels_save", x_automap },
+};
+static const int N_EXTRAS = (int)(sizeof extras / sizeof extras[0]);
+
+static void world_init_b()
+{
+    add(&savegame_state, sizeof(savegame));
+    add(savegame_buffer, 0x10000);
+    add(&savegame_file_version, 4); add(&level_time, 4); add(&savegame_thumbnail_bm, 4); add(&level_script_event_active, 1);
+    add(saveload_entries, sizeof(saveload_entries)); add(&saveload_scroll_pos, 4); add(&saveload_selected_row, 4);
+    add(saveload_name_input, sizeof saveload_name_input); add(&saveload_save_mode, 1);
+    add(&cur_level_index, 4); add(&automap_corners_found, 4); add(&automap_num_labels, 4); add(automap_labels, sizeof(automap_labels));
+    add(&level_info, sizeof(level_info));
+    add(console_saves_cmdline_head(), sizeof(CmdLineParam)); add(console_saves_cmdline_initialized(), 1);
+    add(obj_a, sizeof obj_a);
+    for (int i = 0; i < 4; i++) {
+        cl_nodes[i] = (CmdLineParam *)(obj_b + i * 0x40);
+        add(cl_nodes[i], sizeof(CmdLineParam));
+    }
+    add(ri_level, sizeof ri_level); add(ri_script, sizeof ri_script); add(ri_desc, sizeof ri_desc);
+    add(&ri_unk, 4); add(&ri_time, 4); add(&ri_version, 4); add(&sg_extra_result, 4);
+    for (int i = 0; i < 1000; i++) {
+        static char strs[1000][12];
+        snprintf(strs[i], sizeof strs[i], "loc%d", i);
+        localize_strings[i] = strs[i];
+    }
+}
+static void random_world_b()
+{
+    memset(obj_a, 0xaa, sizeof obj_a);
+    savegame_state.buffer = savegame_buffer;
+    savegame_state.header.data = savegame_buffer;
+    savegame_state.header.size = rndi(8) ? 0x1f8 : rndi(0x400);
+    savegame_state.thumbnail.data = savegame_buffer + 0x200;
+    savegame_state.thumbnail.size = rndi(8) ? 0xed1e : rndi(0x1000);
+    savegame_state.used = savegame_state.header.size + savegame_state.thumbnail.size + rndi(0x40);
+    savegame_file_version = rndi(100); level_time = rndf(); savegame_thumbnail_bm = rndi(100);
+    level_script_event_active = rndi(2);
+    for (int i = 0; i < 32; i++) {
+        snprintf(saveload_entries[i].filename, 0x20, "summoner%d.sav", rndi(40));
+        saveload_entries[i].level = rndi(4) ? rndi(51) : -1;
+    }
+    saveload_scroll_pos = rndi(8); saveload_selected_row = rndi(8);
+    if (rndi(3) == 0) saveload_scroll_pos = saveload_selected_row = 0;
+    snprintf(saveload_name_input, sizeof saveload_name_input, "Name %d", rndi(1000));
+    saveload_save_mode = rndi(2);
+    cur_level_index = rndi(6) == 0 ? -1 : rndi(51); automap_corners_found = rndi(5) != 0;
+    automap_num_labels = rndi(33);
+    for (int i = 0; i < 32; i++) {
+        automap_labels[i].type = rndi(2); automap_labels[i].x = rndf(); automap_labels[i].z = rndf();
+        automap_labels[i].layer = rndi(4); snprintf(automap_labels[i].text, 0x20, "label %d", rndi(100));
+    }
+    snprintf(level_script_name, 0x20, "%s", rndi(2) ? "default" : "intro");
+    // The command-line list: the head and four nodes (arg NULL: free_arg is a stand-in).
+    CmdLineParam *h = console_saves_cmdline_head();
+    *console_saves_cmdline_initialized() = rndi(4) != 0;
+    CmdLineParam *prev = h;
+    for (int i = 0; i < 4; i++) {
+        CmdLineParam *n = cl_nodes[i];
+        memset(n, 0, sizeof *n);
+        n->name = rndi(5) ? "-x" : NULL;
+        n->prev = prev;
+        prev->next = n;
+        prev = n;
+    }
+    prev->next = h;
+    h->prev = prev;
+    pf_fmt = rndi(7); pf_i = rndi(2000) - 1000; pf_d = rndf();
+    memset(ri_level, 0x55, sizeof ri_level); memset(ri_script, 0x55, sizeof ri_script); memset(ri_desc, 0x55, sizeof ri_desc);
+    ri_unk = rndi(9); ri_time = rndf(); ri_version = rndi(9); sg_extra_result = 0;
+    // A full command table now and then (the constructor's first test).
+    if (rndi(10) == 0)
+        current_command_count = 300;
+}
+
+static const int T_X0 = T_CMD0 + N_CMDS;
+static const int F_COUNT = T_X0 + N_EXTRAS;
+static const char *fname(int f)
+{
+    return f == T_PROCESS_COMMAND ? "process_command" : f == T_EXECUTE_COMMAND_LINE ? "execute_command_line"
+         : f < T_X0 ? cmds[f - T_CMD0].name : extras[f - T_X0].name;
+}
+
 // ---- One side -------------------------------------------------------------------------------------------------------------
 struct side_t {
     long long result;
@@ -339,9 +701,11 @@ static void run(int f, bool rust, side_t *s)
                     rs_console_saves_process_command(pc_types);
                 else
                     cpp_process_command(pc_types);
-            } else {
+            } else if (f < T_X0) {
                 const fn_t &c = cmds[f - T_CMD0];
                 (rust ? c.rs : c.cpp)();
+            } else {
+                extras[f - T_X0].run(rust);
             }
         } else {
             s->jumped = 1;
@@ -369,11 +733,17 @@ int main(int argc, char **argv)
         chars[i]->info = &infos[i];
     }
     world_init();
+    world_init_b();
+    // The command table as the static initialisers left it: written back before every case (a case may insert a
+    // command or set the count to 300).
+    static console_command *cmds0[MAX_CONSOLE_COMMANDS];
+    memcpy(cmds0, Console_commands, sizeof cmds0);
+    int count0 = current_command_count;
     unsigned char *w0 = (unsigned char *)malloc(world_bytes), *wc = (unsigned char *)malloc(world_bytes),
                   *wr = (unsigned char *)malloc(world_bytes);
     static log_t log_c, log_r;
     static side_t sc, sr;
-    long calls[64] = { 0 }, diffs[64] = { 0 };
+    long calls[96] = { 0 }, diffs[96] = { 0 };
     long total = 0;
     rng = seed * 0x2545f4914f6cdd1dull + 1;
     static const int type_sets[] = { -1, 1, 2, 8, 0x10, 0xc1, 0xc0, 0x40, 0x80, 0x18, 0x0a, 0x3, 0x100, 0x600, 0 };
@@ -383,7 +753,11 @@ int main(int argc, char **argv)
             fprintf(stderr, "case %ld %s\n", c, fname(f));
             fflush(stderr);
         }
+        memcpy(Console_commands, cmds0, sizeof cmds0);
+        current_command_count = count0;
         random_world(f);
+        if (f >= T_X0)
+            random_world_b();
         if (f == T_EXECUTE_COMMAND_LINE) {
             random_line(exec_line, 290, rndi(8) != 0);
             if (rndi(30) == 0)

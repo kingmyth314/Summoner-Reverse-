@@ -83,6 +83,7 @@ static void read_quoted_string();
 console_command ccmd_print_to_file("print_to_file", "Print out console commands to the text file console.txt",
                                    cmd_print_to_file);   // 0x25dadf8
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_print_to_file cpp_cmd_print_to_file
 #endif
@@ -117,7 +118,9 @@ void cmd_print_to_file()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_print_to_file
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define console_command console_command_cs_cpp
 #endif
@@ -154,7 +157,9 @@ console_command::console_command(const char *name, const char *help, void (*func
 #ifdef RUST_CONSOLE_SAVES
 #undef console_command
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define execute_command_line cpp_execute_command_line
 #endif
@@ -259,6 +264,7 @@ int execute_command_line(const char *line)
 #ifdef RUST_CONSOLE_SAVES
 #undef execute_command_line
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifdef RUST_ENGINE_MISC
 #undef set_command_line
@@ -297,6 +303,7 @@ void print_to_console(const char *text, int flags)
 #undef print_to_console
 #endif
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define process_command cpp_process_command
 #endif
@@ -414,6 +421,7 @@ void process_command(int arg_types)
 #ifdef RUST_CONSOLE_SAVES
 #undef process_command
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifdef RUST_ENGINE_MISC
 #undef get_token
@@ -558,6 +566,7 @@ static void build_char_types()
 // 0x50ac40 init_ccmd_script (console_command constructor). Confidence: exact.
 console_command ccmd_script("script", "Runs a console script file (.vcs)", cmd_script);   // 0x25dae08
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_script cpp_cmd_script
 #endif
@@ -580,6 +589,7 @@ void cmd_script()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_script
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifdef RUST_ENGINE_MISC
 #define load_script cpp_load_script
@@ -645,6 +655,7 @@ void load_script(const char *name)
 #undef load_script
 #endif
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define console_printf cpp_console_printf
 #endif
@@ -663,6 +674,7 @@ void console_printf(const char *fmt, ...)
 #ifdef RUST_CONSOLE_SAVES
 #undef console_printf
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifdef RUST_ENGINE_MISC
 #define console_set_font cpp_console_set_font

@@ -263,9 +263,10 @@ void cmdline_reparse(char *cmd_line, bool check_unknown)
     cmdline_parse(cmd_line, check_unknown, false);
 }
 
+// (round 12, console_saves: the reference bodies of the constructor and destructor become CmdLineParam_cs_cpp's; the
+// class name is renamed for the definitions' heads only, as the bodies declare CmdLineParam pointers)
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
-// (round 12, console_saves: the reference body becomes CmdLineParam_cs_cpp's constructor; the class name is
-// renamed for the definition's head only, as the body declares CmdLineParam pointers)
 #define CmdLineParam CmdLineParam_cs_cpp
 #endif
 // 0x53e3e0  Confidence: exact (store order: the binary writes help and has_argument, reads
@@ -297,7 +298,9 @@ CmdLineParam::CmdLineParam(const char *name, const char *help, bool has_argument
         cmdline_params.prev = this;
     }
 }
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define CmdLineParam CmdLineParam_cs_cpp
 #endif
@@ -319,6 +322,7 @@ CmdLineParam::~CmdLineParam()
         n->prev = p;
     }
 }
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

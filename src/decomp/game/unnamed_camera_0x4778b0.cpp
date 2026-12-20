@@ -91,6 +91,7 @@ bool Camera_geometry_avoidance;       // 0x22e4b0c
 // 0x4778c0 init_ccmd_zoom_limit (console_command::console_command(0x22e4af0, ...)). Confidence: exact.
 console_command ccmd_zoom_limit("zoom_limit", "Toggle camera zoom limiting.", cmd_zoom_limit);   // 0x22e4af0
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_zoom_limit cpp_cmd_zoom_limit
 #endif
@@ -117,11 +118,13 @@ void cmd_zoom_limit()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_zoom_limit
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x477960 init_ccmd_geom_avoid_thunk (jmp; entry 230). Confidence: exact.
 // 0x477970 init_ccmd_geom_avoid (console_command constructor). Confidence: exact.
 console_command ccmd_geom_avoid("geom_avoid", "Toggles Camera_geometry_avoidance", cmd_geom_avoid);   // 0x22e4b00
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_geom_avoid cpp_cmd_geom_avoid
 #endif
@@ -150,12 +153,14 @@ void cmd_geom_avoid()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_geom_avoid
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x477a50 init_ccmd_mlook_sensitivity_thunk (jmp; entry 231). Confidence: exact.
 // 0x477a60 init_ccmd_mlook_sensitivity (console_command constructor). Confidence: exact.
 console_command ccmd_mlook_sensitivity("mlook_sensitivity", "Sets the sensitivity value for mouse look.",
                                        cmd_mlook_sensitivity);   // 0x22e4ae0
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_mlook_sensitivity cpp_cmd_mlook_sensitivity
 #endif
@@ -176,6 +181,7 @@ void cmd_mlook_sensitivity()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_mlook_sensitivity
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- the camera -------------------------------------------------------------------------------------
 // D8902: float clamps through by-value inline functions (D7500): the value stays on the FPU (`fcom`, then

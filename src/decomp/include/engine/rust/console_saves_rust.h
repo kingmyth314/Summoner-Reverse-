@@ -171,7 +171,6 @@ void rs_console_saves_console_command_ctor(console_command *c, const char *name,
 void rs_console_saves_cmdlineparam_ctor(CmdLineParam *p, const char *name, const char *help, bool has_argument);
 void rs_console_saves_cmdlineparam_dtor(CmdLineParam *p);
 void rs_console_saves_savegame_ctor(savegame *sg);
-void rs_console_saves_console_printf(const char *fmt, ...);
 }
 
 #endif // ENGINE_RUST_CONSOLE_SAVES_RUST_H

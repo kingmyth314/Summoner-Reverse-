@@ -234,6 +234,7 @@ const RETIRE = {
   },
   file_objects: bodiesOnly("FILE_OBJECTS", ["vsdk/parse.cpp", "vsdk/stringpool.cpp", "vsdk/timestamp.cpp", "vsdk/unnamed_linefile_0x558340.cpp", "vsdk/unnamed_string_0x5566e0.cpp", "vsdk/unnamed_vfile_0x5128b0.cpp"]),   // round 12 (helper_a)
   allocators: bodiesOnly("ALLOCATORS", ["vsdk/memory.cpp", "vsdk/norlsallocpool.cpp"]),   // round 12 (helper_a)
+  console_saves: bodiesOnly("CONSOLE_SAVES", ["vsdk/console.cpp", "game/ai.cpp", "game/combat.cpp", "game/characterinfo.cpp", "game/level_scripts.cpp", "game/pathfinding.cpp", "game/unnamed_ai_move_0x4b1410.cpp", "game/unnamed_camera_0x4778b0.cpp", "game/unnamed_cutscene_0x434900.cpp", "vsdk/character_instance.cpp", "vsdk/unnamed_gr_3d_0x50d9b0.cpp", "vsdk/unnamed_movement_0x531d20.cpp", "vsdk/cmdline.cpp", "game/new_saveload.cpp", "game/unnamed_worldmap_automap_0x42f1e0.cpp", "vsdk/unnamed_os_0x530b90.cpp"]),   // round 12
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);

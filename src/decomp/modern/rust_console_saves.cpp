@@ -36,6 +36,8 @@
 #include "summoner/level_info.h"
 #include "levelscripts/level_scripts.h"
 #include "engine/rust/console_saves_rust.h"
+// The snapshot of read_thumbnail_file holds the header and thumbnail part of savegame_state's buffer (0xef16 bytes).
+#define RG_SNAP_BYTES 0x20000
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
 
@@ -56,7 +58,7 @@ static const unsigned char fn_checked[RS_CONSOLE_SAVES_COUNT] = {
     1, 0, 0, 0, 0, 0, 0, 0,                 // process_command .. ~CmdLineParam
     1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1,        // cmd_ai_state .. cmd_Super_power
     1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0,   // cmd_precalc_vis_method .. cmd_sysinfo
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,        // the saves
+    0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0,        // the saves (read_info and read_thumbnail_file compared)
 };
 RG_COUNTERS(RS_CONSOLE_SAVES_COUNT);
 RG_MODULE(M, "console_saves", RS_CONSOLE_SAVES_COUNT, fn_names, rs_console_saves_counters, fn_checked);
@@ -281,6 +283,255 @@ CMP(cmd_zmult, CS_CMD_ZMULT, Gr_3d_zmult)
 CMP(cmd_zmax, CS_CMD_ZMAX, Gr_3d_zmax)
 CMP(cmd_movement_vel_change, CS_CMD_MOVEMENT_VEL_CHANGE, Allow_movement_vel_change)
 TRACE(level_create_world_effects, CS_LEVEL_CREATE_WORLD_EFFECTS)
+#endif
+
+// ---- The functions with frame objects (helper_a's device 1) and console_printf (device 3) ---------------------------
+#include "vsdk/parse/parse.h"
+#include "vsdk/os/vstring.h"
+#include "vsdk/gr/gr.h"
+#include "vsdk/bmpman/bmpman.h"
+#include "vsdk/localize/localize.h"
+#include "summoner/summoner.h"
+#include "summoner/gameplay.h"
+#include "summoner/automap.h"
+#include "summoner/unnamed_worldmap_automap_0x42f1e0.h"
+#include "summoner/interface/interface.h"
+#include "summoner/interface/new_saveload.h"
+#include "levelscripts/savegame.h"
+#include "levelscripts/conversation.h"
+#include "engine/rust/file_objects_rust.h"
+
+#ifdef _WIN64
+static_assert(sizeof(File) == 0x118 && sizeof(TextFile) == 0x58 && sizeof(TextBuffer) == 0x20, "rust_console_saves: frame objects");
+static_assert(offsetof(savegame, buffer) == 0 && offsetof(savegame, used) == 0xc && offsetof(savegame, header) == 0x10 &&
+                  offsetof(savegame, thumbnail) == 0x20 && sizeof(savegame_section) == 0x10,
+              "rust_console_saves: savegame");
+static_assert(sizeof(automap_label) == 0x30, "rust_console_saves: automap_label");
+#endif
+void PrintSystemInfo(TextBuffer *tb, int unused, bool test_ram);   // vsdk/unnamed_os_0x530b90.cpp
+
+extern "C" {
+int console_saves_cb_File_open(File *f, const char *name, int mode, int path_id) { return f->open(name, mode, path_id); }
+int console_saves_cb_File_read(File *f, void *buf, int len, int a, int b) { return f->read(buf, len, a, b); }
+void console_saves_cb_File_write(File *f, const void *buf, int len) { f->write(buf, len); }
+void console_saves_cb_File_write_line(File *f, const char *text, int len) { f->write_line(text, len); }
+int console_saves_cb_File_close(File *f) { return f->close(); }
+bool console_saves_cb_File_find(File *f, const char *name, int path_id) { return f->find(name, path_id); }
+int console_saves_cb_File_Delete(File *f, const char *name, int path_id) { return f->Delete(name, path_id); }
+int console_saves_cb_File_make_backup(File *f, const char *n, const char *o, int path_id) { return f->make_backup(n, o, path_id); }
+bool console_saves_cb_TextFile_ReadLine(TextFile *t, char *d, int n) { return t->ReadLine(d, n); }
+bool console_saves_cb_TextFile_SkipTo(TextFile *t, const char *s, const char *stop) { return t->SkipTo(s, stop); }
+bool console_saves_cb_TextFile_SkipPast(TextFile *t, const char *s, const char *stop) { return t->SkipPast(s, stop); }
+void console_saves_cb_TextFile_Expect(TextFile *t, const char *s) { t->Expect(s); }
+int console_saves_cb_TextFile_ParseString(TextFile *t, char *d, int n, char o, char c) { return t->ParseString(d, n, o, c); }
+void console_saves_cb_TextFile_Close(TextFile *t) { t->Close(); }
+char *console_saves_cb_TextBuffer_get_text(TextBuffer *t) { return t->get_text(); }
+void console_saves_cb_PrintSystemInfo(TextBuffer *t, int u, bool r) { PrintSystemInfo(t, u, r); }
+int console_saves_cb_sg_read_header(savegame *sg, char *l, char *s, int *u, float *t, char *d, int *v)
+{
+    return sg->read_header(l, s, u, t, d, v);
+}
+int console_saves_cb_sg_member(savegame *sg, int which)
+{
+    switch (which) {
+    case 0: return sg->chunk_stub();
+    case 1: return sg->read_items();
+    case 2: return sg->read_inventory();
+    case 3: return sg->read_living();
+    case 4: return sg->read_camera();
+    case 5: return sg->read_item_objects();
+    case 6: return sg->read_level_items();
+    case 7: return sg->read_two_stage();
+    case 8: return sg->read_automap_labels();
+    case 9: return sg->write_thumbnail();
+    case 10: return sg->write_items();
+    case 11: return sg->write_inventory();
+    case 12: return sg->write_living();
+    case 13: return sg->write_camera();
+    case 14: return sg->write_item_objects();
+    case 15: sg->clear_buffer(); return 0;
+    case 16: sg->layout_header(); return 0;
+    case 17: sg->layout_thumbnail(); return 0;
+    case 18: sg->layout_level_data(); return 0;
+    case 19: sg->layout_inventory(); return 0;
+    case 20: sg->layout_conversation(); return 0;
+    case 21: sg->layout_items(); return 0;
+    case 22: sg->layout_living(); return 0;
+    case 23: sg->layout_camera(); return 0;
+    case 24: sg->layout_item_objects(); return 0;
+    case 25: sg->layout_quest_flags(); return 0;
+    case 26: sg->layout_level_items(); return 0;
+    case 27: sg->layout_two_stage(); return 0;
+    case 28: sg->layout_automap_labels(); return 0;
+    case 29: sg->layout_hot_buttons(); return 0;
+    }
+    return 0;
+}
+int console_saves_cb_sg_write_header(savegame *sg, const char *d) { return sg->write_header(d); }
+void console_saves_cb_sg_init_buffer(savegame *sg, ubyte *b, int n) { sg->init_buffer(b, n); }
+int console_saves_cb_sg_level_item_add(savegame *sg, const char *n) { return sg->level_item_add(n); }
+int console_saves_cb_sg_write(savegame *sg, const char *f, int u, const char *d) { return sg->write(f, u, d); }
+int console_saves_cb_file_make_path_dirs(int p) { return file_make_path_dirs(p); }
+void console_saves_cb_gr_mark_texture_dirty(int bm) { gr_mark_texture_dirty(bm); }
+void console_saves_cb_events_parse_table() { events_parse_table(); }
+void console_saves_cb_level_parse_automap_table() { level_parse_automap_table(); }
+void console_saves_cb_savegame_build_layout() { savegame_build_layout(); }
+void console_saves_cb_chain_config_reset_defaults() { chain_config_reset_defaults(); }
+int console_saves_cb_bm_create(int f, int w, int h, void *d, void *p, int a) { return bm_create(f, w, h, d, p, a); }
+void console_saves_cb_conversation_save_state() { conversation_db.save_state(); }
+void console_saves_cb_ui_message_box_show(const char *t, const char *x, int a, int b, int n, char **bt, void (*cb)(int), int fl)
+{
+    ui_message_box_show(t, x, a, b, n, bt, cb, fl);
+}
+void console_saves_cb_saveload_refresh(bool m) { saveload_refresh(m); }
+char *console_saves_cb_xstr(int id) { return localize_strings[id]; }
+const char *console_saves_cb_level_script_name_buf() { return level_script_name; }
+}
+
+extern "C" void console_saves_cb_CmdLineParam_free_arg(CmdLineParam *p) { p->free_arg(); }
+
+// ---- The constructors and the destructor (device 1). Static initialisers call the constructors: no check state
+// needed. Check build: the C++ reference (trace-only, counted).
+console_command::console_command(const char *name, const char *help, void (*func)())
+{
+#ifdef RUST_CONSOLE_SAVES_CHECK
+    M.cpp[CS_CONSOLE_COMMAND_CTOR]++;
+    FO_CPP_CONSTRUCT(console_command, console_command_cs_cpp, this, name, help, func);
+#else
+    rs_console_saves_console_command_ctor(this, name, help, func);
+#endif
+}
+CmdLineParam::CmdLineParam(const char *name, const char *help, bool has_argument)
+{
+#ifdef RUST_CONSOLE_SAVES_CHECK
+    M.cpp[CS_CMDLINEPARAM_CTOR]++;
+    FO_CPP_CONSTRUCT(CmdLineParam, CmdLineParam_cs_cpp, this, name, help, has_argument);
+#else
+    rs_console_saves_cmdlineparam_ctor(this, name, help, has_argument);
+#endif
+}
+CmdLineParam::~CmdLineParam()
+{
+    FO_REF_SKIP(this, CmdLineParam);
+#ifdef RUST_CONSOLE_SAVES_CHECK
+    M.cpp[CS_CMDLINEPARAM_DTOR]++;
+    FO_CPP_DESTRUCT(CmdLineParam, CmdLineParam_cs_cpp, this);
+#else
+    rs_console_saves_cmdlineparam_dtor(this);
+#endif
+}
+savegame::savegame()
+{
+    FO_REF_SKIP(this, savegame);
+#ifdef RUST_CONSOLE_SAVES_CHECK
+    M.cpp[CS_SAVEGAME_CTOR]++;
+    FO_CPP_CONSTRUCT(savegame, savegame_cs_cpp, this);
+#else
+    rs_console_saves_savegame_ctor(this);
+#endif
+}
+
+// ---- console_printf (device 3): the public variadic name is a jump. The check build jumps to the C++ reference
+// (a `...` cannot be passed on to compare; not counted there).
+#ifdef RUST_CONSOLE_SAVES_CHECK
+FO_VARIADIC_JMP(void console_printf(const char *fmt, ...), _Z18cpp_console_printfPKcz)
+#else
+FO_VARIADIC_JMP(void console_printf(const char *fmt, ...), rs_console_saves_console_printf)
+#endif
+
+// ---- The save functions and the file commands -----------------------------------------------------------------------
+#ifndef RUST_CONSOLE_SAVES_CHECK
+void cmd_print_to_file() { rs_console_saves_cmd_print_to_file(); }
+void cmd_sysinfo() { rs_console_saves_cmd_sysinfo(); }
+int savegame::write(const char *filename, int unk, const char *description)
+{
+    return rs_console_saves_savegame_write(this, filename, unk, description);
+}
+int savegame::read(const char *filename, int unk) { return rs_console_saves_savegame_read(this, filename, unk); }
+int savegame::read_info(const char *filename, char *level_name, char *script_name, int *unk_a8, float *level_time,
+                        char *description, int *version)
+{
+    return rs_console_saves_savegame_read_info(this, filename, level_name, script_name, unk_a8, level_time, description,
+                                               version);
+}
+int savegame::read_thumbnail_file(const char *filename, int unk)
+{
+    return rs_console_saves_savegame_read_thumbnail_file(this, filename, unk);
+}
+void savegame_build_layout() { rs_console_saves_savegame_build_layout(); }
+void savegame_alloc() { rs_console_saves_savegame_alloc(); }
+int saveload_save_to_slot() { return rs_console_saves_saveload_save_to_slot(); }
+void saveload_delete_save(int button) { rs_console_saves_saveload_delete_save(button); }
+int automap_labels_save() { return rs_console_saves_automap_labels_save(); }
+#else
+void cmd_print_to_file() { RG_TRACE_ONLY(&M, CS_CMD_PRINT_TO_FILE, cpp_cmd_print_to_file()); }
+void cmd_sysinfo() { RG_TRACE_ONLY(&M, CS_CMD_SYSINFO, cpp_cmd_sysinfo()); }
+int savegame::write(const char *filename, int unk, const char *description)
+{
+    RG_TRACE_ONLY(&M, CS_SAVEGAME_WRITE, RG_CPP_REF(savegame_cs_cpp, this)->write(filename, unk, description));
+}
+int savegame::read(const char *filename, int unk)
+{
+    RG_TRACE_ONLY(&M, CS_SAVEGAME_READ, RG_CPP_REF(savegame_cs_cpp, this)->read(filename, unk));
+}
+// The two header readers only read a file into savegame_state's buffer and the caller's out buffers (read_header's
+// fixed sizes), and set savegame_file_version (read_info's header test) or mark the thumbnail texture dirty (a flag:
+// twice is once): compared, the file read twice (FileTrace of a check build shows both reads).
+int savegame::read_info(const char *filename, char *level_name, char *script_name, int *unk_a8, float *level_time,
+                        char *description, int *version)
+{
+    RG_NESTED(&M, CS_SAVEGAME_READ_INFO,
+              RG_CPP_REF(savegame_cs_cpp, this)->read_info(filename, level_name, script_name, unk_a8, level_time,
+                                                           description, version));
+    rg_check k;
+    rg_begin(&k, &M, CS_SAVEGAME_READ_INFO);
+    rg_snap_clear(&snap);
+    rg_snap_add(&snap, "savegame buffer (header)", buffer, header.size > 0 ? (size_t)header.size : 0);
+    RG_SNAP_VAR(&snap, savegame_file_version);
+    rg_snap_add(&snap, "level_name", level_name, 0x80);
+    rg_snap_add(&snap, "script_name", script_name, 0x20);
+    rg_snap_add(&snap, "unk_a8", unk_a8, sizeof(int));
+    rg_snap_add(&snap, "level_time", level_time, sizeof(float));
+    rg_snap_add(&snap, "description", description, 0x100);
+    if (version)
+        rg_snap_add(&snap, "version", version, sizeof(int));
+    rg_snap_save(&snap);
+    int r = rs_console_saves_savegame_read_info(this, filename, level_name, script_name, unk_a8, level_time, description,
+                                                version);
+    rg_snap_mid(&snap);
+    M.cpp[CS_SAVEGAME_READ_INFO]++;
+    int c = RG_CPP_REF(savegame_cs_cpp, this)->read_info(filename, level_name, script_name, unk_a8, level_time,
+                                                         description, version);
+    rg_ck_i(&k, "result", r, c);
+    rg_snap_compare(&snap, &k, true);
+    if (rg_end(&k))
+        rg_log_diff(&k, "compared calls):%s", k.why);
+    return c;
+}
+int savegame::read_thumbnail_file(const char *filename, int unk)
+{
+    RG_NESTED(&M, CS_SAVEGAME_READ_THUMBNAIL_FILE, RG_CPP_REF(savegame_cs_cpp, this)->read_thumbnail_file(filename, unk));
+    rg_check k;
+    rg_begin(&k, &M, CS_SAVEGAME_READ_THUMBNAIL_FILE);
+    rg_snap_clear(&snap);
+    int n = header.size + thumbnail.size;
+    rg_snap_add(&snap, "savegame buffer (header, thumbnail)", buffer, n > 0 ? (size_t)n : 0);
+    rg_snap_save(&snap);
+    int r = rs_console_saves_savegame_read_thumbnail_file(this, filename, unk);
+    rg_snap_mid(&snap);
+    M.cpp[CS_SAVEGAME_READ_THUMBNAIL_FILE]++;
+    int c = RG_CPP_REF(savegame_cs_cpp, this)->read_thumbnail_file(filename, unk);
+    rg_ck_i(&k, "result", r, c);
+    rg_snap_compare(&snap, &k, true);
+    if (rg_end(&k))
+        rg_log_diff(&k, "compared calls):%s", k.why);
+    return c;
+}
+void savegame_build_layout() { RG_TRACE_ONLY(&M, CS_SAVEGAME_BUILD_LAYOUT, cpp_savegame_build_layout()); }
+void savegame_alloc() { RG_TRACE_ONLY(&M, CS_SAVEGAME_ALLOC, cpp_savegame_alloc()); }
+int saveload_save_to_slot() { RG_TRACE_ONLY(&M, CS_SAVELOAD_SAVE_TO_SLOT, cpp_saveload_save_to_slot()); }
+void saveload_delete_save(int button) { RG_TRACE_ONLY(&M, CS_SAVELOAD_DELETE_SAVE, cpp_saveload_delete_save(button)); }
+int automap_labels_save() { RG_TRACE_ONLY(&M, CS_AUTOMAP_LABELS_SAVE, cpp_automap_labels_save()); }
 #endif
 
 #endif // RUST_CONSOLE_SAVES

@@ -1168,6 +1168,7 @@ void cutscene_change_level_for(const char *name)
 // 0x4374b0 init_ccmd_play_cutscene (console_command constructor). Confidence: exact.
 console_command ccmd_play_cutscene("play_cutscene", "Play a cutscene", cmd_play_cutscene);   // 0x6034b8
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_play_cutscene cpp_cmd_play_cutscene
 #endif
@@ -1186,6 +1187,7 @@ void cmd_play_cutscene()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_play_cutscene
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // Compiler-generated:
 // 0x437560 init_ccmd_play_and_load_cutscene_thunk (entry 115). Confidence: exact.
@@ -1194,6 +1196,7 @@ console_command ccmd_play_and_load_cutscene("play_and_load_cutscene",
                                             "Play a cutscene and loads the level associated with it",
                                             cmd_play_and_load_cutscene);   // 0x609f10
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_play_and_load_cutscene cpp_cmd_play_and_load_cutscene
 #endif
@@ -1212,6 +1215,7 @@ void cmd_play_and_load_cutscene()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_play_and_load_cutscene
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // Compiler-generated:
 // 0x437620 init_ccmd_stop_cutscene_thunk (entry 116). Confidence: exact.

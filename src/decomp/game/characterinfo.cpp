@@ -3587,6 +3587,7 @@ console_command ccmd_charinfo("charinfo", "dump info on all characters in the ga
 // 0x449be0 init_ccmd_levelchars (console_command constructor). Confidence: exact.
 console_command ccmd_levelchars("levelchars", "dump info on all characters in the level", cmd_levelchars);   // 0x8b3c38
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
 #define cmd_levelchars cpp_cmd_levelchars
 #endif
@@ -3633,3 +3634,4 @@ void cmd_levelchars()
 #ifdef RUST_CONSOLE_SAVES
 #undef cmd_levelchars
 #endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
