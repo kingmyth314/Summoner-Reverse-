@@ -21,6 +21,9 @@ units (all under `RUST_CONSOLE_SAVES`), the accessor `console_saves_console_stat
 | helper_a's devices merged (main 3f8141d0); the save functions, constructors, console_printf, cmd_print_to_file, cmd_sysinfo written | 16:38 / 16:47 |
 | Strict sweep of the 16 units: 652 match, 0 lost | 17:11 |
 | `--rust` link build: unresolved 0, multiply defined 0, .addr written | 17:19 |
+| Full difftest (44 functions): 0 differences in 100,000 cases | 17:51 |
+| `--retire console_saves` link: unresolved 0; no cpp_* of the module in the exe | 17:50 |
+| All 44 mutants caught; acceptance requested (R12\game\requests.md) | 18:34 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -150,7 +153,7 @@ writer's round-12 scenarios and four older ones. So every "a?" above is class (a
   `cmd_levelchars` wrote.
 - **Mutants** (`--mutate all`): one per function, 44. Phase A: 26 of 29 caught at first; the three misses changed
   nothing observable (a memmove length the next store overwrites, a line length of exactly 254, the value 30) and were
-  replaced by mutants that do. The full run's numbers: see the round's records (MUTANT_RESULT).
+  replaced by mutants that do. Full run (8,000 cases each, 17:52-17:57): 40 of 44 caught; the four misses (cmd_script, cmd_attack_point: too rare at that count; console_command::console_command, console_printf: the mutant changed nothing observable) were replaced, and the four ran again at 30,000 cases each (18:29-18:34): **all caught** (46, 25, 410, 682 differences). So **44 of 44 caught**.
 - **Strict sweep** of the 16 units (`VC6_STRICT=1 ... --only <the 16 units> --check src/decomp/vc6-matches.txt`):
   652 match, **0 lost** (17:11).
 - **`cargo test --release`**: 266 passed (the module is `#![cfg(not(test))]`: it calls C names).
