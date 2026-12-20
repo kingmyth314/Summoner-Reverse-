@@ -37,7 +37,9 @@ Files:
 | Difftest: 0 differences in 1089 cases; mutants 11 of 12 (the stale item type had no case) | 16:01 |
 | Mutants 12 of 12 (a previous level's item types in the world, an unknown-item case) | 16:04 |
 | The cutscene pool through NoRlsAllocPool's members; the unused `File` built; difftest 0 / 1091, mutants 12 of 12 | 16:15 |
-| (the link builds wait for helper_a's device 1 on main: see the end) | |
+| helper_a's 3ac66223 merged (the lead's go; devices 1, 3, 4); RETIRE rows of both kept | 16:30 |
+| After the merge: difftest 0 / 1091, mutants 12 of 12, strict sweep of the five units 0 lost, `--rust` link and `--retire tables_levels` link: unresolved 0, multiply defined 0, both `.addr` written; `llvm-nm`: none of the nine `cpp_*` in the retire exe | 16:57 |
+| End | 17:00 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -182,6 +184,13 @@ use (grep, 2026-12-20), and `experimental/ui_shift.h` (the widescreen macros, au
 | `automap_labels_parse_table` | ported, trace-only | (a) levels48 up to `SkipPast` (the retail table is empty); the label loop (b) only: difftest + mutant |
 
 Counts: 9 ported, 0 compared in check mode, 9 trace-only, 0 left in C++, 0 not ported.
+
+## Open (2026-12-20)
+
+- `cargo test --release` passed before the merge of helper_a's 3ac66223 (268 tests, 2 of them this module's); after it the test
+  binary does not link (`undefined symbol: modern_alloc_note`, helper_a's allocators module): reported in `R12\lead\requests.md`.
+- The acceptance (`R12\game\requests.md`) waits for helper_a's devices on main (base.txt) and helper_b's `TableImage`; then merge
+  the newest main commit into this branch first.
 
 ## What the lead must run
 
