@@ -37,6 +37,9 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "summoner/summoner.h"
 
+#ifdef RUST_FILE_OBJECTS
+#include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
+#endif
 // The Rust port (round 7, module vfile; src/rust/notes/vfile.md): with RUST_VFILE the ported functions below are the C++
 // reference bodies: free functions cpp_<name>, File's and FileReader's members those of File_vf_cpp / FileReader_vf_cpp
 // under the same names (engine/rust/vfile_rust.h); the public names are in modern/rust_vfile.cpp. In --rust-check the
@@ -639,12 +642,20 @@ bool file_dir_exists(const char *path)
 
 // ---- FileReader ------------------------------------------------------------------------------------
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define FileReader FileReader_fo_cpp
+#endif
 // 0x513a20  Confidence: exact.
 FileReader::FileReader()
 {
     mode = -1;
     buffer = NULL;
 }
+#ifdef RUST_FILE_OBJECTS
+#undef FileReader
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 #ifdef RUST_VFILE
 #define FileReader FileReader_vf_cpp
@@ -962,6 +973,10 @@ int File::find_free_slot()
 #ifdef RUST_VFILE
 #undef File
 #endif
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define File File_fo_cpp
+#endif
 // 0x5140d0  Confidence: exact (store order).
 File::File()
 {
@@ -970,13 +985,25 @@ File::File()
     slot = -1;
     found = false;
 }
+#ifdef RUST_FILE_OBJECTS
+#undef File
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define File File_fo_cpp
+#endif
 // 0x5140f0  Confidence: exact.
 File::~File()
 {
     if (slot >= 0)
         close();
 }
+#ifdef RUST_FILE_OBJECTS
+#undef File
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 #ifdef RUST_VFILE
 #define File File_vf_cpp

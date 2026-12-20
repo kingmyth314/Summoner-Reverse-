@@ -16,6 +16,9 @@
 #include "vsdk/vfile/linefile.h"
 #include "vsdk/os/memory.h"
 
+#ifdef RUST_FILE_OBJECTS
+#include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
+#endif
 #ifdef RUST_FILES
 // The Rust port, round 7 (module files): the C++ reference bodies are renamed in windows below; in --rust-check
 // this unit's world calls go to the glue's recorder (modern/rust_files.cpp, "Check mode"). Not original code.
@@ -168,6 +171,10 @@ int LineFile::fill_buffer()
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define LineFile LineFile_fo_cpp
+#endif
 // 0x558580  Confidence: exact.
 LineFile::LineFile()
 {
@@ -180,7 +187,15 @@ LineFile::LineFile()
     flags = 0;
 #endif
 }
+#ifdef RUST_FILE_OBJECTS
+#undef LineFile
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define LineFile LineFile_fo_cpp
+#endif
 // 0x558590  Confidence: exact.
 LineFile::~LineFile()
 {
@@ -189,6 +204,10 @@ LineFile::~LineFile()
     if (buffer != NULL)
         deallocate_from_commonblock(buffer);
 }
+#ifdef RUST_FILE_OBJECTS
+#undef LineFile
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
