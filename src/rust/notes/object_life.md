@@ -21,7 +21,11 @@ difftest `tools/rust-object_life-difftest.mjs` with `object_life/{difftest.cpp,d
 | Spell cast, deinits, Character, summon, quaternion, small rest: glue and windows compile | 15:47 |
 | Difftest of those 18: 0 differences after three difftest fixes (16:18) | 16:18 |
 | Constructors and destructors (58), gr_screenshot: Rust, glue, windows compile | 16:25 |
-| (the rest: see "Check results") | |
+| Camera sequence constructors, snd_file_exists (the lead's allowance, 16:50) | 16:55 |
+| Strict sweep of the 35 units: 0 lost | 16:58 |
+| Main 3f8141d0 merged (helper_a's devices 1-4); `cargo test --release` 268 passed | 17:05 |
+| `--rust` and `--retire object_life` link builds: unresolved 0, multiply defined 0 | 17:12 |
+| Difftest 0 differences (78 rows); 60 of 60 mutants caught | 18:00 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
@@ -109,6 +113,31 @@ call, with a mutant for each non-empty body; (c) the empty bodies never reached 
   constructor (layout unchanged, a static_assert), and both are ported. cutscene_camera_sequence's mem-initialiser names
   camera_sequence, an indirect base of the reference class: the window maps it to the direct base through a typedef.
 
+## Check results (Observed, 2026-12-20)
+
+| Test | Result |
+|---|---|
+| `cargo test --release` (src/rust/pathfinding, after merging main 3f8141d0) | 268 passed |
+| Difftest, seeds 1 and 7 (20,000 cases per function, 2,001 per constructor / destructor) | 0 differences in all 78 rows (seed 7 before the answer fix, seed 1 after it) |
+| Mutants (`--mutate all`, 60 one-line changes in the C++ bodies, 4,000 cases each; 401 for a constructor) | **60 of 60 caught** (5 to 4,000 differences each) |
+| Strict sweep (`VC6_STRICT=1 --only` the 35 units) | 1,155 match, 62 differ (as before), 0 lost |
+| `--rust` link build (bebf026e) | unresolved 0, multiply defined 0, .addr written (8,726 symbols) |
+| `--retire object_life` link build | unresolved 0, multiply defined 0; `llvm-nm`: none of the module's `cpp_*` / `*_ol_cpp` symbols (197 in the `--rust` exe) |
+| `--rust-check` | compiled (glue and units); not linked by me (one `--rust` build per porter); the game agent builds it |
+
+The difftest rows that "changed the world" in few cases are listed with that count (spell_cast_execute 775 of 20,000: most
+casts only call mocks, which the log compares; gr_screenshot and snd_file_exists write only through the logged mocks).
+
+## What the lead must run
+
+- `node tools/rust-object_life-difftest.mjs` and `--mutate all` (through the build lock; about 25 minutes with the mutants).
+- The full sweep and check.mjs at the merge; the 35 units' strict sweep passed here.
+- The game agent's acceptance (`R12\game\requests.md`, "object_life"): writer-shot-jpeg (files compared), the spell scenarios, a boss
+  cast, a cutscene, the 48-level run; settled vs `--rust` and `--rust-check` (`rust object_life:` lines, `differs`).
+- The dual calls of step 4 (`R12\dual\requests.md`).
+- Merge note: the RETIRE row `object_life` is appended after main's `allocators` row (the merge of 3f8141d0 had a one-line conflict
+  there); `engine/camera/camera_sequence.h` has the protected constructor under `RUST_OBJECT_LIFE` (the lead's allowance).
+
 ## Traps (Observed)
 
 - **The constructors' reference classes need a default constructor of the base**, and an abstract base cannot be built at all:
@@ -123,6 +152,13 @@ call, with a mutant for each non-empty body; (c) the empty bodies never reached 
   the matrix constructors. Without them the generated stubs answered (0 differences turned into 1,221-10,032).
 - **`operator new` in the difftest** is a bump arena reset with the world: the instance pointer `summon_restore_after_cutscene`
   stores differed between the two sides otherwise.
+- **The difftest's mock answers came from the low bits of an FNV hash**, which never see the case's seed (a product carries low
+  bits upward only): the first mock call of a case answered the same in every case, so summon_stash never took its emerge
+  path and its mutant was missed. The answers use the high bits since.
+- **A polymorphic reference destructor must be called non-virtually** (`p->X_ol_cpp::~X_ol_cpp()`): the difftest's 0xAA buffer
+  has no vtable.
+- **The 5-argument skeleton constructor's reference** first runs skeleton::skeleton() (not ported: a memset of the object); in
+  the game the public constructor does not, so the difftest starts both sides from a zeroed buffer.
 - `VSDK_ERROR` is `for (;;) DebugError(...)`: the Rust loops on the shim the same way (skeleton, screenshot).
 - The skeleton's pointers are `__ptr32 __uptr` (zero-extended reads, truncated stores); the difftest's skeletons live below
   4 GB (`VirtualAlloc` at 0x20000000).
