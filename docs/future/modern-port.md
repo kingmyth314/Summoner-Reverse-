@@ -234,6 +234,10 @@ another writer shows up.
   - A debug trace prints an int with `%f`.
 - **Not seen in game:** K220 and G226 stay "Observed code". The editor opens in agent mode (game flag `0x80`), but its
   buttons did not respond to agent-mode clicks in the test, so the door and creature windows could not be opened.
+  **Correction (2026-12-20, Observed):** not the test tool's fault. In v1.40 nothing in game state 4 calls `ui_process`,
+  so the editor's buttons answer no one, in Sum.exe as in ours; the in-source host now passes the input to them while the
+  editor is open, and a creature window was opened and saved
+  ([editor-trial.md](../../src/rust/notes/editor-trial.md)). K220 and G226 are still not seen in game.
 
 ## L3: 64-bit (2026-10-25: the 64-bit exe plays)
 
