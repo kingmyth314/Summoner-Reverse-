@@ -1,0 +1,38 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele; then three levels)
+# Game agent variant of writer-tex-packed-load, 2026-12-19: its three level loads 10 frames later, off the 60-frame grid of PixTrace, whose picture of a level-load frame does not repeat. Else unchanged.
+# Round-11 writer, 2026-12-19, WRITTEN WITHOUT A RUN. Lane: gl_backend (the packed converters for 4444 and 1555
+# pixels). writer-tex-formats reached two of the four: textures without mipmaps are never marked for upload again. So
+# gl_packed_pixels_supported (0x2f1335c) is poked to 1 before three levels are loaded, then a golem is called for its
+# effects, and the flag is cleared. No_cutscenes on. Harness: poke, level, summon.
+# 1450 frames = 24 s.
+#ini ConsoleKeys Numpad1=immortal
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=1450
+atframe 60
+poke 2493a16 1
+peek 2f1335c 1
+poke 2f1335c 1
+atframe 310
+level masad masad
+atframe 550
+info
+capturefull tpl-550
+atframe 610
+level IonaExt IonaExt
+atframe 850
+info
+capturefull tpl-850
+atframe 910
+level Catacombs Catacombs
+atframe 1150
+info
+capturefull tpl-1150
+atframe 1160
+summon 38
+atframe 1260
+capturefull tpl-1260
+atframe 1400
+poke 2f1335c 0
+info
+atframe 1450
+info
