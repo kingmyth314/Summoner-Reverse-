@@ -25,6 +25,16 @@
 #include <stdarg.h>
 #include "vsdk/os/exceptionhandler.h"
 
+#ifdef RUST_MAIN_LOOP_CHECK
+// The Rust port, round 12 (module main_loop, src/rust/notes/main_loop.md): in --rust-check the C++ reference writes the
+// report for real and modern/rust_main_loop.cpp records what it writes and the clock it reads; the Rust then runs dry
+// with that clock and its text is compared. Not original code.
+extern "C" BOOL main_loop_cpp_WriteFile(HANDLE file, LPCVOID buf, DWORD n, LPDWORD written, LPOVERLAPPED ov);
+extern "C" void main_loop_cpp_GetSystemTimeAsFileTime(LPFILETIME ft);
+#define WriteFile main_loop_cpp_WriteFile
+#define GetSystemTimeAsFileTime main_loop_cpp_GetSystemTimeAsFileTime
+#endif
+
 #ifndef _MSC_VER
 #define __try if (1)
 #define __except(filter) else if ((filter), 0)
@@ -59,6 +69,10 @@ static void RecordSystemInformation(HANDLE file);
 static const char *GetExceptionDescription(DWORD code);
 static char *GetFilePart(char *path);
 
+#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_MAIN_LOOP
+#define RecordExceptionInfo cpp_RecordExceptionInfo
+#endif
 // 0x5419a0  Confidence: exact (VC6 8966 byte match, w1 / D11000: locals declared where they are first used, with
 // the names of the article the unit follows, which give the binary's frame slots; the locals the __except
 // blocks need stay in memory; the loop index of the code-byte dump is reloaded from its slot after an
@@ -197,6 +211,10 @@ int RecordExceptionInfo(PEXCEPTION_POINTERS data, const char *message)
     CloseHandle(LogFile);
     return EXCEPTION_CONTINUE_SEARCH;
 }
+#ifdef RUST_MAIN_LOOP
+#undef RecordExceptionInfo
+#endif
+#endif // RUST_MAIN_LOOP_RETIRED
 
 // 0x541ec0  Confidence: exact. Frame 0x7d4: the 2000-byte buffer and the WriteFile count.
 static void hprintf(HANDLE file, const char *format, ...)

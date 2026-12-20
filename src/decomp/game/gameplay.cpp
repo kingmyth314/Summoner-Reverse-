@@ -628,6 +628,10 @@ void state_game_enter()
 #endif
 #endif // RUST_GAMEPLAY_RETIRED
 
+#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_MAIN_LOOP
+#define level_load cpp_level_load
+#endif
 // 0x438570  Confidence: exact (VC6 byte match, match24; was likely) (the eight counter stores are in the binary's order; the comparison
 // `== true` gives the cmp al, 1 / sete of 0x438683). Adds the level packfiles when they are not on the
 // hard disk (asking for disc 2 when levelm.vpp is missing), sets the bitmap mark, starts the loading
@@ -668,6 +672,10 @@ bool level_load()
 #endif
     return ok;
 }
+#ifdef RUST_MAIN_LOOP
+#undef level_load
+#endif
+#endif // RUST_MAIN_LOOP_RETIRED
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -923,6 +931,10 @@ vector3 world_last_click_pos;                                 // 0x609ff8 (gamet
 // .data 0x593f50: between level_load_layers' "$layer%02d" and game_render_frame's "Fog_near" literal.
 int world_mouse_target_handle = -1;                           // 0x593f50 (gametarget.h)
 
+#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_MAIN_LOOP
+#define game_render_frame cpp_game_render_frame
+#endif
 // 0x438dc0  Confidence: exact (the cursor_visible expression is a device, D16500). The move target decal, the 3D scene
 // (unless a full-screen interface screen is up), the obstacle debug view, the interface (with the depth
 // test inverted on a full-screen screen), the script editor. The fog text below can never show: the
@@ -961,10 +973,18 @@ void game_render_frame()
         fog_text_timer.invalidate();
     }
 }
+#ifdef RUST_MAIN_LOOP
+#undef game_render_frame
+#endif
+#endif // RUST_MAIN_LOOP_RETIRED
 
 // 0x438f20 game_render_frame_static_dtor: the atexit handler of fog_text_timer (a bare ret; VC6
 //          registers one for a function-local static of class type). Confidence: exact.
 
+#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_MAIN_LOOP
+#define state_game_frame cpp_state_game_frame
+#endif
 // 0x438f30  Confidence: likely (the profile_label scopes and their texts are ours; the fx_frame frame
 // time of the paused and cutscene branches is two calls in the binary). State 4 frame.
 void state_game_frame()
@@ -1085,6 +1105,10 @@ void state_game_frame()
     }
     level_apply_pending_change();
 }
+#ifdef RUST_MAIN_LOOP
+#undef state_game_frame
+#endif
+#endif // RUST_MAIN_LOOP_RETIRED
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY

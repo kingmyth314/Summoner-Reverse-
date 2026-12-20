@@ -95,7 +95,19 @@ extern "C" const mem_time_ft_data mem_time_ft_d = {
     &frametime_history_index, frametime_history, &frametime_saved_min, &frametime_saved_max, &frames_rendered,
     &milliseconds_unpaused, &previous_done_time, &total_history_frametime, &Frametime_initialized, &Frametime_paused,
     &Animation_timer_paused, &frametime_ms_carry, &exp_repro_virtual, &exp_repro_dt, &exp_display_exact_ms };
+// Round 12 (module main_loop, src/rust/notes/main_loop.md): with RUST_MAIN_LOOP the wrapper is the C++ reference
+// cpp_mem_time_frametime_wait_us and modern/rust_main_loop.cpp defines the public name (the Rust's frametime_wait_us).
+// The static frametime_wait_us above stays the reference body under its own name (internal; FrameDone's C++ reference
+// still calls it, so --retire main_loop keeps it).
+#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_MAIN_LOOP
+#define mem_time_frametime_wait_us cpp_mem_time_frametime_wait_us
+#endif
 void mem_time_frametime_wait_us(int us) { frametime_wait_us(us); }
+#ifdef RUST_MAIN_LOOP
+#undef mem_time_frametime_wait_us
+#endif
+#endif // RUST_MAIN_LOOP_RETIRED
 #endif
 
 // 0x501470 init_frametime_saved_min (jmp 0x501480, the store) /

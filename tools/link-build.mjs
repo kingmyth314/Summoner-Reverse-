@@ -232,6 +232,7 @@ const RETIRE = {
       ["ghost_minions_deactivate", "_Z24ghost_minions_deactivatev", "rs_ghost_minions_deactivate"],
     ],
   },
+  main_loop: bodiesOnly("MAIN_LOOP", ["game/summoner.cpp", "game/gameplay.cpp", "vsdk/frametime.cpp", "vsdk/unnamed_exceptionhandler_0x5419a0.cpp"]),   // round 12
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);
