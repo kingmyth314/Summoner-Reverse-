@@ -51,6 +51,13 @@ pub const F_COUNT: usize = 45;
 
 rs_counters!(rs_console_saves_counters, ConsoleSavesCounters, F_COUNT);
 
+/// The planted faults of the acceptance (the glue reads [Debug] RustConsoleSavesFault at the first frame; 0 in every
+/// normal run): 1 = process_command adds 0.5 to every float argument (easy: the float commands, GlTrace / PixTrace and
+/// the check build's process_command differs); 2 = saveload_save_to_slot names the new save one number higher (hard:
+/// only FileTrace shows the other file name).
+#[no_mangle]
+pub static mut rs_console_saves_fault: c_int = 0;
+
 // vsdk/os/console.h
 const ARG_NONE: u32 = 0x01;
 const ARG_STRING: u32 = 0x02;
@@ -274,6 +281,9 @@ pub unsafe extern "C" fn rs_console_saves_process_command(arg_types: c_int) {
         if digits == len {
             arg_type |= ARG_FLOAT;
             command_argument_float = atof(na()) as f32;
+            if rs_console_saves_fault == 1 {
+                command_argument_float = (w(command_argument_float) + 0.5) as f32;
+            }
             if strchr(na(), b'.' as c_int).is_null() {
                 arg_type |= ARG_INT;
                 command_argument_int = atoi(na());
@@ -1190,7 +1200,7 @@ pub unsafe extern "C" fn rs_console_saves_saveload_save_to_slot() -> c_int {
     if index == 0 && (*entries).level == -1 {
         let mut i: c_int = 0;
         loop {
-            sprintf(filename.as_mut_ptr(), c"summoner%d%s".as_ptr(), i, c".sav".as_ptr());
+            sprintf(filename.as_mut_ptr(), c"summoner%d%s".as_ptr(), i + (rs_console_saves_fault == 2) as c_int, c".sav".as_ptr());
             i += 1;
             if !console_saves_cb_File_find(f, filename.as_ptr(), path_savegame) {
                 break;

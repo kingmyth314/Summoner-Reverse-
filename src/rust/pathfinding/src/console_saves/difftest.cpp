@@ -308,6 +308,7 @@ static void random_world(int f)
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 #include "vsdk/localize/localize.h"
+#define RG_CPP_REF(Ref, p) static_cast<Ref *>(p)
 #define FO_REF_STANDIN
 #include "engine/rust/file_objects_rust.h"
 

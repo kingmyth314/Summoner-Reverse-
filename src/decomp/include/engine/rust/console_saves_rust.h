@@ -125,6 +125,7 @@ static_assert(offsetof(savegame, buffer) == 0 && offsetof(savegame, used) == 0xc
 // ---- The Rust exports ------------------------------------------------------------------------------------------------
 extern "C" {
 extern unsigned long long rs_console_saves_counters[RS_CONSOLE_SAVES_COUNT];
+extern int rs_console_saves_fault;   // the planted faults of the acceptance ([Debug] RustConsoleSavesFault)
 void rs_console_saves_process_command(int arg_types);
 int rs_console_saves_ecl_begin(const char *line, char *buf);
 int rs_console_saves_ecl_run();

@@ -73,8 +73,13 @@ void rust_console_saves_frame()
 {
     static rg_ticker t;
     int r = rg_tick(&t, report_at_exit);
-    if (r == 1)
+    if (r == 1) {
+        rs_console_saves_fault = exp_ini_int("Debug", "RustConsoleSavesFault", 0);
+        if (rs_console_saves_fault)
+            exp_log("rust console_saves: PLANTED FAULT %d ([Debug] RustConsoleSavesFault): a test run, not a game",
+                    rs_console_saves_fault);
         exp_log("rust console_saves: %s", check ? "check mode (--rust-check)" : "--rust");
+    }
     if (r == 2)
         rg_report(&M, &fmt, check, "5 s", NULL);
 }
