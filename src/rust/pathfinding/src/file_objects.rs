@@ -7,6 +7,9 @@
 //! The data stays C++'s. Calls into other units go through the glue's `file_objects_cb_*` shims (their public C++
 //! names, so whatever module owns them, C++ or Rust, answers). A constructor writes the fields in the C++'s store order.
 
+// The whole module is the game side (the glue's shims and the C++ data): not built by cargo test, which links none of them.
+#![cfg(not(test))]
+
 use core::ffi::{c_char, c_int, c_uint, c_void, VaList};
 use core::ptr::{addr_of_mut, null_mut};
 
