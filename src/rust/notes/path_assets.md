@@ -65,8 +65,7 @@ Rust does the same (`cvtt(size as f64 * 1.2f32 as f64)`). Not a constant fold (`
   `buffers the C++ overruns` in the report): `cutscene_script_load`'s `filename[0x24]` (a name of 24+ characters) and the copy into
   `cutscene_script_name[0x24]` (the Rust stops at 0x23 characters); `new_icam_load`'s dropped `msg[64]` (a missing character name of 20+
   characters); `vim_load` / `vim_reload_bitmaps`' 41-byte names; `add_skeleton`'s 0x80-byte error text; `effects_load_bases`' 33rd
-  name of a line. The game's own files trigger none of them (Inferred: the difftest's real files report no such count... the event is
-  counted, not compared).
+  name of a line. Unknown whether the game's own files reach any of them: the at-exit report of the acceptance runs shows the count.
 - **Kept as the C++ does it, through raw pointers:** the loader indexes `pf_layer_links[20]` with the file's layers and every pool with
   the file's indices (no check); `ca_load_preload_index` checks neither the 70 slots nor the 1 MB; `new_icam_load`'s `strcpy` into the
   0x21-byte name field; `gr_font_read_file`'s `strcpy` into `filename[32]`; `cutscene::load_files` with more than 50 sequences.
@@ -134,8 +133,20 @@ round 10's xmm6-15 wrapper), `read_track`, the script parsers, the lookups. Made
 truncated graphs, fonts of version 0 / 2 / PAL8 / truncated, camera files with a bad magic / old version / no shot, two icam tables
 (600 items, found and missing names, long names), scripts of another level and a good one, preload indices, a short mesh header.
 
-Result: **0 differences in 4,952 calls** (137 graph loads, 403 skeletons, 828 vim loads and 828 reloads, 108 camera entries, 73 script
-loads, 160 preload indices, 190 effect headers, 12 font reads, 2,000 relocates ...). Mutants: see "Results" below.
+Result (Observed 2026-12-20, about 16:40, before the merge of main 3f8141d0): **0 differences in 4,986 calls** (137 graph loads, 427
+skeleton adds, 828 vim loads and 828 reloads, 108 camera entries, 73 script loads, 160 preload indices, 190 effect headers, 12 font
+reads, 2,000 relocates ...). The cases that end in DebugError are only the made-up ones (4 graphs, 2 scripts, 2 skeletons, 1 font).
+**22 of 22 mutants caught**: one per function except `charinfo_load_script_anim` (below); the five readers of the graph through the
+loader; the relocate's in the test's reference (an inline of vfx.h: no unit to change).
+
+What the mutants found in the test itself (fixed before the result above): a mutant's run must still play the other cases on the C++
+side (else the free, the bounds and the base reads saw empty state); `skeleton_count_limit` is 0 until `ca_init_globals` sets -1, so
+every new skeleton was fatal on both sides; the stand-in script parsers read one line where a record has several (66 of 73 script
+loads ended in DebugError); an arena reset between skeleton cases left dangling skeleton pointers into memory the other side had just
+reused (201 false differences, `rs 0 cpp 3`).
+
+`charinfo_load_script_anim` is not in the difftest: it needs a living Character with an instance, a ca_character and a char_info with
+move lists, and calls into the character tables. Class (a) only (round 11's coverage: "runs").
 
 ## Planted faults (`[Debug] RustPathAssetsFault`, read before the first graph or icam load; logged as PLANTED FAULT)
 
@@ -147,8 +158,8 @@ loads, 160 preload indices, 190 effect headers, 12 font reads, 2,000 relocates .
 
 ## What the lead must run
 
-- Merge helper_a's device 1 first: this branch calls `file_objects_File_ctor/_dtor`, `file_objects_TextFile_ctor/_dtor/_Open`,
-  `file_objects_FileReader_ctor` (helper_a's interface of 15:31). Until it is on main the `--rust` link reports them unresolved.
+- The branch contains main 3f8141d0 (helper_a's devices 1-4, merged 16:40): it calls `file_objects_File_ctor/_dtor`,
+  `file_objects_TextFile_ctor/_dtor/_Open`, `file_objects_FileReader_ctor`.
 - Acceptance (`R12\game\requests.md`): the 48-level run (graph per level), `characters-levels`, `writer-cutscene-play`,
   `inventory-shop`, settled vs `--rust` with `--pixtrace 60 --gltrace --tableimage`; `--rust-check` with no `differs` line.
 - `node tools/rust-path_assets-difftest.mjs --game <test folder>` and `--mutate all` (through the build lock).
