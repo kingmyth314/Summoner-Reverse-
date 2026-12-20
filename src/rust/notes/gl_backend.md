@@ -114,7 +114,7 @@ have a mutant.
 | `gl_convert_565_to_rgb888`, `_888_to_rgb888`, `_4444_to_rgba8888`, `_1555_to_rgba8888`, `_8888_to_rgba8888`, `gl_build_mipmaps`, `gr_opengl_delete_texture`, `_tcache_flush`, `_tcache_frame`, `_create_texture`, `_tcache_set`, `_mark_texture_dirty`, `_tcache_free`, `_set_mode`, `_page_in`, `_set_bitmap`, `_flip`, `_clear`, `_zbuffer_clear`, `_set_viewport`, `_bitmap`, `_set_color`, `_line`, `_line_3d`, `_tmapper`, `_read_backbuffer`, `_set_fog`, `gl_setup_multitexture_state`, `gl_extension_supported` | ported, check mode (the last two run inside trace-only callers) | (a), (b) |
 | `gr_opengl_tcache_close`, `_texture_init`, `_init_context`, `_init`, `_close`, `gl_init_multitexture` | ported, trace-only | (a), (b) |
 | `gl_convert_4444_to_rgba4444`, `_1555_to_rgba5551`, `_888_to_rgba5551`, `_8888_to_rgba4444` | ported, check mode | (b); (a) with `writer-tex-formats` |
-| `gr_opengl_apply_tint` | ported, check mode | (b); (a) with `writer-tint-palace` |
+| `gr_opengl_apply_tint` | ported, check mode | (b) only. Correction (2026-12-19): `writer-tint-palace` does not reach it (the game agent's coverage run); no scenario does |
 | `gl_convert_a8_to_rgba8888`, `gr_opengl_set_antialias`, `gr_opengl_get_current_mode`, `clamp_ubyte` | ported, check mode | (b): no scenario known. The Rust reads the mode itself and needs no clamp (it ran on a byte already cut, and never changed it), so these two exports have no caller in a `--rust` run |
 | `gr_opengl_set_pixel_format`; the initialiser 0x54efb0 / 0x54efc0 | left in C++: Windows calls only; compiler-generated | |
 | the nine of "Scope" | not ported: no caller | |

@@ -658,3 +658,20 @@ for `light_set_spot_angles`, which the C++ builds reach). Every ported function 
 | vfx_lines | 31 of 43 | node_get_pos node_get_orient get_channel64 get_channel70 get_channel7c get_channel88 get_channel94 tex_relocate tex_load_bitmap line_3d bitmap_3d_projected oriented_quad |
 
 373 of 403. Check mode compared about 9,580 million calls over rounds 1-10, about 2,346 million of them round 10's.
+
+## Round 11 (lead, 2026-12-19)
+
+Class (a): ran in at least one of the 361 batch scenarios on `--rust-check` (the union of the at-exit counters, the merged tree). All 361
+are identical to the settled build in the state trace. gl_backend's start-up functions run before the counters are reset at the first
+load (**Inferred** for `gr_opengl_init_context`, `gl_init_multitexture`, `gl_extension_supported`, `gr_opengl_texture_init`).
+
+| Module | (a) | Not counted in the batch |
+|---|---|---|
+| gl_backend | 33 of 44 | gl_convert_a8_to_rgba8888 gr_opengl_tcache_close gr_opengl_texture_init gr_opengl_get_current_mode gl_init_multitexture gl_extension_supported gr_opengl_init_context gr_opengl_apply_tint gl_setup_multitexture_state gr_opengl_set_antialias clamp_ubyte |
+| bitmaps | 51 of 60 | bm_bits_per_pixel bm_reload bm_get_data bm_lock_pcx bm_lock_m2v pcx_read_header pcx_read_bitmap m2v_read_header m2v_read_bitmap |
+| levelrender | 11 of 11 | |
+| char_harm | 40 of 41 | spell_apply_hit_effects (multiplayer callers only) |
+| char_motion | 59 of 60 | update_layer (a console command only) |
+| char_records | 29 of 29 | |
+
+223 of 245. Check mode compared about 12,098 million calls over rounds 1-11, about 826 million of them round 11's.

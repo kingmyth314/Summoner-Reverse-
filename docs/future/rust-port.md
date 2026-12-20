@@ -105,6 +105,12 @@ slower than the C++ build on three scenes. The round found and fixed faults of t
 a draw list smaller than the original's, effect frames shown early) and built `GlTrace`, the check round 11 needs. 4,225
 functions in 85 modules are in Rust, plus the harness ([Parallel round 10](#parallel-round-10-2026-12-18)).
 
+**Update 2026-12-19:** round 11 took the rest of rendering and the characters (`game/living_entity.cpp`, which every plan had missed) with
+10 agents: 245 functions in six modules. All 361 scenarios are identical to the settled build in the state trace, and every one now
+compares its pictures and OpenGL calls as well. That found one value the original never writes, in round 1's combat code. 4,470
+functions in 91 modules are in Rust, plus the harness; 430 of the game and engine are left
+([Parallel round 11](#parallel-round-11-2026-12-19)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -2009,3 +2015,87 @@ and played all 289 scenarios identically to the settled build (the captures too,
 - **Porting:** the seven porters took 82 to 129 minutes for 403 functions, about an hour of it in the build queue for some.
 - **From launch to verified:** about 6 hours 40 minutes: the agents 2 hours 32 minutes, the batch 3 hours 2 minutes, the last
   checks and the speed test about an hour. Building each branch once, and four test folders, saved the most time.
+
+## Parallel round 11 (2026-12-19)
+
+**Summary (Observed):** the seventh round of the full rewrite: the rest of rendering (the OpenGL back end, the textures and picture
+files, the level's drawing) and the characters, `game/living_entity.cpp`, which every plan had missed. 10 agents, 245 functions in
+six modules. With rounds 1-10, 4,470 functions in 91 modules are in Rust, plus the harness. All 361 scenarios are identical to the
+settled build in the state trace on all three Rust builds, and for the first time every scenario compares its pictures and its
+OpenGL calls. Plan: `src/rust/notes/round11-plan.md`.
+
+**The owner's answers (2026-12-19):** the go, with the characters in this round.
+
+**Times:**
+- Launched 15:46. The picture hash was on main at 16:17, the OpenGL recorder at 16:18.
+- The porters reported between 16:31 (char_motion) and 18:07 (bitmaps); all six were merged by 17:58. The helper, the ledger and
+  the writer were done by 18:23; the game agent accepted the last lane at 18:46.
+- The batch (357 scenarios on four builds) ran 18:35-22:51, sharing the test folders with the game agent through the lock.
+
+**Results:**
+- **State trace:** identical in 361 of 361 scenarios on `--rust`, `--rust-check` and the rehearsal exe, against the settled build.
+  All captures are byte-identical (1,018 in the batch, between the settled build and `--rust`).
+- **Pictures:** about 28,300 hashed per build. 21 scenarios had a picture that differed in the first pass. One was real (below).
+  All 21 ran again on all four builds. 18 were then identical everywhere, the real one after its fix. One (`writer-ls-jadetemple-v2`)
+  differs both times in `--rust-check` alone: only the black fade after a level load, whose opacity is 210 instead of 229 at frame
+  6,384 (Observed); that build loads more slowly and draws the loading bar more often (Inferred as the cause). The last
+  (`writer-late_bosses-titus-level`) had one odd cell in another frame and another build than before. Without the world map and
+  the fade, 20 runs of 19 scenarios were odd in the first pass: 9 of the settled build, 6 of `--rust-check`, 3 of the rehearsal exe and
+  2 of `--rust`, so the oddity does not follow the Rust. Cause: **Unknown**.
+- **OpenGL calls:** identical in every scenario between the settled build, `--rust` and the rehearsal exe, after that one case.
+- **Check mode:** about 12,098 million calls compared over all modules, 0 differences; about 826 million are round 11's (bitmaps 401,
+  char_records 161, gl_backend 159, char_motion 75, char_harm 17, levelrender 14; the hottest functions are sampled).
+- **Difftests** on the merged tree: 0 differences in all six; every mutant caught in the porters' runs (44, 60, 33, 56, 88, 45).
+- **Vulkan:** 22 scenarios. The state trace and `GrTrace` are identical to OpenGL's; every picture and capture is identical between
+  the settled build and `--rust`.
+- **Saves across builds:** `tools/save-check-pair.sh` on the merged exes: the settled build and `--rust` write identical saves, read each other's and play
+  them identically. `Sum-orig.exe` loads a save of `--rust` (the game agent).
+- **Dual calls against the original:** 7 functions, 0 differences: `levelrender_wave_lobj` 285, `levelrender_face_vertex_colors`
+  1,000, `bm_read_header` 1,200, `bm_set_reduced` 1,500, `tga_rle_encode_row` 1,500, `clip_move_to_navmesh` 2,000, `say` 400.
+- **Reach:** 223 of the 245 ran in the batch (`src/rust/notes/coverage.md`, "Round 11").
+- **Speed:** measured last (below, when done).
+
+### The modules
+
+| Module | Units | Ported | Compared / trace-only | Ran in the batch |
+|---|---|---|---|---|
+| gl_backend | `vsdk/gr_opengl.cpp` | 44 (9 no caller) | 38 / 6 | 33 |
+| bitmaps | the bitmap manager, TGA, PCX, M2V, the JPEG writer | 60 (18 no caller) | 55 / 5 | 51 |
+| levelrender | `game/levelrender.cpp` | 11 (2 stay C++: Direct3D, Glide) | 7 / 4 | 11 |
+| char_harm | `game/living_entity.cpp`: damage, statuses, spells, death | 41 | 41 / 0 | 40 |
+| char_motion | the same file: movement, animation | 60 | 48 / 12 | 59 |
+| char_records | the same file: experience, loot, speech, loading | 29 | 25 / 4 | 29 |
+
+### Found in the round
+
+- **A hit effect's bone chosen from unwritten memory (the original's, settled).** `combat_get_weapon_tag_position` reads a position that
+  nothing writes when the weapon's mesh lacks the tag its move names. On the early world map the blood of an arrow hit was drawn
+  about 115 pixels apart in the settled build and in the Rust builds, with the same game state. The module is round 1's; no earlier
+  round compared this scenario's picture. The Rust was right, the settled reference lacked the value
+  (`src/rust/notes/combat.md`, a correction).
+- **The lightmapped drawing had never run.** The option "lightmaps off" is on by default, so no scenario reached that half of the level's
+  draw list, and the fault planted there went unseen. Two new scenarios switch lightmaps on; the fault is caught and the builds agree.
+  Whether the result is what `Sum.exe` draws is **Unknown**: the builds are compared with each other, not with the original's picture.
+- **The frame that orders a level load clears nothing** and shows the interface over an old buffer. The picture hash leaves it out.
+- **Single pixels differ between two runs of one exe,** with identical OpenGL calls. Cause: **Unknown**. Two pairs were caught, one pixel
+  each, both settled against settled (`src/rust/notes/pix_trace.md`).
+- **A crash of the original that `--rust` survives:** the harness's `summon 38` during the intro of save 04 reads through a missing skeleton
+  (0x51a142) in Sum.exe, the settled build and `--rust-check`; `--rust` played on, twice of twice. Both sides' code reads the same there. **Inferred:** the
+  skeleton's data is already freed and survival depends on what that memory holds; which allocation differs is **Unknown**, and so is
+  whether a player can reach it.
+- **What is still C++** is now counted by the call graph: 430 functions, among them the path graph loader, which no plan had named
+  (`src/rust/notes/cpp-left.md`).
+
+### What the checks still cannot see
+
+- Reach is counted by function, not by branch: the lightmap gap was inside a function that ran. Other large functions may hide the
+  same (**Unknown**).
+- One whole picture (frame 1800) differed in one of four `--rust-check` runs of `writer-harm-portrait-casts-v2`. Cause **Unknown**.
+- `gr_opengl_apply_tint` and the level tint: no scenario shows a tint; the difftest alone covers them.
+- The footstep's pitch (a planted fault in char_motion): the frequency query always fails in the 64-bit build, so no run can show it.
+- Eight of the round's functions that ran nowhere read picture formats (PCX, M2V) the game does not ship (**Inferred**), or have only
+  console and multiplayer callers (`update_layer`, `spell_apply_hit_effects`).
+
+### The rehearsal of the final removal
+
+`--retire` takes 56 modules, up from 3. The exe linked with `unresolved 0` and played all 361 scenarios identically to the settled build.
