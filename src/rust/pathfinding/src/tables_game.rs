@@ -1,0 +1,1 @@
+//! Round 12 of the parallel Rust port (2026-12-20): the table parsers of the game's records: conversations, items, materials, spells, experience, credits, surfaces, music, sounds, boss attacks. Slot created by the lead; filled in by the module's agent.

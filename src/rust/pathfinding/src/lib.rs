@@ -212,6 +212,25 @@ pub mod char_harm;
 pub mod char_motion;
 #[cfg(feature = "search")]
 pub mod char_records;
+// Round 12 of the parallel port (2026-12-20).
+#[cfg(feature = "search")]
+pub mod allocators;
+#[cfg(feature = "search")]
+pub mod file_objects;
+#[cfg(feature = "search")]
+pub mod tables_game;
+#[cfg(feature = "search")]
+pub mod tables_levels;
+#[cfg(feature = "search")]
+pub mod path_assets;
+#[cfg(feature = "search")]
+pub mod object_life;
+#[cfg(feature = "search")]
+pub mod main_loop;
+#[cfg(feature = "search")]
+pub mod console_saves;
+#[cfg(feature = "search")]
+pub mod data_pilot;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]

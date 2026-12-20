@@ -1,0 +1,1 @@
+//! Round 12 of the parallel Rust port (2026-12-20): the spell cast, the objects' constructors, destructors and deinit, the small rest: spell_cast_execute, spell_spawn_creature, quaternion and matrix constructors, the screenshot. Slot created by the lead; filled in by the module's agent.

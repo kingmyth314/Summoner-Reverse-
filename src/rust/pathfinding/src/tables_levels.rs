@@ -1,0 +1,1 @@
+//! Round 12 of the parallel Rust port (2026-12-20): the table parsers of the levels: levels, level scripts, level items, events, cutscenes, script files, automaps, town characters. Slot created by the lead; filled in by the module's agent.

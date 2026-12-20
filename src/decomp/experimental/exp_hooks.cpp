@@ -308,6 +308,33 @@ void exp_frame_end()
 #ifdef RUST_CHAR_RECORDS
     rust_char_records_frame();
 #endif
+#ifdef RUST_ALLOCATORS
+    rust_allocators_frame();
+#endif
+#ifdef RUST_FILE_OBJECTS
+    rust_file_objects_frame();
+#endif
+#ifdef RUST_TABLES_GAME
+    rust_tables_game_frame();
+#endif
+#ifdef RUST_TABLES_LEVELS
+    rust_tables_levels_frame();
+#endif
+#ifdef RUST_PATH_ASSETS
+    rust_path_assets_frame();
+#endif
+#ifdef RUST_OBJECT_LIFE
+    rust_object_life_frame();
+#endif
+#ifdef RUST_MAIN_LOOP
+    rust_main_loop_frame();
+#endif
+#ifdef RUST_CONSOLE_SAVES
+    rust_console_saves_frame();
+#endif
+#ifdef RUST_DATA_PILOT
+    rust_data_pilot_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -599,6 +626,33 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_CHAR_RECORDS
     rust_char_records_level_loaded();
+#endif
+#ifdef RUST_ALLOCATORS
+    rust_allocators_level_loaded();
+#endif
+#ifdef RUST_FILE_OBJECTS
+    rust_file_objects_level_loaded();
+#endif
+#ifdef RUST_TABLES_GAME
+    rust_tables_game_level_loaded();
+#endif
+#ifdef RUST_TABLES_LEVELS
+    rust_tables_levels_level_loaded();
+#endif
+#ifdef RUST_PATH_ASSETS
+    rust_path_assets_level_loaded();
+#endif
+#ifdef RUST_OBJECT_LIFE
+    rust_object_life_level_loaded();
+#endif
+#ifdef RUST_MAIN_LOOP
+    rust_main_loop_level_loaded();
+#endif
+#ifdef RUST_CONSOLE_SAVES
+    rust_console_saves_level_loaded();
+#endif
+#ifdef RUST_DATA_PILOT
+    rust_data_pilot_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

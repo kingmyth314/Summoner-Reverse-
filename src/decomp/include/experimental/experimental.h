@@ -498,6 +498,51 @@ void rust_char_motion_level_loaded();
 void rust_char_records_frame();
 void rust_char_records_level_loaded();
 #endif
+#ifdef RUST_ALLOCATORS
+// modern/rust_allocators.cpp (Rust port round 12, the allocators: vsdk/memory.cpp and vsdk/norlsallocpool.cpp (step 0, helper_a)): counters every 5 s from exp_frame_end, level hook.
+void rust_allocators_frame();
+void rust_allocators_level_loaded();
+#endif
+#ifdef RUST_FILE_OBJECTS
+// modern/rust_file_objects.cpp (Rust port round 12, the objects that live in a frame: TextFile, File, FileReader, LineFile, StringPool, TextBuffer, the timers (step 0, helper_a)): counters every 5 s from exp_frame_end, level hook.
+void rust_file_objects_frame();
+void rust_file_objects_level_loaded();
+#endif
+#ifdef RUST_TABLES_GAME
+// modern/rust_tables_game.cpp (Rust port round 12, the table parsers of the game's records: conversations, items, materials, spells, experience, credits, surfaces, music, sounds, boss attacks): counters every 5 s from exp_frame_end, level hook.
+void rust_tables_game_frame();
+void rust_tables_game_level_loaded();
+#endif
+#ifdef RUST_TABLES_LEVELS
+// modern/rust_tables_levels.cpp (Rust port round 12, the table parsers of the levels: levels, level scripts, level items, events, cutscenes, script files, automaps, town characters): counters every 5 s from exp_frame_end, level hook.
+void rust_tables_levels_frame();
+void rust_tables_levels_level_loaded();
+#endif
+#ifdef RUST_PATH_ASSETS
+// modern/rust_path_assets.cpp (Rust port round 12, the path graph loader and the asset files: pathfinding_load_graph and its readers, fonts, cameras, effect bases, skeletons, cutscene files): counters every 5 s from exp_frame_end, level hook.
+void rust_path_assets_frame();
+void rust_path_assets_level_loaded();
+#endif
+#ifdef RUST_OBJECT_LIFE
+// modern/rust_object_life.cpp (Rust port round 12, the spell cast, the objects' constructors, destructors and deinit, the small rest: spell_cast_execute, spell_spawn_creature, quaternion and matrix constructors, the screenshot): counters every 5 s from exp_frame_end, level hook.
+void rust_object_life_frame();
+void rust_object_life_level_loaded();
+#endif
+#ifdef RUST_MAIN_LOOP
+// modern/rust_main_loop.cpp (Rust port round 12, the main loop and the crash handler: WinMain, GameInit, LoadSettings, state_game_frame, level_load, RecordExceptionInfo): counters every 5 s from exp_frame_end, level hook.
+void rust_main_loop_frame();
+void rust_main_loop_level_loaded();
+#endif
+#ifdef RUST_CONSOLE_SAVES
+// modern/rust_console_saves.cpp (Rust port round 12, the console and the saves: process_command, execute_command_line, the console commands, savegame read and write, the save slots, the automap labels): counters every 5 s from exp_frame_end, level hook.
+void rust_console_saves_frame();
+void rust_console_saves_level_loaded();
+#endif
+#ifdef RUST_DATA_PILOT
+// modern/rust_data_pilot.cpp (Rust port round 12, the data pilot: one unit's variables defined in Rust (round 12's pilot for round 13)): counters every 5 s from exp_frame_end, level hook.
+void rust_data_pilot_frame();
+void rust_data_pilot_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

@@ -1,0 +1,1 @@
+//! Round 12 of the parallel Rust port (2026-12-20): the path graph loader and the asset files: pathfinding_load_graph and its readers, fonts, cameras, effect bases, skeletons, cutscene files. Slot created by the lead; filled in by the module's agent.

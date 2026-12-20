@@ -1,0 +1,1 @@
+//! Round 12 of the parallel Rust port (2026-12-20): the main loop and the crash handler: WinMain, GameInit, LoadSettings, state_game_frame, level_load, RecordExceptionInfo. Slot created by the lead; filled in by the module's agent.

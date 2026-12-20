@@ -1,0 +1,1 @@
+//! Round 12 of the parallel Rust port (2026-12-20): the objects that live in a frame: TextFile, File, FileReader, LineFile, StringPool, TextBuffer, the timers (step 0, helper_a). Slot created by the lead; filled in by the module's agent.
