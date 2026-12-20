@@ -204,4 +204,4 @@ union by kind).
   ("tables_game"): any load (characters-levels), levels48, phoenix-stages, lateboss-titus, writer-credits-mainmenu, with
   `--tableimage` once helper_b's image hashes ItemType's union by kind (above), FileTrace and the usual traces.
 - `node tools/rust-tables_game-difftest.mjs` and `--mutate all` (needs the test folder's tables.vpp; through the build lock).
-- Code lines ported: 1,972 lines of Rust (tables_game.rs), from about 1,110 lines of C++ in the ten bodies.
+- Code lines ported: 1,944 lines of Rust (tables_game.rs), from about 1,110 lines of C++ in the ten bodies.
