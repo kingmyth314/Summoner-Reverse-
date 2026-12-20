@@ -117,3 +117,22 @@ Coverage classes: (a) reached by a scenario (reach-r6.md / cpp-left.md "runs", o
 
 Counts: 45 ported, 0 left in C++, 0 not ported. Check build: 23 compared, 21 trace-only, 1 jumping straight to the C++
 (`console_printf`).
+
+**The scenarios that reach the 25 functions the lane listed as never reached** (Observed: the game agent's results in
+`R12\scen-queue\*.result`, 2026-12-20 15:28-15:37, on the prep base 7f28d2f8, plain and settled, each repeatable): the
+writer's round-12 scenarios and four older ones. So every "a?" above is class (a) once the acceptance runs them on
+`--rust`:
+
+| Scenario | Reaches |
+|---|---|
+| `ai-console` | cmd_ai_state, cmd_pause_ai, cmd_ai_wander, cmd_ai_frame_update_rate, cmd_attack_point, cmd_offense_point |
+| `writer-console-combat` | cmd_bloodspots, cmd_death, cmd_Super_power |
+| `writer-console-camera` | cmd_geom_avoid, cmd_mlook_sensitivity, cmd_zoom_limit |
+| `writer-console-gr3d-args` | cmd_far_min, cmd_far_max, cmd_zmult, cmd_zmax, cmd_high_lod (and process_command's error paths) |
+| `writer-console-charinst` | cmd_high_lod |
+| `ai_move-turn-anims` | cmd_Turn_anims, cmd_turn_scaler |
+| `visibility_states-precalc` | cmd_precalc_vis_method |
+| `input_os-sysinfo` | cmd_sysinfo |
+| `saveload-delete-yes` | saveload_delete_save, savegame::read_thumbnail_file |
+| `writer-saveload-playmenu-v3` | saveload_save_to_slot, savegame::read_thumbnail_file |
+| `writer-saves-automap-labels` | automap_labels_save |

@@ -464,7 +464,7 @@ void console_printf(const char *fmt, ...) { (void)fmt; call(111); }   // not cal
 void glue_console_printf(const char *fmt, ...) __asm__("difftest_glue__Z14console_printfPKcz");
 
 // Objects and buffers of the cases: logged as a small id, so both sides' frames compare.
-static unsigned char obj_a[0x200], obj_b[0x200], obj_c[0x200];
+static unsigned char obj_a[0x2000], obj_b[0x200];   // obj_a holds a whole savegame (0x1e18 bytes)
 static CmdLineParam *cl_nodes[4];
 static char ri_level[0x80], ri_script[0x20], ri_desc[0x100];
 static int ri_unk, ri_version;
