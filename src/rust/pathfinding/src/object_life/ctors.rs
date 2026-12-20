@@ -495,7 +495,10 @@ pub unsafe extern "C" fn rs_object_life_skeleton_ctor(p: *mut u8, filename: *con
     count(C_SKELETON_CTOR);
     skeleton_count = skeleton_count.wrapping_add(1);
     if skeleton_count_limit >= 0 && skeleton_count > skeleton_count_limit {
-        object_life_cb_skeleton_error();
+        // VSDK_ERROR: for (;;) DebugError(...)
+        loop {
+            object_life_cb_skeleton_error();
+        }
     }
     wr::<c_int>(p, SK_NUM_ROT, 0);
     wr::<c_int>(p, SK_NUM_POS, 0);

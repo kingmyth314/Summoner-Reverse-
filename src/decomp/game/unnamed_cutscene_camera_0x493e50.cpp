@@ -71,10 +71,20 @@ camera_sequence::camera_sequence(int state)
 // 0x493f40 camera_sequence__scalar_deleting_dtor (compiler-generated: dtor, operator delete when bit 0).
 // Confidence: exact.
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_D(camera_sequence)
+#define camera_sequence camera_sequence_ol_cpp
+#endif
 // 0x493f60  Confidence: exact.
 camera_sequence::~camera_sequence()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef camera_sequence
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_EVIL_JOSEPH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EVIL_JOSEPH
@@ -100,10 +110,20 @@ cutscene_camera_sequence::cutscene_camera_sequence() : camera_sequence(0)
 
 // 0x493fa0 cutscene_camera_sequence__scalar_deleting_dtor (compiler-generated). Confidence: exact.
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+#include "engine/rust/object_life_rust.h"
+#define cutscene_camera_sequence cutscene_camera_sequence_ol_cpp
+#endif
 // 0x493fc0  Confidence: exact (the vtable store and the jump to the base destructor are generated).
 cutscene_camera_sequence::~cutscene_camera_sequence()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef cutscene_camera_sequence
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_EVIL_JOSEPH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EVIL_JOSEPH

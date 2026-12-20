@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <new>
+#include <type_traits>
 #include "engine/objects/living_entity.h"
 #include "engine/objects/objects.h"
 #include "engine/objects/items.h"
@@ -45,16 +46,75 @@
 #include "summoner/player/player.h"
 #include "summoner/multi/multispell.h"
 #include "levelscripts/level_scripts.h"
+#include "summoner/unnamed_cutscene_0x434900.h"
+#include "engine/rendering/unnamed_decals_0x4bbe80.h"
+#include "engine/rendering/unnamed_projectors_0x4c0250.h"
+#include "engine/rendering/levelrender.h"
+#include "engine/s3d/s3d.h"
+#include "engine/ai/boss_ai.h"
+#include "engine/combat/combat.h"
+#include "levelscripts/conversation.h"
+#include "vsdk/math/bezier.h"
+#include "vsdk/gr/gr.h"
+#include "vsdk/ui/ui.h"
+#include "vsdk/ui/ui_gadgets.h"
+#include "vsdk/ui/window.h"
+#include "vsdk/ui/ui_container.h"
+#include "vsdk/os/debug.h"
+#include "engine/rust/file_objects_rust.h"
+#include "engine/rust/object_life_ref.h"
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
 
 void empty_function();
 void fx_summon_hook(effect_object *fx, int arg);
+extern int skeleton_count;
+
+// The reference classes of the constructors and destructors (engine/rust/object_life_ref.h; the units declare the same).
+OL_REF_CD(ai_state)
+OL_REF_C(living_combat)
+OL_REF_C(conversation)
+OL_REF_C(conversation_controller)
+OL_REF_CD(conversation_slot)
+OL_REF_C(cutscene_entry)
+OL_REF_CD(cutscene)
+OL_REF_D(camera_sequence)
+OL_REF_C(decal_record)
+OL_REF_C(s3d_geom_block)
+OL_REF_C(dialogue_box)
+OL_REF_C(dialogue_topic_list)
+OL_REF_CD(dialogue_box_base)
+OL_REF_C(lobj)
+OL_REF_C(projector_record)
+OL_REF_C(shadow_record)
+OL_REF_C(tentacle_slot)
+OL_REF_CD(ca_character)
+OL_REF_CHARACTER_INSTANCE
+OL_REF_MATRIX
+OL_REF_MATRIX43
+OL_REF_SKELETON
+OL_REF_C(vim)
+OL_REF_SPLINE
+OL_REF_C(ui_container)
+OL_REF_C(ui_checkbox)
+OL_REF_CD(ui_gadget)
+OL_REF_CD(ui_state_bitmap)
+OL_REF_C(gr_light_desc)
+OL_REF_C(ui_inputbox)
+OL_REF_C(ui_button)
+OL_REF_CD(ui_element)
+OL_REF_C(ui_slider_base)
+OL_REF_D(ui_tooltip)
+OL_REF_C(ui_static)
+OL_REF_CD(ui_window)
+
 
 enum {
     F_CAST_EXECUTE, F_SPAWN_CREATURE, F_QUAT_REF, F_QUAT_PTR, F_PROCESS_ANIM, F_FILL_LOCO, F_ANIM_LOD_SKIP, F_OBJ_DEINIT,
     F_ITEM_OBJ_DEINIT, F_CONTAINER_DEINIT, F_FX_DEINIT, F_SUMMON_STASH, F_SUMMON_RESTORE, F_CREATE_INSTANCE,
-    F_CAMSEQ_POS, F_CAMSEQ_ORIENT, F_OP_MUL, F_COLOR, F_EMPTY, F_FX_SUMMON_HOOK, F_COUNT
+    F_CAMSEQ_POS, F_CAMSEQ_ORIENT, F_OP_MUL, F_COLOR, F_EMPTY, F_FX_SUMMON_HOOK,
+    F_AI_STATE_CTOR, F_AI_STATE_DTOR, F_LIVING_COMBAT_CTOR, F_CONVERSATION_CTOR, F_CONVERSATION_CONTROLLER_CTOR, F_CONVERSATION_SLOT_CTOR, F_CONVERSATION_SLOT_DTOR, F_CUTSCENE_ENTRY_CTOR, F_CUTSCENE_CTOR, F_CUTSCENE_DTOR, F_CAMSEQ_DTOR, F_CAMERA_SEQUENCE_DTOR, F_DECAL_RECORD_CTOR, F_S3D_GEOM_BLOCK_CTOR, F_DIALOGUE_BOX_CTOR, F_DIALOGUE_TOPIC_LIST_CTOR, F_DIALOGUE_BOX_BASE_CTOR, F_DIALOGUE_BOX_BASE_DTOR, F_EFFECT_OBJECT_CTOR, F_EFFECT_OBJECT_DTOR, F_LOBJ_CTOR, F_PROJECTOR_RECORD_CTOR, F_SHADOW_RECORD_CTOR, F_TENTACLE_SLOT_CTOR, F_CA_CHARACTER_CTOR, F_CA_CHARACTER_DTOR, F_CHI_CTOR_CA, F_CHI_CTOR, F_CHI_DTOR, F_MATRIX43_RUFP, F_MATRIX43_POS_ROT, F_MATRIX_RUF, F_MATRIX_COPY, F_MATRIX_ANGLES, F_SKELETON_CTOR, F_SKELETON_DTOR, F_VIM_CTOR, F_SPLINE_CTOR, F_UI_CONTAINER_CTOR, F_UI_CHECKBOX_CTOR, F_UI_GADGET_CTOR, F_UI_GADGET_DTOR, F_UI_STATE_BITMAP_CTOR, F_UI_STATE_BITMAP_DTOR, F_GR_LIGHT_DESC_CTOR, F_UI_INPUTBOX_CTOR, F_UI_BUTTON_CTOR, F_UI_ELEMENT_DTOR, F_UI_ELEMENT_CTOR, F_UI_SLIDER_BASE_CTOR, F_UI_TOOLTIP_DTOR, F_UI_STATIC_CTOR, F_UI_WINDOW_CTOR, F_UI_WINDOW_DTOR, F_ITEM_OBJ_CTOR, F_ITEM_OBJ_DTOR, F_CONTAINER_CTOR, F_CONTAINER_DTOR, F_OBJ_CTOR, F_OBJ_CTOR_INT,
+    F_COUNT
 };
 static_assert(F_COUNT == RS_OBJECT_LIFE_COUNT, "rust_object_life: the Rust counters follow this order");
 static const char *const fn_names[F_COUNT] = {
@@ -63,10 +123,14 @@ static const char *const fn_names[F_COUNT] = {
     "container::deinit", "effect_object::deinit", "summon_stash_for_cutscene", "summon_restore_after_cutscene",
     "charinfo_create_character_instance", "cutscene_camera_sequence::get_pos", "cutscene_camera_sequence::get_orient",
     "operator*(float,vector3)", "Color::Color", "empty_function", "fx_summon_hook",
+    "ai_state::ai_state", "ai_state::~ai_state", "living_combat::living_combat", "conversation::conversation", "conversation_controller::conversation_controller", "conversation_slot::conversation_slot", "conversation_slot::~conversation_slot", "cutscene_entry::cutscene_entry", "cutscene::cutscene", "cutscene::~cutscene", "cutscene_camera_sequence::~cutscene_camera_sequence", "camera_sequence::~camera_sequence", "decal_record::decal_record", "s3d_geom_block::s3d_geom_block", "dialogue_box::dialogue_box", "dialogue_topic_list::dialogue_topic_list", "dialogue_box_base::dialogue_box_base", "dialogue_box_base::~dialogue_box_base", "effect_object::effect_object", "effect_object::~effect_object", "lobj::lobj", "projector_record::projector_record", "shadow_record::shadow_record", "tentacle_slot::tentacle_slot", "ca_character::ca_character", "ca_character::~ca_character", "character_instance(ca_character*)", "character_instance()", "character_instance::~character_instance", "matrix43(r,u,f,p)", "matrix43(pos,rot)", "matrix(r,u,f)", "matrix(const matrix&)", "matrix(p,b,h)", "skeleton::skeleton", "skeleton::~skeleton", "vim::vim", "spline::spline", "ui_container::ui_container", "ui_checkbox::ui_checkbox", "ui_gadget::ui_gadget", "ui_gadget::~ui_gadget", "ui_state_bitmap::ui_state_bitmap", "ui_state_bitmap::~ui_state_bitmap", "gr_light_desc::gr_light_desc", "ui_inputbox::ui_inputbox", "ui_button::ui_button", "ui_element::~ui_element", "ui_element::ui_element", "ui_slider_base::ui_slider_base", "ui_tooltip::~ui_tooltip", "ui_static::ui_static", "ui_window::ui_window", "ui_window::~ui_window", "item_obj::item_obj", "item_obj::~item_obj", "container::container", "container::~container", "obj::obj()", "obj::obj(int)",
 };
 // 1: check mode (both sides compared); 0: trace-only (the C++ alone in --rust-check).
 static const unsigned char fn_checked[F_COUNT] = {
     0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1,
+    // the constructors and destructors: 1 compared (they only write their object); 0 the Rust in both builds (they
+    // allocate, free or reach the world; a destructor cannot run twice), covered by the difftest
+    1, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0,
 };
 
 // ---- The shims (the Rust's calls out of the module) ----------------------------------------------------------------
@@ -195,6 +259,28 @@ void object_life_cb_reload_slot_textures(char_info *info, ca_character *ca)
 
 // the small rest
 void object_life_cb_quat_normalize(quaternion *q) { q->normalize(); }
+
+// the constructors' and destructors' calls
+void object_life_cb_gametimer_ctor(void *t) { new (t) GameTimer; }
+void object_life_cb_gametimer_invalidate(GameTimer *t) { t->invalidate(); }
+void object_life_cb_combat_reset(living_combat *c) { c->reset(); }
+void object_life_cb_conversation_clear(conversation *c) { c->clear(); }
+void object_life_cb_conversation_slot_reset(conversation_slot *s) { s->reset(); }
+void object_life_cb_s3d_geom_block_clear(s3d_geom_block *b) { b->clear(); }
+void object_life_cb_clear_planes(projector_record *p) { p->clear_planes(); }
+void object_life_cb_alloc_buffers(character_instance *ci) { ci->alloc_buffers(); }
+void object_life_cb_free_buffers(character_instance *ci, int unused) { ci->free_buffers(unused); }
+void object_life_cb_set_from_angles(matrix *m, float p, float b, float h) { m->set_from_angles(p, b, h); }
+void object_life_cb_skeleton_error() { DebugError("D:\\projects\\Summoner\\pccode\\vsdk\\ca\\skeleton.cpp", 150, "Too many skeletons"); }
+char *object_life_cb_ca_pool_add_unique(const char *name) { return (char *)ca_string_pool.AddUnique(name); }
+void object_life_cb_delete_array(void *p) { delete[] (unsigned char *)p; }
+void object_life_cb_spline_set_points(spline *s, int n, const vector3 *pts) { s->set_points(n, pts); }
+void object_life_cb_state_bitmap_link(ui_state_bitmap *s, ui_state_bitmap *other) { s->link(other); }
+void object_life_cb_state_bitmap_clear(ui_state_bitmap *s) { s->clear(); }
+void object_life_cb_light_desc_reset(gr_light_desc *l) { l->reset(); }
+void object_life_cb_ui_element_dtor(ui_element *e) { e->ui_element::dtor(); }
+void object_life_cb_ui_window_dtor(ui_window *w) { w->ui_window::dtor(); }
+void object_life_cb_obj_link_new(obj *o, int type) { o->link_new(type); }
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------
@@ -517,5 +603,118 @@ void fx_summon_hook(effect_object *fx, int arg)
 }
 
 #endif // RUST_OBJECT_LIFE_CHECK
+
+// ---- The constructors and destructors (both modes) ------------------------------------------------------------------
+// The public constructor or destructor runs what the compiler adds (the bases, the members, the vtable store), then
+// FO_REF_SKIP (helper_a's device 1: it returns at once when this object is being built or destroyed as a C++
+// reference), then the body: the Rust. In check mode a constructor marked compared runs the Rust on the object, keeps
+// its bytes, puts the object back, builds the C++ reference on it (FO_CPP_CONSTRUCT), restores the vtable pointer of
+// a polymorphic class (the reference class stored its own) and compares every byte; the C++ bytes stay. The others,
+// and every destructor (it cannot run twice: the reference would destroy the members and bases a second time), run the
+// Rust in both builds; the difftest covers them.
+#ifdef RUST_OBJECT_LIFE_CHECK
+template <class X> static inline void ol_vt_save(void *p, void **vp) { if (std::is_polymorphic<X>::value) *vp = *(void **)p; }
+template <class X> static inline void ol_vt_put(void *p, void *vp) { if (std::is_polymorphic<X>::value) *(void **)p = vp; }
+#define OL_CTOR(F, X, Xcpp, rs_call, ...)                                                                             \
+    do {                                                                                                              \
+        if (!fn_checked[F] || rg_nested(&M, F)) { rs_call; break; }                                                   \
+        rg_check k;                                                                                                   \
+        rg_begin(&k, &M, F);                                                                                          \
+        static unsigned char before[sizeof(X)], rs[sizeof(X)];                                                        \
+        void *vp = NULL;                                                                                              \
+        ol_vt_save<X>(this, &vp);                                                                                     \
+        memcpy(before, (void *)this, sizeof(X));                                                                      \
+        rs_call;                                                                                                      \
+        memcpy(rs, (void *)this, sizeof(X));                                                                          \
+        memcpy((void *)this, before, sizeof(X));                                                                      \
+        __atomic_fetch_add(&M.cpp[F], 1, __ATOMIC_RELAXED);                                                           \
+        FO_CPP_CONSTRUCT(X, Xcpp, this, ##__VA_ARGS__);                                                               \
+        ol_vt_put<X>(this, vp);                                                                                       \
+        if (memcmp(rs, (void *)this, sizeof(X)) != 0) {                                                               \
+            size_t at = 0;                                                                                            \
+            while (rs[at] == ((unsigned char *)this)[at]) at++;                                                       \
+            rg_note(&k, " byte 0x%x: rust %02x c++ %02x", (unsigned)at, rs[at], ((unsigned char *)this)[at]);       \
+        }                                                                                                             \
+        if (rg_end(&k))                                                                                               \
+            rg_log_diff(&k, "compared calls):%s", k.why);                                                             \
+    } while (0)
+#else
+#define OL_CTOR(F, X, Xcpp, rs_call, ...) rs_call
+#endif
+#define OL_DEF_C(X, F, rs_fn) X::X() { FO_REF_SKIP(this, X); OL_CTOR(F, X, X##_ol_cpp, rs_fn(this)); }
+// An abstract class (dialogue_box_base, ui_element): its reference cannot be built alone, so the Rust in both builds.
+#define OL_DEF_C_RS(X, F, rs_fn) X::X() { FO_REF_SKIP(this, X); rs_fn(this); }
+#define OL_DEF_D(X, F, rs_fn) X::~X() { FO_REF_SKIP(this, X); rs_fn(this); }
+
+OL_DEF_C(ai_state, F_AI_STATE_CTOR, rs_object_life_ai_state_ctor)
+OL_DEF_D(ai_state, F_AI_STATE_DTOR, rs_object_life_ai_state_dtor)
+OL_DEF_C(living_combat, F_LIVING_COMBAT_CTOR, rs_object_life_living_combat_ctor)
+OL_DEF_C(conversation, F_CONVERSATION_CTOR, rs_object_life_conversation_ctor)
+OL_DEF_C(conversation_controller, F_CONVERSATION_CONTROLLER_CTOR, rs_object_life_conversation_controller_ctor)
+OL_DEF_C(conversation_slot, F_CONVERSATION_SLOT_CTOR, rs_object_life_conversation_slot_ctor)
+OL_DEF_D(conversation_slot, F_CONVERSATION_SLOT_DTOR, rs_object_life_conversation_slot_dtor)
+OL_DEF_C(cutscene_entry, F_CUTSCENE_ENTRY_CTOR, rs_object_life_cutscene_entry_ctor)
+OL_DEF_C(cutscene, F_CUTSCENE_CTOR, rs_object_life_cutscene_ctor)
+OL_DEF_D(cutscene, F_CUTSCENE_DTOR, rs_object_life_cutscene_dtor)
+OL_DEF_D(cutscene_camera_sequence, F_CAMSEQ_DTOR, rs_object_life_cutscene_camera_sequence_dtor)
+OL_DEF_D(camera_sequence, F_CAMERA_SEQUENCE_DTOR, rs_object_life_camera_sequence_dtor)
+OL_DEF_C(decal_record, F_DECAL_RECORD_CTOR, rs_object_life_decal_record_ctor)
+OL_DEF_C(s3d_geom_block, F_S3D_GEOM_BLOCK_CTOR, rs_object_life_s3d_geom_block_ctor)
+OL_DEF_C(dialogue_box, F_DIALOGUE_BOX_CTOR, rs_object_life_dialogue_box_ctor)
+OL_DEF_C(dialogue_topic_list, F_DIALOGUE_TOPIC_LIST_CTOR, rs_object_life_dialogue_topic_list_ctor)
+OL_DEF_C_RS(dialogue_box_base, F_DIALOGUE_BOX_BASE_CTOR, rs_object_life_dialogue_box_base_ctor)
+OL_DEF_D(dialogue_box_base, F_DIALOGUE_BOX_BASE_DTOR, rs_object_life_dialogue_box_base_dtor)
+OL_DEF_C(effect_object, F_EFFECT_OBJECT_CTOR, rs_object_life_effect_object_ctor)
+OL_DEF_D(effect_object, F_EFFECT_OBJECT_DTOR, rs_object_life_effect_object_dtor)
+OL_DEF_C(lobj, F_LOBJ_CTOR, rs_object_life_lobj_ctor)
+OL_DEF_C(projector_record, F_PROJECTOR_RECORD_CTOR, rs_object_life_projector_record_ctor)
+OL_DEF_C(shadow_record, F_SHADOW_RECORD_CTOR, rs_object_life_shadow_record_ctor)
+OL_DEF_C(tentacle_slot, F_TENTACLE_SLOT_CTOR, rs_object_life_tentacle_slot_ctor)
+OL_DEF_C(ca_character, F_CA_CHARACTER_CTOR, rs_object_life_ca_character_ctor)
+OL_DEF_D(ca_character, F_CA_CHARACTER_DTOR, rs_object_life_ca_character_dtor)
+character_instance::character_instance(ca_character *ch)
+{
+    FO_REF_SKIP(this, character_instance);
+    OL_CTOR(F_CHI_CTOR_CA, character_instance, character_instance_ol_cpp, rs_object_life_character_instance_ctor_ca(this, ch), ch);
+}
+OL_DEF_C(character_instance, F_CHI_CTOR, rs_object_life_character_instance_ctor)
+OL_DEF_D(character_instance, F_CHI_DTOR, rs_object_life_character_instance_dtor)
+matrix43::matrix43(const vector3 &r, const vector3 &u, const vector3 &f, const vector3 &p)
+{
+    rs_object_life_matrix43_ctor_rufp(this, &r, &u, &f, &p);
+}
+matrix43::matrix43(const vector3 &pos, const matrix &rot) { rs_object_life_matrix43_ctor_pos_rot(this, &pos, &rot); }
+matrix::matrix(const vector3 &r, const vector3 &u, const vector3 &f) { rs_object_life_matrix_ctor_ruf(this, &r, &u, &f); }
+matrix::matrix(const matrix &m) { rs_object_life_matrix_ctor_copy(this, &m); }
+matrix::matrix(float p, float b, float h) { rs_object_life_matrix_ctor_angles(this, p, b, h); }
+skeleton::skeleton(const char *filename, const char *name, bool is_state, int unused, bool root_rotation)
+{
+    rs_object_life_skeleton_ctor(this, filename, name, is_state, unused, root_rotation);
+}
+OL_DEF_D(skeleton, F_SKELETON_DTOR, rs_object_life_skeleton_dtor)
+OL_DEF_C(vim, F_VIM_CTOR, rs_object_life_vim_ctor)
+spline::spline(int n, const vector3 *pts) { rs_object_life_spline_ctor(this, n, pts); }
+OL_DEF_C(ui_container, F_UI_CONTAINER_CTOR, rs_object_life_ui_container_ctor)
+OL_DEF_C(ui_checkbox, F_UI_CHECKBOX_CTOR, rs_object_life_ui_checkbox_ctor)
+OL_DEF_C(ui_gadget, F_UI_GADGET_CTOR, rs_object_life_ui_gadget_ctor)
+OL_DEF_D(ui_gadget, F_UI_GADGET_DTOR, rs_object_life_ui_gadget_dtor)
+OL_DEF_C(ui_state_bitmap, F_UI_STATE_BITMAP_CTOR, rs_object_life_ui_state_bitmap_ctor)
+OL_DEF_D(ui_state_bitmap, F_UI_STATE_BITMAP_DTOR, rs_object_life_ui_state_bitmap_dtor)
+OL_DEF_C(gr_light_desc, F_GR_LIGHT_DESC_CTOR, rs_object_life_gr_light_desc_ctor)
+OL_DEF_C(ui_inputbox, F_UI_INPUTBOX_CTOR, rs_object_life_ui_inputbox_ctor)
+OL_DEF_C(ui_button, F_UI_BUTTON_CTOR, rs_object_life_ui_button_ctor)
+OL_DEF_D(ui_element, F_UI_ELEMENT_DTOR, rs_object_life_ui_element_dtor)
+OL_DEF_C_RS(ui_element, F_UI_ELEMENT_CTOR, rs_object_life_ui_element_ctor)
+OL_DEF_C(ui_slider_base, F_UI_SLIDER_BASE_CTOR, rs_object_life_ui_slider_base_ctor)
+OL_DEF_D(ui_tooltip, F_UI_TOOLTIP_DTOR, rs_object_life_ui_tooltip_dtor)
+OL_DEF_C(ui_static, F_UI_STATIC_CTOR, rs_object_life_ui_static_ctor)
+OL_DEF_C(ui_window, F_UI_WINDOW_CTOR, rs_object_life_ui_window_ctor)
+OL_DEF_D(ui_window, F_UI_WINDOW_DTOR, rs_object_life_ui_window_dtor)
+OL_DEF_C(item_obj, F_ITEM_OBJ_CTOR, rs_object_life_item_obj_ctor)
+OL_DEF_D(item_obj, F_ITEM_OBJ_DTOR, rs_object_life_item_obj_dtor)
+OL_DEF_C(container, F_CONTAINER_CTOR, rs_object_life_container_ctor)
+OL_DEF_D(container, F_CONTAINER_DTOR, rs_object_life_container_dtor)
+OL_DEF_C(obj, F_OBJ_CTOR, rs_object_life_obj_ctor)
+obj::obj(int type) { FO_REF_SKIP(this, obj); rs_object_life_obj_ctor_int(this, type); }
 
 #endif // RUST_OBJECT_LIFE

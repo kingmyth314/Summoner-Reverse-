@@ -146,6 +146,14 @@ pop:
 #endif
 #endif // RUST_SCENE_EFFECTS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(projector_record)
+OL_REF_C(shadow_record)
+#define projector_record projector_record_ol_cpp
+#define shadow_record shadow_record_ol_cpp
+#endif
 // 0x4c0670  Confidence: exact.
 projector_record::projector_record()
 {
@@ -158,6 +166,11 @@ shadow_record::shadow_record()
 {
     shadow = 1;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef projector_record
+#undef shadow_record
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS

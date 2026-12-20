@@ -106,11 +106,12 @@ static_assert(offsetof(cutscene_camera_sequence, pos) == 0x44 && offsetof(cutsce
 #pragma clang diagnostic pop
 #endif
 
-struct obj_ol_cpp : obj { void cpp_deinit(); };
-struct item_obj_ol_cpp : item_obj { void cpp_deinit(); };
-struct container_ol_cpp : container { void cpp_deinit(); };
-struct effect_object_ol_cpp : effect_object { void cpp_deinit(); };
+struct obj_ol_cpp : obj { obj_ol_cpp(); obj_ol_cpp(int type); void cpp_deinit(); };
+struct item_obj_ol_cpp : item_obj { item_obj_ol_cpp(); ~item_obj_ol_cpp(); void cpp_deinit(); };
+struct container_ol_cpp : container { container_ol_cpp(); ~container_ol_cpp(); void cpp_deinit(); };
+struct effect_object_ol_cpp : effect_object { effect_object_ol_cpp(); ~effect_object_ol_cpp(); void cpp_deinit(); };
 struct cutscene_camera_sequence_ol_cpp : cutscene_camera_sequence {
+    ~cutscene_camera_sequence_ol_cpp();
     vector3 *cpp_get_pos();
     matrix3 *cpp_get_orient();
 };
@@ -136,7 +137,7 @@ namespace ol_ref { vector3 operator*(float s, const vector3 &v); }
 #endif // !OL_PART_VSDK
 
 // The function order of the counters (object_life.rs C_*).
-#define RS_OBJECT_LIFE_COUNT 20
+#define RS_OBJECT_LIFE_COUNT 80
 
 extern "C" {
 extern unsigned long long rs_object_life_counters[RS_OBJECT_LIFE_COUNT];
@@ -161,6 +162,67 @@ void rs_object_life_op_mul_fv(vector3 *out, float s, const vector3 *v);
 void rs_object_life_color_ctor(void *c, int r, int g, int b, int a);
 void rs_object_life_empty_function();
 void rs_object_life_fx_summon_hook(void *fx, int arg);
+// the constructors' and destructors' bodies (object_life/ctors.rs)
+void rs_object_life_ai_state_ctor(void *p);
+void rs_object_life_ai_state_dtor(void *p);
+void rs_object_life_living_combat_ctor(void *p);
+void rs_object_life_conversation_ctor(void *p);
+void rs_object_life_conversation_controller_ctor(void *p);
+void rs_object_life_conversation_slot_ctor(void *p);
+void rs_object_life_conversation_slot_dtor(void *p);
+void rs_object_life_cutscene_entry_ctor(void *p);
+void rs_object_life_cutscene_ctor(void *p);
+void rs_object_life_cutscene_dtor(void *p);
+void rs_object_life_cutscene_camera_sequence_dtor(void *p);
+void rs_object_life_camera_sequence_dtor(void *p);
+void rs_object_life_decal_record_ctor(void *p);
+void rs_object_life_s3d_geom_block_ctor(void *p);
+void rs_object_life_dialogue_box_ctor(void *p);
+void rs_object_life_dialogue_topic_list_ctor(void *p);
+void rs_object_life_dialogue_box_base_ctor(void *p);
+void rs_object_life_dialogue_box_base_dtor(void *p);
+void rs_object_life_effect_object_ctor(void *p);
+void rs_object_life_effect_object_dtor(void *p);
+void rs_object_life_lobj_ctor(void *p);
+void rs_object_life_projector_record_ctor(void *p);
+void rs_object_life_shadow_record_ctor(void *p);
+void rs_object_life_tentacle_slot_ctor(void *p);
+void rs_object_life_ca_character_ctor(void *p);
+void rs_object_life_ca_character_dtor(void *p);
+void rs_object_life_character_instance_ctor_ca(void *p, void *ch);
+void rs_object_life_character_instance_ctor(void *p);
+void rs_object_life_character_instance_dtor(void *p);
+void rs_object_life_matrix43_ctor_rufp(void *m, const vector3 *r, const vector3 *u, const vector3 *f, const vector3 *p);
+void rs_object_life_matrix43_ctor_pos_rot(void *m, const vector3 *pos, const matrix *rot);
+void rs_object_life_matrix_ctor_ruf(void *m, const vector3 *r, const vector3 *u, const vector3 *f);
+void rs_object_life_matrix_ctor_copy(void *m, const void *src);
+void rs_object_life_matrix_ctor_angles(void *m, float p, float b, float h);
+void rs_object_life_skeleton_ctor(void *p, const char *filename, const char *name, bool is_state, int unused, bool root_rotation);
+void rs_object_life_skeleton_dtor(void *p);
+void rs_object_life_vim_ctor(void *p);
+void rs_object_life_spline_ctor(void *p, int n, const vector3 *pts);
+void rs_object_life_ui_container_ctor(void *p);
+void rs_object_life_ui_checkbox_ctor(void *p);
+void rs_object_life_ui_gadget_ctor(void *p);
+void rs_object_life_ui_gadget_dtor(void *p);
+void rs_object_life_ui_state_bitmap_ctor(void *p);
+void rs_object_life_ui_state_bitmap_dtor(void *p);
+void rs_object_life_gr_light_desc_ctor(void *p);
+void rs_object_life_ui_inputbox_ctor(void *p);
+void rs_object_life_ui_button_ctor(void *p);
+void rs_object_life_ui_element_dtor(void *p);
+void rs_object_life_ui_element_ctor(void *p);
+void rs_object_life_ui_slider_base_ctor(void *p);
+void rs_object_life_ui_tooltip_dtor(void *p);
+void rs_object_life_ui_static_ctor(void *p);
+void rs_object_life_ui_window_ctor(void *p);
+void rs_object_life_ui_window_dtor(void *p);
+void rs_object_life_item_obj_ctor(void *p);
+void rs_object_life_item_obj_dtor(void *p);
+void rs_object_life_container_ctor(void *p);
+void rs_object_life_container_dtor(void *p);
+void rs_object_life_obj_ctor(void *p);
+void rs_object_life_obj_ctor_int(void *p, int type);
 }
 
 #endif // ENGINE_RUST_OBJECT_LIFE_RUST_H

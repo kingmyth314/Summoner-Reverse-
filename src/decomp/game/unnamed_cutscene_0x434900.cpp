@@ -112,6 +112,12 @@ int cutscene_num_entries;                             // 0x609f30
 bool cutscene_playing;                                // 0x609f34
 char *cutscene_pending_name;                          // 0x609f38
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(cutscene_entry)
+#define cutscene_entry cutscene_entry_ol_cpp
+#endif
 // 0x4349b0  Confidence: exact. i at ebp-4. flags (+4) and script (+0xc) are left alone.
 cutscene_entry::cutscene_entry()
 {
@@ -142,6 +148,10 @@ cutscene_entry::cutscene_entry()
     for (i = 0; i < MAX_CUTSCENE_FADES; i++)
         fades[i] = NULL;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef cutscene_entry
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x434b40  Confidence: exact (exact flow; the frame order puts the File and the first float of each
 // file in the loop block). Each $Camera file: magic "CSCR" (0x52435343), version >= 0x20000, two floats
@@ -274,6 +284,12 @@ bool cutscene::load_sounds(cutscene_entry *e)
 #endif
 #endif // RUST_CUTSCENE_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(cutscene)
+#define cutscene cutscene_ol_cpp
+#endif
 // 0x4350b0  Confidence: exact. The eh vector constructor of sequences[] (cutscene_camera_sequence ctor /
 // dtor, 50 x 0x70) is compiler-generated; then the body. i ebp-4. cur_fade_event is not set.
 cutscene::cutscene()
@@ -301,6 +317,10 @@ cutscene::cutscene()
 cutscene::~cutscene()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef cutscene
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_CUTSCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CUTSCENE

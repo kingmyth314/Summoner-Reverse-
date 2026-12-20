@@ -1117,6 +1117,12 @@ bool ui_window::send_event(int event, int value)
 #endif
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(ui_window)
+#define ui_window ui_window_ol_cpp
+#endif
 // 0x52b020  Confidence: exact (store order: the vtable store sits between the list and the other
 // fields in the binary).
 ui_window::ui_window()
@@ -1137,6 +1143,10 @@ ui_window::~ui_window()
 {
     dtor();
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_window
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_UI_WINDOW
 #define ui_window ui_window_win_cpp

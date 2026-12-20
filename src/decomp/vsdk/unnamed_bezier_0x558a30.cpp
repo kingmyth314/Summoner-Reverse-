@@ -177,11 +177,21 @@ spline::spline()
 {
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_SPLINE
+#define spline spline_ol_cpp
+#endif
 // 0x558e20  Confidence: exact.
 spline::spline(int n, const vector3 *pts)
 {
     set_points(n, pts);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef spline
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_ENGINE_MISC
 #define spline spline_em_cpp

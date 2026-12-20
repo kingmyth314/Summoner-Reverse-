@@ -2136,6 +2136,12 @@ void living_combat::flinch_if_idle(int variant)
         play_flinch(variant);
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(living_combat)
+#define living_combat living_combat_ol_cpp
+#endif
 // 0x4681b0  Confidence: exact (a constructor: GameTimer at +0xc, reset, returns this; written as
 // construct() until D19000 dropped the D1 union around Character +0x558).
 living_combat::living_combat()
@@ -2149,6 +2155,10 @@ living_combat::living_combat()
 #endif
     reset();
 }
+#ifdef RUST_OBJECT_LIFE
+#undef living_combat
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x4681d0  Confidence: exact.
 void living_combat::set_owner(Character *c)

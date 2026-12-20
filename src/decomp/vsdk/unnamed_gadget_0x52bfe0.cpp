@@ -300,6 +300,12 @@ void ui_gadget::dtor()
     ui_element::dtor();
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(ui_gadget)
+#define ui_gadget ui_gadget_ol_cpp
+#endif
 // 0x52c3f0  Confidence: exact.
 ui_gadget::ui_gadget()
 {
@@ -309,6 +315,10 @@ ui_gadget::ui_gadget()
 ui_gadget::~ui_gadget()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_gadget
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_UI_GADGET
 #define ui_gadget ui_gadget_ug_cpp
@@ -805,6 +815,12 @@ void ui_gadget::clear_window_refs()
 
 // ---- ui_state_bitmap --------------------------------------------------------------------------------
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(ui_state_bitmap)
+#define ui_state_bitmap ui_state_bitmap_ol_cpp
+#endif
 // 0x52c930  Confidence: exact (store order state, next, bm).
 ui_state_bitmap::ui_state_bitmap()
 {
@@ -818,6 +834,10 @@ ui_state_bitmap::~ui_state_bitmap()
 {
     clear();
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_state_bitmap
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_UI_GADGET
 #define ui_state_bitmap ui_state_bitmap_ug_cpp

@@ -233,6 +233,7 @@ const RETIRE = {
     ],
   },
   file_objects: bodiesOnly("FILE_OBJECTS", ["vsdk/parse.cpp", "vsdk/stringpool.cpp", "vsdk/timestamp.cpp", "vsdk/unnamed_linefile_0x558340.cpp", "vsdk/unnamed_string_0x5566e0.cpp", "vsdk/unnamed_vfile_0x5128b0.cpp"]),   // round 12 (helper_a)
+  object_life: bodiesOnly("OBJECT_LIFE", ["game/spells.cpp", "game/objects.cpp", "game/characterinfo.cpp", "game/unnamed_fx_0x489c40.cpp", "game/combat.cpp", "vsdk/gr.cpp", "vsdk/unnamed_quaternion_0x5225b0.cpp", "game/unnamed_cutscene_camera_0x493e50.cpp", "game/level_script_lenele2aa.cpp", "game/ai.cpp", "game/conversation.cpp", "game/conversationctl.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_decals_0x4bbe80.cpp", "game/unnamed_dialogue_box_0x4d6660.cpp", "game/unnamed_goals_doors_0x475180.cpp", "game/unnamed_projectors_0x4c0250.cpp", "game/unnamed_tentacle_beast_0x4c6480.cpp", "vsdk/character.cpp", "vsdk/character_instance.cpp", "vsdk/matrix.cpp", "vsdk/skeleton.cpp", "vsdk/ui_container.cpp", "vsdk/unnamed_bezier_0x558a30.cpp", "vsdk/unnamed_checkbox_0x553ba0.cpp", "vsdk/unnamed_gadget_0x52bfe0.cpp", "vsdk/unnamed_gr_3d_0x50d9b0.cpp", "vsdk/unnamed_inputbox_0x5521a0.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_element_0x542cd0.cpp", "vsdk/unnamed_ui_slider_0x55e040.cpp", "vsdk/unnamed_ui_static_0x527e20.cpp", "vsdk/window.cpp"]),   // round 12
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);

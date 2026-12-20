@@ -170,6 +170,12 @@ void ca_vertex_weights::clear_b(int a, int b)
 
 // ---- ca_character -------------------------------------------------------------------------------------
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(ca_character)
+#define ca_character ca_character_ol_cpp
+#endif
 // 0x540950  Confidence: exact
 ca_character::ca_character()
 {
@@ -179,6 +185,10 @@ ca_character::ca_character()
 ca_character::~ca_character()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ca_character
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x540970  Confidence: likely (EH state numbering: new-expression 0, File 1; the order of the two
 // error branches; D21201: the frame; D25800: the dup hit leaves through `goto found` to the one `return i`

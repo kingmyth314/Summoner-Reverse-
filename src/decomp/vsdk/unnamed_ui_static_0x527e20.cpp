@@ -55,11 +55,21 @@ int ui_static::process(int key)
     return key;
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(ui_static)
+#define ui_static ui_static_ol_cpp
+#endif
 // 0x527ea0  Confidence: exact.
 ui_static::ui_static()
 {
     text[0] = '\0';
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_static
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_UI_GADGET
 #define ui_static ui_static_ug_cpp

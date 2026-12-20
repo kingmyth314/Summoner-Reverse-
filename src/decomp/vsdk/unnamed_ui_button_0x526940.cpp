@@ -293,6 +293,12 @@ void ui_button::dtor()
     ui_gadget::dtor();
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(ui_button)
+#define ui_button ui_button_ol_cpp
+#endif
 // 0x526f70  Confidence: exact. The four state bitmaps are linked into one ring (the drag bitmap stays
 // alone).
 ui_button::ui_button()
@@ -302,6 +308,10 @@ ui_button::ui_button()
     state_pressed.link(&state_highlighted);
     state_disabled.link(&state_pressed);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_button
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_UI_GADGET
 #define ui_button ui_button_ug_cpp

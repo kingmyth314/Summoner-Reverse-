@@ -237,6 +237,12 @@ void ai_state::call_for_help()
 #undef ai_state
 #endif
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(ai_state)
+#define ai_state ai_state_ol_cpp
+#endif
 // 0x4722f0  Confidence: exact. Only the GameTimer members have constructors (the attacker slots' loop
 // is the inline constructor of the anonymous slot struct).
 ai_state::ai_state()
@@ -248,6 +254,10 @@ ai_state::ai_state()
 ai_state::~ai_state()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ai_state
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_AI
 #define init cpp_init

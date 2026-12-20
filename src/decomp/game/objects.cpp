@@ -138,6 +138,11 @@ void objects_init()
 #undef objects_init
 #endif
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+#define obj obj_ol_cpp
+#endif
 // 0x469a70  Confidence: exact (the vector3(0, 0, 0) temporary at ebp-0xc and operator='s returned
 // copy at ebp-0x18 are the inline expansions; the store order type, handle, flags, navpoint is the
 // code's).
@@ -158,6 +163,10 @@ obj::obj(int type)
         return;
     link_new(type);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef obj
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x469b40  Confidence: exact (only the compiler's vtable store).
 obj::~obj()
@@ -350,6 +359,11 @@ bool obj::is_dead_type()
 #undef obj
 #endif
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+#define item_obj item_obj_ol_cpp
+#endif
 // 0x46a130  Confidence: exact.
 item_obj::~item_obj()
 {
@@ -364,6 +378,10 @@ item_obj::item_obj()
     level_item = -1;
     in_container = NULL;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef item_obj
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_OBJECTS
 #define item_obj_spawn cpp_item_obj_spawn
@@ -545,6 +563,11 @@ bool item_obj::is_in_view()
 #undef item_obj
 #endif
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+#define container container_ol_cpp
+#endif
 // 0x46a890  Confidence: exact.
 container::container()
 {
@@ -559,6 +582,10 @@ container::~container()
     type = 0;
     num_items = 0;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef container
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE

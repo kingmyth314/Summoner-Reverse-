@@ -117,6 +117,12 @@ effect_object *fx_alloc()
 #endif
 #endif // RUST_FX_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+#include "engine/rust/object_life_rust.h"
+#define effect_object effect_object_ol_cpp
+#endif
 // 0x489d30  Confidence: exact (VC6 byte match) (the order of the stores after the timers). Bits 20-23 cleared, 24-31 set.
 effect_object::effect_object()
 {
@@ -130,6 +136,10 @@ effect_object::effect_object()
 effect_object::~effect_object()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef effect_object
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE

@@ -864,6 +864,12 @@ void matrix43_compose(const matrix *orient_a, const vector3 *pos_a, matrix *orie
 #endif
 #endif // RUST_GR3D_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(gr_light_desc)
+#define gr_light_desc gr_light_desc_ol_cpp
+#endif
 // 0x50f3e0  Confidence: exact (VC6 byte match, match30; was likely). The binary first runs vector3() on +0xc
 // (a vector3 member there, which gr.h splits into _unk0c / appearance / f14 because the callers store a
 // pointer at +0x10). D8900: the constructor is called explicitly on +0xc under _MSC_VER (as D7805); the
@@ -875,6 +881,10 @@ gr_light_desc::gr_light_desc()
 #endif
     reset();
 }
+#ifdef RUST_OBJECT_LIFE
+#undef gr_light_desc
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)

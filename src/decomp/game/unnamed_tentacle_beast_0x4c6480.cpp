@@ -78,10 +78,20 @@ tentacle_info *tentacle_beast_active_tentacle;   // 0x248c7a8
 bool tentacle_beast_loaded;           // 0x248c7ac
 bool tentacle_test_mode;              // 0x248c7ad
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(tentacle_slot)
+#define tentacle_slot tentacle_slot_ol_cpp
+#endif
 // 0x4c64f0  Confidence: exact. The GameTimer member is constructed; nothing else.
 tentacle_slot::tentacle_slot()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef tentacle_slot
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef EXPERIMENTAL_BUILD
 // EXPERIMENTAL_BUILD: tentacle TentacleGrab

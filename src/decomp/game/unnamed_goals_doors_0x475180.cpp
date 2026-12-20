@@ -1753,11 +1753,21 @@ int lobj_get_layer(int lobj_index)
 #endif
 #endif // RUST_GOALS_DOORS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(lobj)
+#define lobj lobj_ol_cpp
+#endif
 // 0x4775e0  Confidence: exact (VC6 byte match) (one dword store of -1; a constructor: it returns this; D803).
 lobj::lobj()
 {
     *(int *)layers = -1;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef lobj
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_GOALS_DOORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GOALS_DOORS
