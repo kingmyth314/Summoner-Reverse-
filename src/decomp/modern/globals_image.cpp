@@ -12,8 +12,9 @@
 // inside this exe becomes "<name>+<offset>" (the object of the list that holds it), or "S:<Sum.exe address>" (the
 // address table), or "img"; a 4-byte half that holds one (the PTR32 fields: the image is below 4 GB) the same; a word
 // that points into committed memory outside the exe (the heap, the memory pools' malloc'd blocks) becomes "heap".
-// Limit: a number that happens to equal such an address is read as one (Inferred: rare; an object that differs only
-// there shows it in its D lines).
+// Limit: a number that happens to equal such an address is read as one (Observed 2026-12-20: common, the image spans
+// 77 MB of .data/.bss; small tables such as xp_level_table hold such numbers). So each object also gets a hash of its
+// raw bytes, and globals-image-diff counts an object (or, with D lines, a word) as equal when either form is equal.
 //
 // Off by default (one ini read at WinMain). malloc only.
 
@@ -158,7 +159,8 @@ static const addr_rev *rev_find(u64 a)
     return a - r.va < r.size ? &r : NULL;
 }
 
-// What an address outside the exe points to: 'h' committed private memory (the heaps, malloc'd pools), 'd' another
+// What an address outside the exe points to: 'h' committed private or mapped memory (the heaps, malloc'd pools, the
+// packfiles' views), 'd' another
 // module's image (a DLL: the OpenGL driver's functions), 0 neither. The committed regions are listed once per point
 // (VirtualQuery over the address space). The heaps of this process lie below 4 GB (Observed 2026-12-20: 0x570e70,
 // 0x1f9d52a0), so numbers can look like heap addresses: values below 1 MB are never taken for one, and a DLL only
@@ -173,7 +175,7 @@ static void list_regions()
     MEMORY_BASIC_INFORMATION mi;
     while (a < 0x7ffffffeffffull && VirtualQuery((void *)(size_t)a, &mi, sizeof mi)) {
         u64 lo = (u64)(size_t)mi.BaseAddress, hi = lo + mi.RegionSize;
-        if (mi.State == MEM_COMMIT && (mi.Type == MEM_PRIVATE || mi.Type == MEM_IMAGE) && !(lo >= image_lo && lo < image_hi)) {
+        if (mi.State == MEM_COMMIT && (mi.Type == MEM_PRIVATE || mi.Type == MEM_IMAGE || mi.Type == MEM_MAPPED) && !(lo >= image_lo && lo < image_hi)) {
             if (num_regions == cap_regions) {
                 cap_regions = cap_regions ? cap_regions * 2 : 1024;
                 regions = (region *)realloc(regions, cap_regions * sizeof(region));
@@ -223,11 +225,13 @@ static int word_text(char *out, size_t n, const unsigned char *p, size_t len)
                 char o = outside(v);
         if (o)
             return _snprintf(out, n, "%s", o == 'h' ? "heap" : "dll");
-        // the halves: a PTR32 field (32-bit pointers of the relocated file formats) into the exe or the heap
+        // the halves: a PTR32 field (32-bit pointers of the relocated file formats) into the exe only (level_mempool's
+        // buffer is in the exe; the heaps lie at 0x0b000000 to 0x20000000 here, where packed bytes such as 0x1d04031d
+        // fall too: taking halves there made objects differ between runs, Observed 2026-12-20)
         unsigned int half[2] = { (unsigned int)v, (unsigned int)(v >> 32) };
         char kind[2];
         for (int i = 0; i < 2; i++)
-            kind[i] = half[i] >= image_lo && half[i] < image_hi ? 'i' : outside(half[i]);
+            kind[i] = half[i] >= image_lo && half[i] < image_hi ? 'i' : 0;
         if (!kind[0] && !kind[1])
             return _snprintf(out, n, "%016llx", v);
         int k = 0;
@@ -256,7 +260,7 @@ static void gi_take(const char *label)
         if (!o.size)
             continue;
         bool dump = want_dump(o.name);
-        u64 h = FNV0;
+        u64 h = FNV0, raw = FNV0;
         const unsigned char *b = (const unsigned char *)(size_t)o.va;
         // words at 8-byte aligned addresses; a head and a tail of the object in bytes
         u64 a = o.va, end = o.va + o.size;
@@ -271,11 +275,17 @@ static void gi_take(const char *label)
                 heap_words++;
             h = fnv(h, text, (size_t)k);
             h = fnv(h, "|", 1);
-            if (dump)
-                fprintf(gi_file, "D %s %llu %.*s\n", o.name, a - o.va, k, text);
+            raw = fnv(raw, b + (a - o.va), len);
+            if (dump) {
+                u64 rv = 0;
+                memcpy(&rv, b + (a - o.va), len);
+                fprintf(gi_file, "D %s %llu %.*s %llx\n", o.name, a - o.va, k, text, rv);
+            }
             a += len;
         }
-        fprintf(gi_file, "G %s %s %llu %016llx\n", o.unit, o.name, o.size, h);
+        // two hashes: the words as text (addresses as what they name) and as raw bytes; a number that only looks like
+        // an address of the image is the same raw in both builds (globals-image-diff takes either as equal)
+        fprintf(gi_file, "G %s %s %llu %016llx %016llx\n", o.unit, o.name, o.size, h, raw);
     }
     fflush(gi_file);
     modern_log("globals image: point %d %s: %d objects (%d heap words)", gi_point - 1, label, num_objs, heap_words);
