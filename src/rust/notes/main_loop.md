@@ -171,6 +171,14 @@ All Observed, 2026-12-20, on this branch.
   `GR_GLIDE` 0x67, `GR_OPENGL` 0x68) and the console argument types as 2 / 4 (`ARG_FLOAT` 0x10, `ARG_STRING` 0x02); and a
   never-written read of the original (below).
 
+- **Merged with main 3f8141d0** (helper_a's devices 1-4) at 97fb04ea / 90d778ea: `--retire main_loop` link unresolved 0,
+  multiply defined 0; difftest 0 differences; strict sweep 0 lost; cargo test 267 passed.
+- **Planted crash in the game** (game agent, 16:50, on e20c5542, results/main_loop-plantcrash.txt): settled and `--rust`
+  both stopped at frame 600 and wrote the same record (access violation, "Write to location 0000000000000000", the same
+  code bytes and registers); with time, hex and exe names masked they differ only in the stack dump's length (RSP at another
+  offset in its page). The first ~40 scenarios passed on e20c5542 (game agent, as the lead reports); the rest of the batch
+  runs on 90d778ea.
+
 ### Settle sites (1)
 
 - `level_load` (gameplay.cpp): `num_models` is never written when the level's script table does not open
