@@ -368,8 +368,8 @@ editor, Direct3D and Glide (**Observed**, on commit e0fe820c):
 **The order from here (Inferred):** round 12 takes the 430, the script editor and the listbox; round 13 the host, the Vulkan renderer,
 the features and the OpenGL and DirectSound functions, for which the tables above still say round 12; then the switch.
 
-**Correction (2026-12-20): one more round, because only functions had been counted.** Planning round 12 counted everything that is still C++
-in the `--rust` exe (`tools/cpp-census.mjs --rest`, **Observed** on c418525a). The 430 functions hold. Two parts were in no plan:
+**Correction (2026-12-20): two more rounds, because only functions had been counted.** Planning round 12 counted everything that is still C++
+in the `--rust` exe (`tools/cpp-census.mjs --rest`, **Observed** on c418525a). The list of 430 functions holds. Two parts were in no plan:
 - **Data:** 2,460 objects of the game and engine (2,307 variables, 153 constants, 70 MB, in 171 units) are still defined in C++, and Rust
   reads 1,282 of them there. "The data stays C++'s" stood in most modules' notes, but no plan scheduled the move.
 - **Glue:** 8,865 functions (50,148 instructions) between the two languages. Most vanish when both sides are Rust; about 1,600
@@ -377,4 +377,5 @@ in the `--rust` exe (`tools/cpp-census.mjs --rest`, **Observed** on c418525a). T
 
 **The order now (Inferred):** round 12 the game's and engine's remaining code without the script editor
 ([plan](../../src/rust/notes/round12-plan.md), a draft that waits for the owner's go); round 13 the script editor, the listbox and the
-data; round 14 the host, the Vulkan renderer, the features and the shims; then the switch, with the glue.
+data; round 14 the host, the Vulkan renderer, the features and the shims; round 15 the glue and the stubs; then the switch. Ready for the
+switch means that the census of the rehearsal exe finds no C++ and that this exe has passed the full test. SummonerFix has no round yet.

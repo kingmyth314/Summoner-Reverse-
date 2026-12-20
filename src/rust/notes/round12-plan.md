@@ -4,13 +4,13 @@ Drafted on 2026-12-20 at the owner's request, after round 11 (pushed, c418525a),
 
 ## Summary
 
-Round 12 ports the rest of the game's and engine's code except the script editor: about 258 functions (19,077 instructions).
+Round 12 ports the rest of the game's and engine's code except the script editor: about 236 functions (18,673 instructions).
 They stayed C++ for structural reasons (objects with destructors, virtual tables, variable arguments, the allocators), so the round
 first makes one tested device for each reason and then uses it everywhere.
 
 The planning also counted, for the first time, **everything** C++ in the Rust exe, not only functions. It found work that no plan had:
-about 2,460 data objects that C++ still defines, and the glue between the two languages. So the way to the switch is
-**rounds 12, 13 and 14, then the switch**, not 12 and 13.
+about 2,460 data objects that C++ still defines, and the glue between the two languages. So after
+round 12 come **at least three more rounds** (13, 14 and 15), then the switch. Earlier plans said one.
 
 ## What the planning found (Observed, 2026-12-20, `tools/cpp-census.mjs --rest` on c418525a)
 
@@ -24,10 +24,13 @@ about 2,460 data objects that C++ still defines, and the glue between the two la
 | Vulkan renderer, host, features | 109 (12,993), 50 (4,660), 59 (5,110) | yes |
 | OpenGL and DirectSound shims | 139 (21,270) | yes |
 | test harness and traces | 155 (43,846) | yes |
+| multiplayer, Direct3D and Glide: what the rest of the game calls in them | 111 and 54 functions, to be stubbed at the end | only "stubbed" |
 | libjpeg 6b (C) | 125 (12,862) | yes |
+| SummonerFix and its config app (not in this exe) | 11,724 lines of C | named, no round |
 
-- **The ledger holds:** every one of its rows is unchanged. The census now also lists 12 functions of round 11's units, which the ledger
-  left out: the Direct3D and Glide draw lists (not carried over) and 10 small ones (320 instructions).
+- **The ledger holds:** checked with `--plain` and `--answers` on fresh builds, 827 of its 828 rows have the same answer. The one other is a
+  9-instruction operator that only round 11's coverage run saw running (this check had no coverage). The census also lists 12 functions of
+  round 11's units, which the ledger left out: the Direct3D and Glide draw lists (not carried over) and 10 small ones (320 instructions).
 - **The data.** Rust reads 1,282 of the 2,460 objects today, through C++ definitions. Each must be defined in Rust at the end, with the
   same start value. The 118 static initialisers are the same job.
 - **The glue is mostly not work to port (Inferred from a rule of thumb: names and callees).** 2,430 functions only pass a C++ call to Rust,
@@ -43,25 +46,27 @@ about 2,460 data objects that C++ still defines, and the glue between the two la
 | allocators | 22 | 409 | step 0 |
 | file, string and timer objects (part of "object life" and "tables") | about 20 | small | step 0 |
 | table parsers | 23 | 6,387 | 1 and 2 |
-| path graph loader, asset files | 31 | 3,085 | 3 |
+| path graph loader, asset files | 23 | 3,006 | 3 |
 | spell cast, object life, small rest | 100 | 3,948 | 4 |
-| main loop, crash handler | 33 | 2,229 | 5 |
-| console, saves | 49 | 3,019 | 6 |
-| **together** | **258** | **19,077** | |
+| main loop, crash handler | 23 | 2,114 | 5 |
+| console, saves | 45 | 2,809 | 6 |
+| **together** | **236** | **18,673** | |
 
-**Not in this round:** the script editor and the listbox (round 13), the 118 static initialisers (they go with the data, round 13), the two
+**Not in this round:** the script editor and the listbox (round 13), the 140 static initialisers and start-up
+destructors (3,189 instructions; they go with the data, round 13; 22 of them stand in the ledger under console, main loop and asset files), the two
 movie functions (the host, round 14), multiplayer, Direct3D and Glide.
 
 ## Step 0: one device for each reason
 
-Made and tested before the porters start, by the lead's helpers:
+Made and tested before the porters start, by two helpers (the first has 1 to 4, the second 5, 6 and the traces):
 
 1. **Objects that live in a frame** (`File`, `TextFile`, `LineFile`, `StringPool`, `NoRlsAllocPool`): their constructors and destructors in
    Rust first, with an explicit order of destruction. Then a parser owns its file itself, without a C++ frame.
 2. **Virtual tables.** A constructor writes a pointer to one. 26 are live. Decide which table a Rust constructor stores while C++ still
    derives from the class, and test it on one class.
-3. **Functions with variable arguments** (`console_printf`, `TextBuffer_printf`, `hprintf`). Stable Rust can define them (**Observed**: rustc
-   1.100.1 compiled one, and a C program called it and read its argument back). No nightly toolchain is needed.
+3. **Functions with variable arguments** (`console_printf`, `TextBuffer_printf`, `hprintf`). Stable Rust can define them (**Observed**: with
+   rustc 1.100.1 such a function passed its arguments on to `vsprintf`, as two of the three do; whole numbers, fractions and text came out
+   right). `hprintf` uses `wvsprintfA` (not tried).
 4. **The allocators.** Round 7 stopped because fresh memory holds different bytes in every run. New: `[Debug] FillAlloc`, which fills every
    fresh block with a fixed byte in both builds, under repeatable runs only. It goes on the list "Before the switch". It also tests whether
    the odd pixels of round 11 (cause Unknown) are reads of fresh memory.
@@ -81,14 +86,19 @@ Made and tested before the porters start, by the lead's helpers:
 - **The path graph loader** runs for every level: the 48-level run, and the loaded graph compared byte by byte.
 - **The main loop** decides the order of everything: the whole batch is its test.
 
-**Functions that a normal scenario cannot show,** each with its own check:
+**The 46 functions in scope that never ran in a scenario,** each with its own check:
 
 | Function | Why | Check |
 |---|---|---|
 | `frametime_wait_us` | repeatable runs skip it | a free run, frame times measured |
-| `RecordExceptionInfo`, `hprintf` | run only in a crash | a difftest with a made-up crash record; then one planted crash |
+| `RecordExceptionInfo`, `hprintf`, `modern_crash_filter` | run only in a crash | a difftest with a made-up crash record; then one planted crash |
 | `launch_updater` | starts an external program | read only, its command line compared in a difftest; never run |
-| `saveload_delete_save`, `saveload_save_to_slot`, `automap_labels_save` | delete or write files | in a prepared `savetest\` folder, copied first, `FileTrace` |
+| 21 console commands, `cmd_play_sound`, `cmd_stop_sound`, `console_sound_stop`, `cmd_gamma` | nobody types them | `[ConsoleKeys]`, as `ai-console.txt` and others do; the writer adds one scenario per unit |
+| `TextBuffer` and `TextBuffer_printf` | only `cmd_sysinfo` uses them | its console key; the text holds the PC's speed, so it is compared by a difftest |
+| `gr_screenshot` | called by the frame's screenshot code | the writer finds what triggers it; the written files are compared |
+| `vim_reload_bitmaps`, `skeleton::~skeleton` | reach Unknown | the writer looks for a way; otherwise a difftest |
+| six more destructors and small functions (cpp-left.md) | one instruction each, or folded | read |
+| `savegame::read_thumbnail_file`, `saveload_delete_save`, `saveload_save_to_slot`, `automap_labels_save` | read, delete or write files | in a prepared `savetest\` folder, copied first, `FileTrace` |
 
 ## The script editor: a trial now, the port in round 13
 
@@ -100,10 +110,11 @@ test tool, but its buttons did not answer the tool's clicks (modern-port.md). So
 **Safety:** Save writes over the folder's table files, and bug C221 makes it fill the disk when a table lacks a line it looks for. The trial
 uses its own copy of the game folder, checks those lines before each Save, and limits the run time.
 
-## The agents (10)
+## The agents (12)
 
-Six porters, the helper for step 0, the pilots and the editor's trial (one agent, in turn), the scenario writer, and the game agent. The
-lead keeps the ledger. Step 0's devices 1 to 5 come before the porters that need them; lanes 3 and 5 can read and test first.
+Six porters, two helpers for step 0, one agent for the two pilots, one for the editor's trial, the scenario writer, and the game agent. The
+lead keeps the ledger. Step 0's devices 1 to 5 come before the porters that need them; until then each porter reads its functions against
+the disassembly and writes its difftests.
 
 Round 11's rules stay: one build per branch, made by the game agent; four test folders and no more (the processor was at 97%);
 `--pixtrace 60 --gltrace` always; a differing scenario runs again before it is judged; worktrees get `Sum.exe` and `third_party/jpeg6b`.
@@ -113,7 +124,8 @@ Round 11's rules stay: one build per branch, made by the game agent; four test f
 - **Per lane:** state trace, `GrTrace`, `GlTrace`, `PixTrace`, captures and the new table image identical between the settled build and
   `--rust`; check mode without a difference where it applies; planted faults and mutants caught.
 - **At the merge:** the whole batch on four builds, Vulkan on at least 20 scenarios, saves exchanged both ways, the sweep (0 lost).
-- **`cpp-census.mjs --rest`** runs before and after: the round's result is what left C++, not what was planned.
+- **`cpp-census.mjs --rest`** runs before and after, on `--rust` **and on the rehearsal exe**: the round's result is what left C++, not what
+  was planned. Every lane adds its retire guards, so the rehearsal exe covers the new modules too.
 - **Speed:** within 5% of the C++ build (round 11: within 1%). The allocators and the main loop are the risk.
 
 ## Expected time (Inferred)
@@ -123,15 +135,21 @@ builds; round 11 needed 4 hours 16 minutes).
 
 ## After round 12 (Inferred, no date)
 
-1. **Round 13:** the script editor and the listbox (about 325 functions, 20,500 instructions); all data and the static initialisers move to Rust.
+1. **Round 13:** the script editor and the listbox (325 functions, 20,534 instructions); all data and the static initialisers move to Rust.
 2. **Round 14, the host:** display, input, movies, the Vulkan renderer, the features, both shim layers, the test harness's C++ half, and a
-   replacement for libjpeg. SummonerFix is separate from the exe and is planned after the switch.
-3. **The switch:** the glue goes, all C++ out in one step, then the full test and the list "Before the switch".
+   replacement for libjpeg.
+3. **Round 15, the glue:** Rust calls Rust directly, the 1,600 functions that do something of their own are ported, the rest falls away, and
+   multiplayer, Direct3D and Glide become stubs. All of it under the retire switches, so a normal build still holds the C++ (owner, 2026-12-17).
+4. **Ready for the switch** means: the census of the rehearsal exe finds **no C++ at all**, and that exe has passed the full test and worked off
+   the list "Before the switch". The switch itself then only makes the rehearsal exe the normal one.
 
-The two pilots decide whether the data fits into round 13.
+The two pilots decide whether the data fits into round 13 and the glue into round 15. SummonerFix patches the original exe and is in none of
+these rounds (question 3).
 
 ## Questions for the owner
 
-1. **The go for round 12**, with 10 agents.
+1. **The go for round 12**, with 12 agents.
 2. **The script editor in round 13** instead of now. Recommended: its C++ must first be shown to work, otherwise there is nothing to
    compare the Rust with.
+3. **SummonerFix after the switch.** The owner wants it ported and merged (2026-12-15). Recommended: after the switch, because it patches the
+   original exe and the Rust game does not need it.

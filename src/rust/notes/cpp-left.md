@@ -20,7 +20,8 @@ constructor or destructor answered dead ran in any scenario.
 So are four that the graph reaches only through a dead unit or the harness and that ran all the same: three widget constructors and
 `snd_file_exists` (the game calls it through the sound trace's wrappers).
 
-**Checked again (Observed, 2026-12-20, c418525a):** every row below still holds. This list counts functions only: the data objects, virtual tables
+**Checked again (Observed, 2026-12-20, c418525a):** 827 of the 828 rows have the same answer on fresh builds (`--plain`, `--answers`, without
+a coverage run). The other, `operator*(float, vector3 const&)`, only the coverage had seen. This list counts functions only: the data objects, virtual tables
 and glue that are also still C++ are in `round12-plan.md` (`tools/cpp-census.mjs --rest`).
 
 ## Totals by answer
