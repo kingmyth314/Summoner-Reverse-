@@ -131,7 +131,9 @@ const compile = (u, obj, extra = []) => {
   if (r.status) { console.error(`compile failed: ${u}\n${r.stdout}${r.stderr}`); process.exit(1); }
   return obj;
 };
-const glueObj = compile(join(src, "modern", "rust_console_saves.cpp"), join(out, "rust_console_saves.o"));
+// CONSOLE_SAVES_DIFFTEST: the glue without its public forwarders, so its shims call the test's public names (a renamed
+// definition would take the shims' calls inside the object with it).
+const glueObj = compile(join(src, "modern", "rust_console_saves.cpp"), join(out, "rust_console_saves.o"), ["CONSOLE_SAVES_DIFFTEST"]);
 // Every function the glue defines except the shims (console_saves_cb_*) gets another name, so the test's public names win.
 const nm = spawnSync(join(CLANG, "llvm-nm.exe"), ["--defined-only", glueObj], { encoding: "latin1" });
 const renames = (nm.stdout || "").split(/\r?\n/).map((l) => /^\S+ [TDBR] (\S+)$/.exec(l)).filter(Boolean).map((m) => m[1])

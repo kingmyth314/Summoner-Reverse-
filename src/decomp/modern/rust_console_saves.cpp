@@ -146,6 +146,7 @@ int execute_command_line(const char *line)
 #endif
 }
 
+#ifndef CONSOLE_SAVES_DIFFTEST   // the difftest defines the public names itself (its shims must reach those)
 #ifndef RUST_CONSOLE_SAVES_CHECK
 // ---- --rust: the public names forward to the Rust --------------------------------------------------------------------
 void process_command(int arg_types) { rs_console_saves_process_command(arg_types); }
@@ -289,6 +290,7 @@ CMP(cmd_zmax, CS_CMD_ZMAX, Gr_3d_zmax)
 CMP(cmd_movement_vel_change, CS_CMD_MOVEMENT_VEL_CHANGE, Allow_movement_vel_change)
 TRACE(level_create_world_effects, CS_LEVEL_CREATE_WORLD_EFFECTS)
 #endif
+#endif // CONSOLE_SAVES_DIFFTEST
 
 // ---- The functions with frame objects (helper_a's device 1) and console_printf (device 3) ---------------------------
 #include "vsdk/parse/parse.h"
@@ -395,6 +397,7 @@ const char *console_saves_cb_level_script_name_buf() { return level_script_name;
 
 extern "C" void console_saves_cb_CmdLineParam_free_arg(CmdLineParam *p) { p->free_arg(); }
 
+#ifndef CONSOLE_SAVES_DIFFTEST
 // ---- The constructors and the destructor (device 1). Static initialisers call the constructors: no check state
 // needed. Check build: the C++ reference (trace-only, counted).
 console_command::console_command(const char *name, const char *help, void (*func)())
@@ -436,6 +439,8 @@ savegame::savegame()
 #endif
 }
 
+#endif // CONSOLE_SAVES_DIFFTEST
+
 // ---- console_printf (device 3): the public variadic name is a jump. The check build jumps to the C++ reference
 // (a `...` cannot be passed on to compare; not counted there).
 #ifdef RUST_CONSOLE_SAVES_CHECK
@@ -445,7 +450,8 @@ FO_VARIADIC_JMP(void console_printf(const char *fmt, ...), rs_console_saves_cons
 #endif
 
 // ---- The save functions and the file commands -----------------------------------------------------------------------
-#ifndef RUST_CONSOLE_SAVES_CHECK
+#ifdef CONSOLE_SAVES_DIFFTEST
+#elif !defined(RUST_CONSOLE_SAVES_CHECK)
 void cmd_print_to_file() { rs_console_saves_cmd_print_to_file(); }
 void cmd_sysinfo() { rs_console_saves_cmd_sysinfo(); }
 int savegame::write(const char *filename, int unk, const char *description)

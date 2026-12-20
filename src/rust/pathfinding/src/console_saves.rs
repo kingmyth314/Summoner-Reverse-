@@ -705,15 +705,19 @@ pub unsafe extern "C" fn rs_console_saves_cmd_zoom_limit() {
 }
 
 // ---- cutscenes (0x4374d0, 0x437590) ------------------------------------------------------------------------------
-// The C++ constructs and destroys an unused File; File::File only clears its fields and ~File closes nothing (slot -1),
-// so the Rust has none (no effect outside the frame).
+// The C++ constructs and destroys an unused File inside the calling block (helper_a's device: the same constructor and
+// destructor calls; an argument error's jump skips the destructor, in the C++ too).
 
 #[no_mangle]
 pub unsafe extern "C" fn rs_console_saves_cmd_play_cutscene() {
     count(F_CMD_PLAY_CUTSCENE);
     if calling_a_command_function != 0 {
+        let mut fs = core::mem::MaybeUninit::<FileStore>::uninit();
+        let f = fs.as_mut_ptr();
+        file_objects_File_ctor(f);
         console_saves_cb_process_command(ARG_STRING as c_int);
         console_saves_cb_cutscene_play(na());
+        file_objects_File_dtor(f);
     }
     if doing_help_for_comand != 0 {
         pr(c"Usage: play_cutscene <cutscene name>".as_ptr());
@@ -724,8 +728,12 @@ pub unsafe extern "C" fn rs_console_saves_cmd_play_cutscene() {
 pub unsafe extern "C" fn rs_console_saves_cmd_play_and_load_cutscene() {
     count(F_CMD_PLAY_AND_LOAD_CUTSCENE);
     if calling_a_command_function != 0 {
+        let mut fs = core::mem::MaybeUninit::<FileStore>::uninit();
+        let f = fs.as_mut_ptr();
+        file_objects_File_ctor(f);
         console_saves_cb_process_command(ARG_STRING as c_int);
         console_saves_cb_cutscene_change_level_for(na());
+        file_objects_File_dtor(f);
     }
     if doing_help_for_comand != 0 {
         pr(c"Usage: play_cutscene <cutscene name>".as_ptr());
@@ -777,17 +785,21 @@ pub unsafe extern "C" fn rs_console_saves_cmd_levelchars() {
 }
 
 // ---- level_create_world_effects (0x4d54e0) -----------------------------------------------------------------------
-// The C++'s unused File local is left out (see the cutscene commands).
+// The C++'s unused File local is constructed and destroyed as in the C++ (see the cutscene commands).
 
 #[no_mangle]
 pub unsafe extern "C" fn rs_console_saves_level_create_world_effects() {
     count(F_LEVEL_CREATE_WORLD_EFFECTS);
+    let mut fs = core::mem::MaybeUninit::<FileStore>::uninit();
+    let f = fs.as_mut_ptr();
+    file_objects_File_ctor(f);
     let mut i: c_int = 0;
     while i < level_effect_count {
         let e = (addr_of_mut!(level_effects) as *mut level_effect).offset(i as isize);
         (*e).handle = console_saves_cb_fx_create_world((*e).name.as_ptr(), (*e).flag);
         i += 1;
     }
+    file_objects_File_dtor(f);
 }
 
 // =====================================================================================================================

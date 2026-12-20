@@ -9,8 +9,6 @@ units (all under `RUST_CONSOLE_SAVES`), the accessor `console_saves_console_stat
 `tools/rust-console_saves-difftest.mjs` with `src/rust/pathfinding/src/console_saves/difftest.cpp` and
 `difftest_root.rs`.
 
-STATUS: in progress (see the ledger).
-
 ## Times (Observed, from the clock, 2026-12-20)
 
 | Step | Time |
@@ -18,7 +16,11 @@ STATUS: in progress (see the ledger).
 | Start (base 7f28d2f8, briefs read) | 15:22 |
 | End of the pre-port check (all 45 functions byte-match; step 4 struck) | 15:58 |
 | Phase A (the console, 26 commands, level_create_world_effects) written, cargo check clean; committed a05464b1 | 16:00 / 16:22 |
-| First difftest run that completed | 16:55 |
+| First difftest run without a difference (phase A, 100,000 cases) | 16:24 |
+| Phase A mutants: 26 of 29 caught; the 3 misses were mutants that change nothing observable (replaced) | 16:36 |
+| helper_a's devices merged (main 3f8141d0); the save functions, constructors, console_printf, cmd_print_to_file, cmd_sysinfo written | 16:38 / 16:47 |
+| Strict sweep of the 16 units: 652 match, 0 lost | 17:11 |
+| `--rust` link build: unresolved 0, multiply defined 0, .addr written | 17:19 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
