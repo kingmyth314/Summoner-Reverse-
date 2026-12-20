@@ -76,6 +76,8 @@ void rust_file_objects_frame()
 }
 void rust_file_objects_level_loaded() {}
 
+void modern_ft_table_open(const char *, const char *, int);   // modern/file_trace.cpp (C++ linkage)
+
 // ---- The shims the Rust calls ----------------------------------------------------------------------------------------
 extern "C" {
 void file_objects_cb_TextFile_Close(TextFile *t) { t->Close(); }
@@ -92,7 +94,6 @@ void *file_objects_cb_allocate_in_commonblock(int size) { return allocate_in_com
 void file_objects_cb_deallocate_from_commonblock(void *p) { deallocate_from_commonblock(p); }
 void file_objects_cb_table_open(const char *name, const char *buf, int size)
 {
-    void modern_ft_table_open(const char *, const char *, int);   // modern/file_trace.cpp
     modern_ft_table_open(name, buf, size);
 }
 void file_objects_cb_crc_init(Crc32 *c) { c->init(); }
