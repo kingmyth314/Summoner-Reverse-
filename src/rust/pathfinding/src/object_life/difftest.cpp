@@ -69,7 +69,8 @@ static void lg(const char *tag, uint64_t a = 0, uint64_t b = 0, uint64_t c = 0, 
 static uint64_t fb(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
 static void lgv(const vector3 *v) { if (v) { mix(fb(v->x)); mix(fb(v->y)); mix(fb(v->z)); } else mix(0xdead); }
 static void lgm(const matrix *m) { if (m) { const float *f = &m->rvec.x; for (int i = 0; i < 9; i++) mix(fb(f[i])); } else mix(0xbeef); }
-static int answer(int range) { return (int)((H >> 17) % (uint64_t)range); }
+// the high bits: an FNV product carries low bits upward only, so its low bits never see the case seed
+static int answer(int range) { return (int)((H >> 33) % (uint64_t)range); }
 
 // ---- operator new: a bump arena reset with the world, so both sides get the same addresses ----
 alignas(16) static unsigned char heap_store[1 << 20];
