@@ -892,6 +892,44 @@ the same date. Observed 2026-12-17: the same fixed value in two
 repeatable runs of `writer-files-saveload-screens-v2`, the real time in a plain agent session; and four round-9
 scenarios gave identical format-4 traces in two runs each, a planted `options_edit` change showing as `O12` (notes).
 
+### Round 12 (added 2026-12-20): the table image, the start-up order, the globals image
+
+Step 0's devices 5 and 6 of the Rust port's round 12 (helper_b). The design and the results are in
+`src/rust/notes/table_image.md`. All three are 64-bit clang builds only and off by default.
+
+**The table image:** `[Debug] TableImage=1` (`src/decomp/modern/table_image.cpp`).
+- **What it does:** it writes a hash of each of 70 tables that the parsers and loaders fill, and a hash of every record of a
+  table that changed. It does this after `GameInit` and after every level load, and with `TableImageEvery=N` also every N frames
+  of a repeatable run. The file is `agent\tableimage.txt` (`TableImageFile`).
+- **How a record is hashed:** field by field, from clang's `__builtin_dump_struct`. Pointers count as what they point to (a
+  table index, a pool offset, a Sum.exe address), never as an address.
+- **Field values:** `TableImageDump=NAME,NAME` (or `all`) adds each record's fields.
+- **Finding a faulting walker:** `TableImageVerbose=1` logs each table before it is walked, and a fault inside a walker is
+  logged with its table, record and field.
+- **Comparing:** `node tools/table-image-diff.mjs A B [--all] [--max N]` names the point, the table, the records and, with
+  dumps, the fields that differ.
+- **With repeatable runs:** `repro-run.mjs --tableimage [--tableimage-dump NAMES] [--tableimage-every N]` writes
+  `TRACE.tables.txt`.
+- **Why it is needed:** a parser cannot run twice, so the Rust check mode does not cover the table parsers. This compares
+  what they leave in memory between the settled build and `--rust`.
+
+**The start-up order:** `node tools/init-order.mjs EXE [EXE2] [--all]` lists the static initialisers of a link-build exe in
+the order they run.
+- **Where it reads them:** from the exe's `.ctors` and `.CRT$XC*` entries, named by the map beside the exe.
+- **The order:** `.CRT$XC*` runs first, then `.ctors` from its last entry to its first, as mingw-w64's `__do_global_ctors` does.
+- **With two exes:** it prints the first place where the two lists differ, matched by function name.
+
+**The globals image:** `[Debug] GlobalsImage=1` (`src/decomp/modern/globals_image.cpp`).
+- **What it does:** it hashes every data object of the game's and the engine's units, plus the Rust library's unmangled
+  statics. It does this at `WinMain` (after the static initialisers) and after `GameInit`. The file is `agent\globalsimage.txt`.
+- **The list of objects:** it comes from `EXE.globals`, which `node tools/globals-list.mjs EXE` writes from the map. Copy it
+  beside the exe in the test folder.
+- **How words are hashed:** a word holding an address inside the exe is hashed as `object+offset`, one pointing into memory
+  outside the exe as `heap`.
+- **Comparing:** `GlobalsImageDump=NAME` adds the words of that object. `node tools/globals-image-diff.mjs A B` lists the
+  objects that differ, matched by name: a Rust-owned object is compared with its C++ original.
+- **With repeatable runs:** `repro-run.mjs --globalsimage` writes `TRACE.globals.txt`.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

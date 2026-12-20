@@ -224,7 +224,8 @@ owner's "unless it is easier" case.
    structural risk, so it is tried early, as a spike in a worktree, not at the end.
 4. **The host and Vulkan have no Sum.exe original.** Their reference is the C++ host: captures, the call hash and a
    clean Vulkan validation layer.
-5. **SummonerFix stays a 32-bit DLL** for the original exe, the one exception to "64-bit only". "Merged" means
+5. *(Superseded in part on 2026-12-20: the owner wants SummonerFix incorporated directly into the Rust game's code after the switch;
+   see "Next".)* **SummonerFix stays a 32-bit DLL** for the original exe, the one exception to "64-bit only". "Merged" means
    shared crates with the Rust host (display, keys, brightness, widescreen), late in the plan. Its C version stays,
    because the dual calls and the hybrid DLL depend on it.
 6. **Dependencies.** Vulkan, OpenGL, FFmpeg and Win32 need bindings: either crates (downloads, each needing the
@@ -379,3 +380,8 @@ in the `--rust` exe (`tools/cpp-census.mjs --rest`, **Observed** on c418525a). T
 ([plan](../../src/rust/notes/round12-plan.md), a draft that waits for the owner's go); round 13 the script editor, the listbox and the
 data; round 14 the host, the Vulkan renderer, the features and the shims; round 15 the glue and the stubs; then the switch. Ready for the
 switch means that the census of the rehearsal exe finds no C++ and that this exe has passed the full test. SummonerFix has no round yet.
+
+**Owner, 2026-12-20:** go for round 12 (launched the same day from 7f28d2f8, 12 agents). The script editor waits for round 13 (round 12 only
+makes it testable and compares our C++ editor with the original's). SummonerFix comes after the switch, and is then incorporated
+directly into the Rust game's own code, not kept beside it. Whether a separate patch DLL for the original exe is still kept then is open
+(Unknown); point 5 above, written on 2026-12-15, assumed it would be.

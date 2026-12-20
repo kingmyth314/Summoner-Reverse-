@@ -28,6 +28,9 @@
 #include "vsdk/math/matrix.h"
 #include "vsdk/vfile/file.h"
 #include "vsdk/vfile/packfile/file_packfile.h"
+#ifdef RUST_FILE_OBJECTS
+#include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
+#endif
 
 // Original __FILE__ of this unit (literals 0x5a7974, 0x5a7a0c, 0x5a7b84: not pooled).
 #define PARSE_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\parse\\parse.cpp"
@@ -40,6 +43,10 @@ char *file_blast_buffer;                // 0x26b63a0
 // 0x30 bytes: SkipLine's "" literal follows at 0x26b63d4 (sum.symbols says 0x40; decomp22 D206).
 char file_blast_filename[0x30];         // 0x26b63a4
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define TextFile TextFile_fo_cpp
+#endif
 // 0x515960  Confidence: exact.
 TextFile::TextFile()
 {
@@ -47,6 +54,10 @@ TextFile::TextFile()
     cursor = NULL;
     filename[0] = '\0';
 }
+#ifdef RUST_FILE_OBJECTS
+#undef TextFile
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 // 0x515970  Confidence: exact. TextFile__TextFile_open; error line 191 (0xbf). The members are not
 // cleared first.
@@ -60,11 +71,19 @@ TextFile::TextFile(const char *name, int path_id)
     }
 }
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define TextFile TextFile_fo_cpp
+#endif
 // 0x5159d0  Confidence: exact (jmp Close).
 TextFile::~TextFile()
 {
     Close();
 }
+#ifdef RUST_FILE_OBJECTS
+#undef TextFile
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 // The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported members below are the C++
 // reference bodies, members of TextFile_ps_cpp named cpp_<name> (engine/rust/parse_strings_rust.h); the public names
@@ -255,6 +274,11 @@ void TextFile::SetPosition(TextFilePosition *pos)
 #undef SetPosition
 #endif
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define TextFile TextFile_fo_cpp
+#define Open cpp_Open
+#endif
 // 0x515d20  Confidence: exact (a byte match under /Ox /Ow, D7502). With a blasted packfile the
 // table must be in it (1 = not found, no disk fallback); else the file is read into the common block
 // (one byte more for the terminator).
@@ -288,6 +312,11 @@ int TextFile::Open(const char *name, int path_id)
     Rewind();
     return 0;
 }
+#ifdef RUST_FILE_OBJECTS
+#undef TextFile
+#undef Open
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 #ifdef RUST_PARSE_STRINGS
 #define TextFile TextFile_ps_cpp
@@ -916,6 +945,11 @@ int TextFile::ParseTypeString(const char **types, int count)
 #undef ParseTypeString
 #endif
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define TextFile TextFile_fo_cpp
+#define Checksum cpp_Checksum
+#endif
 // 0x516c70  Confidence: exact (the constructor is the out-of-line COMDAT 0x514eb0, then init; see
 // crc32.h).
 unsigned int TextFile::Checksum()
@@ -925,6 +959,11 @@ unsigned int TextFile::Checksum()
     crc.init();
     return crc.update(buffer, size);
 }
+#ifdef RUST_FILE_OBJECTS
+#undef TextFile
+#undef Checksum
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 // 0x516ca0  Confidence: exact. bool_to_String (the [esp] = 0 is the return value's construction flag).
 String bool_to_String(bool b)
