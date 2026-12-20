@@ -131,11 +131,20 @@ effect_object::~effect_object()
 {
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_rust.h"
+#define deinit cpp_deinit
+#define effect_object effect_object_ol_cpp
+#endif
 // 0x489dc0  Confidence: exact (VC6 byte match) (the two link loops' form). The virtual destroy: frees the spell effect
 // record and the instance (a weapon missile has none of its own), removes the avoidance area, gives the
 // character links of this effect back (and clears the characters' link flag, which the second loop sets
 // again for every character still linked), unlinks the object and frees it.
 void effect_object::deinit()
+#ifdef RUST_OBJECT_LIFE
+#undef deinit
+#endif
 {
     fx_char_link *l;
     fx_char_link *next;
@@ -169,6 +178,10 @@ void effect_object::deinit()
     type = 0;
     obj::deinit();
 }
+#ifdef RUST_OBJECT_LIFE
+#undef effect_object
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FX
@@ -2265,7 +2278,15 @@ void fx_link_hook(effect_object *fx, Character *c)
 {
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define fx_summon_hook cpp_fx_summon_hook
+#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. fx_summon_hook_stub's hook (fx, argument).
 void fx_summon_hook(effect_object *fx, int arg)
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef fx_summon_hook
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED

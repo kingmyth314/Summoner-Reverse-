@@ -23,6 +23,11 @@
 // Local variables: VC6 12.00.8168 lays out /Od locals by a hash of their names (DECISIONS.md D6101): the
 // names and declaration order are chosen so that it reproduces the frame offsets noted per function.
 
+#ifdef RUST_OBJECT_LIFE
+// First: Character's reference class derives from it (engine/rust/object_life_rust.h).
+#define OL_PART_CHARACTER
+#include "engine/rust/object_life_rust.h"
+#endif
 #include <stdio.h>
 #include <string.h>
 #include "engine/objects/objects.h"
@@ -223,6 +228,11 @@ int obj_handle_base_next()
 #undef obj_handle_base_next
 #endif
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define deinit cpp_deinit
+#define obj obj_ol_cpp
+#endif
 // 0x469e10  Confidence: exact. Frame: this ebp-8, slot ebp-4, the ?: temporary ebp-0xc.
 void obj::deinit()
 {
@@ -240,6 +250,11 @@ void obj::deinit()
         }
     }
 }
+#ifdef RUST_OBJECT_LIFE
+#undef deinit
+#undef obj
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_OBJECTS
 #define objects_free_all_thunk cpp_objects_free_all_thunk
@@ -465,8 +480,16 @@ container *level_item_spawn(item_info *item, const vector3 *pos, const matrix *o
 #undef level_item_spawn
 #endif
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define deinit cpp_deinit
+#define item_obj item_obj_ol_cpp
+#endif
 // 0x46a710  Confidence: exact.
 void item_obj::deinit()
+#ifdef RUST_OBJECT_LIFE
+#undef deinit
+#endif
 {
     if (in_container) {
         in_container->remove_item(this);
@@ -479,6 +502,10 @@ void item_obj::deinit()
     type = 0;
     obj::deinit();
 }
+#ifdef RUST_OBJECT_LIFE
+#undef item_obj
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_OBJECTS
 #define is_gold cpp_is_gold
@@ -533,14 +560,26 @@ container::~container()
     num_items = 0;
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define deinit cpp_deinit
+#define container container_ol_cpp
+#endif
 // 0x46a920  Confidence: exact (printf to stdout, 0x56da2b).
 void container::deinit()
+#ifdef RUST_OBJECT_LIFE
+#undef deinit
+#endif
 {
     printf("deinit for container with handle %d\n", handle);
     clear();
     obj::deinit();
     type = 0;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef container
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_OBJECTS
 #define is_in_view cpp_is_in_view
@@ -668,6 +707,11 @@ item_obj *container::get_item(int i)
 #undef container
 #endif
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define anim_lod_skip cpp_anim_lod_skip
+#define Character Character_ol_cpp
+#endif
 // 0x46ad10  Confidence: exact.
 bool Character::anim_lod_skip()
 {
@@ -687,6 +731,10 @@ bool Character::anim_lod_skip()
     }
     return false;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef anim_lod_skip
+#define process_anim cpp_process_anim
+#endif
 
 // 0x46adf0  Confidence: exact for the profile label (its text is not in the binary: the inline
 // constructor leaves no reference to it; the object at ebp-0x10 is known only from the EH state and the
@@ -714,6 +762,10 @@ void Character::process_anim(float frametime)
     }
     instance->process(frametime, visible, lod);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef process_anim
+#define fill_locomotion_anims cpp_fill_locomotion_anims
+#endif
 
 // 0x46af70  Confidence: exact. i at ebp-4, name ebp-8 (a block local), this ebp-0xc. Fallbacks in the
 // code's order: the hurt and walk/run variants borrow from their pairs.
@@ -750,6 +802,11 @@ void Character::fill_locomotion_anims()
     if (anim_norm_run_hurt < 0)
         anim_norm_run_hurt = anim_run;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef fill_locomotion_anims
+#undef Character
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_OBJECTS
 #define obj_from_handle cpp_obj_from_handle

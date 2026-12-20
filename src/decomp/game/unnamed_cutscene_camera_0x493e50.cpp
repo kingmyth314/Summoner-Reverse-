@@ -225,6 +225,13 @@ void cutscene_camera_sequence::sample()
 #endif
 #endif // RUST_EVIL_JOSEPH_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_rust.h"
+#define get_pos cpp_get_pos
+#define get_orient cpp_get_orient
+#define cutscene_camera_sequence cutscene_camera_sequence_ol_cpp
+#endif
 // 0x4943d0  Confidence: exact. Vtable 0x581af0 slot 1.
 vector3 *cutscene_camera_sequence::get_pos()
 {
@@ -236,6 +243,12 @@ matrix3 *cutscene_camera_sequence::get_orient()
 {
     return &orient;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef get_pos
+#undef get_orient
+#undef cutscene_camera_sequence
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // ---- camera_blend_sequence (D3401) ------------------------------------------------------------------
 #ifndef RUST_EVIL_JOSEPH_RETIRED   // link-build --retire: src/rust/notes/retire.md

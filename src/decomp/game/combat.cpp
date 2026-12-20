@@ -2454,12 +2454,22 @@ void living_combat::blood_splot_place(int size, float grey)
     decal_place(bm, &pos, &u, &v, 2000, true, *(int *)&grey, 0.25f);
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+// The Rust port, round 12 (not original): an operator cannot be renamed by a macro, so the reference body sits in a
+// namespace of its own (ol_ref::operator*); modern/rust_object_life.cpp defines the public operator.
+namespace ol_ref {
+#endif
 // 0x468a90  Confidence: exact (an out-of-line vector operator whose COMDAT landed in this unit; 16
 // other callers). s * v.
 vector3 operator*(float s, const vector3 &v)
 {
     return vector3(s * v.x, s * v.y, s * v.z);
 }
+#ifdef RUST_OBJECT_LIFE
+}
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x468ac0  Confidence: exact (the colour bytes are read as `mov eax, [mem]; and eax, 0xff`, i.e.
 // ubyte locals). Blood splots for skins 1-2 (flesh): one sized by the damage for small characters,
