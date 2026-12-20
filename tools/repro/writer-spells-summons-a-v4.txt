@@ -1,0 +1,116 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers; Joseph with the Ring of Darkness, Flece; golems ahead)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. VERSION 3 of the summon scenarios. Lane object_life:
+# spell_cast_execute's summon branch, spell_spawn_creature / summon_create: 0x24 Golem (spell 0x26), 0x25 Red Minotaur (spell 0x27), 0x26 Blade of Urath (spell 0x28), 0x27 Blue Imp (spell 0x29), 0x29 Blood Elemental (spell 0x2b), 0x2a Poison Elemental (spell 0x2c).
+# v2 (RAN 15:44, writer-spells-summons-a-v2 / -b-v2) CRASHED the settled build repeatably (both runs and the coverage run
+# alike): -a-v2 about 140 frames after the Mist Elemental's cast (0x2b), after the Golem, Red Minotaur, Blade of Urath,
+# Blue Imp, Blood and Poison Elementals had come and gone (all in its partial trace; the Blackfire Elemental cast first
+# without All_summons never came); -b-v2 about 230 frames after the Celestial Samurai's (0x2f), after the Wraith, the Jade
+# Golem and the Spirit of Laharah. So version 3 splits them: the summons that came, in one scenario per part, and the
+# two that crashed alone (writer-spells-summon-mist, -samurai), so the crash can be judged on its own.
+# VERSION 4: v3 (RAN 15:51) crashed at its 7th summon (-a-v3) and 4th (-b-v3) whatever the creature, so this keeps
+# only the summons that came and went before the crash in v2 and v3 (six here / three in -b-v4). The others have
+# their own scenarios from a fresh load: writer-spells-summon-mist, -samurai, -ring-v2 (Blackfire), -dragon-*.
+# Each summon is chosen as the skills panel's pop-up does (callt of character_use_skill 0x429410 with the skill:
+# harness) and placed by the player's click on open floor (480, 300). All_summons on (no ring checks), max_skills (no
+# summon timer), Spell_ap off (no AP cost at the cast), immortal on, Joseph at level 20 (xpto). kill_summon ends each
+# summon before the next. Captures 60 and 200 frames after each click. An equivalence test, not a claim about the game.
+# 4680 frames = 78 s.
+#ini ConsoleKeys Numpad1=kill_summon
+#ini ConsoleKeys Numpad2=All_summons
+#ini ConsoleKeys Numpad3=max_skills
+#ini ConsoleKeys Numpad4=Spell_ap
+#ini ConsoleKeys Numpad5=immortal
+atframe 100
+info
+party
+postkey F5
+atframe 120
+postkey Numpad2
+atframe 130
+postkey Numpad3
+atframe 140
+postkey Numpad4
+atframe 150
+postkey Numpad5
+xpto Joseph 20
+atframe 300
+callt 429410 0x24 0 0
+move 480 300
+atframe 325
+click 480 300
+atframe 360
+capturefull summonsav4-24-a
+atframe 500
+party
+capturefull summonsav4-24-b
+atframe 960
+party
+postkey Numpad1
+atframe 1020
+callt 429410 0x25 0 0
+move 480 300
+atframe 1045
+click 480 300
+atframe 1080
+capturefull summonsav4-25-a
+atframe 1220
+party
+capturefull summonsav4-25-b
+atframe 1680
+party
+postkey Numpad1
+atframe 1740
+callt 429410 0x26 0 0
+move 480 300
+atframe 1765
+click 480 300
+atframe 1800
+capturefull summonsav4-26-a
+atframe 1940
+party
+capturefull summonsav4-26-b
+atframe 2400
+party
+postkey Numpad1
+atframe 2460
+callt 429410 0x27 0 0
+move 480 300
+atframe 2485
+click 480 300
+atframe 2520
+capturefull summonsav4-27-a
+atframe 2660
+party
+capturefull summonsav4-27-b
+atframe 3120
+party
+postkey Numpad1
+atframe 3180
+callt 429410 0x29 0 0
+move 480 300
+atframe 3205
+click 480 300
+atframe 3240
+capturefull summonsav4-29-a
+atframe 3380
+party
+capturefull summonsav4-29-b
+atframe 3840
+party
+postkey Numpad1
+atframe 3900
+callt 429410 0x2a 0 0
+move 480 300
+atframe 3925
+click 480 300
+atframe 3960
+capturefull summonsav4-2a-a
+atframe 4100
+party
+capturefull summonsav4-2a-b
+atframe 4560
+party
+postkey Numpad1
+atframe 4680
+party
+info

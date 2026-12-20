@@ -1,0 +1,52 @@
+# testsaves/playthrough/pt-07-catacombs-ring-of-light.sav (the Iona catacombs; Joseph with the Rings of Darkness and Light from the story, Flece, Rosalind)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. VERSION 3 of the summon scenarios. Lane object_life:
+# spell_cast_execute's summon branch, spell_spawn_creature / summon_create: 0x28 Blackfire Elemental (spell 0x2a).
+# v2 (RAN 15:44, writer-spells-summons-a-v2 / -b-v2) CRASHED the settled build repeatably (both runs and the coverage run
+# alike): -a-v2 about 140 frames after the Mist Elemental's cast (0x2b), after the Golem, Red Minotaur, Blade of Urath,
+# Blue Imp, Blood and Poison Elementals had come and gone (all in its partial trace; the Blackfire Elemental cast first
+# without All_summons never came); -b-v2 about 230 frames after the Celestial Samurai's (0x2f), after the Wraith, the Jade
+# Golem and the Spirit of Laharah. So version 3 splits them: the summons that came, in one scenario per part, and the
+# two that crashed alone (writer-spells-summon-mist, -samurai), so the crash can be judged on its own.
+# WITHOUT All_summons: the Blackfire Elemental (0x28), which Joseph's Ring of Darkness allows (a play-through save,
+# so got_ring_of_darkness is set by the story), so summon_create takes its ring-power level branch (single player,
+# party caster). The click point (640, 250), above the party at the screen's centre, is a guess (Inferred: the
+# camera looks down on the party); the capture ssring-0 shows the view before the cast.
+# Each summon is chosen as the skills panel's pop-up does (callt of character_use_skill 0x429410 with the skill:
+# harness) and placed by the player's click on open floor (640, 250). No All_summons: the ring itself allows it. max_skills (no
+# summon timer), Spell_ap off (no AP cost at the cast), immortal on, Joseph at level 20 (xpto). kill_summon ends each
+# summon before the next. Captures 60 and 200 frames after each click. An equivalence test, not a claim about the game.
+# 1080 frames = 18 s.
+#ini ConsoleKeys Numpad1=kill_summon
+#ini ConsoleKeys Numpad2=All_summons
+#ini ConsoleKeys Numpad3=max_skills
+#ini ConsoleKeys Numpad4=Spell_ap
+#ini ConsoleKeys Numpad5=immortal
+atframe 100
+info
+party
+postkey F5
+atframe 130
+postkey Numpad3
+atframe 140
+postkey Numpad4
+atframe 150
+postkey Numpad5
+xpto Joseph 20
+atframe 200
+capturefull ssring-0
+atframe 300
+callt 429410 0x28 0 0
+move 640 250
+atframe 325
+click 640 250
+atframe 360
+capturefull summonring-28-a
+atframe 500
+party
+capturefull summonring-28-b
+atframe 960
+party
+postkey Numpad1
+atframe 1080
+party
+info
