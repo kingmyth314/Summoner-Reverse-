@@ -88,6 +88,7 @@ enum {
 extern "C" {
 // The Rust (src/rust/pathfinding/src/path_assets.rs).
 extern unsigned long long rs_path_assets_counters[PA_COUNT];
+extern int rs_path_assets_fault;   // [Debug] RustPathAssetsFault (planted faults of the acceptance runs)
 int  rs_path_assets_charinfo_load_script_anim(void *info, const char *name, int path_id);
 int  rs_path_assets_pathfinding_load_graph(const char *level_name);
 void rs_path_assets_pf_read_region(File *f, void *grid);

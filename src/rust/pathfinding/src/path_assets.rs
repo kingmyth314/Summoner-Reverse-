@@ -8,6 +8,9 @@
 //! engine/rust/path_assets_rust.h and below). Calls out of the module go through `path_assets_*` shims in
 //! src/decomp/modern/rust_path_assets.cpp; the frame objects (File, TextFile, FileReader) are built and destroyed through
 //! helper_a's device (`file_objects_*`), in the C++ order, on every exit path.
+//! Not in `cargo test` (as effect_mem.rs): its calls out of the module are the glue's C functions, which only the game
+//! exe and the difftest link.
+#![cfg(not(test))]
 #![allow(non_camel_case_types, non_snake_case, non_upper_case_globals, clippy::missing_safety_doc)]
 
 use core::ffi::{c_char, c_int, c_void};
@@ -43,6 +46,13 @@ pub const C_FUNCS: usize = 23;
 pub const C_EV_OVERFLOW: usize = 23;
 pub const C_COUNT: usize = 24;
 rs_counters!(rs_path_assets_counters, PathAssetsCounters, C_COUNT);
+
+/// A planted fault of the acceptance runs ([Debug] RustPathAssetsFault, read by the glue before the first graph or icam
+/// load): 1 = the loader never sets PFN_NO_EDGES on a visibility node (easy: the path graph in the table image, the
+/// check build's twice-load compare, paths in the state trace); 2 = new_icam_load stores the heading as the bank of the
+/// item entries (hard: the icam table in the table image, the item camera's picture in PixTrace).
+#[no_mangle]
+pub static mut rs_path_assets_fault: i32 = 0;
 
 // ---- the x64 layouts (path_assets_rust.h asserts each against the C++) ------------------------------------------------
 #[repr(C)]
@@ -260,7 +270,7 @@ extern "C" {
     fn path_assets_ca_preload_sizes() -> *mut i32;
     fn path_assets_vim_load_file(r: *mut FileReader, bm_arg: c_int) -> *mut c_void;
     fn path_assets_vim_read_header(r: *mut FileReader, hdr: *mut c_void);
-    fn path_assets_vim_read(r: *mut FileReader, mesh: *mut c_void, reload: c_int, bm_arg: c_int, hdr: *mut c_void) -> bool;
+    fn path_assets_vim_read(r: *mut FileReader, mesh: *mut c_void, reload: c_int, bm_arg: c_int, hdr: *mut c_void) -> c_int;
     fn path_assets_effects_reset_statics();
     fn path_assets_effects_string_pool_init();
     fn path_assets_effects_add_unique(s: *const c_char) -> *const c_char;
@@ -699,7 +709,9 @@ unsafe fn load_graph_body(f: *mut File, level_name: *const c_char) -> c_int {
                 }
                 if version >= 0x6c {
                     if path_assets_File_read_bool(f, true) {
-                        (*node).flags |= PFN_NO_EDGES;
+                        if rs_path_assets_fault != 1 {
+                            (*node).flags |= PFN_NO_EDGES;
+                        }
                     } else {
                         (*node).edges[0] = pf_edges.offset(path_assets_File_read_int(f) as isize);
                         (*node).edges[1] = pf_edges.offset(path_assets_File_read_int(f) as isize);
@@ -1156,7 +1168,7 @@ pub unsafe extern "C" fn rs_path_assets_new_icam_load(table: *mut c_void, filena
                     *o.add(2) = oz;
                     let q = fld::<f32>(table, ICAM_PBH + c * 12);
                     *q = p;
-                    *q.add(1) = b;
+                    *q.add(1) = if section == 0 && rs_path_assets_fault == 2 { h } else { b };
                     *q.add(2) = h;
                     *fld::<i32>(table, 0) = cnt + 1;
                 }

@@ -135,12 +135,25 @@ void rust_path_assets_frame()
 {
     static rg_ticker t;
     int r = rg_tick(&t, report_at_exit);
-    if (r == 1)
+    if (r == 1) {
         exp_log("rust path_assets: %s", check ? "check mode (--rust-check)" : "--rust");
+        if (rs_path_assets_fault)
+            exp_log("rust path_assets: PLANTED FAULT %d ([Debug] RustPathAssetsFault): a test run, not a game", rs_path_assets_fault);
+    }
     if (r == 2)
         report("5 s");
 }
 void rust_path_assets_level_loaded() {}
+
+// [Debug] RustPathAssetsFault: read once, before the first graph or icam load (the ini is read by then).
+static void read_fault()
+{
+    static bool done;
+    if (!done) {
+        done = true;
+        rs_path_assets_fault = exp_ini_int("Debug", "RustPathAssetsFault", 0);
+    }
+}
 
 // ---- The shims (the Rust's calls out of the module) -----------------------------------------------------------------
 #ifdef RUST_PATH_ASSETS_CHECK
@@ -217,7 +230,7 @@ int *path_assets_ca_preload_offsets() { return ca_preload_offsets; }
 int *path_assets_ca_preload_sizes() { return ca_preload_sizes; }
 vim *path_assets_vim_load_file(FileReader *r, int bm_arg) { return vim_load_file(r, bm_arg); }
 void path_assets_vim_read_header(FileReader *r, vim_header *hdr) { vim_read_header(r, hdr); }
-bool path_assets_vim_read(FileReader *r, vim *mesh, int reload, int bm_arg, vim_header *hdr) { return vim_read(r, mesh, reload, bm_arg, hdr); }
+int path_assets_vim_read(FileReader *r, vim *mesh, int reload, int bm_arg, vim_header *hdr) { return vim_read(r, mesh, reload, bm_arg, hdr); }
 const char *path_assets_effects_add_unique(const char *s) { return effects_string_pool.AddUnique(s); }
 void path_assets_effects_init_pools() { effects_init_pools(); }
 int path_assets_effects_parse_arr_line(File *f, int *line, char *name, int *category, unsigned int *num, char names[][ARR_NAME_LEN])
@@ -324,11 +337,11 @@ void vim_reload_bitmaps(const char *name, vim *mesh)
 }
 
 #if !defined(RUST_PATH_ASSETS_CHECK) || defined(RUST_PATH_ASSETS_RETIRED)
-int pathfinding_load_graph(const char *level_name) { return rs_path_assets_pathfinding_load_graph(level_name); }
+int pathfinding_load_graph(const char *level_name) { read_fault(); return rs_path_assets_pathfinding_load_graph(level_name); }
 void pathfinding_free_graph() { rs_path_assets_pathfinding_free_graph(); }
 void pf_compute_graph_bounds() { rs_path_assets_pf_compute_graph_bounds(); }
 void ai_path_pool_init() { rs_path_assets_ai_path_pool_init(); }
-void new_icam_load(void *table, const char *filename) { rs_path_assets_new_icam_load(table, filename); }
+void new_icam_load(void *table, const char *filename) { read_fault(); rs_path_assets_new_icam_load(table, filename); }
 void ca_load_preload_index(const char *name) { rs_path_assets_ca_load_preload_index(name); }
 void effect_base_read(unsigned int index, int *a, int *b, int *c, int *d) { rs_path_assets_effect_base_read(index, a, b, c, d); }
 bool gr_font_read_file(const char *name, Font *f) { return rs_path_assets_gr_font_read_file(name, f); }
@@ -402,6 +415,7 @@ static void note_bytes(rg_check *k, const char *what, const unsigned char *a, co
 
 int pathfinding_load_graph(const char *level_name)
 {
+    read_fault();
     RG_NESTED(&M, PA_F_PATHFINDING_LOAD_GRAPH, cpp_pathfinding_load_graph(level_name));
     rg_check k;
     rg_begin(&k, &M, PA_F_PATHFINDING_LOAD_GRAPH);
@@ -514,6 +528,7 @@ void pf_compute_graph_bounds()
 
 void new_icam_load(void *table, const char *filename)
 {
+    read_fault();
     RG_NESTED(&M, PA_F_NEW_ICAM_LOAD, cpp_new_icam_load(table, filename));
     rg_check k;
     rg_begin(&k, &M, PA_F_NEW_ICAM_LOAD);
