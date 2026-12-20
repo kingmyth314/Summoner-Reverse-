@@ -10,10 +10,11 @@
 //   pointer without relocation (a non-zero pointer value), pointer into code or data it cannot name
 //
 // usage: node tools/data-to-rust.mjs OBJ [--only RE] [--except RE] [--out FILE.rs]
-//        node tools/data-to-rust.mjs --survey BUILDDIR [--units RE] [--tsv FILE]
+//        node tools/data-to-rust.mjs --survey BUILDDIR [--units RE] [--tsv FILE] [--rsdir DIR]
 //   OBJ: a game/ or vsdk/ object of a 64-bit clang build (build/link-exp-clang-x64-rust/obj/game_new_journal.obj).
 //   --only / --except: regular expressions of symbol names to take / to leave out (those written by hand). --out: the Rust file (default: standard output).
-//   --survey: every game_/vsdk_ object of the build (objs.rsp): counts per answer, and with --tsv one line per object.
+//   --survey: every game_/vsdk_ object of the build (objs.rsp): counts per answer, and with --tsv one line per object;
+//             --rsdir DIR also writes each unit's Rust there (to compile them all: each type carries a size assert).
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 
@@ -184,10 +185,20 @@ function makeTyper(dw0, objPath) {
             at = o + t.size;
           }
           if (d.a[0x88]) rec.align = Math.max(rec.align, d.a[0x88]);
+          // A C size is a multiple of its alignment: a member that claims more (PTR32 fields of the 64-bit formats) does not count.
+          while (rec.size && rec.size % rec.align) rec.align /= 2;
           const end = Math.ceil(at / rec.align) * rec.align;
           if (!rec.union && rec.size > end) fields.push({ name: `_pad${padN++}`, t: { rs: `[u8; ${rec.size - end}]`, size: rec.size - end, align: 1, kind: "pad" }, off: end });
           if (!rec.union && rec.size === 0 && !fields.length) { /* empty */ }
           rec.fields = fields;
+          // A union, a bitfield or a packed layout: Rust cannot spell it member by member, so the type is its bytes with the C++
+          // size and alignment, and the start value is the object's image (a pointer inside it still needs a hand: flagged).
+          if (["union", "bitfield", "packed"].includes(rec.prob)) {
+            rec.opaque = rec.prob; rec.prob = null; if (rec.opaque === "packed") rec.align = 1;
+            rec.text = `#[repr(C, align(${rec.align}))]\n#[derive(Clone, Copy)]\npub struct ${rec.name}(pub [u8; ${rec.size}]);   // C++ ${rec.opaque}: kept as bytes\nconst _: () = assert!(core::mem::size_of::<${rec.name}>() == ${rec.size});`;
+            order.push(rec);
+            return { rs: rec.name, size: rec.size, align: rec.align, kind: "struct", rec };
+          }
           const body = fields.map((f) => `    pub ${f.name}: ${f.t.rs},`).join("\n");
           rec.text = `#[repr(C${rec.align > 1 && d.a[0x88] ? `, align(${rec.align})` : ""})]\n#[derive(Clone, Copy)]\npub ${rec.union ? "union" : "struct"} ${rec.name} {\n${body}\n}\nconst _: () = assert!(core::mem::size_of::<${rec.name}>() == ${rec.size});`;
           order.push(rec);
@@ -203,23 +214,33 @@ function makeTyper(dw0, objPath) {
 }
 
 // ---- values ----------------------------------------------------------------------------------------------------------
-function makeValuer(coff, sec, externs, probs) {
+function makeValuer(coff, sec, externs, probs, used, sizeOf) {
   const relAt = new Map(sec.rels.map((r) => [r.at, r]));
+  // A literal: an .rdata offset no named object covers, holding printable text up to a NUL.
+  const isString = (t, off) => {
+    const cover = t.syms.filter((x) => !x.section && !/^(\.L|\.refptr)/.test(x.name) && x.val <= off).pop();
+    if (cover) { const nx = t.syms.find((x) => x.val > cover.val), sz = sizeOf(cover.name); if (off < cover.val + (sz ?? ((nx ? nx.val : t.size) - cover.val))) return false; }
+    const B = coff.b, st = t.raw + off, e = B.indexOf(0, st); if (e < 0 || e > t.raw + t.size || e - st > 4096) return false;
+    for (let i = st; i < e; i++) if (B[i] < 0x20 && B[i] !== 9 && B[i] !== 10 && B[i] !== 13 || B[i] === 0x7f) return false;
+    return true;
+  };
   const zero = (o, n) => { if (sec.bss) return true; for (let i = 0; i < n; i++) if (coff.b[sec.raw + o + i]) return false; for (const r of sec.rels) if (r.at >= o && r.at < o + n) return false; return true; };
   const rd = (o, n, signed) => { const B = coff.b, at = sec.raw + o; if (sec.bss) return 0n; return n === 8 ? (signed ? B.readBigInt64LE(at) : B.readBigUInt64LE(at)) : BigInt(signed ? B.readIntLE(at, n) : B.readUIntLE(at, n)); };
   const strLit = (s, off) => { const B = coff.b, st = s.raw + off; const e = B.indexOf(0, st); const bytes = B.subarray(st, e); let out = ""; for (const c of bytes) out += c === 0x22 ? '\\"' : c === 0x5c ? "\\\\" : c >= 0x20 && c < 0x7f ? String.fromCharCode(c) : "\\x" + c.toString(16).padStart(2, "0"); return out; };
   function ptr(o, kind) {
     const r = relAt.get(o);
+    if (r) used.add(o);
     if (!r) { if (rd(o, 8) !== 0n) probs.add("pointer without relocation"); return kind === "fnptr" ? "None" : "core::ptr::null_mut()"; }
     const s = r.sym, add = Number(coff.b.readBigInt64LE(sec.raw + o));
     if (s.sec > 0) {
       const t = coff.secs[s.sec];
       const named = t.syms.filter((x) => x.cls === 2 || x.cls === 3).find((x) => x.val <= (s.section ? add : s.val) && !x.name.startsWith(".L"));
-      if (s.section && /^\.rdata/.test(t.name) && !t.syms.some((x) => x.val === add && !x.name.startsWith(".L") && !x.name.startsWith(".refptr") && (x.cls === 2))) {
+      if (s.section && /^\.rdata/.test(t.name)) {
+        if (!isString(t, add)) { probs.add("pointer into .rdata that is not a literal"); return "core::ptr::null_mut()"; }
         return `c"${strLit(t, add)}".as_ptr() as *mut core::ffi::c_void`;
       }
       if (!s.section && s.cls === 2) return symRef(s.name, add, t.code, kind);
-      if (s.cls === 3 && /^\.rdata/.test(t.name) && /^\.L/.test(s.name)) return `c"${strLit(t, s.val + add)}".as_ptr() as *mut core::ffi::c_void`;
+      if (s.cls === 3 && /^\.rdata/.test(t.name) && /^\.L/.test(s.name)) if (!isString(t, s.val + add)) { probs.add("pointer into .rdata that is not a literal"); return "core::ptr::null_mut()"; } else return `c"${strLit(t, s.val + add)}".as_ptr() as *mut core::ffi::c_void`;
       probs.add(`pointer into ${t.name}${named ? " (" + named.name + ")" : ""}`); return "core::ptr::null_mut()";
     }
     return symRef(s.name, add, null, kind);
@@ -227,10 +248,10 @@ function makeValuer(coff, sec, externs, probs) {
   function symRef(name, add, code, kind) {
     if (/^_ZTV/.test(name)) probs.add("vtable");
     const id = "x_" + ident(name);
-    const isFn = kind === "fnptr" || code === true;
+    const isFn = kind === "fnptr" || code === true || externs.get(id)?.fn === true;
     externs.set(id, { name, fn: isFn });
     if (kind === "fnptr") return add ? (probs.add("function pointer with offset"), "None") : `Some(${id})`;
-    if (isFn) { probs.add("code address in a data pointer"); return "core::ptr::null_mut()"; }
+    if (isFn) return add ? (probs.add("code address with offset"), "core::ptr::null_mut()") : `${id} as *mut core::ffi::c_void`;
     return add ? `(&raw const ${id} as *mut core::ffi::c_void).wrapping_byte_add(${add})` : `&raw const ${id} as *mut core::ffi::c_void`;
   }
   function val(t, o) {
@@ -249,6 +270,7 @@ function makeValuer(coff, sec, externs, probs) {
         return `[${parts.join(", ")}]`;
       }
       case "struct": {
+        if (t.rec.opaque) { const B = coff.b, at = sec.raw + o, b = []; for (let i = 0; i < t.size; i++) b.push(sec.bss ? 0 : B[at + i]); return `${t.rec.name}([${b.join(", ")}])`; }
         if (t.rec.union) { probs.add("union"); return "unsafe { core::mem::zeroed() }"; }
         return `${t.rec.name} { ${t.rec.fields.map((f) => `${f.name}: ${val(f.t, o + f.off)}`).join(", ")} }`;
       }
@@ -283,6 +305,8 @@ function generate(path, only, modName, except) {
   const { coff, dw, dyn, objs } = unitObjects(path, only, except);
   if (!dw) throw new Error("no DWARF in " + path);
   const { ty, order } = makeTyper(dw, path), externs = new Map(), lines = [], report = [];
+  // An object's size from its DWARF type (the room up to the next symbol can hold string literals).
+  const sizeOf = (name) => { const v = dw.vars.get(name); if (!v) return null; try { return ty(v.type).size; } catch { return null; } };
   for (const { s, sc, room } of objs) {
     const v = dw.vars.get(s.name), probs = new Set();
     if (s.cls === 3) probs.add("internal linkage");
@@ -290,7 +314,9 @@ function generate(path, only, modName, except) {
     if (!v) { probs.add("no debug info"); report.push([s.name, [...probs]]); lines.push(`// BY HAND: ${s.name} (${[...probs].join(", ")}), ${room} bytes of room`); continue; }
     const t = ty(v.type);
     if (t.prob) probs.add(t.prob);
-    const val = makeValuer(coff, sc, externs, probs)(t, s.val);
+    const used = new Set(), val = makeValuer(coff, sc, externs, probs, used, sizeOf)(t, s.val);
+    if (sc.rels.some((r) => r.at >= s.val && r.at < s.val + t.size && !used.has(r.at))) probs.add("relocation outside a pointer field");
+    if (t.size > room) probs.add("type larger than the symbol's room");
     const ro = /^\.rdata/.test(sc.name);
     const a16 = t.kind === "array" && t.size >= 16;
     const rsT = a16 ? `A16<${t.rs}>` : ro ? `S<${t.rs}>` : t.rs;
@@ -325,6 +351,7 @@ if (args.includes("--survey")) {
   for (const p of objs) {
     let r; try { r = generate(p, null, null); } catch (e) { console.error(basename(p) + ": " + e.message); continue; }
     if (!r.report.length) continue; units++;
+    if (opt("--rsdir")) writeFileSync(join(opt("--rsdir"), basename(p, ".obj") + ".rs"), r.text);
     for (const [name, probs, sec, size] of r.report) {
       total++; if (!probs.length) auto++;
       const key = probs.length ? probs.map((x) => x.replace(/ \(.*\)$/, "").replace(/into \.[a-z$.]+/, "into another section")).sort().join(" + ") : "auto";
