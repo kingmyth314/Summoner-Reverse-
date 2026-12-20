@@ -91,7 +91,7 @@ for the lead's measurement: the 48-level run (level loads allocate most) and one
 - **Mutants**: first pass 36 of 41 caught; the five misses were weak tests or equivalent mutants (an equal-size boundary in the
   TextBuffer constructor; a `delete` the test's no-op `free` did not see; the pool's exact-fit boundary; two File mutants that crash
   the run through `File::close` on a fake slot). Fixed (the frees are part of the compared world, an exact-fit case, a crash under a
-  mutant counts as caught and is printed as such); second pass: see the final report.
+  mutant counts as caught and is printed as such); second pass on the five: 7 of 7 caught (two of them by a crash of the run). **All 41 mutants caught.**
 - **In game**: the game agent's acceptance (`R12\game\requests.md`, helper_a): the allocation log settled against `--rust`
   on six scenarios incl. levels48 and a reload, `--rust-check`, two planted faults, the FillAlloc pixel question. Pending at the
   time of writing.
