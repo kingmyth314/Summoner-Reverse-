@@ -39,7 +39,14 @@ Files:
 | First build of the Rust (`cargo check` of the crate, the module's first compile) | 16:03 |
 | Strict sweep of the eight units: 228 matched, 0 lost | 16:08 |
 | Difftest first run (harness faults found and fixed: see "Difftest") | 16:12 |
-| End | (below) |
+| Difftest 30,126 cases, 0 differences | 16:22-16:25 |
+| Mutants 11 of 12; the weak one replaced and caught (12 of 12) | 16:32-16:37 |
+| `--rust` link (pre-merge tree): unresolved 0, multiply defined 0 | 16:38 |
+| `--retire tables_game` link (pre-merge): unresolved 0, multiply defined 0; llvm-nm: none of the module's cpp_* | 16:56 |
+| Merged main 3f8141d0 (helper_a's devices 1-4); frames moved into Rust | 17:00 |
+| Difftest again over the Rust frames: 30,126 cases, 0 differences; mutants 12 of 12 | 17:10, 17:30 |
+| Final `--retire tables_game` link on the merged tree (implies `--rust`; the Rust frames linked: 10 `rs_tables_game_frame_*`, none of the module's cpp_*): unresolved 0, multiply defined 0; strict sweep 228 matched, 0 lost | 17:50 |
+| End | 17:55 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -113,7 +120,7 @@ name scan): items/materials from `items_init` (GameInit); spells, experience, mu
   out through the shims; the C library (strlen, strcpy, strncpy, strcat, strchr, memset, memmove, _stricmp, tolower, atoi,
   cos, sprintf, printf) directly. Strings into the pools are allocated with the same sizes in the same order as the C++
   (strlen + 1, the records' x64 sizes), so the pools' bytes and the pointers into them are the same.
-- **The frames are Rust's** (helper_a's device 1, merged from main 3f8141d0 at 16:4x): `rs_tables_game_frame_<name>` owns the
+- **The frames are Rust's** (helper_a's device 1, merged from main 3f8141d0 at 17:00): `rs_tables_game_frame_<name>` owns the
   C++'s locals in `MaybeUninit` slots (`File`, `TextFile`, `TextFilePosition`, the three pending `NoRlsAllocPool`s with their
   0x4000-byte buffers), constructs them in the C++'s order through `file_objects_*_ctor` / `allocators_NoRlsAllocPool_ctor`,
   calls the body, and destroys them in the reverse order (the bodies have one return path to the frame). The glue's public
@@ -190,3 +197,11 @@ order): the 9 are the armours with both a Rosalind body and a Rosalind cape / on
 +0xd8 / +0xdc of the union are `armour_textures[0][3][0..1]`, two consecutive pool strings. Not a fault; every reader of
 `weapon_triggered_effect` in the popup is under `kind == 0`. Answered in `R12\lead\requests.md` (the image should hash the
 union by kind).
+
+## What the lead must run
+
+- Builds from this branch: settled (`--define SETTLE_UNINIT`), `--rust`, `--rust-check`; the acceptance in `R12\game\requests.md`
+  ("tables_game"): any load (characters-levels), levels48, phoenix-stages, lateboss-titus, writer-credits-mainmenu, with
+  `--tableimage` once helper_b's image hashes ItemType's union by kind (above), FileTrace and the usual traces.
+- `node tools/rust-tables_game-difftest.mjs` and `--mutate all` (needs the test folder's tables.vpp; through the build lock).
+- Code lines ported: 1,972 lines of Rust (tables_game.rs), from about 1,110 lines of C++ in the ten bodies.
