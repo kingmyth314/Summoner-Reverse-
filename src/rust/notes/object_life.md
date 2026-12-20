@@ -25,7 +25,7 @@ difftest `tools/rust-object_life-difftest.mjs` with `object_life/{difftest.cpp,d
 | Strict sweep of the 35 units: 0 lost | 16:58 |
 | Main 3f8141d0 merged (helper_a's devices 1-4); `cargo test --release` 268 passed | 17:05 |
 | `--rust` and `--retire object_life` link builds: unresolved 0, multiply defined 0 | 17:12 |
-| Difftest 0 differences (78 rows); 60 of 60 mutants caught | 18:00 |
+| Difftest 0 differences (78 rows); 60 of 60 mutants caught | 17:45 |
 
 ## Pre-port check (rust-port.md, "Before porting a module")
 
