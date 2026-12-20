@@ -138,3 +138,9 @@ How many rounds that really takes depends on the ledger (Unknown until it is don
 
 1. Go for round 11.
 2. The characters go in this round.
+
+## Results (2026-12-19 to 20)
+
+Done: 245 functions in six modules, all six lanes accepted, 361 of 361 scenarios identical in the state trace, every picture and OpenGL
+difference explained or shown not to repeat, speed within 1% of plain. Results: docs/future/rust-port.md, "Parallel round 11". Coverage:
+`coverage.md`, "Round 11". What is still C++: `cpp-left.md`.

@@ -108,7 +108,8 @@ functions in 85 modules are in Rust, plus the harness ([Parallel round 10](#para
 **Update 2026-12-19:** round 11 took the rest of rendering and the characters (`game/living_entity.cpp`, which every plan had missed) with
 10 agents: 245 functions in six modules. All 361 scenarios are identical to the settled build in the state trace, and every one now
 compares its pictures and OpenGL calls as well. That found one value the original never writes, in round 1's combat code. 4,470
-functions in 91 modules are in Rust, plus the harness; 430 of the game and engine are left
+functions in 91 modules are in Rust, plus the harness; 430 of the game and engine are left. On three long scenes `--rust` is as fast as the
+C++ build, within 1%
 ([Parallel round 11](#parallel-round-11-2026-12-19)).
 
 ## The size (Observed, 2026-12-12)
@@ -2053,7 +2054,10 @@ OpenGL calls. Plan: `src/rust/notes/round11-plan.md`.
 - **Dual calls against the original:** 7 functions, 0 differences: `levelrender_wave_lobj` 285, `levelrender_face_vertex_colors`
   1,000, `bm_read_header` 1,200, `bm_set_reduced` 1,500, `tga_rle_encode_row` 1,500, `clip_move_to_navmesh` 2,000, `say` 400.
 - **Reach:** 223 of the 245 ran in the batch (`src/rust/notes/coverage.md`, "Round 11").
-- **Speed:** measured last (below, when done).
+- **Speed (Observed; the lead, nothing else running):** the merged plain and `--rust` exes in turn, 10 rounds each after a warm-up, on three
+  long scenes (15,000 to 30,000 frames, so the level load counts little). The median of the per-round ratios, `--rust` against plain:
+  `writer-pyrul_machival-machival-fight` +0.8%, `writer-ls-khosanilab-salamanka` -0.7%, `writer-ls-wolong2` +0.4% (the limit was 5%).
+  Single rounds range from -21% to +10%, so the difference is too small for this test to show.
 
 ### The modules
 
@@ -2099,3 +2103,11 @@ OpenGL calls. Plan: `src/rust/notes/round11-plan.md`.
 ### The rehearsal of the final removal
 
 `--retire` takes 56 modules, up from 3. The exe linked with `unresolved 0` and played all 361 scenarios identically to the settled build.
+
+### What the round says about the speed of the work (Inferred)
+
+- **Porting:** the six porters took 44 to 140 minutes for 245 functions, up to about an hour of it waiting for builds.
+- **From launch to verified:** 8 hours 23 minutes (15:46 to 00:09): the agents about 3 hours, the batch 4 hours 16 minutes beside their last
+  hour, the reruns and their causes 40 minutes, the speed test 38 minutes.
+- **What saved time:** the batch shares the test folders with the agents, one scenario at a time, instead of waiting for empty folders.
+  **What cost time:** four builds of each of 361 scenarios with the picture hash; the processor was at 97% with four games.
