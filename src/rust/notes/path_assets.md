@@ -32,8 +32,10 @@ x64 layout asserts), the units (rename windows with `RUST_PATH_ASSETS_RETIRED` g
 | end of the pre-port check | about 15:42 (the advisor's gaps closed after it) |
 | first build of the Rust (`cargo check`, no warning of the module) | about 15:50 |
 | strict sweep of the nine units, 0 lost | 15:52 |
-| difftest first 0 differences (4,952 calls) | about 16:35 |
-| end | see the final commit |
+| difftest first 0 differences (4,952 calls) | about 16:10 |
+| difftest 0 differences, 22 of 22 mutants | 16:40 |
+| `--rust` and `--retire path_assets` link builds, unresolved 0 | 16:52, 16:58 |
+| end | about 17:05 |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -172,5 +174,15 @@ move lists, and calls into the character tables. Class (a) only (round 11's cove
 - A constructor logged on one side only: the device's constructors are not calls of the original; the difftest logs `File::File` /
   `FileReader::FileReader` themselves, so both sides log them.
 
-## Results
-(filled at the end)
+## Results (Observed, 2026-12-20)
+
+| Check | Result |
+|---|---|
+| strict sweep of the nine units (`VC6_STRICT=1 ... --only <the nine> --check`), 15:52 | 241 matched there, 241 now, **0 lost** |
+| `cargo test --release` (the module is out of test builds, as effect_mem.rs), 16:24 | **266 passed** |
+| difftest, 16:40 (and again after the merge, below) | **0 differences in 4,986 calls**; 22 of 22 mutants caught |
+| `--rust` link build (main 3f8141d0 merged), 16:52 | 259 units, **unresolved 0; multiply defined 0**; `.addr` 8,726 symbols |
+| `--rust --retire path_assets`, 16:58 | **unresolved 0; multiply defined 0**; `llvm-nm`: none of the module's 22 `cpp_*` (the `--rust` exe has them); the 23 `rs_path_assets_*` exports in both |
+| settle sites added | 1 (`vim_reload_bitmaps`' header) |
+
+Code: about 1,560 lines of Rust, 690 of glue, 170 of header; difftest 1,000 lines of C++ and 190 of driver.
