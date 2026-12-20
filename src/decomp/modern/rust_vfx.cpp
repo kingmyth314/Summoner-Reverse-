@@ -101,7 +101,12 @@ void vfx_cb_desc21c_load_bitmap(void *d, int flags) { ((vfx_desc21c *)d)->load_b
 void vfx_cb_node_header_relocate(void *h, char *hb, char *b) { ((vfx_node_header *)h)->relocate(hb, b); }
 void vfx_cb_vec_channel_relocate(void *c, char *b) { ((vfx_vec_channel *)c)->relocate(b); }
 void vfx_cb_quat_channel_relocate(void *c, char *b) { ((vfx_quat_channel *)c)->relocate(b); }
+#ifdef RUST_PATH_ASSETS
+void path_assets_face_uv_anim_relocate(void *c, char *base);
+void vfx_cb_face_uv_anim_relocate(void *c, char *b) { path_assets_face_uv_anim_relocate(c, b); }   // round 12: path_assets.md
+#else
 void vfx_cb_face_uv_anim_relocate(void *c, char *b) { ((vfx_face_uv_anim *)c)->relocate(b); }
+#endif
 void vfx_cb_anim_track_relocate(void *c, char *b) { ((anim_track *)c)->relocate(b); }
 int vfx_cb_bm_load(const char *name, int path, int flags) { return bm_load(name, path, flags); }
 // strings

@@ -232,6 +232,7 @@ const RETIRE = {
       ["ghost_minions_deactivate", "_Z24ghost_minions_deactivatev", "rs_ghost_minions_deactivate"],
     ],
   },
+  path_assets: bodiesOnly("PATH_ASSETS", ["game/characterinfo.cpp", "game/pathfinding.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "game/unnamed_icam_0x410760.cpp", "vsdk/character.cpp", "vsdk/effect_mem.cpp", "vsdk/gr_font.cpp", "vsdk/skeleton.cpp"]),   // round 12
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);

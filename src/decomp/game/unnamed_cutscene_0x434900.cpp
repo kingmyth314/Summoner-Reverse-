@@ -58,6 +58,9 @@
 #include "engine/ai/boss_ai.h"
 #include "engine/gamesound/gamesound.h"
 #include "engine/rendering/levelrender.h"
+#ifdef RUST_PATH_ASSETS
+#include "engine/rust/path_assets_rust.h"   // the reference classes of the windows (Rust port round 12)
+#endif
 #include "levelscripts/level_scripts.h"
 #include "summoner/unnamed_cutscene_0x434900.h"
 // The Rust port, round 4 (src/rust/notes/cutscene.md, 2026-12-15): with RUST_CUTSCENE (tools/link-build.mjs --rust /
@@ -143,6 +146,11 @@ cutscene_entry::cutscene_entry()
         fades[i] = NULL;
 }
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define load_files cpp_load_files
+#define cutscene cutscene_pa_cpp
+#endif
 // 0x434b40  Confidence: exact (exact flow; the frame order puts the File and the first float of each
 // file in the loop block). Each $Camera file: magic "CSCR" (0x52435343), version >= 0x20000, two floats
 // that are not used, the shot count, then the shots; each shot starts where the previous one ended.
@@ -200,6 +208,11 @@ bool cutscene::load_files(cutscene_entry *e)
     }
     return true;
 }
+#ifdef RUST_PATH_ASSETS
+#undef load_files
+#undef cutscene
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_CUTSCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CUTSCENE

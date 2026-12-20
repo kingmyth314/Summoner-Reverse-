@@ -2556,6 +2556,10 @@ void summon_stash_for_cutscene()
     }
 }
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define charinfo_load_script_anim cpp_charinfo_load_script_anim
+#endif
 // 0x4482a0  Confidence: exact (VC6 byte match, m-1020 w9; was likely). A script anim: a move of the script list (15) with the anim file as its
 // name, added to the record's skeleton set (in the summon pool when the file fits, else the level pool;
 // multiplayer 0x80 skips the pool choice). Returns the skeleton index, -1 during a summon cutscene.
@@ -2609,6 +2613,10 @@ int charinfo_load_script_anim(char_info *info, const char *name, int path_id)
     set_current_mempool(NULL);
     return m->anim;
 }
+#ifdef RUST_PATH_ASSETS
+#undef charinfo_load_script_anim
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO

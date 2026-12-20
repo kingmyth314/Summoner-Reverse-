@@ -32,6 +32,9 @@
 #ifdef RUST_SKELETON
 #include "engine/rust/skeleton_rust.h"   // the reference classes of the windows (Rust port round 4)
 #endif
+#ifdef RUST_PATH_ASSETS
+#include "engine/rust/path_assets_rust.h"   // the reference classes of the windows (Rust port round 12)
+#endif
 
 // D27670 (2026-12-18, round 10, constants; MODERN_BUILD only): the trigger times use the float constant 1/30
 // (0x581d60). clang (-ffp-eval-method=double) folded it in double: 53 of the whole frames 0-3000 were stored one tick
@@ -180,6 +183,11 @@ ca_character::~ca_character()
 {
 }
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define add_skeleton cpp_add_skeleton
+#define ca_character ca_character_pa_cpp
+#endif
 // 0x540970  Confidence: likely (EH state numbering: new-expression 0, File 1; the order of the two
 // error branches; D21201: the frame; D25800: the dup hit leaves through `goto found` to the one `return i`
 // after the creation block, and the slot store goes through `int n = num_anims`, so the main path falls into
@@ -236,6 +244,11 @@ int ca_character::add_skeleton(const char *filename, const char *name, bool is_s
 found:
     return i;
 }
+#ifdef RUST_PATH_ASSETS
+#undef add_skeleton
+#undef ca_character
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON
@@ -842,6 +855,10 @@ void character_release_all()
 
 // ---- the preload index ------------------------------------------------------------------------------
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define ca_load_preload_index cpp_ca_load_preload_index
+#endif
 // 0x541790  Confidence: exact (VC6 byte match, m-1020 w9; was likely) (one buffer for the entry names and the error text: both live at the same
 // stack slot). The entries are read for their offsets and sizes, then the whole file again into
 // ca_preload_data, where ca_preload_find looks up the names. An open failure is formatted and dropped.
@@ -869,6 +886,10 @@ void ca_load_preload_index(const char *name)
         sprintf(buf, "Error opening : %s\n", name);
     }
 }
+#ifdef RUST_PATH_ASSETS
+#undef ca_load_preload_index
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON
