@@ -279,7 +279,8 @@ static void build_world(uint64_t seed)
     rnd_mat(&matbuf);
     for (int i = 0; i < 4; i++) outbuf[i] = (Character *)(uintptr_t)(0x7000 + i);
     heap_used = 0;
-    H = 0xcbf29ce484222325ull;
+    // the mocks' answers start from the case's seed (a constant start gave the first call the same answer in every case)
+    H = 0xcbf29ce484222325ull ^ ((uint64_t)rnd() << 20);
     NCALL = 0;
 }
 
@@ -550,6 +551,7 @@ static void prep_skeleton(void *p)
     setp(offsetof(skeleton, morphs), L + 0x6000);
     skeleton_morph *m = (skeleton_morph *)(low + 0x6000);
     for (int i = 0; i < 4; i++) { m[i].num_keys = (short)rnd_in(9); *(uint32_t *)((char *)&m[i] + offsetof(skeleton_morph, keys)) = L + 0x7000 + i * 0x100; }
+    ia = rnd_in(40) - 5;
     skeleton_count = rnd_in(50);
     skeleton_count_limit = rnd_in(3) ? -1 : 1000;
     skeleton_mem_used = rnd_in(100000);
