@@ -100,8 +100,8 @@ GameInit parsers 108, automap labels 135) and all nine are ported.
   Every early return of a body therefore destroys in the original's order. `Open` and `Checksum` go through
   `file_objects_TextFile_Open` / `_Checksum`; the parse members (Accept, Peek, Expect, ParseString, ParseInt, ParseFloat,
   ParseTypeString, SkipTo, SkipPast, Rewind, Close, Get/SetPosition, ReadLine) and `File::find` through this module's shims.
-  The cutscene pool goes through helper_a's device 4 (`allocators_NoRlsAllocPool_Init` / `_Alloc`), with the C++'s sizes in
-  the C++'s order.
+  The cutscene pool goes through NoRlsAllocPool's members (`tables_levels_cb_pool_init` / `_alloc`: C++ or helper_a's Rust,
+  whichever the build has), with the C++'s sizes in the C++'s order.
 - **What the Rust does not make:** the unused `File` of `level_script_parse_table` (its constructor writes only its own
   fields; its destructor closes nothing, slot -1), and the three `sprintf`s into a local whose text is never shown (the two
   messages of `level_items_parse_table`, the pool-usage line of `level_script_parse_table`; that one's `GetLength()` call is

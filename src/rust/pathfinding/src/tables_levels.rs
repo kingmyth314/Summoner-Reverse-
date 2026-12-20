@@ -280,15 +280,15 @@ mod game {
     const _: () = assert!(core::mem::size_of::<TfPos>() == 0x10);
 
     extern "C" {
-        // helper_a's frame objects (device 1) and allocators (device 4)
+        // helper_a's frame objects (device 1); the cutscene pool through NoRlsAllocPool's members (this glue)
         fn file_objects_TextFile_ctor(p: *mut TextFileStore);
         fn file_objects_TextFile_dtor(p: *mut TextFileStore);
         fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
         fn file_objects_TextFile_Checksum(p: *mut TextFileStore) -> u32;
         fn file_objects_File_ctor(p: *mut FileStore);
         fn file_objects_File_dtor(p: *mut FileStore);
-        fn allocators_NoRlsAllocPool_Init(p: P, buf: *mut c_void, size: c_int);
-        fn allocators_NoRlsAllocPool_Alloc(p: P, size: c_int) -> *mut c_void;
+        fn tables_levels_cb_pool_init(p: P, buf: *mut c_void, size: c_int);
+        fn tables_levels_cb_pool_alloc(p: P, size: c_int) -> *mut c_void;
 
         // TextFile's parse members (parse_strings' C++), File::find (vfile's C++): this module's glue
         fn tables_levels_cb_tf_accept(tf: *mut TextFileStore, s: *const c_char) -> bool;
@@ -468,12 +468,12 @@ mod game {
     }
     /// `(char *)pool.Alloc(strlen(s) + 1)`, then strcpy into it (the cutscene parser's strings).
     unsafe fn pool_strdup(s: *const c_char) -> *mut c_char {
-        let p = allocators_NoRlsAllocPool_Alloc(addr_of_mut!(cutscene_alloc_pool), (strlen(s) + 1) as c_int) as *mut c_char;
+        let p = tables_levels_cb_pool_alloc(addr_of_mut!(cutscene_alloc_pool), (strlen(s) + 1) as c_int) as *mut c_char;
         strcpy(p, s);
         p
     }
     unsafe fn pool_alloc(size: usize) -> P {
-        allocators_NoRlsAllocPool_Alloc(addr_of_mut!(cutscene_alloc_pool), size as c_int) as P
+        tables_levels_cb_pool_alloc(addr_of_mut!(cutscene_alloc_pool), size as c_int) as P
     }
 
     const LEVEL_SCRIPTS_COMMON_FILE: &[u8] = b"D:\\projects\\Summoner\\pccode\\levelscripts\\Scripts\\level_scripts_common.cpp\0";
@@ -559,7 +559,7 @@ mod game {
         let mut ln = [0 as c_char; 0x100];
         let mut shot_num: c_int = 0;
         let mut length: i16 = 0;
-        allocators_NoRlsAllocPool_Init(addr_of_mut!(cutscene_alloc_pool), addr_of_mut!(cutscene_pool_buffer) as *mut c_void, CUTSCENE_POOL_SIZE);
+        tables_levels_cb_pool_init(addr_of_mut!(cutscene_alloc_pool), addr_of_mut!(cutscene_pool_buffer) as *mut c_void, CUTSCENE_POOL_SIZE);
         cutscene_num_entries = 0;
         file_objects_TextFile_Open(tbl, cs(b"cutscene.tbl\0"), path_tables);
         tables_levels_cb_tf_expect(tbl, cs(b"#Cutscene Table\0"));

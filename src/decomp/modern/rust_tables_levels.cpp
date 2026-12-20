@@ -15,13 +15,14 @@
 // with an ordered log of every call into other code).
 //
 // The Rust's calls out of the module go through the extern "C" shims tables_levels_cb_* below; the frame objects
-// (TextFile, File) and the cutscene pool through helper_a's devices (file_objects_*, allocators_*).
+// (TextFile, File) through helper_a's device 1 (file_objects_*); the cutscene pool through NoRlsAllocPool's members.
 #ifdef RUST_TABLES_LEVELS
 
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/os/debug.h"
 #include "vsdk/os/stringpool.h"
+#include "vsdk/os/norlsallocpool.h"
 #include "vsdk/math/vector.h"
 #include "vsdk/math/matrix.h"
 #include "vsdk/math/quaternion.h"
@@ -81,6 +82,9 @@ void tables_levels_cb_tf_get_position(TextFile *tf, TextFilePosition *pos) { tf-
 void tables_levels_cb_tf_set_position(TextFile *tf, TextFilePosition *pos) { tf->SetPosition(pos); }
 bool tables_levels_cb_tf_read_line(TextFile *tf, char *dest, int size) { return tf->ReadLine(dest, size); }
 bool tables_levels_cb_file_find(File *f, const char *name, int path_id) { return f->find(name, path_id); }
+// the cutscene pool (NoRlsAllocPool's members: module allocators in the Rust build)
+void tables_levels_cb_pool_init(NoRlsAllocPool *p, void *buf, int size) { p->Init(buf, size); }
+void *tables_levels_cb_pool_alloc(NoRlsAllocPool *p, int size) { return p->Alloc(size); }
 
 // the rest of the game
 void tables_levels_cb_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }

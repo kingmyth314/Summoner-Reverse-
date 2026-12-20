@@ -205,7 +205,7 @@ bool File::find(const char *name, int path_id)
     return found = r;
 }
 
-// helper_a's devices (round 12): stand-ins over the real C++ classes, as the game's file_objects / allocators glue is.
+// helper_a's device 1 (round 12): stand-ins over the real C++ classes, as the game's file_objects glue is.
 extern "C" {
 void file_objects_TextFile_ctor(TextFile *p) { new (p) TextFile(); }
 void file_objects_TextFile_dtor(TextFile *p) { p->~TextFile(); }
@@ -213,8 +213,6 @@ int file_objects_TextFile_Open(TextFile *p, const char *name, int path_id) { ret
 unsigned file_objects_TextFile_Checksum(TextFile *p) { return p->Checksum(); }
 void file_objects_File_ctor(File *p) { new (p) File(); }
 void file_objects_File_dtor(File *p) { p->~File(); }
-void allocators_NoRlsAllocPool_Init(NoRlsAllocPool *p, void *buf, int size) { p->Init(buf, size); }
-void *allocators_NoRlsAllocPool_Alloc(NoRlsAllocPool *p, int size) { return p->Alloc(size); }
 }
 
 // ---- The world --------------------------------------------------------------------------------------------------------
