@@ -62,6 +62,9 @@
 #include "modern/modern.h"               // MODERN_BUILD only (the in-source host, L3b)
 
 void console_sound_stop();            // 0x43d710 (defined after its first caller)
+#ifdef MODERN_BUILD
+void modern_plant_crash_init();       // modern/repro.cpp: [Debug] PlantCrash (round 12, main_loop; not original code)
+#endif
 
 // ---- .rdata ------------------------------------------------------------------------------------------
 // 0x580e38 {w, h} per resolution_index. Unsigned: LoadSettings halves the entries with SHR for
@@ -342,6 +345,7 @@ void LoadSettings()
 #ifdef MODERN_BUILD
     modern_agent_init();   // the in-source agent mode, when SummonerFix is not there (modern/agent.cpp)
     modern_repro_init();   // repeatable runs: [Debug] StateTrace, the frame hook (modern/repro.cpp)
+    modern_plant_crash_init();   // [Debug] PlantCrash, after the hook is set (modern/repro.cpp; round 12, main_loop)
     modern_keys_init();    // key bindings, console keys, the speed key, when SummonerFix is not there (modern/keys.cpp)
 #endif
     os_registry_set_app_key("Volition", "Summoner");
