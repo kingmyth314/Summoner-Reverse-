@@ -33,8 +33,11 @@ Files:
 | Rename windows committed (strict sweep of the five units: 280 matched, 0 lost) | 15:37 |
 | First build of the Rust (`cargo check`, no warning from the module) | 15:41 |
 | Glue and header committed | 15:46 |
-| Difftest first run (builds and runs in 2 s; one difference class, see below) | 15:53 |
-| (filled in at the end) | |
+| Difftest first run (builds and runs in 2 s): one difference class, the C++'s `StringPool::GetLength()` call the Rust skipped | 15:53 |
+| Difftest: 0 differences in 1089 cases; mutants 11 of 12 (the stale item type had no case) | 16:01 |
+| Mutants 12 of 12 (a previous level's item types in the world, an unknown-item case) | 16:04 |
+| The cutscene pool through NoRlsAllocPool's members; the unused `File` built; difftest 0 / 1091, mutants 12 of 12 | 16:15 |
+| (the link builds wait for helper_a's device 1 on main: see the end) | |
 
 ## Pre-port check (rust-port.md "Before porting a module")
 
@@ -150,7 +153,19 @@ each level load), FileTrace, GlTrace/PixTrace for the fog, and the difftest.
 - **Not covered:** `events_parse_table`'s endless loop on a line that is none of `+Flag:` / `+Int:` / `+Float:` (both sides
   hang; the loop calls only TextFile members, so the watchdog cannot see it): no case has such a line.
 
-(Results: filled in at the end.)
+**Results (Observed, 2026-12-20 16:15, commit 3bf05634):** 0 differences in 1091 cases (the 589 tables of the test folder's
+tables.vpp and 51 made-up ones, the broken ones with two mock salts); 61 cases end in DebugError on both sides with the same
+file, line and text, 0 in the watchdog. Mutants (`--mutate all`): 12 of 12
+caught, one per function and three more in the functions with the most that a trace would not see (the PTR32 door key, a fog
+layer's default colour, the stale level item type). `--show` lists the cases that caught each: the fog-colour mutant is caught by
+8 retail levels (lenele1c ... Rand-Desert), the default-count mutant by most levels' items, the door-key mutant by 6 retail
+script tables; the red clamp only by a made-up table (no retail colour is above 255).
+
+**Coverage of the real data:** the retail `automap_labels.tbl` holds no label (`#Automap Labels` / `#End`, Observed), so in the
+game `automap_labels_parse_table` stops at `SkipPast`; its label loop is covered by the difftest's made-up tables only.
+Italian and Spanish are not in the retail events.tbl (those two real cases end in DebugError on both sides, as the game would).
+The difftest's reference is the window text with the units' includes; no unit-level `#define` touches a name the nine bodies
+use (grep, 2026-12-20), and `experimental/ui_shift.h` (the widescreen macros, automap unit) is left out on purpose.
 
 ## Ledger
 
@@ -164,7 +179,7 @@ each level load), FileTrace, GlTrace/PixTrace for the fog, and the difftest.
 | `level_parse_table` | ported, trace-only | (a) levels48; (b) difftest + 2 mutants |
 | `level_script_parse_table` | ported, trace-only | (a) levels48; (b) difftest + 2 mutants |
 | `cutscene_parse_table` | ported, trace-only | (a) every scenario (GameInit); (b) difftest + mutant |
-| `automap_labels_parse_table` | ported, trace-only | (a) levels48, automap scenarios; (b) difftest + mutant |
+| `automap_labels_parse_table` | ported, trace-only | (a) levels48 up to `SkipPast` (the retail table is empty); the label loop (b) only: difftest + mutant |
 
 Counts: 9 ported, 0 compared in check mode, 9 trace-only, 0 left in C++, 0 not ported.
 
@@ -173,3 +188,17 @@ Counts: 9 ported, 0 compared in check mode, 9 trace-only, 0 left in C++, 0 not p
 - The difftest (through the build lock) and its mutants: `node tools/rust-tables_levels-difftest.mjs`, `--mutate all`.
 - The acceptance in `R12\game\requests.md` (levels48 and four more, with the table image).
 - `--retire tables_levels` links (the module's row in `RETIRE`).
+
+## Traps and notes for later rounds
+
+- `door_info::key` is `ItemType *PTR32`: 4 bytes. `CONVERSATION_SAVE_INFO` steps 32 bytes. `level_info` holds the level names,
+  `level_s3d` the lobjs and doors (macros in the headers: the Rust gets them through getters).
+- `(ubyte)float` is cvtt then the low byte (300.0 gives 44); Rust's `as u8` saturates.
+- Stale comments outside this module's files (not edited, round rule): `engine/rust/gameplay_rust.h` and `engine/rust/ls_core_rust.h`
+  still say `level_script_read_town_characters`, `events_parse_table`, `level_parse_automap_table` and
+  `script_filenames_parse_table` stay in C++.
+
+## Code (Observed, 2026-12-20)
+
+`tables_levels.rs` 1,464 lines (about 930 in the nine bodies and wrappers), the glue 228, the header 133; the difftest 991 +
+76 + 23 lines and the .mjs 181.
