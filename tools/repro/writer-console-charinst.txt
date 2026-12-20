@@ -1,0 +1,50 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock; three heroes and the dock's people)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Target (vsdk/character_instance.cpp, lane console_saves):
+# cmd_high_lod in all its forms (toggle, true, false, status "? high_lod", help). Developer console commands bound with
+# [ConsoleKeys] #ini lines (console path). With High_lod set every character_instance::process uses LOD 0, so the
+# far people of the dock are drawn with their full meshes: the camera is zoomed out (the player's Down key) and turned
+# (Left) so that characters stand at several distances, and a capture is taken with High_lod on and off at the same
+# view. Each toggle ends as it began (High_lod starts false). An equivalence test, not a claim about the game.
+# 1,200 frames = 20 s.
+#ini ConsoleKeys Numpad1=high_lod
+#ini ConsoleKeys Numpad2=high_lod true
+#ini ConsoleKeys Numpad3=high_lod false
+#ini ConsoleKeys Numpad4=? high_lod
+#ini ConsoleKeys Numpad5=help high_lod
+atframe 120
+info
+postkey Numpad4
+postkey Down 120
+atframe 300
+capturefull wch-300
+atframe 310
+postkey Numpad1
+atframe 340
+postkey Numpad4
+atframe 360
+capturefull wch-360
+atframe 370
+postkey Left 90
+atframe 480
+capturefull wch-480
+atframe 490
+postkey Numpad1
+atframe 520
+capturefull wch-520
+atframe 530
+postkey Numpad2
+atframe 560
+postkey Left 90
+atframe 680
+capturefull wch-680
+atframe 690
+postkey Numpad3
+atframe 720
+capturefull wch-720
+atframe 730
+postkey Numpad5
+atframe 760
+postkey Numpad4
+atframe 1200
+party
+info

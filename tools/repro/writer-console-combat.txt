@@ -1,0 +1,52 @@
+# testsaves/04-undead-rider.sav (night forest; the intro plays on loading, frames 2-723, then the fight runs by itself)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Targets (game/combat.cpp, lane console_saves): cmd_bloodspots,
+# cmd_death, cmd_Super_power, each in all three forms: set (toggle with no argument, and true / false), status ("? x")
+# and help ("help x"). Developer console commands bound with [ConsoleKeys] #ini lines and postkey (a player with the
+# console could type them): console path, no harness command. Bloodspots and Debug_death are stored and never read
+# (combat.cpp); Super_power is read by roll_defense and the damage roll (combat.cpp: a type-7 attacker always hits, for
+# 200), so it is on only from frame 1,200 to 1,500, in the middle of the fight, and the fight after it plays differently
+# (which is the test: the same in every build). Each toggle is sent twice, so each flag ends as it began.
+# An equivalence test, not a claim about the game. 2,400 frames = 40 s.
+#ini ConsoleKeys Numpad1=bloodspots
+#ini ConsoleKeys Numpad2=? bloodspots
+#ini ConsoleKeys Numpad3=help bloodspots
+#ini ConsoleKeys Numpad4=death
+#ini ConsoleKeys Numpad5=? death
+#ini ConsoleKeys Numpad6=help death
+#ini ConsoleKeys Numpad7=Super_power true
+#ini ConsoleKeys Numpad8=Super_power false
+#ini ConsoleKeys Numpad9=? Super_power
+#ini ConsoleKeys Numpad0=help Super_power
+atframe 900
+postkey Numpad1
+atframe 930
+postkey Numpad2
+atframe 960
+postkey Numpad1
+atframe 990
+postkey Numpad3
+atframe 1020
+postkey Numpad4
+atframe 1050
+postkey Numpad5
+atframe 1080
+postkey Numpad4
+atframe 1110
+postkey Numpad6
+atframe 1140
+postkey Numpad9
+atframe 1200
+postkey Numpad7
+atframe 1230
+postkey Numpad9
+party
+atframe 1500
+postkey Numpad8
+atframe 1530
+postkey Numpad0
+party
+atframe 1800
+party
+atframe 2400
+party
+info

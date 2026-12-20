@@ -1,0 +1,42 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Targets (game/summoner.cpp, lane main_loop): cmd_gamma,
+# cmd_play_sound, cmd_stop_sound, console_sound_stop. Developer console commands bound with [ConsoleKeys] #ini lines
+# (console path, no harness command). gamma: status, help, then "gamma 1.0" (cmd_gamma only stores the value; only
+# options_apply_detail, at a level load or the options screen, passes it to gr_set_gamma, and only the options screen
+# saves it: new_options.cpp. The scenario loads no level and opens no options, so nothing on screen or on disk should
+# change; the screen trace prints the stored value). play_sound starts wolong_caverns_speartrap_up
+# (sndstream-console-end.txt uses the same short file); stop_sound 20 frames later stops it while it plays
+# (console_sound_stop -> snd_is_playing true -> snd_stop); stop_sound again with nothing playing (the other branch);
+# help forms of both; then play_sound once more and let it end by itself. The level music streams all along.
+# An equivalence test, not a claim about the game. 1,500 frames = 25 s.
+#ini ConsoleKeys Numpad1=? gamma
+#ini ConsoleKeys Numpad2=help gamma
+#ini ConsoleKeys Numpad3=gamma 1.0
+#ini ConsoleKeys Numpad4=play_sound wolong_caverns_speartrap_up
+#ini ConsoleKeys Numpad5=stop_sound
+#ini ConsoleKeys Numpad6=help stop_sound
+#ini ConsoleKeys Numpad7=help play_sound
+atframe 120
+info
+postkey Numpad1
+atframe 150
+postkey Numpad2
+atframe 180
+postkey Numpad3
+atframe 210
+postkey Numpad1
+atframe 300
+postkey Numpad4
+atframe 320
+postkey Numpad5
+atframe 400
+postkey Numpad5
+atframe 430
+postkey Numpad6
+atframe 460
+postkey Numpad7
+atframe 600
+postkey Numpad4
+atframe 1500
+party
+info
