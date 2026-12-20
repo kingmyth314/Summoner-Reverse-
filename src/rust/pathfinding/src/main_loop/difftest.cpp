@@ -758,8 +758,8 @@ static int crash_mode(unsigned long long seed)
     static const DWORD codes[] = { 0xc0000005, 0xc0000094, 0x80000003, 0xe06d7363, 0x12345678, 0xc00000fd };
     EXCEPTION_RECORD er = {};
     er.ExceptionCode = codes[seed % 6];
-    er.NumberParameters = (DWORD)(seed % 3);
-    er.ExceptionInformation[0] = seed & 4 ? 1 : 0;
+    er.NumberParameters = (DWORD)((seed / 6) % 3);         // independent of the code (an access violation with 2 parameters)
+    er.ExceptionInformation[0] = (seed / 18) & 1 ? 1 : 0;   // write / read
     er.ExceptionInformation[1] = 0xdeadbeef00ull + seed;
     CONTEXT cx = {};
     cx.Rip = (DWORD64)(code + (seed % 64));

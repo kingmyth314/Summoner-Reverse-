@@ -590,8 +590,13 @@ int RecordExceptionInfo(PEXCEPTION_POINTERS data, const char *message)
             i++;
         rg_note(&k, " report text: %zu bytes (c++) vs %zu (rust), first difference at byte %zu", cpp_len, dry_len, i);
     }
+    // A crash ends the process without the at-exit report: say the result now (exp_log opens and closes its file per line).
+    bool same = !k.why[0];
     if (rg_end(&k))
         rg_log_diff(&k, "compared calls):%s", k.why);
+    if (same)
+        exp_log("rust main_loop: RecordExceptionInfo compared: result %d, report text identical (%zu bytes c++, %zu rust)", v, cpp_len,
+                dry_len);
     return v;
 }
 #endif

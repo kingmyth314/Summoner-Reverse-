@@ -113,7 +113,7 @@ they are ported as private Rust functions.
 
 | Function | Form |
 |---|---|
-| RecordExceptionInfo | compared, C++ first: the C++ writes errorlog.txt for real, its `WriteFile` bytes and its `GetSystemTimeAsFileTime` value recorded (macros in the unit under `RUST_MAIN_LOOP_CHECK`); then the Rust runs dry (its log shims write into memory, its clock replays the C++'s); results and the texts compared byte by byte. A C++ report that wrote nothing (log not created, or the been-here flag) compares the result only. |
+| RecordExceptionInfo | compared, C++ first (a crash skips the at-exit report, so a match is logged at once: `rust main_loop: RecordExceptionInfo compared: ... identical`): the C++ writes errorlog.txt for real, its `WriteFile` bytes and its `GetSystemTimeAsFileTime` value recorded (macros in the unit under `RUST_MAIN_LOOP_CHECK`); then the Rust runs dry (its log shims write into memory, its clock replays the C++'s); results and the texts compared byte by byte. A C++ report that wrote nothing (log not created, or the been-here flag) compares the result only. |
 | launch_updater | compared, C++ first: its `CreateProcess` goes through a recorder (acts and records); the Rust runs dry (the shim records); call count, command line and STARTUPINFO compared |
 | the other 21 | trace-only: start-up, the frame, the level load, shutdown, the console's sound commands, summoner.cfg change every subsystem (rendering, sound, files, the registry, the console parser) and cannot run twice; frametime_wait_us sleeps; hprintf and modern_crash_filter run inside RecordExceptionInfo / WinMain |
 
@@ -159,9 +159,12 @@ All Observed, 2026-12-20, on this branch.
   references in the exe (215 `rs_main_loop_*` symbols).
 - **cargo test --release**: 267 passed (main_loop's host test: the summoner.cfg decisions).
 - **The difftest** (`node tools/rust-main_loop-difftest.mjs`, defaults): frame mode 36,000 cases (2,000 per sequencer),
-  wait mode 4 x 1,800 cases (each mix of present / missing timer functions), crash mode 6 records (access violation with
-  read / write, divide by zero, breakpoint, C++ exception, unknown code; 22 KB reports compared byte by byte with the time
-  line masked): **0 differences**.
+  wait mode 4 x 1,800 cases (each mix of present / missing timer functions), crash mode 6 records (seeds 12 / 30: access
+  violations reading / writing with two parameters, the "location ... caused an access violation" line; 13 divide by zero,
+  26 breakpoint, 39 C++ exception, 47 unknown code; reports of about 22 KB compared byte by byte with the time line
+  masked): **0 differences**. Correction (2026-12-20, after the advisor's review): the first crash seeds could not reach
+  the access-violation branch (its parameter count was tied to the code); the seeds and the derivation were changed and
+  the run repeated at the final commit.
 - **Mutants** (`--mutate all`, one change per function in the C++ reference; 18,000 frame cases each): **23 of 23 caught**
   (state_game_frame 169 differences in 1,000 calls, LoadSettings 40, GameInit 24, summoner_cfg_load 75, the rest 191 to
   1,000; RecordExceptionInfo and hprintf 6 of 6 crash runs; modern_crash_filter through WinMain's filter call, 499).

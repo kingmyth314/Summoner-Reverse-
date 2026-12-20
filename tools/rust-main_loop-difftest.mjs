@@ -196,7 +196,10 @@ function runAll(exe, quiet, only) {
   };
   if (!only || only === "frame") run([cases, seed, "frame"]);
   if (!only || only === "wait") for (const m of [0, 1, 2, 3]) run([String(Math.max(200, Math.floor(cases / 20))), String(Number(seed) + m), "wait", String(m)]);
-  if (!only || only === "crash") for (let s = 0; s < 6; s++) run(["1", String(Number(seed) * 16 + s * 5 + (s & 1 ? 8 : 0)), "crash"]);
+  // Crash seeds (difftest.cpp: code = seed % 6, parameters = seed / 6 % 3, write = seed / 18 & 1, message = seed & 8): 12 an
+  // access violation reading, 30 one writing (both with two parameters), 13 divide by zero, 26 a breakpoint, 39 a C++
+  // exception, 47 an unknown code; --seed moves them by multiples of 36, which keeps each one's kind.
+  if (!only || only === "crash") for (const s of [12, 30, 13, 26, 39, 47]) run(["1", String((Number(seed) - 1) * 36 + s), "crash"]);
   return res;
 }
 
