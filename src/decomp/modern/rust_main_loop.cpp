@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
+#include <new>
 #include <windows.h>
 #include "vsdk/os/os.h"
 #include "vsdk/os/console.h"
@@ -303,6 +304,8 @@ void rs_main_loop_cb_gr_close() { gr_close(); }
 void rs_main_loop_cb_snd_close() { snd_close(); }
 void rs_main_loop_cb_os_close_main_window() { os_close_main_window(); }
 // summoner.cfg and the File members
+void rs_main_loop_cb_file_ctor(File *f) { new (f) File(); }
+void rs_main_loop_cb_file_dtor(File *f) { f->~File(); }
 int rs_main_loop_cb_file_open(File *f, const char *name, int mode, int path) { return f->open(name, mode, path); }
 int rs_main_loop_cb_file_size(File *f, const char *name, int path) { return f->size(name, path); }
 int rs_main_loop_cb_file_read(File *f, void *buf, int n, int a, int b) { return f->read(buf, n, a, b); }

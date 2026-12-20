@@ -207,9 +207,11 @@ macro_rules! cs {
 extern "C" {
     static main_loop_d: MainLoopData;
 
-    // helper_a's frame objects (device 1)
-    fn file_objects_File_ctor(p: *mut FileStore);
-    fn file_objects_File_dtor(p: *mut FileStore);
+    // The File frame object: built and destroyed through the public C++ constructor and destructor (placement new in the
+    // glue), which under RUST_FILE_OBJECTS are helper_a's forwarders to its Rust (device 1). To become helper_a's C names
+    // file_objects_File_ctor / _dtor once that device is merged (notes).
+    fn rs_main_loop_cb_file_ctor(p: *mut FileStore);
+    fn rs_main_loop_cb_file_dtor(p: *mut FileStore);
 
     // The C runtime
     fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
@@ -481,7 +483,7 @@ pub unsafe extern "C" fn rs_main_loop_cmd_play_sound() {
         let mut name = [0 as c_char; 64];
         let mut slot = core::mem::MaybeUninit::<FileStore>::uninit();
         let f = slot.as_mut_ptr();
-        file_objects_File_ctor(f);
+        rs_main_loop_cb_file_ctor(f);
         rs_main_loop_cb_process_command(ARG_STRING);
         rs_main_loop_cb_file_change_ext(name.as_mut_ptr(), d.next_arg, cs!(".wav"));
         if !rs_main_loop_cb_file_find(f, name.as_ptr(), PATH_ANY) {
@@ -494,7 +496,7 @@ pub unsafe extern "C" fn rs_main_loop_cmd_play_sound() {
             *d.console_sound_buffer = rs_main_loop_cb_snd_get_handle(name.as_ptr(), 5.0, 1.0, 1.0, 0, false);
             *d.console_sound_handle = rs_main_loop_cb_snd_play_streamed(*d.console_sound_buffer, 1.0, 0.0);
         }
-        file_objects_File_dtor(f);
+        rs_main_loop_cb_file_dtor(f);
     }
     if *d.doing_help_for_comand != 0 {
         rs_main_loop_cb_print_to_console(cs!("Usage: play_sound <sound file>"), 0);
@@ -904,7 +906,7 @@ unsafe fn summoner_cfg_load() {
     let d = d();
     let mut slot = core::mem::MaybeUninit::<FileStore>::uninit();
     let f = slot.as_mut_ptr();
-    file_objects_File_ctor(f);
+    rs_main_loop_cb_file_ctor(f);
     let mut loaded = false;
     if rs_main_loop_cb_file_open(f, cs!("summoner.cfg"), 1, path(P_ROOT)) == 0 {
         let n = rs_main_loop_cb_file_size(f, null(), PATH_ANY);
@@ -927,7 +929,7 @@ unsafe fn summoner_cfg_load() {
     }
     let b = (*opts()).cfg_3c as u32;
     *d.pxo_cfg_flags = (*d.pxo_cfg_flags & !3u32).wrapping_sub(b).wrapping_add(2);
-    file_objects_File_dtor(f);
+    rs_main_loop_cb_file_dtor(f);
 }
 
 /// 0x43e410 summoner_cfg_save.
@@ -936,12 +938,12 @@ pub unsafe extern "C" fn rs_main_loop_summoner_cfg_save() {
     count(C_SUMMONER_CFG_SAVE);
     let mut slot = core::mem::MaybeUninit::<FileStore>::uninit();
     let f = slot.as_mut_ptr();
-    file_objects_File_ctor(f);
+    rs_main_loop_cb_file_ctor(f);
     if rs_main_loop_cb_file_open(f, cs!("summoner.cfg"), 2, path(P_ROOT)) == 0 {
         rs_main_loop_cb_file_write(f, opts() as *const c_void, 0x40);
         rs_main_loop_cb_file_close(f);
     }
-    file_objects_File_dtor(f);
+    rs_main_loop_cb_file_dtor(f);
 }
 
 /// STARTUPINFOA (x64: 104 bytes) and PROCESS_INFORMATION (24).
@@ -1149,7 +1151,7 @@ pub unsafe extern "C" fn rs_main_loop_level_load() -> bool {
     let d = d();
     let mut slot = core::mem::MaybeUninit::<FileStore>::uninit();
     let f = slot.as_mut_ptr();
-    file_objects_File_ctor(f);
+    rs_main_loop_cb_file_ctor(f);
     let mut num_characters: c_int = 0;
     let mut num_models: c_int = 0;
     for p in d.level_mem.iter() {
@@ -1175,7 +1177,7 @@ pub unsafe extern "C" fn rs_main_loop_level_load() -> bool {
     rs_main_loop_cb_localize_level_init(d.level_script_name);
     let ok = rs_main_loop_cb_level_load_files();
     rs_main_loop_cb_exp_level_loaded(ok);
-    file_objects_File_dtor(f);
+    rs_main_loop_cb_file_dtor(f);
     ok
 }
 
