@@ -58,7 +58,7 @@ const MUTANTS = [
   ["spells", "spells_parse_table", "spells[i].flags |= SPELL_FADE_PROPS;", "spells[i].flags |= SPELL_STATUS_CHANGE;"],
   ["dlg", "parse_table", "speaker->move_out_time = (ushort)tf.ParseInt();", "speaker->move_out_time = (ushort)tf.ParseInt() + 1;"],
   ["dlg", "parse_table", "topic->push_clear_important(r);", "topic->push_set_important(r);"],
-  ["xp", "experience_parse_table", "tf.ParseInt();\n        experience_parse_level", "tf.ParseFloat();\n        experience_parse_level"],
+  ["xp", "experience_parse_table", "i = NUM_XP_LEVELS, lv", "i = NUM_XP_LEVELS - 1, lv"],   // (ParseInt -> ParseFloat on the level number was not caught: both consume the token alike)
   ["snd", "sounds_parse_table", "sounds_parse_entry(&tf, i);", "sounds_parse_entry(&tf, i + 1);"],
 ];
 const FN_ROW = { parse_table: "conversation::parse_table" };
