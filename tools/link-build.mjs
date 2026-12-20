@@ -232,6 +232,7 @@ const RETIRE = {
       ["ghost_minions_deactivate", "_Z24ghost_minions_deactivatev", "rs_ghost_minions_deactivate"],
     ],
   },
+  tables_levels: bodiesOnly("TABLES_LEVELS", ["game/gameplay.cpp", "game/level_scripts.cpp", "game/level_scripts_common.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_worldmap_automap_0x42f1e0.cpp"]),
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);

@@ -17,7 +17,7 @@
 //!   (Accept, Expect, ParseString ...) are parse_strings' C++ members, reached through this module's shims.
 //! - The `File` the C++ of `level_script_parse_table` constructs and never uses is not built (its constructor writes
 //!   only its own fields, its destructor closes nothing: slot -1). The two `sprintf`s of `level_items_parse_table`
-//!   whose text is never shown and the pool-usage `sprintf` of `level_script_parse_table` are not made either.
+//!   whose text is never shown and the pool-usage `sprintf` of `level_script_parse_table` are not made either (its `GetLength()` call is made).
 //! - Every table write is a raw-pointer write off the C++ symbol with the C++ address arithmetic, so a table the
 //!   original does not bound (level_effects, level_items, lc_entries, a quest's steps, the cutscene lists,
 //!   events_int_pool, the town seen[] table) is overrun the same way; each such case is counted (C_EV_*).
@@ -319,6 +319,7 @@ mod game {
         fn tables_levels_cb_int_hash_known(hash: u32) -> c_int;
         fn tables_levels_cb_stringpool_reset(pool: P);
         fn tables_levels_cb_stringpool_add_unique(pool: P, s: *const c_char) -> *const c_char;
+        fn tables_levels_cb_stringpool_get_length(pool: P) -> c_int;
         fn tables_levels_cb_item_type_find(name: *const c_char) -> c_int;
         fn tables_levels_cb_navpoint_find(name: *const c_char) -> P;
         fn tables_levels_cb_navpoint_get_position(name: *const c_char, pos: *mut f32, orient: *mut f32) -> bool;
@@ -1181,7 +1182,9 @@ mod game {
             }
             i += 1;
         }
-        // the C++ formats "Level script string pool usage: %d bytes\n" into buf and never shows it
+        // the C++ formats "Level script string pool usage: %d bytes\n" into buf and never shows it; the length is
+        // still asked for (a getter), so the calls are the same
+        tables_levels_cb_stringpool_get_length(addr_of_mut!(level_script_stringpool));
         0
     }
     #[inline(always)]

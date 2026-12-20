@@ -101,6 +101,7 @@ int tables_levels_cb_flag_hash_known(unsigned int hash) { return level_script_fl
 int tables_levels_cb_int_hash_known(unsigned int hash) { return level_script_int_hash_known(hash); }
 void tables_levels_cb_stringpool_reset(StringPool *pool) { pool->Reset(); }
 const char *tables_levels_cb_stringpool_add_unique(StringPool *pool, const char *s) { return pool->AddUnique(s); }
+int tables_levels_cb_stringpool_get_length(StringPool *pool) { return pool->GetLength(); }
 int tables_levels_cb_item_type_find(const char *name) { return item_type_find(name); }
 navpoint *tables_levels_cb_navpoint_find(const char *name) { return navpoint_find(name); }
 bool tables_levels_cb_navpoint_get_position(const char *name, vector3 *pos, matrix *orient)
