@@ -991,6 +991,10 @@ sets the original's never-written reads to the values the Rust builds use (no co
   direction `sd` (zeros). The first was found by `writer-ls-sewerboss`: the original's stack held 0 there, which
   counted as a corner hit and pushed a standing Bacite Shaman 0.015 units on its first frame in the sewer.
 
+Since 2026-12-19 (round 11) it also settles the weapon tag position in `combat_get_weapon_tag_position` (the bone a hit effect is
+attached to when the weapon's mesh lacks the tag; `src/rust/notes/combat.md`) and the texture coordinates `gr_opengl_tmapper` never
+writes (`src/rust/notes/gl_backend.md`).
+
 Rust-port scenarios are compared against it, so that known garbage does not hide new differences; check mode and the
 dual calls still use plain. **Observed:** the seven round-5 scenarios that differed between plain and `--rust` are
 identical to `--rust` on this build, in every frame.

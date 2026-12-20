@@ -1512,6 +1512,12 @@ int combat_get_weapon_tag_position(Character *attacker, Character *defender)
     if (attacker->equipment[5]) {
         if (!m->hit_tag)
             return -1;
+#if defined(RUST_COMBAT) || defined(SETTLE_UNINIT)
+        // vim_get_tag_transform writes nothing when the weapon's mesh has no such tag; the original then reads these two unwritten.
+        // Zero, as the Rust has them: the hit point is the hand bone's position (round 11, src/rust/notes/combat.md).
+        memset(&tag_pos, 0, sizeof tag_pos);
+        memset(&tag_orient, 0, sizeof tag_orient);
+#endif
         tag = vim_find_tag(attacker->equipment[5]->type->mesh, m->hit_tag);
         vim_get_tag_transform(attacker->equipment[5]->type->mesh, tag, &tag_pos, &tag_orient);
         bone = attacker->info->_unk168[0];

@@ -66,6 +66,13 @@ do not byte-match in `src/decomp/vc6-matches.txt` (the other 56 compiled functio
   `spell_cast_execute(..., (int)itype, ...)`. The Rust passes the same truncated values (the shim casts the move
   pointer as combat.cpp does; the item pointer's low 32 bits).
 - No read of uninitialised memory was found.
+  **Correction (2026-12-19, round 11):** there is one. `combat_get_weapon_tag_position` reads `tag_pos` and `tag_orient` after
+  `vim_get_tag_transform`, which writes nothing when the weapon's mesh has no tag of the move's name; the original reads them
+  unwritten. They choose the bone a hit effect is attached to. **Observed** in `ls_world-worldmap-early-v2` from frame 1408: the blood
+  of an arrow hit was drawn about 115 pixels apart in the settled build and in all three Rust builds, with the same game state.
+  The Rust has them zero (the hit point is then the hand bone's position); since 2026-12-19 the C++ has too, under `RUST_COMBAT` or
+  `SETTLE_UNINIT`. After that state, `GrTrace`, `GlTrace` and all 80 pictures are identical. Found because the round compares the
+  picture in every scenario.
 
 **Step 4 (dual calls in the game) was not done this round** (brief).
 
