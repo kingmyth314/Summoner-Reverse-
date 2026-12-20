@@ -136,7 +136,7 @@ each level load), FileTrace, GlTrace/PixTrace for the fog, and the difftest.
 - **The world** (`world_data.cpp`): every datum of the nine parsers, as raw bytes of the 64-bit size, with 64 KB of slack after
   each table the original does not bound, plus the mocks' own state (fake navpoints, lobjs, doors, objects, the three string
   pools' text). Restored to the same bytes before each side; afterwards every byte must be the same, the ordered call logs too.
-- **The tables:** every `.tbl` of `tables.vpp` (read-only from a test folder; 591 tables, served NUL-terminated through
+- **The tables:** every `.tbl` of `tables.vpp` (read-only from a test folder; 589 tables, served NUL-terminated through
   `file_blast_buffer`, the path `TextFile::Open` takes for a blasted packfile). Real cases: events.tbl in six languages (two
   missing on purpose), the automap table, script_filenames.tbl, cutscene.tbl, and per level script (51): level items, the
   level table (restarting, `Dont_load_fx`, effect counts varied), the script table (lobjs and doors named after its own

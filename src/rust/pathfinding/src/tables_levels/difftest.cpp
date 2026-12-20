@@ -650,6 +650,9 @@ static void setup_world()
     level_s3d.door_records = (door_info *)dt_doors;
     level_s3d.num_meshes = 0;
     level_s3d.num_door_records = 0;
+    // a previous level's records: an unknown $Item: keeps the old type (the C++'s stale li->type)
+    for (int i = 0; i < MAX_LEVEL_ITEMS; i++)
+        level_items[i].type = &item_types[(i * 7 + 3) % 400];
     automap_corners_found = 1;
 }
 static void add_lobj(const char *name)
@@ -862,6 +865,8 @@ static void broken_cases()
           "$Name: \"b\" $Script: \"Wolong\" $Item: \"axe\" $Navpoint: \"n2\"\r\n$Name: \"c\" $Script: \"masad\" $Item: \"axe\" $Navpoint: \"n2\"\r\n#End\r\n", "Wolong", "three records" },
         { F_LEVEL_ITEMS, "level_items.tbl", "#Level Items\r\n#Level: \"Wolong\"\r\n$Name: \"a\" $Script: \"Wolong\" $Item: 7\r\n#End\r\n", "Wolong", "a number where text is expected" },
         { F_LEVEL_ITEMS, "level_items.tbl", "FULL", "Wolong", "a full table (40 records)" },
+        { F_LEVEL_ITEMS, "level_items.tbl", "#Level Items\r\n#Level: \"Wolong\"\r\n$Name: \"a\" $Script: \"Wolong\" $Item: \"sword\" $Navpoint: \"n1\"\r\n"
+          "$Name: \"b\" $Script: \"Wolong\" $Item: \"?unknown\" $Navpoint: \"n2\"\r\n$Name: \"c\" $Script: \"masad\" $Item: \"?x\" $Navpoint: \"n3\"\r\n#End\r\n", "Wolong", "unknown items (the old type kept)" },
         // automap_labels.tbl
         { F_LABELS, "automap_labels.tbl", "#Script: \"Wolong\"\r\n$Label: \"A label that is much longer than thirty-one\" $Type: \"Custom\" $Pos: 1.5, -2.25 $Layer: 2\r\n"
           "$Label: \"b\" $Type: \"Permanent\" $Pos: 3, 4 $Layer: 1\r\n#End\r\n", "Wolong", "a long text" },
