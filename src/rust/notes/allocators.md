@@ -92,6 +92,13 @@ for the lead's measurement: the 48-level run (level loads allocate most) and one
   TextBuffer constructor; a `delete` the test's no-op `free` did not see; the pool's exact-fit boundary; two File mutants that crash
   the run through `File::close` on a fake slot). Fixed (the frees are part of the compared world, an exact-fit case, a crash under a
   mutant counts as caught and is printed as such); second pass on the five: 7 of 7 caught (two of them by a crash of the run). **All 41 mutants caught.**
-- **In game**: the game agent's acceptance (`R12\game\requests.md`, helper_a): the allocation log settled against `--rust`
-  on six scenarios incl. levels48 and a reload, `--rust-check`, two planted faults, the FillAlloc pixel question. Pending at the
-  time of writing.
+- **In game** (game agent, 2026-12-20 17:30, builds of 006a5185 on main): baseline settled twice: identical logs (6,678 blocks).
+  Settled vs `--rust` on six scenarios (levels48, ls_core-save-load, screens-journal, writer-cutscene-play, writer-journal-shop,
+  combat-phoenix): state trace, GrTrace, GlTrace, PixTrace identical; the allocation logs identical (levels48: 131,810 blocks) once two
+  things are filtered: (1) `--rust` has no blocks of localize's `loc:` pools (Inferred: round 2's Rust owns those tables and does not
+  allocate them from the Mempool; not an allocator difference); (2) settled's first heap block, 43,008 bytes, is missing in `--rust`
+  (**Unknown**: Inferred to be a static initialiser's `new` before WinMain in a unit whose data a Rust module owns; open).
+  FillAlloc=205 settled vs `--rust` (screens-journal): identical. `--rust-check` and the two planted faults: pending (commit 2e84b65b).
+- **The odd pixels of round 11** (settled, two scenarios, twice without and twice with FillAlloc=205): writer-harm-items-enemies showed no
+  odd cell in any run; writer-spells-summons-b had one odd cell in one run **with** the fill (frame 5400). So the fill does not remove them:
+  no evidence that fresh `operator new` / Mempool memory causes them (Observed); reads of `malloc`ed or stack memory are not ruled out.
