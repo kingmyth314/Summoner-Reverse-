@@ -26,6 +26,12 @@
 static const char *textbuffer_overrun_text = "Buffer overrun!";   // 0x5adb94 (labels ours)
 static int textbuffer_min_size = -1;                       // 0x5adb98 set on first use: strlen + 2
 
+#ifdef RUST_FILE_OBJECTS
+#include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
+// The Rust TextBuffer constructor reaches the two statics above through these (not original code).
+int *file_objects_textbuffer_min_size() { return &textbuffer_min_size; }
+const char *file_objects_textbuffer_overrun_text() { return textbuffer_overrun_text; }
+#endif
 // The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported members below are the C++
 // reference bodies, members of String_ps_cpp / TextBuffer_ps_cpp named cpp_<name> (operator= and operator[] keep their
 // names there), and the comparisons are in namespace ps_cpp (engine/rust/parse_strings_rust.h); the public names are
@@ -779,6 +785,10 @@ String String::from_hex_b(int n)
     return s;
 }
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define TextBuffer TextBuffer_fo_cpp
+#endif
 // 0x558110  Confidence: exact.
 TextBuffer::TextBuffer(char *b, int sz, int lines)
 {
@@ -800,13 +810,25 @@ TextBuffer::TextBuffer(char *b, int sz, int lines)
     max_lines = lines;
     clear();
 }
+#ifdef RUST_FILE_OBJECTS
+#undef TextBuffer
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define TextBuffer TextBuffer_fo_cpp
+#endif
 // 0x558180  Confidence: exact.
 TextBuffer::~TextBuffer()
 {
     if (buf != NULL && !external)
         delete buf;
 }
+#ifdef RUST_FILE_OBJECTS
+#undef TextBuffer
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
 
 #ifdef RUST_PARSE_STRINGS
 #define TextBuffer TextBuffer_ps_cpp
@@ -875,6 +897,10 @@ void TextBuffer::append(const char *s)
 #undef append
 #endif
 
+#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_FILE_OBJECTS
+#define TextBuffer_printf cpp_TextBuffer_printf
+#endif
 // 0x558300  Confidence: exact.
 void TextBuffer_printf(TextBuffer *tb, const char *fmt, ...)
 {
@@ -885,3 +911,7 @@ void TextBuffer_printf(TextBuffer *tb, const char *fmt, ...)
     vsprintf(tmp, fmt, args);
     tb->append(tmp);
 }
+#ifdef RUST_FILE_OBJECTS
+#undef TextBuffer_printf
+#endif
+#endif // RUST_FILE_OBJECTS_RETIRED
