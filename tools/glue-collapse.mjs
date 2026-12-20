@@ -8,7 +8,7 @@
 // and result pass untouched. A chain of such hops that ends in a Rust export makes the callback collapsible.
 //
 // With --write it then edits the sources:
-//   Rust: above the callback's declaration `#[cfg_attr(feature = "retired_<m>", link_name = "rs_<target>")]`: with the module retired
+//   Rust: on the callback's declaration line (no line moves) `#[cfg_attr(feature = "retired_<m>", link_name = "rs_<target>")]`: with the module retired
 //         the same declaration binds to the other module's Rust export, so the call no longer enters C++.
 //   C++:  the callback's one-line definition goes under `#ifndef RUST_<M>_RETIRED` (adjacent lines share one block). Definitions
 //         over several lines are listed for a human.
@@ -106,9 +106,10 @@ if (write) {
     const f = r.file, t = rsEdits.get(f) ?? readFileSync(f, "latin1"), nl = t.includes("\r\n") ? "\r\n" : "\n";
     const re = new RegExp(`^([ \\t]*)((?:pub(?:\\([a-z]+\\))?\\s+)?fn\\s+${r.name}\\s*\\()`, "m");
     const m = re.exec(t); if (!m) { console.log(`  Rust declaration of ${r.name} not found`); continue; }
-    const before = t.slice(0, m.index), prevLine = before.split(/\r?\n/).slice(-2)[0] || "";
-    if (prevLine.includes(`feature = "${feat}"`)) { rsEdits.set(f, t); continue; }
-    rsEdits.set(f, before + `${m[1]}#[cfg_attr(feature = "${feat}", link_name = "${r.target}")]${nl}` + t.slice(m.index));
+    // On the declaration's own line: no line moves, so a normal build's panic locations (file, line) stay byte for byte.
+    const before = t.slice(0, m.index), lineStart = before.lastIndexOf("\n") + 1;
+    if (t.slice(lineStart, m.index + m[0].length).includes(`feature = "${feat}"`)) { rsEdits.set(f, t); continue; }
+    rsEdits.set(f, before + `${m[1]}#[cfg_attr(feature = "${feat}", link_name = "${r.target}")] ` + t.slice(m.index + m[1].length));
   }
   for (const [f, t] of rsEdits) writeFileSync(f, t, "latin1");
   // C++: one-line definitions under #ifndef RUST_<M>_RETIRED.
