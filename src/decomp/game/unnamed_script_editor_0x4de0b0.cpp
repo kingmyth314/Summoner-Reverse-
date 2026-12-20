@@ -4510,7 +4510,9 @@ int script_write_level_script(const char *filename, bool level)
                     && ((navpoint *)c->start_navpoint)->type == NAVPOINT_TYPE_LEVEL)
                     names[n++] = c->get_name();
             }
-            qsort(names, count, 4, qsort_cmp_strptr);
+            // The element is a pointer: 4 in Sum.exe (the same push 4), 8 in the 64-bit build, which crashed in Save
+            // (qsort swapped half pointers; src/rust/notes/editor-trial.md, 2026-12-20).
+            qsort(names, count, sizeof(const char *), qsort_cmp_strptr);
             f.write_line("/* Level script creatures:", -1);
             for (i = 0; i < count; i++) {
                 if (i > 0 && strcmp(names[i], names[i - 1]) == 0) {
