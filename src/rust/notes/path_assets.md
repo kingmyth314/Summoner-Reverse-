@@ -107,7 +107,7 @@ its bitmaps. Asked of the writer (`R12\writer\requests.md`); covered by the diff
 | 19 | gr_font_read_file | yes | compared: the arrays are allocated twice; from a pool the offset is reset between the sides (same addresses), from the heap the Rust's blocks are freed after a copy (contents compared) | (a) + (b) |
 | 20 | vim_load | yes | trace-only (the mesh in the pools) | (a) + (b) |
 | 21 | vim_reload_bitmaps | yes | trace-only | (b) only: never reached (above) |
-| 22 | vfx_face_uv_anim::relocate | yes | compared (the 72-byte record) | (b); (a) once the rust_vfx.cpp line is on main (it is on this branch) |
+| 22 | vfx_face_uv_anim::relocate | yes | compared (the 72-byte record) when reached; **not reached in the check build**: there vfx's `vfx_node_desc::relocate` is trace-only (rust_vfx.cpp) and its C++ calls the inline directly, so expect NOT CALLED | (b); (a) in `--rust` through this branch's `rust_vfx.cpp` line (the Rust vfx calls the shim) |
 
 Totals: 23 ported, 9 compared (1 by the twice-load), 14 trace-only (5 of them only ever nested in the loader's compare), 0 left in
 C++, 0 not ported. Coverage: 21 in class (a) (round 11's coverage "runs"; relocate through this branch's `rust_vfx.cpp` line), 23 in
@@ -119,9 +119,20 @@ pool bytes from that offset (up to 16 MB, malloc) are saved; `progress_update` i
 the Rust: its region and `ai_path_nodes` are copied out; the globals and the pool bytes are written back (so a field one side leaves
 unwritten does not compare equal by accident), the offset reset; the C++ then loads into the same addresses, so the graph's pointers
 compare as bytes. Compared: result, end offset, the region byte by byte, the globals, `ai_path_nodes`, the count of `progress_update`
-calls (the C++'s from `progress_update_count`). **File layer:** each side opens, reads and closes its own `File` (helper_a's device);
-the slot is freed by `close`, and no other state of the file layer persists between the two loads (Inferred from `File::open` /
-`read` / `close`: slots and the packfile handles only). `FileTrace` sees two opens per load in the check build only.
+calls. `progress_update` counts itself (`progress_update_count++`) only when no callback runs, a next time is set and a callback is
+installed: the muted shim counts under the same three tests; `File::open_found` calls `progress_update(1)` itself, for real in the
+Rust pass too, so the Rust's total is the muted count plus the counter's rise, and the counter is put back before the C++ pass (that
+one extra loading-screen draw is the check build's only). Callees read (Observed): `avoid_reset` only memsets the avoidance tables
+(idempotent: both passes run it); `ai_path_pool_init` rewrites the whole pool; `pf_select_graph` writes `pf_cur_*` (in the snapshot).
+**File layer** (Observed, `vsdk/unnamed_vfile_0x5128b0.cpp` `File::open` / `open_found` / `close`): each side opens, reads and closes
+its own `File` (helper_a's device); `open_found` takes a free slot, `close` frees it and releases the packfile stream; the only state
+that outlives the File is `file_last_path_id` / `file_last_ext`, which the Rust pass's open sets as the C++ pass's open does (same
+file; the C++ pass may then find it through the last-path branch, which opens the same file). `FileTrace` sees two opens per load in
+the check build only.
+
+**Open risk:** the check glue (the twice-load and the eight other compares) is compiled for all three variants but has run in no
+test: the difftest calls the Rust and the `cpp_` bodies directly, not the check build's public names. Its first run is the game
+agent's `--rust-check`.
 
 ## The difftest (`tools/rust-path_assets-difftest.mjs`, Observed 2026-12-20)
 
@@ -152,11 +163,14 @@ move lists, and calls into the character tables. Class (a) only (round 11's cove
 
 ## Planted faults (`[Debug] RustPathAssetsFault`, read before the first graph or icam load; logged as PLANTED FAULT)
 
-1. **Easy:** the loader never sets `PFN_NO_EDGES` on a visibility node. Must be caught by the table image (the path graph's nodes),
-   by `--rust-check`'s twice-load compare (`graph pool region`), and by the state trace (paths) on any walking scenario.
-2. **Hard:** `new_icam_load` stores the heading as the bank of the item entries. Nothing changes until an item is shown in its
-   camera: must be caught by the table image (`new_icam` tables) and by `PixTrace` / captures on an inventory or shop scenario
-   (`inventory-shop`, `items-shop-weapons`).
+1. **Easy:** the loader drops the reverse direction of each wall's layer link (`pf_layer_links[layer_b] |= 1 << layer_a`). Must be
+   caught by the table image (`pf_layer_links`) and by `--rust-check`'s twice-load compare (the globals); paths between layers may show
+   in the state trace. (First draft, corrected 17:20 before any run: "never set `PFN_NO_EDGES`" would have crashed the game rather than
+   tested it: `pathfinding_visibility.cpp` dereferences `edges[]` of a node without the flag, and those are zero.)
+2. **Hard:** `new_icam_load` stores the heading as the bank of the item entries. Bank and heading differ in 503 of 512 item entries of
+   bs_cameras.tbl and 290 of 314 of inv_cameras.tbl (Observed, read from tables.vpp). Must be caught by `--rust-check` (a `differs`
+   line of `new_icam_load`: the table is compared), by the table image (`buysell_cameras`, `inventory_cameras`), and by `PixTrace` /
+   captures on a shop or inventory scenario once an item's camera view is drawn (`inventory-shop`, `items-shop-weapons`).
 
 ## What the lead must run
 
@@ -165,6 +179,11 @@ move lists, and calls into the character tables. Class (a) only (round 11's cove
 - Acceptance (`R12\game\requests.md`): the 48-level run (graph per level), `characters-levels`, `writer-cutscene-play`,
   `inventory-shop`, settled vs `--rust` with `--pixtrace 60 --gltrace --tableimage`; `--rust-check` with no `differs` line.
 - `node tools/rust-path_assets-difftest.mjs --game <test folder>` and `--mutate all` (through the build lock).
+- docs (porters may not edit them): `docs/tools.md` needs the new tool `tools/rust-path_assets-difftest.mjs`, the key
+  `[Debug] RustPathAssetsFault` (1, 2), and the new settle site (`vim_reload_bitmaps`' `vim_header`, under `RUST_PATH_ASSETS ||
+  SETTLE_UNINIT`) in "The settled reference build".
+- Ask the game agent for the at-exit `rust path_assets:` lines of the acceptance runs: they show `charinfo_load_script_anim` called
+  (its only class is (a)) and the overrun counter.
 
 ## Traps found
 

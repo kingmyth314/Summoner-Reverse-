@@ -16,8 +16,10 @@
 //     muted for the Rust pass (counted). After the Rust: its pool region and the ai_path pool are copied out, the globals
 //     and the pool bytes written back, the offset reset; then the C++ loads into the same addresses, so pointers compare
 //     as bytes. Compared: the result, the end offset, the region byte by byte, the globals, the ai_path pool, the count
-//     of progress_update calls (the C++'s from progress_update_count). The File layer keeps no state between the two
-//     loads (each side opens, reads and closes its own File; FileTrace sees two opens in this build).
+//     of progress_update calls (the C++'s from progress_update_count; File::open_found's own progress_update(1) runs for
+//     real in the Rust pass: its one extra draw is this build's only). The file layer: each side opens, reads and closes
+//     its own File (the slot is freed by close, the packfile stream released); the Rust pass's open leaves
+//     file_last_path_id / file_last_ext as the C++ pass's open sets them (same file). FileTrace sees two opens here.
 //   - ai_path_pool_init, pf_compute_graph_bounds, pathfinding_free_graph, new_icam_load, effect_base_read,
 //     ca_load_preload_index, face_uv_anim_relocate: Rust, then C++ over the restored state (snapshot or malloc copies).
 //   - gr_font_read_file: as the loader: the arrays are allocated twice; from a pool the offset is reset between the
@@ -82,6 +84,8 @@ void effects_init_pools();
 move_info *characterinfo_add_move();
 bool progress_update(int flags);
 extern int progress_update_count;
+extern int progress_current, progress_next_time;
+extern void (*progress_callback)(int step, int flags);
 extern StringPool charinfo_script_anim_pool;
 extern StringPool effects_string_pool;
 extern StringPool cutscene_script_stringpool;
@@ -197,7 +201,9 @@ bool path_assets_progress_update(int flags)
 {
 #ifdef RUST_PATH_ASSETS_CHECK
     if (progress_muted) {
-        progress_muted_calls++;
+        // counted as progress_update counts itself (progress_update_count), without drawing
+        if (progress_current == 0 && progress_next_time >= 0 && progress_callback != NULL)
+            progress_muted_calls++;
         return false;
     }
 #endif
@@ -432,10 +438,15 @@ int pathfinding_load_graph(const char *level_name)
     rg_snap_clear(&snap);
     snap_graph_globals();
     rg_snap_save(&snap);
+    // File::open_found calls progress_update(1) itself (the real one, also in the Rust pass): counted from
+    // progress_update_count, which is then put back for the C++ pass.
+    int pc_rs0 = progress_update_count;
     progress_muted = true;
     progress_muted_calls = 0;
     int r = rs_path_assets_pathfinding_load_graph(level_name);
     progress_muted = false;
+    int progress_rs = progress_muted_calls + (progress_update_count - pc_rs0);
+    progress_update_count = pc_rs0;
     unsigned int off_rs = level_mempool.offset;
     size_t used_rs = off_rs - off0;
     size_t cmp_rs = used_rs < saved ? used_rs : saved;
@@ -450,7 +461,7 @@ int pathfinding_load_graph(const char *level_name)
     int v = cpp_pathfinding_load_graph(level_name);
     rg_ck_i(&k, "result", r, v);
     rg_ck_i(&k, "pool end offset", off_rs, level_mempool.offset);
-    rg_ck_i(&k, "progress_update calls", progress_muted_calls, progress_update_count - pc0);
+    rg_ck_i(&k, "progress_update calls", progress_rs, progress_update_count - pc0);
     if (used_rs > saved)
         rg_note(&k, " graph larger than the %u bytes saved;", PA_POOL_CAP);
     if (level_mempool.offset == off_rs)

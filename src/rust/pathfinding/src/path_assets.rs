@@ -48,9 +48,10 @@ pub const C_COUNT: usize = 24;
 rs_counters!(rs_path_assets_counters, PathAssetsCounters, C_COUNT);
 
 /// A planted fault of the acceptance runs ([Debug] RustPathAssetsFault, read by the glue before the first graph or icam
-/// load): 1 = the loader never sets PFN_NO_EDGES on a visibility node (easy: the path graph in the table image, the
-/// check build's twice-load compare, paths in the state trace); 2 = new_icam_load stores the heading as the bank of the
-/// item entries (hard: the icam table in the table image, the item camera's picture in PixTrace).
+/// load): 1 = the loader drops the reverse direction of each wall's layer link in pf_layer_links (easy: the table image,
+/// the check build's twice-load compare; paths between layers in the state trace); 2 = new_icam_load stores the heading
+/// as the bank of the item entries (hard: the check build's compare, the icam tables in the table image, the item camera's
+/// picture in PixTrace when an item is shown).
 #[no_mangle]
 pub static mut rs_path_assets_fault: i32 = 0;
 
@@ -647,7 +648,9 @@ unsafe fn load_graph_body(f: *mut File, level_name: *const c_char) -> c_int {
             // the C++ indexes the 20-entry array with the file's numbers (no check), as here through raw pointers
             let links = addr_of_mut!(pf_layer_links) as *mut u32;
             *links.offset((*w).layer_a as isize) |= 1u32.wrapping_shl((*w).layer_b as u32);
-            *links.offset((*w).layer_b as isize) |= 1u32.wrapping_shl((*w).layer_a as u32);
+            if rs_path_assets_fault != 1 {
+                *links.offset((*w).layer_b as isize) |= 1u32.wrapping_shl((*w).layer_a as u32);
+            }
             i += 1;
         }
     }
@@ -709,9 +712,7 @@ unsafe fn load_graph_body(f: *mut File, level_name: *const c_char) -> c_int {
                 }
                 if version >= 0x6c {
                     if path_assets_File_read_bool(f, true) {
-                        if rs_path_assets_fault != 1 {
-                            (*node).flags |= PFN_NO_EDGES;
-                        }
+                        (*node).flags |= PFN_NO_EDGES;
                     } else {
                         (*node).edges[0] = pf_edges.offset(path_assets_File_read_int(f) as isize);
                         (*node).edges[1] = pf_edges.offset(path_assets_File_read_int(f) as isize);
