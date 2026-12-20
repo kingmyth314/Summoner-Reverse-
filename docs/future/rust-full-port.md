@@ -269,9 +269,9 @@ undone, finished or decided before the project is called done. The lead adds to 
 | Item | Since | What must happen before the end |
 |---|---|---|
 | Every module's C++ is still linked beside its Rust | 2026-12-17 (owner) | taken out in one step after a full test (backup tag `cpp-reference-2026-12-17`) |
-| DirectSound is called through small C++ shims (round 9) | 2026-12-17 (owner) | the shims move into Rust as hand-written `#[repr(C)]` method tables when the host is ported (round 12); no new crate |
+| DirectSound is called through small C++ shims (round 9) | 2026-12-17 (owner) | the shims move into Rust as hand-written `#[repr(C)]` method tables when the host is ported (round 14; until 2026-12-20 this said 12); no new crate |
 | A fixed clock for the save screen under repeatable runs (round 9; 64-bit harness only) | 2026-12-17 (owner) | confirm the player build reads the real clock (the override is active only under `[Debug]` repeatable runs); remove it with the harness if the harness leaves the player build |
-| OpenGL is called through small C++ functions (round 10) | 2026-12-18 (owner) | they move into Rust with the host (round 12), as DirectSound's do; the `gl` crate is already approved |
+| OpenGL is called through small C++ functions (round 10) | 2026-12-18 (owner) | they move into Rust with the host (round 14; until 2026-12-20 this said 12), as DirectSound's do; the `gl` crate is already approved |
 | JPEG screenshots use libjpeg 6b, a C library | 2026-12-19 | replaced in the host round, for example by Windows' GDI+ (in `windows-sys`, no download): the same picture, not the same bytes |
 | Counters that run from the program's start are reset at a load under repeatable runs (round 10; 64-bit harness only) | 2026-12-18 (under the owner's rule above) | confirm the player build never does it; it goes with the harness, as the fixed clock |
 | Files the game writes get the fixed clock's date under repeatable runs (round 11; 64-bit harness only) | 2026-12-19 (the fixed clock's rule) | confirm a save made in normal play has its real date; it goes with the harness |
@@ -367,3 +367,14 @@ editor, Direct3D and Glide (**Observed**, on commit e0fe820c):
 
 **The order from here (Inferred):** round 12 takes the 430, the script editor and the listbox; round 13 the host, the Vulkan renderer,
 the features and the OpenGL and DirectSound functions, for which the tables above still say round 12; then the switch.
+
+**Correction (2026-12-20): one more round, because only functions had been counted.** Planning round 12 counted everything that is still C++
+in the `--rust` exe (`tools/cpp-census.mjs --rest`, **Observed** on c418525a). The 430 functions hold. Two parts were in no plan:
+- **Data:** 2,460 objects of the game and engine (2,307 variables, 153 constants, 70 MB, in 171 units) are still defined in C++, and Rust
+  reads 1,282 of them there. "The data stays C++'s" stood in most modules' notes, but no plan scheduled the move.
+- **Glue:** 8,865 functions (50,148 instructions) between the two languages. Most vanish when both sides are Rust; about 1,600
+  (16,500 instructions) do something of their own (**Inferred** from a rule of thumb).
+
+**The order now (Inferred):** round 12 the game's and engine's remaining code without the script editor
+([plan](../../src/rust/notes/round12-plan.md), a draft that waits for the owner's go); round 13 the script editor, the listbox and the
+data; round 14 the host, the Vulkan renderer, the features and the shims; then the switch, with the glue.

@@ -10,7 +10,7 @@
 //   live         reachable; "via" says when only multiplayer / editor / Direct3D, Glide / harness units lead to it
 // A live function may still never run (its caller's condition): that is for the notes, and --profile adds the counts.
 //
-// usage: node tools/cpp-census.mjs [BUILDDIR] [--plain PLAIN.tsv] [--skip UNITS] [--list FILE.tsv] [--profile MERGED.profdata] [--answers NOTES.md] [--unit NAME]
+// usage: node tools/cpp-census.mjs [BUILDDIR] [--plain PLAIN.tsv] [--skip UNITS] [--list FILE.tsv] [--profile MERGED.profdata] [--answers NOTES.md] [--unit NAME] [--rest]
 //   BUILDDIR: default build/link-exp-clang-x64-rust (a finished build: obj/*.obj, objs.rsp). Needs CLANG_DIR.
 //   --plain: the --list of a build without Rust (plain or settled): makes "ported" a proof. Without it "ported" is a name match.
 //   --list: one line per function: unit, name, instructions, kind, answer, via, count, callers (tab separated).
@@ -18,6 +18,7 @@
 //   --answers: the notes' list (rows "| unit | `name` | n | answer | reason |"): functions without a row, rows whose answer
 //              changed, rows whose function is gone.
 //   --unit: prints that unit's functions.
+//   --rest: also the data objects and vtables C++ still defines, and the modules' glue sorted by what it does.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { join, resolve, dirname, basename } from "node:path";
@@ -77,7 +78,7 @@ function readCoff(b, unit, rust) {
     if (!sc.syms.length || sc.syms[0].val > 0) sc.nodes.push({ name: `${unit}:${sc.name}`, at: 0, local: true, blob: /^\.rdata/.test(sc.name) });
     for (const s of sc.syms) sc.nodes.push({ name: s.name, at: s.val, local: s.cls === 3 });
     for (const n of sc.nodes) {
-      Object.assign(n, { id: nodes.length, unit, rust, code: sc.code, refs: new Set(), ins: 0 }); nodes.push(n); mine.push(n);
+      { const k = sc.nodes.indexOf(n); let e = sc.size; for (let z = k + 1; z < sc.nodes.length; z++) if (sc.nodes[z].at > n.at) { e = sc.nodes[z].at; break; } n.sz = e - n.at; n.secname = sc.name; } Object.assign(n, { id: nodes.length, unit, rust, code: sc.code, refs: new Set(), ins: 0 }); nodes.push(n); mine.push(n);
       if (!n.local && !globals.has(n.name)) globals.set(n.name, n.id);
       if (/^\.(ctors|init_array|CRT)/.test(sc.name)) roots.push(n.id);
     }
@@ -228,4 +229,44 @@ if (opt("--answers")) {
   const mu = {}; for (const r of miss) mu[r.unit] = (mu[r.unit] || 0) + 1;
   for (const [u, n] of Object.entries(mu).sort((x, y) => y[1] - x[1])) console.log(`  ${String(n).padStart(4)} without a row in ${u}`);
   for (const [k, [a]] of changed) console.log(`  changed: ${k}: ${a} -> ${nk.get(k).final}`); for (const g of gone) console.log(`  gone: ${g}`);
+}
+
+// ---- --rest (round 12's planning, 2026-12-20): what the function ledger does not count ----
+// Data objects and vtables still defined in C++, and the glue by what it does. The glue classes are a rule of thumb (names and callees).
+if (args.includes("--rest")) {
+const D = {}, big = [], perUnit = {};
+const rustRefs = new Set(); for (const n of nodes) if (n.rust && live[n.id]) for (const r of n.refs) { const t = target(r); if (t !== undefined) rustRefs.add(t); }
+for (const n of nodes) {
+  if (n.code || n.rust || !n.unit || !(n.local || globals.get(n.name) === n.id) || n.blob) continue;
+  if (!/^\.(data|bss|rdata)/.test(n.secname || "") || /^(\.refptr|\.L|__imp|__profc|_ZGV)/.test(n.name) || /^[^:]+:\./.test(n.name)) continue;
+  const vt = /^_ZT[VIS]/.test(n.name) ? n.name.slice(0, 4) : null;
+  const k = /^(game|vsdk)_/.test(n.unit) ? n.klass : /^modern_rust_/.test(n.unit) ? "glue" : n.klass === "harness" ? "harness" : "host/other";
+  const key = `${k} | ${live[n.id] ? "live" : "dead"} | ${vt || (n.secname.startsWith(".rdata") ? "constant" : "variable")}`;
+  const e = (D[key] ??= { n: 0, bytes: 0, fromRust: 0 }); e.n++; e.bytes += n.sz || 0; if (rustRefs.has(n.id)) e.fromRust++;
+  if (live[n.id] && k === "game" && !vt) (perUnit[n.unit] ??= { n: 0, bytes: 0 }).n++, perUnit[n.unit].bytes += n.sz || 0;
+}
+console.log("\n== data objects =="); for (const [k, e] of Object.entries(D).sort()) console.log(`${k.padEnd(46)} ${String(e.n).padStart(6)} objects ${String(e.bytes).padStart(11)} bytes, read by Rust ${e.fromRust}`);
+console.log("\nunits with live game data: " + Object.keys(perUnit).length); for (const [u, e] of Object.entries(perUnit).sort((a, b) => b[1].n - a[1].n).slice(0, 25)) console.log(`  ${u.padEnd(44)} ${e.n} ${e.bytes}`);
+console.log("\n== live vtables =="); console.log(nodes.filter((n) => live[n.id] && !n.rust && /^_ZTV/.test(n.name) && globals.get(n.name) === n.id).map((n) => `${n.d.replace("vtable for ", "")}(${n.unit}, ${n.klass})`).join("; "));
+// glue
+const isGlue = (n) => /^modern_rust_/.test(n.unit) && n.code && n.ins > 0 && live[n.id] && (n.local || globals.get(n.name) === n.id);
+const memo = new Map();
+const codeRefs = (n) => [...n.refs].map(target).filter((t) => t !== undefined && nodes[t].code && t !== n.id);
+const G = {}; const gl = nodes.filter(isGlue);
+const toRust = (n) => codeRefs(n).some((t) => nodes[t].rust);
+const isRefCpp = (n) => /(^|::|[ *&])cpp_|^[a-z_]+_cpp_|_cpp::/.test(n.d.replace(/\(.*/, ""));
+const rowBy = new Map(rows.map((r) => [r.sym, r.final]));
+const calledByRust = new Set(); for (const n of nodes) if (n.rust && live[n.id]) for (const r of n.refs) { const t = target(r); if (t !== undefined) calledByRust.add(t); }
+const samples = {};
+for (const n of gl) {
+  const cr = codeRefs(n); let c;
+  const game = cr.filter((t) => /^(game|vsdk)_/.test(nodes[t].unit) && !nodes[t].rust);
+  const fw = cr.filter((t) => isGlue(nodes[t]) && toRust(nodes[t]));
+  if (/_frame|_level_loaded|report|counter|GLOBAL__|^rg_|_ck_|log/i.test(n.d.replace(/\(.*/, "")) && !calledByRust.has(n.id)) c = "A reports, counters, initialisers";
+  else if (toRust(n) && !calledByRust.has(n.id)) c = n.ins <= 40 ? "B forwarder C++ to Rust" : "C forwarder with work (over 40)";
+  else if (calledByRust.has(n.id)) c = game.length ? (game.every((t) => rowBy.get(nodes[t].name) === "to port") ? "E callback into C++ still to port" : "F callback into other C++ (mixed)") : fw.length || toRust(n) ? "D callback whose target is Rust" : cr.length ? (cr.every((t) => isGlue(nodes[t])) ? "H callback into glue helpers" : "I callback into host, harness, CRT") : n.ins <= 12 ? "G callback: field, data or CRT only, small" : "J callback with its own work, no game call";
+  else c = "K helpers inside the glue, other";
+  const e = (G[c] ??= { n: 0, ins: 0 }); e.n++; e.ins += n.ins; (samples[c] ??= []).push([n.ins, n.unit + ":" + n.d.slice(0, 90)]);
+}
+console.log("\n== glue (live) =="); for (const [k, e] of Object.entries(G).sort()) { console.log(`${k.padEnd(48)} ${String(e.n).padStart(6)} ${String(e.ins).padStart(7)} instructions`); for (const s of samples[k].sort((a, b) => b[0] - a[0]).slice(0, 4)) console.log("      " + s.join(" ")); }
 }
