@@ -15,9 +15,9 @@
 //!   `_dtor`): each function is an inner body taking the object, and a thin outer wrapper constructs it, calls the body
 //!   and destroys it, so every return path destroys in the original's order (TextFile, then File). The parse members
 //!   (Accept, Expect, ParseString ...) are parse_strings' C++ members, reached through this module's shims.
-//! - The `File` the C++ of `level_script_parse_table` constructs and never uses is not built (its constructor writes
-//!   only its own fields, its destructor closes nothing: slot -1). The two `sprintf`s of `level_items_parse_table`
-//!   whose text is never shown and the pool-usage `sprintf` of `level_script_parse_table` are not made either (its `GetLength()` call is made).
+//! - The `File` the C++ of `level_script_parse_table` constructs and never uses is constructed and destroyed too.
+//!   The two `sprintf`s of `level_items_parse_table` whose text is never shown and the pool-usage `sprintf` of
+//!   `level_script_parse_table` are not made (that one's `GetLength()` call is made).
 //! - Every table write is a raw-pointer write off the C++ symbol with the C++ address arithmetic, so a table the
 //!   original does not bound (level_effects, level_items, lc_entries, a quest's steps, the cutscene lists,
 //!   events_int_pool, the town seen[] table) is overrun the same way; each such case is counted (C_EV_*).
@@ -1037,8 +1037,13 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_tables_levels_level_script_parse_table() -> c_int {
         count(C_LEVEL_SCRIPT_PARSE_TABLE);
-        // The C++'s unused File f is not built (see the module comment).
-        with_textfile!(|tf| level_script_body(tf))
+        // File f (never used, as in the C++); TextFile tf; destroyed in reverse order
+        let mut fstore = MaybeUninit::<FileStore>::uninit();
+        let f = fstore.as_mut_ptr();
+        file_objects_File_ctor(f);
+        let r = with_textfile!(|tf| level_script_body(tf));
+        file_objects_File_dtor(f);
+        r
     }
     unsafe fn level_script_body(tf: *mut TextFileStore) -> c_int {
         let mut buf = [0 as c_char; 256];

@@ -195,8 +195,8 @@ int packfile_find_in_packfile(const char *packfile, const char *name, int *size,
 void modern_ft_table_open(const char *, const char *, int) {}
 
 // File: the three members the parsers use (vfile's C++ is not linked).
-File::File() { full_path[0] = '\0'; packentry = NULL; slot = -1; found = false; }
-File::~File() {}
+File::File() { L("File ctor\n"); full_path[0] = 0; packentry = NULL; slot = -1; found = false; }
+File::~File() { L("File dtor\n"); }
 bool File::find(const char *name, int path_id)
 {
     step();

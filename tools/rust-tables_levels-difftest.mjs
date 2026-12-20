@@ -3,14 +3,14 @@
 // from tables.vpp of a test folder; no game file in the repository) and on made-up broken ones, with an ordered log of
 // every call into other code and a byte compare of every datum. See src/rust/pathfinding/src/tables_levels/difftest.cpp.
 //
-//   node tools/rust-tables_levels-difftest.mjs [--vpp PATH] [--no-run] [--mutate NAME|all]
+//   node tools/rust-tables_levels-difftest.mjs [--vpp PATH] [--no-run] [--mutate NAME|all [--show]]
 //
 // --vpp: tables.vpp (default: $SUMMONER_GAME/tables.vpp, else the main test folder's,
 //        C:/Users/<user>/SummonerToolchain/rebuilt-test/tables.vpp through %USERPROFILE%). Opened read-only.
 // --mutate NAME: the negative control. The nine bodies are extracted from the units' rename windows into the build
 // folder (never the source tree) with one deliberate one-line change in function NAME (the table below), and the test
 // must report differences for that function. --mutate all runs every mutant in turn (the mutated function's cases only)
-// and prints one line per mutant; exit code 0 only if every mutant was caught.
+// and prints one line per mutant; exit code 0 only if every mutant was caught. --show adds the cases that caught it.
 //
 // Built as tools/rust-characterinfo-difftest.mjs builds its test: the Rust module alone with rustc
 // (src/rust/pathfinding/src/tables_levels/difftest_root.rs); the nine reference bodies (the text of the windows, with the
@@ -176,5 +176,6 @@ for (const m of list) {
   const caught = row && Number(row[2]) > 0;
   if (!caught) missed++;
   console.log(`mutant ${m[0]} (${m[1].split("\n")[0].trim()}): ${row ? `${row[2]} differences in ${row[1]} cases` : `no result (exit ${r.status})`} -> ${caught ? "caught" : "NOT CAUGHT"}`);
+  if (args.includes("--show")) for (const l of err.split(/\r?\n/).filter((l) => l.startsWith("DIFF "))) console.log(`  ${l.slice(0, 160)}`);
 }
 process.exit(missed ? 1 : 0);

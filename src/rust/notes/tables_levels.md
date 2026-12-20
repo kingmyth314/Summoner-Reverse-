@@ -102,10 +102,10 @@ GameInit parsers 108, automap labels 135) and all nine are ported.
   ParseTypeString, SkipTo, SkipPast, Rewind, Close, Get/SetPosition, ReadLine) and `File::find` through this module's shims.
   The cutscene pool goes through NoRlsAllocPool's members (`tables_levels_cb_pool_init` / `_alloc`: C++ or helper_a's Rust,
   whichever the build has), with the C++'s sizes in the C++'s order.
-- **What the Rust does not make:** the unused `File` of `level_script_parse_table` (its constructor writes only its own
-  fields; its destructor closes nothing, slot -1), and the three `sprintf`s into a local whose text is never shown (the two
-  messages of `level_items_parse_table`, the pool-usage line of `level_script_parse_table`; that one's `GetLength()` call is
-  made, so the calls into other code are the same).
+- **What the Rust does not make:** the three `sprintf`s into a local whose text is never shown (the two messages of
+  `level_items_parse_table`, the pool-usage line of `level_script_parse_table`; that one's `GetLength()` call is made, so
+  the calls into other code are the same). The `File` that `level_script_parse_table` constructs and never uses is
+  constructed and destroyed through device 1 as in the C++.
 - **Data stays C++'s.** The Rust reaches it by the plain names and writes the records through the 64-bit offsets asserted in
   the header (`static_assert`). Two layout traps: `door_info::key` is an `ItemType *PTR32` (4 bytes at +0x5c; a pointer-sized
   store would overwrite `open_sound.name`), and `CONVERSATION_SAVE_INFO` steps four pointers (32 bytes) per record while the
