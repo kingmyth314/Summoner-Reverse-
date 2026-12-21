@@ -31,6 +31,7 @@
 #include "experimental/experimental.h"   // FIXED_BUILD only (widescreen)
 #ifdef MODERN_BUILD
 #include "vsdk/ui/ui.h"                  // ui_process, for the script editor (input_drain_events)
+#include "modern/modern.h"               // modern_ini_int: the editor fix is for agent mode only (lead, 2026-12-20)
 #endif
 #ifdef RUST_INPUT_OS
 #define INPUT_OS_UNIT                                  // the Rust port's rename windows and check-mode recorder (input_os)
@@ -111,7 +112,12 @@ void input_drain_events()
         // whose callers are the help, loading and automap states), so the editor's buttons, lists and input boxes
         // were drawn but never answered, in the original as in ours (src/rust/notes/editor-trial.md, 2026-12-20).
         // Outside the editor nothing changes. The trial patches the same lines into Sum.exe with pokecode.
-        if (game_flags & 0x80)
+        // Only in agent mode ([Debug] Agent=1): the original's editor never answered a player, and whether players of the
+        // 64-bit build get a working editor is the owner's decision (asked 2026-12-20). Round 13 adds the same to input_os.rs.
+        static int editor_input = -1;
+        if (editor_input < 0)
+            editor_input = modern_ini_int("Debug", "Agent", 0) != 0;
+        if ((game_flags & 0x80) && editor_input)
             key = ui_process(key, 1);
 #endif
         if ((game_flags & (GF_SINGLE_PLAYER | GF_CONVERSATION))

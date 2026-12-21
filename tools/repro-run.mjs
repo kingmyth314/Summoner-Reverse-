@@ -161,8 +161,11 @@ try {
   mkdirSync(dirname(resolve(out)), { recursive: true });
   copyFileSync(tracePath, out);
   console.log(`trace: ${out}`);
+  // Round 12 (2026-12-20): a missing trace no longer stops the copying: every trace that exists is copied first (an exe
+  // without the table image lost its file trace that way), then the missing ones are reported as the error.
+  const missing = [];
   for (const [o, , , file, suffix] of extra) {
-    if (!existsSync(join(agentDir, file))) throw new Error(`--${o}: the run wrote no trace (does this exe have it?)`);
+    if (!existsSync(join(agentDir, file))) { missing.push(o); continue; }
     copyFileSync(join(agentDir, file), out + suffix);
     console.log(`${o}: ${out}${suffix}`);
   }
@@ -171,6 +174,7 @@ try {
     copyFileSync(fileTracePath, out + ".files.txt");
     console.log(`file trace: ${out}.files.txt`);
   }
+  if (missing.length) throw new Error(`${missing.map((o) => "--" + o).join(", ")}: the run wrote no trace (does this exe have it?)`);
 } catch (e) {
   console.error(`repro-run: ${e.message}`);
   code = 1;

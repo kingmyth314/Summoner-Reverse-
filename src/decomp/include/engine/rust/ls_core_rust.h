@@ -10,6 +10,8 @@
 // the constructor, write / read / read_info / read_thumbnail_file (File locals: EH frames), savegame_alloc,
 // events_parse_table, level_parse_automap_table, savegame_build_layout, script_filenames_parse_table (TextFile
 // locals), level_create_world_effects (an unused File local), and the static initialisers.
+// *(Updated 2026-12-20: round 12 ported all of these but the static initialisers: the parsers in tables_levels, the saves
+// and level_create_world_effects in console_saves.)*
 //
 // The data stays C++'s; the Rust reaches this unit's globals by their plain names through #[repr(C)] mirrors. The
 // asserts below hold the 64-bit offsets ls_core.rs uses (it asserts the same numbers on its side).

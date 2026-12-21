@@ -801,6 +801,36 @@ Planted faults, in the Rust side only, off unless the key is set. They show that
 | `[Debug] RustCharHarmFault=1\|2` | a status lasts twice as long; an elemental resistance is wrong | `src/rust/notes/char_harm.md` |
 | `[Debug] RustCharMotionFault=1..3`, `RustCharRecordsFault=1..3` | tables in `src/rust/notes/char_motion.md` and `char_records.md` | the same tables |
 
+### Round 12 (added 2026-12-20)
+
+The comparison tests of the round's six porters' modules (helper_a's `rust-file_objects-difftest.mjs` is below, with its devices). Like the
+earlier ones they run outside the game and need only the compilers; `--mutate` is the negative control.
+
+| Command | Compares |
+|---|---|
+| `node tools/rust-tables_game-difftest.mjs [--cases N] [--seed S] [--game DIR] [--no-run] [--mutate NAME\|all]` | the parsers of the game's records (10; 12 mutants), on the 126 real tables of `tables.vpp` (read-only, from `--game`) and made-up broken ones |
+| `node tools/rust-tables_levels-difftest.mjs [--vpp PATH] [--no-run] [--mutate NAME\|all [--show]]` | the parsers of the levels (9; 12 mutants), on all 589 tables of `tables.vpp` and 51 made-up broken ones |
+| `node tools/rust-path_assets-difftest.mjs [--game DIR] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | the path graph loader and the asset readers (23; 22 mutants), on the 2,077 files of the game's 11 archives and made-up broken files |
+| `node tools/rust-object_life-difftest.mjs [--cases N] [--seed S] [--only NAME] [--no-run] [--mutate NAME\|all]` | the spell cast, constructors, destructors and the small rest (78 rows; 60 mutants) |
+| `node tools/rust-main_loop-difftest.mjs [--cases N] [--seed S] [--no-run] [--mutate NAME\|all]` | the main loop and the crash handler (23; 23 mutants): frames, timer waits, made-up crash records |
+| `node tools/rust-console_saves-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | the console and the saves (45; 44 mutants) |
+
+Planted faults, in the Rust side only, off unless the key is set:
+
+| Key | Fault | Seen by (**Observed**, 2026-12-20) |
+|---|---|---|
+| `[Debug] RustPathAssetsFault=1\|2` | 1: the path graph's reverse layer links dropped; 2: each item camera entry's bank set to its heading | `src/rust/notes/path_assets.md` |
+| `[Debug] RustConsoleSavesFault=1\|2` | 1: 0.5 added to the console's float arguments; 2: a new save named one number higher | 1: `GlTrace`, `PixTrace`, captures; 2: `FileTrace` in `writer-saveload-newslot` only |
+| `[Debug] PlantCrash=<frame>` (repeatable runs only; `modern/repro.cpp`) | a write through a null pointer at that frame, in every 64-bit build | the crash handler's `errorlog.txt`, compared between builds (`src/rust/notes/main_loop.md`) |
+
+The other lanes' faults are loose commits named in their notes (`tables_game.md`, `tables_levels.md`, `object_life.md`, `main_loop.md`).
+A never-written value settled in round 12 under `RUST_<MODULE> || SETTLE_UNINIT`: `vim_reload_bitmaps`' header (path_assets),
+`level_load`'s `num_models` (main_loop), `cutscene_parse_table`'s line buffer (tables_levels), `items_parse_table`'s stack record (tables_game),
+three in `spell_cast_execute` (object_life).
+
+`tools/repro-run.mjs`: since 2026-12-20 a trace the exe does not write (`--tableimage` on an exe without the table image) no longer stops the
+copying of the others; the run still ends with an error naming it. Before, the file trace was lost silently.
+
 ### Constants folded in double (round 10, 2026-12-18)
 
 - `node tools/const-fold-scan.mjs [--obj DIR] [--all] [--json FILE]`: the constant float expressions (`1.0f / 255.0f`) that

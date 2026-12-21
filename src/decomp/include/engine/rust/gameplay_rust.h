@@ -10,6 +10,8 @@
 // level_script_read_town_characters (a TextFile local, whose destructor closes the file), level_load (a File local),
 // state_game_frame (the original's EH frame for its profile_label scopes, a guarded local static), game_render_frame
 // (a guarded function-local static GameTimer with an atexit destructor), and the static initialisers.
+// *(Updated 2026-12-20: round 12 ported all of these but the static initialisers: experience_parse_table in tables_game,
+// level_script_read_town_characters in tables_levels, level_load, state_game_frame and game_render_frame in main_loop.)*
 //
 // The data stays C++'s; the Rust reaches it by its plain names (game_flags, the console globals, xp_level_table, the
 // party lists, level_info, level_s3d, level_layer_ground, game_camera, ...) and reads the records through the byte

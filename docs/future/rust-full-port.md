@@ -279,6 +279,12 @@ undone, finished or decided before the project is called done. The lead adds to 
 | The multiplayer screens (character select, level select, item trade) are not ported | 2026-12-17 (owner: "left out or pushed to the end") | decide at the end with multiplayer itself (stubbed so far) |
 | The 64-bit rounding spots (`lobj_raycast_bsp`, `seg2d_intersect`, `ix_sphere_polygon_edge`, `hud_interact_nearest`) | 2026-12-17 (owner: leave them) | nothing, unless a game difference is ever traced to one |
 | More rounding spots found in round 10, and constants that clang folds in double: 94 places, the ones that could be seen are fixed (D27610, D27620, D27670) | 2026-12-18 (the same rule) | nothing, as above; the lists: `src/rust/notes/const-fold.md`, `gr3d.md`, `lights.md`, `render_scene.md`, `gr2d.md` |
+| `[Debug] FillAlloc` and `AllocTrace` (round 12): a hook in the allocators of every 64-bit build, active under repeatable runs only | 2026-12-20 (the owner's rule) | decide whether the Rust game keeps them (one load and branch per allocation); otherwise they go with the harness |
+| `[Debug] TableImage` and `GlobalsImage` (round 12): hooks after `GameInit` and each level load, off unless set | 2026-12-20 (the owner's rule) | they go with the harness, or stay as a debug check that costs nothing when off |
+| `[Debug] PlantCrash` (round 12): a deliberate crash at a frame, repeatable runs only | 2026-12-20 (the owner's rule) | goes with the harness; confirm the player build never sets it |
+| The planted-fault keys of the Rust modules (`[Debug] Rust<Module>Fault`, rounds 1 to 12) | 2026-12-13 onward (the owner's rule) | taken out of the Rust before the switch, with the check-mode glue |
+| Empty protected constructors added to C++ headers under `RUST_<MODULE>` defines (round 12: `vstring.h`, `console.h`, `cmdline.h`, `camera_sequence.h`), for the reference copies | 2026-12-20 | they go with the C++ (the class layout is unchanged; checked by `static_assert`) |
+| The script editor's input fix (round 12, 64-bit build): limited to agent mode (`[Debug] Agent=1`) | 2026-12-20 (lead; the owner is asked whether players get it) | the owner decides; round 13 adds the same to the Rust input code |
 
 ## Next
 
