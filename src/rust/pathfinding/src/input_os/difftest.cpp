@@ -240,6 +240,7 @@ struct standin_state {
     int screen_w, interface_screen, msgbox, over_panel, editor_no_window, fullscreen;
     int key_bind_shift;      // modern_key_bind: code + shift (0 = identity)
     int poll_left, poll_key, iface_calls, iface_eats;
+    int ui_calls, ui_clear, ui_eats;   // ui_process, the script editor's input (round 13)
     unsigned camera_frames;
 } D;
 void dt_snap_extra(rg_snapshot *s)
@@ -267,10 +268,22 @@ int interface_frame(int key)
     D.iface_calls++;
     return (key % 3 == 0 || D.iface_eats) ? 0 : key;
 }
+int ui_process(int key, bool clear_clicks)
+{
+    D.ui_calls = D.ui_calls * 31 + key + 1;
+    D.ui_clear += clear_clicks;
+    return key == 0 || D.ui_eats ? 0 : key + 0x200;
+}
 int modern_key_bind(int code) { return D.key_bind_shift && code >= 0 && code < 0x80 ? (code + D.key_bind_shift) & 0xff : code; }
 int modern_key_physical(int code) { return (code & 0xff) ^ (D.key_bind_shift & 1); }
 void modern_mouse_button(int button, bool down) { mouse_mark_button(button == 2 && D.key_bind_shift ? 0 : button, down); }
-int modern_ini_int(const char *, const char *key, int def) { return strcmp(key, "MultiInstance") == 0 ? (int)(W.msg_seed & 1) : def; }
+static int agent_mode;   // [Debug] Agent: both sides read it once per run, so it is the seed's (odd seeds on)
+int modern_ini_int(const char *section, const char *key, int def)
+{
+    if (strcmp(key, "Agent") == 0)
+        return strcmp(section, "Debug") == 0 ? agent_mode : def;
+    return strcmp(key, "MultiInstance") == 0 ? (int)(W.msg_seed & 1) : def;
+}
 bool modern_window_activate(HWND, bool active) { return W.activate_handled && active; }
 BOOL modern_screen_to_client(HWND, POINT *p)
 {
@@ -512,6 +525,7 @@ static void randomize()
     D.key_bind_shift = chance(70) ? 0 : pick(4);
     D.poll_left = pick(5);
     D.iface_eats = chance(30);
+    D.ui_eats = chance(30);
     player_mouse_held = chance(50);
     camera_edge_mouse_held = chance(30);
     camera_edge_turn_blocked = chance(30);
@@ -751,6 +765,7 @@ int main(int argc, char **argv)
 {
     int cases = argc > 1 ? atoi(argv[1]) : 20000;
     rng = argc > 2 ? strtoull(argv[2], NULL, 10) * 2654435761ull + 1 : 1;
+    agent_mode = argc > 2 ? (int)(strtoull(argv[2], NULL, 10) & 1) : 1;
     input_os_check_heavy = 1;
     setup_ranges();
     reset_handlers();

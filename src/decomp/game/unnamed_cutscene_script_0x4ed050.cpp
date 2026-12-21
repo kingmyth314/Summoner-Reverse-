@@ -198,11 +198,17 @@ void cutscene_script_unload()
 #ifdef RUST_GAME_MISC
 #undef cutscene_script_unload
 #endif
+#ifdef RUST_EDITOR_WORLD
+#define cutscene_script_rewind_actors cpp_cutscene_script_rewind_actors
+#endif
 // 0x4ed550  Confidence: exact. The script editor's "< Time": the clock to 0, the saved equipment put back,
 // the cutscene actors back on their start navpoints (position, heading, layer; AI reset, flag 0x1000
 // cleared) and every cutscene script object to its start (cur_action -1).
 void cutscene_script_rewind_actors()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef cutscene_script_rewind_actors
+#endif
     item_info *old1;
     item_info *old2;
     Character *c;

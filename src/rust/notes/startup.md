@@ -1,0 +1,130 @@
+# Start-up and exit: the static initialisers, the start-up device, the exit destructors (round 13, 2026-12-21)
+
+helper_b's part of round 13's step 0 ([round13-plan.md](round13-plan.md), items 4 and 5). Not original code.
+
+**Summary.**
+- **The order is now observed** (it was Inferred): `tools/init-trace.mjs EXE` runs the exe under a debugger to `WinMain` and logs each
+  static initialiser as it is entered. In the plain, the settled and the `--rust` builds every initialiser runs once, all before
+  `WinMain`, in exactly the order `tools/init-order.mjs` predicts: the `.ctors` list from its last entry to its first, i.e. **reverse link
+  order**.
+- **The device:** a unit whose start-up objects go to Rust keeps one C++ initialiser of its own, a *slot*, which calls that unit's Rust
+  function `rs_startup_<unit>`. The unit's place in the order is therefore kept by construction. Default off: `RUST_INIT_<UNIT>`.
+- **Proved on three units:** `game/summoner.cpp` (nine command-line parameters, three console commands, the options' defaults),
+  `game/combat.cpp` (three console commands) and `vsdk/unnamed_ui_manager_0x52f570.cpp` (the head of the window list and the tooltip
+  timer). Results below.
+- **Exit:** the 180 exit destructors of the game's and the engine's units were read; none is seen by a player or a file. All 180 are dropped
+  (table below).
+
+## 1. The order, observed
+
+`node tools/init-trace.mjs EXE [--all]` (2026-12-21): `tools/init-trace.cpp`, built with clang into `build/init-trace`, starts the exe as
+a debuggee, puts an `int3` on every initialiser `init-order.mjs` lists and on `WinMain`, prints each hit and puts the byte back, and ends
+the process at `WinMain`: no window opens and no game code runs. FFmpeg's DLLs come from `FFMPEG_DIR`; no test folder is used.
+
+**Observed, 2026-12-21:**
+
+| Exe | Initialisers | Result |
+|---|---|---|
+| main's plain experimental x64 of 2026-12-20 | 120 | each once, all before `WinMain`, the predicted order |
+| main's `--rust` of 2026-12-20 | 127 | the same |
+| this branch's settled (`--define SETTLE_UNINIT`) | 120 | the same |
+| this branch's `--rust` with the three `RUST_INIT_*` units | see section 3 | |
+
+So `init-order.mjs` can be trusted, and an exe's order can be checked without running it.
+
+**Against Sum.exe (Inferred, from the code, not run):** VC6's `_initterm` runs the table `0x5885xx` from its first entry to its last, in
+link (address) order, so the clang builds run the units **in the reverse of the original's order**. Within a unit the order is the same
+(source order). The only places where the order between units shows are the three lists: command-line parameters (looked up by name; no
+two have one name), console commands (kept sorted by name; a second command of the same name would be dropped, and there is none:
+143 names, no two equal ignoring case) and windows (not linked at start-up, below). So no difference follows (Inferred).
+
+## 2. The device
+
+```
+// in the unit, under RUST_INIT_<UNIT> (engine/rust/startup_rust.h)
+STARTUP_STORAGE(console_command, ccmd_bloodspots);   // the object as zeroed bytes under its symbol: no constructor, no exit destructor
+...
+STARTUP_SLOT(combat)                                 // after the last one: a C++ initialiser that calls rs_startup_combat()
+```
+
+- `STARTUP_STORAGE(T, name)` declares `extern T name;` and defines `name` as `sizeof(T)` zeroed bytes with clang's alignment for it (16 from
+  16 bytes on). When Rust owns the data (the data tool's `RUST_DATA_<GROUP>_HAND`), the tool's `extern` declaration stands in its place
+  and the slot stays; `rs_startup_<unit>` refers to the objects by their C names and does not change.
+- `STARTUP_SLOT(unit)` is `static const bool startup_slot_<unit> = (rs_startup_<unit>(), true);`: clang puts it in the unit's own
+  `_GLOBAL__sub_I_<unit>.cpp`, at the unit's own place in `.ctors`.
+- `src/rust/pathfinding/src/startup.rs` and one file per unit, `startup/<unit>.rs`: `rs_startup_<unit>` fills the objects **in the
+  unit's definition order**. A class object is built by its own public constructor through `modern/rust_startup.cpp`
+  (`startup_c_console_command`, `startup_c_cmdline_param`, `startup_c_ui_window`: placement `new`), so the C++ virtual table stays and
+  the constructor reaches its owner (the Rust of `console_saves` and `object_life`; both compared under `--rust-check`). A constant start
+  value (the timer's `-1`, the options' defaults) is stored by the function while C++ holds the bytes; once Rust owns them it becomes the
+  static's start value.
+- **All start-up objects of a unit move together.** A C++ initialiser left in the unit would run before or after the whole slot,
+  not between two of the objects.
+- **Exit:** the storage has no destructor; see section 4 for why none is registered.
+- **Before `WinMain`** nothing of the game is set up (no log, no ini, no memory pool): a start-up function may only store and call
+  constructors.
+
+## 3. The three units, checked (Observed, 2026-12-21)
+
+| Unit | Start-up objects | Rust | Kind |
+|---|---|---|---|
+| `game/summoner.cpp` | `Summoner_options`, nine `CmdLineParam`s (`-port` ... `-dsinit`), `ccmd_gamma`, `ccmd_play_sound`, `ccmd_stop_sound` | `startup/summoner.rs` | appends to the command-line list |
+| `game/combat.cpp` | `ccmd_bloodspots`, `ccmd_death`, `ccmd_Super_power` | `startup/combat.rs` | registers console commands |
+| `vsdk/unnamed_ui_manager_0x52f570.cpp` | `ui_tooltip_timer`, `ui_window_sentinel` | `startup/ui_manager.rs` | builds the window list's head (a C++ class with a virtual table) |
+
+Builds: the worktree's settled (`--define SETTLE_UNINIT`) and `--rust --define RUST_INIT_SUMMONER --define RUST_INIT_COMBAT --define
+RUST_INIT_UI_MANAGER`; both `unresolved 0; multiply defined 0`. One test folder, the short Undead Rider load (120 frames), `repro-run.mjs
+--globalsimage --startuplists`.
+- **Order:** `init-order.mjs` settled against `--rust`: the 119 initialisers both have run in the same order; the three units'
+  `_GLOBAL__sub_I_` are at their places, now holding the slots (`startup_slot_summoner` ...). `init-trace.mjs` on the `--rust` exe: 127 of
+  127 in the predicted order. The exe has no exit destructor left for those objects (`__dtor_cmdline_param_port` and the others are gone).
+- **The lists at `WinMain`** (`startup-lists-diff.mjs`): settled twice identical; settled against `--rust` identical, element by element:
+  13 command-line parameters, 149 console commands (callbacks named the same), 0 windows (the head is set up, the list is empty: a window
+  is linked by `ui_window::init`, not by its constructor; the plan's "windows link into one list" holds from `ui_init` on, not at start-up).
+- **The globals image at `WinMain`:** settled against `--rust`: 3,177 objects in both, all identical (table_image.md, second form).
+- **The state trace** of the 120 frames: identical in all four runs.
+- **A swap is caught:** a build with `-eax` and `-pack` swapped in `startup/summoner.rs` (made and run, never committed):
+  `startup-lists-diff` says `cmdline: differs at element 6: -eax ... | -pack ...`, "the same elements in another order"; the globals image
+  shows the four parameters' links differ. The state trace of the same run is identical: only these two checks see an order fault.
+
+**Devices still C++ while a unit's start-up objects stay C++:** nothing. The slot is the unit's only initialiser under `RUST_INIT_<UNIT>`.
+
+## 4. The exit destructors (Observed, 2026-12-21)
+
+The list: every `__dtor_` function of the plain experimental x64 exe of 2026-12-20, **180 objects**, 126 of them the script editor's
+windows and gadgets. Each class's destructor was read in its unit. The whole table (object, unit, class, what it does, seen?, decision) is
+`R13\helper_b\exit.md` (the round folder); by class:
+
+| Class (objects) | What the destructor does | Seen by a player or a file? |
+|---|---|---|
+| `ui_button` 46, `ui_inputbox` 25, `ui_static` 18, `ui_listbox` 14, `ui_radio_button` 10, `ui_container` 5, `ui_checkbox` 2 | clears its state bitmaps (button, static), frees list entries (list box), unlocks its mask bitmap (container); then the gadget's: clears `ui_current_gadget` if it is this one, frees its tooltips | no: memory and lock counts |
+| `ui_window` 17 | unless `ui_process` is running: clears its bitmaps, frees or ends its gadgets, unlinks itself, frees its tooltips | no |
+| `CmdLineParam` 14 | frees its argument's heap copy, unlinks itself | no |
+| `StringPool` 14, `NoRlsAllocPool` 3, `s3d_level` 1, `conversation` 1 | frees its heap buffer or blocks (the last two through their pool member) | no |
+| `Character` 3, `container` 1 | `type = 0` (and `num_items = 0`) | no |
+| `effect_object` 2, `cutscene` 1 | empty | no |
+| `camera` 1 (`game_camera`) | if a camera sequence runs: frees it, pops the camera state, clears `game_flags` 0x800 | no |
+| `character_instance` 1 | frees its four buffers | no |
+| `File` 1 (`effect_stream_file`) | closes the file if one is open | no: the stream only reads (mode 1), and the C runtime closes open files at exit anyway. `FileTrace` logs the close if a stream is open at exit |
+
+**Decision: drop all 180, register none.** They run after `WinMain` returns (or at `exit()`), after every handler registered later
+(`key_close`, `mouse_close`, `snd_close`, `timer_close`, `file_shutdown` ...: function code, which stays with its module and is not in
+this table). Dropping them changes no file, no screen and no device state. One trace can see it: `FileTrace`, if an effect stream is
+open at exit (Inferred: rare; not seen).
+
+## 5. What stage 2 must know
+
+- **A unit's start-up objects move together**, with one `STARTUP_SLOT` after the last of them, and the Rust fills them in definition
+  order. A unit that keeps one C++ initialiser for an object it does not move breaks the order inside the unit.
+- **Classes with virtual tables** (`ui_window` and the other gadgets, `effect_object`, `Character` ...) are built by their C++
+  constructor through `modern/rust_startup.cpp` (add one `startup_c_<class>` per class). The 125 editor windows and gadgets need the
+  gadget constructors added there.
+- **Constant start values** become the Rust static's start value once Rust owns the bytes; until then the start function stores them.
+- **No exit destructor is registered** (section 4). A lane that finds a destructor with a visible effect writes it in
+  `R13\lead\requests.md`; the device would then be `startup_c_atexit` from the slot, at the same place.
+- **Checks per unit:** `init-order.mjs` (order), `startup-lists-diff.mjs` and `globals-image-diff.mjs` at `winmain` (settled against the
+  build), each with a planted swap or wrong value once per lane.
+- **With the data tool** (`RUST_DATA_<GROUP>_HAND`): the tool's `extern` declaration replaces `STARTUP_STORAGE`, and the slot stays under
+  `#if defined(RUST_INIT_<UNIT>) || defined(RUST_DATA_<GROUP>_HAND)`. The Rust start function does not change.
+- **Sum.exe's order is the reverse of ours between units** (section 1): harmless today (Inferred); a new list that depends on the order
+  between units would differ from the original.

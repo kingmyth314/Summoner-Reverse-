@@ -562,17 +562,29 @@ int sound_emitter_get_frequency(int emitter)
     return 11025;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define sound_emitter_get_sound cpp_sound_emitter_get_sound
+#endif
 // 0x546c20  Confidence: exact.
 int sound_emitter_get_sound(int emitter)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef sound_emitter_get_sound
+#endif
     if (emitter >= 0 && emitter < SOUND_MAX_EMITTERS)
         return sound_emitters[emitter].sound;
     return -1;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define sound_emitter_get_repeat_delay cpp_sound_emitter_get_repeat_delay
+#endif
 // 0x546c50  Confidence: exact.
 int sound_emitter_get_repeat_delay(int emitter)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef sound_emitter_get_repeat_delay
+#endif
     if (emitter >= 0 && emitter < SOUND_MAX_EMITTERS)
         return sound_emitters[emitter].repeat_delay;
     return 0;

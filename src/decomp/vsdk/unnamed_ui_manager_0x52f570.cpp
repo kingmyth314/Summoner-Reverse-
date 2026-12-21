@@ -31,6 +31,9 @@
 #include "vsdk/gr/gr_font.h"
 #include "vsdk/os/mouse.h"
 #include "vsdk/snd/snd.h"
+#if defined(RUST_INIT_UI_MANAGER) || defined(RUST_DATA_UI_HAND)
+#include "engine/rust/startup_rust.h"
+#endif
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 // ---- objects with constructors, in initialiser order ------------------------------------------------
@@ -40,14 +43,25 @@
 extern RealtimeTimer ui_tooltip_timer;
 extern ui_window ui_window_sentinel;
 #else
+#ifdef RUST_INIT_UI_MANAGER
+STARTUP_STORAGE(RealtimeTimer, ui_tooltip_timer);
+#else
 RealtimeTimer ui_tooltip_timer;                 // 0x2cbf680
+#endif
 // 0x52f590  init_ui_window_sentinel: calls 0x52f5a0 and 0x52f5b0 /
 // 0x52f5a0  ui_window_sentinel_ctor: mov ecx, 0x2cbf718; jmp ui_window::ui_window /
 // 0x52f5b0  ui_window_sentinel_register_dtor: atexit(0x52f5c0) /
 // 0x52f5c0  ui_window_sentinel_dtor: mov ecx, 0x2cbf718; jmp ui_window::~ui_window.
 //           Compiler-generated. Confidence: exact.
+#ifdef RUST_INIT_UI_MANAGER
+STARTUP_STORAGE(ui_window, ui_window_sentinel);
+#else
 ui_window ui_window_sentinel;                   // 0x2cbf718 (next 0x2cbfbfc, prev 0x2cbfc00)
+#endif
 #endif   // data-to-rust
+#if defined(RUST_INIT_UI_MANAGER) || defined(RUST_DATA_UI_HAND)   // the start-up slot (engine/rust/startup_rust.h)
+STARTUP_SLOT(ui_manager)
+#endif
 // 0x52f5d0 / 0x52f5e0  init_ui_tooltip_state (ui_colors3). Compiler-generated.
 #ifdef RUST_DATA_UI_AUTO   // data-to-rust
 extern ui_colors3 ui_tooltip_colors;
@@ -621,9 +635,15 @@ ui_gadget *ui_find_gadget_by_name(const char *name)
     return NULL;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define ui_get_top_modal_window cpp_ui_get_top_modal_window
+#endif
 // 0x530970  Confidence: exact.
 ui_window *ui_get_top_modal_window()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ui_get_top_modal_window
+#endif
     for (ui_window *win = ui_window_sentinel.next; win != &ui_window_sentinel; win = win->next) {
         if ((win->get_flags() & UI_WINDOW_MODAL) && win->is_shown() && !win->is_disabled())
             return win;

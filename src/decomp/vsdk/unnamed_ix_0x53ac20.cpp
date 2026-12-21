@@ -804,6 +804,9 @@ bool ix_linesegment_box_oriented(const vector3 *centre, const matrix *orient, co
     return hit;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define ix_ray_box_oriented cpp_ix_ray_box_oriented
+#endif
 // 0x53d100  Confidence: exact (the direction is rotated before the label is built).
 // 0x53d2a0 atexit_nop_53d2a0: the atexit handler of hi (compiler-generated). Confidence: exact.
 // 0x53d2b0 atexit_nop_53d2b0: the atexit handler of lo (compiler-generated). Confidence: exact.
@@ -811,6 +814,9 @@ bool ix_linesegment_box_oriented(const vector3 *centre, const matrix *orient, co
 bool ix_ray_box_oriented(ix_ray *ray, const vector3 *centre, const matrix *orient, const vector3 *size,
                          vector3 *hit)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ix_ray_box_oriented
+#endif
 #ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
     extern vector3 data__ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E7lorigin __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E7lorigin");
     vector3 (&lorigin) = data__ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E7lorigin;
@@ -840,6 +846,9 @@ bool ix_ray_box_oriented(ix_ray *ray, const vector3 *centre, const matrix *orien
     return r;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define ix_ray_boundingbox cpp_ix_ray_boundingbox
+#endif
 // 0x53d2d0  Confidence: exact (VC6 byte match, m-1020: `inside` is declared and set before the profile
 // label, the binary sets EDI before the constructor call; the array indexing; the binary walks the components with pointer
 // differences). Woo's test: the candidate planes of the outside axes, the largest parameter picks the
@@ -847,6 +856,9 @@ bool ix_ray_box_oriented(ix_ray *ray, const vector3 *centre, const matrix *orien
 bool ix_ray_boundingbox(const vector3 *min, const vector3 *max, const vector3 *origin, const vector3 *dir,
                         vector3 *hit)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ix_ray_boundingbox
+#endif
     int inside = 1;
     profile_label label("ix_ray_boundingbox");
     int quadrant[3];
@@ -995,10 +1007,16 @@ int ix_slab_clip(const vector3 *min, const vector3 *max, const vector3 *p)
 #undef ix_slab_clip
 #endif
 
+#ifdef RUST_EDITOR_WORLD
+#define ix_ray_sphere cpp_ix_ray_sphere
+#endif
 // 0x53d7a0  Confidence: exact (VC6 byte match, match29; was likely) (the label is built after the first three statements). The ray length is
 // not read; t is not written when the origin is inside the sphere (hit = origin).
 bool ix_ray_sphere(vector3 *hit, float *t, ix_ray *ray, float length, const vector3 *centre, float radius)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ix_ray_sphere
+#endif
     vector3 l = *centre - ray->origin;
     float r2 = radius * radius;
     float c = l.dot(l);

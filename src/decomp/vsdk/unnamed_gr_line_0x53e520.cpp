@@ -613,12 +613,18 @@ bool gr_line_quad_3d(const vector3 *p0, const vector3 *p1, float width, gr::Mode
 #endif
 #endif // RUST_VFX_LINES_RETIRED
 
+#ifdef RUST_EDITOR_WORLD
+#define gr_draw_sphere cpp_gr_draw_sphere
+#endif
 // 0x53f720  Confidence: exact (D16102: the two scaled radii in float locals rs / rc, as the binary stores them
 // to the frame, and angle = 0 before step; the eye matrix copies are dead: each axis replaces the matrix; the
 // first point is formed from sin / cos of 0.0 computed at run time). Three circles of 5 to 32 segments (the
 // projected size) around the axes, and a diameter along each circle's normal.
 bool gr_draw_sphere(const vector3 *pos, float radius, gr::Mode mode)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef gr_draw_sphere
+#endif
     vector3 p;
     gr_vertex first, prev, cur, tmp;
     matrix m, m_saved;
@@ -672,11 +678,17 @@ bool gr_draw_sphere(const vector3 *pos, float radius, gr::Mode mode)
     return true;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define gr_draw_arrow_3d cpp_gr_draw_arrow_3d
+#endif
 // 0x53faf0  Confidence: exact (the binary constructs the eight vertices, D1605; the rest matches). sum.symbols' "arrow" is a wire
 // box: the corners pos +- half the size along the three axes of orient, the bottom face, the top face and
 // the four sides.
 bool gr_draw_arrow_3d(const vector3 *pos, const matrix *orient, const vector3 *size, gr::Mode mode)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef gr_draw_arrow_3d
+#endif
     vector3 c[8];
     vector3 h = *size * 0.5f;
     int i;

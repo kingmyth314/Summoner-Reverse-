@@ -70,6 +70,10 @@
 #endif
 #endif
 
+#if defined(RUST_INIT_COMBAT) || defined(RUST_DATA_PARTY_HAND)
+#include "engine/rust/startup_rust.h"
+#endif
+
 // The multiplayer roles as the code tests them (game_flags bit 1 = multiplayer, mp_player bit 0 = host).
 #define MP_HOST   ((game_flags & 2) && mp_local_player && (mp_local_player->flags & 1))
 #define MP_CLIENT ((game_flags & 2) && mp_local_player && !(mp_local_player->flags & 1))
@@ -102,7 +106,11 @@ bool Bloodspots;                                       // 0x94173c (only cmd_blo
 #ifdef RUST_DATA_PARTY_HAND   // data-to-rust
 extern console_command ccmd_bloodspots;
 #else
+#ifdef RUST_INIT_COMBAT
+STARTUP_STORAGE(console_command, ccmd_bloodspots);
+#else
 console_command ccmd_bloodspots("bloodspots", "Toggles Bloodspots", cmd_bloodspots);   // 0x941730
+#endif
 #endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
@@ -141,7 +149,11 @@ void cmd_bloodspots()
 #ifdef RUST_DATA_PARTY_HAND   // data-to-rust
 extern console_command ccmd_death;
 #else
+#ifdef RUST_INIT_COMBAT
+STARTUP_STORAGE(console_command, ccmd_death);
+#else
 console_command ccmd_death("death", "Toggles Debug_death", cmd_death);   // 0x941710
+#endif
 #endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
@@ -655,8 +667,15 @@ bool living_combat_resolve_hit_vs(living_combat *c, living_combat *opp)
 #ifdef RUST_DATA_PARTY_HAND   // data-to-rust
 extern console_command ccmd_Super_power;
 #else
+#ifdef RUST_INIT_COMBAT
+STARTUP_STORAGE(console_command, ccmd_Super_power);
+#else
 console_command ccmd_Super_power("Super_power", "Toggles Super_power", cmd_Super_power);   // 0x941720
+#endif
 #endif   // data-to-rust
+#if defined(RUST_INIT_COMBAT) || defined(RUST_DATA_PARTY_HAND)   // the start-up slot (engine/rust/startup_rust.h)
+STARTUP_SLOT(combat)
+#endif
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
