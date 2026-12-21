@@ -44,7 +44,8 @@ extern "C" void *malloc(size_t n)
     arena_top = at + n;
     return arena + at;
 }
-extern "C" void free(void *) {}
+static unsigned long long free_hash;   // free is a no-op here; what was freed is part of the world
+extern "C" void free(void *p) { free_hash = (free_hash ^ (unsigned long long)((unsigned char *)p - arena)) * 1099511628211ull + 1; }
 extern "C" void *calloc(size_t a, size_t b) { void *p = malloc(a * b); if (p) memset(p, 0, a * b); return p; }
 extern "C" void *realloc(void *p, size_t n) { void *q = malloc(n); if (q && p) memcpy(q, p, n); return q; }
 extern "C" { void *(*__imp_malloc)(size_t) = malloc; void (*__imp_free)(void *) = free;
@@ -201,6 +202,7 @@ struct World {
     void *cb[2];
     int tb_min;
     unsigned long long notes;
+    unsigned long long frees;
     char *blast_buf;
 };
 static World w0, wr;
@@ -214,13 +216,13 @@ static void world_get(World *w)
     memset(w, 0, sizeof *w);   // the padding too: the worlds are compared with memcmp
     w->arena_top = arena_top; w->pool = test_pool; w->cur = Pool; w->cb_index = Common_block_index;
     w->cb[0] = Common_block_allocations[0]; w->cb[1] = Common_block_allocations[1];
-    w->tb_min = *file_objects_textbuffer_min_size(); w->notes = note_hash; w->blast_buf = file_blast_buffer;
+    w->tb_min = *file_objects_textbuffer_min_size(); w->notes = note_hash; w->frees = free_hash; w->blast_buf = file_blast_buffer;
 }
 static void world_set(const World *w)
 {
     arena_top = w->arena_top; test_pool = w->pool; Pool = w->cur; Common_block_index = w->cb_index;
     Common_block_allocations[0] = w->cb[0]; Common_block_allocations[1] = w->cb[1];
-    *file_objects_textbuffer_min_size() = w->tb_min; note_hash = w->notes; file_blast_buffer = w->blast_buf;
+    *file_objects_textbuffer_min_size() = w->tb_min; note_hash = w->notes; free_hash = w->frees; file_blast_buffer = w->blast_buf;
 }
 
 // ---- Rows --------------------------------------------------------------------------------------------------------
@@ -510,6 +512,8 @@ int main(int argc, char **argv)
                      CP(((Mempool_al_cpp *)o)->cpp_Copy((char *)0x1000, msz, nm); return 0));
             test_pool.offset = (unsigned)rint_(sizeof pool_mem / 16) * 16;
             unsigned asz = (rnd() & 7) == 0 ? 0xfffffff0u + rint_(16) : (unsigned)rint_(5000);
+            if ((rnd() & 3) == 0 && asz < 5000)   // an exact fit: offset + the rounded size == the pool's size
+                test_pool.offset = (unsigned)sizeof pool_mem - ((asz + 15) & ~15u) - 16 * (unsigned)rint_(2);
             note_fill = (rnd() & 1) ? 0x5A : -1;
             run_case(R_MP_ALLOC, 0, noprep, RS(return (long long)(size_t)rs_allocators_Mempool_allocate_in_mempool(&test_pool, asz)),
                      CP(return (long long)(size_t)((Mempool_al_cpp *)&test_pool)->cpp_allocate_in_mempool(asz)));

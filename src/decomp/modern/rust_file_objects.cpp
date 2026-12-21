@@ -115,35 +115,38 @@ const char *file_objects_textbuffer_overrun_text_ptr() { return file_objects_tex
 // Rust on the object, its bytes kept, the object restored, the C++ reference (FO_CPP_CONSTRUCT: the public
 // constructor, which is running now, is skipped for it), the two compared byte for byte; the C++'s bytes stay.
 #ifdef RUST_FILE_OBJECTS_CHECK
+// Both sides on scratch copies filled with 0xAA (so a field one side leaves unwritten shows), compared; then the C++
+// reference on the object itself (its public constructor, running now, is skipped for it). rs_call is the Rust
+// constructor (called on the scratch copy, or on the object when nested).
 #define FO_CHECK_CTOR(F, X, Xcpp, rs_call, ...)                                                                        \
     do {                                                                                                              \
-        if (rg_nested(&M, F)) { rs_call; break; }                                                                     \
+        if (rg_nested(&M, F)) { rs_call(this); break; }                                                                     \
         rg_check k;                                                                                                   \
         rg_begin(&k, &M, F);                                                                                          \
-        unsigned char before[sizeof(X)], rs[sizeof(X)];                                                               \
-        memcpy(before, (void *)this, sizeof(X));                                                                      \
-        rs_call;                                                                                                      \
-        memcpy(rs, (void *)this, sizeof(X));                                                                          \
-        memcpy((void *)this, before, sizeof(X));                                                                      \
+        alignas(16) unsigned char sa[sizeof(X)], sb[sizeof(X)];                                                       \
+        memset(sa, 0xAA, sizeof sa);                                                                                  \
+        memset(sb, 0xAA, sizeof sb);                                                                                  \
+        rs_call(sa);                                                                                                  \
         __atomic_fetch_add(&M.cpp[F], 1, __ATOMIC_RELAXED);                                                           \
-        FO_CPP_CONSTRUCT(X, Xcpp, this, ##__VA_ARGS__);                                                               \
-        if (memcmp(rs, (void *)this, sizeof(X)) != 0) {                                                               \
+        FO_CPP_CONSTRUCT(X, Xcpp, sb, ##__VA_ARGS__);                                                                 \
+        if (memcmp(sa, sb, sizeof(X)) != 0) {                                                                         \
             int at = 0;                                                                                               \
-            while (rs[at] == ((unsigned char *)this)[at]) at++;                                                       \
-            rg_note(&k, " byte 0x%x: rust %02x c++ %02x", at, rs[at], ((unsigned char *)this)[at]);                \
+            while (sa[at] == sb[at]) at++;                                                                            \
+            rg_note(&k, " byte 0x%x: rust %02x c++ %02x", at, sa[at], sb[at]);                                        \
         }                                                                                                             \
         if (rg_end(&k))                                                                                               \
             rg_log_diff(&k, "compared calls):%s", k.why);                                                             \
+        FO_CPP_CONSTRUCT(X, Xcpp, this, ##__VA_ARGS__);                                                               \
     } while (0)
 #else
-#define FO_CHECK_CTOR(F, X, Xcpp, rs_call, ...) rs_call
+#define FO_CHECK_CTOR(F, X, Xcpp, rs_fn, ...) rs_fn(this)
 #endif
 
 // ---- The public names (device 1) ------------------------------------------------------------------------------------
 TextFile::TextFile()
 {
     FO_REF_SKIP(this, TextFile);
-    FO_CHECK_CTOR(FO_TEXTFILE_CTOR, TextFile, TextFile_fo_cpp, rs_file_objects_TextFile_ctor(this));
+    FO_CHECK_CTOR(FO_TEXTFILE_CTOR, TextFile, TextFile_fo_cpp, rs_file_objects_TextFile_ctor);
 }
 TextFile::~TextFile()
 {
@@ -172,7 +175,7 @@ unsigned int TextFile::Checksum()
 StringPool::StringPool()
 {
     FO_REF_SKIP(this, StringPool);
-    FO_CHECK_CTOR(FO_STRINGPOOL_CTOR, StringPool, StringPool_fo_cpp, rs_file_objects_StringPool_ctor(this));
+    FO_CHECK_CTOR(FO_STRINGPOOL_CTOR, StringPool, StringPool_fo_cpp, rs_file_objects_StringPool_ctor);
 }
 StringPool::StringPool(char *pool, int max_length, bool allocated) { rs_file_objects_StringPool_ctor_buf(this, pool, max_length, allocated); }
 StringPool::StringPool(int max_length) { rs_file_objects_StringPool_ctor_size(this, max_length); }
@@ -185,18 +188,18 @@ StringPool::~StringPool()
 GameTimer::GameTimer()
 {
     FO_REF_SKIP(this, GameTimer);
-    FO_CHECK_CTOR(FO_GAMETIMER_CTOR, GameTimer, GameTimer_fo_cpp, rs_file_objects_GameTimer_ctor(this));
+    FO_CHECK_CTOR(FO_GAMETIMER_CTOR, GameTimer, GameTimer_fo_cpp, rs_file_objects_GameTimer_ctor);
 }
 RealtimeTimer::RealtimeTimer()
 {
     FO_REF_SKIP(this, RealtimeTimer);
-    FO_CHECK_CTOR(FO_REALTIMETIMER_CTOR, RealtimeTimer, RealtimeTimer_fo_cpp, rs_file_objects_RealtimeTimer_ctor(this));
+    FO_CHECK_CTOR(FO_REALTIMETIMER_CTOR, RealtimeTimer, RealtimeTimer_fo_cpp, rs_file_objects_RealtimeTimer_ctor);
 }
 
 LineFile::LineFile()
 {
     FO_REF_SKIP(this, LineFile);
-    FO_CHECK_CTOR(FO_LINEFILE_CTOR, LineFile, LineFile_fo_cpp, rs_file_objects_LineFile_ctor(this));
+    FO_CHECK_CTOR(FO_LINEFILE_CTOR, LineFile, LineFile_fo_cpp, rs_file_objects_LineFile_ctor);
 }
 LineFile::~LineFile()
 {
@@ -215,7 +218,7 @@ FO_VARIADIC_JMP(void TextBuffer_printf(TextBuffer *tb, const char *fmt, ...), rs
 File::File()
 {
     FO_REF_SKIP(this, File);
-    FO_CHECK_CTOR(FO_FILE_CTOR, File, File_fo_cpp, rs_file_objects_File_ctor(this));
+    FO_CHECK_CTOR(FO_FILE_CTOR, File, File_fo_cpp, rs_file_objects_File_ctor);
 }
 File::~File()
 {
@@ -225,7 +228,7 @@ File::~File()
 FileReader::FileReader()
 {
     FO_REF_SKIP(this, FileReader);
-    FO_CHECK_CTOR(FO_FILEREADER_CTOR, FileReader, FileReader_fo_cpp, rs_file_objects_FileReader_ctor(this));
+    FO_CHECK_CTOR(FO_FILEREADER_CTOR, FileReader, FileReader_fo_cpp, rs_file_objects_FileReader_ctor);
 }
 
 // ---- The C names (device 1) -----------------------------------------------------------------------------------------

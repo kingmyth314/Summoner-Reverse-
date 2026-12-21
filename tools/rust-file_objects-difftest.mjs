@@ -43,7 +43,7 @@ const MUTANTS = [
   ["file_objects", "rs_file_objects_RealtimeTimer_ctor", "(*t).value = -1;", "(*t).value = -2;", "RealtimeTimer::RealtimeTimer"],
   ["file_objects", "rs_file_objects_LineFile_ctor", "(*l).flags = 0;", "", "LineFile::LineFile"],
   ["file_objects", "rs_file_objects_LineFile_dtor", "file_objects_cb_deallocate_from_commonblock((*l).buffer as *mut c_void);", "", "LineFile::~LineFile"],
-  ["file_objects", "rs_file_objects_TextBuffer_ctor", "if sz < min_size {", "if sz <= min_size {", "TextBuffer::TextBuffer"],
+  ["file_objects", "rs_file_objects_TextBuffer_ctor", "sz = min_size;", "sz = min_size + 1;", "TextBuffer::TextBuffer"],
   ["file_objects", "rs_file_objects_TextBuffer_ctor", "wrapping_add(2)", "wrapping_add(3)", "TextBuffer::TextBuffer"],
   ["file_objects", "rs_file_objects_TextBuffer_dtor", "&& !(*t).external", "&& (*t).external", "TextBuffer::~TextBuffer"],
   ["file_objects", "rs_file_objects_TextBuffer_printf", "file_objects_cb_TextBuffer_append(tb, tmp.as_ptr());", "file_objects_cb_TextBuffer_append(tb, tmp.as_ptr().add(1));", "TextBuffer_printf"],
@@ -159,9 +159,10 @@ for (const [i, m] of todo.entries()) {
   const exe = link(buildRust(dir, join(out, `libmut${i}.a`)), `-mut${i}`);   // one name per mutant: a just-run exe can stay locked for a moment
   const { rows, fail, glueDiffs } = runAll(exe, cases, runs);
   const d = rows.get(m[4]) ? rows.get(m[4])[1] : 0;
-  const ok = d > 0 || /differs/.test(glueDiffs);
+  const crashed = /no result/.test(fail);   // a run that crashes under the mutant has seen it too
+  const ok = d > 0 || /differs/.test(glueDiffs) || crashed;
   if (ok) caught++;
-  console.log(`  mutant ${i + 1} ${m[1]} -> ${m[4]}: ${ok ? `caught (${d} differences)` : "NOT CAUGHT"}${fail ? " (a run failed: " + fail.slice(0, 200) + ")" : ""}`);
+  console.log(`  mutant ${i + 1} ${m[1]} -> ${m[4]}: ${ok ? (d > 0 ? `caught (${d} differences)` : crashed ? "caught (the run crashed)" : "caught (glue check)") : "NOT CAUGHT"}${fail ? " (a run failed: " + fail.slice(0, 200) + ")" : ""}`);
 }
 console.log(`file_objects difftest mutants: ${caught} of ${todo.length} caught`);
 process.exit(caught === todo.length ? 0 : 1);

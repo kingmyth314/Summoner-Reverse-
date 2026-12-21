@@ -930,6 +930,26 @@ the order they run.
   objects that differ, matched by name: a Rust-owned object is compared with its C++ original.
 - **With repeatable runs:** `repro-run.mjs --globalsimage` writes `TRACE.globals.txt`.
 
+### Round 12, step 0 (helper_a, added 2026-12-20)
+
+**`[Debug] FillAlloc=<byte>` and `[Debug] AllocTrace=1`** (`modern/repro.cpp`, `include/modern/repro_alloc.h`; notes
+`src/rust/notes/allocators.md`): repeatable runs only (`FixedSeed` or `FixedFrameTime` set). The game's allocator (the C++ of
+`vsdk/memory.cpp` in the clang fixed builds, or the Rust of the module allocators) reports every block it hands out: `operator new`'s
+`malloc` block and `Mempool::allocate_in_mempool`'s block. FillAlloc fills it with the byte (decimal or `0x..`); AllocTrace writes
+`agent\alloctrace.txt` (or `[Debug] AllocTraceFile`): `<ordinal> h <size>` or `<ordinal> m <size> <pool> <offset>` per block of the main
+thread, `E <n>` at each epoch, `#` comments; never a heap address. Not covered by the fill: direct `malloc` callers, the stack,
+`NoRlsAllocPool` reuse. Observed 2026-12-20: built and linked in `--rust`; in-game runs are the game agent's (round 12).
+
+**`tools/alloc-trace-diff.mjs A B [--from-epoch N] [--context K]`**: compares two AllocTrace logs (the ordinal is not compared, the
+rest of each line is); prints `identical (...)` or the first differing line with context and the blocks per epoch; exit 1 on a
+difference, also when one log is shorter.
+
+**`tools/rust-file_objects-difftest.mjs [--cases N] [--seed S] [--runs R] [--no-run] [--mutate NAME|all]`**: the difftest of the modules
+file_objects and allocators and of devices 2 and 3 (`src/rust/notes/devices.md`): each function's Rust export against its C++
+reference (the units' bodies, the derived reference classes, `allocators_cpp`'s operators) from one saved world (the object, a bump
+heap of the driver, a test Mempool, the common block), rows per function; links with `-force:unresolved` (the units' other callees
+are never reached; a name the test does reach and nobody defines jumps to nowhere, so a crash there means a missing stand-in).
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

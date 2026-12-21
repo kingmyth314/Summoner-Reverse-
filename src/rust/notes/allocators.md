@@ -79,6 +79,26 @@ Counts: 22 ported; 9 compared in check mode (Alloc partly), 13 trace-only; 0 lef
 nonzero, the note; off (`0`, the normal case after the first call) it is one load and a branch in both builds. Scenarios
 for the lead's measurement: the 48-level run (level loads allocate most) and one long combat scenario.
 
-## Results
+## Results (Observed 2026-12-20)
 
-See the end of this file (filled in as the checks ran).
+- **Strict sweep** of the eight units (both modules), `VC6_STRICT=1`: 284 matched before, 284 now, **0 lost** (16:2x).
+- **`--rust` link** (commit 3ac66223 + the cfg(test) fix): 259 units, unresolved 0, multiply defined 0, `.addr` written (8,726 rows).
+- **`--retire file_objects,allocators`** link: unresolved 0, multiply defined 0; `llvm-nm -C`: 58 reference symbols of the two
+  modules (`*_fo_cpp::`, `*_al_cpp::`, `allocators_cpp::`, the `cpp_` free functions) in `--rust`, **0** in the retired exe.
+- **cargo test --release**: 266 passed (the two modules are `#![cfg(not(test))]`: game side only).
+- **Difftest** (`tools/rust-file_objects-difftest.mjs`, 3 runs x 3,000 cases): **0 differences in 42 rows** (40 functions, device 2,
+  device 3's `wvsprintfA`); the glue's own check mode ran beside it (no `differs` line).
+- **Mutants**: first pass 36 of 41 caught; the five misses were weak tests or equivalent mutants (an equal-size boundary in the
+  TextBuffer constructor; a `delete` the test's no-op `free` did not see; the pool's exact-fit boundary; two File mutants that crash
+  the run through `File::close` on a fake slot). Fixed (the frees are part of the compared world, an exact-fit case, a crash under a
+  mutant counts as caught and is printed as such); second pass on the five: 7 of 7 caught (two of them by a crash of the run). **All 41 mutants caught.**
+- **In game** (game agent, 2026-12-20 17:30, builds of 006a5185 on main): baseline settled twice: identical logs (6,678 blocks).
+  Settled vs `--rust` on six scenarios (levels48, ls_core-save-load, screens-journal, writer-cutscene-play, writer-journal-shop,
+  combat-phoenix): state trace, GrTrace, GlTrace, PixTrace identical; the allocation logs identical (levels48: 131,810 blocks) once two
+  things are filtered: (1) `--rust` has no blocks of localize's `loc:` pools (Inferred: round 2's Rust owns those tables and does not
+  allocate them from the Mempool; not an allocator difference); (2) settled's first heap block, 43,008 bytes, is missing in `--rust`
+  (**Unknown**: Inferred to be a static initialiser's `new` before WinMain in a unit whose data a Rust module owns; open).
+  FillAlloc=205 settled vs `--rust` (screens-journal): identical. `--rust-check` and the two planted faults: pending (commit 2e84b65b).
+- **The odd pixels of round 11** (settled, two scenarios, twice without and twice with FillAlloc=205): writer-harm-items-enemies showed no
+  odd cell in any run; writer-spells-summons-b had one odd cell in one run **with** the fill (frame 5400). So the fill does not remove them:
+  no evidence that fresh `operator new` / Mempool memory causes them (Observed); reads of `malloc`ed or stack memory are not ruled out.
