@@ -1,0 +1,26 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; an automap with corners: writer-automap-level ran here)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Target (lane console_saves): automap_labels_save
+# (game/unnamed_worldmap_automap_0x42f1e0.cpp) through the console's save_map_labels (cmd_save_map_labels), the only
+# caller; console path (a developer command), no harness command. Also its help form.
+# FILES, FOR THE GAME AGENT: the function opens automap_labels.tbl in the tables path (from tables.vpp when there is no
+# loose copy), writes automap_labels_temp.tbl into the tables path, then deletes automap_labels.tbl and renames the copy
+# (Inferred from the code: a table that lives only in the .vpp cannot be deleted, so it returns 5 there and leaves
+# automap_labels_temp.tbl behind; if the tables path has no folder to write into it returns 4). So BEFORE the runs:
+# note whether the test folder holds a loose automap_labels.tbl or automap_labels_temp.tbl (anywhere under it, e.g.
+# `find "$SUMMONER_GAME" -iname "automap_labels*"`) and copy any loose automap_labels.tbl aside; AFTER each run: delete
+# automap_labels_temp.tbl by its literal path if the run made it, and put a loose automap_labels.tbl back from the copy
+# (or delete it by literal path if the run made it and there was none). The second run must start from the same files
+# as the first. tools/savetest-setup.mjs is not needed (no save is written).
+# The command is sent twice (the second rewrite starts from the first one's result, if any). 600 frames = 10 s.
+#ini ConsoleKeys Numpad1=save_map_labels
+#ini ConsoleKeys Numpad2=help save_map_labels
+atframe 120
+info
+postkey Numpad2
+atframe 180
+postkey Numpad1
+atframe 300
+postkey Numpad1
+atframe 600
+party
+info

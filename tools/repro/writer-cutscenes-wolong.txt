@@ -1,0 +1,27 @@
+# testsaves/playthrough/pt-21-wolong-rosalind-rejoined.sav (Wolong)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Lane path_assets: cutscene::load_files, cutscene_script_load,
+# new_icam_load (and the cutscene player) on cutscene files no scenario in tools/repro names: WolongFlythrough
+# (cutscene.tbl). WolongFlythrough is wolong's.
+# Each is started by the developer console's play_cutscene (cmd_play_cutscene -> cutscene_play; console path, a
+# [ConsoleKeys] key) and stopped by stop_cutscene 2400 frames later, before the next (cmd_stop_cutscene ->
+# cutscene_cleanup; it returns at once when the cutscene has ended). Whether the actors bind after the story moved on
+# is Unknown (writer-cutscene-play did the same with King-Audience-B). An equivalence test, not a claim about the game.
+# 2820 frames = 47 s.
+#ini ConsoleKeys Numpad0=stop_cutscene
+#ini ConsoleKeys Numpad1=play_cutscene WolongFlythrough
+#ini ConsoleKeys NumpadStar=immortal
+atframe 120
+info
+party
+postkey NumpadStar
+atframe 300
+info
+postkey Numpad1
+atframe 600
+info
+capturefull wcs-wolongflythrough
+atframe 2670
+postkey Numpad0
+atframe 2820
+info
+party

@@ -1,0 +1,92 @@
+# testsaves/playthrough/pt-16-lenele-besieged.sav (Lenele's gate, act 2)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Lane path_assets: cutscene::load_files, cutscene_script_load,
+# new_icam_load (and the cutscene player) on cutscene files no scenario in tools/repro names: UrathMyth1a, UrathMyth1b, UrathMyth1c, UrathMyth1d, UrathMyth2a, UrathMyth2b, UrathMyth2c, UrathMyth2d
+# (cutscene.tbl). The party enters TempleInt first as writer-ls-templeint-myth does (harness: exitto TempleInt TempleInt 1, the temple door); the eight myths are the Hierophant's (that scenario's talk may or may not reach them: Unknown).
+# Each is started by the developer console's play_cutscene (cmd_play_cutscene -> cutscene_play; console path, a
+# [ConsoleKeys] key) and stopped by stop_cutscene 1500 frames later, before the next (cmd_stop_cutscene ->
+# cutscene_cleanup; it returns at once when the cutscene has ended). Whether the actors bind after the story moved on
+# is Unknown (writer-cutscene-play did the same with King-Audience-B). An equivalence test, not a claim about the game.
+# 13620 frames = 227 s.
+#ini ConsoleKeys Numpad0=stop_cutscene
+#ini ConsoleKeys Numpad1=play_cutscene UrathMyth1a
+#ini ConsoleKeys Numpad2=play_cutscene UrathMyth1b
+#ini ConsoleKeys Numpad3=play_cutscene UrathMyth1c
+#ini ConsoleKeys Numpad4=play_cutscene UrathMyth1d
+#ini ConsoleKeys Numpad5=play_cutscene UrathMyth2a
+#ini ConsoleKeys Numpad6=play_cutscene UrathMyth2b
+#ini ConsoleKeys Numpad7=play_cutscene UrathMyth2c
+#ini ConsoleKeys Numpad8=play_cutscene UrathMyth2d
+#ini ConsoleKeys NumpadStar=immortal
+atframe 120
+info
+party
+postkey NumpadStar
+atframe 200
+exitto TempleInt TempleInt 1
+atframe 1500
+info
+postkey Numpad1
+atframe 1800
+info
+capturefull wcs-urathmyth1a
+atframe 2970
+postkey Numpad0
+atframe 3000
+info
+postkey Numpad2
+atframe 3300
+info
+capturefull wcs-urathmyth1b
+atframe 4470
+postkey Numpad0
+atframe 4500
+info
+postkey Numpad3
+atframe 4800
+info
+capturefull wcs-urathmyth1c
+atframe 5970
+postkey Numpad0
+atframe 6000
+info
+postkey Numpad4
+atframe 6300
+info
+capturefull wcs-urathmyth1d
+atframe 7470
+postkey Numpad0
+atframe 7500
+info
+postkey Numpad5
+atframe 7800
+info
+capturefull wcs-urathmyth2a
+atframe 8970
+postkey Numpad0
+atframe 9000
+info
+postkey Numpad6
+atframe 9300
+info
+capturefull wcs-urathmyth2b
+atframe 10470
+postkey Numpad0
+atframe 10500
+info
+postkey Numpad7
+atframe 10800
+info
+capturefull wcs-urathmyth2c
+atframe 11970
+postkey Numpad0
+atframe 12000
+info
+postkey Numpad8
+atframe 12300
+info
+capturefull wcs-urathmyth2d
+atframe 13470
+postkey Numpad0
+atframe 13620
+info
+party

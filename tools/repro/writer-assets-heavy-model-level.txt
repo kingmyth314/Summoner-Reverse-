@@ -1,0 +1,63 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (the Lenele palace in act 4; Jekhar in Hero's Platemail, Rosalind)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. A probe for path_assets' vim_reload_bitmaps (never reached): its
+# only caller, character_load, calls it for a character already loaded whose current mesh has a texture handle <= 0.
+# The heroes' heavy mesh is the one place where a loaded character's mesh is replaced at run time
+# (apply_hero_model -> ca_character::reload_mesh: the pool emptied, the other LOD's .vim loaded into it, the old
+# mesh's handles copied over: vim_save_bitmaps / vim_restore_bitmaps). Whether that leaves a handle <= 0 is Unknown;
+# the hero is loaded again by charinfo_create_character_instance at the next level load, which is where the test
+# would show. Frames 1-1300 are writer-records-armour-models-v2 (RAN 2026-12-19: Jekhar's suit off, on, the
+# Warrior's Platemail, the Chainmail Tunic, the Hero's Platemail on again; player path); then the party leaves the
+# level as a level exit does (harness: exitto lenele3a, snowy Lenele, act 4's own neighbour of the palace) with
+# Jekhar in the heavy mesh. The reach line of the coverage run answers the question. 2,400 frames = 40 s.
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2400
+atframe 120
+info
+party
+postkey F6
+atframe 180
+postkey I
+atframe 260
+capturefull wah-260
+atframe 280
+drag 243 230 760 420
+atframe 360
+capturefull wah-360
+atframe 380
+drag 760 454 243 230
+atframe 460
+capturefull wah-460
+atframe 480
+drag 760 432 243 230
+atframe 560
+capturefull wah-560
+atframe 580
+drag 760 409 243 212
+atframe 660
+capturefull wah-660
+atframe 680
+postkey Esc
+atframe 840
+party
+capturefull wah-840
+atframe 860
+postkey I
+atframe 940
+drag 760 432 243 230
+atframe 1020
+capturefull wah-1020
+atframe 1040
+postkey Esc
+atframe 1200
+party
+capturefull wah-1200
+atframe 1300
+info
+exitto lenele3a lenele3a 1
+atframe 2100
+info
+party
+capturefull wah-2100
+atframe 2400
+party
+info

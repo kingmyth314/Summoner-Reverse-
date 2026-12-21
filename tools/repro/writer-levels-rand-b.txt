@@ -1,0 +1,60 @@
+# testsaves/playthrough/pt-15-worldmap-after-serpent-rider.sav (the world map; all four)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. Lane path_assets (the path graph loader, every level) and
+# tables_levels (the level and script tables): the random-encounter levels that no scenario in tools/repro loaded on
+# 2026-12-20 (a scan of level / exitto lines and save headers), each with every script variant its level files hold
+# (the *_script.tbl names in the .vpp): Rand-HillsNite01, Rand-HillsNite01_v2, Rand-HillsNite01_v3, Rand-GrasslandNite01, Rand-GrasslandNite012, Rand-GrasslandNite013.
+# Each is entered as the world map's encounters and level exits do (harness: exitto LEVEL SCRIPT 1, as the fight saves
+# 05 and 06 were made from the world map), one after another, 1,200 frames apart (the state read and a capture 700
+# frames after each entry). immortal on (an encounter may attack). Entry 1 is assumed to exist in each (Inferred from
+# the other random levels); a level whose entry or script does not exist shows in the info lines. An equivalence test,
+# not a claim about the game. 7400 frames = 123 s.
+#ini ConsoleKeys Numpad5=immortal
+atframe 100
+info
+party
+postkey Numpad5
+atframe 200
+info
+exitto Rand-HillsNite01 Rand-HillsNite01 1
+atframe 900
+info
+party
+capturefull wlrb-rand-hillsnite01
+atframe 1400
+info
+exitto Rand-HillsNite01 Rand-HillsNite01_v2 1
+atframe 2100
+info
+party
+capturefull wlrb-rand-hillsnite01_v2
+atframe 2600
+info
+exitto Rand-HillsNite01 Rand-HillsNite01_v3 1
+atframe 3300
+info
+party
+capturefull wlrb-rand-hillsnite01_v3
+atframe 3800
+info
+exitto Rand-GrasslandNite01 Rand-GrasslandNite01 1
+atframe 4500
+info
+party
+capturefull wlrb-rand-grasslandnite01
+atframe 5000
+info
+exitto Rand-GrasslandNite01 Rand-GrasslandNite012 1
+atframe 5700
+info
+party
+capturefull wlrb-rand-grasslandnite012
+atframe 6200
+info
+exitto Rand-GrasslandNite01 Rand-GrasslandNite013 1
+atframe 6900
+info
+party
+capturefull wlrb-rand-grasslandnite013
+atframe 7400
+info
+party
