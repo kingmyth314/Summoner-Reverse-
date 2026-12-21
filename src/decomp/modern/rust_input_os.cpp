@@ -39,6 +39,7 @@
 #include "vsdk/os/console.h"
 #include "vsdk/os/vstring.h"
 #include "vsdk/gr/gr.h"
+#include "vsdk/ui/ui.h"
 #include "summoner/summoner.h"
 #include "summoner/gameplay.h"
 #include "summoner/player/player.h"
@@ -773,6 +774,7 @@ extern "C" os_msg_handler input_os_wp_handlers[32] = {WP4(0), WP4(4), WP4(8), WP
 extern "C" {
 int input_os_c_poll_input_events() { return PollInputEvents(); }
 int input_os_c_interface_frame(int key) { return interface_frame(key); }
+int input_os_c_ui_process(int key, bool clear_clicks) { return ui_process(key, clear_clicks); }
 bool input_os_c_interface_screen_is_fullscreen() { return interface_screen_is_fullscreen(); }
 void input_os_c_camera_frame() { game_camera.frame(); }
 bool input_os_c_ui_message_box_is_active() { return ui_message_box_is_active(); }

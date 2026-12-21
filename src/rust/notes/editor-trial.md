@@ -32,7 +32,10 @@ trace).
   - It makes the editor usable by a player of the 64-bit build who turns it on (`[Debug] ScriptEditorKey`), which Sum.exe's
     editor never was. If the owner wants the player's editor as deaf as the original's, the alternative is to gate the two
     lines on agent mode. Open question.
-  - Only the C++ `input_drain_events` has it. Under `--rust` the Rust `input_os` module owns that function, so **round 13
+  - **Done, round 13 (2026-12-21):** `input_os.rs` has the same lines with the same agent-mode gate. They call `ui_process` through the glue
+    (`input_os_c_ui_process`), which is `rs_ui_widgets_ui_process` under `--rust` and the compared pair under `--rust-check`. Observed in the
+    difftest only (agent mode on and off, both ways of losing the lines caught); the editor itself is the editor agent's test.
+  - Only the C++ `input_drain_events` had it until then. Under `--rust` the Rust `input_os` module owns that function, so **round 13
     adds the same two lines to the Rust** (`src/rust/pathfinding/src/input_os.rs`), or the Rust editor gets no input.
 - **Sum.exe, the same lines in memory.** For the comparison the original got the same input path, written over
   `input_drain_events` with the SummonerFix agent's `pokecode`: first `pokecode 434440 c3` (a `ret`, so no frame runs the half
