@@ -127,13 +127,25 @@ void cmd_precalc_vis_method()
     }
 }
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pathfinding_atexit_free cpp_pathfinding_atexit_free
+#endif
 // 0x49c950  Confidence: exact. Registered by pathfinding_init; the second call is a tail jump.
 void pathfinding_atexit_free()
 {
     ai_path_free(pf_debug_path);
     pathfinding_free_graph();
 }
+#ifdef RUST_PATH_ASSETS
+#undef pathfinding_atexit_free
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pf_read_edges cpp_pf_read_edges
+#endif
 // 0x49c970  Confidence: likely (the loop shape: a down-counter without an entry test, the count being
 // known non-zero). Appends the file's edge records to pf_edges; returns the first. max_edges is unused.
 pf_edge *pf_read_edges(int *count, File *f, int max_edges)
@@ -158,7 +170,15 @@ pf_edge *pf_read_edges(int *count, File *f, int max_edges)
     } while (--n);
     return first;
 }
+#ifdef RUST_PATH_ASSETS
+#undef pf_read_edges
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pf_read_typed_refs cpp_pf_read_typed_refs
+#endif
 // 0x49ca20  Confidence: exact. The BSP nodes of a graph; children as indices into the same block.
 void pf_read_typed_refs(File *f, int count, pf_bsp *nodes)
 {
@@ -191,7 +211,15 @@ void pf_read_typed_refs(File *f, int count, pf_bsp *nodes)
             b->back = NULL;
     }
 }
+#ifdef RUST_PATH_ASSETS
+#undef pf_read_typed_refs
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pf_compute_graph_bounds cpp_pf_compute_graph_bounds
+#endif
 // 0x49caf0  Confidence: exact. The first cell's bounds are copied as one rect2d (the 16-byte copy
 // through `lea edx, [ecx + 0xc]`, D1200), the others widen it.
 void pf_compute_graph_bounds()
@@ -221,7 +249,15 @@ void pf_compute_graph_bounds()
         }
     }
 }
+#ifdef RUST_PATH_ASSETS
+#undef pf_compute_graph_bounds
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pf_read_edge_list cpp_pf_read_edge_list
+#endif
 // 0x49cbd0  Confidence: exact. One wall-grid cell: an int, the wall count and the wall indices.
 void pf_read_edge_list(File *f, pf_grid_cell *cell)
 {
@@ -237,7 +273,15 @@ void pf_read_edge_list(File *f, pf_grid_cell *cell)
     for (i = 0; i < n; i++)
         cell->walls[i] = &pf_edges[f->read_int(0, 0)];
 }
+#ifdef RUST_PATH_ASSETS
+#undef pf_read_edge_list
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pf_read_region cpp_pf_read_region
+#endif
 // 0x49cc50  Confidence: exact. The wall grid of a graph.
 void pf_read_region(File *f, pf_grid *grid)
 {
@@ -269,7 +313,15 @@ void pf_read_region(File *f, pf_grid *grid)
         }
     }
 }
+#ifdef RUST_PATH_ASSETS
+#undef pf_read_region
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pf_skip_node_floats cpp_pf_skip_node_floats
+#endif
 // 0x49cd90  Confidence: exact. A second copy of the node coordinates, dropped.
 void pf_skip_node_floats(File *f)
 {
@@ -280,7 +332,15 @@ void pf_skip_node_floats(File *f)
         f->read_float(0, 0);
     }
 }
+#ifdef RUST_PATH_ASSETS
+#undef pf_skip_node_floats
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pathfinding_load_graph cpp_pathfinding_load_graph
+#endif
 // 0x49cdd0  Confidence: likely (statement order of the pool reads is the code's; where the memory-size
 // subtraction sits and the loop forms are guesses). Loads <level>.pfg from the internal path into
 // level_mempool. Version 0x6d only (the >= 0x6c branches are always taken); -4 from File::open (no
@@ -537,7 +597,15 @@ int pathfinding_load_graph(const char *level_name)
     sprintf(string_buffer, "PFG memory size: %d\n", pf_mem_size);
     return f.close();
 }
+#ifdef RUST_PATH_ASSETS
+#undef pathfinding_load_graph
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define ai_path_pool_init cpp_ai_path_pool_init
+#endif
 // 0x49d930  Confidence: exact. Threads the pool backwards (the last node heads the free list). The
 // peak counter starts at 500, half the pool (as in the binary).
 void ai_path_pool_init()
@@ -553,6 +621,10 @@ void ai_path_pool_init()
     ai_path_used = 0;
     ai_path_peak_used = 500;
 }
+#ifdef RUST_PATH_ASSETS
+#undef ai_path_pool_init
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_PATHFINDING_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PATHFINDING
@@ -568,6 +640,10 @@ int pf_next_search_id()
 #endif
 #endif // RUST_PATHFINDING_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pathfinding_init cpp_pathfinding_init
+#endif
 // 0x49d980  Confidence: exact (VC6 byte match, match27: the pointer stores written before the two memsets,
 // which 8966 schedules after them with the memsets' zero EAX; the atexit argument is pushed before them).
 void pathfinding_init()
@@ -590,7 +666,15 @@ void pathfinding_init()
     memset(pf_layer_links, 0, sizeof(pf_layer_links));
     atexit(pathfinding_atexit_free);
 }
+#ifdef RUST_PATH_ASSETS
+#undef pathfinding_init
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define pathfinding_free_graph cpp_pathfinding_free_graph
+#endif
 // 0x49d9f0  Confidence: exact (VC6 byte match) (whether the `if (p) p = NULL` pairs were a free macro that expands to
 // nothing for mempool memory). Nothing is freed: the arrays live in level_mempool.
 void pathfinding_free_graph()
@@ -642,6 +726,10 @@ void pathfinding_free_graph()
     memset(pf_layer_links, 0, sizeof(pf_layer_links));
     avoid_seglists_clear_refs();
 }
+#ifdef RUST_PATH_ASSETS
+#undef pathfinding_free_graph
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_PATHFINDING_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PATHFINDING

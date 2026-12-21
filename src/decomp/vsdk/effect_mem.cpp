@@ -106,6 +106,26 @@ fx_recb0 *fx_recb0_list;                          // 0x2c9f990
 bool effects_preload_done;                        // 0x2c9f994 set by effects_load_preload_rfx
 int effects_num_bases;                            // 0x2c9f998
 int effects_num_names;                            // 0x2c9f99c
+
+#ifdef RUST_PATH_ASSETS
+// The Rust port, round 12 (src/rust/notes/path_assets.md): effects_load_bases' first statements on this unit's statics
+// (effects_name_order, effects_name_map, effects_string_buffer), which the Rust cannot name: the five memsets and the
+// order table, then the string pool's Init, in the C++ order. Not original code.
+extern "C" void path_assets_effects_reset_statics()
+{
+    memset(effects_stream_slots, 0xff, sizeof(effects_stream_slots));
+    memset(effects_stream_slots_b, 0xff, sizeof(effects_stream_slots_b));
+    memset(effect_base_stream_users, 0, sizeof(effect_base_stream_users));
+    memset(effects_name_map, 0xff, sizeof(effects_name_map));
+    memset(effect_base_names, 0, sizeof(effect_base_names));
+    for (unsigned int i = 0; i < MAX_EFFECT_NAMES; i++)
+        effects_name_order[i] = i;
+}
+extern "C" void path_assets_effects_string_pool_init()
+{
+    effects_string_pool.Init(effects_string_buffer, sizeof(effects_string_buffer), false);
+}
+#endif
 // Not placed: 0x2c90a70-0x2c98a6f and 0x2c98a8c-0x2c98a8f lie inside this unit's .bss; none of this
 // unit's functions uses them.
 // The mesh object's face-uv scratch array fills 0x2c98a90-0x2c9f1af (2200 x 0xc bytes) of this unit's .bss;
@@ -676,6 +696,10 @@ void effect_base_set_info(unsigned int index, ushort num_nodes, int table_size, 
 #endif
 #endif // RUST_EFFECT_MEM_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define effect_base_read cpp_effect_base_read
+#endif
 // 0x51c8b0  Confidence: exact (EH frame for the File destructor; the header is read into an
 // effect_base-shaped local, 0x14 bytes). The open and read failures return from inside the File block
 // (D15102): with two exits there 8966 pushes ESI at the entry, as the binary does.
@@ -701,6 +725,10 @@ void effect_base_read(unsigned int index, int *out_nodes, int *out_table_size, i
         *out_version = hdr.version;
     }
 }
+#ifdef RUST_PATH_ASSETS
+#undef effect_base_read
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_EFFECT_MEM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EFFECT_MEM
@@ -886,6 +914,10 @@ void effects_init_pools()
 #endif
 #endif // RUST_EFFECT_MEM_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define effects_load_bases cpp_effects_load_bases
+#endif
 // 0x51cf60  Confidence: likely (D24701: category is not reset per line, as the binary; the parser
 // sets it before every success). Returns -1 (File destructor only, no close) when a parse fails,
 // which includes reaching the end of the file through lines without entries. The inner _stricmp
@@ -958,6 +990,10 @@ int effects_load_bases()
     f.close();
     return 0;
 }
+#ifdef RUST_PATH_ASSETS
+#undef effects_load_bases
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_EFFECT_MEM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EFFECT_MEM

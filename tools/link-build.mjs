@@ -236,6 +236,7 @@ const RETIRE = {
   allocators: bodiesOnly("ALLOCATORS", ["vsdk/memory.cpp", "vsdk/norlsallocpool.cpp"]),   // round 12 (helper_a)
   tables_levels: bodiesOnly("TABLES_LEVELS", ["game/gameplay.cpp", "game/level_scripts.cpp", "game/level_scripts_common.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_worldmap_automap_0x42f1e0.cpp"]),
   tables_game: bodiesOnly("TABLES_GAME", ["game/boss_ai.cpp", "game/gamesound.cpp", "game/items.cpp", "game/new_credits.cpp", "game/spells.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp", "game/unnamed_experience_0x489930.cpp", "vsdk/unnamed_snd_0x5204c0.cpp"]),   // round 12 (2026-12-20)
+  path_assets: bodiesOnly("PATH_ASSETS", ["game/characterinfo.cpp", "game/pathfinding.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "game/unnamed_icam_0x410760.cpp", "vsdk/character.cpp", "vsdk/effect_mem.cpp", "vsdk/gr_font.cpp", "vsdk/skeleton.cpp"]),   // round 12
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);

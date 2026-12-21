@@ -40,6 +40,10 @@ struct new_icam_data {
 };
 LAYOUT_CHECK(new_icam_data, sizeof(new_icam_data) == 0x3628);
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define new_icam_load cpp_new_icam_load
+#endif
 // 0x410760  Confidence: exact (VC6 bytes match; the stores of an entry: offset as one vector3 assignment, the three PBH
 // floats one by one, as the fld / fstp pairs read; the first float load is scheduled before the flag
 // store). Two sections, each up to "#End": items (item_type_find), then characters (charinfo_find_by_name);
@@ -111,6 +115,10 @@ void new_icam_load(void *table_arg, const char *filename)
     }
     tf.Close();
 }
+#ifdef RUST_PATH_ASSETS
+#undef new_icam_load
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE

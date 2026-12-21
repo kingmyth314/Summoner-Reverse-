@@ -339,6 +339,10 @@ vim *vim_load_file(FileReader *r, int bm_arg)
 #endif
 #endif // RUST_SKELETON_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define vim_load cpp_vim_load
+#endif
 // 0x543920  Confidence: exact (the error text is formatted into a local buffer and never shown; the
 // message call of the original was probably compiled out).
 vim *vim_load(const char *name, int bm_arg)
@@ -361,7 +365,15 @@ vim *vim_load(const char *name, int bm_arg)
     f.close();
     return mesh;
 }
+#ifdef RUST_PATH_ASSETS
+#undef vim_load
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define vim_reload_bitmaps cpp_vim_reload_bitmaps
+#endif
 // 0x543a80  Confidence: exact.
 void vim_reload_bitmaps(const char *name, vim *mesh)
 {
@@ -370,6 +382,11 @@ void vim_reload_bitmaps(const char *name, vim *mesh)
     char base[VIM_NAME_LEN] = "";
     char fname[VIM_NAME_LEN] = "";
     vim_header hdr;
+#if defined(RUST_PATH_ASSETS) || defined(SETTLE_UNINIT)
+    // Round 12 (path_assets.md, step 3): vim_header's constructor is empty and a short header leaves fields
+    // unwritten (read_vector stops) that vim_read copies into the mesh; both sides start from zeros.
+    memset((void *)&hdr, 0, sizeof hdr);
+#endif
 
     file_strip_ext(base, name);
     file_change_ext(fname, base, "vim");
@@ -380,6 +397,10 @@ void vim_reload_bitmaps(const char *name, vim *mesh)
         f.close();
     }
 }
+#ifdef RUST_PATH_ASSETS
+#undef vim_reload_bitmaps
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON

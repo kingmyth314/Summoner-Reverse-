@@ -64,6 +64,10 @@ int cutscene_navpoint_count;                          // 0x257e96c
 float cutscene_time;                                  // 0x257e970
 char cutscene_script_name[0x24];                      // 0x257e974 "" when no script is loaded
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define cutscene_script_load cpp_cutscene_script_load
+#endif
 // 0x4ed0f0  Confidence: likely (the unused File local is from the code: it is constructed first and
 // destroyed last, with its own EH state 0; the debug sprintf's buffer is never printed). (cutscene name, with
 // or without "_cscript.tbl") Loads the cutscene script of the current level: the old script is unloaded,
@@ -107,6 +111,10 @@ bool cutscene_script_load(const char *name)
     sprintf(text, "Cutscene script string pool usage: %d bytes\n", cutscene_script_stringpool.GetLength());
     return true;
 }
+#ifdef RUST_PATH_ASSETS
+#undef cutscene_script_load
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifdef RUST_GAME_MISC
 #define cutscene_script_unload cpp_cutscene_script_unload

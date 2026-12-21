@@ -409,6 +409,10 @@ int gr_font_create(const char *name)
 #endif
 #endif // RUST_GR2D_RETIRED
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_PATH_ASSETS
+#define gr_font_read_file cpp_gr_font_read_file
+#endif
 // 0x508970  Confidence: exact (VC6 byte match, match23; was likely; kern pair addressing, see the loop).
 // Version 0 files have no format field (4-bit alpha) and two extra ints after the kern count;
 // versions above 1 are fatal. Each kern pair is two read_int8 and one raw 1-byte File::read.
@@ -481,6 +485,10 @@ bool gr_font_read_file(const char *name, Font *f)
     file.close();
     return true;
 }
+#ifdef RUST_PATH_ASSETS
+#undef gr_font_read_file
+#endif
+#endif // RUST_PATH_ASSETS_RETIRED
 
 #ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
