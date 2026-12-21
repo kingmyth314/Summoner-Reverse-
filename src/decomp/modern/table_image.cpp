@@ -143,7 +143,7 @@ static bool want_dump(const char *table)
 }
 
 // ---- ranges: tables, pools and buffers a pointer can point into (rebuilt at every point) ----
-struct ti_range { const char *name; unsigned long long lo, hi; size_t stride; };
+struct ti_range { const char *name; unsigned long long lo, hi; size_t stride; bool mempool; };
 static ti_range ranges[256];
 static int num_ranges;
 static unsigned long long image_lo, image_hi;
@@ -157,6 +157,7 @@ static void range_add(const char *name, const void *p, size_t size, size_t strid
     r.lo = (unsigned long long)(size_t)p;
     r.hi = r.lo + size;
     r.stride = stride;
+    r.mempool = false;
 }
 
 static const ti_range *range_find(unsigned long long a)
@@ -309,10 +310,14 @@ static bool in_union()
 // A pointer that resolves nowhere: "ptr?" / "str?", counted, and its address on the D line only (not hashed). Inside a
 // union it is "alias" and not counted: another member of the union reads the same bytes (ItemType's armour textures
 // over the weapon block).
-static bool raw_unresolved;   // the current field is "~name" in the table's list
+static int raw_unresolved;    // the current field is "~name" in the table's list (2: a value outside a table)
 static char raw_text[24];
 static const char *fallback(const char *what, unsigned long long a)
 {
+    if (raw_unresolved == 2) {
+        _snprintf(raw_text, sizeof raw_text, "raw:%llx", a);
+        return raw_text;
+    }
     if (in_union())
         return "alias";
     if (raw_unresolved) {
@@ -365,6 +370,27 @@ static void fmt_ptr(char *out, size_t n, const void *p)
         return;
     }
     const ti_range *r = range_find(a);
+    // a "~" field (numbers or pointers): only a table's record counts as a pointer (a number that falls into a memory pool
+    // would name another offset in another build: pf_bsp's data, Observed 2026-12-20)
+    if (raw_unresolved && (!r || !r->stride)) {
+        // two 32-bit values in the 64-bit field (pf_bsp's data: 0x011e8260_011e9c28): each half against the tables
+        const ti_range *h[2] = { range_find(a & 0xffffffffull), range_find(a >> 32) };
+        if ((h[0] && h[0]->stride) || (h[1] && h[1]->stride)) {
+            size_t k = 0;
+            for (int i = 0; i < 2; i++) {
+                unsigned long long v = i ? a >> 32 : a & 0xffffffffull;
+                if (h[i] && h[i]->stride)
+                    k += _snprintf(out + k, n - k, "%s&%s[%llu]+%llu", i ? ":" : "h:", h[i]->name, (v - h[i]->lo) / h[i]->stride, (v - h[i]->lo) % h[i]->stride);
+                else
+                    k += _snprintf(out + k, n - k, "%s%llx", i ? ":" : "h:", v);
+            }
+            return;
+        }
+        raw_unresolved = 2;
+        _snprintf(out, n, "%s", fallback("ptr?", a));
+        raw_unresolved = 1;
+        return;
+    }
     if (r) {
         unsigned long long off = a - r->lo;
         if (r->stride)
@@ -654,7 +680,14 @@ static int ti_cb(const char *fmt, ...)
         return 0;
     }
     switch (v.conv) {
-    case 's': fmt_str(buf, sizeof buf, v.s); break;
+    case 's':
+        // only char * is text: clang passes unsigned char * (ubyte *, bone_weights) with %s too, and reading it to a NUL
+        // ran into heap bytes (Observed 2026-12-20)
+        if (strstr(type, "unsigned char") || !strncmp(type, "ubyte", 5) || !strncmp(type, "const ubyte", 11) || strstr(type, "signed char"))
+            fmt_ptr(buf, sizeof buf, v.s);
+        else
+            fmt_str(buf, sizeof buf, v.s);
+        break;
     case 'p':
         {
             // a PTR32 field (__ptr32 __uptr) reaches here with its upper half undefined (Observed 2026-12-20: door_info's
@@ -676,12 +709,15 @@ static int ti_cb(const char *fmt, ...)
         _snprintf(buf, sizeof buf, "%lld", v.i);
         break;
     }
-    if (!strncmp(name, "_unk", 4) && v.conv != 'f' && v.conv != 's' && v.conv != 'p') {
+    if (!strncmp(name, "_unk", 4) && !raw_unresolved && v.conv != 'f' && v.conv != 's' && v.conv != 'p') {
         // an "_unk" whole number that holds an address of the exe image or of a registered range is the int member of
         // an anonymous union over a pointer (clang's dump lists such members as the record's own: script_action's
         // _unk08 over its text, door_info's _unk5c/_unk60/_unk70; Observed 2026-12-20): hashed as the pointer
         unsigned long long a = (unsigned long long)v.i & 0xffffffffull;
-        if (a && ((a >= image_lo && a < image_hi) || range_find(a))) {
+        // (not into a memory pool: a number there would name another offset in another build)
+        const ti_range *ur = a ? range_find(a) : NULL;
+        if (ur ? !ur->mempool : (a >= image_lo && a < image_hi && !(a >= (unsigned long long)(size_t)level_mempool.destination &&
+                                                                  a < (unsigned long long)(size_t)level_mempool.destination + level_mempool.size))) {
             char pb[200];
             fmt_ptr(pb, sizeof pb, (const void *)(size_t)a);
             _snprintf(buf, sizeof buf, "as-ptr:%s", pb);
@@ -816,7 +852,24 @@ static pf_counts pf_count()
     return c;
 }
 // the BSP nodes in pool order (a walk of the trees visits shared subtrees again and again: 15 million records in one level)
-static void pf_bsps() { if (pf_bsp_pool) recs(pf_bsp_pool, pf_count().bsp); }
+// data is written only for types 1 (a node) and 2 (an edge) (pf_read_typed_refs, pathfinding.cpp:163): for type 3 it is
+// never written and holds what level_mempool held before (it differed between runs: Observed 2026-12-20)
+static void pf_bsps()
+{
+    if (!pf_bsp_pool)
+        return;
+    int n = pf_count().bsp;
+    char b[200];
+    for (int i = 0; i < n; i++) {
+        const pf_bsp &x = pf_bsp_pool[i];
+        rec_begin(i);
+        _snprintf(b, sizeof b, "%d", x.type); emit("type", b);
+        if (x.type == 1 || x.type == 2) { fmt_ptr(b, sizeof b, x.data); emit("data", b); }
+        fmt_ptr(b, sizeof b, x.front); emit("front", b);
+        fmt_ptr(b, sizeof b, x.back); emit("back", b);
+        rec_end();
+    }
+}
 static void pf_grid_walk()
 {
     int k = 0;
@@ -980,8 +1033,10 @@ static void ca_char_table()
         if (!(c.flags & CA_LOADED))
             continue;
         rec(k++, &c);
-        for (int a = 0; a < c.num_anims && a < 100; a++)
-            rec(k++, c.skeletons[a]);
+        // not the skeletons themselves: a character that stays CA_LOADED over a level change keeps pointers into the
+        // emptied level_mempool, and its skeletons then read whatever the next level put there (Observed 2026-12-20:
+        // rot_keys, morphs and trigger names of garbage, different per build and per run). Their pointers are hashed
+        // as level_mempool offsets in the record.
     }
 }
 
@@ -1096,7 +1151,7 @@ static const ti_table ti_tables[] = {
     T_ARR("navpoints", navpoints, navpoint_count, NULL)
     T_ARR("script_objects", script_objects, script_object_count, "path,timer,handle")
     T_ARR("lc_entries", lc_entries, lc_entry_count, NULL)
-    { "doors", [] { recs(level_s3d.door_records, level_s3d.door_records ? level_s3d.num_door_records : 0); }, NULL },
+    { "doors", [] { recs(level_s3d.door_records, level_s3d.door_records ? level_s3d.num_door_records : 0); }, "_unk78" },   // run-time heap pointers in an unnamed byte block (Observed 2026-12-20)
     T_ARR("level_items", level_items, level_item_count, NULL)
     { "cutscenes", cutscene_table, NULL },
     T_ARR("automap_labels", automap_labels, automap_num_labels, NULL)
@@ -1109,9 +1164,9 @@ static const ti_table ti_tables[] = {
     { "pf_graphs", [] { recs(&pf_graphs[0][0], PF_NUM_SIZES * PF_MAX_LAYERS); }, NULL },
     { "pf_vis_nodes", pf_vis_nodes, "next_open,parent,g,f" },
     { "pf_links", pf_links, NULL },
-    { "pf_cells", pf_cells, NULL },
-    { "pf_bsp", pf_bsps, "~data" },   // a leaf's data is numbers, not a node or edge (Observed: 0x2200a0009f)
-    { "pf_grid", pf_grid_walk, "~cells" },   // Unknown: some rows' cells read as two floats (raw, not counted; see the notes)
+    { "pf_cells", pf_cells, "_unk08" },   // never written by the loader, read nowhere (name scan of game/pathfinding*.cpp): stale level_mempool bytes
+    { "pf_bsp", pf_bsps, NULL },
+    { "pf_grid", pf_grid_walk, NULL },   // a few rows' cells point outside the cell pool (heap, or two floats): ptr?, counted (notes)
     { "pf_misc", [] {
         rec(0, &pf_bounds);
         bytes(pf_layer_links, sizeof pf_layer_links);
@@ -1170,6 +1225,13 @@ static void build_ranges()
     if (pf_nodes || pf_bsp_pool) {
         pf_counts c = pf_count();
         if (pf_bsp_pool) range_add("pf_bsp", pf_bsp_pool, (size_t)c.bsp * sizeof(pf_bsp), sizeof(pf_bsp));
+        if (pf_cell_pool) {
+            int cells = 0;
+            for (int s2 = 0; s2 < PF_NUM_SIZES; s2++)
+                for (int l = 0; l < PF_MAX_LAYERS; l++)
+                    for (const pf_cell *q = pf_graphs[s2][l].cells; q && cells < 1000000; q = q->next) cells++;
+            range_add("pf_cells", pf_cell_pool, (size_t)cells * sizeof(pf_cell), sizeof(pf_cell));
+        }
         if (pf_vis_node_pool) range_add("pf_vis_nodes", pf_vis_node_pool, (size_t)c.vis * sizeof(pf_vis_node), sizeof(pf_vis_node));
         if (pf_link_pool) range_add("pf_link_pool", pf_link_pool, (size_t)c.links * sizeof(*pf_link_pool), sizeof(*pf_link_pool));
         if (pf_grid_row_pool) range_add("pf_grid_rows", pf_grid_row_pool, (size_t)c.rows * sizeof(pf_grid_row), sizeof(pf_grid_row));
@@ -1202,8 +1264,10 @@ static void build_ranges()
                                        "joseph_model_mempool", "jekhar_char_mempool", "jekhar_model_mempool", "flece_char_mempool",
                                        "flece_model_mempool", "rosalind_char_mempool", "rosalind_model_mempool" };
     for (int i = 0; i < COUNTOF(mps); i++)
-        if (mps[i]->destination && mps[i]->size)
+        if (mps[i]->destination && mps[i]->size) {
             range_add(mpn[i], mps[i]->destination, mps[i]->size, 0);
+            ranges[num_ranges - 1].mempool = true;
+        }
 }
 
 // A fault inside a walker: the table, record and field in the log (the game still crashes; this names the walker).
