@@ -497,6 +497,38 @@ rlib. The tool runs `cargo build --release --offline` and writes `build/spike/<N
 the walk-masad trace is identical to link-build's `--rust` exe.
 `tools/addr-table.mjs` (`writeX64AddrTable`) is the x64 `.addr` writer, moved out of link-build and shared by both tools.
 
+## `tools/data-to-rust.mjs` and `tools/glue-collapse.mjs` (round 12's pilots)
+
+Added 2026-12-20 (round 12; results in `src/rust/notes/pilots-r12.md`). Both read a finished 64-bit clang build; neither runs the game.
+
+**`data-to-rust.mjs`** writes Rust definitions for the data objects of one C++ unit from its object file: the types from the DWARF
+debug information (its own reader: llvm-mingw has no `llvm-dwarfdump`), the start values from the section bytes and relocations (string
+pointers become `c"..."`), the alignment clang gives (arrays of 16 bytes or more: 16). Each structure gets a compile-time size assert;
+a union, a bitfield or a packed layout becomes its bytes. What it cannot do (a dynamic initialiser, a vtable, internal linkage, no debug
+information, a relocation it cannot place, a pointer into `.rdata` that is not a literal) it marks `BY HAND`, with a zeroed placeholder.
+About 1 s per unit; the survey of all units about 10 s (`--rsdir` also writes each unit's Rust, to compile them all).
+
+```
+node tools/data-to-rust.mjs build/link-exp-clang-x64-rust/obj/game_new_journal.obj --except '^journal_repeat_timer$' --out FILE.rs
+node tools/data-to-rust.mjs --survey build/link-exp-clang-x64-rust [--units RE] [--tsv FILE] [--rsdir DIR]
+```
+
+Checked (Observed, 2026-12-20): `game/new_journal.cpp`, 36 of 37 objects generated, linked and run in the data pilot exe (4 scenarios
+identical to the settled build); of the census's 2,460 live data objects it flags none on 2,037; the Rust of all 211 units compiles.
+
+**`glue-collapse.mjs`** finds a module's callbacks (`rs_<m>_cb_*` that its Rust calls) that only pass the call on: it follows each through
+the disassembly, and a hop counts only if the function is one `jmp`; a chain ending in a Rust export collapses. `--write` adds
+`#[cfg_attr(feature = "retired_<m>", link_name = "rs_<target>")]` on the Rust declaration's own line (no line moves) and puts the C++ definition under
+`#ifndef RUST_<M>_RETIRED` (link-build passes the cargo feature only for `--retire` with that module; it exists for `ls_common` so far).
+About 4 s.
+
+```
+node tools/glue-collapse.mjs build/link-exp-clang-x64-rust-retire-56modules ls_common [--tsv FILE] [--write]
+```
+
+Checked (Observed, 2026-12-20): `ls_common`, 108 of 167 callbacks collapsed; the rehearsal exe links with unresolved 0, the census
+shows them gone, and 4 level-script scenarios play identically to the settled build.
+
 ## `tools/cpp-census.mjs` (what is still C++ in the Rust game)
 
 Added 2026-12-19 (round 11). Reads the objects of a finished 64-bit `--rust` link build and the Rust library it linked, builds the

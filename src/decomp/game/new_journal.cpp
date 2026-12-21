@@ -34,7 +34,7 @@
 struct journal_list_origins {
     int pos[2][2];                                            // x, y of the first row of list 0 and list 1
 };
-#ifdef RUST_SIDE_SCREENS
+#if defined(RUST_SIDE_SCREENS) || defined(RUST_DATA_PILOT)
 // The Rust port, round 9 (src/rust/notes/side_screens.md): side_screens.rs reads these .rdata tables by name. A const
 // at namespace scope has internal linkage; the extern declarations before the definitions give them external linkage.
 extern const journal_list_origins journal_list_pos[3];
@@ -48,6 +48,7 @@ extern const int journal_desc_track_pos[3][2];
 extern const int journal_list_track_h[3];
 extern const int journal_desc_track_h[3];
 #endif
+#ifndef RUST_DATA_PILOT   // round 12 data pilot (src/rust/notes/pilots-r12.md): src/rust/pathfinding/src/data_pilot.rs defines these
 const journal_list_origins journal_list_pos[3] = {            // 0x57ff24
     { { { 27, 95 }, { 353, 95 } } },
     { { { 34, 117 }, { 441, 117 } } },
@@ -66,11 +67,13 @@ const int journal_list_track_pos[3][2][2] = {                 // 0x57ff9c scroll
 const int journal_desc_track_pos[3][2] = { { 617, 342 }, { 771, 428 }, { 987, 547 } };  // 0x57ffcc
 const int journal_list_track_h[3]    = { 81, 101, 130 };      // 0x57ffe4
 const int journal_desc_track_h[3]    = { 82, 103, 131 };      // 0x57fff0
+#endif
 
 // ---- .data ---------------------------------------------------------------------------------
 // 0x58d4b8  19 x 0x40. flags: 1 HiLite hot spot acting on release (the Press entry after it acts),
 // 2 HiLite hot spot acting on press with auto-repeat (the six scroll arrows: 5/7 list 0, 9/11 list 1,
 // 13/15 description).
+#ifndef RUST_DATA_PILOT   // round 12 data pilot (src/rust/notes/pilots-r12.md): src/rust/pathfinding/src/data_pilot.rs defines these
 ui_button_def journal_button_defs[JOURNAL_NUM_BUTTONS] = {
     { "QstJrn-Bkgrnd",      { { 0, 0 },     { 0, 0 },     { 0, 0 } },     0 },
     { "Icon-ArrwLFHilite",  { { 21, 23 },   { 26, 29 },   { 33, 35 } },   1 },   // shop / status
@@ -122,6 +125,35 @@ int journal_scrollbar_bm_h;                                   // 0x5c1aac
 int journal_thumb_pos[2][2];                                  // 0x5c1ab0 thumb x, y per list
 int journal_list_count[2];                                    // 0x5c1ac0
 int journal_desc_first_line;                                  // 0x5c1ac8
+#else
+extern ui_button_def journal_button_defs[JOURNAL_NUM_BUTTONS];
+extern const char *journal_scrollbar_names[2];
+extern int journal_desc_line_count;
+extern int journal_desc_scrollbar_x;
+extern int journal_desc_scrollbar_y;
+extern quest_info *journal_selected_quest;
+extern int journal_drag_start_y;
+extern int journal_mouse_mode;
+extern int journal_drag_start_thumb;
+extern quest_info *journal_hover_quest;
+extern int journal_list_scrollbar_size[2][2];
+extern int journal_pressed_button;
+extern RealtimeTimer journal_repeat_timer;
+extern ui_button_state journal_buttons[JOURNAL_NUM_BUTTONS];
+extern int journal_scrollbar_bm;
+extern int journal_desc_scrollbar_w;
+extern int journal_desc_scrollbar_h;
+extern bool journal_list_scrollbar_visible[2];
+extern bool journal_desc_scrollbar_visible;
+extern int journal_drag_scrollbar_index;
+extern int journal_leave_flags;
+extern int journal_list_scroll_pos[2];
+extern int journal_scrollbar_bm_w;
+extern int journal_scrollbar_bm_h;
+extern int journal_thumb_pos[2][2];
+extern int journal_list_count[2];
+extern int journal_desc_first_line;
+#endif
 
 // init_realtimetimer_5c18bc_thunk (0x41a940, "jmp 0x41a950") and init_realtimetimer_5c18bc (0x41a950,
 // "mov ecx, 0x5c18bc / jmp RealtimeTimer__RealtimeTimer") are the compiler's dynamic initialiser pair for

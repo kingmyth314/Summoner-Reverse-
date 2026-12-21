@@ -135,8 +135,10 @@ static const unsigned char fn_checked[F_COUNT] = {
 extern "C" {
 // Console, files, errors, localisation.
 void rs_ls_common_cb_process_command(int types) { process_command(types); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_print_to_console(const char *text, int flags) { print_to_console((char *)text, flags); }
 void rs_ls_common_cb_file_make_path(int path, const char *name, char *out) { file_make_path(path, name, out); }
+#endif
 bool rs_ls_common_cb_eax_save_props(const char *path) { return eax_save_props(path) ? true : false; }
 void rs_ls_common_cb_vsdk_error(int file, int line, const char *text)
 {
@@ -145,18 +147,26 @@ void rs_ls_common_cb_vsdk_error(int file, int line, const char *text)
     VSDK_ERROR("D:\\projects\\Summoner\\pccode\\levelscripts\\Scripts\\level_scripts_common.cpp", line, (char *)text);
 }
 const char *rs_ls_common_cb_xstr(int id) { return XSTR("", id); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 unsigned int rs_ls_common_cb_name_hash_nocase(const char *s) { return (unsigned int)name_hash_nocase(s); }
+#endif
 // Objects and characters.
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_ls_common_cb_living_from_handle(int h) { return living_from_handle(h); }
 obj *rs_ls_common_cb_obj_from_handle(int h) { return obj_from_handle(h); }
 bool rs_ls_common_cb_obj_is_dead_type(obj *o) { return o->is_dead_type(); }
 bool rs_ls_common_cb_obj_is_living(obj *o) { return o->is_living(); }
+#endif
 void rs_ls_common_cb_obj_deinit(obj *o) { o->deinit(); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 const char *rs_ls_common_cb_get_name(Character *c) { return c->get_name(); }
 void rs_ls_common_cb_say(Character *c, const char *text, float time) { c->say(text, time); }
 bool rs_ls_common_cb_ai_is_mode(ai_state *ai, int mode, int sub) { return ai->is_mode(mode, sub); }
+#endif
 bool rs_ls_common_cb_ai_has_goal_without_flag20(Character *c) { return c->ai.has_goal_without_flag20() == true; }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 bool rs_ls_common_cb_ai_suspended(Character *c) { return c->ai_suspended(); }
+#endif
 void rs_ls_common_cb_ai_reset(Character *c) { c->ai.reset(); }
 int rs_ls_common_cb_ai_goal_find(Character *c, int a, int type, int b, int d, int e, vector3 *pos, int layer, int spell)
 {
@@ -178,15 +188,19 @@ int rs_ls_common_cb_ai_add_move_to_timed(Character *c, vector3 *pos, int layer, 
 int rs_ls_common_cb_ai_set_combat_mode_goal(Character *c, bool on, int prio) { return c->ai.set_combat_mode_goal(on, prio); }
 void rs_ls_common_cb_ai_goals_remove_unmarked(Character *c) { c->ai.goals_remove_unmarked(); }
 void rs_ls_common_cb_ai_go_idle(Character *c) { c->ai.go_idle(); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_ai_group_create(Character *c) { ai_group_create(c); }
 void rs_ls_common_cb_ai_group_add_member(ai_group *g, Character *c) { ai_group_add_member(g, c); }
 void rs_ls_common_cb_ai_group_remove_member(Character *c) { ai_group_remove_member(c); }
 void rs_ls_common_cb_place_at_party_start(Character *c, int slot) { c->place_at_party_start(slot); }
+#endif
 void rs_ls_common_cb_camera_reset_to_player(int a) { camera_reset_to_player(a); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 bool rs_ls_common_cb_character_is_serpent_part(Character *c) { return character_is_serpent_part(c) ? true : false; }
 void rs_ls_common_cb_matrix_set_from_angles(matrix *m, float p, float b, float h) { m->set_from_angles(p, b, h); }
 void rs_ls_common_cb_matrix_extract_angles(matrix *m, float *p, float *b, float *h) { m->extract_angles(p, b, h); }
 void rs_ls_common_cb_matrix_set_from_forward_up(matrix *m, const vector3 *f, const vector3 *u) { m->set_from_forward_up(*f, *u); }
+#endif
 // The animation reset of level_script_restart, the synch actions and script_entry_jump_to_sequence.
 void rs_ls_common_cb_anim_reset(Character *c)
 {
@@ -196,18 +210,23 @@ void rs_ls_common_cb_anim_reset(Character *c)
     c->update_locomotion_anim();
     inst->process(0.0f, false, 0);
 }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_scale_stats_to_level(Character *c) { c->scale_stats_to_level(); }
 void rs_ls_common_cb_add_xp(Character *c, int xp, bool a, bool b) { c->add_xp(xp, a, b); }
 void rs_ls_common_cb_set_armour_alt_texture(Character *c, bool on, bool b) { c->set_armour_alt_texture(on, b); }
 void rs_ls_common_cb_set_flag_2_4(Character *c, int v) { c->set_flag_2_4(v); }
 void rs_ls_common_cb_clear_flag_2_4(Character *c) { c->clear_flag_2_4(); }
+#endif
 void rs_ls_common_cb_set_ai_active(Character *c, bool on) { c->set_ai_active(on); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_monster_drop_loot(Character *c) { c->monster_drop_loot(); }
 bool rs_ls_common_cb_has_status(Character *c, int s) { return c->has_status(s) ? true : false; }
 float rs_ls_common_cb_status_value(Character *c, int s) { return c->status_value(s); }
 float rs_ls_common_cb_size_height(Character *c) { return c->size_height(); }
+#endif
 void rs_ls_common_cb_walk_to_point(Character *c, const vector3 *pos, int prio) { c->walk_to_point(*pos, prio); }
 void rs_ls_common_cb_set_state_weight(Character *c, int anim, float w) { c->instance->set_state_weight(anim, w); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_play_move(Character *c, move_info *m, float speed, bool a, bool b, bool hold)
 {
     c->play_move((int)(intptr_t)m, speed, a, b, hold);
@@ -217,27 +236,35 @@ void rs_ls_common_cb_kill(Character *c, int id) { c->kill(id); }
 void rs_ls_common_cb_resurrect(Character *c) { c->resurrect(); }
 void rs_ls_common_cb_set_team(Character *c, int team) { c->set_team(team); }
 void rs_ls_common_cb_set_name(Character *c, const char *name) { c->set_name(name); }
+#endif
 float rs_ls_common_cb_get_anim_time_left(Character *c, int anim) { return c->instance->get_anim_time_left(anim); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_ls_common_cb_living_entity_create(int type, int ci, const vector3 *pos, const matrix *m, bool a, int layer,
                                                 int level, int b, bool d)
 {
     return living_entity_create(type, ci, pos, m, a, layer, level, b, d);
 }
+#endif
 int rs_ls_common_cb_species_is_boss(int s) { return species_is_boss(s); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_common_cb_species_is_hero(int s) { return species_is_hero(s); }
 int rs_ls_common_cb_charinfo_find_by_name(const char *name) { return charinfo_find_by_name(name); }
 move_info *rs_ls_common_cb_charinfo_find_move(char_info *info, int a, int n, bool b) { return charinfo_find_move(info, a, n, b); }
 move_info *rs_ls_common_cb_charinfo_find_move_any(char_info *info, int id, bool b) { return charinfo_find_move_any(info, id, b); }
+#endif
 int rs_ls_common_cb_charinfo_load_script_anim(char_info *info, const char *text, int path)
 {
     return charinfo_load_script_anim(info, text, path);
 }
 int rs_ls_common_cb_cutscene_path_id() { return cutscene_path_id; }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_boss_set_ride_anims(Character *c) { boss_set_ride_anims(c); }
 void rs_ls_common_cb_boss_set_foot_anims(Character *c) { boss_set_foot_anims(c); }
 void rs_ls_common_cb_boss_script_hook_stub(Character *c) { boss_script_hook_stub(c); }
 void rs_ls_common_cb_boss_dismount_dispatch(Character *c) { boss_dismount_dispatch(c); }
+#endif
 // Items and the party.
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_common_cb_item_type_find(const char *name) { return item_type_find(name); }
 item_info *rs_ls_common_cb_item_create_by_name(const char *name) { return item_create_by_name(name); }
 item_info *rs_ls_common_cb_item_create(int type) { return item_create(type); }
@@ -249,9 +276,13 @@ void rs_ls_common_cb_character_equip_item(item_info **o1, item_info **o2, Charac
 {
     character_equip_item(o1, o2, c, slot, it);
 }
+#endif
 item_info *rs_ls_common_cb_character_unequip_slot(Character *c, int slot, int a) { return character_unequip_slot(c, slot, a); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_common_cb_party_inventory_find_type(ItemType *t) { return party_inventory_find_type(t); }
+#endif
 void rs_ls_common_cb_party_inventory_remove(int slot, int a, int b) { party_inventory_remove(slot, a, b); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_party_inventory_add_item(item_info *it, int a, int b) { party_inventory_add_item(it, a, b); }
 void rs_ls_common_cb_party_inventory_add_by_name(const char *name, int count, int a, int b) { party_inventory_add_by_name(name, count, a, b); }
 const char *rs_ls_common_cb_localize_item_name(const char *name) { return localize_item_name(name); }
@@ -264,16 +295,21 @@ container *rs_ls_common_cb_level_item_spawn(item_info *it, const vector3 *pos, c
 {
     return level_item_spawn(it, pos, m, count, index, layer);
 }
+#endif
 // The level and its scripts.
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 char rs_ls_common_cb_level_script_use(const char *name) { return level_script_use(name); }
 int rs_ls_common_cb_level_script_find(const char *name) { return level_script_find(name); }
 int rs_ls_common_cb_level_script_find_index(int level, const char *name) { return level_script_find_index(level, name); }
 int rs_ls_common_cb_level_table_find_id(int level) { return level_table_find_id(level); }
+#endif
 int rs_ls_common_cb_level_script_parse_table() { return level_script_parse_table(); }
 void rs_ls_common_cb_level_items_parse_table() { level_items_parse_table(); }
 void rs_ls_common_cb_level_parse_table() { level_parse_table(); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 s3d_named_path *rs_ls_common_cb_level_trigger_record_find(const char *name) { return level_trigger_record_find(name); }
 bool rs_ls_common_cb_level_marker_find(const char *name, vector3 *pos, matrix *m) { return level_marker_find(name, pos, m) == true; }
+#endif
 bool rs_ls_common_cb_mp_is_host() { return MP_IS_HOST() ? true : false; }
 void rs_ls_common_cb_mp_change_level(int entry) { mp_change_level(entry); }
 void rs_ls_common_cb_mp_set_netgame_level(int level) { mp_netgame_level = level; }
@@ -291,11 +327,13 @@ void rs_ls_common_cb_boss_combat_enable(int which)
     else
         machival_combat_enabled = true;
 }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_gameseq_set_state(int s) { gameseq_set_state(s); }
 void rs_ls_common_cb_music_play(int m, bool a) { music_play(m, a); }
 void rs_ls_common_cb_music_stop(int ms) { music_stop(ms); }
 const char *rs_ls_common_cb_cutscene_script_table() { return cutscene_script_table(); }
 void rs_ls_common_cb_cutscene_play(const char *name) { cutscene_play(name); }
+#endif
 void *rs_ls_common_cb_cutscene_data() { return (void *)cutscene_data; }
 const char *rs_ls_common_cb_cutscene_data_name(void *d) { return ((cutscene_entry *)d)->name; }
 int rs_ls_common_cb_cutscene_cur_sequence() { return cutscene_cur_sequence; }
@@ -308,13 +346,19 @@ void rs_ls_common_cb_sound_emitter_update_position(int e, const vector3 *pos, co
 int rs_ls_common_cb_sound_create_emitter(int sound, int a, int delay) { return sound_create_emitter(sound, a, delay); }
 void rs_ls_common_cb_sound_emitter_delete(int e, int a) { sound_emitter_delete(e, a); }
 int rs_ls_common_cb_snd_get_handle(const char *sound, float p1, float p2, float p3) { return snd_get_handle(sound, p1, p2, p3, 0, false); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_fx_stop(int h) { fx_stop(h); }
 void rs_ls_common_cb_fx_level_restart() { fx_level_restart(); }
 void rs_ls_common_cb_fx_disable_by_effect_name(const char *name) { fx_disable_by_effect_name(name); }
+#endif
 void rs_ls_common_cb_fx_attach_to_character(const char *name, int h) { fx_attach_to_character(name, h, -1, -1, 0, 0); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 float rs_ls_common_cb_frand_range(float lo, float hi) { return frand_range(lo, hi); }
+#endif
 bool rs_ls_common_cb_conversation_is_idle() { return conversation_active.is_idle(); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_conversation_begin(const char *name, Character *c) { conversation_begin(name, c); }
+#endif
 void rs_ls_common_cb_set_topic_available(const char *speaker, const char *topic, bool on)
 {
     conversation_db.set_topic_available(speaker, topic, on);
@@ -323,10 +367,13 @@ void rs_ls_common_cb_savegame_two_stage_set(bool a, bool b, lobj *l) { savegame_
 void rs_ls_common_cb_savegame_two_stage_get(bool *open, bool *locked, lobj *l) { savegame_state.two_stage_get(open, locked, l); }
 bool rs_ls_common_cb_savegame_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name) ? true : false; }
 int rs_ls_common_cb_savegame_get_visit_count(int level) { return savegame_state.get_visit_count(level); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_quat_to_matrix_b(quaternion *q, matrix *m) { q->to_matrix_b(m); }
+#endif
 int rs_ls_common_cb_num_doors() { return num_doors; }
 door_info *rs_ls_common_cb_doors() { return doors; }
 lobj *rs_ls_common_cb_lobjs() { return lobjs; }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 lobj *rs_ls_common_cb_lobj_from_index(int i) { return lobj_from_index(i); }
 int rs_ls_common_cb_lobj_pick_layer(lobj *l, const vector3 *pos, int r) { return l->pick_layer(pos, r); }
 void rs_ls_common_cb_lobj_raycast_all(lobj_ray *ray, lobj_hit *hit) { lobj_raycast_all(ray, hit); }
@@ -347,19 +394,25 @@ void rs_ls_common_cb_vector3_normalize(vector3 *v) { v->normalize(); }
 void rs_ls_common_cb_vector3_normalize_safe(vector3 *v) { v->normalize_safe(); }
 void rs_ls_common_cb_vector2_from_xz(vector2 *out, const vector3 *v) { out->from_xz(v); }
 bool rs_ls_common_cb_seg2d_point_left_of(const vector2 *p, const pf_edge *s, int flags) { return seg2d_point_left_of(p, s, flags); }
+#endif
 int rs_ls_common_cb_pf_trace_edge_crossings(const vector3 *pos, int layer, const vector3 *dest)
 {
     return pf_trace_edge_crossings(pos, layer, *dest);
 }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 bool rs_ls_common_cb_pf_first_edge_crossing(const seg2d *seg, int layer, vector2 *hit, int *hit_layer)
 {
     return pf_first_edge_crossing(seg, layer, hit, hit_layer);
 }
+#endif
 // The TextFile parser the caller passes.
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 bool rs_ls_common_cb_tf_accept(TextFile *tf, const char *s) { return tf->Accept(s); }
 bool rs_ls_common_cb_tf_peek(TextFile *tf, const char *s) { return tf->Peek(s); }
 void rs_ls_common_cb_tf_expect(TextFile *tf, const char *s) { tf->Expect(s); }
+#endif
 void rs_ls_common_cb_tf_parse_string(TextFile *tf, char *buf, int n) { tf->ParseString(buf, n, '"', '"'); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 float rs_ls_common_cb_tf_parse_float(TextFile *tf) { return tf->ParseFloat(); }
 int rs_ls_common_cb_tf_parse_int(TextFile *tf) { return tf->ParseInt(); }
 bool rs_ls_common_cb_tf_read_line(TextFile *tf, char *buf, int n) { return tf->ReadLine(buf, n); }
@@ -368,13 +421,16 @@ void rs_ls_common_cb_tf_parse_vector(TextFile *tf, vector3 *v) { tf->ParseVector
 void rs_ls_common_cb_tf_parse_matrix(TextFile *tf, matrix *m) { tf->ParseMatrix(m); }
 bool rs_ls_common_cb_tf_skip_to(TextFile *tf, const char *a, const char *b) { return tf->SkipTo(a, b); }
 void rs_ls_common_cb_localize_remap_charset(char *text, int a) { localize_remap_charset(text, a); }
+#endif
 const char *rs_ls_common_cb_level_stringpool_add(const char *text) { return level_script_stringpool.Add(text); }
 const char *rs_ls_common_cb_cutscene_stringpool_add(const char *text) { return cutscene_script_stringpool.Add(text); }
 // GameTimer methods on a record's timer.
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_timer_invalidate(GameTimer *t) { t->invalidate(); }
 void rs_ls_common_cb_timer_set_timeout(GameTimer *t, int ms) { t->SetTimeout(ms); }
 bool rs_ls_common_cb_timer_elapsed(GameTimer *t) { return t->elapsed(); }
 bool rs_ls_common_cb_timer_valid(GameTimer *t) { return t->valid() == true; }
+#endif
 bool rs_ls_common_cb_settle_uninit() { return true; }
 }
 
