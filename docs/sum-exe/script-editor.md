@@ -26,6 +26,17 @@ shown, the HUD is hidden, and navpoint markers are drawn in the world. Clearing 
 editor and brings the HUD back. Nothing was edited or saved in the test. The rest of the page is
 from the disassembly; the evidence table lists function addresses, not REA evidence IDs.
 
+{: .important }
+**Tested 2026-12-20: the buttons never answer in v1.40** (**observed**, code and game). Nothing in game state 4 calls
+`ui_process` (`0x530330`; its only callers are `state_loadgame_frame` and `ui_poll_and_process`, used by the help, loading
+and automap states), so the editor's windows are drawn but get no mouse and no keys. A click on a button goes on to
+`script_editor_handle_input`, which reads the mouse itself (a click on the mode button selected the character behind it).
+With `ui_process` called from `input_drain_events` while bit `0x80` is set (the 64-bit build since 2026-12-20; Sum.exe
+patched in memory the same way), a whole session worked: navpoint, level item, ambient sound, new creature, Save. Save
+refuses a file that is still inside a `.vpp` ("read-only ... Make sure you have the file checked out"), and writes the new
+files into the game folder itself. Details, the patch and the file comparison with the 64-bit build:
+[editor-trial.md](../../src/rust/notes/editor-trial.md).
+
 ## How the editor is switched on
 
 ### The gate
@@ -193,6 +204,13 @@ Save Ok (`script_editor_save_ok_cb`, `0x4eaf00`) calls `script_save_files` (`0x4
 | `<level>_script.tbl`, or `<name>_cscript.tbl` for a cutscene script | `data\scripts` (*inferred* from `path_scripts`) | `script_write_level_script` (`0x4e9310`) with `script_write_navpoint` and `script_write_objects` | `$Level:` (cutscene scripts only), `#Town` (towns only), `#Navpoints`, `#Objects`, then for level scripts `#Doors`, `#Clicks` and a comment listing the level script creatures; `#End` |
 | `<level>.tbl` (only after an ambient sound was changed) | `data\tables\levels` | `script_write_level_table` (`0x4ea1e0`), which copies the old file up to the `#Ambient Sounds` line, writes the ambient sounds of the current script's ambient navpoints and copies the rest from `#Triggers` on | `#Ambient Sounds` |
 | `level_items.tbl` (only after a level item was changed) | `data\tables` | `level_items_write_table` (`0x4ea500`), which copies the other levels' sections and the other scripts' records of this level and writes this level's records again | `#Level:`, `$Name:`, `$Script:`, `$Item:`, `$Navpoint:`, `+Count:`, `+Event:` |
+
+**Correction (2026-12-20, Observed in Sum.exe and the 64-bit build):** the Folder column is where the old files are found,
+not where the new ones go. In a test the three new files appeared in the game folder itself; the old script file became
+`data\scripts\masad_script.tbl.bak`, and the old `data\tables\levels\masad.tbl` and `data\tables\level_items.tbl` were
+deleted. Save also refuses a file that is still inside a `.vpp` (read-only), so the tables must be loose first. Why
+`File::open` puts a new file in the game folder is Unknown
+([editor-trial.md](../../src/rust/notes/editor-trial.md)).
 
 Only the script file gets a backup: `script_write_level_script` deletes an old `<file>.bak` and renames the
 current file to it (`File__make_backup`, `0x514ae0`, is a `rename`) before it writes the new one. The two table

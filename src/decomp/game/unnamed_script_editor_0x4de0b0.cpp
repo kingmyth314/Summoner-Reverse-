@@ -4510,7 +4510,9 @@ int script_write_level_script(const char *filename, bool level)
                     && ((navpoint *)c->start_navpoint)->type == NAVPOINT_TYPE_LEVEL)
                     names[n++] = c->get_name();
             }
-            qsort(names, count, 4, qsort_cmp_strptr);
+            // The element is a pointer: 4 in Sum.exe (the same push 4), 8 in the 64-bit build, which crashed in Save
+            // (qsort swapped half pointers; src/rust/notes/editor-trial.md, 2026-12-20).
+            qsort(names, count, sizeof(const char *), qsort_cmp_strptr);
             f.write_line("/* Level script creatures:", -1);
             for (i = 0; i < count; i++) {
                 if (i > 0 && strcmp(names[i], names[i - 1]) == 0) {
@@ -4550,10 +4552,35 @@ void script_write_navpoint(File *f, navpoint *np)
         sprintf(string_buffer, "+Plane:\t%d", np->layer);
         f->write_line(string_buffer, -1);
     }
+#ifdef MODERN_BUILD
+    // VC6's CRT prints a negative zero as "0.000000", the UCRT (and Rust) as "-0.000000"; set_from_angles' fvec.y =
+    // -sin(0) is -0 in every record. + 0.0f makes each a plain zero, so the table is written as Sum.exe writes it
+    // (src/rust/notes/editor-trial.md, 2026-12-20). Here, not in vector3_to_cstr / matrix3_to_cstr, which --rust takes
+    // from the Rust parse_strings module.
+    {
+        vector3 pos;
+        pos.x = np->pos.x + 0.0f;
+        pos.y = np->pos.y + 0.0f;
+        pos.z = np->pos.z + 0.0f;
+        vector3_to_cstr(buf, 0x100, &pos, 2);
+    }
+    sprintf(string_buffer, "$Position:\t%s", buf);
+    f->write_line(string_buffer, -1);
+    orient.set_from_angles(0, 0, np->heading);
+    {
+        vector3 *rows[3] = { &orient.rvec, &orient.uvec, &orient.fvec };
+        for (int r = 0; r < 3; r++) {
+            rows[r]->x += 0.0f;
+            rows[r]->y += 0.0f;
+            rows[r]->z += 0.0f;
+        }
+    }
+#else
     vector3_to_cstr(buf, 0x100, &np->pos, 2);
     sprintf(string_buffer, "$Position:\t%s", buf);
     f->write_line(string_buffer, -1);
     orient.set_from_angles(0, 0, np->heading);
+#endif
     matrix3_to_cstr(buf, 0x100, &orient, 6);
     sprintf(string_buffer, "$Orientation:\t%s", buf);
     f->write_line(string_buffer, -1);

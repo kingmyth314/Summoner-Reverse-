@@ -1,0 +1,104 @@
+# testsaves/playthrough/pt-01-masad-after-barbarian.sav (Masad). The level script editor (game_flags 0x80): one editing
+# session, then Save. Round 12 editor trial, 2026-12-20 (src/rust/notes/editor-trial.md, section 2).
+# NEEDS A FOLDER OF ITS OWN, never a shared test folder: Save writes masad_script.tbl, masad.tbl and level_items.tbl into the
+# game folder itself and deletes the loose tables it replaces. Before the run the folder must hold loose retail copies
+# (tools/vpp.mjs extract): data\scripts\masad_script.tbl, data\tables\levels\masad.tbl, data\tables\level_items.tbl (Save
+# refuses files still inside a .vpp as read-only); check C221's lines first (#Ambient Sounds; #Level: "masad" and #End).
+# Coordinates: capture pixels of a 2560x1440 screen ([Display] GameWidth=1024). Edits: navpoint $npc070 with the level item
+# "Aesik's Sword"; ambient navpoint with "masad-no-people.wav"; a Rat at $npc070, hostile, level 3; Save. The 64-bit build
+# only (Sum.exe needs the input patch of the notes and the agent.mjs form of the same steps).
+atframe 300
+poke 5fbfd8 81
+waitframes 60
+click 690 403
+wait 500
+click 659 319
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 400
+click 900 560
+wait 600
+move 905 555
+wait 300
+click right 905 555
+wait 800
+click 330 183
+wait 300
+click 546 241
+wait 500
+click 690 403
+wait 500
+click 677 345
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 400
+click 1000 470
+wait 600
+move 1003 466
+wait 300
+click right 1003 466
+wait 800
+click 460 128
+wait 800
+key M
+wait 100
+key A
+key S
+key A
+key D
+key Minus
+key N
+key O
+key Minus
+key P
+key E
+key O
+key P
+key L
+key E
+key Period
+key W
+key A
+key V
+wait 300
+click 546 241
+wait 500
+click 690 403
+wait 500
+click 659 306
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 800
+click 580 288
+wait 300
+click 590 377
+wait 500
+move 905 555
+wait 300
+click 905 555
+wait 800
+move 905 545
+wait 300
+click right 905 545
+wait 800
+click 464 145
+wait 300
+click 344 171
+wait 800
+key 3
+wait 300
+click 546 241
+wait 500
+click 186 421
+wait 800
+click 546 217
+wait 3000
+waitframes 300
+peek 24e5e50 48
+atframe 4000
