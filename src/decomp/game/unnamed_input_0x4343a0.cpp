@@ -113,7 +113,7 @@ void input_drain_events()
         // were drawn but never answered, in the original as in ours (src/rust/notes/editor-trial.md, 2026-12-20).
         // Outside the editor nothing changes. The trial patches the same lines into Sum.exe with pokecode.
         // Only in agent mode ([Debug] Agent=1): the original's editor never answered a player, and whether players of the
-        // 64-bit build get a working editor is the owner's decision (asked 2026-12-20). Round 13 adds the same to input_os.rs.
+        // 64-bit build get a working editor is the owner's decision (asked 2026-12-20). input_os.rs has the same (2026-12-21).
         static int editor_input = -1;
         if (editor_input < 0)
             editor_input = modern_ini_int("Debug", "Agent", 0) != 0;

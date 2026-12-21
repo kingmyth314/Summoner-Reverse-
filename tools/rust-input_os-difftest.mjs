@@ -33,6 +33,8 @@ const MUTANTS = [
   ["rs_input_os_cmd_slew", "rs_input_os_slew_set_enabled(0);", "rs_input_os_slew_set_enabled(1);", "cmd_slew"],
   ["slew_mode_on", "& 1 == 0", "& 2 == 0", "cmd_slew"],
   ["rs_input_os_input_drain_events", "input_os_c_mp_local_type_ge5()", "!input_os_c_mp_local_type_ge5()", "input_drain_events"],
+  ["rs_input_os_input_drain_events", "input_os_c_ui_process(key, true)", "input_os_c_ui_process(key, false)", "input_drain_events"],
+  ["rs_input_os_input_drain_events", "GF_SCRIPT_EDITOR) != 0 && EDITOR_INPUT != 0", "GF_SCRIPT_EDITOR) != 0", "input_drain_events"],
   ["rs_input_os_player_input_frame", "if input_os_c_interface_screen_is_fullscreen() {", "if !input_os_c_interface_screen_is_fullscreen() {", "player_input_frame"],
   ["rs_input_os_player_read_mouse_input", "*inp |= PI_GRAVE_SHIFT;", "*inp |= PI_GRAVE;", "player_read_mouse_input"],
   ["rs_input_os_camera_process_input", "zoom = (w(zoom) - 10.0) as f32;", "zoom = (w(zoom) - 11.0) as f32;", "camera_process_input"],
@@ -190,7 +192,7 @@ for (const m of list) {
   writeFileSync(root, readFileSync(join(rsDir, "input_os", "difftest_root.rs"), "utf8")
     .replace('#[path = "../glue.rs"]', `#[path = "${glueRs}"]`).replace('#[path = "../input_os.rs"]', `#[path = "${file.replace(/\\/g, "/")}"]`));
   const exe = link(buildRust(root, join(out, "libinput_os-mutant.a")), "-mutant");
-  const { rows } = runAll(exe, mut === "all" ? 20000 : 60000, 1);
+  const { rows } = runAll(exe, mut === "all" ? 20000 : 60000, 2);   // two seeds: agent mode on and off
   const row = rows.get(m[3]);
   const caught = row && row[1] > 0;
   if (!caught) missed++;
