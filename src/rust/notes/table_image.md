@@ -111,7 +111,7 @@ All results below are **Observed**, on the 64-bit experimental clang builds of t
   `dialogue_action`'s int aliases of its anonymous unions (`_unk00` and others, which hold pointer bits) and its `flag` read
   for kinds that do not set it.
 - After the fix, `characters-levels` was identical over 8 points and 568 table images.
-- The 48-level run is repeated in the final batch (below).
+- The 48-level run: see "The 48-level run and the stale records" below.
 
 **The planted fault:** `xp_level_table[7].groups[2].ap++` at the end of `experience_parse_table`, in a build of its own, never
 committed. Against plain, `table-image-diff` printed `xp_levels: records that differ: 1 (first: 7)` and
@@ -124,14 +124,53 @@ committed. Against plain, `table-image-diff` printed `xp_levels: records that di
   not counted):
   - a BSP leaf's `data`, which holds numbers;
   - the skeleton list links `next` and `prev`, which come from the file and are never relocated.
-- Some grid rows' `cells` read as two floats (`0x3dfc0000_3dc40000`): `pf_grid ~cells`. **Unknown** whether this is the walk or
-  the loader. Left for the path_assets lane to read.
+- Some grid rows' `cells` point outside the grid cell pool: a heap address (0x597f260 in one run, 0x16f340 in the other) or two
+  floats (`0x3ec30000_0b14f17a`). They are `ptr?`, counted. **Unknown** whether this is the walk or the loader; left for the
+  path_assets lane.
+- `pf_bsp`'s `data` is written only for types 1 (a node) and 2 (an edge), by `pf_read_typed_refs`. For type 3 it is never
+  written and holds what `level_mempool` held before, which differed between runs. The table now hashes `data` by type.
+- `pf_cell._unk08` is never written by the loader and read nowhere (name scan): stale `level_mempool` bytes. Skipped.
+- `door_info._unk78` holds run-time heap pointers. Skipped.
+- Clang passes `unsigned char *` (`bone_weights`) with `%s`, like text, and reading it to a NUL ran into heap bytes. It is
+  now a pointer.
+- `_unk` whole numbers that hold an address of the exe or of a registered table or string pool are hashed as that pointer:
+  `script_action._unk08` and `door_info._unk5c/_unk60/_unk70`. They are the int members of anonymous unions. Before this,
+  settled against `--rust` differed in every level (game agent, `requests.md` 18:55). An address inside a memory pool is not
+  taken: a number there would name another offset in another build (`pf_cell._unk08`).
+
+### The 48-level run and the stale records (2026-12-20, Observed)
+
+- The animation characters (`ca_characters`) that stay `CA_LOADED` over a level change keep pointers into the emptied
+  `level_mempool`. Their skeletons then read what the next level put there: garbage `rot_keys`, `morphs` and trigger names,
+  different in each build and each run. At `masad`, 56 of 229 records differed between settled and `--rust`.
+- The table therefore hashes the character records only. Their skeleton pointers are hashed as `level_mempool` offsets, which
+  are the same in both builds; the skeletons themselves are not followed.
+- In one case even the record's own `name` differs between two settled runs: 3 records at IkaemosTopInt. The `name` pointer
+  led into the heap in one run and into the exe's code in the other.
+- A candidate stale pointer for the path_assets lane (`ca_character::add_skeleton` and the level change). **Unknown** whether
+  the game reads it.
+
+After the fixes, settled twice was identical on:
+- short;
+- `conversation-merden`;
+- `characters-levels` (8 points);
+- a 3-level run (Wolong, Catacombs, masad; 5 points);
+- a 4-level run (sewer, rand-hills01, IkaemosBottomInt, IkaemosTopInt; 6 points), with the skeletons no longer followed.
+
+Settled against `--rust`, after the same fixes:
+- identical on `characters-levels` (8 points) and the 3-level run;
+- the 4-level run differs in 1 `pf_grid` record at IkaemosTopInt, a row whose `cells` points outside the pool (see above).
+
+The whole 48-level run was not repeated after the last three fixes (time). Before them it differed between two settled runs at
+about 10 of 50 points, all in `pf_bsp` (type 3 `data`), `pf_grid` (`~cells`) and `ca_characters` (skeletons), the
+three cases fixed above.
 
 **Cost:**
 - Off: one test per frame.
 - On, **Observed** in the log's times (not measured, the machine is shared): a level point takes about 0.3 to 1.7 s; `init`
   about 0.1 s.
-- The 48-level file is about 30 MB with the BSP fix.
+- The 48-level file was 554 MB before the BSP fix. It is much smaller after it (the R lines of the path graph's tables per
+  level); the exact size was not recorded.
 
 ## The start-up order
 
@@ -172,4 +211,37 @@ them) or `S:<Sum.exe address>`, a half-word that holds one (`PTR32`) the same, a
 `tools/globals-image-diff.mjs` matches objects by name. A Rust-owned object (unit `rust`) is therefore compared with its C++
 original.
 
-(Results below.)
+### Results (2026-12-20)
+
+All results below are **Observed**, from the worktree's builds after merging main 3f8141d0, on four scenarios: the short Undead
+Rider load, `conversation-merden`, `characters-levels`, and the 48-level run.
+
+**Settled twice.** `winmain` was identical in every scenario. `init` differed in 16 to 20 objects, the same ones in every
+scenario. None is a never-written value: each is the operating system's or the heap's, and differs from run to run by nature.
+
+| Object | What differs |
+|---|---|
+| `gl_hwnd`, `gl_hdc`, `main_wnd`, `acm_dll` | handles from the operating system |
+| `gl_active_texture_arb`, `gl_client_active_texture_arb` | the driver's functions, in a DLL loaded below 4 GB |
+| `timer_qpc_base`, `timer_qpc_last`, `timer_tsc_ticks` | the clock |
+| `ds_buffers`, `ds_stream_src_buffer`, `snd_streams`, `snd_acm_out_buf` | DirectSound's positions and sizes (e.g. `snd_streams+8` 0x0000ed30 against 0x00011ca0) |
+| `joseph_model_buffer` and the other three heroes' model buffers, sometimes `char_infos` | 32-bit fields that hold heap addresses (`bf79861f_0b10f840` against `bf79861f_0bd0a2f0`): the model data's relocated pointers point into the heap, which lies below 4 GB here |
+| `packfile_entries`, `localize_non_level_buffer` | words that are a heap address in one run and an unrelated number in the other: equal as text or as raw word by word (`globals-image-diff` says so with dumps), but not as one object hash |
+
+The model buffers' 32-bit heap addresses work only while the heap lies below 4 GB (**Inferred**). This is a 64-bit risk for
+round 13's data moves, not a fault.
+
+**Settled against `--rust`** (`characters-levels`, with dumps):
+- `winmain`: 2 objects differ, 20 have another size, 66 are only in settled and 148 only in `--rust`.
+- `init`: about 33 objects differ.
+
+| Kind | Objects | Reason |
+|---|---|---|
+| expected | the run-to-run objects above | as above |
+| expected | `help_page_draw_table` | a table of draw functions: `img` against `S:0x421d70+16`, i.e. another function, by design |
+| expected | `localize_strings` | Rust owns the text: the pointers lead into Rust's buffer, which is not in the list |
+| expected | `install_path` | holds the exe's own file name, which differs |
+| artifact | `level_mempool`, `item_types`, `quest_table`, `bm_bitmaps`, `effect_bases`, `file_slots`, `Packfiles`, `ds_buffers` | equal word by word, as text or as raw |
+| artifact | the "other size" and "only in" lists | the map's sizes (the distance to the next symbol; the Rust exe has other neighbours), the `cpp_` renames of function-local statics, and Rust-owned data under its C name |
+
+None of these points at a parser or a static initialiser that behaves differently.
