@@ -981,8 +981,9 @@ the order they run.
 - **The order:** `.CRT$XC*` runs first, then `.ctors` from its last entry to its first, as mingw-w64's `__do_global_ctors` does.
 - **With two exes:** it prints the first place where the two lists differ, matched by function name.
 
-**The globals image:** `[Debug] GlobalsImage=1` (`src/decomp/modern/globals_image.cpp`).
-- **What it does:** it hashes every data object of the game's and the engine's units, plus the Rust library's unmangled
+**The globals image:** `[Debug] GlobalsImage=1` (`src/decomp/modern/globals_image.cpp`). *Replaced 2026-12-21 by its second form (round 13,
+below): the game now writes the bytes and the compare tool reads the objects from the exe. This first form is kept here as it was.*
+- **What it did:** it hashes every data object of the game's and the engine's units, plus the Rust library's unmangled
   statics. It does this at `WinMain` (after the static initialisers) and after `GameInit`. The file is `agent\globalsimage.txt`.
 - **The list of objects:** it comes from `EXE.globals`, which `node tools/globals-list.mjs EXE` writes from the map. Copy it
   beside the exe in the test folder.
@@ -991,6 +992,31 @@ the order they run.
 - **Comparing:** `GlobalsImageDump=NAME` adds the words of that object. `node tools/globals-image-diff.mjs A B` lists the
   objects that differ, matched by name: a Rust-owned object is compared with its C++ original.
 - **With repeatable runs:** `repro-run.mjs --globalsimage` writes `TRACE.globals.txt`.
+
+### Round 13 (added 2026-12-21, helper_b): the observed start-up order, the start-up lists, the globals image's second form
+
+Round 13's step 0, items 4, 5 and 8 (`src/rust/notes/startup.md`, `src/rust/notes/table_image.md`). 64-bit clang builds only.
+
+**`node tools/init-trace.mjs EXE [--all]`:** the static initialisers' order observed by running. It builds `tools/init-trace.cpp` (a small
+debugger) into `build/init-trace`, starts the exe with a breakpoint on every initialiser `init-order.mjs` lists and on `WinMain`, and ends it
+at `WinMain`: no window, no game code, no test folder (FFmpeg's DLLs from `FFMPEG_DIR`). Exit code 0 when each ran once, all before
+`WinMain`, in the predicted order. It starts an exe, so it runs under the game lock in a round.
+
+**The start-up lists:** `[Debug] StartupLists=1` (`src/decomp/modern/startup_lists.cpp`) writes `agent\startuplists.txt` at `WinMain`
+(`StartupListsFile`): the command-line parameters in list order, the console commands with their callbacks, and the window list.
+`node tools/startup-lists-diff.mjs A B [--exe-a EXE --exe-b EXE]` compares two element by element (with the exes it names the
+callbacks). `repro-run.mjs --startuplists` writes `TRACE.startup.txt`.
+
+**The globals image, second form:** `[Debug] GlobalsImage=1` now writes every non-zero 64-byte block of the exe's writable sections
+(`.data`, `.bss`) and the list of committed memory outside the image, at `WinMain` and after `GameInit`, to `agent\globalsimage.bin`
+(`repro-run.mjs --globalsimage` copies it to `TRACE.globals.bin`; about 4 MB). The game needs no list file any more
+(`tools/globals-list.mjs` is gone).
+- `node tools/globals-image-diff.mjs A.bin B.bin --exe-a EXE --exe-b EXE [--max N] [--show NAME|all] [--known LIST]` reads the objects
+  from each exe (`tools/exe-objects.mjs`: its symbol table, its DWARF and its map) and compares them object by object: sizes from the debug
+  information (a Rust static's from its section), names matched across the port's renames, one form per word (a pointer by what it names,
+  any other word by its bytes), an address without a name reported. Keep a copy of the exe with each image: an image read with another
+  build's exe is nonsense.
+- `--constants --exe-a EXE --exe-b EXE`: the same for the read-only data, from the exe files.
 
 ### Round 12, step 0 (helper_a, added 2026-12-20)
 

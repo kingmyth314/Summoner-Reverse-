@@ -31,18 +31,30 @@
 #include "vsdk/gr/gr_font.h"
 #include "vsdk/os/mouse.h"
 #include "vsdk/snd/snd.h"
+#ifdef RUST_INIT_UI_MANAGER
+#include "engine/rust/startup_rust.h"
+#endif
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 // ---- objects with constructors, in initialiser order ------------------------------------------------
 // 0x52f570 / 0x52f580  init_ui_tooltip_timer: the dynamic initialiser (a jmp to its body, which tail-calls
 //                      RealtimeTimer::RealtimeTimer). Compiler-generated.
+#ifdef RUST_INIT_UI_MANAGER
+STARTUP_STORAGE(RealtimeTimer, ui_tooltip_timer);
+#else
 RealtimeTimer ui_tooltip_timer;                 // 0x2cbf680
+#endif
 // 0x52f590  init_ui_window_sentinel: calls 0x52f5a0 and 0x52f5b0 /
 // 0x52f5a0  ui_window_sentinel_ctor: mov ecx, 0x2cbf718; jmp ui_window::ui_window /
 // 0x52f5b0  ui_window_sentinel_register_dtor: atexit(0x52f5c0) /
 // 0x52f5c0  ui_window_sentinel_dtor: mov ecx, 0x2cbf718; jmp ui_window::~ui_window.
 //           Compiler-generated. Confidence: exact.
+#ifdef RUST_INIT_UI_MANAGER
+STARTUP_STORAGE(ui_window, ui_window_sentinel);
+STARTUP_SLOT(ui_manager)
+#else
 ui_window ui_window_sentinel;                   // 0x2cbf718 (next 0x2cbfbfc, prev 0x2cbfc00)
+#endif
 // 0x52f5d0 / 0x52f5e0  init_ui_tooltip_state (ui_colors3). Compiler-generated.
 ui_colors3 ui_tooltip_colors;                   // 0x2cbf708
 // 0x52f5f0 / 0x52f600  init_ui_container_state (ui_colors4). Compiler-generated.

@@ -245,3 +245,45 @@ round 13's data moves, not a fault.
 | artifact | the "other size" and "only in" lists | the map's sizes (the distance to the next symbol; the Rust exe has other neighbours), the `cpp_` renames of function-local statics, and Rust-owned data under its C name |
 
 None of these points at a parser or a static initialiser that behaves differently.
+
+## The globals image, second form (round 13, 2026-12-21, helper_b)
+
+Round 13's plan, step 0 item 8. The first form above had four faults (**Observed** in round 12 and in the plan's review): it skipped an
+object whose size differed, and sizes were the distance to the next symbol; it mixed text and raw words in one hash, so a pointer to the
+wrong text could pass; it listed renamed statics as "only in"; and an address it could not name became `img`, which passes.
+
+**The second form** (`modern/globals_image.cpp`, `tools/exe-objects.mjs`, `tools/globals-image-diff.mjs`; docs/tools.md, round 13):
+- The game writes the bytes only: every non-zero 64-byte block of `.data` and `.bss`, and the committed memory outside the image.
+  Everything else happens offline, with both exes.
+- **Objects** come from the exe itself: its symbol table, its DWARF (every variable's address, size and type; 3,207 objects of the game's
+  and engine's units in the settled exe) and, for a Rust static, its own input section in the map (its exact size).
+- **Sizes** are the debug information's. A Rust array that rounds up to its 16-byte alignment is not "another size".
+- **One form per word:** the type says which words are pointers (8 bytes; 4 for a `ptr32`/`PTR32` field). A pointer is compared by what
+  it names: an object and offset, a function by name or Sum.exe address (either matching), a string literal by its text, `heap`, `dll`, or
+  its number when it points nowhere. Every other word is compared by its bytes; when the bytes differ but the word (or each 32-bit half)
+  names the same place in both exes, it counts as equal and is counted ("number words that name the same place"): addresses kept in
+  ints, unions, and the 32-bit pointers of relocated file records. A union counts as numbers.
+- **Names** are matched across the renames: `cpp_x`, `X_ol_cpp` and the other reference classes, helper_a's `<unit>$x`, a file static made
+  extern. A file static keeps its unit in the key.
+- **An address of the image that has no name** is listed and counts as a difference.
+- **Not compared, and listed:** a global clang narrowed in one build only (it keeps a bool for "was set", or one field: the bytes are
+  another form of the value; 6 objects in settled against `--rust`), the pieces clang splits off a global (`x.0`), virtual tables and type
+  information (the compiler's; the glue's tables are round 15's).
+- **Constants:** `--constants` compares the read-only objects from the exe files (no run). Settled against `--rust`: 208 in both, all
+  identical (Observed 2026-12-21).
+
+**Results, Observed 2026-12-21,** short Undead Rider load (`testsaves/04-undead-rider.sav`, `tools/repro/undead-rider.txt`, 120 frames),
+one test folder, the worktree's settled build and its `--rust` build with `RUST_INIT_SUMMONER`, `_COMBAT`, `_UI_MANAGER` (startup.md):
+- **Settled twice:** `winmain` 3,207 objects, all identical; `init` all identical except 9 known run-to-run objects (the handles `gl_hwnd`,
+  `gl_hdc`, `main_wnd`, `acm_dll`, the OpenGL driver's two functions, the three clock values). The model buffers' 32-bit heap pointers
+  now compare as heap addresses (36 halves), so they no longer differ.
+- **Settled against `--rust`:** `winmain` 3,177 in both, all identical. `init`: 3 differ, each explained: `localize_strings` (Rust owns the
+  text since round 2: its pointers lead into Rust's buffer), `os_msg_handlers` (the agent's handler: the Rust harness, `RustHarness=1`),
+  `install_path` (the exe's own name). Another size: `item_obj_pool` (200,000 | 200,208: the Rust pool has one spare record, objects.md).
+  Only in settled (30): the 24 localize objects Rust owns under other names, three function-local timers that round 6's Rust moved to
+  file scope (they are in the `--rust` list under their file-scope names), three function-local statics of `levelrender` the `--rust`
+  C++ no longer has. Only in `--rust` (131): the Rust modules' counters and fault switches, the three start-up slots, the moved timers, and
+  C++ statics that the plain build narrows or drops.
+- **The planted swap** (section 3 of startup.md): `winmain` shows 4 objects differ, the links of the swapped parameters
+  (`cmdline_param_eax: +0 cmdline_param_pack | cmdline_param_glide`).
+- **Speed:** the compare takes about 6 s per pair of images (not measured beyond `time`; the machine is shared).

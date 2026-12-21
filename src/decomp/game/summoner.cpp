@@ -60,6 +60,9 @@
 #include "summoner/interface/new_pxochat.h"   // pxo_run_updater_on_exit
 #include "experimental/experimental.h"   // FIXED_BUILD only (the renderer's window mode)
 #include "modern/modern.h"               // MODERN_BUILD only (the in-source host, L3b)
+#ifdef RUST_INIT_SUMMONER
+#include "engine/rust/startup_rust.h"
+#endif
 
 void console_sound_stop();            // 0x43d710 (defined after its first caller)
 #ifdef RUST_MAIN_LOOP_CHECK
@@ -149,6 +152,18 @@ level_display_name level_display_names[51] = {
 };
 
 // ---- .bss --------------------------------------------------------------------------------------------
+#ifdef RUST_INIT_SUMMONER   // the start-up device (engine/rust/startup_rust.h): the Rust fills these in, from the slot below
+STARTUP_STORAGE(SummonerOptions, Summoner_options);
+STARTUP_STORAGE(CmdLineParam, cmdline_param_port);
+STARTUP_STORAGE(CmdLineParam, cmdline_param_directsound3d);
+STARTUP_STORAGE(CmdLineParam, cmdline_param_eax);
+STARTUP_STORAGE(CmdLineParam, cmdline_param_pack);
+STARTUP_STORAGE(CmdLineParam, cmdline_param_glide);
+STARTUP_STORAGE(CmdLineParam, cmdline_param_direct3d);
+STARTUP_STORAGE(CmdLineParam, cmdline_param_800);
+STARTUP_STORAGE(CmdLineParam, cmdline_param_1024);
+STARTUP_STORAGE(CmdLineParam, cmdline_param_dsinit);
+#else
 // 0x43d180 init_game_config_defaults_thunk (jmp, entry 133). Confidence: exact.
 // 0x43d190 init_game_config_defaults: the inline constructor (SummonerOptions::set_defaults). Confidence: exact.
 SummonerOptions Summoner_options;     // 0x60acc8
@@ -201,6 +216,7 @@ CmdLineParam cmdline_param_1024("-1024", "", false);                   // 0x60ad
 // 0x43d4d0 register_dtor_cmdline_dsinit (atexit). Confidence: exact.
 // 0x43d4e0 dtor_cmdline_dsinit (CmdLineParam destructor). Confidence: exact.
 CmdLineParam cmdline_param_dsinit("-dsinit", "", false);               // 0x60ac90 0x43d4a0-0x43d4e5
+#endif
 
 // Path ids (setup_data_paths). Only the ids someone reads are stored.
 int path_root;                        // 0x60ac54
@@ -241,7 +257,11 @@ int console_sound_buffer;             // 0x60ad78 (D600)
 // 0x43d4f0 init_ccmd_gamma_thunk (jmp, entry 143). Confidence: exact.
 // 0x43d500 init_ccmd_gamma (console_command constructor). Confidence: exact.
 void cmd_gamma();
+#ifdef RUST_INIT_SUMMONER
+STARTUP_STORAGE(console_command, ccmd_gamma);
+#else
 console_command ccmd_gamma("gamma", "Sets Summoner_options.gamma_correction", cmd_gamma);   // 0x60abe8
+#endif
 
 #ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MAIN_LOOP
@@ -272,7 +292,11 @@ void cmd_gamma()
 // 0x43d5b0 init_ccmd_play_sound_thunk (jmp). Confidence: exact.
 // 0x43d5c0 init_ccmd_play_sound (console_command constructor). Confidence: exact.
 void cmd_play_sound();
+#ifdef RUST_INIT_SUMMONER
+STARTUP_STORAGE(console_command, ccmd_play_sound);
+#else
 console_command ccmd_play_sound("play_sound", "Streams a wav file from disk", cmd_play_sound);   // 0x60ac20
+#endif
 
 #ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MAIN_LOOP
@@ -328,7 +352,12 @@ void console_sound_stop()
 // 0x43d750 init_ccmd_stop_sound_thunk (jmp). Confidence: exact.
 // 0x43d760 init_ccmd_stop_sound (console_command constructor). Confidence: exact.
 void cmd_stop_sound();
+#ifdef RUST_INIT_SUMMONER
+STARTUP_STORAGE(console_command, ccmd_stop_sound);
+STARTUP_SLOT(summoner)   // runs rs_startup_summoner where this unit's initialisers ran
+#else
 console_command ccmd_stop_sound("stop_sound", "Stops all sounds that are playing", cmd_stop_sound);   // 0x60abd0
+#endif
 
 #ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MAIN_LOOP

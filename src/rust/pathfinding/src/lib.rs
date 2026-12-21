@@ -231,6 +231,8 @@ pub mod main_loop;
 pub mod console_saves;
 #[cfg(feature = "search")]
 pub mod data_pilot;
+#[cfg(all(feature = "search", not(test)))]
+pub mod startup;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]
