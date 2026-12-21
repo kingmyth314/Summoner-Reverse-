@@ -51,8 +51,13 @@ struct lobj_bsp_node {
 #define LOBJ_BSP_EPSILON 0.03f
 
 // ---- .bss --------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern s3d_face *lobj_last_hit_face;
+extern int lobj_last_hit_index;
+#else
 s3d_face *lobj_last_hit_face;               // 0x247e81c
 int lobj_last_hit_index;                    // 0x247e820
+#endif   // data-to-rust
 
 // 0x4ae890  Confidence: exact (VC6 8966 strict match, D15300: one local d for both rotated inputs, the
 // second assigned (temporary + copy) from dir + start - pos, and the second rotated result in a named

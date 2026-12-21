@@ -57,14 +57,27 @@
 // 0x499e50 init_tiger_timers_thunk (jmp, static initialiser entry 283). Confidence: exact.
 // 0x499e60 init_tiger_timers: the compiler-generated constructor of tiger_boss (the five threat timers,
 //          the reposition timer, the target timer). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern tiger_boss tiger;
+#else
 tiger_boss tiger;                                             // 0x2452a90
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern Character *tiger_mount;
+extern int tiger_wander_misses;
+#else
 Character *tiger_mount;                                       // 0x2452ca4
 int tiger_wander_misses;                                      // 0x2452cb4
+#endif   // data-to-rust
 
 // ---- console commands -------------------------------------------------------------------------------
 // 0x499e90 init_ccmd_tiger_stage_thunk (jmp, static initialiser entry 284). Confidence: exact.
 // 0x499ea0 init_ccmd_tiger_stage (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_tiger_stage;
+#else
 console_command ccmd_tiger_stage("tiger_stage", "Set Tiger rider's current combat stage", cmd_tiger_stage);   // 0x2452a80
+#endif   // data-to-rust
 
 #ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER
@@ -88,7 +101,11 @@ void cmd_tiger_stage()
 
 // 0x499f00 init_ccmd_tiger_unlink_thunk (jmp, static initialiser entry 285). Confidence: exact.
 // 0x499f10 init_ccmd_tiger_unlink (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_tiger_unlink;
+#else
 console_command ccmd_tiger_unlink("tiger_unlink", "Unlinks tiger to mount", cmd_tiger_unlink);   // 0x2452ca8
+#endif   // data-to-rust
 
 #ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER
@@ -121,7 +138,11 @@ void cmd_tiger_unlink()
 
 // 0x499fc0 init_ccmd_tiger_combat_thunk (jmp, static initialiser entry 286). Confidence: exact.
 // 0x499fd0 init_ccmd_tiger_combat (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_tiger_combat;
+#else
 console_command ccmd_tiger_combat("tiger_combat", "Sets tiger in combat state", cmd_tiger_combat);   // 0x2452c98
+#endif   // data-to-rust
 
 #ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER
@@ -156,7 +177,11 @@ Character *tiger_find_rider()
 
 // 0x49a050 init_ccmd_tiger_solo_thunk (jmp, static initialiser entry 287). Confidence: exact.
 // 0x49a060 init_ccmd_tiger_solo (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_tiger_solo;
+#else
 console_command ccmd_tiger_solo("tiger_solo", "Set tiger without horse\n", cmd_tiger_solo);   // 0x2452a70
+#endif   // data-to-rust
 
 #ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER

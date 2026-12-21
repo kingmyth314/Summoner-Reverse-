@@ -56,7 +56,11 @@ Character *ai_think_enemies[10];                              // 0x243e394
 int ai_think_num_members;                                     // 0x243e3bc
 Character *ai_think_members[6];                               // 0x243e3c0
 #endif // RUST_AI_GROUPS
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern bool Party_controller_check;
+#else
 bool Party_controller_check = true;                           // 0x59c594
+#endif   // data-to-rust
 
 #ifndef RUST_AI_GROUPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_GROUPS
@@ -774,8 +778,12 @@ void ai_group_shuffle_enemies(ai_group *g)
 // ---- console command -------------------------------------------------------------------------------
 // 0x493d60 init_ccmd_party_controller_check_thunk (jmp, static initialiser entry 264). Confidence: exact.
 // 0x493d70 init_ccmd_party_controller_check (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_AI_HAND   // data-to-rust
+extern console_command ccmd_party_controller_check;
+#else
 console_command ccmd_party_controller_check("party_controller_check", "Toggles Party_controller_check",
                                             cmd_party_controller_check);   // 0x243e388
+#endif   // data-to-rust
 
 #ifndef RUST_AI_GROUPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_GROUPS

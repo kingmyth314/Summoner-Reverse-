@@ -44,9 +44,15 @@ void ls_rand_forest01_serpent_escape_cs_end();
 #endif
 
 // ---- .bss (0x257ea68-0x257ea6a) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_rand_forest01_serpent_intro_done;
+extern bool ls_rand_forest01_serpent_killed_done;
+extern bool ls_rand_forest01_exit_pending;
+#else
 bool ls_rand_forest01_serpent_intro_done;            // 0x257ea68
 bool ls_rand_forest01_serpent_killed_done;           // 0x257ea69
 bool ls_rand_forest01_exit_pending;                  // 0x257ea6a "EnterTome": to jadetemple_v2
+#endif   // data-to-rust
 
 // 0x4f5910  Confidence: exact (VC6 byte match, match11; was likely) (the five-way choice of the _v6 script: the shared tails of the disable lists
 // are the compiler's tail merging of this if / else-if chain; the order of the tests is from the code).

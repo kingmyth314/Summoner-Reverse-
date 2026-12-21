@@ -35,9 +35,15 @@ void ls_ikaemos_pking_intro_cs_end();
 void lsf_ikaemos_boss_killed();
 
 // ---- .bss (0x257ecfc-0x257ecfe) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_ikaemostopint_found_boss_done;
+extern bool ls_ikaemostopint_boss_killed_done;
+extern bool ls_ikaemostopint_joseph_spoke;
+#else
 bool ls_ikaemostopint_found_boss_done;               // 0x257ecfc
 bool ls_ikaemostopint_boss_killed_done;              // 0x257ecfd
 bool ls_ikaemostopint_joseph_spoke;                  // 0x257ecfe
+#endif   // data-to-rust
 
 // 0x4f9ec0  Confidence: likely (the binary keeps the constant 1 in EBX; 8966 uses immediates). level_script_table init (stage 5). Both music flags are set to 1 on every
 // entry (`mov ebx, 1` before the flag tests, stored as bl at 0x4f9f2e), so the boss music of

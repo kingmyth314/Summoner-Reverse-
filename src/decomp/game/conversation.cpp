@@ -37,7 +37,11 @@
 // definition;
 // 0x4d7b70 conversation__dtor is the implicit destructor (add ecx, 0x210; jmp
 // NoRlsAllocPool__dtor: the pool is the only member with a destructor). Confidence: exact.
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern conversation conversation_db;
+#else
 conversation conversation_db;                        // 0x25461a0 (tagged new_saveload.cpp in sum.symbols)
+#endif   // data-to-rust
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE

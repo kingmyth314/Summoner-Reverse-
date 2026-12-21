@@ -55,6 +55,19 @@ void ls_templeint_act2_outro_cs_end();
 void ls_templeint_eavesdropping_cs_end();
 
 // ---- .bss (0x257ea6c-0x257ea76) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_templeint_tiger_intro_done;
+extern bool ls_templeint_tiger_killed_done;
+extern bool ls_templeint_play_urathmyth1a;
+extern bool ls_templeint_play_urathmyth1b;
+extern bool ls_templeint_play_urathmyth1c;
+extern bool ls_templeint_play_urathmyth1d;
+extern bool ls_templeint_play_urathmyth2a;
+extern bool ls_templeint_play_urathmyth2b;
+extern bool ls_templeint_play_urathmyth2c;
+extern bool ls_templeint_play_urathmyth2d;
+extern bool ls_templeint_eavesdrop_pending;
+#else
 bool ls_templeint_tiger_intro_done;                  // 0x257ea6c
 bool ls_templeint_tiger_killed_done;                 // 0x257ea6d
 // Set by ls_templeint_action (WindowCutscene1-4, MosaicCutscene1-4), played by ls_templeint_frame.
@@ -67,6 +80,7 @@ bool ls_templeint_play_urathmyth2b;                  // 0x257ea73
 bool ls_templeint_play_urathmyth2c;                  // 0x257ea74
 bool ls_templeint_play_urathmyth2d;                  // 0x257ea75
 bool ls_templeint_eavesdrop_pending;                 // 0x257ea76
+#endif   // data-to-rust
 
 // 0x4f5e90  Confidence: exact (the music presets as if / else with the door call after it: the binary has
 // the door call at the end of both paths). level_script_table init. templeint_v2: stage 8, the way back to

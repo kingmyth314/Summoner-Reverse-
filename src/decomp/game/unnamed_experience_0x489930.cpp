@@ -24,7 +24,11 @@
 #include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
 #endif
 
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern xp_level xp_level_table[NUM_XP_LEVELS];
+#else
 xp_level xp_level_table[NUM_XP_LEVELS];               // 0x2305420
+#endif   // data-to-rust
 
 #ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TABLES_GAME

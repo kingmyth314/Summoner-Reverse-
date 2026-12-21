@@ -42,6 +42,29 @@
 
 // ---- .rdata (0x57fdbc-0x57fe3f) ------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024). Names ours.
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const int item_info_popup_title_pos[3][2];
+extern const int item_info_popup_text_pos[3][2];
+extern const int item_info_popup_text_width[3];
+extern const int item_info_popup_page_size[3];
+extern const int item_info_popup_scrollbar_track[3][2];
+extern const int item_info_popup_scrollbar_track_h[3];
+extern const int item_info_popup_model_offset[3][2];
+extern ui_button_def item_info_popup_button_defs[POPUP_NUM_BUTTONS];
+extern const char *item_info_popup_scrollbar_names[2];
+extern ui_button_state item_info_popup_buttons[POPUP_NUM_BUTTONS];
+extern bool item_info_popup_visible;
+extern int item_info_popup_drag_start_thumb;
+extern int item_info_popup_line_count;
+extern int item_info_popup_scrollbar_x;
+extern int item_info_popup_scrollbar_y;
+extern int item_info_popup_drag_start_y;
+extern int item_info_popup_mouse_mode;
+extern item_info *item_info_popup_item;
+extern int item_info_popup_source;
+extern char *item_info_popup_text;
+extern int item_info_popup_pressed_button;
+#else
 const int item_info_popup_title_pos[3][2]       = { { 152, 141 }, { 190, 179 }, { 243, 226 } };  // 0x57fdbc
 const int item_info_popup_text_pos[3][2]        = { { 79, 210 }, { 99, 263 }, { 126, 326 } };    // 0x57fdd4
 const int item_info_popup_text_width[3]         = { 292, 365, 467 };                             // 0x57fdec
@@ -77,7 +100,23 @@ item_info *item_info_popup_item;                              // 0x5c1534
 int  item_info_popup_source;                                  // 0x5c1538 POPUP_SOURCE_*
 char *item_info_popup_text;                                   // 0x5c153c ring_format_info's buffer
 int  item_info_popup_pressed_button;                          // 0x5c1540
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern RealtimeTimer item_info_popup_repeat_timer;
+#else
 RealtimeTimer item_info_popup_repeat_timer;                   // 0x5c1544
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int item_info_popup_saved_view_x;
+extern int item_info_popup_saved_view_y;
+extern int item_info_popup_scrollbar_bm_w;
+extern int item_info_popup_scrollbar_bm_h;
+extern int item_info_popup_scrollbar_bm;
+extern int item_info_popup_scrollbar_w;
+extern int item_info_popup_scrollbar_h;
+extern bool item_info_popup_scrollbar_visible;
+extern int item_info_popup_scroll_pos;
+#else
 int  item_info_popup_saved_view_x;                            // 0x5c1548
 int  item_info_popup_saved_view_y;                            // 0x5c154c
 int  item_info_popup_scrollbar_bm_w;                          // 0x5c1550
@@ -87,6 +126,7 @@ int  item_info_popup_scrollbar_w;                             // 0x5c155c
 int  item_info_popup_scrollbar_h;                             // 0x5c1560
 bool item_info_popup_scrollbar_visible;                       // 0x5c1564
 int  item_info_popup_scroll_pos;                              // 0x5c1568 first visible line
+#endif   // data-to-rust
 
 // 0x418580 init_realtimetimer_5c1544_thunk (jmp) / 0x418590 init_realtimetimer_5c1544 (mov ecx, 0x5c1544 /
 // jmp RealtimeTimer__RealtimeTimer): the compiler's dynamic initialiser pair of

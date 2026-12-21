@@ -53,6 +53,15 @@
 #define SPELL_PYRUL_METEOR_STORM 0x4f
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *pyrul_move_2_3;
+extern boss_attack *pyrul_move_3_3;
+extern boss_attack *pyrul_move_3_2;
+extern boss_attack *pyrul_move_2_2;
+extern boss_attack *pyrul_move_1_0;
+extern boss_attack *pyrul_move_2_0;
+extern boss_attack *pyrul_move_3_0;
+#else
 boss_attack *pyrul_move_2_3;          // 0x247fcfc
 boss_attack *pyrul_move_3_3;          // 0x247fd00
 boss_attack *pyrul_move_3_2;          // 0x247fd04
@@ -60,11 +69,23 @@ boss_attack *pyrul_move_2_2;          // 0x247fd08
 boss_attack *pyrul_move_1_0;          // 0x247fd0c
 boss_attack *pyrul_move_2_0;          // 0x247fd10
 boss_attack *pyrul_move_3_0;          // 0x247fd14
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern pyrul_boss pyrul;
+#else
 pyrul_boss pyrul;                     // 0x247fd28-0x24802cf: stage .. hits (D6701; fields in boss_ai.h)
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *pyrul_move_1_2;
+extern boss_attack *pyrul_move_1_1;
+extern boss_attack *pyrul_move_2_1;
+extern boss_attack *pyrul_move_3_1;
+#else
 boss_attack *pyrul_move_1_2;          // 0x24802d0
 boss_attack *pyrul_move_1_1;          // 0x24802d4
 boss_attack *pyrul_move_2_1;          // 0x24802d8
 boss_attack *pyrul_move_3_1;          // 0x24802dc
+#endif   // data-to-rust
 
 // 0x4b87c0  Confidence: exact. static_init_pyrul_timers: "jmp 0x4b87d0" (initialiser entry 306).
 // 0x4b87d0  Confidence: likely. init_pyrul_timers: the GameTimer constructor for the five threat records
@@ -74,7 +95,11 @@ boss_attack *pyrul_move_3_1;          // 0x24802dc
 
 // 0x4b8820  Confidence: exact. static_init_ccmd_pyrul_stage: "jmp 0x4b8830" (entry 307).
 // 0x4b8830  Confidence: exact. init_ccmd_pyrul_stage (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_pyrul_stage;
+#else
 console_command ccmd_pyrul_stage("pyrul_stage", "Set Pyrul's current combat stage", cmd_pyrul_stage);   // 0x247fcf0
+#endif   // data-to-rust
 
 #ifndef RUST_PYRUL_MACHIVAL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PYRUL_MACHIVAL
@@ -99,7 +124,11 @@ void cmd_pyrul_stage()
 
 // 0x4b8890  Confidence: exact. static_init_ccmd_pyrul_combat: "jmp 0x4b88a0" (entry 308).
 // 0x4b88a0  Confidence: exact. init_ccmd_pyrul_combat (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_pyrul_combat;
+#else
 console_command ccmd_pyrul_combat("pyrul_combat", "Sets pyrul in combat state", cmd_pyrul_combat);   // 0x247fd18
+#endif   // data-to-rust
 
 #ifndef RUST_PYRUL_MACHIVAL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PYRUL_MACHIVAL

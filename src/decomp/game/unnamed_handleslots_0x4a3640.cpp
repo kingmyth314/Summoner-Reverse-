@@ -62,8 +62,23 @@ LAYOUT_CHECK(handle_slot, sizeof(handle_slot) == 0x38);
 // 0x4a3640 static_init_handle_slots_245c9e8 (jmp, initialiser table entry 291). Confidence: exact.
 // 0x4a3650 init_handle_slots_245c9e8  Confidence: likely (the store order). The constructor above for
 // the eight slots (GameTimer constructed first, then the stores, then invalidate).
+#ifdef RUST_DATA_AI_HAND   // data-to-rust
+extern handle_slot handle_slots[NUM_HANDLE_SLOTS];
+#else
 handle_slot handle_slots[NUM_HANDLE_SLOTS];   // 0x245c9e8
+#endif   // data-to-rust
 
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern char handle_slot_name_a[0x40];
+extern char handle_slot_name_b[0x40];
+extern int handle_slot_table[0x40];
+extern int handle_slot_cd28;
+extern int handle_slot_cd2c;
+extern char handle_slot_name_c[0x44];
+extern int handle_slot_cd74;
+extern int handle_slot_cd78;
+extern int handle_slot_current;
+#else
 char handle_slot_name_a[0x40];                // 0x245cba8
 char handle_slot_name_b[0x40];                // 0x245cbe8
 int handle_slot_table[0x40];                  // 0x245cc28
@@ -73,6 +88,7 @@ char handle_slot_name_c[0x44];                // 0x245cd30
 int handle_slot_cd74;                         // 0x245cd74
 int handle_slot_cd78;                         // 0x245cd78
 int handle_slot_current = -1;                 // 0x59cd88 (.data)
+#endif   // data-to-rust
 
 // 0x4a36a0  Confidence: exact. ai_set_mode: frees the slot holding the handle.
 void handle_slot_release(int handle)

@@ -28,8 +28,13 @@
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 // ---- .bss (0x2cbf584-0x2cbf623) -------------------------------------------------------------------
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern char *ui_listbox_line_starts[20];
+extern int ui_listbox_line_lengths[20];
+#else
 char *ui_listbox_line_starts[20];   // 0x2cbf584
 int ui_listbox_line_lengths[20];    // 0x2cbf5d4
+#endif   // data-to-rust
 
 #ifdef RUST_LISTBOX
 #define ui_listbox_entry ui_listbox_entry_lb_cpp

@@ -65,6 +65,15 @@
 #define SOUND_CLICK_BAD  0x24
 
 // ---- .data 0x5943f0-0x594437 ------------------------------------------------------------------------
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern const char world_pick_default_filter[8];
+extern const char world_pick_skill26_filter[5];
+extern bool world_mouse_auto_turn;
+extern float world_tint_enemy[3];
+extern float world_tint_party[3];
+extern float world_hover_tint[3];
+extern float world_tint_gold[3];
+#else
 const char world_pick_default_filter[8] = { 1, 1, 1, 1, 1 };  // 0x5943f0
 const char world_pick_skill26_filter[5] = { 0, 1, 1 };        // 0x5943f8
 bool  world_mouse_auto_turn = true;                           // 0x5943fd
@@ -72,6 +81,7 @@ float world_tint_enemy[3] = { 1.0f, 0.5f, 0.5f };            // 0x594400
 float world_tint_party[3] = { 0.75f, 1.0f, 0.75f };          // 0x59440c
 float world_hover_tint[3] = { 0.75f, 1.0f, 1.0f };           // 0x594418
 float world_tint_gold[3] = { 0.98f, 1.0f, 0.51f };           // 0x594424
+#endif   // data-to-rust
 
 // ---- .bss 0x60ab60-0x60abab ------------------------------------------------------------------------
 // The two GameTimer constructions are compiler-generated initialiser pairs (static_initializers entries
@@ -81,9 +91,25 @@ float world_tint_gold[3] = { 0.98f, 1.0f, 0.51f };           // 0x594424
 // 0x43a340  Confidence: exact. init_gametimer_60ab70: mov ecx, 0x60ab70 / jmp GameTimer__GameTimer.
 // 0x43a350  Confidence: exact. init_gametimer_60ab60_thunk: jmp 0x43a360.
 // 0x43a360  Confidence: exact. init_gametimer_60ab60: mov ecx, 0x60ab60 / jmp GameTimer__GameTimer.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern GameTimer chain_attack_timer;
+extern GameTimer gold_highlight_timer;
+#else
 GameTimer chain_attack_timer;                                 // 0x60ab70
 GameTimer gold_highlight_timer;                               // 0x60ab60
+#endif   // data-to-rust
 // 0x60ab64: world_mouse_frame's static (pick_index).
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern bool world_pick_portrait_clicked;
+extern Character *world_hover_portrait_character;
+extern int world_interact_kind;
+extern void *world_hover_object;
+extern void *world_interact_object;
+extern int gold_highlight_handle;
+extern bool world_click_handled;
+extern const char *world_pick_filter;
+extern int world_pick_lobj_counter;
+#else
 bool  world_pick_portrait_clicked;                            // 0x60ab68
 Character *world_hover_portrait_character;                    // 0x60ab6c
 // 0x60ab78: world_mouse_frame's static hit_pos (sum.symbols world_mouse_hit_pos).
@@ -95,6 +121,7 @@ int   gold_highlight_handle;                                  // 0x60ab9c
 bool  world_click_handled;                                    // 0x60aba0
 const char *world_pick_filter;                                // 0x60aba4
 int   world_pick_lobj_counter;                                // 0x60aba8
+#endif   // data-to-rust
 
 #ifndef RUST_GAMETARGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMETARGET

@@ -48,13 +48,26 @@
 // 0x533dd0 packfile_string_pool_register_dtor (atexit(0x533de0)),
 // 0x533de0 packfile_string_pool_dtor (`mov ecx, 0x2d0bf98; jmp StringPool::~StringPool`):
 // compiler-generated for this definition.  Confidence: exact.
+#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
+extern StringPool packfile_string_pool;
+#else
 StringPool packfile_string_pool;                        // 0x2d0bf98
+#endif   // data-to-rust
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern PackfileEntry packfile_entries[MAX_PACKFILE_FILES];
+extern Packfile Packfiles[MAX_PACKFILES];
+extern PackfileLookup Packfile_lookup[PACKFILE_LOOKUP_SIZE];
+extern int packfile_num_entries;
+extern int Num_packfiles;
+extern int packfile_initialized;
+#else
 PackfileEntry packfile_entries[MAX_PACKFILE_FILES];     // 0x2d0bfb0 (0x5c490 bytes; name ours)
 Packfile Packfiles[MAX_PACKFILES];                      // 0x2d68440
 PackfileLookup Packfile_lookup[PACKFILE_LOOKUP_SIZE];   // 0x2d68780
 int packfile_num_entries;                               // 0x2d90ec8
 int Num_packfiles;                                      // 0x2d90ecc
 int packfile_initialized;                               // 0x2d90ed0
+#endif   // data-to-rust
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

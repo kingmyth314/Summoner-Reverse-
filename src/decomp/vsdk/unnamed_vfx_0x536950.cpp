@@ -45,6 +45,17 @@
 // (0x404880) with gr__Vertex__Vertex 0x5081c0, 4000 x 0x30). The original gr_vertex has a default
 // constructor; gr.h does not declare it (D1605, still open), so this definition has no initialiser here
 // (D4703). Confidence: likely.
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern gr_vertex gr_vertex_pool[4000];
+extern vector3 vfx_camera_pos;
+extern quaternion vfx_camera_orient;
+extern int vfx_render_blend;
+extern void *vfx_active_instance;
+extern ubyte vfx_render_alpha;
+extern ubyte vfx_render_value_b;
+extern int vfx_render_flag;
+extern int vfx_render_bitmap;
+#else
 gr_vertex gr_vertex_pool[4000];                      // 0x2d90f10
 // 0x536980 init_vfx_camera_pos (table 0x5889d4; jmp 0x536990: vector3() 0x505530). Confidence: exact.
 vector3 vfx_camera_pos;                              // 0x2d90ee8
@@ -56,6 +67,7 @@ ubyte vfx_render_alpha;                              // 0x2dbfd14
 ubyte vfx_render_value_b;                            // 0x2dbfd15 (label ours)
 int vfx_render_flag;                                 // 0x2dbfd18 (label ours)
 int vfx_render_bitmap = -1;                          // 0x5a9cfc (label ours)
+#endif   // data-to-rust
 
 #ifdef RUST_VFX
 #define clear cpp_clear

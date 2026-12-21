@@ -76,6 +76,51 @@ extern const int status_ai_popup_dy[3];
 // 2 HiLite acting on press with auto-repeat (the two scroll arrows). 1-4 the species name tabs (flag bit 0
 // set by status_update_species_tab), 5/6 inventory, 7/8 shop / journal / inventory, 9/10 previous member,
 // 11/12 next member, 13-16 scroll arrows, 17/18 combat style popup, 19/20 close.
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const ui_button_def status_button_defs[STATUS_NUM_BUTTONS];
+extern const int status_level_pos[3][2];
+extern const int status_skill_list_pos[3][2];
+extern const int status_resist_pos[3][2];
+extern const int status_resist2_pos[3][2];
+extern const int status_resist_value_right[3];
+extern const int status_effects_pos[3][2];
+extern const int status_effects_width[3];
+extern const int status_combat_style_pos[3][2];
+extern const int status_ai_popup_dy[3];
+extern int status_model_view_xy[3][2];
+extern int status_model_view_wh[3][2];
+extern int status_model_offset[3][2];
+extern int status_model_offset_mp[3][2];
+extern int status_level_value_right[3];
+extern int status_xp_bar_pos[3][2];
+extern int status_xp_bar_size[3][2];
+extern int status_stats_pos[3][2];
+extern int status_stats_value_right[3];
+extern int status_hp_bar_pos[3][2];
+extern int status_ap_bar_pos[3][2];
+extern int status_bar_size[3][2];
+extern int status_skill_row_right[3];
+extern int status_page_size[3];
+extern const char *status_skill_row_names[2];
+extern const char *status_skill_up_names[2];
+extern const char *status_skill_dn_names[2];
+extern int status_skill_button_pos[3][2];
+extern const char *status_scrollbar_names[2];
+extern int status_scrollbar_track[3][2];
+extern int status_scrollbar_track_height[3];
+extern int status_skill_points_pos[3][2];
+extern int status_skills_dirty;
+extern int status_scrollbar_bm;
+extern new_icam_table status_cameras;
+extern status_skill_entry status_skill_entries[STATUS_MAX_SKILLS];
+extern int status_thumb_x;
+extern int status_thumb_y;
+extern int status_num_skills;
+extern unsigned int status_flags;
+extern int status_pressed_button;
+extern int status_scroll_pos;
+extern bool status_skill_buttons_shown;
+#else
 const ui_button_def status_button_defs[STATUS_NUM_BUTTONS] = {
     { "Skl-Bkgrnd",         { { 0, 0 },     { 0, 0 },     { 0, 0 } },     0 },
     { "Inv-Name-Joseph",    { { 113, 48 },  { 141, 60 },  { 176, 76 } },  0 },
@@ -154,7 +199,36 @@ unsigned int status_flags;                                    // 0x5f93a0 1 unpa
 int status_pressed_button;                                    // 0x5f93a4
 int status_scroll_pos;                                        // 0x5f93a8
 bool status_skill_buttons_shown;                              // 0x5f93ac (*new*) latch of status_get_skill_points
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern RealtimeTimer status_button_timer;
+#else
 RealtimeTimer status_button_timer;                            // 0x5f93b0
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int status_mouse_mode;
+extern int status_skill_row_bm;
+extern int status_drag_start_mouse_y;
+extern int status_pending_screen;
+extern int status_unused_5f93c4;
+extern ui_button_state status_buttons[STATUS_NUM_BUTTONS];
+extern int status_hover_row;
+extern bool status_skill_button_pressed;
+extern int status_thumb_bm_w;
+extern int status_thumb_bm_h;
+extern int status_skill_button_bm;
+extern int status_thumb_w;
+extern int status_thumb_h;
+extern bool status_scrollbar_visible;
+extern int status_saved_gr_offset_x;
+extern int status_saved_gr_offset_y;
+extern int status_skill_button2_bm;
+extern bool status_skill_button_side;
+extern int status_drag_start_thumb_y;
+extern int status_skill_row_bm_w;
+extern int status_skill_row_bm_h;
+extern status_str_ref status_modifier_key_names[4];
+#else
 int status_mouse_mode;                                        // 0x5f93b4 0 idle, 1 button, 2 drag, 3 AI popup, 4 +/-, 5 chain popup
 int status_skill_row_bm;                                      // 0x5f93b8 "Icon-SklMod" (the +/- pair, idle)
 int status_drag_start_mouse_y;                                // 0x5f93bc
@@ -180,6 +254,7 @@ int status_skill_row_bm_h;                                    // 0x5f95f8
 status_str_ref status_modifier_key_names[4] = {
     { XSTR("CAPS", 734) }, { XSTR("SHFT", 735) }, { XSTR("CTRL", 736) }, { XSTR("ALT", 737) },
 };
+#endif   // data-to-rust
 #ifdef RUST_STATUS
 // The layouts status.rs mirrors (round 8): the key table is four localize_strings slot addresses; a skill row is 0x14.
 static_assert(sizeof(status_str_ref) == sizeof(char **), "status: status_str_ref is one pointer");

@@ -31,6 +31,16 @@ void smooth_approach_exp(float tau, float target, float current, float dt, float
 void cmd_movement_vel_change();
 
 // ---- .data -----------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern bool Allow_movement_vel_change;
+extern float movement_rot_tau;
+extern vector3 movement_max_vel;
+extern vector3 movement_max_rotvel;
+extern vector3 movement_rotvel;
+extern vector3 movement_turn_rate;
+extern vector3 movement_velocity;
+extern vector3 movement_turn_target;
+#else
 bool Allow_movement_vel_change = true;               // 0x5a98d4
 
 // ---- .bss (0x2cbff30-0x2cbffa4) --------------------------------------------------------------------------
@@ -48,12 +58,22 @@ vector3 movement_turn_rate;                          // 0x2cbff38 the smoothed t
 vector3 movement_velocity;                           // 0x2cbff68 the velocity the keys ask for
 // 0x531dc0  Confidence: exact. init_movement_vec_2cbff48 (0x5889bc).
 vector3 movement_turn_target;                        // 0x2cbff48 the turn rate the keys ask for (name ours)
+#endif   // data-to-rust
 // 0x531de0  Confidence: exact. init_ccmd_movement_vel_change_thunk (0x5889c0): jmp 0x531df0.
 // 0x531df0  Confidence: exact. init_ccmd_movement_vel_change.
+#ifdef RUST_DATA_ANIM_HAND   // data-to-rust
+extern console_command ccmd_movement_vel_change;
+#else
 console_command ccmd_movement_vel_change("movement_vel_change", "Toggles Allow_movement_vel_change",
                                          cmd_movement_vel_change);   // 0x2cbff78
+#endif   // data-to-rust
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern float movement_tau;
+extern bool movement_inited;
+#else
 float movement_tau;                                  // 0x2cbff84 movement_init's third argument (name ours)
 bool movement_inited;                                // 0x2cbffa4 set by movement_init, not read (name ours)
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

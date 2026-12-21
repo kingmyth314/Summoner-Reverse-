@@ -46,9 +46,15 @@ void ls_rand_hills01_goto_khosanistrng();
 #endif
 
 // ---- .bss (0x257ed00-0x257ed02) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_rand_hills01_phoenix_intro_done;
+extern bool ls_rand_hills01_phoenix_killed_done;
+extern bool ls_rand_hills01_found_khosani;
+#else
 bool ls_rand_hills01_phoenix_intro_done;             // 0x257ed00
 bool ls_rand_hills01_phoenix_killed_done;            // 0x257ed01
 bool ls_rand_hills01_found_khosani;                  // 0x257ed02 "GotoKhosani"
+#endif   // data-to-rust
 
 // 0x4fa420  Confidence: exact. level_script_table init. _v2: the Ring of Fire counts as found (stage 6).
 void ls_rand_hills01_init()

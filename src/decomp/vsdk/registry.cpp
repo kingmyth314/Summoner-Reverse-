@@ -52,12 +52,19 @@
 #define REGISTRY_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\os\\registry.cpp"
 
 // ---- .bss, in address order ----------------------------------------------------------------
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern char os_registry_app_key[256];
+extern bool os_registry_app_key_set;
+extern char os_registry_write_class[4] __asm__("vsdk_registry$_ZL23os_registry_write_class");
+extern char os_registry_delete_class[4] __asm__("vsdk_registry$_ZL24os_registry_delete_class");
+#else
 char os_registry_app_key[256];          // 0x2692ef8
 bool os_registry_app_key_set;           // 0x2692ff8  (written as a byte)
 // lpClass arguments of the two RegCreateKeyExA calls: two separate zero-filled 4-byte .bss
 // objects, each referenced once. Their names and exact type are unknown (an empty class string).
 static char os_registry_write_class[4];  // 0x2692ffc  os_registry_write
 static char os_registry_delete_class[4]; // 0x2693000  os_registry_delete
+#endif   // data-to-rust
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

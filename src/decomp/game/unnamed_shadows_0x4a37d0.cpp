@@ -41,6 +41,22 @@
 #endif
 
 // ---- .data (0x59cd8c-) and .bss without initialisers (address order) ----------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern int pf_debug_mode;
+extern int obstacles_debug_size;
+extern int obstacles_debug_follow;
+extern float shadow_float_59cd98;
+extern float shadow_float_59cd9c;
+extern float shadow_float_59cda0;
+extern float shadow_float_59cda4;
+extern float shadow_float_59cda8;
+extern ai_path *pf_debug_path;
+extern int obstacles_debug_highlight;
+extern int obstacles_debug_all_layers;
+extern float obstacle_height_offset;
+extern int obstacles_debug_axis_lines;
+extern int num_blob_shadows;
+#else
 int pf_debug_mode = 1;                        // 0x59cd8c compared with 7 by pf_graph_search
 int obstacles_debug_size = 1;                 // 0x59cd90
 int obstacles_debug_follow = 1;               // 0x59cd94
@@ -55,22 +71,33 @@ int obstacles_debug_all_layers;               // 0x245cdf8
 float obstacle_height_offset;                 // 0x245ce04
 int obstacles_debug_axis_lines;               // 0x245ce08
 int num_blob_shadows;                         // 0x245f398
+#endif   // data-to-rust
 
 // ---- objects with static initialisers (entries 292-297), in initialiser order -------------------------
 // 0x4a37d0 static_init_exp_const_245cdc8 (jmp). Confidence: exact.
 // 0x4a37e0 init_exp_const_245cdc8: exp() expanded with fldl2e / f2xm1 / fscale. Confidence: likely.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern float shadow_exp_245cdc8;
+extern float shadow_exp_245cdcc;
+#else
 float shadow_exp_245cdc8 = (float)exp(shadow_float_59cd98);   // 0x245cdc8 (name ours, not read)
 // 0x4a3810 static_init_copy_const_245cdcc (jmp). Confidence: exact.
 // 0x4a3820 init_copy_const_245cdcc. Confidence: likely.
 float shadow_exp_245cdcc = shadow_exp_245cdc8;                // 0x245cdcc (name ours, not read)
+#endif   // data-to-rust
 // 0x4a3830 static_init_empty_4a3840 (jmp, entry 294). Confidence: exact.
 // 0x4a3840 init_empty_4a3840 (bare ret). Confidence: unsure (which object).
 // 0x4a3850 static_init_empty_4a3860 (jmp, entry 295). Confidence: exact.
 // 0x4a3860 init_empty_4a3860 (bare ret). Confidence: unsure (which object).
 // Two objects whose constructor is empty; which (and their addresses) is a guess: two unreferenced
 // vector3 in the gap 0x245cdd0-0x245cde7.
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern vector3 shadow_unref_vec_a;
+extern vector3 shadow_unref_vec_b;
+#else
 vector3 shadow_unref_vec_a;                   // 0x245cdd0 ? (name ours)
 vector3 shadow_unref_vec_b;                   // 0x245cddc ? (name ours)
+#endif   // data-to-rust
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
@@ -209,9 +236,13 @@ void obstacles_debug_render()
 
 // 0x4a3de0 static_init_ccmd_obstacle_height_offset (jmp, initialiser entry 296). Confidence: exact.
 // 0x4a3df0 init_ccmd_obstacle_height_offset (console_command constructor on 0x245cd90). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_obstacle_height_offset;
+#else
 console_command ccmd_obstacle_height_offset("obstacle_height_offset",
                                             "Set the height level to draw obstacles relative to main player pos",
                                             cmd_obstacle_height_offset);   // 0x245cd90
+#endif   // data-to-rust
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
@@ -239,7 +270,11 @@ void cmd_obstacle_height_offset()
 // 0x4a3e80 static_init_shadow_records (jmp, initialiser entry 297). Confidence: exact.
 // 0x4a3e90 init_shadow_records  Confidence: exact. The implicit constructor of each record, i.e.
 // shadow_record's (0x4c0690) on +0x74, inline in a 16-step loop.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern blob_shadow blob_shadows[MAX_BLOB_SHADOWS];
+#else
 blob_shadow blob_shadows[MAX_BLOB_SHADOWS];   // 0x245ce18
+#endif   // data-to-rust
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS

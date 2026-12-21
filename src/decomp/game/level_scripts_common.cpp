@@ -58,6 +58,44 @@
 #define LEVEL_SCRIPTS_COMMON_FILE "D:\\projects\\Summoner\\pccode\\levelscripts\\Scripts\\level_scripts_common.cpp"
 
 // ---- .data (0x59e0e8-) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern const char *level_trigger_type_names[2];
+extern const char *level_trigger_id_names[3];
+extern bool Do_frame_callback;
+extern lc_entry lc_entries[50];
+extern float level_fog_near;
+extern void (*level_script_init_fn)();
+extern int level_shopkeeper_count;
+extern const char *level_pending_exit_name;
+extern void (*level_script_frame_fn)();
+extern void (*cutscene_done_callback)();
+extern int level_music;
+extern char *level_exit_trigger;
+extern level_effect level_effects[MAX_LEVEL_EFFECTS];
+extern float level_fog_far;
+extern void (*level_script_action_fn)(dialogue_action *action);
+extern int level_exit_trigger_index;
+extern int level_trigger_count;
+extern int level_unk_2490c78;
+extern shopkeeper level_shopkeepers[MAX_LEVEL_SHOPKEEPERS];
+extern int level_effect_count;
+extern level_trigger level_triggers[MAX_LEVEL_TRIGGERS];
+extern unsigned int level_exit_block_flags;
+extern void (*level_script_leave_fn)();
+extern int level_ambient_count;
+extern bool game_frozen;
+extern char (*level_script_use_fn)(const char *name);
+extern void *level_script_unk14_fn;
+extern int lc_entry_count;
+extern script_avoid_spline script_avoid_splines[MAX_SCRIPT_AVOID_SPLINES];
+extern shop_item level_shop_items[MAX_LEVEL_SHOP_ITEMS];
+extern int level_shop_item_count;
+extern void (*cutscene_saved_frame_fn)();
+extern bool level_script_restarting;
+extern bool Dont_load_fx;
+extern bool No_cutscenes;
+extern level_ambient level_ambients[0x80];
+#else
 const char *level_trigger_type_names[2] = { "spline", "location" };          // 0x59e0e8 (name ours)
 const char *level_trigger_id_names[3] = { "load level", "boss", "sound" };   // 0x59e0f0 (name ours)
 bool Do_frame_callback = true;                                               // 0x59e0fc
@@ -105,19 +143,32 @@ bool No_cutscenes;                                   // 0x2493a16
 // constructor is inline and empty (vector3 members). Which object is a guess: level_ambients (its records
 // hold a vector3); see NOTES.
 level_ambient level_ambients[0x80];                  // 0x2490458
+#endif   // data-to-rust
 
 // 0x4ca720 static_init_level_script_timer (jmp 0x4ca730). Confidence: exact.
 // 0x4ca730 init_level_script_timer (mov ecx, 0x24902a8; jmp GameTimer__GameTimer). Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer level_music_stop_timer;
+#else
 GameTimer level_music_stop_timer;                    // 0x24902a8
+#endif   // data-to-rust
 
 // 0x4ca740 static_init_empty_4ca750 (jmp 0x4ca750). Confidence: unsure.
 // 0x4ca750 init_empty_4ca750 (ret). Confidence: unsure. The second empty initialiser; guessed to be the
 // vector3 level_exit_return_pos (see NOTES).
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern vector3 level_exit_return_pos;
+#else
 vector3 level_exit_return_pos;                       // 0x2493a08
+#endif   // data-to-rust
 
 // 0x4ca760 static_init_ccmd_dont_load_fx (jmp). Confidence: exact.
 // 0x4ca770 init_ccmd_dont_load_fx. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_dont_load_fx;
+#else
 console_command ccmd_dont_load_fx("dont_load_fx", "Toggles Dont_load_fx", cmd_dont_load_fx);   // 0x2490c80
+#endif   // data-to-rust
 
 #ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
@@ -153,8 +204,12 @@ void cmd_dont_load_fx()
 
 // 0x4ca850 static_init_ccmd_do_frame_callback (jmp). Confidence: exact.
 // 0x4ca860 init_ccmd_do_frame_callback. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_do_frame_callback;
+#else
 console_command ccmd_do_frame_callback("do_frame_callback", "Toggles Do_frame_callback",
                                        cmd_do_frame_callback);   // 0x2490c68
+#endif   // data-to-rust
 
 #ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
@@ -189,8 +244,12 @@ void cmd_do_frame_callback()
 
 // 0x4ca940 static_init_ccmd_eax_save_props (jmp). Confidence: exact.
 // 0x4ca950 init_ccmd_eax_save_props. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_eax_save_props;
+#else
 console_command ccmd_eax_save_props("eax_save_props", "Saves the EAX properties to disk",
                                     cmd_eax_save_props);   // 0x24902b8
+#endif   // data-to-rust
 
 #ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
@@ -1286,7 +1345,11 @@ void script_cutscene_done()
 
 // 0x4cce10 static_init_ccmd_No_cutscenes (jmp). Confidence: exact.
 // 0x4cce20 init_ccmd_No_cutscenes. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_No_cutscenes;
+#else
 console_command ccmd_No_cutscenes("No_cutscenes", "Toggles No_cutscenes", cmd_No_cutscenes);   // 0x2490c90
+#endif   // data-to-rust
 
 #ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON

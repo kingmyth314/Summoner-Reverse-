@@ -52,14 +52,25 @@ void ls_ionaext_fade_place_party_frame();
 
 // ---- .bss (0x257eb00-0x257eb0e) ------------------------------------------------------------------------
 // (0x257eb00 / 0x257eb04: the static GameTimer of ls_ionaext_fade_place_party_frame and its guard.)
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern int ls_ionaext_cutscene_state;
+extern bool ls_ionaext_go_up;
+extern bool ls_ionaext_go_down;
+extern bool ls_ionaext_go_home;
+#else
 int ls_ionaext_cutscene_state;                       // 0x257eb08 the lift: 0 idle, 1 waiting, 2 faded out
 bool ls_ionaext_go_up;                               // 0x257eb0c "GoUp" (entry point 4)
 bool ls_ionaext_go_down;                             // 0x257eb0d "GoDown" (entry point 3)
 bool ls_ionaext_go_home;                             // 0x257eb0e "GoHome" (set and cleared, nothing else)
+#endif   // data-to-rust
 #ifdef RUST_LS_IONA
 // Rust port round 6: the lift's timer (the function-local static of ls_ionaext_fade_place_party_frame, 0x257eb00) at
 // file scope, so the Rust port uses the same object. GameTimer() is its only initialisation either way. Not original.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_ionaext_elevator_timer;
+#else
 GameTimer ls_ionaext_elevator_timer;
+#endif   // data-to-rust
 #endif
 
 // 0x4f7220  Confidence: exact. level_script_table init (stage 2). Sister Qelah is gone once Joseph talked to

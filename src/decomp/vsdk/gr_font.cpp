@@ -26,6 +26,16 @@ struct FontKernEntry {
 };
 
 // ---- .bss, in address order (0x25d9238-0x25d94db) ------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern Font gr_fonts[MAX_FONTS];
+extern int gr_num_fonts;
+extern Font *gr_current_font;
+extern Font *gr_default_font;
+extern int gr_text_pos_x;
+extern int gr_text_pos_y;
+extern char gr_font_empty_line[4] __asm__("vsdk_gr_font$_ZL18gr_font_empty_line");
+extern char gr_font_empty_rest[4] __asm__("vsdk_gr_font$_ZL18gr_font_empty_rest");
+#else
 Font gr_fonts[MAX_FONTS];           // 0x25d9238  0x6c bytes each
 int gr_num_fonts;                   // 0x25d94c0
 Font *gr_current_font;              // 0x25d94c4
@@ -36,6 +46,7 @@ int gr_text_pos_y;                  // 0x25d94d0
 // not string literals; zero-filled char arrays read as "". Labels and sizes are ours.
 static char gr_font_empty_line[4];  // 0x25d94d4
 static char gr_font_empty_rest[4];  // 0x25d94d8
+#endif   // data-to-rust
 
 #ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D

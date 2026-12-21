@@ -22,9 +22,15 @@
 #include "vsdk/math/unnamed_floatmath_0x542500.h"
 
 // ---- .bss, in address order ------------------------------------------------------------------------------
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern unsigned int fast_inv_sqrt_table[1024];
+extern unsigned int fast_sqrt_table[1024];
+extern int fast_sqrt_tables_ready;
+#else
 unsigned int fast_inv_sqrt_table[1024];              // 0x2ee2518
 unsigned int fast_sqrt_table[1024];                  // 0x2ee3518
 int fast_sqrt_tables_ready;                          // 0x2ee4518
+#endif   // data-to-rust
 
 #define FLOAT_BITS(f) (*(unsigned int *)&(f))
 

@@ -60,7 +60,7 @@
 #include "summoner/interface/new_pxochat.h"   // pxo_run_updater_on_exit
 #include "experimental/experimental.h"   // FIXED_BUILD only (the renderer's window mode)
 #include "modern/modern.h"               // MODERN_BUILD only (the in-source host, L3b)
-#ifdef RUST_INIT_SUMMONER
+#if defined(RUST_INIT_SUMMONER) || defined(RUST_DATA_PARTY_HAND)
 #include "engine/rust/startup_rust.h"
 #endif
 
@@ -97,6 +97,9 @@ const uint resolution_table[3][2] = {
 // other 101 dwords (D602).
 // 0x43cd70 init_level_display_names_thunk (jmp, static_initializers entry 132). Confidence: exact.
 // 0x43cd80 init_level_display_names. Confidence: likely (how XSTR_SLOT was spelled).
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern level_display_name level_display_names[51];
+#else
 level_display_name level_display_names[51] = {
     { "test", XSTR_SLOT("test level", 571) },
     { "masad", XSTR_SLOT("Masad Village", 572) },
@@ -150,8 +153,23 @@ level_display_name level_display_names[51] = {
     { "worldmap1", XSTR_SLOT("World Map", 620) },
     { "test-spells", XSTR_SLOT("Spell test level", 621) },
 };
+#endif   // data-to-rust
 
 // ---- .bss --------------------------------------------------------------------------------------------
+// 0x43d180 init_game_config_defaults_thunk (jmp, entry 133). Confidence: exact.
+// 0x43d190 init_game_config_defaults: the inline constructor (SummonerOptions::set_defaults). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern SummonerOptions Summoner_options;
+extern CmdLineParam cmdline_param_port;
+extern CmdLineParam cmdline_param_directsound3d;
+extern CmdLineParam cmdline_param_eax;
+extern CmdLineParam cmdline_param_pack;
+extern CmdLineParam cmdline_param_glide;
+extern CmdLineParam cmdline_param_direct3d;
+extern CmdLineParam cmdline_param_800;
+extern CmdLineParam cmdline_param_1024;
+extern CmdLineParam cmdline_param_dsinit;
+#else
 #ifdef RUST_INIT_SUMMONER   // the start-up device (engine/rust/startup_rust.h): the Rust fills these in, from the slot below
 STARTUP_STORAGE(SummonerOptions, Summoner_options);
 STARTUP_STORAGE(CmdLineParam, cmdline_param_port);
@@ -164,8 +182,6 @@ STARTUP_STORAGE(CmdLineParam, cmdline_param_800);
 STARTUP_STORAGE(CmdLineParam, cmdline_param_1024);
 STARTUP_STORAGE(CmdLineParam, cmdline_param_dsinit);
 #else
-// 0x43d180 init_game_config_defaults_thunk (jmp, entry 133). Confidence: exact.
-// 0x43d190 init_game_config_defaults: the inline constructor (SummonerOptions::set_defaults). Confidence: exact.
 SummonerOptions Summoner_options;     // 0x60acc8
 
 // The command-line parameters: each one an initialiser (sinit_ call + jmp, init_ calls the
@@ -217,8 +233,39 @@ CmdLineParam cmdline_param_1024("-1024", "", false);                   // 0x60ad
 // 0x43d4e0 dtor_cmdline_dsinit (CmdLineParam destructor). Confidence: exact.
 CmdLineParam cmdline_param_dsinit("-dsinit", "", false);               // 0x60ac90 0x43d4a0-0x43d4e5
 #endif
+#endif   // data-to-rust
 
 // Path ids (setup_data_paths). Only the ids someone reads are stored.
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern int path_root;
+extern int path_data;
+extern int path_multicache;
+extern int path_interface;
+extern int path_maps_characters;
+extern int path_maps_effects;
+extern int path_maps_items;
+extern int path_maps_levels;
+extern int path_tables;
+extern int path_models_levels_copy;
+extern int path_scripts;
+extern int path_tables_characterinfo;
+extern int path_internal_copy;
+extern int path_players;
+extern int path_savegame;
+extern int path_tables_levels;
+extern int path_movies;
+extern int font_small;
+extern int font_main;
+extern int font_bones_small;
+extern int resolution_index;
+extern bool cmdline_directsound3d;
+extern bool cmdline_flag_60ad6d;
+extern bool cmdline_flag_60ad6e;
+extern bool cmdline_eax;
+extern bool cmdline_pack;
+extern int console_sound_handle;
+extern int console_sound_buffer;
+#else
 int path_root;                        // 0x60ac54
 int path_data;                        // 0x60ac60
 int path_multicache;                  // 0x60ad48
@@ -250,6 +297,7 @@ bool cmdline_pack;                    // 0x60ad70 written by cmdline_read_params
 
 int console_sound_handle;             // 0x60ad74
 int console_sound_buffer;             // 0x60ad78 (D600)
+#endif   // data-to-rust
 
 // ---- console commands -----------------------------------------------------------------------------
 // The float command macro. "Usage: %s [float]\nSets %s to the specified value.\n" and "%s is %f\n" are
@@ -257,11 +305,15 @@ int console_sound_buffer;             // 0x60ad78 (D600)
 // 0x43d4f0 init_ccmd_gamma_thunk (jmp, entry 143). Confidence: exact.
 // 0x43d500 init_ccmd_gamma (console_command constructor). Confidence: exact.
 void cmd_gamma();
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_gamma;
+#else
 #ifdef RUST_INIT_SUMMONER
 STARTUP_STORAGE(console_command, ccmd_gamma);
 #else
 console_command ccmd_gamma("gamma", "Sets Summoner_options.gamma_correction", cmd_gamma);   // 0x60abe8
 #endif
+#endif   // data-to-rust
 
 #ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MAIN_LOOP
@@ -292,11 +344,15 @@ void cmd_gamma()
 // 0x43d5b0 init_ccmd_play_sound_thunk (jmp). Confidence: exact.
 // 0x43d5c0 init_ccmd_play_sound (console_command constructor). Confidence: exact.
 void cmd_play_sound();
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_play_sound;
+#else
 #ifdef RUST_INIT_SUMMONER
 STARTUP_STORAGE(console_command, ccmd_play_sound);
 #else
 console_command ccmd_play_sound("play_sound", "Streams a wav file from disk", cmd_play_sound);   // 0x60ac20
 #endif
+#endif   // data-to-rust
 
 #ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MAIN_LOOP
@@ -352,11 +408,17 @@ void console_sound_stop()
 // 0x43d750 init_ccmd_stop_sound_thunk (jmp). Confidence: exact.
 // 0x43d760 init_ccmd_stop_sound (console_command constructor). Confidence: exact.
 void cmd_stop_sound();
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_stop_sound;
+#else
 #ifdef RUST_INIT_SUMMONER
 STARTUP_STORAGE(console_command, ccmd_stop_sound);
-STARTUP_SLOT(summoner)   // runs rs_startup_summoner where this unit's initialisers ran
 #else
 console_command ccmd_stop_sound("stop_sound", "Stops all sounds that are playing", cmd_stop_sound);   // 0x60abd0
+#endif
+#endif   // data-to-rust
+#if defined(RUST_INIT_SUMMONER) || defined(RUST_DATA_PARTY_HAND)   // the start-up slot (engine/rust/startup_rust.h)
+STARTUP_SLOT(summoner)
 #endif
 
 #ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md

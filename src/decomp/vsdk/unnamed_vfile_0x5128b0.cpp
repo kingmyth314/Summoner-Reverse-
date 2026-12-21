@@ -72,14 +72,26 @@
 #endif
 
 // ---- .bss ------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern file_path_entry file_path_table[FILE_MAX_PATHS];
+#else
 file_path_entry file_path_table[FILE_MAX_PATHS];   // 0x2693068
+#endif   // data-to-rust
 // 0x512900  init_file_slots: the dynamic initialiser (jmp to 0x512910: `vector constructor iterator`
 // (0x404880) of file_slot::file_slot over the four slots). Confidence: exact (compiler-generated).
 // 0x513e90  file_slot::file_slot, implicit (constructs cipher, returns this). Confidence: exact
 // (compiler-generated).
 // 0x513eb0  lfsr_cipher::lfsr_cipher, the inline constructor's COMDAT (vsdk/vfile/file.h; sum.symbols
 // lfsr_cipher__lfsr_cipher). Confidence: exact (compiler-generated).
+#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
+extern file_slot file_slots[FILE_MAX_OPEN];
+#else
 file_slot file_slots[FILE_MAX_OPEN];               // 0x2694068
+#endif   // data-to-rust
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern char install_path[0x100];
+extern char file_string_pool_buffer[0x2000] __asm__("vsdk_unnamed_vfile_0x5128b0$_ZL23file_string_pool_buffer");
+#else
 char install_path[0x100];                          // 0x26b4168
 // The pool that holds the path directories and extension lists (names ours).
 // 0x5128b0  init_stringpool_26b427c_thunk (call 0x5128c0, jmp 0x5128e0). Confidence: exact (compiler-generated).
@@ -87,11 +99,23 @@ char install_path[0x100];                          // 0x26b4168
 // 0x5128e0  stringpool_26b4268_register_dtor: atexit(0x5128f0). Confidence: exact (compiler-generated).
 // 0x5128f0  stringpool_26b4268_dtor: ~StringPool (0x544e20). Confidence: exact (compiler-generated).
 static char file_string_pool_buffer[0x2000];       // 0x26b427c
+#endif   // data-to-rust
+#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
+extern StringPool file_string_pool;
+#else
 StringPool file_string_pool(file_string_pool_buffer, 0x2000, false);   // 0x26b4268
+#endif   // data-to-rust
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern char cd_root_path[256];
+extern bool file_inited;
+extern int vfile_access_level;
+extern bool file_root_exts_set;
+#else
 char cd_root_path[256];                            // 0x26b627c
 bool file_inited;                                  // 0x26b637c
 int vfile_access_level;                            // 0x26b6380
 bool file_root_exts_set;                           // 0x26b6384
+#endif   // data-to-rust
 
 // 0x512930  Confidence: exact (the EH state numbering). install_path + the path's directory, or for the
 // root the install path without its trailing backslash (substr to size - 2). No caller.
@@ -1051,8 +1075,13 @@ char *File::get_filename()
 // .data 0x5a7814-0x5a781f, between file_chdir's literal and find's (names: file_last_path_id from
 // sum.symbols, file_last_ext ours). The path and the extension of the last file that open found with
 // PATH_ANY; strcpy into the 8-byte buffer overflows for longer extensions.
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern int file_last_path_id;
+extern char file_last_ext[8];
+#else
 int file_last_path_id = -1;           // 0x5a7814
 char file_last_ext[8] = "none";       // 0x5a7818
+#endif   // data-to-rust
 
 // 0x5141c0  Confidence: exact (indexed path loops; the path_root flag as two calls; `? true : false` on find_at;
 // the fall-through of the last loop goes straight to path id 0, written as a goto; ext is set only on the PATH_ANY path).

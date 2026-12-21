@@ -63,6 +63,35 @@
 #define GL_STEP_ONE 65536
 
 // ---- .data, first group (0x5ad7c8-0x5ad7ef) ---------------------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern int gr_opengl_bound_texture[2];
+extern int gl_unused_5ad7d0;
+extern int gl_min_texture_w;
+extern int gl_min_texture_h;
+extern int gl_unused_5ad7dc;
+extern int gl_unused_5ad7e0;
+extern int gr_opengl_packed_pixels;
+extern int gl_flag_5ad7e8;
+extern int gr_opengl_next_texture_id;
+extern int gl_flag_2f13318;
+extern gl_tcache_entry *gl_tcache_entries;
+extern int gl_unused_2f13320;
+extern int gl_frame_count;
+extern int gl_texture_mem_used;
+extern int gl_texture_mem_frame;
+extern int gl_square_textures;
+extern ubyte *gl_convert_buffer;
+extern bool gl_context_initialized;
+extern HGLRC gl_hglrc;
+extern gl_active_texture_proc gl_active_texture_arb;
+extern gl_active_texture_proc gl_client_active_texture_arb;
+extern int gl_unused_2f1334c;
+extern HWND gl_hwnd;
+extern HDC gl_hdc;
+extern int gl_pixel_format;
+extern bool gl_packed_pixels_supported;
+extern float gl_scale_2f13360;
+#else
 int gr_opengl_bound_texture[2] = { -1, -1 };          // 0x5ad7c8 / 0x5ad7cc (D1301)
 int gl_unused_5ad7d0 = -1;                            // 0x5ad7d0 no reference (a third stage?)
 int gl_min_texture_w = 1;                             // 0x5ad7d4
@@ -93,6 +122,7 @@ HDC gl_hdc;                                           // 0x2f13354
 int gl_pixel_format;                                  // 0x2f13358
 bool gl_packed_pixels_supported;                      // 0x2f1335c
 float gl_scale_2f13360;                               // 0x2f13360
+#endif   // data-to-rust
 
 // ---- texture conversion -------------------------------------------------------------------------------
 // All take (tex_h, tex_w, bm_h, bm_w, src, dst): the bitmap (bm_w x bm_h) goes into the top left corner
@@ -881,7 +911,11 @@ void gr_opengl_set_flag_2f13318(bool on)
 // 0x54efb0 init_gr_opengl_current_mode  Confidence: likely (generated: initialiser thunk, table entry 0x588a1c)
 // 0x54efc0  Confidence: likely (generated: gr::Mode() on gr_opengl_current_mode, a jmp to 0x5368a0)
 // The state cache of gr_opengl_set_mode; invalid (-1) so the first set_mode applies everything.
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern gr::Mode gr_opengl_current_mode;
+#else
 gr::Mode gr_opengl_current_mode;                      // 0x2f1333c
+#endif   // data-to-rust
 
 // 0x54efd0  Confidence: exact.
 gr::Mode *gr_opengl_get_current_mode()
@@ -890,11 +924,19 @@ gr::Mode *gr_opengl_get_current_mode()
 }
 
 // ---- .data, second group (0x5ad854-0x5ad863, after create_texture's literal) --------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern int gl_blend_add_one_one;
+extern bool gr_opengl_vertex_color;
+extern bool gr_opengl_vertex_alpha;
+extern float gr_opengl_texture_u_scale;
+extern float gr_opengl_texture_v_scale;
+#else
 int gl_blend_add_one_one = 1;                         // 0x5ad854
 bool gr_opengl_vertex_color = true;                   // 0x5ad858
 bool gr_opengl_vertex_alpha = true;                   // 0x5ad859
 float gr_opengl_texture_u_scale = 1.0f;               // 0x5ad85c
 float gr_opengl_texture_v_scale = 1.0f;               // 0x5ad860
+#endif   // data-to-rust
 
 // 0x54efe0  Confidence: likely (differs under cl 8966 in match26).
 // Field values as Dash Faction's gr::Mode enums: texture source 0 none, 1 wrap, 2 clamp, 3 clamp without

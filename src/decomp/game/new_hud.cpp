@@ -110,6 +110,30 @@ extern const int hud_death_popup_y[3];
 
 // ---- .rdata (0x57ee00) ---------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024); all names *new*.
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const int hud_hot_button_size[3][2];
+extern const int hud_camera_mode_pos[3][2];
+extern const int hud_camera_icon_width[3];
+extern const char hud_portrait_prefix[17];
+extern const int hud_hp_bar_pos[3][2];
+extern const int hud_bar_size[3][2];
+extern const char hud_pause_name[10];
+extern const int hud_pause_icon_pos[3][2];
+extern const int hud_flash_paused_pos[3][2];
+extern const int hud_hot_button_origin[3][2];
+extern const int hud_hot_button_spacing[3][2];
+extern const int mp_loading_panel_width[3];
+extern const int mp_loading_name_width[3];
+extern const int hud_death_popup_y[3];
+extern ui_button_def hud_button_defs[HUD_NUM_BUTTONS];
+extern int hud_portrait_species[16];
+extern const char *hud_flash_paused_names[2];
+extern ui_button_state hud_buttons[HUD_NUM_BUTTONS];
+extern int hud_hot_button_used;
+extern int hud_pause_bm;
+extern int hud_shown_camera_mode;
+extern int hud_hover_button;
+#else
 const int hud_hot_button_size[3][2]    = { { 32, 32 }, { 40, 40 }, { 32, 32 } };        // 0x57ee00 w, h
 const int hud_camera_mode_pos[3][2]    = { { 570, 5 }, { 713, 6 }, { 912, 8 } };        // 0x57ee18 overlay x, y
 const int hud_camera_icon_width[3]     = { 18, 23, 29 };                                // 0x57ee30
@@ -214,11 +238,41 @@ int hud_hot_button_used;                                      // 0x5bd028 slot h
 int hud_pause_bm;                                             // 0x5bd02c
 int hud_shown_camera_mode;                                    // 0x5bd030 camera mode shown by the overlay
 int hud_hover_button;                                         // 0x5bd034
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern hud_portrait_slot hud_portrait_slots[HUD_NUM_PORTRAITS];
+extern GameTimer hud_hot_button_timer;
+#else
 hud_portrait_slot hud_portrait_slots[HUD_NUM_PORTRAITS];      // 0x5bd038 (init_gametimer_array_5bd040)
 GameTimer hud_hot_button_timer;                               // 0x5bd088 (init_gametimer_5bd088)
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int hud_flash_paused_bm;
+#else
 int hud_flash_paused_bm;                                      // 0x5bd08c
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern GameTimer hud_death_timer;
+extern GameTimer hud_camera_forced_timer;
+#else
 GameTimer hud_death_timer;                                    // 0x5bd090 (init_gametimer_5bd090)
 GameTimer hud_camera_forced_timer;                            // 0x5bd094 (init_gametimer_5bd094)
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int hud_drag_icon_x;
+extern int hud_drag_icon_y;
+extern int hud_drag_icon_w;
+extern int hud_drag_icon_h;
+extern hud_drag_state hud_drag_flags;
+extern int hud_hot_button_hover;
+extern int hud_pause_frames;
+extern int hud_mouse_mode;
+extern int hud_flash_paused_frames;
+extern int hud_portrait_count;
+extern int hud_selected_portrait;
+extern float hud_flash_paused_anim_time;
+extern float hud_pause_anim_time;
+#else
 int hud_drag_icon_x;                                          // 0x5bd098
 int hud_drag_icon_y;                                          // 0x5bd09c
 int hud_drag_icon_w;                                          // 0x5bd0a0
@@ -232,7 +286,12 @@ int hud_portrait_count;                                       // 0x5bd0bc
 int hud_selected_portrait;                                    // 0x5bd0c0
 float hud_flash_paused_anim_time;                             // 0x5bd0c4
 float hud_pause_anim_time;                                    // 0x5bd0c8
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern GameTimer hud_camera_mode_timer;
+#else
 GameTimer hud_camera_mode_timer;                              // 0x5bd0cc (init_gametimer_5bd0cc)
+#endif   // data-to-rust
 
 // The dynamic initialisers, compiler-generated from the definitions above (no destructors, so no atexit
 // helpers):

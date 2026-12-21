@@ -55,18 +55,50 @@
 // ---- .bss (0x2452cb8-0x245c9df) ------------------------------------------------------------------
 // In address order. The two objects with initialisers come in initialiser-table order (entry 288 the
 // command, 289 the node pool).
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern uint pf_layer_links[PF_MAX_LAYERS];
+extern pf_vis_node *pf_search_start_nodes[10];
+extern ai_path *ai_path_free_list;
+extern int ai_path_peak_used;
+extern int pf_search_iterations;
+#else
 uint pf_layer_links[PF_MAX_LAYERS];           // 0x2452cb8
 pf_vis_node *pf_search_start_nodes[10];       // 0x2452d08
 ai_path *ai_path_free_list;                   // 0x2452d30
 int ai_path_peak_used;                        // 0x2452d34
 int pf_search_iterations;                     // 0x2452d38
+#endif   // data-to-rust
 
 void cmd_precalc_vis_method();
 // 0x49c840 init_ccmd_precalc_vis_method_thunk (jmp, static initialiser entry 288). Confidence: exact.
 // 0x49c850 init_ccmd_precalc_vis_method (console_command constructor on 0x2452d40). Confidence: exact.
+#ifdef RUST_DATA_AI_HAND   // data-to-rust
+extern console_command ccmd_precalc_vis_method;
+#else
 console_command ccmd_precalc_vis_method("precalc_vis_method", "Toggles Precalc_vis_method",
                                         cmd_precalc_vis_method);   // 0x2452d40
+#endif   // data-to-rust
 
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern int ai_path_used;
+extern int pf_mem_size;
+extern ai_path ai_path_nodes[AI_PATH_MAX_NODES];
+extern rect2d pf_bounds;
+extern int pf_search_insertions;
+extern int pf_search_start_count;
+extern short *pf_word_pool;
+extern pf_cell *pf_cell_pool;
+extern pf_vis_node *pf_vis_node_pool;
+extern pf_vis_node **pf_link_pool;
+extern void *pf_pool_9c0;
+extern pf_bsp *pf_bsp_pool;
+extern pf_grid_row *pf_grid_row_pool;
+extern pf_grid_cell *pf_grid_cell_pool;
+extern pf_edge **pf_edge_ref_pool;
+extern int *pf_dword_pool;
+extern bool Precalc_vis_method;
+extern int pf_search_id;
+#else
 int ai_path_used;                             // 0x2452d4c
 int pf_mem_size;                              // 0x2452d50 "PFG memory size" (name ours)
 // 0x49c930 init_empty_49c940_thunk (jmp, static initialiser entry 289). Confidence: exact.
@@ -90,6 +122,7 @@ pf_edge **pf_edge_ref_pool;                   // 0x245c9d0
 int *pf_dword_pool;                           // 0x245c9d4
 bool Precalc_vis_method;                      // 0x245c9d8
 int pf_search_id;                             // 0x245c9dc (name ours)
+#endif   // data-to-rust
 
 // File-local helpers (no header callers).
 void pathfinding_atexit_free();

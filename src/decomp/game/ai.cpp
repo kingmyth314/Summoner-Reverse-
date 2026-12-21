@@ -94,6 +94,25 @@
 #define AI_PROF_PERIOD      500       // ms between two averages of the profiler counters
 
 // ---- .data (0x59ad60-0x59b7c7) ---------------------------------------------------------------------
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern const char *ai_state_names[NUM_AI_STATES];
+extern const char *ai_substate_names[65];
+extern const char *ai_goal_type_names[18];
+extern ai_species_style ai_species_styles[14];
+extern int num_ai_species_styles;
+extern float slowdown_scaler;
+extern bool Ai_path_wandering_enabled;
+extern bool ai_path_flag_59af59;
+extern int ai_frame_update_rate;
+extern int Ai_attack_point;
+extern int Ai_offense_point;
+extern unsigned int ai_move_flags;
+extern cast_effect_track cast_effect_tracks[MAX_CAST_EFFECT_TRACKS];
+extern bool Ai_paused;
+extern bool ai_do_frame_active;
+extern vector3 ai_directions[16];
+extern vector3 ai_move_dir;
+#else
 const char *ai_state_names[NUM_AI_STATES] = {                       // 0x59ad60
     "AI_STATE_INACTIVE", "AI_STATE_IDLE", "AI_STATE_TRAVELING", "AI_STATE_COMBAT", "AI_STATE_CAST_SPELL",
     "AI_STATE_PATROL", "AI_STATE_SUMMONING", "AI_STATE_BANISHING", "AI_STATE_DISABLED", "AI_STATE_HIDING",
@@ -144,22 +163,35 @@ bool ai_do_frame_active;                                      // 0x22e499d
 // 0x472020 init_empty_472020 (a bare ret). Confidence: unsure (the assignment).
 vector3 ai_directions[16];                                    // 0x22e47f0
 vector3 ai_move_dir;                                          // 0x22e4940
+#endif   // data-to-rust
 // 0x472030 init_realtimetimers_22e48e0_thunk (jmp, entry 220). Confidence: likely.
 // 0x472040 init_realtimetimers_22e48e0: the compiler-generated constructor of ai_profile (two
 //          RealtimeTimer calls, D1900). Confidence: likely.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern ai_profile ai_prof;
+#else
 ai_profile ai_prof;                                           // 0x22e48e0
+#endif   // data-to-rust
 // 0x472060 init_strptrs_22e49a0_thunk (jmp, entry 221). Confidence: likely.
 // 0x472070 init_strptrs_22e49a0 (the six slot addresses; as new_status.cpp's slot tables). Confidence: likely.
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern char **ai_combat_style_names[6];
+#else
 char **ai_combat_style_names[6] = {                           // 0x22e49a0
     XSTR_SLOT("Melee", 0), XSTR_SLOT("Support", 1), XSTR_SLOT("Range", 2), XSTR_SLOT("Healer", 3),
     XSTR_SLOT("Caster", 4), XSTR_SLOT("Healer/Caster", 5),
 };
+#endif   // data-to-rust
 
 // ---- console commands ------------------------------------------------------------------------------
 // 0x4720b0 init_ccmd_ai_frame_update_rate_thunk (jmp, static initialiser entry 222). Confidence: exact.
 // 0x4720c0 init_ccmd_ai_frame_update_rate (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_ai_frame_update_rate;
+#else
 console_command ccmd_ai_frame_update_rate("ai_frame_update_rate",
     "Set the rate at which AI is updated in frames for offscreen creatures", cmd_ai_frame_update_rate);   // 0x22e4990
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -190,7 +222,11 @@ void cmd_ai_frame_update_rate()
 
 // 0x472160 init_ccmd_slowdown_scaler_thunk (jmp, static initialiser entry 223). Confidence: exact.
 // 0x472170 init_ccmd_slowdown_scaler (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_slowdown_scaler;
+#else
 console_command ccmd_slowdown_scaler("slowdown_scaler", "Set the slowdown scaler", cmd_slowdown_scaler);   // 0x22e47e0
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -962,7 +998,11 @@ bool ai_state::is_mode(int m, int sub)
 
 // 0x473230 init_ccmd_attack_point_thunk (jmp, static initialiser entry 224). Confidence: exact.
 // 0x473240 init_ccmd_attack_point (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_attack_point;
+#else
 console_command ccmd_attack_point("attack_point", "attack point", cmd_attack_point);   // 0x22e4930
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -994,7 +1034,11 @@ void cmd_attack_point()
 
 // 0x4732d0 init_ccmd_offense_point_thunk (jmp, static initialiser entry 225). Confidence: exact.
 // 0x4732e0 init_ccmd_offense_point (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_offense_point;
+#else
 console_command ccmd_offense_point("offense_point", "offense point", cmd_offense_point);   // 0x22e47d0
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -2226,7 +2270,11 @@ void ai_do_frame()
 
 // 0x474ce0 init_ccmd_ai_state_thunk (jmp, static initialiser entry 226). Confidence: exact.
 // 0x474cf0 init_ccmd_ai_state (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_ai_state;
+#else
 console_command ccmd_ai_state("ai_state", "Change the AI state of the study object", cmd_ai_state);   // 0x22e48c0
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -2271,7 +2319,11 @@ void cmd_ai_state()
 
 // 0x474de0 init_ccmd_pause_ai_thunk (jmp, static initialiser entry 227). Confidence: exact.
 // 0x474df0 init_ccmd_pause_ai (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_pause_ai;
+#else
 console_command ccmd_pause_ai("pause_ai", "Toggles Ai_paused", cmd_pause_ai);   // 0x22e48b0
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -2306,7 +2358,11 @@ void cmd_pause_ai()
 
 // 0x474ed0 init_ccmd_ai_wander_thunk (jmp, static initialiser entry 228). Confidence: exact.
 // 0x474ee0 init_ccmd_ai_wander (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_ai_wander;
+#else
 console_command ccmd_ai_wander("ai_wander", "Toggles Ai_path_wandering_enabled", cmd_ai_wander);   // 0x22e48d0
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

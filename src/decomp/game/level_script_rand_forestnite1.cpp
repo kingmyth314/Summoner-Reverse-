@@ -38,8 +38,13 @@ void ls_rand_forestnite1_ghost_escape_cs_end();
 #endif
 
 // ---- .bss (0x257ea64-0x257ea65) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_rand_forestnite1_ghost_intro_done;
+extern bool ls_rand_forestnite1_ghost_killed_done;
+#else
 bool ls_rand_forestnite1_ghost_intro_done;           // 0x257ea64
 bool ls_rand_forestnite1_ghost_killed_done;          // 0x257ea65
+#endif   // data-to-rust
 
 // 0x4f5670  Confidence: exact (the two flags are stored from AL on both paths, ls_rand_forest01_init's
 // same statements as immediates; which source form gives which is not known, D5302). level_script_table

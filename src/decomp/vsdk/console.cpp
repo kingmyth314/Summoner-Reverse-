@@ -31,6 +31,30 @@
 #endif
 
 // ---- .data (0x5a6f20-0x5a6f2b) ------------------------------------------------------------------------
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern const char *command_line_cursor __asm__("vsdk_console$_ZL19command_line_cursor");
+extern char token[128] __asm__("vsdk_console$_ZL5token");
+extern char *token_write_ptr __asm__("vsdk_console$_ZL15token_write_ptr");
+extern int console_font;
+extern float command_argument_float;
+extern char next_arg[256];
+extern int token_type __asm__("vsdk_console$_ZL10token_type");
+extern int checking_status_for_command;
+extern unsigned int arg_type;
+extern int char_types[256] __asm__("vsdk_console$_ZL10char_types");
+extern char current_char __asm__("vsdk_console$_ZL12current_char");
+extern int calling_a_command_function;
+extern char lowercase_token[128] __asm__("vsdk_console$_ZL15lowercase_token");
+extern jmp_buf console_error_jmp __asm__("vsdk_console$_ZL17console_error_jmp");
+extern int command_argument_int;
+extern int doing_help_for_comand;
+extern char original_arg[256];
+extern console_command *Console_commands[MAX_CONSOLE_COMMANDS];
+extern const char *rest_of_command_line;
+extern int current_command_count;
+extern bool char_types_initialized __asm__("vsdk_console$_ZL22char_types_initialized");
+extern int debug_command_prefixed;
+#else
 static const char *command_line_cursor = "";       // 0x5a6f20 -> the "" literal 0x25db924
 static char token[128];                      // 0x25db894 (defined here so the initialiser below can use it)
 static char *token_write_ptr = token;        // 0x5a6f24
@@ -56,6 +80,7 @@ const char *rest_of_command_line;                  // 0x25db914
 int current_command_count;                   // 0x25db918
 static bool char_types_initialized;          // 0x25db91c (name ours) tested by init_char_types, never set
 int debug_command_prefixed;                  // 0x25db920
+#endif   // data-to-rust
 
 #ifdef RUST_ENGINE_MISC
 // The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): set_command_line and get_token name the glue's
@@ -80,8 +105,12 @@ static void read_quoted_string();
 // 0x50a000 init_ccmd_print_to_file_thunk (jmp; not in sum.symbols: the bytes 0x50a000-0x50a004 are
 // `jmp 0x50a010`). Confidence: exact.
 // 0x50a010 init_ccmd_print_to_file (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_print_to_file;
+#else
 console_command ccmd_print_to_file("print_to_file", "Print out console commands to the text file console.txt",
                                    cmd_print_to_file);   // 0x25dadf8
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -564,7 +593,11 @@ static void build_char_types()
 
 // 0x50ac30 init_ccmd_script_thunk (jmp, initialiser table entry 0x58887c). Confidence: exact.
 // 0x50ac40 init_ccmd_script (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_script;
+#else
 console_command ccmd_script("script", "Runs a console script file (.vcs)", cmd_script);   // 0x25dae08
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

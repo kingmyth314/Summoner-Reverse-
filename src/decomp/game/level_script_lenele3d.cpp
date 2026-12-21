@@ -37,9 +37,17 @@
 // ---- .bss (0x257e9d0-0x257e9df) ------------------------------------------------------------------------
 // 0x4f0d80  Confidence: exact. static_init_ls_lenele3d_timer: "jmp 0x4f0d90" (initialiser entry 480).
 // 0x4f0d90  Confidence: exact. init_ls_lenele3d_timer: "mov ecx, 0x257e9d0 / jmp GameTimer::GameTimer".
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_lenele3d_timer;
+#else
 GameTimer ls_lenele3d_timer;                         // 0x257e9d0 set to 1 s by ls_lenele3d_init, never read
+#endif   // data-to-rust
 // Written 0 by ls_lenele3d_init and never read (name ours).
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern int ls_lenele3d_unused_9dc;
+#else
 int ls_lenele3d_unused_9dc;                          // 0x257e9dc
+#endif   // data-to-rust
 
 // 0x4f0da0  Confidence: exact. level_script_table init (stage 15 at least). From stage 17 Joseph and
 // Flece are gone, door01 is open and the force field is off; in stage 16 they leave the party and walk

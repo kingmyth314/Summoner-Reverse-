@@ -56,6 +56,29 @@ extern const int skills_text_width[3];
 extern const int skills_row_height[3];
 extern const ui_button_def skills_button_defs[SKILLS_NUM_BUTTONS];
 #endif
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const int skills_list_pos[3][2];
+extern const int skills_text_offset[3][2];
+extern const int skills_text_width[3];
+extern const int skills_row_height[3];
+extern const ui_button_def skills_button_defs[SKILLS_NUM_BUTTONS];
+extern const char *skills_icon_names[SKILLS_NUM_ICONS];
+extern int skills_popup_count;
+extern int skills_popup_flags[SKILLS_MAX_POPUP];
+extern int skills_list_count;
+extern ui_button_state skills_buttons[SKILLS_NUM_BUTTONS];
+extern int skills_page;
+extern bool skills_popup_pending;
+extern char *skills_popup_skills[SKILLS_MAX_POPUP];
+extern int skills_group_count;
+extern int skills_groups[SKILLS_MAX_ROWS];
+extern int skills_mouse_mode;
+extern int skills_pressed_button;
+extern int skills_hover_row;
+extern int skills_list[SKILLS_MAX_ROWS];
+extern int skills_icon_bms[SKILLS_NUM_ICONS][4];
+extern bool skills_popup_enabled[SKILLS_MAX_POPUP];
+#else
 const int skills_list_pos[3][2]    = { { 27, 171 }, { 34, 214 }, { 43, 274 } };     // 0x580710 first row icon
 const int skills_text_offset[3][2] = { { 45, 8 }, { 56, 10 }, { 72, 4 } };         // 0x580728 name from icon
 const int skills_text_width[3]     = { 270, 338, 432 };                            // 0x580740 level right edge
@@ -156,6 +179,7 @@ int  skills_hover_row;                                        // 0x5f4fc8 rows c
 int  skills_list[SKILLS_MAX_ROWS];                            // 0x5f4fcc active skills of the page
 int  skills_icon_bms[SKILLS_NUM_ICONS][4];                    // 0x5f4fe8
 bool skills_popup_enabled[SKILLS_MAX_POPUP];                  // 0x5f5368
+#endif   // data-to-rust
 
 #ifndef RUST_SKILL_SPELL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKILL_SPELL

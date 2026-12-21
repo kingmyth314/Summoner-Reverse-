@@ -63,6 +63,19 @@
 #define EJ_IS_SUMMON_SPELL(s) ((s) == 0x5c || ((s) > 0x5d && (s) <= 0x60))
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *evil_joseph_move_1;
+extern boss_attack *evil_joseph_move_4;
+extern boss_attack *evil_joseph_move_2;
+extern boss_attack *evil_joseph_move_5;
+extern boss_attack *evil_joseph_move_3;
+extern boss_attack *evil_joseph_move_6;
+extern boss_attack *evil_joseph_move_7;
+extern int evil_joseph_248b9a4;
+extern int evil_joseph_248b9a8;
+extern int evil_joseph_248b9ac;
+extern int evil_joseph_248b9b0;
+#else
 boss_attack *evil_joseph_move_1;      // 0x248b978 &evil_joseph_moves[0][1]
 // ccmd_darkjo_combat 0x248b980 is defined with its initialiser below.
 boss_attack *evil_joseph_move_4;      // 0x248b98c [0][4]
@@ -75,10 +88,21 @@ int  evil_joseph_248b9a4;             // 0x248b9a4 never accessed
 int  evil_joseph_248b9a8;             // 0x248b9a8 1 at load, never read
 int  evil_joseph_248b9ac;             // 0x248b9ac 1 at load, never read
 int  evil_joseph_248b9b0;             // 0x248b9b0 zeroed when the target is lost, never read
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern evil_joseph_boss evil_joseph;
+#else
 evil_joseph_boss evil_joseph;         // 0x248b9b4-0x248bcf3: combat_enabled .. 0x248bcf0 (D10504; fields in boss_ai.h)
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *evil_joseph_move_8;
+extern boss_attack *evil_joseph_move_0;
+extern bool evil_joseph_loaded;
+#else
 boss_attack *evil_joseph_move_8;      // 0x248bcf4 [0][8] the plain attack (move id 1..3)
 boss_attack *evil_joseph_move_0;      // 0x248bcf8 [0][0]
 bool evil_joseph_loaded;              // 0x248bcfc
+#endif   // data-to-rust
 
 // 0x4c3470  Confidence: exact. static_init_evil_joseph_timers: "jmp 0x4c3480" (initialiser entry 323).
 // 0x4c3480  Confidence: likely. init_evil_joseph_timers: the GameTimer constructor for the five threat
@@ -86,7 +110,11 @@ bool evil_joseph_loaded;              // 0x248bcfc
 
 // 0x4c34b0  Confidence: exact. static_init_ccmd_darkjo_combat: "jmp 0x4c34c0" (entry 324).
 // 0x4c34c0  Confidence: exact. init_ccmd_darkjo_combat (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_darkjo_combat;
+#else
 console_command ccmd_darkjo_combat("darkjo_combat", "Sets dark josesph in combat state", cmd_darkjo_combat);   // 0x248b980
+#endif   // data-to-rust
 
 #ifndef RUST_EVIL_JOSEPH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EVIL_JOSEPH

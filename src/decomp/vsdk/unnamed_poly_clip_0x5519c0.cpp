@@ -22,10 +22,17 @@
 
 // 0x5519c0 init_vector_buf_2f13368 (jmp 0x5519d0: vector constructor iterator, 64 x 8 bytes).
 // Confidence: exact. The points polygon_clip_2d creates (never reset between edges).
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern vector2 geom_poly2d_clip_points[64];
+extern float geom_poly2d_clip_dists[32];
+extern vector2 *geom_poly2d_clip_list[32];
+extern vector2 *geom_poly2d_clip_list2[32];
+#else
 vector2 geom_poly2d_clip_points[64];  // 0x2f13368
 float geom_poly2d_clip_dists[32];     // 0x2f13568
 vector2 *geom_poly2d_clip_list[32];   // 0x2f135e8
 vector2 *geom_poly2d_clip_list2[32];  // 0x2f13668
+#endif   // data-to-rust
 
 // 0x5519f0  Confidence: likely (the tail shared by the two split paths; the order of the |x| + |y|
 // sum; D24505: b = edges then `if (i + 1 < num_edges) b = a + 1`, dst = list2 then `if (list != list1)

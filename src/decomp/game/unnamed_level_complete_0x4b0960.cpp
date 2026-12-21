@@ -43,9 +43,15 @@
 #endif
 
 // ---- .bss ----------------------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool mp_level_done;
+extern int mp_level_index;
+extern Character *mp_level_boss;
+#else
 bool mp_level_done;                                  // 0x247e830
 int  mp_level_index;                                 // 0x247e834
 Character *mp_level_boss;                            // 0x247e838
+#endif   // data-to-rust
 
 // 0x4b0960  Confidence: exact.
 void mp_send_level_complete(int level)

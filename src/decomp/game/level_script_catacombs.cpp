@@ -49,6 +49,14 @@ void ls_carados_intro_cs_end();
 bool ls_catacombs_lobj_state(const char *name);
 
 // ---- .bss (0x257ed64-0x257ed7b) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_catacombs_carados_cutscene_done;
+extern int ls_catacombs_ball1_fx;
+extern int ls_catacombs_ball2_fx;
+extern bool ls_catacombs_boss_dead_done;
+extern lobj *ls_catacombs_ball1_lobj;
+extern lobj *ls_catacombs_ball2_lobj;
+#else
 bool ls_catacombs_carados_cutscene_done;             // 0x257ed64
 int ls_catacombs_ball1_fx;                           // 0x257ed68
 int ls_catacombs_ball2_fx;                           // 0x257ed6c
@@ -56,6 +64,7 @@ bool ls_catacombs_boss_dead_done;                    // 0x257ed70
 // sum.symbols: void*; lobjs records (lobj_find_by_name's index into lobjs, not checked for -1).
 lobj *ls_catacombs_ball1_lobj;                       // 0x257ed74
 lobj *ls_catacombs_ball2_lobj;                       // 0x257ed78
+#endif   // data-to-rust
 
 // 0x4fde80  Confidence: exact. level_script_table init (stage 3): the saved puzzle and door states.
 void ls_catacombs_init()

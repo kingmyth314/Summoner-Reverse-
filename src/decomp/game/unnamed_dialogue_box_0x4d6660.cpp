@@ -45,6 +45,16 @@
 // definition. Confidence: exact.
 // 0x4d6720 dialogue_box__dtor (jmp dialogue_box_base__dtor): the implicit destructor of both boxes (one
 // body for the two classes, identical-code folding; the atexit helpers of both jump to it). Confidence: likely.
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern dialogue_box dialogue_text_box;
+extern dialogue_topic_list dialogue_topic_box;
+extern Color dialogue_color_blue;
+extern Color dialogue_color_green;
+extern Color dialogue_color_red;
+extern Color dialogue_color_gray;
+extern Color dialogue_color_yellow;
+extern Color dialogue_color_highlight;
+#else
 dialogue_box dialogue_text_box;                      // 0x2544408
 // 0x4d66e0 static_init_dialogue_topic_box_2545b68 /
 // 0x4d66f0 init_dialogue_topic_box_2545b68 /
@@ -70,14 +80,21 @@ Color dialogue_color_yellow(255, 255, 158, 255);     // 0x25443b8
 // 0x4d6850 static_init_color_2546194 /
 // 0x4d6860 init_color_2546194. Confidence: exact.
 Color dialogue_color_highlight(255, 255, 158, 255);  // 0x2546194
+#endif   // data-to-rust
 // 0x4d6880 static_init_dialogue_more_text (jmp) /
 // 0x4d6890 init_dialogue_more_text (a dynamic store of
 // the slot address, as ai.cpp's and new_status.cpp's XSTR_SLOT tables). Confidence: likely.
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern char **dialogue_more_text;
+extern char **dialogue_end_text;
+extern int dialogue_selected_topic;
+#else
 char **dialogue_more_text = XSTR_SLOT("more", 949);  // 0x2545b58
 // 0x4d68a0 static_init_dialogue_end_text (jmp) /
 // 0x4d68b0 init_dialogue_end_text. Confidence: likely.
 char **dialogue_end_text = XSTR_SLOT("end", 950);    // 0x25443fc
 int dialogue_selected_topic;                         // 0x25443b4 (no initialiser)
+#endif   // data-to-rust
 
 #ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE

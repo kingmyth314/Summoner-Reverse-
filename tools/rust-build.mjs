@@ -24,14 +24,15 @@ export function findCargo() {
   return existsSync(c) ? c : null;
 }
 
-export function cargoBuildRust(repo, { features = "", pfgeomOnly = false } = {}) {
+export function cargoBuildRust(repo, { features = "", pfgeomOnly = false, tag: ownTag } = {}) {
   const cargo = findCargo();
   if (!cargo) {
     console.error("--rust: cargo not found (on PATH or in %USERPROFILE%\\.cargo\\bin). Install Rust with rustup, then " +
       `\`rustup target add ${RUST_TARGET}\` (docs/future/rust-port.md).`);
     process.exit(2);
   }
-  const tag = (pfgeomOnly ? "rust-pfgeom-only" : "rust-pathfinding") + (features ? "-" + features.replace(/[^a-z0-9_]+/gi, "-") : "");
+  // tag: link-build's name for a long feature list (--data, round 13), so the folder's path stays short.
+  const tag = ownTag ?? (pfgeomOnly ? "rust-pfgeom-only" : "rust-pathfinding") + (features ? "-" + features.replace(/[^a-z0-9_]+/gi, "-") : "");
   const targetDir = join(repo, "build", tag);
   const args = ["build", "--release", "--target", RUST_TARGET];
   if (pfgeomOnly) args.push("--no-default-features");

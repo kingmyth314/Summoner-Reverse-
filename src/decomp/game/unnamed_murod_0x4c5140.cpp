@@ -51,11 +51,29 @@
 #define SPELL_MUROD_CURE  1
 
 // ---- .data --------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern int murod_cure_statuses[4];
+extern bool murod_engaged;
+#else
 int murod_cure_statuses[4] = { STATUS_BLIND, STATUS_SILENCE, STATUS_CURSE, STATUS_POISON };   // 0x59ddb0
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
 bool murod_engaged;                   // 0x248bf38
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern boss_threat murod_threat_table[BOSS_MAX_THREATS];
+#else
 boss_threat murod_threat_table[BOSS_MAX_THREATS];      // 0x248bf3c
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern int murod_target_handle;
+extern int murod_casting_spell;
+extern int murod_action22_count;
+extern float murod_last_health;
+extern int murod_move_anim;
+extern vector3 murod_leap_dest;
+extern vector3 murod_leap_dir;
+#else
 int  murod_target_handle;             // 0x248bfb4
 int  murod_casting_spell;             // 0x248bfb8
 int  murod_action22_count;            // 0x248bfbc
@@ -63,10 +81,18 @@ float murod_last_health;              // 0x248bfc0
 int  murod_move_anim;                 // 0x248bfc4
 vector3 murod_leap_dest;              // 0x248bfc8
 vector3 murod_leap_dir;               // 0x248bfd4
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern GameTimer murod_attack_timer;
+extern GameTimer murod_leap_timer;
+extern GameTimer murod_heal_timer;
+extern GameTimer murod_spell_timer;
+#else
 GameTimer murod_attack_timer;         // 0x248bfe0
 GameTimer murod_leap_timer;           // 0x248bfe4
 GameTimer murod_heal_timer;           // 0x248bfe8
 GameTimer murod_spell_timer;          // 0x248bfec
+#endif   // data-to-rust
 
 // 0x4c5140  Confidence: exact. static_init_murod_timers: "jmp 0x4c5150" (initialiser entry 327).
 // 0x4c5150  Confidence: likely. init_murod_timers: the GameTimer constructor for the five threat records,

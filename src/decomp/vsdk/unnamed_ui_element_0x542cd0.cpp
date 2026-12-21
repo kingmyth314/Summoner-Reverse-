@@ -18,7 +18,11 @@
 #include "vsdk/ui/ui.h"
 
 // The next automatic id (init with id < 0): -1, -2, ...; back to -1 should it ever turn positive (label ours).
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern int ui_next_auto_id;
+#else
 int ui_next_auto_id = -1;                             // 0x5ac8dc
+#endif   // data-to-rust
 
 #ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS

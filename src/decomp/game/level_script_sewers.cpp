@@ -62,13 +62,26 @@ void ls_sewer_tb_intro_cs_end();
 void ls_sewer_create_avoid_spline();
 
 // ---- .bss (0x257e998-0x257e9a7) ----------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_sewerboss_golems_done;
+#else
 bool ls_sewerboss_golems_done;                       // 0x257e998
+#endif   // data-to-rust
 // 0x4ed7c0  Confidence: exact. static_init_ls_sewerboss_timer: "jmp 0x4ed7d0" (initialiser entry 477).
 // 0x4ed7d0  Confidence: exact. init_ls_sewerboss_timer: "mov ecx, 0x257e99c / jmp GameTimer::GameTimer".
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_sewerboss_music_timer;
+#else
 GameTimer ls_sewerboss_music_timer;                  // 0x257e99c
+#endif   // data-to-rust
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern int ls_sewerboss_avoid_spline;
+extern int ls_sewer_arrival;
+#else
 int ls_sewerboss_avoid_spline;                       // 0x257e9a0
 // 1 first visit (comments), 2 sewer_v2, 3 sewer_v3 (ls_sewer_init).
 int ls_sewer_arrival;                                // 0x257e9a4
+#endif   // data-to-rust
 
 // 0x4ed7e0  Confidence: exact (each stage branch writes the whole v11-v52 list, which 8966 tail-merges with the stack pops; the first visit: the _stricmp against level_prev_filename "lenele1d" is
 // called and its result tested (0x4ed88b), then both ways call game_stage_set(0); written as an if / else

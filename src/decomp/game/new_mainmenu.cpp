@@ -28,6 +28,12 @@
 // ---- .data ---------------------------------------------------------------------------------
 // 0x58dd48  13 x 0x40: the background, then a HiLite / Press pair per entry. Table flag 1 marks the
 // HiLite images, which are the hot spots; the Press image is the next entry.
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern ui_button_def mainmenu_button_table[MAINMENU_NUM_BUTTONS];
+extern ui_button_state mainmenu_buttons[MAINMENU_NUM_BUTTONS];
+extern int mainmenu_mouse_mode;
+extern int mainmenu_pressed_button;
+#else
 ui_button_def mainmenu_button_table[MAINMENU_NUM_BUTTONS] = {
     { "MainMenu-bkgrnd",    { { 0, 0 },     { 0, 0 },     { 0, 0 } },     0 },
     { "MainStartNewHiLite", { { 347, 180 }, { 434, 225 }, { 573, 290 } }, 1 },
@@ -48,6 +54,7 @@ ui_button_def mainmenu_button_table[MAINMENU_NUM_BUTTONS] = {
 ui_button_state mainmenu_buttons[MAINMENU_NUM_BUTTONS];      // 0x5c2f98
 int mainmenu_mouse_mode;                                     // 0x5c30d0  0 idle, 1 button held, 2 message box open
 int mainmenu_pressed_button;                                 // 0x5c30d4
+#endif   // data-to-rust
 
 #ifndef RUST_MAINMENU_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MAINMENU

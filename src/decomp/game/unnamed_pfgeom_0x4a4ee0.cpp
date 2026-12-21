@@ -61,6 +61,37 @@
 #endif
 
 // ---- .bss (0x245f3a0-0x2460cbb), address order -----------------------------------------------------
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern int pf_cell_pool_remaining;
+extern float seg2d_denom;
+extern float seg2d_cross;
+extern float seg2d_param;
+extern int pf_cur_layer;
+extern int pf_vis_node_pool_remaining;
+extern pf_layer_list pf_layer_lists[PF_MAX_LAYERS];
+extern int pf_cur_size;
+extern pf_graph pf_graphs[PF_NUM_SIZES][PF_MAX_LAYERS];
+extern int pf_dword_pool_remaining;
+extern pf_graph *pf_cur_graph;
+extern int pf_row_pool_remaining;
+extern int pf_link_pool_remaining;
+extern int pf_bsp_pool_remaining;
+extern int pf_region_pool_remaining;
+extern int pf_word_pool_remaining;
+extern pf_grid_cell *pf_grid_cell_results[100];
+extern int pf_edge_ref_pool_remaining;
+extern int pf_unused_count_c90;
+extern int pf_grid_cell_count;
+extern int pf_node_count;
+extern int pf_edge_count;
+extern int pf_border_edge_count;
+extern int pf_wall_count;
+extern vector2 *pf_nodes;
+extern void *pf_unk_cac;
+extern pf_edge *pf_edges;
+extern pf_edge *pf_border_edges;
+extern pf_wall *pf_walls;
+#else
 int pf_cell_pool_remaining;                   // 0x245f3a0
 float seg2d_denom;                            // 0x245f3a4
 float seg2d_cross;                            // 0x245f3a8
@@ -90,6 +121,7 @@ void *pf_unk_cac;                             // 0x2460cac
 pf_edge *pf_edges;                            // 0x2460cb0
 pf_edge *pf_border_edges;                     // 0x2460cb4
 pf_wall *pf_walls;                            // 0x2460cb8
+#endif   // data-to-rust
 
 #ifdef RUST_PFGEOM
 // The Rust pilot: vector2::from_xz's body (below) as a free function; modern/rust_pfgeom.cpp defines the member.

@@ -107,6 +107,20 @@
 #define SKILL_HIDE_SNEAK       0x16          // the skill whose level times the sneak timeout (Character +0x62a)
 
 // ---- .data -----------------------------------------------------------------------------------------
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern float turn_scaler;
+extern float ai_turn_speed_factors[11];
+extern int ai_mode_frame_counts[NUM_AI_STATES];
+extern float ai_path_remaining;
+extern Character *ai_follow_target;
+extern float ai_wall_hit_dist;
+extern pf_edge *ai_wall_hit_edge;
+extern int ai_wall_hit_layer;
+extern bool ai_wall_hit_obstacle;
+extern vector2 *ai_wall_hit_a;
+extern vector2 *ai_wall_hit_b;
+extern bool Use_turn_anims;
+#else
 float turn_scaler = 2.0f;                                     // 0x59d6e4
 float ai_turn_speed_factors[11] = {                           // 0x59d6e8
     0.0f, 0.316f, 0.447f, 0.548f, 0.632f, 0.707f, 0.775f, 0.837f, 0.894f, 0.949f, 1.0f,
@@ -123,11 +137,16 @@ bool ai_wall_hit_obstacle;                                    // 0x247e8ac
 vector2 *ai_wall_hit_a;                                       // 0x247e8b0
 vector2 *ai_wall_hit_b;                                       // 0x247e8b4
 bool Use_turn_anims;                                          // 0x247e8c0
+#endif   // data-to-rust
 
 // ---- console commands ------------------------------------------------------------------------------
 // 0x4b1410 static_init_ccmd_Turn_anims (jmp, static initialiser entry 303). Confidence: exact.
 // 0x4b1420 init_ccmd_Turn_anims (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_AI_HAND   // data-to-rust
+extern console_command ccmd_Turn_anims;
+#else
 console_command ccmd_Turn_anims("Turn_anims", "Toggles Use_turn_anims", cmd_Turn_anims);   // 0x247e890
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -162,7 +181,11 @@ void cmd_Turn_anims()
 
 // 0x4b1500 static_init_ccmd_turn_scaler (jmp, static initialiser entry 304). Confidence: exact.
 // 0x4b1510 init_ccmd_turn_scaler (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_AI_HAND   // data-to-rust
+extern console_command ccmd_turn_scaler;
+#else
 console_command ccmd_turn_scaler("turn_scaler", "Set the turn scaler", cmd_turn_scaler);   // 0x247e880
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

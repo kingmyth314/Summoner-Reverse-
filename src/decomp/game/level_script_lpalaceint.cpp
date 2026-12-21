@@ -75,6 +75,10 @@ void ls_lpalaceint_talk_to_king();
 // The guards of the upper floors, who stop the disguised Flece (and get an avoidance spline around her),
 // and the others, who only send her back (ls_lpalaceint_guard_in_group's two lists, counts 4 / 7).
 // Names ours.
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern const char *ls_lpalaceint_upper_guards[4];
+extern const char *ls_lpalaceint_lower_guards[7];
+#else
 const char *ls_lpalaceint_upper_guards[4] = {            // 0x5a28f4
     "Palace Guard#3rdlvldoor2", "Palace Guard#3b", "Palace Guard#3stairs", "Palace Guard#2stairs",
 };
@@ -82,13 +86,31 @@ const char *ls_lpalaceint_lower_guards[7] = {            // 0x5a2904
     "Palace Guard#2ndlvldoor2", "Palace Guard#3a", "Palace Guard#3rdlvldoor1", "Palace Guard#2ndlvldoor1",
     "Palace Guard#1a", "Palace Guard#2a", "Palace Guard#2b",
 };
+#endif   // data-to-rust
 
 // ---- .bss (0x257ea00-0x257ea55) ------------------------------------------------------------------------
 // 0x4f29d0  Confidence: exact. static_init_ls_lpalaceint_timer: "jmp 0x4f29e0".
 // 0x4f29e0  Confidence: exact. init_ls_lpalaceint_timer: "mov ecx, 0x257ea00 / jmp GameTimer::GameTimer".
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_lpalaceint_sneak_timer;
+#else
 GameTimer ls_lpalaceint_sneak_timer;                 // 0x257ea00
+#endif   // data-to-rust
 // Set when the guard who caught Flece is not "Palace Guard#1a" (0x4f3450): that capture counts as an
 // attempt; a capture by #1a instead gives the "Having trouble?" remark. Not in sum.symbols; name ours.
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_lpalaceint_caught_counts;
+extern bool ls_lpalaceint_got_suit_done;
+extern int ls_lpalaceint_sneak_state;
+extern bool ls_lpalaceint_yago_meeting_pending;
+extern int ls_lpalaceint_remark_stage;
+extern bool ls_lpalaceint_caught_remark_pending;
+extern char **ls_lpalaceint_guard_halt_lines[7];
+extern char **ls_lpalaceint_guard_servant_lines[5];
+extern char **ls_lpalaceint_guard_servant_line[1];
+extern bool ls_lpalaceint_king_audience_pending;
+extern bool ls_lpalaceint_talked_to_joe;
+#else
 bool ls_lpalaceint_caught_counts;                    // 0x257ea04
 bool ls_lpalaceint_got_suit_done;                    // 0x257ea05
 int ls_lpalaceint_sneak_state;                       // 0x257ea10
@@ -119,10 +141,15 @@ char **ls_lpalaceint_guard_servant_line[1] = {       // 0x257ea50
 };
 bool ls_lpalaceint_king_audience_pending;            // 0x257ea54
 bool ls_lpalaceint_talked_to_joe;                    // 0x257ea55
+#endif   // data-to-rust
 #ifdef RUST_LS_TEMPLES
 // The function-local static timer of ls_lpalaceint_sneak_frame (0x257ea08), at file scope so the Rust shares it
 // (engine/rust/ls_temples_rust.h). Not in the original's layout.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_lpalaceint_sneak_frame_timer;
+#else
 GameTimer ls_lpalaceint_sneak_frame_timer;
+#endif   // data-to-rust
 #endif
 
 // 0x4f2ac0  Confidence: exact. level_script_table init.

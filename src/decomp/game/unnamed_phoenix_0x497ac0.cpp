@@ -55,12 +55,38 @@
 #define SPELL_PHOENIX_BLAST   0x1e
 
 // ---- .bss / .data ----------------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *phoenix_move_s3_5;
+extern boss_attack *phoenix_move_s1_1;
+#else
 boss_attack *phoenix_move_s3_5;                               // 0x2452418
 boss_attack *phoenix_move_s1_1;                               // 0x245241c
+#endif   // data-to-rust
 // 0x497cc0 init_phoenix_timers_thunk (jmp, static initialiser entry 282). Confidence: exact.
 // 0x497cd0 init_phoenix_timers: the compiler-generated constructor of phoenix_boss (the five threat
 //          timers, then the six others). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern phoenix_boss phoenix;
+#else
 phoenix_boss phoenix;                                         // 0x2452420
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *phoenix_move_s3_4;
+extern boss_attack *phoenix_move_s2_3;
+extern boss_attack *phoenix_move_s3_3;
+extern boss_attack *phoenix_move_s1_0;
+extern boss_attack *phoenix_move_s2_0;
+extern boss_attack *phoenix_move_s3_0;
+extern boss_attack *phoenix_move_s1_2;
+extern boss_attack *phoenix_move_s3_6;
+extern boss_attack *phoenix_move_s2_1;
+extern boss_attack *phoenix_move_s3_1;
+extern boss_attack *phoenix_move_s3_2;
+extern boss_attack *phoenix_move_s2_2;
+extern Character *phoenix_mount;
+extern boss_attack *phoenix_move_s2_4;
+extern bool phoenix_loaded;
+#else
 boss_attack *phoenix_move_s3_4;                               // 0x2452a04
 boss_attack *phoenix_move_s2_3;                               // 0x2452a08
 boss_attack *phoenix_move_s3_3;                               // 0x2452a0c
@@ -76,12 +102,17 @@ boss_attack *phoenix_move_s2_2;                               // 0x2452a30
 Character *phoenix_mount;                                     // 0x2452a54
 boss_attack *phoenix_move_s2_4;                               // 0x2452a64
 bool phoenix_loaded;                                          // 0x2452a68
+#endif   // data-to-rust
 
 // ---- console commands -------------------------------------------------------------------------------
 // 0x497ac0 init_ccmd_phoenix_stage_thunk (jmp, static initialiser entry 278). Confidence: exact.
 // 0x497ad0 init_ccmd_phoenix_stage (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_phoenix_stage;
+#else
 console_command ccmd_phoenix_stage("phoenix_stage", "Set phoenix rider's current combat stage",
                                    cmd_phoenix_stage);       // 0x24529f8
+#endif   // data-to-rust
 
 #ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_PHOENIX
@@ -101,7 +132,11 @@ void cmd_phoenix_stage()
 
 // 0x497b20 init_ccmd_phoenix_unlink_thunk (jmp, static initialiser entry 279). Confidence: exact.
 // 0x497b30 init_ccmd_phoenix_unlink (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_phoenix_unlink;
+#else
 console_command ccmd_phoenix_unlink("phoenix_unlink", "Unlinks phoenix to mount", cmd_phoenix_unlink);   // 0x2452a58
+#endif   // data-to-rust
 
 #ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_PHOENIX
@@ -152,7 +187,11 @@ Character *phoenix_find_rider()
 
 // 0x497c20 init_ccmd_phoenix_solo_thunk (jmp, static initialiser entry 280). Confidence: exact.
 // 0x497c30 init_ccmd_phoenix_solo (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_phoenix_solo;
+#else
 console_command ccmd_phoenix_solo("phoenix_solo", "Set phoenix without horse\n", cmd_phoenix_solo);   // 0x2452a38
+#endif   // data-to-rust
 
 #ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_PHOENIX
@@ -172,8 +211,12 @@ void cmd_phoenix_solo()
 
 // 0x497c70 init_ccmd_phoenix_combat_thunk (jmp, static initialiser entry 281). Confidence: exact.
 // 0x497c80 init_ccmd_phoenix_combat (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_phoenix_combat;
+#else
 console_command ccmd_phoenix_combat("phoenix_combat", "Sets phoenix rider in combat state",
                                     cmd_phoenix_combat);     // 0x2452a48
+#endif   // data-to-rust
 
 #ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_PHOENIX

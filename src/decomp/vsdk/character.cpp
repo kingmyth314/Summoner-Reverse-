@@ -83,6 +83,11 @@ struct ca_character_holder {
 // 0x540820  Confidence: likely (generated: eh vector constructor over ca_characters)
 // 0x540840  Confidence: likely (generated: atexit(0x540850))
 // 0x540850  Confidence: likely (generated: eh vector destructor over ca_characters)
+#ifdef RUST_DATA_ANIM_HAND   // data-to-rust
+extern ca_character ca_characters[CA_MAX_CHARACTERS];
+extern ca_character_holder ca_character_2ee22f8;
+extern StringPool ca_string_pool;
+#else
 ca_character ca_characters[CA_MAX_CHARACTERS];
 
 // 0x540870  Confidence: likely (generated: initialiser thunk, table entry 0x5889f4)
@@ -96,7 +101,22 @@ ca_character_holder ca_character_2ee22f8;
 // 0x5408d0  Confidence: likely (generated: atexit(0x5408e0))
 // 0x5408e0  Confidence: likely (generated: ~StringPool() on ca_string_pool)
 StringPool ca_string_pool;
+#endif   // data-to-rust
 
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern ca_mesh ca_preload_slots[CA_MAX_MESHES];
+extern int ca_preload_loaded;
+extern int ca_preload_count;
+extern int ca_preload_size;
+extern ubyte ca_preload_data[CA_PRELOAD_DATA_SIZE];
+extern ca_preload_table ca_preload_tbl;
+extern int ca_num_characters;
+extern int ca_num_characters_limit;
+extern int ca_mem_used;
+extern int ca_mem_peak;
+extern int ca_mem_limit;
+extern ca_character *ca_current_character;
+#else
 ca_mesh ca_preload_slots[CA_MAX_MESHES];
 int ca_preload_loaded;
 int ca_preload_count;
@@ -115,6 +135,7 @@ int ca_mem_limit;                     // 0x2ee2500
 // 0x2ee45ac: after skeleton.cpp's .bss (0x2ee4524-0x2ee45a8); only add_skeleton writes it, nothing
 // reads it. Defined here because this unit is its only user (placement open, NOTES.md).
 ca_character *ca_current_character;
+#endif   // data-to-rust
 
 // ---- ca_vertex_weights (no caller) -------------------------------------------------------------------
 

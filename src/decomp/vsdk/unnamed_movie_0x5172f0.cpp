@@ -58,7 +58,11 @@ __declspec(dllimport) int __stdcall BinkDoFrame(HBINK bink);                    
 int movie_blit_frame(HBINK bink);
 
 // ---- .bss ----------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern HBINK movie_bink_handle;
+#else
 HBINK movie_bink_handle;                             // 0x26b63e4
+#endif   // data-to-rust
 
 #ifdef FIXED_BUILD
 // FIXED_BUILD: movies MoviesOpenGL (not a numbered bug; docs/fixed-build.md): movies under OpenGL. The original copies each frame into the locked back
@@ -77,8 +81,13 @@ HBINK movie_bink_handle;                             // 0x26b63e4
 #define MOVIE_GL_BPP     2
 #define MOVIE_GL_SURFACE BINKSURFACE565
 #endif
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern unsigned char *movie_gl_pixels __asm__("vsdk_unnamed_movie_0x5172f0$_ZL15movie_gl_pixels");
+extern int movie_gl_bitmap __asm__("vsdk_unnamed_movie_0x5172f0$_ZL15movie_gl_bitmap");
+#else
 static unsigned char *movie_gl_pixels;
 static int movie_gl_bitmap = -1;
+#endif   // data-to-rust
 
 // FIXED_BUILD: movies MovieSurfaceFormat (not a numbered bug; docs/future/dgvoodoo.md): the original copies the frame
 // as RGB565 into the locked Direct3D back buffer whatever its format. Fullscreen asks for a 16-bit mode, but the window

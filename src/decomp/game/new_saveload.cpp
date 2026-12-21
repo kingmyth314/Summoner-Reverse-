@@ -83,6 +83,24 @@ static_assert(sizeof(time_t) == 8, "saveload: time_t is 64-bit in the 64-bit bui
 
 // ---- .rdata --------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024). Names (*new*).
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const int saveload_list_pos[3][2];
+extern const int saveload_list_w[3];
+extern const int saveload_list_page[3];
+extern const int saveload_level_name_w[3];
+extern const int saveload_track_pos[3][2];
+extern const int saveload_track_h[3];
+extern const int saveload_time_pos[3][2];
+extern const int saveload_date_pos[3][2];
+extern const int saveload_name_pos[3][2];
+extern const int saveload_name_size[3][2];
+extern const int saveload_picture_pos[3][2];
+extern const int saveload_picture_size[3][2];
+extern const int saveload_unused_pos[3][2];
+extern ui_button_def saveload_button_defs[SAVELOAD_NUM_BUTTONS];
+extern const char *saveload_scrollbar_names[2];
+extern int saveload_thumbnail_bm;
+#else
 const int saveload_list_pos[3][2]      = { { 27, 103 },  { 36, 128 },  { 43, 165 } };    // 0x580604 first row x, y
 const int saveload_list_w[3]           = { 300, 375, 480 };                               // 0x58061c row width
 const int saveload_list_page[3]        = { 9, 9, 9 };                                     // 0x580628 visible rows
@@ -132,6 +150,7 @@ ui_button_def saveload_button_defs[SAVELOAD_NUM_BUTTONS] = {
 };
 const char *saveload_scrollbar_names[2] = { "ScrollBarMid640.tga", "ScrollBarMid1024.tga" };   // 0x590628 (*new*)
 int saveload_thumbnail_bm = -1;                                                         // 0x590630
+#endif   // data-to-rust
 
 // ---- .bss ----------------------------------------------------------------------------------
 // The three objects with dynamic initialisers are defined first, in the order of their initialisers
@@ -148,11 +167,15 @@ struct saveload_month_name {
 };
 // 0x425410 init_strptrs_5f4a48_thunk (jmp, static_initializers entry 77). Confidence: exact.
 // 0x425420 init_strptrs_5f4a48: the twelve slot stores of the table below. Confidence: likely.
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern saveload_month_name saveload_month_names[12];
+#else
 saveload_month_name saveload_month_names[12] = {                          // 0x5f4a48
     { XSTR("Jan.", 702) }, { XSTR("Feb.", 703) }, { XSTR("Mar.", 704) }, { XSTR("Apr.", 705) },
     { XSTR("May", 706) },  { XSTR("Jun.", 707) }, { XSTR("Jul.", 708) }, { XSTR("Aug.", 709) },
     { XSTR("Sep.", 710) }, { XSTR("Oct.", 711) }, { XSTR("Nov.", 712) }, { XSTR("Dec.", 713) },
 };
+#endif   // data-to-rust
 #ifdef RUST_SAVELOAD
 // saveload.rs reads the month table as twelve localize_strings slot addresses (a reference is one pointer).
 static_assert(sizeof(saveload_month_name) == sizeof(char **), "saveload: saveload_month_name is one pointer");
@@ -162,9 +185,42 @@ static_assert(sizeof(saveload_month_name) == sizeof(char **), "saveload: saveloa
 // 0x4254b0 init_realtimetimer_5e3614 (saveload_cursor_timer). Confidence: exact.
 // 0x4254c0 init_realtimetimer_5e35f8_thunk (jmp, entry 79). Confidence: exact.
 // 0x4254d0 init_realtimetimer_5e35f8 (saveload_button_timer). Confidence: exact.
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern RealtimeTimer saveload_cursor_timer;
+extern RealtimeTimer saveload_button_timer;
+#else
 RealtimeTimer saveload_cursor_timer;                       // 0x5e3614  500 ms text cursor blink
 RealtimeTimer saveload_button_timer;                       // 0x5e35f8  500 ms delay, 100 ms repeat
+#endif   // data-to-rust
 
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern bool saveload_cursor_visible;
+extern int saveload_num_saves;
+extern ui_button_state saveload_buttons[SAVELOAD_NUM_BUTTONS];
+extern int saveload_drag_start_thumb_y;
+extern int saveload_scroll_pos;
+extern unsigned char saveload_thumbnail_buf[SAVELOAD_THUMB_W * SAVELOAD_THUMB_H * 4];
+extern int saveload_pressed_button;
+extern int saveload_thumb_bm_w;
+extern int saveload_thumb_bm_h;
+extern int saveload_scrollbar_bm;
+extern int saveload_mouse_mode;
+extern int saveload_hover_row;
+extern bool saveload_scrollbar_visible;
+extern int saveload_drag_start_mouse_y;
+extern unsigned int saveload_flags;
+extern int saveload_thumb_x;
+extern int saveload_thumb_y;
+extern int saveload_selected_row;
+extern bool saveload_editing_name;
+extern bool saveload_list_pressed;
+extern saveload_entry saveload_entries[SAVELOAD_MAX_SAVES];
+extern char saveload_name_input[256];
+extern int saveload_thumb_w;
+extern int saveload_thumb_h;
+extern unsigned short saveload_thumbnail_pixels[SAVELOAD_THUMB_W * SAVELOAD_THUMB_H];
+extern bool saveload_save_mode;
+#else
 bool saveload_cursor_visible;                              // 0x5c5968
 int saveload_num_saves;                                    // 0x5c596c
 ui_button_state saveload_buttons[SAVELOAD_NUM_BUTTONS];    // 0x5c5970
@@ -196,6 +252,7 @@ int saveload_thumb_w;                                      // 0x5e5d20
 int saveload_thumb_h;                                      // 0x5e5d24
 unsigned short saveload_thumbnail_pixels[SAVELOAD_THUMB_W * SAVELOAD_THUMB_H]; // 0x5e5d28 RGB565, bm_create data
 bool saveload_save_mode;                                   // 0x5f4a46  true = SAVE mode (see the top)
+#endif   // data-to-rust
 // 0x5f4a48 saveload_month_names (above)
 
 #ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md

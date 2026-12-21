@@ -50,9 +50,15 @@
     ((char *)conversation_save_table[((level) * LEVEL_SCRIPTS_PER_LEVEL + (slot)) * 4])
 
 // ---- .data (0x5930b8) ----------------------------------------------------------------------------------
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int build_stamp_pending;
+extern bool states_flag_5930bc;
+extern bool play_intro_movies;
+#else
 int  build_stamp_pending  = 1;        // 0x5930b8
 bool states_flag_5930bc   = true;     // 0x5930bc (no reference)
 bool play_intro_movies    = true;     // 0x5930bd (read at 0x41d8b0 / 0x41d8f0)
+#endif   // data-to-rust
 
 // ---- .bss ----------------------------------------------------------------------------------------------
 // The load-game screen (state 8). Each object is a static initialiser (sinit_: call init_, then jmp to
@@ -61,6 +67,15 @@ bool play_intro_movies    = true;     // 0x5930bd (read at 0x41d8b0 / 0x41d8f0)
 // 0x431880 init_ui_window_5fb110 (ui_window()). Confidence: exact.
 // 0x431890 register_dtor_ui_window_5fb110 (atexit). Confidence: exact.
 // 0x4318a0 dtor_ui_window_5fb110 (~ui_window, jmp 0x52b0a0). Confidence: exact.
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern ui_window loadgame_window;
+extern ui_window loadgame_window_unused;
+extern ui_listbox loadgame_level_listbox;
+extern ui_listbox loadgame_save_listbox;
+extern ui_static loadgame_title_static;
+extern ui_button loadgame_load_button;
+extern ui_button loadgame_cancel_button;
+#else
 ui_window loadgame_window;            // 0x5fb110
 // A second window that nothing else uses; the object's purpose is not known (name ours).
 // 0x4318b0 sinit_ui_window_5fb600 (entry 95). Confidence: exact (compiler-generated).
@@ -89,10 +104,17 @@ ui_static loadgame_title_static;      // 0x5fa2c8 created, never given a text
 // 0x431a10 register_dtor_ui_buttons_5fbaf0. Confidence: likely.
 // 0x431a20 dtor_ui_buttons_5fbaf0 (0x5fa698 first). Confidence: likely.
 ui_button loadgame_load_button, loadgame_cancel_button;       // 0x5fbaf0, 0x5fa698
+#endif   // data-to-rust
 
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern bool game_change_level_early;
+extern bool cheat_gold_5fbf19;
+extern bool US_open_demo;
+#else
 bool game_change_level_early;         // 0x5fbf18
 bool cheat_gold_5fbf19;               // 0x5fbf19 nothing writes it (state_game_enter, lsf_catacombs_boss_dead read it)
 bool US_open_demo;                    // 0x5fbf1a
+#endif   // data-to-rust
 
 // ---- code ----------------------------------------------------------------------------------------------
 
@@ -165,7 +187,11 @@ void game_change_level(const char *filename, void *arg)
 
 // 0x431b70  init_ccmd_us_open_demo_thunk (static_initializers entry 99, jmp). Confidence: exact (compiler-generated).
 // 0x431b80  init_ccmd_us_open_demo: console_command::console_command. Confidence: exact (compiler-generated).
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command ccmd_us_open_demo;
+#else
 console_command ccmd_us_open_demo("us_open_demo", "Toggles US_open_demo", cmd_us_open_demo);   // 0x5fade0
+#endif   // data-to-rust
 
 #ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VISIBILITY_STATES

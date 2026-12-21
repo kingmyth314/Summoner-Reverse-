@@ -82,7 +82,11 @@ obj_slot obj_slots[MAX_OBJECTS];      // 0x9438b0
 // 0x4697f0 init_obj_list_970770 (obj::obj(0) on 0x970770). Confidence: exact.
 // 0x469810 register_dtor_obj_list_970770 (atexit(0x469830)). Confidence: exact.
 // 0x469830 dtor_obj_list_970770 (obj::~obj). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern obj obj_active_list;
+#else
 obj obj_active_list(0);               // 0x970770
+#endif   // data-to-rust
 // 0x469840 sinit_item_obj_pool_946790 (entry 203). Confidence: exact.
 // 0x469850 init_item_obj_pool_946790 (eh vector constructor iterator: 1000 x 0xac, item_obj::item_obj,
 //          item_obj::~item_obj). Confidence: exact.

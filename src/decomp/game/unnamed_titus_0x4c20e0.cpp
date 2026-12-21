@@ -51,6 +51,18 @@
 #define SPELL_TITUS_CAST     0x4c
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *titus_move_0;
+extern boss_attack *titus_move_12;
+extern boss_attack *titus_move_21;
+extern boss_attack *titus_move_2;
+extern boss_attack *titus_move_1;
+extern boss_attack *titus_move_13;
+extern boss_attack *titus_move_11;
+extern boss_attack *titus_move_23;
+extern boss_attack *titus_move_10;
+extern boss_attack *titus_move_22;
+#else
 boss_attack *titus_move_0;            // 0x248b380 &titus_moves[0][0]
 boss_attack *titus_move_12;           // 0x248b384 [1][2]
 boss_attack *titus_move_21;           // 0x248b388 [2][1] the rock eruption
@@ -61,6 +73,11 @@ boss_attack *titus_move_11;           // 0x248b398 [1][1]
 boss_attack *titus_move_23;           // 0x248b39c [2][3]
 boss_attack *titus_move_10;           // 0x248b3a0 [1][0]
 boss_attack *titus_move_22;           // 0x248b3a4 [2][2]
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern titus_boss titus;
+extern console_command ccmd_titus_stage;
+#else
 titus_boss titus;                     // 0x248b3a8-0x248b957: stage .. rock_erupt_fx_handle (D8100; fields in boss_ai.h)
 // ccmd_titus_combat 0x248b958, titus_move_20 0x248b964 and ccmd_titus_stage 0x248b968: below.
 
@@ -71,6 +88,7 @@ titus_boss titus;                     // 0x248b3a8-0x248b957: stage .. rock_erup
 // 0x4c2150  Confidence: exact. static_init_ccmd_titus_stage: "jmp 0x4c2160" (entry 321).
 // 0x4c2160  Confidence: exact. init_ccmd_titus_stage (console_command constructor).
 console_command ccmd_titus_stage("titus_stage", "Set Titus's current combat stage", cmd_titus_stage);   // 0x248b968
+#endif   // data-to-rust
 
 #ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LATE_BOSSES
@@ -94,8 +112,16 @@ void cmd_titus_stage()
 
 // 0x4c21c0  Confidence: exact. static_init_ccmd_titus_combat: "jmp 0x4c21d0" (entry 322).
 // 0x4c21d0  Confidence: exact. init_ccmd_titus_combat (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_titus_combat;
+#else
 console_command ccmd_titus_combat("titus_combat", "Sets titus in combat state", cmd_titus_combat);   // 0x248b958
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *titus_move_20;
+#else
 boss_attack *titus_move_20;           // 0x248b964 [2][0] (between the two command objects)
+#endif   // data-to-rust
 
 #ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LATE_BOSSES

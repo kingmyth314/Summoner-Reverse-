@@ -42,6 +42,16 @@
 #define SHADOW_DEG_TO_RAD 0.017453f   // 0x57ef38 (shared __real@ constant)
 
 // ---- .data (0x59c120-0x59c137) ------------------------------------------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern bool shadows_enabled;
+extern int move_target_bm;
+extern float shadow_anchor_height;
+extern float shadow_fov;
+extern float shadow_near;
+extern float shadow_far;
+extern shadow_entry shadow_entries[MAX_SHADOW_ENTRIES];
+extern int shadows_num_entries;
+#else
 bool shadows_enabled = true;          // 0x59c120 (read by shadows_render too)
 int move_target_bm = -1;              // 0x59c124
 float shadow_anchor_height = 2.0f;    // 0x59c128 (name ours)
@@ -52,6 +62,7 @@ float shadow_far = 5.0f;              // 0x59c134 (name ours)
 // ---- .bss (0x22fb720-0x22fedd3) -----------------------------------------------------------------------
 shadow_entry shadow_entries[MAX_SHADOW_ENTRIES];   // 0x22fb720 (name ours)
 int shadows_num_entries;              // 0x22fedd0
+#endif   // data-to-rust
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS

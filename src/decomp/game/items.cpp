@@ -53,6 +53,20 @@
 #define ITEMS_CPP "D:\\projects\\Summoner\\pccode\\Engine\\Objects\\items.cpp"
 
 // ---- .data (0x598f5c-0x599043; the literals follow) ----------------------------------------------
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern const char *material_names[MAX_MATERIALS];
+extern const char *anim_class_names[9];
+extern const char *damage_type_names[7];
+extern const char *item_stat_names[2];
+extern const char *item_slot_names[10];
+extern const char *weapon_flag_names[4];
+extern int num_weapon_flag_names;
+extern const char *item_flag_names[8];
+extern item_info *item_free_list;
+extern item_info item_records[MAX_ITEMS];
+extern material materials[MAX_MATERIALS];
+extern unsigned int items_table_checksum;
+#else
 const char *material_names[MAX_MATERIALS] = {          // 0x598f5c
     "default", "flesh", "leather", "stone", "wood", "bone", "fire", "water", "gas", "ice",
     "copper", "gold", "bronze", "iron", "silver", "admantium", "volitionite",
@@ -81,11 +95,26 @@ item_info *item_free_list;                    // 0x8b50b8
 item_info item_records[MAX_ITEMS];            // 0x8b50c8 (0x8b50bc-0x8b50c7 unreferenced; label ours)
 material materials[MAX_MATERIALS];            // 0x8b9d48
 unsigned int items_table_checksum;            // 0x8b9e9c
+#endif   // data-to-rust
 // 0x449ef0 sinit_norlsallocpool_8b9ea0 (call init, jmp register; static_initializers entry 186). Confidence: exact.
 // 0x449f00 init_norlsallocpool_8b9ea0 (NoRlsAllocPool()). Confidence: exact.
 // 0x449f10 register_dtor_norlsallocpool_8b9ea0 (atexit(0x449f20)). Confidence: exact.
 // 0x449f20 dtor_norlsallocpool_8b9ea0 (jmp NoRlsAllocPool::~NoRlsAllocPool). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern NoRlsAllocPool items_alloc_pool;
+#else
 NoRlsAllocPool items_alloc_pool;              // 0x8b9ea0
+#endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern char items_alloc_buffer[POOL64(0x12000)];
+extern int items_num_allocated;
+extern ItemType item_types[MAX_ITEM_TYPES];
+extern int num_item_types;
+extern char ring_info_text[0x200];
+extern char **damage_type_loc_names[7];
+extern char **ring_stat_names[2];
+extern char **status_effect_names[18];
+#else
 char items_alloc_buffer[POOL64(0x12000)];             // 0x8b9ebc (label ours)
 int items_num_allocated;                      // 0x8cbebc
 ItemType item_types[MAX_ITEM_TYPES];          // 0x8cbec0
@@ -111,6 +140,7 @@ char **status_effect_names[18] = {            // 0x8ec9e8
     &XSTR("Arms attacked", 268), &XSTR("Legs attacked", 269), &XSTR("Firewall", 270),
     &XSTR("Blizzard", 271), &XSTR("Ice coffin", 272), &XSTR("Dark wall", 273),
 };
+#endif   // data-to-rust
 
 // The table parsers copy every string into items_alloc_pool with strlen + 1 / strcpy, expanded inline
 // each time (repne scasb / rep movsd). Written as this macro; whether the original had a helper is not

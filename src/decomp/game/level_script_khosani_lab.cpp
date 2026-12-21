@@ -155,6 +155,12 @@ void ls_khosanilab_room7_doors();
 // The flipper door number ("puzzle-flippers%02d") of each cell of the 10 x 7 board; the zero border makes
 // ls_khosanilab_set_flippers' neighbours of an edge flipper no-ops. Rows 1..8, columns 1..5 are the beam
 // grid (ls_khosanilab_puzzle_build_grid). Name ours.
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern int ls_khosanilab_flipper_ids[10][7];
+extern int ls_khosanilab_lava_platform_ids[10][7];
+extern bool ls_khosanilab_ring_of_fire_done;
+extern int ls_khosanilab_puzzle_grid[8][5];
+#else
 int ls_khosanilab_flipper_ids[10][7] = {                     // 0x5a3c78
     { 0,  0,  0,  0,  0,  0, 0 },
     { 0,  0,  0,  1,  0,  0, 0 },
@@ -186,11 +192,24 @@ int ls_khosanilab_lava_platform_ids[10][7] = {               // 0x5a3d90
 bool ls_khosanilab_ring_of_fire_done;                        // 0x257eb10
 // sum.symbols: int[40]; the code indexes it [x * 5 + y] (x 0..7, y 0..4).
 int ls_khosanilab_puzzle_grid[8][5];                         // 0x257eb14
+#endif   // data-to-rust
 
 // 0x4f77c0  Confidence: exact. static_init_ls_khosanilab_timer: "jmp 0x4f77d0" (initialiser entry 491).
 // 0x4f77d0  Confidence: exact. init_ls_khosanilab_timer: "mov ecx, 0x257ebb4 / jmp GameTimer::GameTimer".
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_khosanilab_timer;
+#else
 GameTimer ls_khosanilab_timer;                               // 0x257ebb4
+#endif   // data-to-rust
 
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern int ls_khosanilab_path_len;
+extern avoid_spline_def ls_khosanilab_path;
+extern int ls_khosanilab_path_splines[10];
+extern int ls_khosanilab_path_spline_count;
+extern bool ls_khosanilab_salstart_done;
+extern bool ls_khosanilab_flippers[10][7];
+#else
 int ls_khosanilab_path_len;                                  // 0x257ebb8 (0x257ebbc is never referenced)
 // sum.symbols: uint8[0xc4]; avoid_spline_create's description (D1402).
 avoid_spline_def ls_khosanilab_path;                         // 0x257ebc0
@@ -200,6 +219,7 @@ bool ls_khosanilab_salstart_done;                            // 0x257ecb0
 // sum.symbols: uint8[0x46]. bool: the state is pushed to door_apply_saved_state as is (0x4f9ce7) and
 // toggled with test / sete.
 bool ls_khosanilab_flippers[10][7];                          // 0x257ecb4
+#endif   // data-to-rust
 
 #ifndef RUST_KHOSANI_LAB_RETIRED
 // Rust port round 6, the retirement pilot (2026-12-16; src/rust/notes/retire.md): link-build --retire khosani_lab

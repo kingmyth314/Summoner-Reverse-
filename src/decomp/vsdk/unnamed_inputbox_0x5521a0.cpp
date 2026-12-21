@@ -25,8 +25,12 @@
 
 // The characters a valid / invalid set can hold, in the order the sets are rebuilt in (0x581ebc; '&'
 // is missing between '%' and '^', so it can never be in a set).
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern const char ui_inputbox_charset[96] __asm__("vsdk_unnamed_inputbox_0x5521a0$_ZL19ui_inputbox_charset");
+#else
 static const char ui_inputbox_charset[] =
     " !\"#$%^'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+#endif   // data-to-rust
 
 #ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS

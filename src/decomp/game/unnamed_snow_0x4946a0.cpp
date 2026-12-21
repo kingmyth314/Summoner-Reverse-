@@ -39,6 +39,24 @@ const float snow_fall_rate = 2.6666667f;                      // 0x581b0c
 #define SNOW_FALL_RATE snow_fall_rate
 
 // ---- .bss / .data ----------------------------------------------------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern int snow_grid_x;
+extern int snow_grid_z;
+extern snow_cell snow_cell_records[SNOW_GRID][SNOW_GRID];
+extern vector3 snow_offsets[SNOW_FLAKES];
+extern float snow_camera_y;
+extern bool snow_reset_cells;
+extern snow_cell *snow_cells[SNOW_GRID][SNOW_GRID];
+extern snow_flake snow_cell_pool[SNOW_POOL_BLOCKS][SNOW_FLAKES];
+extern float snow_base_y;
+extern ubyte snow_cell_used[13];
+extern int snow_scroll_row;
+extern float snow_scroll_accum;
+extern bool snow_active;
+extern bool Snow_enabled;
+extern bool Snow_render;
+extern int snow_flake_bm;
+#else
 int snow_grid_x;                                              // 0x2444598
 int snow_grid_z;                                              // 0x244459c
 // 0x4946a0 init_empty_4946b0_thunk (jmp, static initialiser entry 269). Confidence: exact.
@@ -60,6 +78,7 @@ bool snow_active;                                             // 0x2451d78
 bool Snow_enabled = true;                                     // 0x59c5e8
 bool Snow_render = true;                                      // 0x59c5e9
 int snow_flake_bm = -1;                                       // 0x59c5ec
+#endif   // data-to-rust
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
@@ -427,7 +446,11 @@ void snow_render()
 // ---- console commands -------------------------------------------------------------------------------
 // 0x4950b0 init_ccmd_snow_thunk (jmp, static initialiser entry 271). Confidence: exact.
 // 0x4950c0 init_ccmd_snow (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_snow;
+#else
 console_command ccmd_snow("snow", "Toggles Snow_enabled", cmd_snow);   // 0x2451d50
+#endif   // data-to-rust
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
@@ -462,7 +485,11 @@ void cmd_snow()
 
 // 0x4951a0 init_ccmd_snow_render_thunk (jmp, static initialiser entry 272). Confidence: exact.
 // 0x4951b0 init_ccmd_snow_render (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_snow_render;
+#else
 console_command ccmd_snow_render("snow_render", "Toggles Snow_render", cmd_snow_render);   // 0x24445a0
+#endif   // data-to-rust
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS

@@ -35,6 +35,21 @@
 #define GR_RAD_TO_DEG 57.295776f                       // 0x580e24 (180 / pi as a float)
 
 // ---- .data (0x5a7294-0x5a72ab) ------------------------------------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern float Gr_far_min;
+extern float Gr_far_max;
+extern float gr_depth_scale;
+extern float Gr_3d_zmult;
+extern float Gr_3d_zmax;
+extern float gr_view_zfar;
+extern matrix gr_view_matrix;
+extern vector3 gr_view_pos;
+extern matrix gr_light_matrix;
+extern vector3 gr_light_base;
+extern matrix gr_eye_matrix;
+extern vector3 gr_eye_pos;
+extern vector3 gr_matrix_scale;
+#else
 float Gr_far_min = 31.25f;                            // 0x5a7294 console "far_min"
 float Gr_far_max = 250.0f;                            // 0x5a7298 console "far_max"
 float gr_depth_scale = 0.0001f;                       // 0x5a729c
@@ -59,6 +74,7 @@ matrix gr_eye_matrix;                                 // 0x26927c0
 vector3 gr_eye_pos;                                   // 0x2682a80
 // 0x50da70 init_gr_matrix_scale (body 0x50da80)  Confidence: exact.
 vector3 gr_matrix_scale;                              // 0x2692e78
+#endif   // data-to-rust
 
 // ---- console commands ----------------------------------------------------------------------------------
 void cmd_far_min();
@@ -68,7 +84,11 @@ void cmd_zmax();
 
 // 0x50da90 init_ccmd_far_min_thunk  Confidence: exact. Generated: the initialiser table entry, jmp to the next.
 // 0x50daa0 init_ccmd_far_min  Confidence: exact.
+#ifdef RUST_DATA_GR_HAND   // data-to-rust
+extern console_command ccmd_far_min;
+#else
 console_command ccmd_far_min("far_min", "Sets Gr_far_min", cmd_far_min);   // 0x2692880
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -97,7 +117,11 @@ void cmd_far_min()
 
 // 0x50db50 init_ccmd_far_max_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x50db60 init_ccmd_far_max  Confidence: exact.
+#ifdef RUST_DATA_GR_HAND   // data-to-rust
+extern console_command ccmd_far_max;
+#else
 console_command ccmd_far_max("far_max", "Sets Gr_far_max", cmd_far_max);   // 0x2692d28
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -125,11 +149,19 @@ void cmd_far_max()
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50dc10 init_gr_user_clip_planes (body 0x50dc20)  Confidence: exact.
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern gr_clip_plane gr_user_clip_planes[GR_MAX_CLIP_PLANES];
+#else
 gr_clip_plane gr_user_clip_planes[GR_MAX_CLIP_PLANES];   // 0x26829a0
+#endif   // data-to-rust
 
 // 0x50dc40 init_ccmd_zmult_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x50dc50 init_ccmd_zmult  Confidence: exact.
+#ifdef RUST_DATA_GR_HAND   // data-to-rust
+extern console_command ccmd_zmult;
+#else
 console_command ccmd_zmult("zmult", "Sets Gr_3d_zmult", cmd_zmult);   // 0x2682a90
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -158,7 +190,11 @@ void cmd_zmult()
 
 // 0x50dd00 init_ccmd_zmax_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x50dd10 init_ccmd_zmax  Confidence: exact.
+#ifdef RUST_DATA_GR_HAND   // data-to-rust
+extern console_command ccmd_zmax;
+#else
 console_command ccmd_zmax("zmax", "Sets Gr_3d_zmax", cmd_zmax);   // 0x2692e18
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -186,6 +222,34 @@ void cmd_zmax()
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50ddc0 init_gr_instance_stack (body 0x50ddd0)  Confidence: exact.
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern gr_instance_entry gr_instance_stack[GR_MAX_INSTANCE_DEPTH];
+extern plane gr_plane_buf_2692e28[5];
+extern plane gr_plane_buf_2692830[5];
+extern gr_clip_plane gr_frustum_planes[GR_MAX_CLIP_PLANES];
+extern gr_clip_plane gr_frustum_fog_plane;
+extern gr_3d_state gr_saved_3d_state;
+extern int gr_view_clip_height;
+extern gr_sort_entry vfx_mesh_sort_buf[8000];
+extern int gr_num_user_clip_planes;
+extern float gr_projection_xadd;
+extern float gr_projection_yadd;
+extern gr_vertex *gr_clip_vlist_a[25];
+extern gr_vertex *gr_clip_vlist_b[25];
+extern int gr_view_clip_width;
+extern float gr_projection_xmul_copy;
+extern float gr_projection_ymul;
+extern int vfx_mesh_sort_count;
+extern float gr_projection_xmul;
+extern float gr_projection_ymul_neg;
+extern float gr_one_over_matrix_scale_z;
+extern bool gr_far_clip_enabled;
+extern float gr_far_clip_dist;
+extern float gr_far_clip_z;
+extern float gr_view_depth_scale;
+extern int gr_instance_depth;
+extern int gr_num_frustum_planes;
+#else
 gr_instance_entry gr_instance_stack[GR_MAX_INSTANCE_DEPTH];   // 0x2692500
 // Two arrays of five 16-byte objects whose constructor is the folded "vector3 at +0" one (0x5081c0,
 // gr__Vertex__Vertex in sum.symbols, the same code as plane()). Nothing else touches them; the type is a
@@ -222,6 +286,7 @@ float gr_far_clip_z;                                  // 0x2692e8c
 float gr_view_depth_scale;                            // 0x2692e90
 int gr_instance_depth;                                // 0x2692e94
 int gr_num_frustum_planes;                            // 0x2692e98
+#endif   // data-to-rust
 // 0x2692e9c: the "" literal gr_light_record::read passes as its default name (VC6 put it in .bss, as
 // console.cpp's two).
 
