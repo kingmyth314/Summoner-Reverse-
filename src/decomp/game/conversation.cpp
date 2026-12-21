@@ -39,6 +39,12 @@
 // NoRlsAllocPool__dtor: the pool is the only member with a destructor). Confidence: exact.
 conversation conversation_db;                        // 0x25461a0 (tagged new_saveload.cpp in sum.symbols)
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(conversation)
+#define conversation conversation_ol_cpp
+#endif
 // 0x4d7b80  Confidence: exact (VC6 byte match, match11; was likely) (EH frame for the pool member; the two list heads' prev stores come first in
 // the binary, list_init writes next first - scheduling).
 conversation::conversation()
@@ -52,6 +58,10 @@ conversation::conversation()
     for (i = 0; i < 16; i++)
         list_append(&free_entries, &entries[i]);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef conversation
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION

@@ -61,6 +61,12 @@ void ui_container::dtor()
 }
 #endif // RUST_UI_WIDGETS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(ui_container)
+#define ui_container ui_container_ol_cpp
+#endif
 // 0x553560  Confidence: exact (the three stores follow the vtable store in this order: +0x37c, +0x274,
 // +0x378; an initialiser list would give the same code if the members were declared in that order,
 // which they are not).
@@ -70,6 +76,10 @@ ui_container::ui_container()
     label[0] = '\0';
     mask_bm = -1;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_container
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS

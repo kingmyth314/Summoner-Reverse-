@@ -497,6 +497,10 @@ void gr_init_context(HWND hwnd)
     gr::reset_clip();
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define gr_screenshot cpp_gr_screenshot
+#endif
 // 0x5061f0  Confidence: likely (loop shapes, the per-case pitch). (name, format, path_id): grabs the clip
 // rectangle; format 0 writes name.tga (24-bit RLE, rows bottom-up), anything else name.jpg (565 is
 // expanded into a new buffer, 888 has red and blue swapped in place, 8888 is packed to 3 bytes in place).
@@ -608,6 +612,10 @@ void gr_screenshot(const char *name, int format, int path_id)
     }
     delete[] buf;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef gr_screenshot
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // ---- fades -------------------------------------------------------------------------------------------
 
@@ -723,6 +731,12 @@ void gr_close()
 
 // ---- Color and gr::Mode members (out of line in this unit) -----------------------------------------
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define OL_PART_VSDK
+#include "engine/rust/object_life_rust.h"
+#define Color Color_ol_cpp
+#endif
 // 0x5067f0  Confidence: exact.
 Color::Color(int r, int g, int b, int a)
 {
@@ -731,6 +745,10 @@ Color::Color(int r, int g, int b, int a)
     this->b = (ubyte)b;
     this->a = (ubyte)a;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef Color
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x506810  Confidence: exact. No caller (D2002).
 gr::Mode::Mode(gr_mode v)

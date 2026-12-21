@@ -232,6 +232,12 @@ void conversation_controller::update_talk_anims()
 #endif
 #endif // RUST_CONVERSATION_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(conversation_slot)
+#define conversation_slot conversation_slot_ol_cpp
+#endif
 // 0x4d8ca0  Confidence: exact (prev is cleared before next).
 conversation_slot::conversation_slot()
 {
@@ -246,6 +252,10 @@ conversation_slot::conversation_slot()
 conversation_slot::~conversation_slot()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef conversation_slot
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
@@ -266,6 +276,12 @@ void conversation_slot::reset()
 #endif
 #endif // RUST_CONVERSATION_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(conversation_controller)
+#define conversation_controller conversation_controller_ol_cpp
+#endif
 // 0x4d8ce0  Confidence: exact (members built in order: the two GameTimers, the heads, the slot array
 // through `eh vector constructor iterator`; then the body).
 conversation_controller::conversation_controller()
@@ -278,6 +294,10 @@ conversation_controller::conversation_controller()
     for (i = 0; i < 16; i++)
         list_append(&free_slots, &slots[i]);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef conversation_controller
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION

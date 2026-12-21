@@ -24,6 +24,14 @@
 
 // The identity constants (0x5225b0 / 0x5225e0) are defined at the end of the file (D7900).
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+// The Rust port, round 12 (not original): the two constructors below are the reference bodies of the module
+// object_life (engine/rust/object_life_rust.h); modern/rust_object_life.cpp defines the public constructors.
+#define OL_PART_VSDK
+#include "engine/rust/object_life_rust.h"
+#define quaternion quaternion_ol_cpp
+#endif
 // 0x522610  Confidence: exact (the case order of the switch; m.uvec.y + m.fvec.z is kept for case 0).
 // Shoemake's conversion: from the trace when it is >= 0, else from the largest diagonal element.
 quaternion::quaternion(const matrix &m)
@@ -132,6 +140,10 @@ quaternion::quaternion(const matrix *m)
     }
     normalize();
 }
+#ifdef RUST_OBJECT_LIFE
+#undef quaternion
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef RUST_VECQUAT
 // The Rust port, round 3 (2026-12-14; not original): every function below to the end of the window is a C++ reference

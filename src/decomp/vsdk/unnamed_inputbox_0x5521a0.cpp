@@ -171,6 +171,12 @@ void ui_inputbox::dtor()
 }
 #endif // RUST_UI_WIDGETS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(ui_inputbox)
+#define ui_inputbox ui_inputbox_ol_cpp
+#endif
 // 0x5526b0  Confidence: exact.
 ui_inputbox::ui_inputbox()
 {
@@ -182,6 +188,10 @@ ui_inputbox::ui_inputbox()
     bm_normal = -1;
     bm_disabled = -1;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_inputbox
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS

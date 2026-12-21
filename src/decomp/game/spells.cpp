@@ -1019,6 +1019,10 @@ spell_cast_params spell_prepare_cast(Character *caster, int spell, int target, I
 #endif
 #endif // RUST_SPELLS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define spell_spawn_creature cpp_spell_spawn_creature
+#endif
 // 0x47bd30  Confidence: exact (VC6 byte match, m-1020 w11, D12006: each count cleared after its list head, and
 // n_others decremented after the append as n_friends is; the list walks and the two-step pick as the binary does them; the EH states
 // of the four local Character list heads; D5702). Spells 0x1c, 0x4f and 0x64 (the creature spells whose effect
@@ -1138,6 +1142,10 @@ void spell_spawn_creature(Character **out, Character *caster, int spell)
         }
     }
 }
+#ifdef RUST_OBJECT_LIFE
+#undef spell_spawn_creature
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_SPELLS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SPELLS
@@ -1182,6 +1190,10 @@ public:
     void operator=(const vector3 &v) { x = v.x; y = v.y; z = v.z; }
 };
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define spell_cast_execute cpp_spell_cast_execute
+#endif
 // 0x47c5d0  Confidence: likely (byte-indexed jump table 0x47d3a8 for spells 0..0x6b into the dwords
 // 0x47d348; the EH frame (handler 0x57c598, state 0 from the start of the single-player part) is the
 // empty destructor of `where`'s type, written as spell_vec, D5508). Carries out a cast. On the
@@ -1203,6 +1215,11 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
     if (game_flags & GF_MULTIPLAYER) {
         spell_cast_request req;
 
+#if defined(RUST_OBJECT_LIFE) || defined(SETTLE_UNINIT)
+        // Settled (round 12, object_life): the fields this request leaves unwritten (the position words outside
+        // spells 0x1d / 0x1f, the padding) are zero, as in the Rust; mp_spell_cast_sync sends the request.
+        memset(&req, 0, sizeof(req));
+#endif
         req.caster = caster;
         req.spell = spell;
         req.target = target;
@@ -1229,6 +1246,13 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
     }
 
     spell_vec where;
+#if defined(RUST_OBJECT_LIFE) || defined(SETTLE_UNINIT)
+    // Settled (round 12, object_life): `where` starts at 0, as in the Rust. Read unwritten only with no caster, no
+    // living target and no non-zero target point (the K300 start below sets it otherwise; no caller passes that).
+    where.x = 0.0f;
+    where.y = 0.0f;
+    where.z = 0.0f;
+#endif
 #ifdef FIXED_BUILD
     // FIXED_BUILD: K300 SpellHitSoundPosition. `where` (the hit sound's position) starts as the target
     // character's position, else the target point (an unset AI point is 0, 0, 0), else the caster's; the
@@ -1412,6 +1436,11 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
         Character *created[4];
         int delay;
 
+#if defined(RUST_OBJECT_LIFE) || defined(SETTLE_UNINIT)
+        // Settled (round 12, object_life): NULL first, as in the Rust; spell_spawn_creature leaves them unwritten
+        // when it lists no friend (then both crash on the first created[i]->handle; the caster is a friend in play).
+        created[0] = created[1] = created[2] = created[3] = NULL;
+#endif
         spell_spawn_creature(created, caster, spell);
         for (delay = 0, i = 0; delay < 2000; delay += 500, i++)
             fx_set_target(fx_create_spell_effect_near(spell, caster->handle, created[i]->handle, delay), a);
@@ -1527,6 +1556,10 @@ void spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, 
     }
     spell_play_hit_sound(spell, &where);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef spell_cast_execute
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // The cast parameters' place in a spell_hit: its bit-field word (+0x1c) and the union after it, which hold a
 // spell_cast_params. D27212 (round 4, spells, first numbered D27465; 64-bit build only): the 64-bit spell_hit has

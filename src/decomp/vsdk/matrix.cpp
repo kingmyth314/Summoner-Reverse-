@@ -46,6 +46,12 @@ matrix43 identity_matrix43(vector3(1.0f, 0.0f, 0.0f), vector3(0.0f, 1.0f, 0.0f),
 
 // ==== matrix (3x3) ===================================================================================
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_MATRIX
+#define matrix matrix_ol_cpp
+#endif
 // 0x50faa0  Confidence: exact (the rows' default constructors, then a 9-dword rep movsd; EAX = this is
 // set before the copy).
 matrix::matrix(const matrix &m)
@@ -60,6 +66,10 @@ matrix::matrix(const vector3 &r, const vector3 &u, const vector3 &f)
     uvec = u;
     fvec = f;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef matrix
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x50fb30  Confidence: exact.
 matrix::matrix(float sp, float cp, float sb, float cb, float sh, float ch)
@@ -67,11 +77,20 @@ matrix::matrix(float sp, float cp, float sb, float cb, float sh, float ch)
     set_from_sincos(sp, cp, sb, cb, sh, ch);
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+#define matrix matrix_ol_cpp
+#endif
 // 0x50fb80  Confidence: exact.
 matrix::matrix(float p, float b, float h)
 {
     set_from_angles(p, b, h);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef matrix
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_MATRIX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)
@@ -644,6 +663,12 @@ matrix43::matrix43(const matrix &rot)
     m[3][2] = 0.0f;
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_MATRIX43
+#define matrix43 matrix43_ol_cpp
+#endif
 // 0x5113f0  Confidence: exact.
 matrix43::matrix43(const vector3 &r, const vector3 &u, const vector3 &f, const vector3 &p)
 {
@@ -661,6 +686,10 @@ matrix43::matrix43(const vector3 &pos, const matrix &rot)
     m[2][0] = rot.fvec.x; m[2][1] = rot.fvec.y; m[2][2] = rot.fvec.z;
     m[3][0] = pos.x; m[3][1] = pos.y; m[3][2] = pos.z;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef matrix43
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_MATRIX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MATRIX // the Rust port: these bodies become the C++ reference (engine/rust/matrix_rust.h)

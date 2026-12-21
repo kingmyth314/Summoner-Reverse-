@@ -500,11 +500,21 @@ int vim_bitmaps_loaded(vim *mesh)
 #endif
 #endif // RUST_SKELETON_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(vim)
+#define vim vim_ol_cpp
+#endif
 // 0x543d00  Confidence: exact (written out because it sits among the unit's functions; an implicit
 // constructor would compile the same).
 vim::vim()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef vim
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x543d10  Confidence: exact (as vim::vim).
 vim_header::vim_header()
@@ -526,6 +536,12 @@ skeleton::skeleton()
     memset((void *)this, 0, sizeof(skeleton));
 }
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_SKELETON
+#define skeleton skeleton_ol_cpp
+#endif
 // 0x543d50 (sum.symbols: skeleton_add)  Confidence: exact (store order; the fourth argument is not read).
 skeleton::skeleton(const char *filename, const char *name, bool is_state, int unused, bool root_rotation)
 {
@@ -584,6 +600,10 @@ skeleton::~skeleton()
     }
     filename[0] = 0;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef skeleton
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SKELETON

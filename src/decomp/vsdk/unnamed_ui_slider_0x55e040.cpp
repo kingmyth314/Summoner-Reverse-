@@ -257,6 +257,12 @@ int ui_slider_base::process(int key)
 }
 #endif // RUST_UI_WIDGETS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(ui_slider_base)
+#define ui_slider_base ui_slider_base_ol_cpp
+#endif
 // 0x55e780  Confidence: exact (the vtable store after the members).
 ui_slider_base::ui_slider_base()
 {
@@ -264,6 +270,10 @@ ui_slider_base::ui_slider_base()
     inc_button = NULL;
     drag_state = UI_SLIDER_IDLE;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_slider_base
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS
@@ -595,10 +605,20 @@ void ui_slider::update_marker()
 }
 #endif // RUST_UI_WIDGETS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_D(ui_tooltip)
+#define ui_tooltip ui_tooltip_ol_cpp
+#endif
 // 0x55ef50  Confidence: exact.
 ui_tooltip::~ui_tooltip()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_tooltip
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS

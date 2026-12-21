@@ -30,8 +30,18 @@ public:
     int get_state();                  // 0x493f70 camera_sequence_get_state (returns +4)
 
     int state;                        // +0x04
+#if defined(RUST_OBJECT_LIFE)
+    // The Rust port, round 12 (object_life; the lead's allowance, 2026-12-20): the base call of the reference class
+    // camera_sequence_ol_cpp (engine/rust/object_life_ref.h). Empty; the layout is unchanged.
+protected:
+    camera_sequence() {}
+public:
+#endif
 };
 LAYOUT_CHECK_32(camera_sequence, sizeof(camera_sequence) == 8);
+#if defined(RUST_OBJECT_LIFE) && defined(_WIN64)
+static_assert(sizeof(camera_sequence) == 0x10, "camera_sequence: the reference constructor changes no layout");
+#endif
 
 // One cutscene camera shot (vtable 0x581af0; cutscene_camera_sequence__ctor builds it on
 // camera_sequence(0)). Read from a .csc file by read_track; start / end are seconds from the start of

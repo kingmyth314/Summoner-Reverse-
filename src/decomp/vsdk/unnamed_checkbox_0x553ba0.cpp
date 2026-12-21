@@ -86,12 +86,22 @@ void ui_checkbox::dtor()
 }
 #endif // RUST_UI_WIDGETS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(ui_checkbox)
+#define ui_checkbox ui_checkbox_ol_cpp
+#endif
 // 0x553ce0  Confidence: exact.
 ui_checkbox::ui_checkbox()
 {
     state = 0;
     label[0] = '\0';
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_checkbox
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS

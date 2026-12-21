@@ -173,6 +173,12 @@ void ca_vertex_weights::clear_b(int a, int b)
 
 // ---- ca_character -------------------------------------------------------------------------------------
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(ca_character)
+#define ca_character ca_character_ol_cpp
+#endif
 // 0x540950  Confidence: exact
 ca_character::ca_character()
 {
@@ -182,6 +188,10 @@ ca_character::ca_character()
 ca_character::~ca_character()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ca_character
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PATH_ASSETS

@@ -60,6 +60,12 @@ gr_vertex *decal_vert_ptrs[MAX_DECALS] = {   // 0x59daf0
 // construction code that the compiler still registers; which definition (decal_verts: gr_vertex has no
 // constructor here, D1605) is not known.
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(decal_record)
+#define decal_record decal_record_ol_cpp
+#endif
 // 0x4bbed0  Confidence: exact. The members' constructors run first (GameTimer at +0, the projector at +0x38).
 decal_record::decal_record()
 {
@@ -69,6 +75,10 @@ decal_record::decal_record()
     clipped = 0;
     in_use = 0;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef decal_record
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS
@@ -477,11 +487,21 @@ void decals_recycle_unused()
 #endif
 #endif // RUST_SCENE_EFFECTS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(s3d_geom_block)
+#define s3d_geom_block s3d_geom_block_ol_cpp
+#endif
 // 0x4bcd40  Confidence: exact.
 s3d_geom_block::s3d_geom_block()
 {
     clear();
 }
+#ifdef RUST_OBJECT_LIFE
+#undef s3d_geom_block
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x4bcd50  Confidence: exact (VC6 byte match, match23; was likely; delete[] calls 0x512570 like the other units' array deletes, D200).
 // 0x4bcd90  Confidence: unsure (its origin). s3d_geom_block__dtor_thunk: "jmp 0x4bcd50", the address the

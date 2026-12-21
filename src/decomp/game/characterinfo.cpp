@@ -2477,6 +2477,10 @@ void character_reinit_anims(Character *c, int anim_class)
 #endif
 #endif // RUST_CHARACTERINFO_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define summon_stash_for_cutscene cpp_summon_stash_for_cutscene
+#endif
 // 0x448000  Confidence: exact (VC6 byte match, m-1019 w1, D10000). Before a cutscene: finishes the summon's emerge (it fast-forwards the
 // emerge anim and moves the move's trigger times, a permanent edit of the shared move record), frees its
 // anims and skeleton set, takes it out of the party or the object lists and remembers it; with no summon,
@@ -2555,6 +2559,10 @@ void summon_stash_for_cutscene()
         summon_mempool.offset = 0;
     }
 }
+#ifdef RUST_OBJECT_LIFE
+#undef summon_stash_for_cutscene
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PATH_ASSETS
@@ -2647,6 +2655,10 @@ void charinfo_free_moves(char_info *info)
 #endif
 #endif // RUST_CHARACTERINFO_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define summon_restore_after_cutscene cpp_summon_restore_after_cutscene
+#endif
 // 0x448500  Confidence: exact (VC6 byte match, m-1019 w1, D10000). After the cutscene: drops every script anim, puts the stashed summon back
 // (party or object lists), rebuilds its instance and anims in the summon pool and restores the level pool
 // offset.
@@ -2689,6 +2701,10 @@ void summon_restore_after_cutscene()
     }
     level_mempool.offset = summon_stash_level_offset;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef summon_restore_after_cutscene
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO
@@ -2981,6 +2997,10 @@ int charinfo_find_anim(char_info *info, const char *name)
 #endif
 #endif // RUST_CHARACTERINFO_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#define charinfo_create_character_instance cpp_charinfo_create_character_instance
+#endif
 // 0x448de0  Confidence: exact (VC6 byte match, m-1020 w9; was likely). Loads the skeleton set and mesh (the parent's for +Alternate character:
 // copies, with the copy's texture entry) into the record's pool and wraps it in a new instance; the
 // level pool use of non-hero, non-summon records is counted; multiplayer slot copies remember their
@@ -3015,6 +3035,10 @@ character_instance *charinfo_create_character_instance(char_info *info, int summ
     }
     return ci;
 }
+#ifdef RUST_OBJECT_LIFE
+#undef charinfo_create_character_instance
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO

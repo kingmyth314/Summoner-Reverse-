@@ -47,6 +47,12 @@ void ui_element::dtor()
 }
 #endif // RUST_UI_WIDGETS_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(ui_element)
+#define ui_element ui_element_ol_cpp
+#endif
 // 0x542d20  Confidence: exact.
 ui_element::ui_element()
 {
@@ -60,6 +66,10 @@ ui_element::~ui_element()
 {
     ui_element::dtor();
 }
+#ifdef RUST_OBJECT_LIFE
+#undef ui_element
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS

@@ -425,6 +425,12 @@ void dialogue_topic_entry::draw(int scroll)
 #endif // RUST_DIALOGUE_RETIRED
 
 // ---- the boxes ------------------------------------------------------------------------------------
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CD(dialogue_box_base)
+#define dialogue_box_base dialogue_box_base_ol_cpp
+#endif
 // 0x4d70f0  Confidence: exact (VC6 byte match) (+0x20 / +0x24 are not cleared here; the stores follow the timer's
 // constructor and the vtable store, as the compiler orders them).
 dialogue_box_base::dialogue_box_base()
@@ -442,6 +448,10 @@ dialogue_box_base::dialogue_box_base()
 dialogue_box_base::~dialogue_box_base()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef dialogue_box_base
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE
@@ -463,6 +473,14 @@ void dialogue_box_base::reset()
 }
 #endif // RUST_DIALOGUE_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_C(dialogue_box)
+OL_REF_C(dialogue_topic_list)
+#define dialogue_box dialogue_box_ol_cpp
+#define dialogue_topic_list dialogue_topic_list_ol_cpp
+#endif
 // 0x4d66a0  Confidence: exact (the line records' implicit constructors store only their vtable; the labels'
 // clear the two bytes).
 dialogue_box::dialogue_box()
@@ -473,6 +491,11 @@ dialogue_box::dialogue_box()
 dialogue_topic_list::dialogue_topic_list()
 {
 }
+#ifdef RUST_OBJECT_LIFE
+#undef dialogue_box
+#undef dialogue_topic_list
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE

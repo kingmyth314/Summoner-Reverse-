@@ -126,6 +126,12 @@ void character_instance::alloc_buffers()
 #endif
 #endif // RUST_CHARACTER_INSTANCE_RETIRED
 
+#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_OBJECT_LIFE
+#include "engine/rust/object_life_ref.h"
+OL_REF_CHARACTER_INSTANCE
+#define character_instance character_instance_ol_cpp
+#endif
 // 0x5196b0  Confidence: exact.
 // For the static ui_character_instance (init_character_instance_5bd820); everything zero.
 character_instance::character_instance()
@@ -170,6 +176,10 @@ character_instance::~character_instance()
     if (character)
         free_buffers(1);
 }
+#ifdef RUST_OBJECT_LIFE
+#undef character_instance
+#endif
+#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifndef RUST_CHARACTER_INSTANCE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTER_INSTANCE
