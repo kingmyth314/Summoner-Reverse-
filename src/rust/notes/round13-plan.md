@@ -113,6 +113,8 @@ decides otherwise.
 - Earlier difftests built with `llvm-objcopy --redefine-sym`: spot-check that they compared C++ with Rust.
 - The settled build's first 43,008-byte memory block. *(Settled by the review: the two extra initialisers of `--rust` are function-local
   timers that round 6 moved to file scope; `level_script_eleh.cpp:59`.)*
+  *Answered 2026-12-21 (the loose agent, Observed by AllocTrace): the 43,008-byte block is `localize_string_pool`'s buffer, which `--rust`
+  keeps as a static array. The note above answers another question, the two extra initialisers; the first draft put both under one item.*
 
 ## Two stages, and the time (Inferred)
 
