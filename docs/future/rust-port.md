@@ -2178,6 +2178,12 @@ showed its C++ writes the same files as `Sum-orig.exe`; it fixed a `qsort` and a
 - **A crash after a chain of summons** happens at the same frame in plain, settled and `--rust` (a character instance whose character is
   -1; **Inferred:** reused summon memory). Whether `Sum.exe` crashes there is **Unknown** (the harness could not cast there in the
   original), so it is not in game-bugs.md.
+  **Corrected 2026-12-21: only the test's shortcut crashes, not play.** One summon can exist at a time (`skill_is_usable`), and the
+  scenarios kept to that, but ended each creature with the `kill_summon` console command. **Observed** on the plain 64-bit build, two chains of
+  6 and 8 creatures: with `kill_summon` both crash, also with 720 frames between summons; ended through `summon_dismiss`, the function Banish
+  calls, both survive, with the cheat that skips the cooldown and with the real 30 seconds. **Observed** in the code: death ends the creature's
+  effects (`fx_end_owned`), `kill_summon` removes it without that, and the next summon reuses the same memory. **Inferred:** a leftover effect
+  then reads the new creature's data. `Sum.exe` was not run.
 - **Animated characters kept over a level change** hold skeleton pointers into the emptied level pool (**Observed** in the table image;
   whether it matters is **Unknown**).
 - **Values of the path graph that nothing writes** (`pf_bsp.data` of type 3, `pf_cell._unk08`), older than the round; path grid rows that

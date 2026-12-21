@@ -285,6 +285,7 @@ undone, finished or decided before the project is called done. The lead adds to 
 | The planted-fault keys of the Rust modules (`[Debug] Rust<Module>Fault`, rounds 1 to 12) | 2026-12-13 onward (the owner's rule) | taken out of the Rust before the switch, with the check-mode glue |
 | Empty protected constructors added to C++ headers under `RUST_<MODULE>` defines (round 12: `vstring.h`, `console.h`, `cmdline.h`, `camera_sequence.h`), for the reference copies | 2026-12-20 | they go with the C++ (the class layout is unchanged; checked by `static_assert`) |
 | The script editor's input fix (round 12, 64-bit build): limited to agent mode (`[Debug] Agent=1`) | 2026-12-20 (lead; the owner is asked whether players get it) | the owner decides; round 13 adds the same to the Rust input code |
+| C++ start-up slots that only call a unit's Rust start-up function (round 13, planned) | 2026-12-21 (lead) | they go with the C++; the Rust exe then calls the functions itself in the same order |
 
 ## Next
 

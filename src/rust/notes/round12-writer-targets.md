@@ -63,6 +63,8 @@ between them, All_summons, max_skills, Spell_ap off, immortal):
   scratch folder (`R12\writer\kept\`), not in tools/repro.
 - version 4 keeps the six and the three summons that came before the crash; the rest have one scenario each from a fresh load (Mist,
   Samurai, Blackfire through the ring, the four dragons).
+- **Settled 2026-12-21 (Observed):** `kill_summon` is the cause. The same chains ended through `summon_dismiss` (0x47f270) survive. Scenarios that
+  summon more than once end each creature with `calli 47f270 0`.
 
 ## Not reached by these scenarios
 

@@ -1,7 +1,7 @@
 # Round 13 of the Rust port: plan (draft, 2026-12-21)
 
-Drafted on 2026-12-21 at the owner's request, after round 12 (pushed, 414e4736). **Not launched**: it waits for the owner's go. The advisor was not available, so a separate agent reviewed the
-draft against the code the same day; its main findings were checked by the lead and are worked in.
+Drafted on 2026-12-21 at the owner's request, after round 12 (pushed, 414e4736). **Not launched**: it waits for the owner's go. A separate agent reviewed the
+draft against the code the same day (its main findings were checked by the lead), then the advisor reviewed the result. Both are worked in.
 
 ## Summary
 
@@ -47,17 +47,23 @@ After it, two rounds remain (14 the host, 15 the glue), then the switch.
    `--retire`.
 3. **A narrower "start-up initialiser" flag.** The tool flags every object an initialiser mentions. `level_mempool_buffer` (51 MB) is flagged
    only because its address is an argument (**Observed**, `s3d.cpp:98`). Separate "written" from "address passed", then size the hand lanes.
-4. **Start-up code.** A constant start value is written as one and needs no code. What is left becomes one Rust function **per unit**, called in
-   the order `init-order.mjs` gives. The order matters (**Observed**): command-line parameters append to a list, console commands drop a
-   second one of the same name, and windows link into one list. The initialisers that stay C++ (multiplayer, Direct3D) use the same lists, so
-   the hook must run each Rust one in its old place between them. A plain start-up entry in the Rust library would run before all of
-   them (**Inferred**: it is linked last, and the entries run in reverse).
+4. **Start-up code.** A constant start value is written as one and needs no code. For what is left, each unit **keeps its C++ initialiser
+   slot, which calls that unit's Rust function**, so its place in the order is kept by construction. The order matters (**Observed**):
+   command-line parameters append to a list, console commands drop a second one of the same name, and windows link into one list; the
+   initialisers that stay C++ (multiplayer, Direct3D) use the same lists. Check: those three lists compared at `WinMain` between settled and
+   `--rust`. The slots themselves go at the switch (added to "Before the switch").
 5. **Exit destructors.** `WinMain` returns and the C runtime runs them. The review saw none that a player or a file would notice, but did not
    read them all. Each is read once; those without a visible effect are dropped and listed, any other is registered in the same order.
 6. **The editor's input in Rust.** `input_os.rs` has no `ui_process` call (**Observed**), so the Rust editor would be deaf and no editor
    scenario could run on `--rust`. The C++ lines with their agent-mode gate go in first.
 7. **The editor's shared helpers and renames** (`script_action_format`, `script_editor_store_string`, `script_editor_set_status`, the
    `show_*` functions, the callbacks `create_ui` points to), so that three porters can work in one file.
+
+8. **The globals image made fit for the start-up objects.** It is the only check for what start-up code fills, and today it skips an object
+   whose size differs, mixes text and raw words in one hash, and lists renamed statics as "only in". Sizes come from the debug information,
+   each word is compared in one form, and names are matched across the rename. An address it cannot name is reported, not passed as `img`.
+9. **A lock slot for `Sum-orig.exe`.** The original is single-instance on the whole machine and collided twice in round 12. The editor tester
+   and the dual calls both need it.
 
 ## The data half: in waves, then by hand
 
@@ -90,7 +96,8 @@ porters move the editor's 161 objects and 127 start-up functions (125 objects ar
 **The reference must be shown right first.** Round 12's trial compared one session with `Sum-orig.exe`. The door window, the click-object
 window, camera navpoints, cutscene scripts, Load, dragging, the action lists, Del and towns were not tried. An editor tester plays them on
 `Sum-orig.exe` (with the input patch in memory) and on the settled build, compares the files, and turns each into a repeatable scenario. **The
-tester starts before the porters.** They port against the settled build only what has been compared, or say so.
+tester starts before the porters.** Clicked positions vary between runs of one exe and can round differently in the file, so a comparison places
+nothing by mouse or runs each exe several times. The porters port against the settled build only what has been compared, or say so.
 
 **Safety:** every editor run uses `SummonerToolchain\editor-test`, never a shared test folder and never `Summoner/`. Save overwrites tables and
 can fill the disk (C221), so each run checks the lines it needs first and has a size and a time limit. That folder is therefore needed for this
@@ -101,11 +108,20 @@ decides otherwise.
 
 ## Loose ends of round 12 (one agent)
 
-- The crash after a chain of summons: play it on `Sum-orig.exe` with real casts. If it crashes too, it goes into game-bugs.md.
 - Animated characters that keep pointers into the emptied level memory: read by anything after a level change?
 - Earlier difftests built with `llvm-objcopy --redefine-sym`: spot-check that they compared C++ with Rust.
 - The settled build's first 43,008-byte memory block. *(Settled by the review: the two extra initialisers of `--rust` are function-local
   timers that round 6 moved to file scope; `level_script_eleh.cpp:59`.)*
+
+## Two stages, and the time (Inferred)
+
+- **Stage 1:** step 0, wave 1 (10 units), the editor tester and the loose ends: 5 agents (the two helpers, the tester, the loose ends, the game
+  agent). About 3 to 5 hours; round 12's step 0 took 1 to 4.5.
+- **Gate:** stage 2 starts only when step 0 is on main and wave 1's three planted faults are all caught. If not, the data half stops there and
+  the editor half goes on alone.
+- **Stage 2:** the four porters, the three data lanes, waves 2 and 3, then the merge and the batch. About 11 to 14 hours. Round 12 needed 11 in
+  all for a function half of this size; the pilots put the data at 60 to 75 agent-hours, which is a round's work by itself.
+- If stage 2 runs long, the data lanes that need a hand become a round of their own. The waves and the editor do not depend on them.
 
 ## The agents (12)
 

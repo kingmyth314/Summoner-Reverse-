@@ -223,7 +223,9 @@ It ends in these ways (**observed**):
 | Killed | death handler `character_on_death` (`0x4537f0`): lent HP back, summon `Player` removed, 30 s cooldown |
 
 `summon_dismiss` kills the creature through `ai_class_die`, so it also goes through the death
-handler (*inferred*). If **Joseph** dies while a summon is out, the summon leaves the party,
+handler (*inferred*). **Observed 2026-12-21** (64-bit build): `kill_summon` instead
+removes the creature without ending its effects, and a chain of summons ended that way crashes; the same chain ended through
+`summon_dismiss` does not ([Rust port](../future/rust-port.md#found-in-the-round-6)). If **Joseph** dies while a summon is out, the summon leaves the party,
 switches to team 3 and type 5, goes idle, and the HUD shows "Summoned creature has turned
 against you!". **Observed** (`0x453d87`-`0x453e6c`).
 
