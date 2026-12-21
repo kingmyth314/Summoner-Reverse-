@@ -15,6 +15,13 @@ import { join } from "node:path";
 export function writeX64AddrTable(repo, mapPath, outPath, aliases = []) {
   const dump = join(repo, "build", "hybrid-all", "hybrid-addrs.txt");
   const byQual = new Map();
+  // A file static moved to Rust by the data move (round 13, src/rust/notes/data-move.md) is a public symbol <unit>$_ZL<n><name>:
+  // it gets the row of the dump's static of that unit and name.
+  const moved = new Map();
+  for (const l of readFileSync(mapPath, "latin1").split(/\r?\n/)) {
+    const m = /^([0-9a-f]{8}) 00000000 +0 +(game|vsdk)_(\w+)\$_ZL(\d+)(\w+)$/.exec(l);
+    if (m && m[5].length === Number(m[4])) moved.set(`${m[3]}\t${m[5]}`, 0x400000 + parseInt(m[1], 16));
+  }
   for (const l of readFileSync(mapPath, "latin1").split(/\r?\n/)) {
     const m = /^([0-9a-f]{8}) 00000000 +0 +(.+)$/.exec(l);
     if (!m || m[2].startsWith(".") || m[2].includes("/")) continue;
@@ -39,7 +46,8 @@ export function writeX64AddrTable(repo, mapPath, outPath, aliases = []) {
   const rows = new Map();
   for (const l of readFileSync(dump, "latin1").split(/\r?\n/)) {
     const [name, stem, a] = l.split("\t");
-    if (!name || stem) continue;   // file statics are not in the map
+    if (stem) { const va = moved.get(`${stem}\t${name.replace(/^_/, "")}`), orig = parseInt(a, 16); if (va != null && !rows.has(orig)) rows.set(orig, va); continue; }
+    if (!name) continue;   // other file statics are not in the map
     const q = /^[A-Za-z_]/.test(name) ? name : msvcQual(name);   // C names are unmangled on both sides
     const va = q ? byQual.get(q) : null, orig = parseInt(a, 16);
     if (va == null || rows.has(orig)) continue;
