@@ -762,16 +762,28 @@ bool script_editor_insert_action;                    // 0x256b748
 
 // ---- code ------------------------------------------------------------------------------------------------
 
+#ifdef RUST_EDITOR_FILES
+#define qsort_cmp_strptr cpp_qsort_cmp_strptr
+#endif
 // 0x4dff50  Confidence: exact (strcmp expanded inline). qsort comparator of two string pointers.
 int qsort_cmp_strptr(const void *a, const void *b)
 {
+#ifdef RUST_EDITOR_FILES
+#undef qsort_cmp_strptr
+#endif
     return strcmp(*(const char **)a, *(const char **)b);
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_character_uses_navpoint cpp_script_character_uses_navpoint
+#endif
 // 0x4dff90  Confidence: exact. The navpoint is c's start navpoint or the navpoint of one of the actions
 // of c's level script. Summons (+0x320 bit 0x100), party members (type 7) and serpent parts never count.
 bool script_character_uses_navpoint(Character *c, navpoint *np)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_character_uses_navpoint
+#endif
     script_object *so = NULL;
     int i;
 
@@ -804,17 +816,29 @@ bool script_character_uses_navpoint(Character *c, navpoint *np)
 // 0x4e0050  init_ccmd_remove_nav. Confidence: exact (compiler-generated).
 console_command ccmd_remove_nav("remove_nav", "Remove redundant $npc navpoints", cmd_remove_nav);   // 0x254a8a0
 
+#ifdef RUST_EDITOR_FILES
+#define cmd_remove_nav cpp_cmd_remove_nav
+#endif
 // 0x4e0070  Confidence: exact (a tail jump).
 void cmd_remove_nav()
 {
+#ifdef RUST_EDITOR_FILES
+#undef cmd_remove_nav
+#endif
     script_remove_redundant_npc_navpoints();
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_remove_redundant_npc_navpoints cpp_script_remove_redundant_npc_navpoints
+#endif
 // 0x4e0080  Confidence: exact (the element pointer taken from the index, D8701). Every "$npc" level
 // navpoint that no live or inactive character uses loses its name (it is emptied, not removed: the
 // record stays in the table and is still written by script_write_level_script with an empty name).
 void script_remove_redundant_npc_navpoints()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_remove_redundant_npc_navpoints
+#endif
     int i;
     navpoint *np;
     Character *c;
@@ -842,10 +866,16 @@ void script_remove_redundant_npc_navpoints()
     }
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_decimal_filter_cb cpp_script_editor_decimal_filter_cb
+#endif
 // 0x4e0160  Confidence: exact. The character filter of the decimal input boxes (ui_inputbox +0x5ac): one
 // decimal point, one digit after it.
 bool script_editor_decimal_filter_cb(const char *text, char c)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_decimal_filter_cb
+#endif
     const char *dot = strchr(text, '.');
 
     if (dot != NULL) {
@@ -857,9 +887,15 @@ bool script_editor_decimal_filter_cb(const char *text, char c)
     return true;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_no_window_open cpp_script_editor_no_window_open
+#endif
 // 0x4e01a0 script_editor_no_window_open (declared in summoner/summoner.h). Confidence: exact.
 bool script_editor_no_window_open()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_no_window_open
+#endif
     if (script_editor_action_window.is_disabled() && script_editor_save_window.is_disabled()
         && script_editor_load_window.is_disabled() && script_editor_params_window.is_disabled()
         && script_editor_new_window.is_disabled())
@@ -867,6 +903,9 @@ bool script_editor_no_window_open()
     return false;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_frame cpp_script_editor_frame
+#endif
 // 0x4e01f0 script_editor_frame (declared in summoner/summoner.h). Confidence: exact (D12405: size and p are
 // function-scope vectors assigned through temporaries; each object block computes the box size once for its
 // two draws; each time branch has its own gr_string call). Game bug: the
@@ -875,6 +914,9 @@ bool script_editor_no_window_open()
 // an object is selected draws a box from the wrong fields.
 void script_editor_frame()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_frame
+#endif
     int i;
     vector3 size;
     vector3 p;
@@ -959,6 +1001,9 @@ void script_editor_frame()
     }
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_create_ui cpp_script_editor_create_ui
+#endif
 // 0x4e0690  Confidence: exact (VC6 byte match, m-1020c w10, D14902: the size radius through the inline
 // vector3::len of the size row, the height copied after the doubled radius, the parameter rows indexed
 // by i alone (y and id computed from it), and the open min range box's callback stored before its
@@ -968,6 +1013,9 @@ void script_editor_frame()
 // input boxes both get id 3.
 void script_editor_create_ui()
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_create_ui
+#endif
     int i;
     ui_listbox_entry *e;
 
@@ -1534,19 +1582,31 @@ void script_editor_create_ui()
     script_editor_clear_selection();
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_sync_cutscene_button cpp_script_editor_sync_cutscene_button
+#endif
 // 0x4e28f0  Confidence: exact. The Cutscene Script button is shown only while a cutscene script is loaded.
 void script_editor_sync_cutscene_button()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_sync_cutscene_button
+#endif
     if (cutscene_script_is_active())
         script_editor_cutscene_button.set_visible(true);
     else
         script_editor_cutscene_button.set_hidden(true);
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_clear_selection cpp_script_editor_clear_selection
+#endif
 // 0x4e2910  Confidence: exact. Applies a pending rename first (the name box), then hides the selection
 // panel's gadgets.
 void script_editor_clear_selection()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_clear_selection
+#endif
     navpoint_set_name();
     script_editor_sel.kind = SE_PICK_NONE;
     script_editor_cur_script = NULL;
@@ -1560,11 +1620,17 @@ void script_editor_clear_selection()
     script_editor_cur_action = NULL;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define navpoint_set_name cpp_navpoint_set_name
+#endif
 // 0x4e2990  Confidence: exact. The name box into the selected character or navpoint (trimmed). A navpoint
 // keeps its name when another navpoint already has the new one. The box is limited to 14 characters for
 // navpoints (script_editor_show_selection_panel), so the strcpy fits navpoint::name[16].
 void navpoint_set_name()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef navpoint_set_name
+#endif
     char name[256];
 
     switch (script_editor_sel.kind) {
@@ -1585,18 +1651,30 @@ void navpoint_set_name()
     }
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_set_status cpp_script_editor_set_status
+#endif
 // 0x4e2a90  Confidence: exact. The status line of script_editor_frame, shown for 2 s.
 void script_editor_set_status(const char *text)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_set_status
+#endif
     strcpy(script_editor_status_text, text);
     script_editor_status_timer.SetTimeout(2000);
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_close cpp_script_editor_close
+#endif
 // 0x4e2ad0  Confidence: exact. Every frame while game_flags bit 0x80 is clear (script_editor_frame): once
 // the UI exists, destroys the twelve windows, gives the camera back to the player and unloads the
 // cutscene script (and the cutscene, when one is named).
 void script_editor_close()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_close
+#endif
     if (!script_editor_ui_created)
         return;
     script_editor_window.dtor();
@@ -1622,6 +1700,9 @@ void script_editor_close()
         the_cutscene.unload();
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_pick_hover cpp_script_editor_pick_hover
+#endif
 // 0x4e2bb0  Confidence: exact (VC6 byte match, m-1020c w10, D14903: the size row copied as one vector3,
 // the navpoint loops index the table and take the element pointer in the body; D12410: radius and face
 // block-scoped give the 0x4c frame). The object
@@ -1631,6 +1712,9 @@ void script_editor_close()
 // while the left button is down (a drag keeps its object).
 void script_editor_pick_hover()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_pick_hover
+#endif
     Character *c;
     navpoint *np;
     lobj *l;
@@ -1719,6 +1803,9 @@ void script_editor_pick_hover()
     }
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_ray_hit_object cpp_script_editor_ray_hit_object
+#endif
 // 0x4e2f30  Confidence: exact (D12410: centre at function scope, assigned through a temporary; D16103: the distance kept in
 // the radius parameter as well, which also gives the binary's partly expanded matrix copy; the exception frame is a profile_label, D9808; and t: the sphere test's
 // second output is written into the stack slot of the radius argument, as if t were the parameter itself). The mouse ray hits the
@@ -1726,6 +1813,9 @@ void script_editor_pick_hover()
 // than the best hit so far: the hover record takes the object's position, orientation and size.
 bool script_editor_ray_hit_object(vector3 *pos, matrix *orient, vector3 *size, float radius)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_ray_hit_object
+#endif
     profile_label label("script_editor_ray_hit_object");
     vector3 centre, hit;
 
@@ -1760,6 +1850,9 @@ bool script_editor_ray_hit_object(vector3 *pos, matrix *orient, vector3 *size, f
         }                                                                                   \
     } while (0)
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_draw_navpoints cpp_script_editor_draw_navpoints
+#endif
 // 0x4e30d0  Confidence: likely (the label blocks as a macro; jump order of the type switch; D22202: the case
 // blocks in the binary's layout order ambient / camera / level, and the second marker call written in both
 // branches of the start-navpoint test, which 8966 tail-merges as the binary does; still differs: the
@@ -1770,6 +1863,9 @@ bool script_editor_ray_hit_object(vector3 *pos, matrix *orient, vector3 *size, f
 // navpoint while Ctrl is held. A cutscene-type navpoint in the level table is skipped entirely.
 void script_editor_draw_navpoints()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_draw_navpoints
+#endif
     int i, w, h, a;
     navpoint *np;
     matrix orient;
@@ -1855,12 +1951,18 @@ void script_editor_draw_navpoints()
     }
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_draw_marker cpp_script_editor_draw_marker
+#endif
 // 0x4e3700  Confidence: exact (the five points as array assignments; VC6 expands some of the inline vector3
 // operators and calls others out of line, which the source does not show). An arrow head of size `size`
 // along the forward axis at pos (lines 0-1, 0-2, 2-3, 3-0, 0-4, 4-1), and a drop line down `height` to
 // the ground when the navpoint floats.
 void script_editor_draw_marker(vector3 *pos, float height, matrix *orient, float size, gr::Mode mode)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_draw_marker
+#endif
     vector3 p[5];
     gr_vertex v[5];
     int i;
@@ -1890,6 +1992,9 @@ void script_editor_draw_marker(vector3 *pos, float height, matrix *orient, float
 // The hover record into the selection (written out in each branch of script_editor_handle_input).
 #define SE_SELECT_HOVER() (script_editor_sel = script_editor_hover)
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_handle_input cpp_script_editor_handle_input
+#endif
 // 0x4e3a20  Confidence: likely (the branch layout; jump tables 0x4e4850 / 0x4e4858 over the action types
 // and 0x4e4874 over the hover kind). Nothing while a modal window is open.
 //   Left click: with New latched, places by mode (creature: on the hovered navpoint, or on a new navpoint
@@ -1904,6 +2009,9 @@ void script_editor_draw_marker(vector3 *pos, float height, matrix *orient, float
 //   during the drag puts it back. Camera navpoints cannot be dragged.
 void script_editor_handle_input()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_handle_input
+#endif
     bool cutscene;
     int index, layer, dx, dy;
     script_action *a;
@@ -2184,10 +2292,16 @@ void script_editor_handle_input()
     }
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_store_string cpp_script_editor_store_string
+#endif
 // 0x4e4890  Confidence: exact. A text argument into an action: overwritten in place when it fits, else a
 // new copy in the string pool of the script kind being edited (the old one is lost: the pools never free).
 void script_editor_store_string(script_action *a, const char *s)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_store_string
+#endif
     if (a->text != NULL && strlen(s) <= strlen(a->text)) {
         strcpy((char *)a->text, s);
         return;
@@ -2198,6 +2312,9 @@ void script_editor_store_string(script_action *a, const char *s)
         a->text = level_script_stringpool.Add(s);
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_action_format cpp_script_action_format
+#endif
 // 0x4e4910  Confidence: exact (D16100: the type read once, case bodies in the binary's order, an explicit
 // `default: break;`; jump table 0x4e4b50). The action list
 // line of one action: its type name into name, its arguments into args. Moves (play action, die) are
@@ -2205,6 +2322,9 @@ void script_editor_store_string(script_action *a, const char *s)
 // bug: a type above 0x20 leaves args as the uninitialised buffer (script_parse_objects never stores one).
 void script_action_format(char *name, char *args, script_action *a, Character *c)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_action_format
+#endif
     char buf[0x400];
     move_info *move;
 
@@ -2290,12 +2410,18 @@ void script_action_format(char *name, char *args, script_action *a, Character *c
     strcpy(args, buf);
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_show_selection_panel cpp_script_editor_show_selection_panel
+#endif
 // 0x4e4be0  Confidence: exact (jump table 0x4e4cd8). Fills the main bar for the new selection: a character
 // gets the action list and its name (the party members' panel only while editing a cutscene script), a
 // navpoint its name, a level object only its name in the (hidden) box. The box's length limit follows
 // the record: 31 for character names, 14 for navpoint::name[16], 256 for objects.
 void script_editor_show_selection_panel()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_show_selection_panel
+#endif
     switch (script_editor_sel.kind) {
     case SE_PICK_CHARACTER:
         script_editor_selection_panel.set_visible(script_editor_cutscene_button.is_latched()
@@ -2321,11 +2447,17 @@ void script_editor_show_selection_panel()
     }
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_fill_action_list cpp_script_editor_fill_action_list
+#endif
 // 0x4e4cf0  Confidence: exact. The selected character's script (cutscene or level, by the Cutscene
 // Script button) into the action list; append / insert are offered while there is room (200 scripts,
 // 54 actions).
 void script_editor_fill_action_list()
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_fill_action_list
+#endif
     char args[0x104], name[0x104];
     script_object *so = NULL;
     ui_listbox_entry *e;
@@ -2384,12 +2516,18 @@ void script_editor_fill_action_list()
         script_editor_action_listbox.select_by_data(script_editor_sel_action_index, true);
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_show_creature_info cpp_script_editor_show_creature_info
+#endif
 // 0x4e4f10  Confidence: exact (jump table 0x4e5040). The creature window: team radios, level (the
 // override when the character has +0x320 bit 0x400000, else "0") and the char_info's default level. A
 // team above 3 leaves the window unfilled. The team comes from c, the level fields from the selection
 // (the same character at both call sites).
 void script_editor_show_creature_info(Character *c)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_show_creature_info
+#endif
     char buf[64];
 
     switch (c->get_team()) {
@@ -2429,10 +2567,16 @@ void script_editor_show_creature_info(Character *c)
     script_editor_creature_info_label.set_text(buf);
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_show_level_item cpp_script_editor_show_level_item
+#endif
 // 0x4e5050  Confidence: exact. The level item window for a level navpoint: its item and count, or an
 // empty name and a count of 1.
 void script_editor_show_level_item(navpoint *np)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_show_level_item
+#endif
     char buf[8];
 
     if (np->level_item >= 0) {
@@ -2448,11 +2592,17 @@ void script_editor_show_level_item(navpoint *np)
     }
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_list_ambient_sounds cpp_script_editor_list_ambient_sounds
+#endif
 // 0x4e50f0  Confidence: exact (the four defaults: 1.0 min range, volume and roll-off, 0 delay). The ambient
 // window for an ambient navpoint: the emitter's sound and parameters (repeat delay in seconds), the .wav
 // files of data\sounds\ambient, the current one selected; focus on the name box.
 void script_editor_list_ambient_sounds(navpoint *np)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_list_ambient_sounds
+#endif
     char path[0x100];
     char name[0x100] = "";
     char buf[0x20];
@@ -2507,6 +2657,9 @@ void script_editor_list_ambient_sounds(navpoint *np)
     script_editor_ambient_name_inputbox.set_focus();
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_list_door_sounds cpp_script_editor_list_door_sounds
+#endif
 // 0x4e53a0  Confidence: exact (VC6 byte match, m-1019 w3; was likely; the order of the enable / disable calls). The door window: the .wav files of
 // data\sounds\Doors in both sound lists (the opening set active), the door's two sounds (name after the
 // backslash selected in the list), the lock, its pick skill (percent) and key. Game bug: the three sound
@@ -2514,6 +2667,9 @@ void script_editor_list_ambient_sounds(navpoint *np)
 // and the next stack slot, so the fields show garbage (script_editor_door_ok writes them back with atof).
 void script_editor_list_door_sounds(lobj *l)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_list_door_sounds
+#endif
     char buf[8];
     file_find_node list;
     file_find_node *node;
@@ -2607,11 +2763,17 @@ void script_editor_list_door_sounds(lobj *l)
     script_editor_door_key_listbox.clear_selection();
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_show_door_lock cpp_script_editor_show_door_lock
+#endif
 // 0x4e57a0  Confidence: exact. The door lock / clickable object window: the object's name (set twice, the
 // box stays hidden), the lc_entries record's text and its gold (Give item). Game bug: an object without a
 // record (none: script_editor_handle_input adds one first) would read the record at NULL.
 void script_editor_show_door_lock(lobj *l)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_show_door_lock
+#endif
     char buf[16];
     lc_entry *rec;
     int i;
@@ -2640,6 +2802,9 @@ void script_editor_show_door_lock(lobj *l)
     }
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_place_creature cpp_script_editor_place_creature
+#endif
 // 0x4e58a0  Confidence: exact (VC6 byte match, m-1020c w10, D14901: the hovered navpoint read from
 // script_editor_hover.object at each use, no local; the length test signed). New creature
 // mode: a character of the type picked in the New window at the hovered navpoint, unless a character
@@ -2649,6 +2814,9 @@ void script_editor_show_door_lock(lobj *l)
 // no body (it is in the binary: the walk to the end of the list is all that is left).
 void script_editor_place_creature()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_place_creature
+#endif
     Character *c, *nc;
     matrix orient;
     char name[0x100];
@@ -2705,6 +2873,9 @@ void script_editor_place_creature()
     script_editor_new_button.set_latched(false);
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_add_navpoint cpp_script_editor_add_navpoint
+#endif
 // 0x4e5b10  Confidence: exact (the type dispatch is a second switch: `cmp 0 / jl`, `cmp 1 / jle`, `cmp 3 /
 // jne`, the ambient case laid out first, D12502; the second raycast's point as `ray.dir * hit.t + ray.start`:
 // the binary loads the product's components first, D16101).
@@ -2715,6 +2886,9 @@ void script_editor_place_creature()
 // returns with New still latched.
 void script_editor_add_navpoint(int type)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_add_navpoint
+#endif
     char name[0x20];
     vector3 pos, size;
     lobj_ray ray;
@@ -2828,6 +3002,9 @@ void script_editor_add_navpoint(int type)
     script_editor_new_button.set_latched(false);
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_update_buttons cpp_script_editor_update_buttons
+#endif
 // 0x4e6040  Confidence: exact (VC6 byte match, m-1019 w3; was likely; the change / edit flags as two locals; jump tables 0x4e6288 / 0x4e6298 over
 // the action type and 0x4e62bc over the mode). Once per editor frame: the button states. A selected
 // action line shows Change (the argument is picked in the world or from a list) and Edit (it has numbers to
@@ -2835,6 +3012,9 @@ void script_editor_add_navpoint(int type)
 // another kind is dropped.
 void script_editor_update_buttons()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_update_buttons
+#endif
     ui_listbox_entry *e;
     bool show_change, show_edit;
 
@@ -2938,6 +3118,9 @@ void script_editor_update_buttons()
         }                                                                       \
     } while (0)
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_fill_action_lists cpp_script_editor_fill_action_lists
+#endif
 // 0x4e62e0  Confidence: likely (jump table 0x4e6890 / 0x4e68b4 over the action type; the .mvf / .vfx free
 // loops). Change for the selected action (a second press unlatches): navpoint and character arguments are
 // picked in the world (Change stays latched, the pick filter set), the rest from a list in the action
@@ -2946,6 +3129,9 @@ void script_editor_update_buttons()
 // weapons or the body armour / armour slots the character can use (10, sorted, "(none)" = -1).
 void script_editor_fill_action_lists()
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_fill_action_lists
+#endif
     script_action *a;
     ui_listbox_entry *e;
     move_info *m;
@@ -3087,9 +3273,15 @@ void script_editor_fill_action_lists()
     script_editor_action_type_listbox.set_focus();
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_mode_button_cb cpp_script_editor_mode_button_cb
+#endif
 // 0x4e68e0  Confidence: exact. The mode button opens the mode list on the current mode.
 bool script_editor_mode_button_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_mode_button_cb
+#endif
     if (value == script_editor_mode_button.id && event == UI_EVENT_PRESSED) {
         script_editor_choice_window.set_enabled(true);
         script_editor_choice_listbox.set_focus();
@@ -3099,9 +3291,15 @@ bool script_editor_mode_button_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_on_pos_ori cpp_script_editor_on_pos_ori
+#endif
 // 0x4e6930  Confidence: exact. Pos and Ori exclude each other; Y toggles on its own.
 bool script_editor_on_pos_ori(int event, int value)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_on_pos_ori
+#endif
     ui_gadget *g;
 
     if (event != UI_EVENT_PRESSED)
@@ -3124,11 +3322,17 @@ bool script_editor_on_pos_ori(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_on_new cpp_script_editor_on_new
+#endif
 // 0x4e69a0  Confidence: exact (jump table 0x4e6a20). New: in creature mode opens the character list first;
 // creature, navpoint and ambient modes latch New for a click in the world (pick filter navpoints); camera
 // mode adds a camera navpoint at the eye at once.
 bool script_editor_on_new(int event, int value)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_on_new
+#endif
     if (value != script_editor_new_button.id || event != UI_EVENT_PRESSED)
         return false;
     switch (script_editor_mode) {
@@ -3151,11 +3355,17 @@ bool script_editor_on_new(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_add_camera_navpoint cpp_script_editor_add_camera_navpoint
+#endif
 // 0x4e6a30  Confidence: exact. MISNAMED in sum.symbols (D3505): it ADDS a camera navpoint ("$camera%.3d",
 // the first free number) at the camera eye, heading 0, no layer. Game bug: there is no check against the
 // 750 records, so a 751st navpoint is written past navpoints[] over the next .bss variables.
 void script_editor_add_camera_navpoint()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_add_camera_navpoint
+#endif
     char name[0x20];
     navpoint *np;
     int i;
@@ -3174,6 +3384,9 @@ void script_editor_add_camera_navpoint()
     strcpy(np->name, name);
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_on_delete cpp_script_editor_on_delete
+#endif
 // 0x4e6ad0  Confidence: exact (one exit, D8701; the record copies need D8703's navpoint; jump tables
 // 0x4e6d5c over the navpoint type, 0x4e6d6c over the character type). Del: a navpoint nobody uses
 // (script_editor_navpoint_in_use) is removed from its table, the later records moving down one with
@@ -3185,6 +3398,9 @@ void script_editor_add_camera_navpoint()
 // level item placed on a later navpoint is saved under its neighbour's name (level_items.tbl).
 bool script_editor_on_delete(int event, int value)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_on_delete
+#endif
     navpoint *np;
     Character *c;
     int i, index;
@@ -3247,11 +3463,17 @@ bool script_editor_on_delete(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_navpoint_in_use cpp_script_editor_navpoint_in_use
+#endif
 // 0x4e6d90  Confidence: exact. Whether the selected navpoint is in use (status text says by what): a live
 // character's start, a level script action (the character found by its handle), or a location trigger.
 // Cutscene scripts and level items are not checked.
 bool script_editor_navpoint_in_use()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_navpoint_in_use
+#endif
     navpoint *np;
     Character *c;
     int i, j;
@@ -3290,10 +3512,16 @@ bool script_editor_navpoint_in_use()
     return false;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_replace_navpoint_references cpp_script_replace_navpoint_references
+#endif
 // 0x4e6f10  Confidence: exact. Moves every reference to `from` onto `to`: the first live character that
 // starts there (only the first: the loop stops at it), level script actions and location triggers.
 void script_replace_navpoint_references(navpoint *from, navpoint *to)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_replace_navpoint_references
+#endif
     Character *c;
     int i, j;
 
@@ -3315,9 +3543,15 @@ void script_replace_navpoint_references(navpoint *from, navpoint *to)
     }
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_save_button_cb cpp_script_editor_save_button_cb
+#endif
 // 0x4e6fa0  Confidence: exact.
 bool script_editor_save_button_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_save_button_cb
+#endif
     if (value == script_editor_save_button.id && event == UI_EVENT_PRESSED) {
         game_pause(0, 0);
         script_editor_show_script_dialog();
@@ -3327,11 +3561,17 @@ bool script_editor_save_button_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_show_script_dialog cpp_script_editor_show_script_dialog
+#endif
 // 0x4e6fe0  Confidence: exact. The save window for the script being edited: the cutscene script's name
 // (cutscene_script_table without "_cscript.tbl") or the level's ("<level>_script.tbl"). Game bug: a
 // cutscene script table name without the suffix makes strstr return NULL, which is written to.
 void script_editor_show_script_dialog()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_show_script_dialog
+#endif
     char name[0x24];
 
     if (script_editor_cutscene_button.is_latched()) {
@@ -3352,9 +3592,15 @@ void script_editor_show_script_dialog()
     script_editor_save_ok_button.set_focus();
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_on_load cpp_script_editor_on_load
+#endif
 // 0x4e70e0  Confidence: exact.
 bool script_editor_on_load(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_on_load
+#endif
     if (value == script_editor_load_button.id && event == UI_EVENT_PRESSED) {
         game_pause(0, 0);
         script_editor_list_scripts();
@@ -3364,10 +3610,16 @@ bool script_editor_on_load(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_list_scripts cpp_script_editor_list_scripts
+#endif
 // 0x4e7120  Confidence: exact. The scripts of data\scripts that script_editor_list_scripts_filter_cb
 // accepts into the load list.
 void script_editor_list_scripts()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_list_scripts
+#endif
     file_find_node list;
     file_find_node *node;
     ui_listbox_entry *e;
@@ -3383,11 +3635,17 @@ void script_editor_list_scripts()
     SE_FREE_FILE_LIST(list);
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_list_scripts_filter_cb cpp_script_editor_list_scripts_filter_cb
+#endif
 // 0x4e71e0  Confidence: exact (name is 0x24 bytes: the frame is 0xb4; the cutscene test as a positive if,
 // D8701). The file_find_files filter: with Level scripts the level's own "<level>_script.tbl" only;
 // with Cutscene scripts every "*_cscript.tbl" whose "$Level:" is this level.
 bool script_editor_list_scripts_filter_cb(file_find_node *node)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_list_scripts_filter_cb
+#endif
     char name[0x24];
     char level[0x40];
 
@@ -3406,9 +3664,15 @@ bool script_editor_list_scripts_filter_cb(file_find_node *node)
     return false;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_on_pause cpp_script_editor_on_pause
+#endif
 // 0x4e7340  Confidence: exact.
 bool script_editor_on_pause(int event, int value)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_on_pause
+#endif
     if (value == script_editor_pause_button.id && event == UI_EVENT_PRESSED) {
         if (game_is_paused())
             game_unpause();
@@ -3419,10 +3683,16 @@ bool script_editor_on_pause(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_on_time_back cpp_script_editor_on_time_back
+#endif
 // 0x4e7380  Confidence: exact. < Time: every inactive (dead) character comes back, the level script and
 // the cutscene actors start over.
 bool script_editor_on_time_back(int event, int value)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_on_time_back
+#endif
     Character *c, *next;
 
     if (value == script_editor_time_back_button.id && event == UI_EVENT_PRESSED) {
@@ -3436,9 +3706,15 @@ bool script_editor_on_time_back(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_name_inputbox_cb cpp_script_editor_name_inputbox_cb
+#endif
 // 0x4e73d0  Confidence: exact. Esc or Enter leaves the name box; any other key applies the name at once.
 bool script_editor_name_inputbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_name_inputbox_cb
+#endif
     if (value == script_editor_name_inputbox.id && event == 0x14) {
         if (ui_key == KEY_ESC || ui_key == KEY_ENTER) {
             script_editor_name_inputbox.clear_focus();
@@ -3449,9 +3725,15 @@ bool script_editor_name_inputbox_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_on_prev_next cpp_script_editor_on_prev_next
+#endif
 // 0x4e7410  Confidence: exact.
 bool script_editor_on_prev_next(int event, int value)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_on_prev_next
+#endif
     bool prev;
 
     if (value == script_editor_prev_button.id)
@@ -3473,6 +3755,9 @@ bool script_editor_on_prev_next(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_select_prev cpp_script_editor_select_prev
+#endif
 // 0x4e7460  Confidence: exact (D20901: the character walk as a while over the "not wanted" test with the
 // previous link in a local, `sel.object == p` ending it, so the link read for the end test is the next
 // object, as the binary's jne back to the store; jump table 0x4e75a8). The previous character in the live
@@ -3480,6 +3765,9 @@ bool script_editor_on_prev_next(int event, int value)
 // the end of the cutscene table and back).
 void script_editor_select_prev()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_select_prev
+#endif
     int i;
     Character *p;
 
@@ -3531,11 +3819,17 @@ void script_editor_select_prev()
     }
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_focus_selection cpp_script_editor_focus_selection
+#endif
 // 0x4e75c0  Confidence: exact (D16104: the orientation copy expands its first two rows inline and calls the
 // copy for the third; VC6's inline budget gives that with the selection object read at each use, the size
 // row copied as a vector3 and the navpoint size through vector3::set). The selection record from its object; New and Change unlatch.
 void script_editor_focus_selection()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_focus_selection
+#endif
     if (script_editor_sel.kind == SE_PICK_CHARACTER) {
         script_editor_sel.pos = ((Character *)script_editor_sel.object)->pos;
         script_editor_sel.orient = ((Character *)script_editor_sel.object)->orient;
@@ -3556,10 +3850,16 @@ void script_editor_focus_selection()
     script_editor_change_button.set_latched(false);
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_select_first cpp_script_editor_select_first
+#endif
 // 0x4e7740  Confidence: exact (the serpent skip loop). The first navpoint of the table being edited, or the
 // first live character that is not a serpent part, by the pick filter.
 void script_editor_select_first()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_select_first
+#endif
     if (script_editor_pick_filter == 2) {
         if (script_editor_cutscene_button.is_latched()) {
             if (cutscene_navpoint_count != 0) {
@@ -3584,10 +3884,16 @@ void script_editor_select_first()
     }
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define script_editor_select_next cpp_script_editor_select_next
+#endif
 // 0x4e7800  Confidence: exact (jump table 0x4e7908). The next living object (no serpent check, unlike
 // select_prev) or the next navpoint, from the end of one table to the start of the other.
 void script_editor_select_next()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef script_editor_select_next
+#endif
     int i;
 
     if (script_editor_sel.kind == SE_PICK_NONE) {
@@ -3632,10 +3938,16 @@ void script_editor_select_next()
     }
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_cutscene_button_cb cpp_script_editor_cutscene_button_cb
+#endif
 // 0x4e7920  Confidence: exact. A press toggles which script (level / cutscene) the panel edits; event 0xf
 // unloads the cutscene script.
 bool script_editor_cutscene_button_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_cutscene_button_cb
+#endif
     switch (event) {
     case UI_EVENT_PRESSED:
         script_editor_cutscene_button.toggle_latched();
@@ -3653,10 +3965,16 @@ bool script_editor_cutscene_button_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_add_action_cb cpp_script_editor_add_action_cb
+#endif
 // 0x4e7970  Confidence: exact. Append (A) and insert (I): the action types the selected character can use
 // into the action window (kind 1); the first is selected.
 bool script_editor_add_action_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_add_action_cb
+#endif
     ui_listbox_entry *e;
     int i;
 
@@ -3680,6 +3998,9 @@ bool script_editor_add_action_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_action_type_allowed cpp_script_editor_action_type_allowed
+#endif
 // 0x4e7a40  Confidence: likely (jump tables 0x4e7c2c / 0x4e7c50 over type - 6). MISNAMED in sum.symbols
 // (D3505): whether action `type` is offered for c. Do state needs a locomotion anim, play action a
 // category 8 move, .mvf / .vfx a file of that kind in the cutscene's folder; synch, synch teleport and
@@ -3687,6 +4008,9 @@ bool script_editor_add_action_cb(int event, int value)
 // for species 0x57-0x5a and one hand for Joseph (species 0), both in cutscene scripts only.
 bool script_editor_action_type_allowed(int type, Character *c)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_action_type_allowed
+#endif
     file_find_node list;
     bool found;
     int i;
@@ -3741,10 +4065,16 @@ bool script_editor_action_type_allowed(int type, Character *c)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_delete_action_cb cpp_script_editor_delete_action_cb
+#endif
 // 0x4e7c70  Confidence: exact. Del under the action list: removes the selected action
 // (script_editor_delete_selected_action) and rebuilds the list at the same scroll position.
 bool script_editor_delete_action_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_delete_action_cb
+#endif
     int hscroll, vscroll;
 
     if (value != script_editor_delete_action_button.id || event != UI_EVENT_PRESSED)
@@ -3759,6 +4089,9 @@ bool script_editor_delete_action_cb(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_delete_selected_action cpp_script_editor_delete_selected_action
+#endif
 // 0x4e7cd0  Confidence: exact. MISNAMED in sum.symbols (D3505): deletes the selected action of the current
 // script; a script left without actions is removed from script_objects. Game bug: the script may be a
 // cutscene_script_objects record, but the removal always works on the level table: the index computed
@@ -3766,6 +4099,9 @@ bool script_editor_delete_action_cb(int event, int value)
 // level script is lost (and the emptied cutscene record stays counted).
 void script_editor_delete_selected_action()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_delete_selected_action
+#endif
     int i;
 
     if (script_editor_cur_action == script_editor_action_listbox.get_selected())
@@ -3781,10 +4117,16 @@ void script_editor_delete_selected_action()
     }
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_action_up_cb cpp_script_editor_action_up_cb
+#endif
 // 0x4e7dc0  Confidence: exact (the relinking statements in the order of the stores). Moves the selected
 // action up one: swaps the two actions and the two list lines.
 bool script_editor_action_up_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_action_up_cb
+#endif
     script_action tmp;
     ui_listbox_entry *prev;
     int index;
@@ -3810,9 +4152,15 @@ bool script_editor_action_up_cb(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_action_down_cb cpp_script_editor_action_down_cb
+#endif
 // 0x4e7ee0  Confidence: exact (VC6 byte match) (as script_editor_action_up_cb). Moves the selected action down one.
 bool script_editor_action_down_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_action_down_cb
+#endif
     script_action tmp;
     ui_listbox_entry *next;
     int index;
@@ -3838,9 +4186,15 @@ bool script_editor_action_down_cb(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_change_cb cpp_script_editor_change_cb
+#endif
 // 0x4e8000  Confidence: exact.
 bool script_editor_change_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_change_cb
+#endif
     if (value == script_editor_change_button.id && event == UI_EVENT_PRESSED) {
         script_editor_fill_action_lists();
         return true;
@@ -3855,6 +4209,9 @@ bool script_editor_change_cb(int event, int value)
         script_editor_param_inputboxes[i].set_text(int_to_string(buf, 0x20, (value)));  \
     } while (0)
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_edit_button_cb cpp_script_editor_edit_button_cb
+#endif
 // 0x4e8020  Confidence: likely (jump tables 0x4e8334 / 0x4e8378 over type - 3; the shared tails; D20904: the
 // follow case before show / hide, as the binary's case blocks and its string order; still differs: the
 // binary pushes ESI / EDI after the is_disabled test, 8966 at the entry). Edit
@@ -3862,6 +4219,9 @@ bool script_editor_change_cb(int event, int value)
 // the unused boxes are hidden. Types without numbers open nothing.
 bool script_editor_edit_button_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_edit_button_cb
+#endif
     char buf[0x20];
     script_action *a;
     int i, n;
@@ -3967,9 +4327,15 @@ bool script_editor_edit_button_cb(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_new_ok_cb cpp_script_editor_new_ok_cb
+#endif
 // 0x4e83a0  Confidence: exact.
 bool script_editor_new_ok_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_new_ok_cb
+#endif
     if (event == UI_EVENT_PRESSED) {
         script_editor_new_selection = script_editor_new_listbox.get_selected()->data;
         script_editor_new_window.set_disabled(true);
@@ -3978,9 +4344,15 @@ bool script_editor_new_ok_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_new_cancel_cb cpp_script_editor_new_cancel_cb
+#endif
 // 0x4e83d0  Confidence: exact.
 bool script_editor_new_cancel_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_new_cancel_cb
+#endif
     if (event == UI_EVENT_PRESSED) {
         script_editor_new_button.set_latched(false);
         script_editor_new_window.set_disabled(true);
@@ -3989,9 +4361,15 @@ bool script_editor_new_cancel_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_new_listbox_cb cpp_script_editor_new_listbox_cb
+#endif
 // 0x4e8400  Confidence: exact. A double click picks the character.
 bool script_editor_new_listbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_new_listbox_cb
+#endif
     if (script_editor_new_listbox.id == value && event == UI_EVENT_LIST_DBLCLICK) {
         script_editor_new_selection = script_editor_new_listbox.get_selected()->data;
         script_editor_new_window.set_disabled(true);
@@ -4000,10 +4378,16 @@ bool script_editor_new_listbox_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_action_window_cb cpp_script_editor_action_window_cb
+#endif
 // 0x4e8440  Confidence: exact. The action window's handler: a double click or Ok applies the list choice,
 // event 10 on the list keeps the focus there, Cancel closes.
 bool script_editor_action_window_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_action_window_cb
+#endif
     if (script_editor_action_type_listbox.id == value) {
         if (event == UI_EVENT_LIST_DBLCLICK) {
             script_editor_apply_action_params();
@@ -4034,6 +4418,9 @@ bool script_editor_action_window_cb(int event, int value)
         script_editor_cur_action->set_text(string_buffer);                                 \
     } while (0)
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_apply_action_params cpp_script_editor_apply_action_params
+#endif
 // 0x4e84b0  Confidence: exact (jump table 0x4e886c over the list kind; kinds 3 and 9 share the move
 // lookup tail, kinds 5 / 9 / 10 the line update; D22203: the type list's data / text read into the `d` /
 // `t` locals before the action's address is formed (kinds 2, 3, 4, 5, 8: the binary calls get_selected
@@ -4046,6 +4433,9 @@ bool script_editor_action_window_cb(int event, int value)
 // (the window offers those when there is no death move): a NULL dereference.
 void script_editor_apply_action_params()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_apply_action_params
+#endif
     char args[0x104], name[0x104];
     script_action *a;
     move_info *m;
@@ -4126,6 +4516,9 @@ void script_editor_apply_action_params()
     }
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_create cpp_script_create
+#endif
 // 0x4e88a0  Confidence: likely (jump tables 0x4e8cb0 / 0x4e8cd0 over type - 7; D12403: the action written
 // through script_editor_cur_script each time, the binary reloads the global after every store; the Die case
 // laid out first. Still differs in register choice: ours
@@ -4137,6 +4530,9 @@ void script_editor_apply_action_params()
 // up to the selected line.
 void script_create()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_create
+#endif
     bool cutscene;
     int type, n, i;
     script_action tmp;
@@ -4252,6 +4648,9 @@ void script_create()
     script_editor_fill_action_list();
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_default_action_navpoint cpp_script_editor_default_action_navpoint
+#endif
 // 0x4e8cf0  Confidence: likely (the cutscene search loop). MISNAMED in sum.symbols (D3505): the navpoint a new
 // action starts with: the last level navpoint, or in a cutscene script the last cutscene navpoint. Game
 // bugs: without cutscene navpoints the search over the level table tests the type through a pointer that
@@ -4265,6 +4664,9 @@ void script_create()
 // in the binary; left: the binary keeps the NULL in ESI from the entry, 8966 loads it with `xor eax, eax`.
 navpoint *script_editor_default_action_navpoint()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_default_action_navpoint
+#endif
     navpoint *np = NULL;
     navpoint *found;
     int i;
@@ -4285,10 +4687,16 @@ navpoint *script_editor_default_action_navpoint()
     return &navpoints[navpoint_count - 1];
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_save_name_cb cpp_script_editor_save_name_cb
+#endif
 // 0x4e8d60  Confidence: exact. The save window's name box: Enter saves (as Save does); every edit shows the
 // file name the script will get ("*** INVALID FILENAME ***" and no Save button while empty).
 bool script_editor_save_name_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_save_name_cb
+#endif
     char name[0x24];
     char filename[0x24];
     int result;
@@ -4320,12 +4728,18 @@ bool script_editor_save_name_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_save_files cpp_script_save_files
+#endif
 // 0x4e8e80  Confidence: exact. Save: the script file (data\scripts), and for a level script the level
 // table (data\tables\levels, when an ambient changed) and level_items.tbl (data\tables, when a level item
 // changed). Read-only files stop it first (1 script, 2 table, 3 level items); a failed writer returns
 // 4 / 5 / 6. The tables are written to a free "<n>.int" in their folder, which then replaces the table.
 int script_save_files()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_save_files
+#endif
     File script_file, table_file, items_file;
     char table_name[0x40];
     char filename[0x40];
@@ -4373,6 +4787,9 @@ int script_save_files()
     return 0;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_write_level_script cpp_script_write_level_script
+#endif
 // 0x4e9310  Confidence: likely (the order of the backup's statements). The script file: the old one is
 // renamed to "<file>.bak" first (an older .bak deleted). A cutscene script gets "$Level:", a level script
 // "#Town" for a town; #Navpoints is the level or the cutscene table; #Objects one record per character
@@ -4383,6 +4800,9 @@ int script_save_files()
 // applies, so an inactive serpent part leaves the last name slot unset (garbage pointer for qsort).
 int script_write_level_script(const char *filename, bool level)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_write_level_script
+#endif
     File f;
     char buf[0x100];
     const char **names;
@@ -4535,10 +4955,16 @@ int script_write_level_script(const char *filename, bool level)
     return f.close();
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_write_navpoint cpp_script_write_navpoint
+#endif
 // 0x4e9ba0  Confidence: exact. One #Navpoints record; a navpoint whose name was emptied (remove_nav) is left
 // out. The orientation is rebuilt from the heading (precision 6), the position written with precision 2.
 void script_write_navpoint(File *f, navpoint *np)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_write_navpoint
+#endif
     char buf[0x100];
     matrix orient;
 
@@ -4586,6 +5012,9 @@ void script_write_navpoint(File *f, navpoint *np)
     f->write_line(string_buffer, -1);
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_write_objects cpp_script_write_objects
+#endif
 // 0x4e9ce0  Confidence: exact (VC6 byte match, m-1020c w10, D14900: the start-navpoint dispatch as one
 // header condition and an else-if for "+No create", the warning in its own msg[0x100]). One
 // #Objects record: the header for a character that starts at a navpoint of the script's own kind (level
@@ -4598,6 +5027,9 @@ void script_write_navpoint(File *f, navpoint *np)
 // the top of #Objects); and "+Trigger:" ends with its own "\n" before write_line's.
 bool script_write_objects(File *f, Character *c, bool level)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_write_objects
+#endif
     char args[0x104], msg[0x100], name[0x104];
     script_object *so = NULL;
     navpoint *np;
@@ -4703,6 +5135,9 @@ bool script_write_objects(File *f, Character *c, bool level)
     return true;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_write_level_table cpp_script_write_level_table
+#endif
 // 0x4ea1e0  Confidence: likely (the copy loops). <level>.tbl with the editor's ambients: copied through the
 // "#Ambient Sounds" line into the temp file, then one "$Ambient:" per ambient navpoint with an emitter
 // at its position, then everything from "#Triggers" on; the old table is deleted and the temp file renamed
@@ -4712,6 +5147,9 @@ bool script_write_objects(File *f, Character *c, bool level)
 // names) are not in the navpoint table and are dropped from the file.
 int script_write_level_table(const char *table, const char *temp)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_write_level_table
+#endif
     TextFile tf;
     File old, out;
     char line[0x200];
@@ -4759,6 +5197,9 @@ int script_write_level_table(const char *table, const char *temp)
     return err;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define level_items_write_table cpp_level_items_write_table
+#endif
 // 0x4ea500  Confidence: likely (the line loops). level_items.tbl: the file is copied through this level's
 // "#Level:" line (a new section is opened before "#End" when there is none); in the section the records of
 // the level's other scripts are kept, this script's are replaced by the level_items records that have a
@@ -4770,6 +5211,9 @@ int script_write_level_table(const char *table, const char *temp)
 // (first match) never reads; at end of file without "#End" the first loop never ends.
 int level_items_write_table(const char *temp)
 {
+#ifdef RUST_EDITOR_FILES
+#undef level_items_write_table
+#endif
     TextFile tf;
     File old, out;
     char line[0x200];
@@ -4890,10 +5334,16 @@ write_items:
         editor_dialog_show(400, "Error!", msg, EDITOR_DIALOG_OK, NULL, NULL, NULL, 0xb); \
     } while (0)
 
+#ifdef RUST_EDITOR_FILES
+#define script_save cpp_script_save
+#endif
 // 0x4eac70  Confidence: exact (VC6 byte match) (jump table 0x4eadf4; the tail merges). The result of script_save_files:
 // a status line and the save window closed, or an error box.
 void script_save(int result)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_save
+#endif
     char filename[0x24];
     char msg[0x100];
     char table_name[0x100];
@@ -4929,10 +5379,16 @@ void script_save(int result)
     editor_dialog_show(400, "Error!", msg, EDITOR_DIALOG_OK, NULL, NULL, NULL, 0xb);
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_save_kind_radio_cb cpp_script_editor_save_kind_radio_cb
+#endif
 // 0x4eae10  Confidence: exact. The save window's Level / Cutscene radios: a level script is saved under the
 // level's name (box hidden), a cutscene script under a typed name.
 bool script_editor_save_kind_radio_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_save_kind_radio_cb
+#endif
     char filename[0x24];
 
     if (event == 0x13) {
@@ -4953,9 +5409,15 @@ bool script_editor_save_kind_radio_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_save_ok_cb cpp_script_editor_save_ok_cb
+#endif
 // 0x4eaf00  Confidence: exact.
 bool script_editor_save_ok_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_save_ok_cb
+#endif
     int result;
 
     if (value == script_editor_save_ok_button.id && event == UI_EVENT_PRESSED) {
@@ -4968,9 +5430,15 @@ bool script_editor_save_ok_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_save_cancel_cb cpp_script_editor_save_cancel_cb
+#endif
 // 0x4eaf40  Confidence: exact.
 bool script_editor_save_cancel_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_save_cancel_cb
+#endif
     if (value == script_editor_save_cancel_button.id && event == UI_EVENT_PRESSED) {
         script_editor_save_window.set_disabled(true);
         return true;
@@ -5012,11 +5480,17 @@ bool script_editor_save_cancel_cb(int event, int value)
         return true;                                                                        \
     } while (0)
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_script_name_cb cpp_script_editor_script_name_cb
+#endif
 // 0x4eaf70  Confidence: exact (the type-ahead as a macro, D8701). 0x4eaf87 script_editor_script_name_cb__complete:
 // 0x4eaf87  script_editor_script_name_cb__complete: the label of the event 0x15 (type-ahead) case inside the callback described here, not a function. Confidence: exact.
 // a label inside (the event 0x15 case), not a function. The load window's name box.
 bool script_editor_script_name_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_script_name_cb
+#endif
     ui_listbox_entry *first = NULL;
 
     switch (event) {
@@ -5032,10 +5506,16 @@ bool script_editor_script_name_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_load_selected_script cpp_script_editor_load_selected_script
+#endif
 // 0x4eb080  Confidence: exact. Loads the level script again, or the named cutscene script (false when its
 // cutscene folder is not found).
 bool script_editor_load_selected_script()
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_load_selected_script
+#endif
     if (script_editor_load_level_radio.is_checked()) {
         level_script_reload();
         script_editor_hover.kind = SE_PICK_NONE;
@@ -5052,9 +5532,15 @@ bool script_editor_load_selected_script()
     return true;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_load_listbox_cb cpp_script_editor_load_listbox_cb
+#endif
 // 0x4eb0f0  Confidence: exact.
 bool script_editor_load_listbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_load_listbox_cb
+#endif
     switch (event) {
     case UI_EVENT_LIST_SELECT:
         script_editor_load_name_inputbox.set_text(script_editor_load_listbox.get_selected()->text);
@@ -5068,9 +5554,15 @@ bool script_editor_load_listbox_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_load_kind_radio_cb cpp_script_editor_load_kind_radio_cb
+#endif
 // 0x4eb140  Confidence: exact.
 bool script_editor_load_kind_radio_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_load_kind_radio_cb
+#endif
     if (event == 0x13) {
         script_editor_list_scripts();
         return true;
@@ -5078,9 +5570,15 @@ bool script_editor_load_kind_radio_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_load_ok_cb cpp_script_editor_load_ok_cb
+#endif
 // 0x4eb160  Confidence: exact.
 bool script_editor_load_ok_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_load_ok_cb
+#endif
     if (value == script_editor_load_ok_button.id && event == UI_EVENT_PRESSED) {
         if (script_editor_load_selected_script())
             script_editor_load_window.set_disabled(true);
@@ -5089,9 +5587,15 @@ bool script_editor_load_ok_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_load_cancel_cb cpp_script_editor_load_cancel_cb
+#endif
 // 0x4eb190  Confidence: exact.
 bool script_editor_load_cancel_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_load_cancel_cb
+#endif
     if (value == script_editor_load_cancel_button.id && event == UI_EVENT_PRESSED) {
         script_editor_load_window.set_disabled(true);
         return true;
@@ -5099,11 +5603,17 @@ bool script_editor_load_cancel_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_ambient_name_cb cpp_script_editor_ambient_name_cb
+#endif
 // 0x4eb1c0  Confidence: exact (as script_editor_script_name_cb). 0x4eb1d7 script_editor_ambient_name_cb__complete
 // 0x4eb1d7  script_editor_ambient_name_cb__complete: the label of the event 0x15 (type-ahead) case inside the callback described here, not a function. Confidence: exact.
 // is a label inside. Tab goes on to Min range, Enter leaves the box.
 bool script_editor_ambient_name_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_ambient_name_cb
+#endif
     ui_listbox_entry *first = NULL;
 
     switch (event) {
@@ -5121,9 +5631,15 @@ bool script_editor_ambient_name_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_ambient_listbox_cb cpp_script_editor_ambient_listbox_cb
+#endif
 // 0x4eb2b0  Confidence: exact.
 bool script_editor_ambient_listbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_ambient_listbox_cb
+#endif
     if (event == UI_EVENT_LIST_SELECT) {
         script_editor_ambient_name_inputbox.set_text(script_editor_ambient_listbox.get_selected()->text);
         return true;
@@ -5131,10 +5647,16 @@ bool script_editor_ambient_listbox_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_ambient_field_cb cpp_script_editor_ambient_field_cb
+#endif
 // 0x4eb2e0  Confidence: exact. The four number boxes of the ambient window: leaving one rewrites it with one
 // decimal (roll-off at least 0.1); Tab goes to the next box, Enter leaves the box.
 bool script_editor_ambient_field_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_ambient_field_cb
+#endif
     char buf[0x20];
     ui_inputbox *g, *next;
     float v;
@@ -5170,11 +5692,17 @@ bool script_editor_ambient_field_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_ambient_ok cpp_script_editor_ambient_ok
+#endif
 // 0x4eb3d0  Confidence: exact. OK of the ambient window: the ambient at the selected navpoint is replaced
 // by one with the chosen sound ("ambient\<name>") and parameters; the level table is marked for saving.
 // Game bug: the replaced sound's handle is not released (sounds[] slots are used up by repeated edits).
 bool script_editor_ambient_ok(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_ambient_ok
+#endif
     char name[0x100];
     float min_range, volume, rolloff;
     int delay, index, snd;
@@ -5197,9 +5725,15 @@ bool script_editor_ambient_ok(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_ambient_cancel_cb cpp_script_editor_ambient_cancel_cb
+#endif
 // 0x4eb500  Confidence: exact.
 bool script_editor_ambient_cancel_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_ambient_cancel_cb
+#endif
     if (value == script_editor_ambient_cancel_button.id && event == UI_EVENT_PRESSED) {
         script_editor_ambient_window.set_disabled(true);
         return true;
@@ -5207,10 +5741,16 @@ bool script_editor_ambient_cancel_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_params_window_cb cpp_script_editor_params_window_cb
+#endif
 // 0x4eb530  Confidence: exact (the search loop's form). The parameter window's keys: Enter presses Ok, Esc
 // Cancel, Tab moves to the next shown box.
 bool script_editor_params_window_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_params_window_cb
+#endif
     int i;
 
     if (event != 0x14)
@@ -5233,10 +5773,16 @@ bool script_editor_params_window_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_params_ok_cb cpp_script_editor_params_ok_cb
+#endif
 // 0x4eb5c0  Confidence: exact (VC6 byte match, m-1019 w3; was likely; jump tables 0x4eb72c / 0x4eb740 over type - 3). Ok of the parameter window:
 // the boxes back into the action (atoi), the list line updated.
 bool script_editor_params_ok_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_params_ok_cb
+#endif
     char args[0x104], name[0x104];
     script_action *a;
     int n;
@@ -5279,9 +5825,15 @@ bool script_editor_params_ok_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_FILES
+#define script_editor_params_cancel_cb cpp_script_editor_params_cancel_cb
+#endif
 // 0x4eb760  Confidence: exact.
 bool script_editor_params_cancel_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_FILES
+#undef script_editor_params_cancel_cb
+#endif
     if (event == UI_EVENT_PRESSED) {
         script_editor_params_window.set_disabled(true);
         return true;
@@ -5315,9 +5867,15 @@ bool script_editor_params_cancel_cb(int event, int value)
         }                                                                                      \
     } while (0)
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_choice_ok_cb cpp_script_editor_choice_ok_cb
+#endif
 // 0x4eb780  Confidence: exact (VC6 byte match) (the shared block as a macro).
 bool script_editor_choice_ok_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_choice_ok_cb
+#endif
     if (value == script_editor_choice_ok_button.id && event == UI_EVENT_PRESSED) {
         SE_SET_MODE();
         return true;
@@ -5325,9 +5883,15 @@ bool script_editor_choice_ok_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_choice_cancel_cb cpp_script_editor_choice_cancel_cb
+#endif
 // 0x4eb8a0  Confidence: exact.
 bool script_editor_choice_cancel_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_choice_cancel_cb
+#endif
     if (value == script_editor_choice_cancel_button.id && event == UI_EVENT_PRESSED) {
         script_editor_choice_window.set_disabled(true);
         return true;
@@ -5335,9 +5899,15 @@ bool script_editor_choice_cancel_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_choice_listbox_cb cpp_script_editor_choice_listbox_cb
+#endif
 // 0x4eb8d0  Confidence: exact (VC6 byte match) (as script_editor_choice_ok_cb). A double click picks the mode.
 bool script_editor_choice_listbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_choice_listbox_cb
+#endif
     if (value != script_editor_choice_listbox.id)
         return false;
     if (event != UI_EVENT_LIST_DBLCLICK)
@@ -5346,10 +5916,16 @@ bool script_editor_choice_listbox_cb(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_sound_radio_cb cpp_script_editor_door_sound_radio_cb
+#endif
 // 0x4eb9e0  Confidence: exact (each branch has its own found test, the not-found tail is shared: D12402). The Opening / Closing radios switch which set of
 // sound fields is active and show that set's sound in the name box.
 bool script_editor_door_sound_radio_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_sound_radio_cb
+#endif
     ui_listbox_entry *e;
 
     if (event != 0x13)
@@ -5389,6 +5965,9 @@ bool script_editor_door_sound_radio_cb(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_sound_inputbox_cb cpp_script_editor_door_sound_inputbox_cb
+#endif
 // 0x4ebb20  Confidence: likely (the type-ahead as a macro; D20902: each Tab focus call with its own return,
 // as the binary's two set_focus calls; still differs: the binary pushes ESI at entry and keeps the list in
 // ESI as well as in value's slot). The door window's sound name box: type-ahead in
@@ -5396,6 +5975,9 @@ bool script_editor_door_sound_radio_cb(int event, int value)
 // key item box, not of this box.
 bool script_editor_door_sound_inputbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_sound_inputbox_cb
+#endif
     ui_listbox_entry *first = NULL;
     ui_listbox *list;
 
@@ -5426,9 +6008,15 @@ bool script_editor_door_sound_inputbox_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_sound_listbox_cb cpp_script_editor_door_sound_listbox_cb
+#endif
 // 0x4ebc80  Confidence: exact.
 bool script_editor_door_sound_listbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_sound_listbox_cb
+#endif
     if ((value == script_editor_door_open_sound_listbox.id || value == script_editor_door_close_sound_listbox.id)
         && event == UI_EVENT_LIST_SELECT) {
         if (value == script_editor_door_open_sound_listbox.id) {
@@ -5443,10 +6031,16 @@ bool script_editor_door_sound_listbox_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_field_cb cpp_script_editor_door_field_cb
+#endif
 // 0x4ebcf0  Confidence: exact. The six sound number boxes of the door window (as the ambient fields); Tab
 // after a roll-off goes to the pick skill box when it is shown, else to the sound name.
 bool script_editor_door_field_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_field_cb
+#endif
     char buf[0x20];
     ui_inputbox *g, *next;
     float v;
@@ -5488,9 +6082,15 @@ bool script_editor_door_field_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_lock_value_cb cpp_script_editor_door_lock_value_cb
+#endif
 // 0x4ebe10  Confidence: exact. The gold box of the door lock window, rewritten as an integer.
 bool script_editor_door_lock_value_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_lock_value_cb
+#endif
     char buf[0x20];
     ui_inputbox *g;
 
@@ -5510,9 +6110,15 @@ bool script_editor_door_lock_value_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_locked_cb cpp_script_editor_door_locked_cb
+#endif
 // 0x4ebe90  Confidence: exact. "Originally locked" shows the pick skill and key fields.
 bool script_editor_door_locked_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_locked_cb
+#endif
     bool locked;
 
     if (value == script_editor_door_locked_checkbox.id && event == 0x13) {
@@ -5525,9 +6131,15 @@ bool script_editor_door_locked_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_lock_give_checkbox_cb cpp_script_editor_door_lock_give_checkbox_cb
+#endif
 // 0x4ebee0  Confidence: exact. "Give item" shows the gold box (1 when ticked, else 0) and the item list.
 bool script_editor_door_lock_give_checkbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_lock_give_checkbox_cb
+#endif
     bool give;
 
     if (value == script_editor_door_lock_give_checkbox.id && event == 0x13) {
@@ -5544,9 +6156,15 @@ bool script_editor_door_lock_give_checkbox_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_skill_cb cpp_script_editor_door_skill_cb
+#endif
 // 0x4ebf50  Confidence: exact. The pick skill box, at most 1000 (percent; 1000 = a lock value of 10).
 bool script_editor_door_skill_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_skill_cb
+#endif
     char buf[0x20];
     int n;
 
@@ -5574,11 +6192,17 @@ bool script_editor_door_skill_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_key_cb cpp_script_editor_door_key_cb
+#endif
 // 0x4ec000  Confidence: exact (the type-ahead as a macro, D8701). 0x4ec029 script_editor_door_key_cb__complete is a
 // 0x4ec029  script_editor_door_key_cb__complete: the label of the event 0x15 (type-ahead) case inside the callback described here, not a function. Confidence: exact.
 // label inside. The key item box of the door window.
 bool script_editor_door_key_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_key_cb
+#endif
     ui_listbox_entry *first = NULL;
 
     if (value != script_editor_door_key_inputbox.id)
@@ -5598,11 +6222,17 @@ bool script_editor_door_key_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_item_cb cpp_script_editor_door_item_cb
+#endif
 // 0x4ec100  Confidence: exact (as script_editor_door_key_cb). 0x4ec129 script_editor_door_item_cb__complete
 // 0x4ec129  script_editor_door_item_cb__complete: the label of the event 0x15 (type-ahead) case inside the callback described here, not a function. Confidence: exact.
 // is a label inside. The text box of the door lock / clickable object window.
 bool script_editor_door_item_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_item_cb
+#endif
     ui_listbox_entry *first = NULL;
 
     if (value != script_editor_door_lock_item_inputbox.id)
@@ -5618,9 +6248,15 @@ bool script_editor_door_item_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_key_listbox_cb cpp_script_editor_door_key_listbox_cb
+#endif
 // 0x4ec1f0  Confidence: exact.
 bool script_editor_door_key_listbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_key_listbox_cb
+#endif
     if (value == script_editor_door_key_listbox.id && event == UI_EVENT_LIST_SELECT) {
         script_editor_door_key_inputbox.set_text(script_editor_door_key_listbox.get_selected()->text);
         return true;
@@ -5628,9 +6264,15 @@ bool script_editor_door_key_listbox_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_lock_item_listbox_cb cpp_script_editor_door_lock_item_listbox_cb
+#endif
 // 0x4ec230  Confidence: exact.
 bool script_editor_door_lock_item_listbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_lock_item_listbox_cb
+#endif
     if (value == script_editor_door_lock_item_listbox.id && event == UI_EVENT_LIST_SELECT) {
         script_editor_door_lock_item_inputbox.set_text(script_editor_door_lock_item_listbox.get_selected()->text);
         return true;
@@ -5657,12 +6299,18 @@ bool script_editor_door_lock_item_listbox_cb(int event, int value)
         }                                                                                   \
     } while (0)
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_ok cpp_script_editor_door_ok
+#endif
 // 0x4ec270  Confidence: exact (the lock branch's shared key store). OK of the door window: both sounds,
 // the lock (pick skill percent / 100, key item), and the saved open / locked state of the door. Game bug:
 // the parameter boxes were filled with "%.1f" of the bytes (script_editor_list_door_sounds), so OK after
 // opening the window stores whatever those boxes show back into the door.
 bool script_editor_door_ok(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_ok
+#endif
     char name[0x100];
     door_info *d;
     ui_listbox_entry *e;
@@ -5697,11 +6345,17 @@ bool script_editor_door_ok(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_lock_ok_cb cpp_script_editor_door_lock_ok_cb
+#endif
 // 0x4ec570  Confidence: exact (`rec = NULL` after the early return, D8701). OK of the door lock /
 // clickable object window: the text (the "+Messagebox:" of #Clicks) and the gold ("+Give:"). The window
 // says "Give item", but what is given is gold.
 bool script_editor_door_lock_ok_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_lock_ok_cb
+#endif
     lc_entry *rec;
     int i;
 
@@ -5721,9 +6375,15 @@ bool script_editor_door_lock_ok_cb(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_lock_remove_cb cpp_script_editor_door_lock_remove_cb
+#endif
 // 0x4ec630  Confidence: exact. Remove: the object stops being clickable.
 bool script_editor_door_lock_remove_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_lock_remove_cb
+#endif
     if (value == script_editor_door_lock_remove_button.id && event == UI_EVENT_PRESSED) {
         lc_entry_clear((lobj *)script_editor_sel.object);
         script_editor_door_lock_window.set_disabled(true);
@@ -5732,9 +6392,15 @@ bool script_editor_door_lock_remove_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_door_cancel_cb cpp_script_editor_door_cancel_cb
+#endif
 // 0x4ec670  Confidence: exact.
 bool script_editor_door_cancel_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_door_cancel_cb
+#endif
     if (value == script_editor_door_cancel_button.id && event == UI_EVENT_PRESSED) {
         script_editor_door_window.set_disabled(true);
         return true;
@@ -5742,9 +6408,15 @@ bool script_editor_door_cancel_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_creature_level_cb cpp_script_editor_creature_level_cb
+#endif
 // 0x4ec6a0  Confidence: exact. The creature level box, never negative.
 bool script_editor_creature_level_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_creature_level_cb
+#endif
     char buf[0x20];
     int level;
 
@@ -5768,6 +6440,9 @@ bool script_editor_creature_level_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_creature_ok cpp_script_editor_creature_ok
+#endif
 // 0x4ec730  Confidence: exact (VC6 byte match, m-1019 w3; was likely; the skill test's form; the level is kept in the event argument's slot). OK of
 // the creature window: team and object type (friendly / neutral 4, hostile / evil 5), the level (0 = the
 // party leader's, flag 0x400000 cleared) with its XP, and the stats scaled by level / char_info level:
@@ -5776,6 +6451,9 @@ bool script_editor_creature_level_cb(int event, int value)
 // every value, so every skill but skill 2 is set to 100.
 bool script_editor_creature_ok(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_creature_ok
+#endif
     float scale, v;
     int level, i;
 
@@ -5833,9 +6511,15 @@ bool script_editor_creature_ok(int event, int value)
     return true;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_creature_cancel_cb cpp_script_editor_creature_cancel_cb
+#endif
 // 0x4ec9d0  Confidence: exact.
 bool script_editor_creature_cancel_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_creature_cancel_cb
+#endif
     if (value == script_editor_creature_cancel_button.id && event == UI_EVENT_PRESSED) {
         script_editor_creature_window.set_disabled(true);
         return true;
@@ -5843,11 +6527,17 @@ bool script_editor_creature_cancel_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_level_item_cb cpp_script_editor_level_item_cb
+#endif
 // 0x4eca00  Confidence: exact (the type-ahead as a macro, D8701). 0x4eca29 script_editor_level_item_cb__complete
 // 0x4eca29  script_editor_level_item_cb__complete: the label of the event 0x15 (type-ahead) case inside the callback described here, not a function. Confidence: exact.
 // is a label inside. The item name box of the level item window.
 bool script_editor_level_item_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_level_item_cb
+#endif
     ui_listbox_entry *first = NULL;
 
     if (value != script_editor_level_item_name_inputbox.id)
@@ -5867,9 +6557,15 @@ bool script_editor_level_item_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_level_item_listbox_cb cpp_script_editor_level_item_listbox_cb
+#endif
 // 0x4ecb00  Confidence: exact.
 bool script_editor_level_item_listbox_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_level_item_listbox_cb
+#endif
     if (value == script_editor_level_item_listbox.id && event == UI_EVENT_LIST_SELECT) {
         script_editor_level_item_name_inputbox.set_text(script_editor_level_item_listbox.get_selected()->text);
         return true;
@@ -5877,9 +6573,15 @@ bool script_editor_level_item_listbox_cb(int event, int value)
     return false;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_level_item_count_cb cpp_script_editor_level_item_count_cb
+#endif
 // 0x4ecb40  Confidence: exact. The count box, rewritten as an integer; Tab goes to OK.
 bool script_editor_level_item_count_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_level_item_count_cb
+#endif
     char buf[0x20];
 
     if (value != script_editor_level_item_count_inputbox.id)
@@ -5915,6 +6617,9 @@ bool script_editor_level_item_count_cb(int event, int value)
         }                                                                                    \
     } while (0)
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_level_item_ok cpp_script_editor_level_item_ok
+#endif
 // 0x4ecbe0  Confidence: exact (D22201: the name search as `do { found = false; for (i = 0; i <
 // level_item_count; i++) if (match) { sprintf; found = true; break; } } while (found);`, which 8966 threads
 // into the binary's jump back to the count load; the new record's type stored before its count). OK of the level item window
@@ -5925,6 +6630,9 @@ bool script_editor_level_item_count_cb(int event, int value)
 // them (navpoint::level_item, the spawned objects' level_item), so later edits act on the wrong record.
 bool script_editor_level_item_ok(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_level_item_ok
+#endif
     bool changed;
     navpoint *np;
     level_item_rec *li;
@@ -6002,9 +6710,15 @@ done:
     return true;
 }
 
+#ifdef RUST_EDITOR_WINDOWS
+#define script_editor_level_item_cancel_cb cpp_script_editor_level_item_cancel_cb
+#endif
 // 0x4ecf30  Confidence: exact.
 bool script_editor_level_item_cancel_cb(int event, int value)
 {
+#ifdef RUST_EDITOR_WINDOWS
+#undef script_editor_level_item_cancel_cb
+#endif
     if (value == script_editor_level_item_cancel_button.id && event == UI_EVENT_PRESSED) {
         script_editor_level_item_window.set_disabled(true);
         return true;
@@ -6017,9 +6731,15 @@ bool script_editor_level_item_cancel_cb(int event, int value)
 console_command ccmd_render_s3d_navpoints("render_s3d_navpoints", "Toggles Render_s3d_navpoints",
                                           cmd_render_s3d_navpoints);   // 0x2549d30
 
+#ifdef RUST_EDITOR_WORLD
+#define cmd_render_s3d_navpoints cpp_cmd_render_s3d_navpoints
+#endif
 // 0x4ecf90  Confidence: exact (the console's bool command macro).
 void cmd_render_s3d_navpoints()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef cmd_render_s3d_navpoints
+#endif
     if (calling_a_command_function) {
         process_command(ARG_TRUE | ARG_FALSE | ARG_NONE);
         if (arg_type & ARG_TRUE)

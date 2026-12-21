@@ -588,9 +588,15 @@ ui_gadget *ui_find_gadget_by_name(const char *name)
     return NULL;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define ui_get_top_modal_window cpp_ui_get_top_modal_window
+#endif
 // 0x530970  Confidence: exact.
 ui_window *ui_get_top_modal_window()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ui_get_top_modal_window
+#endif
     for (ui_window *win = ui_window_sentinel.next; win != &ui_window_sentinel; win = win->next) {
         if ((win->get_flags() & UI_WINDOW_MODAL) && win->is_shown() && !win->is_disabled())
             return win;

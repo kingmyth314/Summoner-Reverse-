@@ -1,0 +1,1 @@
+//! Round 13 of the parallel Rust port (2026-12-21): the script editor, part 1: what reads or writes files, the dialogs that change scripts, the message boxes. Slot created in stage 1; filled in by the module's agent.

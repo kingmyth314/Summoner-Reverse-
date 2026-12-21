@@ -1,6 +1,7 @@
 # Round 13 of the Rust port: plan (draft, 2026-12-21)
 
-Drafted on 2026-12-21 at the owner's request, after round 12 (pushed, 414e4736). **Not launched**: it waits for the owner's go. A separate agent reviewed the
+Drafted on 2026-12-21 at the owner's request, after round 12 (pushed, 414e4736). *(Was: "Not launched: it waits for the owner's go.")* **Stage 1 launched on 2026-12-21 at 16:45** from 218c66c7 with 5
+agents, after the owner's go. Stage 2 waits for the gate. A separate agent reviewed the
 draft against the code the same day (its main findings were checked by the lead), then the advisor reviewed the result. Both are worked in.
 
 ## Summary
@@ -112,6 +113,8 @@ decides otherwise.
 - Earlier difftests built with `llvm-objcopy --redefine-sym`: spot-check that they compared C++ with Rust.
 - The settled build's first 43,008-byte memory block. *(Settled by the review: the two extra initialisers of `--rust` are function-local
   timers that round 6 moved to file scope; `level_script_eleh.cpp:59`.)*
+  *Answered 2026-12-21 (the loose agent, Observed by AllocTrace): the 43,008-byte block is `localize_string_pool`'s buffer, which `--rust`
+  keeps as a static array. The note above answers another question, the two extra initialisers; the first draft put both under one item.*
 
 ## Two stages, and the time (Inferred)
 

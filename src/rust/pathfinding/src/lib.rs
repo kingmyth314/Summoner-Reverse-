@@ -233,6 +233,17 @@ pub mod console_saves;
 pub mod data_pilot;
 #[cfg(all(feature = "search", not(test)))]
 pub mod startup;
+// Round 13 of the parallel port (2026-12-21): the list box and the script editor; editor_shared declares what the lanes call of each other.
+#[cfg(feature = "search")]
+pub mod editor_shared;
+#[cfg(feature = "search")]
+pub mod listbox;
+#[cfg(feature = "search")]
+pub mod editor_files;
+#[cfg(feature = "search")]
+pub mod editor_windows;
+#[cfg(feature = "search")]
+pub mod editor_world;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]
