@@ -33,6 +33,9 @@ extern const int credits_fade_top_end[3];
 extern const int credits_fade_bottom_start[3];
 extern const int credits_fade_bottom_end[3];
 #endif
+#ifdef RUST_TABLES_GAME
+#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
+#endif
 const int credits_text_width[3]        = { 464, 580, 742 };  // 0x57eb34 wrap width and left-aligned block width
 const int credits_column_x[3]          = { 380, 475, 608 };  // 0x57eb40 centre of the text column
 const int credits_fade_top_start[3]    = {  32,  40,  51 };  // 0x57eb4c alpha 0 at this y
@@ -80,6 +83,10 @@ void credits_init()
 #endif
 #endif // RUST_SIDE_SCREENS_RETIRED
 
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define credits_parse_table cpp_credits_parse_table
+#endif
 // 0x408620, reads the "#<language>" section of credits.tbl into credits_lines, wrapping lines
 // wider than the column. Confidence: exact (VC6 byte match, D24502: the piece length written out as
 // `end - start` three times instead of a len local, so start is not coalesced with the zero register;
@@ -156,6 +163,10 @@ void credits_parse_table()
     credits_lines[out] = 0;
     tf.Close();
 }
+#ifdef RUST_TABLES_GAME
+#undef credits_parse_table
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
 
 #ifndef RUST_SIDE_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SIDE_SCREENS
@@ -373,3 +384,9 @@ int credits_draw_lines(int w, int y, char *s)
 #undef credits_draw_lines
 #endif
 #endif // RUST_SIDE_SCREENS_RETIRED
+
+#ifdef RUST_TABLES_GAME
+// The Rust port, round 12 (src/rust/notes/tables_game.md): the wrap widths credits_parse_table reads (const: internal
+// linkage unless RUST_SIDE_SCREENS declares them extern), for src/rust/pathfinding/src/tables_game.rs.
+extern "C" const int *const tables_game_credits_text_width = credits_text_width;
+#endif

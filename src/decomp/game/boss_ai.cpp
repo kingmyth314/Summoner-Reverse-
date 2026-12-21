@@ -60,6 +60,9 @@
 #ifdef RUST_BOSS_AI
 #include "engine/rust/boss_ai_rust.h"
 #endif
+#ifdef RUST_TABLES_GAME
+#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
+#endif
 
 #define CHAR_TYPE_BOSS 9             // obj +0xc (script_parse_objects: +Boss)
 
@@ -681,6 +684,10 @@ float charinfo_boss_radius(char_info *info)
 #undef charinfo_boss_radius
 #endif
 
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define boss_ai_parse_table cpp_boss_ai_parse_table
+#endif
 // 0x4a1790  Confidence: exact (VC6 8966 byte match, D14200) (the unused File: its constructor and destructor bracket the TextFile in
 // the EH states 0 / 1, so it is a local here; the local buffer sizes and order from the frame:
 // File +0x1bc, debug text +0x17c, message / spell name +0x7c (shared), point name +0x5c, TextFile +0xc).
@@ -747,6 +754,10 @@ void boss_ai_parse_table(const char *filename, int num_stages, boss_attack table
     }
     tf.Close();
 }
+#ifdef RUST_TABLES_GAME
+#undef boss_ai_parse_table
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
 
 #ifdef RUST_BOSS_AI
 #define boss_stage_attack_enabled_dispatch cpp_boss_stage_attack_enabled_dispatch

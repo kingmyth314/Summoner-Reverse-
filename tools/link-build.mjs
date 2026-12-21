@@ -235,6 +235,7 @@ const RETIRE = {
   file_objects: bodiesOnly("FILE_OBJECTS", ["vsdk/parse.cpp", "vsdk/stringpool.cpp", "vsdk/timestamp.cpp", "vsdk/unnamed_linefile_0x558340.cpp", "vsdk/unnamed_string_0x5566e0.cpp", "vsdk/unnamed_vfile_0x5128b0.cpp"]),   // round 12 (helper_a)
   allocators: bodiesOnly("ALLOCATORS", ["vsdk/memory.cpp", "vsdk/norlsallocpool.cpp"]),   // round 12 (helper_a)
   tables_levels: bodiesOnly("TABLES_LEVELS", ["game/gameplay.cpp", "game/level_scripts.cpp", "game/level_scripts_common.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_worldmap_automap_0x42f1e0.cpp"]),
+  tables_game: bodiesOnly("TABLES_GAME", ["game/boss_ai.cpp", "game/gamesound.cpp", "game/items.cpp", "game/new_credits.cpp", "game/spells.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp", "game/unnamed_experience_0x489930.cpp", "vsdk/unnamed_snd_0x5204c0.cpp"]),   // round 12 (2026-12-20)
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);

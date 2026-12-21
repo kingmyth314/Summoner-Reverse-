@@ -27,6 +27,9 @@
 #ifdef RUST_DIALOGUE
 #include "engine/rust/dialogue_rust.h"   // the Rust port's reference classes (rename windows below)
 #endif
+#ifdef RUST_TABLES_GAME
+#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
+#endif
 
 // ---- .bss (0x257ed80-0x257ef83) ----------------------------------------------------------------------
 // By address this unit's: after level_script_wolong.cpp's .bss (0x257ed7c) and before the mouse unit's
@@ -472,6 +475,11 @@ DLG_INLINE bool dialogue_accept_ref_kind(TextFile *tf, int *kind, bool *no_arg)
 }
 #endif // RUST_DIALOGUE_RETIRED
 
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define conversation conversation_tg_cpp
+#define parse_table cpp_parse_table
+#endif
 // 0x4fee50  Confidence: unsure (the shape of the whole: which tests are inline helpers, loops or if
 // chains; the calls, constants, record layouts and the order of every check are from the code, D5311).
 // Reads <script_name>_dlg.tbl into this conversation: $Character: blocks (speaker name, move times, +Flags:,
@@ -968,6 +976,16 @@ int conversation::parse_table(const char *script_name)
             return -1;
     return 0;
 }
+#ifdef RUST_TABLES_GAME
+#undef conversation
+#undef parse_table
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
+#ifdef RUST_TABLES_GAME
+// The Rust port, round 12 (src/rust/notes/tables_game.md): the action names parse_table stores in its records (the
+// pointers are kept, 32-bit), as this unit's literals, so the Rust stores the addresses the C++ stores.
+extern "C" const char *const tables_game_dlg_names[5] = { "AdjustXP", "AdjustSP", "AdjustGP", "Gain Item", "Lose Item" };
+#endif
 
 #ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_DIALOGUE

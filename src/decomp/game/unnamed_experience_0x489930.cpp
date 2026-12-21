@@ -20,9 +20,16 @@
 #ifdef RUST_GAMEPLAY
 #include "engine/rust/gameplay_rust.h"
 #endif
+#ifdef RUST_TABLES_GAME
+#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
+#endif
 
 xp_level xp_level_table[NUM_XP_LEVELS];               // 0x2305420
 
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define experience_parse_table cpp_experience_parse_table
+#endif
 // 0x489930  Confidence: exact. GameInit. The number that starts each line (the level) is read and dropped.
 void experience_parse_table()
 {
@@ -37,6 +44,10 @@ void experience_parse_table()
     }
     tf.Close();
 }
+#ifdef RUST_TABLES_GAME
+#undef experience_parse_table
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY

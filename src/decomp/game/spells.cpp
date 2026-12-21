@@ -55,6 +55,9 @@
 #ifdef RUST_SPELLS
 #include "engine/rust/spells_rust.h"   // the Rust port: the rename windows below
 #endif
+#ifdef RUST_TABLES_GAME
+#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
+#endif
 
 // ---- .data (0x59b988-0x59ba0f; the literals follow) ----------------------------------------------
 // Skill per spell group (spell_get_group result): heal, dark, energy, holy, fire, ice magic, then summon.
@@ -162,6 +165,10 @@ char **spell_display_names[MAX_SPELLS] = {             // 0x22e9338
 // 0x47a170 init_empty_47a180_thunk (jmp, entry 235). Confidence: exact.
 // 0x47a180 init_empty_47a180 (a bare ret). Confidence: unsure (which object).
 
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define spells_parse_table cpp_spells_parse_table
+#endif
 // 0x47a190  Confidence: likely (D14404, closer: the record indexed as spells[i] and prev_class set after
 // the pool reset; left: EBX / EDI swapped for cls and the record pointer). One record per $Spell:, in table order. The effect block repeats until
 // no effect or +Variation: line follows; +Misc effect: and +Banish effect: both take their $Sound: into
@@ -310,6 +317,10 @@ void spells_parse_table()
         spell_effects[i].slot = 0x3f;
     }
 }
+#ifdef RUST_TABLES_GAME
+#undef spells_parse_table
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
 
 #ifndef RUST_SPELLS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SPELLS

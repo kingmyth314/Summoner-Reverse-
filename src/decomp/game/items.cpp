@@ -45,6 +45,9 @@
 #ifdef RUST_ITEMS
 #include "engine/rust/items_rust.h"
 #endif
+#ifdef RUST_TABLES_GAME
+#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
+#endif
 
 // Original __FILE__ of this unit (literal 0x59954c).
 #define ITEMS_CPP "D:\\projects\\Summoner\\pccode\\Engine\\Objects\\items.cpp"
@@ -135,6 +138,10 @@ void items_init()
 #endif
 #endif // RUST_ITEMS_RETIRED
 
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define materials_parse_table cpp_materials_parse_table
+#endif
 // 0x449f60  Confidence: exact. The record name after "$Material:" is not read (Expect only); the
 // index is stored in +0.
 void materials_parse_table()
@@ -160,7 +167,15 @@ void materials_parse_table()
     tf.Expect("#End");
     tf.Close();
 }
+#ifdef RUST_TABLES_GAME
+#undef materials_parse_table
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
 
+#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_GAME
+#define items_parse_table cpp_items_parse_table
+#endif
 // 0x44a090  Confidence: likely (m-1020, D11104: 888 -> 29 differing lines; left: the register choice of the
 // four armour-texture case blocks; control flow and stores checked block by block; the order of a few
 // independent stores is the scheduler's). Notes:
@@ -185,6 +200,11 @@ void items_parse_table()
     int i, n;
     char *p;
 
+#if defined(RUST_TABLES_GAME) || defined(SETTLE_UNINIT)
+    // Settled (round 12, tables_game): past MAX_ITEM_TYPES records the stack record's kind is read before it is
+    // written when $Type: names no kind; the Rust's record starts zeroed.
+    memset(&dummy, 0, sizeof(dummy));
+#endif
     tf.Open("items.tbl", 0x98967f);
     items_table_checksum += tf.Checksum();
     strcpy(lang, "#");
@@ -574,6 +594,10 @@ void items_parse_table()
     }
     tf.Close();
 }
+#ifdef RUST_TABLES_GAME
+#undef items_parse_table
+#endif
+#endif // RUST_TABLES_GAME_RETIRED
 
 #ifndef RUST_ITEMS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ITEMS
