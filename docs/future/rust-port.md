@@ -2124,9 +2124,9 @@ Rust builds. Plan: `src/rust/notes/round12-plan.md`.
 incorporated directly into the game's own code.
 
 **Times:**
-- Launched 2026-12-20 15:22. Step 0's devices were on main by about 17:30 (helper_a's frame objects, virtual tables, variadic calls and
-  allocators; helper_b's table image, globals image and start-up order check).
-- All lanes were accepted by the game agent and merged by about 20:45.
+- Launched 2026-12-20 15:22. Step 0 on main: helper_a's frame objects, virtual tables, variadic calls and allocators at 16:33, helper_b's
+  table image at 17:22, its globals image and start-up order check at 19:44.
+- The lanes were merged at 20:27, the game agent's scenarios at 20:59.
 - The batch (405 scenarios on four builds) ran 21:00 to 01:05; reruns, difftests, Vulkan, saves and the speed test followed until 02:30.
 
 **Results:**
@@ -2146,7 +2146,7 @@ incorporated directly into the game's own code.
 - **Dual calls against the original:** `spell_cast_execute` 28 of 31 identical; the other 3 differ only in the bitmap manager's heap
   state (**Inferred**). `spell_spawn_creature` 1 of 1.
 - **Reach:** 33 of the 45 functions the plan called never reached ran in the new scenarios; of the other 12, 5 run only from the
-  planted crash or a frame cap, `launch_updater` never runs by design, and 6 ran in no scenario.
+  planted crash or a frame cap, `launch_updater` never runs by design, and of the last 6 one runs only at load and exit, the others in no scenario.
 - **What left C++ (`tools/cpp-census.mjs`, `--rust`):** the game's functions that are live from the game went from 430 to 225 (9,903
   instructions). The larger bodies left are the listbox (round 13), the Direct3D and Glide draw lists, the two movie functions,
   `gr_opengl_set_pixel_format` (the host, round 14), `vector3::cross` (a header inline), the start-up initialisers (round 13) and four
@@ -2185,8 +2185,9 @@ showed its C++ writes the same files as `Sum-orig.exe`; it fixed a `qsort` and a
 - **The allocation log** differs in two known ways: the settled build's first heap block of 43,008 bytes, and the text tables' pool blocks,
   which `--rust` does not have since round 2 (**Inferred**).
 - **Weak spots of the original:** `get_token`'s 128-byte token has no bound; `events_parse_table` hangs on an unknown line.
-- **The script editor's input** was reachable in the 64-bit build; it is now limited to agent mode, until the owner decides
-  ("Before the switch").
+- **The script editor never answered a click, in `Sum.exe` as in our builds:** in v1.40 nothing in the running game passes input to its
+  windows. The trial adds that to the 64-bit C++ build, in agent mode only; whether players get it is the owner's decision. The `--rust`
+  build does not have it yet (round 13). Details: `src/rust/notes/editor-trial.md`.
 
 ### What the checks still cannot see
 
@@ -2198,7 +2199,7 @@ showed its C++ writes the same files as `Sum-orig.exe`; it fixed a `qsort` and a
 ### The rehearsal of the final removal
 
 `--retire` takes 64 modules, up from 56. The exe linked with `unresolved 0` and played all 405 scenarios identically to the settled build.
-Its census finds 242 live game functions (the retired references' callers count there) and 9,351 glue functions.
+Its census finds 242 live game functions and 9,351 glue functions.
 
 ### What the round says about the speed of the work (Inferred)
 
