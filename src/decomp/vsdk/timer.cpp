@@ -21,15 +21,28 @@
 #include "vsdk/os/timer.h"
 
 // ---- .bss (0x2cbffa8-0x2cbffdf) ------------------------------------------------------------------------
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern __int64 timer_qpc_last;
+extern int timer_tsc_ticks;
+extern CRITICAL_SECTION timer_lock;
+extern __int64 timer_qpc_base;
+extern bool timer_initialized;
+extern unsigned int timer_qpc_freq_low32;
+#else
 __int64 timer_qpc_last;                              // 0x2cbffa8
 int timer_tsc_ticks;                                 // 0x2cbffb0 TSC ticks in 250 ms (only the conversion below reads it)
 CRITICAL_SECTION timer_lock;                         // 0x2cbffb8
 __int64 timer_qpc_base;                              // 0x2cbffd0
 bool timer_initialized;                              // 0x2cbffd8
 unsigned int timer_qpc_freq_low32;                   // 0x2cbffdc the low dword of the QPC frequency
+#endif   // data-to-rust
 #ifdef FIXED_BUILD
 // part of FIXED_BUILD G2: the counter and the frequency are divided by 2^timer_qpc_shift (timer_init).
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern int timer_qpc_shift __asm__("vsdk_timer$_ZL15timer_qpc_shift");
+#else
 static int timer_qpc_shift;
+#endif   // data-to-rust
 #include "experimental/experimental.h"   // exp_repro_clock_on, exp_repro_timer_get ([Debug] FixedFrameTime)
 #endif
 #ifdef RUST_MEM_TIME

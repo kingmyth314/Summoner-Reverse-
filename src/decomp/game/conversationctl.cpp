@@ -62,13 +62,21 @@
 // 0x4d8810 conversation_controller__dtor is
 // the implicit destructor: `eh vector destructor iterator` over slots[16], then the two list heads'
 // ~conversation_slot (both folded into empty_function). Confidence: exact.
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern conversation_controller conversation_active;
+#else
 conversation_controller conversation_active;          // 0x25464b0 (tagged living_entity.cpp in sum.symbols)
+#endif   // data-to-rust
 
 // 0x254672c: pf_find_nearest_navigable_point's result for the walk-up point, written and read only by
 // conversation_frame. Absolute address, right after the controller's 0x27c bytes, so a separate variable
 // (DECISIONS.md C4). It could also be a function-local static of conversation_frame. Name ours.
 #ifdef RUST_CONVERSATION
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern bool conversation_dest_found;
+#else
 bool conversation_dest_found;   // external linkage under RUST_CONVERSATION: the Rust and the difftest share it
+#endif   // data-to-rust
 #else
 static bool conversation_dest_found;
 #endif
@@ -1124,9 +1132,13 @@ int conversation_begin(const char *name, Character *speaker)
 // 0x4dafe0 static_init_ccmd_dialogue_make_topic_available (jmp) /
 // 0x4daff0 init_ccmd_dialogue_make_topic_available: the dynamic
 // initialiser. Confidence: exact.
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command ccmd_dialogue_make_topic_available;
+#else
 console_command ccmd_dialogue_make_topic_available("dialogue_make_topic_available",
                                                    "mark a specific dialogue topic as available.",
                                                    cmd_dialogue_make_topic_available);   // 0x2546740
+#endif   // data-to-rust
 
 #ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
@@ -1162,9 +1174,13 @@ void cmd_dialogue_make_topic_available()
 // 0x4db0d0 static_init_ccmd_dialogue_make_topic_unavailable (jmp) /
 // 0x4db0e0 init_ccmd_dialogue_make_topic_unavailable. Confidence: exact.
 // (.bss order: this object is at 0x2546730, before the "available" one at 0x2546740.)
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command ccmd_dialogue_make_topic_unavailable;
+#else
 console_command ccmd_dialogue_make_topic_unavailable("dialogue_make_topic_unavailable",
                                                      "mark a specific dialogue topic as unavailable.",
                                                      cmd_dialogue_make_topic_unavailable);   // 0x2546730
+#endif   // data-to-rust
 
 #ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION
@@ -1199,7 +1215,11 @@ void cmd_dialogue_make_topic_unavailable()
 
 // 0x4db1c0 static_init_ccmd_dcamera (jmp) /
 // 0x4db1d0 init_ccmd_dcamera. Confidence: exact.
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command ccmd_dcamera;
+#else
 console_command ccmd_dcamera("dcamera", "Change the dialog camera options.", cmd_dcamera);   // 0x2546750
+#endif   // data-to-rust
 
 #ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION

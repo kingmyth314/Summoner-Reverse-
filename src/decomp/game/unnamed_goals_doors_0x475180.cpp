@@ -56,7 +56,11 @@
 #define LOBJ_FLAG_DOOR      0x100
 
 // ---- .data (0x59b7c8) -------------------------------------------------------------------------------
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern int ai_goal_next_id;
+#else
 int ai_goal_next_id = 1;              // 0x59b7c8 (saved in the LENT chunk by level_scripts.cpp)
+#endif   // data-to-rust
 
 // ---- multiplayer helpers -----------------------------------------------------------------------------
 #ifndef RUST_GOALS_DOORS_RETIRED   // link-build --retire: src/rust/notes/retire.md

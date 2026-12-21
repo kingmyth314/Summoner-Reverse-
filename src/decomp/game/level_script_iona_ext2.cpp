@@ -38,9 +38,18 @@ void ls_ionaext02_rosalind_remark();
 // ---- .bss (0x257ea58-0x257ea5d) ------------------------------------------------------------------------
 // 0x4f4550  Confidence: exact. static_init_ls_ionaext02_timer: "jmp 0x4f4560" (initialiser entry 485).
 // 0x4f4560  Confidence: exact. init_ls_ionaext02_timer: "mov ecx, 0x257ea58 / jmp GameTimer::GameTimer".
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_ionaext02_timer;
+#else
 GameTimer ls_ionaext02_timer;                        // 0x257ea58
+#endif   // data-to-rust
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_ionaext02_trapped_luminar_done;
+extern bool ls_ionaext02_luminar_intro_done;
+#else
 bool ls_ionaext02_trapped_luminar_done;              // 0x257ea5c
 bool ls_ionaext02_luminar_intro_done;                // 0x257ea5d
+#endif   // data-to-rust
 
 // 0x4f4570  Confidence: exact (the 20 s SetTimeout is emitted at the end of both trapped_luminar paths, at
 // 0x4f45e2 and at 0x4f4614: written once after the if / else, tail-duplicated). level_script_table init.

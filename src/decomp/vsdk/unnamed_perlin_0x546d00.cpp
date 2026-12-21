@@ -32,6 +32,13 @@
 #define PERLIN_AT3(rx, ry, rz) ((rx) * q[0] + (ry) * q[1] + (rz) * q[2])
 
 // ---- .data -----------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern int perlin_needs_init;
+extern int perlin_perm[PERLIN_B + PERLIN_B + 2];
+extern float perlin_g1[PERLIN_B + PERLIN_B + 2];
+extern float perlin_g2[PERLIN_B + PERLIN_B + 2][2];
+extern float perlin_g3[PERLIN_B + PERLIN_B + 2][3];
+#else
 int perlin_needs_init = 1;                              // 0x5aca88
 
 // ---- .bss ------------------------------------------------------------------------------------------------
@@ -39,6 +46,7 @@ int perlin_perm[PERLIN_B + PERLIN_B + 2];               // 0x2f0b170
 float perlin_g1[PERLIN_B + PERLIN_B + 2];               // 0x2f0b978
 float perlin_g2[PERLIN_B + PERLIN_B + 2][2];            // 0x2f0c180
 float perlin_g3[PERLIN_B + PERLIN_B + 2][3];            // 0x2f0d190
+#endif   // data-to-rust
 
 // 0x546d00  Confidence: exact (the order of the s-curve products). No caller.
 float perlin_noise1(float arg)

@@ -45,6 +45,11 @@
 // 0x4a6710 static_init_vector3_arrays_246a804 (jmp). Confidence: exact.
 // 0x4a6720 init_vector3_arrays_246a804  Confidence: exact. 14 x `vector constructor iterator`(points,
 // 8, 30, 0x505530).
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern avoid_poly avoid_polys[AVOID_NUM_POLYS];
+extern avoid_obstacle avoid_obstacles[AVOID_NUM_OBSTACLES];
+extern avoid_seglist avoid_seglists[AVOID_NUM_SEGLISTS];
+#else
 avoid_poly avoid_polys[AVOID_NUM_POLYS];                  // 0x246a7f0
 // 0x4a6750 static_init_vector3_arrays_246a0b8 (jmp). Confidence: exact.
 // 0x4a6760 init_vector3_arrays_246a0b8: 14 x iterator(points, 8, 8). Confidence: exact.
@@ -53,11 +58,31 @@ avoid_obstacle avoid_obstacles[AVOID_NUM_OBSTACLES];      // 0x246a080
 // 0x4a67a0 init_vector3_arrays_2461020  Confidence: exact. 14 x (iterator(segs, 0x14, 30),
 // iterator(corners, 0x44, 30)).
 avoid_seglist avoid_seglists[AVOID_NUM_SEGLISTS];         // 0x2460db0
+#endif   // data-to-rust
 // 0x4a67e0 static_init_ccmd_avoidance (jmp). Confidence: exact.
 // 0x4a67f0 init_ccmd_avoidance (console_command constructor on 0x246b918). Confidence: exact.
+#ifdef RUST_DATA_AI_HAND   // data-to-rust
+extern console_command ccmd_avoidance;
+#else
 console_command ccmd_avoidance("avoidance", "Sets avoidance area parameters", cmd_avoidance);   // 0x246b918
+#endif   // data-to-rust
 
 // ---- .bss without initialisers (address order) ---------------------------------------------------------
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern avoid_spline avoid_splines[AVOID_NUM_SPLINES];
+extern char avoid_obstacle_counts[PF_NUM_SIZES * PF_MAX_LAYERS];
+extern char avoid_obstacle_counts_b[PF_NUM_SIZES * PF_MAX_LAYERS];
+extern int avoid_backup_seg_count;
+extern pf_edge *avoid_backup_segs[100];
+extern char avoid_spline_point_counts[PF_NUM_SIZES * PF_MAX_LAYERS];
+extern avoid_area avoid_areas[AVOID_NUM_AREAS];
+extern avoid_spline_point avoid_spline_points[AVOID_NUM_SPLINE_POINTS];
+extern avoid_link_block avoid_link_blocks[AVOID_NUM_LINK_BLOCKS];
+extern int avoidance_enabled;
+extern int avoidance_no_remove;
+extern int avoidance_area_type;
+extern int avoidance_prohibit;
+#else
 avoid_spline avoid_splines[AVOID_NUM_SPLINES];            // 0x2460cc0
 char avoid_obstacle_counts[PF_NUM_SIZES * PF_MAX_LAYERS]; // 0x246a040
 char avoid_obstacle_counts_b[PF_NUM_SIZES * PF_MAX_LAYERS];   // 0x246b708
@@ -73,6 +98,7 @@ int avoidance_enabled = 1;                                // 0x59ce88
 int avoidance_no_remove = 0;                              // 0x59ce8c
 int avoidance_area_type = 1;                              // 0x59ce90
 int avoidance_prohibit = 1;                               // 0x59ce94
+#endif   // data-to-rust
 
 // The float min / max of the original are inline functions with by-value arguments (D7500): the binary keeps
 // the field value in a stack temporary (fst / fcomp st(1)), which the min / max macros do not give

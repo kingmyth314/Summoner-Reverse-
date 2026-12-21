@@ -2201,6 +2201,9 @@ showed its C++ writes the same files as `Sum-orig.exe`; it fixed a `qsort` and a
 - Earlier difftests that rename symbols with `llvm-objcopy --redefine-sym` may have compared a function with itself in some cases
   (**Inferred**; to be spot-checked).
 - The odd single pixels and the door records that differ between two runs of one exe (causes **Unknown**).
+- *Found 2026-12-21 (round 13, Observed):* the table image read two of its tables, `surface_types` and the footstep feedback tables of
+  `game/gamesound.cpp`, through Sum.exe addresses that landed in a neighbouring object. Both builds read the same wrong bytes, so in
+  round 12 those two tables were compared in name only. Fixed in round 13 (2fe1584d); details in `src/rust/notes/table_image.md`.
 
 ### The rehearsal of the final removal
 

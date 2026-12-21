@@ -31,6 +31,15 @@
 // ---- GUIDs (ds.h) ------------------------------------------------------------------------------------
 // The EAX 2.0 property sets. In Sum.exe library .rdata at the end of the GUID run 0x5832c8-0x5833cf (see
 // unnamed_ds_0x55bf90.cpp), not this unit's data; defined here as C++ names (ds.h), values read from Sum.exe.
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern const GUID DSPROPSETID_EAX20_ListenerProperties;
+extern const GUID DSPROPSETID_EAX20_BufferProperties;
+extern int eax_reverb_muted;
+extern long eax_saved_reverb;
+extern IKsPropertySet *eax_property_set;
+extern bool eax_enabled;
+extern const char *eax_environment_names[EAX_NUM_ENVIRONMENTS];
+#else
 extern const GUID DSPROPSETID_EAX20_ListenerProperties = // 0x5833b0 {0306a6a8-b224-11d2-99e5-0000e8d8c722}
     { 0x0306a6a8, 0xb224, 0x11d2, { 0x99, 0xe5, 0x00, 0x00, 0xe8, 0xd8, 0xc7, 0x22 } };
 extern const GUID DSPROPSETID_EAX20_BufferProperties =   // 0x5833c0 {0306a6a7-b224-11d2-99e5-0000e8d8c722}
@@ -50,6 +59,7 @@ const char *eax_environment_names[EAX_NUM_ENVIRONMENTS] = {   // 0x5a8960
     "alley", "forest", "city", "mountains", "quarry", "plain", "parkinglot", "sewerpipe",
     "underwater", "drugged", "dizzy", "psychotic",
 };
+#endif   // data-to-rust
 
 // 0x521e40  Confidence: exact (the result as SETGE / DEC).
 int eax_set_decay_time(float t)

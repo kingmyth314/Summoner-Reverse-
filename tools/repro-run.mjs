@@ -13,9 +13,11 @@
 // --pixtrace N, --gltrace, --grtrace: also the picture hash every N frames ([Debug] PixTrace, modern/pix_trace.cpp), the
 // OpenGL call hash (GlTrace) and the renderer call hash (GrTrace), copied to TRACE.pix.txt, .gl.txt and .gr.txt; compare with
 // tools/pix-trace-diff.mjs, gl-trace-diff.mjs, gr-trace-diff.mjs. A scenario's own #ini lines for these keys are overridden.
-// --tableimage [--tableimage-dump NAMES|all] [--tableimage-every N], --globalsimage [--globalsimage-dump NAMES|all]: the table image ([Debug] TableImage,
+// --tableimage [--tableimage-dump NAMES|all] [--tableimage-every N], --globalsimage: the table image ([Debug] TableImage,
 // modern/table_image.cpp) and the globals image (GlobalsImage, modern/globals_image.cpp), copied to TRACE.tables.txt and
-// TRACE.globals.txt; compare with tools/table-image-diff.mjs and tools/globals-image-diff.mjs (round 12, 2026-12-20).
+// TRACE.globals.bin; compare with tools/table-image-diff.mjs and tools/globals-image-diff.mjs (round 12, 2026-12-20; the
+// image's second form, round 13). --startuplists: the start-up lists at WinMain ([Debug] StartupLists, modern/startup_lists.cpp),
+// copied to TRACE.startup.txt; compare with tools/startup-lists-diff.mjs (round 13, 2026-12-21).
 // --pixref TRACE.pix.txt: with --pixtrace, the pictures that differ from that run's are saved too, as TRACE.odd-EPOCH-FRAME.bmp;
 // --pixsave FRAME: that frame's picture is.
 // --log FILE: the agent's whole answer to the script (every command's output: party, flag, npcdead ... lines).
@@ -48,7 +50,7 @@ const fileTraceName = "agent\\repro-filetrace.txt";
 // The optional traces: [option, ini key, its value, file in agent\\, suffix of the copy].
 const extra = [["pixtrace", "PixTrace", opt("pixtrace"), "repro-pixtrace.txt", ".pix.txt"], ["gltrace", "GlTrace", "1", "repro-gltrace.txt", ".gl.txt"],
   ["grtrace", "GrTrace", "1", "repro-grtrace.txt", ".gr.txt"], ["tableimage", "TableImage", "1", "repro-tableimage.txt", ".tables.txt"],
-  ["globalsimage", "GlobalsImage", "1", "repro-globalsimage.txt", ".globals.txt"]].filter(([o]) => flag(o));
+  ["globalsimage", "GlobalsImage", "1", "repro-globalsimage.bin", ".globals.bin"], ["startuplists", "StartupLists", "1", "repro-startuplists.txt", ".startup.txt"]].filter(([o]) => flag(o));
 if (flag("pixtrace") && !(Number(opt("pixtrace")) > 0)) { console.error("--pixtrace needs a number of frames"); process.exit(2); }
 const oddPictures = () => readdirSync(agentDir).filter((f) => /^pixodd-\d+-\d+\.bmp$/.test(f));     // modern/pix_trace.cpp's
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -126,7 +128,6 @@ try {
     if (existsSync(join(agentDir, file))) unlinkSync(join(agentDir, file));
   }
   if (flag("tableimage")) { text = setIni(text, "Debug", "TableImageDump", opt("tableimage-dump", "")); text = setIni(text, "Debug", "TableImageEvery", opt("tableimage-every", "0")); }
-  if (flag("globalsimage")) text = setIni(text, "Debug", "GlobalsImageDump", opt("globalsimage-dump", ""));
   if (flag("pixref")) text = setIni(text, "Debug", "PixTraceRef", resolve(opt("pixref")));
   if (flag("pixsave")) text = setIni(text, "Debug", "PixTraceSave", opt("pixsave"));
   for (const f of oddPictures()) unlinkSync(join(agentDir, f));

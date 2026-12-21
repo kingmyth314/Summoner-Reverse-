@@ -54,25 +54,48 @@
 #define CF_UNTARGETABLE 0x20000       // Character +0x320: skipped by the AI groups' enemy scan (name ours)
 
 // ---- .bss / .data ----------------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern int serpent_attack_anim_a;
+extern int serpent_attack_anim_b;
+extern int serpent_attack_anim_c;
+extern int serpent_illusion_anim;
+extern int serpent_attack_anim_d;
+#else
 int serpent_attack_anim_a;                                    // 0x2451d80
 int serpent_attack_anim_b;                                    // 0x2451d84
 int serpent_attack_anim_c;                                    // 0x2451d88
 int serpent_illusion_anim;                                    // 0x2451d8c
 int serpent_attack_anim_d;                                    // 0x2451d90
+#endif   // data-to-rust
 // 0x495290 init_serpent_timers_thunk (jmp, static initialiser entry 273). Confidence: exact.
 // 0x4952a0 init_serpent_timers: the compiler-generated constructor of serpent_boss (its 13 GameTimers in
 //          member order: four, the illusion timer, the five threat timers, three). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern serpent_boss serpent;
+#else
 serpent_boss serpent;                                         // 0x2451d98
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern int serpent_attack_anim_e;
+extern int serpent_attack_anim_f;
+extern Character *serpent_mount;
+extern bool serpent_boss_needs_setup;
+#else
 int serpent_attack_anim_e;                                    // 0x24523e4
 int serpent_attack_anim_f;                                    // 0x24523f4
 Character *serpent_mount;                                     // 0x2452414
 bool serpent_boss_needs_setup = true;                         // 0x59c65c
+#endif   // data-to-rust
 
 // ---- console commands -------------------------------------------------------------------------------
 // 0x495310 init_ccmd_serpent_stage_thunk (jmp, static initialiser entry 274). Confidence: exact.
 // 0x495320 init_ccmd_serpent_stage (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_serpent_stage;
+#else
 console_command ccmd_serpent_stage("serpent_stage", "Set Serpent rider's current combat stage",
                                    cmd_serpent_stage);       // 0x24523e8
+#endif   // data-to-rust
 
 #ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SERPENT
@@ -92,7 +115,11 @@ void cmd_serpent_stage()
 
 // 0x495370 init_ccmd_serpent_unlink_thunk (jmp, static initialiser entry 275). Confidence: exact.
 // 0x495380 init_ccmd_serpent_unlink (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_serpent_unlink;
+#else
 console_command ccmd_serpent_unlink("serpent_unlink", "Unlinks serpent to mount", cmd_serpent_unlink);   // 0x24523f8
+#endif   // data-to-rust
 
 #ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SERPENT
@@ -134,7 +161,11 @@ Character *serpent_get_rider()
 
 // 0x495420 init_ccmd_serpent_solo_thunk (jmp, static initialiser entry 276). Confidence: exact.
 // 0x495430 init_ccmd_serpent_solo (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_serpent_solo;
+#else
 console_command ccmd_serpent_solo("serpent_solo", "Set serpent without horse\n", cmd_serpent_solo);   // 0x24523d8
+#endif   // data-to-rust
 
 #ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SERPENT
@@ -154,8 +185,12 @@ void cmd_serpent_solo()
 
 // 0x495470 init_ccmd_serpent_combat_thunk (jmp, static initialiser entry 277). Confidence: exact.
 // 0x495480 init_ccmd_serpent_combat (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_serpent_combat;
+#else
 console_command ccmd_serpent_combat("serpent_combat", "Sets serpent rider in combat state",
                                     cmd_serpent_combat);     // 0x2452408
+#endif   // data-to-rust
 
 #ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SERPENT

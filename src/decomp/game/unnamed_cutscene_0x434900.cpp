@@ -78,8 +78,13 @@
 #endif
 
 // ---- .data (0x59399c-0x5939a3; the literals follow from 0x5939a4) --------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern int cutscene_saved_music;
+extern int cutscene_stream_sound;
+#else
 int cutscene_saved_music = -1;        // 0x59399c
 int cutscene_stream_sound = -1;       // 0x5939a0
+#endif   // data-to-rust
 
 // ---- the three objects with optimised initialisers (static_initializers entries 111-113) -------------
 // Compiler-generated:
@@ -87,6 +92,11 @@ int cutscene_stream_sound = -1;       // 0x5939a0
 // 0x434910 init_cutscene_601e68 (cutscene::cutscene on 0x601e68, tail jump). Confidence: exact.
 // 0x434920 register_dtor_cutscene_601e68 (atexit(0x434930)). Confidence: exact.
 // 0x434930 dtor_cutscene_601e68 (cutscene::~cutscene, tail jump). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern cutscene the_cutscene;
+extern cutscene_entry cutscene_entries[MAX_CUTSCENES];
+extern NoRlsAllocPool cutscene_alloc_pool;
+#else
 cutscene the_cutscene;                                // 0x601e68
 // Compiler-generated (no destructor, so no atexit):
 // 0x434940 init_cutscene_entries_6034c8_thunk (jmp, entry 112). Confidence: exact.
@@ -98,12 +108,25 @@ cutscene_entry cutscene_entries[MAX_CUTSCENES];       // 0x6034c8
 // 0x434990 register_dtor_norlsallocpool_5fccc0 (atexit(0x4349a0)). Confidence: exact.
 // 0x4349a0 dtor_norlsallocpool_5fccc0 (NoRlsAllocPool::~NoRlsAllocPool, tail jump). Confidence: exact.
 NoRlsAllocPool cutscene_alloc_pool;                   // 0x5fccc0
+#endif   // data-to-rust
 
 #ifdef _MSC_VER
 #pragma optimize("", off)
 #endif
 
 // ---- .bss (0x5fcce8-0x609f3b) -------------------------------------------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern cutscene_saved_actor cutscene_saved_actors[MAX_CUTSCENE_SAVED_ACTORS];
+extern char cutscene_pool_buffer[CUTSCENE_POOL_SIZE];
+extern float cutscene_saved_fog_multiplier;
+extern int cutscene_num_saved_actors;
+extern float cutscene_saved_fog_near;
+extern float cutscene_saved_fog_far;
+extern float cutscene_last_time;
+extern int cutscene_num_entries;
+extern bool cutscene_playing;
+extern char *cutscene_pending_name;
+#else
 cutscene_saved_actor cutscene_saved_actors[MAX_CUTSCENE_SAVED_ACTORS];   // 0x5fcce8
 char cutscene_pool_buffer[CUTSCENE_POOL_SIZE];        // 0x5fd260 (name ours)
 float cutscene_saved_fog_multiplier;                  // 0x601e60
@@ -114,6 +137,7 @@ float cutscene_last_time;                             // 0x609f2c
 int cutscene_num_entries;                             // 0x609f30
 bool cutscene_playing;                                // 0x609f34
 char *cutscene_pending_name;                          // 0x609f38
+#endif   // data-to-rust
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -1212,7 +1236,11 @@ void cutscene_change_level_for(const char *name)
 // Compiler-generated:
 // 0x4374a0 init_ccmd_play_cutscene_thunk (ebp frame, call; static_initializers entry 114). Confidence: exact.
 // 0x4374b0 init_ccmd_play_cutscene (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_play_cutscene;
+#else
 console_command ccmd_play_cutscene("play_cutscene", "Play a cutscene", cmd_play_cutscene);   // 0x6034b8
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -1238,9 +1266,13 @@ void cmd_play_cutscene()
 // Compiler-generated:
 // 0x437560 init_ccmd_play_and_load_cutscene_thunk (entry 115). Confidence: exact.
 // 0x437570 init_ccmd_play_and_load_cutscene. Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_play_and_load_cutscene;
+#else
 console_command ccmd_play_and_load_cutscene("play_and_load_cutscene",
                                             "Play a cutscene and loads the level associated with it",
                                             cmd_play_and_load_cutscene);   // 0x609f10
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -1266,7 +1298,11 @@ void cmd_play_and_load_cutscene()
 // Compiler-generated:
 // 0x437620 init_ccmd_stop_cutscene_thunk (entry 116). Confidence: exact.
 // 0x437630 init_ccmd_stop_cutscene. Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_stop_cutscene;
+#else
 console_command ccmd_stop_cutscene("stop_cutscene", "Stop the current cutscene", cmd_stop_cutscene);   // 0x609f20
+#endif   // data-to-rust
 
 #ifndef RUST_CUTSCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CUTSCENE

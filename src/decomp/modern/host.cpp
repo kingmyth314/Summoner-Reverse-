@@ -124,6 +124,7 @@ void modern_host_init()
         modern_log("modern host: save folder -> savetest (TestSaves)");
     }
     { void modern_globals_image_winmain(); modern_globals_image_winmain(); }   // [Debug] GlobalsImage (globals_image.cpp)
+    { void modern_startup_lists_winmain(); modern_startup_lists_winmain(); }   // [Debug] StartupLists (startup_lists.cpp)
 }
 
 bool modern_host() { return host_on; }

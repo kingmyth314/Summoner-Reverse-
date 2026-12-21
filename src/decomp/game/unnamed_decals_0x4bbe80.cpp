@@ -32,8 +32,24 @@
 #endif
 
 // ---- .bss ---------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern decal_node decal_nodes[MAX_DECALS];
+#else
 decal_node decal_nodes[MAX_DECALS];   // 0x2480948
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern decal_record decal_records[MAX_DECALS];
+#else
 decal_record decal_records[MAX_DECALS];   // 0x2480a48 (init_decal_records)
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern gr_vertex decal_verts[MAX_DECALS];
+extern int decal_2483548;
+extern decal_record *decal_free;
+extern decal_record *decal_active;
+extern decal_node *decal_age;
+extern gr_vertex *decal_vert_ptrs[MAX_DECALS];
+#else
 gr_vertex decal_verts[MAX_DECALS];    // 0x2482f48
 int decal_2483548;                    // 0x2483548
 decal_record *decal_free;             // 0x248354c
@@ -51,6 +67,7 @@ gr_vertex *decal_vert_ptrs[MAX_DECALS] = {   // 0x59daf0
     &decal_verts[24], &decal_verts[25], &decal_verts[26], &decal_verts[27],
     &decal_verts[28], &decal_verts[29], &decal_verts[30], &decal_verts[31],
 };
+#endif   // data-to-rust
 
 // 0x4bbe80  Confidence: exact. static_init_decal_records: "jmp 0x4bbe90" (initialiser entry 314).
 // 0x4bbe90  Confidence: exact. init_decal_records: decal_record() for the 32 records (stride 0x128), the

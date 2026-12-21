@@ -58,7 +58,11 @@ struct pcx_header {
 };
 
 // ---- .bss ----------------------------------------------------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern int m2v_quantizer_scale;
+#else
 int m2v_quantizer_scale;      // 0x2f53aec  (name ours; written by m2v_read_slice_quantizer_scale only)
+#endif   // data-to-rust
 
 // 0x5549c0  Confidence: likely (each branch has its own next_start_code call except the picture coding
 // extension without composite display, which shares the sequence extension's: tail merging). D20900: a
@@ -364,7 +368,11 @@ int bytes_equal(ubyte *a, ubyte *b, int n)
 // ---- .data ---------------------------------------------------------------------------------------
 // 0x5ada64, between m2v_read_bitmap's ".m2v" and tga_read_header's ".tga": defined here. Set from the
 // File's path id by both TGA readers and never read (name ours).
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern int tga_last_path_id;
+#else
 int tga_last_path_id = -1;
+#endif   // data-to-rust
 
 #ifdef RUST_BITMAPS
 #define tga_read_header cpp_tga_read_header
@@ -662,6 +670,9 @@ int tga_write(const char *name, ubyte *data, int unused, int w, int h, int bpp, 
 
 // 0x5adad8: the messages walked by bm_image_error_string, one literal with embedded NULs. It lies between
 // tga_write's ".tga" and pcx_read_header's ".pcx" in .data, so it is defined here (name ours).
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern char bm_image_error_strings[156] __asm__("vsdk_targautils$_ZL22bm_image_error_strings");
+#else
 static char bm_image_error_strings[] =
     "No error.\0"
     "Error opening file.\0"
@@ -670,6 +681,7 @@ static char bm_image_error_strings[] =
     "Error reading data.\0"
     "Couldn't find palette information.\0"
     "Error writing data.";
+#endif   // data-to-rust
 
 #ifdef RUST_BITMAPS
 #define pcx_read_header cpp_pcx_read_header

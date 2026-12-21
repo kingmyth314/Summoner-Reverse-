@@ -61,15 +61,28 @@ void ls_jadetemple_murod_death_cs_end();
 void ls_jadetemple_finish();
 
 // ---- .bss (0x257e9bc-0x257e9cc) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_jadetemple_murod_intro_done;
+extern bool ls_jadetemple_tiger_dead_done;
+extern bool ls_jadetemple_murod_dead_done;
+extern bool ls_jadetemple_tg_intro_done;
+extern bool ls_jadetemple_place_pending;
+#else
 bool ls_jadetemple_murod_intro_done;                 // 0x257e9bc
 bool ls_jadetemple_tiger_dead_done;                  // 0x257e9bd
 bool ls_jadetemple_murod_dead_done;                  // 0x257e9c4
 bool ls_jadetemple_tg_intro_done;                    // 0x257e9c5
 bool ls_jadetemple_place_pending;                    // 0x257e9cc
+#endif   // data-to-rust
 // 0x4effb0  Confidence: likely. static_init_ls_jadetemple_timers: "jmp 0x4effc0".
 // 0x4effc0  Confidence: likely (one initialiser constructs both timers, fade timer first: written as one
 // declaration with two declarators). init_ls_jadetemple_timers.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_jadetemple_fade_timer;
+extern GameTimer ls_jadetemple_tiger2_timer;
+#else
 GameTimer ls_jadetemple_fade_timer, ls_jadetemple_tiger2_timer;   // 0x257e9c8, 0x257e9c0
+#endif   // data-to-rust
 
 // 0x4effe0  Confidence: exact (the two preset pairs are written as if / else with constant stores; the
 // code stores 1 or a zero register). level_script_table init.

@@ -65,11 +65,19 @@ typedef float gr_x87_t;
 #endif
 
 // ---- .data (0x5a6058-0x5a606b) -----------------------------------------------------------------------
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern float Gr_alpha_fog_ratio;
+extern float Gr_level_fog_multiplier;
+extern float gr_fade_level;
+extern float gr_gamma;
+extern int gr_gamma_percent;
+#else
 float Gr_alpha_fog_ratio = 0.8f;                      // 0x5a6058 console "alpha_fog"
 float Gr_level_fog_multiplier = 1.0f;                 // 0x5a605c console "level_fog"
 float gr_fade_level = 1.0f;                           // 0x5a6060
 float gr_gamma = 1.0f;                                // 0x5a6064
 int gr_gamma_percent = 180;                           // 0x5a6068 (name ours; written by gr_set_gamma only)
+#endif   // data-to-rust
 
 // ---- the render modes (dynamic initialisers, table 0x5887ec-0x588860) --------------------------------
 // Each initialiser is two compiler-generated functions: the table entry (`jmp` to the next one) and the
@@ -77,6 +85,38 @@ int gr_gamma_percent = 180;                           // 0x5a6068 (name ours; wr
 // gr::Mode(texture source, colour source, alpha source, alpha blend, zbuffer type, fog type).
 
 // 0x505550 init_gr_mode_25d8df4 (body 0x505560)  Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern gr::Mode gr_string_mode;
+extern gr::Mode gr_mode_25d8cdc;
+extern gr::Mode gr_mode_ui_bitmap;
+extern gr::Mode gr_bitmap_wrap_mode;
+extern gr::Mode gr_mode_automap_additive;
+extern gr::Mode gr_line_mode;
+extern gr::Mode gr_rect_mode;
+extern gr::Mode gr_mode_25d88a4;
+extern gr::Mode gr_mode_flat_alpha;
+extern gr::Mode gr_line_3d_mode;
+extern gr::Mode gr_mode_line_quad;
+extern gr::Mode gr_mode_25d88cc;
+extern gr::Mode gr_mode_particle_alpha;
+extern gr::Mode gr_mode_particle_additive;
+extern gr::Mode gr_mode_level_alpha_add;
+extern gr::Mode gr_mode_lamp_glow;
+extern gr::Mode gr_mode_25d88a0;
+extern gr::Mode gr_mode_vfx_mesh_opaque;
+extern gr::Mode gr_mode_mesh_alpha;
+extern gr::Mode gr_mode_25d8d00;
+extern gr::Mode gr_mode_shadow;
+extern gr::Mode gr_mode_25d8cd8;
+extern gr::Mode gr_mode_25d88c8;
+extern gr::Mode gr_mode_25d8dd8;
+extern gr::Mode gr_mode_vfx_flat_additive;
+extern gr::Mode gr_mode_lightmap_multitexture;
+extern gr::Mode gr_mode_25d8d18;
+extern gr::Mode gr_mode_25d8cd0;
+extern gr::Mode gr_mode_25d8ce8;
+extern gr::Mode gr_mode_25d8d14;
+#else
 gr::Mode gr_string_mode(3, 2, 3, 3, 0, 3);            // 0x25d8df4
 // 0x505580 init_gr_mode_25d8cdc (body 0x505590)  Confidence: exact.
 gr::Mode gr_mode_25d8cdc(3, 2, 3, 3, 0, 3);           // 0x25d8cdc no reader found
@@ -136,9 +176,26 @@ gr::Mode gr_mode_25d8cd0(4, 2, 3, 2, 1, 0);           // 0x25d8cd0
 gr::Mode gr_mode_25d8ce8(4, 2, 3, 2, 4, 0);           // 0x25d8ce8
 // 0x505ac0 init_gr_mode_25d8d14 (body 0x505ad0)  Confidence: exact.
 gr::Mode gr_mode_25d8d14(1, 1, 2, 3, 4, 0);           // 0x25d8d14
+#endif   // data-to-rust
 
 // 0x505af0 init_gr_screen (body 0x505b00: mov ecx, &gr_screen; jmp gr__Screen::gr__Screen)  Confidence: exact.
 // The implicit constructor exists because of the two Color members (D2000).
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern gr__Screen gr_screen;
+extern RECT gr_fullscreen_rect;
+extern float gr_color_gamma_lut[256];
+extern float gr_fade_duration;
+extern float gr_fade_time;
+extern int gr_gamma_ramp[256];
+extern bool gr_antialias_enabled;
+extern bool gr_byte_25d921d;
+extern bool gr_initialized;
+extern int Gr_show_stats;
+extern bool cmd_antialiasing_on;
+extern int gr_fade_state;
+extern bool gr_zbuffer_enabled;
+extern char ccmd_antialiasing_help[8];
+#else
 gr__Screen gr_screen;                                 // 0x25d8d30
 
 // ---- plain .bss, in address order --------------------------------------------------------------------
@@ -158,6 +215,7 @@ bool gr_zbuffer_enabled;                              // 0x25d922c (name ours; w
 // The help text of the antialiasing command is a zeroed .bss object, not a literal (push 0x25d9230 at
 // 0x505d95): an empty string. Name and size (at most 8: gr_fonts follows at 0x25d9238) ours.
 char ccmd_antialiasing_help[8];                       // 0x25d9230
+#endif   // data-to-rust
 
 // ---- console commands --------------------------------------------------------------------------------
 void cmd_level_fog();
@@ -167,7 +225,11 @@ void cmd_antialiasing();
 
 // 0x505b10 init_ccmd_level_fog_thunk  Confidence: exact. Generated: the initialiser table entry, jmp to the next.
 // 0x505b20 init_ccmd_level_fog  Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_level_fog;
+#else
 console_command ccmd_level_fog("level_fog", "Sets Gr_level_fog_multiplier", cmd_level_fog);   // 0x25d8cf0
+#endif   // data-to-rust
 
 #ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
@@ -197,7 +259,11 @@ void cmd_level_fog()
 
 // 0x505bd0 init_ccmd_alpha_fog_thunk  Confidence: exact. Generated: the initialiser table entry, jmp to the next.
 // 0x505be0 init_ccmd_alpha_fog  Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_alpha_fog;
+#else
 console_command ccmd_alpha_fog("alpha_fog", "Sets Gr_alpha_fog_ratio", cmd_alpha_fog);   // 0x25d9210
+#endif   // data-to-rust
 
 #ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
@@ -227,7 +293,11 @@ void cmd_alpha_fog()
 
 // 0x505c90 init_ccmd_gr_show_stats_thunk  Confidence: exact. Generated: the initialiser table entry, jmp to the next.
 // 0x505ca0 init_ccmd_gr_show_stats  Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_gr_show_stats;
+#else
 console_command ccmd_gr_show_stats("gr_show_stats", "Toggles Gr_show_stats", cmd_gr_show_stats);   // 0x25d8de0
+#endif   // data-to-rust
 
 #ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D
@@ -263,7 +333,11 @@ void cmd_gr_show_stats()
 // 0x505d80 init_ccmd_antialiasing_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x505d90 init_ccmd_antialiasing  Confidence: likely (the help object). Name of the object ours
 // (0x25d8e00 has no sum.symbols name).
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_antialiasing;
+#else
 console_command ccmd_antialiasing("antialiasing", ccmd_antialiasing_help, cmd_antialiasing);   // 0x25d8e00
+#endif   // data-to-rust
 
 #ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D

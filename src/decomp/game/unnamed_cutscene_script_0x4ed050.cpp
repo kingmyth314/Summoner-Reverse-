@@ -47,22 +47,42 @@
 // 0x4ed050  Confidence: exact. static_init_cutscene_object_timers: "jmp 0x4ed060" (initialiser entry 474).
 // 0x4ed060  Confidence: exact. init_cutscene_object_timers: the implicit constructor of the 32 records (one
 // GameTimer each, at +0x518; the loop starts at 0x2574480 = record 0 + 0x518).
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern script_object cutscene_script_objects[MAX_CUTSCENE_SCRIPT_OBJECTS];
+#else
 script_object cutscene_script_objects[MAX_CUTSCENE_SCRIPT_OBJECTS];   // 0x2573f68
+#endif   // data-to-rust
 // 0x4ed080  Confidence: likely. static_init_empty_4ed090: "jmp 0x4ed090" (initialiser entry 475).
 // 0x4ed090  Confidence: likely. init_empty_4ed090: a bare RET, the dynamic initialiser of an array whose
 // element constructor is inline and empty: the navpoint table (navpoint holds a vector3, whose default
 // constructor is `vector3() {}`). Which object it is cannot be seen in the code (D5306).
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern navpoint cutscene_navpoints[MAX_CUTSCENE_NAVPOINTS];
+extern char cutscene_script_string_buffer[0x2800];
+#else
 navpoint cutscene_navpoints[MAX_CUTSCENE_NAVPOINTS];  // 0x256b750 (0x200 records, up to 0x2571750)
 // 0x4ed0a0  Confidence: exact. static_init_stringpool_2571750: calls 0x4ed0b0, then "jmp 0x4ed0d0".
 // 0x4ed0b0  Confidence: exact. init_stringpool_2571750: StringPool(buffer, 0x2800, false).
 // 0x4ed0d0  Confidence: exact. register_atexit_stringpool_2571750: atexit(0x4ed0e0).
 // 0x4ed0e0  Confidence: exact. atexit_dtor_stringpool_2571750: "mov ecx, 0x2571750 / jmp ~StringPool".
 char cutscene_script_string_buffer[0x2800];           // 0x2571764 (name ours)
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern StringPool cutscene_script_stringpool;
+#else
 StringPool cutscene_script_stringpool(cutscene_script_string_buffer, 0x2800, false);   // 0x2571750
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern int cutscene_script_object_count;
+extern int cutscene_navpoint_count;
+extern float cutscene_time;
+extern char cutscene_script_name[0x24];
+#else
 int cutscene_script_object_count;                     // 0x257e968
 int cutscene_navpoint_count;                          // 0x257e96c
 float cutscene_time;                                  // 0x257e970
 char cutscene_script_name[0x24];                      // 0x257e974 "" when no script is loaded
+#endif   // data-to-rust
 
 #ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PATH_ASSETS
@@ -178,11 +198,17 @@ void cutscene_script_unload()
 #ifdef RUST_GAME_MISC
 #undef cutscene_script_unload
 #endif
+#ifdef RUST_EDITOR_WORLD
+#define cutscene_script_rewind_actors cpp_cutscene_script_rewind_actors
+#endif
 // 0x4ed550  Confidence: exact. The script editor's "< Time": the clock to 0, the saved equipment put back,
 // the cutscene actors back on their start navpoints (position, heading, layer; AI reset, flag 0x1000
 // cleared) and every cutscene script object to its start (cur_action -1).
 void cutscene_script_rewind_actors()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef cutscene_script_rewind_actors
+#endif
     item_info *old1;
     item_info *old2;
     Character *c;

@@ -45,6 +45,12 @@
 #define SCRIPT_INTERNAL_CPP "D:\\projects\\Summoner\\pccode\\levelscripts\\script_internal.cpp"
 
 // ---- .data (0x5a045c-0x5a04ef) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern const char *script_action_names[NUM_SCRIPT_ACTIONS];
+extern const char *script_navpoint_type_names[4];
+extern cutscene_saved_item cutscene_saved_equipment[MAX_CUTSCENE_SAVED_ITEMS];
+extern int cutscene_saved_equipment_count;
+#else
 const char *script_action_names[NUM_SCRIPT_ACTIONS] = {      // 0x5a045c
     "walk to", "run to", "move through", "wait at", "wander", "wander for", "do state", "play action",
     "play .mvf", "play effect", "turn hostile", "wait for go", "say", "die", "label", "goto", "no block",
@@ -57,6 +63,7 @@ const char *script_navpoint_type_names[4] = { "level", "cutscene", "camera", "am
 // ---- .bss (0x2546760-0x2546823) ----------------------------------------------------------------------
 cutscene_saved_item cutscene_saved_equipment[MAX_CUTSCENE_SAVED_ITEMS];   // 0x2546760
 int cutscene_saved_equipment_count;                                      // 0x2546820
+#endif   // data-to-rust
 
 // ---- the two file name helpers before the parsers (0x4db250-0x4db33e, untagged; D5601) ---------------
 #ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md

@@ -35,8 +35,13 @@ void ls_khosanilab2_pyrul_death_cs_end();
 #endif
 
 // ---- .bss (0x257e9f8-0x257e9f9) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_khosanilab2_pyrulstart_done;
+extern bool ls_khosanilab2_trapped_pyrul_done;
+#else
 bool ls_khosanilab2_pyrulstart_done;                 // 0x257e9f8 the Pyrul music was started
 bool ls_khosanilab2_trapped_pyrul_done;              // 0x257e9f9 the lab music is back
+#endif   // data-to-rust
 
 // 0x4f2250  Confidence: exact. level_script_table init (stage 17): gate A open, gate B shut, Pyrul out of
 // combat until his intro ends.

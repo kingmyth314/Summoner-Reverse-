@@ -25,6 +25,23 @@
 #endif
 
 // ---- .data -----------------------------------------------------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern int lights_max_per_object;
+extern float light_ambient_r;
+extern float light_ambient_g;
+extern float light_ambient_b;
+extern int lights_selection_counts[MAX_LIGHT_SELECTIONS];
+extern light *lights_selection[MAX_LIGHT_SELECTIONS][MAX_LIGHTS];
+extern light lights[MAX_LIGHTS];
+extern light light_list_head;
+extern int light_change_count;
+extern int light_count;
+extern int lights_selection_depth;
+extern bool lights_detail_flag;
+extern bool lights_dynamic_enabled;
+extern int lights_shade_calls;
+extern int lights_shade_light_total;
+#else
 int lights_max_per_object = 2;                    // 0x5a8900
 float light_ambient_r = 1.0f;                     // 0x5a8904
 float light_ambient_g = 1.0f;                     // 0x5a8908
@@ -44,6 +61,7 @@ bool lights_detail_flag;                          // 0x2cb45c0
 bool lights_dynamic_enabled;                      // 0x2cb45c1
 int lights_shade_calls;                           // 0x2cb45c4
 int lights_shade_light_total;                     // 0x2cb45c8
+#endif   // data-to-rust
 
 #ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS

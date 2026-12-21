@@ -45,7 +45,11 @@
 // Root bone handling in build_bone_matrices: true = the root bone is placed at pos + its animated
 // position; false = its motion is tracked for get_motion_delta. GameInit sets it to false (0x43da4a).
 // Label ours.
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern bool ci_root_to_position;
+#else
 bool ci_root_to_position = true;      // 0x5a8484
+#endif   // data-to-rust
 
 // ---- .bss (0x2710ec0-0x272281f) ---------------------------------------------------------------------
 // The console command is defined first: its object is first in .bss and its two literals are first in
@@ -53,16 +57,26 @@ bool ci_root_to_position = true;      // 0x5a8484
 // function of the unit (initialiser table 0x588908). Confidence: likely.
 // 0x51b5c0 init_ccmd_high_lod_thunk (jmp 0x51b5d0) /
 // 0x51b5d0 init_ccmd_high_lod: compiler-generated (console_command::console_command, ret).
+#ifdef RUST_DATA_ANIM_HAND   // data-to-rust
+extern console_command ccmd_high_lod;
+#else
 console_command ccmd_high_lod("high_lod", "Toggles High_lod", cmd_high_lod);   // 0x2710ec0
+#endif   // data-to-rust
 
 // 0x5194b0 thunk / 0x5194c0 and
 // 0x5194e0 init_vertex_buf_2719b70 (thunk) / 0x5194f0: the dynamic initialisers (vector constructor
 // iterator with the out-of-line vector3() constructor; no destructor, so no atexit). Initialiser table
 // entries 0x588900 / 0x588904. Nothing else references the two buffers. Labels ours. Confidence: likely.
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern vector3 ci_vertex_buf_a[3000];
+extern vector3 ci_vertex_buf_b[3000];
+extern bool High_lod;
+#else
 vector3 ci_vertex_buf_a[3000];        // 0x2710ed0
 vector3 ci_vertex_buf_b[3000];        // 0x2719b70
 
 bool High_lod;                        // 0x2722810
+#endif   // data-to-rust
 // 0x2722818: the "" passed to mem_report_line by report_memory (an all-zero literal in .bss).
 
 #ifndef RUST_CHARACTER_INSTANCE_RETIRED   // link-build --retire: src/rust/notes/retire.md

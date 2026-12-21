@@ -18,9 +18,15 @@
 #endif
 
 // ---- .bss -------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern gr_poly_split_rec *gr_poly_split_free_list;
+extern gr_poly_split_rec gr_poly_split_pool[GR_POLY_SPLIT_POOL];
+extern gr_poly_split_rec *gr_poly_split_active_list;
+#else
 gr_poly_split_rec *gr_poly_split_free_list;          // 0x2f8f750
 gr_poly_split_rec gr_poly_split_pool[GR_POLY_SPLIT_POOL];   // 0x2f8f758
 gr_poly_split_rec *gr_poly_split_active_list;        // 0x2f91a58
+#endif   // data-to-rust
 
 #ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)

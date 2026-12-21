@@ -16,6 +16,8 @@ import { join, resolve, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cargoBuildRust } from "./rust-build.mjs";
 import { writeX64AddrTable } from "./addr-table.mjs";
+import { parseData, SWITCHES } from "./data-groups.mjs";
+import { createHash } from "node:crypto";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -249,7 +251,7 @@ if (retire && flag("--rust-check")) { console.error("--retire cannot go with --r
 const rustCheck = flag("--rust-check"), rust = rustCheck || flag("--rust") || !!retire;
 if (rust && !x64) { console.error("--rust / --rust-check need --compiler clang --arch x64 (the Rust port is 64-bit only)"); process.exit(2); }
 // Round 1 of the parallel port (2026-12-13): one define pair per module slot; each module's files are its own.
-const RUST_MODULES = ["PFGEOM", "PATHFINDING", "COMBAT", "GHOST_RIDER", "CAMERA", "MATRIX", "KHOSANI_LAB", "LOCALIZE", "PARTY_INVENTORY", "AI_THINK", "GAMETARGET", "PHOENIX", "AI", "AI_COMBAT", "AI_MOVE", "BOSS_AI", "SERPENT", "TIGER", "SMALL_BOSSES", "PLAYER", "ITEMS", "VECQUAT", "CHARACTER_INSTANCE", "OBJECTS", "AI_GROUPS", "CHARACTERS", "AVOIDANCE", "GOALS_DOORS", "SPELLS", "GAMEPLAY", "PYRUL_MACHIVAL", "LATE_BOSSES", "TENTACLE", "EVIL_JOSEPH", "SKELETON", "CUTSCENE", "CHARACTERINFO", "VISIBILITY_STATES", "CONVERSATION", "FX", "EFFECT_MEM", "VFX", "PARSE_STRINGS", "CA_MESH", "MAINMENU", "REGISTRY", "LS_CORE", "LS_COMMON", "LS_LENELE", "LS_WORLD", "LS_IONA", "LS_WOLONG", "LS_TEMPLES", "HARNESS", "UI_SCREENS", "GAME_MISC", "ENGINE_MISC", "VFILE", "FILES", "MEM_TIME", "INPUT_OS", "UI_GADGET", "UI_WIDGETS", "UI_WINDOW", "UI_CORE", "HUD", "DIALOGUE", "INVENTORY", "SHOPS", "STATUS", "SKILL_SPELL", "SAVELOAD", "OPTIONS", "AUTOMAP", "SIDE_SCREENS", "SOUND_LIB", "DS_LAYER", "SNDSTREAM", "GAME_SOUND", "RENDER_SCENE", "SCENE_EFFECTS", "LEVEL_LOAD", "LIGHTS", "GR3D", "GR2D", "VFX_LINES", "GL_BACKEND", "BITMAPS", "LEVELRENDER", "CHAR_HARM", "CHAR_MOTION", "CHAR_RECORDS", "ALLOCATORS", "FILE_OBJECTS", "TABLES_GAME", "TABLES_LEVELS", "PATH_ASSETS", "OBJECT_LIFE", "MAIN_LOOP", "CONSOLE_SAVES"];  // round 2: 2026-12-13; round 3: 2026-12-14; round 4 and 5: 2026-12-15; round 6: 2026-12-16; round 7: 2026-12-16; round 8: 2026-12-17; round 9: 2026-12-17; round 10: 2026-12-18; round 11: 2026-12-19; round 12: 2026-12-20
+const RUST_MODULES = ["PFGEOM", "PATHFINDING", "COMBAT", "GHOST_RIDER", "CAMERA", "MATRIX", "KHOSANI_LAB", "LOCALIZE", "PARTY_INVENTORY", "AI_THINK", "GAMETARGET", "PHOENIX", "AI", "AI_COMBAT", "AI_MOVE", "BOSS_AI", "SERPENT", "TIGER", "SMALL_BOSSES", "PLAYER", "ITEMS", "VECQUAT", "CHARACTER_INSTANCE", "OBJECTS", "AI_GROUPS", "CHARACTERS", "AVOIDANCE", "GOALS_DOORS", "SPELLS", "GAMEPLAY", "PYRUL_MACHIVAL", "LATE_BOSSES", "TENTACLE", "EVIL_JOSEPH", "SKELETON", "CUTSCENE", "CHARACTERINFO", "VISIBILITY_STATES", "CONVERSATION", "FX", "EFFECT_MEM", "VFX", "PARSE_STRINGS", "CA_MESH", "MAINMENU", "REGISTRY", "LS_CORE", "LS_COMMON", "LS_LENELE", "LS_WORLD", "LS_IONA", "LS_WOLONG", "LS_TEMPLES", "HARNESS", "UI_SCREENS", "GAME_MISC", "ENGINE_MISC", "VFILE", "FILES", "MEM_TIME", "INPUT_OS", "UI_GADGET", "UI_WIDGETS", "UI_WINDOW", "UI_CORE", "HUD", "DIALOGUE", "INVENTORY", "SHOPS", "STATUS", "SKILL_SPELL", "SAVELOAD", "OPTIONS", "AUTOMAP", "SIDE_SCREENS", "SOUND_LIB", "DS_LAYER", "SNDSTREAM", "GAME_SOUND", "RENDER_SCENE", "SCENE_EFFECTS", "LEVEL_LOAD", "LIGHTS", "GR3D", "GR2D", "VFX_LINES", "GL_BACKEND", "BITMAPS", "LEVELRENDER", "CHAR_HARM", "CHAR_MOTION", "CHAR_RECORDS", "ALLOCATORS", "FILE_OBJECTS", "TABLES_GAME", "TABLES_LEVELS", "PATH_ASSETS", "OBJECT_LIFE", "MAIN_LOOP", "CONSOLE_SAVES", "LISTBOX", "EDITOR_FILES", "EDITOR_WINDOWS", "EDITOR_WORLD"];  // round 2: 2026-12-13; round 3: 2026-12-14; round 4 and 5: 2026-12-15; round 6: 2026-12-16; round 7: 2026-12-16; round 8: 2026-12-17; round 9: 2026-12-17; round 10: 2026-12-18; round 11: 2026-12-19; round 12: 2026-12-20; round 13: 2026-12-21
 if (rust) defines.push(...RUST_MODULES.map((m) => "RUST_" + m), ...(rustCheck ? RUST_MODULES.map((m) => "RUST_" + m + "_CHECK") : []));
 if (retire) defines.push(...retires.map((r) => r.define));
 // Round 12's pilots (2026-12-20, src/rust/notes/pilots-r12.md). Cargo never sees the C++ defines, so the Rust side of each pilot is a
@@ -257,7 +259,27 @@ if (retire) defines.push(...retires.map((r) => r.define));
 // retired_ls_common only when --retire lists ls_common. A normal --rust build passes no feature and links the same library as before.
 const dataPilot = defines.includes("RUST_DATA_PILOT");
 if (dataPilot && !rust) { console.error("--define RUST_DATA_PILOT needs --rust (or --retire)"); process.exit(2); }
-const rustFeatures = [...(dataPilot ? ["data_pilot"] : []), ...(retireNames.includes("ls_common") ? ["retired_ls_common"] : [])].join(",");
+// --data LIST (round 13, 2026-12-21, src/rust/notes/data-move.md): the C++ data objects of the listed unit groups come from Rust
+// (tools/data-groups.mjs; "first_auto,ui_hand", "auto" = every group's AUTO, "all"). Each switch is a define for the C++ guards
+// (RUST_DATA_<GROUP>_AUTO / _HAND) and a cargo feature (data_<group>_auto / _hand). Works with --rust, --rust-check and --retire; own
+// output folder and exe name, and cargo's own target folder per feature set, so no other build changes.
+let dataSwitches = [];
+if (flag("--data")) {
+  if (!rust) { console.error("--data needs --rust, --rust-check or --retire"); process.exit(2); }
+  try { dataSwitches = parseData(opt("--data")); } catch (e) { console.error("--data: " + e.message); process.exit(2); }
+  defines.push(...dataSwitches.map((s) => "RUST_DATA_" + s.toUpperCase()));
+}
+if (!flag("--data") && defines.some((d) => /^RUST_DATA_\w+_(AUTO|HAND)$/.test(d))) { console.error("use --data, not --define RUST_DATA_*: the Rust side needs its cargo feature"); process.exit(2); }
+const dataHash = (l) => createHash("sha1").update(l.join(",")).digest("hex").slice(0, 6);
+const dataAuto = SWITCHES.filter((s) => s.endsWith("_auto"));
+const dataTag = !dataSwitches.length ? "" : dataSwitches.length === SWITCHES.length ? "-data-all" : dataSwitches.join() === dataAuto.join() ? "-data-auto"
+  : dataSwitches.length <= 3 ? "-data-" + dataSwitches.join("-") : `-data-${dataSwitches.length}groups-${dataHash(dataSwitches)}`;
+// --data-ref: the reference objects tools/data-to-rust.mjs and tools/data-check.mjs read: the units of a --rust build with every data
+// group off, compiled with -fdata-sections (one section per object, so its size and alignment are exact)
+// and -fstandalone-debug (every type described in every object). Nothing is linked.
+const dataRef = flag("--data-ref");
+if (dataRef && (!rust || rustCheck || retire || dataSwitches.length)) { console.error("--data-ref goes with --rust alone"); process.exit(2); }
+const rustFeatures = [...(dataPilot ? ["data_pilot"] : []), ...dataSwitches.map((s) => "data_" + s), ...(retireNames.includes("ls_common") ? ["retired_ls_common"] : [])].join(",");
 // --profile-units U1,U2 (2026-12-13, round 2 of the Rust port; 64-bit clang only): the listed units (paths as in
 // vc6-matches.txt, e.g. game/gametarget.cpp) are compiled with clang's source-based coverage
 // (-fprofile-instr-generate -fcoverage-mapping) and the exe links the profile runtime; it writes a .profraw at a normal
@@ -267,7 +289,7 @@ const profileUnits = opt("--profile-units") ? opt("--profile-units").split(",").
 if (profileUnits.length && !x64) { console.error("--profile-units needs --compiler clang --arch x64"); process.exit(2); }
 const profileFlags = ["-fprofile-instr-generate", "-fcoverage-mapping"];
 // More than four retired modules: their number only (all 56 names make a file name Windows refuses; round 11).
-const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireNames.length > 4 ? `${retireNames.length}modules` : retireNames.join("-")}` : "") + (dataPilot ? "-datapilot" : "") + (profileUnits.length ? "-prof" : "");
+const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireNames.length > 4 ? `${retireNames.length}modules` : retireNames.join("-")}` : "") + (dataPilot ? "-datapilot" : "") + dataTag + (dataRef ? "-dataref" : "") + (profileUnits.length ? "-prof" : "");
 // VULKAN_SDK: see the in-source host below (the Vulkan back end, L4).
 const vulkanSdk = x64 && process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h")) ? process.env.VULKAN_SDK : null;
 const exeName = config.name + (useClang ? "-clang" : "") + (x64 ? "-x64" : "") + rustSuffix;
@@ -299,7 +321,7 @@ const run = (exe, argv, cwd = out) => {
 // x64: -ffp-eval-method=double evaluates float expressions in double until they are stored, as the original's x87
 // code does at the C runtime's 53-bit precision (FLT_EVAL_METHOD 1). Without it SSE rounds every float product, and
 // e.g. the shop's (int)(20 * 0.7f) became 14 instead of 13 (docs/future/modern-port.md, 2026-10-26).
-const clangFlags = [...(x64 ? ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eval-method=double"]
+const clangFlags = [...(x64 ? ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eval-method=double", ...(dataRef ? ["-fdata-sections", "-fstandalone-debug"] : [])]
   : ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility", "-fms-compatibility-version=12.0", "-march=pentiumpro", "-mfpmath=387"]),
   "-fno-strict-aliasing", "-fno-exceptions", "-fno-cxx-exceptions", "-fno-sized-deallocation", "-O2",
   "-Wall", "-Wextra", "-Wno-unused-variable", "-Wno-unused-parameter", "-Wno-unused-but-set-variable", "-Wno-unused-function",
@@ -370,6 +392,12 @@ for (const u of units) {
     : run("CL.EXE", ["/nologo", "/c", ...f, ...defines.map((d) => `/D${d}`), `/Fo${obj}`, cpp]);
   compiled++;
   if (/error C\d+|error:|\(exit/.test(text)) { failed++; console.log(`compile failed: ${u}\n${text.split("\n").filter((x) => /error/.test(x)).slice(0, 5).join("\n")}`); }
+}
+if (dataRef) {
+  writeFileSync(join(out, "objs.rsp"), objs.map((o) => `"${o}"`).join("\r\n") + "\r\n");
+  if (!failed) writeFileSync(definesFile, definesNow + "\n");
+  console.log(`${units.length} units (${compiled} compiled, ${failed} failed): the data reference, not linked\n-> ${out}`);
+  process.exit(failed ? 1 : 0);
 }
 // The fixed and experimental builds' feature units (src/decomp/experimental/*.cpp, docs/experimental-build.md): not
 // part of Sum.exe, so not in vc6-matches.txt; compiled with FIXED_BUILD (autosave.cpp's body is EXPERIMENTAL_BUILD only).
@@ -497,7 +525,7 @@ if (!x64 && (!existsSync(join(stubDir, "EAX.lib")) || flag("--recompile"))) {
 }
 
 // The Rust pilot's static library goes after the objects (cargo rebuilds it only when its sources changed).
-if (rust) { objs.push(cargoBuildRust(repo, rustFeatures ? { features: rustFeatures } : {})); console.log(`Rust: ${objs[objs.length - 1]}${rustCheck ? " (check mode)" : ""}`); }
+if (rust) { objs.push(cargoBuildRust(repo, rustFeatures ? { features: rustFeatures, tag: dataTag && !dataPilot ? "rust-pathfinding" + dataTag + (retireNames.includes("ls_common") ? "-retired_ls_common" : "") + (opt("--out") ? "-" + basename(out) : "") : undefined } : {})); console.log(`Rust: ${objs[objs.length - 1]}${rustCheck ? " (check mode)" : ""}`); }
 writeFileSync(join(out, "objs.rsp"), objs.map((o) => `"${o}"`).join("\r\n") + "\r\n");
 const libs = ["kernel32.lib", "user32.lib", "gdi32.lib", "winmm.lib", "advapi32.lib", "shell32.lib", "ole32.lib", "wsock32.lib",
   "ddraw.lib", "dsound.lib", "dinput.lib", "dxguid.lib", "opengl32.lib", "glu32.lib", "comdlg32.lib", "version.lib", "rasapi32.lib",

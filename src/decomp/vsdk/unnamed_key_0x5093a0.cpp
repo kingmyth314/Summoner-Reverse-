@@ -35,6 +35,12 @@
 #endif
 
 // ---- .data (0x5a64bc-0x5a6cbf) -------------------------------------------------------------------------
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern bool key_repeat_enabled;
+extern int key_ascii_table[128];
+extern int key_ascii_table_shifted[128];
+extern const char *key_names[256];
+#else
 bool key_repeat_enabled = true;                      // 0x5a64bc held keys repeat in the queue (key_init sets it; name ours)
 // key_to_ascii: scan code -> character, 0xff none (128 entries each; key_to_ascii reads the first 127).
 int key_ascii_table[128] = {                         // 0x5a64c0
@@ -97,6 +103,7 @@ const char *key_names[256] = {                             // 0x5a68c0
     "", "", "", "", "", "", "", "",
     "", "", "", "", "", "", "", ""
 };
+#endif   // data-to-rust
 
 // ---- .bss (0x25d94e0-0x25daa77) ------------------------------------------------------------------------
 // The queue, the per-key time and count tables and the queue indices are one object (D14001): key_flush
@@ -115,7 +122,11 @@ struct key_tables {
     int queue_tail;                    // 0x25da944
 };
 LAYOUT_CHECK(key_tables, sizeof(key_tables) == 0x1468);
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern key_tables key_tab;
+#else
 key_tables key_tab;                                  // 0x25d94e0
+#endif   // data-to-rust
 #define key_queue key_tab.queue
 #define key_queue_times key_tab.queue_times
 #define key_down_timestamps key_tab.timestamps
@@ -125,6 +136,18 @@ key_tables key_tab;                                  // 0x25d94e0
 #define key_release_counts key_tab.release_counts
 #define key_queue_head key_tab.queue_head
 #define key_queue_tail key_tab.queue_tail
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern int key_last_released;
+extern bool key_down_state[256];
+extern int key_last_pressed;
+extern int key_layout;
+extern CRITICAL_SECTION key_lock;
+extern unsigned int key_last_event_time;
+extern bool key_inited;
+extern bool key_numlock_restore;
+extern bool key_numlock_fix_enabled;
+extern bool key_debug_modifier;
+#else
 int key_last_released;                               // 0x25da948 (written only; name ours)
 bool key_down_state[256];                           // 0x25da94c
 int key_last_pressed;                                // 0x25daa4c (written only; name ours)
@@ -135,6 +158,7 @@ bool key_inited;                                     // 0x25daa74
 bool key_numlock_restore;                            // 0x25daa75
 bool key_numlock_fix_enabled;                        // 0x25daa76
 bool key_debug_modifier;                             // 0x25daa77
+#endif   // data-to-rust
 
 #ifdef RUST_INPUT_OS
 #define key_mark cpp_key_mark

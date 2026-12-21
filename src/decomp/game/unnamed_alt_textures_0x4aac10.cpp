@@ -30,10 +30,17 @@
 #define MAX_ALT_TEXTURES      15         // alt_texture_set::bitmaps / names (not checked, D5207)
 
 // ---- .bss (0x2476bb8-0x24794bb), address order. Names ours. ---------------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern alt_texture_set *alt_texture_lists[MAX_ALT_TEXTURE_BASES];
+extern char alt_texture_bases[MAX_ALT_TEXTURE_BASES][ALT_TEXTURE_BASE_LEN];
+extern int alt_texture_counts[MAX_ALT_TEXTURE_BASES];
+extern int num_alt_texture_bases;
+#else
 alt_texture_set *alt_texture_lists[MAX_ALT_TEXTURE_BASES];          // 0x2476bb8 operator new'd arrays
 char alt_texture_bases[MAX_ALT_TEXTURE_BASES][ALT_TEXTURE_BASE_LEN]; // 0x2476fb8 "$Base:" names
 int  alt_texture_counts[MAX_ALT_TEXTURE_BASES];                     // 0x24790b8 sets per base
 int  num_alt_texture_bases;                                         // 0x24794b8
+#endif   // data-to-rust
 
 #ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD

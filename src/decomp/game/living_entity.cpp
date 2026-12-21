@@ -119,6 +119,15 @@ inline int mesh_tag(ca_character *ch, const char *name)
 // -0.01, 0.55, 0.9, -8, -10, -20, -7, 20, 0.04, 0.15, 0.77, 0.3, 20, 0.025, -999999). The other
 // constants are shared __real@ constants of earlier units (0.5 0x57e6b0, 100 0x57e6b4, 1.0 0x57e990,
 // 10 0x57eb7c, 0 0x57eb84, ...).
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern const unsigned int team_enemy_masks[4];
+extern int Character_los_enabled;
+extern const char *locomotion_anim_names[NUM_LOCO_ANIMS];
+extern float Chance_to_drop_gold;
+extern bool Use_spell_ap;
+extern int character_speech_times[3];
+extern int hero_model_prefix_table[4];
+#else
 const unsigned int team_enemy_masks[4] = { 0xc, 0, 0xb, 7 };   // 0x581904
 
 // ---- .data (0x599644-0x5996b3, the literals follow from 0x5996b4) --------------------------------
@@ -132,6 +141,7 @@ float Chance_to_drop_gold = 0.25f;    // 0x599690 "chance_gold"
 bool Use_spell_ap = true;             // 0x599694 "Spell_ap"
 int character_speech_times[3] = { 250, 312, 400 };   // 0x599698 (label ours; character_say)
 int hero_model_prefix_table[4] = { 6, 6, 2, 2 };     // 0x5996a4 (label ours; character_hero_model_prefix)
+#endif   // data-to-rust
 
 // ---- .bss (0x8eca30-0x94173c, interleaved with combat.cpp's; see the console commands) ----------
 // The compiler-generated static initialisers of the unit's objects (frame-pointer wrappers, as in
@@ -140,12 +150,17 @@ int hero_model_prefix_table[4] = { 6, 6, 2, 2 };     // 0x5996a4 (label ours; ch
 // 0x44da00 init_living_entity_8eca60: the constructor on 0x8eca60. Confidence: exact.
 // 0x44da10 register_dtor_living_entity_8eca60: atexit(0x44da30). Confidence: exact.
 // 0x44da30 dtor_living_entity_8eca60: the destructor. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern Character living_list;
+extern Character living_list_inactive;
+#else
 Character living_list;                // 0x8eca60
 // 0x44da40 sinit_living_entity_8ed1e8. Confidence: exact.
 // 0x44da50 init_living_entity_8ed1e8. Confidence: exact.
 // 0x44da60 register_dtor_living_entity_8ed1e8: atexit(0x44da80). Confidence: exact.
 // 0x44da80 dtor_living_entity_8ed1e8. Confidence: exact.
 Character living_list_inactive;       // 0x8ed1e8
+#endif   // data-to-rust
 // 0x44db50 sinit_living_entity_pool_8ed980. Confidence: exact.
 // 0x44db60 init_living_entity_pool_8ed980: eh vector constructor iterator (0xaf x 0x788, constructor,
 //          destructor). Confidence: exact.
@@ -176,16 +191,36 @@ static characters_pool_lifetime characters_pool_lifetime_object;
 // 0x44da90 init_gametimer_array_93ff80_thunk: call init. Confidence: exact.
 // 0x44daa0 init_gametimer_array_93ff80: the compiler's construction loop for the GameTimer at +8 of
 //          each record (count 100, stride 0xc; no destructor, so no atexit). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern spell_cooldown spell_cooldowns[MAX_SPELL_COOLDOWNS];
+#else
 spell_cooldown spell_cooldowns[MAX_SPELL_COOLDOWNS];  // 0x93ff78
+#endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern character_speech_record character_speech[MAX_CHARACTER_SPEECH];
+extern layer_lobj_list *level_layer_ground[20];
+#else
 character_speech_record character_speech[MAX_CHARACTER_SPEECH];   // 0x940438
 layer_lobj_list *level_layer_ground[20];   // 0x9414b8 (filled by level_load_layers)
+#endif   // data-to-rust
 // 0x44daf0 init_gametimer_array_941514_thunk. Confidence: exact.
 // 0x44db00 init_gametimer_array_941514: count 0x6c, stride 4. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern GameTimer spell_global_timers[MAX_SPELLS];
+#else
 GameTimer spell_global_timers[MAX_SPELLS];             // 0x941514
+#endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern move_fade move_fades[MAX_MOVE_FADES];
+extern bool Players_immortal;
+extern bool No_resist;
+extern int move_play_serial;
+#else
 move_fade move_fades[MAX_MOVE_FADES];  // 0x9416c8
 bool Players_immortal;                // 0x941704
 bool No_resist;                       // 0x941705
 int move_play_serial;                 // 0x941708
+#endif   // data-to-rust
 // Bloodspots (0x94173c) and Debug_death (.data 0x59a16c) are combat.cpp's (D6100).
 
 #ifdef RUST_CHAR_HARM
@@ -5865,7 +5900,11 @@ int Character::get_move_effect()
 
 // 0x461860 init_ccmd_immortal_thunk: calls the initialiser (frame-pointer wrapper). Confidence: exact.
 // 0x461870 init_ccmd_immortal: the console_command constructor. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_immortal;
+#else
 console_command ccmd_immortal("immortal", "Toggles Players_immortal", cmd_immortal);   // 0x8ed970
+#endif   // data-to-rust
 
 #ifdef RUST_CHAR_HARM
 #define cmd_immortal cpp_cmd_immortal
@@ -5901,7 +5940,11 @@ void cmd_immortal()
 
 // 0x461980 init_ccmd_health_thunk: calls the initialiser (frame-pointer wrapper). Confidence: exact.
 // 0x461990 init_ccmd_health: the console_command constructor. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_health;
+#else
 console_command ccmd_health("health", "Sets the percentage health for the debug object", cmd_health);   // 0x941508
+#endif   // data-to-rust
 
 #ifdef RUST_CHAR_HARM
 #define cmd_health cpp_cmd_health
@@ -6922,7 +6965,11 @@ const char *Character::hero_model_prefix()
 
 // 0x463050 init_ccmd_chance_gold_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463060 init_ccmd_chance_gold: the console_command constructor. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_chance_gold;
+#else
 console_command ccmd_chance_gold("chance_gold", "Sets Chance_to_drop_gold", cmd_chance_gold);   // 0x8eca30
+#endif   // data-to-rust
 
 #ifdef RUST_CHAR_RECORDS
 #define cmd_chance_gold cpp_cmd_chance_gold
@@ -6950,7 +6997,11 @@ void cmd_chance_gold()
 
 // 0x463110 init_ccmd_kill_summon_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463120 init_ccmd_kill_summon: the console_command constructor. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_kill_summon;
+#else
 console_command ccmd_kill_summon("kill_summon", "kills off friendly summoned creature", cmd_kill_summon);   // 0x8eca50
+#endif   // data-to-rust
 
 #ifdef RUST_CHAR_HARM
 #define cmd_kill_summon cpp_cmd_kill_summon
@@ -6975,7 +7026,11 @@ void cmd_kill_summon()
 
 // 0x463180 init_ccmd_no_resist_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463190 init_ccmd_no_resist: the console_command constructor. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_no_resist;
+#else
 console_command ccmd_no_resist("no_resist", "Toggles No_resist", cmd_no_resist);   // 0x940428
+#endif   // data-to-rust
 
 #ifdef RUST_CHAR_HARM
 #define cmd_no_resist cpp_cmd_no_resist
@@ -7010,7 +7065,11 @@ void cmd_no_resist()
 
 // 0x463270 init_ccmd_Spell_ap_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463280 init_ccmd_Spell_ap: the console_command constructor. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_Spell_ap;
+#else
 console_command ccmd_Spell_ap("Spell_ap", "Toggles Use_spell_ap", cmd_Spell_ap);   // 0x8eca40
+#endif   // data-to-rust
 
 #ifdef RUST_CHAR_HARM
 #define cmd_Spell_ap cpp_cmd_Spell_ap

@@ -38,6 +38,35 @@
 // 0x5450f0 init_gr_mode_slots_2ee45d8 (jmp 0x545100: `vector constructor iterator` over the four pass
 // records with their implicit constructor 0x546110): compiler-generated. Confidence: likely. The table
 // order (0x5889fc the vertices, 0x588a00 the passes) is the definition order.
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern gr_vertex gr_poly_clip_vertices[GR_POLY_MAX_CLIP_VERTS];
+extern gr_tmapper_pass gr_poly_texture_slots[GR_POLY_MAX_PASSES];
+extern bool gr_poly_active;
+extern gr_poly_vertex_rec gr_poly_clip_records[GR_POLY_MAX_CLIP_VERTS];
+extern ubyte *gr_poly_buffer_polys[GR_POLY_BUFFER_MAX_POLYS + 1];
+extern float gr_poly_depth;
+extern gr_poly_vertex_rec gr_poly_vertices[GR_POLY_MAX_VERTS];
+extern ubyte gr_poly_buffer[GR_POLY_BUFFER_SIZE];
+extern bool gr_poly_multitexture;
+extern gr_poly_vertex_rec *gr_poly_clip_vertex_ptrs[GR_POLY_MAX_CLIP_VERTS];
+extern bool gr_poly_fixed_depth;
+extern int gr_poly_clip_vertex_count;
+extern bool gr_poly_clip_verts_ready;
+extern bool gr_poly_in_progress;
+extern int gr_poly_num_vertices;
+extern int gr_poly_num_textures;
+extern gr_tmapper_pass *gr_poly_cur_texture;
+extern int gr_poly_cur_texture_index;
+extern gr_poly_vertex_rec *gr_poly_uv_cursor;
+extern gr_poly_vertex_rec *gr_poly_rgb_cursor;
+extern gr_poly_vertex_rec *gr_poly_alpha_cursor;
+extern int gr_poly_arg2;
+extern int gr_poly_buffer_count;
+extern ubyte *gr_poly_buffer_limit;
+extern ubyte *gr_poly_buffer_last;
+extern ubyte *gr_poly_buffer_ptr;
+extern bool gr_poly_buffer_first_overflow;
+#else
 gr_vertex gr_poly_clip_vertices[GR_POLY_MAX_CLIP_VERTS];   // 0x2ee6338
 gr_tmapper_pass gr_poly_texture_slots[GR_POLY_MAX_PASSES];   // 0x2ee45d8
 bool gr_poly_active;                                    // 0x2ee4628
@@ -67,6 +96,7 @@ ubyte *gr_poly_buffer_limit = &gr_poly_buffer[GR_POLY_BUFFER_SIZE - 0x200];   //
 ubyte *gr_poly_buffer_last = &gr_poly_buffer[GR_POLY_BUFFER_SIZE - 1];       // 0x5aca3c
 ubyte *gr_poly_buffer_ptr = gr_poly_buffer;            // 0x5aca40
 bool gr_poly_buffer_first_overflow = true;              // 0x5aca44
+#endif   // data-to-rust
 
 #ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)

@@ -335,6 +335,18 @@ void exp_frame_end()
 #ifdef RUST_DATA_PILOT
     rust_data_pilot_frame();
 #endif
+#ifdef RUST_LISTBOX
+    rust_listbox_frame();
+#endif
+#ifdef RUST_EDITOR_FILES
+    rust_editor_files_frame();
+#endif
+#ifdef RUST_EDITOR_WINDOWS
+    rust_editor_windows_frame();
+#endif
+#ifdef RUST_EDITOR_WORLD
+    rust_editor_world_frame();
+#endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_frame();
 #endif
@@ -655,6 +667,18 @@ void exp_level_loaded(bool ok)
 #endif
 #ifdef RUST_DATA_PILOT
     rust_data_pilot_level_loaded();
+#endif
+#ifdef RUST_LISTBOX
+    rust_listbox_level_loaded();
+#endif
+#ifdef RUST_EDITOR_FILES
+    rust_editor_files_level_loaded();
+#endif
+#ifdef RUST_EDITOR_WINDOWS
+    rust_editor_windows_level_loaded();
+#endif
+#ifdef RUST_EDITOR_WORLD
+    rust_editor_world_level_loaded();
 #endif
 #ifdef EXPERIMENTAL_BUILD
     exp_autosave_level_loaded(ok);

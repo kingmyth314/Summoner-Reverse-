@@ -686,9 +686,14 @@ void cquat::set(const quaternion &q)
 // the functions, so that the out-of-line quaternion(x, y, z, w) COMDAT is not the first compiled
 // quaternion::quaternion: vc6-compare pairs same-named functions in compile order (D7900).
 // 0x5225b0 init_cquat_identity (jmp 0x5225c0: cquat(0, 0, 0, 16383)). Confidence: exact.
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern cquat cquat_identity;
+extern quaternion quaternion_identity;
+#else
 cquat cquat_identity(0, 0, 0, CQUAT_ONE);         // 0x2cbf498
 // 0x5225e0 init_quaternion_identity (jmp 0x5225f0: quaternion(0, 0, 0, 1)). Confidence: exact.
 quaternion quaternion_identity(0.0f, 0.0f, 0.0f, 1.0f);   // 0x2cbf4a0
+#endif   // data-to-rust
 
 // ---- COMDATs at the end of the object (bodies in vsdk/math/quaternion.h) ---------------------------
 // 0x523d20 cquat__cquat_copy. Confidence: exact.

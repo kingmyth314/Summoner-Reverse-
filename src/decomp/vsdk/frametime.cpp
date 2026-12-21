@@ -10,6 +10,27 @@
 #include "vsdk/os/timer.h"       // timer_get, timer_wait (timer.cpp)
 
 // ---- .data, in address order ---------------------------------------------------------------
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern float actual_frametime;
+extern float reported_frametime;
+extern float fps;
+extern float frametime_divisor;
+extern float min_reported_frametime;
+extern float max_reported_frametime;
+extern int frametime_history_index __asm__("vsdk_frametime$_ZL23frametime_history_index");
+extern float frametime_history[16] __asm__("vsdk_frametime$_ZL17frametime_history");
+extern float frametime_saved_min __asm__("vsdk_frametime$_ZL19frametime_saved_min");
+extern float frametime_saved_max __asm__("vsdk_frametime$_ZL19frametime_saved_max");
+extern int frames_rendered __asm__("vsdk_frametime$_ZL15frames_rendered");
+extern int milliseconds_unpaused;
+extern int cutscene_active_count;
+extern float cutscene_frametime;
+extern int previous_done_time __asm__("vsdk_frametime$_ZL18previous_done_time");
+extern float total_history_frametime __asm__("vsdk_frametime$_ZL23total_history_frametime");
+extern bool Frametime_initialized __asm__("vsdk_frametime$_ZL21Frametime_initialized");
+extern int Frametime_paused __asm__("vsdk_frametime$_ZL16Frametime_paused");
+extern int Animation_timer_paused __asm__("vsdk_frametime$_ZL22Animation_timer_paused");
+#else
 float actual_frametime = 1.0f / 30.0f;        // 0x5a573c  0x3d088889
 float reported_frametime = 1.0f / 30.0f;      // 0x5a5740  0x3d088889
 float fps = 30.0f;                            // 0x5a5744
@@ -38,13 +59,18 @@ static float total_history_frametime;         // 0x257f09c
 static bool Frametime_initialized;            // 0x257f0a0  (dword slot)
 static int Frametime_paused;                  // 0x257f0a4
 static int Animation_timer_paused;            // 0x257f0a8
+#endif   // data-to-rust
 
 #ifdef FIXED_BUILD
 // experimental/display.cpp: nonzero while [Experimental] FrameRateCap is set (declared here until
 // include/experimental/experimental.h has it).
 extern int exp_display_exact_ms;
 #include "experimental/experimental.h"   // exp_repro_* ([Debug] FixedFrameTime, experimental/repro.cpp)
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern float frametime_ms_carry __asm__("vsdk_frametime$_ZL18frametime_ms_carry");
+#else
 static float frametime_ms_carry;             // the millisecond fraction not yet given to the tickers, 0 <= x < 1
+#endif   // data-to-rust
 #endif
 
 #ifdef FIXED_BUILD
@@ -57,9 +83,15 @@ static float frametime_ms_carry;             // the millisecond fraction not yet
 // Both functions are loaded at run time: VC6's headers declare neither for this build's Windows version.
 typedef HANDLE (WINAPI *frametime_create_timer_fn)(LPSECURITY_ATTRIBUTES, LPCWSTR, DWORD, DWORD);
 typedef BOOL (WINAPI *frametime_set_timer_fn)(HANDLE, const LARGE_INTEGER *, LONG, void *, void *, BOOL);
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern HANDLE frametime_wait_timer __asm__("vsdk_frametime$_ZL20frametime_wait_timer");
+extern frametime_set_timer_fn frametime_set_timer __asm__("vsdk_frametime$_ZL19frametime_set_timer");
+extern bool frametime_wait_timer_tried __asm__("vsdk_frametime$_ZL26frametime_wait_timer_tried");
+#else
 static HANDLE frametime_wait_timer;
 static frametime_set_timer_fn frametime_set_timer;
 static bool frametime_wait_timer_tried;
+#endif   // data-to-rust
 
 static void frametime_wait_us(int us)
 {

@@ -43,6 +43,13 @@
 // ---- .data (0x588a70) ----------------------------------------------------------------------------------
 // {enter, frame, leave} per state (main-loop.md). States 0 and 3 (quit) are empty; the title, credits and
 // three multiplayer menus leave through the shared bare ret (empty_function).
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern GameStateHandlers gameseq_state_table[15];
+extern int gameseq_state_cur;
+extern int gameseq_state_prev;
+extern int gameseq_state_next;
+extern bool gameseq_state_pending;
+#else
 GameStateHandlers gameseq_state_table[15] = {   // 0x588a70
     { 0, 0, 0 },
     { state_boot_enter, state_boot_frame, state_boot_leave },
@@ -66,6 +73,7 @@ int  gameseq_state_cur;               // 0x5b27e0
 int  gameseq_state_prev;              // 0x5b27e4
 int  gameseq_state_next;              // 0x5b27e8
 bool gameseq_state_pending;           // 0x5b27ec
+#endif   // data-to-rust
 
 // ---- code ----------------------------------------------------------------------------------------------
 

@@ -40,14 +40,31 @@
 #define AIS_GET_FAR       0x17
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *murod_oni_move_0;
+extern boss_attack *murod_oni_move_3;
+extern int murod_oni_248bff8[2];
+extern int murod_oni_248c000;
+#else
 boss_attack *murod_oni_move_0;        // 0x248bff0 &murod_oni_moves[0][0]
 boss_attack *murod_oni_move_3;        // 0x248bff4 [0][3]
 int  murod_oni_248bff8[2];            // 0x248bff8 never accessed
 int  murod_oni_248c000;               // 0x248c000 zeroed when the target is lost, never read
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern murod_oni_boss murod_oni;
+#else
 murod_oni_boss murod_oni;             // 0x248c004-0x248c30f: engaged .. area_hits (D10503; fields in boss_ai.h)
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *murod_oni_move_1;
+extern boss_attack *murod_oni_move_4;
+extern boss_attack *murod_oni_move_2;
+#else
 boss_attack *murod_oni_move_1;        // 0x248c310 [0][1]
 boss_attack *murod_oni_move_4;        // 0x248c314 [0][4] the crowd move
 boss_attack *murod_oni_move_2;        // 0x248c318 [0][2]
+#endif   // data-to-rust
 
 // 0x4c5c20  Confidence: exact. static_init_murod_oni_timers: "jmp 0x4c5c30" (initialiser entry 328).
 // 0x4c5c30  Confidence: likely. init_murod_oni_timers: the GameTimer constructor for the five threat records,

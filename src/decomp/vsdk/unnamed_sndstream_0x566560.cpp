@@ -72,6 +72,15 @@
 #endif
 
 // ---- .bss -------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern ubyte snd_acm_out_buf[SND_ACM_OUT_SIZE];
+extern CRITICAL_SECTION snd_stream_lock;
+extern snd_stream_slot snd_streams[SND_MAX_STREAMS];
+extern HACMDRIVER acm_driver_handle;
+extern HMODULE acm_dll;
+extern HACMDRIVERID acm_driver_id;
+extern bool acm_initialized;
+#else
 ubyte snd_acm_out_buf[SND_ACM_OUT_SIZE];          // 0x2f91a78
 CRITICAL_SECTION snd_stream_lock;                 // 0x2fbd998
 snd_stream_slot snd_streams[SND_MAX_STREAMS];     // 0x2fbd9b0
@@ -79,6 +88,7 @@ HACMDRIVER acm_driver_handle;                     // 0x2fbdb70
 HMODULE acm_dll;                                  // 0x2fbdb74
 HACMDRIVERID acm_driver_id;                       // 0x2fbdb78
 bool acm_initialized;                             // 0x2fbdb7c
+#endif   // data-to-rust
 
 // 0x566560  Confidence: exact.
 MMRESULT snd_start_timer(int delay, int stream)

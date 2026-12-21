@@ -77,14 +77,32 @@ bool tutorial_ok_hit_test();
 // ---- .bss (0x5f9610-0x5f966f) ----------------------------------------------------------------------
 // The definition order below is the static-initialiser order (entries 83..89); .bss puts the console
 // command first.
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command_t ccmd_Ignore_tutorial;
+#else
 console_command_t ccmd_Ignore_tutorial("Ignore_tutorial", "Toggles Ignore_tutorial", cmd_Ignore_tutorial); // 0x5f9610
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern bool tutorial_was_paused;
+extern int tutorial_page;
+extern bool tutorial_drawn;
+extern bool Ignore_tutorial;
+#else
 bool tutorial_was_paused;                                     // 0x5f961c
 int  tutorial_page;                                           // 0x5f9620
 bool tutorial_drawn;                                          // 0x5f9624 (*new*) set by tutorial_draw, never read
 bool Ignore_tutorial;                                         // 0x5f9625
+#endif   // data-to-rust
 
 // 0x42e630 init_strptrs_5f9628_thunk (jmp, static_initializers entry 83). Confidence: exact.
 // 0x42e640 init_strptrs_5f9628: the slot stores of the table below (0x5f9628). Confidence: likely (as new_help.cpp).
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern tutorial_str_ref tutorial_controls_pages[4];
+extern tutorial_str_ref tutorial_combat1_pages[4];
+extern tutorial_str_ref tutorial_combat2_pages[2];
+extern tutorial_str_ref tutorial_sewer_flece_pages[3];
+extern tutorial_str_ref tutorial_ring_pages[4];
+#else
 tutorial_str_ref tutorial_controls_pages[4] = {                                     // 0x5f9628 (*new*)
     { XSTR("Basic Controls\n\nWelcome to Summoner! This tutorial explain...", 913) },
     { XSTR("There are two ways to move in the world of Summoner. You can...", 915) },
@@ -120,9 +138,18 @@ tutorial_str_ref tutorial_ring_pages[4] = {
     { XSTR("You can have your summon banished in one of three ways. It c...", 930) },
     { XSTR("Be careful! If Joseph is ever defeated in battle the summon ...", 931) },
 };
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern tutorial_entry *tutorial_current;
+#else
 tutorial_entry *tutorial_current;                             // 0x5f966c 0 = no hint shown
+#endif   // data-to-rust
 
 // ---- .data (0x592a20-) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern int tutorial_box_width[3];
+extern int tutorial_box_pos[3][TUTORIAL_NUM_ENTRIES][2];
+#else
 int tutorial_box_width[3] = { 480, 600, 768 };                                       // 0x592a20 (*new*)
 // [resolution_index][entry] x, y. Only the basic combat hint (entry 1) sits lower.
 int tutorial_box_pos[3][TUTORIAL_NUM_ENTRIES][2] = {                                 // 0x592a2c (*new*)
@@ -130,13 +157,21 @@ int tutorial_box_pos[3][TUTORIAL_NUM_ENTRIES][2] = {                            
     { { 75, 75 }, { 75, 250 }, { 75, 75 }, { 75, 75 }, { 75, 75 } },
     { { 96, 96 }, { 96, 320 }, { 96, 96 }, { 96, 96 }, { 96, 96 } },
 };
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int tutorial_unused_592aa4;
+#else
 int tutorial_unused_592aa4 = 0;                               // 0x592aa4 (*new*) never referenced (see NOTES)
+#endif   // data-to-rust
 // 0x42e750 init_tutorial_entries_thunk (jmp, entry 88). Confidence: exact.
 // 0x42e760 init_tutorial_entries: the run-time part of the table below. Confidence: likely.
 // 0x592aa8. The x / y / w members read resolution_index, so the table is initialised at run time from the
 // first of them on (init_tutorial_entries 0x42e760, thunk 0x42e750, entry 88): VC6 keeps the constant
 // prefix (entry 0 +0x00..+0x14) in .data and stores everything after it, constants included. Confidence:
 // likely (the store order of the initialiser is the compiler's).
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern tutorial_entry tutorial_entries[TUTORIAL_NUM_ENTRIES];
+#else
 tutorial_entry tutorial_entries[TUTORIAL_NUM_ENTRIES] = {
     { tutorial_cond_basic_controls, tutorial_controls_pages, 4, 3, 0, 0,
       tutorial_box_pos[resolution_index][0][0], tutorial_box_pos[resolution_index][0][1],
@@ -154,6 +189,7 @@ tutorial_entry tutorial_entries[TUTORIAL_NUM_ENTRIES] = {
       tutorial_box_pos[resolution_index][4][0], tutorial_box_pos[resolution_index][4][1],
       tutorial_box_width[resolution_index] },
 };
+#endif   // data-to-rust
 // 0x42e8e0 init_ccmd_Ignore_tutorial_thunk (jmp, entry 89). Confidence: exact.
 // 0x42e8f0 init_ccmd_Ignore_tutorial: the constructor call of ccmd_Ignore_tutorial. Confidence: exact
 //          (compiler-generated).

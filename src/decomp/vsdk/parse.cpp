@@ -36,12 +36,18 @@
 #define PARSE_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\parse\\parse.cpp"
 
 // ---- .data ----------------------------------------------------------------------------------
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern int file_blast_size;
+extern char *file_blast_buffer;
+extern char file_blast_filename[0x30];
+#else
 int file_blast_size = -1;               // 0x5a7950 (name ours; size passed to packfile_read_whole_file)
 
 // ---- .bss, in address order ----------------------------------------------------------------
 char *file_blast_buffer;                // 0x26b63a0
 // 0x30 bytes: SkipLine's "" literal follows at 0x26b63d4 (sum.symbols says 0x40; decomp22 D206).
 char file_blast_filename[0x30];         // 0x26b63a4
+#endif   // data-to-rust
 
 #ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILE_OBJECTS

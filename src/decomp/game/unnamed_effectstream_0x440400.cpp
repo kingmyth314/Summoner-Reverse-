@@ -45,21 +45,38 @@
 #define EFFECT_HEADER_SIZE 0x14       // an .rfx file's header: the base's data follows it
 
 // ---- .data (0x59513c) ----------------------------------------------------------------------------------
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern int effect_stream_base;
+extern ubyte effect_stream_buffer[EFFECT_STREAM_BUFFER_SIZE];
+extern Mempool *effect_stream_saved_mempool;
+extern effect_stream_entry effect_stream_queue[EFFECT_STREAM_QUEUE_SIZE];
+#else
 int effect_stream_base = -1;                                  // 0x59513c
 
 // ---- .bss (0x60fe30) -----------------------------------------------------------------------------------
 ubyte effect_stream_buffer[EFFECT_STREAM_BUFFER_SIZE];        // 0x60fe30
 Mempool *effect_stream_saved_mempool;                         // 0x64fe30
 effect_stream_entry effect_stream_queue[EFFECT_STREAM_QUEUE_SIZE];   // 0x64fe38
+#endif   // data-to-rust
 // 0x440400  sinit_file_651288 (call init, jmp register; static_initializers entry 153). Confidence: exact
 // (compiler-generated).
 // 0x440410  init_file_651288 (mov ecx, 0x651288; jmp File::File). Confidence: exact (compiler-generated).
 // 0x440420  register_dtor_file_651288 (atexit(0x440430)). Confidence: exact (compiler-generated).
 // 0x440430  dtor_file_651288 (mov ecx, 0x651288; jmp File::~File). Confidence: exact (compiler-generated).
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern File effect_stream_file;
+#else
 File effect_stream_file;                                      // 0x651288
+#endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern int effect_stream_state;
+extern int effect_stream_queue_count;
+extern int effect_stream_cur;
+#else
 int effect_stream_state;                                      // 0x65139c
 int effect_stream_queue_count;                                // 0x6513a0
 int effect_stream_cur;                                        // 0x6513a4
+#endif   // data-to-rust
 
 // 0x440440  Confidence: exact (VC6 byte match, match24; was likely) (the four out values are locals whose order is a guess).
 void effects_read_all_bases()

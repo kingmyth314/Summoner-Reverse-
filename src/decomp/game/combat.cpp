@@ -70,6 +70,10 @@
 #endif
 #endif
 
+#if defined(RUST_INIT_COMBAT) || defined(RUST_DATA_PARTY_HAND)
+#include "engine/rust/startup_rust.h"
+#endif
+
 // The multiplayer roles as the code tests them (game_flags bit 1 = multiplayer, mp_player bit 0 = host).
 #define MP_HOST   ((game_flags & 2) && mp_local_player && (mp_local_player->flags & 1))
 #define MP_CLIENT ((game_flags & 2) && mp_local_player && !(mp_local_player->flags & 1))
@@ -79,11 +83,17 @@
 // below, then the combat literals ("Queueing counter attack" 0x59a1bc first). Its address, between
 // living_entity.cpp's last literal ("Spell_ap") and the bloodspots literals, is where this object's
 // .data starts: VC6 puts an object's initialised globals before its literals (D6100).
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern bool Debug_death;
+extern bool Super_power;
+extern bool Bloodspots;
+#else
 bool Debug_death = true;              // 0x59a16c "death"
 
 // ---- .bss ----------------------------------------------------------------------------------------
 bool Super_power;                                      // 0x94173d
 bool Bloodspots;                                       // 0x94173c (only cmd_bloodspots uses it)
+#endif   // data-to-rust
 
 // ---- 0x463360-0x46353f: the bloodspots and death console commands ------------------------------------
 // sum.symbols tags them living_entity.cpp, but they belong to this object (D6100): Debug_death above,
@@ -93,7 +103,15 @@ bool Bloodspots;                                       // 0x94173c (only cmd_blo
 
 // 0x463360 init_ccmd_bloodspots_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463370 init_ccmd_bloodspots: the console_command constructor. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_bloodspots;
+#else
+#ifdef RUST_INIT_COMBAT
+STARTUP_STORAGE(console_command, ccmd_bloodspots);
+#else
 console_command ccmd_bloodspots("bloodspots", "Toggles Bloodspots", cmd_bloodspots);   // 0x941730
+#endif
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -128,7 +146,15 @@ void cmd_bloodspots()
 
 // 0x463450 init_ccmd_death_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463460 init_ccmd_death: the console_command constructor. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_death;
+#else
+#ifdef RUST_INIT_COMBAT
+STARTUP_STORAGE(console_command, ccmd_death);
+#else
 console_command ccmd_death("death", "Toggles Debug_death", cmd_death);   // 0x941710
+#endif
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -638,7 +664,18 @@ bool living_combat_resolve_hit_vs(living_combat *c, living_combat *opp)
 
 // 0x464010 init_ccmd_Super_power_thunk (jmp). Confidence: exact.
 // 0x464020 init_ccmd_Super_power (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_Super_power;
+#else
+#ifdef RUST_INIT_COMBAT
+STARTUP_STORAGE(console_command, ccmd_Super_power);
+#else
 console_command ccmd_Super_power("Super_power", "Toggles Super_power", cmd_Super_power);   // 0x941720
+#endif
+#endif   // data-to-rust
+#if defined(RUST_INIT_COMBAT) || defined(RUST_DATA_PARTY_HAND)   // the start-up slot (engine/rust/startup_rust.h)
+STARTUP_SLOT(combat)
+#endif
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

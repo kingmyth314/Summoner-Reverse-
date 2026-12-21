@@ -60,16 +60,53 @@
 #define CF_URATH_LEAPING  0x1008      // Character +0x320 bits set for the leap (CF_HIDDEN | 0x1000)
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern int evil_urath_248bd00;
+extern int evil_urath_248bd04;
+extern unsigned int evil_urath_leap_flags;
+extern bool evil_urath_combat_enabled;
+#else
 int  evil_urath_248bd00;              // 0x248bd00 1 at load, never read
 int  evil_urath_248bd04;              // 0x248bd04 0 at load, never read
 unsigned int evil_urath_leap_flags;   // 0x248bd08
 bool evil_urath_combat_enabled;       // 0x248bd0c
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern boss_threat evil_urath_threat_table[BOSS_MAX_THREATS];
+#else
 boss_threat evil_urath_threat_table[BOSS_MAX_THREATS];   // 0x248bd10
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack evil_urath_unused_moves[BOSS_MAX_OFFENSE_POINTS];
+extern boss_attack *evil_urath_current_move;
+extern int evil_urath_pending_mode;
+extern int evil_urath_target_handle;
+#else
 boss_attack evil_urath_unused_moves[BOSS_MAX_OFFENSE_POINTS];   // 0x248bd88 never accessed
 boss_attack *evil_urath_current_move; // 0x248bec8 only cleared
 int  evil_urath_pending_mode;         // 0x248becc
 int  evil_urath_target_handle;        // 0x248bed0
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern GameTimer evil_urath_attack_timer;
+#else
 GameTimer evil_urath_attack_timer;    // 0x248bed4
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern navpoint *evil_urath_leap_target;
+extern navpoint *evil_urath_teleports_a[3];
+extern navpoint *evil_urath_teleports_b[3];
+extern navpoint *evil_urath_teleports_c[3];
+extern int evil_urath_248bf00[2];
+extern float evil_urath_leap_rise_speed;
+extern float evil_urath_leap_fall_speed;
+extern float evil_urath_leap_height;
+extern float evil_urath_leap_start_y;
+extern float evil_urath_leap_peak_y;
+extern int evil_urath_casting_spell;
+extern int evil_urath_cast_anim;
+extern int evil_urath_248bf24;
+#else
 navpoint *evil_urath_leap_target;     // 0x248bed8
 navpoint *evil_urath_teleports_a[3];  // 0x248bedc "$balc01_01".."03"
 navpoint *evil_urath_teleports_b[3];  // 0x248bee8 "$temple_01".."03"
@@ -83,6 +120,7 @@ float evil_urath_leap_peak_y;         // 0x248bf18 the horizontal distance at wh
 int  evil_urath_casting_spell;        // 0x248bf1c
 int  evil_urath_cast_anim;            // 0x248bf20
 int  evil_urath_248bf24;              // 0x248bf24 never accessed
+#endif   // data-to-rust
 // ccmd_urath_combat 0x248bf28 is defined with its initialiser below.
 
 // 0x4c4170  Confidence: exact. static_init_evil_urath_timers: "jmp 0x4c4180" (initialiser entry 325).
@@ -91,7 +129,11 @@ int  evil_urath_248bf24;              // 0x248bf24 never accessed
 
 // 0x4c41b0  Confidence: exact. static_init_ccmd_urath_combat: "jmp 0x4c41c0" (entry 326).
 // 0x4c41c0  Confidence: exact. init_ccmd_urath_combat (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_urath_combat;
+#else
 console_command ccmd_urath_combat("urath_combat", "Sets urath in combat state", cmd_urath_combat);   // 0x248bf28
+#endif   // data-to-rust
 
 #ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LATE_BOSSES

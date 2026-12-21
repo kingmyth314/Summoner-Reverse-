@@ -465,6 +465,7 @@ extern "C" {
     // Plain forwarders (the game).
     fn input_os_c_poll_input_events() -> c_int;
     fn input_os_c_interface_frame(key: c_int) -> c_int;
+    fn input_os_c_ui_process(key: c_int, clear_clicks: bool) -> c_int;
     fn input_os_c_interface_screen_is_fullscreen() -> bool;
     fn input_os_c_camera_frame();
     fn input_os_c_ui_message_box_is_active() -> bool;
@@ -531,6 +532,7 @@ const VK_NUMLOCK: usize = 0x90;
 const VK_SNAPSHOT: c_int = 0x2c;
 const GF_SINGLE_PLAYER: i32 = 0x1;
 const GF_CONVERSATION: i32 = 0x100;
+const GF_SCRIPT_EDITOR: i32 = 0x80;
 const GF_NO_INPUT: i32 = 0x10000;
 const GF_PARTY_DEAD: i32 = 0x40000;
 const PI_RIGHT_PRESSED: u32 = 0x01;
@@ -595,11 +597,23 @@ pub unsafe extern "C" fn rs_input_os_cmd_slew() {
     }
 }
 
+/// The C++'s function-local `editor_input` (MODERN_BUILD, round 12): -1 unread, else [Debug] Agent != 0.
+static mut EDITOR_INPUT: i32 = -1;
+
 #[no_mangle]
 pub unsafe extern "C" fn rs_input_os_input_drain_events() {
     count(C_INPUT_DRAIN_EVENTS);
     loop {
         let mut key = input_os_c_poll_input_events();
+        // The script editor's windows get the mouse and the keys, in agent mode only (round 13, 2026-12-21; the C++'s
+        // comment and src/rust/notes/editor-trial.md have the reasons). The forwarder's ui_process is
+        // rs_ui_widgets_ui_process under --rust.
+        if EDITOR_INPUT < 0 {
+            EDITOR_INPUT = (input_os_c_ini_int(b"Debug\0".as_ptr(), b"Agent\0".as_ptr(), 0) != 0) as i32;
+        }
+        if (game_flags & GF_SCRIPT_EDITOR) != 0 && EDITOR_INPUT != 0 {
+            key = input_os_c_ui_process(key, true);
+        }
         if (game_flags & (GF_SINGLE_PLAYER | GF_CONVERSATION)) != 0 || input_os_c_mp_local_type_ge5() {
             key = input_os_c_interface_frame(key);
         }

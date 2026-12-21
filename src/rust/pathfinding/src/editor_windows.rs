@@ -1,0 +1,1 @@
+//! Round 13 of the parallel Rust port (2026-12-21): the script editor, part 2: script_editor_create_ui, the other windows and their callbacks, the action lists. Slot created in stage 1; filled in by the module's agent.

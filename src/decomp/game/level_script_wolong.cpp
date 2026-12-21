@@ -36,7 +36,11 @@
 #define LEVEL_WOLONG2      0x1c                      // "got_ring_of_wind" (0x4fe913)
 
 // ---- .bss (0x257ed7c) ----------------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_wolong_place_pending;
+#else
 bool ls_wolong_place_pending;                        // 0x257ed7c
+#endif   // data-to-rust
 
 // 0x4fe8f0  Confidence: exact. level_script_table init (stage 10). Jekhar is out of the party until the
 // Ring of Wind (Wolong2); Rosalind until found_rosalind2 (then her NPC copy goes); the caverns exit opens

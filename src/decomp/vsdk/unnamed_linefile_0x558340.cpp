@@ -37,7 +37,11 @@
 #endif
 
 // ---- .data ------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern const char *LineFile_eol;
+#else
 const char *LineFile_eol = "\r\n";                       // 0x5adbe8
+#endif   // data-to-rust
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

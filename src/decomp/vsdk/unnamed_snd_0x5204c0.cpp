@@ -49,14 +49,31 @@
 // ---- .bss in initialiser order -----------------------------------------------------------------------
 // The help text of the -nosound parameter is a pointer into this unit's .bss (0x2cbf484, after
 // snd_disabled): an empty, zero-initialised array (label ours).
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern char snd_nosound_help[4] __asm__("vsdk_unnamed_snd_0x5204c0$_ZL16snd_nosound_help");
+#else
 static char snd_nosound_help[4];                  // 0x2cbf484
+#endif   // data-to-rust
 // The initialiser of cmdline_param_nosound and its destructor registration (compiler-generated):
 // 0x5204c0 init_cmdline_param_nosound_thunk (call 0x5204d0, jmp 0x5204f0). Confidence: exact.
 // 0x5204d0 init_cmdline_param_nosound (CmdLineParam::CmdLineParam). Confidence: exact.
 // 0x5204f0 cmdline_param_nosound_register_dtor (atexit 0x520500). Confidence: exact.
 // 0x520500 cmdline_param_nosound_dtor (jmp CmdLineParam::~CmdLineParam). Confidence: exact.
+#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
+extern CmdLineParam cmdline_param_nosound;
+#else
 CmdLineParam cmdline_param_nosound("-nosound", snd_nosound_help, false);   // 0x2cb5440
+#endif   // data-to-rust
 // 0x520510 init_snd_listener_pos (jmp 0x520520: vector3()). Confidence: exact.
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern vector3 snd_listener_pos;
+extern vector3 snd_listener_vel;
+extern matrix snd_listener_orient;
+extern float snd_group_volumes[SND_NUM_GROUPS];
+extern snd_sound sounds[SND_MAX_SOUNDS];
+extern int snd_backend;
+extern bool snd_disabled;
+#else
 vector3 snd_listener_pos;                         // 0x2cb5420
 // 0x520530 init_snd_listener_vel. Confidence: exact.
 vector3 snd_listener_vel;                         // 0x2cb5410
@@ -67,8 +84,13 @@ float snd_group_volumes[SND_NUM_GROUPS];          // 0x2cb542c
 snd_sound sounds[SND_MAX_SOUNDS];                 // 0x2cb5458
 int snd_backend;                                  // 0x2cbf47c 1 = DirectSound; every test is a one-case switch (D6003)
 bool snd_disabled;                                // 0x2cbf480
+#endif   // data-to-rust
 #ifdef RUST_SOUND_LIB
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern bool snd_sounds_initialized;
+#else
 bool snd_sounds_initialized;                      // 0x2cbf481: global for the Rust (round 9)
+#endif   // data-to-rust
 #else
 static bool snd_sounds_initialized;               // 0x2cbf481 (label ours)
 #endif

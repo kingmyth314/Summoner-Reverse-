@@ -36,6 +36,23 @@
 #define BMPMAN_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\bmpman\\bmpman.cpp"
 
 // ---- .data -----------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern bool Load_mipmaps;
+extern bitmap_entry *bm_hash_table[BM_HASH_SIZE];
+extern char bm_name_pool[BM_NAME_POOL_SIZE];
+extern bitmap_entry bm_bitmaps[MAX_BITMAPS];
+extern ubyte *bm_lock_format_unused;
+extern bitmap_entry bm_used_list;
+extern bitmap_entry *bm_hash_table_mark[BM_HASH_SIZE];
+extern bitmap_entry bm_free_list;
+extern int bm_mark_name_pool_length;
+extern ubyte bm_missing_bitmap_pixels[32 * 32 * 3];
+extern bool bm_missing_created;
+extern bool bm_reduce_textures;
+extern bool bm_inited;
+extern int bm_mark_active;
+extern int bm_preload_on_load;
+#else
 bool Load_mipmaps = true;                              // 0x5a5760
 
 // ---- .bss, in address order ------------------------------------------------------------------------------
@@ -58,11 +75,16 @@ bool bm_reduce_textures;                               // 0x25c688d
 bool bm_inited;                                        // 0x25c688e
 int bm_mark_active;                                    // 0x25c6890
 int bm_preload_on_load;                                // 0x25c6894
+#endif   // data-to-rust
 
 // ---- console command "load_mipmaps" ----------------------------------------------------------------------
 // 0x501b20 init_ccmd_load_mipmaps_thunk (jmp, initialiser table 0x5887d4): compiler-generated.
 // 0x501b30 init_ccmd_load_mipmaps: the dynamic initialiser of this definition. Confidence: exact.
+#ifdef RUST_DATA_GR_HAND   // data-to-rust
+extern console_command ccmd_load_mipmaps;
+#else
 console_command ccmd_load_mipmaps("load_mipmaps", "Toggles Load_mipmaps", cmd_load_mipmaps);   // 0x25c3048
+#endif   // data-to-rust
 
 #ifdef RUST_BITMAPS
 #define cmd_load_mipmaps cpp_cmd_load_mipmaps
@@ -99,6 +121,10 @@ void cmd_load_mipmaps()
 // 0x501c20 bm_init_name_pool: StringPool(bm_name_pool, 0x10000, false). Confidence: exact.
 // 0x501c40 bm_name_pool_register_dtor: atexit(0x501c50). Confidence: exact.
 // 0x501c50 bm_name_pool_dtor: mov ecx, this; jmp StringPool::~StringPool. Confidence: exact.
+#ifdef RUST_DATA_GR_HAND   // data-to-rust
+extern StringPool bm_name_string_pool;
+extern console_command ccmd_change_texture_res;
+#else
 StringPool bm_name_string_pool(bm_name_pool, BM_NAME_POOL_SIZE, false);   // 0x25c5c68
 
 // ---- console command "change_texture_res" ----------------------------------------------------------------
@@ -107,6 +133,7 @@ StringPool bm_name_string_pool(bm_name_pool, BM_NAME_POOL_SIZE, false);   // 0x2
 console_command ccmd_change_texture_res("change_texture_res",
                                         "Toggle the texture resolution between high and low resolutions.",
                                         cmd_change_texture_res);   // 0x25c5c80
+#endif   // data-to-rust
 
 #ifdef RUST_BITMAPS
 #define cmd_change_texture_res cpp_cmd_change_texture_res

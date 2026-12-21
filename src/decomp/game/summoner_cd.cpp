@@ -68,7 +68,11 @@
 #define CD_NUM_DRIVES 26              // 'A'..'Z' (cmp ebx, 0x1a)
 
 // ---- .bss ---------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern char cd_root[64];
+#else
 char cd_root[64];                     // 0x60ad7c
+#endif   // data-to-rust
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

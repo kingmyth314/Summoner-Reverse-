@@ -16,6 +16,9 @@
 #ifdef RUST_UI_WINDOW
 #include "engine/rust/ui_window_rust.h"   // first: the reference class of the final ui_window (Rust port round 8)
 #endif
+#ifdef RUST_EDITOR_WORLD
+#include "engine/rust/editor_world_rust.h"   // the reference class of the rename windows (Rust port round 13)
+#endif
 #include <string.h>
 #include <stdio.h>
 #include "vsdk/ui/window.h"
@@ -28,9 +31,15 @@
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 // ---- .bss (0x2cbf554-0x2cbf55f) -------------------------------------------------------------------
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern ui_gadget *ui_nav_best_gadget;
+extern int ui_nav_best_distance;
+extern bool ui_window_processing;
+#else
 ui_gadget *ui_nav_best_gadget;      // 0x2cbf554 read and written by ui_gadget__find_nearest_* too
 int ui_nav_best_distance;           // 0x2cbf558
 bool ui_window_processing;          // 0x2cbf55c ui_window::process is running (dtor defers)
+#endif   // data-to-rust
 
 // 0x528430  Confidence: exact (ctrl/shift stores before the Expect calls).
 // "+Hotkey:" value: optional "Ctrl+", "Shift+", "Alt+" prefixes and a key name looked up in key_names.
@@ -1422,10 +1431,18 @@ ui_gadget *ui_window::gadget_at(int px, int py)
     return found;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define ui_window ui_window_eo_cpp
+#define find_gadget_by_id cpp_find_gadget_by_id
+#endif
 // 0x52b850  Confidence: exact.
 // The last gadget with that id wins; negative ids are never found.
 ui_gadget *ui_window::find_gadget_by_id(int id)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ui_window
+#undef find_gadget_by_id
+#endif
     ui_gadget *found = NULL;
     if (id < 0)
         return NULL;
@@ -1669,9 +1686,17 @@ bool ui_window::is_hidden()
     return ui_element::is_hidden();
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define ui_window ui_window_eo_cpp
+#define is_shown cpp_is_shown
+#endif
 // 0x52bf30  Confidence: exact.
 bool ui_window::is_shown()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ui_window
+#undef is_shown
+#endif
     for (ui_window *win = next; win != &ui_window_sentinel; win = win->next) {
         if (!win->is_disabled() && (win->flags & UI_WINDOW_MODAL))
             return false;

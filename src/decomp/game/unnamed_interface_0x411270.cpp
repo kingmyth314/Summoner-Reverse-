@@ -81,6 +81,42 @@
 
 // ---- .rdata (0x57ef40) ---------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024); names ours.
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const int ui_frame_border[3];
+extern const int ui_frame_inset_x[3];
+extern const int ui_frame_inset_y[3];
+extern const int ui_choice_popup_margin[3];
+extern const int ui_choice_popup_margin_y[3];
+extern const int ui_choice_popup_title_gap[3];
+extern const int ui_message_box_size[3][2];
+extern const int ui_message_box_title_pos[3][2];
+extern const int ui_message_box_text_pos[3][2];
+extern const int ui_message_box_text_size[3][2];
+extern const int hud_message_y[3];
+extern const int hud_chain_message_pos[3][2];
+extern const char *ui_bitmap_suffix_tga[2];
+extern const char *ui_bitmap_suffix[2];
+extern int cursoricon_chain_bm;
+extern int hud_target_mode;
+extern float ui_pick_override_x;
+extern float ui_pick_override_y;
+extern float interface_pulse_time;
+extern void (*screen_refresh_table[NUM_SCREENS])();
+extern float ui_scale;
+extern float ui_scale_640;
+extern const char *message_popup_bkgrnd_names[2];
+extern int cursorspot_focus_bm;
+extern int cursorspot_focus_large_bm;
+extern int ui_tooltip_offset_y[3];
+extern int ui_tooltip_pad_left;
+extern int ui_tooltip_pad_right;
+extern int ui_tooltip_pad_top;
+extern int ui_tooltip_pad_bottom;
+extern const char *cutscene_loading_names[2];
+extern int cutscene_loading_bg_pos[3][2];
+extern int cutscene_loading_bar_pos[3][2];
+extern int cutscene_loading_bar_size[3][2];
+#else
 const int ui_frame_border[3]               = { 2, 2, 2 };                                   // 0x57ef40
 const int ui_frame_inset_x[3]              = { 8, 8, 8 };                                   // 0x57ef4c shadow offset
 const int ui_frame_inset_y[3]              = { 5, 5, 5 };                                   // 0x57ef58
@@ -126,12 +162,31 @@ const char *cutscene_loading_names[2]      = { "LoadingPopup640.tga", "LoadingPo
 int   cutscene_loading_bg_pos[3][2]  = { { 145, 190 }, { 181, 238 }, { 232, 304 } }; // 0x58be60 (names ours)
 int   cutscene_loading_bar_pos[3][2] = { { 160, 248 }, { 199, 310 }, { 254, 395 } }; // 0x58be78
 int   cutscene_loading_bar_size[3][2] = { { 320, 28 }, { 400, 36 }, { 516, 45 } };   // 0x58be90
+#endif   // data-to-rust
 
 // ---- .bss (0x5bd2e0-0x5bd96f) ----------------------------------------------------------------------------
 // The objects with constructors, in the order of their static initialisers (static_initializers entries
 // 25-48; entry 49 is ccmd_show_ui at the end of the file). Each initialiser is a thunk (jmp) and a body.
 // 0x411270  init_color_5bd2ec_thunk (entry 25, jmp). Confidence: exact (compiler-generated).
 // 0x411280  init_color_5bd2ec: ui_color_text's constructor call. Confidence: exact (compiler-generated).
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern Color ui_color_text;
+extern Color ui_color_highlight;
+extern Color ui_color_disabled;
+extern Color ui_color_white;
+extern Color ui_color_chain_message;
+extern Color ui_color_red;
+extern Color ui_color_dark_red;
+extern Color ui_color_dark_green;
+extern Color ui_color_green;
+extern Color ui_color_blue;
+extern Color ui_color_dark_blue;
+extern Color ui_color_loading_bar;
+extern Color ui_color_magenta;
+extern Color ui_color_gold;
+extern Color ui_color_text_box_bg;
+extern Color ui_color_black;
+#else
 Color ui_color_text(180, 180, 180, 255);                // 0x5bd2ec
 // 0x4112a0  init_color_5bd808_thunk (entry 26). Confidence: exact (compiler-generated).
 // 0x4112b0  init_color_5bd808. Confidence: exact (compiler-generated).
@@ -178,15 +233,29 @@ Color ui_color_text_box_bg(0, 0, 0, 196);               // 0x5bd938
 // 0x411540  init_color_5bd314_thunk (entry 40). Confidence: exact (compiler-generated).
 // 0x411550  init_color_5bd314. Confidence: exact (compiler-generated).
 Color ui_color_black(0, 0, 0, 255);                     // 0x5bd314 (no reader found)
+#endif   // data-to-rust
 // 0x411570  init_empty_411580_thunk (entry 41). Confidence: exact (compiler-generated).
 // 0x411580  init_empty_411580: a bare ret, read as the dynamic initialiser of the one vector3 of the unit
 // (the inline empty vector3() constructor, as in ai.cpp). Confidence: unsure (which object it belongs to).
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern vector3 ui_pick_world_override_pos;
+#else
 vector3 ui_pick_world_override_pos;                     // 0x5bd2f8
+#endif   // data-to-rust
 // 0x411590  sinit_character_instance_5bd820 (entry 42): constructs, then registers the destructor.
 // Confidence: exact (compiler-generated).
 // 0x4115a0  init_character_instance_5bd820: character_instance() (0x5196b0). Confidence: exact (compiler-generated).
 // 0x4115b0  register_dtor_character_instance_5bd820: atexit(0x4115c0). Confidence: exact (compiler-generated).
 // 0x4115c0  dtor_character_instance_5bd820: ~character_instance() (0x519840). Confidence: exact (compiler-generated).
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern character_instance ui_character_instance;
+extern Color ui_color_panel_shadow;
+extern Color ui_color_panel_frame;
+extern Color ui_color_panel_inner;
+extern RealtimeTimer interface_input_delay_timer;
+extern GameTimer hud_message_timer;
+extern GameTimer hud_chain_message_timer;
+#else
 character_instance ui_character_instance;               // 0x5bd820 the status / inventory screens' model copy
 // 0x4115d0  init_color_5bd944_thunk (entry 43). Confidence: exact (compiler-generated).
 // 0x4115e0  init_color_5bd944. Confidence: exact (compiler-generated).
@@ -206,8 +275,21 @@ GameTimer hud_message_timer;                            // 0x5bd80c
 // 0x4116a0  init_gametimer_5bd81c_thunk (entry 48). Confidence: exact (compiler-generated).
 // 0x4116b0  init_gametimer_5bd81c. Confidence: exact (compiler-generated).
 GameTimer hud_chain_message_timer;                      // 0x5bd81c
+#endif   // data-to-rust
 
 // The rest of the .bss, by address (the order of the definitions in the original is not known).
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int ui_tooltip_rect_w;
+extern int ui_tooltip_rect_h;
+extern float ui_3d_saved_ambient_b;
+extern float ui_3d_saved_ambient_r;
+extern float ui_3d_saved_ambient_g;
+extern char hud_chain_message_text[16];
+extern int ui_hires;
+extern int ui_tooltip_rect_x;
+extern int ui_tooltip_rect_y;
+extern char hud_message_text[68];
+#else
 int   ui_tooltip_rect_w;                                // 0x5bd2e0 the hover rectangle of the tooltip's owner
 int   ui_tooltip_rect_h;                                // 0x5bd2e4
 float ui_3d_saved_ambient_b;                            // 0x5bd2e8
@@ -218,6 +300,7 @@ int   ui_hires;                                         // 0x5bd318
 int   ui_tooltip_rect_x;                                // 0x5bd31c
 int   ui_tooltip_rect_y;                                // 0x5bd320
 char  hud_message_text[68];                             // 0x5bd32c
+#endif   // data-to-rust
 // The message box's state is one object too (D8603): ui_message_box_show re-reads the button count after
 // each label copy (0x413e8b), as the choice popup. ui_message_box_flags (0x5bd504, declared in interface.h)
 // would be its next field; it stays a separate global here. Struct and field names ours.
@@ -230,7 +313,11 @@ struct ui_message_box_state {
     char  button_labels[UI_MESSAGE_BOX_BUTTONS][32];    // 0x5bd4a0
     int   hover_button;                                 // 0x5bd500
 };
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern ui_message_box_state ui_message_box;
+#else
 ui_message_box_state ui_message_box;                    // 0x5bd370
+#endif   // data-to-rust
 #define ui_message_box_title         ui_message_box.title
 #define ui_message_box_text          ui_message_box.text
 #define ui_message_box_x             ui_message_box.x
@@ -238,11 +325,19 @@ ui_message_box_state ui_message_box;                    // 0x5bd370
 #define ui_message_box_button_count  ui_message_box.button_count
 #define ui_message_box_button_labels ui_message_box.button_labels
 #define ui_message_box_hover_button  ui_message_box.hover_button
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern unsigned int ui_message_box_flags;
+extern void (*ui_message_box_callback)(int);
+extern bool ui_using_equipped_item;
+extern int cutscene_loading_total;
+extern party_inventory_entry *ui_using_list_item_entry;
+#else
 unsigned int ui_message_box_flags;                      // 0x5bd504
 void (*ui_message_box_callback)(int);                   // 0x5bd508
 bool  ui_using_equipped_item;                           // 0x5bd50c
 int   cutscene_loading_total;                           // 0x5bd510
 party_inventory_entry *ui_using_list_item_entry;        // 0x5bd514
+#endif   // data-to-rust
 // The choice popup's state is one object (D8603): ui_choice_popup_show re-reads the count after each store
 // into the choice table (0x413706-0x413717), which 8966 does for fields of one object only (as D7201).
 // Struct and field names ours; the old names are macros.
@@ -259,7 +354,11 @@ struct ui_choice_popup_state {
     int   hover;                                        // 0x5bd778
 };
 LAYOUT_CHECK_32(ui_choice_popup_state, sizeof(ui_choice_popup_state) == 0x264);
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern ui_choice_popup_state ui_choice_popup;
+#else
 ui_choice_popup_state ui_choice_popup;                  // 0x5bd518
+#endif   // data-to-rust
 #define ui_choice_popup_title   ui_choice_popup.title
 #define ui_choice_popup_x       ui_choice_popup.x
 #define ui_choice_popup_y       ui_choice_popup.y
@@ -270,6 +369,39 @@ ui_choice_popup_state ui_choice_popup;                  // 0x5bd518
 #define ui_choice_popup_values  ui_choice_popup.values
 #define ui_choice_popup_enabled ui_choice_popup.enabled
 #define ui_choice_popup_hover   ui_choice_popup.hover
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern unsigned int ui_choice_popup_flags;
+extern int ui_choice_popup_mouse_mode;
+extern int ui_tooltip_x;
+extern int ui_tooltip_y;
+extern float ui_pulse_rgb_phase;
+extern bool ui_using_list_item;
+extern int cursoricon_quest_bm;
+extern char ui_tooltip_text[UI_TOOLTIP_TEXT_LEN];
+extern int ui_tooltip_text_w;
+extern int ui_tooltip_text_h;
+extern Character *status_character;
+extern int interface_cur_screen;
+extern float interface_view_fov;
+extern int ui_pending_use_skill;
+extern float ui_pulse_scale_phase;
+extern int ui_3d_lights[UI_MAX_MODEL_LIGHTS];
+extern int cutscene_loading_progress;
+extern int ui_message_box_mouse_mode;
+extern int cursoricon_incidental_bm;
+extern int ui_using_equipped_slot;
+extern int ui_3d_saved_max_lights;
+extern bool ui_tooltip_visible;
+extern int cutscene_loading_bm;
+extern character_instance *statscreen_saved_instance;
+extern int message_popup_bkgrnd_bm;
+extern bool ui_pick_screen_override_on;
+extern bool ui_pick_world_override_on;
+extern bool ui_input_locked;
+extern int ui_3d_light_count;
+extern vfx_instance *ui_model_lights_vfx;
+extern float leader_marker_phase;
+#else
 unsigned int ui_choice_popup_flags;                     // 0x5bd77c
 int   ui_choice_popup_mouse_mode;                       // 0x5bd78c (after ccmd_show_ui 0x5bd780)
 int   ui_tooltip_x;                                     // 0x5bd798
@@ -301,6 +433,7 @@ bool  ui_input_locked;                                  // 0x5bd962
 int   ui_3d_light_count;                                // 0x5bd964
 vfx_instance *ui_model_lights_vfx;                      // 0x5bd968
 float leader_marker_phase;                              // 0x5bd96c
+#endif   // data-to-rust
 
 #ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE
@@ -1818,7 +1951,11 @@ bool ui_choice_popup_is_active()
 #ifdef FIXED_BUILD
 // part of FIXED_BUILD G170: set when a box's pause took effect, cleared when the box unpauses.
 #ifdef RUST_UI_CORE
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern bool ui_message_box_paused;
+#else
 bool ui_message_box_paused;   // not static: the Rust port (round 8, ui_core) reads and writes it by name
+#endif   // data-to-rust
 #else
 static bool ui_message_box_paused;
 #endif
@@ -2451,7 +2588,11 @@ void ui_apply_pulse_rgb(float *r, float *g, float *b, float offset)
 // 0x414c80  init_ccmd_show_ui_thunk (static_initializers entry 49, jmp). Confidence: exact (compiler-generated).
 // 0x414c90  init_ccmd_show_ui: console_command::console_command("show_ui", ..., cmd_show_ui). Confidence: exact
 // (compiler-generated).
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command_M ccmd_show_ui;
+#else
 console_command_M ccmd_show_ui("show_ui", "Toggles the visibility state of the HUD", cmd_show_ui);
+#endif   // data-to-rust
 
 #ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE

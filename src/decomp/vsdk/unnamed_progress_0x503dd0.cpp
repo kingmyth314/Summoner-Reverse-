@@ -22,6 +22,16 @@
 #include "vsdk/bmpman/bmpman.h"
 
 // ---- .data (0x5a5c24-0x5a5c2b) -------------------------------------------------------------------------
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern int progress_next_time;
+extern int progress_step_count;
+extern bool progress_abortable;
+extern bool progress_aborted;
+extern void (*progress_callback)(int step, int flags);
+extern int progress_current;
+extern int progress_update_count;
+extern int progress_last_draw;
+#else
 int progress_next_time = -1;                         // 0x5a5c24 timer_get(1000) of the next callback, -1 none
 int progress_step_count = -1;                        // 0x5a5c28 the steps passed to progress_set_callback
 
@@ -32,6 +42,7 @@ void (*progress_callback)(int step, int flags);      // 0x25c689c
 int progress_current;                                // 0x25c68a0 nonzero while the callback runs
 int progress_update_count;                           // 0x25c68a4 progress_update calls since the start
 int progress_last_draw;                              // 0x25c68a8 progress_update_count at the last callback
+#endif   // data-to-rust
 
 #ifdef RUST_UI_GADGET
 #define progress_set_callback cpp_progress_set_callback

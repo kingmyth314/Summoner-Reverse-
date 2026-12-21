@@ -92,6 +92,43 @@
 
 // ---- .data (0x593c34-0x593c77) ------------------------------------------------------------------------
 // The loading bar per resolution_index (640, 800, 1024): {w, h}, then {x, y}.
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern int loading_bar_size[3][2];
+extern int loading_bar_pos[3][2];
+extern int loading_screen_bm;
+extern int gameplay_data_593c68[4];
+extern int loading_screen_start_time;
+extern bool state_game_load_failed;
+extern int level_load_num_steps;
+extern int level_load_start_time;
+extern bool loading_screen_active;
+extern bool Full_party;
+extern bool Dump_sound_usage;
+extern bool Give_all_items;
+extern int level_load_time_609fe8;
+extern int level_load_time_s3d;
+extern int level_load_time_s3d_done;
+extern int level_load_time_render;
+extern int level_load_time_render_done;
+extern int level_load_time_surfaces;
+extern int level_load_time_surfaces_done;
+extern int level_load_time_pathfinding;
+extern int level_load_time_pathfinding_done;
+extern int level_load_time_script;
+extern int level_load_time_script_done;
+extern int level_load_time_page_in;
+extern int level_load_time_page_in_done;
+extern int level_load_time_end;
+extern level_info_block level_info;
+extern bool level_is_town;
+extern int gameplay_no_render_60a630;
+extern float level_time;
+extern bool move_target_decal_visible;
+extern bool Render_3d_obstacles;
+extern int state_help_return_state;
+extern int state_help_page;
+extern int state_help_active;
+#else
 int loading_bar_size[3][2] = {                                // 0x593c34
     { 320, 28 }, { 400, 35 }, { 514, 45 },
 };
@@ -136,6 +173,7 @@ int  state_help_return_state;                                // 0x60a668
 // two variables, so a name of its own; both were help_page, which the link defined twice.
 int  state_help_page;                                 // 0x60a66c
 int  state_help_active;                                    // 0x60ab5c
+#endif   // data-to-rust
 
 void cmd_full_party();
 void cmd_dump_sound_usage();
@@ -146,6 +184,10 @@ void cmd_add_xp();
 //          bar's four corners at 640 x 480 are (160, 345), (480, 345), (480, 373), (160, 373); the
 //          constants are 0.25, 23/32, -0.5 and -7/120 (0x580df4-0x580e00), so the width and height were
 //          written as negative factors; the evaluation order differs between [2] and [5]).
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern int loading_bar_corners[8];
+extern console_command ccmd_full_party;
+#else
 int loading_bar_corners[8] = {                                // 0x609fc0 never read
     (int)(gr_screen_width() * 0.25f),
     (int)(gr_screen_height() * 0.71875f),
@@ -160,6 +202,7 @@ int loading_bar_corners[8] = {                                // 0x609fc0 never 
 // 0x4377d0 init_ccmd_full_party_thunk (jmp, entry 118). Confidence: exact.
 // 0x4377e0 init_ccmd_full_party (console_command constructor). Confidence: exact.
 console_command ccmd_full_party("full_party", "Toggles Full_party", cmd_full_party);   // 0x609f70
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -194,7 +237,11 @@ void cmd_full_party()
 
 // 0x4378c0 init_ccmd_dump_sound_usage_thunk (jmp, entry 119). Confidence: exact.
 // 0x4378d0 init_ccmd_dump_sound_usage (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_dump_sound_usage;
+#else
 console_command ccmd_dump_sound_usage("dump_sound_usage", "Toggles Dump_sound_usage", cmd_dump_sound_usage);   // 0x609fb0
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -229,7 +276,11 @@ void cmd_dump_sound_usage()
 
 // 0x4379b0 init_ccmd_add_xp_thunk (jmp, entry 120). Confidence: exact.
 // 0x4379c0 init_ccmd_add_xp (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_add_xp;
+#else
 console_command ccmd_add_xp("add_xp", "Adds experience points to currently selected character", cmd_add_xp);   // 0x609f90
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -464,7 +515,11 @@ void cmd_Give_all_items();
 
 // 0x438040 init_ccmd_Give_all_items_thunk (jmp, entry 121). Confidence: exact.
 // 0x438050 init_ccmd_Give_all_items (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_Give_all_items;
+#else
 console_command ccmd_Give_all_items("Give_all_items", "Toggles Give_all_items", cmd_Give_all_items);   // 0x609f60
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -937,14 +992,23 @@ void state_game_leave()
 // 0x438d70 init_game_camera (mov ecx, 0x60a018; jmp camera::camera). Confidence: exact.
 // 0x438d80 register_dtor_game_camera (atexit(0x438d90)). Confidence: exact.
 // 0x438d90 dtor_game_camera (mov ecx, 0x60a018; jmp camera::~camera). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern camera game_camera;
+#else
 camera game_camera;                                           // 0x60a018
+#endif   // data-to-rust
 // 0x438da0 init_empty_438db0_thunk (jmp, entry 123). Confidence: unsure (which object).
 // 0x438db0 init_empty_438db0. Confidence: unsure (which object). A bare ret, the empty inline vector3()
 //          of the object below (the only class-type object of the unit's .bss without a constructor
 //          call; gametarget.cpp's world_click_move writes it; D2208).
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern vector3 world_last_click_pos;
+extern int world_mouse_target_handle;
+#else
 vector3 world_last_click_pos;                                 // 0x609ff8 (gametarget.h, name ours)
 // .data 0x593f50: between level_load_layers' "$layer%02d" and game_render_frame's "Fog_near" literal.
 int world_mouse_target_handle = -1;                           // 0x593f50 (gametarget.h)
+#endif   // data-to-rust
 
 #ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MAIN_LOOP
@@ -1350,8 +1414,12 @@ void cmd_render_3d_obstacles();
 
 // 0x439810 init_ccmd_render_3d_obstacles_thunk (jmp, entry 124). Confidence: exact.
 // 0x439820 init_ccmd_render_3d_obstacles (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_render_3d_obstacles;
+#else
 console_command ccmd_render_3d_obstacles("render_3d_obstacles", "Toggles Render_3d_obstacles",
                                          cmd_render_3d_obstacles);   // 0x60a648
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -1388,7 +1456,11 @@ void cmd_character();
 
 // 0x439900 init_ccmd_character_thunk (jmp, entry 125). Confidence: exact.
 // 0x439910 init_ccmd_character (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_character;
+#else
 console_command ccmd_character("character", "Set the current main character", cmd_character);   // 0x60a420
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -1509,7 +1581,11 @@ void cmd_flece();
 
 // 0x439d50 init_ccmd_flece_thunk (jmp, entry 126). Confidence: exact.
 // 0x439d60 init_ccmd_flece (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_flece;
+#else
 console_command ccmd_flece("flece", "Add Flece to the game", cmd_flece);   // 0x60a410
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -1529,7 +1605,11 @@ void cmd_jekhar();
 
 // 0x439da0 init_ccmd_jekhar_thunk (jmp, entry 127). Confidence: exact.
 // 0x439db0 init_ccmd_jekhar (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_jekhar;
+#else
 console_command ccmd_jekhar("jekhar", "Add Jekhar to the game", cmd_jekhar);   // 0x60a638
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -1549,7 +1629,11 @@ void cmd_rosalind();
 
 // 0x439df0 init_ccmd_rosalind_thunk (jmp, entry 128). Confidence: exact.
 // 0x439e00 init_ccmd_rosalind (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_rosalind;
+#else
 console_command ccmd_rosalind("rosalind", "Add Rosalind to the game", cmd_rosalind);   // 0x60a658
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY
@@ -1569,11 +1653,26 @@ void cmd_rosalind()
 // 0x439e50 init_ui_window_60a670 (mov ecx, 0x60a670; jmp ui_window::ui_window). Confidence: exact.
 // 0x439e60 register_atexit_439e60 (atexit(0x439e70)). Confidence: exact.
 // 0x439e70 dtor_ui_window_60a670 (mov ecx, 0x60a670; jmp ui_window::~ui_window). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern ui_window gameplay_help_window;
+#else
 ui_window gameplay_help_window;       // 0x60a670 constructed and destroyed only (name ours)
+#endif   // data-to-rust
 
 // ---- .data 0x5940ac-0x59412f: the help screen's tables ------------------------------------------------
 // {key, action} pairs; each count is the number of strings. The strings follow the tables in reverse
 // order (0x594130-0x59436c). The debug table is never drawn.
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern const char *help_mouse_controls[8];
+extern int help_num_mouse_controls;
+extern const char *help_keyboard_controls[6];
+extern int help_num_keyboard_controls;
+extern const char *help_debug_controls[12];
+extern int help_num_debug_controls;
+extern const char *help_camera_controls[2];
+extern int help_num_camera_controls;
+extern void (*help_page_draw_funcs[NUM_HELP_PAGES])(int y);
+#else
 const char *help_mouse_controls[8] = {                              // 0x5940ac
     "Right click and release", "Moves player to specified point",
     "Right click and hold", "Makes player follow mouse cursor",
@@ -1603,6 +1702,7 @@ int help_num_camera_controls = sizeof(help_camera_controls) / sizeof(help_camera
 void (*help_page_draw_funcs[NUM_HELP_PAGES])(int y) = {      // 0x59412c
     help_controls_window_draw,
 };
+#endif   // data-to-rust
 
 #ifndef RUST_GAMEPLAY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAMEPLAY

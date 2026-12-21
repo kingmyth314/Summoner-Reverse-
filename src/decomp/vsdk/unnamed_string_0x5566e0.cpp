@@ -24,7 +24,11 @@
 
 // ---- .data ------------------------------------------------------------------------------------------
 static const char *textbuffer_overrun_text = "Buffer overrun!";   // 0x5adb94 (labels ours)
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern int textbuffer_min_size __asm__("vsdk_unnamed_string_0x5566e0$_ZL19textbuffer_min_size");
+#else
 static int textbuffer_min_size = -1;                       // 0x5adb98 set on first use: strlen + 2
+#endif   // data-to-rust
 
 #ifdef RUST_FILE_OBJECTS
 #include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
@@ -711,7 +715,12 @@ bool operator>=(const String &a, const char *s)
 // 0x557ab0  Confidence: exact. Out of range: a zeroed spare char (.bss 0x2f53af0).
 char &String::operator[](int n)
 {
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+    extern char data__ZZN13String_ps_cppixEiE4none __asm__("vsdk_unnamed_string_0x5566e0$_ZZN13String_ps_cppixEiE4none");
+    char (&none) = data__ZZN13String_ps_cppixEiE4none;
+#else
     static char none;
+#endif   // data-to-rust
 
     if (n >= 0 && n < max_len)
         return buf[n];

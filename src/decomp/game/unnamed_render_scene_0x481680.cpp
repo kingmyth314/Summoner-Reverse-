@@ -76,6 +76,26 @@
 #define LR_PI_OVER_180 0.017453f      // not used here (0x57ef38 is place_ground_decal's)
 
 // ---- .data (0x59bd70-0x59bdab) ------------------------------------------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern int detail_level_entry_index;
+extern int path_internal;
+extern bool levelrender_show_float_text;
+extern bool Render_level;
+extern bool Render_characters;
+extern bool Render_effects;
+extern float fog_far_distance;
+extern float fog_near_distance;
+extern float fog_level_far_distance;
+extern float fog_level_near_distance;
+extern int levelrender_59bd8c;
+extern int level_current_layer;
+extern int level_rendered_layer;
+extern bool levelrender_mark_far_living;
+extern float Main_character_lod_dist;
+extern float Character_lod_dist;
+extern int levelrender_fade_alpha;
+extern bool Cull_ground_too;
+#else
 int detail_level_entry_index = -1;        // 0x59bd70
 int path_internal = -1;                   // 0x59bd74 (setup_data_paths stores the data\internal id)
 bool levelrender_show_float_text = true;  // 0x59bd78 (name ours)
@@ -94,6 +114,7 @@ float Main_character_lod_dist = 9.0f;     // 0x59bd9c
 float Character_lod_dist = 27.0f;         // 0x59bda0
 int levelrender_fade_alpha = 0xff;        // 0x59bda4
 bool Cull_ground_too = true;              // 0x59bda8
+#endif   // data-to-rust
 
 // FIXED_BUILD: display FieldOfView (2026-11-10). The three draw lists are filled with list[count++] = e and no bounds
 // check (levelrender_build_draw_lists, levelrender_add_lobj, levelrender_add_effect_entry and the attachment pushes);
@@ -104,7 +125,11 @@ bool Cull_ground_too = true;              // 0x59bda8
 #ifdef FIXED_BUILD
 #define LEVELRENDER_SORTED_CAP (LEVELRENDER_POOL_SIZE / sizeof(levelrender_entry))
 #define LEVELRENDER_ATTACH_CAP (LEVELRENDER_POOL_SIZE / sizeof(levelrender_entry))
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern int levelrender_list_cap;
+#else
 int levelrender_list_cap = (int)LEVELRENDER_SORTED_CAP;   // read by experimental/display.cpp's log
+#endif   // data-to-rust
 #else
 #define LEVELRENDER_SORTED_CAP LEVELRENDER_MAX_SORTED
 #define LEVELRENDER_ATTACH_CAP LEVELRENDER_MAX_ATTACH
@@ -119,6 +144,84 @@ int levelrender_list_cap = (int)LEVELRENDER_SORTED_CAP;   // read by experimenta
 // 0x4816d0 init_empty_4816d0: an empty dynamic initialiser. Confidence: exact.
 // The three objects with empty inline constructors are the unit's vector-typed objects below; which
 // entry belongs to which object is not known (unsure).
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern overhead_label_pos overhead_label_positions[2][3];
+extern vector3 levelrender_eye_pos;
+extern matrix levelrender_eye_orient;
+extern int levelrender_22ea498;
+extern float hover_tint_obj_r;
+extern float levelrender_fx_char_tint_g;
+extern int level_layer_vis_flags[LEVEL_NUM_LAYERS];
+extern float level_layer_fog_far[LEVEL_NUM_LAYERS];
+extern s3d_vis_set *level_vis_force_list[LEVEL_MAX_FORCED_VIS];
+extern levelrender_entry *levelrender_attach_list[LEVELRENDER_ATTACH_CAP];
+extern int levelrender_22ec4c4;
+extern int levelrender_num_float_texts;
+extern ubyte levelrender_entry_pool[LEVELRENDER_POOL_SIZE];
+extern int levelrender_22f8ce4;
+extern float levelrender_fx_char_tint_b;
+extern float hover_tint_char_b;
+extern int levelrender_22f8cfc;
+extern lobj *hover_tint_char;
+extern float hover_tint_char_g;
+extern levelrender_entry *levelrender_hover_target;
+extern attached_light *levelrender_level_lights[LEVELRENDER_MAX_LEVEL_LIGHTS];
+extern levelrender_entry *levelrender_sort_list[LEVELRENDER_SORTED_CAP];
+extern int levelrender_22f9554;
+extern bool overhead_label_slot_used[2][3];
+extern character_speech_record *overhead_label_slot_owner[2][3];
+extern bool lamp_glows_pending;
+extern s3d_vis_set *level_vis_set_records[LEVEL_MAX_VIS_SETS];
+extern lobj_render_state *levelrender_lobj_states;
+extern levelrender_entry *levelrender_float_texts[LEVELRENDER_MAX_FLOAT_TEXTS];
+extern int levelrender_level_light_handles[LEVELRENDER_MAX_LEVEL_LIGHTS];
+extern ubyte *levelrender_entry_pool_cursor;
+extern s3d_vis_set *level_vis_set_lists[LEVEL_MAX_VIS_SETS];
+extern float hover_tint_char_r;
+extern lobj_glow_ref *levelrender_lobj_glow_map;
+extern obj *hover_tint_obj;
+extern levelrender_entry *levelrender_opaque_list[LEVELRENDER_SORTED_CAP];
+extern float level_layer_fog_near[LEVEL_NUM_LAYERS];
+extern float hover_tint_obj_g;
+extern int levelrender_lobj_state_bytes;
+extern int level_vis_force_count;
+extern float hover_tint_obj_b;
+extern level_layer_vis_rec level_layer_vis[LEVEL_NUM_LAYERS];
+extern bool level_layer_snow[LEVEL_NUM_LAYERS];
+extern detail_level detail_levels[MAX_DETAIL_LEVELS];
+extern float levelrender_fx_char_tint_r;
+extern ubyte level_layer_fog_b[LEVEL_NUM_LAYERS];
+extern ubyte level_layer_fog_g[LEVEL_NUM_LAYERS];
+extern ubyte level_layer_fog_r[LEVEL_NUM_LAYERS];
+extern int num_detail_levels;
+extern int levelrender_attach_count;
+extern int levelrender_opaque_count;
+extern int levelrender_sort_count;
+extern Character *levelrender_fx_char;
+extern bool levelrender_draw_chain_marker;
+extern int fog_color_r;
+extern int fog_color_g;
+extern int fog_color_b;
+extern float char_fog_near;
+extern float char_fog_far;
+extern float char_fog_near_sq;
+extern float char_fog_far_sq;
+extern bool char_fog_enabled;
+extern bool fog_level_default_set;
+extern bool levelrender_22fb6f6;
+extern bool levelrender_flag_22fb6f7;
+extern bool fog_fading;
+extern float fog_fade_amount;
+extern int level_num_vis_sets;
+extern int levelrender_num_level_lights;
+extern bool level_vis_dirty;
+extern int level_vis_cache_key[2];
+extern bool levelrender_no_lighting;
+extern bool level_vis_forced;
+extern bool Cull_ground;
+extern bool levelrender_fade_in;
+extern bool levelrender_layer_fog_applied;
+#else
 overhead_label_pos overhead_label_positions[2][3];   // 0x22f9de0 (name ours)
 vector3 levelrender_eye_pos;              // 0x22f9e90
 matrix levelrender_eye_orient;            // 0x22fafd8
@@ -196,6 +299,7 @@ bool level_vis_forced;                    // 0x22fb715
 bool Cull_ground;                         // 0x22fb716
 bool levelrender_fade_in;                 // 0x22fb717
 bool levelrender_layer_fog_applied;       // 0x22fb718
+#endif   // data-to-rust
 
 // The bump allocator of the draw entries (the cursor moves on even when the pool is full). A macro that
 // gives the success of the allocation, not an inline function returning NULL (D8705): Sum.exe stores the
@@ -208,7 +312,11 @@ bool levelrender_layer_fog_applied;       // 0x22fb718
 // ---- console commands --------------------------------------------------------------------------------
 // 0x4816e0 init_ccmd_lod_dist_thunk: jmp init_ccmd_lod_dist (static initialiser entry 242). Confidence: exact.
 // 0x4816f0 init_ccmd_lod_dist: the dynamic initialiser of ccmd_lod_dist (console_command::console_command). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_lod_dist;
+#else
 console_command ccmd_lod_dist("lod_dist", "Sets Character_lod_dist", cmd_lod_dist);   // 0x22ec4d8
+#endif   // data-to-rust
 
 #ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
@@ -238,7 +346,11 @@ void cmd_lod_dist()
 
 // 0x4817a0 init_ccmd_main_lod_dist_thunk: jmp init_ccmd_main_lod_dist (static initialiser entry 243). Confidence: exact.
 // 0x4817b0 init_ccmd_main_lod_dist: the dynamic initialiser of ccmd_main_lod_dist (console_command::console_command). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_main_lod_dist;
+#else
 console_command ccmd_main_lod_dist("main_lod_dist", "Sets Main_character_lod_dist", cmd_main_lod_dist);   // 0x22f8d78
+#endif   // data-to-rust
 
 #ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
@@ -289,7 +401,11 @@ void cmd_main_lod_dist()
 
 // 0x481860 init_ccmd_render_level_thunk: jmp init_ccmd_render_level (static initialiser entry 244). Confidence: exact.
 // 0x481870 init_ccmd_render_level: the dynamic initialiser of ccmd_render_level (console_command::console_command). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_render_level;
+#else
 console_command ccmd_render_level("render_level", "Toggles Render_level", cmd_render_level);   // 0x22f8cf0
+#endif   // data-to-rust
 
 #ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
@@ -307,8 +423,12 @@ void cmd_render_level()
 
 // 0x481950 init_ccmd_render_characters_thunk: jmp init_ccmd_render_characters (static initialiser entry 245). Confidence: exact.
 // 0x481960 init_ccmd_render_characters: the dynamic initialiser of ccmd_render_characters (console_command::console_command). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_render_characters;
+#else
 console_command ccmd_render_characters("render_characters", "Toggles Render_characters",
                                        cmd_render_characters);   // 0x22faed0
+#endif   // data-to-rust
 
 #ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
@@ -326,7 +446,11 @@ void cmd_render_characters()
 
 // 0x481a40 init_ccmd_render_effects_thunk: jmp init_ccmd_render_effects (static initialiser entry 246). Confidence: exact.
 // 0x481a50 init_ccmd_render_effects: the dynamic initialiser of ccmd_render_effects (console_command::console_command). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_render_effects;
+#else
 console_command ccmd_render_effects("render_effects", "Toggles Render_effects", cmd_render_effects);   // 0x22f8d00
+#endif   // data-to-rust
 
 #ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
@@ -344,7 +468,11 @@ void cmd_render_effects()
 
 // 0x481b30 init_ccmd_set_fog_thunk: jmp init_ccmd_set_fog (static initialiser entry 247). Confidence: exact.
 // 0x481b40 init_ccmd_set_fog: the dynamic initialiser of ccmd_set_fog (console_command::console_command). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_set_fog;
+#else
 console_command ccmd_set_fog("set_fog", "Set the fogging clip plane.", cmd_set_fog);   // 0x22f9d80
+#endif   // data-to-rust
 
 #ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
@@ -471,7 +599,11 @@ float char_fog_get_far()
 
 // 0x481e70 init_ccmd_Cull_ground_thunk: jmp init_ccmd_Cull_ground (static initialiser entry 248). Confidence: exact.
 // 0x481e80 init_ccmd_Cull_ground: the dynamic initialiser of ccmd_Cull_ground (console_command::console_command). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_Cull_ground;
+#else
 console_command ccmd_Cull_ground("Cull_ground", "Toggles Cull_ground", cmd_Cull_ground);   // 0x22ec4c8
+#endif   // data-to-rust
 
 #ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
@@ -489,7 +621,11 @@ void cmd_Cull_ground()
 
 // 0x481f60 init_ccmd_Cull_ground_too_thunk: jmp init_ccmd_Cull_ground_too (static initialiser entry 249). Confidence: exact.
 // 0x481f70 init_ccmd_Cull_ground_too: the dynamic initialiser of ccmd_Cull_ground_too (console_command::console_command). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_Cull_ground_too;
+#else
 console_command ccmd_Cull_ground_too("Cull_ground_too", "Toggles Cull_ground_too", cmd_Cull_ground_too);   // 0x22f9dd0
+#endif   // data-to-rust
 
 #ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE

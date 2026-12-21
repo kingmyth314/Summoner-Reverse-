@@ -36,6 +36,9 @@ extern const assess_point assess_text_origin[3];
 extern const int assess_text_width[3];
 extern const int assess_page_size[3];
 #endif
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const screen_button_def assess_button_defs[7];
+#else
 const screen_button_def assess_button_defs[7] = {                        // 0x57e4c0 (*new* name)
     { "Assess-Bkgrnd",      { { 170, 122 }, { 213, 153 }, { 272, 195 } }, 0 },
     { "Icon-ArrwUPHilite",  { { 441, 178 }, { 551, 223 }, { 706, 286 } }, 4 },
@@ -45,9 +48,28 @@ const screen_button_def assess_button_defs[7] = {                        // 0x57
     { "Icon-GrnClseHilite", { { 427, 143 }, { 534, 179 }, { 683, 230 } }, 1 },
     { "Icon-GrnClsePress",  { { 427, 143 }, { 534, 179 }, { 683, 230 } }, 0 },
 };
+#endif   // data-to-rust
 #ifndef RUST_SIDE_SCREENS
 struct assess_point { int x, y; };
 #endif
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const assess_point assess_text_origin[3];
+extern const int assess_text_width[3];
+extern const int assess_page_size[3];
+extern const char *assess_scrollbar_names[2];
+extern assess_point assess_scrollbar_track[3];
+extern int assess_scrollbar_track_height[3];
+extern int assess_scrollbar_w;
+extern int assess_scrollbar_h;
+extern int assess_scrollbar_x;
+extern int assess_scrollbar_y;
+extern int assess_paused_game;
+extern int assess_pressed_button;
+extern int assess_scrollbar_bm_w;
+extern int assess_scrollbar_bm_h;
+extern screen_button assess_buttons[7];
+extern int assess_scroll_pos;
+#else
 const assess_point assess_text_origin[3] = { { 190, 181 }, { 238, 226 }, { 304, 290 } };  // 0x57e680 (*new*)
 const int assess_text_width[3] = { 239, 299, 382 };                                     // 0x57e698 (*new*)
 const int assess_page_size[3]  = { 9, 9, 9 };                                           // 0x57e6a4 (*new*) visible lines
@@ -75,7 +97,21 @@ int assess_scrollbar_bm_w;         // 0x5b2808
 int assess_scrollbar_bm_h;         // 0x5b280c
 screen_button assess_buttons[7];   // 0x5b2810
 int assess_scroll_pos;             // 0x5b28b8 first visible line
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern RealtimeTimer assess_repeat_timer;
+#else
 RealtimeTimer assess_repeat_timer; // 0x5b28bc constructed by init_realtimetimer_5b28bc
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int assess_drag_start_thumb;
+extern bool assess_scrollbar_visible;
+extern int assess_scrollbar_bm;
+extern int assess_line_count;
+extern int assess_drag_start_y;
+extern char assess_text[256];
+extern int assess_mouse_mode;
+#else
 int assess_drag_start_thumb;       // 0x5b28c0
 bool assess_scrollbar_visible;     // 0x5b28c4
 int assess_scrollbar_bm;           // 0x5b28c8
@@ -83,6 +119,7 @@ int assess_line_count;             // 0x5b28cc
 int assess_drag_start_y;           // 0x5b28d0
 char assess_text[256];             // 0x5b28d4
 int assess_mouse_mode;             // 0x5b29d4 0 idle, 1 button held, 2 dragging the thumb
+#endif   // data-to-rust
 
 // The compiler-generated dynamic initialiser pair for assess_repeat_timer (above):
 // 0x4011b0 init_realtimetimer_5b28bc_thunk (jmp, static_initializers entry 0). Confidence: exact.

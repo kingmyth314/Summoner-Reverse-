@@ -1040,8 +1040,61 @@ static void ca_char_table()
     }
 }
 
-// the statics of game/gamesound.cpp, by the address table (Sum.exe addresses in that unit's comments)
-static void *sv(unsigned a) { return modern_sum_va(a); }
+// The file statics of game/gamesound.cpp, by their link symbols in this exe's own symbol table (round 13, 2026-12-21). Until
+// then they were found through the address table, which has no row for a file static (tools/addr-table.mjs): the Sum.exe
+// address landed inside a neighbouring row, so settled and --rust read other bytes (the same in both), and a build whose data
+// Rust defines read others again (game agent and helper_a, requests.md, 2026-12-21). A static Rust defines carries the data tool's
+// name "<unit>$<symbol>"; it is looked up first, then the C++ one. NULL when neither is in the table.
+static void *ti_symbol(const char *unit, const char *sym)
+{
+    static unsigned char *img;          // the exe file
+    static unsigned symp, nsym, strs;
+    static bool tried;
+    if (!tried) {
+        tried = true;
+        char path[MAX_PATH];
+        GetModuleFileNameA(NULL, path, MAX_PATH);
+        FILE *f = fopen(path, "rb");
+        if (f) {
+            fseek(f, 0, SEEK_END);
+            long n = ftell(f);
+            fseek(f, 0, SEEK_SET);
+            img = (unsigned char *)malloc(n);
+            if (img && fread(img, 1, n, f) != (size_t)n) { free(img); img = NULL; }
+            fclose(f);
+        }
+        if (img) {
+            unsigned e = *(unsigned *)(img + 0x3c);
+            symp = *(unsigned *)(img + e + 12);
+            nsym = *(unsigned *)(img + e + 16);
+            strs = symp + nsym * 18;
+        }
+        if (!img || !symp)
+            modern_log("table image: no symbol table in the exe; the gamesound statics are not read");
+    }
+    if (!img || !symp)
+        return NULL;
+    const unsigned char *m = (const unsigned char *)GetModuleHandleA(NULL);
+    const IMAGE_NT_HEADERS *nt = (const IMAGE_NT_HEADERS *)(m + ((const IMAGE_DOS_HEADER *)m)->e_lfanew);
+    const IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
+    char want[2][160];
+    _snprintf(want[0], sizeof want[0], "%s$%s", unit, sym);
+    _snprintf(want[1], sizeof want[1], "%s", sym);
+    for (int w = 0; w < 2; w++)
+        for (unsigned i = 0; i < nsym; i++) {
+            const unsigned char *s = img + symp + i * 18;
+            short secn = *(const short *)(s + 12);
+            char shortname[9] = "";
+            const char *name = shortname;
+            if (*(const unsigned *)s) memcpy(shortname, s, 8);
+            else name = (const char *)img + strs + *(const unsigned *)(s + 4);
+            if (secn > 0 && secn <= nt->FileHeader.NumberOfSections && !strcmp(name, want[w]))
+                return (void *)(m + sec[secn - 1].VirtualAddress + *(const unsigned *)(s + 8));
+            i += s[17];
+        }
+    return NULL;
+}
+static void *gs(const char *sym) { return ti_symbol("game_gamesound", sym); }
 
 struct ti_table { const char *name; void (*walk)(); const char *skip; };
 #define T_ARR(N, A, C, SKIP) { N, [] { recs(A, clampi((C), COUNTOF(A))); }, SKIP },
@@ -1084,7 +1137,7 @@ static const ti_table ti_tables[] = {
         rec_begin(1000000); char b[32]; _snprintf(b, sizeof b, "%d", credits_line_count); emit("line_count", b); rec_end();
       }, NULL },
     { "surface_types", [] {
-        const int *t = (const int *)sv(0x941bd8), *n = (const int *)sv(0x9421d4);
+        const int *t = (const int *)gs("_ZL13surface_types"), *n = (const int *)gs("_ZL17num_surface_types");
         rec_begin(0); char b[64]; _snprintf(b, sizeof b, "%d", n ? *n : -1); emit("num_surface_types", b); rec_end();
         for (int i = 0; t && n && i < clampi(*n, 64); i++) {
             rec_begin(i + 1); _snprintf(b, sizeof b, "%d", t[i * 2 + 1]); emit("surface", b); rec_end();   // bitmap +0: a handle (skipped)
@@ -1093,9 +1146,10 @@ static const ti_table ti_tables[] = {
     { "surface_sound_table", [] { bytes(surface_sound_table, sizeof surface_sound_table); }, NULL },
     T_ARR("music_tracks", music_tracks, num_music_tracks, NULL)
     { "feedback", [] {
-        const unsigned char *first = (const unsigned char *)sv(0x9437d8), *count = (const unsigned char *)sv(0x943818),
-                            *chance = (const unsigned char *)sv(0x943858);
-        const unsigned *num = (const unsigned *)sv(0x943898);
+        const unsigned char *first = (const unsigned char *)gs("_ZL20feedback_first_sound"),
+                            *count = (const unsigned char *)gs("_ZL20feedback_sound_count"),
+                            *chance = (const unsigned char *)gs("_ZL15feedback_chance");
+        const unsigned *num = (const unsigned *)gs("_ZL19num_feedback_sounds");
         rec_begin(0); char b[64]; _snprintf(b, sizeof b, "%d", num ? (int)*num : -1); emit("num_feedback_sounds", b); rec_end();
         bytes(first, first ? 64 : 0);
         bytes(count, count ? 64 : 0);

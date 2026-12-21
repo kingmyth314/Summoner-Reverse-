@@ -45,10 +45,20 @@
 // the implicit constructor 0x546c80): compiler-generated. Confidence: likely.
 // 0x546180 init_sound_emitter_list_head (jmp 0x546190: the constructor on the head): compiler-generated.
 // Confidence: likely. The table order (0x588a04 the array, 0x588a08 the head) is the definition order.
+#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
+extern sound_emitter sound_emitters[SOUND_MAX_EMITTERS];
+extern sound_emitter sound_emitter_list_head;
+#else
 sound_emitter sound_emitters[SOUND_MAX_EMITTERS];       // 0x2f07768
 sound_emitter sound_emitter_list_head;                  // 0x2f076f0
+#endif   // data-to-rust
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern int sound_emitters_num_playing;
+extern bool sound_emitters_enabled;
+#else
 int sound_emitters_num_playing;                         // 0x2f0b168
 bool sound_emitters_enabled;                            // 0x2f0b16c
+#endif   // data-to-rust
 
 // 0x5461a0  Confidence: exact. No caller other than sound_emitters_close.
 void sound_emitters_delete_all()
@@ -552,17 +562,29 @@ int sound_emitter_get_frequency(int emitter)
     return 11025;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define sound_emitter_get_sound cpp_sound_emitter_get_sound
+#endif
 // 0x546c20  Confidence: exact.
 int sound_emitter_get_sound(int emitter)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef sound_emitter_get_sound
+#endif
     if (emitter >= 0 && emitter < SOUND_MAX_EMITTERS)
         return sound_emitters[emitter].sound;
     return -1;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define sound_emitter_get_repeat_delay cpp_sound_emitter_get_repeat_delay
+#endif
 // 0x546c50  Confidence: exact.
 int sound_emitter_get_repeat_delay(int emitter)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef sound_emitter_get_repeat_delay
+#endif
     if (emitter >= 0 && emitter < SOUND_MAX_EMITTERS)
         return sound_emitters[emitter].repeat_delay;
     return 0;

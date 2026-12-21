@@ -52,8 +52,13 @@ extern const int worldmap_screen_edge_x[3][2];
 extern const int worldmap_screen_edge_y[3][2];
 extern const int worldmap_marker_label_offset[3];
 #endif
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern const int worldmap_screen_edge_x[3][2];
+extern const int worldmap_screen_edge_y[3][2];
+#else
 const int worldmap_screen_edge_x[3][2] = { { 10, 629 }, { 13, 786 }, { 16, 1006 } };   // 0x580d98
 const int worldmap_screen_edge_y[3][2] = { { 10, 377 }, { 13, 471 }, { 16, 603 } };    // 0x580db0
+#endif   // data-to-rust
 // The label box margins (the same four values as new_automap.cpp's automap_label_margin, 0x57e958).
 struct worldmap_label_margins {
     int left, right, top, bottom;
@@ -61,6 +66,30 @@ struct worldmap_label_margins {
 #ifdef RUST_AUTOMAP
 extern const worldmap_label_margins worldmap_label_margin;
 #endif
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern const worldmap_label_margins worldmap_label_margin;
+extern const int worldmap_marker_label_offset[3];
+extern const char *worldmap_marker_bitmap;
+extern const char *worldmap_location_tags[WORLDMAP_NUM_LOCATIONS];
+extern const char *worldmap_location_names[WORLDMAP_NUM_LOCATIONS];
+extern const char *automap_label_type_names[2];
+extern utrack_login_request pxo_login_info;
+extern char pxo_login_reply[12];
+extern int pxo_login_state;
+extern int worldmap_overlay_w;
+extern int worldmap_overlay_h;
+extern worldmap_location worldmap_locations[WORLDMAP_NUM_LOCATIONS];
+extern float worldmap_center_x;
+extern float worldmap_center_y;
+extern int worldmap_overlay_bm;
+extern bool worldmap_show_locations;
+extern automap_label automap_labels[AUTOMAP_MAX_LABELS];
+extern int automap_num_labels;
+extern int automap_cells_x;
+extern int automap_cells_z;
+extern int automap_corners_found;
+extern char state7_message[1024];
+#else
 const worldmap_label_margins worldmap_label_margin = { 1, 0, 1, 1 };                   // 0x580dc8
 // How far an off-screen marker's label is pushed back from the border, per resolution_index.
 const int worldmap_marker_label_offset[3] = { 20, 25, 32 };                            // 0x580dd8
@@ -96,6 +125,7 @@ int automap_cells_x;                          // 0x5f9e68
 int automap_cells_z;                          // 0x5f9e6c
 int automap_corners_found;                    // 0x5f9e70
 char state7_message[1024];                    // 0x5f9e74
+#endif   // data-to-rust
 
 // ---- PXO login --------------------------------------------------------------------------------------
 
@@ -512,10 +542,15 @@ void worldmap_draw_location(worldmap_location *loc)
 // The two map corners (vector3's empty inline constructor; D500).
 // 0x42fbc0 init_empty_42fbd0_thunk (jmp, static initialiser entry 90). Confidence: exact.
 // 0x42fbd0 init_empty_42fbd0 (a bare ret). Confidence: likely (which of the two corners).
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern vector3 automap_lower_right;
+extern vector3 automap_upper_left;
+#else
 vector3 automap_lower_right;                  // 0x5f9e48 $mapLowerRight
 // 0x42fbe0 init_empty_42fbf0_thunk (jmp, entry 91). Confidence: exact.
 // 0x42fbf0 init_empty_42fbf0 (a bare ret). Confidence: likely.
 vector3 automap_upper_left;                   // 0x5f9e58 $mapUpperLeft
+#endif   // data-to-rust
 
 #ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP
@@ -891,8 +926,12 @@ int automap_labels_reset_default()
 
 // 0x430400 init_ccmd_save_map_labels_thunk (jmp, static initialiser entry 92). Confidence: exact.
 // 0x430410 init_ccmd_save_map_labels (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_save_map_labels;
+#else
 console_command ccmd_save_map_labels("save_map_labels", "Save automap labels for this level/script",
                                      cmd_save_map_labels);   // 0x5f9e38
+#endif   // data-to-rust
 
 #ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP

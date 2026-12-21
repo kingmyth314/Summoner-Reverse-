@@ -33,6 +33,13 @@
 // ---- .data ---------------------------------------------------------------------------------
 // 0x58f4b8  9 x 0x40. flags: 1 "Game" heading, 2 menu entries, 4 close button hot spot (its pressed
 // image is the next entry, crossbox2).
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern ui_button_def playmenu_button_table[PLAYMENU_NUM_BUTTONS];
+extern int playmenu_mouse_mode;
+extern int playmenu_pressed_button;
+extern ui_button_state playmenu_buttons[PLAYMENU_NUM_BUTTONS];
+extern unsigned int playmenu_flags;
+#else
 ui_button_def playmenu_button_table[PLAYMENU_NUM_BUTTONS] = {
     { "MenuPopup-bkg",     { { 240, 136 }, { 300, 170 }, { 384, 218 } }, 0 },
     { "MenuPopup-Game",    { { 280, 212 }, { 350, 265 }, { 444, 342 } }, 1 },
@@ -50,6 +57,7 @@ int playmenu_mouse_mode;                                     // 0x5c3b78  0 idle
 int playmenu_pressed_button;                                 // 0x5c3b7c
 ui_button_state playmenu_buttons[PLAYMENU_NUM_BUTTONS];      // 0x5c3b80
 unsigned int playmenu_flags;                                 // 0x5c3c58  bit 0: playmenu_init paused the game
+#endif   // data-to-rust
 
 #ifndef RUST_UI_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_SCREENS
