@@ -534,6 +534,10 @@ void level_script_reparse()
 #endif
 #endif // RUST_LS_COMMON_RETIRED
 
+#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_LEVELS
+#define level_items_parse_table cpp_level_items_parse_table
+#endif
 // 0x4cb430  Confidence: exact (VC6 byte match, m-1019 w3; was likely; one shared text buffer; the two messages are only formatted, never shown).
 // The "#Level:" section of the current level: every record is kept; the ones of the current script whose
 // savegame entry is still there are placed at their navpoint (hidden while their +Event: flag is clear).
@@ -599,7 +603,15 @@ void level_items_parse_table()
                 "level_items.tbl");
     }
 }
+#ifdef RUST_TABLES_LEVELS
+#undef level_items_parse_table
+#endif
+#endif // RUST_TABLES_LEVELS_RETIRED
 
+#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_LEVELS
+#define level_parse_table cpp_level_parse_table
+#endif
 // 0x4cb7b0  Confidence: likely (the buffers of the automap and fog parts; the "+Distance:" loop is a
 // do-while here, the binary repeats its first statements at the loop end). <level>.tbl when it exists and
 // the level is not restarting: #Effects, #Ambient Sounds, #Triggers, #Shopkeepers, #Automap, #Fog; then the
@@ -788,6 +800,10 @@ void level_parse_table()
     }
     level_create_world_effects();
 }
+#ifdef RUST_TABLES_LEVELS
+#undef level_parse_table
+#endif
+#endif // RUST_TABLES_LEVELS_RETIRED
 
 #ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON
@@ -1626,6 +1642,10 @@ int lc_find_by_hash(unsigned int hash)
 #endif
 #endif // RUST_LS_COMMON_RETIRED
 
+#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_LEVELS
+#define level_script_parse_table cpp_level_script_parse_table
+#endif
 // 0x4cd5f0  Confidence: likely (one name buffer shared by the file name and the door names; the File object
 // is constructed and never used). <script>_script.tbl: #Town, #Navpoints, #Objects, #Doors (sounds, lock,
 // key and the saved open state of each door), #Clicks (the lc entries); returns TextFile::Open's error.
@@ -1761,6 +1781,10 @@ int level_script_parse_table()
     sprintf(buf, "Level script string pool usage: %d bytes\n", level_script_stringpool.GetLength());
     return 0;
 }
+#ifdef RUST_TABLES_LEVELS
+#undef level_script_parse_table
+#endif
+#endif // RUST_TABLES_LEVELS_RETIRED
 
 #ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON

@@ -580,6 +580,10 @@ void automap_find_map_corners()
 #endif
 #endif // RUST_AUTOMAP_RETIRED
 
+#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_LEVELS
+#define automap_labels_parse_table cpp_automap_labels_parse_table
+#endif
 // 0x42fd40  Confidence: exact (D15001: the two level tests as separate early returns put the shared
 // early-exit epilogue after the Open test, as the binary). The section "#Script: "<level script>"" of
 // automap_labels.tbl: $Label: "text" $Type: Permanent / Custom $Pos: x, z $Layer: n per label. The labels
@@ -625,6 +629,10 @@ void automap_labels_parse_table()
     }
     tf.Close();
 }
+#ifdef RUST_TABLES_LEVELS
+#undef automap_labels_parse_table
+#endif
+#endif // RUST_TABLES_LEVELS_RETIRED
 
 #ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP

@@ -493,6 +493,10 @@ void cutscene::apply_vis_overrides()
 #endif
 #endif // RUST_CUTSCENE_RETIRED
 
+#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_TABLES_LEVELS
+#define cutscene_parse_table cpp_cutscene_parse_table
+#endif
 // 0x4355e0  Confidence: likely (m-1020, D11104: locals renamed for D6101 buckets, short ternary temporaries;
 // left: a one-register shift of the /Od rotation from the $Fog count increment on; the two short temporaries of the length expression: the record's length is
 // written through ebp-0x292 / ebp-0x294). No bound is checked on any list except $VisSet, and the
@@ -518,6 +522,11 @@ void cutscene_parse_table()
     char buf2[0x100];                 // ebp-0x15c  3
     TextFile tbl;                     // ebp-0x5c   3
 
+#if defined(RUST_TABLES_LEVELS) || defined(SETTLE_UNINIT)
+    // Settled (round 12, tables_levels): ReadLine writes nothing at the end of the file or for a line of 0x100
+    // characters or more, and sscanf then read the never-written ln of the first $Animation: as "" (the Rust's).
+    ln[0] = '\0';
+#endif
     cutscene_alloc_pool.Init(cutscene_pool_buffer, CUTSCENE_POOL_SIZE);
     cutscene_num_entries = 0;
     tbl.Open("cutscene.tbl", path_tables);
@@ -640,6 +649,10 @@ void cutscene_parse_table()
     tbl.Expect("#End");
     tbl.Close();
 }
+#ifdef RUST_TABLES_LEVELS
+#undef cutscene_parse_table
+#endif
+#endif // RUST_TABLES_LEVELS_RETIRED
 
 #ifndef RUST_CUTSCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CUTSCENE
