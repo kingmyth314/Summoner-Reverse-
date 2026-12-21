@@ -353,6 +353,10 @@ below it (the OpenGL back end, the level drawing, the texture files), for which 
 **Observed** the same day: the renderer trace can be identical while 12% of the pixels differ, because it records an
 animated texture by name and not by frame, and sees nothing the back end computes.
 
+*Update (2026-12-21):* round 12 is done (234 functions: the allocators, tables, path graph loader, object lives, main loop,
+console and saves; [Rust port](rust-port.md#parallel-round-12-2026-12-20-to-21)). Next: round 13 (the script editor, the listbox, the data and the
+start-up initialisers), round 14 (the host), round 15 (the glue), then the switch.
+
 **What is left, counted (2026-12-19).** Round 11's ledger ([cpp-left.md](../../src/rust/notes/cpp-left.md), `tools/cpp-census.mjs`)
 follows the call graph of the `--rust` build instead of comparing sizes. Without round 11's own units, multiplayer, the script
 editor, Direct3D and Glide (**Observed**, on commit e0fe820c):

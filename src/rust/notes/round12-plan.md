@@ -158,3 +158,9 @@ these rounds (question 3).
 
 **Answers (owner, 2026-12-20):** 1. go. 2. yes, the script editor can wait. 3. yes, after the switch, but SummonerFix is then incorporated
 directly into the game's own code.
+
+## Results (2026-12-21)
+
+Done: launched 2026-12-20 15:22, verified 2026-12-21 about 02:30. The lanes report 234 of the 236 functions ported; all 405 batch scenarios
+are identical to the settled build in the state trace on `--rust`, `--rust-check` and the rehearsal exe (64 modules); speed within 3.3% of
+plain. The full account: [docs/future/rust-port.md, "Parallel round 12"](../../../docs/future/rust-port.md#parallel-round-12-2026-12-20-to-21).

@@ -2111,3 +2111,98 @@ OpenGL calls. Plan: `src/rust/notes/round11-plan.md`.
   hour, the reruns and their causes 40 minutes, the speed test 38 minutes.
 - **What saved time:** the batch shares the test folders with the agents, one scenario at a time, instead of waiting for empty folders.
   **What cost time:** four builds of each of 361 scenarios with the picture hash; the processor was at 97% with four games.
+
+## Parallel round 12 (2026-12-20 to 21)
+
+**Summary (Observed):** the eighth round of the full rewrite: the rest of the game's and the engine's functions except the script
+editor and the listbox. They had stayed C++ for structural reasons (objects with destructors, virtual tables, variable arguments, the
+allocators), so the round first made one device for each reason (step 0) and then used it in six lanes. 12 agents. The lanes report
+234 of the 236 planned functions ported. All 405 scenarios of the batch are identical to the settled build in the state trace on all three
+Rust builds. Plan: `src/rust/notes/round12-plan.md`.
+
+**The owner's answers (2026-12-20):** the go; the script editor waits for round 13; SummonerFix comes after the switch and is then
+incorporated directly into the game's own code.
+
+**Times:**
+- Launched 2026-12-20 15:22. Step 0's devices were on main by about 17:30 (helper_a's frame objects, virtual tables, variadic calls and
+  allocators; helper_b's table image, globals image and start-up order check).
+- All lanes were accepted by the game agent and merged by about 20:45.
+- The batch (405 scenarios on four builds) ran 21:00 to 01:05; reruns, difftests, Vulkan, saves and the speed test followed until 02:30.
+
+**Results:**
+- **State trace:** identical in 405 of 405 scenarios on `--rust`, `--rust-check` and the rehearsal exe, against the settled build.
+  `GlTrace` and every capture: 0 differences.
+- **Pictures:** 9 scenarios had a picture that differed in the first pass. All ran again: identical everywhere on `--rust` and the
+  rehearsal exe; `--rust-check` had one odd cell in two of them (`ai_combat-luminar-grab` frame 2,700, `writer-ls-jadetemple-v2`
+  frame 6,420). This is the single-pixel oddity of round 11, cause **Unknown**.
+- **Table image (new, `--tableimage`):** differed in 20 scenarios, all in records that differ on main without round 12 (the path grid) or
+  between two runs of the settled build (5 door records of the Khosani laboratory). **Inferred:** none comes from the round.
+- **Difftests** on the merged tree: 0 differences in all seven (file objects 3 × 3,000, tables_game about 30,000, tables_levels 1,091,
+  path_assets 4,986, object_life, main_loop 11 runs, console_saves 100,000).
+- **Vulkan:** 26 scenarios, 0 validation warnings. The state trace and `GrTrace` are identical between OpenGL and Vulkan, and between
+  the settled build and `--rust` under Vulkan; captures identical; one odd pixel cell in two scenarios.
+- **Saves across builds:** `save-check-pair` on the merged exes: identical saves, each build reads the other's and plays it identically.
+  `Sum-orig.exe` loads the Rust build's saves (the game agent).
+- **Dual calls against the original:** `spell_cast_execute` 28 of 31 identical; the other 3 differ only in the bitmap manager's heap
+  state (**Inferred**). `spell_spawn_creature` 1 of 1.
+- **Reach:** 33 of the 45 functions the plan called never reached ran in the new scenarios; of the other 12, 5 run only from the
+  planted crash or a frame cap, `launch_updater` never runs by design, and 6 ran in no scenario.
+- **What left C++ (`tools/cpp-census.mjs`, `--rust`):** the game's functions that are live from the game went from 430 to 225 (9,903
+  instructions). The larger bodies left are the listbox (round 13), the Direct3D and Glide draw lists, the two movie functions,
+  `gr_opengl_set_pixel_format` (the host, round 14), `vector3::cross` (a header inline), the start-up initialisers (round 13) and four
+  small constructors and destructors. The glue grew to 9,695 functions (55,198 instructions).
+- **Speed (Observed; the lead, nothing else running):** the merged plain and `--rust` exes in turn, 10 rounds each after a warm-up. The
+  median of the per-round ratios, `--rust` against plain: `levels48` -3.3%, `writer-pyrul_machival-machival-fight` +1.1%,
+  `writer-ls-wolong2` +0.9% (the limit was 5%). Single rounds range from -8.5% to +27% (one slow round of wolong2), so the difference is
+  too small for this test to show.
+
+### The modules
+
+| Module | What | Ported |
+|---|---|---|
+| allocators, file_objects | step 0: the memory pools and the file, string and timer objects | 40 |
+| tables_game | the game's table parsers (items, conversations, spells, surfaces, bosses, credits) | 10 |
+| tables_levels | the level tables | 9 |
+| path_assets | the path graph loader, asset files | 23 |
+| object_life | spell cast, the objects' lives, small rest | 84 |
+| main_loop | the main loop, the crash handler | 23 |
+| console_saves | the console commands, save files | 45 |
+
+Two pilots: `RUST_DATA_PILOT` puts the journal's data (37 objects) in Rust, and the glue pilot makes `ls_common` call Rust directly (108 of
+167 callbacks gone). Both played their scenarios identically. Estimates from them (**Inferred**): the data of round 13 about 60 to 75
+agent-hours; the glue of round 15 can be collapsed by a tool for about 3,100 to 3,500 of 4,061 callbacks. The script editor's trial
+showed its C++ writes the same files as `Sum-orig.exe`; it fixed a `qsort` and a -0.0.
+
+### Found in the round
+
+- **A crash after a chain of summons** happens at the same frame in plain, settled and `--rust` (a character instance whose character is
+  -1; **Inferred:** reused summon memory). Whether `Sum.exe` crashes there is **Unknown** (the harness could not cast there in the
+  original), so it is not in game-bugs.md.
+- **Animated characters kept over a level change** hold skeleton pointers into the emptied level pool (**Observed** in the table image;
+  whether it matters is **Unknown**).
+- **Values of the path graph that nothing writes** (`pf_bsp.data` of type 3, `pf_cell._unk08`), older than the round; path grid rows that
+  point outside the cell pool (**Unknown**).
+- **The allocation log** differs in two known ways: the settled build's first heap block of 43,008 bytes, and the text tables' pool blocks,
+  which `--rust` does not have since round 2 (**Inferred**).
+- **Weak spots of the original:** `get_token`'s 128-byte token has no bound; `events_parse_table` hangs on an unknown line.
+- **The script editor's input** was reachable in the 64-bit build; it is now limited to agent mode, until the owner decides
+  ("Before the switch").
+
+### What the checks still cannot see
+
+- object_life's hard planted fault (the order of a `where` in K300) was caught only by its difftest, not in the game.
+- Earlier difftests that rename symbols with `llvm-objcopy --redefine-sym` may have compared a function with itself in some cases
+  (**Inferred**; to be spot-checked).
+- The odd single pixels and the door records that differ between two runs of one exe (causes **Unknown**).
+
+### The rehearsal of the final removal
+
+`--retire` takes 64 modules, up from 56. The exe linked with `unresolved 0` and played all 405 scenarios identically to the settled build.
+Its census finds 242 live game functions (the retired references' callers count there) and 9,351 glue functions.
+
+### What the round says about the speed of the work (Inferred)
+
+- **From launch to verified:** about 11 hours (15:22 to 02:30), against 10 planned: step 0 about 2, the lanes about 3, the batch 4 hours
+  5 minutes, the rest 1.5.
+- **What cost time:** the table image's false alarms (a union read as a pointer, pointers into the exe image) until helper_b fixed them,
+  and the lock's race (two holders of one folder), fixed with an exclusive create.

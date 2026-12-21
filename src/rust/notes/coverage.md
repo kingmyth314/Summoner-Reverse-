@@ -675,3 +675,12 @@ load (**Inferred** for `gr_opengl_init_context`, `gl_init_multitexture`, `gl_ext
 | char_records | 29 of 29 | |
 
 223 of 245. Check mode compared about 12,098 million calls over rounds 1-11, about 826 million of them round 11's.
+
+## Round 12 (lead, 2026-12-21)
+
+Counted by the game agent on a coverage build of the round's 68 units: a function is reached when a scenario calls it more often than a
+load-and-exit run of the same save. 33 of the 45 functions that `lanes12.md` called never reached are reached by the new scenarios. The 12
+left: `item_obj::~item_obj`, `cutscene_camera_sequence::~cutscene_camera_sequence`, `camera_sequence::~camera_sequence` (load and exit only),
+`fx_summon_hook`, `skeleton::~skeleton`, `vim_reload_bitmaps` (no scenario); `RecordExceptionInfo`, `hprintf`, `modern_crash_filter` (the
+planted crash, `[Debug] PlantCrash`); `frametime_wait_us`, `mem_time_frametime_wait_us` (a free run with a frame cap); `launch_updater` (never
+run, by design). All **Observed**.

@@ -24,6 +24,12 @@ So are four that the graph reaches only through a dead unit or the harness and t
 a coverage run). The other, `operator*(float, vector3 const&)`, only the coverage had seen. This list counts functions only: the data objects, virtual tables
 and glue that are also still C++ are in `round12-plan.md` (`tools/cpp-census.mjs --rest`).
 
+
+**Updated 2026-12-21 (round 12, Observed, `cpp-census.mjs` on the merged `--rust` build):** of the 430 to port, the game's functions live from
+the game are now 225 (9,903 instructions): the listbox (52, round 13), the Direct3D and Glide draw lists, the two movie functions and
+`gr_opengl_set_pixel_format` (round 14), `vector3::cross` (a header inline), the start-up initialisers (round 13) and four small
+constructors and destructors. The list below is the round 11 ledger, not updated row by row.
+
 ## Totals by answer
 
 | Answer | Bodies | Instructions | Small ones | Instructions |
