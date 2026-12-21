@@ -71,7 +71,7 @@ const placeOf = (n) => /script\.tbl$/i.test(n) ? dirs[1] : /^level_items\.tbl$/i
 const state = join(game, "editor-run-baseline.json");
 if (!existsSync(state)) writeFileSync(state, JSON.stringify([...list().keys()]));
 const baseline = new Set(JSON.parse(readFileSync(state, "utf8")));
-for (const p of list().keys()) if (p !== state && !baseline.has(p) && dirs.includes(dirname(p))) { console.log(`left by an earlier run, deleted: ${p}`); unlinkSync(p); }
+for (const p of list().keys()) if (p !== state && !baseline.has(p) && dirs.includes(dirname(p)) && /\.(tbl|bak|int)$/i.test(p)) { console.log(`left by an earlier run, deleted: ${p}`); unlinkSync(p); }
 const before = list();
 const placed = [];
 for (const n of loose) {
