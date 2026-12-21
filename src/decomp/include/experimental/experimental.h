@@ -543,6 +543,26 @@ void rust_console_saves_level_loaded();
 void rust_data_pilot_frame();
 void rust_data_pilot_level_loaded();
 #endif
+#ifdef RUST_LISTBOX
+// modern/rust_listbox.cpp (Rust port round 13, the list box: vsdk/unnamed_listbox_0x52ca60.cpp): counters every 5 s from exp_frame_end, level hook.
+void rust_listbox_frame();
+void rust_listbox_level_loaded();
+#endif
+#ifdef RUST_EDITOR_FILES
+// modern/rust_editor_files.cpp (Rust port round 13, the script editor, part 1: what reads or writes files, the dialogs that change scripts, the message boxes): counters every 5 s from exp_frame_end, level hook.
+void rust_editor_files_frame();
+void rust_editor_files_level_loaded();
+#endif
+#ifdef RUST_EDITOR_WINDOWS
+// modern/rust_editor_windows.cpp (Rust port round 13, the script editor, part 2: script_editor_create_ui, the other windows and their callbacks, the action lists): counters every 5 s from exp_frame_end, level hook.
+void rust_editor_windows_frame();
+void rust_editor_windows_level_loaded();
+#endif
+#ifdef RUST_EDITOR_WORLD
+// modern/rust_editor_world.cpp (Rust port round 13, the script editor, part 3: the frame, input, picking, drawing, placing and deleting, the ray, sphere and small widget helpers only the editor uses): counters every 5 s from exp_frame_end, level hook.
+void rust_editor_world_frame();
+void rust_editor_world_level_loaded();
+#endif
 
 // ---- one entry point set per feature, each in its own file (the stubs do nothing) ------------------------------
 // controller.cpp: [Controller] (tier 1, the SummonerFix controller in the source)

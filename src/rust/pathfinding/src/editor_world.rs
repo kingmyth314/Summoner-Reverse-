@@ -1,0 +1,1 @@
+//! Round 13 of the parallel Rust port (2026-12-21): the script editor, part 3: the frame, input, picking, drawing, placing and deleting, the ray, sphere and small widget helpers only the editor uses. Slot created in stage 1; filled in by the module's agent.
