@@ -1,0 +1,62 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b; saving allowed: writer-saveload-playmenu-v3 saved here)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN, on the lead's request (console_saves' planted fault 2). A save into
+# the "<New Savegame>" row of the Save screen (screen 8, game/new_saveload.cpp), so saveload_save_to_slot takes its
+# new-save path (a new summoner<n+1>.sav, n the highest number in the folder) instead of the overwrite that
+# writer-saveload-playmenu-v3 reaches. Player path only (info / capture read).
+# SAVETEST CONTENTS: tools/savetest-setup.mjs setup-future3 <folder> before the runs, as writer-saveload-playmenu-v3 (w01..w10
+# with fixed times; "<New Savegame>" is row 0 of the Save list), restore afterwards. THE RUN CREATES A NEW FILE in savetest\
+# (summoner<n>.sav, the name the game picks): copy the folder's .sav files first, and delete exactly the new file by
+# name after each run, so the second run starts from the same folder and picks the same name.
+#  1. Esc (play menu), Save (playmenu_open_save: the thumbnail captured).
+#  2. Row 0, "<New Savegame>" (165), then the Save button (763, 357) (saveload_try_save: no overwrite question for the
+#     new row, Inferred; captures sln-c / sln-d show whether a message box stayed up).
+#  3. Esc, Load: the new save is listed (FileTrace logs the write); Esc twice.
+# Positions as writer-saveload-playmenu-v3 (ran): play menu Save (640, 372), Load (640, 391); rows 165 + 22.5 r.
+# 1,500 frames = 25 s.
+#ini Debug FileTrace=1
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=1500
+atframe 120
+info
+atframe 140
+postkey Esc
+atframe 180
+move 640 372
+atframe 200
+click 640 372
+atframe 280
+info
+capture sln-a
+atframe 300
+move 254 165
+atframe 320
+click 254 165
+atframe 380
+capture sln-b
+atframe 400
+move 763 357
+atframe 420
+click 763 357
+atframe 480
+info
+capture sln-c
+atframe 600
+info
+capture sln-d
+atframe 700
+postkey Esc
+atframe 740
+move 640 391
+atframe 760
+click 640 391
+atframe 840
+info
+capture sln-e
+atframe 900
+postkey Esc
+atframe 960
+info
+postkey Esc
+atframe 1500
+info

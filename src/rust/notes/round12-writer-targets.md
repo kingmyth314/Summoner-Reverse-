@@ -32,6 +32,7 @@ scenarios that reach those functions existed and ran in round 11's batch but wer
 | saveload-delete-yes (round 9, re-queued) | pt-03 | saveload_delete_save, savegame::read_thumbnail_file | player (tools/savetest-setup.mjs) | RAN 15:36; state, screen, File, Gr, Gl, Pix identical |
 | writer-saveload-playmenu-v3 (re-queued) | pt-03 | saveload_save_to_slot (overwrite, Yes), savegame::read_thumbnail_file | player (tools/savetest-setup.mjs setup-future3) | RAN 15:37; identical in both epochs |
 | writer-shot-jpeg (round 11, re-queued) | pt-08 | gr_screenshot (Print Screen: JPEG and Targa) | player + console (`targa`) | RAN 15:37; identical, files written identical |
+| writer-saveload-newslot | pt-03 | saveload_save_to_slot's new-save path (the "<New Savegame>" row: summoner0.sav written, the folder having no summonerN.sav; FileTrace), savegame::read_thumbnail_file | player (tools/savetest-setup.mjs setup-future3) | RAN 19:02; state, screen, File, Gr, Gl, Pix identical; captures identical |
 | writer-saves-automap-labels | pt-08 | automap_labels_save (console `save_map_labels`) | console | RAN 15:37; identical; automap_labels_save called twice, but it wrote nothing: no automap_labels file in any of the four test folders afterwards (Observed by a `find`, about 15:50), so it took an early return (which one is Unknown; Inferred: 4, the temporary table not writable in the tables path). Its body past the returns needs a loose automap_labels.tbl placed in a test folder by the game agent: not done |
 | writer-assets-heavy-model-level | pt-35 | probe for vim_reload_bitmaps: Jekhar's heavy mesh (reload_mesh) then a level change | player + harness (`exitto`) | RAN 15:40; identical; vim_reload_bitmaps NOT reached |
 | writer-spells-recon-02, -07 | 02, 07 | recon only (peeks of hud_target_mode after character_cast_spell): which targeted spells each hero can cast at level 40 | harness | RAN 15:44; not for tools/repro. Armed: save 02 Joseph heal, cure, blind, silence, bless, fire arrow, fireball; Flece blind. Save 07 the same for Joseph plus regenerate; Flece blind, silence; Rosalind bless, fire arrow, fireball, icicle, icy sleep; Jekhar heal. No location spell (black cloud, recall, wall of fire, blizzard) armed for anyone |
@@ -72,7 +73,6 @@ between them, All_summons, max_skills, Spell_ap off, immortal):
   spell_is_usable: get_skill(spell_group_skill[group]) >= the spell's skill; max_skills only skips cooldowns), and xpto does not raise it
   enough (Rosalind armed icicle, 10, and icy sleep, 30, not freeze, 50, or blizzard, 70). A scenario that spends skill points on a school
   through the skills screen first would arm them; not written. `firewall` (harness) places wall of fire without a cast.
-- **Saving to the `<New Savegame>` row** (console_saves asked for it): not written; the overwrite path (saveload_save_to_slot) is reached.
 
 ## No path found
 
