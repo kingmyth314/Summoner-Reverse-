@@ -31,6 +31,7 @@ import { fileURLToPath } from "node:url";
 import { readCoff, readDwarf, makeTyper, ident } from "./data-obj.mjs";
 import { CxxSource, unguard } from "./data-source.mjs";
 import { GROUPS, groupOf, unitClass } from "./data-groups.mjs";
+import { normalName } from "./exe-objects.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -144,18 +145,23 @@ export function generate(path, { only, except, plain, source } = {}) {
   if (!objs.length) return { stem, list: [], left: [], order: [] };
   if (!dw) throw new Error("no debug information in " + path);
   const { ty, order } = makeTyper(dw, path), byName = new Map(objs.map((o) => [o.name, o]));
-  const exportOf = (n) => { const o = byName.get(n); return o && o.s.cls === 2 ? n : `${stem}$${n}`; };
+  // A static's exported name is its symbol without the cpp_ rename of the Rust builds (normalName), so it stays when a module renames its function.
+  const exportOf = (n) => { const o = byName.get(n); return o && o.s.cls === 2 ? n : `${stem}$${normalName(n)}`; };
   const raw = source ? source.text : null, un = raw !== null ? unguard(raw) : null, cxx = un ? new CxxSource(un.text) : null;
   const list = [], left = [];
   for (const o of objs) {
     const { name, s, sc } = o, probs = new Set(), notes = [];
     if (o.comdat) { left.push([name, "a header's (comdat)"]); continue; }
+    // A cpp_* copy's static is left: the Rust has its own. (One moved before its function was renamed keeps its guard: its exported
+    // name is the normalised one, below, and data-check matches it through the rename.)
     if (isRefCopy(name)) { left.push([name, "of a cpp_* reference copy"]); continue; }
     if (/^__const\./.test(name)) { left.push([name, "the compiler's copy of a local's start value"]); continue; }
     const v = dw.varOf(name), unit = { externs: new Map(), targets: [], exportOf };
     const e = { name, exp: exportOf(name), static: s.cls !== 2, ro: /^\.rdata/.test(sc.name), sec: sc.name.replace(/\$.*/, ""), size: o.room, align: o.own ? sc.align : 0, probs, notes, targets: unit.targets, externs: unit.externs, st: null };
     // A constant only the Rust builds have is a table of the glue (addresses for the Rust side); one the plain build folded away is data.
-    const vline = cxx && v && v.line;
+    // The debug information's line is of the text the reference object was compiled from: the current (guarded) text when the object is
+    // newer than the source, else the text without guards (a reference older than the guards, --stale).
+    const vline = cxx && v && v.line && (source.fresh ? un.lineOf(v.line) : v.line);
     if (plain && !plain.has(bare(name)) && e.ro && vline && cxx.rustOnly(cxx.starts[vline - 1])) { left.push([name, "a table of the glue"]); continue; }
     if (plain && !plain.has(bare(name))) notes.push("not in the plain build");
     list.push(e);
@@ -166,7 +172,7 @@ export function generate(path, { only, except, plain, source } = {}) {
       const nm = /^_ZZ/.test(name) ? v.die.a[0x03] : v.die.a[0x03] || (dw.dies.get(v.die.a[0x47]) || { a: {} }).a[0x03], line = un.lineOf(v.line);
       e.short = nm;
       // The line is the source's at the reference build: of the text without guards, or (built after the guards) of the guarded text.
-      let st = "no line"; for (const l of [v.line, line]) if (l) { st = cxx.statement(l, nm); if (typeof st !== "string") { e.line = l; break; } }
+      let st = "no line"; for (const l of [vline]) if (l) { st = cxx.statement(l, nm); if (typeof st !== "string") { e.line = l; break; } }
       if (typeof st === "string") probs.add(`C++ statement: ${st}`);
       else { e.st = st; e.decl = st.decls.find((d) => d.name === nm); if (!e.decl) probs.add("C++ statement: its declarator was not found"); }
     }
@@ -237,7 +243,7 @@ function readUnit(p, forWrite) {
   if (!existsSync(pl)) throw new Error("no plain object: " + pl);
   const plain = new Set(readCoff(readFileSync(pl)).syms.filter((s) => s && s.sec > 0 && !s.section).map((s) => bare(s.name.replace(/(?<=\w)\.\d+$/, ""))));
   if (statSync(src).mtimeMs > statSync(p).mtimeMs && !flag("--stale")) throw new Error(`${src} is newer than its reference object: build --data-ref again`);
-  return generate(p, { plain, source: { text: readFileSync(src, "latin1") } });
+  return generate(p, { plain, source: { text: readFileSync(src, "latin1"), fresh: statSync(p).mtimeMs >= statSync(src).mtimeMs } });
 }
 const kindOf = (e) => (e.probs.size ? "hand" : "auto");
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

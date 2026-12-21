@@ -12,8 +12,9 @@ Round 13's data half ([round13-plan.md](round13-plan.md), step 0 items 1 to 3, a
   all off by default. With every group off the 176 files preprocess to the same tokens in 9 define sets, and their objects are byte-identical
   without debug information in 6 clang builds (below).
 - **Wave 1** is the group `first`: ten units of different kinds; `first_auto` on and `first_hand` off is the half-on case.
-- **The object-file check** (`data-check.mjs`) caught the three planted faults on the journal pilot (below; the gate on the linked wave 1
-  build: below).
+- **The object-file check** (`data-check.mjs`) caught the three planted faults on the journal pilot and again in the linked wave 1 build
+  (the gate, below). In the game all three were seen too: the wrong text stops the game at start-up, the other two show in the options
+  screen's screen trace, pictures and captures.
 
 ## The groups (`tools/data-groups.mjs`)
 
@@ -111,7 +112,71 @@ Observed 2026-12-21, the 176 guarded files against 218c66c7:
 - Each unit compiled with the define set and flags of main's builds of 218c66c7's sources (plain, settled, `--rust`, `--rust-check`,
   `--config fixed` x64, `--retire` 64 modules), debug information stripped and the time stamp zeroed: identical to main's objects.
 - Every group on: all 176 units compile (`--rust` and `--rust-check` define sets).
-- The Rust library without features: `mod data` is behind the feature `data`, at the end of `lib.rs`.
+- The Rust library without features (`mod data` is behind the feature `data`, at the end of `lib.rs`): built from this branch and from
+  218c66c7's `src/rust/pathfinding` (`git archive`), its 297 archive members are identical with the debug information stripped.
+  (main's own `build/rust-pathfinding` was no reference: rebuilt at 17:32 from a newer main, `rs_input_os_*` differed.)
+- With wave 1 on: `--rust --data first_auto`, `--rust-check --data first_auto` and `--retire khosani_lab,phoenix,ls_common --data
+  first_auto` link with unresolved 0 and multiply defined 0.
+
+## Wave 1 and the gate (2026-12-21)
+
+**Wave 1** = the group `first`, AUTO on, HAND off (Observed):
+
+| Unit | Kind | AUTO | HAND |
+|---|---|---|---|
+| game/ai.cpp | string pointer tables; a start-up object (`ai_prof`) | 18 | 8 |
+| game/new_options.cpp | constants (`.rdata`), the button table | 15 | 0 |
+| game/item_paging.cpp | large `.bss` (950 KB of file-static buffers) | 5 | 1 |
+| game/spells.cpp | `spells`: declared `u8` by 11 Rust modules, read by multiplayer | 15 | 2 |
+| game/gamesound.cpp | file statics, string tables, the glue tables pointing at them | 18 | 1 |
+| game/level_script_eleh.cpp | a level script | 5 | 1 |
+| vsdk/frametime.cpp | 14 file statics | 23 | 0 |
+| vsdk/unnamed_ix_0x53ac20.cpp | function statics (two split by clang: HAND) | 11 | 2 |
+| vsdk/gr.cpp | shared with the graphics back ends (`gr_screen`, gamma, fade) | 19 | 34 |
+| vsdk/console.cpp | statics with a pointer to a static (`token_write_ptr`) | 22 | 2 |
+
+`link-build --rust --data first_auto`: unresolved 0, multiply defined 0; `data-check.mjs --build`: 150 of 150 the same (30 padded). The
+game agent's acceptance: `R13\game` (requested 17:28).
+
+**The gate:** the three faults planted in the generated Rust of wave 1 (never committed), the exe linked (`--out build/w1-gate`):
+
+| Fault | Planted | data-check (linked build) | In the game |
+|---|---|---|---|
+| a wrong number (`.data`) | `options_button_defs[1].pos[2]` 145 to 146 | `bytes: 1 differ, first at +120` | options screen (`writer-ui-options`): screen trace `B12 1 rect: 185,145,7,40 / 185,146,7,40`, 11 of 21 pictures, captures, GL and Gr traces from frame 139; state trace identical |
+| a wrong constant (`.rdata`) | `options_sfx_slider_size[2]` height 20 to 21 | `bytes: 1 differ, first at +20` | the same run: `W 1 args: 94,155,94,20 / 94,155,94,21` |
+| a pointer to the wrong text | `surface_type_names[1]` "stone" to "stome" | `+8: text: C++ "stone", Rust "stome"` | `surfaces_parse_table` raises `DebugError` at start-up and the game ends before the menu (both scenarios); so it was run apart, the other two in a second gate exe (`build/w1-gate2`) |
+
+All Observed, 2026-12-21, slots a and d, the clean wave 1 exe beside each gate exe in one folder.
+
+## What stage 2's hand lanes find
+
+- **357 objects under `_HAND`**, the C++ guard already written: a lane edits only `data/<group>/hand_<unit>.rs`, whose first version holds
+  each object with the right type and size and the C++ object's bytes (zero for a start-up object), marked `// BY HAND: <reason>`.
+- **Start-up objects (336)** need helper_b's device: with `_HAND` on, the C++ no longer constructs them. 141 are `console_command`s.
+- **Not guarded (1):** `resolution_table` (game/summoner.cpp; `FIXED_BUILD` makes it writable, and the tool found a `#define` in the region):
+  its guard is a hand edit in C++.
+- **Left in C++ (44):** 8 glue tables of the Rust builds, 2 compiler copies of a local's start value, the statics of `cpp_*` reference copies.
+- **Not in this round:** the units of multiplayer, Direct3D and Glide, and the script editor (`unitClass` in `data-groups.mjs`).
+- After a source change in a guarded unit: build `--data-ref` again, then `data-to-rust.mjs --write --units <unit>` (it reads the clean text
+  through the guards and rewrites them; it never overwrites a `hand_` file).
+
+### Corrections and open points (2026-12-21, evening)
+
+- **A test build overwrote wave 1's library (Observed).** `--rust-check --data first_auto` shares the cargo target folder of `--rust --data
+  first_auto` (same features) and ran its cargo while the second gate's faults were in the source: from 17:39 that library held the two
+  options faults (the wave 1 exe itself was linked at 17:23 and stayed clean; its gate runs above used it). The `--rust-check` exe of that test
+  holds the two faults: a link test only. Wave 1 was relinked after the merge of 5ca1bf9d. Lesson: plant faults only with no other build queued.
+- **Names across the cpp_ rename (Observed, lead 18:10):** with the editor slots of 5ca1bf9d, `--rust` renames `ix_ray_box_oriented` to
+  `cpp_ix_ray_box_oriented`, and its statics' symbols with it; data-check reported 3 of wave 1 NOT COMPARED. Both tools now match names through
+  `normalName` (tools/exe-objects.mjs), and a static's exported name is the normalised one, so it does not change with a module's rename.
+  The three stay moved (a reference copy's static in Rust is harmless); the generator leaves the statics of a `cpp_*` copy alone, so a new
+  `--write` of that unit would drop them. After the merge: `--data first_auto` relinked, data-check 150 of 150 the same (also the `--retire`
+  test build); a survey of the new reference (from the guarded sources) agrees with the manifest but for those three.
+- **The table image read file statics by Sum.exe address** and the 64-bit address table never had rows for file statics, so every build read
+  other bytes there (`feedback`, `surfaces`; lead/requests.md). `tools/addr-table.mjs` now gives a moved static (`<unit>$_ZL...`) its row;
+  the device itself is helper_b's.
+- **In-game half of the gate with helper_b's fixed table image and globals image v2: not run** (not on main when this was written). The game
+  saw all three faults without them (above).
 
 ## Safety notes
 

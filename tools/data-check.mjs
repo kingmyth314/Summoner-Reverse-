@@ -21,6 +21,10 @@ import { readFileSync, existsSync } from "node:fs";
 import { basename, join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCoff, readDwarf, makeTyper } from "./data-obj.mjs";
+import { normalName } from "./exe-objects.mjs";
+// Names are matched without the cpp_ rename of the Rust builds' reference copies (a function renamed cpp_f renames its statics,
+// _ZZ5cpp_fvE1x for _ZZ1fvE1x): normalName, as tools/exe-objects.mjs.
+const nn = (n) => normalName(n.replace(/^\.refptr\./, "").replace(/(?<=\w)\.\d+$/, ""));
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2), opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; }, flag = (n) => args.includes(n);
@@ -105,8 +109,8 @@ export function compareObject(cpp, rust, cSize, { nameOf = (n) => n, startup = f
 // ---- main -----------------------------------------------------------------------------------------------------------------
 function cppUnit(path) {
   const coff = readCoff(readFileSync(path)), dw = readDwarf(coff), { ty } = dw ? makeTyper(dw, path) : {}, syms = new Map(), parts = new Set();
-  for (const s of coff.syms) if (s && s.sec > 0 && !s.section) { if (!syms.has(s.name)) syms.set(s.name, { coff, s, sc: coff.secs[s.sec] }); const m = /^(.*\w)\.\d+$/.exec(s.name); if (m && !syms.has(m[1])) { syms.set(m[1], { coff, s, sc: coff.secs[s.sec] }); parts.add(m[1]); } }
-  return { coff, syms, parts, sizeOf: (n) => { const v = dw && dw.varOf(n); try { return v ? ty(v.type).size : null; } catch { return null; } } };
+  for (const s of coff.syms) if (s && s.sec > 0 && !s.section) { if (!syms.has(s.name)) syms.set(s.name, { coff, s, sc: coff.secs[s.sec] }); if (!syms.has(nn(s.name))) syms.set(nn(s.name), { coff, s, sc: coff.secs[s.sec], real: s.name.replace(/(?<=\w)\.\d+$/, "") }); const m = /^(.*\w)\.\d+$/.exec(s.name); if (m && !syms.has(m[1])) { syms.set(m[1], { coff, s, sc: coff.secs[s.sec] }); parts.add(m[1]); } }
+  return { coff, syms, parts, sizeOf: (n) => { const v = dw && (dw.varOf(n) || (syms.get(n) && syms.get(n).real && dw.varOf(syms.get(n).real))); try { return v ? ty(v.type).size : null; } catch { return null; } } };
 }
 let checked = 0, padN = 0, same = 0, starts = 0, diffN = 0, unN = 0; const bytes = { n: 0 };
 const say = (who, r) => {
@@ -134,17 +138,17 @@ if (opt("--cpp")) {
   const known = new Set(rows.map((r) => r[4]));
   for (const n of lib.keys()) if (/^(game|vsdk)_\w+\$/.test(n) && !known.has(n) && !unitRe) { console.log(`NOT COMPARED  ${n}: in the Rust library, not in the manifest of the groups that are on`); unN++; }
   for (const [unit, rs] of byUnit) {
-    const u = cppUnit(join(ref, "obj", unit + ".obj")), exp = new Map(rs.map((r) => [r[3], r[4]])), nameOf = (n) => exp.get(n) ?? n;
+    const u = cppUnit(join(ref, "obj", unit + ".obj")), exp = new Map(rs.map((r) => [nn(r[3]), r[4]])), nameOf = (n) => exp.get(nn(n)) ?? n;
     const now = files.find((f) => basename(f) === unit + ".obj"), after = now && existsSync(now) ? readCoff(readFileSync(now)) : null;
-    const defined = new Set(after ? after.syms.filter((s) => s && s.sec > 0 && !s.section).map((s) => s.name.replace(/(?<=\w)\.\d+$/, "")) : []);
-    const usedIn = (c) => new Set(c.secs.flatMap((s) => s && !/^\.debug/.test(s.name) ? s.rels.map((r) => r.sym.name.replace(/^\.refptr\./, "").replace(/(?<=\w)\.\d+$/, "")) : [])), used = usedIn(u.coff), usedNow = after ? usedIn(after) : new Set();
+    const defined = new Set(after ? after.syms.filter((s) => s && s.sec > 0 && !s.section && !/^\.refptr\./.test(s.name)).flatMap((s) => [s.name.replace(/(?<=\w)\.\d+$/, ""), nn(s.name)]) : []);
+    const usedIn = (c) => new Set(c.secs.flatMap((s) => s && !/^\.debug/.test(s.name) ? s.rels.flatMap((r) => [r.sym.name.replace(/^\.refptr\./, "").replace(/(?<=\w)\.\d+$/, ""), nn(r.sym.name)]) : [])), used = usedIn(u.coff), usedNow = after ? usedIn(after) : new Set();
     for (const [, , , sym, name, , , , remarks] of rs) {
-      const who = `${unit} ${sym}`, o = u.syms.get(sym), r = lib.get(name);
+      const who = `${unit} ${sym}`, o = u.syms.get(sym) || u.syms.get(nn(sym)), r = lib.get(name);
       if (!o) { say(who, { diffs: [], un: ["not in the reference object"] }); continue; }
       if (!r) { say(who, { diffs: [], un: [`${name} is not in the Rust library`] }); continue; }
       const size = u.sizeOf(sym), res = compareObject(o, r, size, { nameOf, startup: /(^|; )start-up/.test(remarks), optimised: /optimised/.test(remarks) }); bytes.n += size || 0;
       if (!after) { if (build) res.un.push("the build's own C++ object was not found"); }
-      else { if (defined.has(sym) || defined.has(name)) res.diffs.push("the build's C++ still defines it"); else if (used.has(sym) && !usedNow.has(name)) res.diffs.push("the reference code uses it, the build's C++ does not refer to the Rust name"); }
+      else { if (defined.has(sym) || defined.has(nn(sym)) || defined.has(name)) res.diffs.push("the build's C++ still defines it"); else if ((used.has(sym) || used.has(nn(sym))) && !usedNow.has(name)) res.diffs.push("the reference code uses it, the build's C++ does not refer to the Rust name"); }
       say(who, res);
     }
   }
