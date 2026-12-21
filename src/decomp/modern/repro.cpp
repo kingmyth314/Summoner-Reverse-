@@ -1659,6 +1659,40 @@ void modern_repro_init() {}
 void modern_repro_flush() {}
 #endif // FIXED_BUILD
 
+// ---- [Debug] PlantCrash=<frame> (round 12, main_loop, 2026-12-20; src/rust/notes/main_loop.md) ----
+// One planted crash for the crash handler's acceptance: at that frame of a repeatable run ([Debug] FixedFrameTime on,
+// exp_repro_virtual) the frame hook writes through a null pointer, so the exception goes through WinMain's unhandled-
+// exception filter (modern_crash_filter -> RecordExceptionInfo) and errorlog.txt is written beside the exe. Off by
+// default and outside repeatable runs. Chained in front of whichever frame hook the harness set (C++ or Rust), so it is
+// the same in every 64-bit build; LoadSettings calls modern_plant_crash_init right after modern_repro_init. On the
+// list "Before the switch" (a test key, not a game feature). Not original code.
+#if defined(FIXED_BUILD) && defined(_WIN64)
+static int plant_crash_frame;
+static void (*plant_crash_prev_hook)(int frame);
+static void plant_crash_tick(int frame)
+{
+    if (plant_crash_prev_hook)
+        plant_crash_prev_hook(frame);
+    if (exp_repro_virtual && frame == plant_crash_frame) {
+        modern_log("repro: PlantCrash at frame %d (a null write)", frame);
+        *(volatile int *)0 = 0x50c4a54;
+    }
+}
+void modern_plant_crash_init()
+{
+    if (!modern_host())
+        return;
+    plant_crash_frame = modern_ini_int("Debug", "PlantCrash", 0);
+    if (plant_crash_frame <= 0)
+        return;
+    plant_crash_prev_hook = exp_repro_tick_hook;
+    exp_repro_tick_hook = plant_crash_tick;
+    modern_log("repro: PlantCrash=%d (only while FixedFrameTime is on)", plant_crash_frame);
+}
+#else
+void modern_plant_crash_init() {}
+#endif
+
 // ---- [Debug] FillAlloc and [Debug] AllocTrace (round 12, helper_a, 2026-12-20; modern/repro_alloc.h) -----------------
 // Independent of the harness (the C++ or the Rust one): the keys are read by the first allocation that reaches here, so
 // they are on from the first block after the static initialisers start. Raw Win32 and the C runtime only: nothing here
