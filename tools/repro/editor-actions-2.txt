@@ -121,7 +121,7 @@ click 513 210
 wait 450
 click 498 379
 wait 500
-click 640 500   # @at 108.58 -2.59 88.35
+click 990 248   # @at 108.58 -2.59 88.35
 wait 500
 click 593 404
 wait 500
@@ -170,7 +170,7 @@ click 513 234
 wait 450
 click 498 379
 wait 500
-click 640 500   # @at 99 -2.16 87.48
+click 701 264   # @at 99 -2.16 87.48
 wait 500
 # pass go: Change, a click on the scout at $npc002, then Edit types a name
 click 477 404
@@ -183,7 +183,7 @@ click 537 404
 wait 500
 capture b02
 wait 200
-click 640 500   # @at 101.15 -4.22 110.73
+click 582 203   # @at 101.15 -4.22 110.73
 wait 500
 capture b03
 wait 200
@@ -291,7 +291,7 @@ click 498 379
 wait 500
 click 537 404
 wait 500
-click 640 500   # @at 101.15 -4.22 110.73
+click 582 203   # @at 101.15 -4.22 110.73
 wait 500
 click 593 404
 wait 500

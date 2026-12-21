@@ -220,3 +220,8 @@ The coverage numbers come from `link-build --profile-units game/unnamed_script_e
 
 **Scenarios** (`tools/repro/`, all for `tools/editor-run.mjs`): `editor-actions-1`, `-2`, `-3`, `editor-objects`, `editor-door-1`,
 `editor-door-2`, `editor-cutscene`, `editor-town`, `editor-c222`, `editor-c221` (only with `--grow 5`).
+
+**On `--rust` (Observed, 2026-12-21; main 3ef9368b, with helper_b's editor input in `input_os.rs`).** The editor itself is still C++ there.
+`editor-actions-2`, `editor-door-2` and `editor-objects` wrote files byte-identical to the settled build's.
+A first `--rust` run of `editor-actions-2` differed in two navpoints. The cause was my scenario file, not the build: it had been
+regenerated without its filled pixels (`640 500`). Filled again, the scenario gave the same file on all three builds (Sum.exe, settled, `--rust`).
