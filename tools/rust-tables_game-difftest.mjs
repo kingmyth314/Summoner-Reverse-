@@ -73,7 +73,7 @@ function mutate(text, [, fn, from, to]) {
 }
 
 // The real tables (read-only from the game folder's tables.vpp).
-const game = opt("--game", process.env.SUMMONER_GAME || "<you>/SummonerToolchain/rebuilt-test");
+const game = opt("--game", process.env.SUMMONER_GAME || join(process.env.USERPROFILE || "", "SummonerToolchain", "rebuilt-test"));
 const tablesBin = join(out, "tables.bin");
 const want = /^(items|materials|spells|experience|sounds|music|feedback|credits)\.tbl$|_boss\.tbl$|_surfaces\.tbl$|_dlg\.tbl$/i;
 let haveTables = false;
