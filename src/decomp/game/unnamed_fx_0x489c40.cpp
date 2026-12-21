@@ -52,6 +52,12 @@
                                   (elem)->fx_next = NULL; (elem)->fx_prev = NULL; } while (0)
 
 // ---- .data (0x59c25c-0x59c29f; the literals 0x59c2a0-0x59c357 follow) -------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern int shadow_bm;
+extern int shadow_blob_bms[NUM_SHADOW_BLOBS];
+extern int fx_num_sky;
+extern ubyte shadow_blob_palette[256 * 3];
+#else
 int shadow_bm = -1;                                   // 0x59c25c
 int shadow_blob_bms[NUM_SHADOW_BLOBS] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
@@ -60,6 +66,7 @@ int shadow_blob_bms[NUM_SHADOW_BLOBS] = {
 // ---- .bss (0x2305618-0x2318e43) ---------------------------------------------------------------------------
 int fx_num_sky;                                       // 0x2305618
 ubyte shadow_blob_palette[256 * 3];                   // 0x230561c
+#endif   // data-to-rust
 
 #ifdef MODERN_BUILD
 // D27225 / D27226 (round 5, fx, first numbered D27545 / D27546): with -ffp-eval-method=double a constant expression such as
@@ -78,20 +85,40 @@ static inline double fx_len_sq_unrounded(const vector3 &v)
 // 0x489c50  Confidence: exact. init_fx_obj_2305920: the constructor on fx_active_list (compiler-generated).
 // 0x489c60  Confidence: exact. register_dtor_fx_obj_2305920: atexit(dtor_fx_obj_2305920) (compiler-generated).
 // 0x489c70  Confidence: exact. dtor_fx_obj_2305920: the destructor on fx_active_list (compiler-generated).
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern effect_object fx_active_list;
+#else
 effect_object fx_active_list;                         // 0x2305920
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern fx_char_link fx_char_link_nodes[MAX_FX_CHAR_LINKS];
+#else
 fx_char_link fx_char_link_nodes[MAX_FX_CHAR_LINKS];   // 0x2305a30
+#endif   // data-to-rust
 
 // 0x489c80  Confidence: exact. sinit_fx_pool: static initialiser entry 252 (compiler-generated).
 // 0x489c90  Confidence: exact. fx_pool_construct: `eh vector constructor iterator`(fx_pool, 0x10c, 0x30,
 //           fx_obj__ctor, fx_obj__dtor) (compiler-generated).
 // 0x489cb0  Confidence: exact. register_dtor_fx_pool: atexit(dtor_fx_pool) (compiler-generated).
 // 0x489cc0  Confidence: exact. dtor_fx_pool: `eh vector destructor iterator` (compiler-generated).
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern effect_object fx_pool[MAX_FX_OBJECTS];
+#else
 effect_object fx_pool[MAX_FX_OBJECTS];                // 0x2305bc0
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern fx_char_link fx_char_link_free;
+extern fx_char_link fx_char_link_used;
+extern ubyte shadow_blob_pixels[NUM_SHADOW_BLOBS][SHADOW_BLOB_SIZE * SHADOW_BLOB_SIZE];
+extern effect_object *fx_sky_list[MAX_FX_SKY];
+extern int fx_count;
+#else
 fx_char_link fx_char_link_free;                       // 0x2308e00
 fx_char_link fx_char_link_used;                       // 0x2308e18
 ubyte shadow_blob_pixels[NUM_SHADOW_BLOBS][SHADOW_BLOB_SIZE * SHADOW_BLOB_SIZE];   // 0x2308e2c
 effect_object *fx_sky_list[MAX_FX_SKY];               // 0x2318e2c
 int fx_count;                                         // 0x2318e40
+#endif   // data-to-rust
 
 #ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FX

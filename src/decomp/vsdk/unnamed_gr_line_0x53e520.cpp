@@ -115,12 +115,20 @@ void gr_line_3d_world(const vector3 *a, const vector3 *b, gr::Mode mode)
 #endif // RUST_VFX_LINES_RETIRED
 
 // ---- console command "use_buffered_alpha_polys" ----------------------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern int Use_buffered_alpha_polys;
+#else
 int Use_buffered_alpha_polys;                           // 0x2dc706c
+#endif   // data-to-rust
 // 0x53e670 init_ccmd_use_buffered_alpha_polys_thunk (jmp, initialiser table 0x5889ec): compiler-generated.
 // Confidence: likely.
 // 0x53e680 init_ccmd_use_buffered_alpha_polys: the dynamic initialiser of this definition. Confidence: exact.
+#ifdef RUST_DATA_GR_HAND   // data-to-rust
+extern console_command ccmd_use_buffered_alpha_polys;
+#else
 console_command ccmd_use_buffered_alpha_polys("use_buffered_alpha_polys", "Toggles Use_buffered_alpha_polys",
                                               cmd_use_buffered_alpha_polys);   // 0x2dc7060
+#endif   // data-to-rust
 
 #ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES

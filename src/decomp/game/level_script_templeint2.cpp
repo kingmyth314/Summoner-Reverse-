@@ -68,6 +68,13 @@ void ls_templeint2_black_knight_revive();
 void ls_templeint2_leave_temple_cs_end();
 
 // ---- .bss (0x257e9b4-0x257e9b8) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_templeint2_mach_killed_done;
+extern bool ls_templeint2_unused_9b5;
+extern bool ls_templeint2_forge_entered;
+extern bool ls_templeint2_act4_played;
+extern bool ls_templeint2_end2_ready;
+#else
 bool ls_templeint2_mach_killed_done;                 // 0x257e9b4
 // Cleared by ls_templeint2_init and never read (`mov byte ptr [0x257e9b5], bl` at 0x4ef1b7 is its only
 // reference). Not in sum.symbols; name ours.
@@ -75,6 +82,7 @@ bool ls_templeint2_unused_9b5;                       // 0x257e9b5
 bool ls_templeint2_forge_entered;                    // 0x257e9b6
 bool ls_templeint2_act4_played;                      // 0x257e9b7
 bool ls_templeint2_end2_ready;                       // 0x257e9b8
+#endif   // data-to-rust
 
 // 0x4ef190  Confidence: exact. level_script_table init: stage 21 (act 4), the lenele3a exit is a
 // script-use trigger (ls_templeint2_use).

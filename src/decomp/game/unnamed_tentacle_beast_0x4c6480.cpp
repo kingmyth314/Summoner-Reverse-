@@ -55,15 +55,39 @@
 #define CF_TENTACLE_HELD    0x1028    // Character +0x320 bits of a held victim (CF_HIDDEN | 0x20 | 0x1000)
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern move_info *tentacle_move_2;
+extern int tentacle_248c324;
+#else
 move_info *tentacle_move_2;           // 0x248c320 find_move(0, 2): the squeeze
 int  tentacle_248c324;                // 0x248c324 never accessed
+#endif   // data-to-rust
 // 0x4c6480  Confidence: exact. static_init_tentacle_records: "jmp 0x4c6490" (initialiser entry 329).
 // 0x4c6490  Confidence: likely. init_tentacle_records: the compiler's constructor of the four records
 // (vector_constructor_iterator over the five slots, then the GameTimers +0xa8, +0xc0, +0xc4, +0xc8, +0x100).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern tentacle_info tentacle_beast_tentacles[NUM_TENTACLES];
+extern GameTimer tentacle_beast_grab_timer;
+#else
 tentacle_info tentacle_beast_tentacles[NUM_TENTACLES];   // 0x248c328
 // 0x4c6500  Confidence: exact. static_init_tentacle_beast_timer: "jmp 0x4c6510" (entry 330).
 // 0x4c6510  Confidence: exact. init_tentacle_beast_timer (a tail jump to the GameTimer constructor).
 GameTimer tentacle_beast_grab_timer;  // 0x248c768
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern bool tentacle_beast_battle_started;
+extern int tentacle_beast_grab_ready;
+extern int tentacle_beast_tentacles_lost;
+extern int tentacle_248c784;
+extern move_info *tentacle_move_1;
+extern int tentacle_beast_tentacles_up;
+extern int tentacle_last_cycled;
+extern move_info *tentacle_move_87;
+extern move_info *tentacle_move_86;
+extern tentacle_info *tentacle_beast_active_tentacle;
+extern bool tentacle_beast_loaded;
+extern bool tentacle_test_mode;
+#else
 bool tentacle_beast_battle_started;   // 0x248c76c
 int  tentacle_beast_grab_ready;       // 0x248c770
 int  tentacle_beast_tentacles_lost;   // 0x248c774
@@ -77,6 +101,7 @@ move_info *tentacle_move_86;          // 0x248c7a4 find_move(0, 0x86): the grab
 tentacle_info *tentacle_beast_active_tentacle;   // 0x248c7a8
 bool tentacle_beast_loaded;           // 0x248c7ac
 bool tentacle_test_mode;              // 0x248c7ad
+#endif   // data-to-rust
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -133,12 +158,20 @@ tentacle_slot::tentacle_slot()
 #else
 #define EXP_TENTACLE_DATA static
 #endif
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern EXP_TENTACLE_DATA int exp_tentacle_state;
+extern EXP_TENTACLE_DATA float exp_tentacle_chance;
+extern EXP_TENTACLE_DATA int exp_tentacle_trace_on;
+extern EXP_TENTACLE_DATA float exp_tentacle_throw_start_y[NUM_TENTACLES];
+extern EXP_TENTACLE_DATA float exp_tentacle_flight_time[NUM_TENTACLES];
+#else
 EXP_TENTACLE_DATA int   exp_tentacle_state = -1;         // -1 not read yet, 0 off, 1 on
 EXP_TENTACLE_DATA float exp_tentacle_chance;             // 0..1
 EXP_TENTACLE_DATA int   exp_tentacle_trace_on;
 // Per record: the throw's start height and its flight time (the fall limit and the timeout).
 EXP_TENTACLE_DATA float exp_tentacle_throw_start_y[NUM_TENTACLES];
 EXP_TENTACLE_DATA float exp_tentacle_flight_time[NUM_TENTACLES];
+#endif   // data-to-rust
 
 // The switches, read once.
 static bool exp_tentacle_on()
@@ -1637,7 +1670,11 @@ void tentacle_beast_frame_hook(Character *c)
 
 // 0x4c7c90  Confidence: exact. static_init_ccmd_tentacles: "jmp 0x4c7ca0" (entry 331).
 // 0x4c7ca0  Confidence: exact. init_ccmd_tentacles (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_tentacles;
+#else
 console_command ccmd_tentacles("tentacles", "Start battle with tentacle beasts", cmd_tentacles);   // 0x248c788
+#endif   // data-to-rust
 
 #ifndef RUST_TENTACLE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TENTACLE
@@ -1692,8 +1729,12 @@ void cmd_tentacles()
 
 // 0x4c7e60  Confidence: exact. static_init_ccmd_tentacle_test: "jmp 0x4c7e70" (entry 332).
 // 0x4c7e70  Confidence: exact. init_ccmd_tentacle_test (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_tentacle_test;
+#else
 console_command ccmd_tentacle_test("tentacle_test", "Makes tentacles go in and out of water quickly -- no attacks",
                                    cmd_tentacle_test);   // 0x248c778
+#endif   // data-to-rust
 
 #ifndef RUST_TENTACLE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TENTACLE

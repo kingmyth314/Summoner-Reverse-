@@ -49,6 +49,30 @@
 // (0x57eb84) are shared __real@ constants; 20000.0f is an immediate (0x469c4000).
 
 // ---- .data (0x59c358-0x59c487; the literals 0x59c488-0x59c5a3 follow) ------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern float level_light_scale;
+extern int levelrender_fan3[3];
+extern int levelrender_fan4[6];
+extern int levelrender_fan5[9];
+extern int levelrender_fan6[12];
+extern int levelrender_fan7[15];
+extern int levelrender_fan8[18];
+extern int *levelrender_fan_tables[9];
+extern float Small_mesh_threshold;
+extern float Time_mult;
+extern float Space_mult;
+extern float levelrender_wave_vertex_face_count[LEVELRENDER_MAX_WAVE_NORMALS];
+extern gr_vertex levelrender_face_verts[3];
+extern gr_vertex *levelrender_face_vert_list[10];
+extern void *levelrender_d3d_vertex_buffer;
+extern int gr_info_total_time;
+extern int gr_info_backface_time;
+extern int gr_info_point_rotation_time;
+extern int gr_info_everything_else_time;
+extern int gr_info_polygon_time;
+extern int gr_info_smooth_lighting_time;
+extern int gr_info_zsort_time;
+#else
 float level_light_scale = 1.0f;               // 0x59c358
 // Fan triangulations of 3- to 8-sided polygons, three corner indices per triangle, read by the D3D and
 // OpenGL draw lists through levelrender_fan_tables[n] (names ours).
@@ -83,11 +107,16 @@ int gr_info_everything_else_time;             // 0x2396c9c
 int gr_info_polygon_time;                     // 0x2396ca0
 int gr_info_smooth_lighting_time;             // 0x24268f0
 int gr_info_zsort_time;                       // 0x24268f4
+#endif   // data-to-rust
 
 // The inline constructor of attached_light (reset()) over the 16 records (D805).
 // 0x48db30 init_array_23df188_thunk (jmp, static initialiser entry 253). Confidence: exact.
 // 0x48db40 init_array_23df188. Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern attached_light levelrender_lights[16];
+#else
 attached_light levelrender_lights[16];        // 0x23df188 (name ours; not referenced by address elsewhere)
+#endif   // data-to-rust
 
 // Static initialiser entries 254-259: six thunks to empty initialisers, i.e. six objects with empty
 // inline constructors (vector3 arrays, D500) defined here. Two of them are probably the wave arrays
@@ -107,8 +136,13 @@ attached_light levelrender_lights[16];        // 0x23df188 (name ours; not refer
 // 0x48dbf0 init_empty_48dbf0 (a bare ret). Confidence: unsure (which object).
 // 0x48dc00 init_empty_48dc10_thunk (jmp, entry 259). Confidence: exact.
 // 0x48dc10 init_empty_48dc10 (a bare ret). Confidence: unsure (which object).
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern vector3 levelrender_wave_vertex_normals[LEVELRENDER_MAX_WAVE_NORMALS];
+extern vector3 levelrender_wave_vertices[LEVELRENDER_MAX_VERTS];
+#else
 vector3 levelrender_wave_vertex_normals[LEVELRENDER_MAX_WAVE_NORMALS];   // 0x2396ca8
 vector3 levelrender_wave_vertices[LEVELRENDER_MAX_VERTS];               // 0x23ec658
+#endif   // data-to-rust
 
 // ---- console commands --------------------------------------------------------------------------------
 void cmd_time_mult();
@@ -117,7 +151,11 @@ void cmd_small_mesh_threshold();
 
 // 0x48dc20 init_ccmd_time_mult_thunk (jmp). Confidence: exact.
 // 0x48dc30 init_ccmd_time_mult (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_time_mult;
+#else
 console_command ccmd_time_mult("time_mult", "Sets Time_mult", cmd_time_mult);   // 0x23fc838
+#endif   // data-to-rust
 
 #ifdef RUST_LEVELRENDER // the Rust port: this body is the C++ reference (engine/rust/levelrender_rust.h)
 #define cmd_time_mult cpp_cmd_time_mult
@@ -144,7 +182,11 @@ void cmd_time_mult()
 
 // 0x48dce0 init_ccmd_space_mult_thunk (jmp). Confidence: exact.
 // 0x48dcf0 init_ccmd_space_mult (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_space_mult;
+#else
 console_command ccmd_space_mult("space_mult", "Sets Space_mult", cmd_space_mult);   // 0x2432478
+#endif   // data-to-rust
 
 #ifdef RUST_LEVELRENDER // the Rust port: this body is the C++ reference (engine/rust/levelrender_rust.h)
 #define cmd_space_mult cpp_cmd_space_mult
@@ -171,8 +213,12 @@ void cmd_space_mult()
 
 // 0x48dda0 init_ccmd_small_mesh_threshold_thunk (jmp). Confidence: exact.
 // 0x48ddb0 init_ccmd_small_mesh_threshold (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_small_mesh_threshold;
+#else
 console_command ccmd_small_mesh_threshold("small_mesh_threshold", "Sets Small_mesh_threshold",
                                           cmd_small_mesh_threshold);   // 0x23f81d8
+#endif   // data-to-rust
 
 #ifdef RUST_LEVELRENDER // the Rust port: this body is the C++ reference (engine/rust/levelrender_rust.h)
 #define cmd_small_mesh_threshold cpp_cmd_small_mesh_threshold
@@ -409,6 +455,25 @@ void level_lights_setup()
 #define LEVELRENDER_GL_BATCH_LIMIT 4000       // 0xfa0
 #define LEVELRENDER_SNAP 786432.0f            // 0x581ad0, gr_glide.cpp's GLIDE_SNAP
 
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern vector3 levelrender_view_verts[LEVELRENDER_MAX_VERTS];
+extern GrVertex levelrender_glide_poly_verts[LEVELRENDER_MAX_POLY_VERTS];
+extern ubyte levelrender_glide_vert_lit[LEVELRENDER_MAX_VERTS];
+extern ubyte levelrender_glide_vert_point_light[LEVELRENDER_MAX_VERTS];
+extern ubyte levelrender_d3d_vert_lit[LEVELRENDER_MAX_VERTS];
+extern ubyte levelrender_d3d_vert_point_light[LEVELRENDER_MAX_VERTS];
+extern ushort levelrender_d3d_indices[LEVELRENDER_MAX_INDICES];
+extern int levelrender_d3d_vertex_buffer_pos;
+extern ubyte levelrender_gl_vert_lit[LEVELRENDER_MAX_VERTS];
+extern ubyte levelrender_gl_vert_point_light[LEVELRENDER_MAX_VERTS];
+extern float levelrender_gl_texcoords0[LEVELRENDER_MAX_POLY_VERTS][4];
+extern float levelrender_gl_texcoords1[LEVELRENDER_MAX_POLY_VERTS][4];
+extern ubyte levelrender_gl_color_array[LEVELRENDER_MAX_POLY_VERTS][4];
+extern vector3 levelrender_gl_vertex_array[LEVELRENDER_MAX_POLY_VERTS];
+extern ushort levelrender_gl_indices[LEVELRENDER_MAX_INDICES];
+extern bool levelrender_lights_dirty;
+extern bool levelrender_lights_initialized;
+#else
 vector3 levelrender_view_verts[LEVELRENDER_MAX_VERTS];   // 0x2400ec8 view-space vertices of all three (name ours)
 GrVertex levelrender_glide_poly_verts[LEVELRENDER_MAX_POLY_VERTS];   // 0x2319070
 ubyte levelrender_glide_vert_lit[LEVELRENDER_MAX_VERTS];             // 0x2437a74 clip codes
@@ -426,6 +491,7 @@ vector3 levelrender_gl_vertex_array[LEVELRENDER_MAX_POLY_VERTS];     // 0x241957
 ushort levelrender_gl_indices[LEVELRENDER_MAX_INDICES];              // 0x23f81e4 (name ours)
 bool levelrender_lights_dirty;                // 0x243e038
 bool levelrender_lights_initialized;          // 0x243e039
+#endif   // data-to-rust
 
 // The draw lists' inline pieces (macros ours). The clip codes are gr_code_point's (0x50e810) expanded.
 #define LEVELRENDER_CODE_POINT(c, p)                                                                    \
@@ -511,8 +577,15 @@ void levelrender_draw_list_glide(lobj *l, int alpha, unsigned int num_lights, at
 
     if (glide_close_on_deactivate == 1 && glide_pending_deactivations == -1)
         return;
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+    extern vector3 data__ZZ27levelrender_draw_list_glideP4lobjijPP14attached_lightE28levelrender_glide_proj_verts[LEVELRENDER_MAX_VERTS] __asm__("game_levelrender$_ZZ27levelrender_draw_list_glideP4lobjijPP14attached_lightE28levelrender_glide_proj_verts");
+    vector3 (&levelrender_glide_proj_verts)[LEVELRENDER_MAX_VERTS] = data__ZZ27levelrender_draw_list_glideP4lobjijPP14attached_lightE28levelrender_glide_proj_verts;
+    extern vector3 data__ZZ27levelrender_draw_list_glideP4lobjijPP14attached_lightE29levelrender_glide_vert_colors[LEVELRENDER_MAX_VERTS] __asm__("game_levelrender$_ZZ27levelrender_draw_list_glideP4lobjijPP14attached_lightE29levelrender_glide_vert_colors");
+    vector3 (&levelrender_glide_vert_colors)[LEVELRENDER_MAX_VERTS] = data__ZZ27levelrender_draw_list_glideP4lobjijPP14attached_lightE29levelrender_glide_vert_colors;
+#else
     static vector3 levelrender_glide_proj_verts[LEVELRENDER_MAX_VERTS];    // 0x23c7a80 (guard 0x23eb68c)
     static vector3 levelrender_glide_vert_colors[LEVELRENDER_MAX_VERTS];   // 0x23d3608
+#endif   // data-to-rust
     far_fade = (l->flags & 0x200400) != 0;
     if (l->flags & 0x20) {
         levelrender_wave_lobj(l, levelrender_wave_vertices);
@@ -938,8 +1011,15 @@ int levelrender_sum_point_lights(vector3 *out, const vector3 *pos, const vector3
 // levelrender_d3d_indices. Lock failures loop on DebugError (lines 0x6d9, 0x727, 0x7b1).
 void levelrender_draw_list_d3d(lobj *l, int alpha, unsigned int num_lights, attached_light **lights)
 {
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+    extern vector3 data__ZZ25levelrender_draw_list_d3dP4lobjijPP14attached_lightE26levelrender_d3d_proj_verts[LEVELRENDER_MAX_VERTS] __asm__("game_levelrender$_ZZ25levelrender_draw_list_d3dP4lobjijPP14attached_lightE26levelrender_d3d_proj_verts");
+    vector3 (&levelrender_d3d_proj_verts)[LEVELRENDER_MAX_VERTS] = data__ZZ25levelrender_draw_list_d3dP4lobjijPP14attached_lightE26levelrender_d3d_proj_verts;
+    extern vector3 data__ZZ25levelrender_draw_list_d3dP4lobjijPP14attached_lightE27levelrender_d3d_vert_colors[LEVELRENDER_MAX_VERTS] __asm__("game_levelrender$_ZZ25levelrender_draw_list_d3dP4lobjijPP14attached_lightE27levelrender_d3d_vert_colors");
+    vector3 (&levelrender_d3d_vert_colors)[LEVELRENDER_MAX_VERTS] = data__ZZ25levelrender_draw_list_d3dP4lobjijPP14attached_lightE27levelrender_d3d_vert_colors;
+#else
     static vector3 levelrender_d3d_proj_verts[LEVELRENDER_MAX_VERTS];    // 0x23dfb08 (guard 0x23d3600)
     static vector3 levelrender_d3d_vert_colors[LEVELRENDER_MAX_VERTS];   // 0x235b1f0
+#endif   // data-to-rust
     bool far_fade;
     bool clipped;
     vector3 *verts;

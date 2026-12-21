@@ -94,7 +94,11 @@
 #define AIT_POISONED    0x800
 
 // ---- .bss ---------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern vector3 ai_combat_aim_point;
+#else
 vector3 ai_combat_aim_point;          // 0x2483558
+#endif   // data-to-rust
 
 // 0x4bce60  Confidence: exact. static_init_empty_4bce70: "jmp 0x4bce70" (initialiser entry 316).
 // 0x4bce70  Confidence: likely. init_empty_4bce70: a bare ret, the compiler's initialiser for

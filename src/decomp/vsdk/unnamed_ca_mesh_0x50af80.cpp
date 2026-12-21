@@ -40,6 +40,30 @@
 #endif
 
 // ---- .data (0x5a7280-0x5a7293) ------------------------------------------------------------------------
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern int gr_reflection_map_bm;
+extern vector3 ca_morph_vertices[CA_MAX_MESH_VERTS];
+extern vector3 ca_skin_positions[CA_MAX_MESH_VERTS];
+extern vector3 ca_skin_normals[CA_MAX_MESH_VERTS];
+extern vector3 ca_vertex_buf_2605988[CA_MAX_MESH_VERTS];
+extern vector3 ca_model_verts[4000];
+extern vector3 ca_vertex_buf_25db930[4000];
+extern vector3 ca_vertex_buf_25ed2e8[4000];
+extern vector3 ca_vertex_buf_2628c08[4000];
+extern vector3 ca_vertex_buf_2675698[4000];
+extern ubyte ca_bss_25f8e68[0x9c40];
+extern ubyte ca_gl_mesh_colors[CA_MAX_MESH_VERTS][4];
+extern ushort ca_mesh_indices[CA_MAX_MESH_VERTS];
+extern ubyte ca_bss_26172c8[0x3e80];
+extern float ca_gl_mesh_texcoords[CA_MAX_MESH_VERTS][4];
+extern GrVertex ca_glide_mesh_verts[4000];
+extern ubyte ca_vertex_done[CA_MAX_MESH_VERTS];
+extern ubyte ca_vertex_rgb[CA_MAX_MESH_VERTS][3];
+extern vim *ca_render_current_mesh;
+extern ca_character *ca_render_character;
+extern character_instance *ca_render_instance;
+extern int ca_render_flags;
+#else
 int gr_reflection_map_bm = -1;                        // 0x5a7280 (the literal 0x5a7284 follows)
 
 // ---- the vector3 buffers (dynamic initialisers, table 0x588880-0x5888a0) -----------------------------
@@ -78,6 +102,7 @@ vim *ca_render_current_mesh;                          // 0x2682988
 ca_character *ca_render_character;                    // 0x268298c
 character_instance *ca_render_instance;               // 0x2682990
 int ca_render_flags;                                  // 0x2682994
+#endif   // data-to-rust
 
 // The eighth argument of lights_shade_vertices is not read (D4006); the renderers push the float 255.0.
 #define CA_SHADE_UNUSED_255 0x437f0000
@@ -182,12 +207,16 @@ void ca_render_morph_vertices(vim_submesh *sm)
 #endif
 
 // 0x50b380 init_ca_offset_table_25ed270 (body 0x50b390)  Confidence: exact. Ten points (x, 0, 0).
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern vector3 ca_ramp_points[10];
+#else
 vector3 ca_ramp_points[10] = {                        // 0x25ed270 (name ours)
     vector3(0.0f, 0.0f, 0.0f),   vector3(0.0001f, 0.0f, 0.0f), vector3(0.005f, 0.0f, 0.0f),
     vector3(0.01f, 0.0f, 0.0f),  vector3(0.03f, 0.0f, 0.0f),   vector3(0.1f, 0.0f, 0.0f),
     vector3(0.15f, 0.0f, 0.0f),  vector3(0.2f, 0.0f, 0.0f),    vector3(0.375f, 0.0f, 0.0f),
     vector3(0.55f, 0.0f, 0.0f)
 };
+#endif   // data-to-rust
 
 #ifdef RUST_CA_MESH
 #define ca_ramp_curve_eval cpp_ca_ramp_curve_eval

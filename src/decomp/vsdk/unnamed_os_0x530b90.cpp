@@ -41,6 +41,20 @@
 #endif
 
 // ---- .bss (0x2cbfce0-0x2cbff27, address order) ------------------------------------------------------
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern char os_mutex_name[0x80];
+extern os_msg_handler os_msg_handlers[32];
+extern char os_window_title[0x80];
+extern CRITICAL_SECTION os_critical_section;
+extern char os_window_class[0x88];
+extern int os_prev_instance_found;
+extern HWND main_wnd;
+extern HANDLE os_main_thread;
+extern HANDLE os_instance_mutex;
+extern bool is_main_wnd_active;
+extern int os_inited;
+extern int os_num_msg_handlers;
+#else
 char os_mutex_name[0x80];                // 0x2cbfce0
 os_msg_handler os_msg_handlers[32];      // 0x2cbfd60 (no bounds check in os_add_msg_handler)
 char os_window_title[0x80];              // 0x2cbfde0 (sum.symbols 0x98: the critical section starts at 0x2cbfe60)
@@ -60,6 +74,7 @@ HANDLE os_instance_mutex;                // 0x2cbff18
 bool is_main_wnd_active;                 // 0x2cbff1c
 int os_inited;                           // 0x2cbff20 (name ours) set by os_init, never read
 int os_num_msg_handlers;                 // 0x2cbff24
+#endif   // data-to-rust
 
 static void os_atexit_nop();
 
@@ -746,7 +761,11 @@ void PrintSystemInfo(TextBuffer *tb, int unused, bool test_ram)
 // 0x531a8a init_ccmd_sysinfo: the dynamic initialiser of the definition below. Compiler-generated.
 // Confidence: likely (the object's .bss slot 0x2cbff00 lies among the os globals above).
 void cmd_sysinfo();
+#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
+extern console_command ccmd_sysinfo;
+#else
 console_command ccmd_sysinfo("sysinfo", "Shows system info", cmd_sysinfo);   // 0x2cbff00
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

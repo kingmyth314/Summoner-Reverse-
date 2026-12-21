@@ -48,6 +48,22 @@
 #endif
 // ---- .rdata (names ours) -------------------------------------------------------------------
 // Offsets from the panel origin (dialogue_buttons[0].x/y) per resolution_index.
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern DLG_RDATA int dialogue_title_pos[3][2];
+extern DLG_RDATA int dialogue_text_pos[3][2];
+extern DLG_RDATA int dialogue_text_lines[3];
+extern DLG_RDATA int dialogue_topic_pos[3][2];
+extern DLG_RDATA int dialogue_topic_lines[3];
+extern DLG_RDATA char dialogue_up_arrow[2];
+extern DLG_RDATA char dialogue_down_arrow[2];
+extern DLG_RDATA int dialogue_up_arrow_pos[3][2];
+extern DLG_RDATA int dialogue_down_arrow_pos[3][2];
+extern ui_button_def dialogue_button_table[DIALOGUE_NUM_BUTTONS];
+extern char dialogue_title[64];
+extern ui_button_state dialogue_buttons[DIALOGUE_NUM_BUTTONS];
+extern bool dialogue_topic_box_built;
+extern int dialogue_mode;
+#else
 DLG_RDATA int dialogue_title_pos[3][2]   = { { 18, 9 }, { 23, 11 }, { 29, 11 } };     // 0x57eb88
 DLG_RDATA int dialogue_text_pos[3][2]    = { { 18, 33 }, { 23, 41 }, { 29, 53 } };    // 0x57eba0
 DLG_RDATA int dialogue_text_lines[3]     = { 5, 5, 5 };                               // 0x57ebb8
@@ -70,6 +86,7 @@ char dialogue_title[64];                                     // 0x5bc418  speake
 ui_button_state dialogue_buttons[DIALOGUE_NUM_BUTTONS];      // 0x5bc458
 bool dialogue_topic_box_built;                               // 0x5bc488
 int  dialogue_mode;                                          // 0x5bc48c  0 closed, 1 text, 2 text scrolling,
+#endif   // data-to-rust
                                                              //           3 topics, 4 topics scrolling
 
 #ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md

@@ -30,6 +30,12 @@
 // s3d.cpp's 0.998f: the party-inventory unit's or this one's (D5208); placed here, the unit of the paging
 // slots it indexes. Read by inventory_page_in_equipped and mp_page_in_player_items. extern: objects.h is
 // not included here.
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern const int equip_page_slots[9];
+extern char ip_level_buffer[0x38000] __asm__("game_item_paging$_ZL15ip_level_buffer");
+extern char ip_general_buffers[MAX_ITEM_PAGE_SLOTS][0x8000] __asm__("game_item_paging$_ZL18ip_general_buffers");
+extern char ip_info_popup_buffer[0x18000] __asm__("game_item_paging$_ZL20ip_info_popup_buffer");
+#else
 extern const int equip_page_slots[9] = { 10, 13, 14, 15, 12, -1, -1, 16, 11 };   // 0x5819d4
 
 // ---- .bss, in address order ----------------------------------------------------------------
@@ -39,11 +45,15 @@ extern const int equip_page_slots[9] = { 10, 13, 14, 15, 12, -1, -1, 16, 11 };  
 static char ip_level_buffer[0x38000];                          // 0x971870
 static char ip_general_buffers[MAX_ITEM_PAGE_SLOTS][0x8000];   // 0x9a9870
 static char ip_info_popup_buffer[0x18000];                     // 0xa41870
+#endif   // data-to-rust
 
 // 0x46c5d0 init_mempools_ip_general_thunk (jmp). Confidence: exact.
 // 0x46c5e0 init_mempools_ip_general: the dynamic initialiser of this array, 19 Mempool::Copy calls in
 // index order. Confidence: unsure. One initialiser function means one definition; the inline constructor
 // that forwards to Copy (engine_stubs.h) is an assumption. A temporary-and-copy form would add copies.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern Mempool ip_general_mempool[MAX_ITEM_PAGE_SLOTS];
+#else
 Mempool ip_general_mempool[MAX_ITEM_PAGE_SLOTS] = {            // 0xa59870 (0x1c bytes each)
     Mempool(ip_general_buffers[0], 0x8000, "IP general"),
     Mempool(ip_general_buffers[1], 0x8000, "IP general"),
@@ -65,10 +75,14 @@ Mempool ip_general_mempool[MAX_ITEM_PAGE_SLOTS] = {            // 0xa59870 (0x1c
     Mempool(ip_level_buffer, 0x38000, "IP level"),
     Mempool(ip_info_popup_buffer, 0x18000, "IP info popup"),
 };
+#endif   // data-to-rust
 
 // ---- .data (0x59a750-0x59a87f) ---------------------------------------------------------------
 // Static address constants, so this is .data, not a dynamic initialiser. Entry 18 has no
 // initialiser (all zero, pool NULL); items_reset_paging fills in every pool pointer.
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern item_page_slot item_page_slots[MAX_ITEM_PAGE_SLOTS];
+#else
 item_page_slot item_page_slots[MAX_ITEM_PAGE_SLOTS] = {        // 0x59a750
     { -1, -1, &ip_general_mempool[0], 0 },
     { -1, -1, &ip_general_mempool[1], 0 },
@@ -89,6 +103,7 @@ item_page_slot item_page_slots[MAX_ITEM_PAGE_SLOTS] = {        // 0x59a750
     { -1, -1, &ip_general_mempool[16], 0 },
     { -1, -1, &ip_general_mempool[17], 0 },
 };
+#endif   // data-to-rust
 
 #ifndef RUST_SHOPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SHOPS

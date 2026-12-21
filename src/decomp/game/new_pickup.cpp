@@ -31,6 +31,9 @@
 // external linkage so the Rust (src/rust/pathfinding/src/ui_window.rs) can read them. No change without the define.
 extern const screen_button_def pickup_button_defs[9];
 #endif
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const screen_button_def pickup_button_defs[9];
+#else
 const screen_button_def pickup_button_defs[9] = {                        // 0x580220 (*new* name)
     { "Pickup",             { { 170, 121 }, { 213, 151 }, { 172, 194 } }, 0 },
     { "Icon-CheckHilite",   { { 427, 302 }, { 534, 378 }, { 585, 484 } }, 1 },
@@ -42,11 +45,34 @@ const screen_button_def pickup_button_defs[9] = {                        // 0x58
     { "Icon-GrnClseHilite", { { 427, 142 }, { 534, 178 }, { 584, 229 } }, 1 },
     { "Icon-GrnClsePress",  { { 427, 142 }, { 534, 178 }, { 584, 229 } }, 0 },
 };
+#endif   // data-to-rust
 struct pickup_point { int x, y; };
 #ifdef RUST_UI_WINDOW
 extern const pickup_point pickup_list_origin[3];
 #endif
 // Top left of the first list row per resolution_index (the 1024 entry is {210, 293} in the binary).
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const pickup_point pickup_list_origin[3];
+extern int pickup_list_row_width[3];
+extern int pickup_list_count_x[3];
+extern int pickup_list_button_x[3];
+extern const char *pickup_checkbox_names[2][2];
+extern const char *pickup_crossbox_names[2][2];
+extern const char *pickup_scrollbar_names[2];
+extern pickup_point pickup_scrollbar_track[3];
+extern int pickup_scrollbar_track_height[3];
+extern int pickup_page_size[3];
+extern bool pickup_item_selected[16];
+extern int pickup_mouse_mode;
+extern int pickup_unused_5c3a44;
+extern screen_button pickup_buttons[9];
+extern int pickup_thumb_x;
+extern int pickup_thumb_y;
+extern int pickup_item_bm[2];
+extern int pickup_thumb_w;
+extern int pickup_thumb_h;
+extern int pickup_drag_start_thumb_y;
+#else
 const pickup_point pickup_list_origin[3] = { { 190, 183 }, { 238, 229 }, { 210, 293 } };  // 0x580460 (*new*)
 
 // ---------------------------------------------------------------- .data (0x58f390-0x58f4b7)
@@ -80,7 +106,26 @@ int pickup_item_bm[2];                // 0x5c3b28 crossbox (unchecked) normal / 
 int pickup_thumb_w;                   // 0x5c3b30
 int pickup_thumb_h;                   // 0x5c3b34
 int pickup_drag_start_thumb_y;        // 0x5c3b38
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern RealtimeTimer pickup_button_timer;
+#else
 RealtimeTimer pickup_button_timer;    // 0x5c3b3c constructed by init_realtimetimer_5c3b3c
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int pickup_item_pressed_bm[2];
+extern int pickup_thumb_bm_w;
+extern int pickup_thumb_bm_h;
+extern unsigned int pickup_flags;
+extern int pickup_pressed_button;
+extern bool pickup_list_pressed;
+extern int pickup_hover_item;
+extern int pickup_drag_start_mouse_y;
+extern int pickup_scroll_pos;
+extern int pickup_scrollbar_bm;
+extern container *pickup_container;
+extern bool pickup_scrollbar_visible;
+#else
 int pickup_item_pressed_bm[2];        // 0x5c3b40 checkbox (checked) normal / highlighted
 int pickup_thumb_bm_w;                // 0x5c3b48
 int pickup_thumb_bm_h;                // 0x5c3b4c
@@ -93,6 +138,7 @@ int pickup_scroll_pos;                // 0x5c3b64
 int pickup_scrollbar_bm;              // 0x5c3b68
 container *pickup_container;          // 0x5c3b6c
 bool pickup_scrollbar_visible;        // 0x5c3b70
+#endif   // data-to-rust
 
 // init_realtimetimer_5c3b3c_thunk (0x4205b0, static_initializers entry 62) and
 // init_realtimetimer_5c3b3c (0x4205c0: mov ecx, 0x5c3b3c / jmp RealtimeTimer__RealtimeTimer) are

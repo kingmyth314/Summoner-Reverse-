@@ -44,6 +44,13 @@ struct help_rect_size { int w, h; };
 extern const help_point help_origin[3];
 extern const help_rect_size help_size[3];
 #endif
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const help_point help_origin[3];
+extern const help_rect_size help_size[3];
+extern int help_paused_game;
+extern int help_page;
+extern int help_bkgrnd_bm;
+#else
 const help_point help_origin[3] = { { 35, 85 }, { 44, 106 }, { 56, 136 } };      // 0x57edd0
 const help_rect_size help_size[3] = { { 570, 332 }, { 713, 415 }, { 912, 531 } }; // 0x57ede8 (w, h)
 
@@ -51,6 +58,7 @@ const help_rect_size help_size[3] = { { 570, 332 }, { 713, 415 }, { 912, 531 } }
 int help_paused_game;   // 0x5bc91c bit 0: help_init paused the game; bit 1: opened from the main menu
 int help_page;          // 0x5bc920 0..3
 int help_bkgrnd_bm;     // 0x5bc924
+#endif   // data-to-rust
 
 // A reference to a localize_strings slot, so the tables follow a language change; binding the
 // references is what makes VC6 emit the init_strptrs_* dynamic initialisers (one per table, in
@@ -68,6 +76,13 @@ struct help_string {
 // 0x40bf30 init_strptrs_5bc928_thunk (jmp, static_initializers entry 15). Confidence: exact.
 // 0x40bf40 init_strptrs_5bc928: the 16 slot stores of the table below. Confidence: exact (VC6: the same stores in the same order, D6500).
 // 0x5bc928:
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern help_string help_mouse_lines[8][2];
+extern help_string help_camera_lines[3][2];
+extern help_string help_keyboard1_lines[13][2];
+extern help_string help_keyboard2_lines[10][2];
+extern help_string help_automap_lines[4][2];
+#else
 help_string help_mouse_lines[][2] = {
     { { XSTR("Left click and release", 835) },   { XSTR("Run to point", 836) } },
     { { XSTR("Left click and hold", 837) },      { XSTR("Move towards mouse cursor", 838) } },
@@ -132,6 +147,7 @@ help_string help_automap_lines[][2] = {
     { { XSTR("CTRL-Left Click", 903) },      { XSTR("Place user label", 904) } },
     { { XSTR("DEL", 905) },                  { XSTR("Delete selected label", 906) } },
 };
+#endif   // data-to-rust
 
 #define HELP_NUM_LINES(t) ((int)(sizeof(t) / sizeof(t[0])))
 
@@ -262,6 +278,10 @@ HELP_PAGE_STATIC void help_draw_page_automap()
 
 // ---------------------------------------------------------------- .data (0x58ac48-0x58ac83)
 // Strings stored in reverse order ("demohelp1024.tga" 0x58ac60, "DemoHelp640.tga" 0x58ac74).
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const char *help_bkgrnd_names[2];
+extern void (*help_page_draw_table[4])();
+#else
 const char *help_bkgrnd_names[2] = { "DemoHelp640.tga", "demohelp1024.tga" };   // 0x58ac48
 void (*help_page_draw_table[4])() = {                                      // 0x58ac50
     help_draw_page_mouse,
@@ -269,6 +289,7 @@ void (*help_page_draw_table[4])() = {                                      // 0x
     help_draw_page_keyboard2,
     help_draw_page_automap,
 };
+#endif   // data-to-rust
 
 #ifndef RUST_UI_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_SCREENS

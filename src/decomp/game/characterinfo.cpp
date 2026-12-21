@@ -64,6 +64,32 @@
 #define CHARACTERINFO_CPP "D:\\projects\\Summoner\\pccode\\Engine\\characterinfo\\characterinfo.cpp"
 
 // ---- .data (0x595b24-0x596173) -------------------------------------------------------------------------
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern const char *summon_creature_names[16];
+extern const char *skill_names[MAX_SKILLS];
+extern int num_skill_names;
+extern const char *resistance_level_type_names[6];
+extern const char *team_names[4];
+extern const char *skill_group_names[6];
+extern const char *variation_names[194];
+extern const char *hurt_variation_names[10];
+extern int num_hurt_variation_names;
+extern const species_info species_table[NUM_SPECIES_TABLE];
+extern const float character_size_heights[4];
+extern const char *default_footstep_sounds_left[5];
+extern const char *default_footstep_sounds_right[5];
+extern const char *size_names[4];
+extern const char *move_type_names[NUM_MOVE_TYPES];
+extern const char *location_names[4];
+extern const char *anim_event_names[14];
+extern const char *prop_tag_names[16];
+extern const char *attack_point_names[8];
+extern const char *offense_point_names[10];
+extern char rosalind_char_buffer[POOL64(0x2f800)];
+extern void *joseph_anim_buffer;
+extern int mp_join_unk_68e1bc;
+extern int joseph_anim_buffer_size;
+#else
 const char *summon_creature_names[16] = {             // 0x595b24 (skills 0x24..0x33)
     "Golem", "Red Minotaur", "Blade of Urath", "Blue Imp", "Blackfire Elemental", "Blood Elemental",
     "Poison Elemental", "Mist Elemental", "Wraith", "Jade Golem", "Spirit of Laharah", "Celestial Samurai",
@@ -412,39 +438,79 @@ void *joseph_anim_buffer;                     // 0x68e1a4
 // this unit's .bss that only mp_send_jn_rqst reads (the join request's +0x40); no instruction writes it by address (name ours).
 int mp_join_unk_68e1bc;                       // 0x68e1bc
 int joseph_anim_buffer_size;                  // 0x68e1d4
+#endif   // data-to-rust
 #ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 int charinfo_cast_spells_used;            // 0x68e1f4 entries of charinfo_cast_spells in use
 #endif
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern void *statscreen_anim_buffer;
+extern int charinfo_anim_mem_total;
+extern char jekhar_model_buffer[POOL64(0x49c00)];
+extern int summon_anim_buffer_size;
+#else
 void *statscreen_anim_buffer;                 // 0x68e1f8
 int charinfo_anim_mem_total;                  // 0x68e1fc the four hero anim blocks (written only)
 char jekhar_model_buffer[POOL64(0x49c00)];            // 0x68e20c
 int summon_anim_buffer_size;                  // 0x6d7e4c
+#endif   // data-to-rust
 #ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 char_info char_infos[MAX_CHARACTER_INFO];     // 0x6d7e50
 #endif
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern void *summon_anim_buffer;
+#else
 void *summon_anim_buffer;                     // 0x714e50
+#endif   // data-to-rust
 #ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 int num_char_infos;                           // 0x714e54
 #endif
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern void *jekhar_anim_buffer;
+extern char flece_char_buffer[POOL64(0x2f800)];
+extern char charinfo_string_pool_buffer[POOL64(0x14c00)];
+extern char joseph_model_buffer[POOL64(0x38400)];
+#else
 void *jekhar_anim_buffer;                     // 0x714e58
 char flece_char_buffer[POOL64(0x2f800)];              // 0x714e7c
 char charinfo_string_pool_buffer[POOL64(0x14c00)];    // 0x74469c
 char joseph_model_buffer[POOL64(0x38400)];            // 0x7592dc
+#endif   // data-to-rust
 #ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 move_info *move_info_free_list;               // 0x7916dc
 #endif
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern int flece_anim_buffer_size;
+extern char flece_model_buffer[POOL64(0x4d800)];
+#else
 int flece_anim_buffer_size;                   // 0x7916e0
 char flece_model_buffer[POOL64(0x4d800)];             // 0x7916e4
+#endif   // data-to-rust
 #ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 multi_charinfo_slot_t multi_charinfo_slots[4];// 0x7def08
 #endif
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern char charinfo_script_anim_pool_buffer[POOL64(0x1400)];
+extern int rosalind_anim_buffer_size;
+extern void *flece_anim_buffer;
+extern Player *stashed_summon_player;
+#else
 char charinfo_script_anim_pool_buffer[POOL64(0x1400)];// 0x7dfeb8
 int rosalind_anim_buffer_size;                // 0x7e12b8
 void *flece_anim_buffer;                      // 0x7e12dc
 Player *stashed_summon_player;                // 0x7e12e0
+#endif   // data-to-rust
 #ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 move_info move_infos[MAX_TOTAL_MOVES];        // 0x7e12e8
 #endif
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern char joseph_char_buffer[POOL64(0x2a800)];
+extern int statscreen_anim_buffer_size;
+extern int jekhar_anim_buffer_size;
+extern char player_instance_buffer[POOL64(0xa000)];
+extern char rosalind_model_buffer[POOL64(0x37000)];
+extern unsigned int summon_stash_level_offset;
+extern void *rosalind_anim_buffer;
+#else
 char joseph_char_buffer[POOL64(0x2a800)];             // 0x81d7c0
 int statscreen_anim_buffer_size;              // 0x847fdc 0x7800 (written only)
 int jekhar_anim_buffer_size;                  // 0x847fe0
@@ -452,9 +518,36 @@ char player_instance_buffer[POOL64(0xa000)];          // 0x848004
 char rosalind_model_buffer[POOL64(0x37000)];          // 0x852004
 unsigned int summon_stash_level_offset;       // 0x889044
 void *rosalind_anim_buffer;                   // 0x889048
+#endif   // data-to-rust
 #ifndef RUST_CHARACTERINFO   // Rust owns it (src/rust/notes/characterinfo-design.md)
 int charinfo_cast_spells[250];                // 0x88904c (up to 0x889434)
 #endif
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern char jekhar_char_buffer[POOL64(0x2a800)];
+extern Character *stashed_summon;
+extern int charinfo_level_mem_used;
+extern bool All_summons;
+extern bool charinfo_party_loaded;
+extern bool Quick_combo;
+extern chain_skill chain_skill_table[NUM_CHAIN_SKILLS];
+extern skill_info skill_table[MAX_SKILLS];
+extern char **resistance_level_names[6];
+extern Mempool jekhar_char_mempool;
+extern Mempool rosalind_model_mempool;
+extern Mempool rosalind_anim_mempool;
+extern Mempool flece_anim_mempool;
+extern Mempool rosalind_char_mempool;
+extern Mempool player_instance_mempool;
+extern Mempool statscreen_mempool;
+extern Mempool summon_mempool;
+extern Mempool flece_char_mempool;
+extern Mempool joseph_char_mempool;
+extern Mempool flece_model_mempool;
+extern Mempool jekhar_anim_mempool;
+extern Mempool joseph_model_mempool;
+extern Mempool joseph_anim_mempool;
+extern Mempool jekhar_model_mempool;
+#else
 char jekhar_char_buffer[POOL64(0x2a800)];             // 0x889434
 Character *stashed_summon;                    // 0x8b3c34
 int charinfo_level_mem_used;                  // 0x8b3c44
@@ -908,10 +1001,15 @@ Mempool joseph_anim_mempool;                  // 0x889028
 // 0x444a00 init_empty_444a10_thunk (jmp). Confidence: exact.
 // 0x444a10 init_empty_444a10 (bare ret). Confidence: unsure (which pool).
 Mempool jekhar_model_mempool;                 // 0x8b3c48
+#endif   // data-to-rust
 
 // 0x444a20 init_ccmd_All_summons_thunk (jmp). Confidence: exact.
 // 0x444a30 init_ccmd_All_summons (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_All_summons;
+#else
 console_command ccmd_All_summons("All_summons", "Toggles All_summons", cmd_All_summons);   // 0x68e200
+#endif   // data-to-rust
 
 #ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO
@@ -948,12 +1046,17 @@ void cmd_All_summons()
 // 0x444b20 init_stringpool_68e1a8: StringPool(buffer, 0x14c00, false). Confidence: exact.
 // 0x444b40 register_dtor_stringpool_68e1a8: atexit. Confidence: exact.
 // 0x444b50 dtor_stringpool_68e1a8: jmp ~StringPool. Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern StringPool charinfo_string_pool;
+extern StringPool charinfo_script_anim_pool;
+#else
 StringPool charinfo_string_pool(charinfo_string_pool_buffer, sizeof(charinfo_string_pool_buffer), false);   // 0x68e1a8
 // 0x444b60 sinit_stringpool_68e1c0. Confidence: exact.
 // 0x444b70 init_stringpool_68e1c0: StringPool(buffer, 0x1400, false). Confidence: exact.
 // 0x444b90 register_dtor_stringpool_68e1c0. Confidence: exact.
 // 0x444ba0 dtor_stringpool_68e1c0. Confidence: exact.
 StringPool charinfo_script_anim_pool(charinfo_script_anim_pool_buffer, sizeof(charinfo_script_anim_pool_buffer), false);   // 0x68e1c0
+#endif   // data-to-rust
 
 // ---- functions -----------------------------------------------------------------------------------------
 
@@ -3316,7 +3419,11 @@ void character_cycle_default_chain(Player *p)
 
 // 0x449560 init_ccmd_Quick_combo_thunk (jmp). Confidence: exact.
 // 0x449570 init_ccmd_Quick_combo (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_Quick_combo;
+#else
 console_command ccmd_Quick_combo("Quick_combo", "Toggles Quick_combo", cmd_Quick_combo);   // 0x65e998
+#endif   // data-to-rust
 
 #ifndef RUST_CHARACTERINFO_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERINFO
@@ -3613,11 +3720,16 @@ void *charinfo_get_multi_appearance(char_info *info)
 // 0x449ba0 init_ccmd_charinfo_thunk (jmp). Confidence: exact.
 // 0x449bb0 init_ccmd_charinfo. Confidence: likely (the command's function is the shared
 // empty_function: its body was empty or compiled out).
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_charinfo;
+extern console_command ccmd_levelchars;
+#else
 console_command ccmd_charinfo("charinfo", "dump info on all characters in the game", empty_function);   // 0x65e968
 
 // 0x449bd0 init_ccmd_levelchars_thunk (jmp). Confidence: exact.
 // 0x449be0 init_ccmd_levelchars (console_command constructor). Confidence: exact.
 console_command ccmd_levelchars("levelchars", "dump info on all characters in the level", cmd_levelchars);   // 0x8b3c38
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

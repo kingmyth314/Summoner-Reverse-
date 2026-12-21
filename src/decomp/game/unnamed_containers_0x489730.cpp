@@ -30,7 +30,11 @@
 //           container__ctor, container__dtor) (compiler-generated).
 // 0x489760  Confidence: exact. register_dtor_containers: atexit(dtor_containers) (compiler-generated).
 // 0x489770  Confidence: exact. dtor_containers: `eh vector destructor iterator` (compiler-generated).
+#ifdef RUST_DATA_AI_HAND   // data-to-rust
+extern container containers[MAX_CONTAINERS];
+#else
 container containers[MAX_CONTAINERS];                 // 0x2302fe0
+#endif   // data-to-rust
 
 // 0x489790  Confidence: exact. state_game_enter, level_script_restart.
 void containers_reset()

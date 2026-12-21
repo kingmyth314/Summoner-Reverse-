@@ -7,11 +7,17 @@
 #include "vsdk/vfile/file.h"    // File::read_int (0x525990), File::write_int (0x526250)
 
 // ---- .data ---------------------------------------------------------------------------------
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern int Timestamp_ticker;
+extern int Timestamp_realtime_ticker;
+extern int Timestamp_paused __asm__("vsdk_timestamp$_ZL16Timestamp_paused");
+#else
 int Timestamp_ticker = 1;           // 0x5a5758  only this file uses it
 int Timestamp_realtime_ticker = 1;  // 0x5a575c  only this file uses it
 
 // ---- .bss ----------------------------------------------------------------------------------
 static int Timestamp_paused;        // 0x257f0ac
+#endif   // data-to-rust
 #ifdef RUST_FILE_OBJECTS
 #include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
 #endif

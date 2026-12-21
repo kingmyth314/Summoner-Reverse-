@@ -67,7 +67,11 @@
 #define CHAR_TYPE_BOSS 9             // obj +0xc (script_parse_objects: +Boss)
 
 // ---- .bss ----------------------------------------------------------------------------------------
+#ifdef RUST_DATA_AI_HAND   // data-to-rust
+extern GameTimer boss_rider_sound_timer;
+#else
 GameTimer boss_rider_sound_timer;     // 0x245c9e0
+#endif   // data-to-rust
 
 // 0x4a04b0  Confidence: exact. static_init_boss_rider_sound_timer: "jmp 0x4a04c0" (initialiser entry 290, 0x58848c).
 // 0x4a04c0  Confidence: exact. init_boss_rider_sound_timer: "mov ecx, 0x245c9e0 / jmp GameTimer::GameTimer".

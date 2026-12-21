@@ -47,6 +47,13 @@
 #endif
 
 // ---- .data ----------------------------------------------------------------------------------
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern int mouse_use_cursor;
+extern int mouse_double_click_time;
+extern int mouse_screen_w;
+extern int mouse_wheel;
+extern int mouse_screen_h;
+#else
 int mouse_use_cursor = 1;               // 0x5a5734
 int mouse_double_click_time = 400;      // 0x5a5738
 
@@ -54,22 +61,52 @@ int mouse_double_click_time = 400;      // 0x5a5738
 int mouse_screen_w;                     // 0x257ef84
 int mouse_wheel;                        // 0x257ef88
 int mouse_screen_h;                     // 0x257ef8c
+#endif   // data-to-rust
 
 // 0x500a30 init_mouse_buttons (thunk `jmp 0x500a40`, initialiser table 0x5887c4): compiler-generated.
 // 0x500a40 (body): `vector constructor iterator`(mouse_buttons, 0x10, 3, mouse_button::mouse_button).
 // Confidence: exact.
+#ifdef RUST_DATA_UI_HAND   // data-to-rust
+extern mouse_button mouse_buttons[MOUSE_NUM_BUTTONS];
+#else
 mouse_button mouse_buttons[MOUSE_NUM_BUTTONS];          // 0x257ef90
+#endif   // data-to-rust
 
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern CRITICAL_SECTION mouse_lock;
+extern int mouse_z;
+extern int mouse_y;
+extern int mouse_x;
+#else
 CRITICAL_SECTION mouse_lock;            // 0x257efc0
 int mouse_z;                            // 0x257efd8
 int mouse_y;                            // 0x257efdc
 int mouse_x;                            // 0x257efe0
+#endif   // data-to-rust
 
 // 0x500a60 init_mouse_buttons_live (thunk `jmp 0x500a70`, initialiser table 0x5887c8): compiler-generated.
 // 0x500a70 (body): `vector constructor iterator`(mouse_buttons_live, 0x10, 3, mouse_button::mouse_button).
 // Confidence: exact.
+#ifdef RUST_DATA_UI_HAND   // data-to-rust
+extern mouse_button mouse_buttons_live[MOUSE_NUM_BUTTONS];
+#else
 mouse_button mouse_buttons_live[MOUSE_NUM_BUTTONS];     // 0x257efe8
+#endif   // data-to-rust
 
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern LPDIRECTINPUT mouse_dinput;
+extern LPDIRECTINPUTDEVICE mouse_di_device;
+extern bool mouse_di_active;
+extern bool mouse_inited;
+extern int mouse_dx;
+extern int mouse_dy;
+extern int mouse_dz;
+extern bool mouse_hidden;
+extern bool keep_mouse_centered;
+extern int mouse_prev_x;
+extern int mouse_prev_y;
+extern int mouse_last_z;
+#else
 LPDIRECTINPUT mouse_dinput;             // 0x257f018
 LPDIRECTINPUTDEVICE mouse_di_device;    // 0x257f01c
 bool mouse_di_active;                   // 0x257f020
@@ -82,6 +119,7 @@ bool keep_mouse_centered;               // 0x257f031
 int mouse_prev_x;                       // 0x257f034
 int mouse_prev_y;                       // 0x257f038
 int mouse_last_z;                       // 0x257f03c
+#endif   // data-to-rust
 
 // The window message handler (defined at its address below; registered by mouse_init).
 void mouse_msg_handler(UINT msg, WPARAM wparam, LPARAM lparam);

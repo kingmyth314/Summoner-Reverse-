@@ -51,15 +51,27 @@ void ls_eleh_fade_place_party_frame();
 
 // ---- .bss (0x257e9e4-0x257e9f0) ------------------------------------------------------------------------
 // (0x257e9e4 / 0x257e9e8: the guard and the static GameTimer of ls_eleh_fade_place_party_frame.)
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern bool ls_eleh_go_top;
+extern bool ls_eleh_go_ground;
+extern bool ls_eleh_go_bottom;
+extern bool ls_eleh_join_joseph;
+extern int ls_eleh_cutscene_state;
+#else
 bool ls_eleh_go_top;                              // 0x257e9ec "TopFloor" (entry point 5)
 bool ls_eleh_go_ground;                              // 0x257e9ed "GroundFloor" (entry point 3)
 bool ls_eleh_go_bottom;                               // 0x257e9ee "BottomFloor" (entry point 4)
 bool ls_eleh_join_joseph;                                 // 0x257e9ef "JoinJoseph" (ls_eleh_frame)
 int ls_eleh_cutscene_state;                          // 0x257e9f0
+#endif   // data-to-rust
 #ifdef RUST_LS_LENELE
 // Rust port round 6 (ls_lenele.md): the lift's function-local static timer at file scope, so the C++ reference and
 // the Rust use the one object (the glue's ls_lenele_timer_* reach it by this name). Not original code.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern GameTimer ls_eleh_cutscene_timer;
+#else
 GameTimer ls_eleh_cutscene_timer;
+#endif   // data-to-rust
 #endif
 
 // 0x4f1490  Confidence: exact. level_script_table init (stage 9). A fresh entry strips Flece's gear and

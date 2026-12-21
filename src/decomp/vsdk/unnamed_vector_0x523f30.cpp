@@ -20,12 +20,18 @@
 #include "vsdk/math/matrix.h"
 
 // The other two axes of each major axis, for a positive component (swapped for a negative one).
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern int vector3_major_axis_pairs[3][2] __asm__("vsdk_unnamed_vector_0x523f30$_ZL24vector3_major_axis_pairs");
+extern vector3 vector3_zero;
+extern vector2 vector2_zero;
+#else
 static int vector3_major_axis_pairs[3][2] = { { 2, 1 }, { 0, 2 }, { 1, 0 } };   // 0x5a8b4c (label ours)
 
 // 0x523f30 init_vector3_zero (jmp 0x523f40: vector3(0, 0, 0)). Confidence: exact.
 vector3 vector3_zero(0.0f, 0.0f, 0.0f);           // 0x2cbf4b8
 // 0x523f60 init_vector2_zero (jmp 0x523f70: vector2(0, 0)). Confidence: exact.
 vector2 vector2_zero(0.0f, 0.0f);                 // 0x2cbf4b0
+#endif   // data-to-rust
 
 #ifdef RUST_VECQUAT
 // The Rust port, round 3 (2026-12-14; not original): every function below to the end of the window is a C++ reference

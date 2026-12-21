@@ -36,6 +36,20 @@ extern const int credits_fade_bottom_end[3];
 #ifdef RUST_TABLES_GAME
 #include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
 #endif
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const int credits_text_width[3];
+extern const int credits_column_x[3];
+extern const int credits_fade_top_start[3];
+extern const int credits_fade_top_end[3];
+extern const int credits_fade_bottom_start[3];
+extern const int credits_fade_bottom_end[3];
+extern const char *credits_bkgrnd_names[2];
+extern float credits_scroll_speed;
+extern char *credits_lines;
+extern int credits_left_align;
+extern unsigned int credits_saved_mempool_offset;
+extern int credits_line_count;
+#else
 const int credits_text_width[3]        = { 464, 580, 742 };  // 0x57eb34 wrap width and left-aligned block width
 const int credits_column_x[3]          = { 380, 475, 608 };  // 0x57eb40 centre of the text column
 const int credits_fade_top_start[3]    = {  32,  40,  51 };  // 0x57eb4c alpha 0 at this y
@@ -56,9 +70,19 @@ char *credits_lines;                       // 0x5bc3f8 0x2000-byte buffer of NUL
 int credits_left_align;                    // 0x5bc3fc set by a '@' line, cleared by a '-' line
 unsigned int credits_saved_mempool_offset; // 0x5bc400 level_mempool.offset before credits_lines was allocated
 int credits_line_count;                    // 0x5bc404
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern RealtimeTimer credits_timer;
+#else
 RealtimeTimer credits_timer;               // 0x5bc408 fade-out timer; constructed by init_realtimetimer_5bc408
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int credits_bkgrnd_bm;
+extern float credits_scroll_y;
+#else
 int credits_bkgrnd_bm;                     // 0x5bc40c
 float credits_scroll_y;                    // 0x5bc410 y of the first line
+#endif   // data-to-rust
 
 // The compiler-generated dynamic initialiser pair for credits_timer above (no source of their own):
 // 0x408590 init_realtimetimer_5bc408_thunk (jmp, static_initializers entry 11). Confidence: exact.

@@ -46,8 +46,16 @@ void cmd_dump_mesh_frames();
 
 // 0x562a30 init_ccmd_dump_mesh_frames_thunk (jmp, static initialiser entry 651). Confidence: exact.
 // 0x562a40 init_ccmd_dump_mesh_frames (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_ANIM_HAND   // data-to-rust
+extern console_command ccmd_dump_mesh_frames;
+#else
 console_command ccmd_dump_mesh_frames("dump_mesh_frames", "Toggles Dump_mesh_frames", cmd_dump_mesh_frames);   // 0x2f91a60
+#endif   // data-to-rust
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern bool Dump_mesh_frames;
+#else
 bool Dump_mesh_frames;                // 0x2f91a6c (nothing reads it)
+#endif   // data-to-rust
 
 #ifdef RUST_VFX
 #define cmd_dump_mesh_frames cpp_cmd_dump_mesh_frames

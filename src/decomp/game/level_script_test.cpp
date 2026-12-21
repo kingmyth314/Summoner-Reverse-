@@ -29,8 +29,13 @@
 #endif // RUST_LS_LENELE
 
 // ---- .bss (0x257ed60-0x257ed61) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_test_saved_max_skills;
+extern bool ls_test_saved_all_summons;
+#else
 bool ls_test_saved_max_skills;                       // 0x257ed60
 bool ls_test_saved_all_summons;                      // 0x257ed61
+#endif   // data-to-rust
 
 // 0x4fdde0  Confidence: exact (the GF_SINGLE_PLAYER test is compiled as `mov al, 1; test al, cl`, which
 // keeps the 1 in AL for the stores; the source form that gives this is a guess). level_script_table init:

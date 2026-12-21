@@ -56,8 +56,13 @@ void lsf_masad_barb();
 void ls_masad_leaving_cs_end();
 
 // ---- .bss (0x257ed5c-0x257ed5d) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_masad_barb_done;
+extern bool ls_masad_barb_music_done;
+#else
 bool ls_masad_barb_done;                             // 0x257ed5c the barbarian dead: level music again
 bool ls_masad_barb_music_done;                       // 0x257ed5d the boss music started
+#endif   // data-to-rust
 
 // 0x4fd6f0  Confidence: exact. masad_v2 (stage 0): the tutorial fires are out, the barbarian's two flags
 // count as done and the three invisible doors take their saved state (open).

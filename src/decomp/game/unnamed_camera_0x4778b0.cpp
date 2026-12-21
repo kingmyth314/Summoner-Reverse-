@@ -74,6 +74,16 @@ public:
 };
 
 // ---- .data (0x59b7fc) -------------------------------------------------------------------------------
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern float mlook_sensitivity;
+extern float camera_zoom_max;
+extern float camera_eye_offset_speed;
+extern int camera_occluders[MAX_CAMERA_OCCLUDERS];
+extern ubyte camera_unk_22e4a3c[0x84];
+extern int camera_occluders_unk;
+extern int camera_num_occluders;
+extern bool Camera_geometry_avoidance;
+#else
 float mlook_sensitivity = 1.0f;       // 0x59b7fc
 float camera_zoom_max = 1.0f;         // 0x59b800
 float camera_eye_offset_speed = 1.5f; // 0x59b804 (name ours)
@@ -86,10 +96,15 @@ ubyte camera_unk_22e4a3c[0x84];       // 0x22e4a3c
 int camera_occluders_unk;             // 0x22e4acc (name ours)
 int camera_num_occluders;             // 0x22e4aec
 bool Camera_geometry_avoidance;       // 0x22e4b0c
+#endif   // data-to-rust
 
 // 0x4778b0 init_ccmd_zoom_limit_thunk (jmp; static initialiser entry 229). Confidence: exact.
 // 0x4778c0 init_ccmd_zoom_limit (console_command::console_command(0x22e4af0, ...)). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_zoom_limit;
+#else
 console_command ccmd_zoom_limit("zoom_limit", "Toggle camera zoom limiting.", cmd_zoom_limit);   // 0x22e4af0
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -122,7 +137,11 @@ void cmd_zoom_limit()
 
 // 0x477960 init_ccmd_geom_avoid_thunk (jmp; entry 230). Confidence: exact.
 // 0x477970 init_ccmd_geom_avoid (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_geom_avoid;
+#else
 console_command ccmd_geom_avoid("geom_avoid", "Toggles Camera_geometry_avoidance", cmd_geom_avoid);   // 0x22e4b00
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -157,8 +176,12 @@ void cmd_geom_avoid()
 
 // 0x477a50 init_ccmd_mlook_sensitivity_thunk (jmp; entry 231). Confidence: exact.
 // 0x477a60 init_ccmd_mlook_sensitivity (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_mlook_sensitivity;
+#else
 console_command ccmd_mlook_sensitivity("mlook_sensitivity", "Sets the sensitivity value for mouse look.",
                                        cmd_mlook_sensitivity);   // 0x22e4ae0
+#endif   // data-to-rust
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

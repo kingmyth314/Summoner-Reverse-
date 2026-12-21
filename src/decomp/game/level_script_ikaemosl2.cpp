@@ -32,11 +32,23 @@ void ls_ikaemosbottomint2_titus_death_cs_end();
 void ls_ikaemosbottomint2_jekhar_remark();
 
 // ---- .bss (0x257e9a8-0x257e9b0) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_ikaemosbottomint2_trapped_titus_done;
+#else
 bool ls_ikaemosbottomint2_trapped_titus_done;        // 0x257e9a8
+#endif   // data-to-rust
 // 0x4eee40  Confidence: exact. static_init_ls_ikaemosbottomint2_timer: "jmp 0x4eee50" (initialiser entry 478).
 // 0x4eee50  Confidence: exact. init_ls_ikaemosbottomint2_timer: "mov ecx, 0x257e9ac / jmp GameTimer::GameTimer".
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_ikaemosbottomint2_timer;
+#else
 GameTimer ls_ikaemosbottomint2_timer;                // 0x257e9ac
+#endif   // data-to-rust
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_ikaemosbottomint2_titus_intro_done;
+#else
 bool ls_ikaemosbottomint2_titus_intro_done;          // 0x257e9b0
+#endif   // data-to-rust
 
 // 0x4eee60  Confidence: exact. level_script_table init (stage 15). Until Titus is trapped the intro is
 // forgotten on every entry (titus_intro cleared), so Titus-Intro plays again on the next frame.

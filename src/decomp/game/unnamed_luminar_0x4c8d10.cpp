@@ -63,6 +63,19 @@
 #define CF_LUMINAR_HELD         0x1028    // Character +0x320 bits of the carried character
 
 // ---- .data --------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern int luminar_beam_bm;
+extern int luminar_move_anim;
+extern int luminar_248cdb4;
+extern int luminar_stage;
+extern int luminar_forced_stage;
+extern vector3 luminar_bite_tag_pos;
+extern vector3 luminar_pickup_tag_pos;
+extern float luminar_melee_reach;
+extern float luminar_pickup_reach;
+extern int luminar_grabbed_handle;
+extern int luminar_thrown_handle;
+#else
 int luminar_beam_bm = -1;             // 0x59dfd0
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
@@ -76,12 +89,29 @@ float luminar_melee_reach;            // 0x248cdd8
 float luminar_pickup_reach;           // 0x248cddc
 int  luminar_grabbed_handle;           // 0x248cde0 the carried character
 int  luminar_thrown_handle;             // 0x248cde4 the thrown character in flight
+#endif   // data-to-rust
 // 0x4c8d10  Confidence: exact. static_init_luminar_timers: "jmp 0x4c8d20" (initialiser entry 336).
 // 0x4c8d20  Confidence: likely. init_luminar_timers: the GameTimer constructor for the release, teleport,
 // beam, retarget and attack timers (the last a tail jump).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern GameTimer luminar_release_timer;
+extern GameTimer luminar_teleport_timer;
+extern GameTimer luminar_beam_timer;
+#else
 GameTimer luminar_release_timer;      // 0x248cde8
 GameTimer luminar_teleport_timer;     // 0x248cdec
 GameTimer luminar_beam_timer;         // 0x248cdf0
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern vector3 luminar_throw_velocity;
+extern float luminar_grab_release_health;
+extern float luminar_throw_gravity;
+extern float luminar_grab_cooldown;
+extern bool luminar_beam_hit_done;
+extern bool luminar_beam_fx_variant;
+extern vector3 luminar_teleport_dest;
+extern vector3 luminar_teleport_dir;
+#else
 vector3 luminar_throw_velocity;       // 0x248cdf4
 float luminar_grab_release_health;    // 0x248ce00
 float luminar_throw_gravity;          // 0x248ce04
@@ -90,12 +120,19 @@ bool luminar_beam_hit_done;           // 0x248ce0c
 bool luminar_beam_fx_variant;         // 0x248ce0d
 vector3 luminar_teleport_dest;        // 0x248ce10
 vector3 luminar_teleport_dir;         // 0x248ce1c
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern GameTimer luminar_retarget_timer;
+extern GameTimer luminar_attack_timer;
+extern console_command ccmd_stage;
+#else
 GameTimer luminar_retarget_timer;     // 0x248ce28
 GameTimer luminar_attack_timer;       // 0x248ce2c
 
 // 0x4c8d60  Confidence: exact. static_init_ccmd_stage: "jmp 0x4c8d70" (entry 337).
 // 0x4c8d70  Confidence: exact. init_ccmd_stage (console_command constructor).
 console_command ccmd_stage("stage", "Set Luminar's current combat stage", cmd_stage);   // 0x248ce30
+#endif   // data-to-rust
 
 #ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LATE_BOSSES

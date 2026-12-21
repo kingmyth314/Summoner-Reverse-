@@ -51,13 +51,22 @@
 #define SPELL_GSAL_TIMED  0x38        // the spell move that waits for attack_timer (5 s)
 
 // ---- .data --------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern int giant_salamanka_bitmap;
+#else
 int giant_salamanka_bitmap = -1;      // 0x59debc
+#endif   // data-to-rust
 
 // ---- .bss (initialiser order; the addresses run the other way) ------------------------------------------
 // 0x4c8030  Confidence: exact. static_init_giant_salamanka_timers: "jmp 0x4c8040" (initialiser entry 333).
 // 0x4c8040  Confidence: likely. init_giant_salamanka_timers: the compiler's constructor of gsal (the five
 // threat timers, then attack_timer). The initialisers run in definition order (333 gsal, 334 gs_stage,
 // 335 gsal_combat) while the objects lie in the opposite address order, as Titus's two commands do.
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern giant_salamanka_boss gsal;
+extern console_command ccmd_gs_stage;
+extern console_command ccmd_gsal_combat;
+#else
 giant_salamanka_boss gsal;            // 0x248c7d0
 // 0x4c8070  Confidence: exact. static_init_ccmd_gs_stage: "jmp 0x4c8080" (entry 334).
 // 0x4c8080  Confidence: exact. init_ccmd_gs_stage (console_command constructor).
@@ -65,6 +74,7 @@ console_command ccmd_gs_stage("gs_stage", "Set Giant salamanka's current combat 
 // 0x4c80d0  Confidence: exact. static_init_ccmd_gsal_combat: "jmp 0x4c80e0" (entry 335).
 // 0x4c80e0  Confidence: exact. init_ccmd_gsal_combat (console_command constructor).
 console_command ccmd_gsal_combat("gsal_combat", "Sets gsal in combat state", cmd_gsal_combat);   // 0x248c7b0
+#endif   // data-to-rust
 
 #ifndef RUST_SMALL_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SMALL_BOSSES

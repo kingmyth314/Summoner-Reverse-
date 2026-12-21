@@ -58,6 +58,23 @@ extern const int options_gamma_slider_size[3][2];
 
 // ---- .rdata --------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024). Names (*new*).
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern const int options_slider_hit_margin[3];
+extern const int options_sfx_slider_pos[3][2];
+extern const int options_sfx_slider_size[3][2];
+extern const int options_music_slider_pos[3][2];
+extern const int options_music_slider_size[3][2];
+extern const int options_camera_slider_pos[3][2];
+extern const int options_camera_slider_size[3][2];
+extern const int options_gamma_slider_pos[3][2];
+extern const int options_gamma_slider_size[3][2];
+extern ui_button_def options_button_defs[OPTIONS_NUM_BUTTONS];
+extern int options_mouse_mode;
+extern unsigned int options_flags;
+extern SummonerOptions options_edit;
+extern int options_pressed_button;
+extern ui_button_state options_buttons[OPTIONS_NUM_BUTTONS];
+#else
 const int options_slider_hit_margin[3] = { 8, 10, 12 };                                     // 0x580134
 const int options_sfx_slider_pos[3][2]     = { { 59, 99 },   { 74, 124 },  { 94, 155 } };    // 0x580140 x, y
 const int options_sfx_slider_size[3][2]    = { { 117, 8 },   { 146, 10 },  { 187, 20 } };    // 0x580158 w, h
@@ -159,6 +176,7 @@ SummonerOptions options_edit;                             // 0x5c32e0  working c
 int options_pressed_button;                               // 0x5c3320
 // 0x5c3324: 4 bytes nothing reads or writes
 ui_button_state options_buttons[OPTIONS_NUM_BUTTONS];     // 0x5c3328
+#endif   // data-to-rust
 
 // init_options_config_defaults_thunk (0x41ee90, "jmp 0x41eea0") and init_options_config_defaults (0x41eea0)
 // are the compiler's dynamic initialiser pair for options_edit: the inline SummonerOptions constructor

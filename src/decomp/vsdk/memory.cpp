@@ -31,6 +31,23 @@
 // level_page_in_textures / level_load_s3d from mem_bytes_allocated. They sit between registry.cpp's last
 // object (0x2693000) and this unit's report globals, so they are placed here (decomp22 D202). The six
 // without a sum.symbols name have names of ours.
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern int level_texture_mem;
+extern int level_mem_2693008;
+extern int level_s3d_mem;
+extern int level_mem_2693010;
+extern int level_mem_2693014;
+extern int level_mem_2693018;
+extern int level_mem_269301c;
+extern int level_mem_2693020;
+extern int mem_bytes_allocated;
+extern FILE *mem_report_file;
+extern int mem_report_depth;
+extern int mem_report_verbose;
+extern Mempool *Pool;
+extern int Common_block_index;
+extern void *Common_block_allocations[2];
+#else
 int level_texture_mem;                  // 0x2693004
 int level_mem_2693008;                  // 0x2693008 (only zeroed)
 int level_s3d_mem;                      // 0x269300c
@@ -49,6 +66,7 @@ Mempool *Pool;                          // 0x2693048
 // 0x269304c: no reference.
 int Common_block_index;                 // 0x2693050
 void *Common_block_allocations[2];      // 0x2693054
+#endif   // data-to-rust
 
 #ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ALLOCATORS

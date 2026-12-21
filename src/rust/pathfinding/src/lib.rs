@@ -250,3 +250,8 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 #[cfg(not(any(test, feature = "std_host")))]
 #[no_mangle]
 pub extern "C" fn rust_eh_personality() {}
+
+// Round 13 (2026-12-21, notes/data-move.md): the game's data objects, per unit group (link-build --data). At the end of the file, so
+// that the lines above, and with them the library without features, stay as they were.
+#[cfg(feature = "data")]
+pub mod data;

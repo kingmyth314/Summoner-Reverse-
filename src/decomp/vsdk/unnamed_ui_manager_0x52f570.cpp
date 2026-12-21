@@ -36,6 +36,10 @@
 // ---- objects with constructors, in initialiser order ------------------------------------------------
 // 0x52f570 / 0x52f580  init_ui_tooltip_timer: the dynamic initialiser (a jmp to its body, which tail-calls
 //                      RealtimeTimer::RealtimeTimer). Compiler-generated.
+#ifdef RUST_DATA_UI_HAND   // data-to-rust
+extern RealtimeTimer ui_tooltip_timer;
+extern ui_window ui_window_sentinel;
+#else
 RealtimeTimer ui_tooltip_timer;                 // 0x2cbf680
 // 0x52f590  init_ui_window_sentinel: calls 0x52f5a0 and 0x52f5b0 /
 // 0x52f5a0  ui_window_sentinel_ctor: mov ecx, 0x2cbf718; jmp ui_window::ui_window /
@@ -43,7 +47,20 @@ RealtimeTimer ui_tooltip_timer;                 // 0x2cbf680
 // 0x52f5c0  ui_window_sentinel_dtor: mov ecx, 0x2cbf718; jmp ui_window::~ui_window.
 //           Compiler-generated. Confidence: exact.
 ui_window ui_window_sentinel;                   // 0x2cbf718 (next 0x2cbfbfc, prev 0x2cbfc00)
+#endif   // data-to-rust
 // 0x52f5d0 / 0x52f5e0  init_ui_tooltip_state (ui_colors3). Compiler-generated.
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern ui_colors3 ui_tooltip_colors;
+extern ui_colors4 ui_container_colors;
+extern ui_window_color_set ui_window_colors;
+extern ui_colors5_x3 ui_button_colors;
+extern ui_colors3_x2 ui_static_colors;
+extern ui_colors4_x4 ui_checkbox_colors;
+extern ui_colors6_x2 ui_inputbox_colors;
+extern ui_colors5 ui_slider_colors;
+extern ui_colors2_x3 ui_listbox_entry_colors;
+extern ui_colors8 ui_listbox_colors;
+#else
 ui_colors3 ui_tooltip_colors;                   // 0x2cbf708
 // 0x52f5f0 / 0x52f600  init_ui_container_state (ui_colors4). Compiler-generated.
 ui_colors4 ui_container_colors;                 // 0x2cbfc20
@@ -63,6 +80,7 @@ ui_colors5 ui_slider_colors;                    // 0x2cbfc08
 ui_colors2_x3 ui_listbox_entry_colors;          // 0x2cbfc50
 // 0x52f6f0 / 0x52f700  init_ui_global_2cbfc30 (ui_colors8). Compiler-generated.
 ui_colors8 ui_listbox_colors;                   // 0x2cbfc30
+#endif   // data-to-rust
 
 // The Rust port, round 7: the file statics the Rust reads are extern under RUST_UI_WIDGETS.
 #ifdef RUST_UI_WIDGETS
@@ -71,6 +89,32 @@ ui_colors8 ui_listbox_colors;                   // 0x2cbfc30
 #define UW_STATIC static
 #endif
 // ---- .bss (0x2cbf628-0x2cbfcd9), address order --------------------------------------------------------
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern bool ui_left_pressed;
+extern bool ui_right_released;
+extern bool ui_right_pressed;
+extern int ui_sounds[8];
+extern bool ui_tooltip_ready;
+extern bool ui_left_double_clicked;
+extern bool ui_right_double_clicked;
+extern int ui_key;
+extern int ui_mouse_wheel;
+extern bool ui_left_released;
+extern int ui_mouse_x;
+extern int ui_mouse_y;
+extern UW_STATIC int ui_last_mouse_x;
+extern UW_STATIC int ui_last_mouse_y;
+extern ui_button *ui_drag_gadget;
+extern ui_gadget *ui_drop_target;
+extern bool ui_drag_dropped;
+extern ui_gadget *ui_current_gadget;
+extern int ui_group_depth;
+extern ui_element *ui_tooltip_gadget;
+extern UW_STATIC int ui_inited;
+extern ui_gadget *ui_last_gadget;
+extern UW_STATIC bool ui_left_double_click_ok;
+extern UW_STATIC bool ui_right_double_click_ok;
+#else
 bool ui_left_pressed;                           // 0x2cbf628
 bool ui_right_released;                         // 0x2cbf629
 bool ui_right_pressed;                          // 0x2cbf62a
@@ -97,6 +141,7 @@ ui_gadget *ui_last_gadget;                      // 0x2cbfcd4
 // click starts over). Names ours.
 UW_STATIC bool ui_left_double_click_ok;            // 0x2cbfcd8
 UW_STATIC bool ui_right_double_click_ok;           // 0x2cbfcd9
+#endif   // data-to-rust
 
 #ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WIDGETS

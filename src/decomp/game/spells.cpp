@@ -61,6 +61,14 @@
 
 // ---- .data (0x59b988-0x59ba0f; the literals follow) ----------------------------------------------
 // Skill per spell group (spell_get_group result): heal, dark, energy, holy, fire, ice magic, then summon.
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern const int spell_group_skill[7];
+extern int spells_unk_59b9a4;
+extern const char *spell_class_names[NUM_SPELL_CLASSES];
+extern const char *spell_class_parse_names[NUM_SPELL_CLASSES];
+extern const char *spell_default_hit_effect;
+extern int spells_unk_59b9ec;
+#else
 const int spell_group_skill[7] = {                     // 0x59b988
     SKILL_HEAL, SKILL_DARK, SKILL_ENERGY, SKILL_HOLY, SKILL_FIRE, SKILL_ICE, SKILL_SUMMON,
 };
@@ -75,9 +83,16 @@ const char *spell_class_parse_names[NUM_SPELL_CLASSES] = {     // 0x59b9c8 (+Cla
 };
 const char *spell_default_hit_effect = "GenericHit01.vfx";     // 0x59b9e8
 int spells_unk_59b9ec = 0;                             // 0x59b9ec not referenced (label ours)
+#endif   // data-to-rust
 // {species, value} pairs read by summon_create (0x47ec4b: base 0x59b9f0, float at +4). Meaning not
 // decoded; type and name ours.
 struct summon_species_value { int species; float value; };
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern summon_species_value summon_species_values[4];
+extern spell_missile spell_missiles[MAX_SPELL_MISSILES];
+extern spell_info spells[MAX_SPELLS];
+extern spell_effect spell_effects[MAX_SPELL_EFFECTS];
+#else
 summon_species_value summon_species_values[4] = {     // 0x59b9f0
     { 0xc2, 7.0f }, { 0xb5, 13.0f }, { 0xb6, 35.0f }, { 0xc3, 14.0f },
 };
@@ -86,12 +101,23 @@ summon_species_value summon_species_values[4] = {     // 0x59b9f0
 spell_missile spell_missiles[MAX_SPELL_MISSILES];      // 0x22e4b18
 spell_info spells[MAX_SPELLS];                         // 0x22e4f28
 spell_effect spell_effects[MAX_SPELL_EFFECTS];         // 0x22e8528
+#endif   // data-to-rust
 // 0x47a130 sinit_spell_string_pool (call 0x47a140, jmp 0x47a150; entry 234). Confidence: exact.
 // 0x47a140 init_spell_string_pool (StringPool(0x3000)). Confidence: exact.
 // 0x47a150 register_dtor_spell_string_pool (atexit(0x47a160)). Confidence: exact.
 // 0x47a160 dtor_spell_string_pool (jmp StringPool::~StringPool). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern StringPool spell_string_pool;
+#else
 StringPool spell_string_pool(0x3000);                  // 0x22e9228
+#endif   // data-to-rust
 // ccmd_summon 0x22e9240 is defined with its command below (its initialiser runs there).
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern int spell_sound_path;
+extern spell_group spell_groups[NUM_SPELL_GROUPS];
+extern char **spell_descriptions[38];
+extern char **spell_display_names[MAX_SPELLS];
+#else
 int spell_sound_path;                                  // 0x22e925c
 spell_group spell_groups[NUM_SPELL_GROUPS];            // 0x22e9260
 // localize_strings slot tables (dynamic initialisers: &localize_strings[id] is stored; one initialiser
@@ -159,6 +185,7 @@ char **spell_display_names[MAX_SPELLS] = {             // 0x22e9338
     &XSTR("Failed Dark void", 466), &XSTR("Jade Dragon", 138), &XSTR("Water Dragon", 140),
     &XSTR("Four Winds Dragon", 142), &XSTR("Forest Dragon", 144),
 };
+#endif   // data-to-rust
 
 // A dynamic initialiser with an empty body (an object with an inline empty constructor, defined after
 // spell_string_pool). Not reproduced.
@@ -2670,7 +2697,11 @@ void spell_effect_free(spell_effect *e)
 
 // 0x47f700 init_ccmd_summon_thunk (jmp). Confidence: exact.
 // 0x47f710 init_ccmd_summon (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern console_command ccmd_summon;
+#else
 console_command ccmd_summon("summon", "Summon a creature", cmd_summon);   // 0x22e9240
+#endif   // data-to-rust
 
 #ifndef RUST_SPELLS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SPELLS

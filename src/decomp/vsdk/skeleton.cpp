@@ -46,8 +46,13 @@
 // "Too many skeletons", the path twice, the morphing warning, "Skeletons using too much memory".
 
 // ---- .bss (0x2ee4524-0x2ee45ab) -------------------------------------------------------------------
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern int vim_saved_bitmaps[20];
+extern int vim_saved_bitmap_count;
+#else
 int vim_saved_bitmaps[20];            // 0x2ee4524
 int vim_saved_bitmap_count;           // 0x2ee4574
+#endif   // data-to-rust
 // 0x2ee4578-0x2ee4590: the seven "" literals of the name buffers (vim_write_cache 2, vim_read 1,
 // vim_load 2, vim_reload_bitmaps 2). 0x2ee4594: no reference (a literal or variable of unknown use).
 
@@ -524,11 +529,19 @@ vim_header::vim_header()
 // ==== skeletons ======================================================================================
 
 // 0x2ee4598-0x2ee45a8 (ca_init_globals_2ee4598 sets them).
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern int skeleton_count;
+extern int skeleton_count_limit;
+extern int skeleton_mem_used;
+extern int skeleton_mem_peak;
+extern int skeleton_mem_limit;
+#else
 int skeleton_count;                   // 0x2ee4598
 int skeleton_count_limit;             // 0x2ee459c
 int skeleton_mem_used;                // 0x2ee45a0
 int skeleton_mem_peak;                // 0x2ee45a4
 int skeleton_mem_limit;               // 0x2ee45a8
+#endif   // data-to-rust
 
 // 0x543d20  Confidence: exact (the member constructors, then the memset).
 skeleton::skeleton()

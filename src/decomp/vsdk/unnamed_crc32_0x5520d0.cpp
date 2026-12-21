@@ -21,8 +21,13 @@
 #endif
 #endif
 
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern unsigned int crc32_table[256];
+extern bool crc32_table_inited;
+#else
 unsigned int crc32_table[256];        // 0x2f136e8
 bool crc32_table_inited;              // 0x2f13ae8
+#endif   // data-to-rust
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

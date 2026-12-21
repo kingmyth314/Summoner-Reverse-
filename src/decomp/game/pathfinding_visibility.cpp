@@ -51,6 +51,22 @@ static inline double pathvis_lerp_range_wide(float x, float x0, float y0, float 
 #endif
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern pathvis_edge pathvis_edge_lists[PF_MAX_LAYERS];
+extern int pathvis_edge_cycles;
+extern bool pathvis_ray_clear;
+extern pathvis_edge *pathvis_pending_edge;
+extern int pathvis_tree_cycles;
+extern int pathvis_edge_tag;
+extern pathvis_edge pathvis_edge_pool[PATHVIS_MAX_EDGES];
+extern int pathvis_sort_cycles;
+extern vector2 *pathvis_origin;
+extern vector2 *pathvis_target;
+extern int pathvis_segment_cycles;
+extern pathvis_edge pathvis_free_edges;
+extern bool pathvis_alt_mode;
+extern int pathvis_edge_pool_inited;
+#else
 pathvis_edge pathvis_edge_lists[PF_MAX_LAYERS];         // 0x247e968
 int pathvis_edge_cycles;                                // 0x247ec88
 bool pathvis_ray_clear;                                 // 0x247ecdc
@@ -65,6 +81,7 @@ int pathvis_segment_cycles;                             // 0x247fcb8
 pathvis_edge pathvis_free_edges;                        // 0x247fcc0
 bool pathvis_alt_mode;                                  // 0x247fce8
 int pathvis_edge_pool_inited;                           // 0x247fcec
+#endif   // data-to-rust
 
 #ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VISIBILITY_STATES

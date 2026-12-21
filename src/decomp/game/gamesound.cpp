@@ -44,6 +44,15 @@
 // ---- .data, in address order (0x59a31c-0x59a383, strings follow) ---------------------------
 // Labels of the two pointer tables are ours. "wood" and "stone" are pooled with an earlier unit's
 // literals (0x5991e8, 0x5991f0), so the build used string pooling (/Gf).
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern const char *surface_type_names[5] __asm__("game_gamesound$_ZL18surface_type_names");
+extern int surface_default;
+extern int music_play_signature;
+extern int music_sound_handle;
+extern int music_index;
+extern bool music_looping;
+extern const char *feedback_event_names[MAX_FEEDBACK_EVENTS] __asm__("game_gamesound$_ZL20feedback_event_names");
+#else
 static const char *surface_type_names[5] = {      // 0x59a31c  _surfaces.tbl type strings
     "wood", "stone", "grass", "sand", "swamp",
 };
@@ -57,6 +66,7 @@ static const char *feedback_event_names[MAX_FEEDBACK_EVENTS] = { // 0x59a344
     "+InvalidLocation:", "+InvalidTarget:", "+Success:", "+Failed:", "+Poison:", "+HideSuccess:",
     "+SneakSuccess:", "+Unlocked:", "+LevelUp:", "+Death:",
 };
+#endif   // data-to-rust
 
 // ---- .bss, in address order ----------------------------------------------------------------
 // The pool's buffer sits after it (0x9423d8) but must be named in the constructor, so it is
@@ -68,7 +78,24 @@ extern char feedback_string_buffer[0x1400];
 // 0x468c90 init_stringpool_941740. Confidence: exact (allocated = false is the push 0).
 // 0x468cb0 register_dtor_stringpool_941740 (atexit(0x468cc0)). Confidence: exact.
 // 0x468cc0 dtor_stringpool_941740 (mov ecx, this; jmp StringPool::~StringPool). Confidence: exact.
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+extern StringPool feedback_string_pool;
+#else
 StringPool feedback_string_pool(feedback_string_buffer, 0x1400, false); // 0x941740
+#endif   // data-to-rust
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern int surface_sound_table[MAX_SURFACES][MAX_SURFACES];
+extern surface_type surface_types[MAX_SURFACE_TYPES] __asm__("game_gamesound$_ZL13surface_types");
+extern int feedback_sounds[MAX_FEEDBACK_SOUNDS] __asm__("game_gamesound$_ZL15feedback_sounds");
+extern int num_surface_types __asm__("game_gamesound$_ZL17num_surface_types");
+extern music_track music_tracks[MAX_MUSIC_TRACKS];
+extern char feedback_string_buffer[0x1400];
+extern ubyte feedback_first_sound[MAX_FEEDBACK_PARTY][MAX_FEEDBACK_EVENTS] __asm__("game_gamesound$_ZL20feedback_first_sound");
+extern ubyte feedback_sound_count[MAX_FEEDBACK_PARTY][MAX_FEEDBACK_EVENTS] __asm__("game_gamesound$_ZL20feedback_sound_count");
+extern ubyte feedback_chance[MAX_FEEDBACK_PARTY][MAX_FEEDBACK_EVENTS] __asm__("game_gamesound$_ZL15feedback_chance");
+extern unsigned int num_feedback_sounds __asm__("game_gamesound$_ZL19num_feedback_sounds");
+extern int num_music_tracks;
+#else
 int surface_sound_table[MAX_SURFACES][MAX_SURFACES];  // 0x941754
 static surface_type surface_types[MAX_SURFACE_TYPES]; // 0x941bd8
 static int feedback_sounds[MAX_FEEDBACK_SOUNDS];      // 0x941dd8
@@ -81,6 +108,7 @@ static ubyte feedback_chance[MAX_FEEDBACK_PARTY][MAX_FEEDBACK_EVENTS];      // 0
 // Unsigned: the bound check is CMP ECX, 0xFF / JAE.
 static unsigned int num_feedback_sounds;              // 0x943898
 int num_music_tracks;                                 // 0x94389c
+#endif   // data-to-rust
 
 #ifdef RUST_GAME_SOUND
 #define sound_ref_load cpp_sound_ref_load

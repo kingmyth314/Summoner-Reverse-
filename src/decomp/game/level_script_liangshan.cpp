@@ -72,8 +72,13 @@ void lsf_li_intro();
 void ls_liangshan_start_wave1();
 
 // ---- .bss (0x257ea60-0x257ea61) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_liangshan_phoenix_serpent_done;
+extern bool ls_liangshan_phoenix_dead_done;
+#else
 bool ls_liangshan_phoenix_serpent_done;              // 0x257ea60
 bool ls_liangshan_phoenix_dead_done;                 // 0x257ea61
+#endif   // data-to-rust
 
 // 0x4f4930  Confidence: exact (the phoenix_serpent preset as if / else). level_script_table init (stage
 // 13). ls_liangshan_phoenix_dead_done is set on every entry, so the level music never comes back after the

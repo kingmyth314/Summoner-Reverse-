@@ -28,9 +28,15 @@
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 // ---- .bss (0x2cbf554-0x2cbf55f) -------------------------------------------------------------------
+#ifdef RUST_DATA_UI_AUTO   // data-to-rust
+extern ui_gadget *ui_nav_best_gadget;
+extern int ui_nav_best_distance;
+extern bool ui_window_processing;
+#else
 ui_gadget *ui_nav_best_gadget;      // 0x2cbf554 read and written by ui_gadget__find_nearest_* too
 int ui_nav_best_distance;           // 0x2cbf558
 bool ui_window_processing;          // 0x2cbf55c ui_window::process is running (dtor defers)
+#endif   // data-to-rust
 
 // 0x528430  Confidence: exact (ctrl/shift stores before the Expect calls).
 // "+Hotkey:" value: optional "Ctrl+", "Shift+", "Alt+" prefixes and a key name looked up in key_names.

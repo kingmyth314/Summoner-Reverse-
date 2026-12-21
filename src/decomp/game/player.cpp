@@ -40,6 +40,17 @@
 // ---- .data, in address order (0x5934d0-0x5937eb, the literals follow) --------------------------
 // Fourteen model names; GameInit passes &[0], &[2], &[4], &[6] to character_load (two names for the
 // first three heroes, one for Rosalind). The "#" half is not referenced directly. Label ours.
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern const char *hero_model_names[14];
+extern skill_progression joseph_skill_progression[17];
+extern int joseph_skill_progression_count;
+extern skill_progression jekhar_skill_progression[13];
+extern int jekhar_skill_progression_count;
+extern skill_progression flece_skill_progression[16];
+extern int flece_skill_progression_count;
+extern skill_progression rosalind_skill_progression[14];
+extern int rosalind_skill_progression_count;
+#else
 const char *hero_model_names[14] = {        // 0x5934d0
     "Joseph", "Heavy Joseph", "Jekhar", "Heavy Jekhar", "Flece", "Heavy Flece", "Rosalind",
     "#Joseph", "#Heavy Joseph", "#Jekhar", "#Heavy Jekhar", "#Flece", "#Heavy Flece", "#Rosalind",
@@ -73,6 +84,7 @@ skill_progression rosalind_skill_progression[14] = {    // 0x593740 (8-aligned: 
     { 0x21, 10, 10 }, { 0x10, 12, 10 }, { 9, 14, 10 }, { 0xc, 16, 10 },
 };
 int rosalind_skill_progression_count = sizeof(rosalind_skill_progression) / sizeof(skill_progression); // 0x5937e8
+#endif   // data-to-rust
 
 // ---- .bss ------------------------------------------------------------------------------------------
 // Written in initialiser order, which is definition order. The addresses are not in that order
@@ -84,6 +96,13 @@ int rosalind_skill_progression_count = sizeof(rosalind_skill_progression) / size
 // is assumed; no atexit, Player has no destructor).
 // 0x433340 init_gametimer_arrays_5fc378_thunk (jmp). Confidence: exact.
 // 0x433350 init_gametimer_arrays_5fc378. Confidence: likely (the one declaration).
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern Player party_list;
+extern Player player_free_list;
+extern Player player_list_other;
+extern Player Players[MAX_PLAYERS];
+extern console_command ccmd_max_skills;
+#else
 Player party_list, player_free_list;  // 0x5fc350, 0x5fc1c8
 // 0x433390 init_gametimer_array_5fc058_thunk (jmp). Confidence: exact.
 // 0x4333a0 init_gametimer_array_5fc058. Confidence: exact.
@@ -99,7 +118,17 @@ Player Players[MAX_PLAYERS];          // 0x5fc4d8
 // 0x433400 init_ccmd_max_skills_thunk (jmp, static_initializers entry 109). Confidence: exact.
 // 0x433410 init_ccmd_max_skills (console_command constructor). Confidence: exact.
 console_command ccmd_max_skills("max_skills", "Toggles Max_skills", cmd_max_skills); // 0x5fc1b8
+#endif   // data-to-rust
 
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern Player *party_leader;
+extern Player *summon_player;
+extern Character *cur_character;
+extern Character *cur_summon;
+extern bool party_lists_initialized;
+extern bool Max_skills;
+extern unsigned int player_input[3];
+#else
 Player *party_leader;                 // 0x5fcc80
 Player *summon_player;                // 0x5fcc84
 Character *cur_character;             // 0x5fcc88
@@ -109,6 +138,7 @@ bool Max_skills;                      // 0x5fcc91
 // Tagged gameplay.cpp (its users), but it sits in this unit's .bss before ccmd_slew (0x5fcca8, next
 // unit) and player_input_reset is a Player member here, so it is defined here.
 unsigned int player_input[3];         // 0x5fcc98
+#endif   // data-to-rust
 
 #ifndef RUST_PLAYER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PLAYER

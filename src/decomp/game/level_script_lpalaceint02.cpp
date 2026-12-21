@@ -34,8 +34,13 @@
 void ls_lpalaceint02_sg_intro_cs_end();
 
 // ---- .bss (0x257e9fc-0x257e9fd) ------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_lpalaceint02_sgintro_done;
+extern bool ls_lpalaceint02_bothdead_done;
+#else
 bool ls_lpalaceint02_sgintro_done;                   // 0x257e9fc
 bool ls_lpalaceint02_bothdead_done;                  // 0x257e9fd
+#endif   // data-to-rust
 
 // 0x4f2450  Confidence: exact. level_script_table init (stage 16). Joseph and Flece leave the party until
 // the scrolls are found; the world map exit is closed while Sornehan or Galienne lives (the dead ones are

@@ -63,7 +63,11 @@ void ls_wolong2_force_alert();
 void ls_wolong2_force_alert_action(dialogue_action *action);
 
 // ---- .bss (0x257e9f4) ------------------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern bool ls_wolong2_alert_pending;
+#else
 bool ls_wolong2_alert_pending;                       // 0x257e9f4
+#endif   // data-to-rust
 
 // 0x4f1950  Confidence: exact. Fight 1 won: the lieutenant to label 2, soldiers 2 and 3 to label 1.
 void lsf_wolong2_fight1_won()

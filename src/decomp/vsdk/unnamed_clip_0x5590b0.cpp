@@ -22,6 +22,11 @@
 //           gr__Vertex__Vertex (0x5081c0). Confidence: likely (compiler-generated). The array has an
 //           initialiser only because gr_vertex has a default constructor in the original (D1605, still
 //           open: gr.h declares none, so this definition compiles without one).
+#ifdef RUST_DATA_GR_AUTO   // data-to-rust
+extern gr_vertex gr_clip_temp_verts[GR_CLIP_MAX_TEMP_VERTS];
+extern int gr_clip_num_temp_verts;
+extern const int bbox_silhouette_table[27][8] __asm__("vsdk_unnamed_clip_0x5590b0$_ZL21bbox_silhouette_table");
+#else
 gr_vertex gr_clip_temp_verts[GR_CLIP_MAX_TEMP_VERTS];   // 0x2f53b00
 int gr_clip_num_temp_verts;                             // 0x2f54700
 
@@ -38,6 +43,7 @@ static const int bbox_silhouette_table[27][8] = {
     { 4, 5, 6, 2, 1, 0, 0, 0 }, { 4, 5, 6, 2, 3, 0, 0, 0 }, { 0, 4, 7, 6, 2, 1, 0, 0 },
     { 1, 0, 3, 7, 4, 5, 0, 0 }, { 3, 7, 4, 5, 1, 2, 0, 0 }, { 0, 3, 7, 6, 5, 1, 0, 0 },
 };
+#endif   // data-to-rust
 
 #ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)

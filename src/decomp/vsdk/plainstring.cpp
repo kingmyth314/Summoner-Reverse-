@@ -22,6 +22,9 @@
 // ---- .data ----------------------------------------------------------------------------------
 // Shift-JIS full-width forms of the printable ASCII chars 0x20..0x75 (0x8140 = ideographic space,
 // 0x824f.. = full-width digits, 0x8260.. = A-Z, 0x8281.. = a-u).
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern ushort wide_charmap_table[86];
+#else
 ushort wide_charmap_table[86] = {                // 0x5a783c
     0x8140, 0x8196, 0x817b, 0x8143, 0x817c, 0x8144, 0x815e, 0x824f, 0x8250, 0x8251, 0x8252, 0x8253,
     0x8254, 0x8255, 0x8256, 0x8257, 0x8258, 0x8146, 0x8147, 0x8171, 0x8181, 0x8172, 0x8148, 0x8197,
@@ -32,6 +35,7 @@ ushort wide_charmap_table[86] = {                // 0x5a783c
     0x8291, 0x8292, 0x8293, 0x8294, 0x8295, 0x8296, 0x8297, 0x8298, 0x8299, 0x829a, 0x816f, 0x8162,
     0x8170, 0x8150,
 };
+#endif   // data-to-rust
 
 // The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported functions below are the C++
 // reference bodies, named cpp_<name> (engine/rust/parse_strings_rust.h); the public names are in

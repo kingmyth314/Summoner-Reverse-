@@ -29,8 +29,13 @@
 #define BSP_UNPACK(v) ((float)(v) * (2.0f / 1023.0f) - 1.0f)   // 0x581ba4 (2/1023), 0x57e990 (1.0)
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern ubyte lobj_face_marks[0x2000];
+extern short lobj_face_mark_offsets[MAX_FACE_MARK_LOBJS];
+#else
 ubyte lobj_face_marks[0x2000];                              // 0x2483564
 short lobj_face_mark_offsets[MAX_FACE_MARK_LOBJS];          // 0x2485564
+#endif   // data-to-rust
 // 0x24893e4: projector_collect_lobj_faces' single-face word (a function-local static below).
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md

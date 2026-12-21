@@ -25,12 +25,18 @@
 // ---- .data ------------------------------------------------------------------------------------------
 // {62a69bae-df9d-11d1-99a6-00c04fc99d46}, EAX 1.0's DSPROPSETID_EAX_ReverbProperties (in .data, so not
 // const).
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern GUID DSPROPSETID_EAX_ReverbProperties;
+extern IDirectSound3DListener *ds3d_listener;
+extern bool ds3d_initialized;
+#else
 GUID DSPROPSETID_EAX_ReverbProperties = { 0x62a69bae, 0xdf9d, 0x11d1,
                                           { 0x99, 0xa6, 0x00, 0xc0, 0x4f, 0xc9, 0x9d, 0x46 } };   // 0x5ae0b8
 
 // ---- .bss -------------------------------------------------------------------------------------------
 IDirectSound3DListener *ds3d_listener;            // 0x2f8f744
 bool ds3d_initialized;                            // 0x2f8f748
+#endif   // data-to-rust
 
 // 0x55ddb0  Confidence: exact.
 int ds3d_update_buffer(int channel, float min_range, float max_range, const vector3 *pos, const vector3 *vel)

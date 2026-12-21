@@ -41,6 +41,17 @@
 // Each initialiser below is a thunk (jmp) plus `vector constructor iterator` over the array.
 
 // 0x51bb70 init_vertex_buf_272b900. Confidence: exact.
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern vector3 vfx_mesh_verts[1820];
+extern fx_rec48 fx_rec48_array[48];
+extern fx_rec98 fx_rec98_array[384];
+extern fx_rec30 fx_rec30_array[32];
+extern fx_rec2c fx_rec2c_array[64];
+extern fx_rec4c fx_rec4c_array[128];
+extern fx_rec28 fx_rec28_array[6000];
+extern fx_recb0 fx_recb0_array[128];
+extern char effects_mem_buffer[EFFECTS_PRELOAD_SIZE + EFFECTS_CUTSCENE_SIZE];
+#else
 vector3 vfx_mesh_verts[1820];                     // 0x272b900
 // 0x51bba0 init_fx_rec48_array. Confidence: exact.
 fx_rec48 fx_rec48_array[48];                      // 0x2c7d010
@@ -62,8 +73,14 @@ fx_recb0 fx_recb0_array[128];                     // 0x27229d8
 // effects_mem_buffer and a separate 0x4c4d80 effects_stream_buffer; two adjacent arrays would give
 // the same code if the size argument were the sum.
 char effects_mem_buffer[EFFECTS_PRELOAD_SIZE + EFFECTS_CUTSCENE_SIZE];   // 0x2731450
+#endif   // data-to-rust
 // 0x51bcf0 init_effects_mempool (jmp 0x51bd00: push "Effects", 0x511240, buffer; Mempool::Mempool
 // called, not inlined). Confidence: likely (inline expansion, see the file comment).
+#ifdef RUST_DATA_ANIM_HAND   // data-to-rust
+extern Mempool effects_mempool;
+extern StringPool effects_string_pool;
+extern console_command ccmd_show_effect_mem;
+#else
 Mempool effects_mempool(effects_mem_buffer, sizeof(effects_mem_buffer), "Effects"); // 0x2c98a70
 // (decomp60: one comment line per compiler-generated function.)
 // 0x51bd20 init_effects_string_pool (call 0x51bd30, jmp 0x51bd40). Confidence: exact.
@@ -75,8 +92,19 @@ StringPool effects_string_pool;                   // 0x2c7dd98
 // 0x51bd70 init_ccmd_show_effect_mem. Confidence: exact.
 console_command ccmd_show_effect_mem("show_effect_mem", "Shows how much memory the effects system is using.",
                                      cmd_show_effect_mem); // 0x2c90a60
+#endif   // data-to-rust
 
 // The rest in address order.
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern ubyte effect_base_slot[MAX_EFFECT_NAMES];
+extern const char *effect_base_names[MAX_EFFECT_NAMES];
+extern int effects_stream_slots[NUM_STREAM_SLOTS];
+extern char effects_string_buffer[0x3000] __asm__("vsdk_effect_mem$_ZL21effects_string_buffer");
+extern int effects_stream_slots_saved[NUM_STREAM_SLOTS];
+extern int effects_level_mem_mark;
+extern int effects_stream_slots_b_saved[NUM_BIG_SLOTS];
+extern ubyte effect_base_record_index[MAX_EFFECT_NAMES];
+#else
 ubyte effect_base_slot[MAX_EFFECT_NAMES];         // 0x2722820 node index per effect name, 0xff unknown
 const char *effect_base_names[MAX_EFFECT_NAMES];  // 0x27281d8
 int effects_stream_slots[NUM_STREAM_SLOTS];       // 0x27288b8
@@ -85,13 +113,36 @@ int effects_stream_slots_saved[NUM_STREAM_SLOTS]; // 0x272b8dc
 int effects_level_mem_mark;                       // 0x2c7dd90 Effects mempool offset after preload.rfx
 int effects_stream_slots_b_saved[NUM_BIG_SLOTS];  // 0x2c8e7b0
 ubyte effect_base_record_index[MAX_EFFECT_NAMES]; // 0x2c8e7c8 effect_bases index per name
+#endif   // data-to-rust
 static int effects_name_order[MAX_EFFECT_NAMES];  // 0x2c8e980 set to 0..439 by effects_load_bases, no reader found (label ours)
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern effect_base effect_bases[MAX_EFFECT_BASES];
+extern ubyte effect_base_stream_users[MAX_EFFECT_BASES];
+extern int effects_stream_slots_b[NUM_BIG_SLOTS];
+#else
 effect_base effect_bases[MAX_EFFECT_BASES];       // 0x2c8f060
 ubyte effect_base_stream_users[MAX_EFFECT_BASES]; // 0x2c9f1b0
 int effects_stream_slots_b[NUM_BIG_SLOTS];        // 0x2c9f270
+#endif   // data-to-rust
 static int effects_name_map[MAX_EFFECT_NAMES];    // 0x2c9f288 set to -1 by effects_load_bases, no reader found (label ours)
 // decomp60: a node pointer, not a counter (vfx_mesh_instance__render compares it with its this and
 // stores it; vfx_instance_free clears it when the node is freed). Was effects_vfx_counter_2c9f968.
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern fx_rec98 *vfx_last_mesh_instance;
+extern int effects_preload_count;
+extern int effects_stream_slot_next;
+extern int effects_stream_slot_b_next;
+extern fx_rec48 *vfx_instance_free_list;
+extern fx_rec98 *fx_rec98_free_list;
+extern fx_rec30 *fx_rec30_free_list;
+extern fx_rec2c *fx_rec2c_free_list;
+extern fx_rec4c *fx_rec4c_free_list;
+extern fx_rec28 *fx_rec28_list;
+extern fx_recb0 *fx_recb0_list;
+extern bool effects_preload_done;
+extern int effects_num_bases;
+extern int effects_num_names;
+#else
 fx_rec98 *vfx_last_mesh_instance;                 // 0x2c9f968 (label ours)
 int effects_preload_count;                        // 0x2c9f96c
 int effects_stream_slot_next;                     // 0x2c9f970
@@ -106,6 +157,7 @@ fx_recb0 *fx_recb0_list;                          // 0x2c9f990
 bool effects_preload_done;                        // 0x2c9f994 set by effects_load_preload_rfx
 int effects_num_bases;                            // 0x2c9f998
 int effects_num_names;                            // 0x2c9f99c
+#endif   // data-to-rust
 
 #ifdef RUST_PATH_ASSETS
 // The Rust port, round 12 (src/rust/notes/path_assets.md): effects_load_bases' first statements on this unit's statics
@@ -131,7 +183,11 @@ extern "C" void path_assets_effects_string_pool_init()
 // The mesh object's face-uv scratch array fills 0x2c98a90-0x2c9f1af (2200 x 0xc bytes) of this unit's .bss;
 // only vfx_mesh_render / vfx_mesh_instance__update_frame (another vsdk\geom unit) use it (D5110). No
 // constructor, so no initialiser.
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern vfx_face_uv vfx_mesh_face_uvs[2200];
+#else
 vfx_face_uv vfx_mesh_face_uvs[2200];              // 0x2c98a90
+#endif   // data-to-rust
 
 // Append to a circular list given by a head pointer (NULL = empty).
 #define fx_list_append(head, rec) \

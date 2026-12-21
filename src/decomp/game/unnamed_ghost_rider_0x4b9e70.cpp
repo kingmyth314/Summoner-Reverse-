@@ -62,6 +62,16 @@
 #define SPECIES_UNDEAD       0x9c
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *ghost_move_3_2;
+extern boss_attack *ghost_move_1_2;
+extern boss_attack *ghost_move_2_2;
+extern Character *ghost_mount;
+extern boss_attack *ghost_move_3_0;
+extern boss_attack *ghost_move_3_1;
+extern boss_attack *ghost_move_2_1;
+extern boss_attack *ghost_move_2_0;
+#else
 boss_attack *ghost_move_3_2;          // 0x24802e0
 boss_attack *ghost_move_1_2;          // 0x24802e4
 boss_attack *ghost_move_2_2;          // 0x24802e8
@@ -70,14 +80,29 @@ boss_attack *ghost_move_3_0;          // 0x24802f0
 boss_attack *ghost_move_3_1;          // 0x24802f4
 boss_attack *ghost_move_2_1;          // 0x24802f8
 boss_attack *ghost_move_2_0;          // 0x248030c
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern ghost_boss ghost;
+#else
 ghost_boss ghost;                     // 0x2480310-0x248090f (D6511: the fields' old names are macros in boss_ai.h)
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *ghost_move_1_0;
+extern boss_attack *ghost_move_1_1;
+extern bool ghost_loaded;
+#else
 boss_attack *ghost_move_1_0;          // 0x248091c
 boss_attack *ghost_move_1_1;          // 0x2480920
 bool ghost_loaded;                    // 0x2480944
+#endif   // data-to-rust
 
 // 0x4b9e70  Confidence: exact. static_init_ccmd_ghost_stage: "jmp 0x4b9e80" (initialiser entry 309).
 // 0x4b9e80  Confidence: exact. init_ccmd_ghost_stage (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_ghost_stage;
+#else
 console_command ccmd_ghost_stage("ghost_stage", "Set Ghost rider's current combat stage", cmd_ghost_stage);   // 0x2480928
+#endif   // data-to-rust
 
 #ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_GHOST_RIDER
@@ -99,7 +124,11 @@ void cmd_ghost_stage()
 
 // 0x4b9ed0  Confidence: exact. static_init_ccmd_ghost_unlink: "jmp 0x4b9ee0" (entry 310).
 // 0x4b9ee0  Confidence: exact. init_ccmd_ghost_unlink (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_ghost_unlink;
+#else
 console_command ccmd_ghost_unlink("ghost_unlink", "Unlinks ghost from mount", cmd_ghost_unlink);   // 0x2480910
+#endif   // data-to-rust
 
 #ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_GHOST_RIDER
@@ -140,7 +169,11 @@ void cmd_ghost_unlink()
 
 // 0x4b9f90  Confidence: exact. static_init_ccmd_ghost_combat: "jmp 0x4b9fa0" (entry 311).
 // 0x4b9fa0  Confidence: exact. init_ccmd_ghost_combat (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_ghost_combat;
+#else
 console_command ccmd_ghost_combat("ghost_combat", "Puts ghost rider in combat state", cmd_ghost_combat);   // 0x2480300
+#endif   // data-to-rust
 
 #ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_GHOST_RIDER
@@ -179,7 +212,11 @@ Character *ghost_find_rider()
 // 0x4ba020  Confidence: exact. static_init_ccmd_ghost_solo: "jmp 0x4ba030" (entry 312).
 // 0x4ba030  Confidence: exact. init_ccmd_ghost_solo (console_command constructor; the help text ends
 // with a newline in the binary).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_ghost_solo;
+#else
 console_command ccmd_ghost_solo("ghost_solo", "Set ghost without horse\n", cmd_ghost_solo);   // 0x2480938
+#endif   // data-to-rust
 
 #ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_GHOST_RIDER

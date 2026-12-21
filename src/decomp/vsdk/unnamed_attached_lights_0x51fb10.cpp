@@ -23,7 +23,11 @@
 
 // 0x51fb10 init_attached_lights (jmp 0x51fb20: `vector constructor iterator` with the out-of-line
 // constructor 0x520280). Confidence: exact.
+#ifdef RUST_DATA_GR_HAND   // data-to-rust
+extern attached_light attached_light_slots[MAX_ATTACHED_LIGHTS];
+#else
 attached_light attached_light_slots[MAX_ATTACHED_LIGHTS];   // 0x2cb45d0
+#endif   // data-to-rust
 
 #ifndef RUST_LIGHTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LIGHTS

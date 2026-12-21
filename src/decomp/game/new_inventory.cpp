@@ -82,6 +82,38 @@ extern const int inventory_gold_pos[3][2];
 
 // ---- .rdata --------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024). All names here are *new* (sum.symbols has none).
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const int inventory_hvyarmr_size[3][2];
+extern const int inventory_model_view_offset[3][9][2];
+extern const int inventory_heavy_armor_offset[3][2];
+extern const inventory_view_offset inventory_view_offsets[NUM_VIEW_OFFSETS];
+extern const int inventory_list_pos[3][2];
+extern const int inventory_list_width[3];
+extern const int inventory_page_size[3];
+extern const int inventory_scrollbar_track[3][2];
+extern const int inventory_scrollbar_track_h[3];
+extern const int inventory_gold_pos[3][2];
+extern ui_button_def inventory_button_defs[INVENTORY_NUM_BUTTONS];
+extern const char *inventory_scrollbar_names[2];
+extern int inventory_scroll_pos;
+extern int inventory_pressed_button;
+extern int inventory_scrollbar_w;
+extern int inventory_scrollbar_h;
+extern new_icam_table inventory_cameras;
+extern int inventory_item_actions[5];
+extern int inventory_drag_start_mouse_y;
+extern int inventory_row_count;
+extern bool inventory_selection_is_list_row;
+extern int inventory_saved_view_x;
+extern int inventory_saved_view_y;
+extern char *inventory_action_menu_strings[5];
+extern int inventory_mouse_mode;
+extern int inventory_item_action_count;
+extern int inventory_scrollbar_bm;
+extern int inventory_scrollbar_bm_w;
+extern int inventory_scrollbar_bm_h;
+extern int inventory_selected_row;
+#else
 const int inventory_hvyarmr_size[3][2]   = { { 108, 153 }, { 135, 191 }, { 173, 245 } };  // 0x57f040 hot spot 27 w, h
 // 0x57f058: paper-doll model offset per equipment index (inventory_model_view_begin, preview_view_begin).
 const int inventory_model_view_offset[3][9][2] = {
@@ -214,7 +246,23 @@ int inventory_scrollbar_bm;                                   // 0x5c0fec
 int inventory_scrollbar_bm_w;                                 // 0x5c0ff0
 int inventory_scrollbar_bm_h;                                 // 0x5c0ff4
 int inventory_selected_row;                                   // 0x5c0ff8 visible row, -1
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern RealtimeTimer inventory_repeat_timer;
+#else
 RealtimeTimer inventory_repeat_timer;                         // 0x5c0ffc
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int inventory_drag_start_thumb_y;
+extern bool inventory_item_action_enabled[5];
+extern bool inventory_scrollbar_visible;
+extern int inventory_paused_game;
+extern int inventory_scrollbar_x;
+extern int inventory_scrollbar_y;
+extern bool inventory_open_mode;
+extern ui_button_state inventory_buttons[INVENTORY_NUM_BUTTONS];
+extern inventory_str_ref inventory_action_strings[5];
+#else
 int inventory_drag_start_thumb_y;                             // 0x5c1000 holds the thumb y at drag start (see NOTES)
 bool inventory_item_action_enabled[5];                        // 0x5c1004
 bool inventory_scrollbar_visible;                             // 0x5c1009
@@ -229,6 +277,7 @@ inventory_str_ref inventory_action_strings[5] = {
     { XSTR("Info", 692) }, { XSTR("Identify", 693) }, { XSTR("Use", 694) }, { XSTR("Destroy", 695) },
     { XSTR("Cancel", 696) },
 };
+#endif   // data-to-rust
 
 // The show_ui command (ccmd_show_ui, its initialiser 0x414c80 / 0x414c90 and cmd_show_ui 0x414cb0) is in
 // game/unnamed_interface_0x411270.cpp (decomp48): the object at 0x5bd780 lies in that unit's .bss, its

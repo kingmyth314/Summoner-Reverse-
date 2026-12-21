@@ -65,6 +65,14 @@
 // ---- .data -------------------------------------------------------------------------------------------
 // 0x59a63c: per equipment index, the item that the disguise needs there (gloves 3, boots 4, blouse 7,
 // leggings 8). Name ours.
+#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
+extern const char *servant_disguise_items[9];
+extern const char *shop_category_names[5];
+extern int shop_category_ids[5];
+extern party_inventory_entry party_inventory[MAX_PARTY_INVENTORY];
+extern int party_gold;
+extern int party_inventory_count;
+#else
 const char *servant_disguise_items[9] = {
     NULL, NULL, NULL, "Servant's Gloves", "Servant's Boots", NULL, NULL, "Servant's Blouse",
     "Servant's Leggings",
@@ -79,6 +87,7 @@ int shop_category_ids[5] = { SHOP_CAT_WEAPONS, SHOP_CAT_ARMOR, SHOP_CAT_MAGIC, S
 party_inventory_entry party_inventory[MAX_PARTY_INVENTORY];   // 0x970820
 int party_gold;                                               // 0x971868
 int party_inventory_count;                                    // 0x97186c
+#endif   // data-to-rust
 
 #ifndef RUST_PARTY_INVENTORY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PARTY_INVENTORY
@@ -937,7 +946,11 @@ bool character_wearing_servant_disguise(Character *c)
 // 0x46c540 init_ccmd_add_gold_thunk (jmp, static_initializers entry 204). Confidence: exact.
 // 0x46c550 init_ccmd_add_gold (console_command constructor). Confidence: exact.
 void cmd_add_gold();
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
+extern console_command ccmd_add_gold;
+#else
 console_command ccmd_add_gold("add_gold", "Adds gold to party inventory", cmd_add_gold);   // 0x970810
+#endif   // data-to-rust
 
 #ifndef RUST_PARTY_INVENTORY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PARTY_INVENTORY

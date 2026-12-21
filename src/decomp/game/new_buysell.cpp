@@ -41,6 +41,28 @@
 extern const int buysell_list_pos[3][2], buysell_list_width[3], buysell_page_size[3], buysell_scrollbar_track[3][2],
     buysell_scrollbar_track_h[3], buysell_model_view_offset[3][2], buysell_gold_pos[3][2];
 #endif
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const int buysell_list_pos[3][2];
+extern const int buysell_list_width[3];
+extern const int buysell_page_size[3];
+extern const int buysell_scrollbar_track[3][2];
+extern const int buysell_scrollbar_track_h[3];
+extern const int buysell_model_view_offset[3][2];
+extern const int buysell_gold_pos[3][2];
+extern ui_button_def buysell_button_defs[BUYSELL_NUM_BUTTONS];
+extern const char *buysell_scrollbar_names[2];
+extern int buysell_scroll_pos;
+extern unsigned char buysell_cameras[0x3628];
+extern int buysell_scrollbar_x;
+extern int buysell_scrollbar_y;
+extern int buysell_scrollbar_w;
+extern int buysell_scrollbar_h;
+extern int buysell_hover_row;
+extern int buysell_row_count;
+extern int buysell_list_count;
+extern int buysell_mouse_mode;
+extern int buysell_drag_start_thumb;
+#else
 const int buysell_list_pos[3][2]         = { { 27, 123 }, { 34, 154 }, { 43, 197 } };   // 0x57e99c first row
 const int buysell_list_width[3]          = { 300, 375, 480 };                           // 0x57e9b4 row width, price right edge
 const int buysell_page_size[3]           = { 16, 16, 16 };                              // 0x57e9c0 visible rows
@@ -112,7 +134,28 @@ int buysell_row_count;                                        // 0x5b63fc rows i
 int buysell_list_count;                                       // 0x5b6400 entries of the current shop list
 int buysell_mouse_mode;                                       // 0x5b6404 0 idle, 1 button held, 2 dragging
 int buysell_drag_start_thumb;                                 // 0x5b6408
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern RealtimeTimer buysell_repeat_timer;
+#else
 RealtimeTimer buysell_repeat_timer;                           // 0x5b640c
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int buysell_mode;
+extern int buysell_saved_view_x;
+extern int buysell_saved_view_y;
+extern int buysell_scrollbar_bm_w;
+extern int buysell_scrollbar_bm_h;
+extern int buysell_selected_item;
+extern int buysell_paused_game;
+extern shop_item *buysell_list_entries;
+extern ui_button_state buysell_buttons[BUYSELL_NUM_BUTTONS];
+extern int buysell_drag_start_y;
+extern shopkeeper *buysell_shop;
+extern int buysell_scrollbar_bm;
+extern bool buysell_scrollbar_visible;
+extern int buysell_pressed_button;
+#else
 int buysell_mode;                                             // 0x5b6410 0 buy, 1 sell
 int buysell_saved_view_x;                                     // 0x5b6414
 int buysell_saved_view_y;                                     // 0x5b6418
@@ -127,6 +170,7 @@ shopkeeper *buysell_shop;                                     // 0x5b67f4
 int buysell_scrollbar_bm;                                     // 0x5b67f8
 bool buysell_scrollbar_visible;                               // 0x5b67fc
 int buysell_pressed_button;                                   // 0x5b6800 pressed button (sum.symbols name; see NOTES)
+#endif   // data-to-rust
 
 // The compiler's dynamic initialiser pair for buysell_repeat_timer (no source of their own):
 // 0x4048b0 init_realtimetimer_5b640c_thunk ("jmp 0x4048c0", static_initializers entry 8). Confidence: exact.

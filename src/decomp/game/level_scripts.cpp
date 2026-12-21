@@ -82,6 +82,32 @@ struct savegame_level_item_list {
 #define TWO_STAGE       ((savegame_two_stage *)two_stage.data)
 
 // ---- .data (0x59e794-) -----------------------------------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern int savegame_thumbnail_bm;
+extern ubyte savegame_buffer[SAVEGAME_BUFFER_SIZE];
+extern int events_int_pool[0x1000];
+extern int savegame_file_version;
+extern bool flece_joined;
+extern bool jekhar_joined;
+extern bool rosalind_joined;
+extern bool level_script_event_active;
+extern int events_int_pool_offset;
+extern bool Preparse_scripts;
+extern unsigned int events_tbl_checksum;
+extern level_item_rec level_items[MAX_LEVEL_ITEMS];
+extern navpoint navpoints[MAX_NAVPOINTS];
+extern char script_filenames_string_buffer[0x800];
+extern char events_string_buffer[0x8400];
+extern void *conversation_save_table[357 * 4];
+extern int level_item_count;
+extern int navpoint_count;
+extern char level_script_string_buffer[0x5000];
+extern quest_info quest_table[MAX_QUESTS];
+extern int script_object_count;
+extern int quest_count;
+extern bool level_entered_by_load;
+extern unsigned int Script_filenames_tbl_checksum;
+#else
 int savegame_thumbnail_bm = -1;                      // 0x59e794 the bitmap made on the thumbnail section
 
 // ---- .bss (0x2493a18-0x25443af) --------------------------------------------------------------------
@@ -114,6 +140,7 @@ int script_object_count;                             // 0x25443a0
 int quest_count;                                     // 0x25443a4
 bool level_entered_by_load;                          // 0x25443a8
 unsigned int Script_filenames_tbl_checksum;          // 0x25443ac
+#endif   // data-to-rust
 
 // The flag / int / float lookups expand this search (the found index is tested for < 0 afterwards, so it
 // was a function returning -1; inline, name ours).
@@ -157,12 +184,17 @@ static inline unsigned int savegame_remap_item_hash(unsigned int hash)
 // 0x4ceee0 register_atexit_savegame_state (atexit of the handler below) /
 // 0x4ceef0 atexit_dtor_savegame_state: the handler, mov ecx, 0x2493a38 and a jmp to the empty destructor,
 // which is folded into empty_function 0x4f13e0. Compiler-generated. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern savegame savegame_state;
+extern console_command ccmd_Preparse_scripts;
+#else
 savegame savegame_state;                             // 0x2493a38
 
 // 0x4cef00 static_init_ccmd_Preparse_scripts (jmp) /
 // 0x4cef10 init_ccmd_Preparse_scripts. Compiler-generated. Confidence: exact.
 console_command ccmd_Preparse_scripts("Preparse_scripts", "Toggles Preparse_scripts",
                                       cmd_Preparse_scripts);   // 0x2493a28
+#endif   // data-to-rust
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -3715,8 +3747,12 @@ int savegame_location_allowed()
 
 // 0x4d4bc0 static_init_ccmd_gamestage (jmp) /
 // 0x4d4bd0 init_ccmd_gamestage. Compiler-generated. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_gamestage;
+#else
 console_command ccmd_gamestage("gamestage", "Set the important event flags to different stages of the game.",
                                cmd_gamestage);   // 0x24dfb30
+#endif   // data-to-rust
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -3744,7 +3780,11 @@ void cmd_gamestage()
 
 // 0x4d4c50 static_init_ccmd_savegame (jmp) /
 // 0x4d4c60 init_ccmd_savegame. Compiler-generated. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_savegame;
+#else
 console_command ccmd_savegame("savegame", "Save the game to a file", cmd_savegame);   // 0x2494b20
+#endif   // data-to-rust
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -3809,7 +3849,11 @@ void cmd_savegame()
 
 // 0x4d4e70 static_init_ccmd_loadgame (jmp) /
 // 0x4d4e80 init_ccmd_loadgame. Compiler-generated. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_loadgame;
+#else
 console_command ccmd_loadgame("loadgame", "Load a previously saved game", cmd_loadgame);   // 0x2493a18
+#endif   // data-to-rust
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -3861,6 +3905,12 @@ void cmd_loadgame()
 // 0x4d4ff0 static_init_script_object_timers (jmp) /
 // 0x4d5000 init_script_object_timers: the implicit
 // constructor of the 200 records (one GameTimer each, at +0x518). Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern script_object script_objects[MAX_SCRIPT_OBJECTS];
+extern StringPool level_script_stringpool;
+extern StringPool events_string_pool;
+extern StringPool script_filenames_string_pool;
+#else
 script_object script_objects[MAX_SCRIPT_OBJECTS];   // 0x24f6230
 
 // 0x4d5020 static_init_empty_4d5030 (jmp) /
@@ -3885,14 +3935,23 @@ StringPool events_string_pool(events_string_buffer, 0x8400, false);             
 // 0x4d5110 register_atexit_4d5110 /
 // 0x4d5120 atexit_dtor_stringpool_24ed600. Compiler-generated. Confidence: exact.
 StringPool script_filenames_string_pool(script_filenames_string_buffer, 0x800, false);  // 0x24ed600
+#endif   // data-to-rust
 
 // ---- .data: the level script table and the level table ------------------------------------------------
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern int cur_level_index;
+#else
 int cur_level_index = -1;                            // 0x59f120
+#endif   // data-to-rust
 
 // 0x59f128  Confidence: exact (every field from the image). The hooks are the per-level units' functions;
 // records that share a folded body name the sum.symbols copy (ls_test_use, empty_function). The name
 // hash lists, their counts and automap_layers are filled at start-up.
 #define LS_EMPTY_ACTION ((void (*)(dialogue_action *))empty_function)
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern level_script_info level_script_table[NUM_LEVEL_SCRIPTS];
+extern level_table_entry level_table[26];
+#else
 level_script_info level_script_table[NUM_LEVEL_SCRIPTS] = {
     { "Wolong", ls_wolong_init, ls_wolong_frame, empty_function, ls_wolong_use, 0, ls_wolong_action, 7000, "Wolong" },
     { "Catacombs", ls_catacombs_init, ls_catacombs_frame, empty_function, ls_catacombs_use, 0, LS_EMPTY_ACTION, 4000, "Catacombs" },
@@ -3979,6 +4038,7 @@ level_table_entry level_table[26] = {
     { 32, XSTR_SLOT("Lenele City", 980), 0x4000, 0x3800 },
     { 37, XSTR_SLOT("Temple of Urath Revisited", 981), 0x4000, 0x3800 },
 };
+#endif   // data-to-rust
 
 // ---- level script selection and helpers ---------------------------------------------------------------
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
@@ -4307,7 +4367,11 @@ char level_script_use(const char *name)
 
 // 0x4d5e40 static_init_ccmd_door_open (jmp) /
 // 0x4d5e50 init_ccmd_door_open. Compiler-generated. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_door_open;
+#else
 console_command ccmd_door_open("door_open", "open a specified door in the level.", cmd_door_open);   // 0x25388b0
+#endif   // data-to-rust
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -4655,7 +4719,11 @@ void level_ambient_unpause_all()
 
 // 0x4d6550 static_init_ccmd_door_close (jmp) /
 // 0x4d6560 init_ccmd_door_close. Compiler-generated. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_door_close;
+#else
 console_command ccmd_door_close("door_close", "closes a specified door in the level.", cmd_door_close);   // 0x253ef30
+#endif   // data-to-rust
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE
@@ -4686,8 +4754,12 @@ void cmd_door_close()
 
 // 0x4d65d0 static_init_ccmd_door_toggle (jmp) /
 // 0x4d65e0 init_ccmd_door_toggle. Compiler-generated. Confidence: exact.
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_door_toggle;
+#else
 console_command ccmd_door_toggle("door_toggle", "opens or closes a specified door in the level.",
                                  cmd_door_toggle);   // 0x24ed5f0
+#endif   // data-to-rust
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE

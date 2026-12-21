@@ -71,6 +71,14 @@ extern const int automap_layer_text_y[3];
 #endif
 // 0x57e6b8  9 x 0x40, const (unlike the other screens' tables in .data). flags 1: HiLite hot spot acting
 // on release through the Press entry after it (automap_update_buttons); action id = HiLite index + 1.
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const ui_button_def automap_button_defs[AUTOMAP_NUM_BUTTONS];
+extern const int automap_view_pos[3][2];
+extern const int automap_view_size[3][2];
+extern const char automap_camera_bm_name[18];
+extern const char automap_you_are_here_bm_name[15];
+extern const int automap_label_wrap_w[3];
+#else
 const ui_button_def automap_button_defs[AUTOMAP_NUM_BUTTONS] = {
     { "Map-Bkgrnd",            { { 0, 0 },     { 0, 0 },     { 0, 0 } },     0 },
     { "Icon-ArrwLFHilite",     { { 103, 356 }, { 129, 445 }, { 163, 571 } }, 1 },   // 2 layer down
@@ -89,6 +97,7 @@ const int automap_view_size[3][2] = { { 291, 266 }, { 364, 333 }, { 466, 426 } }
 const char automap_camera_bm_name[] = "hud-mapcamera.tga";                          // 0x57e928
 const char automap_you_are_here_bm_name[] = "You-R-Here.tga";                       // 0x57e93c
 const int automap_label_wrap_w[3] = { 145, 181, 232 };                              // 0x57e94c gr_split_str width
+#endif   // data-to-rust
 // 0x57e958: four ints read one by one, never indexed, so not foldable constants: a struct. The member
 // names are a guess (see NOTES: "left" is also used for a y offset, "bottom" for the cursor y).
 struct automap_label_margins {
@@ -97,6 +106,18 @@ struct automap_label_margins {
 #ifdef RUST_AUTOMAP
 extern const automap_label_margins automap_label_margin;
 #endif
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const automap_label_margins automap_label_margin;
+extern const int automap_label_box_gap[3];
+extern const int automap_title_y[3];
+extern const int automap_layer_text_y[3];
+extern const char *automap_mask_bm_name;
+extern bool Map_mask;
+extern const char *automap_label_bm_names[2];
+extern bool Show_coordinates;
+extern int automap_label_w;
+extern int automap_label_h;
+#else
 const automap_label_margins automap_label_margin = { 1, 0, 1, 1 };                  // 0x57e958
 const int automap_label_box_gap[3] = { 2, 3, 4 };                                   // 0x57e968 box above the marker
 const int automap_title_y[3]       = { 55, 69, 88 };                                // 0x57e974 level name
@@ -116,21 +137,60 @@ bool Show_coordinates = true;                                                   
 // initialisers are the last functions of the unit (see NOTES).
 int automap_label_w;                                          // 0x5b29d8 size of automap_label_text
 int automap_label_h;                                          // 0x5b29dc
+#endif   // data-to-rust
 // init_colors_5b29e0: red for permanent, green for custom labels (indexed by automap_label.type).
 // sum.symbols: automap_label_type_colors (formerly ui_color_red_full, element 0 only).
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern Color_ctor automap_label_type_colors[2];
+#else
 Color_ctor automap_label_type_colors[2] = { Color_ctor(255, 0, 0, 255), Color_ctor(0, 255, 0, 255) }; // 0x5b29e0
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int automap_saved_scroll_x;
+extern int automap_saved_scroll_y;
+extern int automap_label_edit_mode;
+extern int automap_layer_w;
+extern int automap_layer_h;
+#else
 int automap_saved_scroll_x;                                   // 0x5b29e8
 int automap_saved_scroll_y;                                   // 0x5b29ec
 int automap_label_edit_mode;                                  // 0x5b29f0 type of the label being placed
 int automap_layer_w;                                          // 0x5b29f4
 int automap_layer_h;                                          // 0x5b29f8
+#endif   // data-to-rust
 // 0x5b29fc: 4 bytes nothing references (alignment of the next object?)
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command_t ccmd_map_grid;
+#else
 console_command_t ccmd_map_grid("map_grid", "Toggles Map_grid", cmd_map_grid);       // 0x5b2a00
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern bool automap_centered;
+extern int automap_mouse_mode;
+extern char automap_label_text[0x120];
+extern int automap_mask_bm;
+#else
 bool automap_centered;                                        // 0x5b2a0c
 int automap_mouse_mode;                                       // 0x5b2a10
 char automap_label_text[0x120];                               // 0x5b2a14 selected label, wrapped with '\n'
 int automap_mask_bm;                                          // 0x5b2b34
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern RealtimeTimer automap_label_blink_timer;
+#else
 RealtimeTimer automap_label_blink_timer;                      // 0x5b2b38
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern float automap_scale_x;
+extern float automap_scale_y;
+extern int automap_drag_start_mouse_x;
+extern int automap_drag_start_mouse_y;
+extern int automap_scroll_x;
+extern int automap_scroll_y;
+extern int automap_mask_tile_w;
+extern int automap_mask_tile_h;
+extern int automap_pressed_button;
+#else
 float automap_scale_x;                                        // 0x5b2b3c map pixels per reveal cell
 float automap_scale_y;                                        // 0x5b2b40
 int automap_drag_start_mouse_x;                               // 0x5b2b44
@@ -140,7 +200,31 @@ int automap_scroll_y;                                         // 0x5b2b50
 int automap_mask_tile_w;                                      // 0x5b2b54 (*new*) stretched mask size
 int automap_mask_tile_h;                                      // 0x5b2b58 (*new*)
 int automap_pressed_button;                                   // 0x5b2b5c
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command_t ccmd_show_coordinates;
+#else
 console_command_t ccmd_show_coordinates("show_coordinates", "Toggles Show_coordinates", cmd_show_coordinates);   // 0x5b2b60
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern float automap_mask_scale;
+extern int automap_label_bm_w;
+extern int automap_label_bm_h;
+extern int automap_selected_label;
+extern int automap_hover_label;
+extern int automap_label_screen_pos[AUTOMAP_MAX_LABELS][2];
+extern int automap_you_are_here_w;
+extern int automap_you_are_here_h;
+extern bool automap_label_cursor_on;
+extern bool automap_on_player_layer;
+extern int automap_mask_w;
+extern int automap_mask_h;
+extern int automap_label_box_x;
+extern int automap_label_box_y;
+extern int automap_drag_start_scroll_x;
+extern int automap_drag_start_scroll_y;
+extern int automap_label_bm;
+#else
 float automap_mask_scale;                                     // 0x5b2b6c (*new*) camera icon scale
 int automap_label_bm_w;                                       // 0x5b2b70
 int automap_label_bm_h;                                       // 0x5b2b74
@@ -158,8 +242,22 @@ int automap_label_box_y;                                      // 0x5b2c98
 int automap_drag_start_scroll_x;                              // 0x5b2c9c
 int automap_drag_start_scroll_y;                              // 0x5b2ca0
 int automap_label_bm;                                         // 0x5b2ca4
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command_t ccmd_reset_map_labels;
+#else
 console_command_t ccmd_reset_map_labels("reset_map_labels", "Reset automap labels for this level/script",
                                         cmd_reset_map_labels);                     // 0x5b2ca8
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern int automap_you_are_here_bm;
+extern int automap_layer;
+extern ui_button_state automap_buttons[AUTOMAP_NUM_BUTTONS];
+extern bool automap_label_editing;
+extern int automap_camera_bm;
+extern int automap_camera_bm_w;
+extern int automap_camera_bm_h;
+#else
 int automap_you_are_here_bm;                                  // 0x5b2cb4
 int automap_layer;                                            // 0x5b2cb8
 // 0x5b2cbc: 4 bytes nothing references (alignment of the button array?)
@@ -168,8 +266,17 @@ bool automap_label_editing;                                   // 0x5b2d98
 int automap_camera_bm;                                        // 0x5b2d9c
 int automap_camera_bm_w;                                      // 0x5b2da0 (*new*; written, never read)
 int automap_camera_bm_h;                                      // 0x5b2da4
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
+extern console_command_t ccmd_map_mask;
+#else
 console_command_t ccmd_map_mask("map_mask", "Toggles Map_mask", cmd_map_mask);       // 0x5b2da8
+#endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern bool Map_grid;
+#else
 bool Map_grid;                                                // 0x5b2db4
+#endif   // data-to-rust
 
 // The compiler's dynamic initialisers of automap_label_blink_timer and automap_label_type_colors (no source
 // of their own). Entry 1 before entry 2 means the timer is defined before the colours in the original

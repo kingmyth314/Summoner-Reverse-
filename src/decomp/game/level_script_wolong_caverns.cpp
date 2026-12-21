@@ -72,6 +72,11 @@ void ls_wolongcaverns_trap2_fire();
 // The dynamically initialised objects, in initialiser-table order.
 // 0x4f6620  Confidence: exact. static_init_ls_wolongcaverns_trap1_timer: "jmp 0x4f6630".
 // 0x4f6630  Confidence: exact. init_ls_wolongcaverns_trap1_timer: "mov ecx, 0x257ea84 / jmp GameTimer::GameTimer".
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_wolongcaverns_trap1_timer;
+extern GameTimer ls_wolongcaverns_trap2_timer;
+extern GameTimer ls_wolongcaverns_ptrap_timer;
+#else
 GameTimer ls_wolongcaverns_trap1_timer;              // 0x257ea84
 // 0x4f6640  Confidence: exact. static_init_ls_wolongcaverns_trap2_timer: "jmp 0x4f6650".
 // 0x4f6650  Confidence: exact. init_ls_wolongcaverns_trap2_timer.
@@ -79,10 +84,22 @@ GameTimer ls_wolongcaverns_trap2_timer;              // 0x257eaa8
 // 0x4f6660  Confidence: exact. static_init_ls_wolongcaverns_ptrap_timer: "jmp 0x4f6670".
 // 0x4f6670  Confidence: exact. init_ls_wolongcaverns_ptrap_timer.
 GameTimer ls_wolongcaverns_ptrap_timer;              // 0x257ea78
+#endif   // data-to-rust
 // The two vector3 objects (empty inline constructor, a bare ret each); which initialiser is which is not
 // visible.
 // 0x4f6680  Confidence: unsure (the assignment). static_init_empty_4f6690: "jmp 0x4f6690".
 // 0x4f6690  Confidence: unsure (the assignment). init_empty_4f6690: a bare ret.
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern vector3 ls_wolongcaverns_ptrap_pos;
+extern vector3 ls_wolongcaverns_spike_pos[6];
+extern int ls_wolongcaverns_poisonmist_sound;
+extern int ls_wolongcaverns_speartrap_sound;
+extern int ls_wolongcaverns_ptrap_fx;
+extern int ls_wolongcaverns_trap2_fx;
+extern int ls_wolongcaverns_trap1_fx;
+extern int ls_wolongcaverns_demilich_step;
+extern int ls_wolongcaverns_demilich_state;
+#else
 vector3 ls_wolongcaverns_ptrap_pos;                  // 0x257ea88
 // 0x4f66a0  Confidence: unsure (the assignment). static_init_empty_4f66b0: "jmp 0x4f66b0".
 // 0x4f66b0  Confidence: unsure (the assignment). init_empty_4f66b0: a bare ret.
@@ -95,6 +112,7 @@ int ls_wolongcaverns_trap2_fx;                       // 0x257eaa0
 int ls_wolongcaverns_trap1_fx;                       // 0x257eaa4
 int ls_wolongcaverns_demilich_step;                  // 0x257eaf8 1 MazeEnd, 2 MazeStart, 0 idle
 int ls_wolongcaverns_demilich_state;                 // 0x257eafc
+#endif   // data-to-rust
 
 // 0x4f66c0  Confidence: exact. level_script_table init (stage 11; Jekhar leaves the party before stage 13).
 // The trap positions from their navpoints, the trap effects off, the two trap sounds loaded.

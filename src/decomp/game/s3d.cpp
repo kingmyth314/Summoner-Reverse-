@@ -48,6 +48,29 @@
 // The file_add_path id of data\models\levels: setup_data_paths stores it, state_loadgame_enter lists the
 // level .s3d files with it. Placed here by address (multisave.cpp's .data ends at 0x59aa53). Initially
 // 9999999 (0x98967f in Sum.exe), the path id the TextFile::Open callers pass.
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern int path_models_levels;
+extern bool S3d_load_lightmaps;
+extern char level_mempool_buffer[POOL64(0x186a000)];
+extern int s3d_vertex_cursor;
+extern int s3d_cursor_22c4384;
+extern int s3d_normal_cursor;
+extern char s3d_lightmap_buffer[0x20000];
+extern int s3d_cursor_22e43b4;
+extern int s3d_short_cursor;
+extern int s3d_byte_cursor;
+extern int s3d_uv_cursor;
+extern int s3d_mesh_face_cursor;
+extern s3d_vis_set level_vis_base;
+extern int s3d_cursor_22e4414;
+extern int s3d_face_cursor;
+extern int s3d_int_cursor;
+extern bool s3d_lightmaps_loaded;
+extern bool level_vis_base_built;
+extern bool Test_meshes_on_load;
+extern bool P3D_files;
+extern bool s3d_version_flag;
+#else
 int path_models_levels = 9999999;         // 0x59aa54
 bool S3d_load_lightmaps = true;           // 0x59aa58
 
@@ -79,6 +102,7 @@ bool level_vis_base_built;                // 0x22e4422
 bool Test_meshes_on_load;                 // 0x22e4423
 bool P3D_files;                           // 0x22e4424
 bool s3d_version_flag;                    // 0x22e4425
+#endif   // data-to-rust
 
 // The constructor and destructor are the compiler's for s3d_level (its only member with either is the
 // StringPool):
@@ -90,12 +114,17 @@ bool s3d_version_flag;                    // 0x22e4425
 //          exact (compiler-generated).
 // 0x46dd80 s3d_level::s3d_level (sum.symbols level_names__ctor: StringPool() on +8, returns this).
 //          Confidence: exact (compiler-generated).
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern s3d_level level_s3d;
+extern Mempool level_mempool;
+#else
 s3d_level level_s3d;                      // 0xa5a2a0
 
 // Mempool's inline constructor is a bare Copy call (D12).
 // 0x46dd90 init_mempool_level_thunk (jmp). Confidence: exact.
 // 0x46dda0 init_mempool_level (Mempool::Copy). Confidence: exact.
 Mempool level_mempool(level_mempool_buffer, POOL64(0x186a000), "level");   // 0x22e43c0
+#endif   // data-to-rust
 
 // ---- console commands --------------------------------------------------------------------------------
 void cmd_test_meshes_on_load();
@@ -104,8 +133,12 @@ void cmd_p3d_files();
 
 // 0x46ddc0 init_ccmd_test_meshes_on_load_thunk (jmp). Confidence: exact.
 // 0x46ddd0 init_ccmd_test_meshes_on_load (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_test_meshes_on_load;
+#else
 console_command ccmd_test_meshes_on_load("test_meshes_on_load", "Toggles Test_meshes_on_load",
                                          cmd_test_meshes_on_load);   // 0x22e43e8
+#endif   // data-to-rust
 
 #ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
@@ -140,8 +173,12 @@ void cmd_test_meshes_on_load()
 
 // 0x46deb0 init_ccmd_load_lightmaps_thunk (jmp). Confidence: exact.
 // 0x46dec0 init_ccmd_load_lightmaps (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_load_lightmaps;
+#else
 console_command ccmd_load_lightmaps("load_lightmaps", "Toggles S3d_load_lightmaps",
                                     cmd_load_lightmaps);   // 0x22c4388
+#endif   // data-to-rust
 
 #ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
@@ -176,7 +213,11 @@ void cmd_load_lightmaps()
 
 // 0x46dfa0 init_ccmd_p3d_files_thunk (jmp). Confidence: exact.
 // 0x46dfb0 init_ccmd_p3d_files (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_p3d_files;
+#else
 console_command ccmd_p3d_files("p3d_files", "Toggles P3D_files", cmd_p3d_files);   // 0x22e43a8
+#endif   // data-to-rust
 
 #ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
@@ -230,7 +271,11 @@ void ccmd_lmap_reset_handler()
 
 // 0x46e090 init_ccmd_lmap_reset_thunk (jmp). Confidence: exact.
 // 0x46e0a0 init_ccmd_lmap_reset (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_lmap_reset;
+#else
 console_command ccmd_lmap_reset("lmap_reset", "", ccmd_lmap_reset_handler);   // 0x22e4398
+#endif   // data-to-rust
 
 #ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD
@@ -263,7 +308,11 @@ void ccmd_lmap_off_handler()
 
 // 0x46e110 init_ccmd_lmap_off_thunk (jmp). Confidence: exact.
 // 0x46e120 init_ccmd_lmap_off (console_command constructor). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern console_command ccmd_lmap_off;
+#else
 console_command ccmd_lmap_off("lmap_off", "", ccmd_lmap_off_handler);   // 0x22e4408
+#endif   // data-to-rust
 
 #ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD

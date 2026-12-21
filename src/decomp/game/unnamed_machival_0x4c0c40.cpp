@@ -57,13 +57,29 @@
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
 // ccmd_machival_combat 0x248b010 is defined with its initialiser below.
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *machival_move_3;
+extern boss_attack *machival_move_5;
+extern boss_attack *machival_move_4;
+extern boss_attack *machival_move_2;
+extern boss_attack *machival_move_1;
+#else
 boss_attack *machival_move_3;         // 0x248b01c &machival_attack_table[0][3] (the far reach move)
 boss_attack *machival_move_5;         // 0x248b020 [0][5]
 boss_attack *machival_move_4;         // 0x248b024 [0][4]
 boss_attack *machival_move_2;         // 0x248b028 [0][2]
 boss_attack *machival_move_1;         // 0x248b02c [0][1]
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern machival_boss machival;
+#else
 machival_boss machival;               // 0x248b030-0x248b377 (D6510: the fields' old names are macros in boss_ai.h)
+#endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
+extern boss_attack *machival_move_melee;
+#else
 boss_attack *machival_move_melee;     // 0x248b378 [0][0]
+#endif   // data-to-rust
 
 // 0x4c0c40  Confidence: exact. static_init_machival_timers: "jmp 0x4c0c50" (initialiser entry 318).
 // 0x4c0c50  Confidence: likely. init_machival_timers: the GameTimer constructor for the five threat records,
@@ -72,8 +88,12 @@ boss_attack *machival_move_melee;     // 0x248b378 [0][0]
 
 // 0x4c0cc0  Confidence: exact. static_init_ccmd_machival_combat: "jmp 0x4c0cd0" (entry 319).
 // 0x4c0cd0  Confidence: exact. init_ccmd_machival_combat (console_command constructor).
+#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
+extern console_command ccmd_machival_combat;
+#else
 console_command ccmd_machival_combat("machival_combat", "Sets machival in combat state",
                                      cmd_machival_combat);   // 0x248b010
+#endif   // data-to-rust
 
 #ifndef RUST_PYRUL_MACHIVAL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PYRUL_MACHIVAL

@@ -69,6 +69,14 @@
 
 // ---- .rdata ------------------------------------------------------------------------------------------
 // The attack goal priority / 10 by [attacker team][target team] (0x581bb0; name ours).
+#ifdef RUST_DATA_AI_AUTO   // data-to-rust
+extern const int ai_team_attack_priority[4][4] __asm__("game_unnamed_ai_think_0x4b5140$_ZL23ai_team_attack_priority");
+extern float character_size_radii[4];
+extern int ai_formation_slot[AI_FORMATION_SLOTS];
+extern vector3 ai_formation_member_pos[AI_FORMATION_SLOTS];
+extern vector3 ai_formation_slot_pos[AI_FORMATION_SLOTS];
+extern int ai_formation_count;
+#else
 static const int ai_team_attack_priority[4][4] = {
     { 0, 0, 80, 100 },
     { 0, 0, 0, 0 },
@@ -87,6 +95,7 @@ int ai_formation_slot[AI_FORMATION_SLOTS];                    // 0x247e8c8
 vector3 ai_formation_member_pos[AI_FORMATION_SLOTS];          // 0x247e8e0
 vector3 ai_formation_slot_pos[AI_FORMATION_SLOTS];            // 0x247e920
 int ai_formation_count;                                       // 0x247e960
+#endif   // data-to-rust
 
 // 0x4b5140 static_init_empty_4b5150 (jmp, static initialiser entry 305) /
 // 0x4b5150 init_empty_4b5150 (bare ret). Confidence: unsure (an initialiser that expands to nothing: a

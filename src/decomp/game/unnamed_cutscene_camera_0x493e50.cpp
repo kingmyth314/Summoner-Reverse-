@@ -41,25 +41,42 @@
 #define CAM_TICKS_PER_SECOND 4800.0f   // anim_track time units
 
 // ---- .bss ------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern int cutscene_cam_keys8_count;
+extern int cutscene_cam_keys40_count;
+extern int cutscene_cam_keys20_count;
+#else
 int cutscene_cam_keys8_count;                                 // 0x243e3d8
 int cutscene_cam_keys40_count;                                // 0x243e3dc
 int cutscene_cam_keys20_count;                                // 0x243e3e0
+#endif   // data-to-rust
 // 0x493e50 init_cutscene_camera_keys_243e3e8_thunk (jmp, static initialiser entry 265). Confidence: exact.
 // 0x493e60 init_cutscene_camera_keys_243e3e8: the array constructor of the position keys (anim_pos_key's
 //          inline constructor: time 0, position = identity_matrix43's). Confidence: exact.
+#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
+extern anim_pos_key cutscene_cam_keys40[CUTSCENE_CAM_POS_KEYS];
+extern anim_rot_key cutscene_cam_keys20[CUTSCENE_CAM_ROT_KEYS];
+#else
 anim_pos_key cutscene_cam_keys40[CUTSCENE_CAM_POS_KEYS];       // 0x243e3e8
 // 0x493eb0 init_cutscene_camera_keys_2440af8_thunk (jmp, entry 266). Confidence: exact.
 // 0x493ec0 init_cutscene_camera_keys_2440af8: the rotation keys (time 0). Confidence: exact.
 anim_rot_key cutscene_cam_keys20[CUTSCENE_CAM_ROT_KEYS];       // 0x2440af8
+#endif   // data-to-rust
 // 0x493ee0 init_empty_493ef0_thunk (jmp, entry 267). Confidence: likely.
 // 0x493ef0 init_empty_493ef0 (ret): vector3's empty
 //          constructor. Confidence: likely (which empty initialiser is which pool).
+#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
+extern vector3 cutscene_cam_keys12[2 * CUTSCENE_CAM_POS_KEYS];
+extern int cutscene_cam_keys12_count;
+extern cquat cutscene_cam_keys8[2 * CUTSCENE_CAM_ROT_KEYS];
+#else
 vector3 cutscene_cam_keys12[2 * CUTSCENE_CAM_POS_KEYS];        // 0x2441e80
 int cutscene_cam_keys12_count;                                // 0x24435f0
 // 0x493f00 init_empty_493f10_thunk (jmp, entry 268). Confidence: likely.
 // 0x493f10 init_empty_493f10 (ret): cquat's empty
 //          constructor. Confidence: likely.
 cquat cutscene_cam_keys8[2 * CUTSCENE_CAM_ROT_KEYS];           // 0x24435f8
+#endif   // data-to-rust
 
 // ---- camera_sequence --------------------------------------------------------------------------------
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md

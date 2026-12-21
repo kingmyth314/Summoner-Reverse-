@@ -34,6 +34,15 @@
 #include "summoner/summoner.h"
 
 // ---- .data --------------------------------------------------------------------------------------------
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern vif_particle *vif_particle_top;
+extern vif_particle vif_particles[2][VIF_MAX_PARTICLES];
+extern int vif_data_top;
+extern vfx_inst21c *vif_record_list;
+extern vfx_inst21c vif_records[VIF_NUM_RECORDS];
+extern int vif_particle_half;
+extern int vif_particle_used;
+#else
 vif_particle *vif_particle_top = vif_particles[0];   // 0x5a99d8
 
 // ---- .bss (0x2cbffe0-0x2d0bf93) ------------------------------------------------------------------------
@@ -45,6 +54,7 @@ vfx_inst21c *vif_record_list;                        // 0x2d064e4
 vfx_inst21c vif_records[VIF_NUM_RECORDS];            // 0x2d064e8
 int vif_particle_half;                               // 0x2d0bf8c
 int vif_particle_used;                               // 0x2d0bf90
+#endif   // data-to-rust
 
 #ifdef RUST_ENGINE_MISC
 // The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference

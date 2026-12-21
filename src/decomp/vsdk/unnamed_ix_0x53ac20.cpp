@@ -27,7 +27,11 @@
 #include "vsdk/os/profile.h"
 
 // The other two axes of a plane's largest normal component, swapped for a negative one (label ours).
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+extern int ix_axis_pairs[3][2] __asm__("vsdk_unnamed_ix_0x53ac20$_ZL13ix_axis_pairs");
+#else
 static int ix_axis_pairs[3][2] = { { 2, 1 }, { 0, 2 }, { 1, 0 } };   // 0x5abe9c
+#endif   // data-to-rust
 
 #ifdef RUST_ENGINE_MISC
 // The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
@@ -199,9 +203,19 @@ bool ix_ray_quad(ix_ray *ray, vector3 *p0, vector3 *p1, vector3 *p2, vector3 *p3
 bool ix_linesegment_sphere(vector3 *out, const vector3 *a, const vector3 *b, const vector3 *centre, float r)
 {
     static vector3 dir;                               // 0x2dc6cc8 ix_53b400_tmp_a (guard 0x2dc6dc4)
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+    extern vector3 data__ZZ21ix_linesegment_sphereP7vector3PKS_S2_S2_fE4unit __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ21ix_linesegment_sphereP7vector3PKS_S2_S2_fE4unit");
+    vector3 (&unit) = data__ZZ21ix_linesegment_sphereP7vector3PKS_S2_S2_fE4unit;
+#else
     static vector3 unit;                              // 0x2dc6d48 ix_53b400_tmp_b
+#endif   // data-to-rust
     static vector3 to_c;                              // 0x2dc6df8 ix_53b400_tmp_c
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+    extern vector3 data__ZZ21ix_linesegment_sphereP7vector3PKS_S2_S2_fE7closest __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ21ix_linesegment_sphereP7vector3PKS_S2_S2_fE7closest");
+    vector3 (&closest) = data__ZZ21ix_linesegment_sphereP7vector3PKS_S2_S2_fE7closest;
+#else
     static vector3 closest;                           // 0x2dc6e18 ix_53b400_tmp_d
+#endif   // data-to-rust
     float len, proj, d, t;
 
     dir = *b - *a;
@@ -512,7 +526,12 @@ bool ix_point_boundingbox(const vector3 *p, const vector3 *min, const vector3 *m
 // 0x53c400 atexit_nop_53c400: the atexit handler of local (compiler-generated). Confidence: exact.
 bool ix_point_box_oriented(const vector3 *p, const vector3 *centre, const matrix *orient, const vector3 *size)
 {
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+    extern vector3 data__ZZ21ix_point_box_orientedPK7vector3S1_PK6matrixS1_E5local __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ21ix_point_box_orientedPK7vector3S1_PK6matrixS1_E5local");
+    vector3 (&local) = data__ZZ21ix_point_box_orientedPK7vector3S1_PK6matrixS1_E5local;
+#else
     static vector3 local;                             // 0x2dc6e88 ix_53c2c0_tmp_a (guard 0x2dc6e04)
+#endif   // data-to-rust
     local = *p - *centre;
     local.rotate(*orient);
     static vector3 lo;                                // 0x2dc6d58 ix_53c2c0_tmp_b
@@ -541,7 +560,12 @@ bool ix_sphere_boundingbox(const vector3 *p, float r, const vector3 *min, const 
 bool ix_sphere_box_oriented(const vector3 *p, float r, const vector3 *centre, const matrix *orient,
                             const vector3 *size)
 {
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+    extern vector3 data__ZZ22ix_sphere_box_orientedPK7vector3fS1_PK6matrixS1_E5local __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ22ix_sphere_box_orientedPK7vector3fS1_PK6matrixS1_E5local");
+    vector3 (&local) = data__ZZ22ix_sphere_box_orientedPK7vector3fS1_PK6matrixS1_E5local;
+#else
     static vector3 local;                             // 0x2dc6ce8 ix_53c4a0_tmp_a (guard 0x2dc6d04)
+#endif   // data-to-rust
     local = *p - *centre;
     local.rotate(*orient);
     static vector3 lo;                                // 0x2dc6d28 ix_53c4a0_tmp_b
@@ -664,7 +688,12 @@ int ix_box_oriented_box_oriented(const float B[3][4], const vector3 *T, const ve
 // 0x53cd50 atexit_nop_53cd50: the handler of sq (compiler-generated). Confidence: exact.
 bool ix_line_line(const plane *a, const plane *b, ix_ray *out)
 {
+#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
+    extern vector3 data__ZZ12ix_line_linePK5planeS1_P6ix_rayE2sq __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ12ix_line_linePK5planeS1_P6ix_rayE2sq");
+    vector3 (&sq) = data__ZZ12ix_line_linePK5planeS1_P6ix_rayE2sq;
+#else
     static vector3 sq;                                // 0x2dc6e78 ix_53cb60_sq (guard 0x2dc6d94)
+#endif   // data-to-rust
     float inv;
 
     out->dir = a->normal.cross(b->normal);
@@ -742,8 +771,15 @@ bool ix_ray_plane(ix_ray *ray, plane *pl, vector3 *out)
 bool ix_linesegment_box_oriented(const vector3 *centre, const matrix *orient, const vector3 *size,
                                  const vector3 *a, const vector3 *b, vector3 *out)
 {
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+    extern vector3 data__ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2la __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2la");
+    vector3 (&la) = data__ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2la;
+    extern vector3 data__ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2lb __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2lb");
+    vector3 (&lb) = data__ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2lb;
+#else
     static vector3 la;                                // 0x2dc6de8 ix_linesegment_box_oriented_tmp_a (guard 0x2dc6e34)
     static vector3 lb;                                // 0x2dc6e28 ix_linesegment_box_oriented_tmp_b
+#endif   // data-to-rust
     profile_label label("ix_linesegment_box_oriented");
     bool hit;
 
@@ -751,8 +787,15 @@ bool ix_linesegment_box_oriented(const vector3 *centre, const matrix *orient, co
     la.rotate(*orient);
     lb = *b - *centre;
     lb.rotate(*orient);
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+    extern vector3 data__ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2lo __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2lo");
+    vector3 (&lo) = data__ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2lo;
+    extern vector3 data__ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2hi __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2hi");
+    vector3 (&hi) = data__ZZ27ix_linesegment_box_orientedPK7vector3PK6matrixS1_S1_S1_PS_E2hi;
+#else
     static vector3 lo;                                // 0x2dc6e48 ix_linesegment_box_oriented_tmp_c
     static vector3 hi;                                // 0x2dc6d08 ix_linesegment_box_oriented_tmp_d
+#endif   // data-to-rust
     lo = *size * -0.5f;
     hi = *size * 0.5f;
     hit = ix_linesegment_boundingbox(&lo, &hi, &la, &lb, out);
@@ -768,15 +811,27 @@ bool ix_linesegment_box_oriented(const vector3 *centre, const matrix *orient, co
 bool ix_ray_box_oriented(ix_ray *ray, const vector3 *centre, const matrix *orient, const vector3 *size,
                          vector3 *hit)
 {
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+    extern vector3 data__ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E7lorigin __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E7lorigin");
+    vector3 (&lorigin) = data__ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E7lorigin;
+#else
     static vector3 lorigin;                           // 0x2dc6e58 ix_ray_box_oriented_tmp_a (guard 0x2dc6ce4)
+#endif   // data-to-rust
     vector3 ldir = ray->dir.rotated(*orient);
     profile_label label("ix_ray_box_oriented");
     bool r;
 
     lorigin = ray->origin - *centre;
     lorigin.rotate(*orient);
+#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
+    extern vector3 data__ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E2lo __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E2lo");
+    vector3 (&lo) = data__ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E2lo;
+    extern vector3 data__ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E2hi __asm__("vsdk_unnamed_ix_0x53ac20$_ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E2hi");
+    vector3 (&hi) = data__ZZ19ix_ray_box_orientedP6ix_rayPK7vector3PK6matrixS3_PS1_E2hi;
+#else
     static vector3 lo;                                // 0x2dc6cf8 ix_ray_box_oriented_tmp_b
     static vector3 hi;                                // 0x2dc6db8 ix_ray_box_oriented_tmp_c
+#endif   // data-to-rust
     lo = *size * -0.5f;
     hi = *size * 0.5f;
     r = ix_ray_boundingbox(&lo, &hi, &lorigin, &ldir, hit);

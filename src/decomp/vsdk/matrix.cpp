@@ -31,15 +31,24 @@
 // The implicit fourth column of a matrix43 (0, 0, 0, 1) for operator* (Summoner 2 name). set_product_4x4
 // has its own copy at 0x5a7490 (its loop ends at 0x5a74a0), defined there as a function static. Then the
 // two literals of get_axis_angle's error (0x5a74a0 message, 0x5a74cc path).
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern float Homogeneous_column[4];
+#else
 float Homogeneous_column[4] = { 0.0f, 0.0f, 0.0f, 1.0f };    // 0x5a7480
+#endif   // data-to-rust
 
 // ---- .bss (0x2692ea0-0x2692ef7) --------------------------------------------------------------------
 // 0x50f9d0 thunk / 0x50f9e0 and
 // 0x50fa30 init_identity_matrix43 (thunk) / 0x50fa40: the dynamic initialisers (initialiser table
 // 0x5888f0 / 0x5888f4; no destructor, so no atexit). Confidence: likely (generated).
+#ifdef RUST_DATA_ANIM_HAND   // data-to-rust
+extern matrix identity_matrix;
+extern matrix43 identity_matrix43;
+#else
 matrix identity_matrix(vector3(1.0f, 0.0f, 0.0f), vector3(0.0f, 1.0f, 0.0f), vector3(0.0f, 0.0f, 1.0f));   // 0x2692ea0
 matrix43 identity_matrix43(vector3(1.0f, 0.0f, 0.0f), vector3(0.0f, 1.0f, 0.0f), vector3(0.0f, 0.0f, 1.0f),
                            vector3(0.0f, 0.0f, 0.0f));                                                     // 0x2692ec8
+#endif   // data-to-rust
 
 // The epsilon of rows_match / matrix43::equals (0x581d44, 5e-7).
 #define MATRIX_ROW_EPSILON 5e-7f

@@ -42,6 +42,22 @@ extern const int spells_text_offset[3][2];
 extern const int spells_row_height[3];
 extern const ui_button_def spells_button_defs[SPELLS_NUM_BUTTONS];
 #endif
+#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
+extern const int spells_list_pos[3][2];
+extern const int spells_text_offset[3][2];
+extern const int spells_row_height[3];
+extern const ui_button_def spells_button_defs[SPELLS_NUM_BUTTONS];
+extern const char *spells_icon_names[SPELLS_NUM_ICONS];
+extern ui_button_state spells_buttons[SPELLS_NUM_BUTTONS];
+extern int spells_list_count;
+extern int spells_mouse_mode;
+extern int spells_page;
+extern bool spells_popup_pending;
+extern int spells_icon_bms[SPELLS_NUM_ICONS][4];
+extern int spells_list[SPELLS_MAX_ROWS];
+extern int spells_pressed_button;
+extern int spells_hover_row;
+#else
 const int spells_list_pos[3][2]    = { { 84, 171 }, { 105, 214 }, { 134, 274 } };   // 0x58075c first row icon
 const int spells_text_offset[3][2] = { { 45, 8 }, { 56, 10 }, { 72, 4 } };         // 0x580774 name from icon
 const int spells_row_height[3]     = { 34, 40, 40 };                               // 0x58078c
@@ -130,6 +146,7 @@ int  spells_icon_bms[SPELLS_NUM_ICONS][4];                    // 0x5f5820
 int  spells_list[SPELLS_MAX_ROWS];                            // 0x5f5a80
 int  spells_pressed_button;                                   // 0x5f5a9c
 int  spells_hover_row;                                        // 0x5f5aa0
+#endif   // data-to-rust
 // 0x5f5aa4: 4 bytes nothing references.
 
 #ifndef RUST_SKILL_SPELL_RETIRED   // link-build --retire: src/rust/notes/retire.md

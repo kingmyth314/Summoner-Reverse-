@@ -82,6 +82,12 @@ void cmd_random_encounters();
 
 // ---- .data (0x5a4c18-) -------------------------------------------------------------------------------
 // Coming back from one of these levels restores the saved map position. Names ours.
+#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
+extern const char *ls_worldmap1_encounter_levels[12];
+extern int ls_worldmap1_num_encounter_levels;
+extern bool Random_encounters_enabled;
+extern navpoint ls_worldmap1_start;
+#else
 const char *ls_worldmap1_encounter_levels[12] = {                  // 0x5a4c18
     "Rand-Forest01", "Rand-Grassland01", "Rand-Iceland01", "Rand-Hills01", "Rand-Desert", "Rand-Orenia01",
     "Rand-ForestNite1", "Rand-GrasslandNite01", "Rand-IcelandNite01", "Rand-HillsNite01", "Rand-DesertNite01",
@@ -100,10 +106,15 @@ bool Random_encounters_enabled = true;                       // 0x5a4c4c
 // vector3 has an empty inline constructor). The saved-position marker every level_player_starts slot points
 // at after an encounter; sum.symbols' ls_worldmap1_heading (0x257ed30) is its +0x10 heading. Name ours.
 navpoint ls_worldmap1_start;                                 // 0x257ed20
+#endif   // data-to-rust
 
 // 0x4fb4f0  Confidence: exact. static_init_ls_worldmap1_timer: "jmp 0x4fb500" (initialiser entry 493).
 // 0x4fb500  Confidence: exact. init_ls_worldmap1_timer: "mov ecx, 0x257ed08 / jmp GameTimer::GameTimer".
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern GameTimer ls_worldmap1_encounter_timer;
+#else
 GameTimer ls_worldmap1_encounter_timer;                      // 0x257ed08
+#endif   // data-to-rust
 
 // 0x4fb510  Confidence: exact (VC6 byte match, match24; was likely) (the discarded first game_stage_get call). level_script_table init.
 void ls_worldmap1_init()
@@ -903,7 +914,11 @@ void ls_worldmap1_leave()
 #endif
 // 0x4fd5c0  Confidence: exact. static_init_ccmd_iw: "jmp 0x4fd5d0" (initialiser entry 494).
 // 0x4fd5d0  Confidence: exact. init_ccmd_iw: console_command::console_command(this = 0x257ed50).
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_iw;
+#else
 console_command ccmd_iw("iw", "reinits worldmap", cmd_iw);   // 0x257ed50
+#endif   // data-to-rust
 
 #ifdef RUST_LS_WORLD
 #define cmd_iw cpp_cmd_iw
@@ -919,8 +934,12 @@ void cmd_iw()
 #endif
 // 0x4fd600  Confidence: exact. static_init_ccmd_random_encounters: "jmp 0x4fd610" (initialiser entry 495).
 // 0x4fd610  Confidence: exact. init_ccmd_random_encounters: console_command::console_command(this = 0x257ed10).
+#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
+extern console_command ccmd_random_encounters;
+#else
 console_command ccmd_random_encounters("random_encounters", "Toggles Random_encounters_enabled",
                                        cmd_random_encounters);   // 0x257ed10
+#endif   // data-to-rust
 
 #ifdef RUST_LS_WORLD
 #define cmd_random_encounters cpp_cmd_random_encounters

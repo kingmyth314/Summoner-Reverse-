@@ -29,7 +29,11 @@
 // ---- .bss -------------------------------------------------------------------------------------------
 // 0x55ff00 init_gr_mode_2f91a5c (the `jmp` thunk to 0x55ff10, which runs the inline gr::Mode constructor
 // 0x508160). Confidence: exact.
+#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
+extern gr::Mode gr_mode_vfx_flat_alpha;
+#else
 gr::Mode gr_mode_vfx_flat_alpha(0, 0, 0, 3, 1, 0);   // 0x2f91a5c
+#endif   // data-to-rust
 
 // The forces at one frame, then steps of at most 1/30 s until `total` seconds are covered. Written as
 // macros: the code repeats them inline at each use (the object has no inline expansion, so they were not

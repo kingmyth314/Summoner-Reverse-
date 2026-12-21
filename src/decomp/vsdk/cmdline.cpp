@@ -28,7 +28,11 @@
 #include "engine/rust/console_saves_rust.h"
 #endif
 // ---- .bss, in address order (0x2dc6ea8-0x2dc705b) ------------------------------------------
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern CmdArg cmdline_args[MAX_CMDLINE_ARGS];
+#else
 CmdArg cmdline_args[MAX_CMDLINE_ARGS];          // 0x2dc6ea8
+#endif   // data-to-rust
 // The list head. Its definition is what produces the four compiler-generated functions at the
 // start of the unit (VC6 $E pair plus the atexit destructor thunk):
 //   0x53dec0 init_cmdline_params          call 0x53ded0; jmp 0x53def0 (initialiser table 0x5889e8)
@@ -36,10 +40,18 @@ CmdArg cmdline_args[MAX_CMDLINE_ARGS];          // 0x2dc6ea8
 //   0x53def0 cmdline_params_register_dtor atexit(0x53df00)
 //   0x53df00 cmdline_params_dtor          mov ecx, &cmdline_params; jmp ~CmdLineParam
 // Confidence: exact (the argument order 0, 0, 1 is pushed as 1, 0, 0).
+#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
+extern CmdLineParam cmdline_params __asm__("vsdk_cmdline$_ZL14cmdline_params");
+#else
 static CmdLineParam cmdline_params(NULL, NULL, true); // 0x2dc7038
+#endif   // data-to-rust
 // Read before cmdline.cpp's own initialiser may have run (other files' parameters register first),
 // so it must be zero-initialised .bss, not a constructor-set member.
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern bool cmdline_params_initialized __asm__("vsdk_cmdline$_ZL26cmdline_params_initialized");
+#else
 static bool cmdline_params_initialized;         // 0x2dc7050
+#endif   // data-to-rust
 #ifdef RUST_FILES
 // The Rust port, round 7 (module files): the list head's address for the Rust (files.rs). Not original code.
 extern "C" CmdLineParam *const files_cmdline_head = &cmdline_params;
@@ -50,11 +62,16 @@ extern "C" CmdLineParam *const files_cmdline_head = &cmdline_params;
 extern "C" CmdLineParam *console_saves_cmdline_head() { return &cmdline_params; }
 extern "C" bool *console_saves_cmdline_initialized() { return &cmdline_params_initialized; }
 #endif
+#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
+extern int cmdline_num_args;
+extern char cmdline_no_options[4] __asm__("vsdk_cmdline$_ZL18cmdline_no_options");
+#else
 int cmdline_num_args;                           // 0x2dc7054
 // 0x2dc7058: the default passed to os_registry_read_string. It is a .bss address, so it cannot be
 // a string literal (VC6 puts "" in initialised .data); a zero-filled char array reads as "".
 // Label and size are ours (4 bytes up to the next unit's 0x2dc7060 ccmd object, minus padding).
 static char cmdline_no_options[4];              // 0x2dc7058
+#endif   // data-to-rust
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
