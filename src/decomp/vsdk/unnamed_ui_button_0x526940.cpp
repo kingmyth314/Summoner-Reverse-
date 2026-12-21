@@ -17,6 +17,9 @@
 #ifdef RUST_UI_GADGET
 #include "engine/rust/ui_gadget_rust.h"   // first: the Rust port's reference classes (rename windows below)
 #endif
+#ifdef RUST_EDITOR_WORLD
+#include "engine/rust/editor_world_rust.h"   // the reference class of the rename windows (Rust port round 13)
+#endif
 #include <string.h>
 #include "vsdk/ui/ui_gadgets.h"
 #include "vsdk/gr/gr.h"
@@ -45,27 +48,51 @@ void ui_button::fire_click(int right)
     }
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define ui_button ui_button_eo_cpp
+#define set_latched cpp_set_latched
+#endif
 // 0x526990  Confidence: exact.
 void ui_button::set_latched(bool latched)
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ui_button
+#undef set_latched
+#endif
     if (latched)
         flags |= UI_BUTTON_LATCHED;
     else
         flags &= ~UI_BUTTON_LATCHED;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define ui_button ui_button_eo_cpp
+#define toggle_latched cpp_toggle_latched
+#endif
 // 0x5269c0  Confidence: exact.
 void ui_button::toggle_latched()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ui_button
+#undef toggle_latched
+#endif
     if (flags & UI_BUTTON_LATCHED)
         flags &= ~UI_BUTTON_LATCHED;
     else
         flags |= UI_BUTTON_LATCHED;
 }
 
+#ifdef RUST_EDITOR_WORLD
+#define ui_button ui_button_eo_cpp
+#define is_latched cpp_is_latched
+#endif
 // 0x5269e0  Confidence: exact (`? true : false` for the shr / and al, 1). Reads the element's own hidden byte (not is_hidden()).
 bool ui_button::is_latched()
 {
+#ifdef RUST_EDITOR_WORLD
+#undef ui_button
+#undef is_latched
+#endif
     if (hidden)
         return false;
     return (flags & UI_BUTTON_LATCHED) ? true : false;
