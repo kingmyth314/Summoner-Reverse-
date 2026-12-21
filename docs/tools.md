@@ -384,6 +384,8 @@ experimental build also the `// EXPERIMENTAL_BUILD: <feature> <Key>` ones; Summo
 | `--rust` / `--rust-check` | 64-bit clang build only (2026-12-12, the [Rust pilot](future/rust-port.md#pilot-2026-12-12)): the pathfinding geometry unit also comes from Rust, and since the [second module](future/rust-port.md#second-module-pathfindingcpp-2026-12-12) (same day) the runtime part of `game/pathfinding.cpp` (24 functions) too. The tool runs `cargo build --release --target x86_64-pc-windows-gnullvm` in `src/rust/pathfinding` (until the second module `src/rust/pfgeom`; target folder `build/rust-pathfinding`, through `tools/rust-build.mjs`; a clear error when cargo is missing) and links `libpathfinding.a`. It defines `RUST_PFGEOM` and `RUST_PATHFINDING`: the ported functions become `cpp_*`, and `src/decomp/modern/rust_pfgeom.cpp` / `rust_pathfinding.cpp` forward the public names to the Rust (with `rust pathfinding:` call counters in `experimental.log`). `--rust-check` also defines `RUST_PFGEOM_CHECK` and `RUST_PATHFINDING_CHECK`: every call runs both, returns the C++ result, and logs differences and per-function counters to `experimental.log` (`[Debug] ExperimentalLog=1`; for the second module `[Debug] RustRecord=1` also records calls for `tools/pathfinding-replay.mjs`). Output: `build/<folder>-clang-x64-rust` / `-rustcheck`, `<exe>-clang-x64-rust.exe` / `-rustcheck.exe`; the normal player build is untouched |
 | `--retire M1,M2` | 64-bit clang build only (2026-12-16, the round-6 retirement pilot; round 7 made it a table of modules, `src/rust/notes/retire.md`): a `--rust` build without the listed modules' C++. Each defines `RUST_<MODULE>_RETIRED`, under which the module's unit compiles none of its ported functions (no `cpp_*` copies) and its glue no forwarders and no check code; the public names the rest of the game calls are linked straight to the Rust exports by lld's `/alternatename` (the table `RETIRE` in the tool: per module the define, unit(s), glue, header and aliases), and the address table gives their Sum.exe rows the Rust addresses. The link prints the `.text` each retired unit and glue keep. Implies `--rust`; refused with `--rust-check`. Modules: 56 since 2026-12-19 (round 11; the list is the table `RETIRE`, and an unknown name prints it). Only `khosani_lab`, `phoenix` and `ghost_rider` have aliases; the 53 `bodiesOnly` rows compile out the reference bodies and keep the glue's forwarders. The names go into the exe's file name, so a long list makes too long a name (Inferred, not tried) (none is retired from the normal `--rust` build: that is the owner's decision, module by module). The retired modules are checked across two exes: this exe against the settled reference build (below). Output: `build/<folder>-clang-x64-rust-retire-<m1>-<m2>`, `<exe>-clang-x64-rust-retire-<m1>-<m2>.exe`; other builds are untouched |
 | `--profile-units U1,U2,...` | 64-bit clang build only (2026-12-13, for the [Rust port](future/rust-port.md)'s round 2): the listed units (paths as in `vc6-matches.txt`, e.g. `game/gametarget.cpp`; an unknown name is an error) are compiled with clang's source-based coverage (`-fprofile-instr-generate -fcoverage-mapping`) and the exe links the profile runtime. At a normal exit (the agent's `quit`, which `agent.mjs stop` and `repro-run` send) the exe writes a `.profraw` where `LLVM_PROFILE_FILE` says (default `default.profraw` in the game folder); a killed exe writes none. Then `llvm-profdata merge -sparse X.profraw -o X.profdata` and `llvm-cov report` / `export` / `show -show-branches=count` with `-object` the exe from the build folder and `-instr-profile X.profdata` (all three tools are in llvm-mingw's `bin`) give calls per function, regions and both outcomes of each branch. Meant to combine with `--rust` (not run). Output: `build/<folder>-clang-x64-prof`, `<exe>-clang-x64-prof.exe`; other builds are untouched. Used for the reach of the round-2 units (`src/rust/notes/reach.md`) |
+| `--data LIST` | with `--rust`, `--rust-check` or `--retire` (2026-12-21, round 13, `src/rust/notes/data-move.md`): the C++ data objects of the listed unit groups come from Rust. LIST: switches `<group>_auto` / `<group>_hand` (groups in `tools/data-groups.mjs`), `auto` (every group's AUTO) or `all`. Each switch defines `RUST_DATA_<GROUP>_AUTO` / `_HAND` for the C++ guards and passes the cargo feature `data_<group>_auto` / `_hand`, built in a target folder of its own. `--define RUST_DATA_*` is refused (the Rust side would be missing). Output: `build/<folder>-clang-x64-rust-data-<switches>` (`-data-auto`, `-data-all`; more than three: `-data-<n>groups-<6 hex digits>`); other builds are untouched |
+| `--data-ref` | with `--rust` alone (2026-12-21): compiles the game's units with every data group off, `-fdata-sections` (each object in its own section, so its size and alignment are exact) and `-fstandalone-debug` (every type in every object's debug information), into `build/link-exp-clang-x64-rust-dataref`, and links nothing. The objects `tools/data-to-rust.mjs` and `tools/data-check.mjs` read. About 5 minutes |
 | (clang builds) | also compile `src/decomp/modern/*.cpp`, the in-source host: settings, the output window, agent mode. It stays off while SummonerFix is loaded |
 | `--force` | link with unresolved symbols (`/FORCE:UNRESOLVED`), to list what is missing |
 | `--recompile` | compile every unit again (objects are cached in `build/link/obj` by date; until 2026-11-03 a header change needed this, now a unit counts with every header it includes, directly or through other headers, found next to the including file or in the decomp include folders; the FSR shader headers still need it; **Observed** 2026-11-03: touching `new_buysell.h` recompiled exactly the 7 units that include it) |
@@ -528,6 +530,47 @@ node tools/glue-collapse.mjs build/link-exp-clang-x64-rust-retire-56modules ls_c
 
 Checked (Observed, 2026-12-20): `ls_common`, 108 of 167 callbacks collapsed; the rehearsal exe links with unresolved 0, the census
 shows them gone, and 4 level-script scenarios play identically to the settled build.
+
+## The data move: `data-to-rust.mjs --write`, `data-check.mjs`, `data-guards-check.mjs` (round 13)
+
+Added 2026-12-21 (round 13, stage 1; `src/rust/notes/data-move.md`). The C++ data objects of the game and engine units move to Rust
+by unit group (`tools/data-groups.mjs`: eleven groups by subsystem, plus `first`, wave 1's ten units), each group with two switches,
+AUTO (what the tool does alone) and HAND (the rest), all off by default. Shared object reader: `tools/data-obj.mjs`; the C++
+statement finder and guard writer: `tools/data-source.mjs`.
+
+```
+node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust --data-ref     # the reference objects, ~5 min
+node tools/data-to-rust.mjs --survey [--units RE] [--tsv FILE] [--rsdir DIR]                      # the counts, ~3 s
+node tools/data-to-rust.mjs --write [--units RE]                                                  # C++ guards and Rust files
+node tools/data-to-rust.mjs --unguard [--units RE]                                                # the guards taken out again
+node tools/data-guards-check.mjs [REV] [--units RE] [--jobs N]                                     # the guards change nothing, ~4 min
+node tools/link-build.mjs ... --rust --data first_auto                                            # a build with a group on
+node tools/data-check.mjs --build build/link-exp-clang-x64-rust-data-first_auto                    # the object-file check, ~5 s
+```
+
+**`data-to-rust.mjs --write`** reads the reference objects and the plain build's (an object only the Rust builds have is the glue's
+when it is a constant inside a `#ifdef RUST_` block, and is left alone; one the plain build folded away is data). For every object of a
+chosen unit it writes, in the C++ source, `#ifdef RUST_DATA_<GROUP>_AUTO|_HAND   // data-to-rust`, the extern declarations, `#else`, the
+original lines unchanged, `#endif   // data-to-rust`; in `src/rust/pathfinding/src/data/` the unit's generated Rust (`<group>/<unit>.rs`),
+a first `hand_<unit>.rs` it never overwrites, `mod.rs` and `manifest.tsv` (every object: unit, group, kind, symbol, exported name,
+section, size, alignment, remarks). An object with internal linkage is exported as `<unit>$<symbol>` (`__asm__` label in the C++); a
+function's static becomes a reference to an extern of its own name (`data_<symbol>`). HAND: start-up (its own start value or
+constructor runs at start-up), a vtable, a static function's address, a pointer to an object by hand, an object clang split or shrank,
+a statement it cannot read. "Address used at start-up" alone is not a reason. A reference build older than a source stops it (`--stale`
+overrides, for a source whose only change is its guards).
+
+**`data-check.mjs`** compares, per object of the groups a build has on, the reference C++ object (size from the debug information and its
+own section) with the Rust one in the library the build linked: size, alignment, constant or variable, every byte that is not a pointer,
+and each pointer's target by name and offset or, for a string literal, by its whole text. It also checks the build's own C++ objects:
+none still defines the object, and each that used it refers to the Rust name. What it cannot compare is `NOT COMPARED` and fails the run
+(`--allow-uncompared` lets it pass); objects whose value start-up code computes are checked for size, alignment and kind only and counted;
+a Rust object padded to its alignment (Rust cannot give a 24-byte array 16-byte alignment without making it 32) passes when the tail is
+zero, and is counted. `--groups LIST --lib X` checks a library or one Rust object without a build; `--cpp OBJ --rust LIB` one C++ object
+by matching names (the journal pilot).
+
+**`data-guards-check.mjs`** preprocesses every unit that differs from REV, old and new, under nine define sets (the clang builds plain,
+settled, `--rust`, `--rust-check`, `--retire` of every module and fixed; VC6 shipped, fixed and experimental) and compares the tokens.
+Equal tokens give the same object; only the debug line numbers move (`__LINE__` would show, it is expanded).
 
 ## `tools/cpp-census.mjs` (what is still C++ in the Rust game)
 
