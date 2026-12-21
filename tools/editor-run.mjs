@@ -9,7 +9,7 @@
 //   #loose NAME.tbl ...               retail tables extracted loose before the run (Save refuses files still in a .vpp)
 //   #level NAME                       C221: NAME.tbl must have "#Ambient Sounds", level_items.tbl "#Level: "NAME"" or "#End"
 // A mouse command may end in "# @at X Y Z", the world position it points at. --orig works the pixel out from the camera at that
-// moment (its camera is never quite the same); --fill (64-bit build) runs the scenario with the camera read before each such
+// moment (its camera is never quite the same); "# @at X Y Z @rel DX DY" on a drag makes its end DX DY pixels from its start; --fill (64-bit build) runs the scenario with the camera read before each such
 // command and writes the pixels into the scenario file (run it twice: a corrected click can move a later camera). The agent's
 // answer holds 16 KB, so the fill run leaves out the lines marked "#t" (typed text) and the captures.
 // The folder: the first run writes editor-run-baseline.json (the files of the clean folder); every later run first deletes, one
@@ -128,7 +128,8 @@ function pixels(answer) {   // every camera block of an agent answer -> a functi
     return { x: Math.round(640 + dot(0) / z / 0.001582), y: Math.round(311.24 - dot(3) / z / 0.0015811), behind: z <= 0 };
   });
 }
-const AT = /^(\w+(?:\s+(?:left|right))?)\s+-?\d+\s+-?\d+(.*?)\s*#\s*@at\s+(\S+)\s+(\S+)\s+(\S+)/;
+const AT = /^(\w+(?:\s+(?:left|right))?)\s+-?\d+\s+-?\d+(.*?)\s*#\s*@at\s+(\S+)\s+(\S+)\s+(\S+)(?:\s+@rel\s+(-?\d+)\s+(-?\d+))?/;
+const rest = (m, p) => (m[6] !== undefined ? ` ${p.x + Number(m[6])} ${p.y + Number(m[7])}` : m[2]);   // a drag's end
 
 const PATCH = "c3 F605D8BF5F0080740B6A0150E8DABE0F0083C40850E841D5FDFF83C40485C075DAC3";
 let code = 0, log = "";
@@ -144,7 +145,7 @@ if (!orig) {
     if (px.length)
     writeFileSync(scriptFile, raw.map((l) => {
       const m = AT.exec(l); if (!m) return l;
-      const p = px[i++]([m[3], m[4], m[5]].map(Number)), t = `${m[1]} ${p.x} ${p.y}${m[2]}   # @at ${m[3]} ${m[4]} ${m[5]}`;
+      const p = px[i++]([m[3], m[4], m[5]].map(Number)), t = `${m[1]} ${p.x} ${p.y}${rest(m, p)}   # @at ${m[3]} ${m[4]} ${m[5]}${m[6] !== undefined ? ` @rel ${m[6]} ${m[7]}` : ""}`;
       log += `fill: ${l}  ->  ${p.x} ${p.y}${p.behind || p.x < 0 || p.x > 1279 || p.y < 0 || p.y > 582 ? "  OFF SCREEN" : ""} state=\n`;
       return t;
     }).join("\n"));
@@ -179,7 +180,7 @@ if (!orig) {
     if (cmds[i][2]) {
       const m = cmds[i++][2], r = await agent("run", CAMERA.join("; ")), p = pixels(r.s)[0]([m[3], m[4], m[5]].map(Number));
       log += `at ${m[3]} ${m[4]} ${m[5]}: ${p.x} ${p.y}${p.behind ? " BEHIND" : ""} state=\n`;
-      part.push(`${m[1]} ${p.x} ${p.y}${m[2]}`);
+      part.push(`${m[1]} ${p.x} ${p.y}${rest(m, p)}`);
     }
     while (i < cmds.length && !cmds[i][2] && ms < 40000 && part.length < 150) { part.push(cmds[i][0]); ms += cmds[i][1]; i++; }
     const r = await agent("run", part.join("; ")); all += r.s;
