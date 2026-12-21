@@ -525,7 +525,7 @@ if (!x64 && (!existsSync(join(stubDir, "EAX.lib")) || flag("--recompile"))) {
 }
 
 // The Rust pilot's static library goes after the objects (cargo rebuilds it only when its sources changed).
-if (rust) { objs.push(cargoBuildRust(repo, rustFeatures ? { features: rustFeatures, tag: dataTag && !dataPilot ? "rust-pathfinding" + dataTag + (retireNames.includes("ls_common") ? "-retired_ls_common" : "") : undefined } : {})); console.log(`Rust: ${objs[objs.length - 1]}${rustCheck ? " (check mode)" : ""}`); }
+if (rust) { objs.push(cargoBuildRust(repo, rustFeatures ? { features: rustFeatures, tag: dataTag && !dataPilot ? "rust-pathfinding" + dataTag + (retireNames.includes("ls_common") ? "-retired_ls_common" : "") + (opt("--out") ? "-" + basename(out) : "") : undefined } : {})); console.log(`Rust: ${objs[objs.length - 1]}${rustCheck ? " (check mode)" : ""}`); }
 writeFileSync(join(out, "objs.rsp"), objs.map((o) => `"${o}"`).join("\r\n") + "\r\n");
 const libs = ["kernel32.lib", "user32.lib", "gdi32.lib", "winmm.lib", "advapi32.lib", "shell32.lib", "ole32.lib", "wsock32.lib",
   "ddraw.lib", "dsound.lib", "dinput.lib", "dxguid.lib", "opengl32.lib", "glu32.lib", "comdlg32.lib", "version.lib", "rasapi32.lib",
