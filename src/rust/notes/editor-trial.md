@@ -138,3 +138,90 @@ code 1 in `summonerfix.log`); it ran once that exe had ended.
     bytes (Inferred, not run).
 - The ambient sound list is empty in a retail install: `file_find_files` in `data\sounds\ambient` finds no packed sounds,
   so a name has to be typed (Observed: the list box stayed empty).
+
+## 5. Round 13, stage 1: everything else, on both exes (2026-12-21)
+
+**Summary (Observed, 2026-12-21).** Ten new scenarios cover what round 12 left out: the action lists (every level action type
+with Change, Edit and the list windows; Insert, Up, Down, Del and the hot keys), Load (level and cutscene script), placing,
+renaming, dragging and deleting each kind of object, camera navpoints, the door window, the click-object window, cutscene
+scripts, a town and the bugs C221, C222 and K220. **Every file Sum-orig.exe wrote was byte-identical to the settled build's**, with two
+exceptions that come from the mouse, not from the code: a navpoint moved with a Pos drag (each exe's drag follows its own
+camera: `-214.76, -13.08, 68.07` against `-214.97, -13.02, 68.19`), and a camera navpoint, which takes the camera's eye position (C222
+run). No decompilation error was found, so the C++ is unchanged. With round 12's `editor-masad`, 101 of the unit's 121 bodies ran
+(coverage build, below). The C++ editor can be the porters' reference for everything in the table.
+
+**How it is run (new tool, `tools/editor-run.mjs`).** One scenario file drives both exes. The 64-bit build runs it through
+`repro-run.mjs` (frame mode). Sum.exe gets the same commands by wall clock, after the input patch of section 1, which the tool
+pokes in at the scenario's `poke 5fbfd8 81`. The tool works only in a folder whose name says "editor". It also:
+- puts the tables named by `#loose` in place, extracted from `tables.vpp`;
+- checks C221's lines;
+- stops its own exe, by name, at a time limit (300 s) or when the game and table folders grow by more than 50 MB;
+- collects every new or changed `.tbl`, `.bak` and `.int` file;
+- deletes the files the editor left (only those, one by one).
+
+The cameras of the two exes never agree: Sum.exe's starts turned by a different angle after the load. So a click that must hit something
+ends in `# @at X Y Z`, a world position. `--orig` reads the eye (`gr_eye_matrix`, `gr_eye_pos`) just before the click and works
+out the pixel. `--fill` does the same in a 64-bit run and writes the pixels into the scenario file. The mapping is a linear fit
+of the editor's mouse ray at five points, the same in both exes: x/z = (cx − 640) · 0.001582, y/z = (311.24 − cy) · 0.0015811,
+for a 1280×720 capture. Positions placed by a click are poked to fixed values afterwards (`poke` of `navpoints[i].pos`).
+
+**What made Sum.exe runs fail, and is not a difference (Observed).** A wall-clock run sometimes loses a click (part 1 of the
+actions on its first try; a later objects run lost several Next clicks), and once the original exited at start-up
+(`ExitProcess(0)`). Each was run again, and the result is the one in the table. Frame-mode runs of the 64-bit build never varied.
+
+| Function group (bodies) | Tried | Same as Sum.exe | Scenario |
+|---|---|---|---|
+| frame, picking, ray tests, markers, update_buttons, handle_input (`script_editor_frame`, `pick_hover`, `ray_hit_object`, `draw_navpoints`, `draw_marker`, `update_buttons`, `handle_input`, `no_window_open`, `decimal_filter_cb`) | yes | yes | all |
+| UI build and close (`create_ui`, `close`, `sync_cutscene_button`, `clear_selection`, `set_status`) | yes | yes | all |
+| selection panel and action list (`show_selection_panel`, `fill_action_list`, `script_action_format`, `store_string`) | yes | yes | editor-actions-1..3 |
+| add / insert / delete / up / down / Change / Edit (`add_action_cb`, `action_type_allowed`, `delete_action_cb`, `delete_selected_action`, `action_up_cb`, `action_down_cb`, `change_cb`, `edit_button_cb`, `fill_action_lists`, `action_window_cb`, `apply_action_params`, `script_create`, `default_action_navpoint`, `params_window_cb`, `params_ok_cb`) | yes | yes | editor-actions-1..3, editor-cutscene |
+| mode, Pos / Ori / Y, New, Del, Prev / Next, name box (`mode_button_cb`, `choice_ok_cb`, `choice_listbox_cb`, `on_pos_ori`, `on_new`, `add_navpoint`, `add_camera_navpoint`, `on_delete`, `navpoint_in_use`, `script_replace_navpoint_references`, `on_prev_next`, `select_prev`, `select_next`, `select_first`, `focus_selection`, `name_inputbox_cb`, `navpoint_set_name`) | yes | yes, except the dragged position (mouse) | editor-objects, editor-c222 |
+| Pause, < Time (`on_pause`, `on_time_back`) | yes | yes | editor-objects |
+| creature: New list, placing, creature window (`new_ok_cb`, `new_listbox_cb`, `place_creature`, `show_creature_info`, `creature_level_cb`, `creature_ok`) | yes | yes (round 12) | editor-masad |
+| level item and ambient windows (`show_level_item`, `level_item_listbox_cb`, `level_item_ok`, `list_ambient_sounds`, `ambient_name_cb`, `ambient_listbox_cb`, `ambient_ok`) | yes | yes (round 12; C221 run) | editor-masad, editor-c221 |
+| door window (`list_door_sounds`, `door_sound_radio_cb`, `door_sound_listbox_cb`, `door_field_cb`, `door_locked_cb`, `door_skill_cb`, `door_key_listbox_cb`, `door_ok`, `door_cancel_cb`) | yes | yes | editor-door-1, editor-door-2 |
+| click-object window (`show_door_lock`, `door_item_cb`, `door_lock_item_listbox_cb`, `door_lock_give_checkbox_cb`, `door_lock_value_cb`, `door_lock_ok_cb`) | yes | yes | editor-door-2 |
+| Save (`save_button_cb`, `show_script_dialog`, `save_ok_cb`, `save_name_cb`, `script_save_files`, `script_write_level_script`, `script_write_navpoint`, `script_write_objects`, `qsort_cmp_strptr`, `script_save`) | yes | yes | all |
+| table writers (`script_write_level_table`, `level_items_write_table`) | yes | yes; C221 in both | editor-masad, editor-c221 |
+| Load (`on_load`, `list_scripts`, `list_scripts_filter_cb`, `load_listbox_cb`, `load_kind_radio_cb`, `load_ok_cb`, `load_selected_script`) | yes | yes | editor-cutscene |
+| cutscene script (`cutscene_button_cb`) | yes | yes | editor-cutscene |
+| **not run:** the Cancel buttons (`new_cancel_cb`, `save_cancel_cb`, `load_cancel_cb`, `ambient_cancel_cb`, `params_cancel_cb`, `choice_cancel_cb`, `creature_cancel_cb`, `level_item_cancel_cb`), `door_lock_remove_cb`, the type-ahead boxes (`script_name_cb`, `ambient_field_cb`, `door_sound_inputbox_cb`, `door_key_cb`, `level_item_cb`, `level_item_count_cb`), `save_kind_radio_cb`, the console commands `remove_nav` and `render_s3d_navpoints` with `script_remove_redundant_npc_navpoints` and `script_character_uses_navpoint` | no | Unknown | (none) |
+
+The coverage numbers come from `link-build --profile-units game/unnamed_script_editor_0x4de0b0.cpp` (settled defines). Nine scenarios plus
+`editor-masad` were merged with `llvm-profdata`. In all, 101 of the unit's 121 bodies ran, counting the static initialiser
+`script_action_defaults`. The 20 that did not are the last row.
+
+**Findings (Observed in both exes, 2026-12-21, unless marked).**
+- **Load lists loose files only.** The cutscene script list stayed empty until `barbarian-intro_cscript.tbl` was put loose; the
+  level script list shows `masad_script.tbl` only because the tool puts it loose. This is the same as the ambient and door sound lists
+  (round 12). Neither radio button looked checked after a click on "Cutscene scripts", in both exes.
+- **K220 (door window).** Both exes show the door sounds' min range, volume and roll-off as `.0`. The trial expected the 32-bit and
+  64-bit varargs to show different text here, and they do not. The sound list is empty (packed sounds), so OK stores no sound
+  at all: after OK, `LAB-Rm1-SDoor01` lost both of its sound lines in the saved script, in both exes (worse than K220's "values 0").
+- **Deleting a navpoint whose only user is dead is not refused.** `navpoint_in_use` checks living characters only. Del removed
+  `$npc037`, the dead barbarian's start; the saved barbarian then starts at a neighbouring navpoint (`$npc038`, or `$npc039` after a second
+  deletion). This is the game-bugs entry "deleting a navpoint" (dead characters), now seen in the game.
+- **C222.** With `navpoint_count` poked to 750, Navpoint-mode New is refused and Camera-mode New is not: the count became 751.
+  In Sum.exe `navpoints[750]` overwrote `ccmd_door_toggle` (peek of `0x24ed5f0` showed `$camera001`); the 64-bit build wrote
+  the record over whatever follows its table. Neither crashed in the run. Save then wrote one empty line for each of the 638 unused records.
+- **C221.** The level table lost its `#Ambient Sounds` line after the level had loaded, then an ambient sound was changed and Save
+  pressed. In both exes Save wrote the script, then a `0.int` **in the game folder** grew without end (16 to 64 MB before the 5 MB
+  watcher stopped the exe). First try (my mistake, 2026-12-21): with the line removed *before* the load, the level load stops
+  with a modal "Expected "#Ambient Sounds"" box (parse.cpp line 582), which stayed on the desktop until the exe was killed.
+  The tool now removes the line after a named capture (`#strip-after`).
+- **Saving a loaded cutscene script dropped its object records.** After Load of `barbarian-intro_cscript.tbl` and Save, the file
+  kept its navpoints (and the new `$cut001`), but `#Objects` was empty: Joseph's and the barbarian's `+No create` records, and the
+  actions added to Joseph, were gone. The same in both exes. Cause Unknown (not read; Inferred: `script_write_objects` finds the
+  records by the characters' handles, which a loaded but unplayed cutscene script may not have).
+- **Typed names.** `$` and capitals need Shift (`keydown LShift`). Only the 64-bit build's `key K N` holds for N frames, where Sum.exe's holds for N ms.
+  The scenarios therefore turn the camera with `keydown`, `wait`, `keyup`.
+- **The 16 KB answer.** An agent answer is cut at 16 KB (modern/agent.cpp), so a long scenario's `LATE` lines can be lost.
+  The scenarios are split to stay under it, and the tool warns when an answer reaches the limit.
+
+**Scenarios** (`tools/repro/`, all for `tools/editor-run.mjs`): `editor-actions-1`, `-2`, `-3`, `editor-objects`, `editor-door-1`,
+`editor-door-2`, `editor-cutscene`, `editor-town`, `editor-c222`, `editor-c221` (only with `--grow 5`).
+
+**On `--rust` (Observed, 2026-12-21; main 3ef9368b, with helper_b's editor input in `input_os.rs`).** The editor itself is still C++ there.
+`editor-actions-2`, `editor-door-2` and `editor-objects` wrote files byte-identical to the settled build's.
+A first `--rust` run of `editor-actions-2` differed in two navpoints. The cause was my scenario file, not the build: it had been
+regenerated without its filled pixels (`640 500`). Filled again, the scenario gave the same file on all three builds (Sum.exe, settled, `--rust`).

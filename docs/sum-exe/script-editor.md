@@ -37,6 +37,13 @@ refuses a file that is still inside a `.vpp` ("read-only ... Make sure you have 
 files into the game folder itself. Details, the patch and the file comparison with the 64-bit build:
 [editor-trial.md](../../src/rust/notes/editor-trial.md).
 
+{: .important }
+**Tested 2026-12-21 (round 13), Sum.exe against the 64-bit build** (**observed**): the action lists, Load, placing, renaming,
+dragging and deleting each kind of object, camera navpoints, the door and click-object windows, a cutscene script, a town, C221
+and C222 wrote byte-identical files in both, except positions that follow the mouse. Load lists only loose script files; the door
+window shows its sound values as `.0` and, with no sound in its list (packed sounds), its OK removes the door's sounds; saving a
+loaded cutscene script dropped its object records. Details: [editor-trial.md](../../src/rust/notes/editor-trial.md), section 5.
+
 ## How the editor is switched on
 
 ### The gate

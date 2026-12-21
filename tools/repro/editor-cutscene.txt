@@ -1,0 +1,216 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl barbarian-intro_cscript.tbl
+# Round 13 (2026-12-21), script editor tester: Load, cutscene scripts, Save under a new name. Run with tools/editor-run.mjs
+# (its own folder, editor-test). The Load list shows loose files only (Observed in both exes), so the cutscene script is put loose.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 500
+wait 1500
+capture c00
+wait 200
+# Load: the level list (masad_script.tbl), its row, Load (level_script_reload)
+click 236 422
+wait 500
+capture c01
+wait 200
+click 338 146
+wait 450
+click 546 242
+wait 1500
+capture c02
+wait 200
+# Load again: the Cutscene scripts radio, the row, Load
+click 236 422
+wait 500
+click 465 213
+wait 600
+capture c03
+wait 200
+click 338 146
+wait 450
+capture c04
+wait 200
+click 546 242
+wait 1500
+capture c05
+wait 200
+# the Cutscene Script button (now shown), Joseph clicked
+click 565 440
+wait 500
+click 639 328   # @at -213.81 -12.18 63.53
+wait 600
+capture c06
+wait 200
+# cutscene actions: synch (Edit 4), replace weapon (list row 1), one hand (Edit 1), say
+click 477 404
+wait 500
+click 513 295
+wait 450
+click 498 379
+wait 500
+click 593 404
+wait 500
+click 530 222
+wait 450
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 4   #t
+wait 60   #t
+wait 200
+click 408 302
+wait 400
+click 477 404
+wait 500
+click 513 368
+wait 450
+click 498 379
+wait 500
+capture c07
+wait 200
+click 513 27
+wait 450
+click 498 379
+wait 500
+capture c08
+wait 200
+click 477 404
+wait 500
+click 513 392
+wait 450
+click 498 379
+wait 500
+click 593 404
+wait 500
+click 530 222
+wait 450
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 1   #t
+wait 60   #t
+wait 200
+click 408 302
+wait 400
+click 477 404
+wait 500
+click 513 161
+wait 450
+click 498 379
+wait 500
+capture c09
+wait 200
+# Navpoint mode, New, a click: a $cut navpoint (cutscene_navpoints[3], position poked)
+click 692 404
+wait 500
+click 659 319
+wait 450
+click 662 391
+wait 500
+click 659 440
+wait 500
+click 308 273   # @at -217.5 -13.20 70.5
+wait 600
+poke 256b7f4 00
+poke 256b7f5 80
+poke 256b7f6 59
+poke 256b7f7 c3
+poke 256b7f8 33
+poke 256b7f9 33
+poke 256b7fa 53
+poke 256b7fb c1
+poke 256b7fc 00
+poke 256b7fd 00
+poke 256b7fe 8d
+poke 256b7ff 42
+wait 100
+capture c10
+wait 200
+# Save: the dialog is set to the cutscene script; the name changed to edtest (filename edtest_cscript.tbl)
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+capture c11
+wait 200
+click 427 153
+wait 450
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key E   #t
+wait 60   #t
+key D   #t
+wait 60   #t
+key T   #t
+wait 60   #t
+key E   #t
+wait 60   #t
+key S   #t
+wait 60   #t
+key T   #t
+wait 60   #t
+wait 200
+capture c12
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 200
+wait 1000
+capture c13
+wait 200
+waitframes 60
+atframe 9000

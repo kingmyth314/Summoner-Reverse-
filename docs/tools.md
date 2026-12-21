@@ -1085,6 +1085,27 @@ reference (the units' bodies, the derived reference classes, `allocators_cpp`'s 
 heap of the driver, a test Mempool, the common block), rows per function; links with `-force:unresolved` (the units' other callees
 are never reached; a name the test does reach and nobody defines jumps to nowhere, so a crash there means a missing stand-in).
 
+### `tools/editor-run.mjs` (the script editor on both exes; round 13, added 2026-12-21)
+
+Plays one script editor scenario (`tools/repro/editor-*.txt`) in the editor's own test folder (default
+`%USERPROFILE%\SummonerToolchain\editor-test`; it refuses a folder whose name does not say "editor", the shared test folders and an exe
+whose name does not say "editor") and collects every file the editor wrote.
+
+`node tools/editor-run.mjs --script S --exe NAME --out DIR [--orig] [--fill] [--limit SEC] [--grow MB] [--extra "repro-run options"]`
+
+- Without `--orig` it runs `repro-run.mjs` (frame mode, a 64-bit build); with `--orig` it drives `Sum-orig.exe` by wall clock through
+  `agent.mjs`: the menu's Load of `savetest\repro.sav`, the scenario's commands in batches, and the input patch of
+  `src/rust/notes/editor-trial.md` (section 1) right after the scenario's `poke 5fbfd8 81`. `Sum-orig.exe` runs go through the `orig` lock.
+- Header lines: `#save`, `#loose` (tables extracted from `tables.vpp` into `data\scripts` / `data\tables` / `data\tables\levels`; Save refuses packed
+  files), `#level` (C221's lines checked first), `#strip NAME LINE` with `#strip-after CAPTURE` (the C221 scenario only), `#noc221`.
+- A mouse command ending in `# @at X Y Z` (and, for a drag, `@rel DX DY`) is aimed at that world position: `--orig` reads the eye just
+  before it, `--fill` writes the pixels into the scenario from a 64-bit run (run it twice). Lines ending in `#t` (typing) and captures
+  are left out of the fill run, so the agent's answer stays under its 16 KB.
+- Safety: its own exe is stopped at `--limit` (300 s) or when the four folders grow by more than `--grow` MB (50). The first run writes
+  `editor-run-baseline.json`; every run first deletes the `.tbl`, `.bak` and `.int` files of the four folders that are not in it, one by one.
+- Output: the new and changed files, `files.txt`, the agent's answer, PNG copies of the run's captures.
+- Results and the scenarios: `src/rust/notes/editor-trial.md`, section 5.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

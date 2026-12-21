@@ -1,0 +1,234 @@
+#save testsaves/playthrough/pt-11-khosani-lab-arrival.sav
+#level KhosaniLab
+#loose khosanilab_script.tbl KhosaniLab.tbl level_items.tbl
+# Round 13 (2026-12-21), script editor tester: the door window edited (sounds, ranges, lock, key) and the click-object window. Run with tools/editor-run.mjs (its own folder, editor-test).
+# The camera is turned with the Left key (held 700 ms, three times); aimed clicks end in "# @at X Y Z".
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 500
+wait 1500
+keydown Left
+wait 700
+keyup Left
+wait 1000
+keydown Left
+wait 700
+keyup Left
+wait 1000
+keydown Left
+wait 700
+keyup Left
+wait 1000
+click 692 404
+wait 500
+click 659 358
+wait 450
+click 662 391
+wait 500
+click right 714 217   # @at -37.86 39.82 91.63
+wait 800
+capture m1
+wait 200
+# Opening sound: list row 2; Min range 5.5, Volume 0.7, Roll-off 0.05 (raised to 0.1) with Tab between
+click 338 127
+wait 450
+click 371 173
+wait 450
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 5   #t
+wait 60   #t
+key Period   #t
+wait 60   #t
+key 5   #t
+wait 60   #t
+wait 200
+key Tab
+wait 200
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 0   #t
+wait 60   #t
+key Period   #t
+wait 60   #t
+key 7   #t
+wait 60   #t
+wait 200
+key Tab
+wait 200
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 0   #t
+wait 60   #t
+key Period   #t
+wait 60   #t
+key 0   #t
+wait 60   #t
+key 5   #t
+wait 60   #t
+wait 200
+key Tab
+wait 200
+capture m2
+wait 200
+# Closing radio, its list row 0; then Locked off and on, skill 75, key list row 1
+click 463 69
+wait 450
+click 338 102
+wait 450
+capture m3
+wait 200
+click 295 201
+wait 450
+click 295 201
+wait 450
+click 591 202
+wait 450
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 7   #t
+wait 60   #t
+key 5   #t
+wait 60   #t
+wait 200
+key Enter
+wait 200
+click 348 246
+wait 450
+capture m4
+wait 200
+click 546 308
+wait 600
+# Click object mode: right click on the same door object (a new click record), message, Give item, 25, OK; then the window again
+click 692 404
+wait 500
+click 659 371
+wait 450
+click 662 391
+wait 500
+click right 714 217   # @at -37.86 39.82 91.63
+wait 800
+capture m5
+wait 200
+click 348 111
+wait 450
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+keydown LShift   #t
+key L   #t
+wait 60   #t
+keyup LShift   #t
+key O   #t
+wait 60   #t
+key C   #t
+wait 60   #t
+key K   #t
+wait 60   #t
+key E   #t
+wait 60   #t
+key D   #t
+wait 60   #t
+key Space   #t
+wait 60   #t
+key T   #t
+wait 60   #t
+key I   #t
+wait 60   #t
+key G   #t
+wait 60   #t
+key H   #t
+wait 60   #t
+key T   #t
+wait 60   #t
+key Period   #t
+wait 60   #t
+wait 200
+click 295 201
+wait 450
+click 591 202
+wait 450
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 2   #t
+wait 60   #t
+key 5   #t
+wait 60   #t
+wait 200
+key Enter
+wait 200
+capture m6
+wait 200
+click 546 308
+wait 600
+click right 714 217   # @at -37.86 39.82 91.63
+wait 800
+capture m7
+wait 200
+key Enter
+wait 200
+wait 500
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+click 546 218
+wait 3000
+key Enter
+wait 200
+wait 1000
+capture m8
+wait 200
+waitframes 60
+atframe 9000
