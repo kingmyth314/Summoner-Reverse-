@@ -14,6 +14,9 @@
 // answer holds 16 KB, so the fill run leaves out the lines marked "#t" (typed text) and the captures.
 // The folder: the first run writes editor-run-baseline.json (the files of the clean folder); every later run first deletes, one
 // by one, the files of the four folders that are not in it (a run stopped from outside leaves the editor's files behind).
+//   #strip NAME.tbl LINE              (C221 only) the lines that are exactly LINE are taken out of the loose NAME.tbl once the run
+//                                     has written the capture named by "#strip-after CAPTURE" (the level has loaded by then: the
+//                                     level load itself parses the table and stops with a modal error box without the line, 2026-12-21)
 //   #noc221                           only the C221 scenario: skip that check (the watcher's limit is its safety)
 // Safety: refuses the shared test folders and any folder whose name does not say "editor"; kills its own exe at the time limit or
 // when the table folders and the game folder's own files grow by more than --grow MB (50); deletes only the tables it put there
@@ -87,8 +90,17 @@ if (level && !head("noc221").length) {
 const start = size(), t0 = Date.now();
 let killed = "", done = false, peak = 0;
 const kill = () => { try { execFileSync("taskkill", ["/IM", exe, "/F"], { stdio: "ignore" }); } catch {} };
+const stripAfter = head("strip-after")[0];
+let stripped = !stripAfter;
+const strip = () => {
+  for (const st of head("strip")) {
+    const m = /^(\S+)\s+(.*)$/.exec(st), p = m && placed.find((q) => basename(q).toLowerCase() === m[1].toLowerCase());
+    if (p) writeFileSync(p, Buffer.from(readFileSync(p, "latin1").split("\r\n").filter((l) => l !== m[2]).join("\r\n"), "latin1"));
+  }
+};
 const watch = (async () => {
   while (!done) {
+    if (!stripped) { const c = join(game, "agent", `${stripAfter}.bmp`); if (existsSync(c) && statSync(c).mtimeMs >= t0) { strip(); stripped = true; console.log("stripped"); } }
     const g = size() - start; peak = Math.max(peak, g);
     if (g > growMax) { killed = `grew by ${(g / 1048576).toFixed(1)} MB`; kill(); return; }
     if (Date.now() - t0 > limitMs) { killed = `time limit ${limitMs / 1000} s`; kill(); return; }
