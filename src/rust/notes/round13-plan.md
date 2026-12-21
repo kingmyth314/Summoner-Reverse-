@@ -1,6 +1,7 @@
 # Round 13 of the Rust port: plan (draft, 2026-12-21)
 
-Drafted on 2026-12-21 at the owner's request, after round 12 (pushed, 414e4736). **Not launched**: it waits for the owner's go. A separate agent reviewed the
+Drafted on 2026-12-21 at the owner's request, after round 12 (pushed, 414e4736). *(Was: "Not launched: it waits for the owner's go.")* **Stage 1 launched on 2026-12-21 at 16:45** from 218c66c7 with 5
+agents, after the owner's go. Stage 2 waits for the gate. A separate agent reviewed the
 draft against the code the same day (its main findings were checked by the lead), then the advisor reviewed the result. Both are worked in.
 
 ## Summary
