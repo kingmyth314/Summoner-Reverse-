@@ -1,0 +1,395 @@
+# testsaves/02-iron-golem.sav (the Lenele sewers; Joseph, Flece)
+# Round-12 writer, 2026-12-20, WRITTEN WITHOUT A RUN. RECON for the spell scenarios (lane object_life:
+# spell_cast_execute), not for acceptance: for each hero (F5, F6; the party line after each key names the
+# current one) and each spell with a target in spells.tbl, calli of character_cast_spell (0x42af30, the spell list's
+# function; harness), then peek hud_target_mode (0x58bdb8: 0 = waits for a character, 1 = for a place, -1 = the
+# spell was refused: no cast move, too little skill, AP or a cooldown) and ui_pending_use_skill (0x5bd8ec), then
+# hud_target_mode poked back to -1 (one byte at a time). No click, so nothing is cast and nobody moves. Heroes raised
+# to level 40 first (xpto spends the skill points), max_skills (no cooldowns). Spells tried: 0x0 0x1 0x2 0x7 0x8 0x9 0xa 0xb 0xc 0xf 0x10 0x11 0x12 0x13 0x14 0x19 0x1a 0x1d 0x20 0x21 0x22 0x23 0x24.
+# 596 frames = 10 s.
+#ini ConsoleKeys Numpad3=max_skills
+atframe 100
+info
+party
+postkey Numpad3
+xpto Joseph 40
+xpto Flece 40
+atframe 200
+postkey F5
+atframe 210
+party
+atframe 220
+calli 42af30 0x0 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 226
+calli 42af30 0x1 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 232
+calli 42af30 0x2 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 238
+calli 42af30 0x7 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 244
+calli 42af30 0x8 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 250
+calli 42af30 0x9 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 256
+calli 42af30 0xa 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 262
+calli 42af30 0xb 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 268
+calli 42af30 0xc 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 274
+calli 42af30 0xf 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 280
+calli 42af30 0x10 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 286
+calli 42af30 0x11 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 292
+calli 42af30 0x12 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 298
+calli 42af30 0x13 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 304
+calli 42af30 0x14 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 310
+calli 42af30 0x19 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 316
+calli 42af30 0x1a 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 322
+calli 42af30 0x1d 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 328
+calli 42af30 0x20 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 334
+calli 42af30 0x21 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 340
+calli 42af30 0x22 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 346
+calli 42af30 0x23 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 352
+calli 42af30 0x24 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 378
+postkey F6
+atframe 388
+party
+atframe 398
+calli 42af30 0x0 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 404
+calli 42af30 0x1 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 410
+calli 42af30 0x2 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 416
+calli 42af30 0x7 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 422
+calli 42af30 0x8 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 428
+calli 42af30 0x9 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 434
+calli 42af30 0xa 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 440
+calli 42af30 0xb 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 446
+calli 42af30 0xc 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 452
+calli 42af30 0xf 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 458
+calli 42af30 0x10 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 464
+calli 42af30 0x11 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 470
+calli 42af30 0x12 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 476
+calli 42af30 0x13 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 482
+calli 42af30 0x14 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 488
+calli 42af30 0x19 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 494
+calli 42af30 0x1a 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 500
+calli 42af30 0x1d 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 506
+calli 42af30 0x20 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 512
+calli 42af30 0x21 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 518
+calli 42af30 0x22 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 524
+calli 42af30 0x23 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 530
+calli 42af30 0x24 0
+peek 58bdb8 4
+peek 5bd8ec 4
+poke 58bdb8 ff
+poke 58bdb9 ff
+poke 58bdba ff
+poke 58bdbb ff
+atframe 596
+party
+info
