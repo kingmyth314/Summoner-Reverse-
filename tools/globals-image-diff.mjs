@@ -20,7 +20,7 @@ import { readExe } from "./exe-objects.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const valued = new Set(["--exe-a", "--exe-b", "--max", "--show", "--known"]);
+const valued = new Set(["--exe-a", "--exe-b", "--max", "--show", "--known"]);   // flags: --constants, --moved
 const files = args.filter((a, i) => !a.startsWith("--") && !valued.has(args[i - 1]));
 const constants = args.includes("--constants");
 if (!opt("--exe-a") || !opt("--exe-b") || (constants ? files.length : files.length !== 2)) {
@@ -45,7 +45,10 @@ function readImage(file, exe) {
       const regions = [];
       for (let i = 0; i < n; i++, p += 24) regions.push([b.readBigUInt64LE(p), b.readBigUInt64LE(p + 8), b.readUInt32LE(p + 16)]);
       if (size !== exe.imageSize) throw new Error(`${file}: the image is ${size} bytes, ${exe.path} ${exe.imageSize}: another exe`);
+      // the read-only sections from the exe file (an object one build keeps read-only and the other writable is compared too);
+      // the writable ones are all in the image (a block it leaves out is zero)
       cur = { label, base, mem: Buffer.alloc(size), regions };
+      readOnly(exe, cur.mem, base);
       points.push(cur);
     } else if (tag === 0x43) {
       const rva = b.readUInt32LE(p), len = b.readUInt32LE(p + 4);
@@ -55,6 +58,24 @@ function readImage(file, exe) {
     else throw new Error(`${file}: bad record at ${p - 4}`);
   }
   return points;
+}
+// The read-only sections as loaded at BASE: the file's bytes with the base relocations applied (the exe loads where the
+// system puts it; the file's addresses are for its preferred base).
+function readOnly(exe, mem, base) {
+  const ro = exe.sections.filter((s) => !/^\.debug/.test(s.name) && !(s.ch & 0x80000000));
+  for (const s of ro) exe.file.copy(mem, s.rva, s.raw, s.raw + Math.min(s.rawSize, s.vsize || s.rawSize));
+  const delta = base - BigInt(exe.base), rel = exe.sections.find((s) => s.name === ".reloc");
+  if (!delta || !rel) return;
+  const b = exe.file;
+  for (let p = rel.raw; p + 8 <= rel.raw + rel.vsize;) {
+    const page = b.readUInt32LE(p), size = b.readUInt32LE(p + 4);
+    if (size < 8) break;
+    for (let q = p + 8; q + 2 <= p + size; q += 2) {
+      const e = b.readUInt16LE(q), at = page + (e & 0xfff);
+      if (e >> 12 === 10 && ro.some((s) => at >= s.rva && at < s.rva + s.vsize)) mem.writeBigUInt64LE((mem.readBigUInt64LE(at) + delta) & 0xffffffffffffffffn, at);
+    }
+    p += size;
+  }
 }
 // The constants: the exe file's own bytes, at its preferred base, no memory outside it.
 function constImage(exe) {
@@ -71,7 +92,8 @@ const ours = (o) => !/\.\d+$|^_ZT[VIS]/.test(o.sym) && ( /^(game|vsdk)_/.test(o.
 const keyOf = (o) => { const u = /^([a-z]+_[A-Za-z0-9_]+)\$/.exec(o.sym); return u ? `${u[1]}$${o.name}` : o.local ? `${o.unit}$${o.name}` : o.name; };
 function pick(exe) {
   const m = new Map();
-  for (const o of exe.objects) if (ours(o) && o.writable !== constants && o.size > 0) { const k = keyOf(o); if (!m.has(k)) m.set(k, o); }
+  // the images: every object (a read-only one from the exe file); --constants: the read-only ones
+  for (const o of exe.objects) if (ours(o) && (!constants || !o.writable) && o.size > 0) { const k = keyOf(o); if (!m.has(k)) m.set(k, o); }
   return m;
 }
 const [MA, MB] = ex.map(pick);
@@ -84,6 +106,9 @@ for (const [k, a] of MA) {
   if (b && !usedB.has(b)) { pairs.push([a, b]); usedB.add(b); } else onlyA.push(a);
 }
 for (const b of MB.values()) if (!usedB.has(b)) onlyB.push(b);
+// The objects one exe takes from Rust and the other from C++ (the data that moved): listed with --moved.
+const moved = pairs.filter(([a, b]) => (a.unit === "rust") !== (b.unit === "rust"));
+console.log(`${moved.length} objects are C++ in one exe and Rust in the other${args.includes("--moved") ? ":\n  " + moved.map(([a, b]) => `${a.unit}:${a.sym} | ${b.unit}:${b.sym}`).join("\n  ") : " (--moved lists them)"}`);
 
 // ---- a word ------------------------------------------------------------------------------------------------------------
 // wide false: a 32-bit half. The heaps of this process lie below 4 GB (Observed 2026-12-20), so a half can hold a heap address

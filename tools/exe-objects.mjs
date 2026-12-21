@@ -13,7 +13,8 @@ const cstr = (b, o) => { const e = b.indexOf(0, o); return b.toString("latin1", 
 // The port's renames inside a mangled or plain name: cpp_x and the reference classes X_cpp, X_ol_cpp, X_win_cpp ...
 const bareId = (id) => id.replace(/^cpp_(?=[A-Za-z_])/, "").replace(/_(?:[a-z0-9]{1,4}_)?cpp$/, "");
 export function normalName(sym) {
-  let s = sym.replace(/^[a-z]+_[A-Za-z0-9_]+\$(?=[A-Za-z_])/, "");
+  // ".rel": clang's name for a constant that holds addresses (read-only after relocation)
+  let s = sym.replace(/^[a-z]+_[A-Za-z0-9_]+\$(?=[A-Za-z_])/, "").replace(/\.rel$/, "");
   if (/^_Z/.test(s)) {
     let out = "", i = 0;
     while (i < s.length) {

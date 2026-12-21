@@ -1060,6 +1060,10 @@ callbacks). `repro-run.mjs --startuplists` writes `TRACE.startup.txt`.
   any other word by its bytes), an address without a name reported. Keep a copy of the exe with each image: an image read with another
   build's exe is nonsense.
 - `--constants --exe-a EXE --exe-b EXE`: the same for the read-only data, from the exe files.
+- `--moved` lists the objects that are C++ in one exe and Rust in the other. Read-only objects are compared in the images too (from
+  the exe file, relocated to where the exe was loaded).
+- The table image's `surface_types` and `feedback` read `game/gamesound.cpp`'s file statics by their link symbols since 2026-12-21 (before,
+  through the address table, which has no row for a file static: they read other bytes; `src/rust/notes/table_image.md`).
 
 ### Round 12, step 0 (helper_a, added 2026-12-20)
 

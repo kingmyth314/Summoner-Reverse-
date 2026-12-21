@@ -287,3 +287,24 @@ one test folder, the worktree's settled build and its `--rust` build with `RUST_
 - **The planted swap** (section 3 of startup.md): `winmain` shows 4 objects differ, the links of the swapped parameters
   (`cmdline_param_eax: +0 cmdline_param_pack | cmdline_param_glide`).
 - **Speed:** the compare takes about 6 s per pair of images (not measured beyond `time`; the machine is shared).
+
+## The table image reads gamesound.cpp's statics by their symbols (round 13, 2026-12-21, helper_b)
+
+**Correction (Observed 2026-12-21, game agent and helper_a, `R13\lead\requests.md`):** the two tables `surface_types` and `feedback`
+read `game/gamesound.cpp`'s file statics through the Sum.exe address table (`modern_sum_va(0x941bd8)` and five more). The address table
+has no row for a file static (`tools/addr-table.mjs`), so those addresses landed inside a neighbouring row: settled and `--rust` read
+other bytes (`feedback` showed what look like sound handles), the same in both, so they compared equal; `--rust --data first_auto`
+read others again and differed at every point. The game was never wrong (its sound traces were identical), the device was.
+- **Now:** `table_image.cpp` finds them by their link symbols in the exe's own symbol table: the data tool's `game_gamesound$<symbol>`
+  first (Rust defines it), then the C++ `_ZL...` symbol. These two were the only tables read through the address table (6 addresses);
+  every other table is read through its C++ declaration, which the linker resolves to whichever side defines it.
+- **Checked (Observed):** short Undead Rider load (120 frames), one folder, settled twice, `--rust`, `--rust --data first_auto`, with
+  `--tableimage-dump feedback,surface_types`: all four table images identical (2 points, 142 table images). `feedback` now reads
+  `num_feedback_sounds 37`, first-sound indices that rise (`1c1c1e1e1f...`), counts 0 to 3 and chances of mostly 100 (`0x64`);
+  `surface_types` 0 at `init` and 13 after the level load (the level's table).
+- **The globals image on wave 1** (same runs): 3,385 objects in both settled and `first_auto`; 170 of them are C++ in one exe and Rust in
+  the other (`--moved` lists them), against 23 for plain `--rust`. Of the 150 objects of group `first_auto` 147 are compared; the other 3
+  have no C++ object to compare with (`feedback_event_names` has no debug information in the C++ build, `options_sfx_slider_size` and
+  `char_types_initialized` are folded or dropped by clang). `winmain`: all identical; `init`: the same three explained objects as plain
+  `--rust`. The images now also compare read-only objects (from the exe file, relocated to where the exe was loaded), so an object one
+  build keeps read-only and the other writable is compared too.
