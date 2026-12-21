@@ -748,6 +748,10 @@ void PrintSystemInfo(TextBuffer *tb, int unused, bool test_ram)
 void cmd_sysinfo();
 console_command ccmd_sysinfo("sysinfo", "Shows system info", cmd_sysinfo);   // 0x2cbff00
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_sysinfo cpp_cmd_sysinfo
+#endif
 // 0x531aa8  Confidence: exact (/Od; EH frame for the TextBuffer; `buffer` hashes after `tb`, so tb gets the
 // top slot as in the binary, D11301). The console's "sysinfo": the system info through a 2 KB text buffer.
 void cmd_sysinfo()
@@ -762,6 +766,10 @@ void cmd_sysinfo()
     if (doing_help_for_comand)
         print_to_console("Shows system info", 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_sysinfo
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x531b44  Confidence: exact (VC6 byte match, cl 8966; was likely: /Od code: frame pointer, locals h -4, text -8,
 // i -0xc, len -0x10).

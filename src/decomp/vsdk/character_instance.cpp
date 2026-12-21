@@ -1387,6 +1387,10 @@ void character_instance::set_tint(ubyte r, ubyte g, ubyte b)
 #endif
 #endif // RUST_CHARACTER_INSTANCE_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_high_lod cpp_cmd_high_lod
+#endif
 // 0x51b5f0  Confidence: exact. Expansion of the console's bool command macro (as player.cpp).
 void cmd_high_lod()
 {
@@ -1409,6 +1413,10 @@ void cmd_high_lod()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_high_lod
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // Header inline functions emitted out of line by this object (callers above), bodies in the headers:
 // 0x51b6b0 profile_label::profile_label,

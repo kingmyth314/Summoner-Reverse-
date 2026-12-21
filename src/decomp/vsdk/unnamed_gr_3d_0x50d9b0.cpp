@@ -70,6 +70,10 @@ void cmd_zmax();
 // 0x50daa0 init_ccmd_far_min  Confidence: exact.
 console_command ccmd_far_min("far_min", "Sets Gr_far_min", cmd_far_min);   // 0x2692880
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_far_min cpp_cmd_far_min
+#endif
 // 0x50dac0  Confidence: exact. The console's float command macro.
 void cmd_far_min()
 {
@@ -86,11 +90,19 @@ void cmd_far_min()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_far_min
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50db50 init_ccmd_far_max_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x50db60 init_ccmd_far_max  Confidence: exact.
 console_command ccmd_far_max("far_max", "Sets Gr_far_max", cmd_far_max);   // 0x2692d28
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_far_max cpp_cmd_far_max
+#endif
 // 0x50db80  Confidence: exact.
 void cmd_far_max()
 {
@@ -107,6 +119,10 @@ void cmd_far_max()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_far_max
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50dc10 init_gr_user_clip_planes (body 0x50dc20)  Confidence: exact.
 gr_clip_plane gr_user_clip_planes[GR_MAX_CLIP_PLANES];   // 0x26829a0
@@ -115,6 +131,10 @@ gr_clip_plane gr_user_clip_planes[GR_MAX_CLIP_PLANES];   // 0x26829a0
 // 0x50dc50 init_ccmd_zmult  Confidence: exact.
 console_command ccmd_zmult("zmult", "Sets Gr_3d_zmult", cmd_zmult);   // 0x2682a90
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_zmult cpp_cmd_zmult
+#endif
 // 0x50dc70  Confidence: exact.
 void cmd_zmult()
 {
@@ -131,11 +151,19 @@ void cmd_zmult()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_zmult
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50dd00 init_ccmd_zmax_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x50dd10 init_ccmd_zmax  Confidence: exact.
 console_command ccmd_zmax("zmax", "Sets Gr_3d_zmax", cmd_zmax);   // 0x2692e18
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_zmax cpp_cmd_zmax
+#endif
 // 0x50dd30  Confidence: exact.
 void cmd_zmax()
 {
@@ -152,6 +180,10 @@ void cmd_zmax()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_zmax
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50ddc0 init_gr_instance_stack (body 0x50ddd0)  Confidence: exact.
 gr_instance_entry gr_instance_stack[GR_MAX_INSTANCE_DEPTH];   // 0x2692500

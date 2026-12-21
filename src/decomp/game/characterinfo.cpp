@@ -3619,6 +3619,10 @@ console_command ccmd_charinfo("charinfo", "dump info on all characters in the ga
 // 0x449be0 init_ccmd_levelchars (console_command constructor). Confidence: exact.
 console_command ccmd_levelchars("levelchars", "dump info on all characters in the level", cmd_levelchars);   // 0x8b3c38
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_levelchars cpp_cmd_levelchars
+#endif
 // 0x449c00  Confidence: exact (VC6 byte match under 8966, match27 survey; was likely: the shared `push 0` of
 // print_to_console / time). Appends a count of the living characters per species to levelchars.txt in the
 // install directory.
@@ -3659,3 +3663,7 @@ void cmd_levelchars()
     fclose(fp);
     print_to_console("done dumping character information to levelchars.txt", 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_levelchars
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED

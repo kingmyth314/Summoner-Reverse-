@@ -946,6 +946,10 @@ void cmd_save_map_labels()
 #endif
 #endif // RUST_AUTOMAP_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define automap_labels_save cpp_automap_labels_save
+#endif
 // 0x430580  Confidence: exact (D15000: the open results through a named local, compared with the zero register;
 // `while (1)` with the "#End" test's else-part last keeps the binary's unrotated loop). Copies
 // automap_labels.tbl into automap_labels_temp.tbl up to this level's "#Script:" line (or up to "#End",
@@ -1019,6 +1023,10 @@ int automap_labels_save()
         return 6;
     return 0;
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef automap_labels_save
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- game states 7 and 9 ----------------------------------------------------------------------------
 

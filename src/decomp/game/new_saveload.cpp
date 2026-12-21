@@ -866,6 +866,10 @@ int saveload_try_save()
 #endif
 #endif // RUST_SAVELOAD_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define saveload_save_to_slot cpp_saveload_save_to_slot
+#endif
 // 0x426370  Confidence: exact (VC6 byte match, match22; the write result in a local, selected_row + scroll_pos; was likely) (declaration order of the two locals). The new row gets the first unused
 // summoner<n>.sav. Returns 0 when savegame_write succeeded.
 int saveload_save_to_slot()
@@ -887,6 +891,10 @@ int saveload_save_to_slot()
     int ok = savegame_state.write(filename, 0, saveload_name_input);
     return ok == 0;
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef saveload_save_to_slot
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SAVELOAD
@@ -1030,6 +1038,10 @@ void saveload_confirm_delete()
 #endif
 #endif // RUST_SAVELOAD_RETIRED
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define saveload_delete_save cpp_saveload_delete_save
+#endif
 // 0x426700  Confidence: exact. Message box callback; button 0 = Yes.
 void saveload_delete_save(int button)
 {
@@ -1043,6 +1055,10 @@ void saveload_delete_save(int button)
             saveload_refresh(saveload_save_mode);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef saveload_delete_save
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SAVELOAD

@@ -161,6 +161,10 @@ char **ai_combat_style_names[6] = {                           // 0x22e49a0
 console_command ccmd_ai_frame_update_rate("ai_frame_update_rate",
     "Set the rate at which AI is updated in frames for offscreen creatures", cmd_ai_frame_update_rate);   // 0x22e4990
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_ai_frame_update_rate cpp_cmd_ai_frame_update_rate
+#endif
 // 0x4720e0  Confidence: exact. Hand-written (status before help, unlike the macro commands). The value
 // is never read anywhere (NOTES.md).
 void cmd_ai_frame_update_rate()
@@ -179,11 +183,19 @@ void cmd_ai_frame_update_rate()
     if (doing_help_for_comand)
         print_to_console("Usage: ai_frame_update_rate <value>\n", 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_ai_frame_update_rate
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x472160 init_ccmd_slowdown_scaler_thunk (jmp, static initialiser entry 223). Confidence: exact.
 // 0x472170 init_ccmd_slowdown_scaler (console_command constructor). Confidence: exact.
 console_command ccmd_slowdown_scaler("slowdown_scaler", "Set the slowdown scaler", cmd_slowdown_scaler);   // 0x22e47e0
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_slowdown_scaler cpp_cmd_slowdown_scaler
+#endif
 // 0x472190  Confidence: exact.
 void cmd_slowdown_scaler()
 {
@@ -198,6 +210,10 @@ void cmd_slowdown_scaler()
     if (doing_help_for_comand)
         print_to_console("Usage: slowdown_scaler <value>\n", 0);
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_slowdown_scaler
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- ai_state --------------------------------------------------------------------------------------
 #ifdef RUST_AI
@@ -948,6 +964,10 @@ bool ai_state::is_mode(int m, int sub)
 // 0x473240 init_ccmd_attack_point (console_command constructor). Confidence: exact.
 console_command ccmd_attack_point("attack_point", "attack point", cmd_attack_point);   // 0x22e4930
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_attack_point cpp_cmd_attack_point
+#endif
 // 0x473260  Confidence: exact (VC6 byte match) (the store of the value sits between the two range tests). Picks an
 // attack point of the study object; the upper test lets the index equal the point count (NOTES.md).
 void cmd_attack_point()
@@ -967,11 +987,19 @@ void cmd_attack_point()
     else
         Ai_attack_point = command_argument_int;
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_attack_point
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x4732d0 init_ccmd_offense_point_thunk (jmp, static initialiser entry 225). Confidence: exact.
 // 0x4732e0 init_ccmd_offense_point (console_command constructor). Confidence: exact.
 console_command ccmd_offense_point("offense_point", "offense point", cmd_offense_point);   // 0x22e47d0
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_offense_point cpp_cmd_offense_point
+#endif
 // 0x473300  Confidence: exact.
 void cmd_offense_point()
 {
@@ -980,6 +1008,10 @@ void cmd_offense_point()
         Ai_offense_point = command_argument_int;
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_offense_point
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 #ifdef RUST_AI
 #define set_mode cpp_set_mode
@@ -2196,6 +2228,10 @@ void ai_do_frame()
 // 0x474cf0 init_ccmd_ai_state (console_command constructor). Confidence: exact.
 console_command ccmd_ai_state("ai_state", "Change the AI state of the study object", cmd_ai_state);   // 0x22e48c0
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_ai_state cpp_cmd_ai_state
+#endif
 // 0x474d10  Confidence: exact. The name test compares the table's pointers with next_arg's address
 // (`cmp dword ptr [eax], 0x25dacec`), so no name ever matches (NOTES.md).
 void cmd_ai_state()
@@ -2228,11 +2264,19 @@ void cmd_ai_state()
         }
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_ai_state
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x474de0 init_ccmd_pause_ai_thunk (jmp, static initialiser entry 227). Confidence: exact.
 // 0x474df0 init_ccmd_pause_ai (console_command constructor). Confidence: exact.
 console_command ccmd_pause_ai("pause_ai", "Toggles Ai_paused", cmd_pause_ai);   // 0x22e48b0
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_pause_ai cpp_cmd_pause_ai
+#endif
 // 0x474e10  Confidence: exact (the console's bool command macro).
 void cmd_pause_ai()
 {
@@ -2255,11 +2299,19 @@ void cmd_pause_ai()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_pause_ai
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x474ed0 init_ccmd_ai_wander_thunk (jmp, static initialiser entry 228). Confidence: exact.
 // 0x474ee0 init_ccmd_ai_wander (console_command constructor). Confidence: exact.
 console_command ccmd_ai_wander("ai_wander", "Toggles Ai_path_wandering_enabled", cmd_ai_wander);   // 0x22e48d0
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
+#ifdef RUST_CONSOLE_SAVES
+#define cmd_ai_wander cpp_cmd_ai_wander
+#endif
 // 0x474f00  Confidence: exact (the console's bool command macro).
 void cmd_ai_wander()
 {
@@ -2282,6 +2334,10 @@ void cmd_ai_wander()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_CONSOLE_SAVES
+#undef cmd_ai_wander
+#endif
+#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- small mode helpers ------------------------------------------------------------------------------
 #ifdef RUST_AI
