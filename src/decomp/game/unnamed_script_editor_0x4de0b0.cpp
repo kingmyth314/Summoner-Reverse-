@@ -69,9 +69,13 @@
 #include "experimental/experimental.h"   // FIXED_BUILD only (widescreen)
 
 // ---- .data (0x5a08a8) ----------------------------------------------------------------------------------
+#ifdef RUST_DATA_EDITOR_AUTO   // data-to-rust
+extern const char *script_editor_mode_names[SE_NUM_MODES];
+#else
 const char *script_editor_mode_names[SE_NUM_MODES] = {          // 0x5a08a8
     "Creature", "Navpoint", "Camera", "Ambient sound", "Door", "Click object",
 };
+#endif   // data-to-rust
 
 // ---- the initialiser run (static_initializers entries 374-473) -------------------------------------------
 // Every static object below has its initialiser (a thunk entry in the table, then the construction and an
@@ -88,6 +92,9 @@ const char *script_editor_mode_names[SE_NUM_MODES] = {          // 0x5a08a8
 // budget). Confidence: exact (values), likely (that the table is one aggregate-initialised array).
 // script_action_defaults::script_action_defaults, the out-of-line COMDAT of the inline
 // constructor (thiscall, ret 0x14). Confidence: exact (compiler-generated).
+#ifdef RUST_DATA_EDITOR_HAND   // data-to-rust
+extern script_action_defaults script_action_default_table[NUM_SCRIPT_ACTIONS];
+#else
 script_action_defaults script_action_default_table[NUM_SCRIPT_ACTIONS] = {   // 0x2556ab0
     script_action_defaults(0, 0, false, true, false),       // walk to
     script_action_defaults(0, 0, false, true, false),       // run to
@@ -123,6 +130,7 @@ script_action_defaults script_action_default_table[NUM_SCRIPT_ACTIONS] = {   // 
     script_action_defaults(-1, 0, false, false, false),     // replace armor
     script_action_defaults(1, 0, false, false, false),      // one hand
 };
+#endif   // data-to-rust
 
 // 0x4de440  static_init_empty_4de450 (static_initializers entry 375). Confidence: exact (compiler-generated).
 // 0x4de450  init_empty_4de450. Confidence: unsure (which object it constructs).
@@ -131,6 +139,14 @@ script_action_defaults script_action_default_table[NUM_SCRIPT_ACTIONS] = {   // 
 // constructor (vector3, matrix, Color, and the structs that contain them): the two pick records, the mouse
 // ray, the saved drag position and orientation, the two colour arrays. Which initialiser is which (and
 // whether the colour arrays share one declaration) cannot be told from the code. Confidence: unsure.
+#ifdef RUST_DATA_EDITOR_AUTO   // data-to-rust
+extern script_editor_pick script_editor_hover;
+extern script_editor_pick script_editor_sel;
+extern ix_ray script_editor_mouse_ray;
+extern vector3 script_editor_saved_pos;
+extern Color script_editor_level_entry_colors[6];
+extern Color script_editor_cutscene_entry_colors[6];
+#else
 script_editor_pick script_editor_hover;              // 0x2546bd0
 
 // 0x4de460  static_init_empty_4de470 (static_initializers entry 376). Confidence: exact (compiler-generated).
@@ -148,10 +164,139 @@ vector3 script_editor_saved_pos;                     // 0x2563a58
 // 0x4de4c0  static_init_empty_4de4d0 (static_initializers entry 379). Confidence: exact (compiler-generated).
 // 0x4de4d0  init_empty_4de4d0. Confidence: unsure (which object it constructs).
 Color script_editor_level_entry_colors[6], script_editor_cutscene_entry_colors[6];   // 0x254f1f0, 0x254f6f8
+#endif   // data-to-rust
 
 // 0x4de4e0  static_init_script_editor_status_timer (static_initializers entry 380). Confidence: exact (compiler-generated).
 // 0x4de4f0  init_script_editor_status_timer. Confidence: exact (compiler-generated).
 // init_script_editor_status_timer: RealtimeTimer() (0x5019e0). Confidence: exact.
+#ifdef RUST_DATA_EDITOR_HAND   // data-to-rust
+extern RealtimeTimer script_editor_status_timer;
+extern ui_window script_editor_window;
+extern ui_button script_editor_pause_button;
+extern ui_button script_editor_cutscene_button;
+extern ui_button script_editor_prev_button;
+extern ui_button script_editor_next_button;
+extern ui_button script_editor_pos_button;
+extern ui_button script_editor_ori_button;
+extern ui_button script_editor_y_button;
+extern ui_button script_editor_mode_button;
+extern ui_button script_editor_new_button;
+extern ui_button script_editor_delete_button;
+extern ui_inputbox script_editor_name_inputbox;
+extern ui_container script_editor_selection_panel;
+extern ui_listbox script_editor_action_listbox;
+extern ui_button script_editor_append_action_button;
+extern ui_button script_editor_insert_action_button;
+extern ui_button script_editor_delete_action_button;
+extern ui_button script_editor_action_up_button;
+extern ui_button script_editor_action_down_button;
+extern ui_button script_editor_change_button;
+extern ui_button script_editor_edit_button;
+extern ui_window script_editor_new_window;
+extern ui_listbox script_editor_new_listbox;
+extern ui_button script_editor_new_ok_button;
+extern ui_button script_editor_new_cancel_button;
+extern ui_window script_editor_action_window;
+extern ui_listbox script_editor_action_type_listbox;
+extern ui_button script_editor_action_ok_button;
+extern ui_button script_editor_action_cancel_button;
+extern ui_button script_editor_save_button;
+extern ui_button script_editor_load_button;
+extern ui_button script_editor_time_back_button;
+extern ui_window script_editor_save_window;
+extern ui_static script_editor_save_name_label;
+extern ui_static script_editor_save_filename_label;
+extern ui_inputbox script_editor_save_name_inputbox;
+extern ui_inputbox script_editor_save_filename_inputbox;
+extern ui_container script_editor_save_kind_container;
+extern ui_radio_button script_editor_save_level_radio;
+extern ui_radio_button script_editor_save_cutscene_radio;
+extern ui_button script_editor_save_ok_button;
+extern ui_button script_editor_save_cancel_button;
+extern ui_window script_editor_load_window;
+extern ui_inputbox script_editor_load_name_inputbox;
+extern ui_listbox script_editor_load_listbox;
+extern ui_container script_editor_load_kind_container;
+extern ui_radio_button script_editor_load_level_radio;
+extern ui_radio_button script_editor_load_cutscene_radio;
+extern ui_button script_editor_load_ok_button;
+extern ui_button script_editor_load_cancel_button;
+extern ui_window script_editor_ambient_window;
+extern ui_inputbox script_editor_ambient_name_inputbox;
+extern ui_listbox script_editor_ambient_listbox;
+extern ui_static script_editor_ambient_min_range_label;
+extern ui_static script_editor_ambient_volume_label;
+extern ui_static script_editor_ambient_rolloff_label;
+extern ui_static script_editor_ambient_loop_delay_label;
+extern ui_inputbox script_editor_ambient_min_range_inputbox;
+extern ui_inputbox script_editor_ambient_volume_inputbox;
+extern ui_inputbox script_editor_ambient_rolloff_inputbox;
+extern ui_inputbox script_editor_ambient_loop_delay_inputbox;
+extern ui_button script_editor_ambient_ok_button;
+extern ui_button script_editor_ambient_cancel_button;
+extern ui_window script_editor_choice_window;
+extern ui_button script_editor_choice_ok_button;
+extern ui_button script_editor_choice_cancel_button;
+extern ui_listbox script_editor_choice_listbox;
+extern ui_window script_editor_door_window;
+extern ui_container script_editor_door_sound_container;
+extern ui_radio_button script_editor_door_opening_radio;
+extern ui_radio_button script_editor_door_closing_radio;
+extern ui_checkbox script_editor_door_locked_checkbox;
+extern ui_static script_editor_door_skill_label;
+extern ui_static script_editor_door_percent_label;
+extern ui_static script_editor_door_min_range_label;
+extern ui_static script_editor_door_volume_label;
+extern ui_static script_editor_door_rolloff_label;
+extern ui_inputbox script_editor_door_sound_inputbox;
+extern ui_inputbox script_editor_door_skill_inputbox;
+extern ui_inputbox script_editor_door_key_inputbox;
+extern ui_inputbox script_editor_door_open_min_range_inputbox;
+extern ui_inputbox script_editor_door_open_volume_inputbox;
+extern ui_inputbox script_editor_door_open_rolloff_inputbox;
+extern ui_inputbox script_editor_door_close_min_range_inputbox;
+extern ui_inputbox script_editor_door_close_volume_inputbox;
+extern ui_inputbox script_editor_door_close_rolloff_inputbox;
+extern ui_listbox script_editor_door_open_sound_listbox;
+extern ui_listbox script_editor_door_close_sound_listbox;
+extern ui_listbox script_editor_door_key_listbox;
+extern ui_button script_editor_door_ok_button;
+extern ui_button script_editor_door_cancel_button;
+extern ui_window script_editor_door_lock_window;
+extern ui_inputbox script_editor_door_lock_name_inputbox;
+extern ui_inputbox script_editor_door_lock_item_inputbox;
+extern ui_checkbox script_editor_door_lock_give_checkbox;
+extern ui_button script_editor_door_lock_ok_button;
+extern ui_button script_editor_door_lock_remove_button;
+extern ui_button script_editor_door_lock_unused_button;
+extern ui_listbox script_editor_door_lock_item_listbox;
+extern ui_inputbox script_editor_door_lock_value_inputbox;
+extern ui_window script_editor_creature_window;
+extern ui_static script_editor_creature_team_label;
+extern ui_static script_editor_creature_level_label;
+extern ui_static script_editor_creature_info_label;
+extern ui_container script_editor_creature_team_container;
+extern ui_radio_button script_editor_creature_friendly_radio;
+extern ui_radio_button script_editor_creature_neutral_radio;
+extern ui_radio_button script_editor_creature_hostile_radio;
+extern ui_radio_button script_editor_creature_evil_radio;
+extern ui_inputbox script_editor_creature_level_inputbox;
+extern ui_button script_editor_creature_ok_button;
+extern ui_button script_editor_creature_cancel_button;
+extern ui_window script_editor_level_item_window;
+extern ui_inputbox script_editor_level_item_name_inputbox;
+extern ui_inputbox script_editor_level_item_count_inputbox;
+extern ui_listbox script_editor_level_item_listbox;
+extern ui_static script_editor_level_item_count_label;
+extern ui_button script_editor_level_item_ok_button;
+extern ui_button script_editor_level_item_cancel_button;
+extern ui_window script_editor_params_window;
+extern ui_static script_editor_params_title;
+extern ui_static script_editor_param_labels[5];
+extern ui_inputbox script_editor_param_inputboxes[5];
+extern ui_button script_editor_params_ok_button;
+extern ui_button script_editor_params_cancel_button;
+#else
 RealtimeTimer script_editor_status_timer;            // 0x255434c
 
 // 0x4de500  static_init_ui_window_254c4e0 (static_initializers entry 381). Confidence: exact (compiler-generated).
@@ -721,12 +866,17 @@ ui_inputbox script_editor_param_inputboxes[5];       // 0x2547468
 // 0x4dfec0  register_atexit_ui_button_2556688_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfed0  atexit_dtor_ui_button_2556688_x2: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
 ui_button script_editor_params_ok_button, script_editor_params_cancel_button;   // 0x2556688, 0x2568580
+#endif   // data-to-rust
 
 // 0x4dfef0  static_init_empty_4dff00 (static_initializers entry 470). Confidence: exact (compiler-generated).
 // 0x4dff00  init_empty_4dff00. Confidence: unsure (which object it constructs).
 // static_init_empty_4dff00 / init_empty_4dff00 (the sixth empty initialiser).
 // Confidence: unsure (which object).
+#ifdef RUST_DATA_EDITOR_AUTO   // data-to-rust
+extern matrix script_editor_saved_orient;
+#else
 matrix script_editor_saved_orient;                   // 0x254a8b0
+#endif   // data-to-rust
 
 // 0x4dff10  static_init_alloc_pool_255dc60 (static_initializers entry 471). Confidence: exact (compiler-generated).
 // 0x4dff20  init_alloc_pool_255dc60. Confidence: exact (compiler-generated).
@@ -734,9 +884,35 @@ matrix script_editor_saved_orient;                   // 0x254a8b0
 // 0x4dff40  atexit_dtor_alloc_pool_255dc60. Confidence: exact (compiler-generated).
 // script_editor_alloc_pool: NoRlsAllocPool() (0x532360), atexit ~NoRlsAllocPool
 // (0x532380).
+#ifdef RUST_DATA_EDITOR_HAND   // data-to-rust
+extern NoRlsAllocPool script_editor_alloc_pool;
+#else
 NoRlsAllocPool script_editor_alloc_pool;             // 0x255dc60
+#endif   // data-to-rust
 
 // ---- the rest of .bss (no initialisers) ------------------------------------------------------------------
+#ifdef RUST_DATA_EDITOR_AUTO   // data-to-rust
+extern char script_editor_alloc_pool_buffer[POOL64(0x800)];
+extern char script_editor_status_text[256];
+extern bool script_editor_camera_held;
+extern float script_editor_pick_distance;
+extern int script_editor_pick_filter;
+extern int script_editor_mode;
+extern float script_editor_char_sizes[4][3];
+extern float script_editor_char_size_radii[4];
+extern bool script_editor_ui_created;
+extern script_object *script_editor_cur_script;
+extern ui_listbox_entry *script_editor_cur_action;
+extern int script_editor_sel_action_index;
+extern bool script_editor_lists_dirty;
+extern bool Render_s3d_navpoints;
+extern int script_editor_action_list_kind;
+extern int script_editor_param_field_count;
+extern int script_editor_new_selection;
+extern bool script_ambients_dirty;
+extern bool script_level_items_dirty;
+extern bool script_editor_insert_action;
+#else
 char script_editor_alloc_pool_buffer[POOL64(0x800)];         // 0x2568f58
 char script_editor_status_text[256];                 // 0x254ecc8
 bool script_editor_camera_held;                      // 0x256b73d
@@ -759,6 +935,7 @@ int script_editor_new_selection;                     // 0x256362c
 bool script_ambients_dirty;                          // 0x255b4d8
 bool script_level_items_dirty;                       // 0x2563d88
 bool script_editor_insert_action;                    // 0x256b748
+#endif   // data-to-rust
 
 // ---- code ------------------------------------------------------------------------------------------------
 
@@ -814,7 +991,11 @@ bool script_character_uses_navpoint(Character *c, navpoint *np)
 
 // 0x4e0040  static_init_ccmd_remove_nav (entry 472, jmp). Confidence: exact (compiler-generated).
 // 0x4e0050  init_ccmd_remove_nav. Confidence: exact (compiler-generated).
+#ifdef RUST_DATA_EDITOR_HAND   // data-to-rust
+extern console_command ccmd_remove_nav;
+#else
 console_command ccmd_remove_nav("remove_nav", "Remove redundant $npc navpoints", cmd_remove_nav);   // 0x254a8a0
+#endif   // data-to-rust
 
 #ifdef RUST_EDITOR_FILES
 #define cmd_remove_nav cpp_cmd_remove_nav
@@ -6728,8 +6909,12 @@ bool script_editor_level_item_cancel_cb(int event, int value)
 
 // 0x4ecf60  static_init_ccmd_render_s3d_navpoints (entry 473, jmp). Confidence: exact (compiler-generated).
 // 0x4ecf70  init_ccmd_render_s3d_navpoints. Confidence: exact (compiler-generated).
+#ifdef RUST_DATA_EDITOR_HAND   // data-to-rust
+extern console_command ccmd_render_s3d_navpoints;
+#else
 console_command ccmd_render_s3d_navpoints("render_s3d_navpoints", "Toggles Render_s3d_navpoints",
                                           cmd_render_s3d_navpoints);   // 0x2549d30
+#endif   // data-to-rust
 
 #ifdef RUST_EDITOR_WORLD
 #define cmd_render_s3d_navpoints cpp_cmd_render_s3d_navpoints
