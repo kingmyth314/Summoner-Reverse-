@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, readdirSy
 import { execFileSync, spawnSync } from "node:child_process";
 import { join, resolve, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cargoBuildRust } from "./rust-build.mjs";
+import { cargoBuildRust, INSTRUMENTS } from "./rust-build.mjs";
 import { writeX64AddrTable } from "./addr-table.mjs";
 import { parseData, SWITCHES } from "./data-groups.mjs";
 import { createHash } from "node:crypto";
@@ -257,6 +257,11 @@ if (rust && !x64) { console.error("--rust / --rust-check need --compiler clang -
 // Round 1 of the parallel port (2026-12-13): one define pair per module slot; each module's files are its own.
 const RUST_MODULES = ["PFGEOM", "PATHFINDING", "COMBAT", "GHOST_RIDER", "CAMERA", "MATRIX", "KHOSANI_LAB", "LOCALIZE", "PARTY_INVENTORY", "AI_THINK", "GAMETARGET", "PHOENIX", "AI", "AI_COMBAT", "AI_MOVE", "BOSS_AI", "SERPENT", "TIGER", "SMALL_BOSSES", "PLAYER", "ITEMS", "VECQUAT", "CHARACTER_INSTANCE", "OBJECTS", "AI_GROUPS", "CHARACTERS", "AVOIDANCE", "GOALS_DOORS", "SPELLS", "GAMEPLAY", "PYRUL_MACHIVAL", "LATE_BOSSES", "TENTACLE", "EVIL_JOSEPH", "SKELETON", "CUTSCENE", "CHARACTERINFO", "VISIBILITY_STATES", "CONVERSATION", "FX", "EFFECT_MEM", "VFX", "PARSE_STRINGS", "CA_MESH", "MAINMENU", "REGISTRY", "LS_CORE", "LS_COMMON", "LS_LENELE", "LS_WORLD", "LS_IONA", "LS_WOLONG", "LS_TEMPLES", "HARNESS", "UI_SCREENS", "GAME_MISC", "ENGINE_MISC", "VFILE", "FILES", "MEM_TIME", "INPUT_OS", "UI_GADGET", "UI_WIDGETS", "UI_WINDOW", "UI_CORE", "HUD", "DIALOGUE", "INVENTORY", "SHOPS", "STATUS", "SKILL_SPELL", "SAVELOAD", "OPTIONS", "AUTOMAP", "SIDE_SCREENS", "SOUND_LIB", "DS_LAYER", "SNDSTREAM", "GAME_SOUND", "RENDER_SCENE", "SCENE_EFFECTS", "LEVEL_LOAD", "LIGHTS", "GR3D", "GR2D", "VFX_LINES", "GL_BACKEND", "BITMAPS", "LEVELRENDER", "CHAR_HARM", "CHAR_MOTION", "CHAR_RECORDS", "ALLOCATORS", "FILE_OBJECTS", "TABLES_GAME", "TABLES_LEVELS", "PATH_ASSETS", "OBJECT_LIFE", "MAIN_LOOP", "CONSOLE_SAVES", "LISTBOX", "EDITOR_FILES", "EDITOR_WINDOWS", "EDITOR_WORLD"];  // round 2: 2026-12-13; round 3: 2026-12-14; round 4 and 5: 2026-12-15; round 6: 2026-12-16; round 7: 2026-12-16; round 8: 2026-12-17; round 9: 2026-12-17; round 10: 2026-12-18; round 11: 2026-12-19; round 12: 2026-12-20; round 13: 2026-12-21
 if (rust) defines.push(...RUST_MODULES.map((m) => "RUST_" + m), ...(rustCheck ? RUST_MODULES.map((m) => "RUST_" + m + "_CHECK") : []));
+// Round 14 stage 1 (2026-12-22, src/rust/notes/round14-plan.md): the instruments (trace and image writers) in Rust, one define
+// RUST_<NAME> for the C++ side and one cargo feature for the Rust side each (rust-build.mjs INSTRUMENTS), on with --rust, --rust-check
+// and --retire; no _CHECK: [Debug] RustTraces=2 runs both writers. RUST_HOST (step 0 item 1): [Debug] RustHost defaults to 1 (nothing
+// behind it until stage 2).
+if (rust) defines.push(...INSTRUMENTS.map(([d]) => "RUST_" + d), "RUST_HOST");
 if (retire) defines.push(...retires.map((r) => r.define));
 // Round 12's pilots (2026-12-20, src/rust/notes/pilots-r12.md). Cargo never sees the C++ defines, so the Rust side of each pilot is a
 // cargo feature: data_pilot only for --define RUST_DATA_PILOT (not set by --rust: the slot is not in RUST_MODULES), and
@@ -287,7 +292,7 @@ const dataTag = dataDefault ? "" : dataNone ? "-data-none" : !dataSwitches.lengt
 // group off, compiled with -fdata-sections (one section per object, so its size and alignment are exact)
 // and -fstandalone-debug (every type described in every object). Nothing is linked.
 if (dataRef && (!rust || rustCheck || retire || flag("--data"))) { console.error("--data-ref goes with --rust alone"); process.exit(2); }
-const rustFeatures = [...(dataPilot ? ["data_pilot"] : []), ...dataSwitches.map((s) => "data_" + s), ...(retireNames.includes("ls_common") ? ["retired_ls_common"] : [])].join(",");
+const rustFeatures = [...(rust ? INSTRUMENTS.map(([, f]) => f) : []), ...(dataPilot ? ["data_pilot"] : []), ...dataSwitches.map((s) => "data_" + s), ...(retireNames.includes("ls_common") ? ["retired_ls_common"] : [])].join(",");
 // --profile-units U1,U2 (2026-12-13, round 2 of the Rust port; 64-bit clang only): the listed units (paths as in
 // vc6-matches.txt, e.g. game/gametarget.cpp) are compiled with clang's source-based coverage
 // (-fprofile-instr-generate -fcoverage-mapping) and the exe links the profile runtime; it writes a .profraw at a normal
