@@ -139,6 +139,10 @@ if (opt("--cpp")) {
   const rows = readFileSync(join(repo, "src", "rust", "pathfinding", "src", "data", "manifest.tsv"), "utf8").split(/\r?\n/).slice(1).filter(Boolean).map((l) => l.split("\t")).filter((r) => on.has(`${r[1]}\t${r[2]}`) && (!unitRe || unitRe.test(r[0])));
   const lib = readLibrary(libPath), byUnit = new Map(); for (const r of rows) (byUnit.get(r[0]) || byUnit.set(r[0], []).get(r[0])).push(r);
   const known = new Set(rows.map((r) => r[4]));
+  // A --retire build (2026-12-21, the all-data build): the retired modules' C++ bodies are gone, so the uses the reference code had are the
+  // Rust's now (or gone with the body: 49 of 1,529 in the first all-data build had no Rust reference by name, e.g. characterinfo's party
+  // buffers). There the rule is not applied; that the C++ no longer defines the object is still checked, and the link says the rest.
+  const retired = defs.some((d) => /^RUST_\w+_RETIRED$/.test(d));
   for (const n of lib.keys()) if (/^(game|vsdk)_\w+\$/.test(n) && !known.has(n) && !unitRe) { console.log(`NOT COMPARED  ${n}: in the Rust library, not in the manifest of the groups that are on`); unN++; }
   for (const [unit, rs] of byUnit) {
     const u = cppUnit(join(ref, "obj", unit + ".obj")), exp = new Map(rs.map((r) => [nn(r[3]), r[4]])), nameOf = (n) => exp.get(nn(n)) ?? n;
@@ -158,7 +162,7 @@ if (opt("--cpp")) {
       if (!r) { say(who, { diffs: [], un: [`${name} is not in the Rust library`] }); continue; }
       const size = u.sizeOf(sym), res = compareObject(o, r, size, { nameOf, startup: /(^|; )start-up/.test(remarks), optimised: /optimised/.test(remarks) }); bytes.n += size || 0;
       if (!after) { if (build) res.un.push("the build's own C++ object was not found"); }
-      else { if (defined.has(sym) || defined.has(nn(sym)) || defined.has(name)) res.diffs.push("the build's C++ still defines it"); else if ((used.has(sym) || used.has(nn(sym))) && !usedNow.has(name)) res.diffs.push("the reference code uses it, the build's C++ does not refer to the Rust name"); }
+      else { if (defined.has(sym) || defined.has(nn(sym)) || defined.has(name)) res.diffs.push("the build's C++ still defines it"); else if ((used.has(sym) || used.has(nn(sym))) && !usedNow.has(name) && !retired) res.diffs.push("the reference code uses it, the build's C++ does not refer to the Rust name"); }
       say(who, res);
     }
   }
