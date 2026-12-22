@@ -284,523 +284,559 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// start-up (helper_b, 2026-12-21): the constructor's 33 records as the start value (script_action_names order; rs_startup_script_editor
+// stores them only without this group)
 #[export_name = "script_action_default_table"]
-pub static mut script_action_default_table: Al16<[script_action_defaults; 33]> = Al16(unsafe { core::mem::zeroed() });
+#[rustfmt::skip]
+pub static mut script_action_default_table: Al16<[script_action_defaults; 33]> = Al16([
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 1, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 1, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 1, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 1, has_params: 0 },
+    script_action_defaults { arg0c: 50, arg10: 0, flag14: 1, needs_nav: 1, has_params: 0 },
+    script_action_defaults { arg0c: 50, arg10: 10, flag14: 1, needs_nav: 1, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 1 },
+    script_action_defaults { arg0c: -1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 1 },
+    script_action_defaults { arg0c: 1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 5, arg10: 0, flag14: 0, needs_nav: 0, has_params: 1 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 1 },
+    script_action_defaults { arg0c: 1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 5, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 1, arg10: 0, flag14: 0, needs_nav: 1, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 1, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 1 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 1, has_params: 0 },
+    script_action_defaults { arg0c: -1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 1 },
+    script_action_defaults { arg0c: 1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: -1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 1 },
+    script_action_defaults { arg0c: 0, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: -1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+    script_action_defaults { arg0c: 1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
+]);
 
-// BY HAND: start-up
+// start-up (helper_b, 2026-12-21): RealtimeTimer::RealtimeTimer's -1 as the start value (rs_startup_script_editor stores it only without this group)
 #[export_name = "script_editor_status_timer"]
-pub static mut script_editor_status_timer: RealtimeTimer = unsafe { core::mem::zeroed() };
+pub static mut script_editor_status_timer: RealtimeTimer = RealtimeTimer { value: -1 };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_window"]
 pub static mut script_editor_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_pause_button"]
 pub static mut script_editor_pause_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_cutscene_button"]
 pub static mut script_editor_cutscene_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_prev_button"]
 pub static mut script_editor_prev_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_next_button"]
 pub static mut script_editor_next_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_pos_button"]
 pub static mut script_editor_pos_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ori_button"]
 pub static mut script_editor_ori_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_y_button"]
 pub static mut script_editor_y_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_mode_button"]
 pub static mut script_editor_mode_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_new_button"]
 pub static mut script_editor_new_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_delete_button"]
 pub static mut script_editor_delete_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_name_inputbox"]
 pub static mut script_editor_name_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_selection_panel"]
 pub static mut script_editor_selection_panel: ui_container = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_action_listbox"]
 pub static mut script_editor_action_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_append_action_button"]
 pub static mut script_editor_append_action_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_insert_action_button"]
 pub static mut script_editor_insert_action_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_delete_action_button"]
 pub static mut script_editor_delete_action_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_action_up_button"]
 pub static mut script_editor_action_up_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_action_down_button"]
 pub static mut script_editor_action_down_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_change_button"]
 pub static mut script_editor_change_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_edit_button"]
 pub static mut script_editor_edit_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_new_window"]
 pub static mut script_editor_new_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_new_listbox"]
 pub static mut script_editor_new_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_new_ok_button"]
 pub static mut script_editor_new_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_new_cancel_button"]
 pub static mut script_editor_new_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_action_window"]
 pub static mut script_editor_action_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_action_type_listbox"]
 pub static mut script_editor_action_type_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_action_ok_button"]
 pub static mut script_editor_action_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_action_cancel_button"]
 pub static mut script_editor_action_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_button"]
 pub static mut script_editor_save_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_load_button"]
 pub static mut script_editor_load_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_time_back_button"]
 pub static mut script_editor_time_back_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_window"]
 pub static mut script_editor_save_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_name_label"]
 pub static mut script_editor_save_name_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_filename_label"]
 pub static mut script_editor_save_filename_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_name_inputbox"]
 pub static mut script_editor_save_name_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_filename_inputbox"]
 pub static mut script_editor_save_filename_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_kind_container"]
 pub static mut script_editor_save_kind_container: ui_container = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_level_radio"]
 pub static mut script_editor_save_level_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_cutscene_radio"]
 pub static mut script_editor_save_cutscene_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_ok_button"]
 pub static mut script_editor_save_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_save_cancel_button"]
 pub static mut script_editor_save_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_load_window"]
 pub static mut script_editor_load_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_load_name_inputbox"]
 pub static mut script_editor_load_name_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_load_listbox"]
 pub static mut script_editor_load_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_load_kind_container"]
 pub static mut script_editor_load_kind_container: ui_container = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_load_level_radio"]
 pub static mut script_editor_load_level_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_load_cutscene_radio"]
 pub static mut script_editor_load_cutscene_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_load_ok_button"]
 pub static mut script_editor_load_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_load_cancel_button"]
 pub static mut script_editor_load_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_window"]
 pub static mut script_editor_ambient_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_name_inputbox"]
 pub static mut script_editor_ambient_name_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_listbox"]
 pub static mut script_editor_ambient_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_min_range_label"]
 pub static mut script_editor_ambient_min_range_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_volume_label"]
 pub static mut script_editor_ambient_volume_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_rolloff_label"]
 pub static mut script_editor_ambient_rolloff_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_loop_delay_label"]
 pub static mut script_editor_ambient_loop_delay_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_min_range_inputbox"]
 pub static mut script_editor_ambient_min_range_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_volume_inputbox"]
 pub static mut script_editor_ambient_volume_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_rolloff_inputbox"]
 pub static mut script_editor_ambient_rolloff_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_loop_delay_inputbox"]
 pub static mut script_editor_ambient_loop_delay_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_ok_button"]
 pub static mut script_editor_ambient_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_ambient_cancel_button"]
 pub static mut script_editor_ambient_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_choice_window"]
 pub static mut script_editor_choice_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_choice_ok_button"]
 pub static mut script_editor_choice_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_choice_cancel_button"]
 pub static mut script_editor_choice_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_choice_listbox"]
 pub static mut script_editor_choice_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_window"]
 pub static mut script_editor_door_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_sound_container"]
 pub static mut script_editor_door_sound_container: ui_container = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_opening_radio"]
 pub static mut script_editor_door_opening_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_closing_radio"]
 pub static mut script_editor_door_closing_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_locked_checkbox"]
 pub static mut script_editor_door_locked_checkbox: ui_checkbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_skill_label"]
 pub static mut script_editor_door_skill_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_percent_label"]
 pub static mut script_editor_door_percent_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_min_range_label"]
 pub static mut script_editor_door_min_range_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_volume_label"]
 pub static mut script_editor_door_volume_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_rolloff_label"]
 pub static mut script_editor_door_rolloff_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_sound_inputbox"]
 pub static mut script_editor_door_sound_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_skill_inputbox"]
 pub static mut script_editor_door_skill_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_key_inputbox"]
 pub static mut script_editor_door_key_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_open_min_range_inputbox"]
 pub static mut script_editor_door_open_min_range_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_open_volume_inputbox"]
 pub static mut script_editor_door_open_volume_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_open_rolloff_inputbox"]
 pub static mut script_editor_door_open_rolloff_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_close_min_range_inputbox"]
 pub static mut script_editor_door_close_min_range_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_close_volume_inputbox"]
 pub static mut script_editor_door_close_volume_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_close_rolloff_inputbox"]
 pub static mut script_editor_door_close_rolloff_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_open_sound_listbox"]
 pub static mut script_editor_door_open_sound_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_close_sound_listbox"]
 pub static mut script_editor_door_close_sound_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_key_listbox"]
 pub static mut script_editor_door_key_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_ok_button"]
 pub static mut script_editor_door_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_cancel_button"]
 pub static mut script_editor_door_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_lock_window"]
 pub static mut script_editor_door_lock_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_lock_name_inputbox"]
 pub static mut script_editor_door_lock_name_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_lock_item_inputbox"]
 pub static mut script_editor_door_lock_item_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_lock_give_checkbox"]
 pub static mut script_editor_door_lock_give_checkbox: ui_checkbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_lock_ok_button"]
 pub static mut script_editor_door_lock_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_lock_remove_button"]
 pub static mut script_editor_door_lock_remove_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_lock_unused_button"]
 pub static mut script_editor_door_lock_unused_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_lock_item_listbox"]
 pub static mut script_editor_door_lock_item_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_door_lock_value_inputbox"]
 pub static mut script_editor_door_lock_value_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_window"]
 pub static mut script_editor_creature_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_team_label"]
 pub static mut script_editor_creature_team_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_level_label"]
 pub static mut script_editor_creature_level_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_info_label"]
 pub static mut script_editor_creature_info_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_team_container"]
 pub static mut script_editor_creature_team_container: ui_container = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_friendly_radio"]
 pub static mut script_editor_creature_friendly_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_neutral_radio"]
 pub static mut script_editor_creature_neutral_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_hostile_radio"]
 pub static mut script_editor_creature_hostile_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_evil_radio"]
 pub static mut script_editor_creature_evil_radio: ui_radio_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_level_inputbox"]
 pub static mut script_editor_creature_level_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_ok_button"]
 pub static mut script_editor_creature_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_creature_cancel_button"]
 pub static mut script_editor_creature_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_level_item_window"]
 pub static mut script_editor_level_item_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_level_item_name_inputbox"]
 pub static mut script_editor_level_item_name_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_level_item_count_inputbox"]
 pub static mut script_editor_level_item_count_inputbox: ui_inputbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_level_item_listbox"]
 pub static mut script_editor_level_item_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_level_item_count_label"]
 pub static mut script_editor_level_item_count_label: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_level_item_ok_button"]
 pub static mut script_editor_level_item_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_level_item_cancel_button"]
 pub static mut script_editor_level_item_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_params_window"]
 pub static mut script_editor_params_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_params_title"]
 pub static mut script_editor_params_title: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_param_labels"]
 pub static mut script_editor_param_labels: Al16<[ui_static; 5]> = Al16(unsafe { core::mem::zeroed() });
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_param_inputboxes"]
 pub static mut script_editor_param_inputboxes: Al16<[ui_inputbox; 5]> = Al16(unsafe { core::mem::zeroed() });
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_params_ok_button"]
 pub static mut script_editor_params_ok_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up, vtable (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_params_cancel_button"]
 pub static mut script_editor_params_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "script_editor_alloc_pool"]
 pub static mut script_editor_alloc_pool: NoRlsAllocPool = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "ccmd_remove_nav"]
 pub static mut ccmd_remove_nav: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up (helper_b, 2026-12-21): zero here; built in place by its C++ constructor, from rs_startup_script_editor (startup/script_editor.rs)
 #[export_name = "ccmd_render_s3d_navpoints"]
 pub static mut ccmd_render_s3d_navpoints: console_command = unsafe { core::mem::zeroed() };
 

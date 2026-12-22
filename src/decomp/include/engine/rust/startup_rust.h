@@ -17,7 +17,11 @@
 #define STARTUP_STORAGE(T, name)                                                                                          \
     extern T name;                                                                                                       \
     alignas(sizeof(T) >= 16 ? 16 : alignof(T)) unsigned char startup_raw_##name[sizeof(T)] __asm__(#name);
-#define STARTUP_SLOT(unit)                                                                                                \
+// The same for an array `T name[n]` (stage 2, 2026-12-21: the editor's parameter labels and the action defaults table).
+#define STARTUP_STORAGE_ARRAY(T, n, name)                                                                                 \
+    extern T name[n];                                                                                                    \
+    alignas(sizeof(T) * (n) >= 16 ? 16 : alignof(T)) unsigned char startup_raw_##name[sizeof(T) * (n)] __asm__(#name);
+#define STARTUP_SLOT(unit)                                                                                              \
     extern "C" void rs_startup_##unit();                                                                                 \
     static const bool startup_slot_##unit = (rs_startup_##unit(), true);
 

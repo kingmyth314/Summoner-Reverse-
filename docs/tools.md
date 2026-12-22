@@ -1105,7 +1105,8 @@ callbacks). `repro-run.mjs --startuplists` writes `TRACE.startup.txt`.
   from each exe (`tools/exe-objects.mjs`: its symbol table, its DWARF and its map) and compares them object by object: sizes from the debug
   information (a Rust static's from its section), names matched across the port's renames, one form per word (a pointer by what it names,
   any other word by its bytes), an address without a name reported. Keep a copy of the exe with each image: an image read with another
-  build's exe is nonsense.
+  build's exe is nonsense. *Added 2026-12-21 (helper_b):* keep the exe's `.map` beside the copy too. Without it the tool cannot recognise
+  the Rust statics, so every object moved to Rust shows as "only in A" and is not compared (**Observed**: the editor's 161 objects).
 - `--constants --exe-a EXE --exe-b EXE`: the same for the read-only data, from the exe files.
 - `--moved` lists the objects that are C++ in one exe and Rust in the other. Read-only objects are compared in the images too (from
   the exe file, relocated to where the exe was loaded).
