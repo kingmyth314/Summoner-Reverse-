@@ -7,19 +7,53 @@
 //!
 //! Before WinMain nothing of the game is set up: no log, no ini, no memory pool. A constructor that only stores constants needs no
 //! code here once Rust owns the object: its start value says it.
-use core::ffi::{c_char, c_void};
+//!
+//! The constructors of classes are C++ (`startup_c_<class>`, modern/rust_startup.cpp, placement new), so the virtual tables stay
+//! the C++'s. The lanes call them directly (`extern "C"` below) or through the wrappers; the sizes below are asserted there.
+use core::ffi::{c_char, c_int, c_void};
 
 extern "C" {
-    fn startup_c_console_command(p: *mut c_void, name: *const c_char, help: *const c_char, func: unsafe extern "C" fn());
-    fn startup_c_cmdline_param(p: *mut c_void, name: *const c_char, help: *const c_char, has_argument: bool);
-    fn startup_c_ui_window(p: *mut c_void);
+    pub fn startup_c_console_command(p: *mut c_void, name: *const c_char, help: *const c_char, func: unsafe extern "C" fn());
+    pub fn startup_c_cmdline_param(p: *mut c_void, name: *const c_char, help: *const c_char, has_argument: bool);
+    pub fn startup_c_ui_window(p: *mut c_void);
+    // stage 2 (2026-12-21)
+    pub fn startup_c_ui_button(p: *mut c_void);
+    pub fn startup_c_ui_inputbox(p: *mut c_void);
+    pub fn startup_c_ui_container(p: *mut c_void);
+    pub fn startup_c_ui_listbox(p: *mut c_void);
+    pub fn startup_c_ui_static(p: *mut c_void);
+    pub fn startup_c_ui_checkbox(p: *mut c_void);
+    pub fn startup_c_ui_radio_button(p: *mut c_void);
+    pub fn startup_c_norlsallocpool(p: *mut c_void);
+    pub fn startup_c_string_pool_size(p: *mut c_void, max_length: c_int);
+    pub fn startup_c_dialogue_box(p: *mut c_void);
+    pub fn startup_c_dialogue_topic_list(p: *mut c_void);
+    pub fn startup_c_conversation(p: *mut c_void);
+    pub fn startup_c_conversation_controller(p: *mut c_void);
 }
 
-/// The objects as bytes: only their addresses and sizes are used here.
+/// The objects as bytes: only their addresses and sizes are used here (x64 sizes; modern/rust_startup.cpp asserts them).
 #[repr(C, align(8))]
 pub struct ConsoleCommand([u8; 24]);
 #[repr(C, align(8))]
 pub struct CmdLineParam([u8; 48]);
+#[repr(C, align(8))]
+pub struct UiWindow([u8; 0x568]);
+#[repr(C, align(8))]
+pub struct UiButton([u8; 0x498]);
+#[repr(C, align(8))]
+pub struct UiInputbox([u8; 0x5f8]);
+#[repr(C, align(8))]
+pub struct UiContainer([u8; 0x3d0]);
+#[repr(C, align(8))]
+pub struct UiListbox([u8; 0x390]);
+#[repr(C, align(8))]
+pub struct UiStatic([u8; 0x420]);
+/// ui_checkbox and ui_radio_button (one size).
+#[repr(C, align(8))]
+pub struct UiCheckbox([u8; 0x3e8]);
+#[repr(C, align(8))]
+pub struct NoRlsAllocPool([u8; 0x30]);
 
 /// `console_command name(...)`: registers the command, sorted by name; a second one of the same name is dropped.
 unsafe fn console_command(p: *mut ConsoleCommand, name: &'static core::ffi::CStr, help: &'static core::ffi::CStr, func: unsafe extern "C" fn()) {
@@ -33,7 +67,33 @@ unsafe fn cmdline_param(p: *mut CmdLineParam, name: &'static core::ffi::CStr, he
 unsafe fn ui_window(p: *mut c_void) {
     startup_c_ui_window(p);
 }
+/// The gadgets: `ui_button name;` and so on (no list either: a gadget is linked into its window by its `create`).
+unsafe fn ui_button(p: *mut c_void) {
+    startup_c_ui_button(p);
+}
+unsafe fn ui_inputbox(p: *mut c_void) {
+    startup_c_ui_inputbox(p);
+}
+unsafe fn ui_container(p: *mut c_void) {
+    startup_c_ui_container(p);
+}
+unsafe fn ui_listbox(p: *mut c_void) {
+    startup_c_ui_listbox(p);
+}
+unsafe fn ui_static(p: *mut c_void) {
+    startup_c_ui_static(p);
+}
+unsafe fn ui_checkbox(p: *mut c_void) {
+    startup_c_ui_checkbox(p);
+}
+unsafe fn ui_radio_button(p: *mut c_void) {
+    startup_c_ui_radio_button(p);
+}
+unsafe fn norlsallocpool(p: *mut c_void) {
+    startup_c_norlsallocpool(p);
+}
 
 pub mod combat;
+pub mod script_editor;
 pub mod summoner;
 pub mod ui_manager;
