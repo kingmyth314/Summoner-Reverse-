@@ -1184,14 +1184,19 @@ above. The same refusal applies to it (its name must say "editor"), it is passed
   `agent.mjs`: the menu's Load of `savetest\repro.sav`, the scenario's commands in batches, and the input patch of
   `src/rust/notes/editor-trial.md` (section 1) right after the scenario's `poke 5fbfd8 81`. `Sum-orig.exe` runs go through the `orig` lock.
 - Header lines: `#save`, `#loose` (tables extracted from `tables.vpp` into `data\scripts` / `data\tables` / `data\tables\levels`; Save refuses packed
-  files), `#level` (C221's lines checked first), `#strip NAME LINE` with `#strip-after CAPTURE` (the C221 scenario only), `#noc221`.
+  files), `#level` (C221's lines checked first), `#strip NAME LINE` with `#strip-after CAPTURE` (the C221 scenario only), `#noc221`,
+  and (2026-12-21, stage 2) `#ini SECTION KEY=VALUE`, which `--orig` now sets too (it copies `summonerfix.ini` to
+  `summonerfix.ini.before-editor-run` and puts it back after the run); `editor-console` uses it for `[ConsoleKeys]`.
+- **One run at a time in the folder** (Observed 2026-12-21): a 64-bit run beside a `Sum-orig.exe` run in the same folder shares
+  `agent\cmd.txt` and gave nonsense, and a file copied into the folder during a run is collected and deleted as one the editor wrote
+  (an exe installed mid-run was lost that way). Install exes and start runs only while no run is going.
 - A mouse command ending in `# @at X Y Z` (and, for a drag, `@rel DX DY`) is aimed at that world position: `--orig` reads the eye just
   before it, `--fill` writes the pixels into the scenario from a 64-bit run (run it twice). Lines ending in `#t` (typing) and captures
   are left out of the fill run, so the agent's answer stays under its 16 KB.
 - Safety: its own exe is stopped at `--limit` (300 s) or when the four folders grow by more than `--grow` MB (50). The first run writes
   `editor-run-baseline.json`; every run first deletes the `.tbl`, `.bak` and `.int` files of the four folders that are not in it, one by one.
 - Output: the new and changed files, `files.txt`, the agent's answer, PNG copies of the run's captures.
-- Results and the scenarios: `src/rust/notes/editor-trial.md`, section 5.
+- Results and the scenarios: `src/rust/notes/editor-trial.md`, sections 5 and 6.
 
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 

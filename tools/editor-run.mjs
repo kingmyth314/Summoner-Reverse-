@@ -8,6 +8,7 @@
 //   #save testsaves/...sav            the save it starts from
 //   #loose NAME.tbl ...               retail tables extracted loose before the run (Save refuses files still in a .vpp)
 //   #level NAME                       C221: NAME.tbl must have "#Ambient Sounds", level_items.tbl "#Level: "NAME"" or "#End"
+//   #ini SECTION KEY=VALUE            an ini key for the run, in both exes (repro-run's lines; --orig sets them itself and puts the ini back)
 // A mouse command may end in "# @at X Y Z", the world position it points at. --orig works the pixel out from the camera at that
 // moment (its camera is never quite the same); "# @at X Y Z @rel DX DY" on a drag makes its end DX DY pixels from its start; --fill (64-bit build) runs the scenario with the camera read before each such
 // command and writes the pixels into the scenario file (run it twice: a corrected click can move a later camera). The agent's
@@ -47,6 +48,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const raw = readFileSync(scriptFile, "utf8").split(/\r?\n/);
 const head = (k) => raw.map((l) => new RegExp(`^#${k}\\s*(.*)$`).exec(l)).filter(Boolean).map((m) => m[1].trim());
 const save = head("save")[0], loose = head("loose").join(" ").split(/\s+/).filter(Boolean), level = head("level")[0];
+const iniLines = raw.map((l) => /^#ini\s+(\w+)\s+([^=\s]+)=(.*)$/.exec(l.trim())).filter(Boolean).map((m) => [m[1], m[2], m[3].trim()]);
+const iniFile = join(game, "summonerfix.ini"), iniBackup = iniFile + ".before-editor-run";
+function setIni(text, section, key, value) {   // tools/repro-run.mjs's
+  const sec = new RegExp(`(^\\[${section}\\][^\\[]*)`, "m");
+  const m = sec.exec(text);
+  if (!m) return text + `\r\n[${section}]\r\n${key}=${value}\r\n`;
+  const body = m[1], line = new RegExp(`^${key}=.*$`, "m");
+  const nb = line.test(body) ? body.replace(line, `${key}=${value}`) : body.replace(/\s*$/, `\r\n${key}=${value}\r\n`);
+  return text.replace(body, nb);
+}
 if (!save) { console.error("the scenario has no #save line"); process.exit(2); }
 
 // The folders the editor writes in or deletes from: the game folder itself and the table folders. Only plain files are looked at.
@@ -165,6 +176,15 @@ if (!orig) {
 } else {
   const dst = join(game, "savetest", "repro.sav"), date = new Date("2027-01-01T00:00:00Z");
   copyFileSync(save, dst); utimesSync(dst, date, date);
+  // "#ini SECTION KEY=VALUE" lines (2026-12-21, stage 2: [ConsoleKeys] bindings) are set for Sum.exe too, as repro-run does for
+  // the 64-bit build: summonerfix.ini is copied first and put back after the run (setIni below is repro-run's).
+  if (iniLines.length) {
+    if (existsSync(iniBackup)) { console.error(`${iniBackup} exists: a previous run did not finish. Restore it by hand first.`); process.exit(1); }
+    copyFileSync(iniFile, iniBackup);
+    let text = readFileSync(iniFile, "latin1");
+    for (const [sec, k, v] of iniLines) text = setIni(text, sec, k, v);
+    writeFileSync(iniFile, text, "latin1");
+  }
   log += (await agent("start", "--wait", "90")).s;
   log += (await agent("run", "click 744 368; wait 2500; click 798 368; wait 1500")).s;
   // the menu's Load, the newest save (repro.sav): the game is in state 4 once the level is loaded
@@ -200,6 +220,7 @@ if (!orig) {
   }
   writeFileSync(join(out, "agent.log"), all);
   if (!killed) log += (await agent("stop")).s;
+  if (iniLines.length) { if (killed) await sleep(1500); copyFileSync(iniBackup, iniFile); unlinkSync(iniBackup); }
 }
 done = true; await watch;
 if (killed) { code = 3; await sleep(1500); }
