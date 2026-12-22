@@ -461,7 +461,7 @@ extern "C" {
     #[link_name = "_Z21cutscene_script_tablev"] fn cutscene_script_table() -> *mut c_char;
     #[link_name = "_Z25cutscene_script_is_activev"] fn cutscene_script_is_active() -> bool;
     #[link_name = "_Z22cutscene_script_unloadv"] fn cutscene_script_unload();
-    #[link_name = "_Z20cutscene_script_loadPKc"] fn cutscene_script_load(name: *const c_char);
+    #[link_name = "_Z20cutscene_script_loadPKc"] fn cutscene_script_load(name: *const c_char) -> bool;
     #[link_name = "_ZN8cutscene6unloadEv"] fn cutscene_unload(c: *mut c_void);
     #[link_name = "_ZN8cutscene13set_data_pathEPKc"] fn cutscene_set_data_path(c: *mut c_void, name: *const c_char) -> c_int;
     #[link_name = "_Z19level_script_reloadv"] fn level_script_reload();
@@ -485,8 +485,8 @@ extern "C" {
     #[link_name = "_Z14door_from_lobjP4lobj"] fn door_from_lobj(l: *mut c_void) -> *mut c_void;
     #[link_name = "_ZN14NoRlsAllocPool5AllocEi"] fn NoRlsAllocPool_Alloc(p: *mut c_void, n: c_int) -> *mut c_void;
     #[link_name = "_ZN14NoRlsAllocPool4InitEPvi"] fn NoRlsAllocPool_Init(p: *mut c_void, buf: *mut c_void, n: c_int);
-    #[link_name = "_Z15vector3_to_cstrPciPK7vector3i"] fn vector3_to_cstr(buf: *mut c_char, n: c_int, v: *const c_void, prec: c_int) -> *mut c_char;
-    #[link_name = "_Z15matrix3_to_cstrPciPK6matrixi"] fn matrix3_to_cstr(buf: *mut c_char, n: c_int, m: *const c_void, prec: c_int) -> *mut c_char;
+    #[link_name = "_Z15vector3_to_cstrPciPK7vector3i"] fn vector3_to_cstr(buf: *mut c_char, n: c_int, v: *const c_void, prec: c_int);
+    #[link_name = "_Z15matrix3_to_cstrPciPK6matrixi"] fn matrix3_to_cstr(buf: *mut c_char, n: c_int, m: *const c_void, prec: c_int);
     #[link_name = "_ZN6matrix15set_from_anglesEfff"] fn matrix_set_from_angles(m: *mut c_void, p: f32, b: f32, h: f32);
     // File, TextFile (device 1's public constructors and destructors)
     #[link_name = "_ZN4FileC1Ev"] fn File_ctor(f: *mut c_void);
@@ -1346,9 +1346,10 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_delete_selected_action() 
     }
     wr::<c_int>(so, SO_NUM_ACTIONS, rd::<c_int>(so, SO_NUM_ACTIONS) - 1);
     if rd::<c_int>(so, SO_NUM_ACTIONS) == 0 {
-        // script_editor_cur_script - script_objects + 1 (a pointer difference in elements, as the C++'s).
-        let idx = ((so as isize) - (g!(script_objects) as isize)) / SO_SIZE as isize;
-        let mut i = (idx + 1) as c_int;
+        // The index of the emptied script: the byte difference divided with truncation, as Sum.exe (0x4e7d59) and the C++'s
+        // MODERN_BUILD form do (for a cutscene record an index past the table: no move, the original's bug, kept).
+        let idx = ((so as i64).wrapping_sub(g!(script_objects) as i64)) / SO_SIZE as i64;
+        let mut i = (idx as c_int).wrapping_add(1);
         while i < script_object_count {
             core::ptr::copy(script_object_at(i) as *const u8, script_object_at(i - 1) as *mut u8, SO_SIZE);
             i += 1;

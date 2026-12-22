@@ -188,7 +188,7 @@ static Character *chars[N_CHARS + 2];   // + the two list heads
 static char_info *infos[4];
 static const char *char_names[N_CHARS];
 static move_info *moves;
-static door_info *doors;
+static door_info *wdoors;
 static int n_doors;
 static bool latched_world;              // ui_button::is_latched of the cutscene button (a world value, not a hash)
 static bool moves_all;                  // charinfo_find_move finds every move (for the kinds that dereference it)
@@ -345,11 +345,14 @@ void ui_listbox::recalc_content_size() { call(42); lg(lp(this)); }
 void ui_listbox::clear_selection() { call(43); lg(lp(this)); }
 void ui_listbox::set_sorted(bool v) { call(44); lg(lp(this)); lg(v); }
 void ui_listbox_entry::set_font(int font) { call(45); lg(lp(this)); lg(font); }
-static const char *tables[] = { "barbarian-intro_cscript.tbl", "x_cscript.tbl", "", "Act2-Outro_cscript.tbl" };
-char *cutscene_script_table() { call(46); static char b[64]; strcpy(b, tables[ans_int(1, 4)]); return b; }
+// "" only where the caller can take it (script_editor_close): a name without "_cscript.tbl" crashes show_script_dialog (strstr's NULL
+// written to, the original's bug).
+static bool allow_empty_table;
+static const char *tables[] = { "barbarian-intro_cscript.tbl", "x_cscript.tbl", "Act2-Outro_cscript.tbl", "" };
+char *cutscene_script_table() { call(46); static char b[64]; strcpy(b, tables[ans_int(1, allow_empty_table ? 4 : 3)]); return b; }
 bool cutscene_script_is_active() { call(47); return ans_int(1, 2); }
 void cutscene_script_unload() { call(48); }
-void cutscene_script_load(const char *n) { call(49); lg(sh(n)); }
+bool cutscene_script_load(const char *n) { call(49); lg(sh(n)); return ans_int(1, 2); }
 void cutscene::unload() { call(50); lg(lp(this)); }
 int cutscene::set_data_path(const char *n) { call(51); lg(lp(this)); lg(sh(n)); return ans_int(1, 3) - 1; }
 void level_script_reload() { call(52); }
@@ -411,7 +414,7 @@ void character_equip_item(item_info **o1, item_info **o2, Character *c, int slot
 void item_free(item_info *i) { call(67); lg(lp(i)); }
 void str_copy_append_32(char *out, const char *base, const char *suffix) { call(68); lg(sh(base)); lg(sh(suffix)); snprintf(out, 0x20, "%s%s", base, suffix); }
 bool filename_has_cscript_suffix(const char *name) { call(69); lg(sh(name)); size_t n = strlen(name); return n >= 12 && strcmp(name + n - 12, "_cscript.tbl") == 0; }
-door_info *door_from_lobj(lobj *l) { call(70); lg(lp(l)); return &doors[ans_int(1, n_doors)]; }
+door_info *door_from_lobj(lobj *l) { call(70); lg(lp(l)); return &wdoors[ans_int(1, n_doors)]; }
 // The block is filled with pointers to "?" (script_write_level_script's unset last name slot, the original's bug, reads one).
 void *NoRlsAllocPool::Alloc(int n)
 {
@@ -424,14 +427,13 @@ void *NoRlsAllocPool::Alloc(int n)
     return p;
 }
 void NoRlsAllocPool::Init(void *buf, int n) { call(72); lg(lp(this)); lg(lp(buf)); lg(n); }
-char *vector3_to_cstr(char *buf, int n, const vector3 *v, int prec) { call(73); lg(prec); snprintf(buf, n, "< %.*f, %.*f, %.*f >", prec, v->x, prec, v->y, prec, v->z); return buf; }
-char *matrix3_to_cstr(char *buf, int n, const matrix *m, int prec)
+void vector3_to_cstr(char *buf, int n, const vector3 *v, int prec) { call(73); lg(prec); snprintf(buf, n, "< %.*f, %.*f, %.*f >", prec, v->x, prec, v->y, prec, v->z); }
+void matrix3_to_cstr(char *buf, int n, const matrix *m, int prec)
 {
     call(74); lg(prec);
     const float *f = (const float *)m;
     snprintf(buf, n, "[ %.*f %.*f %.*f / %.*f %.*f %.*f / %.*f %.*f %.*f ]", prec, f[0], prec, f[1], prec, f[2], prec, f[3], prec,
              f[4], prec, f[5], prec, f[6], prec, f[7], prec, f[8]);
-    return buf;
 }
 void matrix::set_from_angles(float p, float b, float h)
 {
@@ -451,29 +453,35 @@ void File::write_line(const char *text, int len) { call(82); lg(lp(this)); lg(sh
 int File::Delete(const char *name, int path_id) { call(83); lg(lp(this)); lg(sh(name)); lg(path_id); return ans_int(1, 8) == 0 ? -3 : 0; }
 int File::make_backup(const char *new_name, const char *name, int path_id) { call(84); lg(lp(this)); lg(sh(new_name)); lg(sh(name)); lg(path_id); return ans_int(1, 8) == 0 ? -4 : 0; }
 static int tf_line;
-TextFile::TextFile() { call(85); if (n_frames < 64) frames[n_frames++] = this; lg(lp(this)); tf_line = 0; }
+static bool tf_after_skip;
+TextFile::TextFile() { call(85); if (n_frames < 64) frames[n_frames++] = this; lg(lp(this)); tf_line = 0; tf_after_skip = false; }
 TextFile::~TextFile() { call(86); lg(lp(this)); }
 int TextFile::Open(const char *name, int path_id) { call(87); lg(lp(this)); lg(sh(name)); lg(path_id); return ans_int(1, 4) == 0 ? -1 : 0; }
 void TextFile::Close() { call(88); lg(lp(this)); }
+// Before SkipTo: n_lines_file lines (one of them now and then this level's "#Level:" line), then "#Ambient Sounds" and "#End" by
+// turns, so both copy loops end (C221's endless loop is the editor scenario's, not the test's). After SkipTo: n_lines_file lines,
+// then the end of the file.
 bool TextFile::ReadLine(char *dest, int n)
 {
     call(89); lg(lp(this)); lg(n);
     int k = tf_line++;
-    if (k >= n_lines_file + 8) {
-        strcpy(dest, "");
-        return false;
+    if (tf_after_skip) {
+        if (k >= n_lines_file) {
+            strcpy(dest, "");
+            return false;
+        }
+        snprintf(dest, n, "rest %d %s", k, texts[ans_int(2, (int)(sizeof texts / sizeof texts[0]))]);
+        return true;
     }
     if (k == n_lines_file / 2 && ans_int(3, 2))
         snprintf(dest, n, "#Level: \"%s\"", level_script_table[cur_level_index].name);
-    else if (k == n_lines_file)
-        strcpy(dest, ans_int(4, 2) ? "#Ambient Sounds" : "#End");
-    else if (k > n_lines_file)
-        strcpy(dest, ans_int(5, 2) ? "#Ambient Sounds" : "#End");
+    else if (k >= n_lines_file)
+        strcpy(dest, ((k - n_lines_file) & 1) ^ ans_int(4, 2) ? "#End" : "#Ambient Sounds");
     else
         snprintf(dest, n, "line %d %s", k, texts[ans_int(2, (int)(sizeof texts / sizeof texts[0]))]);
     return true;
 }
-bool TextFile::SkipTo(const char *s, const char *stop) { call(90); lg(lp(this)); lg(sh(s)); lg(sh(stop)); tf_line = 0; return ans_int(1, 2); }
+bool TextFile::SkipTo(const char *s, const char *stop) { call(90); lg(lp(this)); lg(sh(s)); lg(sh(stop)); tf_line = 0; tf_after_skip = true; return ans_int(1, 2); }
 bool TextFile::Accept(const char *s) { call(91); lg(lp(this)); lg(sh(s)); return ans_int(1, 3) != 0; }
 void TextFile::Expect(const char *s) { call(92); lg(lp(this)); lg(sh(s)); }
 bool TextFile::Peek(const char *s) { call(93); lg(lp(this)); lg(sh(s)); return ans_int(1, 2); }
@@ -687,7 +695,7 @@ static void build_world()
             so->cur_action = R(3) - 1;
         }
     }
-    // Levels, items, sounds, doors, clicks, ambients.
+    // Levels, items, sounds, wdoors, clicks, ambients.
     for (int i = 0; i < NUM_LEVEL_SCRIPTS; i++)
         level_script_table[i].name = i % 3 == 0 ? "masad" : i % 3 == 1 ? "sewer" : "lenele";
     cur_level_index = R(NUM_LEVEL_SCRIPTS);
@@ -715,9 +723,9 @@ static void build_world()
         sounds[i].rolloff = (float)R(500) * 0.05f;
     }
     n_doors = 1 + R(3);
-    doors = (door_info *)walloc(n_doors * sizeof(door_info));
+    wdoors = (door_info *)walloc(n_doors * sizeof(door_info));
     for (int i = 0; i < n_doors; i++) {
-        door_info *d = &doors[i];
+        door_info *d = &wdoors[i];
         d->open_sound.name = R(2) ? wstr("door-open.wav") : NULL;
         d->close_sound.name = R(2) ? wstr("door-close.wav") : NULL;
         for (int k = 0; k < 3; k++) {
@@ -974,6 +982,9 @@ static bool fixup(int f)
         return true;
     case RS_EF_SCRIPT_EDITOR_DELETE_SELECTED_ACTION:
     case RS_EF_SCRIPT_EDITOR_DELETE_ACTION_CB:
+        // An emptied cutscene record below script_objects would give a negative index (moves from before the table).
+        if (script_editor_cur_script && (char *)script_editor_cur_script < (char *)script_objects && script_editor_cur_script->num_actions <= 1)
+            return false;
         return script_editor_cur_script && lb_selected[0];
     case RS_EF_SCRIPT_EDITOR_ACTION_UP_CB:
     case RS_EF_SCRIPT_EDITOR_ACTION_DOWN_CB:
@@ -1052,6 +1063,7 @@ int main(int argc, char **argv)
             arg_i = R(NUM_SCRIPT_ACTIONS + 2) - 1;
         if (fns[f].id == RS_EF_SCRIPT_ACTION_FORMAT || fns[f].id == RS_EF_SCRIPT_EDITOR_STORE_STRING)
             arg_a = pick_action();
+        allow_empty_table = fns[f].id == RS_EF_SCRIPT_EDITOR_CLOSE;
         if (!fixup(fns[f].id))
             continue;
         world_save();
@@ -1063,6 +1075,7 @@ int main(int argc, char **argv)
             memset(D, 0xcd, 1 << 16);
             n_frames = 0;
             tf_line = 0;
+            tf_after_skip = false;
             call_no = 0;
             cur_side = side;
             cur_log = side ? &log_b : &log_a;
