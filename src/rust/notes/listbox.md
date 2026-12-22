@@ -34,8 +34,8 @@ box, its scroll bars, every entry of its ring and the two line tables; Rust, res
 
 | Check | Functions |
 |---|---|
-| c (39) | the entry's `wrap_text` (t when a width callback is set: none is in the game), `line_top`, `line_bottom`, `line_at_y_with_spacing`, `line_at_y`, `line_at_y_or_none`, `set_font`, `set_text` (both); `layout_entry`, `get_view_width/height`, `get_content_width/height`, `is_entry_visible`, `is_entry_fully_visible`, `update_v/hscrollbar`, `recalc_content_size`, `entry_at`, `entry_above`, `entry_at_y`, `relayout_dirty`, `scroll_right/left`, `set_hscroll`, `set_vscroll`, `scroll_line_down/up`, `scroll_page_up/down`, `snap_scroll_top/bottom`, `select_entry`, `get_selected`, `clear_selection`, `set_sorted`, `select_by_data`, `select_by_text`, `find_by_text` |
-| t (17) | `process`, `select_prev/next`, `select_page_up/down` (events to the window callback), `sync_scrollbars` (a button's click is read and cleared), `add_entry`, `remove_entry`, `clear`, `dtor`, `create`, the three constructors and the entry destructor (allocate, free, link), `draw` (GrTrace, GlTrace, PixTrace and the screen trace's draw hash) |
+| c (40) | the entry's `wrap_text` (t when a width callback is set: none is in the game), `line_top`, `line_bottom`, `line_at_y_with_spacing`, `line_at_y`, `line_at_y_or_none`, `set_font`, `set_text` (both); `layout_entry`, `get_view_width/height`, `get_content_width/height`, `is_entry_visible`, `is_entry_fully_visible`, `update_v/hscrollbar`, `recalc_content_size`, `entry_at`, `entry_above`, `entry_at_y`, `relayout_dirty`, `scroll_right/left`, `set_hscroll`, `set_vscroll`, `scroll_line_down/up`, `scroll_page_up/down`, `snap_scroll_top/bottom`, `select_entry`, `get_selected`, `clear_selection`, `set_sorted`, `select_by_data`, `select_by_text`, `find_by_text` |
+| t (16) | `process`, `select_prev/next`, `select_page_up/down` (events to the window callback), `sync_scrollbars` (a button's click is read and cleared), `add_entry`, `remove_entry`, `clear`, `dtor`, `create`, the three constructors and the entry destructor (allocate, free, link), `draw` (GrTrace, GlTrace, PixTrace and the screen trace's draw hash) |
 
 A list with more than 56 entries is trace-only for that call (the snapshot's 64 ranges); the report counts them ("long lists not compared").
 
@@ -63,11 +63,30 @@ the case and the call's place. The world compared after each side: the list box,
 the line tables, the arena (allocation). Worlds where the C++ itself would dereference NULL in a page scroll (a stale content height) are
 skipped, counted per function.
 
-Results: see "Check results" below.
+Results (Observed, 2026-12-21, seed 1): **112,000 cases (2,000 per function), 0 differences** (21:23, and again 21:55 after the
+stand-in changes below). Skipped as unsafe for the C++: 47 to 62 of 2,000 for each of `process`, `select_page_up/down`, `scroll_page_up/down`.
+Test faults found on the way, none in the port: the glue's allocation shims built the entries and scroll bars with the glue object's own
+(renamed) vtables, so every allocating function differed in the vtable word (the four shims now come from the test, `-DLISTBOX_DIFFTEST`);
+the gadget's screen position stand-in was unrelated to the list box, so clicks almost never landed on an entry; the colour sets were all zero,
+so the text shadow was never drawn. Both fixed before the mutants' final run.
 
 ### Mutants
 
-One or more deliberate one-line changes per function (61 in all, `--mutate all`); each must be caught.
+One or more deliberate one-line changes per function (61 in all, `--mutate all`, 11,200 cases each); each must be caught.
+First run (21:36): 51 of 61 caught. Of the ten missed, five were equivalent mutants (Inferred from the code) (`line < 0` to `< 1` where line 0 returns 0 anyway;
+`pos < 0` to `< 1` in set_hscroll; `y < 0` to `< 1` in select_page_up; add_entry's content-height subtraction, which remove_entry's
+recalculation overwrites; clear's `set_vscroll(1)`, clamped to 0), one crashed the C++ (a `strcpy` past
+find_by_text's 256 bytes), four were too rare (select_page_down's `- 1` to `- 2`, the double click on the selected entry, the shadow with zero colours, `te_set_text`'s
+254-character edge). Replaced or the test widened; second run (21:55): 59 of 61 at 11,200 cases, and the last two (select_page_up's
+`user_selected`, scroll_page_up's next-line top) at 112,000 cases: 1,202 and 12 differences. **61 of 61 caught.** The weakest: scroll_page_up's
+`top + fh` (12 in 1,946 calls) and `is_entry_visible` (1 in 200).
+
+### The sweep and the builds
+
+- Strict sweep of the unit (`VC6_STRICT=1 vc6-sweep --only unnamed_listbox_0x52ca60 --check`, 21:36): 63 match, 6 differ (as before),
+  **0 lost** (the unit gained only `#ifndef RUST_LISTBOX_RETIRED` lines).
+- `link-build --config experimental --compiler clang --arch x64 --rust` (22:20): unresolved 0, multiply defined 0. (A first try at 21:39
+  exited 1 after 18 s; its output was filtered away. Unknown why; the rerun from a clean queue linked.)
 
 ### Scenarios (class a)
 
@@ -96,3 +115,5 @@ GlTrace and PixTrace see it).
 ## Times (Observed, from the clock, 2026-12-21)
 
 - Start 20:41; reading until about 20:50; listbox.rs, the glue and the difftest 20:50-21:00.
+- Difftest 0 differences 21:23 (after one test fault); first commit 9a02a796; mutants 21:36-22:00; `--rust` linked 22:20. Most of the
+  time went to the build lock's queue (each call waited 5 to 17 minutes).
