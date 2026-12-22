@@ -14,9 +14,9 @@ compiled whole under `cpp_*` names (owner, 2026-12-17: no C++ leaves the build).
   stage 1), 1 the Rust writers alone, 2 both on the same calls, the Rust files with `.rs` before the extension
   (`agent\screentrace.rs.txt`, `agent\grtrace.rs.txt` or `repro-grtrace.rs.txt`, `agent\pixtrace.rs.txt`, a saved odd picture
   `pixodd-E-F.rs.bmp`).
-- **Difftest (Observed, 2026-12-22):** `node tools/rust-traces_a-difftest.mjs`: 0 differences on 200,000 cases of each row
+- **Difftest (Observed, 2026-12-22):** `node tools/rust-traces_a-difftest.mjs`: 0 differences on 400,000 cases of each row
   (`%g` and `%.9g` of floats and doubles through `_vsnprintf`, a text-mode `fprintf` file read back, the integer
-  conversions, st_hasher, grt_hasher, the picture hash); its mutants: see "Difftest" below.
+  conversions, st_hasher, grt_hasher, the picture hash); 10 of 10 mutants caught.
 - **Acceptance:** dual-mode runs through the game agent (below, "Acceptance").
 - **Planted faults:** `[Debug] RustTracesAFault=1..3` (below).
 
@@ -93,7 +93,9 @@ fractions, halves, short decimals, the specials with every NaN kind, near powers
 
 Mutants (`--mutate all`, Observed 2026-12-22): 9 of 10 caught at first; `nan-canon` (an infinity taken for a NaN) was not,
 because the test made an exact infinity only with chance 2^-23. The test now makes exact infinities on half the float
-operations (2026-12-22; the rerun is below).
+operations (2026-12-22). Rerun (Observed, 2026-12-22 18:55): 0 differences on 400,000 cases of each row, and **10 of 10
+mutants caught** (`g-threshold`, `g-exp-digits`, `g-trailing`, `nan-ind`, `hex-pad`, `bulk-fold`, `nan-canon`, `s-max`, `pix-alpha`,
+`pix-row`).
 
 ## Acceptance
 
