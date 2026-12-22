@@ -1037,6 +1037,15 @@ static void prefer_args(int f)
     case RS_EF_SCRIPT_EDITOR_CUTSCENE_BUTTON_CB: prefer(-1, cutscene, 2); break;
     case RS_EF_SCRIPT_EDITOR_EDIT_BUTTON_CB: case RS_EF_SCRIPT_EDITOR_NEW_OK_CB: case RS_EF_SCRIPT_EDITOR_NEW_CANCEL_CB:
     case RS_EF_SCRIPT_EDITOR_PARAMS_OK_CB: case RS_EF_SCRIPT_EDITOR_PARAMS_CANCEL_CB: prefer(-1, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_ACTION_TYPE_ALLOWED:
+        // Mostly the types with a test, and for mount / dismount a species at the edges of 0x57..0x5a.
+        if (R(4)) {
+            static const int special[] = { 6, 7, 8, 9, 0x17, 0x18, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20 };
+            arg_i = special[R(12)];
+            if ((arg_i == 0x1b || arg_i == 0x1c) && R(2))
+                arg_c->info->species = 0x56 + R(6);
+        }
+        break;
     case RS_EF_SCRIPT_CHARACTER_USES_NAVPOINT:
         if (R(2) && arg_c->start_navpoint)
             arg_np = (navpoint *)arg_c->start_navpoint;
