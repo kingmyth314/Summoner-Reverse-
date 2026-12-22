@@ -16,6 +16,16 @@ import { join } from "node:path";
 
 export const RUST_TARGET = "x86_64-pc-windows-gnullvm";
 
+// Round 14 stage 1 (2026-12-22, src/rust/notes/round14-plan.md): the instruments in Rust, [C++ define without RUST_, cargo feature
+// of the pathfinding crate]. link-build sets both with --rust, --rust-check and --retire; spike-build maps the define back to the feature.
+export const INSTRUMENTS = [
+  ["TRACES_A", "traces_a"],       // screen_trace, gr_trace, pix_trace
+  ["TRACES_B", "traces_b"],       // sound_trace, file_trace, globals_image, startup_lists, experimental/repro
+  ["TABLE_IMAGE", "table_image"], // table_image
+  ["DS_TRACE", "ds_trace"],       // ds_shims.cpp's DsTrace half
+  ["GL_TRACE", "gl_trace"],       // gl_shims.cpp's GlTrace half
+];
+
 export function findCargo() {
   const onPath = spawnSync("cargo", ["--version"], { encoding: "latin1" });
   if (!onPath.error && onPath.status === 0) return "cargo";
