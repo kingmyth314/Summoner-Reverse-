@@ -95,99 +95,99 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(180, 180, 180, 255).
 #[export_name = "ui_color_text"]
-pub static mut ui_color_text: Al4<Color> = Al4(unsafe { core::mem::zeroed() });
+pub static mut ui_color_text: Al4<Color> = Al4(Color { r: 180, g: 180, b: 180, a: 255 });
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(255, 255, 158, 255).
 #[export_name = "ui_color_highlight"]
-pub static mut ui_color_highlight: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_highlight: Color = Color { r: 255, g: 255, b: 158, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(90, 90, 90, 255).
 #[export_name = "ui_color_disabled"]
-pub static mut ui_color_disabled: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_disabled: Color = Color { r: 90, g: 90, b: 90, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(255, 255, 255, 255).
 #[export_name = "ui_color_white"]
-pub static mut ui_color_white: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_white: Color = Color { r: 255, g: 255, b: 255, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(211, 106, 106, 255).
 #[export_name = "ui_color_chain_message"]
-pub static mut ui_color_chain_message: Al4<Color> = Al4(unsafe { core::mem::zeroed() });
+pub static mut ui_color_chain_message: Al4<Color> = Al4(Color { r: 211, g: 106, b: 106, a: 255 });
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(191, 0, 0, 255).
 #[export_name = "ui_color_red"]
-pub static mut ui_color_red: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_red: Color = Color { r: 191, g: 0, b: 0, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(110, 0, 0, 255).
 #[export_name = "ui_color_dark_red"]
-pub static mut ui_color_dark_red: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_dark_red: Color = Color { r: 110, g: 0, b: 0, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(8, 100, 0, 255).
 #[export_name = "ui_color_dark_green"]
-pub static mut ui_color_dark_green: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_dark_green: Color = Color { r: 8, g: 100, b: 0, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(11, 226, 11, 255).
 #[export_name = "ui_color_green"]
-pub static mut ui_color_green: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_green: Color = Color { r: 11, g: 226, b: 11, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(110, 138, 177, 255).
 #[export_name = "ui_color_blue"]
-pub static mut ui_color_blue: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_blue: Color = Color { r: 110, g: 138, b: 177, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(10, 23, 115, 255).
 #[export_name = "ui_color_dark_blue"]
-pub static mut ui_color_dark_blue: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_dark_blue: Color = Color { r: 10, g: 23, b: 115, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(36, 121, 28, 255).
 #[export_name = "ui_color_loading_bar"]
-pub static mut ui_color_loading_bar: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_loading_bar: Color = Color { r: 36, g: 121, b: 28, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(190, 80, 190, 255).
 #[export_name = "ui_color_magenta"]
-pub static mut ui_color_magenta: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_magenta: Color = Color { r: 190, g: 80, b: 190, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(212, 165, 51, 255).
 #[export_name = "ui_color_gold"]
-pub static mut ui_color_gold: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_gold: Color = Color { r: 212, g: 165, b: 51, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(0, 0, 0, 196).
 #[export_name = "ui_color_text_box_bg"]
-pub static mut ui_color_text_box_bg: Al4<Color> = Al4(unsafe { core::mem::zeroed() });
+pub static mut ui_color_text_box_bg: Al4<Color> = Al4(Color { r: 0, g: 0, b: 0, a: 196 });
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(0, 0, 0, 255).
 #[export_name = "ui_color_black"]
-pub static mut ui_color_black: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_black: Color = Color { r: 0, g: 0, b: 0, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: character_instance::character_instance() (0x5196b0) only zeroes the object: the zero start value is it.
 #[export_name = "ui_character_instance"]
 pub static mut ui_character_instance: character_instance = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(0, 0, 0, 50).
 #[export_name = "ui_color_panel_shadow"]
-pub static mut ui_color_panel_shadow: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_panel_shadow: Color = Color { r: 0, g: 0, b: 0, a: 50 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(110, 110, 110, 255).
 #[export_name = "ui_color_panel_frame"]
-pub static mut ui_color_panel_frame: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_panel_frame: Color = Color { r: 110, g: 110, b: 110, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(0, 0, 0, 255).
 #[export_name = "ui_color_panel_inner"]
-pub static mut ui_color_panel_inner: Color = unsafe { core::mem::zeroed() };
+pub static mut ui_color_panel_inner: Color = Color { r: 0, g: 0, b: 0, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: RealtimeTimer::RealtimeTimer (-1).
 #[export_name = "interface_input_delay_timer"]
-pub static mut interface_input_delay_timer: RealtimeTimer = unsafe { core::mem::zeroed() };
+pub static mut interface_input_delay_timer: RealtimeTimer = RealtimeTimer { value: -1 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: GameTimer::GameTimer (-1).
 #[export_name = "hud_message_timer"]
-pub static mut hud_message_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut hud_message_timer: GameTimer = GameTimer { value: -1 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: GameTimer::GameTimer (-1).
 #[export_name = "hud_chain_message_timer"]
-pub static mut hud_chain_message_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut hud_chain_message_timer: GameTimer = GameTimer { value: -1 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/interface.rs (the unit's start-up slot).
 #[export_name = "ccmd_show_ui"]
 pub static mut ccmd_show_ui: console_command = unsafe { core::mem::zeroed() };
 

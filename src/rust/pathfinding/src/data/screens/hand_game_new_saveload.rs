@@ -12,11 +12,11 @@ pub struct RealtimeTimer {
 }
 const _: () = assert!(core::mem::size_of::<RealtimeTimer>() == 4);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: RealtimeTimer::RealtimeTimer (-1).
 #[export_name = "saveload_cursor_timer"]
-pub static mut saveload_cursor_timer: RealtimeTimer = unsafe { core::mem::zeroed() };
+pub static mut saveload_cursor_timer: RealtimeTimer = RealtimeTimer { value: -1 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: RealtimeTimer::RealtimeTimer (-1).
 #[export_name = "saveload_button_timer"]
-pub static mut saveload_button_timer: RealtimeTimer = unsafe { core::mem::zeroed() };
+pub static mut saveload_button_timer: RealtimeTimer = RealtimeTimer { value: -1 };
 

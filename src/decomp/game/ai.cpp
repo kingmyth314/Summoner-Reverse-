@@ -2363,6 +2363,10 @@ extern console_command ccmd_ai_wander;
 #else
 console_command ccmd_ai_wander("ai_wander", "Toggles Ai_path_wandering_enabled", cmd_ai_wander);   // 0x22e48d0
 #endif   // data-to-rust
+#ifdef RUST_DATA_FIRST_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/ai.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(ai)
+#endif
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

@@ -82,6 +82,10 @@ extern console_command_t ccmd_Ignore_tutorial;
 #else
 console_command_t ccmd_Ignore_tutorial("Ignore_tutorial", "Toggles Ignore_tutorial", cmd_Ignore_tutorial); // 0x5f9610
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/tutorial.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(tutorial)
+#endif
 #ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
 extern bool tutorial_was_paused;
 extern int tutorial_page;

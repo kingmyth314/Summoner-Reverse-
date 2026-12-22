@@ -272,6 +272,10 @@ extern console_command_t ccmd_map_mask;
 #else
 console_command_t ccmd_map_mask("map_mask", "Toggles Map_mask", cmd_map_mask);       // 0x5b2da8
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/automap.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(automap)
+#endif
 #ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
 extern bool Map_grid;
 #else

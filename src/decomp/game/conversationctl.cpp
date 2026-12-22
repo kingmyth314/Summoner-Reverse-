@@ -1220,6 +1220,10 @@ extern console_command ccmd_dcamera;
 #else
 console_command ccmd_dcamera("dcamera", "Change the dialog camera options.", cmd_dcamera);   // 0x2546750
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/conversationctl.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(conversationctl)
+#endif
 
 #ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONVERSATION

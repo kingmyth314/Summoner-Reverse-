@@ -192,6 +192,10 @@ extern console_command ccmd_us_open_demo;
 #else
 console_command ccmd_us_open_demo("us_open_demo", "Toggles US_open_demo", cmd_us_open_demo);   // 0x5fade0
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/loadgame_states.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(loadgame_states)
+#endif
 
 #ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VISIBILITY_STATES
