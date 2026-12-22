@@ -225,3 +225,48 @@ The coverage numbers come from `link-build --profile-units game/unnamed_script_e
 `editor-actions-2`, `editor-door-2` and `editor-objects` wrote files byte-identical to the settled build's.
 A first `--rust` run of `editor-actions-2` differed in two navpoints. The cause was my scenario file, not the build: it had been
 regenerated without its filled pixels (`640 500`). Filled again, the scenario gave the same file on all three builds (Sum.exe, settled, `--rust`).
+
+## 6. Round 13, stage 2: the 20 bodies, the editor's runs for the porters (2026-12-21)
+
+**Summary (Observed, 2026-12-21, unless marked).** Three new scenarios run the 20 bodies of section 5's last row; with them all 121 bodies
+of the unit have run in some scenario (coverage build, below). `Sum-orig.exe` and the settled build wrote byte-identical files in
+`editor-door-3` and `editor-console`. On base 9c0bf91c, settled against `--rust` (the editor still C++ in both), all 13 scenarios wrote
+the same files, and every trace but `GrTrace` was identical. `GrTrace` also differs between two runs of the *settled* build: an editor line's
+vertex flags are never written (below), so it does not count until that is settled.
+
+**The new scenarios** (`tools/repro/`, for `tools/editor-run.mjs`):
+- `editor-cancel` (Masad): the mode window's, the creature list's, the creature window's, the level item window's, the ambient window's,
+  the parameter window's, the load window's and the save window's Cancel; the level item window's name (type-ahead: `Amethyst`, then
+  `Aeros Medallion`) and count boxes with Tab; the ambient window's four number boxes with Tab (2.25 is written back as `2.2`, a roll-off of
+  0.05 as `0.1`); the load window's name box typed exactly (`masad_script.tbl`: selected, Enter loads it) and as a prefix (no selection, Load
+  hidden); the save window's Cutscene and Level radios. Each window is cancelled once and then used with OK, so the saved files show what
+  Cancel left alone.
+- `editor-door-3` (Khosani laboratory): the door window's sound box (typed `door`, Tab to Min range) and key box (type-ahead `Amethyst`,
+  Tab to the sound box), Cancel, the key typed again and OK (`+Key: "Aeros Medallion"`); the click-object window: a record made with OK,
+  then Remove (`lc_entry_clear` empties the record's object; the saved script still lists the door object at the end).
+- `editor-console` (Masad): `render_s3d_navpoints` (on, off) and `remove_nav` through `[ConsoleKeys]` (`#ini ConsoleKeys Numpad1=remove_nav`)
+  and `postkey`. The retail game has no console (docs/sum-exe/console.md), so this is the only way a player reaches the two commands;
+  `editor-run.mjs --orig` now sets `#ini` lines for Sum.exe too. `remove_nav` emptied the name of every `$npc` navpoint no character
+  uses, and Save then left those navpoints out of `masad_script.tbl` (50 lines fewer); the same in both exes.
+
+**Coverage** (`link-build --profile-units game/unnamed_script_editor_0x4de0b0.cpp`, settled defines, the three scenarios merged): all 20 bodies
+ran (regions run / regions: `script_character_uses_navpoint` 31/35, `script_remove_redundant_npc_navpoints` 19/19, `cmd_remove_nav` 1/1,
+`cmd_render_s3d_navpoints` 21/24, the eight Cancel callbacks all regions, `door_lock_remove_cb` 7/7, `script_name_cb` 34/35, `ambient_field_cb`
+26/28, `door_sound_inputbox_cb` 28/47, `door_key_cb` 34/37, `level_item_cb` 34/37, `level_item_count_cb` 13/15, `save_kind_radio_cb` 13/15).
+
+**Running Sum.exe beside the 64-bit build (Observed).**
+- Sum.exe's camera moves for seconds after a level script reload (Load) and after a creature is right-clicked, so a world click aimed
+  then lands elsewhere; `editor-cancel` therefore does those last. Its Sum.exe runs did not reach a comparison today: one ended at
+  start-up (the known `ExitProcess(0)`), one never reached the level from the menu, two missed `$npc037` while the camera turned.
+- Two exes must never run in the test folder at once (docs/tools.md, `editor-run.mjs`); a settled run beside a Sum.exe run gave a cut
+  `khosanilab_script.tbl` and a camera that differed from frame 2. Run one after the other, the 64-bit runs repeat frame for frame.
+
+**`GrTrace` in the editor (Observed on the settled build run twice, `editor-actions-1`, `editor-door-1`).** State, pictures, OpenGL, screen,
+sound, table image and files repeat; `GrTrace` differs from the frame the editor first draws its markers (frame 429, 778) in about 90% of
+frames. The first differing call (`GrTraceDumpFrom`) is a `line_3d` whose second vertex's flags field (`gr_vertex::_unk1a`) holds stale bytes
+(`f8f` in one run, `fef` in the other). editor_world traced it to `script_editor_draw_marker`, `gr_draw_sphere` and `gr_draw_arrow_3d`
+(their vertices' flags are never written, in Sum.exe too) and settles it to 0 (`gr_line_3d_world`'s value) in its lane.
+
+**Item 3, the lost `#Objects` records:** editor_files read the cause in the code (a loaded save leaves a party member's `start_navpoint`
+NULL, and `script_write_objects` returns early for it). Confirmed on Sum.exe: after the menu's Load of `pt-01`, `cur_character`
+(0x5fcc88) = 0x009086c8 and its `start_navpoint` (+0x34) = 0. So the records are lost in the original too; not a decompilation error.
