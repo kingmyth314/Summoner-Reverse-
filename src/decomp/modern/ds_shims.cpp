@@ -117,6 +117,7 @@ struct ds_handle {
 };
 #define DS_HANDLES 512
 static ds_handle ds_handles[DS_HANDLES];
+static void dt_rs_handle_locked(char kind, const void *h, bool add);     // round 14: the Rust writer's table (below)
 
 static void ds_handle_add(char kind, const void *h)     // a handle already in the table keeps its id
 {
@@ -136,6 +137,7 @@ static void ds_handle_add(char kind, const void *h)     // a handle already in t
         ds_handles[free_at].kind = kind;
         ds_handles[free_at].id = ++ds_kind_count[(int)kind];
     }
+    dt_rs_handle_locked(kind, h, true);
     ReleaseSRWLockExclusive(&ds_lock);
 }
 static void ds_handle_remove(char kind, const void *h)
@@ -146,6 +148,7 @@ static void ds_handle_remove(char kind, const void *h)
             ds_handles[k].h = NULL;
             break;
         }
+    dt_rs_handle_locked(kind, h, false);
     ReleaseSRWLockExclusive(&ds_lock);
 }
 static int ds_handle_id(char kind, const void *h)
@@ -171,10 +174,65 @@ static unsigned long long ds_fnv(unsigned long long x, const void *p, size_t n)
 #define DS_FNV0 1469598103934665603ull
 
 // ---- the device log --------------------------------------------------------------------------------------------------
-static int dt_on = -1;          // -1: not read yet
+static int dt_on = -1;          // -1: not read yet; 1: the C++ writer is on
 static FILE *dt_file;
 static DWORD dt_main;
 static int dt_last, dt_before_epoch, dt_epoch_seen = -1;
+
+// Round 14 stage 1 (2026-12-22, ds_trace.md "Round 14"): the same log written by the Rust (src/rust/pathfinding/src/
+// ds_trace.rs) under [Debug] RustTraces=1 (the Rust only) or 2 (both; the Rust's file gets ".rs" before the extension). The
+// C++ hands each event to the Rust under ds_lock, right after its own part, so both files see the threads in one order;
+// frames and epochs are read once per event and passed to both.
+#ifdef RUST_DS_TRACE
+extern "C" {
+int  rs_ds_trace_init(void);
+int  rs_ds_trace_prefix(int frame, int epochs, char *out, int cap);
+void rs_ds_trace_line_locked(int epochs, const char *pre, int npre, const char *body, int nbody);
+void rs_ds_trace_handle_add_locked(char kind, const void *h);
+void rs_ds_trace_handle_remove_locked(char kind, const void *h);
+void rs_ds_trace_blocks_locked(char kind, const void *h, const void *p, size_t n, int frame, int epochs);
+void rs_ds_trace_refill_lock_locked(const void *buffer);
+void rs_ds_trace_refill_convert_locked(const void *stream, size_t used);
+void rs_ds_trace_refill_unlock_locked(const void *buffer, const void *p1, unsigned n1, const void *p2, unsigned n2, int frame,
+                                      int epochs);
+void rs_ds_trace_frame_locked(void);
+// the host's settings and log for the Rust (modern.h's functions are C++ names)
+int ds_trace_host_ini_int(const char *sec, const char *key, int def) { return modern_ini_int(sec, key, def); }
+void ds_trace_host_ini_str(const char *sec, const char *key, const char *def, char *out, int size)
+{
+    modern_ini_str(sec, key, def, out, size);
+}
+const char *ds_trace_host_dir(void) { return modern_dir(); }
+void ds_trace_host_log(const char *s) { modern_log("%s", s); }
+}
+static int dt_rs;               // 1: the Rust writer is on
+#else
+#define dt_rs 0
+#endif
+static inline bool dt_any() { return dt_on == 1 || dt_rs; }
+static void dt_rs_handle_locked(char kind, const void *h, bool add)
+{
+#ifdef RUST_DS_TRACE
+    if (dt_rs) {
+        if (add)
+            rs_ds_trace_handle_add_locked(kind, h);
+        else
+            rs_ds_trace_handle_remove_locked(kind, h);
+    }
+#else
+    (void)kind;
+    (void)h;
+    (void)add;
+#endif
+}
+static inline int dt_epochs()
+{
+#ifdef FIXED_BUILD
+    return exp_repro_epochs;
+#else
+    return 0;
+#endif
+}
 
 static void dt_init()
 {
@@ -186,7 +244,18 @@ static void dt_init()
     dt_main = GetCurrentThreadId();
     int on = 0;
 #ifdef FIXED_BUILD
+#ifdef RUST_DS_TRACE
+    const int traces = modern_ini_int("Debug", "RustTraces", 0);  // until helper_a's accessor is in main
+#else
+    const int traces = 0;
+#endif
     if (modern_host() && modern_ini_int("Debug", "DsTrace", 0) != 0) {
+#ifdef RUST_DS_TRACE
+        if (traces >= 1)
+            dt_rs = rs_ds_trace_init() == 1;
+#endif
+    }
+    if (traces != 1 && modern_host() && modern_ini_int("Debug", "DsTrace", 0) != 0) {
         dt_last = modern_ini_int("Debug", "DsTraceLast", modern_ini_int("Debug", "StateTraceLast", 0));
         dt_before_epoch = modern_ini_int("Debug", "DsTraceBeforeEpoch", 0);
         char name[MAX_PATH], path[MAX_PATH], dir[MAX_PATH];
@@ -211,15 +280,20 @@ static void dt_init()
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
-static inline bool dt_window()
+
+// The window of the log. Round 14: the frame and the epoch count are read once per event (dt_frame, dt_epochs) and passed
+// here and to the Rust, so the two writers of RustTraces=2 never see two values of a frame the game thread is changing.
+static inline bool dt_window(int frame, int epochs)
 {
 #ifdef FIXED_BUILD
-    if (exp_repro_epochs == 0 && !dt_before_epoch)
+    if (epochs == 0 && !dt_before_epoch)
         return false;
-    if (dt_last > 0 && exp_repro_frame > dt_last)
+    if (dt_last > 0 && frame > dt_last)
         return false;
     return true;
 #else
+    (void)frame;
+    (void)epochs;
     return false;
 #endif
 }
@@ -232,43 +306,56 @@ static int dt_frame()
 #endif
 }
 
-static void dt_epoch_locked()               // the "E <epoch>" line that opens each epoch (the lock held)
+static void dt_epoch_locked(int epochs)     // the "E <epoch>" line that opens each epoch (the lock held)
 {
 #ifdef FIXED_BUILD
-    if (exp_repro_epochs != dt_epoch_seen) {
-        dt_epoch_seen = exp_repro_epochs;
-        fprintf(dt_file, "E %d\n", exp_repro_epochs);
+    if (epochs != dt_epoch_seen) {
+        dt_epoch_seen = epochs;
+        fprintf(dt_file, "E %d\n", epochs);
     }
 #endif
 }
-static void dt_write(const char *line)      // one whole line (with its newline), under the lock
+// One whole call line (with its newline), under the lock: the C++ writer's (cpp), then the Rust's (its own frame and
+// thread words rpre, then the C++'s argument words body).
+static void dt_write(bool cpp, const char *line, const char *rpre, int nrpre, const char *body, int nbody)
 {
     AcquireSRWLockExclusive(&ds_lock);
-    dt_epoch_locked();
-    fputs(line, dt_file);
+    int epochs = dt_epochs();
+    if (cpp) {
+        dt_epoch_locked(epochs);
+        fputs(line, dt_file);
+    }
+#ifdef RUST_DS_TRACE
+    if (nrpre > 0)
+        rs_ds_trace_line_locked(epochs, rpre, nrpre, body, nbody);
+#else
+    (void)rpre;
+    (void)nrpre;
+    (void)body;
+    (void)nbody;
+#endif
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
 // The data that came out of a handle (mmioRead and mmioAdvance's bytes, acmStreamConvert's output), hashed in 64 KiB
 // blocks from the handle's opening on, one "<frame> b blk <handle> <n> #hash" line per block in the log's window. Not
 // the bytes unlocked into a buffer: a stream refill unlocks the whole locked area but writes only what ACM produced,
-// so what an Unlock covers depends on the play cursor (real time).
-static void dt_hblocks(char kind, const void *h, const void *p, size_t n, bool written = false)
+// so what an Unlock covers depends on the play cursor (real time). The C++ writer's part; the lock held.
+static void dt_hblocks_locked(char kind, const void *h, const void *p, size_t n, bool written, int frame, int epochs)
 {
     const unsigned size = written ? 16384 : 65536;
     if (dt_on != 1 || !p || !n)
         return;
     const unsigned char *s = (const unsigned char *)p;
-    bool emit = dt_window();
+    bool emit = dt_window(frame, epochs);
     char line[96];
-    AcquireSRWLockExclusive(&ds_lock);
     ds_handle *x = NULL;
     for (int k = 0; k < DS_HANDLES && !x; k++)
         if (ds_handles[k].h == h && ds_handles[k].kind == kind)
             x = &ds_handles[k];
     if (x) {
         if (emit)
-            dt_epoch_locked();
+            dt_epoch_locked(epochs);
         ds_handle::blocks &b = written ? x->wrt : x->blk;
         for (size_t k = 0; k < n; k++) {
             if (b.fill == 0)
@@ -276,7 +363,7 @@ static void dt_hblocks(char kind, const void *h, const void *p, size_t n, bool w
             b.h = (b.h ^ s[k]) * 1099511628211ull;
             if (++b.fill == size) {
                 if (emit) {
-                    snprintf(line, sizeof line, "%d b %s %c%d %u #%016llx\n", dt_frame(), written ? "wrt" : "blk", kind,
+                    snprintf(line, sizeof line, "%d b %s %c%d %u #%016llx\n", frame, written ? "wrt" : "blk", kind,
                              x->id, b.n, b.h);
                     fputs(line, dt_file);
                 }
@@ -285,6 +372,18 @@ static void dt_hblocks(char kind, const void *h, const void *p, size_t n, bool w
             }
         }
     }
+}
+static void dt_hblocks(char kind, const void *h, const void *p, size_t n)
+{
+    if (!dt_any() || !p || !n)
+        return;
+    AcquireSRWLockExclusive(&ds_lock);
+    int frame = dt_frame(), epochs = dt_epochs();
+    dt_hblocks_locked(kind, h, p, n, false, frame, epochs);
+#ifdef RUST_DS_TRACE
+    if (dt_rs)
+        rs_ds_trace_blocks_locked(kind, h, p, n, frame, epochs);
+#endif
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
@@ -292,23 +391,64 @@ static void dt_hblocks(char kind, const void *h, const void *p, size_t n, bool w
 // copy into the locked parts, Unlock. The converter's count says how many of the unlocked bytes the refill wrote.
 static thread_local struct { const void *buffer; HACMSTREAM stream; size_t used; } dt_refill;
 
+static void dt_refill_lock(const void *buffer)          // a successful Lock
+{
+    if (dt_on == 1) {
+        dt_refill.buffer = buffer;
+        dt_refill.stream = NULL;
+    }
+#ifdef RUST_DS_TRACE
+    if (dt_rs) {
+        AcquireSRWLockExclusive(&ds_lock);
+        rs_ds_trace_refill_lock_locked(buffer);
+        ReleaseSRWLockExclusive(&ds_lock);
+    }
+#endif
+}
+static void dt_refill_convert(HACMSTREAM s, size_t used)   // a successful acmStreamConvert
+{
+    if (dt_refill.buffer) {
+        dt_refill.stream = s;
+        dt_refill.used = used;
+    }
+#ifdef RUST_DS_TRACE
+    if (dt_rs) {
+        AcquireSRWLockExclusive(&ds_lock);
+        rs_ds_trace_refill_convert_locked(s, used);
+        ReleaseSRWLockExclusive(&ds_lock);
+    }
+#endif
+}
+// Round 14: one lock for both parts (and both writers); the blocks are the same.
 static void dt_refill_unlock(const void *buffer, const void *p1, DWORD n1, const void *p2, DWORD n2)
 {
+    AcquireSRWLockExclusive(&ds_lock);
+    int frame = dt_frame(), epochs = dt_epochs();
     if (dt_refill.buffer == buffer && dt_refill.stream) {
         size_t a = dt_refill.used < n1 ? dt_refill.used : n1, b = dt_refill.used - a;
-        dt_hblocks('a', dt_refill.stream, p1, a, true);
-        dt_hblocks('a', dt_refill.stream, p2, b < n2 ? b : n2, true);
+        dt_hblocks_locked('a', dt_refill.stream, p1, a, true, frame, epochs);
+        dt_hblocks_locked('a', dt_refill.stream, p2, b < n2 ? b : n2, true, frame, epochs);
     }
     dt_refill.buffer = NULL;
     dt_refill.stream = NULL;
+#ifdef RUST_DS_TRACE
+    if (dt_rs)
+        rs_ds_trace_refill_unlock_locked(buffer, p1, n1, p2, n2, frame, epochs);
+#endif
+    ReleaseSRWLockExclusive(&ds_lock);
 }
 
 extern "C" void ds_trace_frame(void)
 {
-    if (dt_on != 1)
+    if (!dt_any())
         return;
     AcquireSRWLockExclusive(&ds_lock);
-    fflush(dt_file);    // every frame: the run may end by the process being stopped
+    if (dt_on == 1)
+        fflush(dt_file);    // every frame: the run may end by the process being stopped
+#ifdef RUST_DS_TRACE
+    if (dt_rs)
+        rs_ds_trace_frame_locked();
+#endif
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
@@ -468,17 +608,28 @@ struct dsc {
     char buf[900];
     int n, argend;
     bool replayed;
+    bool log_cpp;               // round 14: the C++ writer logs this call (log: either writer does)
+    int npre;                   // the length of the frame and thread words in buf
+    char rpre[24];              // the Rust writer's frame and thread words
+    int nrpre;                  // their length; 0: the Rust writer does not log this call
 
-    dsc(int method, const void *o) : m(method), obj(o), ah(DS_FNV0), ri(-1), n(0), argend(0), replayed(false)
+    dsc(int method, const void *o) : m(method), obj(o), ah(DS_FNV0), ri(-1), n(0), argend(0), replayed(false), npre(0), nrpre(0)
     {
         if (dt_on < 0)
             dt_init();
         ts = t_ts;
         mode = ts ? ts->mode : 0;
-        log = dt_on == 1 && mode != 2 && dt_window();
+        int frame = dt_frame(), epochs = dt_epochs();
+        log_cpp = dt_on == 1 && mode != 2 && dt_window(frame, epochs);
+#ifdef RUST_DS_TRACE
+        if (dt_rs && mode != 2)
+            nrpre = rs_ds_trace_prefix(frame, epochs, rpre, (int)sizeof rpre);
+#endif
+        log = log_cpp || nrpre > 0;
         if (log || mode) {
             if (log)
-                put("%d %c ", dt_frame(), GetCurrentThreadId() == dt_main ? 'm' : 't');
+                put("%d %c ", frame, GetCurrentThreadId() == dt_main ? 'm' : 't');
+            npre = n;
             put("%s", m_names[m]);
             if (o)
                 obj_word(o);
@@ -489,7 +640,7 @@ struct dsc {
     {
         if (log) {
             put("\n");
-            dt_write(buf);
+            dt_write(log_cpp, buf, rpre, nrpre, buf + npre, n - npre);
         }
     }
     bool on() const { return log || mode; }
@@ -929,10 +1080,8 @@ extern "C" HRESULT ds_shim_dsb_lock(void *self, DWORD offset, DWORD bytes, void 
     }
     HRESULT r = R<IDirectSoundBuffer>(self)->Lock(offset, bytes, p1, n1, p2, n2, flags);
     c.resx(r);
-    if (r >= 0 && dt_on == 1) {
-        dt_refill.buffer = self;
-        dt_refill.stream = NULL;
-    }
+    if (r >= 0 && dt_any())
+        dt_refill_lock(self);
     if (r >= 0) {
         DWORD a = n1 ? *n1 : 0, b = n2 ? *n2 : 0;
         c.out(0, a);
@@ -958,7 +1107,7 @@ extern "C" HRESULT ds_shim_dsb_unlock(void *self, void *p1, DWORD n1, void *p2, 
     if (c.on())
         c.put(" #%016llx", h);
     c.out_silent(0, (long long)h);
-    if (dt_on == 1)
+    if (dt_any())
         dt_refill_unlock(self, p1, p1 ? n1 : 0, p2, p2 ? n2 : 0);
     HRESULT r = R<IDirectSoundBuffer>(self)->Unlock(p1, n1, p2, n2);
     c.resx(r);
@@ -1397,10 +1546,8 @@ extern "C" MMRESULT ds_shim_acmStreamConvert(HACMSTREAM s, LPACMSTREAMHEADER h, 
     }
     if (h && r == 0)        // before the log's window too: the blocks count from the stream's opening
         dt_hblocks('a', s, h->pbDst, h->cbDstLengthUsed);
-    if (h && r == 0 && dt_refill.buffer) {
-        dt_refill.stream = s;
-        dt_refill.used = h->cbDstLengthUsed;
-    }
+    if (h && r == 0 && dt_any())
+        dt_refill_convert(s, h->cbDstLengthUsed);
     return r;
 }
 extern "C" MMRESULT ds_shim_acmStreamUnprepareHeader(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)
