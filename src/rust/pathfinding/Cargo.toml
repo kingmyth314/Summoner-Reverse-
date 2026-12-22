@@ -13,7 +13,14 @@ path = "src/lib.rs"
 # Round 5 (2026-12-15, owner's yes): Microsoft's raw Win32 declarations, first used by the registry pilot
 # (modern/registry.cpp in Rust). Features are added as the host modules need them.
 [dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Media", "Win32_Media_Audio", "Win32_Media_Multimedia", "Win32_System_Registry", "Win32_System_WindowsProgramming"] }
+# Round 14 (2026-12-22, notes/host-crates.md): the features the host's stage 2 needs (OpenGL and WGL, GDI and the display settings,
+# the gamma ramp, XInput's types, keys, windows, threads, the loader, the clock, files, the exception handler, COM's uninit); no
+# download (the same 0.61.2 source). src/host_ffi/win32_check.rs names every Win32 function the C++ host calls, so a missing one fails cargo test.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_Graphics_OpenGL", "Win32_Media", "Win32_Media_Audio", "Win32_Media_Multimedia", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Diagnostics_Debug", "Win32_System_IO", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Performance", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_System_WindowsProgramming", "Win32_UI_ColorSystem", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Input_XboxController", "Win32_UI_WindowsAndMessaging"] }
+# Round 14 (2026-12-22, owner's yes to the download): the Vulkan structs and function types, for the stage 2 Vulkan lanes only
+# (feature host_vulkan). No loader (default features off: no libloading, no std): the C++ loads vulkan-1.dll itself and the Rust
+# does the same through vkGetInstanceProcAddr (notes/host-crates.md).
+ash = { version = "=0.38.0", default-features = false, optional = true }
 
 [features]
 default = ["search"]
@@ -35,6 +42,9 @@ retired_ls_common = []
 # Round 13 (2026-12-21, notes/data-move.md): the game's data objects, one feature per unit group and kind; link-build sets them for
 # --data LIST. "data" only compiles src/data/ (implied by each). A normal build sets none.
 data = []
+# Round 14 (2026-12-22, notes/host-crates.md): the ash crate's Vulkan types, for the stage 2 Vulkan lanes (vk_a, vk_b) and the layout
+# check (tools/host-layout-check.mjs). A normal --rust build sets it only once those lanes are in.
+host_vulkan = ["dep:ash"]
 data_first_auto = ["data"]
 data_first_hand = ["data"]
 data_bosses_auto = ["data"]
