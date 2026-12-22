@@ -17,6 +17,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <windows.h>
+#include <setjmp.h>
 #include "vsdk/os/stringpool.h"
 #include "vsdk/os/norlsallocpool.h"
 #include "vsdk/snd/snd.h"
@@ -63,6 +64,7 @@ static void *dalloc(size_t n)
 {
     n = (n + 15) & ~(size_t)15;
     void *p = D + d_pos;
+    memset(p, 0xcd, n);
     d_pos += n;
     if (d_pos > D_SIZE) { fprintf(stderr, "dynamic arena full\n"); exit(2); }
     return p;
@@ -1048,14 +1050,15 @@ static bool fixup(int f)
 
 // A crash in a case (an access violation in either side) jumps back to the case loop: both sides crashing is counted apart (an
 // input the original crashes on too), one side crashing is a difference.
-static void *crash_jb[5];
+// _setjmp with a NULL frame: longjmp restores the registers and unwinds nothing (it is called from the vectored handler).
+static jmp_buf crash_jb;
 static volatile bool in_case;
 static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
 {
     DWORD code = e->ExceptionRecord->ExceptionCode;
     if (in_case && (code == EXCEPTION_ACCESS_VIOLATION || code == EXCEPTION_INT_DIVIDE_BY_ZERO || code == EXCEPTION_ILLEGAL_INSTRUCTION)) {
         in_case = false;
-        __builtin_longjmp(crash_jb, 1);
+        longjmp(crash_jb, 1);
     }
     return EXCEPTION_CONTINUE_SEARCH;
 }
@@ -1069,6 +1072,7 @@ int main(int argc, char **argv)
     W = (unsigned char *)VirtualAlloc((void *)0x30000000, W_SIZE, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     D = (unsigned char *)VirtualAlloc((void *)0x38000000, D_SIZE, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     if (!W || !D) { fprintf(stderr, "VirtualAlloc below 4 GB failed\n"); return 2; }
+    memset(D, 0xcd, D_SIZE);
     entry_vt[0] = (void *)entry_set_text_standin;
     *(void **)&fallback_entry = entry_vt;
     fallback_entry.data = 0;
@@ -1140,7 +1144,7 @@ int main(int argc, char **argv)
             if (trace) { fprintf(stderr, "case %d %s side %d\n", c, fns[f].name, side); fflush(stderr); }
             uint64_t r;
             crashed[side] = false;
-            if (__builtin_setjmp(crash_jb) == 0) {
+            if (_setjmp(crash_jb, NULL) == 0) {
                 in_case = true;
                 r = side ? fns[f].rs(arg_e, arg_v) : fns[f].cpp(arg_e, arg_v);
                 in_case = false;
