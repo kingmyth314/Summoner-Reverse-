@@ -1101,6 +1101,19 @@ callbacks). `repro-run.mjs --startuplists` writes `TRACE.startup.txt`.
 - The table image's `surface_types` and `feedback` read `game/gamesound.cpp`'s file statics by their link symbols since 2026-12-21 (before,
   through the address table, which has no row for a file static: they read other bytes; `src/rust/notes/table_image.md`).
 
+### Round 13, editor_files (added 2026-12-21)
+
+**`node tools/rust-editor_files-difftest.mjs [--cases N (54000)] [--seed S] [--no-run] [--stubs] [--mutate NAME|all]`**: the difftest of the
+script editor's files lane (54 functions: the script, level table and level item writers, Save, Load, the action and parameter dialogs, the
+message boxes; `src/rust/notes/editor_files.md`). The editor's unit is compiled with all three editor lanes' defines, so every public name the
+lane calls is a logging stand-in of the test (`src/rust/pathfinding/src/editor_files/difftest.cpp`); `File::write_line` logs every line, so the
+files are compared line by line. A case that makes either side crash is caught (a vectored handler); both sides crashing is counted apart (an
+input the original crashes on too), one side crashing is a difference. `--mutate all`: 54 mutants, one per function. It links an exe: run it
+through the build lock in a round.
+
+Planted fault, Rust side only, off unless the key is set: `[Debug] RustEditorFilesFault=1` writes `+Actionx:` for `+Action:` in a saved
+script's `#Objects`, `=2` drops its `#Doors` line (both seen by comparing the saved script with the settled build's).
+
 ### Round 12, step 0 (helper_a, added 2026-12-20)
 
 **`[Debug] FillAlloc=<byte>` and `[Debug] AllocTrace=1`** (`modern/repro.cpp`, `include/modern/repro_alloc.h`; notes
