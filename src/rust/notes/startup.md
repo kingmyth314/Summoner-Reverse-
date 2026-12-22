@@ -128,3 +128,51 @@ open at exit (Inferred: rare; not seen).
   `#if defined(RUST_INIT_<UNIT>) || defined(RUST_DATA_<GROUP>_HAND)`. The Rust start function does not change.
 - **Sum.exe's order is the reverse of ours between units** (section 1): harmless today (Inferred); a new list that depends on the order
   between units would differ from the original.
+
+## 6. Stage 2 (helper_b, 2026-12-21, from 20:42)
+
+### The constructors (`modern/rust_startup.cpp`)
+
+The lanes asked for these, and they were added as asked (**Observed**: they compile with the `--rust` defines, and the size asserts hold):
+- gadgets: `startup_c_ui_button`, `_ui_inputbox`, `_ui_container`, `_ui_listbox`, `_ui_static`, `_ui_checkbox`, `_ui_radio_button` (the radio button
+  has no constructor of its own: the implicit one runs the check box's constructor, then stores its own virtual table);
+- `startup_c_norlsallocpool`, `startup_c_string_pool_size(p, max_length)` (`StringPool(int)` allocates its buffer at start-up, as in the original);
+- data_a's `startup_c_dialogue_box`, `_dialogue_topic_list`, `_conversation`, `_conversation_controller`;
+- data_b's `startup_c_container`, and data_c's `startup_c_character`, `startup_c_obj(p, type)` (links the object when `type != 0`), `startup_c_cutscene`,
+  `startup_c_effect_object`.
+
+All of them are declared `pub` in `startup.rs`. An array is built one element at a time, in index order: clang's initialiser of the unit does the
+same (**Observed** for the editor's two arrays). `startup_rust.h` gained `STARTUP_STORAGE_ARRAY(T, n, name)`.
+
+A unit whose start-up objects all have a constant start value gets that value as the Rust static's start value and no slot (data_b and data_c).
+Its `_GLOBAL__sub_I_` is then gone, and `init-order.mjs` lists it as only in the settled exe; the lane names each such unit in its notes.
+
+### The script editor's start-up objects
+
+`game/unnamed_script_editor_0x4de0b0.cpp` has 130 start-up objects:
+- the action defaults table;
+- the status timer;
+- 125 windows and gadgets (12 windows, 43 buttons, 25 input boxes, 17 statics, 11 list boxes, 5 containers, 10 radio buttons, 2 check boxes;
+  two of these entries are arrays of 5);
+- the allocation pool;
+- two console commands.
+
+The editor dialogs unit has no start-up object. `startup/script_editor.rs` (`rs_startup_script_editor`) fills them in the order clang's initialiser
+runs them; that order was read from the unit's object file and is its definition order. The device is `RUST_INIT_SCRIPT_EDITOR`. The slot comes
+after `ccmd_render_s3d_navpoints`, the unit's last start-up object, which is near the end of the file.
+
+helper_a's group `editor` (369d1d2b; `RUST_DATA_EDITOR_AUTO` / `_HAND`) makes Rust own the bytes. In `data/editor/hand_...rs`:
+- the defaults table has the constructor's 33 records as its start value, and the timer has -1 (the start function stores both again);
+- the 128 other objects stay zero until the start function builds them.
+
+**Checks (Observed, 2026-12-21):**
+- `--rust --define RUST_INIT_SCRIPT_EDITOR` links with `unresolved 0; multiply defined 0`.
+- `init-order.mjs` against main's `--rust`: the same order, 127 of 127. No `__dtor_script_editor_*` is left in the map.
+- The strict sweep of the editor unit: 109 matched, 0 lost.
+- The short Undead Rider load (120 frames), the settled build (`--define SETTLE_UNINIT`) against `--rust` plus the device, one test folder:
+  - the state trace is identical;
+  - the start-up lists are identical element by element: 13 parameters and 149 console commands (`remove_nav` and `render_s3d_navpoints`
+    included, callbacks named the same), 0 windows;
+  - the globals image at `WinMain`: 3,356 objects identical, 0 differ. The editor's gadgets were compared word by word: virtual table,
+    tooltip list heads, zeros. Of the objects only in one exe (53 only in settled, 27 only in `--rust`), none is the editor's except the slot's
+    own flag `startup_slot_script_editor`. The rest are objects that `--rust` holds in Rust (the object slots, localize, the character tables ...).
