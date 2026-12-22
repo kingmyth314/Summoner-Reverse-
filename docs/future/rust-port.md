@@ -119,6 +119,13 @@ agents: 234 functions in eight modules. All 405 scenarios are identical to the s
 `--retire` takes 64 modules. 4,704 functions in 99 modules are in Rust by the rounds' own counts, plus the harness; on three long scenes
 `--rust` is within 3.3% of the C++ build ([Parallel round 12](#parallel-round-12-2026-12-20-to-21)). Round 13's stage 1 (the data and the
 start-up device, the editor tested against Sum.exe) is done; its results are in `src/rust/notes/round13-plan.md` until the round ends.
+*(The round ended 2026-12-22; see below.)*
+
+**Update 2026-12-22:** round 13 moved the game's and the engine's data to Rust, with its start-up code, and ported the script editor and
+the list box, with 16 agents in two stages. 108 live game and engine data objects are still C++, none of them the game's own data. 4,899
+functions in 103 modules are in Rust by the rounds' own counts. All 416 non-editor scenarios play as the settled build does on the three
+Rust builds, apart from known classes, and the 14 editor scenarios write byte-identical files; `--retire` takes 68 modules
+([Parallel round 13](#parallel-round-13-2026-12-21-to-22)).
 
 ## The size (Observed, 2026-12-12)
 
@@ -2224,3 +2231,94 @@ Its census finds 242 live game functions and 9,351 glue functions.
   5 minutes, the rest 1.5.
 - **What cost time:** the table image's false alarms (a union read as a pointer, pointers into the exe image) until helper_b fixed them,
   and the lock's race (two holders of one folder), fixed with an exclusive create.
+
+## Parallel round 13 (2026-12-21 to 22)
+
+**Summary (Observed):** the ninth round of the full rewrite, in two stages. The data half moved the game's and the engine's data objects
+from C++ to Rust, with their start-up code. The functions half ported the script editor and the list box it is built on. Stage 1 (5 agents)
+built the devices and the checks; stage 2 (11 agents) did the work. The four function lanes report 195 functions; with rounds 1 to 12 that
+is 4,899 functions in 103 modules, by the rounds' own counts (**Inferred**, a sum). 108 live game and engine data objects are still
+defined in C++, and none of them is the game's own data. All 416 scenarios of the batch that are not editor scenarios are identical to the
+settled build in the state trace on all three Rust builds, apart from known classes listed below. The 14 editor scenarios write
+byte-identical files. Plan and stage 1 results: `src/rust/notes/round13-plan.md`.
+
+**The owner's answers (2026-12-21):** the go for each stage; the script editor is built for all versions, after the port works in Rust, as a
+feature with its own setting (agent mode until then); the REA upgrade waits until after this round.
+
+**Times:**
+- Stage 1: 2026-12-21 16:45 to 19:13 (the gate passed).
+- Stage 2: launched 20:41; all lanes merged at 23:54 (4cdb55e8); the editor's final runs until 01:22.
+- The batch (416 scenarios on four builds) ran 00:44 to 07:23, the checks after it until 07:50, then the speed test.
+
+**Results:**
+- **State trace:** identical on `--rust`, `--rust-check` and the rehearsal exe, against the settled build, in every scenario but these:
+  - `items-popup` differed from frame 1,401 on `--rust` and the rehearsal exe. **Withdrawn the same day:** no build reaches the scenario's
+    last command (the agent's commands fall behind the frames, so each build stops at a different point). A short test of the same adds,
+    twice on each build, gives identical traces (Observed). Before it is used again it needs fewer commands per frame.
+  - Four scenarios crash on every build, the settled one included, as they have since rounds 5 and 6 (`avoidance-console`, `player-console`,
+    `ai_think-stealth`, `writer-gameplay-character`). Cause not looked into (**Unknown**).
+  - `save_check-load` needs the save that `save-check-pair` writes and is run with it (below).
+- **Table image:** 23 scenarios differ in the path grid or the door records only. In 17 the settled build differs from itself between
+  two runs. In 2 the path grid differs steadily on all three Rust builds (**Inferred:** the harmless path grid class of round 12).
+- **Noise:** two input values (`interface_input_delay_timer`, `mouse_dx`) that come and go between runs; single picture cells with
+  identical OpenGL calls. No other OpenGL, `GrTrace`, sound, file, screen or capture difference.
+- **Data:** `tools/data-check.mjs` finds 2,716 of 2,716 objects the same in the all-data build (484 start-up objects by size, alignment and
+  kind only). Wave 1's three planted faults were all caught. The tool moved about 2,200 objects alone; the three data lanes moved 131, 94
+  and 132 by hand, the editor's lane its 161.
+- **Start-up and exit:** each unit keeps its C++ initialiser slot, which calls its Rust function, so the order stays the original's
+  (reverse link order, observed with `tools/init-trace.mjs`). All 180 exit destructors were read: none changes a file, the screen or a
+  device. With all data in Rust, 172 are gone and the exit writes the same `summoner.cfg`.
+- **The editor:** 14 scenarios on `Sum-orig.exe`, the settled build and `--rust`. Every file they write is byte-identical, every trace is
+  identical, `GrTrace` included, and `--rust-check` was identical on three. All 121 editor bodies have run.
+- **Difftests:** listbox 56 functions, about 112,000 cases, 61 of 61 mutants caught; editor_files 54, 3 × 108,000 cases; editor_windows
+  42, 420,000 cases, 42 of 42; editor_world 43, 430,000 cases, 43 of 43. All with 0 differences. `cargo test --release`: 271 passed.
+- **Planted faults in the game:** both list box faults were caught, by the screen draw hash, `GlTrace` and `GrTrace`, but not by the state
+  trace or `PixTrace`.
+- **Vulkan:** 26 scenarios, settled against `--rust`, identical in every trace. Validation warnings were not checked this round.
+- **Saves:** `save-check-pair`: identical saves; each build loads the other's and plays it identically for 900 frames. `Sum-orig.exe` loads
+  the save `--rust` wrote, with the same party, and walks.
+- **The sweep:** 5,618 matched, 0 lost; `check.mjs` 0 errors.
+- **Speed (Observed; the lead, nothing else running):** the merged plain and `--rust` exes in turn, 10 rounds each after a warm-up.
+  The median of the per-round ratios, `--rust` against plain: `levels48` +2.2%, `writer-pyrul_machival-machival-fight` -2.3%,
+  `writer-ls-wolong2` -1.6% (the limit was 5%). Single rounds range from -20.7% to +41.6%, wider than in round 12, so the difference is
+  too small for this test to show.
+
+### The modules
+
+| Module | What | Ported |
+|---|---|---|
+| listbox | the list box class and its virtual tables, the small accessors and constructors round 12 left | 56 |
+| editor_files | everything that reads or writes files, the dialogs that change scripts | 54 |
+| editor_windows | `create_ui`, the other windows and their callbacks, the action lists | 42 |
+| editor_world | input, picking, drawing, placing and deleting, the ray and sphere helpers | 43 |
+| data (12 groups and the editor's) | the data guards of 177 units, AUTO by the tool, HAND by three lanes | about 2,700 objects |
+
+### Found in the round
+
+- **The editor deletes actions by the original's arithmetic.** `script_editor_delete_selected_action` divides a pointer difference, and in
+  the 64-bit layout that gives other results. The 64-bit C++ and the Rust now code Sum.exe's outcome directly: a record inside
+  `script_objects` is removed, any other moves nothing (a2eb5a69).
+- **A loaded cutscene script loses its character's actions** in the editor (`editor-cutscene-del`), the same in `Sum-orig.exe`, the settled
+  build and `--rust`. The saved scripts' lost `#Objects` records are the original's behaviour.
+- **A value nothing writes:** `gr_vertex::_unk1a`, settled to 0 (editor_world).
+- **The table image read two tables wrongly** in round 12 (fixed in stage 1, see round 12).
+- **The test runner's disk:** the editor's screen traces filled C: for six minutes (2026-12-21, 23:40 to 23:46). Nothing was lost; one
+  editor_windows run was invalid and was repeated. The runs now stop below 25 GB free.
+
+### What the checks still cannot see
+
+- The bytes of start-up objects: `data-check.mjs` compares only their size and alignment. Only the globals image at `WinMain` checks their
+  values.
+- A planted list box fault showed only in the drawing traces, not in the state trace or the pictures. A drawing fault needs `GlTrace` or
+  `GrTrace`.
+- A `--config fixed` Rust build was not searched for data differences (**Unknown**).
+
+### The rehearsal of the final removal
+
+`--retire` takes 68 modules, up from 64. With all data on it linked with `unresolved 0` and played the batch as the other Rust builds did.
+
+### What the round says about the speed of the work (Inferred)
+
+- **Stage 1** took 2.5 hours, against 3 to 5 planned. **Stage 2** took about 3 hours to merged, against 11 to 14 planned; the pilots' 60 to
+  75 agent-hours for the data were far too high, because the tool moved 86% of the objects.
+- **The batch** took 6 hours 40 minutes for 416 scenarios on four builds: the game, not the porting, is now the slow part.

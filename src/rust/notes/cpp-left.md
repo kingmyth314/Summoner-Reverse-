@@ -33,6 +33,12 @@ constructors and destructors. The list below is the round 11 ledger, not updated
 *Updated 2026-12-21 (round 13 stage 1):* no function left C++; wave 1 moved the data of 10 units (150 objects) to Rust behind `--data first_auto`,
 which no normal build sets yet ([round13-plan.md](round13-plan.md)).
 
+*Updated 2026-12-22 (round 13 stage 2, Observed):* the list box and the script editor are in Rust (195 functions); every data group is on by
+default with `--rust`. 108 live game and engine data objects stay C++, none of them the game's own data (`data-move.md`, the census).
+Of the game's own functions, the Character constructor and destructor, `obj::~obj` and the conversation controller's destructor
+stay C++ (the lanes' census); the Direct3D and Glide draw lists, the movie functions and `gr_opengl_set_pixel_format` go with the host
+(round 14).
+
 ## Totals by answer
 
 | Answer | Bodies | Instructions | Small ones | Instructions |

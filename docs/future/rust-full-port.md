@@ -7,11 +7,11 @@ nav_order: 6.1
 # The full Rust port: plan (draft, 2026-12-15)
 
 {: .important }
-**State on 2026-12-21 (Observed unless marked).** The plan below has been running since 2026-12-15 *(its summary said "Nothing on it has
-started")*. Rounds 1 to 12 put 99 modules and the test harness in Rust, 4,704 functions by the rounds' own counts; in round 12's batch every
-Rust build gave a state trace identical to the C++ reference in 405 of 405 scenarios. Round 13 stage 1 is done (the data tool and wave 1,
-the start-up device, the script editor compared with Sum.exe; [plan](../../src/rust/notes/round13-plan.md)). What remains (**Inferred**):
-round 13 stage 2 (the script editor, the list box, the rest of the data), round 14 (the host), round 15 (the glue), then the switch. Three
+**State on 2026-12-22 (Observed unless marked).** The plan below has been running since 2026-12-15 *(its summary said "Nothing on it has
+started")*. Rounds 1 to 13 put 103 modules, the game's and the engine's data and the test harness in Rust, 4,899 functions by the rounds' own counts;
+in round 13's batch every Rust build played the 416 non-editor scenarios as the C++ reference does, apart from known classes
+([round 13](rust-port.md#parallel-round-13-2026-12-21-to-22)). What remains (**Inferred**): round 14 (the host), round 15 (the glue), then
+the switch. Three
 answers of the owner replaced parts of this page: one removal of all C++ at the end instead of module by module (2026-12-17), the script
 editor ported (2026-12-15), SummonerFix after the switch and incorporated into the game's own code (2026-12-20). The page stays as written,
 with notes where it was overtaken; the current order is in [Next](#next).
@@ -295,12 +295,12 @@ undone, finished or decided before the project is called done. The lead adds to 
 | The planted-fault keys of the Rust modules (`[Debug] Rust<Module>Fault`, rounds 1 to 12) | 2026-12-13 onward (the owner's rule) | taken out of the Rust before the switch, with the check-mode glue |
 | Empty protected constructors added to C++ headers under `RUST_<MODULE>` defines (round 12: `vstring.h`, `console.h`, `cmdline.h`, `camera_sequence.h`), for the reference copies | 2026-12-20 | they go with the C++ (the class layout is unchanged; checked by `static_assert`) |
 | The script editor's input fix (round 12, 64-bit build): limited to agent mode (`[Debug] Agent=1`) | 2026-12-20 (lead; the owner is asked whether players get it) | the owner decides; *done in Rust too (round 13 stage 1, e0ac693b), with the same gate*. **Owner, 2026-12-21:** the editor is built for all versions; after everything works in Rust, as a feature with its own setting (the gate becomes that setting; for the original exe through SummonerFix, which goes into the game's code after the switch). Testing keeps agent mode until then |
-| C++ start-up slots that only call a unit's Rust start-up function (round 13; *proved on three units in stage 1*, `RUST_INIT_<UNIT>`) | 2026-12-21 (lead) | they go with the C++; the Rust exe then calls the functions itself in the same order |
+| C++ start-up slots that only call a unit's Rust start-up function (round 13; *proved on three units in stage 1*, `RUST_INIT_<UNIT>`; *61 slots after stage 2, 2026-12-22*) | 2026-12-21 (lead) | they go with the C++; the Rust exe then calls the functions itself in the same order |
 | `[Debug] MultiInstance=1` (2026-12-16; 64-bit build only): skips the single-instance check, so several test folders run at once | 2026-12-16 (the owner's rule; added to this list 2026-12-21) | confirm the player build never sets it; it goes with the harness |
-| The data guards of round 13 (`RUST_DATA_<GROUP>_AUTO` / `_HAND` in 177 C++ units, all off by default) | 2026-12-21 | they go with the C++ |
+| The data guards of round 13 (`RUST_DATA_<GROUP>_AUTO` / `_HAND` in 177 C++ units; off by default in stage 1, *on by default with `--rust`, `--rust-check` and `--retire` since stage 2, 2026-12-21*) | 2026-12-21 | they go with the C++ |
 | The never-written reads of the original that the Rust and the settled build set (`SETTLE_UNINIT` sites, rounds 3 to 12; listed in the module notes) | 2026-12-16 onward | decide whether the Rust keeps the settled value or reproduces the original's behaviour; the settled C++ build goes with the C++ |
 | The C++ that differs from plain under some `RUST_<MODULE>` defines (`RUST_AI_COMBAT`, `RUST_CHARACTER_INSTANCE`, `RUST_SKELETON`, `RUST_CONVERSATION`: zeroed or settled values, AGENTS.md) | 2026-12-14 onward | it goes with the C++; the Rust keeps the settled values |
-| The 180 exit destructors are dropped, none re-registered (round 13 stage 1: none changes a file, the screen or a device; `src/rust/notes/round13-exit-destructors.md`) | 2026-12-21 | a behaviour decision: confirm in the final full test that nothing at exit differs |
+| The 180 exit destructors are dropped, none re-registered (*with all data on, 172 are gone and the exit writes the same `summoner.cfg`, 2026-12-21*; round 13 stage 1: none changes a file, the screen or a device; `src/rust/notes/round13-exit-destructors.md`) | 2026-12-21 | a behaviour decision: confirm in the final full test that nothing at exit differs |
 | The check and trace keys of `[Debug]` (`StateTrace`, `ScreenTrace`, `GrTrace`, `GlTrace`, `DsTrace`, `SoundTrace`, `FileTrace`, `PixTrace`, `TableImage`, `GlobalsImage`, `StartupLists`, `RustHarness`, `RustRecord`, `[Hybrid] Dual`; docs/tools.md) | 2026-12-12 onward | they go with the harness, or stay as debug checks that cost nothing when off: the owner decides at the end |
 
 ## Next
@@ -418,3 +418,9 @@ console and saves; [results](rust-port.md#parallel-round-12-2026-12-20-to-21)). 
 the gate passed) made the data tool and moved wave 1 (10 units, 150 objects), the start-up device, the Rust input of the script editor, and
 compared the editor with Sum.exe; stage 2 (the editor and the list box, the rest of the data) waits for the owner's go
 ([plan](../../src/rust/notes/round13-plan.md)).
+
+*Update (2026-12-22):* round 13 is done. Stage 2 (11 agents, 2026-12-21 20:41 to 23:54) ported the script editor and the list box (195
+functions) and moved the rest of the data; 108 live game and engine data objects stay C++, none of them the game's own data (61 start-up
+slots, 38 type infos, one virtual table, 8 glue tables). The batch of 416 scenarios on four builds and the editor's 14 found no difference
+from the round ([results](rust-port.md#parallel-round-13-2026-12-21-to-22)). Next: the REA upgrade (owner, 2026-12-21), then round 14, the
+host.

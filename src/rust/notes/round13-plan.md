@@ -1,7 +1,7 @@
 # Round 13 of the Rust port: plan (2026-12-21)
 
 Drafted on 2026-12-21 at the owner's request, after round 12 (pushed, 414e4736). *(Was: "Not launched: it waits for the owner's go.")* **Stage 1 launched on 2026-12-21 at 16:45** from 218c66c7 with 5
-agents, after the owner's go. *Stage 1 ended 19:13 with the gate passed (results at the end); stage 2 waits for the owner's go.* A separate agent reviewed the
+agents, after the owner's go. *Stage 1 ended 19:13 with the gate passed (results at the end); stage 2 waits for the owner's go.* *(Stage 2 launched 20:41 the same day after the go and ended on 2026-12-22; results at the end.)* A separate agent reviewed the
 draft against the code the same day (its main findings were checked by the lead), then the advisor reviewed the result. Both are worked in.
 
 ## Summary
@@ -194,3 +194,19 @@ then the switch, and SummonerFix into the game's own code.
 **Not yet covered (for stage 2):** the start-up device and the editor slots were checked by their own agents' runs, not by the game agent's set of 30;
 the whole batch covers them. Wave 1's in-game run of the planted faults used the table image before its fix (the faults were caught by other traces).
 A `--config fixed` Rust build was not searched for data differences.
+
+## Stage 2 results (2026-12-21 20:41 to 2026-12-22)
+
+**Done (Observed unless marked).** 11 agents; all lanes merged at 23:54 (4cdb55e8), the editor agent's scenarios at 01:22 (2293b80c). The
+batch, the checks and the speed test are in [Parallel round 13](../../../docs/future/rust-port.md#parallel-round-13-2026-12-21-to-22).
+- **Functions:** listbox 56, editor_files 54, editor_windows 42, editor_world 43 (195). Each difftest gave 0 differences and caught its
+  mutants.
+- **Data:** waves 2 and 3 by the tool, the hand objects by three lanes (131, 94, 132) and the editor's 161 by helper_b. Every group is on by
+  default with `--rust`, `--rust-check` and `--retire` (5ef9a51a); `--data none` turns them off. `data-check.mjs`: 2,716 of 2,716 the
+  same. Census: 108 live data objects stay C++, none the game's own (`data-move.md`).
+- **Exit:** with all data on, 172 of the 180 exit destructors are gone and the exit writes the same `summoner.cfg` (`startup.md`).
+- **The batch:** 416 scenarios on four builds; no difference that comes from the round. `items-popup`'s difference was the scenario's
+  timing (withdrawn the same day).
+- **The census's goal** ("no live game, engine or editor data object defined in C++; every exception listed by name") is met with the 108
+  listed in `data-move.md`. The function goal leaves the Character constructor and destructor, `obj::~obj` and the conversation
+  controller's destructor in C++ (**Observed** in the lanes' census; **Inferred:** they go with the glue's virtual tables in round 15).

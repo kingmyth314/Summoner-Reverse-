@@ -1,7 +1,7 @@
 # AGENTS.md - working in this repository
 
 For AI agents and anyone who wants the facts without the history. Humans: start at [README.md](README.md) and
-[docs/quickstart.md](docs/quickstart.md). Current state: [docs/status.md](docs/status.md) (its Rust row and "Next" updated 2026-12-21; the per-round log is [docs/future/rust-port.md](docs/future/rust-port.md)).
+[docs/quickstart.md](docs/quickstart.md). Current state: [docs/status.md](docs/status.md) (its Rust row and "Next" updated 2026-12-22; the per-round log is [docs/future/rust-port.md](docs/future/rust-port.md)).
 
 ## What this is
 
@@ -58,7 +58,7 @@ only third-party source is AMD's FidelityFX Super Resolution 1 shader headers (M
 | `RUST_RENDER_SCENE`, `RUST_SCENE_EFFECTS`, `RUST_LEVEL_LOAD`, `RUST_LIGHTS`, `RUST_GR3D`, `RUST_GR2D`, `RUST_VFX_LINES` (`_CHECK`) | the same flags | round 10 (2026-12-18, 10 agents): rendering above the back end (the scene, shadows, decals, snow and glows, level loading, lights, 3D and polygons, 2D and fonts, effect materials and lines). Captures of repeatable runs are byte-identical between the settled build and `--rust`; `[Debug] GlTrace=1` logs what reaches OpenGL (C++ shims, `modern/gl_shims.cpp`; they move into Rust at the host round); `GrTrace` alone does not show a wrong pixel ([Rust port](docs/future/rust-port.md#parallel-round-10-2026-12-18)) |
 | `RUST_GL_BACKEND`, `RUST_BITMAPS`, `RUST_LEVELRENDER`, `RUST_CHAR_HARM`, `RUST_CHAR_MOTION`, `RUST_CHAR_RECORDS` (`_CHECK`) | the same flags | round 11 (2026-12-19, 10 agents): the rest of rendering (the OpenGL back end, textures and picture files, the level's drawing) and the characters (`game/living_entity.cpp`, three modules in one file). `repro-run --pixtrace 60 --gltrace` compares the picture and the OpenGL calls in any scenario: use both. `--retire` takes 56 modules. What is still C++: `src/rust/notes/cpp-left.md` ([Rust port](docs/future/rust-port.md#parallel-round-11-2026-12-19)) |
 | `RUST_ALLOCATORS`, `RUST_FILE_OBJECTS`, `RUST_TABLES_GAME`, `RUST_TABLES_LEVELS`, `RUST_PATH_ASSETS`, `RUST_OBJECT_LIFE`, `RUST_MAIN_LOOP`, `RUST_CONSOLE_SAVES` (`_CHECK`); `RUST_DATA_PILOT` (`--define` with `--rust`) | the same flags | round 12 (2026-12-20/21, 12 agents): the rest of the game and engine except the script editor and the listbox: the allocators, file objects, table parsers, the path graph loader, spell cast and object lives, the main loop, the console and save files. Step 0's devices for frame objects, virtual tables, variadics and allocators (`[Debug] FillAlloc`, `AllocTrace`); `repro-run --tableimage` hashes the game's tables (`tools/table-image-diff.mjs`). `--retire` takes 64 modules. The script editor's windows never got input in v1.40; the 64-bit C++ build passes it to them in agent mode only (owner to decide; `src/rust/notes/editor-trial.md`) ([Rust port](docs/future/rust-port.md#parallel-round-12-2026-12-20-to-21)) |
-| `RUST_LISTBOX`, `RUST_EDITOR_FILES`, `RUST_EDITOR_WINDOWS`, `RUST_EDITOR_WORLD` (`_CHECK`); `RUST_DATA_<GROUP>_AUTO`/`_HAND` (`--data LIST`); `RUST_INIT_<UNIT>` (`--define`) | the same flags | round 13 (stage 1 done 2026-12-21, 5 agents): the editor's four slots (empty: they forward to the C++), the data guards of 177 units and the editor's two (since stage 2, 2026-12-21: every group on by default with `--rust`, `--rust-check`, `--retire`; `--data none` turns them off, `--data LIST` picks groups), the start-up device. Tools: `data-to-rust.mjs`, `data-check.mjs`, `init-order.mjs`, `init-trace.mjs`, `startup-lists-diff.mjs`, `globals-image-diff.mjs` (second form), `editor-run.mjs` (docs/tools.md) ([plan](src/rust/notes/round13-plan.md)) |
+| `RUST_LISTBOX`, `RUST_EDITOR_FILES`, `RUST_EDITOR_WINDOWS`, `RUST_EDITOR_WORLD` (`_CHECK`); `RUST_DATA_<GROUP>_AUTO`/`_HAND` (`--data LIST`); `RUST_INIT_<UNIT>` (`--define`) | the same flags | round 13 (2026-12-21/22, 16 agents in two stages): the script editor and the list box (four slots, ported in stage 2), the data guards of 177 units and the editor's two (since stage 2, 2026-12-21: every group on by default with `--rust`, `--rust-check`, `--retire`; `--data none` turns them off, `--data LIST` picks groups), the start-up device (each unit's C++ initialiser slot calls its Rust function). 108 live data objects stay C++, none the game's own (`src/rust/notes/data-move.md`). Tools: `data-to-rust.mjs`, `data-check.mjs`, `init-order.mjs`, `init-trace.mjs`, `startup-lists-diff.mjs`, `globals-image-diff.mjs` (second form), `editor-run.mjs` (docs/tools.md) ([Rust port](docs/future/rust-port.md#parallel-round-13-2026-12-21-to-22); [plan](src/rust/notes/round13-plan.md)) |
 | `_WIN64` | `--arch x64` | 64-bit; `PTR32` pointer fields in relocated file formats, `POOL64` pools, `LAYOUT_CHECK_32` |
 
 The 64-bit **player build** is `--config experimental --compiler clang --arch x64`.
@@ -160,6 +160,11 @@ Gotchas, each found the hard way:
   the box stays on the owner's desktop otherwise (2026-12-21).
 - Stopping a `repro-run.mjs` from outside leaves `summonerfix.ini.before-repro`, and the next run refuses to start;
   stopping its parent shell can leave the node process running. Wait for it, then restore the ini by hand.
+- Keep the toolchain's environment script outside `%TEMP%`: a copy there was deleted on 2026-12-21 (cause unknown), and every build then
+  lost `VC6_DIR`. Screen traces of long editor runs are hundreds of MB each and filled C: on 2026-12-21; delete judged traces and stop
+  runs when free space is low.
+- A scenario with many agent commands close together (`items-popup`) never reaches its end: the commands fall behind the frames, and each
+  build stops at a different point, so the traces differ late in the run without a real difference (2026-12-22). Space the commands out.
 
 ## Evidence and history
 
