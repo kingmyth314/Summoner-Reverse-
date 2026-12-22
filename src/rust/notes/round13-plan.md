@@ -147,3 +147,36 @@ the loose ends, the game agent. The lead merges and keeps the counts.
 Round 14, the host (display, input, movies, Vulkan, the features in `experimental/`, both shim layers, the harness's C++ half, a replacement for libjpeg); round 15, the glue,
 with its 22 virtual tables, and stubs for multiplayer, Direct3D and Glide;
 then the switch, and SummonerFix into the game's own code.
+
+## Stage 1 results (2026-12-21, 16:43 to 19:13)
+
+**The gate is passed (Observed).** All five agents finished; their work is on main (4524abca and the results commit after it).
+- **Planted faults in wave 1** (a wrong number, a wrong constant, a pointer to the wrong text): `tools/data-check.mjs` caught all three in the linked
+  exe. In the game, the screen trace caught the first two on the options screen, and the third stops the game at start-up (helper_a).
+- **Wave 1** (group `first`, 10 units, 150 objects moved by the tool): on the final main, 36 scenarios on settled, `--rust` and
+  `--rust --data first_auto`. 100 of 108 comparisons were identical at once; the 4 scenarios with a difference ran again and gave 12 of 12 identical
+  (game agent). The data check: 150 of 150 the same.
+- **The reference** for stage 2: 30 scenarios, settled against `--rust`, all identical; `--rust-check` and the rehearsal exe on five, 15 of 15.
+
+**Step 0 (Observed unless marked):**
+- **Data tool and guards:** all 177 units guarded, 12 groups with AUTO and HAND switches, all off by default. With every group off the guarded files
+  preprocess to the same tokens in all 9 define sets, and the objects are identical with debug information stripped. The tool moves 2,198 of 2,555
+  objects alone (86%); 357 need a hand, 336 of them start-up objects (`src/rust/notes/data-move.md`).
+- **Start-up device:** each unit keeps its initialiser slot, which calls its Rust function; proved on three units. The order was observed by running
+  (`tools/init-trace.mjs`): reverse link order, as predicted. *(Correction of step 0 item 4: a window's constructor does not link it into the window
+  list, `ui_window::init` does, so that list is empty at `WinMain`.)*
+- **Exit destructors:** all 180 read; none changes a file, the screen or a device, so all are dropped (`src/rust/notes/startup.md`).
+- **Globals image, second form:** sizes from the debug information, constants included, moved objects listed; settled against `--rust` only explained
+  objects differ.
+- **The table image read two tables wrongly** (`surface_types`, the footstep feedback tables), in round 12 too; fixed (2fe1584d, `table_image.md`).
+- **The editor's input in Rust** (agent mode only) and **the four editor slots** with their rename windows (`R13\lanes13.md`: listbox 56 functions,
+  editor_files 54, editor_windows 42, editor_world 43; 18,682 instructions).
+- **The editor tested against `Sum.exe`:** 10 scenarios, byte-identical files apart from positions that follow the mouse; 101 of 121 editor bodies ran
+  (`editor-trial.md`, section 5). Found in both exes alike: C221's endless file and C222's 751st navpoint reproduced; a saved cutscene script loses
+  its `#Objects` records (cause **Unknown**).
+- **Loose ends:** the kept skeletons are not read before they are renewed (**Inferred** from the code); no earlier difftest compared Rust with Rust; the
+  43,008-byte block is `localize_string_pool`'s buffer.
+
+**Not yet covered (for stage 2):** the start-up device and the editor slots were checked by their own agents' runs, not by the game agent's set of 30;
+the whole batch covers them. Wave 1's in-game run of the planted faults used the table image before its fix (the faults were caught by other traces).
+A `--config fixed` Rust build was not searched for data differences.
