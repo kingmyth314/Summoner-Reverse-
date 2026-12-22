@@ -1125,6 +1125,29 @@ callbacks). `repro-run.mjs --startuplists` writes `TRACE.startup.txt`.
 - The table image's `surface_types` and `feedback` read `game/gamesound.cpp`'s file statics by their link symbols since 2026-12-21 (before,
   through the address table, which has no row for a file static: they read other bytes; `src/rust/notes/table_image.md`).
 
+### Round 14, step 0 (added 2026-12-22, helper_b): the host's interfaces, the Vulkan validation count
+
+Notes: [src/rust/notes/host-crates.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/host-crates.md).
+
+**`node tools/host-ffi-check.mjs [--gen] [--gen-dir DIR] [--fault 1|2|3] [--keep]`:** Rust against C for what the host shares with
+other code. Run it under the build lock: it builds a C++ program and runs `cargo test`.
+- **FFmpeg:** the offsets and sizes of the 55 structure fields `modern/bink.cpp` reads and its 16 constants, from a C++ program built
+  against `FFMPEG_DIR`'s headers, against `src/rust/pathfinding/src/host_ffi/ffmpeg.rs`.
+- **Vulkan:** size, alignment and every field of the 99 structures the renderer uses (`modern/vk_*.cpp` and those nested in them),
+  `vulkan_core.h` against the `ash` crate's types (`host_ffi/vk_layout_gen.rs`, which the tool generates; `--gen` rewrites it, and a stale
+  one is an error).
+- **Shaders:** every SPIR-V word the C++ exe embeds (`obj/gen/vk_shaders.h` of the newest 64-bit clang link build, or `--gen-dir`)
+  against the Rust's (`host_ffi/vk_shaders.rs`, compiled by the crate's `build.rs` with `glslc` and link-build's options).
+- The Rust side is the test `host_ffi_dump` with the cargo feature `host_vulkan` (target folder `build/rust-host-ffi`). Exit code 1 on any
+  difference. `--fault N` plants a fault in the Rust side's output (1 a wrong offset, 2 a missing field, 3 a changed shader word), which
+  must be reported. **Observed (2026-12-22):** all 966 lines agree; the three faults are caught.
+
+**`repro-run.mjs --vkvalidate`:** the run under the Vulkan renderer with the Khronos validation layer (`[Display] Renderer=Vulkan`,
+`[Debug] VulkanValidation=1`; `Mode=Exclusive` becomes `Window`, any other mode is kept). Afterwards it counts the validation errors and
+warnings in `summonerfix.log` (the host deletes the log at each start, so it is the run's), prints `vkvalidate: N errors, M warnings` and
+writes `TRACE.vkval.txt` (the counts per message id, then the messages). The exe logs only its first 200 messages, so 200 means "at
+least". A log without `vulkan: validation layer on` fails the run. `--vkcount LOG --out TRACE` counts a kept log without a run.
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
