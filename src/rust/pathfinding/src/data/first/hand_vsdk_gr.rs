@@ -21,139 +21,139 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(3, 2, 3, 3, 0, 3) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_string_mode"]
-pub static mut gr_string_mode: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_string_mode: Mode = Mode { value: 0x6018c43 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(3, 2, 3, 3, 0, 3) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d8cdc"]
-pub static mut gr_mode_25d8cdc: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d8cdc: Mode = Mode { value: 0x6018c43 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 1, 0, 3, 0, 3) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_ui_bitmap"]
-pub static mut gr_mode_ui_bitmap: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_ui_bitmap: Mode = Mode { value: 0x6018021 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 2, 3, 3, 0, 3) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_bitmap_wrap_mode"]
-pub static mut gr_bitmap_wrap_mode: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_bitmap_wrap_mode: Mode = Mode { value: 0x6018c41 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 1, 0, 2, 0, 3) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_automap_additive"]
-pub static mut gr_mode_automap_additive: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_automap_additive: Mode = Mode { value: 0x6010021 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(0, 0, 0, 3, 0, 3) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_line_mode"]
-pub static mut gr_line_mode: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_line_mode: Mode = Mode { value: 0x6018000 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(0, 0, 0, 3, 0, 3) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_rect_mode"]
-pub static mut gr_rect_mode: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_rect_mode: Mode = Mode { value: 0x6018000 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(0, 0, 0, 3, 0, 3) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d88a4"]
-pub static mut gr_mode_25d88a4: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d88a4: Mode = Mode { value: 0x6018000 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(0, 0, 0, 3, 4, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_flat_alpha"]
-pub static mut gr_mode_flat_alpha: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_flat_alpha: Mode = Mode { value: 0x418000 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(0, 0, 0, 3, 4, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_line_3d_mode"]
-pub static mut gr_line_3d_mode: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_line_3d_mode: Mode = Mode { value: 0x418000 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 1, 2, 3, 0, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_line_quad"]
-pub static mut gr_mode_line_quad: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_line_quad: Mode = Mode { value: 0x18821 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 2, 3, 3, 0, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d88cc"]
-pub static mut gr_mode_25d88cc: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d88cc: Mode = Mode { value: 0x18c41 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(2, 2, 3, 3, 1, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_particle_alpha"]
-pub static mut gr_mode_particle_alpha: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_particle_alpha: Mode = Mode { value: 0x118c42 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(2, 2, 3, 2, 1, 3) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_particle_additive"]
-pub static mut gr_mode_particle_additive: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_particle_additive: Mode = Mode { value: 0x6110c42 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 2, 3, 2, 1, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_level_alpha_add"]
-pub static mut gr_mode_level_alpha_add: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_level_alpha_add: Mode = Mode { value: 0x110c41 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 2, 3, 2, 0, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_lamp_glow"]
-pub static mut gr_mode_lamp_glow: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_lamp_glow: Mode = Mode { value: 0x10c41 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 2, 0, 3, 4, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d88a0"]
-pub static mut gr_mode_25d88a0: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d88a0: Mode = Mode { value: 0x418041 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 2, 0, 0, 4, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_vfx_mesh_opaque"]
-pub static mut gr_mode_vfx_mesh_opaque: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_vfx_mesh_opaque: Mode = Mode { value: 0x400041 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 2, 3, 3, 4, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_mesh_alpha"]
-pub static mut gr_mode_mesh_alpha: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_mesh_alpha: Mode = Mode { value: 0x418c41 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 2, 3, 3, 1, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d8d00"]
-pub static mut gr_mode_25d8d00: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d8d00: Mode = Mode { value: 0x118c41 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 2, 3, 3, 1, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_shadow"]
-pub static mut gr_mode_shadow: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_shadow: Mode = Mode { value: 0x118c41 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(2, 2, 0, 0, 4, 1) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d8cd8"]
-pub static mut gr_mode_25d8cd8: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d8cd8: Mode = Mode { value: 0x2400042 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(2, 2, 3, 2, 1, 1) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d88c8"]
-pub static mut gr_mode_25d88c8: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d88c8: Mode = Mode { value: 0x2110c42 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 1, 2, 5, 4, 2) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d8dd8"]
-pub static mut gr_mode_25d8dd8: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d8dd8: Mode = Mode { value: 0x4428821 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(0, 0, 0, 2, 1, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_vfx_flat_additive"]
-pub static mut gr_mode_vfx_flat_additive: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_vfx_flat_additive: Mode = Mode { value: 0x110000 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(4, 1, 3, 3, 4, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_lightmap_multitexture"]
-pub static mut gr_mode_lightmap_multitexture: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_lightmap_multitexture: Mode = Mode { value: 0x418c24 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(6, 2, 3, 3, 4, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d8d18"]
-pub static mut gr_mode_25d8d18: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d8d18: Mode = Mode { value: 0x418c46 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(4, 2, 3, 2, 1, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d8cd0"]
-pub static mut gr_mode_25d8cd0: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d8cd0: Mode = Mode { value: 0x110c44 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(4, 2, 3, 2, 4, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d8ce8"]
-pub static mut gr_mode_25d8ce8: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d8ce8: Mode = Mode { value: 0x410c44 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: gr::Mode(1, 1, 2, 3, 4, 0) (the six 5-bit fields, fog type highest).
 #[export_name = "gr_mode_25d8d14"]
-pub static mut gr_mode_25d8d14: Mode = unsafe { core::mem::zeroed() };
+pub static mut gr_mode_25d8d14: Mode = Mode { value: 0x418821 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/gr.rs (the unit's start-up slot).
 #[export_name = "ccmd_level_fog"]
 pub static mut ccmd_level_fog: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/gr.rs (the unit's start-up slot).
 #[export_name = "ccmd_alpha_fog"]
 pub static mut ccmd_alpha_fog: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/gr.rs (the unit's start-up slot).
 #[export_name = "ccmd_gr_show_stats"]
 pub static mut ccmd_gr_show_stats: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/gr.rs (the unit's start-up slot).
 #[export_name = "ccmd_antialiasing"]
 pub static mut ccmd_antialiasing: console_command = unsafe { core::mem::zeroed() };
 

@@ -97,3 +97,16 @@ pub mod combat;
 pub mod script_editor;
 pub mod summoner;
 pub mod ui_manager;
+// data_a (round 13 stage 2): the groups first, screens and ui.
+pub mod ai;
+pub mod automap;
+pub mod console;
+pub mod conversation;
+pub mod conversationctl;
+pub mod dialogue_box;
+pub mod game_input;
+pub mod gr;
+pub mod interface;
+pub mod loadgame_states;
+pub mod spells;
+pub mod tutorial;

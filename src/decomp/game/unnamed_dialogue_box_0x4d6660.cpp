@@ -81,6 +81,10 @@ Color dialogue_color_yellow(255, 255, 158, 255);     // 0x25443b8
 // 0x4d6860 init_color_2546194. Confidence: exact.
 Color dialogue_color_highlight(255, 255, 158, 255);  // 0x2546194
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/dialogue_box.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(dialogue_box)
+#endif
 // 0x4d6880 static_init_dialogue_more_text (jmp) /
 // 0x4d6890 init_dialogue_more_text (a dynamic store of
 // the slot address, as ai.cpp's and new_status.cpp's XSTR_SLOT tables). Confidence: likely.

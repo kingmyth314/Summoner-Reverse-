@@ -46,35 +46,35 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: its two RealtimeTimer constructors (-1); the rest zero.
 #[export_name = "ai_prof"]
-pub static mut ai_prof: ai_profile = unsafe { core::mem::zeroed() };
+pub static mut ai_prof: ai_profile = ai_profile { avg_timer: RealtimeTimer { value: -1 }, avg: unsafe { core::mem::zeroed() }, timer: RealtimeTimer { value: -1 }, acc: unsafe { core::mem::zeroed() } };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/ai.rs (the unit's start-up slot).
 #[export_name = "ccmd_ai_frame_update_rate"]
 pub static mut ccmd_ai_frame_update_rate: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/ai.rs (the unit's start-up slot).
 #[export_name = "ccmd_slowdown_scaler"]
 pub static mut ccmd_slowdown_scaler: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/ai.rs (the unit's start-up slot).
 #[export_name = "ccmd_attack_point"]
 pub static mut ccmd_attack_point: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/ai.rs (the unit's start-up slot).
 #[export_name = "ccmd_offense_point"]
 pub static mut ccmd_offense_point: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/ai.rs (the unit's start-up slot).
 #[export_name = "ccmd_ai_state"]
 pub static mut ccmd_ai_state: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/ai.rs (the unit's start-up slot).
 #[export_name = "ccmd_pause_ai"]
 pub static mut ccmd_pause_ai: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/ai.rs (the unit's start-up slot).
 #[export_name = "ccmd_ai_wander"]
 pub static mut ccmd_ai_wander: console_command = unsafe { core::mem::zeroed() };
 

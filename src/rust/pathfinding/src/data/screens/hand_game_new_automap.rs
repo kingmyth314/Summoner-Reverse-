@@ -31,27 +31,27 @@ pub struct RealtimeTimer {
 }
 const _: () = assert!(core::mem::size_of::<RealtimeTimer>() == 4);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(255, 0, 0, 255), Color(0, 255, 0, 255).
 #[export_name = "automap_label_type_colors"]
-pub static mut automap_label_type_colors: [Color; 2] = unsafe { core::mem::zeroed() };
+pub static mut automap_label_type_colors: [Color; 2] = [Color { r: 255, g: 0, b: 0, a: 255 }, Color { r: 0, g: 255, b: 0, a: 255 }];
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/automap.rs (the unit's start-up slot).
 #[export_name = "ccmd_map_grid"]
 pub static mut ccmd_map_grid: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: RealtimeTimer::RealtimeTimer (-1).
 #[export_name = "automap_label_blink_timer"]
-pub static mut automap_label_blink_timer: RealtimeTimer = unsafe { core::mem::zeroed() };
+pub static mut automap_label_blink_timer: RealtimeTimer = RealtimeTimer { value: -1 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/automap.rs (the unit's start-up slot).
 #[export_name = "ccmd_show_coordinates"]
 pub static mut ccmd_show_coordinates: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/automap.rs (the unit's start-up slot).
 #[export_name = "ccmd_reset_map_labels"]
 pub static mut ccmd_reset_map_labels: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/automap.rs (the unit's start-up slot).
 #[export_name = "ccmd_map_mask"]
 pub static mut ccmd_map_mask: console_command = unsafe { core::mem::zeroed() };
 
