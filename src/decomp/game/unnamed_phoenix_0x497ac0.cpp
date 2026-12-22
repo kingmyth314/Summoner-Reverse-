@@ -217,6 +217,10 @@ extern console_command ccmd_phoenix_combat;
 console_command ccmd_phoenix_combat("phoenix_combat", "Sets phoenix rider in combat state",
                                     cmd_phoenix_combat);     // 0x2452a48
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_phoenix (src/rust/pathfinding/src/startup/phoenix.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(phoenix)
+#endif
 
 #ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_PHOENIX

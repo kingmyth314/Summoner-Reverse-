@@ -14,7 +14,7 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_pathfinding (startup/pathfinding.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_precalc_vis_method"]
 pub static mut ccmd_precalc_vis_method: console_command = unsafe { core::mem::zeroed() };
 

@@ -191,6 +191,10 @@ extern console_command ccmd_serpent_combat;
 console_command ccmd_serpent_combat("serpent_combat", "Sets serpent rider in combat state",
                                     cmd_serpent_combat);     // 0x2452408
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_serpent (src/rust/pathfinding/src/startup/serpent.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(serpent)
+#endif
 
 #ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SERPENT

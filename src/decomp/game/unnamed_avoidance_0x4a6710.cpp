@@ -66,6 +66,10 @@ extern console_command ccmd_avoidance;
 #else
 console_command ccmd_avoidance("avoidance", "Sets avoidance area parameters", cmd_avoidance);   // 0x246b918
 #endif   // data-to-rust
+#ifdef RUST_DATA_AI_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_avoidance (src/rust/pathfinding/src/startup/avoidance.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(avoidance)
+#endif
 
 // ---- .bss without initialisers (address order) ---------------------------------------------------------
 #ifdef RUST_DATA_AI_AUTO   // data-to-rust

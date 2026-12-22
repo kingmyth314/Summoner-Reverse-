@@ -12,15 +12,36 @@ pub struct GameTimer {
 }
 const _: () = assert!(core::mem::size_of::<GameTimer>() == 4);
 
-// BY HAND: start-up
+/// ls_wolongcaverns_trap1_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_ls_wolongcaverns_trap1_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+/// ls_wolongcaverns_trap2_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_ls_wolongcaverns_trap2_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+/// ls_wolongcaverns_ptrap_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_ls_wolongcaverns_ptrap_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "ls_wolongcaverns_trap1_timer"]
-pub static mut ls_wolongcaverns_trap1_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut ls_wolongcaverns_trap1_timer: GameTimer = start_ls_wolongcaverns_trap1_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "ls_wolongcaverns_trap2_timer"]
-pub static mut ls_wolongcaverns_trap2_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut ls_wolongcaverns_trap2_timer: GameTimer = start_ls_wolongcaverns_trap2_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "ls_wolongcaverns_ptrap_timer"]
-pub static mut ls_wolongcaverns_ptrap_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut ls_wolongcaverns_ptrap_timer: GameTimer = start_ls_wolongcaverns_ptrap_timer();
 

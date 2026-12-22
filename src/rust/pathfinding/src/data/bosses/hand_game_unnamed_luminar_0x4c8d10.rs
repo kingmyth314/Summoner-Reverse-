@@ -21,27 +21,62 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+/// luminar_release_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_luminar_release_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+/// luminar_teleport_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_luminar_teleport_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+/// luminar_beam_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_luminar_beam_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+/// luminar_retarget_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_luminar_retarget_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+/// luminar_attack_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_luminar_attack_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "luminar_release_timer"]
-pub static mut luminar_release_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut luminar_release_timer: GameTimer = start_luminar_release_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "luminar_teleport_timer"]
-pub static mut luminar_teleport_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut luminar_teleport_timer: GameTimer = start_luminar_teleport_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "luminar_beam_timer"]
-pub static mut luminar_beam_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut luminar_beam_timer: GameTimer = start_luminar_beam_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "luminar_retarget_timer"]
-pub static mut luminar_retarget_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut luminar_retarget_timer: GameTimer = start_luminar_retarget_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "luminar_attack_timer"]
-pub static mut luminar_attack_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut luminar_attack_timer: GameTimer = start_luminar_attack_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_luminar (startup/luminar.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_stage"]
 pub static mut ccmd_stage: console_command = unsafe { core::mem::zeroed() };
 

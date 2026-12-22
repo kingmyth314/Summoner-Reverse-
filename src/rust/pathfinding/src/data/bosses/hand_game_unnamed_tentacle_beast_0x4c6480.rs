@@ -73,19 +73,46 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+/// tentacle_beast_tentacles's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_tentacle_beast_tentacles() -> Al16<[tentacle_info; 4]> {
+    let mut v: Al16<[tentacle_info; 4]> = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 4 {
+        let mut i1 = 0;
+        while i1 < 5 {
+            v.0[i0].slots[i1].timer.value = -1;
+            i1 += 1;
+        }
+        v.0[i0].think_timer.value = -1;
+        v.0[i0].timer_c0.value = -1;
+        v.0[i0].hold_timer.value = -1;
+        v.0[i0].squeeze_timer.value = -1;
+        v.0[i0].sink_timer.value = -1;
+        i0 += 1;
+    }
+    v
+}
+
+/// tentacle_beast_grab_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_tentacle_beast_grab_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "tentacle_beast_tentacles"]
-pub static mut tentacle_beast_tentacles: Al16<[tentacle_info; 4]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut tentacle_beast_tentacles: Al16<[tentacle_info; 4]> = start_tentacle_beast_tentacles();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "tentacle_beast_grab_timer"]
-pub static mut tentacle_beast_grab_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut tentacle_beast_grab_timer: GameTimer = start_tentacle_beast_grab_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_tentacle_beast (startup/tentacle_beast.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_tentacles"]
 pub static mut ccmd_tentacles: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_tentacle_beast (startup/tentacle_beast.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_tentacle_test"]
 pub static mut ccmd_tentacle_test: console_command = unsafe { core::mem::zeroed() };
 

@@ -100,23 +100,39 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
-#[export_name = "ghost"]
-pub static mut ghost: ghost_boss = unsafe { core::mem::zeroed() };
+/// ghost's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_ghost() -> ghost_boss {
+    let mut v: ghost_boss = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.threat[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v.target_timer.value = -1;
+    v.think_timer.value = -1;
+    v.wander_timer.value = -1;
+    v.fear_timer.value = -1;
+    v.summon_timer.value = -1;
+    v
+}
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "ghost"]
+pub static mut ghost: ghost_boss = start_ghost();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_ghost_rider (startup/ghost_rider.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_ghost_stage"]
 pub static mut ccmd_ghost_stage: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_ghost_rider (startup/ghost_rider.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_ghost_unlink"]
 pub static mut ccmd_ghost_unlink: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_ghost_rider (startup/ghost_rider.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_ghost_combat"]
 pub static mut ccmd_ghost_combat: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_ghost_rider (startup/ghost_rider.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_ghost_solo"]
 pub static mut ccmd_ghost_solo: console_command = unsafe { core::mem::zeroed() };
 

@@ -12,11 +12,25 @@ pub struct GameTimer {
 }
 const _: () = assert!(core::mem::size_of::<GameTimer>() == 4);
 
-// BY HAND: start-up
-#[export_name = "ls_jadetemple_fade_timer"]
-pub static mut ls_jadetemple_fade_timer: GameTimer = unsafe { core::mem::zeroed() };
+/// ls_jadetemple_fade_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_ls_jadetemple_fade_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
 
-// BY HAND: start-up
+/// ls_jadetemple_tiger2_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_ls_jadetemple_tiger2_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "ls_jadetemple_fade_timer"]
+pub static mut ls_jadetemple_fade_timer: GameTimer = start_ls_jadetemple_fade_timer();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "ls_jadetemple_tiger2_timer"]
-pub static mut ls_jadetemple_tiger2_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut ls_jadetemple_tiger2_timer: GameTimer = start_ls_jadetemple_tiger2_timer();
 

@@ -35,6 +35,10 @@ extern container containers[MAX_CONTAINERS];
 #else
 container containers[MAX_CONTAINERS];                 // 0x2302fe0
 #endif   // data-to-rust
+#ifdef RUST_DATA_AI_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_containers (src/rust/pathfinding/src/startup/containers.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(containers)
+#endif
 
 // 0x489790  Confidence: exact. state_game_enter, level_script_restart.
 void containers_reset()

@@ -14,11 +14,11 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_ai_move (startup/ai_move.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_Turn_anims"]
 pub static mut ccmd_Turn_anims: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_ai_move (startup/ai_move.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_turn_scaler"]
 pub static mut ccmd_turn_scaler: console_command = unsafe { core::mem::zeroed() };
 

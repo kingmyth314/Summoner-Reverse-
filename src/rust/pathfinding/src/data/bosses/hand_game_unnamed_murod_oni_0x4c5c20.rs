@@ -74,7 +74,22 @@ pub struct murod_oni_boss {
 }
 const _: () = assert!(core::mem::size_of::<murod_oni_boss>() == 784);
 
-// BY HAND: start-up
+/// murod_oni's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_murod_oni() -> murod_oni_boss {
+    let mut v: murod_oni_boss = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.threat[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v.attack_timer.value = -1;
+    v.crowd_timer.value = -1;
+    v._unk2f0.value = -1;
+    v.timer_b.value = -1;
+    v
+}
+
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "murod_oni"]
-pub static mut murod_oni: murod_oni_boss = unsafe { core::mem::zeroed() };
+pub static mut murod_oni: murod_oni_boss = start_murod_oni();
 

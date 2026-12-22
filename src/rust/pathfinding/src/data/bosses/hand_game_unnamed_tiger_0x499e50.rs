@@ -110,23 +110,36 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
-#[export_name = "tiger"]
-pub static mut tiger: tiger_boss = unsafe { core::mem::zeroed() };
+/// tiger's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_tiger() -> tiger_boss {
+    let mut v: tiger_boss = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.threat[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v.reposition_timer.value = -1;
+    v.target_timer.value = -1;
+    v
+}
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "tiger"]
+pub static mut tiger: tiger_boss = start_tiger();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_tiger (startup/tiger.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_tiger_stage"]
 pub static mut ccmd_tiger_stage: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_tiger (startup/tiger.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_tiger_unlink"]
 pub static mut ccmd_tiger_unlink: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_tiger (startup/tiger.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_tiger_combat"]
 pub static mut ccmd_tiger_combat: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_tiger (startup/tiger.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_tiger_solo"]
 pub static mut ccmd_tiger_solo: console_command = unsafe { core::mem::zeroed() };
 

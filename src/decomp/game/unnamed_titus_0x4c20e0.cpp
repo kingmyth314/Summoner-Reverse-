@@ -117,6 +117,10 @@ extern console_command ccmd_titus_combat;
 #else
 console_command ccmd_titus_combat("titus_combat", "Sets titus in combat state", cmd_titus_combat);   // 0x248b958
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_titus (src/rust/pathfinding/src/startup/titus.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(titus)
+#endif
 #ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
 extern boss_attack *titus_move_20;
 #else

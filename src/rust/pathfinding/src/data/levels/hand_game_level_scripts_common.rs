@@ -21,23 +21,30 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
-#[export_name = "level_music_stop_timer"]
-pub static mut level_music_stop_timer: GameTimer = unsafe { core::mem::zeroed() };
+/// level_music_stop_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_level_music_stop_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "level_music_stop_timer"]
+pub static mut level_music_stop_timer: GameTimer = start_level_music_stop_timer();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts_common (startup/level_scripts_common.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_dont_load_fx"]
 pub static mut ccmd_dont_load_fx: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts_common (startup/level_scripts_common.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_do_frame_callback"]
 pub static mut ccmd_do_frame_callback: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts_common (startup/level_scripts_common.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_eax_save_props"]
 pub static mut ccmd_eax_save_props: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts_common (startup/level_scripts_common.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_No_cutscenes"]
 pub static mut ccmd_No_cutscenes: console_command = unsafe { core::mem::zeroed() };
 

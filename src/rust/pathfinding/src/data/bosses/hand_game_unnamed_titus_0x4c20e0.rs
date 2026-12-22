@@ -93,15 +93,32 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
-#[export_name = "titus"]
-pub static mut titus: titus_boss = unsafe { core::mem::zeroed() };
+/// titus's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_titus() -> titus_boss {
+    let mut v: titus_boss = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.threat[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v.action_timer.value = -1;
+    v.attack_timer.value = -1;
+    v.move10_timer.value = -1;
+    v.move13_timer.value = -1;
+    v.stage_timer_a.value = -1;
+    v.stage_timer_b.value = -1;
+    v
+}
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "titus"]
+pub static mut titus: titus_boss = start_titus();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_titus (startup/titus.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_titus_stage"]
 pub static mut ccmd_titus_stage: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_titus (startup/titus.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_titus_combat"]
 pub static mut ccmd_titus_combat: console_command = unsafe { core::mem::zeroed() };
 

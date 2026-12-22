@@ -78,6 +78,10 @@ extern console_command ccmd_precalc_vis_method;
 console_command ccmd_precalc_vis_method("precalc_vis_method", "Toggles Precalc_vis_method",
                                         cmd_precalc_vis_method);   // 0x2452d40
 #endif   // data-to-rust
+#ifdef RUST_DATA_AI_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_pathfinding (src/rust/pathfinding/src/startup/pathfinding.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(pathfinding)
+#endif
 
 #ifdef RUST_DATA_AI_AUTO   // data-to-rust
 extern int ai_path_used;

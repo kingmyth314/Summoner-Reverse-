@@ -34,6 +34,27 @@ unsafe fn ui_window(p: *mut c_void) {
     startup_c_ui_window(p);
 }
 
+pub mod ai_groups;
+pub mod ai_move;
+pub mod avoidance;
 pub mod combat;
+pub mod containers;
+pub mod evil_joseph;
+pub mod evil_urath;
+pub mod ghost_rider;
+pub mod giant_salamanka;
+pub mod level_scripts;
+pub mod level_scripts_common;
+pub mod ls_worldmap;
+pub mod luminar;
+pub mod machival;
+pub mod pathfinding;
+pub mod phoenix;
+pub mod pyrul;
+pub mod serpent;
 pub mod summoner;
+pub mod tentacle_beast;
+pub mod tiger;
+pub mod titus;
 pub mod ui_manager;
+pub mod worldmap_automap;

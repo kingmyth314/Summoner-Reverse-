@@ -30,15 +30,33 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+/// evil_urath_threat_table's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_evil_urath_threat_table() -> Al16<[boss_threat; 5]> {
+    let mut v: Al16<[boss_threat; 5]> = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.0[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v
+}
+
+/// evil_urath_attack_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_evil_urath_attack_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "evil_urath_threat_table"]
-pub static mut evil_urath_threat_table: Al16<[boss_threat; 5]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut evil_urath_threat_table: Al16<[boss_threat; 5]> = start_evil_urath_threat_table();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "evil_urath_attack_timer"]
-pub static mut evil_urath_attack_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut evil_urath_attack_timer: GameTimer = start_evil_urath_attack_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_evil_urath (startup/evil_urath.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_urath_combat"]
 pub static mut ccmd_urath_combat: console_command = unsafe { core::mem::zeroed() };
 

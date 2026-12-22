@@ -932,6 +932,10 @@ extern console_command ccmd_save_map_labels;
 console_command ccmd_save_map_labels("save_map_labels", "Save automap labels for this level/script",
                                      cmd_save_map_labels);   // 0x5f9e38
 #endif   // data-to-rust
+#ifdef RUST_DATA_LEVELS_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_worldmap_automap (src/rust/pathfinding/src/startup/worldmap_automap.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(worldmap_automap)
+#endif
 
 #ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP

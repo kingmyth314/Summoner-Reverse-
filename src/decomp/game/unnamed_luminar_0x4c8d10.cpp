@@ -133,6 +133,10 @@ GameTimer luminar_attack_timer;       // 0x248ce2c
 // 0x4c8d70  Confidence: exact. init_ccmd_stage (console_command constructor).
 console_command ccmd_stage("stage", "Set Luminar's current combat stage", cmd_stage);   // 0x248ce30
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_luminar (src/rust/pathfinding/src/startup/luminar.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(luminar)
+#endif
 
 #ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LATE_BOSSES

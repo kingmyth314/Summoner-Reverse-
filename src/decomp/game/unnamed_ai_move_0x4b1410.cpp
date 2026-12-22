@@ -186,6 +186,10 @@ extern console_command ccmd_turn_scaler;
 #else
 console_command ccmd_turn_scaler("turn_scaler", "Set the turn scaler", cmd_turn_scaler);   // 0x247e880
 #endif   // data-to-rust
+#ifdef RUST_DATA_AI_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_ai_move (src/rust/pathfinding/src/startup/ai_move.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(ai_move)
+#endif
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

@@ -940,6 +940,10 @@ extern console_command ccmd_random_encounters;
 console_command ccmd_random_encounters("random_encounters", "Toggles Random_encounters_enabled",
                                        cmd_random_encounters);   // 0x257ed10
 #endif   // data-to-rust
+#ifdef RUST_DATA_LEVELS_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_ls_worldmap (src/rust/pathfinding/src/startup/ls_worldmap.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(ls_worldmap)
+#endif
 
 #ifdef RUST_LS_WORLD
 #define cmd_random_encounters cpp_cmd_random_encounters

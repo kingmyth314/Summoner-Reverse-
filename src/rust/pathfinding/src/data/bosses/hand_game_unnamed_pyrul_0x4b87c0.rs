@@ -90,15 +90,30 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
-#[export_name = "pyrul"]
-pub static mut pyrul: pyrul_boss = unsafe { core::mem::zeroed() };
+/// pyrul's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_pyrul() -> pyrul_boss {
+    let mut v: pyrul_boss = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.threat[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v.move_timer.value = -1;
+    v.target_timer.value = -1;
+    v.timer_a.value = -1;
+    v.timer_b.value = -1;
+    v
+}
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "pyrul"]
+pub static mut pyrul: pyrul_boss = start_pyrul();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_pyrul (startup/pyrul.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_pyrul_stage"]
 pub static mut ccmd_pyrul_stage: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_pyrul (startup/pyrul.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_pyrul_combat"]
 pub static mut ccmd_pyrul_combat: console_command = unsafe { core::mem::zeroed() };
 

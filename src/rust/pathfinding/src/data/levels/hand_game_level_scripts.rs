@@ -120,51 +120,75 @@ pub struct StringPool {
 }
 const _: () = assert!(core::mem::size_of::<StringPool>() == 24);
 
-// BY HAND: start-up
+/// script_objects's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_script_objects() -> Al16<[script_object; 200]> {
+    let mut v: Al16<[script_object; 200]> = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 200 {
+        v.0[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v
+}
+
+// The three pools' buffers (level_scripts.cpp, external names: C++ or, with levels_auto, this group's generated Rust).
+extern "C" {
+    static mut events_string_buffer: [u8; 0x8400];
+    static mut level_script_string_buffer: [u8; 0x5000];
+    static mut script_filenames_string_buffer: [u8; 0x800];
+}
+
+/// `StringPool(pool, max_length, false)` (vsdk/stringpool.cpp 0x544de0 -> Init): pool, allocated false, max_length, length 0; count is
+/// not written (zero in .bss).
+const fn string_pool(pool: *mut core::ffi::c_void, max_length: i32) -> StringPool {
+    StringPool { pool, allocated: 0, max_length, length: 0, count: 0 }
+}
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero: savegame() stores only NULLs and zeros
 #[export_name = "savegame_state"]
 pub static mut savegame_state: savegame = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts (startup/level_scripts.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_Preparse_scripts"]
 pub static mut ccmd_Preparse_scripts: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "script_objects"]
-pub static mut script_objects: Al16<[script_object; 200]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut script_objects: Al16<[script_object; 200]> = start_script_objects();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): StringPool(buffer, size, false) as its start value
 #[export_name = "events_string_pool"]
-pub static mut events_string_pool: StringPool = unsafe { core::mem::zeroed() };
+pub static mut events_string_pool: StringPool = string_pool(&raw mut events_string_buffer as *mut core::ffi::c_void, 0x8400);   // StringPool events_string_pool(events_string_buffer, 0x8400, false)
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts (startup/level_scripts.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_gamestage"]
 pub static mut ccmd_gamestage: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts (startup/level_scripts.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_savegame"]
 pub static mut ccmd_savegame: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts (startup/level_scripts.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_loadgame"]
 pub static mut ccmd_loadgame: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): StringPool(buffer, size, false) as its start value
 #[export_name = "level_script_stringpool"]
-pub static mut level_script_stringpool: StringPool = unsafe { core::mem::zeroed() };
+pub static mut level_script_stringpool: StringPool = string_pool(&raw mut level_script_string_buffer as *mut core::ffi::c_void, 0x5000);   // StringPool level_script_stringpool(level_script_string_buffer, 0x5000, false)
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): StringPool(buffer, size, false) as its start value
 #[export_name = "script_filenames_string_pool"]
-pub static mut script_filenames_string_pool: StringPool = unsafe { core::mem::zeroed() };
+pub static mut script_filenames_string_pool: StringPool = string_pool(&raw mut script_filenames_string_buffer as *mut core::ffi::c_void, 0x800);   // StringPool script_filenames_string_pool(script_filenames_string_buffer, 0x800, false)
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts (startup/level_scripts.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_door_open"]
 pub static mut ccmd_door_open: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts (startup/level_scripts.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_door_close"]
 pub static mut ccmd_door_close: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_level_scripts (startup/level_scripts.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_door_toggle"]
 pub static mut ccmd_door_toggle: console_command = unsafe { core::mem::zeroed() };
 

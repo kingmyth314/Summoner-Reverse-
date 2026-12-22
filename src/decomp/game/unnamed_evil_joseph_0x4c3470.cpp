@@ -115,6 +115,10 @@ extern console_command ccmd_darkjo_combat;
 #else
 console_command ccmd_darkjo_combat("darkjo_combat", "Sets dark josesph in combat state", cmd_darkjo_combat);   // 0x248b980
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_evil_joseph (src/rust/pathfinding/src/startup/evil_joseph.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(evil_joseph)
+#endif
 
 #ifndef RUST_EVIL_JOSEPH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EVIL_JOSEPH
