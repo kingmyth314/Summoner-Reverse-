@@ -16,7 +16,14 @@ Rust: `src/rust/pathfinding/src/editor_windows.rs`. Glue: `src/decomp/modern/rus
 - Start 20:42 (base 9c0bf91c; `Sum.exe`, `hybrid-addrs.txt`, `third_party/jpeg6b` copied).
 - The C++ read, the 64-bit layout probed (a throw-away program printing `offsetof` of every field the lane touches): 20:42-20:50.
 - The Rust written, compiled alone with rustc: 20:58. Glue and difftest: 21:00-21:05.
-- The difftest's first run (21:10) found one porting error (below); the build lock was the wait for the rest.
+- The difftest's first run (21:10) found one porting error (below). Then the test itself: its world was empty at first (COFF symbols have
+  no sizes, so the size filter dropped every unit object; now the unit's whole `.bss` and `.data`), and three stand-ins answered
+  non-deterministically or crashed (`trim_whitespace` left stack garbage, a selection without a text, the file list's head address).
+- 22:15-22:22 the first full run, 420,000 cases, 0 differences; 22:22-23:00 the first 42 mutants (32 caught); inputs aimed per callback.
+- 22:30: `%TEMP%\sw\env.sh` (the toolchain variables) was gone (not by me; `R13\lead\requests.md`); a copy of its values in the round
+  folder (`R13\editor_windows\env.sh`).
+- 22:50-23:30 the link builds (`--rust`, `--rust-check`, `--retire editor_windows`), the strict sweep, the second full run and mutants.
+  Most of the time was the build lock's queue (three slots, eleven agents).
 
 ## The design
 
@@ -85,11 +92,39 @@ Only the editor agent runs the editor (`editor-test`). Requested: every editor s
 ambient and mode windows and their callbacks are opened by editor-door-1..3, editor-objects, editor-masad, editor-actions-1..3,
 editor-cancel (the Cancel buttons, the type-ahead boxes).
 
-## Results
+## Results (Observed, 2026-12-21)
 
-(filled in at the end)
+| Check | Result |
+|---|---|
+| difftest, 420,000 cases (10,000 per function), seed 1 | 0 differences (twice: before and after the inputs were aimed) |
+| mutants, one per function (42,000 cases each) | 42 of 42 caught: 40 in the full run; two of the first table were equivalent mutants (`n > 999` for `n > 1000` and `level < 1` for `level < 0` give the same result), replaced by `n = 1001` and `level = 1` and caught (below) |
+| `--rust` link build | unresolved 0, multiply defined 0 (`.addr` written) |
+| `--rust-check` link build | unresolved 0, multiply defined 0 |
+| `--retire editor_windows` link build | unresolved 0, multiply defined 0; `llvm-nm`: no `cpp_*` symbol of the lane (the four left are editor_world's and editor_files') |
+| strict sweep of the unit (`VC6_STRICT=1 --only game/unnamed_script_editor_0x4de0b0`) | 109 match, 109 in vc6-matches.txt, 0 lost |
+
+The weakest mutants (fewest of 1,000 calls caught) after the inputs were aimed: `door_item_cb` 4 (Tab with event 0x14),
+`creature_ok` 7, `level_item_count_cb` 7, `level_item_ok` 8, `door_sound_inputbox_cb` 9, `ambient_field_cb` 10.
 
 ## What is still C++
 
 Nothing of the lane: all 42 functions run the Rust under `--rust`. The C++ bodies stay as the reference (`cpp_*`, the owner's rule of
 2026-12-17). The data the lane uses is C++'s (helper_b moves the editor's objects).
+
+## Planted faults (acceptance only)
+
+`[Debug] RustEditorWindowsFault` (read by the glue at the first frame into `rs_editor_windows_fault`; 0 in every normal run; the C++ has
+none):
+- **1 (easy):** `create_ui` labels the ambient window's OK button "Ok" instead of "OK". Seen by the screen trace's draw hash once the
+  ambient window is open (editor-masad opens it; Inferred).
+- **2 (hard):** the door window's roll-off boxes keep at least 0.2 instead of 0.1. Seen only when a roll-off below 0.2 is typed into a door
+  window and saved (the level table's door sound byte; the boxes' text in the screen trace). No scenario of stage 1 types one (Inferred):
+  the editor agent was asked for one.
+
+## What the lead must run
+
+- `node tools/rust-editor_windows-difftest.mjs` and `--mutate all` (through the build lock; about 4 minutes, and about 35 with the mutants).
+- The editor scenarios on this commit, settled against `--rust` (requested from the editor agent), and the game agent's acceptance.
+- Merge note: the RETIRE row `editor_windows` is appended after `console_saves` in `tools/link-build.mjs` (helper_a owns the file: a one-line
+  row, as the round 12 porters added theirs); the unit's 42 windows are wrapped in `#ifndef RUST_EDITOR_WINDOWS_RETIRED`, next to helper_a's
+  data guards in the same file (different lines).

@@ -56,7 +56,7 @@ const MUTANTS = [
   ["editor", "script_editor_door_sound_listbox_cb", "&& event == UI_EVENT_LIST_SELECT", "&& event == UI_EVENT_LIST_DBLCLICK"],
   ["editor", "script_editor_door_field_cb", "&& v < 0.1f)", "&& v < 0.2f)"],
   ["editor", "script_editor_door_locked_cb", "script_editor_door_key_listbox.set_visible(locked);", "script_editor_door_key_listbox.set_visible(!locked);"],
-  ["editor", "script_editor_door_skill_cb", "if (n > 1000)", "if (n > 999)"],
+  ["editor", "script_editor_door_skill_cb", "n = 1000;", "n = 1001;"],   // (n > 999 was an equivalent mutant: 1000 stays 1000)
   ["editor", "script_editor_door_key_cb", "script_editor_door_sound_inputbox.set_focus();", "script_editor_door_skill_inputbox.set_focus();"],
   ["editor", "script_editor_door_key_listbox_cb", "event == UI_EVENT_LIST_SELECT", "event == UI_EVENT_LIST_DBLCLICK"],
   ["editor", "script_editor_door_ok", "d->lock = skill * 0.01f;", "d->lock = skill * 0.02f;"],
@@ -67,7 +67,7 @@ const MUTANTS = [
   ["editor", "script_editor_door_lock_value_cb", "sprintf(buf, \"%d\", atoi(g->get_text()));", "sprintf(buf, \"%d\", atoi(g->get_text()) + 1);"],
   ["editor", "script_editor_door_lock_ok_cb", "rec->gold = 0;", "rec->gold = 1;"],
   ["editor", "script_editor_door_lock_remove_cb", "lc_entry_clear((lobj *)script_editor_sel.object);", "lc_entry_clear(NULL);"],
-  ["editor", "script_editor_creature_level_cb", "if (level < 0)", "if (level < 1)"],
+  ["editor", "script_editor_creature_level_cb", "level = 0;", "level = 1;"],   // (level < 1 was an equivalent mutant: 0 stays 0)
   ["editor", "script_editor_creature_ok", "c->info->max_hp * scale + 0.5f", "c->info->max_hp * scale + 0.4f"],
   ["editor", "script_editor_creature_cancel_cb", "script_editor_creature_window.set_disabled(true);", "script_editor_creature_window.set_disabled(false);"],
   ["editor", "script_editor_level_item_cb", "script_editor_level_item_count_inputbox.set_focus();", "script_editor_level_item_ok_button.set_focus();"],

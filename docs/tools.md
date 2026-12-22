@@ -881,6 +881,16 @@ A never-written value settled in round 12 under `RUST_<MODULE> || SETTLE_UNINIT`
 `level_load`'s `num_models` (main_loop), `cutscene_parse_table`'s line buffer (tables_levels), `items_parse_table`'s stack record (tables_game),
 three in `spell_cast_execute` (object_life).
 
+### Round 13, editor_windows (added 2026-12-21)
+
+| Command | Compares |
+|---|---|
+| `node tools/rust-editor_windows-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME[,NAME..]\|A-B\|all]` | the script editor's windows (42: `script_editor_create_ui`, the ambient, door, door lock, creature, level item and mode windows, their callbacks, the show / list functions, the action lists; 42 mutants). The world is the unit's whole `.bss` and `.data` (read from its object with llvm-objdump) and the other units' data the lane reads; linked at image base 0x400000 for the 32-bit pointer fields |
+
+| Key | Fault | Seen by |
+|---|---|---|
+| `[Debug] RustEditorWindowsFault=1\|2` | 1: the ambient window's OK button reads "Ok"; 2: the door window's roll-off boxes keep at least 0.2 (not 0.1) | to be run by the editor agent (`src/rust/notes/editor_windows.md`) |
+
 `tools/repro-run.mjs`: since 2026-12-20 a trace the exe does not write (`--tableimage` on an exe without the table image) no longer stops the
 copying of the others; the run still ends with an error naming it. Before, the file trace was lost silently.
 
