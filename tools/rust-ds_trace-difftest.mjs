@@ -4,7 +4,7 @@
 // (src/rust/pathfinding/src/ds_trace/difftest.cpp) calls the real shims on this machine's mmio, ACM and DirectSound
 // (no sound played), with a multimedia-timer thread refilling a buffer while the main thread reads files, refills a second
 // buffer and ends frames and epochs. The two files must be byte-identical; each planted fault ([Debug] RustDsTraceFault=1..3)
-// must make them differ; RustTraces=1 writes the Rust file only and 0 the C++ file only.
+// must make them differ; RustTraces=1 has the Rust write the plain name alone and 0 the C++.
 //
 //   node tools/rust-ds_trace-difftest.mjs [--runs N (12)] [--frames F (400)] [--seed S (1)] [--no-run] [--keep]
 //
@@ -70,7 +70,7 @@ function run(tag, traces, fault, last, before, seed) {
   const r = spawnSync(exe, [dir, String(traces), String(fault), String(last), String(before), String(seed), frames],
     { encoding: "latin1", timeout: 120000 });
   if (r.status !== 0 && r.status !== 3) { console.log(`${tag}: driver exit ${r.status} ${r.stderr || ""}`); bad++; return null; }
-  const res = { a: read(cpp), b: read(rs), device: r.status === 0 };
+  const res = { a: read(cpp), b: read(rs), device: r.status === 0, log: r.stdout || "" };
   drop(cpp); drop(rs);
   return res;
 }
@@ -105,13 +105,14 @@ for (const fault of [1, 2, 3]) {
   if (!caught) bad++;
   console.log(`fault ${fault}: ${caught ? "caught, " + firstDiff(r.a, r.b) : "NOT CAUGHT"}`);
 }
-// The switch: 1 the Rust file only, 0 the C++ file only.
+// The switch: 0 the C++ writer only, 1 the Rust writer only (both under the plain name; the host log says who opened it).
 for (const traces of [0, 1]) {
   const r = run(`traces${traces}`, traces, 0, 0, 0, seed0);
   if (!r) continue;
-  const ok = traces === 0 ? !!r.a && !r.b : !r.a && !!r.b;
+  const cppOpened = /^ds trace: /m.test(r.log), rsOpened = /^ds trace \(rust\): /m.test(r.log);
+  const ok = !!r.a && !r.b && (traces === 0 ? cppOpened && !rsOpened : rsOpened && !cppOpened);
   if (!ok) bad++;
-  console.log(`RustTraces=${traces}: C++ file ${r.a ? "written" : "none"}, Rust file ${r.b ? "written" : "none"} -> ${ok ? "ok" : "WRONG"}`);
+  console.log(`RustTraces=${traces}: dstrace.txt ${r.a ? "written" : "none"} (opened by ${cppOpened ? "C++ " : ""}${rsOpened ? "Rust" : ""}), dstrace.rs.txt ${r.b ? "written" : "none"} -> ${ok ? "ok" : "WRONG"}`);
 }
 console.log(`ds_trace difftest: ${bad ? bad + " failures" : "all passed"}`);
 process.exit(bad ? 1 : 0);

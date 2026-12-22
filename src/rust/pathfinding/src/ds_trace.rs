@@ -2,8 +2,8 @@
 //! of modern/ds_shims.cpp (`dt_*`, `ds_fnv`, `ds_trace_frame`, the `E`, `b blk` and `b wrt` lines) for
 //! `tools/link-build.mjs --rust` (define RUST_DS_TRACE, feature `ds_trace`). Notes: src/rust/notes/ds_trace.md, "Round 14".
 //!
-//! `[Debug] RustTraces` picks the writer: 0 the C++ (the default), 1 this one, 2 both (this one writes the same file name with
-//! `.rs` before the extension). The C++ shims stay the callers in stage 1: they hand every event to both writers, and the
+//! `[Debug] RustTraces` picks the writer: 0 the C++ (the default), 1 this one (the same file name), 2 both (this one writes the
+//! file name with `.rs` before the extension). The C++ shims stay the callers in stage 1: they hand every event to both writers, and the
 //! C++ keeps the parts the check-mode recorder shares (the proxies, the argument words of each call line). What this writer
 //! does on its own: the settings and the file, the window (epochs, `DsTraceLast`, `DsTraceBeforeEpoch`), each call line's
 //! frame and thread words, the epoch lines, the handle table with its ids, the 64 KiB `blk` and 16 KiB `wrt` block hashes
@@ -217,10 +217,10 @@ unsafe fn cstr_len(p: *const c_char, cap: usize) -> usize {
 }
 
 /// Opens the Rust writer's file (on the game thread, from the C++ `dt_init`, the lock held; the C++ has already found
-/// `[Debug] DsTrace` on). The name is `DsTraceFile` (default `agent\dstrace.txt`) with `.rs` before its extension.
-/// Returns 1 if the file is open.
+/// `[Debug] DsTrace` on). The name is `DsTraceFile` (default `agent\dstrace.txt`); with `both` (RustTraces=2, the C++
+/// writes that name) `.rs` before its extension. Returns 1 if the file is open.
 #[no_mangle]
-pub unsafe extern "C" fn rs_ds_trace_init() -> c_int {
+pub unsafe extern "C" fn rs_ds_trace_init(both: c_int) -> c_int {
     let s = st();
     if ON.load(Ordering::Relaxed) != 0 {
         return 1;
@@ -246,6 +246,9 @@ pub unsafe extern "C" fn rs_ds_trace_init() -> c_int {
     let mut path = Line::<MAX_PATH>::new();
     path.s(dir).byte(b'\\');
     match dot {
+        _ if both == 0 => {
+            path.s(name);
+        }
         Some(d) => {
             path.s(&name[..d]).s(b".rs").s(&name[d..]);
         }

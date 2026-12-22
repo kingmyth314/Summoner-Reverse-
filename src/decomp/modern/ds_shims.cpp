@@ -185,7 +185,7 @@ static int dt_last, dt_before_epoch, dt_epoch_seen = -1;
 // frames and epochs are read once per event and passed to both.
 #ifdef RUST_DS_TRACE
 extern "C" {
-int  rs_ds_trace_init(void);
+int  rs_ds_trace_init(int both);
 int  rs_ds_trace_prefix(int frame, int epochs, char *out, int cap);
 void rs_ds_trace_line_locked(int epochs, const char *pre, int npre, const char *body, int nbody);
 void rs_ds_trace_handle_add_locked(char kind, const void *h);
@@ -252,7 +252,7 @@ static void dt_init()
     if (modern_host() && modern_ini_int("Debug", "DsTrace", 0) != 0) {
 #ifdef RUST_DS_TRACE
         if (traces >= 1)
-            dt_rs = rs_ds_trace_init() == 1;
+            dt_rs = rs_ds_trace_init(traces == 2) == 1;
 #endif
     }
     if (traces != 1 && modern_host() && modern_ini_int("Debug", "DsTrace", 0) != 0) {

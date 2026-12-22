@@ -6,13 +6,15 @@
 // handles, and ends frames and epochs, as the game's sound units do. No sound is played (no Play call).
 //
 //   difftest.exe DIR traces fault last before_epoch seed frames
-// Writes DIR\agent\dstrace.txt (traces 0 or 2) and DIR\agent\dstrace.rs.txt (traces 1 or 2). Exit code 0; 3 when the
+// Writes DIR\agent\dstrace.txt (traces 0 or 2: the C++; 1: the Rust) and DIR\agent\dstrace.rs.txt (traces 2: the Rust);
+// the host log (stdout) names each writer's file. Exit code 0; 3 when the
 // device could not be opened (the mmio and ACM parts still ran).
 #include "modern/ds_shims.h"
 #include "modern/modern.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdarg.h>
 
 int exp_repro_frame, exp_repro_epochs;
 
@@ -43,7 +45,14 @@ void modern_ini_str(const char *section, const char *key, const char *def, char 
     snprintf(out, size, "%s", def);
 }
 const char *modern_dir() { return g_dir; }
-void modern_log(const char *fmt, ...) { (void)fmt; }
+void modern_log(const char *fmt, ...)      // to stdout: the test reads which writer opened which file
+{
+    va_list a;
+    va_start(a, fmt);
+    vprintf(fmt, a);
+    va_end(a);
+    printf("\n");
+}
 
 static unsigned long long g_rng;
 static unsigned rnd()
