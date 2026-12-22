@@ -105,6 +105,7 @@ const RETIRE = {
   late_bosses: bodiesOnly("LATE_BOSSES", ["game/unnamed_evil_urath_0x4c4170.cpp", "game/unnamed_luminar_0x4c8d10.cpp", "game/unnamed_titus_0x4c20e0.cpp"]),
   level_load: bodiesOnly("LEVEL_LOAD", ["game/s3d.cpp", "game/unnamed_alt_textures_0x4aac10.cpp", "game/unnamed_frame_0x4323e0.cpp"]),
   lights: bodiesOnly("LIGHTS", ["vsdk/unnamed_attached_lights_0x51fb10.cpp", "vsdk/unnamed_ca_render_0x520420.cpp", "vsdk/unnamed_lights_0x51e070.cpp"]),
+  listbox: bodiesOnly("LISTBOX", ["vsdk/unnamed_listbox_0x52ca60.cpp"]),   // round 13 (2026-12-21)
   ls_common: bodiesOnly("LS_COMMON", ["game/level_scripts_common.cpp", "game/script_internal.cpp"]),
   ls_core: bodiesOnly("LS_CORE", ["game/level_scripts.cpp"]),
   mainmenu: bodiesOnly("MAINMENU", ["game/new_mainmenu.cpp"]),
