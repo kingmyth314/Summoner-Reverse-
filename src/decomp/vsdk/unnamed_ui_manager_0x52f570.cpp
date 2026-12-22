@@ -635,6 +635,7 @@ ui_gadget *ui_find_gadget_by_name(const char *name)
     return NULL;
 }
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define ui_get_top_modal_window cpp_ui_get_top_modal_window
 #endif
@@ -650,6 +651,7 @@ ui_window *ui_get_top_modal_window()
     }
     return NULL;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 // The COMDATs at the end of the object (compiler-generated; each Color is built by the folded empty
 // constructor 0x505530):

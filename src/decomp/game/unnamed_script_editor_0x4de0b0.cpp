@@ -1489,6 +1489,7 @@ bool script_editor_decimal_filter_cb(const char *text, char c)
 }
 #endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_no_window_open cpp_script_editor_no_window_open
 #endif
@@ -1504,7 +1505,9 @@ bool script_editor_no_window_open()
         return true;
     return false;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_frame cpp_script_editor_frame
 #endif
@@ -1602,6 +1605,7 @@ void script_editor_frame()
         gr_string(2, 2, script_editor_status_text, -1, gr_string_mode);
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
@@ -2203,6 +2207,7 @@ void script_editor_sync_cutscene_button()
 }
 #endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_clear_selection cpp_script_editor_clear_selection
 #endif
@@ -2225,7 +2230,9 @@ void script_editor_clear_selection()
     script_editor_delete_action_button.set_hidden(true);
     script_editor_cur_action = NULL;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define navpoint_set_name cpp_navpoint_set_name
 #endif
@@ -2256,7 +2263,9 @@ void navpoint_set_name()
         break;
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_set_status cpp_script_editor_set_status
 #endif
@@ -2269,6 +2278,7 @@ void script_editor_set_status(const char *text)
     strcpy(script_editor_status_text, text);
     script_editor_status_timer.SetTimeout(2000);
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
@@ -2308,6 +2318,7 @@ void script_editor_close()
 }
 #endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_pick_hover cpp_script_editor_pick_hover
 #endif
@@ -2410,7 +2421,9 @@ void script_editor_pick_hover()
     }
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_ray_hit_object cpp_script_editor_ray_hit_object
 #endif
@@ -2442,6 +2455,7 @@ bool script_editor_ray_hit_object(vector3 *pos, matrix *orient, vector3 *size, f
     }
     return false;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 // The navpoint name label of script_editor_draw_navpoints (written out twice in the binary): a dark box
 // and the name at the projected point.
@@ -2458,6 +2472,7 @@ bool script_editor_ray_hit_object(vector3 *pos, matrix *orient, vector3 *size, f
         }                                                                                   \
     } while (0)
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_draw_navpoints cpp_script_editor_draw_navpoints
 #endif
@@ -2558,7 +2573,9 @@ void script_editor_draw_navpoints()
         }
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_draw_marker cpp_script_editor_draw_marker
 #endif
@@ -2582,6 +2599,11 @@ void script_editor_draw_marker(vector3 *pos, float height, matrix *orient, float
     p[4] = -orient->fvec + orient->uvec;
     for (i = 0; i < 5; i++) {
         p[i] = *pos + p[i] * size;
+#if defined(RUST_EDITOR_WORLD) || defined(SETTLE_UNINIT)
+        // SETTLE_UNINIT (round 13, 2026-12-21; src/rust/notes/editor_world.md): gr_rotate_vertex never writes _unk1a, and the
+        // original leaves it stale here; the OpenGL line ignores it, but GrTrace reads it. 0, as gr_line_3d_world writes it.
+        v[i]._unk1a = 0;
+#endif
         gr_rotate_vertex(&v[i], &p[i]);
     }
     gr_line_3d(&v[0], &v[1], mode);
@@ -2596,10 +2618,12 @@ void script_editor_draw_marker(vector3 *pos, float height, matrix *orient, float
         gr_line_3d_world(pos, &p[0], mode);
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 // The hover record into the selection (written out in each branch of script_editor_handle_input).
 #define SE_SELECT_HOVER() (script_editor_sel = script_editor_hover)
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_handle_input cpp_script_editor_handle_input
 #endif
@@ -2899,6 +2923,7 @@ void script_editor_handle_input()
         }
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
@@ -3027,6 +3052,7 @@ void script_action_format(char *name, char *args, script_action *a, Character *c
 }
 #endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_show_selection_panel cpp_script_editor_show_selection_panel
 #endif
@@ -3063,6 +3089,7 @@ void script_editor_show_selection_panel()
         break;
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
@@ -3431,6 +3458,7 @@ void script_editor_show_door_lock(lobj *l)
 }
 #endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_place_creature cpp_script_editor_place_creature
 #endif
@@ -3501,7 +3529,9 @@ void script_editor_place_creature()
     nc->set_name(name);
     script_editor_new_button.set_latched(false);
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_add_navpoint cpp_script_editor_add_navpoint
 #endif
@@ -3630,7 +3660,9 @@ void script_editor_add_navpoint(int type)
     }
     script_editor_new_button.set_latched(false);
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_update_buttons cpp_script_editor_update_buttons
 #endif
@@ -3736,6 +3768,7 @@ void script_editor_update_buttons()
             script_editor_action_ok_button.set_hidden(true);
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 // The file list free loop (the head left dangling; the binary does not reset it here).
 #define SE_FREE_FILE_LIST(list)                                                 \
@@ -3924,6 +3957,7 @@ bool script_editor_mode_button_cb(int event, int value)
 }
 #endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_on_pos_ori cpp_script_editor_on_pos_ori
 #endif
@@ -3954,7 +3988,9 @@ bool script_editor_on_pos_ori(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_on_new cpp_script_editor_on_new
 #endif
@@ -3987,7 +4023,9 @@ bool script_editor_on_new(int event, int value)
     }
     return true;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_add_camera_navpoint cpp_script_editor_add_camera_navpoint
 #endif
@@ -4016,7 +4054,9 @@ void script_editor_add_camera_navpoint()
     } while (navpoint_find(name) != NULL);
     strcpy(np->name, name);
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_on_delete cpp_script_editor_on_delete
 #endif
@@ -4095,7 +4135,9 @@ bool script_editor_on_delete(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_navpoint_in_use cpp_script_editor_navpoint_in_use
 #endif
@@ -4144,7 +4186,9 @@ bool script_editor_navpoint_in_use()
     }
     return false;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_replace_navpoint_references cpp_script_replace_navpoint_references
 #endif
@@ -4175,6 +4219,7 @@ void script_replace_navpoint_references(navpoint *from, navpoint *to)
             level_triggers[i].nav = to;
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
@@ -4307,6 +4352,7 @@ bool script_editor_list_scripts_filter_cb(file_find_node *node)
 }
 #endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_on_pause cpp_script_editor_on_pause
 #endif
@@ -4325,7 +4371,9 @@ bool script_editor_on_pause(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_on_time_back cpp_script_editor_on_time_back
 #endif
@@ -4348,7 +4396,9 @@ bool script_editor_on_time_back(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_name_inputbox_cb cpp_script_editor_name_inputbox_cb
 #endif
@@ -4367,7 +4417,9 @@ bool script_editor_name_inputbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_on_prev_next cpp_script_editor_on_prev_next
 #endif
@@ -4397,7 +4449,9 @@ bool script_editor_on_prev_next(int event, int value)
     script_editor_show_selection_panel();
     return true;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_select_prev cpp_script_editor_select_prev
 #endif
@@ -4461,7 +4515,9 @@ void script_editor_select_prev()
         script_editor_focus_selection();
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_focus_selection cpp_script_editor_focus_selection
 #endif
@@ -4492,7 +4548,9 @@ void script_editor_focus_selection()
     script_editor_new_button.set_latched(false);
     script_editor_change_button.set_latched(false);
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_select_first cpp_script_editor_select_first
 #endif
@@ -4526,7 +4584,9 @@ void script_editor_select_first()
         script_editor_focus_selection();
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_select_next cpp_script_editor_select_next
 #endif
@@ -4580,6 +4640,7 @@ void script_editor_select_next()
         script_editor_focus_selection();
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
@@ -7536,6 +7597,7 @@ console_command ccmd_render_s3d_navpoints("render_s3d_navpoints", "Toggles Rende
 STARTUP_SLOT(script_editor)
 #endif
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define cmd_render_s3d_navpoints cpp_cmd_render_s3d_navpoints
 #endif
@@ -7564,3 +7626,4 @@ void cmd_render_s3d_navpoints()
         print_to_console(string_buffer, 0);
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED

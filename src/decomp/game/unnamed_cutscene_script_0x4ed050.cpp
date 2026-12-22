@@ -198,6 +198,7 @@ void cutscene_script_unload()
 #ifdef RUST_GAME_MISC
 #undef cutscene_script_unload
 #endif
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define cutscene_script_rewind_actors cpp_cutscene_script_rewind_actors
 #endif
@@ -242,6 +243,7 @@ void cutscene_script_rewind_actors()
             cutscene_script_objects[c->cutscene_object].cur_action = -1;
     }
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 // 0x4ed680  Confidence: exact. Advances the cutscene clock and each live, not suspended cutscene script
 // object whose character exists (the object is freed when it does not): while its timer runs it waits,

@@ -617,6 +617,7 @@ bool gr_line_quad_3d(const vector3 *p0, const vector3 *p1, float width, gr::Mode
 #endif
 #endif // RUST_VFX_LINES_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define gr_draw_sphere cpp_gr_draw_sphere
 #endif
@@ -637,6 +638,12 @@ bool gr_draw_sphere(const vector3 *pos, float radius, gr::Mode mode)
 
     m = gr_eye_matrix;
     m_saved = gr_eye_matrix;
+#if defined(RUST_EDITOR_WORLD) || defined(SETTLE_UNINIT)
+    // SETTLE_UNINIT (round 13, 2026-12-21; src/rust/notes/editor_world.md): gr_rotate_vertex never writes _unk1a, and the
+    // original leaves it stale here; the OpenGL line ignores it, but GrTrace reads it. 0, as gr_line_3d_world writes it.
+    first._unk1a = 0;      // prev and tmp are copies of first and cur
+    cur._unk1a = 0;
+#endif
     gr_rotate_vertex(&first, pos);
     nsegs = (int)gr_project_size(&first, &radius);
     clamp_int(&nsegs, 5, 32);
@@ -681,7 +688,9 @@ bool gr_draw_sphere(const vector3 *pos, float radius, gr::Mode mode)
     }
     return true;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define gr_draw_arrow_3d cpp_gr_draw_arrow_3d
 #endif
@@ -706,6 +715,12 @@ bool gr_draw_arrow_3d(const vector3 *pos, const matrix *orient, const vector3 *s
     c[6] = *pos + orient->rvec * h.x + orient->uvec * h.y + orient->fvec * h.z;
     c[7] = *pos - orient->rvec * h.x + orient->uvec * h.y + orient->fvec * h.z;
     gr_vertex v[8];
+#if defined(RUST_EDITOR_WORLD) || defined(SETTLE_UNINIT)
+    // SETTLE_UNINIT (round 13, 2026-12-21; src/rust/notes/editor_world.md): gr_rotate_vertex never writes _unk1a, and the
+    // original leaves it stale here; the OpenGL line ignores it, but GrTrace reads it. 0, as gr_line_3d_world writes it.
+    for (i = 0; i < 8; i++)
+        v[i]._unk1a = 0;
+#endif
     for (i = 0; i < 8; i++)
         gr_rotate_vertex(&v[i], &c[i]);
     gr_line_3d(&v[0], &v[1], mode);
@@ -722,6 +737,7 @@ bool gr_draw_arrow_3d(const vector3 *pos, const matrix *orient, const vector3 *s
     gr_line_3d(&v[3], &v[7], mode);
     return true;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 // 0x53fff0  Confidence: exact (void or gr_line_3d's result; no caller). The points come as six floats
 // and are rebuilt with vector3(x, y, z).

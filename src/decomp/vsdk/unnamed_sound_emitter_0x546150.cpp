@@ -562,6 +562,7 @@ int sound_emitter_get_frequency(int emitter)
     return 11025;
 }
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define sound_emitter_get_sound cpp_sound_emitter_get_sound
 #endif
@@ -575,7 +576,9 @@ int sound_emitter_get_sound(int emitter)
         return sound_emitters[emitter].sound;
     return -1;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define sound_emitter_get_repeat_delay cpp_sound_emitter_get_repeat_delay
 #endif
@@ -589,6 +592,7 @@ int sound_emitter_get_repeat_delay(int emitter)
         return sound_emitters[emitter].repeat_delay;
     return 0;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 // Compiler-generated and header inlines at the end of the object (not source here):
 // 0x546c80 sound_emitter__sound_emitter: the implicit constructor of the record (vsdk/snd/snd.h).

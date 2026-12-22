@@ -804,6 +804,7 @@ bool ix_linesegment_box_oriented(const vector3 *centre, const matrix *orient, co
     return hit;
 }
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define ix_ray_box_oriented cpp_ix_ray_box_oriented
 #endif
@@ -845,7 +846,9 @@ bool ix_ray_box_oriented(ix_ray *ray, const vector3 *centre, const matrix *orien
     *hit += *centre;
     return r;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define ix_ray_boundingbox cpp_ix_ray_boundingbox
 #endif
@@ -912,6 +915,7 @@ bool ix_ray_boundingbox(const vector3 *min, const vector3 *max, const vector3 *o
     }
     return true;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifdef RUST_ENGINE_MISC
 #define ix_linesegment_boundingbox cpp_ix_linesegment_boundingbox
@@ -1007,6 +1011,7 @@ int ix_slab_clip(const vector3 *min, const vector3 *max, const vector3 *p)
 #undef ix_slab_clip
 #endif
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define ix_ray_sphere cpp_ix_ray_sphere
 #endif
@@ -1038,6 +1043,7 @@ bool ix_ray_sphere(vector3 *hit, float *t, ix_ray *ray, float length, const vect
     *hit = ray->origin + ray->dir * tca;
     return true;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifdef RUST_ENGINE_MISC
 #define seg2d_intersect cpp_seg2d_intersect

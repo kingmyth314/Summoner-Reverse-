@@ -1431,6 +1431,7 @@ ui_gadget *ui_window::gadget_at(int px, int py)
     return found;
 }
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define ui_window ui_window_eo_cpp
 #define find_gadget_by_id cpp_find_gadget_by_id
@@ -1452,6 +1453,7 @@ ui_gadget *ui_window::find_gadget_by_id(int id)
     }
     return found;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 // 0x52b890  Confidence: exact.
 ui_gadget *ui_window::find_gadget_by_name(const char *name)
@@ -1686,6 +1688,7 @@ bool ui_window::is_hidden()
     return ui_element::is_hidden();
 }
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define ui_window ui_window_eo_cpp
 #define is_shown cpp_is_shown
@@ -1703,6 +1706,7 @@ bool ui_window::is_shown()
     }
     return ui_element::is_shown();
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifdef RUST_UI_WINDOW
 #define ui_window ui_window_win_cpp

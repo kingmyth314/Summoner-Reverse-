@@ -878,6 +878,7 @@ earlier ones they run outside the game and need only the compilers; `--mutate` i
 | `node tools/rust-object_life-difftest.mjs [--cases N] [--seed S] [--only NAME] [--no-run] [--mutate NAME\|all]` | the spell cast, constructors, destructors and the small rest (78 rows; 60 mutants) |
 | `node tools/rust-main_loop-difftest.mjs [--cases N] [--seed S] [--no-run] [--mutate NAME\|all]` | the main loop and the crash handler (23; 23 mutants): frames, timer waits, made-up crash records |
 | `node tools/rust-console_saves-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | the console and the saves (45; 44 mutants) |
+| `node tools/rust-editor_world-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | round 13 (2026-12-21): the script editor's frame, input, picking, drawing, placing and deleting, the ray tests, spheres and boxes, the small widget helpers (43; 43 mutants), each function alone against stand-ins (its own lane's callees included), a crash in one side counted as a difference (src/rust/notes/editor_world.md) |
 
 Planted faults, in the Rust side only, off unless the key is set:
 
@@ -885,6 +886,7 @@ Planted faults, in the Rust side only, off unless the key is set:
 |---|---|---|
 | `[Debug] RustPathAssetsFault=1\|2` | 1: the path graph's reverse layer links dropped; 2: each item camera entry's bank set to its heading | `src/rust/notes/path_assets.md` |
 | `[Debug] RustConsoleSavesFault=1\|2` | 1: 0.5 added to the console's float arguments; 2: a new save named one number higher | 1: `GlTrace`, `PixTrace`, captures; 2: `FileTrace` in `writer-saveload-newslot` only |
+| `[Debug] RustEditorWorldFault=1\|2\|3` | 1: the level navpoints' markers drawn in (0, 0xa0, 0xa1); 2: the first new camera navpoint named `$camera002`; 3: Del removes no navpoint | Inferred, not yet run (2026-12-21): 1 `GlTrace`, `PixTrace`; 2 and 3 the saved script (editor scenarios with New in camera mode or Del) |
 | `[Debug] PlantCrash=<frame>` (repeatable runs only; `modern/repro.cpp`) | a write through a null pointer at that frame, in every 64-bit build | the crash handler's `errorlog.txt`, compared between builds (`src/rust/notes/main_loop.md`) |
 
 The other lanes' faults are loose commits named in their notes (`tables_game.md`, `tables_levels.md`, `object_life.md`, `main_loop.md`).
