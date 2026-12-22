@@ -26,6 +26,22 @@
 static int gi_state;           // 0 unread, 1 on, -1 off, 2 done
 static FILE *gi_file;
 
+// Round 14, stage 1 (src/rust/notes/traces_b.md): under RUST_TRACES_B, [Debug] RustTraces=1 writes the image with the Rust
+// writer (src/rust/pathfinding/src/traces_b/globals.rs) instead, and 2 with both, into <file> and <file>.rs.bin. Under 2
+// both pictures must be of the same memory: both files are opened and both states set first, then the C++ picture is
+// taken, then the Rust one, with no log line between (the KB lines follow), then both files are closed.
+#ifdef RUST_TRACES_B
+extern "C" {
+int  tb_rust_traces();
+int  rs_tb_gi_open();
+void rs_tb_gi_take_winmain();
+int  rs_tb_gi_frame_mark();
+void rs_tb_gi_take_init();
+void rs_tb_gi_close();
+void rs_tb_gi_log(int point);
+}
+#endif
+
 static void put32(unsigned int v) { fwrite(&v, 4, 1, gi_file); }
 static void put64(unsigned long long v) { fwrite(&v, 8, 1, gi_file); }
 
@@ -70,7 +86,7 @@ static bool block_zero(const unsigned char *p, unsigned int n)
     return true;
 }
 
-static void gi_take(const char *name)
+static unsigned int gi_take(const char *name, bool log = true)
 {
     const unsigned char *m = (const unsigned char *)GetModuleHandleA(NULL);
     const IMAGE_NT_HEADERS *nt = (const IMAGE_NT_HEADERS *)(m + ((const IMAGE_DOS_HEADER *)m)->e_lfanew);
@@ -119,11 +135,24 @@ static void gi_take(const char *name)
     }
     put32('E');
     fflush(gi_file);
-    modern_log("globals image: %s: %u KB", label, (unsigned int)(written >> 10));
+    if (log)
+        modern_log("globals image: %s: %u KB", label, (unsigned int)(written >> 10));
+    return (unsigned int)(written >> 10);
 }
 
 void modern_globals_image_winmain()
 {
+#ifdef RUST_TRACES_B
+    int tbm = tb_rust_traces();
+    if (tbm == 1) {
+        gi_state = -1;
+        if (rs_tb_gi_open()) {
+            rs_tb_gi_take_winmain();
+            rs_tb_gi_log(0);
+        }
+        return;
+    }
+#endif
     gi_state = -1;
     if (!modern_host() || modern_ini_int("Debug", "GlobalsImage", 0) == 0)
         return;
@@ -142,14 +171,53 @@ void modern_globals_image_winmain()
     fwrite("GIMG2\0\0", 8, 1, gi_file);
     gi_state = 1;
     modern_log("globals image: on, to %s", file);
+#ifdef RUST_TRACES_B
+    if (tbm == 2) {
+        int r = rs_tb_gi_open();
+        unsigned int kb = gi_take("winmain", false);
+        if (r)
+            rs_tb_gi_take_winmain();
+        modern_log("globals image: %s: %u KB", "winmain", kb);
+        if (r)
+            rs_tb_gi_log(0);
+        return;
+    }
+#endif
     gi_take("winmain");
 }
 
 void modern_globals_image_frame()
 {
+#ifdef RUST_TRACES_B
+    int tbm = tb_rust_traces();
+    if (tbm == 1) {
+        if (rs_tb_gi_frame_mark()) {
+            rs_tb_gi_take_init();
+            rs_tb_gi_close();
+            rs_tb_gi_log(1);
+        }
+        return;
+    }
+#endif
     if (gi_state != 1)
         return;
     gi_state = 2;   // once: the point after GameInit
+#ifdef RUST_TRACES_B
+    if (tbm == 2) {
+        int r = rs_tb_gi_frame_mark();
+        unsigned int kb = gi_take("init", false);
+        if (r)
+            rs_tb_gi_take_init();
+        fclose(gi_file);
+        gi_file = NULL;
+        if (r)
+            rs_tb_gi_close();
+        modern_log("globals image: %s: %u KB", "init", kb);
+        if (r)
+            rs_tb_gi_log(1);
+        return;
+    }
+#endif
     gi_take("init");
     fclose(gi_file);
     gi_file = NULL;

@@ -50,6 +50,23 @@
 
 extern alt_texture_set *alt_texture_lists[256];
 
+// Round 14, stage 1 (src/rust/notes/traces_b.md): under RUST_TRACES_B each entry point below also hands its event to the
+// Rust writer (src/rust/pathfinding/src/traces_b/file.rs) when [Debug] RustTraces is 1 (the Rust alone: this writer
+// opens no file) or 2 (both; the Rust's file is <file>.rs.txt).
+#ifdef RUST_TRACES_B
+extern "C" {
+int  tb_rust_traces();
+void rs_tb_ft_file_open(int slot, const char *full_path);
+void rs_tb_ft_file_write(int slot, const void *buf, int len);
+void rs_tb_ft_file_close(int slot);
+void rs_tb_ft_table_open(const char *name, const char *text, int size);
+void rs_tb_ft_frame();
+}
+#define TB_RUST(call) do { if (tb_rust_traces() != 0) call; } while (0)
+#else
+#define TB_RUST(call) do { } while (0)
+#endif
+
 static int ft_on = -1;          // -1: the keys not read yet
 static FILE *ft_file;
 static int ft_epoch_seen = -1;
@@ -71,6 +88,10 @@ static void ft_init()
     ft_on = 0;
     if (!modern_host() || modern_ini_int("Debug", "FileTrace", 0) == 0)
         return;
+#ifdef RUST_TRACES_B
+    if (tb_rust_traces() == 1)
+        return;     // the Rust writer alone
+#endif
     char name[MAX_PATH], path[MAX_PATH], dir[MAX_PATH];
     modern_ini_str("Debug", "FileTraceFile", "agent\\filetrace.txt", name, sizeof name);
     _snprintf(path, MAX_PATH, "%s\\%s", modern_dir(), name);
@@ -156,6 +177,7 @@ static ft_wfile ft_slots[8];
 
 void modern_ft_file_open(int slot, const char *full_path)
 {
+    TB_RUST(rs_tb_ft_file_open(slot, full_path));
     if (!ft_active() || slot < 0 || slot >= 8)
         return;
     ft_wfile *w = &ft_slots[slot];
@@ -173,6 +195,7 @@ void modern_ft_file_open(int slot, const char *full_path)
 
 void modern_ft_file_write(int slot, const void *buf, int len)
 {
+    TB_RUST(rs_tb_ft_file_write(slot, buf, len));
     if (ft_on != 1 || slot < 0 || slot >= 8 || !ft_slots[slot].open || len <= 0)
         return;
     ft_wfile *w = &ft_slots[slot];
@@ -204,6 +227,7 @@ void modern_ft_file_close(int slot)
     // Whether FileTrace is on or not: a file written in a repeatable run gets the fixed clock's date (modern/repro_time.h).
     if (slot >= 0 && slot < FILE_MAX_OPEN && (file_slots[slot].mode & FILE_WRITE))
         modern_repro_stamp(file_slots[slot].fp);
+    TB_RUST(rs_tb_ft_file_close(slot));
     if (ft_on != 1 || slot < 0 || slot >= 8 || !ft_slots[slot].open)
         return;
     ft_wfile *w = &ft_slots[slot];
@@ -249,6 +273,7 @@ void modern_ft_file_close(int slot)
 
 void modern_ft_table_open(const char *name, const char *text, int size)
 {
+    TB_RUST(rs_tb_ft_table_open(name, text, size));
     if (!ft_active())
         return;
     ft_tables_pending = true;
@@ -641,6 +666,7 @@ static void ft_dump_tables()
 // exp_frame_end (experimental/exp_hooks.cpp), once per frame.
 void modern_file_trace_frame()
 {
+    TB_RUST(rs_tb_ft_frame());
     if (!ft_active())
         return;
     if (ft_tables_pending) {

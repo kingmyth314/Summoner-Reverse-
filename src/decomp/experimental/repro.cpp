@@ -24,6 +24,19 @@
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
+// Round 14, stage 1 (src/rust/notes/traces_b.md): under RUST_TRACES_B the public functions of this file are cpp_exp_repro_*
+// (the reference) and modern/rust_traces_b.cpp defines the public names: [Debug] RustTraces 0 this C++, 1 the Rust
+// (src/rust/pathfinding/src/traces_b/repro.rs), 2 this C++ with the Rust beside it on each call, comparing. The data stay
+// here.
+#ifdef RUST_TRACES_B
+#define exp_repro_game_seed cpp_exp_repro_game_seed
+#define exp_repro_clock_on cpp_exp_repro_clock_on
+#define exp_repro_timer_get cpp_exp_repro_timer_get
+#define exp_repro_time_ms cpp_exp_repro_time_ms
+#define exp_repro_frame_done cpp_exp_repro_frame_done
+#define exp_repro_tick cpp_exp_repro_tick
+#define exp_repro_epoch cpp_exp_repro_epoch
+#endif
 #include "experimental/experimental.h"
 
 #ifdef FIXED_BUILD

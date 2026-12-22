@@ -1,0 +1,224 @@
+// The Rust port, round 14, stage 1 (2026-12-22; src/rust/notes/traces_b.md): the glue of the instrument module
+// traces_b (modern/sound_trace.cpp, file_trace.cpp, globals_image.cpp, startup_lists.cpp, experimental/repro.cpp) for
+// tools/link-build.mjs --rust. Empty without RUST_TRACES_B. Not original code.
+//
+// The C++ writers stay compiled whole and keep their entry points; under RUST_TRACES_B each entry point also hands its
+// event to the Rust writer (src/rust/pathfinding/src/traces_b/) by [Debug] RustTraces: 0 the C++ only (the default),
+// 1 the Rust only, 2 both, the Rust file with ".rs" before the extension. experimental/repro.cpp writes no file: its five
+// public functions are cpp_exp_repro_* there (the rename below) and defined here: 0 the C++, 1 the Rust, 2 the C++ and
+// the Rust beside it on the same call, comparing (agent\reprocheck.txt).
+//
+// This file gives the Rust: the layout table (the C++'s offsetof / sizeof and the data's addresses, in the order of
+// traces_b/layout.rs), the host's settings and log, and the game functions it calls by their C++ names.
+#ifdef RUST_TRACES_B
+
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stddef.h>
+#include "modern/modern.h"
+#include "experimental/experimental.h"
+#include "vsdk/vfile/file.h"
+#include "vsdk/snd/snd.h"
+#include "vsdk/snd/ds.h"
+#include "vsdk/os/os.h"
+#include "vsdk/os/key.h"
+#include "vsdk/os/timestamp.h"
+#include "vsdk/os/frametime.h"
+#include "vsdk/os/console.h"
+#include "vsdk/os/cmdline.h"
+#include "vsdk/ui/window.h"
+#include "summoner/summoner.h"
+#include "levelscripts/savegame.h"
+#include "engine/objects/items.h"
+#include "engine/spells/spells.h"
+#include "engine/characterinfo/characterinfo.h"
+#include "engine/gamesound/gamesound.h"
+#include "vsdk/localize/localize.h"
+#include "levelscripts/level_scripts.h"
+
+extern CmdLineParam cmdline_param_port;   // game/summoner.cpp
+extern bool loading_screen_active;        // 0x609fbc (summoner/gameplay.h)
+extern float interface_pulse_time;        // 0x58bdc4 (summoner/interface/interface.h)
+
+#define OFS(type, member) ((long long)offsetof(type, member))
+#define SZ(x) ((long long)sizeof(x))
+#define AD(x) ((long long)(size_t)(x))
+#define MARK(g) (0x7b000000ll + (g))
+
+extern "C" {
+
+// The rows of traces_b/layout.rs, in its order.
+const long long tb_layout[] = {
+    // 0: the sound records
+    AD(sounds), SND_MAX_SOUNDS, SZ(snd_sound), OFS(snd_sound, name), SZ(((snd_sound *)0)->name), MARK(0),
+    // 1: savegame_state
+    AD(&savegame_state), OFS(savegame, buffer), OFS(savegame, used), OFS(savegame, header), OFS(savegame, thumbnail),
+    OFS(savegame, visit_counts), OFS(savegame, levels), SZ(savegame_level_data), OFS(savegame_level_data, data),
+    OFS(savegame_level_data, size), OFS(savegame, conversations), SZ(savegame_section), OFS(savegame_section, data),
+    OFS(savegame_section, size), SAVEGAME_NUM_LEVELS, SAVEGAME_NUM_SLOTS,
+    OFS(savegame, items), OFS(savegame, inventory), OFS(savegame, living), OFS(savegame, camera), OFS(savegame, item_objects),
+    OFS(savegame, quest_flags), OFS(savegame, level_item_hashes), OFS(savegame, two_stage), OFS(savegame, map_labels),
+    OFS(savegame, hot_buttons), MARK(1),
+    // 2: item_types
+    AD(item_types), AD(&num_item_types), MAX_ITEM_TYPES, SZ(ItemType), OFS(ItemType, name), OFS(ItemType, model),
+    OFS(ItemType, mesh), OFS(ItemType, animation), OFS(ItemType, skill_mods), OFS(ItemType, resist_mods),
+    OFS(ItemType, stat_mods), OFS(ItemType, charge_effect), OFS(ItemType, kind), OFS(ItemType, armour_textures),
+    SZ(((ItemType *)0)->armour_textures[0][0][0]), OFS(ItemType, weapon_triggered_effect), OFS(ItemType, armour_triggered_effect),
+    OFS(ItemType, description), SZ(item_mod), SZ(item_stat_mod), SZ(item_charge_effect), SZ(item_triggered_effect), MARK(2),
+    // 3: materials, experience, music, strings
+    AD(materials), MAX_MATERIALS, SZ(material), AD(xp_level_table), NUM_XP_LEVELS, SZ(xp_level),
+    AD(music_tracks), AD(&num_music_tracks), MAX_MUSIC_TRACKS, SZ(music_track), OFS(music_track, name), OFS(music_track, filename),
+    AD(localize_strings), MARK(3),
+    // 4: spells and sound_ref
+    AD(spells), MAX_SPELLS, SZ(spell_info), OFS(spell_info, name), OFS(spell_info, cast_effect), OFS(spell_info, cast_sound),
+    OFS(spell_info, hit_effect), OFS(spell_info, hit_sound), OFS(spell_info, preloaded_hit_effect), OFS(spell_info, misc_effect),
+    OFS(spell_info, misc_sound), OFS(spell_info, banish_effect), OFS(spell_info, banish_sound), OFS(sound_ref, name),
+    OFS(sound_ref, handle), MARK(4),
+    // 5: char_infos and move_info
+    AD(char_infos), AD(&num_char_infos), SZ(char_info), OFS(char_info, name), OFS(char_info, portrait), OFS(char_info, texture_effect),
+    OFS(char_info, vfx), OFS(char_info, alert_sound), OFS(char_info, prop_tags), OFS(char_info, cast_spells), OFS(char_info, light_pos),
+    OFS(char_info, alt_textures), OFS(char_info, alt_parent), OFS(char_info, moves), AD(charinfo_cast_spells),
+    OFS(alt_texture_set, name), SZ(move_info), OFS(move_info, action), OFS(move_info, anim_file), OFS(move_info, anim),
+    OFS(move_info, sound), OFS(move_info, next), OFS(move_info, hit_tag), OFS(move_info, effect), MARK(5),
+    // 6: level_script_table
+    AD(level_script_table), NUM_LEVEL_SCRIPTS, SZ(level_script_info), OFS(level_script_info, name), OFS(level_script_info, init),
+    OFS(level_script_info, frame), OFS(level_script_info, leave), OFS(level_script_info, use), OFS(level_script_info, unused14),
+    OFS(level_script_info, action), OFS(level_script_info, music), OFS(level_script_info, flag_hashes),
+    OFS(level_script_info, int_hashes), OFS(level_script_info, float_hashes), OFS(level_script_info, num_flags),
+    OFS(level_script_info, num_ints), OFS(level_script_info, num_floats), MARK(6),
+    // 7: the start-up lists
+    AD(&cmdline_param_port), OFS(CmdLineParam, next), OFS(CmdLineParam, prev), OFS(CmdLineParam, name), OFS(CmdLineParam, help),
+    OFS(CmdLineParam, name_found), OFS(CmdLineParam, has_argument), AD(Console_commands), AD(&current_command_count),
+    OFS(console_command, name), OFS(console_command, description), OFS(console_command, callback), AD(&ui_window_sentinel),
+    OFS(ui_window, next), OFS(ui_window, prev), OFS(ui_window, id), MARK(7),
+    // 8: repro's game globals
+    AD(&loading_screen_active), AD(&interface_pulse_time), AD(&milliseconds_unpaused), AD(&Timestamp_ticker),
+    AD(&Timestamp_realtime_ticker), AD(&is_main_wnd_active), MARK(8),
+};
+const int tb_layout_count = (int)(sizeof tb_layout / sizeof tb_layout[0]);
+
+// The sizes the Rust copies assume.
+static_assert(sizeof(bool) == 1, "bool");
+static_assert(sizeof(((CmdLineParam *)0)->name_found) == 1 && sizeof(((CmdLineParam *)0)->has_argument) == 1, "cmdline bools");
+static_assert(sizeof(((ui_window *)0)->id) == 4, "ui_window id");
+static_assert(sizeof(((move_info *)0)->anim) == 4 && sizeof(((sound_ref *)0)->handle) == 4, "move_info");
+static_assert(sizeof(move_info) <= 0x200, "move_info copy");
+
+// ---- the host and the game, by their C++ names -------------------------------------------------------------------
+int tb_host() { return modern_host() ? 1 : 0; }
+int tb_ini_int(const char *sec, const char *key, int def) { return modern_ini_int(sec, key, def); }
+void tb_ini_str(const char *sec, const char *key, const char *def, char *out, int size) { modern_ini_str(sec, key, def, out, size); }
+const char *tb_dir() { return modern_dir(); }
+void tb_log(const char *s) { modern_log("%s", s); }
+void tb_exp_log(const char *s) { exp_log("%s", s); }
+int tb_exp_ini_int(const char *sec, const char *key, int def) { return exp_ini_int(sec, key, def); }
+int tb_exp_ini_string(const char *sec, const char *key, const char *def, char *out, int n) { return exp_ini_string(sec, key, def, out, n); }
+int tb_ds_get_channel(int sig) { return ds_get_channel(sig); }
+void tb_os_seed_random(int seed) { os_seed_random(seed); }
+void tb_key_flush() { key_flush(); }
+void tb_call_tick_hook(int frame) { if (exp_repro_tick_hook) exp_repro_tick_hook(frame); }
+void tb_call_epoch_hook() { if (exp_repro_epoch_hook) exp_repro_epoch_hook(); }
+
+// [Debug] RustTraces (0, 1, 2), read once.
+int tb_rust_traces()
+{
+#ifdef TB_HELPER_SWITCH
+    return modern_rust_traces();
+#else
+    static int m = -1;
+    if (m < 0) {
+        m = modern_host() ? modern_ini_int("Debug", "RustTraces", 0) : 0;
+        if (m < 0 || m > 2)
+            m = 0;
+    }
+    return m;
+#endif
+}
+
+// ---- experimental/repro.cpp's public functions --------------------------------------------------------------------
+int rs_tb_rp_game_seed(int drive, int cpp);
+int rs_tb_rp_clock_on(int drive, int cpp);
+int rs_tb_rp_timer_get(int drive, int scale, int cpp);
+unsigned int rs_tb_rp_time_ms(int drive, unsigned int cpp);
+int rs_tb_rp_frame_done(int drive, float reported, int *ms, int cpp);
+void rs_tb_rp_tick(int drive);
+void rs_tb_rp_epoch(int drive);
+
+}   // extern "C"
+
+int cpp_exp_repro_game_seed();
+int cpp_exp_repro_clock_on();
+int cpp_exp_repro_timer_get(int scale);
+unsigned int cpp_exp_repro_time_ms();
+bool cpp_exp_repro_frame_done(float reported, int *ms);
+void cpp_exp_repro_tick();
+void cpp_exp_repro_epoch();
+
+int exp_repro_game_seed()
+{
+    int m = tb_rust_traces();
+    if (m == 1)
+        return rs_tb_rp_game_seed(1, 0);
+    int r = cpp_exp_repro_game_seed();
+    return m == 2 ? rs_tb_rp_game_seed(0, r) : r;
+}
+int exp_repro_clock_on()
+{
+    int m = tb_rust_traces();
+    if (m == 1)
+        return rs_tb_rp_clock_on(1, 0);
+    int r = cpp_exp_repro_clock_on();
+    return m == 2 ? rs_tb_rp_clock_on(0, r) : r;
+}
+int exp_repro_timer_get(int scale)
+{
+    int m = tb_rust_traces();
+    if (m == 1)
+        return rs_tb_rp_timer_get(1, scale, 0);
+    int r = cpp_exp_repro_timer_get(scale);
+    return m == 2 ? rs_tb_rp_timer_get(0, scale, r) : r;
+}
+unsigned int exp_repro_time_ms()
+{
+    int m = tb_rust_traces();
+    if (m == 1)
+        return rs_tb_rp_time_ms(1, 0);
+    unsigned int r = cpp_exp_repro_time_ms();
+    return m == 2 ? rs_tb_rp_time_ms(0, r) : r;
+}
+bool exp_repro_frame_done(float reported, int *ms)
+{
+    int m = tb_rust_traces();
+    if (m == 1)
+        return rs_tb_rp_frame_done(1, reported, ms, 0) != 0;
+    bool r = cpp_exp_repro_frame_done(reported, ms);
+    if (m == 2)
+        rs_tb_rp_frame_done(0, reported, ms, r ? 1 : 0);
+    return r;
+}
+void exp_repro_tick()
+{
+    int m = tb_rust_traces();
+    if (m == 1) {
+        rs_tb_rp_tick(1);
+        return;
+    }
+    cpp_exp_repro_tick();
+    if (m == 2)
+        rs_tb_rp_tick(0);
+}
+void exp_repro_epoch()
+{
+    int m = tb_rust_traces();
+    if (m == 1) {
+        rs_tb_rp_epoch(1);
+        return;
+    }
+    cpp_exp_repro_epoch();
+    if (m == 2)
+        rs_tb_rp_epoch(0);
+}
+
+#endif // RUST_TRACES_B
