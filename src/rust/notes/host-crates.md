@@ -109,6 +109,7 @@ the Rust embeds each file as `[u32; N]` named as the C++'s arrays (`vk_spv_<file
 
 **Results** (2026-12-22, 18:3x; C++ words from the main checkout's `build/link-exp-clang-x64-rust`, built from cdecaf43):
 `FFmpeg: 8 structures, 55 fields, 16 constants; Vulkan: 99 structures, 787 fields; shaders: 7, 7535 words` / `Rust and C agree (966 lines)`.
+The same at 18:58 with the C++ words from this worktree's own `--rust` link build of 57ee45fe (the default `--gen-dir`).
 
 **Planted faults** (`--fault N`, in the Rust side's dump), each caught with exit 1:
 
@@ -116,7 +117,7 @@ the Rust embeds each file as `[u32; N]` named as the C++'s arrays (`vk_spv_<file
 |---|---|---|
 | 1 | `AVCodecContext.width` 4 bytes off (a wrong hand-written offset) | `differs: C AVCodecContext.width 112 4 / Rust ... 116 4` |
 | 2 | `VkSwapchainCreateInfoKHR.imageExtent` left out (a Rust structure lacking a field) | `only in C: VkSwapchainCreateInfoKHR.imageExtent 44 8` |
-| 3 | one word of the first shader changed | `differs: vk_spv_downscale_frag ...` (since 18:4x the word's index) |
+| 3 | one word of the first shader changed | `differs: vk_spv_downscale_frag ...` (the run printed the line's start; the report now names the first differing word's index, not run again with a fault) |
 
 ## 4. repro-run.mjs --vkvalidate
 
