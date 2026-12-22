@@ -11,7 +11,8 @@ functions check `gr_screen.mode` (`0x25d8d3c`) and call the Direct3D (`0x66`), G
 (`0x68`) back end. The unit also holds the 30 render modes, `gr_screen`, four console commands, the window
 setup, clipping, fades, gamma, fog and screenshots. `gr_font.cpp` (`0x5081d0`-`0x50939f`) draws bitmap fonts.
 The keyboard module follows at `0x5093a0`. All 102 functions of `gr.cpp` are named and written in
-`src/decomp/vsdk/gr.cpp` (89 exact, 13 likely). Most names and signatures match
+`src/decomp/vsdk/gr.cpp` (97 exact, 5 likely, counted in the source's confidence comments 2026-12-21; *was* 89
+exact, 13 likely; *Inferred:* the byte-matching rounds raised the eight). Most names and signatures match
 [Dash Faction](../reference/engine-references.md)'s `rf::gr` API. That code probably descends from this one
 (*inferred*).
 

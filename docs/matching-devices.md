@@ -12,6 +12,10 @@ match and are not plausible as the original source. This page gathers the device
 `src/decomp/include/DECISIONS.md` that records it. It is written for whoever works on the next round: try these first
 on a function that still differs. The tools are in [Tools](tools.md#byte-matching-workflow-tools).
 
+*Updated 2026-12-21:* a later round, the seventh targeted round of 2026-11-10 (eight workers, D26400-D27199), took the
+count from 5,613 to **5,618** of 5,926 functions (**Observed**: the strict sweep, as the Decompilation plan records); its devices are in [The round of 2026-11-10](#the-round-of-2026-11-10)
+below ([Decompilation plan](decomp-plan.md)). 5,618 is the count the sweep checks today.
+
 Evidence: each device is **Observed**: it produced the original bytes under VC6 8966 in the function its decision
 names. That a device is the original programmers' form is **Inferred**, except in the matching-aids table, where it
 is not claimed.
@@ -152,7 +156,8 @@ b) and stay as they are: the source remains the matching reference, and only cla
 fixed, experimental and clang builds, never in the shipped configuration that the sweep compiles. Before
 2026-11-10 the clang builds already had most of these plain forms (under `__clang__` or `MODERN_BUILD`); the VC6
 fixed build did not, so its two `send_event` functions still fell off their end. **Observed**: the strict sweep
-after the change, 5,613 matched, 0 lost; the fixed (VC6), fixed (32-bit clang) and experimental (64-bit clang)
+after the change, 5,613 matched, 0 lost (the count before that day's matching round, which took it to 5,618;
+updated 2026-12-21); the fixed (VC6), fixed (32-bit clang) and experimental (64-bit clang)
 builds link with `unresolved 0; multiply defined 0`.
 
 ### Class (a): plain form under `PLAIN_SOURCE`
@@ -187,6 +192,20 @@ reads named in the source comments (for example `skeleton.cpp`, `vfile`, the scr
 devices. The clang builds compile with `-fno-strict-aliasing` and `-Werror=return-type` (**Observed** in
 `tools/link-build.mjs`), so neither a type pun nor a missing return can be miscompiled there silently.
 
+## The round of 2026-11-10
+
+Added 2026-12-21, from the [Decompilation plan](decomp-plan.md) and `src/decomp/include/DECISIONS.md` (**Observed**: each
+gave the original bytes in the function its decision names). The five new matches of that round and the device behind each (D26900 was six changes; see its decision):
+
+| Device | Function | Decision |
+|---|---|---|
+| Vectors assigned with `operator=` rather than initialised, so the function stays inside its inline budget (D15802) | `tiger_path_to_target` | D26400 |
+| VC6 keeps a divide by a negative constant when the sum is stored in the dividend's own variable | `ai_state::serpent_illusion_update` | D26700 |
+| Loop and declaration forms | `avoid_seglist_add_segment`, `avoid_merge_shared_segments` | D26900, D26901 |
+| Nested then-blocks put the failure exits last | `ui_inputbox::process` | D27100 |
+
+The workers' notes are `src/decomp/NOTES-match-2026-11-10-w1.md` to `-w8.md`.
+
 ## What is not merged
 
 A device that only brings a function *closer* and is itself implausible (a `volatile` local, an unused pointer local,
@@ -195,7 +214,7 @@ that keeps the source plausible is merged after it has been read for behaviour a
 
 ## What does not move
 
-Most of the roughly 310 functions that still differ are register choice and instruction scheduling, decided by 8966
+Most of the roughly 310 functions that still differ (about 305 after the five matches of 2026-11-10; updated 2026-12-21, Inferred from the counts in the Decompilation plan) are register choice and instruction scheduling, decided by 8966
 itself. The workers' notes (`src/decomp/NOTES-match-*.md`) name what was tried on each. Read them before you start on
 a function. `vc6-compare --align ADDR` shows whether the remaining difference is one block or spread through the
 function.

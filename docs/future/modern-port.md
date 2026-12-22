@@ -22,6 +22,10 @@ nav_order: 1
 > - **L4 (an idiomatic rewrite) started 2026-10-26** with the renderer: a Vulkan back end, in `main` since
 >   2026-10-27 ([Vulkan renderer](vulkan-renderer.md)).
 > - How to build and install it: [Reproduce and play](../quickstart.md).
+> - *Updated 2026-12-21 (**Observed** in [Full Rust port](rust-full-port.md) and [Rust port](rust-port.md)):* **L4 became the Rust port.** From 2026-12-12 modules moved into Rust behind the C ABI, and on
+>   2026-12-15 the owner set the goal: the whole 64-bit game in Rust, with the C++ decompilation left as it is (the
+>   byte-matched reference). Twelve parallel rounds and round 13's first stage had run by 2026-12-21; the host, the
+>   Vulkan renderer and the shims follow in round 14 ([Full Rust port](rust-full-port.md), [Rust port](rust-port.md)).
 
 **Summary of the research (2026-10-23):**
 - The decompiled source is much closer to modern C++ than its age suggests. Checked with a current compiler (clang,
@@ -848,7 +852,8 @@ the [texture upscaling](texture-upscale.md) and display work).
 ## Decisions
 
 1. How far "modern" goes: **the full L4 rewrite, eventually**, reached through L1 to L3, so that modern features and
-   graphics options can be built natively.
+   graphics options can be built natively. *Updated 2026-12-21 (**Observed** in the Full Rust port page):* the rewrite is in Rust, not modern C++ (the owner,
+   2026-12-15: the whole 64-bit game in Rust; [Full Rust port](rust-full-port.md)).
 2. Same tree, with the clang build selected by `--compiler clang` (and later `MODERN_BUILD`).
 3. L1 was done after the planned in-game work (the original-game texture pack, animation flicker, the tentacle grab
    test).

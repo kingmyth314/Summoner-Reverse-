@@ -47,6 +47,12 @@ out-of-line constructors or a reset method (*inferred*), and are left unnamed un
 shows which is which. `0x5019a0` sets a `GameTimer` from a value read through `0x525990`
 (a file-reading helper), probably for save games (*inferred*).
 
+*Updated 2026-12-21:* all six are named and written in `src/decomp/vsdk/timestamp.cpp` (**Observed**):
+`GameTimer::GameTimer()` (`0x501860`), `GameTimer::reset()` (`0x501870`), `GameTimer::invalidate()`
+(`0x501900`), `RealtimeTimer::RealtimeTimer()` (`0x5019e0`), `RealtimeTimer::reset()` (`0x5019f0`) and
+`RealtimeTimer::invalidate()` (`0x501a80`). `0x5019a0` is `GameTimer::read(File *)`, the savegame load (the
+stored remaining time becomes a new timeout), and `0x5019c0` its counterpart `GameTimer::write(File *)`.
+
 ## `memory.cpp`: allocation
 
 Around the `memory.cpp` reference at `0x512516`.
@@ -299,6 +305,8 @@ use in the functions above (*observed* behaviour).
 ## Still to do in this module
 
 - `timer.cpp`: `timer_init` (`0x532840`), `timer_get` (`0x5328d0`) and `timer_wait` (`0x530bf0`) are named (see [main loop](main-loop.md)); the rest of the file is still unread.
+  *Done (updated 2026-12-21):* the whole unit is written in `src/decomp/vsdk/timer.cpp` (**Observed**).
 - The six -1 setters in `timestamp.cpp` and the PC console command type mechanism.
+  *The setters are done (updated 2026-12-21):* named and written, see `timestamp.cpp` above.
 - Console: the key-binding layer between key_* and commands (Timeslip binds keys to commands; see
   [Timeslip's patch](../patches/timeslip.md)).

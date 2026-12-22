@@ -27,6 +27,14 @@ camera's own state, at about 0.06 to 0.1 ms per frame. Three new scenarios (the 
 melee fight with a summon and spells) each repeated over 13,800, 3,600 and 5,400 frames, and a one-line change in each
 of the five units being ported to Rust was caught by `trace-diff` (**Observed**).
 
+**Update 2026-12-21** (a pointer, not a new run): from the Rust port's round 5 (2026-12-15) on, the runs gained checks beside
+the state trace: the screen trace (`[Debug] ScreenTrace`, the interface state and its 2D draws), the save and table bytes
+(`FileTrace`), the renderer, OpenGL and sound call hashes (`GrTrace`, `GlTrace`, `SoundTrace`), the picture hash
+(`PixTrace`) and the table image; the harness itself has a Rust side (`RUST_HARNESS`, round 6), and the settled reference
+build (`SETTLE_UNINIT`, 2026-12-16) sets the original's never-written reads as the Rust builds do. `tools/repro/` holds 427
+scenarios (counted 2026-12-21). The keys and tools are in [Analysis tools](../tools.md); each round's runs are in
+[Rust port](rust-port.md). The sections below are as they were written on 2026-12-12 and 2026-12-13.
+
 Why it was needed: on 2026-12-12 the same build, loading the Undead Rider save twice, gave two different fights
 (in one Flece fell after 13 s, in the other all three stood after a minute; [Rust port](rust-port.md#second-module-in-the-game-observed-2026-12-12)).
 Whole-run comparisons of builds meant nothing while that was so.
@@ -76,6 +84,10 @@ calls the code makes for the same state will diverge, which is the point.
 ## The keys
 
 All in the **first** `[Debug]` section of `summonerfix.ini` (a second one is ignored).
+
+*Added 2026-12-21:* this table holds the keys of 2026-12-12 and 2026-12-13 (and `PixTrace`). The later ones (`ScreenTrace`,
+`FileTrace`, `GrTrace`, `GlTrace`, `SoundTrace`, `TableImage`, `RustHarness`, `StateTraceScripts` and others) are described in
+[Analysis tools](../tools.md), in the Rust port's round sections and under `tools/repro-run.mjs`.
 
 | Key | Meaning |
 |---|---|
@@ -359,7 +371,9 @@ interface buttons, so they assume the test folder's key bindings and window size
 
 ## What is left
 
-- **Other scenarios.** Two scenarios were run (five since 2026-12-13). Other levels, spells, summons, conversations, shops and the world map
+- **Other scenarios.** Two scenarios were run (five since 2026-12-13). *Updated 2026-12-21: `tools/repro/` holds 427 scenario
+  files (counted), written in the Rust port's rounds; levels, spells, summons, conversations, shops, the menu screens and the
+  world map are among them (the round sections of [Rust port](rust-port.md)).* Other levels, spells, summons, conversations, shops and the world map
   were not; each may hold another source like the footstep's (sound results feeding `rand` or game state). The tool
   to find one is there: `StateTraceRand` and a dump window at the divergent frame (**Unknown** how many are left).
 - **A second load in the same process is not a fresh start.** A `loadsave` in a running level went another way than
@@ -375,16 +389,28 @@ interface buttons, so they assume the test folder's key bindings and window size
   hashed as one; spell state held in characters, such as durations, is not), the AI's goal lists, the boss AI records, spells in
   flight that are not objects, the inventory, story flags or the interface. A divergence that starts there shows
   up in the trace only when it reaches a character (**Inferred**); widen `trace_frame` if a case needs it.
+  *Updated 2026-12-21: "the interface" no longer holds: the screen trace (`[Debug] ScreenTrace=1`,
+  `modern/screen_trace.cpp`, round 5, 2026-12-15; format 4 since round 9) hashes the interface state and its 2D draws each
+  frame, in its own file beside the trace ([tools](../tools.md); **Observed** in the source tree).*
 - **Clicks are window pixels.** A scenario's clicks are capture pixels of the window it was planned in (2560x1440 for
   `walk-masad.txt`); another window size or field of view puts them elsewhere.
 - **Uninitialised reads** (the pathfinding goal fields) and heap-address order were not seen to matter, but nothing
   rules them out (**Unknown**).
+  *Corrected 2026-12-21: later rounds found never-written reads that do matter. Round 5's seven differing scenarios (of 109)
+  came from two of them (Inferred from the round notes: the never-written quaternion of `blend_bone_keys` and conversation's
+  `side.y`, the two that `SETTLE_UNINIT` lists first), and round 6's one real difference
+  from one in round 2's pathfinding; the Rust builds settle such reads, and the settled reference build
+  (`--define SETTLE_UNINIT`) does the same in C++, so compare against that build, not plain ([Rust port](rust-port.md),
+  rounds 5 and 6; [tools](../tools.md)). Heap-address order: still **Unknown**.*
 
 ## Files
 
 - `src/decomp/experimental/repro.cpp`: `FixedSeed`, `FixedFrameTime`, `FixedFramePace`, the virtual clock, the epoch.
 - `src/decomp/modern/repro.cpp`: `rand` / `srand`, the trace, the frame hook.
 - `src/decomp/modern/agent.cpp`: frame mode, `loadsave`, `frame`, `postkeydown` / `postkeyup`.
+- *Added 2026-12-21:* the harness in Rust (`RUST_HARNESS`, round 6, 2026-12-16): `src/rust/pathfinding/src/harness.rs` and
+  `src/rust/pathfinding/src/harness/`, glue `src/decomp/modern/rust_harness.cpp`; `[Debug] RustHarness=0|1|2` picks the
+  side (1, the Rust, is the default under `--rust` since 2026-12-17; [tools](../tools.md)).
 - Hooks under `FIXED_BUILD`: `FrameDone` (`vsdk/frametime.cpp`), `timer_get` (`vsdk/timer.cpp`), `key_msg_handler`
   (`vsdk/unnamed_key_0x5093a0.cpp`), `GameTick` (`game/unnamed_gameseq_0x401000.cpp`), GameInit's seed
   (`game/summoner.cpp`), `saveload_load_selected` (`game/new_saveload.cpp`), the cutscene clock (the two cutscene

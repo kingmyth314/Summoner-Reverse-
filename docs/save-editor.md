@@ -8,6 +8,9 @@ nav_order: 6.46
 **Status (2026-10-21):** built and tested without the game. The engine gives the same bytes as
 `tools/savedit.mjs` on 41 test saves, and the window was driven through window messages on copies of saves. A
 person has not yet clicked through it, and no save it wrote has been loaded in the game yet.
+*Updated 2026-12-21:* both are **Unknown** since 2026-10-21: no page records a person clicking through the app, or a save the
+app itself wrote being loaded in the game, after that date. (The item test of 2026-11-08 below loaded saves with added items;
+this page does not say whether they came from the app or from `tools/savedit.mjs`.) See "Still needs a person" below.
 
 A window for players to change a save: description, party gold, each party member's level, experience, HP, AP,
 skill points and skills, the party inventory, and story flags. **It always writes a new save file and never

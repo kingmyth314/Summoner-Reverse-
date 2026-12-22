@@ -515,6 +515,11 @@ node tools/data-to-rust.mjs build/link-exp-clang-x64-rust/obj/game_new_journal.o
 node tools/data-to-rust.mjs --survey build/link-exp-clang-x64-rust [--units RE] [--tsv FILE] [--rsdir DIR]
 ```
 
+*Updated 2026-12-21:* the `--survey BUILDDIR` form above is round 12's. Since round 13 the survey takes no folder argument: it reads
+`--ref DIR` (default: the `link-build ... --rust --data-ref` folder) and `--plain DIR` (default `build/link-exp-clang-x64`), as the
+script's usage and the round 13 entry below say (`node tools/data-to-rust.mjs --survey [--ref DIR] [--plain DIR] [--units RE] [--tsv
+FILE] [--rsdir DIR]`; Observed in its usage text).
+
 Checked (Observed, 2026-12-20): `game/new_journal.cpp`, 36 of 37 objects generated, linked and run in the data pilot exe (4 scenarios
 identical to the settled build); of the census's 2,460 live data objects it flags none on 2,037; the Rust of all 211 units compiles.
 
@@ -567,6 +572,11 @@ none still defines the object, and each that used it refers to the Rust name. Wh
 a Rust object padded to its alignment (Rust cannot give a 24-byte array 16-byte alignment without making it 32) passes when the tail is
 zero, and is counted. `--groups LIST --lib X` checks a library or one Rust object without a build; `--cpp OBJ --rust LIB` one C++ object
 by matching names (the journal pilot).
+
+Options (added 2026-12-21, from the script's usage text): `node tools/data-check.mjs --build DIR [--ref DIR] [--units RE]
+[--allow-uncompared] [--verbose]`. `--ref DIR` is the reference objects' folder (default `build/link-exp-clang-x64-rust-dataref`, the
+`--data-ref` build); `--units RE` checks only the units whose name matches; `--cpp OBJ --rust LIB` takes `--only RE`. `--verbose` is
+listed in the usage, but the script does not read it on 2026-12-21 (Observed: no other mention in `tools/data-check.mjs`).
 
 **`data-guards-check.mjs`** preprocesses every unit that differs from REV, old and new, under nine define sets (the clang builds plain,
 settled, `--rust`, `--rust-check`, `--retire` of every module and fixed; VC6 shipped, fixed and experimental) and compares the tokens.
@@ -997,6 +1007,32 @@ the same date. Observed 2026-12-17: the same fixed value in two
 repeatable runs of `writer-files-saveload-screens-v2`, the real time in a plain agent session; and four round-9
 scenarios gave identical format-4 traces in two runs each, a planted `options_edit` change showing as `O12` (notes).
 
+### The difftests of rounds 9 and 10 (entries added 2026-12-21)
+
+These fifteen scripts were on `main` since rounds 9 (2026-12-17) and 10 (2026-12-18) but had no entry here until 2026-12-21. The
+lines below are from each script's header (Observed). Like the earlier ones they run outside the game with no game files, need
+`CLANG_DIR` and rustc with the `x86_64-pc-windows-gnullvm` target, build the module's Rust alone with rustc, and take `--mutate
+NAME|all` as the negative control (a deliberate change in a copy under `build/`, never in the source tree; exit code 0 only if every
+mutant was caught). Results: `src/rust/notes/<module>.md`.
+
+| Command | Compares |
+|---|---|
+| `node tools/rust-saveload-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | round 9: the save and load screen (screen 8, `game/new_saveload.cpp`, 36 functions) with logging stand-ins |
+| `node tools/rust-options-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | round 9: the options screen (screen 12, `game/new_options.cpp`, all 36) |
+| `node tools/rust-automap-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | round 9: the map screen and the world map markers, labels, reveal grid, console commands, states 7 and 9 (64) |
+| `node tools/rust-side_screens-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | round 9: the journal, assess, tutorial and credits screens (70) |
+| `node tools/rust-sound_lib-difftest.mjs [--cases N] [--seed S] [--no-run] [--mutate NAME\|all] [--check]` | round 9: the sound library and EAX (53 public functions); `--check` runs the check-mode glue with its recorder |
+| `node tools/rust-ds_layer-difftest.mjs [--cases N] [--seed S] [--runs R] [--no-run] [--mutate NAME\|all]` | round 9: the DirectSound and DirectSound3D layer, through the check mode itself over a fake device with failures (mutants in the Rust) |
+| `node tools/rust-sndstream-difftest.mjs [--check] [--cases N] [--seed S] [--no-run] [--mutate NAME\|all]` | round 9: the sound streams with real mmio and ACM over generated wave files, a fake buffer and timer; `--check` the check mode with real multimedia timers (mutants in the Rust) |
+| `node tools/rust-game_sound-difftest.mjs [--cases N] [--seed S] [--no-run] [--mutate NAME\|all] [--force-3d]` | round 9: `game/gamesound.cpp` and the sound emitters through the real check over a fake sound library; `--force-3d` runs the dead DirectSound3D branches |
+| `node tools/rust-render_scene-difftest.mjs [--cases N] [--seed S] [--only F] [--no-run] [--stubs] [--check-glue] [--mutate NAME\|all]` | round 10: the scene (all 77 functions) on fake worlds; `--check-glue` tests the check build's glue |
+| `node tools/rust-scene_effects-difftest.mjs [--rounds N] [--seed S] [--no-run] [--mutate NAME\|all] [--jobs J]` | round 10: shadows, shadow table, decals, projectors, lamp glows, snow (six units); odd seeds with `[Fixes] ShadowSizes`, even without |
+| `node tools/rust-level_load-difftest.mjs [--rounds N] [--seed S] [--no-run] [--mutate NAME\|all] [--syntax] [--all]` | round 10: level loading (`game/s3d.cpp`, the alternative textures, the frame unit) over made-up level files; `--all` three seeds, then the mutants |
+| `node tools/rust-lights-difftest.mjs [--rounds N] [--seed S] [--no-run] [--check] [--mutate NAME\|all]` | round 10: the units `vsdk/unnamed_lights_0x51e070.cpp`, `vsdk/unnamed_attached_lights_0x51fb10.cpp` and `vsdk/unnamed_ca_render_0x520420.cpp`; `--check` the `--rust-check` glue |
+| `node tools/rust-gr3d-difftest.mjs [--cases N] [--seed S] [--only NAME] [--check-wrapper] [--mutate NAME\|all]` | round 10: 3D and polygons (five units); `--check-wrapper` the check-mode glue |
+| `node tools/rust-gr2d-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all] [--check]` | round 10: 2D drawing and fonts (`vsdk/gr.cpp`, `vsdk/gr_font.cpp`, 63); `--check` the check glue, and each planted `[Debug] RustGr2dFault` 1 to 3 must be reported |
+| `node tools/rust-vfx_lines-difftest.mjs [--rounds N] [--seed S] [--no-run] [--mutate NAME\|all]` | round 10: effect materials and lines (four units), the glue in check mode |
+
 ### Round 12 (added 2026-12-20): the table image, the start-up order, the globals image
 
 Step 0's devices 5 and 6 of the Rust port's round 12 (helper_b). The design and the results are in
@@ -1091,7 +1127,11 @@ Plays one script editor scenario (`tools/repro/editor-*.txt`) in the editor's ow
 `%USERPROFILE%\SummonerToolchain\editor-test`; it refuses a folder whose name does not say "editor", the shared test folders and an exe
 whose name does not say "editor") and collects every file the editor wrote.
 
-`node tools/editor-run.mjs --script S --exe NAME --out DIR [--orig] [--fill] [--limit SEC] [--grow MB] [--extra "repro-run options"]`
+`node tools/editor-run.mjs --script S --exe NAME --out DIR [--orig] [--fill] [--game DIR] [--limit SEC] [--grow MB] [--extra "repro-run options"]`
+
+`--game DIR` (added to this entry 2026-12-21, from the script's usage and code) is the editor's test folder; the default is the one
+above. The same refusal applies to it (its name must say "editor"), it is passed to `repro-run.mjs` as `--game` and to `agent.mjs` as
+`SUMMONER_GAME`.
 
 - Without `--orig` it runs `repro-run.mjs` (frame mode, a 64-bit build); with `--orig` it drives `Sum-orig.exe` by wall clock through
   `agent.mjs`: the menu's Load of `savetest\repro.sav`, the scenario's commands in batches, and the input patch of

@@ -19,6 +19,12 @@ every part of it working and offer it as an experimental SummonerFix switch, off
 [Roadmap](../roadmap.md#future-projects); the bug entries are G250 and G251 in
 [Bugs in the original game](../sum-exe/game-bugs.md).
 
+*Updated 2026-12-21 (**Observed** in the source tree):* the grab is no longer only a SummonerFix switch. Since 2026-10-21 it is
+also in the experimental build's source, under `EXPERIMENTAL_BUILD` (`// EXPERIMENTAL_BUILD: tentacle TentacleGrab` in
+`src/decomp/game/unnamed_tentacle_beast_0x4c6480.cpp`), and since
+the Rust port's round 4 (2026-12-15) in Rust: `RUST_TENTACLE`, `src/rust/pathfinding/src/tentacle.rs`, the Tentacle Beast and the
+grab's helpers ([Rust port](rust-port.md#parallel-round-4-2026-12-15)).
+
 
 Sum.exe v1.40. Evidence is given as addresses. **Observed** = seen in instructions or retail data.
 *Inferred* = a conclusion, not seen run. Disassembly from `tools/asm.mjs`; constants read from `Summoner/Sum.exe`.

@@ -15,22 +15,31 @@ time with QueryPerformanceCounter, sleeps if the frame was shorter than 1/120 s,
 step at 0.25 s, and passes the result to gameplay as the frame time. There is no
 fixed-rate simulation step.
 
+{: .important }
+*Updated 2026-12-21:* the function labels on this page were Ghidra-era names of our own (`InitTimers`,
+`FrameClockInit`, `FrameClockRead`, `SleepMs`, `FrameTimer`, `GameClockAdvance`, `FrameTimerInit`,
+`PumpMessages`, `StateSwap`). They are replaced by the names in `symbols/sum.symbols`, the source of truth
+(`LoadSettings`, `timer_init`, `timer_get`, `timer_wait`, `FrameDone`, `UpdateTicker`, `frametime_initialize`,
+`os_poll` / `os_pump_messages`, `GameStateSwap`); every address is unchanged. `InitTimers` was a wrong name:
+`0x43d7f0` calls `timer_init`, then loads the registry settings, the resolution table and the renderer
+(`src/decomp/game/summoner.cpp`, **Observed**).
+
 ## Call structure
 
 ```mermaid
 flowchart TD
-    A["MainLoop<br/>FUN_0043d7b0"] --> B["InitTimers<br/>FUN_0043d7f0"]
-    B --> B1["FrameClockInit<br/>FUN_00532840"]
+    A["MainLoop<br/>FUN_0043d7b0"] --> B["LoadSettings<br/>FUN_0043d7f0"]
+    B --> B1["timer_init<br/>FUN_00532840"]
     A --> L{{"loop until state == 3"}}
-    L --> P["PumpMessages<br/>FUN_00530ca0 -> FUN_00530cb0"]
+    L --> P["os_poll -> os_pump_messages<br/>FUN_00530ca0 -> FUN_00530cb0"]
     L --> T["GameTick<br/>FUN_00401070"]
     T --> S["state transitions<br/>leave / enter handlers"]
-    T --> F["FrameTimer<br/>FUN_00501510"]
-    F --> C["FrameClockRead<br/>FUN_005328d0"]
-    F --> Z["SleepMs<br/>FUN_00530bf0"]
-    F --> G["GameClockAdvance<br/>FUN_005017f0"]
+    T --> F["FrameDone<br/>FUN_00501510"]
+    F --> C["timer_get<br/>FUN_005328d0"]
+    F --> Z["timer_wait<br/>FUN_00530bf0"]
+    F --> G["UpdateTicker<br/>FUN_005017f0"]
     T --> H["state per-frame handler"]
-    T --> O["FrameEnd / HUD<br/>FUN_004328b0"]
+    T --> O["FrameEnd<br/>FUN_004328b0"]
 ```
 
 <a name="outer-loop-mainloop-fun_0043d7b0"></a>
@@ -40,17 +49,17 @@ flowchart TD
 **Observed.**
 
 ```c
-atexit(&cleanup_00512590);
-InitTimers();                  // FUN_0043d7f0 - calls FrameClockInit and other setup
+atexit(&atexit_nop_512590);    // FUN_00512590, a bare ret
+LoadSettings();                // FUN_0043d7f0 - timer_init, registry, resolutions, GrInit
 GameInit();                    // FUN_0043df40
 do {
-    PumpMessages();            // FUN_00530ca0
+    os_poll();                 // FUN_00530ca0
     state = GameTick();        // FUN_00401070
 } while (state != 3);          // state 3 = quit
-Shutdown();                    // FUN_0043e1f0, FUN_0043df20
+game_cleanup();                // FUN_0043e1f0, then game_shutdown_systems FUN_0043df20
 ```
 
-`PumpMessages` (`FUN_00530cb0`) loops `PeekMessageA(..., PM_REMOVE)` followed by
+`os_pump_messages` (`FUN_00530cb0`, called by `os_poll`) loops `PeekMessageA(..., PM_REMOVE)` followed by
 `TranslateMessage` and `DispatchMessageA` until the queue is empty. It never blocks, so
 the loop runs as fast as the frame limiter allows.
 
@@ -62,11 +71,13 @@ the loop runs as fast as the frame limiter allows.
 
 1. **Pending state transitions.** While `state_change_pending` (`0x5b27ec`) is set:
    - call the old state's *leave* handler (`state_table[cur].leave`);
-   - `StateSwap` (`FUN_00401190`): `prev = cur; cur = next; pending = 0`;
-   - clear two per-frame flags (`FUN_004138a0`, `FUN_00414020`);
+   - `GameStateSwap` (`FUN_00401190`): `prev = cur; cur = next; pending = 0`;
+   - clear two per-frame flags (`ClearFrameFlag5bd77c` `FUN_004138a0`, `ClearFrameFlag5bd504` `FUN_00414020`);
    - call the new state's *enter* handler.
 2. **Frame timer.** If `0x2491a5c == 1`, set `frame_dt = 0` (frozen). Otherwise call
-   `FrameTimer`. *Inferred:* the flag is pause or cutscene freeze.
+   `FrameDone`. *Inferred:* the flag is pause or cutscene freeze. *(Updated 2026-12-21: the flag is
+   `game_frozen`, set by `hud_confirm_level_exit_cb` and cleared by `level_check_triggers` /
+   `level_script_reparse`; **Observed** in `symbols/sum.symbols`.)*
 3. `mouse_update` (`0x500a90`), then `mouse_get_pos` (`0x5011e0`) into `game_mouse_x`, `game_mouse_y` and
    `game_mouse_z` (`0x5fbfdc`, `0x5fbfe0`, `0x257ef80`).
 4. In multiplayer (`game_flags` bit `0x2` at `0x5fbfd8`, set by `state_title_enter`; not a debug flag): clear
@@ -170,15 +181,15 @@ flowchart LR
 
 <a name="frame-timer-frametimer-fun_00501510"></a>
 
-## Frame timer: `FrameTimer` (`FUN_00501510`)
+## Frame timer: `FrameDone` (`FUN_00501510`)
 
 **Observed** in both the decompiled code and the assembly.
 
 ```c
-if (!timer_initialised) FrameTimerInit();              // FUN_005014b0
-if (timer_frozen /*0x257f0a4*/) return;
+if (!timer_initialised) frametime_initialize();        // FUN_005014b0
+if (Frametime_paused /*0x257f0a4*/) return;
 
-now = FrameClockRead(1000000);                         // microseconds
+now = timer_get(1000000);                         // microseconds
 if (now < last) raw = (now < 0) ? frame_dt * 1e6 : now; // backwards-clock guard
 else            raw = now - last;
 last = now;
@@ -196,7 +207,7 @@ fps = (frames < 16) ? frames / sum : 16.0f / sum;      // shown by FPS=%3.1f
 frame_dt = dt / time_scale;                            // time_scale is always 1.0
 frames++;
 ms = (int)(frame_dt * 1000.0f);
-GameClockAdvance(ms);                                  // FUN_005017f0
+UpdateTicker(ms);                                      // FUN_005017f0
 if (!total_paused /*0x257f0a8*/) total_ms += ms;       // 0x257f08c
 ```
 
@@ -207,9 +218,9 @@ if (!total_paused /*0x257f0a8*/) total_ms += ms;       // 0x257f08c
 | `0x5a573c` | `raw_dt` | 1/30 | Last measured frame time, seconds |
 | `0x5a5740` | `frame_dt` | 1/30 | Frame time used by gameplay; read at 80+ sites |
 | `0x5a5744` | `fps_avg` | 30.0 | 16-frame average FPS |
-| `0x5a5748` | `time_scale` | 1.0 | Divides `frame_dt`; only ever written by `FrameTimerInit` |
-| `0x5a574c` | `MIN_DT` | 1/120 | Frame-time floor; set by `FUN_005016f0` |
-| `0x5a5750` | `MAX_DT` | 0.25 | Frame-time ceiling; set by `FUN_005016f0` |
+| `0x5a5748` | `time_scale` | 1.0 | Divides `frame_dt`; only ever written by `frametime_initialize` |
+| `0x5a574c` | `MIN_DT` | 1/120 | Frame-time floor; set by `frametime_set_limits` (`FUN_005016f0`) |
+| `0x5a5750` | `MAX_DT` | 0.25 | Frame-time ceiling; set by `frametime_set_limits` (`FUN_005016f0`) |
 | `0x5a5754` | `ring_index` | -1 | -1 means "reset the window" |
 | `0x257f040` | `ring[16]` | 0 | Last 16 frame times |
 | `0x257f088` | `frames` | 0 | Frame count |
@@ -220,19 +231,21 @@ Float constants: `0x581d20` = 1e-6, `0x581d24` = 1e6, `0x57ef28` = 1000.0,
 
 <a name="game-clocks-gameclockadvance-fun_005017f0"></a>
 
-### Game clocks: `GameClockAdvance` (`FUN_005017f0`)
+### Game clocks: `UpdateTicker` (`FUN_005017f0`)
 
 Adds `ms` to two millisecond counters that wrap at `0x3ff1a100` (1,072,800,000 ms,
 about 12.4 days):
 
-- `0x5a5758`: skipped while `0x257f0ac` is set (*inferred:* pause-aware game clock);
-- `0x5a575c`: always advances.
+- `0x5a5758` (`Timestamp_ticker`): skipped while `0x257f0ac` (`Timestamp_paused`) is set (*inferred:* pause-aware game clock);
+- `0x5a575c` (`Timestamp_realtime_ticker`): always advances.
 
-## Frame clock: `FrameClockInit` / `FrameClockRead`
+<a name="frame-clock-frameclockinit--frameclockread"></a>
+
+## Frame clock: `timer_init` / `timer_get`
 
 **Observed.**
 
-`FrameClockInit` (`FUN_00532840`) runs once:
+`timer_init` (`FUN_00532840`) runs once:
 
 1. `QueryPerformanceFrequency` - stores **only the low 32 bits** at `0x2cbffdc`
    (see [the >4 GHz bug](timing-bugs.md#1-qpc-frequency-truncation-4-ghz-bug));
@@ -241,23 +254,23 @@ about 12.4 days):
 4. measures RDTSC across two `Sleep(250)` calls and stores half the difference at
    `0x2cbffb0`. **That value is never read again.**
 
-`FrameClockRead(scale)` (`FUN_005328d0`) returns
+`timer_get(scale)` (`FUN_005328d0`) returns
 `(QPC_now - base) * scale / freq_low32` as a 32-bit integer, inside the critical section.
 If the counter goes backwards it resets `base`. The 64-bit product is reduced with a
 subtract loop on the high word before `DIV`, so the result wraps instead of faulting.
 
 {: .note }
-With `scale = 1000000` the 32-bit result is a microsecond count that `FrameTimer`
+With `scale = 1000000` the 32-bit result is a microsecond count that `FrameDone`
 compares as **signed** (`CMP ESI, EAX` / `JGE` at `0x501548`). When the count crosses
-2^31 µs (about 35.8 minutes after `FrameClockInit`, then every 71.6 minutes), the
+2^31 µs (about 35.8 minutes after `timer_init`, then every 71.6 minutes), the
 reading looks negative and smaller than the previous one. The backwards-clock guard then
 reuses the previous `frame_dt` for that one frame. The full 2^32 wrap is seamless,
 because the subtraction is modular. *Inferred* from the assembly; not tested.
 
 ### Supporting timing setup
 
-- `FUN_00566cf0` calls `timeBeginPeriod(1)`, so `Sleep` has about 1 ms granularity.
-- `SleepMs` (`FUN_00530bf0`) is a thin `Sleep` wrapper.
+- `snd_stream_init` (`FUN_00566cf0`) calls `timeBeginPeriod(1)`, so `Sleep` has about 1 ms granularity.
+- `timer_wait` (`FUN_00530bf0`) is a thin `Sleep` wrapper.
 
 ## Behaviour implications
 
@@ -276,14 +289,21 @@ because the subtraction is modular. *Inferred* from the assembly; not tested.
 on any PC whose frames are much shorter than 1/120 s. See
 [Timing bugs](timing-bugs.md#3-frame-limiter-double-counts-its-sleep-2x-game-speed).
 
-## Other timers (not yet analysed)
+<a name="other-timers-not-yet-analysed"></a>
+
+## Other timers
+
+*(Was: "not yet analysed". Updated 2026-12-21: both are named and written in `src/decomp`; the names are from
+`symbols/sum.symbols`.)*
 
 - `cutscene_sequence_update` (`0x436a90`), `cutscene_events_frame` (`0x436c00`) and
   `cutscene_camera_sequence_sample` (`0x494310`): the `timeGetTime` shot clock of the
   [cutscenes](cutscenes.md#shots-timing-and-events). See
   [the cutscene bug](timing-bugs.md#2-cutscene-timer-sign-bug-249-day-uptime).
-- `FUN_00566560`: a `timeSetEvent` multimedia timer, probably audio.
-- `FUN_0053171f`: system info dump (CPU type, speed, RAM); it times a memory copy.
+- `snd_start_timer` (`FUN_00566560`): a `timeSetEvent` periodic timer whose callback runs `snd_stream_service`
+  under the stream lock: the audio stream timer (**Observed**; was "probably audio").
+- `PrintSystemInfo` (`FUN_0053171f`): system info dump (CPU type, speed, RAM); it times a memory copy, and
+  prints the RAM speed four times too high (game bug K303).
 
 ## Evidence
 
@@ -291,11 +311,11 @@ on any PC whose frames are much shorter than 1/120 s. See
 |---|---|
 | `MainLoop` pseudocode | `ev_a63ff74605b37d2977eb826bc221a85e122eba85a12bfbbdede9d04b4636257a` |
 | `GameTick` pseudocode | `ev_5162c28f5149888a1c314487cb3e1d72ae5f3093fa97a1185f39609f5b3dcd99` |
-| `FrameTimer` pseudocode | `ev_517107b177d15931bd6c97b8fdc04723b02b2a2e4a34c71814dd7240da7bbaf0` |
-| `FrameTimer` assembly | `ev_c766aaa8b43f107d3fc77b636ce136044a3ced6f77bddd93d4a7f04d3b47e1bb` |
-| `FrameTimerInit` constants | `ev_c9973c5d2ef9a827b581da3d8b270b1b5cc8c8e847f3913dd998e1884f40bb9b` |
+| `FrameDone` pseudocode | `ev_517107b177d15931bd6c97b8fdc04723b02b2a2e4a34c71814dd7240da7bbaf0` |
+| `FrameDone` assembly | `ev_c766aaa8b43f107d3fc77b636ce136044a3ced6f77bddd93d4a7f04d3b47e1bb` |
+| `frametime_initialize` constants | `ev_c9973c5d2ef9a827b581da3d8b270b1b5cc8c8e847f3913dd998e1884f40bb9b` |
 | State table bytes | `ev_9616c1b41de02d17a7d58676d24dacf44456b2e38e1ee78c2b97b60d481c9b7c` |
-| `FrameClockRead` assembly | `ev_2a63b0c40da8d738c1d8775fb3148f6fe942bfb42cf521d23133078825a5ba25` |
+| `timer_get` assembly | `ev_2a63b0c40da8d738c1d8775fb3148f6fe942bfb42cf521d23133078825a5ba25` |
 | States 5-8 never entered | `gameseq_set_state` call sites (54, listed with `tools/asm.mjs callers 0x401020`); writers of `0x5b27e8` at `0x40100c`, `0x40102b` |
 | Level change through state 2 | `game_change_level` `0x431a40`..`0x431b4e`; `state_title_enter` `0x431e20`..`0x431e63`; `state_title_frame` `0x431e70` |
 | Level exit 4 to 4 | `level_apply_pending_change` `0x4ccd2d`..`0x4ccde5` |

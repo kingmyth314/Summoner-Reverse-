@@ -17,6 +17,12 @@ nav_order: 1.5
 > and is scaled down), and frame-pacing measurements for variable refresh. 2026-11-10: `[Display] Antialiasing`
 > (MSAA) and `Mode=Exclusive` (`VK_EXT_full_screen_exclusive`), built, not yet run in the game
 > ([Exclusive fullscreen and MSAA](#exclusive-fullscreen-and-msaa-2026-11-10)).
+> *Updated 2026-12-21:* MSAA was run later on 2026-11-10, once under OpenGL and once under Vulkan (`Antialiasing=4`: 4
+> samples, smooth edges, the validation layer on and silent; **Observed**, [Fixed build](../fixed-build.md),
+> [Future projects](../roadmap.md)). Exclusive fullscreen is still not run: its Alt+Tab needs a person.
+> *Updated 2026-12-21:* L4 became the Rust port (the whole 64-bit game in Rust, the owner's goal). This renderer
+> (`modern/vk_*.cpp`) is C++ for now; it moves into Rust with the host in round 14
+> ([Full Rust port](rust-full-port.md); **Inferred**: the plan, not yet done).
 
 The first module of L4, the idiomatic rewrite ([modern port](modern-port.md)). The 64-bit player build gets a
 Vulkan renderer beside the game's own OpenGL one. OpenGL stays the reference: every milestone is compared with it.
@@ -497,6 +503,12 @@ Two of the roadmap's display candidates ([Future projects](../roadmap.md#after-t
 place. **Built (`unresolved 0; multiply defined 0`, no new clang warning), not yet run in the game: everything below
 is Inferred** from the code and the Vulkan specification until the in-game test, which must run with `[Debug]
 VulkanValidation=1`.
+
+{: .important }
+*Updated 2026-12-21:* MSAA was run in the game later on 2026-11-10 (**Observed**, [Fixed build](../fixed-build.md)):
+`Antialiasing=4` in the 64-bit build under OpenGL (a pixel format with 4 samples, smooth edges) and under Vulkan (4
+samples, the validation layer on and silent, a save written, the speed badge drawn). Exclusive fullscreen was not
+checked (Alt+Tab needs a person); what follows about it stays Inferred.
 
 **MSAA (`[Display] Antialiasing=2|4|8`, `vk_device.cpp`, `vk_draw.cpp`, `vk_post.cpp`):**
 - The sample count is read once in `vk_init` and lowered to what the GPU offers for both colour and depth
