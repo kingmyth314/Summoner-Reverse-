@@ -21,7 +21,7 @@ Nothing below is in the repository: no game files, compilers or third-party DLLs
 | Item | Version used | Where it goes | Needed for |
 |---|---|---|---|
 | **Summoner** PC, v1.40 (sold in digital stores) | `Sum.exe` 1,785,856 bytes; this project's copy has SHA-256 `f22c84a17ae4023a9113a68c76647feee41044ecde56ffb358744db47f8bf9d3`, which carries a no-CD edit in `cd_find_drive` / `cd_set_root` ([decompilation plan](decomp-plan.md)) | the install copied (or hard-linked) to `Summoner\` inside the repository (git-ignored) | everything |
-| **Node.js** | 24 | on `PATH` | every tool in `tools/` |
+| **Node.js** | 26 (24 until 2026-12-22) | on `PATH` | every tool in `tools/` |
 | **Visual C++ 6.0 + Service Pack 5** | `c2.dll` 12.00.8966 | anywhere outside the repository; `VC6_DIR` = its `VC98` folder | the byte match, the 32-bit VC6 builds; also the VC6 headers and libraries the 32-bit clang build links against ([Setup](setup.md), [Sources](reference/sources.md)) |
 | **llvm-mingw** (UCRT, x86_64 host) | 20260908 (clang 23.1.1); LLVM 16 or later needed (`-ffp-eval-method`) | `CLANG_DIR` = its `bin` folder | the clang builds, 32 and 64-bit; SummonerFix |
 | **FFmpeg**, LGPL shared build | n9.0 (BtbN) | `FFMPEG_DIR` = the extracted folder (headers in `include\`); its five DLLs beside the 64-bit exe | movies in the 64-bit build (without it they are skipped) |

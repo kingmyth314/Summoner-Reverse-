@@ -34,15 +34,21 @@ from it stamps `Utc12_CPP` build 8966 (checked 2026-10-17).
 
 ## Components
 
+**Updated 2026-12-22 (Observed):** REA was upgraded to 7.2.0 at the owner's request. It needs Node.js 24.22.1 or newer and Ghidra 12.2 or
+newer, and Ghidra 12.2 needs Java 25, so all four changed the same day. The old versions are kept in the table's notes; REA 6.4.0's package,
+skill and client configs are backed up in `SummonerToolchain\backups\rea-6.4.0-2026-12-22`. Ghidra 12.1.4 and JDK 21 are still installed
+beside the new ones.
+
 | Component | Version | Install method | Location |
 |---|---|---|---|
-| Node.js | 24.20.0 (npm 11.19.0) | `winget install OpenJS.NodeJS.LTS` | `C:\Program Files\nodejs` |
-| REA (`rea-agents`) | 6.4.0 | `npm install -g rea-agents@6.4.0` | `%APPDATA%\npm\node_modules\rea-agents` |
-| Eclipse Temurin JDK | 21.0.12 | `winget install EclipseAdoptium.Temurin.21.JDK` | `C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot` |
-| Ghidra | 12.1.4 | Official release zip from NSA's GitHub | `%LOCALAPPDATA%\Programs\Ghidra\ghidra_12.1.4_PUBLIC` |
+| Node.js | 26.15.1 (npm 11.21.3); *24.20.0 until 2026-12-22* | `winget upgrade OpenJS.NodeJS.LTS` | `C:\Program Files\nodejs` |
+| REA (`rea-agents`) | 7.2.0 (skill version 64); *6.4.0 (skill 37) until 2026-12-22* | `npm install -g rea-agents@7.2.0` (its dependency `frida`'s install script is left off: not needed here) | `%APPDATA%\npm\node_modules\rea-agents` |
+| Eclipse Temurin JDK | 25.0.5; *21.0.12 until 2026-12-22, still installed* | `winget install EclipseAdoptium.Temurin.25.JDK` | `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot` |
+| Ghidra | 12.2; *12.1.4 until 2026-12-22, still installed* | Official release zip from NSA's GitHub | `%LOCALAPPDATA%\Programs\Ghidra\ghidra_12.2_PUBLIC` |
 
 The Ghidra archive `ghidra_12.1.4_PUBLIC_20260921.zip` was verified against the published
-SHA-256 `ddac49f903da9d5bac833e5cc79395098b9c33cfd3279be5f31bd00387d2d4db` before extraction.
+SHA-256 `ddac49f903da9d5bac833e5cc79395098b9c33cfd3279be5f31bd00387d2d4db` before extraction. `ghidra_12.2_PUBLIC_20261016.zip`
+(2026-12-22) matched its published SHA-256 `2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67`.
 
 REA was installed globally rather than run through `npx`, so that MCP registrations point
 at a stable path instead of the npm cache.
@@ -98,8 +104,11 @@ Practical notes:
 
 | Variable | Scope | Value |
 |---|---|---|
-| `GHIDRA_INSTALL_DIR` | User | `%LOCALAPPDATA%\Programs\Ghidra\ghidra_12.1.4_PUBLIC` |
-| `JAVA_HOME` | Machine (set by the JDK installer) | `C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot` |
+| `GHIDRA_INSTALL_DIR` | User | `%LOCALAPPDATA%\Programs\Ghidra\ghidra_12.2_PUBLIC` (12.1.4 until 2026-12-22) |
+| `JAVA_HOME` | Machine (set by the JDK installer) | `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot` (JDK 21 until 2026-12-22) |
+
+The same two values are in the `env` block of the `rea` server in both client configs, changed by hand on 2026-12-22 (`rea setup` was run
+for the skills only, and left `.claude.json` unchanged).
 
 ## Agent integration
 
@@ -134,6 +143,11 @@ Result: `healthy: true`, with all checks passing: Node, Ghidra 12.1.4 install, h
 analyzer, native decompiler, Java 21, both client registrations and the skill identity.
 A live end-to-end test opened `whoami.exe` with `provider_id: ghidra` and decompiled
 `entry` successfully from both Claude Code and a Desktop-equivalent launch.
+
+**2026-12-22, REA 7.2.0 (Observed):** `rea doctor --provider ghidra --client claude_code --client claude_desktop --skill` gives
+`healthy: true` (the IDA, JADX and Kuna providers are reported as not configured; they are not used). Through `tools/rea-daemon.mjs`,
+`open_binary` on `Sum.exe` and `procedure_pseudo_code` of `0x46b980` worked; the first analysis took 92 s. In 7.2.0 the procedure
+is named by `procedure` (an address or name), not `address`, and the call takes no `path` or `provider_id`.
 
 ## Timeouts on large binaries
 

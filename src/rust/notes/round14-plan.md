@@ -1,6 +1,7 @@
 # Round 14 of the Rust port: plan (2026-12-22)
 
-Drafted on 2026-12-22 at the owner's request, after round 13 (results 2c9c56c2), by a planning agent; the lead wrote it here. **Not
+Drafted on 2026-12-22 at the owner's request, after round 13 (results 2c9c56c2), by a planning agent; the lead wrote it here, and the
+advisor reviewed it the same day (its points are worked in: the shim split checked, every host file named, a rehearsal for the host). **Not
 launched: it waits for the owner's go.** It covers the host, the round that `docs/future/rust-full-port.md` and `round13-plan.md` ("After
 round 13") put between the data round and the glue round. Measured on the merged `--rust` build of round 13 (`build/link-exp-clang-x64-rust`,
 2026-12-22 00:07).
@@ -25,6 +26,22 @@ round 13's function half, but much of it is hashing and logging code.
 - **Stage 2** ports what they measure, each part checked against a witness that did not move in the same step.
 
 After this round: round 15 (the glue with its 22 virtual tables; stubs for multiplayer, Direct3D and Glide), then the switch.
+
+## Every host file, by round (Observed, the folders' listings on 2026-12-22)
+
+| File | Round |
+|---|---|
+| `modern/` agent, repro, registry | already Rust (rounds 5 and 6); their C++ goes at the switch |
+| `modern/` display, keys, gamma, bink, host | 14 |
+| `modern/` ds_shims, gl_shims (with `include/modern/ds_shims.h`, `gl_shims.h`, `gl_redirect.h`) | 14 |
+| `modern/` screen_trace, gr_trace, pix_trace, sound_trace, file_trace, table_image, globals_image, startup_lists (with `sound_trace.h`) | 14 |
+| `modern/` vk_device, vk_dispatch, vk_draw, vk_tcache, vk_post, vk_scene_level, vk_scene_mesh, `vk_internal.h`, `include/modern/vk.h`, `shaders/` (7 shaders and the FSR headers) | 14 |
+| `experimental/` all 11 files | 14 |
+| `include/modern/` modern.h, repro_alloc.h, repro_rand.h, repro_time.h | the declarations the C++ needs; they go at the switch |
+| `modern/rust_*.cpp` (105 glue files) | 15 |
+| `src/link/` binkw32.c, eax.c, eax.def (import-library stubs), jpeg_stub.c (the 32-bit build's libjpeg stand-in) | the 32-bit builds' link support; not in the Rust exe (Inferred from their comments); they stay with the C++ builds |
+| `src/link/` x64_stubs.c (the 64-bit build's EAX stand-in), dx7guids.c (DirectX 7 interface ids) | 15, with the Direct3D and EAX stubs |
+| `src/link/` clang_support.cpp (`operator new[]` for clang) | the switch: the Rust exe needs none (Inferred) |
 
 ## What is already Rust (Observed, AGENTS.md and the notes)
 
@@ -146,6 +163,12 @@ The plan assumes A unless the owner picks otherwise. Under B the jpeg lane shrin
 | helper_a, helper_b | step 0 |
 | game agent | the baselines: settled against settled under OpenGL and Vulkan (the noise), and the validation counts |
 
+*The split was checked on 2026-12-22 (the lead read both files, Observed):* each shim file has three parts, not two. `ds_shims.cpp`: the
+trace (`dt_*`, `ds_fnv`, `ds_trace_frame`, about lines 164 to 340), the check-mode recorder (`ds_shim_rec_*`, `replay_*`, about 377 to
+690) and the forwarding proxies (from `ds_shim_DirectSoundCreate`, line 693). `gl_shims.cpp`: the check-mode recorder (`gls_*`, lines 110
+to 402), the trace (`glt_*`, 424 to 828) and stubs; the forwarding shims are generated from the call list in `gl_shims.h` (an X-macro). So the trace halves can move alone,
+the recorders stay C++ (step 0 item 7), and stage 2 ports the forwarding.
+
 **Gate:** in dual mode every instrument writes byte-identical files on at least 30 scenarios that between them use every trace key, and
 each lane's three planted faults (a wrong hash seed, a skipped field, an epoch off by one) are caught. If not, stage 2 does not start on
 the part whose witness failed.
@@ -190,6 +213,10 @@ The stage 1 porters who are left move into stage 2 lanes or check the merge. The
 - **Per lane:** the witness is identical between settled and `--rust`, and between `RustHost=0` and `1` in one exe; three planted faults
   caught, at least one in the forwarding only (a wrong blend factor, volume or pan, a frame off by one); difftests with mutants for the pure
   parts.
+- **A rehearsal for the host:** `RustHost` is a switch at run time, so it does not prove that the exe links without the C++ host. Each
+  host lane adds its files to `--retire` (as the game lanes did), and the rehearsal exe must link with `unresolved 0` and play the batch.
+- **The instruments in dual mode at the merge:** the merged batch, or at least 100 scenarios of it, also runs with `RustTraces=2`, so a fault
+  in a Rust instrument cannot hide a fault in the Rust host.
 - **At the merge:** the whole batch (416 scenarios and the editor's 14) on four builds; Vulkan on at least 30 scenarios with validation
   counted, 0 errors and 0 warnings on settled and `--rust`; each display and brightness mode at least once; movies with `MovieTrace`; saves
   both ways; the sweep (0 lost), `check.mjs`; speed within 5%.
@@ -203,6 +230,13 @@ The stage 1 porters who are left move into stage 2 lanes or check the merge. The
 - The FFmpeg and Vulkan layout-check programs: test tools.
 - Under option B, the tolerance comparison of `writer-shot-jpeg`; under A, the IJG notice in the docs.
 - The shims' check-mode recorders stay C++ until the switch.
+
+## Runs on the owner's desktop
+
+The display-mode, exclusive full-screen, gamma-ramp and movie-sound checks change the real screen and the sound card. The game agent runs
+them only in a time window the owner gives, and writes down how the screen comes back after a crash: the C++ host restores the gamma ramp
+when the window closes (`gamma.cpp`); if the game dies, the ramp stays until Windows resets it (sign out, or a display mode change). Each
+such run ends by checking the ramp is the original (Inferred that a small tool can read it back with `GetDeviceGammaRamp`).
 
 ## Time (Inferred)
 
@@ -220,15 +254,13 @@ features, jpeg. The lead merges, keeps the counts and checks every folder every 
 
 1. Go for round 14 in two stages, with the gate after stage 1?
 2. May helper_b download `ash` 0.38? Without it, Vulkan is hand-written FFI.
-3. Leave out `gl` and `ffmpeg-sys-next` (`windows-sys` and a hand-written table cover them, with no download)?
-4. libjpeg: A (port, byte-identical, IJG-derived source in the repository), B (GDI+, other bytes) or C (a crate)?
+3. Leave out `gl` and `ffmpeg-sys-next` (`windows-sys` and a hand-written table cover them, with no download)? Both were approved earlier
+   (2026-12-17, 2026-12-18); if the owner agrees, the two rows of "Before the switch" that name `gl` change.
+4. libjpeg: A (port, byte-identical, IJG-derived source in the repository), B (GDI+, other bytes) or C (a crate)? Under A the public repository
+   gets a second piece of third-party code (AGENTS.md says the only one is AMD's FSR headers) and the IJG notice.
 5. The test-only hooks in the C++ host (`HostTrace`, `MovieTrace`, `DsReadBack`, the dual trace mode): allowed, as `GlTrace` and `DsTrace`
    were in rounds 9 and 10?
 
-## Not yet checked (for the review)
-
-- The stage 1 "ds" and "gl" lanes split each shim file into a tracing half and a forwarding half; the planning agent read only the headers
-  of both files.
 
 Main files: `src/decomp/modern/ds_shims.cpp`, `gl_shims.cpp` (with `include/modern/gl_shims.h`), `vk_device.cpp`, `display.cpp`;
 `src/rust/pathfinding/Cargo.toml` and `src/rust/pathfinding/src/main_loop.rs` (the start-up order).

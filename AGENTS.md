@@ -11,7 +11,7 @@ A reverse engineering of **Summoner** (Volition, 2000), PC v1.40 `Sum.exe` (32-b
 - `src/summonerfix/`: `dinput.dll`, a patch DLL that makes the original exe run on Windows 10/11.
 - `docs/`: everything found, as a GitHub Pages site (Jekyll, Just the Docs).
 - `src/rust/`: the Rust port of the 64-bit game (the owner's goal: all of it in Rust), crate `src/rust/pathfinding` (every ported module), bin crate `src/rust/game`, notes and round plans in `src/rust/notes/`.
-- `tools/`: Node.js 24 scripts (`.mjs`) and PowerShell scripts that build, compare and play-test.
+- `tools/`: Node.js 26 scripts (24 until 2026-12-22) (`.mjs`) and PowerShell scripts that build, compare and play-test.
 
 No game files, compilers or third-party DLLs are in the repository; the game goes in `Summoner/` (git-ignored). The
 only third-party source is AMD's FidelityFX Super Resolution 1 shader headers (MIT), in `src/decomp/modern/shaders/fsr/`.
