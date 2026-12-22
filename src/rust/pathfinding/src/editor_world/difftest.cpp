@@ -836,7 +836,11 @@ static void args_cb()
 {
     static const int events[] = { UI_EVENT_PRESSED, UI_EVENT_PRESSED, 0x14, 0x14, 0, 13 };
     a_event = events[ri(6)];
-    a_value = ri(9) - 1;
+    // Two in three: the id of a button a callback tests (ids are 0..7 at random, so others match too).
+    static ui_gadget *const tested[] = { &script_editor_delete_button, &script_editor_new_button, &script_editor_pause_button,
+                                         &script_editor_time_back_button, &script_editor_prev_button, &script_editor_next_button,
+                                         &script_editor_name_inputbox };
+    a_value = ri(3) ? tested[ri(7)]->id : ri(9) - 1;
 }
 static void args_status() { a_text = name_pool[ri(8)]; }
 static void args_ray_hit()
