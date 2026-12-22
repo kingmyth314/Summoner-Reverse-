@@ -32,7 +32,8 @@ comes from reading the code and has not been tested. "Latent" means we know of n
 | Cosmetic | 56 | 36 | 26 |
 | Invisible | 43 | 59 | 0 |
 
-*Corrected 2026-12-21:* Cosmetic, Live said 57; K7 moved to Invisible on 2026-10-18 and was still counted here, so the table summed to 358.
+*Corrected 2026-12-21:* Cosmetic, Live said 57; K7 moved to Invisible on 2026-10-18 and was still counted here, so the table summed to 358. The Invisible row's split into live and latent was not recounted: its entries say "Nothing" as
+often as "Latent", and counting by the first word gives 54 / 48 against the row's 43 / 59, so the rule behind the row is **Unknown**.
 
 {: .important }
 *Updated 2026-12-21:* the script editor's entries (C220-C222, G220-G227, K220-K222) were all read from the code. The editor's

@@ -12,7 +12,8 @@ Tentacle Beast grab stay in the experimental build.
 
 **Status (2026-12-21, Observed, `Sum-fixed.fixes` of a fresh build):** 61 bugs fixed in the source, each with its key, and 9 feature keys
 (the experimental build: 10). *Until 2026-12-21 five more lines of that file were words from comments in the Rust glue (`gr`, `is`, `the`),
-not keys; the comments are reworded.*
+not keys; the comments are reworded.* The table below has a row for 60 of the 61 bug ids; the 61st, K261 (`LevelReverb`), is described
+with the features from the experimental build instead.
 
 **Status (2026-10-26):** 53 fixes, the keys of `Sum-fixed.fixes`: 46 game bugs, 4 timing and start-up bugs (G1-G3,
 C1), 2 launcher settings (`CustomResolution`, `ResolutionDefault`) and the movies under OpenGL (`MoviesOpenGL`).

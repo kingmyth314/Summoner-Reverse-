@@ -30,7 +30,7 @@ only third-party source is AMD's FidelityFX Super Resolution 1 shader headers (M
 | `src/summonerfix/`, `src/summonerfix-config/` | SummonerFix and its config app (C, llvm-mingw) |
 | `testsaves/` | purpose-made test saves (README): fights from the boss list, `playthrough/`, the main story in order, and `spots/`, a party placed beside something a test must reach |
 | `symbols/sum.symbols` | every Sum.exe name: the source of truth for names (`node tools/symbols.mjs`) |
-| `docs/sum-exe/` | one page per game system; `game-bugs.md` = the 357 bugs with ids (C/G/K + number) |
+| `docs/sum-exe/` | one page per game system; `game-bugs.md` = the 357 bugs with ids (C/G/K/V + number) |
 | `docs/future/modern-port.md` | the clang / 64-bit port (rungs L1-L4), with a summary at the top |
 | `docs/future/vulkan-renderer.md` | L4's first module, the Vulkan renderer (in `main` since 2026-10-27): design, milestones M0-M5 |
 
@@ -151,6 +151,13 @@ Gotchas, each found the hard way:
 - A worktree's link build writes no `<exe>.addr` unless `build/hybrid-all/hybrid-addrs.txt` is copied in from the main
   checkout (2026-12-14). Every exe in a test folder needs its `.addr`: without it each agent command with a Sum.exe
   address (`callt`, `callstr`, `peek` ...) fails after a 10 s wait, and the run plays differently.
+- One summon at a time (`skill_is_usable`). A scenario that summons again ends the creature with `calli 47f270 0` (`summon_dismiss`, what
+  Banish calls); the `kill_summon` console command skips the creature's effects, and the next summon then crashes (2026-12-21).
+- The globals image (second form) is read with the exe that wrote it: keep a copy of each exe beside its image, a rebuilt exe gives nonsense.
+- Builds with `--data` share a cargo target folder per feature set: a test build made while planted faults are in the source leaves them
+  in that library for the next build of the same set (2026-12-21). Rebuild the set after removing them.
+- A run that can end in a modal error box (a parse error, `DebugError`) must be stopped by its own time limit with no restart loop:
+  the box stays on the owner's desktop otherwise (2026-12-21).
 - Stopping a `repro-run.mjs` from outside leaves `summonerfix.ini.before-repro`, and the next run refuses to start;
   stopping its parent shell can leave the node process running. Wait for it, then restore the ini by hand.
 
