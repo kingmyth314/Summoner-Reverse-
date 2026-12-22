@@ -245,7 +245,7 @@ static void dt_init()
     int on = 0;
 #ifdef FIXED_BUILD
 #ifdef RUST_DS_TRACE
-    const int traces = modern_ini_int("Debug", "RustTraces", 0);  // until helper_a's accessor is in main
+    const int traces = modern_rust_traces();
 #else
     const int traces = 0;
 #endif

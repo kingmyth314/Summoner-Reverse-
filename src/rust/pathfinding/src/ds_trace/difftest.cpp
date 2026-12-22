@@ -22,6 +22,7 @@ static char g_dir[MAX_PATH];
 static int g_traces, g_fault, g_last, g_before;
 
 bool modern_host() { return true; }
+extern "C" int modern_rust_traces() { return g_traces; }
 int modern_ini_int(const char *section, const char *key, int def)
 {
     if (strcmp(section, "Debug"))
