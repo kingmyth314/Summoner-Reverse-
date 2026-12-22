@@ -25,8 +25,11 @@ const RULES = [
   ["anim", /^vsdk_(character|skeleton|effect_mem|matrix|unnamed_(vfx|quaternion|vector|floatmath|movement|perlin|ix|vif|anim|bezier))/],
   ["engine", /^vsdk_/],
 ];
-export const GROUPS = ["first", ...RULES.map((r) => r[0])];
-export const groupOf = (u) => unitClass(u) !== "game" ? null : FIRST.includes(u) ? "first" : RULES.find((r) => r[1].test(u))[0];
+// editor (added 2026-12-21, stage 2, at helper_b's request): the script editor's two units, their own group; its HAND (the start-up
+// objects) is helper_b's, and its unit class stays "script editor" for the census.
+export const EDITOR = ["game_unnamed_script_editor_0x4de0b0", "game_unnamed_editor_dialogs_0x430bc0"];
+export const GROUPS = ["first", ...RULES.map((r) => r[0]), "editor"];
+export const groupOf = (u) => EDITOR.includes(u) ? "editor" : unitClass(u) !== "game" ? null : FIRST.includes(u) ? "first" : RULES.find((r) => r[1].test(u))[0];
 
 // --data LIST: "first_auto,ui_hand", "auto" (every group's AUTO), "all". Returns the sorted switch names, or throws.
 export const SWITCHES = GROUPS.flatMap((g) => [`${g}_auto`, `${g}_hand`]);
