@@ -281,7 +281,7 @@ machine's mmio, ACM (the PCM converter, 8 to 16 bits) and DirectSound (two secon
 cooperative level, no Play): a multimedia-timer thread (2 ms) refills one buffer from one stream with wrapping Locks
 (two parts), while the main thread reads a 900 KB file plainly and through mmioGetInfo / mmioAdvance, refills a
 second buffer, sets volumes and pans, opens and closes a second mmio file and the second stream, and ends frames
-(`ds_trace_frame`) over three epochs (0 = before the first save load). **Observed 2026-12-22 18:20:** 12 dual runs (400
+(`ds_trace_frame`) over three epochs (0 = before the first save load). **Observed 2026-12-22 18:08:** 12 dual runs (400
 frames per epoch, DsTraceLast 0 / 150 / 333, DsTraceBeforeEpoch 0 / 1) byte-identical, 211 to 898 KB each, with 2,470
 to 10,601 timer-thread lines, 39 to 190 mmio blocks, 62 to 278 ACM blocks and 213 to 919 `wrt` blocks per run; each
 fault caught at its first line (1: `blk m1 61`; 2: the same line without its number; 3: the first call line);
