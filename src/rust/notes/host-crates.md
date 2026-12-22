@@ -107,9 +107,9 @@ the Rust embeds each file as `[u32; N]` named as the C++'s arrays (`vk_spv_<file
 `obj/gen/vk_shaders.h` (the arrays the exe embeds) into its program and prints them. Default `--gen-dir`: the newest
 `build/link-*-clang-x64*/obj/gen` of the checkout.
 
-**Results** (2026-12-22, 18:3x; C++ words from the main checkout's `build/link-exp-clang-x64-rust`, built from cdecaf43):
+**Results** (2026-12-22, about 18:15; C++ words from the main checkout's `build/link-exp-clang-x64-rust`, built from cdecaf43):
 `FFmpeg: 8 structures, 55 fields, 16 constants; Vulkan: 99 structures, 787 fields; shaders: 7, 7535 words` / `Rust and C agree (966 lines)`.
-The same at 18:58 with the C++ words from this worktree's own `--rust` link build of 57ee45fe (the default `--gen-dir`).
+The same at about 18:44 with the C++ words from this worktree's own `--rust` link build of 57ee45fe (the default `--gen-dir`).
 
 **Planted faults** (`--fault N`, in the Rust side's dump), each caught with exit 1:
 
