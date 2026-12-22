@@ -27,6 +27,9 @@ with `src/rust/pathfinding/src/editor_files/difftest.cpp` and `difftest_root.rs`
 | `--rust-check` link: unresolved 0 | 22:15 |
 | Difftest 10,800 cases: 10,218 calls, 0 differences | 22:28 |
 | `--retire editor_files` link: unresolved 0; difftest 54,000 cases (seed 1) and 108,000 cases (seeds 2, 3): 0 differences | 22:32 / 22:35 |
+| Mutants, first pass (100 calls each): 47 of 54 caught; the 7 misses were inputs the made-up world never produced | 23:00 |
+| The world widened (the callbacks' own gadgets and events, more species, navpoint names, character types); mutants: 54 of 54 caught | 23:08 / 23:13 |
+| Final difftest, seeds 1 to 3, 108,000 cases each: 0 differences | 23:16 |
 
 ## How the Rust is written
 
@@ -126,10 +129,15 @@ result and the world ranges are kept and compared. Inputs that make the original
   no `cpp_` body of the module and 61 `rs_editor_files_*` symbols (`llvm-nm`).
 - **Strict sweep** (`VC6_STRICT=1 vc6-sweep --only` the two units): 113 matched, 0 lost (the settle sites, the MODERN_BUILD fix and the retire windows
   change no VC6 byte).
-- **Difftest:** seed 1, 54,000 cases: 51,074 calls, 0 differences; seeds 2 and 3, 108,000 cases each: 102,106 and 102,089 calls, 0 differences.
-  Each function gets about 1,000 to 2,000 calls (the action dialogs that need a selected action line fewer, 470 to 1,000). Cases where both sides
-  crash (the original's NULL move of `apply_action_params` kinds 3 / 9, reached through `script_editor_action_window_cb`): 8, 11 and 19, counted
-  apart, never a difference.
+- **Difftest** (the final world, 23:16): seeds 1, 2, 3, 108,000 cases each: 102,078, 102,181 and 102,122 calls, 0 differences. Each function
+  gets about 2,000 calls (the action dialogs that need a selected action line 900 to 1,000). Cases where both sides crash (the original's NULL
+  move of `apply_action_params` kinds 3 / 9 and its line update without a selected line, reached through `script_editor_action_window_cb`, whose
+  own gadget and events the world now prefers): about 300 per seed, counted apart, never a difference. The earlier world (before 23:08) gave the
+  same: 54,000 + 2 x 108,000 cases, 0 differences.
+- **Mutants** (`--mutate all`, one deliberate change per function in the C++ reference, 54): all 54 caught, 53 at 200 calls each and
+  `script_editor_action_type_allowed` (mount anim at species 0x5a) at 1,000. The first pass (100 calls each, the first world) missed 7, each an input
+  the world never made (a callback's own button id, species 0x5a, a `$npx` name, a type 6 character, a parameter type for Edit); none was a Rust
+  difference.
 - **What the difftest does not show:** the C++ functions of other modules behind the stand-ins (the real list box, `File`, `TextFile`, the
   gadgets) and the files as the game writes them: the editor scenarios do (requested, R13\editor\requests.md "editor_files fc114375"). The
   commits after fc114375 change only the difftest, notes and docs.
