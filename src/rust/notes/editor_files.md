@@ -138,6 +138,11 @@ result and the world ranges are kept and compared. Inputs that make the original
   `script_editor_action_type_allowed` (mount anim at species 0x5a) at 1,000. The first pass (100 calls each, the first world) missed 7, each an input
   the world never made (a callback's own button id, species 0x5a, a `$npx` name, a type 6 character, a parameter type for Edit); none was a Rust
   difference.
+- **The editor scenarios** (the editor agent, fc114375, 2026-12-21 23:04 to 23:17, R13\editor\results\editor_files-fc114375.txt): the 13
+  editor scenarios on settled and `--rust`: **every file byte-identical** (4 or 5 per scenario: the script, the level table, level_items.tbl, the
+  .bak, the cutscene script). Traces: editor-town and editor-console identical; in the other 11 only GrTrace differs, and it differs settled
+  against settled too (a line vertex's flags never written, editor_world's draw_marker: the editor agent's 21:50 note), plus one pixel cell of
+  editor-door-2 marked AGAIN (to be run again). `--rust-check` and the planted faults were queued then.
 - **What the difftest does not show:** the C++ functions of other modules behind the stand-ins (the real list box, `File`, `TextFile`, the
   gadgets) and the files as the game writes them: the editor scenarios do (requested, R13\editor\requests.md "editor_files fc114375"). The
   commits after fc114375 change only the difftest, notes and docs.
