@@ -48,7 +48,15 @@ pub struct attached_light {
 }
 const _: () = assert!(core::mem::size_of::<attached_light>() == 152);
 
-// BY HAND: start-up
+// start-up: attached_light::attached_light = reset() on each (type 0, orient (0, 0, 0, 1), intensity 1.0, range_far 40.0, the rest 0): a constant start value (data_c)
 #[export_name = "attached_light_slots"]
-pub static mut attached_light_slots: Al16<[attached_light; 24]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut attached_light_slots: Al16<[attached_light; 24]> = Al16([attached_light_start(); 24]);
 
+/// attached_light::reset (0x520210) on zeroed storage.
+const fn attached_light_start() -> attached_light {
+    let mut l: attached_light = unsafe { core::mem::zeroed() };
+    l.orient = quaternion { x: 0.0, y: 0.0, z: 0.0, w: 1.0 };
+    l.intensity = 1.0;
+    l.range_far = 40.0;
+    l
+}

@@ -141,7 +141,14 @@ if (opt("--cpp")) {
     const u = cppUnit(join(ref, "obj", unit + ".obj")), exp = new Map(rs.map((r) => [nn(r[3]), r[4]])), nameOf = (n) => exp.get(nn(n)) ?? n;
     const now = files.find((f) => basename(f) === unit + ".obj"), after = now && existsSync(now) ? readCoff(readFileSync(now)) : null;
     const defined = new Set(after ? after.syms.filter((s) => s && s.sec > 0 && !s.section && !/^\.refptr\./.test(s.name)).flatMap((s) => [s.name.replace(/(?<=\w)\.\d+$/, ""), nn(s.name)]) : []);
-    const usedIn = (c) => new Set(c.secs.flatMap((s) => s && !/^\.debug/.test(s.name) ? s.rels.flatMap((r) => [r.sym.name.replace(/^\.refptr\./, "").replace(/(?<=\w)\.\d+$/, ""), nn(r.sym.name)]) : [])), used = usedIn(u.coff), usedNow = after ? usedIn(after) : new Set();
+    const movedSec = new Set(rs.flatMap((r) => [r[3], nn(r[3])])), ownSec = (n) => { const m = /^\.(data|rdata|bss)\$(.+)$/.exec(n); return !!m && movedSec.has(m[2]); };
+    // A reference made from inside another moved object's own section (levelrender_fan_tables -> levelrender_fan3) is that object's pointer,
+    // compared above; only code and the objects that stay count as "the reference code uses it" (2026-12-21, wave 2).
+    // 2026-12-21 (data_a): a use inside the reference's static initialiser (_GLOBAL__sub_I_*, __cxx_global_var_init*) or exit destructor
+    // (__dtor_*, dropped: startup.md section 4) is the start-up code that a hand object's start value or its unit's rs_startup_<unit>
+    // replaces: it is not a use the build's C++ must keep.
+    const initRanges = (s) => { const fs = s.syms.slice().sort((a, b) => a.val - b.val); return fs.flatMap((f, i) => /^(_GLOBAL__sub_I_|__cxx_global_var_init|__dtor_)/.test(f.name) ? [[f.val, i + 1 < fs.length ? fs[i + 1].val : s.size]] : []); };
+    const usedIn = (c, ref) => new Set(c.secs.flatMap((s) => { if (!s || /^\.debug/.test(s.name) || (ref && ownSec(s.name))) return []; const rg = ref && s.code ? initRanges(s) : []; return s.rels.filter((r) => !rg.some(([a, e]) => r.at >= a && r.at < e)).flatMap((r) => [r.sym.name.replace(/^\.refptr\./, "").replace(/(?<=\w)\.\d+$/, ""), nn(r.sym.name)]); })), used = usedIn(u.coff, true), usedNow = after ? usedIn(after) : new Set();
     for (const [, , , sym, name, , , , remarks] of rs) {
       const who = `${unit} ${sym}`, o = u.syms.get(sym) || u.syms.get(nn(sym)), r = lib.get(name);
       if (!o) { say(who, { diffs: [], un: ["not in the reference object"] }); continue; }

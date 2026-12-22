@@ -1,0 +1,17 @@
+//! game/unnamed_snow_0x4946a0.cpp's start-up objects (round 13, data_c): 2 console commands, in the unit's definition order.
+use super::*;
+
+extern "C" {
+    static mut ccmd_snow: ConsoleCommand;
+    static mut ccmd_snow_render: ConsoleCommand;
+    #[link_name = "_Z8cmd_snowv"]
+    fn cmd_snow();
+    #[link_name = "_Z15cmd_snow_renderv"]
+    fn cmd_snow_render();
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn rs_startup_snow() {
+    console_command(&raw mut ccmd_snow, c"snow", c"Toggles Snow_enabled", cmd_snow);
+    console_command(&raw mut ccmd_snow_render, c"snow_render", c"Toggles Snow_render", cmd_snow_render);
+}

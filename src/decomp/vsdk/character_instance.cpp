@@ -62,6 +62,10 @@ extern console_command ccmd_high_lod;
 #else
 console_command ccmd_high_lod("high_lod", "Toggles High_lod", cmd_high_lod);   // 0x2710ec0
 #endif   // data-to-rust
+#ifdef RUST_DATA_ANIM_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(character_instance)
+#endif
 
 // 0x5194b0 thunk / 0x5194c0 and
 // 0x5194e0 init_vertex_buf_2719b70 (thunk) / 0x5194f0: the dynamic initialisers (vector constructor

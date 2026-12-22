@@ -10,7 +10,7 @@ use super::super::{Al2, Al4, Al8, Al16, Al32, Al64, Al128, Al256, Al512, Al1024,
 pub struct NoRlsAllocPool(pub [u8; 48]);   // C++ bitfield: kept as bytes
 const _: () = assert!(core::mem::size_of::<NoRlsAllocPool>() == 48);
 
-// BY HAND: start-up
+// start-up: NoRlsAllocPool::NoRlsAllocPool stores only zeros (start, blocks, the two bits, last_allocation): the zero start value is it (data_c)
 #[export_name = "items_alloc_pool"]
 pub static mut items_alloc_pool: NoRlsAllocPool = unsafe { core::mem::zeroed() };
 

@@ -29,11 +29,14 @@ const _: () = assert!(core::mem::size_of::<StringPool>() == 24);
 #[export_name = "ccmd_load_mipmaps"]
 pub static mut ccmd_load_mipmaps: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: StringPool::StringPool(pool, max, false) = Init (pool, max_length, allocated false, length 0; count stays 0): a constant start value (data_c)
 #[export_name = "bm_name_string_pool"]
-pub static mut bm_name_string_pool: StringPool = unsafe { core::mem::zeroed() };
+pub static mut bm_name_string_pool: StringPool = StringPool { pool: (&raw mut bm_name_pool) as *mut core::ffi::c_void, allocated: 0, max_length: 0x10000, length: 0, count: 0 };
 
 // BY HAND: start-up
 #[export_name = "ccmd_change_texture_res"]
 pub static mut ccmd_change_texture_res: console_command = unsafe { core::mem::zeroed() };
 
+extern "C" {
+    static mut bm_name_pool: [u8; 0x10000];
+}

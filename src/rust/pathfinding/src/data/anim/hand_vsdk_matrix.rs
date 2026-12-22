@@ -30,11 +30,11 @@ pub struct matrix43 {
 }
 const _: () = assert!(core::mem::size_of::<matrix43>() == 48);
 
-// BY HAND: start-up
+// start-up: matrix(vector3(1, 0, 0), vector3(0, 1, 0), vector3(0, 0, 1)): a constant start value (data_c)
 #[export_name = "identity_matrix"]
-pub static mut identity_matrix: matrix = unsafe { core::mem::zeroed() };
+pub static mut identity_matrix: matrix = matrix { rvec: vector3 { x: 1.0, y: 0.0, z: 0.0 }, uvec: vector3 { x: 0.0, y: 1.0, z: 0.0 }, fvec: vector3 { x: 0.0, y: 0.0, z: 1.0 } };
 
-// BY HAND: start-up
+// start-up: matrix43(the three unit vectors, position (0, 0, 0)): a constant start value (data_c)
 #[export_name = "identity_matrix43"]
-pub static mut identity_matrix43: matrix43 = unsafe { core::mem::zeroed() };
+pub static mut identity_matrix43: matrix43 = matrix43 { m: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [0.0, 0.0, 0.0]] };
 

@@ -81,6 +81,13 @@ void modern_plant_crash_init();       // modern/repro.cpp: [Debug] PlantCrash (r
 // ---- .rdata ------------------------------------------------------------------------------------------
 // 0x580e38 {w, h} per resolution_index. Unsigned: LoadSettings halves the entries with SHR for
 // mouse_move_to (0x43db6f, D606).
+#ifdef RUST_DATA_PARTY_HAND   // data-to-rust (written by hand, round 13, data_c: the tool cannot read a statement with a conditional inside)
+#ifdef FIXED_BUILD
+extern uint resolution_table[3][2];
+#else
+extern const uint resolution_table[3][2];
+#endif
+#else
 #ifdef FIXED_BUILD
 uint resolution_table[3][2] = {     // part of FIXED_BUILD CustomResolution: LoadSettings writes slot 2
 #else
@@ -90,6 +97,7 @@ const uint resolution_table[3][2] = {
     { 800, 600 },
     { 1024, 768 },
 };
+#endif   // data-to-rust
 
 // ---- .data -------------------------------------------------------------------------------------------
 // 0x594440 {level file name, display name slot}, 51 entries (D603). The slot addresses are not constant to

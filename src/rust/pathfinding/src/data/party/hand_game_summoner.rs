@@ -54,7 +54,7 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: C++ statement: a #define inside it
+// a constant (writable under FIXED_BUILD: LoadSettings writes slot 2); its C++ guard is written by hand in game/summoner.cpp (data_c)
 #[export_name = "resolution_table"]
 pub static mut resolution_table: Al16<[[u32; 2]; 3]> = Al16([[640, 480], [800, 600], [1024, 768]]);
 

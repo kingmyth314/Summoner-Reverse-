@@ -1303,6 +1303,10 @@ extern console_command ccmd_stop_cutscene;
 #else
 console_command ccmd_stop_cutscene("stop_cutscene", "Stop the current cutscene", cmd_stop_cutscene);   // 0x609f20
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(cutscene)
+#endif
 
 #ifndef RUST_CUTSCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CUTSCENE

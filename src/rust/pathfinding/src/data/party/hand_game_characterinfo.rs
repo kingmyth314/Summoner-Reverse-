@@ -29,13 +29,13 @@ const _: () = assert!(core::mem::size_of::<StringPool>() == 24);
 #[export_name = "ccmd_All_summons"]
 pub static mut ccmd_All_summons: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: StringPool::StringPool(pool, max, false) = Init (pool, max_length, allocated false, length 0; count stays 0): a constant start value (data_c)
 #[export_name = "charinfo_string_pool"]
-pub static mut charinfo_string_pool: StringPool = unsafe { core::mem::zeroed() };
+pub static mut charinfo_string_pool: StringPool = StringPool { pool: (&raw mut charinfo_string_pool_buffer) as *mut core::ffi::c_void, allocated: 0, max_length: 0x29800, length: 0, count: 0 };
 
-// BY HAND: start-up
+// start-up: StringPool::StringPool(pool, max, false) = Init (pool, max_length, allocated false, length 0; count stays 0): a constant start value (data_c)
 #[export_name = "charinfo_script_anim_pool"]
-pub static mut charinfo_script_anim_pool: StringPool = unsafe { core::mem::zeroed() };
+pub static mut charinfo_script_anim_pool: StringPool = StringPool { pool: (&raw mut charinfo_script_anim_pool_buffer) as *mut core::ffi::c_void, allocated: 0, max_length: 0x2800, length: 0, count: 0 };
 
 // BY HAND: start-up
 #[export_name = "ccmd_Quick_combo"]
@@ -49,3 +49,7 @@ pub static mut ccmd_charinfo: console_command = unsafe { core::mem::zeroed() };
 #[export_name = "ccmd_levelchars"]
 pub static mut ccmd_levelchars: console_command = unsafe { core::mem::zeroed() };
 
+extern "C" {
+    static mut charinfo_string_pool_buffer: [u8; 0x29800];
+    static mut charinfo_script_anim_pool_buffer: [u8; 0x2800];
+}

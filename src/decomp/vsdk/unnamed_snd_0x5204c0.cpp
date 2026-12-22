@@ -64,6 +64,10 @@ extern CmdLineParam cmdline_param_nosound;
 #else
 CmdLineParam cmdline_param_nosound("-nosound", snd_nosound_help, false);   // 0x2cb5440
 #endif   // data-to-rust
+#ifdef RUST_DATA_ENGINE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(snd)
+#endif
 // 0x520510 init_snd_listener_pos (jmp 0x520520: vector3()). Confidence: exact.
 #ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
 extern vector3 snd_listener_pos;

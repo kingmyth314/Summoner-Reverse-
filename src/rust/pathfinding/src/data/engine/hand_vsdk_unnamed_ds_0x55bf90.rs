@@ -29,7 +29,16 @@ pub struct ds_channel {
 }
 const _: () = assert!(core::mem::size_of::<ds_channel>() == 56);
 
-// BY HAND: start-up
+// start-up: the implicit ds_channel constructor runs RealtimeTimer::RealtimeTimer on each fade_timer (-1): a constant start value (data_c)
 #[export_name = "ds_channels"]
-pub static mut ds_channels: Al16<[ds_channel; 32]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut ds_channels: Al16<[ds_channel; 32]> = Al16(ds_channels_start());
 
+const fn ds_channels_start() -> [ds_channel; 32] {
+    let mut a: [ds_channel; 32] = unsafe { core::mem::zeroed() };
+    let mut i = 0;
+    while i < 32 {
+        a[i].fade_timer = RealtimeTimer { value: -1 };
+        i += 1;
+    }
+    a
+}

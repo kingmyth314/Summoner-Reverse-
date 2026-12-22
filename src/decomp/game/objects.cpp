@@ -87,6 +87,10 @@ extern obj obj_active_list;
 #else
 obj obj_active_list(0);               // 0x970770
 #endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(objects)
+#endif
 // 0x469840 sinit_item_obj_pool_946790 (entry 203). Confidence: exact.
 // 0x469850 init_item_obj_pool_946790 (eh vector constructor iterator: 1000 x 0xac, item_obj::item_obj,
 //          item_obj::~item_obj). Confidence: exact.

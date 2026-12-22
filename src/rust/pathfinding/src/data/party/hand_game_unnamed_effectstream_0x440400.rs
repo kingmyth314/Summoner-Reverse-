@@ -17,7 +17,7 @@ pub struct File {
 }
 const _: () = assert!(core::mem::size_of::<File>() == 280);
 
-// BY HAND: start-up
+// start-up: File::File (full_path[0] 0, packentry NULL, slot -1, found false), a constant start value (data_c)
 #[export_name = "effect_stream_file"]
-pub static mut effect_stream_file: File = unsafe { core::mem::zeroed() };
+pub static mut effect_stream_file: File = File { path_id: 0, found: 0, full_path: [0; 259], packentry: core::ptr::null_mut(), _unk10c: 0, slot: -1 };
 

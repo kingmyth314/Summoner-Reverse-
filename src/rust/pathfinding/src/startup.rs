@@ -34,6 +34,56 @@ unsafe fn ui_window(p: *mut c_void) {
     startup_c_ui_window(p);
 }
 
+#[cfg(feature = "data_gr_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod bmpman;
+#[cfg(feature = "data_party_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod camera;
+#[cfg(feature = "data_anim_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod character_instance;
+#[cfg(feature = "data_party_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod characterinfo;
+#[cfg(feature = "data_engine_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod cmdline;
 pub mod combat;
+#[cfg(feature = "data_scene_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod cutscene;
+#[cfg(feature = "data_anim_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod effect_mem;
+#[cfg(feature = "data_scene_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod frame;
+#[cfg(feature = "data_scene_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod fx;
+#[cfg(feature = "data_party_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod gameplay;
+#[cfg(feature = "data_gr_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod gr_3d;
+#[cfg(feature = "data_gr_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod gr_line;
+#[cfg(feature = "data_scene_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod levelrender;
+#[cfg(feature = "data_party_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod living_entity;
+#[cfg(feature = "data_anim_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod movement;
+#[cfg(feature = "data_party_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod objects;
+#[cfg(feature = "data_engine_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod os;
+#[cfg(feature = "data_party_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod party_inventory;
+#[cfg(feature = "data_party_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod player;
+#[cfg(feature = "data_scene_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod render_scene;
+#[cfg(feature = "data_scene_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod s3d;
+#[cfg(feature = "data_scene_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod shadows;
+#[cfg(feature = "data_engine_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod snd;
+#[cfg(feature = "data_scene_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod snow;
 pub mod summoner;
 pub mod ui_manager;
+#[cfg(feature = "data_anim_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half
+pub mod vfx_mesh;

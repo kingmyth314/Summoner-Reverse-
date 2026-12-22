@@ -47,23 +47,29 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// start-up: the implicit Player constructor runs GameTimer::GameTimer on the 84 skill_cooldown timers (-1): a constant start value (data_c)
 #[export_name = "party_list"]
-pub static mut party_list: Player = unsafe { core::mem::zeroed() };
+pub static mut party_list: Player = player_start();
 
-// BY HAND: start-up
+// start-up: the implicit Player constructor runs GameTimer::GameTimer on the 84 skill_cooldown timers (-1): a constant start value (data_c)
 #[export_name = "player_free_list"]
-pub static mut player_free_list: Player = unsafe { core::mem::zeroed() };
+pub static mut player_free_list: Player = player_start();
 
-// BY HAND: start-up
+// start-up: the implicit Player constructor runs GameTimer::GameTimer on the 84 skill_cooldown timers (-1): a constant start value (data_c)
 #[export_name = "player_list_other"]
-pub static mut player_list_other: Player = unsafe { core::mem::zeroed() };
+pub static mut player_list_other: Player = player_start();
 
-// BY HAND: start-up
+// start-up: five Players, each as above: a constant start value (data_c)
 #[export_name = "Players"]
-pub static mut Players: Al16<[Player; 5]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut Players: Al16<[Player; 5]> = Al16([player_start(); 5]);
 
 // BY HAND: start-up
 #[export_name = "ccmd_max_skills"]
 pub static mut ccmd_max_skills: console_command = unsafe { core::mem::zeroed() };
 
+/// The implicit Player constructor (0x4333a0's loop): every skill_cooldown timer -1, the rest 0.
+const fn player_start() -> Player {
+    let mut p: Player = unsafe { core::mem::zeroed() };
+    p.skill_cooldown = [GameTimer { value: -1 }; 84];
+    p
+}

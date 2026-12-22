@@ -101,13 +101,13 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// start-up: the implicit s3d_level constructor (StringPool::StringPool() on names) stores only zeros: the zero start value is it (data_c)
 #[export_name = "level_s3d"]
 pub static mut level_s3d: s3d_level = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: Mempool(level_mempool_buffer, POOL64(0x186a000), "level") = Copy (strcpy of the name, destination, size, offset 0): a constant start value (data_c)
 #[export_name = "level_mempool"]
-pub static mut level_mempool: Mempool = unsafe { core::mem::zeroed() };
+pub static mut level_mempool: Mempool = Mempool { destination: (&raw mut level_mempool_buffer) as *mut core::ffi::c_void, size: 0x186a000 * 2, offset: 0, name: *b"level\0\0\0\0\0\0\0\0\0\0\0" };
 
 // BY HAND: start-up
 #[export_name = "ccmd_test_meshes_on_load"]
@@ -129,3 +129,6 @@ pub static mut ccmd_lmap_reset: console_command = unsafe { core::mem::zeroed() }
 #[export_name = "ccmd_lmap_off"]
 pub static mut ccmd_lmap_off: console_command = unsafe { core::mem::zeroed() };
 
+extern "C" {
+    static mut level_mempool_buffer: [u8; 0x186a000 * 2];
+}

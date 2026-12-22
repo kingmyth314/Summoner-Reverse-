@@ -52,11 +52,11 @@ pub struct anim_rot_key {
 }
 const _: () = assert!(core::mem::size_of::<anim_rot_key>() == 20);
 
-// BY HAND: start-up
+// start-up: anim_pos_key(0, identity_matrix43): time 0, pos = the identity's position (0, 0, 0): the zero start value is it (data_c)
 #[export_name = "cutscene_cam_keys40"]
 pub static mut cutscene_cam_keys40: Al16<[anim_pos_key; 250]> = Al16(unsafe { core::mem::zeroed() });
 
-// BY HAND: start-up
+// start-up: the implicit anim_rot_key constructor: anim_key(0) and the empty cquat(): the zero start value is it (data_c)
 #[export_name = "cutscene_cam_keys20"]
 pub static mut cutscene_cam_keys20: Al16<[anim_rot_key; 250]> = Al16(unsafe { core::mem::zeroed() });
 

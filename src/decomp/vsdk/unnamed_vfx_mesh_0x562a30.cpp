@@ -51,6 +51,10 @@ extern console_command ccmd_dump_mesh_frames;
 #else
 console_command ccmd_dump_mesh_frames("dump_mesh_frames", "Toggles Dump_mesh_frames", cmd_dump_mesh_frames);   // 0x2f91a60
 #endif   // data-to-rust
+#ifdef RUST_DATA_ANIM_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(vfx_mesh)
+#endif
 #ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
 extern bool Dump_mesh_frames;
 #else

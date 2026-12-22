@@ -12,11 +12,11 @@ pub struct GameTimer {
 }
 const _: () = assert!(core::mem::size_of::<GameTimer>() == 4);
 
-// BY HAND: start-up
+// start-up: GameTimer::GameTimer (value -1), a constant start value (data_c)
 #[export_name = "chain_attack_timer"]
-pub static mut chain_attack_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut chain_attack_timer: GameTimer = GameTimer { value: -1 };
 
-// BY HAND: start-up
+// start-up: GameTimer::GameTimer (value -1), a constant start value (data_c)
 #[export_name = "gold_highlight_timer"]
-pub static mut gold_highlight_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut gold_highlight_timer: GameTimer = GameTimer { value: -1 };
 

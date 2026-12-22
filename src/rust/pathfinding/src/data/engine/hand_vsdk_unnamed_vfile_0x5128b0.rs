@@ -44,11 +44,16 @@ pub struct StringPool {
 }
 const _: () = assert!(core::mem::size_of::<StringPool>() == 24);
 
-// BY HAND: start-up
+// start-up: the implicit file_slot constructor (lfsr_cipher(): three zeros): the zero start value is it (data_c)
 #[export_name = "file_slots"]
 pub static mut file_slots: Al16<[file_slot; 4]> = Al16(unsafe { core::mem::zeroed() });
 
-// BY HAND: start-up
+// start-up: StringPool::StringPool(pool, max, false) = Init (pool, max_length, allocated false, length 0; count stays 0): a constant start value (data_c)
 #[export_name = "file_string_pool"]
-pub static mut file_string_pool: StringPool = unsafe { core::mem::zeroed() };
+pub static mut file_string_pool: StringPool = StringPool { pool: (&raw mut file_string_pool_buffer) as *mut core::ffi::c_void, allocated: 0, max_length: 0x2000, length: 0, count: 0 };
 
+extern "C" {
+    // the unit's file static, exported by the AUTO half of this group (vsdk/unnamed_vfile_0x5128b0.cpp): engine_hand needs engine_auto
+    #[link_name = "vsdk_unnamed_vfile_0x5128b0$_ZL23file_string_pool_buffer"]
+    static mut file_string_pool_buffer: [u8; 0x2000];
+}

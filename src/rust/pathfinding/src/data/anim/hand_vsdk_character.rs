@@ -39,15 +39,15 @@ pub struct StringPool {
 }
 const _: () = assert!(core::mem::size_of::<StringPool>() == 24);
 
-// BY HAND: start-up
+// start-up: ca_character::ca_character (0x540950) is empty, its members' constructors store nothing: the zero start value is it (data_c)
 #[export_name = "ca_characters"]
 pub static mut ca_characters: Al16<[ca_character; 200]> = Al16(unsafe { core::mem::zeroed() });
 
-// BY HAND: start-up
+// start-up: the implicit ca_character_holder constructor (one ca_character): the zero start value is it (data_c)
 #[export_name = "ca_character_2ee22f8"]
 pub static mut ca_character_2ee22f8: ca_character_holder = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: StringPool::StringPool() stores only zeros: the zero start value is it (data_c)
 #[export_name = "ca_string_pool"]
 pub static mut ca_string_pool: StringPool = unsafe { core::mem::zeroed() };
 

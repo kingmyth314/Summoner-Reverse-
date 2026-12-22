@@ -25,9 +25,9 @@ const _: () = assert!(core::mem::size_of::<RealtimeTimer>() == 4);
 #[export_name = "ccmd_show_framerate"]
 pub static mut ccmd_show_framerate: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: RealtimeTimer::RealtimeTimer (value -1): a constant start value (data_c)
 #[export_name = "game_status_message_timer"]
-pub static mut game_status_message_timer: RealtimeTimer = unsafe { core::mem::zeroed() };
+pub static mut game_status_message_timer: RealtimeTimer = RealtimeTimer { value: -1 };
 
 // BY HAND: start-up
 #[export_name = "ccmd_show_hud_info"]

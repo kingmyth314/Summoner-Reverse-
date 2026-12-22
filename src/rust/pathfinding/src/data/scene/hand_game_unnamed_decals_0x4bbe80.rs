@@ -10,7 +10,17 @@ use super::super::{Al2, Al4, Al8, Al16, Al32, Al64, Al128, Al256, Al512, Al1024,
 pub struct decal_record(pub [u8; 304]);   // C++ bitfield: kept as bytes
 const _: () = assert!(core::mem::size_of::<decal_record>() == 304);
 
-// BY HAND: start-up
+// start-up: decal_record::decal_record (0x4bbed0): timer (+0) invalidated to -1, bitmap (+4) -1, the projector at +0x38 and the rest 0: a constant start value (data_c)
 #[export_name = "decal_records"]
-pub static mut decal_records: Al16<[decal_record; 32]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut decal_records: Al16<[decal_record; 32]> = Al16([decal_record_start(); 32]);
 
+/// decal_record::decal_record on zeroed storage: the GameTimer at +0 and the bitmap at +4 are -1; nothing else is non-zero.
+const fn decal_record_start() -> decal_record {
+    let mut b = [0u8; 304];
+    let mut i = 0;
+    while i < 8 {
+        b[i] = 0xff;
+        i += 1;
+    }
+    decal_record(b)
+}

@@ -313,6 +313,10 @@ extern console_command ccmd_lmap_off;
 #else
 console_command ccmd_lmap_off("lmap_off", "", ccmd_lmap_off_handler);   // 0x22e4408
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(s3d)
+#endif
 
 #ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD

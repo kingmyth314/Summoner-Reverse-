@@ -45,6 +45,10 @@ extern CmdLineParam cmdline_params __asm__("vsdk_cmdline$_ZL14cmdline_params");
 #else
 static CmdLineParam cmdline_params(NULL, NULL, true); // 0x2dc7038
 #endif   // data-to-rust
+#ifdef RUST_DATA_ENGINE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(cmdline)
+#endif
 // Read before cmdline.cpp's own initialiser may have run (other files' parameters register first),
 // so it must be zero-initialised .bss, not a constructor-set member.
 #ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
