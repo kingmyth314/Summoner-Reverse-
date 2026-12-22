@@ -49,9 +49,15 @@ let r = spawnSync(join(CLANG, "llvm-ar.exe"), ["rcs", lib, `@${join(out, "libsum
 if (r.status) { console.error(`llvm-ar failed\n${r.stdout}${r.stderr}`); process.exit(1); }
 
 // 2. cargo, offline: the crates come only from Cargo.lock and the local registry cache.
+// The data groups the C++ objects were built with (round 13, 2026-12-21: --rust turns them all on): the same cargo features of the
+// pathfinding crate, read from the build's defines.txt, or the C++ refers to data no Rust object defines.
+const dataFeatures = (existsSync(join(from, "defines.txt")) ? readFileSync(join(from, "defines.txt"), "latin1").split("|")[0].split(/\s+/) : [])
+  .map((d) => /^RUST_DATA_(\w+)_(AUTO|HAND)$/.exec(d)).filter(Boolean).map((m) => `pathfinding/data_${m[1].toLowerCase()}_${m[2].toLowerCase()}`);
+const features = [...(std ? ["std"] : []), ...dataFeatures];
+if (dataFeatures.length) console.log(`data groups: ${dataFeatures.length} cargo features from ${join(from, "defines.txt")}`);
 const targetDir = join(repo, "build", std ? "rust-game-std" : "rust-game");
 const map = join(out, `${name}.map`);
-r = spawnSync(cargo, ["build", "--release", "--offline", "--target", RUST_TARGET, ...(std ? ["--features", "std"] : [])], {
+r = spawnSync(cargo, ["build", "--release", "--offline", "--target", RUST_TARGET, ...(features.length ? ["--features", features.join(",")] : [])], {
   cwd: join(repo, "src", "rust", "game"), encoding: "latin1", maxBuffer: 1 << 28,
   env: { ...process.env, CARGO_TARGET_DIR: targetDir, SUMMONER_CPP_LIB_DIR: out, SUMMONER_MAP: map,
     // rustc links with x86_64-w64-mingw32-clang, looked up on PATH

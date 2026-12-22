@@ -263,22 +263,26 @@ if (dataPilot && !rust) { console.error("--define RUST_DATA_PILOT needs --rust (
 // (tools/data-groups.mjs; "first_auto,ui_hand", "auto" = every group's AUTO, "all"). Each switch is a define for the C++ guards
 // (RUST_DATA_<GROUP>_AUTO / _HAND) and a cargo feature (data_<group>_auto / _hand). Works with --rust, --rust-check and --retire; own
 // output folder and exe name, and cargo's own target folder per feature set, so no other build changes.
+// Since round 13's all-data step (2026-12-21): with no --data, --rust, --rust-check and --retire turn every group on (dataDefault); `--data none`
+// turns them all off (the builds of rounds 1 to 12, output -data-none). --data-ref and --define RUST_DATA_PILOT keep every group off.
+const dataRef = flag("--data-ref");
+const dataNone = flag("--data") && String(opt("--data")).trim().toLowerCase() === "none";
+const dataDefault = rust && !flag("--data") && !dataRef && !dataPilot;
 let dataSwitches = [];
 if (flag("--data")) {
   if (!rust) { console.error("--data needs --rust, --rust-check or --retire"); process.exit(2); }
-  try { const added = []; dataSwitches = parseData(opt("--data"), added); if (added.length) console.log(`--data: ${added.join(", ")} added (a group's HAND needs its AUTO)`); } catch (e) { console.error("--data: " + e.message); process.exit(2); }
-  defines.push(...dataSwitches.map((s) => "RUST_DATA_" + s.toUpperCase()));
-}
-if (!flag("--data") && defines.some((d) => /^RUST_DATA_\w+_(AUTO|HAND)$/.test(d))) { console.error("use --data, not --define RUST_DATA_*: the Rust side needs its cargo feature"); process.exit(2); }
+  if (!dataNone) try { const added = []; dataSwitches = parseData(opt("--data"), added); if (added.length) console.log(`--data: ${added.join(", ")} added (a group's HAND needs its AUTO)`); } catch (e) { console.error("--data: " + e.message); process.exit(2); }
+} else if (dataDefault) dataSwitches = [...SWITCHES];
+defines.push(...dataSwitches.map((s) => "RUST_DATA_" + s.toUpperCase()));
+if (args.some((a, i) => args[i - 1] === "--define" && /^RUST_DATA_\w+_(AUTO|HAND)$/.test(a))) { console.error("use --data, not --define RUST_DATA_*: the Rust side needs its cargo feature"); process.exit(2); }
 const dataHash = (l) => createHash("sha1").update(l.join(",")).digest("hex").slice(0, 6);
 const dataAuto = SWITCHES.filter((s) => s.endsWith("_auto"));
-const dataTag = !dataSwitches.length ? "" : dataSwitches.length === SWITCHES.length ? "-data-all" : dataSwitches.join() === dataAuto.join() ? "-data-auto"
+const dataTag = dataDefault ? "" : dataNone ? "-data-none" : !dataSwitches.length ? "" : dataSwitches.length === SWITCHES.length ? "-data-all" : dataSwitches.join() === dataAuto.join() ? "-data-auto"
   : dataSwitches.length <= 3 ? "-data-" + dataSwitches.join("-") : `-data-${dataSwitches.length}groups-${dataHash(dataSwitches)}`;
 // --data-ref: the reference objects tools/data-to-rust.mjs and tools/data-check.mjs read: the units of a --rust build with every data
 // group off, compiled with -fdata-sections (one section per object, so its size and alignment are exact)
 // and -fstandalone-debug (every type described in every object). Nothing is linked.
-const dataRef = flag("--data-ref");
-if (dataRef && (!rust || rustCheck || retire || dataSwitches.length)) { console.error("--data-ref goes with --rust alone"); process.exit(2); }
+if (dataRef && (!rust || rustCheck || retire || flag("--data"))) { console.error("--data-ref goes with --rust alone"); process.exit(2); }
 const rustFeatures = [...(dataPilot ? ["data_pilot"] : []), ...dataSwitches.map((s) => "data_" + s), ...(retireNames.includes("ls_common") ? ["retired_ls_common"] : [])].join(",");
 // --profile-units U1,U2 (2026-12-13, round 2 of the Rust port; 64-bit clang only): the listed units (paths as in
 // vc6-matches.txt, e.g. game/gametarget.cpp) are compiled with clang's source-based coverage
@@ -525,7 +529,7 @@ if (!x64 && (!existsSync(join(stubDir, "EAX.lib")) || flag("--recompile"))) {
 }
 
 // The Rust pilot's static library goes after the objects (cargo rebuilds it only when its sources changed).
-if (rust) { objs.push(cargoBuildRust(repo, rustFeatures ? { features: rustFeatures, tag: dataTag && !dataPilot ? "rust-pathfinding" + dataTag + (retireNames.includes("ls_common") ? "-retired_ls_common" : "") + (opt("--out") ? "-" + basename(out) : "") : undefined } : {})); console.log(`Rust: ${objs[objs.length - 1]}${rustCheck ? " (check mode)" : ""}`); }
+if (rust) { objs.push(cargoBuildRust(repo, rustFeatures || dataNone ? { features: rustFeatures, tag: dataDefault ? "rust-pathfinding" + (retireNames.includes("ls_common") ? "-retired_ls_common" : "") : dataTag && !dataPilot ? "rust-pathfinding" + dataTag + (retireNames.includes("ls_common") ? "-retired_ls_common" : "") + (opt("--out") ? "-" + basename(out) : "") : undefined } : {})); console.log(`Rust: ${objs[objs.length - 1]}${rustCheck ? " (check mode)" : ""}`); }
 writeFileSync(join(out, "objs.rsp"), objs.map((o) => `"${o}"`).join("\r\n") + "\r\n");
 const libs = ["kernel32.lib", "user32.lib", "gdi32.lib", "winmm.lib", "advapi32.lib", "shell32.lib", "ole32.lib", "wsock32.lib",
   "ddraw.lib", "dsound.lib", "dinput.lib", "dxguid.lib", "opengl32.lib", "glu32.lib", "comdlg32.lib", "version.lib", "rasapi32.lib",
