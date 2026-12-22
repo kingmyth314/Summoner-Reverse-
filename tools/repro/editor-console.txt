@@ -1,0 +1,47 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl
+# Round 13 stage 2 (2026-12-21), script editor tester: the console commands render_s3d_navpoints and remove_nav ([ConsoleKeys], postkey), then Save. Run with tools/editor-run.mjs (its own folder, editor-test).
+# Aimed clicks end in "# @at X Y Z".
+#ini ConsoleKeys Numpad1=remove_nav
+#ini ConsoleKeys Numpad2=render_s3d_navpoints
+# The retail game has no console; [ConsoleKeys] is the only way a player reaches these two commands (docs/sum-exe/console.md).
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 500
+wait 1500
+capture r0
+wait 200
+# render_s3d_navpoints toggles the navpoint spheres on, then off
+postkey Numpad2
+wait 800
+capture r1
+wait 200
+postkey Numpad2
+wait 800
+capture r2
+wait 200
+# remove_nav: every $npc navpoint no character uses loses its name
+peek 24e4a10 20
+postkey Numpad1
+wait 800
+peek 24e4a10 20
+capture r3
+wait 200
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+click 546 218
+wait 3000
+key Enter
+wait 200
+wait 1000
+capture r4
+wait 200
+waitframes 60
+atframe 5000

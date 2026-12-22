@@ -1,3 +1,6 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl
 # testsaves/playthrough/pt-01-masad-after-barbarian.sav (Masad). The level script editor (game_flags 0x80): one editing
 # session, then Save. Round 12 editor trial, 2026-12-20 (src/rust/notes/editor-trial.md, section 2).
 # NEEDS A FOLDER OF ITS OWN, never a shared test folder: Save writes masad_script.tbl, masad.tbl and level_items.tbl into the
