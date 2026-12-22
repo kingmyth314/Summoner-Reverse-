@@ -104,3 +104,12 @@ Data tables referenced by name (most live in the [packfiles](vsdk-packfile.md)):
   build stamp and UI manager (`0x52bfe0`-`0x530b86`, D4200).
 - `ui_container.cpp` (`0x5536ef`).
 - A `.vpp` extractor, so the UI table files themselves can be read.
+
+*Updated 2026-12-21 (**Observed** in the repository):* the code items are done. The widget units are written in
+`src/decomp/vsdk` (`unnamed_ui_button_0x526940.cpp`, `unnamed_ui_static_0x527e20.cpp`,
+`unnamed_gadget_0x52bfe0.cpp`, `unnamed_listbox_0x52ca60.cpp`, `unnamed_build_stamp_0x52f450.cpp`,
+`unnamed_ui_manager_0x52f570.cpp`; "placeholder" refers to the `unnamed_*` file names: D4200 says no path string or reference names the range),
+`src/decomp/vsdk/ui_container.cpp` exists, and `tools/vpp.mjs` extracts `.vpp` files. The widget layer is in
+Rust since rounds 7 and 8 (`RUST_UI_GADGET`, `RUST_UI_WIDGETS`, `RUST_UI_WINDOW`;
+[Rust port](../future/rust-port.md#parallel-round-7-2026-12-16)); the list box is round 13's. What is still open
+here is the page section on the widget classes' draw and process methods.

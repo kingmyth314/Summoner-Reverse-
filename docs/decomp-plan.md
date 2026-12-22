@@ -9,6 +9,15 @@ nav_order: 6.4
 1. TOC
 {:toc}
 
+**Summary (added 2026-12-21):** the decompilation is complete in source. The whole of Sum.exe v1.40 is rewritten in C++,
+one file per original translation unit (`src/decomp/`), and links into a working exe of its own; **5,618 of the 5,926
+compiled functions** byte-match the original under VC6 SP5 (the strict sweep, `src/decomp/vc6-matches.txt`, since
+2026-11-10; **Observed**). The rest differ mostly in register choice and scheduling ([Matching devices](matching-devices.md)).
+Two projects followed on the same source: the clang and 64-bit port, whose experimental exe is the player build
+([Modern port](future/modern-port.md)), and from 2026-12-12 the Rust port, whose goal since 2026-12-15 is the whole 64-bit
+game in Rust with this C++ kept as the reference ([Rust port](future/rust-port.md), [Full Rust port](future/rust-full-port.md)).
+The page below is the decompilation's log, oldest first.
+
 **Decision (2026-10-12):** first **map the whole binary**: every function, global and structure
 named, typed and documented. Structure that work so it can later grow into a **byte-matching
 decompilation** (C++ that the original compiler turns back into an identical Sum.exe, as the
@@ -816,6 +825,10 @@ The 2026-10-12 REA blocker ("Open Windows path component failed [C:]") was clear
 Windows restart.
 
 ## Where we start
+
+*Updated 2026-12-21:* this section is the starting point as it stood on 2026-10-14. It was done (**Observed** in `src/decomp`): the whole binary was later written
+in source (see the summary at the top), the "Next" row's `ca` animation in `vsdk/character_instance.cpp` and the `ui`
+widgets in the `vsdk/unnamed_ui_*`, gadget and listbox units among it; the later sections of this page record how.
 
 Phase 0 is complete. Progress (2026-10-14): **every function in Ghidra's list is named** (5,547 / 5,548; the last entry is not a real
 function start), plus 2,007 functions that Ghidra's analysis missed (console-command initialisers and callbacks, level-script handlers).

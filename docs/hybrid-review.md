@@ -12,6 +12,17 @@ original Sum.exe code. They found three decompilation errors, all fixed and none
 whether and how it can be reached. This page keeps their reports as the plan for the in-game checks, and the
 results of those checks. Background: [Decompilation plan, the hybrid game](decomp-plan.md).
 
+*Updated 2026-12-21* (counted on this page by decision number, as the Outcome table counts them; the groups' low-confidence
+x87 notes without a decision are not counted; **Observed**): in all, the review and its checks found **nine decompilation
+errors**, all fixed (D9800-D9808: three by the review, D9803 in the in-game checks, D9804-D9807 in the broad round of
+2026-10-19, D9808 in the exception-frame search), and closed two known precision cases in value (D9809, D9810); a tenth error
+was found later while byte matching (D26804, the note below). The script editor row below ("the editor's buttons and hotkeys
+ignore the agent's clicks") was explained by the editor trial of 2026-12-20 (the Rust port's round 12; its section 5 is round
+13, 2026-12-21): in v1.40 nothing in game state 4 gives the editor's windows any input, in Sum.exe as in the decompiled game.
+With the input passed to them, the files the editor writes were compared with Sum.exe's, and the trial found one more
+decompilation error: Save crashed in the 64-bit build, because `script_write_level_script` sorted pointers with an element
+size of 4 (fixed; `src/rust/notes/editor-trial.md`, section 3; [Script editor](sum-exe/script-editor.md)).
+
 1. TOC
 {:toc}
 

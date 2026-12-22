@@ -123,6 +123,9 @@ Known open points (Unknown until run):
 
 ## Test recipe (for the lead, not yet run)
 
+*Updated 2026-12-21:* "not yet run" is how this recipe was written. It was run the same night (**Observed**): see
+[Run 2026-11-10](#run-2026-11-10-observed) below (the 64-bit build, OpenGL and Vulkan).
+
 Screen 2560x1440 (capture = half the window, 1280x720). `summonerfix.ini`: `[Display] GameWidth=Auto`,
 `Renderer=OpenGL` (and once `Vulkan`), `[Debug] Agent=1`, `TestSaves=1`.
 The positions follow from the map: window scale `s = min(2560 / W, 1440 / H)`; a menu point at layout `(lx, ly)` is at

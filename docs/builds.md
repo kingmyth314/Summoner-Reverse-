@@ -8,6 +8,15 @@ nav_order: 6.47
 **Status:** plan, agreed 2026-10-21 with the advisor's review. **Decided by the user (2026-10-21): one tree with
 three build configurations, and VC6 SP5 for now.** Nothing is built yet.
 
+{: .important }
+**Status on 2026-12-21** (the lines above are the plan as written on 2026-10-21): the plan was carried out. The three
+configurations build (`link-build --config shipped|fixed|experimental`, since 2026-10-21) and have run in the game since
+the evening of 2026-10-21; the fixed build has 53 fixes since 2026-10-26 and the features that do not change how the game
+plays since 2026-11-01 ([Fixed build changes](fixed-build.md), [Experimental build](experimental-build.md)). The compiler
+decision was widened later: the same source also builds with clang, 32- and 64-bit, and the 64-bit experimental exe is the
+player build ([Modern port](future/modern-port.md)). The byte-match count is 5,618 since 2026-11-10 (it was 5,613 when this
+page was written). **Observed** in those pages and in `tools/link-build.mjs`.
+
 **Summary:** The decompiled source already links into a complete `Sum.exe` of its own, nothing taken from the
 original ([Decompilation plan](decomp-plan.md), "The standalone link"), and every boss fight has run on it. That
 makes two new builds possible. A **fixed build** is the original game with its bugs fixed in the source, plus what
@@ -41,7 +50,7 @@ the game plays moved to `FIXED_BUILD` (widescreen interface, game options, contr
 upscaled interface, level reverb, dgVoodoo 2); autosave and the Tentacle Beast grab stay `EXPERIMENTAL_BUILD`
 ([Fixed build changes](fixed-build.md#features-from-the-experimental-build-2026-11-01)).
 
-**2. Compiler: stay on VC6 SP5 (recommended) for now.** The 5,613 proven functions are proven only under that
+**2. Compiler: stay on VC6 SP5 (recommended) for now.** The 5,613 proven functions (5,618 since 2026-11-10) are proven only under that
 compiler; a modern compiler changes float precision, struct layout and every matching device at once. A port to a
 current compiler (and later 64-bit or other platforms) is listed as an experimental item, not a prerequisite.
 
@@ -134,3 +143,10 @@ Next:
    (C317, the save, memory and screen checks of the fixed build) passed the same evening
    ([Fixed build changes](fixed-build.md)). The per-fix reproductions are still to run.
 7. The experimental build: started 2026-10-21 ([Experimental build](experimental-build.md)).
+
+*Updated 2026-12-21* (from [Fixed build changes](fixed-build.md) and [Experimental build](experimental-build.md)): item 4,
+the display layer is in the source of the 64-bit build (`src/decomp/modern/`); the 32-bit fixed and experimental exes still
+take it from SummonerFix's hooks, as the table in Fixed build changes says. Item 5: the controller code is in the source
+(`experimental/controller.cpp`, `FIXED_BUILD` since 2026-11-01), driven through agent mode's `pad` on 2026-11-03, not yet with
+a real controller. Item 6: six fixes were run in the game with and without the fix on 2026-11-10 (Fixed build changes,
+"Checked 2026-11-10"); the other per-fix reproductions are not all run. Item 7: done, see that page.

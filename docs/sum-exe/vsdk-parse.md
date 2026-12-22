@@ -43,6 +43,13 @@ Strings in the same block mention a flags-list parser ("a flags list", "a valid 
 that is not yet located. Writer helpers just before the class (`0x515500`-`0x515800`:
 formatting ints and `< %.*f, %.*f, %.*f >` vectors) are not yet named.
 
+*Updated 2026-12-21:* both are found (**Observed** in `symbols/sum.symbols` and the source). The flags-list
+parser is `TextFile::ParseFlags` (`0x516ab0`, `src/decomp/vsdk/parse.cpp`): `( "name" ... )` sets bit i for
+`names[i]`. The writer helpers are named and written in `src/decomp/vsdk/plainstring.cpp`: `int_to_string`
+(`0x515660`), `int_to_hex_string` (`0x5156b0`), `float_to_string` (`0x515700`), `byte_count_to_string`
+(`0x515760`) and `vector3_to_string_buf` (`0x515800`); `0x515500`-`0x515620` are string helpers (`stristr`,
+`strlwr`, `strupr`).
+
 ## Layout (partial)
 
 | Offset | Field |
