@@ -1658,6 +1658,10 @@ extern ui_window gameplay_help_window;
 #else
 ui_window gameplay_help_window;       // 0x60a670 constructed and destroyed only (name ours)
 #endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(gameplay)
+#endif
 
 // ---- .data 0x5940ac-0x59412f: the help screen's tables ------------------------------------------------
 // {key, action} pairs; each count is the number of strings. The strings follow the tables in reverse

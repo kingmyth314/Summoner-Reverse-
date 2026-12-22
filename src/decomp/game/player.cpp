@@ -119,6 +119,10 @@ Player Players[MAX_PLAYERS];          // 0x5fc4d8
 // 0x433410 init_ccmd_max_skills (console_command constructor). Confidence: exact.
 console_command ccmd_max_skills("max_skills", "Toggles Max_skills", cmd_max_skills); // 0x5fc1b8
 #endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(player)
+#endif
 
 #ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
 extern Player *party_leader;

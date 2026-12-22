@@ -951,6 +951,10 @@ extern console_command ccmd_add_gold;
 #else
 console_command ccmd_add_gold("add_gold", "Adds gold to party inventory", cmd_add_gold);   // 0x970810
 #endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(party_inventory)
+#endif
 
 #ifndef RUST_PARTY_INVENTORY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PARTY_INVENTORY

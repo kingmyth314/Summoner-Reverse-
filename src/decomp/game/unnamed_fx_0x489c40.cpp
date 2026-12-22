@@ -106,6 +106,10 @@ extern effect_object fx_pool[MAX_FX_OBJECTS];
 #else
 effect_object fx_pool[MAX_FX_OBJECTS];                // 0x2305bc0
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(fx)
+#endif
 #ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
 extern fx_char_link fx_char_link_free;
 extern fx_char_link fx_char_link_used;

@@ -7070,6 +7070,10 @@ extern console_command ccmd_Spell_ap;
 #else
 console_command ccmd_Spell_ap("Spell_ap", "Toggles Use_spell_ap", cmd_Spell_ap);   // 0x8eca40
 #endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(living_entity)
+#endif
 
 #ifdef RUST_CHAR_HARM
 #define cmd_Spell_ap cpp_cmd_Spell_ap

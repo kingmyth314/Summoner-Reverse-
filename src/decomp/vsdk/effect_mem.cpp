@@ -93,6 +93,10 @@ StringPool effects_string_pool;                   // 0x2c7dd98
 console_command ccmd_show_effect_mem("show_effect_mem", "Shows how much memory the effects system is using.",
                                      cmd_show_effect_mem); // 0x2c90a60
 #endif   // data-to-rust
+#ifdef RUST_DATA_ANIM_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(effect_mem)
+#endif
 
 // The rest in address order.
 #ifdef RUST_DATA_ANIM_AUTO   // data-to-rust

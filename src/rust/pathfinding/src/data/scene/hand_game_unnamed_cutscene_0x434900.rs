@@ -109,15 +109,15 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up; vtable
+// start-up; vtable: built by cutscene's C++ constructor (its 50 cutscene_camera_sequences have a virtual table) from rs_startup_cutscene (data_c)
 #[export_name = "the_cutscene"]
 pub static mut the_cutscene: cutscene = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: cutscene_entry::cutscene_entry (0x4349b0) stores only NULLs and zeros (flags and script left alone): the zero start value is it (data_c)
 #[export_name = "cutscene_entries"]
 pub static mut cutscene_entries: Al16<[cutscene_entry; 85]> = Al16(unsafe { core::mem::zeroed() });
 
-// BY HAND: start-up
+// start-up: NoRlsAllocPool::NoRlsAllocPool stores only zeros: the zero start value is it (data_c)
 #[export_name = "cutscene_alloc_pool"]
 pub static mut cutscene_alloc_pool: NoRlsAllocPool = unsafe { core::mem::zeroed() };
 

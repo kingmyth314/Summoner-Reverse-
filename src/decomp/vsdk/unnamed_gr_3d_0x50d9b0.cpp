@@ -195,6 +195,10 @@ extern console_command ccmd_zmax;
 #else
 console_command ccmd_zmax("zmax", "Sets Gr_3d_zmax", cmd_zmax);   // 0x2692e18
 #endif   // data-to-rust
+#ifdef RUST_DATA_GR_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(gr_3d)
+#endif
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

@@ -742,6 +742,10 @@ extern console_command ccmd_gr_info;
 #else
 console_command ccmd_gr_info("gr_info", "Toggles Gamewide_show_gr_info", cmd_gr_info);   // 0x5fbf30
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(frame)
+#endif
 
 #ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVEL_LOAD

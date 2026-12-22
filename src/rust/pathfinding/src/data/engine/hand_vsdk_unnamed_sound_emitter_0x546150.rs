@@ -53,11 +53,17 @@ pub struct sound_emitter {
 }
 const _: () = assert!(core::mem::size_of::<sound_emitter>() == 128);
 
-// BY HAND: start-up
+// start-up: the implicit sound_emitter constructor: update_timer and repeat_timer -1: a constant start value (data_c)
 #[export_name = "sound_emitters"]
-pub static mut sound_emitters: Al16<[sound_emitter; 128]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut sound_emitters: Al16<[sound_emitter; 128]> = Al16([sound_emitter_start(); 128]);
 
-// BY HAND: start-up
+// start-up: the implicit sound_emitter constructor: update_timer and repeat_timer -1: a constant start value (data_c)
 #[export_name = "sound_emitter_list_head"]
-pub static mut sound_emitter_list_head: sound_emitter = unsafe { core::mem::zeroed() };
+pub static mut sound_emitter_list_head: sound_emitter = sound_emitter_start();
 
+const fn sound_emitter_start() -> sound_emitter {
+    let mut e: sound_emitter = unsafe { core::mem::zeroed() };
+    e.update_timer = RealtimeTimer { value: -1 };
+    e.repeat_timer = GameTimer { value: -1 };
+    e
+}

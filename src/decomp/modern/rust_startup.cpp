@@ -14,6 +14,7 @@
 #include "vsdk/ui/ui_container.h"
 #include "vsdk/ui/window.h"
 #include "levelscripts/conversation.h"
+// data_c (round 13, stage 2): the vtable classes of the groups party and scene (R13 helper_b/requests.md, data_c)
 #include "engine/objects/objects.h"
 #include "engine/objects/living_entity.h"
 #include "engine/effects/fx.h"

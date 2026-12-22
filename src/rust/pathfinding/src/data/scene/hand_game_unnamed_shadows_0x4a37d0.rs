@@ -19,11 +19,11 @@ const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 pub struct blob_shadow(pub [u8; 536]);   // C++ bitfield: kept as bytes
 const _: () = assert!(core::mem::size_of::<blob_shadow>() == 536);
 
-// BY HAND: start-up
+// start-up: (float)exp(shadow_float_59cd98), computed by rs_startup_shadows (data_c)
 #[export_name = "shadow_exp_245cdc8"]
 pub static mut shadow_exp_245cdc8: f32 = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: a copy of shadow_exp_245cdc8, by rs_startup_shadows (data_c)
 #[export_name = "shadow_exp_245cdcc"]
 pub static mut shadow_exp_245cdcc: f32 = unsafe { core::mem::zeroed() };
 
@@ -31,7 +31,14 @@ pub static mut shadow_exp_245cdcc: f32 = unsafe { core::mem::zeroed() };
 #[export_name = "ccmd_obstacle_height_offset"]
 pub static mut ccmd_obstacle_height_offset: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: the implicit blob_shadow constructor: its shadow_record (+0x74) sets its shadow bit, byte +0x78 = 0x20; the rest 0: a constant start value (data_c)
 #[export_name = "blob_shadows"]
-pub static mut blob_shadows: Al16<[blob_shadow; 16]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut blob_shadows: Al16<[blob_shadow; 16]> = Al16([blob_shadow_start(); 16]);
 
+/// The implicit blob_shadow constructor on zeroed storage: projector_record's constructor leaves zeros, shadow_record's sets the
+/// shadow bit (the byte at +0x78 of the blob_shadow, 0x20).
+const fn blob_shadow_start() -> blob_shadow {
+    let mut b = [0u8; 536];
+    b[0x78] = 0x20;
+    blob_shadow(b)
+}

@@ -35,11 +35,11 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// start-up: Mempool(effects_mem_buffer, sizeof(effects_mem_buffer), "Effects") = Copy (strcpy of the name, destination, size, offset 0): a constant start value (data_c)
 #[export_name = "effects_mempool"]
-pub static mut effects_mempool: Mempool = unsafe { core::mem::zeroed() };
+pub static mut effects_mempool: Mempool = Mempool { destination: (&raw mut effects_mem_buffer) as *mut core::ffi::c_void, size: 0x4c4c0 + 0x4c4d80, offset: 0, name: *b"Effects\0\0\0\0\0\0\0\0\0" };
 
-// BY HAND: start-up
+// start-up: StringPool::StringPool() stores only zeros: the zero start value is it (data_c)
 #[export_name = "effects_string_pool"]
 pub static mut effects_string_pool: StringPool = unsafe { core::mem::zeroed() };
 
@@ -47,3 +47,6 @@ pub static mut effects_string_pool: StringPool = unsafe { core::mem::zeroed() };
 #[export_name = "ccmd_show_effect_mem"]
 pub static mut ccmd_show_effect_mem: console_command = unsafe { core::mem::zeroed() };
 
+extern "C" {
+    static mut effects_mem_buffer: [u8; 0x4c4c0 + 0x4c4d80];
+}

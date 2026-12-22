@@ -84,11 +84,11 @@ pub struct effect_object {
 }
 const _: () = assert!(core::mem::size_of::<effect_object>() == 304);
 
-// BY HAND: start-up; vtable
+// start-up; vtable: built by effect_object's C++ constructor from rs_startup_fx (data_c)
 #[export_name = "fx_active_list"]
 pub static mut fx_active_list: effect_object = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up; vtable: built by effect_object's C++ constructor, element by element, from rs_startup_fx (data_c)
 #[export_name = "fx_pool"]
 pub static mut fx_pool: Al16<[effect_object; 48]> = Al16(unsafe { core::mem::zeroed() });
 

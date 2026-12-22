@@ -64,11 +64,24 @@ pub struct StringPool {
 }
 const _: () = assert!(core::mem::size_of::<StringPool>() == 24);
 
-// BY HAND: start-up
+// start-up: the implicit script_object constructor runs GameTimer::GameTimer on each timer (-1): a constant start value (data_c)
 #[export_name = "cutscene_script_objects"]
-pub static mut cutscene_script_objects: Al16<[script_object; 32]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut cutscene_script_objects: Al16<[script_object; 32]> = Al16(script_objects_start());
 
-// BY HAND: start-up
+// start-up: StringPool::StringPool(pool, max, false) = Init (pool, max_length, allocated false, length 0; count stays 0): a constant start value (data_c)
 #[export_name = "cutscene_script_stringpool"]
-pub static mut cutscene_script_stringpool: StringPool = unsafe { core::mem::zeroed() };
+pub static mut cutscene_script_stringpool: StringPool = StringPool { pool: (&raw mut cutscene_script_string_buffer) as *mut core::ffi::c_void, allocated: 0, max_length: 0x2800, length: 0, count: 0 };
 
+extern "C" {
+    static mut cutscene_script_string_buffer: [u8; 0x2800];
+}
+
+const fn script_objects_start() -> [script_object; 32] {
+    let mut a: [script_object; 32] = unsafe { core::mem::zeroed() };
+    let mut i = 0;
+    while i < 32 {
+        a[i].timer = GameTimer { value: -1 };
+        i += 1;
+    }
+    a
+}

@@ -57,9 +57,9 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// start-up: attached_light::attached_light = reset() on each (type 0, orient (0, 0, 0, 1), intensity 1.0, range_far 40.0, the rest 0): a constant start value (data_c)
 #[export_name = "levelrender_lights"]
-pub static mut levelrender_lights: Al16<[attached_light; 16]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut levelrender_lights: Al16<[attached_light; 16]> = Al16([attached_light_start(); 16]);
 
 // BY HAND: start-up
 #[export_name = "ccmd_time_mult"]
@@ -73,3 +73,11 @@ pub static mut ccmd_space_mult: console_command = unsafe { core::mem::zeroed() }
 #[export_name = "ccmd_small_mesh_threshold"]
 pub static mut ccmd_small_mesh_threshold: console_command = unsafe { core::mem::zeroed() };
 
+/// attached_light::reset (vsdk/unnamed_attached_lights_0x51fb10.cpp 0x520210) on zeroed storage.
+const fn attached_light_start() -> attached_light {
+    let mut l: attached_light = unsafe { core::mem::zeroed() };
+    l.orient = quaternion { x: 0.0, y: 0.0, z: 0.0, w: 1.0 };
+    l.intensity = 1.0;
+    l.range_far = 40.0;
+    l
+}

@@ -67,6 +67,10 @@ extern console_command ccmd_movement_vel_change;
 console_command ccmd_movement_vel_change("movement_vel_change", "Toggles Allow_movement_vel_change",
                                          cmd_movement_vel_change);   // 0x2cbff78
 #endif   // data-to-rust
+#ifdef RUST_DATA_ANIM_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(movement)
+#endif
 #ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
 extern float movement_tau;
 extern bool movement_inited;

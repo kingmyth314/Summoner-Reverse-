@@ -129,6 +129,10 @@ extern console_command ccmd_use_buffered_alpha_polys;
 console_command ccmd_use_buffered_alpha_polys("use_buffered_alpha_polys", "Toggles Use_buffered_alpha_polys",
                                               cmd_use_buffered_alpha_polys);   // 0x2dc7060
 #endif   // data-to-rust
+#ifdef RUST_DATA_GR_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(gr_line)
+#endif
 
 #ifndef RUST_VFX_LINES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX_LINES

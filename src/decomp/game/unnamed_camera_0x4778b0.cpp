@@ -182,6 +182,10 @@ extern console_command ccmd_mlook_sensitivity;
 console_command ccmd_mlook_sensitivity("mlook_sensitivity", "Sets the sensitivity value for mouse look.",
                                        cmd_mlook_sensitivity);   // 0x22e4ae0
 #endif   // data-to-rust
+#ifdef RUST_DATA_PARTY_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(camera)
+#endif
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES

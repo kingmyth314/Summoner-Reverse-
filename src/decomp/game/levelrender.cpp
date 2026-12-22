@@ -219,6 +219,10 @@ extern console_command ccmd_small_mesh_threshold;
 console_command ccmd_small_mesh_threshold("small_mesh_threshold", "Sets Small_mesh_threshold",
                                           cmd_small_mesh_threshold);   // 0x23f81d8
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(levelrender)
+#endif
 
 #ifdef RUST_LEVELRENDER // the Rust port: this body is the C++ reference (engine/rust/levelrender_rust.h)
 #define cmd_small_mesh_threshold cpp_cmd_small_mesh_threshold

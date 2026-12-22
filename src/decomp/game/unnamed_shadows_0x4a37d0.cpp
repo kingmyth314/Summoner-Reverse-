@@ -275,6 +275,10 @@ extern blob_shadow blob_shadows[MAX_BLOB_SHADOWS];
 #else
 blob_shadow blob_shadows[MAX_BLOB_SHADOWS];   // 0x245ce18
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(shadows)
+#endif
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS

@@ -330,21 +330,21 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up; vtable
+// start-up; vtable: built by Character's C++ constructor from rs_startup_living_entity (data_c)
 #[export_name = "living_list"]
 pub static mut living_list: Character = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up; vtable: built by Character's C++ constructor from rs_startup_living_entity (data_c)
 #[export_name = "living_list_inactive"]
 pub static mut living_list_inactive: Character = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: the implicit spell_cooldown constructor runs GameTimer::GameTimer on each timer (-1); handle and spell stay 0: a constant start value (data_c)
 #[export_name = "spell_cooldowns"]
-pub static mut spell_cooldowns: Al16<[spell_cooldown; 100]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut spell_cooldowns: Al16<[spell_cooldown; 100]> = Al16(spell_cooldowns_start());
 
-// BY HAND: start-up
+// start-up: GameTimer::GameTimer on each (-1), a constant start value (data_c)
 #[export_name = "spell_global_timers"]
-pub static mut spell_global_timers: Al16<[GameTimer; 108]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut spell_global_timers: Al16<[GameTimer; 108]> = Al16([GameTimer { value: -1 }; 108]);
 
 // BY HAND: start-up
 #[export_name = "ccmd_immortal"]
@@ -370,3 +370,7 @@ pub static mut ccmd_no_resist: console_command = unsafe { core::mem::zeroed() };
 #[export_name = "ccmd_Spell_ap"]
 pub static mut ccmd_Spell_ap: console_command = unsafe { core::mem::zeroed() };
 
+
+const fn spell_cooldowns_start() -> [spell_cooldown; 100] {
+    [spell_cooldown { handle: 0, spell: 0, timer: GameTimer { value: -1 } }; 100]
+}

@@ -134,6 +134,10 @@ console_command ccmd_change_texture_res("change_texture_res",
                                         "Toggle the texture resolution between high and low resolutions.",
                                         cmd_change_texture_res);   // 0x25c5c80
 #endif   // data-to-rust
+#ifdef RUST_DATA_GR_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(bmpman)
+#endif
 
 #ifdef RUST_BITMAPS
 #define cmd_change_texture_res cpp_cmd_change_texture_res

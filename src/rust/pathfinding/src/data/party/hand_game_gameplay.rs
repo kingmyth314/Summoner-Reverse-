@@ -165,7 +165,7 @@ pub struct ui_window {
 }
 const _: () = assert!(core::mem::size_of::<ui_window>() == 1384);
 
-// BY HAND: start-up
+// start-up: computed from gr_screen_width() / gr_screen_height() by rs_startup_gameplay (data_c)
 #[export_name = "loading_bar_corners"]
 pub static mut loading_bar_corners: Al16<[i32; 8]> = Al16(unsafe { core::mem::zeroed() });
 
@@ -185,9 +185,9 @@ pub static mut ccmd_add_xp: console_command = unsafe { core::mem::zeroed() };
 #[export_name = "ccmd_Give_all_items"]
 pub static mut ccmd_Give_all_items: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// start-up: camera::camera (0x478d70): fov 73.74, zoom_low 0.8, zoom_high 1.0, the GameTimer -1, the rest 0 (set_follow_flags(false, false) on zero flags leaves 0): a constant start value (data_c)
 #[export_name = "game_camera"]
-pub static mut game_camera: camera = unsafe { core::mem::zeroed() };
+pub static mut game_camera: camera = camera_start();
 
 // BY HAND: start-up
 #[export_name = "ccmd_render_3d_obstacles"]
@@ -209,7 +209,17 @@ pub static mut ccmd_jekhar: console_command = unsafe { core::mem::zeroed() };
 #[export_name = "ccmd_rosalind"]
 pub static mut ccmd_rosalind: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// start-up; vtable: built by ui_window's C++ constructor from rs_startup_gameplay (data_c)
 #[export_name = "gameplay_help_window"]
 pub static mut gameplay_help_window: ui_window = unsafe { core::mem::zeroed() };
 
+
+/// camera::camera (game/unnamed_camera_0x4778b0.cpp 0x478d70) on zeroed storage.
+const fn camera_start() -> camera {
+    let mut c: camera = unsafe { core::mem::zeroed() };
+    c.fov = 73.74;
+    c.zoom_low = 0.8;
+    c.zoom_high = 1.0;
+    c.auto_view_timer = GameTimer { value: -1 };
+    c
+}

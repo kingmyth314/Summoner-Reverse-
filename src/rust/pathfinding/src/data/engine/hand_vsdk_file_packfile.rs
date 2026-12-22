@@ -16,7 +16,7 @@ pub struct StringPool {
 }
 const _: () = assert!(core::mem::size_of::<StringPool>() == 24);
 
-// BY HAND: start-up
+// start-up: StringPool::StringPool() stores only zeros: the zero start value is it (data_c)
 #[export_name = "packfile_string_pool"]
 pub static mut packfile_string_pool: StringPool = unsafe { core::mem::zeroed() };
 

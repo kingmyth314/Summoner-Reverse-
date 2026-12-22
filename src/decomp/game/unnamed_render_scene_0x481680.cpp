@@ -626,6 +626,10 @@ extern console_command ccmd_Cull_ground_too;
 #else
 console_command ccmd_Cull_ground_too("Cull_ground_too", "Toggles Cull_ground_too", cmd_Cull_ground_too);   // 0x22f9dd0
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(render_scene)
+#endif
 
 #ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_RENDER_SCENE
