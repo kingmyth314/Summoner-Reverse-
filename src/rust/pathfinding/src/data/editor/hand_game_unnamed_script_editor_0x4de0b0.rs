@@ -285,7 +285,7 @@ pub struct console_command {
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
 // start-up (helper_b, 2026-12-21): the constructor's 33 records as the start value (script_action_names order; rs_startup_script_editor
-// stores the same values again)
+// stores them only without this group)
 #[export_name = "script_action_default_table"]
 #[rustfmt::skip]
 pub static mut script_action_default_table: Al16<[script_action_defaults; 33]> = Al16([
@@ -324,7 +324,7 @@ pub static mut script_action_default_table: Al16<[script_action_defaults; 33]> =
     script_action_defaults { arg0c: 1, arg10: 0, flag14: 0, needs_nav: 0, has_params: 0 },
 ]);
 
-// start-up (helper_b, 2026-12-21): RealtimeTimer::RealtimeTimer's -1 as the start value (rs_startup_script_editor stores it again)
+// start-up (helper_b, 2026-12-21): RealtimeTimer::RealtimeTimer's -1 as the start value (rs_startup_script_editor stores it only without this group)
 #[export_name = "script_editor_status_timer"]
 pub static mut script_editor_status_timer: RealtimeTimer = RealtimeTimer { value: -1 };
 
