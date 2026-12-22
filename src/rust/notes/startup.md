@@ -200,3 +200,12 @@ helper_a's group `editor` (369d1d2b; `RUST_DATA_EDITOR_AUTO` / `_HAND`) makes Ru
     `ccmd_remove_nav +16`.
   - The state trace of the same run is identical, and `data-check` passes both. By design, data-check compares only the size, alignment
     and kind of a start-up object, so a start-up value is the globals image's to check.
+- **The editor scenarios** (editor agent, 2026-12-21 22:18, `R13\editor\results\helper_b-437f9751.txt`). All 13 scenarios, settled against
+  `--rust --data editor_auto,editor_hand`:
+  - the written files are byte-identical in all 13;
+  - the state, pictures, screen, files, GL, sound and table image traces and the captures are identical in all 13;
+  - GrTrace differs in 11. It also differs between two runs of the settled build (stale vertex flags of the editor's line markers; editor_world
+    settles it), so it is not counted.
+
+  Verdict: PASS. Also seen: the folder's peak growth during a run is about 1 MB on the Rust build and about 40 KB on settled. What the extra
+  file is was not looked at (**Unknown**).
