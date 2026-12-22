@@ -308,3 +308,68 @@ read others again and differed at every point. The game was never wrong (its sou
   `char_types_initialized` are folded or dropped by clang). `winmain`: all identical; `init`: the same three explained objects as plain
   `--rust`. The images now also compare read-only objects (from the exe file, relocated to where the exe was loaded), so an object one
   build keeps read-only and the other writable is compared too.
+
+## The table image in Rust (round 14 stage 1, 2026-12-22, table_image)
+
+Round 14's plan ([round14-plan.md](round14-plan.md), stage 1: the instruments) moves the writer of the table image to Rust; the C++ writer
+(`modern/table_image.cpp`) stays whole as the reference.
+
+| Part | File |
+|---|---|
+| the writer | `src/rust/pathfinding/src/table_image.rs` (feature `table_image`, define `RUST_TABLE_IMAGE`; both set by `--rust`, `--rust-check`, `--retire`) |
+| the schema (generated) | `src/rust/pathfinding/src/table_image/schema.rs`, from `schema-gen.cpp` and `schema-gen.mjs` beside it |
+| the glue | `src/decomp/modern/rust_table_image.cpp`; the list of globals `include/engine/rust/table_image_rust.h` (`TI_GLOBALS`) |
+
+**Which writer:** `[Debug] RustTraces` (helper_a, step 0): 0 the C++ (the default in stage 1), 1 the Rust, 2 both on the same points, the
+C++ first. Under 2 the Rust file is the C++ one's name with `.rs` before the extension (`agent\tableimage.rs.txt`, and under repro-run
+`agent\repro-tableimage.rs.txt`). The two files must be byte-identical. The Rust's log lines start `table image (rust):`.
+
+### The schema: clang's `__builtin_dump_struct` written down
+
+The C++ hashes a record from the calls `__builtin_dump_struct` makes to its callback: the field names, the type texts, the conversions.
+Rust has nothing like it. `schema-gen.cpp` (a tools-only program, compiled with the same headers and defines as the game) asks clang for
+the same calls on a probe buffer for each of the 76 record types the C++ dumps (54 table types, the 22 of the registry `ti_types`), and
+`schema-gen.mjs` writes them to `schema.rs` with where each value lies:
+- **Where:** pass k sets the probe's bit B when bit k of B is set, so a value read in pass k has, in its bit 0, bit k of the field's first
+  bit index. Up to 14 passes (the largest record has 1,800 bytes) give every scalar's bit offset (bit-fields included). An array, or a record clang cannot print (`vector3` has a
+  copy constructor), is passed as `*%p`: its address, so its offset directly.
+- **How wide:** from the conversion (`%hhd` 1, `%hd` 2, `%d` 4, `%lld` 8; `bool` 1; `%c`, an enum of one byte), checked with a pass where
+  every bit is set (an unsigned value then has as many bits set as it is wide; a float, converted to double, has its 29 low bits zero).
+- **Checked:** every pass must make the same calls; offsets must lie inside the record. **Observed 2026-12-22:** a `bool` reads as
+  (byte != 0) in the generator, so passes 0 to 2 (bytes 0x55, 0x33, 0x0f) say 1; its byte comes from the passes from 3 on.
+- `schema.rs` also has, for the hand-written walkers, the offset, size and signedness of each member they read (`MEM`), the constants
+  (`VAL`), and each global's size and array count (`GLOBAL`). The generator's output is the same with the experimental defines alone and
+  with the `--rust` build's (Observed 2026-12-22).
+- **Regenerate** after a header change of a type the image reads: `node src/rust/pathfinding/src/table_image/schema-gen.mjs`. At start the
+  Rust compares each global's size with the glue's `sizeof` (`rs_ti_global_sizes[]`) and stays off with an error line if one differs.
+
+Facts about clang's dump found on the way (Observed 2026-12-22, llvm-mingw 20260908, `-std=c++14`):
+- The top-level record ends with `"}\n"` (no `%s`), so `ti_cb` never pops for it; a nested record ends with `"%s}\n"`.
+- A named union member's type text is its name (`NU`), so only an unnamed union (`union (unnamed ...)`) sets the path's union flag. None
+  of the 76 types has one: their unions are anonymous and listed as the record's own members.
+- An enum of one byte is printed with `%c`; strings with `"%.32s"`; a `__ptr32 __uptr` pointer's text is `T * __uptr` (no `__ptr32`).
+
+### A device the C++ has without meaning to: the upper half of a 32-bit text pointer
+
+A `char *PTR32` member (`effect_base::name`, `script_action::text`, `ca_trigger::name`) reaches `ti_cb` as a 64-bit `%s` argument, but
+clang stores only its 4 bytes into the argument's stack slot (`movl %eax, 0x20(%rsp)`, Observed in `modern_table_image.obj`). The upper
+half is what the previous 64-bit argument left in the same slot: for `script_action::text`, the upper half of `nav` (the 8 bytes before
+it); for `effect_base::name`, a bit-field's width (0). The C++ does not mask a `%s` value (it masks `%p`), so that is the pointer it
+reads. The Rust keeps the slot's upper half per dump (`Slot` in `table_image.rs`) and builds the same value. If a 32-bit text came before
+any 64-bit argument of its dump (none does in the 76 types), the Rust takes 0 and says so once in the log.
+
+### The rest
+
+Line by line as the C++: the walkers, the 71 tables with their skip lists, the ranges, the address table (`.addr`, sorted with the C
+runtime's `qsort` so equal keys end in the same order), the gamesound statics by their COFF symbols, the file (the C runtime's `fopen` in
+text mode, as the C++). Numbers are formatted in Rust, floats (`%.9g`, `%.17g`) by the C runtime's `_snprintf` (the C++'s own formatter).
+The fault handler `veh` is registered from Rust (`AddVectoredExceptionHandler`, `extern "system"`); like the C++ one it logs the table,
+record, field and address and lets the game crash (`EXCEPTION_CONTINUE_SEARCH`). Under `RustTraces=2` both are registered; each logs only
+while its own writer walks.
+
+**Planted faults** (test only, `[Debug] RustTableImageFault=N`, the Rust writer only): 1 the record hash seed `FNV0 ^ 1`, 2 the field
+`weight_mult` of `materials` skipped, 3 the point number one higher. Each changes the Rust file from the first point on.
+
+**Unit tests** (`cargo test --features table_image`, the difftest of the pure parts against the C runtime): decimal and hex numbers and
+`%.9g`/`%.17g` against `_snprintf` (200,000 random values), the comma lists against the C++'s `strstr` loop, the `.addr` lines against
+`sscanf`, FNV-1a's test vector, and the schema's own consistency.

@@ -29,6 +29,13 @@
 #include <ctype.h>
 #include "modern/modern.h"
 
+// Round 14 stage 1 (2026-12-22): with the Rust writer (RUST_TABLE_IMAGE) this file is the C++ writer, kept whole as the
+// reference; modern/rust_table_image.cpp defines the public names and calls these under [Debug] RustTraces 0 and 2.
+#ifdef RUST_TABLE_IMAGE
+#define modern_table_image_frame cpp_modern_table_image_frame
+#define modern_table_image_level cpp_modern_table_image_level
+#endif
+
 #if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD)
 
 #include "experimental/experimental.h"

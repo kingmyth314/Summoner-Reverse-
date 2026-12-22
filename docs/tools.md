@@ -1136,6 +1136,17 @@ Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 
 | `[Debug] RustHost=0\|1` | the host's side for stage 2: 1 the Rust host (the default in builds with `RUST_HOST`, set by `--rust`, `--rust-check` and `--retire`), 0 the C++ host; always 0 in the other builds. Accessors `modern_rust_host()`, `glue::rust_host()`. **Observed 2026-12-22:** nothing reads it yet |
 | `link-build --rust` (also `--rust-check`, `--retire`) | also defines `RUST_TRACES_A`, `RUST_TRACES_B`, `RUST_TABLE_IMAGE`, `RUST_DS_TRACE`, `RUST_GL_TRACE` and `RUST_HOST`, and builds the crate with the instruments' cargo features `traces_a`, `traces_b`, `table_image`, `ds_trace`, `gl_trace` (`tools/rust-build.mjs` `INSTRUMENTS`; `spike-build.mjs` maps the defines back to the features) |
 
+### Round 14, the table image in Rust (added 2026-12-22, table_image)
+
+Notes: [src/rust/notes/table_image.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/table_image.md), section "The table image in Rust".
+
+| Key or tool | What |
+|---|---|
+| `[Debug] TableImage=1` with `RustTraces=1` or `2` (builds with `RUST_TABLE_IMAGE`: `--rust`, `--rust-check`, `--retire`) | the Rust writer of the table image (`src/rust/pathfinding/src/table_image.rs`) writes it: under 1 instead of the C++ (same file), under 2 beside it (`agent\tableimage.rs.txt`; under repro-run `agent\repro-tableimage.rs.txt`); `cmp` the pair or `table-image-diff` it. The other `TableImage*` keys work the same; log lines start `table image (rust):` |
+| `[Debug] RustTableImageFault=1\|2\|3` (test only) | a planted fault in the Rust writer: 1 the record hash seed, 2 `materials`' field `weight_mult` skipped, 3 the point number one higher. Each makes the `.rs` file differ from the C++ one from the first point |
+| `node src/rust/pathfinding/src/table_image/schema-gen.mjs [--defines FILE]` | regenerates `table_image/schema.rs`: clang's `__builtin_dump_struct` calls for the 76 record types the table image dumps, with every value's place found by bit-index probes, and the members, constants and globals the walkers read. Run it after a header change of such a type (the Rust stays off with an error line when a global's size differs) |
+| `cargo test --features table_image` (in `src/rust/pathfinding`) | the writer's number formatting against `_snprintf`, its comma lists against the C++'s `strstr` loop, the `.addr` parsing against `sscanf`, the schema's consistency |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).

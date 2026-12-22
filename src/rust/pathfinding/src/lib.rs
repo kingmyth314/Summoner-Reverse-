@@ -244,6 +244,9 @@ pub mod editor_files;
 pub mod editor_windows;
 #[cfg(feature = "search")]
 pub mod editor_world;
+// Round 14 stage 1 (2026-12-22): the instruments in Rust. The table image writer (modern/table_image.cpp; notes/table_image.md).
+#[cfg(feature = "table_image")]
+pub mod table_image;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]
