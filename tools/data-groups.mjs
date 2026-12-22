@@ -32,8 +32,10 @@ export const GROUPS = ["first", ...RULES.map((r) => r[0]), "editor"];
 export const groupOf = (u) => EDITOR.includes(u) ? "editor" : unitClass(u) !== "game" ? null : FIRST.includes(u) ? "first" : RULES.find((r) => r[1].test(u))[0];
 
 // --data LIST: "first_auto,ui_hand", "auto" (every group's AUTO), "all". Returns the sorted switch names, or throws.
+// A group's HAND brings its AUTO with it (2026-12-21, the lead after data_c: hand objects point at file statics that only the AUTO half
+// exports, engine_hand at two of them); parseData(list, added) lists the AUTO switches it added.
 export const SWITCHES = GROUPS.flatMap((g) => [`${g}_auto`, `${g}_hand`]);
-export function parseData(list) {
+export function parseData(list, added = []) {
   const out = new Set();
   for (const n of (list || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)) {
     if (n === "all") SWITCHES.forEach((s) => out.add(s));
@@ -42,5 +44,6 @@ export function parseData(list) {
     else throw new Error(`unknown data switch ${n} (auto, all, ${SWITCHES.join(", ")})`);
   }
   if (!out.size) throw new Error("no data switch given");
+  for (const h of [...out].filter((x) => x.endsWith("_hand"))) { const a = h.replace(/_hand$/, "_auto"); if (!out.has(a)) { out.add(a); added.push(a); } }
   return SWITCHES.filter((s) => out.has(s));
 }

@@ -266,7 +266,7 @@ if (dataPilot && !rust) { console.error("--define RUST_DATA_PILOT needs --rust (
 let dataSwitches = [];
 if (flag("--data")) {
   if (!rust) { console.error("--data needs --rust, --rust-check or --retire"); process.exit(2); }
-  try { dataSwitches = parseData(opt("--data")); } catch (e) { console.error("--data: " + e.message); process.exit(2); }
+  try { const added = []; dataSwitches = parseData(opt("--data"), added); if (added.length) console.log(`--data: ${added.join(", ")} added (a group's HAND needs its AUTO)`); } catch (e) { console.error("--data: " + e.message); process.exit(2); }
   defines.push(...dataSwitches.map((s) => "RUST_DATA_" + s.toUpperCase()));
 }
 if (!flag("--data") && defines.some((d) => /^RUST_DATA_\w+_(AUTO|HAND)$/.test(d))) { console.error("use --data, not --define RUST_DATA_*: the Rust side needs its cargo feature"); process.exit(2); }
