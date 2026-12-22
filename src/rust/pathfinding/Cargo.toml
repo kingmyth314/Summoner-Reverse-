@@ -59,6 +59,13 @@ data_engine_auto = ["data"]
 data_engine_hand = ["data"]
 data_editor_auto = ["data"]
 data_editor_hand = ["data"]
+# Round 14 stage 1 (2026-12-22, notes/round14-plan.md): the instruments (trace and image writers), one feature per lane, each with
+# the C++ define RUST_<NAME> (tools/rust-build.mjs INSTRUMENTS); link-build sets them with --rust, --rust-check and --retire.
+traces_a = ["search"]
+traces_b = ["search"]
+table_image = ["search"]
+ds_trace = ["search"]
+gl_trace = ["search"]
 
 [profile.release]
 panic = "abort"

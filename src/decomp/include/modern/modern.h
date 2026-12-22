@@ -38,6 +38,17 @@ const char *modern_ini_path();                 // summonerfix.ini beside the exe
 const char *modern_save_folder();              // "savetest" with [Debug] TestSaves=1, else NULL (the original's)
 void *modern_sum_va(unsigned int sum_addr);    // a Sum.exe address in this exe (the address table), NULL if unknown
 void modern_log(const char *fmt, ...);         // summonerfix.log beside the exe (the test tools read it)
+// Round 14 (2026-12-22, src/rust/notes/round14-plan.md, step 0): the switches read once in modern_host_init, 0 when the
+// host is off (SummonerFix loaded). C names: the Rust twins in src/rust/pathfinding/src/glue.rs call them.
+// [Debug] RustTraces=0|1|2: who writes the trace and image files: 0 the C++ writer (the default in every build in stage 1),
+// 1 the Rust writer only, 2 both (the Rust one writes the same name with ".rs" before the extension).
+extern "C" int modern_rust_traces();
+// The Rust writer's file name under RustTraces=2: "dir\\trace.txt" -> "dir\\trace.rs.txt" (no extension: ".rs" appended).
+// Returns the length written (out NUL-terminated), or -1 if it does not fit.
+extern "C" int modern_rust_trace_path(const char *path, char *out, int size);
+// [Debug] RustHost=0|1 (plan step 0 item 1): 0 the C++ host, 1 the Rust host; default 1 in builds with RUST_HOST (--rust,
+// --rust-check, --retire), always 0 in the others. Stage 1: nothing reads it yet (stage 2's host lanes do).
+extern "C" int modern_rust_host();
 
 // ---- display.cpp ----
 void modern_window_setup(HWND hwnd);           // gr_init's windowed branch: the output window
