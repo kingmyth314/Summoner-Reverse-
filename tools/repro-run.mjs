@@ -18,6 +18,12 @@
 // TRACE.globals.bin; compare with tools/table-image-diff.mjs and tools/globals-image-diff.mjs (round 12, 2026-12-20; the
 // image's second form, round 13). --startuplists: the start-up lists at WinMain ([Debug] StartupLists, modern/startup_lists.cpp),
 // copied to TRACE.startup.txt; compare with tools/startup-lists-diff.mjs (round 13, 2026-12-21).
+// --vkvalidate: the run under the Vulkan renderer with the Khronos validation layer ([Display] Renderer=Vulkan, [Debug] VulkanValidation=1;
+// round 14, 2026-12-22). The screen mode is left as the folder has it, except that Mode=Exclusive becomes Window (never a display-mode
+// change). Afterwards summonerfix.log (the host deletes it at each start, so it is this run's) is read: its validation errors and warnings are counted into the summary
+// ("vkvalidate: ..." line) and written to TRACE.vkval.txt (the counts, per message id, then the messages without their times). The exe
+// logs only its first 200 messages; a count of 200 means "at least". A run whose log never says "validation layer on" fails.
+// --vkcount LOG --out TRACE: no run, the same count from a summonerfix.log kept from an earlier run.
 // --pixref TRACE.pix.txt: with --pixtrace, the pictures that differ from that run's are saved too, as TRACE.odd-EPOCH-FRAME.bmp;
 // --pixsave FRAME: that frame's picture is.
 // --log FILE: the agent's whole answer to the script (every command's output: party, flag, npcdead ... lines).
@@ -39,6 +45,8 @@ const flag = (name) => args.includes(`--${name}`);
 const game = resolve(opt("game", process.env.SUMMONER_GAME || join(repo, "Summoner")));
 const exe = opt("exe", process.env.SUMMONER_EXE || "Sum.exe");
 const save = opt("save"), scriptFile = opt("script"), out = opt("out");
+// --vkcount LOG --out TRACE: no run; counts the validation messages of a summonerfix.log kept from an earlier run (as --vkvalidate does).
+if (opt("vkcount") && out) process.exit(vkSummary(resolve(opt("vkcount"))) ? 0 : 1);
 if (!save || !scriptFile || !out) {
   console.error("usage: node tools/repro-run.mjs --save SAVE --script SCRIPT --out TRACE [--frames N] [--seed N] [--dt 1/60] [--every N] [--dump-from A --dump-to B] [--pace] [--game DIR] [--exe NAME]");
   process.exit(2);
@@ -52,6 +60,8 @@ const extra = [["pixtrace", "PixTrace", opt("pixtrace"), "repro-pixtrace.txt", "
   ["grtrace", "GrTrace", "1", "repro-grtrace.txt", ".gr.txt"], ["tableimage", "TableImage", "1", "repro-tableimage.txt", ".tables.txt"],
   ["globalsimage", "GlobalsImage", "1", "repro-globalsimage.bin", ".globals.bin"], ["startuplists", "StartupLists", "1", "repro-startuplists.txt", ".startup.txt"]].filter(([o]) => flag(o));
 if (flag("pixtrace") && !(Number(opt("pixtrace")) > 0)) { console.error("--pixtrace needs a number of frames"); process.exit(2); }
+const vkValidate = flag("vkvalidate");
+const hostLog = join(game, "summonerfix.log");   // modern/host.cpp's log: deleted at each start, so the whole file is this run's
 const oddPictures = () => readdirSync(agentDir).filter((f) => /^pixodd-\d+-\d+\.bmp$/.test(f));     // modern/pix_trace.cpp's
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -131,6 +141,12 @@ try {
   if (flag("pixref")) text = setIni(text, "Debug", "PixTraceRef", resolve(opt("pixref")));
   if (flag("pixsave")) text = setIni(text, "Debug", "PixTraceSave", opt("pixsave"));
   for (const f of oddPictures()) unlinkSync(join(agentDir, f));
+  if (vkValidate) {
+    text = setIni(text, "Display", "Renderer", "Vulkan");
+    text = setIni(text, "Debug", "VulkanValidation", "1");
+    const mode = /^\[Display\][^[]*?^Mode=(.*)$/m.exec(text);
+    if (mode && /^\s*exclusive\s*$/i.test(mode[1])) text = setIni(text, "Display", "Mode", "Window");
+  }
   text = setIni(text, "Game", "SkipIntroMovies", "1");          // frame mode routes key presses to the frame loop
   text = setIni(text, "Experimental", "Autosave", "0");
   writeFileSync(ini, text, "latin1");
@@ -184,4 +200,27 @@ try {
   copyFileSync(backup, ini);
   unlinkSync(backup);
 }
+if (vkValidate && !vkSummary(hostLog)) code = 1;
 process.exit(code);
+
+// --vkvalidate: the validation messages this run added to summonerfix.log (modern/vk_device.cpp's vk_debug_callback logs
+// "vulkan: ERROR <message>" or "vulkan: warning <message>", its first 200 per run).
+function vkSummary(log) {
+  const text = existsSync(log) ? readFileSync(log, "latin1") : "";
+  const lines = text.split(/\r?\n/).map((l) => l.replace(/^\d\d:\d\d:\d\d\.\d{3} /, ""));
+  const on = lines.some((l) => l === "vulkan: validation layer on");
+  const msgs = lines.filter((l) => /^vulkan: (ERROR|warning) /.test(l));
+  const errors = msgs.filter((l) => l.startsWith("vulkan: ERROR ")).length, warnings = msgs.length - errors;
+  const ids = new Map();
+  for (const l of msgs) {
+    const id = (/\b(VUID-[\w.:-]+|UNASSIGNED-[\w.:-]+|BestPractices-[\w.:-]+|SYNC-[\w.:-]+)/.exec(l) || [, "(no id)"])[1];
+    const k = `${l.startsWith("vulkan: ERROR ") ? "ERROR" : "warning"} ${id}`;
+    ids.set(k, (ids.get(k) || 0) + 1);
+  }
+  const capped = msgs.length >= 200 ? " (the exe logs 200 at most: at least this many)" : "";
+  const line = on ? `vkvalidate: ${errors} errors, ${warnings} warnings${capped}` : "vkvalidate: the validation layer did not start (no \"validation layer on\" in the log): not counted";
+  console.log(line);
+  writeFileSync(out + ".vkval.txt", [line, ...[...ids].sort().map(([k, n]) => `${n} ${k}`), "", ...msgs].join("\n") + "\n");
+  console.log(`vkvalidate: ${out}.vkval.txt`);
+  return on;
+}
