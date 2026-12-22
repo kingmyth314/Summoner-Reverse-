@@ -177,7 +177,26 @@ identical; each planted fault caught.
 
 **Observed 2026-12-22** (2 seeds, 1,500 frames, 100,000 doubles; the first run of the test): the printer 0 differences in
 200,080 numbers; both seeds identical (1,078,966 bytes with 12,867 C lines and three epochs; 293,513 bytes); 0 against 1
-identical; faults 1, 2 and 3 caught at the first frame line they touch.
+identical; faults 1, 2 and 3 caught at the first frame line they touch. The default run (8 seeds of 3,000 frames, 752 to 842
+check-mode comparisons each, 1 to 10 epochs, `GlTraceLast` in two, C lines in four with up to 49,089 lines; 400,000 doubles):
+all identical, the printer 0 differences in 800,080 numbers, the three faults caught. **Negative control** (not committed): with
+the replay test taken out of the C++ shims (`GLT_RS` calling the Rust in a replay too), both seeds of a short run differ at
+the first frame, in the dual pair and between `RustTraces=0` and `1`: the test sees the recorder's replays.
+
+**In the game, Observed 2026-12-22** (the game agent, code g1 = 1c714469, under OpenGL, `R14\game\results\gl-SUMMARY.txt`):
+- 18 scenarios (fog by console twice, lightmaps (multitexture), `walk-masad`, `writer-tex-formats`, two save and reload scenarios
+  (the thumbnail's `glReadPixels`), level changes (`writer-sound-level-change`, `lights-spot-captures`, `levels48`,
+  `characters-levels`), fights, effects, the world map, menus, a cutscene): settled against `--rust` identical in every trace
+  (`levels48`: the known `pf_grid` table difference), and in the `--rust` run with `RustTraces=2` `gltrace.txt` and
+  `gltrace.rs.txt` byte-identical in 18 of 18.
+- With C lines (`GlTraceDumpFrom=1`, `GlTraceDumpTo=400`) on `writer-console-snow` and `game-lightmaps-walk`: identical (201 MB and
+  83 MB, 3.2 million C lines, the `%.9g` of `Ortho`, `Fogf`, `Fogfv`, `ClearDepth`, `DepthRange` and the `%g` of the draws' first
+  vertex among them). 34 of the 48 entry points appear in those frames; not in them: `AlphaFunc`, `CullFace`, `GetIntegerv` and
+  `GetString` (called at start-up, before the first epoch: followed, not recorded), `ReadBuffer` / `ReadPixels` (save thumbnails),
+  `Begin`, `Color4ubv`, `Vertex2i`, `Vertex3f`, `End` (the line drawing), `TexSubImage2D` (a dirty texture's update), and
+  `ArrayElement` and `PushMatrix`, which have no caller in the game (`gl_set_vertex_arrays`, `gr_opengl_setup_view`; Observed in
+  `vsdk/gr_opengl.cpp`). Those are covered by the difftest; in the game only through the F lines' hashes (Inferred).
+- Faults 1, 2 and 3 caught in each of the three scenarios they ran on (fault 2 on the lightmaps walk too: that level sets the fog colour).
 
 **Planted faults** `[Debug] RustGlTraceFault=1..3` (the Rust writer only, test only): 1 the pixel hash of an upload starts
 from a wrong seed (every frame with an upload); 2 `Fogfv` leaves out the fog colour's alpha (frames that set the fog colour:
