@@ -172,8 +172,8 @@ char *ui_inputbox::get_text()
     int k = ans_int(1, 10);
     if (k < 4) {
         static const char *const nums[] = { "0", "1", "0.05", "0.1", "2.5", "-3", "12", "999", "1001", "7.25", "", "100",
-                                            "0.0", "abc", "1e3", "64" };
-        strcpy(t, nums[ans_int(2, 16)]);
+                                            "0.0", "abc", "1e3", "64", "0.15", "0.19", "0.2", "0.25" };
+        strcpy(t, nums[ans_int(2, 20)]);
     } else if (k < 9) {
         const char *n = names[ans_int(3, 48)];
         int len = (int)strlen(n);
@@ -242,7 +242,8 @@ ui_listbox_entry *ui_listbox::add_entry(const char *text, int font, int indent, 
 {
     call(41, this); lg(sh(text)); lg(font); lg(indent); lg(wrap); lg(spacing);
     ui_listbox_entry *e = (ui_listbox_entry *)entry_pool[entry_pool_n++ % POOL_ENTRIES];
-    e->text = (char *)text;   // the caller's pointer (kept only for the world: compared as a value)
+    // The text's hash in the text field (the world compares it): a text entry copies the text, so only its contents matter.
+    e->text = (char *)(uintptr_t)sh(text);
     return e;
 }
 void ui_listbox::clear() { call(42, this); }
@@ -253,6 +254,7 @@ void ui_listbox::clear_selection() { call(46, this); }
 // An entry of its ring, or one of the pool, or none (only for the functions that test for none: the others read the
 // selection of a list box event, which has one).
 static bool selected_may_be_null;
+static int ring_used;   // the ring entries in use (each has a text)
 ui_listbox_entry *ui_listbox::get_selected()
 {
     call(47, this);
@@ -261,7 +263,7 @@ ui_listbox_entry *ui_listbox::get_selected()
     if (k == 0 && !selected_may_be_null)
         k = 1;
     if (k == 0 || e == &entries)
-        return k == 0 ? NULL : (ui_listbox_entry *)ring_pool[ans_int(2, RING_ENTRIES)];
+        return k == 0 ? NULL : (ui_listbox_entry *)ring_pool[ans_int(2, ring_used)];
     for (int i = ans_int(3, 4); i > 0 && e->next != &entries; i--)
         e = e->next;
     return e;
@@ -669,6 +671,11 @@ static void random_world()
         prev->next = h;
         h->prev = prev;
     }
+    ring_used = r > 0 ? r : 1;
+    if (r == 0) {
+        memset(ring_pool[0], 0, ENTRY_SIZE);
+        ((ui_listbox_entry *)ring_pool[0])->text = names[0];
+    }
     script_editor_mode = ri(SE_NUM_MODES);
     for (int i = 0; i < SE_NUM_MODES; i++)
         script_editor_mode_names[i] = names[ri(48)];
@@ -784,7 +791,10 @@ int main(int argc, char **argv)
         args_t a;
         static const int events[] = { 4, 0x0c, 0x13, 0x14, 0x15, 0x18, 0x19, 0x12, 3 };
         a.event = ri(8) ? events[ri(9)] : ri(0x20);
-        a.value = ri(0x18);
+        if (ri(4) == 0)
+            a.event = UI_EVENT_PRESSED;
+        // Often the id of a gadget the callbacks test for.
+        a.value = ri(10) < 6 ? id_elements[ri((int)(sizeof id_elements / sizeof id_elements[0]))]->id : ri(0x18);
         static const char *const texts[] = { "", "1", "1.", "1.5", "12.25", ".", "a.b", "..", "3" };
         strcpy(a.text, texts[ri(9)]);
         a.c = "0.5a"[ri(4)];

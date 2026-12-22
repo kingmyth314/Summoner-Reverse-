@@ -5,12 +5,12 @@
 // from a hash of the case and the call's place. See src/rust/pathfinding/src/editor_windows/difftest.cpp. No game files.
 // Made from tools/rust-options-difftest.mjs (round 9).
 //
-//   node tools/rust-editor_windows-difftest.mjs [--cases N (420000)] [--seed S (1)] [--no-run] [--stubs] [--mutate NAME|all]
+//   node tools/rust-editor_windows-difftest.mjs [--cases N (420000)] [--seed S (1)] [--no-run] [--stubs] [--mutate NAME[,NAME..]|A-B|all]
 //
 // --mutate NAME: the negative control. The unit is copied into the build folder with one deliberate one-line change in
 // function NAME (the table below; never in the source tree), and the test must report differences for that function.
 // --mutate all runs every mutant in turn (42,000 cases each) and prints one line per mutant; exit code 0 only if every
-// mutant was caught.
+// mutant was caught. A-B runs the table's rows A to B - 1 (0-41), a comma list those functions (about 45 s a mutant).
 //
 // The Rust module is compiled alone with rustc (src/rust/pathfinding/src/editor_windows/difftest_root.rs, with
 // editor_shared.rs). The unit is compiled with RUST_EDITOR_WINDOWS (the lane's bodies become cpp_<name>); the glue is not
@@ -174,14 +174,15 @@ if (!mut) {
   process.exit(r.status ?? 1);
 }
 
-const list = mut === "all" ? MUTANTS : MUTANTS.filter((m) => m[1] === mut);
+const list = mut === "all" ? MUTANTS : /^\d+-\d+$/.test(mut) ? MUTANTS.slice(...mut.split("-").map(Number))
+  : MUTANTS.filter((m) => mut.split(",").includes(m[1]));
 if (!list.length) { console.error(`no mutant for ${mut}; known: ${MUTANTS.map((m) => m[1]).join(", ")}`); process.exit(2); }
 let missed = 0;
 for (const m of list) {
   const file = join(out, `mutant-${m[0]}.cpp`);
   writeFileSync(file, mutate(readFileSync(units[m[0]], "utf8"), m));
   const { exe } = build({ ...units, [m[0]]: file }, "-mutant");
-  const r = spawnSync(exe, [opt("--cases", mut === "all" ? "42000" : "420000"), opt("--seed", "1")], { encoding: "latin1" });
+  const r = spawnSync(exe, [opt("--cases", "42000"), opt("--seed", "1")], { encoding: "latin1" });
   const row = new RegExp(`^\\s+${m[1]}\\s+(\\d+) calls\\s+(\\d+) differences`, "m").exec(r.stdout || "");
   const total = /(\d+) differences\s*$/m.exec((r.stdout || "").split("\n").find((l) => l.startsWith("editor_windows difftest total")) || "");
   const caught = row && Number(row[2]) > 0;
