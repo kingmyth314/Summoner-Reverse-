@@ -118,7 +118,7 @@ can fill the disk (C221), so each run checks the lines it needs first and has a 
 round.
 
 **Players:** the editor's windows never got input in v1.40. The Rust build does what the C++ does: agent mode only, unless the owner
-decides otherwise.
+decides otherwise. *Owner, 2026-12-21: all versions get the editor, after the port works in Rust; this round keeps agent mode.*
 
 ## Loose ends of round 12 (one agent)
 
