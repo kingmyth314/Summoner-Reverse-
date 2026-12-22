@@ -212,6 +212,8 @@ struct range {
     void *p;
     size_t n;
     unsigned char *a, *b, *save;
+    size_t *dyn;          // the size in use (the arenas), else n
+    size_t na, nb;        // the sizes kept after each side
 };
 static range ranges[64];
 static int n_ranges;
@@ -224,22 +226,50 @@ static void add_range(const char *name, void *p, size_t n)
     r.a = (unsigned char *)malloc(n);
     r.b = (unsigned char *)malloc(n);
     r.save = (unsigned char *)malloc(n);
+    r.dyn = NULL;
 }
+static size_t rsize(const range &r) { return r.dyn ? *r.dyn : r.n; }
 #define RANGE(v) add_range(#v, (void *)&(v), sizeof(v))
+// The allocation arena is not saved: each side starts with it filled with 0xcd up to the high-water mark.
+static size_t d_hwm;
 static void world_save()
 {
     for (int i = 0; i < n_ranges; i++)
-        memcpy(ranges[i].save, ranges[i].p, ranges[i].n);
+        if (ranges[i].p != D)
+            memcpy(ranges[i].save, ranges[i].p, rsize(ranges[i]));
 }
 static void world_restore()
 {
     for (int i = 0; i < n_ranges; i++)
-        memcpy(ranges[i].p, ranges[i].save, ranges[i].n);
+        if (ranges[i].p != D)
+            memcpy(ranges[i].p, ranges[i].save, rsize(ranges[i]));
+    memset(D, 0xcd, d_hwm);
+}
+// A frame object's address (a stack address, different on the two sides) stored in the arenas, e.g. a file list node's link to
+// its head, is replaced by its construction index before the bytes are kept.
+static void normalize_frames(unsigned char *p, size_t n)
+{
+    for (size_t k = 0; k + 8 <= n; k += 8) {
+        uint64_t v;
+        memcpy(&v, p + k, 8);
+        int f = frame_id((const void *)v);
+        if (f >= 0) {
+            v = 0x3000000000ull + f;
+            memcpy(p + k, &v, 8);
+        }
+    }
 }
 static void world_keep(bool a)
 {
-    for (int i = 0; i < n_ranges; i++)
-        memcpy(a ? ranges[i].a : ranges[i].b, ranges[i].p, ranges[i].n);
+    if (d_pos > d_hwm)
+        d_hwm = d_pos;
+    normalize_frames(D, d_pos);
+    normalize_frames(W, w_pos);
+    for (int i = 0; i < n_ranges; i++) {
+        size_t n = ranges[i].p == D ? d_pos : rsize(ranges[i]);
+        memcpy(a ? ranges[i].a : ranges[i].b, ranges[i].p, n);
+        (a ? ranges[i].na : ranges[i].nb) = n;
+    }
 }
 
 // ---- The stand-ins --------------------------------------------------------------------------------------------------------------
@@ -1046,6 +1076,7 @@ int main(int argc, char **argv)
     chars[N_CHARS + 1] = &living_list_inactive;
     // The world ranges.
     add_range("W", W, W_SIZE);
+    ranges[0].dyn = &w_pos;
     add_range("D", D, D_SIZE);
     RANGE(script_objects); RANGE(script_object_count); RANGE(cutscene_script_objects); RANGE(cutscene_script_object_count);
     RANGE(navpoints); RANGE(navpoint_count); RANGE(cutscene_navpoints); RANGE(cutscene_navpoint_count);
@@ -1099,7 +1130,6 @@ int main(int argc, char **argv)
         for (int side = 0; side < 2; side++) {
             world_restore();
             d_pos = 0;
-            memset(D, 0xcd, 1 << 16);
             n_frames = 0;
             tf_line = 0;
             tf_after_skip = false;
@@ -1137,10 +1167,10 @@ int main(int argc, char **argv)
                 if (log_a.v[i] != log_b.v[i]) { at = i; break; }
         } else {
             for (int i = 0; i < n_ranges; i++)
-                if (memcmp(ranges[i].a, ranges[i].b, ranges[i].n) != 0) {
+                if (ranges[i].na != ranges[i].nb || memcmp(ranges[i].a, ranges[i].b, ranges[i].na) != 0) {
                     differ = true;
                     where = ranges[i].name;
-                    for (size_t k = 0; k < ranges[i].n; k++)
+                    for (size_t k = 0; k < ranges[i].na && k < ranges[i].nb; k++)
                         if (ranges[i].a[k] != ranges[i].b[k]) { at = (int)k; break; }
                     break;
                 }
