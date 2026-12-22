@@ -143,6 +143,8 @@ void rs_listbox_e_dtor(ui_listbox_entry *e);
 #ifdef _WIN64
 #include <stddef.h>
 // The Rust mirrors (listbox.rs) assert the same offsets.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(sizeof(ui_gadget) == 0x2b0 && offsetof(ui_gadget, owned) == 0x268, "listbox_rust: ui_gadget");
 static_assert(sizeof(ui_listbox_entry) == 0x58 && sizeof(ui_listbox_text_entry) == 0x158, "listbox_rust: entries");
 static_assert(offsetof(ui_listbox_entry, next) == 0x10 && offsetof(ui_listbox_entry, num_lines) == 0x3c &&
@@ -151,6 +153,7 @@ static_assert(sizeof(ui_listbox) == 0x390 && offsetof(ui_listbox, flags) == 0x2b
               offsetof(ui_listbox, selected) == 0x2f0 && offsetof(ui_listbox, entries) == 0x318 &&
               offsetof(ui_listbox, vscrollbar) == 0x370 && offsetof(ui_listbox, wrap_width_cb) == 0x388, "listbox_rust: ui_listbox");
 static_assert(offsetof(ui_slider_base, inc_button) == 0x2e0 && offsetof(ui_slider_base, dec_button) == 0x2e8, "listbox_rust: slider");
+#pragma clang diagnostic pop
 #endif
 
 #endif // RUST_LISTBOX

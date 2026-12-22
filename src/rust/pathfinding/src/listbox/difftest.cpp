@@ -184,8 +184,9 @@ void ui_gadget::init(ui_element *w, int t, int x, int y, int ww, int h, int id, 
     lg((uint64_t)y); lg((uint64_t)ww); lg((uint64_t)h); lg((uint64_t)id); lg(o);
     this->x = x; this->y = y; this->w = ww; this->h = h; this->window = w; this->owned = o; this->gadget_type = t;
 }
-int ui_gadget::get_screen_x(int off) { L2(20, (uintptr_t)this, off); return ans_int(20, 400) - 50 + off; }
-int ui_gadget::get_screen_y(int off) { L2(21, (uintptr_t)this, off); return ans_int(21, 300) - 50 + off; }
+// The gadget's own position mostly (the clicks then land in the list), else from the answer.
+int ui_gadget::get_screen_x(int off) { L2(20, (uintptr_t)this, off); return (ans_bool(20, 80) ? x : ans_int(20, 400) - 50) + off; }
+int ui_gadget::get_screen_y(int off) { L2(21, (uintptr_t)this, off); return (ans_bool(21, 80) ? y : ans_int(21, 300) - 50) + off; }
 bool ui_gadget::is_mouse_over() { L1(22, (uintptr_t)this); return ans_bool(22, 60); }
 bool ui_gadget::has_hotkey(int k) { L2(23, (uintptr_t)this, k); return ans_bool(23, 30); }
 void ui_gadget::set_focus() { L1(24, (uintptr_t)this); }
@@ -355,6 +356,11 @@ static void random_world()
     l->entry_spacing = rndi(4);
     l->hscroll_step = 1 + rndi(15);
     l->colors = &ui_listbox_colors.g0.c0;
+    // The colour sets (the shadow is drawn only when its alpha is not 0).
+    for (int i = 0; i < 8; i++)
+        (&ui_listbox_colors.g0.c0)[i].a = (unsigned char)(rndb(50) ? 0 : 1 + rndi(255));
+    for (int i = 0; i < 6; i++)
+        (&ui_listbox_entry_colors.g0.c0)[i].a = (unsigned char)(rndb(40) ? 0 : 1 + rndi(255));
     l->wrap_width_cb = rndb(20) ? test_width_cb : NULL;
     // The ring head's fields the constructor does not write (both sides read the same values).
     ui_listbox_entry *h = &l->entries;
@@ -589,7 +595,7 @@ int main(int argc, char **argv)
         if (tk < 4 && W.lb.p()->entries.next != &W.lb.p()->entries)
             snprintf(S1, sizeof S1, tk == 0 ? "%s" : tk == 1 ? " %s " : tk == 2 ? "%s  " : "%sq", pick_entry()->text);
         else if (tk == 9)
-            rnd_text(S1, 250, 290);
+            rnd_text(S1, 252, 258);
         else
             rnd_text(S1, 1, rndb(70) ? 8 : 18);
         if (f == 46 && strlen(S1) > 18)
