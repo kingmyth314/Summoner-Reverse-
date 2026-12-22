@@ -1991,6 +1991,11 @@ void script_editor_draw_marker(vector3 *pos, float height, matrix *orient, float
     p[4] = -orient->fvec + orient->uvec;
     for (i = 0; i < 5; i++) {
         p[i] = *pos + p[i] * size;
+#if defined(RUST_EDITOR_WORLD) || defined(SETTLE_UNINIT)
+        // SETTLE_UNINIT (round 13, 2026-12-21; src/rust/notes/editor_world.md): gr_rotate_vertex never writes _unk1a, and the
+        // original leaves it stale here; the OpenGL line ignores it, but GrTrace reads it. 0, as gr_line_3d_world writes it.
+        v[i]._unk1a = 0;
+#endif
         gr_rotate_vertex(&v[i], &p[i]);
     }
     gr_line_3d(&v[0], &v[1], mode);

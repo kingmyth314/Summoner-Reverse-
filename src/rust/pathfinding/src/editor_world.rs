@@ -117,7 +117,10 @@ pub struct IxRay {
     pub origin: V3,
     pub dir: V3,
 }
-/// gr_vertex (0x30 bytes): only sx, sy and flags are read here.
+/// gr_vertex (0x30 bytes): only sx, sy and flags are read here. The Rust starts every vertex at zero; the C++ under
+/// RUST_EDITOR_WORLD / SETTLE_UNINIT writes 0 to `_unk1a` (+0x1a), the one byte of a never-written local the trace reads
+/// (gr_rotate_vertex does not write it; the OpenGL line ignores it; GrTrace logs it): draw_marker, gr_draw_sphere,
+/// gr_draw_arrow_3d (2026-12-21, the lead's request).
 #[repr(C, align(8))]
 #[derive(Clone, Copy)]
 pub struct GrVertex(pub [u8; 0x30]);
@@ -194,7 +197,7 @@ pub const LO_POS: usize = 0x28;
 pub const LO_ORIENT: usize = 0x34;
 pub const LO_BBOX_MIN: usize = 0x64;
 pub const LO_BBOX_MAX: usize = 0x70;
-pub const MESH_RADIUS: usize = 0x30;
+pub const MESH_RADIUS: usize = 0x4c; // s3d_geometry::_unk30 (+0x30 in the 32-bit layout)
 // lc_entry, level_ambient, snd_sound, sound_emitter
 pub const LC_SIZEOF: usize = 0x110;
 pub const LA_EMITTER: usize = 0;
@@ -1365,8 +1368,10 @@ pub unsafe extern "C" fn rs_editor_world_handle_input() {
             };
             let mut hit = vv(0.0, 0.0, 0.0);
             ix_ray_plane(addr_of_mut!(script_editor_mouse_ray), &mut pl, &mut hit);
-            *height = (hit.y as f64 - (*s).pos.y as f64 + *height as f64) as f32;
-            if *height < 0.0 {
+            // The test is on the double before it is rounded (Observed: ucomisd in the 64-bit C++).
+            let hd = hit.y as f64 - (*s).pos.y as f64 + *height as f64;
+            *height = hd as f32;
+            if hd < 0.0 {
                 pos.y = hit.y - *height;
                 *height = 0.0;
             } else {
@@ -2498,15 +2503,18 @@ pub unsafe extern "C" fn rs_editor_world_ix_ray_sphere(hit: *mut V3, t: *mut f32
         *hit = (*ray).origin;
         return true;
     }
-    let mut tca = dot((*ray).dir, l);
-    if tca < 0.0 {
+    // Both tests are on the double before it is rounded (Observed: ucomisd in the 64-bit C++).
+    let d = (*ray).dir;
+    let tca_d = d.x as f64 * l.x as f64 + d.y as f64 * l.y as f64 + d.z as f64 * l.z as f64;
+    if tca_d < 0.0 {
         return false;
     }
-    let thc2 = (r2 as f64 - (c as f64 - tca as f64 * tca as f64)) as f32;
-    if thc2 < 0.0 {
+    let mut tca = tca_d as f32;
+    let thc2_d = r2 as f64 - (c as f64 - tca as f64 * tca as f64);
+    if thc2_d < 0.0 {
         return false;
     }
-    tca -= sqrtf(thc2);
+    tca -= sqrtf(thc2_d as f32);
     *t = tca;
     *hit = add((*ray).origin, mul((*ray).dir, tca));
     true

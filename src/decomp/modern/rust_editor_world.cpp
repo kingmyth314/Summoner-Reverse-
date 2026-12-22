@@ -45,7 +45,7 @@ EW_OFF(navpoint, name, 0); EW_OFF(navpoint, heading, 0x10); EW_OFF(navpoint, pos
 EW_OFF(navpoint, ground_height, 0x24); EW_OFF(navpoint, type, 0x28); EW_OFF(navpoint, level_item, 0x2c); EW_SIZE(navpoint, 0x30);
 EW_OFF(s3d_navpoint, orient, 0x8); EW_OFF(s3d_navpoint, pos, 0x2c); EW_SIZE(s3d_navpoint, 0x38);
 EW_OFF(lobj, name, 0); EW_OFF(lobj, mesh, 0x8); EW_OFF(lobj, flags, 0x10); EW_OFF(lobj, pos, 0x28); EW_OFF(lobj, orient, 0x34);
-EW_OFF(lobj, bbox_min, 0x64); EW_OFF(lobj, bbox_max, 0x70);
+EW_OFF(lobj, bbox_min, 0x64); EW_OFF(lobj, bbox_max, 0x70); EW_OFF(s3d_geometry, _unk30, 0x4c);
 EW_OFF(lc_entry, object, 0); EW_SIZE(lc_entry, 0x110);
 EW_OFF(level_ambient, emitter, 0); EW_OFF(level_ambient, pos, 4); EW_SIZE(level_ambient, 0x10);
 EW_OFF(snd_sound, min_range, 0x2c); EW_OFF(snd_sound, max_range, 0x30); EW_SIZE(snd_sound, 0x40);

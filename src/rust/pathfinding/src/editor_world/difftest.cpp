@@ -54,6 +54,31 @@
 // ---- Data the tool would stub too small, defined here -----------------------------------------------------------------
 script_object script_objects[MAX_SCRIPT_OBJECTS];
 char_info char_infos[256];
+// experimental/widescreen.cpp's cursor (the tool would take the exp_ names for functions).
+int exp_mouse_raw_x, exp_mouse_raw_y;
+
+// ---- A crash in one side is a result, not the end of the test: the access violation jumps back to the case loop ----------
+#include <windows.h>
+static void *crash_buf[5];
+static volatile int in_side;
+static LONG WINAPI crash_handler(EXCEPTION_POINTERS *e)
+{
+    if (in_side && e->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION) {
+        in_side = 0;
+        __builtin_longjmp(crash_buf, 1);
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+// Runs one side; true when it crashed.
+static bool __attribute__((noinline)) run_side(void (*fn)())
+{
+    if (__builtin_setjmp(crash_buf))
+        return true;
+    in_side = 1;
+    fn();
+    in_side = 0;
+    return false;
+}
 
 // ---- The call log and the answers -------------------------------------------------------------------------------------
 static uint64_t case_seed;
@@ -126,7 +151,7 @@ static void fill_bytes(void *p, size_t n, int id)
 #define NLO 4
 alignas(16) static unsigned char charmem[NCH][sizeof(Character)];
 alignas(16) static unsigned char lobjmem[NLO][sizeof(lobj)];
-alignas(16) static unsigned char meshmem[NLO][0x40];
+alignas(16) static unsigned char meshmem[NLO][sizeof(s3d_geometry)];
 alignas(16) static unsigned char entrymem[4][0x100];
 alignas(16) static unsigned char gadmem[6][sizeof(ui_gadget)];
 alignas(16) static unsigned char itemmem[4][0x40];
@@ -675,7 +700,7 @@ static void make_world()
         lobj *l = LO(i);
         l->name = (decltype(l->name))name_pool[ri(6)];
         l->mesh = (decltype(l->mesh))meshmem[i];
-        *(float *)(meshmem[i] + 0x30) = rf();
+        ((s3d_geometry *)meshmem[i])->_unk30 = rf();
         l->flags = (unsigned)rnd();
         rvec(&l->pos); rmat(&l->orient); rvec(&l->bbox_min); rvec(&l->bbox_max);
     }
@@ -971,6 +996,8 @@ int main(int argc, char **argv)
     long long cases = argc > 1 ? atoll(argv[1]) : 100000;
     uint64_t seed = argc > 2 ? strtoull(argv[2], NULL, 10) : 1;
     world_init();
+    AddVectoredExceptionHandler(1, crash_handler);
+    long long crashes_both = 0;
     unsigned char *w0 = (unsigned char *)malloc(world_bytes), *w1 = (unsigned char *)malloc(world_bytes),
                   *w2 = (unsigned char *)malloc(world_bytes);
     static log_t log_rs, log_cpp;
@@ -986,28 +1013,30 @@ int main(int argc, char **argv)
         long long r_rs, r_cpp;
         // the Rust
         cur_log = &log_rs; log_rs.n = 0; call_no = 0; result = 0;
-        fns[f].rs();
+        bool crash_rs = run_side(fns[f].rs);
         r_rs = result;
         world_get(w1);
         // the C++, on the same start
         world_set(w0);
         cur_log = &log_cpp; log_cpp.n = 0; call_no = 0; result = 0;
-        fns[f].cpp();
+        bool crash_cpp = run_side(fns[f].cpp);
         r_cpp = result;
         world_get(w2);
         calls[f]++;
         bool same_log = log_rs.n == log_cpp.n && !memcmp(log_rs.v, log_cpp.v, sizeof(uint64_t) * log_rs.n);
         size_t off = 0;
         int wd = world_diff(w1, w2, &off);
-        if (!same_log || r_rs != r_cpp || wd >= 0) {
+        if (crash_rs && crash_cpp)
+            crashes_both++;
+        if (crash_rs != crash_cpp || !same_log || r_rs != r_cpp || wd >= 0) {
             diffs[f]++;
             if (printed < 40) {
                 printed++;
                 int at = 0;
                 while (at < log_rs.n && at < log_cpp.n && log_rs.v[at] == log_cpp.v[at])
                     at++;
-                printf("case %lld %s: result rs %llx cpp %llx; log %s (rs %d cpp %d entries, first difference at %d: rs %llx cpp %llx); world %s",
-                       k, fns[f].name, r_rs, r_cpp, same_log ? "same" : "differs", log_rs.n, log_cpp.n, at,
+                printf("case %lld %s:%s%s result rs %llx cpp %llx; log %s (rs %d cpp %d entries, first difference at %d: rs %llx cpp %llx); world %s",
+                       k, fns[f].name, crash_rs ? " RUST CRASHED;" : "", crash_cpp ? " C++ CRASHED;" : "", r_rs, r_cpp, same_log ? "same" : "differs", log_rs.n, log_cpp.n, at,
                        at < log_rs.n ? (unsigned long long)log_rs.v[at] : 0ull, at < log_cpp.n ? (unsigned long long)log_cpp.v[at] : 0ull,
                        wd < 0 ? "same\n" : "differs");
                 if (wd >= 0)
@@ -1022,6 +1051,7 @@ int main(int argc, char **argv)
         total += calls[f];
         tdiff += diffs[f];
     }
+    printf("editor_world difftest: %lld cases crashed on both sides (counted as the same)\n", crashes_both);
     printf("editor_world difftest total: %lld calls %lld differences\n", total, tdiff);
     return tdiff ? 1 : 0;
 }
