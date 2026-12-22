@@ -89,6 +89,10 @@ For a `cutscene_script_objects` record that is a pointer difference across two a
   (`script_objects <= p < script_objects + 200`) is removed as in the original; any other record moves nothing. The Rust does the same. The
   difftest now empties a script half the time in the delete cases, a `script_objects` record or a cutscene record; a mutant that narrows the
   inside test is caught.
+- **Checked (Observed, 2026-12-21, 23:55):** this branch merged with helper_a's 5ef9a51a (all 12 data groups on by default: 24 `RUST_DATA_*`
+  defines, the editor's and the levels' included) links with `--rust`: unresolved 0, multiply defined 0. On that merge: strict sweep of the two
+  units 113 matched, 0 lost; difftest 108,000 cases, 102,078 calls, 0 differences; both mutants of the function caught (71 and 12 differences in
+  119 calls). (A first try at 23:35 failed: the disk was full, rustc "No space left on device"; reported to the lead.)
 
 ## The lost `#Objects` records of a saved cutscene script (editor-trial.md, stage 1)
 
