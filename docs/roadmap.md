@@ -5,8 +5,13 @@ nav_order: 6.5
 
 # Roadmap
 
-Ideas and planned work that are not started yet. Each item lists what we already know, so
-work can start from evidence instead of from scratch.
+Ideas and planned work, with what we already know, so work can start from evidence instead of from scratch *(the line said
+"not started yet"; many items below are done)*.
+
+{: .important }
+*Updated 2026-12-21:* since 2026-12-12 the work is the **Rust port** of the whole 64-bit game ([full port](future/rust-full-port.md)), which
+this page predates. The owner's decisions since then: multiplayer left out or pushed to the end (2026-12-15); SummonerFix comes after the
+switch and is then incorporated into the game's own code (2026-12-20). The list "What is left" below is the review of 2026-11-10.
 
 ## What is left (review of 2026-11-10)
 

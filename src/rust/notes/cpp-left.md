@@ -30,6 +30,9 @@ the game are now 225 (9,903 instructions): the listbox (52, round 13), the Direc
 `gr_opengl_set_pixel_format` (round 14), `vector3::cross` (a header inline), the start-up initialisers (round 13) and four small
 constructors and destructors. The list below is the round 11 ledger, not updated row by row.
 
+*Updated 2026-12-21 (round 13 stage 1):* no function left C++; wave 1 moved the data of 10 units (150 objects) to Rust behind `--data first_auto`,
+which no normal build sets yet ([round13-plan.md](round13-plan.md)).
+
 ## Totals by answer
 
 | Answer | Bodies | Instructions | Small ones | Instructions |

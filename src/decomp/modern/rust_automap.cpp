@@ -59,7 +59,7 @@
 #define RG_SNAP_RANGES 160
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
-#include "experimental/ui_shift.h"   // FIXED_BUILD: the gr_* draws and the clip calls are the widescreen wrappers, as in the units; keep it last
+#include "experimental/ui_shift.h"   // Under FIXED_BUILD, the gr_* draws and the clip calls are the widescreen wrappers, as in the units; keep it last
 
 // The units' variables no header declares.
 extern int automap_label_w, automap_label_h, automap_saved_scroll_x, automap_saved_scroll_y, automap_label_edit_mode;

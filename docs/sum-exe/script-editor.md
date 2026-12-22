@@ -244,7 +244,7 @@ Load (`script_editor_load_selected_script`, `0x4eb080`) calls `level_script_relo
 {: .warning }
 Save writes what the editor holds in memory, and several slips make that wrong. Keep a copy of `data\scripts` and
 `data\tables` (the tables are not backed up at all). From the disassembly (**observed** code; the in-game effect
-*inferred*); details and addresses in [Bugs](game-bugs.md) (C220-C222, G220-G227, K220):
+*inferred*, *except C221, C222, G223 and K220: seen in both exes on 2026-12-21, see above*); details and addresses in [Bugs](game-bugs.md) (C220-C222, G220-G227, K220):
 
 - **Ambient sounds of the whole level.** The level table is shared by all script variants of a level, but Save
   writes back only the ambients of the navpoints in the script being edited. Many variant scripts have none

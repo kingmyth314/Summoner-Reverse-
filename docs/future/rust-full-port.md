@@ -6,6 +6,16 @@ nav_order: 6.1
 
 # The full Rust port: plan (draft, 2026-12-15)
 
+{: .important }
+**State on 2026-12-21 (Observed unless marked).** The plan below has been running since 2026-12-15 *(its summary said "Nothing on it has
+started")*. Rounds 1 to 12 put 99 modules and the test harness in Rust, 4,704 functions by the rounds' own counts; in round 12's batch every
+Rust build gave a state trace identical to the C++ reference in 405 of 405 scenarios. Round 13 stage 1 is done (the data tool and wave 1,
+the start-up device, the script editor compared with Sum.exe; [plan](../../src/rust/notes/round13-plan.md)). What remains (**Inferred**):
+round 13 stage 2 (the script editor, the list box, the rest of the data), round 14 (the host), round 15 (the glue), then the switch. Three
+answers of the owner replaced parts of this page: one removal of all C++ at the end instead of module by module (2026-12-17), the script
+editor ported (2026-12-15), SummonerFix after the switch and incorporated into the game's own code (2026-12-20). The page stays as written,
+with notes where it was overtaken; the current order is in [Next](#next).
+
 **Summary:** on 2026-12-15 the owner asked for the whole game to be planned in Rust, after three parallel rounds had
 moved 26 modules. This page is that plan, drafted with the advisor. Nothing on it has started, and every rate and size
 on it is **Inferred** unless tagged otherwise. In short:
@@ -61,7 +71,7 @@ them can run there was not checked. The "seen" column is Inferred from what the 
 | Sound (DirectSound, streams) | about 3,700 | no | |
 
 Not counted: the modern host and Vulkan renderer (`src/decomp/modern`, about 23,500 lines with the Rust glue) and
-SummonerFix. They are this project's own code, not the original's, and stay C++ unless the owner decides otherwise.
+SummonerFix. They are this project's own code, not the original's, and stay C++ unless the owner decides otherwise. *(Overtaken: the owner wants them in Rust too, round 14; see below.)*
 
 ## Workstream 0: checks for the areas the trace cannot see
 
@@ -88,7 +98,7 @@ Each check is accepted only if it catches a deliberate fault, as the difftests' 
 2. **The Rust build becomes the player build.** That is the 64-bit `--rust` exe in place of the plain one, at a point
    the owner picks. Recommended: once all of gameplay and the engine are in, and the soak and the test saves pass as
    the C++ build does.
-3. **Retire the C++ from the Rust build, module by module.** The bar for a module:
+3. **Retire the C++ from the Rust build, module by module.** *(Replaced on 2026-12-17: the owner wants no module's C++ removed before the whole port is done, then all of it in one step; `--retire` is only a rehearsal.)* The bar for a module:
    - every function class (a), or class (b) with a written reason it cannot run (no caller, multiplayer only);
    - check mode 0 differences over the full scenario set;
    - the soak and the test saves as the C++ build;
@@ -131,11 +141,11 @@ harder to drive with scenarios. The pace is set by the owner's go for each round
 |---|---|
 | Faithful port or a new engine? | faithful: verified against the original's behaviour, as every round so far |
 | Keep the C++ decompilation? | *withdrawn 2026-12-15, see [One code base](#one-code-base-owner-2026-12-15):* yes, for good: it is the byte-matched reference and builds the shipped, fixed and 32-bit exes; so two trees after phase 3 |
-| Port the script editor? | no: drop it from the Rust build (it is a development tool; the owner may want it kept) |
+| Port the script editor? | no: drop it from the Rust build (it is a development tool; the owner may want it kept) *(answered 2026-12-15: it is ported; round 13)* |
 | Port the renderer back ends? | OpenGL yes while it is the default and the reference (or make Vulkan the default first); Direct3D and Glide no |
 | Multiplayer | last, as already decided; possibly never in Rust |
 | When the Rust build becomes the player build | when gameplay and engine are in and pass the soak and the test saves |
-| When to retire a module's C++ from the Rust build | at the bar in phase 3, one module at a time |
+| When to retire a module's C++ from the Rust build | at the bar in phase 3, one module at a time *(replaced 2026-12-17: all at once, at the end)* |
 | The modern host and Vulkan renderer in Rust? | not part of this plan; decide after phase 4 (*2026-12-15:* now proposed for the end, see below) |
 | How to treat fixes made twice after phase 3 | each fix lands in both trees in the same commit, checked by `--rust-check` while the C++ is still linked |
 
@@ -183,7 +193,7 @@ removed, and the scope.
   any part in the Rust project.
 - *Answered the same day:* the script editor is ported. Multiplayer is probably never ported, unless porting it turns
   out to be an easier way to port other code. SummonerFix is ported too, and eventually merged into the Rust project,
-  since everything is being rewritten anyway.
+  since everything is being rewritten anyway. *(Owner, 2026-12-20: after the switch, incorporated directly into the game's own code.)*
 
 ## Revised plan (2026-12-15)
 
@@ -284,8 +294,14 @@ undone, finished or decided before the project is called done. The lead adds to 
 | `[Debug] PlantCrash` (round 12): a deliberate crash at a frame, repeatable runs only | 2026-12-20 (the owner's rule) | goes with the harness; confirm the player build never sets it |
 | The planted-fault keys of the Rust modules (`[Debug] Rust<Module>Fault`, rounds 1 to 12) | 2026-12-13 onward (the owner's rule) | taken out of the Rust before the switch, with the check-mode glue |
 | Empty protected constructors added to C++ headers under `RUST_<MODULE>` defines (round 12: `vstring.h`, `console.h`, `cmdline.h`, `camera_sequence.h`), for the reference copies | 2026-12-20 | they go with the C++ (the class layout is unchanged; checked by `static_assert`) |
-| The script editor's input fix (round 12, 64-bit build): limited to agent mode (`[Debug] Agent=1`) | 2026-12-20 (lead; the owner is asked whether players get it) | the owner decides; round 13 adds the same to the Rust input code |
-| C++ start-up slots that only call a unit's Rust start-up function (round 13, planned) | 2026-12-21 (lead) | they go with the C++; the Rust exe then calls the functions itself in the same order |
+| The script editor's input fix (round 12, 64-bit build): limited to agent mode (`[Debug] Agent=1`) | 2026-12-20 (lead; the owner is asked whether players get it) | the owner decides; *done in Rust too (round 13 stage 1, e0ac693b), with the same gate* |
+| C++ start-up slots that only call a unit's Rust start-up function (round 13; *proved on three units in stage 1*, `RUST_INIT_<UNIT>`) | 2026-12-21 (lead) | they go with the C++; the Rust exe then calls the functions itself in the same order |
+| `[Debug] MultiInstance=1` (2026-12-16; 64-bit build only): skips the single-instance check, so several test folders run at once | 2026-12-16 (the owner's rule; added to this list 2026-12-21) | confirm the player build never sets it; it goes with the harness |
+| The data guards of round 13 (`RUST_DATA_<GROUP>_AUTO` / `_HAND` in 177 C++ units, all off by default) | 2026-12-21 | they go with the C++ |
+| The never-written reads of the original that the Rust and the settled build set (`SETTLE_UNINIT` sites, rounds 3 to 12; listed in the module notes) | 2026-12-16 onward | decide whether the Rust keeps the settled value or reproduces the original's behaviour; the settled C++ build goes with the C++ |
+| The C++ that differs from plain under some `RUST_<MODULE>` defines (`RUST_AI_COMBAT`, `RUST_CHARACTER_INSTANCE`, `RUST_SKELETON`, `RUST_CONVERSATION`: zeroed or settled values, AGENTS.md) | 2026-12-14 onward | it goes with the C++; the Rust keeps the settled values |
+| The 180 exit destructors are dropped, none re-registered (round 13 stage 1: none changes a file, the screen or a device; `src/rust/notes/round13-exit-destructors.md`) | 2026-12-21 | a behaviour decision: confirm in the final full test that nothing at exit differs |
+| The check and trace keys of `[Debug]` (`StateTrace`, `ScreenTrace`, `GrTrace`, `GlTrace`, `DsTrace`, `SoundTrace`, `FileTrace`, `PixTrace`, `TableImage`, `GlobalsImage`, `StartupLists`, `RustHarness`, `RustRecord`, `[Hybrid] Dual`; docs/tools.md) | 2026-12-12 onward | they go with the harness, or stay as debug checks that cost nothing when off: the owner decides at the end |
 
 ## Next
 
@@ -377,7 +393,7 @@ editor, Direct3D and Glide (**Observed**, on commit e0fe820c):
 - The rehearsal of the switch (`link-build --retire`) now builds the Rust exe without the C++ of 56 modules, up from 3. It stays a
   rehearsal: no module's C++ leaves a normal build before the end (owner, 2026-12-17).
 
-**The order from here (Inferred):** round 12 takes the 430, the script editor and the listbox; round 13 the host, the Vulkan renderer,
+**The order from here (Inferred)** *(superseded the next day, below)*: round 12 takes the 430, the script editor and the listbox; round 13 the host, the Vulkan renderer,
 the features and the OpenGL and DirectSound functions, for which the tables above still say round 12; then the switch.
 
 **Correction (2026-12-20): two more rounds, because only functions had been counted.** Planning round 12 counted everything that is still C++
@@ -396,3 +412,9 @@ switch means that the census of the rehearsal exe finds no C++ and that this exe
 makes it testable and compares our C++ editor with the original's). SummonerFix comes after the switch, and is then incorporated
 directly into the Rust game's own code, not kept beside it. Whether a separate patch DLL for the original exe is still kept then is open
 (Unknown); point 5 above, written on 2026-12-15, assumed it would be.
+
+*Update (2026-12-21):* round 12 is done (234 functions: the allocators, the tables, the path graph loader, object lives, the main loop, the
+console and saves; [results](rust-port.md#parallel-round-12-2026-12-20-to-21)). Round 13 runs in two stages: stage 1 (5 agents, done 2026-12-21,
+the gate passed) made the data tool and moved wave 1 (10 units, 150 objects), the start-up device, the Rust input of the script editor, and
+compared the editor with Sum.exe; stage 2 (the editor and the list box, the rest of the data) waits for the owner's go
+([plan](../../src/rust/notes/round13-plan.md)).

@@ -1,7 +1,7 @@
 # Summoner Reverse
 
 A reverse-engineering and decompilation project for **Summoner** (Volition / THQ, 2000), the PC version 1.40.
-It has three parts:
+It has five parts *(the line said three until 2026-12-21)*:
 
 - **Documentation** of how the game works, its file formats and 357 bugs found in its code ([`docs/`](docs/index.md),
   set up as a GitHub Pages site).
@@ -16,6 +16,7 @@ It has three parts:
   a **64-bit exe that needs no SummonerFix**. Built from the experimental configuration it is the player build, with
   the Bink movies through FFmpeg and SummonerFix's display, key bindings, brightness and widescreen in its own
   source. It plays every level as the original does, and its saves match the original's within float rounding.
+- **A Rust port** of the 64-bit game (since 2026-12-12; the owner's goal is the whole game in Rust, with no C++ left). Rounds 1 to 12 (2026-12-13 to 21) put 99 modules and the test harness in Rust, 4,704 functions by the rounds' own counts (their sum, not a new count). In round 12's batch the `--rust`, `--rust-check` and rehearsal (`--retire`, 64 modules) builds gave a state trace identical to the C++ reference in 405 of 405 scenarios (**Observed**). Every module's C++ stays as the reference until one final switch (owner, 2026-12-17). Round 13 stage 1 is done (2026-12-21: the data tool, the start-up device, the script editor compared with Sum.exe); stage 2, rounds 14 and 15 and the switch remain. See [the full port](docs/future/rust-full-port.md) and [the rounds](docs/future/rust-port.md).
 
 **You need your own copy of Summoner** (it is still sold in digital stores). This repository contains no game files.
 
@@ -37,19 +38,22 @@ documentation and the decompilation notes are also a working log, so they mentio
 - **The save editor:** `tools/build-saveeditor.ps1` builds `SummonerSaveEditor.exe`, a window that changes a save's
   gold, party, inventory and story flags and always writes a new save ([Save editor](docs/save-editor.md)).
 - **The fixed build:** `node tools/link-build.mjs --config fixed` builds `Sum-fixed.exe`, the decompiled game with
-  53 fixes in the source: 46 game bugs, the 4 timing and start-up bugs a modern PC hits (correct speed, the >4 GHz
-  timer, the cutscene timer, no crash without an audio device), 2 launcher settings (any resolution, 1024x768 without
-  the launcher) and movies under OpenGL. See
+  61 bugs fixed in the source (2026-12-21, `Sum-fixed.fixes`; *was 53 fixes, 46 of them game bugs*), among them the 4 timing and start-up bugs a modern PC hits (correct speed, the >4 GHz
+  timer, the cutscene timer, no crash without an audio device), plus feature keys: 2 launcher settings (any resolution, 1024x768 without
+  the launcher), movies under OpenGL and the experimental features that do not change how the game plays. See
   [Fixed build changes](docs/fixed-build.md). First in-game run 2026-10-21: the queued checks against the original
-  pass; the per-fix reproductions are still to run.
+  pass; the per-fix reproductions are still to run *(they began on 2026-11-10: [roadmap](docs/roadmap.md))*.
 - **The experimental build:** `node tools/link-build.mjs --config experimental` builds `Sum-exp.exe`, the fixed build
   plus new features, each off by default: controller support, autosave, a frame-rate cap and vsync, the Tentacle
   Beast's grab (seen in game 2026-10-25), and upscaled interface images and fonts (`HiResInterface`). It has every
   feature the original game gets from SummonerFix, checked by comparing SummonerFix's logs for both exes (2026-10-24):
   any game resolution, the widescreen interface in its own source, the game options
   ([Experimental build](docs/experimental-build.md)).
+- **The Rust build:** `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust` needs a Rust
+  toolchain as well (rustup, stable, `x86_64-pc-windows-gnullvm`, linked with llvm-mingw's clang); see
+  [the Rust port](docs/future/rust-port.md) and `AGENTS.md`.
 - **Test saves:** `testsaves/` holds saves made for testing from a new game in agent mode: 19 placed just before
-  the boss fights, with gear and levels for each, and 43 that follow the main story in order from Masad to the last
+  the boss fights (22 since 2026-11-08), with gear and levels for each, and 43 that follow the main story in order (44 since 2026-11-08), plus `spots/`, from Masad to the last
   fight. They load in the original exe and the rebuilt ones ([testsaves/README.md](testsaves/README.md)).
 - **Higher-resolution textures:** `tools/texture-upscale.mjs` makes a loose-file texture pack from your own install with
   Real-ESRGAN: 5,261 textures, the 100 animated VBMs and the 7 fonts, at 2x or 4x, each checked against its original.
@@ -71,7 +75,7 @@ documentation and the decompilation notes are also a working log, so they mentio
 |---|---|---|
 | SummonerFix | Our own `dinput.dll` patch: runs on Windows 11 without the launcher (hidden OpenGL renderer), fixes 2x game speed, the >4 GHz timer and the 24.9-day cutscene skip, black save thumbnails; widescreen, with the game resolution fitted to the screen (`GameWidth=Auto`) or picked in the config app; key and mouse rebinding with a config app; fast-mode key with an on-screen badge; console-command keys; optional zoom, interaction-range and intro-skip settings; fixes the crash on Start New Game without an audio device, the low textures on a fresh OpenGL install, the brightness slider under OpenGL and world sounds at the sfx volume squared; 42 more fixes for bugs in the original game (crashes, AI slips, UI errors), almost all reproduced before they were fixed (in game, by a direct function call or with a faked failure), each with its own switch in the config app; a key for the hidden script editor | [SummonerFix](docs/summonerfix/index.md) |
 | Main loop | Variable timestep, capped at 120 FPS, clamped at 0.25 s per frame, driven by a 15-entry game-state table | [Main loop and frame timer](docs/sum-exe/main-loop.md) |
-| Game bugs | 356 defects in v1.40 checked in the code: crashes and hangs (most latent), gameplay slips such as a save overwrite without a prompt, cosmetic UI errors; which ones SummonerFix fixes | [Bugs in the original game](docs/sum-exe/game-bugs.md) |
+| Game bugs | 357 defects in v1.40 checked in the code: crashes and hangs (most latent), gameplay slips such as a save overwrite without a prompt, cosmetic UI errors; which ones SummonerFix fixes | [Bugs in the original game](docs/sum-exe/game-bugs.md) |
 | Timing bugs | QPC frequency truncated to 32 bits (>4 GHz); frame limiter double-counts its sleep (2x speed); cutscene timer breaks after ~24.9 days of uptime (reproduced and fixed) | [Timing bugs](docs/sum-exe/timing-bugs.md) |
 | Characters | Character object, player record, 84 skills, status effects, experience table, resistances | [Characters](docs/sum-exe/characters.md) |
 | AI | 13 AI states, goals, attacker slots, paths | [AI](docs/sum-exe/ai.md) |
@@ -105,6 +109,7 @@ docs/            GitHub Pages site (Markdown, Jekyll "Just the Docs" theme)
 AGENTS.md        The repository in brief for AI agents: commands, invariants, pitfalls
 src/decomp/      The C++ decompilation of Sum.exe (game/, vsdk/, include/; see its NOTICE.md); experimental/ holds
                  the experimental build's features, modern/ the clang builds' in-source host
+src/rust/        The Rust port: the cargo crate (pathfinding/, all ported modules), the bin crate game/, notes/
 src/link/        Import stubs and small C files the standalone link needs (no original code)
 src/saveeditor/  SummonerSaveEditor.exe and the saveedit command-line tool (C)
 src/summonerfix/ SummonerFix source (C, built with LLVM-MinGW)

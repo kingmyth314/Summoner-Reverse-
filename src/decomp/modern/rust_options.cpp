@@ -43,7 +43,7 @@
 #include "engine/rust/options_rust.h"
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
-#include "experimental/ui_shift.h"   // FIXED_BUILD: gr_rect is the widescreen wrapper, as in the unit; keep it last
+#include "experimental/ui_shift.h"   // Under FIXED_BUILD, gr_rect is the widescreen wrapper, as in the unit; keep it last
 
 // The unit's .bss the glue reads (no header declares them).
 extern int options_mouse_mode;

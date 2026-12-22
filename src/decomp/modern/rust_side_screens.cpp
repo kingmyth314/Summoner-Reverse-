@@ -64,7 +64,7 @@
 #include "engine/rust/side_screens_rust.h"
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
-#include "experimental/ui_shift.h"   // FIXED_BUILD: gr_string, the clip calls, gr_screen_height are the widescreen wrappers, as in the units; keep it last
+#include "experimental/ui_shift.h"   // Under FIXED_BUILD, gr_string, the clip calls, gr_screen_height are the widescreen wrappers, as in the units; keep it last
 
 static_assert(SPECIES_FLECE == 2, "side_screens: side_screens.rs's SPECIES_FLECE");
 static_assert(ARG_NONE == 1 && ARG_TRUE == 0x40 && ARG_FALSE == 0x80, "side_screens: side_screens.rs's ARG_* bits");

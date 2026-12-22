@@ -20,6 +20,11 @@ widescreen (`GameWidth=1366`), shops, looting, and the optional zoom and range s
 "FAST x3" badge), the cutscene-uptime fix and the save-thumbnail fix were verified in agent mode. Earlier play-tests
 confirmed 120 FPS at 1:1 game speed.
 
+{: .important }
+*Updated 2026-12-21:* SummonerFix stays the patch for the original `Sum.exe`. The 64-bit player build has its features in its own
+source, and the owner decided on 2026-12-20 that after the Rust port's switch SummonerFix is incorporated directly into the game's own code
+([The full Rust port](../future/rust-full-port.md)). Whether a separate DLL for the original exe is still kept then is **Unknown**.
+
 ![The HUD at the left of a 1366-wide game](../assets/screens/widescreen-hud-off.jpg)
 *The original `Sum.exe` with SummonerFix at a game width of 1366, `CenterHud=0`: the interface stays in the left
 1024 pixels. 2026-11-03, OpenGL, a test save.*

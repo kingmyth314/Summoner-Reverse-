@@ -18,6 +18,7 @@ be pushed to GitHub and published with GitHub Pages at any time.
 | Every new name | `symbols/sum.symbols` via `node tools/symbols.mjs add` (the source of truth); `docs/reference/address-map.md` only for addresses that need narrative context |
 | Every external link or downloaded file | `docs/reference/sources.md` |
 | Tool or environment changes | `docs/setup.md` or `docs/tools.md` |
+| A Rust port round | its plan and notes in `src/rust/notes/`, its results in `docs/future/rust-port.md` (one section per round); testing-only changes on the list "Before the switch" in `docs/future/rust-full-port.md` |
 | Headline findings | the table in `docs/index.md` and the root `README.md` |
 
 ## Page rules
@@ -25,7 +26,7 @@ be pushed to GitHub and published with GitHub Pages at any time.
 1. **Front matter.** Every page starts with `title`, `nav_order`, and `parent` when it
    belongs to a section (Just the Docs theme).
 2. **Summary first.** Open with one or two sentences that state the conclusion.
-3. **Evidence level on every claim:** **Observed** (read from code, assembly or bytes),
+3. **Evidence level on every claim:** **Observed** (read from code, assembly or bytes, or seen when it ran: *added 2026-12-21*),
    **Inferred** (concluded from code, not run), or **Unknown** (open question).
 4. **Name functions twice:** our label and Ghidra's default, for example
    `FrameTimer` (`FUN_00501510`). Addresses are lowercase hex with `0x`.
@@ -34,7 +35,10 @@ be pushed to GitHub and published with GitHub Pages at any time.
 6. **Evidence table.** End analysis pages with the REA evidence IDs for key claims.
 7. **Corrections stay visible.** When a finding changes, fix the page and add a short
    `{: .important }` note that says what changed.
-8. **Diagrams** use Mermaid code blocks, which render on both GitHub and the Pages site.
+8. **Dates are absolute** (2026-12-21), never "yesterday" or "last round" (*written down 2026-12-21; the rule was in AGENTS.md*).
+9. **A bug goes into `sum-exe/game-bugs.md` only once it is confirmed in the code and in the game**, through a path a player can take; a
+   test command that reaches what a player cannot proves nothing (G312 was withdrawn for that).
+10. **Diagrams** use Mermaid code blocks, which render on both GitHub and the Pages site.
 
 ## What never goes in the repository
 
@@ -62,6 +66,8 @@ image files, which stay out (above).
 3. The VC6 sweep still ends with `0 lost` (`AGENTS.md`, "Invariants").
 
 ## Publishing to GitHub Pages
+
+*(Done on 2026-11-01: the site is published from `main`, folder `/docs`; kept for reference.)*
 
 1. Create a GitHub repository and push this folder.
 2. In the repository, open **Settings > Pages**, choose **Deploy from a branch**, pick the

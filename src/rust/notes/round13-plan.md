@@ -1,7 +1,7 @@
-# Round 13 of the Rust port: plan (draft, 2026-12-21)
+# Round 13 of the Rust port: plan (2026-12-21)
 
 Drafted on 2026-12-21 at the owner's request, after round 12 (pushed, 414e4736). *(Was: "Not launched: it waits for the owner's go.")* **Stage 1 launched on 2026-12-21 at 16:45** from 218c66c7 with 5
-agents, after the owner's go. Stage 2 waits for the gate. A separate agent reviewed the
+agents, after the owner's go. *Stage 1 ended 19:13 with the gate passed (results at the end); stage 2 waits for the owner's go.* A separate agent reviewed the
 draft against the code the same day (its main findings were checked by the lead), then the advisor reviewed the result. Both are worked in.
 
 ## Summary
@@ -14,6 +14,19 @@ Round 13 has two halves that hardly touch each other:
   its functions.
 
 After it, two rounds remain (14 the host, 15 the glue), then the switch.
+
+## How the counts on this page differ (added 2026-12-21)
+
+They come from different tools and sets, so they are not expected to agree:
+- **Data objects:** 2,458 is the census's live game and engine objects on the round 12 build (2,303 variables, 155 constants); 2,460 is
+  the same count on round 11's build (round 12's plan); 2,555 is every object `data-to-rust.mjs` guards in the 177 units that are not
+  multiplayer, Direct3D, Glide or script editor, live or not (**Inferred:** the difference is mostly the dead objects).
+- **Units:** 170 to 171 are the census's units with live game data; 210 and 211 are the survey's units with any data, the script editor's
+  included or not; 177 are the units the tool guards.
+- **The list box:** 52 functions in round 11's ledger; 53 in this page's count of the merged round 12 build; 56 in `round13-lanes.md`, which
+  also gives the lane the editor-only list box helpers (`set_sorted`, `set_font`, `clear_selection`).
+- **The editor's bodies:** 117 are the census's "body" kind; 121 are every function body of the unit in the coverage build, console
+  commands, an operator and a trivial one included.
 
 ## What the counts say (Observed, 2026-12-21, `cpp-census.mjs --rest` and `data-to-rust.mjs --survey` on the merged round 12 build)
 
@@ -165,11 +178,12 @@ then the switch, and SummonerFix into the game's own code.
 - **Start-up device:** each unit keeps its initialiser slot, which calls its Rust function; proved on three units. The order was observed by running
   (`tools/init-trace.mjs`): reverse link order, as predicted. *(Correction of step 0 item 4: a window's constructor does not link it into the window
   list, `ui_window::init` does, so that list is empty at `WinMain`.)*
-- **Exit destructors:** all 180 read; none changes a file, the screen or a device, so all are dropped (`src/rust/notes/startup.md`).
+- **Exit destructors:** all 180 read; none changes a file, the screen or a device, so all are dropped (`src/rust/notes/startup.md`; the table:
+  `round13-exit-destructors.md`).
 - **Globals image, second form:** sizes from the debug information, constants included, moved objects listed; settled against `--rust` only explained
   objects differ.
 - **The table image read two tables wrongly** (`surface_types`, the footstep feedback tables), in round 12 too; fixed (2fe1584d, `table_image.md`).
-- **The editor's input in Rust** (agent mode only) and **the four editor slots** with their rename windows (`R13\lanes13.md`: listbox 56 functions,
+- **The editor's input in Rust** (agent mode only) and **the four editor slots** with their rename windows (`round13-lanes.md` in this folder, copied from the round folder on 2026-12-21: listbox 56 functions,
   editor_files 54, editor_windows 42, editor_world 43; 18,682 instructions).
 - **The editor tested against `Sum.exe`:** 10 scenarios, byte-identical files apart from positions that follow the mouse; 101 of 121 editor bodies ran
   (`editor-trial.md`, section 5). Found in both exes alike: C221's endless file and C222's 751st navpoint reproduced; a saved cutscene script loses

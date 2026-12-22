@@ -47,7 +47,7 @@ A different `Sum.exe` than the one above may lose a few matches (the no-CD bytes
 
 ```powershell
 node tools/link-build.mjs --config shipped        # build\link\Sum-rebuilt.exe: the decompiled game as it shipped
-node tools/link-build.mjs --config fixed          # build\link-fixed\Sum-fixed.exe: 53 fixes in the source (46 game bugs)
+node tools/link-build.mjs --config fixed          # build\link-fixed\Sum-fixed.exe: 61 bugs fixed in the source (2026-12-21)
 node tools/link-build.mjs --config experimental   # build\link-exp\Sum-exp.exe: plus the new features
 ```
 
@@ -81,7 +81,7 @@ not from the registry. `summonerfix.log` beside it says what the build found (`m
 `movies: ...`). Saves go to `savegame\` as in the original, and are interchangeable with the 32-bit builds' saves.
 
 **Not yet tested in 64-bit:** the brightness slider in the options screen, the monitor-ramp fallback, mouse-button
-bindings, the config key, a real controller.
+bindings, the config key, a real controller. *Updated 2026-12-21: the slider, the ramp, the mouse bindings and the controller code (through agent mode's `pad`) were checked on 2026-11-03 ([fixed build](fixed-build.md#checked-2026-11-03)); a real controller is still untested.*
 
 ## Step 4: run the tests
 
@@ -101,7 +101,8 @@ to `agent\cmd.txt` and the game answers in `agent\result.txt`. Use a **test fold
 | Save state per level | `node tools/link-savecheck.mjs OUT Wolong:Wolong ... --exe Sum-fixed-clang-x64.exe --fixes` | the 64-bit exe: about 5-35 dwords beyond the original runs' spread per level, all monster and NPC positions and goals (float rounding), plus a 144-dword block of party timers on some runs (test timing) ([details](future/modern-port.md#float-expressions-in-double--ffp-eval-methoddouble-2026-10-26)) |
 | Every level | `node tools/link-soak.mjs OUT --exe Sum-exp-clang-x64.exe` | 45 of 48 levels; the same 3 crash in the original (a character killed by the test's fire walls whose death move has no animation) |
 | Screens | `node tools/link-screencheck.mjs OUT --exe ...` | identical menus and prologue; small differences in animated views |
+| Two builds, frame by frame (since 2026-12-12) | `node tools/repro-run.mjs --save S --script tools/repro/X.txt --out T`, then `node tools/trace-diff.mjs A B` | the first frame where two runs or builds differ; the way the Rust rounds compare builds ([repeatable runs](future/repeatable-runs.md)) |
 
 **Practical rules** (each cost a failed run once): stop one exe (`node tools/agent.mjs stop`) before starting
-another, since the game is single-instance; set ini keys inside the existing section, as a second `[Debug]` section
+another, since the game is single-instance (the 64-bit build has `[Debug] MultiInstance=1` for test folders since 2026-12-16); set ini keys inside the existing section, as a second `[Debug]` section
 is ignored; Esc on the main menu quits the game.

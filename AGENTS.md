@@ -1,7 +1,7 @@
 # AGENTS.md - working in this repository
 
 For AI agents and anyone who wants the facts without the history. Humans: start at [README.md](README.md) and
-[docs/quickstart.md](docs/quickstart.md). State on 2026-11-10: [docs/status.md](docs/status.md).
+[docs/quickstart.md](docs/quickstart.md). Current state: [docs/status.md](docs/status.md) (its Rust row and "Next" updated 2026-12-21; the per-round log is [docs/future/rust-port.md](docs/future/rust-port.md)).
 
 ## What this is
 
@@ -10,6 +10,7 @@ A reverse engineering of **Summoner** (Volition, 2000), PC v1.40 `Sum.exe` (32-b
   its Sum.exe address and a confidence comment. 5,618 of 5,926 compiled functions match the original bytes.
 - `src/summonerfix/`: `dinput.dll`, a patch DLL that makes the original exe run on Windows 10/11.
 - `docs/`: everything found, as a GitHub Pages site (Jekyll, Just the Docs).
+- `src/rust/`: the Rust port of the 64-bit game (the owner's goal: all of it in Rust), crate `src/rust/pathfinding` (every ported module), bin crate `src/rust/game`, notes and round plans in `src/rust/notes/`.
 - `tools/`: Node.js 24 scripts (`.mjs`) and PowerShell scripts that build, compare and play-test.
 
 No game files, compilers or third-party DLLs are in the repository; the game goes in `Summoner/` (git-ignored). The
@@ -24,6 +25,7 @@ only third-party source is AMD's FidelityFX Super Resolution 1 shader headers (M
 | `src/decomp/experimental/` | the features of the fixed and experimental builds (`FIXED_BUILD`; autosave and the tentacle grab `EXPERIMENTAL_BUILD`) |
 | `src/decomp/modern/` | the in-source host for clang builds (`MODERN_BUILD`): display, keys, brightness, registry, agent mode, Bink via FFmpeg, the Vulkan renderer (`vk_*.cpp`, `shaders/`) |
 | `src/decomp/vc6-matches.txt` | the functions that match byte for byte; the sweep checks against it |
+| `src/rust/` | the Rust port: `pathfinding/` (the crate, one module per ported unit, glue helpers in `glue.rs`), `game/` (the cargo-built exe), `notes/` (per-module notes, round plans, `cpp-left.md`) |
 | `src/link/` | link support for the standalone exes (stubs, no original code) |
 | `src/summonerfix/`, `src/summonerfix-config/` | SummonerFix and its config app (C, llvm-mingw) |
 | `testsaves/` | purpose-made test saves (README): fights from the boss list, `playthrough/`, the main story in order, and `spots/`, a party placed beside something a test must reach |
@@ -56,6 +58,7 @@ only third-party source is AMD's FidelityFX Super Resolution 1 shader headers (M
 | `RUST_RENDER_SCENE`, `RUST_SCENE_EFFECTS`, `RUST_LEVEL_LOAD`, `RUST_LIGHTS`, `RUST_GR3D`, `RUST_GR2D`, `RUST_VFX_LINES` (`_CHECK`) | the same flags | round 10 (2026-12-18, 10 agents): rendering above the back end (the scene, shadows, decals, snow and glows, level loading, lights, 3D and polygons, 2D and fonts, effect materials and lines). Captures of repeatable runs are byte-identical between the settled build and `--rust`; `[Debug] GlTrace=1` logs what reaches OpenGL (C++ shims, `modern/gl_shims.cpp`; they move into Rust at the host round); `GrTrace` alone does not show a wrong pixel ([Rust port](docs/future/rust-port.md#parallel-round-10-2026-12-18)) |
 | `RUST_GL_BACKEND`, `RUST_BITMAPS`, `RUST_LEVELRENDER`, `RUST_CHAR_HARM`, `RUST_CHAR_MOTION`, `RUST_CHAR_RECORDS` (`_CHECK`) | the same flags | round 11 (2026-12-19, 10 agents): the rest of rendering (the OpenGL back end, textures and picture files, the level's drawing) and the characters (`game/living_entity.cpp`, three modules in one file). `repro-run --pixtrace 60 --gltrace` compares the picture and the OpenGL calls in any scenario: use both. `--retire` takes 56 modules. What is still C++: `src/rust/notes/cpp-left.md` ([Rust port](docs/future/rust-port.md#parallel-round-11-2026-12-19)) |
 | `RUST_ALLOCATORS`, `RUST_FILE_OBJECTS`, `RUST_TABLES_GAME`, `RUST_TABLES_LEVELS`, `RUST_PATH_ASSETS`, `RUST_OBJECT_LIFE`, `RUST_MAIN_LOOP`, `RUST_CONSOLE_SAVES` (`_CHECK`); `RUST_DATA_PILOT` (`--define` with `--rust`) | the same flags | round 12 (2026-12-20/21, 12 agents): the rest of the game and engine except the script editor and the listbox: the allocators, file objects, table parsers, the path graph loader, spell cast and object lives, the main loop, the console and save files. Step 0's devices for frame objects, virtual tables, variadics and allocators (`[Debug] FillAlloc`, `AllocTrace`); `repro-run --tableimage` hashes the game's tables (`tools/table-image-diff.mjs`). `--retire` takes 64 modules. The script editor's windows never got input in v1.40; the 64-bit C++ build passes it to them in agent mode only (owner to decide; `src/rust/notes/editor-trial.md`) ([Rust port](docs/future/rust-port.md#parallel-round-12-2026-12-20-to-21)) |
+| `RUST_LISTBOX`, `RUST_EDITOR_FILES`, `RUST_EDITOR_WINDOWS`, `RUST_EDITOR_WORLD` (`_CHECK`); `RUST_DATA_<GROUP>_AUTO`/`_HAND` (`--data LIST`); `RUST_INIT_<UNIT>` (`--define`) | the same flags | round 13 (stage 1 done 2026-12-21, 5 agents): the editor's four slots (empty: they forward to the C++), the data guards of 177 units (all off by default; `--data first_auto` moves wave 1), the start-up device. Tools: `data-to-rust.mjs`, `data-check.mjs`, `init-order.mjs`, `init-trace.mjs`, `startup-lists-diff.mjs`, `globals-image-diff.mjs` (second form), `editor-run.mjs` (docs/tools.md) ([plan](src/rust/notes/round13-plan.md)) |
 | `_WIN64` | `--arch x64` | 64-bit; `PTR32` pointer fields in relocated file formats, `POOL64` pools, `LAYOUT_CHECK_32` |
 
 The 64-bit **player build** is `--config experimental --compiler clang --arch x64`.
@@ -67,6 +70,7 @@ The 64-bit **player build** is `--config experimental --compiler clang --arch x6
 | `VC6_DIR` | the `VC98` folder of VC6 with SP5's compiler (`c2.dll` 8966) | every VC6 build, the sweep, the 32-bit clang build (headers, libs) |
 | `CLANG_DIR` | llvm-mingw's `bin` (LLVM 16+; 20260908 used) | clang builds, SummonerFix |
 | `FFMPEG_DIR` | FFmpeg n9.0 LGPL shared, extracted | 64-bit movies |
+| Rust | rustup, stable, default toolchain `stable-x86_64-pc-windows-gnullvm` (1.100.1 used); `cargo` on `PATH` | every `--rust` build and the difftests |
 | `VULKAN_SDK` | the LunarG Vulkan SDK (1.4.363.0 used; its installer sets it) | the Vulkan renderer of the 64-bit build (headers, `glslc`, validation layer) |
 | `SUMMONER_GAME`, `SUMMONER_EXE` | a test folder and the exe in it | `tools/agent.mjs` and the check tools |
 | `VC6_STRICT=1` | | the sweep's exact mode (use it) |

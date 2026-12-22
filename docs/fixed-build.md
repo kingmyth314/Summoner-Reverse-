@@ -10,6 +10,10 @@ plays: the widescreen interface, the game options, the controller, the frame-rat
 interface, the level reverb and dgVoodoo 2 (see "Features from the experimental build" below). Autosave and the
 Tentacle Beast grab stay in the experimental build.
 
+**Status (2026-12-21, Observed, `Sum-fixed.fixes` of a fresh build):** 61 bugs fixed in the source, each with its key, and 9 feature keys
+(the experimental build: 10). *Until 2026-12-21 five more lines of that file were words from comments in the Rust glue (`gr`, `is`, `the`),
+not keys; the comments are reworded.*
+
 **Status (2026-10-26):** 53 fixes, the keys of `Sum-fixed.fixes`: 46 game bugs, 4 timing and start-up bugs (G1-G3,
 C1), 2 launcher settings (`CustomResolution`, `ResolutionDefault`) and the movies under OpenGL (`MoviesOpenGL`).
 

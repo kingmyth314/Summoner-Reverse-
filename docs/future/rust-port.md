@@ -6,6 +6,8 @@ nav_order: 6
 
 # A Rust port? (assessment, 2026-12-12)
 
+*Since 2026-12-15 this page is the log of a port that is running* *(its summary below says "not a plan that has started")*: the plan and the current state are in [The full Rust port](rust-full-port.md), each round's results are below.
+
 **Summary:** the owner asked what it would take to move the code to Rust and have it working. This page is an
 assessment with the advisor's review, not a plan that has started. Everything on it is **Inferred** from the
 measurements below and from this project's own rates. In short: a Rust port is
@@ -111,6 +113,12 @@ compares its pictures and OpenGL calls as well. That found one value the origina
 functions in 91 modules are in Rust, plus the harness; 430 of the game and engine are left. On three long scenes `--rust` is as fast as the
 C++ build, within 1%
 ([Parallel round 11](#parallel-round-11-2026-12-19)).
+
+**Update 2026-12-21:** round 12 took the rest of the game's and engine's functions except the script editor and the list box, with 12
+agents: 234 functions in eight modules. All 405 scenarios are identical to the settled build in the state trace on the three Rust builds;
+`--retire` takes 64 modules. 4,704 functions in 99 modules are in Rust by the rounds' own counts, plus the harness; on three long scenes
+`--rust` is within 3.3% of the C++ build ([Parallel round 12](#parallel-round-12-2026-12-20-to-21)). Round 13's stage 1 (the data and the
+start-up device, the editor tested against Sum.exe) is done; its results are in `src/rust/notes/round13-plan.md` until the round ends.
 
 ## The size (Observed, 2026-12-12)
 
@@ -641,7 +649,7 @@ above (the assessment's 45 modules at "one agent task plus a day of in-game chec
   story flags. Writing scenarios that reach the rest of the game is game time, done one run at a time.
 - **Ownership.** "Ported" so far means the Rust works on data the C++ owns, loads and frees, inside the C++ host. A
   game that is Rust throughout needs that ownership moved, which nothing measured yet covers.
-- **The machine.** Fifteen builds or sweeps at once on one MiniPC is untested.
+- **The machine.** Fifteen builds or sweeps at once on one small PC is untested.
 
 **So:** the agent work is days to weeks rather than months. The unknowns are integration, coverage and the harder
 modules, and no honest date exists for those yet. The way to find out is one measured parallel round: about five
@@ -1732,7 +1740,7 @@ With rounds 1-7, 3,445 functions in 70 modules are in Rust, plus the harness.
 | status | `new_status` | 52 | 50 | 08:40 |
 | skill_spell | `new_skill`, `new_spell` | 78 of 78 | 71 | 08:42 |
 
-The listbox moved to round 12 with the script editor, its only real user (the plan).
+The listbox moved to round 12 with the script editor, its only real user (the plan). *(Both moved on to round 13: 2026-12-20.)*
 
 ### Found in the round
 
@@ -2117,7 +2125,7 @@ OpenGL calls. Plan: `src/rust/notes/round11-plan.md`.
 **Summary (Observed):** the eighth round of the full rewrite: the rest of the game's and the engine's functions except the script
 editor and the listbox. They had stayed C++ for structural reasons (objects with destructors, virtual tables, variable arguments, the
 allocators), so the round first made one device for each reason (step 0) and then used it in six lanes. 12 agents. The lanes report
-234 of the 236 planned functions ported. All 405 scenarios of the batch are identical to the settled build in the state trace on all three
+234 of the 236 planned functions ported; with rounds 1 to 11, 4,704 functions in 99 modules are in Rust, plus the harness. All 405 scenarios of the batch are identical to the settled build in the state trace on all three
 Rust builds. Plan: `src/rust/notes/round12-plan.md`.
 
 **The owner's answers (2026-12-20):** the go; the script editor waits for round 13; SummonerFix comes after the switch and is then

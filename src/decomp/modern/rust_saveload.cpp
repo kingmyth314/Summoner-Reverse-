@@ -66,7 +66,7 @@
 #define RG_SNAP_BYTES 0x20000
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
-#include "experimental/ui_shift.h"   // FIXED_BUILD: gr_string, gr_bitmap_stretched are the widescreen wrappers, as in the unit; keep it last
+#include "experimental/ui_shift.h"   // Under FIXED_BUILD, gr_string, gr_bitmap_stretched are the widescreen wrappers, as in the unit; keep it last
 
 // The unit's data the glue reads (no header declares them).
 struct saveload_entry_glue {
