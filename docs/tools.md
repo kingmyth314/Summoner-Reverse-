@@ -539,7 +539,7 @@ shows them gone, and 4 level-script scenarios play identically to the settled bu
 ## The data move: `data-to-rust.mjs --write`, `data-check.mjs`, `data-guards-check.mjs` (round 13)
 
 Added 2026-12-21 (round 13, stage 1; `src/rust/notes/data-move.md`). The C++ data objects of the game and engine units move to Rust
-by unit group (`tools/data-groups.mjs`: eleven groups by subsystem, plus `first`, wave 1's ten units), each group with two switches,
+by unit group (`tools/data-groups.mjs`: eleven groups by subsystem, plus `first`, wave 1's ten units, and since 2026-12-21 `editor`, the script editor's two units), each group with two switches,
 AUTO (what the tool does alone) and HAND (the rest), all off by default. Shared object reader: `tools/data-obj.mjs`; the C++
 statement finder and guard writer: `tools/data-source.mjs`.
 
@@ -572,6 +572,12 @@ none still defines the object, and each that used it refers to the Rust name. Wh
 a Rust object padded to its alignment (Rust cannot give a 24-byte array 16-byte alignment without making it 32) passes when the tail is
 zero, and is counted. `--groups LIST --lib X` checks a library or one Rust object without a build; `--cpp OBJ --rust LIB` one C++ object
 by matching names (the journal pilot).
+
+Changed 2026-12-21 (round 13, stage 2; Observed on the wave 2 and the data lanes' builds): "used by the reference code" no longer counts a
+reference from inside another moved object's own section (`levelrender_fan_tables` pointing at `levelrender_fan3`: that pointer is compared
+as the table's) nor one inside the reference's static initialisers and exit destructors (`_GLOBAL__sub_I_*`, `__cxx_global_var_init*`,
+`__dtor_*`: a start-up object's start value or `rs_startup_<unit>` replaces them; data_a's rule). A Rust alignment that is a multiple of
+the C++ one passes and is counted ("with a larger alignment in Rust": LLVM aligns a 16-byte global, a 12-byte `vector3` padded by `Al8`, to 16).
 
 Options (added 2026-12-21, from the script's usage text): `node tools/data-check.mjs --build DIR [--ref DIR] [--units RE]
 [--allow-uncompared] [--verbose]`. `--ref DIR` is the reference objects' folder (default `build/link-exp-clang-x64-rust-dataref`, the

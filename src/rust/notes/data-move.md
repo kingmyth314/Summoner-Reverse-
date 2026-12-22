@@ -31,6 +31,7 @@ Round 13's data half ([round13-plan.md](round13-plan.md), step 0 items 1 to 3, a
 | gr (VSDK drawing, bitmaps, lights) | 14 | 178 | 9 | 1,447,925 |
 | anim (skeletons, effects, maths) | 14 | 100 | 11 | 7,567,912 |
 | engine (memory, files, console, timers, sound) | 20 | 114 | 9 | 1,620,906 |
+| editor (the script editor; added 2026-12-21, stage 2) | 2 | 31 | 130 | 165,975 |
 
 Observed, 2026-12-21. A unit is in exactly one group; the first rule that matches its object name decides.
 
@@ -177,6 +178,47 @@ All Observed, 2026-12-21, slots a and d, the clean wave 1 exe beside each gate e
   the device itself is helper_b's.
 - **In-game half of the gate with helper_b's fixed table image and globals image v2: not run** (not on main when this was written). The game
   saw all three faults without them (above).
+
+## Stage 2: waves 2 and 3 (2026-12-21, evening; helper_a)
+
+Base 9c0bf91c; no guarded unit's source had changed since stage 1's reference (Observed: `git diff a9166a28 9c0bf91c` touches only glue,
+`table_image.cpp` and notes), so the generated Rust of stage 1 was used as it was. Reference rebuilt in this worktree (`--rust --data-ref`).
+
+**Wave 2** (chosen by risk: the large `.bss` and the data shared with the back ends): `first_auto` plus the AUTO of scene (53 MB, among it
+`level_mempool_buffer`), anim (7.4 MB), party (4.5 MB), engine (memory, files, sound: 1.5 MB) and gr (the OpenGL back end's, 1.4 MB):
+910 objects beyond wave 1's 150, 68.7 MB. Observed:
+- `--rust --data first_auto,scene_auto,anim_auto,party_auto,engine_auto,gr_auto`: unresolved 0, multiply defined 0 (folder `-data-6groups-0790a8`).
+- `data-check.mjs`: first 1054 of 1060 the same; the 6 were `levelrender_fan3` to `fan8` ("the reference code uses it, the build's C++
+  does not refer to the Rust name"). Their only user in the reference object is `levelrender_fan_tables`, itself moved: clang had no
+  code reference to them at all (relocations, `llvm-objdump -r`). The check now skips references from inside a moved object's own section
+  (338f70a5): 1060 of 1060 the same, 98 padded.
+- **Gate** (planted in the generated Rust, never committed, built as `--out build/w2-gate`, nothing else of that feature set building):
+  a number (`loading_bar_size[1][1]` 35 to 36, `.data`): `bytes: 1 differ, first at +12`; a constant (`character_size_heights[1]`
+  0x3fe66666 to ...67, `.rdata`): `bytes: 1 differ, first at +4`; a pointer to the wrong text (`species_table[1].name` "Jekhar" to "Jekhaq"):
+  `+16: text: C++ "Jekhar", Rust "Jekhaq"`. 3 of 3 caught; the files restored by `git checkout`. No in-game fault run (a wrong text can end
+  in a modal error box on the owner's desktop; the game agent can run one on request).
+
+**Wave 3** = every group's AUTO (`--data auto`, 12 switches: wave 2's six and bosses, levels, ai, screens, ui and the new `editor`), 2,229
+objects, 69.7 MB. Observed: unresolved 0, multiply defined 0; data-check 2229 of 2229 the same (245 padded, 1 over-aligned, below).
+9 new clang warnings, all `duplicate 'extern' declaration specifier` in `game/new_dialogue.cpp`: its tables are declared through the macro
+`DLG_RDATA`, which is `extern const` under `RUST_DIALOGUE`, so the guard's `extern DLG_RDATA int ...` reads `extern extern const`. Harmless
+(one `extern`); left as the generator writes it, so a new `--write` gives the same text.
+- **Gate** (as wave 2's, `--out build/w3-gate`): a number (`ls_worldmap1_num_encounter_levels` 12 to 11, `.data`): `bytes: 1 differ, first
+  at +0`; a constant (`assess_page_size[1]` 9 to 10, `.rdata`): `bytes: 1 differ, first at +4`; a pointer to the wrong text
+  (`ls_worldmap1_encounter_levels[0]` "Rand-Forest01" to "...02"): `+0: text: C++ "Rand-Forest01", Rust "Rand-Forest02"`. 3 of 3 caught.
+
+**data-check changes from the lanes' builds** (Observed on data_a's and data_b's builds, and on wave 2):
+- uses inside the reference's static initialisers and exit destructors (`_GLOBAL__sub_I_*`, `__cxx_global_var_init*`, `__dtor_*`) no longer
+  count as code use: a start-up object's own initialiser is replaced by its start value or `rs_startup_<unit>` (data_a's rule, 76 of 955
+  false DIFFERENTs; c6fe1e15);
+- a Rust alignment that is a multiple of the C++ one passes and is counted: `ls_wolongcaverns_ptrap_pos` (a 12-byte `vector3`, C++ 8) is
+  padded to 16 by `Al8`, and LLVM gives the 16-byte global alignment 16 (data_b; 40d96ca4). Alignment is a minimum, so nothing reads it wrong
+  (Inferred).
+
+**The group `editor`** (added at helper_b's request, 369d1d2b): the script editor's two units, 161 objects (31 AUTO, 130 HAND: 125 windows
+and buttons with vtables, the defaults table, the status timer, the pool, two console commands), guards written from 9c0bf91c's text. With
+the group off the two units preprocess to the same tokens in 9 define sets; `cargo check` with both features clean. The start-up slot and
+the HAND file are helper_b's. Its unit class stays "script editor" for the census.
 
 ## Safety notes
 
