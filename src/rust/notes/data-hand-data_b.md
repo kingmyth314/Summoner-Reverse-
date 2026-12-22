@@ -35,6 +35,10 @@ References: settled = the game agent's `Sum-r13w2set.exe` (3ef9368b; no source c
 | state trace, 120 frames of `04-undead-rider.sav` | identical, settled and `--rust` against d1 |
 | strict sweep of the 21 units | 693 matched, 0 lost |
 
+Rechecked after merging helper_a c6fe1e15 / 40d96ca4 (data-check rules) and helper_b 91e210a8 (`startup_c_container`), build d2: data-check
+558 of 558 the same (1 with a larger alignment in Rust, accepted by 40d96ca4), init order as above, start-up lists identical, globals image
+`winmain` 3,379 identical and 0 differ against settled, state trace identical.
+
 The ccmd texts were also compared with the C++ definitions by a script: 53 calls (with combat's and summoner's), 0 differ.
 
 ## Planted faults
