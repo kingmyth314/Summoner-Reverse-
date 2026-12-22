@@ -12,7 +12,7 @@ pub struct GameTimer {
 }
 const _: () = assert!(core::mem::size_of::<GameTimer>() == 4);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: GameTimer::GameTimer (-1).
 #[export_name = "ls_eleh_cutscene_timer"]
-pub static mut ls_eleh_cutscene_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut ls_eleh_cutscene_timer: GameTimer = GameTimer { value: -1 };
 

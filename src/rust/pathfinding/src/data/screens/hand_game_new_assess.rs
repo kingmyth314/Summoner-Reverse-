@@ -12,7 +12,7 @@ pub struct RealtimeTimer {
 }
 const _: () = assert!(core::mem::size_of::<RealtimeTimer>() == 4);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: RealtimeTimer::RealtimeTimer (-1).
 #[export_name = "assess_repeat_timer"]
-pub static mut assess_repeat_timer: RealtimeTimer = unsafe { core::mem::zeroed() };
+pub static mut assess_repeat_timer: RealtimeTimer = RealtimeTimer { value: -1 };
 

@@ -338,6 +338,10 @@ extern console_command ccmd_antialiasing;
 #else
 console_command ccmd_antialiasing("antialiasing", ccmd_antialiasing_help, cmd_antialiasing);   // 0x25d8e00
 #endif   // data-to-rust
+#ifdef RUST_DATA_FIRST_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/gr.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(gr)
+#endif
 
 #ifndef RUST_GR2D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GR2D

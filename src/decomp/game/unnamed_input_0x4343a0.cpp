@@ -71,6 +71,10 @@ extern console_command ccmd_slew;
 #else
 console_command ccmd_slew("slew", "Toggles Slew Mode", cmd_slew);   // 0x5fcca8
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/game_input.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(game_input)
+#endif
 #ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
 extern bool combat_mode;
 extern bool player_mouse_held;

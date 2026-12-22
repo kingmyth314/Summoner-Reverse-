@@ -95,35 +95,35 @@ pub struct Color {
 }
 const _: () = assert!(core::mem::size_of::<Color>() == 4);
 
-// BY HAND: start-up; vtable
+// By hand (data_a, 2026-12-21; start-up; vtable): zero here; filled before WinMain by startup/dialogue_box.rs (the unit's start-up slot).
 #[export_name = "dialogue_text_box"]
 pub static mut dialogue_text_box: dialogue_box = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// By hand (data_a, 2026-12-21; start-up; vtable): zero here; filled before WinMain by startup/dialogue_box.rs (the unit's start-up slot).
 #[export_name = "dialogue_topic_box"]
 pub static mut dialogue_topic_box: dialogue_topic_list = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(107, 154, 184, 255).
 #[export_name = "dialogue_color_blue"]
-pub static mut dialogue_color_blue: Color = unsafe { core::mem::zeroed() };
+pub static mut dialogue_color_blue: Color = Color { r: 107, g: 154, b: 184, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(95, 197, 88, 255).
 #[export_name = "dialogue_color_green"]
-pub static mut dialogue_color_green: Color = unsafe { core::mem::zeroed() };
+pub static mut dialogue_color_green: Color = Color { r: 95, g: 197, b: 88, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(150, 80, 80, 255).
 #[export_name = "dialogue_color_red"]
-pub static mut dialogue_color_red: Color = unsafe { core::mem::zeroed() };
+pub static mut dialogue_color_red: Color = Color { r: 150, g: 80, b: 80, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(180, 180, 180, 255).
 #[export_name = "dialogue_color_gray"]
-pub static mut dialogue_color_gray: Color = unsafe { core::mem::zeroed() };
+pub static mut dialogue_color_gray: Color = Color { r: 180, g: 180, b: 180, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(255, 255, 158, 255).
 #[export_name = "dialogue_color_yellow"]
-pub static mut dialogue_color_yellow: Color = unsafe { core::mem::zeroed() };
+pub static mut dialogue_color_yellow: Color = Color { r: 255, g: 255, b: 158, a: 255 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: Color(255, 255, 158, 255).
 #[export_name = "dialogue_color_highlight"]
-pub static mut dialogue_color_highlight: Color = unsafe { core::mem::zeroed() };
+pub static mut dialogue_color_highlight: Color = Color { r: 255, g: 255, b: 158, a: 255 };
 

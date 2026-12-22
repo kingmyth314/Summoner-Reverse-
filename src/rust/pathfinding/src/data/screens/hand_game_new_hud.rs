@@ -22,23 +22,23 @@ pub struct hud_portrait_slot {
 }
 const _: () = assert!(core::mem::size_of::<hud_portrait_slot>() == 24);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: each slot's GameTimer (-1).
 #[export_name = "hud_portrait_slots"]
-pub static mut hud_portrait_slots: Al16<[hud_portrait_slot; 5]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut hud_portrait_slots: Al16<[hud_portrait_slot; 5]> = Al16([hud_portrait_slot { character: core::ptr::null_mut(), state: 0, timer: GameTimer { value: -1 }, species: 0 }; 5]);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: GameTimer::GameTimer (-1).
 #[export_name = "hud_hot_button_timer"]
-pub static mut hud_hot_button_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut hud_hot_button_timer: GameTimer = GameTimer { value: -1 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: GameTimer::GameTimer (-1).
 #[export_name = "hud_death_timer"]
-pub static mut hud_death_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut hud_death_timer: GameTimer = GameTimer { value: -1 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: GameTimer::GameTimer (-1).
 #[export_name = "hud_camera_forced_timer"]
-pub static mut hud_camera_forced_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut hud_camera_forced_timer: GameTimer = GameTimer { value: -1 };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: GameTimer::GameTimer (-1).
 #[export_name = "hud_camera_mode_timer"]
-pub static mut hud_camera_mode_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut hud_camera_mode_timer: GameTimer = GameTimer { value: -1 };
 

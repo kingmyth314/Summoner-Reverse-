@@ -47,7 +47,7 @@ pub struct conversation {
 }
 const _: () = assert!(core::mem::size_of::<conversation>() == 1552);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/conversation.rs (the unit's start-up slot).
 #[export_name = "conversation_db"]
 pub static mut conversation_db: conversation = unsafe { core::mem::zeroed() };
 

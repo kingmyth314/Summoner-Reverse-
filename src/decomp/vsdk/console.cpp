@@ -598,6 +598,10 @@ extern console_command ccmd_script;
 #else
 console_command ccmd_script("script", "Runs a console script file (.vcs)", cmd_script);   // 0x25dae08
 #endif   // data-to-rust
+#ifdef RUST_DATA_FIRST_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/console.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(console)
+#endif
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
