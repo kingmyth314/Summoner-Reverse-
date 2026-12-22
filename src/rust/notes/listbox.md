@@ -88,7 +88,7 @@ find_by_text's 256 bytes), four were too rare (select_page_down's `- 1` to `- 2`
 - `link-build --config experimental --compiler clang --arch x64 --rust` (21:51-22:01): unresolved 0, multiply defined 0. (A first try at 21:39
   exited 1 after 18 s; its output was filtered away. Unknown why; the rerun from a clean queue linked.)
 
-- `--rust-check` (22:21-22:27) and `--retire listbox` (23:05-23:12): unresolved 0, multiply defined 0. The retired exe keeps 2,306 bytes of the
+- `--rust-check` (22:21-22:27) and `--retire listbox` (23:02-23:07): unresolved 0, multiply defined 0. The retired exe keeps 2,306 bytes of the
   unit's .text (the 13 members nothing calls) and 2,948 of the glue (the shims and the one-jump forwarders); 0 aliases.
 
 ### Scenarios (class a)
