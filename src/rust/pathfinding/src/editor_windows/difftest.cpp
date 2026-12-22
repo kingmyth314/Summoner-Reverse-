@@ -170,11 +170,11 @@ char *ui_inputbox::get_text()
     call(22, this);
     char *t = text_pool[text_pool_n++ % TEXTS];
     int k = ans_int(1, 10);
-    if (k < 4) {
+    if (k < 5) {
         static const char *const nums[] = { "0", "1", "0.05", "0.1", "2.5", "-3", "12", "999", "1001", "7.25", "", "100",
-                                            "0.0", "abc", "1e3", "64", "0.15", "0.19", "0.2", "0.25" };
-        strcpy(t, nums[ans_int(2, 20)]);
-    } else if (k < 9) {
+                                            "0.0", "abc", "1e3", "64", "0.15", "0.19", "0.2", "0.25", "0.12", "0.18", "1000", "0" };
+        strcpy(t, nums[ans_int(2, 24)]);
+    } else if (k < 9) {   // 5..8
         const char *n = names[ans_int(3, 48)];
         int len = (int)strlen(n);
         int cut = k < 7 ? len : ans_int(4, len + 1);
@@ -228,8 +228,19 @@ ui_gadget *ui_window::find_gadget_by_id(int id)
         &script_editor_door_open_rolloff_inputbox, &script_editor_door_close_rolloff_inputbox,
         &script_editor_door_lock_value_inputbox, &script_editor_ambient_name_inputbox,
     };
-    int k = ans_int(1, 14);
-    return k < 12 ? boxes[k] : k == 12 ? (ui_gadget *)&script_editor_door_skill_inputbox : (ui_gadget *)&script_editor_door_lock_value_inputbox;
+    // Mostly a box of this window.
+    int k = ans_int(1, 16);
+    if (k < 12) {
+        if (this == &script_editor_ambient_window)
+            k = (int[]){ 0, 1, 2, 3, 11 }[ans_int(2, 5)];
+        else if (this == &script_editor_door_window)
+            k = 4 + ans_int(2, 6);
+        else if (this == &script_editor_door_lock_window)
+            k = 10;
+        return boxes[k];
+    }
+    return k == 12 ? (ui_gadget *)&script_editor_door_skill_inputbox : k == 13 ? (ui_gadget *)&script_editor_door_lock_value_inputbox
+                   : boxes[ans_int(3, 12)];
 }
 
 // ---- The list box ------------------------------------------------------------------------------------------------
@@ -552,7 +563,7 @@ static void random_world()
         int n = set ? MAX_CUTSCENE_SCRIPT_OBJECTS : 8;
         for (int i = 0; i < n; i++) {
             objs[i].handle = ri(6);
-            objs[i].num_actions = ri(10) == 0 ? 54 : ri(6);
+            objs[i].num_actions = ri(10) == 0 ? 54 : ri(9) == 0 ? 53 : ri(6);
             for (int a = 0; a < 8; a++) {
                 script_action *sa = &objs[i].actions[a];
                 sa->type = ri(0x21);
@@ -562,9 +573,7 @@ static void random_world()
                 sa->arg10 = ri(9);
                 sa->flag14 = (unsigned char)ri(2);
             }
-            if (objs[i].num_actions > 8 && objs[i].num_actions != 54)
-                objs[i].num_actions = 8;
-            if (objs[i].num_actions == 54)
+            if (objs[i].num_actions > 8)
                 for (int a = 8; a < 54; a++)
                     objs[i].actions[a] = objs[i].actions[a % 8];
         }
@@ -590,7 +599,7 @@ static void random_world()
     for (int i = 0; i < 6; i++) {
         lc_entries[i].object = (lobj *)fake_lobjs[ri(FAKES)];
         snprintf(lc_entries[i].name, sizeof lc_entries[i].name, "%s", names[ri(48)]);
-        lc_entries[i].gold = ri(3) == 0 ? 0 : ri(5000);
+        lc_entries[i].gold = ri(3) == 0 ? 0 : ri(4) == 0 ? 1 : ri(5000);
     }
     ui_key = (int[]){ KEY_TAB, KEY_ENTER, KEY_ESC, 0x30, 0 }[ri(5)];
     cur_level_index = ri(NUM_LEVEL_SCRIPTS);
@@ -718,6 +727,25 @@ static const cb_pair cbs[33] = {
     CBP(level_item_listbox_cb), CBP(level_item_count_cb), CBP(level_item_ok), CBP(level_item_cancel_cb),
 };
 #undef CBP
+// The gadget whose id each callback tests (the order of cbs; NULL: the callback tests no id, or finds the gadget by it).
+static ui_element *cb_gadget(int k)
+{
+    ui_element *const g[33] = {
+        &script_editor_mode_button, NULL, NULL, NULL, &script_editor_ambient_ok_button, &script_editor_ambient_cancel_button,
+        &script_editor_choice_ok_button, &script_editor_choice_cancel_button, &script_editor_choice_listbox,
+        ri(2) ? (ui_element *)&script_editor_door_opening_radio : &script_editor_door_closing_radio,
+        &script_editor_door_sound_inputbox,
+        ri(2) ? (ui_element *)&script_editor_door_open_sound_listbox : &script_editor_door_close_sound_listbox,
+        NULL, &script_editor_door_locked_checkbox, &script_editor_door_skill_inputbox, &script_editor_door_key_inputbox,
+        &script_editor_door_key_listbox, &script_editor_door_ok_button, &script_editor_door_cancel_button,
+        &script_editor_door_lock_item_inputbox, &script_editor_door_lock_item_listbox, &script_editor_door_lock_give_checkbox,
+        NULL, &script_editor_door_lock_ok_button, &script_editor_door_lock_remove_button, &script_editor_creature_level_inputbox,
+        &script_editor_creature_ok_button, &script_editor_creature_cancel_button, &script_editor_level_item_name_inputbox,
+        &script_editor_level_item_listbox, &script_editor_level_item_count_inputbox, &script_editor_level_item_ok_button,
+        &script_editor_level_item_cancel_button,
+    };
+    return g[k];
+}
 static const char *fname(int f)
 {
     static const char *const other[] = { "script_editor_show_creature_info", "script_editor_show_level_item",
@@ -793,8 +821,13 @@ int main(int argc, char **argv)
         a.event = ri(8) ? events[ri(9)] : ri(0x20);
         if (ri(4) == 0)
             a.event = UI_EVENT_PRESSED;
+        if (f >= F_CB_FIRST && f <= F_CB_LAST && strstr(fname(f), "field_cb") && ri(2))
+            a.event = 4;
         // Often the id of a gadget the callbacks test for.
         a.value = ri(10) < 6 ? id_elements[ri((int)(sizeof id_elements / sizeof id_elements[0]))]->id : ri(0x18);
+        if (f >= F_CB_FIRST && f <= F_CB_LAST && ri(10) < 7)
+            if (ui_element *g = cb_gadget(f - F_CB_FIRST))
+                a.value = g->id;
         static const char *const texts[] = { "", "1", "1.", "1.5", "12.25", ".", "a.b", "..", "3" };
         strcpy(a.text, texts[ri(9)]);
         a.c = "0.5a"[ri(4)];
