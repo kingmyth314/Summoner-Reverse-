@@ -14,6 +14,10 @@
 #include "vsdk/ui/ui_container.h"
 #include "vsdk/ui/window.h"
 #include "levelscripts/conversation.h"
+#include "engine/objects/objects.h"
+#include "engine/objects/living_entity.h"
+#include "engine/effects/fx.h"
+#include "summoner/unnamed_cutscene_0x434900.h"
 
 #include <new>
 
@@ -47,5 +51,12 @@ void startup_c_dialogue_box(void *p) { new (p) dialogue_box; }
 void startup_c_dialogue_topic_list(void *p) { new (p) dialogue_topic_list; }
 void startup_c_conversation(void *p) { new (p) conversation; }
 void startup_c_conversation_controller(void *p) { new (p) conversation_controller; }
+// For data_b and data_c (2026-12-21): a container, a character, an object list head (obj(type) links when type != 0), the cutscene,
+// an effect object. An array element is built by one call each, in index order.
+void startup_c_container(void *p) { new (p) container; }
+void startup_c_character(void *p) { new (p) Character; }
+void startup_c_obj(void *p, int type) { new (p) obj(type); }
+void startup_c_cutscene(void *p) { new (p) cutscene; }
+void startup_c_effect_object(void *p) { new (p) effect_object; }
 }
 #endif

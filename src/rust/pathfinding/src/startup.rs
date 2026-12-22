@@ -30,6 +30,12 @@ extern "C" {
     pub fn startup_c_dialogue_topic_list(p: *mut c_void);
     pub fn startup_c_conversation(p: *mut c_void);
     pub fn startup_c_conversation_controller(p: *mut c_void);
+    // for data_b and data_c
+    pub fn startup_c_container(p: *mut c_void);
+    pub fn startup_c_character(p: *mut c_void);
+    pub fn startup_c_obj(p: *mut c_void, type_: c_int);
+    pub fn startup_c_cutscene(p: *mut c_void);
+    pub fn startup_c_effect_object(p: *mut c_void);
 }
 
 /// The objects as bytes: only their addresses and sizes are used here (x64 sizes; modern/rust_startup.cpp asserts them).
