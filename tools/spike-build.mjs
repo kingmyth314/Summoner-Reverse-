@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, unlin
 import { spawnSync } from "node:child_process";
 import { join, resolve, dirname, delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findCargo, RUST_TARGET } from "./rust-build.mjs";
+import { findCargo, RUST_TARGET, INSTRUMENTS } from "./rust-build.mjs";
 import { writeX64AddrTable } from "./addr-table.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,9 +51,12 @@ if (r.status) { console.error(`llvm-ar failed\n${r.stdout}${r.stderr}`); process
 // 2. cargo, offline: the crates come only from Cargo.lock and the local registry cache.
 // The data groups the C++ objects were built with (round 13, 2026-12-21: --rust turns them all on): the same cargo features of the
 // pathfinding crate, read from the build's defines.txt, or the C++ refers to data no Rust object defines.
-const dataFeatures = (existsSync(join(from, "defines.txt")) ? readFileSync(join(from, "defines.txt"), "latin1").split("|")[0].split(/\s+/) : [])
+const builtDefines = existsSync(join(from, "defines.txt")) ? readFileSync(join(from, "defines.txt"), "latin1").split("|")[0].split(/\s+/) : [];
+const dataFeatures = builtDefines
   .map((d) => /^RUST_DATA_(\w+)_(AUTO|HAND)$/.exec(d)).filter(Boolean).map((m) => `pathfinding/data_${m[1].toLowerCase()}_${m[2].toLowerCase()}`);
-const features = [...(std ? ["std"] : []), ...dataFeatures];
+// Round 14 (2026-12-22): the instruments' features, likewise from their defines (RUST_TRACES_A ...: rust-build.mjs INSTRUMENTS).
+const instrumentFeatures = INSTRUMENTS.filter(([d]) => builtDefines.includes("RUST_" + d)).map(([, f]) => "pathfinding/" + f);
+const features = [...(std ? ["std"] : []), ...dataFeatures, ...instrumentFeatures];
 if (dataFeatures.length) console.log(`data groups: ${dataFeatures.length} cargo features from ${join(from, "defines.txt")}`);
 const targetDir = join(repo, "build", std ? "rust-game-std" : "rust-game");
 const map = join(out, `${name}.map`);

@@ -1125,6 +1125,17 @@ callbacks). `repro-run.mjs --startuplists` writes `TRACE.startup.txt`.
 - The table image's `surface_types` and `feedback` read `game/gamesound.cpp`'s file statics by their link symbols since 2026-12-21 (before,
   through the address table, which has no row for a file static: they read other bytes; `src/rust/notes/table_image.md`).
 
+### Round 14, step 0 (helper_a, added 2026-12-22)
+
+Plan: [src/rust/notes/round14-plan.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/round14-plan.md).
+Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 when SummonerFix is loaded (the host is off).
+
+| Key or flag | What |
+|---|---|
+| `[Debug] RustTraces=0\|1\|2` (64-bit builds) | who writes the trace and image files: 0 the C++ writer (the default in every build during stage 1), 1 the Rust writer only, 2 both. Under 2 the Rust writer writes the same file name with `.rs` before the extension (`trace.txt` -> `trace.rs.txt`; no extension: `.rs` appended), so the existing diff tools compare the pair unchanged. Any other value counts as 0. Accessors: `modern_rust_traces()` and `modern_rust_trace_path()` in C++ (`include/modern/modern.h`), `glue::rust_traces()`, `rust_writes_traces()`, `cpp_writes_traces()`, `trace_path_for()` and `trace_path_rs()` in Rust (`src/rust/pathfinding/src/glue.rs`). A writer that does not exist in Rust yet keeps writing from the C++ |
+| `[Debug] RustHost=0\|1` | the host's side for stage 2: 1 the Rust host (the default in builds with `RUST_HOST`, set by `--rust`, `--rust-check` and `--retire`), 0 the C++ host; always 0 in the other builds. Accessors `modern_rust_host()`, `glue::rust_host()`. **Observed 2026-12-22:** nothing reads it yet |
+| `link-build --rust` (also `--rust-check`, `--retire`) | also defines `RUST_TRACES_A`, `RUST_TRACES_B`, `RUST_TABLE_IMAGE`, `RUST_DS_TRACE`, `RUST_GL_TRACE` and `RUST_HOST`, and builds the crate with the instruments' cargo features `traces_a`, `traces_b`, `table_image`, `ds_trace`, `gl_trace` (`tools/rust-build.mjs` `INSTRUMENTS`; `spike-build.mjs` maps the defines back to the features) |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
