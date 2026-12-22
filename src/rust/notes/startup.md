@@ -188,3 +188,48 @@ helper_a's group `editor` (369d1d2b; `RUST_DATA_EDITOR_AUTO` / `_HAND`) makes Ru
   - First reading of that image: all 161 editor objects came out as "only in A". The exe copy beside the image had no `.map`, so the tool
     did not see the Rust statics. With the map: as above (docs/tools.md).
   - The strict sweep of the two editor units after the merge with helper_a's guards: 113 matched, 0 lost.
+- **Two planted faults** (one build, `build/hb-plant`, its own cargo folder; never committed; the source was put back before anything else
+  was built):
+  - a wrong start value: `wander`'s `arg0c` 50 to 51 in the Rust static;
+  - a swapped registration: `remove_nav` registered with `render_s3d_navpoints`'s callback.
+
+  Results:
+  - `startup-lists-diff` caught the second: `command: differs at element 94: remove_nav ... fn:_Z14cmd_remove_navv | ...
+    fn:_Z24cmd_render_s3d_navpointsv`.
+  - The globals image caught both, at `WinMain` and after `GameInit`: `script_action_default_table +48 32... | 33...` and
+    `ccmd_remove_nav +16`.
+  - The state trace of the same run is identical, and `data-check` passes both. By design, data-check compares only the size, alignment
+    and kind of a start-up object, so a start-up value is the globals image's to check.
+- **The editor scenarios** (editor agent, 2026-12-21 22:18, `R13\editor\results\helper_b-437f9751.txt`). All 13 scenarios, settled against
+  `--rust --data editor_auto,editor_hand`:
+  - the written files are byte-identical in all 13;
+  - the state, pictures, screen, files, GL, sound and table image traces and the captures are identical in all 13;
+  - GrTrace differs in 11. It also differs between two runs of the settled build (stale vertex flags of the editor's line markers; editor_world
+    settles it), so it is not counted.
+
+  Verdict: PASS. Also seen: the folder's peak growth during a run is about 1 MB on the Rust build and about 40 KB on settled. What the extra
+  file is was not looked at (**Unknown**).
+
+### Exit with all data on (Observed, 2026-12-21 22:40)
+
+The exe: helper_a's all-data build of 22:16, `--rust --data all` (helper_a's branch: waves 2 and 3, data_a, data_b, data_c and this branch merged;
+copied with its `.map`). The reference: this branch's settled build.
+- **Exit destructors left:** the all-data exe still has 8 `__dtor_` of the 180 in the plain exe. 172 are gone. The 8 belong to units outside round
+  13's data and run as before:
+  - `state6_window`, `state6_button` and `state6_listbox` (the debug states screen of `mlayout`, class multiplayer);
+  - `cmdline_param_fb2`, `_rz` and `_vertexfog` (the Direct3D and Glide units);
+  - `replay_names` (a check device in `modern/rust_level_load.cpp`, a `StringPool`);
+  - `characters_pool_lifetime_object` (round 3's device in `game/living_entity.cpp`, `--rust` only: it builds the Rust-owned
+    `living_entity_pool` in place, and at exit its destructor runs `~Character` on each record, which only sets `type = 0`).
+- **The run:** one test folder, the Undead Rider save, 300 frames, then the agent's `quit` (a normal exit: `WinMain` returns and the C runtime runs
+  its exit handlers). Order: settled, all-data, settled again.
+  - The state trace and the file trace are identical. The file trace shows 0 files written and the same 242 tables opened.
+  - `summoner.cfg`, which the game writes at the end, is byte-identical after each of the three runs (one MD5).
+  - The `savetest\` saves are unchanged.
+  - The same files changed in the folder in all three runs. The only differences: `summonerfix.log` (the exe's name, the address count, the
+    line "rust harness: RustHarness=1") and `agent\result.txt`, which the harness leaves after the all-data run's last command.
+- **So** nothing a file or the player sees changes at exit with all data on. This is the stage 1 reading of the 180 destructors (section 4),
+  now confirmed by a run.
+
+**Not covered:** an exit with an effect stream open (`effect_stream_file`, section 4: `FileTrace` would log its close), the editor at exit, and
+the 32-bit and `--retire` builds.
