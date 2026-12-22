@@ -218,7 +218,9 @@ copied with its `.map`). The reference: this branch's settled build.
   13's data and run as before:
   - `state6_window`, `state6_button` and `state6_listbox` (the debug states screen of `mlayout`, class multiplayer);
   - `cmdline_param_fb2`, `_rz` and `_vertexfog` (the Direct3D and Glide units);
-  - `replay_names` and `characters_pool_lifetime_object` (our own C++ in the host and the glue).
+  - `replay_names` (a check device in `modern/rust_level_load.cpp`, a `StringPool`);
+  - `characters_pool_lifetime_object` (round 3's device in `game/living_entity.cpp`, `--rust` only: it builds the Rust-owned
+    `living_entity_pool` in place, and at exit its destructor runs `~Character` on each record, which only sets `type = 0`).
 - **The run:** one test folder, the Undead Rider save, 300 frames, then the agent's `quit` (a normal exit: `WinMain` returns and the C runtime runs
   its exit handlers). Order: settled, all-data, settled again.
   - The state trace and the file trace are identical. The file trace shows 0 files written and the same 242 tables opened.
