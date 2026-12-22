@@ -12,6 +12,8 @@ static char host_dir[MAX_PATH];
 static char host_ini[MAX_PATH];
 static char host_log[MAX_PATH];
 static bool host_test_saves;   // [Debug] TestSaves=1 without SummonerFix
+static int host_rust_traces;   // [Debug] RustTraces (round 14, modern.h): 0 C++ writer, 1 Rust writer, 2 both
+static int host_rust_host;     // [Debug] RustHost (round 14, modern.h): 0 the C++ host, 1 the Rust host (default under --rust)
 
 // The address table: Sum.exe address, size, this exe's address against the preferred base 0x400000
 // (tools/link-build.mjs writes <exe>.addr for the 32-bit and the x64 clang builds).
@@ -116,6 +118,20 @@ void modern_host_init()
     DeleteFileA(host_log);
     modern_log("modern host (no SummonerFix): %s, %d-bit", exe, (int)sizeof(void *) * 8);
     load_address_table();
+    // Before every instrument's start-up (the globals image and start-up lists below are the first).
+    host_rust_traces = modern_ini_int("Debug", "RustTraces", 0);
+    if (host_rust_traces < 0 || host_rust_traces > 2)
+        host_rust_traces = 0;
+    if (host_rust_traces)
+        modern_log("modern host: RustTraces=%d (%s)", host_rust_traces,
+                   host_rust_traces == 1 ? "the Rust writers only" : "the C++ and the Rust writers, the Rust files named *.rs.*");
+#ifdef RUST_HOST
+    host_rust_host = modern_ini_int("Debug", "RustHost", 1) ? 1 : 0;   // --rust: the Rust host by default (stage 2 fills it)
+#else
+    host_rust_host = 0;                                                 // no Rust host in this build
+#endif
+    if (host_rust_host)
+        modern_log("modern host: RustHost=1 (round 14 stage 1: nothing behind it yet)");
     if (modern_ini_int("Debug", "TestSaves", 0)) {
         char dir[MAX_PATH];
         _snprintf(dir, MAX_PATH, "%s\\savetest", host_dir);
@@ -128,6 +144,26 @@ void modern_host_init()
 }
 
 bool modern_host() { return host_on; }
+extern "C" int modern_rust_traces() { return host_rust_traces; }
+extern "C" int modern_rust_host() { return host_rust_host; }
+
+extern "C" int modern_rust_trace_path(const char *path, char *out, int size)
+{
+    // the extension: the last '.' after the last separator (the Rust twin, glue.rs trace_path_rs, does the same)
+    int n = (int)strlen(path), dot = n;
+    for (int i = n - 1; i >= 0 && path[i] != '\\' && path[i] != '/'; i--)
+        if (path[i] == '.') {
+            dot = i;
+            break;
+        }
+    if (n + 3 + 1 > size)
+        return -1;
+    memcpy(out, path, dot);
+    memcpy(out + dot, ".rs", 3);
+    memcpy(out + dot + 3, path + dot, n - dot);
+    out[n + 3] = 0;
+    return n + 3;
+}
 const char *modern_dir() { return host_dir; }
 const char *modern_ini_path() { return host_ini; }
 // "savetest" with [Debug] TestSaves=1 without SummonerFix, else NULL: the caller keeps the original's "savegame"
