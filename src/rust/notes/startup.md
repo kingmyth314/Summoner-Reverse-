@@ -176,3 +176,15 @@ helper_a's group `editor` (369d1d2b; `RUST_DATA_EDITOR_AUTO` / `_HAND`) makes Ru
   - the globals image at `WinMain`: 3,356 objects identical, 0 differ. The editor's gadgets were compared word by word: virtual table,
     tooltip list heads, zeros. Of the objects only in one exe (53 only in settled, 27 only in `--rust`), none is the editor's except the slot's
     own flag `startup_slot_script_editor`. The rest are objects that `--rust` holds in Rust (the object slots, localize, the character tables ...).
+- `--rust --data editor_auto,editor_hand` (437f9751): all 161 objects are Rust's, and the slot calls the same start function.
+  - It links with `unresolved 0; multiply defined 0`.
+  - `init-order.mjs` gives the same 127 initialisers in the same order.
+  - `data-check.mjs --units "script_editor|editor_dialogs"`: 161 objects the same, 0 different, 0 not compared. The 130 start-up objects are
+    checked for size, alignment and kind; 8 are padded to their alignment in Rust.
+  - The Undead Rider load against settled: the state trace and the start-up lists are identical. The globals image at `WinMain` and after
+    `GameInit` lists 184 objects as moved (the editor's 161 among them), and none of the editor's differs. The objects that differ or are
+    only in one exe are the same ones as without the group (`localize_*`, `item_obj_pool`'s size, the harness's message handler, the install
+    path that holds the exe name).
+  - First reading of that image: all 161 editor objects came out as "only in A". The exe copy beside the image had no `.map`, so the tool
+    did not see the Rust statics. With the map: as above (docs/tools.md).
+  - The strict sweep of the two editor units after the merge with helper_a's guards: 113 matched, 0 lost.
