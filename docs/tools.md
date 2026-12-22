@@ -1339,6 +1339,14 @@ chunk + 1; 40 Rust calls of `snd_stream_fill_acm` in `walk-masad`) gave an ident
 *Closed 2026-12-18 (round 10):* `b wrt` lines hash exactly the bytes each ACM refill copies, per stream in blocks of
 16 KiB, and `ds-trace-diff.mjs` compares them. **Observed** on `walk-masad` with `--no-results`: that fault is caught
 (4 streams differ) and only by these lines; two settled runs, and settled against `--rust`, are identical.
+*Round 14, stage 1 (ds, 2026-12-22; `src/rust/notes/ds_trace.md`, "Round 14"):* in `--rust` builds the log has a Rust
+writer (`src/rust/pathfinding/src/ds_trace.rs`, `RUST_DS_TRACE`). `[Debug] RustTraces=1` has it write `DsTraceFile` alone,
+`RustTraces=2` both (the Rust's file is `agent\dstrace.rs.txt`; it must be byte-identical to the C++'s: `cmp`).
+`[Debug] RustDsTraceFault=1..3` (test only) plants a fault in the Rust writer: 1 a wrong block-hash seed, 2 the `blk` /
+`wrt` lines without their block number, 3 every call line's frame + 1. `node tools/rust-ds_trace-difftest.mjs [--runs N
+(12)] [--frames F (400)] [--seed S] [--keep]` runs the real shims out of the game (mmio, ACM, DirectSound without
+playing, a timer thread refilling a buffer) in both modes and checks the files are identical, each fault is caught, and
+`RustTraces=0` / `1` write one file. **Observed** 2026-12-22: 12 runs identical, the three faults caught.
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
