@@ -1136,6 +1136,20 @@ Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 
 | `[Debug] RustHost=0\|1` | the host's side for stage 2: 1 the Rust host (the default in builds with `RUST_HOST`, set by `--rust`, `--rust-check` and `--retire`), 0 the C++ host; always 0 in the other builds. Accessors `modern_rust_host()`, `glue::rust_host()`. **Observed 2026-12-22:** nothing reads it yet |
 | `link-build --rust` (also `--rust-check`, `--retire`) | also defines `RUST_TRACES_A`, `RUST_TRACES_B`, `RUST_TABLE_IMAGE`, `RUST_DS_TRACE`, `RUST_GL_TRACE` and `RUST_HOST`, and builds the crate with the instruments' cargo features `traces_a`, `traces_b`, `table_image`, `ds_trace`, `gl_trace` (`tools/rust-build.mjs` `INSTRUMENTS`; `spike-build.mjs` maps the defines back to the features) |
 
+### Round 14, traces_a (added 2026-12-22): the screen trace, GrTrace and PixTrace writers in Rust
+
+Notes: [src/rust/notes/traces_a.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/traces_a.md).
+Builds with `RUST_TRACES_A` (`--rust`, `--rust-check`, `--retire`) have both writers of each of the three traces; `[Debug]
+RustTraces` (above) picks them. Under `RustTraces=2` the Rust files are `agent\screentrace.rs.txt`, the GrTrace and PixTrace
+file names with `.rs` before the extension (repro-run's `repro-grtrace.rs.txt`, `repro-pixtrace.rs.txt`), and a saved odd
+picture `pixodd-E-F.rs.bmp`; each must be byte-identical to its C++ twin (`cmp`).
+
+| Key or tool | What |
+|---|---|
+| `[Debug] RustTracesAFault=1..3` (test-only; 0 the default) | plants a fault in the three Rust writers, logged at start: 1 a wrong hash seed (every screen S line, every Gr F line, every Pix P line), 2 a skipped field (`game_mouse_z` in the screen hash; the tmapper's vertex count in GrTrace; the last cell of a P line), 3 off by one (the epoch of the screen and Gr E lines, the frame of the P lines). A dual run with it must give files that differ |
+| `node tools/rust-traces_a-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the hashes and the number printing of the Rust writers (`traces_a/out.rs`) against the C++ writers' own hashers (extracted from the three `.cpp` files into `build/traces_a-difftest/extracted.h`) and the C runtime's `%g`, `%.9g`, `%d`, `%u`, `%x`, `%08x`, `%016llx`, `%lld` (built with the 64-bit player build's flags). `--mutate` runs the negative controls. Needs `CLANG_DIR` and rustc |
+| `node src/rust/pathfinding/src/traces_a/genfields.mjs HEADER OUT [--check]` | regenerates (or checks) `traces_a/fields_list.rs` from `include/engine/rust/traces_a_rust.h`'s descriptor list |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
