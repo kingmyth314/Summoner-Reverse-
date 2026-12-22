@@ -12,9 +12,10 @@ The `_HAND` objects of three groups of [data-move.md](data-move.md): **first** (
 - **init-order**, settled against the build: the 106 initialisers both have run in the same order; 14 units have none left (all their
   objects are constants now); the 13 units with a slot hold nothing else in their `_GLOBAL__sub_I_`.
 - **start-up lists** at `WinMain`: 13 command-line parameters, 149 console commands, 0 windows, identical element by element.
+- **Strict VC6 sweep** of the 12 units with a slot: 405 matched, 0 lost.
 - **globals image:** at `WinMain` 0 objects differ; after `GameInit` only the three every `--rust` build has (below). The state trace of
   the 120 frames is identical.
-- **Planted faults:** below.
+- **Planted faults** (a wrong start value per group, a swapped registration for first and screens): 5 of 5 caught by the globals image; the start-up lists and data-check do not see them (below).
 
 ## What each object became
 
@@ -77,7 +78,7 @@ were reverted right after the link, the patch is R13\data_a\faults.patch). Run a
 | screens | swapped registration: `ccmd_map_grid` / `ccmd_map_mask` (startup/automap.rs) | both objects and `Console_commands` +528 | **same** | identical | same |
 | ui | wrong start value: `mouse_buttons_live` timers -1 to 0 | `mouse_buttons_live: +8, +24, +40` | same | identical | same |
 
-All five caught, by the globals image only. Two limits seen:
+All five caught, by the globals image only. Three limits seen:
 - **The start-up lists do not see a swap of console commands:** the console keeps its list sorted by name and the lists file names each
   element by name and callback, so two objects that swap their commands give the same list. Only the globals image sees which object holds
   which command (unlike the command-line parameters, whose list keeps the order of registration: helper_b's swap was seen there).
