@@ -97,13 +97,13 @@ editor-cancel (the Cancel buttons, the type-ahead boxes).
 | Check | Result |
 |---|---|
 | difftest, 420,000 cases (10,000 per function), seed 1 | 0 differences (twice: before and after the inputs were aimed) |
-| mutants, one per function (42,000 cases each) | 42 of 42 caught: 40 in the full run; two of the first table were equivalent mutants (`n > 999` for `n > 1000` and `level < 1` for `level < 0` give the same result), replaced by `n = 1001` and `level = 1` and caught (below) |
+| mutants, one per function (42,000 cases each) | 42 of 42 caught: 40 in the full run; two of the first table were equivalent mutants (`n > 999` for `n > 1000` and `level < 1` for `level < 0` give the same result), replaced by `n = 1001` and `level = 1`: caught, 1 and 5 of 1,000 calls (23:40) |
 | `--rust` link build | unresolved 0, multiply defined 0 (`.addr` written) |
 | `--rust-check` link build | unresolved 0, multiply defined 0 |
 | `--retire editor_windows` link build | unresolved 0, multiply defined 0; `llvm-nm`: no `cpp_*` symbol of the lane (the four left are editor_world's and editor_files') |
 | strict sweep of the unit (`VC6_STRICT=1 --only game/unnamed_script_editor_0x4de0b0`) | 109 match, 109 in vc6-matches.txt, 0 lost |
 
-The weakest mutants (fewest of 1,000 calls caught) after the inputs were aimed: `door_item_cb` 4 (Tab with event 0x14),
+The weakest mutants (fewest of 1,000 calls caught) after the inputs were aimed: `door_skill_cb` 1 (only a typed number above 1000), `door_item_cb` 4 (Tab with event 0x14),
 `creature_ok` 7, `level_item_count_cb` 7, `level_item_ok` 8, `door_sound_inputbox_cb` 9, `ambient_field_cb` 10.
 
 ## What is still C++
