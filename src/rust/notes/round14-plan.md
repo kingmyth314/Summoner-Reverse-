@@ -1,0 +1,234 @@
+# Round 14 of the Rust port: plan (2026-12-22)
+
+Drafted on 2026-12-22 at the owner's request, after round 13 (results 2c9c56c2), by a planning agent; the lead wrote it here. **Not
+launched: it waits for the owner's go.** It covers the host, the round that `docs/future/rust-full-port.md` and `round13-plan.md` ("After
+round 13") put between the data round and the glue round. Measured on the merged `--rust` build of round 13 (`build/link-exp-clang-x64-rust`,
+2026-12-22 00:07).
+
+## Summary
+
+Round 14 ports our own 64-bit host. It has no Sum.exe original; its reference is the C++ host:
+- display, keys, brightness, the host's settings and log;
+- the movies (Bink through FFmpeg);
+- the Vulkan renderer;
+- the features in `experimental/`;
+- both shim layers (DirectSound, ACM, mmio and the timer; OpenGL);
+- the harness's remaining C++ (the eight trace and image files);
+- the JPEG writer's libjpeg.
+
+About 104,000 instructions (llvm-objdump, below) in about 16,900 lines of our own C++, plus libjpeg. By instructions that is five times
+round 13's function half, but much of it is hashing and logging code.
+
+**The main design point:** half of the checks live inside the code to be ported (`GlTrace` in `gl_shims.cpp`, `DsTrace` in
+`ds_shims.cpp`; `PixTrace`, `GrTrace` and the others are host files). So the round has two stages:
+- **Stage 1** moves the instruments and proves each one by running the C++ and the Rust writer on the same run (byte-identical files).
+- **Stage 2** ports what they measure, each part checked against a witness that did not move in the same step.
+
+After this round: round 15 (the glue with its 22 virtual tables; stubs for multiplayer, Direct3D and Glide), then the switch.
+
+## What is already Rust (Observed, AGENTS.md and the notes)
+
+- `modern/registry.cpp` (round 5, `registry.md`).
+- `modern/agent.cpp` and `modern/repro.cpp` (round 6, `harness.md`; `[Debug] RustHarness=1` is the default under `--rust`, 0 picks the C++).
+- The OS window, its window procedure `os_wndproc`, and input (round 7, `input_os`).
+- The JPEG writer's own function (round 11, `bitmaps/port.rs`), which calls libjpeg through `extern "C"`.
+- The start-up order: `main_loop.rs` calls `modern_host_init` first in `WinMain`, then the agent, repro, plant-crash and keys init in
+  `LoadSettings`.
+
+The census counts the C++ agent and repro as live only because a key picks the side at run time. They are not ported again.
+
+## How the counts on this page differ
+
+- The census counts live functions, each once. llvm-objdump counts every function in an object, dead ones and inline copies included;
+  instructions are the disassembled lines.
+- The census groups units by a regular expression (`cpp-census.mjs`, Observed) that names only seven files as harness. So `table_image`,
+  `globals_image` and `startup_lists` fall into its "host" group. That is why its host grew from 50 functions and 4,649 instructions (round
+  11, `cpp-left.md`) to 173 and 18,860. The real host (display, keys, gamma, bink, host) is 58 functions and 5,731 instructions by objdump.
+- The census ran without `--plain`, so its game-unit "ported" column is only a name match; that does not touch the groups outside `game/`
+  and `vsdk/`.
+
+## What the counts say
+
+**1. `node tools/cpp-census.mjs build/link-exp-clang-x64-rust --rest`** (Observed, 2026-12-22). Live C++ outside `game/` and `vsdk/`:
+
+| Census group | Units | Functions | Instructions |
+|---|---|---|---|
+| glue `modern/rust_*` (round 15) | 105 | 9,918 | 56,208 |
+| test harness and traces | 7 | 158 | 44,128 |
+| shim layers | 2 | 139 | 21,270 |
+| "host" (with the three image files) | 7 | 173 | 18,860 |
+| Vulkan renderer | 7 | 109 | 12,993 |
+| libjpeg 6b | 23 | 125 | 12,862 |
+| features `experimental/` | 11 | 59 | 5,138 |
+
+- **Game units, live:** `movie_play` 76, `movie_blit_frame` 228 and `gr_opengl_set_pixel_format` 29 instructions belong to this round;
+  `levelrender_draw_list_d3d` 1,592 and `_glide` 1,242 to round 15's stubs.
+- **Data still defined in C++:** host and other, 433 variables (1,220,981 bytes) and 37 constants (57,055 bytes); harness, 175 variables
+  (181,712 bytes) and 15 constants (16,198 bytes). They move with their code.
+
+**2. llvm-objdump per object** (Observed, 2026-12-22; every function in the object) and the source lines:
+
+| Part | Objects (functions / instructions) | Total | C++ lines |
+|---|---|---|---|
+| harness instruments | screen_trace 7/11,886; table_image 119/13,901; gr_trace 38/5,738; sound_trace 56/4,951; file_trace 10/3,967; pix_trace 4/1,207; globals_image 3/389; startup_lists 1/257; experimental/repro 8/313 | 246 / 42,609 | 5,365 |
+| shims | ds_shims 89/14,177; gl_shims 68/8,273 | 157 / 22,450 | 2,558 |
+| host | display 19/1,921; keys 15/1,602; bink 8/983; gamma 6/908; host 10/317 | 58 / 5,731 | 1,804 |
+| Vulkan | device 32/3,984; draw 25/2,292; tcache 18/1,835; post 10/1,780; scene_level 1/1,640; dispatch 29/1,056; scene_mesh 1/804 | 116 / 13,391 | 4,641 with `vk_internal.h`; 7 shaders, 233 GLSL lines |
+| features | widescreen 21/2,060; controller 5/776; autosave 4/500; hires 5/413; display 3/335; cheats 5/311; exp_config 4/281; exp_hooks 3/249; levelreverb 1/129; gameopts 1/81 | 52 / 5,135 | 2,536 |
+| libjpeg (compression only) | 24 objects | 137 / 14,427 | 9,558 (IJG source, not in the repository) |
+| game-unit leftovers | the three functions above | 3 / 333 | |
+| **to port** | | **about 104,000** | **about 16,900 own, plus libjpeg** |
+
+Already Rust and not counted above: agent 37/5,082, repro 22/13,077, registry 9/1,141.
+
+**3. APIs used (Observed):** FFmpeg, 26 functions loaded at run time with `GetProcAddress` (`bink.cpp`); Vulkan, 95 functions through
+`vulkan-1.dll` and `vkGetInstanceProcAddr` (`vk_device.cpp`); OpenGL, about 45 OpenGL 1.1 entries and 2 ARB calls (`gl_shims.h`), the
+OpenGL 2.0 calls in `gamma.cpp`, and WGL; XInput in `experimental/controller.cpp`.
+
+## Crates (Observed in the cargo cache, 2026-12-22, unless marked)
+
+- **Only `windows-sys` 0.61.2 and `windows-link` 0.2.1 are downloaded.** Its source declares the OpenGL 1.1 and WGL functions, GDI+,
+  XInput, ACM, mmio, `timeSetEvent`, `waveOutOpen`, `ChangeDisplaySettingsExA` and `SetDeviceGammaRamp`. New features of it cost no
+  download.
+- **It has no DirectSound** (`DirectSoundCreate` is absent). DirectSound is declared by hand: `#[link(kind = "raw-dylib")]` to
+  `dsound.dll`, `#[repr(C)]` method tables, as the owner asked on 2026-12-17. No crate.
+- **`gl` is not needed:** `windows-sys` has OpenGL 1.1 and WGL, and the extensions come through `wglGetProcAddress`, as in the C++. `gl`
+  would also bring `gl_generator` and its dependencies (Inferred).
+- **`ffmpeg-sys-next` is not recommended.** It generates bindings with bindgen at build time, which needs libclang (Unknown if it fits), and
+  it links FFmpeg, while the C++ loads it at run time. Instead: a hand-written table of the 26 function pointers and `#[repr(C)]` structs
+  with only the fields used, guarded by a layout check (a small C++ program built against FFmpeg n9.0's headers prints `offsetof` and
+  `sizeof`; compared with Rust's `offset_of!`).
+- **`ash` 0.38 is the one crate worth its download**, for 95 functions and their structs. Approved by name but not downloaded, so the
+  download needs the owner's yes. The crate is `no_std`; whether `ash` builds with `default-features = false` there is Unknown until tried
+  (step 0's pilot). Without it: hand-written FFI for the 95 functions, checked against `vulkan_core.h` by the same layout check; the Vulkan
+  lanes grow by about a third (Inferred).
+
+## libjpeg: three options for the owner
+
+Only the screenshot path calls it (`gr.cpp`, Observed), so saves are unaffected.
+
+| Option | Crate or download | Effect on the checks |
+|---|---|---|
+| **A. Port the compression path** (24 files, about 9,558 lines) | none | byte-identical JPEGs; difftestable like game code (random pictures against the C library). Puts IJG-derived source in the repository; the IJG licence asks for a notice (Inferred from its README) |
+| **B. GDI+ flat API through `windows-sys`** | none | other bytes: `writer-shot-jpeg`'s byte comparison becomes a comparison of decoded pixels within a tolerance (testing-only, listed) |
+| C. a JPEG crate | needs the owner's OK | as B |
+
+The plan assumes A unless the owner picks otherwise. Under B the jpeg lane shrinks to about one hour.
+
+## Step 0: before any lane starts (helpers a and b)
+
+1. **A side switch for the host:** `[Debug] RustHost=0|1`, default 1 under `--rust`, as with `RustHarness`. The host has one window, one
+   device and one sound card, so `--rust-check` cannot run both sides; the switch lets one exe run either host, and repeatable runs compare
+   0 against 1. The census learns to count the C++ behind the switch as reference.
+2. **A dual mode for the instruments:** `[Debug] RustTraces=2`. The same events go to the C++ and the Rust writer, each writing its own
+   file, as `RustHarness=2` did in round 6.
+3. **Two new traces, written by both hosts (testing-only):** `[Debug] HostTrace=1`, one line per Win32 call of the host that changes the
+   window, the display mode, the gamma ramp (hashed), the cursor clip or a thread; `[Debug] MovieTrace=1`, a hash of every frame
+   `BinkCopyToBuffer` writes and every audio block given to `waveOut`.
+4. **A Vulkan validation baseline** on the settled build (not checked in round 13): `repro-run --vkvalidate` sets `VulkanValidation=1` and
+   counts the validation errors and warnings in `summonerfix.log`.
+5. **The crates pilot (helper_b):** `ash` inside the `no_std` staticlib (if the owner says yes); the new `windows-sys` features; the FFmpeg
+   and Vulkan layout-check programs; the shaders: the Rust embeds the same `glslc` output, compared byte for byte.
+6. **C names:** the Rust shims keep the exact C names the C++ reference units call (`gl_shim_*`, `ds_shim_*`); the C++ shims become
+   `cpp_*` behind the switch.
+7. **The check-mode recorders are not ported:** `--rust-check` keeps the C++ shims' recorders for `gl_backend` and `ds_layer`. They go at
+   the switch with the other check glue.
+
+## Stage 1: the instruments (8 agents, about 4 to 6 hours, Inferred)
+
+| Lane | Contents |
+|---|---|
+| traces_a | screen_trace, gr_trace, pix_trace (2,305 lines) |
+| traces_b | sound_trace, file_trace, globals_image, startup_lists, experimental/repro (1,608 lines) |
+| table_image | table_image (1,452 lines; its exception handler `ti_veh` reads Sum.exe addresses) |
+| ds | the half of ds_shims that hashes and logs (`DsTrace`); the C++ shims call it in dual mode |
+| gl | the half of gl_shims that hashes and logs (`GlTrace`, texture numbering, array state) |
+| helper_a, helper_b | step 0 |
+| game agent | the baselines: settled against settled under OpenGL and Vulkan (the noise), and the validation counts |
+
+**Gate:** in dual mode every instrument writes byte-identical files on at least 30 scenarios that between them use every trace key, and
+each lane's three planted faults (a wrong hash seed, a skipped field, an epoch off by one) are caught. If not, stage 2 does not start on
+the part whose witness failed.
+
+## Stage 2: the host itself (7 more agents, about 6 to 9 hours to merged, Inferred)
+
+| Lane | Contents | Witness that did not move |
+|---|---|---|
+| ds (continues) | the DirectSound proxies (method tables in `vsdk/snd/ds.h`'s slot order, `QueryInterface` wrapping, never freed), ACM with its enumeration trampoline, mmio, the timer | `DsTrace`, proven in stage 1. `SoundTrace` sees only the game side, so a test-only `[Debug] DsReadBack=1` asks the device back after each Set call and logs the answer |
+| gl (continues) | the 47 forwarding shims, `gr_opengl_set_pixel_format` | `PixTrace` and captures; `GlTrace` |
+| display | display.cpp (window modes, exclusive mode, viewport mapping, captures), gamma.cpp (brightness pass, ramp, badge), host.cpp (ini, address table, log) | `PixTrace` under OpenGL and Vulkan, `HostTrace`, the state trace |
+| keys | keys.cpp (bindings, console keys, speed key, the hotkey and ini-watcher threads), experimental/controller.cpp | the state trace with each ini section set; difftests of the parsers and the pad mapping |
+| movies | bink.cpp, `movie_play`, `movie_blit_frame` | `MovieTrace`; outside the game, a difftest of the eight Bink calls on every movie (each frame in both surface types, the audio) |
+| vk_a | vk_device (instance, validation and its debug callback, swapchain, frames, exclusive full screen), vk_post (FSR, downscale, brightness), shaders | `GrTrace` in, `PixTrace` and captures out; validation 0 errors and 0 warnings on both builds |
+| vk_b | vk_dispatch, vk_draw, vk_tcache, vk_scene_level, vk_scene_mesh | as vk_a |
+| features | autosave, cheats, widescreen, gameopts, hires, levelreverb, display (frame cap, vsync), exp_config, exp_hooks | difftests of the pure parts; scenarios with each key on; `FileTrace` for the autosave files |
+| jpeg | option A, the compression path | difftest against libjpeg on random pictures (byte-identical), with mutants; `writer-shot-jpeg` |
+
+The stage 1 porters who are left move into stage 2 lanes or check the merge. The multiplayer screens are not ported (owner).
+
+## Risks
+
+- **Threads.** The stream timer calls back from a multimedia-timer thread; the Rust uses the same locking as the C++. The keys threads write
+  game state while the game thread reads it; the C++ has that race too, and the Rust keeps the behaviour with explicit atomics. With
+  `panic = "abort"` a panic on any thread ends the game with no message.
+- **Callbacks from Windows.** `os_wndproc` (Rust since round 7) calls into the host, and the host's own `SetWindowPos` and display changes
+  send messages back into it at once. That re-entry rules out Rust `&mut` references to host state: raw statics only, as in the other lanes.
+  Also the ACM trampoline, the timer, `ti_veh` and the Vulkan debug callback, each with `extern "system"`.
+- **COM-like method tables.** DirectSound and its EAX property set: hand-written tables, slot order checked against `ds.h` by a layout test.
+  The proxies are never freed, as in the C++. WIC is avoided; GDI+ under option B is flat.
+- **The GPU.** Only one GPU was ever tested (`vulkan-renderer.md`). Synchronisation faults may show only elsewhere, so a few runs with the
+  layer's synchronisation validation are added (Inferred that the SDK allows it). Resize, minimise, focus and exclusive mode cannot be made
+  repeatable: the game agent runs a written checklist on both builds.
+- **Start-up order.** `modern_host_init` first, then the init calls; the window before the renderer; Vulkan falls back to OpenGL if it
+  fails; FFmpeg loads at the first `BinkOpen`; the features start at the first frame. Checked by `HostTrace`'s first lines and
+  `tools/init-trace.mjs`.
+- **An instrument and what it measures moving together:** prevented by the two stages.
+
+## How it is accepted
+
+- **Stage 1:** the gate above.
+- **Per lane:** the witness is identical between settled and `--rust`, and between `RustHost=0` and `1` in one exe; three planted faults
+  caught, at least one in the forwarding only (a wrong blend factor, volume or pan, a frame off by one); difftests with mutants for the pure
+  parts.
+- **At the merge:** the whole batch (416 scenarios and the editor's 14) on four builds; Vulkan on at least 30 scenarios with validation
+  counted, 0 errors and 0 warnings on settled and `--rust`; each display and brightness mode at least once; movies with `MovieTrace`; saves
+  both ways; the sweep (0 lost), `check.mjs`; speed within 5%.
+- **The census afterwards:** no live C++ outside `game/` and `vsdk/` except the glue (round 15), multiplayer, Direct3D and Glide, and the
+  C++ behind `RustHost=0`, `RustHarness=0` and `RustTraces=2`; the host's and harness's data defined in Rust; every exception listed by
+  name.
+
+## Added to "Before the switch" (when launched)
+
+- `[Debug] RustHost`, `RustTraces=2`, `HostTrace`, `MovieTrace`, `DsReadBack` and the C++ host's matching hooks: they go with the harness.
+- The FFmpeg and Vulkan layout-check programs: test tools.
+- Under option B, the tolerance comparison of `writer-shot-jpeg`; under A, the IJG notice in the docs.
+- The shims' check-mode recorders stay C++ until the switch.
+
+## Time (Inferred)
+
+- Stage 1: 4 to 6 hours (round 6 ported 2,633 harness lines with one agent in about 3 hours).
+- Stage 2: 6 to 9 hours to merged; the largest lanes are about 2,000 lines, with hardware tests that cannot be difftested.
+- The batch with the Vulkan, display-mode and movie runs: about 8 hours (round 13: 6 h 40 min for 416 scenarios on four builds).
+- **In all, about 18 to 24 hours from launch.** If stage 2 runs long, Vulkan becomes a round of its own; nothing else depends on it.
+
+## The agents (15)
+
+Stage 1 (8): helper_a, helper_b, traces_a, traces_b, table_image, ds, gl, the game agent. Stage 2 adds 7: display, keys, movies, vk_a, vk_b,
+features, jpeg. The lead merges, keeps the counts and checks every folder every 30 minutes. The game slot is the bottleneck.
+
+## Questions for the owner
+
+1. Go for round 14 in two stages, with the gate after stage 1?
+2. May helper_b download `ash` 0.38? Without it, Vulkan is hand-written FFI.
+3. Leave out `gl` and `ffmpeg-sys-next` (`windows-sys` and a hand-written table cover them, with no download)?
+4. libjpeg: A (port, byte-identical, IJG-derived source in the repository), B (GDI+, other bytes) or C (a crate)?
+5. The test-only hooks in the C++ host (`HostTrace`, `MovieTrace`, `DsReadBack`, the dual trace mode): allowed, as `GlTrace` and `DsTrace`
+   were in rounds 9 and 10?
+
+## Not yet checked (for the review)
+
+- The stage 1 "ds" and "gl" lanes split each shim file into a tracing half and a forwarding half; the planning agent read only the headers
+  of both files.
+
+Main files: `src/decomp/modern/ds_shims.cpp`, `gl_shims.cpp` (with `include/modern/gl_shims.h`), `vk_device.cpp`, `display.cpp`;
+`src/rust/pathfinding/Cargo.toml` and `src/rust/pathfinding/src/main_loop.rs` (the start-up order).
