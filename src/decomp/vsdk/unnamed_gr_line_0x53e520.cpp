@@ -613,6 +613,7 @@ bool gr_line_quad_3d(const vector3 *p0, const vector3 *p1, float width, gr::Mode
 #endif
 #endif // RUST_VFX_LINES_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define gr_draw_sphere cpp_gr_draw_sphere
 #endif
@@ -677,7 +678,9 @@ bool gr_draw_sphere(const vector3 *pos, float radius, gr::Mode mode)
     }
     return true;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define gr_draw_arrow_3d cpp_gr_draw_arrow_3d
 #endif
@@ -718,6 +721,7 @@ bool gr_draw_arrow_3d(const vector3 *pos, const matrix *orient, const vector3 *s
     gr_line_3d(&v[3], &v[7], mode);
     return true;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 // 0x53fff0  Confidence: exact (void or gr_line_3d's result; no caller). The points come as six floats
 // and are rebuilt with vector3(x, y, z).

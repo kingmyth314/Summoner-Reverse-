@@ -48,6 +48,7 @@ void ui_button::fire_click(int right)
     }
 }
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define ui_button ui_button_eo_cpp
 #define set_latched cpp_set_latched
@@ -64,7 +65,9 @@ void ui_button::set_latched(bool latched)
     else
         flags &= ~UI_BUTTON_LATCHED;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define ui_button ui_button_eo_cpp
 #define toggle_latched cpp_toggle_latched
@@ -81,7 +84,9 @@ void ui_button::toggle_latched()
     else
         flags |= UI_BUTTON_LATCHED;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
 #define ui_button ui_button_eo_cpp
 #define is_latched cpp_is_latched
@@ -97,6 +102,7 @@ bool ui_button::is_latched()
         return false;
     return (flags & UI_BUTTON_LATCHED) ? true : false;
 }
+#endif // RUST_EDITOR_WORLD_RETIRED
 
 #ifdef RUST_UI_GADGET
 #define ui_button ui_button_ug_cpp
