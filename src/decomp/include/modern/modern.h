@@ -50,6 +50,12 @@ extern "C" int modern_rust_trace_path(const char *path, char *out, int size);
 // --rust-check, --retire), always 0 in the others. Stage 1: nothing reads it yet (stage 2's host lanes do).
 extern "C" int modern_rust_host();
 
+// ---- host_trace.cpp (round 14, step 0 item 3): [Debug] HostTrace=1 ----
+void modern_host_trace_init();                 // modern_host_init: the key, the file (agent\hosttrace.txt)
+bool modern_host_trace_on();
+void modern_host_trace(const char *fmt, ...);  // one line: the frame (or E, T) is put first
+unsigned long long modern_host_trace_hash(const void *p, size_t n);   // FNV-1a 64 (the gamma ramp)
+
 // ---- display.cpp ----
 void modern_window_setup(HWND hwnd);           // gr_init's windowed branch: the output window
 bool modern_window_activate(HWND hwnd, bool active);   // os_wndproc's WM_ACTIVATE: true = handled

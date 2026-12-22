@@ -125,6 +125,7 @@ void modern_host_init()
     if (host_rust_traces)
         modern_log("modern host: RustTraces=%d (%s)", host_rust_traces,
                    host_rust_traces == 1 ? "the Rust writers only" : "the C++ and the Rust writers, the Rust files named *.rs.*");
+    modern_host_trace_init();   // [Debug] HostTrace (host_trace.cpp), before the first traced call
 #ifdef RUST_HOST
     host_rust_host = modern_ini_int("Debug", "RustHost", 1) ? 1 : 0;   // --rust: the Rust host by default (stage 2 fills it)
 #else
