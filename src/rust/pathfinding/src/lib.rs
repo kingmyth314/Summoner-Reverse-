@@ -244,6 +244,9 @@ pub mod editor_files;
 pub mod editor_windows;
 #[cfg(feature = "search")]
 pub mod editor_world;
+// Round 14 stage 1 (2026-12-22): the instruments. gl_trace: the Rust GlTrace writer (notes/gl_trace.md).
+#[cfg(feature = "search")]
+pub mod gl_trace;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]
