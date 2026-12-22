@@ -188,3 +188,15 @@ helper_a's group `editor` (369d1d2b; `RUST_DATA_EDITOR_AUTO` / `_HAND`) makes Ru
   - First reading of that image: all 161 editor objects came out as "only in A". The exe copy beside the image had no `.map`, so the tool
     did not see the Rust statics. With the map: as above (docs/tools.md).
   - The strict sweep of the two editor units after the merge with helper_a's guards: 113 matched, 0 lost.
+- **Two planted faults** (one build, `build/hb-plant`, its own cargo folder; never committed; the source was put back before anything else
+  was built):
+  - a wrong start value: `wander`'s `arg0c` 50 to 51 in the Rust static;
+  - a swapped registration: `remove_nav` registered with `render_s3d_navpoints`'s callback.
+
+  Results:
+  - `startup-lists-diff` caught the second: `command: differs at element 94: remove_nav ... fn:_Z14cmd_remove_navv | ...
+    fn:_Z24cmd_render_s3d_navpointsv`.
+  - The globals image caught both, at `WinMain` and after `GameInit`: `script_action_default_table +48 32... | 33...` and
+    `ccmd_remove_nav +16`.
+  - The state trace of the same run is identical, and `data-check` passes both. By design, data-check compares only the size, alignment
+    and kind of a start-up object, so a start-up value is the globals image's to check.
