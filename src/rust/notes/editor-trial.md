@@ -270,3 +270,21 @@ frames. The first differing call (`GrTraceDumpFrom`) is a `line_3d` whose second
 **Item 3, the lost `#Objects` records:** editor_files read the cause in the code (a loaded save leaves a party member's `start_navpoint`
 NULL, and `script_write_objects` returns early for it). Confirmed on Sum.exe: after the menu's Load of `pt-01`, `cur_character`
 (0x5fcc88) = 0x009086c8 and its `start_navpoint` (+0x34) = 0. So the records are lost in the original too; not a decompilation error.
+
+**The porters' runs (Observed, 2026-12-21/22; each commit built as settled and `--rust`, every editor scenario on both, files and traces
+judged by the lead's `judge13.mjs`; results in the round folder, `editor/results/`).**
+
+| Commit | Build | Files | Traces | Planted faults, check |
+|---|---|---|---|---|
+| helper_b 437f9751 | `--rust --data editor_auto,editor_hand` | 13/13 identical | identical but GrTrace (stale flags, below) | |
+| editor_files fc114375 | `--rust` | 13/13 identical | identical but GrTrace; one picture cell did not come back | `RustEditorFilesFault` 1 and 2 changed `masad_script.tbl`; `--rust-check`: 0 differences |
+| editor_world 112ef94e | `--rust-check` on editor-objects, editor-door-1 | identical | identical | 0 differences in 43,783 and 87,821 compared calls |
+| listbox 0da98226 | `--rust` | 13/13 identical | identical but GrTrace | |
+| **main 4cdb55e8** (all of stage 2) | `--rust` | **14/14 identical** | **identical, GrTrace included** (editor_world's settle); editor-door-1 one picture cell, run again | see below |
+
+- `editor-cutscene-del` (new, for editor_files a2eb5a69): a loaded cutscene script's character loses every action. `Sum-orig.exe`, the base's
+  settled build and 4cdb55e8's settled and `--rust` builds wrote the same files byte for byte.
+- `editor-cancel` on Sum.exe was not compared: `$npc037` is off screen in Sum.exe's camera, and after a right click Sum.exe's camera keeps
+  turning while the wall-clock run goes on, so its later aimed clicks miss. The 64-bit builds repeat it frame for frame.
+- Incidents (my own, 2026-12-21/22): the screen traces with draws are about 300 MB a run; three requests filled drive C: at 23:41
+  (deleted once judged since); a second copy of one queue ran beside the first for 25 minutes (its runs were redone).
