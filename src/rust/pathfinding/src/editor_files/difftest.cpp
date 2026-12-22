@@ -734,7 +734,14 @@ static void build_world()
         }
         d->state = R(16);
         d->lock = (float)R(10000) * 0.01f;
-        d->key = R(2) ? &item_types[R(40)] : NULL;
+        // door_info::key is a 32-bit pointer: its item type in the world arena (below 4 GB).
+        if (R(2)) {
+            ItemType *k = (ItemType *)walloc(sizeof(ItemType));
+            k->name = wstr(R(2) ? "Lab Key" : "Rusty Key");
+            d->key = k;
+        } else {
+            d->key = NULL;
+        }
     }
     level_s3d.num_meshes = R(6);
     level_s3d.meshes = (lobj *)walloc((level_s3d.num_meshes + 1) * sizeof(lobj));
@@ -836,6 +843,9 @@ static void build_world()
         d->callbacks[0] = R(3) ? dlg_cb0 : NULL;
         d->callbacks[1] = R(3) ? dlg_cb1 : NULL;
         d->callbacks[2] = R(3) ? dlg_cb2 : NULL;
+        // The third button calls callbacks[1] when callbacks[2] is set (the original's bug): never a NULL one.
+        if (d->callbacks[2] && !d->callbacks[1])
+            d->callbacks[1] = dlg_cb1;
         d->prev = editor_dialog_list.prev;
         d->next = &editor_dialog_list;
         editor_dialog_list.prev->next = d;
@@ -1006,10 +1016,26 @@ static bool fixup(int f)
     }
 }
 
+// A crash in a case (an access violation in either side) jumps back to the case loop: both sides crashing is counted apart (an
+// input the original crashes on too), one side crashing is a difference.
+static void *crash_jb[5];
+static volatile bool in_case;
+static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
+{
+    DWORD code = e->ExceptionRecord->ExceptionCode;
+    if (in_case && (code == EXCEPTION_ACCESS_VIOLATION || code == EXCEPTION_INT_DIVIDE_BY_ZERO || code == EXCEPTION_ILLEGAL_INSTRUCTION)) {
+        in_case = false;
+        __builtin_longjmp(crash_jb, 1);
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
 int main(int argc, char **argv)
 {
     int cases = argc > 1 ? atoi(argv[1]) : 10000;
     uint64_t seed = argc > 2 ? strtoull(argv[2], NULL, 10) : 1;
+    AddVectoredExceptionHandler(1, on_crash);
+    bool trace = getenv("DT_TRACE") != NULL;
     W = (unsigned char *)VirtualAlloc((void *)0x30000000, W_SIZE, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     D = (unsigned char *)VirtualAlloc((void *)0x38000000, D_SIZE, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     if (!W || !D) { fprintf(stderr, "VirtualAlloc below 4 GB failed\n"); return 2; }
@@ -1035,7 +1061,7 @@ int main(int argc, char **argv)
     RANGE(script_editor_load_listbox); RANGE(script_editor_save_name_inputbox);
     RANGE(level_items); RANGE(lc_entries); RANGE(level_ambients);
 
-    static unsigned long long calls[64], diffs[64];
+    static unsigned long long calls[64], diffs[64], both_crashed[64];
     int first_shown = 0;
     for (int c = 0; c < cases; c++) {
         int f = c % N_FNS;
@@ -1069,6 +1095,7 @@ int main(int argc, char **argv)
         world_save();
         // The C++ first, then the Rust.
         int calls_seen = 0;
+        bool crashed[2];
         for (int side = 0; side < 2; side++) {
             world_restore();
             d_pos = 0;
@@ -1080,7 +1107,17 @@ int main(int argc, char **argv)
             cur_side = side;
             cur_log = side ? &log_b : &log_a;
             cur_log->n = 0;
-            uint64_t r = side ? fns[f].rs(arg_e, arg_v) : fns[f].cpp(arg_e, arg_v);
+            if (trace) { fprintf(stderr, "case %d %s side %d\n", c, fns[f].name, side); fflush(stderr); }
+            uint64_t r;
+            crashed[side] = false;
+            if (__builtin_setjmp(crash_jb) == 0) {
+                in_case = true;
+                r = side ? fns[f].rs(arg_e, arg_v) : fns[f].cpp(arg_e, arg_v);
+                in_case = false;
+            } else {
+                crashed[side] = true;
+                r = 0xdeadull;
+            }
             lg(0xffff0000ull);
             lg(r);
             world_keep(side == 0);
@@ -1088,7 +1125,11 @@ int main(int argc, char **argv)
         }
         (void)calls_seen;
         calls[f]++;
-        bool differ = log_a.n != log_b.n || memcmp(log_a.v, log_b.v, log_a.n * sizeof(uint64_t)) != 0;
+        if (crashed[0] && crashed[1]) {
+            both_crashed[f]++;
+            continue;
+        }
+        bool differ = crashed[0] != crashed[1] || log_a.n != log_b.n || memcmp(log_a.v, log_b.v, log_a.n * sizeof(uint64_t)) != 0;
         const char *where = "log";
         int at = -1;
         if (differ) {
@@ -1108,7 +1149,8 @@ int main(int argc, char **argv)
             diffs[f]++;
             if (first_shown < 20) {
                 first_shown++;
-                printf("DIFF %s case %d: %s at %d (C++ %d entries, Rust %d)", fns[f].name, c, where, at, log_a.n, log_b.n);
+                printf("DIFF %s case %d: %s at %d (C++ %d entries, Rust %d)%s", fns[f].name, c, where, at, log_a.n, log_b.n,
+                       crashed[0] ? " C++ crashed" : crashed[1] ? " Rust crashed" : "");
                 if (at >= 0 && !strcmp(where, "log"))
                     printf(" cpp %llx rs %llx", at < log_a.n ? (unsigned long long)log_a.v[at] : 0ull, at < log_b.n ? (unsigned long long)log_b.v[at] : 0ull);
                 printf("\n");
@@ -1117,7 +1159,9 @@ int main(int argc, char **argv)
     }
     unsigned long long total = 0, tc = 0;
     for (int f = 0; f < N_FNS; f++) {
-        printf("  %-40s %8llu calls %8llu differences\n", fns[f].name, calls[f], diffs[f]);
+        printf("  %-40s %8llu calls %8llu differences%s\n", fns[f].name, calls[f], diffs[f], both_crashed[f] ? " (some cases crashed on both sides)" : "");
+        if (both_crashed[f])
+            printf("  %-40s %8llu crashed on both sides\n", "", both_crashed[f]);
         total += diffs[f];
         tc += calls[f];
     }
