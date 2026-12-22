@@ -63,3 +63,24 @@ the globals image at `WinMain` are identical).
     name), all `--rust` against C++, none of these groups'.
 </content>
 </invoke>
+
+## Planted faults (Observed, 2026-12-21; never committed)
+
+One fault exe for the three groups (`--out build/da-fault`, its own cargo target; nothing else of this feature set was queued; the edits
+were reverted right after the link, the patch is R13\data_a\faults.patch). Run as above against the settled build, slot 0, R13\data_a\runf.
+
+| Group | Fault | globals image (`winmain` and `init`) | start-up lists | state trace | data-check |
+|---|---|---|---|---|---|
+| first | wrong start value: `gr_mode_shadow` 0x118c41 to 0x118c42 | `gr_mode_shadow: +0 418c1100 / 428c1100` | same | identical | same |
+| first | swapped registration: `ccmd_level_fog` built as `alpha_fog` and the reverse (startup/gr.rs) | both objects (name, help, callback) and `Console_commands` (+56, +440: the list's links) | **same** | identical | same |
+| screens | wrong start value: `ui_color_gold` r 212 to 213 | `ui_color_gold: +0 d4a533ff / d5a533ff` | same | identical | same |
+| screens | swapped registration: `ccmd_map_grid` / `ccmd_map_mask` (startup/automap.rs) | both objects and `Console_commands` +528 | **same** | identical | same |
+| ui | wrong start value: `mouse_buttons_live` timers -1 to 0 | `mouse_buttons_live: +8, +24, +40` | same | identical | same |
+
+All five caught, by the globals image only. Two limits seen:
+- **The start-up lists do not see a swap of console commands:** the console keeps its list sorted by name and the lists file names each
+  element by name and callback, so two objects that swap their commands give the same list. Only the globals image sees which object holds
+  which command (unlike the command-line parameters, whose list keeps the order of registration: helper_b's swap was seen there).
+- **data-check does not compare the bytes of a start-up object**, even when its hand value is now a constant (129 such here): a wrong
+  constant passes it. The globals image is the check for them.
+- ui has no registration of its own (its two objects with code are helper_b's `ui_manager` slot, checked in stage 1), so it had no swap.
