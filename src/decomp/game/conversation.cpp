@@ -42,6 +42,10 @@ extern conversation conversation_db;
 #else
 conversation conversation_db;                        // 0x25461a0 (tagged new_saveload.cpp in sum.symbols)
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/conversation.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(conversation)
+#endif
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE

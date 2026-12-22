@@ -14,11 +14,11 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/console.rs (the unit's start-up slot).
 #[export_name = "ccmd_print_to_file"]
 pub static mut ccmd_print_to_file: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/console.rs (the unit's start-up slot).
 #[export_name = "ccmd_script"]
 pub static mut ccmd_script: console_command = unsafe { core::mem::zeroed() };
 

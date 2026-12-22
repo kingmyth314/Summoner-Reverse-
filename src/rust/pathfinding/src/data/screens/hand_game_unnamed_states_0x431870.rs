@@ -201,35 +201,35 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up; vtable
+// By hand (data_a, 2026-12-21; start-up; vtable): zero here; filled before WinMain by startup/loadgame_states.rs (the unit's start-up slot).
 #[export_name = "loadgame_window"]
 pub static mut loadgame_window: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// By hand (data_a, 2026-12-21; start-up; vtable): zero here; filled before WinMain by startup/loadgame_states.rs (the unit's start-up slot).
 #[export_name = "loadgame_window_unused"]
 pub static mut loadgame_window_unused: ui_window = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// By hand (data_a, 2026-12-21; start-up; vtable): zero here; filled before WinMain by startup/loadgame_states.rs (the unit's start-up slot).
 #[export_name = "loadgame_level_listbox"]
 pub static mut loadgame_level_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// By hand (data_a, 2026-12-21; start-up; vtable): zero here; filled before WinMain by startup/loadgame_states.rs (the unit's start-up slot).
 #[export_name = "loadgame_save_listbox"]
 pub static mut loadgame_save_listbox: ui_listbox = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// By hand (data_a, 2026-12-21; start-up; vtable): zero here; filled before WinMain by startup/loadgame_states.rs (the unit's start-up slot).
 #[export_name = "loadgame_title_static"]
 pub static mut loadgame_title_static: ui_static = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// By hand (data_a, 2026-12-21; start-up; vtable): zero here; filled before WinMain by startup/loadgame_states.rs (the unit's start-up slot).
 #[export_name = "loadgame_load_button"]
 pub static mut loadgame_load_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up; vtable
+// By hand (data_a, 2026-12-21; start-up; vtable): zero here; filled before WinMain by startup/loadgame_states.rs (the unit's start-up slot).
 #[export_name = "loadgame_cancel_button"]
 pub static mut loadgame_cancel_button: ui_button = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/loadgame_states.rs (the unit's start-up slot).
 #[export_name = "ccmd_us_open_demo"]
 pub static mut ccmd_us_open_demo: console_command = unsafe { core::mem::zeroed() };
 

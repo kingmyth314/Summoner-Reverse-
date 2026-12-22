@@ -2593,6 +2593,10 @@ extern console_command_M ccmd_show_ui;
 #else
 console_command_M ccmd_show_ui("show_ui", "Toggles the visibility state of the HUD", cmd_show_ui);
 #endif   // data-to-rust
+#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/interface.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(interface)
+#endif
 
 #ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_CORE

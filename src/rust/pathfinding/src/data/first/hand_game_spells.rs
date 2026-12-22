@@ -25,11 +25,11 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/spells.rs (the unit's start-up slot).
 #[export_name = "spell_string_pool"]
 pub static mut spell_string_pool: StringPool = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): zero here; filled before WinMain by startup/spells.rs (the unit's start-up slot).
 #[export_name = "ccmd_summon"]
 pub static mut ccmd_summon: console_command = unsafe { core::mem::zeroed() };
 

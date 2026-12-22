@@ -23,11 +23,11 @@ pub struct mouse_button {
 }
 const _: () = assert!(core::mem::size_of::<mouse_button>() == 16);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: the implicit constructor: each button's RealtimeTimer (-1).
 #[export_name = "mouse_buttons"]
-pub static mut mouse_buttons: Al16<[mouse_button; 3]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut mouse_buttons: Al16<[mouse_button; 3]> = Al16([mouse_button { down: 0, double_clicked: 0, presses: 0, releases: 0, timer: RealtimeTimer { value: -1 } }; 3]);
 
-// BY HAND: start-up
+// By hand (data_a, 2026-12-21; start-up): constant start value: the implicit constructor: each button's RealtimeTimer (-1).
 #[export_name = "mouse_buttons_live"]
-pub static mut mouse_buttons_live: Al16<[mouse_button; 3]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut mouse_buttons_live: Al16<[mouse_button; 3]> = Al16([mouse_button { down: 0, double_clicked: 0, presses: 0, releases: 0, timer: RealtimeTimer { value: -1 } }; 3]);
 
