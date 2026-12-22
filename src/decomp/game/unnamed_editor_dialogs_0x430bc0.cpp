@@ -49,6 +49,7 @@ editor_dialog editor_dialog_list;     // 0x5fa298 (no constructor: no initialise
 
 // ---- code ----------------------------------------------------------------------------------------------
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define editor_dialog_init cpp_editor_dialog_init
 #endif
@@ -67,6 +68,7 @@ void editor_dialog_init()
     editor_dialog_colors[4].set(0x30, 0x30, 0x30, 0xff);
     editor_dialog_colors[5].set(0x70, 0x70, 0x70, 0xff);
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 // One 50 x 25 button with the next id; the six calls are written out in full in the binary, so this is a
 // macro, not a function (/Ob1 inlines only what is marked inline; a helper would be a call).
@@ -79,6 +81,7 @@ void editor_dialog_init()
         (b)->callback = editor_dialog_handle_event;                        \
     } while (0)
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define editor_dialog_show cpp_editor_dialog_show
 #endif
@@ -103,6 +106,11 @@ ui_window *editor_dialog_show(int width, const char *title, const char *text, in
     ui_window *window;
     ui_static *s;
     ui_button *b;
+#if defined(RUST_EDITOR_FILES) || defined(SETTLE_UNINIT)
+    // Round 13, editor_files (src/rust/notes/editor_files.md): with zero lines (an empty text) buf is never written and is
+    // measured and shown as it is. Settled to "", as the Rust does.
+    buf[0] = 0;
+#endif
     editor_dialog *d = new editor_dialog;
 
     d->closed = false;
@@ -275,7 +283,9 @@ bool editor_dialog_handle_event(int event, int value)
     }
     return result;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define editor_dialogs_free_closed cpp_editor_dialogs_free_closed
 #endif
@@ -297,7 +307,9 @@ void editor_dialogs_free_closed()
         }
     }
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define editor_dialog_destroy cpp_editor_dialog_destroy
 #endif
@@ -318,6 +330,7 @@ void editor_dialog_destroy(editor_dialog *d)
     delete d->buttons[1];
     delete d->buttons[2];
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 // 0x431780  ui_static::~ui_static, implicit: ~ui_state_bitmap on +0x3a4 and +0x38c, then ~ui_gadget
 // (0x52c410). The COMDAT is emitted after its first use above. Confidence: exact (compiler-generated, D3100).

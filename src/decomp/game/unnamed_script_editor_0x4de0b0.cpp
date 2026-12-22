@@ -1346,6 +1346,7 @@ bool script_editor_insert_action;                    // 0x256b748
 
 // ---- code ------------------------------------------------------------------------------------------------
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define qsort_cmp_strptr cpp_qsort_cmp_strptr
 #endif
@@ -1357,7 +1358,9 @@ int qsort_cmp_strptr(const void *a, const void *b)
 #endif
     return strcmp(*(const char **)a, *(const char **)b);
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_character_uses_navpoint cpp_script_character_uses_navpoint
 #endif
@@ -1395,6 +1398,7 @@ bool script_character_uses_navpoint(Character *c, navpoint *np)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 // 0x4e0040  static_init_ccmd_remove_nav (entry 472, jmp). Confidence: exact (compiler-generated).
 // 0x4e0050  init_ccmd_remove_nav. Confidence: exact (compiler-generated).
@@ -1408,6 +1412,7 @@ console_command ccmd_remove_nav("remove_nav", "Remove redundant $npc navpoints",
 #endif
 #endif   // data-to-rust
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define cmd_remove_nav cpp_cmd_remove_nav
 #endif
@@ -1419,7 +1424,9 @@ void cmd_remove_nav()
 #endif
     script_remove_redundant_npc_navpoints();
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_remove_redundant_npc_navpoints cpp_script_remove_redundant_npc_navpoints
 #endif
@@ -1457,6 +1464,7 @@ void script_remove_redundant_npc_navpoints()
             strcpy(np->name, "");
     }
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_decimal_filter_cb cpp_script_editor_decimal_filter_cb
@@ -2174,6 +2182,7 @@ void script_editor_create_ui()
     script_editor_clear_selection();
 }
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_sync_cutscene_button cpp_script_editor_sync_cutscene_button
 #endif
@@ -2188,6 +2197,7 @@ void script_editor_sync_cutscene_button()
     else
         script_editor_cutscene_button.set_hidden(true);
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_clear_selection cpp_script_editor_clear_selection
@@ -2256,6 +2266,7 @@ void script_editor_set_status(const char *text)
     script_editor_status_timer.SetTimeout(2000);
 }
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_close cpp_script_editor_close
 #endif
@@ -2291,6 +2302,7 @@ void script_editor_close()
     if (strlen(cutscene_script_table()) != 0)
         the_cutscene.unload();
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_pick_hover cpp_script_editor_pick_hover
@@ -2884,6 +2896,7 @@ void script_editor_handle_input()
     }
 }
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_store_string cpp_script_editor_store_string
 #endif
@@ -2903,7 +2916,9 @@ void script_editor_store_string(script_action *a, const char *s)
     else
         a->text = level_script_stringpool.Add(s);
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_action_format cpp_script_action_format
 #endif
@@ -2997,10 +3012,16 @@ void script_action_format(char *name, char *args, script_action *a, Character *c
             sprintf(buf, "\"%s\"", item_types[a->arg0c].name);
         break;
     default:
+#if defined(RUST_EDITOR_FILES) || defined(SETTLE_UNINIT)
+        // Round 13, editor_files (src/rust/notes/editor_files.md): a type above 0x20 leaves buf unwritten; settled to "", as
+        // the Rust does.
+        buf[0] = 0;
+#endif
         break;
     }
     strcpy(args, buf);
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_show_selection_panel cpp_script_editor_show_selection_panel
@@ -4135,6 +4156,7 @@ void script_replace_navpoint_references(navpoint *from, navpoint *to)
     }
 }
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_save_button_cb cpp_script_editor_save_button_cb
 #endif
@@ -4152,7 +4174,9 @@ bool script_editor_save_button_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_show_script_dialog cpp_script_editor_show_script_dialog
 #endif
@@ -4183,7 +4207,9 @@ void script_editor_show_script_dialog()
     script_editor_save_ok_button.set_visible(true);
     script_editor_save_ok_button.set_focus();
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_on_load cpp_script_editor_on_load
 #endif
@@ -4201,7 +4227,9 @@ bool script_editor_on_load(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_list_scripts cpp_script_editor_list_scripts
 #endif
@@ -4226,7 +4254,9 @@ void script_editor_list_scripts()
     script_editor_load_ok_button.set_hidden(true);
     SE_FREE_FILE_LIST(list);
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_list_scripts_filter_cb cpp_script_editor_list_scripts_filter_cb
 #endif
@@ -4255,6 +4285,7 @@ bool script_editor_list_scripts_filter_cb(file_find_node *node)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_on_pause cpp_script_editor_on_pause
@@ -4530,6 +4561,7 @@ void script_editor_select_next()
     }
 }
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_cutscene_button_cb cpp_script_editor_cutscene_button_cb
 #endif
@@ -4556,7 +4588,9 @@ bool script_editor_cutscene_button_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_add_action_cb cpp_script_editor_add_action_cb
 #endif
@@ -4589,7 +4623,9 @@ bool script_editor_add_action_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_action_type_allowed cpp_script_editor_action_type_allowed
 #endif
@@ -4656,7 +4692,9 @@ bool script_editor_action_type_allowed(int type, Character *c)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_delete_action_cb cpp_script_editor_delete_action_cb
 #endif
@@ -4680,7 +4718,9 @@ bool script_editor_delete_action_cb(int event, int value)
     script_editor_action_listbox.set_vscroll(vscroll, false);
     return true;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_delete_selected_action cpp_script_editor_delete_selected_action
 #endif
@@ -4702,13 +4742,30 @@ void script_editor_delete_selected_action()
         script_editor_cur_script->actions[i - 1] = script_editor_cur_script->actions[i];
     script_editor_cur_script->num_actions--;
     if (script_editor_cur_script->num_actions == 0) {
+#ifdef MODERN_BUILD
+        // The 64-bit build (round 13, editor_files, 2026-12-21; src/rust/notes/editor_files.md). The script may be a
+        // cutscene_script_objects record: then `script_editor_cur_script - script_objects` is a difference across two arrays.
+        // Sum.exe divides the byte difference with truncation (imul 0x60606061, sar 9 at 0x4e7d59); with its layout
+        // (cutscene_script_objects 0x2573f68 = script_objects 0x24f6230 + 0x7dd38, 378.9 records) a cutscene record k gets index
+        // 378 + k, so the loop starts at 379 + k, past any script_object_count (at most 200): nothing moves. Clang's pointer
+        // difference is an exact division (a wild index), and in the 64-bit build the two arrays' order is the linker's (round 13
+        // moves both to Rust). So the outcome is coded: a record inside script_objects is removed as in the original, any other
+        // record moves nothing (the count still drops, the original's bug).
+        if (script_editor_cur_script >= script_objects && script_editor_cur_script < script_objects + MAX_SCRIPT_OBJECTS) {
+            for (i = script_editor_cur_script - script_objects + 1; i < script_object_count; i++)
+                script_objects[i - 1] = script_objects[i];
+        }
+#else
         for (i = script_editor_cur_script - script_objects + 1; i < script_object_count; i++)
             script_objects[i - 1] = script_objects[i];
+#endif
         script_object_count--;
         script_editor_cur_script = NULL;
     }
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_action_up_cb cpp_script_editor_action_up_cb
 #endif
@@ -4743,7 +4800,9 @@ bool script_editor_action_up_cb(int event, int value)
     }
     return true;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_action_down_cb cpp_script_editor_action_down_cb
 #endif
@@ -4777,7 +4836,9 @@ bool script_editor_action_down_cb(int event, int value)
     }
     return true;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_change_cb cpp_script_editor_change_cb
 #endif
@@ -4793,6 +4854,7 @@ bool script_editor_change_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 // One label / input box pair of the parameter window, the box holding an int.
 #define SE_PARAM_INT(i, label, value)                                                   \
@@ -4801,6 +4863,7 @@ bool script_editor_change_cb(int event, int value)
         script_editor_param_inputboxes[i].set_text(int_to_string(buf, 0x20, (value)));  \
     } while (0)
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_edit_button_cb cpp_script_editor_edit_button_cb
 #endif
@@ -4918,7 +4981,9 @@ bool script_editor_edit_button_cb(int event, int value)
     }
     return true;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_new_ok_cb cpp_script_editor_new_ok_cb
 #endif
@@ -4935,7 +5000,9 @@ bool script_editor_new_ok_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_new_cancel_cb cpp_script_editor_new_cancel_cb
 #endif
@@ -4952,7 +5019,9 @@ bool script_editor_new_cancel_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_new_listbox_cb cpp_script_editor_new_listbox_cb
 #endif
@@ -4969,7 +5038,9 @@ bool script_editor_new_listbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_action_window_cb cpp_script_editor_action_window_cb
 #endif
@@ -5001,6 +5072,7 @@ bool script_editor_action_window_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 // Re-formats the selected action's list line (written out after each case in the binary).
 #define SE_UPDATE_ACTION_LINE(a)                                                           \
@@ -5010,6 +5082,7 @@ bool script_editor_action_window_cb(int event, int value)
         script_editor_cur_action->set_text(string_buffer);                                 \
     } while (0)
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_apply_action_params cpp_script_editor_apply_action_params
 #endif
@@ -5107,7 +5180,9 @@ void script_editor_apply_action_params()
         return;
     }
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_create cpp_script_create
 #endif
@@ -5239,7 +5314,9 @@ void script_create()
     script_editor_sel_action_index = script_editor_cur_script->num_actions - 1;
     script_editor_fill_action_list();
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_default_action_navpoint cpp_script_editor_default_action_navpoint
 #endif
@@ -5278,7 +5355,9 @@ navpoint *script_editor_default_action_navpoint()
     }
     return &navpoints[navpoint_count - 1];
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_save_name_cb cpp_script_editor_save_name_cb
 #endif
@@ -5319,7 +5398,9 @@ bool script_editor_save_name_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_save_files cpp_script_save_files
 #endif
@@ -5378,7 +5459,9 @@ int script_save_files()
     }
     return 0;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_write_level_script cpp_script_write_level_script
 #endif
@@ -5546,7 +5629,9 @@ int script_write_level_script(const char *filename, bool level)
     f.write_line("#End", -1);
     return f.close();
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_write_navpoint cpp_script_write_navpoint
 #endif
@@ -5603,7 +5688,9 @@ void script_write_navpoint(File *f, navpoint *np)
     sprintf(string_buffer, "$Orientation:\t%s", buf);
     f->write_line(string_buffer, -1);
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_write_objects cpp_script_write_objects
 #endif
@@ -5726,7 +5813,9 @@ bool script_write_objects(File *f, Character *c, bool level)
     }
     return true;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_write_level_table cpp_script_write_level_table
 #endif
@@ -5788,7 +5877,9 @@ int script_write_level_table(const char *table, const char *temp)
     }
     return err;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define level_items_write_table cpp_level_items_write_table
 #endif
@@ -5918,6 +6009,7 @@ write_items:
     }
     return i;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 // The save error box (written out for each case in the binary, tail-merged).
 #define SE_SAVE_ERROR(fmt, arg)                                                     \
@@ -5926,6 +6018,7 @@ write_items:
         editor_dialog_show(400, "Error!", msg, EDITOR_DIALOG_OK, NULL, NULL, NULL, 0xb); \
     } while (0)
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_save cpp_script_save
 #endif
@@ -5970,7 +6063,9 @@ void script_save(int result)
     sprintf(msg, "Unknown error occurred... Don't panic -- get Niq!");
     editor_dialog_show(400, "Error!", msg, EDITOR_DIALOG_OK, NULL, NULL, NULL, 0xb);
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_save_kind_radio_cb cpp_script_editor_save_kind_radio_cb
 #endif
@@ -6000,7 +6095,9 @@ bool script_editor_save_kind_radio_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_save_ok_cb cpp_script_editor_save_ok_cb
 #endif
@@ -6021,7 +6118,9 @@ bool script_editor_save_ok_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_save_cancel_cb cpp_script_editor_save_cancel_cb
 #endif
@@ -6037,6 +6136,7 @@ bool script_editor_save_cancel_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 // The type-ahead of the editor's name boxes (event 0x15, "__complete" in sum.symbols): the first line that
 // starts with the text is scrolled to, the line equal to it (or the last tried) selected; no match clears
@@ -6072,6 +6172,7 @@ bool script_editor_save_cancel_cb(int event, int value)
         return true;                                                                        \
     } while (0)
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_script_name_cb cpp_script_editor_script_name_cb
 #endif
@@ -6097,7 +6198,9 @@ bool script_editor_script_name_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_load_selected_script cpp_script_editor_load_selected_script
 #endif
@@ -6123,7 +6226,9 @@ bool script_editor_load_selected_script()
     script_editor_sync_cutscene_button();
     return true;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_load_listbox_cb cpp_script_editor_load_listbox_cb
 #endif
@@ -6145,7 +6250,9 @@ bool script_editor_load_listbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_load_kind_radio_cb cpp_script_editor_load_kind_radio_cb
 #endif
@@ -6161,7 +6268,9 @@ bool script_editor_load_kind_radio_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_load_ok_cb cpp_script_editor_load_ok_cb
 #endif
@@ -6178,7 +6287,9 @@ bool script_editor_load_ok_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_load_cancel_cb cpp_script_editor_load_cancel_cb
 #endif
@@ -6194,6 +6305,7 @@ bool script_editor_load_cancel_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_ambient_name_cb cpp_script_editor_ambient_name_cb
@@ -6333,6 +6445,7 @@ bool script_editor_ambient_cancel_cb(int event, int value)
     return false;
 }
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_params_window_cb cpp_script_editor_params_window_cb
 #endif
@@ -6364,7 +6477,9 @@ bool script_editor_params_window_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_params_ok_cb cpp_script_editor_params_ok_cb
 #endif
@@ -6416,7 +6531,9 @@ bool script_editor_params_ok_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
+#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_FILES
 #define script_editor_params_cancel_cb cpp_script_editor_params_cancel_cb
 #endif
@@ -6432,6 +6549,7 @@ bool script_editor_params_cancel_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_FILES_RETIRED
 
 // The mode choice (written out twice in the binary): the mode, its name on the button, and the drag / New /
 // Del / Prev / Next buttons hidden in door and click-object modes.
