@@ -54,7 +54,7 @@ void modern_log(const char *fmt, ...)
     va_end(ap);
     fputc('\n', stderr);
 }
-int modern_rust_traces() { return k_rust_traces; }
+extern "C" int modern_rust_traces() { return k_rust_traces; }
 void modern_gl_viewport(int, int, int, int) {}
 void modern_gl_read_pixels(int, int, int w, int h, unsigned, unsigned, void *data)
 {

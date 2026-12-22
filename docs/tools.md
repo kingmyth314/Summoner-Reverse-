@@ -1136,6 +1136,16 @@ Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 
 | `[Debug] RustHost=0\|1` | the host's side for stage 2: 1 the Rust host (the default in builds with `RUST_HOST`, set by `--rust`, `--rust-check` and `--retire`), 0 the C++ host; always 0 in the other builds. Accessors `modern_rust_host()`, `glue::rust_host()`. **Observed 2026-12-22:** nothing reads it yet |
 | `link-build --rust` (also `--rust-check`, `--retire`) | also defines `RUST_TRACES_A`, `RUST_TRACES_B`, `RUST_TABLE_IMAGE`, `RUST_DS_TRACE`, `RUST_GL_TRACE` and `RUST_HOST`, and builds the crate with the instruments' cargo features `traces_a`, `traces_b`, `table_image`, `ds_trace`, `gl_trace` (`tools/rust-build.mjs` `INSTRUMENTS`; `spike-build.mjs` maps the defines back to the features) |
 
+### Round 14, the Rust GlTrace writer (gl, added 2026-12-22)
+
+Notes: [src/rust/notes/gl_trace.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/gl_trace.md), "The Rust writer".
+
+| Command or key | What |
+|---|---|
+| `[Debug] RustTraces=1\|2` with `GlTrace=1` (`--rust` builds, `RUST_GL_TRACE`) | `src/rust/pathfinding/src/gl_trace.rs` writes the OpenGL call hash: under 1 alone into `GlTraceFile`, under 2 beside the C++ writer into the same name with `.rs` before the extension (`agent\gltrace.rs.txt`), from the same calls; the pair must be byte-identical (`cmp`, or `tools/gl-trace-diff.mjs`) |
+| `node tools/rust-gl_trace-difftest.mjs [--seeds N (8)] [--frames F (3000)] [--fmt N (400000)] [--no-run] [--keep]` | the real `modern/gl_shims.cpp` and the Rust writer on random calls of all 48 entry points (with check-mode replays among them), out of the game: the Rust `%g` / `%.9g` against `_snprintf`; per seed the `RustTraces=2` pair identical and `RustTraces=0` against `1` identical; each planted fault caught. Links an exe: run it through the build lock |
+| `[Debug] RustGlTraceFault=1\|2\|3` (test only) | the Rust writer only: 1 a wrong seed of an upload's pixel hash; 2 the fog colour's alpha left out of `Fogfv`; 3 the F lines' frame number one too high. Caught by comparing the `RustTraces=2` pair |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).

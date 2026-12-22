@@ -454,12 +454,9 @@ pub unsafe extern "C" fn rs_gl_trace_init(dual: c_int) -> c_int {
     }
     path.n = path.n.min(MAX_PATH - 1); // the C++'s _snprintf into MAX_PATH
     if dual != 0 {
-        // ".rs" before the extension: the last '.' after the last separator, else at the end
-        let p = path.bytes();
-        let sep = p.iter().rposition(|&c| c == b'\\' || c == b'/').map(|k| k + 1).unwrap_or(0);
-        let dot = p[sep..].iter().rposition(|&c| c == b'.').map(|k| sep + k).unwrap_or(p.len());
+        // ".rs" before the extension (glue.rs, as host.cpp's modern_rust_trace_path)
         let mut q: Buf<{ MAX_PATH * 2 }> = Buf::new();
-        q.s(&p[..dot]).s(b".rs").s(&p[dot..]);
+        q.n = crate::glue::trace_path_rs(path.bytes(), &mut q.b).unwrap_or(0);
         path = q;
     }
     path.c(0);

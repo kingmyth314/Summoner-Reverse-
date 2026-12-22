@@ -2,6 +2,11 @@
 //! cargo), with one test export for the number printer. Not part of the game's library (lib.rs does not name this file).
 #![no_std]
 
+// The shared helpers (trace_path_rs), as in lib.rs.
+#[macro_use]
+#[path = "../glue.rs"]
+pub mod glue;
+
 #[path = "../gl_trace.rs"]
 pub mod gl_trace;
 
