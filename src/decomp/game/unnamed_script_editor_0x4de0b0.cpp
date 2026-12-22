@@ -866,6 +866,7 @@ void script_remove_redundant_npc_navpoints()
     }
 }
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_decimal_filter_cb cpp_script_editor_decimal_filter_cb
 #endif
@@ -886,6 +887,7 @@ bool script_editor_decimal_filter_cb(const char *text, char c)
     }
     return true;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_no_window_open cpp_script_editor_no_window_open
@@ -1001,6 +1003,7 @@ void script_editor_frame()
     }
 }
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_create_ui cpp_script_editor_create_ui
 #endif
@@ -1581,6 +1584,7 @@ void script_editor_create_ui()
     script_editor_ui_created = true;
     script_editor_clear_selection();
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
 #ifdef RUST_EDITOR_FILES
 #define script_editor_sync_cutscene_button cpp_script_editor_sync_cutscene_button
@@ -2447,6 +2451,7 @@ void script_editor_show_selection_panel()
     }
 }
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_fill_action_list cpp_script_editor_fill_action_list
 #endif
@@ -2515,7 +2520,9 @@ void script_editor_fill_action_list()
     if (script_editor_sel_action_index < so->num_actions)
         script_editor_action_listbox.select_by_data(script_editor_sel_action_index, true);
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_show_creature_info cpp_script_editor_show_creature_info
 #endif
@@ -2566,7 +2573,9 @@ void script_editor_show_creature_info(Character *c)
     sprintf(buf, "(default level = %d)", ((Character *)script_editor_sel.object)->info->level);
     script_editor_creature_info_label.set_text(buf);
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_show_level_item cpp_script_editor_show_level_item
 #endif
@@ -2591,7 +2600,9 @@ void script_editor_show_level_item(navpoint *np)
         script_editor_level_item_count_inputbox.set_text("1");
     }
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_list_ambient_sounds cpp_script_editor_list_ambient_sounds
 #endif
@@ -2656,7 +2667,9 @@ void script_editor_list_ambient_sounds(navpoint *np)
     list.prev = (file_find_node *)&list;
     script_editor_ambient_name_inputbox.set_focus();
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_list_door_sounds cpp_script_editor_list_door_sounds
 #endif
@@ -2762,7 +2775,9 @@ void script_editor_list_door_sounds(lobj *l)
     script_editor_door_key_inputbox.set_text("");
     script_editor_door_key_listbox.clear_selection();
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_show_door_lock cpp_script_editor_show_door_lock
 #endif
@@ -2801,6 +2816,7 @@ void script_editor_show_door_lock(lobj *l)
         script_editor_door_lock_value_inputbox.set_hidden(true);
     }
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_place_creature cpp_script_editor_place_creature
@@ -3118,6 +3134,7 @@ void script_editor_update_buttons()
         }                                                                       \
     } while (0)
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_fill_action_lists cpp_script_editor_fill_action_lists
 #endif
@@ -3272,7 +3289,9 @@ void script_editor_fill_action_lists()
     }
     script_editor_action_type_listbox.set_focus();
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_mode_button_cb cpp_script_editor_mode_button_cb
 #endif
@@ -3290,6 +3309,7 @@ bool script_editor_mode_button_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
 #ifdef RUST_EDITOR_WORLD
 #define script_editor_on_pos_ori cpp_script_editor_on_pos_ori
@@ -5603,6 +5623,7 @@ bool script_editor_load_cancel_cb(int event, int value)
     return false;
 }
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_ambient_name_cb cpp_script_editor_ambient_name_cb
 #endif
@@ -5630,7 +5651,9 @@ bool script_editor_ambient_name_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_ambient_listbox_cb cpp_script_editor_ambient_listbox_cb
 #endif
@@ -5646,7 +5669,9 @@ bool script_editor_ambient_listbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_ambient_field_cb cpp_script_editor_ambient_field_cb
 #endif
@@ -5691,7 +5716,9 @@ bool script_editor_ambient_field_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_ambient_ok cpp_script_editor_ambient_ok
 #endif
@@ -5724,7 +5751,9 @@ bool script_editor_ambient_ok(int event, int value)
     script_editor_ambient_window.set_disabled(true);
     return true;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_ambient_cancel_cb cpp_script_editor_ambient_cancel_cb
 #endif
@@ -5740,6 +5769,7 @@ bool script_editor_ambient_cancel_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
 #ifdef RUST_EDITOR_FILES
 #define script_editor_params_window_cb cpp_script_editor_params_window_cb
@@ -5867,6 +5897,7 @@ bool script_editor_params_cancel_cb(int event, int value)
         }                                                                                      \
     } while (0)
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_choice_ok_cb cpp_script_editor_choice_ok_cb
 #endif
@@ -5882,7 +5913,9 @@ bool script_editor_choice_ok_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_choice_cancel_cb cpp_script_editor_choice_cancel_cb
 #endif
@@ -5898,7 +5931,9 @@ bool script_editor_choice_cancel_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_choice_listbox_cb cpp_script_editor_choice_listbox_cb
 #endif
@@ -5915,7 +5950,9 @@ bool script_editor_choice_listbox_cb(int event, int value)
     SE_SET_MODE();
     return true;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_sound_radio_cb cpp_script_editor_door_sound_radio_cb
 #endif
@@ -5964,7 +6001,9 @@ bool script_editor_door_sound_radio_cb(int event, int value)
     script_editor_door_sound_inputbox.set_text("");
     return true;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_sound_inputbox_cb cpp_script_editor_door_sound_inputbox_cb
 #endif
@@ -6007,7 +6046,9 @@ bool script_editor_door_sound_inputbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_sound_listbox_cb cpp_script_editor_door_sound_listbox_cb
 #endif
@@ -6030,7 +6071,9 @@ bool script_editor_door_sound_listbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_field_cb cpp_script_editor_door_field_cb
 #endif
@@ -6081,7 +6124,9 @@ bool script_editor_door_field_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_lock_value_cb cpp_script_editor_door_lock_value_cb
 #endif
@@ -6109,7 +6154,9 @@ bool script_editor_door_lock_value_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_locked_cb cpp_script_editor_door_locked_cb
 #endif
@@ -6130,7 +6177,9 @@ bool script_editor_door_locked_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_lock_give_checkbox_cb cpp_script_editor_door_lock_give_checkbox_cb
 #endif
@@ -6155,7 +6204,9 @@ bool script_editor_door_lock_give_checkbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_skill_cb cpp_script_editor_door_skill_cb
 #endif
@@ -6191,7 +6242,9 @@ bool script_editor_door_skill_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_key_cb cpp_script_editor_door_key_cb
 #endif
@@ -6221,7 +6274,9 @@ bool script_editor_door_key_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_item_cb cpp_script_editor_door_item_cb
 #endif
@@ -6247,7 +6302,9 @@ bool script_editor_door_item_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_key_listbox_cb cpp_script_editor_door_key_listbox_cb
 #endif
@@ -6263,7 +6320,9 @@ bool script_editor_door_key_listbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_lock_item_listbox_cb cpp_script_editor_door_lock_item_listbox_cb
 #endif
@@ -6279,6 +6338,7 @@ bool script_editor_door_lock_item_listbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
 // One door sound from the window (written out twice in the binary): "Doors\<file>" in the level script
 // string pool, the three parameter bytes, then the sound loaded; none clears the reference.
@@ -6299,6 +6359,7 @@ bool script_editor_door_lock_item_listbox_cb(int event, int value)
         }                                                                                   \
     } while (0)
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_ok cpp_script_editor_door_ok
 #endif
@@ -6344,7 +6405,9 @@ bool script_editor_door_ok(int event, int value)
     script_editor_door_window.set_disabled(true);
     return true;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_lock_ok_cb cpp_script_editor_door_lock_ok_cb
 #endif
@@ -6374,7 +6437,9 @@ bool script_editor_door_lock_ok_cb(int event, int value)
     script_editor_door_lock_window.set_disabled(true);
     return true;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_lock_remove_cb cpp_script_editor_door_lock_remove_cb
 #endif
@@ -6391,7 +6456,9 @@ bool script_editor_door_lock_remove_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_door_cancel_cb cpp_script_editor_door_cancel_cb
 #endif
@@ -6407,7 +6474,9 @@ bool script_editor_door_cancel_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_creature_level_cb cpp_script_editor_creature_level_cb
 #endif
@@ -6439,7 +6508,9 @@ bool script_editor_creature_level_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_creature_ok cpp_script_editor_creature_ok
 #endif
@@ -6510,7 +6581,9 @@ bool script_editor_creature_ok(int event, int value)
     script_editor_creature_window.set_disabled(true);
     return true;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_creature_cancel_cb cpp_script_editor_creature_cancel_cb
 #endif
@@ -6526,7 +6599,9 @@ bool script_editor_creature_cancel_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_level_item_cb cpp_script_editor_level_item_cb
 #endif
@@ -6556,7 +6631,9 @@ bool script_editor_level_item_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_level_item_listbox_cb cpp_script_editor_level_item_listbox_cb
 #endif
@@ -6572,7 +6649,9 @@ bool script_editor_level_item_listbox_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_level_item_count_cb cpp_script_editor_level_item_count_cb
 #endif
@@ -6604,6 +6683,7 @@ bool script_editor_level_item_count_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
 // Deletes the level item object of record `index` (the first type 3 object with that level_items index).
 #define SE_DELETE_LEVEL_ITEM_OBJECT(index)                                                   \
@@ -6617,6 +6697,7 @@ bool script_editor_level_item_count_cb(int event, int value)
         }                                                                                    \
     } while (0)
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_level_item_ok cpp_script_editor_level_item_ok
 #endif
@@ -6709,7 +6790,9 @@ done:
     script_editor_level_item_window.set_disabled(true);
     return true;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WINDOWS
 #define script_editor_level_item_cancel_cb cpp_script_editor_level_item_cancel_cb
 #endif
@@ -6725,6 +6808,7 @@ bool script_editor_level_item_cancel_cb(int event, int value)
     }
     return false;
 }
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 
 // 0x4ecf60  static_init_ccmd_render_s3d_navpoints (entry 473, jmp). Confidence: exact (compiler-generated).
 // 0x4ecf70  init_ccmd_render_s3d_navpoints. Confidence: exact (compiler-generated).
