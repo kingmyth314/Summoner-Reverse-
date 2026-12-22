@@ -690,3 +690,17 @@ pub mod engine_hand {
     #[path = "../engine/hand_vsdk_unnamed_vfile_0x5128b0.rs"]
     pub mod vsdk_unnamed_vfile_0x5128b0;
 }
+
+#[cfg(feature = "data_editor_auto")]
+pub mod editor_auto {
+    #[path = "../editor/game_unnamed_editor_dialogs_0x430bc0.rs"]
+    pub mod game_unnamed_editor_dialogs_0x430bc0;
+    #[path = "../editor/game_unnamed_script_editor_0x4de0b0.rs"]
+    pub mod game_unnamed_script_editor_0x4de0b0;
+}
+
+#[cfg(feature = "data_editor_hand")]
+pub mod editor_hand {
+    #[path = "../editor/hand_game_unnamed_script_editor_0x4de0b0.rs"]
+    pub mod game_unnamed_script_editor_0x4de0b0;
+}

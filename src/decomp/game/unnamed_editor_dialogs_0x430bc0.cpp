@@ -37,9 +37,15 @@
 // 0x430bd0  init_empty_430bd0: a bare ret, the dynamic initialiser of the Color array (the inline empty
 // Color() constructor, its loop optimised away). One initialiser for six colours means one array, not six
 // objects. Confidence: likely (which object it belongs to).
+#ifdef RUST_DATA_EDITOR_AUTO   // data-to-rust
+extern Color editor_dialog_colors[6];
+extern int editor_dialog_count;
+extern editor_dialog editor_dialog_list;
+#else
 Color editor_dialog_colors[6];        // 0x5fa280
 int editor_dialog_count;              // 0x5fa278
 editor_dialog editor_dialog_list;     // 0x5fa298 (no constructor: no initialiser)
+#endif   // data-to-rust
 
 // ---- code ----------------------------------------------------------------------------------------------
 

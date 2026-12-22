@@ -57,6 +57,8 @@ data_anim_auto = ["data"]
 data_anim_hand = ["data"]
 data_engine_auto = ["data"]
 data_engine_hand = ["data"]
+data_editor_auto = ["data"]
+data_editor_hand = ["data"]
 
 [profile.release]
 panic = "abort"

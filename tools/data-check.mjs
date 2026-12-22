@@ -78,15 +78,18 @@ export function compareObject(cpp, rust, cSize, { nameOf = (n) => n, startup = f
   const rSize = roomOf(rust);
   // Rust cannot give a type an alignment larger than its size's: a 24-byte array aligned to 16 is 32 bytes there. Its tail must be zero.
   let padded = false;
+  // Over-aligned (2026-12-21, data_b's ls_wolongcaverns_ptrap_pos): LLVM raises a 16-byte global's alignment to 16 (a 12-byte vector3 padded
+  // to 16 by Al8). A larger alignment that is a multiple of the C++ one is no difference: alignment is a minimum. Counted apart.
+  let over = false;
   if (rSize !== cSize) { if (rSize > cSize && rSize === Math.ceil(cSize / rust.sc.align) * rust.sc.align && alone(rust)) padded = true; else diffs.push(`size: C++ ${cSize}, Rust ${rSize}`); }
   if (padded) { const t = image(rust, rSize); if (!t || t.bytes.subarray(cSize).some((x) => x) || [...t.rels.keys()].some((o) => o + 8 > cSize)) diffs.push(`size: C++ ${cSize}, Rust ${rSize}, and its tail is not zero`); }
   if (!optimised && alone(cpp) && cpp.sc.name.includes("$") && cpp.sc.size !== cSize) un.push(`the C++ object is ${cpp.sc.size} bytes, its type ${cSize}`);
   if (!alone(rust)) un.push("the Rust object shares its section: alignment not exact");
-  if (!optimised) { if (alone(cpp) && cpp.sc.name.includes("$")) { if (cpp.sc.align !== rust.sc.align) diffs.push(`alignment: C++ ${cpp.sc.align}, Rust ${rust.sc.align}`); } else {
+  if (!optimised) { if (alone(cpp) && cpp.sc.name.includes("$")) { if (rust.sc.align > cpp.sc.align && rust.sc.align % cpp.sc.align === 0) over = true; else if (cpp.sc.align !== rust.sc.align) diffs.push(`alignment: C++ ${cpp.sc.align}, Rust ${rust.sc.align}`); } else {
     const known = Math.min(cpp.sc.align, cpp.s.val ? cpp.s.val & -cpp.s.val : cpp.sc.align); if (rust.sc.align > known) diffs.push(`alignment: Rust ${rust.sc.align}, the C++ place allows ${known} at most`); else if (rust.sc.align < known) un.push(`alignment: Rust ${rust.sc.align}, C++ at most ${known} (its section holds other objects)`);
   } }
   const ro = (o) => /^\.rdata/.test(o.sc.name); if (ro(cpp) !== ro(rust)) diffs.push(`kind: C++ ${cpp.sc.name.replace(/\$.*/, "")}, Rust ${rust.sc.name.replace(/\$.*/, "")}`);
-  if (startup) return { diffs, un, startup: true, padded };
+  if (startup) return { diffs, un, startup: true, padded, over };
   const n = Math.min(cSize, rSize), a = optimised ? { bytes: Buffer.alloc(n), rels: new Map() } : image(cpp, n), b = image(rust, n);
   if (!a || !b) { diffs.push("the object is longer than its section"); return { diffs, un }; }
   const at = [...new Set([...a.rels.keys(), ...b.rels.keys()])].sort((x, y) => x - y), skip = new Uint8Array(n);
@@ -103,7 +106,7 @@ export function compareObject(cpp, rust, cSize, { nameOf = (n) => n, startup = f
   }
   let bad = 0, first = -1; for (let i = 0; i < n; i++) if (!skip[i] && a.bytes[i] !== b.bytes[i]) { if (first < 0) first = i; bad++; }
   if (bad) { const w = first & ~3, h = (x) => x.bytes.subarray(w, Math.min(n, w + 4)).toString("hex"); diffs.push(`bytes: ${bad} differ, first at +${first} (C++ ${h(a)}, Rust ${h(b)})`); }
-  return { diffs, un, padded };
+  return { diffs, un, padded, over };
 }
 
 // ---- main -----------------------------------------------------------------------------------------------------------------
@@ -112,10 +115,10 @@ function cppUnit(path) {
   for (const s of coff.syms) if (s && s.sec > 0 && !s.section) { if (!syms.has(s.name)) syms.set(s.name, { coff, s, sc: coff.secs[s.sec] }); if (!syms.has(nn(s.name))) syms.set(nn(s.name), { coff, s, sc: coff.secs[s.sec], real: s.name.replace(/(?<=\w)\.\d+$/, "") }); const m = /^(.*\w)\.\d+$/.exec(s.name); if (m && !syms.has(m[1])) { syms.set(m[1], { coff, s, sc: coff.secs[s.sec] }); parts.add(m[1]); } }
   return { coff, syms, parts, sizeOf: (n) => { const v = dw && (dw.varOf(n) || (syms.get(n) && syms.get(n).real && dw.varOf(syms.get(n).real))); try { return v ? ty(v.type).size : null; } catch { return null; } } };
 }
-let checked = 0, padN = 0, same = 0, starts = 0, diffN = 0, unN = 0; const bytes = { n: 0 };
+let checked = 0, overN = 0, padN = 0, same = 0, starts = 0, diffN = 0, unN = 0; const bytes = { n: 0 };
 const say = (who, r) => {
   checked++; for (const d of r.diffs) console.log(`DIFFERENT     ${who}: ${d}`); for (const d of r.un) console.log(`NOT COMPARED  ${who}: ${d}`);
-  if (r.diffs.length) diffN++; if (r.un.length) unN++; if (r.startup) starts++; if (r.padded) padN++;
+  if (r.diffs.length) diffN++; if (r.un.length) unN++; if (r.startup) starts++; if (r.padded) padN++; if (r.over) overN++;
   if (!r.diffs.length && !r.un.length) same++;
 };
 if (opt("--cpp")) {
@@ -160,5 +163,5 @@ if (opt("--cpp")) {
     }
   }
 }
-console.log(`${checked} objects (${bytes.n} bytes): ${same} the same, ${diffN} different, ${unN} not (fully) compared; of all, ${starts} with a start-up value (size, alignment and kind only), ${padN} padded to their alignment in Rust`);
+console.log(`${checked} objects (${bytes.n} bytes): ${same} the same, ${diffN} different, ${unN} not (fully) compared; of all, ${starts} with a start-up value (size, alignment and kind only), ${padN} padded to their alignment in Rust, ${overN} with a larger alignment in Rust`);
 process.exit(diffN || (unN && !flag("--allow-uncompared")) || !checked ? 1 : 0);
