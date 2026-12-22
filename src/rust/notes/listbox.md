@@ -63,7 +63,7 @@ the case and the call's place. The world compared after each side: the list box,
 the line tables, the arena (allocation). Worlds where the C++ itself would dereference NULL in a page scroll (a stale content height) are
 skipped, counted per function.
 
-Results (Observed, 2026-12-21, seed 1): **112,000 cases (2,000 per function), 0 differences** (21:23, and again 21:55 after the
+Results (Observed, 2026-12-21, seed 1): **112,000 cases (2,000 per function), 0 differences** (21:23, and again 21:46 after the
 stand-in changes below). Skipped as unsafe for the C++: 47 to 62 of 2,000 for each of `process`, `select_page_up/down`, `scroll_page_up/down`.
 Test faults found on the way, none in the port: the glue's allocation shims built the entries and scroll bars with the glue object's own
 (renamed) vtables, so every allocating function differed in the vtable word (the four shims now come from the test, `-DLISTBOX_DIFFTEST`);
@@ -77,7 +77,7 @@ First run (21:36): 51 of 61 caught. Of the ten missed, five were equivalent muta
 `pos < 0` to `< 1` in set_hscroll; `y < 0` to `< 1` in select_page_up; add_entry's content-height subtraction, which remove_entry's
 recalculation overwrites; clear's `set_vscroll(1)`, clamped to 0), one crashed the C++ (a `strcpy` past
 find_by_text's 256 bytes), four were too rare (select_page_down's `- 1` to `- 2`, the double click on the selected entry, the shadow with zero colours, `te_set_text`'s
-254-character edge). Replaced or the test widened; second run (21:55): 59 of 61 at 11,200 cases, and the last two (select_page_up's
+254-character edge). Replaced or the test widened; second run (21:46): 59 of 61 at 11,200 cases, and the last two (22:08; select_page_up's
 `user_selected`, scroll_page_up's next-line top) at 112,000 cases: 1,202 and 12 differences. **61 of 61 caught.** The weakest: scroll_page_up's
 `top + fh` (12 in 1,946 calls) and `is_entry_visible` (1 in 200).
 
@@ -85,8 +85,11 @@ find_by_text's 256 bytes), four were too rare (select_page_down's `- 1` to `- 2`
 
 - Strict sweep of the unit (`VC6_STRICT=1 vc6-sweep --only unnamed_listbox_0x52ca60 --check`, 21:36): 63 match, 6 differ (as before),
   **0 lost** (the unit gained only `#ifndef RUST_LISTBOX_RETIRED` lines).
-- `link-build --config experimental --compiler clang --arch x64 --rust` (22:20): unresolved 0, multiply defined 0. (A first try at 21:39
+- `link-build --config experimental --compiler clang --arch x64 --rust` (21:51-22:01): unresolved 0, multiply defined 0. (A first try at 21:39
   exited 1 after 18 s; its output was filtered away. Unknown why; the rerun from a clean queue linked.)
+
+- `--rust-check` (22:21-22:27) and `--retire listbox` (23:05-23:12): unresolved 0, multiply defined 0. The retired exe keeps 2,306 bytes of the
+  unit's .text (the 13 members nothing calls) and 2,948 of the glue (the shims and the one-jump forwarders); 0 aliases.
 
 ### Scenarios (class a)
 
@@ -115,5 +118,5 @@ GlTrace and PixTrace see it).
 ## Times (Observed, from the clock, 2026-12-21)
 
 - Start 20:41; reading until about 20:50; listbox.rs, the glue and the difftest 20:50-21:00.
-- Difftest 0 differences 21:23 (after one test fault); first commit 9a02a796; mutants 21:36-22:00; `--rust` linked 22:20. Most of the
+- Difftest 0 differences 21:23 (after one test fault); first commit 9a02a796; mutants 21:36, 21:46 and 22:08; `--rust` linked 22:01 (times from the lock log). Most of the
   time went to the build lock's queue (each call waited 5 to 17 minutes).
