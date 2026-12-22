@@ -1,0 +1,141 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl barbarian-intro_cscript.tbl
+# Round 13 stage 2 (2026-12-22), script editor tester: a cutscene script's character loses its last action (editor_files a2eb5a69).
+# Run with tools/editor-run.mjs (its own folder, editor-test). The Load list shows loose files only, so the cutscene script is put loose.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 500
+wait 1500
+capture d00
+wait 200
+# Load: the Cutscene scripts radio, the row (barbarian-intro_cscript.tbl), Load
+click 236 422
+wait 500
+click 465 213
+wait 600
+click 338 146
+wait 450
+capture d01
+wait 200
+click 546 242
+wait 1500
+capture d02
+wait 200
+# the Cutscene Script button, Joseph clicked; one action appended (say), then two (label, say)
+click 565 440
+wait 500
+click 639 328   # @at -213.81 -12.18 63.53
+wait 600
+capture d03
+wait 200
+click 477 404
+wait 500
+click 513 161
+wait 450
+click 498 379
+wait 500
+click 477 404
+wait 500
+click 513 161
+wait 450
+click 498 379
+wait 500
+capture d04
+wait 200
+# Del of every action (the loaded script gives Joseph several): the list row 0 and Del, 14 times, until the script is empty
+capture d05
+wait 200
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+capture d06
+wait 200
+# Joseph again: one action, Del (the script object emptied a second time)
+click 477 404
+wait 500
+click 513 161
+wait 450
+click 498 379
+wait 500
+click 320 402
+wait 450
+click 486 422
+wait 500
+capture d07
+wait 200
+# Save: the dialog is set to the cutscene script
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+capture d08
+wait 200
+capture d09
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 200
+wait 1000
+capture d10
+wait 200
+waitframes 60
+atframe 6000
