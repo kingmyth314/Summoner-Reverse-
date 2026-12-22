@@ -220,6 +220,39 @@ and buttons with vtables, the defaults table, the status timer, the pool, two co
 the group off the two units preprocess to the same tokens in 9 define sets; `cargo check` with both features clean. The start-up slot and
 the HAND file are helper_b's. Its unit class stays "script editor" for the census.
 
+## All data on (2026-12-21, late evening; helper_a)
+
+Built from this branch with the lanes' and helper_b's work merged in for the build (helper_b 6c6a444c, data_a c1f73e99, data_b 41706ac7,
+data_c 0bb46e54; two conflicts, `startup.rs` and `modern/rust_startup.cpp`, resolved as the union of both sides). All Observed:
+- `--data all` (24 switches): `--rust`, `--rust-check` and `--retire` of the lead's 64 modules each link with unresolved 0 and multiply
+  defined 0 (the `--retire` count from its `link.txt`: no undefined or duplicate symbol); data-check 2,716 of 2,716 the same on each (484
+  start-up objects by size, alignment and kind only; 254 padded; 1 over-aligned). On `--retire` it first reported 1,529 DIFFERENT, all "the
+  reference code uses it, the build's C++ does not refer to the Rust name": the retired bodies are gone, so the rule is not applied in a
+  `--retire` build (41fd81dc).
+- **The default (5ef9a51a):** `--rust`, `--rust-check` and `--retire` with no `--data` turn every group on; `--data none` turns them off.
+  Default `--rust`: links 0/0, data-check 2,716 of 2,716, its `defines.txt` identical to `--data all`'s. `--rust --data none`: links 0/0.
+  `--rust-check` and `--retire` by default: the same defines as their `--data all` builds above (Inferred from the code; not rebuilt).
+- **Other builds unchanged:** the change acts only with `--rust`, `--rust-check` or `--retire`. The 61 units whose source differs from
+  9c0bf91c preprocess to the same tokens with every group off in 9 define sets (plain, settled, `--rust`, `--rust-check`, `--retire`, fixed
+  x64; VC6 shipped, fixed, experimental): 549 of 549. Strict sweep: 5,618 matched, 0 lost (`check.mjs`, 0 errors). The 32-bit clang build
+  was not preprocessed separately (Inferred: no `RUST_DATA_*` define can be set there).
+- `tools/spike-build.mjs` now passes the build's groups to cargo (read from `defines.txt`); not run.
+- **HAND needs AUTO** (the lead, after data_c): `--data <group>_hand` adds `<group>_auto` and says so.
+
+### The census on the all-data `--rust` (2026-12-21, `cpp-census.mjs --rest`, Observed)
+
+108 live game and engine data objects are still defined in C++, none of them the game's own data:
+
+| What | Objects | Reason |
+|---|---|---|
+| `startup_slot_<unit>` | 61 | the start-up device's slots (one per unit with start-up objects): each keeps the unit's place in the initialiser order and calls `rs_startup_<unit>`. They go at the switch ("Before the switch") |
+| type information `_ZTI*` / `_ZTS*` | 38 | of the C++ classes whose virtual tables are still C++ (the widgets, `obj`, `container`, `effect_object`, the dialogue box, the camera sequences): compiler output, they go with the vtables (round 15, the glue's 22) |
+| the virtual table `_ZTV9ui_slider` | 1 | the list box lane's (this round: "its three virtual tables and `ui_slider`'s") |
+| glue descriptor tables `game_sound_gs_d`, `tables_game_gs_d`, `tables_game_credits_text_width`, `tables_game_dlg_names`, `files_cmdline_head`, `mem_time_ft_d`, `mem_time_timer_d`, `mem_time_ts_d` | 8 | constants inside `#ifdef RUST_<MODULE>` that hand the Rust the addresses of file statics (rounds 7 to 12). With the statics in Rust they are no longer needed; they go with the glue (round 15) |
+
+Also live and C++ but outside this round (census classes): Direct3D and Glide 214, multiplayer 410, glue 476, harness 190, host 470; the
+script editor 1 (Observed with `llvm-nm`: `startup_slot_script_editor`, counted in its own class).
+
 ## Safety notes
 
 - **An extern in another Rust module with another type** (`static mut spells: u8` in 11 places, `living_list: u8` in 25): with the

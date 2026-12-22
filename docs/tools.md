@@ -613,7 +613,7 @@ node tools/cpp-census.mjs --plain plain.tsv --answers src/rust/notes/cpp-left.md
 | `BUILDDIR` | the build folder (default `build/link-exp-clang-x64-rust`; needs `obj/*.obj` and `objs.rsp`) |
 | `--plain FILE` | the `--list` of a build without Rust. Without it "ported" is only a name match |
 | `--list FILE` | every function, tab separated: unit, name, instructions, kind, answer, via, count, callers, symbol, class |
-| `--rest` | (2026-12-20) also the data objects and virtual tables C++ still defines, with their bytes and how many Rust reads, and the modules' glue sorted by what it does (a rule of thumb: names and callees) |
+| `--rest` | (2026-12-20) also the data objects and virtual tables C++ still defines, with their bytes and how many Rust reads, and the modules' glue sorted by what it does (a rule of thumb: names and callees). Since 2026-12-21 (round 13) it also lists every live game and engine data object still defined in C++ by name (unit, name, section, bytes, whether Rust reads it) |
 | `--answers NOTES` | compares with the ledger's rows: functions without a row, rows whose answer changed, rows whose function is gone or now a reference |
 | `--skip UNITS` | a regular expression of units to leave out of the ledger's totals and of `--answers` (a round's own units) |
 | `--profile X.profdata` | adds the calls of a merged coverage profile (`link-build --rust --profile-units` with every unit). A function that ran counts as to port, whatever the graph says |

@@ -234,7 +234,7 @@ if (opt("--answers")) {
 // ---- --rest (round 12's planning, 2026-12-20): what the function ledger does not count ----
 // Data objects and vtables still defined in C++, and the glue by what it does. The glue classes are a rule of thumb (names and callees).
 if (args.includes("--rest")) {
-const D = {}, big = [], perUnit = {};
+const D = {}, big = [], perUnit = {}, gameLive = [];
 const rustRefs = new Set(); for (const n of nodes) if (n.rust && live[n.id]) for (const r of n.refs) { const t = target(r); if (t !== undefined) rustRefs.add(t); }
 for (const n of nodes) {
   if (n.code || n.rust || !n.unit || !(n.local || globals.get(n.name) === n.id) || n.blob) continue;
@@ -244,8 +244,11 @@ for (const n of nodes) {
   const key = `${k} | ${live[n.id] ? "live" : "dead"} | ${vt || (n.secname.startsWith(".rdata") ? "constant" : "variable")}`;
   const e = (D[key] ??= { n: 0, bytes: 0, fromRust: 0 }); e.n++; e.bytes += n.sz || 0; if (rustRefs.has(n.id)) e.fromRust++;
   if (live[n.id] && k === "game" && !vt) (perUnit[n.unit] ??= { n: 0, bytes: 0 }).n++, perUnit[n.unit].bytes += n.sz || 0;
+  if (live[n.id] && k === "game") gameLive.push(n);   // round 13 (2026-12-21): every live game or engine object, by name, below
 }
 console.log("\n== data objects =="); for (const [k, e] of Object.entries(D).sort()) console.log(`${k.padEnd(46)} ${String(e.n).padStart(6)} objects ${String(e.bytes).padStart(11)} bytes, read by Rust ${e.fromRust}`);
+console.log("\nlive game and engine data objects still defined in C++ (unit, name, section, bytes, read by Rust):");
+for (const n of gameLive.sort((a, b) => (a.unit + a.name < b.unit + b.name ? -1 : 1))) console.log(`  ${n.unit.padEnd(44)} ${n.name.padEnd(56)} ${(n.secname || "").padEnd(24)} ${String(n.sz || 0).padStart(7)} ${rustRefs.has(n.id) ? "yes" : ""}`);
 console.log("\nunits with live game data: " + Object.keys(perUnit).length); for (const [u, e] of Object.entries(perUnit).sort((a, b) => b[1].n - a[1].n).slice(0, 25)) console.log(`  ${u.padEnd(44)} ${e.n} ${e.bytes}`);
 console.log("\n== live vtables =="); console.log(nodes.filter((n) => live[n.id] && !n.rust && /^_ZTV/.test(n.name) && globals.get(n.name) === n.id).map((n) => `${n.d.replace("vtable for ", "")}(${n.unit}, ${n.klass})`).join("; "));
 // glue
