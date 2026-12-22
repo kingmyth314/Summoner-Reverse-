@@ -67,6 +67,9 @@
 #include "engine/ai/pathfinding.h"
 #include "vsdk/os/profile.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (widescreen)
+#if defined(RUST_INIT_SCRIPT_EDITOR) || defined(RUST_DATA_EDITOR_HAND)
+#include "engine/rust/startup_rust.h"
+#endif
 
 // ---- .data (0x5a08a8) ----------------------------------------------------------------------------------
 const char *script_editor_mode_names[SE_NUM_MODES] = {          // 0x5a08a8
@@ -88,6 +91,9 @@ const char *script_editor_mode_names[SE_NUM_MODES] = {          // 0x5a08a8
 // budget). Confidence: exact (values), likely (that the table is one aggregate-initialised array).
 // script_action_defaults::script_action_defaults, the out-of-line COMDAT of the inline
 // constructor (thiscall, ret 0x14). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE_ARRAY(script_action_defaults, NUM_SCRIPT_ACTIONS, script_action_default_table);
+#else
 script_action_defaults script_action_default_table[NUM_SCRIPT_ACTIONS] = {   // 0x2556ab0
     script_action_defaults(0, 0, false, true, false),       // walk to
     script_action_defaults(0, 0, false, true, false),       // run to
@@ -123,6 +129,7 @@ script_action_defaults script_action_default_table[NUM_SCRIPT_ACTIONS] = {   // 
     script_action_defaults(-1, 0, false, false, false),     // replace armor
     script_action_defaults(1, 0, false, false, false),      // one hand
 };
+#endif
 
 // 0x4de440  static_init_empty_4de450 (static_initializers entry 375). Confidence: exact (compiler-generated).
 // 0x4de450  init_empty_4de450. Confidence: unsure (which object it constructs).
@@ -152,7 +159,11 @@ Color script_editor_level_entry_colors[6], script_editor_cutscene_entry_colors[6
 // 0x4de4e0  static_init_script_editor_status_timer (static_initializers entry 380). Confidence: exact (compiler-generated).
 // 0x4de4f0  init_script_editor_status_timer. Confidence: exact (compiler-generated).
 // init_script_editor_status_timer: RealtimeTimer() (0x5019e0). Confidence: exact.
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(RealtimeTimer, script_editor_status_timer);
+#else
 RealtimeTimer script_editor_status_timer;            // 0x255434c
+#endif
 
 // 0x4de500  static_init_ui_window_254c4e0 (static_initializers entry 381). Confidence: exact (compiler-generated).
 // 0x4de510  init_ui_window_254c4e0: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
@@ -164,7 +175,11 @@ RealtimeTimer script_editor_status_timer;            // 0x255434c
 // editor dialog unit, ui_listbox's 0x431950 (boot / load-game unit). ui_inputbox, ui_container and
 // ui_radio_button / ui_checkbox have no destructor of their own: their atexit handlers call ~ui_gadget
 // through 0x4de800 (a jmp, see below).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_window);
+#else
 ui_window script_editor_window;                      // 0x254c4e0
+#endif
 
 // 0x4de540  static_init_ui_button_255ced8 (static_initializers entry 382). Confidence: exact (compiler-generated).
 // 0x4de550  init_ui_button_255ced8: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
@@ -172,68 +187,112 @@ ui_window script_editor_window;                      // 0x254c4e0
 // 0x4de570  atexit_dtor_ui_button_255ced8: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
 // ten single ui_button objects (pause, cutscene, prev, next, pos,
 // ori, y, mode, new, delete: initialiser order).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_pause_button);
+#else
 ui_button script_editor_pause_button;                // 0x255ced8
+#endif
 
 // 0x4de580  static_init_ui_button_25527e0 (static_initializers entry 383). Confidence: exact (compiler-generated).
 // 0x4de590  init_ui_button_25527e0: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de5a0  register_atexit_ui_button_25527e0: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de5b0  atexit_dtor_ui_button_25527e0: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_cutscene_button);
+#else
 ui_button script_editor_cutscene_button;             // 0x25527e0
+#endif
 
 // 0x4de5c0  static_init_ui_button_2557b38 (static_initializers entry 384). Confidence: exact (compiler-generated).
 // 0x4de5d0  init_ui_button_2557b38: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de5e0  register_atexit_ui_button_2557b38: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de5f0  atexit_dtor_ui_button_2557b38: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_prev_button);
+#else
 ui_button script_editor_prev_button;                 // 0x2557b38
+#endif
 
 // 0x4de600  static_init_ui_button_2565070 (static_initializers entry 385). Confidence: exact (compiler-generated).
 // 0x4de610  init_ui_button_2565070: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de620  register_atexit_ui_button_2565070: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de630  atexit_dtor_ui_button_2565070: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_next_button);
+#else
 ui_button script_editor_next_button;                 // 0x2565070
+#endif
 
 // 0x4de640  static_init_ui_button_2565bc8 (static_initializers entry 386). Confidence: exact (compiler-generated).
 // 0x4de650  init_ui_button_2565bc8: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de660  register_atexit_ui_button_2565bc8: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de670  atexit_dtor_ui_button_2565bc8: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_pos_button);
+#else
 ui_button script_editor_pos_button;                  // 0x2565bc8
+#endif
 
 // 0x4de680  static_init_ui_button_254edc8 (static_initializers entry 387). Confidence: exact (compiler-generated).
 // 0x4de690  init_ui_button_254edc8: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de6a0  register_atexit_ui_button_254edc8: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de6b0  atexit_dtor_ui_button_254edc8: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_ori_button);
+#else
 ui_button script_editor_ori_button;                  // 0x254edc8
+#endif
 
 // 0x4de6c0  static_init_ui_button_254b6e0 (static_initializers entry 388). Confidence: exact (compiler-generated).
 // 0x4de6d0  init_ui_button_254b6e0: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de6e0  register_atexit_ui_button_254b6e0: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de6f0  atexit_dtor_ui_button_254b6e0: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_y_button);
+#else
 ui_button script_editor_y_button;                    // 0x254b6e0
+#endif
 
 // 0x4de700  static_init_ui_button_2556260 (static_initializers entry 389). Confidence: exact (compiler-generated).
 // 0x4de710  init_ui_button_2556260: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de720  register_atexit_ui_button_2556260: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de730  atexit_dtor_ui_button_2556260: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_mode_button);
+#else
 ui_button script_editor_mode_button;                 // 0x2556260
+#endif
 
 // 0x4de740  static_init_ui_button_254f710 (static_initializers entry 390). Confidence: exact (compiler-generated).
 // 0x4de750  init_ui_button_254f710: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de760  register_atexit_ui_button_254f710: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de770  atexit_dtor_ui_button_254f710: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_new_button);
+#else
 ui_button script_editor_new_button;                  // 0x254f710
+#endif
 
 // 0x4de780  static_init_ui_button_2546c18 (static_initializers entry 391). Confidence: exact (compiler-generated).
 // 0x4de790  init_ui_button_2546c18: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de7a0  register_atexit_ui_button_2546c18: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de7b0  atexit_dtor_ui_button_2546c18: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_delete_button);
+#else
 ui_button script_editor_delete_button;               // 0x2546c18
+#endif
 
 // 0x4de7c0  static_init_ui_inputbox_2555908 (static_initializers entry 392). Confidence: exact (compiler-generated).
 // 0x4de7d0  init_ui_inputbox_2555908: ui_inputbox::ui_inputbox (0x5526b0). Confidence: exact (compiler-generated).
 // 0x4de7e0  register_atexit_ui_inputbox_2555908: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de7f0  atexit_dtor_ui_inputbox_2555908: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
 // 0x4de800  ui_gadget__dtor_thunk. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_name_inputbox);
+#else
 ui_inputbox script_editor_name_inputbox;             // 0x2555908
+#endif
 
 // 0x4de810  static_init_ui_container_25499a8 (static_initializers entry 393). Confidence: exact (compiler-generated).
 // 0x4de820  init_ui_container_25499a8: ui_container::ui_container (0x553560). Confidence: exact (compiler-generated).
@@ -243,148 +302,246 @@ ui_inputbox script_editor_name_inputbox;             // 0x2555908
 // of the other gadget classes without one of their own), a COMDAT emitted after its first use above; the
 // later atexit handlers of inputboxes, containers, radio buttons and check boxes reach it. Confidence:
 // exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_container, script_editor_selection_panel);
+#else
 ui_container script_editor_selection_panel;          // 0x25499a8
+#endif
 
 // 0x4de850  static_init_ui_listbox_254c9d0 (static_initializers entry 394). Confidence: exact (compiler-generated).
 // 0x4de860  init_ui_listbox_254c9d0: ui_listbox::ui_listbox (0x52d5c0). Confidence: exact (compiler-generated).
 // 0x4de870  register_atexit_ui_listbox_254c9d0: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de880  atexit_dtor_ui_listbox_254c9d0: ~ui_listbox (0x431950). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_listbox, script_editor_action_listbox);
+#else
 ui_listbox script_editor_action_listbox;             // 0x254c9d0
+#endif
 
 // 0x4de890  static_init_ui_button_2560a90 (static_initializers entry 395). Confidence: exact (compiler-generated).
 // 0x4de8a0  init_ui_button_2560a90: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de8b0  register_atexit_ui_button_2560a90: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de8c0  atexit_dtor_ui_button_2560a90: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
 // seven single ui_button objects.
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_append_action_button);
+#else
 ui_button script_editor_append_action_button;        // 0x2560a90
+#endif
 
 // 0x4de8d0  static_init_ui_button_255b4e0 (static_initializers entry 396). Confidence: exact (compiler-generated).
 // 0x4de8e0  init_ui_button_255b4e0: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de8f0  register_atexit_ui_button_255b4e0: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de900  atexit_dtor_ui_button_255b4e0: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_insert_action_button);
+#else
 ui_button script_editor_insert_action_button;        // 0x255b4e0
+#endif
 
 // 0x4de910  static_init_ui_button_2557f60 (static_initializers entry 397). Confidence: exact (compiler-generated).
 // 0x4de920  init_ui_button_2557f60: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de930  register_atexit_ui_button_2557f60: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de940  atexit_dtor_ui_button_2557f60: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_delete_action_button);
+#else
 ui_button script_editor_delete_action_button;        // 0x2557f60
+#endif
 
 // 0x4de950  static_init_ui_button_2563630 (static_initializers entry 398). Confidence: exact (compiler-generated).
 // 0x4de960  init_ui_button_2563630: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de970  register_atexit_ui_button_2563630: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de980  atexit_dtor_ui_button_2563630: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_action_up_button);
+#else
 ui_button script_editor_action_up_button;            // 0x2563630 (no sum.symbols name)
+#endif
 
 // 0x4de990  static_init_ui_button_2551a60 (static_initializers entry 399). Confidence: exact (compiler-generated).
 // 0x4de9a0  init_ui_button_2551a60: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de9b0  register_atexit_ui_button_2551a60: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4de9c0  atexit_dtor_ui_button_2551a60: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_action_down_button);
+#else
 ui_button script_editor_action_down_button;          // 0x2551a60 (no sum.symbols name)
+#endif
 
 // 0x4de9d0  static_init_ui_button_255f178 (static_initializers entry 400). Confidence: exact (compiler-generated).
 // 0x4de9e0  init_ui_button_255f178: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4de9f0  register_atexit_ui_button_255f178: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dea00  atexit_dtor_ui_button_255f178: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_change_button);
+#else
 ui_button script_editor_change_button;               // 0x255f178
+#endif
 
 // 0x4dea10  static_init_ui_button_254bb08 (static_initializers entry 401). Confidence: exact (compiler-generated).
 // 0x4dea20  init_ui_button_254bb08: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4dea30  register_atexit_ui_button_254bb08: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dea40  atexit_dtor_ui_button_254bb08: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_edit_button);
+#else
 ui_button script_editor_edit_button;                 // 0x254bb08
+#endif
 
 // 0x4dea50  static_init_ui_window_25508e0 (static_initializers entry 402). Confidence: exact (compiler-generated).
 // 0x4dea60  init_ui_window_25508e0: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4dea70  register_atexit_ui_window_25508e0: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dea80  atexit_dtor_ui_window_25508e0: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_new_window);
+#else
 ui_window script_editor_new_window;                  // 0x25508e0
+#endif
 
 // 0x4dea90  static_init_ui_listbox_2563a68 (static_initializers entry 403). Confidence: exact (compiler-generated).
 // 0x4deaa0  init_ui_listbox_2563a68: ui_listbox::ui_listbox (0x52d5c0). Confidence: exact (compiler-generated).
 // 0x4deab0  register_atexit_ui_listbox_2563a68: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4deac0  atexit_dtor_ui_listbox_2563a68: ~ui_listbox (0x431950). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_listbox, script_editor_new_listbox);
+#else
 ui_listbox script_editor_new_listbox;                // 0x2563a68
+#endif
 
 // 0x4dead0  static_init_ui_button_255f5a0 (static_initializers entry 404). Confidence: exact (compiler-generated).
 // 0x4deae0  init_ui_button_255f5a0: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4deaf0  register_atexit_ui_button_255f5a0: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4deb00  atexit_dtor_ui_button_255f5a0: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
 // two single ui_button objects.
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_new_ok_button);
+#else
 ui_button script_editor_new_ok_button;               // 0x255f5a0
+#endif
 
 // 0x4deb10  static_init_ui_button_254e050 (static_initializers entry 405). Confidence: exact (compiler-generated).
 // 0x4deb20  init_ui_button_254e050: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4deb30  register_atexit_ui_button_254e050: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4deb40  atexit_dtor_ui_button_254e050: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_new_cancel_button);
+#else
 ui_button script_editor_new_cancel_button;           // 0x254e050
+#endif
 
 // 0x4deb50  static_init_ui_window_2554d28 (static_initializers entry 406). Confidence: exact (compiler-generated).
 // 0x4deb60  init_ui_window_2554d28: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4deb70  register_atexit_ui_window_2554d28: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4deb80  atexit_dtor_ui_window_2554d28: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_action_window);
+#else
 ui_window script_editor_action_window;               // 0x2554d28
+#endif
 
 // 0x4deb90  static_init_ui_listbox_2564d50 (static_initializers entry 407). Confidence: exact (compiler-generated).
 // 0x4deba0  init_ui_listbox_2564d50: ui_listbox::ui_listbox (0x52d5c0). Confidence: exact (compiler-generated).
 // 0x4debb0  register_atexit_ui_listbox_2564d50: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4debc0  atexit_dtor_ui_listbox_2564d50: ~ui_listbox (0x431950). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_listbox, script_editor_action_type_listbox);
+#else
 ui_listbox script_editor_action_type_listbox;        // 0x2564d50
+#endif
 
 // 0x4debd0  static_init_ui_button_254ccf0 (static_initializers entry 408). Confidence: exact (compiler-generated).
 // 0x4debe0  init_ui_button_254ccf0: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4debf0  register_atexit_ui_button_254ccf0: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dec00  atexit_dtor_ui_button_254ccf0: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
 // five single ui_button objects.
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_action_ok_button);
+#else
 ui_button script_editor_action_ok_button;            // 0x254ccf0
+#endif
 
 // 0x4dec10  static_init_ui_button_2547040 (static_initializers entry 409). Confidence: exact (compiler-generated).
 // 0x4dec20  init_ui_button_2547040: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4dec30  register_atexit_ui_button_2547040: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dec40  atexit_dtor_ui_button_2547040: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_action_cancel_button);
+#else
 ui_button script_editor_action_cancel_button;        // 0x2547040
+#endif
 
 // 0x4dec50  static_init_ui_button_2560eb8 (static_initializers entry 410). Confidence: exact (compiler-generated).
 // 0x4dec60  init_ui_button_2560eb8: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4dec70  register_atexit_ui_button_2560eb8: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dec80  atexit_dtor_ui_button_2560eb8: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_save_button);
+#else
 ui_button script_editor_save_button;                 // 0x2560eb8
+#endif
 
 // 0x4dec90  static_init_ui_button_2560668 (static_initializers entry 411). Confidence: exact (compiler-generated).
 // 0x4deca0  init_ui_button_2560668: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4decb0  register_atexit_ui_button_2560668: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4decc0  atexit_dtor_ui_button_2560668: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_load_button);
+#else
 ui_button script_editor_load_button;                 // 0x2560668
+#endif
 
 // 0x4decd0  static_init_ui_button_2566a88 (static_initializers entry 412). Confidence: exact (compiler-generated).
 // 0x4dece0  init_ui_button_2566a88: ui_button::ui_button (0x526f70). Confidence: exact (compiler-generated).
 // 0x4decf0  register_atexit_ui_button_2566a88: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4ded00  atexit_dtor_ui_button_2566a88: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_time_back_button);
+#else
 ui_button script_editor_time_back_button;            // 0x2566a88
+#endif
 
 // 0x4ded10  static_init_ui_window_2552c20 (static_initializers entry 413). Confidence: exact (compiler-generated).
 // 0x4ded20  init_ui_window_2552c20: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4ded30  register_atexit_ui_window_2552c20: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4ded40  atexit_dtor_ui_window_2552c20: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_save_window);
+#else
 ui_window script_editor_save_window;                 // 0x2552c20
+#endif
 
 // 0x4ded50  static_init_ui_static_2553600_x2 (static_initializers entry 414). Confidence: exact (compiler-generated).
 // 0x4ded60  init_ui_static_2553600_x2: ui_static::ui_static (0x527ea0) x2. Confidence: exact (compiler-generated).
 // 0x4ded80  register_atexit_ui_static_2553600_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4ded90  atexit_dtor_ui_static_2553600_x2: ~ui_static (0x431780). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_static, script_editor_save_name_label);
+STARTUP_STORAGE(ui_static, script_editor_save_filename_label);
+#else
 ui_static script_editor_save_name_label, script_editor_save_filename_label;   // 0x2553600, 0x2551690
+#endif
 
 // 0x4dedb0  static_init_ui_inputbox_254daa0_x2 (static_initializers entry 415). Confidence: exact (compiler-generated).
 // 0x4dedc0  init_ui_inputbox_254daa0_x2: ui_inputbox::ui_inputbox (0x5526b0) x2. Confidence: exact (compiler-generated).
 // 0x4dede0  register_atexit_ui_inputbox_254daa0_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dedf0  atexit_dtor_ui_inputbox_254daa0_x2: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_save_name_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_save_filename_inputbox);
+#else
 ui_inputbox script_editor_save_name_inputbox, script_editor_save_filename_inputbox;   // 0x254daa0, 0x2567fd0
+#endif
 
 // 0x4dee10  static_init_ui_container_2562638 (static_initializers entry 416). Confidence: exact (compiler-generated).
 // 0x4dee20  init_ui_container_2562638: ui_container::ui_container (0x553560). Confidence: exact (compiler-generated).
 // 0x4dee30  register_atexit_ui_container_2562638: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dee40  atexit_dtor_ui_container_2562638: ~ui_container = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_container, script_editor_save_kind_container);
+#else
 ui_container script_editor_save_kind_container;      // 0x2562638
+#endif
 
 // 0x4dee50  static_init_ui_radio_2555eb8_x2 (static_initializers entry 417). Confidence: exact (compiler-generated).
 // 0x4dee60  init_ui_radio_2555eb8_x2: ui_radio_button::ui_radio_button (0x4deeb0) x2. Confidence: exact (compiler-generated).
@@ -393,212 +550,371 @@ ui_container script_editor_save_kind_container;      // 0x2562638
 // 0x4deeb0  ui_radio_button__ui_radio_button. Confidence: exact (compiler-generated).
 // ui_radio_button::ui_radio_button, the implicit constructor (ui_checkbox(), then the vtable
 // 0x581c7c), a COMDAT emitted after its first use. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_radio_button, script_editor_save_level_radio);
+STARTUP_STORAGE(ui_radio_button, script_editor_save_cutscene_radio);
+#else
 ui_radio_button script_editor_save_level_radio, script_editor_save_cutscene_radio;   // 0x2555eb8, 0x255a420
+#endif
 
 // 0x4deed0  static_init_ui_button_256ae28_x2 (static_initializers entry 418). Confidence: exact (compiler-generated).
 // 0x4deee0  init_ui_button_256ae28_x2: ui_button::ui_button (0x526f70) x2. Confidence: exact (compiler-generated).
 // 0x4def00  register_atexit_ui_button_256ae28_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4def10  atexit_dtor_ui_button_256ae28_x2: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_save_ok_button);
+STARTUP_STORAGE(ui_button, script_editor_save_cancel_button);
+#else
 ui_button script_editor_save_ok_button, script_editor_save_cancel_button;   // 0x256ae28, 0x255bcb0
+#endif
 
 // 0x4def30  static_init_ui_window_254f208 (static_initializers entry 419). Confidence: exact (compiler-generated).
 // 0x4def40  init_ui_window_254f208: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4def50  register_atexit_ui_window_254f208: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4def60  atexit_dtor_ui_window_254f208: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_load_window);
+#else
 ui_window script_editor_load_window;                 // 0x254f208
+#endif
 
 // 0x4def70  static_init_ui_inputbox_254bf30 (static_initializers entry 420). Confidence: exact (compiler-generated).
 // 0x4def80  init_ui_inputbox_254bf30: ui_inputbox::ui_inputbox (0x5526b0). Confidence: exact (compiler-generated).
 // 0x4def90  register_atexit_ui_inputbox_254bf30: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4defa0  atexit_dtor_ui_inputbox_254bf30: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_load_name_inputbox);
+#else
 ui_inputbox script_editor_load_name_inputbox;        // 0x254bf30
+#endif
 
 // 0x4defb0  static_init_ui_listbox_2557068 (static_initializers entry 421). Confidence: exact (compiler-generated).
 // 0x4defc0  init_ui_listbox_2557068: ui_listbox::ui_listbox (0x52d5c0). Confidence: exact (compiler-generated).
 // 0x4defd0  register_atexit_ui_listbox_2557068: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4defe0  atexit_dtor_ui_listbox_2557068: ~ui_listbox (0x431950). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_listbox, script_editor_load_listbox);
+#else
 ui_listbox script_editor_load_listbox;               // 0x2557068
+#endif
 
 // 0x4deff0  static_init_ui_container_2557388 (static_initializers entry 422). Confidence: exact (compiler-generated).
 // 0x4df000  init_ui_container_2557388: ui_container::ui_container (0x553560). Confidence: exact (compiler-generated).
 // 0x4df010  register_atexit_ui_container_2557388: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df020  atexit_dtor_ui_container_2557388: ~ui_container = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_container, script_editor_load_kind_container);
+#else
 ui_container script_editor_load_kind_container;      // 0x2557388
+#endif
 
 // 0x4df030  static_init_ui_radio_2565498_x2 (static_initializers entry 423). Confidence: exact (compiler-generated).
 // 0x4df040  init_ui_radio_2565498_x2: ui_radio_button::ui_radio_button (0x4deeb0) x2. Confidence: exact (compiler-generated).
 // 0x4df060  register_atexit_ui_radio_2565498_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df070  atexit_dtor_ui_radio_2565498_x2: ~ui_radio_button = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_radio_button, script_editor_load_level_radio);
+STARTUP_STORAGE(ui_radio_button, script_editor_load_cutscene_radio);
+#else
 ui_radio_button script_editor_load_level_radio, script_editor_load_cutscene_radio;   // 0x2565498, 0x2552438
+#endif
 
 // 0x4df090  static_init_ui_button_2554900_x2 (static_initializers entry 424). Confidence: exact (compiler-generated).
 // 0x4df0a0  init_ui_button_2554900_x2: ui_button::ui_button (0x526f70) x2. Confidence: exact (compiler-generated).
 // 0x4df0c0  register_atexit_ui_button_2554900_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df0d0  atexit_dtor_ui_button_2554900_x2: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_load_ok_button);
+STARTUP_STORAGE(ui_button, script_editor_load_cancel_button);
+#else
 ui_button script_editor_load_ok_button, script_editor_load_cancel_button;   // 0x2554900, 0x254adc8
+#endif
 
 // 0x4df0f0  static_init_ui_window_254a8d8 (static_initializers entry 425). Confidence: exact (compiler-generated).
 // 0x4df100  init_ui_window_254a8d8: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4df110  register_atexit_ui_window_254a8d8: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df120  atexit_dtor_ui_window_254a8d8: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_ambient_window);
+#else
 ui_window script_editor_ambient_window;              // 0x254a8d8
+#endif
 
 // 0x4df130  static_init_ui_inputbox_2554350 (static_initializers entry 426). Confidence: exact (compiler-generated).
 // 0x4df140  init_ui_inputbox_2554350: ui_inputbox::ui_inputbox (0x5526b0). Confidence: exact (compiler-generated).
 // 0x4df150  register_atexit_ui_inputbox_2554350: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df160  atexit_dtor_ui_inputbox_2554350: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_ambient_name_inputbox);
+#else
 ui_inputbox script_editor_ambient_name_inputbox;     // 0x2554350
+#endif
 
 // 0x4df170  static_init_ui_listbox_2564a30 (static_initializers entry 427). Confidence: exact (compiler-generated).
 // 0x4df180  init_ui_listbox_2564a30: ui_listbox::ui_listbox (0x52d5c0). Confidence: exact (compiler-generated).
 // 0x4df190  register_atexit_ui_listbox_2564a30: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df1a0  atexit_dtor_ui_listbox_2564a30: ~ui_listbox (0x431950). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_listbox, script_editor_ambient_listbox);
+#else
 ui_listbox script_editor_ambient_listbox;            // 0x2564a30
+#endif
 
 // 0x4df1b0  static_init_ui_static_255e230_x3 (static_initializers entry 428). Confidence: exact (compiler-generated).
 // 0x4df1c0  init_ui_static_255e230_x3: ui_static::ui_static (0x527ea0) x3. Confidence: exact (compiler-generated).
 // 0x4df1e0  register_atexit_ui_static_255e230_x3: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df1f0  atexit_dtor_ui_static_255e230_x3: ~ui_static (0x431780). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_static, script_editor_ambient_min_range_label);
+STARTUP_STORAGE(ui_static, script_editor_ambient_volume_label);
+STARTUP_STORAGE(ui_static, script_editor_ambient_rolloff_label);
+#else
 ui_static script_editor_ambient_min_range_label, script_editor_ambient_volume_label,
           script_editor_ambient_rolloff_label;       // 0x255e230, 0x2563260, 0x255a050
+#endif
 
 // 0x4df210  static_init_ui_static_255e9d8 (static_initializers entry 429). Confidence: exact (compiler-generated).
 // 0x4df220  init_ui_static_255e9d8: ui_static::ui_static (0x527ea0). Confidence: exact (compiler-generated).
 // 0x4df230  register_atexit_ui_static_255e9d8: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df240  atexit_dtor_ui_static_255e9d8: ~ui_static (0x431780). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_static, script_editor_ambient_loop_delay_label);
+#else
 ui_static script_editor_ambient_loop_delay_label;    // 0x255e9d8
+#endif
 
 // 0x4df250  static_init_ui_inputbox_256a878_x3 (static_initializers entry 430). Confidence: exact (compiler-generated).
 // 0x4df260  init_ui_inputbox_256a878_x3: ui_inputbox::ui_inputbox (0x5526b0) x3. Confidence: exact (compiler-generated).
 // 0x4df280  register_atexit_ui_inputbox_256a878_x3: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df290  atexit_dtor_ui_inputbox_256a878_x3: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_ambient_min_range_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_ambient_volume_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_ambient_rolloff_inputbox);
+#else
 ui_inputbox script_editor_ambient_min_range_inputbox, script_editor_ambient_volume_inputbox,
             script_editor_ambient_rolloff_inputbox;  // 0x256a878, 0x25539d0, 0x2569ea0
+#endif
 
 // 0x4df2b0  static_init_ui_inputbox_255af28 (static_initializers entry 431). Confidence: exact (compiler-generated).
 // 0x4df2c0  init_ui_inputbox_255af28: ui_inputbox::ui_inputbox (0x5526b0). Confidence: exact (compiler-generated).
 // 0x4df2d0  register_atexit_ui_inputbox_255af28: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df2e0  atexit_dtor_ui_inputbox_255af28: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_ambient_loop_delay_inputbox);
+#else
 ui_inputbox script_editor_ambient_loop_delay_inputbox;   // 0x255af28
+#endif
 
 // 0x4df2f0  static_init_ui_button_256a450_x2 (static_initializers entry 432). Confidence: exact (compiler-generated).
 // 0x4df300  init_ui_button_256a450_x2: ui_button::ui_button (0x526f70) x2. Confidence: exact (compiler-generated).
 // 0x4df320  register_atexit_ui_button_256a450_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df330  atexit_dtor_ui_button_256a450_x2: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_ambient_ok_button);
+STARTUP_STORAGE(ui_button, script_editor_ambient_cancel_button);
+#else
 ui_button script_editor_ambient_ok_button, script_editor_ambient_cancel_button;   // 0x256a450, 0x2556c40
+#endif
 
 // 0x4df350  static_init_ui_window_2550dd0 (static_initializers entry 433). Confidence: exact (compiler-generated).
 // 0x4df360  init_ui_window_2550dd0: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4df370  register_atexit_ui_window_2550dd0: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df380  atexit_dtor_ui_window_2550dd0: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_choice_window);
+#else
 ui_window script_editor_choice_window;               // 0x2550dd0
+#endif
 
 // 0x4df390  static_init_ui_button_2566eb0_x2 (static_initializers entry 434). Confidence: exact (compiler-generated).
 // 0x4df3a0  init_ui_button_2566eb0_x2: ui_button::ui_button (0x526f70) x2. Confidence: exact (compiler-generated).
 // 0x4df3c0  register_atexit_ui_button_2566eb0_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df3d0  atexit_dtor_ui_button_2566eb0_x2: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_choice_ok_button);
+STARTUP_STORAGE(ui_button, script_editor_choice_cancel_button);
+#else
 ui_button script_editor_choice_ok_button, script_editor_choice_cancel_button;   // 0x2566eb0, 0x25672d8
+#endif
 
 // 0x4df3f0  static_init_ui_listbox_255ff78 (static_initializers entry 435). Confidence: exact (compiler-generated).
 // 0x4df400  init_ui_listbox_255ff78: ui_listbox::ui_listbox (0x52d5c0). Confidence: exact (compiler-generated).
 // 0x4df410  register_atexit_ui_listbox_255ff78: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df420  atexit_dtor_ui_listbox_255ff78: ~ui_listbox (0x431950). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_listbox, script_editor_choice_listbox);
+#else
 ui_listbox script_editor_choice_listbox;             // 0x255ff78
+#endif
 
 // 0x4df430  static_init_ui_window_25629c8 (static_initializers entry 436). Confidence: exact (compiler-generated).
 // 0x4df440  init_ui_window_25629c8: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4df450  register_atexit_ui_window_25629c8: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df460  atexit_dtor_ui_window_25629c8: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_door_window);
+#else
 ui_window script_editor_door_window;                 // 0x25629c8
+#endif
 
 // 0x4df470  static_init_ui_container_2565840 (static_initializers entry 437). Confidence: exact (compiler-generated).
 // 0x4df480  init_ui_container_2565840: ui_container::ui_container (0x553560). Confidence: exact (compiler-generated).
 // 0x4df490  register_atexit_ui_container_2565840: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df4a0  atexit_dtor_ui_container_2565840: ~ui_container = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_container, script_editor_door_sound_container);
+#else
 ui_container script_editor_door_sound_container;     // 0x2565840
+#endif
 
 // 0x4df4b0  static_init_ui_radio_255a7d8_x2 (static_initializers entry 438). Confidence: exact (compiler-generated).
 // 0x4df4c0  init_ui_radio_255a7d8_x2: ui_radio_button::ui_radio_button (0x4deeb0) x2. Confidence: exact (compiler-generated).
 // 0x4df4e0  register_atexit_ui_radio_255a7d8_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df4f0  atexit_dtor_ui_radio_255a7d8_x2: ~ui_radio_button = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_radio_button, script_editor_door_opening_radio);
+STARTUP_STORAGE(ui_radio_button, script_editor_door_closing_radio);
+#else
 ui_radio_button script_editor_door_opening_radio, script_editor_door_closing_radio;   // 0x255a7d8, 0x255e600
+#endif
 
 // 0x4df510  static_init_ui_checkbox_2546828 (static_initializers entry 439). Confidence: exact (compiler-generated).
 // 0x4df520  init_ui_checkbox_2546828: ui_checkbox::ui_checkbox (0x553ce0). Confidence: exact (compiler-generated).
 // 0x4df530  register_atexit_ui_checkbox_2546828: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df540  atexit_dtor_ui_checkbox_2546828: ~ui_checkbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_checkbox, script_editor_door_locked_checkbox);
+#else
 ui_checkbox script_editor_door_locked_checkbox;      // 0x2546828
+#endif
 
 // 0x4df550  static_init_ui_static_2553f80_x2 (static_initializers entry 440). Confidence: exact (compiler-generated).
 // 0x4df560  init_ui_static_2553f80_x2: ui_static::ui_static (0x527ea0) x2. Confidence: exact (compiler-generated).
 // 0x4df580  register_atexit_ui_static_2553f80_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df590  atexit_dtor_ui_static_2553f80_x2: ~ui_static (0x431780). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_static, script_editor_door_skill_label);
+STARTUP_STORAGE(ui_static, script_editor_door_percent_label);
+#else
 ui_static script_editor_door_skill_label, script_editor_door_percent_label;   // 0x2553f80, 0x25666b8
+#endif
 
 // 0x4df5b0  static_init_ui_static_25612e0_x3 (static_initializers entry 441). Confidence: exact (compiler-generated).
 // 0x4df5c0  init_ui_static_25612e0_x3: ui_static::ui_static (0x527ea0) x3. Confidence: exact (compiler-generated).
 // 0x4df5e0  register_atexit_ui_static_25612e0_x3: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df5f0  atexit_dtor_ui_static_25612e0_x3: ~ui_static (0x431780). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_static, script_editor_door_min_range_label);
+STARTUP_STORAGE(ui_static, script_editor_door_volume_label);
+STARTUP_STORAGE(ui_static, script_editor_door_rolloff_label);
+#else
 ui_static script_editor_door_min_range_label, script_editor_door_volume_label,
           script_editor_door_rolloff_label;          // 0x25612e0, 0x25512c0, 0x255eda8
+#endif
 
 // 0x4df610  static_init_ui_inputbox_25490d8_x3 (static_initializers entry 442). Confidence: exact (compiler-generated).
 // 0x4df620  init_ui_inputbox_25490d8_x3: ui_inputbox::ui_inputbox (0x5526b0) x3. Confidence: exact (compiler-generated).
 // 0x4df640  register_atexit_ui_inputbox_25490d8_x3: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df650  atexit_dtor_ui_inputbox_25490d8_x3: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_door_sound_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_door_skill_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_door_key_inputbox);
+#else
 ui_inputbox script_editor_door_sound_inputbox, script_editor_door_skill_inputbox,
             script_editor_door_key_inputbox;         // 0x25490d8, 0x2550330, 0x2559688
+#endif
 
 // 0x4df670  static_init_ui_inputbox_255f9c8_x3 (static_initializers entry 443). Confidence: exact (compiler-generated).
 // 0x4df680  init_ui_inputbox_255f9c8_x3: ui_inputbox::ui_inputbox (0x5526b0) x3. Confidence: exact (compiler-generated).
 // 0x4df6a0  register_atexit_ui_inputbox_255f9c8_x3: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df6b0  atexit_dtor_ui_inputbox_255f9c8_x3: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_door_open_min_range_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_door_open_volume_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_door_open_rolloff_inputbox);
+#else
 ui_inputbox script_editor_door_open_min_range_inputbox, script_editor_door_open_volume_inputbox,
             script_editor_door_open_rolloff_inputbox;   // 0x255f9c8, 0x25689a8, 0x255d6a8
+#endif
 
 // 0x4df6d0  static_init_ui_inputbox_2567a20_x3 (static_initializers entry 444). Confidence: exact (compiler-generated).
 // 0x4df6e0  init_ui_inputbox_2567a20_x3: ui_inputbox::ui_inputbox (0x5526b0) x3. Confidence: exact (compiler-generated).
 // 0x4df700  register_atexit_ui_inputbox_2567a20_x3: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df710  atexit_dtor_ui_inputbox_2567a20_x3: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_door_close_min_range_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_door_close_volume_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_door_close_rolloff_inputbox);
+#else
 ui_inputbox script_editor_door_close_min_range_inputbox, script_editor_door_close_volume_inputbox,
             script_editor_door_close_rolloff_inputbox;  // 0x2567a20, 0x254a2f0, 0x25616b0
+#endif
 
 // 0x4df730  static_init_ui_listbox_2566398_x3 (static_initializers entry 445). Confidence: exact (compiler-generated).
 // 0x4df740  init_ui_listbox_2566398_x3: ui_listbox::ui_listbox (0x52d5c0) x3. Confidence: exact (compiler-generated).
 // 0x4df760  register_atexit_ui_listbox_2566398_x3: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df770  atexit_dtor_ui_listbox_2566398_x3: ~ui_listbox (0x431950). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_listbox, script_editor_door_open_sound_listbox);
+STARTUP_STORAGE(ui_listbox, script_editor_door_close_sound_listbox);
+STARTUP_STORAGE(ui_listbox, script_editor_door_key_listbox);
+#else
 ui_listbox script_editor_door_open_sound_listbox, script_editor_door_close_sound_listbox,
            script_editor_door_key_listbox;           // 0x2566398, 0x2567700, 0x2569758
+#endif
 
 // 0x4df790  static_init_ui_button_2564118_x2 (static_initializers entry 446). Confidence: exact (compiler-generated).
 // 0x4df7a0  init_ui_button_2564118_x2: ui_button::ui_button (0x526f70) x2. Confidence: exact (compiler-generated).
 // 0x4df7c0  register_atexit_ui_button_2564118_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df7d0  atexit_dtor_ui_button_2564118_x2: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_door_ok_button);
+STARTUP_STORAGE(ui_button, script_editor_door_cancel_button);
+#else
 ui_button script_editor_door_ok_button, script_editor_door_cancel_button;   // 0x2564118, 0x254ff08
+#endif
 
 // 0x4df7f0  static_init_ui_window_254b1f0 (static_initializers entry 447). Confidence: exact (compiler-generated).
 // 0x4df800  init_ui_window_254b1f0: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4df810  register_atexit_ui_window_254b1f0: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df820  atexit_dtor_ui_window_254b1f0: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_door_lock_window);
+#else
 ui_window script_editor_door_lock_window;            // 0x254b1f0
+#endif
 
 // 0x4df830  static_init_ui_inputbox_2549d40 (static_initializers entry 448). Confidence: exact (compiler-generated).
 // 0x4df840  init_ui_inputbox_2549d40: ui_inputbox::ui_inputbox (0x5526b0). Confidence: exact (compiler-generated).
 // 0x4df850  register_atexit_ui_inputbox_2549d40: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df860  atexit_dtor_ui_inputbox_2549d40: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_door_lock_name_inputbox);
+#else
 ui_inputbox script_editor_door_lock_name_inputbox;   // 0x2549d40
+#endif
 
 // 0x4df870  static_init_ui_inputbox_255c500 (static_initializers entry 449). Confidence: exact (compiler-generated).
 // 0x4df880  init_ui_inputbox_255c500: ui_inputbox::ui_inputbox (0x5526b0). Confidence: exact (compiler-generated).
 // 0x4df890  register_atexit_ui_inputbox_255c500: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df8a0  atexit_dtor_ui_inputbox_255c500: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_door_lock_item_inputbox);
+#else
 ui_inputbox script_editor_door_lock_item_inputbox;   // 0x255c500
+#endif
 
 // 0x4df8b0  static_init_ui_checkbox_255b908 (static_initializers entry 450). Confidence: exact (compiler-generated).
 // 0x4df8c0  init_ui_checkbox_255b908: ui_checkbox::ui_checkbox (0x553ce0). Confidence: exact (compiler-generated).
 // 0x4df8d0  register_atexit_ui_checkbox_255b908: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df8e0  atexit_dtor_ui_checkbox_255b908: ~ui_checkbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_checkbox, script_editor_door_lock_give_checkbox);
+#else
 ui_checkbox script_editor_door_lock_give_checkbox;   // 0x255b908
+#endif
 
 // 0x4df8f0  static_init_ui_button_255c0d8_x3 (static_initializers entry 451). Confidence: exact (compiler-generated).
 // 0x4df900  init_ui_button_255c0d8_x3: ui_button::ui_button (0x526f70) x3. Confidence: exact (compiler-generated).
@@ -606,100 +922,174 @@ ui_checkbox script_editor_door_lock_give_checkbox;   // 0x255b908
 // 0x4df930  atexit_dtor_ui_button_255c0d8_x3: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
 // init_ui_button_255c0d8_x3. The third button (0x255cab0) is constructed and destroyed
 // but never created or referenced (a gadget the window lost).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_door_lock_ok_button);
+STARTUP_STORAGE(ui_button, script_editor_door_lock_remove_button);
+STARTUP_STORAGE(ui_button, script_editor_door_lock_unused_button);
+#else
 ui_button script_editor_door_lock_ok_button, script_editor_door_lock_remove_button,
           script_editor_door_lock_unused_button;     // 0x255c0d8, 0x254e478, 0x255cab0
+#endif
 
 // 0x4df950  static_init_ui_listbox_2555218 (static_initializers entry 452). Confidence: exact (compiler-generated).
 // 0x4df960  init_ui_listbox_2555218: ui_listbox::ui_listbox (0x52d5c0). Confidence: exact (compiler-generated).
 // 0x4df970  register_atexit_ui_listbox_2555218: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df980  atexit_dtor_ui_listbox_2555218: ~ui_listbox (0x431950). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_listbox, script_editor_door_lock_item_listbox);
+#else
 ui_listbox script_editor_door_lock_item_listbox;     // 0x2555218
+#endif
 
 // 0x4df990  static_init_ui_inputbox_255dc80 (static_initializers entry 453). Confidence: exact (compiler-generated).
 // 0x4df9a0  init_ui_inputbox_255dc80: ui_inputbox::ui_inputbox (0x5526b0). Confidence: exact (compiler-generated).
 // 0x4df9b0  register_atexit_ui_inputbox_255dc80: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4df9c0  atexit_dtor_ui_inputbox_255dc80: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_door_lock_value_inputbox);
+#else
 ui_inputbox script_editor_door_lock_value_inputbox;  // 0x255dc80
+#endif
 
 // 0x4df9d0  static_init_ui_window_256b250 (static_initializers entry 454). Confidence: exact (compiler-generated).
 // 0x4df9e0  init_ui_window_256b250: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4df9f0  register_atexit_ui_window_256b250: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfa00  atexit_dtor_ui_window_256b250: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_creature_window);
+#else
 ui_window script_editor_creature_window;             // 0x256b250
+#endif
 
 // 0x4dfa10  static_init_ui_static_254fb38_x3 (static_initializers entry 455). Confidence: exact (compiler-generated).
 // 0x4dfa20  init_ui_static_254fb38_x3: ui_static::ui_static (0x527ea0) x3. Confidence: exact (compiler-generated).
 // 0x4dfa40  register_atexit_ui_static_254fb38_x3: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfa50  atexit_dtor_ui_static_254fb38_x3: ~ui_static (0x431780). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_static, script_editor_creature_team_label);
+STARTUP_STORAGE(ui_static, script_editor_creature_level_label);
+STARTUP_STORAGE(ui_static, script_editor_creature_info_label);
+#else
 ui_static script_editor_creature_team_label, script_editor_creature_level_label,
           script_editor_creature_info_label;         // 0x254fb38, 0x2559c38, 0x2555538
+#endif
 
 // 0x4dfa70  static_init_ui_container_2563d90 (static_initializers entry 456). Confidence: exact (compiler-generated).
 // 0x4dfa80  init_ui_container_2563d90: ui_container::ui_container (0x553560). Confidence: exact (compiler-generated).
 // 0x4dfa90  register_atexit_ui_container_2563d90: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfaa0  atexit_dtor_ui_container_2563d90: ~ui_container = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_container, script_editor_creature_team_container);
+#else
 ui_container script_editor_creature_team_container;  // 0x2563d90
+#endif
 
 // 0x4dfab0  static_init_ui_radio_2565ff0_x4 (static_initializers entry 457). Confidence: exact (compiler-generated).
 // 0x4dfac0  init_ui_radio_2565ff0_x4: ui_radio_button::ui_radio_button (0x4deeb0) x4. Confidence: exact (compiler-generated).
 // 0x4dfaf0  register_atexit_ui_radio_2565ff0_x4: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfb00  atexit_dtor_ui_radio_2565ff0_x4: ~ui_radio_button = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_radio_button, script_editor_creature_friendly_radio);
+STARTUP_STORAGE(ui_radio_button, script_editor_creature_neutral_radio);
+STARTUP_STORAGE(ui_radio_button, script_editor_creature_hostile_radio);
+STARTUP_STORAGE(ui_radio_button, script_editor_creature_evil_radio);
+#else
 ui_radio_button script_editor_creature_friendly_radio, script_editor_creature_neutral_radio,
                 script_editor_creature_hostile_radio, script_editor_creature_evil_radio;   // 0x2565ff0, 0x255ab80, 0x2562eb8, 0x255d300
+#endif
 
 // 0x4dfb30  static_init_ui_inputbox_254d4e8 (static_initializers entry 458). Confidence: exact (compiler-generated).
 // 0x4dfb40  init_ui_inputbox_254d4e8: ui_inputbox::ui_inputbox (0x5526b0). Confidence: exact (compiler-generated).
 // 0x4dfb50  register_atexit_ui_inputbox_254d4e8: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfb60  atexit_dtor_ui_inputbox_254d4e8: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_creature_level_inputbox);
+#else
 ui_inputbox script_editor_creature_level_inputbox;   // 0x254d4e8
+#endif
 
 // 0x4dfb70  static_init_ui_button_2557710_x2 (static_initializers entry 459). Confidence: exact (compiler-generated).
 // 0x4dfb80  init_ui_button_2557710_x2: ui_button::ui_button (0x526f70) x2. Confidence: exact (compiler-generated).
 // 0x4dfba0  register_atexit_ui_button_2557710_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfbb0  atexit_dtor_ui_button_2557710_x2: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_creature_ok_button);
+STARTUP_STORAGE(ui_button, script_editor_creature_cancel_button);
+#else
 ui_button script_editor_creature_ok_button, script_editor_creature_cancel_button;   // 0x2557710, 0x254e8a0
+#endif
 
 // 0x4dfbd0  static_init_ui_window_2564540 (static_initializers entry 460). Confidence: exact (compiler-generated).
 // 0x4dfbe0  init_ui_window_2564540: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4dfbf0  register_atexit_ui_window_2564540: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfc00  atexit_dtor_ui_window_2564540: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_level_item_window);
+#else
 ui_window script_editor_level_item_window;           // 0x2564540
+#endif
 
 // 0x4dfc10  static_init_ui_inputbox_2551e88_x2 (static_initializers entry 461). Confidence: exact (compiler-generated).
 // 0x4dfc20  init_ui_inputbox_2551e88_x2: ui_inputbox::ui_inputbox (0x5526b0) x2. Confidence: exact (compiler-generated).
 // 0x4dfc40  register_atexit_ui_inputbox_2551e88_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfc50  atexit_dtor_ui_inputbox_2551e88_x2: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_inputbox, script_editor_level_item_name_inputbox);
+STARTUP_STORAGE(ui_inputbox, script_editor_level_item_count_inputbox);
+#else
 ui_inputbox script_editor_level_item_name_inputbox, script_editor_level_item_count_inputbox;   // 0x2551e88, 0x2561c60
+#endif
 
 // 0x4dfc70  static_init_ui_listbox_2549688 (static_initializers entry 462). Confidence: exact (compiler-generated).
 // 0x4dfc80  init_ui_listbox_2549688: ui_listbox::ui_listbox (0x52d5c0). Confidence: exact (compiler-generated).
 // 0x4dfc90  register_atexit_ui_listbox_2549688: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfca0  atexit_dtor_ui_listbox_2549688: ~ui_listbox (0x431950). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_listbox, script_editor_level_item_listbox);
+#else
 ui_listbox script_editor_level_item_listbox;         // 0x2549688
+#endif
 
 // 0x4dfcb0  static_init_ui_static_254d118 (static_initializers entry 463). Confidence: exact (compiler-generated).
 // 0x4dfcc0  init_ui_static_254d118: ui_static::ui_static (0x527ea0). Confidence: exact (compiler-generated).
 // 0x4dfcd0  register_atexit_ui_static_254d118: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfce0  atexit_dtor_ui_static_254d118: ~ui_static (0x431780). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_static, script_editor_level_item_count_label);
+#else
 ui_static script_editor_level_item_count_label;      // 0x254d118
+#endif
 
 // 0x4dfcf0  static_init_ui_button_2569a78_x2 (static_initializers entry 464). Confidence: exact (compiler-generated).
 // 0x4dfd00  init_ui_button_2569a78_x2: ui_button::ui_button (0x526f70) x2. Confidence: exact (compiler-generated).
 // 0x4dfd20  register_atexit_ui_button_2569a78_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfd30  atexit_dtor_ui_button_2569a78_x2: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_level_item_ok_button);
+STARTUP_STORAGE(ui_button, script_editor_level_item_cancel_button);
+#else
 ui_button script_editor_level_item_ok_button, script_editor_level_item_cancel_button;   // 0x2569a78, 0x2562210
+#endif
 
 // 0x4dfd50  static_init_ui_window_2553110 (static_initializers entry 465). Confidence: exact (compiler-generated).
 // 0x4dfd60  init_ui_window_2553110: ui_window::ui_window (0x52b020). Confidence: exact (compiler-generated).
 // 0x4dfd70  register_atexit_ui_window_2553110: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfd80  atexit_dtor_ui_window_2553110: ~ui_window (0x52b0a0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_window, script_editor_params_window);
+#else
 ui_window script_editor_params_window;               // 0x2553110
+#endif
 
 // 0x4dfd90  static_init_ui_static_2560298 (static_initializers entry 466). Confidence: exact (compiler-generated).
 // 0x4dfda0  init_ui_static_2560298: ui_static::ui_static (0x527ea0). Confidence: exact (compiler-generated).
 // 0x4dfdb0  register_atexit_ui_static_2560298: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfdc0  atexit_dtor_ui_static_2560298: ~ui_static (0x431780). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_static, script_editor_params_title);
+#else
 ui_static script_editor_params_title;                // 0x2560298
+#endif
 
 // 0x4dfdd0  static_init_ui_static_array_2558388 (static_initializers entry 467). Confidence: exact (compiler-generated).
 // 0x4dfde0  init_ui_static_array_2558388: ui_static::ui_static (0x527ea0). Confidence: exact (compiler-generated).
@@ -707,20 +1097,33 @@ ui_static script_editor_params_title;                // 0x2560298
 // 0x4dfe10  atexit_dtor_ui_static_array_2558388: ~ui_static (0x431780). Confidence: exact (compiler-generated).
 // init_ui_static_array_2558388: `vector constructor iterator` (0x56db8c) and
 // `vector destructor iterator` (0x56dc0e) over five ui_static.
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE_ARRAY(ui_static, 5, script_editor_param_labels);
+#else
 ui_static script_editor_param_labels[5];             // 0x2558388
+#endif
 
 // 0x4dfe30  static_init_ui_array_2547468 (static_initializers entry 468). Confidence: exact (compiler-generated).
 // 0x4dfe40  init_ui_array_2547468: ui_inputbox::ui_inputbox (0x5526b0). Confidence: exact (compiler-generated).
 // 0x4dfe60  register_atexit_ui_array_2547468: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfe70  atexit_dtor_ui_array_2547468: ~ui_inputbox = 0x4de800. Confidence: exact (compiler-generated).
 // init_ui_array_2547468: the same over five ui_inputbox (destructor 0x4de800).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE_ARRAY(ui_inputbox, 5, script_editor_param_inputboxes);
+#else
 ui_inputbox script_editor_param_inputboxes[5];       // 0x2547468
+#endif
 
 // 0x4dfe90  static_init_ui_button_2556688_x2 (static_initializers entry 469). Confidence: exact (compiler-generated).
 // 0x4dfea0  init_ui_button_2556688_x2: ui_button::ui_button (0x526f70) x2. Confidence: exact (compiler-generated).
 // 0x4dfec0  register_atexit_ui_button_2556688_x2: atexit(the handler). Confidence: exact (compiler-generated).
 // 0x4dfed0  atexit_dtor_ui_button_2556688_x2: ~ui_button (0x4317e0). Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(ui_button, script_editor_params_ok_button);
+STARTUP_STORAGE(ui_button, script_editor_params_cancel_button);
+#else
 ui_button script_editor_params_ok_button, script_editor_params_cancel_button;   // 0x2556688, 0x2568580
+#endif
 
 // 0x4dfef0  static_init_empty_4dff00 (static_initializers entry 470). Confidence: exact (compiler-generated).
 // 0x4dff00  init_empty_4dff00. Confidence: unsure (which object it constructs).
@@ -734,7 +1137,11 @@ matrix script_editor_saved_orient;                   // 0x254a8b0
 // 0x4dff40  atexit_dtor_alloc_pool_255dc60. Confidence: exact (compiler-generated).
 // script_editor_alloc_pool: NoRlsAllocPool() (0x532360), atexit ~NoRlsAllocPool
 // (0x532380).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(NoRlsAllocPool, script_editor_alloc_pool);
+#else
 NoRlsAllocPool script_editor_alloc_pool;             // 0x255dc60
+#endif
 
 // ---- the rest of .bss (no initialisers) ------------------------------------------------------------------
 char script_editor_alloc_pool_buffer[POOL64(0x800)];         // 0x2568f58
@@ -814,7 +1221,11 @@ bool script_character_uses_navpoint(Character *c, navpoint *np)
 
 // 0x4e0040  static_init_ccmd_remove_nav (entry 472, jmp). Confidence: exact (compiler-generated).
 // 0x4e0050  init_ccmd_remove_nav. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(console_command, ccmd_remove_nav);
+#else
 console_command ccmd_remove_nav("remove_nav", "Remove redundant $npc navpoints", cmd_remove_nav);   // 0x254a8a0
+#endif
 
 #ifdef RUST_EDITOR_FILES
 #define cmd_remove_nav cpp_cmd_remove_nav
@@ -6728,8 +7139,15 @@ bool script_editor_level_item_cancel_cb(int event, int value)
 
 // 0x4ecf60  static_init_ccmd_render_s3d_navpoints (entry 473, jmp). Confidence: exact (compiler-generated).
 // 0x4ecf70  init_ccmd_render_s3d_navpoints. Confidence: exact (compiler-generated).
+#ifdef RUST_INIT_SCRIPT_EDITOR
+STARTUP_STORAGE(console_command, ccmd_render_s3d_navpoints);
+#else
 console_command ccmd_render_s3d_navpoints("render_s3d_navpoints", "Toggles Render_s3d_navpoints",
                                           cmd_render_s3d_navpoints);   // 0x2549d30
+#endif
+#if defined(RUST_INIT_SCRIPT_EDITOR) || defined(RUST_DATA_EDITOR_HAND)   // the start-up slot (engine/rust/startup_rust.h)
+STARTUP_SLOT(script_editor)
+#endif
 
 #ifdef RUST_EDITOR_WORLD
 #define cmd_render_s3d_navpoints cpp_cmd_render_s3d_navpoints
