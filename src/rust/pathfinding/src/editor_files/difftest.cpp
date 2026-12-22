@@ -651,7 +651,8 @@ static void build_world()
     for (int i = 0; i < MAX_NAVPOINTS && i < 40; i++) {
         navpoint *np = &navpoints[i];
         memset(np, 0, sizeof *np);
-        snprintf(np->name, sizeof np->name, R(5) ? "$npc%03d" : (R(2) ? "" : "$player1-%02d"), R(200));
+        static const char *nfmt[] = { "$npc%03d", "$npc%03d", "$npc%03d", "$npc%03d", "", "$player1-%02d", "$NPC%03d", "$npx%02d" };
+        snprintf(np->name, sizeof np->name, nfmt[R(8)], R(200));
         np->heading = (float)(R(1000) - 500) * 0.01f;
         np->pos.x = (float)(R(40000) - 20000) * 0.01f;
         np->pos.y = R(5) ? (float)(R(4000) - 2000) * 0.01f : -0.0f;
@@ -673,7 +674,8 @@ static void build_world()
     for (int i = 0; i < 4; i++) {
         infos[i] = (char_info *)walloc(sizeof(char_info));
         infos[i]->name = wstr(i == 0 ? "Joseph" : i == 1 ? "Rat" : i == 2 ? "Barbarian Fighter" : "Serpent");
-        infos[i]->species = i == 3 ? 0x59 : i == 0 ? 0 : (R(2) ? 0x58 : 5);
+        static const int sp[] = { 0x58, 5, 0x57, 0x5a, 0x5b, 0x56 };
+        infos[i]->species = i == 3 ? 0x59 : i == 0 ? 0 : sp[R(6)];
         infos[i]->team = R(4);
     }
     moves = (move_info *)walloc(8 * sizeof(move_info));
@@ -689,7 +691,7 @@ static void build_world()
         Character *c = (Character *)walloc(sizeof(Character));
         chars[i] = c;
         char_names[i] = names[R(10)];
-        c->type = R(4) ? (R(2) ? 4 : 5) : (R(2) ? 7 : 9);
+        c->type = R(4) ? (R(2) ? 4 : 5) : (R(3) ? 7 : R(2) ? 9 : 6);
         c->flags = (R(6) == 0 ? 0x100 : 0) | (R(4) == 0 ? 0x40 : 0) | (R(2) ? 0x400000 : 0);
         c->info = infos[R(4)];
         c->handle = 100 + i;
@@ -1000,6 +1002,53 @@ static const fn_t fns[] = {
 };
 static const int N_FNS = (int)(sizeof fns / sizeof fns[0]);
 
+// The callbacks' own gadget and events, most of the time (a random id rarely passes their tests).
+static void prefer(int button, const int *evs, int n)
+{
+    if (R(4) == 0)
+        return;
+    if (button >= 0)
+        arg_v = button >= 2000 ? button : 1000 + button;
+    if (n)
+        arg_e = evs[R(n)];
+}
+static void prefer_args(int f)
+{
+    static const int press[] = { 0x0c }, save_name[] = { 0x14, 0x15 }, radio[] = { 0x13 }, lbx[] = { 0x18, 0x19 },
+                     cutscene[] = { 0x0c, 0x0f }, awin[] = { 0x19, 0x0a }, key[] = { 0x14 };
+    switch (f) {
+    case RS_EF_SCRIPT_EDITOR_SAVE_BUTTON_CB: prefer(0, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_ON_LOAD: prefer(1, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_ADD_ACTION_CB: prefer(2 + R(2), press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_DELETE_ACTION_CB: prefer(4, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_ACTION_UP_CB: prefer(5, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_ACTION_DOWN_CB: prefer(6, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_CHANGE_CB: prefer(7, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_ACTION_WINDOW_CB: if (R(2)) prefer(2001, awin, 2); else prefer(8 + R(2), press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_SAVE_OK_CB: prefer(10, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_SAVE_CANCEL_CB: prefer(11, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_LOAD_OK_CB: prefer(12, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_LOAD_CANCEL_CB: prefer(13, press, 1); break;
+    case RS_EF_SCRIPT_EDITOR_NEW_LISTBOX_CB: prefer(2000, lbx + 1, 1); break;
+    case RS_EF_SCRIPT_EDITOR_SAVE_NAME_CB: case RS_EF_SCRIPT_EDITOR_SCRIPT_NAME_CB: prefer(-1, save_name, 2); break;
+    case RS_EF_SCRIPT_EDITOR_SAVE_KIND_RADIO_CB: case RS_EF_SCRIPT_EDITOR_LOAD_KIND_RADIO_CB: prefer(-1, radio, 1); break;
+    case RS_EF_SCRIPT_EDITOR_LOAD_LISTBOX_CB: prefer(-1, lbx, 2); break;
+    case RS_EF_SCRIPT_EDITOR_PARAMS_WINDOW_CB: prefer(-1, key, 1); break;
+    case RS_EF_SCRIPT_EDITOR_CUTSCENE_BUTTON_CB: prefer(-1, cutscene, 2); break;
+    case RS_EF_SCRIPT_EDITOR_EDIT_BUTTON_CB: case RS_EF_SCRIPT_EDITOR_NEW_OK_CB: case RS_EF_SCRIPT_EDITOR_NEW_CANCEL_CB:
+    case RS_EF_SCRIPT_EDITOR_PARAMS_OK_CB: case RS_EF_SCRIPT_EDITOR_PARAMS_CANCEL_CB: prefer(-1, press, 1); break;
+    case RS_EF_SCRIPT_CHARACTER_USES_NAVPOINT:
+        if (R(2) && arg_c->start_navpoint)
+            arg_np = (navpoint *)arg_c->start_navpoint;
+        break;
+    }
+    if (f == RS_EF_SCRIPT_EDITOR_EDIT_BUTTON_CB && script_editor_cur_script && script_editor_cur_action && R(4)) {
+        // Mostly an action type that has parameters.
+        static const int types[] = { 3, 4, 5, 10, 12, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 30, 32 };
+        script_editor_cur_script->actions[script_editor_cur_action->data].type = types[R(19)];
+    }
+}
+
 // Inputs that would make the original crash or read memory no side owns (the original's bugs, kept in both): kept out.
 static bool fixup(int f)
 {
@@ -1125,6 +1174,7 @@ int main(int argc, char **argv)
         if (fns[f].id == RS_EF_SCRIPT_ACTION_FORMAT || fns[f].id == RS_EF_SCRIPT_EDITOR_STORE_STRING)
             arg_a = pick_action();
         allow_empty_table = fns[f].id == RS_EF_SCRIPT_EDITOR_CLOSE;
+        prefer_args(fns[f].id);
         if (!fixup(fns[f].id))
             continue;
         world_save();

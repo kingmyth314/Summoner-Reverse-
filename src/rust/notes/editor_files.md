@@ -18,10 +18,15 @@ with `src/rust/pathfinding/src/editor_files/difftest.cpp` and `difftest_root.rs`
 |---|---|
 | Start (base 9c0bf91c, briefs and notes read) | 20:41 |
 | The C++ read, the 64-bit offsets probed (a clang compile of the headers), the call lists of the clang object read | 21:00 |
-| The 54 functions in Rust, the glue, cargo check clean; committed 6ab3117d | 21:12 |
-| `--rust` link: unresolved 0, multiply defined 0, `.addr` written | 21:13 |
-| The difftest's first build; the C++ fix of `script_editor_delete_selected_action` (de0af158) | 21:40 |
-| The RETIRE row and the retired-body windows (fc114375) | 21:50 |
+| The 54 functions in Rust, the glue, cargo check clean; committed 6ab3117d | 21:05 |
+| `--rust` link (6ab3117d): unresolved 0, multiply defined 0, `.addr` written | 21:13 |
+| The difftest's first build (it crashed in the C++ side: a stand-in's input); the C++ fix of `script_editor_delete_selected_action` (de0af158) | 21:23 / 21:26 |
+| The RETIRE row and the retired-body windows (fc114375); editor runs requested from the editor agent | 21:29 / 21:33 |
+| Strict sweep of the two units: 113 matched, 0 lost | 21:51 |
+| The difftest's stand-in and arena artefacts fixed (frame addresses, arena padding, the crash recovery) | 21:40 to 22:27 |
+| `--rust-check` link: unresolved 0 | 22:15 |
+| Difftest 10,800 cases: 10,218 calls, 0 differences | 22:28 |
+| `--retire editor_files` link: unresolved 0; difftest 54,000 cases (seed 1) and 108,000 cases (seeds 2, 3): 0 differences | 22:32 / 22:35 |
 
 ## How the Rust is written
 
@@ -79,14 +84,15 @@ does the same division. Remaining dependence (**Inferred**): the 64-bit layout m
 
 ## The lost `#Objects` records of a saved cutscene script (editor-trial.md, stage 1)
 
-Read in the code (**Inferred**, confirmation requested from the editor agent, below):
+Read in the code (**Inferred**), and the one value it rests on **Observed** by the editor agent (2026-12-21, R13\editor\progress.txt): on
+Sum-orig.exe after `pt-01` was loaded from the main menu, Joseph's `start_navpoint` (Character +0x34) is 0.
 - `script_write_objects` writes nothing for a character whose `start_navpoint` is NULL (`if (np == NULL) return false;` before
   any line), even when a cutscene script object belongs to it.
 - A party member's `start_navpoint` is set only by `Character::place_at_party_start` (living_entity.cpp), which `gameplay.cpp`
   calls on a level entry **without** a loaded save (`if (!loaded_save) ... place_at_party_start(slot)`) and
   `script_place_party_at_starts`; the `Character` constructor clears it (objects.cpp) and no savegame code writes it (searched:
-  every `start_navpoint =` in the source). So after loading a save Joseph has no start navpoint, and Save drops his
-  `+No create` record with all its actions. That is the stage 1 run (`pt-01-masad-after-barbarian.sav`, loaded from the main
+  every `start_navpoint =` in the source). So after loading a save Joseph has no start navpoint (**Observed**, above), and Save drops
+  his `+No create` record with all its actions. That is the stage 1 run (`pt-01-masad-after-barbarian.sav`, loaded from the main
   menu): Joseph's record and the actions added to him were missing in both exes.
 - The barbarian's record: `script_parse_objects`' `+No create` binds only a character found in `living_list` (alive) or the
   party; a record whose character is dead is skipped at Load (no cutscene script object, so `script_write_objects` returns false
@@ -114,8 +120,23 @@ script objects, navpoints, doors, clicks, ambients, level items, the list boxes'
 below 4 GB; the allocation arena is reset before each side, so both sides get the same addresses. After each side the log, the
 result and the world ranges are kept and compared. Inputs that make the original crash (above) are kept out.
 
-Results: see "Results" below.
+## Results (Observed, 2026-12-21)
 
-## Results
+- **Links:** `--rust`, `--rust-check` and `--retire editor_files`: unresolved 0, multiply defined 0, each with its `.addr`. The retired exe has
+  no `cpp_` body of the module and 61 `rs_editor_files_*` symbols (`llvm-nm`).
+- **Strict sweep** (`VC6_STRICT=1 vc6-sweep --only` the two units): 113 matched, 0 lost (the settle sites, the MODERN_BUILD fix and the retire windows
+  change no VC6 byte).
+- **Difftest:** seed 1, 54,000 cases: 51,074 calls, 0 differences; seeds 2 and 3, 108,000 cases each: 102,106 and 102,089 calls, 0 differences.
+  Each function gets about 1,000 to 2,000 calls (the action dialogs that need a selected action line fewer, 470 to 1,000). Cases where both sides
+  crash (the original's NULL move of `apply_action_params` kinds 3 / 9, reached through `script_editor_action_window_cb`): 8, 11 and 19, counted
+  apart, never a difference.
+- **What the difftest does not show:** the C++ functions of other modules behind the stand-ins (the real list box, `File`, `TextFile`, the
+  gadgets) and the files as the game writes them: the editor scenarios do (requested, R13\editor\requests.md "editor_files fc114375"). The
+  commits after fc114375 change only the difftest, notes and docs.
 
-(Filled in at the end of the round's work.)
+## What is still C++
+
+Nothing of the lane: all 54 functions are Rust under `--rust`. The editor's data (the gadgets, the script editor's globals, the dialog list and
+colours) is still defined in C++ (the data step of the same lanes; helper_b's start-up device `RUST_INIT_SCRIPT_EDITOR` and helper_a's data group
+`editor`). The three `delete`s of the dialogs (`editor_files_cb_delete_*`) are C++ shims because the destructors of `ui_static` and `ui_button`
+are inline in the dialogs' unit (round 15: the glue).
