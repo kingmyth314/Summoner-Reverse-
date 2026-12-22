@@ -1346,13 +1346,17 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_delete_selected_action() 
     }
     wr::<c_int>(so, SO_NUM_ACTIONS, rd::<c_int>(so, SO_NUM_ACTIONS) - 1);
     if rd::<c_int>(so, SO_NUM_ACTIONS) == 0 {
-        // The index of the emptied script: the byte difference divided with truncation, as Sum.exe (0x4e7d59) and the C++'s
-        // MODERN_BUILD form do (for a cutscene record an index past the table: no move, the original's bug, kept).
-        let idx = ((so as i64).wrapping_sub(g!(script_objects) as i64)) / SO_SIZE as i64;
-        let mut i = (idx as c_int).wrapping_add(1);
-        while i < script_object_count {
-            core::ptr::copy(script_object_at(i) as *const u8, script_object_at(i - 1) as *mut u8, SO_SIZE);
-            i += 1;
+        // The emptied script removed from script_objects only when it is one of its records; a cutscene record moves nothing
+        // (Sum.exe's truncating division gives it index 378 + k, past any count: the original's bug, kept; the C++'s MODERN_BUILD
+        // form codes the same outcome, independent of the arrays' layout).
+        let base = g!(script_objects) as usize;
+        let p = so as usize;
+        if p >= base && p < base + SO_SIZE * MAX_SCRIPT_OBJECTS as usize {
+            let mut i = ((p - base) / SO_SIZE) as c_int + 1;
+            while i < script_object_count {
+                core::ptr::copy(script_object_at(i) as *const u8, script_object_at(i - 1) as *mut u8, SO_SIZE);
+                i += 1;
+            }
         }
         script_object_count -= 1;
         script_editor_cur_script = null_mut();

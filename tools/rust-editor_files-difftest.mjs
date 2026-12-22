@@ -56,6 +56,7 @@ const MUTANTS = [
   ["editor", "script_action_format", "strcat(buf, \" run\");\n        break;\n    case SCRIPT_ACTION_WANDER_FOR:", "strcat(buf, \" runs\");\n        break;\n    case SCRIPT_ACTION_WANDER_FOR:"],
   ["editor", "script_editor_script_name_cb", "SE_COMPLETE(script_editor_load_name_inputbox, script_editor_load_listbox,", "SE_COMPLETE(script_editor_load_name_inputbox, script_editor_action_listbox,"],
   ["editor", "script_editor_delete_selected_action", "script_object_count--;", "script_object_count -= 2;"],
+  ["editor", "script_editor_delete_selected_action", "if (script_editor_cur_script >= script_objects && script_editor_cur_script < script_objects + MAX_SCRIPT_OBJECTS) {", "if (script_editor_cur_script >= script_objects && script_editor_cur_script <= script_objects + MAX_SCRIPT_OBJECTS + 0x200) {"],
   ["editor", "script_write_navpoint", "if (np->layer >= 0) {", "if (np->layer > 0) {"],
   ["editor", "script_editor_params_ok_cb", "a->flag14 = false;", "a->flag14 = true;"],
   ["editor", "script_save", "SE_SAVE_ERROR(\"Error occurred while writing \\\"%s\\\".\", table_name);", "SE_SAVE_ERROR(\"Error occurred while writing \\\"%s\\\".\", filename);"],

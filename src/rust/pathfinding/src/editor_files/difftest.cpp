@@ -1082,9 +1082,16 @@ static bool fixup(int f)
         return true;
     case RS_EF_SCRIPT_EDITOR_DELETE_SELECTED_ACTION:
     case RS_EF_SCRIPT_EDITOR_DELETE_ACTION_CB:
-        // An emptied cutscene record below script_objects would give a negative index (moves from before the table).
-        if (script_editor_cur_script && (char *)script_editor_cur_script < (char *)script_objects && script_editor_cur_script->num_actions <= 1)
-            return false;
+        // Half the time the script is emptied by this deletion, inside script_objects or a cutscene record (outside it).
+        if (script_editor_cur_script && lb_selected[0] && R(2)) {
+            if (R(2) && cutscene_script_object_count > 0 && cutscene_script_object_count <= 12)
+                script_editor_cur_script = &cutscene_script_objects[R(cutscene_script_object_count)];
+            else if (script_object_count > 0 && script_object_count <= 12)
+                script_editor_cur_script = &script_objects[R(script_object_count)];
+            script_editor_cur_script->num_actions = 1;
+            make_action(&script_editor_cur_script->actions[0]);
+            lb_selected[0]->data = 0;
+        }
         return script_editor_cur_script && lb_selected[0];
     case RS_EF_SCRIPT_EDITOR_ACTION_UP_CB:
     case RS_EF_SCRIPT_EDITOR_ACTION_DOWN_CB:

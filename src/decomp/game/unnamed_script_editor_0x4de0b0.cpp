@@ -4151,17 +4151,22 @@ void script_editor_delete_selected_action()
     script_editor_cur_script->num_actions--;
     if (script_editor_cur_script->num_actions == 0) {
 #ifdef MODERN_BUILD
-        // The 64-bit build (round 13, editor_files, 2026-12-21; src/rust/notes/editor_files.md): the pointer difference is an
-        // exact division for clang (the byte difference >> 3 times the inverse of 225), which for a cutscene_script_objects record
-        // (no whole number of records away from script_objects) gives a wild index, and the loop then moved records from wild
-        // addresses. Sum.exe divides the byte difference with truncation (imul 0x60606061, sar 9 at 0x4e7d59): an index past the
-        // table, no move. The same division here.
-        for (i = (int)(((char *)script_editor_cur_script - (char *)script_objects) / (ptrdiff_t)sizeof(script_object)) + 1;
-             i < script_object_count; i++)
+        // The 64-bit build (round 13, editor_files, 2026-12-21; src/rust/notes/editor_files.md). The script may be a
+        // cutscene_script_objects record: then `script_editor_cur_script - script_objects` is a difference across two arrays.
+        // Sum.exe divides the byte difference with truncation (imul 0x60606061, sar 9 at 0x4e7d59); with its layout
+        // (cutscene_script_objects 0x2573f68 = script_objects 0x24f6230 + 0x7dd38, 378.9 records) a cutscene record k gets index
+        // 378 + k, so the loop starts at 379 + k, past any script_object_count (at most 200): nothing moves. Clang's pointer
+        // difference is an exact division (a wild index), and in the 64-bit build the two arrays' order is the linker's (round 13
+        // moves both to Rust). So the outcome is coded: a record inside script_objects is removed as in the original, any other
+        // record moves nothing (the count still drops, the original's bug).
+        if (script_editor_cur_script >= script_objects && script_editor_cur_script < script_objects + MAX_SCRIPT_OBJECTS) {
+            for (i = script_editor_cur_script - script_objects + 1; i < script_object_count; i++)
+                script_objects[i - 1] = script_objects[i];
+        }
 #else
         for (i = script_editor_cur_script - script_objects + 1; i < script_object_count; i++)
-#endif
             script_objects[i - 1] = script_objects[i];
+#endif
         script_object_count--;
         script_editor_cur_script = NULL;
     }
