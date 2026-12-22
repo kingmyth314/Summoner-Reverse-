@@ -97,6 +97,11 @@ ui_window *editor_dialog_show(int width, const char *title, const char *text, in
     ui_window *window;
     ui_static *s;
     ui_button *b;
+#if defined(RUST_EDITOR_FILES) || defined(SETTLE_UNINIT)
+    // Round 13, editor_files (src/rust/notes/editor_files.md): with zero lines (an empty text) buf is never written and is
+    // measured and shown as it is. Settled to "", as the Rust does.
+    buf[0] = 0;
+#endif
     editor_dialog *d = new editor_dialog;
 
     d->closed = false;

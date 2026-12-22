@@ -2405,6 +2405,11 @@ void script_action_format(char *name, char *args, script_action *a, Character *c
             sprintf(buf, "\"%s\"", item_types[a->arg0c].name);
         break;
     default:
+#if defined(RUST_EDITOR_FILES) || defined(SETTLE_UNINIT)
+        // Round 13, editor_files (src/rust/notes/editor_files.md): a type above 0x20 leaves buf unwritten; settled to "", as
+        // the Rust does.
+        buf[0] = 0;
+#endif
         break;
     }
     strcpy(args, buf);
