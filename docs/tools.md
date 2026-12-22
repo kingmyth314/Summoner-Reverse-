@@ -1113,6 +1113,16 @@ callbacks). `repro-run.mjs --startuplists` writes `TRACE.startup.txt`.
 - The table image's `surface_types` and `feedback` read `game/gamesound.cpp`'s file statics by their link symbols since 2026-12-21 (before,
   through the address table, which has no row for a file static: they read other bytes; `src/rust/notes/table_image.md`).
 
+### Round 13, the list box (added 2026-12-21, the listbox porter)
+
+Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
+
+| Command or key | What |
+|---|---|
+| `node tools/rust-listbox-difftest.mjs [--cases N (112000)] [--seed S] [--no-run] [--mutate NAME\|all]` | the list box unit's 56 functions, C++ against Rust on random list box worlds (layout stand-ins answer from the content); `--mutate all` runs 61 one-line mutants, each must be caught |
+| `[Debug] RustListboxFault=1\|2` (`--rust` builds) | 1: one more pixel between the entries (`recalc_content_size`: state trace, draws); 2: the text shadow at x + 2 (`draw`: draw hash, GrTrace, GlTrace, PixTrace only). 0 or absent in every normal run; set it only through a scenario's `#ini` line |
+| `link-build --retire listbox` | the `--rust` exe without the unit's 56 C++ reference bodies (`RUST_LISTBOX_RETIRED`, bodies only) |
+
 ### Round 12, step 0 (helper_a, added 2026-12-20)
 
 **`[Debug] FillAlloc=<byte>` and `[Debug] AllocTrace=1`** (`modern/repro.cpp`, `include/modern/repro_alloc.h`; notes
