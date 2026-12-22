@@ -182,6 +182,10 @@ extern console_command ccmd_tiger_solo;
 #else
 console_command ccmd_tiger_solo("tiger_solo", "Set tiger without horse\n", cmd_tiger_solo);   // 0x2452a70
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_tiger (src/rust/pathfinding/src/startup/tiger.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(tiger)
+#endif
 
 #ifndef RUST_TIGER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TIGER

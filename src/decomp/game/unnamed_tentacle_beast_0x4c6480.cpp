@@ -1735,6 +1735,10 @@ extern console_command ccmd_tentacle_test;
 console_command ccmd_tentacle_test("tentacle_test", "Makes tentacles go in and out of water quickly -- no attacks",
                                    cmd_tentacle_test);   // 0x248c778
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_tentacle_beast (src/rust/pathfinding/src/startup/tentacle_beast.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(tentacle_beast)
+#endif
 
 #ifndef RUST_TENTACLE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TENTACLE

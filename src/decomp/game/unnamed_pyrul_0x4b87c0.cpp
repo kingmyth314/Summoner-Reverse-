@@ -129,6 +129,10 @@ extern console_command ccmd_pyrul_combat;
 #else
 console_command ccmd_pyrul_combat("pyrul_combat", "Sets pyrul in combat state", cmd_pyrul_combat);   // 0x247fd18
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_pyrul (src/rust/pathfinding/src/startup/pyrul.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(pyrul)
+#endif
 
 #ifndef RUST_PYRUL_MACHIVAL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PYRUL_MACHIVAL

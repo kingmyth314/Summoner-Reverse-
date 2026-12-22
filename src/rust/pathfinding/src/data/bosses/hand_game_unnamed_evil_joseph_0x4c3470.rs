@@ -89,11 +89,23 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
-#[export_name = "evil_joseph"]
-pub static mut evil_joseph: evil_joseph_boss = unsafe { core::mem::zeroed() };
+/// evil_joseph's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_evil_joseph() -> evil_joseph_boss {
+    let mut v: evil_joseph_boss = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.threat[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v.attack_timer.value = -1;
+    v
+}
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "evil_joseph"]
+pub static mut evil_joseph: evil_joseph_boss = start_evil_joseph();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_evil_joseph (startup/evil_joseph.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_darkjo_combat"]
 pub static mut ccmd_darkjo_combat: console_command = unsafe { core::mem::zeroed() };
 

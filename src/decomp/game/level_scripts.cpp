@@ -4760,6 +4760,10 @@ extern console_command ccmd_door_toggle;
 console_command ccmd_door_toggle("door_toggle", "opens or closes a specified door in the level.",
                                  cmd_door_toggle);   // 0x24ed5f0
 #endif   // data-to-rust
+#ifdef RUST_DATA_LEVELS_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_level_scripts (src/rust/pathfinding/src/startup/level_scripts.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(level_scripts)
+#endif
 
 #ifndef RUST_LS_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_CORE

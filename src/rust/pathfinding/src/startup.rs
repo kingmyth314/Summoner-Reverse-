@@ -99,9 +99,29 @@ unsafe fn norlsallocpool(p: *mut c_void) {
     startup_c_norlsallocpool(p);
 }
 
+pub mod ai_groups;
+pub mod ai_move;
+pub mod avoidance;
 pub mod combat;
+pub mod containers;
+pub mod evil_joseph;
+pub mod evil_urath;
+pub mod ghost_rider;
+pub mod giant_salamanka;
+pub mod level_scripts;
+pub mod level_scripts_common;
+pub mod ls_worldmap;
+pub mod luminar;
+pub mod machival;
+pub mod pathfinding;
+pub mod phoenix;
+pub mod pyrul;
 pub mod script_editor;
+pub mod serpent;
 pub mod summoner;
+pub mod tentacle_beast;
+pub mod tiger;
+pub mod titus;
 pub mod ui_manager;
 // data_a (round 13 stage 2): the groups first, screens and ui.
 pub mod ai;
@@ -116,3 +136,4 @@ pub mod interface;
 pub mod loadgame_states;
 pub mod spells;
 pub mod tutorial;
+pub mod worldmap_automap;

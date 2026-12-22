@@ -217,6 +217,10 @@ extern console_command ccmd_ghost_solo;
 #else
 console_command ccmd_ghost_solo("ghost_solo", "Set ghost without horse\n", cmd_ghost_solo);   // 0x2480938
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_ghost_rider (src/rust/pathfinding/src/startup/ghost_rider.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(ghost_rider)
+#endif
 
 #ifndef RUST_GHOST_RIDER_RETIRED   // round 7: link-build --retire ghost_rider compiles none of the ported functions (src/rust/notes/retire.md)
 #ifdef RUST_GHOST_RIDER

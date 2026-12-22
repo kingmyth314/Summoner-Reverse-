@@ -1350,6 +1350,10 @@ extern console_command ccmd_No_cutscenes;
 #else
 console_command ccmd_No_cutscenes("No_cutscenes", "Toggles No_cutscenes", cmd_No_cutscenes);   // 0x2490c90
 #endif   // data-to-rust
+#ifdef RUST_DATA_LEVELS_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_level_scripts_common (src/rust/pathfinding/src/startup/level_scripts_common.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(level_scripts_common)
+#endif
 
 #ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LS_COMMON

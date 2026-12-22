@@ -21,23 +21,62 @@ pub struct boss_threat {
 }
 const _: () = assert!(core::mem::size_of::<boss_threat>() == 24);
 
-// BY HAND: start-up
+/// murod_threat_table's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_murod_threat_table() -> Al16<[boss_threat; 5]> {
+    let mut v: Al16<[boss_threat; 5]> = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.0[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v
+}
+
+/// murod_attack_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_murod_attack_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+/// murod_leap_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_murod_leap_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+/// murod_heal_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_murod_heal_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+/// murod_spell_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_murod_spell_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
+
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "murod_threat_table"]
-pub static mut murod_threat_table: Al16<[boss_threat; 5]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut murod_threat_table: Al16<[boss_threat; 5]> = start_murod_threat_table();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "murod_attack_timer"]
-pub static mut murod_attack_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut murod_attack_timer: GameTimer = start_murod_attack_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "murod_leap_timer"]
-pub static mut murod_leap_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut murod_leap_timer: GameTimer = start_murod_leap_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "murod_heal_timer"]
-pub static mut murod_heal_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut murod_heal_timer: GameTimer = start_murod_heal_timer();
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "murod_spell_timer"]
-pub static mut murod_spell_timer: GameTimer = unsafe { core::mem::zeroed() };
+pub static mut murod_spell_timer: GameTimer = start_murod_spell_timer();
 

@@ -100,23 +100,40 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
-#[export_name = "phoenix"]
-pub static mut phoenix: phoenix_boss = unsafe { core::mem::zeroed() };
+/// phoenix's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_phoenix() -> phoenix_boss {
+    let mut v: phoenix_boss = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.threat[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v.timer_c0.value = -1;
+    v.timer_c4.value = -1;
+    v.wander_timer.value = -1;
+    v.timer_cc.value = -1;
+    v.timer_d0.value = -1;
+    v.timer_d4.value = -1;
+    v
+}
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "phoenix"]
+pub static mut phoenix: phoenix_boss = start_phoenix();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_phoenix (startup/phoenix.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_phoenix_stage"]
 pub static mut ccmd_phoenix_stage: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_phoenix (startup/phoenix.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_phoenix_unlink"]
 pub static mut ccmd_phoenix_unlink: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_phoenix (startup/phoenix.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_phoenix_solo"]
 pub static mut ccmd_phoenix_solo: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_phoenix (startup/phoenix.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_phoenix_combat"]
 pub static mut ccmd_phoenix_combat: console_command = unsafe { core::mem::zeroed() };
 

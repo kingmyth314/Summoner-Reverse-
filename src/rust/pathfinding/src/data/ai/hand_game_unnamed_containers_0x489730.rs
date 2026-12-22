@@ -57,7 +57,7 @@ pub struct container {
 }
 const _: () = assert!(core::mem::size_of::<container>() == 312);
 
-// BY HAND: start-up; vtable
+// BY HAND: start-up; vtable; done (data_b, 2026-12-21): zero here; rs_startup_containers (startup/containers.rs) runs its constructor from the unit's slot
 #[export_name = "containers"]
 pub static mut containers: Al16<[container; 40]> = Al16(unsafe { core::mem::zeroed() });
 

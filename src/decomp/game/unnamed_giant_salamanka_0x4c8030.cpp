@@ -75,6 +75,10 @@ console_command ccmd_gs_stage("gs_stage", "Set Giant salamanka's current combat 
 // 0x4c80e0  Confidence: exact. init_ccmd_gsal_combat (console_command constructor).
 console_command ccmd_gsal_combat("gsal_combat", "Sets gsal in combat state", cmd_gsal_combat);   // 0x248c7b0
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_giant_salamanka (src/rust/pathfinding/src/startup/giant_salamanka.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(giant_salamanka)
+#endif
 
 #ifndef RUST_SMALL_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SMALL_BOSSES

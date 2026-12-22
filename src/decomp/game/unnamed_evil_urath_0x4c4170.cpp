@@ -134,6 +134,10 @@ extern console_command ccmd_urath_combat;
 #else
 console_command ccmd_urath_combat("urath_combat", "Sets urath in combat state", cmd_urath_combat);   // 0x248bf28
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_evil_urath (src/rust/pathfinding/src/startup/evil_urath.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(evil_urath)
+#endif
 
 #ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LATE_BOSSES

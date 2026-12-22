@@ -784,6 +784,10 @@ extern console_command ccmd_party_controller_check;
 console_command ccmd_party_controller_check("party_controller_check", "Toggles Party_controller_check",
                                             cmd_party_controller_check);   // 0x243e388
 #endif   // data-to-rust
+#ifdef RUST_DATA_AI_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_ai_groups (src/rust/pathfinding/src/startup/ai_groups.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(ai_groups)
+#endif
 
 #ifndef RUST_AI_GROUPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_GROUPS

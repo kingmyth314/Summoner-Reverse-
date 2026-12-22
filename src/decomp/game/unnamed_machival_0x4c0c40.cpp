@@ -94,6 +94,10 @@ extern console_command ccmd_machival_combat;
 console_command ccmd_machival_combat("machival_combat", "Sets machival in combat state",
                                      cmd_machival_combat);   // 0x248b010
 #endif   // data-to-rust
+#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_machival (src/rust/pathfinding/src/startup/machival.rs)
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(machival)
+#endif
 
 #ifndef RUST_PYRUL_MACHIVAL_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PYRUL_MACHIVAL

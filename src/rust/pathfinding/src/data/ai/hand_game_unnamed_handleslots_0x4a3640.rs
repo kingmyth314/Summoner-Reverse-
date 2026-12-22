@@ -39,7 +39,20 @@ pub struct handle_slot {
 }
 const _: () = assert!(core::mem::size_of::<handle_slot>() == 56);
 
-// BY HAND: start-up
+/// handle_slots's start value: what handle_slot() leaves (game/unnamed_handleslots_0x4a3640.cpp: the stores are zeros, handle = -1,
+/// timer.invalidate() = -1; +0x0c..+0x1b and +0x20 untouched, zero in .bss).
+const fn start_handle_slots() -> Al16<[handle_slot; 8]> {
+    let mut v: Al16<[handle_slot; 8]> = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 8 {
+        v.0[i0].handle = -1;
+        v.0[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v
+}
+
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
 #[export_name = "handle_slots"]
-pub static mut handle_slots: Al16<[handle_slot; 8]> = Al16(unsafe { core::mem::zeroed() });
+pub static mut handle_slots: Al16<[handle_slot; 8]> = start_handle_slots();
 

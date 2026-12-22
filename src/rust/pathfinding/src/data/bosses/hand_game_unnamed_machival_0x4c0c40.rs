@@ -92,11 +92,29 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
-#[export_name = "machival"]
-pub static mut machival: machival_boss = unsafe { core::mem::zeroed() };
+/// machival's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_machival() -> machival_boss {
+    let mut v: machival_boss = unsafe { core::mem::zeroed() };
+    let mut i0 = 0;
+    while i0 < 5 {
+        v.threat[i0].timer.value = -1;
+        i0 += 1;
+    }
+    v.timer_310.value = -1;
+    v.attack_timer.value = -1;
+    v.teleport_timer.value = -1;
+    v.spell100_timer.value = -1;
+    v.spell101_timer.value = -1;
+    v.spell102_timer.value = -1;
+    v.party_spell_timer.value = -1;
+    v
+}
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "machival"]
+pub static mut machival: machival_boss = start_machival();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_machival (startup/machival.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_machival_combat"]
 pub static mut ccmd_machival_combat: console_command = unsafe { core::mem::zeroed() };
 

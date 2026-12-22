@@ -21,15 +21,22 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
-#[export_name = "ls_worldmap1_encounter_timer"]
-pub static mut ls_worldmap1_encounter_timer: GameTimer = unsafe { core::mem::zeroed() };
+/// ls_worldmap1_encounter_timer's start value: what its constructor leaves (each GameTimer's value -1, the rest zero).
+const fn start_ls_worldmap1_encounter_timer() -> GameTimer {
+    let mut v: GameTimer = unsafe { core::mem::zeroed() };
+    v.value = -1;
+    v
+}
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): its constructor's stores are its start value
+#[export_name = "ls_worldmap1_encounter_timer"]
+pub static mut ls_worldmap1_encounter_timer: GameTimer = start_ls_worldmap1_encounter_timer();
+
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_ls_worldmap (startup/ls_worldmap.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_iw"]
 pub static mut ccmd_iw: console_command = unsafe { core::mem::zeroed() };
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_ls_worldmap (startup/ls_worldmap.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_random_encounters"]
 pub static mut ccmd_random_encounters: console_command = unsafe { core::mem::zeroed() };
 

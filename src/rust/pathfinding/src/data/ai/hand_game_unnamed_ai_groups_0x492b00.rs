@@ -14,7 +14,7 @@ pub struct console_command {
 }
 const _: () = assert!(core::mem::size_of::<console_command>() == 24);
 
-// BY HAND: start-up
+// BY HAND: start-up; done (data_b, 2026-12-21): zero here; rs_startup_ai_groups (startup/ai_groups.rs) runs its constructor from the unit's slot
 #[export_name = "ccmd_party_controller_check"]
 pub static mut ccmd_party_controller_check: console_command = unsafe { core::mem::zeroed() };
 
