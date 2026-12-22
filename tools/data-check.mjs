@@ -141,7 +141,10 @@ if (opt("--cpp")) {
     const u = cppUnit(join(ref, "obj", unit + ".obj")), exp = new Map(rs.map((r) => [nn(r[3]), r[4]])), nameOf = (n) => exp.get(nn(n)) ?? n;
     const now = files.find((f) => basename(f) === unit + ".obj"), after = now && existsSync(now) ? readCoff(readFileSync(now)) : null;
     const defined = new Set(after ? after.syms.filter((s) => s && s.sec > 0 && !s.section && !/^\.refptr\./.test(s.name)).flatMap((s) => [s.name.replace(/(?<=\w)\.\d+$/, ""), nn(s.name)]) : []);
-    const usedIn = (c) => new Set(c.secs.flatMap((s) => s && !/^\.debug/.test(s.name) ? s.rels.flatMap((r) => [r.sym.name.replace(/^\.refptr\./, "").replace(/(?<=\w)\.\d+$/, ""), nn(r.sym.name)]) : [])), used = usedIn(u.coff), usedNow = after ? usedIn(after) : new Set();
+    const movedSec = new Set(rs.flatMap((r) => [r[3], nn(r[3])])), ownSec = (n) => { const m = /^\.(data|rdata|bss)\$(.+)$/.exec(n); return !!m && movedSec.has(m[2]); };
+    // A reference made from inside another moved object's own section (levelrender_fan_tables -> levelrender_fan3) is that object's pointer,
+    // compared above; only code and the objects that stay count as "the reference code uses it" (2026-12-21, wave 2).
+    const usedIn = (c, ref) => new Set(c.secs.flatMap((s) => s && !/^\.debug/.test(s.name) && !(ref && ownSec(s.name)) ? s.rels.flatMap((r) => [r.sym.name.replace(/^\.refptr\./, "").replace(/(?<=\w)\.\d+$/, ""), nn(r.sym.name)]) : [])), used = usedIn(u.coff, true), usedNow = after ? usedIn(after) : new Set();
     for (const [, , , sym, name, , , , remarks] of rs) {
       const who = `${unit} ${sym}`, o = u.syms.get(sym) || u.syms.get(nn(sym)), r = lib.get(name);
       if (!o) { say(who, { diffs: [], un: ["not in the reference object"] }); continue; }
