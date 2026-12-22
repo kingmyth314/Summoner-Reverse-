@@ -73,17 +73,22 @@ build): every function's list of call targets and data references, which the Rus
 2. `script_action_format`: a type above 0x20 leaves `buf` unwritten (`default: break`). Settled to "". No parser stores such a type
    (the C++'s comment, Inferred).
 
-## A decompilation-level difference of the 64-bit build, fixed in the C++ (de0af158, its own commit)
+## A decompilation-level difference of the 64-bit build, fixed in the C++ (de0af158, made layout-independent in a2eb5a69)
 
 `script_editor_delete_selected_action` computes the index of an emptied script as `script_editor_cur_script - script_objects + 1`.
-For a `cutscene_script_objects` record that is a pointer difference across two arrays. Sum.exe divides the byte difference with
-truncation (`imul 0x60606061; sar 9` at 0x4e7d59): an index past the table, so nothing moves (the documented game bug). Clang's
-pointer difference is an exact division (`sar 3; imul 0x0fedcba987654321`, read in the unit's object, **Observed**): for a record
-that is no whole number of records away it gives a wild index, and the loop then moved `script_objects` records from wild addresses
-(**Inferred**: not run in the game; the difftest's first world with such a deletion would have read outside the table). Under
-`MODERN_BUILD` the C++ now divides the byte difference as Sum.exe does; the VC6 source is unchanged (strict sweep below). The Rust
-does the same division. Remaining dependence (**Inferred**): the 64-bit layout must keep `cutscene_script_objects` above
-`script_objects` for the index to land past the table, as in Sum.exe; a layout with it below would give a negative index.
+For a `cutscene_script_objects` record that is a pointer difference across two arrays.
+- **Sum.exe** divides the byte difference with truncation (`imul 0x60606061; sar 9` at 0x4e7d59, **Observed** in the disassembly). Its layout puts
+  `cutscene_script_objects` (0x2573f68) 0x7dd38 bytes (378.9 records of 0x550) above `script_objects` (0x24f6230), so a cutscene record k gets
+  index 378 + k and the loop starts at 379 + k, past any `script_object_count` (at most 200): **nothing moves**, the count still drops (the
+  documented game bug). **Inferred** from the addresses and the code; not run.
+- **Clang** (64-bit) makes the pointer difference an exact division (`sar 3; imul 0x0fedcba987654321`, **Observed** in the unit's object): for
+  a record that is no whole number of records away it gives a wild index, and the loop then moved records from wild addresses.
+- **The fix, first form (de0af158):** Sum.exe's truncating division. It gave Sum.exe's outcome only while `cutscene_script_objects` lay above
+  `script_objects`, which round 13's data step changes (both move to Rust; the lead, 2026-12-21 23:25).
+- **The fix, final form (a2eb5a69), MODERN_BUILD only (the VC6 source is unchanged):** the outcome is coded. A record inside `script_objects`
+  (`script_objects <= p < script_objects + 200`) is removed as in the original; any other record moves nothing. The Rust does the same. The
+  difftest now empties a script half the time in the delete cases, a `script_objects` record or a cutscene record; a mutant that narrows the
+  inside test is caught.
 
 ## The lost `#Objects` records of a saved cutscene script (editor-trial.md, stage 1)
 
