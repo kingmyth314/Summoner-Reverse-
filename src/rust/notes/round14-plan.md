@@ -1,8 +1,7 @@
 # Round 14 of the Rust port: plan (2026-12-22)
 
 Drafted on 2026-12-22 at the owner's request, after round 13 (results 2c9c56c2), by a planning agent; the lead wrote it here, and the
-advisor reviewed it the same day (its points are worked in: the shim split checked, every host file named, a rehearsal for the host). **Not
-launched: it waits for the owner's go.** It covers the host, the round that `docs/future/rust-full-port.md` and `round13-plan.md` ("After
+advisor reviewed it the same day (its points are worked in: the shim split checked, every host file named, a rehearsal for the host). *(Was: "Not launched: it waits for the owner's go.")* **The owner's go: 2026-12-22, in two stages** (answers below). It covers the host, the round that `docs/future/rust-full-port.md` and `round13-plan.md` ("After
 round 13") put between the data round and the glue round. Measured on the merged `--rust` build of round 13 (`build/link-exp-clang-x64-rust`,
 2026-12-22 00:07).
 
@@ -251,6 +250,17 @@ Stage 1 (8): helper_a, helper_b, traces_a, traces_b, table_image, ds, gl, the ga
 features, jpeg. The lead merges, keeps the counts and checks every folder every 30 minutes. The game slot is the bottleneck.
 
 ## Questions for the owner
+
+**The owner's answers (2026-12-22):**
+1. Go, in two stages with the gate after stage 1.
+2. `ash` may be downloaded (helper_b, step 0).
+3. `gl` and `ffmpeg-sys-next` are dropped, as they are no longer needed.
+4. libjpeg: option A, port the compression path (with the IJG notice).
+5. The test-only hooks may be added.
+6. The runs that change the owner's screen or sound card (display modes, exclusive full screen, the gamma ramp, movie sound) go at the start
+   of stage 2, where possible in one block; the lead tells the owner before they start.
+
+The questions as asked:
 
 1. Go for round 14 in two stages, with the gate after stage 1?
 2. May helper_b download `ash` 0.38? Without it, Vulkan is hand-written FFI.
