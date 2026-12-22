@@ -11,7 +11,9 @@ wait 500
 wait 1500
 capture n00
 wait 200
-# Load: the name typed exactly (type-ahead selects masad_script.tbl, OK appears), Enter loads it (level_script_reload)
+# Sum.exe: the camera settles for seconds after the load
+wait 8000
+# first, as its reload would undo the level item and ambient edits: Load: the name typed exactly (type-ahead selects masad_script.tbl, OK appears), Enter loads it (level_script_reload)
 click 236 422
 wait 500
 click 338 129
@@ -94,20 +96,7 @@ click 647 379
 wait 500
 capture n07
 wait 200
-# Joseph right-clicked: the creature window, Cancel
-move 639 328   # @at -213.81 -12.18 63.53
-wait 300
-click right 639 328   # @at -213.81 -12.18 63.53
-wait 800
-capture n08
-wait 200
-click 603 242
-wait 600
-capture n09
-wait 200
-# the camera swings to Joseph: wait until it stops (Sum.exe runs by wall clock)
-wait 4000
-# Navpoint mode, $npc037 right-clicked: the level item window; Amethyst typed (type-ahead), Tab, count 3, Tab, Cancel
+# Navpoint mode, New, a click: $npc070 (index 112, position poked: $npc037 is off screen in Sum.exe's camera); right click: the level item window; Amethyst typed (type-ahead), Tab, count 3, Tab, Cancel
 click 692 404
 wait 500
 click 659 319
@@ -115,9 +104,26 @@ wait 450
 click 662 391
 wait 500
 wait 1500
-move 242 219   # @at -219.22 -12.76 73.86
+click 659 440
+wait 500
+click 308 273   # @at -217.5 -13.20 70.5
+wait 600
+poke 24e5e64 00
+poke 24e5e65 80
+poke 24e5e66 59
+poke 24e5e67 c3
+poke 24e5e68 33
+poke 24e5e69 33
+poke 24e5e6a 53
+poke 24e5e6b c1
+poke 24e5e6c 00
+poke 24e5e6d 00
+poke 24e5e6e 8d
+poke 24e5e6f 42
+wait 100
+move 307 264   # @at -217.5 -13.05 70.5
 wait 300
-click right 242 219   # @at -219.22 -12.76 73.86
+click right 307 264   # @at -217.5 -13.05 70.5
 wait 800
 capture n10
 wait 200
@@ -162,9 +168,9 @@ wait 600
 capture n12
 wait 200
 # again: Aeros Medallion typed, Tab, count 2, Tab, OK (the item goes into level_items.tbl)
-move 242 219   # @at -219.22 -12.76 73.86
+move 307 264   # @at -217.5 -13.05 70.5
 wait 300
-click right 242 219   # @at -219.22 -12.76 73.86
+click right 307 264   # @at -217.5 -13.05 70.5
 wait 800
 capture n13
 wait 200
@@ -224,7 +230,7 @@ click 546 242
 wait 600
 capture n15
 wait 200
-# Ambient mode, New, a click: a new ambient navpoint (index 112, position poked); right click: the ambient window
+# Ambient mode, New, a click: a new ambient navpoint (index 113, position poked); right click: the ambient window
 click 640 40
 wait 500
 click 692 404
@@ -239,18 +245,18 @@ peek 2539f2c 4
 click 449 330   # @at -215.3 -13.30 67.15
 wait 600
 peek 2539f2c 4
-poke 24e5e64 cd
-poke 24e5e65 4c
-poke 24e5e66 57
-poke 24e5e67 c3
-poke 24e5e68 cd
-poke 24e5e69 cc
-poke 24e5e6a 54
-poke 24e5e6b c1
-poke 24e5e6c cd
-poke 24e5e6d 4c
-poke 24e5e6e 86
-poke 24e5e6f 42
+poke 24e5e94 cd
+poke 24e5e95 4c
+poke 24e5e96 57
+poke 24e5e97 c3
+poke 24e5e98 cd
+poke 24e5e99 cc
+poke 24e5e9a 54
+poke 24e5e9b c1
+poke 24e5e9c cd
+poke 24e5e9d 4c
+poke 24e5e9e 86
+poke 24e5e9f 42
 wait 100
 move 448 319   # @at -215.3 -13.15 67.15
 wait 300
@@ -656,7 +662,7 @@ click 546 242
 wait 600
 capture n21
 wait 200
-# Creature mode, Next x3 (Aesik), a label appended, Edit: the parameter window, Cancel
+# Creature mode; Joseph right-clicked: the creature window, Cancel (last of the world clicks: in Sum.exe the camera keeps turning after it)
 click 640 40
 wait 500
 click 692 404
@@ -665,6 +671,20 @@ click 659 306
 wait 450
 click 662 391
 wait 500
+wait 1500
+move 639 328   # @at -213.81 -12.18 63.53
+wait 300
+click right 639 328   # @at -213.81 -12.18 63.53
+wait 800
+capture n08
+wait 200
+click 603 242
+wait 600
+capture n09
+wait 200
+# the camera swings to Joseph: wait until it stops (Sum.exe runs by wall clock)
+wait 4000
+# Creature mode, Next x3 (Aesik), a label appended, Edit: the parameter window, Cancel
 click 593 422
 wait 500
 click 593 422
