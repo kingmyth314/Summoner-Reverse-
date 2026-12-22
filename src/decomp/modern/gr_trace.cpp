@@ -58,6 +58,42 @@
 #include "modern/gl_shims.h"
 #include "experimental/experimental.h"
 
+#ifdef RUST_TRACES_A
+// Round 14 stage 1 (2026-12-22, src/rust/notes/traces_a.md): the glue modern/rust_traces_a.cpp owns the entry points and
+// calls this writer, the Rust one, or both ([Debug] RustTraces); this writer is unchanged under its cpp_ names. grt_on
+// and grt_depth stay here.
+#define grt_gr_opengl_tcache_close cpp_grt_gr_opengl_tcache_close
+#define grt_gr_opengl_texture_init cpp_grt_gr_opengl_texture_init
+#define grt_gr_opengl_tcache_flush cpp_grt_gr_opengl_tcache_flush
+#define grt_gr_opengl_tcache_frame cpp_grt_gr_opengl_tcache_frame
+#define grt_gr_opengl_get_current_mode cpp_grt_gr_opengl_get_current_mode
+#define grt_gr_opengl_close cpp_grt_gr_opengl_close
+#define grt_gr_opengl_flip cpp_grt_gr_opengl_flip
+#define grt_gr_opengl_clear cpp_grt_gr_opengl_clear
+#define grt_gr_opengl_zbuffer_clear cpp_grt_gr_opengl_zbuffer_clear
+#define grt_gr_opengl_set_viewport cpp_grt_gr_opengl_set_viewport
+#define grt_gr_opengl_set_color cpp_grt_gr_opengl_set_color
+#define grt_gr_opengl_init_context cpp_grt_gr_opengl_init_context
+#define grt_gr_opengl_init cpp_grt_gr_opengl_init
+#define grt_gr_opengl_tcache_set cpp_grt_gr_opengl_tcache_set
+#define grt_gr_opengl_mark_texture_dirty cpp_grt_gr_opengl_mark_texture_dirty
+#define grt_gr_opengl_tcache_free cpp_grt_gr_opengl_tcache_free
+#define grt_gr_opengl_set_mode cpp_grt_gr_opengl_set_mode
+#define grt_gr_opengl_page_in cpp_grt_gr_opengl_page_in
+#define grt_gr_opengl_set_bitmap cpp_grt_gr_opengl_set_bitmap
+#define grt_gr_opengl_apply_tint cpp_grt_gr_opengl_apply_tint
+#define grt_gr_opengl_bitmap cpp_grt_gr_opengl_bitmap
+#define grt_gr_opengl_line cpp_grt_gr_opengl_line
+#define grt_gr_opengl_line_3d cpp_grt_gr_opengl_line_3d
+#define grt_gr_opengl_tmapper cpp_grt_gr_opengl_tmapper
+#define grt_gr_opengl_read_backbuffer cpp_grt_gr_opengl_read_backbuffer
+#define grt_gr_opengl_set_fog cpp_grt_gr_opengl_set_fog
+#define grt_gr_opengl_set_antialias cpp_grt_gr_opengl_set_antialias
+#define grt_levelrender_draw_list cpp_grt_levelrender_draw_list
+#define grt_gr_opengl_render_character_mesh cpp_grt_gr_opengl_render_character_mesh
+#define modern_gr_trace_frame cpp_modern_gr_trace_frame
+#endif
+
 int grt_on = -1;            // -1: the keys not read yet; 0 off; 1 on (vk_dispatch.cpp tests it before each call)
 int grt_depth;              // vk_dispatch.cpp: the nesting of back-end calls; only depth 0 is recorded
 

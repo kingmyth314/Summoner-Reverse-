@@ -38,6 +38,15 @@
 #include <string.h>
 #include "experimental/experimental.h"
 
+#ifdef RUST_TRACES_A
+// Round 14 stage 1 (2026-12-22, src/rust/notes/traces_a.md): the glue modern/rust_traces_a.cpp owns the public names and
+// calls this writer, the Rust one, or both ([Debug] RustTraces); this writer is unchanged under its cpp_ names.
+#define modern_pix_trace_wanted cpp_modern_pix_trace_wanted
+#define modern_pix_trace_buffer cpp_modern_pix_trace_buffer
+#define modern_pix_trace_picture cpp_modern_pix_trace_picture
+#define modern_pix_trace_gl cpp_modern_pix_trace_gl
+#endif
+
 extern bool loading_screen_active;      // summoner/gameplay.h (0x609fbc)
 extern "C" unsigned gl_shim_clears;     // modern/gl_shims.cpp: the game's glClear calls so far
 
