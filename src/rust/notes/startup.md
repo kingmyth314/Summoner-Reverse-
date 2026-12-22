@@ -209,3 +209,25 @@ helper_a's group `editor` (369d1d2b; `RUST_DATA_EDITOR_AUTO` / `_HAND`) makes Ru
 
   Verdict: PASS. Also seen: the folder's peak growth during a run is about 1 MB on the Rust build and about 40 KB on settled. What the extra
   file is was not looked at (**Unknown**).
+
+### Exit with all data on (Observed, 2026-12-21 22:40)
+
+The exe: helper_a's all-data build of 22:16, `--rust --data all` (helper_a's branch: waves 2 and 3, data_a, data_b, data_c and this branch merged;
+copied with its `.map`). The reference: this branch's settled build.
+- **Exit destructors left:** the all-data exe still has 8 `__dtor_` of the 180 in the plain exe. 172 are gone. The 8 belong to units outside round
+  13's data and run as before:
+  - `state6_window`, `state6_button` and `state6_listbox` (the debug states screen of `mlayout`, class multiplayer);
+  - `cmdline_param_fb2`, `_rz` and `_vertexfog` (the Direct3D and Glide units);
+  - `replay_names` and `characters_pool_lifetime_object` (our own C++ in the host and the glue).
+- **The run:** one test folder, the Undead Rider save, 300 frames, then the agent's `quit` (a normal exit: `WinMain` returns and the C runtime runs
+  its exit handlers). Order: settled, all-data, settled again.
+  - The state trace and the file trace are identical. The file trace shows 0 files written and the same 242 tables opened.
+  - `summoner.cfg`, which the game writes at the end, is byte-identical after each of the three runs (one MD5).
+  - The `savetest\` saves are unchanged.
+  - The same files changed in the folder in all three runs. The only differences: `summonerfix.log` (the exe's name, the address count, the
+    line "rust harness: RustHarness=1") and `agent\result.txt`, which the harness leaves after the all-data run's last command.
+- **So** nothing a file or the player sees changes at exit with all data on. This is the stage 1 reading of the 180 destructors (section 4),
+  now confirmed by a run.
+
+**Not covered:** an exit with an effect stream open (`effect_stream_file`, section 4: `FileTrace` would log its close), the editor at exit, and
+the 32-bit and `--retire` builds.
