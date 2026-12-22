@@ -4115,7 +4115,17 @@ void script_editor_delete_selected_action()
         script_editor_cur_script->actions[i - 1] = script_editor_cur_script->actions[i];
     script_editor_cur_script->num_actions--;
     if (script_editor_cur_script->num_actions == 0) {
+#ifdef MODERN_BUILD
+        // The 64-bit build (round 13, editor_files, 2026-12-21; src/rust/notes/editor_files.md): the pointer difference is an
+        // exact division for clang (the byte difference >> 3 times the inverse of 225), which for a cutscene_script_objects record
+        // (no whole number of records away from script_objects) gives a wild index, and the loop then moved records from wild
+        // addresses. Sum.exe divides the byte difference with truncation (imul 0x60606061, sar 9 at 0x4e7d59): an index past the
+        // table, no move. The same division here.
+        for (i = (int)(((char *)script_editor_cur_script - (char *)script_objects) / (ptrdiff_t)sizeof(script_object)) + 1;
+             i < script_object_count; i++)
+#else
         for (i = script_editor_cur_script - script_objects + 1; i < script_object_count; i++)
+#endif
             script_objects[i - 1] = script_objects[i];
         script_object_count--;
         script_editor_cur_script = NULL;
