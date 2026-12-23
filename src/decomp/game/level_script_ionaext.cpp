@@ -73,6 +73,7 @@ GameTimer ls_ionaext_elevator_timer;
 #endif   // data-to-rust
 #endif
 
+#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f7220  Confidence: exact. level_script_table init (stage 2). Sister Qelah is gone once Joseph talked to
 // the captain in lenele1d.
 void ls_ionaext_init()
@@ -249,3 +250,4 @@ void ls_ionaext_action(dialogue_action *action)
             ls_ionaext_go_home = true;
     }
 }
+#endif // RUST_LS_IONA_RETIRED

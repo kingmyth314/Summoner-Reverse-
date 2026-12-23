@@ -66,6 +66,7 @@ lobj *ls_catacombs_ball1_lobj;                       // 0x257ed74
 lobj *ls_catacombs_ball2_lobj;                       // 0x257ed78
 #endif   // data-to-rust
 
+#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fde80  Confidence: exact. level_script_table init (stage 3): the saved puzzle and door states.
 void ls_catacombs_init()
 {
@@ -329,3 +330,4 @@ ball1:
     }
     return 0;
 }
+#endif // RUST_LS_IONA_RETIRED
