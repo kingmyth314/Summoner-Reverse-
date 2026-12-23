@@ -109,39 +109,64 @@ impl Test {
         }
     }
 
-    /// The argument slots a format takes, by its characters.
-    fn args(&mut self, f: &[u8]) -> Vec<Arg> {
+    /// The argument slots a format takes, by the C runtime's grammar. None: it asks for wide text, which cfmt refuses.
+    fn args(&mut self, f: &[u8]) -> Option<Vec<Arg>> {
         let mut v = Vec::new();
+        let at = |i: usize| f.get(i).copied().unwrap_or(0);
+        let size = |c: u8| c != 0 && b"hljztILwT".contains(&c);
         let mut i = 0;
         while i < f.len() {
-            if f[i] != b'%' {
+            i += 1;
+            if f[i - 1] != b'%' {
+                continue;
+            }
+            if at(i) == b'%' {
                 i += 1;
                 continue;
             }
-            i += 1;
-            while i < f.len() && !(f[i] | 32).is_ascii_lowercase() && f[i] != b'%' {
-                if f[i] == b'*' {
-                    v.push(Arg { bits: (self.r.below(40) as i64 - 12) as u64, num: true });
-                }
+            while b"-+ #0".contains(&at(i)) {
                 i += 1;
             }
-            while i < f.len() && b"hlIjztL0123456789".contains(&f[i]) {
-                i += 1;
-            }
-            if i < f.len() {
-                match f[i] {
-                    b's' => {
-                        let s = if self.r.below(20) == 0 { std::ptr::null() } else { self.r.pick(&STRINGS).as_ptr() };
-                        v.push(Arg { bits: s as u64, num: false });
+            for part in 0..2 {
+                if part == 1 {
+                    if at(i) != b'.' {
+                        break;
                     }
-                    b'a' | b'A' | b'e' | b'E' | b'f' | b'F' | b'g' | b'G' => v.push(Arg { bits: self.double().to_bits(), num: true }),
-                    b'%' => {}
-                    _ => v.push(Arg { bits: self.int(), num: true }),
+                    i += 1;
                 }
-                i += 1;
+                if at(i) == b'*' {
+                    v.push(Arg { bits: (self.r.below(40) as i64 - 12) as u64, num: true });
+                    i += 1;
+                }
+                while at(i).is_ascii_digit() {
+                    i += 1;
+                }
             }
+            let c = at(i);
+            if size(c) {
+                i += 1;
+                if (c == b'h' || c == b'l') && at(i) == c {
+                    i += 1;
+                } else if c == b'I' && (at(i) == b'6' && at(i + 1) == b'4' || at(i) == b'3' && at(i + 1) == b'2') {
+                    i += 2;
+                }
+                if size(at(i)) {
+                    return Some(v); // invalid
+                }
+            }
+            match at(i) {
+                b's' | b'c' if c == b'l' || c == b'w' => return None,
+                b's' => {
+                    let s = if self.r.below(20) == 0 { std::ptr::null() } else { self.r.pick(&STRINGS).as_ptr() };
+                    v.push(Arg { bits: s as u64, num: false });
+                }
+                b'a' | b'A' | b'e' | b'E' | b'f' | b'F' | b'g' | b'G' => v.push(Arg { bits: self.double().to_bits(), num: true }),
+                b'd' | b'i' | b'u' | b'o' | b'x' | b'X' | b'c' | b'p' | b'n' => v.push(Arg { bits: self.int(), num: true }),
+                _ => {}
+            }
+            i += 1;
         }
-        v
+        Some(v)
     }
 
     unsafe fn sprintf(&mut self, name: &'static str, f: &[u8], v: &[Arg]) {
@@ -233,7 +258,7 @@ impl Test {
             }
             2 => s.extend(self.int().to_string().bytes()),
             3 => s.extend(format!("0x{:x}", self.int()).bytes()),
-            4 => s.extend(*self.r.pick(&[&b"inf"[..], b"INFinity", b"infin", b"nan", b"NaN(1)", b"nan(snan)", b"nan(ind)", b"nan(", b"nan(x y)", b"in", b"na", b"0x", b"0X1p4",
+            4 => s.extend(*self.r.pick(&[&b"inf"[..], b"INFinity", b"infin", b"nan", b"NaN(1)", b"nan(snan)", b"nan(ind)", b"nan(", b"nan(x y)", b"nan(SNAN)", b"nan(Ind)", b"nan(_a1)", b"nan()", b"nan(snan", b"nan(ind1)", b"0x1.fffffffffffff8", b"0x1.fffffff8p-1", b"0x1.0000000000000800000000000001", b"0x0.00000001p-1060", b"0x1.8p-1074", b"0x1p-1075", b"0x1p99999999999999999999", b"0x1p+", b"0x1.8p-149", b"0x1ffffffp-150", b"in", b"na", b"0x", b"0X1p4",
                 b"0x1.8p1", b".", b"-.", b"e5", b".e5", b"1e", b"1e+", b"1e-", b"1.e", b"1d5", b"1D5", b"", b"0x.8", b"1e99999999999999999999", b"1e-99999999999999999999",
                 b"0e99999999999", b"2147483648", b"4294967296", b"99999999999999999999999", b"08", b"0", b"00x1"])),
             5 => {
@@ -262,6 +287,9 @@ impl Test {
                         s.push(b'.');
                     }
                 }
+            }
+            8 => {
+                s.extend(format!("0x{:x}.{:x}p{}", self.r.next() >> self.r.below(64), self.r.next() >> self.r.below(64), self.r.below(2400) as i64 - 1200).bytes());
             }
             _ => {
                 for _ in 0..self.r.below(9) {
@@ -334,17 +362,14 @@ fn main() {
     unsafe {
         _set_invalid_parameter_handler(Some(on_invalid));
         // 1. Every format of up to four characters after the %, and longer random ones: the format's grammar.
-        let set = b"%.*059-+ #hlI64zLdscfxyg";
-        let mut one = |t: &mut Test, tail: &[u8]| {
-            // Left out: wide text (%ls %lc), which cfmt does not do (invalid there; format.md).
-            if tail.windows(2).any(|w| w[0] == b'l' && (w[1] == b's' || w[1] == b'c')) {
-                return;
-            }
+        let set = b"%.*059-+ #hlI6432zLwTndscfxyg";
+        let one = |t: &mut Test, tail: &[u8]| {
             let mut f = b"<%".to_vec();
             f.extend(tail);
             f.extend(b">\0");
-            let v = t.args(&f[..f.len() - 1]);
-            t.sprintf("format grammar", &f, &v);
+            if let Some(v) = t.args(&f[..f.len() - 1]) {
+                t.sprintf("format grammar", &f, &v);
+            }
         };
         for len in 0..=4u32 {
             for k in 0..(set.len() as u64).pow(len) {
@@ -363,7 +388,7 @@ fn main() {
             for (name, convs) in [("floats", &b"fFeEgGaA"[..]), ("integers", b"diouxXp"), ("text", b"sc")] {
                 let mut f = t.spec(convs);
                 f.push(0);
-                let v = t.args(&f[..f.len() - 1]);
+                let v = t.args(&f[..f.len() - 1]).unwrap();
                 t.sprintf(name, &f, &v);
                 if t.r.below(4) == 0 {
                     t.snprintf(&f, &v);
@@ -392,9 +417,9 @@ fn main() {
             println!("{} formats in the list", list.len());
             for f in &list {
                 for _ in 0..(rounds / 1000).clamp(20, 2000) {
-                    let v = t.args(&f[..f.len() - 1]);
-                    if v.len() <= 16 {
-                        t.sprintf("the game's formats", f, &v);
+                    match t.args(&f[..f.len() - 1]) {
+                        Some(v) if v.len() <= 16 => t.sprintf("the game's formats", f, &v),
+                        _ => println!("  not tested: {}", show(f)),
                     }
                 }
             }
@@ -413,7 +438,7 @@ fn main() {
                 f.extend(b", \n");
             }
             f.push(0);
-            let v = t.args(&f[..f.len() - 1]);
+            let v = t.args(&f[..f.len() - 1]).unwrap();
             let mut s = [0u64; 12];
             for (i, a) in v.iter().enumerate() {
                 s[i] = a.bits;
@@ -453,14 +478,14 @@ fn main() {
                 let mut f = b"line\n".to_vec();
                 f.extend(t.spec(b"dfgsxc"));
                 f.extend(*t.r.pick(&[&b"\n\0"[..], b"\r\n\0", b"\0", b"\n%1500d\n\0"]));
-                let v = t.args(&f[..f.len() - 1]);
+                let v = t.args(&f[..f.len() - 1]).unwrap();
                 let s: Vec<u64> = v.iter().map(|a| a.bits).chain([0; 8]).collect();
                 let fp = f.as_ptr() as *const c_char;
                 let ra = fprintf(fa, fp, s[0], s[1], s[2], s[3], s[4]);
                 let rb = cfmt::fprintf_args(fb, fp, &v);
                 t.row("fprintf", ra != rb, |_| format!("\"{}\": C {ra}, Rust {rb}", show(&f)));
             }
-            let mut read = |f| {
+            let read = |f| {
                 fflush(f);
                 rewind(f);
                 let mut all: Vec<u8> = Vec::new();

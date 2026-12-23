@@ -9,8 +9,8 @@
 //! - Nothing is allocated and nothing is shared between threads. `printf!` and `fprintf!` collect up to 1 KB on the stack
 //!   and hand it to fwrite: writing a FILE stays the C runtime's.
 //! - Where C is undefined or stops the process, this is bounded: a conversion without an argument writes nothing, `%s`
-//!   of a number writes "(null)", and an invalid conversion ends the text with result -1 (the C runtime calls its
-//!   invalid parameter handler, which ends the process; with a handler set, its result is the same -1).
+//!   of a number writes "(null)", and an invalid conversion gives an empty text and the result -1 (the C runtime calls its invalid
+//!   parameter handler, which ends the process; with a handler set, its result is the same).
 //!   A C va_list has no count: `vsprintf` of one reads what the format asks for, as C.
 //!
 //! No `crate::` path but the macros' `$crate::glue::cfmt`: glue.rs names this file, so every stand-alone difftest root
@@ -283,7 +283,8 @@ impl Dec {
         }
     }
 
-    /// Round to the first `keep` digits: to nearest, a tie to the even digit.
+    /// Round to the first `keep` digits: to nearest, a tie away from zero (what the C runtime does for the options that
+    /// llvm-mingw's sprintf passes; Microsoft's own headers ask for ties to even since Windows 10 2004).
     fn round(&mut self, keep: i64) {
         if self.n == 0 || keep >= self.n as i64 {
             return;
@@ -294,8 +295,7 @@ impl Dec {
             return;
         }
         let k = keep as usize;
-        let odd = k > 0 && self.d[k - 1] & 1 == 1;
-        let up = self.d[k] > 5 || self.d[k] == 5 && (self.n > k + 1 || odd);
+        let up = self.d[k] >= 5;
         self.n = k;
         if up {
             while self.n > 0 && self.d[self.n - 1] == 9 {
@@ -344,6 +344,8 @@ enum Size {
     Short,
     Long,
     Quad,
+    /// L, w, T: no integer has it.
+    Other,
 }
 
 struct Spec {
@@ -532,12 +534,7 @@ impl Spec {
         let prec = self.prec.unwrap_or(13);
         if prec < 13 {
             let sh = 52 - 4 * prec as u32;
-            let (rem, half) = (m & ((1 << sh) - 1), 1u64 << (sh - 1));
-            m >>= sh;
-            if rem > half || rem == half && m & 1 == 1 {
-                m += 1;
-            }
-            m <<= sh;
+            m = (m + (1u64 << (sh - 1))) >> sh << sh;
         }
         let set: &[u8; 16] = if upper { b"0123456789ABCDEF" } else { b"0123456789abcdef" };
         let mut t = [0u8; 13];
@@ -597,7 +594,11 @@ unsafe fn number(f: &mut *const u8) -> Option<usize> {
     Some(v)
 }
 
-/// The text of `fmt` into `s`. False after an invalid conversion (what came before it is written).
+fn is_size(c: u8) -> bool {
+    matches!(c, b'h' | b'l' | b'j' | b'z' | b't' | b'I' | b'L' | b'w' | b'T')
+}
+
+/// The text of `fmt` into `o`. False after an invalid conversion (what came before it is written).
 unsafe fn run(o: &mut Out, fmt: *const c_char, args: &mut dyn Args) -> bool {
     let mut f = fmt as *const u8;
     loop {
@@ -632,7 +633,8 @@ unsafe fn run(o: &mut Out, fmt: *const c_char, args: &mut dyn Args) -> bool {
             let w = args.next().map_or(0, |a| a.bits as i32);
             s.minus |= w < 0;
             s.width = w.unsigned_abs() as usize;
-        } else {
+        }
+        if (*f).is_ascii_digit() {
             match number(&mut f) {
                 Some(w) => s.width = w,
                 None => return false,
@@ -640,54 +642,47 @@ unsafe fn run(o: &mut Out, fmt: *const c_char, args: &mut dyn Args) -> bool {
         }
         if *f == b'.' {
             f = f.add(1);
+            s.prec = Some(0);
             if *f == b'*' {
                 f = f.add(1);
                 let p = args.next().map_or(-1, |a| a.bits as i32);
                 s.prec = if p < 0 { None } else { Some(p as usize) };
-            } else {
+            }
+            if (*f).is_ascii_digit() {
                 match number(&mut f) {
                     Some(p) => s.prec = Some(p),
                     None => return false,
                 }
             }
         }
-        match *f {
-            b'h' => {
+        if is_size(*f) {
+            let c = *f;
+            f = f.add(1);
+            s.size = match c {
+                b'h' if *f == b'h' => Size::Char,
+                b'h' => Size::Short,
+                b'l' if *f == b'l' => Size::Quad,
+                b'l' => Size::Long,
+                b'I' if *f == b'3' && *f.add(1) == b'2' => Size::Int,
+                b'I' | b'j' | b'z' | b't' => Size::Quad,
+                _ => Size::Other,
+            };
+            if c == *f && (c == b'h' || c == b'l') {
                 f = f.add(1);
-                s.size = Size::Short;
-                if *f == b'h' {
-                    f = f.add(1);
-                    s.size = Size::Char;
-                }
+            } else if c == b'I' && (*f == b'3' && *f.add(1) == b'2' || *f == b'6' && *f.add(1) == b'4') {
+                f = f.add(2);
             }
-            b'l' => {
-                f = f.add(1);
-                s.size = Size::Long;
-                if *f == b'l' {
-                    f = f.add(1);
-                    s.size = Size::Quad;
-                }
+            if is_size(*f) {
+                return false;
             }
-            b'I' => {
-                f = f.add(1);
-                s.size = Size::Quad;
-                if *f == b'6' && *f.add(1) == b'4' {
-                    f = f.add(2);
-                } else if *f == b'3' && *f.add(1) == b'2' {
-                    f = f.add(2);
-                    s.size = Size::Int;
-                }
-            }
-            b'j' | b'z' | b't' => {
-                f = f.add(1);
-                s.size = Size::Quad;
-            }
-            b'L' => f = f.add(1),
-            _ => {}
         }
         let conv = *f;
+        let wide = s.size == Size::Long || conv != 0 && matches!(*f.sub(1), b'l' | b'w');
         match conv {
             b'd' | b'i' | b'u' | b'o' | b'x' | b'X' => {
+                if s.size == Size::Other {
+                    return false;
+                }
                 if let Some(a) = args.next() {
                     s.integer(o, conv, a.bits);
                 }
@@ -697,13 +692,13 @@ unsafe fn run(o: &mut Out, fmt: *const c_char, args: &mut dyn Args) -> bool {
                     s.float(o, conv, f64::from_bits(a.bits));
                 }
             }
-            b's' if s.size != Size::Long => {
+            b's' if !wide => {
                 if let Some(a) = args.next() {
                     let p = if a.num || a.bits == 0 { b"(null)\0".as_ptr() } else { a.bits as usize as *const u8 };
                     s.text(o, p, strnlen(p, s.prec.unwrap_or(i32::MAX as usize)));
                 }
             }
-            b'c' if s.size != Size::Long => {
+            b'c' if !wide => {
                 if let Some(a) = args.next() {
                     s.text(o, &(a.bits as u8), 1);
                 }
@@ -712,10 +707,15 @@ unsafe fn run(o: &mut Out, fmt: *const c_char, args: &mut dyn Args) -> bool {
                 if let Some(a) = args.next() {
                     s.size = Size::Quad;
                     s.prec = Some(16);
+                    s.alt = false;
                     s.integer(o, b'X', a.bits);
                 }
             }
-            _ => return false,
+            // %n (which the C runtime refuses too) and wide text (nothing in the game formats any).
+            b'n' | b's' | b'c' | b'S' | b'C' | b'Z' => return false,
+            // Not a conversion: the text ends here, or the character stands for itself.
+            0 => return true,
+            _ => o.raw(f, 1),
         }
         f = f.add(1);
     }
@@ -730,7 +730,11 @@ unsafe fn unbounded(buf: *mut c_char, fmt: *const c_char, args: &mut dyn Args) -
     let ok = run(&mut o, fmt, args);
     let n = o.n;
     *buf.add(n) = 0;
-    if ok { n as c_int } else { -1 }
+    if !ok {
+        *buf = 0;
+        return -1;
+    }
+    n as c_int
 }
 
 /// sprintf. Use `sprintf!`.
@@ -755,6 +759,9 @@ pub unsafe fn snprintf_ms_args(buf: *mut c_char, cap: usize, fmt: *const c_char,
     let n = o.n;
     if !buf.is_null() && b.n < cap {
         *buf.add(b.n) = 0;
+    }
+    if !ok && !buf.is_null() && cap > 0 {
+        *buf = 0;
     }
     if !ok || !buf.is_null() && n > cap { -1 } else { n as c_int }
 }
@@ -781,21 +788,25 @@ pub unsafe fn puts(s: *const c_char) -> c_int {
     printf_args(c"%s\n".as_ptr(), &[s.arg()])
 }
 
+#[allow(unused_macros)]
 macro_rules! cfmt_sprintf {
     ($buf:expr, $fmt:expr $(, $a:expr)* $(,)?) => {
         $crate::glue::cfmt::sprintf_args($buf, $fmt, &[$($crate::glue::cfmt::ToArg::arg($a)),*])
     };
 }
+#[allow(unused_macros)]
 macro_rules! cfmt_snprintf_ms {
     ($buf:expr, $cap:expr, $fmt:expr $(, $a:expr)* $(,)?) => {
         $crate::glue::cfmt::snprintf_ms_args($buf, $cap, $fmt, &[$($crate::glue::cfmt::ToArg::arg($a)),*])
     };
 }
+#[allow(unused_macros)]
 macro_rules! cfmt_printf {
     ($fmt:expr $(, $a:expr)* $(,)?) => {
         $crate::glue::cfmt::printf_args($fmt, &[$($crate::glue::cfmt::ToArg::arg($a)),*])
     };
 }
+#[allow(unused_macros)]
 macro_rules! cfmt_fprintf {
     ($f:expr, $fmt:expr $(, $a:expr)* $(,)?) => {
         $crate::glue::cfmt::fprintf_args($f as *mut core::ffi::c_void, $fmt, &[$($crate::glue::cfmt::ToArg::arg($a)),*])
@@ -822,10 +833,12 @@ fn digit(c: u8) -> u32 {
 
 /// What an integer read found: the magnitude (saturated), its sign, the bytes used (0: no number).
 struct Int {
+    // seen: the bytes read, also when they make no number
     m: u64,
     over: bool,
     neg: bool,
     len: usize,
+    seen: usize,
 }
 
 /// strtol's reading of at most `max` bytes (white space first; it counts).
@@ -839,13 +852,11 @@ unsafe fn read_int(s: *const u8, max: usize, mut base: u32) -> Int {
     if neg || at(i) == b'+' {
         i += 1;
     }
-    let mut r = Int { m: 0, over: false, neg, len: 0 };
+    let mut r = Int { m: 0, over: false, neg, len: 0, seen: 0 };
+    r.seen = i;
     if (base == 0 || base == 16) && at(i) == b'0' && at(i + 1) | 32 == b'x' {
-        if digit(at(i + 2)) >= 16 {
-            r.len = i + 1; // "0x" alone is the number 0 before the x
-            return r;
-        }
-        i += 2;
+        i += 2; // without a digit behind it, no number at all
+        r.seen = i;
         base = 16;
     } else if base == 0 {
         base = if at(i) == b'0' { 8 } else { 10 };
@@ -860,6 +871,7 @@ unsafe fn read_int(s: *const u8, max: usize, mut base: u32) -> Int {
         }
         i += 1;
         r.len = i;
+        r.seen = i;
     }
     r
 }
@@ -897,25 +909,65 @@ pub unsafe fn atoi(s: *const c_char) -> c_int {
     strtol(s, core::ptr::null_mut(), 10)
 }
 
-/// The two float types a number is read into, each rounded once from the decimal text.
+/// The two float types a number is read into, each rounded once from the text.
 pub trait Real: Copy + core::str::FromStr {
+    /// The significand's bits with the leading one, the exponent's bias.
+    const BITS: u32;
+    const BIAS: i64;
     fn of(bits: u64) -> Self;
 }
 impl Real for f64 {
+    const BITS: u32 = 53;
+    const BIAS: i64 = 1023;
     fn of(bits: u64) -> f64 {
         f64::from_bits(bits)
     }
 }
 impl Real for f32 {
+    const BITS: u32 = 24;
+    const BIAS: i64 = 127;
     fn of(bits: u64) -> f32 {
-        f64::from_bits(bits) as f32
+        f32::from_bits(bits as u32)
     }
 }
 
-/// strtod's reading of at most `max` bytes: the value and the bytes used (0: no number).
-unsafe fn read_real<T: Real>(s: *const u8, max: usize) -> (T, usize) {
+/// sign, exponent field and fraction as T.
+fn pack<T: Real>(neg: bool, magnitude: u64) -> T {
+    let sign = if T::BITS == 53 { 63 } else { 31 };
+    T::of((neg as u64) << sign | magnitude)
+}
+
+/// m * 2^e (more = there was something below m's last bit), to nearest, a tie to even.
+fn scale<T: Real>(neg: bool, m: u64, more: bool, e: i64) -> T {
+    let infinity = (2 * T::BIAS as u64 + 1) << (T::BITS - 1);
+    if m == 0 {
+        return pack(neg, 0);
+    }
+    let lz = m.leading_zeros();
+    let m = m << lz;
+    let top = e - lz as i64 + 63; // the value is 1.xxx * 2^top
+    if top > T::BIAS {
+        return pack(neg, infinity);
+    }
+    let low = (1 - T::BIAS - top).max(0); // the bits a denormal lacks
+    if low > T::BITS as i64 {
+        return pack(neg, 0);
+    }
+    let shift = 64 - T::BITS + low as u32;
+    let (q, rem) = if shift == 64 { (0, m) } else { (m >> shift, m << (64 - shift)) };
+    let up = rem > 1 << 63 || rem == 1 << 63 && (more || q & 1 == 1);
+    // A normal number's leading one adds 1 to the exponent field below; rounding up may carry into it.
+    let field = if low > 0 { 0 } else { (top + T::BIAS - 1) as u64 };
+    pack(neg, (field << (T::BITS - 1)) + q + up as u64)
+}
+
+/// A number's text: its value and length; Err: none, and how many bytes were read to know.
+type Found<T> = Result<(T, usize), usize>;
+
+/// Reads a real number from at most `max` bytes, white space first. strtod's way goes back to the longest text that is a
+/// number ("1e+" is 1); sscanf's (`strict`) does not: a text that starts like a longer number and is none fails.
+unsafe fn read_real<T: Real>(s: *const u8, max: usize, strict: bool) -> Found<T> {
     let at = |i: usize| if i < max { *s.add(i) } else { 0 };
-    let none = (T::of(0), 0);
     let mut i = 0;
     while is_space(at(i)) {
         i += 1;
@@ -925,53 +977,105 @@ unsafe fn read_real<T: Real>(s: *const u8, max: usize) -> (T, usize) {
     if neg || at(i) == b'+' {
         i += 1;
     }
-    let signed = |b: u64| T::of(b | (neg as u64) << 63);
-    let word = |i: usize, w: &[u8]| w.iter().enumerate().all(|(k, c)| at(i + k) | 32 == *c);
-    if word(i, b"inf") {
-        return (signed(0x7ff << 52), i + if word(i + 3, b"inity") { 8 } else { 3 });
+    let same = |i: usize, w: &[u8]| w.iter().enumerate().take_while(|(k, c)| at(i + k) | 32 == **c).count();
+    let infinity = (2 * T::BIAS as u64 + 1) << (T::BITS - 1);
+    if at(i) | 32 == b'i' {
+        return match same(i, b"infinity") {
+            8 => Ok((pack(neg, infinity), i + 8)),
+            n if n == 3 || n > 3 && !strict => Ok((pack(neg, infinity), i + 3)),
+            n => Err(i + n),
+        };
     }
-    if word(i, b"nan") {
-        return (signed(0x7ff8 << 48), i + 3);
-    }
-    let digits = i;
-    let mut any = 0;
-    while at(i).is_ascii_digit() {
-        i += 1;
-        any += 1;
-    }
-    if at(i) == b'.' {
-        i += 1;
-        while at(i).is_ascii_digit() {
-            i += 1;
-            any += 1;
+    if at(i) | 32 == b'n' {
+        let n = same(i, b"nan");
+        if n < 3 {
+            return Err(i + n);
         }
-    }
-    let _ = digits;
-    if any == 0 {
-        return none;
-    }
-    if at(i) | 32 == b'e' {
+        i += 3;
+        let quiet = pack(neg, (1 << (T::BITS - 1)) - 1 | infinity);
+        if at(i) != b'(' {
+            return Ok((quiet, i));
+        }
         let mut k = i + 1;
-        if at(k) == b'-' || at(k) == b'+' {
+        if same(k, b"snan") == 4 && at(k + 4) == b')' {
+            return Ok((pack(neg, infinity | 1), k + 5));
+        }
+        if same(k, b"ind") == 3 && at(k + 3) == b')' {
+            return Ok((pack(true, infinity | 1 << (T::BITS - 2)), k + 4));
+        }
+        while at(k).is_ascii_alphanumeric() || at(k) == b'_' {
+            k += 1;
+        }
+        return if at(k) == b')' {
+            Ok((quiet, k + 1))
+        } else if strict {
+            Err(k)
+        } else {
+            Ok((quiet, i))
+        };
+    }
+    let hex = at(i) == b'0' && at(i + 1) | 32 == b'x';
+    let zero = i + 1; // the end of the 0 of a bare "0x"
+    if hex {
+        i += 2;
+    }
+    let base = if hex { 16 } else { 10 };
+    let (mut any, mut point) = (false, false);
+    let (mut m, mut more, mut e) = (0u64, false, 0i64); // hexadecimal: the value is m * 2^e
+    loop {
+        let c = at(i);
+        if c == b'.' && !point {
+            point = true;
+        } else if digit(c) < base {
+            any = true;
+            if hex {
+                if m >> 60 == 0 {
+                    m = m << 4 | digit(c) as u64;
+                    e -= 4 * point as i64;
+                } else {
+                    more |= c != b'0';
+                    e += 4 * !point as i64;
+                }
+            }
+        } else {
+            break;
+        }
+        i += 1;
+    }
+    if !any {
+        return if hex && !strict { Ok((pack(neg, 0), zero)) } else { Err(i) };
+    }
+    if at(i) | 32 == if hex { b'p' } else { b'e' } {
+        let mut k = i + 1;
+        let minus = at(k) == b'-';
+        if minus || at(k) == b'+' {
             k += 1;
         }
         if at(k).is_ascii_digit() {
+            let mut v = 0i64;
             while at(k).is_ascii_digit() {
+                v = (v * 10 + (at(k) - b'0') as i64).min(1 << 40);
                 k += 1;
             }
+            e += if minus { -v } else { v };
             i = k;
+        } else if strict {
+            return Err(k);
         }
+    }
+    if hex {
+        return Ok((scale(neg, m, more, e), i));
     }
     let text = core::str::from_utf8_unchecked(core::slice::from_raw_parts(s.add(start), i - start));
     match text.parse::<T>() {
-        Ok(v) => (v, i),
-        Err(_) => none,
+        Ok(v) => Ok((v, i)),
+        Err(_) => Err(i),
     }
 }
 
 /// atof.
 pub unsafe fn atof(s: *const c_char) -> f64 {
-    read_real::<f64>(s as *const u8, usize::MAX).0
+    read_real::<f64>(s as *const u8, usize::MAX, false).map_or(0.0, |r| r.0)
 }
 
 /// Where `sscanf!` puts a value: the address and the bytes that belong to it.
@@ -979,13 +1083,15 @@ pub type Dest = *mut c_void;
 
 /// sscanf for the conversions the game's formats use: %d %i %u %o %x (h, hh, l, ll, I64), %e %f %g (l: a double) and %s,
 /// each with an optional width, and white space and plain characters. Any other conversion ends the reading. The result
-/// is the number of values stored, -1 when the text ends before the first conversion.
+/// is the number of values stored; -1 when the text ends before the first value is complete.
 #[inline(never)]
 pub unsafe fn sscanf_args(text: *const c_char, fmt: *const c_char, dest: &[Dest]) -> c_int {
     let mut s = text as *const u8;
     let mut f = fmt as *const u8;
     let mut got = 0;
     let mut dest = dest.iter();
+    // No match, with the next character at p.
+    let fail = |got: c_int, p: *const u8| if got == 0 && *p == 0 { -1 } else { got };
     loop {
         if is_space(*f) {
             while is_space(*f) {
@@ -1004,7 +1110,7 @@ pub unsafe fn sscanf_args(text: *const c_char, fmt: *const c_char, dest: &[Dest]
                 f = f.add(1);
             }
             if *s != *f {
-                return if *s == 0 && got == 0 { -1 } else { got };
+                return fail(got, s);
             }
             s = s.add(1);
             f = f.add(1);
@@ -1049,7 +1155,7 @@ pub unsafe fn sscanf_args(text: *const c_char, fmt: *const c_char, dest: &[Dest]
             return got;
         }
         if *s == 0 {
-            return if got == 0 { -1 } else { got };
+            return fail(got, s);
         }
         let Some(&to) = dest.next() else { return got };
         match conv {
@@ -1065,17 +1171,17 @@ pub unsafe fn sscanf_args(text: *const c_char, fmt: *const c_char, dest: &[Dest]
             }
             b'e' | b'f' | b'g' | b'E' | b'G' => {
                 if size == Size::Long {
-                    let (v, n) = read_real::<f64>(s, width);
-                    if n == 0 {
-                        return got;
-                    }
+                    let (v, n) = match read_real::<f64>(s, width, true) {
+                        Ok(r) => r,
+                        Err(n) => return fail(got, s.add(n)),
+                    };
                     (to as *mut f64).write_unaligned(v);
                     s = s.add(n);
                 } else {
-                    let (v, n) = read_real::<f32>(s, width);
-                    if n == 0 {
-                        return got;
-                    }
+                    let (v, n) = match read_real::<f32>(s, width, true) {
+                        Ok(r) => r,
+                        Err(n) => return fail(got, s.add(n)),
+                    };
                     (to as *mut f32).write_unaligned(v);
                     s = s.add(n);
                 }
@@ -1089,10 +1195,18 @@ pub unsafe fn sscanf_args(text: *const c_char, fmt: *const c_char, dest: &[Dest]
                 };
                 let r = read_int(s, width, base);
                 if r.len == 0 {
-                    return got;
+                    return fail(got, s.add(r.seen));
                 }
                 s = s.add(r.len);
-                let v = if r.neg { r.m.wrapping_neg() } else { r.m };
+                // Read as 64 bits (out of range saturates), stored as the size says.
+                let v = if matches!(conv, b'd' | b'i') {
+                    let limit = i64::MAX as u64 + r.neg as u64;
+                    if r.neg { r.m.min(limit).wrapping_neg() } else { r.m.min(limit) }
+                } else if r.over || !r.neg {
+                    r.m
+                } else {
+                    r.m.wrapping_neg()
+                };
                 match size {
                     Size::Char => (to as *mut u8).write_unaligned(v as u8),
                     Size::Short => (to as *mut u16).write_unaligned(v as u16),
@@ -1104,6 +1218,7 @@ pub unsafe fn sscanf_args(text: *const c_char, fmt: *const c_char, dest: &[Dest]
         got += 1;
     }
 }
+#[allow(unused_macros)]
 macro_rules! cfmt_sscanf {
     ($s:expr, $fmt:expr $(, $a:expr)* $(,)?) => {
         $crate::glue::cfmt::sscanf_args($s, $fmt, &[$($a as *mut _ as *mut core::ffi::c_void),*])
