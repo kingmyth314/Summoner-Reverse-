@@ -61,5 +61,17 @@ renumbering of 101 index lists of up to 9,000). 12 of 12 mutants caught, and pla
 float form of the viewport's `floorf` argument, was not caught on any seed: it is equivalent (`floorf` takes a float, so the C++'s double
 sum is rounded to float either way, and within one binade adding 0.5 is exact); it was replaced by leaving out the "no host map" case.
 
-**In the game:** game2's acceptance (list-vkval30, RustHost=0 against 1, settled against `--rust`, the retire exe, RenderScale 1.5,
-Antialiasing 4, the three faults): see below when it is in.
+**In the game (game2's acceptance, 2026-12-23 01:05 to 01:46; Observed, R14 game2 results vk_b-SUMMARY.txt):** settled = main e2e56b0c's,
+`--rust` and `--retire host_vk_draw` of 868114ae; every run under Vulkan with `--vkvalidate` and every trace; h0 = `--rust` with `RustHost=0`.
+- list-vkval30 (30 scenarios x set, rust, h0, ret = 120 runs): **vkvalidate 0 errors, 0 warnings on all 120**. state, PixTrace, GrTrace, screen,
+  sound, captures: set:rust 28 of 30, h0:rust 29 of 30, ret:rust 27 of 30 plus two single picture cells (judge14's AGAIN class). Each
+  difference had one odd kind; the re-run of the five (kinds set, set2, rust, h0, ret) was identical in every pair for four of them, and
+  `writer-wave-iona-vulkan` differs between two settled runs too (set:set2 from frame 1117): that scenario is not repeatable.
+- `[Display] RenderScale=1.5` (characters-levels, writer-hud-buttons): h0:rust identical. `Antialiasing=4`: a few cells differ, as between
+  two settled runs (vk_a's finding: Vulkan with 4 samples is not repeatable here).
+- Faults against rust: **1** (blend) caught on 3 of 3 (PixTrace every frame, captures; GrTrace identical); **3** (viewport) caught on 3 of 3
+  (the same); **2** (red / blue) caught on characters-levels (PixTrace from frame 660, GrTrace identical) and not on game-lightmaps-walk-vulkan
+  or writer-hud-buttons: on the lightmapped path the lit colours have red = green = blue (D5804) and the unlit ones are white, so the swap
+  changes no byte there (Inferred from the code); the HUD scenario draws no lit level colours.
+- Not yet run in the game: the pair with vk_a's Rust device (this branch with main 8b59af9d merged, 45e2c4a1; --rust links with
+  unresolved 0); asked of game2.
