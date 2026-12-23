@@ -282,6 +282,15 @@ static void test_viewport(int n)
 {
     for (int i = 0; i < n; i++) {
         random_screen();
+        // Half the cases: a scale that puts an edge (x * s + 0.5) within a few float steps of an integer, where the C++'s double
+        // arithmetic and a float one round differently.
+        int ex = rnd() % 2 ? gr_screen.offset_x + gr_screen.clip_left : gr_screen.max_h - gr_screen.clip_height - (gr_screen.offset_y + gr_screen.clip_top);
+        if (rnd() % 2 && ex > 0) {
+            int k = rr(0, 4 * ex);
+            g2w_s = (float)((k + 0.5) / ex);
+            for (int u = rr(-3, 3); u != 0; u += u > 0 ? -1 : 1) g2w_s = nextafterf(g2w_s, u > 0 ? 1e9f : 0.0f);
+            if (!(g2w_s > 0)) g2w_s = 1;
+        }
         RsState r; to_rs(&r);
         vk_gr_opengl_set_viewport();
         rs_vkb_viewport(&r, gr_screen.offset_x + gr_screen.clip_left, gr_screen.offset_y + gr_screen.clip_top, gr_screen.clip_width,

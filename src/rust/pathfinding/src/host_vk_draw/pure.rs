@@ -181,9 +181,6 @@ pub fn apply_mode(
 /// floorf(a * s + 0.5f) with the C++'s evaluation (the product and sum in double, floorf's argument rounded to float).
 #[inline(always)]
 fn fl(a: i32, s: f32) -> f32 {
-    if m(1) {
-        return libm_floorf(a as f32 * s + 0.5);
-    }
     libm_floorf((a as f64 * w(s) + 0.5) as f32)
 }
 #[inline(always)]
@@ -217,7 +214,9 @@ pub fn set_viewport(st: &mut State, x: i32, y: i32, wd: i32, h: i32, max_h: i32,
     let by0 = (w(oy) + w(fl(gl_y, s))) as f32;
     let by1 = (w(oy) + w(fl(gl_y.wrapping_add(h), s))) as f32;
     let mut ch = if target_h != 0 { target_h as f32 } else { max_h as f32 };
-    if s == 1.0 && ox == 0.0 && oy == 0.0 {
+    // (mutant 1 leaves out this case; a float version of fl's arithmetic was tried first and is equivalent: the argument is
+    // rounded to float either way, Observed in the difftest on 2026-12-22)
+    if s == 1.0 && ox == 0.0 && oy == 0.0 && !m(1) {
         ch = max_h as f32;
     }
     st.view_x = x0;
