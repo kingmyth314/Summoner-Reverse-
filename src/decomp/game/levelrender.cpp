@@ -157,6 +157,7 @@ extern console_command ccmd_time_mult;
 console_command ccmd_time_mult("time_mult", "Sets Time_mult", cmd_time_mult);   // 0x23fc838
 #endif   // data-to-rust
 
+#ifndef RUST_LEVELRENDER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVELRENDER // the Rust port: this body is the C++ reference (engine/rust/levelrender_rust.h)
 #define cmd_time_mult cpp_cmd_time_mult
 #endif
@@ -179,6 +180,7 @@ void cmd_time_mult()
 #ifdef RUST_LEVELRENDER
 #undef cmd_time_mult
 #endif
+#endif // RUST_LEVELRENDER_RETIRED
 
 // 0x48dce0 init_ccmd_space_mult_thunk (jmp). Confidence: exact.
 // 0x48dcf0 init_ccmd_space_mult (console_command constructor). Confidence: exact.
@@ -188,6 +190,7 @@ extern console_command ccmd_space_mult;
 console_command ccmd_space_mult("space_mult", "Sets Space_mult", cmd_space_mult);   // 0x2432478
 #endif   // data-to-rust
 
+#ifndef RUST_LEVELRENDER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVELRENDER // the Rust port: this body is the C++ reference (engine/rust/levelrender_rust.h)
 #define cmd_space_mult cpp_cmd_space_mult
 #endif
@@ -210,6 +213,7 @@ void cmd_space_mult()
 #ifdef RUST_LEVELRENDER
 #undef cmd_space_mult
 #endif
+#endif // RUST_LEVELRENDER_RETIRED
 
 // 0x48dda0 init_ccmd_small_mesh_threshold_thunk (jmp). Confidence: exact.
 // 0x48ddb0 init_ccmd_small_mesh_threshold (console_command constructor). Confidence: exact.
@@ -224,6 +228,7 @@ console_command ccmd_small_mesh_threshold("small_mesh_threshold", "Sets Small_me
 STARTUP_SLOT(levelrender)
 #endif
 
+#ifndef RUST_LEVELRENDER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVELRENDER // the Rust port: this body is the C++ reference (engine/rust/levelrender_rust.h)
 #define cmd_small_mesh_threshold cpp_cmd_small_mesh_threshold
 #endif
@@ -434,6 +439,7 @@ void level_lights_setup()
 #ifdef RUST_LEVELRENDER
 #undef level_lights_setup
 #endif
+#endif // RUST_LEVELRENDER_RETIRED
 
 // ---- the draw lists (decomp76, D5801-D5804) ------------------------------------------------------
 // levelrender_draw_list (0x4858f0) calls one of the three back ends by gr_screen.mode after it has entered
@@ -862,6 +868,7 @@ void levelrender_draw_list_glide(lobj *l, int alpha, unsigned int num_lights, at
 
 // ---- face helpers ----------------------------------------------------------------------------------
 
+#ifndef RUST_LEVELRENDER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVELRENDER // the Rust port: this body is the C++ reference (engine/rust/levelrender_rust.h)
 #define levelrender_face_vertex_colors cpp_levelrender_face_vertex_colors
 #endif
@@ -1004,6 +1011,7 @@ int levelrender_sum_point_lights(vector3 *out, const vector3 *pos, const vector3
 #ifdef RUST_LEVELRENDER
 #undef levelrender_sum_point_lights
 #endif
+#endif // RUST_LEVELRENDER_RETIRED
 
 // 0x48fdb0  Confidence: likely (unsure for the function-local statics, D5803). The vertices go into
 // levelrender_d3d_vertex_buffer from levelrender_d3d_vertex_buffer_pos on (wrapped to 0 with a discarding
@@ -1422,6 +1430,7 @@ void levelrender_draw_list_d3d(lobj *l, int alpha, unsigned int num_lights, atta
 // 0x4914f0 atexit_nop_4914f0: the empty atexit destructors of the Direct3D draw list's two function-local
 //          statics (guard 0x23d3600). Confidence: exact (compiler-generated, bare rets).
 
+#ifndef RUST_LEVELRENDER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_LEVELRENDER // the Rust port: this body is the C++ reference (engine/rust/levelrender_rust.h)
 #define levelrender_draw_list_opengl_gl cpp_levelrender_draw_list_opengl_gl
 #ifdef RUST_LEVELRENDER_CHECK
@@ -1826,6 +1835,7 @@ void levelrender_draw_list_opengl(lobj *l, int alpha, unsigned int num_lights, a
 #ifdef RUST_LEVELRENDER
 #undef levelrender_draw_list_opengl_gl
 #endif
+#endif // RUST_LEVELRENDER_RETIRED
 
 // 0x492ae0 atexit_nop_492ae0 and
 // 0x492af0 atexit_nop_492af0: the same for the OpenGL draw list (guard 0x23c5b38). Confidence: exact
