@@ -630,6 +630,17 @@ listed in the usage, but the script does not read it on 2026-12-21 (Observed: no
 settled, `--rust`, `--rust-check`, `--retire` of every module and fixed; VC6 shipped, fixed and experimental) and compares the tokens.
 Equal tokens give the same object; only the debug line numbers move (`__LINE__` would show, it is expanded).
 
+## `tools/align-check.mjs` (aligned SSE reads and writes of misaligned data)
+
+Added 2026-12-23 (round 15). `node tools/align-check.mjs EXE` reads a 64-bit exe's machine code and lists the instructions that need a 16-byte
+aligned address (`movaps`, `movdqa`, packed arithmetic) and whose address is known and is not aligned: through RIP, or through a register loaded
+from a `.refptr` (how the C++ reaches a Rust static) or a `lea`. Exit 1 if it finds one. About 30 s. Run it on every new Rust build: whether an
+under-aligned Rust array works is a matter of where the linker puts it. The fix is `#[repr(C, align(16))]` on the static.
+
+**Observed 2026-12-23:** on the `--rust` build of 60b12cbb it finds the four stores to `vk_render_done` in the C++ `vk_shutdown` that crashed every
+`RustHost=0` Vulkan run at exit, and nothing else (23,696 aligned operands, 2,197 of them through a tracked register). It cannot see an address
+that reaches the instruction through a function argument, memory or a computed pointer.
+
 ## `tools/cpp-census.mjs` (what is still C++ in the Rust game)
 
 Added 2026-12-19 (round 11). Reads the objects of a finished 64-bit `--rust` link build and the Rust library it linked, builds the
