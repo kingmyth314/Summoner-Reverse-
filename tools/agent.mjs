@@ -105,7 +105,8 @@ if (cmd === "start") {
   setIni("Debug", "CaptureEvery", "0");
   const width = opt("width");
   if (width) setIni("Display", "GameWidth", width);
-  spawn(join(game, exe), [], { cwd: game, detached: true, stdio: "ignore" }).unref();
+  spawn(join(game, exe), (process.env.SUMMONER_ARGS || "").split(" ").filter(Boolean), {   // SUMMONER_ARGS: the exe's command line, e.g. -direct3d (round 15)
+    cwd: game, detached: true, stdio: "ignore" }).unref();
   const limit = Date.now() + Number(opt("wait", "60")) * 1000;
   while (!existsSync(join(dir, "ready.txt")) && Date.now() < limit) await sleep(250);
   if (!existsSync(join(dir, "ready.txt"))) {

@@ -6,6 +6,10 @@ nav_order: 3
 
 # dgVoodoo 2 for the Glide and Direct3D renderers
 
+**2026-12-23: 32-bit games only.** The 64-bit game no longer offers Direct3D or Glide (the owner's decision: Windows gives a 64-bit
+process neither). There `[Display] Renderer=Direct3D`, `Glide` and `-direct3d` select OpenGL and write one line to `summonerfix.log`
+(`src/rust/notes/mp_shared.md`). This page is about the original exe and the 32-bit builds.
+
 **Summary:** Summoner needs exactly two dgVoodoo files: `Glide2x.dll` for the Glide renderer (loaded with
 `LoadLibrary("glide2x.dll")` only when Glide is chosen) and `DDraw.dll` for the Direct3D 7 renderer (a **static**
 import of `Sum.exe`, so it is loaded at every start, also under OpenGL), plus whatever `DDraw.dll` itself pulls in for
