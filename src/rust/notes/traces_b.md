@@ -1,0 +1,94 @@
+# traces_b: five instruments in Rust (round 14, stage 1, 2026-12-22)
+
+Round 14's plan ([round14-plan.md](round14-plan.md), "Stage 1"): the harness's instruments move to Rust before what they
+measure. This lane: the sound trace, the file trace, the globals image, the start-up lists and the repeatable runs' clock
+(`experimental/repro.cpp`), 1,608 C++ lines. Define `RUST_TRACES_B`, cargo feature `traces_b` (both set by `link-build --rust`,
+`--rust-check`, `--retire` since helper_a's 01af225a). Host code: no Sum.exe original; the reference is the C++ writer, which
+stays compiled whole (owner, 2026-12-17).
+
+| C++ (kept) | Rust | Key | File (C++ / Rust under `RustTraces=2`) |
+|---|---|---|---|
+| `modern/sound_trace.cpp` | `traces_b/sound.rs` | `[Debug] SoundTrace` | `agent\soundtrace.txt` / `agent\soundtrace.rs.txt` |
+| `modern/file_trace.cpp` | `traces_b/file.rs` | `[Debug] FileTrace` | `agent\filetrace.txt` / `.rs.txt` (repro-run: `agent\repro-filetrace.txt`) |
+| `modern/globals_image.cpp` | `traces_b/globals.rs` | `[Debug] GlobalsImage` | `agent\globalsimage.bin` / `.rs.bin` |
+| `modern/startup_lists.cpp` | `traces_b/startup.rs` | `[Debug] StartupLists` | `agent\startuplists.txt` / `.rs.txt` |
+| `experimental/repro.cpp` | `traces_b/repro.rs` | `FixedSeed`, `FixedFrameTime`, `FixedFramePace`, `StateTrace` | none; under 2 `agent\reprocheck.rs.txt` (the check) |
+
+Also: `traces_b/fmt.rs` (the number printing), `traces_b/layout.rs` (the layout table's rows), `traces_b/sys.rs` (the calls out);
+the glue `src/decomp/modern/rust_traces_b.cpp`.
+
+## How the events reach both writers
+
+The hooks did not move: the C++ entry points the game calls (from both languages: the Rust file layer reaches
+`modern_ft_file_*` through `modern/rust_vfile.cpp`) hand each event to the C++ writer and, under `[Debug] RustTraces` 1 or 2
+(helper_a's switch, read once in `modern_host_init`), to the Rust one:
+- **Sound trace:** each wrapper's `sl_call` also calls `rs_tb_snd_begin(name)`, then `rs_tb_snd_arg(kind, ...)` per argument,
+  `rs_tb_snd_result(kind, ...)` and `rs_tb_snd_end()`. The raw values go over (the handle, the vector's pointer, the string, the
+  block to hash), not text. The Rust side decides by itself whether it writes the call (its own `SoundTrace` key, its own game
+  thread test with its own other-thread count, the epoch and `SoundTraceLast` limits), keeps its own depth and open-line state,
+  reads `sounds[]` for the handle's file name and asks `ds_get_channel` for a play's channel.
+- **File trace:** `modern_ft_file_open / _write / _close`, `modern_ft_table_open` and `modern_file_trace_frame` call
+  `rs_tb_ft_*` first. The Rust keeps its own slots, buffers and last-hash table, and reads the tables (items, materials, spells,
+  experience, characters with their move lists, music, strings, level scripts) and `savegame_state` itself.
+- **Start-up lists:** `modern_startup_lists_winmain` calls `rs_tb_startup_lists()`.
+- **Globals image:** see below.
+- Under 1 the C++ writers open no file (their init returns after reading their key); under 2 both write.
+
+The structures are read through `tb_layout[]`, a table the glue fills with the compiler's `offsetof` / `sizeof` and the data's
+addresses (the round 6 harness's device): 153 rows in nine groups, each closed by a mark (`0x7b000000 + group`) that the Rust
+checks at start, with the row count; a mismatch turns the Rust writers off with a log line. *(Before the switch: these rows
+become Rust constants, checked against the table in the last C++ build.)*
+
+## The globals image under RustTraces=2
+
+Both pictures must be of the same memory, and each writer's own state is in the image it takes (its `FILE *`, its state flag)
+and in the heap (its 1 MB stdio buffer, its region list). So under 2 the order is: the C++ opens its file and sets its state,
+the Rust opens its file and sets its state, the C++ takes its picture, the Rust takes its picture, and only then the two
+"KB" log lines; at the second point both states are set first and both files closed after both pictures. The Rust's region
+list grows by `realloc` from 1,024 entries of 24 bytes, as the C++'s, so the heap gives it the block the C++ just freed.
+`gi_take` returns its KB count (it was logged inside) so that nothing in the image changes between the two pictures.
+**Inferred, not yet run:** the committed stack could still differ if the Rust took more stack than any call before it; the
+first dual run tells (the comparison is `cmp`; `globals-image-diff.mjs` names the object if it differs).
+
+## The repeatable runs' clock
+
+`experimental/repro.cpp` writes no trace, so its check is another kind. Under `RUST_TRACES_B` its seven public functions are
+`cpp_exp_repro_*` (a rename at the top of the file) and the glue defines the public names:
+- `RustTraces=1`: the Rust drives (the seed, the virtual clock, the frame counter, the epoch with its resets, the key flush, the
+  hooks, the pacing, the two `repro:` log lines). The proof is a scenario run under 0 and under 1 giving the same state trace and
+  the same other traces.
+- `RustTraces=2`: the C++ drives; after each call the glue hands the Rust the same call and the C++'s result. The Rust runs its
+  own state beside it without side effects and compares the results, `*ms` of `frame_done`, and the public values (frame,
+  epochs, virtual, dt, the bases, the interface pulse, the animation clock). Counts and the first 20 differences go to
+  `agent\reprocheck.rs.txt` ([Debug] `ReproCheckFile`), rewritten at every epoch and every 600 ticks; the last line is
+  `T epochs E frame F differences N`. `time_ms` is compared only with the virtual clock on (the wall clock differs between the
+  two calls).
+The public data (`exp_repro_frame`, `_epochs`, `_virtual`, `_dt`, the three bases, the two hooks) stay defined in C++ and are
+written by whichever side drives.
+
+## The number printing (fmt.rs)
+
+No C runtime formatting: `%d`, `%u`, `%lld`, `%x`, `%016llx`, `%.6f` and `%.9g` are Rust's. `%.9g` takes the nine digits and the
+exponent from core's `{:.8e}` (exact, ties to even) and lays them out as C99's `%g`; infinities and NaNs as UCRT prints them
+(`inf`, `nan`, `-nan(ind)`, `nan(snan)`). `%.6f` is core's `{:.6}`. FNV-1a and the two "word" sanitisers are in the same file.
+
+`node tools/rust-traces_b-difftest.mjs` compares them with the C runtime's printf as the 64-bit game build calls it (llvm-mingw,
+the same flags). **Observed 2026-12-22:** 43,134,013 `%.9g` and 42,534,013 `%.6f` values (every float of [2^20, 2^24), where the
+9-digit ties are, and of the `%e`/`%f` switches near 1e-4 and 1e9, the denormals' low end, NaN and infinity patterns, random
+floats and doubles), 300,016 of each integer format, 15,000 hashes and 60,000 words: 0 differences; 300,000 lines through
+`fprintf` to a text-mode file against the Rust bytes through `fwrite`: byte-identical. One difference found on the way: core
+already prints `-0.000000` for negative zero, and a special case of mine doubled the sign (removed).
+
+## Planted faults
+
+`[Debug] RustTracesBFault=1..3` (test only; logged when set) plants a fault in the Rust side only:
+
+| Fault | Sound trace | File trace | Globals image | Start-up lists | Repro |
+|---|---|---|---|---|---|
+| 1 (a wrong seed) | FNV seed + 1 (`eax_set_listener_props` only) | FNV seed + 1: every F, O, T hash | the regions' kind written 0 | the callbacks' rva + 1 | FixedSeed + 1 |
+| 2 (a skipped field) | the float arguments of `snd_play*` left out | a save's M lines and each item's `description` P line left out | the last region left out | the cmdline lines' `found` left out | the millisecond carry not reset at the epoch |
+| 3 (off by one) | the frame + 1 on every line | the epoch + 1 on E lines | the image size + 1 | the element numbers + 1 | the frame counter 1 at the epoch |
+
+## Results
+
+(Filled in from the acceptance runs.)

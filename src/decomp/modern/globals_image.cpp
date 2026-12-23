@@ -31,6 +31,9 @@ static FILE *gi_file;
 // both pictures must be of the same memory: both files are opened and both states set first, then the C++ picture is
 // taken, then the Rust one, with no log line between (the KB lines follow), then both files are closed.
 #ifdef RUST_TRACES_B
+// The two entry points are cpp_* (modern/rust_traces_b.cpp defines the public names and calls them).
+#define modern_globals_image_winmain cpp_modern_globals_image_winmain
+#define modern_globals_image_frame cpp_modern_globals_image_frame
 extern "C" {
 int  tb_rust_traces();
 int  rs_tb_gi_open();

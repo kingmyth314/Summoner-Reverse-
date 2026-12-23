@@ -79,10 +79,10 @@ mod imp {
         LAYOUT_OK == 1
     }
 
-    /// The writer's side: 0 the C++ only, 1 this one only, 2 both.
+    /// The writer's side ([Debug] RustTraces, glue.rs): 0 the C++ only, 1 this one only, 2 both.
     #[inline]
     pub unsafe fn mode() -> c_int {
-        tb_rust_traces()
+        crate::glue::rust_traces()
     }
 
     /// The path of a trace file: `<game folder>\<name>` (the C++'s `_snprintf(path, MAX_PATH, "%s\\%s")`, at most
@@ -91,7 +91,7 @@ mod imp {
     pub unsafe fn trace_path(out: &mut [u8; MAX_PATH + 8], name: *const c_char) {
         let mut p: Buf<{ MAX_PATH * 2 }> = Buf::new();
         p.cstr(tb_dir() as *const u8).c(b'\\').cstr(name as *const u8);
-        let mut n = p.n.min(MAX_PATH - 1);
+        let n = p.n.min(MAX_PATH - 1);
         let mut b = [0u8; MAX_PATH + 8];
         b[..n].copy_from_slice(&p.b[..n]);
         let mut d: Buf<{ MAX_PATH + 8 }> = Buf::new();
@@ -99,29 +99,11 @@ mod imp {
         let dn = d.n.min(MAX_PATH - 1);
         d.b[dn] = 0;
         CreateDirectoryA(d.b.as_ptr() as *const c_char, core::ptr::null_mut());
-        if mode() == 2 {
-            // ".rs" before the extension of the last part (after the last '\' or '/'), else at the end.
-            let mut start = 0;
-            for i in 0..n {
-                if b[i] == b'\\' || b[i] == b'/' {
-                    start = i + 1;
-                }
-            }
-            let mut dot = n;
-            for i in start..n {
-                if b[i] == b'.' {
-                    dot = i;
-                }
-            }
-            let mut r = [0u8; MAX_PATH + 8];
-            r[..dot].copy_from_slice(&b[..dot]);
-            r[dot..dot + 3].copy_from_slice(b".rs");
-            r[dot + 3..n + 3].copy_from_slice(&b[dot..n]);
-            b = r;
-            n += 3;
-        }
+        // ".rs" before the extension under RustTraces=2 (glue.rs: the rule of host.cpp's modern_rust_trace_path).
         b[n] = 0;
-        *out = b;
+        if crate::glue::trace_path_for(&b[..n + 1], &mut out[..]).is_none() {
+            *out = b;
+        }
     }
 
     /// A C FILE opened as the C++ writers open theirs (text "w" or binary "wb", a full buffer of `buf` bytes).

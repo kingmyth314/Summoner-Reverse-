@@ -1136,6 +1136,19 @@ Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 
 | `[Debug] RustHost=0\|1` | the host's side for stage 2: 1 the Rust host (the default in builds with `RUST_HOST`, set by `--rust`, `--rust-check` and `--retire`), 0 the C++ host; always 0 in the other builds. Accessors `modern_rust_host()`, `glue::rust_host()`. **Observed 2026-12-22:** nothing reads it yet |
 | `link-build --rust` (also `--rust-check`, `--retire`) | also defines `RUST_TRACES_A`, `RUST_TRACES_B`, `RUST_TABLE_IMAGE`, `RUST_DS_TRACE`, `RUST_GL_TRACE` and `RUST_HOST`, and builds the crate with the instruments' cargo features `traces_a`, `traces_b`, `table_image`, `ds_trace`, `gl_trace` (`tools/rust-build.mjs` `INSTRUMENTS`; `spike-build.mjs` maps the defines back to the features) |
 
+### Round 14, traces_b (added 2026-12-22)
+
+Notes: [src/rust/notes/traces_b.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/traces_b.md). The sound
+trace, the file trace, the globals image, the start-up lists and `experimental/repro.cpp` have Rust writers (`RUST_TRACES_B`, the
+`--rust` builds); `[Debug] RustTraces` picks the side as for every instrument.
+
+| Key or tool | What |
+|---|---|
+| `[Debug] RustTraces=2` with `SoundTrace`, `FileTrace`, `GlobalsImage`, `StartupLists` | the Rust files beside the C++ ones: `soundtrace.rs.txt`, `repro-filetrace.rs.txt` (or `filetrace.rs.txt`), `globalsimage.rs.bin`, `startuplists.rs.txt`. Each must equal its C++ twin byte for byte (`cmp`). Under 1 only the Rust file is written, under the C++'s name |
+| `[Debug] RustTraces` and the repeatable runs | 1: the Rust drives `FixedSeed`, `FixedFrameTime`, `FixedFramePace` and the epoch (compare a run under 0 with one under 1: the state trace and the other traces). 2: the C++ drives and the Rust runs beside it on every call and compares; the counts and the first 20 differences in `agent\reprocheck.rs.txt` (`[Debug] ReproCheckFile`), rewritten at every epoch and every 600 frames, the last line `T epochs E frame F differences N` |
+| `[Debug] RustTracesBFault=1..3` (test only) | a planted fault in this lane's Rust writers (a wrong seed, a skipped field, an off-by-one; the table in the notes); each must make the Rust file differ from the C++'s (or `reprocheck` report differences). Logged when set |
+| `node tools/rust-traces_b-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the Rust number printing (`traces_b/fmt.rs`: `%.9g`, `%.6f`, `%d`, `%u`, `%lld`, `%x`, `%016llx`, FNV-1a, the two word sanitisers) against the C runtime's `printf` with the game build's flags, out of the game; `--mutate` runs the negative controls. Output `build/traces_b-difftest` |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).

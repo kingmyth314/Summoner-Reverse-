@@ -103,7 +103,6 @@ int  rs_tb_snd_begin(const char *name);
 void rs_tb_snd_end();
 void rs_tb_snd_arg(int kind, long long i, float f, const void *p, size_t n);
 void rs_tb_snd_result(int kind, long long i, float f, const void *p);
-void rs_tb_snd_frame();
 int  tb_rust_traces();
 }
 enum { TB_A_I, TB_A_B, TB_A_F, TB_A_SIG, TB_A_EM, TB_A_H, TB_A_V3, TB_A_STR, TB_A_FILE, TB_A_BYTES };
@@ -320,14 +319,14 @@ static void sl_init()
     sl_on = 1;
 }
 
-// Once per frame from exp_frame_end (experimental/exp_hooks.cpp), on the game thread.
+// Once per frame from exp_frame_end (experimental/exp_hooks.cpp), on the game thread. Under RUST_TRACES_B this is
+// cpp_modern_sound_trace_frame and modern/rust_traces_b.cpp's modern_sound_trace_frame calls it, then the Rust writer's.
+#ifdef RUST_TRACES_B
+#define modern_sound_trace_frame cpp_modern_sound_trace_frame
+#endif
 void modern_sound_trace_frame()
 {
     ds_trace_frame();   // round 9: the device log's flush (modern/ds_shims.cpp, [Debug] DsTrace)
-#ifdef RUST_TRACES_B
-    if (tb_rust_traces() != 0)
-        rs_tb_snd_frame();
-#endif
     if (sl_on < 0)
         sl_init();
     if (sl_on != 1)

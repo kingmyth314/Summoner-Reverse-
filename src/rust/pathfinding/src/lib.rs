@@ -245,7 +245,7 @@ pub mod editor_windows;
 #[cfg(feature = "search")]
 pub mod editor_world;
 // Round 14, stage 1 (2026-12-22): the instruments.
-#[cfg(feature = "search")]
+#[cfg(feature = "traces_b")]
 pub mod traces_b;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.

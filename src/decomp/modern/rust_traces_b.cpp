@@ -50,7 +50,7 @@ extern float interface_pulse_time;        // 0x58bdc4 (summoner/interface/interf
 extern "C" {
 
 // The rows of traces_b/layout.rs, in its order.
-const long long tb_layout[] = {
+extern const long long tb_layout[] = {   // (extern: a const has internal linkage in C++)
     // 0: the sound records
     AD(sounds), SND_MAX_SOUNDS, SZ(snd_sound), OFS(snd_sound, name), SZ(((snd_sound *)0)->name), MARK(0),
     // 1: savegame_state
@@ -97,7 +97,7 @@ const long long tb_layout[] = {
     AD(&loading_screen_active), AD(&interface_pulse_time), AD(&milliseconds_unpaused), AD(&Timestamp_ticker),
     AD(&Timestamp_realtime_ticker), AD(&is_main_wnd_active), MARK(8),
 };
-const int tb_layout_count = (int)(sizeof tb_layout / sizeof tb_layout[0]);
+extern const int tb_layout_count = (int)(sizeof tb_layout / sizeof tb_layout[0]);
 
 // The sizes the Rust copies assume.
 static_assert(sizeof(bool) == 1, "bool");
@@ -121,22 +121,80 @@ void tb_key_flush() { key_flush(); }
 void tb_call_tick_hook(int frame) { if (exp_repro_tick_hook) exp_repro_tick_hook(frame); }
 void tb_call_epoch_hook() { if (exp_repro_epoch_hook) exp_repro_epoch_hook(); }
 
-// [Debug] RustTraces (0, 1, 2), read once.
-int tb_rust_traces()
+// [Debug] RustTraces (0, 1, 2; modern/host.cpp reads it once in modern_host_init).
+int tb_rust_traces() { return modern_rust_traces(); }
+
+// ---- the writers' entry points (the C++ writers' are cpp_*) ------------------------------------------------------
+void rs_tb_ft_file_open(int slot, const char *full_path);
+void rs_tb_ft_file_write(int slot, const void *buf, int len);
+void rs_tb_ft_file_close(int slot);
+void rs_tb_ft_table_open(const char *name, const char *text, int size);
+void rs_tb_ft_frame();
+void rs_tb_snd_frame();
+void rs_tb_startup_lists();
+}   // extern "C"
+
+void cpp_modern_ft_file_open(int slot, const char *full_path);
+void cpp_modern_ft_file_write(int slot, const void *buf, int len);
+void cpp_modern_ft_file_close(int slot);
+void cpp_modern_ft_table_open(const char *name, const char *text, int size);
+void cpp_modern_file_trace_frame();
+void cpp_modern_sound_trace_frame();
+void cpp_modern_globals_image_winmain();
+void cpp_modern_globals_image_frame();
+void cpp_modern_startup_lists_winmain();
+
+// The file trace: the Rust writer first (under 1 or 2), then the C++ (it opens no file under 1, but File::close's date stamp
+// for repeatable runs is in its close).
+void modern_ft_file_open(int slot, const char *full_path)
 {
-#ifdef TB_HELPER_SWITCH
-    return modern_rust_traces();
-#else
-    static int m = -1;
-    if (m < 0) {
-        m = modern_host() ? modern_ini_int("Debug", "RustTraces", 0) : 0;
-        if (m < 0 || m > 2)
-            m = 0;
-    }
-    return m;
-#endif
+    if (tb_rust_traces() != 0)
+        rs_tb_ft_file_open(slot, full_path);
+    cpp_modern_ft_file_open(slot, full_path);
+}
+void modern_ft_file_write(int slot, const void *buf, int len)
+{
+    if (tb_rust_traces() != 0)
+        rs_tb_ft_file_write(slot, buf, len);
+    cpp_modern_ft_file_write(slot, buf, len);
+}
+void modern_ft_file_close(int slot)
+{
+    if (tb_rust_traces() != 0)
+        rs_tb_ft_file_close(slot);
+    cpp_modern_ft_file_close(slot);
+}
+void modern_ft_table_open(const char *name, const char *text, int size)
+{
+    if (tb_rust_traces() != 0)
+        rs_tb_ft_table_open(name, text, size);
+    cpp_modern_ft_table_open(name, text, size);
+}
+void modern_file_trace_frame()
+{
+    if (tb_rust_traces() != 0)
+        rs_tb_ft_frame();
+    cpp_modern_file_trace_frame();
+}
+// The sound trace: the wrappers (sound_trace.cpp) hand each call to both writers; the frame end here.
+void modern_sound_trace_frame()
+{
+    cpp_modern_sound_trace_frame();   // the C++ writer's frame end, and the device log's (ds_trace_frame)
+    if (tb_rust_traces() != 0)
+        rs_tb_snd_frame();
+}
+// The globals image: the two writers' order under 2 needs the C++ writer's internals, so it is in globals_image.cpp.
+void modern_globals_image_winmain() { cpp_modern_globals_image_winmain(); }
+void modern_globals_image_frame() { cpp_modern_globals_image_frame(); }
+void modern_startup_lists_winmain()
+{
+    if (tb_rust_traces() != 0)
+        rs_tb_startup_lists();
+    if (tb_rust_traces() != 1)
+        cpp_modern_startup_lists_winmain();
 }
 
+extern "C" {
 // ---- experimental/repro.cpp's public functions --------------------------------------------------------------------
 int rs_tb_rp_game_seed(int drive, int cpp);
 int rs_tb_rp_clock_on(int drive, int cpp);

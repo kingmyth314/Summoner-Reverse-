@@ -23,19 +23,13 @@ static const char *text(const char *s) { return s ? s : "(null)"; }
 
 // Round 14, stage 1 (src/rust/notes/traces_b.md): under RUST_TRACES_B, [Debug] RustTraces=1 writes the file with the Rust
 // writer (src/rust/pathfinding/src/traces_b/startup.rs) instead, 2 with both (the Rust's file <file>.rs.txt).
+// The entry point is cpp_modern_startup_lists_winmain there (modern/rust_traces_b.cpp calls the Rust, then this unless 1).
 #ifdef RUST_TRACES_B
-extern "C" int tb_rust_traces();
-extern "C" void rs_tb_startup_lists();
+#define modern_startup_lists_winmain cpp_modern_startup_lists_winmain
 #endif
 
 void modern_startup_lists_winmain()
 {
-#ifdef RUST_TRACES_B
-    if (tb_rust_traces() != 0)
-        rs_tb_startup_lists();
-    if (tb_rust_traces() == 1)
-        return;
-#endif
     if (!modern_host() || modern_ini_int("Debug", "StartupLists", 0) == 0)
         return;
     char name[MAX_PATH], file[MAX_PATH];
