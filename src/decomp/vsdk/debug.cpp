@@ -24,6 +24,7 @@
 #include "engine/rust/mem_time_rust.h"
 #endif
 
+#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 void debug_error_deactivate_gr();
 
 #ifdef RUST_MEM_TIME
@@ -62,3 +63,4 @@ void DebugError(const char *file, int line, const char *msg)
 #undef MessageBoxA
 #undef exit
 #endif
+#endif // RUST_MEM_TIME_RETIRED
