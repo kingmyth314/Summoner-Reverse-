@@ -12,7 +12,27 @@
 // Images live in 32 MB device memory blocks (a first-fit list per block). An image the game replaces or frees may
 // still be read by a frame in flight, so it, its descriptor slot and its memory are freed when that frame is done.
 
-#if defined(_WIN64) && defined(MODERN_VULKAN)
+#if defined(_WIN64) && defined(MODERN_VULKAN) && !defined(RUST_HOST_VK_DRAW_RETIRED)
+// Round 14 stage 2 (2026-12-22, vk_b; src/rust/notes/vk_host.md, host-cnames.md): under RUST_HOST_VK_DRAW the Rust
+// (src/rust/pathfinding/src/host_vk_draw/) defines this unit's public names and calls these, the C++ reference, as cpp_<name>
+// under [Debug] RustHost=0. The renames come before the headers, so their declarations name the cpp_ form too.
+#ifdef RUST_HOST_VK_DRAW
+#define vk_tcache_frame_done cpp_vk_tcache_frame_done
+#define vk_tcache_init cpp_vk_tcache_init
+#define vk_tcache_close_all cpp_vk_tcache_close_all
+#define vk_tcache_bound cpp_vk_tcache_bound
+#define vk_tcache_clamps cpp_vk_tcache_clamps
+#define vk_tcache_set_clamp cpp_vk_tcache_set_clamp
+#define vk_tcache_alloc_slot cpp_vk_tcache_alloc_slot
+#define vk_tcache_free_slot cpp_vk_tcache_free_slot
+#define vk_gr_opengl_texture_init cpp_vk_gr_opengl_texture_init
+#define vk_gr_opengl_tcache_close cpp_vk_gr_opengl_tcache_close
+#define vk_gr_opengl_tcache_flush cpp_vk_gr_opengl_tcache_flush
+#define vk_gr_opengl_tcache_frame cpp_vk_gr_opengl_tcache_frame
+#define vk_gr_opengl_tcache_set cpp_vk_gr_opengl_tcache_set
+#define vk_gr_opengl_mark_texture_dirty cpp_vk_gr_opengl_mark_texture_dirty
+#define vk_gr_opengl_tcache_free cpp_vk_gr_opengl_tcache_free
+#endif
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>

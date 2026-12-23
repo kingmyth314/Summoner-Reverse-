@@ -287,3 +287,12 @@ pub mod host_ffi;
 // Round 14 stage 1 (2026-12-22, notes/ds_trace.md): the DirectSound shims' device log writer (link-build's RUST_DS_TRACE).
 #[cfg(feature = "ds_trace")]
 pub mod ds_trace;
+
+// Round 14 stage 2 (2026-12-22): the Vulkan back end in Rust. host_vk_shared: what vk_internal.h shares (vk_a); host_vk_draw: the
+// drawing half, vk_dispatch / vk_draw / vk_tcache / vk_scene_level / vk_scene_mesh (vk_b; notes/vk_host.md). ash's Vecs need alloc.
+#[cfg(feature = "host_vulkan")]
+extern crate alloc;
+#[cfg(feature = "host_vulkan")]
+pub mod host_vk_shared;
+#[cfg(feature = "host_vk_draw")]
+pub mod host_vk_draw;
