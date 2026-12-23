@@ -10,7 +10,9 @@
 //!   ([Debug] ReproCheckFile), rewritten at each epoch and every 600 frames.
 //! The public data stay defined in C++ (experimental/repro.cpp) and are written by whichever side drives.
 //!
-//! Faults: 1 the seed + 1; 2 the millisecond carry not reset at the epoch; 3 the frame counter 1 at the epoch.
+//! Faults: 1 the seed + 1; 2 the epoch's real-time ticker base not taken (it was the millisecond carry's reset until
+//! 2026-12-22: the game agent found it caught nothing, the carry being 0 at the epochs of the scenarios); 3 the frame
+//! counter 1 at the epoch.
 use super::fmt::Buf;
 use super::layout as L;
 use super::sys::*;
@@ -355,11 +357,9 @@ pub unsafe extern "C" fn rs_tb_rp_epoch(drive: c_int) {
         st.clock_us = 1000000;
         st.qpc_next = 0;
     }
-    if fault() != 2 {
-        st.ms_carry = 0.0;
-    }
+    st.ms_carry = 0.0;
     if drive == PRE {
-        E_BASES = [*ticker, *realtime];
+        E_BASES = [*ticker, if fault() == 2 { E_BASES[1] } else { *realtime }];
         return;
     }
     publish();
@@ -371,7 +371,9 @@ pub unsafe extern "C" fn rs_tb_rp_epoch(drive: c_int) {
     *unpaused = 0;
     tb_key_flush();
     exp_repro_ticker_base = *ticker;
-    exp_repro_realtime_base = *realtime;
+    if fault() != 2 {
+        exp_repro_realtime_base = *realtime;
+    }
     exp_repro_unpaused_base = *unpaused;
     let mut l: Buf<300> = Buf::new();
     l.s(b"repro: epoch ").dec(st.epochs).s(b" (seed ").s(if st.seed_set { b"" } else { b"not set, " }).dec(st.seed)

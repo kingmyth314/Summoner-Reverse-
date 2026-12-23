@@ -96,9 +96,26 @@ already prints `-0.000000` for negative zero, and a special case of mine doubled
 | Fault | Sound trace | File trace | Globals image | Start-up lists | Repro |
 |---|---|---|---|---|---|
 | 1 (a wrong seed) | FNV seed + 1 (`eax_set_listener_props` only) | FNV seed + 1: every F, O, T hash | the regions' kind written 0 | the callbacks' rva + 1 | FixedSeed + 1 |
-| 2 (a skipped field) | the float arguments of `snd_play*` left out | a save's M lines and each item's `description` P line left out | the last region left out | the cmdline lines' `found` left out | the millisecond carry not reset at the epoch |
+| 2 (a skipped field) | the float arguments of `snd_play*` left out | a save's M lines and each item's `description` P line left out | the last region left out | the cmdline lines' `found` left out | the epoch's real-time ticker base not taken *(was: the millisecond carry not reset at the epoch, which the game agent found caught nothing on 2026-12-22: the carry was 0 at the scenario's epochs)* |
 | 3 (off by one) | the frame + 1 on every line | the epoch + 1 on E lines | the image size + 1 | the element numbers + 1 | the frame counter 1 at the epoch |
 
-## Results
+## Results (Observed, the game agent, 2026-12-22; R14 game/results/traces_b-SUMMARY.txt)
 
-(Filled in from the acceptance runs.)
+- **Smoke of 68a98356** (two scenarios): sound, files, start-up lists identical; the globals image and the repro check not (above:
+  fixed in 664d5bfd).
+- **664d5bfd (main 6e4f41c9 merged), dual (`RustTraces=2`), the game agent's 30 baseline scenarios** (streamed music, 3D sound and
+  EAX, emitters, cutscenes, level changes, saves and loads, the menus; OpenGL): sound, files, globals image and start-up lists
+  byte-identical (`cmp`) with their C++ twins in all 30 (120 pairs), and `reprocheck.rs.txt` ends `differences 0` in all 30
+  (frames up to 15,269, one or two epochs).
+- **Planted faults** on writer-files-save-reload: 1: files, globals, start-up pairs differ, reprocheck 1 difference (the seed);
+  the sound pair was equal (`eax_set_listener_props`, the sound trace's only hash, is not called in it nor in
+  writer-sound-masad-eax-v2, where fault 1 also left the sound pair equal). 2: all four pairs differ; the repro check found nothing
+  (its fault 2 was then the millisecond carry, 0 at those epochs: changed to the real-time base in the next commit, see the faults
+  table). 3: all four pairs differ, reprocheck 3,555 differences.
+- **RustTraces=1 against 0, the same exe** (writer-files-save-reload, sndstream-music-loop, writer-cutscene-play; under 1 the Rust also
+  drives the repeatable runs' clock): the state traces identical (but for `# cost` lines), the file traces and start-up lists
+  identical, the sound traces the same calls by `sound-trace-diff.mjs` (their bytes differ only in the real-time answers, as between
+  any two runs), the globals images different only in the objects that differ between any two runs (the mouse at init, the input
+  counters, `acm_dll`); the log names the four Rust writers.
+- `--retire traces_b` (2ddd21b2): unresolved 0; .text kept: sound_trace.cpp 8,412 bytes (the wrappers, the hooks; none of the C++
+  writer's lines), the other four 0, the glue 1,130.
