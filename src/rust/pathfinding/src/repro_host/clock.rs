@@ -1,6 +1,7 @@
 //! The save screen's clock and the dates of written files under repeatable runs (modern/repro.cpp, include/modern/repro_time.h):
 //! `time()` everywhere except with `[Debug] FixedFrameTime`, where it is a fixed date plus the virtual clock's whole seconds. Every
 //! call is logged (summonerfix.log).
+#![cfg_attr(feature = "retired_harness", allow(unused_imports))]
 use super::{api, compared, fault, side, BOTH, CPP, K_CLOCK, RUST};
 use core::ffi::{c_int, c_void};
 

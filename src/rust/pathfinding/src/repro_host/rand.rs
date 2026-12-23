@@ -4,6 +4,7 @@
 //! **The per-thread state** is one Win32 TLS slot holding the value itself (stable Rust without std has no `thread_local`): the call
 //! count in the high half, `holdrand ^ 1` in the low half, so a new thread's zero means state 1, 0 calls. The slot's
 //! functions set the thread's last error, which the C++'s `thread_local` did not touch, so it is put back.
+#![cfg_attr(feature = "retired_harness", allow(unused_imports))]
 use super::{compared, fault, side, BOTH, CPP, K_RAND, RUST};
 use core::cell::UnsafeCell;
 use core::ffi::{c_int, c_void};

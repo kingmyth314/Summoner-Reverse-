@@ -18,7 +18,7 @@
 //! `[Debug] RustHarnessFault=1..6` (test only, this side only): 1 `srand` seeds with one more; 2 HostTrace's frame one too high; 3
 //! AllocTrace's sizes one too high; 4 the fixed clock one second late; 5 (traces_b/hooks.rs) `snd_set_volume`'s volume left out of
 //! the log; 6 (host_gl.rs) `glBindTexture` not given to the Rust GlTrace.
-#![allow(clippy::missing_safety_doc, non_upper_case_globals)]
+#![allow(clippy::missing_safety_doc, non_upper_case_globals, clashing_extern_declarations)]
 
 use core::ffi::{c_char, c_int};
 use core::sync::atomic::{AtomicI32, AtomicU64, Ordering};

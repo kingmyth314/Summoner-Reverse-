@@ -14,8 +14,25 @@ pub mod ds_trace;
 pub mod host_ds;
 #[path = "../repro_host.rs"]
 pub mod repro_host;
-#[path = "../traces_b.rs"]
-pub mod traces_b;
+/// traces_b.rs without its other writers (they need the game).
+pub mod traces_b {
+    #[path = "../../traces_b/fmt.rs"]
+    pub mod fmt;
+    #[path = "../../traces_b/layout.rs"]
+    pub mod layout;
+    #[path = "../../traces_b/layout_values.rs"]
+    pub mod layout_values;
+    #[macro_use]
+    #[path = "../../traces_b/sys.rs"]
+    pub mod sys;
+    #[path = "../../traces_b/hooks.rs"]
+    pub mod hooks;
+    #[path = "../../traces_b/imp.rs"]
+    mod imp;
+    #[path = "../../traces_b/sound.rs"]
+    pub mod sound;
+    pub use imp::*;
+}
 
 /// The Rust's rand log: entry `i` into `out`; returns the count. `start` starts it for the calling thread.
 #[no_mangle]

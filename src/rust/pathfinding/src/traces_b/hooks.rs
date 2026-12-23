@@ -10,6 +10,7 @@
 //! the `any(..)` features below.
 //!
 //! `[Debug] RustHarnessFault=5` (test only): `snd_set_volume`'s volume left out of this side's log.
+#![cfg_attr(feature = "retired_traces_b", allow(unused_imports))]
 use super::sound::*;
 use super::sys::tb_rust_traces;
 use core::ffi::{c_char, c_int, c_void};
