@@ -126,3 +126,35 @@ the two draw lists log once and return 0. Two run under every renderer, whenever
 
 ## Checks
 
+**The census** (Observed 2026-12-23, `tools/cpp-census.mjs --plain --rest` on `--retire` 82 = the survey's 80 plus `mp_stub` and `gr_stub`; unresolved 0,
+multiply defined 0):
+
+| Live in the exe | `--retire` 80 | `--retire` 82 |
+|---|---|---|
+| multiplayer functions | 619 (36,058 instructions) | **0** |
+| multiplayer data, variables | 352 (564,121 bytes) | **0** (the 6 objects, 7,296 bytes, still listed are the lamp glow's and the build stamp's: game units, above) |
+| Direct3D and Glide functions | 117 (13,473 instructions) | **0** |
+| game functions still in C++ | 108 (4,113 instructions) | 96 (548 instructions) |
+
+**In the game, against the golden traces of the settled C++ build** (Observed 2026-12-23, the `--retire` 82 exe, `tools/golden-diff.mjs`):
+`ls_core-save-load` (saves), `writer-ls-ionaext-lift` (the lift), `writer-ls-masad-newgame` (a new game), `writer-ls-grassland-korel`,
+`writer-saveload-mainmenu-v2`: state, picture, OpenGL calls, renderer calls, files, tables, screen and sound all equal. **One real difference was
+found and fixed:** the start-up list lacked `-fb2`, `-vertexfog`, `-rz` and the console command `whee`, which the Direct3D and Glide units
+register; `startup/gr_stub.rs` now does, from slots at the units' own places. No placeholder was reached in the five runs (no log line).
+
+**The console commands** (`tools/repro/mp_shared-console.txt`): the golden settled exe and the `--retire` 82 exe are identical in state (1,200
+frames), pictures and files, and wrote the same `.mlo` byte for byte. **`load_mlayout` of a file that exists crashes the game**, in the settled
+C++ build as in the Rust one, with identical traces up to the crash; also with a layout that holds only Joseph, so the crash is not in making the
+new characters (Observed). Why is Unknown (Inferred: the deletion of the level's NPCs outside a level change). Not in `game-bugs.md`: a developer command.
+
+**Direct3D, Glide and `-direct3d`** (`--retire` 82, windowed, a 480-frame walk): each logs its line, starts OpenGL and is identical to the plain
+OpenGL run in state and picture. No scenario in `tools/repro` or `testsaves` sets those renderers (searched). For `-direct3d` the test needed
+`SUMMONER_ARGS` in `tools/agent.mjs`: the game splits its command line at spaces before it looks at quotes, so a quoted exe path with spaces in it
+swallows every switch after it. That is the original's `cmdline_split`, the same in both hosts (Observed); no player has reported it, and it is
+left as it is.
+
+**What check mode compares:** the six loaders (the C++ for real, then the Rust with the C++'s handles) and `chat_reset`; the other seven are
+trace-only and covered by the difftest.
+
+**Planted faults** (`[Debug] RustMpSharedFault`): 1 the game list's scroll bar bitmap is not loaded; 2 multi.cfg is not looked for; 3 `save_mlayout`
+leaves out the horses (type 9).
