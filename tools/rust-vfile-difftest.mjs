@@ -197,7 +197,7 @@ const MUTANTS = [
   ["array", "int file_write_int16_array(", "f->write_int16(v[i]);", "f->write_int16(v[i] + 1);", "file_write_int16_array"],
   ["array", "void file_sync_int16_array(", "file_write_int16_array(f, v, count);", "file_write_int16_array(f, v, count - 1);", "file_sync_int16_array"],
 ];
-if (MUTANTS.length !== 113) { console.error(`mutant table has ${MUTANTS.length} rows, not 113`); process.exit(2); }
+if (MUTANTS.length !== 115) { console.error(`mutant table has ${MUTANTS.length} rows, not 115 (113 of round 7 and two of round 15)`); process.exit(2); }
 
 function mutate(text, defStart, find, repl) {
   const L = text.split("\n");
