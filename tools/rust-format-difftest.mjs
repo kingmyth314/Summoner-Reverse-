@@ -60,7 +60,7 @@ const run = (exe, rounds) => spawnSync(exe, [String(rounds), opt("--seed", "1"),
 
 // name, text, replacement (each text occurs once in cfmt.rs)
 const mutants = [
-  ["tie", "self.d[k] >= 5;", "self.d[k] > 5 || self.d[k] == 5 && (self.n > k + 1 || k > 0 && self.d[k - 1] & 1 == 1);"],
+  ["tie", "(self.n > k + 1 || odd)", "true"],
   ["carry", "self.point += 1;\n            } else {", "} else {"],
   ["g-threshold", "exp_form = e < -4 ||", "exp_form = e < -5 ||"],
   ["g-strip", "prec = prec.min(used.max(0) as usize);", "prec = prec.min(used.max(1) as usize);"],

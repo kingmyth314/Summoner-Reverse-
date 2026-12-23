@@ -110,10 +110,7 @@ impl Sink for Buf {
     #[inline]
     unsafe fn put(&mut self, p: *const u8, n: usize) {
         let room = n.min(self.cap - self.n);
-        for i in 0..room {
-            // Byte by byte, forwards: source and target may overlap (volatile: no memcpy).
-            self.p.add(self.n + i).write_volatile(p.add(i).read_volatile());
-        }
+        core::ptr::copy(p, self.p.add(self.n), room); // an argument may lie in the buffer
         self.n += room;
     }
     #[inline]
@@ -283,8 +280,8 @@ impl Dec {
         }
     }
 
-    /// Round to the first `keep` digits: to nearest, a tie away from zero (what the C runtime does for the options that
-    /// llvm-mingw's sprintf passes; Microsoft's own headers ask for ties to even since Windows 10 2004).
+    /// Round to the first `keep` digits: to nearest, a tie to the even digit (what the options of llvm-mingw's
+    /// sprintf ask of ucrtbase; without them it rounds a tie away from zero).
     fn round(&mut self, keep: i64) {
         if self.n == 0 || keep >= self.n as i64 {
             return;
@@ -295,7 +292,8 @@ impl Dec {
             return;
         }
         let k = keep as usize;
-        let up = self.d[k] >= 5;
+        let odd = k > 0 && self.d[k - 1] & 1 == 1;
+        let up = self.d[k] > 5 || self.d[k] == 5 && (self.n > k + 1 || odd);
         self.n = k;
         if up {
             while self.n > 0 && self.d[self.n - 1] == 9 {
@@ -449,10 +447,17 @@ impl Spec {
                 (_, _, false) => if upper { b"NAN(SNAN)" } else { b"nan(snan)" },
                 _ => if upper { b"NAN" } else { b"nan" },
             };
-            let (l, z, r) = self.pads(sign.len() + s.len(), false);
+            // The C runtime puts the point that # asks for behind the text's first character, a minus included.
+            let dot = self.alt && self.prec == Some(0) && conv | 32 != b'g';
+            let (l, z, r) = self.pads(sign.len() + s.len() + dot as usize, false);
             o.fill(b' ', l + z);
             o.put(sign);
-            o.put(s);
+            let first = if dot && !x.is_sign_negative() { 1 } else { 0 };
+            o.put(&s[..first]);
+            if dot {
+                o.put(b".");
+            }
+            o.put(&s[first..]);
             o.fill(b' ', r);
             return;
         }
@@ -729,11 +734,11 @@ unsafe fn unbounded(buf: *mut c_char, fmt: *const c_char, args: &mut dyn Args) -
     let mut o = Out { s: &mut b, n: 0 };
     let ok = run(&mut o, fmt, args);
     let n = o.n;
-    *buf.add(n) = 0;
     if !ok {
         *buf = 0;
         return -1;
     }
+    *buf.add(n) = 0;
     n as c_int
 }
 
@@ -758,10 +763,7 @@ pub unsafe fn snprintf_ms_args(buf: *mut c_char, cap: usize, fmt: *const c_char,
     let ok = run(&mut o, fmt, &mut SliceArgs(args));
     let n = o.n;
     if !buf.is_null() && b.n < cap {
-        *buf.add(b.n) = 0;
-    }
-    if !ok && !buf.is_null() && cap > 0 {
-        *buf = 0;
+        *buf.add(if ok { b.n } else { 0 }) = 0;
     }
     if !ok || !buf.is_null() && n > cap { -1 } else { n as c_int }
 }

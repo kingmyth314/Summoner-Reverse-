@@ -170,15 +170,15 @@ impl Test {
     }
 
     unsafe fn sprintf(&mut self, name: &'static str, f: &[u8], v: &[Arg]) {
-        let mut s = [0u64; 16];
-        for (i, a) in v.iter().take(16).enumerate() {
+        let mut s = [0u64; 32];
+        for (i, a) in v.iter().take(32).enumerate() {
             s[i] = a.bits;
         }
         self.a.fill(0xcc);
         self.b.fill(0xcc);
         let fp = f.as_ptr() as *const c_char;
         let ra = sprintf(self.a.as_mut_ptr() as *mut c_char, fp, s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10], s[11],
-            s[12], s[13], s[14], s[15]);
+            s[12], s[13], s[14], s[15], s[16], s[17], s[18], s[19], s[20], s[21], s[22], s[23], s[24], s[25], s[26], s[27], s[28], s[29], s[30], s[31]);
         let rb = cfmt::sprintf_args(self.b.as_mut_ptr() as *mut c_char, fp, v);
         let n = (ra.max(rb).max(0) as usize + 64).min(CAP);
         let bad = ra != rb || self.a[..n] != self.b[..n];
@@ -342,7 +342,7 @@ impl Test {
         let rb = cfmt::sscanf_args(p, fp, &d);
         self.row("sscanf", ra != rb || a != b, |_| {
             let k = (0..16).find(|i| a[*i] != b[*i]);
-            format!("\"{}\" of \"{}\": C {ra}, Rust {rb}, value {k:?} {:x?} {:x?}", show(f), show(&text), k.map(|k| &a[k][..8]), k.map(|k| &b[k][..8]))
+            format!("\"{}\" of \"{}\": C {ra}, Rust {rb}, value {k:?} {:x?} {:x?}", show(f), text.iter().flat_map(|c| std::ascii::escape_default(*c)).map(|c| c as char).collect::<String>(), k.map(|k| &a[k][..8]), k.map(|k| &b[k][..8]))
         });
     }
 }
@@ -418,7 +418,7 @@ fn main() {
             for f in &list {
                 for _ in 0..(rounds / 1000).clamp(20, 2000) {
                     match t.args(&f[..f.len() - 1]) {
-                        Some(v) if v.len() <= 16 => t.sprintf("the game's formats", f, &v),
+                        Some(v) if v.len() <= 32 => t.sprintf("the game's formats", f, &v),
                         _ => println!("  not tested: {}", show(f)),
                     }
                 }
@@ -501,7 +501,8 @@ fn main() {
                 all
             };
             let (x, y) = (read(fa), read(fb));
-            println!("  fprintf: {} bytes written", x.len());
+            let k = x.iter().zip(&y).position(|(a, b)| a != b).unwrap_or(0);
+            println!("  fprintf: {} and {} bytes written, first difference at {k}: {:?} {:?}", x.len(), y.len(), show(&x[k.saturating_sub(20)..]), show(&y[k.saturating_sub(20)..]));
             t.row("fprintf's file", x.is_empty() || x != y, |_| "the two files differ".into());
         }
         // 6. What cfmt defines and C does not: no argument is read that was not given.
