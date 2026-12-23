@@ -294,3 +294,7 @@ pub mod ds_trace;
 // Round 14 stage 2 (2026-12-22, notes/movies_host.md): the movie host (modern/bink.cpp's Bink calls, movie_play, movie_blit_frame).
 #[cfg(feature = "host_movies")]
 pub mod movies;
+
+// Round 14 stage 2 (2026-12-22, notes/ds_host.md): the DirectSound, ACM, mmio and timer shims' forwarding (link-build's RUST_HOST_DS).
+#[cfg(feature = "host_ds")]
+pub mod host_ds;
