@@ -32,6 +32,34 @@
 #include "modern/vk.h"
 #endif
 
+// Round 14 stage 2 (2026-12-22, src/rust/notes/display_host.md): with RUST_HOST_DISPLAY (--rust) this unit's public functions are
+// the C++ reference, renamed cpp_*; modern/rust_host_display.cpp defines the public names and picks [Debug] RustHost. Under
+// RUST_HOST_DISPLAY_RETIRED (--retire host_display) the unit is compiled out.
+#if defined(RUST_HOST_DISPLAY_RETIRED)
+#define HOST_DISPLAY_CPP 0
+#else
+#define HOST_DISPLAY_CPP 1
+#endif
+#if defined(RUST_HOST_DISPLAY) && HOST_DISPLAY_CPP
+#define modern_display_exclusive cpp_modern_display_exclusive
+#define modern_window_setup cpp_modern_window_setup
+#define modern_window_activate cpp_modern_window_activate
+#define modern_display_map cpp_modern_display_map
+#define modern_choose_pixel_format cpp_modern_choose_pixel_format
+#define modern_gl_viewport cpp_modern_gl_viewport
+#define modern_gl_read_pixels cpp_modern_gl_read_pixels
+#define modern_request_capture cpp_modern_request_capture
+#define modern_capture_pending cpp_modern_capture_pending
+#define modern_set_agent_cursor cpp_modern_set_agent_cursor
+#define modern_get_agent_cursor cpp_modern_get_agent_cursor
+#define modern_capture_wanted cpp_modern_capture_wanted
+#define modern_capture_bgra cpp_modern_capture_bgra
+#define modern_swap_buffers cpp_modern_swap_buffers
+#define modern_screen_to_client cpp_modern_screen_to_client
+#define modern_client_to_screen cpp_modern_client_to_screen
+#endif
+#if HOST_DISPLAY_CPP
+
 #ifndef GL_BGR_EXT
 #define GL_BGR_EXT 0x80E0
 #endif
@@ -641,3 +669,5 @@ BOOL modern_client_to_screen(HWND hwnd, POINT *p)
     }
     return ClientToScreen(hwnd, p);
 }
+
+#endif   // HOST_DISPLAY_CPP

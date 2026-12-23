@@ -216,3 +216,6 @@ fog scenarios); 3 the F lines' frame number one too high (every frame).
   `RustHost=0`. The trace's dependence on the recorder is one test (`gls_m != 2`): the Rust shims need the same "is this call
   replayed" answer from the C++ recorder (`gl_shim_mode()`), which stays C++ until the switch (plan, step 0 item 7).
 - At the switch: the glue `modern/rust_gl_trace.cpp` (settings, log, the repro counters) and the CRT file calls.
+- **Done in stage 2 (gl2, 2026-12-22): [gl_host.md](gl_host.md).** One change from the list above: the Rust shims do not call
+  `rs_gl_trace_<name>` themselves; they call the C++ `gl_shim_pre_<name>`, which records for both writers and the recorder as the C++
+  shim does, so the dual mode works in both hosts and GlTrace stays a witness that did not move.

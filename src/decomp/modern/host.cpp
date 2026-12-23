@@ -7,6 +7,33 @@
 #include <stdarg.h>
 #include "modern/modern.h"
 
+// Round 14 stage 2 (2026-12-22, src/rust/notes/display_host.md): with RUST_HOST_DISPLAY (--rust) this unit's public functions are
+// the C++ reference, renamed cpp_*; modern/rust_host_display.cpp defines the public names and picks [Debug] RustHost. Under
+// RUST_HOST_DISPLAY_RETIRED (--retire host_display) the unit is compiled out.
+#if defined(RUST_HOST_DISPLAY_RETIRED)
+#define HOST_DISPLAY_CPP 0
+#else
+#define HOST_DISPLAY_CPP 1
+#endif
+#if defined(RUST_HOST_DISPLAY) && HOST_DISPLAY_CPP
+#define modern_log cpp_modern_log
+#define modern_sum_va cpp_modern_sum_va
+#define modern_host_init cpp_modern_host_init
+#define modern_host cpp_modern_host
+#define modern_rust_traces cpp_modern_rust_traces
+#define modern_rust_host cpp_modern_rust_host
+#define modern_rust_trace_path cpp_modern_rust_trace_path
+#define modern_dir cpp_modern_dir
+#define modern_ini_path cpp_modern_ini_path
+#define modern_save_folder cpp_modern_save_folder
+#define modern_ini_int cpp_modern_ini_int
+#define modern_ini_str cpp_modern_ini_str
+// defined below, called above their definitions
+int modern_ini_int(const char *section, const char *key, int def);
+void modern_ini_str(const char *section, const char *key, const char *def, char *out, int size);
+#endif
+#if HOST_DISPLAY_CPP
+
 static bool host_on;
 static char host_dir[MAX_PATH];
 static char host_ini[MAX_PATH];
@@ -181,3 +208,5 @@ void modern_ini_str(const char *section, const char *key, const char *def, char 
 {
     GetPrivateProfileStringA(section, key, def, out, (DWORD)size, host_ini);
 }
+
+#endif   // HOST_DISPLAY_CPP

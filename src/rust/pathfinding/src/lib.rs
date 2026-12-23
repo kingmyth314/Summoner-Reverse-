@@ -250,9 +250,15 @@ pub mod editor_world;
 // Round 14 stage 1 (2026-12-22): the instruments. gl_trace: the Rust GlTrace writer (notes/gl_trace.md).
 #[cfg(feature = "gl_trace")]
 pub mod gl_trace;
+// Round 14 stage 2 (2026-12-22, notes/keys_host.md): the keys host (modern/keys.cpp, experimental/controller.cpp).
+#[cfg(feature = "host_keys")]
+pub mod host_keys;
 // traces_b: the sound and file traces, the globals image, the start-up lists, the repeatable runs' clock (notes/traces_b.md).
 #[cfg(feature = "traces_b")]
 pub mod traces_b;
+// Round 14 stage 2: the host lane display (modern/display.cpp, gamma.cpp, host.cpp; notes/display_host.md).
+#[cfg(feature = "host_display")]
+pub mod host_display;
 // Round 14 stage 1 (2026-12-22): the instruments in Rust. The table image writer (modern/table_image.cpp; notes/table_image.md).
 #[cfg(feature = "table_image")]
 pub mod table_image;
@@ -287,6 +293,32 @@ pub mod host_ffi;
 // Round 14 stage 1 (2026-12-22, notes/ds_trace.md): the DirectSound shims' device log writer (link-build's RUST_DS_TRACE).
 #[cfg(feature = "ds_trace")]
 pub mod ds_trace;
+
+// Round 14 stage 2 (2026-12-22, notes/gl_host.md): the OpenGL shims' forwarding and gr_opengl_set_pixel_format (link-build's
+// RUST_HOST_GL); its pure parts alone for cargo test.
+#[cfg(feature = "host_gl")]
+pub mod host_gl;
+#[cfg(all(test, not(feature = "host_gl")))]
+#[path = "host_gl/pure.rs"]
+mod host_gl_pure;
+
+// Round 14 stage 2 (2026-12-22, notes/vk_host.md): the Vulkan back end's shared state (vk_a with vk_b), and vk_a's device and post passes.
+#[cfg(feature = "host_vulkan")]
+pub mod host_vk_shared;
+#[cfg(feature = "host_vk_device")]
+pub mod host_vk_device;
+
+// Round 14 stage 2 (2026-12-22, notes/movies_host.md): the movie host (modern/bink.cpp's Bink calls, movie_play, movie_blit_frame).
+#[cfg(feature = "host_movies")]
+pub mod movies;
+
+// Round 14 stage 2 (2026-12-22, notes/ds_host.md): the DirectSound, ACM, mmio and timer shims' forwarding (link-build's RUST_HOST_DS).
+#[cfg(feature = "host_ds")]
+pub mod host_ds;
+
+// Round 14 stage 2 (2026-12-22, notes/jpeg.md): libjpeg 6b's compression path (link-build's RUST_HOST_JPEG).
+#[cfg(feature = "host_jpeg")]
+pub mod host_jpeg;
 
 // Round 14 stage 2 (2026-12-22, notes/features_host.md): the features of experimental/ (except the controller and repro) in Rust.
 #[cfg(feature = "host_features")]

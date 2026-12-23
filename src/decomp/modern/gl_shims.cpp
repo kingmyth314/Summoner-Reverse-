@@ -846,7 +846,7 @@ extern "C" void gl_trace_frame(void)
 #else
 #define GLT_RS(rs)
 #endif
-#define GLT(record, rs) \
+#define GLT_BODY(record, rs, ret) \
     if (gls_active) { \
         if (gls_active < 0) \
             gls_init(); \
@@ -855,10 +855,12 @@ extern "C" void gl_trace_frame(void)
             record; \
             GLT_RS(rs) \
             if (gls_m == 2) \
-                return; \
+                return ret; \
         } \
     }
+#define GLT(record, rs) GLT_BODY(record, rs, )
 #else   // not FIXED_BUILD: the shims only pass the calls on
+#define GLT_BODY(record, rs, ret)
 #define GLT(record, rs)
 extern "C" {
 void gl_trace_frame(void) {}
@@ -876,6 +878,82 @@ void gl_shim_resume(void) {}
 #endif
 
 // ---- the shims ----------------------------------------------------------------------------------------------------------
+// Round 14 stage 2 (gl2, 2026-12-22; src/rust/notes/gl_host.md): under RUST_HOST_GL the public names gl_shim_* are the Rust's
+// (src/rust/pathfinding/src/host_gl.rs), which picks [Debug] RustHost: 0 calls the C++ shims below, renamed cpp_gl_shim_*;
+// 1 calls gl_shim_pre_<name> (the record of the trace writers and the recorder, exactly the C++ shim's part before the call;
+// 0 back: a replay, the call is not made), then makes the call itself and gives the answers to the gl_shim_post_* hooks.
+// Under RUST_HOST_GL_RETIRED (the rehearsal) the cpp_* forwarding is compiled out; the hooks stay.
+#ifdef RUST_HOST_GL
+#define GL_SHIM_PUBLIC(name) cpp_gl_shim_##name
+#else
+#define GL_SHIM_PUBLIC(name) gl_shim_##name
+#endif
+// How often the game has cleared: a frame without a clear shows what the window's buffer held before (modern/pix_trace.cpp).
+// The Rust shim counts it too.
+extern "C" unsigned gl_shim_clears;
+unsigned gl_shim_clears;
+#ifdef RUST_HOST_GL
+#define GL_SHIM_PRE(name, params, args) \
+    extern "C" int gl_shim_pre_##name params \
+    { \
+        GLT_BODY(glt_##name args, rs_gl_trace_##name args, 0) \
+        return 1; \
+    }
+GL_SHIM_VOID_ENTRIES(GL_SHIM_PRE)
+#undef GL_SHIM_PRE
+// The answers the recorder notes after the real call (as call_glReadPixels / call_glGetIntegerv below).
+extern "C" void gl_shim_post_glReadPixels(GLsizei w, GLsizei h, GLenum format, GLenum type, GLvoid *pixels)
+{
+#ifdef FIXED_BUILD
+    if (gls_active > 0)
+        gls_note(pixels, image_size(w, h, format, type));
+#endif
+}
+extern "C" void gl_shim_post_glGetIntegerv(GLenum pname, GLint *params)
+{
+#ifdef FIXED_BUILD
+    if (gls_active > 0)
+        gls_note(params, query_size(pname));
+#endif
+}
+// gl_shim_glGetString's part before the call: 0 a replay (*answer set from the record), 1 make the call and pass the answer
+// to gl_shim_post_glGetString.
+extern "C" int gl_shim_pre_glGetString(GLenum name, const GLubyte **answer)
+{
+#ifdef FIXED_BUILD
+    if (gls_active < 0)
+        gls_init();
+    if (gls_active > 0) {
+        gls_enter();
+        ints("GetString", T_QUERY, 1, name);
+#ifdef RUST_GL_TRACE
+        GLT_RS(rs_gl_trace_glGetString(name))
+#endif
+        if (gls_m == 2) {
+            const GLubyte *s = NULL;
+            gls_answer(&s, sizeof s);
+            *answer = s;
+            return 0;
+        }
+    }
+#endif
+    (void)name;
+    (void)answer;
+    return 1;
+}
+extern "C" void gl_shim_post_glGetString(const GLubyte *s)
+{
+#ifdef FIXED_BUILD
+    if (gls_active > 0)
+        gls_note(&s, sizeof s);
+#endif
+    (void)s;
+}
+// [Debug] RustGlFault=1..3 (test only; the Rust host's forwarding only; gl_host.md): read once by the Rust.
+extern "C" int gl_shim_rs_fault(void) { return modern_host() ? modern_ini_int("Debug", "RustGlFault", 0) : 0; }
+#endif // RUST_HOST_GL
+
+#ifndef RUST_HOST_GL_RETIRED
 // The game's viewport and read-back go through the host's scaling (modern/display.cpp). An answer is noted for the replay.
 static inline void call_glViewport(GLint x, GLint y, GLsizei w, GLsizei h) { modern_gl_viewport(x, y, w, h); }
 static inline void call_glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum type, GLvoid *pixels)
@@ -894,23 +972,30 @@ static inline void call_glGetIntegerv(GLenum pname, GLint *params)
         gls_note(params, query_size(pname));
 #endif
 }
-// How often the game has cleared: a frame without a clear shows what the window's buffer held before (modern/pix_trace.cpp).
-extern "C" unsigned gl_shim_clears;
-unsigned gl_shim_clears;
 static inline void call_glClear(GLbitfield mask) { gl_shim_clears++; glClear(mask); }
 #define glClear call_glClear
 #define glViewport call_glViewport
 #define glReadPixels call_glReadPixels
 #define glGetIntegerv call_glGetIntegerv
+// (the name pasted in the macro itself, never passed on: glClear and its like are macros by now)
+#ifdef RUST_HOST_GL
+#define GL_SHIM_DEFINE(name, params, args) \
+    extern "C" void cpp_gl_shim_##name params \
+    { \
+        GLT(glt_##name args, rs_gl_trace_##name args) \
+        name args; \
+    }
+#else
 #define GL_SHIM_DEFINE(name, params, args) \
     extern "C" void gl_shim_##name params \
     { \
         GLT(glt_##name args, rs_gl_trace_##name args) \
         name args; \
     }
+#endif
 GL_SHIM_VOID_ENTRIES(GL_SHIM_DEFINE)
 
-extern "C" const GLubyte *gl_shim_glGetString(GLenum name)
+extern "C" const GLubyte *GL_SHIM_PUBLIC(glGetString)(GLenum name)
 {
 #ifdef FIXED_BUILD
     if (gls_active < 0)
@@ -933,5 +1018,6 @@ extern "C" const GLubyte *gl_shim_glGetString(GLenum name)
 #endif
     return glGetString(name);
 }
+#endif // RUST_HOST_GL_RETIRED
 
 #endif // GL_SHIMS

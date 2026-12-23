@@ -1,0 +1,294 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round 14 stage 2 (display, 2026-12-22), WRITTEN WITHOUT A RUN: the first visit of writer-options-playmenu (frames 0 to 3,340: Esc, Options,
+# every knob and box, the gamma knob 1.0 -> 1.75 -> 1.0, Cancel) with its positions moved from the 2560x1440 borderless test window to a
+# [Display] Mode=Window window of 1600x1200 (WindowWidth / WindowHeight, the defaults; it fits a 2560x1440 screen): a capture pixel of
+# the borderless window, cx = 160 + 0.9375 gx, cy = 0.9375 gy, becomes x = (cx - 160) * 5 / 6, y = cy * 5 / 6 here (0.78125 gx, the game
+# being 1024x768). Made mechanically by the display lane (the original positions were never run in a window: the desk block of
+# 2026-12-22 found the original scenario never opens the options screen there). For the lead block only: Mode=Window with
+# Brightness=Ramp sets the monitor ramp (gamma 1.75 at most), restored when the gamma is back at 1.0 and at exit. Cancel saves nothing
+# (summoner.cfg is not written); visits 2 and 3 of the original are left out. 3,400 frames.
+#ini Display Mode=Window
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=4200
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=4200
+atframe 120
+info
+postkey Esc
+atframe 160
+move 398 348
+atframe 180
+click 398 348
+atframe 240
+info
+capture opp-a
+atframe 260
+move 147 125
+atframe 280
+down left
+atframe 290
+move 162 125
+atframe 300
+move 176 125
+atframe 310
+move 191 125
+atframe 320
+up left
+atframe 350
+capture opp-b
+atframe 360
+move 191 125
+atframe 380
+down left
+atframe 390
+move 148 125
+atframe 400
+move 106 125
+atframe 410
+move 63 125
+atframe 420
+up left
+atframe 440
+move 73 125
+atframe 460
+down left
+atframe 470
+move 98 125
+atframe 480
+move 123 125
+atframe 490
+move 147 125
+atframe 500
+up left
+atframe 530
+move 147 179
+atframe 550
+down left
+atframe 560
+move 173 179
+atframe 570
+move 199 179
+atframe 580
+move 225 179
+atframe 590
+up left
+atframe 620
+capture opp-c
+atframe 630
+move 220 179
+atframe 650
+down left
+atframe 660
+move 196 179
+atframe 670
+move 171 179
+atframe 680
+move 147 179
+atframe 690
+up left
+atframe 720
+move 253 419
+atframe 740
+down left
+atframe 750
+move 294 419
+atframe 760
+move 337 419
+atframe 770
+move 378 419
+atframe 780
+up left
+atframe 810
+capture opp-d
+atframe 820
+move 378 419
+atframe 840
+down left
+atframe 850
+move 330 419
+atframe 860
+move 282 419
+atframe 870
+move 233 419
+atframe 880
+up left
+atframe 910
+move 605 549
+atframe 930
+down left
+atframe 940
+move 638 549
+atframe 950
+move 671 549
+atframe 960
+move 703 549
+atframe 970
+up left
+atframe 1000
+capture opp-e
+atframe 1010
+move 698 549
+atframe 1030
+down left
+atframe 1040
+move 667 549
+atframe 1050
+move 636 549
+atframe 1060
+move 605 549
+atframe 1070
+up left
+atframe 1100
+capture opp-f
+atframe 1140
+move 205 275
+atframe 1160
+click 205 275
+atframe 1200
+move 129 275
+atframe 1220
+click 129 275
+atframe 1260
+move 129 378
+atframe 1280
+click 129 378
+atframe 1320
+move 205 378
+atframe 1340
+click 205 378
+atframe 1380
+move 306 378
+atframe 1400
+click 306 378
+atframe 1440
+move 406 378
+atframe 1460
+click 406 378
+atframe 1500
+move 124 425
+atframe 1520
+click 124 425
+atframe 1560
+move 200 425
+atframe 1580
+click 200 425
+atframe 1620
+move 338 485
+atframe 1640
+click 338 485
+atframe 1680
+move 338 508
+atframe 1700
+click 338 508
+atframe 1740
+move 232 485
+atframe 1760
+click 232 485
+atframe 1800
+move 195 557
+atframe 1820
+click 195 557
+atframe 1860
+move 332 557
+atframe 1880
+click 332 557
+atframe 1920
+move 545 178
+atframe 1940
+click 545 178
+atframe 1980
+move 545 201
+atframe 2000
+click 545 201
+atframe 2040
+move 545 223
+atframe 2060
+click 545 223
+atframe 2100
+move 727 178
+atframe 2120
+click 727 178
+atframe 2160
+move 727 201
+atframe 2180
+click 727 201
+atframe 2220
+move 727 223
+atframe 2240
+click 727 223
+atframe 2280
+move 568 278
+atframe 2300
+click 568 278
+atframe 2340
+move 693 278
+atframe 2360
+click 693 278
+atframe 2400
+move 701 343
+atframe 2420
+click 701 343
+atframe 2460
+move 701 343
+atframe 2480
+click 701 343
+atframe 2520
+move 701 365
+atframe 2540
+click 701 365
+atframe 2580
+move 701 365
+atframe 2600
+click 701 365
+atframe 2640
+move 530 423
+atframe 2660
+click 530 423
+atframe 2700
+move 628 423
+atframe 2720
+click 628 423
+atframe 2760
+move 732 423
+atframe 2780
+click 732 423
+atframe 2820
+move 628 476
+atframe 2840
+click 628 476
+atframe 2880
+move 732 476
+atframe 2900
+click 732 476
+atframe 2940
+move 530 476
+atframe 2960
+click 530 476
+atframe 3000
+move 511 524
+atframe 3020
+click 511 524
+atframe 3060
+move 587 524
+atframe 3080
+click 587 524
+atframe 3120
+move 755 524
+atframe 3140
+click 755 524
+atframe 3180
+move 679 524
+atframe 3200
+click 679 524
+atframe 3240
+capture opp-g
+atframe 3260
+move 761 37
+atframe 3280
+click 761 37
+atframe 3340
+info
+capture opp-h
+atframe 3400
+info
