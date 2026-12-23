@@ -24,7 +24,11 @@
 #include "modern/modern.h"
 #include "modern/vk.h"
 
-// ---- function pointers (vk_device.cpp loads them) ----
+// Round 14 stage 2 (2026-12-22, src/rust/notes/vk_host.md): every declaration below has C linkage, so the Rust host
+// (src/rust/pathfinding/src/host_vk_*) defines and calls them by their plain names (vk_a and vk_b's boundary).
+extern "C" {
+
+// ---- function pointers (vk_device.cpp loads them; under RUST_HOST_VK_DEVICE the Rust defines them) ----
 #define VK_INSTANCE_FUNCS(X) \
     X(vkDestroyInstance) X(vkEnumeratePhysicalDevices) X(vkGetPhysicalDeviceProperties) \
     X(vkGetPhysicalDeviceFeatures2) X(vkGetPhysicalDeviceQueueFamilyProperties) \
@@ -221,4 +225,5 @@ extern VkDescriptorSet vk_texture_set;
 #define VK_MAX_TEXTURES 4096                   // descriptor slots, more than MAX_BITMAPS (2800)
 
 void vk_log(const char *fmt, ...);
+}   // extern "C"
 #endif

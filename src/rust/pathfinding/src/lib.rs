@@ -291,6 +291,12 @@ pub mod host_ffi;
 #[cfg(feature = "ds_trace")]
 pub mod ds_trace;
 
+// Round 14 stage 2 (2026-12-22, notes/vk_host.md): the Vulkan back end's shared state (vk_a with vk_b), and vk_a's device and post passes.
+#[cfg(feature = "host_vulkan")]
+pub mod host_vk_shared;
+#[cfg(feature = "host_vk_device")]
+pub mod host_vk_device;
+
 // Round 14 stage 2 (2026-12-22, notes/movies_host.md): the movie host (modern/bink.cpp's Bink calls, movie_play, movie_blit_frame).
 #[cfg(feature = "host_movies")]
 pub mod movies;
