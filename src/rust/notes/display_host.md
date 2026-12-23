@@ -85,4 +85,17 @@ change; the Rust keeps the C++ behaviour. A window-mode ramp run needs window-mo
 
 ## Results
 
-(filled in as the checks come back)
+**Builds (Observed 2026-12-22, commit 04f406cb):** `--rust`, `--rust-check` and `--retire host_display` each `unresolved 0; multiply defined 0`
+(x64 clang, experimental). The rehearsal: `retired host_display: .text kept modern/display.cpp 0, modern/gamma.cpp 0, modern/host.cpp 0,
+modern/rust_host_display.cpp 1029 bytes`. In the `--rust` map the public `modern_rust_host` / `modern_rust_traces` are the Rust object's and
+`cpp_modern_rust_host` / `cpp_modern_rust_traces` the C++'s. Not built by this lane: plain, settled and the 32-bit builds (the units compile
+there as before: no define of this lane reaches them; Inferred).
+
+**Difftest (Observed 2026-12-22, 0f1117f4):** 200,000 cases, every row 0 differences (map 200,000; window_rect 50,000; viewport 200,000; box
+12,500; capture 24,734; bmp 12,367; scan 3,125 address tables; sum_va 25,000; log 50,000; fmt 400,000; ramp 12,500; fnv 12,500). Mutants: 18 of
+18 caught (`sumva-size` only after the look-ups were also aimed at a row's end, 0f1117f4). Found on the way, in the test, not the port: two
+equal Sum.exe addresses in a table sort differently under `qsort` and Rust's `sort_unstable` (the look-up then finds another row); the
+`.addr` files have none twice (Observed: 8,783 rows, 0 repeated), and the difftest now writes distinct ones. `cargo test --features
+host_display host_display`: 6 passed.
+
+**In the game:** asked of game2 (`R14\game2\requests.md`, 23:00); results in `R14\game2\results\display-SUMMARY.txt`.
