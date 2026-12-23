@@ -123,6 +123,7 @@ pf_edge *pf_border_edges;                     // 0x2460cb4
 pf_wall *pf_walls;                            // 0x2460cb8
 #endif   // data-to-rust
 
+#ifndef RUST_PFGEOM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PFGEOM
 // The Rust pilot: vector2::from_xz's body (below) as a free function; modern/rust_pfgeom.cpp defines the member.
 void cpp_vector2_from_xz(vector2 *self, const vector3 *v)
@@ -881,3 +882,4 @@ int pf_layer_from_edges(int layer_a, int layer_b, const vector3 *pos)
     }
     return layer_b;
 }
+#endif // RUST_PFGEOM_RETIRED
