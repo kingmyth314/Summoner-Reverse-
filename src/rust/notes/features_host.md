@@ -63,4 +63,12 @@ tests and scaling (500,000).
 
 ## Results
 
-(below, as they come)
+**Builds (Observed 2026-12-22, commit a5324e25 = e2e56b0c + helper 9e96e175 + this lane):** `--rust`, `--rust-check`, `--retire host_features`
+("retired host_features: .text kept" 0 for all nine units), settled (`--define SETTLE_UNINIT`), plain x64, the VC6 experimental build and the
+32-bit clang experimental build: each `unresolved 0; multiply defined 0`. In the `--rust` exe's map the public names (`_Z12ui_gr_bitmapiiiN2gr4ModeE` ...)
+are in the Rust object and the `cpp_*` in the C++ objects. `tools/docs-check.mjs`: 0 problems. The strict sweep (`VC6_STRICT=1`): 5,618 matched, 0 lost
+(experimental.h changed only inside `FIXED_BUILD`).
+
+**Difftest (Observed 2026-12-22):** 0 differences over the cases above (2.5 s). Mutants: 29 of 29 caught. Three first candidates were equivalent
+and replaced or dropped (Observed: 0 differences each, and the reason holds on reading): `h >= 768` for the y shift (768 - 768 = 0), `w < nw` in
+the upscale test (w = nw with h > nh fails the ratio test anyway), and a more exact pi in the fov (it cancels to float precision).
