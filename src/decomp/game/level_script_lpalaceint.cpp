@@ -152,6 +152,7 @@ GameTimer ls_lpalaceint_sneak_frame_timer;
 #endif   // data-to-rust
 #endif
 
+#ifndef RUST_LS_TEMPLES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f2ac0  Confidence: exact. level_script_table init.
 void ls_lpalaceint_init()
 {
@@ -381,10 +382,12 @@ void ls_lpalaceint_sneak_frame()
         break;
     }
 }
+#endif // RUST_LS_TEMPLES_RETIRED
 
 #ifdef RUST_LS_TEMPLES
 #define ls_lpalaceint_guard_in_group cpp_ls_lpalaceint_guard_in_group
 #endif
+#ifndef RUST_LS_TEMPLES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f34a0  Confidence: exact (the list and count as two conditionals; the code builds the count
 // branch-free: `neg al / sbb / and -3 / add 7`). A palace guard (type 4, species 0x22) named in the upper
 // list (4) or the lower list (7).
@@ -584,3 +587,4 @@ char ls_lpalaceint_use(const char *name)
         script_party_member_say("Flece", XSTR("I'm not leaving until I find Yago.", 547), 5.0f);
     return 0;
 }
+#endif // RUST_LS_TEMPLES_RETIRED

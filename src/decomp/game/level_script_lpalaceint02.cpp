@@ -42,6 +42,7 @@ bool ls_lpalaceint02_sgintro_done;                   // 0x257e9fc
 bool ls_lpalaceint02_bothdead_done;                  // 0x257e9fd
 #endif   // data-to-rust
 
+#ifndef RUST_LS_TEMPLES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f2450  Confidence: exact. level_script_table init (stage 16). Joseph and Flece leave the party until
 // the scrolls are found; the world map exit is closed while Sornehan or Galienne lives (the dead ones are
 // disabled); after bothdead the music flags are preset.
@@ -134,3 +135,4 @@ char ls_lpalaceint02_use(const char *name)
         script_party_member_say("Jekhar", XSTR("We're not leaving without the Khosani scrolls.", 548), 5.0f);
     return 0;
 }
+#endif // RUST_LS_TEMPLES_RETIRED
