@@ -27,6 +27,22 @@
 #include "modern/modern.h"
 #include "summoner/summoner.h"
 
+// Round 14 stage 2 (2026-12-22, src/rust/notes/display_host.md): with RUST_HOST_DISPLAY (--rust) this unit's public functions are
+// the C++ reference, renamed cpp_*; modern/rust_host_display.cpp defines the public names and picks [Debug] RustHost. Under
+// RUST_HOST_DISPLAY_RETIRED (--retire host_display) the unit is compiled out.
+#if defined(RUST_HOST_DISPLAY_RETIRED)
+#define HOST_DISPLAY_CPP 0
+#else
+#define HOST_DISPLAY_CPP 1
+#endif
+#if defined(RUST_HOST_DISPLAY) && HOST_DISPLAY_CPP
+#define modern_brightness cpp_modern_brightness
+#define modern_speed_badge cpp_modern_speed_badge
+#define modern_brightness_pass_gamma cpp_modern_brightness_pass_gamma
+#define modern_speed_badge_factor cpp_modern_speed_badge_factor
+#endif
+#if HOST_DISPLAY_CPP
+
 #if defined(MODERN_BUILD)
 
 #ifndef GL_CLAMP_TO_EDGE
@@ -336,3 +352,5 @@ void modern_speed_badge(HDC dc, int cw, int ch, int off_x, int off_y, double sca
 }
 
 #endif
+
+#endif   // HOST_DISPLAY_CPP
