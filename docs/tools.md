@@ -1207,6 +1207,18 @@ Notes: [src/rust/notes/gl_trace.md](https://github.com/kingmyth314/Summoner-Reve
 | `node tools/rust-gl_trace-difftest.mjs [--seeds N (8)] [--frames F (3000)] [--fmt N (400000)] [--no-run] [--keep]` | the real `modern/gl_shims.cpp` and the Rust writer on random calls of all 48 entry points (with check-mode replays among them), out of the game: the Rust `%g` / `%.9g` against `_snprintf`; per seed the `RustTraces=2` pair identical and `RustTraces=0` against `1` identical; each planted fault caught. Links an exe: run it through the build lock |
 | `[Debug] RustGlTraceFault=1\|2\|3` (test only) | the Rust writer only: 1 a wrong seed of an upload's pixel hash; 2 the fog colour's alpha left out of `Fogfv`; 3 the F lines' frame number one too high. Caught by comparing the `RustTraces=2` pair |
 
+### Round 14 stage 2, the OpenGL shims in Rust (gl2, added 2026-12-22)
+
+Notes: [src/rust/notes/gl_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/gl_host.md). Builds with
+`RUST_HOST_GL` (`--rust`, `--rust-check`, `--retire`): the 48 `gl_shim_*` entry points and `gr_opengl_set_pixel_format` are Rust
+(`src/rust/pathfinding/src/host_gl.rs`); `[Debug] RustHost=0` runs the C++ shims (`cpp_gl_shim_*`) in the same exe. GlTrace and the
+check-mode recorder record before the call in both hosts, so they compare the two; PixTrace and captures compare the pixels.
+
+| Command or key | What |
+|---|---|
+| `[Debug] RustGlFault=1\|2\|3` (test only; `RustHost=1` only) | a fault in the Rust forwarding, after the record: 1 the blend function's `GL_ONE_MINUS_SRC_ALPHA` destination factor passed as `GL_ONE`; 2 `GL_TEXTURE_ENV_MODE` `GL_MODULATE` passed as `GL_REPLACE`; 3 `GL_TEXTURE_MAG_FILTER` `GL_LINEAR` passed as `GL_NEAREST`. PixTrace and the captures must differ, GlTrace stays identical |
+| `node tools/rust-host_gl-difftest.mjs [--seeds N (6)] [--frames F (300)] [--no-run] [--keep]` | the real `modern/gl_shims.cpp` (with `RUST_HOST_GL`) and the Rust shims (rustc alone, windows-sys from a cargo build in `build/`) drawing random frames through every entry point into a real OpenGL context of a hidden window, each frame read back through `gl_shim_glReadPixels` and hashed, with check-mode records and replays: per seed `RustHost=0` twice (repeatable) and `1`, frames and the C++ GlTrace identical, no pixel changed by a replay; each `RustGlFault` caught by the pixels and not by GlTrace; under `RustHost=0` the key changes nothing. Needs a `--rust` build first; links an exe: run it through the build lock |
+
 ### Round 14, traces_a (added 2026-12-22): the screen trace, GrTrace and PixTrace writers in Rust
 
 Notes: [src/rust/notes/traces_a.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/traces_a.md).

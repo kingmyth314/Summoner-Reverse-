@@ -294,6 +294,14 @@ pub mod host_ffi;
 #[cfg(feature = "ds_trace")]
 pub mod ds_trace;
 
+// Round 14 stage 2 (2026-12-22, notes/gl_host.md): the OpenGL shims' forwarding and gr_opengl_set_pixel_format (link-build's
+// RUST_HOST_GL); its pure parts alone for cargo test.
+#[cfg(feature = "host_gl")]
+pub mod host_gl;
+#[cfg(all(test, not(feature = "host_gl")))]
+#[path = "host_gl/pure.rs"]
+mod host_gl_pure;
+
 // Round 14 stage 2 (2026-12-22, notes/vk_host.md): the Vulkan back end's shared state (vk_a with vk_b), and vk_a's device and post passes.
 #[cfg(feature = "host_vulkan")]
 pub mod host_vk_shared;
