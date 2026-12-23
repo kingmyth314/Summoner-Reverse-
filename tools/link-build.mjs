@@ -498,7 +498,7 @@ if (defines.includes("MODERN_BUILD")) {
   for (const f of existsSync(mdir) ? readdirSync(mdir).filter((n) => n.endsWith(".cpp")).sort() : []) {
     const cpp = join(mdir, f), obj = join(objDir, "modern_" + f.replace(/\.cpp$/, ".obj"));
     objs.push(obj);
-    const vk = /^vk_/.test(f);
+    const vk = /^(vk_|rust_host_vk_)/.test(f);   // with the Vulkan host parts' glue (round 14 stage 2: rust_host_vk_device, rust_host_vk_draw)
     if (fresh(obj, cpp) && !(f === "bink.cpp" && flag("--recompile")) && !(vk && statSync(obj).mtimeMs < shadersNewest)) continue;
     const text = runClang(cpp, obj, [...defines, ...(vk && vulkanSdk ? ["MODERN_VULKAN"] : [])],
       [...decompIncludes(), ...(ffmpegInclude ? [ffmpegInclude] : []), ...(vk ? vkIncludes : [])]);
