@@ -49,7 +49,8 @@
 // (options: "S12", the edited values "O12", "B12"), 20 (assess: "S20", "B20"), 21 (credits: "S21"); and whenever shown
 // the tutorial hint ("T0"), and every frame on the world map (cur_level_index 4: "WM", the markers "WL <i>"). Left out
 // of the hash: the blink phases (RealtimeTimers) and the save rows' times (printed in R8 as "t", not hashed).
-#ifdef FIXED_BUILD
+#if defined(FIXED_BUILD) && !defined(RUST_TRACES_A_RETIRED)
+// (Not with RUST_TRACES_A_RETIRED: link-build --retire traces_a, the rehearsal exe without the C++ writer; round 14, 2026-12-22.)
 
 #include <windows.h>
 #include <stdio.h>

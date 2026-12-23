@@ -29,7 +29,8 @@
 // used it would move the game's own blocks (src/rust/notes/gl_trace.md).
 #include "modern/modern.h"
 
-#if defined(FIXED_BUILD) && defined(MODERN_BUILD) && defined(_WIN64)
+#if defined(FIXED_BUILD) && defined(MODERN_BUILD) && defined(_WIN64) && !defined(RUST_TRACES_A_RETIRED)
+// (Not with RUST_TRACES_A_RETIRED: link-build --retire traces_a, the rehearsal exe without the C++ writer; round 14, 2026-12-22.)
 
 #include <windows.h>
 #include <GL/gl.h>

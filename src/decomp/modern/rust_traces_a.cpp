@@ -83,7 +83,15 @@ extern "C" int ta_lobj_face_probe(void)
     return w;
 }
 
-// [Debug] RustTraces, once.
+// [Debug] RustTraces, once. With RUST_TRACES_A_RETIRED (link-build --retire traces_a: the C++ writers are not compiled, the
+// rehearsal of round 14) always 1, and every call of a C++ writer below (CPP_W) is left out.
+#ifdef RUST_TRACES_A_RETIRED
+#define CPP_W(call) ((void)0)
+#define CPP_W_BOOL(call) false
+#else
+#define CPP_W(call) call
+#define CPP_W_BOOL(call) (call)
+#endif
 extern "C" int ta_rust_traces(void)
 {
     static int mode = -1;
@@ -91,6 +99,9 @@ extern "C" int ta_rust_traces(void)
         mode = modern_rust_traces();
         if (mode < 0 || mode > 2)
             mode = 0;
+#ifdef RUST_TRACES_A_RETIRED
+        mode = 1;
+#endif
     }
     return mode;
 }
@@ -128,8 +139,12 @@ static_assert(sizeof(ta_field) == 24, "ta_field");
 
 // ---- the screen trace ----
 void cpp_modern_screen_trace_frame();
+#ifndef RUST_TRACES_A_RETIRED
 extern void (*cpp_exp_ui_draw_hook)(char kind, int bm, const char *text, const int *iv, int ni, const float *fv, int nf,
                                     const gr::Mode *mode);
+#else
+static void (*const cpp_exp_ui_draw_hook)(char, int, const char *, const int *, int, const float *, int, const gr::Mode *) = NULL;
+#endif
 void (*exp_ui_draw_hook)(char kind, int bm, const char *text, const int *iv, int ni, const float *fv, int nf,
                          const gr::Mode *mode);
 static bool ta_rs_draws;
@@ -139,7 +154,7 @@ static void ta_draw(char kind, int bm, const char *text, const int *iv, int ni, 
                     const gr::Mode *mode)
 {
     if (cpp_exp_ui_draw_hook)
-        cpp_exp_ui_draw_hook(kind, bm, text, iv, ni, fv, nf, mode);
+        CPP_W(cpp_exp_ui_draw_hook(kind, bm, text, iv, ni, fv, nf, mode));
     if (ta_rs_draws)
         rs_screen_trace_draw(kind, bm, text, iv, ni, fv, nf, (const unsigned *)mode);
 }
@@ -148,7 +163,7 @@ void modern_screen_trace_frame()
 {
     int m = ta_rust_traces();
     if (m != 1)
-        cpp_modern_screen_trace_frame();   // its first call reads the keys and sets cpp_exp_ui_draw_hook
+        CPP_W(cpp_modern_screen_trace_frame());   // its first call reads the keys and sets cpp_exp_ui_draw_hook
     if (m != 0) {
         rs_screen_trace_frame();
         ta_rs_draws = rs_screen_trace_draws_on() != 0;
@@ -157,12 +172,17 @@ void modern_screen_trace_frame()
 }
 
 // ---- GrTrace (vk_dispatch.cpp calls these at depth 0 while grt_on != 0) ----
+#ifdef RUST_TRACES_A_RETIRED
+int grt_on = -1;            // gr_trace.cpp's, which is not compiled then
+int grt_depth;
+#else
 extern int grt_on;
+#endif
 #define GRT_SIDES(cpp_call, rs_call) \
     { \
         int m = ta_rust_traces(); \
         if (m != 1) \
-            cpp_call; \
+            CPP_W(cpp_call); \
         if (m != 0) { \
             rs_call; \
             if (m == 1) \
@@ -244,7 +264,7 @@ void modern_gr_trace_frame()
 {
     int m = ta_rust_traces();
     if (m != 1)
-        cpp_modern_gr_trace_frame();   // also [Debug] GlTrace's frame (gl_trace_frame)
+        CPP_W(cpp_modern_gr_trace_frame());   // also [Debug] GlTrace's frame (gl_trace_frame)
     else
         gl_trace_frame();
     if (m != 0) {
@@ -264,7 +284,7 @@ static bool ta_pix_cpp, ta_pix_rs;   // this picture is wanted by the C++ / the 
 bool modern_pix_trace_wanted()
 {
     int m = ta_rust_traces();
-    ta_pix_cpp = m != 1 && cpp_modern_pix_trace_wanted();
+    ta_pix_cpp = m != 1 && CPP_W_BOOL(cpp_modern_pix_trace_wanted());
     ta_pix_rs = m != 0 && rs_pix_trace_wanted() != 0;
     return ta_pix_cpp || ta_pix_rs;
 }
@@ -272,13 +292,17 @@ bool modern_pix_trace_wanted()
 // The buffer the caller reads the picture into: the C++ writer's unless the Rust writer is alone.
 unsigned char *modern_pix_trace_buffer(int w, int h)
 {
+#ifdef RUST_TRACES_A_RETIRED
+    return rs_pix_trace_buffer(w, h);
+#else
     return ta_rust_traces() == 1 ? rs_pix_trace_buffer(w, h) : cpp_modern_pix_trace_buffer(w, h);
+#endif
 }
 
 void modern_pix_trace_picture(const unsigned char *px, int w, int h, bool bottom_up, const char *renderer)
 {
     if (ta_pix_cpp)
-        cpp_modern_pix_trace_picture(px, w, h, bottom_up, renderer);
+        CPP_W(cpp_modern_pix_trace_picture(px, w, h, bottom_up, renderer));
     if (ta_pix_rs)
         rs_pix_trace_picture(px, w, h, bottom_up ? 1 : 0, renderer);
 }
@@ -288,7 +312,7 @@ void modern_pix_trace_picture(const unsigned char *px, int w, int h, bool bottom
 void modern_pix_trace_gl(int w, int h)
 {
     if (ta_pix_cpp)
-        cpp_modern_pix_trace_gl(w, h);
+        CPP_W(cpp_modern_pix_trace_gl(w, h));
     if (ta_pix_rs)
         rs_pix_trace_gl(w, h);
 }

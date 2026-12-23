@@ -37,7 +37,9 @@
 //                                                   with GrTraceCalls=1, for every frame (large: about 30 bytes a call)
 // Keys: GrTraceLast=N (no lines after frame N), GrTraceBeforeEpoch=1 (also before the first epoch, whose frame numbers
 // depend on load times). tools/gr-trace-diff.mjs A B names the first frame, kind and (with C lines) call that differ.
-#if defined(FIXED_BUILD) && defined(MODERN_BUILD) && defined(_WIN64)
+#if defined(FIXED_BUILD) && defined(MODERN_BUILD) && defined(_WIN64) && !defined(RUST_TRACES_A_RETIRED)
+// (Not with RUST_TRACES_A_RETIRED: link-build --retire traces_a, the rehearsal exe without the C++ writer; round 14, 2026-12-22.) grt_on and grt_depth are then
+// the glue's.
 
 #include <windows.h>
 #include <stdio.h>
