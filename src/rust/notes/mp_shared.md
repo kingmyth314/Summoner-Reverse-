@@ -58,13 +58,13 @@ one. **c**: a multiplayer screen or game state. Line numbers are of main b612cf9
 
 | Functions | Called from | Gate | Class, and what `mp_stub` does |
 |---|---|---|---|
-| `mp_charcreate_load_bitmaps`, `gamecreate_load_bitmaps`, `gamelist_load_bitmaps`, `mp_levelselect_load_bitmaps`, `pxochat_load_bitmaps` | `interface_global_init` (every start) | none | **a**: ported |
+| `mp_charcreate_load_bitmaps`, `gamecreate_load_bitmaps`, `gamelist_load_bitmaps`, `mp_levelselect_load_bitmaps`, `pxochat_load_bitmaps` | `interface_init_global` (every start) | none | **a**: ported |
 | `itemtrade_load_bitmaps`, `chat_reset` | `interface_load_all` (every level) | none | **a**: ported |
 | `pxo_read_config_thunk` | `GameInit` | none | **a**: `pxo_read_config` ported: defaults, then multi.cfg if there is one. The server names have no reader left; the flags word is read by the options screen and the main loop, and the file is still looked for (FileTrace) |
 | `nw_init_networking` | `LoadSettings` | none | **a**, reduced: reads `ConnectionSpeed`, sets `nw_connection_speed` and `nw_network_status` as before. With "none" (or no value) the C++ stops there too, so the result is identical. With a speed set: no dial-up test, no `WSAStartup`, no socket; one log line |
 | `empty_frame_hook_40acc0` | gameplay, sewers, Wolong caverns, automap, main menu | none | an empty function: empty |
 | `mp_game_frame` | `state_game_frame`, every frame, **no test before the call** | its own first line: `!(game_flags & 2) \|\| !mp_local_player` returns | **b**: empty, no log line |
-| `multi_do_frame` | `GameTick`, `level_load_draw_progress` | `game_flags & 2` | **b**. Itself: returns without `mp_local_player`, else tracker, receive, statuses 6 and 8, host or client frame |
+| `multi_do_frame` | `GameTick`, `LoadingScreenDraw` | `game_flags & 2` | **b**. Itself: returns without `mp_local_player`, else tracker, receive, statuses 6 and 8, host or client frame |
 | `mp_level_start` | `state_game_enter` (gameplay.cpp:671) | `game_flags & 2` | **b**. Itself: trade, autosave timer and summon claim reset, the host's boss search |
 | `mp_player_file_load` | `level_spawn_party` (gameplay.cpp:923) | after `if (game_flags & GF_SINGLE_PLAYER) { ... return; }`, in the loop over `mp_player_list` | **b** |
 | `mp_set_local_status`, `multi_process_client_status` | `state_game_enter` (683-686) | `game_flags & 2` | **b** |
@@ -75,23 +75,23 @@ one. **c**: a multiplayer screen or game state. Line numbers are of main b612cf9
 | `mp_remove_player` | the HUD's F key (new_hud.cpp:474) | `game_flags & 2`, host | **b** |
 | `elevator_popup_frame`, `chat_input_frame`, `chat_draw` | `interface_frame`:601, `interface_draw`:729 | bit 2 and state 4 | **b**; `chat_input_frame` hands the key back |
 | `ui_screen_stop_player` | eight side panels, the message box (2018) | the `else` of the single-player test; its own first line tests bit 2 | **b** |
-| `door_find_by_mesh` | `door_toggle_state` (gametarget.cpp:1062); service request | `MP_IS_HOST()`; packet handler | **b** |
+| `door_find_by_mesh` | `object_try_unlock_or_open` (gametarget.cpp:1062); service request | `MP_IS_HOST()`; packet handler | **b** |
 | `door_pick_by_mesh`, `container_take_gold_server`, `container_request_open`, `container_lockpick` | `mp_handle_srv_req` | packet handler | **b** |
-| `container_spawn_loot` | `Character::drop_loot` (living_entity.cpp:1404) | `MP_IS_HOST()` | **b**. The name misleads: it only builds the ITM_DRP packet. The loot itself is made by the caller |
+| `container_spawn_loot` | `Character::monster_drop_loot` (living_entity.cpp:1404) | `MP_IS_HOST()` | **b**. The name misleads: it only builds the ITM_DRP packet. The loot itself is made by the caller |
 | `mp_broadcast_container_gold`, `mp_send_container_open` | gametarget.cpp:562, 1293, 294 | `MP_IS_HOST()` | **b** |
 | `mp_send_container_close` | new_pickup.cpp:303, 490, 532 | `game_flags & 2` (490: inside the network branch) | **b** |
 | `mp_send_it_rqst` | a click on another player's character (gametarget.cpp:592) | the click kind needs `game_flags & 2` (723) | **b** |
 | `mp_send_equip_item`, `mp_send_unequip_item`, `mp_send_character_skills` | inventory (2027, 2104), status (608) | `game_flags & 2` | **b** |
 | `mp_spell_cast_sync` | combat.cpp:1131, 1308, 1936; `spell_cast_execute` (spells.cpp:1242) | `game_flags & 2` | **b** |
 | `mp_send_cast_anim`, `mp_summon_try_claim` | `cast_spell_update` | `game_flags & 2` | **b**; the claim answers 1 (ours) |
-| `mp_broadcast_summon_handle`, `mp_summon_map_handle`, `mp_summon_claim_release`, `mp_send_summon_quick` | `summon_create`, `summon_dismiss`, `Character::kill`, the summon's follow AI | `game_flags & 2` | **b** |
-| `mp_broadcast_hp`, `_ap`, `_status_add`, `_status_cure` | `adjust_hp`, `adjust_ap`, `add_status`, `cure_status` | `MP_IS_HOST()` | **b** |
-| `mp_broadcast_xp` | `add_xp` (living_entity.cpp:848) | the same test, written out | **b** |
+| `mp_broadcast_summon_handle`, `mp_summon_map_handle`, `mp_summon_claim_release`, `mp_send_summon_quick` | `summon_create`, `summon_dismiss`, `Character::on_death`, `think_party_update` | `game_flags & 2` | **b** |
+| `mp_broadcast_hp`, `_ap`, `_status_add`, `_status_cure` | `Character::add_hp`, `add_ap`, `status_effect_add`, `status_effect_cure` | `MP_IS_HOST()` | **b** |
+| `mp_broadcast_xp` | `Character::add_xp` (living_entity.cpp:848) | the same test, written out | **b** |
 | `mp_broadcast_ai_disable`, `mp_send_new_path`, `mp_send_swi_hide`, `mp_send_swi_sneak` | ai.cpp, the AI goals | `game_flags & 2` | **b** |
 | `mp_send_swi_2dir`, `mp_send_swi_ndir`, `mp_send_obj_update` | `ai_frame` (699-716), the bosses | `game_flags & 2`; `MP_IS_HOST()` | **b** |
 | `mp_send_character_walk`, `mp_send_character_attack` | the AI's move goals (ten places) | `game_flags & 2` and `character_is_locally_controlled` | **b** |
 | `mp_send_swi_boss` | Luminar, Machival, the Tentacle Beast | `MP_IS_HOST()` | **b** |
-| `mp_change_level` | `level_exit_to` (level_scripts_common.cpp:1318) | `MP_IS_HOST()` | **b** |
+| `mp_change_level` | `level_apply_pending_change` (level_scripts_common.cpp:1318) | `MP_IS_HOST()` | **b** |
 | `mp_broadcast_packet`, `mp_broadcast_packet_buffered`, `multi_send_packet`, `multi_send_packet_buffered`, `mp_forward_cur_packet_buffered` | the packet functions that lie in goals_doors and the level-complete unit | their callers' tests, as above | **b** |
 | `nw_addr_equal` | `mp_player_find_by_addr` | packets | **b**, kept exact (three lines) |
 | the init, frame, draw and leave functions of the screens 11 and 15 to 19 (charselect, gamecreate, gamelist, itemtrade, levelselect, pxochat: 24) | the interface core's switches on `interface_cur_screen` | only the states 10 to 14 and the trade packets open these screens | **c**: log once; a frame function hands the key back |
