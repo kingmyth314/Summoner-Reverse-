@@ -154,3 +154,13 @@ first measurement on two modules sets stage 2's size; if the tool cannot rewrite
 - **Direct3D and Glide:** `Renderer=Direct3D` or `Glide` can be chosen today, but the 64-bit process gets no Direct3D 7 interface and no Glide DLL
   (Observed out of the game), so the game would stop in an error box (Inferred). Proposed: the done exe uses OpenGL instead and logs one line
   (**the owner decides**; it differs from the C++ build).
+
+**spike (2026-12-23), notes [spike.md](spike.md):** the cargo exe now builds from a `--retire` folder: link-build writes the retired modules' aliases
+and features into `retire.json` and spike-build reads it. On 10 scenarios it plays as link-build's `--retire` 80 exe does (Observed; differences only
+in window focus lines, sound device answers and the addresses the Vulkan DLLs load at). **Start-up order (Observed):** the C runtime runs our 87 C++ static
+initialisers, the same ones in the same order in all four exes, then `main` (Rust in the cargo exe), then the C++ `WinMain`, which owns the rest.
+So the startup lane has 87 initialisers to order, not only the 61 slots.
+
+**Stage 1 launched 2026-12-23 17:12, before step 0's last three jobs end** (golden, unknowns, bink need no lane's code): harness, rewire, retire_a,
+retire_b, retire_c, and two lanes this plan did not have: `mp_shared` (above) and `format` (the C runtime's number formatting in Rust, after an
+inventory of every C runtime function the crate uses). The game agent follows when the golden batch frees the game slots.
