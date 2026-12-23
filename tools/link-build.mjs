@@ -262,7 +262,7 @@ const RETIRE = {
   host_keys: { ...bodiesOnly("HOST_KEYS", ["modern/keys.cpp", "experimental/controller.cpp"]), glue: "modern/rust_host_keys.cpp", feature: "retired_host_keys" },
   host_movies: { ...bodiesOnly("HOST_MOVIES", ["modern/bink.cpp", "vsdk/unnamed_movie_0x5172f0.cpp"]), glue: "modern/rust_movies.cpp", feature: "retired_host_movies" },
   host_vk_device: { vk: true, ...bodiesOnly("HOST_VK_DEVICE", ["modern/vk_device.cpp", "modern/vk_post.cpp"]), glue: "modern/rust_host_vk_device.cpp", feature: "retired_host_vk_device" },
-  host_vk_draw: { vk: true, ...bodiesOnly("HOST_VK_DRAW", ["modern/vk_dispatch.cpp", "modern/vk_draw.cpp", "modern/vk_tcache.cpp", "modern/vk_scene_level.cpp", "modern/vk_scene_mesh.cpp"]), glue: "modern/vk_dispatch.cpp", feature: "retired_host_vk_draw" },
+  host_vk_draw: { vk: true, ...bodiesOnly("HOST_VK_DRAW", ["modern/vk_dispatch.cpp", "modern/vk_draw.cpp", "modern/vk_tcache.cpp", "modern/vk_scene_level.cpp", "modern/vk_scene_mesh.cpp"]), glue: "modern/rust_host_vk_draw.cpp", feature: "retired_host_vk_draw" },
   host_features: { ...bodiesOnly("HOST_FEATURES", ["experimental/autosave.cpp", "experimental/cheats.cpp", "experimental/display.cpp", "experimental/exp_config.cpp", "experimental/exp_hooks.cpp", "experimental/gameopts.cpp", "experimental/hires.cpp", "experimental/levelreverb.cpp", "experimental/widescreen.cpp"]), glue: "modern/rust_features.cpp" },   // no cargo feature (the lane: the glue hands the Rust the cpp_* table, NULL when retired)
   host_jpeg: { ...bodiesOnly("HOST_JPEG", []), glue: "modern/rust_host_jpeg.cpp", feature: "retired_host_jpeg" },
   editor_world: bodiesOnly("EDITOR_WORLD", ["game/unnamed_script_editor_0x4de0b0.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "vsdk/unnamed_gr_line_0x53e520.cpp", "vsdk/unnamed_ix_0x53ac20.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_manager_0x52f570.cpp", "vsdk/window.cpp"]),   // round 13 (2026-12-21)
@@ -498,7 +498,7 @@ if (defines.includes("MODERN_BUILD")) {
   for (const f of existsSync(mdir) ? readdirSync(mdir).filter((n) => n.endsWith(".cpp")).sort() : []) {
     const cpp = join(mdir, f), obj = join(objDir, "modern_" + f.replace(/\.cpp$/, ".obj"));
     objs.push(obj);
-    const vk = /^vk_/.test(f);
+    const vk = /^(vk_|rust_host_vk_)/.test(f);   // with the Vulkan host parts' glue (round 14 stage 2: rust_host_vk_device, rust_host_vk_draw)
     if (fresh(obj, cpp) && !(f === "bink.cpp" && flag("--recompile")) && !(vk && statSync(obj).mtimeMs < shadersNewest)) continue;
     const text = runClang(cpp, obj, [...defines, ...(vk && vulkanSdk ? ["MODERN_VULKAN"] : [])],
       [...decompIncludes(), ...(ffmpegInclude ? [ffmpegInclude] : []), ...(vk ? vkIncludes : [])]);

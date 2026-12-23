@@ -1237,6 +1237,18 @@ movie sound) saved the ramp once before its first run and compared it after each
 
 Observed 2026-12-22: on the test machine the ramp before the block was the identity (R[0] 0, R[128] 32896, R[255] 65535).
 
+### Round 14, stage 2: the host parts' build rows (helper, added 2026-12-22)
+
+Notes: [src/rust/notes/host-cnames.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/host-cnames.md) (the C names and the table of parts).
+
+| Key or flag | What |
+|---|---|
+| `link-build --rust` (also `--rust-check`, `--retire`) | since 2026-12-22 (stage 2) also defines `RUST_HOST_DS`, `RUST_HOST_GL`, `RUST_HOST_DISPLAY`, `RUST_HOST_KEYS`, `RUST_HOST_MOVIES`, `RUST_HOST_FEATURES`, `RUST_HOST_JPEG`, and with the Vulkan SDK `RUST_HOST_VK_DEVICE`, `RUST_HOST_VK_DRAW`, with the cargo features `host_<part>` (`tools/rust-build.mjs` `HOST_PARTS`; the two Vulkan features turn on `host_vulkan`, so every `--rust` build with the SDK compiles `ash`). Each lane renames its C++ `cpp_*` under its define; `[Debug] RustHost` picks the side |
+| `link-build --retire host_ds,host_gl,host_display,host_keys,host_movies,host_vk_device,host_vk_draw,host_features,host_jpeg` | the rehearsal without a host part's C++: defines `RUST_HOST_<PART>_RETIRED` and (all but `host_features`) the cargo feature `retired_host_<part>`, under which the Rust calls no `cpp_*`. `host_jpeg` also links neither libjpeg's 24 objects nor `jpeg_stub.c`. **Observed 2026-12-22:** with no lane's code in yet, the eight rows other than `host_jpeg` link with `unresolved 0`; `host_jpeg` leaves the eight `jpeg_*` entry points unresolved until the jpeg lane's Rust defines them |
+| libjpeg under `RUST_HOST_JPEG` | once `src/rust/pathfinding/src/host_jpeg.rs` exists, the 24 objects are compiled with the eight public names as `cpp_*` (`-Djpeg_std_error=cpp_jpeg_std_error` ...) into `jpeg-cpp/` of the build folder, so a build without the define never links them |
+| `node tools/traces-b-layout.mjs [--obj PATH] [--check]` | the traces_b layout table (`tb_layout`, 153 rows, `modern/rust_traces_b.cpp`) as Rust constants: reads the glue's object of a `--rust` build (default `build/link-exp-clang-x64-rust/obj/modern_rust_traces_b.obj`, with `llvm-readobj`: the bytes give the values, the `ADDR64` relocations mark the rows that are addresses) and writes `src/rust/pathfinding/src/traces_b/layout_values.rs`; `--check` only compares (exit 1 on a difference). The Rust reads the constants and the address rows from the table, and compares every constant with the table at start (a difference turns its writers off, logged). **Observed 2026-12-22:** 129 constants, 24 addresses. Run it after a change to a structure the table names |
+| `tools/cpp-census.mjs --host-names FILE` | one line per live C++ function outside `game/` and `vsdk/`: group, unit, name, instructions, `to port` or `behind a switch` (tab separated) |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
