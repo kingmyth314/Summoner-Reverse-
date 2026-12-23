@@ -255,15 +255,16 @@ const RETIRE = {
   // Round 14 stage 2 (2026-12-22, helper): the host parts (rust-build.mjs HOST_PARTS). Each lane puts its C++ (the cpp_* functions) under
   // #ifndef RUST_HOST_<PART>_RETIRED; the row's cargo feature retired_host_<part> makes its Rust call no cpp_* (notes/host-cnames.md rule 5).
   // host_jpeg also leaves libjpeg's objects out of the link (the Rust then defines the eight entry points gr.cpp calls).
+  // (The units stay compiled where a lane keeps other C++ in them: ds_shims.cpp's recorder and writer, gl_shims.cpp's, gr_opengl.cpp's back end.)
   host_ds: { ...bodiesOnly("HOST_DS", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp", feature: "retired_host_ds" },
   host_gl: { ...bodiesOnly("HOST_GL", ["modern/gl_shims.cpp", "vsdk/gr_opengl.cpp"]), glue: "modern/gl_shims.cpp", feature: "retired_host_gl" },
-  host_display: { ...bodiesOnly("HOST_DISPLAY", ["modern/display.cpp", "modern/gamma.cpp", "modern/host.cpp"]), glue: "modern/host.cpp", feature: "retired_host_display" },
-  host_keys: { ...bodiesOnly("HOST_KEYS", ["modern/keys.cpp", "experimental/controller.cpp"]), glue: "modern/keys.cpp", feature: "retired_host_keys" },
-  host_movies: { ...bodiesOnly("HOST_MOVIES", ["modern/bink.cpp", "vsdk/unnamed_movie_0x5172f0.cpp"]), glue: "modern/bink.cpp", feature: "retired_host_movies" },
-  host_vk_device: { ...bodiesOnly("HOST_VK_DEVICE", ["modern/vk_device.cpp", "modern/vk_post.cpp"]), glue: "modern/vk_device.cpp", feature: "retired_host_vk_device" },
-  host_vk_draw: { ...bodiesOnly("HOST_VK_DRAW", ["modern/vk_dispatch.cpp", "modern/vk_draw.cpp", "modern/vk_tcache.cpp", "modern/vk_scene_level.cpp", "modern/vk_scene_mesh.cpp"]), glue: "modern/vk_dispatch.cpp", feature: "retired_host_vk_draw" },
-  host_features: { ...bodiesOnly("HOST_FEATURES", ["experimental/autosave.cpp", "experimental/cheats.cpp", "experimental/display.cpp", "experimental/exp_config.cpp", "experimental/exp_hooks.cpp", "experimental/gameopts.cpp", "experimental/hires.cpp", "experimental/levelreverb.cpp", "experimental/widescreen.cpp"]), glue: "experimental/exp_hooks.cpp", feature: "retired_host_features" },
-  host_jpeg: { ...bodiesOnly("HOST_JPEG", []), glue: "vsdk/gr.cpp", feature: "retired_host_jpeg" },
+  host_display: { ...bodiesOnly("HOST_DISPLAY", ["modern/display.cpp", "modern/gamma.cpp", "modern/host.cpp"]), glue: "modern/rust_host_display.cpp", feature: "retired_host_display" },
+  host_keys: { ...bodiesOnly("HOST_KEYS", ["modern/keys.cpp", "experimental/controller.cpp"]), glue: "modern/rust_host_keys.cpp", feature: "retired_host_keys" },
+  host_movies: { ...bodiesOnly("HOST_MOVIES", ["modern/bink.cpp", "vsdk/unnamed_movie_0x5172f0.cpp"]), glue: "modern/rust_movies.cpp", feature: "retired_host_movies" },
+  host_vk_device: { vk: true, ...bodiesOnly("HOST_VK_DEVICE", ["modern/vk_device.cpp", "modern/vk_post.cpp"]), glue: "modern/rust_host_vk_device.cpp", feature: "retired_host_vk_device" },
+  host_vk_draw: { vk: true, ...bodiesOnly("HOST_VK_DRAW", ["modern/vk_dispatch.cpp", "modern/vk_draw.cpp", "modern/vk_tcache.cpp", "modern/vk_scene_level.cpp", "modern/vk_scene_mesh.cpp"]), glue: "modern/vk_dispatch.cpp", feature: "retired_host_vk_draw" },
+  host_features: { ...bodiesOnly("HOST_FEATURES", ["experimental/autosave.cpp", "experimental/cheats.cpp", "experimental/display.cpp", "experimental/exp_config.cpp", "experimental/exp_hooks.cpp", "experimental/gameopts.cpp", "experimental/hires.cpp", "experimental/levelreverb.cpp", "experimental/widescreen.cpp"]), glue: "modern/rust_features.cpp" },   // no cargo feature (the lane: the glue hands the Rust the cpp_* table, NULL when retired)
+  host_jpeg: { ...bodiesOnly("HOST_JPEG", []), glue: "modern/rust_host_jpeg.cpp", feature: "retired_host_jpeg" },
   editor_world: bodiesOnly("EDITOR_WORLD", ["game/unnamed_script_editor_0x4de0b0.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "vsdk/unnamed_gr_line_0x53e520.cpp", "vsdk/unnamed_ix_0x53ac20.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_manager_0x52f570.cpp", "vsdk/window.cpp"]),   // round 13 (2026-12-21)
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
@@ -283,7 +284,11 @@ if (rust) defines.push(...RUST_MODULES.map((m) => "RUST_" + m), ...(rustCheck ? 
 if (rust) defines.push(...INSTRUMENTS.map(([d]) => "RUST_" + d), "RUST_HOST");
 // Round 14 stage 2 (2026-12-22): the host parts, RUST_HOST_<PART> and its cargo feature, on with --rust, --rust-check and --retire
 // (rust-build.mjs HOST_PARTS); [Debug] RustHost=0|1 picks the side at run time in one exe.
-if (rust) defines.push(...HOST_PARTS.map(([d]) => "RUST_" + d));
+// The Vulkan parts only with the Vulkan SDK (vkHere: the same test as vulkanSdk below, which comes later in this file).
+const vkHere = !!(x64 && process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h")));
+const hostParts = HOST_PARTS.filter(([, , , vk]) => !vk || vkHere);
+if (rust) defines.push(...hostParts.map(([d]) => "RUST_" + d));
+if (retireNames.some((m) => RETIRE[m].vk) && !vkHere) { console.error("--retire host_vk_*: needs VULKAN_SDK (the Vulkan host parts)"); process.exit(2); }
 if (retire) defines.push(...retires.map((r) => r.define));
 // Round 12's pilots (2026-12-20, src/rust/notes/pilots-r12.md). Cargo never sees the C++ defines, so the Rust side of each pilot is a
 // cargo feature: data_pilot only for --define RUST_DATA_PILOT (not set by --rust: the slot is not in RUST_MODULES), and
@@ -318,7 +323,7 @@ if (dataRef && (!rust || rustCheck || retire || flag("--data"))) { console.error
 // than one such row: their number and a hash, so the folder's path stays short.
 const retireFeatures = [...(retireNames.includes("ls_common") ? ["retired_ls_common"] : []), ...retires.map((r) => r.feature).filter(Boolean)];
 const retireTag = retireFeatures.length === 0 ? "" : retireFeatures.length === 1 ? "-" + retireFeatures[0] : `-retired${retireFeatures.length}-${createHash("sha1").update(retireFeatures.join(",")).digest("hex").slice(0, 6)}`;
-const rustFeatures = [...(rust ? INSTRUMENTS.map(([, f]) => f) : []), ...(rust ? HOST_PARTS.map(([, f]) => f) : []), ...(dataPilot ? ["data_pilot"] : []), ...dataSwitches.map((s) => "data_" + s), ...retireFeatures].join(",");
+const rustFeatures = [...(rust ? INSTRUMENTS.map(([, f]) => f) : []), ...(rust ? hostParts.map(([, f]) => f) : []), ...(dataPilot ? ["data_pilot"] : []), ...dataSwitches.map((s) => "data_" + s), ...retireFeatures].join(",");
 // --profile-units U1,U2 (2026-12-13, round 2 of the Rust port; 64-bit clang only): the listed units (paths as in
 // vc6-matches.txt, e.g. game/gametarget.cpp) are compiled with clang's source-based coverage
 // (-fprofile-instr-generate -fcoverage-mapping) and the exe links the profile runtime; it writes a .profraw at a normal
@@ -516,9 +521,16 @@ const jpegObjs = ["jcomapi", "jutils", "jerror", "jmemmgr", "jmemnobs", "jcapimi
 // --retire host_jpeg (round 14 stage 2): the Rust compression path defines the entry points, so neither libjpeg nor the stub is linked.
 const jpegRetired = retireNames.includes("host_jpeg");
 const haveJpeg = !jpegRetired && existsSync(join(jpegSrc, "jcapimin.c"));
+// RUST_HOST_JPEG (round 14 stage 2, the jpeg lane): the C library's eight public names become cpp_* (notes/host-cnames.md rule 2), the
+// Rust defines the public ones and picks [Debug] RustHost. Those objects go to their own folder (jpeg-cpp), so a build without the
+// define never links renamed objects. Only once the crate has the Rust side (src/rust/pathfinding/src/host_jpeg.rs): until the jpeg
+// lane's commit a --rust build links the C library under its own names.
+const jpegRenamed = defines.includes("RUST_HOST_JPEG") && existsSync(join(repo, "src", "rust", "pathfinding", "src", "host_jpeg.rs"));
+const jpegRenames = jpegRenamed ? ["jpeg_std_error", "jpeg_CreateCompress", "jpeg_destroy_compress", "jpeg_finish_compress", "jpeg_start_compress",
+  "jpeg_write_scanlines", "jpeg_set_defaults", "jpeg_stdio_dest"].map((n) => `${n}=cpp_${n}`) : [];
 const stubs = x64 ? ["x64_stubs.c"] : ["dx7guids.c"];   // x64: llvm-mingw's libdxguid has the GUIDs
 if (haveJpeg) {
-  const jdir = join(out, "jpeg");
+  const jdir = join(out, jpegRenamed ? "jpeg-cpp" : "jpeg");
   mkdirSync(jdir, { recursive: true });
   const jvc = readFileSync(join(jpegSrc, "jconfig.vc"), "latin1");
   const jconfig = jvc.replace("typedef unsigned char boolean;", "typedef int boolean;\t/* Sum.exe's libjpeg: int (link-build.mjs) */");
@@ -531,7 +543,7 @@ if (haveJpeg) {
     const obj = join(jdir, n + ".obj");
     objs.push(obj);
     if (fresh(obj, join(jpegSrc, n + ".c")) && statSync(obj).mtimeMs >= jcfgTime) continue;
-    if (x64) { const t = runClang(join(jpegSrc, n + ".c"), obj, [], [jdir, jpegSrc]); if (t) { failed++; console.log(`libjpeg compile failed: ${n}.c\n${t}`); } continue; }
+    if (x64) { const t = runClang(join(jpegSrc, n + ".c"), obj, jpegRenames, [jdir, jpegSrc]); if (t) { failed++; console.log(`libjpeg compile failed: ${n}.c\n${t}`); } continue; }
     try { execFileSync(join(VC, "BIN", "CL.EXE"), ["/nologo", "/c", "/O2", "/MT", `/Fo${obj}`, join(jpegSrc, n + ".c")], { env: jenv, cwd: jdir, encoding: "latin1" }); }
     catch (e) { failed++; console.log(`libjpeg compile failed: ${n}.c\n${e.stdout}`); }
   }

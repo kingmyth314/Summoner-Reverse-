@@ -56,6 +56,16 @@
 
 extern "C" unsigned gl_shim_clears;     // modern/gl_shims.cpp
 
+// The game state both screen-trace writers read (round 14 stage 2, 2026-12-22, helper): one copy per frame, taken in
+// modern_screen_trace_frame before either writer runs; the C++ writer and the Rust one (G_STATE, G_STATE_PENDING of the
+// field table) read the copy. gameseq_state_cur / _pending can change between the two writers' reads: the agent thread's
+// quit command calls gameseq_set_state(3) on its own thread (stage 1's gate: writer-files-save-reload, frame 2042, after
+// the scenario's end: the C++ read pending 0, the Rust pending 1).
+extern "C" {
+int st_snap_state_cur;
+bool st_snap_state_pending;
+}
+
 // ---- the shims ----
 extern "C" int ta_host(void) { return modern_host() ? 1 : 0; }
 extern "C" int ta_ini_int(const char *sec, const char *key, int def) { return modern_ini_int(sec, key, def); }
@@ -161,6 +171,8 @@ static void ta_draw(char kind, int bm, const char *text, const int *iv, int ni, 
 
 void modern_screen_trace_frame()
 {
+    st_snap_state_cur = gameseq_state_cur;
+    st_snap_state_pending = gameseq_state_pending;
     int m = ta_rust_traces();
     if (m != 1)
         CPP_W(cpp_modern_screen_trace_frame());   // its first call reads the keys and sets cpp_exp_ui_draw_hook
