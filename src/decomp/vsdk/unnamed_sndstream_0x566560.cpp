@@ -90,6 +90,7 @@ HACMDRIVERID acm_driver_id;                       // 0x2fbdb78
 bool acm_initialized;                             // 0x2fbdb7c
 #endif   // data-to-rust
 
+#ifndef RUST_SNDSTREAM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x566560  Confidence: exact.
 MMRESULT snd_start_timer(int delay, int stream)
 {
@@ -646,3 +647,4 @@ void wav_close(HMMIO *h)
         *h = NULL;
     }
 }
+#endif // RUST_SNDSTREAM_RETIRED
