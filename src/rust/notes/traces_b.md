@@ -47,8 +47,15 @@ the Rust opens its file and sets its state, the C++ takes its picture, the Rust 
 "KB" log lines; at the second point both states are set first and both files closed after both pictures. The Rust's region
 list grows by `realloc` from 1,024 entries of 24 bytes, as the C++'s, so the heap gives it the block the C++ just freed.
 `gi_take` returns its KB count (it was logged inside) so that nothing in the image changes between the two pictures.
-**Inferred, not yet run:** the committed stack could still differ if the Rust took more stack than any call before it; the
-first dual run tells (the comparison is `cmp`; `globals-image-diff.mjs` names the object if it differs).
+
+**Observed in the smoke of 68a98356 (2026-12-22 19:23, the game agent, two scenarios):** the pairs differed. At WinMain the Rust
+picture had 4 more regions (modules loaded and a heap grown by other threads between the two pictures: three of the new regions are
+module images) and its own `FAULT` static read for the first time inside its picture; at the init point the agent thread's
+buffers, the keys thread's state and `rs_input_os_counters` had moved between the pictures. So under 2 the glue now stops the
+process's other threads for both pictures (`tb_freeze` in `modern/rust_traces_b.cpp`: the process heap is locked first, so that
+no stopped thread holds it, then every other thread is suspended; both pictures allocate only from that heap and call only
+`GetModuleHandleA(NULL)`, `VirtualQuery` and the files' own writes), and the Rust reads its fault key when it opens its file.
+Under 0 and 1 nothing is stopped (one picture, as before).
 
 ## The repeatable runs' clock
 
@@ -57,7 +64,10 @@ first dual run tells (the comparison is `cmp`; `globals-image-diff.mjs` names th
 - `RustTraces=1`: the Rust drives (the seed, the virtual clock, the frame counter, the epoch with its resets, the key flush, the
   hooks, the pacing, the two `repro:` log lines). The proof is a scenario run under 0 and under 1 giving the same state trace and
   the same other traces.
-- `RustTraces=2`: the C++ drives; after each call the glue hands the Rust the same call and the C++'s result. The Rust runs its
+- `RustTraces=2`: the C++ drives; after each call the glue hands the Rust the same call and the C++'s result. For the tick and
+  the epoch the Rust moves its state *before* the C++ call and compares after it: the C++ calls the agent's hook inside both, and
+  the hook can start an epoch (`loadsave`) or read the clock, which the Rust must answer as the C++ does (the smoke of 68a98356
+  found the Rust's frame one ahead after every in-hook epoch, 3,599 differences, and one clock read inside the epoch). The Rust runs its
   own state beside it without side effects and compares the results, `*ms` of `frame_done`, and the public values (frame,
   epochs, virtual, dt, the bases, the interface pulse, the animation clock). Counts and the first 20 differences go to
   `agent\reprocheck.rs.txt` ([Debug] `ReproCheckFile`), rewritten at every epoch and every 600 ticks; the last line is

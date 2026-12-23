@@ -162,11 +162,19 @@ unsafe fn load(drive: bool) {
         l.s(b"repro: FixedSeed ").s(if st.seed_set { b"" } else { b"off " }).dec(st.seed).s(b", FixedFrameTime ").f6(st.dt as f64)
             .s(b" s (").dec(st.dt_us as c_int).s(b" us), FixedFramePace ").dec(st.pace as c_int).c(0);
         tb_exp_log(l.b.as_ptr() as *const c_char);
-    } else {
-        // What the C++'s repro_load wrote.
-        cmp(F_SEED, b"virtual", exp_repro_virtual as i64, st.virt as i64);
-        cmp(F_SEED, b"dt-bits", exp_repro_dt.to_bits() as i64, st.dt.to_bits() as i64);
     }
+}
+
+/// The check: what the C++'s repro_load wrote (once, after the C++ has loaded).
+static mut LOAD_CHECKED: bool = false;
+unsafe fn check_loaded() {
+    if LOAD_CHECKED {
+        return;
+    }
+    LOAD_CHECKED = true;
+    let st = s();
+    cmp(F_SEED, b"virtual", exp_repro_virtual as i64, st.virt as i64);
+    cmp(F_SEED, b"dt-bits", exp_repro_dt.to_bits() as i64, st.dt.to_bits() as i64);
 }
 
 /// x86's cvttsd2si ((int) of a double): truncation, 0x80000000 out of range.
@@ -185,6 +193,7 @@ pub unsafe extern "C" fn rs_tb_rp_game_seed(drive: c_int, cpp: c_int) -> c_int {
     let st = s();
     let r = if st.seed_set { st.seed } else { -1 };
     if drive == 0 {
+        check_loaded();
         CALLS[F_SEED] += 1;
         cmp(F_SEED, b"result", cpp as i64, r as i64);
         return cpp;
@@ -197,6 +206,7 @@ pub unsafe extern "C" fn rs_tb_rp_clock_on(drive: c_int, cpp: c_int) -> c_int {
     load(drive != 0);
     let r = s().virt;
     if drive == 0 {
+        check_loaded();
         CALLS[F_CLOCK_ON] += 1;
         cmp(F_CLOCK_ON, b"result", cpp as i64, r as i64);
         return cpp;
@@ -277,39 +287,66 @@ pub unsafe extern "C" fn rs_tb_rp_frame_done(drive: c_int, reported: f32, ms: *m
     1
 }
 
+/// `drive`: 1 this side drives; 2 the check's first half, before the C++'s call (this side's state moves, as the C++'s will:
+/// the C++ calls the agent's hook inside its tick and epoch, and the hook can start an epoch or read the clock, which this
+/// side must already answer like the C++); 0 the second half, after it (the comparison).
+const DRIVE: c_int = 1;
+const PRE: c_int = 2;
+
 #[no_mangle]
 pub unsafe extern "C" fn rs_tb_rp_tick(drive: c_int) {
-    load(drive != 0);
     let st = s();
+    if drive == 0 {
+        check_loaded();
+        CALLS[F_TICK] += 1;
+        cmp(F_TICK, b"frame", exp_repro_frame as i64, st.frame as i64);
+        if st.virt != 0 {
+            cmp(F_TICK, b"main_wnd_active", *(L::p(L::RP_MAIN_WND_ACTIVE) as *const u8) as i64, 1);
+        }
+        TICKS += 1;
+        if TICKS % 600 == 0 {
+            write_check();
+        }
+        return;
+    }
+    load(drive == DRIVE);
     st.frame += 1;
-    if drive != 0 {
+    if drive == DRIVE {
         publish();
         if st.virt != 0 {
             *(L::p(L::RP_MAIN_WND_ACTIVE) as *mut u8) = 1;
         }
         tb_call_tick_hook(st.frame);
-        return;
-    }
-    CALLS[F_TICK] += 1;
-    cmp(F_TICK, b"frame", exp_repro_frame as i64, st.frame as i64);
-    if st.virt != 0 {
-        cmp(F_TICK, b"main_wnd_active", *(L::p(L::RP_MAIN_WND_ACTIVE) as *const u8) as i64, 1);
-    }
-    TICKS += 1;
-    if TICKS % 600 == 0 {
-        write_check();
     }
 }
 
+/// The epoch's expected bases (taken in the check's first half).
+static mut E_BASES: [c_int; 2] = [0; 2];
+
 #[no_mangle]
 pub unsafe extern "C" fn rs_tb_rp_epoch(drive: c_int) {
-    load(drive != 0);
     let st = s();
-    if !st.on {
-        if drive == 0 {
-            CALLS[F_EPOCH] += 1;
-            cmp(F_EPOCH, b"epochs", exp_repro_epochs as i64, st.epochs as i64);
+    let pulse = L::p(L::RP_PULSE) as *mut f32;
+    let unpaused = L::p(L::RP_UNPAUSED) as *mut c_int;
+    let ticker = L::p(L::RP_TICKER) as *const c_int;
+    let realtime = L::p(L::RP_REALTIME) as *const c_int;
+    if drive == 0 {
+        check_loaded();
+        CALLS[F_EPOCH] += 1;
+        cmp(F_EPOCH, b"epochs", exp_repro_epochs as i64, st.epochs as i64);
+        if st.on {
+            cmp(F_EPOCH, b"frame", exp_repro_frame as i64, st.frame as i64);
+            cmp(F_EPOCH, b"pulse-bits", (*pulse).to_bits() as i64, 1.0f32.to_bits() as i64);
+            cmp(F_EPOCH, b"unpaused", *unpaused as i64, 0);
+            cmp(F_EPOCH, b"ticker_base", exp_repro_ticker_base as i64, E_BASES[0] as i64);
+            cmp(F_EPOCH, b"realtime_base", exp_repro_realtime_base as i64, E_BASES[1] as i64);
+            cmp(F_EPOCH, b"unpaused_base", exp_repro_unpaused_base as i64, 0);
         }
+        write_check();
+        return;
+    }
+    load(drive == DRIVE);
+    if !st.on {
         return;
     }
     st.epochs += 1;
@@ -321,20 +358,8 @@ pub unsafe extern "C" fn rs_tb_rp_epoch(drive: c_int) {
     if fault() != 2 {
         st.ms_carry = 0.0;
     }
-    let pulse = L::p(L::RP_PULSE) as *mut f32;
-    let unpaused = L::p(L::RP_UNPAUSED) as *mut c_int;
-    let ticker = L::p(L::RP_TICKER) as *const c_int;
-    let realtime = L::p(L::RP_REALTIME) as *const c_int;
-    if drive == 0 {
-        CALLS[F_EPOCH] += 1;
-        cmp(F_EPOCH, b"epochs", exp_repro_epochs as i64, st.epochs as i64);
-        cmp(F_EPOCH, b"frame", exp_repro_frame as i64, st.frame as i64);
-        cmp(F_EPOCH, b"pulse-bits", (*pulse).to_bits() as i64, 1.0f32.to_bits() as i64);
-        cmp(F_EPOCH, b"unpaused", *unpaused as i64, 0);
-        cmp(F_EPOCH, b"ticker_base", exp_repro_ticker_base as i64, *ticker as i64);
-        cmp(F_EPOCH, b"realtime_base", exp_repro_realtime_base as i64, *realtime as i64);
-        cmp(F_EPOCH, b"unpaused_base", exp_repro_unpaused_base as i64, *unpaused as i64);
-        write_check();
+    if drive == PRE {
+        E_BASES = [*ticker, *realtime];
         return;
     }
     publish();

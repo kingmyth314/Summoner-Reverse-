@@ -28,8 +28,9 @@ static FILE *gi_file;
 
 // Round 14, stage 1 (src/rust/notes/traces_b.md): under RUST_TRACES_B, [Debug] RustTraces=1 writes the image with the Rust
 // writer (src/rust/pathfinding/src/traces_b/globals.rs) instead, and 2 with both, into <file> and <file>.rs.bin. Under 2
-// both pictures must be of the same memory: both files are opened and both states set first, then the C++ picture is
-// taken, then the Rust one, with no log line between (the KB lines follow), then both files are closed.
+// both pictures must be of the same memory: both files are opened and both states set first, then the process's other
+// threads are stopped (tb_freeze: the process heap locked first, so none is stopped holding it), the C++ picture is
+// taken, then the Rust one, the threads go on, and only then the KB log lines and the files' close.
 #ifdef RUST_TRACES_B
 // The two entry points are cpp_* (modern/rust_traces_b.cpp defines the public names and calls them).
 #define modern_globals_image_winmain cpp_modern_globals_image_winmain
@@ -42,6 +43,7 @@ int  rs_tb_gi_frame_mark();
 void rs_tb_gi_take_init();
 void rs_tb_gi_close();
 void rs_tb_gi_log(int point);
+void tb_freeze(int on);
 }
 #endif
 
@@ -177,9 +179,11 @@ void modern_globals_image_winmain()
 #ifdef RUST_TRACES_B
     if (tbm == 2) {
         int r = rs_tb_gi_open();
+        tb_freeze(1);       // the other threads stopped for both pictures (modern/rust_traces_b.cpp)
         unsigned int kb = gi_take("winmain", false);
         if (r)
             rs_tb_gi_take_winmain();
+        tb_freeze(0);
         modern_log("globals image: %s: %u KB", "winmain", kb);
         if (r)
             rs_tb_gi_log(0);
@@ -208,9 +212,11 @@ void modern_globals_image_frame()
 #ifdef RUST_TRACES_B
     if (tbm == 2) {
         int r = rs_tb_gi_frame_mark();
+        tb_freeze(1);
         unsigned int kb = gi_take("init", false);
         if (r)
             rs_tb_gi_take_init();
+        tb_freeze(0);
         fclose(gi_file);
         gi_file = NULL;
         if (r)

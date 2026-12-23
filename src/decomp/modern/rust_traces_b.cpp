@@ -13,6 +13,7 @@
 #ifdef RUST_TRACES_B
 
 #include <windows.h>
+#include <tlhelp32.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -121,6 +122,45 @@ void tb_os_seed_random(int seed) { os_seed_random(seed); }
 void tb_key_flush() { key_flush(); }
 void tb_call_tick_hook(int frame) { if (exp_repro_tick_hook) exp_repro_tick_hook(frame); }
 void tb_call_epoch_hook() { if (exp_repro_epoch_hook) exp_repro_epoch_hook(); }
+
+// RustTraces=2's globals image (modern/globals_image.cpp): the two pictures are taken one after the other, so the process's
+// other threads (the agent's, the keys', the sound timer's, the loader's at WinMain) are stopped for both: they wrote into the
+// image and loaded modules between the two on 2026-12-22 (the smoke of 68a98356). The process heap is locked first, so that
+// no stopped thread holds it (both pictures allocate their region lists from it); the heap lock is the owner's to re-enter.
+static HANDLE tb_frozen[512];
+static int tb_nfrozen;
+void tb_freeze(int on)
+{
+    HANDLE heap = GetProcessHeap();
+    if (on) {
+        HeapLock(heap);
+        DWORD me = GetCurrentThreadId(), pid = GetCurrentProcessId();
+        HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+        if (s != INVALID_HANDLE_VALUE) {
+            THREADENTRY32 te;
+            te.dwSize = sizeof te;
+            for (BOOL ok = Thread32First(s, &te); ok; ok = Thread32Next(s, &te)) {
+                if (te.th32OwnerProcessID != pid || te.th32ThreadID == me || tb_nfrozen >= 512)
+                    continue;
+                HANDLE h = OpenThread(THREAD_SUSPEND_RESUME, FALSE, te.th32ThreadID);
+                if (!h)
+                    continue;
+                if (SuspendThread(h) != (DWORD)-1)
+                    tb_frozen[tb_nfrozen++] = h;
+                else
+                    CloseHandle(h);
+            }
+            CloseHandle(s);
+        }
+    } else {
+        for (int i = 0; i < tb_nfrozen; i++) {
+            ResumeThread(tb_frozen[i]);
+            CloseHandle(tb_frozen[i]);
+        }
+        tb_nfrozen = 0;
+        HeapUnlock(heap);
+    }
+}
 
 // [Debug] RustTraces (0, 1, 2; modern/host.cpp reads it once in modern_host_init).
 int tb_rust_traces() { return modern_rust_traces(); }
@@ -264,6 +304,10 @@ void exp_repro_tick()
         rs_tb_rp_tick(1);
         return;
     }
+    // Under 2 the Rust check moves its state first (2) and compares after (0): the C++ tick calls the agent's hook, which
+    // can start an epoch or read the clock, and the Rust must answer those calls as the C++ does.
+    if (m == 2)
+        rs_tb_rp_tick(2);
     cpp_exp_repro_tick();
     if (m == 2)
         rs_tb_rp_tick(0);
@@ -275,6 +319,8 @@ void exp_repro_epoch()
         rs_tb_rp_epoch(1);
         return;
     }
+    if (m == 2)
+        rs_tb_rp_epoch(2);   // (as the tick: the epoch hook and key_flush run inside the C++ epoch)
     cpp_exp_repro_epoch();
     if (m == 2)
         rs_tb_rp_epoch(0);

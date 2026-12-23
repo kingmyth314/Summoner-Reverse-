@@ -161,6 +161,7 @@ unsafe fn log_kb(label: &[u8], kb: u32) {
 #[no_mangle]
 pub unsafe extern "C" fn rs_tb_gi_open() -> c_int {
     STATE = -1;
+    let _ = fault(); // read now: a first read inside take would change this side's statics between the two pictures
     if tb_host() == 0 || tb_ini_int(cs!("Debug"), cs!("GlobalsImage"), 0) == 0 || mode() == 0 {
         return 0;
     }
