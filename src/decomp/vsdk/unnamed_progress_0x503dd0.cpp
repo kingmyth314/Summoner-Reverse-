@@ -44,6 +44,7 @@ int progress_update_count;                           // 0x25c68a4 progress_updat
 int progress_last_draw;                              // 0x25c68a8 progress_update_count at the last callback
 #endif   // data-to-rust
 
+#ifndef RUST_UI_GADGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_GADGET
 #define progress_set_callback cpp_progress_set_callback
 #endif
@@ -113,3 +114,4 @@ bool progress_update(int flags)
     }
     return progress_aborted;
 }
+#endif // RUST_UI_GADGET_RETIRED
