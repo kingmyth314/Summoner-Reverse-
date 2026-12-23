@@ -287,3 +287,11 @@ pub mod host_ffi;
 // Round 14 stage 1 (2026-12-22, notes/ds_trace.md): the DirectSound shims' device log writer (link-build's RUST_DS_TRACE).
 #[cfg(feature = "ds_trace")]
 pub mod ds_trace;
+
+// Round 14 stage 2 (2026-12-22, notes/gl_host.md): the OpenGL shims' forwarding and gr_opengl_set_pixel_format (link-build's
+// RUST_HOST_GL); its pure parts alone for cargo test.
+#[cfg(feature = "host_gl")]
+pub mod host_gl;
+#[cfg(all(test, not(feature = "host_gl")))]
+#[path = "host_gl/pure.rs"]
+mod host_gl_pure;
