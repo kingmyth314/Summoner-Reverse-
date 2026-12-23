@@ -94,6 +94,9 @@ borderless window; every trace on, `HostTrace` too), stage 1's 18 OpenGL scenari
   the same two and `writer-fxs-snow-luminar` (state from 2103). **Run again** (game2, 00:47 to 00:51, kinds set, set2, rust, h0, check):
   set against set2, rust and check identical in all three, h0 against rust identical in two (in `writer-tex-formats` one run wrote no
   screen trace: "trace formats 4 / none"); so the first differences did not repeat: run-to-run (Observed), cause Unknown.
+- The rehearsal (`--rust --retire host_gl`, game2's build, `unresolved 0`) against `--rust`: 16 of 18 identical (`levels48`: the known
+  `pf_grid` table); `lights-spot-captures` and `tentacle-fight` differed in one frame (the screen trace's mouse at the epoch, one GL
+  call more or less at frame 1). Run again (rust, rust2, ret, ret2): all 8 pairs identical (Observed): run-to-run.
 - The faults (`walk-masad`, `game-lightmaps-walk`, `writer-2d-worldmap`): **9 of 9 caught** by PixTrace from the first picture
   (frame 60) and by the captures; GlTrace identical in 8 of 9. In `walk-masad` under fault 1 the state trace diverges at frame 3022 and
   GlTrace follows from 3021: a different picture changed what the game did later (Unknown how; faults 2 and 3 did not).
