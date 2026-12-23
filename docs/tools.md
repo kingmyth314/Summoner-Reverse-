@@ -1159,6 +1159,16 @@ warnings in `summonerfix.log` (the host deletes the log at each start, so it is 
 writes `TRACE.vkval.txt` (the counts per message id, then the messages). The exe logs only its first 200 messages, so 200 means "at
 least". A log without `vulkan: validation layer on` fails the run. `--vkcount LOG --out TRACE` counts a kept log without a run.
 
+### Round 14, the Rust GlTrace writer (gl, added 2026-12-22)
+
+Notes: [src/rust/notes/gl_trace.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/gl_trace.md), "The Rust writer".
+
+| Command or key | What |
+|---|---|
+| `[Debug] RustTraces=1\|2` with `GlTrace=1` (`--rust` builds, `RUST_GL_TRACE`) | `src/rust/pathfinding/src/gl_trace.rs` writes the OpenGL call hash: under 1 alone into `GlTraceFile`, under 2 beside the C++ writer into the same name with `.rs` before the extension (`agent\gltrace.rs.txt`), from the same calls; the pair must be byte-identical (`cmp`, or `tools/gl-trace-diff.mjs`) |
+| `node tools/rust-gl_trace-difftest.mjs [--seeds N (8)] [--frames F (3000)] [--fmt N (400000)] [--no-run] [--keep]` | the real `modern/gl_shims.cpp` and the Rust writer on random calls of all 48 entry points (with check-mode replays among them), out of the game: the Rust `%g` / `%.9g` against `_snprintf`; per seed the `RustTraces=2` pair identical and `RustTraces=0` against `1` identical; each planted fault caught. Links an exe: run it through the build lock |
+| `[Debug] RustGlTraceFault=1\|2\|3` (test only) | the Rust writer only: 1 a wrong seed of an upload's pixel hash; 2 the fog colour's alpha left out of `Fogfv`; 3 the F lines' frame number one too high. Caught by comparing the `RustTraces=2` pair |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
