@@ -271,3 +271,6 @@ pub extern "C" fn rust_eh_personality() {}
 // that the lines above, and with them the library without features, stay as they were.
 #[cfg(feature = "data")]
 pub mod data;
+
+// Round 14 (2026-12-22, notes/host-crates.md): the host's foreign interfaces (stage 2) and their checks. At the end of the file, as above.
+pub mod host_ffi;
