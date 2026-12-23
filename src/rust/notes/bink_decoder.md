@@ -54,3 +54,12 @@ An edit that re-encodes a part in a different but equivalent way must give the s
    depth+1 no explicit list of 16 planes x 23 trees has a repeated symbol (every other reading has repeats in 5 to 16 of the 16
    planes); appending the next ascending symbol to a list, and re-encoding an explicit list as a depth-3 shuffle, give the same
    picture (geeks.bik frame 0).
+3. **The 15 Huffman trees** (tree 0 = 4 raw bits): learned on 2026-12-23 by decoding every 9-bit prefix through each tree as the low
+   nibble of a colour (the low-nibble tree with an identity order) in a crafted plane; each code is the common prefix of the
+   prefixes that decode to the symbol. The table is in the decoder (`movies/bink_dec.rs`).
+4. **Bundles** (crafted planes on the 320-wide chroma plane, then checked on eaxlogo.bik frame 0): each bundle chunk starts with
+   a count; the 4-bit RLE kind (block types, sub-block types) and the colours have a 1-bit flag after a nonzero count (1 = one
+   value for the whole chunk, 0 = the values one by one); colours are high nibble (tree of the previous high nibble) then low
+   nibble (tree 16). A chunk is read before a block row only when the previous chunk is used up; **a chunk with count 0 is never
+   refilled** in that plane (eaxlogo.bik frame 0's U plane reads its six unused bundles once, 62 bits, then nothing until its
+   block types run out at row 26).
