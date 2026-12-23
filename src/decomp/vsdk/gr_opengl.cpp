@@ -1185,16 +1185,16 @@ void gr_opengl_init_context(HWND hwnd)
     }
 }
 
+// RUST_HOST_GL (round 14 stage 2, gl2; src/rust/notes/gl_host.md): the public name is the Rust's (host_gl.rs), which picks
+// [Debug] RustHost; the body below is then cpp_gr_opengl_set_pixel_format, the C++ reference behind RustHost=0, and leaves
+// the rehearsal exe (RUST_HOST_GL_RETIRED). A macro, so the address comment stays on the original name (the sweep reads it).
+#ifdef RUST_HOST_GL
+#define gr_opengl_set_pixel_format cpp_gr_opengl_set_pixel_format
+#endif
+#ifndef RUST_HOST_GL_RETIRED
 // 0x54f680  Confidence: exact.
 // Double-buffered RGBA, 16-bit colour and depth.
-// RUST_HOST_GL (round 14 stage 2, gl2; src/rust/notes/gl_host.md): the public name is the Rust's (host_gl.rs), which picks
-// [Debug] RustHost; this is then the C++ reference behind RustHost=0, and leaves the rehearsal exe (RUST_HOST_GL_RETIRED).
-#ifndef RUST_HOST_GL_RETIRED
-#ifdef RUST_HOST_GL
-int cpp_gr_opengl_set_pixel_format(HDC hdc)
-#else
 int gr_opengl_set_pixel_format(HDC hdc)
-#endif
 {
     PIXELFORMATDESCRIPTOR pfd;
     memset(&pfd, 0, sizeof(pfd));
@@ -1210,6 +1210,9 @@ int gr_opengl_set_pixel_format(HDC hdc)
     return SetPixelFormat(hdc, gl_pixel_format, &pfd) != FALSE;
 }
 #endif // RUST_HOST_GL_RETIRED
+#ifdef RUST_HOST_GL
+#undef gr_opengl_set_pixel_format
+#endif
 
 // 0x54f6f0  Confidence: exact.
 // Only window_mode 200 (windowed) creates the context. 201 (fullscreen) stops with the error SummonerFix
