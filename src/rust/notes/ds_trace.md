@@ -288,7 +288,18 @@ fault caught at its first line (1: `blk m1 61`; 2: the same line without its num
 RustTraces=0 writes `dstrace.txt` alone, opened by the C++ (the host log says who), RustTraces=1 the same name, opened
 by the Rust.
 
-**In the game:** pending (the game agent's dual-mode runs; below when they are in).
+**In the game (Observed 2026-12-22 18:46-19:04, the game agent's acceptance d1 of bbf75e57, `--rust` x64 under OpenGL,
+`RustTraces=2`, `DsTrace=1`; its summary in the round folder, `game/results/ds-SUMMARY.txt`):** `dstrace.txt` and
+`dstrace.rs.txt` byte-identical in all 13 scenarios (`sndstream-music-loop`, `sndstream-console-end`,
+`writer-sound-menu-music-loop`, `writer-sound-level-change`, `writer-sound-masad-ds`, `writer-sound-masad-eax-v2`,
+`writer-sound-dialogue-azha`, `undead-rider`, `lateboss-titus`, `tentacle-fight`, `levels48`, `characters-levels`,
+`writer-cutscene-play`: streamed and menu music, 3D sound with and without EAX, dialogue, level changes, the cutscene,
+bosses), 0.28 to 2.5 MB each, with 1,489 to 5,327 timer-thread lines and 518 to 5,731 `wrt` blocks where counted (5 of
+them, by me). Each planted fault made both of its pairs differ (`writer-sound-masad-ds`, `sndstream-music-loop`): 1
+and 2 at the first `wrt` line (line 23), 3 at the first call line. Settled against `--rust` on every trace: 12 of 13
+identical (`levels48` with its known tables), `undead-rider` one picture cell at 1:1140 (PixTrace; the game agent
+marks it seen before; this writer does not touch the picture). Not run: `writer-sound-options-volume` (left out of
+the game agent's list) and `RustTraces=1` in the game (the difftest covers it).
 
 **Not done here:** the C++ writer's functions are not renamed `cpp_*` (helper_a's census rule): in stage 1 the C++ shims
 are the callers of both writers, so the C++ half is live code, not a reference behind the switch. It becomes one in stage
