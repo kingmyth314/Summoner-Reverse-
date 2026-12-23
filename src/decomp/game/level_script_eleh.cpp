@@ -74,6 +74,7 @@ GameTimer ls_eleh_cutscene_timer;
 #endif   // data-to-rust
 #endif
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f1490  Confidence: exact. level_script_table init (stage 9). A fresh entry strips Flece's gear and
 // takes Joseph, Jekhar and Rosalind out of the party (the US open demo sets the party to level 15 and
 // Flece's dark skill to 80). Until Joseph is found the quest is set, the world map exit is closed and the
@@ -215,3 +216,4 @@ char ls_eleh_use(const char *name)
         script_party_member_say("Flece", XSTR("I must find Joseph. I won't leave Eleh without him.", 482), 5.0f);
     return 0;
 }
+#endif // RUST_LS_LENELE_RETIRED

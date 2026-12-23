@@ -36,6 +36,7 @@ void lsf_lenele2ab_flag_escort_1();
 void lsf_lenele2ab_flag_ask_help();
 void lsf_lenele2ab_flag_escort_complete();
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f1070  Confidence: exact. level_script_table init (stage 8): Jekhar and Rosalind leave the party.
 void ls_lenele2ab_init()
 {
@@ -110,3 +111,4 @@ void ls_lenele2ab_action(dialogue_action *action)
         script_npc_goto_label("Adeslani", 1);
     }
 }
+#endif // RUST_LS_LENELE_RETIRED

@@ -30,6 +30,7 @@
 #define ls_lenele2d_use cpp_ls_lenele2d_use
 #endif // RUST_LS_LENELE
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ee730  Confidence: exact. level_script_table init (stage 7): the lenele2aa exit is a script use.
 void ls_lenele2d_init()
 {
@@ -63,3 +64,4 @@ char ls_lenele2d_use(const char *name)
         script_party_member_say("Joseph", XSTR("Too many soldiers guard the gate. We can't go that way.", 502), 5.0f);
     return 0;
 }
+#endif // RUST_LS_LENELE_RETIRED
