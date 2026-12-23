@@ -80,6 +80,7 @@ bool ls_liangshan_phoenix_serpent_done;              // 0x257ea60
 bool ls_liangshan_phoenix_dead_done;                 // 0x257ea61
 #endif   // data-to-rust
 
+#ifndef RUST_LS_WOLONG_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f4930  Confidence: exact (the phoenix_serpent preset as if / else). level_script_table init (stage
 // 13). ls_liangshan_phoenix_dead_done is set on every entry, so the level music never comes back after the
 // two riders (see NOTES).
@@ -398,3 +399,4 @@ char ls_liangshan_use(const char *name)
         script_party_member_say("Joseph", XSTR("We need to defend the shrine!", 517), 5.0f);
     return 0;
 }
+#endif // RUST_LS_WOLONG_RETIRED
