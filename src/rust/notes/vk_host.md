@@ -49,7 +49,7 @@ every shared value as a place on the static (`vkc.fse_acquired = false`), never 
 
 | N | Fault | Expected to be caught by |
 |---|---|---|
-| 1 | the depth attachment cleared to 0.5 instead of 1.0 (`rs_vk_resume_rendering`): the forwarding only | PixTrace from the first 3D frame |
+| 1 | the frame's first colour clear dark red (0.25, 0, 0) instead of black (`rs_vk_resume_rendering`): the forwarding only. The game never draws the bars around its picture (1024x768 in a 2560x1440 window), so only that clear colours them | PixTrace (the bars' cells) and captures, every frame |
 | 2 | the read-back's red and blue swapped (`vk_read_image`) | PixTrace and captures, every frame |
 | 3 | the depth image's layout barrier at the frame's start left out (`rs_vk_begin_frame`) | `--vkvalidate`: layout errors |
 

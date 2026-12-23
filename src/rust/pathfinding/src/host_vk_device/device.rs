@@ -27,7 +27,7 @@ static mut vk_transfer_cmd: vk::CommandBuffer = vk::CommandBuffer::null();
 static mut vk_transfer_fence: vk::Fence = vk::Fence::null();
 static mut vk_transfer_own: bool = false;
 
-/// `[Debug] RustVkFault` (test only; notes/vk_host.md): 1 the depth cleared to 0.5 instead of 1 (the forwarding),
+/// `[Debug] RustVkFault` (test only; notes/vk_host.md): 1 the frame's first clear colour dark red instead of black (the forwarding),
 /// 2 the read-back's red and blue swapped, 3 the depth image's layout barrier at the frame's start left out.
 pub static mut vk_fault: i32 = 0;
 
@@ -1015,6 +1015,9 @@ pub unsafe fn rs_vk_resume_rendering() {
         ..Default::default()
     };
     color.clear_value.color.float32[3] = 1.0;
+    if vk_fault == 1 {
+        color.clear_value.color.float32[0] = 0.25; // RustVkFault=1: the frame's clear colour (the bars) dark red
+    }
     if vkc.msaa_view != vk::ImageView::null() {
         // [Display] Antialiasing: the game draws into the multisampled image, kept across passes (load, store), and
         // each pass resolves it into the target as it ends.
@@ -1030,7 +1033,7 @@ pub unsafe fn rs_vk_resume_rendering() {
         store_op: vk::AttachmentStoreOp::STORE,
         ..Default::default()
     };
-    depth.clear_value.depth_stencil.depth = if vk_fault == 1 { 0.5 } else { 1.0 };
+    depth.clear_value.depth_stencil.depth = 1.0;
     let ri = vk::RenderingInfo {
         render_area: vk::Rect2D { offset: vk::Offset2D { x: 0, y: 0 }, extent: vkc.target_extent },
         layer_count: 1,

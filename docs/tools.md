@@ -1148,7 +1148,7 @@ feature `host_vk_device`); `[Debug] RustHost=0` runs their C++ in the same exe.
 
 | Key | What |
 |---|---|
-| `[Debug] RustVkFault=1\|2\|3` (test only; read at `vk_init`, Rust host only) | a planted fault in the Rust device: 1 the depth attachment cleared to 0.5 instead of 1.0 (the forwarding only); 2 the read-back's red and blue swapped (captures and `PixTrace`); 3 the depth image's layout barrier at the frame's start left out (validation errors under `repro-run --vkvalidate`). 0 or absent in every normal run |
+| `[Debug] RustVkFault=1\|2\|3` (test only; read at `vk_init`, Rust host only) | a planted fault in the Rust device: 1 the frame's first colour clear dark red instead of black (the forwarding only: the bars around the picture); 2 the read-back's red and blue swapped (captures and `PixTrace`); 3 the depth image's layout barrier at the frame's start left out (validation errors under `repro-run --vkvalidate`). 0 or absent in every normal run |
 
 ### Round 14, traces_b (added 2026-12-22)
 
