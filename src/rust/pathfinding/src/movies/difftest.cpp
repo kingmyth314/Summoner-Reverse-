@@ -240,6 +240,10 @@ int main(int argc, char **argv)
                 alines += tc[k + 1] == 'A', flines += tc[k + 1] == 'F';
         }
     std::string lc = slurp(d + "\\log-cpp.txt"), lr = slurp(d + "\\log-rust.txt");
+    if (g_decoder) { // FFmpeg's load line, and the wall clock (the two decoders take different times)
+        for (size_t k; (k = lc.find("movies: FFmpeg loaded\n")) != std::string::npos;) lc.erase(k, 22);
+        for (std::string *t : {&lc, &lr}) for (size_t k = 0; (k = t->find(", wall ", k)) != std::string::npos; k += 7) { size_t e = t->find(" s;", k + 7); if (e != std::string::npos) t->replace(k + 7, e - k - 7, "*"); }
+    }
     if (g_decoder) // the Rust decoder's own log lines
         for (const char *drop : {"movies: the Rust Bink decoder (MovieDecoder=rust)\n"}) for (size_t k; (k = lr.find(drop)) != std::string::npos;) lr.erase(k, strlen(drop));
     if (g_decoder) for (size_t k; (k = lr.find("movies: planted fault ")) != std::string::npos && lr.compare(k, 40, "movies: planted fault 0") ;) { size_t e = lr.find('\n', k); if (lr.find("(RustBinkFault)", k) < e) lr.erase(k, e - k + 1); else break; }
