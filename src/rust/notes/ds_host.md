@@ -96,9 +96,18 @@ bosses, 48 levels), each as settled, `--rust` with `RustHost=0` (h0) and `--rust
   `dsb.set_pan` lines in the 13); its in-game run is asked again.
 - The 3D buffer, the listener and the property set are therefore proved only by the difftest (Observed there, both hosts).
 
+## The rest of the acceptance (Observed 2026-12-23, 00:11 to 00:33; game2, the same summary file)
+
+- **Fault 2 (the pan word), 36b722c8:** caught by DsTrace at frame 1 (class `call`, the first `dsb.set_pan`) in all three scenarios;
+  every other trace identical (game2's judge 3 of 3 OK: the fault is in the log's words only).
+- **Paced** (`--pace`, h0:rust): the three fault scenarios on 982d019b, and `writer-sound-level-change`, DsTrace identical by
+  `ds-trace-diff` in its default mode (the device's answers included); `writer-sound-dialogue-azha` differs at frame 746 at an
+  answer (class `answer`: real time even paced). Every other trace identical in all.
+- **`--rust-check` and `--retire host_ds`** (game2's builds of 982d019b) on `writer-sound-masad-ds` and `sndstream-music-loop`: set:check,
+  rust:ret, set:ret identical (8 of 8); DsTrace rust:ret identical (game thread, other threads, data); check log 0 differences.
+
 ## Not done here
 
-- Paced in-game runs (DsTrace counted strictly), the moved fault 2, `--rust-check` and `--retire host_ds` runs: asked of game2.
 - Linked by me (Observed 2026-12-22): `--rust`, `--retire host_ds` (no `cpp_ds_shim_*` in the exe: llvm-nm, against 61 in `--rust`) and
   `--rust-check`, each `unresolved 0; multiply defined 0`.
 - The recorder in Rust (ds_trace.md's step 3): not in this brief (the recorder stays C++ until the switch).
