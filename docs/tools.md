@@ -1455,8 +1455,8 @@ argument word of the log's lines. `[Debug] RustHost=0` (and check mode) runs the
 so `DsTrace` of `RustHost=0` and `1` compares the two hosts. `[Debug] DsReadBack=1` (test only, both hosts, needs `DsTrace`)
 asks the device back after each Set call (volume, pan, frequency, format, the 3D buffer's and the listener's values, an EAX
 property) and writes the answer on the Set's line after its result: ` rb 0x<hr> <values>`. `[Debug] RustDsFault=1..3` (test
-only, the Rust host) plants a fault: 1 the device gets a volume 100 off (seen only with `DsReadBack`), 2 the z word of
-`ds3db.set_position` left out, 3 a seek from the start lands 2 bytes further. `node tools/rust-host_ds-difftest.mjs [--runs N
+only, the Rust host) plants a fault: 1 the device gets a volume 100 off (seen only with `DsReadBack`), 2 the value word of
+`dsb.set_pan` left out, 3 a seek from the start lands 2 bytes further. `node tools/rust-host_ds-difftest.mjs [--runs N
 (8)] [--frames F (300)] [--seed S] [--fmt N (200000)] [--no-run] [--keep]` checks the method tables against `vsdk/snd/ds.h` by
 method name, the number words against the C runtime, and out of the game (real devices, nothing played) that the log of
 `RustHost=0` and `1` is byte-identical in deterministic runs, each fault is caught, the timer-thread runs' `RustTraces=2`

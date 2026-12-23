@@ -29,7 +29,7 @@
 //! listener's values, a property), the matching Get, written on the Set's line after its result: ` rb 0x<hr>` and the values.
 //!
 //! **Planted faults** `[Debug] RustDsFault=1..3` (test only, this host only): 1 `SetVolume` gets the volume 100 off (the forwarding
-//! only: the line shows the game's value; DsReadBack shows the device's), 2 the z word of `ds3db.set_position` left out of the line,
+//! only: the line shows the game's value; DsReadBack shows the device's), 2 the value word of `dsb.set_pan` left out of the line,
 //! 3 `mmioSeek` from the start goes 2 bytes further (the forwarding only: the data hashes of the reads after it differ).
 #![allow(non_snake_case, non_upper_case_globals, clippy::missing_safety_doc, clashing_extern_declarations, dead_code)]
 
@@ -1049,8 +1049,10 @@ pub unsafe extern "C" fn ds_shim_dsb_set_format(this: *mut c_void, fmt: *const c
     r
 }
 /// A buffer's Set with one integer (volume, pan, frequency) and DsReadBack's Get.
-unsafe fn set1(c: &mut Line, this: *mut c_void, set: usize, get: usize, v: i64, fwd: i64, unsigned: bool) -> HRESULT {
-    c.ai(v);
+unsafe fn set1(c: &mut Line, this: *mut c_void, set: usize, get: usize, v: i64, fwd: i64, unsigned: bool, skip_word: bool) -> HRESULT {
+    if !skip_word {
+        c.ai(v);
+    }
     let r = if unsigned {
         com!(real(this), set, fn(u32) -> HRESULT, fwd as u32)
     } else {
@@ -1073,19 +1075,20 @@ pub unsafe extern "C" fn ds_shim_dsb_set_volume(this: *mut c_void, v: i32) -> HR
     let mut c = Line::begin(b"dsb.set_volume", this);
     // fault 1: the device gets another volume than the game asked for (the line shows the game's)
     let fwd = if fault() == 1 { if v > -9000 { v - 100 } else { v + 100 } } else { v };
-    set1(&mut c, this, 15, 6, v as i64, fwd as i64, false)
+    set1(&mut c, this, 15, 6, v as i64, fwd as i64, false, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_set_pan(this: *mut c_void, v: i32) -> HRESULT {
     cpp_or_rust!(cpp_ds_shim_dsb_set_pan(this, v));
     let mut c = Line::begin(b"dsb.set_pan", this);
-    set1(&mut c, this, 16, 7, v as i64, v as i64, false)
+    // fault 2: the pan word left out of the line
+    set1(&mut c, this, 16, 7, v as i64, v as i64, false, fault() == 2)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_set_frequency(this: *mut c_void, v: u32) -> HRESULT {
     cpp_or_rust!(cpp_ds_shim_dsb_set_frequency(this, v));
     let mut c = Line::begin(b"dsb.set_frequency", this);
-    set1(&mut c, this, 17, 8, v as i64, v as i64, true)
+    set1(&mut c, this, 17, 8, v as i64, v as i64, true, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_stop(this: *mut c_void) -> HRESULT {
@@ -1166,8 +1169,7 @@ pub unsafe extern "C" fn ds_shim_ds3db_set_mode(this: *mut c_void, mode: u32, ap
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3db_set_position(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT {
     cpp_or_rust!(cpp_ds_shim_ds3db_set_position(this, x, y, z, apply));
-    // fault 2: the z word left out of the line
-    f3(b"ds3db.set_position", this, x, y, z, apply, 19, 10, fault() == 2)
+    f3(b"ds3db.set_position", this, x, y, z, apply, 19, 10, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3db_set_velocity(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT {
