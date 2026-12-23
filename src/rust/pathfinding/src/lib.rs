@@ -329,3 +329,6 @@ pub mod host_jpeg;
 // Round 14 stage 2 (2026-12-22, notes/features_host.md): the features of experimental/ (except the controller and repro) in Rust.
 #[cfg(feature = "host_features")]
 pub mod features;
+
+// Round 15 (2026-12-23, notes/round15-rewire.md): C++ callbacks that only adjust their arguments, as Rust; empty without a retired_<m> feature.
+pub mod rewire;
