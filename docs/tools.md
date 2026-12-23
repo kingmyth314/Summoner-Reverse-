@@ -1276,6 +1276,19 @@ trace compares the hosts and the builds.
 | `[Debug] RustKeysFault=1..3` | test only, the Rust host only: 1 every bound game key of `[KeyBindings]` one higher; 2 each `[ConsoleKeys]` command stored for the key one scan code higher; 3 `[Game] SpeedFactor` one higher (the badge, the `hotkeys:` log line). A log line names the fault |
 | `tools/repro/keys-*.txt` | four scenarios for the lane: `keys-bindings-mouse` (keys as mouse buttons, mouse and side buttons as keys, a hex code), `keys-editor-console` (`ScriptEditorKey`, console keys), `keys-speed-badge` (the badge in the picture), `keys-controller-ini` (`[Controller] Enabled=1`; the agent's `pad` is refused in frame mode) |
 
+### Round 14 stage 2, libjpeg's compression path in Rust (jpeg, added 2026-12-22)
+
+`src/rust/notes/jpeg.md`; the IJG notice: [Credits](credits.md). In builds with `RUST_HOST_JPEG` (`--rust`, `--rust-check`, `--retire`)
+the Rust defines libjpeg's eight entry points that `jpeg_write_file` calls, and `[Debug] RustHost=0` forwards them to the C library
+(compiled with those names renamed `cpp_*`).
+
+| Tool or key | What |
+|---|---|
+| `node tools/rust-jpeg-difftest.mjs [--cases N] [--seed S] [--objs DIR]` | the C library against the Rust on random pictures and settings (sizes 1x1 to 1280x960, qualities, the three DCTs, optimised tables, smoothing, restarts, sampling factors, colour spaces, multi-scan scripts, markers, row chunks; a third of the cases exactly the game's calls, half of those through the public names under each `RustHost`); every file byte-identical, and the computed parameters and warning counts equal. A layout check of the five public structures first. `--objs DIR`: link a link build's own libjpeg objects (its `jpeg-cpp` folder). Links an exe: through the build lock |
+| `... --mutate all` / `--mutate N` | the negative control: 29 one-line changes of the Rust (a copy in `build/jpeg-difftest`), each must be caught |
+| `... --faults` | the three planted faults, each must be caught |
+| `[Debug] RustJpegFault=1..3` | test only, the Rust side: 1 the luminance table's DC step one larger, 2 the 0x00 after a 0xFF data byte left out, 3 the file's last byte not written (the stdio destination, the forwarding to the C runtime alone). 0 (the default) none |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).

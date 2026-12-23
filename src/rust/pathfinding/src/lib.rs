@@ -304,3 +304,7 @@ pub mod movies;
 // Round 14 stage 2 (2026-12-22, notes/ds_host.md): the DirectSound, ACM, mmio and timer shims' forwarding (link-build's RUST_HOST_DS).
 #[cfg(feature = "host_ds")]
 pub mod host_ds;
+
+// Round 14 stage 2 (2026-12-22, notes/jpeg.md): libjpeg 6b's compression path (link-build's RUST_HOST_JPEG).
+#[cfg(feature = "host_jpeg")]
+pub mod host_jpeg;
