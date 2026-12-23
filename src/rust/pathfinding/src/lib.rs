@@ -250,6 +250,9 @@ pub mod gl_trace;
 // traces_b: the sound and file traces, the globals image, the start-up lists, the repeatable runs' clock (notes/traces_b.md).
 #[cfg(feature = "traces_b")]
 pub mod traces_b;
+// Round 14 stage 1 (2026-12-22): the instruments in Rust. The table image writer (modern/table_image.cpp; notes/table_image.md).
+#[cfg(feature = "table_image")]
+pub mod table_image;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]

@@ -1153,6 +1153,17 @@ trace, the file trace, the globals image, the start-up lists and `experimental/r
 | `[Debug] RustTracesBFault=1..3` (test only) | a planted fault in this lane's Rust writers (a wrong seed, a skipped field, an off-by-one; the table in the notes); each must make the Rust file differ from the C++'s (or `reprocheck` report differences). Logged when set |
 | `node tools/rust-traces_b-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the Rust number printing (`traces_b/fmt.rs`: `%.9g`, `%.6f`, `%d`, `%u`, `%lld`, `%x`, `%016llx`, FNV-1a, the two word sanitisers) against the C runtime's `printf` with the game build's flags, out of the game; `--mutate` runs the negative controls. Output `build/traces_b-difftest` |
 
+### Round 14, the table image in Rust (added 2026-12-22, table_image)
+
+Notes: [src/rust/notes/table_image.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/table_image.md), section "The table image in Rust".
+
+| Key or tool | What |
+|---|---|
+| `[Debug] TableImage=1` with `RustTraces=1` or `2` (builds with `RUST_TABLE_IMAGE`: `--rust`, `--rust-check`, `--retire`) | the Rust writer of the table image (`src/rust/pathfinding/src/table_image.rs`) writes it: under 1 instead of the C++ (same file), under 2 beside it (`agent\tableimage.rs.txt`; under repro-run `agent\repro-tableimage.rs.txt`); `cmp` the pair or `table-image-diff` it. The other `TableImage*` keys work the same; log lines start `table image (rust):` |
+| `[Debug] RustTableImageFault=1\|2\|3` (test only) | a planted fault in the Rust writer: 1 the record hash seed, 2 `materials`' field `weight_mult` skipped, 3 the point number one higher. Each makes the `.rs` file differ from the C++ one from the first point |
+| `node src/rust/pathfinding/src/table_image/schema-gen.mjs [--defines FILE]` | regenerates `table_image/schema.rs`: clang's `__builtin_dump_struct` calls for the 76 record types the table image dumps, with every value's place found by bit-index probes, and the members, constants and globals the walkers read. Run it after a header change of such a type (the Rust stays off with an error line when a global's size differs) |
+| `cargo test --features table_image` (in `src/rust/pathfinding`) | the writer's number formatting against `_snprintf`, its comma lists against the C++'s `strstr` loop, the `.addr` parsing against `sscanf`, the schema's consistency |
+
 ### Round 14, step 0 (added 2026-12-22, helper_b): the host's interfaces, the Vulkan validation count
 
 Notes: [src/rust/notes/host-crates.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/host-crates.md).
