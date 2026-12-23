@@ -299,3 +299,57 @@ Main files: `src/decomp/modern/ds_shims.cpp`, `gl_shims.cpp` (with `include/mode
 **Carried to stage 2:** the screen trace's shutdown read; the C++ argument words of `DsTrace`'s call lines (still C++ in stage 1); `traces_b`'s layout
 table to become Rust constants before the switch; its thread freeze for the dual-mode globals image (Inferred safe, not proved); the desktop runs
 (display modes, exclusive full screen, gamma, movie sound) at the start of stage 2, after the owner is told.
+
+## Stage 2 results (2026-12-22 21:56 to 2026-12-23 about 12:00)
+
+**All ten lanes passed their acceptance and are on main (4095663a, the last merge, 02:45); the merged batch passed (Observed).** Each lane
+renamed its C++ `cpp_*` behind `RUST_HOST_<PART>`, kept it whole as the reference, and lets `[Debug] RustHost=0|1` pick the side in one exe.
+`--retire` now takes 80 modules (round 13's 68, stage 1's three, the nine `host_*` rows) and links with `unresolved 0`.
+
+| Lane | What moved to Rust | Notes |
+|---|---|---|
+| helper | the host-part defines, cargo features and retire rows; the screen trace's one snapshot; `traces_b`'s layout as 129 Rust constants; glslc's short output path; the census | `host-cnames.md`, `host-census-r14.md` |
+| ds2 | the 61 `ds_shim_*` (DirectSound, ACM, mmio, timer) and every argument word of `DsTrace`; new `[Debug] DsReadBack` | `ds_host.md` |
+| gl2 | the 48 `gl_shim_*` and `gr_opengl_set_pixel_format` | `gl_host.md` |
+| display | `modern/display.cpp`, `gamma.cpp`, `host.cpp` | `display_host.md` |
+| keys | `modern/keys.cpp`, `keynames.h`, `experimental/controller.cpp` | `keys_host.md` |
+| movies | the eight Bink calls through FFmpeg, `movie_play`, `movie_blit_frame`; new `[Debug] MovieTrace`, `MovieSilent` | `movies_host.md` |
+| vk_a | `vk_device.cpp`, `vk_post.cpp` (with `ash`), the shared Vulkan state | `vk_host.md` |
+| vk_b | `vk_dispatch.cpp`, `vk_draw.cpp`, `vk_tcache.cpp`, `vk_scene_level.cpp`, `vk_scene_mesh.cpp` | `vk_host_vk_b.md` |
+| features | the nine files of `experimental/` but `controller.cpp` and `repro.cpp` | `features_host.md` |
+| jpeg | libjpeg 6b's compression path (22 of 24 files; progressive and transcoding left out, unreachable) | `jpeg.md`; IJG notice in `docs/credits.md` |
+
+**Per lane (game2's acceptances, `RustHost=0` against 1 and settled against `--rust`):** every lane identical on its scenarios in every trace,
+after re-runs of single-run noise; each lane's three planted faults caught in the game (some after a new fault or scenario: vk_a 1, features
+1 to 3, keys 1, ds2 2). Each lane has an out-of-game difftest with 0 differences and its mutants caught (movies 11/11, keys 13/13, display
+18/18, vk_b 12/12, features 29/29, jpeg 29/29, gl2 and ds2 by faults and controls).
+
+**The merged batch (game2, 02:24 to 11:50, on 4095663a):**
+- 421 scenarios on four builds (settled, `--rust`, `--rust-check`, `--retire` 80): settled = `--rust` = `--retire` in every repeatable trace.
+- The four scenarios that crash in every build since rounds 5 and 6 crash again, settled included (**Unknown** cause).
+- Table image: the path grid and door records of 25 level scenarios differ between the settled build and the Rust builds, and between the Rust
+  builds, with state and pictures identical (**Inferred:** pointer bytes, the known class).
+- `--rust-check` only: `keys-bindings-mouse` makes one extra random call from frame 423 (3 of 3 runs), and `writer-ls-jadetemple-v2` differs in
+  pixels at frames 6,420 and 6,480 (3 of 3). Neither shows in `--rust` or the rehearsal exe; cause **Unknown**.
+- Vulkan: 30 scenarios with `--vkvalidate`, 0 errors and 0 warnings on 60 of 60 runs. Dual (`RustTraces=2`), 100 scenarios: 990 of 990 file pairs
+  identical. Editor: 42 of 42. Saves: each build loads the other's, 900 identical frames; `Sum-orig.exe` loads the `--rust` save and walks.
+- `Antialiasing=4` is not repeatable even settled against settled, on both renderers: leave it out of byte comparisons.
+- game2's cleanup deleted the traces of 113 scenarios mid-run; 85 were run again on all four builds, the other 28 are judged from its saved first pass.
+
+**Found in the round:**
+- The desk block's "no ramp in an OpenGL window" was the scenario: `writer-options-playmenu` clicks at the borderless window's positions, so in
+  `Mode=Window` the options screen never opened (display lane). The fixed scenario `display-window-options` goes to the desktop block.
+- A NaN `XpMultiplier` became `INT_MIN` in the C++ and 0 in the first Rust (features difftest); the Rust now gives the C++'s result.
+- vk_b's Rust first allocated two buffers from the C heap; the C++ allocates them with the game's `operator new`, so unused bytes of the model
+  pools differed in the globals image. Fixed (b0382dab).
+- gl2's fault 1 (a wrong blend factor) also changed the game state in `walk-masad` from frame 3,022 (**Unknown** why).
+- The keys watcher's loop (in the C++, kept): an ignored `[ConsoleKeys]` line is logged at each reload, and that write starts the next reload.
+- glslc cannot write a path over 260 characters (fixed by a short temporary file, 4a4e4b75).
+
+**Speed (Observed; the lead, nothing else running, 10 rounds after a warm-up, on 4095663a):** the median of the per-round ratios, `--rust`
+against plain: `levels48` -0.8%, `writer-pyrul_machival-machival-fight` -2.4%, `writer-ls-wolong2` -0.8%.
+
+**The second desktop block (2026-12-23 13:40 to 14:45, 79 runs, settled, `RustHost=0` and `--rust`):** every repeatable run identical across the
+three in every mode, brightness method and movie case, and against the first block's reference; every planted fault caught; the gamma ramp
+equal to the saved one after each run. Details: [rust-port.md, round 14](../../../docs/future/rust-port.md#parallel-round-14-2026-12-22-to-23).
+After the exclusive 1080 Vulkan run at 14:37 the test machine's audio endpoints read "not present" (Unknown cause).

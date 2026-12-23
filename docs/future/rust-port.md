@@ -127,6 +127,8 @@ functions in 103 modules are in Rust by the rounds' own counts. All 416 non-edit
 Rust builds, apart from known classes, and the 14 editor scenarios write byte-identical files; `--retire` takes 68 modules
 ([Parallel round 13](#parallel-round-13-2026-12-21-to-22)).
 
+**Update 2026-12-23:** round 14 put the host in Rust, with 19 agents in two stages: the trace writers first, then the sound and OpenGL shims, the display, brightness, keys, controller, movies, the Vulkan renderer, the experimental features and the JPEG writer. Each part keeps its C++ behind `[Debug] RustHost`. All 421 scenarios play as the settled build does on `--rust` and the rehearsal exe (`--retire`, 80 modules), the desktop block's 79 runs (screen modes, brightness, movie sound) are identical between the hosts, and `--rust` is as fast as the C++ build ([Parallel round 14](#parallel-round-14-2026-12-22-to-23)).
+
 ## The size (Observed, 2026-12-12)
 
 | Part | Files | Lines |
@@ -2322,3 +2324,88 @@ feature with its own setting (agent mode until then); the REA upgrade waits unti
 - **Stage 1** took 2.5 hours, against 3 to 5 planned. **Stage 2** took about 3 hours to merged, against 11 to 14 planned; the pilots' 60 to
   75 agent-hours for the data were far too high, because the tool moved 86% of the objects.
 - **The batch** took 6 hours 40 minutes for 416 scenarios on four builds: the game, not the porting, is now the slow part.
+
+## Parallel round 14 (2026-12-22 to 23)
+
+**Summary (Observed):** the tenth round of the full rewrite, the host, in two stages. Stage 1 (8 agents) put the instruments in Rust: the
+sound, OpenGL, screen, picture, file, globals, start-up and repeatable-run trace writers and the table image, each checked in dual mode
+(`[Debug] RustTraces=2`: the C++ and the Rust write the same file, and the two must be byte-identical). Stage 2 (11 agents) put the host in
+Rust: the DirectSound and OpenGL shims' forwarding, the display, brightness and host units, the keys and the controller, the movie player,
+the whole Vulkan renderer, the experimental features and libjpeg's compression path. Each part's C++ is kept whole as `cpp_*` behind
+`RUST_HOST_<PART>`, and `[Debug] RustHost=0|1` picks the side in one exe, so the two hosts are compared in the same build. In the merged
+batch the settled build, `--rust` and the rehearsal exe (`--retire`, 80 modules) are identical in every repeatable trace of 421 scenarios,
+apart from known classes. What is still C++ outside `game/` and `vsdk/`: `src/rust/notes/host-census-r14.md`. Plan and per-stage results:
+`src/rust/notes/round14-plan.md`.
+
+**The owner's answers (2026-12-22):** two stages; the `ash` crate for Vulkan; `gl` and `ffmpeg-sys-next` dropped; libjpeg ported (option A);
+test hooks allowed for testing (listed on "Before the switch"); the desktop-changing runs in one block at the start of stage 2 and one at its end.
+Before the round the toolchain moved to Node 26 and REA 7.2.0 with Ghidra 12.2 ([setup](../setup.md)).
+
+**Times:**
+- Stage 1: 2026-12-22 17:52 to about 21:00 (the gate passed). The first desktop block: 21:06 to 21:58.
+- Stage 2: launched 21:56; the last lane merged 2026-12-23 02:45 (4095663a).
+- The merged batch (421 scenarios on four builds): 02:24 to 11:50. The speed test after it. The second desktop block: 13:40 to 14:45.
+
+**Results:**
+- **The batch** (settled, `--rust`, `--rust-check`, `--retire` 80): settled = `--rust` = `--retire` in every repeatable trace, after a second
+  run of each first difference.
+  - The four scenarios that crash on every build since rounds 5 and 6 crash again, the settled build included (**Unknown** cause).
+  - Table image: the path grid and door records of 25 level scenarios differ between the settled and the Rust builds, and between Rust builds,
+    with the state and the pictures identical (**Inferred:** pointer bytes, the known class).
+  - `--rust-check` only: `keys-bindings-mouse` makes one extra random call from frame 423, and `writer-ls-jadetemple-v2` differs in pixels at
+    frames 6,420 and 6,480, each in 3 of 3 runs. Neither shows in `--rust` or the rehearsal exe (**Unknown** cause).
+  - The test runner's cleanup deleted 113 scenarios' traces mid-run; 85 were run again on all four builds, the other 28 judged from its first pass.
+- **Dual mode** (`RustTraces=2`, 100 scenarios): 990 of 990 C++/Rust file pairs identical; the repeatable-run check 0 differences.
+- **Vulkan:** 30 scenarios with `repro-run --vkvalidate` (new): 0 errors and 0 warnings in 60 of 60 runs.
+- **Editor:** 42 of 42 pairs identical. **Saves:** each build loads the other's save and plays 900 identical frames; `Sum-orig.exe` loads the
+  `--rust` save and walks.
+- **Each lane** passed `RustHost=0` against 1 and settled against `--rust` on its own scenarios, with its three planted faults caught in the
+  game and an out-of-game difftest with 0 differences (mutants caught: movies 11/11, keys 13/13, display 18/18, vk_b 12/12, features 29/29,
+  jpeg 29/29). The game's JPEG screenshots are md5-identical between the C library and the Rust.
+- **The second desktop block** (79 runs, settled, `RustHost=0` and `--rust` in each case; reference: the first block): window, borderless,
+  exclusive and exclusive at 1920x1080 under OpenGL and Vulkan identical in every trace, the desktop's mode back at exit; brightness Ramp 6 =
+  6 = 6 `SetDeviceGammaRamp` lines on both renderers, Auto and Shader none, captures identical; the logo and credits movies with sound give
+  byte-identical movie traces with 0 chunks dropped; with focus loss, minimise and resize during the credits the Rust host falls behind as the
+  C++ does (154 chunks dropped, about 9.4 s late, the same frames); the volume slider's 356 read-backs equal their arguments; every planted
+  fault caught. The monitor's gamma ramp equalled the saved one after every run.
+- **Speed (Observed; the lead, nothing else running, 10 rounds after a warm-up):** the median of the per-round ratios, `--rust` against plain:
+  `levels48` -0.8%, `writer-pyrul_machival-machival-fight` -2.4%, `writer-ls-wolong2` -0.8%.
+- **The sweep:** 5,618 matched, 0 lost; every configuration touched links with `unresolved 0; multiply defined 0`.
+
+### Found in the round
+
+- **The first desktop block's "no gamma ramp in an OpenGL window" is withdrawn (2026-12-23):** `writer-options-playmenu` clicks at the
+  borderless window's positions, so in `Mode=Window` the options screen never opened. The scenario `display-window-options` opens it, and the
+  ramp moves under both hosts.
+- A NaN `XpMultiplier` became `INT_MIN` in the C++ and 0 in the first Rust (the features difftest); the Rust now gives the C++'s result.
+- vk_b's first Rust took two buffers from the C heap where the C++ uses the game's `operator new`; unused bytes of the model pools then differed
+  in the globals image. Fixed.
+- gl2's fault 1 (a wrong blend factor) also changed the game state of `walk-masad` from frame 3,022 (**Unknown** why).
+- The keys watcher, in the C++ and kept: an ignored `[ConsoleKeys]` line is logged at each reload, and that log write starts the next reload.
+- glslc cannot write an output path over 260 characters; `build.rs` now writes a short temporary file. Keep build folders short.
+- `repro-run --vkvalidate` turns `Mode=Exclusive` into a window, so validation never sees exclusive mode.
+- Under `RustHost=0` a Vulkan host trace ends without the `vkReleaseFullScreenExclusiveModeEXT shutdown` line (and at 1080 without the desktop
+  mode line); the settled build and `--rust` write both, and the desktop's mode did come back (**Unknown** cause).
+- The exclusive mode change's fields are 0x580000 (the block plan said 0x5c0000).
+- `eaxlogo.bik` never plays in either host, in either block (**Unknown**).
+- `Antialiasing=4` is not repeatable even between two runs of the settled build, under OpenGL and Vulkan: it is left out of byte comparisons.
+- After the second desktop block's exclusive 1080 Vulkan run (14:37) every audio endpoint of the test machine read "not present"; the last seven
+  runs had no DirectSound. Not a build difference (**Unknown** cause; the display mode change is suspected).
+
+### What the checks still cannot see
+
+- 3D sound and EAX: no scenario calls them; only the ds2 difftest covers them.
+- The controller with a pad connected: the agent's `pad` command is refused in frame mode; only the keys difftest covers the mapping.
+- Hi-res images and fonts: the test folders have no texture pack.
+- Vulkan validation in exclusive mode (above).
+
+### The rehearsal of the final removal
+
+`--retire` takes 80 modules: round 13's 68, stage 1's three instruments and the nine host parts. With the whole C++ Vulkan renderer, the
+shims' C++ forwarding, the display, keys, movie and feature units and libjpeg's objects left out it links with `unresolved 0` and plays the
+batch as `--rust` does.
+
+### What the round says about the speed of the work (Inferred)
+
+- **Stage 1** took about 3 hours, against 4 to 6 planned. **Stage 2** took about 5 hours to the last merge, against 6 to 9 planned.
+- **The batch** took 9 hours 30 minutes for 421 scenarios on four builds; the two desktop blocks about an hour each.

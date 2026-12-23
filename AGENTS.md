@@ -1,7 +1,7 @@
 # AGENTS.md - working in this repository
 
 For AI agents and anyone who wants the facts without the history. Humans: start at [README.md](README.md) and
-[docs/quickstart.md](docs/quickstart.md). Current state: [docs/status.md](docs/status.md) (its Rust row and "Next" updated 2026-12-22; the per-round log is [docs/future/rust-port.md](docs/future/rust-port.md)).
+[docs/quickstart.md](docs/quickstart.md). Current state: [docs/status.md](docs/status.md) (its Rust row and "Next" updated 2026-12-23; the per-round log is [docs/future/rust-port.md](docs/future/rust-port.md)).
 
 ## What this is
 
@@ -14,7 +14,8 @@ A reverse engineering of **Summoner** (Volition, 2000), PC v1.40 `Sum.exe` (32-b
 - `tools/`: Node.js 26 scripts (24 until 2026-12-22) (`.mjs`) and PowerShell scripts that build, compare and play-test.
 
 No game files, compilers or third-party DLLs are in the repository; the game goes in `Summoner/` (git-ignored). The
-only third-party source is AMD's FidelityFX Super Resolution 1 shader headers (MIT), in `src/decomp/modern/shaders/fsr/`.
+third-party source is AMD's FidelityFX Super Resolution 1 shader headers (MIT), in `src/decomp/modern/shaders/fsr/`, and, since 2026-12-23,
+`src/rust/pathfinding/src/host_jpeg/`, ported from the Independent JPEG Group's libjpeg 6b (IJG terms; notice in `docs/credits.md`).
 
 ## Layout
 
@@ -59,6 +60,7 @@ only third-party source is AMD's FidelityFX Super Resolution 1 shader headers (M
 | `RUST_GL_BACKEND`, `RUST_BITMAPS`, `RUST_LEVELRENDER`, `RUST_CHAR_HARM`, `RUST_CHAR_MOTION`, `RUST_CHAR_RECORDS` (`_CHECK`) | the same flags | round 11 (2026-12-19, 10 agents): the rest of rendering (the OpenGL back end, textures and picture files, the level's drawing) and the characters (`game/living_entity.cpp`, three modules in one file). `repro-run --pixtrace 60 --gltrace` compares the picture and the OpenGL calls in any scenario: use both. `--retire` takes 56 modules. What is still C++: `src/rust/notes/cpp-left.md` ([Rust port](docs/future/rust-port.md#parallel-round-11-2026-12-19)) |
 | `RUST_ALLOCATORS`, `RUST_FILE_OBJECTS`, `RUST_TABLES_GAME`, `RUST_TABLES_LEVELS`, `RUST_PATH_ASSETS`, `RUST_OBJECT_LIFE`, `RUST_MAIN_LOOP`, `RUST_CONSOLE_SAVES` (`_CHECK`); `RUST_DATA_PILOT` (`--define` with `--rust`) | the same flags | round 12 (2026-12-20/21, 12 agents): the rest of the game and engine except the script editor and the listbox: the allocators, file objects, table parsers, the path graph loader, spell cast and object lives, the main loop, the console and save files. Step 0's devices for frame objects, virtual tables, variadics and allocators (`[Debug] FillAlloc`, `AllocTrace`); `repro-run --tableimage` hashes the game's tables (`tools/table-image-diff.mjs`). `--retire` takes 64 modules. The script editor's windows never got input in v1.40; the 64-bit C++ build passes it to them in agent mode only (owner to decide; `src/rust/notes/editor-trial.md`) ([Rust port](docs/future/rust-port.md#parallel-round-12-2026-12-20-to-21)) |
 | `RUST_LISTBOX`, `RUST_EDITOR_FILES`, `RUST_EDITOR_WINDOWS`, `RUST_EDITOR_WORLD` (`_CHECK`); `RUST_DATA_<GROUP>_AUTO`/`_HAND` (`--data LIST`); `RUST_INIT_<UNIT>` (`--define`) | the same flags | round 13 (2026-12-21/22, 16 agents in two stages): the script editor and the list box (four slots, ported in stage 2), the data guards of 177 units and the editor's two (since stage 2, 2026-12-21: every group on by default with `--rust`, `--rust-check`, `--retire`; `--data none` turns them off, `--data LIST` picks groups), the start-up device (each unit's C++ initialiser slot calls its Rust function). 108 live data objects stay C++, none the game's own (`src/rust/notes/data-move.md`). Tools: `data-to-rust.mjs`, `data-check.mjs`, `init-order.mjs`, `init-trace.mjs`, `startup-lists-diff.mjs`, `globals-image-diff.mjs` (second form), `editor-run.mjs` (docs/tools.md) ([Rust port](docs/future/rust-port.md#parallel-round-13-2026-12-21-to-22); [plan](src/rust/notes/round13-plan.md)) |
+| `RUST_HOST_DS`, `RUST_HOST_GL`, `RUST_HOST_DISPLAY`, `RUST_HOST_KEYS`, `RUST_HOST_MOVIES`, `RUST_HOST_VK_DEVICE`, `RUST_HOST_VK_DRAW`, `RUST_HOST_FEATURES`, `RUST_HOST_JPEG` (`_RETIRED` with `--retire host_<part>`); `RUST_DS_TRACE`, `RUST_GL_TRACE`, `RUST_TRACES_A`, `RUST_TRACES_B`, `RUST_TABLE_IMAGE` | the same flags (the two Vulkan parts only with `VULKAN_SDK`) | round 14 (2026-12-22/23, 19 agents in two stages): stage 1 the instruments in Rust (`[Debug] RustTraces=0\|1\|2`; 2 writes the C++ file and a `.rs` twin, which must be byte-identical), stage 2 the host: each part's C++ is renamed `cpp_*` and kept whole, `[Debug] RustHost=0\|1` (default 1) picks the side in one exe. New checks: `HostTrace`, `MovieTrace`, `MovieSilent`, `DsReadBack`, `repro-run --vkvalidate`, `tools/host-ffi-check.mjs`, `tools/gamma-ramp.ps1`. The Vulkan parts use `ash` (cargo feature `host_vulkan`); glslc cannot write a path over 260 characters, so keep build folders short. `--retire` takes 80 modules. What is still C++: `src/rust/notes/host-census-r14.md` ([Rust port](docs/future/rust-port.md#parallel-round-14-2026-12-22-to-23); [plan](src/rust/notes/round14-plan.md)) |
 | `_WIN64` | `--arch x64` | 64-bit; `PTR32` pointer fields in relocated file formats, `POOL64` pools, `LAYOUT_CHECK_32` |
 
 The 64-bit **player build** is `--config experimental --compiler clang --arch x64`.
