@@ -111,3 +111,32 @@ The C++ host converts with swscale; `movies/bink_rgb.rs` reproduces both calls (
   of 512 or more wraps to 0 (Y and U near 255 give B = 0, Observed). 0 of 307,200 pixels differ on a random image.
 - **All three movies** (Observed 2026-12-23 19:25): every frame converted by both sides into a buffer with a wider pitch and an
   offset (as the movie difftest does) is identical byte for byte, RGB565 and BGR24, 5,139 frames each.
+
+## Audio (Observed 2026-12-23 19:50)
+
+The three movies' audio is Bink audio, the RDFT variant (header flags 0xe000: stereo; bit 12 clear), 44,100 Hz. As implemented in
+`movies/bink_audio.rs` (the wiki page and Kostya's 2023 posts for the structure; settled by experiment against FFmpeg's float
+output, frame by frame):
+- An audio part of a Bink frame is `u32 length`, then `length` bytes: a u32 (the decoded size in bytes of 16-bit stereo), then
+  frames, each aligned to 32 bits, while more than 32 bits remain (this gives FFmpeg's frame count for every packet of the three
+  movies).
+- The two channels are interleaved into one stream: a frame is **4,096 values** (2,048 per channel) at the doubled rate; FFmpeg
+  outputs 1,920 stereo samples per frame (4,096 minus the 256-value overlap). The bands: the 25 critical frequencies of the wiki
+  against half the doubled rate (44,100), band i starting at `crit[i-1] * 2048 / 44100`.
+- A frame: two 29-bit floats (5-bit exponent, 23-bit mantissa, sign: `m * 2^(e-23)`) as coefficients 0 and 1; 8-bit quantisers
+  per band, `10^(0.066399999 min(v, 95))`; then from coefficient 2 in groups: 1 bit (1 = a run: 4 bits index into the wiki's RLE
+  table, times 8 values; 0 = 8 values), 4-bit width; width 0 = zeros; else per value `width` bits and a sign bit when nonzero,
+  times the band's quantiser.
+- An inverse real DFT, `x[n] = c0 + (-1)^n c1 + 2 sum_k (c[2k] cos + c[2k+1] sin)(2 pi k n / 4096)`, **scaled by 2^-21**
+  (measured: the ratio to FFmpeg's samples is 2,097,152 on every frame).
+- The overlap with the previous frame's last 256 values: `(prev[n] (256 - n) + cur[n] n) / 256` with n the **interleaved**
+  position (the per-channel position gives a relative error of 1e-4; the interleaved one 3.7e-7, float precision).
+- The host turns the floats into 16-bit stereo with swresample: settled by experiment (80,010 crafted values): `lrint(x * 32768)`,
+  ties to even, clamped.
+
+**Exactness: not reached, and reported (2026-12-23).** FFmpeg computes in single precision with its own FFT; the Rust computes in
+double precision (its own radix-2 FFT, sin and cos by series) and rounds to float at the end, so a sample can land on the other
+side of a rounding boundary. Measured on all three movies, every sample (15,218,000 values): the block count and every block
+size equal FFmpeg's; **8,197 values (0.054 %) differ, each by exactly 1** (eaxlogo 826 of 618,240, vlogo 938 of 1,224,960, geeks
+6,433 of 13,374,720); none by more. A single-precision version with the same operations as FFmpeg's would need FFmpeg's FFT,
+whose arrangement (and so its rounding) cannot be read off its output; the lead asks the owner whether 1-LSB audio is acceptable.
