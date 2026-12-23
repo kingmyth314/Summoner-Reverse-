@@ -100,4 +100,25 @@ date, AllocTrace (90 KB) and the filled blocks, HostTrace (50 KB, other threads'
 The three twins of side 2 are byte-identical. Six faults caught: `RustHarnessFault` 1 to 5 and `RustDsTraceFault=4`. Two mistakes of the
 test itself, found on the way: a file of the driver's hid `hosttrace.txt` from the comparison (now an error), and the handle fault was read too late.
 
-GAME_PENDING
+**Other difftests on this code (Observed 2026-12-23):** `rust-host_ds-difftest`, `rust-ds_trace-difftest` and `rust-gl_trace-difftest` all passed.
+
+**Links (Observed 2026-12-23):** `--retire` with 83 modules (round 14's 80, `traces_b` among them, and `harness`, `ds_trace`, `gl_trace`) and
+`--rust-check`: unresolved 0, multiply defined 0. In the retired exe no code is left of `agent`, `repro`, `host_trace`, `sound_trace`,
+`ds_shims`, `gl_shims` and `rust_gl_trace`. RUST_PENDING
+
+**In the game (Observed 2026-12-23):**
+
+| Exe, settings | Scenario | Result |
+|---|---|---|
+| retired, `RustTraces=1` | `writer-sound-masad-ds` against golden | state, OpenGL, picture and file traces identical; SoundTrace's 212,402 calls identical by `sound-trace-diff` (raw bytes differ in the real-time channel numbers); DsTrace identical without results; HostTrace the same but for golden's line of a lost focus |
+| `--rust-check`, both harnesses, `RustTraces=2` | `writer-sound-masad-ds`, `writer-files-save-reload`, the Save screen opened | the twins of SoundTrace, DsTrace, HostTrace, AllocTrace, GlTrace and FileTrace byte-identical; up to 214,525 `rand` calls compared in a run, 0 differences; the clock compared twice (Save screen with setup-future3), 0 differences |
+
+The clock is read only when the Save screen has room for its "<New Savegame>" row: with 32 saves in `savetest\` it is never called, and
+`clock compared 0` then means not tested, not equal.
+
+**Faults planted in the game (same exe, each run's other twins identical):** 1 (`srand`, under `RustHarness=1`) changed the state trace from frame 1; 3, 5, 6 and `RustDsTraceFault=4` each made exactly its own twin differ (AllocTrace, SoundTrace, GlTrace, DsTrace); 4 logged
+`clock differs` for both reads. Fault 2 (HostTrace's frame) did **not** show in the game: every
+line of that run was written at start-up, before the first frame, and has no number to change. Only the difftest catches it.
+
+**Open:** `PlantCrash` in the game (it can end in an error box) and the wider list of scenarios are asked of the game agent. A retired exe with
+`RustTraces=2` writes no PixTrace file under its plain name, so `repro-run --pixtrace` exits 1: use `RustTraces=1` there. The cause was not looked for (**Unknown**).
