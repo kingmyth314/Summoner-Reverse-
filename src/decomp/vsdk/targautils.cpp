@@ -64,6 +64,7 @@ extern int m2v_quantizer_scale;
 int m2v_quantizer_scale;      // 0x2f53aec  (name ours; written by m2v_read_slice_quantizer_scale only)
 #endif   // data-to-rust
 
+#ifndef RUST_BITMAPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5549c0  Confidence: likely (each branch has its own next_start_code call except the picture coding
 // extension without composite display, which shares the sequence extension's: tail merging). D20900: a
 // next_start_code call in each arm of the composite display test (distance 19 -> 11; 8966 now merges the
@@ -364,6 +365,7 @@ int bytes_equal(ubyte *a, ubyte *b, int n)
 #ifdef RUST_BITMAPS
 #undef bytes_equal
 #endif
+#endif // RUST_BITMAPS_RETIRED
 
 // ---- .data ---------------------------------------------------------------------------------------
 // 0x5ada64, between m2v_read_bitmap's ".m2v" and tga_read_header's ".tga": defined here. Set from the
@@ -374,6 +376,7 @@ extern int tga_last_path_id;
 int tga_last_path_id = -1;
 #endif   // data-to-rust
 
+#ifndef RUST_BITMAPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_BITMAPS
 #define tga_read_header cpp_tga_read_header
 #define File BITMAPS_FILE
@@ -667,6 +670,7 @@ int tga_write(const char *name, ubyte *data, int unused, int w, int h, int bpp, 
     f.close();
     return 0;
 }
+#endif // RUST_BITMAPS_RETIRED
 
 // 0x5adad8: the messages walked by bm_image_error_string, one literal with embedded NULs. It lies between
 // tga_write's ".tga" and pcx_read_header's ".pcx" in .data, so it is defined here (name ours).
@@ -683,6 +687,7 @@ static char bm_image_error_strings[] =
     "Error writing data.";
 #endif   // data-to-rust
 
+#ifndef RUST_BITMAPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_BITMAPS
 #define pcx_read_header cpp_pcx_read_header
 #define File BITMAPS_FILE
@@ -932,3 +937,4 @@ const char *bm_image_error_string(int n)
 #ifdef RUST_BITMAPS
 #undef bm_image_error_string
 #endif
+#endif // RUST_BITMAPS_RETIRED
