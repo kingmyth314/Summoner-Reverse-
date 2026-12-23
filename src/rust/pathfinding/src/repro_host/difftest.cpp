@@ -85,6 +85,7 @@ extern volatile DWORD *const harness_rand_log_tid;
 void ds_host_handle_add(char kind, const void *h);
 void ds_host_handle_remove(char kind, const void *h);
 int ds_host_handle_id(char kind, const void *h);
+int ds_host_line_begin(char *pre, int cap, int *npre, char *rpre, int rcap, int *nrpre);
 }
 #ifndef RUST_TRACES_B_RETIRED
 void cpp_modern_sound_trace_frame();
@@ -311,6 +312,9 @@ static void test_handles(int count)
     FILE *f = out_file("handles.txt");
     static const char kinds[] = "mariT";
     int most = 0, in = 0;
+    char a[24], b[24];
+    int na, nb;
+    ds_host_line_begin(a, 24, &na, b, 24, &nb);         // as every shim, before any handle: the settings are read here
     for (int k = 0; k < count; k++) {
         // phases: a few live handles, then more than the table's 512
         int range = (k / 2000) & 1 ? 900 : 60;
