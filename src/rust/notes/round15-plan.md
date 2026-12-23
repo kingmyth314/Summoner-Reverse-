@@ -139,3 +139,18 @@ first measurement on two modules sets stage 2's size; if the tool cannot rewrite
 6. **Up to 20 agents** (owner, 2026-12-23). The test machine has 8 cores and 16 GB; builds share three slots and games four, so more agents
    speed the porting only until the build slots fill, and the batch is bound by the game slots (**Inferred** from round 14: 5 hours of
    porting, 9.5 hours of batch).
+
+## Step 0 results as they arrive
+
+**probe (2026-12-23), notes [round15-rewire-design.md](round15-rewire-design.md) and [round15-stubs.md](round15-stubs.md):**
+- **The rewiring must sit under the caller module's `retired_<m>` feature (Observed):** check mode records and replays the world calls through the
+  class D callbacks. Rebinding one in the input_os difftest gave 5,604 differences, another 590, against 0 unchanged.
+- **Class D:** of 5,697 callbacks about 80% can be rewritten by a tool as they are and 86% with generated argument adjusters (Observed counts; no
+  rewired module has been built or run yet). 559 do their own work and 58 are other: by hand. 85 wait for the harness lane. Class B needs no rewrite.
+- **Correction to this plan's table, "multiplayer: stubs":** 95 live functions of the multiplayer units are called from outside them, and some run
+  in every single-player game (bitmap loaders at start-up, `chat_reset`, `elevator_popup_frame`, `container_spawn_loot`, `door_find_by_mesh`,
+  `door_pick_by_mesh` and others). These are **ported, not stubbed**: a new stage 1 lane, `mp_shared`, reads all 95 and sorts them.
+- **Multiplayer on the menu (Observed, no `ConnectionSpeed` set):** the game's own "Connection speed undefined" box, then back to the menu.
+- **Direct3D and Glide:** `Renderer=Direct3D` or `Glide` can be chosen today, but the 64-bit process gets no Direct3D 7 interface and no Glide DLL
+  (Observed out of the game), so the game would stop in an error box (Inferred). Proposed: the done exe uses OpenGL instead and logs one line
+  (**the owner decides**; it differs from the C++ build).
