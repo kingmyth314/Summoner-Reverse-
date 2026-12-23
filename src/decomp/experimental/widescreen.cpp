@@ -40,7 +40,7 @@
 #include <string.h>
 #include "experimental/experimental.h"
 
-#ifdef FIXED_BUILD
+#if defined(FIXED_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: --retire host_features (features_host.md)
 
 #include "vsdk/vsdk.h"
 #include "vsdk/gr/gr.h"
@@ -54,6 +54,9 @@
 
 namespace gr {
 void ui_set_clip(int x, int y, int w, int h);   // as in ui_shift.h, which this file does not include (its macros)
+#ifdef RUST_HOST_FEATURES
+void cpp_ui_set_clip(int x, int y, int w, int h);   // the C++ reference (EXP_CPP)
+#endif
 }
 
 #ifdef MODERN_BUILD
@@ -73,8 +76,12 @@ extern void (*exp_ui_draw_hook)(char kind, int bm, const char *text, const int *
 #define WS_DRAW_HOOK(kind, bm, text, iv, ni, fv, nf, mode) do { } while (0)
 #endif
 
+#ifndef RUST_HOST_FEATURES   // the Rust defines it (features_host.md)
 int exp_ws_clip_shifted;              // the current clip was set by interface code and includes the shift
+#endif
+#ifndef RUST_HOST_FEATURES   // the Rust defines it (features_host.md)
 int exp_mouse_raw_x, exp_mouse_raw_y; // the cursor in game pixels, unshifted (read by world code)
+#endif
 static int ws_shift = -1;             // x; -1 = not known yet
 static int ws_shift_y;                // y: height - 768 above 768 (the layout at the bottom), else 0
 static int ws_center_menus;           // [Display] CenterMenus: the display layer centres menus and full panels
@@ -116,7 +123,7 @@ static bool ws_full_panel()
 }
 
 // The host's display map (modern/display.cpp) centres these panels as SummonerFix's GetMap does.
-bool exp_ws_full_panel() { return ws_any() && ws_full_panel(); }
+bool EXP_CPP(exp_ws_full_panel)() { return ws_any() && ws_full_panel(); }
 
 // Call shifting in play: the HUD-type screens (x and y) and the side panels (y only).
 static bool ws_placed() { return ws_any() && ws_in_game() && !ws_full_panel(); }
@@ -129,7 +136,7 @@ static int ws_draw_dy() { return exp_ws_clip_shifted ? 0 : ws_dy(); }
 // ---- the wrappers (ui_shift.h) ----
 // With the screen trace's hook (MODERN_BUILD, above) each wrapper first reports its arguments and the shift it applies
 // (the last two ints).
-void ui_gr_bitmap(int bm, int x, int y, gr::Mode mode)
+void EXP_CPP(ui_gr_bitmap)(int bm, int x, int y, gr::Mode mode)
 {
 #ifdef MODERN_BUILD
     if (exp_ui_draw_hook) { int v[4] = { x, y, ws_draw_dx(), ws_draw_dy() }; WS_DRAW_HOOK('b', bm, NULL, v, 4, NULL, 0, &mode); }
@@ -137,7 +144,7 @@ void ui_gr_bitmap(int bm, int x, int y, gr::Mode mode)
     gr_bitmap(bm, x + ws_draw_dx(), y + ws_draw_dy(), mode);
 }
 
-void ui_gr_bitmap_ex(int bm, int x, int y, int w, int h, int sx, int sy, gr::Mode mode)
+void EXP_CPP(ui_gr_bitmap_ex)(int bm, int x, int y, int w, int h, int sx, int sy, gr::Mode mode)
 {
 #ifdef MODERN_BUILD
     if (exp_ui_draw_hook) { int v[8] = { x, y, w, h, sx, sy, ws_draw_dx(), ws_draw_dy() }; WS_DRAW_HOOK('e', bm, NULL, v, 8, NULL, 0, &mode); }
@@ -145,7 +152,7 @@ void ui_gr_bitmap_ex(int bm, int x, int y, int w, int h, int sx, int sy, gr::Mod
     gr_bitmap_ex(bm, x + ws_draw_dx(), y + ws_draw_dy(), w, h, sx, sy, mode);
 }
 
-void ui_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, gr::Mode mode)
+void EXP_CPP(ui_gr_bitmap_stretched)(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, gr::Mode mode)
 {
 #ifdef MODERN_BUILD
     if (exp_ui_draw_hook) {
@@ -156,7 +163,7 @@ void ui_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, 
     gr_bitmap_stretched(bm, x + ws_draw_dx(), y + ws_draw_dy(), w, h, sx, sy, sw, sh, mode);
 }
 
-void ui_gr_bitmap_float(int bm, float x, float y, float scale, float angle, gr::Mode mode)
+void EXP_CPP(ui_gr_bitmap_float)(int bm, float x, float y, float scale, float angle, gr::Mode mode)
 {
 #ifdef MODERN_BUILD
     if (exp_ui_draw_hook) {
@@ -168,7 +175,7 @@ void ui_gr_bitmap_float(int bm, float x, float y, float scale, float angle, gr::
     gr_bitmap_float(bm, x + (float)ws_draw_dx(), y + (float)ws_draw_dy(), scale, angle, mode);
 }
 
-void ui_gr_string(int x, int y, const char *s, int font, gr::Mode mode)
+void EXP_CPP(ui_gr_string)(int x, int y, const char *s, int font, gr::Mode mode)
 {
 #ifdef MODERN_BUILD
     if (exp_ui_draw_hook) { int v[5] = { x, y, font, ws_draw_dx(), ws_draw_dy() }; WS_DRAW_HOOK('s', -1, s, v, 5, NULL, 0, &mode); }
@@ -176,7 +183,7 @@ void ui_gr_string(int x, int y, const char *s, int font, gr::Mode mode)
     gr_string(x != GR_CENTER_X ? x + ws_draw_dx() : x, y + ws_draw_dy(), s, font, mode);
 }
 
-void ui_gr_rect(int x, int y, int w, int h, gr::Mode mode, float z)
+void EXP_CPP(ui_gr_rect)(int x, int y, int w, int h, gr::Mode mode, float z)
 {
 #ifdef MODERN_BUILD
     if (exp_ui_draw_hook) {
@@ -187,7 +194,7 @@ void ui_gr_rect(int x, int y, int w, int h, gr::Mode mode, float z)
     gr_rect(x + ws_draw_dx(), y + ws_draw_dy(), w, h, mode, z);
 }
 
-void ui_gr_line(float x1, float y1, float x2, float y2, gr::Mode mode)
+void EXP_CPP(ui_gr_line)(float x1, float y1, float x2, float y2, gr::Mode mode)
 {
     float dx = (float)ws_draw_dx(), dy = (float)ws_draw_dy();
 #ifdef MODERN_BUILD
@@ -200,7 +207,7 @@ void ui_gr_line(float x1, float y1, float x2, float y2, gr::Mode mode)
     gr_line(x1 + dx, y1 + dy, x2 + dx, y2 + dy, mode);
 }
 
-void gr::ui_set_clip(int x, int y, int w, int h)
+void gr::EXP_CPP(ui_set_clip)(int x, int y, int w, int h)
 {
     int dx = ws_dx(), dy = ws_dy();
 #ifdef MODERN_BUILD
@@ -212,7 +219,7 @@ void gr::ui_set_clip(int x, int y, int w, int h)
     ws_clip_dy = dy;
 }
 
-void ui_gr_get_clip(int *x, int *y, int *w, int *h)
+void EXP_CPP(ui_gr_get_clip)(int *x, int *y, int *w, int *h)
 {
     gr_get_clip(x, y, w, h);
     if (exp_ws_clip_shifted && ws_placed()) {
@@ -223,14 +230,14 @@ void ui_gr_get_clip(int *x, int *y, int *w, int *h)
     }
 }
 
-int ui_gr_screen_width()
+int EXP_CPP(ui_gr_screen_width)()
 {
     return ws_active() ? WS_LAYOUT_WIDTH : gr_screen_width();
 }
 
 // 768 wherever the layout is placed in a taller screen: in play (call shifting), and where the display layer centres
 // the whole picture (menus outside play, full panels in play).
-int ui_gr_screen_height()
+int EXP_CPP(ui_gr_screen_height)()
 {
     int h = gr_screen_height();
     if (h <= WS_LAYOUT_HEIGHT)
@@ -243,12 +250,12 @@ int ui_gr_screen_height()
     return h;
 }
 
-int exp_ws_real_screen_height()
+int EXP_CPP(exp_ws_real_screen_height)()
 {
     return gr_screen_height();
 }
 
-int ui_mouse_get_pos(int *x, int *y, int *z)
+int EXP_CPP(ui_mouse_get_pos)(int *x, int *y, int *z)
 {
     int r = mouse_get_pos(x, y, z);
     if (x)
@@ -259,7 +266,7 @@ int ui_mouse_get_pos(int *x, int *y, int *z)
 }
 
 // ---- the special cases ----
-int exp_ws_mouse_tick(int *x, int *y, int *z)
+int EXP_CPP(exp_ws_mouse_tick)(int *x, int *y, int *z)
 {
     int r = mouse_get_pos(x, y, z);
     if (x)
@@ -277,7 +284,7 @@ int exp_ws_mouse_tick(int *x, int *y, int *z)
 // in game_mouse_x. Returns what exp_ws_side_panel_end needs to undo (0 = nothing, 1 = shifting only, 2 = also x).
 static int ws_saved_mouse_x;
 
-int exp_ws_side_panel_begin(bool frame)
+int EXP_CPP(exp_ws_side_panel_begin)(bool frame)
 {
     if (!ws_side_panel(interface_cur_screen))
         return 0;
@@ -290,7 +297,7 @@ int exp_ws_side_panel_begin(bool frame)
     return 1;
 }
 
-void exp_ws_side_panel_end(int undo)
+void EXP_CPP(exp_ws_side_panel_end)(int undo)
 {
     if (undo == 0)
         return;
@@ -299,7 +306,7 @@ void exp_ws_side_panel_end(int undo)
         game_mouse_x = ws_saved_mouse_x;
 }
 
-int exp_ws_view_width()
+int EXP_CPP(exp_ws_view_width)()
 {
     bool full = ws_full_panel();
     if (ws_any()) {
@@ -315,12 +322,12 @@ int exp_ws_view_width()
 
 // interface_set_view_clip's gr_screen_height: the real height (the HUD bar sits at the bottom of a taller screen, so
 // height - bar is the view above it), 768 while a full-screen panel is open (its picture is centred like a menu).
-int exp_ws_view_height()
+int EXP_CPP(exp_ws_view_height)()
 {
     return ws_full_panel() ? WS_LAYOUT_HEIGHT : gr_screen_height();
 }
 
-int exp_ws_panel_width(int width)
+int EXP_CPP(exp_ws_panel_width)(int width)
 {
     return (ws_panels_over_world && ws_get_shift() > 0 && ws_in_game()) ? 0 : width;
 }

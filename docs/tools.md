@@ -1207,6 +1207,18 @@ Notes: [src/rust/notes/gl_trace.md](https://github.com/kingmyth314/Summoner-Reve
 | `node tools/rust-gl_trace-difftest.mjs [--seeds N (8)] [--frames F (3000)] [--fmt N (400000)] [--no-run] [--keep]` | the real `modern/gl_shims.cpp` and the Rust writer on random calls of all 48 entry points (with check-mode replays among them), out of the game: the Rust `%g` / `%.9g` against `_snprintf`; per seed the `RustTraces=2` pair identical and `RustTraces=0` against `1` identical; each planted fault caught. Links an exe: run it through the build lock |
 | `[Debug] RustGlTraceFault=1\|2\|3` (test only) | the Rust writer only: 1 a wrong seed of an upload's pixel hash; 2 the fog colour's alpha left out of `Fogfv`; 3 the F lines' frame number one too high. Caught by comparing the `RustTraces=2` pair |
 
+### Round 14 stage 2, the OpenGL shims in Rust (gl2, added 2026-12-22)
+
+Notes: [src/rust/notes/gl_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/gl_host.md). Builds with
+`RUST_HOST_GL` (`--rust`, `--rust-check`, `--retire`): the 48 `gl_shim_*` entry points and `gr_opengl_set_pixel_format` are Rust
+(`src/rust/pathfinding/src/host_gl.rs`); `[Debug] RustHost=0` runs the C++ shims (`cpp_gl_shim_*`) in the same exe. GlTrace and the
+check-mode recorder record before the call in both hosts, so they compare the two; PixTrace and captures compare the pixels.
+
+| Command or key | What |
+|---|---|
+| `[Debug] RustGlFault=1\|2\|3` (test only; `RustHost=1` only) | a fault in the Rust forwarding, after the record: 1 the blend function's `GL_ONE_MINUS_SRC_ALPHA` destination factor passed as `GL_ONE`; 2 `GL_TEXTURE_ENV_MODE` `GL_MODULATE` passed as `GL_REPLACE`; 3 `GL_TEXTURE_MAG_FILTER` `GL_LINEAR` passed as `GL_NEAREST`. PixTrace and the captures must differ, GlTrace stays identical |
+| `node tools/rust-host_gl-difftest.mjs [--seeds N (6)] [--frames F (300)] [--no-run] [--keep]` | the real `modern/gl_shims.cpp` (with `RUST_HOST_GL`) and the Rust shims (rustc alone, windows-sys from a cargo build in `build/`) drawing random frames through every entry point into a real OpenGL context of a hidden window, each frame read back through `gl_shim_glReadPixels` and hashed, with check-mode records and replays: per seed `RustHost=0` twice (repeatable) and `1`, frames and the C++ GlTrace identical, no pixel changed by a replay; each `RustGlFault` caught by the pixels and not by GlTrace; under `RustHost=0` the key changes nothing. Needs a `--rust` build first; links an exe: run it through the build lock |
+
 ### Round 14, traces_a (added 2026-12-22): the screen trace, GrTrace and PixTrace writers in Rust
 
 Notes: [src/rust/notes/traces_a.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/traces_a.md).
@@ -1263,6 +1275,15 @@ Notes: [src/rust/notes/host-cnames.md](https://github.com/kingmyth314/Summoner-R
 | `node tools/traces-b-layout.mjs [--obj PATH] [--check]` | the traces_b layout table (`tb_layout`, 153 rows, `modern/rust_traces_b.cpp`) as Rust constants: reads the glue's object of a `--rust` build (default `build/link-exp-clang-x64-rust/obj/modern_rust_traces_b.obj`, with `llvm-readobj`: the bytes give the values, the `ADDR64` relocations mark the rows that are addresses) and writes `src/rust/pathfinding/src/traces_b/layout_values.rs`; `--check` only compares (exit 1 on a difference). The Rust reads the constants and the address rows from the table, and compares every constant with the table at start (a difference turns its writers off, logged). **Observed 2026-12-22:** 129 constants, 24 addresses. Run it after a change to a structure the table names |
 | `tools/cpp-census.mjs --host-names FILE` | one line per live C++ function outside `game/` and `vsdk/`: group, unit, name, instructions, `to port` or `behind a switch` (tab separated) |
 
+### Round 14, stage 2: the Vulkan back end's drawing half in Rust (vk_b, added 2026-12-22)
+
+Notes: [src/rust/notes/vk_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/vk_host.md) (section vk_b).
+
+| Key or flag | What |
+|---|---|
+| `node tools/rust-host_vk_draw-difftest.mjs [--seeds N (6)] [--n N (2000)] [--no-mutants] [--no-run]` | the real `modern/vk_draw.cpp`, `vk_tcache.cpp` and `vk_scene_level.cpp` (compiled into `host_vk_draw/difftest.cpp` with stand-ins for the device and the game, and recorders behind the Vulkan function pointers) against the Rust pure parts (`host_vk_draw/pure.rs`, rustc alone) on random inputs: the pipelines' blend factors, `gr_opengl_set_mode`'s state, the viewport mapping, the scissor and push constants of a draw, the tmapper's and bitmap's vertices, the read-back box filter, the texture sizes and levels, the image memory's free lists, the draw list's index renumbering. Each seed must agree; each of the 12 mutants (`--cfg vkb_mutants`) and planted fault 1 must be caught. No game files, no Vulkan device. Links an exe: run it through the build lock. Output `build/host_vk_draw-difftest` |
+| `[Debug] RustVkDrawFault=1\|2\|3` (test only, read at `vk_draw_init`, the Rust host only) | 1 blend pair 3 (`SRC_ALPHA`, `ONE_MINUS_SRC_ALPHA`) gets the destination factor `ONE` (the forwarding only: the pipelines); 2 a level vertex's red and blue swapped where the draw list's client arrays become vertices; 3 every viewport one pixel lower (`gr_opengl_set_viewport`'s mapping). Each is meant to show in PixTrace and the captures, not in GrTrace (which is taken before the back end) |
+
 ### Round 14, the movie host in Rust (movies, added 2026-12-22)
 
 Notes: [src/rust/notes/movies_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/movies_host.md).
@@ -1302,6 +1323,18 @@ the Rust defines libjpeg's eight entry points that `jpeg_write_file` calls, and 
 | `... --mutate all` / `--mutate N` | the negative control: 29 one-line changes of the Rust (a copy in `build/jpeg-difftest`), each must be caught |
 | `... --faults` | the three planted faults, each must be caught |
 | `[Debug] RustJpegFault=1..3` | test only, the Rust side: 1 the luminance table's DC step one larger, 2 the 0x00 after a 0xFF data byte left out, 3 the file's last byte not written (the stdio destination, the forwarding to the C runtime alone). 0 (the default) none |
+
+### Round 14 stage 2, the features in Rust (features, added 2026-12-22)
+
+`src/decomp/experimental/` except the controller and repro.cpp in Rust (`src/rust/pathfinding/src/features/`, define `RUST_HOST_FEATURES`,
+cargo feature `host_features`; notes `src/rust/notes/features_host.md`). `[Debug] RustHost` picks the side at run time; the C++ is kept as
+`cpp_*`. Every feature keeps its ini key.
+
+| Tool or key | What |
+|---|---|
+| `node tools/rust-features-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the features' pure part (`features/pure.rs`: the widescreen placement and shifts, the cheats' clamp and experience rounding, the game options' thresholds, autosave's clamps, name match, slot choice and clock, the level reverb's flags and parse, the frame cap and field of view, the hi-res headers and scaling) against the C++'s formulas (`features/difftest.cpp`, the game build's clang flags), out of the game; `--mutate` runs the negative controls (29 mutants of `pure.rs`), each must be caught. Output `build/features-difftest` |
+| `[Debug] RustFeaturesFault=1..3` (test only) | a planted fault in the Rust features: 1 the widescreen clip one pixel right of the shift (`gr::ui_set_clip`'s call only), 2 the autosave description's slot number one higher, 3 the experience multiplier truncates instead of rounding. Not logged (experimental.log is one of the witnesses) |
+| `tools/repro/features-*.txt` | four scenarios with the features' keys on (widescreen in a 1600x900 window, autosave over three level changes and a timer, cheats in a fight, the other keys at once) |
 
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 

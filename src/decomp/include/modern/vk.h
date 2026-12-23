@@ -14,6 +14,8 @@ struct lobj;
 class attached_light;
 struct vim;
 
+// Round 14 stage 2 (2026-12-22, vk_b): C names, so the Rust (host_vk_draw, vk_a's host_vk_device) can define and call them.
+extern "C" {
 extern bool modern_vk_active;                  // vk_dispatch.cpp: the Vulkan back end is in use
 
 bool vk_init(HWND hwnd);                       // device and swapchain for the game's window; false = use OpenGL
@@ -30,5 +32,6 @@ GL_REDIRECT_ENTRIES(DECLARE_VK)
 void vk_levelrender_draw_list(lobj *l, int alpha, unsigned int num_lights, attached_light **lights);
 void vk_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_light_desc *light, int a5,
                               int has_instance, int a7, int a8);
+}   // extern "C"
 #endif
 #endif

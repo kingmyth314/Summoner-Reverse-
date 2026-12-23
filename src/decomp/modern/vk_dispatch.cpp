@@ -6,7 +6,41 @@
 // The choice is made once, at the first call into the back end (gr_init's gr_opengl_init_context or
 // gr_opengl_init): [Display] Renderer=Vulkan and a Vulkan device that starts, else OpenGL as before.
 
-#ifdef _WIN64
+#if defined(_WIN64) && !defined(RUST_HOST_VK_DRAW_RETIRED)
+// Round 14 stage 2 (2026-12-22, vk_b; src/rust/notes/vk_host.md, host-cnames.md): under RUST_HOST_VK_DRAW the Rust
+// (src/rust/pathfinding/src/host_vk_draw/) defines this unit's public names and calls these, the C++ reference, as cpp_<name>
+// under [Debug] RustHost=0. The renames come before the headers, so their declarations name the cpp_ form too.
+#ifdef RUST_HOST_VK_DRAW
+#define gr_opengl_init_context cpp_gr_opengl_init_context
+#define gr_opengl_init cpp_gr_opengl_init
+#define gr_opengl_tcache_close cpp_gr_opengl_tcache_close
+#define gr_opengl_texture_init cpp_gr_opengl_texture_init
+#define gr_opengl_tcache_flush cpp_gr_opengl_tcache_flush
+#define gr_opengl_tcache_frame cpp_gr_opengl_tcache_frame
+#define gr_opengl_tcache_set cpp_gr_opengl_tcache_set
+#define gr_opengl_mark_texture_dirty cpp_gr_opengl_mark_texture_dirty
+#define gr_opengl_tcache_free cpp_gr_opengl_tcache_free
+#define gr_opengl_get_current_mode cpp_gr_opengl_get_current_mode
+#define gr_opengl_set_mode cpp_gr_opengl_set_mode
+#define gr_opengl_page_in cpp_gr_opengl_page_in
+#define gr_opengl_set_bitmap cpp_gr_opengl_set_bitmap
+#define gr_opengl_close cpp_gr_opengl_close
+#define gr_opengl_flip cpp_gr_opengl_flip
+#define gr_opengl_clear cpp_gr_opengl_clear
+#define gr_opengl_zbuffer_clear cpp_gr_opengl_zbuffer_clear
+#define gr_opengl_set_viewport cpp_gr_opengl_set_viewport
+#define gr_opengl_apply_tint cpp_gr_opengl_apply_tint
+#define gr_opengl_bitmap cpp_gr_opengl_bitmap
+#define gr_opengl_set_color cpp_gr_opengl_set_color
+#define gr_opengl_line cpp_gr_opengl_line
+#define gr_opengl_line_3d cpp_gr_opengl_line_3d
+#define gr_opengl_tmapper cpp_gr_opengl_tmapper
+#define gr_opengl_read_backbuffer cpp_gr_opengl_read_backbuffer
+#define gr_opengl_set_fog cpp_gr_opengl_set_fog
+#define gr_opengl_set_antialias cpp_gr_opengl_set_antialias
+#define levelrender_draw_list_opengl cpp_levelrender_draw_list_opengl
+#define gr_opengl_render_character_mesh cpp_gr_opengl_render_character_mesh
+#endif
 #include "vsdk/vsdk.h"
 #include "vsdk/gr/gr.h"
 #include "vsdk/gr/opengl/gr_opengl.h"
@@ -33,7 +67,9 @@ void gr_opengl_render_character_mesh_gl(vim *mesh, vector3 *pos, matrix *orient,
 #define VK_CALL(call) ((void)0)
 #endif
 
+#ifndef RUST_HOST_VK_DRAW   // defined by the Rust (host_vk_draw/dispatch.rs)
 bool modern_vk_active;
+#endif
 static bool vk_decided;
 
 // [Debug] GrTrace (modern/gr_trace.cpp, round 6 pilot gr_hash): each entry point below first gives its arguments to

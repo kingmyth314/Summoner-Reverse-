@@ -1,0 +1,676 @@
+// The calls of exp_frame_end and exp_level_loaded (experimental/exp_hooks.cpp) into the Rust modules' glue and the harness's
+// instruments, as four inline functions, so that the C++ hooks and the Rust ones (round 14 stage 2, features lane:
+// src/rust/pathfinding/src/features/hooks.rs, through modern/rust_features.cpp) make the same calls in the same order from one
+// list. Moved here from exp_hooks.cpp unchanged (2026-12-22). Included by those two files only.
+#ifndef EXPERIMENTAL_EXP_MODULE_HOOKS_H
+#define EXPERIMENTAL_EXP_MODULE_HOOKS_H
+
+#ifdef FIXED_BUILD
+
+// exp_frame_end, after exp_display_frame: each Rust module's counters.
+static inline void exp_module_frames()
+{
+#ifdef RUST_PFGEOM_CHECK
+    rust_pfgeom_frame();
+#endif
+#ifdef RUST_PATHFINDING
+    rust_pathfinding_frame();
+#endif
+#ifdef RUST_COMBAT
+    rust_combat_frame();
+#endif
+#ifdef RUST_GHOST_RIDER
+    rust_ghost_rider_frame();
+#endif
+#ifdef RUST_CAMERA
+    rust_camera_frame();
+#endif
+#ifdef RUST_MATRIX
+    rust_matrix_frame();
+#endif
+#ifdef RUST_KHOSANI_LAB
+    rust_khosani_lab_frame();
+#endif
+#ifdef RUST_LOCALIZE
+    rust_localize_frame();
+#endif
+#ifdef RUST_PARTY_INVENTORY
+    rust_party_inventory_frame();
+#endif
+#ifdef RUST_AI_THINK
+    rust_ai_think_frame();
+#endif
+#ifdef RUST_GAMETARGET
+    rust_gametarget_frame();
+#endif
+#ifdef RUST_PHOENIX
+    rust_phoenix_frame();
+#endif
+#ifdef RUST_AI
+    rust_ai_frame();
+#endif
+#ifdef RUST_AI_COMBAT
+    rust_ai_combat_frame();
+#endif
+#ifdef RUST_AI_MOVE
+    rust_ai_move_frame();
+#endif
+#ifdef RUST_BOSS_AI
+    rust_boss_ai_frame();
+#endif
+#ifdef RUST_SERPENT
+    rust_serpent_frame();
+#endif
+#ifdef RUST_TIGER
+    rust_tiger_frame();
+#endif
+#ifdef RUST_SMALL_BOSSES
+    rust_small_bosses_frame();
+#endif
+#ifdef RUST_PLAYER
+    rust_player_frame();
+#endif
+#ifdef RUST_ITEMS
+    rust_items_frame();
+#endif
+#ifdef RUST_VECQUAT
+    rust_vecquat_frame();
+#endif
+#ifdef RUST_CHARACTER_INSTANCE
+    rust_character_instance_frame();
+#endif
+#ifdef RUST_OBJECTS
+    rust_objects_frame();
+#endif
+#ifdef RUST_AI_GROUPS
+    rust_ai_groups_frame();
+#endif
+#ifdef RUST_CHARACTERS
+    rust_characters_frame();
+#endif
+#ifdef RUST_AVOIDANCE
+    rust_avoidance_frame();
+#endif
+#ifdef RUST_GOALS_DOORS
+    rust_goals_doors_frame();
+#endif
+#ifdef RUST_SPELLS
+    rust_spells_frame();
+#endif
+#ifdef RUST_GAMEPLAY
+    rust_gameplay_frame();
+#endif
+#ifdef RUST_PYRUL_MACHIVAL
+    rust_pyrul_machival_frame();
+#endif
+#ifdef RUST_LATE_BOSSES
+    rust_late_bosses_frame();
+#endif
+#ifdef RUST_TENTACLE
+    rust_tentacle_frame();
+#endif
+#ifdef RUST_EVIL_JOSEPH
+    rust_evil_joseph_frame();
+#endif
+#ifdef RUST_SKELETON
+    rust_skeleton_frame();
+#endif
+#ifdef RUST_CUTSCENE
+    rust_cutscene_frame();
+#endif
+#ifdef RUST_CHARACTERINFO
+    rust_characterinfo_frame();
+#endif
+#ifdef RUST_VISIBILITY_STATES
+    rust_visibility_states_frame();
+#endif
+#ifdef RUST_CONVERSATION
+    rust_conversation_frame();
+#endif
+#ifdef RUST_FX
+    rust_fx_frame();
+#endif
+#ifdef RUST_EFFECT_MEM
+    rust_effect_mem_frame();
+#endif
+#ifdef RUST_VFX
+    rust_vfx_frame();
+#endif
+#ifdef RUST_PARSE_STRINGS
+    rust_parse_strings_frame();
+#endif
+#ifdef RUST_CA_MESH
+    rust_ca_mesh_frame();
+#endif
+#ifdef RUST_MAINMENU
+    rust_mainmenu_frame();
+#endif
+#ifdef RUST_REGISTRY
+    rust_registry_frame();
+#endif
+#ifdef RUST_LS_CORE
+    rust_ls_core_frame();
+#endif
+#ifdef RUST_LS_COMMON
+    rust_ls_common_frame();
+#endif
+#ifdef RUST_LS_LENELE
+    rust_ls_lenele_frame();
+#endif
+#ifdef RUST_LS_WORLD
+    rust_ls_world_frame();
+#endif
+#ifdef RUST_LS_IONA
+    rust_ls_iona_frame();
+#endif
+#ifdef RUST_LS_WOLONG
+    rust_ls_wolong_frame();
+#endif
+#ifdef RUST_LS_TEMPLES
+    rust_ls_temples_frame();
+#endif
+#ifdef RUST_HARNESS
+    rust_harness_frame();
+#endif
+#ifdef RUST_UI_SCREENS
+    rust_ui_screens_frame();
+#endif
+#ifdef RUST_GAME_MISC
+    rust_game_misc_frame();
+#endif
+#ifdef RUST_ENGINE_MISC
+    rust_engine_misc_frame();
+#endif
+#ifdef RUST_VFILE
+    rust_vfile_frame();
+#endif
+#ifdef RUST_FILES
+    rust_files_frame();
+#endif
+#ifdef RUST_MEM_TIME
+    rust_mem_time_frame();
+#endif
+#ifdef RUST_INPUT_OS
+    rust_input_os_frame();
+#endif
+#ifdef RUST_UI_GADGET
+    rust_ui_gadget_frame();
+#endif
+#ifdef RUST_UI_WIDGETS
+    rust_ui_widgets_frame();
+#endif
+#ifdef RUST_UI_WINDOW
+    rust_ui_window_frame();
+#endif
+#ifdef RUST_UI_CORE
+    rust_ui_core_frame();
+#endif
+#ifdef RUST_HUD
+    rust_hud_frame();
+#endif
+#ifdef RUST_DIALOGUE
+    rust_dialogue_frame();
+#endif
+#ifdef RUST_INVENTORY
+    rust_inventory_frame();
+#endif
+#ifdef RUST_SHOPS
+    rust_shops_frame();
+#endif
+#ifdef RUST_STATUS
+    rust_status_frame();
+#endif
+#ifdef RUST_SKILL_SPELL
+    rust_skill_spell_frame();
+#endif
+#ifdef RUST_SAVELOAD
+    rust_saveload_frame();
+#endif
+#ifdef RUST_OPTIONS
+    rust_options_frame();
+#endif
+#ifdef RUST_AUTOMAP
+    rust_automap_frame();
+#endif
+#ifdef RUST_SIDE_SCREENS
+    rust_side_screens_frame();
+#endif
+#ifdef RUST_SOUND_LIB
+    rust_sound_lib_frame();
+#endif
+#ifdef RUST_DS_LAYER
+    rust_ds_layer_frame();
+#endif
+#ifdef RUST_SNDSTREAM
+    rust_sndstream_frame();
+#endif
+#ifdef RUST_GAME_SOUND
+    rust_game_sound_frame();
+#endif
+#ifdef RUST_RENDER_SCENE
+    rust_render_scene_frame();
+#endif
+#ifdef RUST_SCENE_EFFECTS
+    rust_scene_effects_frame();
+#endif
+#ifdef RUST_LEVEL_LOAD
+    rust_level_load_frame();
+#endif
+#ifdef RUST_LIGHTS
+    rust_lights_frame();
+#endif
+#ifdef RUST_GR3D
+    rust_gr3d_frame();
+#endif
+#ifdef RUST_GR2D
+    rust_gr2d_frame();
+#endif
+#ifdef RUST_VFX_LINES
+    rust_vfx_lines_frame();
+#endif
+#ifdef RUST_GL_BACKEND
+    rust_gl_backend_frame();
+#endif
+#ifdef RUST_BITMAPS
+    rust_bitmaps_frame();
+#endif
+#ifdef RUST_LEVELRENDER
+    rust_levelrender_frame();
+#endif
+#ifdef RUST_CHAR_HARM
+    rust_char_harm_frame();
+#endif
+#ifdef RUST_CHAR_MOTION
+    rust_char_motion_frame();
+#endif
+#ifdef RUST_CHAR_RECORDS
+    rust_char_records_frame();
+#endif
+#ifdef RUST_ALLOCATORS
+    rust_allocators_frame();
+#endif
+#ifdef RUST_FILE_OBJECTS
+    rust_file_objects_frame();
+#endif
+#ifdef RUST_TABLES_GAME
+    rust_tables_game_frame();
+#endif
+#ifdef RUST_TABLES_LEVELS
+    rust_tables_levels_frame();
+#endif
+#ifdef RUST_PATH_ASSETS
+    rust_path_assets_frame();
+#endif
+#ifdef RUST_OBJECT_LIFE
+    rust_object_life_frame();
+#endif
+#ifdef RUST_MAIN_LOOP
+    rust_main_loop_frame();
+#endif
+#ifdef RUST_CONSOLE_SAVES
+    rust_console_saves_frame();
+#endif
+#ifdef RUST_DATA_PILOT
+    rust_data_pilot_frame();
+#endif
+#ifdef RUST_LISTBOX
+    rust_listbox_frame();
+#endif
+#ifdef RUST_EDITOR_FILES
+    rust_editor_files_frame();
+#endif
+#ifdef RUST_EDITOR_WINDOWS
+    rust_editor_windows_frame();
+#endif
+#ifdef RUST_EDITOR_WORLD
+    rust_editor_world_frame();
+#endif
+}
+
+// exp_frame_end, after exp_autosave_frame: the instruments' frame hooks.
+static inline void exp_instrument_frames()
+{
+#ifdef MODERN_BUILD
+    { void modern_screen_trace_frame(); modern_screen_trace_frame(); }   // modern/screen_trace.cpp: [Debug] ScreenTrace
+    { void modern_file_trace_frame(); modern_file_trace_frame(); }       // modern/file_trace.cpp: [Debug] FileTrace
+    { void modern_globals_image_frame(); modern_globals_image_frame(); } // modern/globals_image.cpp: [Debug] GlobalsImage
+    { void modern_table_image_frame(); modern_table_image_frame(); }     // modern/table_image.cpp: [Debug] TableImage
+#endif
+#if defined(MODERN_BUILD) && defined(_WIN64)
+    { void modern_gr_trace_frame(); modern_gr_trace_frame(); }   // modern/gr_trace.cpp: [Debug] GrTrace
+#endif
+#if defined(MODERN_BUILD) && defined(_WIN64)
+    { void modern_sound_trace_frame(); modern_sound_trace_frame(); }     // modern/sound_trace.cpp: [Debug] SoundTrace
+#endif
+}
+
+// exp_level_loaded, after its log line: each Rust module's level hook.
+static inline void exp_module_level_loaded(bool ok)
+{
+    (void)ok;
+#ifdef RUST_PATHFINDING
+    if (ok)
+        rust_pathfinding_level_loaded();
+#endif
+#ifdef RUST_COMBAT
+    rust_combat_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_GHOST_RIDER
+    rust_ghost_rider_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_CAMERA
+    rust_camera_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_MATRIX
+    rust_matrix_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_KHOSANI_LAB
+    rust_khosani_lab_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_LOCALIZE
+    rust_localize_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_PARTY_INVENTORY
+    rust_party_inventory_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI_THINK
+    rust_ai_think_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_GAMETARGET
+    rust_gametarget_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_PHOENIX
+    rust_phoenix_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI
+    rust_ai_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI_COMBAT
+    rust_ai_combat_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI_MOVE
+    rust_ai_move_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_BOSS_AI
+    rust_boss_ai_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_SERPENT
+    rust_serpent_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_TIGER
+    rust_tiger_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_SMALL_BOSSES
+    rust_small_bosses_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_PLAYER
+    rust_player_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_ITEMS
+    rust_items_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_VECQUAT
+    rust_vecquat_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_CHARACTER_INSTANCE
+    rust_character_instance_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_OBJECTS
+    rust_objects_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AI_GROUPS
+    rust_ai_groups_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_CHARACTERS
+    rust_characters_level_loaded(); // called with the result: ok or not, the module decides
+#endif
+#ifdef RUST_AVOIDANCE
+    rust_avoidance_level_loaded();
+#endif
+#ifdef RUST_GOALS_DOORS
+    rust_goals_doors_level_loaded();
+#endif
+#ifdef RUST_SPELLS
+    rust_spells_level_loaded();
+#endif
+#ifdef RUST_GAMEPLAY
+    rust_gameplay_level_loaded();
+#endif
+#ifdef RUST_PYRUL_MACHIVAL
+    rust_pyrul_machival_level_loaded();
+#endif
+#ifdef RUST_LATE_BOSSES
+    rust_late_bosses_level_loaded();
+#endif
+#ifdef RUST_TENTACLE
+    rust_tentacle_level_loaded();
+#endif
+#ifdef RUST_EVIL_JOSEPH
+    rust_evil_joseph_level_loaded();
+#endif
+#ifdef RUST_SKELETON
+    rust_skeleton_level_loaded();
+#endif
+#ifdef RUST_CUTSCENE
+    rust_cutscene_level_loaded();
+#endif
+#ifdef RUST_CHARACTERINFO
+    rust_characterinfo_level_loaded();
+#endif
+#ifdef RUST_VISIBILITY_STATES
+    rust_visibility_states_level_loaded();
+#endif
+#ifdef RUST_CONVERSATION
+    rust_conversation_level_loaded();
+#endif
+#ifdef RUST_FX
+    rust_fx_level_loaded();
+#endif
+#ifdef RUST_EFFECT_MEM
+    rust_effect_mem_level_loaded();
+#endif
+#ifdef RUST_VFX
+    rust_vfx_level_loaded();
+#endif
+#ifdef RUST_PARSE_STRINGS
+    rust_parse_strings_level_loaded();
+#endif
+#ifdef RUST_CA_MESH
+    rust_ca_mesh_level_loaded();
+#endif
+#ifdef RUST_MAINMENU
+    rust_mainmenu_level_loaded();
+#endif
+#ifdef RUST_REGISTRY
+    rust_registry_level_loaded();
+#endif
+#ifdef RUST_LS_CORE
+    rust_ls_core_level_loaded();
+#endif
+#ifdef RUST_LS_COMMON
+    rust_ls_common_level_loaded();
+#endif
+#ifdef RUST_LS_LENELE
+    rust_ls_lenele_level_loaded();
+#endif
+#ifdef RUST_LS_WORLD
+    rust_ls_world_level_loaded();
+#endif
+#ifdef RUST_LS_IONA
+    rust_ls_iona_level_loaded();
+#endif
+#ifdef RUST_LS_WOLONG
+    rust_ls_wolong_level_loaded();
+#endif
+#ifdef RUST_LS_TEMPLES
+    rust_ls_temples_level_loaded();
+#endif
+#ifdef RUST_HARNESS
+    rust_harness_level_loaded();
+#endif
+#ifdef RUST_UI_SCREENS
+    rust_ui_screens_level_loaded();
+#endif
+#ifdef RUST_GAME_MISC
+    rust_game_misc_level_loaded();
+#endif
+#ifdef RUST_ENGINE_MISC
+    rust_engine_misc_level_loaded();
+#endif
+#ifdef RUST_VFILE
+    rust_vfile_level_loaded();
+#endif
+#ifdef RUST_FILES
+    rust_files_level_loaded();
+#endif
+#ifdef RUST_MEM_TIME
+    rust_mem_time_level_loaded();
+#endif
+#ifdef RUST_INPUT_OS
+    rust_input_os_level_loaded();
+#endif
+#ifdef RUST_UI_GADGET
+    rust_ui_gadget_level_loaded();
+#endif
+#ifdef RUST_UI_WIDGETS
+    rust_ui_widgets_level_loaded();
+#endif
+#ifdef RUST_UI_WINDOW
+    rust_ui_window_level_loaded();
+#endif
+#ifdef RUST_UI_CORE
+    rust_ui_core_level_loaded();
+#endif
+#ifdef RUST_HUD
+    rust_hud_level_loaded();
+#endif
+#ifdef RUST_DIALOGUE
+    rust_dialogue_level_loaded();
+#endif
+#ifdef RUST_INVENTORY
+    rust_inventory_level_loaded();
+#endif
+#ifdef RUST_SHOPS
+    rust_shops_level_loaded();
+#endif
+#ifdef RUST_STATUS
+    rust_status_level_loaded();
+#endif
+#ifdef RUST_SKILL_SPELL
+    rust_skill_spell_level_loaded();
+#endif
+#ifdef RUST_SAVELOAD
+    rust_saveload_level_loaded();
+#endif
+#ifdef RUST_OPTIONS
+    rust_options_level_loaded();
+#endif
+#ifdef RUST_AUTOMAP
+    rust_automap_level_loaded();
+#endif
+#ifdef RUST_SIDE_SCREENS
+    rust_side_screens_level_loaded();
+#endif
+#ifdef RUST_SOUND_LIB
+    rust_sound_lib_level_loaded();
+#endif
+#ifdef RUST_DS_LAYER
+    rust_ds_layer_level_loaded();
+#endif
+#ifdef RUST_SNDSTREAM
+    rust_sndstream_level_loaded();
+#endif
+#ifdef RUST_GAME_SOUND
+    rust_game_sound_level_loaded();
+#endif
+#ifdef RUST_RENDER_SCENE
+    rust_render_scene_level_loaded();
+#endif
+#ifdef RUST_SCENE_EFFECTS
+    rust_scene_effects_level_loaded();
+#endif
+#ifdef RUST_LEVEL_LOAD
+    rust_level_load_level_loaded();
+#endif
+#ifdef RUST_LIGHTS
+    rust_lights_level_loaded();
+#endif
+#ifdef RUST_GR3D
+    rust_gr3d_level_loaded();
+#endif
+#ifdef RUST_GR2D
+    rust_gr2d_level_loaded();
+#endif
+#ifdef RUST_VFX_LINES
+    rust_vfx_lines_level_loaded();
+#endif
+#ifdef RUST_GL_BACKEND
+    rust_gl_backend_level_loaded();
+#endif
+#ifdef RUST_BITMAPS
+    rust_bitmaps_level_loaded();
+#endif
+#ifdef RUST_LEVELRENDER
+    rust_levelrender_level_loaded();
+#endif
+#ifdef RUST_CHAR_HARM
+    rust_char_harm_level_loaded();
+#endif
+#ifdef RUST_CHAR_MOTION
+    rust_char_motion_level_loaded();
+#endif
+#ifdef RUST_CHAR_RECORDS
+    rust_char_records_level_loaded();
+#endif
+#ifdef RUST_ALLOCATORS
+    rust_allocators_level_loaded();
+#endif
+#ifdef RUST_FILE_OBJECTS
+    rust_file_objects_level_loaded();
+#endif
+#ifdef RUST_TABLES_GAME
+    rust_tables_game_level_loaded();
+#endif
+#ifdef RUST_TABLES_LEVELS
+    rust_tables_levels_level_loaded();
+#endif
+#ifdef RUST_PATH_ASSETS
+    rust_path_assets_level_loaded();
+#endif
+#ifdef RUST_OBJECT_LIFE
+    rust_object_life_level_loaded();
+#endif
+#ifdef RUST_MAIN_LOOP
+    rust_main_loop_level_loaded();
+#endif
+#ifdef RUST_CONSOLE_SAVES
+    rust_console_saves_level_loaded();
+#endif
+#ifdef RUST_DATA_PILOT
+    rust_data_pilot_level_loaded();
+#endif
+#ifdef RUST_LISTBOX
+    rust_listbox_level_loaded();
+#endif
+#ifdef RUST_EDITOR_FILES
+    rust_editor_files_level_loaded();
+#endif
+#ifdef RUST_EDITOR_WINDOWS
+    rust_editor_windows_level_loaded();
+#endif
+#ifdef RUST_EDITOR_WORLD
+    rust_editor_world_level_loaded();
+#endif
+}
+
+// exp_level_loaded, after exp_autosave_level_loaded: the instruments' level hooks.
+static inline void exp_instrument_level_loaded(bool ok)
+{
+    (void)ok;
+#ifdef MODERN_BUILD
+    { void modern_table_image_level(bool); modern_table_image_level(ok); }   // modern/table_image.cpp: [Debug] TableImage
+#endif
+}
+
+#endif // FIXED_BUILD
+#endif // EXPERIMENTAL_EXP_MODULE_HOOKS_H

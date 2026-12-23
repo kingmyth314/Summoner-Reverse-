@@ -289,10 +289,24 @@ pub mod data;
 
 // Round 14 (2026-12-22, notes/host-crates.md): the host's foreign interfaces (stage 2) and their checks. At the end of the file, as above.
 pub mod host_ffi;
+// Round 14 stage 2 (2026-12-22, vk_b; notes/vk_host.md): the Vulkan back end's drawing half (vk_dispatch, vk_draw, vk_tcache,
+// vk_scene_level, vk_scene_mesh). ash's Vecs and the texture cache's need alloc (host_ffi/c_alloc.rs is the allocator).
+#[cfg(feature = "host_vulkan")]
+extern crate alloc;
+#[cfg(feature = "host_vk_draw")]
+pub mod host_vk_draw;
 
 // Round 14 stage 1 (2026-12-22, notes/ds_trace.md): the DirectSound shims' device log writer (link-build's RUST_DS_TRACE).
 #[cfg(feature = "ds_trace")]
 pub mod ds_trace;
+
+// Round 14 stage 2 (2026-12-22, notes/gl_host.md): the OpenGL shims' forwarding and gr_opengl_set_pixel_format (link-build's
+// RUST_HOST_GL); its pure parts alone for cargo test.
+#[cfg(feature = "host_gl")]
+pub mod host_gl;
+#[cfg(all(test, not(feature = "host_gl")))]
+#[path = "host_gl/pure.rs"]
+mod host_gl_pure;
 
 // Round 14 stage 2 (2026-12-22, notes/vk_host.md): the Vulkan back end's shared state (vk_a with vk_b), and vk_a's device and post passes.
 #[cfg(feature = "host_vulkan")]
@@ -311,3 +325,7 @@ pub mod host_ds;
 // Round 14 stage 2 (2026-12-22, notes/jpeg.md): libjpeg 6b's compression path (link-build's RUST_HOST_JPEG).
 #[cfg(feature = "host_jpeg")]
 pub mod host_jpeg;
+
+// Round 14 stage 2 (2026-12-22, notes/features_host.md): the features of experimental/ (except the controller and repro) in Rust.
+#[cfg(feature = "host_features")]
+pub mod features;

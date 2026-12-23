@@ -1,0 +1,39 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b)
+# Round-14 stage 2 features lane, 2026-12-22, WRITTEN WITHOUT A RUN (src/rust/notes/features_host.md). The other keys of experimental/
+# at once: [Game] CameraZoomMax=2.5, InteractRange=7, ContainerRange=6 (gameopts), [Display] FieldOfView=90 (display.cpp's fov scale),
+# [Experimental] FrameRateCap=90 and VSync=1 (the floor and wglSwapIntervalEXT on the window's context; under FixedFrameTime the frame
+# time stays fixed), LevelReverb=1 (each level's .eax through the packfiles: two level changes) and HiResInterface=1 (no texture pack in
+# the folder: only its switch and the font lookups run). The camera zooms with Down held (camera-rider.txt: Up / Down zoom; up to CameraZoomMax), the party walks to the X door. A window,
+# not a display mode. Compare RustHost=0 with 1 in one --rust exe, and settled with --rust: state, PixTrace, GrTrace, experimental.log
+# (without the tick column). 3,600 frames = 60 s.
+#ini Game CameraZoomMax=2.5
+#ini Game InteractRange=7
+#ini Game ContainerRange=6
+#ini Display FieldOfView=90
+#ini Experimental FrameRateCap=90
+#ini Experimental VSync=1
+#ini Experimental LevelReverb=1
+#ini Experimental HiResInterface=1
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=3600
+atframe 200
+info
+party
+postkey Down 2500
+atframe 500
+capture fo-zoom
+atframe 700
+exitto lenele1aa lenele1aa 1
+atframe 1600
+party
+info
+capture fo-level
+atframe 1900
+exitto lenele1b lenele1b 1
+atframe 2800
+party
+postkey X
+atframe 3000
+info
+atframe 3600
+party
