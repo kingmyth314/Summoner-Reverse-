@@ -61,6 +61,7 @@ extern bool Dump_mesh_frames;
 bool Dump_mesh_frames;                // 0x2f91a6c (nothing reads it)
 #endif   // data-to-rust
 
+#ifndef RUST_VFX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX
 #define cmd_dump_mesh_frames cpp_cmd_dump_mesh_frames
 #endif
@@ -706,6 +707,7 @@ void vfx_node_desc::load_bitmap(int flags)
 #undef load_bitmap
 #undef vfx_node_desc
 #endif
+#endif // RUST_VFX_RETIRED
 
 // COMDATs (inline members of vsdk/geom/vfx.h and vsdk/geom/effect_mem.h), one per line, exact unless noted:
 // 0x564770 vfx_mesh_xform::relocate
