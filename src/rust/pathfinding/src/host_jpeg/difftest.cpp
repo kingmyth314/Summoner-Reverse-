@@ -45,6 +45,12 @@ void rs_jpeg_suppress_tables(j_compress_ptr, boolean);
 void rs_jpeg_write_marker(j_compress_ptr, int, const JOCTET *, unsigned int);
 void rs_jpeg_write_tables(j_compress_ptr);
 void rs_jpeg_set_test_fault(int);
+void rs_jpeg_fdct_float(float *);
+void rs_jpeg_fdct_islow(int *);
+void rs_jpeg_fdct_ifast(int *);
+void jpeg_fdct_float(float *);   // the C library's own (jfdctflt.c ...), not renamed
+void jpeg_fdct_islow(int *);
+void jpeg_fdct_ifast(int *);
 void rs_jpeg_set_test_rust_host(int);
 const unsigned char *rs_jpeg_layout(int, size_t *);
 size_t rs_jpeg_layout_len(int);
@@ -165,7 +171,11 @@ static void random_case(Case &k, int i)
     if (rndi(2)) k.quality = rndi(4) == 0 ? rndr(-5, 110) : rndr(1, 100);
     k.force_baseline = rndi(2);
     k.linear = k.quality > 0 && rndi(6) == 0;
-    if (k.linear) k.quality = rndr(1, 400);
+    if (k.linear) k.quality = rndi(4) ? rndr(1, 5000) : rndr(5000, 40000);   // up to 16-bit steps and the 32767 clamp
+    if (k.linear && rndi(3) == 0) {   // a step of exactly 256 (16, 10, 17 or 12 scaled): the DQT's 8/16-bit boundary
+        static const int s[] = {1600, 2560, 1507, 2134};
+        k.quality = s[rndi(4)];
+    }
     k.dct = rndi(3);
     k.optimize = rndi(4) == 0;
     if (rndi(5) == 0) k.smoothing = rndr(1, 100);
@@ -410,6 +420,28 @@ int main(int argc, char **argv)
     // quality_scaling over its whole domain
     for (int q = -10; q <= 120; q++)
         if (jpeg_quality_scaling(q) != rs_jpeg_quality_scaling(q)) { printf("quality_scaling(%d) differs\n", q); return 1; }
+    // The three DCTs block by block, bit for bit: samples (-128..127, as forward_DCT gives them) and wider values
+    {
+        int bad[3] = {0, 0, 0};
+        for (int b = 0; b < 300000; b++) {
+            float fc[64], fr[64];
+            int ic[64], ir[64], jc[64], jr[64];
+            int wide = b % 4 == 3;
+            for (int i = 0; i < 64; i++) {
+                int v = wide ? rndr(-2048, 2047) : (b % 4 == 2 ? (rndi(2) ? 127 : -128) : rndr(-128, 127));
+                fc[i] = fr[i] = wide && b % 8 == 7 ? (float)v * 0.37f + (float)rndi(1000) * 0.001f : (float)v;
+                ic[i] = ir[i] = jc[i] = jr[i] = v;
+            }
+            jpeg_fdct_float(fc); rs_jpeg_fdct_float(fr);
+            jpeg_fdct_islow(ic); rs_jpeg_fdct_islow(ir);
+            jpeg_fdct_ifast(jc); rs_jpeg_fdct_ifast(jr);
+            if (memcmp(fc, fr, sizeof fc)) bad[0]++;
+            if (memcmp(ic, ir, sizeof ic)) bad[1]++;
+            if (memcmp(jc, jr, sizeof jc)) bad[2]++;
+        }
+        printf("dct blocks: 300000 each, float %d, islow %d, ifast %d differ\n", bad[0], bad[1], bad[2]);
+        if (bad[0] || bad[1] || bad[2]) { printf("case -1 differs (the DCT blocks)\n"); if (!fault) return 1; }
+    }
     int diffs = 0, compared = 0, game = 0;
     uint64_t bytes = 0;
     for (int i = 0; i < cases; i++) {

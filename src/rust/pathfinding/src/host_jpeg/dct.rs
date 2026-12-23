@@ -188,7 +188,7 @@ fn float_pass(data: &mut [f32; DCTSIZE2], base: usize, step: usize) {
     data[at(7)] = z11 - z4;
 }
 
-fn fdct_float(data: &mut [f32; DCTSIZE2]) {
+pub fn fdct_float(data: &mut [f32; DCTSIZE2]) {
     for row in 0..DCTSIZE {
         float_pass(data, row * DCTSIZE, 1);
     }
@@ -243,7 +243,7 @@ fn ifast_pass(data: &mut [i32; DCTSIZE2], base: usize, step: usize) {
     data[at(7)] = z11 - z4;
 }
 
-fn fdct_ifast(data: &mut [i32; DCTSIZE2]) {
+pub fn fdct_ifast(data: &mut [i32; DCTSIZE2]) {
     for row in 0..DCTSIZE {
         ifast_pass(data, row * DCTSIZE, 1);
     }
@@ -318,7 +318,7 @@ fn islow_pass(data: &mut [i32; DCTSIZE2], base: usize, step: usize, first: bool)
     data[at(1)] = descale(tmp7.wrapping_add(z1).wrapping_add(z4), sh);
 }
 
-fn fdct_islow(data: &mut [i32; DCTSIZE2]) {
+pub fn fdct_islow(data: &mut [i32; DCTSIZE2]) {
     for row in 0..DCTSIZE {
         islow_pass(data, row * DCTSIZE, 1, true);
     }

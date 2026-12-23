@@ -36,8 +36,10 @@ The game's build compiles libjpeg with clang `-ffp-eval-method=double` (link-bui
 x87 code). A C expression of floats is evaluated in double and rounded once, where it is stored: `z2 = 0.5411961f * tmp10 + z5` is a
 double product and sum, and the quantiser's `(int)(temp + 16384.5f)` adds in double and truncates (Observed in jcdctmgr.obj:
 `mulss; cvtss2sd; addsd; cvttsd2si`, 2026-12-22). A single float add, subtract or multiply rounds the same either way (double holds more
-than twice float's precision), so those stay f32 in the Rust; the four multiply-adds of jfdctflt.c and the quantiser's sum are f64. The
-difftest's mutants 17 and 18 (the "obvious" all-f32 forms) are caught, so the difference shows in the files (Observed, Results).
+than twice float's precision), so those stay f32 in the Rust; the four multiply-adds of jfdctflt.c and the quantiser's sum are f64.
+Both are measured (Observed, Results): mutant 18 (the quantiser's sum in f32) changes files at the second case; mutant 17 (one of the
+DCT's multiply-adds in f32) changed no file in 1,500 cases (a last-bit difference of one value seldom moves a quantised coefficient), so
+the difftest also compares the three DCTs block by block, bit for bit, on 300,000 blocks each, which catches it.
 
 ### The switch and the C library
 
@@ -71,6 +73,13 @@ difftest's mutants 17 and 18 (the "obvious" all-f32 forms) are caught, so the di
 | layout | 122 field offsets and sizes of the five public structures: the C header's `offsetof` = the Rust's `offset_of!` |
 | difftest, seed 1 | 3,000 cases (990 with the game's calls, half of those through the public names under each `RustHost`), 137 MB of JPEG: 0 differences (files, computed parameters, warnings) |
 | faults | 1, 2 and 3 each caught at the first case (1: from byte 25, the DQT; 2: 3 bytes short; 3: 1 byte short) |
+| difftest, seeds 2, 3, 4, 6 (2,500 / 2,500 / 2,500 / 3,000 cases) | 0 differences |
+| the DCTs alone | float, islow, ifast: 300,000 blocks each, bit for bit: 0 differ |
+| the game's own C objects (`--objs build/link-exp-clang-x64-rust/jpeg-cpp`, seed 5) | 2,000 cases: 0 differences |
+| mutants (1,500 cases each) | 29 tried: 26 caught by files, 1 by the DCT block test (17), 1 was equivalent (the clamp's test `> 32767` against `> 32766`: both then store 32767; replaced by the stored value), 1 too rare (`> 255` against `> 256` in the DQT's precision test: needs a step of exactly 256; cases with such a step added). See below for the rerun |
+| `--rust` link (2a251593's code) | unresolved 0; multiply defined 0; the map has the Rust `jpeg_*` and the C `cpp_jpeg_*` (out/jpeg-cpp) |
+| `--retire host_jpeg` link | unresolved 0; multiply defined 0; no libjpeg object in the map (only the C++ writer's `cpp_jpeg_write_file`) |
+| game, `writer-shot-jpeg` (game2, R14/game2/results/jpeg-SUMMARY.txt) | four JPEGs and two TGAs md5-identical in settled, `--rust` and `--rust` with `RustHost=0`; every judged trace identical; faults 1, 2, 3 each change all four JPEGs (1 from byte 26, 2 300 to 1,500 bytes shorter, 3 one byte shorter), the TGAs and every trace unchanged. FileTrace has no JPEG line (the writer opens the file with the C runtime's fopen, not through File) |
 
 The first runs reported "differences" in the parameter snapshots only, never in a file: the snapshot hashed bytes neither library writes
 (the Huffman tables' `huffval` past the symbol count; the MCU fields of components not in the current scan), which are malloc's leftovers

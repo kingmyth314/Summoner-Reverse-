@@ -37,7 +37,7 @@ const srcDir = join(repo, "src", "rust", "pathfinding", "src");
 // One deliberate change per part of the port: [file under src/, text, replacement]; the text must occur once.
 const MUTANTS = [
   ["host_jpeg/api.rs", "200 - quality * 2", "201 - quality * 2"],                                     // jcparam quality scaling
-  ["host_jpeg/api.rs", "if temp > 32767 {", "if temp > 32766 {"],                                      // jcparam table clamp
+  ["host_jpeg/api.rs", "temp = 32767;", "temp = 32766;"],                                                                               // jcparam table clamp
   ["host_jpeg/api.rs", "(*c).JFIF_minor_version = 1;", "(*c).JFIF_minor_version = 2;"],               // jcparam defaults
   ["host_jpeg/api.rs", "0x7d];", "0x7c];"],                                                            // std_huff_tables
   ["host_jpeg/marker.rs", "emit_2bytes(c, (*c).X_density as c_int);", "emit_2bytes(c, (*c).Y_density as c_int);"], // JFIF APP0
@@ -167,10 +167,10 @@ let missed = 0;
 for (const [i, m] of list) {
   const exe = buildRust(`mutant${i}`, m);
   const r = run(exe, opt("--cases", "1500"), opt("--seed", "1"), 0);
-  const row = /^case (\d+) differs/m.exec(r.stdout || "");
+  const row = /^case (-?\d+) differs/m.exec(r.stdout || "") || /^(quality_scaling\(-?\d+\)) differs|^layout: (\S+) = /m.exec(r.stdout || "");
   const crashed = r.status !== 0 && r.status !== 1;
   if (!row && !crashed) missed++;
-  console.log(`mutant ${i} (${m[0]}: ${m[1].split("\n")[0].slice(0, 60)}): ${row ? `a difference at case ${row[1]} -> caught` : crashed ? `the test ended (exit ${r.status}) -> caught` : "no difference -> NOT CAUGHT"}`);
+  console.log(`mutant ${i} (${m[0]}: ${m[1].split("\n")[0].slice(0, 60)}): ${row ? `a difference at ${/^-?\d+$/.test(row[1]) ? "case " + row[1] : row[1] || row[2]} -> caught` : crashed ? `the test ended (exit ${r.status}) -> caught` : "no difference -> NOT CAUGHT"}`);
 }
 console.log(`${list.length - missed} of ${list.length} mutants caught`);
 process.exit(missed ? 1 : 0);

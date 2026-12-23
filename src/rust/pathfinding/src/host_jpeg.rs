@@ -95,6 +95,20 @@ pub extern "C" fn rs_jpeg_layout_len(i: c_int) -> usize {
     LAYOUT.get(i as usize).map_or(0, |(n, _)| n.len())
 }
 
+/// The three DCTs alone, for the difftest's block comparison (64 values in place, as jpeg_fdct_float / _islow / _ifast).
+#[no_mangle]
+pub unsafe extern "C" fn rs_jpeg_fdct_float(data: *mut f32) {
+    dct::fdct_float(&mut *(data as *mut [f32; DCTSIZE2]))
+}
+#[no_mangle]
+pub unsafe extern "C" fn rs_jpeg_fdct_islow(data: *mut i32) {
+    dct::fdct_islow(&mut *(data as *mut [i32; DCTSIZE2]))
+}
+#[no_mangle]
+pub unsafe extern "C" fn rs_jpeg_fdct_ifast(data: *mut i32) {
+    dct::fdct_ifast(&mut *(data as *mut [i32; DCTSIZE2]))
+}
+
 // ---- The Rust bodies -----------------------------------------------------------------------------------------------------
 #[no_mangle]
 pub unsafe extern "C" fn rs_jpeg_std_error(e: *mut ErrorMgr) -> *mut ErrorMgr {
