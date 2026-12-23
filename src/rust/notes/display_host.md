@@ -98,4 +98,20 @@ equal Sum.exe addresses in a table sort differently under `qsort` and Rust's `so
 `.addr` files have none twice (Observed: 8,783 rows, 0 repeated), and the difftest now writes distinct ones. `cargo test --features
 host_display host_display`: 6 passed.
 
-**In the game:** asked of game2 (`R14\game2\requests.md`, 23:00); results in `R14\game2\results\display-SUMMARY.txt`.
+**In the game (Observed 2026-12-23, game2, exe of 04f406cb; settled = main e2e56b0c):** every run with HostTrace, PixTrace, GlTrace,
+GrTrace, the state, screen, sound, file, table and globals traces, captures.
+- OpenGL, the folders' 2560x1440 borderless window, 13 scenarios (saves and loads with thumbnails, menus, the world map, captures, level
+  loads, a cutscene, `writer-shot-jpeg` in a 1280x960 window, `display-badge`): RustHost=0 against 1 in one exe identical on all 13 (every
+  trace and every capture); settled against `--rust` identical on 12, and on `writer-saveload-playmenu-v3` one picture of 91 differed in
+  settled alone (h0 = rust), which a re-run (settled twice, h0, rust) did not repeat. Host traces identical once the focus lines of parallel
+  runs are left out (game2's filter); `summonerfix.log` differs between the hosts only in the `RustHost=1` line (and the globals image's
+  size by 1 KB, the Rust's own statics).
+- Vulkan, 6 scenarios: h0 against rust identical on all 6. `display-badge`'s first version gave settled a different frame 240 (2 cells):
+  its speedkey came on a hashed frame, at a moment of the hotkey thread (the scenario's fault; fixed in ee71344d, then identical in
+  OpenGL and Vulkan, set = h0 = rust).
+- Antialiasing=4 (OpenGL, 2): the pictures differ in every pair, settled against h0 too (both C++): MSAA is not repeatable here, as game2
+  found for Vulkan. The probe window's `CreateWindowA` / `DestroyWindow` lines are in all three hosts' traces.
+- The faults, on 3 scenarios each: 1 (viewport) and 3 (bars) make every PixTrace frame differ (108 and 36 cells) with GlTrace the same
+  (forwarding only), 2 (window narrower) every frame (117 cells) and the host trace's `SetWindowPos ... 2559 1440` line. 3 of 3 caught.
+- The rehearsal exe (`--retire host_display`) against `--rust`: identical on the 3.
+- Not run by game2: `Brightness=Shader` (a gamma scenario): in `R14\lead\desk2.md` with the window modes, exclusive and the ramp.
