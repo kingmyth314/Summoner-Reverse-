@@ -1184,6 +1184,20 @@ Notes: [src/rust/notes/gl_trace.md](https://github.com/kingmyth314/Summoner-Reve
 | `node tools/rust-gl_trace-difftest.mjs [--seeds N (8)] [--frames F (3000)] [--fmt N (400000)] [--no-run] [--keep]` | the real `modern/gl_shims.cpp` and the Rust writer on random calls of all 48 entry points (with check-mode replays among them), out of the game: the Rust `%g` / `%.9g` against `_snprintf`; per seed the `RustTraces=2` pair identical and `RustTraces=0` against `1` identical; each planted fault caught. Links an exe: run it through the build lock |
 | `[Debug] RustGlTraceFault=1\|2\|3` (test only) | the Rust writer only: 1 a wrong seed of an upload's pixel hash; 2 the fog colour's alpha left out of `Fogfv`; 3 the F lines' frame number one too high. Caught by comparing the `RustTraces=2` pair |
 
+### Round 14, traces_a (added 2026-12-22): the screen trace, GrTrace and PixTrace writers in Rust
+
+Notes: [src/rust/notes/traces_a.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/traces_a.md).
+Builds with `RUST_TRACES_A` (`--rust`, `--rust-check`, `--retire`) have both writers of each of the three traces; `[Debug]
+RustTraces` (above) picks them. Under `RustTraces=2` the Rust files are `agent\screentrace.rs.txt`, the GrTrace and PixTrace
+file names with `.rs` before the extension (repro-run's `repro-grtrace.rs.txt`, `repro-pixtrace.rs.txt`), and a saved odd
+picture `pixodd-E-F.rs.bmp`; each must be byte-identical to its C++ twin (`cmp`).
+
+| Key or tool | What |
+|---|---|
+| `[Debug] RustTracesAFault=1..3` (test-only; 0 the default) | plants a fault in the three Rust writers, logged at start: 1 a wrong hash seed (every screen S line, every Gr F line, every Pix P line), 2 a skipped field (`game_mouse_z` in the screen hash; the tmapper's vertex count in GrTrace; the last cell of a P line), 3 off by one (the epoch of the screen and Gr E lines, the frame of the P lines). A dual run with it must give files that differ |
+| `node tools/rust-traces_a-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the hashes and the number printing of the Rust writers (`traces_a/out.rs`) against the C++ writers' own hashers (extracted from the three `.cpp` files into `build/traces_a-difftest/extracted.h`) and the C runtime's `%g`, `%.9g`, `%d`, `%u`, `%x`, `%08x`, `%016llx`, `%lld` (built with the 64-bit player build's flags). `--mutate` runs the negative controls. Needs `CLANG_DIR` and rustc |
+| `node src/rust/pathfinding/src/traces_a/genfields.mjs HEADER OUT [--check]` | regenerates (or checks) `traces_a/fields_list.rs` from `include/engine/rust/traces_a_rust.h`'s descriptor list |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
@@ -1624,7 +1638,7 @@ intro movies (2026-10-25). The main menu sets state 1 before it plays them, and 
   Since 2026-11-04 a character left "dying" also gets no current move (`+0x6cc` = -1), so its death finishes: a
   Liangshan wave soldier killed while walking stayed "dying" for good, and the wave after it never came (in the
   in-source host since 2026-11-05). Stand within about 35 units of the character first (`npcgoto` it): farther
-  away, the renderer keeps a type 4 or 5 character's AI asleep (`ai.flags` 0x40, beyond √1200) and the death never
+  away, the renderer keeps a type 4 or 5 character's AI asleep (`ai.flags` 0x40, beyond Ã¢ÂÂ1200) and the death never
   finishes (**Observed** 2026-11-05 at Wolong; `testsaves/README.md`);
 - `nudge DX DZ` moves the current character by DX, DZ world units, for example after `navgoto` to stand just outside
   a monster group's detection range;
@@ -1744,7 +1758,7 @@ built but not run. In `Sum-exp-clang-x64.exe`, from fresh loads of the play-thro
   `savenow` and, after the fix above, `identify`.
 - From pt-08, a scratch script ran the same commands in the 64-bit exe and in `Sum-orig.exe`, with the same log in
   both:
-  - `useitem Healing Draught` and `useitem Health Tonic`: count 15 → 14 and 20 → 19;
+  - `useitem Healing Draught` and `useitem Health Tonic`: count 15 Ã¢ÂÂ 14 and 20 Ã¢ÂÂ 19;
   - `useitem` of an unknown name: refused;
   - `join Jekhar 9`: level 9, 5,600 XP, 398 HP, 26 AP;
   - `xpto Joseph 10`: level 10, 8,700 XP;

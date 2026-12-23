@@ -131,6 +131,9 @@ pub mod ls_wolong;
 pub mod ls_temples;
 #[cfg(feature = "search")]
 pub mod harness;
+// Round 14 stage 1 (2026-12-22, notes/traces_a.md): the screen trace, GrTrace and PixTrace writers.
+#[cfg(feature = "traces_a")]
+pub mod traces_a;
 #[cfg(feature = "search")]
 pub mod ui_screens;
 // Round 7 of the parallel port (2026-12-16).

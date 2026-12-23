@@ -29,7 +29,8 @@
 // used it would move the game's own blocks (src/rust/notes/gl_trace.md).
 #include "modern/modern.h"
 
-#if defined(FIXED_BUILD) && defined(MODERN_BUILD) && defined(_WIN64)
+#if defined(FIXED_BUILD) && defined(MODERN_BUILD) && defined(_WIN64) && !defined(RUST_TRACES_A_RETIRED)
+// (Not with RUST_TRACES_A_RETIRED: link-build --retire traces_a, the rehearsal exe without the C++ writer; round 14, 2026-12-22.)
 
 #include <windows.h>
 #include <GL/gl.h>
@@ -37,6 +38,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include "experimental/experimental.h"
+
+#ifdef RUST_TRACES_A
+// Round 14 stage 1 (2026-12-22, src/rust/notes/traces_a.md): the glue modern/rust_traces_a.cpp owns the public names and
+// calls this writer, the Rust one, or both ([Debug] RustTraces); this writer is unchanged under its cpp_ names.
+#define modern_pix_trace_wanted cpp_modern_pix_trace_wanted
+#define modern_pix_trace_buffer cpp_modern_pix_trace_buffer
+#define modern_pix_trace_picture cpp_modern_pix_trace_picture
+#define modern_pix_trace_gl cpp_modern_pix_trace_gl
+#endif
 
 extern bool loading_screen_active;      // summoner/gameplay.h (0x609fbc)
 extern "C" unsigned gl_shim_clears;     // modern/gl_shims.cpp: the game's glClear calls so far
