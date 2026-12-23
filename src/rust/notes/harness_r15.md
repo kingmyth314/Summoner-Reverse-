@@ -83,7 +83,8 @@ trace lines). The condition is the caller's `retired_<m>` **and** the feature na
 | `exp_repro_epoch` and the other six of `experimental/repro.cpp` | `rs_tb_rp_*` with `drive` 1 | `retired_traces_b` |
 | `modern_ft_*`, `modern_file_trace_frame`, `modern_sound_trace_frame` | `rs_tb_ft_*`; for the sound frame `ds_trace_frame` then `rs_tb_snd_frame` | `retired_traces_b` (`modern_ft_file_close` also stamps the file's date: keep that) |
 
-`rc_divert` (the round 1 modules' hook) is not an instrument and was not touched: **Unknown** here whether it may be collapsed.
+`rc_divert` (combat's hook, `modern/rust_combat.cpp`) is not an instrument: outside `--rust-check` it is `return true` (**Observed**, read), so
+under `retired_combat` its callbacks may bind to the Rust behind it.
 
 ## Planted faults
 

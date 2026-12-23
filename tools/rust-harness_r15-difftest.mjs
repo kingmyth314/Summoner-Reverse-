@@ -69,7 +69,7 @@ function run(name, x, seed, side, more = {}) {
   const r = spawnSync(join(dir, "t.exe"), [String(seed), count], { cwd: dir, encoding: "latin1", timeout: 300000 });
   if (r.status !== 0) { console.log(`${name}: exit ${r.status} ${r.stdout}${r.stderr}`); bad++; }
   const files = {};
-  for (const d of ["agent", "out"]) if (existsSync(join(dir, d))) for (const f of readdirSync(join(dir, d))) if (f !== "dstrace.txt" && f !== "dstrace.rs.txt") files[f] = readFileSync(join(dir, d, f));
+  for (const d of ["agent", "out"]) if (existsSync(join(dir, d))) for (const f of readdirSync(join(dir, d))) if (f !== "dstrace.txt" && f !== "dstrace.rs.txt") { if (files[f]) { console.log(`two files named ${f}`); bad++; } files[f] = readFileSync(join(dir, d, f)); }
   unlinkSync(join(dir, "t.exe"));
   return { files, text: (r.stdout || "").trim() };
 }

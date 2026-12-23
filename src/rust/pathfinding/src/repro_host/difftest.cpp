@@ -288,7 +288,7 @@ static DWORD WINAPI trace_other(void *p) { modern_host_trace("from another threa
 static void test_host_trace(int count)
 {
     modern_host_trace_init();
-    FILE *f = out_file("hosttrace.txt");
+    FILE *f = out_file("host.txt");
     fprintf(f, "on %d hash %016llx\n", modern_host_trace_on(), modern_host_trace_hash("gamma ramp", 10));
     exp_repro_epochs = exp_repro_frame = 0;
     for (int k = 0; k < count; k++) {
@@ -444,7 +444,7 @@ static void one_call(FILE *f, int which)
     for (unsigned k = 0; k < sizeof e; k++) ((unsigned char *)&e)[k] = (unsigned char)rnd();
     double r = 0;
 #ifdef RUST_TRACES_B_RETIRED
-#define GONE(x)                 // the eight hooks without a caller leave with their modules; reference runs with RustNoGone=1 skip them too
+#define GONE(x)                 // the eight hooks without a caller leave with their modules; the reference run with TestNoGone=1 skips them too
 #else
     static int no_gone = -1;
     if (no_gone < 0) no_gone = modern_ini_int("Debug", "TestNoGone", 0);
