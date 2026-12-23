@@ -41,6 +41,7 @@ int ui_nav_best_distance;           // 0x2cbf558
 bool ui_window_processing;          // 0x2cbf55c ui_window::process is running (dtor defers)
 #endif   // data-to-rust
 
+#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x528430  Confidence: exact (ctrl/shift stores before the Expect calls).
 // "+Hotkey:" value: optional "Ctrl+", "Shift+", "Alt+" prefixes and a key name looked up in key_names.
 // "Alt+" sets the shift bit (0x1000) like "Shift+"; there is no alt bit. A name that is not found gives
@@ -1125,6 +1126,7 @@ bool ui_window::send_event(int event, int value)
     return false;   // PLAIN_SOURCE (fixed and clang builds): VC6's AL here is 0; falling off is undefined
 #endif
 }
+#endif // RUST_UI_WINDOW_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -1157,6 +1159,7 @@ ui_window::~ui_window()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WINDOW
 #define ui_window ui_window_win_cpp
 #define init cpp_init
@@ -1430,6 +1433,7 @@ ui_gadget *ui_window::gadget_at(int px, int py)
     }
     return found;
 }
+#endif // RUST_UI_WINDOW_RETIRED
 
 #ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
@@ -1455,6 +1459,7 @@ ui_gadget *ui_window::find_gadget_by_id(int id)
 }
 #endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x52b890  Confidence: exact.
 ui_gadget *ui_window::find_gadget_by_name(const char *name)
 {
@@ -1687,6 +1692,7 @@ bool ui_window::is_hidden()
     }
     return ui_element::is_hidden();
 }
+#endif // RUST_UI_WINDOW_RETIRED
 
 #ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
@@ -1708,6 +1714,7 @@ bool ui_window::is_shown()
 }
 #endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WINDOW
 #define ui_window ui_window_win_cpp
 #define is_disabled cpp_is_disabled
@@ -1724,6 +1731,7 @@ bool ui_window::is_disabled()
         return true;
     return ui_element::is_disabled();
 }
+#endif // RUST_UI_WINDOW_RETIRED
 
 // 0x52bfa0  ui_slider::ui_slider - the implicit constructor (base constructor, then vtable 0x581dd0),
 //           emitted by `new ui_slider` in parse_slider. Compiler-generated, no source.

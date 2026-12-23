@@ -146,6 +146,7 @@ bool pickup_scrollbar_visible;        // 0x5c3b70
 // 0x4205b0 init_realtimetimer_5c3b3c_thunk (jmp, entry 62). Confidence: exact.
 // 0x4205c0 init_realtimetimer_5c3b3c (mov ecx, 0x5c3b3c / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
+#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_WINDOW
 #define pickup_load_bitmaps cpp_pickup_load_bitmaps
 #endif
@@ -784,3 +785,4 @@ bool pickup_mouse_in_panel(int x, int y)
 #ifdef RUST_UI_WINDOW
 #undef pickup_mouse_in_panel
 #endif
+#endif // RUST_UI_WINDOW_RETIRED
