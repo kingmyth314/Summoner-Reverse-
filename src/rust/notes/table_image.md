@@ -373,3 +373,17 @@ while its own writer walks.
 **Unit tests** (`cargo test --features table_image`, the difftest of the pure parts against the C runtime): decimal and hex numbers and
 `%.9g`/`%.17g` against `_snprintf` (200,000 random values), the comma lists against the C++'s `strstr` loop, the `.addr` lines against
 `sscanf`, FNV-1a's test vector, and the schema's own consistency.
+
+### Results (2026-12-22, Observed; the game agent's acceptance i1 of 838b32dc, `--rust` x64, `RustTraces=2`)
+
+- **Byte-identical** `.tables.txt` and `.tables.rs.txt` in all 29 dual runs: 21 scenarios with `--tableimage` (among them
+  `tableimage-levels48`, 38 MB, every level; characters, conversation, shops, the cutscene, the item screens, effects, bosses, spells,
+  saves, journal, world map, credits), 3 with `--tableimage-dump all` (1.2 million D lines in `characters-levels`, with unresolved
+  addresses, `as-ptr` and followed records; `effect_bases`' 32-bit names read as text), 5 with `--tableimage-every 60`.
+- The round 12/13 known differences (the path grid and doors in `levels48`) are differences between builds; in one run both writers read
+  the same memory, and the pair was identical there too.
+- **Planted faults:** each of the three made both of its runs differ (1 and 2 at the first `T materials` line, 3 at `P 0 init`).
+- **`RustTraces=1`** on `undead-rider`: the Rust writer alone wrote `repro-tableimage.txt`, no `.rs` file, no C++ log line.
+- No `ERROR`, `FAULT` or 32-bit-text line from the Rust in any run's log.
+- **`--retire table_image`** (helper_a's `RUST_TABLE_IMAGE_RETIRED`): the C++ writer is under `#ifndef RUST_TABLE_IMAGE_RETIRED`, and the
+  glue then calls only the Rust (commit 301e3e28; not built here).
