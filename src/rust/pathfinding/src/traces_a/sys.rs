@@ -144,17 +144,17 @@ pub unsafe fn log(b: &super::out::Fixed<512>) {
     ta_log(b.as_ptr());
 }
 
-/// An output file: bytes collected in a buffer and handed to fwrite (the stream's own buffer is set as the C++ sets
-/// its own), so the bytes and their order are the C++ writer's.
+/// An output file: every byte goes straight into the C runtime's stream (fwrite), whose buffer is set as the C++ sets its
+/// own, so the bytes, their order and what is still in the stream's buffer when the process ends (the C runtime flushes it
+/// at exit) are the C++ writer's. (Until 2026-12-22 19:45 the bytes went through a buffer of this side first, which nothing
+/// drained at exit: GrTraceCalls' C lines after the last frame were lost, game-lightmaps-walk, the game agent's t2 runs.)
 pub struct Out {
     pub f: *mut File,
-    buf: [u8; 4096],
-    n: usize,
 }
 
 impl Out {
     pub const fn none() -> Out {
-        Out { f: core::ptr::null_mut(), buf: [0; 4096], n: 0 }
+        Out { f: core::ptr::null_mut() }
     }
     /// fopen(path, "w") and setvbuf(_IOFBF, size); false if it cannot be opened.
     pub unsafe fn open(&mut self, path: *const c_char, vbuf: usize) -> bool {
@@ -163,20 +163,12 @@ impl Out {
             return false;
         }
         setvbuf(self.f, core::ptr::null_mut(), IOFBF, vbuf);
-        self.n = 0;
         true
     }
     pub fn is_open(&self) -> bool {
         !self.f.is_null()
     }
-    pub unsafe fn drain(&mut self) {
-        if self.n > 0 && !self.f.is_null() {
-            fwrite(self.buf.as_ptr() as *const c_void, 1, self.n, self.f);
-        }
-        self.n = 0;
-    }
     pub unsafe fn flush(&mut self) {
-        self.drain();
         if !self.f.is_null() {
             fflush(self.f);
         }
@@ -185,16 +177,8 @@ impl Out {
 
 impl Sink for Out {
     fn put(&mut self, b: &[u8]) {
-        if self.n + b.len() > self.buf.len() {
-            unsafe { self.drain() };
-            if b.len() > self.buf.len() {
-                if !self.f.is_null() {
-                    unsafe { fwrite(b.as_ptr() as *const c_void, 1, b.len(), self.f) };
-                }
-                return;
-            }
+        if !self.f.is_null() && !b.is_empty() {
+            unsafe { fwrite(b.as_ptr() as *const c_void, 1, b.len(), self.f) };
         }
-        self.buf[self.n..self.n + b.len()].copy_from_slice(b);
-        self.n += b.len();
     }
 }
