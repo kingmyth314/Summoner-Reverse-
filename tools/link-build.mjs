@@ -278,8 +278,8 @@ const RETIRE = {
   gl_backend: bodiesOnly("GL_BACKEND", ["vsdk/gr_opengl.cpp"]),
   ds_layer: bodiesOnly("DS_LAYER", ["vsdk/unnamed_ds_0x55bf90.cpp", "vsdk/unnamed_ds3d_0x55ddb0.cpp"]),
   sndstream: bodiesOnly("SNDSTREAM", ["vsdk/unnamed_sndstream_0x566560.cpp"]),
-  sound_lib: { ...bodiesOnly("SOUND_LIB", ["vsdk/unnamed_snd_0x5204c0.cpp", "vsdk/unnamed_eax_0x521e40.cpp"]), feature: "retired_sound_lib" },
-  game_sound: { ...bodiesOnly("GAME_SOUND", ["game/gamesound.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp"]), feature: "retired_game_sound" },
+  sound_lib: bodiesOnly("SOUND_LIB", ["vsdk/unnamed_snd_0x5204c0.cpp", "vsdk/unnamed_eax_0x521e40.cpp"]),
+  game_sound: bodiesOnly("GAME_SOUND", ["game/gamesound.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp"]),
 };
 // Round 15 (2026-12-23, rewire): `--retire all` = every module that has a row (without VULKAN_SDK the Vulkan rows are left out); `-NAME` in
 // the list takes a module out again (`--retire all,-hud`, for bisecting a retired build).
