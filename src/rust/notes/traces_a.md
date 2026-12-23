@@ -99,7 +99,36 @@ mutants caught** (`g-threshold`, `g-exp-digits`, `g-trailing`, `nan-ind`, `hex-p
 
 ## Acceptance
 
-(Pending: the game agent's dual-mode runs; filled in below when they are back.)
+By the game agent (R14 game results `traces_a-SUMMARY.txt`), Observed 2026-12-22, `--rust` exe of fe2660ef (77e5f885 merged with
+main a5a11a97), dual mode (`RustTraces=2`), every run with ScreenTrace, ScreenTraceDraws, GrTrace and PixTrace 60 on:
+- **The lists:** 44 scenarios (40 OpenGL, 4 Vulkan; writer-options-playmenu left out, it moves the gamma; writer-shot-jpeg run apart):
+  the screen, Gr and Pix pairs **byte-identical in all 132**. Between them: screens 1 to 14, 20, 21, 22, the item popup, the tutorial
+  hint, the world map with its NaN corners, the window list (state 8), the 2D draws; levels, meshes, multitexture, fog, tint, snow, a
+  cutscene; OpenGL and Vulkan pictures. The smoke before them (77e5f885, writer-hud-buttons and game-lightmaps-walk): 6 of 6.
+- **Extra keys:** GrTraceDumpFrom/To (khosani 280-340 with the NaN frame, tentacle-fight 1-300), ScreenTraceBeforeEpoch with
+  GrTraceBeforeEpoch, ScreenTraceSaveTimes with ScreenTraceEvery, ScreenTraceDumpFrom/To with ScreenTraceDrawsSkip, PixTracePlant
+  with PixTraceSave, PixTraceRef: all pairs identical. **GrTraceCalls=1 on game-lightmaps-walk: the Rust file was 4 lines short**, the C
+  lines written after the last F line (frame 2420): the Rust writers kept bytes in a buffer of their own between frames, which
+  nothing drained when the process ended, while the C++'s are in the C runtime's stream, flushed at exit. Fixed in 486b2c1e (every
+  byte straight into the stream); re-run below.
+- **RustTraces=1 against 0** (two runs of one exe, 3 scenarios): Gr and Pix identical on all three, the screen trace on
+  writer-hud-buttons; on screens-journal and writer-console-snow the screen traces are identical up to the scenario's last frame
+  (1800, 1050) and differ after it (frames 1877, 1130: the game state while the run is being stopped, real time), where Gr and Pix
+  no longer write (StateTraceLast) and the screen trace still does (no ScreenTraceLast). Not a writer difference (Inferred).
+- **Planted faults:** RustTracesAFault=1, 2 and 3 on writer-hud-buttons: all three pairs differ in each (9 of 9 caught).
+
+## Builds (Observed, 2026-12-22)
+
+- `--rust`, plain x64 and `--rust-check` (all with `--recompile`): `unresolved 0; multiply defined 0`.
+- `--retire traces_a` (helper_a's row; `RUST_TRACES_A_RETIRED`): the three C++ writers are not compiled (each file's guard), the
+  glue defines `grt_on` / `grt_depth`, leaves out every call of a C++ writer (`CPP_W`) and takes RustTraces as 1:
+  `unresolved 0; multiply defined 0` (merged with main 6e4f41c9).
+- The 32-bit clang build (`--compiler clang`) does not link, for a reason outside this lane: `modern/repro.cpp` lines 1717 and
+  1776 (`InterlockedCompareExchange`, `InterlockedIncrement64`, since 3ac66223 of 2026-12-20) do not compile there; screen_trace.cpp
+  (the only one of the three in that build) compiles. Reported to the lead.
+- A lesson of the day: object folders copied from another worktree (to save compile time) were taken as fresh, because their
+  times were newer than this checkout's sources, and they held another lane's newer code (the plain x64 link failed on
+  HostTrace symbols). Only a `--recompile` build is evidence.
 
 ## Not ported, and why
 
