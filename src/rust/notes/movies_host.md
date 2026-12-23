@@ -42,10 +42,16 @@ checkout's `Summoner\data\movies` (read only): **0 differences** on 5,139 frames
 both in RGB565 and 24-bit BGR (10,278 copies, whole buffers with a wider pitch and an offset), the handles after every call, and the
 two MovieTrace files (14,249 lines, 3,963 audio blocks) and logs byte for byte; 29 s.
 - **Faults** (`--fault all`, 500 frames a movie): 1 (channels swapped) caught by the trace's A lines; 2 (last row) by the pixels; 3 (frame
-  skipped) by the handles. **Mutants** (`--mutate all`): 12 of 12 caught. Two more were tried and left out because they change nothing on
+  skipped) by the handles. **Mutants** (`--mutate all`, 500 frames a movie): 11 of 11 caught (78 s). Two more were tried and left out because they change nothing on
   these movies (Observed): `SWS_BILINEAR` for `SWS_POINT` in the RGB565 copy (no scaling) and no decoder drain (Bink video has no delay).
 - Not covered by the difftest: the waveOut path itself (busy buffers, drops, `waveOutGetPosition`): it plays sound, so it is in the desk
   block; and `movie_play` / `movie_blit_frame` (game calls: the in-game runs cover them).
+
+## Builds (Observed 2026-12-22)
+
+- `--rust` (commit 2f69544a, with helper's 98ab1ea8): `unresolved 0; multiply defined 0`, `.addr` written.
+- `--retire host_movies`: `unresolved 0; multiply defined 0`; link-build: ".text kept modern/bink.cpp 0, vsdk/unnamed_movie_0x5172f0.cpp 40"
+  (the 40 bytes are the three data accessors).
 
 ## In the game
 
