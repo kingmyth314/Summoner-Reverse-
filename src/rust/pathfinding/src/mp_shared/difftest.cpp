@@ -158,7 +158,10 @@ int file_objects_TextFile_Open(void *p, const char *n, int path) { return ((Text
 void exp_log_c(const char *, ...) {}
 }
 static int char_no(const Character *c) { for (int i = 0; i < 6; i++) if (chars[i] == c) return i; return c == &living_list ? 99 : -1; }
-static void deleted(void *c) { call(32); lg(char_no((Character *)c)); }   // every slot of the characters' virtual table
+// delete c: the destructor (not virtual) logs, operator delete frees nothing (the test keeps its six characters).
+extern "C" void dt_char_dtor(Character *c) __asm__("_ZN9CharacterD1Ev");
+extern "C" void dt_char_dtor(Character *c) { call(32); lg(char_no(c)); }
+void operator delete(void *) noexcept {}
 int charinfo_find_by_name(const char *n) { call(33); lg(sh(n)); return ans_int(1, 100) - 1; }
 Character *living_entity_create(int t, int ci, const vector3 *p, const matrix *o, bool a, int b, int c, int d, bool e)
 {
@@ -219,15 +222,13 @@ RealtimeTimer::RealtimeTimer() { value = -1; }
 
 int main(int argc, char **argv)
 {
+    setvbuf(stdout, NULL, _IONBF, 0);
     int cases = argc > 1 ? atoi(argv[1]) : 20000;
     uint64_t seed = argc > 2 ? strtoull(argv[2], 0, 10) : 1;
     int bad = check_data();
-    static void *vt[128];
-    for (int i = 0; i < 128; i++) vt[i] = (void *)deleted;
     for (int i = 0; i < 6; i++) {
         chars[i] = (Character *)calloc(1, sizeof(Character) + 16);
         insts[i] = (character_instance *)calloc(1, sizeof(character_instance));
-        *(void ***)chars[i] = vt;
         chars[i]->instance = insts[i];
         insts[i]->character = (ca_character *)calloc(1, sizeof(ca_character));
         add(&chars[i]->pos, sizeof(vector3));
