@@ -92,4 +92,12 @@ under `retired_combat` its callbacks may bind to the Rust behind it.
 
 ## Results
 
-RESULTS_PENDING
+**Out of the game (Observed 2026-12-23, 18:14), `tools/rust-harness_r15-difftest.mjs`, 4 seeds of 4,000:** the C++ (side 0), the Rust (1), both (2)
+and the `--retire` form (no C++ instrument linked) write the same files: `rand` on five threads before and after the side is known (44,299
+to 44,485 calls compared, 0 differences; the last error untouched), 256 of 256 entries of the two logs of callers equal, the clock and a file's
+date, AllocTrace (90 KB) and the filled blocks, HostTrace (50 KB, other threads' lines among them), the handle table (12,000 operations, up to its
+512 slots and past them), the 51 sound hooks (740 KB of SoundTrace, the bodies' own record of what they received, nested and other-thread calls).
+The three twins of side 2 are byte-identical. Six faults caught: `RustHarnessFault` 1 to 5 and `RustDsTraceFault=4`. Two mistakes of the
+test itself, found on the way: a file of the driver's hid `hosttrace.txt` from the comparison (now an error), and the handle fault was read too late.
+
+GAME_PENDING
