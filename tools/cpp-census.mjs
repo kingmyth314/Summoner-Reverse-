@@ -19,6 +19,8 @@
 //              changed, rows whose function is gone.
 //   --unit: prints that unit's functions.
 //   --rest: also the data objects and vtables C++ still defines, and the modules' glue sorted by what it does.
+//   --host-names FILE (round 14 stage 2, 2026-12-22): one line per live C++ function outside game/ and vsdk/ (the host, the
+//              harness, the shims, the features, libjpeg, the glue): group, unit, name, instructions, "to port" or "behind a switch".
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { join, resolve, dirname, basename } from "node:path";
@@ -26,7 +28,7 @@ import { fileURLToPath } from "node:url";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), ".."), args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-const valued = ["--skip", "--plain", "--list", "--profile", "--answers", "--unit"];
+const valued = ["--skip", "--plain", "--list", "--profile", "--answers", "--unit", "--host-names"];
 const dir = resolve(args.find((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1])) || join(repo, "build", "link-exp-clang-x64-rust"));
 const CLANG = process.env.CLANG_DIR;
 if (!CLANG || !existsSync(join(dir, "objs.rsp"))) { console.error("set CLANG_DIR, and name a finished --rust build folder (objs.rsp)"); process.exit(2); }
@@ -217,10 +219,13 @@ const groupOf = (u) => /^modern_rust_/.test(u) ? "glue of the Rust modules (mode
 // they reach is behind the switch. Live functions are then split into "to port" and "behind a switch".
 const isGate = (n) => n.code && !n.rust && !/^(game|vsdk)_/.test(n.unit) && /^cpp_/.test(n.d.replace(/\(.*/, "").split("::").pop());
 const unGated = reach(isGate);
-const rest = {}; for (const n of nodes) if (n.code && !n.rust && live[n.id] && n.ins && !/^(game|vsdk)_/.test(n.unit) && (n.local || globals.get(n.name) === n.id)) {
+const rest = {}; const hostNames = [];
+for (const n of nodes) if (n.code && !n.rust && live[n.id] && n.ins && !/^(game|vsdk)_/.test(n.unit) && (n.local || globals.get(n.name) === n.id)) {
   const g = (rest[groupOf(n.unit)] ??= { n: 0, ins: 0, units: new Set(), sn: 0, sins: 0 }); g.units.add(n.unit);
   if (unGated[n.id]) g.n++, g.ins += n.ins; else g.sn++, g.sins += n.ins;
+  hostNames.push([groupOf(n.unit), n.unit, n.d || n.name, n.ins, unGated[n.id] ? "to port" : "behind a switch"]);
 }
+if (opt("--host-names")) writeFileSync(opt("--host-names"), hostNames.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]) || b[3] - a[3]).map((r) => r.join("\t")).join("\n") + "\n");
 console.log("\noutside game/ and vsdk/, live C++ and C (to port; then the reference behind a run-time switch, RustHost=0, RustHarness=0, RustTraces):");
 for (const [g, x] of Object.entries(rest).sort((a, b) => b[1].ins - a[1].ins)) console.log(`  ${g.padEnd(44)}${String(x.units.size).padStart(4)} units ${String(x.n).padStart(5)} functions, ${String(x.ins).padStart(7)} instructions; behind a switch ${String(x.sn).padStart(5)} functions, ${String(x.sins).padStart(7)} instructions`);
 if (opt("--unit")) for (const r of rows.filter((x) => x.unit.includes(opt("--unit")))) console.log([r.name, r.ins, r.kind, r.answer, r.via, r.count ?? "", r.callers.slice(0, 5).join(", ")].join(" | "));
