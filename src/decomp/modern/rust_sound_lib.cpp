@@ -599,7 +599,9 @@ int sound_lib_w_atexit(void (*fn)())
 
 extern CmdLineParam cmdline_param_nosound;
 bool sound_lib_nosound_found() { return cmdline_param_nosound.found(); }
+#ifndef RUST_SOUND_LIB_RETIRED
 int sound_lib_snd_load(int handle, bool streamed) { return SOUND_LIB_SND_LOAD_BODY(handle, streamed); }
+#endif
 bool sound_lib_snd_file_exists(const char *name) { return snd_file_exists(name); }
 void sound_lib_name_too_long(const char *name) { sprintf(string_buffer, "Sound filename %s too long\n", name); }
 float sound_lib_v3_normalized_dir(vector3 *out, const vector3 *a, const vector3 *b)
@@ -768,6 +770,13 @@ static inline void ck_b(rg_check *k, const char *w, bool r, bool c) { rg_ck_i(k,
             sl_event(SL_EV_EAX_DEVICE);                                                                                \
         return body;                                                                                                   \
     } while (0)
+#endif
+
+#ifdef RUST_SOUND_LIB_RETIRED
+// --retire sound_lib (round 15, src/rust/notes/retire.md): snd_load's C++ body is not compiled; the sound trace's wrapper
+// (or the game, in a build without it) gets the Rust under the same name.
+extern "C" int rs_sound_lib_snd_load(int handle, bool streamed);
+int SOUND_LIB_SND_LOAD_BODY(int handle, bool streamed) { return rs_sound_lib_snd_load(handle, streamed); }
 #endif
 
 // The functions, in unit order. snd_params_equal is the unit's static: only the Rust's snd_get_handle calls the
