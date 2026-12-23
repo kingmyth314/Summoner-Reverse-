@@ -1380,7 +1380,7 @@ writer (`src/rust/pathfinding/src/ds_trace.rs`, `RUST_DS_TRACE`). `[Debug] RustT
 `wrt` lines without their block number, 3 every call line's frame + 1. `node tools/rust-ds_trace-difftest.mjs [--runs N
 (12)] [--frames F (400)] [--seed S] [--keep]` runs the real shims out of the game (mmio, ACM, DirectSound without
 playing, a timer thread refilling a buffer) in both modes and checks the files are identical, each fault is caught, and
-`RustTraces=0` / `1` write one file. **Observed** 2026-12-22: 12 runs identical, the three faults caught.
+`RustTraces=0` / `1` write one file. **Observed** 2026-12-22: 12 runs identical, the three faults caught; in the game, 13 sound scenarios (`--rust`, `RustTraces=2`) byte-identical and each fault caught on two.
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
