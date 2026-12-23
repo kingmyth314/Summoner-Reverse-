@@ -48,7 +48,7 @@ macro_rules! vlog {
         $crate::host_vk_device::sys::vkh_log_line(b.as_ptr());
     }};
 }
-pub(crate) use vlog;
+
 
 /// modern_host_trace(fmt, ...) when modern_host_trace_on(): the line formatted here, written with "%s".
 macro_rules! htrace {
@@ -61,7 +61,7 @@ macro_rules! htrace {
         }
     }};
 }
-pub(crate) use htrace;
+
 
 /// modern_ini_int.
 pub unsafe fn ini_int(section: &core::ffi::CStr, key: &core::ffi::CStr, def: i32) -> i32 {

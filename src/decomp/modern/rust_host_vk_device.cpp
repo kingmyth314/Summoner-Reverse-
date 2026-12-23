@@ -109,13 +109,15 @@ void rs_vk_gr_opengl_flip();
 #ifdef RUST_HOST_VK_DEVICE_RETIRED
 #define VKH_PICK(rs_call, cpp_call) rs_call
 #else
-// vk_device.cpp's, renamed (vk_device_cnames.h).
+// vk_device.cpp's, renamed (vk_device_cnames.h, which gives them C linkage).
+extern "C" {
 bool cpp_vk_init(HWND hwnd);
 void cpp_vk_init_context(HWND hwnd);
 void cpp_vk_gr_init(HWND hwnd);
 void cpp_vk_window_active(bool active);
 void cpp_vk_gr_opengl_close();
 void cpp_vk_gr_opengl_flip();
+}
 #define VKH_PICK(rs_call, cpp_call) (modern_rust_host() ? (rs_call) : (cpp_call))
 #endif
 

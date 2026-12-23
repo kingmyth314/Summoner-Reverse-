@@ -287,3 +287,9 @@ pub mod host_ffi;
 // Round 14 stage 1 (2026-12-22, notes/ds_trace.md): the DirectSound shims' device log writer (link-build's RUST_DS_TRACE).
 #[cfg(feature = "ds_trace")]
 pub mod ds_trace;
+
+// Round 14 stage 2 (2026-12-22, notes/vk_host.md): the Vulkan back end's shared state (vk_a with vk_b), and vk_a's device and post passes.
+#[cfg(feature = "host_vulkan")]
+pub mod host_vk_shared;
+#[cfg(feature = "host_vk_device")]
+pub mod host_vk_device;

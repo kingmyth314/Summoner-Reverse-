@@ -41,5 +41,17 @@
 #define vk_window_active cpp_vk_window_active
 #define vk_gr_opengl_close cpp_vk_gr_opengl_close
 #define vk_gr_opengl_flip cpp_vk_gr_opengl_flip
+// Their cpp_* forms get C linkage here, before vk.h's (later) declarations, which then keep it whichever linkage vk.h
+// has ([dcl.link]: a declaration without a linkage specification after one with it keeps the earlier one). HWND is
+// struct HWND__ * (windows.h, STRICT), so windows.h is not needed yet.
+struct HWND__;
+extern "C" {
+bool cpp_vk_init(struct HWND__ *hwnd);
+void cpp_vk_init_context(struct HWND__ *hwnd);
+void cpp_vk_gr_init(struct HWND__ *hwnd);
+void cpp_vk_window_active(bool active);
+void cpp_vk_gr_opengl_close();
+void cpp_vk_gr_opengl_flip();
+}
 #endif
 #endif

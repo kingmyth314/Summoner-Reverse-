@@ -3,7 +3,7 @@
 //! its order; the bodies (rs_*) are called by the public wrappers in host_vk_device.rs, which pick [Debug] RustHost.
 //! No `&mut` to the shared statics lives across a Vulkan or Win32 call: every access is a place expression on the
 //! static (the window procedure can re-enter through vk_window_active).
-#![allow(non_upper_case_globals, static_mut_refs, clippy::missing_safety_doc)]
+#![allow(non_upper_case_globals, static_mut_refs, unused_must_use, clippy::missing_safety_doc)]
 
 
 use super::sys::*;
