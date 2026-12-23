@@ -171,7 +171,7 @@ enum {
     K_LoadCursorA, K_CreateWindowExA, K_GetSystemMetrics, K_ShowCursor, K_ClipCursor, K_SetActiveWindow,
     K_SetWindowPos, K_SetThreadPriority, K_PostQuitMessage, K_DefWindowProcA, K_window_activate, K_PostMessageA,
     K_srand, K_rand, K_GetPriorityClass, K_GetThreadPriority, K_SetPriorityClass, K_GlobalMemoryStatus,
-    K_QueryPerformanceCounter, K_QueryPerformanceFrequency, K_movement_init, K_TextBuffer_printf, K_handler, K_COUNT
+    K_QueryPerformanceCounter, K_QueryPerformanceFrequency, K_movement_init, K_TextBuffer_printf, K_handler, K_mouse_button, K_COUNT
 };
 static const char *const k_names[K_COUNT] = {
     "timer_get", "GetMessageTime", "timeGetTime", "time", "rdtsc", "InitializeCriticalSection", "EnterCriticalSection",
@@ -183,7 +183,7 @@ static const char *const k_names[K_COUNT] = {
     "ClipCursor", "SetActiveWindow", "SetWindowPos", "SetThreadPriority", "PostQuitMessage", "DefWindowProcA",
     "window_activate", "PostMessageA", "srand", "rand", "GetPriorityClass", "GetThreadPriority", "SetPriorityClass",
     "GlobalMemoryStatus", "QueryPerformanceCounter", "QueryPerformanceFrequency", "movement_init", "TextBuffer_printf",
-    "handler",
+    "handler", "mouse_button",
 };
 
 enum { WL_LEVELS = 12, WL_EVENTS = 4096, WL_OUT = 65536, WL_ARGS = 7 };
@@ -318,7 +318,7 @@ static bool wl_calls_back(int kind)
     switch (kind) {
     case K_PeekMessageA: case K_DispatchMessageA: case K_EnumWindows: case K_handler: case K_SetWindowPos:
     case K_DefWindowProcA: case K_CreateWindowExA: case K_SetForegroundWindow: case K_SetActiveWindow:
-    case K_window_activate: case K_exit:
+    case K_window_activate: case K_exit: case K_mouse_button:
         return true;
     }
     return false;
@@ -793,7 +793,16 @@ float input_os_c_camera_speed() { return config_camera_speed; }
 void input_os_c_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
 int input_os_c_key_bind(int code) { return modern_key_bind(code); }
 int input_os_c_key_physical(int code) { return modern_key_physical(code); }
-void input_os_c_mouse_button(int button, bool down) { modern_mouse_button(button, down); }
+// [KeyBindings]' mouse buttons (modern/keys.cpp): a binding to a key calls key_mark, which is outside mouse_msg_handler's
+// compared groups, so before 2026-12-23 the check mode marked the key twice, once from each side (keys-bindings-mouse:
+// MouseMiddle=Space paused and unpaused at once; round 15 step 0, src/rust/notes/round15-step0-unknowns.md). Now a world
+// call: the C++ side (cpp_mouse_msg_handler calls it under RUST_INPUT_OS) makes and records it, the Rust side replays it.
+void input_os_c_mouse_button(int button, bool down)
+{
+    long long a[] = {button, down ? 1 : 0};
+    WL_CALL(K_mouse_button, a, 2, NULL, 0, modern_mouse_button(button, down));
+    (void)r;
+}
 int input_os_c_ini_int(const char *section, const char *key, int def) { return modern_ini_int(section, key, def); }
 bool input_os_c_timer_elapsed(RealtimeTimer *t) { return t->elapsed(); }
 void input_os_c_timer_set_timeout(RealtimeTimer *t, int ms) { t->SetTimeout(ms); }

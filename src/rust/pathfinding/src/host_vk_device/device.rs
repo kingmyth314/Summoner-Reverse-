@@ -786,9 +786,9 @@ unsafe fn vk_create_swapchain() -> bool {
     vkf!(vkGetSwapchainImagesKHR)(vkc.device, vkc.swapchain, &raw mut vkc.image_count, (&raw mut vkc.images) as *mut vk::Image);
     for i in 0..vkc.image_count as usize {
         vkc.views[i] = vk_make_view(vkc.images[i], vkc.swap_format, vk::ImageAspectFlags::COLOR);
-        if vk_render_done[i] == vk::Semaphore::null() {
+        if vk_render_done.0[i] == vk::Semaphore::null() {
             let sci = vk::SemaphoreCreateInfo::default();
-            vkf!(vkCreateSemaphore)(vkc.device, &sci, null(), &raw mut vk_render_done[i]);
+            vkf!(vkCreateSemaphore)(vkc.device, &sci, null(), &raw mut vk_render_done.0[i]);
         }
     }
 
@@ -844,7 +844,7 @@ unsafe fn vk_create_swapchain() -> bool {
 
 unsafe fn vk_create_frames() -> bool {
     for i in 0..VK_FRAMES {
-        let f: *mut VkFrame = &raw mut vk_frames[i];
+        let f: *mut VkFrame = &raw mut vk_frames.0[i];
         let pi = vk::CommandPoolCreateInfo { queue_family_index: vkc.queue_family, ..Default::default() };
         if vkf!(vkCreateCommandPool)(vkc.device, &pi, null(), &raw mut (*f).pool) != vk::Result::SUCCESS {
             return false;
@@ -888,8 +888,8 @@ unsafe fn vk_shutdown() {
         vkf!(vkDeviceWaitIdle)(vkc.device);
         // A frame being recorded is abandoned: its command buffer is reset before the textures it names go.
         for i in 0..VK_FRAMES {
-            if vk_frames[i].pool != vk::CommandPool::null() {
-                vkf!(vkResetCommandPool)(vkc.device, vk_frames[i].pool, vk::CommandPoolResetFlags::empty());
+            if vk_frames.0[i].pool != vk::CommandPool::null() {
+                vkf!(vkResetCommandPool)(vkc.device, vk_frames.0[i].pool, vk::CommandPoolResetFlags::empty());
             }
         }
         vk_post_close();
@@ -897,7 +897,7 @@ unsafe fn vk_shutdown() {
         vk_draw_close();
         vk_destroy_transfer();
         for i in 0..VK_FRAMES {
-            let f: *mut VkFrame = &raw mut vk_frames[i];
+            let f: *mut VkFrame = &raw mut vk_frames.0[i];
             rs_vk_destroy_buffer(&raw mut (*f).vertices);
             rs_vk_destroy_buffer(&raw mut (*f).indices);
             if (*f).done != vk::Fence::null() {
@@ -910,13 +910,13 @@ unsafe fn vk_shutdown() {
                 vkf!(vkDestroyCommandPool)(vkc.device, (*f).pool, null());
             }
         }
-        vk_frames = [VkFrame::ZERO; VK_FRAMES];
+        vk_frames.0 = [VkFrame::ZERO; VK_FRAMES];
         for i in 0..8 {
-            if vk_render_done[i] != vk::Semaphore::null() {
-                vkf!(vkDestroySemaphore)(vkc.device, vk_render_done[i], null());
+            if vk_render_done.0[i] != vk::Semaphore::null() {
+                vkf!(vkDestroySemaphore)(vkc.device, vk_render_done.0[i], null());
             }
         }
-        vk_render_done = [vk::Semaphore::null(); 8];
+        vk_render_done.0 = [vk::Semaphore::null(); 8];
         vk_destroy_swapchain_images();
         if vkc.swapchain != vk::SwapchainKHR::null() && vkc.fse_acquired {
             let rel = vkf!(vkReleaseFullScreenExclusiveModeEXT)(vkc.device, vkc.swapchain);
@@ -1005,7 +1005,7 @@ pub unsafe fn rs_vk_resume_rendering() {
     if !vk_recording || vk_rendering {
         return;
     }
-    let cmd = vk_frames[vk_frame_index as usize].cmd;
+    let cmd = vk_frames.0[vk_frame_index as usize].cmd;
     let load = if vk_frame_cleared { vk::AttachmentLoadOp::LOAD } else { vk::AttachmentLoadOp::CLEAR };
     let mut color = vk::RenderingAttachmentInfo {
         image_view: rs_vk_target_view(),
@@ -1068,7 +1068,7 @@ pub unsafe fn rs_vk_suspend_rendering() {
     if !vk_rendering {
         return;
     }
-    vkf!(vkCmdEndRendering)(vk_frames[vk_frame_index as usize].cmd);
+    vkf!(vkCmdEndRendering)(vk_frames.0[vk_frame_index as usize].cmd);
     vk_rendering = false;
 }
 
@@ -1099,7 +1099,7 @@ pub unsafe fn rs_vk_begin_frame() {
             return;
         }
     }
-    let f: *mut VkFrame = &raw mut vk_frames[vk_frame_index as usize];
+    let f: *mut VkFrame = &raw mut vk_frames.0[vk_frame_index as usize];
     let t0 = if vk_timing { rs_vk_now_ms() } else { 0.0 };
     vkf!(vkWaitForFences)(vkc.device, 1, &raw const (*f).done, vk::TRUE, u64::MAX);
     let t1 = if vk_timing { rs_vk_now_ms() } else { 0.0 };
@@ -1176,17 +1176,17 @@ pub unsafe fn rs_vk_cmd() -> vk::CommandBuffer {
         return vk::CommandBuffer::null(); // nothing is drawn this frame (minimised)
     }
     rs_vk_resume_rendering();
-    vk_frames[vk_frame_index as usize].cmd
+    vk_frames.0[vk_frame_index as usize].cmd
 }
 
 // Submits what is recorded. last: the frame's end (signals the image's render_done for the present).
 unsafe fn vk_submit(last: bool) {
-    let f: *mut VkFrame = &raw mut vk_frames[vk_frame_index as usize];
+    let f: *mut VkFrame = &raw mut vk_frames.0[vk_frame_index as usize];
     vkf!(vkEndCommandBuffer)((*f).cmd);
     let cb = vk::CommandBufferSubmitInfo { command_buffer: (*f).cmd, ..Default::default() };
     let wait = vk::SemaphoreSubmitInfo { semaphore: (*f).acquired, stage_mask: vk::PipelineStageFlags2::COLOR_ATTACHMENT_OUTPUT, ..Default::default() };
     let signal = vk::SemaphoreSubmitInfo {
-        semaphore: vk_render_done[vk_image_index as usize],
+        semaphore: vk_render_done.0[vk_image_index as usize],
         stage_mask: vk::PipelineStageFlags2::ALL_COMMANDS,
         ..Default::default()
     };
@@ -1213,7 +1213,7 @@ pub unsafe fn rs_vk_wait_idle() {
     }
     let t0 = rs_vk_now_ms();
     rs_vk_suspend_rendering();
-    let f: *mut VkFrame = &raw mut vk_frames[vk_frame_index as usize];
+    let f: *mut VkFrame = &raw mut vk_frames.0[vk_frame_index as usize];
     vk_submit(false);
     vkf!(vkWaitForFences)(vkc.device, 1, &raw const (*f).done, vk::TRUE, u64::MAX);
     vk_stats.stalls += 1;
@@ -1234,7 +1234,7 @@ pub unsafe fn rs_vk_begin_transfer() -> vk::CommandBuffer {
     if vk_recording {
         rs_vk_suspend_rendering();
         vk_transfer_own = false;
-        return vk_frames[vk_frame_index as usize].cmd;
+        return vk_frames.0[vk_frame_index as usize].cmd;
     }
     if vk_transfer_pool == vk::CommandPool::null() {
         let pi = vk::CommandPoolCreateInfo { queue_family_index: vkc.queue_family, ..Default::default() };
@@ -1301,7 +1301,7 @@ unsafe fn vk_read_image(image: vk::Image, w_max: u32, h_max: u32, x: i32, y: i32
         return;
     }
     rs_vk_suspend_rendering();
-    let cmd = vk_frames[vk_frame_index as usize].cmd;
+    let cmd = vk_frames.0[vk_frame_index as usize].cmd;
     use vk::AccessFlags2 as A;
     use vk::ImageLayout as L;
     use vk::PipelineStageFlags2 as P;
@@ -1355,7 +1355,7 @@ pub unsafe fn rs_vk_end_frame() {
     if !vk_recording {
         return;
     }
-    vk_post_frame(vk_frames[vk_frame_index as usize].cmd); // brightness, the badge (as modern_swap_buffers before a capture)
+    vk_post_frame(vk_frames.0[vk_frame_index as usize].cmd); // brightness, the badge (as modern_swap_buffers before a capture)
     if vkh_capture_wanted() != 0 {
         // Agent mode's capture (modern/display.cpp) of the finished picture.
         let w = vkc.extent.width as i32;
@@ -1378,7 +1378,7 @@ pub unsafe fn rs_vk_end_frame() {
         }
     }
     rs_vk_suspend_rendering();
-    let f: *mut VkFrame = &raw mut vk_frames[vk_frame_index as usize];
+    let f: *mut VkFrame = &raw mut vk_frames.0[vk_frame_index as usize];
     rs_vk_image_barrier(
         (*f).cmd,
         vkc.images[vk_image_index as usize],
@@ -1393,7 +1393,7 @@ pub unsafe fn rs_vk_end_frame() {
     vk_submit(true);
     let pi = vk::PresentInfoKHR {
         wait_semaphore_count: 1,
-        p_wait_semaphores: (&raw const vk_render_done as *const vk::Semaphore).add(vk_image_index as usize),
+        p_wait_semaphores: (&raw const vk_render_done.0 as *const vk::Semaphore).add(vk_image_index as usize),
         swapchain_count: 1,
         p_swapchains: &raw const vkc.swapchain,
         p_image_indices: &raw const vk_image_index,

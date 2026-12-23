@@ -311,7 +311,14 @@ int mouse_di_init()
 
 #ifdef MODERN_BUILD
 // The buttons go through [KeyBindings] (modern/keys.cpp), which calls mouse_mark_button itself.
+#ifdef RUST_INPUT_OS
+// Through the Rust glue's world call (modern/rust_input_os.cpp, 2026-12-23): the same call to modern_mouse_button,
+// recorded in check mode so that the Rust side replays it instead of making it a second time.
+extern "C" void input_os_c_mouse_button(int button, bool down);
+#define mouse_mark_button input_os_c_mouse_button
+#else
 #define mouse_mark_button modern_mouse_button
+#endif
 #endif
 
 #ifdef RUST_INPUT_OS

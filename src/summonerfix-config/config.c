@@ -1434,8 +1434,8 @@ static LRESULT CALLBACK DispWndProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         HWND r = DispCombo(w, ID_DISPRENDER, 150, 37, 390);
         SendMessageA(r, CB_ADDSTRING, 0, (LPARAM) "OpenGL (recommended)");
         SendMessageA(r, CB_ADDSTRING, 0, (LPARAM) "Vulkan (64-bit builds only; the others use OpenGL)");
-        SendMessageA(r, CB_ADDSTRING, 0, (LPARAM) "Direct3D (needs dgVoodoo 2)");
-        SendMessageA(r, CB_ADDSTRING, 0, (LPARAM) "Glide (needs dgVoodoo 2)");
+        SendMessageA(r, CB_ADDSTRING, 0, (LPARAM) "Direct3D (32-bit games only, needs dgVoodoo 2)");
+        SendMessageA(r, CB_ADDSTRING, 0, (LPARAM) "Glide (32-bit games only, needs dgVoodoo 2)");
         Label(w, "Show the game:", 10, 72, 130);
         HWND o = DispCombo(w, ID_DISPOUTPUT, 150, 69, 280);
         SendMessageA(o, CB_ADDSTRING, 0, (LPARAM) "Fullscreen (borderless, your screen's resolution)");
