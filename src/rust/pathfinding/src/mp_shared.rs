@@ -457,3 +457,250 @@ pub unsafe extern "C" fn rs_mp_shared_pxo_read_config() {
     }
     file_objects_TextFile_dtor(tf);
 }
+
+// ---- Monster layouts (.mlo) ----------------------------------------------------------------------------------------------------
+
+const PATH_ANY: c_int = 9999999;
+const ARG_NONE: i32 = 0x01;
+const ARG_STRING: i32 = 0x02;
+const ARG_INT: i32 = 0x08;
+const ARG_TRUE: i32 = 0x40;
+const ARG_FALSE: i32 = 0x80;
+const MLO_VERSION: i32 = 1;
+const MLO_NAME_LEN: usize = 0x100;
+const MLO_CMD_LINE_LEN: usize = 0x200;
+/// The living entity types a layout keeps; 7 (the party members) are only moved.
+const MLO_TYPE_FIRST: i32 = 4;
+const MLO_TYPE_SECOND: i32 = 5;
+const MLO_TYPE_PARTY: i32 = 7;
+const MLO_TYPE_LAST: i32 = 9;
+const GF_MULTIPLAYER: u32 = 2;
+
+/// 0x43fc90 monster_layout_save: "" (an empty header string), version 1, the level's file name, then per living entity of types
+/// 4, 5, 7 and 9 its type, character name, position and orientation; a 0 type ends it.
+#[no_mangle]
+pub unsafe extern "C" fn rs_mp_shared_monster_layout_save(filename: *const c_char) -> i32 {
+    count(C_LAYOUT_SAVE);
+    let mut f = core::mem::MaybeUninit::<FileStore>::uninit();
+    let f = f.as_mut_ptr();
+    file_objects_File_ctor(f);
+    if mp_shared_cb_f_open(f, filename, 2, path_internal_copy) != 0 {
+        file_objects_File_dtor(f);
+        return -1;
+    }
+    mp_shared_cb_f_write_string(f, c"".as_ptr());
+    mp_shared_cb_f_write_int(f, MLO_VERSION);
+    mp_shared_cb_f_write_string(f, mp_shared_cb_level_filename());
+    let head = mp_shared_cb_living_head();
+    let mut c = mp_shared_cb_living_next(head);
+    while c != head {
+        let ty = mp_shared_cb_char_type(c);
+        if matches!(ty, MLO_TYPE_FIRST | MLO_TYPE_SECOND | MLO_TYPE_PARTY | MLO_TYPE_LAST) {
+            mp_shared_cb_f_write_int(f, ty);
+            mp_shared_cb_f_write_string(f, mp_shared_cb_char_file_name(c));
+            mp_shared_cb_f_write_vector(f, mp_shared_cb_char_pos(c));
+            mp_shared_cb_f_write_matrix(f, mp_shared_cb_char_orient(c));
+        }
+        c = mp_shared_cb_living_next(c);
+    }
+    mp_shared_cb_f_write_int(f, 0);
+    let r = mp_shared_cb_f_close(f);
+    file_objects_File_dtor(f);
+    r
+}
+
+/// 0x43fe00 monster_layout_load. Game bug kept (D3308): every created entity gets the char_info of the map's name, not of its
+/// record's name, which only finds a party member (type 7).
+#[no_mangle]
+pub unsafe extern "C" fn rs_mp_shared_monster_layout_load(filename: *const c_char) -> i32 {
+    count(C_LAYOUT_LOAD);
+    let mut f = core::mem::MaybeUninit::<FileStore>::uninit();
+    let f = f.as_mut_ptr();
+    file_objects_File_ctor(f);
+    let r = layout_load(f, filename);
+    file_objects_File_dtor(f);
+    r
+}
+unsafe fn layout_load(f: *mut FileStore, filename: *const c_char) -> i32 {
+    let mut name = [0 as c_char; MLO_NAME_LEN];
+    let name = name.as_mut_ptr();
+    let mut pos = [0f32; 3];
+    let mut orient = [0f32; 9];
+    if mp_shared_cb_f_open(f, filename, 1, path_internal_copy) != 0 {
+        return -1;
+    }
+    mp_shared_cb_f_read_string_buf(f, name, MLO_NAME_LEN as i32);
+    if c_len(name) == 0 {
+        let v = mp_shared_cb_f_read_int(f);
+        mp_shared_cb_f_set_version(f, v);
+        if !mp_shared_cb_f_check_version(f, 0) {
+            pr(c"This monster layout is obsolete\n");
+            return -1;
+        }
+        mp_shared_cb_f_read_string_buf(f, name, MLO_NAME_LEN as i32);
+    }
+    let char_info = mp_shared_cb_charinfo_find_by_name(name);
+    if !c_same(mp_shared_cb_level_filename(), name) {
+        let e = c_copy(sb(), c"This monster layout is for map \"".as_ptr());
+        let e = c_copy(e, name);
+        c_copy(e, c"\"\n".as_ptr());
+        mp_shared_cb_print_to_console(sb(), 0);
+        return -1;
+    }
+    let head = mp_shared_cb_living_head();
+    let mut c = mp_shared_cb_living_next(head);
+    while c != head {
+        let next = mp_shared_cb_living_next(c);
+        if matches!(mp_shared_cb_char_type(c), MLO_TYPE_FIRST | MLO_TYPE_SECOND | MLO_TYPE_LAST) {
+            mp_shared_cb_char_delete(c);
+        }
+        c = next;
+    }
+    if mp_shared_cb_is_host() {
+        mp_shared_cb_mp_broadcast_packet_3e();
+    }
+    loop {
+        let ty = mp_shared_cb_f_read_int(f);
+        if ty == 0 {
+            break;
+        }
+        mp_shared_cb_f_read_string_buf(f, name, MLO_NAME_LEN as i32);
+        mp_shared_cb_f_read_vector(f, &mut pos);
+        mp_shared_cb_f_read_matrix(f, &mut orient);
+        if ty == MLO_TYPE_PARTY {
+            if rs_mp_shared_fault == 3 {
+                continue;
+            }
+            let mut c = mp_shared_cb_living_next(head);
+            while c != head {
+                if mp_shared_cb_char_type(c) == MLO_TYPE_PARTY && c_same_nocase(mp_shared_cb_char_file_name(c), name) {
+                    *mp_shared_cb_char_pos(c) = pos;
+                    *mp_shared_cb_char_orient(c) = orient;
+                    mp_shared_cb_char_ai_reset(c);
+                    break;
+                }
+                c = mp_shared_cb_living_next(c);
+            }
+        } else {
+            let c = mp_shared_cb_living_entity_create(ty, char_info, &pos, &orient);
+            if game_flags & GF_MULTIPLAYER != 0 {
+                mp_shared_cb_mp_send_new_lep(c);
+            }
+        }
+    }
+    mp_shared_cb_f_close(f);
+    0
+}
+
+// ---- The console commands ----------------------------------------------------------------------------------------------------------
+
+/// The file name of load_mlayout / save_mlayout: every word of the line with a space after it, the last space cut, ".mlo". (With
+/// no word the C++ clears the byte below its buffer; process_command(ARG_STRING) leaves with an error before that.)
+unsafe fn layout_filename(filename: *mut c_char) {
+    let mut end = filename;
+    mp_shared_cb_process_command(ARG_STRING);
+    while addr_of!(arg_type).read_volatile() & ARG_NONE as u32 == 0 {
+        end = c_copy(end, addr_of!(next_arg) as *const c_char);
+        end = c_copy(end, c" ".as_ptr());
+        mp_shared_cb_process_command(ARG_NONE | ARG_STRING);
+    }
+    if end != filename {
+        *end.sub(1) = 0;
+    }
+    mp_shared_cb_file_change_ext(filename, filename, c".mlo".as_ptr());
+}
+unsafe fn calling() -> bool {
+    addr_of!(calling_a_command_function).read_volatile() != 0
+}
+unsafe fn help() -> bool {
+    addr_of!(doing_help_for_comand).read_volatile() != 0
+}
+unsafe fn status() -> bool {
+    addr_of!(checking_status_for_command).read_volatile() != 0
+}
+
+/// 0x4401a0 cmd_load_mlayout: a failed load returns before the help text; a good one pauses the game.
+#[no_mangle]
+pub unsafe extern "C" fn rs_mp_shared_cmd_load_mlayout() {
+    count(C_CMD_LOAD_MLAYOUT);
+    let mut filename = [0 as c_char; MLO_CMD_LINE_LEN];
+    if calling() {
+        layout_filename(filename.as_mut_ptr());
+        if mp_shared_cb_monster_layout_load(filename.as_ptr()) < 0 {
+            pr(c"Unable to load that monster layout file\n");
+            return;
+        }
+        mp_shared_cb_game_pause(0, 0);
+    }
+    if help() {
+        pr(c"Usage: load_mlayout <string>\n");
+    }
+}
+
+/// 0x4402f0 cmd_save_mlayout.
+#[no_mangle]
+pub unsafe extern "C" fn rs_mp_shared_cmd_save_mlayout() {
+    count(C_CMD_SAVE_MLAYOUT);
+    let mut filename = [0 as c_char; MLO_CMD_LINE_LEN];
+    if calling() {
+        layout_filename(filename.as_mut_ptr());
+        if mp_shared_cb_monster_layout_save(filename.as_ptr()) < 0 {
+            pr(c"Unable to save that monster layout file\n");
+        }
+    }
+    if help() {
+        pr(c"Usage: save_mlayout <string>\n");
+    }
+}
+
+/// 0x43ecc0 cmd_all_multi_levels: the console's bool command.
+#[no_mangle]
+pub unsafe extern "C" fn rs_mp_shared_cmd_all_multi_levels() {
+    count(C_CMD_ALL_MULTI_LEVELS);
+    if calling() {
+        mp_shared_cb_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE);
+        let t = addr_of!(arg_type).read_volatile() as i32;
+        if t & ARG_TRUE != 0 {
+            All_multi_levels = true;
+        } else if t & ARG_FALSE != 0 {
+            All_multi_levels = false;
+        } else if t & ARG_NONE != 0 {
+            All_multi_levels = !All_multi_levels;
+        }
+    }
+    if help() {
+        c_copy(sb(), c"Usage: all_multi_levels [bool]\nSets All_multi_levels to true or false. If nothing passed, then toggles it\n".as_ptr());
+        mp_shared_cb_print_to_console(sb(), 0);
+    }
+    if status() {
+        c_copy(sb(), if All_multi_levels { c"all_multi_levels is TRUE\n" } else { c"all_multi_levels is FALSE\n" }.as_ptr());
+        mp_shared_cb_print_to_console(sb(), 0);
+    }
+}
+
+/// 0x4811d0 cmd_Multi_path_type: a valid value turns on the status print, an invalid one the usage; 2 is accepted but prints
+/// "Unknown".
+#[no_mangle]
+pub unsafe extern "C" fn rs_mp_shared_cmd_Multi_path_type() {
+    count(C_CMD_MULTI_PATH_TYPE);
+    if calling() {
+        mp_shared_cb_process_command(ARG_INT);
+        let v = addr_of!(command_argument_int).read_volatile();
+        if (0..=2).contains(&v) {
+            multi_path_type = v;
+            checking_status_for_command = 1;
+        } else {
+            doing_help_for_comand = 1;
+        }
+    }
+    if status() {
+        pr(match multi_path_type {
+            0 => c"full path",
+            1 => c"generate path",
+            _ => c"Unknown",
+        });
+    }
+    if help() {
+        pr(c"Usage: multi_path_type <num> where num is 0: use full path; 1: generate paths\n");
+    }
+}

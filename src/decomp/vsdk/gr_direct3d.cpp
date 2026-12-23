@@ -22,6 +22,7 @@
 // Not here: init_gr_d3d_vertex_buf (0x536950, sum.symbols tags it gr_direct3d.cpp) and gr_vertex_pool
 // (0x2d90f10) belong to the vfx object (D1601). The texture cache (0x54bb60-0x54d5a0) is another unit.
 
+#ifndef RUST_GR_STUB_RETIRED   // link-build --retire gr_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -2080,3 +2081,4 @@ void gr_d3d_flush_pipeline()
 
 // 0x53ac00 guid_equal: IsEqualGUID (objbase.h inline; called in gr_d3d_init_device), out of line at the
 // end of the object, not source here.  Confidence: exact.
+#endif // RUST_GR_STUB_RETIRED

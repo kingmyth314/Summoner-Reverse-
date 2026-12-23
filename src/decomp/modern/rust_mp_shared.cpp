@@ -38,6 +38,7 @@
 #include "engine/rust/mp_shared_rust.h"
 #include "engine/rust/rust_glue.h"
 #include "experimental/experimental.h"
+#include "modern/modern.h"
 
 // The public names the units' callers use (some have no header).
 void mp_charcreate_load_bitmaps();
@@ -188,7 +189,8 @@ void mp_shared_cb_mp_send_new_lep(void *c)
 // mp_stub's (only used with --retire mp_stub).
 int mp_stub_cb_registry_read(const char *name, char *out) { return os_registry_read_string_nodefault(NULL, name, out); }
 void mp_stub_cb_gameseq_set_state(int state) { gameseq_set_state(state); }
-void mp_stub_cb_log(const char *what) { exp_log("multiplayer is not in this build: %s", what); }
+// The placeholders' one line each (mp_stub, gr_stub): summonerfix.log, which is always written.
+void mp_shared_cb_log(const char *text) { modern_log("%s", text); }
 }
 
 // The layouts the Rust data of mp_stub assumes (src/rust/pathfinding/src/mp_stub/data.rs asserts the same).

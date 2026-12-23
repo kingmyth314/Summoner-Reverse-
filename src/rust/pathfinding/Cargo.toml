@@ -99,6 +99,10 @@ retired_host_movies = ["host_movies"]
 retired_host_vk_device = ["host_vk_device"]
 retired_host_vk_draw = ["host_vk_draw"]
 retired_host_jpeg = ["host_jpeg"]
+# Round 15 (2026-12-23, notes/mp_shared.md): --retire mp_stub and --retire gr_stub: the multiplayer units' and the Direct3D and Glide
+# units' C++ is not in the exe; the Rust gives the names the rest still refers to (placeholders).
+retired_mp_stub = ["search"]
+retired_gr_stub = ["search"]
 
 # host_keys_difftest: tools/rust-host_keys-difftest.mjs compiles src/host_keys/ alone with rustc --cfg host_keys_difftest.
 [lints.rust]

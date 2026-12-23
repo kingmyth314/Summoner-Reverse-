@@ -183,6 +183,8 @@ pub mod gr;
 pub mod interface;
 pub mod loadgame_states;
 pub mod spells;
+#[cfg(feature = "retired_mp_stub")]
+pub mod mp_stub;
 pub mod tutorial;
 pub mod worldmap_automap;
 #[cfg(feature = "data_anim_hand")] // data_c: the unit's objects are Rust's only with the group's HAND half

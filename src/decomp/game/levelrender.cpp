@@ -537,6 +537,7 @@ inline float levelrender_depth(float w)
     return z;
 }
 
+#ifndef RUST_GR_STUB_RETIRED   // Direct3D and Glide are not in the 64-bit game: link-build --retire gr_stub
 // 0x48e6c0  Confidence: likely (unsure for the function-local statics, D5803). Nothing is drawn while the
 // Glide window is closed. Lightmapped: one grDrawPlanarPolygonVertexList per face from the projected
 // vertices (or the clipped polygon), a second additive pass when the face's corners had point lights.
@@ -855,6 +856,7 @@ void levelrender_draw_list_glide(lobj *l, int alpha, unsigned int num_lights, at
         vbase += grp->num_vertices;
     }
 }
+#endif // RUST_GR_STUB_RETIRED
 
 // 0x48fd90 atexit_nop_48fd90 and
 // 0x48fda0 atexit_nop_48fda0: the empty atexit destructors of the Glide draw list's two function-local
@@ -1005,6 +1007,7 @@ int levelrender_sum_point_lights(vector3 *out, const vector3 *pos, const vector3
 #undef levelrender_sum_point_lights
 #endif
 
+#ifndef RUST_GR_STUB_RETIRED   // Direct3D and Glide are not in the 64-bit game: link-build --retire gr_stub
 // 0x48fdb0  Confidence: likely (unsure for the function-local statics, D5803). The vertices go into
 // levelrender_d3d_vertex_buffer from levelrender_d3d_vertex_buffer_pos on (wrapped to 0 with a discarding
 // lock once it reaches 8000 at entry). Lightmapped: each face's triangles (the clipped polygon as a fan,
@@ -1417,6 +1420,7 @@ void levelrender_draw_list_d3d(lobj *l, int alpha, unsigned int num_lights, atta
     }
     levelrender_d3d_vertex_buffer_pos += count;
 }
+#endif // RUST_GR_STUB_RETIRED
 
 // 0x4914e0 atexit_nop_4914e0 and
 // 0x4914f0 atexit_nop_4914f0: the empty atexit destructors of the Direct3D draw list's two function-local
