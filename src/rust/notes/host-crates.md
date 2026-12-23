@@ -142,3 +142,10 @@ start, so it counted nothing (Observed: "validation layer did not start" on both
 The same two on this worktree's `--rust` exe (the new features in, `Sum-helperb-rust.exe`, slot 2): `undead-rider` 6,000 frames in
 28.7 s, `writer-fxs-snow-luminar` 2,700 in 20.2 s, 0 errors and 0 warnings each. The ini came back as it was each time; no save changed. The baseline runs (plan: at least 30 Vulkan scenarios on settled and `--rust`) go to the
 game agent.
+
+**glslc and long paths (helper, 2026-12-23, Observed):** glslc cannot open an output file whose path is longer than MAX_PATH; in
+game2's deep worktree the cargo folder of `--retire host_gl` made `OUT_DIR\downscale_frag.spv` 272 characters and every such build
+failed in `build.rs`. `build.rs` now has glslc write a short temporary file (`%TEMP%\pf-glslc-<pid>-<name>.spv`), copies it into
+`OUT_DIR` with std (which takes long paths) and removes it. A test build with the same 272-character `.spv` path then finished, and
+`tools/host-ffi-check.mjs` still finds the 7 shaders' 7,535 words equal to the C++ exe's. Cargo itself still fails when a build
+script's own exe passes MAX_PATH (a target folder of about 198 characters): keep worktrees shallow.

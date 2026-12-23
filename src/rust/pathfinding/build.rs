@@ -38,13 +38,19 @@ fn main() {
     for n in &names {
         let id = format!("vk_spv_{}", n.replace('.', "_"));
         let spv = out.join(format!("{}.spv", n.replace('.', "_")));
+        // glslc cannot open an output path longer than MAX_PATH (260), which OUT_DIR passes in a deep worktree with a long
+        // cargo folder (game2, 2026-12-23: 272 characters): it writes to a short temporary file, copied into OUT_DIR by std
+        // (which takes long paths), then removed.
+        let tmp = std::env::temp_dir().join(format!("pf-glslc-{}-{}.spv", std::process::id(), n.replace('.', "_")));
         let st = Command::new(&glslc)
             .args(["-O", "--target-env=vulkan1.2", "-o"])
-            .arg(&spv)
+            .arg(&tmp)
             .arg(dir.join(n))
             .status()
             .expect("glslc");
         assert!(st.success(), "glslc failed on {n}");
+        std::fs::copy(&tmp, &spv).expect("copy the SPIR-V into OUT_DIR");
+        let _ = std::fs::remove_file(&tmp);
         let len = std::fs::metadata(&spv).unwrap().len() as usize;
         assert!(len % 4 == 0, "{n}: SPIR-V of {len} bytes");
         rs += &format!(
