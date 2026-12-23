@@ -92,18 +92,26 @@ static const bool check = true;
 #else
 static const bool check = false;
 #endif
+#ifndef RUST_CHARACTERS_RETIRED
 static bool layout_ok;
+#endif
 
 static void report(const char *when)
 {
     char extra[200];
+#ifdef RUST_CHARACTERS_RETIRED
+    const char *layout_text = "not checked (retired)";
+#else
+    const char *layout_text = layout_ok ? "same" : "DIFFERS";
+#endif
     snprintf(extra, sizeof extra, "; audit %llu runs, %llu differ; layout %s; events: pool full %llu, name over 63 %llu",
-             fn_checks[RS_CH_AUDIT], fn_diffs[RS_CH_AUDIT], layout_ok ? "same" : "DIFFERS",
+             fn_checks[RS_CH_AUDIT], fn_diffs[RS_CH_AUDIT], layout_text,
              rs_characters_counters[RS_CH_EV_FULL], rs_characters_counters[RS_CH_EV_NAME_LONG]);
     rg_report(&M, &fmt, check, when, extra);
 }
 static void report_at_exit() { report("at exit"); }
 
+#ifndef RUST_CHARACTERS_RETIRED   // the C++'s reads of the pool (Rust data): the run-time layout check and the audit
 // The layout at run time: the Rust's constants and its pool address against the C++'s.
 static void check_layout()
 {
@@ -180,6 +188,7 @@ static void audit(const char *when)
     if (rg_end(&c))
         rg_log_diff(&c, "audits) at %s:%s", when, c.why);
 }
+#endif // RUST_CHARACTERS_RETIRED
 
 void rust_characters_frame()
 {
@@ -188,15 +197,30 @@ void rust_characters_frame()
     if (r == 1) {
         exp_log("rust characters: %s; the pool's storage is Rust's (living_entity_pool)",
                 check ? "check mode (--rust-check)" : "--rust");
+#ifndef RUST_CHARACTERS_RETIRED
         check_layout();
         audit("first frame");
+#endif
     }
     if (r == 2) {
+#ifndef RUST_CHARACTERS_RETIRED
         audit("5 s");
+#endif
         report("5 s");
     }
 }
+#ifndef RUST_CHARACTERS_RETIRED
 void rust_characters_level_loaded() { audit("level load"); }
+#else
+void rust_characters_level_loaded() {}
+#endif
+
+#ifdef RUST_CHARACTERS_RETIRED
+// link-build --retire characters (round 15, 2026-12-23): the constructor's and the destructor's bodies in Rust; the bases, the members
+// and the virtual table stay the compiler's here, as object_life's device does (src/rust/notes/object_life.md).
+Character::Character() { rs_characters_ctor(this); }
+Character::~Character() { rs_characters_dtor(this); }
+#endif
 
 // ---- The public living_entity_create ------------------------------------------------------------------------------------
 #ifndef RUST_CHARACTERS_CHECK

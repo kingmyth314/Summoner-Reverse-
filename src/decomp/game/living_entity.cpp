@@ -168,6 +168,11 @@ Character living_list_inactive;       // 0x8ed1e8
 // 0x44dbb0 dtor_living_entity_pool_8ed980: eh vector destructor iterator. Confidence: exact.
 #ifndef RUST_CHARACTERS
 Character living_entity_pool[MAX_LIVING_ENTITIES];   // 0x8ed980
+#elif defined(RUST_CHARACTERS_RETIRED)
+// link-build --retire: the Rust constructs the pool's records at the same point (rs_startup_living_entity_pool,
+// src/rust/pathfinding/src/startup/living_entity.rs); no exit destructor (startup.md, section 4: nothing sees it).
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(living_entity_pool)
 #else
 // The Rust port, round 3 (src/rust/notes/characters-design.md; not original code): the storage is a Rust static
 // exported as living_entity_pool (src/rust/pathfinding/src/characters.rs). This object stands at the array's place,
@@ -223,6 +228,7 @@ int move_play_serial;                 // 0x941708
 #endif   // data-to-rust
 // Bloodspots (0x94173c) and Debug_death (.data 0x59a16c) are combat.cpp's (D6100).
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define spell_cooldown_start cpp_spell_cooldown_start
 #include "engine/rust/char_harm_win.h"
@@ -304,6 +310,7 @@ int Character::spell_on_cooldown(int spell)
 #undef spell_on_cooldown
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
 // Rounding to a step. An inline function of the original (name ours): the step is multiplied by 0.5 at
 // run time (an inline argument is not folded with the constant; D7801), before x is computed.
@@ -312,6 +319,7 @@ inline float round_to_step(float x, float step)
     return (float)(int)((x + step * 0.5f) / step) * step;
 }
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define scale_stats_to_level cpp_scale_stats_to_level
 #define Character cr_cls
@@ -368,7 +376,9 @@ void Character::scale_stats_to_level()
 #undef scale_stats_to_level
 #undef Character
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHARACTERS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x44e060  Confidence: exact. The members are built in declaration order: the 18 status slots (the
 // compiler's loop over the two GameTimers at +4 / +0x14 of each, count at ebp-0x18, stride 0x20),
 // timer2ec, ai (state 1 of the EH frame: ai_state has a destructor), combat, timer6d4,
@@ -385,7 +395,9 @@ Character::~Character()
 {
     type = 0;
 }
+#endif // RUST_CHARACTERS_RETIRED
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define init cpp_init
 #define Character cr_cls
@@ -655,7 +667,9 @@ void Character::deinit()
 #ifdef RUST_CHAR_RECORDS
 #undef Character
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define is_in_view cpp_is_in_view
 #define Character cm_cls
@@ -814,7 +828,9 @@ bool Character::has_line_of_sight_to(Character *target)
 #undef Character
 #undef has_line_of_sight_to
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define add_xp cpp_add_xp
 #define Character cr_cls
@@ -998,6 +1014,7 @@ void ring_check_summon_unlock(const char *ring, int old_xp, int new_xp)
 #include "engine/rust/char_records_world.h"
 #endif
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
 // Shared body of rings_add_xp_all's eight blocks (a macro of ours: the code repeats it with the old
 // value kept in `old`).
@@ -1009,6 +1026,7 @@ void ring_check_summon_unlock(const char *ring, int old_xp, int new_xp)
     ASSIGN_MIN(total, total, cap);                                 \
     savegame_state.set_int(4, key, total)
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define rings_add_xp_all cpp_rings_add_xp_all
 #ifdef RUST_CHAR_RECORDS_CHECK
@@ -1045,7 +1063,9 @@ void rings_add_xp_all(int xp, int cap)
 #include "engine/rust/char_records_world.h"
 #endif
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define add_hp cpp_add_hp
 #include "engine/rust/char_harm_win.h"
@@ -1189,6 +1209,7 @@ bool Character::kill(int death_sub)
 #undef kill
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
 // Scatters a drop position in the character's ground plane: pos, then +/- 0.5 along the right and
 // forward axes. Every drop of monster_drop_loot repeats these three statements (expanded inline:
@@ -1206,6 +1227,7 @@ bool Character::kill(int death_sub)
     if (drops[nx] != NULL)                                                             \
         nx++
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define monster_drop_loot cpp_monster_drop_loot
 #define Character cr_cls
@@ -1411,7 +1433,9 @@ void Character::monster_drop_loot()
 #include "engine/rust/char_records_world.h"
 #endif
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define update_head_look cpp_update_head_look
 #define Character cm_cls
@@ -1526,7 +1550,9 @@ void Character::update_head_look()
 #undef Character
 #undef update_head_look
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define summon_return_lent_max_hp cpp_summon_return_lent_max_hp
 #include "engine/rust/char_harm_win.h"
@@ -1768,7 +1794,9 @@ void Character::resurrect()
 #undef resurrect
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define size_radius cpp_size_radius
 #define Character cm_cls
@@ -1801,8 +1829,10 @@ float Character::size_height()
 #undef Character
 #undef size_height
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
 #ifdef FIXED_BUILD
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define shown_height cpp_shown_height
 #define Character cm_cls
@@ -1824,8 +1854,10 @@ float Character::shown_height()
 #undef Character
 #undef shown_height
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 #endif
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define distance_between_edges cpp_distance_between_edges
 #define Character cm_cls
@@ -1868,7 +1900,9 @@ float Character::distance_between_edges(Character *other, bool flat, int point)
 #undef Character
 #undef distance_between_edges
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define set_team cpp_set_team
 #define Character cr_cls
@@ -1929,7 +1963,9 @@ void Character::clear_flag_2_4()
 #undef clear_flag_2_4
 #undef Character
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define status_effect_add cpp_status_effect_add
 #include "engine/rust/char_harm_win.h"
@@ -2496,7 +2532,9 @@ void Character::refresh_item_status_effects()
 #undef refresh_item_status_effects
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define ai_travel_offset cpp_ai_travel_offset
 #define Character cm_cls
@@ -2965,6 +3003,7 @@ void Character::boss_anim_remap_out(int *anims)
 #undef Character
 #undef boss_anim_remap_out
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
 // The LENT record macros (names ours). Every value goes through two nested do-while (0) levels with a
 // block-local copy (save) or straight into its destination (load); a vector is a third level around
@@ -3033,6 +3072,7 @@ void Character::boss_anim_remap_out(int *anims)
         LE_PUT_BOOL(false);                                                             \
     }
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define save_state cpp_save_state
 #define Character cr_cls
@@ -3149,6 +3189,7 @@ int character_save_state_size()
 #ifdef RUST_CHAR_RECORDS
 #undef character_save_state_size
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
 // One status record read back (load_state). A remaining time of MAX_TIME (an invalid timer's) leaves
 // the timer invalid; the ice coffin (16) gets its effect re-attached (spells[0x24].misc_effect).
@@ -3203,6 +3244,7 @@ int character_save_state_size()
         LE_GET_BOOL(ignored);                                                           \
     }
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define load_state cpp_load_state
 #define Character cr_cls
@@ -3362,7 +3404,9 @@ int Character::load_state(const ubyte *in)
 #undef load_state
 #undef Character
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define update_locomotion_anim cpp_update_locomotion_anim
 #define Character cm_cls
@@ -3742,6 +3786,7 @@ bool Character::clip_move_to_navmesh(vector3 *move)
 #undef Character
 #undef clip_move_to_navmesh
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
 // 0x45b680 vector3::operator+(const vector3 &) const (vsdk/math/vector.h): the COMDAT of the inline
 // operator, emitted after its first out-of-line use (character_clip_move_to_navmesh, above). The code is
@@ -3751,6 +3796,7 @@ bool Character::clip_move_to_navmesh(vector3 *move)
 // 0x45b6b0 vector3::operator-(const vector3 &) const: the COMDAT as above. Confidence: exact
 // (compiler-generated from the header).
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define update_status_effects cpp_update_status_effects
 #include "engine/rust/char_harm_win.h"
@@ -3929,6 +3975,7 @@ void Character::update_status_effects()
 #undef update_status_effects
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
 // The AP clamp of character_update_regen_and_status evaluates its arguments right to left into two
 // short temporaries (ebp-0x2c, -0x28) and a third for the result (-0x30): an inline function, not the
@@ -3941,6 +3988,7 @@ inline short short_min(short a, short b)
     return b;
 }
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define update_regen_and_status cpp_update_regen_and_status
 #include "engine/rust/char_harm_win.h"
@@ -4006,7 +4054,9 @@ void Character::update_regen_and_status()
 #undef update_regen_and_status
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define ai_move_frame cpp_ai_move_frame
 #define Character cm_cls
@@ -4362,7 +4412,9 @@ bool Character::get_attack_range(float *out)
 #undef Character
 #undef get_attack_range
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define can_cast_spell cpp_can_cast_spell
 #include "engine/rust/char_harm_win.h"
@@ -4470,7 +4522,9 @@ int Character::perform_spell_cast(int spell, bool arg)
 #undef perform_spell_cast
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define character_start_move_fade cpp_character_start_move_fade
 #endif
@@ -4496,7 +4550,9 @@ void character_start_move_fade(Character *c, int move)
 #ifdef RUST_CHAR_MOTION
 #undef character_start_move_fade
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define play_flinch cpp_play_flinch
 #include "engine/rust/char_harm_win.h"
@@ -4519,6 +4575,7 @@ void Character::play_flinch(int variant)
 #undef play_flinch
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
 // The hit effect of a spell on its target: the preloaded effect name, or spell_get_hit_effect's
 // (resolved at run time). Every use repeats the two calls; a macro of ours.
@@ -4539,6 +4596,7 @@ static inline void ghs_assign_min(float &x, const float &a, float b)
     if (a < b) x = a; else x = b;
 }
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define get_hit_by_spell cpp_get_hit_by_spell
 #include "engine/rust/char_harm_win.h"
@@ -5531,7 +5589,9 @@ void Character::spell_apply_hit_effects(spell_hit *h)
 #undef spell_apply_hit_effects
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define play_move cpp_play_move
 #define Character cm_cls
@@ -5865,7 +5925,9 @@ int Character::move_trigger_fired(int trigger, bool latch)
 #undef Character
 #undef move_trigger_fired
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define is_badly_hurt cpp_is_badly_hurt
 #include "engine/rust/char_harm_win.h"
@@ -5883,7 +5945,9 @@ bool Character::is_badly_hurt()
 #undef is_badly_hurt
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define get_move_effect cpp_get_move_effect
 #define Character cm_cls
@@ -5897,6 +5961,7 @@ int Character::get_move_effect()
 #undef Character
 #undef get_move_effect
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
 // 0x461860 init_ccmd_immortal_thunk: calls the initialiser (frame-pointer wrapper). Confidence: exact.
 // 0x461870 init_ccmd_immortal: the console_command constructor. Confidence: exact.
@@ -5906,6 +5971,7 @@ extern console_command ccmd_immortal;
 console_command ccmd_immortal("immortal", "Toggles Players_immortal", cmd_immortal);   // 0x8ed970
 #endif   // data-to-rust
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define cmd_immortal cpp_cmd_immortal
 #include "engine/rust/char_harm_win.h"
@@ -5937,6 +6003,7 @@ void cmd_immortal()
 #undef cmd_immortal
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
 // 0x461980 init_ccmd_health_thunk: calls the initialiser (frame-pointer wrapper). Confidence: exact.
 // 0x461990 init_ccmd_health: the console_command constructor. Confidence: exact.
@@ -5946,6 +6013,7 @@ extern console_command ccmd_health;
 console_command ccmd_health("health", "Sets the percentage health for the debug object", cmd_health);   // 0x941508
 #endif   // data-to-rust
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define cmd_health cpp_cmd_health
 #include "engine/rust/char_harm_win.h"
@@ -5988,7 +6056,9 @@ void cmd_health()
 #undef cmd_health
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define is_enemy cpp_is_enemy
 #define Character cr_cls
@@ -6023,7 +6093,9 @@ int Character::get_team()
 #undef get_team
 #undef Character
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHARACTERS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHARACTERS
 #define living_entity_create cpp_living_entity_create   // the Rust port's rename window (round 3, characters)
 #endif
@@ -6088,6 +6160,7 @@ Character *living_entity_create(int type, int info_index, const vector3 *pos, co
 #ifdef RUST_CHARACTERS
 #undef living_entity_create
 #endif
+#endif // RUST_CHARACTERS_RETIRED
 
 // ---- 0x461dc0-0x46335f: the optimised tail ---------------------------------------------------------
 // From character_say on, the code is optimised (no frame pointer, 0x90 padding). It is the same object
@@ -6101,6 +6174,7 @@ Character *living_entity_create(int type, int info_index, const vector3 *pos, co
 #pragma optimize("", on)
 #endif
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define say cpp_say
 #define Character cr_cls
@@ -6231,7 +6305,9 @@ void Character::get_display_name(char *buf)
 #undef get_display_name
 #undef Character
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define set_ai_active cpp_set_ai_active
 #define Character cm_cls
@@ -6312,7 +6388,9 @@ ubyte Character::get_move_fade_alpha()
 #undef Character
 #undef get_move_fade_alpha
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define is_main_hero cpp_is_main_hero
 #define Character cr_cls
@@ -6329,7 +6407,9 @@ int Character::is_main_hero()
 #undef is_main_hero
 #undef Character
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define skill_allowed cpp_skill_allowed
 #include "engine/rust/char_harm_win.h"
@@ -6597,7 +6677,9 @@ int Character::get_max_stat(int stat)
 #undef get_max_stat
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define apply_hero_model cpp_apply_hero_model
 #define Character cr_cls
@@ -6772,7 +6854,9 @@ void Character::set_armour_alt_texture(bool on, bool force)
 #include "engine/rust/char_records_world.h"
 #endif
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define get_mount cpp_get_mount
 #define Character Character_cm_cpp
@@ -6847,7 +6931,9 @@ bool Character::is_rider()
 #undef Character
 #undef is_rider
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define living_entity_reset_tables cpp_living_entity_reset_tables
 #endif
@@ -6868,7 +6954,9 @@ void living_entity_reset_tables()
 #ifdef RUST_CHAR_RECORDS
 #undef living_entity_reset_tables
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
+#ifndef RUST_CHAR_MOTION_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_MOTION
 #define ai_suspended cpp_ai_suspended
 #define Character cm_cls
@@ -6908,7 +6996,9 @@ int Character::is_moving()
 #undef Character
 #undef is_moving
 #endif
+#endif // RUST_CHAR_MOTION_RETIRED
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define hero_model_prefix cpp_hero_model_prefix
 #define Character cr_cls
@@ -6962,6 +7052,7 @@ const char *Character::hero_model_prefix()
 #undef hero_model_prefix
 #undef Character
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
 // 0x463050 init_ccmd_chance_gold_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463060 init_ccmd_chance_gold: the console_command constructor. Confidence: exact.
@@ -6971,6 +7062,7 @@ extern console_command ccmd_chance_gold;
 console_command ccmd_chance_gold("chance_gold", "Sets Chance_to_drop_gold", cmd_chance_gold);   // 0x8eca30
 #endif   // data-to-rust
 
+#ifndef RUST_CHAR_RECORDS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_RECORDS
 #define cmd_chance_gold cpp_cmd_chance_gold
 #endif
@@ -6994,6 +7086,7 @@ void cmd_chance_gold()
 #ifdef RUST_CHAR_RECORDS
 #undef cmd_chance_gold
 #endif
+#endif // RUST_CHAR_RECORDS_RETIRED
 
 // 0x463110 init_ccmd_kill_summon_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463120 init_ccmd_kill_summon: the console_command constructor. Confidence: exact.
@@ -7003,6 +7096,7 @@ extern console_command ccmd_kill_summon;
 console_command ccmd_kill_summon("kill_summon", "kills off friendly summoned creature", cmd_kill_summon);   // 0x8eca50
 #endif   // data-to-rust
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define cmd_kill_summon cpp_cmd_kill_summon
 #include "engine/rust/char_harm_win.h"
@@ -7023,6 +7117,7 @@ void cmd_kill_summon()
 #undef cmd_kill_summon
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
 // 0x463180 init_ccmd_no_resist_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463190 init_ccmd_no_resist: the console_command constructor. Confidence: exact.
@@ -7032,6 +7127,7 @@ extern console_command ccmd_no_resist;
 console_command ccmd_no_resist("no_resist", "Toggles No_resist", cmd_no_resist);   // 0x940428
 #endif   // data-to-rust
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define cmd_no_resist cpp_cmd_no_resist
 #include "engine/rust/char_harm_win.h"
@@ -7062,6 +7158,7 @@ void cmd_no_resist()
 #undef cmd_no_resist
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
 
 // 0x463270 init_ccmd_Spell_ap_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463280 init_ccmd_Spell_ap: the console_command constructor. Confidence: exact.
@@ -7075,6 +7172,7 @@ console_command ccmd_Spell_ap("Spell_ap", "Toggles Use_spell_ap", cmd_Spell_ap);
 STARTUP_SLOT(living_entity)
 #endif
 
+#ifndef RUST_CHAR_HARM_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CHAR_HARM
 #define cmd_Spell_ap cpp_cmd_Spell_ap
 #include "engine/rust/char_harm_win.h"
@@ -7105,3 +7203,4 @@ void cmd_Spell_ap()
 #undef cmd_Spell_ap
 #include "engine/rust/char_harm_unwin.h"
 #endif
+#endif // RUST_CHAR_HARM_RETIRED
