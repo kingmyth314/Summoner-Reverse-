@@ -1125,7 +1125,23 @@ callbacks). `repro-run.mjs --startuplists` writes `TRACE.startup.txt`.
 - The table image's `surface_types` and `feedback` read `game/gamesound.cpp`'s file statics by their link symbols since 2026-12-21 (before,
   through the address table, which has no row for a file static: they read other bytes; `src/rust/notes/table_image.md`).
 
-### Round 14, step 0 (helper_a, added 2026-12-22)
+### Round 15, step 0: the golden traces (golden, added 2026-12-23)
+
+After the switch no settled C++ build stands beside the Rust exe, so its traces are compared with **golden traces**: the settled build
+of `cpp-reference-2026-12-23` (60b12cbb, `--define SETTLE_UNINIT`) played through the batch once, every trace on, stored gzipped with that
+exe and its `.addr` and `.map` (a globals image can only be read with the exe that wrote it). The golden folder is kept outside the
+repository (traces and an exe are never committed); its `README.txt` lists the files. Layout: `<set>/<scenario>/<suffix>.gz`, where set is
+`batch` (OpenGL, the scenarios of `tools/repro/` without `editor-*`), `vk` (the 30 of the Vulkan list, `[Display] Renderer=Vulkan`,
+`repro-run --vkvalidate`) or `editor` (the 14 editor scenarios, with `out/`: the files the editor wrote), and suffix is the batch's file
+name after `<kind>-<scenario>.` (`txt`, `txt.pix.txt`, `txt.gl.txt`, `screen.txt`, `host.txt`, `movie.txt` ...); a scenario counts as
+stored only with its `manifest.tsv` (size and sha256 of each file) and `.stored`, written after every file was read back.
+
+| Tool | What |
+|---|---|
+| `node tools/golden-diff.mjs --golden DIR --set batch\|vk\|editor --runs RUNS --kind KIND [--exe EXE] [--list FILE \| --scen a,b] [--not-golden FILE] [--ds-strict] [--jobs N] [--tsv FILE]` | compares the runs `RUNS/<KIND>-<scenario>.*` (the round 14/15 batch scripts' layout) with the golden set: every instrument with the tool the batch's judge uses (state, pictures by judge14's rule, the screen trace cut at the last `atframe`, files, GlTrace, GrTrace, sound, DsTrace, start-up lists, table image, globals image with the golden exe and `--exe`), plus the host trace (then without the window-focus lines), the movie trace and the captures byte for byte, the Vulkan validation count (`vk`) and the editor's files (`editor`). Then applies `not-golden.txt` (default `DIR/not-golden.txt`): a difference it names for that scenario and instrument is shown as `ng <instrument> (<class>)` and not counted. One line per scenario (`OK` or `!!` and the differing parts); exit 0 when all are OK. Without a not-golden entry DsTrace differences are info only (the batch's DsTrace is unpaced) unless `--ds-strict` |
+| `not-golden.txt` lines | `<scenario\|*> <instrument> <class> [from N \| frames N,N,...]`; instrument `state pix screen files gl gr sound ds startup tables:<table> globals:<object> host movie captures editor-files vkval`; `from N` covers only a difference whose first frame (as the tool prints it) is N or later, `frames` lists picture frames. Made from two runs of the settled exe (run 1 the golden one, run 2 right after it in the same folder) |
+
+
 
 Plan: [src/rust/notes/round14-plan.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/round14-plan.md).
 Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 when SummonerFix is loaded (the host is off).
