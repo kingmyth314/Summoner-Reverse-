@@ -121,6 +121,7 @@ typedef double ca_x87;
 typedef float ca_x87;
 #endif
 
+#ifndef RUST_CA_MESH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CA_MESH
 #define gr_load_reflection_map cpp_gr_load_reflection_map
 #endif
@@ -205,6 +206,7 @@ void ca_render_morph_vertices(vim_submesh *sm)
 #ifdef RUST_CA_MESH
 #undef ca_render_morph_vertices
 #endif
+#endif // RUST_CA_MESH_RETIRED
 
 // 0x50b380 init_ca_offset_table_25ed270 (body 0x50b390)  Confidence: exact. Ten points (x, 0, 0).
 #ifdef RUST_DATA_GR_AUTO   // data-to-rust
@@ -218,6 +220,7 @@ vector3 ca_ramp_points[10] = {                        // 0x25ed270 (name ours)
 };
 #endif   // data-to-rust
 
+#ifndef RUST_CA_MESH_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CA_MESH
 #define ca_ramp_curve_eval cpp_ca_ramp_curve_eval
 #endif
@@ -1118,6 +1121,7 @@ void ca_render_stub_ret()
 #ifdef RUST_CA_MESH
 #undef ca_render_stub_ret
 #endif
+#endif // RUST_CA_MESH_RETIRED
 
 // ---- COMDATs (0x50d7e0-0x50d9ab), the header inlines this object calls (D4500) -------------------------
 // 0x50d7e0 vector3::cross (vsdk/math/vector.h)  Confidence: exact.
