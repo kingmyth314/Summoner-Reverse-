@@ -140,13 +140,21 @@ const _: () = {
 };
 
 // ---- the shared statics ----
+/// The C++ reads the two arrays with 16-byte aligned stores (clang's `movaps` for `memset(vk_render_done, 0, ...)` and
+/// `memset(vk_frames, 0, ...)` in vk_device.cpp's vk_shutdown, as the x86-64 ABI lets it for an array of 16 bytes or more);
+/// a Rust array of 8-byte elements is only 8-aligned. Before 2026-12-23 `vk_render_done` sat at an address ending in 8,
+/// and `[Debug] RustHost=0` crashed at every Vulkan exit there, before the exclusive mode's release and the desktop mode's
+/// host-trace lines (round 15 step 0, src/rust/notes/round15-step0-unknowns.md). AGENTS.md's rule for arrays read from C++.
+#[repr(C, align(16))]
+pub struct Align16<T>(pub T);
+
 #[cfg(feature = "host_vk_device")]
 mod defs {
     use super::*;
     #[no_mangle]
     pub static mut vkc: VkContext = unsafe { core::mem::zeroed() };
     #[no_mangle]
-    pub static mut vk_frames: [VkFrame; VK_FRAMES] = [VkFrame::ZERO; VK_FRAMES];
+    pub static mut vk_frames: Align16<[VkFrame; VK_FRAMES]> = Align16([VkFrame::ZERO; VK_FRAMES]);
     #[no_mangle]
     pub static mut vk_frame_index: i32 = 0;
     #[no_mangle]
@@ -154,7 +162,7 @@ mod defs {
     #[no_mangle]
     pub static mut vk_recording: bool = false;
     #[no_mangle]
-    pub static mut vk_render_done: [vk::Semaphore; 8] = [vk::Semaphore::null(); 8];
+    pub static mut vk_render_done: Align16<[vk::Semaphore; 8]> = Align16([vk::Semaphore::null(); 8]);
     #[no_mangle]
     pub static mut vk_stats: VkFrameStats = VkFrameStats::ZERO;
     #[no_mangle]
@@ -165,11 +173,11 @@ mod defs {
     use super::*;
     extern "C" {
         pub static mut vkc: VkContext;
-        pub static mut vk_frames: [VkFrame; VK_FRAMES];
+        pub static mut vk_frames: Align16<[VkFrame; VK_FRAMES]>;
         pub static mut vk_frame_index: i32;
         pub static mut vk_image_index: u32;
         pub static mut vk_recording: bool;
-        pub static mut vk_render_done: [vk::Semaphore; 8];
+        pub static mut vk_render_done: Align16<[vk::Semaphore; 8]>;
         pub static mut vk_stats: VkFrameStats;
         pub static mut vk_timing: bool;
     }
