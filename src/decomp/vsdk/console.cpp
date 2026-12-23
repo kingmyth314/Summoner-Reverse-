@@ -295,6 +295,7 @@ int execute_command_line(const char *line)
 #endif
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 #undef set_command_line
 #define set_command_line cpp_engine_misc_set_command_line
@@ -331,6 +332,7 @@ void print_to_console(const char *text, int flags)
 #ifdef RUST_ENGINE_MISC
 #undef print_to_console
 #endif
+#endif // RUST_ENGINE_MISC_RETIRED
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -452,6 +454,7 @@ void process_command(int arg_types)
 #endif
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 #undef get_token
 #define get_token cpp_engine_misc_get_token
@@ -590,6 +593,7 @@ static void build_char_types()
     char_types['$'] = CHAR_LETTER;
     current_char = '\0';
 }
+#endif // RUST_ENGINE_MISC_RETIRED
 
 // 0x50ac30 init_ccmd_script_thunk (jmp, initialiser table entry 0x58887c). Confidence: exact.
 // 0x50ac40 init_ccmd_script (console_command constructor). Confidence: exact.
@@ -628,6 +632,7 @@ void cmd_script()
 #endif
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 #define load_script cpp_load_script
 #endif
@@ -691,6 +696,7 @@ void load_script(const char *name)
 #ifdef RUST_ENGINE_MISC
 #undef load_script
 #endif
+#endif // RUST_ENGINE_MISC_RETIRED
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_CONSOLE_SAVES
@@ -713,6 +719,7 @@ void console_printf(const char *fmt, ...)
 #endif
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 #define console_set_font cpp_console_set_font
 #endif
@@ -721,6 +728,7 @@ void console_set_font(int font)
 {
     console_font = font;
 }
+#endif // RUST_ENGINE_MISC_RETIRED
 #ifdef RUST_ENGINE_MISC
 #undef console_set_font
 

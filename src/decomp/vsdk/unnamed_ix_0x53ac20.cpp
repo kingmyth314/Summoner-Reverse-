@@ -33,6 +33,7 @@ extern int ix_axis_pairs[3][2] __asm__("vsdk_unnamed_ix_0x53ac20$_ZL13ix_axis_pa
 static int ix_axis_pairs[3][2] = { { 2, 1 }, { 0, 2 }, { 1, 0 } };   // 0x5abe9c
 #endif   // data-to-rust
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 // The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
 // bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
@@ -803,6 +804,7 @@ bool ix_linesegment_box_oriented(const vector3 *centre, const matrix *orient, co
     *out += *centre;
     return hit;
 }
+#endif // RUST_ENGINE_MISC_RETIRED
 
 #ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
@@ -917,6 +919,7 @@ bool ix_ray_boundingbox(const vector3 *min, const vector3 *max, const vector3 *o
 }
 #endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 #define ix_linesegment_boundingbox cpp_ix_linesegment_boundingbox
 #define ix_slab_clip cpp_ix_slab_clip
@@ -1010,6 +1013,7 @@ int ix_slab_clip(const vector3 *min, const vector3 *max, const vector3 *p)
 #undef ix_linesegment_boundingbox
 #undef ix_slab_clip
 #endif
+#endif // RUST_ENGINE_MISC_RETIRED
 
 #ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
@@ -1045,6 +1049,7 @@ bool ix_ray_sphere(vector3 *hit, float *t, ix_ray *ray, float length, const vect
 }
 #endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 #define seg2d_intersect cpp_seg2d_intersect
 #endif
@@ -1164,6 +1169,7 @@ bool ix_point_sphere_tangent(const vector3 *a, const vector3 *b, float r, float 
     *y = r * *y;
     return true;
 }
+#endif // RUST_ENGINE_MISC_RETIRED
 
 // ---- COMDATs at the end of the object (vsdk/math/vector.h inline members) -----------------------------
 // 0x53de00 vector3::operator+(float) (sum.symbols vector3__plus_scalar). Confidence: likely (the binary

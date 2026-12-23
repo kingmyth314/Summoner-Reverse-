@@ -11,6 +11,7 @@
 #include <math.h>
 #include "vsdk/math/bezier.h"
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x558a30  Confidence: exact (a four-entry jump table at 0x558a98).
 float bezier_bernstein3(int i, float t)
 {
@@ -176,6 +177,7 @@ void bezier::eval(vector3 *out, float t)
 spline::spline()
 {
 }
+#endif // RUST_ENGINE_MISC_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -193,6 +195,7 @@ spline::spline(int n, const vector3 *pts)
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 #define spline spline_em_cpp
 #endif
@@ -249,3 +252,4 @@ void spline::eval(vector3 *out, float t)
 #ifdef RUST_ENGINE_MISC
 #undef spline
 #endif
+#endif // RUST_ENGINE_MISC_RETIRED
