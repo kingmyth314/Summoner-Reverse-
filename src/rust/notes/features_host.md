@@ -69,6 +69,7 @@ tests and scaling (500,000).
 are in the Rust object and the `cpp_*` in the C++ objects. `tools/docs-check.mjs`: 0 problems. The strict sweep (`VC6_STRICT=1`): 5,618 matched, 0 lost
 (experimental.h changed only inside `FIXED_BUILD`).
 
-**Difftest (Observed 2026-12-22):** 0 differences over the cases above (2.5 s). Mutants: 29 of 29 caught. Three first candidates were equivalent
+**Difftest (Observed 2026-12-22):** 0 differences over the cases above (2.5 s), and with `--seed 7 --cases 2000000` (twice the cases, 6.7 s).
+Mutants: `--mutate all` 29 of 29 caught in one run. Three first candidates were equivalent
 and replaced or dropped (Observed: 0 differences each, and the reason holds on reading): `h >= 768` for the y shift (768 - 768 = 0), `w < nw` in
 the upscale test (w = nw with h > nh fails the ratio test anyway), and a more exact pi in the fov (it cancels to float precision).
