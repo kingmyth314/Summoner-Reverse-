@@ -88,6 +88,7 @@ const mutants = [
   ["base-0", "if at(i) == b'0' { 8 } else { 10 }", "10"],
   ["space", "(9..=13).contains(&c)", "(9..=12).contains(&c)"],
   ["infinity", "n if n == 3 || n > 3 && !strict", "n if n >= 3"],
+  ["tie-slip", "part >> 32 != 0 && m & 3 == 1", "part >> 33 != 0 && m & 3 == 1"],
   ["scan-width", "while n < width && *s != 0", "while n <= width && *s != 0"],
   ["scan-eof", "return fail(got, s);\n        }\n        let Some", "return got;\n        }\n        let Some"],
   ["scan-double-rounding", "match read_real::<f32>(s, width, true) {\n                        Ok(r) => r,", "match read_real::<f64>(s, width, true) {\n                        Ok(r) => (r.0 as f32, r.1),"],

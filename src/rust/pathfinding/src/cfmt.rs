@@ -917,6 +917,8 @@ pub trait Real: Copy + core::str::FromStr {
     const BITS: u32;
     const BIAS: i64;
     fn of(bits: u64) -> Self;
+    /// The neighbour away from zero.
+    fn next(self) -> Self;
 }
 impl Real for f64 {
     const BITS: u32 = 53;
@@ -924,12 +926,18 @@ impl Real for f64 {
     fn of(bits: u64) -> f64 {
         f64::from_bits(bits)
     }
+    fn next(self) -> f64 {
+        f64::from_bits(self.to_bits() + 1)
+    }
 }
 impl Real for f32 {
     const BITS: u32 = 24;
     const BIAS: i64 = 127;
     fn of(bits: u64) -> f32 {
         f32::from_bits(bits as u32)
+    }
+    fn next(self) -> f32 {
+        f32::from_bits(self.to_bits() + 1)
     }
 }
 
@@ -961,6 +969,52 @@ fn scale<T: Real>(neg: bool, m: u64, more: bool, e: i64) -> T {
     // A normal number's leading one adds 1 to the exponent field below; rounding up may carry into it.
     let field = if low > 0 { 0 } else { (top + T::BIAS - 1) as u64 };
     pack(neg, (field << (T::BITS - 1)) + q + up as u64)
+}
+
+/// A slip of ucrtbase's reading, kept because tables and typed numbers go through it: an exact tie between two T, given with
+/// one to nine decimals, is rounded up even when the lower neighbour is the even one (50358.931640625 as a float). Its long
+/// division by a denominator of one 32-bit word leaves a remainder 0 that does not compare equal to zero, if the numerator
+/// had more than one word. True for the texts where that changes the result. `text`: a decimal number, without a sign.
+fn tie_goes_up<T: Real>(text: &[u8], exponent: i64) -> bool {
+    // The digits without leading and trailing zeros: at most 17 before the point and 9 behind it are of interest.
+    let (mut v, mut n, mut zeros, mut point, mut dot) = (0u128, 0i64, 0u32, 0i64, false);
+    for &c in text {
+        match c {
+            b'.' => dot = true,
+            b'0'..=b'9' => {
+                point += !dot as i64;
+                if c == b'0' {
+                    zeros += 1;
+                    if v == 0 {
+                        zeros = 0;
+                        point -= 1;
+                    }
+                    continue;
+                }
+                n += zeros as i64 + 1;
+                if n > 26 {
+                    return false;
+                }
+                v = v * 10u128.pow(zeros + 1) + (c - b'0') as u128;
+                zeros = 0;
+            }
+            _ => break,
+        }
+    }
+    let decimals = n - (point + exponent);
+    if !(1..=9).contains(&decimals) || n <= decimals {
+        return false;
+    }
+    let unit = 10u128.pow(decimals as u32);
+    let (whole, part) = (v / unit, v % unit);
+    let bits = 128 - whole.leading_zeros();
+    if bits > T::BITS {
+        return false;
+    }
+    let need = T::BITS + 1 - bits; // one bit more than T holds: the tie's
+    let part = part << need;
+    let m = (whole << need) + part / unit;
+    part % unit == 0 && part >> 32 != 0 && m & 3 == 1
 }
 
 /// A number's text: its value and length; Err: none, and how many bytes were read to know.
@@ -1016,6 +1070,7 @@ unsafe fn read_real<T: Real>(s: *const u8, max: usize, strict: bool) -> Found<T>
             Ok((quiet, i))
         };
     }
+    let digits = i;
     let hex = at(i) == b'0' && at(i + 1) | 32 == b'x';
     let zero = i + 1; // the end of the 0 of a bare "0x"
     if hex {
@@ -1070,6 +1125,7 @@ unsafe fn read_real<T: Real>(s: *const u8, max: usize, strict: bool) -> Found<T>
     }
     let text = core::str::from_utf8_unchecked(core::slice::from_raw_parts(s.add(start), i - start));
     match text.parse::<T>() {
+        Ok(v) if tie_goes_up::<T>(&text.as_bytes()[(digits - start)..], e) => Ok((v.next(), i)),
         Ok(v) => Ok((v, i)),
         Err(_) => Err(i),
     }

@@ -280,6 +280,22 @@ impl Test {
                     s.push(b'1');
                 }
             }
+            9 => {
+                // A whole number and k / 2^n: ties between two floats, or two doubles, with few decimals.
+                let whole = self.r.next() >> *self.r.pick(&[9u32, 10, 11, 12, 13, 15, 17, 19, 21, 38, 40, 41, 43, 45, 47, 49, 53, 57]);
+                let n = 1 + self.r.below(12) as u32;
+                let part = (self.r.below(1 << n) | 1) as u128 * 5u128.pow(n);
+                let t = format!("{whole}.{part:0w$}", w = n as usize);
+                match self.r.below(4) {
+                    0 => s.extend(format!("{t}000").bytes()),
+                    1 => s.extend(format!("00{t}e0").bytes()),
+                    2 => {
+                        let k = t.find('.').unwrap();
+                        s.extend(format!("{}.{}{}e{}", &t[..1], &t[1..k], &t[k + 1..], k - 1).bytes());
+                    }
+                    _ => s.extend(t.bytes()),
+                }
+            }
             7 => {
                 for _ in 0..self.r.below(900) {
                     s.push(b'0' + self.r.below(10) as u8);
@@ -325,7 +341,7 @@ impl Test {
             let mut n = self.number();
             n.pop();
             if self.r.below(4) > 0 {
-                n = self.int().to_string().into_bytes();
+                n = if self.r.below(2) == 0 { self.int().to_string().into_bytes() } else { n };
             }
             text.extend(n);
             if self.r.below(12) > 0 {
