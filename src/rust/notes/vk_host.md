@@ -84,8 +84,9 @@ borderless window (1024x768 game in 2560x1440); `h0` = the `--rust` exe with `Ru
   (+1392 = `hwnd`, the window handle) and `vk_stats` (+16 = `texture_ms`, a measured time) differ, again between two runs of one host too.
 - Host traces: identical set : rust : h0 in all 11 (9 game-thread lines each; no exclusive mode in these runs).
 - **Faults** (`characters-levels`, `writer-2d-worldmap`, `game-lightmaps-walk`, each against h0): 2 caught in every picture (108 cells
-  each; **Inferred:** the game's area, not the black bars) and in the captures; 3 caught by validation (`vkvalidate: 10 errors` in each run, pictures
-  equal); 1, the depth clear, not caught (above); the clear-colour fault: see below.
+  each: the game's area) and in the captures; 3 caught by validation (`vkvalidate: 10 errors` in each run, pictures
+  equal); 1, the depth clear, not caught (above); 1, the clear colour (31b5652a, 2026-12-23 00:11, game2's `acc-v2-f1`): caught in every
+  picture of the three, 36 cells each (the bars: 36 + 108 = the whole picture), GrTrace identical (the forwarding only), and in the captures.
 - Exclusive full screen, the focus checklist and the gamma ramp under Vulkan: in `R14\lead\desk2.md` for the lead's block (not run here).
 
 ## vk_b
