@@ -15,6 +15,10 @@ const bareId = (id) => id.replace(/^cpp_(?=[A-Za-z_])/, "").replace(/_(?:[a-z0-9
 export function normalName(sym) {
   // ".rel": clang's name for a constant that holds addresses (read-only after relocation)
   let s = sym.replace(/^[a-z]+_[A-Za-z0-9_]+\$(?=[A-Za-z_])/, "").replace(/\.rel$/, "");
+  // A Rust name without its crate's hash (round 15 step 0, 2026-12-23): the v0 disambiguator (Cs<base62>_) and the legacy h<16 hex>
+  // differ between two compiles of the crate (link-build's staticlib and spike-build's rlib), not between the functions.
+  if (/_R/.test(s)) s = s.replace(/(?<=_R\w*)Cs[0-9A-Za-z]+_(?=\d+[A-Za-z_])/g, "C");
+  else if (/^_ZN.*17h[0-9a-f]{16}E$/.test(s)) s = s.replace(/17h[0-9a-f]{16}E$/, "E");
   if (/^_Z/.test(s)) {
     let out = "", i = 0;
     while (i < s.length) {

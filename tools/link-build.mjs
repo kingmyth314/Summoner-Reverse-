@@ -591,8 +591,12 @@ if (x64) {
   const mingwLibs = ["user32", "gdi32", "winmm", "advapi32", "shell32", "ole32", "wsock32", "ddraw", "dsound", "dinput",
     "dxguid", "opengl32", "glu32", "comdlg32", "version", "rasapi32", "wininet", "msacm32", "winmm"].map((l) => `-l${l}`);
   writeFileSync(join(out, "objs-x64.rsp"), objs.map((o) => `"${o.replace(/\\/g, "/")}"`).join("\n") + "\n");
+  // Round 15 step 0 (2026-12-23): what this link adds for --retire, for tools/spike-build.mjs, which links the same objects with cargo
+  // (one source of truth: the RETIRE table stays here). Written for every 64-bit Rust build, empty without --retire.
+  const retireLinkArgs = retireAliases.map(([, sym, rs]) => `-Wl,-Xlink=-alternatename:${sym}=${rs}`);
+  if (rust) writeFileSync(join(out, "retire.json"), JSON.stringify({ modules: retireNames, features: retireFeatures, aliases: retireAliases, linkArgs: retireLinkArgs }, null, 1) + "\n");
   const r = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-mwindows", "-static", "-o", `${exeName}.exe`,
-    "@objs-x64.rsp", ...mingwLibs, ...retireAliases.map(([, sym, rs]) => `-Wl,-Xlink=-alternatename:${sym}=${rs}`), `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
+    "@objs-x64.rsp", ...mingwLibs, ...retireLinkArgs, `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
     ...(flag("--force") ? ["-Wl,--unresolved-symbols=ignore-all"] : [])],
     { cwd: out, encoding: "latin1", maxBuffer: 1 << 28 });
   text = (r.stdout || "") + (r.stderr || "") + (r.status ? `\n(exit ${r.status})` : "");
