@@ -65,9 +65,18 @@ differences must be 0 and the pixels read before and after it identical: a repla
 each); 8 replays per seed, 0 wrong; faults 1, 2, 3 caught by the pixels (frames 3, 13, 5), GlTrace unchanged by each, and under
 `RustHost=0` the fault key changes nothing.
 
+**Observed 2026-12-22, the default run** (6 seeds of 300 frames, on 9db02ca9): in each seed 285 to 295 frames with lit pixels, 42
+replays and 0 wrong, `RustHost=0` twice identical and `0` against `1` identical in the frame lines and the C++ GlTrace (72 KB each); the
+three faults caught at the same frames, GlTrace unchanged, `RustHost=0` unchanged. **Negative control** (not committed): with the Rust
+shims making a replayed call too (`gl_shim_pre_*`'s answer ignored), seed 1 of 30 frames fails: one of its 4 replays changed the pixels
+(`R 28 ... CHANGED`; the others replayed state only), so the test sees a replay that reaches OpenGL.
+
 ## Builds
 
-**Observed 2026-12-22:** `--rust` (experimental, clang x64): `unresolved 0; multiply defined 0`; `llvm-nm`: `modern_gl_shims.obj`
+**Observed 2026-12-22:** `--rust`, `--rust-check` and `--retire host_gl` (experimental, clang x64): `unresolved 0; multiply defined 0`
+(the rehearsal: "retired host_gl: .text kept modern/gl_shims.cpp 38747, vsdk/gr_opengl.cpp 21233"; its objects define no `cpp_*`, but all 48
+`gl_shim_pre_*`). The strict sweep of `vsdk/gr_opengl.cpp`: 50 matched, 0 lost (a first form, `int cpp_gr_opengl_set_pixel_format(HDC)` under
+`#ifdef` after the address comment, lost 0x54f680: the sweep takes the first definition after the comment; now a name macro). With `--rust`: `llvm-nm`: `modern_gl_shims.obj`
 defines `cpp_gl_shim_glBegin` and `gl_shim_pre_glBegin`, not `gl_shim_glBegin`; `vsdk_gr_opengl.obj` defines
 `_Z30cpp_gr_opengl_set_pixel_formatP5HDC__` and calls the public name; the Rust library defines `gl_shim_glBegin`,
 `gl_shim_glGetString` and `_Z26gr_opengl_set_pixel_formatP5HDC__`.
