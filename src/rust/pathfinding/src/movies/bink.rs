@@ -83,7 +83,7 @@ unsafe fn ff() -> &'static Ff {
 macro_rules! log {
     ($fmt:literal $(, $a:expr)*) => {{
         let mut line = [0u8; 2048];
-        sprintf(line.as_mut_ptr() as *mut c_char, concat!($fmt, "\0").as_ptr() as *const c_char $(, $a)*);
+        sprintf!(line.as_mut_ptr() as *mut c_char, concat!($fmt, "\0").as_ptr() as *const c_char $(, $a)*);
         mv_log(line.as_ptr() as *const c_char);
     }};
 }
@@ -96,7 +96,7 @@ unsafe fn ff_load() -> bool {
     let mut mods: [HMODULE; 5] = [null_mut(); 5];
     for i in 0..5 {
         let mut path = [0u8; 2 * MAX_PATH + 32];
-        sprintf(path.as_mut_ptr() as *mut c_char, mvs!("%s\\%s"), mv_dir(), DLLS[i].as_ptr());
+        sprintf!(path.as_mut_ptr() as *mut c_char, mvs!("%s\\%s"), mv_dir(), DLLS[i].as_ptr());
         path[MAX_PATH - 1] = 0; // _snprintf(path, MAX_PATH, ...) (no longer path fits a folder the game runs from)
         mods[i] = LoadLibraryA(path.as_ptr() as *const c_char);
         if mods[i].is_null() {
@@ -151,9 +151,9 @@ unsafe fn mt_read_keys() {
     let mut path = [0u8; 2 * MAX_PATH + 32];
     let mut dir = [0u8; MAX_PATH + 32];
     mv_ini_str(mvs!("Debug"), mvs!("MovieTraceFile"), mvs!("agent\\movietrace.txt"), name.as_mut_ptr() as *mut c_char, MAX_PATH as c_int);
-    sprintf(path.as_mut_ptr() as *mut c_char, mvs!("%s\\%s"), mv_dir(), name.as_ptr());
+    sprintf!(path.as_mut_ptr() as *mut c_char, mvs!("%s\\%s"), mv_dir(), name.as_ptr());
     path[MAX_PATH - 1] = 0;
-    sprintf(dir.as_mut_ptr() as *mut c_char, mvs!("%s\\agent"), mv_dir());
+    sprintf!(dir.as_mut_ptr() as *mut c_char, mvs!("%s\\agent"), mv_dir());
     dir[MAX_PATH - 1] = 0;
     CreateDirectoryA(dir.as_ptr() as *const c_char, null_mut());
     MT_FILE = fopen(path.as_ptr() as *const c_char, mvs!("wb"));
@@ -172,7 +172,7 @@ macro_rules! mt_line {
     ($fmt:literal $(, $a:expr)*) => {{
         if !MT_FILE.is_null() {
             let mut line = [0u8; 2 * MAX_PATH + 128];
-            let n = sprintf(line.as_mut_ptr() as *mut c_char, concat!($fmt, "\n\0").as_ptr() as *const c_char $(, $a)*);
+            let n = sprintf!(line.as_mut_ptr() as *mut c_char, concat!($fmt, "\n\0").as_ptr() as *const c_char $(, $a)*);
             if n > 0 {
                 fwrite(line.as_ptr() as *const c_void, 1, n as usize, MT_FILE);
             }

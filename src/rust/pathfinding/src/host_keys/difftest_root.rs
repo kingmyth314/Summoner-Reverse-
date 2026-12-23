@@ -3,6 +3,10 @@
 #![no_std]
 #![allow(dead_code)]
 
+// The shared helpers (cfmt, the formatter), first, as in lib.rs.
+#[macro_use]
+#[path = "../glue.rs"]
+pub mod glue;
 #[path = "../host_keys.rs"]
 pub mod host_keys;
 

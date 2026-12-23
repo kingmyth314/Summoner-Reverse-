@@ -371,7 +371,6 @@ mod game {
 
         fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
         fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> i32;
-        fn atoi(s: *const c_char) -> i32;
 
         fn rs_cb_tg_process_command(types: i32);
         fn rs_cb_tg_print_to_console(text: *const c_char, flags: i32);
@@ -442,6 +441,7 @@ mod game {
         fn rs_cb_tg_process_anim(c: *mut Character, frametime: f32);
         fn rs_cb_tg_find_ground(c: *mut Character);
     }
+    use crate::glue::cfmt::atoi;
 
     unsafe fn g() -> *mut tiger_boss {
         addr_of_mut!(tiger)

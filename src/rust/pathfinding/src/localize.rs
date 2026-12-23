@@ -211,7 +211,6 @@ static mut INVALID: [u8; 8] = *b"INVALID\0";
 extern "C" {
     // The C runtime, as the C++ calls it (C's long is 32 bits on Windows).
     fn tolower(c: i32) -> i32;
-    fn strtol(s: *const u8, end: *mut *mut u8, base: i32) -> i32;
     fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
     fn abort() -> !;
     // The file layer (modern/rust_localize.cpp): a TextFile constructed and opened, its members, closed and destroyed.
@@ -230,6 +229,7 @@ extern "C" {
     // StringPool::Add's VSDK_ERROR("Length of string pool exceeded."): does not return.
     fn rs_cb_localize_string_pool_full();
 }
+use crate::glue::cfmt::strtol;
 
 // ---- Small helpers ---------------------------------------------------------------------------------------------------
 
@@ -419,7 +419,7 @@ unsafe fn unescape(text: *mut u8) {
                 let d2 = *t(i);
                 let d3 = if d2 == 0 { 0 } else { *t(i + 1) };
                 let hex = [b'0', c, d2, d3, 0, 0, 0, 0];
-                c = strtol(hex.as_ptr(), null_mut(), 16) as u8;
+                c = strtol(hex.as_ptr() as *const core::ffi::c_char, null_mut(), 16) as u8;
                 if d2 == 0 {
                     *t(out) = c;
                     out += 1;

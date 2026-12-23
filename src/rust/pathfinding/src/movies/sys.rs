@@ -20,9 +20,8 @@ extern "C" {
     pub fn calloc(n: usize, size: usize) -> *mut c_void;
     pub fn free(p: *mut c_void);
     pub fn memset(p: *mut c_void, c: c_int, n: usize) -> *mut c_void;
-    /// The C runtime's own formatting, so every line and log line is the C++'s bytes (%.2f included).
-    pub fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
 }
+pub(crate) use crate::glue::cfmt::sprintf;
 
 pub type HMODULE = *mut c_void;
 pub type HWAVEOUT = *mut c_void;

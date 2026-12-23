@@ -422,7 +422,6 @@ extern "C" {
     static mut arg_type: u32;
 
     // The C runtime.
-    fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> i32;
     fn strcpy(d: *mut c_char, s: *const c_char) -> *mut c_char;
     fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
     fn strcmp(a: *const c_char, b: *const c_char) -> i32;
@@ -432,6 +431,7 @@ extern "C" {
     fn sqrtf(x: f32) -> f32;
     fn sqrt(x: f64) -> f64;
 }
+use crate::glue::cfmt::sprintf;
 
 // The C++ functions (by mangled name; sret first, then `this`, for the two that return a struct).
 extern "C" {
@@ -818,10 +818,10 @@ pub unsafe extern "C" fn rs_editor_world_frame() {
     gr_set_color(0, 0xa0, 0x78, 0xff);
     let sb = addr_of_mut!(string_buffer) as *mut c_char;
     if is_latched(obj!(script_editor_cutscene_button)) {
-        sprintf(sb, c"Cutscene time: %.1f".as_ptr(), cutscene_time as f64);
+        sprintf!(sb, c"Cutscene time: %.1f".as_ptr(), cutscene_time as f64);
         gr_string(2, 0x195, sb, -1, gr_string_mode);
     } else {
-        sprintf(sb, c"Level time: %.1f".as_ptr(), rd::<f32>(obj!(level_info), LI_SESSION_TIME) as f64);
+        sprintf!(sb, c"Level time: %.1f".as_ptr(), rd::<f32>(obj!(level_info), LI_SESSION_TIME) as f64);
         gr_string(2, 0x195, sb, -1, gr_string_mode);
     }
     if !realtime_timer_elapsed(obj!(script_editor_status_timer)) {
@@ -1255,7 +1255,7 @@ pub unsafe extern "C" fn rs_editor_world_handle_input() {
                     (*s).object as *mut c_void,
                 );
                 let sb = addr_of_mut!(string_buffer) as *mut c_char;
-                sprintf(sb, c"%s %s".as_ptr(), name.as_ptr(), args.as_ptr());
+                sprintf!(sb, c"%s %s".as_ptr(), name.as_ptr(), args.as_ptr());
                 listbox_entry_set_text(script_editor_cur_action, sb);
             }
             set_latched(obj!(script_editor_change_button), false);
@@ -1546,7 +1546,7 @@ pub unsafe extern "C" fn rs_editor_world_place_creature() {
             continue;
         }
         if rd::<*mut u8>(c, CH_START_NAV) == (*h).object {
-            sprintf(sb, c"That navpoint is already the start for creature \"%s\"".as_ptr(), character_get_name(c));
+            sprintf!(sb, c"That navpoint is already the start for creature \"%s\"".as_ptr(), character_get_name(c));
             set_status(sb);
             return;
         }
@@ -1557,7 +1557,7 @@ pub unsafe extern "C" fn rs_editor_world_place_creature() {
             && cp.z == (*v3((*h).object, NP_POS)).z
             && rd::<i32>(c, CH_LAYER) == rd::<i32>((*h).object, NP_LAYER)
         {
-            sprintf(sb, c"Creature \"%s\" already occupies that point in space".as_ptr(), character_get_name(c));
+            sprintf!(sb, c"Creature \"%s\" already occupies that point in space".as_ptr(), character_get_name(c));
             set_status(sb);
             return;
         }
@@ -1590,7 +1590,7 @@ pub unsafe extern "C" fn rs_editor_world_place_creature() {
         character_set_team(nc, 2);
     }
     let start = rd::<*mut u8>(nc, CH_START_NAV) as *const c_char;
-    sprintf(name.as_mut_ptr(), c"%s#%s".as_ptr(), rd::<*const c_char>(info(nc), CI_NAME), start);
+    sprintf!(name.as_mut_ptr(), c"%s#%s".as_ptr(), rd::<*const c_char>(info(nc), CI_NAME), start);
     if strlen(name.as_ptr()) as i32 > 0x1f {
         let n = 0x1e_i32.wrapping_sub(strlen(rd::<*mut u8>(nc, CH_START_NAV) as *const c_char) as i32);
         strncpy(name.as_mut_ptr(), rd::<*const c_char>(info(nc), CI_NAME), n as isize as usize);
@@ -1670,10 +1670,10 @@ pub unsafe extern "C" fn rs_editor_world_add_navpoint(type_: i32) {
             loop {
                 match type_ {
                     NAV_LEVEL => {
-                        sprintf(name.as_mut_ptr(), c"$npc%.3d".as_ptr(), i);
+                        sprintf!(name.as_mut_ptr(), c"$npc%.3d".as_ptr(), i);
                     }
                     NAV_CUTSCENE => {
-                        sprintf(name.as_mut_ptr(), c"$cut%.3d".as_ptr(), i);
+                        sprintf!(name.as_mut_ptr(), c"$cut%.3d".as_ptr(), i);
                     }
                     _ => {}
                 }
@@ -1712,7 +1712,7 @@ pub unsafe extern "C" fn rs_editor_world_add_navpoint(type_: i32) {
             wr::<i32>(np, NP_TYPE, type_);
             let mut i: i32 = 1;
             loop {
-                sprintf(name.as_mut_ptr(), c"$ambient%.3d".as_ptr(), i);
+                sprintf!(name.as_mut_ptr(), c"$ambient%.3d".as_ptr(), i);
                 i += 1;
                 if navpoint_find(name.as_ptr()).is_null() {
                     break;
@@ -1878,7 +1878,7 @@ pub unsafe extern "C" fn rs_editor_world_add_camera_navpoint() {
     wr::<i32>(np, NP_TYPE, NAV_CAMERA);
     let mut i: i32 = if rs_editor_world_fault == 2 { 2 } else { 1 };
     loop {
-        sprintf(name.as_mut_ptr(), c"$camera%.3d".as_ptr(), i);
+        sprintf!(name.as_mut_ptr(), c"$camera%.3d".as_ptr(), i);
         i += 1;
         if navpoint_find(name.as_ptr()).is_null() {
             break;
@@ -1976,7 +1976,7 @@ pub unsafe extern "C" fn rs_editor_world_navpoint_in_use() -> bool {
             continue;
         }
         if rd::<*mut u8>(c, CH_START_NAV) == script_editor_sel.object {
-            sprintf(sb, c"This navpoint is used as starting point for \"%s\"".as_ptr(), character_get_name(c));
+            sprintf!(sb, c"This navpoint is used as starting point for \"%s\"".as_ptr(), character_get_name(c));
             set_status(sb);
             return true;
         }
@@ -1991,7 +1991,7 @@ pub unsafe extern "C" fn rs_editor_world_navpoint_in_use() -> bool {
             if rd::<*mut u8>(action_at(so, j), SA_NAV) == np {
                 let c = living_from_handle(rd::<i32>(so, SO_HANDLE));
                 if !c.is_null() {
-                    sprintf(sb, c"This navpoint is used in script for \"%s\"".as_ptr(), character_get_name(c));
+                    sprintf!(sb, c"This navpoint is used in script for \"%s\"".as_ptr(), character_get_name(c));
                     set_status(sb);
                     return true;
                 }
@@ -2006,7 +2006,7 @@ pub unsafe extern "C" fn rs_editor_world_navpoint_in_use() -> bool {
     while i < level_trigger_count {
         let t = obj!(level_triggers).wrapping_offset(i as isize * LT_SIZEOF as isize);
         if rd::<i32>(t, LT_TYPE) == 1 && rd::<*mut u8>(t, LT_NAV) == np {
-            sprintf(sb, c"Navpoint in use by trigger %s".as_ptr(), t as *const c_char);
+            sprintf!(sb, c"Navpoint in use by trigger %s".as_ptr(), t as *const c_char);
             set_status(sb);
             return true;
         }
@@ -2309,7 +2309,7 @@ pub unsafe extern "C" fn rs_editor_world_cmd_render_s3d_navpoints() {
         }
     }
     if doing_help_for_comand != 0 {
-        sprintf(
+        sprintf!(
             sb,
             c"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n".as_ptr(),
             c"render_s3d_navpoints".as_ptr(),
@@ -2319,7 +2319,7 @@ pub unsafe extern "C" fn rs_editor_world_cmd_render_s3d_navpoints() {
     }
     if checking_status_for_command != 0 {
         let v = *(addr_of!(Render_s3d_navpoints) as *const u8) != 0;
-        sprintf(
+        sprintf!(
             sb,
             c"%s is %s\n".as_ptr(),
             c"render_s3d_navpoints".as_ptr(),

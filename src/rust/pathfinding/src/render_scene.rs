@@ -770,8 +770,6 @@ mod game {
         fn strcat(d: *mut c_char, s: *const c_char) -> *mut c_char;
         fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
         fn strncat(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
-        fn atoi(s: *const c_char) -> c_int;
-        fn sprintf(d: *mut c_char, fmt: *const c_char, ...) -> c_int;
 
         // The shims (modern/rust_render_scene.cpp).
         fn render_scene_cb_process_command(types: c_int);
@@ -890,6 +888,7 @@ mod game {
         fn render_scene_cb_gr_set_antialias(on: bool);
         fn render_scene_cb_gr_set_gamma(g: f32);
     }
+    use crate::glue::cfmt::{atoi, sprintf};
 
     // ---- Small accessors -----------------------------------------------------------------------------------------
     #[inline(always)]
@@ -1026,11 +1025,11 @@ mod game {
             *var = command_argument_float;
         }
         if doing_help_for_comand != 0 {
-            sprintf(buf, cs!("Usage: %s [float]\nSets %s to the specified value.\n"), name, label);
+            sprintf!(buf, cs!("Usage: %s [float]\nSets %s to the specified value.\n"), name, label);
             print_buffer();
         }
         if checking_status_for_command != 0 {
-            sprintf(buf, cs!("%s is %f\n"), name, *var as f64);
+            sprintf!(buf, cs!("%s is %f\n"), name, *var as f64);
             print_buffer();
         }
     }
@@ -1047,11 +1046,11 @@ mod game {
             }
         }
         if doing_help_for_comand != 0 {
-            sprintf(buf, cs!("Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n"), name, label);
+            sprintf!(buf, cs!("Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n"), name, label);
             print_buffer();
         }
         if checking_status_for_command != 0 {
-            sprintf(buf, cs!("%s is %s\n"), name, if *var != 0 { cs!("TRUE") } else { cs!("FALSE") });
+            sprintf!(buf, cs!("%s is %s\n"), name, if *var != 0 { cs!("TRUE") } else { cs!("FALSE") });
             print_buffer();
         }
     }
@@ -1097,7 +1096,7 @@ mod game {
             rs_render_scene_fog_set_distances(near, far);
         }
         if checking_status_for_command != 0 {
-            sprintf(
+            sprintf!(
                 addr_of_mut!(string_buffer) as *mut c_char,
                 cs!("Fog is currently at far: %.3f meters and near: %.3f meters.\n"),
                 fog_far_distance as f64,
@@ -2529,7 +2528,7 @@ mod game {
         if hp_timer != 0.0 {
             let (mut tw, mut th) = (0, 0);
             let hp = fld!(c, CH_HP_OVERFLOW, f32);
-            sprintf(buf.as_mut_ptr(), cs!("%d"), cvtt(w(fabsf(hp))));
+            sprintf!(buf.as_mut_ptr(), cs!("%d"), cvtt(w(fabsf(hp))));
             project(&mut v, &text_point(c));
             render_scene_cb_gr_string_size(&mut tw, &mut th, buf.as_ptr());
             v.sy = (w(v.sy) - w(th.wrapping_add(6) as f32)) as f32;
@@ -2552,7 +2551,7 @@ mod game {
         let pos_timer = fld!(c, CH_POS_MOD_TEXT_TIMER, f32);
         if pos_timer != 0.0 {
             let (mut tw, mut th) = (0, 0);
-            sprintf(buf.as_mut_ptr(), cs!("%d%%"), cvtt(w(fld!(c, CH_POS_MOD_TEXT, f32)) * 100.0));
+            sprintf!(buf.as_mut_ptr(), cs!("%d%%"), cvtt(w(fld!(c, CH_POS_MOD_TEXT, f32)) * 100.0));
             project(&mut v, &text_point(c));
             render_scene_cb_gr_string_size(&mut tw, &mut th, buf.as_ptr());
             let fh = th.wrapping_add(6) as f32;
@@ -3197,7 +3196,7 @@ mod game {
                 let set = render_scene_cb_vis_record_find(set_name.as_ptr());
                 if set.is_null() {
                     let mut line = [0 as c_char; 0x100];
-                    sprintf(line.as_mut_ptr(), cs!("could not find visibility selset %s, ignoring!\n"), set_name.as_ptr());
+                    sprintf!(line.as_mut_ptr(), cs!("could not find visibility selset %s, ignoring!\n"), set_name.as_ptr());
                     render_scene_cb_print(line.as_ptr());
                     continue;
                 }

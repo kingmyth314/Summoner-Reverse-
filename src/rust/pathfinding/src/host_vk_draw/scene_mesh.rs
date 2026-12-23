@@ -243,10 +243,9 @@ pub unsafe fn render(mesh: *mut Vim, pos: *mut V3, orient: *mut Mat, light: *mut
             if num_tris as usize * 3 + 3 > MAX_INDICES {
                 if !WARNED {
                     WARNED = true;
-                    vk_log(
-                        cs!("vulkan: a character sub-mesh has more than %d visible triangles; the rest not drawn"),
-                        (MAX_INDICES / 3) as i32,
-                    );
+                    let mut b = [0 as core::ffi::c_char; 256];
+                    crate::glue::cfmt::snprintf_ms!(b.as_mut_ptr(), 255, cs!("vulkan: a character sub-mesh has more than %d visible triangles; the rest not drawn"), (MAX_INDICES / 3) as i32);
+                    vk_log(cs!("%s"), b.as_ptr());
                 }
                 break;
             }

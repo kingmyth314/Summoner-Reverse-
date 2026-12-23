@@ -225,12 +225,12 @@ unsafe fn bool_command(name: *const c_char, var: *const c_char, v: *mut u8) {
         }
     }
     if doing_help_for_comand != 0 {
-        sprintf(console_buf(), c"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n".as_ptr(), name, var);
+        sprintf!(console_buf(), c"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n".as_ptr(), name, var);
         char_harm_w_print_to_console(console_buf(), 0);
     }
     if checking_status_for_command != 0 {
         let text = if *v != 0 { c"TRUE".as_ptr() } else { c"FALSE".as_ptr() };
-        sprintf(console_buf(), c"%s is %s\n".as_ptr(), name, text);
+        sprintf!(console_buf(), c"%s is %s\n".as_ptr(), name, text);
         char_harm_w_print_to_console(console_buf(), 0);
     }
 }
@@ -289,7 +289,7 @@ pub unsafe extern "C" fn rs_char_harm_cmd_health() {
     }
     if checking_status_for_command != 0 {
         if !c.is_null() {
-            sprintf(console_buf(), c"Health: %.3f\n".as_ptr(), w((*c).hp));
+            sprintf!(console_buf(), c"Health: %.3f\n".as_ptr(), w((*c).hp));
             char_harm_w_print_to_console(console_buf(), 0);
         } else {
             char_harm_w_print_to_console(c"No study object selected.\n".as_ptr(), 0);

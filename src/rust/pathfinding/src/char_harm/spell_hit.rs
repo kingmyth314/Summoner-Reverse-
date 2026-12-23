@@ -272,7 +272,7 @@ unsafe fn jade_breath(h: &Hit, o: &mut Out) {
     char_harm_w_fx_add_effect(h.effect(), h.pos, h.orient, 1);
     let dmg = (*h.c).hp * 0.5;
     let mut text = [0 as c_char; 64];
-    sprintf(text.as_mut_ptr(), c"jade dmg: %d\n".as_ptr(), cvtt(w(dmg)));
+    sprintf!(text.as_mut_ptr(), c"jade dmg: %d\n".as_ptr(), cvtt(w(dmg)));
     char_harm_w_print(text.as_ptr());
     rs_char_harm_add_hp(h.c, -dmg, h.source, 1, false);
 }

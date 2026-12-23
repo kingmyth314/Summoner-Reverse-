@@ -201,7 +201,6 @@ extern "C" {
     pub static mut command_argument_float: f32;
     pub static mut world_mouse_target_handle: i32;
 
-    pub fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
 
     pub fn char_harm_w_set_floating_text(c: Ch, text: *const c_char, seconds: f32, r: u8, g: u8, b: u8);
     pub fn char_harm_w_play_move(c: Ch, m: i32, speed: f32, keep: u8, clear: u8, held: u8) -> i32;
@@ -314,6 +313,7 @@ extern "C" {
     pub fn char_harm_p_base_num_frames(b: *mut u8) -> i32;
     pub fn char_harm_p_vfx_id_bits(v: *mut u8) -> u32;
 }
+pub(crate) use crate::glue::cfmt::sprintf;
 
 // ---- Small things --------------------------------------------------------------------------------------------------------
 #[inline(always)]

@@ -29,11 +29,6 @@ pub struct Tm {
 extern "C" {
     pub fn fopen(name: *const c_char, mode: *const c_char) -> *mut CFile;
     pub fn fclose(f: *mut CFile) -> c_int;
-    pub fn fprintf(f: *mut CFile, fmt: *const c_char, ...) -> c_int;
-    pub fn sscanf(s: *const c_char, fmt: *const c_char, ...) -> c_int;
-    pub fn sprintf(out: *mut c_char, fmt: *const c_char, ...) -> c_int;
-    pub fn _snprintf(out: *mut c_char, n: usize, fmt: *const c_char, ...) -> c_int;
-    pub fn atof(s: *const c_char) -> f64;
     pub fn atan(x: f64) -> f64;
     pub fn tan(x: f64) -> f64;
     pub fn strlen(s: *const c_char) -> usize;
@@ -47,6 +42,7 @@ extern "C" {
     /// modern/repro.cpp: time(), or the fixed clock of the repeatable runs (modern/repro_time.h).
     pub fn modern_repro_time(t: *mut i64) -> i64;
 }
+pub(crate) use crate::glue::cfmt::{atof, fprintf, snprintf_ms, sprintf, sscanf};
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -64,10 +60,20 @@ extern "system" {
     pub fn wglGetProcAddress(name: *const c_char) -> *mut c_void;
 }
 
+/// exp_log with its text formatted here (glue::cfmt, at most 1,023 bytes as exp_log) and handed over with "%s".
+macro_rules! exp_log {
+    ($fmt:expr $(, $a:expr)* $(,)?) => {{
+        let mut b = [0 as core::ffi::c_char; 1024];
+        $crate::glue::cfmt::snprintf_ms!(b.as_mut_ptr(), 1023, $fmt $(, $a)*);
+        $crate::features::sys::exp_log_text(c"%s".as_ptr(), b.as_ptr());
+    }};
+}
+pub(crate) use exp_log;
+
 // The game, by its C++ names (gr::Mode is its 32 bits, passed as a 4-byte value).
 extern "C" {
     #[link_name = "_Z7exp_logPKcz"]
-    pub fn exp_log(fmt: *const c_char, ...);
+    pub fn exp_log_text(fmt: *const c_char, ...);
     #[link_name = "_Z9gr_bitmapiiiN2gr4ModeE"]
     pub fn gr_bitmap(bm: c_int, x: c_int, y: c_int, mode: u32);
     #[link_name = "_Z12gr_bitmap_exiiiiiiiN2gr4ModeE"]

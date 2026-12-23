@@ -290,8 +290,6 @@ extern "C" {
     fn path_assets_vfx_channel_relocate(ch: *mut vfx_channel, base: *mut c_char);
 
     // the C library (the game's own: msvcrt through mingw)
-    fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-    fn printf(fmt: *const c_char, ...) -> c_int;
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     fn _strlwr(s: *mut c_char) -> *mut c_char;
     fn strstr(a: *const c_char, b: *const c_char) -> *mut c_char;
@@ -361,6 +359,7 @@ extern "C" {
     static mut cur_summon: *mut c_void;
     static mut game_flags: c_int;
 }
+use crate::glue::cfmt::{printf, sprintf};
 
 const PATHFINDING_CPP: &[u8] = b"D:\\projects\\Summoner\\pccode\\Engine\\ai\\pathfinding.cpp\0";
 const CHARACTER_CPP: &[u8] = b"D:\\projects\\Summoner\\pccode\\vsdk\\ca\\character.cpp\0";
@@ -565,7 +564,7 @@ unsafe fn load_graph_body(f: *mut File, level_name: *const c_char) -> c_int {
     let err = path_assets_File_open(f, filename.as_ptr(), 1, path_internal_copy);
     if err != 0 {
         if err != -4 {
-            sprintf(msg.as_mut_ptr(), cs(b"Couldn't open pathfinding graph data file %s\0"), filename.as_ptr());
+            sprintf!(msg.as_mut_ptr(), cs(b"Couldn't open pathfinding graph data file %s\0"), filename.as_ptr());
             vsdk_error(PATHFINDING_CPP, 0x284, msg.as_ptr());
         }
         return 0;
@@ -827,7 +826,7 @@ unsafe fn load_graph_body(f: *mut File, level_name: *const c_char) -> c_int {
     rs_path_assets_pf_skip_node_floats(f);
     rs_path_assets_pf_compute_graph_bounds();
     pf_mem_size = mem_end.wrapping_sub(mem_start) as i32;
-    sprintf(addr_of_mut!(string_buffer) as *mut c_char, cs(b"PFG memory size: %d\n\0"), pf_mem_size);
+    sprintf!(addr_of_mut!(string_buffer) as *mut c_char, cs(b"PFG memory size: %d\n\0"), pf_mem_size);
     path_assets_File_close(f)
 }
 
@@ -1197,7 +1196,7 @@ pub unsafe extern "C" fn rs_path_assets_add_skeleton(this: *mut c_void, filename
     ca_current_character = this;
     let num_anims = fld::<i32>(this, CA_NUM_ANIMS);
     if *num_anims == CA_MAX_SKELETONS {
-        sprintf(addr_of_mut!(string_buffer) as *mut c_char, cs(b"No more room for skeletons in character %s -- see allender\n\0"), this as *const c_char);
+        sprintf!(addr_of_mut!(string_buffer) as *mut c_char, cs(b"No more room for skeletons in character %s -- see allender\n\0"), this as *const c_char);
         vsdk_error(CHARACTER_CPP, 641, addr_of_mut!(string_buffer) as *const c_char);
     }
     if check_dup {
@@ -1228,7 +1227,7 @@ pub unsafe extern "C" fn rs_path_assets_add_skeleton(this: *mut c_void, filename
         path_assets_File_close(f);
     } else {
         let mut buf = [0 as c_char; 0x80 + 0x200];
-        sprintf(buf.as_mut_ptr(), cs(b"Error opening : %s\n\0"), filename);
+        sprintf!(buf.as_mut_ptr(), cs(b"Error opening : %s\n\0"), filename);
         vsdk_error(CHARACTER_CPP, 692, buf.as_ptr());
     }
     let n = *num_anims;
@@ -1503,7 +1502,7 @@ pub unsafe extern "C" fn rs_path_assets_vim_load(name: *const c_char, bm_arg: c_
     }
     path_assets_file_strip_ext(base.as_mut_ptr(), name);
     path_assets_file_change_ext(fname.as_mut_ptr(), base.as_ptr(), cs(b"vim\0"));
-    printf(cs(b"VIF LOADING : %s\n\0"), name);
+    printf!(cs(b"VIF LOADING : %s\n\0"), name);
     if path_assets_File_open(f, fname.as_ptr(), 1, PATH_ANY) != 0 {
         // "Unable to load vim: %s" is formatted into a local and dropped
         file_objects_File_dtor(f);

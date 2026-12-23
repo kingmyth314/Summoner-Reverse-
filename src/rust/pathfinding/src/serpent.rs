@@ -359,7 +359,6 @@ mod game {
 
         fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
         fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> i32;
-        fn atoi(s: *const c_char) -> i32;
 
         fn rs_cb_sp_process_command(types: i32);
         fn rs_cb_sp_print_to_console(text: *const c_char, flags: i32);
@@ -430,6 +429,7 @@ mod game {
         fn rs_cb_sp_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool;
         fn rs_cb_sp_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
     }
+    use crate::glue::cfmt::atoi;
 
     unsafe fn g() -> *mut serpent_boss {
         addr_of_mut!(serpent)

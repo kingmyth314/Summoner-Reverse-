@@ -225,8 +225,6 @@ mod game {
         fn rand() -> c_int;
         fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
         fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
-        fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-        fn printf(fmt: *const c_char, ...) -> c_int;
         fn strcpy(dst: *mut c_char, src: *const c_char) -> *mut c_char;
         fn strlen(s: *const c_char) -> usize;
 
@@ -338,6 +336,7 @@ mod game {
         fn ls_temples_cb_char_summon_return_lent_max_hp(c: *mut Character);
         fn ls_temples_cb_char_deinit(c: *mut Character);
     }
+    use crate::glue::cfmt::{printf, sprintf};
 
     // ---- Small helpers ----
     #[inline(always)]
@@ -1126,7 +1125,7 @@ mod game {
             set_flag(cs!("lpalaceint_yago_found"));
             let t = ls_temples_cb_xstr(543);
             note_long(t);
-            sprintf(line.as_mut_ptr(), cs!("%s"), t);
+            sprintf!(line.as_mut_ptr(), cs!("%s"), t);
             ls_temples_cb_dialogue_show_line(line.as_ptr());
             let mut xp: c_int = 500;
             if flag(cs!("got_suit")) {
@@ -1137,7 +1136,7 @@ mod game {
             }
             let f = ls_temples_cb_xstr(544);
             note_long(f);
-            sprintf(line.as_mut_ptr(), f, xp);
+            sprintf!(line.as_mut_ptr(), f, xp);
             ls_temples_cb_dialogue_show_line(line.as_ptr());
             let cur = ls_temples_cb_cur_character();
             if !cur.is_null() {
@@ -1150,7 +1149,7 @@ mod game {
             set_flag(cs!("got_ring_of_darkness"));
             let t = ls_temples_cb_xstr(545);
             note_long(t);
-            sprintf(line.as_mut_ptr(), cs!("%s"), t);
+            sprintf!(line.as_mut_ptr(), cs!("%s"), t);
             ls_temples_cb_dialogue_show_line(line.as_ptr());
             ls_temples_cb_hud_show_message(ls_temples_cb_xstr(546));
             return;
@@ -1303,7 +1302,7 @@ mod game {
         let sentinel = ls_temples_cb_party_sentinel();
         let mut p = ls_temples_cb_player_next(sentinel);
         while p != sentinel {
-            printf(cs!("Switching char.\n"));
+            printf!(cs!("Switching char.\n"));
             ls_temples_cb_party_set_leader(p);
             let c = ls_temples_cb_living_from_handle(ls_temples_cb_player_handle(p));
             if !c.is_null() {
@@ -1314,7 +1313,7 @@ mod game {
                 let cf = ls_temples_cb_char_flags(c);
                 ls_temples_cb_char_set_flags(c, cf & !0x20);
             } else {
-                printf(cs!("No character!\n"));
+                printf!(cs!("No character!\n"));
             }
             p = ls_temples_cb_player_next(p);
         }

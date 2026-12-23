@@ -5,7 +5,6 @@
 use core::ffi::{c_char, c_int, c_void};
 
 extern "C" {
-    pub fn vkh_fmt(buf: *mut c_char, cap: usize, fmt: *const c_char, ...) -> c_int;
     pub fn vkh_ini_int(section: *const c_char, key: *const c_char, def: c_int) -> c_int;
     pub fn vkh_ini_str(section: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
     pub fn vkh_log_line(line: *const c_char);
@@ -28,7 +27,6 @@ extern "C" {
     pub fn vkh_tcache_frame();
 
     // the C runtime
-    pub fn atof(s: *const c_char) -> f64;
     pub fn sqrt(x: f64) -> f64;
     pub fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     pub fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
@@ -36,14 +34,14 @@ extern "C" {
     pub fn malloc(n: usize) -> *mut c_void;
     pub fn free(p: *mut c_void);
 }
+pub(crate) use crate::glue::cfmt::atof;
 
 /// vk_log(fmt, ...): formatted as vk_log does (MS _vsnprintf into 1024 bytes, 1023 written at most), logged with the
-/// "vulkan: " prefix by modern_log. The arguments are C varargs (f64 for a double or a float, i32/u32 for int/unsigned,
-/// pointers for %s).
+/// "vulkan: " prefix by modern_log. The arguments are what a C variadic call takes (glue::cfmt).
 macro_rules! vlog {
     ($fmt:literal $(, $a:expr)* $(,)?) => {{
         let mut b = [0 as core::ffi::c_char; 1024];
-        $crate::host_vk_device::sys::vkh_fmt(b.as_mut_ptr(), 1023, concat!($fmt, "\0").as_ptr() as *const core::ffi::c_char $(, $a)*);
+        $crate::glue::cfmt::snprintf_ms!(b.as_mut_ptr(), 1023, concat!($fmt, "\0").as_ptr() as *const core::ffi::c_char $(, $a)*);
         b[1023] = 0;
         $crate::host_vk_device::sys::vkh_log_line(b.as_ptr());
     }};
@@ -55,7 +53,7 @@ macro_rules! htrace {
     ($fmt:literal $(, $a:expr)* $(,)?) => {{
         if $crate::host_vk_device::sys::vkh_host_trace_on() != 0 {
             let mut b = [0 as core::ffi::c_char; 1024];
-            $crate::host_vk_device::sys::vkh_fmt(b.as_mut_ptr(), 1023, concat!($fmt, "\0").as_ptr() as *const core::ffi::c_char $(, $a)*);
+            $crate::glue::cfmt::snprintf_ms!(b.as_mut_ptr(), 1023, concat!($fmt, "\0").as_ptr() as *const core::ffi::c_char $(, $a)*);
             b[1023] = 0;
             $crate::host_vk_device::sys::vkh_host_trace_line(b.as_ptr());
         }

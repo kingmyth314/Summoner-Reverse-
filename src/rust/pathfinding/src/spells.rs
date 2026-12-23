@@ -506,8 +506,6 @@ mod game {
 
         fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
         fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
-        fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-        fn printf(fmt: *const c_char, ...) -> c_int;
 
         // The shims (modern/rust_spells.cpp). Character and the other classes' members:
         fn rs_spells_cb_is_enemy(c: Ch, other: Ch) -> bool;
@@ -598,6 +596,7 @@ mod game {
         fn rs_spells_cb_process_command(types: c_int);
         fn rs_spells_cb_console_unknown_summon(arg: *const c_char);
     }
+    use crate::glue::cfmt::{printf, sprintf};
 
     // ---- Small readers --------------------------------------------------------------------------------------------
 
@@ -1709,7 +1708,7 @@ mod game {
         let mut name = [0 as c_char; 0x40];
         *out = v3(fx, FX_POS);
         loop {
-            sprintf(name.as_mut_ptr(), c"$ground%02d".as_ptr(), i);
+            sprintf!(name.as_mut_ptr(), c"$ground%02d".as_ptr(), i);
             let tag = rs_spells_cb_vfx_find_tag(fx, name.as_ptr());
             if !failed {
                 if !rs_spells_spell_probe_ground_point(fx, tag, out) {
@@ -2086,7 +2085,7 @@ mod game {
                                                   rd(sp(spell), SP_TARGET_RADIUS), layer);
         rs_spells_cb_timer_invalidate(s.add(CH_AI_DISABLE_TIMER));
         if fx == -1 && (cflags(s) & 0x800) == 0 {
-            printf(c"no room for summon target effect!!  make summon emerge through AI code\n".as_ptr());
+            printf!(c"no room for summon target effect!!  make summon emerge through AI code\n".as_ptr());
             rs_spells_cb_timer_set(s.add(CH_AI_DISABLE_TIMER), rd(sp(spell), SP_EMERGE_TIME));
             wr::<u32>(s, CH_AI_FLAGS, rd::<u32>(s, CH_AI_FLAGS) | 0x200);
         }

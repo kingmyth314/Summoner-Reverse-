@@ -61,7 +61,7 @@ unsafe fn vsync_apply() {
         let q = wglGetProcAddress(cs!("wglGetSwapIntervalEXT"));
         GET_SWAP_INTERVAL = if q.is_null() { None } else { Some(core::mem::transmute::<*mut c_void, GetSwapInterval>(q)) };
         if SWAP_INTERVAL.is_none() {
-            exp_log(cs!("display: VSync: the driver has no wglSwapIntervalEXT"));
+            exp_log!(cs!("display: VSync: the driver has no wglSwapIntervalEXT"));
         }
     }
     let Some(swap) = SWAP_INTERVAL else { return };
@@ -70,7 +70,7 @@ unsafe fn vsync_apply() {
         Some(g) => g(),
         None => -1,
     };
-    exp_log(cs!("display: VSync: wglSwapIntervalEXT(1) = %d, interval now %d"), (ok != 0) as c_int, now);
+    exp_log!(cs!("display: VSync: wglSwapIntervalEXT(1) = %d, interval now %d"), (ok != 0) as c_int, now);
 }
 
 /// [Display] FieldOfView: the in-game view's vertical fov scaled once.
@@ -80,18 +80,18 @@ unsafe fn fov_init() {
     let mut fov = if buf[0] != 0 { atof(buf.as_ptr()) as f32 } else { 0.0 };
     let vfov = ft_interface_view_fov();
     if fov <= 0.0 {
-        exp_log(cs!("display: FieldOfView off (the game's vertical fov %.2f)"), *vfov as f64);
+        exp_log!(cs!("display: FieldOfView off (the game's vertical fov %.2f)"), *vfov as f64);
         return;
     }
     if (fov as f64) < pure::DISPLAY_FOV_MIN as f64 || (fov as f64) > pure::DISPLAY_FOV_MAX as f64 {
         let c = pure::display_fov_clamp(fov);
-        exp_log(cs!("display: FieldOfView %.2f is outside %.0f-%.0f; using %.0f"), fov as f64, pure::DISPLAY_FOV_MIN as f64,
+        exp_log!(cs!("display: FieldOfView %.2f is outside %.0f-%.0f; using %.0f"), fov as f64, pure::DISPLAY_FOV_MIN as f64,
                 pure::DISPLAY_FOV_MAX as f64, c as f64);
         fov = c;
     }
     let game = *vfov;
     *vfov = pure::display_fov(game, fov, tan, atan);
-    exp_log(cs!("display: FieldOfView %.2f: vertical fov %.2f -> %.2f degrees (draw lists hold %d entries)"), fov as f64, game as f64,
+    exp_log!(cs!("display: FieldOfView %.2f: vertical fov %.2f -> %.2f degrees (draw lists hold %d entries)"), fov as f64, game as f64,
             *vfov as f64, ft_levelrender_list_cap());
 }
 
@@ -106,25 +106,25 @@ pub unsafe fn init() {
     if cap > 0 {
         let (c, dt) = pure::display_cap(cap);
         if cap < pure::DISPLAY_CAP_MIN {
-            exp_log(cs!("display: FrameRateCap %d is below %d; using %d"), cap, pure::DISPLAY_CAP_MIN, pure::DISPLAY_CAP_MIN);
+            exp_log!(cs!("display: FrameRateCap %d is below %d; using %d"), cap, pure::DISPLAY_CAP_MIN, pure::DISPLAY_CAP_MIN);
         } else if cap > pure::DISPLAY_CAP_MAX {
-            exp_log(cs!("display: FrameRateCap %d is above %d; using %d"), cap, pure::DISPLAY_CAP_MAX, pure::DISPLAY_CAP_MAX);
+            exp_log!(cs!("display: FrameRateCap %d is above %d; using %d"), cap, pure::DISPLAY_CAP_MAX, pure::DISPLAY_CAP_MAX);
         }
         CAP_DT = dt;
         exp_display_exact_ms = 1;
-        exp_log(cs!("display: FrameRateCap %d (min frame time %.6f s, was %.6f s; max %.3f s kept)"), c, CAP_DT as f64, *minf as f64,
+        exp_log!(cs!("display: FrameRateCap %d (min frame time %.6f s, was %.6f s; max %.3f s kept)"), c, CAP_DT as f64, *minf as f64,
                 ft_max_reported_frametime() as f64);
         *minf = CAP_DT;
     } else {
-        exp_log(cs!("display: FrameRateCap off (the game's min frame time %.6f s)"), *minf as f64);
+        exp_log!(cs!("display: FrameRateCap off (the game's min frame time %.6f s)"), *minf as f64);
     }
 
     if VSYNC != 0 {
         if ft_gr_mode() as i64 == k(K_GR_OPENGL) {
-            exp_log(cs!("display: VSync on (OpenGL mode; under Vulkan through VulkanPresent=Auto)"));
+            exp_log!(cs!("display: VSync on (OpenGL mode; under Vulkan through VulkanPresent=Auto)"));
             vsync_apply();
         } else {
-            exp_log(cs!("display: VSync is not supported on the %s renderer (only OpenGL); the game's own vsync setting stays in charge"),
+            exp_log!(cs!("display: VSync is not supported on the %s renderer (only OpenGL); the game's own vsync setting stays in charge"),
                     renderer_name(ft_gr_mode()));
             VSYNC = 0;
         }
@@ -139,7 +139,7 @@ pub unsafe fn init() {
 pub unsafe fn frame() {
     let minf = ft_min_reported_frametime();
     if CAP_DT != 0.0 && *minf != CAP_DT {
-        exp_log(cs!("display: min frame time was set to %.6f s; FrameRateCap puts back %.6f s"), *minf as f64, CAP_DT as f64);
+        exp_log!(cs!("display: min frame time was set to %.6f s; FrameRateCap puts back %.6f s"), *minf as f64, CAP_DT as f64);
         *minf = CAP_DT;
     }
     if VSYNC != 0 {
@@ -167,7 +167,7 @@ pub unsafe fn frame() {
             ticker += k(K_MAX_TIME) as c_int;
         }
         let cap = ft_levelrender_list_cap();
-        exp_log(cs!("display: speed: wall %lu ms, game real-time ticker %d ms (%.1f%%), %d frames, fps %.1f, min dt %.6f; draw lists peak sorted %d opaque %d (of %d) attach %d (of %d)"),
+        exp_log!(cs!("display: speed: wall %lu ms, game real-time ticker %d ms (%.1f%%), %d frames, fps %.1f, min dt %.6f; draw lists peak sorted %d opaque %d (of %d) attach %d (of %d)"),
                 wall, ticker, ticker as f64 * 100.0 / wall as f64, REPORT_FRAMES, ft_fps() as f64, *minf as f64, MAX_SORTED, MAX_OPAQUE,
                 cap, MAX_ATTACH, cap);
         REPORT_TICK = now;

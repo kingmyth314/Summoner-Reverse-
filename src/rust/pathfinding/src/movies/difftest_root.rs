@@ -4,6 +4,10 @@
 #![no_std]
 #![allow(clippy::missing_safety_doc)]
 
+// The shared helpers (cfmt, the formatter), first, as in lib.rs.
+#[macro_use]
+#[path = "../glue.rs"]
+pub mod glue;
 #[path = "../host_ffi/ffmpeg.rs"]
 mod ffmpeg;
 #[macro_use]

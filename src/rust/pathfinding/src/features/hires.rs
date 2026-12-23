@@ -19,7 +19,7 @@ unsafe fn hires_on() -> bool {
     if ENABLED < 0 {
         ENABLED = (ini_int(cs!("Experimental"), cs!("HiResInterface"), 0) != 0) as c_int;
         if ENABLED != 0 {
-            exp_log(cs!("hires: HiResInterface on"));
+            exp_log!(cs!("hires: HiResInterface on"));
         }
     }
     ENABLED != 0
@@ -83,7 +83,7 @@ pub unsafe extern "C" fn exp_bm_loaded(index: c_int, count: c_int, filename: *co
         NOMINAL_H[i as usize] = nh as u16;
         i += 1;
     }
-    exp_log(cs!("hires: %s %dx%d drawn as %dx%d"), filename, w, h, nw, nh);
+    exp_log!(cs!("hires: %s %dx%d drawn as %dx%d"), filename, w, h, nw, nh);
 }
 
 unsafe fn nominal_size(index: c_int, w: *mut c_int, h: *mut c_int) -> bool {
@@ -136,7 +136,7 @@ pub unsafe extern "C" fn exp_font_hires(f: *mut c_void) {
     let (mut bw, mut bh) = (0, 0);
     ft_font_atlas(f, &mut bw, &mut bh);
     if !pure::hires_font_ok(w, h, bw, bh) {
-        exp_log(cs!("hires: %s is %dx%d, not 2x or 4x the font's %dx%d atlas; not used"), name.as_ptr(), w, h, bw, bh);
+        exp_log!(cs!("hires: %s is %dx%d, not 2x or 4x the font's %dx%d atlas; not used"), name.as_ptr(), w, h, bw, bh);
         return;
     }
     if (index as usize) < MAX_BITMAPS {
@@ -145,7 +145,7 @@ pub unsafe extern "C" fn exp_font_hires(f: *mut c_void) {
         NOMINAL_H[index as usize] = bh as u16;
     }
     ft_font_set_bm(f, bm);
-    exp_log(cs!("hires: font %s draws from %s (%dx%d as %dx%d)"), filename, name.as_ptr(), w, h, bw, bh);
+    exp_log!(cs!("hires: font %s draws from %s (%dx%d as %dx%d)"), filename, name.as_ptr(), w, h, bw, bh);
 }
 
 #[export_name = "_Z17exp_bm_real_pointiPiS_i"]

@@ -166,7 +166,7 @@ pub unsafe extern "C" fn rs_char_harm_add_ap(c: Ch, delta: f32) {
         new_ap = max_ap;
     }
     let mut buf = [0 as c_char; 64];
-    sprintf(buf.as_mut_ptr(), xstr(323), d);
+    sprintf!(buf.as_mut_ptr(), xstr(323), d);
     char_harm_w_set_floating_text(c, buf.as_ptr(), 2.0, 100, 100, 0xb4);
     if mp_is_host() {
         char_harm_w_mp_broadcast_ap(c, new_ap as i16);
@@ -259,7 +259,7 @@ unsafe fn death_xp(c: Ch) {
     if n > 0 {
         let share = maths::xp_share(xp, n as i32);
         let mut text = [0 as c_char; 128];
-        sprintf(text.as_mut_ptr(), xstr(324), cvtt(n as f64 * w(share) + 0.5) as f64);
+        sprintf!(text.as_mut_ptr(), xstr(324), cvtt(n as f64 * w(share) + 0.5) as f64);
         char_harm_w_set_floating_text(c, text.as_ptr(), 2.0, 0x32, 0xb4, 0x32);
         if !mp_is_client() {
             for i in 0..n {

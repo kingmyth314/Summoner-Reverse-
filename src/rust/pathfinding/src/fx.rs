@@ -401,7 +401,6 @@ mod game {
 
         fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
         fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
-        fn printf(fmt: *const c_char, ...) -> c_int;
 
         // The shims (modern/rust_fx.cpp).
         // camera_view_pos / camera_view_orient are macros for game_camera.view_pos / view_orient (D2205).
@@ -474,6 +473,7 @@ mod game {
         fn rs_fx_cb_pf_cells_along_segment(layer: c_int, size: c_int, a: *const V2, b: *const V2) -> c_int;
         fn rs_fx_cb_seg2d_intersect(a: *const V2, b: *const V2, c: *const V2, d: *const V2) -> bool;
     }
+    use crate::glue::cfmt::printf;
 
     // ---- Small readers --------------------------------------------------------------------------------------------
     #[inline(always)]
@@ -1548,7 +1548,7 @@ mod game {
         count(C_FX_ADD_EFFECT);
         let fx = rs_fx_fx_create_instance(effect, 0, pos, orient, flag);
         if fx.is_null() {
-            printf(c"FAILED TO CREATE EFFECT IN FX_ADD_EFFECT()\n".as_ptr());
+            printf!(c"FAILED TO CREATE EFFECT IN FX_ADD_EFFECT()\n".as_ptr());
             return -1;
         }
         handle(fx)
@@ -1569,7 +1569,7 @@ mod game {
         fx_list_append(fx);
         wr(fx, FX_INSTANCE, rs_fx_cb_vfx_load(effect, 0));
         if instance(fx).is_null() {
-            printf(c"FAILED EFFECT CREATION!\n".as_ptr());
+            printf!(c"FAILED EFFECT CREATION!\n".as_ptr());
             wr(fx, FX_AVOID_AREA, -1i32);
             rs_fx_cb_deinit(fx);
             return null_mut();

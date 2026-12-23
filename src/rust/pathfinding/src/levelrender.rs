@@ -499,7 +499,6 @@ mod code {
         static doing_help_for_comand: c_int;
         static checking_status_for_command: c_int;
         static mut string_buffer: [c_char; 1];
-        fn sprintf(d: *mut c_char, fmt: *const c_char, ...) -> c_int;
 
         fn levelrender_cb_process_float_argument();
         fn levelrender_cb_print(s: *const c_char);
@@ -527,6 +526,7 @@ mod code {
         fn levelrender_cb_draw_arrays(start: c_int, count: c_int);
         fn levelrender_cb_draw_elements(count: c_int);
     }
+    use crate::glue::cfmt::sprintf;
 
     macro_rules! cs {
         ($s:expr) => {
@@ -543,11 +543,11 @@ mod code {
             *var = command_argument_float;
         }
         if doing_help_for_comand != 0 {
-            sprintf(buf, cs!("Usage: %s [float]\nSets %s to the specified value.\n"), name, label);
+            sprintf!(buf, cs!("Usage: %s [float]\nSets %s to the specified value.\n"), name, label);
             levelrender_cb_print(buf);
         }
         if checking_status_for_command != 0 {
-            sprintf(buf, cs!("%s is %f\n"), name, *var as f64);
+            sprintf!(buf, cs!("%s is %f\n"), name, *var as f64);
             levelrender_cb_print(buf);
         }
     }

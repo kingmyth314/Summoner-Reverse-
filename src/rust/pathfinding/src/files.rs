@@ -227,6 +227,15 @@ mod game {
     use core::ffi::{c_char, c_int, c_long, c_void};
     use core::ptr::{addr_of_mut, null, null_mut};
 
+    /// files_w_printf with its text formatted here (glue::cfmt, at most 1,023 bytes as the glue) and handed over with "%s".
+    macro_rules! packfile_log {
+        ($fmt:expr $(, $a:expr)* $(,)?) => {{
+            let mut b = [0 as c_char; 1024];
+            crate::glue::cfmt::snprintf_ms!(b.as_mut_ptr(), 1023, $fmt.as_ptr() as *const c_char $(, $a)*);
+            files_w_printf(b"%s\0".as_ptr(), b.as_ptr());
+        }};
+    }
+
     type FILE = c_void;
     type HKEY = *mut c_void;
 
@@ -525,10 +534,10 @@ mod game {
         let elapsed = files_w_timer_get(1000).wrapping_sub(start);
         // (float)elapsed * 0.001f: the product in double, rounded to float at the argument, promoted for printf.
         let t = ((elapsed as f32) as f64 * (0.001f32 as f64)) as f32;
-        files_w_printf(b"TOTAL PACKFILE LOAD TIME : %.2f\n\0".as_ptr(), t as f64);
-        files_w_printf(b"Packfile static alloc : %d\n\0".as_ptr(),
+        packfile_log!(b"TOTAL PACKFILE LOAD TIME : %.2f\n\0", t as f64);
+        packfile_log!(b"Packfile static alloc : %d\n\0",
                        core::mem::size_of::<[PackfileEntry; MAX_PACKFILE_FILES]>() as c_int);
-        files_w_printf(b"TOTAL PACKFILE FILES: %d\n\0".as_ptr(), packfile_num_entries);
+        packfile_log!(b"TOTAL PACKFILE FILES: %d\n\0", packfile_num_entries);
         packfile_initialized = 1;
     }
 
@@ -631,9 +640,9 @@ mod game {
     pub unsafe extern "C" fn rs_files_packfile_alloc_directory(pf: *mut Packfile) -> c_int {
         count(C_PACKFILE_ALLOC_DIRECTORY);
         if (*pf).num_files.wrapping_add(packfile_num_entries) > MAX_PACKFILE_FILES as i32 {
-            files_w_printf(b"SIZEOF FILE ENTRY : %d\n\0".as_ptr(), core::mem::size_of::<PackfileEntry>() as c_int);
-            files_w_printf(b"MAX_PACKFILE_FILES : %d\n\0".as_ptr(), MAX_PACKFILE_FILES as c_int);
-            files_w_printf(b"TOTAL SIZE FOR ALL PACKFILES : %d\n\0".as_ptr(),
+            packfile_log!(b"SIZEOF FILE ENTRY : %d\n\0", core::mem::size_of::<PackfileEntry>() as c_int);
+            packfile_log!(b"MAX_PACKFILE_FILES : %d\n\0", MAX_PACKFILE_FILES as c_int);
+            packfile_log!(b"TOTAL SIZE FOR ALL PACKFILES : %d\n\0",
                            core::mem::size_of::<[PackfileEntry; MAX_PACKFILE_FILES]>() as c_int);
             error(FILE_PACKFILE_CPP, 423, b"Out of packfile space!\n\0".as_ptr());
         }
@@ -700,7 +709,7 @@ mod game {
         let mut i = 0;
         while i < Num_packfiles {
             if stricmp_eq(name, (*packs.offset(i as isize)).name.as_ptr()) {
-                files_w_printf(b"Ignoring packfile (%s) which was already loaded!\n\0".as_ptr(), name);
+                packfile_log!(b"Ignoring packfile (%s) which was already loaded!\n\0", name);
                 return 1;
             }
             i += 1;
@@ -737,10 +746,10 @@ mod game {
             (*pf).num_files = 0;
             (*pf).entries = null_mut();
             if where_ == 2 {
-                files_w_printf(b"Adding CD PACKFILE : %s\n\0".as_ptr(), name);
+                packfile_log!(b"Adding CD PACKFILE : %s\n\0", name);
                 return rs_files_packfile_load_cd(pf);
             }
-            files_w_printf(b"Adding HARD DRIVE PACKFILE : %s\n\0".as_ptr(), name);
+            packfile_log!(b"Adding HARD DRIVE PACKFILE : %s\n\0", name);
             return rs_files_packfile_load_hdd(pf);
         }
         0
@@ -852,7 +861,7 @@ mod game {
                                                      _unused: c_int) -> c_int {
         count(C_PACKFILE_FREAD);
         if entry.is_null() || (*entry).packfile.is_null() {
-            files_w_printf(b"FREAD BAIL\n\0".as_ptr());
+            packfile_log!(b"FREAD BAIL\n\0");
             return 0;
         }
         let fp = if (*(*entry).packfile).flags & 1 != 0 {
@@ -891,17 +900,17 @@ mod game {
         count(C_PACKFILE_READ_WHOLE_FILE);
         let pf = rs_files_packfile_find_packfile(name);
         if pf.is_null() {
-            files_w_printf(b"A\n\0".as_ptr());
+            packfile_log!(b"A\n\0");
             return 0;
         }
         if size < (*pf).file_size {
-            files_w_printf(b"B : (%d %d)\n\0".as_ptr(), size, (*pf).file_size);
+            packfile_log!(b"B : (%d %d)\n\0", size, (*pf).file_size);
             return 0;
         }
         if (*pf).flags & 1 == 0 {
             let fp = files_w_fopen((*pf).name.as_ptr(), b"rb\0".as_ptr());
             if fp.is_null() {
-                files_w_printf(b"C\n\0".as_ptr());
+                packfile_log!(b"C\n\0");
                 return 0;
             }
             files_w_fread(buf as *mut c_void, (*pf).file_size as isize as usize, 1, fp);

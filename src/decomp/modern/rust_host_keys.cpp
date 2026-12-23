@@ -175,14 +175,6 @@ struct host_keys_globals {
 };
 
 extern "C" {
-int host_keys_c_fmt(char *buf, size_t cap, const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    int n = _vsnprintf(buf, cap, fmt, ap);
-    va_end(ap);
-    return n;
-}
 void host_keys_c_log(const char *s) { modern_log("%s", s); }
 #ifdef FIXED_BUILD
 void host_keys_c_exp_log(const char *s) { exp_log("%s", s); }

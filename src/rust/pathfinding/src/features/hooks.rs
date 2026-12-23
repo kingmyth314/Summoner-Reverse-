@@ -9,9 +9,9 @@ static mut STARTED: bool = false;
 unsafe fn start() {
     STARTED = true;
     if ft_experimental() != 0 {
-        exp_log(cs!("experimental build: started"));
+        exp_log!(cs!("experimental build: started"));
     } else {
-        exp_log(cs!("fixed build: started"));
+        exp_log!(cs!("fixed build: started"));
     }
     exp_controller_init();
     cheats::init();
@@ -53,7 +53,7 @@ pub unsafe extern "C" fn exp_level_loaded(ok: bool) {
     if host_cpp() {
         return (ft_cpp.exp_level_loaded.unwrap())(ok);
     }
-    exp_log(cs!("level loaded: %d"), ok as core::ffi::c_int);
+    exp_log!(cs!("level loaded: %d"), ok as core::ffi::c_int);
     ft_module_level_loaded(ok as core::ffi::c_int);
     if ft_experimental() != 0 {
         autosave::level_loaded(ok);

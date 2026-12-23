@@ -297,10 +297,7 @@ extern "C" {
     fn memmove(d: *mut c_void, s: *const c_void, n: usize) -> *mut c_void;
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     fn tolower(c: c_int) -> c_int;
-    fn atoi(s: *const c_char) -> c_int;
     fn cos(x: f64) -> f64;
-    fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-    fn printf(fmt: *const c_char, ...) -> c_int;
 
     // the C++'s data
     static tables_game_gs_d: GsData;
@@ -338,6 +335,7 @@ extern "C" {
     static mut resolution_index: c_int;
     static species_table: [u8; SPECIES_INFO_SIZE * 4]; // only the first four (the heroes) are read here
 }
+use crate::glue::cfmt::{atoi, printf, sprintf};
 
 #[inline(always)]
 unsafe fn wr<T>(base: *mut u8, off: usize, v: T) {
@@ -399,7 +397,7 @@ pub unsafe extern "C" fn rs_tables_game_boss_ai_parse_table(tf: Tf, filename: *c
     let mut point_name = [0 as c_char; 0x20];
     if rs_tables_game_cb_tf_open(tf, filename, PATH_ANY) != 0 {
         let mut msg = [0 as c_char; 0x100];
-        sprintf(msg.as_mut_ptr(), c"Couldn't open %s for parsing".as_ptr(), filename);
+        sprintf!(msg.as_mut_ptr(), c"Couldn't open %s for parsing".as_ptr(), filename);
         loop {
             rs_tables_game_cb_debug_error(c"D:\\projects\\Summoner\\pccode\\Engine\\ai\\boss_ai.cpp".as_ptr(), 0x41f, msg.as_ptr());
         }
@@ -574,7 +572,7 @@ pub unsafe extern "C" fn rs_tables_game_music_feedback_parse_tables(tf: Tf) {
                         rs_tables_game_cb_debug_error(GAMESOUND_CPP, 695, c"Too many feedback sounds!  c'mon guys ..\n".as_ptr());
                     }
                 }
-                sprintf(filename.as_mut_ptr(), c"feedback\\%s".as_ptr(), names[i as usize].as_ptr());
+                sprintf!(filename.as_mut_ptr(), c"feedback\\%s".as_ptr(), names[i as usize].as_ptr());
                 let h = rs_tables_game_cb_snd_get_handle(filename.as_ptr(), 5.0, 1.0, 1.0, 0, false);
                 *d.feedback_sounds.wrapping_add(*d.num_feedback_sounds as usize) = h;
                 *d.num_feedback_sounds += 1;
@@ -1710,7 +1708,7 @@ pub unsafe extern "C" fn rs_tables_game_conversation_parse_table(conv: *mut u8, 
                                     _ => {}
                                 }
                             } else if rs_tables_game_cb_savegame_used() > 0 {
-                                printf(c"Illegal quest name : %s\n".as_ptr(), qn);
+                                printf!(c"Illegal quest name : %s\n".as_ptr(), qn);
                             }
                         }
                         2 => {

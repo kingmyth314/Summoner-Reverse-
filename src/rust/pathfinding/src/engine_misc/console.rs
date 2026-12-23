@@ -215,11 +215,11 @@ pub unsafe extern "C" fn rs_engine_misc_load_script(name: *const u8) {
     let lf = engine_misc_cb_linefile_open(pa, 0x1000);
     let sb = engine_misc_cb_string_buffer() as *mut c_char;
     if lf.is_null() {
-        sprintf(sb, b"Couldn't find a script file '%s'\n\0".as_ptr() as *const c_char, pc);
+        sprintf!(sb, b"Couldn't find a script file '%s'\n\0".as_ptr() as *const c_char, pc);
         cnt(C_PRINT_TO_CONSOLE);
         return;
     }
-    sprintf(sb, b"Executing script file '%s'...\n\0".as_ptr() as *const c_char, pc);
+    sprintf!(sb, b"Executing script file '%s'...\n\0".as_ptr() as *const c_char, pc);
     cnt(C_PRINT_TO_CONSOLE);
     let mut line_no: i32 = 1;
     let mut in_comment = false;
@@ -241,7 +241,7 @@ pub unsafe extern "C" fn rs_engine_misc_load_script(name: *const u8) {
             continue;
         }
         if strlen(l as *const c_char) != 0 && engine_misc_cb_execute_command_line(l) != 0 {
-            sprintf(sb, b"Error processing script line %d: '%s'\n\0".as_ptr() as *const c_char, line_no, l);
+            sprintf!(sb, b"Error processing script line %d: '%s'\n\0".as_ptr() as *const c_char, line_no, l);
             cnt(C_PRINT_TO_CONSOLE);
         }
         line_no += 1;

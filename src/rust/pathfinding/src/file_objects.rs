@@ -125,7 +125,6 @@ extern "C" {
     fn file_objects_cb_new_array(size: usize) -> *mut c_char;
     fn file_objects_cb_delete(p: *mut c_void);
     fn file_objects_cb_fclose(fp: *mut c_void) -> c_int;
-    fn file_objects_cb_vsprintf(buf: *mut c_char, fmt: *const c_char, args: VaList<'_>) -> c_int;
     fn file_objects_textbuffer_min_size_ptr() -> *mut c_int;
     fn file_objects_textbuffer_overrun_text_ptr() -> *const c_char;
     // parse.cpp's data (plain C++ globals: not mangled).
@@ -312,7 +311,7 @@ pub unsafe extern "C" fn rs_file_objects_TextBuffer_dtor(t: *mut TextBuffer) {
 pub unsafe extern "C" fn rs_file_objects_TextBuffer_printf(tb: *mut TextBuffer, fmt: *const c_char, args: ...) {
     count(C_TEXTBUFFER_PRINTF);
     let mut tmp = [0 as c_char; 1024];
-    file_objects_cb_vsprintf(tmp.as_mut_ptr(), fmt, args);
+    crate::glue::cfmt::vsprintf(tmp.as_mut_ptr(), fmt, args);
     file_objects_cb_TextBuffer_append(tb, tmp.as_ptr());
 }
 

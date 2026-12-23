@@ -543,7 +543,7 @@ pub unsafe extern "C" fn rs_engine_misc_vif_instantiate_level(desc: *mut VfxDesc
     (*r).flags = 0;
     let cnt_ = (*desc).count as i32;
     if level {
-        printf(b"VIF INSTANTIATE : LEVEL\n\0".as_ptr() as *const c_char);
+        printf!(b"VIF INSTANTIATE : LEVEL\n\0".as_ptr() as *const c_char);
         (*r).flags |= 0x20;
         (*r).first = -1;
         (*r).particles = to32(engine_misc_cb_operator_new(cnt_ as usize * size_of::<VifParticle>()));
@@ -552,17 +552,17 @@ pub unsafe extern "C" fn rs_engine_misc_vif_instantiate_level(desc: *mut VfxDesc
         }
         vif_data_top += cnt_ * size_of::<VifParticle>() as i32;
     } else {
-        printf(b"VIF INSTANTIATE : STATIC\n\0".as_ptr() as *const c_char);
+        printf!(b"VIF INSTANTIATE : STATIC\n\0".as_ptr() as *const c_char);
         if cnt_ + vif_particle_used > VIF_MAX_PARTICLES as i32 {
-            printf(b"COMPACTING VIF PARTICLES\n\0".as_ptr() as *const c_char);
+            printf!(b"COMPACTING VIF PARTICLES\n\0".as_ptr() as *const c_char);
             cnt(C_VIF_COMPACT_PARTICLES);
             compact();
-            printf(b"DONE COMPACTING\n\0".as_ptr() as *const c_char);
+            printf!(b"DONE COMPACTING\n\0".as_ptr() as *const c_char);
         }
         let total = cnt_ + vif_particle_used;
         let used = vif_particle_used;
         if total > VIF_MAX_PARTICLES as i32 {
-            printf(
+            printf!(
                 b"Skipping vif particle instantiation due to lack of static particles (needed : %d   available : %d)!\n\0".as_ptr() as *const c_char,
                 cnt_,
                 VIF_MAX_PARTICLES as i32 - used,

@@ -294,6 +294,15 @@ mod game {
             *(($p as *mut u8).wrapping_add($off) as *mut $t)
         };
     }
+    /// rs_tentacle_cb_log with its text formatted here (glue::cfmt, at most 1,023 bytes as the glue) and handed over with "%s".
+    macro_rules! grab_log {
+        ($fmt:expr $(, $a:expr)* $(,)?) => {{
+            let mut b = [0 as c_char; 1024];
+            crate::glue::cfmt::snprintf_ms!(b.as_mut_ptr(), 1023, $fmt $(, $a)*);
+            rs_tentacle_cb_log(c"%s".as_ptr(), b.as_ptr());
+        }};
+    }
+
     macro_rules! cstr {
         ($s:literal) => {
             concat!($s, "\0").as_ptr() as *const c_char
@@ -533,10 +542,10 @@ mod game {
             exp_tentacle_chance = (w(chance as f32) / 100.0) as f32;
             exp_tentacle_trace_on = (rs_tentacle_cb_ini_int(cstr!("Debug"), cstr!("TraceTentacle"), 0) != 0) as i32;
             if exp_tentacle_state != 0 {
-                rs_tentacle_cb_log(cstr!("tentacle grab on: chance %d%% per decision while a grab is allowed%s"), chance,
+                grab_log!(cstr!("tentacle grab on: chance %d%% per decision while a grab is allowed%s"), chance,
                                    if exp_tentacle_trace_on != 0 { cstr!(", tracing") } else { cstr!("") });
             } else {
-                rs_tentacle_cb_log(cstr!("tentacle grab off ([Experimental] TentacleGrab=0)"));
+                grab_log!(cstr!("tentacle grab off ([Experimental] TentacleGrab=0)"));
             }
         }
         exp_tentacle_state == 1
@@ -619,7 +628,7 @@ mod game {
                 continue;
             }
             let c = lfh(h);
-            rs_tentacle_cb_log(cstr!("tentacle %d: drop %s victim 0x%x (%s), HP %.1f"), idx,
+            grab_log!(cstr!("tentacle %d: drop %s victim 0x%x (%s), HP %.1f"), idx,
                                if i != 0 { cstr!("thrown") } else { cstr!("held") }, h, why,
                                if c.is_null() { 0.0f64 } else { w(ch_hp(c)) });
             if c.is_null() {
@@ -694,7 +703,7 @@ mod game {
                 return;
             }
         }
-        rs_tentacle_cb_log(cstr!("tentacle: grab gate was stuck closed, timer armed"));
+        grab_log!(cstr!("tentacle: grab gate was stuck closed, timer armed"));
         exp_arm_grab_timer();
     }
     unsafe fn exp_try_grab(tentacle: *mut Character, t: *mut tentacle_info, list: &[*mut Character; 5], count_: usize)
@@ -711,7 +720,7 @@ mod game {
         }
         let target = exp_pick_target(tentacle, t, list, count_);
         if target.is_null() && exp_tentacle_trace_on != 0 {
-            rs_tentacle_cb_log(cstr!("tentacle %d: grab roll passed, no grabbable candidate"), exp_index(t));
+            grab_log!(cstr!("tentacle %d: grab roll passed, no grabbable candidate"), exp_index(t));
         }
         target
     }
@@ -766,7 +775,7 @@ mod game {
             (*t).move_ = tentacle_move_86;
             (*t).target = ch_handle(grab);
             tentacle_beast_grab_ready = 0;
-            rs_tentacle_cb_log(cstr!("tentacle %d: grab pick, victim 0x%x, HP %.1f"), exp_index(t), ch_handle(grab),
+            grab_log!(cstr!("tentacle %d: grab pick, victim 0x%x, HP %.1f"), exp_index(t), ch_handle(grab),
                                w(ch_hp(grab)));
             return 3;
         }
@@ -824,13 +833,13 @@ mod game {
         let idx = exp_index(t);
         if victim.is_null() {
             if exp_tentacle_trace_on != 0 {
-                rs_tentacle_cb_log(cstr!("tentacle %d: grab impact, no target"), idx);
+                grab_log!(cstr!("tentacle %d: grab impact, no target"), idx);
             }
             return;
         }
         if (*ch_flags(victim) & (CF_HIDDEN | CF_DEAD)) != 0 {
             if exp_tentacle_trace_on != 0 {
-                rs_tentacle_cb_log(cstr!("tentacle %d: grab impact, victim 0x%x dead, dying or held (flags 0x%x)"), idx,
+                grab_log!(cstr!("tentacle %d: grab impact, victim 0x%x dead, dying or held (flags 0x%x)"), idx,
                                    ch_handle(victim), *ch_flags(victim));
             }
             return;
@@ -838,14 +847,14 @@ mod game {
         let flail = rs_tentacle_cb_charinfo_find_move(ch_info(victim), 0xe, 0x8c, true);
         if flail.is_null() || mv_anim(flail) == -1 {
             if exp_tentacle_trace_on != 0 {
-                rs_tentacle_cb_log(cstr!("tentacle %d: grab impact, victim 0x%x has no flail pose"), idx, ch_handle(victim));
+                grab_log!(cstr!("tentacle %d: grab impact, victim 0x%x has no flail pose"), idx, ch_handle(victim));
             }
             return;
         }
         let d = rs_tentacle_cb_distance_between_edges(tentacle, victim, true, -1);
         if !(w(d) < w((*t).reach) + 1.0) {
             if exp_tentacle_trace_on != 0 {
-                rs_tentacle_cb_log(cstr!("tentacle %d: grab impact, victim 0x%x out of reach (%.2f, reach %.2f)"), idx,
+                grab_log!(cstr!("tentacle %d: grab impact, victim 0x%x out of reach (%.2f, reach %.2f)"), idx,
                                    ch_handle(victim), w(d), w((*t).reach));
             }
             return;
@@ -861,7 +870,7 @@ mod game {
         *ch_flags(victim) |= CF_TENTACLE_HELD;
         exp_set_anims(tentacle, 0x8d, 0x8d);
         exp_move_lead_off(victim);
-        rs_tentacle_cb_log(cstr!("tentacle %d: grab, victim 0x%x, HP %.1f, tentacle HP %.1f, release below %.1f"), idx,
+        grab_log!(cstr!("tentacle %d: grab, victim 0x%x, HP %.1f, tentacle HP %.1f, release below %.1f"), idx,
                            ch_handle(victim), w(ch_hp(victim)), w(ch_hp(tentacle)), w((*t).release_hp));
     }
     unsafe fn exp_ai_grab(ai: *mut ai_state, victim: *mut Character) {
@@ -872,7 +881,7 @@ mod game {
             *emerge_move(ai) = -1;
             rs_tentacle_cb_ai_go_idle(ai);
             if (*t).victim == -1 && (*t).thrown == -1 {
-                rs_tentacle_cb_log(cstr!("tentacle %d: grab move ended with nothing held, gate opens in 10 s"), exp_index(t));
+                grab_log!(cstr!("tentacle %d: grab move ended with nothing held, gate opens in 10 s"), exp_index(t));
                 exp_arm_grab_timer();
             }
             return;
@@ -890,7 +899,7 @@ mod game {
         let before = ch_hp(v);
         rs_tentacle_cb_add_hp(v, -3.0, source, 1, false);
         if exp_tentacle_trace_on != 0 {
-            rs_tentacle_cb_log(cstr!("tentacle %d: hold tick -3.0, victim 0x%x, HP %.1f -> %.1f"), exp_index(act()),
+            grab_log!(cstr!("tentacle %d: hold tick -3.0, victim 0x%x, HP %.1f -> %.1f"), exp_index(act()),
                                ch_handle(v), w(before), w(ch_hp(v)));
         }
     }
@@ -903,7 +912,7 @@ mod game {
         (*t).throw_gravity = 0.0;
         let victim = lfh((*t).thrown);
         if victim.is_null() || exp_is_down(victim) {
-            rs_tentacle_cb_log(cstr!("tentacle %d: release, victim 0x%x %s, nothing thrown"), idx, (*t).thrown,
+            grab_log!(cstr!("tentacle %d: release, victim 0x%x %s, nothing thrown"), idx, (*t).thrown,
                                if victim.is_null() { cstr!("gone") } else { cstr!("dead") });
             if !victim.is_null() {
                 exp_put_down(victim, (*ch_pos(victim)).y);
@@ -930,7 +939,7 @@ mod game {
             exp_tentacle_throw_start_y[idx as usize] = (*ch_pos(victim)).y;
             exp_tentacle_flight_time[idx as usize] = 0.0;
         }
-        rs_tentacle_cb_log(cstr!("tentacle %d: throw, victim 0x%x, HP %.1f, tentacle HP %.1f, velocity (%.2f %.2f %.2f)"), idx,
+        grab_log!(cstr!("tentacle %d: throw, victim 0x%x, HP %.1f, tentacle HP %.1f, velocity (%.2f %.2f %.2f)"), idx,
                            ch_handle(victim), w(ch_hp(victim)), w(ch_hp(tentacle)), w((*t).throw_velocity.x),
                            w((*t).throw_velocity.y), w((*t).throw_velocity.z));
     }
@@ -1022,7 +1031,7 @@ mod game {
         exp_arm_grab_timer();
         exp_put_down(r, start_y);
         let p = *ch_pos(r);
-        rs_tentacle_cb_log(cstr!("tentacle %d: landing (%s), victim 0x%x, HP %.1f, at (%.2f %.2f %.2f) after %.2f s"), idx, why,
+        grab_log!(cstr!("tentacle %d: landing (%s), victim 0x%x, HP %.1f, at (%.2f %.2f %.2f) after %.2f s"), idx, why,
                            ch_handle(r), w(ch_hp(r)), w(p.x), w(p.y), w(p.z),
                            if exp_index_ok(idx) { w(exp_tentacle_flight_time[idx as usize]) } else { 0.0f64 });
     }

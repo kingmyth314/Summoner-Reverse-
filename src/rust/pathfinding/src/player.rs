@@ -227,7 +227,6 @@ mod game {
         static mut string_buffer: [c_char; 0];
 
         // the C runtime
-        fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
         fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
 
         // the shims (modern/rust_player.cpp)
@@ -267,6 +266,7 @@ mod game {
         fn rs_cb_pl_hud_show_message(text: *const c_char);
         fn rs_cb_pl_xstr(id: i32) -> *const c_char;
     }
+    use crate::glue::cfmt::sprintf;
 
     // ---- Small helpers ----
     #[inline(always)]
@@ -331,13 +331,13 @@ mod game {
             }
         }
         if doing_help_for_comand != 0 {
-            sprintf(addr_of_mut!(string_buffer) as *mut c_char,
+            sprintf!(addr_of_mut!(string_buffer) as *mut c_char,
                     cs(b"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n\0"),
                     cs(b"max_skills\0"), cs(b"Max_skills\0"));
             rs_cb_pl_print_to_console(addr_of_mut!(string_buffer) as *const c_char, 0);
         }
         if checking_status_for_command != 0 {
-            sprintf(addr_of_mut!(string_buffer) as *mut c_char, cs(b"%s is %s\n\0"), cs(b"max_skills\0"),
+            sprintf!(addr_of_mut!(string_buffer) as *mut c_char, cs(b"%s is %s\n\0"), cs(b"max_skills\0"),
                     if Max_skills != 0 { cs(b"TRUE\0") } else { cs(b"FALSE\0") });
             rs_cb_pl_print_to_console(addr_of_mut!(string_buffer) as *const c_char, 0);
         }
@@ -812,7 +812,7 @@ mod game {
         if (0..=3).contains(&species) {
             let mut buf = [0 as c_char; 256];
             let fmt = rs_cb_pl_xstr(id);
-            sprintf(buf.as_mut_ptr(), fmt, rs_cb_pl_get_name(c));
+            sprintf!(buf.as_mut_ptr(), fmt, rs_cb_pl_get_name(c));
             rs_cb_pl_hud_show_message(buf.as_ptr());
         }
     }

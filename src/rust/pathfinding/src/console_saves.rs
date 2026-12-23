@@ -179,8 +179,6 @@ extern "C" {
     fn console_saves_cb_fx_create_world(name: *const c_char, flag: bool) -> c_int;
 
     // The C runtime.
-    fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-    fn fprintf(fp: *mut c_void, fmt: *const c_char, ...) -> c_int;
     fn fopen(name: *const c_char, mode: *const c_char) -> *mut c_void;
     fn fclose(fp: *mut c_void) -> c_int;
     fn strcpy(d: *mut c_char, s: *const c_char) -> *mut c_char;
@@ -188,13 +186,11 @@ extern "C" {
     fn strlen(s: *const c_char) -> usize;
     fn strchr(s: *const c_char, c: c_int) -> *mut c_char;
     fn strstr(s: *const c_char, t: *const c_char) -> *mut c_char;
-    fn strtol(s: *const c_char, end: *mut *mut c_char, base: c_int) -> i32;
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
-    fn atof(s: *const c_char) -> f64;
-    fn atoi(s: *const c_char) -> c_int;
     fn memmove(d: *mut c_void, s: *const c_void, n: usize) -> *mut c_void;
     fn memset(p: *mut c_void, c: c_int, n: usize) -> *mut c_void;
 }
+use crate::glue::cfmt::{atof, atoi, fprintf, sprintf, strtol};
 
 static mut CV: ConsoleVars = ConsoleVars {
     command_line_cursor: null_mut(),
@@ -244,7 +240,7 @@ pub unsafe extern "C" fn rs_console_saves_process_command(arg_types: c_int) {
     strcpy(addr_of_mut!(original_arg) as *mut c_char, v.token);
     strcpy(na(), v.lowercase_token);
     if debug_command_prefixed != 0 {
-        sprintf(sb(), c"next arg is '%s', was originally '%s'\n".as_ptr(), na(), addr_of!(original_arg) as *const c_char);
+        sprintf!(sb(), c"next arg is '%s', was originally '%s'\n".as_ptr(), na(), addr_of!(original_arg) as *const c_char);
         pr(sb());
         pr(c"Rest of the command line is ".as_ptr());
         pr(rest_of_command_line);
@@ -299,16 +295,16 @@ pub unsafe extern "C" fn rs_console_saves_process_command(arg_types: c_int) {
 
         if debug_command_prefixed != 0 {
             if arg_type & ARG_FLOAT != 0 {
-                sprintf(sb(), c"Found float number! %f\n".as_ptr(), w(command_argument_float));
+                sprintf!(sb(), c"Found float number! %f\n".as_ptr(), w(command_argument_float));
                 pr(sb());
             }
             if arg_type & ARG_INT != 0 {
                 // MODERN_BUILD: the int as an int.
-                sprintf(sb(), c"Found int number! %d\n".as_ptr(), command_argument_int);
+                sprintf!(sb(), c"Found int number! %d\n".as_ptr(), command_argument_int);
                 pr(sb());
             }
             if arg_type & ARG_HEX != 0 {
-                sprintf(sb(), c"Found hex number! %x\n".as_ptr(), command_argument_int);
+                sprintf!(sb(), c"Found hex number! %x\n".as_ptr(), command_argument_int);
                 pr(sb());
             }
         }
@@ -348,7 +344,7 @@ pub unsafe extern "C" fn rs_console_saves_process_command(arg_types: c_int) {
         if arg_type & ARG_NONE != 0 && (arg_types as u32) & ARG_NONE == 0 {
             pr(c"Error: Not enough parameters.\n".as_ptr());
         } else {
-            sprintf(sb(), c"Error: '%s' invalid type\n".as_ptr(), na());
+            sprintf!(sb(), c"Error: '%s' invalid type\n".as_ptr(), na());
             pr(sb());
         }
         console_saves_cb_error_jump();
@@ -402,12 +398,12 @@ pub unsafe extern "C" fn rs_console_saves_ecl_run() -> c_int {
     }
 
     if arg_type & ARG_STRING == 0 {
-        sprintf(sb(), c"Invalid keyword '%s'\n".as_ptr(), na());
+        sprintf!(sb(), c"Invalid keyword '%s'\n".as_ptr(), na());
         pr(sb());
         return -1;
     }
     if debug_command_prefixed != 0 {
-        sprintf(sb(), c"Searching for command '%s'\n".as_ptr(), na());
+        sprintf!(sb(), c"Searching for command '%s'\n".as_ptr(), na());
         pr(sb());
     }
 
@@ -417,7 +413,7 @@ pub unsafe extern "C" fn rs_console_saves_ecl_run() -> c_int {
         if _stricmp(na(), (*c).name) == 0 {
             if mode == 0 {
                 if debug_command_prefixed != 0 {
-                    sprintf(sb(), c"Calling function '%s'\n".as_ptr(), na());
+                    sprintf!(sb(), c"Calling function '%s'\n".as_ptr(), na());
                     pr(sb());
                 }
                 doing_help_for_comand = 0;
@@ -425,7 +421,7 @@ pub unsafe extern "C" fn rs_console_saves_ecl_run() -> c_int {
                 checking_status_for_command = 1;
             } else if mode == 1 {
                 if debug_command_prefixed != 0 {
-                    sprintf(sb(), c"Checking status for '%s'\n".as_ptr(), na());
+                    sprintf!(sb(), c"Checking status for '%s'\n".as_ptr(), na());
                     pr(sb());
                 }
                 calling_a_command_function = 0;
@@ -433,7 +429,7 @@ pub unsafe extern "C" fn rs_console_saves_ecl_run() -> c_int {
                 checking_status_for_command = 1;
             } else {
                 if debug_command_prefixed != 0 {
-                    sprintf(sb(), c"Doing help for '%s'\n".as_ptr(), na());
+                    sprintf!(sb(), c"Doing help for '%s'\n".as_ptr(), na());
                     pr(sb());
                 }
                 calling_a_command_function = 0;
@@ -451,7 +447,7 @@ pub unsafe extern "C" fn rs_console_saves_ecl_run() -> c_int {
             if mode == 0 {
                 console_saves_cb_process_command(-1);
                 if arg_type & ARG_NONE == 0 {
-                    sprintf(sb(), c"Ignoring the unused command line tail '%s %s'\n".as_ptr(),
+                    sprintf!(sb(), c"Ignoring the unused command line tail '%s %s'\n".as_ptr(),
                             addr_of!(original_arg) as *const c_char, rest_of_command_line);
                     pr(sb());
                 }
@@ -461,7 +457,7 @@ pub unsafe extern "C" fn rs_console_saves_ecl_run() -> c_int {
         i += 1;
     }
 
-    sprintf(sb(), c"Unknown command '%s'\n".as_ptr(), na());
+    sprintf!(sb(), c"Unknown command '%s'\n".as_ptr(), na());
     pr(sb());
     -1
 }
@@ -501,13 +497,13 @@ unsafe fn bool_command(var: *mut u8, name: &core::ffi::CStr, var_name: &core::ff
         }
     }
     if doing_help_for_comand != 0 {
-        sprintf(sb(), c"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n".as_ptr(),
+        sprintf!(sb(), c"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n".as_ptr(),
                 name.as_ptr(), var_name.as_ptr());
         pr(sb());
     }
     if checking_status_for_command != 0 {
         let t = if *var != 0 { c"TRUE" } else { c"FALSE" };
-        sprintf(sb(), c"%s is %s\n".as_ptr(), name.as_ptr(), t.as_ptr());
+        sprintf!(sb(), c"%s is %s\n".as_ptr(), name.as_ptr(), t.as_ptr());
         pr(sb());
     }
 }
@@ -519,11 +515,11 @@ unsafe fn float_command(var: *mut f32, name: &core::ffi::CStr, var_name: &core::
         *var = command_argument_float;
     }
     if doing_help_for_comand != 0 {
-        sprintf(sb(), c"Usage: %s [float]\nSets %s to the specified value.\n".as_ptr(), name.as_ptr(), var_name.as_ptr());
+        sprintf!(sb(), c"Usage: %s [float]\nSets %s to the specified value.\n".as_ptr(), name.as_ptr(), var_name.as_ptr());
         pr(sb());
     }
     if checking_status_for_command != 0 {
-        sprintf(sb(), c"%s is %f\n".as_ptr(), name.as_ptr(), w(*var));
+        sprintf!(sb(), c"%s is %f\n".as_ptr(), name.as_ptr(), w(*var));
         pr(sb());
     }
 }
@@ -535,7 +531,7 @@ unsafe fn scaler_command(var: *mut f32, status_fmt: &core::ffi::CStr, help: &cor
         *var = command_argument_float;
     }
     if checking_status_for_command != 0 {
-        sprintf(sb(), status_fmt.as_ptr(), w(*var));
+        sprintf!(sb(), status_fmt.as_ptr(), w(*var));
         pr(sb());
     }
     if doing_help_for_comand != 0 {
@@ -609,7 +605,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_ai_frame_update_rate() {
         }
     }
     if checking_status_for_command != 0 {
-        sprintf(sb(), c"Ai frame update rate is %d\n".as_ptr(), ai_frame_update_rate);
+        sprintf!(sb(), c"Ai frame update rate is %d\n".as_ptr(), ai_frame_update_rate);
         pr(sb());
     }
     if doing_help_for_comand != 0 {
@@ -674,7 +670,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_ai_state() {
         pr(c"Usage: ai_state <state name>\n\n".as_ptr());
         pr(c"The following states are available:\n\n".as_ptr());
         for i in 0..NUM_AI_STATES {
-            sprintf(sb(), c"%s\n".as_ptr(), ai_state_names[i]);
+            sprintf!(sb(), c"%s\n".as_ptr(), ai_state_names[i]);
             pr(sb());
         }
     }
@@ -755,11 +751,11 @@ pub unsafe extern "C" fn rs_console_saves_cmd_levelchars() {
         return;
     }
     let date = console_saves_cb_date_text();
-    fprintf(fp, c"==============================\n".as_ptr());
-    fprintf(fp, c"\tCharacter count for level %s(%s)\n".as_ptr(), console_saves_cb_level_filename(),
+    fprintf!(fp, c"==============================\n".as_ptr());
+    fprintf!(fp, c"\tCharacter count for level %s(%s)\n".as_ptr(), console_saves_cb_level_filename(),
             console_saves_cb_level_script_name());
-    fprintf(fp, c"\tDate: %s".as_ptr(), date);
-    fprintf(fp, c"==============================\n".as_ptr());
+    fprintf!(fp, c"\tDate: %s".as_ptr(), date);
+    fprintf!(fp, c"==============================\n".as_ptr());
     memset(counts.as_mut_ptr() as *mut c_void, 0, core::mem::size_of_val(&counts));
     let mut total: c_int = 0;
     let head = console_saves_cb_living_head();
@@ -775,11 +771,11 @@ pub unsafe extern "C" fn rs_console_saves_cmd_levelchars() {
         let mut name: *const c_char = core::ptr::null();
         let s = console_saves_cb_species_entry(i, &mut name);
         if *counts.as_ptr().offset(s as isize) > 0 {
-            fprintf(fp, c"%s\t%d\n".as_ptr(), name, *counts.as_ptr().offset(s as isize));
+            fprintf!(fp, c"%s\t%d\n".as_ptr(), name, *counts.as_ptr().offset(s as isize));
         }
     }
-    fprintf(fp, c"Total number of chars:\t%d\n".as_ptr(), total);
-    fprintf(fp, c"\n\n".as_ptr());
+    fprintf!(fp, c"Total number of chars:\t%d\n".as_ptr(), total);
+    fprintf!(fp, c"\n\n".as_ptr());
     fclose(fp);
     pr(c"done dumping character information to levelchars.txt".as_ptr());
 }
@@ -945,10 +941,10 @@ extern "C" {
     static automap_label_type_names: [*const c_char; 2];
     fn console_saves_cb_level_script_name_buf() -> *const c_char;
 
-    fn printf(fmt: *const c_char, ...) -> c_int;
     fn strncmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
     fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
 }
+use crate::glue::cfmt::printf;
 
 macro_rules! slot {
     ($t:ty) => {
@@ -975,7 +971,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_print_to_file() {
             let c = Console_commands[i as usize];
             if !c.is_null() {
                 if !(*c).description.is_null() {
-                    sprintf(line.as_mut_ptr(), c"%s - %s".as_ptr(), (*c).name, (*c).description);
+                    sprintf!(line.as_mut_ptr(), c"%s - %s".as_ptr(), (*c).name, (*c).description);
                 } else {
                     strcpy(line.as_mut_ptr(), (*c).name);
                 }
@@ -993,9 +989,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_print_to_file() {
 
 // ---- console.cpp: console_printf (0x50aef0), the variadic (device 3) ---------------------------------------------------
 
-extern "C" {
-    fn vsprintf(b: *mut c_char, f: *const c_char, a: core::ffi::VaList<'_>) -> c_int;
-}
+use crate::glue::cfmt::vsprintf;
 /// The 2 KB buffer is "" initialised (its first byte from a "" literal, then zeros), vsprintf, print_to_console.
 #[no_mangle]
 pub unsafe extern "C" fn rs_console_saves_console_printf(fmt: *const c_char, args: ...) {
@@ -1096,7 +1090,7 @@ pub unsafe extern "C" fn rs_console_saves_savegame_read(sg: *mut savegame_head, 
         ];
         for &(m, marker) in SEQ.iter() {
             if console_saves_cb_sg_member(sg, m) == 0 {
-                printf(marker.as_ptr());
+                printf!(marker.as_ptr());
                 break 'body 0;
             }
         }
@@ -1192,7 +1186,7 @@ pub unsafe extern "C" fn rs_console_saves_savegame_alloc() {
     console_saves_cb_level_parse_automap_table();
     console_saves_cb_sg_init_buffer(sg, addr_of_mut!(savegame_buffer) as *mut u8, 0x4b000);
     console_saves_cb_savegame_build_layout();
-    printf(c"SAVE GAME ALLOCATED : %d\n".as_ptr(), (*sg).used);
+    printf!(c"SAVE GAME ALLOCATED : %d\n".as_ptr(), (*sg).used);
     savegame_thumbnail_bm = console_saves_cb_bm_create(3, 201, 151, (*sg).thumbnail.data as *mut c_void, null_mut(), -1);
     file_objects_TextFile_dtor(tf);
 }
@@ -1212,7 +1206,7 @@ pub unsafe extern "C" fn rs_console_saves_saveload_save_to_slot() -> c_int {
     if index == 0 && (*entries).level == -1 {
         let mut i: c_int = 0;
         loop {
-            sprintf(filename.as_mut_ptr(), c"summoner%d%s".as_ptr(), i + (rs_console_saves_fault == 2) as c_int, c".sav".as_ptr());
+            sprintf!(filename.as_mut_ptr(), c"summoner%d%s".as_ptr(), i + (rs_console_saves_fault == 2) as c_int, c".sav".as_ptr());
             i += 1;
             if !console_saves_cb_File_find(f, filename.as_ptr(), path_savegame) {
                 break;
@@ -1282,7 +1276,7 @@ pub unsafe extern "C" fn rs_console_saves_automap_labels_save() -> c_int {
         if console_saves_cb_File_open(out, c"automap_labels_temp.tbl".as_ptr(), 0x80000002u32 as c_int, path_tables) != 0 {
             break 'body 4;
         }
-        sprintf(header.as_mut_ptr(), c"#Script: \"%s\"".as_ptr(), console_saves_cb_level_script_name_buf());
+        sprintf!(header.as_mut_ptr(), c"#Script: \"%s\"".as_ptr(), console_saves_cb_level_script_name_buf());
         let at_end: bool;
         loop {
             console_saves_cb_TextFile_ReadLine(tf, line.as_mut_ptr(), 0x200);
@@ -1305,13 +1299,13 @@ pub unsafe extern "C" fn rs_console_saves_automap_labels_save() -> c_int {
         while i < automap_num_labels {
             let lab = labels.offset(i as isize);
             if (*lab).type_ == 0 {
-                sprintf(line.as_mut_ptr(), c"\t$Label:\t\"%s\"".as_ptr(), (*lab).text.as_ptr());
+                sprintf!(line.as_mut_ptr(), c"\t$Label:\t\"%s\"".as_ptr(), (*lab).text.as_ptr());
                 console_saves_cb_File_write_line(out, line.as_ptr(), -1);
-                sprintf(line.as_mut_ptr(), c"\t$Type:\t\"%s\"".as_ptr(), automap_label_type_names[(*lab).type_ as usize]);
+                sprintf!(line.as_mut_ptr(), c"\t$Type:\t\"%s\"".as_ptr(), automap_label_type_names[(*lab).type_ as usize]);
                 console_saves_cb_File_write_line(out, line.as_ptr(), -1);
-                sprintf(line.as_mut_ptr(), c"\t$Pos:\t\t%f, %f".as_ptr(), w((*lab).x), w((*lab).z));
+                sprintf!(line.as_mut_ptr(), c"\t$Pos:\t\t%f, %f".as_ptr(), w((*lab).x), w((*lab).z));
                 console_saves_cb_File_write_line(out, line.as_ptr(), -1);
-                sprintf(line.as_mut_ptr(), c"\t$Layer:\t%d".as_ptr(), (*lab).layer);
+                sprintf!(line.as_mut_ptr(), c"\t$Layer:\t%d".as_ptr(), (*lab).layer);
                 console_saves_cb_File_write_line(out, line.as_ptr(), -1);
                 console_saves_cb_File_write_line(out, core::ptr::null(), -1);
             }

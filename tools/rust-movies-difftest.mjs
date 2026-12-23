@@ -115,7 +115,7 @@ if (mut) {
     if (!text.includes(from)) { console.error(`mutant ${name}: text not found`); process.exit(2); }
     writeFileSync(join(out, "mutant_bink.rs"), text.replace(from, to));
     const root = join(out, "mutant_root.rs");
-    writeFileSync(root, rootText.replace('#[path = "../host_ffi/ffmpeg.rs"]', `#[path = "${fwd(join(repo, "src", "rust", "pathfinding", "src", "host_ffi", "ffmpeg.rs"))}"]`)
+    writeFileSync(root, rootText.replace('"../glue.rs"', `"${fwd(join(dir, "..", "glue.rs"))}"`).replace('#[path = "../host_ffi/ffmpeg.rs"]', `#[path = "${fwd(join(repo, "src", "rust", "pathfinding", "src", "host_ffi", "ffmpeg.rs"))}"]`)
       .replace('#[path = "sys.rs"]', `#[path = "${fwd(join(dir, "sys.rs"))}"]`).replace('#[path = "bink.rs"]', `#[path = "${fwd(join(out, "mutant_bink.rs"))}"]`));
     const { o, total } = run(build(root, "-mutant"), 0, frames || 500);
     tried++;

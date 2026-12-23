@@ -20,7 +20,7 @@ unsafe fn key_from_ini(key: *const c_char) -> c_int {
     }
     let scan = ft_key_parse(name.as_ptr());
     if scan <= 0 || scan > 0xff {
-        exp_log(cs!("cheats: [Cheats] %s=%s is not a key name"), key, name.as_ptr());
+        exp_log!(cs!("cheats: [Cheats] %s=%s is not a key name"), key, name.as_ptr());
         return 0;
     }
     scan
@@ -49,7 +49,7 @@ pub unsafe fn init() {
     XP_MULT = m;
     load_keys();
     if m != 1.0 || GOLD_SCAN != 0 || SKILL_SCAN != 0 {
-        exp_log(cs!("cheats: experience x%.2f, gold key %s (%d), skill point key %s (%d)"), m as f64,
+        exp_log!(cs!("cheats: experience x%.2f, gold key %s (%d), skill point key %s (%d)"), m as f64,
                 if GOLD_SCAN != 0 { cs!("set") } else { cs!("none") }, GOLD_AMOUNT,
                 if SKILL_SCAN != 0 { cs!("set") } else { cs!("none") }, SKILL_AMOUNT);
     }
@@ -83,9 +83,9 @@ pub unsafe extern "C" fn exp_cheat_key(scan: c_int) {
     if scan == GOLD_SCAN {
         let gold = ft_party_gold();
         *gold += GOLD_AMOUNT;
-        _snprintf(msg.as_mut_ptr(), 64, cs!("Cheat: +%d gold (%d)"), GOLD_AMOUNT, *gold);
+        snprintf_ms!(msg.as_mut_ptr(), 64, cs!("Cheat: +%d gold (%d)"), GOLD_AMOUNT, *gold);
         hud_show_message(msg.as_ptr());
-        exp_log(cs!("cheats: +%d gold, now %d"), GOLD_AMOUNT, *gold);
+        exp_log!(cs!("cheats: +%d gold, now %d"), GOLD_AMOUNT, *gold);
     }
     if scan == SKILL_SCAN && ft_has_cur_character() != 0 {
         let sp = ft_cur_player_skill_points();
@@ -93,8 +93,8 @@ pub unsafe extern "C" fn exp_cheat_key(scan: c_int) {
             return;
         }
         *sp += SKILL_AMOUNT;
-        _snprintf(msg.as_mut_ptr(), 64, cs!("Cheat: +%d skill points (%d)"), SKILL_AMOUNT, *sp);
+        snprintf_ms!(msg.as_mut_ptr(), 64, cs!("Cheat: +%d skill points (%d)"), SKILL_AMOUNT, *sp);
         hud_show_message(msg.as_ptr());
-        exp_log(cs!("cheats: +%d skill points, now %d"), SKILL_AMOUNT, *sp);
+        exp_log!(cs!("cheats: +%d skill points, now %d"), SKILL_AMOUNT, *sp);
     }
 }

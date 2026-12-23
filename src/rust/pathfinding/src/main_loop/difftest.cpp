@@ -294,6 +294,12 @@ extern "C" int printf(const char *fmt, ...)
     L("printf \"%s\"\n", b);
     return n;
 }
+// The Rust formats the line itself (glue::cfmt, round 15) and hands it to fwrite: logged as the same printf.
+extern "C" size_t fwrite(const void *p, size_t size, size_t n, FILE *)
+{
+    L("printf \"%.*s\"\n", (int)(size * n), (const char *)p);
+    return n;
+}
 // The Win32 calls the units make through import pointers, redirected by the .mjs (llvm-objcopy) to these.
 static BOOL WINAPI mock_CreateProcessA(LPCSTR app, LPSTR cmd, LPSECURITY_ATTRIBUTES, LPSECURITY_ATTRIBUTES, BOOL inherit, DWORD flags,
                                        LPVOID env, LPCSTR dir, LPSTARTUPINFOA si, LPPROCESS_INFORMATION pi)

@@ -106,7 +106,6 @@ void file_objects_cb_TextBuffer_append(TextBuffer *t, const char *s) { t->append
 char *file_objects_cb_new_array(size_t size) { return new char[size]; }
 void file_objects_cb_delete(void *p) { delete (char *)p; }   // the C++'s `delete buf` (operator delete)
 int file_objects_cb_fclose(FILE *fp) { return fclose(fp); }
-int file_objects_cb_vsprintf(char *buf, const char *fmt, va_list args) { return vsprintf(buf, fmt, args); }
 int *file_objects_textbuffer_min_size_ptr() { return file_objects_textbuffer_min_size(); }
 const char *file_objects_textbuffer_overrun_text_ptr() { return file_objects_textbuffer_overrun_text(); }
 }
