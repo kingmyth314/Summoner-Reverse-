@@ -71,3 +71,22 @@ An edit that re-encodes a part in a different but equivalent way must give the s
    scan number from the bit stream; until 63 pixels are done: run = run bundle + 1, then 1 bit: 1 = one colour for the run, 0 = a
    colour each; a 64th pixel left over takes one colour), 1 scaled (16x16: a sub-block type; on the odd row of the pair the entry
    only skips). The 16 scans were read off crafted run blocks (one run of all 64 distinct colours per scan).
+7. **Intra DCT (type 5)** (crafted blocks, 1,200 a frame, about 300,000 in all): the coefficients (tree coding as Kostya's 2009 and
+   2023 posts describe: a 4-bit bit count, then for each bit level a pass over a list that starts (4..23 node of 20), (24..43),
+   (44..63), (1), (2), (3); a coefficient's value is its top bit, then the bits below it, then a sign bit), then a 4-bit quantiser;
+   the DC from the intra-DC bundle (11-bit start, then groups of 8 deltas with a 4-bit width and a sign bit per nonzero delta).
+   - **The scan** of the coefficient numbers (pairs of 2x2) was read off single-coefficient blocks by their frequency.
+   - **The inverse DCT** is the Arai-Agui-Nakajima flow graph (from the 1988 paper; the matrix in Kostya's 2023 post matches it)
+     with 11-bit constants 2896, 3784, 2217, 5352 (`(a*c)>>11` in 32-bit arithmetic, wrapping), columns first, then rows,
+     then `(x + 127) >> 8` stored as a byte **without clamping** (a value past 255 wraps; Observed with DC-only and AC blocks).
+   - **Dequantisation**: `floor(c * QT[q][pos] / 2048)`; the measured QT is round(B[pos] * s(u) * s(v) * Q[q] * 4096) for 875 of
+     881 measured entries (the rest one more), with B the intra matrix below, s the AAN scale factors (s(0) = s(4) = 1,
+     s(k) = sqrt(2) cos(k pi/16)) and Q the 16 quantisers of Kostya's 2009 post (1, 4/3, 5/3, 2, 8/3, 7/2, 4, 5, 6, 8, 12, 17,
+     22, 28, 34, 44). The decoder stores the measured table, not the formula.
+8. **Inter frames**: skip (copy the previous frame's block), motion (type 2: x and y offsets from their bundles, 4-bit value then a
+   sign bit when nonzero), residue (type 4: motion, then 7 bits = number of masks minus one, 3 bits = the first mask's bit, then
+   passes: refine every coefficient already set, then the list (4..23), (24..43), (44..63), (0..3) as for the DCT; the values are
+   added to the pixels in the DCT scan order), inter DCT (type 7: motion, coefficients, quantiser; DC from the inter-DC bundle:
+   10-bit magnitude, then a sign bit when nonzero). **An RLE chunk that starts with a run repeats 0**, not the previous chunk's
+   last value (geeks.bik frame 1 decodes to its end only so). All Observed on eaxlogo/vlogo/geeks frame 1: every pixel that is
+   not from a DCT block equals FFmpeg's, and each frame's planes end exactly at the packet's end.
