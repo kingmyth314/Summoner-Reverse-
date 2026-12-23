@@ -1227,6 +1227,20 @@ movie sound) saved the ramp once before its first run and compared it after each
 
 Observed 2026-12-22: on the test machine the ramp before the block was the identity (R[0] 0, R[128] 32896, R[255] 65535).
 
+### Round 14 stage 2, the display host in Rust (display, added 2026-12-22)
+
+`modern/display.cpp`, `gamma.cpp` and `host.cpp` in Rust (`src/rust/pathfinding/src/host_display/`; notes
+`src/rust/notes/display_host.md`): define `RUST_HOST_DISPLAY`, cargo feature `host_display`, both set by `--rust`, `--rust-check` and
+`--retire`; the C++ stays behind `[Debug] RustHost=0`.
+
+| Key or tool | What |
+|---|---|
+| `[Debug] RustHost=0\|1` (builds with `RUST_HOST_DISPLAY`) | also picks the display, brightness and settings host: the Rust reads the key itself as the first thing of `modern_host_init` (WinMain's first call) and keeps the choice for the run. 1 (the default) logs `modern host: RustHost=1 (round 14 stage 2: the Rust host)` |
+| `[Debug] RustDisplayFault=1\|2\|3` (test only, read under RustHost=1) | a planted fault in what the Rust gives OpenGL or Win32: 1 every mapped `glViewport` one pixel to the right; 2 the window one pixel narrower at set-up (HostTrace's `SetWindowPos` line shows it); 3 the bars beside the picture cleared dark blue. Each makes the picture (PixTrace) differ from a run without it. Logged when set |
+| `node tools/rust-host_display-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the Rust's arithmetic (`host_display/pure.rs`: the output map, the window's fit, the viewport edges, the thumbnail's box filter, the captures' down-sampling and BMP headers, the address table's parsing and look-up, the log line, the gamma ramp, the FNV hash) and its printf conversions (`cfmt.rs`) against the C++ units' own code, extracted from their source into `build/host_display-difftest/extracted.h`, and the C runtime's `printf` / `fscanf` (the 64-bit player build's flags), out of the game. `--mutate` runs the negative controls. Links an exe: run it through the build lock |
+| `tools/repro/display-badge.txt` | the fast-mode badge over the paused play menu (agent mode's `speedkey`, `[Game] SpeedMode=Hold`), for comparing the badge between hosts |
+| `tools/repro/display-window-options.txt` | the first visit of `writer-options-playmenu` with its positions moved to a 1600x1200 `Mode=Window` window (the original's positions are the borderless window's). For the desk block (it moves the gamma) |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
