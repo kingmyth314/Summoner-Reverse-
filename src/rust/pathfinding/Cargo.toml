@@ -77,6 +77,10 @@ table_image = ["search"]
 ds_trace = ["search"]
 gl_trace = ["search"]
 
+# host_keys_difftest: tools/rust-host_keys-difftest.mjs compiles src/host_keys/ alone with rustc --cfg host_keys_difftest.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(host_keys_difftest)"] }
+
 [profile.release]
 panic = "abort"
 opt-level = 2
