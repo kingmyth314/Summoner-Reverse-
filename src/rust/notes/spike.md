@@ -149,3 +149,107 @@ Both sessions saved `summonerfix.ini` and restored it byte for byte (`cmp`). The
 copied in under literal names (`Sum-x64-spikeref`, `Sum-x64-spike`, `Sum-x64-spikestd`) and removed by those names
 afterwards. Only the test save `testsaves/01-barbarian-fighter.sav` was used, through repro-run's `loadsave`
 (`savetest`).
+
+## Round 15 step 0: the cargo exe from a `--retire` build, and who runs first (2026-12-23)
+
+**Summary.** `spike-build --from` a `link-build --retire` folder now links: link-build writes what its retire link adds into the build
+folder (`retire.json`), and spike-build passes the same to cargo. On the retire-80 rehearsal (the 80 modules of the round's list, this
+branch) the cargo exe and link-build's exe play 10 scenarios identically in every trace. In both exes the C runtime runs all 87 static
+initialisers before the C entry `main`, and `main` calls the C++ `WinMain`; in the cargo exe that `main` is the Rust one of
+`src/rust/game`.
+
+### The problem (Observed by the lead, 2026-12-23)
+
+`spike-build --from build/link-exp-clang-x64-rust-retire-80modules` failed with lld's "undefined symbol" for the retired modules' public
+names (first `ai_state::phoenix_ai_idle()`, `ghost_cast_special(Character*, int)`). A retired module's C++ callers still call the C++ names;
+link-build's link makes each such name an lld `/alternatename` alias of the Rust export (`RETIRE[M].aliases`, passed as
+`-Wl,-Xlink=-alternatename:<mangled>=rs_<name>`), and spike-build passed nothing of the kind.
+
+### What changed
+
+- **`tools/link-build.mjs`:** every 64-bit Rust link (`--rust`, `--rust-check`, `--retire`) writes `DIR/retire.json`: the retired modules,
+  their cargo features (`retired_ls_common`, `retired_host_*`), the alias rows and the linker arguments made from them (`linkArgs`, the
+  same list its own clang++ line now uses). Empty lists without `--retire`. The `RETIRE` table stays in link-build, the one source.
+- **`tools/spike-build.mjs`:** reads `DIR/retire.json`; passes the retired cargo features to the crate (own cargo folder
+  `build/rust-game-r<6 hex>` when there are any, so the normal spike's is not rebuilt), the aliases to the link (a response file
+  `build/spike/<NAME>.link.rsp`, `SUMMONER_LINK_RSP`), and the alias rows to the `.addr` (`writeX64AddrTable`'s fourth argument, as
+  link-build). A folder whose `defines.txt` has a `RUST_*_RETIRED` but no `retire.json` is refused (linked before this change).
+  What the retire link leaves out (the retired bodies; libjpeg's objects with `host_jpeg`) is already absent from `objs-x64.rsp`.
+- **`src/rust/game/build.rs`:** `SUMMONER_LINK_RSP` set: `cargo:rustc-link-arg-bins=@<file>` (and a rerun when it changes). Unset: the
+  link line as before.
+- **`tools/init-trace.mjs --main`:** also a breakpoint on the C entry `main` (below).
+- **`tools/exe-objects.mjs` (`normalName`):** a Rust symbol's crate hash is dropped (the v0 disambiguator `Cs<base62>_`, the legacy
+  `17h<16 hex>E`). link-build builds the crate as a staticlib and spike-build as an rlib, and the two compiles get other hashes: without this,
+  `globals-image-diff.mjs` called the same function (`pathfinding::host_ds::ds_rs_unshimmed`, in `ds_rs_vt_B/D/L/P`'s unused slots) two
+  places, and Rust switch tables "only in A" and "only in B" (Observed on `ui_screens-menus`; after the change 0 only in A or B).
+
+### Checks (Observed, 2026-12-23)
+
+| Check | Result |
+|---|---|
+| normal spike unchanged: `link-build --rust --out build/s15r`, then spike-build of 60b12cbb (its `build.rs` and script) and of this branch | both link; the two `.addr` are byte-identical (8,783 rows); the two exes differ in 2 bytes (the PE header's and the debug directory's time stamps) |
+| `.addr` against link-build's | the Sum.exe address and size columns are identical for the normal pair and for the retire-80 pair |
+| retire-80: `link-build --retire <80> --out build/s15r80` | unresolved 0, multiply defined 0; `retire.json`: 80 modules, 84 aliases, 9 cargo features |
+| retire-80 cargo exe (`spike-build --from build/s15r80`) | links, PE header right (base 0x400000, not large-address aware, no high-entropy VA), 8,783 `.addr` rows |
+
+Branch commit 7dde9b3e (plus the exe-objects change); toolchain as in AGENTS.md.
+
+### Ten scenarios, link-build's retire-80 exe (`ret`) against the cargo exe (`car`)
+
+Both exes of the same commit, one after the other in one game slot, windowed; `repro-run --pixtrace 60 --gltrace --grtrace --tableimage
+--filetrace --globalsimage --startuplists`, `#ini` ExperimentalLog, ScreenTrace(+Draws), SoundTrace, DsTrace, HostTrace, MovieTrace and
+MovieSilent=1 (round 14's `one14.sh`, with `movietrace.txt` added to its file list). Judged with round 14's `judge14.mjs` (pair `ret:car`),
+`host-trace-diff.mjs`, `cmp` of the movie traces and the captures' md5.
+
+| Scenario | What it covers | Frames | Verdict |
+|---|---|---|---|
+| `walk-masad` | a level, walking | 4,800 | identical |
+| `localize-levels` | several level loads | 4,200 | identical |
+| `combat-golems` | combat | 5,400 | identical |
+| `tiger-fight` | a boss | 6,600 | identical |
+| `ui_screens-menus` | the menus | 1,800 | identical (10 captures) |
+| `writer-inv-basic` | in-game screens (inventory) | 2,100 | identical (14 captures) |
+| `writer-dialogue-azha` | a conversation | 2,400 | identical (8 captures) |
+| `ls_core-save-load` | a save and a load | 5,400 | identical (54 script events) |
+| `writer-states-credits-debughelp` | a movie (`geeks.bik`, MovieSilent) | 1,800 | identical; MovieTrace byte-identical (8,034 lines, `C 4548 4548 3483 0`) |
+| `writer-lights-fire-vulkan` | Vulkan | 1,100 | identical but the globals image (below) |
+
+In all ten: the state trace identical (`trace-diff`; the bytes too outside the `# cost` lines), PixTrace, GlTrace, GrTrace, FileTrace and the
+table image byte-identical, the screen trace, the start-up lists and the sound trace the same by their tools. The Vulkan run logged no validation line (the layer was not
+asked for: no `--vkvalidate`).
+What differs, and why it is not the exes:
+- **HostTrace:** 7 of 10 differ only in the focus events: `SetWindowPos game HWND_BOTTOM` (focus lost, `modern_window_activate`) and
+  `HWND_TOP ... SWP_NOACTIVATE` (focus gained), present in one run and not the other or at another frame. Every other line is identical.
+  Inferred cause: other game windows opening in the other slots (two of my runs at a time, and other agents').
+- **Sound:** 4 scenarios differ only in device answers (`snd_play_3d ... = s-1` against `= s70`: no voice free at that moment); the game's
+  calls are the same (`sound-trace-diff --top`). DsTrace differs in 4 (real time; round 14's rule: not counted).
+- **Globals image:** in the nine OpenGL runs only the round 14 judge's expected objects (`install_path`, which holds the exe's name; the
+  `rs_*_counters`; a Rust switch table of relative offsets, which is code layout). In the Vulkan run also the `vk*` dispatch pointers
+  (about 90 objects) and more counters: they differ the same way between two runs of **one** exe (`ret` against `ret`, `car` against `car`,
+  a second pair of runs: Observed), because the Vulkan DLLs load below 4 GB at another address each run and the tool reads such a word as a
+  number. So no difference of the exes; judge14's expected list lacks them (`requests.md`).
+
+### Who runs first in the cargo exe (Observed with `init-trace.mjs --main` on all four exes, and the disassembly)
+
+1. `WinMainCRTStartup` (llvm-mingw's `crt2.o`, RVA 0x1000) and `__tmainCRTStartup`: the C runtime's set-up, then `_initterm` (no C
+   initialisers of ours: `init-order.mjs` lists no `crt` entries) and `__main`, which runs the `.ctors` list once (it sets `initialized`).
+2. The **87 static initialisers**, in the predicted order (the `.ctors` list from its last entry to its first, reverse link order). The
+   same 87 names in the same order in link-build's `--rust` exe, the cargo exe built from it, the retire-80 exe and the retire-80 cargo exe
+   (the retired modules keep their initialisers). First libc++'s `_GLOBAL__I_000100` (`chrono.cpp`), then 5 glue units
+   (`modern/rust_parse_strings`, `_objects`, `_ls_wolong`, `_level_load`, `_ai_think`), 15 `vsdk/` units, 66 `game/` units, `game/ai.cpp` last.
+   No Rust code runs before `main`: the crate has no initialisers.
+3. **`main`**: in link-build's exes MinGW's own (`crtexewin.c`, linked late: RVA 0x4fbe20 in `--rust`, 0x3af1a0 in retire-80); in the cargo
+   exe the Rust `main` of `src/rust/game/src/main.rs` (RVA 0x1460, right after the C runtime's start-up code). It is entered after all 87.
+   rustc puts a call of `__main` at its start (0x401473), which returns at once.
+4. `main` reads `GetStartupInfoA`, `GetModuleHandleA`, `GetCommandLineA` and calls **`WinMain`** (the C++ `game/summoner.cpp`, 0x43e5e0 in
+   Sum.exe). From there the C++ owns the start: the ini, the log, the window, `MainLoop`.
+
+So today the cargo exe's start-up order is the C runtime's, and Rust owns only the step between the C runtime and `WinMain`. For the startup
+lane (Inferred): the 87 initialisers (of which the start-up slots) can become one ordered Rust list called from the Rust `main` before
+`WinMain`; with no C++ initialiser left, `__main` finds an empty list, and the order the list keeps is the observed one above.
+
+### Runs and folders
+
+Game folders `rebuilt-test` and `rebuilt-test2` (two runs at a time), 16:39 to 17:02; exes copied in as `Sum-spikeret-<a..d>`, `Sum-spikecar-<a..d>`
+with their `.addr` and removed by those names after each scenario; `ls_core-save-load`'s `quicksave.sav` put back after each build. The
+`init-trace` runs held a game slot but used no folder. Runs from before the crash of 16:15 were discarded; all of the above is from after it.

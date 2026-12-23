@@ -498,6 +498,13 @@ rlib. The tool runs `cargo build --release --offline` and writes `build/spike/<N
 `Sum-exp-clang-x64-spike`) and its `.addr`. `--std` links Rust's std (the crate's feature `std`). Observed 2026-12-15:
 the walk-masad trace is identical to link-build's `--rust` exe.
 `tools/addr-table.mjs` (`writeX64AddrTable`) is the x64 `.addr` writer, moved out of link-build and shared by both tools.
+*Added 2026-12-23 (round 15 step 0; `src/rust/notes/spike.md`, last section):* DIR may be a `link-build --retire` folder. Every 64-bit
+Rust link of link-build now writes `DIR/retire.json` (the retired modules, their cargo features `retired_*`, the `/alternatename` alias
+rows and the linker arguments made from them; empty lists without `--retire`), and spike-build passes the same to cargo: the features to
+the crate (own target folder `build/rust-game-r<6 hex>`), the aliases to the link as a response file (`build/spike/<NAME>.link.rsp`,
+`SUMMONER_LINK_RSP` in `src/rust/game/build.rs`) and the alias rows to the `.addr`. A `--retire` folder without `retire.json` (linked
+before) is refused. **Observed 2026-12-23:** the retire-80 cargo exe links and plays 10 scenarios as link-build's retire-80 exe in every
+trace; a normal spike gives the same `.addr` byte for byte as before the change.
 
 ## `tools/data-to-rust.mjs` and `tools/glue-collapse.mjs` (round 12's pilots)
 
@@ -1102,7 +1109,9 @@ Round 13's step 0, items 4, 5 and 8 (`src/rust/notes/startup.md`, `src/rust/note
 **`node tools/init-trace.mjs EXE [--all]`:** the static initialisers' order observed by running. It builds `tools/init-trace.cpp` (a small
 debugger) into `build/init-trace`, starts the exe with a breakpoint on every initialiser `init-order.mjs` lists and on `WinMain`, and ends it
 at `WinMain`: no window, no game code, no test folder (FFmpeg's DLLs from `FFMPEG_DIR`). Exit code 0 when each ran once, all before
-`WinMain`, in the predicted order. It starts an exe, so it runs under the game lock in a round.
+`WinMain`, in the predicted order. It starts an exe, so it runs under the game lock in a round. *Added 2026-12-23 (round 15 step 0):*
+`--main` also stops at the C entry `main` (MinGW's in link-build's exe, the Rust one of `src/rust/game` in spike-build's) and prints after
+how many initialisers it was entered; exit code 0 then also needs `main` entered after all of them and right before `WinMain`.
 
 **The start-up lists:** `[Debug] StartupLists=1` (`src/decomp/modern/startup_lists.cpp`) writes `agent\startuplists.txt` at `WinMain`
 (`StartupListsFile`): the command-line parameters in list order, the console commands with their callbacks, and the window list.
@@ -1119,6 +1128,10 @@ callbacks). `repro-run.mjs --startuplists` writes `TRACE.startup.txt`.
   any other word by its bytes), an address without a name reported. Keep a copy of the exe with each image: an image read with another
   build's exe is nonsense. *Added 2026-12-21 (helper_b):* keep the exe's `.map` beside the copy too. Without it the tool cannot recognise
   the Rust statics, so every object moved to Rust shows as "only in A" and is not compared (**Observed**: the editor's 161 objects).
+  *Added 2026-12-23 (round 15 step 0):* Rust names are matched without their crate hash (`normalName` in `exe-objects.mjs` drops the v0
+  `Cs<base62>_` and the legacy `17h<16 hex>E`), so a link-build exe (the crate as a staticlib) and a spike-build exe (an rlib) can be
+  compared. Words that point into a DLL loaded below 4 GB (the Vulkan `vk*` dispatch pointers) are read as numbers and differ between two
+  runs of one exe (**Observed**, `writer-lights-fire-vulkan`).
 - `--constants --exe-a EXE --exe-b EXE`: the same for the read-only data, from the exe files.
 - `--moved` lists the objects that are C++ in one exe and Rust in the other. Read-only objects are compared in the images too (from
   the exe file, relocated to where the exe was loaded).
