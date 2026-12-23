@@ -148,7 +148,9 @@ try {
     if (mode && /^\s*exclusive\s*$/i.test(mode[1])) text = setIni(text, "Display", "Mode", "Window");
   }
   text = setIni(text, "Game", "SkipIntroMovies", "1");          // frame mode routes key presses to the frame loop
-  text = setIni(text, "Experimental", "Autosave", "0");
+  // Autosave off, unless the scenario names [Experimental] Autosave itself (round 14 features lane, 2026-12-23:
+  // tools/repro/features-autosave-levels.txt; before, every scenario's Autosave=1 was overridden here).
+  if (!iniLines.some(([sec, k]) => sec.toLowerCase() === "experimental" && k.toLowerCase() === "autosave")) text = setIni(text, "Experimental", "Autosave", "0");
   writeFileSync(ini, text, "latin1");
 
   mkdirSync(join(game, "savetest"), { recursive: true });
