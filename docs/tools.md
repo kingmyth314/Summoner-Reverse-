@@ -1236,7 +1236,7 @@ cargo feature `host_features`; notes `src/rust/notes/features_host.md`). `[Debug
 | Tool or key | What |
 |---|---|
 | `node tools/rust-features-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the features' pure part (`features/pure.rs`: the widescreen placement and shifts, the cheats' clamp and experience rounding, the game options' thresholds, autosave's clamps, name match, slot choice and clock, the level reverb's flags and parse, the frame cap and field of view, the hi-res headers and scaling) against the C++'s formulas (`features/difftest.cpp`, the game build's clang flags), out of the game; `--mutate` runs the negative controls (29 mutants of `pure.rs`), each must be caught. Output `build/features-difftest` |
-| `[Debug] RustFeaturesFault=1..3` (test only) | a planted fault in the Rust features: 1 `ui_gr_bitmap` draws one pixel right of the shift (the call only), 2 the autosave description's slot number one higher, 3 the experience multiplier truncates instead of rounding. Not logged (experimental.log is one of the witnesses) |
+| `[Debug] RustFeaturesFault=1..3` (test only) | a planted fault in the Rust features: 1 the widescreen clip one pixel right of the shift (`gr::ui_set_clip`'s call only), 2 the autosave description's slot number one higher, 3 the experience multiplier truncates instead of rounding. Not logged (experimental.log is one of the witnesses) |
 | `tools/repro/features-*.txt` | four scenarios with the features' keys on (widescreen in a 1600x900 window, autosave over three level changes and a timer, cheats in a fight, the other keys at once) |
 
 ### Round 13, the list box (added 2026-12-21, the listbox porter)

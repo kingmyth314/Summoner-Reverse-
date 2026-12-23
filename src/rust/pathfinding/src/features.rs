@@ -12,8 +12,8 @@
 //! - `hooks`: exp_frame_begin / exp_frame_end / exp_level_loaded (exp_hooks.cpp);
 //! - `pure`: the arithmetic and decisions the difftest checks (tools/rust-features-difftest.mjs).
 //!
-//! `[Debug] RustFeaturesFault=1..3` (test only) plants a fault in the Rust: 1 the widescreen wrappers' bitmap call one pixel to the
-//! right (the forwarding only), 2 the autosave's slot number in its description one higher, 3 the experience multiplier truncates
+//! `[Debug] RustFeaturesFault=1..3` (test only) plants a fault in the Rust: 1 the widescreen clip set one pixel to the
+//! right (gr::ui_set_clip's call only), 2 the autosave's slot number in its description one higher, 3 the experience multiplier truncates
 //! instead of rounding. Each must show in the witnesses (the notes).
 #![allow(clippy::missing_safety_doc)]
 

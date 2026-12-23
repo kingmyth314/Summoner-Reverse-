@@ -1,11 +1,11 @@
 # testsaves/13-azha-the-archlich.sav (the Wolong caverns; Joseph, Flece, Rosalind)
 # Round-14 stage 2 features lane, 2026-12-22, WRITTEN WITHOUT A RUN (src/rust/notes/features_host.md). [Cheats] (experimental/cheats.cpp,
-# features/cheats.rs): XpMultiplier=1.5 on the kills of writer-harm-monsters-fight.txt's fight (the party beside a Blue Minotaur, then
+# features/cheats.rs): XpMultiplier=1.3 on the kills (250 x 1.3 is 324.99998 as a float: rounded 325, truncated 324) of writer-harm-monsters-fight.txt's fight (the party beside a Blue Minotaur, then
 # Frozen Bone Knights, fighting by its own AI), the gold key (F7, +250 gold) twice and the skill point key (F8, +2) once on the selected
 # member, through the host's key handler. The state trace carries each member's experience and the party's gold. Harness: npcgoto only.
 # Compare RustHost=0 with 1 in one --rust exe, and settled with --rust: state, experimental.log (without the tick column). Planted fault 3
 # (RustFeaturesFault=3, rounding) must show in the state trace's experience. 3,300 frames = 55 s.
-#ini Cheats XpMultiplier=1.5
+#ini Cheats XpMultiplier=1.3
 #ini Cheats GoldKey=F7
 #ini Cheats GoldAmount=250
 #ini Cheats SkillPointKey=F8

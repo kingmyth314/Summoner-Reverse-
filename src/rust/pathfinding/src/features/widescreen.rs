@@ -99,9 +99,7 @@ pub unsafe extern "C" fn ui_gr_bitmap(bm: c_int, x: c_int, y: c_int, mode: u32) 
     if draw_hook().is_some() {
         hook(b'b', bm, core::ptr::null(), &[x, y, draw_dx(), draw_dy()], &[], &mode);
     }
-    let dx = draw_dx();
-    let planted = if fault() == 1 && dx != 0 { 1 } else { 0 }; // planted fault 1: one pixel to the right, the call only
-    gr_bitmap(bm, x + dx + planted, y + draw_dy(), mode);
+    gr_bitmap(bm, x + draw_dx(), y + draw_dy(), mode);
 }
 
 #[export_name = "_Z15ui_gr_bitmap_exiiiiiiiN2gr4ModeE"]
@@ -184,7 +182,8 @@ pub unsafe extern "C" fn ui_set_clip(x: c_int, y: c_int, w: c_int, h: c_int) {
     if draw_hook().is_some() {
         hook(b'c', -1, core::ptr::null(), &[x, y, w, h, dx, dy], &[], core::ptr::null());
     }
-    gr_set_clip(x + dx, y + dy, w, h); // clears exp_ws_clip_shifted
+    let planted = if fault() == 1 && dx != 0 { 1 } else { 0 }; // planted fault 1: the clip one pixel right, the call only
+    gr_set_clip(x + dx + planted, y + dy, w, h); // clears exp_ws_clip_shifted
     exp_ws_clip_shifted = (dx != 0 || dy != 0) as c_int;
     CLIP_DX = dx;
     CLIP_DY = dy;
