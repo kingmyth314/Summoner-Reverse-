@@ -81,6 +81,22 @@ defines `cpp_gl_shim_glBegin` and `gl_shim_pre_glBegin`, not `gl_shim_glBegin`; 
 `_Z30cpp_gr_opengl_set_pixel_formatP5HDC__` and calls the public name; the Rust library defines `gl_shim_glBegin`,
 `gl_shim_glGetString` and `_Z26gr_opengl_set_pixel_formatP5HDC__`.
 
+## In the game (game2's acceptance, R14 `game2/results/gl2-SUMMARY.txt`)
+
+**Observed 2026-12-23** (9db02ca9; game2's builds: settled, `--rust`, `--rust-check`, each `unresolved 0`; OpenGL, the test folders'
+borderless window; every trace on, `HostTrace` too), stage 1's 18 OpenGL scenarios (fog by console twice, lightmaps, `walk-masad`,
+`writer-tex-formats`, two save and reload scenarios, level changes, fights, effects, the world map, menus, a cutscene, `levels48`):
+- `RustHost=0` against `1` in the same `--rust` exe: **18 of 18 identical** in every instrument (state, PixTrace, GlTrace, GrTrace,
+  screen, tables, files, globals, start-up lists, captures; the host trace apart from the focus lines, as in game2's smoke).
+- settled against `--rust`: 16 of 18 identical; `writer-tex-formats` (state from frame 596, then pix, GL, Gr) and
+  `writer-sound-level-change` (one PixTrace picture, 2:960, GL the same) differ. In both `RustHost=0` equals `1`, and `RustHost=0` runs
+  the C++ shims, which are the settled build's: so the difference is not the forwarding's (Inferred); whether it is run-to-run noise
+  is asked of game2 (Unknown at the time of writing). settled against `--rust-check`: the same two and `writer-fxs-snow-luminar`
+  (state from 2103).
+- The faults (`walk-masad`, `game-lightmaps-walk`, `writer-2d-worldmap`): **9 of 9 caught** by PixTrace from the first picture
+  (frame 60) and by the captures; GlTrace identical in 8 of 9. In `walk-masad` under fault 1 the state trace diverges at frame 3022 and
+  GlTrace follows from 3021: a different picture changed what the game did later (Unknown how; faults 2 and 3 did not).
+
 ## Not here
 
 - The check-mode recorder (`gls_*`) and both GlTrace writers: instruments, C++ until the switch (plan step 0 item 7).
