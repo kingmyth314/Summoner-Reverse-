@@ -1449,6 +1449,18 @@ writer (`src/rust/pathfinding/src/ds_trace.rs`, `RUST_DS_TRACE`). `[Debug] RustT
 (12)] [--frames F (400)] [--seed S] [--keep]` runs the real shims out of the game (mmio, ACM, DirectSound without
 playing, a timer thread refilling a buffer) in both modes and checks the files are identical, each fault is caught, and
 `RustTraces=0` / `1` write one file. **Observed** 2026-12-22: 12 runs identical, the three faults caught; in the game, 13 sound scenarios (`--rust`, `RustTraces=2`) byte-identical and each fault caught on two.
+*Round 14, stage 2 (ds2, 2026-12-22; `src/rust/notes/ds_host.md`):* in `--rust` builds the shims themselves are Rust
+(`src/rust/pathfinding/src/host_ds.rs`, `RUST_HOST_DS`): the proxies and their method tables, ACM, mmio, the timer and every
+argument word of the log's lines. `[Debug] RustHost=0` (and check mode) runs the C++ shims (`cpp_ds_shim_*`) in the same exe,
+so `DsTrace` of `RustHost=0` and `1` compares the two hosts. `[Debug] DsReadBack=1` (test only, both hosts, needs `DsTrace`)
+asks the device back after each Set call (volume, pan, frequency, format, the 3D buffer's and the listener's values, an EAX
+property) and writes the answer on the Set's line after its result: ` rb 0x<hr> <values>`. `[Debug] RustDsFault=1..3` (test
+only, the Rust host) plants a fault: 1 the device gets a volume 100 off (seen only with `DsReadBack`), 2 the z word of
+`ds3db.set_position` left out, 3 a seek from the start lands 2 bytes further. `node tools/rust-host_ds-difftest.mjs [--runs N
+(8)] [--frames F (300)] [--seed S] [--fmt N (200000)] [--no-run] [--keep]` checks the method tables against `vsdk/snd/ds.h` by
+method name, the number words against the C runtime, and out of the game (real devices, nothing played) that the log of
+`RustHost=0` and `1` is byte-identical in deterministic runs, each fault is caught, the timer-thread runs' `RustTraces=2`
+pairs are identical, and the `--retire host_ds` form equals `RustHost=1`. **Observed** 2026-12-22: all of these passed (4 + 2 + 4 + 2 runs, 200,000 numbers, 44 slots).
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
