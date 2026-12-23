@@ -14,7 +14,6 @@
 #![allow(clippy::missing_safety_doc, static_mut_refs)]
 
 use super::ffmpeg::*;
-use super::sys::mvs;
 use super::sys::*;
 use core::ffi::{c_char, c_int, c_void};
 use core::mem::MaybeUninit;

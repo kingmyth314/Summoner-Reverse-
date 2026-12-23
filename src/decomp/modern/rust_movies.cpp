@@ -96,7 +96,7 @@ void mv_d3d_begin()
 long mv_d3d_lock() { return (long)IDirectDrawSurface7_Lock(d3d_back_surface, NULL, &mv_desc, DDLOCK_WAIT | DDLOCK_WRITEONLY, NULL); }
 void mv_d3d_restore() { IDirectDrawSurface7_Restore(d3d_back_surface); }
 void mv_d3d_unlock() { IDirectDrawSurface7_Unlock(d3d_back_surface, NULL); }
-const long mv_d3d_codes[] = { (long)DDERR_SURFACELOST, (long)DD_OK };
+extern const long mv_d3d_codes[] = { (long)DDERR_SURFACELOST, (long)DD_OK };
 // The locked surface: its pointer, pitch and pixel format (flags, bits, the red and green masks; DDPF_RGB).
 void mv_d3d_desc(void **dest, int *pitch, unsigned *pf)
 {

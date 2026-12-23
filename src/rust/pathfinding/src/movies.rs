@@ -8,7 +8,7 @@
 //! - `sys`: the calls out (C runtime, kernel32, winmm, the glue's settings and log).
 //!
 //! The public Bink names are defined here (host-cnames.md rule 1): each picks the side by `[Debug] RustHost`
-//! (0: the C++'s `cpp_Bink*`, 1: the Rust), except under `retired_movies` (link-build --retire movies), where only the
+//! (0: the C++'s `cpp_Bink*`, 1: the Rust), except under `retired_host_movies` (link-build --retire movies), where only the
 //! Rust is left. movie_play / movie_blit_frame keep their C++ names in the glue, which picks the side the same way.
 //! RustHost is read once at start-up, so a handle is always opened and closed by the same side.
 #![allow(clippy::missing_safety_doc, non_snake_case)]
@@ -21,7 +21,7 @@ pub mod play;
 
 use core::ffi::{c_char, c_int, c_void};
 
-#[cfg(not(feature = "retired_movies"))]
+#[cfg(not(feature = "retired_host_movies"))]
 extern "system" {
     fn cpp_BinkOpen(name: *const c_char, flags: u32) -> *mut c_void;
     fn cpp_BinkClose(bink: *mut c_void);
@@ -33,14 +33,14 @@ extern "system" {
     fn cpp_BinkSetSoundSystem(open: *mut c_void, param: u32) -> c_int;
 }
 
-/// RustHost=0: the C++ host (never under retired_movies).
+/// RustHost=0: the C++ host (never under retired_host_movies).
 #[inline(always)]
 fn cpp_side() -> bool {
-    #[cfg(not(feature = "retired_movies"))]
+    #[cfg(not(feature = "retired_host_movies"))]
     {
         crate::glue::rust_host() == 0
     }
-    #[cfg(feature = "retired_movies")]
+    #[cfg(feature = "retired_host_movies")]
     {
         false
     }
@@ -48,7 +48,7 @@ fn cpp_side() -> bool {
 
 macro_rules! side {
     ($cpp:ident ( $($a:expr),* ), $rs:expr) => {{
-        #[cfg(not(feature = "retired_movies"))]
+        #[cfg(not(feature = "retired_host_movies"))]
         if cpp_side() {
             return $cpp($($a),*);
         }
