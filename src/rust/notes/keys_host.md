@@ -78,6 +78,35 @@ XInput loading and the frame path with no pad connected run.
 
 Results: see "Acceptance" below.
 
+**A finding of the C++ (Observed 2026-12-22, keys-editor-console, both hosts alike):** an ignored `[ConsoleKeys]` line (there:
+`Numpad9=`, an empty command) is logged at every reload, `load_console_keys`'s "only on a change" rule covers its count line only. The
+log is in the watched folder, so each such line starts the next reload: the watcher rereads the sections about every 150 ms for the
+whole run (72 "ignored" lines in a 1,200-frame run). Kept as it is (the reference's behaviour); harmless except for the log's size
+(Inferred). Not in game-bugs.md: it is our host's, not the game's.
+
 ## Acceptance
 
-(filled in when game2's results are in)
+**Builds (Observed 2026-12-22, on 2b22abd9 = e2e56b0c + helper 98ab1ea8, 9e96e175 + this lane):** x64 `--rust`, `--rust-check`
+and `--retire host_keys`: `unresolved 0; multiply defined 0`; the retired exe keeps 0 bytes of `keys.cpp` and `controller.cpp`
+("retired host_keys: .text kept modern/keys.cpp 0, experimental/controller.cpp 0, modern/rust_host_keys.cpp 664 bytes"). VC6
+`--config experimental` and 32-bit clang `--config experimental --compiler clang`: `unresolved 0; multiply defined 0` (the two C++ files
+changed only under the new defines; no shared header changed, so the sweep's bytes cannot move: Inferred, the sweep not run).
+`llvm-nm`: `modern_keys.obj` defines `cpp_modern_key_bind` ... and no public name, `modern_rust_host_keys.obj` the public names and
+the two exports.
+
+**The game (game2, 2026-12-22 23:49 to 2026-12-23 00:15; `R14/game2/results/keys-SUMMARY.txt`; Observed):** the `--rust` exe of
+2b22abd9, settled = main e2e56b0c's. 14 scenarios (the four `keys-*` and ten that use the test folders' `[KeyBindings]` or
+`[ConsoleKeys]`), kinds settled, `RustHost=0`, `RustHost=1`: **42 of 42 comparisons identical** on every instrument the judge reads
+(state, PixTrace, the screen trace, GlTrace, GrTrace, the file, sound and table traces, the globals image, the start-up lists,
+captures). HostTrace: identical, or identical without the focus lines that parallel runs change (game2's filter). The log compares:
+experimental.log's `controller:` lines identical (the grep also caught the `rust conversation` counter lines, which follow the wall
+clock); summonerfix.log's key lines identical except the number of "console keys: ignored" lines (64 against 69: the watcher's
+feedback above, timed by the wall clock). In the runs: Mouse4 cycled the party, V opened the automap (screen 3), R the inventory
+(screen 1), the editor key logged on and off, both console keys ran, fast mode logged on and off. Unknown: whether Q's left click
+reached a walkable point (the party did not move, in both hosts).
+
+**Planted faults (game2, against `RustHost=0`):** 1 caught on keys-bindings-mouse (state from frame 801, V gives N instead of M) and
+keys-controller-ini (state from frame 201: the folder's Tab=S gives D); not on writer-hud-keys, whose `#ini` lines make S and Tab
+identity bindings, which the fault leaves alone. 2 caught on ai-console (state from frame 1,882, PixTrace, the screen trace: the AI
+commands run on the wrong keys). 3 caught on keys-speed-badge (PixTrace at 180 and 240, 2 cells each, GlTrace the same; the capture
+ks-fast: "FAST x5"); its state trace stays the same, as expected under FixedFrameTime.
