@@ -1,0 +1,40 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; no fight)
+# Round 14 stage 2 (the keys lane, 2026-12-22), WRITTEN WITHOUT A RUN. [Debug] ScriptEditorKey (keys_msg_handler: game_flags
+# 0x80 toggled in play, state 4) pressed twice, and [ConsoleKeys] commands with a visible effect (chance_gold, max_skills),
+# one bound by a hex code (0x4f = Numpad1) and one key with an empty command (ignored with a log line). The witness: the state
+# trace, the screen trace and the log's "script editor on/off" and "console key:" lines, [Debug] RustHost=0 against 1 in one exe
+# (src/rust/notes/keys_host.md). 1,200 frames = 20 s.
+#ini Debug ScriptEditorKey=NumpadSlash
+#ini ConsoleKeys 0x4f=chance_gold 1
+#ini ConsoleKeys Numpad3=max_skills
+#ini ConsoleKeys Numpad9=
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceLast=1200
+atframe 100
+info
+party
+atframe 200
+postkey NumpadSlash
+atframe 280
+info
+capture ke-editor-on
+atframe 300
+postkey NumpadSlash
+atframe 380
+info
+atframe 440
+postkey Numpad1
+atframe 520
+postkey Numpad3
+atframe 600
+postkey Numpad9
+atframe 680
+postkey S
+atframe 760
+info
+capture ke-skills
+atframe 780
+postkey Esc
+atframe 1200
+info
+party
