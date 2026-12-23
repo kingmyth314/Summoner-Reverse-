@@ -7,11 +7,12 @@ nav_order: 6.1
 # The full Rust port: plan (draft, 2026-12-15)
 
 {: .important }
-**State on 2026-12-22 (Observed unless marked).** The plan below has been running since 2026-12-15 *(its summary said "Nothing on it has
+**State on 2026-12-23 (Observed unless marked).** The plan below has been running since 2026-12-15 *(its summary said "Nothing on it has
 started")*. Rounds 1 to 13 put 103 modules, the game's and the engine's data and the test harness in Rust, 4,899 functions by the rounds' own counts;
 in round 13's batch every Rust build played the 416 non-editor scenarios as the C++ reference does, apart from known classes
-([round 13](rust-port.md#parallel-round-13-2026-12-21-to-22)). What remains (**Inferred**): round 14 (the host), round 15 (the glue), then
-the switch. Three
+([round 13](rust-port.md#parallel-round-13-2026-12-21-to-22)). Round 14 put the host in Rust, each part behind `[Debug] RustHost`, and its batch of 421 scenarios
+played the same on every Rust build ([round 14](rust-port.md#parallel-round-14-2026-12-22-to-23)). What remains (**Inferred**): round 15 (the glue, the stubs, the
+harness leftovers), then the switch. Three
 answers of the owner replaced parts of this page: one removal of all C++ at the end instead of module by module (2026-12-17), the script
 editor ported (2026-12-15), SummonerFix after the switch and incorporated into the game's own code (2026-12-20). The page stays as written,
 with notes where it was overtaken; the current order is in [Next](#next).
@@ -292,7 +293,7 @@ undone, finished or decided before the project is called done. The lead adds to 
 | `[Debug] FillAlloc` and `AllocTrace` (round 12): a hook in the allocators of every 64-bit build, active under repeatable runs only | 2026-12-20 (the owner's rule) | decide whether the Rust game keeps them (one load and branch per allocation); otherwise they go with the harness |
 | `[Debug] TableImage` and `GlobalsImage` (round 12): hooks after `GameInit` and each level load, off unless set | 2026-12-20 (the owner's rule) | they go with the harness, or stay as a debug check that costs nothing when off |
 | `[Debug] PlantCrash` (round 12): a deliberate crash at a frame, repeatable runs only | 2026-12-20 (the owner's rule) | goes with the harness; confirm the player build never sets it |
-| The planted-fault keys of the Rust modules (`[Debug] Rust<Module>Fault`, rounds 1 to 12) | 2026-12-13 onward (the owner's rule) | taken out of the Rust before the switch, with the check-mode glue |
+| The planted-fault keys of the Rust modules (`[Debug] Rust<Module>Fault`, rounds 1 to 14, the host parts' included) | 2026-12-13 onward (the owner's rule) | taken out of the Rust before the switch, with the check-mode glue |
 | Empty protected constructors added to C++ headers under `RUST_<MODULE>` defines (round 12: `vstring.h`, `console.h`, `cmdline.h`, `camera_sequence.h`), for the reference copies | 2026-12-20 | they go with the C++ (the class layout is unchanged; checked by `static_assert`) |
 | The script editor's input fix (round 12, 64-bit build): limited to agent mode (`[Debug] Agent=1`) | 2026-12-20 (lead; the owner is asked whether players get it) | the owner decides; *done in Rust too (round 13 stage 1, e0ac693b), with the same gate*. **Owner, 2026-12-21:** the editor is built for all versions; after everything works in Rust, as a feature with its own setting (the gate becomes that setting; for the original exe through SummonerFix, which goes into the game's code after the switch). Testing keeps agent mode until then |
 | C++ start-up slots that only call a unit's Rust start-up function (round 13; *proved on three units in stage 1*, `RUST_INIT_<UNIT>`; *61 slots after stage 2, 2026-12-22*) | 2026-12-21 (lead) | they go with the C++; the Rust exe then calls the functions itself in the same order |

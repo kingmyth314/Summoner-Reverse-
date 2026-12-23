@@ -39,6 +39,10 @@ Of the game's own functions, the Character constructor and destructor, `obj::~ob
 stay C++ (the lanes' census); the Direct3D and Glide draw lists, the movie functions and `gr_opengl_set_pixel_format` go with the host
 (round 14).
 
+*Updated 2026-12-23 (round 14, Observed):* the host is in Rust behind `[Debug] RustHost` (the shims' forwarding, display, keys, movies,
+Vulkan, features, libjpeg). What is still C++ outside `game/` and `vsdk/` and not behind a switch: [host-census-r14.md](host-census-r14.md)
+(the OpenGL recorder, the trace writers' entries, the sound shims' handle table, the harness hooks, `operator new[]`), plus the glue (round 15).
+
 ## Totals by answer
 
 | Answer | Bodies | Instructions | Small ones | Instructions |

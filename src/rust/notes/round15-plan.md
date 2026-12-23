@@ -1,0 +1,121 @@
+# Round 15: the glue, the stubs and the rest (plan, 2026-12-23; a draft for the owner's go)
+
+## Summary
+
+Round 15 is the last round before the switch. Its deliverable is **one exe built by cargo (`tools/spike-build.mjs`, the Rust entry `src/rust/game`, which owns
+`WinMain` and the start-up order) from a `--retire all` configuration, whose census finds no C++ of ours and which passes the full test**. It does not delete C++ from the normal builds: the owner's rule (2026-12-17) keeps every module's
+C++ as the reference until the switch, which is its own step after this round.
+
+The plan starts from a measurement, not from the glue count of 2026-12-20. On 2026-12-23 the rehearsal exe with every module that can be
+retired today (`--retire` 80, main ed35a7d8) still links this C++ (**Observed**, `tools/cpp-census.mjs --rest`, lists in the lead's round
+folder):
+
+| Part | Functions | Instructions | Its fate |
+|---|---|---|---|
+| reference bodies in 102 units, of the 38 modules `--retire` does not take yet | 1,664 | 107,859 | taken out: blocks placed so `--retire` covers all 103 modules |
+| game functions still to port (62 static initialisers, among them the 61 start-up slots; 28 trivial; 3 constructors and destructors; 5 bodies, 2 of them the Direct3D and Glide draw lists) | 98 | 3,382 | the slots become a Rust start-up list; the rest ported or stubbed |
+| multiplayer | 619 | 36,058 | stubs (owner question 2) |
+| Direct3D and Glide | 130 | 13,694 | stubs (owner question 2) |
+| the glue of the Rust modules (`modern/rust_*`, 115 units) | 9,684 | 57,067 | most vanishes when both sides are Rust (below) |
+| the shim layers' C++ (on the `--rust` build: the OpenGL recorder 58, the GlTrace entry 6, the DsTrace writer 7, the handle table and lock 13; the rehearsal exe has 7 fewer, not yet sorted) | 77 | 8,583 | the recorder goes with check mode; the rest to Rust |
+| the test harness and HostTrace (on the `--rust` build: sound-trace hooks 43, repro's rand, clock, alloc note, planted crash 7, HostTrace 3; the rehearsal exe has 8 fewer, not yet sorted) | 45 | 2,005 | to Rust first: a C++-free exe can only be tested through a Rust harness |
+| link support (`operator new[]`; `x64_stubs.c`, `clang_support`) | 1 | 1 | to Rust |
+| data: glue 317 variables (6.4 MB) and 154 constants, harness 101, host 51, game 61 (the start-up slots) and 8 constants, multiplayer 352, 26 live virtual tables | | | with their code |
+
+The glue, sorted by the census's rule of thumb (**Inferred** from names and callees, not read one by one):
+
+| Class | Functions | Instructions | Fate |
+|---|---|---|---|
+| D callbacks whose target is Rust (a Rust module calls another through C++ glue that now leads back to Rust) | 5,697 | 13,383 | rewired Rust to Rust; the glue vanishes |
+| B forwarders C++ to Rust | 2,075 | 2,689 | vanish once no C++ calls them |
+| G callbacks that touch only a field, data or the C runtime | 887 | 2,862 | become Rust accessors or vanish |
+| A reports, counters, initialisers (check mode's reports; the start-up slots) | 609 | 24,959 | reports go with check mode; initialisers become the Rust start-up list |
+| I into the host, harness or C runtime | 177 | 757 | rewired |
+| F into other C++, mixed | 134 | 728 | read one by one |
+| K helpers inside the glue | 114 | 2,235 | ported |
+| H into glue helpers | 53 | 5,375 | ported |
+| E into C++ still to port | 48 | 105 | follow their target |
+| J own work, no game call | 40 | 1,090 | ported |
+| C forwarders with work (over 40 instructions; the registry dump, audits) | 14 | 3,339 | ported or dropped with check mode |
+
+## Step 0 (serial, before any lane)
+
+0. **The test machine's sound first.** After the second desktop block (2026-12-23 14:37) every audio endpoint reads "not present"; golden
+   sound traces made before the owner restores the devices would be void.
+1. **Golden traces.** After the switch no settled build stands beside the Rust one. Freeze the settled build's traces of the batch now (state,
+   screen, Gr, Pix, Gl, sound, file, host, movie) as the reference, with the exe and its `.addr` kept beside them, and list what cannot be
+   golden: unpaced `DsTrace`, `Antialiasing=4`, `writer-wave-iona-vulkan`, the path grid and door records, the four scenarios that crash.
+2. **The reference tag.** `cpp-reference-2026-12-17` predates five rounds of changes to the C++ (the `cpp_*` renames, the settled values, the
+   host switches). Proposed: a new tag at the commit whose settled build made the golden traces (owner question 3).
+3. **Close the Unknowns that need the C++ or check mode to see:**
+   - the two `--rust-check`-only differences (`keys-bindings-mouse`, one extra random call from frame 423; `writer-ls-jadetemple-v2`,
+     pixels at 6,420 and 6,480; 3 of 3 each): the check glue running a side effect twice, or a real difference;
+   - the Vulkan shutdown lines missing under `RustHost=0`;
+   - `walk-masad`, where a blend factor fault changes the game state;
+   - the four scenarios that crash in every build.
+4. **The cargo exe from the rehearsal's objects.** `spike-build --from` the `--retire` 80 folder fails to link (**Observed** 2026-12-23: the
+   retired modules' names, first the Phoenix and Undead Rider functions, are undefined): link-build's `/alternatename` aliases for retired
+   modules are not passed to cargo's link. Fixed first, then a few scenarios played on that exe; from then on the acceptance builds it.
+5. **Check mode and the rewiring.** Check mode's C++-first replay may run through the class D callbacks. Verified on one stateful module
+   before the rewiring tool is designed; the rewiring sits under the `retired_*` cargo features, as the host parts' does, so `--rust` and
+   `--rust-check` keep their glue.
+6. **What a player reaches today** in the 64-bit Rust build when picking Multiplayer, and whether Direct3D or Glide can be selected at all
+   (**Unknown**; it decides whether the stubs change anything a player sees).
+
+## Lanes (Inferred sizes)
+
+**Stage 1: what the rest needs (about 6 agents).**
+- **harness:** the 43 sound-trace hooks, repro's `rand`, `srand`, clock, alloc note and planted crash, HostTrace, the DsTrace writer, the GlTrace
+  entry and the sound shims' handle table and lock in Rust; dual mode (`RustTraces=2`) as in round 14.
+- **retire_a, retire_b, retire_c:** retire rows for the 38 modules `--retire` does not take (**Observed**, link-build's defines against the
+  80): ai, ai_move, bitmaps, boss_ai, ca_mesh, camera, char_harm, char_motion, char_records, characters, ds_layer, ds_trace, engine_misc,
+  game_misc, game_sound, gl_backend, gl_trace, harness, input_os, levelrender, localize, ls_iona, ls_lenele, ls_temples, ls_wolong, ls_world,
+  mem_time, objects, parse_strings, pfgeom, registry, sndstream, sound_lib, ui_gadget, ui_window, vecquat, vfile, vfx. What holds each is
+  read again from the rehearsal's census (`retire.md`'s table of 2026-12-19 is stale: one live camera reference now, not three).
+  The largest: `living_entity.cpp` (131 bodies, 13,186 instructions), `parse` (43, 7,104), `gr_opengl` (44, 4,490).
+- **rewire tool:** a tool that finds each class D and B glue function, its Rust caller and Rust target, and rewrites the call Rust to Rust in a
+  branch the lanes of stage 2 then check; measured on two modules first.
+- **game:** acceptances, then the stage 1 gate (the batch on `--retire all-so-far`).
+
+**Stage 2: the glue and the stubs (about 8 to 10 agents).**
+- **glue lanes (5 or 6, by module groups):** the rewiring of classes D, B, G, I, E; classes H, J, K and F ported; the 26 live virtual tables
+  as `#[repr(C)]` tables; the variadic `modern_log` and `exp_log` replaced by non-variadic Rust once no C++ calls them.
+- **startup:** the 61 start-up slots and the other initialisers as one ordered Rust list, proved by `tools/init-trace.mjs` (the order stays
+  the original's).
+- **data:** the glue's, harness's and host's data objects, and the multiplayer and Direct3D and Glide data the stubs keep.
+- **stubs:** multiplayer, Direct3D and Glide as Rust stubs (owner question 2), and `src/link`'s C.
+- **game:** acceptances; at the merge the batch on four builds (settled, `--rust`, `--rust-check`, `--retire all`), dual, Vulkan with
+  validation, saves both ways, `Sum-orig.exe` loading a Rust save, and the golden traces against `--retire all`.
+
+**The done line:** `cpp-census --rest` on the cargo-built `--retire all` exe lists no C or C++ compiled from our sources, outside what the owner keeps
+(question 1), and that exe passes the merged batch and a desktop block.
+
+## How it is accepted
+
+As in round 14: each lane's difftest or dual mode, three planted faults caught in the game, the settled build against `--rust` and the
+rehearsal exe in every repeatable trace, Vulkan validation 0/0. New: the golden traces against `--retire all`, which is the comparison the
+switch will rely on.
+
+## Runs on the owner's desktop
+
+One block at the end of stage 2, as in round 14 (screen modes, brightness, movie sound), told to the owner first; only if the stubs or the
+glue lanes touch the host (Inferred: the rewiring does).
+
+## Time (Inferred)
+
+Stage 1 about 4 to 6 hours; stage 2 about 6 to 10 hours to merged; the batch about 10 hours. The rewiring is mostly mechanical, so the tool's
+first measurement on two modules sets stage 2's size; if the tool cannot rewrite a class, that class is read by hand and the round grows.
+
+## Questions for the owner
+
+1. **Where "no C++" ends.** Proposed: no C or C++ compiled from our sources. What stays: Windows' DLLs, the C runtime of llvm-mingw (the
+   Rust calls its `sprintf` so its lines match the C++'s byte for byte), FFmpeg's DLLs, the Vulkan loader. The alternative, formatting in Rust,
+   changes the traces' bytes and the golden comparison.
+2. **The stubs.** Multiplayer, Direct3D and Glide are not ported (owner, 2026-12-17). Proposed: their entry points become Rust stubs that log
+   once and do nothing, and the game's menu offers neither multiplayer nor those renderers in the Rust build. Or: keep the C++ of those parts
+   linked until a later decision.
+3. **A fresh reference tag** at the commit whose settled build made the golden traces (proposed), beside `cpp-reference-2026-12-17`.
+4. **Check mode in the done exe.** The `--retire all` configuration must compile check mode, its reports (glue class A) and the OpenGL
+   recorder out, or its census cannot be empty. They stay in `--rust-check` until the switch. The question is only when they leave the
+   source: at the switch (proposed) or later.
+5. **The test machine's sound devices** (step 0 item 4): a replug or a restart, by the owner.
