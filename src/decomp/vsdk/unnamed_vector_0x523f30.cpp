@@ -33,6 +33,7 @@ vector3 vector3_zero(0.0f, 0.0f, 0.0f);           // 0x2cbf4b8
 vector2 vector2_zero(0.0f, 0.0f);                 // 0x2cbf4b0
 #endif   // data-to-rust
 
+#ifndef RUST_VECQUAT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VECQUAT
 // The Rust port, round 3 (2026-12-14; not original): every function below to the end of the window is a C++ reference
 // body of the module vecquat (engine/rust/vecquat_rust.h); modern/rust_vecquat.cpp defines the public names.
@@ -743,6 +744,7 @@ bool vector2_segment_circle_intersect(const vector2 *a, const vector2 *b, const 
 #undef vector2_closest_point_on_segment
 #undef vector2_segment_circle_intersect
 #endif
+#endif // RUST_VECQUAT_RETIRED
 
 // ---- COMDATs at the end of the object (bodies in vsdk/math/vector.h) -------------------------------
 // 0x525650 vector2__vector2 (x, y). Confidence: exact.

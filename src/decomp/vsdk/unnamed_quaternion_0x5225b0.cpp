@@ -145,6 +145,7 @@ quaternion::quaternion(const matrix *m)
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_VECQUAT_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VECQUAT
 // The Rust port, round 3 (2026-12-14; not original): every function below to the end of the window is a C++ reference
 // body of the module vecquat (engine/rust/vecquat_rust.h); modern/rust_vecquat.cpp defines the public names. The two
@@ -681,6 +682,7 @@ void cquat::set(const quaternion &q)
 #undef quaternion_log_of_delta
 #undef cquat_log_of_delta
 #endif
+#endif // RUST_VECQUAT_RETIRED
 
 // The two static initialisers open the object in Sum.exe (0x5225b0, 0x5225e0). They are defined here, after
 // the functions, so that the out-of-line quaternion(x, y, z, w) COMDAT is not the first compiled
