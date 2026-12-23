@@ -473,7 +473,7 @@ only where the blocks have to stand:
 
 **`--rust` and `--rust-check` do not change (Observed).** Each of the 52 units preprocesses to the same text before and after, under the defines of
 `--rust`, `--rust-check`, `--retire` 80, the plain build, the settled build and `--rust --data none`. The Rust and glue changes sit under the retire
-features and defines. @@LINK@@
+features and defines, and `modern/rust_sound_lib.cpp` preprocesses the same too. `--rust` links with unresolved 0 and multiply defined 0 (not played; `--rust-check` not linked).
 
 **Proof (Observed, 2026-12-23).** `--retire <80 + these 12>`, experimental, clang x64, commit ad0fcc2f plus an uncommitted edit of
 `modern/sound_trace.cpp` that leaves the eight hooks out (the harness lane's own change replaces it; **until it is merged this link would have 8 unresolved
