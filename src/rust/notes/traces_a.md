@@ -143,3 +143,14 @@ main a5a11a97), dual mode (`RustTraces=2`), every run with ScreenTrace, ScreenTr
 - Nothing of the three writers is left in C++ behind the switch; the C++ writers themselves stay (the reference).
 - The `ta_*` shims are C++: they call C++ functions with mangled names (the ini, the log, the bitmap manager, a timer
   member). They go with the glue (round 15).
+
+## Stage 2: one copy of the game state for both writers (helper, 2026-12-22)
+
+Stage 1's gate (round14-plan.md, "Stage 1 results") had one pair of 400 that differed: the screen trace of `writer-files-save-reload`
+at frame 2,042, after the scenario's end, the C++ `pending 0` and the Rust `pending 1`. **Cause (Observed in the source):** the
+agent's `quit` command calls `gameseq_set_state(3)` on the agent thread, not through `run_sync` (`modern/agent.cpp`), so the state
+can change between the two writers' reads in one frame. **Change:** under `RUST_TRACES_A` the glue copies `gameseq_state_cur` and
+`gameseq_state_pending` into `st_snap_state_cur` / `st_snap_state_pending` at the top of `modern_screen_trace_frame`, before either
+writer; the C++ writer reads the copy (`ST_STATE_CUR`, `ST_STATE_PENDING` in `screen_trace.cpp`) and the Rust's field-table rows
+`G_STATE` and `G_STATE_PENDING` point at it. Builds without `RUST_TRACES_A` read the live values as before. Not covered (Inferred):
+another field of the hash that a thread other than the game's writes (the other agent commands were not audited for it; Unknown).

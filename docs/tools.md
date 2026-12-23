@@ -1140,6 +1140,16 @@ Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 
 | `node tools/host-trace-diff.mjs A B [--context K] [--no-threads]` | compares two host traces: the game thread's lines in order (the first difference with K lines of context), the `T` lines as a multiset; exit 1 on a difference |
 | `tools/cpp-census.mjs --rest` | since 2026-12-22 splits the live C++ outside `game/` and `vsdk/` into "to port" and "behind a switch": a function that only `cpp_*` entry points outside `game/` and `vsdk/` reach (the C++ side of `RustHost`, `RustHarness`, `RustTraces`) is reference. The table image, globals image and start-up lists count as harness (before, as host) |
 
+### Round 14, vk_a: the Vulkan device in Rust (added 2026-12-22)
+
+Notes: [src/rust/notes/vk_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/vk_host.md). Under `--rust`,
+`--rust-check` and `--retire` (with the Vulkan SDK) `modern/vk_device.cpp` and `modern/vk_post.cpp` run in Rust (`RUST_HOST_VK_DEVICE`, cargo
+feature `host_vk_device`); `[Debug] RustHost=0` runs their C++ in the same exe.
+
+| Key | What |
+|---|---|
+| `[Debug] RustVkFault=1\|2\|3` (test only; read at `vk_init`, Rust host only) | a planted fault in the Rust device: 1 the frame's first colour clear dark red instead of black (the forwarding only: the bars around the picture); 2 the read-back's red and blue swapped (captures and `PixTrace`); 3 the depth image's layout barrier at the frame's start left out (validation errors under `repro-run --vkvalidate`). 0 or absent in every normal run |
+
 ### Round 14, traces_b (added 2026-12-22)
 
 Notes: [src/rust/notes/traces_b.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/traces_b.md). The sound
@@ -1240,6 +1250,45 @@ Observed 2026-12-22: on the test machine the ramp before the block was the ident
 | `node tools/rust-host_display-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the Rust's arithmetic (`host_display/pure.rs`: the output map, the window's fit, the viewport edges, the thumbnail's box filter, the captures' down-sampling and BMP headers, the address table's parsing and look-up, the log line, the gamma ramp, the FNV hash) and its printf conversions (`cfmt.rs`) against the C++ units' own code, extracted from their source into `build/host_display-difftest/extracted.h`, and the C runtime's `printf` / `fscanf` (the 64-bit player build's flags), out of the game. `--mutate` runs the negative controls. Links an exe: run it through the build lock |
 | `tools/repro/display-badge.txt` | the fast-mode badge over the paused play menu (agent mode's `speedkey`, `[Game] SpeedMode=Hold`), for comparing the badge between hosts |
 | `tools/repro/display-window-options.txt` | the first visit of `writer-options-playmenu` with its positions moved to a 1600x1200 `Mode=Window` window (the original's positions are the borderless window's). For the desk block (it moves the gamma) |
+
+### Round 14, stage 2: the host parts' build rows (helper, added 2026-12-22)
+
+Notes: [src/rust/notes/host-cnames.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/host-cnames.md) (the C names and the table of parts).
+
+| Key or flag | What |
+|---|---|
+| `link-build --rust` (also `--rust-check`, `--retire`) | since 2026-12-22 (stage 2) also defines `RUST_HOST_DS`, `RUST_HOST_GL`, `RUST_HOST_DISPLAY`, `RUST_HOST_KEYS`, `RUST_HOST_MOVIES`, `RUST_HOST_FEATURES`, `RUST_HOST_JPEG`, and with the Vulkan SDK `RUST_HOST_VK_DEVICE`, `RUST_HOST_VK_DRAW`, with the cargo features `host_<part>` (`tools/rust-build.mjs` `HOST_PARTS`; the two Vulkan features turn on `host_vulkan`, so every `--rust` build with the SDK compiles `ash`). Each lane renames its C++ `cpp_*` under its define; `[Debug] RustHost` picks the side |
+| `link-build --retire host_ds,host_gl,host_display,host_keys,host_movies,host_vk_device,host_vk_draw,host_features,host_jpeg` | the rehearsal without a host part's C++: defines `RUST_HOST_<PART>_RETIRED` and (all but `host_features`) the cargo feature `retired_host_<part>`, under which the Rust calls no `cpp_*`. `host_jpeg` also links neither libjpeg's 24 objects nor `jpeg_stub.c`. **Observed 2026-12-22:** with no lane's code in yet, the eight rows other than `host_jpeg` link with `unresolved 0`; `host_jpeg` leaves the eight `jpeg_*` entry points unresolved until the jpeg lane's Rust defines them |
+| libjpeg under `RUST_HOST_JPEG` | once `src/rust/pathfinding/src/host_jpeg.rs` exists, the 24 objects are compiled with the eight public names as `cpp_*` (`-Djpeg_std_error=cpp_jpeg_std_error` ...) into `jpeg-cpp/` of the build folder, so a build without the define never links them |
+| `node tools/traces-b-layout.mjs [--obj PATH] [--check]` | the traces_b layout table (`tb_layout`, 153 rows, `modern/rust_traces_b.cpp`) as Rust constants: reads the glue's object of a `--rust` build (default `build/link-exp-clang-x64-rust/obj/modern_rust_traces_b.obj`, with `llvm-readobj`: the bytes give the values, the `ADDR64` relocations mark the rows that are addresses) and writes `src/rust/pathfinding/src/traces_b/layout_values.rs`; `--check` only compares (exit 1 on a difference). The Rust reads the constants and the address rows from the table, and compares every constant with the table at start (a difference turns its writers off, logged). **Observed 2026-12-22:** 129 constants, 24 addresses. Run it after a change to a structure the table names |
+| `tools/cpp-census.mjs --host-names FILE` | one line per live C++ function outside `game/` and `vsdk/`: group, unit, name, instructions, `to port` or `behind a switch` (tab separated) |
+
+### Round 14, the movie host in Rust (movies, added 2026-12-22)
+
+Notes: [src/rust/notes/movies_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/movies_host.md).
+Builds with `RUST_HOST_MOVIES` (`--rust`, `--rust-check`, `--retire`) have both movie hosts: the Rust one
+(`src/rust/pathfinding/src/movies.rs`: the eight Bink calls through FFmpeg, `movie_play`, `movie_blit_frame`) and the C++ one
+(`modern/bink.cpp`, `vsdk/unnamed_movie_0x5172f0.cpp`, as `cpp_*`); `[Debug] RustHost` picks one at start-up.
+`--retire host_movies` leaves only the Rust. The two keys below are read by both hosts (and by every 64-bit build), so a
+trace compares the hosts and the builds.
+
+| Key or tool | What |
+|---|---|
+| `[Debug] MovieTrace=1` (`[Debug] MovieTraceFile`, default `agent\movietrace.txt`; test only) | one line per Bink event, opened at the first `BinkOpen`: `O <file> <w> <h> <frames> <fps num> <fps den> <audio rate or 0> on\|off\|silent` at each open, `E <file> 1\|2\|3` for an open that failed (no FFmpeg, not opened, no video decoder), `F <frame> <surface> <w> <h> <pitch> <x> <y> <hash>` for each frame `BinkCopyToBuffer` writes (FNV-1a 64 of the rows written), `S` / `K <frame> <surface>` for a copy skipped (no new frame / no scaler), `A <block> <samples> <hash>` for each audio block given to `waveOut` (FNV-1a 64 of its 16-bit stereo bytes), `X <block>` for a chunk dropped with every buffer busy, `C <frame> <frames> <blocks> <dropped>` at the close. `<file>` is the name after the last separator. No times: the pacing follows the wall clock, so the trace of a movie played to its end is the same in every run (Inferred; drops can differ with sound on). The only witness of movie sound: no other trace sees `waveOut` |
+| `[Debug] MovieSilent=1` (test only) | no `waveOut`: the audio is decoded and converted as with sound, and each block traced as it would be given (no buffer is ever busy, so nothing is dropped); the movie plays without sound. For the runs that must not use the sound card |
+| `[Debug] RustMovieFault=1\|2\|3` (test only) | the Rust host only: 1 the stereo channels swapped in each block given to `waveOut` (the forwarding only), 2 the last row of each frame not written, 3 `BinkNextFrame` skips a frame once (10 to 12). Each must make the MovieTrace differ from the C++ host's |
+| `node tools/rust-movies-difftest.mjs [--game DIR] [--frames N] [--fault 1\|2\|3\|all] [--mutate NAME\|all]` | out of the game: the C++ and the Rust Bink calls on every `data\movies\*.bik` of DIR (default the main checkout's `Summoner\`, read only), each frame copied by both in both surface types (RGB565 and 24-bit BGR, a wider pitch and an offset, the whole buffers compared), the handles' four fields after every call, the results, then the two MovieTrace files and the two logs byte for byte; `MovieSilent=1`, so nothing is played. `--fault` and `--mutate` are the negative controls. Copies FFmpeg's five DLLs from `FFMPEG_DIR\bin` into `build/movies-difftest`. Links an exe: run it through the build lock |
+
+### Round 14 stage 2, the keys host (keys, added 2026-12-22)
+
+`modern/keys.cpp` and `experimental/controller.cpp` in Rust (`src/rust/pathfinding/src/host_keys.rs`, define `RUST_HOST_KEYS`; notes
+[keys_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/keys_host.md)). `[Debug] RustHost=0` runs the C++ in the same exe.
+
+| Tool or key | What |
+|---|---|
+| `node tools/rust-host_keys-difftest.mjs [--seeds N] [--seed S] [--max-tries T] [--no-run]` | the C++ (both units `#include`d by the driver `src/rust/pathfinding/src/host_keys/difftest.cpp`) against the Rust (rustc alone, `--cfg host_keys_difftest`), out of the game: per seed a fake ini (odd entries: hex codes, long names, comments, mouse buttons, out-of-range numbers), a fake clock, a fake XInput (which DLLs exist, a state table per frame) and fake game globals; init, window messages, the entry points, reloads, the speed key, the controller's 300 frames with synthetic states; every call out and a state dump must be equal, and the parsers (`KeyParse`, `pad_key_parse`, `KeyNameOf`, `KeyParseSection`) too. Then the 13 mutants and the 3 planted faults must each make a seed differ. **Observed 2026-12-22:** 300 seeds equal (457,654 events), all 16 caught |
+| `[Debug] RustKeysFault=1..3` | test only, the Rust host only: 1 every bound game key of `[KeyBindings]` one higher; 2 each `[ConsoleKeys]` command stored for the key one scan code higher; 3 `[Game] SpeedFactor` one higher (the badge, the `hotkeys:` log line). A log line names the fault |
+| `tools/repro/keys-*.txt` | four scenarios for the lane: `keys-bindings-mouse` (keys as mouse buttons, mouse and side buttons as keys, a hex code), `keys-editor-console` (`ScriptEditorKey`, console keys), `keys-speed-badge` (the badge in the picture), `keys-controller-ini` (`[Controller] Enabled=1`; the agent's `pad` is refused in frame mode) |
 
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
@@ -1463,6 +1512,18 @@ writer (`src/rust/pathfinding/src/ds_trace.rs`, `RUST_DS_TRACE`). `[Debug] RustT
 (12)] [--frames F (400)] [--seed S] [--keep]` runs the real shims out of the game (mmio, ACM, DirectSound without
 playing, a timer thread refilling a buffer) in both modes and checks the files are identical, each fault is caught, and
 `RustTraces=0` / `1` write one file. **Observed** 2026-12-22: 12 runs identical, the three faults caught; in the game, 13 sound scenarios (`--rust`, `RustTraces=2`) byte-identical and each fault caught on two.
+*Round 14, stage 2 (ds2, 2026-12-22; `src/rust/notes/ds_host.md`):* in `--rust` builds the shims themselves are Rust
+(`src/rust/pathfinding/src/host_ds.rs`, `RUST_HOST_DS`): the proxies and their method tables, ACM, mmio, the timer and every
+argument word of the log's lines. `[Debug] RustHost=0` (and check mode) runs the C++ shims (`cpp_ds_shim_*`) in the same exe,
+so `DsTrace` of `RustHost=0` and `1` compares the two hosts. `[Debug] DsReadBack=1` (test only, both hosts, needs `DsTrace`)
+asks the device back after each Set call (volume, pan, frequency, format, the 3D buffer's and the listener's values, an EAX
+property) and writes the answer on the Set's line after its result: ` rb 0x<hr> <values>`. `[Debug] RustDsFault=1..3` (test
+only, the Rust host) plants a fault: 1 the device gets a volume 100 off (seen only with `DsReadBack`), 2 the value word of
+`dsb.set_pan` left out, 3 a seek from the start lands 2 bytes further. `node tools/rust-host_ds-difftest.mjs [--runs N
+(8)] [--frames F (300)] [--seed S] [--fmt N (200000)] [--no-run] [--keep]` checks the method tables against `vsdk/snd/ds.h` by
+method name, the number words against the C runtime, and out of the game (real devices, nothing played) that the log of
+`RustHost=0` and `1` is byte-identical in deterministic runs, each fault is caught, the timer-thread runs' `RustTraces=2`
+pairs are identical, and the `--retire host_ds` form equals `RustHost=1`. **Observed** 2026-12-22: all of these passed (4 + 2 + 4 + 2 runs, 200,000 numbers, 44 slots).
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
