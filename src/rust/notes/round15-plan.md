@@ -119,3 +119,23 @@ first measurement on two modules sets stage 2's size; if the tool cannot rewrite
    recorder out, or its census cannot be empty. They stay in `--rust-check` until the switch. The question is only when they leave the
    source: at the switch (proposed) or later.
 5. **The test machine's sound devices** (step 0 item 4): a replug or a restart, by the owner.
+
+## The owner's answers (2026-12-23)
+
+1. **"Let's try for rust only if we can."** So the done exe also formats its numbers in Rust instead of the C runtime's `sprintf` (each
+   formatter checked against the C runtime's output, as the round 14 difftests do), and FFmpeg's Bink decoding is a candidate for Rust
+   (below). What cannot be Rust: Windows' own DLLs (DirectSound, OpenGL's `opengl32.dll`, the Vulkan loader, the GPU drivers) and the small
+   C start-up code the toolchain links into every Rust exe on Windows.
+2. **Multiplayer, Direct3D and Glide:** the owner asked what porting them would cost. **Observed 2026-12-23:** this Windows has no 64-bit
+   `d3dim700.dll` (Direct3D 7's immediate mode is in `SysWOW64` only) and no Glide DLL at all, so the 64-bit game cannot run either renderer
+   (Inferred: `IDirect3D7` cannot be created in a 64-bit process); ported, they could neither be tested nor used. Multiplayer: 619 functions
+   and 352 data objects, about an extra round of porting, and no test exists for two games playing together yet (**Inferred**).
+3. **The fresh reference tag:** accepted ("more of a suggestion than a question, go ahead with it"). Made at step 0, at the commit whose
+   settled build makes the golden traces.
+4. **Check mode:** the owner asked whether it is worth keeping for later work. Check mode compares each module's C++ with its Rust, so it
+   has nothing to compare once the C++ is gone; the golden traces take its place, and the trace instruments themselves are Rust already and
+   stay (**Inferred**).
+5. **Sound:** back (the USB speakers' endpoint is active again, 2026-12-23).
+6. **Up to 20 agents** (owner, 2026-12-23). The test machine has 8 cores and 16 GB; builds share three slots and games four, so more agents
+   speed the porting only until the build slots fill, and the batch is bound by the game slots (**Inferred** from round 14: 5 hours of
+   porting, 9.5 hours of batch).
