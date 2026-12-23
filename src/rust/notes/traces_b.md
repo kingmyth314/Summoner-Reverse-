@@ -119,3 +119,10 @@ already prints `-0.000000` for negative zero, and a special case of mine doubled
   counters, `acm_dll`); the log names the four Rust writers.
 - `--retire traces_b` (2ddd21b2): unresolved 0; .text kept: sound_trace.cpp 8,412 bytes (the wrappers, the hooks; none of the C++
   writer's lines), the other four 0, the glue 1,130.
+- **5c78c321 (main 072edfe1 merged), the last check:** dual on writer-files-save-reload, sndstream-music-loop,
+  writer-saveload-playmenu-v3: the four pairs identical, reprocheck 0; the new fault 2: all four pairs differ and the repro check
+  reports 2 differences. The rehearsal exe (`--retire traces_b`) against the `--rust` exe under 0 on two scenarios: the state
+  traces identical, the file traces identical, the sound traces the same calls (200,159 and 703,903), the globals images differ only
+  in the expected objects, the start-up lists only in the callbacks' rvas (two exes).
+- **The out-of-game difftest** (`tools/rust-traces_b-difftest.mjs`, 2,000,000 random cases plus the whole ranges): 0 differences;
+  its 13 mutants are all caught.
