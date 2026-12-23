@@ -172,10 +172,8 @@ static void random_case(Case &k, int i)
     k.force_baseline = rndi(2);
     k.linear = k.quality > 0 && rndi(6) == 0;
     if (k.linear) k.quality = rndi(4) ? rndr(1, 5000) : rndr(5000, 40000);   // up to 16-bit steps and the 32767 clamp
-    if (k.linear && rndi(3) == 0) {   // a step of exactly 256 (16, 10, 17 or 12 scaled): the DQT's 8/16-bit boundary
-        static const int s[] = {1600, 2560, 1507, 2134};
-        k.quality = s[rndi(4)];
-    }
+    if (k.linear && rndi(3) == 0)   // the chrominance table's largest step exactly 256 (99 * 259 / 100): the DQT's 8/16-bit boundary
+        k.quality = 259;
     k.dct = rndi(3);
     k.optimize = rndi(4) == 0;
     if (rndi(5) == 0) k.smoothing = rndr(1, 100);

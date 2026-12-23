@@ -76,7 +76,8 @@ the difftest also compares the three DCTs block by block, bit for bit, on 300,00
 | difftest, seeds 2, 3, 4, 6 (2,500 / 2,500 / 2,500 / 3,000 cases) | 0 differences |
 | the DCTs alone | float, islow, ifast: 300,000 blocks each, bit for bit: 0 differ |
 | the game's own C objects (`--objs build/link-exp-clang-x64-rust/jpeg-cpp`, seed 5) | 2,000 cases: 0 differences |
-| mutants (1,500 cases each) | 29 tried: 26 caught by files, 1 by the DCT block test (17), 1 was equivalent (the clamp's test `> 32767` against `> 32766`: both then store 32767; replaced by the stored value), 1 too rare (`> 255` against `> 256` in the DQT's precision test: needs a step of exactly 256; cases with such a step added). See below for the rerun |
+| mutants (1,500 cases each) | **29 of 29 caught**: 27 by the files (one, 8, by the test ending), 1 by the quality_scaling check (0), 1 by the DCT block test (17). Two needed a second try: mutant 1 was equivalent (the clamp's test `> 32767` against `> 32766`: both then store 32767; it now changes the stored value) and mutant 5 (`> 255` against `> 256` in the DQT's precision test) needs a table whose largest step is exactly 256, which no case had (cases with `set_linear_quality(259)` added: the chrominance table's 99 becomes 256) |
+| difftest after those changes, seeds 7 and 8 | 3,000 cases each: 0 differences; faults 3/3 again |
 | `--rust` link (2a251593's code) | unresolved 0; multiply defined 0; the map has the Rust `jpeg_*` and the C `cpp_jpeg_*` (out/jpeg-cpp) |
 | `--retire host_jpeg` link | unresolved 0; multiply defined 0; no libjpeg object in the map (only the C++ writer's `cpp_jpeg_write_file`) |
 | game, `writer-shot-jpeg` (game2, R14/game2/results/jpeg-SUMMARY.txt) | four JPEGs and two TGAs md5-identical in settled, `--rust` and `--rust` with `RustHost=0`; every judged trace identical; faults 1, 2, 3 each change all four JPEGs (1 from byte 26, 2 300 to 1,500 bytes shorter, 3 one byte shorter), the TGAs and every trace unchanged. FileTrace has no JPEG line (the writer opens the file with the C runtime's fopen, not through File) |
@@ -87,4 +88,5 @@ on both sides. The snapshot now leaves them out.
 
 ## Times
 
-Start 21:56; port written 22:20; first difftest 22:28.
+Start 21:56 (2026-12-22); port written 22:20; first difftest 22:28; 0 differences 22:51; game acceptance 23:26; every mutant caught 00:52
+(2026-12-23). Most of the time after the port was waiting for a build slot (7 to 16 minutes a call).
