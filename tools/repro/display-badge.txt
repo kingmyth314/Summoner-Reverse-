@@ -1,0 +1,34 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round 14 stage 2 (display, 2026-12-22), WRITTEN WITHOUT A RUN. The fast-mode badge ("FAST x3": modern/gamma.cpp's
+# modern_speed_badge, in Rust host_display/gamma.rs) over the play menu, for RustHost=0 against 1 and settled against --rust.
+# Esc pauses the game (the play menu, screen 9, still state 4, so the badge is drawn); agent mode's speedkey then turns fast
+# mode on. The hotkey thread applies it within about 15 ms, at a frame that is not repeatable, but the game is paused, so
+# nothing it does depends on that frame; the pictures are taken 50 frames later. Then fast mode off, Esc back to play. The two
+# speedkey commands are at frames 250 and 430, between PixTrace's frames (every 60): a frame that is hashed never depends on when the
+# thread acts (first version, 2026-12-22: speedkey at 240; under Vulkan the settled run's picture of frame 240 differed in 2 cells,
+# the badge's corner, from the --rust exe's, Observed; Inferred: the thread acted before that frame's picture in one run only).
+# SpeedMode=Hold: speedkey 1 / 0 are a press and a release. 720 frames = 12 s.
+#ini Game SpeedMode=Hold
+#ini Game SpeedFactor=3
+atframe 120
+info
+postkey Esc
+atframe 240
+info
+atframe 250
+speedkey 1
+atframe 300
+info
+capture badge-a
+atframe 360
+capture badge-b
+atframe 430
+speedkey 0
+atframe 480
+capture badge-c
+atframe 540
+postkey Esc
+atframe 660
+info
+atframe 720
+info

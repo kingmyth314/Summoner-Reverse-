@@ -256,6 +256,9 @@ pub mod host_keys;
 // traces_b: the sound and file traces, the globals image, the start-up lists, the repeatable runs' clock (notes/traces_b.md).
 #[cfg(feature = "traces_b")]
 pub mod traces_b;
+// Round 14 stage 2: the host lane display (modern/display.cpp, gamma.cpp, host.cpp; notes/display_host.md).
+#[cfg(feature = "host_display")]
+pub mod host_display;
 // Round 14 stage 1 (2026-12-22): the instruments in Rust. The table image writer (modern/table_image.cpp; notes/table_image.md).
 #[cfg(feature = "table_image")]
 pub mod table_image;
@@ -304,3 +307,7 @@ pub mod movies;
 // Round 14 stage 2 (2026-12-22, notes/ds_host.md): the DirectSound, ACM, mmio and timer shims' forwarding (link-build's RUST_HOST_DS).
 #[cfg(feature = "host_ds")]
 pub mod host_ds;
+
+// Round 14 stage 2 (2026-12-22, notes/jpeg.md): libjpeg 6b's compression path (link-build's RUST_HOST_JPEG).
+#[cfg(feature = "host_jpeg")]
+pub mod host_jpeg;
