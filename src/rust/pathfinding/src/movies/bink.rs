@@ -233,6 +233,7 @@ pub struct BinkMovie {
     max_late: f64,   // the latest a frame was shown after its time, in seconds
     blocks: c_int,   // audio blocks given to waveOut (MovieTrace)
     silent: bool,    // [Debug] MovieSilent: no waveOut
+    rs: *mut RustPart, // [Debug] MovieDecoder=rust: the Rust decoder's state (null: FFmpeg)
 }
 
 #[inline]
@@ -345,6 +346,9 @@ unsafe fn open_decoder(st: *mut AVStream) -> *mut Ctx {
 pub unsafe extern "system" fn rs_bink_open(name: *const c_char, _flags: u32) -> *mut c_void {
     mt_read_keys();
     fault();
+    if decoder_rust() {
+        return rust_open(name);
+    }
     if !ff_load() {
         mt_line!("E %s 1", mt_base(name));
         return null_mut();
@@ -452,6 +456,9 @@ pub unsafe extern "system" fn rs_bink_open(name: *const c_char, _flags: u32) -> 
 /// Decodes the next video frame, queueing the audio read on the way.
 pub unsafe extern "system" fn rs_bink_do_frame(bink: *mut c_void) -> c_int {
     let m = bink as *mut BinkMovie;
+    if !(*m).rs.is_null() {
+        return rust_do_frame(m);
+    }
     let f = ff();
     (*m).have_frame = false;
     loop {
@@ -480,6 +487,9 @@ pub unsafe extern "system" fn rs_bink_do_frame(bink: *mut c_void) -> c_int {
 pub unsafe extern "system" fn rs_bink_copy_to_buffer(bink: *mut c_void, dest: *mut c_void, destpitch: c_int, _destheight: u32,
     destx: u32, desty: u32, flags: u32) -> c_int {
     let m = bink as *mut BinkMovie;
+    if !(*m).rs.is_null() {
+        return rust_copy(m, dest, destpitch, destx, desty, flags);
+    }
     let f = ff();
     if !(*m).have_frame {
         mt_line!("S %u %u", (*m).frame_num, flags & 0xf);
@@ -550,6 +560,9 @@ pub unsafe extern "system" fn rs_bink_close(bink: *mut c_void) {
     if m.is_null() {
         return;
     }
+    if !(*m).rs.is_null() {
+        return rust_close(m);
+    }
     let f = ff();
     // Sync: the video time shown, the wall time, and the audio played so far (waveOut's position).
     let mut now = 0i64;
@@ -594,4 +607,289 @@ pub unsafe extern "system" fn rs_bink_open_direct_sound(_param: u32) -> *mut c_v
 }
 pub unsafe extern "system" fn rs_bink_set_sound_system(_open: *mut c_void, _param: u32) -> c_int {
     1
+}
+
+// ---- [Debug] MovieDecoder=rust: the Rust Bink decoder (round 15, notes/bink_decoder.md) ----
+// The same calls, the same trace and log lines; FFmpeg is not loaded. [Debug] RustBinkFault=1..3 plants a fault in the
+// decoder (1 the IDCT's rounding, 2 the run blocks' scan, 3 the residue blocks' vertical motion).
+
+use super::bink_audio::{self, Audio};
+use super::bink_dec::{self, Header, Video};
+use super::bink_rgb;
+
+pub struct RustPart {
+    file: *mut u8,
+    len: usize,
+    hd: Header,
+    video: *mut Video,
+    audio: *mut Audio,
+    next: u32, // the next frame of the file to read
+}
+
+static mut DECODER: c_int = -1;
+
+/// `[Debug] MovieDecoder`: `rust` = the Rust decoder; anything else (default `ffmpeg`) = FFmpeg.
+unsafe fn decoder_rust() -> bool {
+    if DECODER < 0 {
+        let mut v = [0u8; 16];
+        mv_ini_str(mvs!("Debug"), mvs!("MovieDecoder"), mvs!("ffmpeg"), v.as_mut_ptr() as *mut c_char, 16);
+        DECODER = ((v[0] | 0x20) == b'r' && (v[1] | 0x20) == b'u' && (v[2] | 0x20) == b's' && (v[3] | 0x20) == b't' && v[4] == 0) as c_int;
+        if DECODER != 0 {
+            log!("movies: the Rust Bink decoder (MovieDecoder=rust)");
+        }
+    }
+    DECODER != 0
+}
+
+unsafe fn bink_fault() -> c_int {
+    let f = mv_ini_int(mvs!("Debug"), mvs!("RustBinkFault"), 0);
+    if (1..=3).contains(&f) {
+        f
+    } else {
+        0
+    }
+}
+
+unsafe fn read_file(name: *const c_char) -> (*mut u8, usize) {
+    let f = fopen(name, mvs!("rb"));
+    if f.is_null() {
+        return (null_mut(), 0);
+    }
+    let mut cap = 1usize << 20;
+    let mut buf = malloc(cap) as *mut u8;
+    let mut n = 0usize;
+    while !buf.is_null() {
+        let got = fread(buf.add(n) as *mut c_void, 1, cap - n, f);
+        n += got;
+        if n < cap {
+            break;
+        }
+        cap *= 2;
+        let nb = realloc(buf as *mut c_void, cap) as *mut u8;
+        if nb.is_null() {
+            free(buf as *mut c_void);
+            buf = null_mut();
+        } else {
+            buf = nb;
+        }
+    }
+    fclose(f);
+    (buf, n)
+}
+
+fn gcd(a: u32, b: u32) -> u32 {
+    if b == 0 {
+        a
+    } else {
+        gcd(b, a % b)
+    }
+}
+
+unsafe fn rust_open(name: *const c_char) -> *mut c_void {
+    let (file, len) = read_file(name);
+    let hd = if file.is_null() { None } else { bink_dec::parse_header(core::slice::from_raw_parts(file, len)) };
+    let Some(hd) = hd else {
+        log!("movies: cannot open %s", name);
+        mt_line!("E %s 2", mt_base(name));
+        free(file as *mut c_void);
+        return null_mut();
+    };
+    let m = calloc(1, core::mem::size_of::<BinkMovie>()) as *mut BinkMovie;
+    let rp = calloc(1, core::mem::size_of::<RustPart>()) as *mut RustPart;
+    let video = Video::new(hd.width as usize, hd.height as usize);
+    if m.is_null() || rp.is_null() || video.is_null() {
+        free(m as *mut c_void);
+        free(rp as *mut c_void);
+        Video::free(video);
+        free(file as *mut c_void);
+        return null_mut();
+    }
+    (*video).fault = bink_fault();
+    if (*video).fault != 0 {
+        log!("movies: planted fault %d (RustBinkFault)", (*video).fault);
+    }
+    let astreams = if hd.tracks > 0 { 1 } else { -1 };
+    log!("movies: %u streams, video %d, audio %d", 1 + hd.tracks, 0, astreams);
+    let g = gcd(hd.fps_num, hd.fps_den.max(1));
+    let (num, den) = if hd.fps_num > 0 && hd.fps_den > 0 { ((hd.fps_num / g) as c_int, (hd.fps_den / g) as c_int) } else { (0, 1) };
+    (*m).fps = if num > 0 { num as f64 / den as f64 } else { 25.0 };
+    (*m).width = hd.width;
+    (*m).height = hd.height;
+    (*m).frames = hd.frames;
+    (*m).frame_num = 1;
+    let mut rate = 0;
+    let mut audio: *mut Audio = null_mut();
+    if hd.tracks > 0 {
+        match Audio::new(hd.rate, hd.aflags & 0x2000 != 0, hd.aflags & 0x1000 != 0) {
+            Some(a) => {
+                audio = malloc(core::mem::size_of::<Audio>()) as *mut Audio;
+                if !audio.is_null() {
+                    core::ptr::write(audio, a);
+                    rate = hd.rate as c_int;
+                }
+            }
+            None => log!("movies: no audio decoder, no sound"),
+        }
+    }
+    if !audio.is_null() {
+        let wf = WAVEFORMATEX {
+            wFormatTag: WAVE_FORMAT_PCM,
+            nChannels: 2,
+            nSamplesPerSec: rate as u32,
+            nAvgBytesPerSec: (rate as u32).wrapping_mul(4),
+            nBlockAlign: 4,
+            wBitsPerSample: 16,
+            cbSize: 0,
+        };
+        if MT_SILENT {
+            (*m).silent = true;
+        } else {
+            let wr = waveOutOpen(addr_of_mut!((*m).wave), WAVE_MAPPER, &wf, 0, 0, CALLBACK_NULL);
+            if wr != MMSYSERR_NOERROR {
+                log!("movies: waveOutOpen failed (%u) for %d Hz stereo, no sound", wr, rate);
+                (*m).wave = null_mut();
+            }
+        }
+    }
+    *rp = RustPart { file, len, hd, video, audio, next: 0 };
+    (*m).rs = rp;
+    QueryPerformanceFrequency(addr_of_mut!((*m).freq));
+    QueryPerformanceCounter(addr_of_mut!((*m).start));
+    let a1: *const c_char = if !(*m).wave.is_null() { mvs!("on") } else if (*m).silent { mvs!("silent (MovieSilent)") } else { mvs!("off") };
+    log!("movies: %s, %ux%u, %u frames at %.2f fps, audio %s", name, (*m).width, (*m).height, (*m).frames, (*m).fps, a1);
+    let a2: *const c_char = if !(*m).wave.is_null() { mvs!("on") } else if (*m).silent { mvs!("silent") } else { mvs!("off") };
+    mt_line!("O %s %u %u %u %d %d %d %s", mt_base(name), (*m).width, (*m).height, (*m).frames, if num > 0 { num } else { 25 },
+        if num > 0 { den } else { 1 }, rate, a2);
+    m as *mut c_void
+}
+
+/// One block of 16-bit stereo for waveOut (or the trace alone under MovieSilent), as audio_queue does after swr_convert.
+unsafe fn queue_pcm(m: *mut BinkMovie, pcm: &[i16]) {
+    let n = (pcm.len() / 2) as c_int;
+    if (*m).wave.is_null() && !(*m).silent {
+        return;
+    }
+    if (*m).silent {
+        let out = malloc(n as usize * 4) as *mut u8;
+        if out.is_null() {
+            return;
+        }
+        core::ptr::copy_nonoverlapping(pcm.as_ptr() as *const u8, out, n as usize * 4);
+        fault_swap(out, n);
+        let b = (*m).blocks;
+        (*m).blocks += 1;
+        mt_line!("A %d %d %016llx", b, n, mt_hash(FNV0, core::slice::from_raw_parts(out, n as usize * 4)));
+        free(out as *mut c_void);
+        return;
+    }
+    audio_reap(m);
+    let w = addr_of_mut!((*m).hdr[(*m).next_hdr as usize]);
+    if !(*w).lpData.is_null() {
+        (*m).dropped += 1;
+        mt_line!("X %d", (*m).blocks);
+        return;
+    }
+    let out = malloc(n as usize * 4) as *mut u8;
+    if out.is_null() {
+        return;
+    }
+    core::ptr::copy_nonoverlapping(pcm.as_ptr() as *const u8, out, n as usize * 4);
+    fault_swap(out, n);
+    let b = (*m).blocks;
+    (*m).blocks += 1;
+    mt_line!("A %d %d %016llx", b, n, mt_hash(FNV0, core::slice::from_raw_parts(out, n as usize * 4)));
+    (*w).lpData = out;
+    (*w).dwBufferLength = (n as u32).wrapping_mul(4);
+    waveOutPrepareHeader((*m).wave, w, core::mem::size_of::<WAVEHDR>() as u32);
+    waveOutWrite((*m).wave, w, core::mem::size_of::<WAVEHDR>() as u32);
+    (*m).next_hdr = ((*m).next_hdr + 1) % AUDIO_BUFFERS as c_int;
+}
+
+/// The next frame of the file: its audio first (as av_read_frame gives it), then the picture.
+unsafe fn rust_do_frame(m: *mut BinkMovie) -> c_int {
+    let rp = (*m).rs;
+    (*m).have_frame = false;
+    let file = core::slice::from_raw_parts((*rp).file, (*rp).len);
+    while (*rp).next < (*rp).hd.frames {
+        let n = (*rp).next;
+        (*rp).next += 1;
+        let Some((au, vid)) = bink_dec::frame_parts(file, &(*rp).hd, n) else { return 0 };
+        if !(*rp).audio.is_null() && au.len() >= 4 {
+            let al = u32::from_le_bytes([au[0], au[1], au[2], au[3]]) as usize;
+            if al > 0 && 4 + al <= au.len() {
+                bink_audio::packet_frames(&mut *(*rp).audio, &au[4..4 + al], |blk| queue_pcm(m, blk));
+            }
+        }
+        if (*(*rp).video).decode(vid).is_ok() {
+            (*m).have_frame = true;
+            return 0;
+        }
+    }
+    0
+}
+
+unsafe fn rust_copy(m: *mut BinkMovie, dest: *mut c_void, destpitch: c_int, destx: u32, desty: u32, flags: u32) -> c_int {
+    if !(*m).have_frame {
+        mt_line!("S %u %u", (*m).frame_num, flags & 0xf);
+        return 1;
+    }
+    let v = &*(*(*m).rs).video;
+    let rgb24 = (flags & 0xf) == 1;
+    let bpp: usize = if rgb24 { 3 } else { 2 };
+    let d0 = (dest as *mut u8)
+        .wrapping_add((desty as usize).wrapping_mul(destpitch as isize as usize))
+        .wrapping_add(destx as usize * bpp);
+    let (w, h) = (v.width, v.height);
+    let rows = if fault() == 2 { h - 1 } else { h };
+    let pl = [v.cur[0] as *const u8, v.cur[1] as *const u8, v.cur[2] as *const u8];
+    let st = [v.stride(0), v.stride(1), v.stride(2)];
+    if rgb24 {
+        bink_rgb::to_bgr24(pl, st, w, h, d0, destpitch as isize, rows);
+    } else {
+        bink_rgb::to_565(pl, st, w, h, d0, destpitch as isize, rows);
+    }
+    if !MT_FILE.is_null() {
+        let mut hsh = FNV0;
+        for y in 0..h {
+            let row = d0.wrapping_add(y.wrapping_mul(destpitch as isize as usize));
+            hsh = mt_hash(hsh, core::slice::from_raw_parts(row, w * bpp));
+        }
+        mt_line!("F %u %u %d %d %d %u %u %016llx", (*m).frame_num, flags & 0xf, w as c_int, h as c_int, destpitch, destx, desty, hsh);
+    }
+    0
+}
+
+unsafe fn rust_close(m: *mut BinkMovie) {
+    let rp = (*m).rs;
+    let mut now = 0i64;
+    QueryPerformanceCounter(&mut now);
+    let mut pos = MMTIME { wType: TIME_SAMPLES, u: [0, 0] };
+    let mut audio = -1.0f64;
+    if !(*m).wave.is_null()
+        && waveOutGetPosition((*m).wave, &mut pos, core::mem::size_of::<MMTIME>() as u32) == MMSYSERR_NOERROR
+        && pos.wType == TIME_SAMPLES
+    {
+        audio = pos.u[0] as f64 / (*rp).hd.rate as f64;
+    }
+    log!("movies: closed at frame %u of %u: video %.2f s, wall %.2f s, audio %.2f s; latest frame %.0f ms late, %d audio chunks dropped",
+        (*m).frame_num, (*m).frames, (*m).frame_num.wrapping_sub(1) as f64 / (*m).fps,
+        (now - (*m).start) as f64 / (*m).freq as f64, audio, (*m).max_late * 1000.0, (*m).dropped);
+    mt_line!("C %u %u %d %d", (*m).frame_num, (*m).frames, (*m).blocks, (*m).dropped);
+    if !(*m).wave.is_null() {
+        waveOutReset((*m).wave);
+        audio_reap(m);
+        for i in 0..AUDIO_BUFFERS {
+            let w = addr_of_mut!((*m).hdr[i]);
+            if !(*w).lpData.is_null() {
+                waveOutUnprepareHeader((*m).wave, w, core::mem::size_of::<WAVEHDR>() as u32);
+                free((*w).lpData as *mut c_void);
+            }
+        }
+        waveOutClose((*m).wave);
+    }
+    Video::free((*rp).video);
+    free((*rp).audio as *mut c_void);
+    free((*rp).file as *mut c_void);
+    free(rp as *mut c_void);
+    free(m as *mut c_void);
 }

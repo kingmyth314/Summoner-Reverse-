@@ -14,9 +14,12 @@
 #include <string.h>
 #include <stdarg.h>
 #include <string>
+#include <vector>
 
 static const char *g_dir;
 static int g_fault;
+static const char *g_decoder; // DT_DECODER=rust: the Rust side runs with [Debug] MovieDecoder=rust
+static int g_binkfault;     // DT_BINKFAULT=n: and [Debug] RustBinkFault=n
 static FILE *g_log_cpp, *g_log_rs;
 
 // ---- the C++ host's stand-ins (modern.h; C++ names) ----
@@ -41,6 +44,8 @@ static int ini_int(const char *sec, const char *key, int def, bool rust)
         return 1;
     if (rust && !strcmp(key, "RustMovieFault"))
         return g_fault;
+    if (rust && !strcmp(key, "RustBinkFault"))
+        return g_binkfault;
     return def;
 }
 static void ini_str(const char *sec, const char *key, const char *def, char *out, int size, bool rust)
@@ -48,6 +53,8 @@ static void ini_str(const char *sec, const char *key, const char *def, char *out
     const char *v = def;
     if (!strcmp(sec, "Debug") && !strcmp(key, "MovieTraceFile"))
         v = rust ? "agent\\movietrace-rust.txt" : "agent\\movietrace-cpp.txt";
+    if (rust && g_decoder && !strcmp(sec, "Debug") && !strcmp(key, "MovieDecoder"))
+        v = g_decoder;
     lstrcpynA(out, v, size);
 }
 int modern_ini_int(const char *sec, const char *key, int def) { return ini_int(sec, key, def, false); }
@@ -118,6 +125,8 @@ int main(int argc, char **argv)
     }
     g_dir = argv[1];
     g_fault = atoi(argv[2]);
+    g_decoder = getenv("DT_DECODER");
+    g_binkfault = getenv("DT_BINKFAULT") ? atoi(getenv("DT_BINKFAULT")) : 0;
     unsigned max_frames = (unsigned)atoi(argv[3]);
     std::string d = g_dir;
     g_log_cpp = fopen((d + "\\log-cpp.txt").c_str(), "wb");
@@ -204,6 +213,15 @@ int main(int argc, char **argv)
     fclose(g_log_cpp);
     fclose(g_log_rs);
     std::string tc = slurp(d + "\\agent\\movietrace-cpp.txt"), tr = slurp(d + "\\agent\\movietrace-rust.txt");
+    if (g_decoder) {
+        // split off the A lines; the rest must be identical, the A lines are counted
+        auto split = [](const std::string &t, std::string &rest, std::vector<std::string> &a) { size_t p = 0; while (p < t.size()) { size_t e = t.find('\n', p); if (e == std::string::npos) e = t.size() - 1; std::string l = t.substr(p, e - p + 1); if (l[0] == 'A') a.push_back(l.substr(0, l.rfind(' '))); else rest += l; p = e + 1; } };
+        std::string rc, rr; std::vector<std::string> ac, ar; split(tc, rc, ac); split(tr, rr, ar);
+        size_t ad = ac.size() != ar.size() ? (size_t)-1 : 0; for (size_t k = 0; ad != (size_t)-1 && k < ac.size(); k++) ad += ac[k] != ar[k];
+        printf("audio blocks: %zu / %zu, %s\n", ac.size(), ar.size(), ad == (size_t)-1 ? "DIFFERENT COUNTS" : (ad ? "some block sizes differ" : "same numbers and sizes (hashes compared by the decoder difftest)"));
+        if (ad) g_diffs++;
+        tc = rc; tr = rr;
+    }
     if (tc != tr) {
         size_t i = 0;
         while (i < tc.size() && i < tr.size() && tc[i] == tr[i])
@@ -222,6 +240,9 @@ int main(int argc, char **argv)
                 alines += tc[k + 1] == 'A', flines += tc[k + 1] == 'F';
         }
     std::string lc = slurp(d + "\\log-cpp.txt"), lr = slurp(d + "\\log-rust.txt");
+    if (g_decoder) // the Rust decoder's own log lines
+        for (const char *drop : {"movies: the Rust Bink decoder (MovieDecoder=rust)\n"}) for (size_t k; (k = lr.find(drop)) != std::string::npos;) lr.erase(k, strlen(drop));
+    if (g_decoder) for (size_t k; (k = lr.find("movies: planted fault ")) != std::string::npos && lr.compare(k, 40, "movies: planted fault 0") ;) { size_t e = lr.find('\n', k); if (lr.find("(RustBinkFault)", k) < e) lr.erase(k, e - k + 1); else break; }
     for (size_t k; (k = lr.find("movietrace-rust.txt")) != std::string::npos;)   // the one intended difference: the file names
         lr.replace(k, 19, "movietrace-cpp.txt");
     if (lc != lr) {

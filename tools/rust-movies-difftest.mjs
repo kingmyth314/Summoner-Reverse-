@@ -5,11 +5,19 @@
 // each audio block's FNV-1a hash; [Debug] MovieSilent=1, so no sound is played) and the two logs.
 //
 //   node tools/rust-movies-difftest.mjs [--game DIR] [--frames N (0: all)] [--fault 1|2|3|all] [--mutate NAME|all]
+//                                       [--decoder rust [--bink-fault 1|2|3|all]] [--planes [--bink-fault 1|2|3|all]]
 //
 // --game: the folder with data\movies\*.bik (default: the main checkout's Summoner\, read only). --fault: the Rust's
 // planted faults ([Debug] RustMovieFault), each must be reported. --mutate: bink.rs copied with one deliberate change
 // (the table below), each must be reported. Needs CLANG_DIR, FFMPEG_DIR (headers and the five DLLs, copied into the
 // build folder) and rustc with the x86_64-pc-windows-gnullvm target. Output: build/movies-difftest.
+//
+// Round 15 (2026-12-23, src/rust/notes/bink_decoder.md): --decoder rust runs the Rust side with [Debug] MovieDecoder=rust (the
+// Rust Bink decoder, no FFmpeg): pixels, handles, logs and the trace must match the C++ host's (FFmpeg) except the audio blocks'
+// hashes (the audio differs in the last bit, below); their number and sizes must match. --planes builds the decoder alone
+// (movies/bink_planes_root.rs) against FFmpeg through its API (movies/bink_planes_difftest.c): every plane, both surfaces, every
+// audio sample (off by one counted apart, more than one is a difference). --bink-fault: the decoder's planted faults
+// ([Debug] RustBinkFault), each must be reported.
 import { mkdirSync, existsSync, writeFileSync, readFileSync, readdirSync, copyFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
@@ -88,6 +96,30 @@ function run(exe, fault, frames) {
 const frames = Number(opt("--frames", "0"));
 const fault = opt("--fault"), mut = opt("--mutate");
 const t0 = Date.now();
+const bfault = opt("--bink-fault");
+const bfaults = bfault ? (bfault === "all" ? [1, 2, 3] : [Number(bfault)]) : [];
+if (args.includes("--planes")) {
+  const lib = join(out, "libbinkplanes.a"), exe = join(out, "bink-planes-difftest.exe");
+  const rr = spawnSync(rustc, ["--edition", "2021", "--crate-type", "staticlib", "--crate-name", "binkplanes", "--target", RUST_TARGET,
+    "-C", "opt-level=2", "-C", "panic=abort", "-C", "codegen-units=1", "-o", lib, join(dir, "bink_planes_root.rs")], { encoding: "latin1" });
+  if (rr.status) { console.error(`rustc failed\n${rr.stdout}${rr.stderr}`); process.exit(1); }
+  const l = spawnSync(join(CLANG, "clang.exe"), ["--target=x86_64-w64-mingw32", "-O1", "-o", exe, join(dir, "bink_planes_difftest.c"), lib, "-I" + join(FF, "include"),
+    "-L" + join(FF, "lib"), "-lavformat", "-lavcodec", "-lswscale", "-lswresample", "-lavutil"], { encoding: "latin1" });
+  if (l.status) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
+  const runp = (f) => { const r = spawnSync(exe, [String(f), String(frames), ...movies], { encoding: "latin1", maxBuffer: 1 << 26, cwd: out });
+    const o = (r.stdout || "") + (r.stderr || ""); const m = /bink planes: (\d+) differences/.exec(o); if (!m) { console.error(`no result (exit ${r.status})\n${o.slice(-3000)}`); process.exit(1); } return { o, total: Number(m[1]) }; };
+  if (!bfaults.length) { const { o, total } = runp(0); process.stdout.write(o); console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`); process.exit(total ? 1 : 0); }
+  let missed = 0;
+  for (const f of bfaults) { const { o, total } = runp(f); if (!total) missed++; const first = (o.match(/^DIFF .*$/gm) || []).slice(0, 1).join(""); console.log(`bink fault ${f}: ${total} differences${first ? " (" + first + ")" : ""} -> ${total ? "caught" : "NOT CAUGHT"}`); }
+  console.log(`${bfaults.length - missed} of ${bfaults.length} caught (${((Date.now() - t0) / 1000).toFixed(1)} s)`); process.exit(missed ? 1 : 0);
+}
+if (opt("--decoder") === "rust") process.env.DT_DECODER = "rust";
+if (bfaults.length && opt("--decoder") === "rust") {
+  const exe = build(join(dir, "difftest_root.rs"), ""); let missed = 0;
+  for (const f of bfaults) { process.env.DT_BINKFAULT = String(f); const { o, total } = run(exe, 0, frames || 500); if (!total) missed++;
+    const first = (o.match(/^DIFF .*$/gm) || []).slice(0, 2).join("; "); console.log(`bink fault ${f} (host, MovieDecoder=rust): ${total} differences${first ? " (" + first + ")" : ""} -> ${total ? "caught" : "NOT CAUGHT"}`); }
+  console.log(`${bfaults.length - missed} of ${bfaults.length} caught (${((Date.now() - t0) / 1000).toFixed(1)} s)`); process.exit(missed ? 1 : 0);
+}
 if (!fault && !mut) {
   const { o, total } = run(build(join(dir, "difftest_root.rs"), ""), 0, frames);
   process.stdout.write(o);
