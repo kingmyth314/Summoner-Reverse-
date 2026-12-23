@@ -29,6 +29,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include "modern/modern.h"
 #ifdef FIXED_BUILD
 #include "experimental/experimental.h"
@@ -69,6 +70,16 @@ static const char *const m_names[M_COUNT] = {
     "!unshimmed",
 };
 
+// Round 14 stage 2 (ds2, 2026-12-22; src/rust/notes/ds_host.md): under RUST_HOST_DS the forwarding below is the C++ host's
+// reference, renamed cpp_ds_shim_*; the public ds_shim_* names are the Rust's (src/rust/pathfinding/src/host_ds.rs), which
+// calls these under [Debug] RustHost=0 and in check mode (the recorder stays C++). Under RUST_HOST_DS_RETIRED (the
+// rehearsal) the forwarding compiles out; the recorder, the tables and the C++ writer stay.
+#ifdef RUST_HOST_DS
+#define DS_NAME(n) cpp_##n
+#else
+#define DS_NAME(n) n
+#endif
+
 // ---- proxies ---------------------------------------------------------------------------------------------------------
 struct ds_proxy {
     void **vtbl;                // first: the COM layout
@@ -76,10 +87,21 @@ struct ds_proxy {
     char kind;                  // 'D' 'B' 'P' 'L' 'K'
     int id;
 };
+// The Rust host's proxies have this layout (host_ds.rs asserts the same numbers).
+static_assert(sizeof(ds_proxy) == 24 && offsetof(ds_proxy, real) == 8 && offsetof(ds_proxy, kind) == 16 &&
+              offsetof(ds_proxy, id) == 20, "ds_proxy layout");
 
 static SRWLOCK ds_lock = SRWLOCK_INIT;      // the proxy and handle tables, the log file
 static int ds_kind_count[128];
 
+#ifdef RUST_HOST_DS
+// The proxies and their method tables are the Rust's (one family of objects for both hosts: a proxy the C++ host made
+// in check mode is called through the same tables, which name the public ds_shim_* functions). Ids per kind in creation
+// order, as before (an atomic count per kind in the Rust; the handles below keep ds_kind_count, other kinds).
+extern "C" void *rs_ds_host_wrap(char kind, void *real);
+extern "C" int rs_ds_host_is_proxy(const void *p);
+static bool ds_is_proxy(const void *p) { return rs_ds_host_is_proxy(p) != 0; }
+#else
 extern void *ds_vt_D[], *ds_vt_B[], *ds_vt_P[], *ds_vt_L[], *ds_vt_K[];
 
 static bool ds_is_proxy(const void *p)
@@ -89,12 +111,16 @@ static bool ds_is_proxy(const void *p)
     void **v = *(void ***)p;
     return v == ds_vt_D || v == ds_vt_B || v == ds_vt_P || v == ds_vt_L || v == ds_vt_K;
 }
+#endif
 static ds_proxy *P(void *self) { return (ds_proxy *)self; }
 template <class T> static T *R(void *self) { return (T *)P(self)->real; }
 static void *ds_unwrap(void *p) { return ds_is_proxy(p) ? (void *)P(p)->real : p; }
 
 static void *ds_wrap(char kind, void *real)
 {
+#ifdef RUST_HOST_DS
+    return rs_ds_host_wrap(kind, real);
+#else
     if (!real)
         return NULL;
     ds_proxy *p = (ds_proxy *)calloc(1, sizeof(ds_proxy));
@@ -105,6 +131,7 @@ static void *ds_wrap(char kind, void *real)
     p->id = ++ds_kind_count[(int)kind];
     ReleaseSRWLockExclusive(&ds_lock);
     return p;
+#endif
 }
 
 // Handles (mmio files, ACM streams and drivers, ACM driver ids, timers): value -> id, in creation order per kind; and
@@ -178,6 +205,7 @@ static int dt_on = -1;          // -1: not read yet; 1: the C++ writer is on
 static FILE *dt_file;
 static DWORD dt_main;
 static int dt_last, dt_before_epoch, dt_epoch_seen = -1;
+static int dt_readback;      // [Debug] DsReadBack=1 (round 14 stage 2, test only): each Set call asks the device back, logged on its line
 
 // Round 14 stage 1 (2026-12-22, ds_trace.md "Round 14"): the same log written by the Rust (src/rust/pathfinding/src/
 // ds_trace.rs) under [Debug] RustTraces=1 (the Rust only) or 2 (both; the Rust's file gets ".rs" before the extension). The
@@ -244,6 +272,7 @@ static void dt_init()
     dt_main = GetCurrentThreadId();
     int on = 0;
 #ifdef FIXED_BUILD
+    dt_readback = modern_host() && modern_ini_int("Debug", "DsReadBack", 0) != 0;
 #ifdef RUST_DS_TRACE
     const int traces = modern_rust_traces();
 #else
@@ -612,6 +641,7 @@ struct dsc {
     int npre;                   // the length of the frame and thread words in buf
     char rpre[24];              // the Rust writer's frame and thread words
     int nrpre;                  // their length; 0: the Rust writer does not log this call
+    bool rb;                    // round 14 stage 2: [Debug] DsReadBack, a logged call outside check mode
 
     dsc(int method, const void *o) : m(method), obj(o), ah(DS_FNV0), ri(-1), n(0), argend(0), replayed(false), npre(0), nrpre(0)
     {
@@ -626,6 +656,7 @@ struct dsc {
             nrpre = rs_ds_trace_prefix(frame, epochs, rpre, (int)sizeof rpre);
 #endif
         log = log_cpp || nrpre > 0;
+        rb = log && mode == 0 && dt_readback;
         if (log || mode) {
             if (log)
                 put("%d %c ", frame, GetCurrentThreadId() == dt_main ? 'm' : 't');
@@ -814,8 +845,86 @@ struct dsc {
         if (on())
             put(" #%016llx", ds_fnv(DS_FNV0, p, p ? len : 0));
     }
+    // [Debug] DsReadBack (round 14 stage 2): the device's answer to the Get that matches a Set, after the Set's result:
+    // " rb 0x<hr>" and, if the Get succeeded, its values (the Rust host writes the same words).
+    void rb_hr(HRESULT h) { put(" rb 0x%llx", (unsigned long long)(unsigned)h); }
+    void rb_f(float v) { put(" %.9g", (double)v); }
 };
 
+#ifdef RUST_HOST_DS
+// ---- the Rust host's view of the tables and the writers (round 14 stage 2; notes ds_host.md) ------------------------
+// The Rust shims (host_ds.rs) make the device calls and the argument words of each line themselves; the handle table (its
+// ids), the lock and the two writers (the C++ dt_* and, through it, the Rust ds_trace.rs) stay here, so one table and one
+// lock serve both hosts and both writers. The Rust host runs outside check mode only (mode 0: no replay, no record).
+extern "C" {
+// A call line begins: the writers' frame and thread words (the C++ writer's into pre, the Rust writer's into rpre, as the
+// dsc constructor). Returns bit 0: the C++ writer logs it, bit 1: either writer does, bit 2: [Debug] DsReadBack.
+int ds_host_line_begin(char *pre, int cap, int *npre, char *rpre, int rcap, int *nrpre)
+{
+    if (dt_on < 0)
+        dt_init();
+    int frame = dt_frame(), epochs = dt_epochs();
+    bool log_cpp = dt_on == 1 && dt_window(frame, epochs);
+    int nr = 0;
+#ifdef RUST_DS_TRACE
+    if (dt_rs)
+        nr = rs_ds_trace_prefix(frame, epochs, rpre, rcap);
+#else
+    (void)rpre;
+    (void)rcap;
+#endif
+    *nrpre = nr;
+    *npre = 0;
+    bool log = log_cpp || nr > 0;
+    if (log) {
+        int k = snprintf(pre, cap, "%d %c ", frame, GetCurrentThreadId() == dt_main ? 'm' : 't');
+        *npre = k < 0 ? 0 : k < cap ? k : cap - 1;
+    }
+    return (log_cpp ? 1 : 0) | (log ? 2 : 0) | (log && dt_readback ? 4 : 0);
+}
+// The whole line (pre + body + newline, NUL-terminated, n characters) to the writers (dt_write, as the dsc destructor).
+void ds_host_line_end(int log_cpp, const char *line, int n, int npre, const char *rpre, int nrpre)
+{
+    dt_write(log_cpp != 0, line, rpre, nrpre, line + npre, n - npre);
+}
+void ds_host_handle_add(char kind, const void *h) { ds_handle_add(kind, h); }
+void ds_host_handle_remove(char kind, const void *h) { ds_handle_remove(kind, h); }
+int ds_host_handle_id(char kind, const void *h) { return ds_handle_id(kind, h); }
+void ds_host_hblocks(char kind, const void *h, const void *p, size_t n) { dt_hblocks(kind, h, p, n); }
+void ds_host_refill_lock(const void *buffer)
+{
+    if (dt_any())
+        dt_refill_lock(buffer);
+}
+void ds_host_refill_convert(const void *stream, size_t used)
+{
+    if (dt_any())
+        dt_refill_convert((HACMSTREAM)stream, used);
+}
+void ds_host_refill_unlock(const void *buffer, const void *p1, DWORD n1, const void *p2, DWORD n2)
+{
+    if (dt_any())
+        dt_refill_unlock(buffer, p1, n1, p2, n2);
+}
+}
+// The offsets the Rust reads (host_ds.rs asserts the same numbers on its side): this compiler's Windows headers.
+static_assert(sizeof(WAVEFORMATEX) == 18 && offsetof(WAVEFORMATEX, nSamplesPerSec) == 4 &&
+              offsetof(WAVEFORMATEX, wBitsPerSample) == 14 && offsetof(WAVEFORMATEX, cbSize) == 16, "WAVEFORMATEX");
+static_assert(offsetof(DSBUFFERDESC, dwFlags) == 4 && offsetof(DSBUFFERDESC, dwBufferBytes) == 8 &&
+              offsetof(DSBUFFERDESC, lpwfxFormat) == 16, "DSBUFFERDESC");
+static_assert(sizeof(DSBCAPS) == 20 && offsetof(DSBCAPS, dwFlags) == 4 && offsetof(DSBCAPS, dwBufferBytes) == 8, "DSBCAPS");
+static_assert(offsetof(MMCKINFO, cksize) == 4 && offsetof(MMCKINFO, fccType) == 8 && offsetof(MMCKINFO, dwDataOffset) == 12,
+              "MMCKINFO");
+static_assert(offsetof(MMIOINFO, pchBuffer) == 32 && offsetof(MMIOINFO, pchNext) == 40 && offsetof(MMIOINFO, pchEndRead) == 48,
+              "MMIOINFO");
+static_assert(offsetof(ACMSTREAMHEADER, fdwStatus) == 4 && offsetof(ACMSTREAMHEADER, pbSrc) == 16 &&
+              offsetof(ACMSTREAMHEADER, cbSrcLength) == 24 && offsetof(ACMSTREAMHEADER, cbSrcLengthUsed) == 28 &&
+              offsetof(ACMSTREAMHEADER, pbDst) == 40 && offsetof(ACMSTREAMHEADER, cbDstLength) == 48 &&
+              offsetof(ACMSTREAMHEADER, cbDstLengthUsed) == 52, "ACMSTREAMHEADER");
+static_assert(offsetof(ACMDRIVERDETAILSA, szShortName) == 44, "ACMDRIVERDETAILSA");
+#endif // RUST_HOST_DS
+
+#ifndef RUST_HOST_DS_RETIRED     // the C++ host's forwarding (the reference; not in the rehearsal exe)
 #define HR_FAIL ((long long)(HRESULT)0x80004005)
 #define MM_FAIL 1   // MMSYSERR_ERROR
 
@@ -841,15 +950,15 @@ static HRESULT ds_create(int m, HRESULT(__stdcall *real)(const GUID *, IDirectSo
         c.obj_word(p);
     return r;
 }
-extern "C" HRESULT __stdcall ds_shim_DirectSoundCreate(const GUID *guid, IDirectSound **out, IUnknown *outer)
+extern "C" HRESULT __stdcall DS_NAME(ds_shim_DirectSoundCreate)(const GUID *guid, IDirectSound **out, IUnknown *outer)
 {
     return ds_create(M_DS_CREATE, DirectSoundCreate, guid, out, outer);
 }
-extern "C" HRESULT __stdcall ds_shim_EAXDirectSoundCreate(const GUID *guid, IDirectSound **out, IUnknown *outer)
+extern "C" HRESULT __stdcall DS_NAME(ds_shim_EAXDirectSoundCreate)(const GUID *guid, IDirectSound **out, IUnknown *outer)
 {
     return ds_create(M_EAX_CREATE, EAXDirectSoundCreate, guid, out, outer);
 }
-extern "C" void __stdcall ds_shim_CoUninitialize(void)
+extern "C" void __stdcall DS_NAME(ds_shim_CoUninitialize)(void)
 {
     dsc c(M_CO_UNINIT, NULL);
     if (c.pre())
@@ -866,7 +975,7 @@ static char ds_kind_of(const GUID *iid)
     if (IsEqualGUID(*iid, IID_IKsPropertySet)) return 'K';
     return 0;
 }
-extern "C" HRESULT ds_shim_query_interface(void *self, const GUID *iid, void **out)
+extern "C" HRESULT DS_NAME(ds_shim_query_interface)(void *self, const GUID *iid, void **out)
 {
     dsc c(M_QI, self);
     char kind = ds_kind_of(iid);
@@ -899,7 +1008,7 @@ extern "C" HRESULT ds_shim_query_interface(void *self, const GUID *iid, void **o
         c.obj_word(p);
     return r;
 }
-extern "C" ULONG ds_shim_add_ref(void *self)
+extern "C" ULONG DS_NAME(ds_shim_add_ref)(void *self)
 {
     dsc c(M_ADDREF, self);
     if (c.pre())
@@ -908,7 +1017,7 @@ extern "C" ULONG ds_shim_add_ref(void *self)
     c.res(r);
     return r;
 }
-extern "C" ULONG ds_shim_release(void *self)
+extern "C" ULONG DS_NAME(ds_shim_release)(void *self)
 {
     dsc c(M_RELEASE, self);
     if (c.pre())
@@ -928,7 +1037,7 @@ static void ds_arg_format(dsc &c, const WAVEFORMATEX *f)
     c.ai(f->wFormatTag); c.ai(f->nChannels); c.ai((long long)f->nSamplesPerSec); c.ai(f->wBitsPerSample);
     c.abytes(f, sizeof(WAVEFORMATEX) + (f->wFormatTag != WAVE_FORMAT_PCM ? f->cbSize : 0));
 }
-extern "C" HRESULT ds_shim_ds_create_sound_buffer(void *self, const DSBUFFERDESC *desc, void **out, void *outer)
+extern "C" HRESULT DS_NAME(ds_shim_ds_create_sound_buffer)(void *self, const DSBUFFERDESC *desc, void **out, void *outer)
 {
     dsc c(M_DS_CSB, self);
     c.ax(desc ? desc->dwFlags : 0);
@@ -950,7 +1059,7 @@ extern "C" HRESULT ds_shim_ds_create_sound_buffer(void *self, const DSBUFFERDESC
         c.obj_word(p);
     return r;
 }
-extern "C" HRESULT ds_shim_ds_duplicate_sound_buffer(void *self, void *src, void **out)
+extern "C" HRESULT DS_NAME(ds_shim_ds_duplicate_sound_buffer)(void *self, void *src, void **out)
 {
     dsc c(M_DS_DUP, self);
     c.ap(src);
@@ -970,7 +1079,7 @@ extern "C" HRESULT ds_shim_ds_duplicate_sound_buffer(void *self, void *src, void
         c.obj_word(p);
     return r;
 }
-extern "C" HRESULT ds_shim_ds_set_cooperative_level(void *self, HWND hwnd, DWORD level)
+extern "C" HRESULT DS_NAME(ds_shim_ds_set_cooperative_level)(void *self, HWND hwnd, DWORD level)
 {
     dsc c(M_DS_COOP, self);
     c.ah = ds_fnv(c.ah, &hwnd, sizeof hwnd);
@@ -983,7 +1092,7 @@ extern "C" HRESULT ds_shim_ds_set_cooperative_level(void *self, HWND hwnd, DWORD
 }
 
 // ---- IDirectSoundBuffer ----------------------------------------------------------------------------------------------
-extern "C" HRESULT ds_shim_dsb_get_caps(void *self, DSBCAPS *caps)
+extern "C" HRESULT DS_NAME(ds_shim_dsb_get_caps)(void *self, DSBCAPS *caps)
 {
     dsc c(M_DSB_CAPS, self);
     c.ai(caps ? (long long)caps->dwSize : -1);
@@ -999,7 +1108,7 @@ extern "C" HRESULT ds_shim_dsb_get_caps(void *self, DSBCAPS *caps)
     }
     return r;
 }
-extern "C" HRESULT ds_shim_dsb_get_current_position(void *self, DWORD *play, DWORD *write)
+extern "C" HRESULT DS_NAME(ds_shim_dsb_get_current_position)(void *self, DWORD *play, DWORD *write)
 {
     dsc c(M_DSB_POS, self);
     c.ai(play != NULL);
@@ -1018,7 +1127,7 @@ extern "C" HRESULT ds_shim_dsb_get_current_position(void *self, DWORD *play, DWO
     c.out(1, wr);
     return r;
 }
-extern "C" HRESULT ds_shim_dsb_get_frequency(void *self, DWORD *freq)
+extern "C" HRESULT DS_NAME(ds_shim_dsb_get_frequency)(void *self, DWORD *freq)
 {
     dsc c(M_DSB_FREQ_GET, self);
     if (c.pre()) {
@@ -1034,7 +1143,7 @@ extern "C" HRESULT ds_shim_dsb_get_frequency(void *self, DWORD *freq)
     }
     return r;
 }
-extern "C" HRESULT ds_shim_dsb_get_status(void *self, DWORD *status)
+extern "C" HRESULT DS_NAME(ds_shim_dsb_get_status)(void *self, DWORD *status)
 {
     dsc c(M_DSB_STATUS, self);
     if (c.pre()) {
@@ -1050,7 +1159,7 @@ extern "C" HRESULT ds_shim_dsb_get_status(void *self, DWORD *status)
     }
     return r;
 }
-extern "C" HRESULT ds_shim_dsb_lock(void *self, DWORD offset, DWORD bytes, void **p1, DWORD *n1, void **p2, DWORD *n2,
+extern "C" HRESULT DS_NAME(ds_shim_dsb_lock)(void *self, DWORD offset, DWORD bytes, void **p1, DWORD *n1, void **p2, DWORD *n2,
                                     DWORD flags)
 {
     dsc c(M_DSB_LOCK, self);
@@ -1092,7 +1201,7 @@ extern "C" HRESULT ds_shim_dsb_lock(void *self, DWORD offset, DWORD bytes, void 
     }
     return r;
 }
-extern "C" HRESULT ds_shim_dsb_unlock(void *self, void *p1, DWORD n1, void *p2, DWORD n2)
+extern "C" HRESULT DS_NAME(ds_shim_dsb_unlock)(void *self, void *p1, DWORD n1, void *p2, DWORD n2)
 {
     dsc c(M_DSB_UNLOCK, self);
     c.ai(n1); c.ai(n2);
@@ -1113,7 +1222,7 @@ extern "C" HRESULT ds_shim_dsb_unlock(void *self, void *p1, DWORD n1, void *p2, 
     c.resx(r);
     return r;
 }
-extern "C" HRESULT ds_shim_dsb_play(void *self, DWORD reserved1, DWORD priority, DWORD flags)
+extern "C" HRESULT DS_NAME(ds_shim_dsb_play)(void *self, DWORD reserved1, DWORD priority, DWORD flags)
 {
     dsc c(M_DSB_PLAY, self);
     c.ai(reserved1); c.ai(priority); c.ai(flags);
@@ -1123,7 +1232,7 @@ extern "C" HRESULT ds_shim_dsb_play(void *self, DWORD reserved1, DWORD priority,
     c.resx(r);
     return r;
 }
-extern "C" HRESULT ds_shim_dsb_set_format(void *self, const WAVEFORMATEX *fmt)
+extern "C" HRESULT DS_NAME(ds_shim_dsb_set_format)(void *self, const WAVEFORMATEX *fmt)
 {
     dsc c(M_DSB_FORMAT, self);
     ds_arg_format(c, fmt);
@@ -1131,10 +1240,18 @@ extern "C" HRESULT ds_shim_dsb_set_format(void *self, const WAVEFORMATEX *fmt)
         return (HRESULT)c.rres(HR_FAIL);
     HRESULT r = R<IDirectSoundBuffer>(self)->SetFormat(fmt);
     c.resx(r);
+    if (c.rb) {     // DsReadBack: the format the buffer now has (its bytes, as many as GetFormat wrote)
+        unsigned char back[64] = {};
+        DWORD written = 0;
+        HRESULT h = R<IDirectSoundBuffer>(self)->GetFormat((WAVEFORMATEX *)back, sizeof back, &written);
+        c.rb_hr(h);
+        if (h >= 0)
+            c.put(" %lu #%016llx", written, ds_fnv(DS_FNV0, back, written < sizeof back ? written : sizeof back));
+    }
     return r;
 }
-#define DS_SET1(fn, M, T, call)                                                                                        \
-    extern "C" HRESULT fn(void *self, T v)                                                                             \
+#define DS_SET1(fn, M, T, call, get)                                                                                   \
+    extern "C" HRESULT DS_NAME(fn)(void *self, T v)                                                                    \
     {                                                                                                                  \
         dsc c(M, self);                                                                                                \
         c.ai((long long)v);                                                                                            \
@@ -1142,12 +1259,19 @@ extern "C" HRESULT ds_shim_dsb_set_format(void *self, const WAVEFORMATEX *fmt)
             return (HRESULT)c.rres(HR_FAIL);                                                                           \
         HRESULT r = R<IDirectSoundBuffer>(self)->call(v);                                                              \
         c.resx(r);                                                                                                     \
+        if (c.rb) {                                                                                                    \
+            T back = 0;                                                                                                \
+            HRESULT h = R<IDirectSoundBuffer>(self)->get(&back);                                                       \
+            c.rb_hr(h);                                                                                                \
+            if (h >= 0)                                                                                                \
+                c.put(" %lld", (long long)back);                                                                       \
+        }                                                                                                              \
         return r;                                                                                                      \
     }
-DS_SET1(ds_shim_dsb_set_volume, M_DSB_VOL, LONG, SetVolume)
-DS_SET1(ds_shim_dsb_set_pan, M_DSB_PAN, LONG, SetPan)
-DS_SET1(ds_shim_dsb_set_frequency, M_DSB_FREQ, DWORD, SetFrequency)
-extern "C" HRESULT ds_shim_dsb_stop(void *self)
+DS_SET1(ds_shim_dsb_set_volume, M_DSB_VOL, LONG, SetVolume, GetVolume)
+DS_SET1(ds_shim_dsb_set_pan, M_DSB_PAN, LONG, SetPan, GetPan)
+DS_SET1(ds_shim_dsb_set_frequency, M_DSB_FREQ, DWORD, SetFrequency, GetFrequency)
+extern "C" HRESULT DS_NAME(ds_shim_dsb_stop)(void *self)
 {
     dsc c(M_DSB_STOP, self);
     if (c.pre())
@@ -1158,8 +1282,8 @@ extern "C" HRESULT ds_shim_dsb_stop(void *self)
 }
 
 // ---- IDirectSound3DBuffer / IDirectSound3DListener -------------------------------------------------------------------
-#define DS_F1(fn, M, I, call)                                                                                          \
-    extern "C" HRESULT fn(void *self, float d, DWORD apply)                                                            \
+#define DS_F1(fn, M, I, call, get)                                                                                     \
+    extern "C" HRESULT DS_NAME(fn)(void *self, float d, DWORD apply)                                                   \
     {                                                                                                                  \
         dsc c(M, self);                                                                                                \
         c.af(d); c.ai(apply);                                                                                          \
@@ -1167,10 +1291,17 @@ extern "C" HRESULT ds_shim_dsb_stop(void *self)
             return (HRESULT)c.rres(HR_FAIL);                                                                           \
         HRESULT r = R<I>(self)->call(d, apply);                                                                        \
         c.resx(r);                                                                                                     \
+        if (c.rb) {                                                                                                    \
+            float back = 0;                                                                                            \
+            HRESULT h = R<I>(self)->get(&back);                                                                        \
+            c.rb_hr(h);                                                                                                \
+            if (h >= 0)                                                                                                \
+                c.rb_f(back);                                                                                          \
+        }                                                                                                              \
         return r;                                                                                                      \
     }
-#define DS_F3(fn, M, I, call)                                                                                          \
-    extern "C" HRESULT fn(void *self, float x, float y, float z, DWORD apply)                                          \
+#define DS_F3(fn, M, I, call, get)                                                                                     \
+    extern "C" HRESULT DS_NAME(fn)(void *self, float x, float y, float z, DWORD apply)                                 \
     {                                                                                                                  \
         dsc c(M, self);                                                                                                \
         c.af(x); c.af(y); c.af(z); c.ai(apply);                                                                        \
@@ -1178,13 +1309,21 @@ extern "C" HRESULT ds_shim_dsb_stop(void *self)
             return (HRESULT)c.rres(HR_FAIL);                                                                           \
         HRESULT r = R<I>(self)->call(x, y, z, apply);                                                                  \
         c.resx(r);                                                                                                     \
+        if (c.rb) {                                                                                                    \
+            float back[3] = {};                                                                                        \
+            HRESULT h = R<I>(self)->get(back);                                                                         \
+            c.rb_hr(h);                                                                                                \
+            if (h >= 0) {                                                                                              \
+                c.rb_f(back[0]); c.rb_f(back[1]); c.rb_f(back[2]);                                                     \
+            }                                                                                                          \
+        }                                                                                                              \
         return r;                                                                                                      \
     }
-DS_F1(ds_shim_ds3db_set_max_distance, M_3DB_MAX, IDirectSound3DBuffer, SetMaxDistance)
-DS_F1(ds_shim_ds3db_set_min_distance, M_3DB_MIN, IDirectSound3DBuffer, SetMinDistance)
-DS_F3(ds_shim_ds3db_set_position, M_3DB_POS, IDirectSound3DBuffer, SetPosition)
-DS_F3(ds_shim_ds3db_set_velocity, M_3DB_VEL, IDirectSound3DBuffer, SetVelocity)
-extern "C" HRESULT ds_shim_ds3db_set_mode(void *self, DWORD mode, DWORD apply)
+DS_F1(ds_shim_ds3db_set_max_distance, M_3DB_MAX, IDirectSound3DBuffer, SetMaxDistance, GetMaxDistance)
+DS_F1(ds_shim_ds3db_set_min_distance, M_3DB_MIN, IDirectSound3DBuffer, SetMinDistance, GetMinDistance)
+DS_F3(ds_shim_ds3db_set_position, M_3DB_POS, IDirectSound3DBuffer, SetPosition, GetPosition)
+DS_F3(ds_shim_ds3db_set_velocity, M_3DB_VEL, IDirectSound3DBuffer, SetVelocity, GetVelocity)
+extern "C" HRESULT DS_NAME(ds_shim_ds3db_set_mode)(void *self, DWORD mode, DWORD apply)
 {
     dsc c(M_3DB_MODE, self);
     c.ai(mode); c.ai(apply);
@@ -1192,13 +1331,20 @@ extern "C" HRESULT ds_shim_ds3db_set_mode(void *self, DWORD mode, DWORD apply)
         return (HRESULT)c.rres(HR_FAIL);
     HRESULT r = R<IDirectSound3DBuffer>(self)->SetMode(mode, apply);
     c.resx(r);
+    if (c.rb) {
+        DWORD back = 0;
+        HRESULT h = R<IDirectSound3DBuffer>(self)->GetMode(&back);
+        c.rb_hr(h);
+        if (h >= 0)
+            c.put(" %lld", (long long)back);
+    }
     return r;
 }
-DS_F1(ds_shim_ds3dl_set_doppler_factor, M_3DL_DOPPLER, IDirectSound3DListener, SetDopplerFactor)
-DS_F1(ds_shim_ds3dl_set_rolloff_factor, M_3DL_ROLLOFF, IDirectSound3DListener, SetRolloffFactor)
-DS_F3(ds_shim_ds3dl_set_position, M_3DL_POS, IDirectSound3DListener, SetPosition)
-DS_F3(ds_shim_ds3dl_set_velocity, M_3DL_VEL, IDirectSound3DListener, SetVelocity)
-extern "C" HRESULT ds_shim_ds3dl_set_orientation(void *self, float fx, float fy, float fz, float tx, float ty, float tz,
+DS_F1(ds_shim_ds3dl_set_doppler_factor, M_3DL_DOPPLER, IDirectSound3DListener, SetDopplerFactor, GetDopplerFactor)
+DS_F1(ds_shim_ds3dl_set_rolloff_factor, M_3DL_ROLLOFF, IDirectSound3DListener, SetRolloffFactor, GetRolloffFactor)
+DS_F3(ds_shim_ds3dl_set_position, M_3DL_POS, IDirectSound3DListener, SetPosition, GetPosition)
+DS_F3(ds_shim_ds3dl_set_velocity, M_3DL_VEL, IDirectSound3DListener, SetVelocity, GetVelocity)
+extern "C" HRESULT DS_NAME(ds_shim_ds3dl_set_orientation)(void *self, float fx, float fy, float fz, float tx, float ty, float tz,
                                                  DWORD apply)
 {
     dsc c(M_3DL_ORIENT, self);
@@ -1207,9 +1353,18 @@ extern "C" HRESULT ds_shim_ds3dl_set_orientation(void *self, float fx, float fy,
         return (HRESULT)c.rres(HR_FAIL);
     HRESULT r = R<IDirectSound3DListener>(self)->SetOrientation(fx, fy, fz, tx, ty, tz, apply);
     c.resx(r);
+    if (c.rb) {
+        float front[3] = {}, top[3] = {};
+        HRESULT h = R<IDirectSound3DListener>(self)->GetOrientation(front, top);
+        c.rb_hr(h);
+        if (h >= 0) {
+            c.rb_f(front[0]); c.rb_f(front[1]); c.rb_f(front[2]);
+            c.rb_f(top[0]); c.rb_f(top[1]); c.rb_f(top[2]);
+        }
+    }
     return r;
 }
-extern "C" HRESULT ds_shim_ds3dl_commit_deferred_settings(void *self)
+extern "C" HRESULT DS_NAME(ds_shim_ds3dl_commit_deferred_settings)(void *self)
 {
     dsc c(M_3DL_COMMIT, self);
     if (c.pre())
@@ -1220,7 +1375,7 @@ extern "C" HRESULT ds_shim_ds3dl_commit_deferred_settings(void *self)
 }
 
 // ---- IKsPropertySet --------------------------------------------------------------------------------------------------
-extern "C" HRESULT ds_shim_ksps_get(void *self, const GUID *set, ULONG id, void *inst, ULONG inst_len, void *data,
+extern "C" HRESULT DS_NAME(ds_shim_ksps_get)(void *self, const GUID *set, ULONG id, void *inst, ULONG inst_len, void *data,
                                     ULONG len, ULONG *returned)
 {
     dsc c(M_KS_GET, self);
@@ -1241,7 +1396,7 @@ extern "C" HRESULT ds_shim_ksps_get(void *self, const GUID *set, ULONG id, void 
     c.blob(0, data, r >= 0 ? len : 0);
     return r;
 }
-extern "C" HRESULT ds_shim_ksps_set(void *self, const GUID *set, ULONG id, void *inst, ULONG inst_len, void *data,
+extern "C" HRESULT DS_NAME(ds_shim_ksps_set)(void *self, const GUID *set, ULONG id, void *inst, ULONG inst_len, void *data,
                                     ULONG len)
 {
     dsc c(M_KS_SET, self);
@@ -1250,9 +1405,17 @@ extern "C" HRESULT ds_shim_ksps_set(void *self, const GUID *set, ULONG id, void 
         return (HRESULT)c.rres(HR_FAIL);
     HRESULT r = R<IKsPropertySet>(self)->Set(*set, id, inst, inst_len, data, len);
     c.resx(r);
+    if (c.rb && len <= 512) {      // DsReadBack: the property read back into a buffer of the same size
+        unsigned char back[512] = {};
+        ULONG ret = 0;
+        HRESULT h = R<IKsPropertySet>(self)->Get(*set, id, inst, inst_len, back, len, &ret);
+        c.rb_hr(h);
+        if (h >= 0)
+            c.put(" %lu #%016llx", ret, ds_fnv(DS_FNV0, back, len));
+    }
     return r;
 }
-extern "C" HRESULT ds_shim_ksps_query_support(void *self, const GUID *set, ULONG id, ULONG *support)
+extern "C" HRESULT DS_NAME(ds_shim_ksps_query_support)(void *self, const GUID *set, ULONG id, ULONG *support)
 {
     dsc c(M_KS_SUPPORT, self);
     c.aguid(set); c.ai(id);
@@ -1272,7 +1435,14 @@ extern "C" HRESULT ds_shim_ksps_query_support(void *self, const GUID *set, ULONG
 
 // ---- the vtables (slot order of vsdk/snd/ds.h) -----------------------------------------------------------------------
 // The slots the sound units never call log "!unshimmed" and fail (E_NOTIMPL): extra arguments are harmless on x64.
-static HRESULT ds_unshimmed(void *self)
+#ifdef RUST_HOST_DS
+extern "C" HRESULT cpp_ds_unshimmed(void *self);    // the Rust's tables call it through ds_rs_unshimmed
+#define ds_unshimmed cpp_ds_unshimmed
+extern "C"
+#else
+static
+#endif
+HRESULT ds_unshimmed(void *self)
 {
     dsc c(M_UNSHIMMED, self);
     c.pre();
@@ -1280,6 +1450,7 @@ static HRESULT ds_unshimmed(void *self)
         c.put(" = E_NOTIMPL");
     return (HRESULT)0x80004001;
 }
+#ifndef RUST_HOST_DS     // under RUST_HOST_DS the tables are the Rust's (host_ds.rs, the same slots)
 #define U (void *)ds_unshimmed
 #define F(f) (void *)(f)
 #define IUNK F(ds_shim_query_interface), F(ds_shim_add_ref), F(ds_shim_release)
@@ -1306,9 +1477,10 @@ static_assert(sizeof ds_vt_B / sizeof(void *) == 3 + 18, "IDirectSoundBuffer slo
 static_assert(sizeof ds_vt_P / sizeof(void *) == 3 + 18, "IDirectSound3DBuffer slots");
 static_assert(sizeof ds_vt_L / sizeof(void *) == 3 + 15, "IDirectSound3DListener slots");
 static_assert(sizeof ds_vt_K / sizeof(void *) == 3 + 3, "IKsPropertySet slots");
+#endif // !RUST_HOST_DS
 
 // ---- ACM -------------------------------------------------------------------------------------------------------------
-extern "C" DWORD ds_shim_acmGetVersion(void)
+extern "C" DWORD DS_NAME(ds_shim_acmGetVersion)(void)
 {
     dsc c(M_ACM_VERSION, NULL);
     if (c.pre())
@@ -1330,7 +1502,7 @@ static BOOL CALLBACK ds_enum_tramp(HACMDRIVERID id, DWORD_PTR instance, DWORD su
     c.res(r);
     return r;
 }
-extern "C" MMRESULT ds_shim_acmDriverEnum(ACMDRIVERENUMCB fn, DWORD_PTR instance, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmDriverEnum)(ACMDRIVERENUMCB fn, DWORD_PTR instance, DWORD flags)
 {
     dsc c(M_ACM_ENUM, NULL);
     c.ai((long long)instance); c.ax(flags);
@@ -1355,7 +1527,7 @@ extern "C" MMRESULT ds_shim_acmDriverEnum(ACMDRIVERENUMCB fn, DWORD_PTR instance
     c.res(r);
     return r;
 }
-extern "C" MMRESULT ds_shim_acmDriverDetailsA(HACMDRIVERID id, LPACMDRIVERDETAILSA details, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmDriverDetailsA)(HACMDRIVERID id, LPACMDRIVERDETAILSA details, DWORD flags)
 {
     dsc c(M_ACM_DETAILS, NULL);
     c.ah_('i', id); c.ai(details ? (long long)details->cbStruct : -1); c.ax(flags);
@@ -1374,7 +1546,7 @@ extern "C" MMRESULT ds_shim_acmDriverDetailsA(HACMDRIVERID id, LPACMDRIVERDETAIL
     }
     return r;
 }
-extern "C" MMRESULT ds_shim_acmMetrics(HACMOBJ obj, UINT metric, LPVOID out)
+extern "C" MMRESULT DS_NAME(ds_shim_acmMetrics)(HACMOBJ obj, UINT metric, LPVOID out)
 {
     dsc c(M_ACM_METRICS, NULL);
     c.ah_('i', obj); c.ai(metric);
@@ -1390,7 +1562,7 @@ extern "C" MMRESULT ds_shim_acmMetrics(HACMOBJ obj, UINT metric, LPVOID out)
     }
     return r;
 }
-extern "C" MMRESULT ds_shim_acmDriverOpen(LPHACMDRIVER out, HACMDRIVERID id, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmDriverOpen)(LPHACMDRIVER out, HACMDRIVERID id, DWORD flags)
 {
     dsc c(M_ACM_DOPEN, NULL);
     c.ah_('i', id); c.ax(flags);
@@ -1408,7 +1580,7 @@ extern "C" MMRESULT ds_shim_acmDriverOpen(LPHACMDRIVER out, HACMDRIVERID id, DWO
     }
     return r;
 }
-extern "C" MMRESULT ds_shim_acmDriverPriority(HACMDRIVERID id, DWORD priority, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmDriverPriority)(HACMDRIVERID id, DWORD priority, DWORD flags)
 {
     dsc c(M_ACM_DPRIO, NULL);
     c.ah_('i', id); c.ai(priority); c.ax(flags);
@@ -1418,7 +1590,7 @@ extern "C" MMRESULT ds_shim_acmDriverPriority(HACMDRIVERID id, DWORD priority, D
     c.res(r);
     return r;
 }
-extern "C" MMRESULT ds_shim_acmDriverClose(HACMDRIVER h, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmDriverClose)(HACMDRIVER h, DWORD flags)
 {
     dsc c(M_ACM_DCLOSE, NULL);
     c.ah_('r', h); c.ax(flags);
@@ -1430,7 +1602,7 @@ extern "C" MMRESULT ds_shim_acmDriverClose(HACMDRIVER h, DWORD flags)
         ds_handle_remove('r', h);
     return r;
 }
-extern "C" MMRESULT ds_shim_acmStreamOpen(LPHACMSTREAM out, HACMDRIVER drv, LPWAVEFORMATEX src, LPWAVEFORMATEX dst,
+extern "C" MMRESULT DS_NAME(ds_shim_acmStreamOpen)(LPHACMSTREAM out, HACMDRIVER drv, LPWAVEFORMATEX src, LPWAVEFORMATEX dst,
                                           LPWAVEFILTER filter, DWORD_PTR callback, DWORD_PTR instance, DWORD flags)
 {
     dsc c(M_ACM_SOPEN, NULL);
@@ -1452,7 +1624,7 @@ extern "C" MMRESULT ds_shim_acmStreamOpen(LPHACMSTREAM out, HACMDRIVER drv, LPWA
     }
     return r;
 }
-extern "C" MMRESULT ds_shim_acmStreamClose(HACMSTREAM s, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmStreamClose)(HACMSTREAM s, DWORD flags)
 {
     dsc c(M_ACM_SCLOSE, NULL);
     c.ah_('a', s); c.ax(flags);
@@ -1464,7 +1636,7 @@ extern "C" MMRESULT ds_shim_acmStreamClose(HACMSTREAM s, DWORD flags)
         ds_handle_remove('a', s);
     return r;
 }
-extern "C" MMRESULT ds_shim_acmStreamSize(HACMSTREAM s, DWORD input, LPDWORD output, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmStreamSize)(HACMSTREAM s, DWORD input, LPDWORD output, DWORD flags)
 {
     dsc c(M_ACM_SSIZE, NULL);
     c.ah_('a', s); c.ai(input); c.ax(flags);
@@ -1510,7 +1682,7 @@ static void ds_header_out(dsc &c, const ACMSTREAMHEADER *h)
     c.put(" 0x%lx %lu %lu", h->fdwStatus, h->cbSrcLengthUsed, h->cbDstLengthUsed);
     c.blob(0, h, sizeof *h);
 }
-extern "C" MMRESULT ds_shim_acmStreamPrepareHeader(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmStreamPrepareHeader)(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)
 {
     dsc c(M_ACM_PREP, NULL);
     c.ah_('a', s); ds_arg_header(c, h); c.ax(flags);
@@ -1524,7 +1696,7 @@ extern "C" MMRESULT ds_shim_acmStreamPrepareHeader(HACMSTREAM s, LPACMSTREAMHEAD
         ds_header_out(c, h);
     return r;
 }
-extern "C" MMRESULT ds_shim_acmStreamConvert(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmStreamConvert)(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)
 {
     dsc c(M_ACM_CONVERT, NULL);
     c.ah_('a', s); ds_arg_header(c, h); c.ax(flags);
@@ -1550,7 +1722,7 @@ extern "C" MMRESULT ds_shim_acmStreamConvert(HACMSTREAM s, LPACMSTREAMHEADER h, 
         dt_refill_convert(s, h->cbDstLengthUsed);
     return r;
 }
-extern "C" MMRESULT ds_shim_acmStreamUnprepareHeader(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)
+extern "C" MMRESULT DS_NAME(ds_shim_acmStreamUnprepareHeader)(HACMSTREAM s, LPACMSTREAMHEADER h, DWORD flags)
 {
     dsc c(M_ACM_UNPREP, NULL);
     c.ah_('a', s); ds_arg_header(c, h); c.ax(flags);
@@ -1566,7 +1738,7 @@ extern "C" MMRESULT ds_shim_acmStreamUnprepareHeader(HACMSTREAM s, LPACMSTREAMHE
 }
 
 // ---- mmio ------------------------------------------------------------------------------------------------------------
-extern "C" HMMIO ds_shim_mmioOpenA(LPSTR path, LPMMIOINFO info, DWORD flags)
+extern "C" HMMIO DS_NAME(ds_shim_mmioOpenA)(LPSTR path, LPMMIOINFO info, DWORD flags)
 {
     dsc c(M_MMIO_OPEN, NULL);
     c.astr(path); c.ai(info != NULL); c.ax(flags);
@@ -1586,7 +1758,7 @@ extern "C" HMMIO ds_shim_mmioOpenA(LPSTR path, LPMMIOINFO info, DWORD flags)
     }
     return h;
 }
-extern "C" MMRESULT ds_shim_mmioClose(HMMIO h, UINT flags)
+extern "C" MMRESULT DS_NAME(ds_shim_mmioClose)(HMMIO h, UINT flags)
 {
     dsc c(M_MMIO_CLOSE, NULL);
     c.ah_('m', h); c.ax(flags);
@@ -1597,7 +1769,7 @@ extern "C" MMRESULT ds_shim_mmioClose(HMMIO h, UINT flags)
     ds_handle_remove('m', h);
     return r;
 }
-extern "C" LONG ds_shim_mmioSeek(HMMIO h, LONG offset, int origin)
+extern "C" LONG DS_NAME(ds_shim_mmioSeek)(HMMIO h, LONG offset, int origin)
 {
     dsc c(M_MMIO_SEEK, NULL);
     c.ah_('m', h); c.ai(offset); c.ai(origin);
@@ -1607,7 +1779,7 @@ extern "C" LONG ds_shim_mmioSeek(HMMIO h, LONG offset, int origin)
     c.res(r);
     return r;
 }
-extern "C" LONG ds_shim_mmioRead(HMMIO h, HPSTR buf, LONG n)
+extern "C" LONG DS_NAME(ds_shim_mmioRead)(HMMIO h, HPSTR buf, LONG n)
 {
     dsc c(M_MMIO_READ, NULL);
     c.ah_('m', h); c.ai(n);
@@ -1630,7 +1802,7 @@ static void ds_arg_ck(dsc &c, const MMCKINFO *ck)
     }
     c.ax(ck->ckid); c.ax(ck->fccType); c.ai(ck->cksize); c.ai(ck->dwDataOffset);
 }
-extern "C" MMRESULT ds_shim_mmioDescend(HMMIO h, LPMMCKINFO ck, const MMCKINFO *parent, UINT flags)
+extern "C" MMRESULT DS_NAME(ds_shim_mmioDescend)(HMMIO h, LPMMCKINFO ck, const MMCKINFO *parent, UINT flags)
 {
     dsc c(M_MMIO_DESCEND, NULL);
     c.ah_('m', h); c.ax(flags);
@@ -1655,7 +1827,7 @@ extern "C" MMRESULT ds_shim_mmioDescend(HMMIO h, LPMMCKINFO ck, const MMCKINFO *
     }
     return r;
 }
-extern "C" MMRESULT ds_shim_mmioAscend(HMMIO h, LPMMCKINFO ck, UINT flags)
+extern "C" MMRESULT DS_NAME(ds_shim_mmioAscend)(HMMIO h, LPMMCKINFO ck, UINT flags)
 {
     dsc c(M_MMIO_ASCEND, NULL);
     c.ah_('m', h); ds_arg_ck(c, ck); c.ax(flags);
@@ -1712,7 +1884,7 @@ static void ds_info_back(dsc &c, MMIOINFO *i)
     i->pchEndRead = (HPSTR)t->mscratch + er;
     i->pchEndWrite = (HPSTR)t->mscratch + ew;
 }
-extern "C" MMRESULT ds_shim_mmioGetInfo(HMMIO h, LPMMIOINFO info, UINT flags)
+extern "C" MMRESULT DS_NAME(ds_shim_mmioGetInfo)(HMMIO h, LPMMIOINFO info, UINT flags)
 {
     dsc c(M_MMIO_GETINFO, NULL);
     c.ah_('m', h); c.ax(flags);
@@ -1725,7 +1897,7 @@ extern "C" MMRESULT ds_shim_mmioGetInfo(HMMIO h, LPMMIOINFO info, UINT flags)
     ds_info_out(c, info, r);
     return r;
 }
-extern "C" MMRESULT ds_shim_mmioAdvance(HMMIO h, LPMMIOINFO info, UINT flags)
+extern "C" MMRESULT DS_NAME(ds_shim_mmioAdvance)(HMMIO h, LPMMIOINFO info, UINT flags)
 {
     dsc c(M_MMIO_ADVANCE, NULL);
     c.ah_('m', h); ds_arg_info(c, info); c.ax(flags);
@@ -1740,7 +1912,7 @@ extern "C" MMRESULT ds_shim_mmioAdvance(HMMIO h, LPMMIOINFO info, UINT flags)
         dt_hblocks('m', h, info->pchNext, (size_t)(info->pchEndRead - info->pchNext));
     return r;
 }
-extern "C" MMRESULT ds_shim_mmioSetInfo(HMMIO h, LPCMMIOINFO info, UINT flags)
+extern "C" MMRESULT DS_NAME(ds_shim_mmioSetInfo)(HMMIO h, LPCMMIOINFO info, UINT flags)
 {
     dsc c(M_MMIO_SETINFO, NULL);
     c.ah_('m', h); ds_arg_info(c, info); c.ax(flags);
@@ -1752,7 +1924,7 @@ extern "C" MMRESULT ds_shim_mmioSetInfo(HMMIO h, LPCMMIOINFO info, UINT flags)
 }
 
 // ---- the multimedia timer --------------------------------------------------------------------------------------------
-extern "C" MMRESULT ds_shim_timeSetEvent(UINT delay, UINT resolution, LPTIMECALLBACK fn, DWORD_PTR user, UINT flags)
+extern "C" MMRESULT DS_NAME(ds_shim_timeSetEvent)(UINT delay, UINT resolution, LPTIMECALLBACK fn, DWORD_PTR user, UINT flags)
 {
     dsc c(M_TIME_SET, NULL);
     c.ai(delay); c.ai(resolution); c.ai((long long)user); c.ax(flags);     // not fn: the C++'s and the Rust's differ
@@ -1771,7 +1943,7 @@ extern "C" MMRESULT ds_shim_timeSetEvent(UINT delay, UINT resolution, LPTIMECALL
     }
     return r;
 }
-extern "C" MMRESULT ds_shim_timeKillEvent(UINT id)
+extern "C" MMRESULT DS_NAME(ds_shim_timeKillEvent)(UINT id)
 {
     dsc c(M_TIME_KILL, NULL);
     c.ah_('t', (const void *)(UINT_PTR)id);
@@ -1782,7 +1954,7 @@ extern "C" MMRESULT ds_shim_timeKillEvent(UINT id)
     ds_handle_remove('t', (const void *)(UINT_PTR)id);
     return r;
 }
-extern "C" MMRESULT ds_shim_timeBeginPeriod(UINT period)
+extern "C" MMRESULT DS_NAME(ds_shim_timeBeginPeriod)(UINT period)
 {
     dsc c(M_TIME_BEGIN, NULL);
     c.ai(period);
@@ -1792,7 +1964,7 @@ extern "C" MMRESULT ds_shim_timeBeginPeriod(UINT period)
     c.res(r);
     return r;
 }
-extern "C" MMRESULT ds_shim_timeEndPeriod(UINT period)
+extern "C" MMRESULT DS_NAME(ds_shim_timeEndPeriod)(UINT period)
 {
     dsc c(M_TIME_END, NULL);
     c.ai(period);
@@ -1802,5 +1974,7 @@ extern "C" MMRESULT ds_shim_timeEndPeriod(UINT period)
     c.res(r);
     return r;
 }
+
+#endif // !RUST_HOST_DS_RETIRED
 
 #endif // DS_SHIMS

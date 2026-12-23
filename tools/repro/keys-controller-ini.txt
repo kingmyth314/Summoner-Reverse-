@@ -1,0 +1,35 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; no fight)
+# Round 14 stage 2 (the keys lane, 2026-12-22), WRITTEN WITHOUT A RUN. [Controller] Enabled=1 with every number set and odd
+# targets (B=Mouse4 refused and replaced by its default, Back=Foo refused, Start=none, X by a hex code): exp_controller_init
+# loads XInput (the real DLL), the frames poll it once a second (no pad on the test machine: "none connected"). The agent's
+# synthetic pad is refused in frame mode (docs/future/repeatable-runs.md), so the mapping itself is the difftest's
+# (tools/rust-host_keys-difftest.mjs). The witness: experimental.log's "controller:" lines (without their tick numbers) and the
+# state trace, [Debug] RustHost=0 against 1 in one exe (src/rust/notes/keys_host.md). Some keys, so the frames run with
+# input. 900 frames = 15 s.
+#ini Controller Enabled=1
+#ini Controller DeadZone=9000
+#ini Controller CursorSpeed=1200
+#ini Controller CameraThreshold=20000
+#ini Controller TriggerThreshold=40
+#ini Controller A=MouseLeft
+#ini Controller B=Mouse4
+#ini Controller X=0x2d
+#ini Controller Start=none
+#ini Controller Back=Foo
+#ini Debug ExperimentalLog=1
+atframe 100
+info
+party
+atframe 200
+postkey Tab
+atframe 300
+postkey H
+atframe 400
+postkey H
+atframe 500
+postkey Space
+atframe 600
+postkey Space
+atframe 900
+info
+party

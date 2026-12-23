@@ -20,7 +20,11 @@
 // pass's end, so everything here reads the resolved target; the brightness pass and the badge drawn inside the game's
 // pass use a pipeline with the multisampled count (vk_post_set_samples), the window passes one sample.
 
-#if defined(_WIN64) && defined(MODERN_VULKAN)
+// Round 14 stage 2 (vk_a, 2026-12-22): under RUST_HOST_VK_DEVICE the C++ host behind [Debug] RustHost=0, its public
+// functions renamed cpp_* (vk_device_cnames.h); the Rust is src/rust/pathfinding/src/host_vk_device/post.rs. Nothing
+// under RUST_HOST_VK_DEVICE_RETIRED.
+#include "vk_device_cnames.h"
+#if defined(_WIN64) && defined(MODERN_VULKAN) && !defined(RUST_HOST_VK_DEVICE_RETIRED)
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
