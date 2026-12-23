@@ -3,6 +3,8 @@
 // variables; paths come only from them.
 //   SUMMONER_CPP_LIB_DIR  the folder with libsumgame.a (the C++ game: link-build's objects without the Rust library)
 //   SUMMONER_MAP          where the linker writes its map (tools/spike-build.mjs makes the .addr from it)
+//   SUMMONER_LINK_RSP     (only for a --retire build; round 15 step 0, 2026-12-23) a response file of link-build's /alternatename
+//                         aliases for the retired modules' names (DIR/retire.json), passed to the linker as @file
 use std::env;
 
 fn main() {
@@ -31,6 +33,11 @@ fn main() {
         // lld's MinGW default, which link-build gets; rustc adds --gc-sections.
         "-Wl,--no-gc-sections"] {
         println!("cargo:rustc-link-arg-bins={a}");
+    }
+    println!("cargo:rerun-if-env-changed=SUMMONER_LINK_RSP");
+    if let Ok(rsp) = env::var("SUMMONER_LINK_RSP") {
+        println!("cargo:rerun-if-changed={rsp}");
+        println!("cargo:rustc-link-arg-bins=@{rsp}");
     }
     if let Ok(map) = env::var("SUMMONER_MAP") {
         println!("cargo:rustc-link-arg-bins=-Wl,-Map={map}");
