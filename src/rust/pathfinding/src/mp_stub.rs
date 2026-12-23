@@ -14,6 +14,7 @@ use core::ffi::c_char;
 use core::ptr::addr_of_mut;
 use core::sync::atomic::{AtomicBool, Ordering};
 
+#[path = "mp_stub/data.rs"]
 pub mod data;
 use data::*;
 
