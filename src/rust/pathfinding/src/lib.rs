@@ -293,3 +293,7 @@ pub mod ds_trace;
 pub mod host_vk_shared;
 #[cfg(feature = "host_vk_device")]
 pub mod host_vk_device;
+
+// Round 14 stage 2 (2026-12-22, notes/movies_host.md): the movie host (modern/bink.cpp's Bink calls, movie_play, movie_blit_frame).
+#[cfg(feature = "host_movies")]
+pub mod movies;

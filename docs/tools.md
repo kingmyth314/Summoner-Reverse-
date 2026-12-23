@@ -1249,6 +1249,22 @@ Notes: [src/rust/notes/host-cnames.md](https://github.com/kingmyth314/Summoner-R
 | `node tools/traces-b-layout.mjs [--obj PATH] [--check]` | the traces_b layout table (`tb_layout`, 153 rows, `modern/rust_traces_b.cpp`) as Rust constants: reads the glue's object of a `--rust` build (default `build/link-exp-clang-x64-rust/obj/modern_rust_traces_b.obj`, with `llvm-readobj`: the bytes give the values, the `ADDR64` relocations mark the rows that are addresses) and writes `src/rust/pathfinding/src/traces_b/layout_values.rs`; `--check` only compares (exit 1 on a difference). The Rust reads the constants and the address rows from the table, and compares every constant with the table at start (a difference turns its writers off, logged). **Observed 2026-12-22:** 129 constants, 24 addresses. Run it after a change to a structure the table names |
 | `tools/cpp-census.mjs --host-names FILE` | one line per live C++ function outside `game/` and `vsdk/`: group, unit, name, instructions, `to port` or `behind a switch` (tab separated) |
 
+### Round 14, the movie host in Rust (movies, added 2026-12-22)
+
+Notes: [src/rust/notes/movies_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/movies_host.md).
+Builds with `RUST_HOST_MOVIES` (`--rust`, `--rust-check`, `--retire`) have both movie hosts: the Rust one
+(`src/rust/pathfinding/src/movies.rs`: the eight Bink calls through FFmpeg, `movie_play`, `movie_blit_frame`) and the C++ one
+(`modern/bink.cpp`, `vsdk/unnamed_movie_0x5172f0.cpp`, as `cpp_*`); `[Debug] RustHost` picks one at start-up.
+`--retire host_movies` leaves only the Rust. The two keys below are read by both hosts (and by every 64-bit build), so a
+trace compares the hosts and the builds.
+
+| Key or tool | What |
+|---|---|
+| `[Debug] MovieTrace=1` (`[Debug] MovieTraceFile`, default `agent\movietrace.txt`; test only) | one line per Bink event, opened at the first `BinkOpen`: `O <file> <w> <h> <frames> <fps num> <fps den> <audio rate or 0> on\|off\|silent` at each open, `E <file> 1\|2\|3` for an open that failed (no FFmpeg, not opened, no video decoder), `F <frame> <surface> <w> <h> <pitch> <x> <y> <hash>` for each frame `BinkCopyToBuffer` writes (FNV-1a 64 of the rows written), `S` / `K <frame> <surface>` for a copy skipped (no new frame / no scaler), `A <block> <samples> <hash>` for each audio block given to `waveOut` (FNV-1a 64 of its 16-bit stereo bytes), `X <block>` for a chunk dropped with every buffer busy, `C <frame> <frames> <blocks> <dropped>` at the close. `<file>` is the name after the last separator. No times: the pacing follows the wall clock, so the trace of a movie played to its end is the same in every run (Inferred; drops can differ with sound on). The only witness of movie sound: no other trace sees `waveOut` |
+| `[Debug] MovieSilent=1` (test only) | no `waveOut`: the audio is decoded and converted as with sound, and each block traced as it would be given (no buffer is ever busy, so nothing is dropped); the movie plays without sound. For the runs that must not use the sound card |
+| `[Debug] RustMovieFault=1\|2\|3` (test only) | the Rust host only: 1 the stereo channels swapped in each block given to `waveOut` (the forwarding only), 2 the last row of each frame not written, 3 `BinkNextFrame` skips a frame once (10 to 12). Each must make the MovieTrace differ from the C++ host's |
+| `node tools/rust-movies-difftest.mjs [--game DIR] [--frames N] [--fault 1\|2\|3\|all] [--mutate NAME\|all]` | out of the game: the C++ and the Rust Bink calls on every `data\movies\*.bik` of DIR (default the main checkout's `Summoner\`, read only), each frame copied by both in both surface types (RGB565 and 24-bit BGR, a wider pitch and an offset, the whole buffers compared), the handles' four fields after every call, the results, then the two MovieTrace files and the two logs byte for byte; `MovieSilent=1`, so nothing is played. `--fault` and `--mutate` are the negative controls. Copies FFmpeg's five DLLs from `FFMPEG_DIR\bin` into `build/movies-difftest`. Links an exe: run it through the build lock |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
