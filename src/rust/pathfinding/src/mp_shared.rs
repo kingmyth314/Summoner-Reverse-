@@ -32,7 +32,7 @@ pub const C_COUNT: usize = 14;
 rs_counters!(rs_mp_shared_counters, MpSharedCounters, C_COUNT);
 
 /// The planted faults of the acceptance (the glue reads [Debug] RustMpSharedFault at the first call; 0 in every game):
-/// 1 the game list's scroll bar bitmap is not loaded; 2 multi.cfg is not opened; 3 load_mlayout skips the party's records.
+/// 1 the game list's scroll bar bitmap is not loaded; 2 multi.cfg is not opened; 3 save_mlayout leaves out type 9.
 #[no_mangle]
 pub static mut rs_mp_shared_fault: c_int = 0;
 
@@ -457,7 +457,7 @@ pub unsafe extern "C" fn rs_mp_shared_monster_layout_save(filename: *const c_cha
     let mut c = mp_shared_cb_living_next(head);
     while c != head {
         let ty = mp_shared_cb_char_type(c);
-        if matches!(ty, MLO_TYPE_FIRST | MLO_TYPE_SECOND | MLO_TYPE_PARTY | MLO_TYPE_LAST) {
+        if matches!(ty, MLO_TYPE_FIRST | MLO_TYPE_SECOND | MLO_TYPE_PARTY | MLO_TYPE_LAST) && !(rs_mp_shared_fault == 3 && ty == MLO_TYPE_LAST) {
             mp_shared_cb_f_write_int(f, ty);
             mp_shared_cb_f_write_string(f, mp_shared_cb_char_file_name(c));
             mp_shared_cb_f_write_vector(f, mp_shared_cb_char_pos(c));
@@ -530,9 +530,6 @@ unsafe fn layout_load(f: *mut FileStore, filename: *const c_char) -> i32 {
         mp_shared_cb_f_read_vector(f, &mut pos);
         mp_shared_cb_f_read_matrix(f, &mut orient);
         if ty == MLO_TYPE_PARTY {
-            if rs_mp_shared_fault == 3 {
-                continue;
-            }
             let mut c = mp_shared_cb_living_next(head);
             while c != head {
                 if mp_shared_cb_char_type(c) == MLO_TYPE_PARTY && c_same_nocase(mp_shared_cb_char_file_name(c), name) {

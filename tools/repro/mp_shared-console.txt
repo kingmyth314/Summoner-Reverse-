@@ -1,13 +1,12 @@
 # testsaves/01-barbarian-fighter.sav (Masad), 2026-12-23, round 15 module mp_shared (src/rust/notes/mp_shared.md): the console
 # commands whose code lies in the multiplayer units. save_mlayout writes data\internal\mpshared.mlo (the living entities of the
-# level) if the test folder has a loose data\internal folder; the party then walks, and load_mlayout deletes the level's NPCs and
-# monsters, makes them again from the file, puts the party back and pauses the game (load_mlayout ends with game_pause); a second
-# load of a file that is not there; all_multi_levels, Multi_path_type and disp_rate (refused in a single-player game). Developer
-# commands, not player input: an equivalence test only. Delete data\internal\mpshared.mlo from the test folder afterwards.
-# 1,500 frames = 25 s. WRITTEN WITHOUT A RUN.
+# level) and makes that folder; the party then walks; load_mlayout of a file that is not there; all_multi_levels, Multi_path_type and
+# disp_rate (refused in a single-player game). Loading the saved file is left out: it crashes the C++ build too (Observed
+# 2026-12-23, src/rust/notes/mp_shared.md). Developer commands, not player
+# input: an equivalence test only. Delete data\internal\mpshared.mlo and the empty folder from the test folder afterwards.
+# 1,200 frames = 20 s. Run 2026-12-23.
 #ini Debug ExperimentalLog=1
 #ini ConsoleKeys Numpad1=save_mlayout mpshared
-#ini ConsoleKeys Numpad2=load_mlayout mpshared
 #ini ConsoleKeys Numpad3=load_mlayout notthere
 #ini ConsoleKeys Numpad4=all_multi_levels
 #ini ConsoleKeys Numpad5=Multi_path_type 0
@@ -28,10 +27,8 @@ atframe 600
 postkey Numpad6
 atframe 640
 postkey Numpad3
-atframe 720
-postkey Numpad2
 atframe 800
 party
 atframe 900
 click 700 400
-atframe 1500
+atframe 1200
