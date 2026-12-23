@@ -1714,7 +1714,9 @@ static volatile LONG alloc_loading;
 
 static void alloc_load()
 {
-    if (InterlockedCompareExchange(&alloc_loading, 1, 0) != 0) {
+    // The compiler built-ins, not the Win32 calls: the 32-bit clang build uses VC6 headers, which declare InterlockedCompareExchange
+    // for pointers and have no InterlockedIncrement64 (2026-12-22).
+    if (__sync_val_compare_and_swap(&alloc_loading, 0, 1) != 0) {
         while (modern_alloc_hooks == -1)
             Sleep(0);
         return;
@@ -1773,7 +1775,7 @@ extern "C" void modern_alloc_note(int kind, unsigned long long size, const void 
     if (!alloc_trace_on)
         return;
     if (GetCurrentThreadId() != alloc_main_thread) {
-        InterlockedIncrement64((volatile LONG64 *)&alloc_others);
+        __sync_fetch_and_add(&alloc_others, 1ULL);
         return;
     }
     if (alloc_epoch_written != exp_repro_epochs) {
