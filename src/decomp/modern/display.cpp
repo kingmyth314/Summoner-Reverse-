@@ -55,7 +55,9 @@ static void exclusive_leave()
 {
     if (!display_mode_set)
         return;
-    ChangeDisplaySettingsA(NULL, 0);   // the desktop's mode from the registry
+    LONG r = ChangeDisplaySettingsA(NULL, 0);   // the desktop's mode from the registry
+    if (modern_host_trace_on())
+        modern_host_trace("ChangeDisplaySettingsA desktop 0 -> %ld", r);
     display_mode_set = false;
 }
 
@@ -64,6 +66,9 @@ static void exclusive_enter()
     if (!display_mode_wanted || display_mode_set)
         return;
     LONG r = ChangeDisplaySettingsA(&display_dm, CDS_FULLSCREEN);
+    if (modern_host_trace_on())
+        modern_host_trace("ChangeDisplaySettingsA %lux%lu %luHz fields %#lx CDS_FULLSCREEN -> %ld", display_dm.dmPelsWidth,
+                          display_dm.dmPelsHeight, display_dm.dmDisplayFrequency, display_dm.dmFields, r);
     if (r != DISP_CHANGE_SUCCESSFUL) {
         modern_log("modern display: exclusive mode %lux%lu at %lu Hz failed (%ld); the desktop's mode stays",
                    display_dm.dmPelsWidth, display_dm.dmPelsHeight, display_dm.dmDisplayFrequency, r);
@@ -103,9 +108,17 @@ static void exclusive_choose()
         return;
     }
     DWORD tried = display_dm.dmDisplayFrequency;
-    if (ChangeDisplaySettingsA(&display_dm, CDS_TEST) != DISP_CHANGE_SUCCESSFUL) {
+    LONG t = ChangeDisplaySettingsA(&display_dm, CDS_TEST);
+    if (modern_host_trace_on())
+        modern_host_trace("ChangeDisplaySettingsA %lux%lu %luHz fields %#lx CDS_TEST -> %ld", display_dm.dmPelsWidth,
+                          display_dm.dmPelsHeight, display_dm.dmDisplayFrequency, display_dm.dmFields, t);
+    if (t != DISP_CHANGE_SUCCESSFUL) {
         display_dm.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT;   // the size at the display's default refresh
-        if (ChangeDisplaySettingsA(&display_dm, CDS_TEST) != DISP_CHANGE_SUCCESSFUL) {
+        t = ChangeDisplaySettingsA(&display_dm, CDS_TEST);
+        if (modern_host_trace_on())
+            modern_host_trace("ChangeDisplaySettingsA %lux%lu fields %#lx CDS_TEST -> %ld", display_dm.dmPelsWidth,
+                              display_dm.dmPelsHeight, display_dm.dmFields, t);
+        if (t != DISP_CHANGE_SUCCESSFUL) {
             modern_log("modern display: exclusive mode %lux%lu is not offered by the display; the desktop's mode stays",
                        display_dm.dmPelsWidth, display_dm.dmPelsHeight);
             return;
@@ -232,11 +245,21 @@ void modern_window_setup(HWND hwnd)
     RECT r;
     window_rect(hwnd, &r);
     ShowWindow(hwnd, SW_SHOWNORMAL);
-    SetWindowLongA(hwnd, GWL_STYLE, display_borderless ? (LONG)(WS_POPUP | WS_VISIBLE) : (LONG)(WS_OVERLAPPEDWINDOW | WS_VISIBLE));
+    LONG style = display_borderless ? (LONG)(WS_POPUP | WS_VISIBLE) : (LONG)(WS_OVERLAPPEDWINDOW | WS_VISIBLE);
+    SetWindowLongA(hwnd, GWL_STYLE, style);
     SetWindowLongA(hwnd, GWL_EXSTYLE, 0);
-    SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
+    BOOL placed = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
     SetActiveWindow(hwnd);
-    SetForegroundWindow(hwnd);
+    BOOL front = SetForegroundWindow(hwnd);
+    if (modern_host_trace_on()) {
+        modern_host_trace("ShowWindow game SW_SHOWNORMAL");
+        modern_host_trace("SetWindowLongA game GWL_STYLE %#lx", (unsigned long)style);
+        modern_host_trace("SetWindowLongA game GWL_EXSTYLE 0");
+        modern_host_trace("SetWindowPos game HWND_TOP %ld %ld %ld %ld SWP_SHOWWINDOW|SWP_FRAMECHANGED -> %d", r.left, r.top,
+                          r.right - r.left, r.bottom - r.top, placed ? 1 : 0);
+        modern_host_trace("SetActiveWindow game");
+        modern_host_trace("SetForegroundWindow game -> %d", front ? 1 : 0);
+    }
     modern_log("modern display: %s %ldx%ld at %ld,%ld, game %dx%d",
                display_exclusive ? "exclusive" : display_borderless ? "borderless" : "window",
                r.right - r.left, r.bottom - r.top, r.left, r.top, gr_screen.max_w, gr_screen.max_h);
@@ -258,19 +281,29 @@ bool modern_window_activate(HWND hwnd, bool active)
         // switched to is), as full-screen games do; activation (the taskbar, Alt+Tab) restores both.
         exclusive_leave();
         ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
+        if (modern_host_trace_on())
+            modern_host_trace("ShowWindow game SW_SHOWMINNOACTIVE");
         modern_log("modern display: exclusive: focus lost, minimised");
     } else if (!active) {
-        SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        BOOL ok = SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        if (modern_host_trace_on())
+            modern_host_trace("SetWindowPos game HWND_BOTTOM SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE -> %d", ok ? 1 : 0);
     } else {
         if (display_exclusive) {
             exclusive_enter();
-            if (IsIconic(hwnd))
+            if (IsIconic(hwnd)) {
                 ShowWindow(hwnd, SW_RESTORE);
+                if (modern_host_trace_on())
+                    modern_host_trace("ShowWindow game SW_RESTORE");
+            }
             modern_log("modern display: exclusive: focus back");
         }
         RECT r;
         window_rect(hwnd, &r);
-        SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
+        BOOL ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
+        if (modern_host_trace_on())
+            modern_host_trace("SetWindowPos game HWND_TOP %ld %ld %ld %ld SWP_NOACTIVATE -> %d", r.left, r.top, r.right - r.left,
+                              r.bottom - r.top, ok ? 1 : 0);
     }
     return true;
 }
@@ -305,6 +338,8 @@ static int find_multisample_format(HDC dc, int want)
     wc.lpszClassName = "SummonerPixelFormatProbe";
     RegisterClassA(&wc);
     HWND probe = CreateWindowA(wc.lpszClassName, "", WS_POPUP, 0, 0, 1, 1, NULL, NULL, inst, NULL);
+    if (modern_host_trace_on())
+        modern_host_trace("CreateWindowA probe SummonerPixelFormatProbe WS_POPUP 0 0 1 1 -> %d", probe ? 1 : 0);
     HDC pdc = probe ? GetDC(probe) : NULL;
     int found = 0, samples = 0;
     if (pdc) {
@@ -347,8 +382,11 @@ static int find_multisample_format(HDC dc, int want)
             wglDeleteContext(rc);
         ReleaseDC(probe, pdc);
     }
-    if (probe)
+    if (probe) {
         DestroyWindow(probe);
+        if (modern_host_trace_on())
+            modern_host_trace("DestroyWindow probe");
+    }
     UnregisterClassA(wc.lpszClassName, inst);
     if (found) {
         PIXELFORMATDESCRIPTOR got;

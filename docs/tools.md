@@ -1135,6 +1135,10 @@ Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 
 | `[Debug] RustTraces=0\|1\|2` (64-bit builds) | who writes the trace and image files: 0 the C++ writer (the default in every build during stage 1), 1 the Rust writer only, 2 both. Under 2 the Rust writer writes the same file name with `.rs` before the extension (`trace.txt` -> `trace.rs.txt`; no extension: `.rs` appended), so the existing diff tools compare the pair unchanged. Any other value counts as 0. Accessors: `modern_rust_traces()` and `modern_rust_trace_path()` in C++ (`include/modern/modern.h`), `glue::rust_traces()`, `rust_writes_traces()`, `cpp_writes_traces()`, `trace_path_for()` and `trace_path_rs()` in Rust (`src/rust/pathfinding/src/glue.rs`). A writer that does not exist in Rust yet keeps writing from the C++ |
 | `[Debug] RustHost=0\|1` | the host's side for stage 2: 1 the Rust host (the default in builds with `RUST_HOST`, set by `--rust`, `--rust-check` and `--retire`), 0 the C++ host; always 0 in the other builds. Accessors `modern_rust_host()`, `glue::rust_host()`. **Observed 2026-12-22:** nothing reads it yet |
 | `link-build --rust` (also `--rust-check`, `--retire`) | also defines `RUST_TRACES_A`, `RUST_TRACES_B`, `RUST_TABLE_IMAGE`, `RUST_DS_TRACE`, `RUST_GL_TRACE` and `RUST_HOST`, and builds the crate with the instruments' cargo features `traces_a`, `traces_b`, `table_image`, `ds_trace`, `gl_trace` (`tools/rust-build.mjs` `INSTRUMENTS`; `spike-build.mjs` maps the defines back to the features) |
+| `[Debug] HostTrace=1` (`[Debug] HostTraceFile`, default `agent\hosttrace.txt`; `modern/host_trace.cpp`) | one line per Win32 call of the host that changes the window, the display mode, the gamma ramp or a thread: `<frame> <call> <arguments> -> <result>` (`-` before the first epoch, `E <epoch>` at each save load, `T` for a line from another thread than the game's). Window handles are named by role (`game`, `probe`, `config`); the gamma ramp is its FNV-1a 64 hash. Traced: `ChangeDisplaySettingsA` (with the `CDS_TEST` probes), `ShowWindow`, `SetWindowLongA`, `SetWindowPos`, `SetActiveWindow`, `SetForegroundWindow`, the pixel-format probe window (`display.cpp`); `SetDeviceGammaRamp` (`gamma.cpp`); `CreateThread` and the config window (`keys.cpp`); full-screen exclusive acquire and release (`vk_device.cpp`). Not traced: the cursor clip (the host has none; `os_init`'s `ClipCursor(NULL)` is game code), the stream timer (`DsTrace` has it), agent mode's thread. Testing only, off by default |
+| `link-build --retire traces_a,traces_b,table_image,ds_trace,gl_trace` | the rehearsal exe without an instrument's C++ writer: defines `RUST_<NAME>_RETIRED`, which each lane puts around its C++ writer once its Rust writer is proven (**Observed 2026-12-22:** no lane uses it yet, so the rows change nothing) |
+| `node tools/host-trace-diff.mjs A B [--context K] [--no-threads]` | compares two host traces: the game thread's lines in order (the first difference with K lines of context), the `T` lines as a multiset; exit 1 on a difference |
+| `tools/cpp-census.mjs --rest` | since 2026-12-22 splits the live C++ outside `game/` and `vsdk/` into "to port" and "behind a switch": a function that only `cpp_*` entry points outside `game/` and `vsdk/` reach (the C++ side of `RustHost`, `RustHarness`, `RustTraces`) is reference. The table image, globals image and start-up lists count as harness (before, as host) |
 
 ### Round 14, traces_b (added 2026-12-22)
 
@@ -1171,6 +1175,16 @@ other code. Run it under the build lock: it builds a C++ program and runs `cargo
 warnings in `summonerfix.log` (the host deletes the log at each start, so it is the run's), prints `vkvalidate: N errors, M warnings` and
 writes `TRACE.vkval.txt` (the counts per message id, then the messages). The exe logs only its first 200 messages, so 200 means "at
 least". A log without `vulkan: validation layer on` fails the run. `--vkcount LOG --out TRACE` counts a kept log without a run.
+
+### Round 14, the Rust GlTrace writer (gl, added 2026-12-22)
+
+Notes: [src/rust/notes/gl_trace.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/gl_trace.md), "The Rust writer".
+
+| Command or key | What |
+|---|---|
+| `[Debug] RustTraces=1\|2` with `GlTrace=1` (`--rust` builds, `RUST_GL_TRACE`) | `src/rust/pathfinding/src/gl_trace.rs` writes the OpenGL call hash: under 1 alone into `GlTraceFile`, under 2 beside the C++ writer into the same name with `.rs` before the extension (`agent\gltrace.rs.txt`), from the same calls; the pair must be byte-identical (`cmp`, or `tools/gl-trace-diff.mjs`) |
+| `node tools/rust-gl_trace-difftest.mjs [--seeds N (8)] [--frames F (3000)] [--fmt N (400000)] [--no-run] [--keep]` | the real `modern/gl_shims.cpp` and the Rust writer on random calls of all 48 entry points (with check-mode replays among them), out of the game: the Rust `%g` / `%.9g` against `_snprintf`; per seed the `RustTraces=2` pair identical and `RustTraces=0` against `1` identical; each planted fault caught. Links an exe: run it through the build lock |
+| `[Debug] RustGlTraceFault=1\|2\|3` (test only) | the Rust writer only: 1 a wrong seed of an upload's pixel hash; 2 the fog colour's alpha left out of `Fogfv`; 3 the F lines' frame number one too high. Caught by comparing the `RustTraces=2` pair |
 
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
@@ -1386,6 +1400,14 @@ chunk + 1; 40 Rust calls of `snd_stream_fill_acm` in `walk-masad`) gave an ident
 *Closed 2026-12-18 (round 10):* `b wrt` lines hash exactly the bytes each ACM refill copies, per stream in blocks of
 16 KiB, and `ds-trace-diff.mjs` compares them. **Observed** on `walk-masad` with `--no-results`: that fault is caught
 (4 streams differ) and only by these lines; two settled runs, and settled against `--rust`, are identical.
+*Round 14, stage 1 (ds, 2026-12-22; `src/rust/notes/ds_trace.md`, "Round 14"):* in `--rust` builds the log has a Rust
+writer (`src/rust/pathfinding/src/ds_trace.rs`, `RUST_DS_TRACE`). `[Debug] RustTraces=1` has it write `DsTraceFile` alone,
+`RustTraces=2` both (the Rust's file is `agent\dstrace.rs.txt`; it must be byte-identical to the C++'s: `cmp`).
+`[Debug] RustDsTraceFault=1..3` (test only) plants a fault in the Rust writer: 1 a wrong block-hash seed, 2 the `blk` /
+`wrt` lines without their block number, 3 every call line's frame + 1. `node tools/rust-ds_trace-difftest.mjs [--runs N
+(12)] [--frames F (400)] [--seed S] [--keep]` runs the real shims out of the game (mmio, ACM, DirectSound without
+playing, a timer thread refilling a buffer) in both modes and checks the files are identical, each fault is caught, and
+`RustTraces=0` / `1` write one file. **Observed** 2026-12-22: 12 runs identical, the three faults caught; in the game, 13 sound scenarios (`--rust`, `RustTraces=2`) byte-identical and each fault caught on two.
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
