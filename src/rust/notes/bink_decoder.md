@@ -63,3 +63,11 @@ An edit that re-encodes a part in a different but equivalent way must give the s
    nibble (tree 16). A chunk is read before a block row only when the previous chunk is used up; **a chunk with count 0 is never
    refilled** in that plane (eaxlogo.bik frame 0's U plane reads its six unused bundles once, 62 bits, then nothing until its
    block types run out at row 26).
+5. **Count widths** (bits of a chunk's count): `bitlen(bw*k + 511)` with bw = blocks per row and k = 1 (block types, sub-block
+   types, motion x and y, both DCs), 64 (colours), 8 (pattern), 48 (runs): 10, 10, 12/13, 10/11, 10, 10, 10, 10, 12/13 for the
+   320/640-wide planes. Checked: crafted planes, and eaxlogo.bik frame 0's planes end exactly at their 32-bit boundary.
+6. **Block types so far** (crafted blocks, then pixel-exact on the first 25 block rows of vlogo.bik frame 0): 6 fill (one colour),
+   8 pattern (two colours, then 8 pattern bytes, bit x of row y set = the second colour), 9 raw (64 colours, rows), 3 run (4-bit
+   scan number from the bit stream; until 63 pixels are done: run = run bundle + 1, then 1 bit: 1 = one colour for the run, 0 = a
+   colour each; a 64th pixel left over takes one colour), 1 scaled (16x16: a sub-block type; on the odd row of the pair the entry
+   only skips). The 16 scans were read off crafted run blocks (one run of all 64 distinct colours per scan).
