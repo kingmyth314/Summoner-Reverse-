@@ -3,7 +3,7 @@
 // temporary libjpeg stub), linked against VC6's libraries into build/link/Sum-rebuilt.exe.
 //
 //   node tools/link-build.mjs [--config shipped|fixed|experimental] [--recompile] [--force] [--define NAME ...] [--out DIR]
-//                             [--compiler clang [--arch x64 [--rust | --rust-check | --retire M1,M2] [--profile-units U1,U2]]]
+//                             [--compiler clang [--arch x64 [--rust | --rust-check | --retire M1,M2|all] [--profile-units U1,U2]]]
 //
 // Objects are cached in DIR/obj and rebuilt when the source or a header it includes is newer (or with --recompile;
 // shader files need it). A build with other --define options than the last one (DIR/defines.txt) recompiles everything: a
@@ -256,15 +256,15 @@ const RETIRE = {
   // #ifndef RUST_HOST_<PART>_RETIRED; the row's cargo feature retired_host_<part> makes its Rust call no cpp_* (notes/host-cnames.md rule 5).
   // host_jpeg also leaves libjpeg's objects out of the link (the Rust then defines the eight entry points gr.cpp calls).
   // (The units stay compiled where a lane keeps other C++ in them: ds_shims.cpp's recorder and writer, gl_shims.cpp's, gr_opengl.cpp's back end.)
-  host_ds: { ...bodiesOnly("HOST_DS", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp", feature: "retired_host_ds" },
-  host_gl: { ...bodiesOnly("HOST_GL", ["modern/gl_shims.cpp", "vsdk/gr_opengl.cpp"]), glue: "modern/gl_shims.cpp", feature: "retired_host_gl" },
-  host_display: { ...bodiesOnly("HOST_DISPLAY", ["modern/display.cpp", "modern/gamma.cpp", "modern/host.cpp"]), glue: "modern/rust_host_display.cpp", feature: "retired_host_display" },
-  host_keys: { ...bodiesOnly("HOST_KEYS", ["modern/keys.cpp", "experimental/controller.cpp"]), glue: "modern/rust_host_keys.cpp", feature: "retired_host_keys" },
-  host_movies: { ...bodiesOnly("HOST_MOVIES", ["modern/bink.cpp", "vsdk/unnamed_movie_0x5172f0.cpp"]), glue: "modern/rust_movies.cpp", feature: "retired_host_movies" },
-  host_vk_device: { vk: true, ...bodiesOnly("HOST_VK_DEVICE", ["modern/vk_device.cpp", "modern/vk_post.cpp"]), glue: "modern/rust_host_vk_device.cpp", feature: "retired_host_vk_device" },
-  host_vk_draw: { vk: true, ...bodiesOnly("HOST_VK_DRAW", ["modern/vk_dispatch.cpp", "modern/vk_draw.cpp", "modern/vk_tcache.cpp", "modern/vk_scene_level.cpp", "modern/vk_scene_mesh.cpp"]), glue: "modern/rust_host_vk_draw.cpp", feature: "retired_host_vk_draw" },
-  host_features: { ...bodiesOnly("HOST_FEATURES", ["experimental/autosave.cpp", "experimental/cheats.cpp", "experimental/display.cpp", "experimental/exp_config.cpp", "experimental/exp_hooks.cpp", "experimental/gameopts.cpp", "experimental/hires.cpp", "experimental/levelreverb.cpp", "experimental/widescreen.cpp"]), glue: "modern/rust_features.cpp" },   // no cargo feature (the lane: the glue hands the Rust the cpp_* table, NULL when retired)
-  host_jpeg: { ...bodiesOnly("HOST_JPEG", []), glue: "modern/rust_host_jpeg.cpp", feature: "retired_host_jpeg" },
+  host_ds: { ...bodiesOnly("HOST_DS", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp" },
+  host_gl: { ...bodiesOnly("HOST_GL", ["modern/gl_shims.cpp", "vsdk/gr_opengl.cpp"]), glue: "modern/gl_shims.cpp" },
+  host_display: { ...bodiesOnly("HOST_DISPLAY", ["modern/display.cpp", "modern/gamma.cpp", "modern/host.cpp"]), glue: "modern/rust_host_display.cpp" },
+  host_keys: { ...bodiesOnly("HOST_KEYS", ["modern/keys.cpp", "experimental/controller.cpp"]), glue: "modern/rust_host_keys.cpp" },
+  host_movies: { ...bodiesOnly("HOST_MOVIES", ["modern/bink.cpp", "vsdk/unnamed_movie_0x5172f0.cpp"]), glue: "modern/rust_movies.cpp" },
+  host_vk_device: { vk: true, ...bodiesOnly("HOST_VK_DEVICE", ["modern/vk_device.cpp", "modern/vk_post.cpp"]), glue: "modern/rust_host_vk_device.cpp" },
+  host_vk_draw: { vk: true, ...bodiesOnly("HOST_VK_DRAW", ["modern/vk_dispatch.cpp", "modern/vk_draw.cpp", "modern/vk_tcache.cpp", "modern/vk_scene_level.cpp", "modern/vk_scene_mesh.cpp"]), glue: "modern/rust_host_vk_draw.cpp" },
+  host_features: { ...bodiesOnly("HOST_FEATURES", ["experimental/autosave.cpp", "experimental/cheats.cpp", "experimental/display.cpp", "experimental/exp_config.cpp", "experimental/exp_hooks.cpp", "experimental/gameopts.cpp", "experimental/hires.cpp", "experimental/levelreverb.cpp", "experimental/widescreen.cpp"]), glue: "modern/rust_features.cpp" },   // its cargo feature guards nothing in the lane's own code (the glue hands the Rust the cpp_* table, NULL when retired)
+  host_jpeg: { ...bodiesOnly("HOST_JPEG", []), glue: "modern/rust_host_jpeg.cpp" },
   editor_world: bodiesOnly("EDITOR_WORLD", ["game/unnamed_script_editor_0x4de0b0.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "vsdk/unnamed_gr_line_0x53e520.cpp", "vsdk/unnamed_ix_0x53ac20.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_manager_0x52f570.cpp", "vsdk/window.cpp"]),   // round 13 (2026-12-21)
   // Round 15 stage 1, retire_c (2026-12-23, src/rust/notes/retire.md): the level script groups, effects, textures, OpenGL and sound.
   // sound_lib's cargo feature makes the crate's own snd_load (rs_sound_lib_snd_load) the one the Rust calls; the harness's hooks read both features.
@@ -281,7 +281,13 @@ const RETIRE = {
   sound_lib: { ...bodiesOnly("SOUND_LIB", ["vsdk/unnamed_snd_0x5204c0.cpp", "vsdk/unnamed_eax_0x521e40.cpp"]), feature: "retired_sound_lib" },
   game_sound: { ...bodiesOnly("GAME_SOUND", ["game/gamesound.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp"]), feature: "retired_game_sound" },
 };
-const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
+// Round 15 (2026-12-23, rewire): `--retire all` = every module that has a row (without VULKAN_SDK the Vulkan rows are left out); `-NAME` in
+// the list takes a module out again (`--retire all,-hud`, for bisecting a retired build).
+const retireAsked = String(opt("--retire", "")).split(",").map((m) => m.trim()).filter(Boolean), retireAll = retireAsked.includes("all");
+const retireWithout = retireAsked.filter((m) => m.startsWith("-")).map((m) => m.slice(1));
+const retireVk = !!process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h"));
+const retireNames = [...new Set(retireAsked.filter((m) => !m.startsWith("-")).flatMap((m) => m === "all" ? Object.keys(RETIRE).filter((k) => !RETIRE[k].vk || retireVk) : [m]))].filter((m) => !retireWithout.includes(m));
+{ const bad = retireWithout.filter((m) => !RETIRE[m]); if (bad.length) { console.error(`--retire: unknown module -${bad.join(", -")}`); process.exit(2); } }
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);
 if (args.includes("--retire") && !retireNames.length || retireUnknown.length) { console.error(`--retire: unknown module ${retireUnknown.join(", ") || "(none given)"} (${Object.keys(RETIRE).join(", ")})`); process.exit(2); }
 const retires = retireNames.map((m) => RETIRE[m]), retire = retires.length > 0, retireAliases = retires.flatMap((r) => r.aliases);
@@ -306,7 +312,7 @@ if (retireNames.some((m) => RETIRE[m].vk) && !vkHere) { console.error("--retire 
 if (retire) defines.push(...retires.map((r) => r.define));
 // Round 12's pilots (2026-12-20, src/rust/notes/pilots-r12.md). Cargo never sees the C++ defines, so the Rust side of each pilot is a
 // cargo feature: data_pilot only for --define RUST_DATA_PILOT (not set by --rust: the slot is not in RUST_MODULES), and
-// retired_ls_common only when --retire lists ls_common. A normal --rust build passes no feature and links the same library as before.
+// retired_ls_common only when --retire lists ls_common (since round 15 every retired module has one). A normal --rust build passes no feature and links the same library as before.
 const dataPilot = defines.includes("RUST_DATA_PILOT");
 if (dataPilot && !rust) { console.error("--define RUST_DATA_PILOT needs --rust (or --retire)"); process.exit(2); }
 // --data LIST (round 13, 2026-12-21, src/rust/notes/data-move.md): the C++ data objects of the listed unit groups come from Rust
@@ -333,9 +339,17 @@ const dataTag = dataDefault ? "" : dataNone ? "-data-none" : !dataSwitches.lengt
 // group off, compiled with -fdata-sections (one section per object, so its size and alignment are exact)
 // and -fstandalone-debug (every type described in every object). Nothing is linked.
 if (dataRef && (!rust || rustCheck || retire || flag("--data"))) { console.error("--data-ref goes with --rust alone"); process.exit(2); }
-// --retire rows with a cargo feature (ls_common since round 12, the host parts since round 14): one more tag on the cargo folder; more
-// than one such row: their number and a hash, so the folder's path stays short.
-const retireFeatures = [...(retireNames.includes("ls_common") ? ["retired_ls_common"] : []), ...retires.map((r) => r.feature).filter(Boolean)];
+// Every --retire row has a cargo feature (round 15, 2026-12-23; before: ls_common and the host parts only): retired_<name>, declared in
+// src/rust/pathfinding/Cargo.toml, under which the module's Rust binds its callbacks straight to the other modules' Rust
+// (tools/glue-rewire.mjs, src/rust/notes/round15-rewire.md). A new row needs nothing here: Cargo.toml declares the feature of every
+// module of RUST_MODULES, INSTRUMENTS and HOST_PARTS. Sorted, so the same set in another order is the same cargo build. One more tag on
+// the cargo folder; more than one: their number and a hash, so the folder's path stays short. retire.json carries them to spike-build.
+const retireFeatures = retireNames.map((m) => "retired_" + m).sort();
+{
+  const declared = new Set([...readFileSync(join(repo, "src/rust/pathfinding/Cargo.toml"), "latin1").matchAll(/^(retired_\w+)\s*=/gm)].map((m) => m[1]));
+  const missing = retireFeatures.filter((f) => !declared.has(f));
+  if (missing.length) { console.error(`--retire: no cargo feature ${missing.join(", ")} in src/rust/pathfinding/Cargo.toml`); process.exit(2); }
+}
 const retireTag = retireFeatures.length === 0 ? "" : retireFeatures.length === 1 ? "-" + retireFeatures[0] : `-retired${retireFeatures.length}-${createHash("sha1").update(retireFeatures.join(",")).digest("hex").slice(0, 6)}`;
 const rustFeatures = [...(rust ? INSTRUMENTS.map(([, f]) => f) : []), ...(rust ? hostParts.map(([, f]) => f) : []), ...(dataPilot ? ["data_pilot"] : []), ...dataSwitches.map((s) => "data_" + s), ...retireFeatures].join(",");
 // --profile-units U1,U2 (2026-12-13, round 2 of the Rust port; 64-bit clang only): the listed units (paths as in
@@ -347,7 +361,7 @@ const profileUnits = opt("--profile-units") ? opt("--profile-units").split(",").
 if (profileUnits.length && !x64) { console.error("--profile-units needs --compiler clang --arch x64"); process.exit(2); }
 const profileFlags = ["-fprofile-instr-generate", "-fcoverage-mapping"];
 // More than four retired modules: their number only (all 56 names make a file name Windows refuses; round 11).
-const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireNames.length > 4 ? `${retireNames.length}modules` : retireNames.join("-")}` : "") + (dataPilot ? "-datapilot" : "") + dataTag + (dataRef ? "-dataref" : "") + (profileUnits.length ? "-prof" : "");
+const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireAll && !retireWithout.length ? "all" : retireNames.length > 4 ? `${retireNames.length}modules` : retireNames.join("-")}` : "") + (dataPilot ? "-datapilot" : "") + dataTag + (dataRef ? "-dataref" : "") + (profileUnits.length ? "-prof" : "");
 // VULKAN_SDK: see the in-source host below (the Vulkan back end, L4).
 const vulkanSdk = x64 && process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h")) ? process.env.VULKAN_SDK : null;
 const exeName = config.name + (useClang ? "-clang" : "") + (x64 ? "-x64" : "") + rustSuffix;
