@@ -59,7 +59,7 @@ Not shown by the pilot (Inferred): the run-time behaviour (no game run, as the b
 | keys | `RUST_HOST_KEYS` | `host_keys` | `host_keys` | `retired_host_keys` | `modern/rust_host_keys.cpp` |
 | movies | `RUST_HOST_MOVIES` | `host_movies` | `host_movies` | `retired_host_movies` | `modern/rust_movies.cpp` |
 | vk device (vk_a) | `RUST_HOST_VK_DEVICE` | `host_vk_device` (with `host_vulkan`) | `host_vk_device` | `retired_host_vk_device` | `modern/rust_host_vk_device.cpp` |
-| vk draw (vk_b) | `RUST_HOST_VK_DRAW` | `host_vk_draw` (with `host_vulkan`) | `host_vk_draw` | `retired_host_vk_draw` | (vk_b's) |
+| vk draw (vk_b) | `RUST_HOST_VK_DRAW` | `host_vk_draw` (with `host_vulkan`) | `host_vk_draw` | `retired_host_vk_draw` | `modern/rust_host_vk_draw.cpp` |
 | features | `RUST_HOST_FEATURES` | `host_features` | `host_features` | none (the glue's `cpp_*` table is NULL when retired) | `modern/rust_features.cpp` |
 | jpeg | `RUST_HOST_JPEG` | `host_jpeg` | `host_jpeg` (links no libjpeg object) | `retired_host_jpeg` | `modern/rust_host_jpeg.cpp` |
 
