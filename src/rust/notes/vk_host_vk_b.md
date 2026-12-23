@@ -73,5 +73,13 @@ sum is rounded to float either way, and within one binade adding 0.5 is exact); 
   (the same); **2** (red / blue) caught on characters-levels (PixTrace from frame 660, GrTrace identical) and not on game-lightmaps-walk-vulkan
   or writer-hud-buttons: on the lightmapped path the lit colours have red = green = blue (D5804) and the unlit ones are white, so the swap
   changes no byte there (Inferred from the code); the HUD scenario draws no lit level colours.
-- Not yet run in the game: the pair with vk_a's Rust device (this branch with main 8b59af9d merged, 45e2c4a1; --rust links with
-  unresolved 0); asked of game2.
+- **The pair with vk_a's Rust device** (this branch with main 8b59af9d merged). vk_a's trial merge (game2 acc-vt-trial, 2026-12-23 00:38)
+  showed h0:rust differing only in the globals image, in words of the four party model pools (flece, jekhar, joseph, rosalind
+  `_model_buffer`): one word per 56-byte record, its high half equal (a float), its low half garbage that is no float of the scene
+  (an address in .bss in h0, one inside .text in rust): a never-written field of records from those pools, so the pools' dead bytes
+  (Observed with globals-image-diff --show; neither lane alone shows it). **Cause and fix (Observed 2026-12-23):** the C++ reference
+  allocates vk_entries (new vk_entry[2800], vk_gr_opengl_texture_init) and the read-back buffer (new ubyte[], gr_opengl_read_backbuffer)
+  through the game's operator new (the current memory pool), and the Rust had moved them to the C heap. b0382dab allocates both through
+  `operator new[]` / `delete[]` (`_Znay`, `_ZdaPv`), with vk_entry's 80-byte layout, zeroed as the C++'s memset. With it, game2's
+  acc-vm-m2 (b0382dab's `--rust`, Vulkan, set / h0 / rust): characters-levels and writer-2d-worldmap identical in every pair, the globals
+  image included. `--retire host_vk_draw,host_vk_device` of b0382dab (the whole C++ Vulkan renderer out) links with `unresolved 0`.
