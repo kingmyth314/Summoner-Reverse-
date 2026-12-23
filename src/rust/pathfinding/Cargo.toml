@@ -76,6 +76,29 @@ traces_b = ["search"]
 table_image = ["search"]
 ds_trace = ["search"]
 gl_trace = ["search"]
+# Round 14 stage 2 (2026-12-22, notes/round14-plan.md "Stage 2"): the host parts, one feature per lane, each with the C++ define
+# RUST_<NAME> (tools/rust-build.mjs HOST_PARTS); link-build sets them with --rust, --rust-check and --retire. The two Vulkan parts
+# (ash and the C-heap allocator, host_vulkan) only in builds with the Vulkan SDK, as the C++ renderer. ds and gl build on their
+# stage 1 trace writers.
+host_ds = ["search", "ds_trace"]
+host_gl = ["search", "gl_trace"]
+host_display = ["search"]
+host_keys = ["search"]
+host_movies = ["search"]
+host_vk_device = ["search", "host_vulkan"]
+host_vk_draw = ["search", "host_vulkan"]
+host_features = ["search"]
+host_jpeg = ["search"]
+# --retire host_<part> (rule 5 of notes/host-cnames.md): the C++ host part is not in the exe, so its Rust calls no cpp_* function
+# (host_features needs none: its glue hands the Rust the cpp_* table, NULL when retired).
+retired_host_ds = ["host_ds"]
+retired_host_gl = ["host_gl"]
+retired_host_display = ["host_display"]
+retired_host_keys = ["host_keys"]
+retired_host_movies = ["host_movies"]
+retired_host_vk_device = ["host_vk_device"]
+retired_host_vk_draw = ["host_vk_draw"]
+retired_host_jpeg = ["host_jpeg"]
 
 # host_keys_difftest: tools/rust-host_keys-difftest.mjs compiles src/host_keys/ alone with rustc --cfg host_keys_difftest.
 [lints.rust]
