@@ -14,8 +14,19 @@
 //! (the level draw list); 3 the viewport one pixel lower (gr_opengl_set_viewport's mapping).
 #![allow(clippy::missing_safety_doc, clippy::too_many_arguments, dangerous_implicit_autorefs, unused_must_use, static_mut_refs)]
 
+/// The PFN_vk* globals of vk_device.cpp (or vk_a's Rust): `vkf!(vkCmdDraw)(args)` calls through the pointer the loader stored
+/// (every one is set before the back end's first call; vk_init fails otherwise).
+#[cfg(not(test))]
+macro_rules! vkf {
+    ($name:ident) => {
+        unsafe { (*core::ptr::addr_of!(super::shared::pfn::$name)).unwrap_unchecked() }
+    };
+}
+
 pub mod ffi;
 pub mod pure;
+#[cfg(not(test))]
+pub mod shared;
 
 #[cfg(not(test))]
 mod dispatch;
@@ -51,7 +62,7 @@ macro_rules! host_fn {
 mod exports {
     use super::ffi::{GrVertex, Lobj, Mat, Vim, V3};
     use super::{draw, scene_level, scene_mesh, tcache};
-    use crate::host_vk_shared::VkVertex;
+    use super::shared::VkVertex;
     use ash::vk;
     use core::ffi::c_void;
 

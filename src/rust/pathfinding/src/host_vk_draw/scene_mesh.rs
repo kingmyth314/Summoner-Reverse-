@@ -7,7 +7,7 @@ use super::draw::{self, PRIM_TRIANGLES};
 use super::ffi::*;
 use super::pure;
 use crate::glue::cvtt;
-use crate::host_vk_shared::{vk_log, VkVertex};
+use super::shared::{vk_log, VkVertex};
 use core::ptr::{addr_of, addr_of_mut};
 
 #[inline(always)]

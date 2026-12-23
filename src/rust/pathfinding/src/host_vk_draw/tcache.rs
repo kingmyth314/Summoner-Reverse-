@@ -3,8 +3,7 @@
 //! operator new: the arrays are on the C heap (malloc, or Vec through the crate's allocator, host_ffi/c_alloc.rs).
 use super::ffi::*;
 use super::pure::{self, Range};
-use crate::host_vk_shared::*;
-use crate::vkf;
+use super::shared::*;
 use alloc::vec::Vec;
 use ash::vk;
 use core::ffi::c_void;

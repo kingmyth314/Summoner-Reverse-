@@ -11,7 +11,7 @@ use super::ffi::*;
 use super::pure;
 use super::tcache;
 use crate::glue::cvtt;
-use crate::host_vk_shared::VkVertex;
+use super::shared::VkVertex;
 use core::ffi::c_void;
 use core::ptr::{addr_of, addr_of_mut, null_mut};
 

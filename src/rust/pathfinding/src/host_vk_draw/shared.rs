@@ -1,12 +1,12 @@
-//! Round 14 stage 2 (2026-12-22): what the Vulkan back end's units share (src/decomp/modern/vk_internal.h), for the two Vulkan
-//! lanes (vk_a: vk_device.cpp, vk_post.cpp; vk_b: vk_dispatch, vk_draw, vk_tcache, vk_scene_level, vk_scene_mesh). Notes:
-//! src/rust/notes/vk_host.md.
+//! Round 14 stage 2 (2026-12-22, vk_b): what vk_b's units use of vk_internal.h's shared state and of vk_device.cpp. vk_a's
+//! host_vk_shared.rs defines the same (and, under its feature, the data itself); this mirror only declares, so this lane builds
+//! and is accepted alone, whichever side (vk_device.cpp or vk_a's Rust) defines the names. Notes: src/rust/notes/vk_host.md.
 //!
 //! - The structures of vk_internal.h with the C layout (`#[repr(C)]`, ash's types); the sizes and offsets below are asserted
-//!   with the same numbers by the C++ (modern/rust_vk_draw.cpp, static_assert).
+//!   with the same numbers by the C++ (modern/rust_host_vk_draw.cpp, static_assert).
 //! - The data and functions of vk_device.cpp / vk_post.cpp, reached by their C names (vk_internal.h declares them extern "C" since round 14 stage 2,
 //!   vk_a). Which side defines them (the C++ or vk_a's Rust) does not matter here: the link resolves the name.
-//! - The PFN_vk* pointers vk_device.cpp loads (C names, plain globals), read through `vkf!`.
+//! - The PFN_vk* pointers vk_device.cpp loads (C names, plain globals), read through `vkf!` (host_vk_draw.rs).
 #![allow(non_upper_case_globals, non_snake_case, dead_code)]
 
 use ash::vk;
@@ -151,15 +151,6 @@ extern "C" {
     pub fn vk_game_to_window(scale: *mut f32, off_x: *mut f32, off_y: *mut f32);
     pub fn vk_now_ms() -> f64;
     pub fn vk_log(fmt: *const c_char, ...);
-}
-
-/// The PFN_vk* globals of vk_device.cpp: `vkf!(vkCmdDraw)(args)` calls through the pointer the loader stored.
-#[macro_export]
-macro_rules! vkf {
-    ($name:ident) => {
-        // The loader filled every pointer before the back end's first call (vk_init fails otherwise).
-        unsafe { (*core::ptr::addr_of!($crate::host_vk_shared::pfn::$name)).unwrap_unchecked() }
-    };
 }
 
 pub mod pfn {

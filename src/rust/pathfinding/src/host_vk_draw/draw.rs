@@ -3,8 +3,7 @@
 use super::ffi::*;
 use super::pure::{self, State, TexAction};
 use super::tcache;
-use crate::host_vk_shared::*;
-use crate::vkf;
+use super::shared::*;
 use ash::vk;
 use core::ptr::{addr_of, addr_of_mut, null, null_mut};
 

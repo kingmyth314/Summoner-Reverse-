@@ -134,6 +134,8 @@ ubyte levelrender_gl_color_array[LEVELRENDER_MAX_POLY_VERTS][4];
 vector3 levelrender_gl_vertex_array[LEVELRENDER_MAX_POLY_VERTS];
 ushort levelrender_gl_indices[LEVELRENDER_MAX_INDICES];
 vector3 levelrender_wave_vertices[1];
+StringPool::StringPool() {}   // s3d_level's member (out of line in the game)
+StringPool::~StringPool() {}
 s3d_level level_s3d;
 vector3 gr_view_pos;
 matrix gr_view_matrix;

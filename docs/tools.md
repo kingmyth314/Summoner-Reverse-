@@ -1239,6 +1239,15 @@ Notes: [src/rust/notes/host-cnames.md](https://github.com/kingmyth314/Summoner-R
 | `node tools/traces-b-layout.mjs [--obj PATH] [--check]` | the traces_b layout table (`tb_layout`, 153 rows, `modern/rust_traces_b.cpp`) as Rust constants: reads the glue's object of a `--rust` build (default `build/link-exp-clang-x64-rust/obj/modern_rust_traces_b.obj`, with `llvm-readobj`: the bytes give the values, the `ADDR64` relocations mark the rows that are addresses) and writes `src/rust/pathfinding/src/traces_b/layout_values.rs`; `--check` only compares (exit 1 on a difference). The Rust reads the constants and the address rows from the table, and compares every constant with the table at start (a difference turns its writers off, logged). **Observed 2026-12-22:** 129 constants, 24 addresses. Run it after a change to a structure the table names |
 | `tools/cpp-census.mjs --host-names FILE` | one line per live C++ function outside `game/` and `vsdk/`: group, unit, name, instructions, `to port` or `behind a switch` (tab separated) |
 
+### Round 14, stage 2: the Vulkan back end's drawing half in Rust (vk_b, added 2026-12-22)
+
+Notes: [src/rust/notes/vk_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/vk_host.md) (section vk_b).
+
+| Key or flag | What |
+|---|---|
+| `node tools/rust-host_vk_draw-difftest.mjs [--seeds N (6)] [--n N (2000)] [--no-mutants] [--no-run]` | the real `modern/vk_draw.cpp`, `vk_tcache.cpp` and `vk_scene_level.cpp` (compiled into `host_vk_draw/difftest.cpp` with stand-ins for the device and the game, and recorders behind the Vulkan function pointers) against the Rust pure parts (`host_vk_draw/pure.rs`, rustc alone) on random inputs: the pipelines' blend factors, `gr_opengl_set_mode`'s state, the viewport mapping, the scissor and push constants of a draw, the tmapper's and bitmap's vertices, the read-back box filter, the texture sizes and levels, the image memory's free lists, the draw list's index renumbering. Each seed must agree; each of the 12 mutants (`--cfg vkb_mutants`) and planted fault 1 must be caught. No game files, no Vulkan device. Links an exe: run it through the build lock. Output `build/host_vk_draw-difftest` |
+| `[Debug] RustVkDrawFault=1\|2\|3` (test only, read at `vk_draw_init`, the Rust host only) | 1 blend pair 3 (`SRC_ALPHA`, `ONE_MINUS_SRC_ALPHA`) gets the destination factor `ONE` (the forwarding only: the pipelines); 2 a level vertex's red and blue swapped where the draw list's client arrays become vertices; 3 every viewport one pixel lower (`gr_opengl_set_viewport`'s mapping). Each is meant to show in PixTrace and the captures, not in GrTrace (which is taken before the back end) |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
