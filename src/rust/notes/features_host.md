@@ -82,3 +82,21 @@ are in the Rust object and the `cpp_*` in the C++ objects. `tools/docs-check.mjs
 Mutants: `--mutate all` 29 of 29 caught in one run. Three first candidates were equivalent
 and replaced or dropped (Observed: 0 differences each, and the reason holds on reading): `h >= 768` for the y shift (768 - 768 = 0), `w < nw` in
 the upscale test (w = nw with h > nh fails the ratio test anyway), and a more exact pi in the fov (it cancels to float precision).
+
+**Acceptance (Observed 2026-12-23, game2, `R14/game2/results/features-SUMMARY.txt`):**
+- a5324e25, 12 scenarios (the four `features-*` and eight that use the wrappers, a 1280x960 game, saves, experience, fonts) x settled,
+  `RustHost=0`, `--rust`: every judged trace and capture identical, 36 of 36 pairs (state, PixTrace, screen trace with the draw records,
+  GrTrace, GlTrace, FileTrace, sound, DsTrace, tables, globals, start-up lists, captures).
+- **experimental.log** identical in the three on all 12, once the lines that come from the wall clock or from other modules are left out:
+  `cut -d' ' -f2- experimental.log | grep -vE '^rust |^display: speed:|^repro: epoch'` (the tick column, the modules' 5-second and at-exit
+  counters, the speed line, the real tickers at the epoch). What remains are the features' own lines (12 to 23 per run: the widescreen shift
+  "1600x900, interface shift 288, 132", the cheats, FieldOfView 52.41 -> 66.55, FrameRateCap 90, VSync, LevelReverb, the autosaves).
+- **Autosave** (d01b610b, with tools/repro-run.mjs keeping the scenario's `Autosave=1`, e73bfeec; it had forced 0 for every run): set = h0 =
+  rust, four files written (autosave1 and 2 new, autosave1 replacing the oldest, autosave2 by the timer), identical FileTrace. In a test folder
+  that already holds 32 savegames every autosave is skipped by the game's own limit, in both hosts.
+- **Faults (d01b610b):** 1 caught (PixTrace 38 of 45 pictures, GlTrace, GrTrace, and the screen trace's draw hashes in 441 frames; Inferred: the
+  interface reads the clip back through `ui_gr_get_clip` and draws relative to it); 2 caught (FileTrace: autosave1.sav's header byte; the log's "wrote" line); 3 caught with XpMultiplier=1.25 (0f9445fd's scenario: the state
+  trace's experience 102313 / 127313 under RustHost=0, 102312 / 127312 with the fault; GrTrace, GlTrace and FileTrace identical).
+- **--retire host_features** = `--rust` on features-cheats-fight; features-widescreen-keys differed once at frames 0 and 1 (a main-menu state
+  hash, one GL call) and was identical on a second pair (start-up noise seen in several lanes that day).
+
