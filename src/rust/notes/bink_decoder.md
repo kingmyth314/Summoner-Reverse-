@@ -90,3 +90,9 @@ An edit that re-encodes a part in a different but equivalent way must give the s
    10-bit magnitude, then a sign bit when nonzero). **An RLE chunk that starts with a run repeats 0**, not the previous chunk's
    last value (geeks.bik frame 1 decodes to its end only so). All Observed on eaxlogo/vlogo/geeks frame 1: every pixel that is
    not from a DCT block equals FFmpeg's, and each frame's planes end exactly at the packet's end.
+
+## Video result (Observed 2026-12-23 18:40)
+
+`movies/bink_dec.rs` (with `bink_tables.rs`, generated from the measurements) decodes **all 5,139 frames** of the three movies
+(eaxlogo 175, vlogo 416, geeks 4,548) to Y, U and V planes **identical byte for byte** to FFmpeg's `binkvideo` output (a scratch
+driver comparing every pixel of every frame; it becomes part of `tools/rust-movies-difftest.mjs`).
