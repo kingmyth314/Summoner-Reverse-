@@ -136,9 +136,9 @@ const NAME_PREV: i32 = 2; // level_prev_filename
 // ---- The shims (modern/rust_ls_lenele.cpp); under `cargo test`, stand-ins that return zero ------------------------
 
 macro_rules! shims {
-    ($( fn $name:ident ( $($a:ident : $t:ty),* ) $(-> $r:ty)? ; )*) => {
+    ($( $(#[$m:meta])* fn $name:ident ( $($a:ident : $t:ty),* ) $(-> $r:ty)? ; )*) => {
         #[cfg(not(test))]
-        extern "C" { $( fn $name($($a: $t),*) $(-> $r)?; )* }
+        extern "C" { $( $(#[$m])* fn $name($($a: $t),*) $(-> $r)?; )* }
         #[cfg(test)]
         mod stand {
             use super::*;

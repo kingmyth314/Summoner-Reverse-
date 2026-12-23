@@ -8,8 +8,13 @@
 //   name      the same, but the Rust declares a public C++ name (a forwarder another module's glue defines): its C++ stays for the census
 //   adjust    the callback sets or shifts arguments (a member's address, a constant), then jumps into such a chain: a small Rust function
 //   cpp-also  as jmp, but other C++ refers to the callback: the C++ definition stays, the Rust side may be rewired (only when named in --kinds)
-//   abi       as jmp, but the Rust declaration and the Rust definition do not agree in the ABI (below): never written
+//   table     the Rust only takes the address (a table of functions, src/data); the chain leads to a Rust export. Only when named in --kinds: the
+//             table then holds another address, which matters where C++ or Rust compares it
+//   abi       as jmp, but the Rust declaration and the Rust definition do not agree in the ABI (below): never bound. Where the difference is a
+//             dropped result or a bool declared as a byte, the row carries a Rust function that converts, written only when named in --kinds
 //   hook      the chain passes a run-time switch or an instrument (HOOKS below): never written
+//   field     the callback only reads memory and computes an address (a field, a table entry): a Rust body the tool proposes; it is written
+//             only when named in --kinds, after a lane has read it against the C++ line in its comment
 //   work      the callback does something itself, or its address is taken: a Rust body is needed, never written
 //   done      the declaration already has its link_name for retired_<m>
 // The ABI is read from the crate's own LLVM IR (unoptimised, no retired feature): the `declare` of the callback against the `define` of the
@@ -91,8 +96,8 @@ function declarations() {
   for (const f of rustFiles()) {
     const t = readFileSync(f.p, "latin1"), b = blank(t, true); f.text = t;
     const lineAt = (() => { const s = [0]; for (let i = 0; i < t.length; i++) if (t[i] === "\n") s.push(i + 1); return (o) => { let lo = 0, hi = s.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (s[m] <= o) lo = m; else hi = m - 1; } return lo + 1; }; })();
-    for (const m of b.matchAll(/\bextern\s+"[^"]*"\s*\{/g)) {
-      if (!/extern\s+"(C|C-unwind|system)"/.test(t.slice(m.index, m.index + m[0].length))) continue;
+    for (const m of b.matchAll(/\bextern\s+"[^"]*"\s*\{|^shims!\s*\{/gm)) {   // shims!: ls_lenele.rs, an extern block with stand-ins for cargo test
+      if (!/extern\s+"(C|C-unwind|system)"|^shims!/.test(t.slice(m.index, m.index + m[0].length))) continue;
       const open = m.index + m[0].length - 1, end = closing(b, open); if (end < 0) continue;
       let i = open + 1;
       while (i < end) {
@@ -120,10 +125,11 @@ function declarations() {
 function makeIr(file, feats) {
   const cargo = findCargo(); if (!cargo) die("cargo not found");
   const vk = !!process.env.VULKAN_SDK, list = [...INSTRUMENTS.map(([, f]) => f), ...HOST_PARTS.filter(([, , , v]) => !v || vk).map(([, f]) => f), ...SWITCHES.map((s) => "data_" + s), ...feats];
-  const target = join(repo, "build", "rust-rewire-ir"), deps = join(target, RUST_TARGET, "release", "deps");
+  const target = join(repo, "build", "rust-rewire-ir");
   const r = spawnSync(cargo, ["rustc", "--release", "--offline", "--lib", "--target", RUST_TARGET, "--features", list.join(","), "--crate-type", "rlib", "--", "--emit=llvm-ir", "-C", "no-prepopulate-passes"], { cwd: join(repo, "src/rust/pathfinding"), encoding: "latin1", maxBuffer: 1 << 28, env: { ...process.env, CARGO_TARGET_DIR: target, CARGO_PROFILE_RELEASE_DEBUG: "0" } });
   if (r.status) die("cargo rustc failed\n" + (r.stderr || r.error));
-  const lls = readdirSync(deps).filter((n) => /^pathfinding.*\.ll$/.test(n)).map((n) => join(deps, n)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+    // Where cargo puts it depends on its version (release/deps, or release/build/pathfinding/<hash>/out): the newest one is this build's.
+  const lls = readdirSync(join(target, RUST_TARGET, "release"), { recursive: true }).filter((n) => /(^|[\\/])pathfinding[^\\/]*\.ll$/.test(n)).map((n) => join(target, RUST_TARGET, "release", n)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
   if (!lls.length) die("no .ll written"); copyFileSync(lls[0], file); return file;
 }
 const splitTop = (s) => { const out = []; let d = 0, k = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (/[([{<]/.test(c)) d++; else if (/[)\]}>]/.test(c)) d--; else if (c === "," && !d) { out.push(s.slice(k, i)); k = i + 1; } } if (s.slice(k).trim()) out.push(s.slice(k)); return out.map((x) => x.trim()); };
@@ -225,8 +231,8 @@ class Build {
     const obj = this.defIn.get(sym); if (!obj) return null;
     if (!this.lines.has(obj)) {
       const fns = [...this.functions(obj)].filter(([, b]) => b.sec === ".text"), m = new Map(); this.lines.set(obj, m);
-      if (fns.length) { const out = tool("llvm-symbolizer", ["--obj=" + obj, "--output-style=JSON", "--no-demangle", "--no-inlines"], fns.map(([, b]) => "0x" + b.addr).join("\n") + "\n").split(/\r?\n/).filter((l) => l.startsWith("{"));
-        out.forEach((l, i) => { const s = (JSON.parse(l).Symbol || [])[0]; if (s && s.StartLine && fns[i]) m.set(fns[i][0], { file: s.StartFileName || s.FileName, line: s.StartLine }); }); }
+      if (fns.length) { const out = tool("llvm-symbolizer", ["--obj=" + obj, "--output-style=JSON", "--no-demangle", "--inlines"], fns.map(([, b]) => "0x" + b.addr).join("\n") + "\n").split(/\r?\n/).filter((l) => l.startsWith("{"));
+        out.forEach((l, i) => { const s = (JSON.parse(l).Symbol || []).at(-1); if (s && s.StartLine && fns[i]) m.set(fns[i][0], { file: s.StartFileName || s.FileName, line: s.StartLine }); }); }
     }
     return this.lines.get(obj).get(sym) || null;
   }
@@ -236,7 +242,7 @@ const hookOf = (body, sym) => { const names = [sym, ...body.map((x) => x.rel).fi
 // ---- adjust: the argument registers at the final jump, as expressions of the incoming ones ----------------------------------------------
 const INT = ["rcx", "rdx", "r8", "r9"], REG = {}; // any width -> 64-bit name and width
 for (const [r, e, w, b] of [["rax", "eax", "ax", "al"], ["rcx", "ecx", "cx", "cl"], ["rdx", "edx", "dx", "dl"], ["r10", "r10d", "r10w", "r10b"], ["r11", "r11d", "r11w", "r11b"], ["r8", "r8d", "r8w", "r8b"], ["r9", "r9d", "r9w", "r9b"]]) { REG[r] = [r, 8]; REG[e] = [r, 4]; REG[w] = [r, 2]; REG[b] = [r, 1]; }
-const LOAD = { i8: "u8", i32: "i32", i64: "i64", ptr: "*mut u8" };
+const LOAD = { i8: "u8", "zeroext i8": "u8", "signext i8": "i8", i32: "i32", i64: "i64", ptr: "*mut u8" };
 const imm = (s) => { const m = /^\$(-?)(0x[0-9a-f]+|\d+)$/i.exec(s); return m ? (m[1] ? -1 : 1) * Number(m[2]) : null; };
 function adjusted(body) {   // null when a line is not understood
   const st = {}; INT.forEach((r, i) => { st[r] = { arg: i, off: 0 }; });
@@ -257,35 +263,37 @@ function adjusted(body) {   // null when a line is not understood
   }
   return st;
 }
-const RUST_TYPE = { ptr: "*mut u8", "zeroext i1": "bool", i8: "u8", i16: "i16", i32: "i32", i64: "i64", float: "f32", double: "f64" };
+// What a C++ callback in between does with a bool declared as a byte, or the other way round (0 or 1 in both).
+const convert = (e, from, to) => from === to ? e : /i8$/.test(from) && to === "zeroext i1" ? `${e} != 0` : from === "zeroext i1" && /i8$/.test(to) ? `${e} as ${RUST_TYPE[to]}` : null;
+const RUST_TYPE = { "zeroext i8": "u8", "signext i8": "i8", "zeroext i16": "u16", "signext i16": "i16", ptr: "*mut u8", "zeroext i1": "bool", i8: "u8", i16: "i16", i32: "i32", i64: "i64", float: "f32", double: "f64" };
 // The Rust function that does what `body` does, from the declaration's and the target's lowered signatures; { rust } or { why }.
 function generate(sym, body, target, decl, def, origin) {
   const st = adjusted(body); if (!st) return { why: "an instruction the tool does not translate" };
   if (![decl.ret, ...decl.params].every((p) => p.type === "void" || RUST_TYPE[p.type]) || ![def.ret, ...def.params].every((p) => p.type === "void" || RUST_TYPE[p.type])) return { why: "a type that is not one register" };
-  if (decl.ret.type !== def.ret.type && def.ret.type !== "void" && decl.ret.type !== "void") return { why: `abi: result ${decl.ret.type} against ${def.ret.type}` };
+  if (def.ret.type !== "void" && decl.ret.type !== "void" && convert("", def.ret.type, decl.ret.type) === null) return { why: `abi: result ${decl.ret.type} against ${def.ret.type}` };
   if (decl.ret.type !== "void" && def.ret.type === "void") return { why: "abi: the caller reads a result the target does not give" };
   const uses = new Set(), notes = [], out = [], syms = new Set();
   for (let i = 0; i < def.params.length; i++) {
     const want = def.params[i].type, fl = /^(float|double)$/.test(want);
-    if (i >= 4 || fl) { if (!decl.params[i]) return { why: `abi: the target's argument ${i + 1} is never set` }; if (decl.params[i].type !== want) return { why: `abi: argument ${i + 1}: ${decl.params[i].type} against ${want}` }; uses.add(i); out.push(`a${i}`); continue; }
+    if (i >= 4 || fl) { if (!decl.params[i]) return { why: `abi: the target's argument ${i + 1} is never set` }; const c = convert(`a${i}`, decl.params[i].type, want); if (c === null) return { why: `abi: argument ${i + 1}: ${decl.params[i].type} against ${want}` }; uses.add(i); out.push(c); continue; }
     const v = st[INT[i]];
     if (!v) return { why: `argument ${i + 1} is never set` };
     if (v.load) {
-      const w = { "zeroext i1": 1, i8: 1, i32: 4, i64: 8, ptr: 8 }[want]; if (w !== v.w || (v.off && want !== "ptr")) return { why: `argument ${i + 1}: a ${v.w}-byte load for ${want}` };
+      const w = { "zeroext i1": 1, i8: 1, "zeroext i8": 1, "signext i8": 1, i32: 4, i64: 8, ptr: 8 }[want]; if (w !== v.w || (v.off && want !== "ptr")) return { why: `argument ${i + 1}: a ${v.w}-byte load for ${want}` };
       const e = address(v.load, decl, uses, syms); if (!e) return { why: "a load through something else than a pointer" };
       out.push(want === "zeroext i1" ? `(${e.rust}).read() != 0` : `(${e.rust}).cast::<${LOAD[want]}>().read()${v.off ? `.wrapping_offset(${hex(v.off)})` : ""}`); notes.push(`argument ${i + 1} = *(${e.note})${v.off ? " + " + hex(v.off) : ""}`); continue;
     }
-    if (v.sym) { if (want !== "ptr") return { why: `argument ${i + 1}: an address for ${want}` }; syms.add(v.sym); out.push(`(&raw mut ${v.sym})${v.off ? `.wrapping_offset(${hex(v.off)})` : ""}`); notes.push(`argument ${i + 1} = &${v.sym}${v.off ? " + " + hex(v.off) : ""}`); continue; }
-    if (v.k !== undefined) { if (v.w && v.w < 4 && !/i1$|^i8$/.test(want)) return { why: `a byte constant for ${want}` }; if (want === "ptr") { if (v.k) return { why: "a constant address" }; out.push("core::ptr::null_mut()"); } else if (want === "zeroext i1") { if (v.k !== 0 && v.k !== 1) return { why: "a constant that is no bool" }; out.push(v.k ? "true" : "false"); } else out.push(String(want === "i32" ? v.k | 0 : want === "i8" ? v.k & 255 : v.k)); notes.push(`argument ${i + 1} = ${v.k}`); continue; }
+    if (v.sym) { if (want !== "ptr") return { why: `argument ${i + 1}: an address for ${want}` }; syms.add(v.sym); out.push(v.off ? `(&raw mut ${v.sym}).wrapping_offset(${hex(v.off)})` : `&raw mut ${v.sym}`); notes.push(`argument ${i + 1} = &${v.sym}${v.off ? " + " + hex(v.off) : ""}`); continue; }
+    if (v.k !== undefined) { if (v.w && v.w < 4 && !/i1$|i8$/.test(want)) return { why: `a byte constant for ${want}` }; if (want === "ptr") { if (v.k) return { why: "a constant address" }; out.push("core::ptr::null_mut()"); } else if (want === "zeroext i1") { if (v.k !== 0 && v.k !== 1) return { why: "a constant that is no bool" }; out.push(v.k ? "true" : "false"); } else out.push(String(want === "i32" ? v.k | 0 : want === "signext i8" ? v.k << 24 >> 24 : /i8$/.test(want) ? v.k & 255 : v.k)); notes.push(`argument ${i + 1} = ${v.k}`); continue; }
     const from = decl.params[v.arg]; if (!from) return { why: `abi: the target's argument ${i + 1} is never set` };
     if (v.off) { if (from.type !== "ptr" || want !== "ptr") return { why: `arithmetic on ${from.type}` }; out.push(`a${v.arg}.wrapping_offset(${hex(v.off)})`); notes.push(`argument ${i + 1} = argument ${v.arg + 1} + ${hex(v.off)}`); }
-    else { if (from.type !== want) return { why: `abi: argument ${i + 1}: ${from.type} against ${want}` }; out.push(`a${v.arg}`); if (v.arg !== i) notes.push(`argument ${i + 1} = argument ${v.arg + 1}`); }
+    else { const c = convert(`a${v.arg}`, from.type, want); if (c === null) return { why: `abi: argument ${i + 1}: ${from.type} against ${want}` }; if (c !== `a${v.arg}`) notes.push(`argument ${i + 1}: ${from.type} to ${want}`); out.push(c); if (v.arg !== i) notes.push(`argument ${i + 1} = argument ${v.arg + 1}`); }
     uses.add(v.arg);
   }
   if ([...syms].some((s) => !/^\w+$/.test(s) || /^_ZL/.test(s))) return { why: `a file-local object (${[...syms].join(", ")})` };
   const ps = (s, named) => s.params.map((p, i) => `${named && !uses.has(i) ? "_" : ""}a${i}: ${RUST_TYPE[p.type]}`).join(", "), ret = (s) => s.ret.type === "void" ? "" : ` -> ${RUST_TYPE[s.ret.type]}`;
   const ext = [...[...syms].map((s) => `static mut ${s}: u8;`), `fn ${target}(${ps(def)})${ret(def)};`].join(" ");
-  return { note: notes.join("; "), rust: [`/// ${origin} ${notes.join("; ") || "the result is dropped"}.`, "#[no_mangle]", `pub unsafe extern "C" fn ${sym}(${ps(decl, true)})${ret(decl)} {`, `    extern "C" { ${ext} }`, `    ${target}(${out.join(", ")})${decl.ret.type === "void" && def.ret.type !== "void" ? ";" : ""}`, "}"] };
+  return { note: notes.join("; "), rust: [`/// ${origin} ${notes.join("; ") || "the result is dropped"}.`, "#[no_mangle]", `pub unsafe extern "C" fn ${sym}(${ps(decl, true)})${ret(decl)} {`, `    extern "C" { ${ext} }`, `    ${decl.ret.type === "void" ? `${target}(${out.join(", ")})${def.ret.type !== "void" ? ";" : ""}` : convert(`${target}(${out.join(", ")})`, def.ret.type, decl.ret.type)}`, "}"] };
 }
 // The address a load reads: an argument or a global plus an offset, or a pointer loaded the same way.
 function address(v, decl, uses, syms) {
@@ -294,6 +302,42 @@ function address(v, decl, uses, syms) {
   if (v.load) { if (v.w !== 8) return null; const e = address(v.load, decl, uses, syms); return e && { rust: add(`(${e.rust}).cast::<*mut u8>().read()`), note: `*(${e.note})${v.off ? " + " + hex(v.off) : ""}` }; }
   if (v.arg === undefined || !decl.params[v.arg] || decl.params[v.arg].type !== "ptr") return null;
   uses.add(v.arg); return { rust: add(`a${v.arg}`), note: `argument ${v.arg + 1}${v.off ? " + " + hex(v.off) : ""}` };
+}
+// field: a function without calls, branches and stores, as one Rust expression; { rust } or { why }. Registers are 64-bit integers here.
+function leaf(sym, body, decl, origin) {
+  if (!body.length || !/^retq?$/.test(body.at(-1).op) || body.length > 14) return { why: "not a short leaf" };
+  if (![decl.ret, ...decl.params].every((p) => p.type === "void" || RUST_TYPE[p.type]) || decl.ret.type === "void") return { why: "types" };
+  const st = {}, uses = new Set(), syms = new Set(), par = (e) => /^[\w.]+$|^\([^()]*\)$/.test(e) ? e : `(${e})`;
+  INT.forEach((r, i) => { const p = decl.params[i]; if (p && !/float|double/.test(p.type)) st[r] = { e: p.type === "ptr" ? `a${i} as i64` : `a${i} as u32 as i64`, i, p: p.type }; });
+  const get = (s) => { const r = REG[s.replace("%", "")], v = r && st[r[0]]; if (!v) return null; if (v.i !== undefined) uses.add(v.i); return v.e; };
+  const addr = (x, s) => { const m = /^(-?0x[0-9a-f]+|-?\d+)?\((%\w+)?(?:,(%\w+)(?:,(\d))?)?\)$/i.exec(s); if (!m) return null;
+    if (m[2] === "%rip") { if (!x.rel || Number(m[1] || 0)) return null; if (!/^\w+$/.test(x.rel) || /^_ZL/.test(x.rel)) return null; syms.add(x.rel); return `&raw const ${x.rel} as i64`; }
+    const parts = []; if (m[2]) { const b = get(m[2]); if (!b) return null; parts.push(par(b)); } if (m[3]) { const i = get(m[3]); if (!i) return null; parts.push(m[4] && m[4] !== "1" ? `${par(i)} * ${m[4]}` : par(i)); }
+    if (Number(m[1] || 0)) parts.push(hex(Number(m[1]))); return parts.join(" + ").replace(/\+ -/g, "- "); };
+  const load = (ty, a) => `((${a}) as *const ${ty}).read()`; let xmm = null;
+  for (const x of body.slice(0, -1)) {
+    const a = splitTop(x.args), src = a[0], d = a.length > 1 && REG[a[1].replace("%", "")], mem = /\(/.test(src);
+    const refptr = /^\.refptr\./.test(x.rel || "") && x.op === "movq" ? x.rel.replace(/^\.refptr\./, "") : null;
+    if (x.op === "movss" && mem && a[1] === "%xmm0") { const e = addr(x, src); if (!e) return { why: "address" }; xmm = load("f32", e); continue; }
+    if (!d) return { why: x.op };
+    const set = (e) => { st[d[0]] = { e }; };
+    if (refptr) { if (!/^\w+$/.test(refptr) || /^_ZL/.test(refptr)) return { why: "a file-local object" }; syms.add(refptr); set(`&raw const ${refptr} as i64`); continue; }
+    if (x.op === "leaq" && mem) { const e = addr(x, src); if (!e) return { why: "address" }; set(e); continue; }
+    const LD = { movq: ["i64", ""], movl: ["u32", " as i64"], movslq: ["i32", " as i64"], movzbl: ["u8", " as i64"], movzwl: ["u16", " as i64"], movsbl: ["i8", " as i32 as u32 as i64"], movswl: ["i16", " as i32 as u32 as i64"], movb: ["u8", " as i64"] }[x.op];
+    if (LD && mem) { const e = addr(x, src); if (!e) return { why: "address" }; set(load(LD[0], e) + LD[1]); continue; }
+    if (LD && REG[src.replace("%", "")]) { const e = get(src); if (!e) return { why: "register" }; set(x.op === "movq" ? e : `${par(e)} as ${LD[0]}${LD[1]}`); continue; }
+    if (/^xorl$/.test(x.op) && src === a[1]) { set("0"); continue; }
+    if (/^mov(l|b)$/.test(x.op) && imm(src) !== null) { set(String(imm(src))); continue; }
+    if (x.op === "shlq" && imm(src) !== null || (x.op === "addq" && a[1] === src)) { const e = get(a[1]); if (!e) return { why: "register" }; set(x.op === "shlq" ? `${par(e)} << ${imm(src)}` : `${par(e)} * 2`); continue; }
+    if (x.op === "addq") { const e = get(a[1]), s = imm(src) !== null ? hex(imm(src)) : mem ? (() => { const q = addr(x, src); return q && load("i64", q); })() : get(src); if (!e || !s) return { why: "address" }; set(`${par(e)} + ${par(s)}`); continue; }
+    if (x.op === "imulq" && a.length === 3 && imm(src) !== null) { const e = get(a[1]), r = REG[a[2].replace("%", "")]; if (!e || !r) return { why: "register" }; st[r[0]] = { e: `${par(e)} * ${hex(imm(src))}` }; continue; }
+    return { why: x.op };
+  }
+  const rt = decl.ret.type, r = /float/.test(rt) ? xmm : rt === "double" ? null : st.rax && st.rax.e; if (!r) return { why: "no result" };
+  if ([...syms].some((s) => /^rs?_ZL/.test(s))) return { why: "a file-local object" };
+  const val = rt === "float" ? r : rt === "zeroext i1" ? `${par(r)} as u8 != 0` : rt === "ptr" ? `${par(r)} as *mut u8` : rt === "i64" ? r : `${par(r)} as ${RUST_TYPE[rt]}`;
+  const ps = decl.params.map((p, i) => `${uses.has(i) ? "" : "_"}a${i}: ${RUST_TYPE[p.type]}`).join(", ");
+  return { rust: [`/// ${origin}`, "#[no_mangle]", `pub unsafe extern "C" fn ${sym}(${ps}) -> ${RUST_TYPE[rt]} {`, ...(syms.size ? [`    extern "C" { ${[...syms].map((s) => `static mut ${s}: u8;`).join(" ")} }`] : []), `    ${val}`, "}"] };
 }
 const hex = (n) => (n < 0 ? "-" : "") + "0x" + Math.abs(n).toString(16);
 
@@ -305,11 +349,11 @@ function extent(p, n) {
   const { B, L } = cppFile(p); let a = n - 1; if (!B[a]) return null;
   while (a > 0 && !/^\s*$/.test(B[a - 1]) && !/[;{}]\s*$/.test(B[a - 1]) && !/^\s*#/.test(B[a - 1]) && !/\\\s*$/.test(L[a - 1]) && /^[\w*&:<>, "]+$/.test(B[a - 1].trim())) a--;
   if (/^\s*#/.test(B[a])) return null;
-  let d = 0, seen = false, par = 0;
+  let d = 0, seen = false, par = 0, pp = 0;
   for (let i = a; i < Math.min(B.length, a + 200); i++) {
-    if (/^\s*#/.test(B[i])) { if (seen) return null; continue; }
+    if (/^\s*#/.test(B[i])) { if (/^\s*#\s*if/.test(B[i])) pp++; else if (/^\s*#\s*endif/.test(B[i]) && --pp < 0) return null; continue; }   // each branch closes its own braces, or the count never ends at 0
     for (const c of B[i]) { if (c === "(") par++; else if (c === ")") par--; else if (c === "{") { d++; seen = true; } else if (c === "}") { d--; if (d < 0) return null; } }
-    if (seen && d === 0) return /\}\s*;?\s*$/.test(B[i]) ? [a, i] : null;
+    if (seen && d === 0) return !pp && /\}\s*;?\s*$/.test(B[i]) ? [a, i] : null;
     if (!seen && par === 0 && /\)\s*;?\s*$/.test(B[i]) && i >= n - 1 && !/^\s*\{/.test(B[i + 1] || "")) return [a, i];   // a macro that writes the function
   }
   return null;
@@ -348,27 +392,31 @@ function plan(build, ir, against, glue) {
         else { r.gen = { decl, def }; r.note = G.note; if (users.length) r.note += `; C++ also calls it (${users.slice(0, 3).join(", ")}): it then calls the Rust body`; }
       } else {
         const bad = abiDiff(decl, def), ref = refNote(decl, def);
-        if (bad) { r.kind = "abi"; r.note = bad; }
+        if (taken && !calls) { r.kind = "table"; r.note = "its address is taken"; }
+        else if (bad) { r.kind = "abi"; r.note = bad; if (f.hop === undefined && r.isGlue && !d.sym.startsWith("_Z") && !taken) { const jump = build.body(d.sym), G = generate(d.sym, jump, r.target, decl, def, ""); if (G.rust && !users.length) { r.adj = jump; r.gen = { decl, def }; r.note += " (a converting Rust function is proposed)"; } } }
         else if (taken) { r.note = `its address is taken${calls ? ` (and ${calls} calls)` : ""}`; r.kind = "work"; }
         else if (r.kind === "jmp" && users.length) { r.kind = "cpp-also"; r.note = users.slice(0, 4).join(", "); }
         if (!bad && ref) r.note += (r.note ? "; " : "") + ref;
       }
-      if (against && ["jmp", "name", "adjust", "cpp-also"].includes(r.kind) && against.defIn.has(d.sym)) {
+      if (against && ["jmp", "name", "adjust", "cpp-also", "table"].includes(r.kind) && against.defIn.has(d.sym)) {
         const start = r.kind === "adjust" ? (against.body(d.sym) || []).at(-1)?.rel : d.sym;
         const a = !start ? {} : against.rustDef.has(start) ? { target: start } : against.follow(start);
         if (a.target !== r.target) { r.note = `differs in the retired build: ${a.target || a.why || "no single jump"}`; r.kind = "hook"; }
       }
     }
+    if (r.kind === "work" && body && f.hop === 0 && decl && !taken) { const G = leaf(d.sym, body, decl, ""); if (G.rust) { r.kind = "field"; r.leaf = body; r.note = r.note.replace(/^own work, /, "reads only, "); } }
     const at = build.declLine(d.sym);
-    if (at && ["jmp", "adjust", "cpp-also", "work", "hook", "abi"].includes(r.kind)) {
+    if (at && ["jmp", "adjust", "cpp-also", "field", "work", "hook", "abi"].includes(r.kind)) {
       const p = resolve(at.file), inRepo = p.startsWith(repo) && existsSync(p), e = inRepo && extent(p, at.line);
       r.cppAt = inRepo ? { p, e, line: at.line } : null; r.cpp = inRepo ? (e ? `${rel(p)}:${e[0] + 1}-${e[1] + 1}` : `${rel(p)}:${at.line}?`) : "";
       // Everything else the same lines define (a macro) must go with it.
-      if (e && ["jmp", "adjust"].includes(r.kind)) r.with = [...build.lines.get(obj)].filter(([n, x]) => n !== d.sym && resolve(x.file) === p && x.line - 1 >= e[0] && x.line - 1 <= e[1]).map(([n]) => n);
+      if (e && ["jmp", "adjust", "field", "abi"].includes(r.kind)) r.with = [...build.lines.get(obj)].filter(([n, x]) => n !== d.sym && resolve(x.file) === p && x.line - 1 >= e[0] && x.line - 1 <= e[1]).map(([n]) => n);
+      if (r.kind === "abi" && r.gen) r.gen = e ? generate(d.sym, r.adj, r.target, r.gen.decl, r.gen.def, `\`${cppFile(p).L.slice(e[0], e[1] + 1).join(" ").replace(/\s+/g, " ").trim().slice(0, 200)}\`:`).rust : null;
       if (r.kind === "adjust") { if (!e) { r.kind = "work"; r.note = `by hand (the C++ definition's lines): ${r.note}`; } else { const src = cppFile(p).L.slice(e[0], e[1] + 1).join(" ").replace(/\s+/g, " ").trim(); r.gen = generate(d.sym, r.adj, r.target, r.gen.decl, r.gen.def, `\`${src.slice(0, 200)}\`:`).rust; } }
+      if (r.kind === "field") { if (!e) { r.kind = "work"; r.note = `by hand (the C++ definition's lines): ${r.note}`; } else r.gen = leaf(d.sym, r.leaf, decl, `\`${cppFile(p).L.slice(e[0], e[1] + 1).join(" ").replace(/\s+/g, " ").trim().slice(0, 240)}\``).rust; }
       if (r.kind === "jmp" && !e) r.note += (r.note ? "; " : "") + "the C++ definition's lines not found: it stays";
       if (r.with && r.with.length) r.note += (r.note ? "; " : "") + `its lines also define ${r.with.slice(0, 3).join(", ")}`;
-    } else if (r.kind === "adjust") { r.kind = "work"; r.note = `by hand (no C++ line): ${r.note}`; }
+    } else if (r.kind === "adjust" || r.kind === "field") { r.kind = "work"; r.note = `by hand (no C++ line): ${r.note}`; }
     const others = [...new Set(bySym.get(d.sym).filter((x) => x !== d).map((x) => x.file.modules.join("+") + (x.bound ? " (done)" : "")))].filter((x) => x !== r.caller);
     if (others.length) r.note += (r.note ? "; " : "") + `also declared by ${others.join(", ")}`;
     rows.push(r);
@@ -380,12 +428,12 @@ const toTsv = (r) => [r.kind, r.caller, r.symbol, r.target, r.calls, r.klass, r.
 
 // ---- --apply --------------------------------------------------------------------------------------------------------------------------------
 function apply(tsv, kinds) {
-  const rows = readFileSync(tsv, "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("kind\t")).map((l) => Object.fromEntries(l.split("\t").map((v, i) => [COLS[i], v]))).filter((r) => kinds.includes(r.kind));
+  const rows = readFileSync(tsv, "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("kind\t")).map((l) => Object.fromEntries(l.split("\t").map((v, i) => [COLS[i], v]))).filter((r) => kinds.includes(r.kind) && (r.kind !== "abi" || r.generated));
   const decls = declarations(), edits = new Map(), report = { rust: 0, already: 0, cpp: 0, kept: [], gen: 0, missing: [] };
   const modulesOf = (r) => r.caller.split("+");
   for (const r of rows) for (const m of modulesOf(r)) if (!features.has(m)) die(`no cargo feature retired_${m}: ${r.symbol}`);
   // Rust: jmp, name, cpp-also.
-  for (const r of rows.filter((x) => x.kind !== "adjust")) {
+  for (const r of rows.filter((x) => !GEN(x))) {
     const file = join(repo, r.rust.replace(/:\d+$/, "")), hits = decls.filter((d) => d.sym === r.symbol && resolve(d.file.p) === resolve(file) && d.file.modules.join("+") === r.caller);
     if (!hits.length) { report.missing.push(r.symbol); continue; }
     for (const d of hits) {
@@ -399,12 +447,12 @@ function apply(tsv, kinds) {
   for (const [p, e] of edits) { let t = readFileSync(p, "latin1"); for (const [a, b, s] of e.sort((x, y) => y[0] - x[0])) t = t.slice(0, a) + s + t.slice(b); writeFileSync(p, t, "latin1"); }
   // C++: jmp and adjust, by file; a definition goes only when every declaration of it (any module) is rewired, and everything on its lines too.
   const goes = new Map();   // symbol -> modules whose retirement removes it
-  for (const r of rows) { if (r.kind === "adjust") goes.set(r.symbol, [genModule(r)]); else if (r.kind === "jmp") { const all = decls.filter((d) => d.sym === r.symbol); if (all.every((d) => d.bound)) goes.set(r.symbol, [...new Set(all.flatMap((d) => d.file.modules))].sort()); else report.kept.push(`${r.symbol} (also declared by ${all.filter((d) => !d.bound).map((d) => d.file.stem).join(", ")})`); } }
+  for (const r of rows) { if (GEN(r)) goes.set(r.symbol, [genModule(r)]); else if (r.kind === "jmp") { const all = decls.filter((d) => d.sym === r.symbol); if (all.every((d) => d.bound)) goes.set(r.symbol, [...new Set(all.flatMap((d) => d.file.modules))].sort()); else report.kept.push(`${r.symbol} (also declared by ${all.filter((d) => !d.bound).map((d) => d.file.stem).join(", ")})`); } }
   const byFile = new Map();
   for (const r of rows) {
     if (!goes.has(r.symbol) || r.kind === "name") continue;
-    const m = /^(.*):(\d+)-(\d+)$/.exec(r.cpp); if (!m) { report.kept.push(`${r.symbol} (${r.cpp || "no line"})`); if (r.kind === "adjust") goes.delete(r.symbol); continue; }
-    const wm = /its lines also define ([^;]+)/.exec(r.note); if (wm && !wm[1].split(", ").every((s) => goes.has(s.trim()))) { report.kept.push(`${r.symbol} (its lines also define ${wm[1]})`); if (r.kind === "adjust") goes.delete(r.symbol); continue; }
+    const m = /^(.*):(\d+)-(\d+)$/.exec(r.cpp); if (!m) { report.kept.push(`${r.symbol} (${r.cpp || "no line"})`); if (GEN(r)) goes.delete(r.symbol); continue; }
+    const wm = /its lines also define ([^;]+)/.exec(r.note); if (wm && !wm[1].split(", ").every((s) => goes.has(s.trim()))) { report.kept.push(`${r.symbol} (its lines also define ${wm[1]})`); if (GEN(r)) goes.delete(r.symbol); continue; }
     (byFile.get(m[1]) || byFile.set(m[1], []).get(m[1])).push({ r, a: Number(m[2]) - 1, b: Number(m[3]) - 1, ms: goes.get(r.symbol) });
   }
   for (const [f, list] of byFile) {
@@ -413,17 +461,17 @@ function apply(tsv, kinds) {
     for (const x of list) {
       const id = plainName(x.r.symbol), n = x.b - x.a, has = (i) => i >= 0 && i + n < L.length && L.slice(i, i + n + 1).some((l) => new RegExp(`\\b${id}\\b`).test(l));
       let i = -1; for (let d = 0; d < L.length; d++) { if (has(x.a + d) && wholeAt(p, x.a + d, n)) { i = x.a + d; break; } if (d && has(x.a - d) && wholeAt(p, x.a - d, n)) { i = x.a - d; break; } }
-      if (i < 0) { report.kept.push(`${x.r.symbol} (its definition moved)`); if (x.r.kind === "adjust") goes.delete(x.r.symbol); continue; }
-      if (inGuard(L, i, x.ms)) { report.already++; if (x.r.kind === "adjust") goes.delete(x.r.symbol); continue; }
+      if (i < 0) { report.kept.push(`${x.r.symbol} (its definition moved)`); if (GEN(x.r)) goes.delete(x.r.symbol); continue; }
+      if (inGuard(L, i, x.ms)) { report.already++; if (GEN(x.r)) goes.delete(x.r.symbol); continue; }
       for (let k = i; k <= i + n; k++) G[k] = cppGuard(x.ms); report.cpp++;
     }
     const out = []; for (let i = 0; i < L.length; i++) { if (G[i] && (i === 0 || G[i - 1] !== G[i])) out.push(G[i]); out.push(L[i]); if (G[i] && G[i + 1] !== G[i]) out.push("#endif"); }
     writeFileSync(p, out.join(nl), "latin1"); cppCache.delete(p);
   }
   // The generated functions: src/rewire/<glue module>.rs and its line in src/rewire.rs.
-  for (const r of rows.filter((x) => x.kind === "adjust" && goes.has(x.symbol))) {
+  for (const r of rows.filter((x) => GEN(x) && goes.has(x.symbol))) {
     const m = genModule(r), p = join(rustSrc, "rewire", m + ".rs"); mkdirSync(dirname(p), { recursive: true });
-    if (!existsSync(p)) writeFileSync(p, `//! The callbacks of modern/rust_${m}.cpp that shift or set arguments before they reach another module's Rust, as Rust\n//! (tools/glue-rewire.mjs --apply, kind adjust; round 15, 2026-12-23). Compiled only with \`retired_${m}\`, under which the C++\n//! definitions are gone: the same symbol, so the module's declarations stay as they are. The offsets are the machine code's; the\n//! comment is the C++ line.\n`);
+    if (!existsSync(p)) writeFileSync(p, `//! The callbacks of modern/rust_${m}.cpp that shift or set arguments before they reach another module's Rust, or read a field, as Rust\n//! (tools/glue-rewire.mjs --apply, kinds adjust and field; round 15, 2026-12-23). Compiled only with \`retired_${m}\`, under which the C++\n//! definitions are gone: the same symbol, so the module's declarations stay as they are. The offsets are the machine code's; the\n//! comment is the C++ line.\n`);
     const t = readFileSync(p, "utf8").replace(/\r\n/g, "\n"); if (t.includes(` fn ${r.symbol}(`)) { report.already++; continue; }
     writeFileSync(p, t + "\n" + r.generated.split("\\n").join("\n") + "\n"); report.gen++;
     const q = join(rustSrc, "rewire.rs"), u = readFileSync(q, "utf8").replace(/\r\n/g, "\n"), line = `#[cfg(feature = "retired_${m}")]\npub mod ${m};\n`; if (!u.includes(line)) writeFileSync(q, u.replace(/\n*$/, "\n") + line);
@@ -432,9 +480,10 @@ function apply(tsv, kinds) {
   if (report.kept.length) console.log(`  C++ definitions kept: ${report.kept.length}\n    ${report.kept.join("\n    ")}`);
   if (report.missing.length) console.log(`  NOT FOUND in the sources (the plan is older than they are): ${report.missing.join(", ")}`);
 }
+const GEN = (r) => ["adjust", "field", "abi"].includes(r.kind);   // the callback becomes a Rust function of the same symbol
 const genModule = (r) => { const m = /(?:^|\/)(?:rust_)?(\w+)\.cpp:/.exec(r.cpp); const s = m ? m[1] : ""; const g = GLUE_MODULE[s] || s; if (!features.has(g)) die(`${r.symbol}: no cargo feature retired_${g} (${r.cpp})`); return g; };
 const plainName = (s) => { const m = /^_ZN?K?(.*)$/.exec(s); if (!m) return s; let t = m[1], last = s; for (let x; (x = /^(\d+)/.exec(t));) { const n = Number(x[1]); last = t.slice(x[1].length, x[1].length + n); t = t.slice(x[1].length + n); } return last; };
-const wholeAt = (p, a, n) => { const { B } = cppFile(p); let d = 0, seen = false; for (let i = a; i <= a + n; i++) { if (/^\s*#/.test(B[i] ?? "#")) return false; for (const c of B[i]) if (c === "{") { d++; seen = true; } else if (c === "}") d--; if (d < 0) return false; if (seen && d === 0 && i < a + n) return false; } return d === 0; };
+const wholeAt = (p, a, n) => { const { B } = cppFile(p); let d = 0, seen = false; for (let i = a; i <= a + n; i++) { if (B[i] === undefined) return false; if (/^\s*#/.test(B[i])) continue; for (const c of B[i]) if (c === "{") { d++; seen = true; } else if (c === "}") d--; if (d < 0) return false; if (seen && d === 0 && i < a + n) return false; } return d === 0 && !/^\s*#/.test(B[a]); };
 function inGuard(L, i, ms) { const st = []; for (let k = 0; k < i; k++) { if (/^\s*#\s*if/.test(L[k])) st.push(L[k]); else if (/^\s*#\s*(else|elif)/.test(L[k])) st[st.length - 1] = "else"; else if (/^\s*#\s*endif/.test(L[k])) st.pop(); } return st.some((s) => /^\s*#\s*(ifndef|if !)/.test(s) && ms.every((m) => new RegExp(`\\b${macroOf(m)}\\b`).test(s))); }
 
 // ---- Main ----------------------------------------------------------------------------------------------------------------------------------
@@ -445,7 +494,7 @@ if (args.includes("--abi-check")) {
   const uniq = [...new Set(bad)]; console.log(`${n} direct calls of functions the crate defines and exports; ${uniq.length} disagree with the definition`); for (const b of uniq) console.log("  " + b);
   process.exit(uniq.length ? 1 : 0);
 }
-if (args.includes("--apply")) { apply(resolve(opt("--apply")), (opt("--kinds") || "jmp,name,adjust").split(",").map((k) => { k = k.trim(); if (!["jmp", "name", "adjust", "cpp-also"].includes(k)) die(`--kinds: ${k} is never written`); return k; })); process.exit(0); }
+if (args.includes("--apply")) { apply(resolve(opt("--apply")), (opt("--kinds") || "jmp,name,adjust").split(",").map((k) => { k = k.trim(); if (!["jmp", "name", "adjust", "cpp-also", "field", "table", "abi"].includes(k)) die(`--kinds: ${k} is never written`); return k; })); process.exit(0); }
 if (!pos[0] || !CLANG || !(args.includes("--plan") || args.includes("--verify"))) die("usage: node tools/glue-rewire.mjs BUILDDIR --plan OUT [--glue TSV] [--against RETIREDIR] [--ir FILE] [--modules a,b] | --apply TSV [--kinds ...] | BUILDDIR --verify | --abi-check FILE.ll | --make-ir FILE.ll [--features ...] (needs CLANG_DIR)");
 const build = new Build(pos[0]); if (build.retired) die(`${pos[0]} is a --retire build: the chains are read from a --rust build (--against takes the retired one)`);
 const irFile = opt("--ir") ? resolve(opt("--ir")) : makeIr(join(repo, "build", "rewire.ll"), []), ir = readIr(irFile);
@@ -464,7 +513,7 @@ if (args.includes("--verify")) {
 }
 const glue = opt("--glue") ? readGlue(opt("--glue")) : null, against = opt("--against") ? new Build(opt("--against")) : null;
 const rows = plan(build, ir, against, glue).filter((r) => wanted(r.caller)), out = resolve(opt("--plan")); mkdirSync(out, { recursive: true });
-const KINDS = ["jmp", "name", "adjust", "cpp-also", "abi", "hook", "work", "done", "unused"], per = new Map();
+const KINDS = ["jmp", "name", "adjust", "cpp-also", "field", "table", "abi", "hook", "work", "done", "unused"], per = new Map();
 for (const r of rows) (per.get(r.caller) || per.set(r.caller, []).get(r.caller)).push(r);
 for (const [m, rs] of per) writeFileSync(join(out, m + ".tsv"), [COLS.join("\t"), ...rs.sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.symbol < b.symbol ? -1 : 1)).map(toTsv)].join("\n") + "\n");
 const S = [], say = (s) => { S.push(s); console.log(s); }, count = (rs, k) => rs.filter((r) => r.kind === k).length;
