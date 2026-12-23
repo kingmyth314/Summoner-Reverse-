@@ -76,6 +76,7 @@ int os_inited;                           // 0x2cbff20 (name ours) set by os_init
 int os_num_msg_handlers;                 // 0x2cbff24
 #endif   // data-to-rust
 
+#ifndef RUST_INPUT_OS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 static void os_atexit_nop();
 
 #ifdef RUST_INPUT_OS
@@ -761,6 +762,7 @@ void PrintSystemInfo(TextBuffer *tb, int unused, bool test_ram)
 // 0x531a8a init_ccmd_sysinfo: the dynamic initialiser of the definition below. Compiler-generated.
 // Confidence: likely (the object's .bss slot 0x2cbff00 lies among the os globals above).
 void cmd_sysinfo();
+#endif // RUST_INPUT_OS_RETIRED
 #ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
 extern console_command ccmd_sysinfo;
 #else
@@ -794,6 +796,7 @@ void cmd_sysinfo()
 #endif
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_INPUT_OS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x531b44  Confidence: exact (VC6 byte match, cl 8966; was likely: /Od code: frame pointer, locals h -4, text -8,
 // i -0xc, len -0x10).
 // Both failure returns skip CloseClipboard, leaving the clipboard open; buf needs max_len + 1 bytes.
@@ -823,3 +826,4 @@ void os_clipboard_get_text(char *buf, int max_len)
 }
 
 #pragma optimize("", on)
+#endif // RUST_INPUT_OS_RETIRED
