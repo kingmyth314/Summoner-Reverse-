@@ -45,3 +45,23 @@ calls `glue::rust_host()` and forwards to the `cpp_*` (no Rust body yet). **Obse
   to the Rust definition without a change.
 
 Not shown by the pilot (Inferred): the run-time behaviour (no game run, as the brief asked), the `--retire` form (rule 5).
+
+## Stage 2: the parts and their rows (helper, 2026-12-22)
+
+`tools/rust-build.mjs` `HOST_PARTS`; each lane asked for its row in `R14\helper\requests.md` (Observed: the rows as built on
+2026-12-22, helper commits 98ab1ea8 and 9e96e175).
+
+| Part (lane) | C++ define | cargo feature | `--retire` row | retire feature | glue |
+|---|---|---|---|---|---|
+| ds (ds2) | `RUST_HOST_DS` | `host_ds` (with `ds_trace`) | `host_ds` | `retired_host_ds` | in `modern/ds_shims.cpp` |
+| gl (gl2) | `RUST_HOST_GL` | `host_gl` (with `gl_trace`) | `host_gl` | `retired_host_gl` | in `modern/gl_shims.cpp`, `vsdk/gr_opengl.cpp` |
+| display | `RUST_HOST_DISPLAY` | `host_display` | `host_display` | `retired_host_display` | `modern/rust_host_display.cpp` |
+| keys | `RUST_HOST_KEYS` | `host_keys` | `host_keys` | `retired_host_keys` | `modern/rust_host_keys.cpp` |
+| movies | `RUST_HOST_MOVIES` | `host_movies` | `host_movies` | `retired_host_movies` | `modern/rust_movies.cpp` |
+| vk device (vk_a) | `RUST_HOST_VK_DEVICE` | `host_vk_device` (with `host_vulkan`) | `host_vk_device` | `retired_host_vk_device` | `modern/rust_host_vk_device.cpp` |
+| vk draw (vk_b) | `RUST_HOST_VK_DRAW` | `host_vk_draw` (with `host_vulkan`) | `host_vk_draw` | `retired_host_vk_draw` | `modern/rust_host_vk_draw.cpp` |
+| features | `RUST_HOST_FEATURES` | `host_features` | `host_features` | none (the glue's `cpp_*` table is NULL when retired) | `modern/rust_features.cpp` |
+| jpeg | `RUST_HOST_JPEG` | `host_jpeg` | `host_jpeg` (links no libjpeg object) | `retired_host_jpeg` | `modern/rust_host_jpeg.cpp` |
+
+The two Vulkan parts exist only in builds with the Vulkan SDK (as `MODERN_VULKAN`). A VC6 unit (`vsdk/gr_opengl.cpp`,
+`vsdk/unnamed_movie_0x5172f0.cpp`) renames its function only under the x64-only define, so the shipped bytes stay (the strict sweep).
