@@ -40,6 +40,11 @@ extern "C" void rs_table_image_level(int ok);
 void cpp_modern_table_image_frame();
 void cpp_modern_table_image_level(bool ok);
 
+#ifdef RUST_TABLE_IMAGE_RETIRED
+// --retire table_image: no C++ writer; the Rust one writes under every RustTraces value (the .rs name under 2)
+void modern_table_image_frame() { rs_table_image_frame(); }
+void modern_table_image_level(bool ok) { rs_table_image_level(ok ? 1 : 0); }
+#else
 void modern_table_image_frame()
 {
     int t = modern_rust_traces();
@@ -57,6 +62,7 @@ void modern_table_image_level(bool ok)
     if (t != 0)
         rs_table_image_level(ok ? 1 : 0);
 }
+#endif
 #else
 void cpp_modern_table_image_frame();
 void cpp_modern_table_image_level(bool ok);
