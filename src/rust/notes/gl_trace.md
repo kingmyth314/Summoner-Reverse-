@@ -195,7 +195,10 @@ the first frame, in the dual pair and between `RustTraces=0` and `1`: the test s
   `GetString` (called at start-up, before the first epoch: followed, not recorded), `ReadBuffer` / `ReadPixels` (save thumbnails),
   `Begin`, `Color4ubv`, `Vertex2i`, `Vertex3f`, `End` (the line drawing), `TexSubImage2D` (a dirty texture's update), and
   `ArrayElement` and `PushMatrix`, which have no caller in the game (`gl_set_vertex_arrays`, `gr_opengl_setup_view`; Observed in
-  `vsdk/gr_opengl.cpp`). Those are covered by the difftest; in the game only through the F lines' hashes (Inferred).
+  `vsdk/gr_opengl.cpp`). Those are covered by the difftest; in the game only through the F lines' hashes. Four more dual runs
+  (`writer-saveload-playmenu-v3`, `writer-2d-worldmap`, `screens-journal`, `writer-tex-formats`) identical; in the save
+  scenario 8 frames carry query calls, up to 2 a frame (`ReadBuffer` and `ReadPixels` of the thumbnail; Inferred from the kind
+  counts, the F lines do not name calls).
 - Faults 1, 2 and 3 caught in each of the three scenarios they ran on (fault 2 on the lightmaps walk too: that level sets the fog colour).
 
 **Planted faults** `[Debug] RustGlTraceFault=1..3` (the Rust writer only, test only): 1 the pixel hash of an upload starts
