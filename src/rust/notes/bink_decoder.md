@@ -96,3 +96,18 @@ An edit that re-encodes a part in a different but equivalent way must give the s
 `movies/bink_dec.rs` (with `bink_tables.rs`, generated from the measurements) decodes **all 5,139 frames** of the three movies
 (eaxlogo 175, vlogo 416, geeks 4,548) to Y, U and V planes **identical byte for byte** to FFmpeg's `binkvideo` output (a scratch
 driver comparing every pixel of every frame; it becomes part of `tools/rust-movies-difftest.mjs`).
+
+## Colour conversion (Observed 2026-12-23 19:20)
+
+The C++ host converts with swscale; `movies/bink_rgb.rs` reproduces both calls (settled by experiment on swscale as a black box,
+`sws_scale` fed crafted frames):
+- **RGB565, SWS_POINT**: each channel is a function of (Y, its chroma, the pixel's 2x2 position) only; with a 2x2 dither
+  (R 4,0,2,6; G 3,1,0,2; B 2,6,4,0 for x even/odd on even rows, then odd rows) the 8-bit sums are separable, P[Y] + Q[C] (G:
+  P[Y] + GU[U] + GV[V]), and every table entry is fixed by the 65,536 (Y, C) pairs; result = clamp((sum + dither) >> 3 (G >> 2)).
+  The tables are measured values (`bink_rgb_tables.rs`), checked on a random 640x480 image: 0 of 307,200 pixels differ.
+- **BGR24, SWS_BILINEAR | SWS_FULL_CHR_H_INT | SWS_ACCURATE_RND**: BT.601 limited range in 13-bit fixed point, R =
+  (9539 (Y-16) + 13075 (V-128) + 4096) >> 13 and so on (fitted exactly on all 65,536 pairs: 16525 for B, -3209 and -6660 for
+  G), chroma bilinear with weights 9/16, 3/16, 3/16, 1/16 toward the pixel (edges repeat), kept to 1/16 into the sum; a result
+  of 512 or more wraps to 0 (Y and U near 255 give B = 0, Observed). 0 of 307,200 pixels differ on a random image.
+- **All three movies** (Observed 2026-12-23 19:25): every frame converted by both sides into a buffer with a wider pitch and an
+  offset (as the movie difftest does) is identical byte for byte, RGB565 and BGR24, 5,139 frames each.
