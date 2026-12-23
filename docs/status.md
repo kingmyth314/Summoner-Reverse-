@@ -41,7 +41,7 @@ how to reproduce each line: [Reproduce and play](quickstart.md).
 
 *Updated 2026-12-23:* the Rust port is the work now ([full port](future/rust-full-port.md)). *(Round 13 and the REA upgrade to 7.2.0 were items 1 and 2 until 2026-12-22, round 14, the host, until 2026-12-23; all are done.)*
 1. Round 15, the glue between the languages and what the host census leaves in C++ (the recorders, the trace writers' entry points, the sound shims' handle table, the harness hooks; `src/rust/notes/host-census-r14.md`), with stubs for multiplayer, Direct3D and Glide.
-2. The owner's decision on `LICENSE`'s wording for the IJG-derived `host_jpeg` (round 14).
+2. *(Done 2026-12-23: `LICENSE` names `host_jpeg` as IJG-derived, item 2.)*
 3. The switch: the C++ references leave the build after a full test, and the list "Before the switch" is worked off.
 4. After the switch, SummonerFix is incorporated into the game's own code (owner, 2026-12-20).
 

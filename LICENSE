@@ -1,11 +1,15 @@
-This repository holds two kinds of material under different terms.
+This repository holds three kinds of material under different terms.
 
 1. The reconstruction of Summoner's executable in src/decomp/ is NOT covered by the licence below.
    See src/decomp/NOTICE.md: it is a reconstruction of a copyrighted program, no licence is granted
    for it, and all rights in Summoner remain with their owner.
 
-2. Everything else (tools/, src/summonerfix/, src/summonerfix-config/, src/link/, docs/, symbols/
-   and the repository's other files) is our own work and is licensed as follows:
+2. src/rust/pathfinding/src/host_jpeg/ is derived from the Independent JPEG Group's libjpeg 6b and
+   is under the IJG's terms, not the licence below: see docs/credits.md and host_jpeg/IJG-README.
+   "This software is based in part on the work of the Independent JPEG Group."
+
+3. Everything else (tools/, src/summonerfix/, src/summonerfix-config/, src/link/, docs/, symbols/
+   and the repository's other files, except item 2) is our own work and is licensed as follows:
 
 MIT License
 
