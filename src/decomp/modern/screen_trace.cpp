@@ -85,6 +85,14 @@
 // calls this writer, the Rust one, or both ([Debug] RustTraces); this writer is unchanged under its cpp_ names.
 #define modern_screen_trace_frame cpp_modern_screen_trace_frame
 #define exp_ui_draw_hook cpp_exp_ui_draw_hook
+// Stage 2 (2026-12-22): the game state is read from the copy the glue takes before both writers (rust_traces_a.cpp).
+extern "C" int st_snap_state_cur;
+extern "C" bool st_snap_state_pending;
+#define ST_STATE_CUR st_snap_state_cur
+#define ST_STATE_PENDING st_snap_state_pending
+#else
+#define ST_STATE_CUR gameseq_state_cur
+#define ST_STATE_PENDING gameseq_state_pending
 #endif
 
 static int st_on = -1;          // -1: the keys not read yet
@@ -824,8 +832,8 @@ static void st_dump_core(FILE *f, int frame)
 static unsigned long long st_hash()
 {
     st_hasher x = { 1469598103934665603ull };
-    x.i(gameseq_state_cur);
-    x.i(gameseq_state_pending ? 1 : 0);
+    x.i(ST_STATE_CUR);
+    x.i(ST_STATE_PENDING ? 1 : 0);
     x.i(interface_cur_screen);
     x.i(game_mouse_x);
     x.i(game_mouse_y);
@@ -866,8 +874,8 @@ static void st_dump(int frame)
 {
     FILE *f = st_file;
     ui_gadget *g = ui_current_gadget;
-    fprintf(f, "D %d G state %d pending %d screen %d mouse %d,%d,%d", frame, gameseq_state_cur,
-            gameseq_state_pending ? 1 : 0, interface_cur_screen, game_mouse_x, game_mouse_y, game_mouse_z);
+    fprintf(f, "D %d G state %d pending %d screen %d mouse %d,%d,%d", frame, ST_STATE_CUR,
+            ST_STATE_PENDING ? 1 : 0, interface_cur_screen, game_mouse_x, game_mouse_y, game_mouse_z);
     if (g)
         fprintf(f, " gadget %d,%d,%d,%d,%d,%d,%d\n", g->kind, g->x, g->y, g->w, g->h, g->hidden ? 1 : 0, g->disabled ? 1 : 0);
     else
@@ -1045,7 +1053,7 @@ void modern_screen_trace_frame()
     bool draws_hashed = st_draws_on && st_epoch_frames >= st_draws_skip;
     st_epoch_frames++;
     unsigned long long h = st_hash(), dh = draws_hashed ? st_draw_hash.h : 0;
-    fprintf(st_file, "S %d st %d scr %d m %d,%d h %016llx", frame, gameseq_state_cur, interface_cur_screen,
+    fprintf(st_file, "S %d st %d scr %d m %d,%d h %016llx", frame, ST_STATE_CUR, interface_cur_screen,
             game_mouse_x, game_mouse_y, h);
     if (draws_hashed)
         fprintf(st_file, " d %016llx n %d", dh, st_draw_count);

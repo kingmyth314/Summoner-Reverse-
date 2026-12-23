@@ -164,10 +164,19 @@ pub const COUNT: usize = 153;
 
 pub const MARKS: [usize; 9] = [M0, M1, M2, M3, M4, M5, M6, M7, M8];
 
-/// The table's row `i`.
+/// The glue's table, row `i`.
+#[inline(always)]
+fn table(i: usize) -> i64 {
+    unsafe { core::ptr::addr_of!(super::sys::tb_layout).cast::<i64>().add(i).read() }
+}
+/// Row `i`: the Rust constant (layout_values.rs, round 14 stage 2: offsets, sizes, counts and marks), or for an address the
+/// glue's table. `check()` has compared every constant with the table before any writer runs.
 #[inline(always)]
 pub fn at(i: usize) -> i64 {
-    unsafe { core::ptr::addr_of!(super::sys::tb_layout).cast::<i64>().add(i).read() }
+    match super::layout_values::VALUES[i] {
+        Some(v) => v,
+        None => table(i),
+    }
 }
 #[inline(always)]
 pub fn u(i: usize) -> usize {
@@ -186,8 +195,16 @@ pub fn check() -> Option<usize> {
         }
     }
     for (g, &m) in MARKS.iter().enumerate() {
-        if at(m) != MARK + g as i64 {
+        if table(m) != MARK + g as i64 {
             return Some(m);
+        }
+    }
+    // The constants (round 14 stage 2): each must be the table's value, or the C++ changed after tools/traces-b-layout.mjs.
+    for (i, v) in super::layout_values::VALUES.iter().enumerate() {
+        if let Some(v) = *v {
+            if table(i) != v {
+                return Some(i);
+            }
         }
     }
     None
