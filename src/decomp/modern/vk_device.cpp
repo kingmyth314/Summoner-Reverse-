@@ -653,8 +653,11 @@ static bool vk_create_swapchain()
         vk_fse_chain_init(&chain);
         si.pNext = &chain.info;
     }
-    if (old && vkc.fse_acquired)
-        vkReleaseFullScreenExclusiveModeEXT(vkc.device, old);
+    if (old && vkc.fse_acquired) {
+        VkResult rel = vkReleaseFullScreenExclusiveModeEXT(vkc.device, old);
+        if (modern_host_trace_on())
+            modern_host_trace("vkReleaseFullScreenExclusiveModeEXT swapchain-remake -> %d", (int)rel);
+    }
     vkc.fse_acquired = false;
     VkResult r = vkCreateSwapchainKHR(vkc.device, &si, NULL, &vkc.swapchain);
     if (old) {
@@ -675,6 +678,8 @@ static bool vk_create_swapchain()
         // Application controlled: exclusive only once acquired. It fails when the window is not in front or does
         // not cover the monitor; the swapchain is then made again without it (the desktop presents it, borderless).
         VkResult a = vkAcquireFullScreenExclusiveModeEXT(vkc.device, vkc.swapchain);
+        if (modern_host_trace_on())
+            modern_host_trace("vkAcquireFullScreenExclusiveModeEXT %ux%u -> %d", extent.width, extent.height, (int)a);
         if (a == VK_SUCCESS) {
             vkc.fse_acquired = true;
             vk_log("full-screen exclusive: acquired (%ux%u)", extent.width, extent.height);
@@ -820,8 +825,11 @@ static void vk_shutdown()
                 vkDestroySemaphore(vkc.device, vk_render_done[i], NULL);
         memset(vk_render_done, 0, sizeof vk_render_done);
         vk_destroy_swapchain_images();
-        if (vkc.swapchain && vkc.fse_acquired)
-            vkReleaseFullScreenExclusiveModeEXT(vkc.device, vkc.swapchain);
+        if (vkc.swapchain && vkc.fse_acquired) {
+            VkResult rel = vkReleaseFullScreenExclusiveModeEXT(vkc.device, vkc.swapchain);
+            if (modern_host_trace_on())
+                modern_host_trace("vkReleaseFullScreenExclusiveModeEXT shutdown -> %d", (int)rel);
+        }
         if (vkc.swapchain)
             vkDestroySwapchainKHR(vkc.device, vkc.swapchain, NULL);
         vkDestroyDevice(vkc.device, NULL);
@@ -1397,7 +1405,9 @@ void vk_window_active(bool active)
         return;
     if (!active) {
         if (vkc.swapchain && vkc.fse_acquired) {
-            vkReleaseFullScreenExclusiveModeEXT(vkc.device, vkc.swapchain);
+            VkResult rel = vkReleaseFullScreenExclusiveModeEXT(vkc.device, vkc.swapchain);
+            if (modern_host_trace_on())
+                modern_host_trace("vkReleaseFullScreenExclusiveModeEXT focus-lost -> %d", (int)rel);
             vk_log("full-screen exclusive: released (focus lost)");
         }
         vkc.fse_acquired = false;

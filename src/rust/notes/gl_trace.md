@@ -144,3 +144,75 @@ side's calls reaches OpenGL or `GlTrace`. The interface is in `include/modern/gl
   `Renderer=Vulkan`; such calls are recorded one level up, in the glue.
 - At most 65,536 calls a comparison; the rest is counted only, and `gl_shim_replay_end` says so.
 - A difference names the call, its first six values and its place, not the vertex.
+
+## The Rust writer (round 14 stage 1, gl, 2026-12-22)
+
+`src/rust/pathfinding/src/gl_trace.rs` (define `RUST_GL_TRACE`, cargo feature `gl_trace`, both set by `--rust`, `--rust-check` and
+`--retire`) is the trace half of `modern/gl_shims.cpp`: what each call contributes (`glt_*`), the texture numbering, the followed
+array and unit state, the C lines and `gl_trace_frame`'s per-frame line. The C++ writer is unchanged and stays the reference.
+
+**How it is fed.** `[Debug] RustTraces` (helper_a's switch, `modern_rust_traces()`) is read in `glt_init`: 0 the C++ writer
+only (as before; the Rust is never called), 1 the Rust writer only, 2 both. Under 1 and 2 each shim, after the C++ record,
+calls the Rust export of the same entry (`rs_gl_trace_<name>`, with the shim's arguments) when the call reaches OpenGL, that is
+when the check-mode recorder is not replaying (`gls_m != 2`). A replay's calls are not made and work on a copy of the state, and
+the C++ log skips them too (`glt_rec` needs `gls_m != 2`; an upload's numbering and `DeleteTextures`' clearing are skipped in a
+replay as well), so the Rust writer, which follows only the real state, sees exactly the calls the C++ log sees.
+`gl_trace_frame` calls `rs_gl_trace_frame` first. Under 2 the Rust file is the C++ one with `.rs` before the extension
+(`agent\gltrace.rs.txt`; `glue::trace_path_rs`); the log line is `gl trace (Rust): <path>`.
+
+**What is still C++ in this lane** (glue `modern/rust_gl_trace.cpp`, compiled in every 64-bit build so the library always
+links): the host's settings, folder and log (`modern_ini_int`, `modern_ini_str`, `modern_dir`, `modern_log`, `modern_host`),
+and the repeatable runs' `exp_repro_frame` / `exp_repro_epochs` (read through two accessors, so the Rust does not depend on
+which side defines them). The file goes through the C runtime (`fopen("w")`, `setvbuf` 1 MiB, `fwrite`, `fflush` each frame),
+so its text-mode line ends are the C++ writer's. All numbers are printed in Rust, `%.9g` and `%g` included (`fmt_g`: core's
+exact digits, C99's choice between the two styles, the UCRT's `inf`, `nan`, `-nan(ind)` and `nan(snan)`).
+
+**The difftest** `node tools/rust-gl_trace-difftest.mjs` (`src/rust/pathfinding/src/gl_trace/difftest.cpp`): the real
+`gl_shims.cpp` with `RUST_GL_TRACE` and the Rust module (rustc alone) on random calls of all 48 entry points, opengl32.dll with
+no context (every call a no-op). Random arrays of floats with any bits (NaNs, infinities, denormals), unpack alignments 1 to 8 and
+bad values, texture names up to 6,000 (the table's growth), deletes of unbound names, epochs, `GlTraceLast`, C lines, relative and
+absolute `GlTraceFile`s, and check-mode comparisons (record, replay, suspend inside a replay) in the middle of the calls. Checks:
+the printer against `_snprintf` on doubles; per seed `RustTraces=2` byte-identical pair; `RustTraces=0` against `1` (two runs)
+identical; each planted fault caught.
+
+**Observed 2026-12-22** (2 seeds, 1,500 frames, 100,000 doubles; the first run of the test): the printer 0 differences in
+200,080 numbers; both seeds identical (1,078,966 bytes with 12,867 C lines and three epochs; 293,513 bytes); 0 against 1
+identical; faults 1, 2 and 3 caught at the first frame line they touch. The default run (8 seeds of 3,000 frames, 752 to 842
+check-mode comparisons each, 1 to 10 epochs, `GlTraceLast` in two, C lines in four with up to 49,089 lines; 400,000 doubles):
+all identical, the printer 0 differences in 800,080 numbers, the three faults caught. **Negative control** (not committed): with
+the replay test taken out of the C++ shims (`GLT_RS` calling the Rust in a replay too), both seeds of a short run differ at
+the first frame, in the dual pair and between `RustTraces=0` and `1`: the test sees the recorder's replays.
+
+**In the game, Observed 2026-12-22** (the game agent, code g1 = 1c714469, under OpenGL, `R14\game\results\gl-SUMMARY.txt`):
+- 18 scenarios (fog by console twice, lightmaps (multitexture), `walk-masad`, `writer-tex-formats`, two save and reload scenarios
+  (the thumbnail's `glReadPixels`), level changes (`writer-sound-level-change`, `lights-spot-captures`, `levels48`,
+  `characters-levels`), fights, effects, the world map, menus, a cutscene): settled against `--rust` identical in every trace
+  (`levels48`: the known `pf_grid` table difference), and in the `--rust` run with `RustTraces=2` `gltrace.txt` and
+  `gltrace.rs.txt` byte-identical in 18 of 18.
+- With C lines (`GlTraceDumpFrom=1`, `GlTraceDumpTo=400`) on `writer-console-snow` and `game-lightmaps-walk`: identical (201 MB and
+  83 MB, 3.2 million C lines, the `%.9g` of `Ortho`, `Fogf`, `Fogfv`, `ClearDepth`, `DepthRange` and the `%g` of the draws' first
+  vertex among them). 34 of the 48 entry points appear in those frames; not in them: `AlphaFunc`, `CullFace`, `GetIntegerv` and
+  `GetString` (called at start-up, before the first epoch: followed, not recorded), `ReadBuffer` / `ReadPixels` (save thumbnails),
+  `Begin`, `Color4ubv`, `Vertex2i`, `Vertex3f`, `End` (the line drawing), `TexSubImage2D` (a dirty texture's update), and
+  `ArrayElement` and `PushMatrix`, which have no caller in the game (`gl_set_vertex_arrays`, `gr_opengl_setup_view`; Observed in
+  `vsdk/gr_opengl.cpp`). Those are covered by the difftest; in the game only through the F lines' hashes. Four more dual runs
+  (`writer-saveload-playmenu-v3`, `writer-2d-worldmap`, `screens-journal`, `writer-tex-formats`) identical; in the save
+  scenario 8 frames carry query calls, up to 2 a frame (`ReadBuffer` and `ReadPixels` of the thumbnail; Inferred from the kind
+  counts, the F lines do not name calls).
+- Faults 1, 2 and 3 caught in each of the three scenarios they ran on (fault 2 on the lightmaps walk too: that level sets the fog colour).
+
+**Planted faults** `[Debug] RustGlTraceFault=1..3` (the Rust writer only, test only): 1 the pixel hash of an upload starts
+from a wrong seed (every frame with an upload); 2 `Fogfv` leaves out the fog colour's alpha (frames that set the fog colour:
+fog scenarios); 3 the F lines' frame number one too high (every frame).
+
+### What stage 2's gl lane ports (Inferred from the file, 2026-12-22)
+
+- The 47 forwarding shims and `gl_shim_glGetString` (generated from `GL_SHIM_VOID_ENTRIES` in `include/modern/gl_shims.h`),
+  with `call_glViewport` / `call_glReadPixels` (through `modern_gl_viewport` / `modern_gl_read_pixels`, the display lane's),
+  `call_glGetIntegerv` and `gl_shim_clears` (read by `modern/pix_trace.cpp`); the OpenGL 1.1 functions through `windows-sys`, the
+  two ARB pointers as now (`gl_active_texture_arb`, set by `gl_init_multitexture`). The C names stay (`host-cnames.md`).
+- `gr_opengl_set_pixel_format` (29 instructions, `vsdk/gr_opengl.cpp`).
+- Then the Rust shims call `rs_gl_trace_<name>` directly; the dual mode keeps working only while the C++ shims exist behind
+  `RustHost=0`. The trace's dependence on the recorder is one test (`gls_m != 2`): the Rust shims need the same "is this call
+  replayed" answer from the C++ recorder (`gl_shim_mode()`), which stays C++ until the switch (plan, step 0 item 7).
+- At the switch: the glue `modern/rust_gl_trace.cpp` (settings, log, the repro counters) and the CRT file calls.

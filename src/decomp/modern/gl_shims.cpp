@@ -43,6 +43,19 @@ extern gl_active_texture_proc gl_active_texture_arb, gl_client_active_texture_ar
 #ifdef FIXED_BUILD
 
 static int glt_on = -1;         // the log. -1: the key not read yet; 0 off; 1 on
+#ifdef RUST_GL_TRACE
+// The Rust writer (src/rust/pathfinding/src/gl_trace.rs; [Debug] RustTraces 1 or 2): fed the calls that reach OpenGL, after
+// the C++ writer's record (never a replay's, which the C++ log skips too).
+static bool glt_rs;
+extern "C" {
+int rs_gl_trace_init(int dual);
+void rs_gl_trace_frame(void);
+void rs_gl_trace_glGetString(GLenum name);
+#define GL_RS_DECLARE(name, params, args) void rs_gl_trace_##name params;
+GL_SHIM_VOID_ENTRIES(GL_RS_DECLARE)
+#undef GL_RS_DECLARE
+}
+#endif
 // The one test of a shim: -1 the keys not read yet; 0 nothing to do; else bits: 1 the log, 2 the state is followed (the
 // recorder needs the arrays set before a comparison begins).
 static int gls_active = -1;
@@ -162,6 +175,13 @@ static void glt_frame_reset()
 static void glt_init()
 {
     glt_on = 0;
+#ifdef RUST_GL_TRACE
+    int rust_traces = modern_rust_traces();
+    if (rust_traces >= 1)
+        glt_rs = rs_gl_trace_init(rust_traces == 2) > 0;
+    if (rust_traces == 1)
+        return;                 // the Rust writer only
+#endif
     if (!modern_host() || modern_ini_int("Debug", "GlTrace", 0) == 0)
         return;
     glt_last = modern_ini_int("Debug", "GlTraceLast", modern_ini_int("Debug", "StateTraceLast", 0));
@@ -195,7 +215,11 @@ static bool glt_window() { return exp_repro_epochs > 0 && !(glt_last > 0 && exp_
 static void gls_init()
 {
     glt_init();
+#ifdef RUST_GL_TRACE
+    gls_active = (glt_on > 0 || glt_rs ? 1 : 0) | (gls_active > 0 ? gls_active : 0);
+#else
     gls_active = (glt_on > 0 ? 1 : 0) | (gls_active > 0 ? gls_active : 0);
+#endif
 #if defined(RUST_GL_BACKEND_CHECK) || defined(RUST_BITMAPS_CHECK) || defined(RUST_LEVELRENDER_CHECK) || defined(RUST_CA_MESH_CHECK)
     gls_active |= 2;
 #endif
@@ -793,6 +817,10 @@ extern "C" void gl_trace_frame(void)
 {
     if (gls_active < 0)
         gls_init();
+#ifdef RUST_GL_TRACE
+    if (glt_rs)
+        rs_gl_trace_frame();
+#endif
     if (glt_on <= 0)
         return;
     if (glt_window()) {
@@ -811,20 +839,27 @@ extern "C" void gl_trace_frame(void)
     glt_frame_reset();
 }
 
-// Before the call: what it contributes; in a replay the call is not made.
-#define GLT(record) \
+// Before the call: what it contributes; in a replay the call is not made. Under RUST_GL_TRACE the Rust writer's export
+// for the same call follows the C++ record.
+#ifdef RUST_GL_TRACE
+#define GLT_RS(rs) if (glt_rs && gls_m != 2) rs;
+#else
+#define GLT_RS(rs)
+#endif
+#define GLT(record, rs) \
     if (gls_active) { \
         if (gls_active < 0) \
             gls_init(); \
         if (gls_active > 0) { \
             gls_enter(); \
             record; \
+            GLT_RS(rs) \
             if (gls_m == 2) \
                 return; \
         } \
     }
 #else   // not FIXED_BUILD: the shims only pass the calls on
-#define GLT(record)
+#define GLT(record, rs)
 extern "C" {
 void gl_trace_frame(void) {}
 int gl_shim_mode(void) { return 0; }
@@ -870,7 +905,7 @@ static inline void call_glClear(GLbitfield mask) { gl_shim_clears++; glClear(mas
 #define GL_SHIM_DEFINE(name, params, args) \
     extern "C" void gl_shim_##name params \
     { \
-        GLT(glt_##name args) \
+        GLT(glt_##name args, rs_gl_trace_##name args) \
         name args; \
     }
 GL_SHIM_VOID_ENTRIES(GL_SHIM_DEFINE)
@@ -883,6 +918,9 @@ extern "C" const GLubyte *gl_shim_glGetString(GLenum name)
     if (gls_active > 0) {
         gls_enter();
         ints("GetString", T_QUERY, 1, name);
+#ifdef RUST_GL_TRACE
+        GLT_RS(rs_gl_trace_glGetString(name))
+#endif
         const GLubyte *s = NULL;
         if (gls_m == 2) {
             gls_answer(&s, sizeof s);

@@ -1,5 +1,7 @@
 # ds_trace: the DirectSound shims, the device log and thread-safe check glue (round 9, helper_sound, 2026-12-17)
 
+*Round 14, stage 1 (2026-12-22): the log's writer in Rust, below in "Round 14, stage 1".*
+
 Round 9's helper for the four sound lanes (`round9-plan.md`, sound; brief in the round folder). Two jobs:
 1. the **shims**: one C function per DirectSound / DirectSound3D / IKsPropertySet method and per ACM, mmio and
    multimedia-timer call the sound units make, called by the C++ units and the Rust alike, with a **device log**
@@ -232,6 +234,103 @@ rider, 50 in the titus scenario. That answers round 6's Unknown in `sound_log.md
 every footstep): the buffers are created with flags `0xca` (STATIC, CTRL3D, CTRLPAN, CTRLVOLUME), without
 DSBCAPS_CTRLFREQUENCY (0x20), so DirectSound refuses frequency calls (Observed in the 64-bit build; the shipped
 Sum.exe makes the same CreateSoundBuffer call, so the same answer on real DirectSound is Inferred).
+
+## Round 14, stage 1: the writer in Rust (ds, 2026-12-22)
+
+Round 14's stage 1 moves the instruments to Rust (`round14-plan.md`). This lane: the device log's writer, `[Debug]
+RustTraces=1` (the Rust writes `DsTraceFile` alone) or `2` (both: the C++ writes `agent\dstrace.txt`, the Rust
+`agent\dstrace.rs.txt`, and the two must be byte-identical). Files: `src/rust/pathfinding/src/ds_trace.rs` (feature
+`ds_trace`, define `RUST_DS_TRACE`, set by link-build's `--rust`, `--rust-check`, `--retire`), the hooks in
+`modern/ds_shims.cpp` under `RUST_DS_TRACE`, the difftest `tools/rust-ds_trace-difftest.mjs` with its driver
+`src/rust/pathfinding/src/ds_trace/difftest.cpp`.
+
+**What moved, what stayed (Observed in the code).** The Rust does, on its own: the settings (`DsTrace`, `DsTraceFile`,
+`DsTraceLast`, default `StateTraceLast`, `DsTraceBeforeEpoch`) and the file (`fopen "w"`, CRT text mode as the C++, so
+the same CR LF; a 256 KiB buffer; the header line), the window, each call line's frame and thread words (its own thread
+id of the game thread, taken at init), the `E <epoch>` lines, a handle table of its own (the same 512 slots, ids per kind
+in creation order, a known handle keeps its id), the `b blk` (64 KiB) and `b wrt` (16 KiB) FNV-1a block hashes and
+their lines (`%d`, `%u`, `%016llx` written out in Rust), each thread's refill bookkeeping (which bytes of an Unlock the
+refill's acmStreamConvert produced; a table keyed by thread id instead of `thread_local`, which a `no_std` crate on
+stable Rust does not have), the flush at each frame end. Also `rs_ds_fnv` (the C++ `ds_fnv`). The C++ stays the caller
+of every event and keeps what the check-mode recorder shares: the proxies and their ids, the argument words of each call
+line (`%lld`, `0x%llx`, `%.9g`, the hash words, the file names), the recorder and the forwarding. A call line in the
+Rust file is the Rust's frame and thread words followed by the C++'s argument words.
+
+**The C++ changed in three places, its file unchanged in form (Inferred from the code, and Observed in the difftest's
+RustTraces=0 runs):** the frame and epoch count are read once per event and passed to the window, the line and the
+Rust (before, the C++ read `exp_repro_frame` again for each block line: a frame the game thread changes in between
+could be read twice); `dt_hblocks` takes the lock once with its window inside; a refill's Unlock takes the lock once for
+both parts (before, once per part). None of these changes a line in a run whose threads do not race (the window
+boundary is the only place a race could show, as before).
+
+**Threads and the lock.** One lock, the shims' `ds_lock` (SRW, exclusive): the Rust takes none of its own. Every
+`rs_ds_trace_*_locked` is called by the C++ inside the critical section of the C++ writer's part of the same event, so
+the game thread's and the timer thread's lines come in the same order in both files (two locks would let the threads
+interleave differently in each file). `rs_ds_trace_prefix` runs outside the lock (it reads what init wrote, and the
+thread id). Nothing in the module allocates (fixed tables, stack lines; the CRT `FILE` is opened on the game thread at
+init) and nothing can panic (every index is a checked `position` or bounded; Inferred from the code, no `unwrap`).
+The C++ never holds `ds_lock` while it calls the device or the timer API (Observed: the log is written after the real
+call), and the Rust adds no call under it except the CRT's `fwrite` and `fflush`.
+
+**Planted faults** (`[Debug] RustDsTraceFault`, test only, Rust side): 1 the block hashes start from FNV0 ^ 1 (a wrong
+seed), 2 the `blk` and `wrt` lines leave out their block number (a skipped field), 3 every call line's frame + 1.
+
+**The difftest** (`node tools/rust-ds_trace-difftest.mjs [--runs N] [--frames F] [--seed S] [--keep]`; no game, no
+download; the Rust module built alone with rustc). The driver calls the real shims, compiled with `RUST_DS_TRACE`, on this
+machine's mmio, ACM (the PCM converter, 8 to 16 bits) and DirectSound (two secondary buffers, a hidden window for the
+cooperative level, no Play): a multimedia-timer thread (2 ms) refills one buffer from one stream with wrapping Locks
+(two parts), while the main thread reads a 900 KB file plainly and through mmioGetInfo / mmioAdvance, refills a
+second buffer, sets volumes and pans, opens and closes a second mmio file and the second stream, and ends frames
+(`ds_trace_frame`) over three epochs (0 = before the first save load). **Observed 2026-12-22 18:08:** 12 dual runs (400
+frames per epoch, DsTraceLast 0 / 150 / 333, DsTraceBeforeEpoch 0 / 1) byte-identical, 211 to 898 KB each, with 2,470
+to 10,601 timer-thread lines, 39 to 190 mmio blocks, 62 to 278 ACM blocks and 213 to 919 `wrt` blocks per run; each
+fault caught at its first line (1: `blk m1 61`; 2: the same line without its number; 3: the first call line);
+RustTraces=0 writes `dstrace.txt` alone, opened by the C++ (the host log says who), RustTraces=1 the same name, opened
+by the Rust.
+
+**In the game (Observed 2026-12-22 18:46-19:04, the game agent's acceptance d1 of bbf75e57, `--rust` x64 under OpenGL,
+`RustTraces=2`, `DsTrace=1`; its summary in the round folder, `game/results/ds-SUMMARY.txt`):** `dstrace.txt` and
+`dstrace.rs.txt` byte-identical in all 13 scenarios (`sndstream-music-loop`, `sndstream-console-end`,
+`writer-sound-menu-music-loop`, `writer-sound-level-change`, `writer-sound-masad-ds`, `writer-sound-masad-eax-v2`,
+`writer-sound-dialogue-azha`, `undead-rider`, `lateboss-titus`, `tentacle-fight`, `levels48`, `characters-levels`,
+`writer-cutscene-play`: streamed and menu music, 3D sound with and without EAX, dialogue, level changes, the cutscene,
+bosses), 0.28 to 2.5 MB each, with 1,489 to 5,327 timer-thread lines and 518 to 5,731 `wrt` blocks where counted (5 of
+them, by me). Each planted fault made both of its pairs differ (`writer-sound-masad-ds`, `sndstream-music-loop`): 1
+and 2 at the first `wrt` line (line 23), 3 at the first call line. Settled against `--rust` on every trace: 12 of 13
+identical (`levels48` with its known tables), `undead-rider` one picture cell at 1:1140 (PixTrace; the game agent
+marks it seen before; this writer does not touch the picture). Not run: `writer-sound-options-volume` (left out of
+the game agent's list) and `RustTraces=1` in the game (the difftest covers it).
+
+**Not done here:** the C++ writer's functions are not renamed `cpp_*` (helper_a's census rule): in stage 1 the C++ shims
+are the callers of both writers, so the C++ half is live code, not a reference behind the switch. It becomes one in stage
+2, when the shims move.
+
+### For stage 2's ds lane: what to port, in this order (Inferred from the code, 2026-12-22)
+
+1. **The lock and the tables:** `ds_lock` into Rust (a static SRW lock; the C++ shims, renamed `cpp_*` behind
+   `RustHost=0`, keep their own), the proxy table (`ds_proxy`, `ds_wrap`, `ds_is_proxy`, `ds_kind_count`: the proxies' and
+   handles' ids share one counter array per kind), then the one handle table (this module's table becomes the only one;
+   `ds_handle_add` / `_remove` / `_id`).
+2. **The call line's words** (`dsc`'s `put`, `obj_word`, `hword`, `ai`, `ax`, `af`, `ap`, `ah_`, `abytes`, `aguid`,
+   `astr`, `res`, `resx`, `out`, `hash_word`): `%.9g` needs a formatter that prints as the CRT's `vsnprintf` (the harness
+   uses `harness_fmt_ms` for that; a difftest of the float words against the CRT over random floats, denormals, infinities
+   and NaN), and the 900-byte line cut (`put` stops at 898 characters with the prefix). The argument hash `ah` is the
+   recorder's, so it moves with step 3, not here. After this step the C++ passes no text, and `RustTraces=2` compares
+   two complete writers.
+3. **The recorder** (`ds_ts`, `ds_rec`, `pre`, `rec`, `rres`, `rout`, `rblob`, `blob`, `ds_diff`, `ds_grow`,
+   `rec_begin` / `_end`, `replay_begin` / `_end`, `suspend` / `resume`): per thread. A `no_std` crate on stable has no
+   `thread_local`: a table keyed by thread id (as the refills here) or `TlsAlloc`; the recorder allocates (`ds_grow`:
+   malloc / realloc), on the timer thread too, as the C++ does: allowed there, since the C++ does the same, but keep it
+   out of the lock.
+4. **The forwarding:** the COM shims (vtables in `ds.h`'s slot order, checked by a layout test; `QueryInterface`'s
+   wrapping by IID; `Lock`'s replay scratch with 0x2c000 bytes of room), ACM with the enumeration trampoline
+   (`t_enum_fn` is per thread), mmio (`ds_info_back` and the offsets from `pchBuffer`), the timer (`timeSetEvent`'s
+   callback is the unit's: the Rust passes it through). **Never hold the lock across a device or timer call:**
+   `timeKillEvent` waits for a running callback, and the callback (the stream refill) takes the lock.
+5. **The `DsReadBack` hook** (plan: a Get after each Set, test only) last, once the forwarding is Rust.
+
+The witness for each step: this module's file against the C++ file in `RustTraces=2` (steps 1 and 2), the sound lanes'
+check-mode difftests and `--rust-check` runs (step 3), SoundTrace and the state trace (step 4).
 
 ## The thread test source (`glue_threads.cpp`)
 

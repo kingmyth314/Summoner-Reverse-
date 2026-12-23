@@ -141,7 +141,7 @@ for (const p of objs) {
 
 // ---- What each unit is -----------------------------------------------------------------------------------------------
 const MP = /multi|_net|pxo|lobby|gamelist|gamecreate|packet|mp_|mpmenus|mlayout|gtrack|utrack|swi_|kick|ftp|http|inet|charselect|levelselect|itemtrade|chat/i;
-const klass = (u) => u.startsWith("rust:") ? "rust" : /^modern_(agent|repro|.*trace|gr_hash|sound_log)/.test(u) ? "harness" : !/^(game|vsdk)_/.test(u) ? "host"
+const klass = (u) => u.startsWith("rust:") ? "rust" : /^modern_(agent|repro|.*trace|gr_hash|sound_log|table_image|globals_image|startup_lists)/.test(u) ? "harness" : !/^(game|vsdk)_/.test(u) ? "host"
   : /glide|direct3d|d3d_tcache/i.test(u) ? "Direct3D, Glide" : /script_editor|editor_dialogs/i.test(u) ? "script editor" : MP.test(u) ? "multiplayer" : "game";
 for (const n of nodes) n.klass = klass(n.unit);
 // combat.cpp's hooks: the body after rc_divert() never runs without RUST_COMBAT_CHECK (rc_divert returns true).
@@ -209,10 +209,20 @@ for (const k of [...new Set(lg.map((x) => x.kind))]) console.log(`  ${k.padEnd(2
 const per = {}; for (const r of lg) (per[r.unit] ??= []).push(r);
 console.log("\nby unit:"); for (const [u, r] of Object.entries(per).sort((a, b) => b[1].reduce((s, x) => s + x.ins, 0) - a[1].reduce((s, x) => s + x.ins, 0)).slice(0, 40)) console.log(`  ${u.padEnd(44)}${T(r)}`);
 // The rest of the exe: every object outside game/ and vsdk/, live functions only.
-const groupOf = (u) => /^modern_rust_/.test(u) ? "glue of the Rust modules (modern/rust_*)" : /^modern_vk_/.test(u) ? "Vulkan renderer (modern/vk_*)" : /^modern_(agent|repro|screen_trace|sound_trace|file_trace|gr_trace|pix_trace)/.test(u) ? "test harness and traces (modern/)"
+const groupOf = (u) => /^modern_rust_/.test(u) ? "glue of the Rust modules (modern/rust_*)" : /^modern_vk_/.test(u) ? "Vulkan renderer (modern/vk_*)" : /^modern_(agent|repro|screen_trace|sound_trace|file_trace|gr_trace|pix_trace|table_image|globals_image|startup_lists)/.test(u) ? "test harness and traces (modern/)"
   : /^modern_(gl|ds)_shims/.test(u) ? "shim layers (modern/gl_shims, ds_shims)" : /^modern_/.test(u) ? "host (modern/)" : /^experimental_/.test(u) ? "features (experimental/)" : /^j[a-z]+$/.test(u) ? "libjpeg 6b (C)" : "link support (src/link)";
-const rest = {}; for (const n of nodes) if (n.code && !n.rust && live[n.id] && n.ins && !/^(game|vsdk)_/.test(n.unit) && (n.local || globals.get(n.name) === n.id)) { const g = (rest[groupOf(n.unit)] ??= { n: 0, ins: 0, units: new Set() }); g.n++; g.ins += n.ins; g.units.add(n.unit); }
-console.log("\noutside game/ and vsdk/, live C++ and C:"); for (const [g, x] of Object.entries(rest).sort((a, b) => b[1].ins - a[1].ins)) console.log(`  ${g.padEnd(44)}${String(x.units.size).padStart(4)} units ${String(x.n).padStart(5)} functions, ${String(x.ins).padStart(7)} instructions`);
+// Round 14 (2026-12-22, src/rust/notes/round14-plan.md, step 0 item 1): the C++ behind a side switch picked at run time ([Debug]
+// RustHost=0, RustHarness=0, RustTraces 0 or 2) is reference, not code to port. The rule: the C++ side's entry points outside game/ and
+// vsdk/ are named cpp_* (cpp_modern_agent_init, the trace writers' and the shims' cpp_* under their RUST_* defines); a function that only
+// they reach is behind the switch. Live functions are then split into "to port" and "behind a switch".
+const isGate = (n) => n.code && !n.rust && !/^(game|vsdk)_/.test(n.unit) && /^cpp_/.test(n.d.replace(/\(.*/, "").split("::").pop());
+const unGated = reach(isGate);
+const rest = {}; for (const n of nodes) if (n.code && !n.rust && live[n.id] && n.ins && !/^(game|vsdk)_/.test(n.unit) && (n.local || globals.get(n.name) === n.id)) {
+  const g = (rest[groupOf(n.unit)] ??= { n: 0, ins: 0, units: new Set(), sn: 0, sins: 0 }); g.units.add(n.unit);
+  if (unGated[n.id]) g.n++, g.ins += n.ins; else g.sn++, g.sins += n.ins;
+}
+console.log("\noutside game/ and vsdk/, live C++ and C (to port; then the reference behind a run-time switch, RustHost=0, RustHarness=0, RustTraces):");
+for (const [g, x] of Object.entries(rest).sort((a, b) => b[1].ins - a[1].ins)) console.log(`  ${g.padEnd(44)}${String(x.units.size).padStart(4)} units ${String(x.n).padStart(5)} functions, ${String(x.ins).padStart(7)} instructions; behind a switch ${String(x.sn).padStart(5)} functions, ${String(x.sins).padStart(7)} instructions`);
 if (opt("--unit")) for (const r of rows.filter((x) => x.unit.includes(opt("--unit")))) console.log([r.name, r.ins, r.kind, r.answer, r.via, r.count ?? "", r.callers.slice(0, 5).join(", ")].join(" | "));
 if (opt("--list")) writeFileSync(opt("--list"), rows.map((r) => [r.unit, r.name, r.ins, r.kind, r.answer, r.via, r.count ?? "", r.callers.slice(0, 12).join(","), r.sym, r.klass].join("\t")).join("\n") + "\n");
 const skip = opt("--skip") ? new RegExp(opt("--skip")) : null;

@@ -247,6 +247,9 @@ pub mod editor_files;
 pub mod editor_windows;
 #[cfg(feature = "search")]
 pub mod editor_world;
+// Round 14 stage 1 (2026-12-22): the instruments. gl_trace: the Rust GlTrace writer (notes/gl_trace.md).
+#[cfg(feature = "gl_trace")]
+pub mod gl_trace;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
 #[cfg(not(any(test, feature = "std_host")))]
@@ -274,3 +277,7 @@ pub mod data;
 
 // Round 14 (2026-12-22, notes/host-crates.md): the host's foreign interfaces (stage 2) and their checks. At the end of the file, as above.
 pub mod host_ffi;
+
+// Round 14 stage 1 (2026-12-22, notes/ds_trace.md): the DirectSound shims' device log writer (link-build's RUST_DS_TRACE).
+#[cfg(feature = "ds_trace")]
+pub mod ds_trace;
