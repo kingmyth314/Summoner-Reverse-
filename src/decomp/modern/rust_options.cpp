@@ -146,16 +146,20 @@ static gr::Mode mode_of(unsigned bits)
 
 extern "C" {
 // Queries (both sides make them; none writes anything).
+#ifndef RUST_OPTIONS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float options_cb_ui_get_scale() { return ui_get_scale(); }
 int options_cb_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
 void options_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
 bool options_cb_game_is_paused() { return game_is_paused(); }
+#endif
 bool options_cb_snd_is_eax_enabled() { return snd_is_eax_enabled(); }
+#ifndef RUST_OPTIONS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool options_cb_lightmap_multitexture_supported() { return gr_is_mode_supported(&gr_mode_lightmap_multitexture); }
 bool options_cb_point_in_rect(int px, int py, int x, int y, int w, int h) { return point_in_rect(px, py, x, y, w, h); }
 bool options_cb_mouse_was_pressed(int button) { return mouse_was_pressed(button); }
 bool options_cb_mouse_is_down(int button) { return mouse_is_down(button); }
 bool options_cb_ui_choice_popup_is_active() { return ui_choice_popup_is_active(); }
+#endif
 unsigned int *options_cb_pxo_cfg_flags_ptr() { return &pxo_cfg_flags; }
 
 // The world: in dry mode (the Rust side of a comparison) recorded only.
@@ -168,9 +172,12 @@ unsigned int *options_cb_pxo_cfg_flags_ptr() { return &pxo_cfg_flags; }
         }                                                                                                              \
     } while (0)
 void options_cb_snd_set_group_volume(int group, float volume) { DRY(W_SND_GROUP_VOLUME, group, fbits(volume)); snd_set_group_volume(group, volume); }
+#ifndef RUST_OPTIONS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void options_cb_music_set_volume(float volume) { DRY(W_MUSIC_VOLUME, fbits(volume)); music_set_volume(volume); }
+#endif
 void options_cb_eax_restore_reverb() { DRY(W_EAX_RESTORE); eax_restore_reverb(); }
 void options_cb_eax_mute_reverb() { DRY(W_EAX_MUTE); eax_mute_reverb(); }
+#ifndef RUST_OPTIONS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void options_cb_gr_set_gamma(float gamma) { DRY(W_GAMMA, fbits(gamma)); gr_set_gamma(gamma); }
 void options_cb_game_pause(int a, int b) { DRY(W_PAUSE, a, b); game_pause(a, b); }
 void options_cb_game_unpause() { DRY(W_UNPAUSE); game_unpause(); }
@@ -186,16 +193,19 @@ int options_cb_game_play_sound(int handle, float volume, float pan, int unused, 
     }
     return game_play_sound(handle, volume, pan, unused, group);
 }
+#endif
 #undef DRY
 
 // Draws (the widescreen wrappers under FIXED_BUILD: ui_shift.h, included last, makes gr_rect ui_gr_rect, as the unit's
 // own call).
+#ifndef RUST_OPTIONS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void options_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void options_cb_gr_set_color_ptr(void *c) { gr_set_color_ptr((Color *)c); }
 void options_cb_gr_rect(int x, int y, int w, int h, unsigned mode, float z) { gr_rect(x, y, w, h, mode_of(mode), z); }
 void options_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode) { ui_bitmap_scaled(bm, x, y, mode_of(mode)); }
 void options_cb_ui_choice_popup_draw() { ui_choice_popup_draw(); }
 void options_cb_options_draw_version() { options_draw_version(); }
+#endif
 }
 
 // ---- The public names -----------------------------------------------------------------------------------------------

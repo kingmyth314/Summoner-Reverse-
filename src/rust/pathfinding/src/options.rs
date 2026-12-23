@@ -290,36 +290,36 @@ extern "C" {
     static mut ui_color_dark_green: [u8; 4];
 
     // The glue's shims (modern/rust_options.cpp). Queries:
-    fn options_cb_ui_get_scale() -> f32;
-    fn options_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
-    fn options_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
-    fn options_cb_game_is_paused() -> bool;
+    #[cfg_attr(feature = "retired_options", link_name = "rs_ui_core_ui_get_scale")] fn options_cb_ui_get_scale() -> f32;
+    #[cfg_attr(feature = "retired_options", link_name = "rs_bitmaps_load")] fn options_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
+    #[cfg_attr(feature = "retired_options", link_name = "rs_bitmaps_get_dimensions")] fn options_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
+    #[cfg_attr(feature = "retired_options", link_name = "rs_level_load_game_is_paused")] fn options_cb_game_is_paused() -> bool;
     fn options_cb_snd_is_eax_enabled() -> bool;
     fn options_cb_lightmap_multitexture_supported() -> bool;
-    fn options_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool;
-    fn options_cb_mouse_was_pressed(button: i32) -> bool;
-    fn options_cb_mouse_is_down(button: i32) -> bool;
-    fn options_cb_ui_choice_popup_is_active() -> bool;
+    #[cfg_attr(feature = "retired_options", link_name = "rs_ui_core_point_in_rect")] fn options_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool;
+    #[cfg_attr(feature = "retired_options", link_name = "rs_input_os_mouse_was_pressed")] fn options_cb_mouse_was_pressed(button: i32) -> bool;
+    #[cfg_attr(feature = "retired_options", link_name = "rs_input_os_mouse_is_down")] fn options_cb_mouse_is_down(button: i32) -> bool;
+    #[cfg_attr(feature = "retired_options", link_name = "rs_ui_core_ui_choice_popup_is_active")] fn options_cb_ui_choice_popup_is_active() -> bool;
     fn options_cb_pxo_cfg_flags_ptr() -> *mut u32;
     // The world (recorded, not made, while a check runs the Rust side):
     fn options_cb_snd_set_group_volume(group: i32, volume: f32);
-    fn options_cb_music_set_volume(volume: f32);
+    #[cfg_attr(feature = "retired_options", link_name = "rs_game_sound_music_set_volume")] fn options_cb_music_set_volume(volume: f32);
     fn options_cb_eax_restore_reverb();
     fn options_cb_eax_mute_reverb();
-    fn options_cb_gr_set_gamma(gamma: f32);
-    fn options_cb_game_pause(a: i32, b: i32);
-    fn options_cb_game_unpause();
-    fn options_cb_summoner_cfg_save();
-    fn options_cb_options_apply_detail();
-    fn options_cb_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
-    fn options_cb_interface_set_screen(id: i32, arg: *mut c_void);
+    #[cfg_attr(feature = "retired_options", link_name = "rs_gr2d_set_gamma")] fn options_cb_gr_set_gamma(gamma: f32);
+    #[cfg_attr(feature = "retired_options", link_name = "rs_level_load_game_pause")] fn options_cb_game_pause(a: i32, b: i32);
+    #[cfg_attr(feature = "retired_options", link_name = "rs_level_load_game_unpause")] fn options_cb_game_unpause();
+    #[cfg_attr(feature = "retired_options", link_name = "rs_main_loop_summoner_cfg_save")] fn options_cb_summoner_cfg_save();
+    #[cfg_attr(feature = "retired_options", link_name = "rs_render_scene_options_apply_detail")] fn options_cb_options_apply_detail();
+    #[cfg_attr(feature = "retired_options", link_name = "rs_game_sound_game_play_sound")] fn options_cb_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
+    #[cfg_attr(feature = "retired_options", link_name = "rs_ui_core_interface_set_screen")] fn options_cb_interface_set_screen(id: i32, arg: *mut c_void);
     // Draws (the check build runs no Rust draw):
-    fn options_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    fn options_cb_gr_set_color_ptr(c: *mut c_void);
-    fn options_cb_gr_rect(x: i32, y: i32, w: i32, h: i32, mode: u32, z: f32);
-    fn options_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
-    fn options_cb_ui_choice_popup_draw();
-    fn options_cb_options_draw_version();
+    #[cfg_attr(feature = "retired_options", link_name = "rs_gr2d_set_color")] fn options_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
+    #[cfg_attr(feature = "retired_options", link_name = "rs_gr2d_set_color_ptr")] fn options_cb_gr_set_color_ptr(c: *mut c_void);
+    #[cfg_attr(feature = "retired_options", link_name = "_Z10ui_gr_rectiiiiN2gr4ModeEf")] fn options_cb_gr_rect(x: i32, y: i32, w: i32, h: i32, mode: u32, z: f32);
+    #[cfg_attr(feature = "retired_options", link_name = "rs_ui_core_ui_bitmap_scaled")] fn options_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
+    #[cfg_attr(feature = "retired_options", link_name = "rs_ui_core_ui_choice_popup_draw")] fn options_cb_ui_choice_popup_draw();
+    #[cfg_attr(feature = "retired_options", link_name = "rs_ui_core_options_draw_version")] fn options_cb_options_draw_version();
 }
 
 /// The planted fault of the acceptance runs ([Debug] RustOptionsFault, read by the glue at the first frame): 1 a state

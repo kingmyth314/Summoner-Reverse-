@@ -11,7 +11,7 @@
 //   table     the Rust only takes the address (a table of functions, src/data); the chain leads to a Rust export. Only when named in --kinds: the
 //             table then holds another address, which matters where C++ or Rust compares it
 //   abi       as jmp, but the Rust declaration and the Rust definition do not agree in the ABI (below): never bound. Where the difference is a
-//             dropped result or a bool declared as a byte, the row carries a Rust function that converts, written only when named in --kinds
+//             dropped result, a bool declared as a byte or a pointer passed as an int, the row carries a Rust function that converts, written only when named in --kinds
 //   hook      the chain passes a run-time switch or an instrument (HOOKS below): never written
 //   field     the callback only reads memory and computes an address (a field, a table entry): a Rust body the tool proposes; it is written
 //             only when named in --kinds, after a lane has read it against the C++ line in its comment
@@ -184,6 +184,8 @@ class Build {
     if (!existsSync(join(this.dir, "objs.rsp"))) die(`${dir}: not a finished link build (objs.rsp)`);
     const defs = existsSync(join(this.dir, "defines.txt")) ? readFileSync(join(this.dir, "defines.txt"), "latin1") : "";
     this.retired = /_RETIRED\b/.test(defs); if (/RUST_\w+_CHECK\b/.test(defs)) die(`${dir} is a --rust-check build: its chains run through the check wrappers`);
+    // --retire's /alternatename aliases: a public name with no body of its own is the Rust export.
+    this.alias = new Map(existsSync(join(this.dir, "retire.json")) ? JSON.parse(readFileSync(join(this.dir, "retire.json"), "utf8")).aliases.map(([, s, r]) => [s, r]) : []);
     this.objs = readFileSync(join(this.dir, "objs.rsp"), "latin1").split(/\r?\n/).map((l) => l.replace(/"/g, "").trim()).filter(Boolean);
     this.lib = this.objs.find((p) => /\.a$/i.test(p)); if (!this.lib) die(`${dir}: no Rust library in objs.rsp`);
     this.defIn = new Map(); this.rustDef = new Set(); this.rustUses = new Set(); this.uses = new Map();
@@ -214,7 +216,8 @@ class Build {
     const chain = [sym]; let at = sym;
     for (let hop = 0; hop < 8; hop++) {
       if (hop && this.rustDef.has(at)) return { target: at, chain };
-      const b = this.body(at); if (!b) return { chain, why: this.rustDef.has(at) ? "the Rust defines it itself" : `${at}: no C++ body (an import, an alias or a library)`, at };
+      const b = this.body(at); if (!b && this.rustDef.has(this.alias.get(at))) return { target: this.alias.get(at), chain: [...chain, this.alias.get(at)] };
+      if (!b) return { chain, why: this.rustDef.has(at) ? "the Rust defines it itself" : `${at}: no C++ body (an import, an alias or a library)`, at };
       if (b.length === 1 && b[0].op === "jmp" && b[0].rel) { at = b[0].rel; chain.push(at); continue; }
       return { chain, why: "stops", at, body: b, hop };
     }
@@ -264,7 +267,8 @@ function adjusted(body) {   // null when a line is not understood
   return st;
 }
 // What a C++ callback in between does with a bool declared as a byte, or the other way round (0 or 1 in both).
-const convert = (e, from, to) => from === to ? e : /i8$/.test(from) && to === "zeroext i1" ? `${e} != 0` : from === "zeroext i1" && /i8$/.test(to) ? `${e} as ${RUST_TYPE[to]}` : null;
+const convert = (e, from, to) => from === to ? e : /i8$/.test(from) && to === "zeroext i1" ? `${e} != 0` : from === "zeroext i1" && /i8$/.test(to) ? `${e} as ${RUST_TYPE[to]}`
+  : from === "ptr" && to === "i32" ? `${e} as usize as i32` : null;   // play_move((int)m, ..): the image and its heap are below 2 GB
 const RUST_TYPE = { "zeroext i8": "u8", "signext i8": "i8", "zeroext i16": "u16", "signext i16": "i16", ptr: "*mut u8", "zeroext i1": "bool", i8: "u8", i16: "i16", i32: "i32", i64: "i64", float: "f32", double: "f64" };
 // The Rust function that does what `body` does, from the declaration's and the target's lowered signatures; { rust } or { why }.
 function generate(sym, body, target, decl, def, origin) {
@@ -462,7 +466,7 @@ function apply(tsv, kinds) {
       const id = plainName(x.r.symbol), n = x.b - x.a, has = (i) => i >= 0 && i + n < L.length && L.slice(i, i + n + 1).some((l) => new RegExp(`\\b${id}\\b`).test(l));
       let i = -1; for (let d = 0; d < L.length; d++) { if (has(x.a + d) && wholeAt(p, x.a + d, n)) { i = x.a + d; break; } if (d && has(x.a - d) && wholeAt(p, x.a - d, n)) { i = x.a - d; break; } }
       if (i < 0) { report.kept.push(`${x.r.symbol} (its definition moved)`); if (GEN(x.r)) goes.delete(x.r.symbol); continue; }
-      if (inGuard(L, i, x.ms)) { report.already++; if (GEN(x.r)) goes.delete(x.r.symbol); continue; }
+      if (inGuard(L, i, x.ms)) { report.already++; continue; }
       for (let k = i; k <= i + n; k++) G[k] = cppGuard(x.ms); report.cpp++;
     }
     const out = []; for (let i = 0; i < L.length; i++) { if (G[i] && (i === 0 || G[i - 1] !== G[i])) out.push(G[i]); out.push(L[i]); if (G[i] && G[i + 1] !== G[i]) out.push("#endif"); }
