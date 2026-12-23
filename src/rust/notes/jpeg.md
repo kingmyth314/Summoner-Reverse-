@@ -1,0 +1,71 @@
+# jpeg: libjpeg 6b's compression path in Rust (round 14 stage 2, 2026-12-22)
+
+Plan: [round14-plan.md](round14-plan.md), "libjpeg: three options for the owner" (the owner picked A, the port, on 2026-12-22) and the
+stage 2 table. The IJG notice and the list of changes: [docs/credits.md](../../../docs/credits.md).
+
+## What moved
+
+Sum.exe's screenshot writer `jpeg_write_file` (0x5565e0; C++ `vsdk/unnamed_jpeg_write_0x5565e0.cpp`, Rust `bitmaps/port.rs` since round
+11) calls eight libjpeg entry points: `jpeg_std_error`, `jpeg_CreateCompress`, `jpeg_stdio_dest`, `jpeg_set_defaults`,
+`jpeg_start_compress`, `jpeg_write_scanlines`, `jpeg_finish_compress`, `jpeg_destroy_compress` (Observed, the C++ and port.rs). Behind
+them, 24 C files of release 6b (link-build's `jpegObjs`). The Rust module `src/rust/pathfinding/src/host_jpeg.rs` with `host_jpeg/`
+is a translation of 22 of them (the file table in docs/credits.md); jcphuff.c (progressive) and jctrans.c (transcoding) are left out,
+since nothing in the game reaches them (Observed: the writer sets no scan script and calls no jpeg_write_coefficients).
+
+| Rust | C | lines |
+|---|---|---|
+| `host_jpeg.rs` | the public names, `[Debug] RustHost`, the faults, the layout table's export | |
+| `host_jpeg/types.rs` | jpeglib.h's structures, 64-bit, `int` boolean, `long` 32 bits; size and offset asserts | |
+| `host_jpeg/err.rs`, `messages.rs` | jerror.c, jerror.h (the 124 messages generated from jerror.h, unchanged) | |
+| `host_jpeg/mem.rs` | jmemmgr.c + jmemnobs.c: two pools, malloc, nothing zeroed | |
+| `host_jpeg/api.rs` | jcapimin, jcapistd, jcomapi, jcparam, jdatadst | |
+| `host_jpeg/master.rs` | jcmaster, jcinit; the encoder's state `Enc` | |
+| `host_jpeg/marker.rs`, `prep.rs`, `coef.rs`, `dct.rs`, `huff.rs` | jcmarker; jccolor, jcsample, jcprepct, jcmainct; jccoefct; jcdctmgr and the three DCTs; jchuff | |
+
+How it is built: the C library's module objects (`cinfo->master`, `->main` ...) become one Rust object `Enc` behind `cinfo->master`
+(the other links stay NULL: no caller reads them). The C's method pointers inside the library become Rust `match`es; the pointers a
+caller can replace stay pointers (the error manager's five, the destination's three, the progress monitor), and the library calls
+through them as the C does. Sample arrays are row-pointer arrays from the same allocator as in the C, so the smoothing context buffer's
+wrapped rows alias the same memory, and expand_right_edge writes into the same padding.
+
+### The float DCT and the game's compiler flags
+
+The game's build compiles libjpeg with clang `-ffp-eval-method=double` (link-build.mjs, for x64; FLT_EVAL_METHOD 1, as the original's
+x87 code). A C expression of floats is evaluated in double and rounded once, where it is stored: `z2 = 0.5411961f * tmp10 + z5` is a
+double product and sum, and the quantiser's `(int)(temp + 16384.5f)` adds in double and truncates (Observed in jcdctmgr.obj:
+`mulss; cvtss2sd; addsd; cvttsd2si`, 2026-12-22). A single float add, subtract or multiply rounds the same either way (double holds more
+than twice float's precision), so those stay f32 in the Rust; the four multiply-adds of jfdctflt.c and the quantiser's sum are f64. The
+difftest's mutants 17 and 18 (the "obvious" all-f32 forms) are caught, so the difference shows in the files (Observed, Results).
+
+### The switch and the C library
+
+- **Public names:** the Rust defines the eight (rule 1 of [host-cnames.md](host-cnames.md)). Under `[Debug] RustHost=0` each forwards to
+  `cpp_<name>`: link-build (helper, 9e96e175) compiles the 24 C objects with `-D<name>=cpp_<name>` for the eight into `out/jpeg-cpp` when
+  `RUST_HOST_JPEG` is set and this module exists. The switch is read at every call; it does not change during a run.
+- **`--retire host_jpeg`** (`RUST_HOST_JPEG_RETIRED`, cargo `retired_host_jpeg`): neither libjpeg nor `jpeg_stub.c` is linked; the Rust
+  has no `cpp_*` reference.
+- **Glue:** `modern/rust_host_jpeg.cpp`, only `host_jpeg_ini_int` (the fault key).
+- **The struct size:** the C compares `jpeg_CreateCompress`'s whole `size_t`; both game callers declare it `unsigned int` (jpeg_min.h,
+  port.rs), so on x64 only its low 32 bits are defined. The Rust compares those (Inferred harmless: both callers pass 0x208).
+
+### Planted faults (`[Debug] RustJpegFault`, test only)
+
+| | where | what |
+|---|---|---|
+| 1 | jcparam (`add_quant_table`) | the luminance table's DC step one larger: a different DQT and different coefficients |
+| 2 | jchuff (`emit_bits`) | the 0x00 stuffed after a 0xFF data byte left out |
+| 3 | jdatadst (`term_destination`) | the file's last byte (the EOI marker's D9) not written: the forwarding to the C runtime alone |
+
+## Checks
+
+- `tools/rust-jpeg-difftest.mjs` (docs/tools.md): see Results.
+- `writer-shot-jpeg` (tools/repro): three Print Screens of a 1280x960 window; the game agent compares the JPEG files byte for byte between
+  settled and `--rust`, and `RustHost=0` against 1 in one exe, plus the three faults.
+
+## Results
+
+(filled in below as the checks run)
+
+## Times
+
+Start 21:56; port written 22:20; first difftest 22:28.

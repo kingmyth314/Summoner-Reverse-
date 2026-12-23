@@ -50,6 +50,9 @@ pub unsafe fn create_compress(c: *mut Compress, version: c_int, structsize: usiz
     if version != JPEG_LIB_VERSION {
         errexit2(c, JERR_BAD_LIB_VERSION, JPEG_LIB_VERSION, version);
     }
+    // The C compares the whole size_t; the game's two callers declare it unsigned int (jpeg_min.h, bitmaps/port.rs), so only
+    // its low 32 bits are defined on x64: they are what is compared here (notes/jpeg.md).
+    let structsize = structsize as u32 as usize;
     if structsize != core::mem::size_of::<Compress>() {
         errexit2(c, JERR_BAD_STRUCT_SIZE, core::mem::size_of::<Compress>() as c_int, structsize as c_int);
     }
