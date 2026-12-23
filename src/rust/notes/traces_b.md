@@ -37,7 +37,10 @@ The hooks did not move: the C++ entry points the game calls (from both languages
 The structures are read through `tb_layout[]`, a table the glue fills with the compiler's `offsetof` / `sizeof` and the data's
 addresses (the round 6 harness's device): 153 rows in nine groups, each closed by a mark (`0x7b000000 + group`) that the Rust
 checks at start, with the row count; a mismatch turns the Rust writers off with a log line. *(Before the switch: these rows
-become Rust constants, checked against the table in the last C++ build.)*
+become Rust constants, checked against the table in the last C++ build.)* **Done in stage 2 (helper, 2026-12-22, Observed):**
+`tools/traces-b-layout.mjs` reads the table from the glue's object and writes `traces_b/layout_values.rs`: 129 rows are constants
+(offsets, sizes, counts, the marks), 24 are addresses and stay table reads until the data's C++ goes; `layout::at` returns the
+constant, and `layout::check()` also compares every constant with the table at start (a difference turns the writers off, logged).
 
 ## The globals image under RustTraces=2
 
