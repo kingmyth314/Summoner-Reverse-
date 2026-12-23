@@ -1,7 +1,7 @@
 # Round 14 of the Rust port: plan (2026-12-22)
 
 Drafted on 2026-12-22 at the owner's request, after round 13 (results 2c9c56c2), by a planning agent; the lead wrote it here, and the
-advisor reviewed it the same day (its points are worked in: the shim split checked, every host file named, a rehearsal for the host). *(Was: "Not launched: it waits for the owner's go.")* **The owner's go: 2026-12-22, in two stages** (answers below). It covers the host, the round that `docs/future/rust-full-port.md` and `round13-plan.md` ("After
+advisor reviewed it the same day (its points are worked in: the shim split checked, every host file named, a rehearsal for the host). *(Was: "Not launched: it waits for the owner's go.")* **The owner's go: 2026-12-22, in two stages** (answers below). *Stage 1 launched 17:52 from cdecaf43 with 8 agents and passed its gate the same evening (results at the end).* It covers the host, the round that `docs/future/rust-full-port.md` and `round13-plan.md` ("After
 round 13") put between the data round and the glue round. Measured on the merged `--rust` build of round 13 (`build/link-exp-clang-x64-rust`,
 2026-12-22 00:07).
 
@@ -274,3 +274,28 @@ The questions as asked:
 
 Main files: `src/decomp/modern/ds_shims.cpp`, `gl_shims.cpp` (with `include/modern/gl_shims.h`), `vk_device.cpp`, `display.cpp`;
 `src/rust/pathfinding/Cargo.toml` and `src/rust/pathfinding/src/main_loop.rs` (the start-up order).
+
+## Stage 1 results (2026-12-22, 17:52 to about 21:00)
+
+**The gate is passed (Observed).** All eight agents finished; their work is on main (874cf79f, the last lane merge).
+- **Dual mode on the merged main** (`RustTraces=2`, `--rust`, 30 scenarios under OpenGL and 10 under Vulkan, every trace on): 399 of 400 C++/Rust file
+  pairs byte-identical, the repro check 0 differences in every run. The one pair that differed was the screen trace of `writer-files-save-reload` at
+  frame 2,042, after the scenario's last frame (1,800), during the run's shutdown: the C++ writer read `pending 0`, the Rust one `pending 1`. Two
+  dual re-runs were identical (**Inferred:** the two writers read a value that changes between their reads; stage 2 can let both read one snapshot).
+- **Per lane:** traces_a (screen, Gr, Pix) 45 scenarios, 135 pairs, 9 of 9 planted faults caught; traces_b (sound, file, globals image, start-up
+  lists, repro clock) 30 scenarios, 120 pairs, its faults caught (fault 1 shows only where `eax_set_listener_props` runs, which no scenario
+  calls); table_image 29 runs; ds 13 sound scenarios and an out-of-game difftest on the real shims; gl 18 scenarios and a difftest over all 48
+  entry points. Each lane has a difftest of its number printing against the C runtime.
+- **Settled against `--rust`** (`RustTraces=0`, every trace): 30 of 30 after the re-run (one odd picture cell, gone in the re-run; the known path grid).
+- **Vulkan validation** (`repro-run --vkvalidate`, new): 0 errors and 0 warnings in all 20 runs, 10 settled and 10 `--rust`.
+- **The rehearsal** (`--retire`, 71 modules: round 13's 68 and traces_a, traces_b, table_image): links with `unresolved 0`, 5 of 5 identical.
+- **Step 0:** the `RustTraces` and `RustHost` switches; `HostTrace` (settled = `--rust`, 10 lines each); the census counts C++ behind a switch as
+  reference; `ash` 0.38.0 builds in the `no_std` library behind `host_vulkan` (one crate fetched, checksum in `host-crates.md`), with a small
+  allocator over the C heap; 18 `windows-sys` features (no download; no `DirectSoundCreate`, so DirectSound is declared by hand); `tools/host-ffi-check.mjs`
+  (966 lines: FFmpeg's 55 fields, Vulkan's 99 structures, the 7 shaders, all agree); the C-names device proved on a throw-away branch.
+- **Found in passing:** the 32-bit clang build had not compiled since 2026-12-20 (two atomics in `modern/repro.cpp` that VC6's headers lack); fixed
+  with compiler built-ins (ab83dc81).
+
+**Carried to stage 2:** the screen trace's shutdown read; the C++ argument words of `DsTrace`'s call lines (still C++ in stage 1); `traces_b`'s layout
+table to become Rust constants before the switch; its thread freeze for the dual-mode globals image (Inferred safe, not proved); the desktop runs
+(display modes, exclusive full screen, gamma, movie sound) at the start of stage 2, after the owner is told.
