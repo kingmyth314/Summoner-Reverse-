@@ -1,0 +1,23 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; no fight)
+# Round 14 stage 2 (the keys lane, 2026-12-22), WRITTEN WITHOUT A RUN. Fast mode by agent mode's speedkey (the hotkey thread
+# applies it within 15 ms: frametime_divisor and the "FAST x4" badge, modern/gamma.cpp), with [Game] SpeedFactor=4. Under
+# FixedFrameTime the divisor is not applied (vsdk/frametime.cpp), so the state trace does not show it: the witness is the
+# picture (PixTrace every 60 frames; the switches at 130 and 530 keep the hashes at 120, 180, 480 and 540 clear of the thread's
+# delay) and the captures, plus the log's "fast mode on/off" and "hotkeys:" lines; [Debug] RustHost=0 against 1 in one exe
+# (src/rust/notes/keys_host.md). Planted fault 3 (RustKeysFault=3) shows "FAST x5". 900 frames = 15 s.
+#ini Game SpeedFactor=4
+#ini Game SpeedBadge=1
+atframe 100
+info
+atframe 130
+speedkey 1
+atframe 300
+info
+capture ks-fast
+atframe 530
+speedkey 0
+atframe 700
+info
+capture ks-normal
+atframe 900
+info

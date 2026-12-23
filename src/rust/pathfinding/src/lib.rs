@@ -250,6 +250,9 @@ pub mod editor_world;
 // Round 14 stage 1 (2026-12-22): the instruments. gl_trace: the Rust GlTrace writer (notes/gl_trace.md).
 #[cfg(feature = "gl_trace")]
 pub mod gl_trace;
+// Round 14 stage 2 (2026-12-22, notes/keys_host.md): the keys host (modern/keys.cpp, experimental/controller.cpp).
+#[cfg(feature = "host_keys")]
+pub mod host_keys;
 // traces_b: the sound and file traces, the globals image, the start-up lists, the repeatable runs' clock (notes/traces_b.md).
 #[cfg(feature = "traces_b")]
 pub mod traces_b;

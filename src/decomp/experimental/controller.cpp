@@ -26,7 +26,19 @@
 #include <stdlib.h>
 #include "experimental/experimental.h"
 
-#ifdef FIXED_BUILD
+#if defined(FIXED_BUILD) && !defined(RUST_HOST_KEYS_RETIRED)
+
+#ifdef RUST_HOST_KEYS
+// Round 14 stage 2 (2026-12-22, src/rust/notes/keys_host.md): the public names (and the exports) are
+// modern/rust_host_keys.cpp's, which picks the Rust or these C++ reference bodies with [Debug] RustHost.
+#define exp_controller_init cpp_exp_controller_init
+#define exp_controller_frame cpp_exp_controller_frame
+#define ExpControllerSetSynthetic cpp_ExpControllerSetSynthetic
+#define ExpControllerSyntheticDone cpp_ExpControllerSyntheticDone
+#define PAD_EXPORT
+#else
+#define PAD_EXPORT __declspec(dllexport)
+#endif
 
 // FIXED_BUILD: controller Controller
 
@@ -500,7 +512,7 @@ void exp_controller_frame()
 // ---- agent mode: a synthetic pad state (exported; SummonerFix's "pad" command can forward to it) ------------
 // lx..ry as XInput thumb values, buttons as wButtons bits plus 0x10000 (LT) / 0x20000 (RT) fully pressed, for ms
 // milliseconds. Any thread; the game thread uses it instead of XInput while it lasts (with Enabled=0 too).
-extern "C" __declspec(dllexport) void __cdecl ExpControllerSetSynthetic(int lx, int ly, int rx, int ry,
+extern "C" PAD_EXPORT void __cdecl ExpControllerSetSynthetic(int lx, int ly, int rx, int ry,
                                                                        unsigned buttons, unsigned long ms)
 {
     PadGamepad p;
@@ -523,9 +535,9 @@ extern "C" __declspec(dllexport) void __cdecl ExpControllerSetSynthetic(int lx, 
 }
 
 // 1 once the synthetic state has ended and a frame has released its inputs (0 before the first frame ran).
-extern "C" __declspec(dllexport) int __cdecl ExpControllerSyntheticDone()
+extern "C" PAD_EXPORT int __cdecl ExpControllerSyntheticDone()
 {
     return pad_inited && *(volatile LONG *)&pad_synth_done != 0;
 }
 
-#endif // FIXED_BUILD
+#endif // FIXED_BUILD && !RUST_HOST_KEYS_RETIRED

@@ -1255,6 +1255,17 @@ trace compares the hosts and the builds.
 | `[Debug] RustMovieFault=1\|2\|3` (test only) | the Rust host only: 1 the stereo channels swapped in each block given to `waveOut` (the forwarding only), 2 the last row of each frame not written, 3 `BinkNextFrame` skips a frame once (10 to 12). Each must make the MovieTrace differ from the C++ host's |
 | `node tools/rust-movies-difftest.mjs [--game DIR] [--frames N] [--fault 1\|2\|3\|all] [--mutate NAME\|all]` | out of the game: the C++ and the Rust Bink calls on every `data\movies\*.bik` of DIR (default the main checkout's `Summoner\`, read only), each frame copied by both in both surface types (RGB565 and 24-bit BGR, a wider pitch and an offset, the whole buffers compared), the handles' four fields after every call, the results, then the two MovieTrace files and the two logs byte for byte; `MovieSilent=1`, so nothing is played. `--fault` and `--mutate` are the negative controls. Copies FFmpeg's five DLLs from `FFMPEG_DIR\bin` into `build/movies-difftest`. Links an exe: run it through the build lock |
 
+### Round 14 stage 2, the keys host (keys, added 2026-12-22)
+
+`modern/keys.cpp` and `experimental/controller.cpp` in Rust (`src/rust/pathfinding/src/host_keys.rs`, define `RUST_HOST_KEYS`; notes
+[keys_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/keys_host.md)). `[Debug] RustHost=0` runs the C++ in the same exe.
+
+| Tool or key | What |
+|---|---|
+| `node tools/rust-host_keys-difftest.mjs [--seeds N] [--seed S] [--max-tries T] [--no-run]` | the C++ (both units `#include`d by the driver `src/rust/pathfinding/src/host_keys/difftest.cpp`) against the Rust (rustc alone, `--cfg host_keys_difftest`), out of the game: per seed a fake ini (odd entries: hex codes, long names, comments, mouse buttons, out-of-range numbers), a fake clock, a fake XInput (which DLLs exist, a state table per frame) and fake game globals; init, window messages, the entry points, reloads, the speed key, the controller's 300 frames with synthetic states; every call out and a state dump must be equal, and the parsers (`KeyParse`, `pad_key_parse`, `KeyNameOf`, `KeyParseSection`) too. Then the 13 mutants and the 3 planted faults must each make a seed differ. **Observed 2026-12-22:** 300 seeds equal (457,654 events), all 16 caught |
+| `[Debug] RustKeysFault=1..3` | test only, the Rust host only: 1 every bound game key of `[KeyBindings]` one higher; 2 each `[ConsoleKeys]` command stored for the key one scan code higher; 3 `[Game] SpeedFactor` one higher (the badge, the `hotkeys:` log line). A log line names the fault |
+| `tools/repro/keys-*.txt` | four scenarios for the lane: `keys-bindings-mouse` (keys as mouse buttons, mouse and side buttons as keys, a hex code), `keys-editor-console` (`ScriptEditorKey`, console keys), `keys-speed-badge` (the badge in the picture), `keys-controller-ini` (`[Controller] Enabled=1`; the agent's `pad` is refused in frame mode) |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
