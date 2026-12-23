@@ -119,7 +119,16 @@ pub fn cheat_scale_xp(xp: c_int, mult: f32, fault_truncate: bool) -> c_int {
     } else {
         v as f64 - 0.5
     };
-    r as c_int
+    cvt_i32(r)
+}
+
+/// (int) of a double as the 64-bit C++ converts it (cvttsd2si): NaN and values out of range give INT_MIN (Rust's `as` saturates).
+pub fn cvt_i32(d: f64) -> c_int {
+    if d.is_nan() || d >= 2147483648.0 || d <= -2147483649.0 {
+        c_int::MIN
+    } else {
+        d as c_int
+    }
 }
 
 // ---- gameopts.cpp ----

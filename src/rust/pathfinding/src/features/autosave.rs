@@ -157,7 +157,7 @@ unsafe fn write(why: *const c_char) -> bool {
 
     level_format_display_name(level_name.as_mut_ptr(), ft_cur_level_index());
     let mut now: i64 = 0;
-    _time64(&mut now);
+    modern_repro_time(&mut now); // the fixed clock under repeatable runs, else time() (as the C++ under MODERN_BUILD)
     let t = _localtime64(&now);
     clock[0] = 0;
     if !t.is_null() {

@@ -31,6 +31,9 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
+#ifdef MODERN_BUILD
+#include "modern/repro_time.h"
+#endif
 
 #define AUTOSAVE_MAX_SLOTS      10      // autosave1.sav .. autosave10.sav
 #define AUTOSAVE_MAX_SAVES      32      // the Load screen lists 32 files (quicksave refuses a 33rd)
@@ -181,7 +184,13 @@ static bool autosave_write(const char *why)
     sprintf(filename, "autosave%d.sav", slot);
 
     level_format_display_name(level_name, cur_level_index);
+#ifdef MODERN_BUILD
+    // Repeatable runs only ([Debug] FixedFrameTime): the fixed clock, as the Save screen's new row (modern/repro_time.h), so the
+    // description is the same in every run; elsewhere time() itself (round 14 stage 2, features lane, 2026-12-22).
+    modern_repro_time(&now);
+#else
     time(&now);
+#endif
     t = localtime(&now);
     clock[0] = 0;
     if (t) {

@@ -287,3 +287,7 @@ pub mod host_ffi;
 // Round 14 stage 1 (2026-12-22, notes/ds_trace.md): the DirectSound shims' device log writer (link-build's RUST_DS_TRACE).
 #[cfg(feature = "ds_trace")]
 pub mod ds_trace;
+
+// Round 14 stage 2 (2026-12-22, notes/features_host.md): the features of experimental/ (except the controller and repro) in Rust.
+#[cfg(feature = "host_features")]
+pub mod features;

@@ -1,0 +1,66 @@
+# Round 14 stage 2, the features lane: `experimental/` in Rust (2026-12-22)
+
+Plan: [round14-plan.md](round14-plan.md), "Stage 2" (the features row). Define `RUST_HOST_FEATURES` (C++), cargo feature `host_features`,
+`--retire host_features` (define `RUST_HOST_FEATURES_RETIRED`, no cargo feature). Rust: `src/rust/pathfinding/src/features.rs` and
+`features/`; glue `src/decomp/modern/rust_features.cpp`.
+
+## Summary
+
+- **What moved (Observed, the code):** the nine files of `src/decomp/experimental/` except `controller.cpp` (the keys lane) and `repro.cpp`
+  (traces_b, stage 1): `exp_config.cpp` (summonerfix.ini, experimental.log), `gameopts.cpp`, `levelreverb.cpp`, `cheats.cpp`,
+  `widescreen.cpp` (the ui_* wrappers), `hires.cpp`, `autosave.cpp`, `display.cpp` (frame cap, vsync, field of view, the speed line),
+  `exp_hooks.cpp`. 43 public functions and 6 shared data objects. Every ini key stays as it was; the `FIXED_BUILD` / `EXPERIMENTAL_BUILD`
+  markings (`// FIXED_BUILD: Widescreen CenterHud` ...) stay on the C++, which link-build reads for the `.fixes` file.
+- **The switch (host-cnames.md):** the Rust defines the public names by their C++ (Itanium) names (`#[export_name = "_Z12ui_gr_bitmapiiiN2gr4ModeE"]`)
+  and the shared data unmangled (`exp_ws_clip_shifted`, `exp_mouse_raw_x`, `exp_mouse_raw_y`, `exp_interact_range`, `exp_container_range_sq`,
+  `exp_display_exact_ms`); the C++ definitions become `cpp_<name>` through `EXP_CPP(name)` (experimental.h) and keep their bodies. Each Rust
+  entry point asks `host_cpp()`: `[Debug] RustHost=0` calls the C++ through the glue's table `ft_cpp` (43 function pointers, in
+  `features/sys.rs`'s `FtCpp` order, its count checked at the first call), 1 runs the Rust. Retired, the table is all NULL and `ft_host()` is 1,
+  so no cargo feature is needed.
+- **exp_log** is variadic, which stable Rust cannot define: the public `exp_log` is the glue's; it formats with `_vsnprintf` (as the C++) and
+  hands the line to the C++ writer (`cpp_exp_vlog`, the old body with a `va_list`) or the Rust one (`rs_ft_log_line`). The Rust calls
+  `exp_log` as any C++ caller does (Rust may call C variadics), so every line of experimental.log is formatted by the same C runtime in both
+  hosts. That makes **experimental.log a witness**: every feature logs its decisions (the shift, the slot, the fov, the cap), and the file
+  must be identical between `RustHost=0` and 1 except the first column (`GetTickCount`).
+- **exp_hooks:** the two lists of `exp_frame_end` / `exp_level_loaded` (the 100-odd `rust_<module>_frame()` and the instruments' frame hooks)
+  moved unchanged into `include/experimental/exp_module_hooks.h` as four inline functions, which `exp_hooks.cpp` and the glue call, so both
+  hosts make the same calls in the same order from one list.
+- **What stays C++ (glue):** `exp_log`'s formatting, the game values that need C++ types (the File class for the level reverb, `savegame_state`,
+  `conversation_db`, `hud_message_timer`, `file_find_files`'s list, `Font`, `bm_bitmaps`, `gr_screen`'s fields, the packfile calls), and
+  `KeyParse` (SummonerFix's shared C header `summonerfix/keynames.h`, through `ft_key_parse`). The game functions with simple arguments are
+  called straight by their C++ names (`gr_bitmap`, `gr::set_clip`, `mouse_get_pos` ...; `gr::Mode` is its 32 bits, passed as a `u32`).
+- **One change to the C++ reference (Observed, the code):** autosave's description read `time()`, so two runs a minute apart wrote different
+  save files. Under `MODERN_BUILD` it now reads `modern_repro_time` (the repeatable runs' fixed clock, `modern/repro_time.h`, as the Save
+  screen's new row since round 9); outside repeatable runs that is `time()` itself. Both hosts read it.
+
+## Floats
+
+The 64-bit C++ is compiled with `-ffp-eval-method=double` (tools/link-build.mjs): float expressions are evaluated in double and rounded where
+stored, cast or passed. `features/pure.rs` does the same (`(x as f64 + (d as f32) as f64) as f32` for `x + (float)dx`, the experience
+multiplier `(int)(v + 0.5f)` with `v` stored as a float and the sum in double, `1.0f / cap`, the fov in double with the float constant
+73.74f). The C++'s `(int)` of a double is `cvttsd2si` (NaN and out of range give INT_MIN); Rust's `as` saturates, so `pure::cvt_i32` copies
+the C++ (**Observed 2026-12-22:** the first difftest run found 335 differences, all an XpMultiplier of NaN; none after the fix).
+
+## Planted faults (`[Debug] RustFeaturesFault`, test only)
+
+| Value | Fault | Where it must show |
+|---|---|---|
+| 1 | `ui_gr_bitmap` passes x + shift + 1 when the shift is not 0 (the forwarding only: the screen trace's draw record keeps the right shift) | PixTrace / GrTrace of `features-widescreen-keys` (a 1600x900 game) |
+| 2 | the autosave's description says slot + 1 (the file name stays right) | FileTrace (the save file's bytes) of `features-autosave-levels` |
+| 3 | the experience multiplier truncates instead of rounding | the state trace's experience in `features-cheats-fight` (XpMultiplier=1.5) |
+
+The fault is read once through the Rust's own ini reader and not logged into experimental.log (a witness).
+
+## The difftest
+
+`node tools/rust-features-difftest.mjs [--mutate all]` (docs/tools.md): `features/pure.rs` alone (rustc) against the C++'s formulas copied into
+`features/difftest.cpp` (each block names its file), compiled with the game build's clang flags. Cases: every widescreen state over a grid
+(shift, y shift, CenterMenus, the side-panel nesting, the clip flag, the game state, screens -1 to 21, four heights: 56,304 states, ten
+results each), random sizes and float shifts; the cheats' clamp, XpMultiplier and the rounding (1,000,000); the game options, autosave's and
+the display's numbers (1,000,000); autosave's file names (25 fixed odd names, generated ones), slot choice and hour (250,000); the level
+reverb's flags and the 14-value parse of generated texts through the C runtime's sscanf, both sides (125,000); the hi-res headers, upscale
+tests and scaling (500,000).
+
+## Results
+
+(below, as they come)

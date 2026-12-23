@@ -44,6 +44,8 @@ extern "C" {
     pub fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
     pub fn _time64(t: *mut i64) -> i64;
     pub fn _localtime64(t: *const i64) -> *mut Tm;
+    /// modern/repro.cpp: time(), or the fixed clock of the repeatable runs (modern/repro_time.h).
+    pub fn modern_repro_time(t: *mut i64) -> i64;
 }
 
 #[link(name = "kernel32")]
@@ -170,7 +172,7 @@ pub struct FtCpp {
     pub exp_level_loaded: Option<unsafe extern "C" fn(bool)>,
 }
 /// The entry points in FtCpp (its count field says the C++'s).
-pub const FT_CPP_COUNT: i64 = 44;
+pub const FT_CPP_COUNT: i64 = 43;
 const _: () = assert!(core::mem::size_of::<FtCpp>() == 8 * (1 + FT_CPP_COUNT as usize));
 
 // ft_consts' indices (rust_features.cpp, the same order).

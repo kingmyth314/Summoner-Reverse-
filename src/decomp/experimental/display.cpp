@@ -56,7 +56,9 @@ extern float interface_view_fov;      // 0x5bd818 (summoner/interface/interface.
 #define DISPLAY_REPORT_MS 5000   // the speed check line in experimental.log
 
 // Read by FrameDone (vsdk/frametime.cpp, under EXPERIMENTAL_BUILD): nonzero = carry the millisecond fraction.
-#ifndef RUST_HOST_FEATURES   // the Rust defines it (features_host.md)
+#ifdef RUST_HOST_FEATURES
+extern int exp_display_exact_ms;   // the Rust defines it (features_host.md)
+#else
 int exp_display_exact_ms;
 #endif
 

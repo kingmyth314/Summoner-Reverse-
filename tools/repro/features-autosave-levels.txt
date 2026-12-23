@@ -1,0 +1,35 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele, lenele1b)
+# Round-14 stage 2 features lane, 2026-12-22, WRITTEN WITHOUT A RUN (src/rust/notes/features_host.md). [Experimental] Autosave
+# (experimental/autosave.cpp, features/autosave.rs) with two slots: three level changes (exitto, as a level exit does; the two levels
+# of characters-levels.txt), each followed by 2 s in play and its autosave: autosave1.sav and autosave2.sav new, the third replaces
+# the older (autosave1); then 62 s of play for the timed save (AutosaveMinutes=1; the timer restarts at each autosave). FileTrace
+# shows each file written; experimental.log the waits, the slot and the description (the clock is the repeatable runs' fixed one,
+# modern_repro_time, in both hosts). LEAVES autosave1.sav and autosave2.sav IN savetest\: list the folder before and after and move or
+# delete exactly the new files by name. Compare RustHost=0 with 1 in one --rust exe, and settled with --rust: state, FileTrace,
+# experimental.log (without the tick column). 7,500 frames = 125 s.
+#ini Experimental Autosave=1
+#ini Experimental AutosaveOnLevelChange=1
+#ini Experimental AutosaveSlots=2
+#ini Experimental AutosaveMinutes=1
+#ini Debug FileTrace=1
+atframe 300
+party
+exitto lenele1aa lenele1aa 1
+atframe 1200
+party
+info
+atframe 1500
+exitto lenele1b lenele1b 1
+atframe 2400
+party
+info
+atframe 2700
+exitto lenele1aa lenele1aa 1
+atframe 3600
+party
+info
+atframe 5400
+party
+atframe 7500
+info
+party

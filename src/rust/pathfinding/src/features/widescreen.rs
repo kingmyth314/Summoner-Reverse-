@@ -77,9 +77,15 @@ pub unsafe extern "C" fn exp_ws_full_panel() -> bool {
     st().any() && st().full_panel()
 }
 
+/// The screen trace's hook pointer (set by the C++ glue at its first frame).
+#[inline]
+unsafe fn draw_hook() -> Option<unsafe extern "C" fn(c_char, c_int, *const c_char, *const c_int, c_int, *const f32, c_int, *const u32)> {
+    core::ptr::read(&raw const exp_ui_draw_hook)
+}
+
 #[inline]
 unsafe fn hook(kind: u8, bm: c_int, text: *const c_char, iv: &[c_int], fv: &[f32], mode: *const u32) {
-    if let Some(h) = exp_ui_draw_hook {
+    if let Some(h) = draw_hook() {
         h(kind as c_char, bm, text, iv.as_ptr(), iv.len() as c_int, if fv.is_empty() { core::ptr::null() } else { fv.as_ptr() },
           fv.len() as c_int, mode);
     }
@@ -90,7 +96,7 @@ pub unsafe extern "C" fn ui_gr_bitmap(bm: c_int, x: c_int, y: c_int, mode: u32) 
     if host_cpp() {
         return (ft_cpp.ui_gr_bitmap.unwrap())(bm, x, y, mode);
     }
-    if exp_ui_draw_hook.is_some() {
+    if draw_hook().is_some() {
         hook(b'b', bm, core::ptr::null(), &[x, y, draw_dx(), draw_dy()], &[], &mode);
     }
     let dx = draw_dx();
@@ -103,7 +109,7 @@ pub unsafe extern "C" fn ui_gr_bitmap_ex(bm: c_int, x: c_int, y: c_int, w: c_int
     if host_cpp() {
         return (ft_cpp.ui_gr_bitmap_ex.unwrap())(bm, x, y, w, h, sx, sy, mode);
     }
-    if exp_ui_draw_hook.is_some() {
+    if draw_hook().is_some() {
         hook(b'e', bm, core::ptr::null(), &[x, y, w, h, sx, sy, draw_dx(), draw_dy()], &[], &mode);
     }
     gr_bitmap_ex(bm, x + draw_dx(), y + draw_dy(), w, h, sx, sy, mode);
@@ -115,7 +121,7 @@ pub unsafe extern "C" fn ui_gr_bitmap_stretched(bm: c_int, x: c_int, y: c_int, w
     if host_cpp() {
         return (ft_cpp.ui_gr_bitmap_stretched.unwrap())(bm, x, y, w, h, sx, sy, sw, sh, mode);
     }
-    if exp_ui_draw_hook.is_some() {
+    if draw_hook().is_some() {
         hook(b't', bm, core::ptr::null(), &[x, y, w, h, sx, sy, sw, sh, draw_dx(), draw_dy()], &[], &mode);
     }
     gr_bitmap_stretched(bm, x + draw_dx(), y + draw_dy(), w, h, sx, sy, sw, sh, mode);
@@ -126,7 +132,7 @@ pub unsafe extern "C" fn ui_gr_bitmap_float(bm: c_int, x: f32, y: f32, scale: f3
     if host_cpp() {
         return (ft_cpp.ui_gr_bitmap_float.unwrap())(bm, x, y, scale, angle, mode);
     }
-    if exp_ui_draw_hook.is_some() {
+    if draw_hook().is_some() {
         hook(b'f', bm, core::ptr::null(), &[draw_dx(), draw_dy()], &[x, y, scale, angle], &mode);
     }
     gr_bitmap_float(bm, pure::ws_add_f(x, draw_dx()), pure::ws_add_f(y, draw_dy()), scale, angle, mode);
@@ -137,7 +143,7 @@ pub unsafe extern "C" fn ui_gr_string(x: c_int, y: c_int, s: *const c_char, font
     if host_cpp() {
         return (ft_cpp.ui_gr_string.unwrap())(x, y, s, font, mode);
     }
-    if exp_ui_draw_hook.is_some() {
+    if draw_hook().is_some() {
         hook(b's', -1, s, &[x, y, font, draw_dx(), draw_dy()], &[], &mode);
     }
     let gx = if x as i64 != k(K_GR_CENTER_X) { x + draw_dx() } else { x };
@@ -149,7 +155,7 @@ pub unsafe extern "C" fn ui_gr_rect(x: c_int, y: c_int, w: c_int, h: c_int, mode
     if host_cpp() {
         return (ft_cpp.ui_gr_rect.unwrap())(x, y, w, h, mode, z);
     }
-    if exp_ui_draw_hook.is_some() {
+    if draw_hook().is_some() {
         hook(b'r', -1, core::ptr::null(), &[x, y, w, h, draw_dx(), draw_dy()], &[z], &mode);
     }
     gr_rect(x + draw_dx(), y + draw_dy(), w, h, mode, z);
@@ -162,7 +168,7 @@ pub unsafe extern "C" fn ui_gr_line(x1: f32, y1: f32, x2: f32, y2: f32, mode: u3
     }
     let dx = draw_dx();
     let dy = draw_dy();
-    if exp_ui_draw_hook.is_some() {
+    if draw_hook().is_some() {
         hook(b'l', -1, core::ptr::null(), &[draw_dx(), draw_dy()], &[x1, y1, x2, y2], &mode);
     }
     gr_line(pure::ws_add_f(x1, dx), pure::ws_add_f(y1, dy), pure::ws_add_f(x2, dx), pure::ws_add_f(y2, dy), mode);
@@ -175,7 +181,7 @@ pub unsafe extern "C" fn ui_set_clip(x: c_int, y: c_int, w: c_int, h: c_int) {
     }
     let dx = st().dx();
     let dy = st().dy();
-    if exp_ui_draw_hook.is_some() {
+    if draw_hook().is_some() {
         hook(b'c', -1, core::ptr::null(), &[x, y, w, h, dx, dy], &[], core::ptr::null());
     }
     gr_set_clip(x + dx, y + dy, w, h); // clears exp_ws_clip_shifted
