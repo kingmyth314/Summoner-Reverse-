@@ -117,6 +117,7 @@ int vfile_access_level;                            // 0x26b6380
 bool file_root_exts_set;                           // 0x26b6384
 #endif   // data-to-rust
 
+#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x512930  Confidence: exact (the EH state numbering). install_path + the path's directory, or for the
 // root the install path without its trailing backslash (substr to size - 2). No caller.
 String file_get_path_string(int path_id)
@@ -663,6 +664,7 @@ bool file_dir_exists(const char *path)
     }
     return false;
 }
+#endif // RUST_VFILE_RETIRED
 
 // ---- FileReader ------------------------------------------------------------------------------------
 
@@ -681,6 +683,7 @@ FileReader::FileReader()
 #endif
 #endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFILE
 #define FileReader FileReader_vf_cpp
 #endif
@@ -997,6 +1000,7 @@ int File::find_free_slot()
 #ifdef RUST_VFILE
 #undef File
 #endif
+#endif // RUST_VFILE_RETIRED
 #ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILE_OBJECTS
 #define File File_fo_cpp
@@ -1029,6 +1033,7 @@ File::~File()
 #endif
 #endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFILE
 #define File File_vf_cpp
 #endif
@@ -1071,6 +1076,7 @@ char *File::get_filename()
         return full_path;
     return p + 1;
 }
+#endif // RUST_VFILE_RETIRED
 
 // .data 0x5a7814-0x5a781f, between file_chdir's literal and find's (names: file_last_path_id from
 // sum.symbols, file_last_ext ours). The path and the extension of the last file that open found with
@@ -1083,6 +1089,7 @@ int file_last_path_id = -1;           // 0x5a7814
 char file_last_ext[8] = "none";       // 0x5a7818
 #endif   // data-to-rust
 
+#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5141c0  Confidence: exact (indexed path loops; the path_root flag as two calls; `? true : false` on find_at;
 // the fall-through of the last loop goes straight to path id 0, written as a goto; ext is set only on the PATH_ANY path).
 // An absolute name is looked up as it is (disk only). An explicit path id is tried (with the packfiles
@@ -1542,3 +1549,4 @@ int File::calc_crc32(unsigned int *crc, const char *name, int path_id)
     seek(pos, 0);
     return error();
 }
+#endif // RUST_VFILE_RETIRED
