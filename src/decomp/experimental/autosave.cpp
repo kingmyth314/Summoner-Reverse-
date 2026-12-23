@@ -18,7 +18,7 @@
 #include <time.h>
 #include "experimental/experimental.h"
 
-#ifdef EXPERIMENTAL_BUILD
+#if defined(EXPERIMENTAL_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: features_host.md
 #include "vsdk/vsdk.h"
 #include "vsdk/vfile/file.h"
 #include "vsdk/os/frametime.h"
@@ -31,6 +31,9 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
+#ifdef MODERN_BUILD
+#include "modern/repro_time.h"
+#endif
 
 #define AUTOSAVE_MAX_SLOTS      10      // autosave1.sav .. autosave10.sav
 #define AUTOSAVE_MAX_SAVES      32      // the Load screen lists 32 files (quicksave refuses a 33rd)
@@ -181,7 +184,13 @@ static bool autosave_write(const char *why)
     sprintf(filename, "autosave%d.sav", slot);
 
     level_format_display_name(level_name, cur_level_index);
+#ifdef MODERN_BUILD
+    // Repeatable runs only ([Debug] FixedFrameTime): the fixed clock, as the Save screen's new row (modern/repro_time.h), so the
+    // description is the same in every run; elsewhere time() itself (round 14 stage 2, features lane, 2026-12-22).
+    modern_repro_time(&now);
+#else
     time(&now);
+#endif
     t = localtime(&now);
     clock[0] = 0;
     if (t) {
@@ -210,7 +219,7 @@ static bool autosave_write(const char *why)
     return true;
 }
 
-void exp_autosave_init()
+void EXP_CPP(exp_autosave_init)()
 {
     int minutes;
 
@@ -236,7 +245,7 @@ void exp_autosave_init()
             autosave_on ? "on" : "off", minutes, autosave_on_level ? 1 : 0, autosave_slots);
 }
 
-void exp_autosave_frame()
+void EXP_CPP(exp_autosave_frame)()
 {
     const char *why;
     const char *blocked;
@@ -275,7 +284,7 @@ void exp_autosave_frame()
 
 // level_load (0x438570), from state_game_enter: the level files are loaded; a pending savegame is read
 // after this (savegame::load_pending), then the game runs.
-void exp_autosave_level_loaded(bool ok)
+void EXP_CPP(exp_autosave_level_loaded)(bool ok)
 {
     if (!autosave_on)
         return;
@@ -297,7 +306,7 @@ void exp_autosave_level_loaded(bool ok)
     exp_log("autosave: level %d (%s) loaded: autosave after %.0f s in play", cur_level_index, level_filename,
             AUTOSAVE_SETTLE_SECONDS);
 }
-bool exp_autosave_enabled()
+bool EXP_CPP(exp_autosave_enabled)()
 {
     return autosave_on;
 }

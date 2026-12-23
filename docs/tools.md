@@ -1315,6 +1315,18 @@ the Rust defines libjpeg's eight entry points that `jpeg_write_file` calls, and 
 | `... --faults` | the three planted faults, each must be caught |
 | `[Debug] RustJpegFault=1..3` | test only, the Rust side: 1 the luminance table's DC step one larger, 2 the 0x00 after a 0xFF data byte left out, 3 the file's last byte not written (the stdio destination, the forwarding to the C runtime alone). 0 (the default) none |
 
+### Round 14 stage 2, the features in Rust (features, added 2026-12-22)
+
+`src/decomp/experimental/` except the controller and repro.cpp in Rust (`src/rust/pathfinding/src/features/`, define `RUST_HOST_FEATURES`,
+cargo feature `host_features`; notes `src/rust/notes/features_host.md`). `[Debug] RustHost` picks the side at run time; the C++ is kept as
+`cpp_*`. Every feature keeps its ini key.
+
+| Tool or key | What |
+|---|---|
+| `node tools/rust-features-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the features' pure part (`features/pure.rs`: the widescreen placement and shifts, the cheats' clamp and experience rounding, the game options' thresholds, autosave's clamps, name match, slot choice and clock, the level reverb's flags and parse, the frame cap and field of view, the hi-res headers and scaling) against the C++'s formulas (`features/difftest.cpp`, the game build's clang flags), out of the game; `--mutate` runs the negative controls (29 mutants of `pure.rs`), each must be caught. Output `build/features-difftest` |
+| `[Debug] RustFeaturesFault=1..3` (test only) | a planted fault in the Rust features: 1 the widescreen clip one pixel right of the shift (`gr::ui_set_clip`'s call only), 2 the autosave description's slot number one higher, 3 the experience multiplier truncates instead of rounding. Not logged (experimental.log is one of the witnesses) |
+| `tools/repro/features-*.txt` | four scenarios with the features' keys on (widescreen in a 1600x900 window, autosave over three level changes and a timer, cheats in a fight, the other keys at once) |
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).

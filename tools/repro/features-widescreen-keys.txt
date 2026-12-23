@@ -1,0 +1,126 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round-14 stage 2 features lane, 2026-12-22, WRITTEN WITHOUT A RUN (src/rust/notes/features_host.md). The widescreen interface
+# (experimental/widescreen.cpp, features/widescreen.rs) in a 1600x900 game and window: the layout shifted by 288 in x and 132 in y,
+# so every ui_* wrapper, the clip, the cursor and the three kinds of screen (call-shifted: the HUD, the play menu; side panels: the
+# map, spells, skills; full panels: the journal, inventory, help) run. Keys as writer-hud-keys.txt (the same moments), with the
+# screen trace's draw records (each wrapper's arguments and its shift) and the pictures. A window, not a display mode.
+# Compare RustHost=0 with 1 in one --rust exe, and settled with --rust: state, PixTrace, screen trace, GrTrace, experimental.log.
+# Ctrl+S writes savetest\quicksave.sav (as writer-hud-keys). 2,700 frames = 45 s.
+#ini Display Mode=Window
+#ini Display WindowWidth=1600
+#ini Display WindowHeight=900
+#ini Display GameWidth=1600
+#ini Display GameHeight=900
+#ini KeyBindings S=S
+#ini KeyBindings Tab=Tab
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+#ini Debug ScreenTraceLast=2700
+#ini Debug GrTrace=1
+#ini Debug GrTraceLast=2700
+atframe 120
+info
+party
+postkey Tab
+atframe 180
+postkey Tab
+atframe 240
+postkey Tab
+atframe 300
+party
+postkeydown LShift
+postkey Tab
+postkeyup LShift
+atframe 380
+party
+postkey F5
+atframe 440
+postkey Space
+atframe 500
+info
+capture hk-pause
+atframe 520
+postkey Space
+atframe 580
+postkey H
+atframe 640
+postkey H
+atframe 700
+postkey Enter
+atframe 760
+info
+capture hk-combat
+atframe 780
+postkey Enter
+atframe 840
+postkey M
+atframe 920
+info
+capture hk-map
+atframe 940
+postkey Esc
+atframe 1000
+postkey C
+atframe 1080
+info
+atframe 1100
+postkey Esc
+atframe 1160
+postkey S
+atframe 1240
+info
+capture hk-skills
+atframe 1260
+postkey Esc
+atframe 1320
+postkey Q
+atframe 1400
+info
+atframe 1420
+postkey Esc
+atframe 1480
+postkey I
+atframe 1560
+info
+atframe 1580
+postkey Esc
+atframe 1640
+postkey R
+atframe 1720
+info
+atframe 1740
+postkey Esc
+atframe 1800
+postkey Esc
+atframe 1880
+info
+capture hk-menu
+atframe 1900
+postkey Esc
+atframe 1960
+postkey F1
+atframe 2040
+info
+capture hk-help
+atframe 2060
+postkey Esc
+atframe 2120
+postkey X
+atframe 2180
+info
+postkeydown LCtrl
+postkey S
+postkeyup LCtrl
+atframe 2280
+info
+capture hk-qsave
+atframe 2320
+postkeydown LCtrl
+postkey L
+postkeyup LCtrl
+atframe 2600
+info
+party
+capture hk-qload
+atframe 2700
+info

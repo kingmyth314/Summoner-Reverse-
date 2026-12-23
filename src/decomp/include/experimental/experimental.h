@@ -15,6 +15,17 @@
 
 #ifdef FIXED_BUILD
 
+// Round 14 stage 2, the features lane (2026-12-22, src/rust/notes/features_host.md): under RUST_HOST_FEATURES (the 64-bit --rust
+// builds) the Rust (src/rust/pathfinding/src/features/) defines the public names of the files of this folder except controller.cpp
+// and repro.cpp, and their shared data (exp_ws_clip_shifted, exp_mouse_raw_x / y, exp_interact_range, exp_container_range_sq,
+// exp_display_exact_ms); the C++ definitions become cpp_<name>, the reference [Debug] RustHost=0 runs (modern/rust_features.cpp hands
+// them to the Rust). RUST_HOST_FEATURES_RETIRED (--retire host_features) compiles those C++ bodies out. Other builds: unchanged.
+#ifdef RUST_HOST_FEATURES
+#define EXP_CPP(name) cpp_##name
+#else
+#define EXP_CPP(name) name
+#endif
+
 // ---- exp_config.cpp: switches and log ---------------------------------------------------------------------------
 // summonerfix.ini next to the exe; def when the file or the key is missing.
 int  exp_ini_int(const char *section, const char *key, int def);

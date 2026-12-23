@@ -11,7 +11,7 @@
 #include <string.h>
 #include "experimental/experimental.h"
 
-#ifdef FIXED_BUILD
+#if defined(FIXED_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: --retire host_features (features_host.md)
 #include <windows.h>
 #include "../../summonerfix/keynames.h"
 #include "summoner/summoner.h"
@@ -43,7 +43,7 @@ static int cheat_key_from_ini(const char *key)
     return scan;
 }
 
-void exp_cheats_load_keys()
+void EXP_CPP(exp_cheats_load_keys)()
 {
     cheat_gold_scan = cheat_key_from_ini("GoldKey");
     cheat_skill_scan = cheat_key_from_ini("SkillPointKey");
@@ -51,7 +51,7 @@ void exp_cheats_load_keys()
     cheat_skill_amount = cheat_clamp(exp_ini_int("Cheats", "SkillPointAmount", 1), 1, 100);
 }
 
-void exp_cheats_init()
+void EXP_CPP(exp_cheats_init)()
 {
     char v[32];
 
@@ -67,7 +67,7 @@ void exp_cheats_init()
                 cheat_skill_amount);
 }
 
-int exp_cheat_scale_xp(int xp)
+int EXP_CPP(exp_cheat_scale_xp)(int xp)
 {
     if (cheat_xp_mult == 1.0f)
         return xp;
@@ -75,7 +75,7 @@ int exp_cheat_scale_xp(int xp)
     return (int)(v >= 0.0f ? v + 0.5f : v - 0.5f);
 }
 
-void exp_cheat_key(int scan)
+void EXP_CPP(exp_cheat_key)(int scan)
 {
     char msg[64];
 

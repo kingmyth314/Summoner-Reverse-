@@ -319,3 +319,7 @@ pub mod host_ds;
 // Round 14 stage 2 (2026-12-22, notes/jpeg.md): libjpeg 6b's compression path (link-build's RUST_HOST_JPEG).
 #[cfg(feature = "host_jpeg")]
 pub mod host_jpeg;
+
+// Round 14 stage 2 (2026-12-22, notes/features_host.md): the features of experimental/ (except the controller and repro) in Rust.
+#[cfg(feature = "host_features")]
+pub mod features;
