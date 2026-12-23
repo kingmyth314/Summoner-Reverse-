@@ -93,6 +93,27 @@ int  sound_emitter_create_segment(int sound, const vector3 *a, const vector3 *b,
 void sound_emitter_set_pos_vel(int emitter, const vector3 *a, const vector3 *b, const vector3 *vel, float scale);
 void sound_emitter_set_frequency(int emitter, int freq);
 
+// ---- the Rust writer (round 14, stage 1; src/rust/notes/traces_b.md) -----------------------------------------------
+// Under RUST_TRACES_B every sl_call also hands its name, arguments and result to the Rust writer
+// (src/rust/pathfinding/src/traces_b/sound.rs) when [Debug] RustTraces is 1 (the Rust writer alone: this one opens no
+// file) or 2 (both, the Rust into <file>.rs.txt). The Rust decides by itself whether it writes the call.
+#ifdef RUST_TRACES_B
+extern "C" {
+int  rs_tb_snd_begin(const char *name);
+void rs_tb_snd_end();
+void rs_tb_snd_arg(int kind, long long i, float f, const void *p, size_t n);
+void rs_tb_snd_result(int kind, long long i, float f, const void *p);
+int  tb_rust_traces();
+}
+enum { TB_A_I, TB_A_B, TB_A_F, TB_A_SIG, TB_A_EM, TB_A_H, TB_A_V3, TB_A_STR, TB_A_FILE, TB_A_BYTES };
+enum { TB_R_START, TB_R_I, TB_R_B, TB_R_F, TB_R_SIG, TB_R_EM, TB_R_FREQ, TB_R_H };
+#define TB_ARG(k, i, f, p, n) do { if (ract) rs_tb_snd_arg(k, (long long)(i), f, p, n); } while (0)
+#define TB_RES(k, i, f, p) do { if (ract) rs_tb_snd_result(k, (long long)(i), f, p); } while (0)
+#else
+#define TB_ARG(k, i, f, p, n) do { } while (0)
+#define TB_RES(k, i, f, p) do { } while (0)
+#endif
+
 // ---- the log ------------------------------------------------------------------------------------------------------
 static int sl_on = -1;          // -1: the keys not read yet (read on the game thread's first frame end)
 static FILE *sl_file;
@@ -153,10 +174,23 @@ static void sl_word(const char *t, size_t max)
 // One logged call: the constructor writes the start of the line, the argument writers append, ret() / the destructor
 // end it.
 struct sl_call {
+#ifdef RUST_TRACES_B_RETIRED
+    static const bool act = false;   // --retire traces_b: the C++ writer's lines are compiled out (only the Rust's are written)
+#else
     bool act;
+#endif
     int depth;
+#ifdef RUST_TRACES_B
+    bool ract;          // the Rust writer logs this call
+#else
+    static const bool ract = false;
+#endif
     sl_call(const char *name)
     {
+#ifdef RUST_TRACES_B
+        ract = tb_rust_traces() != 0 && rs_tb_snd_begin(name);
+#endif
+#ifndef RUST_TRACES_B_RETIRED
         act = sl_active();
         if (!act)
             return;
@@ -164,21 +198,27 @@ struct sl_call {
         sl_begin(depth);
         fputs(name, sl_file);
         sl_open = true;
+#endif
     }
     ~sl_call()
     {
+#ifdef RUST_TRACES_B
+        if (ract)
+            rs_tb_snd_end();
+#endif
         if (!act)
             return;
         sl_close_line();
         sl_depth--;
     }
     void sep() { fputc(' ', sl_file); }
-    void i(int v) { if (act) { sep(); fprintf(sl_file, "%d", v); } }
-    void b(bool v) { if (act) { sep(); fputc(v ? '1' : '0', sl_file); } }
-    void f(float v) { if (act) { sep(); fprintf(sl_file, "%.9g", (double)v); } }
-    void sig(int v) { if (act) { sep(); fprintf(sl_file, "s%d", v); } }
-    void em(int v) { if (act) { sep(); fprintf(sl_file, "e%d", v); } }
-    void h(int v)
+    void i(int v) { TB_ARG(TB_A_I, v, 0, 0, 0); if (act) { sep(); fprintf(sl_file, "%d", v); } }
+    void b(bool v) { TB_ARG(TB_A_B, v, 0, 0, 0); if (act) { sep(); fputc(v ? '1' : '0', sl_file); } }
+    void f(float v) { TB_ARG(TB_A_F, 0, v, 0, 0); if (act) { sep(); fprintf(sl_file, "%.9g", (double)v); } }
+    void sig(int v) { TB_ARG(TB_A_SIG, v, 0, 0, 0); if (act) { sep(); fprintf(sl_file, "s%d", v); } }
+    void em(int v) { TB_ARG(TB_A_EM, v, 0, 0, 0); if (act) { sep(); fprintf(sl_file, "e%d", v); } }
+    void h(int v) { TB_ARG(TB_A_H, v, 0, 0, 0); h_cpp(v); }
+    void h_cpp(int v)
     {
         if (!act)
             return;
@@ -191,6 +231,7 @@ struct sl_call {
     }
     void v3(const vector3 *p)
     {
+        TB_ARG(TB_A_V3, 0, 0, p, 0);
         if (!act)
             return;
         sep();
@@ -199,7 +240,8 @@ struct sl_call {
         else
             fputs("null", sl_file);
     }
-    void str(const char *t)
+    void str(const char *t) { TB_ARG(TB_A_STR, 0, 0, t, 0); str_cpp(t); }
+    void str_cpp(const char *t)
     {
         if (act) {
             sep();
@@ -208,11 +250,13 @@ struct sl_call {
     }
     void file(const char *t)                // a path's last part: the folder differs between test folders
     {
+        TB_ARG(TB_A_FILE, 0, 0, t, 0);
         const char *p = t ? strrchr(t, '\\') : NULL;
-        str(p ? p + 1 : t);
+        str_cpp(p ? p + 1 : t);
     }
     void bytes(const void *p, size_t n)     // an FNV-1a hash of a structure
     {
+        TB_ARG(TB_A_BYTES, 0, 0, p, n);
         if (!act)
             return;
         unsigned long long x = 1469598103934665603ull;
@@ -232,11 +276,12 @@ struct sl_call {
             sl_open = true;
         }
     }
-    int ri(int r) { if (act) { result_start(); fprintf(sl_file, " %d", r); } return r; }
-    bool rb(bool r) { if (act) { result_start(); fprintf(sl_file, " %d", r ? 1 : 0); } return r; }
-    float rf(float r) { if (act) { result_start(); fprintf(sl_file, " %.9g", (double)r); } return r; }
+    int ri(int r) { TB_RES(TB_R_I, r, 0, 0); if (act) { result_start(); fprintf(sl_file, " %d", r); } return r; }
+    bool rb(bool r) { TB_RES(TB_R_B, r, 0, 0); if (act) { result_start(); fprintf(sl_file, " %d", r ? 1 : 0); } return r; }
+    float rf(float r) { TB_RES(TB_R_F, 0, r, 0); if (act) { result_start(); fprintf(sl_file, " %.9g", (double)r); } return r; }
     int rsig(int r)
     {
+        TB_RES(TB_R_SIG, r, 0, 0);
         if (act) {
             result_start();
             fprintf(sl_file, " s%d", r);
@@ -245,7 +290,7 @@ struct sl_call {
         }
         return r;
     }
-    int rem(int r) { if (act) { result_start(); fprintf(sl_file, " e%d", r); } return r; }
+    int rem(int r) { TB_RES(TB_R_EM, r, 0, 0); if (act) { result_start(); fprintf(sl_file, " e%d", r); } return r; }
 };
 
 static void sl_init()
@@ -253,6 +298,10 @@ static void sl_init()
     sl_on = 0;
     if (!modern_host() || modern_ini_int("Debug", "SoundTrace", 0) == 0)
         return;
+#ifdef RUST_TRACES_B
+    if (tb_rust_traces() == 1)
+        return;     // the Rust writer alone
+#endif
     // SoundTraceLast: by default StateTraceLast (tools/repro-run.mjs sets it to the scenario's last frame; the game runs
     // on until it is stopped).
     sl_last = modern_ini_int("Debug", "SoundTraceLast", modern_ini_int("Debug", "StateTraceLast", 0));
@@ -276,7 +325,12 @@ static void sl_init()
     sl_on = 1;
 }
 
-// Once per frame from exp_frame_end (experimental/exp_hooks.cpp), on the game thread.
+#ifndef RUST_TRACES_B_RETIRED
+// Once per frame from exp_frame_end (experimental/exp_hooks.cpp), on the game thread. Under RUST_TRACES_B this is
+// cpp_modern_sound_trace_frame and modern/rust_traces_b.cpp's modern_sound_trace_frame calls it, then the Rust writer's.
+#ifdef RUST_TRACES_B
+#define modern_sound_trace_frame cpp_modern_sound_trace_frame
+#endif
 void modern_sound_trace_frame()
 {
     ds_trace_frame();   // round 9: the device log's flush (modern/ds_shims.cpp, [Debug] DsTrace)
@@ -292,6 +346,7 @@ void modern_sound_trace_frame()
     sl_close_line();
     fflush(sl_file);    // every frame: the run may end by the process being stopped
 }
+#endif // RUST_TRACES_B_RETIRED
 
 // ---- the wrappers: the snd_* layer ---------------------------------------------------------------------------------
 int snd_init(HWND hwnd, int rate, int bits, int channels, bool use_ds3d, bool use_eax, bool no_sound, bool dsinit)
@@ -305,9 +360,10 @@ int snd_get_handle(const char *name, float min_range, float volume, float rollof
     sl_call c("snd_get_handle");
     c.str(name); c.f(min_range); c.f(volume); c.f(rolloff); c.i(group); c.b(from_start);
     int r = cpp_snd_get_handle(name, min_range, volume, rolloff, group, from_start);
+    { bool ract = c.ract; TB_RES(TB_R_H, r, 0, 0); }
     if (c.act) {
         c.result_start();
-        c.h(r);
+        c.h_cpp(r);
     }
     return r;
 }
@@ -374,6 +430,7 @@ int snd_get_frequency(int sig, unsigned int *freq)
     sl_call c("?snd_get_frequency");
     c.sig(sig);
     int r = cpp_snd_get_frequency(sig, freq);
+    { bool ract = c.ract; TB_RES(TB_R_FREQ, r, 0, freq); }
     if (c.act) {
         c.result_start();
         // The frequency only when the call wrote it: on failure (-1) it is the caller's unwritten local (living_entity.cpp's

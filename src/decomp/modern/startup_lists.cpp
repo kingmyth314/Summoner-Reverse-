@@ -12,7 +12,8 @@
 #include <string.h>
 #include "modern/modern.h"
 
-#if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD)
+// link-build --retire traces_b (RUST_TRACES_B_RETIRED): none of this file (the glue calls the Rust writer).
+#if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD) && !defined(RUST_TRACES_B_RETIRED)
 #include "vsdk/os/console.h"
 #include "vsdk/os/cmdline.h"
 #include "vsdk/ui/window.h"
@@ -20,6 +21,13 @@
 extern CmdLineParam cmdline_param_port;   // game/summoner.cpp: any named parameter leads to the list's head
 
 static const char *text(const char *s) { return s ? s : "(null)"; }
+
+// Round 14, stage 1 (src/rust/notes/traces_b.md): under RUST_TRACES_B, [Debug] RustTraces=1 writes the file with the Rust
+// writer (src/rust/pathfinding/src/traces_b/startup.rs) instead, 2 with both (the Rust's file <file>.rs.txt).
+// The entry point is cpp_modern_startup_lists_winmain there (modern/rust_traces_b.cpp calls the Rust, then this unless 1).
+#ifdef RUST_TRACES_B
+#define modern_startup_lists_winmain cpp_modern_startup_lists_winmain
+#endif
 
 void modern_startup_lists_winmain()
 {
@@ -65,6 +73,6 @@ void modern_startup_lists_winmain()
     fclose(f);
     modern_log("startup lists: written to %s", file);
 }
-#else
+#elif !defined(RUST_TRACES_B_RETIRED)
 void modern_startup_lists_winmain() {}
 #endif
