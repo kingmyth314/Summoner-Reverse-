@@ -90,9 +90,10 @@ borderless window; every trace on, `HostTrace` too), stage 1's 18 OpenGL scenari
   screen, tables, files, globals, start-up lists, captures; the host trace apart from the focus lines, as in game2's smoke).
 - settled against `--rust`: 16 of 18 identical; `writer-tex-formats` (state from frame 596, then pix, GL, Gr) and
   `writer-sound-level-change` (one PixTrace picture, 2:960, GL the same) differ. In both `RustHost=0` equals `1`, and `RustHost=0` runs
-  the C++ shims, which are the settled build's: so the difference is not the forwarding's (Inferred); whether it is run-to-run noise
-  is asked of game2 (Unknown at the time of writing). settled against `--rust-check`: the same two and `writer-fxs-snow-luminar`
-  (state from 2103).
+  the C++ shims, which are the settled build's: so the difference is not the forwarding's (Inferred). settled against `--rust-check`:
+  the same two and `writer-fxs-snow-luminar` (state from 2103). **Run again** (game2, 00:47 to 00:51, kinds set, set2, rust, h0, check):
+  set against set2, rust and check identical in all three, h0 against rust identical in two (in `writer-tex-formats` one run wrote no
+  screen trace: "trace formats 4 / none"); so the first differences did not repeat: run-to-run (Observed), cause Unknown.
 - The faults (`walk-masad`, `game-lightmaps-walk`, `writer-2d-worldmap`): **9 of 9 caught** by PixTrace from the first picture
   (frame 60) and by the captures; GlTrace identical in 8 of 9. In `walk-masad` under fault 1 the state trace diverges at frame 3022 and
   GlTrace follows from 3021: a different picture changed what the game did later (Unknown how; faults 2 and 3 did not).
