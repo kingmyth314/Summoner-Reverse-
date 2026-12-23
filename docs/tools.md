@@ -1211,6 +1211,22 @@ picture `pixodd-E-F.rs.bmp`; each must be byte-identical to its C++ twin (`cmp`)
 | `node tools/rust-traces_a-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the hashes and the number printing of the Rust writers (`traces_a/out.rs`) against the C++ writers' own hashers (extracted from the three `.cpp` files into `build/traces_a-difftest/extracted.h`) and the C runtime's `%g`, `%.9g`, `%d`, `%u`, `%x`, `%08x`, `%016llx`, `%lld` (built with the 64-bit player build's flags). `--mutate` runs the negative controls. Needs `CLANG_DIR` and rustc |
 | `node src/rust/pathfinding/src/traces_a/genfields.mjs HEADER OUT [--check]` | regenerates (or checks) `traces_a/fields_list.rs` from `include/engine/rust/traces_a_rust.h`'s descriptor list |
 
+### Round 14, the gamma ramp guard (desk, added 2026-12-22)
+
+Testing only (on the "Before the switch" list: it is not part of the game). `[Display] Brightness=Ramp`, and `Auto` when the shader
+pass fails, set the monitor's gamma ramp with `SetDeviceGammaRamp` (`modern/gamma.cpp`) and put it back at exit; a run that crashes or
+is stopped from outside can leave the ramp changed. The desk block of round 14 (the runs that change the screen mode, the ramp and play
+movie sound) saved the ramp once before its first run and compared it after each.
+
+| Tool | What |
+|---|---|
+| `powershell -NoProfile -ExecutionPolicy Bypass -File tools/gamma-ramp.ps1 save FILE` | the primary display's current ramp (`GetDC(NULL)`, `GetDeviceGammaRamp`) to FILE: 1,536 bytes, the red, green and blue tables of 256 WORDs |
+| `... gamma-ramp.ps1 compare FILE` | exit 0 and `same (HASH)` if the current ramp equals FILE's, exit 1 and `DIFFERS` otherwise (HASH: the first 16 hex digits of the SHA-256 of the 1,536 bytes) |
+| `... gamma-ramp.ps1 restore FILE` | sets FILE's ramp (`SetDeviceGammaRamp`) and reads it back: `RESTORED`, `already the saved ramp`, or `RESTORE FAILED` (exit 1) |
+| `... gamma-ramp.ps1 show` | the current ramp's hash and three red entries |
+
+Observed 2026-12-22: on the test machine the ramp before the block was the identity (R[0] 0, R[128] 32896, R[255] 65535).
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
