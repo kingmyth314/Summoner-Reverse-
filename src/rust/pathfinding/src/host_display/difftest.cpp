@@ -269,7 +269,10 @@ static void t_scan()
     count(R_SCAN, diff, t);
     for (int q = 0; q < 8 && m == host_num_rows; q++) {
         host_slide = ri(0, 1) ? 0 : (long long)(rnd() & 0xfffffff) - 0x8000000;
-        unsigned a = m && ri(0, 3) ? got[ri(0, m - 1)].orig + (unsigned)ri(-4, 0x40) : (unsigned)rnd();
+        // near a row, at its end (size, size - 1: the edge of the size check), or anywhere
+        int k = m ? ri(0, m - 1) : 0, how = ri(0, 4);
+        unsigned a = !m || how == 0 ? (unsigned)rnd() : how == 1 ? got[k].orig + (unsigned)ri(-4, 0x40)
+                   : got[k].orig + got[k].size - (unsigned)ri(0, 1);
         size_t c = (size_t)cpp_sum_va(a), r = dd_sum_va(got, m, host_slide, a);
         snprintf(t, sizeof t, "%#x slide %lld: C++ %#llx Rust %#llx", a, host_slide, (unsigned long long)c, (unsigned long long)r);
         count(R_SUMVA, c != r, t);
