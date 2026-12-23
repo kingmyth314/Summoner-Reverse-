@@ -98,16 +98,56 @@ const fault = opt("--fault"), mut = opt("--mutate");
 const t0 = Date.now();
 const bfault = opt("--bink-fault");
 const bfaults = bfault ? (bfault === "all" ? [1, 2, 3] : [Number(bfault)]) : [];
+// [file, name, text, replacement]: decoder mutants for --planes --mutate; each must be reported (round 15)
+const BINK_MUTANTS = [
+  ["bink_dec.rs", "rle-start", "let mut last = 0i32; // a run at the start of a chunk repeats 0", "let mut last = 1i32;"],
+  ["bink_dec.rs", "rle-runs", "let r = [4, 8, 12, 32][(v - 12) as usize];", "let r = [4, 8, 12, 31][(v - 12) as usize];"],
+  ["bink_dec.rs", "pattern-colours", "out[y * 8 + x] = if (p >> x) & 1 != 0 { c1 } else { c0 };", "out[y * 8 + x] = if (p >> x) & 1 != 0 { c0 } else { c1 };"],
+  ["bink_dec.rs", "skip-copy", "0 => copy8(dst.add(o), refp.add(o), w),", "0 => copy8(dst.add(o), refp.add(o + 1), w),"],
+  ["bink_dec.rs", "scaled-doubling", "*dst.add(o + y * w + x) = tmp[(y >> 1) * 8 + (x >> 1)];", "*dst.add(o + y * w + x) = tmp[(y >> 1) * 8 + (x & 7)];"],
+  ["bink_dec.rs", "residue-masks", "let mut masks = b.bits(7) as i32 + 1;", "let mut masks = b.bits(7) as i32 + 2;"],
+  ["bink_dec.rs", "idct-constant", "const C1414: i32 = 2896;", "const C1414: i32 = 2897;"],
+  ["bink_dec.rs", "dequant-shift", "o[n] = c[k].wrapping_mul(q[n]) >> 11;", "o[n] = c[k].wrapping_mul(q[n]) >> 12;"],
+  ["bink_dec.rs", "inter-dc-sign", "if m != 0 && b.bit() != 0 {\n                                -m", "if m != 0 && b.bit() == 0 {\n                                -m"],
+  ["bink_rgb.rs", "dither-r", "const DR: [i32; 4] = [4, 0, 2, 6];", "const DR: [i32; 4] = [4, 0, 6, 2];"],
+  ["bink_rgb.rs", "chroma-weights", "+ *b.add(nx) as i32 - 2048", "+ *b.add(nx) as i32 - 2047"],
+  ["bink_audio.rs", "audio-band", "let x = v as f64 * q[k - 1];", "let x = v as f64 * q[k];"],
+  ["bink_audio.rs", "audio-rle", "const RLE: [usize; 16] = [2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 32, 64];", "const RLE: [usize; 16] = [2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 32, 63];"],
+  ["bink_audio.rs", "audio-overlap", "x[n] = (self.prev[n] * (OVERLAP - n) as f64 + x[n] * n as f64) / OVERLAP as f64;", "x[n] = (self.prev[n] * (OVERLAP - n) as f64 + x[n] * n as f64) / (OVERLAP / 2) as f64;"],
+];
 if (args.includes("--planes")) {
-  const lib = join(out, "libbinkplanes.a"), exe = join(out, "bink-planes-difftest.exe");
-  const rr = spawnSync(rustc, ["--edition", "2021", "--crate-type", "staticlib", "--crate-name", "binkplanes", "--target", RUST_TARGET,
-    "-C", "opt-level=2", "-C", "panic=abort", "-C", "codegen-units=1", "-o", lib, join(dir, "bink_planes_root.rs")], { encoding: "latin1" });
-  if (rr.status) { console.error(`rustc failed\n${rr.stdout}${rr.stderr}`); process.exit(1); }
-  const l = spawnSync(join(CLANG, "clang.exe"), ["--target=x86_64-w64-mingw32", "-O1", "-o", exe, join(dir, "bink_planes_difftest.c"), lib, "-I" + join(FF, "include"),
-    "-L" + join(FF, "lib"), "-lavformat", "-lavcodec", "-lswscale", "-lswresample", "-lavutil"], { encoding: "latin1" });
-  if (l.status) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
+  const buildp = (root, tag) => {
+    const lib = join(out, `libbinkplanes${tag}.a`), exe = join(out, `bink-planes-difftest${tag}.exe`);
+    const rr = spawnSync(rustc, ["--edition", "2021", "--crate-type", "staticlib", "--crate-name", "binkplanes", "--target", RUST_TARGET,
+      "-C", "opt-level=2", "-C", "panic=abort", "-C", "codegen-units=1", "-o", lib, root], { encoding: "latin1" });
+    if (rr.status) { console.error(`rustc failed\n${rr.stdout}${rr.stderr}`); process.exit(1); }
+    const l = spawnSync(join(CLANG, "clang.exe"), ["--target=x86_64-w64-mingw32", "-O1", "-o", exe, join(dir, "bink_planes_difftest.c"), lib, "-I" + join(FF, "include"),
+      "-L" + join(FF, "lib"), "-lavformat", "-lavcodec", "-lswscale", "-lswresample", "-lavutil"], { encoding: "latin1" });
+    if (l.status) { console.error(`link failed\n${l.stdout}${l.stderr}`); process.exit(1); }
+    return exe;
+  };
+  let exe = buildp(join(dir, "bink_planes_root.rs"), "");
   const runp = (f) => { const r = spawnSync(exe, [String(f), String(frames), ...movies], { encoding: "latin1", maxBuffer: 1 << 26, cwd: out });
     const o = (r.stdout || "") + (r.stderr || ""); const m = /bink planes: (\d+) differences/.exec(o); if (!m) { console.error(`no result (exit ${r.status})\n${o.slice(-3000)}`); process.exit(1); } return { o, total: Number(m[1]) }; };
+  if (mut) {
+    const list = mut === "all" ? BINK_MUTANTS : BINK_MUTANTS.filter((m) => m[1] === mut);
+    if (!list.length) { console.error(`no mutant ${mut}; known: ${BINK_MUTANTS.map((m) => m[1]).join(", ")}`); process.exit(2); }
+    const fwd = (x) => x.replace(/\\/g, "/"); let missed = 0;
+    for (const [file, name, from, to] of list) {
+      const text = readFileSync(join(dir, file), "utf8").replace(/\r\n/g, "\n"); const fromN = from.replace(/\\n/g, "\n");
+      if (!text.includes(fromN)) { console.error(`mutant ${name}: text not found`); process.exit(2); }
+      writeFileSync(join(out, "mutant_" + file), text.replace(fromN, to.replace(/\\n/g, "\n")));
+      let root = readFileSync(join(dir, "bink_planes_root.rs"), "utf8").replace(/\r\n/g, "\n");
+      for (const f of ["sys.rs", "bink_tables.rs", "bink_dec.rs", "bink_rgb_tables.rs", "bink_rgb.rs", "bink_audio.rs"])
+        root = root.replace(`#[path = "${f}"]`, `#[path = "${fwd(f === file ? join(out, "mutant_" + f) : join(dir, f))}"]`);
+      writeFileSync(join(out, "mutant_planes_root.rs"), root);
+      exe = buildp(join(out, "mutant_planes_root.rs"), "-mutant");
+      const { o, total } = runp(0); if (!total) missed++;
+      const first = (o.match(/^DIFF .*$/gm) || []).slice(0, 1).join("");
+      console.log(`mutant ${name}: ${total} differences${first ? " (" + first + ")" : ""} -> ${total ? "caught" : "NOT CAUGHT"}`);
+    }
+    console.log(`${list.length - missed} of ${list.length} caught (${((Date.now() - t0) / 1000).toFixed(1)} s)`); process.exit(missed ? 1 : 0);
+  }
   if (!bfaults.length) { const { o, total } = runp(0); process.stdout.write(o); console.log(`(${((Date.now() - t0) / 1000).toFixed(1)} s)`); process.exit(total ? 1 : 0); }
   let missed = 0;
   for (const f of bfaults) { const { o, total } = runp(f); if (!total) missed++; const first = (o.match(/^DIFF .*$/gm) || []).slice(0, 1).join(""); console.log(`bink fault ${f}: ${total} differences${first ? " (" + first + ")" : ""} -> ${total ? "caught" : "NOT CAUGHT"}`); }
