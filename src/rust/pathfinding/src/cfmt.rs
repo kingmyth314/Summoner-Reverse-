@@ -660,6 +660,10 @@ unsafe fn run(o: &mut Out, fmt: *const c_char, args: &mut dyn Args) -> bool {
                 }
             }
         }
+        // An I that is neither I32 nor I64 and stands before another size is skipped: %Ihd is %hd.
+        while *f == b'I' && is_size(*f.add(1)) {
+            f = f.add(1);
+        }
         if is_size(*f) {
             let c = *f;
             f = f.add(1);

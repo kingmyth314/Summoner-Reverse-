@@ -142,6 +142,9 @@ impl Test {
                     i += 1;
                 }
             }
+            while at(i) == b'I' && size(at(i + 1)) {
+                i += 1;
+            }
             let c = at(i);
             if size(c) {
                 i += 1;

@@ -72,6 +72,7 @@ const mutants = [
   ["null-text", "b\"(null)\\0\"", "b\"(nil)\\0\""],
   ["star-minus", "s.minus |= w < 0;", "s.minus = w < 0;"],
   ["negative-precision", "if p < 0 { None }", "if p < 0 { Some(0) }"],
+  ["size-i", "while *f == b'I' && is_size(*f.add(1)) {", "while *f == b'I' && *f.add(1) == b'I' {"],
   ["invalid", "if is_size(*f) {\n                return false;", "if is_size(*f) {\n                return true;"],
   ["literal", "_ => o.raw(f, 1),", "_ => {}"],
   ["star-then-digits", "if (*f).is_ascii_digit() {\n                match number(&mut f) {\n                    Some(p)", "if s.prec == Some(0) \u0026\u0026 (*f).is_ascii_digit() {\n                match number(\u0026mut f) {\n                    Some(p)"],
