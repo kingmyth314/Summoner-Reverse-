@@ -15,7 +15,7 @@
 // globals-image-diff, host-trace-diff (then without the window-focus lines), the movie trace and the captures byte for byte, the pictures as
 // the judge does: a picture differing on a load frame with the same OpenGL calls is not counted, one cell with the same calls is AGAIN).
 // Then the not-golden list is applied: a difference that the list names for that scenario and instrument is shown as "ng <instrument> (<class>)"
-// and not counted. Lines of not-golden.txt:   <scenario|*> <instrument> <class> [from N | frames N,N,...]
+// and not counted. Lines of not-golden.txt:   <set> <scenario|*> <instrument|*> <class> [from N | frames N,N,...]   (only the lines of --set)
 //   instrument: state pix screen files gl gr sound ds startup tables:<table> globals:<object> host movie captures editor-files vkval
 //   "from N": only a difference whose first frame (as the tool prints it) is N or later; "frames": the pictures of those frames only.
 // Without an entry, DsTrace differences are listed as info and not counted unless --ds-strict (the batch's DsTrace is unpaced).
@@ -35,10 +35,10 @@ const has = (f) => existsSync(f) && statSync(f).size > 0;
 const NG = [];
 const ngf = opt("not-golden", join(G, "not-golden.txt"));
 if (existsSync(ngf)) for (const l of readFileSync(ngf, "utf8").split(/\r?\n/)) { const t = l.replace(/#.*/, "").trim(); if (!t) continue;
-  const w = t.split(/\s+/), e = { s: w[0], inst: w[1], cls: w[2] || "?", from: null, frames: null };
+  const w = t.split(/\s+/); if (w.shift() !== SET) continue; const e = { s: w[0], inst: w[1], cls: w[2] || "?", from: null, frames: null };
   for (let i = 3; i < w.length; i++) { if (w[i] === "from") e.from = +w[++i]; else if (w[i] === "frames") e.frames = new Set(w[++i].split(",").map(Number)); }
   NG.push(e); }
-const ngFor = (s, inst) => NG.filter((e) => (e.s === "*" || e.s === s) && e.inst === inst);
+const ngFor = (s, inst) => NG.filter((e) => (e.s === "*" || e.s === s) && (e.inst === inst || e.inst === "*"));
 // the scenarios
 let list;
 if (opt("list")) list = readFileSync(opt("list"), "utf8").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -59,7 +59,7 @@ const EDSKIP = /^(agent\.log|run\.log|fill\.txt|trace\.txt.*|.*\.png|experimenta
 const tsv = [];
 async function judge(s) {
   const D = join(GS, s), T = join(TMP, s), written = [], out = [], ng = [], info = [], verdict = {};
-  if (!existsSync(D)) return { out: ["MISSING golden"], ng, info };
+  if (!existsSync(join(D, ".stored"))) { const e = ngFor(s, "*")[0]; return e ? { out: [], ng: [`ng * (${e.cls}: no golden run)`], info } : { out: ["MISSING golden"], ng, info }; }
   mkdirSync(T, { recursive: true });
   const gold = (suf) => { const z = join(D, suf + ".gz"); if (!existsSync(z)) return null; const p = join(T, "gold." + suf.replace(/[\\/]/g, "_")); if (!written.includes(p)) { writeFileSync(p, gunzipSync(readFileSync(z))); written.push(p); } return p; };
   const mine = (suf) => join(O, `${KIND}-${s}.${suf}`);
