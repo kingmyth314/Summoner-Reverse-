@@ -591,8 +591,15 @@ void LoadSettings()
             }
         }
     }
+#if defined(MODERN_BUILD) && defined(_WIN64)
+    // Round 15 (owner, 2026-12-23): the 64-bit game has no Direct3D and no Glide; [Display] Renderer answers OpenGL
+    // (modern/registry.cpp).
+    if (cmdline_param_direct3d.found())
+        modern_log("display: -direct3d: the 64-bit game has no Direct3D or Glide; OpenGL is used");
+#else
     if (cmdline_param_direct3d.found())
         renderer = GR_DIRECT3D;
+#endif
 
 #if defined(REBUILT_OPENGL) && defined(FIXED_BUILD)
     // Fixed build: the renderer SummonerFix's [Display] Renderer selects through the registry answer

@@ -535,18 +535,25 @@ unsafe fn query_config_value(sub: *const u8, name: *const u8, lp_type: *mut u32,
         return return_dword(0, lp_type, lp_data, lp_cb);
     }
     if stricmp_eq(name, b"Video Card 0") {
-        // Direct3D only for a card string with "Direct 3D" and not "3DFX"; anything else selects Glide's renderer
-        // number, which the rebuilt builds' REBUILT_OPENGL turns into OpenGL.
         let mut r = [0u8; 32];
         registry_ini_str(b"Display\0".as_ptr(), b"Renderer\0".as_ptr(), b"OpenGL\0".as_ptr(), r.as_mut_ptr(), 32);
-        let card: &[u8] = if stricmp_eq(r.as_ptr(), b"Direct3D") {
-            b"Direct 3D (SummonerFix)\0"
-        } else if stricmp_eq(r.as_ptr(), b"Glide") {
-            b"3DFX Glide (SummonerFix)\0"
-        } else {
-            b"OpenGL (SummonerFix)\0"
-        };
-        return return_string(card.as_ptr(), lp_type, lp_data, lp_cb);
+        // Round 15 (owner, 2026-12-23): the 64-bit game has no Direct3D and no Glide (a 64-bit process gets neither from Windows):
+        // both answer OpenGL, with one line in the log (the C++ under _WIN64: modern/registry.cpp).
+        if stricmp_eq(r.as_ptr(), b"Direct3D") || stricmp_eq(r.as_ptr(), b"Glide") {
+            static mut TOLD: bool = false;
+            if !TOLD {
+                TOLD = true;
+                let mut line = [0u8; 128];
+                let mut n = 0;
+                for part in [b"display: [Display] Renderer=".as_slice(), &r[..r.iter().position(|&c| c == 0).unwrap_or(0)],
+                             b": the 64-bit game has no Direct3D or Glide; OpenGL is used"] {
+                    line[n..n + part.len()].copy_from_slice(part);
+                    n += part.len();
+                }
+                log(line.as_ptr());
+            }
+        }
+        return return_string(b"OpenGL (SummonerFix)\0".as_ptr(), lp_type, lp_data, lp_cb);
     }
     if stricmp_eq(name, b"Soundcard") {
         let mut snd = [0u8; 64];

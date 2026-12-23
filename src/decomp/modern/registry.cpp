@@ -183,6 +183,18 @@ static LONG query_config_value(const char *sub, const char *name, LPDWORD lp_typ
         // Glide's renderer number, which the rebuilt builds' REBUILT_OPENGL turns into OpenGL.
         char r[32];
         modern_ini_str("Display", "Renderer", "OpenGL", r, sizeof r);
+#ifdef _WIN64
+        // Round 15 (owner, 2026-12-23): the 64-bit game has no Direct3D and no Glide (a 64-bit process gets neither from Windows):
+        // both answer OpenGL, with one line in the log. The Rust does the same (registry.rs).
+        if (!_stricmp(r, "Direct3D") || !_stricmp(r, "Glide")) {
+            static bool told;
+            if (!told) {
+                told = true;
+                modern_log("display: [Display] Renderer=%s: the 64-bit game has no Direct3D or Glide; OpenGL is used", r);
+            }
+            return return_string("OpenGL (SummonerFix)", lp_type, lp_data, lp_cb);
+        }
+#endif
         const char *card = !_stricmp(r, "Direct3D") ? "Direct 3D (SummonerFix)"
                          : !_stricmp(r, "Glide")    ? "3DFX Glide (SummonerFix)"
                                                     : "OpenGL (SummonerFix)";

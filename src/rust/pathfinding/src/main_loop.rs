@@ -299,6 +299,7 @@ extern "C" {
     fn rs_main_loop_cb_sounds_parse_table();
     fn rs_main_loop_cb_ca_system_init(n: c_int);
     fn rs_main_loop_cb_init_char_types(n: c_int);
+    fn rs_main_loop_cb_log(text: *const c_char);
     fn rs_main_loop_cb_exp_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
     fn rs_main_loop_cb_gr_init(w: c_int, h: c_int, renderer: c_int, mode: c_int, wnd: *mut c_void, cfg34: f32, b: bool);
     fn rs_main_loop_cb_ui_init();
@@ -691,8 +692,9 @@ unsafe fn load_settings() {
             }
         }
     }
+    // Round 15 (owner, 2026-12-23): the 64-bit game has no Direct3D and no Glide; [Display] Renderer answers OpenGL (registry.rs).
     if cmdline_found(CL_DIRECT3D) {
-        renderer = GR_DIRECT3D;
+        rs_main_loop_cb_log(cs!("display: -direct3d: the 64-bit game has no Direct3D or Glide; OpenGL is used"));
     }
     // REBUILT_OPENGL && FIXED_BUILD: OpenGL in a window; Direct3D / Glide fullscreen unless [Display] Windowed=1.
     let ri = *d.resolution_index;
