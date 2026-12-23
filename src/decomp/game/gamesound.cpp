@@ -543,7 +543,7 @@ void feedback_play(int species, int event, const vector3 *pos)
 #endif
 #endif // RUST_GAME_SOUND_RETIRED
 
-#ifdef RUST_GAME_SOUND
+#if defined(RUST_GAME_SOUND) && !(defined(RUST_GAME_SOUND_RETIRED) && defined(RUST_DATA_FIRST_AUTO))   // else the Rust's own
 // The file statics for the Rust (engine/rust/game_sound_rust.h).
 extern "C" const game_sound_data game_sound_gs_d = {
     &surface_default, surface_types, &num_surface_types, feedback_sounds,
