@@ -21,6 +21,8 @@
 //   --rest: also the data objects and vtables C++ still defines, and the modules' glue sorted by what it does.
 //   --host-names FILE (round 14 stage 2, 2026-12-22): one line per live C++ function outside game/ and vsdk/ (the host, the
 //              harness, the shims, the features, libjpeg, the glue): group, unit, name, instructions, "to port" or "behind a switch".
+//   --glue FILE (with --rest; round 15 step 0, 2026-12-23): one line per live glue function: unit, class, instructions, symbol, name,
+//              its Rust callers, what it refers to (each "symbol@unit", rust units as "rust"), tab separated; the rewiring tool's input.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { join, resolve, dirname, basename } from "node:path";
@@ -28,7 +30,7 @@ import { fileURLToPath } from "node:url";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), ".."), args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-const valued = ["--skip", "--plain", "--list", "--profile", "--answers", "--unit", "--host-names"];
+const valued = ["--skip", "--plain", "--list", "--profile", "--answers", "--unit", "--host-names", "--glue"];
 const dir = resolve(args.find((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1])) || join(repo, "build", "link-exp-clang-x64-rust"));
 const CLANG = process.env.CLANG_DIR;
 if (!CLANG || !existsSync(join(dir, "objs.rsp"))) { console.error("set CLANG_DIR, and name a finished --rust build folder (objs.rsp)"); process.exit(2); }
@@ -275,7 +277,8 @@ const toRust = (n) => codeRefs(n).some((t) => nodes[t].rust);
 const isRefCpp = (n) => /(^|::|[ *&])cpp_|^[a-z_]+_cpp_|_cpp::/.test(n.d.replace(/\(.*/, ""));
 const rowBy = new Map(rows.map((r) => [r.sym, r.final]));
 const calledByRust = new Set(); for (const n of nodes) if (n.rust && live[n.id]) for (const r of n.refs) { const t = target(r); if (t !== undefined) calledByRust.add(t); }
-const samples = {};
+const samples = {}, glueRows = [];
+const rustCallers = new Map(); for (const n of nodes) if (n.rust && live[n.id]) for (const r of n.refs) { const t = target(r); if (t !== undefined) (rustCallers.get(t) || rustCallers.set(t, new Set()).get(t)).add(n.name); }
 for (const n of gl) {
   const cr = codeRefs(n); let c;
   const game = cr.filter((t) => /^(game|vsdk)_/.test(nodes[t].unit) && !nodes[t].rust);
@@ -285,6 +288,8 @@ for (const n of gl) {
   else if (calledByRust.has(n.id)) c = game.length ? (game.every((t) => rowBy.get(nodes[t].name) === "to port") ? "E callback into C++ still to port" : "F callback into other C++ (mixed)") : fw.length || toRust(n) ? "D callback whose target is Rust" : cr.length ? (cr.every((t) => isGlue(nodes[t])) ? "H callback into glue helpers" : "I callback into host, harness, CRT") : n.ins <= 12 ? "G callback: field, data or CRT only, small" : "J callback with its own work, no game call";
   else c = "K helpers inside the glue, other";
   const e = (G[c] ??= { n: 0, ins: 0 }); e.n++; e.ins += n.ins; (samples[c] ??= []).push([n.ins, n.unit + ":" + n.d.slice(0, 90)]);
+  glueRows.push([n.unit, c.slice(0, 1), n.ins, n.name, n.d.slice(0, 160), [...(rustCallers.get(n.id) || [])].slice(0, 8).join(","), cr.map((t) => nodes[t].name + "@" + (nodes[t].rust ? "rust" : nodes[t].unit)).slice(0, 12).join(",")]);
 }
+if (opt("--glue")) writeFileSync(opt("--glue"), glueRows.map((r) => r.join("\t")).join("\n") + "\n");
 console.log("\n== glue (live) =="); for (const [k, e] of Object.entries(G).sort()) { console.log(`${k.padEnd(48)} ${String(e.n).padStart(6)} ${String(e.ins).padStart(7)} instructions`); for (const s of samples[k].sort((a, b) => b[0] - a[0]).slice(0, 4)) console.log("      " + s.join(" ")); }
 }

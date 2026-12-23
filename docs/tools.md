@@ -618,6 +618,7 @@ node tools/cpp-census.mjs --plain plain.tsv --answers src/rust/notes/cpp-left.md
 | `--skip UNITS` | a regular expression of units to leave out of the ledger's totals and of `--answers` (a round's own units) |
 | `--profile X.profdata` | adds the calls of a merged coverage profile (`link-build --rust --profile-units` with every unit). A function that ran counts as to port, whatever the graph says |
 | `--unit NAME` | prints that unit's functions with their callers |
+| `--glue FILE` | (with `--rest`; round 15 step 0, 2026-12-23) one line per live glue function, tab separated: unit, class letter (A to K as in `--rest`), instructions, symbol, name, its Rust callers (up to 8), what it refers to (up to 12, each `symbol@unit`, Rust as `@rust`). The input of the glue rewiring ([round15-rewire-design.md](../src/rust/notes/round15-rewire-design.md)); on the `--retire` 80 exe 9,848 lines, the same counts as `--rest` |
 
 Checked on 2026-12-19 (Observed): of 1,861 functions that ran in round 6's survey, 10 are called unreachable in the plain build, all of
 them 7 instructions or fewer (the inlined copy left no instruction of its own); of 148 `living_entity.cpp` functions that ran in the
