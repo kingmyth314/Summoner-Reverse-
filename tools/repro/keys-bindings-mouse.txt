@@ -1,0 +1,77 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round 14 stage 2 (the keys lane, 2026-12-22), WRITTEN WITHOUT A RUN. [KeyBindings] beyond the test folders' two (S=Down,
+# Tab=S), through the player's input path (window messages -> os_wndproc -> key_mark / mouse_msg_handler -> the bindings):
+#  Q=MouseLeft and E=MouseRight (keys that act as mouse buttons: keys_msg_handler -> mouse_mark_button; Q and E then send
+#  KEY_DEAD), MouseMiddle=Space (pause), Mouse4=Tab (the side button 1 -> party_cycle), Mouse5=H (solo mode), V=M (the
+#  automap) and 0x13=I (R by its hex code -> the inventory). The witness: the state trace and the screen trace, [Debug]
+#  RustHost=0 against 1 in one exe (src/rust/notes/keys_host.md). Commands 60 frames apart or more. 1,500 frames = 25 s.
+#ini KeyBindings Q=MouseLeft
+#ini KeyBindings E=MouseRight
+#ini KeyBindings MouseMiddle=Space
+#ini KeyBindings Mouse4=Tab
+#ini KeyBindings Mouse5=H
+#ini KeyBindings V=M
+#ini KeyBindings 0x13=I
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceLast=1500
+atframe 100
+info
+party
+move 300 250
+atframe 160
+postkeydown Q
+atframe 166
+postkeyup Q
+atframe 300
+party
+move 420 260
+atframe 340
+postkeydown E
+atframe 346
+postkeyup E
+atframe 420
+party
+postmsg 207 10 01f40258
+atframe 426
+postmsg 208 0 01f40258
+atframe 480
+info
+capture kb-pause
+postmsg 207 10 01f40258
+atframe 486
+postmsg 208 0 01f40258
+atframe 560
+postmsg 20b 10020 01f40258
+atframe 566
+postmsg 20c 10000 01f40258
+atframe 640
+party
+postmsg 20b 20040 01f40258
+atframe 646
+postmsg 20c 20000 01f40258
+atframe 720
+party
+postmsg 20b 20040 01f40258
+atframe 726
+postmsg 20c 20000 01f40258
+atframe 800
+postkey V
+atframe 880
+info
+capture kb-map
+atframe 900
+postkey Esc
+atframe 980
+postkey R
+atframe 1060
+info
+capture kb-inv
+atframe 1080
+postkey Esc
+atframe 1160
+postkey Tab
+atframe 1240
+party
+atframe 1500
+info
+party

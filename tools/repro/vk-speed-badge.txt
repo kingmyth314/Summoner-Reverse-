@@ -1,0 +1,18 @@
+# testsaves/04-undead-rider.sav: the fast-mode badge ("FAST x...", modern_speed_badge / vk_post's GDI image) over the fight.
+# Round 14 stage 2 (vk_a, 2026-12-22), WRITTEN WITHOUT A RUN: the speed key held from frame 2000 to 2600 (agent mode's speedkey), with
+# captures before, during and after; under Renderer=Vulkan the badge is the Rust post pass's (notes/vk_host.md), under OpenGL gamma.cpp's.
+# Run it also with #ini Display RenderScale=0.75 / 1.5 (the badge's prepare and draw steps). 3000 frames = 50 s.
+atframe 1900
+capturefull vkb-1900
+atframe 2000
+speedkey 1
+atframe 2100
+capturefull vkb-2100
+atframe 2400
+capturefull vkb-2400
+atframe 2600
+speedkey 0
+atframe 2700
+capturefull vkb-2700
+atframe 3000
+party

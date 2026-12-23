@@ -55,6 +55,15 @@ __declspec(dllimport) int __stdcall BinkDoFrame(HBINK bink);                    
 
 #define GR_LFBWRITEMODE_565   0                      // Glide 2 GrLfbWriteMode_t
 
+#ifdef RUST_HOST_MOVIES
+// Round 14 stage 2 (movies, src/rust/notes/movies_host.md): the Rust host's movie_play / movie_blit_frame
+// (src/rust/pathfinding/src/movies.rs); these two are the C++ reference, cpp_*, which the glue (modern/rust_movies.cpp)
+// calls under [Debug] RustHost=0. Under RUST_HOST_MOVIES_RETIRED (link-build --retire movies) the functions are compiled
+// out and only the data stays.
+#define movie_play cpp_movie_play
+#define movie_blit_frame cpp_movie_blit_frame
+#endif
+
 int movie_blit_frame(HBINK bink);
 
 // ---- .bss ----------------------------------------------------------------------------------------------
@@ -63,6 +72,11 @@ extern HBINK movie_bink_handle;
 #else
 HBINK movie_bink_handle;                             // 0x26b63e4
 #endif   // data-to-rust
+
+#ifdef RUST_HOST_MOVIES
+// The Rust host's view of this unit's data (movie_gl_pixels and movie_gl_bitmap are file statics).
+extern "C" void **mv_bink_handle_ptr() { return (void **)&movie_bink_handle; }
+#endif
 
 #ifdef FIXED_BUILD
 // FIXED_BUILD: movies MoviesOpenGL (not a numbered bug; docs/fixed-build.md): movies under OpenGL. The original copies each frame into the locked back
@@ -88,6 +102,11 @@ extern int movie_gl_bitmap __asm__("vsdk_unnamed_movie_0x5172f0$_ZL15movie_gl_bi
 static unsigned char *movie_gl_pixels;
 static int movie_gl_bitmap = -1;
 #endif   // data-to-rust
+#ifdef RUST_HOST_MOVIES
+extern "C" unsigned char **mv_gl_pixels_ptr() { return &movie_gl_pixels; }
+extern "C" int *mv_gl_bitmap_ptr() { return &movie_gl_bitmap; }
+#endif
+#ifndef RUST_HOST_MOVIES_RETIRED
 
 // FIXED_BUILD: movies MovieSurfaceFormat (not a numbered bug; docs/future/dgvoodoo.md): the original copies the frame
 // as RGB565 into the locked Direct3D back buffer whatever its format. Fullscreen asks for a 16-bit mode, but the window
@@ -115,7 +134,9 @@ static void movie_gl_release()
     delete[] movie_gl_pixels;
     movie_gl_pixels = NULL;
 }
+#endif   // RUST_HOST_MOVIES_RETIRED
 #endif
+#ifndef RUST_HOST_MOVIES_RETIRED
 
 // 0x5172f0  Confidence: exact (VC6 8966 byte match, w1 / D11001: the missing window is an early return and the
 // path buffer is declared after it, which puts the File at [esp] as in the original; D5607). The File
@@ -256,3 +277,8 @@ next:
     }
     return 1;
 }
+#endif   // RUST_HOST_MOVIES_RETIRED
+#ifdef RUST_HOST_MOVIES
+#undef movie_play
+#undef movie_blit_frame
+#endif
