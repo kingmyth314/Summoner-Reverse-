@@ -47,7 +47,7 @@ the C++ (**Observed 2026-12-22:** the first difftest run found 335 differences, 
 |---|---|---|
 | 1 | `gr::ui_set_clip` passes x + shift + 1 to gr::set_clip when the shift is not 0 (the forwarding only: the screen trace's clip record keeps the right arguments and shift; the interface draws inside the clip, which is their origin) | PixTrace / GrTrace of `features-widescreen-keys` (a 1600x900 game) |
 | 2 | the autosave's description says slot + 1 (the file name stays right) | FileTrace (the save file's bytes) of `features-autosave-levels` |
-| 3 | the experience multiplier truncates instead of rounding | the state trace's experience in `features-cheats-fight` (XpMultiplier=1.3) |
+| 3 | the experience multiplier truncates instead of rounding | the state trace's experience in `features-cheats-fight` (XpMultiplier=1.25) |
 
 The fault is read once through the Rust's own ini reader and not logged into experimental.log (a witness).
 
@@ -55,7 +55,10 @@ The fault is read once through the Rust's own ini reader and not logged into exp
 XpMultiplier=1.5; neither showed (PixTrace, GrTrace and the state trace identical to RustHost=0). In the 1600x900 game the HUD draws inside a
 clip that carries the shift, so the draws' own shift is 0, and the one `ui_gr_bitmap` call (the map's You-R-Here.tga) is in a side panel
 (no x shift): the fault's condition never held. The awards in the fight were 250, and 250 x 1.5 = 375 has nothing to round. Fault 1 moved
-to the clip, the scenario to 1.3 (250 x 1.3f is 324.99998: 325 rounded, 324 truncated).
+to the clip, the scenario to 1.3; that was wrong too (Observed, the second fault runs on d01b610b: the state trace's experience 102325 both
+ways): 250 x 1.3f is 324.99998808 in double, which rounds to 325.0 when it is stored as the float `v`, so there is nothing to round. Now 1.25
+(312.5: 313 rounded, 312 truncated). The same runs caught fault 1 (PixTrace, GrTrace, GlTrace and the screen trace differ); fault 2's pair ran
+in a test folder that held 32 savegames, where the game's own limit skips every autosave in both hosts ("skipped ... 32 savegames").
 
 ## The difftest
 

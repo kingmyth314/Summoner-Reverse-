@@ -5,7 +5,8 @@
 # the older (autosave1); then 62 s of play for the timed save (AutosaveMinutes=1; the timer restarts at each autosave). FileTrace
 # shows each file written; experimental.log the waits, the slot and the description (the clock is the repeatable runs' fixed one,
 # modern_repro_time, in both hosts). LEAVES autosave1.sav and autosave2.sav IN savetest\: list the folder before and after and move or
-# delete exactly the new files by name. Compare RustHost=0 with 1 in one --rust exe, and settled with --rust: state, FileTrace,
+# delete exactly the new files by name. Run it in a folder with fewer than 30 *.sav in savetest\ (the game's own
+# limit: no autosave once there are 32 savegames, so a fuller folder only logs "skipped"). Compare RustHost=0 with 1 in one --rust exe, and settled with --rust: state, FileTrace,
 # experimental.log (without the tick column). 7,500 frames = 125 s.
 #ini Experimental Autosave=1
 #ini Experimental AutosaveOnLevelChange=1
