@@ -10,6 +10,7 @@
 // 0x2f54708-0x2f5471b (the last lookup record, the pending lookup, the "" literal 0x2f54718); the
 // DirectSound buffers follow at 0x2f54720.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <winsock.h>
 #include <process.h>
 #include <stdio.h>
@@ -449,3 +450,4 @@ void http_resolve_host(void *p)
     }
     free(l);
 }
+#endif // RUST_MP_STUB_RETIRED

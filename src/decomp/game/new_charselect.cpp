@@ -13,6 +13,7 @@
 // has the focus, mp_charselect_info_open = the info panel is open (button table flag 8 = entry belongs to
 // the panel).
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
@@ -139,6 +140,9 @@ bool mp_charselect_cursor_on;                                     // 0x5bc3f4
 // 0x4063d0 init_realtimetimer_5bc378_thunk (jmp, entry 10). Confidence: exact.
 // 0x4063e0 init_realtimetimer_5bc378 (mp_charselect_cursor_timer). Confidence: exact.
 
+#ifdef RUST_MP_SHARED
+#define mp_charcreate_load_bitmaps cpp_mp_charcreate_load_bitmaps
+#endif
 // 0x4063f0  Confidence: exact. Same loader as gamecreate_load_bitmaps; entries 0 (background) and 19 (info
 // panel background) are marked always drawn. The scrollbar tile is scaled without rounding.
 void mp_charcreate_load_bitmaps()
@@ -179,6 +183,9 @@ void mp_charcreate_load_bitmaps()
     mp_charselect_scrollbar_bm_w = (int)(mp_charselect_scrollbar_bm_w * scale);
     mp_charselect_scrollbar_bm_h = (int)(mp_charselect_scrollbar_bm_h * scale);
 }
+#ifdef RUST_MP_SHARED
+#undef mp_charcreate_load_bitmaps
+#endif
 
 // 0x406590  Confidence: exact (VC6 byte match, m-1020 w9; was likely) (list 0 stores scroll 0 / selection -1 twice, before and after the strlen
 // test; written out twice. The clamp is "> 0 ? s : 0" here and "< 0 ? 0 : s" in mp_char_create: setle vs
@@ -1202,3 +1209,4 @@ mp_char_profile *mp_charselect_get_selected_profile(bool validate)
         return (mp_char_profile *)(mp_player_file_read_summary(rec->name, rec->filename) ? 0 : rec);
     return (mp_char_profile *)rec;
 }
+#endif // RUST_MP_STUB_RETIRED

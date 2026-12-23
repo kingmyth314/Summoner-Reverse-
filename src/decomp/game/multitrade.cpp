@@ -13,6 +13,7 @@
 // Every handler first checks that the packet is for cur_character (its net handle); the host forwards the
 // others. All senders send to the server, or broadcast when they are the host.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include "vsdk/os/timestamp.h"
 #include "vsdk/localize/localize.h"
@@ -603,3 +604,4 @@ void mp_handle_it_stat(ubyte *data, void *from)
         mp_trade_request_timer.SetTimeout(MP_TRADE_QUERY_PERIOD);
     }
 }
+#endif // RUST_MP_STUB_RETIRED

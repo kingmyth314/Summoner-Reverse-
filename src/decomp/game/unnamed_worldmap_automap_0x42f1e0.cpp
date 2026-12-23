@@ -129,6 +129,7 @@ char state7_message[1024];                    // 0x5f9e74
 
 // ---- PXO login --------------------------------------------------------------------------------------
 
+#ifndef RUST_MP_STUB_RETIRED   // multiplayer only: link-build --retire mp_stub (src/rust/notes/mp_shared.md)
 // 0x42f1e0  Confidence: exact. The stored login (HKLM\...\THQMultiplay Login / Password); without both
 // the state is 1, else the request goes out (state 3, 2 when pxo_login_request refuses at once). The
 // reply buffer is cleared up to 10 of its 12 bytes.
@@ -143,6 +144,7 @@ void pxo_read_login()
     memset(pxo_login_reply, 0, 10);
     pxo_login_state = pxo_login_request(&pxo_login_info, pxo_login_reply) ? 3 : 2;
 }
+#endif // RUST_MP_STUB_RETIRED
 
 #ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AUTOMAP
@@ -158,6 +160,7 @@ void pxo_login_reset()
 #endif
 #endif // RUST_AUTOMAP_RETIRED
 
+#ifndef RUST_MP_STUB_RETIRED   // multiplayer only: link-build --retire mp_stub (src/rust/notes/mp_shared.md)
 // 0x42f290  Confidence: exact. 0 logged in, 1 no account, 2 cannot contact the server, 3 busy, 4 invalid
 // user name (multi.h); every final answer resets the state.
 int pxo_login_step()
@@ -190,6 +193,7 @@ int pxo_login_step()
     }
     return 0;
 }
+#endif // RUST_MP_STUB_RETIRED
 
 // ---- world map location markers -----------------------------------------------------------------
 

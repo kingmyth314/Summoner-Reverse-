@@ -10,6 +10,7 @@
 // but this one is not proven), so a placeholder; the header is vsdk/inetfile/inetgetfile.h. Callers: the
 // version check (new_int_multi_update.cpp) and the PXO chat banners (new_pxochat.cpp), multiplayer only.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <direct.h>
 #include <windows.h>
@@ -203,3 +204,4 @@ int InetGetFile::GetBytesIn()
 // 0x51bb30 http_get__scalar_deleting_dtor: `delete http`'s helper (~http_get, then operator delete when
 // bit 0 of the flag is set). Compiler-generated. Confidence: exact.
 // 0x51bb50 ftp_get__scalar_deleting_dtor: the same for ftp_get. Compiler-generated. Confidence: exact.
+#endif // RUST_MP_STUB_RETIRED

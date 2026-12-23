@@ -12,6 +12,7 @@
 // one of the elevator navpoints. The callbacks move the local player's character (and its summon) to the
 // player start group (level_entry_point) of the chosen floor and restore the entry point afterwards.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include "vsdk/localize/localize.h"
 #include "engine/objects/living_entity.h"
 #include "engine/ai/ai.h"
@@ -240,3 +241,4 @@ void ui_screen_stop_player()
         mp_send_swi_ndir();
     }
 }
+#endif // RUST_MP_STUB_RETIRED

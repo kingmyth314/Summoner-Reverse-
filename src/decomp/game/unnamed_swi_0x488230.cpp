@@ -11,6 +11,7 @@
 // broadcasts them with its local handles. The handlers map the handle the same way (the host: its own
 // handle; a client: the net handle map), let the AI do the move and, on the host, forward the packet.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/math/vector.h"
@@ -355,3 +356,4 @@ void mp_handle_swi_hide(ubyte *data, void *from)
             mp_forward_cur_packet_buffered(from);
     }
 }
+#endif // RUST_MP_STUB_RETIRED

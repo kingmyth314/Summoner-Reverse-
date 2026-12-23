@@ -10,6 +10,7 @@
 // Data: .data 0x59d3c4-0x59d41b (the accepted checksums, the warning, "%s_m1"; "**" 0x58e0c8 is pooled),
 // .bss 0x24794bc-0x2479727 (multi_chattracker.cpp's starts at 0x2479728).
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include <winsock.h>
@@ -379,3 +380,4 @@ void tracker_frame()
             tracker_query_listed_games(list);
     }
 }
+#endif // RUST_MP_STUB_RETIRED

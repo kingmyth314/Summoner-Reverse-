@@ -17,6 +17,7 @@
 // nw_NewReceiveReliable 0x518bb0, nw_NewSendReliable 0x518d70, nw_NewCloseSocket 0x5191c0 (decomp76, D5806),
 // net_get_reliable_socket_status 0x5193a0 and net_get_reliable_socket_ping 0x5193f0 (decomp74, D5610).
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <windows.h>
 #include <winsock.h>
 #include <stdio.h>
@@ -1088,3 +1089,4 @@ void nw_flush_receive()
         }
     }
 }
+#endif // RUST_MP_STUB_RETIRED

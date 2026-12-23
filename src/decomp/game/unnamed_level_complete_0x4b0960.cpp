@@ -141,6 +141,7 @@ void mp_mark_difficulty_complete(int difficulty)
 #undef mp_mark_level_complete
 #undef mp_mark_difficulty_complete
 #endif
+#ifndef RUST_MP_STUB_RETIRED   // multiplayer only: link-build --retire mp_stub (src/rust/notes/mp_shared.md)
 // 0x4b0b50  Confidence: exact (VC6 byte match, m-1019 w3; was likely; jump table 0x4b10e4 over the 26 level_table indices; each boss case has
 // its own living-list loop with an inline strcmp, the found case is tail-merged). The levels without a
 // boss are completed at once.
@@ -252,7 +253,9 @@ found:
 boss:
     mp_level_boss = c;
 }
+#endif // RUST_MP_STUB_RETIRED
 
+#ifndef RUST_MP_STUB_RETIRED   // multiplayer only: link-build --retire mp_stub (src/rust/notes/mp_shared.md)
 // 0x4b1150  Confidence: exact. A boss that is not found leaves mp_level_boss NULL, which counts as dead.
 void mp_level_complete_check()
 {
@@ -265,6 +268,7 @@ void mp_level_complete_check()
     if (mp_level_index == MP_FINAL_LEVEL)
         mp_mark_difficulty_complete(mp_game_difficulty);
 }
+#endif // RUST_MP_STUB_RETIRED
 
 #ifdef RUST_GAME_MISC
 #define mp_mark_level_complete cpp_mp_mark_level_complete

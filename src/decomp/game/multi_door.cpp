@@ -16,6 +16,7 @@
 // (door_info +0x58); the unlock is only the savegame two-stage locked flag, so "This door already
 // unlocked." (result 2, lock == 0) is reached only by doors that had no lock to begin with.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/math/vector.h"
@@ -182,3 +183,4 @@ void mp_send_door_lockpick(mp_player *p, int lobj_index, int result)
     else
         multi_send_packet(data, packet_size, p, 0);
 }
+#endif // RUST_MP_STUB_RETIRED

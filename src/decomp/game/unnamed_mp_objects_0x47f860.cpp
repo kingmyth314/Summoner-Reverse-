@@ -15,6 +15,7 @@
 // The host sends its local handles; a client sends net handles (mp_handle_to_net) and maps received ones
 // through mp_net_handle_map (mp_local_handle_from_net / mp_obj_from_net_handle).
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <math.h>
 #include "vsdk/math/vector.h"
@@ -857,3 +858,4 @@ void mp_handle_forcepr(ubyte *data, void *from)
         c->frametime = reported_frametime;
     }
 }
+#endif // RUST_MP_STUB_RETIRED
