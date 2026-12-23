@@ -69,3 +69,9 @@ every one with `MovieTrace=1` and `MovieSilent=1` (every O line says "silent"): 
 - Host traces identical except writer-credits-mainmenu set against the others: the focus lines only (parallel runs; game2's note to the lead).
 
 Not run here (movie sound): the desk block's runs in `R14\lead\desk2.md` (the waveOut path, drops under focus loss, fault 1 heard).
+
+## Round 15: the Rust Bink decoder (2026-12-23)
+
+`[Debug] MovieDecoder=rust` (default `ffmpeg`) makes the Rust host decode the movies itself and load no FFmpeg DLL: notes
+[bink_decoder.md](bink_decoder.md). The FFmpeg path above is unchanged; the Rust path is the trailing part of `bink.rs` (the handle
+gets a `rs` pointer, null on FFmpeg) and the three decoder files `bink_dec.rs`, `bink_audio.rs`, `bink_rgb.rs`.
