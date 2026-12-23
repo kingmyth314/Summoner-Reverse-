@@ -53,7 +53,19 @@ two MovieTrace files (14,249 lines, 3,963 audio blocks) and logs byte for byte; 
 - `--retire host_movies`: `unresolved 0; multiply defined 0`; link-build: ".text kept modern/bink.cpp 0, vsdk/unnamed_movie_0x5172f0.cpp 40"
   (the 40 bytes are the three data accessors).
 
-## In the game
+## In the game (game2's acceptance, 2026-12-22 23:47, Observed)
 
-Asked of game2 (`R14\game2\requests.md`) and the desk block (`R14\lead\desk2.md`): see the lane's report in the round folder; results
-are added here when they come back.
+27 windowed runs of the exes of 2f69544a (settled `SETTLE_UNINIT`, `--rust`, `--rust` with `RustHost=0` = "h0", `--retire host_movies`),
+every one with `MovieTrace=1` and `MovieSilent=1` (every O line says "silent"): **passed**.
+- **OpenGL**, writer-states-credits-debughelp, writer-credits-mainmenu (geeks.bik twice), writer-r9-help-credits, writer-2d-credits-fades: the
+  movie trace byte-identical set = rust = h0 = ret (geeks.bik: 4,548 F lines, 3,483 audio blocks, 0 dropped); the judge's 16 comparisons
+  (state, Pix, Gl, Gr, tables, files, globals, start-up, screen, sound, captures) all identical.
+- **Vulkan**, writer-states-credits-debughelp: the same, 4 of 4.
+- **The intro** (writer-gameplay-join with `SkipIntroMovies=0`, the desk's tools that do not press Esc): vlogo.bik, 416 frames, 319 audio
+  blocks, set = rust = h0, 3 of 3. eaxlogo.bik did not play (as in the desk block; Unknown why, probably EAX off).
+- **Faults**, each against rust: 1 (channels) only A lines differ, every other trace identical (the forwarding alone); 2 (last row) F lines
+  and GlTrace at frame 1048 (the movie bitmap's upload); 3 (frame skipped) one F line fewer, GlTrace and GrTrace at frame 1048. The
+  state trace identical in all three.
+- Host traces identical except writer-credits-mainmenu set against the others: the focus lines only (parallel runs; game2's note to the lead).
+
+Not run here (movie sound): the desk block's runs in `R14\lead\desk2.md` (the waveOut path, drops under focus loss, fault 1 heard).
