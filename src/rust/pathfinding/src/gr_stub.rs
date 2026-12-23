@@ -10,6 +10,12 @@ use core::sync::atomic::{AtomicBool, Ordering};
 
 extern "C" {
     fn mp_shared_cb_log(text: *const c_char);
+    fn mp_shared_cb_process_command(arg_types: i32);
+}
+
+/// The console command whee: it takes a float (and refuses anything else as before); only the Glide back end read it.
+pub unsafe extern "C" fn cmd_whee() {
+    mp_shared_cb_process_command(0x10); // ARG_FLOAT
 }
 
 macro_rules! stubs {

@@ -2199,4 +2199,7 @@ void gr_glide_flush_pipeline()
         glide_grLfbUnlock(GR_LFB_WRITE_ONLY, GR_BUFFER_BACKBUFFER);
     }
 }
+#else   // the unit's start-up objects (the console command whee), at the unit's own place in the order
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(gr_glide)
 #endif // RUST_GR_STUB_RETIRED

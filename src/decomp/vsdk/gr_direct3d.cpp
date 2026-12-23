@@ -2081,4 +2081,7 @@ void gr_d3d_flush_pipeline()
 
 // 0x53ac00 guid_equal: IsEqualGUID (objbase.h inline; called in gr_d3d_init_device), out of line at the
 // end of the object, not source here.  Confidence: exact.
+#else   // the unit's start-up objects (-fb2, -vertexfog, -rz: still in the list of command-line parameters), at the unit's own place in the order
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(gr_direct3d)
 #endif // RUST_GR_STUB_RETIRED
