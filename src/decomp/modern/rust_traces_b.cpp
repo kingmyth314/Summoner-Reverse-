@@ -42,6 +42,7 @@ extern CmdLineParam cmdline_param_port;   // game/summoner.cpp
 extern bool loading_screen_active;        // 0x609fbc (summoner/gameplay.h)
 extern float interface_pulse_time;        // 0x58bdc4 (summoner/interface/interface.h)
 
+#pragma clang diagnostic ignored "-Winvalid-offsetof"   // ui_window and CmdLineParam are classes; their offsets are fixed
 #define OFS(type, member) ((long long)offsetof(type, member))
 #define SZ(x) ((long long)sizeof(x))
 #define AD(x) ((long long)(size_t)(x))
