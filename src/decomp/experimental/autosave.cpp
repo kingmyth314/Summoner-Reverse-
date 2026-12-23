@@ -18,7 +18,7 @@
 #include <time.h>
 #include "experimental/experimental.h"
 
-#ifdef EXPERIMENTAL_BUILD
+#if defined(EXPERIMENTAL_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: features_host.md
 #include "vsdk/vsdk.h"
 #include "vsdk/vfile/file.h"
 #include "vsdk/os/frametime.h"
@@ -210,7 +210,7 @@ static bool autosave_write(const char *why)
     return true;
 }
 
-void exp_autosave_init()
+void EXP_CPP(exp_autosave_init)()
 {
     int minutes;
 
@@ -236,7 +236,7 @@ void exp_autosave_init()
             autosave_on ? "on" : "off", minutes, autosave_on_level ? 1 : 0, autosave_slots);
 }
 
-void exp_autosave_frame()
+void EXP_CPP(exp_autosave_frame)()
 {
     const char *why;
     const char *blocked;
@@ -275,7 +275,7 @@ void exp_autosave_frame()
 
 // level_load (0x438570), from state_game_enter: the level files are loaded; a pending savegame is read
 // after this (savegame::load_pending), then the game runs.
-void exp_autosave_level_loaded(bool ok)
+void EXP_CPP(exp_autosave_level_loaded)(bool ok)
 {
     if (!autosave_on)
         return;
@@ -297,7 +297,7 @@ void exp_autosave_level_loaded(bool ok)
     exp_log("autosave: level %d (%s) loaded: autosave after %.0f s in play", cur_level_index, level_filename,
             AUTOSAVE_SETTLE_SECONDS);
 }
-bool exp_autosave_enabled()
+bool EXP_CPP(exp_autosave_enabled)()
 {
     return autosave_on;
 }

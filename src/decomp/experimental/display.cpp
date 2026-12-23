@@ -32,7 +32,7 @@
 #include <stdlib.h>
 #include "experimental/experimental.h"
 
-#ifdef FIXED_BUILD
+#if defined(FIXED_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: --retire host_features (features_host.md)
 
 #include "vsdk/vsdk.h"
 #include "vsdk/os/frametime.h"
@@ -56,7 +56,9 @@ extern float interface_view_fov;      // 0x5bd818 (summoner/interface/interface.
 #define DISPLAY_REPORT_MS 5000   // the speed check line in experimental.log
 
 // Read by FrameDone (vsdk/frametime.cpp, under EXPERIMENTAL_BUILD): nonzero = carry the millisecond fraction.
+#ifndef RUST_HOST_FEATURES   // the Rust defines it (features_host.md)
 int exp_display_exact_ms;
+#endif
 
 typedef BOOL(WINAPI *display_swap_interval_proc)(int interval);
 typedef int(WINAPI *display_get_swap_interval_proc)(void);
@@ -137,7 +139,7 @@ static void display_fov_init()
             (double)game, (double)interface_view_fov, levelrender_list_cap);
 }
 
-void exp_display_init()
+void EXP_CPP(exp_display_init)()
 {
     display_fov_init();
 
@@ -181,7 +183,7 @@ void exp_display_init()
     display_report_frames = 0;
 }
 
-void exp_display_frame()
+void EXP_CPP(exp_display_frame)()
 {
     if (display_cap_dt != 0.0f && min_reported_frametime != display_cap_dt) {
         exp_log("display: min frame time was set to %.6f s; FrameRateCap puts back %.6f s", min_reported_frametime,

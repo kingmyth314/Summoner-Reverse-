@@ -18,7 +18,7 @@
 #include <string.h>
 #include "experimental/experimental.h"
 
-#ifdef FIXED_BUILD
+#if defined(FIXED_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: --retire host_features (features_host.md)
 
 #include "vsdk/vsdk.h"
 #include "vsdk/bmpman/bmpman.h"
@@ -71,7 +71,7 @@ static bool hires_packfile_size(const char *filename, int *w, int *h)
     return false;
 }
 
-void exp_bm_entries_allocated(int index, int count)
+void EXP_CPP(exp_bm_entries_allocated)(int index, int count)
 {
     int i;
 
@@ -79,7 +79,7 @@ void exp_bm_entries_allocated(int index, int count)
         hires_nominal_w[i] = hires_nominal_h[i] = 0;
 }
 
-void exp_bm_loaded(int index, int count, const char *filename, int w, int h, bool reduced)
+void EXP_CPP(exp_bm_loaded)(int index, int count, const char *filename, int w, int h, bool reduced)
 {
     int nw, nh, i;
 
@@ -98,7 +98,7 @@ void exp_bm_loaded(int index, int count, const char *filename, int w, int h, boo
     exp_log("hires: %s %dx%d drawn as %dx%d", filename, w, h, nw, nh);
 }
 
-bool exp_bm_nominal_size(int index, int *w, int *h)
+bool EXP_CPP(exp_bm_nominal_size)(int index, int *w, int *h)
 {
     if (index < 0 || index >= MAX_BITMAPS || hires_nominal_w[index] == 0)
         return false;
@@ -114,7 +114,7 @@ bool exp_bm_nominal_size(int index, int *w, int *h)
 // the same layout at 2x or 4x. Loaded in its place, with the atlas's size as the nominal size, gr_string's pixel
 // rectangles (char_x_coords / char_y_coords, widths, height) draw from it unchanged. The game's own atlas bitmap is
 // kept (gr_close_fonts frees its pixels with the font); the font just points at the other one. OpenGL only.
-void exp_font_hires(struct Font *f)
+void EXP_CPP(exp_font_hires)(struct Font *f)
 {
     char name[64];
     File file;
@@ -145,7 +145,7 @@ void exp_font_hires(struct Font *f)
     exp_log("hires: font %s draws from %s (%dx%d as %dx%d)", f->filename, name, w, h, f->bm_width, f->bm_height);
 }
 
-int exp_bm_real_point(int bm, int *x, int *y, int nominal_w)
+int EXP_CPP(exp_bm_real_point)(int bm, int *x, int *y, int nominal_w)
 {
     int index = bm_get_current_frame(bm);
     int nw, nh;

@@ -15,7 +15,7 @@
 #include <string.h>
 #include "experimental/experimental.h"
 
-#ifdef FIXED_BUILD
+#if defined(FIXED_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: --retire host_features (features_host.md)
 
 #include "vsdk/vsdk.h"
 #include "vsdk/vfile/file.h"
@@ -25,7 +25,7 @@
 #define EAX_LISTENER_FLAGS_ALL 0x3f    // EAXLISTENERFLAGS_DECAYTIMESCALE .. _DECAYHFLIMIT, EAX 2's default
 
 // level_parse_table, after eax_load_props(path) found no loose file: name is "<level>.eax".
-void exp_level_reverb(const char *name)
+void EXP_CPP(exp_level_reverb)(const char *name)
 {
     static int enabled = -1;
     if (enabled < 0)
