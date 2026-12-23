@@ -2350,10 +2350,21 @@ Before the round the toolchain moved to Node 26 and REA 7.2.0 with Ghidra 12.2 (
 - **The batch** (settled, `--rust`, `--rust-check`, `--retire` 80): settled = `--rust` = `--retire` in every repeatable trace, after a second
   run of each first difference.
   - The four scenarios that crash on every build since rounds 5 and 6 crash again, the settled build included (**Unknown** cause).
+    **Answered 2026-12-23 (round 15 step 0):** the original's behaviour, reached only through developer console commands and harness
+    shortcuts; `Sum-orig.exe` crashes the same way in all four (**Observed**): `character Joseph` (`player-console`,
+    `writer-gameplay-character`) copies a NULL name; Joseph sneaking after `max_skills` (`ai_think-stealth`) plays animation -1; and in
+    `avoidance-console` a harness `summon` 1.7 s after a dismissal, or `avoidance no_remove` during one, reads the dying summon's freed
+    data. No console exists in v1.40, so none goes into game-bugs.md (`src/rust/notes/round15-step0-unknowns.md`, item 4).
   - Table image: the path grid and door records of 25 level scenarios differ between the settled and the Rust builds, and between Rust builds,
     with the state and the pictures identical (**Inferred:** pointer bytes, the known class).
   - `--rust-check` only: `keys-bindings-mouse` makes one extra random call from frame 423, and `writer-ls-jadetemple-v2` differs in pixels at
     frames 6,420 and 6,480, each in 3 of 3 runs. Neither shows in `--rust` or the rehearsal exe (**Unknown** cause).
+    **Answered 2026-12-23 (round 15 step 0):** `keys-bindings-mouse` was the check glue: a mouse button bound to a key (`MouseMiddle=Space`)
+    went through `modern_mouse_button` on the C++ side and again on the Rust side, so the pause toggled on and off; the call is now a recorded
+    world call and `--rust-check` equals `--rust` (**Observed**). `writer-ls-jadetemple-v2` is the original's loading screen, whose progress
+    callback runs every 100 ms of wall clock: the slower check exe drew one more loading frame after the world map's load, which moved the
+    fade-in one frame ahead (pixels at most 3 levels brighter; **Observed** in the GrTrace and the code). Not a port difference
+    (`src/rust/notes/round15-step0-unknowns.md`).
   - The test runner's cleanup deleted 113 scenarios' traces mid-run; 85 were run again on all four builds, the other 28 judged from its first pass.
 - **Dual mode** (`RustTraces=2`, 100 scenarios): 990 of 990 C++/Rust file pairs identical; the repeatable-run check 0 differences.
 - **Vulkan:** 30 scenarios with `repro-run --vkvalidate` (new): 0 errors and 0 warnings in 60 of 60 runs.
@@ -2381,14 +2392,28 @@ Before the round the toolchain moved to Node 26 and REA 7.2.0 with Ghidra 12.2 (
 - vk_b's first Rust took two buffers from the C heap where the C++ uses the game's `operator new`; unused bytes of the model pools then differed
   in the globals image. Fixed.
 - gl2's fault 1 (a wrong blend factor) also changed the game state of `walk-masad` from frame 3,022 (**Unknown** why).
+  **Round 15 step 0 (2026-12-23): not reproduced.** On 60b12cbb, `RustGlFault=1` against no fault in three pairs, the last with gl2's instruments:
+  every picture differs, the state trace is identical in all 4,800 frames (**Observed**). The game reads pixels back only for the save thumbnail
+  and screenshots. What made gl2's one run diverge stays **Unknown**; candidates (**Inferred**): the original's wall-clock paths, the loading
+  screen's 100 ms callbacks and the DirectSound play position, which a slower drawing shifts
+  (`src/rust/notes/round15-step0-unknowns.md`, item 3).
 - The keys watcher, in the C++ and kept: an ignored `[ConsoleKeys]` line is logged at each reload, and that log write starts the next reload.
 - glslc cannot write an output path over 260 characters; `build.rs` now writes a short temporary file. Keep build folders short.
 - `repro-run --vkvalidate` turns `Mode=Exclusive` into a window, so validation never sees exclusive mode.
 - Under `RustHost=0` a Vulkan host trace ends without the `vkReleaseFullScreenExclusiveModeEXT shutdown` line (and at 1080 without the desktop
   mode line); the settled build and `--rust` write both, and the desktop's mode did come back (**Unknown** cause).
+  **Cause found 2026-12-23 (round 15 step 0): a port bug, fixed.** Every `RustHost=0` Vulkan run, windowed too, crashed at exit (no at-exit
+  report lines either): the C++ `vk_shutdown` clears `vk_render_done` with 16-byte aligned stores, and the Rust definition of that shared array
+  was only 8-aligned (**Observed** with lldb). The crash came before the release and the desktop-mode lines; Windows restored the mode. Both
+  shared arrays are now `#[repr(C, align(16))]`; windowed `RustHost=0` exits normally and equals `RustHost=1` (**Observed**); the exclusive
+  runs wait for the desktop block (`src/rust/notes/round15-step0-unknowns.md`, item 2).
 - The exclusive mode change's fields are 0x580000 (the block plan said 0x5c0000).
 - `eaxlogo.bik` never plays in either host, in either block (**Unknown**).
 - `Antialiasing=4` is not repeatable even between two runs of the settled build, under OpenGL and Vulkan: it is left out of byte comparisons.
+- **Added 2026-12-23 (round 15 step 0):** the round's four Unknowns that needed the C++ or check mode were looked into; the answers stand under
+  their entries above (two `--rust-check`-only differences, the four crashes, `walk-masad`, the Vulkan exit). Two were ours and are fixed: the
+  input glue's doubled key and the Vulkan shared arrays' alignment. One more class to census: Rust-defined arrays that C++ clears or copies
+  with aligned stores (`src/rust/notes/round15-step0-unknowns.md`).
 - After the second desktop block's exclusive 1080 Vulkan run (14:37) every audio endpoint of the test machine read "not present"; the last seven
   runs had no DirectSound. Not a build difference (**Unknown** cause; the display mode change is suspected).
 
