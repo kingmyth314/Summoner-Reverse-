@@ -62,6 +62,11 @@ static const unsigned char fn_checked[F_COUNT] = {
 
 // ---- The item object pool's construction (before main) --------------------------------------------------------------
 
+#ifdef RUST_OBJECTS_RETIRED
+// link-build --retire objects (round 15, 2026-12-23): the loop is Rust (rs_startup_item_obj_pool, startup/objects.rs), at the same place.
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(item_obj_pool)
+#else
 static bool construct_item_obj_pool()
 {
     unsigned char *p = (unsigned char *)item_obj_pool;
@@ -70,6 +75,7 @@ static bool construct_item_obj_pool()
     return true;
 }
 static bool item_obj_pool_constructed = construct_item_obj_pool();
+#endif
 
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
@@ -130,6 +136,7 @@ static void rust_objects_atexit()
     report_extra(extra, sizeof extra);
     rg_report(&M, &fmt, check_build, "at exit", extra);
 }
+#ifndef RUST_OBJECTS_RETIRED   // reads the Rust's data from C++
 // The layout of the Rust-owned data against the C++ declarations (objects-design.md, section 4).
 static void layout_check()
 {
@@ -142,6 +149,7 @@ static void layout_check()
             r[0], r[1], r[4], r[3], r[2], sizeof(obj_slots), sizeof(item_obj_pool), sizeof(item_obj), sizeof(obj_slot),
             (void *)obj_slots, (void *)item_obj_pool, (int)item_obj_pool_constructed);
 }
+#endif // RUST_OBJECTS_RETIRED
 void rust_objects_frame()
 {
     static rg_ticker tick;
@@ -156,7 +164,9 @@ void rust_objects_frame()
         else
             exp_log("rust objects: --rust: the %d functions of objects.cpp run in Rust; Rust owns the object slots and "
                     "the item object pool", F_COUNT);
+#ifndef RUST_OBJECTS_RETIRED
         layout_check();
+#endif
         break;
     }
     case 2: {
@@ -353,5 +363,8 @@ void objects_do_frame() { TRACE(F_DO_FRAME, rs_objects_do_frame(), cpp_objects_d
 void objects_delete_marked() { TRACE(F_DELETE_MARKED, rs_objects_delete_marked(), cpp_objects_delete_marked()); }
 void living_entities_move_all() { TRACE(F_MOVE_ALL, rs_living_entities_move_all(), cpp_living_entities_move_all()); }
 void objects_update_frame() { TRACE(F_UPDATE_FRAME, rs_objects_update_frame(), cpp_objects_update_frame()); }
+#ifdef RUST_OBJECTS_RETIRED
+obj::~obj() { rs_obj_dtor(this); }   // link-build --retire objects (round 15): the C++ body (empty) is compiled out
+#endif
 
 #endif // RUST_OBJECTS
