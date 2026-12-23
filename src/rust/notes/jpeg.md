@@ -12,15 +12,17 @@ them, 24 C files of release 6b (link-build's `jpegObjs`). The Rust module `src/r
 is a translation of 22 of them (the file table in docs/credits.md); jcphuff.c (progressive) and jctrans.c (transcoding) are left out,
 since nothing in the game reaches them (Observed: the writer sets no scan script and calls no jpeg_write_coefficients).
 
-| Rust | C | lines |
-|---|---|---|
-| `host_jpeg.rs` | the public names, `[Debug] RustHost`, the faults, the layout table's export | |
-| `host_jpeg/types.rs` | jpeglib.h's structures, 64-bit, `int` boolean, `long` 32 bits; size and offset asserts | |
-| `host_jpeg/err.rs`, `messages.rs` | jerror.c, jerror.h (the 124 messages generated from jerror.h, unchanged) | |
-| `host_jpeg/mem.rs` | jmemmgr.c + jmemnobs.c: two pools, malloc, nothing zeroed | |
-| `host_jpeg/api.rs` | jcapimin, jcapistd, jcomapi, jcparam, jdatadst | |
-| `host_jpeg/master.rs` | jcmaster, jcinit; the encoder's state `Enc` | |
-| `host_jpeg/marker.rs`, `prep.rs`, `coef.rs`, `dct.rs`, `huff.rs` | jcmarker; jccolor, jcsample, jcprepct, jcmainct; jccoefct; jcdctmgr and the three DCTs; jchuff | |
+| Rust | C |
+|---|---|
+| `host_jpeg.rs` | the public names, `[Debug] RustHost`, the faults, the layout table's export |
+| `host_jpeg/types.rs` | jpeglib.h's structures, 64-bit, `int` boolean, `long` 32 bits; size and offset asserts |
+| `host_jpeg/err.rs`, `messages.rs` | jerror.c, jerror.h (the 124 messages generated from jerror.h, unchanged) |
+| `host_jpeg/mem.rs` | jmemmgr.c + jmemnobs.c: two pools, malloc, nothing zeroed |
+| `host_jpeg/api.rs` | jcapimin, jcapistd, jcomapi, jcparam, jdatadst |
+| `host_jpeg/master.rs` | jcmaster, jcinit; the encoder's state `Enc` |
+| `host_jpeg/marker.rs`, `prep.rs`, `coef.rs`, `dct.rs`, `huff.rs` | jcmarker; jccolor, jcsample, jcprepct, jcmainct; jccoefct; jcdctmgr and the three DCTs; jchuff |
+
+About 3,900 lines of Rust (comments and the layout table included) for 8,337 of C (the 22 files, comments included).
 
 How it is built: the C library's module objects (`cinfo->master`, `->main` ...) become one Rust object `Enc` behind `cinfo->master`
 (the other links stay NULL: no caller reads them). The C's method pointers inside the library become Rust `match`es; the pointers a
@@ -64,7 +66,15 @@ difftest's mutants 17 and 18 (the "obvious" all-f32 forms) are caught, so the di
 
 ## Results
 
-(filled in below as the checks run)
+| Check | Result (Observed 2026-12-22) |
+|---|---|
+| layout | 122 field offsets and sizes of the five public structures: the C header's `offsetof` = the Rust's `offset_of!` |
+| difftest, seed 1 | 3,000 cases (990 with the game's calls, half of those through the public names under each `RustHost`), 137 MB of JPEG: 0 differences (files, computed parameters, warnings) |
+| faults | 1, 2 and 3 each caught at the first case (1: from byte 25, the DQT; 2: 3 bytes short; 3: 1 byte short) |
+
+The first runs reported "differences" in the parameter snapshots only, never in a file: the snapshot hashed bytes neither library writes
+(the Huffman tables' `huffval` past the symbol count; the MCU fields of components not in the current scan), which are malloc's leftovers
+on both sides. The snapshot now leaves them out.
 
 ## Times
 
