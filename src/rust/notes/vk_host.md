@@ -38,7 +38,7 @@ gives vk.h C linkage). Under the retire row (`retired_host_vk_device`) no `cpp_*
 **What stays as it was.** The log lines: the Rust formats each line with the C++'s `_vsnprintf` through the glue (`vkh_fmt`, 1,023 bytes as
 `vk_log`) and logs it with `modern_log("vulkan: %s")`, so `summonerfix.log` gets the same bytes, and `repro-run --vkvalidate` counts the
 Rust's validation messages as the C++'s (the debug callback is `extern "system"`, counts errors into `vkc.validation_errors` and logs the first
-200). The host trace's three `vkReleaseFullScreenExclusiveModeEXT` lines and the acquire line: the same text through `modern_host_trace("%s")`.
+200). (Since round 15, 2026-12-23, the Rust formats these lines itself and `vkh_fmt` is gone: [format.md](format.md).) The host trace's three `vkReleaseFullScreenExclusiveModeEXT` lines and the acquire line: the same text through `modern_host_trace("%s")`.
 The shaders: build.rs's glslc words, which `tools/host-ffi-check.mjs` compares with the C++ exe's (helper_b, step 0). No allocation through
 the game's `operator new`: the layer and extension lists use `malloc` / `free` as the C++'s `new[]` did; read-backs `malloc`.
 

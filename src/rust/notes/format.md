@@ -37,9 +37,13 @@ with variadic arguments (`console_printf`, `TextBuffer_printf`).
   a `%` at the end of the format prints nothing. Digits after a `*` replace it (`%*5d`).
 - **Invalid** (the runtime's handler ends the process; with a handler set the text is empty and the result -1): `%n`; an integer with
   `L`, `w` or `T`; two sizes in a row (`%hld`).
+  But an `I` that is neither `I32` nor `I64` and stands before another size is skipped: `%Ihd` is `%hd`.
 - `sscanf` does not go back: `1e+x` is no number for it, while `atof` reads 1. `%d` reads 64 bits and stores the low 32, so
   99999999999 becomes 1215752191; `atoi` stops at 2147483647.
 - `strtol` of `0x` without a digit is no number (the end pointer stays at the start).
+- **Reading has one slip, reproduced here**: a text with 1 to 9 decimals that lies exactly half way between two numbers goes to the upper one, even
+  when the lower one is even, if the fraction's shifted numerator needs more than 32 bits. `50358.931640625` read as a float gives 0x4744b6ef,
+  not 0x4744b6ee. Every other exact tie goes to the even one.
 
 ## Where it is bounded and C is not
 
