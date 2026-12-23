@@ -8,6 +8,7 @@
 //! calls from both languages); they hand the same events to both writers.
 //!
 //! - `sound`: modern/sound_trace.cpp's log ([Debug] SoundTrace);
+//! - `hooks` (round 15): the public names of the sound library's functions, which call `sound` around the bodies;
 //! - `file`: modern/file_trace.cpp ([Debug] FileTrace: the files written and the parsed tables);
 //! - `globals`: modern/globals_image.cpp ([Debug] GlobalsImage, the second form);
 //! - `startup`: modern/startup_lists.cpp ([Debug] StartupLists);
@@ -29,6 +30,8 @@ pub mod layout_values;
 pub mod sys;
 #[cfg(not(test))]
 pub mod sound;
+#[cfg(not(test))]
+pub mod hooks;
 #[cfg(not(test))]
 pub mod file;
 #[cfg(not(test))]

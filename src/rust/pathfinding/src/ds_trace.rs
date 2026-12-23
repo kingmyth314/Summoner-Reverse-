@@ -20,7 +20,8 @@
 //! passed to both writers): read twice, a frame that changes between the two writers' reads (the timer thread) would differ.
 //!
 //! Planted faults for the dual-mode check, `[Debug] RustDsTraceFault=1..3` (test only): 1 the block hashes start from a wrong
-//! seed, 2 the `blk` / `wrt` lines leave out their block number, 3 every call line's frame is one too high.
+//! seed, 2 the `blk` / `wrt` lines leave out their block number, 3 every call line's frame is one too high; 4 (round 15) each handle's
+//! id counts by two (the `blk` / `wrt` lines, the id comparison of host_ds/state.rs).
 #![allow(non_upper_case_globals, clippy::missing_safety_doc)]
 
 use core::cell::UnsafeCell;
@@ -39,6 +40,12 @@ extern "C" {
     fn fwrite(p: *const c_void, size: usize, n: usize, f: *mut c_void) -> usize;
     fn fflush(f: *mut c_void) -> c_int;
     fn setvbuf(f: *mut c_void, buf: *mut c_char, mode: c_int, size: usize) -> c_int;
+}
+// Round 15: the --retire build has no ds_shims.cpp; the host's names directly.
+#[cfg(feature = "retired_ds_trace")]
+use super::host_api::{dir as ds_trace_host_dir, ini_int as ds_trace_host_ini_int, ini_str as ds_trace_host_ini_str, log as ds_trace_host_log};
+#[cfg(not(feature = "retired_ds_trace"))]
+extern "C" {
     // The host's settings and log (modern/modern.h, C++ until stage 2): extern "C" wrappers in modern/ds_shims.cpp.
     fn ds_trace_host_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
     fn ds_trace_host_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
@@ -329,7 +336,8 @@ pub unsafe extern "C" fn rs_ds_trace_line_locked(epochs: c_int, pre: *const c_ch
 /// already in the table keeps its id; a full table (512) takes no more (as the C++ `ds_handle_add`). The lock held.
 #[no_mangle]
 pub unsafe extern "C" fn rs_ds_trace_handle_add_locked(kind: c_char, h: *const c_void) {
-    if ON.load(Ordering::Relaxed) == 0 || h.is_null() {
+    // (since round 15 the shims' table, so not only while the log is on)
+    if h.is_null() {
         return;
     }
     let s = st();
@@ -346,17 +354,21 @@ pub unsafe extern "C" fn rs_ds_trace_handle_add_locked(kind: c_char, h: *const c
     }
     if free_at < HANDLES {
         let c = &mut s.kind_count[(k8 & 127) as usize];
-        *c += 1;
+        *c += if s.fault == 4 { 2 } else { 1 };
         s.handles[free_at] = Handle { h: hv, kind: k8, id: *c, blk: B0, wrt: B0 };
     }
+}
+
+/// The id of a handle in the table, 0 when it is not there (the C++ `ds_handle_id`). The lock held.
+#[no_mangle]
+pub unsafe extern "C" fn rs_ds_trace_handle_id_locked(kind: c_char, h: *const c_void) -> c_int {
+    let (k8, hv) = (kind as u8, h as usize);
+    st().handles.iter().find(|x| x.h == hv && x.kind == k8).map_or(0, |x| x.id)
 }
 
 /// The lock held.
 #[no_mangle]
 pub unsafe extern "C" fn rs_ds_trace_handle_remove_locked(kind: c_char, h: *const c_void) {
-    if ON.load(Ordering::Relaxed) == 0 {
-        return;
-    }
     let s = st();
     let (k8, hv) = (kind as u8, h as usize);
     for x in s.handles.iter_mut() {

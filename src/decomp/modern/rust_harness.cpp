@@ -12,7 +12,9 @@
 //      check (both sides read the same state at the same moment; the files must be equal but for "# cost" lines).
 //      Frame mode's line expansion is compared too (agent.cpp calls rs_harness_expand_check for each script line).
 // --rust-check makes 2 the default.
-// The rand / srand of repro.cpp (thread_local state, read by every module's check mode) stay C++ in all three.
+// Round 15 (2026-12-23, src/rust/notes/harness_r15.md): rand / srand, the save screen's clock, the file dates and the planted crash
+// follow the same key (repro_host.rs, RUST_REPRO_HOST); until this file tells the Rust the side, both rands run in step.
+// Under RUST_HARNESS_RETIRED (link-build --retire harness) there is no C++ harness: always 1.
 //
 // The data stays C++'s: the Rust reads it through rs_harness_fields[] (include/engine/rust/harness_rust.h) and calls
 // the game through the harness_* shims below. Formatting goes through the same C runtime calls the C++ makes
@@ -90,7 +92,16 @@ extern "C" const harness_field rs_harness_fields[] = { HARNESS_FIELDS(HL_F, HL_G
 extern "C" const int rs_harness_field_count = (int)(sizeof rs_harness_fields / sizeof rs_harness_fields[0]);
 
 // ---- the side ----
+#ifdef RUST_HARNESS_RETIRED
+static int side() { return 1; }
+void modern_agent_init() { rs_harness_agent_init(); }
+void modern_agent_frame(int frame) { rs_harness_agent_frame(frame); }
+void modern_repro_init() { rs_harness_repro_init(0); }
+void modern_repro_flush() { rs_harness_repro_flush(); }
+#else
 static int harness_side;   // 0 C++, 1 Rust, 2 C++ with the Rust trace beside
+extern "C" void rs_repro_host_side(int side);       // repro_host.rs: the side of rand, the clock, the planted crash
+extern "C" int rs_repro_host_report(char *line, int cap);   // what RustHarness=2 compared of them
 void cpp_modern_agent_init();
 void cpp_modern_agent_frame(int frame);
 void cpp_modern_repro_init();
@@ -112,6 +123,7 @@ static int side()
 #endif
         if (harness_side < 0 || harness_side > 2)
             harness_side = 0;
+        rs_repro_host_side(harness_side);
     }
     return harness_side;
 }
@@ -154,6 +166,7 @@ void modern_repro_flush()
     if (side() != 1)
         cpp_modern_repro_flush();
 }
+#endif // RUST_HARNESS_RETIRED
 
 // The counters (harness.rs's C_* slots): logged at exit and every 5 s while the Rust runs.
 static const char *const counter_names[] = { "trace frames", "dumps", "script event frames", "agent scripts",
@@ -169,6 +182,10 @@ static void report(const char *when)
         n += _snprintf(line + n, sizeof line - n, "%s %s %llu", i ? "," : "", counter_names[i], rs_harness_counters[i]);
     line[sizeof line - 1] = 0;
     exp_log("%s", line);
+#ifndef RUST_HARNESS_RETIRED
+    if (rs_repro_host_report(line, sizeof line))
+        exp_log("rust harness: %s: %s", when, line);
+#endif
 }
 static void report_at_exit() { report("at exit"); }
 void rust_harness_frame()

@@ -2,6 +2,8 @@
 //! test links none of the other modules' C++. Not part of the game's library (lib.rs does not name it).
 #![no_std]
 
+#[path = "../host_api.rs"]
+pub mod host_api;
 #[path = "../ds_trace.rs"]
 pub mod ds_trace;
 

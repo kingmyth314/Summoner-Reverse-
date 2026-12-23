@@ -91,7 +91,11 @@ void gl_trace_frame(void);      // once per game frame (modern/gr_trace.cpp, whi
 // The C++ side first, its calls made and recorded; then the Rust side, whose calls are not made: each is matched to the
 // next record by name, arguments and the data it reads, and answered from it. Per thread. A nested begin only counts (its
 // end uncounts): a compared function called while gl_shim_mode() is not 0 runs its C++ alone and does not compare.
+#ifdef RUST_GL_TRACE_RETIRED
+static __inline int gl_shim_mode(void) { return 0; }    // no recorder in the --retire exe (round 15)
+#else
 int  gl_shim_mode(void);                        // 0 off, 1 recording, 2 replaying
+#endif
 void gl_shim_rec_begin(void);
 void gl_shim_rec_end(void);
 void gl_shim_replay_begin(void);
