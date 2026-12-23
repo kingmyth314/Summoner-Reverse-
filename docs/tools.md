@@ -1140,6 +1140,16 @@ Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 
 | `node tools/host-trace-diff.mjs A B [--context K] [--no-threads]` | compares two host traces: the game thread's lines in order (the first difference with K lines of context), the `T` lines as a multiset; exit 1 on a difference |
 | `tools/cpp-census.mjs --rest` | since 2026-12-22 splits the live C++ outside `game/` and `vsdk/` into "to port" and "behind a switch": a function that only `cpp_*` entry points outside `game/` and `vsdk/` reach (the C++ side of `RustHost`, `RustHarness`, `RustTraces`) is reference. The table image, globals image and start-up lists count as harness (before, as host) |
 
+### Round 14, vk_a: the Vulkan device in Rust (added 2026-12-22)
+
+Notes: [src/rust/notes/vk_host.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/vk_host.md). Under `--rust`,
+`--rust-check` and `--retire` (with the Vulkan SDK) `modern/vk_device.cpp` and `modern/vk_post.cpp` run in Rust (`RUST_HOST_VK_DEVICE`, cargo
+feature `host_vk_device`); `[Debug] RustHost=0` runs their C++ in the same exe.
+
+| Key | What |
+|---|---|
+| `[Debug] RustVkFault=1\|2\|3` (test only; read at `vk_init`, Rust host only) | a planted fault in the Rust device: 1 the depth attachment cleared to 0.5 instead of 1.0 (the forwarding only); 2 the read-back's red and blue swapped (captures and `PixTrace`); 3 the depth image's layout barrier at the frame's start left out (validation errors under `repro-run --vkvalidate`). 0 or absent in every normal run |
+
 ### Round 14, traces_b (added 2026-12-22)
 
 Notes: [src/rust/notes/traces_b.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/traces_b.md). The sound
