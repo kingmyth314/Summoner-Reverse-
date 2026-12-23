@@ -26,12 +26,14 @@ struct Block {
     free_list: Vec<Range>, // sorted by offset; len >= count, the first `count` used
     count: usize,
 }
+#[repr(C)]
 #[derive(Clone, Copy)]
 struct Alloc {
     block: i32,
     offset: u64,
     size: u64,
 }
+#[repr(C)]
 #[derive(Clone, Copy)]
 struct Texture {
     image: vk::Image,
@@ -42,6 +44,7 @@ struct Texture {
     h: i32,
     levels: i32,
 }
+#[allow(dead_code)]
 const NO_TEXTURE: Texture = Texture {
     image: vk::Image::null(),
     view: vk::ImageView::null(),
@@ -52,6 +55,7 @@ const NO_TEXTURE: Texture = Texture {
     levels: 0,
 };
 /// memset(t, 0) without the -1s: what vk_make_image starts from (the C++ zeroes the entries at init, then sets slot / block).
+#[repr(C)]
 #[derive(Clone, Copy)]
 struct Entry {
     bitmap: i32,
@@ -64,9 +68,40 @@ struct Entry {
     tex: Texture,
 }
 
+// vk_entry's layout (vk_tcache.cpp): the array is allocated as the C++ allocates it, through the game's operator new[], so the
+// memory pools see the same blocks under both hosts (the C++ reference's dead bytes in a pool are the Rust's too).
+const _: () = assert!(core::mem::size_of::<Alloc>() == 24 && core::mem::size_of::<Texture>() == 56);
+const _: () = assert!(core::mem::size_of::<Entry>() == 80 && core::mem::offset_of!(Entry, tex) == 24);
+
+/// vk_entries: MAX_BITMAPS entries from operator new[], or none (NULL) before vk_gr_opengl_texture_init and after close.
+struct Entries(*mut Entry);
+impl Entries {
+    fn is_empty(&self) -> bool {
+        self.0.is_null()
+    }
+    fn iter_mut(&mut self) -> core::slice::IterMut<'_, Entry> {
+        if self.0.is_null() {
+            [].iter_mut()
+        } else {
+            unsafe { core::slice::from_raw_parts_mut(self.0, MAX_BITMAPS).iter_mut() }
+        }
+    }
+}
+impl core::ops::Index<usize> for Entries {
+    type Output = Entry;
+    fn index(&self, i: usize) -> &Entry {
+        unsafe { &*self.0.add(i) }
+    }
+}
+impl core::ops::IndexMut<usize> for Entries {
+    fn index_mut(&mut self, i: usize) -> &mut Entry {
+        unsafe { &mut *self.0.add(i) }
+    }
+}
+
 struct Cache {
     blocks: Vec<Block>,
-    entries: Vec<Entry>, // empty until vk_gr_opengl_texture_init (vk_entries NULL)
+    entries: Entries, // NULL until vk_gr_opengl_texture_init (vk_entries)
     bound_bitmap: [i32; 2],
     gl_binding: [i32; 2],
     garbage: [Vec<Texture>; VK_FRAMES],
@@ -78,7 +113,7 @@ struct Cache {
 }
 static mut C: Cache = Cache {
     blocks: Vec::new(),
-    entries: Vec::new(),
+    entries: Entries(core::ptr::null_mut()),
     bound_bitmap: [-1, -1],
     gl_binding: [-1, -1],
     garbage: [Vec::new(), Vec::new()],
@@ -161,6 +196,13 @@ unsafe fn mem_free(a: &Alloc) {
 
 // ---- texture slots ----
 
+/// memset(t, 0, sizeof *t); t->slot = -1; t->mem.block = -1 (the padding zeroed too, as the C++'s memset leaves it).
+unsafe fn clear_texture(t: &mut Texture) {
+    core::ptr::write_bytes(t as *mut Texture, 0, 1);
+    t.slot = -1;
+    t.mem.block = -1;
+}
+
 unsafe fn destroy_texture_now(t: &mut Texture) {
     let cc = c();
     if t.view != vk::ImageView::null() {
@@ -174,19 +216,19 @@ unsafe fn destroy_texture_now(t: &mut Texture) {
         (*cc).free_slots[(*cc).free_slot_count] = t.slot;
         (*cc).free_slot_count += 1;
     }
-    *t = NO_TEXTURE;
+    clear_texture(t);
 }
 
 /// The texture may still be read by the frames in flight: freed when its frame slot comes round again.
 unsafe fn retire_texture(t: &mut Texture) {
     if t.image == vk::Image::null() {
-        *t = NO_TEXTURE;
+        clear_texture(t);
         return;
     }
     let fi = vk_frame_index as usize;
     let g = if vk_recording { fi } else { (fi + VK_FRAMES - 1) % VK_FRAMES };
     (*c()).garbage[g].push(*t);
-    *t = NO_TEXTURE;
+    clear_texture(t);
 }
 
 pub unsafe fn frame_done(frame: i32) {
@@ -224,11 +266,10 @@ pub unsafe fn close_all() {
     frame_done(-1);
     if !(*cc).entries.is_empty() {
         for i in 0..MAX_BITMAPS {
-            let mut t = (*cc).entries[i].tex;
-            destroy_texture_now(&mut t);
-            (*cc).entries[i].tex = t;
+            destroy_texture_now(&mut (*cc).entries[i].tex);
         }
-        (*cc).entries = Vec::new();
+        operator_delete_array((*cc).entries.0 as *mut c_void); // delete[] vk_entries
+        (*cc).entries = Entries(null_mut());
     }
     for f in 0..VK_FRAMES {
         vk_destroy_buffer(&mut (*cc).staging[f]);
@@ -590,22 +631,15 @@ pub unsafe fn texture_init() {
     let cc = c();
     os_registry_read_dword(null(), cs!("PackedPixels"), addr_of_mut!(gr_opengl_packed_pixels) as *mut u32, 1);
     if (*cc).entries.is_empty() {
-        (*cc).entries = alloc::vec![
-            Entry { bitmap: -1, used: 0, dirty: false, created: false, u_scale: 0.0, v_scale: 0.0, clamp: false, tex: NO_TEXTURE };
-            MAX_BITMAPS
-        ];
+        // new vk_entry[MAX_BITMAPS] (no constructor: the memory as it comes, every entry set below)
+        (*cc).entries = Entries(operator_new_array((core::mem::size_of::<Entry>() * MAX_BITMAPS) as u64) as *mut Entry);
     }
     for e in (*cc).entries.iter_mut() {
-        *e = Entry {
-            bitmap: -1,
-            used: 0,
-            dirty: false,
-            created: false,
-            u_scale: 0.0,
-            v_scale: 0.0,
-            clamp: false,
-            tex: Texture { slot: -1, mem: Alloc { block: -1, offset: 0, size: 0 }, ..NO_TEXTURE },
-        };
+        // memset(&vk_entries[i], 0, ...); bitmap = -1; tex.slot = -1; tex.mem.block = -1
+        core::ptr::write_bytes(e as *mut Entry, 0, 1);
+        e.bitmap = -1;
+        e.tex.slot = -1;
+        e.tex.mem.block = -1;
     }
     (*cc).bound_bitmap = [-1, -1];
     (*cc).gl_binding = [-1, -1];

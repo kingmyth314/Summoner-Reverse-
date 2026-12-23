@@ -724,8 +724,11 @@ pub unsafe fn read_backbuffer(x: i32, y: i32, wd: i32, h: i32, buf: *mut u8) -> 
         core::ptr::write_bytes(buf, 0, n);
         return BM_FORMAT_8888;
     }
-    let mut src = alloc::vec![0u8; fw as usize * fh as usize * 4];
-    vk_read_window(x0, y0, fw, fh, src.as_mut_ptr()); // B, G, R, A
-    pure::box_filter(&src, fw, fh, wd, h, core::slice::from_raw_parts_mut(buf, n));
+    // new ubyte[fw * fh * 4], as the C++: the game's operator new[] (the current memory pool), so the pools see the same blocks
+    let sz = fw as usize * fh as usize * 4;
+    let src = operator_new_array(sz as u64) as *mut u8;
+    vk_read_window(x0, y0, fw, fh, src); // B, G, R, A
+    pure::box_filter(core::slice::from_raw_parts(src, sz), fw, fh, wd, h, core::slice::from_raw_parts_mut(buf, n));
+    operator_delete_array(src as *mut core::ffi::c_void);
     BM_FORMAT_8888
 }

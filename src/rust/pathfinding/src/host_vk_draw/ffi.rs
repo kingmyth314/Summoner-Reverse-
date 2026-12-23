@@ -286,6 +286,11 @@ extern "C" {
     pub fn lights_pop_selection();
     #[link_name = "_Z21lights_shade_verticesPhS_S_PK7vector3S2_bbi"]
     pub fn lights_shade_vertices(r: *mut u8, g: *mut u8, b: *mut u8, pos: *const V3, n: *const V3, a: bool, b2: bool, c: i32);
+    /// The game's operator new[] / delete[] (they allocate from the current memory pool): for the C++'s two new[] of the lane.
+    #[link_name = "_Znay"]
+    pub fn operator_new_array(n: u64) -> *mut c_void;
+    #[link_name = "_ZdaPv"]
+    pub fn operator_delete_array(p: *mut c_void);
     #[link_name = "_Z24ca_render_morph_verticesP11vim_submesh"]
     pub fn ca_render_morph_vertices(sm: *mut Submesh);
 }
