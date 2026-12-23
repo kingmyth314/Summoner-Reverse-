@@ -266,6 +266,20 @@ const RETIRE = {
   host_features: { ...bodiesOnly("HOST_FEATURES", ["experimental/autosave.cpp", "experimental/cheats.cpp", "experimental/display.cpp", "experimental/exp_config.cpp", "experimental/exp_hooks.cpp", "experimental/gameopts.cpp", "experimental/hires.cpp", "experimental/levelreverb.cpp", "experimental/widescreen.cpp"]), glue: "modern/rust_features.cpp" },   // no cargo feature (the lane: the glue hands the Rust the cpp_* table, NULL when retired)
   host_jpeg: { ...bodiesOnly("HOST_JPEG", []), glue: "modern/rust_host_jpeg.cpp", feature: "retired_host_jpeg" },
   editor_world: bodiesOnly("EDITOR_WORLD", ["game/unnamed_script_editor_0x4de0b0.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "vsdk/unnamed_gr_line_0x53e520.cpp", "vsdk/unnamed_ix_0x53ac20.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_manager_0x52f570.cpp", "vsdk/window.cpp"]),   // round 13 (2026-12-21)
+  // Round 15 stage 1, retire_c (2026-12-23, src/rust/notes/retire.md): the level script groups, effects, textures, OpenGL and sound.
+  // sound_lib's cargo feature makes the crate's own snd_load (rs_sound_lib_snd_load) the one the Rust calls; the harness's hooks read both features.
+  ls_iona: bodiesOnly("LS_IONA", ["game/level_script_catacombs.cpp", "game/level_script_ikaemosbottomint.cpp", "game/level_script_ikaemosext.cpp", "game/level_script_ikaemosext2.cpp", "game/level_script_ikaemosl2.cpp", "game/level_script_ikaemosu.cpp", "game/level_script_iona_ext2.cpp", "game/level_script_ionaext.cpp", "game/level_script_sewers.cpp"]),
+  ls_lenele: bodiesOnly("LS_LENELE", ["game/level_script_courtyard.cpp", "game/level_script_eleh.cpp", "game/level_script_lenele1aa.cpp", "game/level_script_lenele1ab.cpp", "game/level_script_lenele2aa.cpp", "game/level_script_lenele2ab.cpp", "game/level_script_lenele2d.cpp", "game/level_script_lenele3a.cpp", "game/level_script_lenele3d.cpp", "game/level_script_masad.cpp", "game/level_script_slums.cpp", "game/level_script_tancredhouse.cpp", "game/level_script_test.cpp"]),
+  ls_temples: bodiesOnly("LS_TEMPLES", ["game/level_script_lpalaceint.cpp", "game/level_script_lpalaceint02.cpp", "game/level_script_temple_inside.cpp", "game/level_script_templeint2.cpp"]),
+  ls_wolong: bodiesOnly("LS_WOLONG", ["game/level_script_jadetemple.cpp", "game/level_script_liangshan.cpp", "game/level_script_wolong.cpp", "game/level_script_wolong2.cpp", "game/level_script_wolong_caverns.cpp"]),
+  ls_world: bodiesOnly("LS_WORLD", ["game/level_script_khosanilab2.cpp", "game/level_script_khosanistrng.cpp", "game/level_script_rand_desert.cpp", "game/level_script_rand_forest01.cpp", "game/level_script_rand_forestnite1.cpp", "game/level_script_rand_hills01.cpp", "game/level_script_worldmap.cpp"]),
+  vfx: bodiesOnly("VFX", ["vsdk/unnamed_vfx_0x536950.cpp", "vsdk/unnamed_vfx_emitter_0x55ff00.cpp", "vsdk/unnamed_vfx_mesh_0x562a30.cpp"]),
+  bitmaps: bodiesOnly("BITMAPS", ["vsdk/bmpman.cpp", "vsdk/targautils.cpp", "vsdk/unnamed_jpeg_write_0x5565e0.cpp"]),
+  gl_backend: bodiesOnly("GL_BACKEND", ["vsdk/gr_opengl.cpp"]),
+  ds_layer: bodiesOnly("DS_LAYER", ["vsdk/unnamed_ds_0x55bf90.cpp", "vsdk/unnamed_ds3d_0x55ddb0.cpp"]),
+  sndstream: bodiesOnly("SNDSTREAM", ["vsdk/unnamed_sndstream_0x566560.cpp"]),
+  sound_lib: { ...bodiesOnly("SOUND_LIB", ["vsdk/unnamed_snd_0x5204c0.cpp", "vsdk/unnamed_eax_0x521e40.cpp"]), feature: "retired_sound_lib" },
+  game_sound: { ...bodiesOnly("GAME_SOUND", ["game/gamesound.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp"]), feature: "retired_game_sound" },
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);
