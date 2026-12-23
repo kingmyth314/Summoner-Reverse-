@@ -116,6 +116,14 @@ main a5a11a97), dual mode (`RustTraces=2`), every run with ScreenTrace, ScreenTr
   (1800, 1050) and differ after it (frames 1877, 1130: the game state while the run is being stopped, real time), where Gr and Pix
   no longer write (StateTraceLast) and the screen trace still does (no ScreenTraceLast). Not a writer difference (Inferred).
 - **Planted faults:** RustTracesAFault=1, 2 and 3 on writer-hud-buttons: all three pairs differ in each (9 of 9 caught).
+- **The rerun on 486b2c1e** (the stream fix; Observed 2026-12-22 19:58): GrTraceCalls=1 on game-lightmaps-walk identical (100,518,587
+  bytes each); six of the list 18 of 18 pairs identical; fault 2 caught again in all three; PixTraceSave=180 (with the plant): the C++
+  and Rust saved pictures md5-identical; PixTraceRef against a settled run: no odd picture from either writer, pairs identical (the
+  "Rust-only odd picture" of the first PixTraceRef run was the PixTraceSave run's `.rs.bmp` left in `agent\`, which the run scripts
+  did not delete; the game agent's script deletes it now); RustTraces=1 against 0 with ScreenTraceLast: all three files identical on
+  both scenarios.
+- **In all:** 45 scenarios of the lists (41 OpenGL with writer-shot-jpeg, 4 Vulkan) plus the extra-key runs, every pair of the
+  three writers byte-identical; 3 faults x 3 writers caught.
 
 ## Builds (Observed, 2026-12-22)
 
