@@ -1459,7 +1459,6 @@ ui_gadget *ui_window::find_gadget_by_id(int id)
 }
 #endif // RUST_EDITOR_WORLD_RETIRED
 
-#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x52b890  Confidence: exact.
 ui_gadget *ui_window::find_gadget_by_name(const char *name)
 {
@@ -1470,6 +1469,7 @@ ui_gadget *ui_window::find_gadget_by_name(const char *name)
     return NULL;
 }
 
+#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x52b8e0  Confidence: exact (the message and the path are this function's own literals; the
 // error macro repeats only DebugError).
 void ui_window::load_mask_bitmap(const char *name)
