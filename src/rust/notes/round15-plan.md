@@ -164,3 +164,8 @@ So the startup lane has 87 initialisers to order, not only the 61 slots.
 **Stage 1 launched 2026-12-23 17:12, before step 0's last three jobs end** (golden, unknowns, bink need no lane's code): harness, rewire, retire_a,
 retire_b, retire_c, and two lanes this plan did not have: `mp_shared` (above) and `format` (the C runtime's number formatting in Rust, after an
 inventory of every C runtime function the crate uses). The game agent follows when the golden batch frees the game slots.
+
+**Direct3D and Glide (owner, 2026-12-23: "take out those options or potentially port them"):** taken out of the 64-bit game. A port has no target: 64-bit
+Windows has neither Direct3D 7 nor Glide, so it would be a new renderer, which Vulkan already is. The 64-bit builds, C++ and Rust alike, answer OpenGL
+for `Renderer=Direct3D` or `Glide` and for `-direct3d`, and log one line; the back ends become stubs in the retired build (lane `mp_shared`). The original 32-bit
+game keeps both through dgVoodoo 2, so SummonerFixConfig still lists them, marked "32-bit games only".
