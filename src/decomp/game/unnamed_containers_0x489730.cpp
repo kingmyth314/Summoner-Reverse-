@@ -40,6 +40,7 @@ container containers[MAX_CONTAINERS];                 // 0x2302fe0
 STARTUP_SLOT(containers)
 #endif
 
+#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x489790  Confidence: exact. state_game_enter, level_script_restart.
 void containers_reset()
 {
@@ -105,3 +106,4 @@ void obj_mark_for_delete(void *o)
 {
     ((obj *)o)->obj_flags |= 4;
 }
+#endif // RUST_GAME_MISC_RETIRED

@@ -59,6 +59,7 @@ s3d_face *lobj_last_hit_face;               // 0x247e81c
 int lobj_last_hit_index;                    // 0x247e820
 #endif   // data-to-rust
 
+#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ae890  Confidence: exact (VC6 8966 strict match, D15300: one local d for both rotated inputs, the
 // second assigned (temporary + copy) from dir + start - pos, and the second rotated result in a named
 // local r; frame 0x30 as the binary). Tests one level object: its
@@ -360,3 +361,4 @@ void lighting_sample_stub(int lobj, int face, const float *point, ubyte *r, ubyt
     *g = 0xff;
     *b = 0xff;
 }
+#endif // RUST_GAME_MISC_RETIRED

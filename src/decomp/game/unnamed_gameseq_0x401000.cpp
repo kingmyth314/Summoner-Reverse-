@@ -77,6 +77,7 @@ bool gameseq_state_pending;           // 0x5b27ec
 
 // ---- code ----------------------------------------------------------------------------------------------
 
+#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x401000  Confidence: exact.
 void gameseq_init()
 {
@@ -173,3 +174,4 @@ void GameStateSwap()
     gameseq_state_cur = gameseq_state_next;
     gameseq_state_pending = false;
 }
+#endif // RUST_GAME_MISC_RETIRED

@@ -78,6 +78,7 @@ int effect_stream_queue_count;                                // 0x6513a0
 int effect_stream_cur;                                        // 0x6513a4
 #endif   // data-to-rust
 
+#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x440440  Confidence: exact (VC6 byte match, match24; was likely) (the four out values are locals whose order is a guess).
 void effects_read_all_bases()
 {
@@ -335,3 +336,4 @@ void effect_stream_flush()
     } while (effect_stream_update() == EFFECT_STREAM_READING);
     effect_stream_reset();
 }
+#endif // RUST_GAME_MISC_RETIRED
