@@ -68,7 +68,7 @@
     F(CI_SKIN_MATRICES, character_instance, skin_matrices) F(CC_NUM_ANIMS, ca_character, num_anims) \
     F(CC_MESH, ca_character, mesh) F(CM_SKIN, ca_mesh, skin) F(SK_NUM_BONES, ca_skin, num_bones) \
     /* ---- the screen trace: the game state, the popups ---- */ \
-    G(G_STATE, gameseq_state_cur) G(G_STATE_PENDING, gameseq_state_pending) G(G_SCREEN, interface_cur_screen) \
+    G(G_STATE, st_snap_state_cur) G(G_STATE_PENDING, st_snap_state_pending) G(G_SCREEN, interface_cur_screen) \
     G(G_MOUSE_X, game_mouse_x) G(G_MOUSE_Y, game_mouse_y) G(G_MOUSE_Z, game_mouse_z) \
     G(G_CUR_GADGET, ui_current_gadget) F(GD_KIND, ui_gadget, kind) F(GD_X, ui_gadget, x) F(GD_Y, ui_gadget, y) \
     F(GD_W, ui_gadget, w) F(GD_H, ui_gadget, h) F(GD_HIDDEN, ui_gadget, hidden) F(GD_DISABLED, ui_gadget, disabled) \

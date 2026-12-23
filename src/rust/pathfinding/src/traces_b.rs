@@ -23,6 +23,8 @@ pub mod fmt;
 #[cfg(not(test))]
 pub mod layout;
 #[cfg(not(test))]
+pub mod layout_values;
+#[cfg(not(test))]
 #[macro_use]
 pub mod sys;
 #[cfg(not(test))]
