@@ -29,15 +29,16 @@ export const INSTRUMENTS = [
 // Round 14 stage 2 (2026-12-22, src/rust/notes/round14-plan.md "Stage 2"): the host parts in Rust, [C++ define without RUST_, cargo
 // feature, lane]. As INSTRUMENTS: link-build sets both with --rust, --rust-check and --retire (the C++ goes cpp_* under the define,
 // notes/host-cnames.md; [Debug] RustHost picks the side at run time); spike-build maps the define back to the feature. Each part also
-// has a --retire row host_<part> (define RUST_HOST_<PART>_RETIRED, cargo feature retired_host_<part>: the Rust then calls no cpp_*).
+// has a --retire row host_<part> (define RUST_HOST_<PART>_RETIRED; most with the cargo feature retired_host_<part>: the Rust then calls no
+// cpp_*). The fourth field "vk": only in a build with the Vulkan SDK (VULKAN_SDK, link-build's MODERN_VULKAN), as the C++ renderer.
 export const HOST_PARTS = [
   ["HOST_DS", "host_ds", "ds2"],                // ds_shims.cpp's forwarding: proxies, ACM, mmio, the timer
   ["HOST_GL", "host_gl", "gl2"],                // gl_shims.cpp's 47 forwarding shims, GetString, gr_opengl_set_pixel_format
   ["HOST_DISPLAY", "host_display", "display"],  // display.cpp, gamma.cpp, host.cpp
   ["HOST_KEYS", "host_keys", "keys"],           // keys.cpp, experimental/controller.cpp
   ["HOST_MOVIES", "host_movies", "movies"],     // bink.cpp, movie_play, movie_blit_frame
-  ["HOST_VK_DEVICE", "host_vk_device", "vk_a"], // vk_device.cpp, vk_post.cpp, the shaders
-  ["HOST_VK_DRAW", "host_vk_draw", "vk_b"],     // vk_dispatch, vk_draw, vk_tcache, vk_scene_level, vk_scene_mesh
+  ["HOST_VK_DEVICE", "host_vk_device", "vk_a", "vk"], // vk_device.cpp, vk_post.cpp, the shaders
+  ["HOST_VK_DRAW", "host_vk_draw", "vk_b", "vk"],     // vk_dispatch, vk_draw, vk_tcache, vk_scene_level, vk_scene_mesh
   ["HOST_FEATURES", "host_features", "features"], // experimental/ except controller.cpp and repro.cpp
   ["HOST_JPEG", "host_jpeg", "jpeg"],           // libjpeg 6b's compression path (option A)
 ];
