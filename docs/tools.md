@@ -1140,6 +1140,29 @@ Both switches are read once in `modern_host_init` (`modern/host.cpp`) and are 0 
 | `node tools/host-trace-diff.mjs A B [--context K] [--no-threads]` | compares two host traces: the game thread's lines in order (the first difference with K lines of context), the `T` lines as a multiset; exit 1 on a difference |
 | `tools/cpp-census.mjs --rest` | since 2026-12-22 splits the live C++ outside `game/` and `vsdk/` into "to port" and "behind a switch": a function that only `cpp_*` entry points outside `game/` and `vsdk/` reach (the C++ side of `RustHost`, `RustHarness`, `RustTraces`) is reference. The table image, globals image and start-up lists count as harness (before, as host) |
 
+### Round 14, step 0 (added 2026-12-22, helper_b): the host's interfaces, the Vulkan validation count
+
+Notes: [src/rust/notes/host-crates.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/host-crates.md).
+
+**`node tools/host-ffi-check.mjs [--gen] [--gen-dir DIR] [--fault 1|2|3] [--keep]`:** Rust against C for what the host shares with
+other code. Run it under the build lock: it builds a C++ program and runs `cargo test`.
+- **FFmpeg:** the offsets and sizes of the 55 structure fields `modern/bink.cpp` reads and its 16 constants, from a C++ program built
+  against `FFMPEG_DIR`'s headers, against `src/rust/pathfinding/src/host_ffi/ffmpeg.rs`.
+- **Vulkan:** size, alignment and every field of the 99 structures the renderer uses (`modern/vk_*.cpp` and those nested in them),
+  `vulkan_core.h` against the `ash` crate's types (`host_ffi/vk_layout_gen.rs`, which the tool generates; `--gen` rewrites it, and a stale
+  one is an error).
+- **Shaders:** every SPIR-V word the C++ exe embeds (`obj/gen/vk_shaders.h` of the newest 64-bit clang link build, or `--gen-dir`)
+  against the Rust's (`host_ffi/vk_shaders.rs`, compiled by the crate's `build.rs` with `glslc` and link-build's options).
+- The Rust side is the test `host_ffi_dump` with the cargo feature `host_vulkan` (target folder `build/rust-host-ffi`). Exit code 1 on any
+  difference. `--fault N` plants a fault in the Rust side's output (1 a wrong offset, 2 a missing field, 3 a changed shader word), which
+  must be reported. **Observed (2026-12-22):** all 966 lines agree; the three faults are caught.
+
+**`repro-run.mjs --vkvalidate`:** the run under the Vulkan renderer with the Khronos validation layer (`[Display] Renderer=Vulkan`,
+`[Debug] VulkanValidation=1`; `Mode=Exclusive` becomes `Window`, any other mode is kept). Afterwards it counts the validation errors and
+warnings in `summonerfix.log` (the host deletes the log at each start, so it is the run's), prints `vkvalidate: N errors, M warnings` and
+writes `TRACE.vkval.txt` (the counts per message id, then the messages). The exe logs only its first 200 messages, so 200 means "at
+least". A log without `vulkan: validation layer on` fails the run. `--vkcount LOG --out TRACE` counts a kept log without a run.
+
 ### Round 13, the list box (added 2026-12-21, the listbox porter)
 
 Notes: [src/rust/notes/listbox.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/listbox.md).
@@ -1354,6 +1377,14 @@ chunk + 1; 40 Rust calls of `snd_stream_fill_acm` in `walk-masad`) gave an ident
 *Closed 2026-12-18 (round 10):* `b wrt` lines hash exactly the bytes each ACM refill copies, per stream in blocks of
 16 KiB, and `ds-trace-diff.mjs` compares them. **Observed** on `walk-masad` with `--no-results`: that fault is caught
 (4 streams differ) and only by these lines; two settled runs, and settled against `--rust`, are identical.
+*Round 14, stage 1 (ds, 2026-12-22; `src/rust/notes/ds_trace.md`, "Round 14"):* in `--rust` builds the log has a Rust
+writer (`src/rust/pathfinding/src/ds_trace.rs`, `RUST_DS_TRACE`). `[Debug] RustTraces=1` has it write `DsTraceFile` alone,
+`RustTraces=2` both (the Rust's file is `agent\dstrace.rs.txt`; it must be byte-identical to the C++'s: `cmp`).
+`[Debug] RustDsTraceFault=1..3` (test only) plants a fault in the Rust writer: 1 a wrong block-hash seed, 2 the `blk` /
+`wrt` lines without their block number, 3 every call line's frame + 1. `node tools/rust-ds_trace-difftest.mjs [--runs N
+(12)] [--frames F (400)] [--seed S] [--keep]` runs the real shims out of the game (mmio, ACM, DirectSound without
+playing, a timer thread refilling a buffer) in both modes and checks the files are identical, each fault is caught, and
+`RustTraces=0` / `1` write one file. **Observed** 2026-12-22: 12 runs identical, the three faults caught; in the game, 13 sound scenarios (`--rust`, `RustTraces=2`) byte-identical and each fault caught on two.
 
 **Observed** 2026-12-12: the Undead Rider scenario identical over 6,000 frames in 6 runs (one paced, one after 2,400
 extra menu frames) and over 12,000 frames in 2; the walk scenario identical over 4,800 frames; `--seed 54321`
