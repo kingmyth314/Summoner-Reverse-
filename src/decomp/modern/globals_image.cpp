@@ -21,7 +21,8 @@
 #include <stdlib.h>
 #include "modern/modern.h"
 
-#if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD)
+// link-build --retire traces_b (RUST_TRACES_B_RETIRED): none of this file (the glue calls the Rust writer).
+#if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD) && !defined(RUST_TRACES_B_RETIRED)
 
 static int gi_state;           // 0 unread, 1 on, -1 off, 2 done
 static FILE *gi_file;
@@ -232,7 +233,7 @@ void modern_globals_image_frame()
     gi_file = NULL;
 }
 
-#else
+#elif !defined(RUST_TRACES_B_RETIRED)
 void modern_globals_image_winmain() {}
 void modern_globals_image_frame() {}
 #endif

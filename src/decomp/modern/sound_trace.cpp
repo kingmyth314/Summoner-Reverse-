@@ -174,7 +174,11 @@ static void sl_word(const char *t, size_t max)
 // One logged call: the constructor writes the start of the line, the argument writers append, ret() / the destructor
 // end it.
 struct sl_call {
+#ifdef RUST_TRACES_B_RETIRED
+    static const bool act = false;   // --retire traces_b: the C++ writer's lines are compiled out (only the Rust's are written)
+#else
     bool act;
+#endif
     int depth;
 #ifdef RUST_TRACES_B
     bool ract;          // the Rust writer logs this call
@@ -186,6 +190,7 @@ struct sl_call {
 #ifdef RUST_TRACES_B
         ract = tb_rust_traces() != 0 && rs_tb_snd_begin(name);
 #endif
+#ifndef RUST_TRACES_B_RETIRED
         act = sl_active();
         if (!act)
             return;
@@ -193,6 +198,7 @@ struct sl_call {
         sl_begin(depth);
         fputs(name, sl_file);
         sl_open = true;
+#endif
     }
     ~sl_call()
     {
@@ -319,6 +325,7 @@ static void sl_init()
     sl_on = 1;
 }
 
+#ifndef RUST_TRACES_B_RETIRED
 // Once per frame from exp_frame_end (experimental/exp_hooks.cpp), on the game thread. Under RUST_TRACES_B this is
 // cpp_modern_sound_trace_frame and modern/rust_traces_b.cpp's modern_sound_trace_frame calls it, then the Rust writer's.
 #ifdef RUST_TRACES_B
@@ -339,6 +346,7 @@ void modern_sound_trace_frame()
     sl_close_line();
     fflush(sl_file);    // every frame: the run may end by the process being stopped
 }
+#endif // RUST_TRACES_B_RETIRED
 
 // ---- the wrappers: the snd_* layer ---------------------------------------------------------------------------------
 int snd_init(HWND hwnd, int rate, int bits, int channels, bool use_ds3d, bool use_eax, bool no_sound, bool dsinit)

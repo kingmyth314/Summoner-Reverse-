@@ -19,6 +19,8 @@
 #include <string.h>
 #include <stddef.h>
 #include "modern/modern.h"
+#include "modern/repro_time.h"
+#include "modern/ds_shims.h"
 #include "experimental/experimental.h"
 #include "vsdk/vfile/file.h"
 #include "vsdk/snd/snd.h"
@@ -162,8 +164,16 @@ void tb_freeze(int on)
     }
 }
 
-// [Debug] RustTraces (0, 1, 2; modern/host.cpp reads it once in modern_host_init).
-int tb_rust_traces() { return modern_rust_traces(); }
+// [Debug] RustTraces (0, 1, 2; modern/host.cpp reads it once in modern_host_init). Under --retire traces_b
+// (RUST_TRACES_B_RETIRED) the C++ writers are not in the exe: always 1, the Rust writers alone (under their usual keys).
+int tb_rust_traces()
+{
+#ifdef RUST_TRACES_B_RETIRED
+    return 1;
+#else
+    return modern_rust_traces();
+#endif
+}
 
 // ---- the writers' entry points (the C++ writers' are cpp_*) ------------------------------------------------------
 void rs_tb_ft_file_open(int slot, const char *full_path);
@@ -185,54 +195,97 @@ void cpp_modern_globals_image_winmain();
 void cpp_modern_globals_image_frame();
 void cpp_modern_startup_lists_winmain();
 
+// Under --retire traces_b the C++ writers' calls are left out (TB_CPP).
+#ifdef RUST_TRACES_B_RETIRED
+#define TB_CPP(x) do { } while (0)
+extern "C" {
+int  rs_tb_gi_open();
+void rs_tb_gi_take_winmain();
+int  rs_tb_gi_frame_mark();
+void rs_tb_gi_take_init();
+void rs_tb_gi_close();
+void rs_tb_gi_log(int point);
+}
+#else
+#define TB_CPP(x) x
+#endif
+
 // The file trace: the Rust writer first (under 1 or 2), then the C++ (it opens no file under 1, but File::close's date stamp
 // for repeatable runs is in its close).
 void modern_ft_file_open(int slot, const char *full_path)
 {
     if (tb_rust_traces() != 0)
         rs_tb_ft_file_open(slot, full_path);
-    cpp_modern_ft_file_open(slot, full_path);
+    TB_CPP(cpp_modern_ft_file_open(slot, full_path));
 }
 void modern_ft_file_write(int slot, const void *buf, int len)
 {
     if (tb_rust_traces() != 0)
         rs_tb_ft_file_write(slot, buf, len);
-    cpp_modern_ft_file_write(slot, buf, len);
+    TB_CPP(cpp_modern_ft_file_write(slot, buf, len));
 }
 void modern_ft_file_close(int slot)
 {
     if (tb_rust_traces() != 0)
         rs_tb_ft_file_close(slot);
+#ifdef RUST_TRACES_B_RETIRED
+    // file_trace.cpp's first line, not the writer's: a file written in a repeatable run gets the fixed clock's date.
+    if (slot >= 0 && slot < FILE_MAX_OPEN && (file_slots[slot].mode & FILE_WRITE))
+        modern_repro_stamp(file_slots[slot].fp);
+#else
     cpp_modern_ft_file_close(slot);
+#endif
 }
 void modern_ft_table_open(const char *name, const char *text, int size)
 {
     if (tb_rust_traces() != 0)
         rs_tb_ft_table_open(name, text, size);
-    cpp_modern_ft_table_open(name, text, size);
+    TB_CPP(cpp_modern_ft_table_open(name, text, size));
 }
 void modern_file_trace_frame()
 {
     if (tb_rust_traces() != 0)
         rs_tb_ft_frame();
-    cpp_modern_file_trace_frame();
+    TB_CPP(cpp_modern_file_trace_frame());
 }
 // The sound trace: the wrappers (sound_trace.cpp) hand each call to both writers; the frame end here.
 void modern_sound_trace_frame()
 {
+#ifdef RUST_TRACES_B_RETIRED
+    ds_trace_frame();                 // the device log's flush (modern/ds_shims.cpp), the C++ frame end's first line
+#else
     cpp_modern_sound_trace_frame();   // the C++ writer's frame end, and the device log's (ds_trace_frame)
+#endif
     if (tb_rust_traces() != 0)
         rs_tb_snd_frame();
 }
 // The globals image: the two writers' order under 2 needs the C++ writer's internals, so it is in globals_image.cpp.
+#ifdef RUST_TRACES_B_RETIRED
+void modern_globals_image_winmain()
+{
+    if (rs_tb_gi_open()) {
+        rs_tb_gi_take_winmain();
+        rs_tb_gi_log(0);
+    }
+}
+void modern_globals_image_frame()
+{
+    if (rs_tb_gi_frame_mark()) {
+        rs_tb_gi_take_init();
+        rs_tb_gi_close();
+        rs_tb_gi_log(1);
+    }
+}
+#else
 void modern_globals_image_winmain() { cpp_modern_globals_image_winmain(); }
 void modern_globals_image_frame() { cpp_modern_globals_image_frame(); }
+#endif
 void modern_startup_lists_winmain()
 {
     if (tb_rust_traces() != 0)
         rs_tb_startup_lists();
     if (tb_rust_traces() != 1)
-        cpp_modern_startup_lists_winmain();
+        TB_CPP(cpp_modern_startup_lists_winmain());
 }
 
 extern "C" {
@@ -247,6 +300,16 @@ void rs_tb_rp_epoch(int drive);
 
 }   // extern "C"
 
+// Under --retire traces_b the Rust drives always (repro.cpp keeps only the data).
+#ifdef RUST_TRACES_B_RETIRED
+int exp_repro_game_seed() { return rs_tb_rp_game_seed(1, 0); }
+int exp_repro_clock_on() { return rs_tb_rp_clock_on(1, 0); }
+int exp_repro_timer_get(int scale) { return rs_tb_rp_timer_get(1, scale, 0); }
+unsigned int exp_repro_time_ms() { return rs_tb_rp_time_ms(1, 0); }
+bool exp_repro_frame_done(float reported, int *ms) { return rs_tb_rp_frame_done(1, reported, ms, 0) != 0; }
+void exp_repro_tick() { rs_tb_rp_tick(1); }
+void exp_repro_epoch() { rs_tb_rp_epoch(1); }
+#else
 int cpp_exp_repro_game_seed();
 int cpp_exp_repro_clock_on();
 int cpp_exp_repro_timer_get(int scale);
@@ -325,5 +388,7 @@ void exp_repro_epoch()
     if (m == 2)
         rs_tb_rp_epoch(0);
 }
+
+#endif // RUST_TRACES_B_RETIRED
 
 #endif // RUST_TRACES_B

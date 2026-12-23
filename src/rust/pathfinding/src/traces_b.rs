@@ -79,10 +79,11 @@ mod imp {
         LAYOUT_OK == 1
     }
 
-    /// The writer's side ([Debug] RustTraces, glue.rs): 0 the C++ only, 1 this one only, 2 both.
+    /// The writer's side ([Debug] RustTraces through the glue's tb_rust_traces, which says 1 under --retire traces_b):
+    /// 0 the C++ only, 1 this one only, 2 both.
     #[inline]
     pub unsafe fn mode() -> c_int {
-        crate::glue::rust_traces()
+        tb_rust_traces()
     }
 
     /// The path of a trace file: `<game folder>\<name>` (the C++'s `_snprintf(path, MAX_PATH, "%s\\%s")`, at most
@@ -99,9 +100,9 @@ mod imp {
         let dn = d.n.min(MAX_PATH - 1);
         d.b[dn] = 0;
         CreateDirectoryA(d.b.as_ptr() as *const c_char, core::ptr::null_mut());
-        // ".rs" before the extension under RustTraces=2 (glue.rs: the rule of host.cpp's modern_rust_trace_path).
+        // ".rs" before the extension when both writers run (glue.rs: the rule of host.cpp's modern_rust_trace_path).
         b[n] = 0;
-        if crate::glue::trace_path_for(&b[..n + 1], &mut out[..]).is_none() {
+        if mode() != 2 || crate::glue::trace_path_rs(&b[..n + 1], &mut out[..]).is_none() {
             *out = b;
         }
     }

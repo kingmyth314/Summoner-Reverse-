@@ -12,7 +12,8 @@
 #include <string.h>
 #include "modern/modern.h"
 
-#if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD)
+// link-build --retire traces_b (RUST_TRACES_B_RETIRED): none of this file (the glue calls the Rust writer).
+#if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD) && !defined(RUST_TRACES_B_RETIRED)
 #include "vsdk/os/console.h"
 #include "vsdk/os/cmdline.h"
 #include "vsdk/ui/window.h"
@@ -72,6 +73,6 @@ void modern_startup_lists_winmain()
     fclose(f);
     modern_log("startup lists: written to %s", file);
 }
-#else
+#elif !defined(RUST_TRACES_B_RETIRED)
 void modern_startup_lists_winmain() {}
 #endif

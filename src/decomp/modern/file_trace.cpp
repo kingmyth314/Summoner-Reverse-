@@ -62,6 +62,9 @@ extern "C" int tb_rust_traces();
 #define modern_ft_table_open cpp_modern_ft_table_open
 #define modern_file_trace_frame cpp_modern_file_trace_frame
 #endif
+// link-build --retire traces_b (RUST_TRACES_B_RETIRED): this writer is left out; the glue calls the Rust writer only and
+// stamps the files' dates itself.
+#ifndef RUST_TRACES_B_RETIRED
 
 static int ft_on = -1;          // -1: the keys not read yet
 static FILE *ft_file;
@@ -666,6 +669,7 @@ void modern_file_trace_frame()
     }
 }
 
+#endif  // RUST_TRACES_B_RETIRED
 #else   // MODERN_BUILD without FIXED_BUILD: the hooks are empty.
 
 void modern_ft_file_open(int, const char *) {}

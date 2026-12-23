@@ -57,6 +57,8 @@ int exp_repro_ticker_base, exp_repro_realtime_base, exp_repro_unpaused_base;   /
 void (*exp_repro_tick_hook)(int frame);   // modern/repro.cpp: the trace and the agent's frame commands
 void (*exp_repro_epoch_hook)();
 
+// link-build --retire traces_b (RUST_TRACES_B_RETIRED): the functions are left out, the data above stay (the Rust drives).
+#ifndef RUST_TRACES_B_RETIRED
 static int repro_loaded;
 static int repro_seed_set, repro_seed;
 static int repro_pace;
@@ -205,4 +207,5 @@ void exp_repro_epoch()
         exp_repro_epoch_hook();
 }
 
+#endif // RUST_TRACES_B_RETIRED
 #endif // FIXED_BUILD
