@@ -172,8 +172,12 @@ static void ramp_restore()
     if (!ramp_active)
         return;
     HDC dc = GetDC(NULL);
-    SetDeviceGammaRamp(dc, saved_ramp);
+    BOOL ok = SetDeviceGammaRamp(dc, saved_ramp);
     ReleaseDC(NULL, dc);
+    if (modern_host_trace_on()) {
+        unsigned long long h = modern_host_trace_hash(saved_ramp, sizeof saved_ramp);
+        modern_host_trace("SetDeviceGammaRamp restore %08x%08x -> %d", (unsigned)(h >> 32), (unsigned)h, ok ? 1 : 0);
+    }
     ramp_active = false;
 }
 
@@ -194,7 +198,12 @@ static void ramp_apply(HWND wnd, float gamma)
             int v = gr_gamma_ramp[i] < 0 ? 0 : gr_gamma_ramp[i] > 255 ? 255 : gr_gamma_ramp[i];
             ramp[0][i] = ramp[1][i] = ramp[2][i] = (WORD)(v << 8 | v);
         }
-        if (SetDeviceGammaRamp(dc, ramp)) {
+        BOOL set = SetDeviceGammaRamp(dc, ramp);
+        if (modern_host_trace_on()) {
+            unsigned long long h = modern_host_trace_hash(ramp, sizeof ramp);
+            modern_host_trace("SetDeviceGammaRamp gamma %.4f %08x%08x -> %d", (double)gamma, (unsigned)(h >> 32), (unsigned)h, set ? 1 : 0);
+        }
+        if (set) {
             ramp_active = true;
             ramp_gamma = gamma;
         } else {

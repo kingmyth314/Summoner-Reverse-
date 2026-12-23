@@ -245,6 +245,13 @@ const RETIRE = {
   console_saves: bodiesOnly("CONSOLE_SAVES", ["vsdk/console.cpp", "game/ai.cpp", "game/combat.cpp", "game/characterinfo.cpp", "game/level_scripts.cpp", "game/pathfinding.cpp", "game/unnamed_ai_move_0x4b1410.cpp", "game/unnamed_camera_0x4778b0.cpp", "game/unnamed_cutscene_0x434900.cpp", "vsdk/character_instance.cpp", "vsdk/unnamed_gr_3d_0x50d9b0.cpp", "vsdk/unnamed_movement_0x531d20.cpp", "vsdk/cmdline.cpp", "game/new_saveload.cpp", "game/unnamed_worldmap_automap_0x42f1e0.cpp", "vsdk/unnamed_os_0x530b90.cpp"]),   // round 12
   editor_files: bodiesOnly("EDITOR_FILES", ["game/unnamed_script_editor_0x4de0b0.cpp", "game/unnamed_editor_dialogs_0x430bc0.cpp"]),   // round 13 (editor_files)
   editor_windows: bodiesOnly("EDITOR_WINDOWS", ["game/unnamed_script_editor_0x4de0b0.cpp"]),   // round 13 (editor_windows)
+  // Round 14 stage 1 (2026-12-22, helper_a): the instruments' C++ writers. Each lane puts its C++ writer under #ifndef RUST_<NAME>_RETIRED
+  // when it says the writer can leave the rehearsal exe; until then retiring it changes nothing.
+  traces_a: { ...bodiesOnly("TRACES_A", ["modern/screen_trace.cpp", "modern/gr_trace.cpp", "modern/pix_trace.cpp"]) },
+  traces_b: { ...bodiesOnly("TRACES_B", ["modern/sound_trace.cpp", "modern/file_trace.cpp", "modern/globals_image.cpp", "modern/startup_lists.cpp", "experimental/repro.cpp"]) },
+  table_image: { ...bodiesOnly("TABLE_IMAGE", ["modern/table_image.cpp"]) },
+  ds_trace: { ...bodiesOnly("DS_TRACE", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp" },
+  gl_trace: { ...bodiesOnly("GL_TRACE", ["modern/gl_shims.cpp"]), glue: "modern/gl_shims.cpp" },
   editor_world: bodiesOnly("EDITOR_WORLD", ["game/unnamed_script_editor_0x4de0b0.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "vsdk/unnamed_gr_line_0x53e520.cpp", "vsdk/unnamed_ix_0x53ac20.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_manager_0x52f570.cpp", "vsdk/window.cpp"]),   // round 13 (2026-12-21)
 };
 const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];

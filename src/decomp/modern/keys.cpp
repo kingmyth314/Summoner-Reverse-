@@ -254,7 +254,11 @@ static void open_config_app()
     HWND cfg = FindWindowA("SummonerFixConfig", NULL);
     if (cfg) {
         ShowWindow(cfg, SW_RESTORE);
-        SetForegroundWindow(cfg);
+        BOOL front = SetForegroundWindow(cfg);
+        if (modern_host_trace_on()) {
+            modern_host_trace("ShowWindow config SW_RESTORE");
+            modern_host_trace("SetForegroundWindow config -> %d", front ? 1 : 0);
+        }
         modern_log("config hotkey: brought SummonerFixConfig forward");
         return;
     }
@@ -385,8 +389,14 @@ void modern_keys_init()
     load_console_keys();
     keys_on = true;
     os_add_msg_handler(keys_msg_handler);
-    CloseHandle(CreateThread(NULL, 0, poll_hotkeys, NULL, 0, NULL));
-    CloseHandle(CreateThread(NULL, 0, watch_ini, NULL, 0, NULL));
+    HANDLE th = CreateThread(NULL, 0, poll_hotkeys, NULL, 0, NULL);
+    if (modern_host_trace_on())
+        modern_host_trace("CreateThread keys poll_hotkeys -> %d", th ? 1 : 0);
+    CloseHandle(th);
+    th = CreateThread(NULL, 0, watch_ini, NULL, 0, NULL);
+    if (modern_host_trace_on())
+        modern_host_trace("CreateThread keys watch_ini -> %d", th ? 1 : 0);
+    CloseHandle(th);
 }
 
 #endif
