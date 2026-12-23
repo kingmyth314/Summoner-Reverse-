@@ -1258,6 +1258,15 @@ picture `pixodd-E-F.rs.bmp`; each must be byte-identical to its C++ twin (`cmp`)
 | `node tools/rust-traces_a-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the hashes and the number printing of the Rust writers (`traces_a/out.rs`) against the C++ writers' own hashers (extracted from the three `.cpp` files into `build/traces_a-difftest/extracted.h`) and the C runtime's `%g`, `%.9g`, `%d`, `%u`, `%x`, `%08x`, `%016llx`, `%lld` (built with the 64-bit player build's flags). `--mutate` runs the negative controls. Needs `CLANG_DIR` and rustc |
 | `node src/rust/pathfinding/src/traces_a/genfields.mjs HEADER OUT [--check]` | regenerates (or checks) `traces_a/fields_list.rs` from `include/engine/rust/traces_a_rust.h`'s descriptor list |
 
+### Round 15, number formatting (format, added 2026-12-23)
+
+Notes: `src/rust/notes/format.md`, `src/rust/notes/crt_inventory.md`.
+
+| Tool | What |
+|---|---|
+| `node tools/rust-format-difftest.mjs [--rounds N] [--seed S] [--tables DIR] [--mutate NAME\|all]` | the crate's own formatter and number readers (`glue::cfmt`) against the C runtime the game links: every format of up to four characters after the `%`, random conversions and values, every format literal of the crate and (with `--tables`, a folder of extracted tables) of the game's texts, `_snprintf`'s cut, `sscanf`, `atof`, `strtol`, a FILE in text mode. `--mutate` runs the negative controls. Needs `CLANG_DIR` and rustc |
+| `node tools/crt-inventory.mjs [--lib FILE.a] [--exe GAME.exe] [--md]` | the C runtime functions the crate declares, with files and call counts; `--lib`: which a built library still refers to; `--exe`: the DLL each comes from. Needs `CLANG_DIR` |
+
 ### Round 14, the gamma ramp guard (desk, added 2026-12-22)
 
 Testing only (on the "Before the switch" list: it is not part of the game). `[Display] Brightness=Ramp`, and `Auto` when the shader
