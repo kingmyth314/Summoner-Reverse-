@@ -4,8 +4,8 @@
 // The Rust defines libjpeg's eight public names (jpeg_std_error ... jpeg_stdio_dest), which jpeg_write_file (C++ and Rust)
 // calls; [Debug] RustHost=0 forwards them to the C library, which link-build compiles with those names renamed cpp_* (the
 // jpeg-cpp object folder). This file gives the Rust the one thing of the host it needs: the ini, for the test-only
-// [Debug] RustJpegFault=1..3. It stays under --retire host_jpeg (RUST_HOST_JPEG_RETIRED), where libjpeg is not linked.
-#ifdef RUST_HOST_JPEG
+// [Debug] RustJpegFault=1..3. Empty under --retire host_jpeg (RUST_HOST_JPEG_RETIRED: rewire/host_jpeg.rs), where libjpeg is not linked.
+#if defined(RUST_HOST_JPEG) && !defined(RUST_HOST_JPEG_RETIRED)
 
 #include "modern/modern.h"
 

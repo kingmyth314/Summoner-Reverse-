@@ -16,7 +16,7 @@
 // - The getters are compared without a snapshot (they write their out-parameters only), the hot ones one call in 61.
 // - bm_handle_to_index, bm_get_current_frame, bm_get_num_frames and bm_get_dimensions have no counter in --rust (millions of
 //   calls a run); the report says so.
-#ifdef RUST_BITMAPS
+#if defined(RUST_BITMAPS) && !defined(RUST_BITMAPS_RETIRED)
 
 #include <windows.h>
 #include <stdio.h>

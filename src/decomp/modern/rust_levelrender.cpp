@@ -21,7 +21,7 @@
 // Planted faults for the acceptance runs (link-build --define ...; never in a player build):
 //   LEVELRENDER_FAULT_DRAW  one draw of lightmapped triangles in 64 loses its last triangle
 //   LEVELRENDER_FAULT_WAVE  the waving objects' noise is 2% too large
-#ifdef RUST_LEVELRENDER
+#if defined(RUST_LEVELRENDER) && !defined(RUST_LEVELRENDER_RETIRED)
 
 #include <string.h>
 #include <windows.h>

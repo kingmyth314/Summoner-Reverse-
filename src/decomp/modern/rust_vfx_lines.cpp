@@ -10,7 +10,7 @@
 // (the C++ alone): what draws (the back end must not run twice), what loads bitmaps, and the console command.
 // Not covered by the snapshot (Inferred from the code): the bone cache of a bound character_instance, which
 // compute_bone_matrix fills on the first side; both sides get the same matrix, and the cache ends as after the C++ alone.
-#ifdef RUST_VFX_LINES
+#if defined(RUST_VFX_LINES) && !defined(RUST_VFX_LINES_RETIRED)
 
 #include <math.h>
 #include <stdint.h>

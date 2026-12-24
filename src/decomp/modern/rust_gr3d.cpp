@@ -16,7 +16,7 @@
 //   GR3D_FAULT_PROJECT  a vertex projected through the public name lands 0.25 pixels to the right (GrTrace must catch it)
 //   GR3D_FAULT_FACING   one gr_check_normal_facing answer in 64 (by the point's bits) is inverted (hidden from GrTrace
 //                       in the level and character mesh calls: check mode, GlTrace and the captures must catch it)
-#ifdef RUST_GR3D
+#if defined(RUST_GR3D) && !defined(RUST_GR3D_RETIRED)
 
 #include <string.h>
 #include "engine/rust/gr3d_rust.h"

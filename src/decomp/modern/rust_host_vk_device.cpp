@@ -9,7 +9,7 @@
 //   vk_window_active), C++ linkage: [Debug] RustHost picks the Rust (rs_vk_*) or the C++ (cpp_vk_*); under
 //   RUST_HOST_VK_DEVICE_RETIRED only the Rust.
 // vk_internal.h's own functions need nothing here: they have C linkage, and the Rust defines the public names.
-#if defined(_WIN64) && defined(MODERN_VULKAN) && defined(RUST_HOST_VK_DEVICE)
+#if defined(_WIN64) && defined(MODERN_VULKAN) && defined(RUST_HOST_VK_DEVICE) && !defined(RUST_HOST_VK_DEVICE_RETIRED)
 #include <stdio.h>
 #include <stdarg.h>
 #include "vk_internal.h"

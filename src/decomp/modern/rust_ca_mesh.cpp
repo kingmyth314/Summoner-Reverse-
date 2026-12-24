@@ -16,7 +16,7 @@
 // bitmap), the three back ends and ca_render_mesh, which draw, push and pop the light selection and the 3D instance, lock
 // the Direct3D vertex buffer, and (ca_render_mesh) rewrite the light record's alpha; the difftest covers them
 // (tools/rust-ca_mesh-difftest.mjs). No ported function draws random numbers.
-#ifdef RUST_CA_MESH
+#if defined(RUST_CA_MESH) && !defined(RUST_CA_MESH_RETIRED)
 
 #include <new>
 #include <string.h>

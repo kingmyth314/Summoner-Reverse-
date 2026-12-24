@@ -30,7 +30,7 @@
 // (the base record's category, written before returning that node): the returned pointers and the category after
 // each side are compared instead. Only the outermost call compares (the depth guard); no compared call reaches
 // another module (all its callees are in this unit).
-#ifdef RUST_EFFECT_MEM
+#if defined(RUST_EFFECT_MEM) && !defined(RUST_EFFECT_MEM_RETIRED)
 
 #include <stdio.h>
 #include <string.h>

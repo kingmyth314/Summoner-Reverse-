@@ -4,8 +4,8 @@
 // No code: the Rust defines the public names of vk_dispatch.cpp, vk_draw.cpp, vk_tcache.cpp, vk_scene_level.cpp and
 // vk_scene_mesh.cpp itself (their C++ is the reference, cpp_<name>, under RUST_HOST_VK_DRAW). This unit only asserts that the
 // structures the Rust mirrors have the layout the Rust asserts (the same numbers, host_vk_shared.rs and host_vk_draw/ffi.rs),
-// so a change to vk_internal.h or gr.h stops the build here. It stays under --retire (the rehearsal).
-#if defined(_WIN64) && defined(MODERN_VULKAN) && defined(RUST_HOST_VK_DRAW)
+// so a change to vk_internal.h or gr.h stops the build here. Empty under --retire (round 15).
+#if defined(_WIN64) && defined(MODERN_VULKAN) && defined(RUST_HOST_VK_DRAW) && !defined(RUST_HOST_VK_DRAW_RETIRED)
 #include <stddef.h>
 #include "vk_internal.h"
 #include "vsdk/gr/gr.h"

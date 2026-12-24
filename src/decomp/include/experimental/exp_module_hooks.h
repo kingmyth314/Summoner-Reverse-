@@ -25,7 +25,7 @@ static inline void exp_module_frames()
 #ifdef RUST_CAMERA
     rust_camera_frame();
 #endif
-#ifdef RUST_MATRIX
+#if defined(RUST_MATRIX) && !defined(RUST_MATRIX_RETIRED)
     rust_matrix_frame();
 #endif
 #if defined(RUST_KHOSANI_LAB) && !defined(RUST_KHOSANI_LAB_RETIRED)
@@ -73,7 +73,7 @@ static inline void exp_module_frames()
 #ifdef RUST_ITEMS
     rust_items_frame();
 #endif
-#ifdef RUST_VECQUAT
+#if defined(RUST_VECQUAT) && !defined(RUST_VECQUAT_RETIRED)
     rust_vecquat_frame();
 #endif
 #ifdef RUST_CHARACTER_INSTANCE
@@ -130,16 +130,16 @@ static inline void exp_module_frames()
 #ifdef RUST_FX
     rust_fx_frame();
 #endif
-#ifdef RUST_EFFECT_MEM
+#if defined(RUST_EFFECT_MEM) && !defined(RUST_EFFECT_MEM_RETIRED)
     rust_effect_mem_frame();
 #endif
-#ifdef RUST_VFX
+#if defined(RUST_VFX) && !defined(RUST_VFX_RETIRED)
     rust_vfx_frame();
 #endif
 #if defined(RUST_PARSE_STRINGS) && !defined(RUST_PARSE_STRINGS_RETIRED)
     rust_parse_strings_frame();
 #endif
-#ifdef RUST_CA_MESH
+#if defined(RUST_CA_MESH) && !defined(RUST_CA_MESH_RETIRED)
     rust_ca_mesh_frame();
 #endif
 #if defined(RUST_MAINMENU) && !defined(RUST_MAINMENU_RETIRED)
@@ -247,7 +247,7 @@ static inline void exp_module_frames()
 #ifdef RUST_GAME_SOUND
     rust_game_sound_frame();
 #endif
-#ifdef RUST_RENDER_SCENE
+#if defined(RUST_RENDER_SCENE) && !defined(RUST_RENDER_SCENE_RETIRED)
     rust_render_scene_frame();
 #endif
 #if defined(RUST_SCENE_EFFECTS) && !defined(RUST_SCENE_EFFECTS_RETIRED)
@@ -256,25 +256,25 @@ static inline void exp_module_frames()
 #if defined(RUST_LEVEL_LOAD) && !defined(RUST_LEVEL_LOAD_RETIRED)
     rust_level_load_frame();
 #endif
-#ifdef RUST_LIGHTS
+#if defined(RUST_LIGHTS) && !defined(RUST_LIGHTS_RETIRED)
     rust_lights_frame();
 #endif
-#ifdef RUST_GR3D
+#if defined(RUST_GR3D) && !defined(RUST_GR3D_RETIRED)
     rust_gr3d_frame();
 #endif
-#ifdef RUST_GR2D
+#if defined(RUST_GR2D) && !defined(RUST_GR2D_RETIRED)
     rust_gr2d_frame();
 #endif
-#ifdef RUST_VFX_LINES
+#if defined(RUST_VFX_LINES) && !defined(RUST_VFX_LINES_RETIRED)
     rust_vfx_lines_frame();
 #endif
-#ifdef RUST_GL_BACKEND
+#if defined(RUST_GL_BACKEND) && !defined(RUST_GL_BACKEND_RETIRED)
     rust_gl_backend_frame();
 #endif
-#ifdef RUST_BITMAPS
+#if defined(RUST_BITMAPS) && !defined(RUST_BITMAPS_RETIRED)
     rust_bitmaps_frame();
 #endif
-#ifdef RUST_LEVELRENDER
+#if defined(RUST_LEVELRENDER) && !defined(RUST_LEVELRENDER_RETIRED)
     rust_levelrender_frame();
 #endif
 #ifdef RUST_CHAR_HARM
@@ -364,7 +364,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_CAMERA
     rust_camera_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_MATRIX
+#if defined(RUST_MATRIX) && !defined(RUST_MATRIX_RETIRED)
     rust_matrix_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #if defined(RUST_KHOSANI_LAB) && !defined(RUST_KHOSANI_LAB_RETIRED)
@@ -412,7 +412,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_ITEMS
     rust_items_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_VECQUAT
+#if defined(RUST_VECQUAT) && !defined(RUST_VECQUAT_RETIRED)
     rust_vecquat_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #ifdef RUST_CHARACTER_INSTANCE
@@ -469,16 +469,16 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_FX
     rust_fx_level_loaded();
 #endif
-#ifdef RUST_EFFECT_MEM
+#if defined(RUST_EFFECT_MEM) && !defined(RUST_EFFECT_MEM_RETIRED)
     rust_effect_mem_level_loaded();
 #endif
-#ifdef RUST_VFX
+#if defined(RUST_VFX) && !defined(RUST_VFX_RETIRED)
     rust_vfx_level_loaded();
 #endif
 #if defined(RUST_PARSE_STRINGS) && !defined(RUST_PARSE_STRINGS_RETIRED)
     rust_parse_strings_level_loaded();
 #endif
-#ifdef RUST_CA_MESH
+#if defined(RUST_CA_MESH) && !defined(RUST_CA_MESH_RETIRED)
     rust_ca_mesh_level_loaded();
 #endif
 #if defined(RUST_MAINMENU) && !defined(RUST_MAINMENU_RETIRED)
@@ -586,7 +586,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_GAME_SOUND
     rust_game_sound_level_loaded();
 #endif
-#ifdef RUST_RENDER_SCENE
+#if defined(RUST_RENDER_SCENE) && !defined(RUST_RENDER_SCENE_RETIRED)
     rust_render_scene_level_loaded();
 #endif
 #if defined(RUST_SCENE_EFFECTS) && !defined(RUST_SCENE_EFFECTS_RETIRED)
@@ -595,25 +595,25 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_LEVEL_LOAD) && !defined(RUST_LEVEL_LOAD_RETIRED)
     rust_level_load_level_loaded();
 #endif
-#ifdef RUST_LIGHTS
+#if defined(RUST_LIGHTS) && !defined(RUST_LIGHTS_RETIRED)
     rust_lights_level_loaded();
 #endif
-#ifdef RUST_GR3D
+#if defined(RUST_GR3D) && !defined(RUST_GR3D_RETIRED)
     rust_gr3d_level_loaded();
 #endif
-#ifdef RUST_GR2D
+#if defined(RUST_GR2D) && !defined(RUST_GR2D_RETIRED)
     rust_gr2d_level_loaded();
 #endif
-#ifdef RUST_VFX_LINES
+#if defined(RUST_VFX_LINES) && !defined(RUST_VFX_LINES_RETIRED)
     rust_vfx_lines_level_loaded();
 #endif
-#ifdef RUST_GL_BACKEND
+#if defined(RUST_GL_BACKEND) && !defined(RUST_GL_BACKEND_RETIRED)
     rust_gl_backend_level_loaded();
 #endif
-#ifdef RUST_BITMAPS
+#if defined(RUST_BITMAPS) && !defined(RUST_BITMAPS_RETIRED)
     rust_bitmaps_level_loaded();
 #endif
-#ifdef RUST_LEVELRENDER
+#if defined(RUST_LEVELRENDER) && !defined(RUST_LEVELRENDER_RETIRED)
     rust_levelrender_level_loaded();
 #endif
 #ifdef RUST_CHAR_HARM

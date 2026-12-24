@@ -17,7 +17,7 @@
 // one decrement, before the depth guard's atomics.
 // What a nested call can write outside the snapshot: compute_bone_matrix fills the owner's bone cache (a memo of the same
 // values), light_sample_projected_bitmap locks a bitmap that has no pixels yet (the second side finds them).
-#ifdef RUST_LIGHTS
+#if defined(RUST_LIGHTS) && !defined(RUST_LIGHTS_RETIRED)
 
 #include <string.h>
 #include <stdio.h>

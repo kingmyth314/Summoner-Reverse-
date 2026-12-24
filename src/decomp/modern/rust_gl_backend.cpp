@@ -21,7 +21,7 @@
 //
 // The planted faults (acceptance only): [Debug] RustGlBackendFault = 1 or 2 (gl_backend.rs, rs_gl_backend_fault), read
 // when the back end starts and logged at the first frame.
-#ifdef RUST_GL_BACKEND
+#if defined(RUST_GL_BACKEND) && !defined(RUST_GL_BACKEND_RETIRED)
 
 // The check build's snapshot holds the texture cache (2,800 slots, 78 KB).
 #define RG_SNAP_BYTES (96 * 1024)
