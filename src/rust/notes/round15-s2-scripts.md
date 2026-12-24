@@ -19,3 +19,27 @@ Modules: `ls_core`, `ls_common`, `ls_temples`, `ls_world`, `ls_lenele`, `ls_wolo
 Dropped in the retired build only: the ini key `[Debug] RustPathAssetsFault` (a planted fault for the check build).
 
 The hook lines of `include/experimental/exp_module_hooks.h` (`rust_<m>_frame`, `rust_<m>_level_loaded`) ask for `!defined(RUST_<M>_RETIRED)`.
+
+## Left out, on purpose
+
+- `savegame::read_party_state` (0x4cf680) has no alias, so the retired `.addr` has no row for it: the C++ returned the structure through a hidden
+  pointer, the Rust export takes the arguments in another order, and no C++ calls it any more. No scenario or tool names the address.
+- `String`'s constructors and destructor (`vsdk/unnamed_string_0x5566e0.cpp`) are still compiled: the census finds nothing live that reaches them;
+  the dead `gr_fit_string_String` (`gr_font.cpp`) names them. They go when that function goes.
+
+## Proofs (all Observed, 2026-12-23)
+
+- `link-build --retire all`: unresolved 0, multiply defined 0. The 16 glue objects define no symbol. `cpp-census --rest`: 0 live glue functions of
+  the 16 modules, 708 before. `align-check`: 0 misaligned.
+- **Each callback against its C++.** A stub harness (not in the repository) linked the C++ glue objects of the build before beside the Rust bodies,
+  gave both the same random arguments and memory, logged every call out and compared the logs, the results and the memory: 359 functions, 352 equal
+  in 20,886 calls. The other seven were read: three return a `bool` whose byte the harness had filled with a letter; the two `track_get_*` differ
+  only in the C++'s stack temporary; one returns a function's address; `vsdk_error` never returns, on either side. Three faults planted in a copy
+  (a wrong offset, a swapped call, a wrong switch arm) were all reported. `rewire/localize.rs` was not in the harness.
+- **localize:** the `SUMMONER_LOCALIZE_DUMP` file of `localize-levels` (8,626 lines) is byte-identical between the `--rust` and the retired exe.
+- **In game**, against the golden traces, 13 of 13 OK (`tools/golden-diff.mjs`): `khosani-lab`, `khosani-rooms`, `ls_world-worldmap-stage9`,
+  `ls_temples-palace-sneak`, `ls_wolong-liangshan-after`, `conversation-merden`, `ls_core-save-load`, `evil_joseph-fight`,
+  `writer-ls-lenele2aa-2ab`, `writer-ls-ionaext-lift`, `writer-cutscenes-wolong`, `localize-levels`, `writer-ls-jadetemple-v2`.
+- **Two faults planted in play**, by patching the exe: `save_prepare` without its thumbnail (caught by `ls_core-save-load`, the drawing calls of frame
+  1200), and the level flag reader answering 0 for every level but the first. `khosani-lab` did **not** see the second one; `khosani-rooms` did, from
+  frame 1801. Inferred: `khosani-lab` reads only flags that are still 0. A change to flags wants a scenario that sets and reads them back.
