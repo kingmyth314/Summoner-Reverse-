@@ -627,7 +627,7 @@ mod game {
     pub struct TextFileBuf([u8; 0x58]);
 
     extern "C" {
-        // The planted faults of the acceptance (0 in every normal build; the glue).
+
         static render_scene_plant: i32;
         // The unit's data.
         static mut detail_level_entry_index: i32;

@@ -96,7 +96,6 @@ struct State {
     last: i32,
     before_epoch: i32,
     epoch_seen: i32,
-    fault: i32,
     kind_count: [i32; 128],
     handles: [Handle; HANDLES],
     refills: [Refill; REFILLS],
@@ -112,7 +111,6 @@ static S: Racy = Racy(UnsafeCell::new(State {
     last: 0,
     before_epoch: 0,
     epoch_seen: -1,
-    fault: 0,
     kind_count: [0; 128],
     handles: [H0; HANDLES],
     refills: [R0; REFILLS],
@@ -218,7 +216,7 @@ unsafe fn cstr_len(p: *const c_char, cap: usize) -> usize {
 /// `[Debug] DsTrace` on). The name is `DsTraceFile` (default `agent\dstrace.txt`); with `both` (RustTraces=2, the C++
 /// writes that name) `.rs` before its extension. Returns 1 if the file is open.
 #[no_mangle]
-pub unsafe extern "C" fn rs_ds_trace_init(both: c_int) -> c_int {
+pub unsafe extern "C" fn rs_ds_trace_init() -> c_int {
     let s = st();
     if ON.load(Ordering::Relaxed) != 0 {
         return 1;
@@ -230,7 +228,6 @@ pub unsafe extern "C" fn rs_ds_trace_init(both: c_int) -> c_int {
     s.main_tid = GetCurrentThreadId();
     s.last = ds_trace_host_ini_int(dbg, c"DsTraceLast".as_ptr(), ds_trace_host_ini_int(dbg, c"StateTraceLast".as_ptr(), 0));
     s.before_epoch = ds_trace_host_ini_int(dbg, c"DsTraceBeforeEpoch".as_ptr(), 0);
-    s.fault = ds_trace_host_ini_int(dbg, c"RustDsTraceFault".as_ptr(), 0);
     let mut name = [0 as c_char; MAX_PATH];
     ds_trace_host_ini_str(dbg, c"DsTraceFile".as_ptr(), c"agent\\dstrace.txt".as_ptr(), name.as_mut_ptr(), MAX_PATH as c_int);
     let dir = ds_trace_host_dir();
@@ -238,22 +235,8 @@ pub unsafe extern "C" fn rs_ds_trace_init(both: c_int) -> c_int {
     let nn = cstr_len(name.as_ptr(), MAX_PATH);
     let name = core::slice::from_raw_parts(name.as_ptr() as *const u8, nn);
     let dir = core::slice::from_raw_parts(dir as *const u8, nd);
-    // the name's extension: after the last '.' of its last part
-    let base = name.iter().rposition(|&c| c == b'\\' || c == b'/').map_or(0, |k| k + 1);
-    let dot = name[base..].iter().rposition(|&c| c == b'.').map(|k| base + k);
     let mut path = Line::<MAX_PATH>::new();
-    path.s(dir).byte(b'\\');
-    match dot {
-        _ if both == 0 => {
-            path.s(name);
-        }
-        Some(d) => {
-            path.s(&name[..d]).s(b".rs").s(&name[d..]);
-        }
-        None => {
-            path.s(name).s(b".rs");
-        }
-    }
+    path.s(dir).byte(b'\\').s(name);
     path.n = path.n.min(MAX_PATH - 1); // _snprintf's cut, as the C++ path
     path.b[path.n] = 0;
     let mut adir = Line::<MAX_PATH>::new();
@@ -297,7 +280,7 @@ pub unsafe extern "C" fn rs_ds_trace_prefix(frame: c_int, epochs: c_int, out: *m
         return 0;
     }
     let mut l = Line::<24>::new();
-    l.i(if s.fault == 3 { frame.wrapping_add(1) } else { frame }).byte(b' ');
+    l.i(frame).byte(b' ');
     l.byte(if GetCurrentThreadId() == s.main_tid { b'm' } else { b't' }).byte(b' ');
     let n = l.n.min(cap as usize - 1);
     core::ptr::copy_nonoverlapping(l.b.as_ptr(), out as *mut u8, n);
@@ -345,7 +328,7 @@ pub unsafe extern "C" fn rs_ds_trace_handle_add_locked(kind: c_char, h: *const c
     }
     if free_at < HANDLES {
         let c = &mut s.kind_count[(k8 & 127) as usize];
-        *c += if s.fault == 4 { 2 } else { 1 };
+        *c += 1;
         s.handles[free_at] = Handle { h: hv, kind: k8, id: *c, blk: B0, wrt: B0 };
     }
 }
@@ -383,8 +366,8 @@ unsafe fn blocks_locked(s: &mut State, kind: u8, h: usize, p: *const u8, n: usiz
     if emit {
         epoch_locked(s, epochs);
     }
-    let seed = if s.fault == 1 { FNV0 ^ 1 } else { FNV0 };
-    let (file, fault, id) = (s.file, s.fault, s.handles[k].id);
+    let seed = FNV0;
+    let (file, id) = (s.file, s.handles[k].id);
     let b = if written { &mut s.handles[k].wrt } else { &mut s.handles[k].blk };
     for j in 0..n {
         if b.fill == 0 {
@@ -396,9 +379,7 @@ unsafe fn blocks_locked(s: &mut State, kind: u8, h: usize, p: *const u8, n: usiz
             if emit {
                 let mut l = Line::<96>::new();
                 l.i(frame).s(if written { b" b wrt " } else { b" b blk " }).byte(kind).i(id).byte(b' ');
-                if fault != 2 {
-                    l.u(b.n as u64).byte(b' ');
-                }
+                l.u(b.n as u64).byte(b' ');
                 l.byte(b'#').x16(b.h).byte(b'\n');
                 l.write(file);
             }

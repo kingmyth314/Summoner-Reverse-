@@ -3,7 +3,7 @@
 use super::config::{ini_int, ini_string};
 use super::pure;
 use super::sys::*;
-use super::{fault, host_cpp};
+use super::host_cpp;
 use core::ffi::{c_char, c_int};
 
 static mut XP_MULT: f32 = 1.0;
@@ -68,7 +68,7 @@ pub unsafe extern "C" fn exp_cheat_scale_xp(xp: c_int) -> c_int {
     if host_cpp() {
         return (ft_cpp.exp_cheat_scale_xp.unwrap())(xp);
     }
-    pure::cheat_scale_xp(xp, XP_MULT, fault() == 3)
+    pure::cheat_scale_xp(xp, XP_MULT)
 }
 
 #[export_name = "_Z13exp_cheat_keyi"]

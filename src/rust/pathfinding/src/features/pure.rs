@@ -107,18 +107,12 @@ pub fn cheat_xp_mult(atof_value: f64) -> f32 {
 }
 
 /// exp_cheat_scale_xp.
-pub fn cheat_scale_xp(xp: c_int, mult: f32, fault_truncate: bool) -> c_int {
+pub fn cheat_scale_xp(xp: c_int, mult: f32) -> c_int {
     if mult == 1.0 {
         return xp;
     }
     let v = (((xp as f32) as f64) * (mult as f64)) as f32;
-    let r = if fault_truncate {
-        v as f64 // planted fault 3 (features.rs): no rounding
-    } else if v as f64 >= 0.0 {
-        v as f64 + 0.5
-    } else {
-        v as f64 - 0.5
-    };
+    let r = if v as f64 >= 0.0 { v as f64 + 0.5 } else { v as f64 - 0.5 };
     cvt_i32(r)
 }
 

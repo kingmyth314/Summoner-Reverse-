@@ -263,7 +263,6 @@ pub unsafe fn add_quant_table(c: *mut Compress, which_tbl: c_int, basic_table: *
     if (*qtblptr).is_null() {
         *qtblptr = alloc_quant_table(c);
     }
-    let fault = super::fault() == 1;
     for i in 0..DCTSIZE2 {
         let mut temp: i32 = ((*basic_table.add(i) as i32).wrapping_mul(scale_factor).wrapping_add(50)) / 100;
         if temp <= 0 {
@@ -274,10 +273,6 @@ pub unsafe fn add_quant_table(c: *mut Compress, which_tbl: c_int, basic_table: *
         }
         if force_baseline != 0 && temp > 255 {
             temp = 255;
-        }
-        // [Debug] RustJpegFault=1 (test only): the luminance table's DC step one larger
-        if fault && which_tbl == 0 && i == 0 {
-            temp += 1;
         }
         (**qtblptr).quantval[i] = temp as u16;
     }
@@ -511,9 +506,6 @@ unsafe extern "C" fn term_destination(c: *mut Compress) {
     let dest = (*c).dest as *mut StdioDest;
     let mut datacount = OUTPUT_BUF_SIZE - (*dest).pub_.free_in_buffer;
     // [Debug] RustJpegFault=3 (test only, the file write alone): the file's last byte is not written
-    if super::fault() == 3 && datacount > 0 {
-        datacount -= 1;
-    }
     if datacount > 0 && fwrite((*dest).buffer as *const c_void, 1, datacount, (*dest).outfile) != datacount {
         errexit(c, JERR_FILE_WRITE);
     }

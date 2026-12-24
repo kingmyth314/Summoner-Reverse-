@@ -360,12 +360,6 @@ extern "C" {
     #[link_name = "rs_gr2d_mark_texture_dirty"] fn saveload_cb_gr_mark_texture_dirty(bm: i32);
 }
 
-/// The planted faults of the acceptance (set by the glue at the first frame from `[Debug] RustSaveloadFault`, as
-/// status's fault key; 0 or absent in every normal run): 1 = a state fault (saveload_scan_saves stores each save's
-/// level time one minute longer: the screen trace's state part and the drawn time see it), 2 = a draw fault
-/// (saveload_draw_info draws the file time one pixel to the right; no state changes).
-#[no_mangle]
-pub static mut rs_saveload_fault: i32 = 0;
 
 // ---- Small helpers ------------------------------------------------------------------------------------------------
 
@@ -642,7 +636,7 @@ pub unsafe extern "C" fn rs_saveload_scan_saves() {
                     c_cpy(addr_of_mut!((*e).filename) as *mut c_char, nname);
                     (*e).level = level;
                     (*e).script = script;
-                    (*e).level_time = if rs_saveload_fault == 1 { (level_time as f64 + 60.0) as f32 } else { level_time };
+                    (*e).level_time = level_time;
                     c_cpy(addr_of_mut!((*e).name) as *mut c_char, description.as_ptr());
                     (*e).time = (*node).time;
                     saveload_num_saves += 1;
@@ -1309,7 +1303,7 @@ pub unsafe extern "C" fn rs_saveload_draw_info() {
     }
     saveload_cb_sprintf_iis(b, c"%d:%02d %s".as_ptr(), hour, (*t).tm_min, ampm);
     saveload_cb_gr_get_string_size(&mut w, &mut h, b, -1, -1);
-    let shift = if rs_saveload_fault == 2 { 1 } else { 0 };
+    let shift = 0;
     saveload_cb_gr_string(t2(addr_of!(saveload_time_pos), 0).wrapping_sub(w / 2).wrapping_add(shift),
                           t2(addr_of!(saveload_time_pos), 1), b, -1, gr_string_mode);
 

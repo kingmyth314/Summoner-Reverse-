@@ -74,11 +74,8 @@ use core::ffi::{c_char, c_int, c_void};
 #[export_name = "_Z7bm_initv"]
 pub unsafe extern "C" fn bm_init() {
     extern "C" {
-        #[link_name = "_Z11exp_ini_intPKcS0_i"] fn exp_ini_int(section: *const c_char, key: *const c_char, def: c_int) -> c_int;
-        static mut rs_bitmaps_fault: i32;
         fn rs_bitmaps_init();
     }
-    rs_bitmaps_fault = exp_ini_int(c"Debug".as_ptr(), c"RustBitmapsFault".as_ptr(), 0);
     rs_bitmaps_init()
 }
 

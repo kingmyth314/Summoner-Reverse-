@@ -2,7 +2,7 @@
 //! `time()` everywhere except with `[Debug] FixedFrameTime`, where it is a fixed date plus the virtual clock's whole seconds. Every
 //! call is logged (summonerfix.log).
 #![allow(unused_imports)]
-use super::{api, compared, fault, side, BOTH, CPP, K_CLOCK, RUST};
+use super::api;
 use core::ffi::{c_int, c_void};
 
 /// repro_time.h REPRO_TIME_FIXED_BASE: 2026-12-31 12:00:00 UTC.
@@ -36,7 +36,7 @@ pub fn filetime(t: i64) -> [u32; 2] {
 }
 
 unsafe fn fixed_now() -> i64 {
-    fixed(exp_repro_timer_get(1)) + if fault() == 4 { 1 } else { 0 }
+    fixed(exp_repro_timer_get(1))
 }
 
 unsafe fn rs_time(t: *mut i64) -> i64 {
@@ -58,18 +58,13 @@ unsafe fn rs_time(t: *mut i64) -> i64 {
 
 #[no_mangle]
 pub unsafe extern "C" fn modern_repro_time(t: *mut i64) -> i64 {
-    let s = side();
-    if s == RUST {
-        return rs_time(t);
-    }
-    0
+    rs_time(t)
 }
 
 /// The date of a file the game has just written: what is buffered is written first; a file time set through the handle then
 /// stays when the handle closes (nothing is written after it).
 #[no_mangle]
 pub unsafe extern "C" fn modern_repro_stamp(fp: *mut c_void) {
-    let _ = BOTH;
     if fp.is_null() || exp_repro_clock_on() == 0 {
         return;
     }

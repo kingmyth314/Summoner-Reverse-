@@ -16,8 +16,6 @@ static mut RUST_TRACES: i32 = 0;
 static mut RUST_HOST: i32 = 0;
 /// This lane's side: the Rust when RustHost=1, or always in the rehearsal exe (feature retired_host_display).
 static mut MINE: bool = false;
-/// [Debug] RustDisplayFault=1..3 (test only, read under RustHost=1): a planted fault (display.rs).
-pub static mut FAULT: i32 = 0;
 
 static mut ROWS: *mut AddrRow = null_mut();
 static mut NUM_ROWS: i32 = 0;
@@ -175,14 +173,8 @@ pub unsafe extern "C" fn rs_host_display_init() {
         None => false,
     };
     HOST_ON = !beside;
-    RUST_HOST = 0;
     MINE = true;
     if !HOST_ON {
-        return;
-    }
-    RUST_HOST = if ini_int(cs!("Debug"), cs!("RustHost"), 1) != 0 { 1 } else { 0 };
-    MINE = MINE || RUST_HOST != 0;
-    if !MINE {
         return;
     }
 
@@ -191,31 +183,7 @@ pub unsafe extern "C" fn rs_host_display_init() {
     b.s(b"modern host (no SummonerFix): ").cb(&exe).s(b", ").d(64).s(b"-bit");
     log(&b);
     load_address_table();
-    RUST_TRACES = ini_int(cs!("Debug"), cs!("RustTraces"), 0);
-    if !(0..=2).contains(&RUST_TRACES) {
-        RUST_TRACES = 0;
-    }
-    if RUST_TRACES != 0 {
-        let mut b: Buf<2048> = Buf::new();
-        b.s(b"modern host: RustTraces=").d(RUST_TRACES as i64).s(b" (").s(if RUST_TRACES == 1 {
-            b"the Rust writers only" as &[u8]
-        } else {
-            b"the C++ and the Rust writers, the Rust files named *.rs.*"
-        }).s(b")");
-        log(&b);
-    }
     dh_host_trace_init();
-    if RUST_HOST != 0 {
-        let mut b: Buf<2048> = Buf::new();
-        b.s(b"modern host: RustHost=1 (round 14 stage 2: the Rust host)");
-        log(&b);
-    }
-    FAULT = ini_int(cs!("Debug"), cs!("RustDisplayFault"), 0);
-    if FAULT != 0 {
-        let mut b: Buf<2048> = Buf::new();
-        b.s(b"modern host: RustDisplayFault=").d(FAULT as i64).s(b" (a planted fault, test only)");
-        log(&b);
-    }
     if ini_int(cs!("Debug"), cs!("TestSaves"), 0) != 0 {
         let mut d = [0u8; MAX_PATH + 1];
         snprintf_path(d.as_mut_ptr(), addr_of!(HOST_DIR) as *const u8, b"\\savetest");
@@ -282,29 +250,5 @@ pub extern "C" fn rs_host_display_ini_str(section: *const c_char, key: *const c_
 
 // ---- host.cpp's extern "C" switches: the public C names are the Rust's (host-cnames.md rule 1) ----
 
-/// [Debug] RustHost: 0 the C++ host, 1 the Rust host (0 when the host is off).
-#[no_mangle]
-pub extern "C" fn modern_rust_host() -> c_int {
-    unsafe { if true { 1 } else { RUST_HOST } }
-}
 
-/// [Debug] RustTraces (0, 1, 2).
-#[no_mangle]
-pub extern "C" fn modern_rust_traces() -> c_int {
-    unsafe { if true { 1 } else { RUST_TRACES } }
-}
 
-/// "dir\\trace.txt" -> "dir\\trace.rs.txt"; the length, or -1 when it does not fit.
-#[no_mangle]
-pub unsafe extern "C" fn modern_rust_trace_path(path: *const c_char, out: *mut c_char, size: c_int) -> c_int {
-    let n = cstrlen(path);
-    if (n + 3 + 1) as i64 > size as i64 {
-        return -1;
-    }
-    let p = core::slice::from_raw_parts(path as *const u8, n);
-    let o = core::slice::from_raw_parts_mut(out as *mut u8, size as usize);
-    match crate::glue::trace_path_rs(p, o) {
-        Some(len) => len as c_int,
-        None => -1,
-    }
-}

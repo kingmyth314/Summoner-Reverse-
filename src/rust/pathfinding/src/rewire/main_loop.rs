@@ -153,11 +153,11 @@ pub unsafe extern "C" fn rs_main_loop_cb_set_crash_filter(f: unsafe extern "syst
     SetUnhandledExceptionFilter(f);
 }
 
-/// `void rs_main_loop_cb_modern_repro_init() { modern_repro_init(); }`, `void modern_repro_init() { rs_harness_repro_init(0); }`
+/// `void rs_main_loop_cb_modern_repro_init() { modern_repro_init(); }`, `void modern_repro_init() { rs_harness_repro_init(); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_cb_modern_repro_init() {
-    extern "C" { fn rs_harness_repro_init(dual: c_int); }
-    rs_harness_repro_init(0);
+    extern "C" { fn rs_harness_repro_init(); }
+    rs_harness_repro_init();
 }
 
 /// `void rs_main_loop_cb_bm_init() { bm_init(); }`; bm_init (rust_bitmaps.cpp): `read_fault(); rs_bitmaps_init();` with
@@ -165,11 +165,8 @@ pub unsafe extern "C" fn rs_main_loop_cb_modern_repro_init() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_cb_bm_init() {
     extern "C" {
-        fn _Z11exp_ini_intPKcS0_i(section: *const c_char, key: *const c_char, def: c_int) -> c_int;
-        static mut rs_bitmaps_fault: i32;
         fn rs_bitmaps_init();
     }
-    rs_bitmaps_fault = _Z11exp_ini_intPKcS0_i(c"Debug".as_ptr(), c"RustBitmapsFault".as_ptr(), 0);
     rs_bitmaps_init();
 }
 
@@ -178,11 +175,8 @@ pub unsafe extern "C" fn rs_main_loop_cb_bm_init() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_cb_gr_init(w: c_int, h: c_int, renderer: c_int, mode: c_int, wnd: *mut c_void, cfg34: f32, b: bool) {
     extern "C" {
-        fn _Z11exp_ini_intPKcS0_i(section: *const c_char, key: *const c_char, def: c_int) -> c_int;
-        static mut rs_gr2d_fault: i32;
         fn rs_gr2d_init(width: i32, height: i32, mode: i32, window_mode: i32, hwnd: *mut c_void, far_z: f32, vsync: u8) -> i32;
     }
-    rs_gr2d_fault = _Z11exp_ini_intPKcS0_i(c"Debug".as_ptr(), c"RustGr2dFault".as_ptr(), 0);
     rs_gr2d_init(w, h, renderer, mode, wnd, cfg34, b as u8);
 }
 

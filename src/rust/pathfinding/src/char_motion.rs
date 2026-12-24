@@ -184,10 +184,6 @@ mod game {
     pub const C_COUNT: usize = 64;
     rs_counters!(rs_char_motion_counters, CharMotionCounters, C_COUNT);
 
-    /// The planted faults of the acceptance runs (the glue sets it from [Debug] RustCharMotionFault at the first frame; 0
-    /// in a game): 1 the locomotion blend 2% low, 2 a corpse leans the other way, 3 the footsteps' lowest pitch 0.8.
-    #[no_mangle]
-    pub static mut rs_char_motion_fault: i32 = 0;
 
     type Ch = *mut Character;
     type Ci = *mut u8; // character_instance
@@ -639,9 +635,6 @@ mod game {
         let lean = char_motion_cb_atan2(rise, fwd) * sign;
         const HALF_PI: f32 = 1.5707964;
         (*c).move_turn_angle = if lean > -HALF_PI && lean < HALF_PI { lean } else { 0.0 };
-        if rs_char_motion_fault == 2 {
-            (*c).move_turn_angle = -(*c).move_turn_angle;
-        }
     }
 
     // ---- Sizes and distances -------------------------------------------------------------------------------------------
@@ -1116,9 +1109,6 @@ mod game {
     pub unsafe extern "C" fn rs_char_motion_set_locomotion_speed(c: Ch, speed: f32) {
         count(C_SET_LOCOMOTION_SPEED);
         (*c).loco_blend = blend_of_speed(speed, (*c).walk_speed, (*c).run_speed);
-        if rs_char_motion_fault == 1 {
-            (*c).loco_blend *= 0.98;
-        }
     }
 
     /// 0x45a840
@@ -1430,7 +1420,7 @@ mod game {
                 let mut frequency = 0u32; // settled (RUST_OBJECTS / SETTLE_UNINIT): a failed query does not write it
                 char_motion_cb_snd_get_frequency(h, &mut frequency);
                 let f = frequency as f32;
-                let low = if rs_char_motion_fault == 3 { 0.8 } else { 0.9 };
+                let low = 0.9;
                 char_motion_cb_snd_set_frequency(h, cvtt(char_motion_cb_frand_range(f * low, f) as f64));
             } else if exp_repro_virtual != 0 {
                 char_motion_cb_rand(); // FIXED_BUILD: repeatable runs

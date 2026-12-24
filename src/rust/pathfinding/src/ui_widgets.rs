@@ -32,12 +32,6 @@ pub const E_TEXT_OVERFLOW: usize = 76;
 pub const E_DRAW_TAIL_PAST: usize = 77;
 rs_counters!(rs_ui_widgets_counters, UiWidgetsCounters, 78);
 
-/// The planted faults of the acceptance (`[Debug] RustUiWidgetsFault`, set by the glue at the first frame; 0 in normal
-/// runs): 1 = a state fault (ui_element::init stores y + 1: every gadget created moves a pixel down, which the screen
-/// trace's focused-gadget record and the draws see), 2 = a draw fault (ui_draw_bevel
-/// draws the dark and the light edges swapped). Never set by default.
-#[no_mangle]
-pub static mut rs_ui_widgets_fault: i32 = 0;
 
 const F_EL_DTOR: usize = 0;
 const F_EL_INIT: usize = 1;
@@ -557,7 +551,7 @@ pub unsafe extern "C" fn rs_ui_widgets_el_init(this: *mut c_void, kind: i32, x: 
     (*e).name[0] = 0;
     (*e).kind = kind;
     (*e).x = x;
-    (*e).y = if rs_ui_widgets_fault == 1 { y.wrapping_add(1) } else { y };
+    (*e).y = y;
     (*e).w = wd;
     (*e).callback = core::ptr::null();
     (*e).disabled = 0;
@@ -1164,7 +1158,6 @@ pub unsafe extern "C" fn rs_ui_widgets_draw_bevel(x1: i32, y1: i32, x2: i32, y2:
     draw_bevel(x1, y1, x2, y2, light, dark, width, inset);
 }
 unsafe fn draw_bevel(x1: i32, y1: i32, x2: i32, y2: i32, light: *mut Color, dark: *mut Color, width: i32, inset: i32) {
-    let (light, dark) = if rs_ui_widgets_fault == 2 { (dark, light) } else { (light, dark) };
     let mut x2 = x1.wrapping_add(x2).wrapping_sub(1).wrapping_sub(inset);
     let mut y2 = y1.wrapping_add(y2).wrapping_sub(1).wrapping_sub(inset);
     let mut x1 = x1.wrapping_add(inset);

@@ -421,56 +421,9 @@ pub unsafe extern "C" fn ft_levelrender_counts(sorted: *mut c_int, opaque: *mut 
 
 // ---- exp_hooks.cpp's lists (experimental/exp_module_hooks.h) ----
 
-/// exp_module_frames: in the C++ glue each module's report, which the retired build does not have. What is left is the planted faults of the
-/// acceptance runs, read once at the first frame as the glue did ([Debug] Rust<Module>Fault; 0 or absent in every normal run). The modules
-/// with a key of another form (bitmaps, gl_backend, mp_shared, char_harm, char_records, game_sound) are not in the table.
+/// exp_module_frames: each module's own frame hook; the C++ glue's reports had one, the Rust game needs none.
 #[no_mangle]
-pub unsafe extern "C" fn ft_module_frames() {
-    extern "C" {
-        static mut rs_automap_fault: c_int;
-        static mut rs_char_motion_fault: c_int;
-        static mut rs_console_saves_fault: c_int;
-        static mut rs_editor_files_fault: c_int;
-        static mut rs_editor_windows_fault: c_int;
-        static mut rs_editor_world_fault: c_int;
-        static mut rs_listbox_fault: c_int;
-        static mut rs_options_fault: c_int;
-        static mut rs_path_assets_fault: c_int;
-        static mut rs_saveload_fault: c_int;
-        static mut rs_side_screens_fault: c_int;
-        static mut rs_status_fault: c_int;
-        static mut rs_ui_widgets_fault: c_int;
-        static mut rs_ui_window_fault: c_int;
-    }
-    static mut DONE: bool = false;
-    if DONE {
-        return;
-    }
-    DONE = true;
-    let faults: [(&core::ffi::CStr, &core::ffi::CStr, *mut c_int); 14] = [
-        (c"RustAutomapFault", c"automap", &raw mut rs_automap_fault),
-        (c"RustCharMotionFault", c"char_motion", &raw mut rs_char_motion_fault),
-        (c"RustConsoleSavesFault", c"console_saves", &raw mut rs_console_saves_fault),
-        (c"RustEditorFilesFault", c"editor_files", &raw mut rs_editor_files_fault),
-        (c"RustEditorWindowsFault", c"editor_windows", &raw mut rs_editor_windows_fault),
-        (c"RustEditorWorldFault", c"editor_world", &raw mut rs_editor_world_fault),
-        (c"RustListboxFault", c"listbox", &raw mut rs_listbox_fault),
-        (c"RustOptionsFault", c"options", &raw mut rs_options_fault),
-        (c"RustPathAssetsFault", c"path_assets", &raw mut rs_path_assets_fault),
-        (c"RustSaveloadFault", c"saveload", &raw mut rs_saveload_fault),
-        (c"RustSideScreensFault", c"side_screens", &raw mut rs_side_screens_fault),
-        (c"RustStatusFault", c"status", &raw mut rs_status_fault),
-        (c"RustUiWidgetsFault", c"ui_widgets", &raw mut rs_ui_widgets_fault),
-        (c"RustUiWindowFault", c"ui_window", &raw mut rs_ui_window_fault),
-    ];
-    for (key, module, p) in faults {
-        let v = crate::features::config::exp_ini_int(c"Debug".as_ptr(), key.as_ptr(), 0);
-        if v != 0 {
-            *p = v;
-            crate::features::sys::exp_log!(c"rust %s: PLANTED FAULT %d ([Debug] %s): a test run, not a game".as_ptr(), module.as_ptr(), v, key.as_ptr());
-        }
-    }
-}
+pub unsafe extern "C" fn ft_module_frames() {}
 
 /// exp_module_level_loaded: the modules' level hooks, all of them reports or check state.
 #[no_mangle]

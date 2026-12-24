@@ -16,7 +16,7 @@
 use super::fmt::Buf;
 use super::layout as L;
 use super::sys::*;
-use super::{fault, trace_path};
+use super::{trace_path};
 use core::ffi::{c_char, c_int, c_void};
 
 extern "C" {
@@ -132,9 +132,6 @@ unsafe fn load(drive: bool) {
         if st.seed == -1 {
             st.seed_set = false;
         }
-    }
-    if fault() == 1 {
-        st.seed = st.seed.wrapping_add(1);
     }
     tb_exp_ini_string(cs!("Debug"), cs!("FixedFrameTime"), cs!(""), buf.as_mut_ptr(), 64);
     if buf[0] != 0 {
@@ -352,14 +349,14 @@ pub unsafe extern "C" fn rs_tb_rp_epoch(drive: c_int) {
         return;
     }
     st.epochs += 1;
-    st.frame = if fault() == 3 { 1 } else { 0 };
+    st.frame = 0;
     if st.virt != 0 {
         st.clock_us = 1000000;
         st.qpc_next = 0;
     }
     st.ms_carry = 0.0;
     if drive == PRE {
-        E_BASES = [*ticker, if fault() == 2 { E_BASES[1] } else { *realtime }];
+        E_BASES = [*ticker, *realtime];
         return;
     }
     publish();
@@ -371,9 +368,7 @@ pub unsafe extern "C" fn rs_tb_rp_epoch(drive: c_int) {
     *unpaused = 0;
     tb_key_flush();
     exp_repro_ticker_base = *ticker;
-    if fault() != 2 {
-        exp_repro_realtime_base = *realtime;
-    }
+    exp_repro_realtime_base = *realtime;
     exp_repro_unpaused_base = *unpaused;
     let mut l: Buf<300> = Buf::new();
     l.s(b"repro: epoch ").dec(st.epochs).s(b" (seed ").s(if st.seed_set { b"" } else { b"not set, " }).dec(st.seed)

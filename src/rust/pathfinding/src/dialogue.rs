@@ -97,10 +97,6 @@ pub const E_SEG_OVERFLOW: usize = 58; // more than 32 quote segments in a row (t
 pub const C_SLOTS: usize = 59;
 rs_counters!(rs_dialogue_counters, DialogueCounters, C_SLOTS);
 
-/// The planted faults of the acceptance runs (src/rust/notes/dialogue.md): 0 none; the glue sets 1 under
-/// DIALOGUE_PLANT_STATE (set_rect stores one line more), 2 under DIALOGUE_PLANT_DRAW (spoken text drawn 1 px right).
-#[no_mangle]
-pub static mut rs_dialogue_plant: i32 = 0;
 
 const RING: i32 = 64;
 const LABELS: usize = 32;
@@ -757,7 +753,7 @@ unsafe fn line_draw(this: *mut Line, scroll: i32) {
                 } else {
                     dialogue_cb_gr_set_color_ptr(addr_of_mut!(dialogue_color_green));
                 }
-                let px = if rs_dialogue_plant == 2 { x.wrapping_add(1) } else { x };
+                let px = x;
                 dialogue_cb_gr_string(px, line_y, segment.as_ptr(), -1, gr_bitmap_wrap_mode);
                 let (mut w, mut h) = (0i32, 0i32);
                 dialogue_cb_gr_get_string_size(&mut w, &mut h, segment.as_ptr(), -1, -1);
@@ -875,7 +871,7 @@ unsafe fn set_rect(this: *mut BoxBase, x: i32, y: i32, w: i32, lines: i32) {
     (*this).x = x;
     (*this).y = y;
     (*this).w = w;
-    (*this).lines = if rs_dialogue_plant == 1 { lines.wrapping_add(1) } else { lines };
+    (*this).lines = lines;
     vcall0(this as *mut c_void, 0); // virtual reset
 }
 #[no_mangle]

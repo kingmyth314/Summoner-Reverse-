@@ -432,12 +432,6 @@ extern "C" {
     fn status_cb_strcat(dst: *mut c_char, src: *const c_char);
 }
 
-/// The planted faults of the acceptance (set by the glue at the first frame from `[Debug] RustStatusFault`, as
-/// ui_widgets' fault key; 0 or absent in every normal run): 1 = a state fault (status_build_skill_list stores row 0's
-/// level one higher: the screen trace's R2 part and the drawn number see it), 2 = a draw fault (status_draw_level
-/// draws the "Level:" value one pixel to the right; no state changes).
-#[no_mangle]
-pub static mut rs_status_fault: i32 = 0;
 
 // ---- Small helpers ------------------------------------------------------------------------------------------------
 
@@ -698,9 +692,6 @@ pub unsafe extern "C" fn rs_status_build_skill_list() {
                 (*e).skill = skill;
                 (*e).base_level = cvtt(base as f64 * (0.1f32 as f64) + 0.5);
                 (*e).level = cvtt(value as f64 * 10.0 + 0.5);
-                if rs_status_fault == 1 && status_num_skills == 0 {
-                    (*e).level += 1; // the planted state fault (acceptance only)
-                }
                 (*e).pending = 0;
                 status_num_skills += 1;
             }
@@ -1552,7 +1543,7 @@ pub unsafe extern "C" fn rs_status_draw_level() {
     let num = (status_cb_char_xp(sc()).wrapping_sub(xp_this)) as f32;
     let frac = clamp01((num as f64 / xp_next.wrapping_sub(xp_this) as f64) as f32);
     let right = t1(addr_of!(status_level_value_right));
-    let plant = if rs_status_fault == 2 { 1 } else { 0 }; // the planted draw fault (acceptance only)
+    let plant = 0;
     color(addr_of_mut!(ui_color_text));
     status_cb_gr_string(x, y, xstr(739), -1, gr_string_mode);
     status_cb_sprintf_i(b, c"%d".as_ptr(), status_cb_char_level(sc()));

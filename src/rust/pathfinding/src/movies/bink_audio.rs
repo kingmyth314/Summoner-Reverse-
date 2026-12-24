@@ -48,7 +48,6 @@ pub struct Audio {
     prev: [f64; OVERLAP],
     first: bool,
     tw: [(f64, f64); N / 2],
-    pub fault: i32,
 }
 
 // sin and cos without a math library: Taylor series on [0, pi/4] and the octant symmetries (|error| < 1e-16)
@@ -115,7 +114,7 @@ impl Audio {
             bands[i] = (CRIT[i - 1] as u64 * (N as u64 / 2) / half as u64) as usize;
         }
         bands[nb] = N / 2;
-        let mut a = Audio { bands, nb, prev: [0.0; OVERLAP], first: true, tw: [(0.0, 0.0); N / 2], fault: 0 };
+        let mut a = Audio { bands, nb, prev: [0.0; OVERLAP], first: true, tw: [(0.0, 0.0); N / 2] };
         for k in 0..N / 2 {
             a.tw[k] = cis(k, N);
         }
@@ -200,7 +199,6 @@ impl Audio {
         for n in 0..OUT {
             let f = x[n] as f32; // FFmpeg's samples are floats
             let mut y = f as f64 * 32768.0;
-            if self.fault == 1 { y += 0.5; }
             out[n] = lrint_clip(y);
         }
         b.align32();

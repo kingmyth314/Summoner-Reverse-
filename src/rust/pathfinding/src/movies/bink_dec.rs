@@ -187,9 +187,6 @@ pub struct Video {
     ph: [usize; 3],
     bq: [*mut i32; NB],
     pub frames_decoded: u32,
-    /// Planted faults ([Debug] RustBinkFault): 1 the IDCT's rounding constant off by one, 2 the run blocks' scan off by one,
-    /// 3 the motion vectors' y sign flipped in residue blocks.
-    pub fault: i32,
     pub dbg: [usize; 4],
 }
 
@@ -479,7 +476,7 @@ impl Video {
                                 coefs(b, &mut c, false)?;
                                 let qi = b.bits(4) as usize;
                                 c[0] = take!(IDC);
-                                let blk = idct(&dequant(&c, &QUANT_INTRA[qi]), self.fault);
+                                let blk = idct(&dequant(&c, &QUANT_INTRA[qi]));
                                 for i in 0..64 {
                                     tmp[i] = blk[i] as u8;
                                 }
@@ -510,9 +507,6 @@ impl Video {
                     2 | 4 | 7 => {
                         let mx = take!(XOFF);
                         let mut my = take!(YOFF);
-                        if self.fault == 3 && t == 4 {
-                            my = -my;
-                        }
                         let sx = bx as i32 * 8 + mx;
                         let sy = by as i32 * 8 + my;
                         if sx < 0 || sy < 0 || sx as usize + 8 > w || sy as usize + 8 > h {
@@ -532,7 +526,7 @@ impl Video {
                             coefs(b, &mut c, false)?;
                             let qi = b.bits(4) as usize;
                             c[0] = take!(DDC);
-                            let blk = idct(&dequant(&c, &QUANT_INTER[qi]), self.fault);
+                            let blk = idct(&dequant(&c, &QUANT_INTER[qi]));
                             for y in 0..8 {
                                 for x in 0..8 {
                                     let px = dst.add(o + y * w + x);
@@ -550,7 +544,7 @@ impl Video {
                         coefs(b, &mut c, false)?;
                         let qi = b.bits(4) as usize;
                         c[0] = take!(IDC);
-                        let blk = idct(&dequant(&c, &QUANT_INTRA[qi]), self.fault);
+                        let blk = idct(&dequant(&c, &QUANT_INTRA[qi]));
                         for y in 0..8 {
                             for x in 0..8 {
                                 *dst.add(o + y * w + x) = blk[y * 8 + x] as u8;
@@ -588,9 +582,6 @@ impl Video {
 
     unsafe fn run_block(&self, b: &mut Bits, bd: &mut [Bundle; NB], out: &mut [u8; 64]) -> Result<(), Err> {
         let mut si = b.bits(4) as usize;
-        if self.fault == 2 {
-            si = (si + 1) & 15;
-        }
         let sc = &RUN_SCANS[si];
         let mut i = 0usize;
         macro_rules! take {
@@ -888,7 +879,7 @@ fn idct1(x: [i32; 8]) -> [i32; 8] {
 }
 
 /// Columns first, then rows, then `(x + 127) >> 8` (the caller stores the low byte: no clamping).
-fn idct(c: &[i32; 64], fault: i32) -> [i32; 64] {
+fn idct(c: &[i32; 64]) -> [i32; 64] {
     let mut t = *c;
     for i in 0..8 {
         let o = idct1([t[i], t[8 + i], t[16 + i], t[24 + i], t[32 + i], t[40 + i], t[48 + i], t[56 + i]]);
@@ -896,7 +887,7 @@ fn idct(c: &[i32; 64], fault: i32) -> [i32; 64] {
             t[j * 8 + i] = o[j];
         }
     }
-    let bias = if fault == 1 { 128 } else { 127 };
+    let bias = 127;
     let mut out = [0i32; 64];
     for i in 0..8 {
         let o = idct1([t[i * 8], t[i * 8 + 1], t[i * 8 + 2], t[i * 8 + 3], t[i * 8 + 4], t[i * 8 + 5], t[i * 8 + 6], t[i * 8 + 7]]);

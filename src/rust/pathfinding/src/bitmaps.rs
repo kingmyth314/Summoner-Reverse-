@@ -43,10 +43,6 @@ pub const C_EV_JPEG_TALL: usize = C_FUNCTIONS + 1;
 pub const C_COUNT: usize = C_FUNCTIONS + 2;
 rs_counters!(rs_bitmaps_counters, BitmapsCounters, C_COUNT);
 
-/// A planted fault of the acceptance runs ([Debug] RustBitmapsFault, read by the glue at bm_init): 1 = the first byte of
-/// every .tga image off by 0x40; 2 = bitmap_entry::total_bytes one too large.
-#[no_mangle]
-pub static mut rs_bitmaps_fault: i32 = 0;
 
 // bitmap_entry::type, ::anim_type, ::format
 pub const TYPE_NONE: i32 = 0;

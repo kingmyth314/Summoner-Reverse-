@@ -27,38 +27,8 @@ use sys::*;
 
 // ---- the switches ----------------------------------------------------------------------------------------------------
 
-/// `[Debug] RustKeysFault` (read at the first init; the difftest sets it directly).
-static FAULT: AtomicI32 = AtomicI32::new(-1);
 
-pub fn fault() -> i32 {
-    let f = FAULT.load(Relaxed);
-    if f >= 0 {
-        return f;
-    }
-    let v = unsafe { host_keys_c_ini_int(cs!("Debug"), cs!("RustKeysFault"), 0) };
-    let v = if (1..=3).contains(&v) { v } else { 0 };
-    FAULT.store(v, Relaxed);
-    if v != 0 {
-        unsafe { klog!("keys (rust): planted fault %d ([Debug] RustKeysFault, test only)", v) };
-    }
-    v
-}
 
-/// The difftest's mutants (tools/rust-host_keys-difftest.mjs); never in the game's library.
-#[cfg(host_keys_difftest)]
-pub static MUTANT: AtomicI32 = AtomicI32::new(0);
-#[inline(always)]
-pub fn mutant(n: i32) -> bool {
-    #[cfg(host_keys_difftest)]
-    {
-        MUTANT.load(Relaxed) == n
-    }
-    #[cfg(not(host_keys_difftest))]
-    {
-        let _ = n;
-        false
-    }
-}
 
 #[inline]
 unsafe fn g() -> &'static HostKeysGlobals {
@@ -94,9 +64,8 @@ pub unsafe fn key_bind_code(code: c_int) -> c_int {
         return code;
     }
     let c = (*key_bind()).map[code as usize] as c_int;
-    if !mutant(6) {   // mutant 6: the physical key not recorded
+
         KEY_PHYSICAL[(c & 0xff) as usize].store(code as u8, Relaxed);
-    }
     c
 }
 
@@ -160,15 +129,6 @@ unsafe fn load_bindings(initial: bool) -> bool {
     let sets = (&raw mut KEY_SETS) as *mut Bindings;
     let next = if key_bind() == sets { sets.add(1) } else { sets };
     let count = keynames::key_parse_section(section, &mut *next, Some(log_bad));
-    if fault() == 1 {
-        // planted fault 1: every bound game key one higher
-        let n = &mut *next;
-        for i in 0..256 {
-            if n.map[i] as usize != i && n.map[i] != keynames::KEY_DEAD {
-                n.map[i] = n.map[i].wrapping_add(1);
-            }
-        }
-    }
     KEY_BIND.store(next, Release);
     let nx = &*next;
     let mut a = [0u8; 8];
@@ -266,8 +226,8 @@ unsafe fn load_console_keys() {
             line = nextline;
             continue;
         }
-        let slot = if fault() == 2 { (scan + 1) & 0xff } else { scan } as usize;   // planted fault 2
-        lstrcpyn((*next).cmd[slot].as_mut_ptr(), line.add(e + 1), if mutant(7) { CONSOLE_CMD_LEN - 1 } else { CONSOLE_CMD_LEN });   // mutant 7
+        let slot = scan as usize;
+        lstrcpyn((*next).cmd[slot].as_mut_ptr(), line.add(e + 1), CONSOLE_CMD_LEN);
         count += 1;
         line = nextline;
     }
@@ -357,13 +317,10 @@ unsafe fn load_game_keys() {
     let mut f = [0u8; 16];
     host_keys_c_ini_str(cs!("Game"), cs!("SpeedFactor"), cs!("3"), f.as_mut_ptr() as *mut c_char, 16);
     let mut factor = atof(f.as_ptr() as *const c_char) as f32;
-    if fault() == 3 {
-        factor += 1.0;   // planted fault 3
-    }
     if factor < 1.0 {
         factor = 1.0;
     }
-    let top = if mutant(9) { 9.0 } else { 8.0 };   // mutant 9: SpeedFactor up to 9
+    let top = 8.0;
     if factor > top {
         factor = top;
     }
@@ -539,7 +496,7 @@ pub extern "C" fn keys_msg_handler(msg: u32, wp: usize, lp: isize) {
                     return;
                 }
                 let down = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;
-                if down && lp & 0x4000_0000 != 0 && !mutant(8) {   // mutant 8: auto-repeat presses again
+                if down && lp & 0x4000_0000 != 0 {
                     return; // auto-repeat
                 }
                 host_keys_c_mouse_mark_button(target, down as c_int);
@@ -554,7 +511,6 @@ pub unsafe fn keys_init() {
     if host_keys_c_host() == 0 {
         return;
     }
-    fault();
     for i in 0..256 {
         KEY_PHYSICAL[i].store(i as u8, Relaxed);
     }
@@ -618,33 +574,6 @@ pub extern "C" fn rs_host_keys_speed_badge() -> c_int {
 pub mod difftest {
     use super::*;
 
-    /// Everything back to its start value (a new scenario).
-    #[no_mangle]
-    pub unsafe extern "C" fn rs_host_keys_test_reset(fault: c_int, mutant: c_int) {
-        FAULT.store(fault, Relaxed);
-        MUTANT.store(mutant, Relaxed);
-        KEYS_ON.store(false, Relaxed);
-        KEY_SETS = [Bindings::ZERO; 2];
-        KEY_BIND.store(core::ptr::null_mut(), Relaxed);
-        KEY_INJECTING.store(0, Relaxed);
-        for p in KEY_PHYSICAL.iter() {
-            p.store(0, Relaxed);
-        }
-        KEY_LAST_SECTION = [0; 8192];
-        SECTION = [0; 8192];
-        core::ptr::write_bytes((&raw mut CK_SETS) as *mut u8, 0, core::mem::size_of::<[ConsoleKeys; 2]>());
-        CK.store(core::ptr::null_mut(), Relaxed);
-        CK_BUF = [0; 8192];
-        CONFIG_VK.store(0, Relaxed);
-        SPEED_VK.store(0, Relaxed);
-        SPEED_TOGGLE.store(1, Relaxed);
-        SPEED_FACTOR.store(3.0f32.to_bits(), Relaxed);
-        EDITOR_SCAN.store(0, Relaxed);
-        SPEED_ON.store(0, Relaxed);
-        SPEED_BADGE.store(1, Relaxed);
-        AGENT_SPEED_REQ.store(0, Relaxed);
-        controller::test_reset();
-    }
     /// The watcher thread's reload, called directly.
     #[no_mangle]
     pub unsafe extern "C" fn rs_host_keys_test_reload() {

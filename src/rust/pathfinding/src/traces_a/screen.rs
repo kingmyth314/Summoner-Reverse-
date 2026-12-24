@@ -45,7 +45,6 @@ struct Screen {
     draws: [Draw; DRAWS_MAX],
     draw_count: i32,
     draw_hash: Fnv,
-    fault: i32,
 }
 
 static mut S: Screen = Screen {
@@ -67,7 +66,6 @@ static mut S: Screen = Screen {
     draws: [DRAW0; DRAWS_MAX],
     draw_count: 0,
     draw_hash: Fnv { h: FNV_BASIS },
-    fault: 0,
 };
 
 // ---- the line writer ----
@@ -1044,17 +1042,12 @@ unsafe fn dump_core(f: &mut Out, frame: i32) {
 // ---- the interface's state ----
 unsafe fn hash() -> u64 {
     let mut x = Fnv::new();
-    if S.fault == 1 {
-        x.h ^= 1; // (fault 1, planted: a wrong seed)
-    }
     x.i(gi(G_STATE));
     x.i(b01(G_STATE_PENDING));
     x.i(gi(G_SCREEN));
     x.i(gi(G_MOUSE_X));
     x.i(gi(G_MOUSE_Y));
-    if S.fault != 2 {
-        x.i(gi(G_MOUSE_Z)); // (fault 2, planted: this field skipped)
-    }
+    x.i(gi(G_MOUSE_Z));
     let g = gp(G_CUR_GADGET);
     if !g.is_null() {
         x.i(1);
@@ -1238,7 +1231,6 @@ unsafe fn init() {
     if sys::ta_host() == 0 || sys::ini(cs!("ScreenTrace"), 0) == 0 {
         return;
     }
-    s.fault = sys::fault();
     s.every = sys::ini(cs!("ScreenTraceEvery"), 0);
     s.from = sys::ini(cs!("ScreenTraceDumpFrom"), -1);
     s.to = sys::ini(cs!("ScreenTraceDumpTo"), -1);
@@ -1300,7 +1292,7 @@ pub unsafe extern "C" fn rs_screen_trace_frame() {
         s.epoch_seen = epoch;
         s.epoch_frames = 0;
         s.have_prev = false;
-        w(&mut s.file).s(b"E ").d(epoch + if s.fault == 3 { 1 } else { 0 }).nl(); // (fault 3, planted: off by one)
+        w(&mut s.file).s(b"E ").d(epoch).nl();
     }
     let draws_hashed = s.draws_on && s.epoch_frames >= s.draws_skip;
     s.epoch_frames += 1;

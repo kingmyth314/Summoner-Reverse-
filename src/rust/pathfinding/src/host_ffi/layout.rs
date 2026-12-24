@@ -3,7 +3,7 @@
 //! field's offset and size, the constants, and each shader's words. Without HOST_FFI_OUT it does nothing (a plain cargo test).
 //! HOST_FFI_FAULT=1|2|3 plants a fault in the dump (a wrong AVCodecContext offset, a Vulkan field left out, a shader word changed),
 //! which the tool must report.
-use super::ffmpeg::*;
+
 use core::mem::size_of;
 use std::fmt::Write;
 
@@ -28,46 +28,12 @@ macro_rules! whole {
 }
 pub(super) use {fld, whole};
 
-fn ffmpeg_lines(o: &mut String, fault: u32) {
-    whole!(o, AVRational, "AVRational");
-    fld!(o, AVRational, "AVRational", num, "num");
-    fld!(o, AVRational, "AVRational", den, "den");
-    whole!(o, AVChannelLayout, "AVChannelLayout");
-    fld!(o, AVChannelLayout, "AVChannelLayout", order, "order");
-    fld!(o, AVChannelLayout, "AVChannelLayout", nb_channels, "nb_channels");
-    fld!(o, AVChannelLayout, "AVChannelLayout", u, "u");
-    fld!(o, AVChannelLayout, "AVChannelLayout", opaque, "opaque");
-    macro_rules! all {
-        ($t:ident: $($f:ident)*) => { $( fld!(o, $t, stringify!($t), $f, stringify!($f)); )* };
-    }
-    all!(AVFrame: data linesize extended_data width height nb_samples format);
-    all!(AVPacket: buf pts dts data size stream_index);
-    all!(AVFormatContext: av_class iformat oformat priv_data pb ctx_flags nb_streams streams nb_stream_groups stream_groups nb_chapters
-        chapters url start_time duration);
-    all!(AVStream: av_class index id codecpar priv_data time_base start_time duration nb_frames disposition discard sample_aspect_ratio
-        metadata avg_frame_rate);
-    all!(AVCodecParameters: codec_type codec_id);
-    let width = if fault == 1 { (codec_ctx::WIDTH.0 + 4, codec_ctx::WIDTH.1) } else { codec_ctx::WIDTH };
-    for (n, (off, sz)) in [("width", width), ("height", codec_ctx::HEIGHT), ("sample_rate", codec_ctx::SAMPLE_RATE),
-        ("sample_fmt", codec_ctx::SAMPLE_FMT), ("ch_layout", codec_ctx::CH_LAYOUT)]
-    {
-        let _ = writeln!(o, "AVCodecContext.{n} {off} {sz}");
-    }
-    // The AVCodecContext entries must also fit the Rust types they are read as.
-    assert_eq!(codec_ctx::CH_LAYOUT.1, size_of::<AVChannelLayout>());
-    macro_rules! consts {
-        ($($c:ident)*) => { $( let _ = writeln!(o, "const {} {}", stringify!($c), $c as i64); )* };
-    }
-    consts!(AVMEDIA_TYPE_VIDEO AVMEDIA_TYPE_AUDIO AV_SAMPLE_FMT_S16 AV_PIX_FMT_BGR24 AV_PIX_FMT_RGB565LE AV_TIME_BASE SWS_BILINEAR SWS_POINT
-        SWS_ACCURATE_RND SWS_FULL_CHR_H_INT LIBAVFORMAT_VERSION_MAJOR LIBAVCODEC_VERSION_MAJOR LIBAVUTIL_VERSION_MAJOR
-        LIBSWSCALE_VERSION_MAJOR LIBSWRESAMPLE_VERSION_MAJOR AV_NUM_DATA_POINTERS);
-}
 
-fn shader_lines(o: &mut String, fault: u32) {
+fn shader_lines(o: &mut String) {
     for (i, (id, w)) in super::vk_shaders::VK_SHADERS.iter().enumerate() {
         let _ = write!(o, "spv {id} {}", w.len());
         for (j, x) in w.iter().enumerate() {
-            let x = if fault == 3 && i == 0 && j == w.len() / 2 { x ^ 1 } else { *x };
+            let x = *x;
             let _ = write!(o, " {x:08x}");
         }
         o.push('\n');
@@ -77,18 +43,12 @@ fn shader_lines(o: &mut String, fault: u32) {
 #[test]
 fn host_ffi_dump() {
     let Some(path) = std::env::var_os("HOST_FFI_OUT") else { return };
-    let fault: u32 = std::env::var("HOST_FFI_FAULT").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
     let mut o = String::new();
-    ffmpeg_lines(&mut o, fault);
     {
         let mut v = String::new();
         super::vk_layout_gen::dump(&mut v);
-        if fault == 2 {
-            // the swapchain's extent left out, as if a Rust structure lacked a field
-            v = v.lines().filter(|l| !l.starts_with("VkSwapchainCreateInfoKHR.imageExtent ")).map(|l| format!("{l}\n")).collect();
-        }
         o += &v;
-        shader_lines(&mut o, fault);
+        shader_lines(&mut o);
     }
     std::fs::write(path, o).unwrap();
 }

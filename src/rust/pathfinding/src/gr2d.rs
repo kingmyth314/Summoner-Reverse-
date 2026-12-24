@@ -495,12 +495,6 @@ mod game {
     use core::mem::MaybeUninit;
     use core::ptr::{addr_of, addr_of_mut, null_mut};
 
-    /// The planted faults of the acceptance runs (the glue sets it from [Debug] RustGr2dFault; 0 in every normal run):
-    /// 1 gr_rect's left edge one pixel right (GrTrace must see it), 2 gr_color_gamma_lut[200] = 100 (only check mode,
-    /// GlTrace or a capture can see it: the table is read below the renderer trace), 3 the packed font pixels one
-    /// alpha step off (the same: GrTrace records a texture by name and size).
-    #[no_mangle]
-    pub static mut rs_gr2d_fault: i32 = 0;
 
     const GR_CENTER_X: i32 = 0x8000;
     const MAX_FONTS: i32 = 6;
@@ -1043,9 +1037,6 @@ mod game {
         for i in 0..256usize {
             *lut.add(i) = i as f32;
         }
-        if rs_gr2d_fault == 2 {
-            *lut.add(200) = 100.0;
-        }
         if !gl() {
             gr2d_cb_other_set_gamma(); // OpenGL has none
         }
@@ -1288,9 +1279,6 @@ mod game {
         y1 = y1.max((*s).clip_top);
         x2 = x2.min((*s).clip_right);
         y2 = y2.min((*s).clip_bottom);
-        if rs_gr2d_fault == 1 {
-            x1 = x1.wrapping_add(1);
-        }
         let l = (*s).offset_x.wrapping_add(x1) as f32;
         let t = (*s).offset_y.wrapping_add(y1) as f32;
         let r = (*s).offset_x.wrapping_add(x2).wrapping_add(1) as f32;
@@ -1727,9 +1715,6 @@ mod game {
                             ((g << 12) | 0xfff) as u16
                         }
                     };
-                    if rs_gr2d_fault == 3 {
-                        pixel ^= 0x1000;
-                    }
                     at += 1;
                     *line.offset(col as isize) = pixel;
                 }

@@ -388,7 +388,7 @@ mod game {
     unsafe fn start_timer(delay: i32, stream: i32) -> u32 {
         count(F_START_TIMER);
         let cb = core::ptr::read(addr_of!(sndstream_cb_timer_proc));
-        let res = (delay as u32).wrapping_add((rs_sndstream_plant_fault & PLANT_TIMER) as u32);
+        let res = delay as u32;
         sndstream_w_timeSetEvent(delay as u32, res, cb, stream as isize as usize, TIME_PERIODIC)
     }
     #[no_mangle]
@@ -477,9 +477,6 @@ mod game {
                     core::ptr::copy_nonoverlapping(out_buf().add(n1 as usize), p2, dst_used.wrapping_sub(n1) as usize);
                 } else {
                     core::ptr::copy_nonoverlapping(out_buf(), p1, dst_used as usize);
-                }
-                if rs_sndstream_plant_fault & PLANT_ACM != 0 && dst_used > 0 {
-                    *p1 = (*p1).wrapping_add(1);
                 }
                 *written = (*written).wrapping_add(dst_used);
             } else {
@@ -1034,14 +1031,10 @@ mod game {
         }
     }
 
-    // The planted faults of the acceptance runs (set by the glue, never in a normal build):
+
     // - PLANT_TIMER (`--define SNDSTREAM_PLANT_FAULT`): snd_start_timer asks for a resolution one millisecond coarser
     //   (a main-thread call, so DsTrace's timeSetEvent line differs at the same place in every run);
     // - PLANT_ACM (`--define SNDSTREAM_PLANT_FAULT_ACM`): the first byte of every converted ACM chunk copied to the ring
     //   is off by one (snd_stream_fill_acm on the timer thread: a different Unlock hash, but on lines whose sizes follow
     //   real time).
-    pub const PLANT_TIMER: i32 = 1;
-    pub const PLANT_ACM: i32 = 2;
-    #[no_mangle]
-    pub static mut rs_sndstream_plant_fault: i32 = 0;
 }

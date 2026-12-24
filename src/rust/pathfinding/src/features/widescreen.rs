@@ -7,7 +7,7 @@
 use super::config::ini_int;
 use super::pure::{self, Ws, WS_LAYOUT_HEIGHT, WS_LAYOUT_WIDTH};
 use super::sys::*;
-use super::{fault, host_cpp};
+use super::host_cpp;
 use core::ffi::{c_char, c_int};
 
 /// The current clip was set by interface code and includes the shift (gr::set_clip clears it). Data of both hosts.
@@ -182,8 +182,7 @@ pub unsafe extern "C" fn ui_set_clip(x: c_int, y: c_int, w: c_int, h: c_int) {
     if draw_hook().is_some() {
         hook(b'c', -1, core::ptr::null(), &[x, y, w, h, dx, dy], &[], core::ptr::null());
     }
-    let planted = if fault() == 1 && dx != 0 { 1 } else { 0 }; // planted fault 1: the clip one pixel right, the call only
-    gr_set_clip(x + dx + planted, y + dy, w, h); // clears exp_ws_clip_shifted
+    gr_set_clip(x + dx, y + dy, w, h); // clears exp_ws_clip_shifted
     exp_ws_clip_shifted = (dx != 0 || dy != 0) as c_int;
     CLIP_DX = dx;
     CLIP_DY = dy;

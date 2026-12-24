@@ -64,11 +64,6 @@ pub const C_COUNT: usize = F_COUNT + 6;
 rs_counters!(rs_vfile_counters, VfileCounters, C_COUNT);
 const _: () = assert!(F_COUNT == 113);
 
-/// The planted read fault (src/rust/notes/vfile.md, "The planted fault"): set to 1 by the glue in a build made with
-/// `--define RUST_VFILE_FAULT`; then every File::read of a file whose path ends in "items.tbl" changes one digit of the
-/// first `$Weight` value it returns. Never set in a normal build.
-#[no_mangle]
-pub static mut rs_vfile_fault: i32 = 0;
 
 // ---- The C++ data (64-bit layouts; the glue asserts the same offsets) -------------------------------------------------
 
@@ -1897,9 +1892,6 @@ unsafe fn file_read(f: *mut File, buf: *mut c_void, mut len: i32, min_ver: i32, 
     if (*s).flags & 1 != 0 {
         vfile_cipher_crypt((*s).cipher.as_mut_ptr(), buf, n);
     }
-    if rs_vfile_fault != 0 {
-        plant_fault(f, buf as *mut u8, n);
-    }
     (*s).pos = (*s).pos.wrapping_add(n);
     (*s).num_bytes = (*s).num_bytes.wrapping_add(n);
     if total != n {
@@ -1911,49 +1903,6 @@ unsafe fn file_read(f: *mut File, buf: *mut c_void, mut len: i32, min_ver: i32, 
 pub unsafe extern "C" fn rs_vfile_File_read(f: *mut File, buf: *mut c_void, len: i32, min_ver: i32, unused: i32) -> i32 {
     count(F_READ);
     file_read(f, buf, len, min_ver, unused)
-}
-
-/// The planted fault (only with rs_vfile_fault set): in a read of "...items.tbl", the first digit after the first
-/// "$Weight" in the bytes read goes up by one ('9' becomes '8').
-unsafe fn plant_fault(f: *mut File, buf: *mut u8, n: i32) {
-    let p = (*f).full_path.as_ptr();
-    let l = strlen(p);
-    let tail = b"items.tbl";
-    if l < tail.len() || n <= 0 {
-        return;
-    }
-    for (k, &c) in tail.iter().enumerate() {
-        let d = *p.add(l - tail.len() + k);
-        if d.to_ascii_lowercase() != c {
-            return;
-        }
-    }
-    let key = b"$Weight";
-    let n = n as usize;
-    let mut i = 0;
-    while i + key.len() <= n {
-        let mut ok = true;
-        for (k, &c) in key.iter().enumerate() {
-            if *buf.add(i + k) != c {
-                ok = false;
-                break;
-            }
-        }
-        if ok {
-            let mut j = i + key.len();
-            while j < n {
-                let c = *buf.add(j);
-                if c.is_ascii_digit() {
-                    *buf.add(j) = if c == b'9' { b'8' } else { c + 1 };
-                    count(EV_FAULT);
-                    return;
-                }
-                j += 1;
-            }
-            return;
-        }
-        i += 1;
-    }
 }
 
 // The writers.

@@ -104,18 +104,6 @@ macro_rules! cpp_or_rust {
     };
 }
 
-// ---- the settings (read once, from any thread: both writes store the same value) -------------------------------------
-static FAULT: AtomicI32 = AtomicI32::new(-1);
-#[inline]
-fn fault() -> i32 {
-    let f = FAULT.load(Ordering::Relaxed);
-    if f >= 0 {
-        return f;
-    }
-    let v = unsafe { ds_trace_host_ini_int(c"Debug".as_ptr(), c"RustDsFault".as_ptr(), 0) }.max(0);
-    FAULT.store(v, Ordering::Relaxed);
-    v
-}
 
 // ---- the layouts the Rust reads (ds_shims.cpp static_asserts the same numbers against this compiler's headers) ----------
 mod off {
@@ -992,16 +980,16 @@ unsafe fn set1(c: &mut Line, this: *mut c_void, set: usize, get: usize, v: i64, 
 pub unsafe extern "C" fn ds_shim_dsb_set_volume(this: *mut c_void, v: i32) -> HRESULT {
     cpp_or_rust!(cpp_ds_shim_dsb_set_volume(this, v));
     let mut c = Line::begin(b"dsb.set_volume", this);
-    // fault 1: the device gets another volume than the game asked for (the line shows the game's)
-    let fwd = if fault() == 1 { if v > -9000 { v - 100 } else { v + 100 } } else { v };
+
+    let fwd = v;
     set1(&mut c, this, 15, 6, v as i64, fwd as i64, false, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_set_pan(this: *mut c_void, v: i32) -> HRESULT {
     cpp_or_rust!(cpp_ds_shim_dsb_set_pan(this, v));
     let mut c = Line::begin(b"dsb.set_pan", this);
-    // fault 2: the pan word left out of the line
-    set1(&mut c, this, 16, 7, v as i64, v as i64, false, fault() == 2)
+
+    set1(&mut c, this, 16, 7, v as i64, v as i64, false, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_set_frequency(this: *mut c_void, v: u32) -> HRESULT {
@@ -1481,8 +1469,8 @@ pub unsafe extern "C" fn ds_shim_mmioSeek(h: *mut c_void, offset: i32, origin: c
     c.hword(b'm', h);
     c.ai(offset as i64);
     c.ai(origin as i64);
-    // fault 3: a seek from the start lands 2 bytes further (the line shows the game's offset)
-    let fwd = if fault() == 3 && origin == 0 { offset.wrapping_add(2) } else { offset };
+
+    let fwd = offset;
     let r = mmioSeek(h, fwd, origin);
     c.res(r as i64);
     r

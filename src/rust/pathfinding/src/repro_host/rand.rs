@@ -5,7 +5,6 @@
 //! count in the high half, `holdrand ^ 1` in the low half, so a new thread's zero means state 1, 0 calls. The slot's
 //! functions set the thread's last error, which the C++'s `thread_local` did not touch, so it is put back.
 #![allow(unused_imports)]
-use super::{compared, fault, side, BOTH, CPP, K_RAND, RUST};
 use core::cell::UnsafeCell;
 use core::ffi::{c_int, c_void};
 use core::sync::atomic::{AtomicI32, AtomicU32, Ordering};
@@ -125,26 +124,19 @@ unsafe fn rs_rand() -> c_int {
 }
 unsafe fn rs_srand(seed: u32) {
     let (_, calls) = load();
-    store(if fault() == 1 { seed.wrapping_add(1) } else { seed }, calls);
+    store(seed, calls);
 }
 
 /// The game's `rand()`, every module's in both languages. Never inlined: the callers' log counts one frame for it.
 #[no_mangle]
 #[inline(never)]
 pub unsafe extern "C" fn rand() -> c_int {
-    let s = side();
-    if s == RUST {
-        return rs_rand();
-    }
-    0 // side() is RUST there
+    rs_rand()
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn srand(seed: u32) {
-    let s = side();
-    if s != CPP {
-        rs_srand(seed);
-    }
+    rs_srand(seed);
 }
 
 pub unsafe fn rs_get() -> RandState {
@@ -162,16 +154,9 @@ unsafe fn rs_set(s: &RandState) {
 /// The calling thread's state (include/modern/repro_rand.h).
 #[no_mangle]
 pub unsafe extern "C" fn repro_rand_get(out: *mut RandState) {
-    let s = side();
-    if s == RUST {
-        *out = rs_get();
-        return;
-    }
+    *out = rs_get();
 }
 #[no_mangle]
 pub unsafe extern "C" fn repro_rand_set(p: *const RandState) {
-    let s = side();
-    if s != CPP {
-        rs_set(&*p);
-    }
+    rs_set(&*p);
 }

@@ -27,11 +27,8 @@ unsafe fn screen_mode() -> i32 {
 #[export_name = "_Z7gr_initiiiiP6HWND__fb"]
 pub unsafe extern "C" fn gr_init(w: i32, h: i32, mode: i32, window_mode: i32, hwnd: *mut c_void, far_z: f32, vsync: u8) -> i32 {
     extern "C" {
-        #[link_name = "_Z11exp_ini_intPKcS0_i"] fn exp_ini_int(section: *const c_char, key: *const c_char, def: c_int) -> c_int;
-        static mut rs_gr2d_fault: i32;
         fn rs_gr2d_init(w: i32, h: i32, mode: i32, window_mode: i32, hwnd: *mut c_void, far_z: f32, vsync: u8) -> i32;
     }
-    rs_gr2d_fault = exp_ini_int(c"Debug".as_ptr(), c"RustGr2dFault".as_ptr(), 0);
     rs_gr2d_init(w, h, mode, window_mode, hwnd, far_z, vsync)
 }
 

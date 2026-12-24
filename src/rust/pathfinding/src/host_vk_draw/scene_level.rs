@@ -35,13 +35,13 @@ static mut GEN: u32 = 0;
 
 /// One element of the client arrays. Stage 1's coordinates only for the two-texture draws; zeros otherwise.
 #[inline(always)]
-unsafe fn level_vertex(i: usize, stage1: bool, fault: i32) -> VkVertex {
+unsafe fn level_vertex(i: usize, stage1: bool) -> VkVertex {
     let p = (*addr_of!(levelrender_gl_vertex_array))[i];
     VkVertex {
         x: p.x,
         y: p.y,
         z: p.z,
-        color: pure::level_color((*addr_of!(levelrender_gl_color_array))[i], fault),
+        color: pure::level_color((*addr_of!(levelrender_gl_color_array))[i]),
         uv0: (*addr_of!(levelrender_gl_texcoords0))[i],
         uv1: if stage1 { (*addr_of!(levelrender_gl_texcoords1))[i] } else { [0.0; 4] },
     }
@@ -53,11 +53,10 @@ unsafe fn draw_arrays(start: i32, n: i32, stage1: bool) {
         return;
     }
     let n = if n as usize > LEVELRENDER_MAX_INDICES { LEVELRENDER_MAX_INDICES as i32 } else { n };
-    let fault = draw::fault();
     let verts = addr_of_mut!(VERTS) as *mut VkVertex;
     let idx = addr_of_mut!(IDX) as *mut u16;
     for i in 0..n as usize {
-        *verts.add(i) = level_vertex(start as usize + i, stage1, fault);
+        *verts.add(i) = level_vertex(start as usize + i, stage1);
         *idx.add(i) = i as u16;
     }
     draw::draw(PRIM_TRIANGLES, verts, n, idx, n);
@@ -74,7 +73,6 @@ unsafe fn draw_elements(src: *const u16, n: i32) {
         (*addr_of_mut!(STAMP)).fill(0);
         GEN = 1;
     }
-    let fault = draw::fault();
     let nv = pure::renumber(
         core::slice::from_raw_parts(src, n),
         &mut *addr_of_mut!(STAMP),
@@ -85,7 +83,7 @@ unsafe fn draw_elements(src: *const u16, n: i32) {
     );
     let verts = addr_of_mut!(VERTS) as *mut VkVertex;
     for s in 0..nv {
-        *verts.add(s) = level_vertex((*addr_of!(FIRST))[s] as usize, false, fault);
+        *verts.add(s) = level_vertex((*addr_of!(FIRST))[s] as usize, false);
     }
     draw::draw(PRIM_TRIANGLES, verts, nv as i32, addr_of!(IDX) as *const u16, n as i32);
 }

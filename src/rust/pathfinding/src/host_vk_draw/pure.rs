@@ -63,11 +63,8 @@ pub const PAIRS: [[i32; 2]; BLEND_PAIRS] = [
     [BF_DST_COLOR, BF_ZERO],                // 5
 ];
 /// fault: [Debug] RustVkDrawFault=1 (the forwarding only): pair 3's destination factor ONE instead of ONE_MINUS_SRC_ALPHA.
-pub fn blend_factors(p: usize, fault: i32) -> [i32; 4] {
+pub fn blend_factors(p: usize) -> [i32; 4] {
     let mut pair = PAIRS[p];
-    if fault == 1 && p == 3 {
-        pair[1] = BF_ONE;
-    }
     let sa = if pair[0] == BF_DST_COLOR { BF_DST_ALPHA } else { pair[0] };
     let da = if pair[1] == BF_ONE_MINUS_SRC_COLOR { BF_ONE_MINUS_SRC_ALPHA } else { pair[1] };
     [pair[0], pair[1], sa, da]
@@ -203,7 +200,7 @@ pub fn libm_floorf(x: f32) -> f32 {
 /// `x, y` = offset + clip origin, `w, h` = clip size, `max_h` = gr_screen.max_h, (s, ox, oy) = vk_game_to_window,
 /// `target_h` = vkc.target_extent.height. fault 3 ([Debug] RustVkDrawFault=3): the viewport one pixel lower.
 #[allow(clippy::too_many_arguments)]
-pub fn set_viewport(st: &mut State, x: i32, y: i32, wd: i32, h: i32, max_h: i32, s: f32, ox: f32, oy: f32, target_h: u32, fault: i32) {
+pub fn set_viewport(st: &mut State, x: i32, y: i32, wd: i32, h: i32, max_h: i32, s: f32, ox: f32, oy: f32, target_h: u32) {
     st.clip_x = x as f32;
     st.clip_y = y as f32;
     st.clip_w = (if wd > 0 { wd } else { 1 }) as f32;
@@ -214,7 +211,7 @@ pub fn set_viewport(st: &mut State, x: i32, y: i32, wd: i32, h: i32, max_h: i32,
     let by0 = (w(oy) + w(fl(gl_y, s))) as f32;
     let by1 = (w(oy) + w(fl(gl_y.wrapping_add(h), s))) as f32;
     let mut ch = if target_h != 0 { target_h as f32 } else { max_h as f32 };
-    // (mutant 1 leaves out this case; a float version of fl's arithmetic was tried first and is equivalent: the argument is
+
     // rounded to float either way, Observed in the difftest on 2026-12-22)
     if s == 1.0 && ox == 0.0 && oy == 0.0 && !m(1) {
         ch = max_h as f32;
@@ -223,9 +220,6 @@ pub fn set_viewport(st: &mut State, x: i32, y: i32, wd: i32, h: i32, max_h: i32,
     st.view_w = (w(x1) - w(x0)) as f32;
     st.view_y = (w(ch) - w(by1)) as f32;
     st.view_h = (w(by1) - w(by0)) as f32;
-    if fault == 3 {
-        st.view_y += 1.0;
-    }
 }
 
 /// vk_draw's scissor of the viewport: (x, y, width, height).
@@ -533,10 +527,6 @@ pub fn renumber(idx: &[u16], stamp: &mut [u32], slot: &mut [u16], gen: u32, out:
 
 /// The fault of [Debug] RustVkDrawFault=2: a level vertex's red and blue swapped at the conversion.
 #[inline(always)]
-pub fn level_color(c: [u8; 4], fault: i32) -> u32 {
-    if fault == 2 {
-        pack_color([c[2], c[1], c[0], c[3]])
-    } else {
-        pack_color(c)
-    }
+pub fn level_color(c: [u8; 4]) -> u32 {
+    pack_color(c)
 }

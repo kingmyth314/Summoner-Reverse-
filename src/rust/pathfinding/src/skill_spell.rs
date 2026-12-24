@@ -390,7 +390,7 @@ extern "C" {
     static spell_group_skill: [i32; 7];
     static spell_display_names: [*mut *mut c_char; 108];
     static spell_descriptions: [*mut *mut c_char; 38];
-    // The planted faults of the acceptance runs (glue; 0 unless built with SKILL_SPELL_PLANT_STATE / _DRAW).
+
     static skill_spell_plant_state: i32;
     static skill_spell_plant_draw: i32;
 
@@ -933,7 +933,7 @@ pub unsafe extern "C" fn rs_skill_spell_skills_set_page(page: i32) {
             continue;
         }
         if skill_spell_cb_char_get_skill(c, i) > 0.0 {
-            // The planted state fault (SKILL_SPELL_PLANT_STATE, acceptance only): passive skills go to the active list.
+
             if (sk_flags(i) & 1) != 0 && !plant {
                 if skills_group_count < SKILLS_MAX_ROWS {
                     *(addr_of_mut!(skills_groups) as *mut i32).offset(skills_group_count as isize) = i;
@@ -1449,7 +1449,7 @@ unsafe fn skills_draw_row_text(skill: i32, x: i32, y: i32) {
 pub unsafe extern "C" fn rs_skill_spell_skills_draw_list() {
     count(C_SKILLS_DRAW_LIST);
     let mut y = res2(addr_of!(skills_list_pos), 1);
-    // The planted draw fault (SKILL_SPELL_PLANT_DRAW, acceptance only): the rows drawn 2 pixels to the right.
+
     let x = res2(addr_of!(skills_list_pos), 0) + if skill_spell_plant_draw != 0 { 2 } else { 0 };
     let mut i = 0;
     while i < skills_list_count {

@@ -197,7 +197,6 @@ pub struct Trace {
     pub last: i32,
     pub rand: bool,
     pub scripts: bool,
-    pub dual: bool,
     pub path: [u8; MAX_PATH],
     // the script call log of RustHarness=1 (in 2 the C++'s is read)
     pub call_log: [[u8; 40]; SCRIPT_CALL_LOG],
@@ -238,7 +237,6 @@ pub static mut T: Trace = Trace {
     last: 0,
     rand: false,
     scripts: false,
-    dual: false,
     path: [0; MAX_PATH],
     call_log: [[0; 40]; SCRIPT_CALL_LOG],
     call_n: 0,
@@ -1945,9 +1943,7 @@ unsafe fn dump_scripts(f: *mut File, frame: i32) {
 
 unsafe fn scripts_epoch() {
     T.snap_valid = false;
-    if !T.dual {
-        T.call_n = 0;
-    }
+    T.call_n = 0;
 }
 
 // ---- the frame ----
@@ -2101,10 +2097,8 @@ unsafe fn trace_frame_body(frame: i32) {
     if t.scripts {
         super::count(super::C_SCRIPT_FRAMES);
         script_events(f, frame);
-        if !T.dual {
-            T.call_n = 0;
-            wrap_hooks();
-        }
+        T.call_n = 0;
+        wrap_hooks();
     }
     let t = &mut T;
     if t.rand {
@@ -2119,16 +2113,14 @@ unsafe fn trace_frame_body(frame: i32) {
             fputc(b'\n' as c_int, f);
         }
     }
-    if !t.dual || true {
-        rand_log::log_reset(); // (without repro_host the C++ trace resets the one log)
-    }
+    rand_log::log_reset();
     if frame % 60 == 0 || frame == t.last {
         fflush(f);
     }
 }
 
 // ---- the hooks ----
-/// RustHarness=1: experimental/repro.cpp's tick hook.
+/// experimental/repro.cpp's tick hook.
 pub extern "C" fn tick(frame: c_int) {
     unsafe {
         if T.rand {
@@ -2138,15 +2130,6 @@ pub extern "C" fn tick(frame: c_int) {
             trace_frame(frame);
         }
         super::agent::frame(frame);
-    }
-}
-/// RustHarness=2: the same frame's Rust trace (before the C++ side's).
-pub unsafe fn dual_tick(frame: c_int) {
-    if T.rand {
-        rand_log::log_start(); // the C++ tick has just started its own
-    }
-    if T.on {
-        trace_frame(frame);
     }
 }
 
@@ -2180,8 +2163,8 @@ pub unsafe fn flush() {
     }
 }
 
-/// modern_repro_init (dual: the Rust trace beside the C++ one, to `<trace>.rs`).
-pub unsafe fn init(dual: bool) -> bool {
+/// modern_repro_init.
+pub unsafe fn init() -> bool {
     if harness_host() == 0 {
         return false;
     }
@@ -2194,7 +2177,6 @@ pub unsafe fn init(dual: bool) -> bool {
         return false;
     }
     let t = &mut T;
-    t.dual = dual;
     t.on = harness_ini_int(cs!("Debug"), cs!("StateTrace"), 0) != 0;
     t.every = harness_ini_int(cs!("Debug"), cs!("StateTraceEvery"), 60);
     t.from = harness_ini_int(cs!("Debug"), cs!("StateTraceDumpFrom"), -1);
@@ -2205,11 +2187,7 @@ pub unsafe fn init(dual: bool) -> bool {
     let mut name = [0 as c_char; MAX_PATH];
     harness_ini_str(cs!("Debug"), cs!("StateTraceFile"), cs!("agent\\statetrace.txt"), name.as_mut_ptr(),
                     MAX_PATH as c_int);
-    if dual {
-        snprintf_ms!(t.path.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\%s.rs"), harness_dir(), name.as_ptr());
-    } else {
-        snprintf_ms!(t.path.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\%s"), harness_dir(), name.as_ptr());
-    }
+snprintf_ms!(t.path.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\%s"), harness_dir(), name.as_ptr());
     t.path[MAX_PATH - 1] = 0;
     if t.on {
         let mut dir = [0 as c_char; MAX_PATH];
@@ -2221,9 +2199,7 @@ pub unsafe fn init(dual: bool) -> bool {
             hlog!("repro: StateTraceScripts: the level scripts' state too (w q e columns, T N lines)");
         }
     }
-    if !dual {
-        *(ga(G_EXP_TICK_HOOK) as *mut usize) = tick as *const () as usize;
-        *(ga(G_EXP_EPOCH_HOOK) as *mut usize) = epoch as *const () as usize;
-    }
+    *(ga(G_EXP_TICK_HOOK) as *mut usize) = tick as *const () as usize;
+    *(ga(G_EXP_EPOCH_HOOK) as *mut usize) = epoch as *const () as usize;
     true
 }

@@ -72,11 +72,6 @@ pub const C_COUNT: usize = 39;
 
 rs_counters!(rs_ui_window_counters, UiWindowCounters, C_COUNT);
 
-/// The planted-fault switch ([Debug] RustUiWindowFault, set by the glue at the first frame; 0 in a game): 1 the pickup
-/// list opens with its first item unchecked, 2 the window never records the gadget under the mouse, 3 the pickup count
-/// column one pixel right, 4 the window does not draw its first top-level gadget.
-#[no_mangle]
-pub static mut rs_ui_window_fault: i32 = 0;
 
 // ---- The layouts (x64; engine/rust/ui_window_rust.h asserts the same numbers) ----------------------------------
 #[repr(C)]
@@ -738,9 +733,6 @@ pub unsafe extern "C" fn rs_ui_window_draw(w: *mut UiWindow) {
     }
     rs_ui_window_send_event(w, UI_EVENT_DRAW_BEGIN, UI_NO_ID);
     let mut g = (*w).first_gadget;
-    if rs_ui_window_fault == 4 && !g.is_null() {
-        g = (*g).next_sibling; // planted draw fault 4: the first top-level gadget is not drawn
-    }
     while !g.is_null() {
         ui_window_cb_v_gadget_draw(g);
         g = (*g).next_sibling;
@@ -802,9 +794,7 @@ pub unsafe extern "C" fn rs_ui_window_process(w: *mut UiWindow, key: i32) -> i32
         if !(*w).mouse_over.is_null() {
             ui_window_cb_v_gadget_send_event((*w).mouse_over, UI_EVENT_MOUSE_LEFT, UI_USE_ID);
         }
-        if rs_ui_window_fault != 2 {
-            (*w).mouse_over = over; // planted state fault 2 skips this
-        }
+        (*w).mouse_over = over;
     }
     let mut g = (*w).first_gadget;
     while !g.is_null() {
@@ -974,9 +964,6 @@ pub unsafe extern "C" fn rs_ui_window_pickup_init(c: *mut c_void) {
     count(PK_INIT);
     pickup_container = c;
     *selected_ptr().cast::<[u8; 16]>() = [1u8; 16];
-    if rs_ui_window_fault == 1 {
-        *selected_ptr() = 0; // planted state fault 1
-    }
     pickup_flags = 0;
     if game_flags & 1 != 0 {
         if ui_window_cb_game_is_paused() == 0 {
@@ -1418,7 +1405,6 @@ pub unsafe extern "C" fn rs_ui_window_pickup_draw_item_list() {
         format_int(&mut buf, ui_window_cb_item_count(it));
         ui_window_cb_gr_get_string_size(&mut w, &mut h, buf.as_ptr());
         let cx = at3(addr_of!(pickup_list_count_x), res()).wrapping_sub(w).wrapping_add(x);
-        let cx = if rs_ui_window_fault == 3 { cx.wrapping_add(1) } else { cx }; // planted draw fault 3
         ui_window_cb_gr_string(cx, y, buf.as_ptr());
         ui_window_cb_gr_set_color(255, 255, 255, 255);
         let bx = at3(addr_of!(pickup_list_button_x), res()).wrapping_add(x);

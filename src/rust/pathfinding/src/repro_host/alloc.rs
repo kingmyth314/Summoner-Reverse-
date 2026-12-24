@@ -5,7 +5,6 @@
 //! writer, 1 this one, 2 both, into `alloctrace.rs.txt`; both under one lock then, so that another thread's block cannot fall
 //! between the two counts). Win32 and the C runtime only: nothing here may reach the game's operator new.
 use super::api::Text;
-use super::fault;
 use core::cell::UnsafeCell;
 use core::ffi::{c_char, c_int, c_uint, c_void};
 use core::sync::atomic::{AtomicI32, AtomicU64, Ordering};
@@ -39,11 +38,10 @@ struct State {
     main: u32,
     ordinal: u64,
     epoch_written: c_int,
-    traces: c_int,
 }
 struct Cell(UnsafeCell<State>);
 unsafe impl Sync for Cell {} // set once in load; the counters are the main thread's
-static S: Cell = Cell(UnsafeCell::new(State { fill: -1, file: core::ptr::null_mut(), main: 0, ordinal: 0, epoch_written: -1, traces: 0 }));
+static S: Cell = Cell(UnsafeCell::new(State { fill: -1, file: core::ptr::null_mut(), main: 0, ordinal: 0, epoch_written: -1 }));
 static OTHERS: AtomicU64 = AtomicU64::new(0);
 /// 0 not read, 1 being read, 2 read.
 static LOADED: AtomicI32 = AtomicI32::new(0);
@@ -62,10 +60,7 @@ unsafe fn load() {
         read_keys(s, &mut dir[..n + 1]);
     }
     s.main = GetCurrentThreadId();
-    // Under RustTraces 0 and 2 the C++ side's own reading sets the hooks (the same keys, the same answer).
-    if s.traces == 1 {
-        modern_alloc_hooks = (s.fill >= 0 || !s.file.is_null()) as c_int;
-    }
+    modern_alloc_hooks = (s.fill >= 0 || !s.file.is_null()) as c_int;
     LOADED.store(2, Ordering::Release);
 }
 
@@ -80,9 +75,6 @@ unsafe fn read_keys(s: &mut State, dir: &mut [c_char]) {
     let get = |key: *const c_char, def: *const c_char, out: &mut [c_char]| {
         GetPrivateProfileStringA(dbg, key, def, out.as_mut_ptr(), out.len() as u32, ini);
     };
-    {
-        s.traces = 1;
-    }
     // Repeatable runs only (experimental/repro.cpp's keys, read the same way).
     let (mut seed, mut dt, mut buf) = ([0 as c_char; 32], [0 as c_char; 32], [0 as c_char; 64]);
     get(c"FixedSeed".as_ptr(), c"".as_ptr(), &mut seed);
@@ -95,7 +87,7 @@ unsafe fn read_keys(s: &mut State, dir: &mut [c_char]) {
             s.fill = v;
         }
     }
-    if !repeatable || s.traces == 0 || GetPrivateProfileIntA(dbg, c"AllocTrace".as_ptr(), 0, ini) == 0 {
+    if !repeatable || GetPrivateProfileIntA(dbg, c"AllocTrace".as_ptr(), 0, ini) == 0 {
         return;
     }
     let mut name = [0 as c_char; MAX_PATH];
@@ -105,11 +97,7 @@ unsafe fn read_keys(s: &mut State, dir: &mut [c_char]) {
     CreateDirectoryA(path.as_ptr(), core::ptr::null_mut());
     let mut path = Text::<MAX_PATH>::new();
     path.cstr(dir.as_ptr()).s(b"\\").cstr(name.as_ptr());
-    let mut dual = [0u8; MAX_PATH + 8];
-    let mut p = path.as_ptr();
-    if s.traces == 2 && super::super::glue::trace_path_rs(path.bytes(), &mut dual).is_some() {
-        p = dual.as_ptr() as *const c_char;
-    }
+    let p = path.as_ptr();
     s.file = fopen(p, c"w".as_ptr());
     if !s.file.is_null() {
         setvbuf(s.file, core::ptr::null_mut(), 0 /* _IOFBF */, 1 << 16);
@@ -147,7 +135,6 @@ unsafe fn rs_note(kind: c_int, size: u64, pool: *const c_void, offset: c_uint, p
         l = Text::new();
     }
     s.ordinal += 1;
-    let size = if fault() == 3 { size + 1 } else { size };
     l.u(s.ordinal).s(if kind == 0 { b" h " } else { b" m " }).u(size);
     if kind != 0 {
         // the Mempool's name: 16 bytes at +0x10 (allocators.rs `Mempool`; Mempool::Copy's strcpy writes it)
@@ -174,7 +161,5 @@ pub unsafe extern "C" fn modern_alloc_note(kind: c_int, size: u64, pool: *const 
     if LOADED.load(Ordering::Acquire) != 2 {
         load();
     }
-    match (*S.0.get()).traces {
-        _ => rs_note(kind, size, pool, offset, p),
-    }
+    rs_note(kind, size, pool, offset, p);
 }

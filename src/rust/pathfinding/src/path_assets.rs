@@ -47,13 +47,6 @@ pub const C_EV_OVERFLOW: usize = 23;
 pub const C_COUNT: usize = 24;
 rs_counters!(rs_path_assets_counters, PathAssetsCounters, C_COUNT);
 
-/// A planted fault of the acceptance runs ([Debug] RustPathAssetsFault, read by the glue before the first graph or icam
-/// load): 1 = the loader drops the reverse direction of each wall's layer link in pf_layer_links (easy: the table image,
-/// the check build's twice-load compare; paths between layers in the state trace); 2 = new_icam_load stores the heading
-/// as the bank of the item entries (hard: the check build's compare, the icam tables in the table image, the item camera's
-/// picture in PixTrace when an item is shown).
-#[no_mangle]
-pub static mut rs_path_assets_fault: i32 = 0;
 
 // ---- the x64 layouts (path_assets_rust.h asserts each against the C++) ------------------------------------------------
 #[repr(C)]
@@ -647,9 +640,7 @@ unsafe fn load_graph_body(f: *mut File, level_name: *const c_char) -> c_int {
             // the C++ indexes the 20-entry array with the file's numbers (no check), as here through raw pointers
             let links = addr_of_mut!(pf_layer_links) as *mut u32;
             *links.offset((*w).layer_a as isize) |= 1u32.wrapping_shl((*w).layer_b as u32);
-            if rs_path_assets_fault != 1 {
-                *links.offset((*w).layer_b as isize) |= 1u32.wrapping_shl((*w).layer_a as u32);
-            }
+            *links.offset((*w).layer_b as isize) |= 1u32.wrapping_shl((*w).layer_a as u32);
             i += 1;
         }
     }
@@ -1168,7 +1159,7 @@ pub unsafe extern "C" fn rs_path_assets_new_icam_load(table: *mut c_void, filena
                     *o.add(2) = oz;
                     let q = fld::<f32>(table, ICAM_PBH + c * 12);
                     *q = p;
-                    *q.add(1) = if section == 0 && rs_path_assets_fault == 2 { h } else { b };
+                    *q.add(1) = b;
                     *q.add(2) = h;
                     *fld::<i32>(table, 0) = cnt + 1;
                 }

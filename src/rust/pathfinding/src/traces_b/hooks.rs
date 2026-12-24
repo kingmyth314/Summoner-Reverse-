@@ -12,7 +12,6 @@
 //! `[Debug] RustHarnessFault=5` (test only): `snd_set_volume`'s volume left out of this side's log.
 #![allow(unused_imports)]
 use super::sound::*;
-use super::sys::tb_rust_traces;
 use core::ffi::{c_char, c_int, c_void};
 
 const NULL: *const c_void = core::ptr::null();
@@ -53,11 +52,7 @@ macro_rules! arg {
             }
         }
     };
-    (vol $v:ident) => {
-        if !fault_volume() {
-            rs_tb_snd_arg(A_F, 0, $v, NULL, 0)
-        }
-    };
+    (vol $v:ident) => { rs_tb_snd_arg(A_F, 0, $v, NULL, 0) };
 }
 macro_rules! result {
     (none $r:ident $($p:ident)*) => {};
@@ -71,11 +66,6 @@ macro_rules! result {
     (freq $r:ident $sig:ident $freq:ident) => { rs_tb_snd_result(R_FREQ, $r as i64, 0.0, $freq as *const c_void) };
 }
 
-fn fault_volume() -> bool {
-    {
-        crate::repro_host::fault() == 5
-    }
-}
 
 // hook!(name, public symbol, body symbol, C++ hook, logged name, (parameters: type = kind) -> type = kind)
 macro_rules! hook {
@@ -88,8 +78,7 @@ macro_rules! hook {
                 #[link_name = $body]
                 fn body($($p: $t),*) -> $r;
             }
-            let mode = 1;
-            if mode == 0 || rs_tb_snd_begin(concat!($log, "\0").as_ptr() as *const c_char) == 0 {
+            if rs_tb_snd_begin(concat!($log, "\0").as_ptr() as *const c_char) == 0 {
                 return body($($p),*);
             }
             $(arg!($k $p);)*

@@ -30,8 +30,6 @@ struct Draw {
     bound_depth_op: i32,
     bound_topology: i32,
     bound_view: [f32; 4],
-    /// [Debug] RustVkDrawFault (test only), read at vk_draw_init.
-    fault: i32,
 }
 static mut D: Draw = Draw {
     pool: vk::DescriptorPool::null(),
@@ -64,16 +62,10 @@ static mut D: Draw = Draw {
     bound_depth_op: -1,
     bound_topology: -1,
     bound_view: [0.0; 4],
-    fault: 0,
 };
 #[inline(always)]
 fn d() -> *mut Draw {
     unsafe { addr_of_mut!(D) }
-}
-/// The fault key, for the other units of the lane.
-#[inline(always)]
-pub fn fault() -> i32 {
-    unsafe { (*d()).fault }
 }
 
 #[inline(always)]
@@ -152,7 +144,7 @@ unsafe fn create_pipelines() -> bool {
     let mut ok = true;
     let mut p = 0;
     while p < pure::BLEND_PAIRS && ok {
-        let f = pure::blend_factors(p, (*dd).fault);
+        let f = pure::blend_factors(p);
         let att = vk::PipelineColorBlendAttachmentState {
             blend_enable: vk::TRUE,
             src_color_blend_factor: vk::BlendFactor::from_raw(f[0]),
@@ -202,7 +194,6 @@ pub unsafe fn pipeline_layout() -> vk::PipelineLayout {
 
 pub unsafe fn init() -> bool {
     let dd = d();
-    (*dd).fault = modern_ini_int(cs!("Debug"), cs!("RustVkDrawFault"), 0);
     let mut si = vk::SamplerCreateInfo {
         // GL_LINEAR, or GL_LINEAR_MIPMAP_LINEAR for a texture with mipmaps: the same sampler (an image without mipmaps
         // has only level 0).
@@ -522,7 +513,7 @@ pub unsafe fn set_viewport() {
     let (mut s, mut ox, mut oy) = (0.0f32, 0.0f32, 0.0f32);
     vk_game_to_window(&mut s, &mut ox, &mut oy);
     let th = (*addr_of!(vkc)).target_extent.height;
-    pure::set_viewport(&mut (*d()).vs, x, y, gs.clip_width, gs.clip_height, gs.max_h, s, ox, oy, th, (*d()).fault);
+    pure::set_viewport(&mut (*d()).vs, x, y, gs.clip_width, gs.clip_height, gs.max_h, s, ox, oy, th);
 }
 
 pub unsafe fn set_fog(set_range: i32) {

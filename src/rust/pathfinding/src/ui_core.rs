@@ -105,11 +105,6 @@ pub const C_EV_LIGHTS_OVER: usize = 72;
 pub const C_COUNT: usize = 73;
 rs_counters!(rs_ui_core_counters, UiCoreCounters, C_COUNT);
 
-/// The planted faults of the acceptance check (src/rust/notes/ui_core.md): 0 in every normal build. The glue sets it
-/// at the first frame only when built with --define UI_CORE_PLANT_STATE (bit 0: a tooltip placed one pixel right) or
-/// UI_CORE_PLANT_DRAW (bit 1: the message box title drawn one pixel right).
-#[no_mangle]
-pub static mut rs_ui_core_plant: u32 = 0;
 
 #[allow(dead_code)]
 const KEY_ESC: i32 = 0x01;
@@ -1929,7 +1924,7 @@ pub unsafe extern "C" fn rs_ui_core_ui_message_box_draw() {
     let m = addr_of_mut!(ui_message_box);
     ui_core_cb_gr_set_color(255, 255, 255, 255);
     rs_ui_core_ui_bitmap_scaled(message_popup_bkgrnd_bm, (*m).x, (*m).y, gr_bitmap_wrap_mode);
-    let x = t2(addr_of!(ui_message_box_title_pos), 0) + (*m).x + (rs_ui_core_plant >> 1 & 1) as i32; // + planted draw fault
+    let x = t2(addr_of!(ui_message_box_title_pos), 0) + (*m).x;
     let mut y = t2(addr_of!(ui_message_box_title_pos), 1) + (*m).y;
     ui_core_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text) as *mut u8);
     ui_core_cb_gr_string(x, y, addr_of!((*m).title) as *const c_char, -1, gr_string_mode);
@@ -2100,9 +2095,6 @@ pub unsafe extern "C" fn rs_ui_core_ui_tooltip_set(x: i32, y: i32, w_: i32, h: i
         lim = ui_tooltip_y;
     }
     ui_tooltip_y = lim;
-    if rs_ui_core_plant & 1 != 0 {
-        ui_tooltip_x += 1; // planted state fault (UI_CORE_PLANT_STATE)
-    }
     c_cpy(addr_of_mut!(ui_tooltip_text) as *mut c_char, text);
     ui_tooltip_visible = true;
 }

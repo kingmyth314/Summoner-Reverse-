@@ -94,10 +94,6 @@ pub const EV_COUNT: usize = 56;
 
 rs_counters!(rs_editor_files_counters, EditorFilesCounters, EV_COUNT);
 
-/// The planted fault of the acceptance runs (`[Debug] RustEditorFilesFault`, set by the glue at the first frame; 0 in
-/// every normal run): 1 writes "+Action:" as "+Actionx:" in script_write_objects, 2 drops the "#Doors" line.
-#[no_mangle]
-pub static mut rs_editor_files_fault: c_int = 0;
 
 // ---- The 64-bit layout (asserted by the glue header: EF_OFF_*) ---------------------------------------------------------
 
@@ -2065,9 +2061,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
         }
     }
     if level {
-        if rs_editor_files_fault != 2 {
-            File_write_line(f, cs(c"#Doors"), -1);
-        }
+        File_write_line(f, cs(c"#Doors"), -1);
         File_write_line(f, core::ptr::null(), -1);
         let s3d = g!(level_s3d);
         let mut i = 0;
@@ -2326,7 +2320,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
         }
         i += 1;
     }
-    let fmt = if rs_editor_files_fault == 1 { cs(c"+Actionx:\t\t\t\"%s\"") } else { cs(c"+Action:\t\t\t\"%s\"") };
+    let fmt = cs(c"+Action:\t\t\t\"%s\"");
     i = 0;
     while i < rd::<c_int>(so, SO_NUM_ACTIONS) {
         sh::script_action_format(name.as_mut_ptr(), args.as_mut_ptr(), action(so, i), c);

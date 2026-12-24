@@ -4,24 +4,8 @@ use super::fmt::Buf;
 use super::sys::*;
 use core::ffi::{c_char, c_int};
 
-static mut FAULT: c_int = -1;
 static mut LAYOUT_OK: c_int = -1;
 
-/// [Debug] RustTracesBFault (0 none), read once.
-pub unsafe fn fault() -> c_int {
-    if FAULT < 0 {
-        FAULT = tb_ini_int(cs!("Debug"), cs!("RustTracesBFault"), 0);
-        if FAULT < 0 || FAULT > 3 {
-            FAULT = 0;
-        }
-        if FAULT != 0 {
-            let mut b: Buf<80> = Buf::new();
-            b.s(b"traces_b: planted fault ").dec(FAULT).s(b" (RustTracesBFault)\0");
-            tb_log(b.b.as_ptr() as *const c_char);
-        }
-    }
-    FAULT
-}
 
 /// The layout table matches (checked once; logged when not).
 pub unsafe fn layout_ok() -> bool {
@@ -38,12 +22,6 @@ pub unsafe fn layout_ok() -> bool {
     LAYOUT_OK == 1
 }
 
-/// The writer's side ([Debug] RustTraces through the glue's tb_rust_traces, which says 1 under --retire traces_b):
-/// 0 the C++ only, 1 this one only, 2 both.
-#[inline]
-pub unsafe fn mode() -> c_int {
-    tb_rust_traces()
-}
 
 /// The path of a trace file: `<game folder>\<name>` (the C++'s `_snprintf(path, MAX_PATH, "%s\\%s")`, at most
 /// MAX_PATH - 1 bytes), with ".rs" before the extension when both writers run. Also creates `<game folder>\agent`
@@ -59,11 +37,8 @@ pub unsafe fn trace_path(out: &mut [u8; MAX_PATH + 8], name: *const c_char) {
     let dn = d.n.min(MAX_PATH - 1);
     d.b[dn] = 0;
     CreateDirectoryA(d.b.as_ptr() as *const c_char, core::ptr::null_mut());
-    // ".rs" before the extension when both writers run (glue.rs: the rule of host.cpp's modern_rust_trace_path).
     b[n] = 0;
-    if mode() != 2 || crate::glue::trace_path_rs(&b[..n + 1], &mut out[..]).is_none() {
-        *out = b;
-    }
+    *out = b;
 }
 
 /// A C FILE opened as the C++ writers open theirs (text "w" or binary "wb", a full buffer of `buf` bytes).

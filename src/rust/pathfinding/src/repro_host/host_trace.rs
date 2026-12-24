@@ -5,7 +5,6 @@
 //!
 //! The Rust callers may bind to `rs_host_trace_line(line)` directly; `modern_host_trace(fmt, ...)` is the C++ hosts' front of it.
 use super::api::{self, Srw, Text};
-use super::fault;
 use core::cell::UnsafeCell;
 use core::ffi::{c_char, c_int, c_void};
 use core::sync::atomic::{AtomicI32, Ordering};
@@ -59,11 +58,7 @@ pub unsafe extern "C" fn modern_host_trace_init() {
     CreateDirectoryA(path.as_ptr(), core::ptr::null_mut());
     let mut path = Text::<MAX_PATH>::new();
     path.cstr(api::dir()).s(b"\\").cstr(name.as_ptr());
-    let mut dual = [0u8; MAX_PATH + 8];
-    let mut p = path.as_ptr();
-    if t == 2 && super::super::glue::trace_path_rs(path.bytes(), &mut dual).is_some() {
-        p = dual.as_ptr() as *const c_char;
-    }
+    let p = path.as_ptr();
     let f = fopen(p, c"wb".as_ptr());
     let mut l = Text::<320>::new();
     if f.is_null() {
@@ -114,7 +109,7 @@ pub unsafe extern "C" fn rs_host_trace_line(line: *const c_char) {
         if epoch == 0 {
             l.s(b"- ");
         } else {
-            l.d((exp_repro_frame + (fault() == 2) as c_int) as i64).s(b" ");
+            l.d(exp_repro_frame as i64).s(b" ");
         }
     }
     put(s.file, l.bytes());

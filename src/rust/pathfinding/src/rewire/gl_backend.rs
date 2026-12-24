@@ -30,26 +30,16 @@ extern "system" {
     fn wglGetProcAddress(name: *const c_char) -> *const c_void;
 }
 
-/// `static void read_fault() { rs_gl_backend_fault = exp_ini_int("Debug", "RustGlBackendFault", 0); }`
-unsafe fn read_fault() {
-    extern "C" {
-        #[link_name = "_Z11exp_ini_intPKcS0_i"] fn exp_ini_int(section: *const c_char, key: *const c_char, def: c_int) -> c_int;
-        static mut rs_gl_backend_fault: i32;
-    }
-    rs_gl_backend_fault = exp_ini_int(c"Debug".as_ptr(), c"RustGlBackendFault".as_ptr(), 0);
-}
 /// `void gr_opengl_init_context_gl(HWND hwnd) { read_fault(); rs_gl_backend_init_context(hwnd); }`
 #[export_name = "_Z25gr_opengl_init_context_glP6HWND__"]
 pub unsafe extern "C" fn gr_opengl_init_context_gl(hwnd: *mut c_void) {
     extern "C" { fn rs_gl_backend_init_context(hwnd: *mut c_void); }
-    read_fault();
     rs_gl_backend_init_context(hwnd)
 }
 /// `void gr_opengl_init_gl(HWND hwnd) { read_fault(); rs_gl_backend_init(hwnd); }`
 #[export_name = "_Z17gr_opengl_init_glP6HWND__"]
 pub unsafe extern "C" fn gr_opengl_init_gl(hwnd: *mut c_void) {
     extern "C" { fn rs_gl_backend_init(hwnd: *mut c_void); }
-    read_fault();
     rs_gl_backend_init(hwnd)
 }
 

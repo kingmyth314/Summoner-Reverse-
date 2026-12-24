@@ -84,22 +84,6 @@ pub unsafe fn ini(key: *const c_char, def: i32) -> i32 {
     ta_ini_int(cs!("Debug"), key, def)
 }
 
-/// The fault planted for the negative control, `[Debug] RustTracesAFault=1..3` (0 none): 1 a wrong hash seed, 2 a
-/// skipped field, 3 an epoch (screen, Gr) or a frame (Pix) off by one. Test-only; read once.
-pub unsafe fn fault() -> i32 {
-    static mut F: i32 = -1;
-    if F < 0 {
-        F = ini(cs!("RustTracesAFault"), 0);
-        if F > 0 {
-            let mut b = super::out::Fixed::<120>::new();
-            b.put(b"rust traces_a: planted fault ");
-            super::out::d(&mut b, F as i64);
-            b.put(b" ([Debug] RustTracesAFault, a test of the check)");
-            ta_log(b.as_ptr());
-        }
-    }
-    F
-}
 
 /// The writer's path from a key's value as the C++ forms it, then with ".rs" before the extension under RustTraces=2
 /// (glue::trace_path_for). `abs`: the value is used as it is when absolute (a drive letter, or also `\\` when unc).

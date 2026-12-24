@@ -4,7 +4,7 @@
 use super::config::ini_int;
 use super::pure::{self, AUTOSAVE_MAX_SAVES, AUTOSAVE_MAX_SLOTS, AUTOSAVE_SETTLE_SECONDS};
 use super::sys::*;
-use super::{fault, host_cpp};
+use super::host_cpp;
 use core::ffi::{c_char, c_int, c_void};
 
 static mut ON: bool = false;
@@ -164,7 +164,7 @@ unsafe fn write(why: *const c_char) -> bool {
         let (hour, pm) = pure::autosave_hour((*t).tm_hour);
         sprintf!(clock.as_mut_ptr(), cs!("%d:%02d %s"), hour, (*t).tm_min, if pm { cs!("pm") } else { cs!("am") });
     }
-    let shown = if fault() == 2 { slot + 1 } else { slot }; // planted fault 2: the description's number one higher
+    let shown = slot;
     snprintf_ms!(description.as_mut_ptr(), 256 - 1, cs!("Autosave %d - %s - %s"), shown, level_name.as_ptr(), clock.as_ptr());
     description[256 - 1] = 0;
 

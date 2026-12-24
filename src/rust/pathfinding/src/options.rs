@@ -322,11 +322,6 @@ extern "C" {
     #[link_name = "rs_ui_core_options_draw_version"] fn options_cb_options_draw_version();
 }
 
-/// The planted fault of the acceptance runs ([Debug] RustOptionsFault, read by the glue at the first frame): 1 a state
-/// fault (options_set_sfx_volume puts the effects knob one pixel right), 2 a draw fault (options_draw_sfx_slider draws
-/// the filled part one pixel wider). 0 in every normal run.
-#[no_mangle]
-pub static mut rs_options_fault: i32 = 0;
 
 // ---- Small helpers ------------------------------------------------------------------------------------------------
 
@@ -509,9 +504,6 @@ pub unsafe extern "C" fn rs_options_set_sfx_volume(volume: f32) {
     options_cb_snd_set_group_volume(0, volume);
     let b = btn(1);
     let mut x = knob_x_volume(t2(addr_of!(options_sfx_slider_pos), 0), t2(addr_of!(options_sfx_slider_size), 0), volume, (*b).w);
-    if rs_options_fault == 1 {
-        x = x.wrapping_add(1); // the planted state fault
-    }
     (*b).x = x;
 }
 
@@ -1002,7 +994,7 @@ unsafe fn draw_fill(knob: isize, pos: *const [[i32; 2]; 3], size: *const [[i32; 
 #[no_mangle]
 pub unsafe extern "C" fn rs_options_draw_sfx_slider() {
     count(C_DRAW_SFX_SLIDER);
-    let extra = if rs_options_fault == 2 { 1 } else { 0 }; // the planted draw fault
+    let extra = 0;
     draw_fill(1, addr_of!(options_sfx_slider_pos), addr_of!(options_sfx_slider_size), extra);
 }
 

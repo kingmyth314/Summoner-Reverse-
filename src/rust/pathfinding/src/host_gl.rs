@@ -31,16 +31,12 @@ use windows_sys::Win32::Graphics::OpenGL as gl;
 // The pure parts (the planted faults, the descriptor), compiled alone for `cargo test` (no C++ to link there).
 #[path = "host_gl/pure.rs"]
 pub mod pure;
-use pure::{fault_blend, fault_tex_env, fault_tex_param, pixel_format_request};
+use pure::pixel_format_request;
 
 // ---- the C++ ------------------------------------------------------------------------------------------------------------
 // The C++ record (the C++ GlTrace writer's and the check-mode recorder's); neither is in the `--retire gl_trace` exe.
 #[no_mangle]
 pub static mut gl_shim_clears: u32 = 0;
-unsafe fn gl_shim_rs_fault() -> c_int {
-    use crate::host_api as api;
-    if api::host() != 0 { api::ini_int(c"Debug".as_ptr(), c"RustGlFault".as_ptr(), 0) } else { 0 }
-}
 extern "C" {
     /// vsdk/gr_opengl.cpp's (or the data group's) two pointers, set by gl_init_multitexture from wglGetProcAddress.
     static mut gl_active_texture_arb: *const c_void;
@@ -62,7 +58,6 @@ extern "system" {
 // ---- the switches ---------------------------------------------------------------------------------------------------------
 /// -1 not read yet; else `[Debug] RustHost` (read once: host.cpp reads the key once at start-up, before any OpenGL call).
 static HOST: AtomicI32 = AtomicI32::new(-1);
-static FAULT: AtomicI32 = AtomicI32::new(-1);
 
 /// The Rust host (1) or the C++ shims (0). The rehearsal has no C++ shims: always 1.
 #[inline(always)]
@@ -81,7 +76,7 @@ unsafe fn trace_on() -> bool {
         static STARTED: AtomicI32 = AtomicI32::new(0);
         if STARTED.load(Ordering::Relaxed) == 0 {
             STARTED.store(1, Ordering::Relaxed);
-            crate::gl_trace::rs_gl_trace_init(0);
+            crate::gl_trace::rs_gl_trace_init();
         }
     }
     crate::gl_trace::on()
@@ -90,9 +85,6 @@ unsafe fn trace_on() -> bool {
 /// `[Debug] RustHarnessFault=6` (test only): glBindTexture is not given to the Rust writer.
 #[inline(always)]
 fn left_out(_name: &str) -> bool {
-    if _name == "gl_shim_glBindTexture" {
-        return crate::repro_host::fault() == 6;
-    }
     false
 }
 
@@ -104,16 +96,6 @@ pub unsafe extern "C" fn gl_trace_frame() {
     }
 }
 
-#[inline]
-fn fault() -> i32 {
-    let f = FAULT.load(Ordering::Relaxed);
-    if f >= 0 {
-        return f;
-    }
-    let f = unsafe { gl_shim_rs_fault() }.max(0);
-    FAULT.store(f, Ordering::Relaxed);
-    f
-}
 
 // ---- the 47 shims -----------------------------------------------------------------------------------------------------
 // shim!(public, cpp, pre, rec, (params), body): RustHost=0 calls cpp (the C++ shim whole); 1 the C++ record (pre; 0 back: a
@@ -137,8 +119,7 @@ shim!(gl_shim_glBindTexture, cpp_gl_shim_glBindTexture, gl_shim_pre_glBindTextur
     gl::glBindTexture(target, texture)
 });
 shim!(gl_shim_glBlendFunc, cpp_gl_shim_glBlendFunc, gl_shim_pre_glBlendFunc, rs_gl_trace_glBlendFunc, (sfactor: u32, dfactor: u32), {
-    let (s, d) = fault_blend(fault(), sfactor, dfactor);
-    gl::glBlendFunc(s, d)
+    gl::glBlendFunc(sfactor, dfactor)
 });
 shim!(gl_shim_glClear, cpp_gl_shim_glClear, gl_shim_pre_glClear, rs_gl_trace_glClear, (mask: u32), {
     gl_shim_clears = gl_shim_clears.wrapping_add(1);
@@ -202,14 +183,14 @@ shim!(gl_shim_glRecti, cpp_gl_shim_glRecti, gl_shim_pre_glRecti, rs_gl_trace_glR
 shim!(gl_shim_glTexCoordPointer, cpp_gl_shim_glTexCoordPointer, gl_shim_pre_glTexCoordPointer, rs_gl_trace_glTexCoordPointer,
     (size: i32, type_: u32, stride: i32, p: *const c_void), { gl::glTexCoordPointer(size, type_, stride, p) });
 shim!(gl_shim_glTexEnvi, cpp_gl_shim_glTexEnvi, gl_shim_pre_glTexEnvi, rs_gl_trace_glTexEnvi, (target: u32, pname: u32, param: i32), {
-    gl::glTexEnvi(target, pname, fault_tex_env(fault(), pname, param))
+    gl::glTexEnvi(target, pname, param)
 });
 shim!(gl_shim_glTexImage2D, cpp_gl_shim_glTexImage2D, gl_shim_pre_glTexImage2D, rs_gl_trace_glTexImage2D,
     (target: u32, level: i32, internal: i32, w: i32, h: i32, border: i32, format: u32, type_: u32, pixels: *const c_void), {
     gl::glTexImage2D(target, level, internal, w, h, border, format, type_, pixels)
 });
 shim!(gl_shim_glTexParameteri, cpp_gl_shim_glTexParameteri, gl_shim_pre_glTexParameteri, rs_gl_trace_glTexParameteri, (target: u32, pname: u32, param: i32), {
-    gl::glTexParameteri(target, pname, fault_tex_param(fault(), pname, param))
+    gl::glTexParameteri(target, pname, param)
 });
 shim!(gl_shim_glTexSubImage2D, cpp_gl_shim_glTexSubImage2D, gl_shim_pre_glTexSubImage2D, rs_gl_trace_glTexSubImage2D,
     (target: u32, level: i32, x: i32, y: i32, w: i32, h: i32, format: u32, type_: u32, pixels: *const c_void), {

@@ -114,7 +114,6 @@ struct Working {
     free_in_buffer: usize,
     cur: Savable,
     cinfo: *mut Compress,
-    fault: bool,
 }
 
 impl Working {
@@ -159,8 +158,7 @@ impl Working {
             if !self.emit_byte(ch) {
                 return false;
             }
-            // [Debug] RustJpegFault=2 (test only): the 0x00 stuffed after a 0xFF data byte is left out
-            if ch == 0xFF && !self.fault && !self.emit_byte(0) {
+            if ch == 0xFF && !self.emit_byte(0) {
                 return false;
             }
             put_buffer <<= 8;
@@ -268,7 +266,6 @@ unsafe fn working(c: *mut Compress) -> Working {
         free_in_buffer: (*(*c).dest).free_in_buffer,
         cur: (*enc(c)).saved,
         cinfo: c,
-        fault: super::fault() == 2,
     }
 }
 

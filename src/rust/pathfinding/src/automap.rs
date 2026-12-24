@@ -99,12 +99,6 @@ pub const C_STATE_CREDITS_FRAME: usize = 63;
 pub const C_COUNT: usize = 64;
 rs_counters!(rs_automap_counters, AutomapCounters, C_COUNT);
 
-/// The planted faults of the acceptance runs (the glue sets it from [Debug] RustAutomapFault at the first frame; 0 in
-/// every normal run): 1 a state fault (automap_center_on_player's centred scroll x one higher), 2 a draw fault
-/// (automap_draw_title's level name one pixel lower), 3 a world map state fault (worldmap_init_locations' label width
-/// one wider), 4 a world map draw fault (worldmap_draw_location's text one pixel right).
-#[no_mangle]
-pub static mut rs_automap_fault: i32 = 0;
 
 pub const AUTOMAP_NUM_BUTTONS: usize = 9;
 pub const AUTOMAP_MAX_LABELS: i32 = 32;
@@ -761,9 +755,6 @@ unsafe fn center_on_player() {
     let y0 = map_px(automap_layer_h, my, z);
     if automap_centered != 0 {
         automap_scroll_x = (view_size(0) / 2).wrapping_sub(x0);
-        if rs_automap_fault == 1 {
-            automap_scroll_x = automap_scroll_x.wrapping_add(1);
-        }
         automap_scroll_y = (view_size(1) / 2).wrapping_sub(y0);
     } else {
         automap_scroll_x = automap_saved_scroll_x;
@@ -1499,9 +1490,6 @@ unsafe fn draw_title() {
     }
     automap_cb_gr_get_string_size(&mut ww, &mut hh, text.as_ptr(), -1, -1);
     let mut ty = res_table(addr_of!(automap_title_y));
-    if rs_automap_fault == 2 {
-        ty = ty.wrapping_add(1);
-    }
     automap_cb_gr_string((*button(0)).w.wrapping_sub(ww) / 2, ty, text.as_ptr(), -1, gr_string_mode);
     let layers = automap_cb_level_automap_layers(cur_level_index);
     if layers > 0 {
@@ -1632,9 +1620,6 @@ unsafe fn worldmap_init_locations() {
         (*loc).name = worldmap_location_names[i];
         automap_cb_gr_get_string_size(&mut ww, &mut hh, (*loc).name, -1, -1);
         (*loc).label_w = m.left.wrapping_add(m.right).wrapping_add(ww).wrapping_add(2);
-        if rs_automap_fault == 3 {
-            (*loc).label_w = (*loc).label_w.wrapping_add(1);
-        }
         (*loc).label_h = m.top.wrapping_add(m.bottom).wrapping_add(hh).wrapping_add(2);
         let on = match i {
             0 => early,
@@ -1830,9 +1815,6 @@ unsafe fn worldmap_draw_location(loc: *mut Location) {
         automap_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text));
         let m = &worldmap_label_margin;
         let mut tx = m.left.wrapping_add(x).wrapping_add(1);
-        if rs_automap_fault == 4 {
-            tx = tx.wrapping_add(1);
-        }
         automap_cb_gr_string(tx, m.top.wrapping_add(y).wrapping_add(1), (*loc).name, -1, gr_string_mode);
     }
 }

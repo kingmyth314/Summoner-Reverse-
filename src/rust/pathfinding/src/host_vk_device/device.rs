@@ -27,9 +27,6 @@ static mut vk_transfer_cmd: vk::CommandBuffer = vk::CommandBuffer::null();
 static mut vk_transfer_fence: vk::Fence = vk::Fence::null();
 static mut vk_transfer_own: bool = false;
 
-/// `[Debug] RustVkFault` (test only; notes/vk_host.md): 1 the frame's first clear colour dark red instead of black (the forwarding),
-/// 2 the read-back's red and blue swapped, 3 the depth image's layout barrier at the frame's start left out.
-pub static mut vk_fault: i32 = 0;
 
 const VK_VERTEX_RING: u64 = 8 << 20;
 const VK_INDEX_RING: u64 = 2 << 20;
@@ -943,7 +940,6 @@ unsafe fn vk_shutdown() {
 }
 
 pub unsafe fn rs_vk_init(hwnd: *mut c_void) -> bool {
-    vk_fault = ini_int(c"Debug", c"RustVkFault", 0);
     if !vk_load_loader() || !vk_create_instance() {
         return false;
     }
@@ -1015,9 +1011,6 @@ pub unsafe fn rs_vk_resume_rendering() {
         ..Default::default()
     };
     color.clear_value.color.float32[3] = 1.0;
-    if vk_fault == 1 {
-        color.clear_value.color.float32[0] = 0.25; // RustVkFault=1: the frame's clear colour (the bars) dark red
-    }
     if vkc.msaa_view != vk::ImageView::null() {
         // [Display] Antialiasing: the game draws into the multisampled image, kept across passes (load, store), and
         // each pass resolves it into the target as it ends.
@@ -1154,13 +1147,11 @@ pub unsafe fn rs_vk_begin_frame() {
             A::COLOR_ATTACHMENT_READ | A::COLOR_ATTACHMENT_WRITE,
         );
     }
-    if vk_fault != 3 {
-        rs_vk_image_barrier(
+    rs_vk_image_barrier(
             cmd, vkc.depth_image, vk::ImageAspectFlags::DEPTH, L::UNDEFINED, L::DEPTH_ATTACHMENT_OPTIMAL,
             P::LATE_FRAGMENT_TESTS, A::DEPTH_STENCIL_ATTACHMENT_WRITE, P::EARLY_FRAGMENT_TESTS,
             A::DEPTH_STENCIL_ATTACHMENT_READ | A::DEPTH_STENCIL_ATTACHMENT_WRITE,
         );
-    }
     vk_skip_frame = false;
     vk_recording = true;
     vk_frame_cleared = false;
@@ -1323,9 +1314,6 @@ unsafe fn vk_read_image(image: vk::Image, w_max: u32, h_max: u32, x: i32, y: i32
     rs_vk_wait_idle();
     // The swapchain's B, G, R, A (VK_FORMAT_B8G8R8A8_UNORM); an R, G, B, A swapchain is swapped to that order.
     let mut rgba = vkc.swap_format == vk::Format::R8G8B8A8_UNORM;
-    if vk_fault == 2 {
-        rgba = !rgba;
-    }
     let src = buf.mapped as *const u8;
     for row in y0..y1 {
         for col in x0..x1 {

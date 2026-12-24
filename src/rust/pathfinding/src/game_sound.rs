@@ -215,9 +215,6 @@ mod imp {
         }
     };
 
-    /// The planted fault of the acceptance run (the glue sets it under --define GS_PLANT_FAULT; notes).
-    #[no_mangle]
-    pub static mut rs_game_sound_fault: i32 = 0;
 
     extern "C" {
         // The C++'s data (game/gamesound.cpp, vsdk/unnamed_sound_emitter_0x546150.cpp).
@@ -673,11 +670,7 @@ mod imp {
             return;
         }
         if (*e).sig >= 0 && game_sound_w_snd_is_playing((*e).sig) {
-            if rs_game_sound_fault != 0 {
-                game_sound_w_snd_set_volume((*e).sig, (w(volume) * (255.0 / 256.0)) as f32);
-            } else {
-                game_sound_w_snd_set_volume((*e).sig, volume);
-            }
+            game_sound_w_snd_set_volume((*e).sig, volume);
             (*e).volume = volume;
             return;
         }

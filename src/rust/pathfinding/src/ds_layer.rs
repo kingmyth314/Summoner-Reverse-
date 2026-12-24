@@ -89,10 +89,6 @@ pub const E_SETFREQ_NO_CHANNEL: usize = 62;
 pub const C_COUNT: usize = 63;
 rs_counters!(rs_ds_layer_counters, DsLayerCounters, C_COUNT);
 
-/// The planted fault of the acceptance (`--define DS_LAYER_PLANT_FAULT` sets it from the glue): the volume conversion
-/// is off by one table entry, which only the device log (DsTrace) sees.
-#[no_mangle]
-pub static mut rs_ds_layer_plant_fault: i32 = 0;
 
 // ---- The C++'s records (layouts asserted; engine/rust/ds_layer_rust.h asserts the same offsets) -------------------------
 #[repr(C)]
@@ -1005,9 +1001,6 @@ pub unsafe extern "C" fn rs_ds_layer_ds_volume_to_attenuation(volume: f32) -> i3
         v = 100;
     } else if v < 0 {
         v = 0;
-    }
-    if rs_ds_layer_plant_fault != 0 && v > 0 {
-        v -= 1;
     }
     *(addr_of!(ds_volume_table) as *const i32).offset(v as isize)
 }

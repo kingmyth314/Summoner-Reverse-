@@ -18,9 +18,6 @@ use core::ffi::{c_char, c_int, c_long, c_ulong, c_void};
 /// `int sound_lib_fixed_build = 1;` (FIXED_BUILD, which every retired build is)
 #[no_mangle]
 pub static sound_lib_fixed_build: c_int = 1;
-/// `int sound_lib_plant_fault = 0;`
-#[no_mangle]
-pub static sound_lib_plant_fault: c_int = 0;
 extern "C" {
     static DSPROPSETID_EAX20_ListenerProperties: u8;
     static DSPROPSETID_EAX20_BufferProperties: u8;

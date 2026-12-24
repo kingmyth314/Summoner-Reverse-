@@ -25,15 +25,6 @@ extern "C" {
 #[no_mangle]
 pub static rs_ds_lock: Srw = Srw::new();
 
-/// The C++ side's turn (RustTraces=0).
-macro_rules! cpp_side {
-    ($f:ident ( $($a:expr),* )) => {
-    };
-}
-macro_rules! cpp {
-    ($e:expr) => {
-    };
-}
 
 /// 0 not read yet, 1 no DsReadBack, 2 DsReadBack on.
 static STATE: AtomicI32 = AtomicI32::new(0);
@@ -44,7 +35,6 @@ unsafe fn start() -> bool {
     if s != 0 {
         return s == 2;
     }
-    cpp!(cpp_dt_start()); // opens both writers' files (it takes the lock)
     let _g = rs_ds_lock.lock();
     let s = STATE.load(Ordering::Relaxed);
     if s != 0 {
@@ -52,7 +42,7 @@ unsafe fn start() -> bool {
     }
     let on = api::host() != 0;
     if on {
-        rs_ds_trace_init(0); // reads [Debug] DsTrace itself
+        rs_ds_trace_init(); // reads [Debug] DsTrace itself
     }
     let rb = on && api::ini_int(c"Debug".as_ptr(), c"DsReadBack".as_ptr(), 0) != 0;
     STATE.store(if rb { 2 } else { 1 }, Ordering::Release);
@@ -65,30 +55,24 @@ unsafe fn start() -> bool {
 #[no_mangle]
 pub unsafe extern "C" fn ds_host_line_begin(pre: *mut c_char, cap: c_int, npre: *mut c_int, rpre: *mut c_char, rcap: c_int,
                                             nrpre: *mut c_int) -> c_int {
-    cpp_side!(cpp_ds_host_line_begin(pre, cap, npre, rpre, rcap, nrpre));
     let readback = start();
     let (frame, epochs) = (exp_repro_frame, exp_repro_epochs);
     let nr = rs_ds_trace_prefix(frame, epochs, rpre, rcap);
     *nrpre = nr;
-    let nc = 0;
-    *npre = nc;
-    if nc == 0 && nr > 0 && nr < cap {
+    *npre = 0;
+    if nr > 0 && nr < cap {
         core::ptr::copy_nonoverlapping(rpre, pre, nr as usize + 1);
         *npre = nr;
     }
-    let log = nc > 0 || nr > 0;
-    (nc > 0) as c_int | (log as c_int) << 1 | ((log && readback) as c_int) << 2
+    let log = nr > 0;
+    (log as c_int) << 1 | ((log && readback) as c_int) << 2
 }
 
 /// The whole line (`pre`, body, newline; NUL-terminated, `n` characters) to the writers.
 #[no_mangle]
-pub unsafe extern "C" fn ds_host_line_end(log_cpp: c_int, line: *const c_char, n: c_int, npre: c_int, rpre: *const c_char, nrpre: c_int) {
-    cpp_side!(cpp_ds_host_line_end(log_cpp, line, n, npre, rpre, nrpre));
+pub unsafe extern "C" fn ds_host_line_end(_log_cpp: c_int, line: *const c_char, n: c_int, npre: c_int, rpre: *const c_char, nrpre: c_int) {
     let _g = rs_ds_lock.lock();
     let epochs = exp_repro_epochs;
-    if log_cpp != 0 {
-        cpp!(cpp_dt_line_locked(epochs, line));
-    }
     if nrpre > 0 {
         rs_ds_trace_line_locked(epochs, rpre, nrpre, line.add(npre as usize), n - npre);
     }
@@ -97,19 +81,15 @@ pub unsafe extern "C" fn ds_host_line_end(log_cpp: c_int, line: *const c_char, n
 // ---- the handle table (ds_trace.rs's; the C++ one is kept in step for the C++ host and the recorder of check mode) -------
 #[no_mangle]
 pub unsafe extern "C" fn ds_host_handle_add(kind: c_char, h: *const c_void) {
-    cpp_side!(cpp_ds_host_handle_add(kind, h));
     if h.is_null() {
         return;
     }
     let _g = rs_ds_lock.lock();
-    cpp!(cpp_ds_table_add_locked(kind, h));
     rs_ds_trace_handle_add_locked(kind, h);
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_host_handle_remove(kind: c_char, h: *const c_void) {
-    cpp_side!(cpp_ds_host_handle_remove(kind, h));
     let _g = rs_ds_lock.lock();
-    cpp!(cpp_ds_table_remove_locked(kind, h));
     rs_ds_trace_handle_remove_locked(kind, h);
 }
 /// How often a handle's id differed between the two tables under RustTraces 1 or 2.
@@ -118,7 +98,6 @@ pub static rs_ds_state_id_diffs: AtomicI32 = AtomicI32::new(0);
 /// The handle's id, 0 when it is not in the table.
 #[no_mangle]
 pub unsafe extern "C" fn ds_host_handle_id(kind: c_char, h: *const c_void) -> c_int {
-    cpp_side!(cpp_ds_host_handle_id(kind, h));
     let g = rs_ds_lock.lock();
     let id = rs_ds_trace_handle_id_locked(kind, h);
     drop(g);
@@ -128,43 +107,33 @@ pub unsafe extern "C" fn ds_host_handle_id(kind: c_char, h: *const c_void) -> c_
 // ---- the data that came out of a handle, and a stream's refills ------------------------------------------------------------
 #[no_mangle]
 pub unsafe extern "C" fn ds_host_hblocks(kind: c_char, h: *const c_void, p: *const c_void, n: usize) {
-    cpp_side!(cpp_ds_host_hblocks(kind, h, p, n));
     if p.is_null() || n == 0 {
         return;
     }
     let _g = rs_ds_lock.lock();
     let (frame, epochs) = (exp_repro_frame, exp_repro_epochs);
-    cpp!(cpp_dt_hblocks_locked(kind, h, p, n, frame, epochs));
     rs_ds_trace_blocks_locked(kind, h, p, n, frame, epochs);
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_host_refill_lock(buffer: *const c_void) {
-    cpp_side!(cpp_ds_host_refill_lock(buffer));
-    cpp!(cpp_dt_refill_lock(buffer)); // this thread's own (thread_local in the C++)
     let _g = rs_ds_lock.lock();
     rs_ds_trace_refill_lock_locked(buffer);
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_host_refill_convert(stream: *const c_void, used: usize) {
-    cpp_side!(cpp_ds_host_refill_convert(stream, used));
-    cpp!(cpp_dt_refill_convert(stream, used));
     let _g = rs_ds_lock.lock();
     rs_ds_trace_refill_convert_locked(stream, used);
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_host_refill_unlock(buffer: *const c_void, p1: *const c_void, n1: u32, p2: *const c_void, n2: u32) {
-    cpp_side!(cpp_ds_host_refill_unlock(buffer, p1, n1, p2, n2));
     let _g = rs_ds_lock.lock();
     let (frame, epochs) = (exp_repro_frame, exp_repro_epochs);
-    cpp!(cpp_dt_refill_unlock_locked(buffer, p1, n1, p2, n2, frame, epochs));
     rs_ds_trace_refill_unlock_locked(buffer, p1, n1, p2, n2, frame, epochs);
 }
 
 /// The frame end (modern_sound_trace_frame, the game thread): both files flushed.
 #[no_mangle]
 pub unsafe extern "C" fn ds_trace_frame() {
-    cpp_side!(cpp_ds_trace_frame());
     let _g = rs_ds_lock.lock();
-    cpp!(cpp_dt_flush_locked());
     rs_ds_trace_frame_locked();
 }

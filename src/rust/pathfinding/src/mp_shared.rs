@@ -31,10 +31,6 @@ pub const C_CMD_MULTI_PATH_TYPE: usize = 13;
 pub const C_COUNT: usize = 14;
 rs_counters!(rs_mp_shared_counters, MpSharedCounters, C_COUNT);
 
-/// The planted faults of the acceptance (the glue reads [Debug] RustMpSharedFault at the first call; 0 in every game):
-/// 1 the game list's scroll bar bitmap is not loaded; 2 multi.cfg is not opened; 3 save_mlayout leaves out type 9.
-#[no_mangle]
-pub static mut rs_mp_shared_fault: c_int = 0;
 
 // The records' types, in a file of their own: the difftest also builds mp_stub's data over them.
 #[path = "mp_shared/types.rs"]
@@ -293,9 +289,6 @@ pub unsafe extern "C" fn rs_mp_shared_gamelist_load_bitmaps() {
     let scale = mp_shared_cb_ui_get_scale();
     load_buttons(addr_of_mut!(gamelist_buttons) as _, addr_of!(gamelist_button_defs) as _, GAMELIST_NUM_BUTTONS, scale, &[0, 13]);
     mp_shared_cb_progress_update(0);
-    if rs_mp_shared_fault == 1 {
-        return;
-    }
     load_scrollbar(addr_of!(gamelist_scrollbar_names), addr_of_mut!(gamelist_scrollbar_bm), addr_of_mut!(gamelist_scrollbar_bm_w),
                    addr_of_mut!(gamelist_scrollbar_bm_h), scale);
 }
@@ -402,7 +395,7 @@ pub unsafe extern "C" fn rs_mp_shared_pxo_read_config() {
     c_copy(addr_of_mut!((*cfg).newaccount_url) as _, c"http://www.pxo.net/newaccount.cfm".as_ptr());
     c_copy(addr_of_mut!((*cfg).verify_url) as _, c"http://www.pxo.net/verify.cfm".as_ptr());
     c_copy(addr_of_mut!((*cfg).banners_url) as _, c"http://www.pxo.net/files/banners".as_ptr());
-    if rs_mp_shared_fault != 2 && file_objects_TextFile_Open(tf, c"multi.cfg".as_ptr(), PATH_ANY) == 0 {
+    if file_objects_TextFile_Open(tf, c"multi.cfg".as_ptr(), PATH_ANY) == 0 {
         let servers: [(&core::ffi::CStr, *mut c_char); 3] = [
             (c"UserTracker:", addr_of_mut!((*cfg).utracker_server) as _),
             (c"GameTracker:", addr_of_mut!((*cfg).gtracker_server) as _),
@@ -457,7 +450,7 @@ pub unsafe extern "C" fn rs_mp_shared_monster_layout_save(filename: *const c_cha
     let mut c = mp_shared_cb_living_next(head);
     while c != head {
         let ty = mp_shared_cb_char_type(c);
-        if matches!(ty, MLO_TYPE_FIRST | MLO_TYPE_SECOND | MLO_TYPE_PARTY | MLO_TYPE_LAST) && !(rs_mp_shared_fault == 3 && ty == MLO_TYPE_LAST) {
+        if matches!(ty, MLO_TYPE_FIRST | MLO_TYPE_SECOND | MLO_TYPE_PARTY | MLO_TYPE_LAST) {
             mp_shared_cb_f_write_int(f, ty);
             mp_shared_cb_f_write_string(f, mp_shared_cb_char_file_name(c));
             mp_shared_cb_f_write_vector(f, mp_shared_cb_char_pos(c));

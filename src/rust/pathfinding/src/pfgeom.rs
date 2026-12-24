@@ -535,9 +535,6 @@ pub unsafe extern "C" fn rs_pf_straight_walk_clear(a: *const vector2, a_layer: i
 /// values as an unsigned compare (clang assumes abs is non-negative), so INT_MIN counts as 2^31.
 #[inline(always)]
 fn abs_trunc(x: impl Into<f64>) -> i64 {
-    if false {
-        return cvtt(x.into()).wrapping_abs() as i64; // a signed compare
-    }
     cvtt(x.into()).wrapping_abs() as u32 as i64
 }
 

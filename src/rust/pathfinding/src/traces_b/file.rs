@@ -8,7 +8,7 @@
 use super::fmt::{self, Buf, FNV0};
 use super::layout as L;
 use super::sys::*;
-use super::{fault, layout_ok, log, mode, trace_path, Out};
+use super::{layout_ok, log, trace_path, Out};
 use core::ffi::{c_char, c_int, c_void};
 
 extern "C" {
@@ -27,12 +27,12 @@ unsafe fn out() -> &'static Out {
 }
 #[inline]
 unsafe fn seed() -> u64 {
-    FNV0.wrapping_add(if fault() == 1 { 1 } else { 0 })
+    FNV0
 }
 
 unsafe fn init() {
     ON = 0;
-    if tb_host() == 0 || tb_ini_int(cs!("Debug"), cs!("FileTrace"), 0) == 0 || mode() == 0 || !layout_ok() {
+    if tb_host() == 0 || tb_ini_int(cs!("Debug"), cs!("FileTrace"), 0) == 0 || !layout_ok() {
         return;
     }
     let mut name = [0 as c_char; MAX_PATH];
@@ -66,7 +66,7 @@ unsafe fn frame_str(fr: &mut Buf<16>) {
     if epoch != EPOCH_SEEN {
         EPOCH_SEEN = epoch;
         let mut b: Buf<32> = Buf::new();
-        b.s(b"E ").dec(epoch + if fault() == 3 { 1 } else { 0 }).c(b'\n');
+        b.s(b"E ").dec(epoch).c(b'\n');
         out().w(b.as_bytes());
     }
     fr.clear();
@@ -142,7 +142,7 @@ pub unsafe extern "C" fn rs_tb_ft_file_write(slot: c_int, buf: *const c_void, le
 /// A save section's M line: its offset in savegame_state.buffer and its size.
 unsafe fn section(name: &[u8], data: *const u8, size: c_int) {
     let sbuf = (L::p(L::SG_ADDR).add(L::u(L::SG_BUFFER)) as *const *const u8).read_unaligned();
-    if data.is_null() || sbuf.is_null() || fault() == 2 {
+    if data.is_null() || sbuf.is_null() {
         return;
     }
     let mut b: Buf<96> = Buf::new();
@@ -463,11 +463,7 @@ unsafe fn dump_items(fr: &Buf<16>) {
             r.block(L::u(L::IT_WEAPON_TRIG), b"weapon_triggered_effect", ptr_at(t, L::u(L::IT_WEAPON_TRIG)), L::u(L::SZ_TRIG));
         }
         r.block(L::u(L::IT_ARMOUR_TRIG), b"armour_triggered_effect", ptr_at(t, L::u(L::IT_ARMOUR_TRIG)), L::u(L::SZ_TRIG));
-        if fault() == 2 {
-            r.zero(L::u(L::IT_DESCRIPTION), 8);
-        } else {
-            r.str(L::u(L::IT_DESCRIPTION), b"description", ptr_at(t, L::u(L::IT_DESCRIPTION)));
-        }
+        r.str(L::u(L::IT_DESCRIPTION), b"description", ptr_at(t, L::u(L::IT_DESCRIPTION)));
         r.end();
     }
     emit(0, fr, b"items", n, size, o);

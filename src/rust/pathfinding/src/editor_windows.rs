@@ -71,12 +71,6 @@ pub const F_COUNT: usize = 42;
 
 rs_counters!(rs_editor_windows_counters, EditorWindowsCounters, F_COUNT);
 
-/// The planted faults of the acceptance (the glue reads [Debug] RustEditorWindowsFault at the first frame; 0 in every
-/// normal run): 1 = create_ui labels the ambient window's OK button "Ok" (easy: the screen trace's draw hash of that
-/// window); 2 = the door window's number boxes keep a roll-off of at least 0.2 instead of 0.1 (hard: only a typed
-/// roll-off below 0.2 and the saved level table show it).
-#[no_mangle]
-pub static mut rs_editor_windows_fault: c_int = 0;
 
 // ---- The 64-bit layout (asserted in modern/rust_editor_windows.cpp) ------------------------------------------------
 
@@ -779,7 +773,7 @@ pub unsafe extern "C" fn rs_editor_windows_create_ui() {
     set_cb(i, sh::script_editor_ambient_field_cb);
     decimal_filter(i);
     inputbox_font(i);
-    let ok_text = if rs_editor_windows_fault == 1 { c"Ok" } else { c"OK" };
+    let ok_text = c"OK";
     ok_cancel(w, g!(script_editor_ambient_ok_button), (0xff, 0x7d, 0x37, 0x10, 0xa), ok_text, KEY_ENTER, Some(sh::script_editor_ambient_ok), true);
     ok_cancel(w, g!(script_editor_ambient_cancel_button), (0x13b, 0x7d, 0x37, 0x10, 0xb), c"Cancel", KEY_ESC, Some(sh::script_editor_ambient_cancel_cb), false);
 
@@ -1419,7 +1413,7 @@ pub unsafe extern "C" fn rs_editor_windows_door_field_cb(event: i32, value: i32)
     } else {
         return false;
     };
-    let min = if rs_editor_windows_fault == 2 { 0.2 } else { 0.1 };
+    let min = 0.1;
     number_box_event(g, next, event, g == open_roll || g == close_roll, min)
 }
 

@@ -695,10 +695,6 @@ mod game {
         fn strstr(s: *const c_char, find: *const c_char) -> *const c_char;
     }
 
-    /// The planted faults (acceptance runs only; gl_backend.md): 0 none; 1 blend 3 drawn as additive; 2 one bit of the
-    /// last texel of each texture's last level.
-    #[no_mangle]
-    pub static mut rs_gl_backend_fault: i32 = 0;
 
     #[inline(always)]
     unsafe fn scr() -> *mut Screen {
@@ -930,16 +926,6 @@ mod game {
                 count(E_PACKED);
             }
             let last = levels == 1 || (wd == 1 && h == 1);
-            if rs_gl_backend_fault == 2 && last {
-                let n = if ty != GL_UNSIGNED_BYTE {
-                    2
-                } else if format_gl == GL_RGB {
-                    3
-                } else {
-                    4
-                };
-                *dst.offset((tex_w as isize * tex_h as isize - 1) * n) ^= 1;
-            }
             if level == 0 {
                 if update != 0 {
                     gl_shim_glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, tex_w, tex_h, format_gl, ty, pixels);
@@ -1090,7 +1076,6 @@ mod game {
             0 => Some((GL_ONE, GL_ZERO)),
             1 if gl_blend_add_one_one != 0 => Some((GL_ONE, GL_ONE)),
             1 | 2 => Some((GL_SRC_ALPHA, GL_ONE)),
-            3 if rs_gl_backend_fault == 1 => Some((GL_SRC_ALPHA, GL_ONE)),
             3 => Some((GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)),
             4 => Some((GL_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR)),
             5 => Some((GL_DST_COLOR, GL_ZERO)),

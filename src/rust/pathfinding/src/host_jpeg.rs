@@ -48,34 +48,13 @@ use core::ffi::{c_char, c_int, c_uint, c_void};
 use core::sync::atomic::{AtomicI32, Ordering};
 use types::*;
 
-// ---- The planted faults --------------------------------------------------------------------------------------------------
-static FAULT: AtomicI32 = AtomicI32::new(-1);
 
 #[cfg(not(test))]
 extern "C" {
     fn host_jpeg_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
 }
 
-/// `[Debug] RustJpegFault` (0 none), read once.
-pub fn fault() -> i32 {
-    let f = FAULT.load(Ordering::Relaxed);
-    if f >= 0 {
-        return f;
-    }
-    #[cfg(not(test))]
-    let v = unsafe { host_jpeg_ini_int(c"Debug".as_ptr(), c"RustJpegFault".as_ptr(), 0) };
-    #[cfg(not(not(test)))]
-    let v = 0;
-    let v = if (1..=3).contains(&v) { v } else { 0 };
-    FAULT.store(v, Ordering::Relaxed);
-    v
-}
 
-/// The difftest's fault switch (the game reads the ini).
-#[no_mangle]
-pub extern "C" fn rs_jpeg_set_test_fault(f: c_int) {
-    FAULT.store(f, Ordering::Relaxed);
-}
 
 /// The layout check: the offsets of types::LAYOUT, one call per entry (name and value; NULL past the end).
 #[no_mangle]
@@ -197,13 +176,6 @@ pub unsafe extern "C" fn rs_jpeg_write_tables(c: *mut Compress) {
 
 // ---- The public names: RustHost picks the side ---------------------------------------------------------------------------
 
-/// The C library under `[Debug] RustHost=0` (never in the --retire rehearsal, which has no C library).
-#[inline]
-fn cpp_side() -> bool {
-    {
-        false
-    }
-}
 
 macro_rules! public {
     ($name:ident, $cpp:ident, $rs:ident, ($($a:ident: $t:ty),*) $(-> $r:ty)?) => {

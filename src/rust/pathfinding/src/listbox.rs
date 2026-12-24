@@ -31,12 +31,6 @@ pub const E_DRAW_LINE_LONG: usize = 57;
 pub const E_HEAD_READ: usize = 58;
 rs_counters!(rs_listbox_counters, ListboxCounters, 59);
 
-/// The planted faults of the acceptance (`[Debug] RustListboxFault`, set by the glue at the first frame; 0 in normal
-/// runs): 1 = a state fault (recalc_content_size spaces the entries one pixel more: every entry below the first moves
-/// down a pixel, the load screen's list and the scroll positions change), 2 = a draw fault (draw puts the text shadow
-/// at x + 2: only the draws see it).
-#[no_mangle]
-pub static mut rs_listbox_fault: i32 = 0;
 
 const F_E_WRAP_TEXT: usize = 0;
 const F_E_LINE_TOP: usize = 1;
@@ -582,8 +576,8 @@ pub unsafe extern "C" fn rs_listbox_recalc_content_size(this: *mut c_void) {
     count(F_RECALC_CONTENT_SIZE);
     let l = lb(this);
     let h = head(l);
-    // Planted fault 1 (the acceptance only): one more pixel between entries.
-    let extra = if rs_listbox_fault == 1 { 1 } else { 0 };
+
+    let extra = 0;
     (*l).content_height = 0;
     (*l).content_width = 0;
     let mut e = (*h).next;
@@ -1685,8 +1679,8 @@ pub unsafe extern "C" fn rs_listbox_draw(this: *mut c_void) {
     let cy = listbox_cb_g_screen_y(this, 0) + (*l).v_margin;
     listbox_cb_gr_set_clip(cx, cy, (*l).g.w - (*l).margin * 2, (*l).g.h - (*l).v_margin * 2);
 
-    // Planted fault 2 (the acceptance only): the text shadow one pixel further right.
-    let shadow_dx = if rs_listbox_fault == 2 { 2 } else { 1 };
+
+    let shadow_dx = 1;
     let mut line = [0u8; 1024];
     let mut e = (*h).next;
     while e != h {

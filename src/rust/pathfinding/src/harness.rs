@@ -72,14 +72,14 @@ pub unsafe extern "C" fn rs_harness_agent_frame(frame: c_int) {
     agent::frame(frame);
 }
 
-/// modern_repro_init: dual = 0, this side's trace and hooks (RustHarness=1); 1, the trace beside the C++ one.
+/// modern_repro_init: the trace and the hooks.
 #[cfg(not(test))]
 #[no_mangle]
-pub unsafe extern "C" fn rs_harness_repro_init(dual: c_int) {
+pub unsafe extern "C" fn rs_harness_repro_init() {
     if !table_ok() {
         return;
     }
-    ON = trace::init(dual != 0);
+    ON = trace::init();
 }
 
 #[cfg(not(test))]
@@ -88,21 +88,7 @@ pub unsafe extern "C" fn rs_harness_repro_flush() {
     trace::flush();
 }
 
-#[cfg(not(test))]
-#[no_mangle]
-pub unsafe extern "C" fn rs_harness_dual_tick(frame: c_int) {
-    if ON {
-        trace::dual_tick(frame);
-    }
-}
 
-#[cfg(not(test))]
-#[no_mangle]
-pub unsafe extern "C" fn rs_harness_dual_epoch() {
-    if ON {
-        trace::epoch();
-    }
-}
 
 #[cfg(not(test))]
 #[no_mangle]

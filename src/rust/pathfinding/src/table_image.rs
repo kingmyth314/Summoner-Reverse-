@@ -259,7 +259,6 @@ static mut TI_EVERY: i32 = 0;
 static mut TI_POINT: i32 = 0;
 static mut TI_ERRORS: i32 = 0;
 static mut TI_VERBOSE: i32 = 0;
-static mut TI_FAULT: i32 = 0; // [Debug] RustTableImageFault (test only)
 static mut INIT_DONE: bool = false;
 
 unsafe fn dump_names() -> &'static [u8] {
@@ -882,9 +881,6 @@ unsafe fn field(c: &Call, base: usize, slot: &mut Slot, ty: usize) {
     }
 
     // ---- ti_cb from here ----
-    if TI_FAULT == 2 && REC_TABLE == b"materials" && name == b"weight_mult" {
-        return; // planted fault 2: one field skipped
-    }
     if skipped(name) || name.starts_with(b"_pad") || (in_union() && name.starts_with(b"_unk")) {
         return;
     }
@@ -1178,7 +1174,7 @@ static mut REC_CAP: usize = 0;
 unsafe fn rec_begin(index: i32) {
     REC_INDEX = index;
     RAW_UNRESOLVED = 0;
-    REC_HASH = if TI_FAULT == 1 { FNV0 ^ 1 } else { FNV0 };
+    REC_HASH = FNV0;
     PATH[0] = 0;
     PATH_DEPTH = 0;
 }
@@ -2314,7 +2310,6 @@ unsafe fn ti_init() {
     ini_str(cs!("TableImageDump"), cs!(""), &mut TI_DUMP_NAMES);
     TI_EVERY = ti_rs_ini_int(cs!("Debug"), cs!("TableImageEvery"), 0);
     TI_VERBOSE = ti_rs_ini_int(cs!("Debug"), cs!("TableImageVerbose"), 0);
-    TI_FAULT = ti_rs_ini_int(cs!("Debug"), cs!("RustTableImageFault"), 0);
     let dir = cstr(ti_rs_dir() as *const u8);
     // _snprintf(file, MAX_PATH, "%s\\agent", dir)
     let mut file: Buf<{ MAX_PATH * 2 }> = Buf::new();
@@ -2367,10 +2362,6 @@ unsafe fn ti_init() {
     l.s(b"; every ");
     l.i(TI_EVERY as i64);
     l.s(b" frames)");
-    if TI_FAULT != 0 {
-        l.s(b"; planted fault ");
-        l.i(TI_FAULT as i64);
-    }
     log(l.as_bytes());
 }
 
@@ -2379,7 +2370,7 @@ unsafe fn ti_take(kind: &[u8], label: Option<&[u8]>) {
     build_ranges();
     let mut b: Buf<200> = Buf::new();
     b.s(b"P ");
-    b.i((TI_POINT + (TI_FAULT == 3) as i32) as i64);
+    b.i(TI_POINT as i64);
     TI_POINT += 1;
     b.push(b' ');
     b.s(kind);

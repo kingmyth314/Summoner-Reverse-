@@ -50,7 +50,6 @@ mod imp {
     use core::ffi::c_int;
 
     static mut TABLE_OK: c_int = -1;
-    static mut FAULT: c_int = -1;
 
     /// The glue's table and constants match this side (checked once). A mismatch is a build error in practice; here the Rust then
     /// runs (the C++ table is not used) and the log says so.
@@ -69,14 +68,4 @@ mod imp {
         ft_host() == 0 && table_ok()
     }
 
-    /// [Debug] RustFeaturesFault (0 none, 1..3 a planted fault), read once through the Rust's own ini reader. Not logged into
-    /// experimental.log, which the witnesses compare (the fault must show in the game's traces).
-    pub unsafe fn fault() -> c_int {
-        if FAULT < 0 {
-            FAULT = 0;
-            let f = super::config::ini_int(cs!("Debug"), cs!("RustFeaturesFault"), 0);
-            FAULT = if (1..=3).contains(&f) { f } else { 0 };
-        }
-        FAULT
-    }
 }

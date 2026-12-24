@@ -2,7 +2,7 @@
 //! mapping, the bars, the captures. Raw statics only: SetWindowPos, ShowWindow and the display changes send messages straight
 //! back into os_wndproc and from it into modern_window_activate (this file) before they return.
 use super::cfmt::Buf;
-use super::host::{self, log, FAULT};
+use super::host::{self, log};
 use super::pure::{self, Map, Rect};
 use super::sys::*;
 use core::ffi::{c_char, c_int, c_void};
@@ -232,7 +232,7 @@ pub unsafe extern "C" fn rs_host_display_window_setup(hwnd: HWND) {
     SetWindowLongA(hwnd, GWL_STYLE, style as i32);
     SetWindowLongA(hwnd, GWL_EXSTYLE, 0);
     // RustDisplayFault=2 (test only): the window one pixel narrower (HostTrace's SetWindowPos line, the picture).
-    let fw = if FAULT == 2 { 1 } else { 0 };
+    let fw = 0;
     let placed = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left - fw, r.bottom - r.top, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
     SetActiveWindow(hwnd);
     let front = SetForegroundWindow(hwnd);
@@ -430,7 +430,7 @@ pub unsafe extern "C" fn rs_host_display_gl_viewport(x: c_int, y: c_int, w: c_in
     };
     let (x0, y0, x1, y1) = pure::map_rect(&m, x, y, w, h);
     // RustDisplayFault=1 (test only): every mapped viewport one pixel to the right (forwarding only: the GL call's argument).
-    let fx = if FAULT == 1 { 1 } else { 0 };
+    let fx = 0;
     glViewport(x0 + fx, y0, x1 - x0, y1 - y0);
 }
 
@@ -576,11 +576,7 @@ pub unsafe extern "C" fn rs_host_display_swap_buffers(dc: HDC) -> BOOL {
             let scissor = glIsEnabled(GL_SCISSOR_TEST);
             glGetFloatv(GL_COLOR_CLEAR_VALUE, old.as_mut_ptr());
             // RustDisplayFault=3 (test only): the bars dark blue instead of black (forwarding only: the clear colour).
-            if FAULT == 3 {
-                glClearColor(0.0, 0.0, 0.25, 1.0);
-            } else {
-                glClearColor(0.0, 0.0, 0.0, 1.0);
-            }
+            glClearColor(0.0, 0.0, 0.0, 1.0);
             glEnable(GL_SCISSOR_TEST);
             clear_rect(0, 0, m.off_x, m.ch);
             clear_rect(m.off_x + used_w, 0, m.cw - m.off_x - used_w, m.ch);

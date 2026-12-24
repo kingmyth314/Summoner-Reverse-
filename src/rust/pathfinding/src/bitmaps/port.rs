@@ -847,9 +847,6 @@ pub unsafe extern "C" fn rs_bitmaps_load_internal(name: *const u8, path_id: i32,
     (*e).path_id = path_id;
     (*e).reduced = reduced as u8;
     (*e).total_bytes = if ty == TYPE_M2V { d.size } else { rs_bitmaps_bytes_per_pixel(d.format).wrapping_mul(num_pixels) };
-    if rs_bitmaps_fault == 2 {
-        (*e).total_bytes += 1;
-    }
     if d.num_frames > 1 {
         for i in 0..d.num_frames {
             let f = e.wrapping_add(1 + i as usize);
@@ -1183,9 +1180,6 @@ pub unsafe extern "C" fn rs_bitmaps_tga_read_bitmap(f: *mut File, name: *const u
             } else {
                 src = src.offset(tga_rle_decode(row, src, width, pixel_size) as isize);
             }
-        }
-        if rs_bitmaps_fault == 1 {
-            *data ^= 0x40;
         }
     }
     bitmaps_h_delete(buf);

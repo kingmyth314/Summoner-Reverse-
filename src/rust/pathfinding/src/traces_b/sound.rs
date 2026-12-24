@@ -8,7 +8,7 @@
 use super::fmt::{self, Buf};
 use super::layout as L;
 use super::sys::*;
-use super::{fault, layout_ok, log, mode, trace_path, Out};
+use super::{layout_ok, log, trace_path, Out};
 use core::ffi::{c_char, c_int, c_void};
 use core::sync::atomic::{AtomicI32, Ordering};
 
@@ -73,7 +73,7 @@ unsafe fn begin(depth: c_int) {
         EPOCH_SEEN = exp_repro_epochs;
         b.s(b"E ").dec(exp_repro_epochs).c(b'\n');
     }
-    b.dec(exp_repro_frame + if fault() == 3 { 1 } else { 0 }).c(b' ');
+    b.dec(exp_repro_frame).c(b' ');
     for _ in 0..depth {
         b.c(b'.');
     }
@@ -82,7 +82,7 @@ unsafe fn begin(depth: c_int) {
 
 unsafe fn init() {
     ON = 0;
-    if tb_host() == 0 || tb_ini_int(cs!("Debug"), cs!("SoundTrace"), 0) == 0 || mode() == 0 || !layout_ok() {
+    if tb_host() == 0 || tb_ini_int(cs!("Debug"), cs!("SoundTrace"), 0) == 0 || !layout_ok() {
         return;
     }
     LAST = tb_ini_int(cs!("Debug"), cs!("SoundTraceLast"), tb_ini_int(cs!("Debug"), cs!("StateTraceLast"), 0));
@@ -197,9 +197,6 @@ unsafe fn put_v3(b: &mut Buf<1024>, p: *const f32) {
 /// block, `n` the block's size.
 #[no_mangle]
 pub unsafe extern "C" fn rs_tb_snd_arg(kind: c_int, i: i64, f: f32, p: *const c_void, n: usize) {
-    if kind == A_F && fault() == 2 && top().play {
-        return;
-    }
     let mut b: Buf<1024> = Buf::new();
     b.c(b' ');
     match kind {
@@ -242,7 +239,7 @@ pub unsafe extern "C" fn rs_tb_snd_arg(kind: c_int, i: i64, f: f32, p: *const c_
             if p.is_null() {
                 b.s(b"null");
             } else {
-                let seed = fmt::FNV0.wrapping_add(if fault() == 1 { 1 } else { 0 });
+                let seed = fmt::FNV0;
                 let h = fmt::fnv1a(seed, core::slice::from_raw_parts(p as *const u8, n));
                 b.c(b'#').hex64_16(h);
             }

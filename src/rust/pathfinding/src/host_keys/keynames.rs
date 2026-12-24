@@ -34,8 +34,6 @@ pub static KEY_NAMES: [(&[u8], u16); 104] = [
     (b"MouseLeft", 0x100), (b"MouseRight", 0x101), (b"MouseMiddle", 0x102), (b"Mouse4", 0x103), (b"Mouse5", 0x104),
 ];
 
-use crate::host_keys::mutant;
-
 /// The length of a NUL-terminated string.
 #[inline]
 pub unsafe fn cstrlen(s: *const u8) -> usize {
@@ -48,9 +46,6 @@ pub unsafe fn cstrlen(s: *const u8) -> usize {
 
 /// `_stricmp(a, b) == 0` in the C locale (ASCII letters only fold, as the CRT's "C" locale does).
 pub fn ieq(a: &[u8], b: &[u8]) -> bool {
-    if mutant(1) {
-        return a == b;   // mutant 1: case-sensitive names
-    }
     a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.to_ascii_lowercase() == y.to_ascii_lowercase())
 }
 
@@ -94,14 +89,14 @@ pub unsafe fn key_parse(mut s: *const u8) -> i32 {
         }
         n += 1;
     }
-    let limit = if mutant(2) { 33 } else { 32 };   // mutant 2: a 32-byte name accepted
+    let limit = 32;
     if n == 0 || n >= limit {
         return -1;
     }
     let buf = core::slice::from_raw_parts(s, n);
     if buf[0] == b'0' && n >= 2 && (buf[1] == b'x' || buf[1] == b'X') {
         let v = strtol_hex(buf);
-        let hi = if mutant(3) { 257 } else { 256 };   // mutant 3: 0x100 accepted as a key
+        let hi = 256;
         return if v > 0 && v < hi { v as i32 } else { -1 };
     }
     if ieq(buf, b"Escape") {
@@ -163,7 +158,7 @@ pub fn bindings_reset(b: &mut Bindings) {
 /// BindingsSet: apply one binding; false if the combination is not supported. `from` is 1..0x104 (KeyParse's range).
 pub fn bindings_set(b: &mut Bindings, from: i32, to: i32) -> bool {
     let to_mouse = to >= KEY_MOUSE_BASE;
-    let side = if mutant(4) { KEY_MOUSE_BASE + 4 } else { KEY_MOUSE_BASE + 3 };   // mutant 4: Mouse4 as a target
+    let side = KEY_MOUSE_BASE + 3;
     if to_mouse && to >= side {
         return false; // the game has no side buttons to press
     }
@@ -192,7 +187,7 @@ pub unsafe fn key_parse_section(section: *const u8, b: &mut Bindings, bad: Optio
     while *line != 0 {
         let len = cstrlen(line);
         let next = line.add(len + 1);
-        if *line == b';' || (*line == b'#' && !mutant(5)) {   // mutant 5: '#' comments parsed
+        if *line == b';' || *line == b'#' {
             line = next;
             continue;
         }

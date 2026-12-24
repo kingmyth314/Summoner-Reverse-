@@ -972,9 +972,6 @@ pub unsafe extern "C" fn rs_hud_update_anim_time() {
         hud_flash_paused_anim_time = anim_step(hud_flash_paused_anim_time, reported_frametime, hud_flash_paused_frames);
     } else {
         hud_pause_anim_time = anim_step(hud_pause_anim_time, reported_frametime, hud_pause_frames);
-        if rs_hud_plant == 1 {
-            hud_pause_anim_time = (hud_pause_anim_time as f64 + 0.001) as f32; // the planted state fault
-        }
         hud_flash_paused_anim_time = 0.0;
     }
 }
@@ -2077,7 +2074,7 @@ pub unsafe extern "C" fn rs_hud_draw() {
         } else {
             hud_cb_gr_set_color(255, 255, 255, 255);
         }
-        let px = if rs_hud_plant == 2 && i == 0 { (*b).x + 1 } else { (*b).x }; // the planted draw fault
+        let px = (*b).x;
         hud_cb_ui_bitmap_scaled((*b).bitmap, px, (*b).y, gr_bitmap_wrap_mode);
     }
 

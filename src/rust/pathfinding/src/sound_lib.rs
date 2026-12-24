@@ -358,7 +358,6 @@ mod game {
         static mut eax_enabled: u8;
         static eax_environment_names: [*const c_char; EAX_NUM_ENVIRONMENTS];
         // The glue's flags.
-        static sound_lib_plant_fault: c_int;
         static sound_lib_fixed_build: c_int;
 
         // The C runtime.
@@ -762,9 +761,6 @@ mod game {
         let mut v = rs_sound_lib_snd_get_volume(handle, volume);
         if v < 0.0 {
             return -1;
-        }
-        if sound_lib_plant_fault != 0 {
-            v *= 0.5; // the planted fault (SOUND_LIB_PLANT_FAULT): the device gets half the volume
         }
         let mut rval = -1;
         if snd_backend == 1 {

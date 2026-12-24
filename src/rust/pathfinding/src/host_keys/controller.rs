@@ -6,7 +6,6 @@
 #![allow(static_mut_refs)]
 
 use super::keynames::{self, KEY_MOUSE_BASE};
-use super::mutant;
 use super::sys::*;
 use core::ffi::{c_char, c_int};
 use core::sync::atomic::{AtomicBool, AtomicI32, Ordering::*};
@@ -318,7 +317,7 @@ unsafe fn read_synthetic() -> Option<PadGamepad> {
 
 /// One stick axis held past the threshold (3/4 of it to stay held, so a key does not chatter at the edge).
 unsafe fn axis_held(v: i32, sign: i32, was_down: bool) -> bool {
-    let t = if was_down && !mutant(10) { PAD_CAM_THRESHOLD * 3 / 4 } else { PAD_CAM_THRESHOLD };   // mutant 10: no hysteresis
+    let t = if was_down { PAD_CAM_THRESHOLD * 3 / 4 } else { PAD_CAM_THRESHOLD };
     if sign > 0 { v > t } else { v < -t }
 }
 
@@ -378,7 +377,7 @@ pub unsafe fn controller_frame() {
     let trig = PAD_TRIG_THRESHOLD;
     let mut down = pad.buttons as u32 & PAD_BUTTON_BITS;
     let lt = pad.left_trigger as i32;
-    if if mutant(11) { lt >= trig } else { lt > trig } {   // mutant 11: >= for the trigger
+    if lt > trig {
         down |= PAD_LTRIGGER;
     }
     if pad.right_trigger as i32 > trig {
@@ -402,7 +401,7 @@ pub unsafe fn controller_frame() {
     let mut pass = 0;
     while pass < 4 && changed != 0 {
         let press = pass >= 2;
-        let want_mod = if mutant(12) { pass == 1 || pass == 3 } else { pass == 1 || pass == 2 };   // mutant 12: modifier last
+        let want_mod = pass == 1 || pass == 2;
         for i in 0..PAD_INPUT_COUNT {
             let m = PAD_INPUTS[i].mask;
             if changed & m != 0 && press == (down & m != 0) && is_modifier(PAD_TARGET[i]) == want_mod {
@@ -424,11 +423,7 @@ pub unsafe fn controller_frame() {
             n = 1.0;
         }
         let v = n * PAD_CURSOR_SPEED as f64 * dt / mag;
-        if mutant(13) {
-            move_cursor(x * v, y * v); // mutant 13: stick up = screen down
-        } else {
-            move_cursor(x * v, -y * v); // stick up = screen up
-        }
+        move_cursor(x * v, -y * v); // stick up = screen up
     }
 
     if synth_active() == 0 && PAD_DOWN == 0 {
@@ -464,7 +459,6 @@ pub fn synthetic_done() -> c_int {
 
 #[no_mangle]
 pub unsafe extern "C" fn rs_host_keys_controller_init() {
-    super::fault();
     controller_init();
 }
 #[no_mangle]

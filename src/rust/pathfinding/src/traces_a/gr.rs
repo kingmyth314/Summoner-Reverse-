@@ -57,7 +57,6 @@ struct Gr {
     last_state: [u8; STATE_A + STATE_B],
     have_state: bool,
     state_epoch: i32,
-    fault: i32,
 }
 
 static mut G: Gr = Gr {
@@ -81,7 +80,6 @@ static mut G: Gr = Gr {
     last_state: [0; STATE_A + STATE_B],
     have_state: false,
     state_epoch: -1,
-    fault: 0,
 };
 
 unsafe fn init() {
@@ -93,7 +91,6 @@ unsafe fn init() {
     if sys::ta_host() == 0 || sys::ini(cs!("GrTrace"), 0) == 0 {
         return;
     }
-    g.fault = sys::fault();
     g.last = sys::ini(cs!("GrTraceLast"), 0);
     g.before_epoch = sys::ini(cs!("GrTraceBeforeEpoch"), 0);
     g.calls_all = sys::ini(cs!("GrTraceCalls"), 0);
@@ -115,9 +112,6 @@ unsafe fn init() {
     lb.put(sys::cstr_bytes(path.as_ptr() as *const c_char));
     sys::log(&lb);
     g.frame.reset();
-    if g.fault == 1 {
-        g.frame.h ^= 1; // (fault 1, planted: a wrong seed of every frame's hash)
-    }
     g.on = 1;
 }
 
@@ -587,9 +581,7 @@ pub unsafe extern "C" fn rs_grt_tmapper(nv: i32, verts: *const *const u8, m: u32
         return;
     }
     begin(K_TMAPPER);
-    if G.fault != 2 {
-        G.call.i(nv); // (fault 2, planted: the vertex count skipped)
-    }
+    G.call.i(nv);
     det!(|o: &mut Fixed<640>| o.put(b" nv "); |o: &mut Fixed<640>| out::d(o, nv as i64));
     mode(m);
     let multi = (m & 0x1f) >= 4;
@@ -953,9 +945,6 @@ unsafe fn gai_rec(base: *const u8, i: usize, k: usize) -> i32 {
 unsafe fn frame_reset() {
     let g = &mut G;
     g.frame.reset();
-    if g.fault == 1 {
-        g.frame.h ^= 1; // (fault 1)
-    }
     g.frame_calls = 0;
     g.kind_n = [0; K_COUNT];
     g.kind_h = [FNV_BASIS; K_COUNT];
@@ -981,7 +970,7 @@ pub unsafe extern "C" fn rs_gr_trace_frame() {
     if epoch != g.epoch_seen {
         g.epoch_seen = epoch;
         f.put(b"E ");
-        out::d(f, (epoch + if g.fault == 3 { 1 } else { 0 }) as i64); // (fault 3, planted: the epoch off by one)
+        out::d(f, epoch as i64);
         f.put(b"\n");
     }
     f.put(b"F ");

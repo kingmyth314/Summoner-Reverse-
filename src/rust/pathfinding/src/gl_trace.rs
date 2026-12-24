@@ -107,7 +107,6 @@ const DET: usize = 512;
 
 struct Glt {
     on: bool,
-    fault: i32,
     file: *mut c_void,
     last: i32,
     dump_from: i32,
@@ -140,7 +139,6 @@ struct Glt {
 
 static mut G: Glt = Glt {
     on: false,
-    fault: 0,
     file: core::ptr::null_mut(),
     last: 0,
     dump_from: -1,
@@ -433,7 +431,7 @@ pub fn on() -> bool {
 /// Opens the Rust writer's file (the C++'s glt_init). `dual`: the C++ writer writes too, so this one's file name gets
 /// `.rs` before its extension. Returns 1 when the log is on.
 #[no_mangle]
-pub unsafe extern "C" fn rs_gl_trace_init(dual: c_int) -> c_int {
+pub unsafe extern "C" fn rs_gl_trace_init() -> c_int {
     G.on = false;
     if gl_trace_rs_host() == 0 || gl_trace_rs_ini_int(cs!("Debug"), cs!("GlTrace"), 0) == 0 {
         return 0;
@@ -441,7 +439,6 @@ pub unsafe extern "C" fn rs_gl_trace_init(dual: c_int) -> c_int {
     G.last = gl_trace_rs_ini_int(cs!("Debug"), cs!("GlTraceLast"), gl_trace_rs_ini_int(cs!("Debug"), cs!("StateTraceLast"), 0));
     G.dump_from = gl_trace_rs_ini_int(cs!("Debug"), cs!("GlTraceDumpFrom"), -1);
     G.dump_to = gl_trace_rs_ini_int(cs!("Debug"), cs!("GlTraceDumpTo"), -1);
-    G.fault = gl_trace_rs_ini_int(cs!("Debug"), cs!("RustGlTraceFault"), 0);
     let mut name = [0u8; MAX_PATH];
     gl_trace_rs_ini_str(cs!("Debug"), cs!("GlTraceFile"), cs!("agent\\gltrace.txt"), name.as_mut_ptr() as *mut c_char,
                         MAX_PATH as c_int);
@@ -461,12 +458,6 @@ pub unsafe extern "C" fn rs_gl_trace_init(dual: c_int) -> c_int {
         path.s(dir).c(b'\\').s(&name[..nn]);
     }
     path.n = path.n.min(MAX_PATH - 1); // the C++'s _snprintf into MAX_PATH
-    if dual != 0 {
-        // ".rs" before the extension (glue.rs, as host.cpp's modern_rust_trace_path)
-        let mut q: Buf<{ MAX_PATH * 2 }> = Buf::new();
-        q.n = crate::glue::trace_path_rs(path.bytes(), &mut q.b).unwrap_or(0);
-        path = q;
-    }
     path.c(0);
     G.file = fopen(path.b.as_ptr() as *const c_char, cs!("w"));
     let shown = &path.b[..path.n - 1];
@@ -585,7 +576,7 @@ unsafe fn upload(name: &str, level: i32, internal: i32, x: i32, y: i32, w: i32, 
     let row = (w as isize as usize).wrapping_mul(px);
     let un = G.unpack as isize as usize;
     let stride = (row.wrapping_add(un).wrapping_sub(1)) / un * un;
-    let mut ph = if G.fault == 1 { H0 ^ 1 } else { H0 };
+    let mut ph = H0;
     let mut vb = [0u8; 32];
     for k in 0..8 {
         vb[k * 4..k * 4 + 4].copy_from_slice(&v[k].to_le_bytes());
@@ -862,7 +853,7 @@ pub unsafe extern "C" fn rs_gl_trace_glFogf(pname: GLenum, param: f32) {
 #[no_mangle]
 pub unsafe extern "C" fn rs_gl_trace_glFogfv(pname: GLenum, p: *const f32) {
     let mut v = [*p as f64, 0.0, 0.0, 0.0];
-    let n = if pname == GL_FOG_COLOR { if G.fault == 2 { 3 } else { 4 } } else { 1 };
+    let n = if pname == GL_FOG_COLOR { 4 } else { 1 };
     for k in 1..n {
         v[k] = *p.add(k) as f64;
     }
@@ -974,7 +965,7 @@ pub unsafe extern "C" fn rs_gl_trace_frame() {
             G.epoch_seen = ep;
             l.s(b"E ").d(ep).c(b'\n');
         }
-        let f = if G.fault == 3 { frame() + 1 } else { frame() };
+        let f = frame();
         l.s(b"F ").d(f).s(b" h ").x(G.frame_h, 16).s(b" n ").d(G.calls);
         for k in 0..T_COUNT {
             if G.kind_n[k] != 0 {

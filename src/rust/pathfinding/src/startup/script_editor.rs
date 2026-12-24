@@ -198,18 +198,6 @@ const DEFAULTS: [(i32, i32, bool, bool, bool); 33] = [
 pub unsafe extern "C" fn rs_startup_script_editor() {
     // The two constant start values: stored here only while the C++ holds the bytes (RUST_INIT_SCRIPT_EDITOR alone). With the group's
     // HAND on they are the Rust statics' start values (data/editor/hand_game_unnamed_script_editor_0x4de0b0.rs), so a wrong one shows.
-    if !true {
-        let t = &raw mut script_action_default_table as *mut ScriptActionDefaults;
-        for (i, d) in DEFAULTS.iter().enumerate() {
-            let e = t.add(i);
-            (*e).arg0c = d.0;
-            (*e).arg10 = d.1;
-            (*e).flag14 = d.2;
-            (*e).needs_nav = d.3;
-            (*e).has_params = d.4;
-        }
-        script_editor_status_timer = -1; // RealtimeTimer::RealtimeTimer
-    }
     ui_window(&raw mut script_editor_window as *mut c_void);
     ui_button(&raw mut script_editor_pause_button as *mut c_void);
     ui_button(&raw mut script_editor_cutscene_button as *mut c_void);

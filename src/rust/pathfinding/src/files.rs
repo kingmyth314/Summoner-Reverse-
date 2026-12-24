@@ -93,9 +93,6 @@ pub const E_COUNT: usize = 74;
 
 rs_counters!(rs_files_counters, FilesCounters, E_COUNT);
 
-/// The planted-fault switch (acceptance negative control, set by the glue under `--define FILES_PLANT_FAULT`).
-#[no_mangle]
-pub static mut rs_files_plant_fault: i32 = 0;
 
 // ---- Pure pieces (also run by `cargo test`) -------------------------------------------------------------------------
 
@@ -873,20 +870,7 @@ mod game {
             (*entry).hdd_file
         };
         let r = files_w_fread(buf, size as isize as usize, cnt as isize as usize, fp);
-        if rs_files_plant_fault != 0 && !(*entry).name.is_null() {
-            plant_fault(buf as *mut u8, r.wrapping_mul(size as isize as usize), (*entry).name);
-        }
         r as c_int
-    }
-
-    /// The planted fault: one byte of every read of a .tbl entry changed (byte 64, or the last byte of a shorter read).
-    unsafe fn plant_fault(buf: *mut u8, n: usize, name: *const u8) {
-        let len = strlen(name);
-        if n == 0 || len < 4 || !stricmp_eq(name.add(len - 4), b".tbl\0".as_ptr()) {
-            return;
-        }
-        let at = if n > 64 { 64 } else { n - 1 };
-        *buf.add(at) ^= 0x01;
     }
 
     #[no_mangle]

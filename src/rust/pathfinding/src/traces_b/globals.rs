@@ -12,7 +12,7 @@
 //! size + 1.
 use super::fmt::Buf;
 use super::sys::*;
-use super::{fault, log, mode, trace_path, Out};
+use super::{log, trace_path, Out};
 use core::ffi::{c_char, c_int, c_void};
 
 /// 0 unread, 1 on, -1 off, 2 done.
@@ -99,14 +99,14 @@ unsafe fn take(label_in: &[u8]) -> u32 {
     put32(b'P' as u32);
     out().w(&label);
     put64(base);
-    put32(size_of_image + if fault() == 3 { 1 } else { 0 });
-    let shown = if fault() == 2 && n > 0 { n - 1 } else { n };
+    put32(size_of_image);
+    let shown = n;
     put32(shown as u32);
     for i in 0..shown {
         let g = *r.add(i);
         put64(g.lo);
         put64(g.hi);
-        put32(if fault() == 1 { 0 } else { g.kind });
+        put32(g.kind);
         put32(0);
     }
     free(r as *mut c_void);
@@ -161,8 +161,7 @@ unsafe fn log_kb(label: &[u8], kb: u32) {
 #[no_mangle]
 pub unsafe extern "C" fn rs_tb_gi_open() -> c_int {
     STATE = -1;
-    let _ = fault(); // read now: a first read inside take would change this side's statics between the two pictures
-    if tb_host() == 0 || tb_ini_int(cs!("Debug"), cs!("GlobalsImage"), 0) == 0 || mode() == 0 {
+    if tb_host() == 0 || tb_ini_int(cs!("Debug"), cs!("GlobalsImage"), 0) == 0 {
         return 0;
     }
     let mut name = [0 as c_char; MAX_PATH];

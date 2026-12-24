@@ -78,12 +78,6 @@ pub const EW_COUNT: usize = 43;
 
 rs_counters!(rs_editor_world_counters, EditorWorldCounters, EW_COUNT);
 
-/// The planted-fault switch ([Debug] RustEditorWorldFault, set by the glue at the first frame; 0 in a game):
-/// 1 the level navpoints' markers are drawn in (0, 0xa0, 0xa1) instead of (0, 0xa0, 0xa0) (GlTrace / PixTrace);
-/// 2 a new camera navpoint's number starts at 2 ("$camera002" for the first one: the saved script);
-/// 3 Del removes nothing from the navpoint tables (the saved script keeps the navpoint).
-#[no_mangle]
-pub static mut rs_editor_world_fault: i32 = 0;
 
 // ---- The layouts (x64, Observed with clang's offsetof on 2026-12-21; the glue asserts them) ---------------------
 #[repr(C)]
@@ -599,11 +593,7 @@ fn vv(x: f32, y: f32, z: f32) -> V3 {
 /// The level navpoint's marker colour (fault 1 changes it).
 #[inline(always)]
 unsafe fn level_marker_blue() -> i32 {
-    if rs_editor_world_fault == 1 {
-        0xa1
-    } else {
-        0xa0
-    }
+    0xa0
 }
 
 // ---- cutscene_script_rewind_actors (game/unnamed_cutscene_script_0x4ed050.cpp, 0x4ed550) -------------------------
@@ -1802,7 +1792,7 @@ pub unsafe extern "C" fn rs_editor_world_add_camera_navpoint() {
     wr::<i32>(np, NP_LAYER, -1);
     wr::<f32>(np, NP_GROUND, 0.0);
     wr::<i32>(np, NP_TYPE, NAV_CAMERA);
-    let mut i: i32 = if rs_editor_world_fault == 2 { 2 } else { 1 };
+    let mut i: i32 = 1;
     loop {
         sprintf!(name.as_mut_ptr(), c"$camera%.3d".as_ptr(), i);
         i += 1;
@@ -1826,19 +1816,16 @@ pub unsafe extern "C" fn rs_editor_world_on_delete(event: i32, value: i32) -> bo
                     (*h).kind = PICK_NONE;
                 }
                 let np = (*s).object;
-                let keep = rs_editor_world_fault == 3;
                 match rd::<i32>(np, NP_TYPE) {
                     NAV_CUTSCENE => {
-                        if !keep {
-                            let base = obj!(cutscene_navpoints);
-                            let mut i = nav_index(np, base);
-                            while i < cutscene_navpoint_count {
-                                es::script_replace_navpoint_references(nav_at(base, i + 1) as *mut c_void, nav_at(base, i) as *mut c_void);
-                                core::ptr::copy(nav_at(base, i + 1), nav_at(base, i), NP_SIZEOF);
-                                i += 1;
-                            }
-                            cutscene_navpoint_count -= 1;
+                        let base = obj!(cutscene_navpoints);
+                        let mut i = nav_index(np, base);
+                        while i < cutscene_navpoint_count {
+                            es::script_replace_navpoint_references(nav_at(base, i + 1) as *mut c_void, nav_at(base, i) as *mut c_void);
+                            core::ptr::copy(nav_at(base, i + 1), nav_at(base, i), NP_SIZEOF);
+                            i += 1;
                         }
+                        cutscene_navpoint_count -= 1;
                     }
                     t @ (NAV_AMBIENT | NAV_LEVEL | NAV_CAMERA) => {
                         if t == NAV_AMBIENT {
@@ -1847,16 +1834,14 @@ pub unsafe extern "C" fn rs_editor_world_on_delete(event: i32, value: i32) -> bo
                                 level_ambient_remove(index);
                             }
                         }
-                        if !keep {
-                            let base = obj!(navpoints);
-                            let mut i = nav_index((*s).object, base);
-                            while i < navpoint_count {
-                                es::script_replace_navpoint_references(nav_at(base, i + 1) as *mut c_void, nav_at(base, i) as *mut c_void);
-                                core::ptr::copy(nav_at(base, i + 1), nav_at(base, i), NP_SIZEOF);
-                                i += 1;
-                            }
-                            navpoint_count -= 1;
+                        let base = obj!(navpoints);
+                        let mut i = nav_index((*s).object, base);
+                        while i < navpoint_count {
+                            es::script_replace_navpoint_references(nav_at(base, i + 1) as *mut c_void, nav_at(base, i) as *mut c_void);
+                            core::ptr::copy(nav_at(base, i + 1), nav_at(base, i), NP_SIZEOF);
+                            i += 1;
                         }
+                        navpoint_count -= 1;
                     }
                     _ => {}
                 }

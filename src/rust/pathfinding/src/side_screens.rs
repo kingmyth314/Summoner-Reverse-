@@ -460,15 +460,6 @@ extern "C" {
     #[link_name = "rs_tables_game_frame_credits_parse_table"] fn side_screens_cb_credits_parse_table();
 }
 
-/// The planted faults of the acceptance (set by the glue at the first frame from `[Debug] RustSideScreensFault`, as
-/// ui_widgets' and status's fault keys; 0 or absent in every normal run). State faults change a value the screen
-/// trace's part hashes; draw faults move one string by a pixel and change no state:
-/// 1 journal state (journal_select_quest stores the line count + 1), 2 journal draw (a quest row 1 px right),
-/// 3 assess state (assess_format_info counts one line more), 4 assess draw (the text 1 px lower),
-/// 5 tutorial state (tutorial_show stores the box x + 1), 6 tutorial draw (the hint lines 1 px right),
-/// 7 credits state (credits_init starts 1 px lower), 8 credits draw (each credits line 1 px right).
-#[no_mangle]
-pub static mut rs_side_screens_fault: i32 = 0;
 
 // The timers of the glue's timer shims.
 const T_JOURNAL: i32 = 0;
@@ -738,9 +729,6 @@ pub unsafe extern "C" fn rs_side_screens_journal_select_quest(quest: *mut c_void
             journal_desc_line_count = side_screens_cb_gr_split_str(lengths.as_mut_ptr(), starts.as_mut_ptr(), text,
                                                                   t1(addr_of!(journal_desc_width)), 16, 0, -1).wrapping_add(2);
         }
-    }
-    if rs_side_screens_fault == 1 {
-        journal_desc_line_count = journal_desc_line_count.wrapping_add(1);
     }
     rs_side_screens_journal_update_desc_scrollbar();
 }
@@ -1251,7 +1239,7 @@ pub unsafe extern "C" fn rs_side_screens_journal_draw_quest_list() {
             }
             side_screens_cb_gr_string_truncate_ellipsis(buf.as_mut_ptr(), side_screens_cb_localize_quest_name(side_screens_cb_quest_name(quest)),
                                                        t1(addr_of!(journal_list_width)), -1);
-            let x = if rs_side_screens_fault == 2 { pos[list][0].wrapping_add(1) } else { pos[list][0] };
+            let x = pos[list][0];
             side_screens_cb_gr_string(x, pos[list][1], buf.as_ptr(), -1, gr_string_mode);
             pos[list][1] = pos[list][1].wrapping_add(font_h);
         }
@@ -1464,9 +1452,6 @@ pub unsafe extern "C" fn rs_side_screens_assess_format_info(target: *mut c_void)
         if *text.add(j) == b'\n' as c_char {
             assess_line_count = assess_line_count.wrapping_add(1);
         }
-    }
-    if rs_side_screens_fault == 3 {
-        assess_line_count = assess_line_count.wrapping_add(1);
     }
 }
 
@@ -1716,9 +1701,6 @@ pub unsafe extern "C" fn rs_side_screens_assess_draw_text() {
     let o = addr_of!(assess_text_origin);
     side_screens_cb_gr_set_clip(t2(o, 0), t2(o, 1), t1(addr_of!(assess_text_width)), h);
     color(addr_of_mut!(ui_color_text));
-    if rs_side_screens_fault == 4 {
-        y = y.wrapping_add(1);
-    }
     side_screens_cb_gr_string(0, y, addr_of!(assess_text) as *const c_char, -1, gr_string_mode);
     side_screens_cb_gr_set_clip(clip_x, clip_y, clip_w, clip_h);
 }
@@ -1904,9 +1886,6 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_show(e: i32) {
     tutorial_page = 0;
     tutorial_current = entry(e);
     (*tutorial_current).x = box_pos(e, 0);
-    if rs_side_screens_fault == 5 {
-        (*tutorial_current).x = (*tutorial_current).x.wrapping_add(1);
-    }
     (*tutorial_current).y = box_pos(e, 1);
     (*tutorial_current).w = t1(addr_of!(tutorial_box_width));
     tutorial_was_paused = side_screens_cb_game_is_paused();
@@ -2044,9 +2023,6 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_draw() {
             *line.as_mut_ptr().offset(lengths[k] as isize) = 0;
             let border = t1(addr_of!(ui_frame_border));
             let mut x = (*cur).x.wrapping_add(t1(addr_of!(ui_frame_inset_x))).wrapping_add(border);
-            if rs_side_screens_fault == 6 {
-                x = x.wrapping_add(1);
-            }
             side_screens_cb_gr_string(x,
                                       (*cur).y.wrapping_add(t1(addr_of!(ui_frame_inset_y))).wrapping_add(i.wrapping_mul(font_h)).wrapping_add(border),
                                       line.as_ptr(), -1, gr_string_mode);
@@ -2080,9 +2056,6 @@ pub unsafe extern "C" fn rs_side_screens_credits_init() {
     credits_saved_mempool_offset = side_screens_cb_mempool_offset();
     side_screens_cb_credits_parse_table();
     credits_scroll_y = ((side_screens_cb_gr_screen_height() as f32) as f64 + 10.0) as f32;
-    if rs_side_screens_fault == 7 {
-        credits_scroll_y += 1.0;
-    }
     side_screens_cb_music_play(side_screens_cb_music_find_by_name(cs(b"Credits\0")), true);
     side_screens_cb_timer_invalidate(T_CREDITS);
 }
@@ -2235,7 +2208,7 @@ pub unsafe extern "C" fn rs_side_screens_credits_draw_lines(w: i32, mut y: i32, 
     }
     side_screens_cb_gr_set_alpha(alpha255(alpha));
     if y > -20 {
-        let dx = if rs_side_screens_fault == 8 { x.wrapping_add(1) } else { x };
+        let dx = x;
         side_screens_cb_gr_string(dx, y, p, -1, gr_string_mode);
     }
     if heading {

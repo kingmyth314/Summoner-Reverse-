@@ -333,7 +333,7 @@ extern "C" {
     static mut ui_color_blue: u8;
     static mut ui_color_text: u8;
     static mut ui_color_red: u8;
-    // The planted faults of the acceptance runs (0 normally; the glue defines them, SHOPS_PLANT_STATE / _DRAW).
+
     static shops_plant_state: i32;
     static shops_plant_draw: i32;
 
@@ -841,7 +841,7 @@ unsafe fn select_row(i: i32) {
 pub unsafe extern "C" fn rs_shops_handle_click(key: i32) -> i32 {
     count(C_HANDLE_CLICK);
     buysell_pressed_button = -1;
-    // The planted state fault (SHOPS_PLANT_STATE): -2 for -1 draws the same, only the screen state hash sees it.
+
     buysell_hover_row = if shops_plant_state != 0 { -2 } else { -1 };
     for i in 0..NUM_BUTTONS {
         let d = def(i);
@@ -1044,7 +1044,7 @@ pub unsafe extern "C" fn rs_shops_sell_item(row: i32) {
         return;
     }
     shops_cb_sound_play_2d(0x2b, 1.0);
-    // The planted state fault (SHOPS_PLANT_STATE) also pays one gold more per sale: the state trace's gold sees it.
+
     party_gold = party_gold.wrapping_add((*entry).price).wrapping_add(shops_plant_state);
     (*inv(s)).count = (*inv(s)).count.wrapping_sub(1);
     if (*inv(s)).count <= 0 {

@@ -331,12 +331,8 @@ pub unsafe extern "C" fn rs_pix_trace_buffer(w: i32, h: i32) -> *mut u8 {
 #[no_mangle]
 pub unsafe extern "C" fn rs_pix_trace_picture(px: *const u8, w: i32, h: i32, bottom_up: i32, renderer: *const c_char) {
     let p = &mut P;
-    let fault = sys::fault();
     let mut cell = [[0u64; PT_COLS]; PT_ROWS];
     let mut all = out::pix_cells(px, w, h, bottom_up != 0, &mut cell);
-    if fault == 1 {
-        all ^= 1; // planted: a wrong seed of the picture's hash
-    }
     if !p.file.is_open() {
         if !p.file.open(p.path.as_ptr() as *const c_char, 1 << 14) {
             let mut lb = Fixed::<512>::new();
@@ -365,7 +361,7 @@ pub unsafe extern "C" fn rs_pix_trace_picture(px: *const u8, w: i32, h: i32, bot
     let l = &mut p.line;
     l.clear();
     l.put(b"P ");
-    out::d(l, (p.frame + if fault == 3 { 1 } else { 0 }) as i64);
+    out::d(l, p.frame as i64);
     l.put(b" ");
     out::d(l, w as i64);
     l.put(b"x");
@@ -374,9 +370,6 @@ pub unsafe extern "C" fn rs_pix_trace_picture(px: *const u8, w: i32, h: i32, bot
     out::x(l, all, 16);
     for r in 0..PT_ROWS {
         for c in 0..PT_COLS {
-            if fault == 2 && r == PT_ROWS - 1 && c == PT_COLS - 1 {
-                continue; // planted: a skipped field
-            }
             l.put(b" ");
             out::x(l, out::fold32(cell[r][c]) as u64, 8);
         }
@@ -407,7 +400,6 @@ pub unsafe extern "C" fn rs_pix_trace_gl(w: i32, h: i32) {
     if px.is_null() {
         return;
     }
-    let dual = crate::glue::rust_traces() == crate::glue::TRACES_BOTH;
     let mut old_align = 0i32;
     let mut old_read = 0i32;
     glGetIntegerv(GL_PACK_ALIGNMENT, &mut old_align);
@@ -415,7 +407,7 @@ pub unsafe extern "C" fn rs_pix_trace_gl(w: i32, h: i32) {
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     glReadBuffer(GL_BACK);
     let frame = gi(G_EXP_FRAME);
-    if frame == p.plant[0] && !dual {
+    if frame == p.plant[0] {
         let x = p.plant[1];
         let y = h - 1 - p.plant[2];
         let mut v = [0u8; 4];

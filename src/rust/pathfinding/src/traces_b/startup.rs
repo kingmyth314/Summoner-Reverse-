@@ -7,7 +7,7 @@
 use super::fmt::Buf;
 use super::layout as L;
 use super::sys::*;
-use super::{fault, log, mode, trace_path, Out};
+use super::{log, trace_path, Out};
 use core::ffi::{c_char, c_int};
 
 #[inline]
@@ -25,7 +25,7 @@ unsafe fn text(b: &mut Buf<4096>, s: *const u8) {
 
 #[no_mangle]
 pub unsafe extern "C" fn rs_tb_startup_lists() {
-    if tb_host() == 0 || tb_ini_int(cs!("Debug"), cs!("StartupLists"), 0) == 0 || mode() == 0 || !super::layout_ok() {
+    if tb_host() == 0 || tb_ini_int(cs!("Debug"), cs!("StartupLists"), 0) == 0 || !super::layout_ok() {
         return;
     }
     let mut name = [0 as c_char; MAX_PATH];
@@ -40,7 +40,7 @@ pub unsafe extern "C" fn rs_tb_startup_lists() {
         log(l.as_bytes());
         return;
     }
-    let plus = if fault() == 3 { 1 } else { 0 };
+    let plus = 0;
     let mut b: Buf<4096> = Buf::new();
     // The command-line parameters: the head is the one element without a name.
     let (next, prev, nm, help) = (L::u(L::CL_NEXT), L::u(L::CL_PREV), L::u(L::CL_NAME), L::u(L::CL_HELP));
@@ -64,9 +64,7 @@ pub unsafe extern "C" fn rs_tb_startup_lists() {
             b.s(b" | ");
             text(&mut b, ptr_at(p, help));
             b.s(b" | arg ").dec(*p.add(L::u(L::CL_HAS_ARGUMENT)) as c_int);
-            if fault() != 2 {
-                b.s(b" | found ").dec(*p.add(L::u(L::CL_NAME_FOUND)) as c_int);
-            }
+            b.s(b" | found ").dec(*p.add(L::u(L::CL_NAME_FOUND)) as c_int);
             let pp = ptr_at(p, prev);
             let ok = !pp.is_null() && ptr_at(pp, next) == p && (i != 0 || pp == head);
             if !ok {
@@ -97,7 +95,7 @@ pub unsafe extern "C" fn rs_tb_startup_lists() {
         b.s(b" | ");
         text(&mut b, ptr_at(c, L::u(L::CC_DESCRIPTION)));
         let cb = ptr_at(c, L::u(L::CC_CALLBACK)) as usize;
-        let rva = (cb.wrapping_sub(module) as u64).wrapping_add(if fault() == 1 { 1 } else { 0 });
+        let rva = (cb.wrapping_sub(module) as u64);
         b.s(b" | rva:");
         // %llx
         let mut started = false;

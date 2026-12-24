@@ -5,7 +5,7 @@
 
 use super::device::{
     color_range, rs_vk_image_barrier as vk_image_barrier, rs_vk_resume_rendering as vk_resume_rendering,
-    rs_vk_suspend_rendering as vk_suspend_rendering, rs_vk_target_image as vk_target_image, vk_fault,
+    rs_vk_suspend_rendering as vk_suspend_rendering, rs_vk_target_image as vk_target_image,
 };
 use super::sys::*;
 use crate::host_ffi::vk_shaders::*;
@@ -593,5 +593,4 @@ pub unsafe fn rs_vk_post_frame(cmd: vk::CommandBuffer) {
         vk_post_badge(cmd, factor, BadgeStep::Draw);
     }
     vkf!(vkCmdEndRendering)(cmd);
-    let _ = vk_fault;
 }
