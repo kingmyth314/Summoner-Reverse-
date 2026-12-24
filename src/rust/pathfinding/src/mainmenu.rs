@@ -382,12 +382,17 @@ unsafe fn xstr(id: usize) -> *mut c_char {
 #[no_mangle]
 pub unsafe extern "C" fn rs_mainmenu_check_network() {
     count(C_CHECK_NETWORK);
-    // --retire mp_stub: the place for a player message about multiplayer (mp_stub.rs, multiplayer_menu_message).
+    // Multiplayer is not in the Rust game (owner, 2026-12-24: not ported, tell the player): one box with Ok, then the menu again.
     #[cfg(feature = "retired_mp_stub")]
-    if crate::mp_stub::multiplayer_menu_message() {
+    {
+        let mut ok: [*mut c_char; 1] = [xstr(213)]; // "Ok"
+        let (title, text) = crate::mp_stub::multiplayer_menu_message();
+        rs_mainmenu_cb_ui_message_box_show(title, text, -1, -1, 1, ok.as_mut_ptr(), rs_mainmenu_cb_network_cb, 2);
         mainmenu_mouse_mode = 2;
         return;
     }
+    #[cfg(not(feature = "retired_mp_stub"))]
+    {
     let mut buttons: [*mut c_char; 2] = [core::ptr::null_mut(); 2];
     if (nw_network_status == 1 || nw_network_status == 2) && nw_networking_ok == 0 {
         buttons[0] = xstr(213); // "Ok"
@@ -404,6 +409,7 @@ pub unsafe extern "C" fn rs_mainmenu_check_network() {
         rs_mainmenu_cb_ui_message_box_show(xstr(773), xstr(775), -1, -1, 1, buttons.as_mut_ptr(), rs_mainmenu_cb_network_cb, 2);
     }
     mainmenu_mouse_mode = 2;
+    }
 }
 
 /// 0x41dbc0 mainmenu_check_network_cb.

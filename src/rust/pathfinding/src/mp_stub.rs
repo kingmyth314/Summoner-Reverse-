@@ -36,12 +36,12 @@ macro_rules! log_once {
 
 // ---- The Multiplayer menu --------------------------------------------------------------------------------------------------------
 
-/// THE PLACE FOR THE PLAYER MESSAGE (owner, 2026-12-23: wanted, later). mainmenu.rs calls this first when the player picks
-/// Multiplayer. To add the message: show a box here as mainmenu_check_network does (title: string 773 "Network", a new text, one Ok
-/// button with string 213, rs_mainmenu_cb_network_cb as the callback, flag 2) and return true; mainmenu.rs then sets its mouse mode
-/// for an open box. Until then it returns false and the game's own boxes about the connection speed appear.
-pub unsafe fn multiplayer_menu_message() -> bool {
-    false
+/// The box the Multiplayer button (or M) opens instead of the network screens (owner, 2026-12-24: multiplayer is not ported; tell the
+/// player): title and text. Writable arrays, because the game's own strings are and the box takes `char *`.
+pub unsafe fn multiplayer_menu_message() -> (*mut c_char, *mut c_char) {
+    static mut TITLE: [u8; 12] = *b"Multiplayer\0";
+    static mut TEXT: [u8; 98] = *b"Multiplayer is not part of this version of Summoner. Only the single-player game has been ported.\0";
+    (addr_of_mut!(TITLE) as *mut c_char, addr_of_mut!(TEXT) as *mut c_char)
 }
 
 macro_rules! menu_states {

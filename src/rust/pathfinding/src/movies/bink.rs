@@ -628,12 +628,12 @@ pub struct RustPart {
 
 static mut DECODER: c_int = -1;
 
-/// `[Debug] MovieDecoder`: `rust` = the Rust decoder; anything else (default `ffmpeg`) = FFmpeg.
+/// `[Debug] MovieDecoder`: `ffmpeg` = FFmpeg; anything else = the Rust decoder, the default since 2026-12-24 (owner; before, `ffmpeg` was).
 unsafe fn decoder_rust() -> bool {
     if DECODER < 0 {
         let mut v = [0u8; 16];
-        mv_ini_str(mvs!("Debug"), mvs!("MovieDecoder"), mvs!("ffmpeg"), v.as_mut_ptr() as *mut c_char, 16);
-        DECODER = ((v[0] | 0x20) == b'r' && (v[1] | 0x20) == b'u' && (v[2] | 0x20) == b's' && (v[3] | 0x20) == b't' && v[4] == 0) as c_int;
+        mv_ini_str(mvs!("Debug"), mvs!("MovieDecoder"), mvs!("rust"), v.as_mut_ptr() as *mut c_char, 16);
+        DECODER = !v[..6].eq_ignore_ascii_case(b"ffmpeg") as c_int;
         if DECODER != 0 {
             log!("movies: the Rust Bink decoder (MovieDecoder=rust)");
         }
