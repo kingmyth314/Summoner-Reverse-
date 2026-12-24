@@ -17,7 +17,7 @@ use core::ffi::{c_char, c_int, c_void};
 const GR_DIRECT3D: i32 = 0x66;
 const GR_GLIDE: i32 = 0x67;
 /// gr_screen.mode
-unsafe fn mode() -> i32 {
+unsafe fn screen_mode() -> i32 {
     extern "C" { static mut gr_screen: u8; }
     (&raw const gr_screen).add(0xc).cast::<i32>().read()
 }
@@ -56,7 +56,7 @@ pub unsafe extern "C" fn gr2d_cb_other_init(hwnd: *mut c_void) {
         #[link_name = "_Z11gr_d3d_initP6HWND__"] fn d3d(hwnd: *mut c_void);
         #[link_name = "_Z13gr_glide_initP6HWND__"] fn glide(hwnd: *mut c_void);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(hwnd),
         GR_GLIDE => glide(hwnd),
         _ => {},
@@ -70,7 +70,7 @@ pub unsafe extern "C" fn gr2d_cb_other_close() {
         #[link_name = "_Z18gr_d3d_close_thunkv"] fn d3d();
         #[link_name = "_Z14gr_glide_closev"] fn glide();
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(),
         GR_GLIDE => glide(),
         _ => {},
@@ -84,7 +84,7 @@ pub unsafe extern "C" fn gr2d_cb_other_flip() {
         #[link_name = "_Z17gr_d3d_flip_thunkv"] fn d3d();
         #[link_name = "_Z13gr_glide_flipv"] fn glide();
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(),
         GR_GLIDE => glide(),
         _ => {},
@@ -98,7 +98,7 @@ pub unsafe extern "C" fn gr2d_cb_other_clear() {
         #[link_name = "_Z12gr_d3d_clearv"] fn d3d();
         #[link_name = "_Z14gr_glide_clearv"] fn glide();
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(),
         GR_GLIDE => glide(),
         _ => {},
@@ -112,7 +112,7 @@ pub unsafe extern "C" fn gr2d_cb_other_zbuffer_clear() {
         #[link_name = "_Z20gr_d3d_zbuffer_clearv"] fn d3d();
         #[link_name = "_Z22gr_glide_zbuffer_clearv"] fn glide();
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(),
         GR_GLIDE => glide(),
         _ => {},
@@ -126,7 +126,7 @@ pub unsafe extern "C" fn gr2d_cb_other_set_viewport() {
         #[link_name = "_Z19gr_d3d_set_viewportv"] fn d3d();
         #[link_name = "_Z21gr_glide_set_viewportv"] fn glide();
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(),
         GR_GLIDE => glide(),
         _ => {},
@@ -139,7 +139,7 @@ pub unsafe extern "C" fn gr2d_cb_other_set_color() {
     extern "C" {
         #[link_name = "_Z16gr_d3d_set_colorv"] fn d3d();
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(),
         _ => {},
     }
@@ -152,7 +152,7 @@ pub unsafe extern "C" fn gr2d_cb_other_set_gamma() {
         #[link_name = "_Z16gr_d3d_set_gammav"] fn d3d();
         #[link_name = "_Z18gr_glide_set_gammav"] fn glide();
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(),
         GR_GLIDE => glide(),
         _ => {},
@@ -166,7 +166,7 @@ pub unsafe extern "C" fn gr2d_cb_other_page_in(bm: i32, flags: i32) {
         #[link_name = "_Z14gr_d3d_page_ini"] fn d3d(bm: i32);
         #[link_name = "_Z16gr_glide_page_inii"] fn glide(bm: i32, flags: i32);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(bm),
         GR_GLIDE => glide(bm, flags),
         _ => {},
@@ -180,7 +180,7 @@ pub unsafe extern "C" fn gr2d_cb_other_mark_texture_dirty(bm: i32) {
         #[link_name = "_Z25gr_d3d_mark_texture_dirtyi"] fn d3d(bm: i32);
         #[link_name = "_Z27gr_glide_mark_texture_dirtyi"] fn glide(bm: i32);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(bm),
         GR_GLIDE => glide(bm),
         _ => {},
@@ -194,7 +194,7 @@ pub unsafe extern "C" fn gr2d_cb_other_tcache_flush() {
         #[link_name = "_Z19gr_d3d_tcache_flushv"] fn d3d();
         #[link_name = "_Z21gr_glide_tcache_flushv"] fn glide();
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(),
         GR_GLIDE => glide(),
         _ => {},
@@ -208,7 +208,7 @@ pub unsafe extern "C" fn gr2d_cb_other_tcache_free(bm: i32) {
         #[link_name = "_Z18gr_d3d_tcache_freei"] fn d3d(bm: i32);
         #[link_name = "_Z20gr_glide_tcache_freei"] fn glide(bm: i32);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(bm),
         GR_GLIDE => glide(bm),
         _ => {},
@@ -222,7 +222,7 @@ pub unsafe extern "C" fn gr2d_cb_other_set_fog(set_range: i32) {
         #[link_name = "_Z14gr_d3d_set_fogi"] fn d3d(set_range: i32);
         #[link_name = "_Z16gr_glide_set_fogi"] fn glide(set_range: i32);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(set_range),
         GR_GLIDE => glide(set_range),
         _ => {},
@@ -236,7 +236,7 @@ pub unsafe extern "C" fn gr2d_cb_other_set_antialias(on: u8) {
         #[link_name = "_Z20gr_d3d_set_antialiasb"] fn d3d(on: u8);
         #[link_name = "_Z22gr_glide_set_antialiasb"] fn glide(on: u8);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(on),
         GR_GLIDE => glide(on),
         _ => {},
@@ -250,7 +250,7 @@ pub unsafe extern "C" fn gr2d_cb_other_set_alpha_test(enable: u8) {
         #[link_name = "_Z21gr_d3d_set_alpha_testb"] fn d3d(enable: u8);
         #[link_name = "_Z23gr_glide_set_alpha_testb"] fn glide(enable: u8);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(enable),
         GR_GLIDE => glide(enable),
         _ => {},
@@ -264,7 +264,7 @@ pub unsafe extern "C" fn gr2d_cb_other_bitmap(bm: i32, x: i32, y: i32, w: i32, h
         #[link_name = "_Z13gr_d3d_bitmapiiiiiiiiiN2gr4ModeE"] fn d3d(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32, mode: u32);
         #[link_name = "_Z15gr_glide_bitmapiiiiiiiiiN2gr4ModeE"] fn glide(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32, mode: u32);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(bm, x, y, w, h, sx, sy, sw, sh, mode),
         GR_GLIDE => glide(bm, x, y, w, h, sx, sy, sw, sh, mode),
         _ => {},
@@ -278,7 +278,7 @@ pub unsafe extern "C" fn gr2d_cb_other_line(x1: f32, y1: f32, x2: f32, y2: f32, 
         #[link_name = "_Z11gr_d3d_lineffffN2gr4ModeE"] fn d3d(x1: f32, y1: f32, x2: f32, y2: f32, mode: u32);
         #[link_name = "_Z13gr_glide_lineffffN2gr4ModeE"] fn glide(x1: f32, y1: f32, x2: f32, y2: f32, mode: u32);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(x1, y1, x2, y2, mode),
         GR_GLIDE => glide(x1, y1, x2, y2, mode),
         _ => {},
@@ -292,7 +292,7 @@ pub unsafe extern "C" fn gr2d_cb_other_tmapper(nv: i32, verts: *mut c_void, mode
         #[link_name = "_Z14gr_d3d_tmapperiPP9gr_vertexN2gr4ModeE"] fn d3d(nv: i32, verts: *mut c_void, mode: u32);
         #[link_name = "_Z16gr_glide_tmapperiPP9gr_vertexN2gr4ModeE"] fn glide(nv: i32, verts: *mut c_void, mode: u32);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(nv, verts, mode),
         GR_GLIDE => glide(nv, verts, mode),
         _ => {},
@@ -306,7 +306,7 @@ pub unsafe extern "C" fn gr2d_cb_other_tmapper_multipass(nv: i32, verts: *mut c_
         #[link_name = "_Z24gr_d3d_tmapper_multipassiPP19gr_multipass_vertexiP15gr_tmapper_pass"] fn d3d(nv: i32, verts: *mut c_void, npasses: i32, passes: *mut c_void);
         #[link_name = "_Z29gr_glide_tmapper_multitextureiPP19gr_multipass_vertexiP15gr_tmapper_pass"] fn glide(nv: i32, verts: *mut c_void, npasses: i32, passes: *mut c_void);
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(nv, verts, npasses, passes),
         GR_GLIDE => glide(nv, verts, npasses, passes),
         _ => {},
@@ -320,7 +320,7 @@ pub unsafe extern "C" fn gr2d_cb_other_read_backbuffer(x: i32, y: i32, w: i32, h
         #[link_name = "_Z22gr_d3d_read_backbufferiiiiPv"] fn d3d(x: i32, y: i32, w: i32, h: i32, buf: *mut c_void) -> i32;
         #[link_name = "_Z24gr_glide_read_backbufferiiiiPv"] fn glide(x: i32, y: i32, w: i32, h: i32, buf: *mut c_void) -> i32;
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(x, y, w, h, buf),
         GR_GLIDE => glide(x, y, w, h, buf),
         _ => 0,
@@ -334,7 +334,7 @@ pub unsafe extern "C" fn gr2d_cb_other_is_mode_supported(mode: *mut u32) -> u8 {
         #[link_name = "_Z24gr_d3d_is_mode_supportedPN2gr4ModeE"] fn d3d(mode: *mut u32) -> u8;
         #[link_name = "_Z26gr_glide_is_mode_supportedPN2gr4ModeE"] fn glide(mode: *mut u32) -> u8;
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(mode),
         GR_GLIDE => glide(mode),
         _ => 0,
@@ -348,7 +348,7 @@ pub unsafe extern "C" fn gr2d_cb_other_get_video_memory_mb() -> i32 {
         #[link_name = "_Z26gr_d3d_get_video_memory_mbv"] fn d3d() -> i32;
         #[link_name = "_Z28gr_glide_get_video_memory_mbv"] fn glide() -> i32;
     }
-    match mode() {
+    match screen_mode() {
         GR_DIRECT3D => d3d(),
         GR_GLIDE => glide(),
         _ => 0,
