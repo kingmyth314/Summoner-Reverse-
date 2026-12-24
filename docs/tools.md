@@ -543,6 +543,11 @@ node tools/glue-collapse.mjs build/link-exp-clang-x64-rust-retire-56modules ls_c
 Checked (Observed, 2026-12-20): `ls_common`, 108 of 167 callbacks collapsed; the rehearsal exe links with unresolved 0, the census
 shows them gone, and 4 level-script scenarios play identically to the settled build.
 
+## `tools/retire-aliases-characters.mjs` (round 15)
+
+Added 2026-12-23. No program: a table `link-build.mjs` imports. In a `--retire` build it makes the public C++ names of 14 modules aliases of
+their Rust exports (`src/rust/notes/stage2-characters.md`).
+
 ## `tools/glue-rewire.mjs` (round 15)
 
 Added 2026-12-23 (design `src/rust/notes/round15-rewire-design.md`, results `src/rust/notes/round15-rewire.md`). `glue-collapse.mjs`
