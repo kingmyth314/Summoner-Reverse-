@@ -163,3 +163,40 @@ residue blocks' vertical motion negated).
   without its audio lines; the audio lines agree in number and size (3,963). Of their hashes 2,963 differ (a block of 3,840 values
   holds a 1-LSB difference three times in four).
 - `--decoder rust --bink-fault all`: 3 of 3 caught. The round 14 modes (`(none)`, `--fault all`) still pass (0 differences, 3 of 3).
+
+## In the game (Observed 2026-12-23 19:36-20:12, windowed, MovieSilent=1, one game slot at a time)
+
+The exe of this branch (`link-build --config experimental --compiler clang --arch x64 --rust`: unresolved 0, multiply defined 0,
+`.addr` written), each scenario run with `MovieTrace=1`, `MovieSilent=1`, `--pixtrace 60 --gltrace`, once with the default
+(FFmpeg) and once with `MovieDecoder=rust`:
+
+| Scenario | Renderer | MovieTrace | without the audio hashes | audio hashes differing | state, PixTrace, GlTrace |
+|---|---|---|---|---|---|
+| writer-states-credits-debughelp (geeks.bik, 4,548 frames, 3,483 blocks) | OpenGL | differ | identical | 2,591 | identical (the state trace's `# cost` timing comments aside) |
+| the same | Vulkan | differ | identical | 2,591 | identical |
+| writer-gameplay-join with `Game SkipIntroMovies=0` (vlogo.bik, 416 frames, 319 blocks) | OpenGL | differ | identical | 225 | identical |
+| the same | Vulkan | differ | identical | 225 | identical |
+
+Faults on the credits scenario (OpenGL, against the Rust run): `RustBinkFault=1` and `2` change all 4,548 F lines, `3` 4,547
+(and 861 frames become S lines: the negated motion leaves the picture, so the decoder rejects those frames); the audio lines are
+unchanged in all three. 3 of 3 caught.
+
+Two harness notes (Observed): `tools/repro-run.mjs` forced `SkipIntroMovies=1`; it now keeps a scenario's own
+`#ini Game SkipIntroMovies=0`. And `agent.mjs start` presses Esc while a movie is open: with the intro playing, an Esc can arrive
+just as the movie ends, reach the main menu and quit the game (two intro runs with the Rust decoder ended so; the movie trace was
+complete). `AGENT_NO_MOVIE_ESC=1` leaves the movies alone; with it both decoders ran the intro scenario to its end (1,800 frames).
+
+## Sizes (2026-12-23)
+
+`bink_dec.rs` 800 lines (container, bit reader, trees, bundles, the ten block types, coefficient and residue lists, IDCT),
+`bink_tables.rs` 330 (generated: trees, scans, two 16 x 64 dequantisation tables), `bink_audio.rs` 300, `bink_rgb.rs` 100 and
+`bink_rgb_tables.rs` 120 (measured), the host path about 330 lines at the end of `bink.rs`. No new crate, no allocator, no_std.
+
+## Open
+
+- **Audio exactness** (above): 1 LSB in 0.054 % of the samples. For the owner (through the lead).
+- Only what the three movies use is implemented and tested: `BIKi`, 640x480, no alpha, Bink audio RDFT stereo 44.1 kHz (other
+  audio formats are refused: the movie then plays without sound and the log says "no audio decoder"). Scaled blocks with the
+  inter subtypes did not occur and are rejected.
+- Not run here: the runs with movie sound (waveOut) and full screen: they belong in the lead's desk block (`R15\lead\desk3.md`).
+- `MovieDecoder` defaults to `ffmpeg` until the acceptance; the switch to `rust` (and dropping FFmpeg's DLLs) is the lead's.

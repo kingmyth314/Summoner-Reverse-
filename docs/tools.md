@@ -1312,6 +1312,8 @@ with `RUST_HOST_MOVIES` the Rust movie host can decode the movies itself (`src/r
 | `[Debug] RustBinkFault=1\|2\|3` (test only) | with `MovieDecoder=rust`: 1 the inverse DCT's rounding constant 128 instead of 127, 2 the run blocks' scan number one higher, 3 the residue blocks' vertical motion negated. A log line names the fault; each must make the picture differ |
 | `node tools/rust-movies-difftest.mjs --planes [--frames N] [--bink-fault 1\|2\|3\|all]` | the decoder alone (`movies/bink_planes_root.rs`, rustc) against FFmpeg's `binkvideo` and `binkaudio_rdft` through its API (`movies/bink_planes_difftest.c`, with the host's swscale and swresample calls): every Y, U and V plane of every frame, both surface types into a buffer with a wider pitch and an offset, the audio blocks' sizes and every 16-bit sample; samples off by exactly 1 are counted apart, anything more is a difference. Links an exe: through the build lock |
 | `node tools/rust-movies-difftest.mjs --decoder rust [--bink-fault 1\|2\|3\|all]` | the host difftest (above) with the Rust side on `MovieDecoder=rust`: pixels, handles, results, logs and the MovieTrace against the C++ host on FFmpeg; the audio lines are compared by number and size only. `--bink-fault`: each planted fault must be reported |
+| `tools/repro-run.mjs`: a scenario's `#ini Game SkipIntroMovies=0` | (2026-12-23) keeps the intro movies; every other scenario still runs with `SkipIntroMovies=1`. For the intro's MovieTrace |
+| `AGENT_NO_MOVIE_ESC=1` (environment, `tools/agent.mjs start`) | (2026-12-23) no Esc while a movie is open: the intro plays to its end. Without it an Esc sent as a movie ends can reach the main menu and quit the game |
 
 ### Round 14 stage 2, the keys host (keys, added 2026-12-22)
 
