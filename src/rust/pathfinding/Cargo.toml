@@ -219,6 +219,10 @@ retired_gl_trace = ["retired_host_gl"]
 # units' C++ is not in the exe; the Rust gives the names the rest still refers to (placeholders).
 retired_mp_stub = ["search"]
 retired_gr_stub = ["search"]
+# Round 15 stage 2 (2026-12-23, notes/startup.md and data-move.md): --retire startup (the ordered start-up list instead of the C++ initialiser
+# slots) and --retire data (the game units' last C++ data objects). Both need every data group (link-build's default).
+retired_startup = ["search"]
+retired_data = ["search"]
 
 # host_keys_difftest: tools/rust-host_keys-difftest.mjs compiles src/host_keys/ alone with rustc --cfg host_keys_difftest.
 [lints.rust]

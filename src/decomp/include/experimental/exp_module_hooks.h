@@ -304,7 +304,7 @@ static inline void exp_module_frames()
 #if defined(RUST_OBJECT_LIFE) && !defined(RUST_OBJECT_LIFE_RETIRED)
     rust_object_life_frame();
 #endif
-#ifdef RUST_MAIN_LOOP
+#if defined(RUST_MAIN_LOOP) && !defined(RUST_MAIN_LOOP_RETIRED)
     rust_main_loop_frame();
 #endif
 #if defined(RUST_CONSOLE_SAVES) && !defined(RUST_CONSOLE_SAVES_RETIRED)
@@ -643,7 +643,7 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_OBJECT_LIFE) && !defined(RUST_OBJECT_LIFE_RETIRED)
     rust_object_life_level_loaded();
 #endif
-#ifdef RUST_MAIN_LOOP
+#if defined(RUST_MAIN_LOOP) && !defined(RUST_MAIN_LOOP_RETIRED)
     rust_main_loop_level_loaded();
 #endif
 #if defined(RUST_CONSOLE_SAVES) && !defined(RUST_CONSOLE_SAVES_RETIRED)

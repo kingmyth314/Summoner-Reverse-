@@ -19,6 +19,7 @@
 #endif
 
 // ---- .data --------------------------------------------------------------------------------------------
+#ifndef RUST_DATA_RETIRED   // link-build --retire data: src/rust/pathfinding/src/retired_data.rs
 int lamp_glow_bitmap = -1;            // 0x59db70
 
 // ---- .bss ---------------------------------------------------------------------------------------------
@@ -27,6 +28,7 @@ int lamp_glow_bitmap = -1;            // 0x59db70
 // needs construction (vector3's empty user constructor), which optimises away.
 lamp_glow lamp_glows[MAX_LAMP_GLOWS]; // 0x24893e8
 int lamp_glow_count;                  // 0x248b008
+#endif
 
 #ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_SCENE_EFFECTS

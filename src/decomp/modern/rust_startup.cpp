@@ -4,7 +4,7 @@
 // the virtual tables stay the C++'s. Not original code; empty without the Rust modules.
 // Stage 2 (2026-12-21): the gadget classes (the script editor's 125 windows and gadgets, the load screen's), the allocation
 // pool, and for data_a the conversation classes and StringPool(int).
-#if defined(RUST_CONSOLE_SAVES) && defined(RUST_OBJECT_LIFE)
+#if defined(RUST_CONSOLE_SAVES) && defined(RUST_OBJECT_LIFE) && !defined(RUST_STARTUP_RETIRED)
 #include "vsdk/os/console.h"
 #include "vsdk/os/cmdline.h"
 #include "vsdk/os/norlsallocpool.h"

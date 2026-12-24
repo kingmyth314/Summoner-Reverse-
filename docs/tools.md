@@ -1195,6 +1195,9 @@ at `WinMain`: no window, no game code, no test folder (FFmpeg's DLLs from `FFMPE
 `WinMain`, in the predicted order. It starts an exe, so it runs under the game lock in a round. *Added 2026-12-23 (round 15 step 0):*
 `--main` also stops at the C entry `main` (MinGW's in link-build's exe, the Rust one of `src/rust/game` in spike-build's) and prints after
 how many initialisers it was entered; exit code 0 then also needs `main` entered after all of them and right before `WinMain`.
+*Added 2026-12-23 (round 15 stage 2):* a `--retire startup` exe has no initialiser of the game's: its `WinMain` runs the table `rs_startup_order`
+(`src/rust/pathfinding/src/startup/order.rs`). `init-order.mjs` lists the table after the initialisers and, with two exes, compares it with the other's
+slots; `init-trace.mjs` then also stops at each of its functions and ends at `rs_host_display_init`, `WinMain`'s next call.
 
 **The start-up lists:** `[Debug] StartupLists=1` (`src/decomp/modern/startup_lists.cpp`) writes `agent\startuplists.txt` at `WinMain`
 (`StartupListsFile`): the command-line parameters in list order, the console commands with their callbacks, and the window list.

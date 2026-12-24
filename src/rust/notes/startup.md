@@ -233,3 +233,38 @@ copied with its `.map`). The reference: this branch's settled build.
 
 **Not covered:** an exit with an effect stream open (`effect_stream_file`, section 4: `FileTrace` would log its close), the editor at exit, and
 the 32-bit and `--retire` builds.
+
+## 7. The retired build (round 15 stage 2, 2026-12-23)
+
+`link-build --retire all` has no C++ initialiser of the game's any more. `--rust`, `--rust-check` and the plain builds keep their slots.
+- **The list:** `src/rust/pathfinding/src/startup/order.rs`, a table of the start-up functions in the order `init-trace.mjs` observed on the retired exe
+  before the change. It is written by hand from now on: a new unit gets a row.
+- **When it runs:** first thing in `rs_main_loop_WinMain`. Before, the C runtime ran the slots before `main`. Between the two lies only the runtime's own
+  `main` (it cuts the command line), which touches nothing of the game (Inferred from crtexewin.c and `src/rust/game/src/main.rs`).
+- **The switches:** row `startup` of `--retire` (`RUST_STARTUP_RETIRED`, cargo feature `retired_startup`): `STARTUP_SLOT` is empty, `modern/rust_startup.cpp`
+  compiles to nothing, the `startup_c_*` constructors bind to the classes' own. The row needs `main_loop` (its WinMain runs the list) and every data
+  group; link-build refuses the list otherwise.
+- **`ui_radio_button`** has no constructor of its own: `startup_c_ui_radio_button` in order.rs runs the check box's and sets the radio button's table.
+- **No exit destructor** is registered (section 4: none is seen by a player or a file).
+- **Checking the order:** `init-order.mjs OLD NEW` reads the table `rs_startup_order` from the exe and compares it with the slots of the old one;
+  `init-trace.mjs` puts breakpoints on the table's functions and ends at `rs_host_display_init`, WinMain's next call.
+
+### Checks of the retired build (Observed, 2026-12-23)
+
+The exe: this lane's branch, `--retire all` (122 modules), and the cargo exe made from it. The build that was played also had seven tables of `files` and `mem_time` in Rust, which
+this lane then left to those modules.
+
+| Check | Result |
+|---|---|
+| link | unresolved 0, multiply defined 0; `align-check` 0 misaligned of 21,023 |
+| `init-order.mjs` against the retired exe before the change | the 67 start-up functions in the same order |
+| `init-trace.mjs --main`, both exes | `main` after the 5 initialisers left (four of other lanes' glue, libc++'s), `WinMain`, then the 67 in the predicted order |
+| `--rust` against the base's exe | every section byte for byte the same; strict sweep 0 lost |
+| `golden-diff`, start-up lists included: `mainmenu-screen`, `writer-r9-help-credits`, `writer-dialogue-wolong-v3`, `writer-fxs-palace-lamps`, `writer-console-frame`, `ui_core-options` | 6 of 6 OK on link-build's exe, 6 of 6 on the cargo exe |
+| `writer-load-hops`, link-build's exe (without HostTrace) | all as golden but the table image: `pf_grid` (known) and 5 doors of KhosaniLab. The base's retired exe differs from golden at the same 5 doors, so the change is not the cause; why was not looked at (**Unknown**) |
+| planted fault: `[Debug] RustBitmapsFault=1` and `RustGr2dFault=1`, which the new `bm_init` and `gr_init` bodies read | caught (picture, `GlTrace`, `GrTrace`, captures) |
+| `[Debug] PlantCrash=200`, both exes | the report is written to `errorlog.txt`, the process ends by itself within 16 s, no box |
+| 26 of main_loop's hand-written callbacks against the C++ object of the base, stubbed callees, random arguments (s2_scripts' harness, not in the repository) | equal in 1,538 calls; a planted wrong index caught. For eight of them the C++ callee behind the callback was written again for the stub, so those show less |
+
+**Not checked:** the Win32 bodies (log file, clock, `CreateProcess`) but through the planted crash; `launch_updater` was not run. `glue-rewire --verify` calls 28 bindings of
+main_loop.rs and startup*.rs wrong: their names (`_Z...`) are defined only under a `retired_` feature or in C++, and the tool looks in an IR without either. The link resolves them.

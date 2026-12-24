@@ -351,3 +351,7 @@ pub mod features;
 
 // Round 15 (2026-12-23, notes/round15-rewire.md): C++ callbacks that only adjust their arguments, as Rust; empty without a retired_<m> feature.
 pub mod rewire;
+
+// Round 15 stage 2 (2026-12-23, notes/data-move.md): the data objects the retired build no longer takes from C++.
+#[cfg(all(any(feature = "retired_data", feature = "retired_main_loop"), not(test)))]
+pub mod retired_data;

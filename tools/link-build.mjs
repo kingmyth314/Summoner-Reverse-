@@ -335,7 +335,31 @@ const RETIRE = {
   tables_game: bodiesOnly("TABLES_GAME", ["game/boss_ai.cpp", "game/gamesound.cpp", "game/items.cpp", "game/new_credits.cpp", "game/spells.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp", "game/unnamed_experience_0x489930.cpp", "vsdk/unnamed_snd_0x5204c0.cpp"]),   // round 12 (2026-12-20)
   path_assets: bodiesOnly("PATH_ASSETS", ["game/characterinfo.cpp", "game/pathfinding.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "game/unnamed_icam_0x410760.cpp", "vsdk/character.cpp", "vsdk/effect_mem.cpp", "vsdk/gr_font.cpp", "vsdk/skeleton.cpp"]),   // round 12
   object_life: { ...bodiesOnly("OBJECT_LIFE", ["game/spells.cpp", "game/objects.cpp", "game/characterinfo.cpp", "game/unnamed_fx_0x489c40.cpp", "game/combat.cpp", "vsdk/gr.cpp", "vsdk/unnamed_quaternion_0x5225b0.cpp", "game/unnamed_cutscene_camera_0x493e50.cpp", "game/level_script_lenele2aa.cpp", "game/ai.cpp", "game/conversation.cpp", "game/conversationctl.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_decals_0x4bbe80.cpp", "game/unnamed_dialogue_box_0x4d6660.cpp", "game/unnamed_goals_doors_0x475180.cpp", "game/unnamed_projectors_0x4c0250.cpp", "game/unnamed_tentacle_beast_0x4c6480.cpp", "vsdk/character.cpp", "vsdk/character_instance.cpp", "vsdk/matrix.cpp", "vsdk/skeleton.cpp", "vsdk/ui_container.cpp", "vsdk/unnamed_bezier_0x558a30.cpp", "vsdk/unnamed_checkbox_0x553ba0.cpp", "vsdk/unnamed_gadget_0x52bfe0.cpp", "vsdk/unnamed_gr_3d_0x50d9b0.cpp", "vsdk/unnamed_inputbox_0x5521a0.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_element_0x542cd0.cpp", "vsdk/unnamed_ui_slider_0x55e040.cpp", "vsdk/unnamed_ui_static_0x527e20.cpp", "vsdk/window.cpp", "vsdk/unnamed_snd_0x5204c0.cpp"]), aliases: OBJECTS_ALIASES.object_life },   // round 12
-  main_loop: bodiesOnly("MAIN_LOOP", ["game/summoner.cpp", "game/gameplay.cpp", "vsdk/frametime.cpp", "vsdk/unnamed_exceptionhandler_0x5419a0.cpp"]),   // round 12
+  // Round 12; since round 15 stage 2 (2026-12-23) its glue goes whole: the public names are aliases, WinMain is Rust's (rewire/main_loop.rs).
+  main_loop: {
+    ...bodiesOnly("MAIN_LOOP", ["game/summoner.cpp", "game/gameplay.cpp", "vsdk/frametime.cpp", "vsdk/unnamed_exceptionhandler_0x5419a0.cpp"]),
+    aliases: [
+      ["level_load", "_Z10level_loadv", "rs_main_loop_level_load"],
+      ["LoadSettings", "_Z12LoadSettingsv", "rs_main_loop_LoadSettings"],
+      ["game_cleanup", "_Z12game_cleanupv", "rs_main_loop_game_cleanup"],
+      ["cmd_play_sound", "_Z14cmd_play_soundv", "rs_main_loop_cmd_play_sound"],
+      ["cmd_stop_sound", "_Z14cmd_stop_soundv", "rs_main_loop_cmd_stop_sound"],
+      ["launch_updater", "_Z14launch_updaterv", "rs_main_loop_launch_updater"],
+      ["setup_data_paths", "_Z16setup_data_pathsv", "rs_main_loop_setup_data_paths"],
+      ["state_game_frame", "_Z16state_game_framev", "rs_main_loop_state_game_frame"],
+      ["game_render_frame", "_Z17game_render_framev", "rs_main_loop_game_render_frame"],
+      ["summoner_cfg_load", "_Z17summoner_cfg_loadv", "rs_main_loop_summoner_cfg_load"],
+      ["summoner_cfg_save", "_Z17summoner_cfg_savev", "rs_main_loop_summoner_cfg_save"],
+      ["console_sound_stop", "_Z18console_sound_stopv", "rs_main_loop_console_sound_stop"],
+      ["RecordExceptionInfo", "_Z19RecordExceptionInfoP19_EXCEPTION_POINTERSPKc", "rs_main_loop_RecordExceptionInfo"],
+      ["cmdline_read_params", "_Z19cmdline_read_paramsv", "rs_main_loop_cmdline_read_params"],
+      ["game_shutdown_systems", "_Z21game_shutdown_systemsv", "rs_main_loop_game_shutdown_systems"],
+      ["mem_time_frametime_wait_us", "_Z26mem_time_frametime_wait_usi", "rs_main_loop_mem_time_frametime_wait_us"],
+      ["GameInit", "_Z8GameInitv", "rs_main_loop_GameInit"],
+      ["MainLoop", "_Z8MainLoopv", "rs_main_loop_MainLoop"],
+      ["cmd_gamma", "_Z9cmd_gammav", "rs_main_loop_cmd_gamma"],
+    ],
+  },
   console_saves: { ...bodiesOnly("CONSOLE_SAVES", ["vsdk/console.cpp", "game/ai.cpp", "game/combat.cpp", "game/characterinfo.cpp", "game/level_scripts.cpp", "game/pathfinding.cpp", "game/unnamed_ai_move_0x4b1410.cpp", "game/unnamed_camera_0x4778b0.cpp", "game/unnamed_cutscene_0x434900.cpp", "vsdk/character_instance.cpp", "vsdk/unnamed_gr_3d_0x50d9b0.cpp", "vsdk/unnamed_movement_0x531d20.cpp", "vsdk/cmdline.cpp", "game/new_saveload.cpp", "game/unnamed_worldmap_automap_0x42f1e0.cpp", "vsdk/unnamed_os_0x530b90.cpp"]), aliases: screenAliases.console_saves },   // round 12
   editor_files: { ...bodiesOnly("EDITOR_FILES", ["game/unnamed_script_editor_0x4de0b0.cpp", "game/unnamed_editor_dialogs_0x430bc0.cpp"]), aliases: screenAliases.editor_files },   // round 13 (editor_files)
   editor_windows: { ...bodiesOnly("EDITOR_WINDOWS", ["game/unnamed_script_editor_0x4de0b0.cpp"]), aliases: screenAliases.editor_windows },   // round 13 (editor_windows)
@@ -469,6 +493,11 @@ const RETIRE = {
   // Direct3D and Glide back ends with the two draw lists (gr_stub).
   mp_stub: { ...bodiesOnly("MP_STUB", ["game/multi_chattracker.cpp", "game/multi_door.cpp", "game/multichat.cpp", "game/multicontainer.cpp", "game/multiendgame.cpp", "game/multiplayerdata.cpp", "game/multisave.cpp", "game/multispell.cpp", "game/multitrade.cpp", "game/new_charselect.cpp", "game/new_gamecreate.cpp", "game/new_gamelist.cpp", "game/new_int_multi_update.cpp", "game/new_itemtrade.cpp", "game/new_levelselect.cpp", "game/new_multi.cpp", "game/new_multichat.cpp", "game/new_pxo_banner.cpp", "game/new_pxochat.cpp", "game/unnamed_equip_packets_0x4878a0.cpp", "game/unnamed_gamelist_0x4705b0.cpp", "game/unnamed_gtrack_0x4ae330.cpp", "game/unnamed_kick_0x471df0.cpp", "game/unnamed_lobby_0x43ef30.cpp", "game/unnamed_mlayout_0x43f9d0.cpp", "game/unnamed_mp_join_0x4ab0f0.cpp", "game/unnamed_mp_objects_0x47f860.cpp", "game/unnamed_mpmenus_0x43eb00.cpp", "game/unnamed_netpackets_0x441820.cpp", "game/unnamed_netsession_0x440b40.cpp", "game/unnamed_swi_0x488230.cpp", "game/unnamed_utrack_0x48d7c0.cpp", "vsdk/unnamed_ftp_0x559ea0.cpp", "vsdk/unnamed_http_0x55a8e0.cpp", "vsdk/unnamed_inetgetfile_0x51b760.cpp", "vsdk/unnamed_net_0x517590.cpp"]), glue: "modern/rust_mp_shared.cpp", aliases: OBJECTS_ALIASES.mp_stub },
   gr_stub: { ...bodiesOnly("GR_STUB", ["vsdk/gr_direct3d.cpp", "vsdk/gr_glide.cpp", "vsdk/unnamed_d3d_tcache_0x54bb30.cpp", "game/levelrender.cpp"]), glue: "modern/rust_gr2d.cpp" },
+  // Round 15 stage 2 (2026-12-23, s2_startdata; src/rust/notes/startup.md and data-move.md, "The retired build"). startup: no C++ initialiser
+  // slot; WinMain's Rust runs the ordered list (startup/order.rs), so it needs main_loop's row and the data groups (checked below).
+  // data: the game units' last C++ data objects and src/link/x64_stubs.c (retired_data.rs).
+  startup: bodiesOnly("STARTUP", []),
+  data: { ...bodiesOnly("DATA", ["game/gamesound.cpp", "game/new_credits.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp", "game/unnamed_lamp_glow_0x4c0a40.cpp"]), glue: null },
 };
 // Round 15 stage 2 (s2_system): the names of its modules that other C++ and the .addr table still ask for.
 for (const [m, rows] of Object.entries(systemAliases)) RETIRE[m].aliases = [...RETIRE[m].aliases, ...rows];
@@ -534,6 +563,8 @@ const dataTag = dataDefault ? "" : dataNone ? "-data-none" : !dataSwitches.lengt
 // --data-ref: the reference objects tools/data-to-rust.mjs and tools/data-check.mjs read: the units of a --rust build with every data
 // group off, compiled with -fdata-sections (one section per object, so its size and alignment are exact)
 // and -fstandalone-debug (every type described in every object). Nothing is linked.
+if ((retireNames.includes("startup") || retireNames.includes("data")) && !dataDefault) { console.error("--retire startup and --retire data need every data group in Rust: no --data, no --define RUST_DATA_PILOT (use --retire all,-startup,-data)"); process.exit(2); }
+if (retireNames.includes("startup") && !retireNames.includes("main_loop")) { console.error("--retire startup needs main_loop: the start-up list runs in its WinMain"); process.exit(2); }
 if (dataRef && (!rust || rustCheck || retire || flag("--data"))) { console.error("--data-ref goes with --rust alone"); process.exit(2); }
 // Every --retire row has a cargo feature (round 15, 2026-12-23; before: ls_common and the host parts only): retired_<name>, declared in
 // src/rust/pathfinding/Cargo.toml, under which the module's Rust binds its callbacks straight to the other modules' Rust
@@ -752,7 +783,7 @@ const haveJpeg = !jpegRetired && existsSync(join(jpegSrc, "jcapimin.c"));
 const jpegRenamed = defines.includes("RUST_HOST_JPEG") && existsSync(join(repo, "src", "rust", "pathfinding", "src", "host_jpeg.rs"));
 const jpegRenames = jpegRenamed ? ["jpeg_std_error", "jpeg_CreateCompress", "jpeg_destroy_compress", "jpeg_finish_compress", "jpeg_start_compress",
   "jpeg_write_scanlines", "jpeg_set_defaults", "jpeg_stdio_dest"].map((n) => `${n}=cpp_${n}`) : [];
-const stubs = x64 ? ["x64_stubs.c"] : ["dx7guids.c"];   // x64: llvm-mingw's libdxguid has the GUIDs
+const stubs = x64 ? (retireNames.includes("data") ? [] : ["x64_stubs.c"]) : ["dx7guids.c"];   // x64: llvm-mingw's libdxguid has the GUIDs
 if (haveJpeg) {
   const jdir = join(out, jpegRenamed ? "jpeg-cpp" : "jpeg");
   mkdirSync(jdir, { recursive: true });
@@ -897,7 +928,7 @@ if (retire && existsSync(join(out, `${exeName}.map`))) {
   };
   for (const m of retireNames) {
     const r = RETIRE[m];
-    console.log(`retired ${m}: .text kept ${r.units.map((u) => `${u} ${textOf(u)}`).join(", ")}, ${r.glue} ${textOf(r.glue)} bytes; ${r.aliases.length} aliases`);
+    console.log(`retired ${m}: .text kept ${r.units.map((u) => `${u} ${textOf(u)}`).join(", ")}, ${r.glue ? `${r.glue} ${textOf(r.glue)} bytes` : "no glue of its own"}; ${r.aliases.length} aliases`);
   }
 }
 

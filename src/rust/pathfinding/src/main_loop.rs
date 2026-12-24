@@ -248,8 +248,8 @@ extern "C" {
     static main_loop_d: MainLoopData;
 
     // The File frame object: helper_a's device 1 (file_objects_File_ctor / _dtor, modern/rust_file_objects.cpp).
-    fn file_objects_File_ctor(p: *mut FileStore);
-    fn file_objects_File_dtor(p: *mut FileStore);
+    #[cfg_attr(feature = "retired_main_loop", link_name = "rs_file_objects_File_ctor")] fn file_objects_File_ctor(p: *mut FileStore);
+    #[cfg_attr(feature = "retired_main_loop", link_name = "rs_file_objects_File_dtor")] fn file_objects_File_dtor(p: *mut FileStore);
 
     // The C runtime
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
@@ -264,17 +264,17 @@ extern "C" {
     fn rs_main_loop_cb_atexit_nop();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_input_os_os_poll")] fn rs_main_loop_cb_os_poll();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_game_misc_game_tick")] fn rs_main_loop_cb_GameTick() -> c_int;
-    fn rs_main_loop_cb_modern_host_init();
+    #[cfg_attr(feature = "retired_main_loop", link_name = "rs_host_display_init")] fn rs_main_loop_cb_modern_host_init();
     fn rs_main_loop_cb_modern_host() -> bool;
     fn rs_main_loop_cb_cd_select_drive();
     fn rs_main_loop_cb_set_crash_filter(f: unsafe extern "system" fn(*mut c_void) -> i32);
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_main_loop_RecordExceptionInfo")] fn rs_main_loop_cb_RecordExceptionInfo(data: *mut c_void, message: *const c_char) -> c_int;
     // LoadSettings
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_input_os_os_init")] fn rs_main_loop_cb_os_init(a: *const c_char, b: *const c_char);
-    fn rs_main_loop_cb_modern_agent_init();
+    #[cfg_attr(feature = "retired_main_loop", link_name = "rs_harness_agent_init")] fn rs_main_loop_cb_modern_agent_init();
     fn rs_main_loop_cb_modern_repro_init();
     #[cfg_attr(feature = "retired_main_loop", link_name = "_Z23modern_plant_crash_initv")] fn rs_main_loop_cb_modern_plant_crash_init();
-    fn rs_main_loop_cb_modern_keys_init();
+    #[cfg_attr(feature = "retired_main_loop", link_name = "rs_host_keys_init")] fn rs_main_loop_cb_modern_keys_init();
     fn rs_main_loop_cb_os_registry_set_app_key(a: *const c_char, b: *const c_char);
     fn rs_main_loop_cb_os_registry_write_dword(sec: *const c_char, key: *const c_char, v: u32);
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_files_reg_read_dword")] fn rs_main_loop_cb_os_registry_read_dword(sec: *const c_char, key: *const c_char, out: *mut u32, def: u32) -> c_int;
@@ -285,10 +285,10 @@ extern "C" {
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_files_cmdline_init")] fn rs_main_loop_cb_cmdline_init(a: bool, b: c_int);
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_mem_time_timer_init")] fn rs_main_loop_cb_timer_init();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_vfile_file_init")] fn rs_main_loop_cb_file_init(a: *const c_char, b: c_int);
-    fn rs_main_loop_cb_localize_init();
+    #[cfg_attr(feature = "retired_main_loop", link_name = "rs_localize_init")] fn rs_main_loop_cb_localize_init();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_files_cd_check")] fn rs_main_loop_cb_CdCheck();
     fn rs_main_loop_cb_effects_load_bases();
-    fn rs_main_loop_cb_nw_init_networking(port: u16);
+    #[cfg_attr(feature = "retired_main_loop", link_name = "_Z18nw_init_networkingt")] fn rs_main_loop_cb_nw_init_networking(port: u16);
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_input_os_key_init")] fn rs_main_loop_cb_key_init(a: c_int, b: bool);
     fn rs_main_loop_cb_bm_init();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_input_os_mouse_init")] fn rs_main_loop_cb_mouse_init(w: c_int, h: c_int);
@@ -310,7 +310,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_vfx_lines_set_buffered")] fn rs_main_loop_cb_gr_set_use_buffered_alpha_polys(on: bool);
     // setup_data_paths
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_vfile_file_add_path")] fn rs_main_loop_cb_file_add_path(dir: *const c_char, exts: *const c_char) -> c_int;
-    fn rs_main_loop_cb_modern_save_folder() -> *const c_char;
+    #[cfg_attr(feature = "retired_main_loop", link_name = "rs_host_display_save_folder")] fn rs_main_loop_cb_modern_save_folder() -> *const c_char;
     // GameInit
     #[cfg_attr(feature = "retired_main_loop", link_name = "_Z21exp_game_options_initv")] fn rs_main_loop_cb_exp_game_options_init();
     fn rs_main_loop_cb_exp_repro_game_seed() -> c_int;
@@ -337,7 +337,7 @@ extern "C" {
     fn rs_main_loop_cb_conversation_db_alloc_storage();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_tables_levels_script_filenames_parse_table")] fn rs_main_loop_cb_script_filenames_parse_table();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_console_saves_savegame_alloc")] fn rs_main_loop_cb_savegame_alloc();
-    fn rs_main_loop_cb_pxo_read_config_thunk();
+    #[cfg_attr(feature = "retired_main_loop", link_name = "_Z21pxo_read_config_thunkv")] fn rs_main_loop_cb_pxo_read_config_thunk();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_game_misc_gameseq_init")] fn rs_main_loop_cb_gameseq_init();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_game_misc_gameseq_set_state")] fn rs_main_loop_cb_gameseq_set_state(s: c_int);
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_level_load_game_pause_count_inc")] fn rs_main_loop_cb_game_pause_count_inc();
@@ -413,7 +413,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_objects_do_frame")] fn rs_main_loop_cb_objects_do_frame();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_game_misc_cutscene_script_entries_frame")] fn rs_main_loop_cb_cutscene_script_entries_frame();
     fn rs_main_loop_cb_conversation_active_frame() -> c_int;
-    fn rs_main_loop_cb_mp_game_frame();
+    #[cfg_attr(feature = "retired_main_loop", link_name = "_Z13mp_game_framev")] fn rs_main_loop_cb_mp_game_frame();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_gameplay_update_cursor")] fn rs_main_loop_cb_gameplay_update_cursor();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_render_scene_hover_tint_set_object")] fn rs_main_loop_cb_hover_tint_set_object(o: *mut c_void, r: f32, g: f32, b: f32);
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_render_scene_hover_tint_set_character")] fn rs_main_loop_cb_hover_tint_set_character(o: *mut c_void, r: f32, g: f32, b: f32);
@@ -427,11 +427,11 @@ extern "C" {
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_ui_core_interface_screen_is_fullscreen")] fn rs_main_loop_cb_interface_screen_is_fullscreen() -> bool;
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_render_scene_levelrender_render_scene")] fn rs_main_loop_cb_levelrender_render_scene();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_scene_effects_obstacles_debug_render")] fn rs_main_loop_cb_obstacles_debug_render();
-    fn rs_main_loop_cb_gr_d3d_invert_depth_test();
+    #[cfg_attr(feature = "retired_main_loop", link_name = "_Z24gr_d3d_invert_depth_testv")] fn rs_main_loop_cb_gr_d3d_invert_depth_test();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_ui_core_interface_draw")] fn rs_main_loop_cb_interface_draw();
-    fn rs_main_loop_cb_gr_d3d_restore_depth_test();
+    #[cfg_attr(feature = "retired_main_loop", link_name = "_Z25gr_d3d_restore_depth_testv")] fn rs_main_loop_cb_gr_d3d_restore_depth_test();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_editor_world_frame")] fn rs_main_loop_cb_script_editor_frame();
-    fn rs_main_loop_cb_empty_frame_hook_40acc0();
+    #[cfg_attr(feature = "retired_main_loop", link_name = "_Z23empty_frame_hook_40acc0v")] fn rs_main_loop_cb_empty_frame_hook_40acc0();
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_mem_time_gt_valid")] fn rs_main_loop_cb_gametimer_valid(t: *mut i32) -> bool;
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_mem_time_gt_GetElapsedTime")] fn rs_main_loop_cb_gametimer_elapsed_time(t: *mut i32) -> c_int;
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_mem_time_gt_SetTimeout")] fn rs_main_loop_cb_gametimer_set_timeout(t: *mut i32, ms: c_int);
@@ -453,7 +453,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_tables_levels_level_script_read_town_characters")] fn rs_main_loop_cb_level_script_read_town_characters(script: *const c_char, is_town: *mut u8, nc: *mut c_int, nm: *mut c_int);
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_ls_core_level_script_load_steps")] fn rs_main_loop_cb_level_script_load_steps(name: *const c_char) -> c_int;
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_gameplay_loading_screen_load_bitmap")] fn rs_main_loop_cb_loading_screen_load_bitmap(models: c_int, b: c_int);
-    fn rs_main_loop_cb_localize_level_init(name: *const c_char);
+    #[cfg_attr(feature = "retired_main_loop", link_name = "rs_localize_level_init")] fn rs_main_loop_cb_localize_level_init(name: *const c_char);
     #[cfg_attr(feature = "retired_main_loop", link_name = "rs_gameplay_level_load_files")] fn rs_main_loop_cb_level_load_files() -> bool;
     #[cfg_attr(feature = "retired_main_loop", link_name = "_Z16exp_level_loadedb")] fn rs_main_loop_cb_exp_level_loaded(ok: bool);
     // frametime_wait_us
@@ -1023,7 +1023,7 @@ unsafe extern "system" fn modern_crash_filter(data: *mut c_void) -> i32 {
 /// 0x43e5e0 WinMain (MODERN_BUILD with clang: no __try; the filter is installed when the host runs).
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_WinMain(_h: *mut c_void, _p: *mut c_void, _cmd: *mut c_char, _show: c_int) -> c_int {
-    count(C_WIN_MAIN);
+    #[cfg(feature = "retired_startup")] crate::startup::order::run(); count(C_WIN_MAIN);
     rs_main_loop_cb_modern_host_init();
     rs_main_loop_cb_cd_select_drive();
     if rs_main_loop_cb_modern_host() {
