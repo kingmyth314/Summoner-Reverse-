@@ -20,19 +20,6 @@
 // (spell_missiles 0x22e4b18). game_camera itself (0x60a018) is gameplay.cpp's.
 // .rdata: this unit's float constants are 0x581a28-0x581a5c (after the goal unit's 0x581a0c-0x581a24).
 
-// The Rust port, round 1 (src/rust/notes/camera.md, 2026-12-13): with RUST_CAMERA (tools/link-build.mjs --rust /
-// --rust-check, 64-bit clang only) the class is renamed cpp_camera in this file, before the headers declare it, so the
-// bodies below become the C++ reference (calling each other as cpp_camera members), and the three free functions
-// that are ported get a cpp_ prefix. modern/rust_camera.cpp defines the public camera:: members and the free names
-// (forwarding to the Rust, or with RUST_CAMERA_CHECK running both); the extern "C" entry points at the end of this
-// file let it call these bodies. The layout is the same class; only the names differ. Without RUST_CAMERA the
-// preprocessed text of the unit is unchanged.
-#ifdef RUST_CAMERA
-#define camera cpp_camera
-#define camera_approach_value cpp_camera_approach_value
-#define camera_level_reset cpp_camera_level_reset
-#define camera_leave_level cpp_camera_leave_level
-#endif
 
 #include <stdio.h>
 #include <math.h>
@@ -74,16 +61,6 @@ public:
 };
 
 // ---- .data (0x59b7fc) -------------------------------------------------------------------------------
-#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
-extern float mlook_sensitivity;
-extern float camera_zoom_max;
-extern float camera_eye_offset_speed;
-extern int camera_occluders[MAX_CAMERA_OCCLUDERS];
-extern ubyte camera_unk_22e4a3c[0x84];
-extern int camera_occluders_unk;
-extern int camera_num_occluders;
-extern bool Camera_geometry_avoidance;
-#else
 float mlook_sensitivity = 1.0f;       // 0x59b7fc
 float camera_zoom_max = 1.0f;         // 0x59b800
 float camera_eye_offset_speed = 1.5f; // 0x59b804 (name ours)
@@ -96,20 +73,11 @@ ubyte camera_unk_22e4a3c[0x84];       // 0x22e4a3c
 int camera_occluders_unk;             // 0x22e4acc (name ours)
 int camera_num_occluders;             // 0x22e4aec
 bool Camera_geometry_avoidance;       // 0x22e4b0c
-#endif   // data-to-rust
 
 // 0x4778b0 init_ccmd_zoom_limit_thunk (jmp; static initialiser entry 229). Confidence: exact.
 // 0x4778c0 init_ccmd_zoom_limit (console_command::console_command(0x22e4af0, ...)). Confidence: exact.
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern console_command ccmd_zoom_limit;
-#else
 console_command ccmd_zoom_limit("zoom_limit", "Toggle camera zoom limiting.", cmd_zoom_limit);   // 0x22e4af0
-#endif   // data-to-rust
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_zoom_limit cpp_cmd_zoom_limit
-#endif
 // 0x4778e0  Confidence: exact (VC6 byte match) (the 1.0 store comes before the test). Not a toggle: "on" gives 1.0,
 // anything else 1000.0. The texts have no newline.
 void cmd_zoom_limit()
@@ -130,23 +98,11 @@ void cmd_zoom_limit()
     if (doing_help_for_comand)
         print_to_console("Usage: zoom_limit [on | off]", 0);
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_zoom_limit
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x477960 init_ccmd_geom_avoid_thunk (jmp; entry 230). Confidence: exact.
 // 0x477970 init_ccmd_geom_avoid (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern console_command ccmd_geom_avoid;
-#else
 console_command ccmd_geom_avoid("geom_avoid", "Toggles Camera_geometry_avoidance", cmd_geom_avoid);   // 0x22e4b00
-#endif   // data-to-rust
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_geom_avoid cpp_cmd_geom_avoid
-#endif
 // 0x477990  Confidence: exact (the console's bool command macro; nothing reads the variable).
 void cmd_geom_avoid()
 {
@@ -169,28 +125,12 @@ void cmd_geom_avoid()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_geom_avoid
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x477a50 init_ccmd_mlook_sensitivity_thunk (jmp; entry 231). Confidence: exact.
 // 0x477a60 init_ccmd_mlook_sensitivity (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern console_command ccmd_mlook_sensitivity;
-#else
 console_command ccmd_mlook_sensitivity("mlook_sensitivity", "Sets the sensitivity value for mouse look.",
                                        cmd_mlook_sensitivity);   // 0x22e4ae0
-#endif   // data-to-rust
-#ifdef RUST_DATA_PARTY_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(camera)
-#endif
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_mlook_sensitivity cpp_cmd_mlook_sensitivity
-#endif
 // 0x477a80  Confidence: exact.
 void cmd_mlook_sensitivity()
 {
@@ -205,13 +145,8 @@ void cmd_mlook_sensitivity()
     if (doing_help_for_comand)
         print_to_console("Sets the mouse look sensitivity.  Higher values cause higher sensitivity.\n", 0);
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_mlook_sensitivity
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- the camera -------------------------------------------------------------------------------------
-#ifndef RUST_CAMERA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // D8902: float clamps through by-value inline functions (D7500): the value stays on the FPU (`fcom`, then
 // `fstp st(0); fld c` when it is clamped), which the vsdk.h min / max macros do not give. Names ours.
 static inline float cam_max(float a, float b) { return a > b ? a : b; }
@@ -1090,67 +1025,3 @@ void camera::set_sequence_transform(vector3 *origin, matrix3 *orient)
     }
 }
 
-#ifdef RUST_CAMERA
-// The C++ reference bodies for modern/rust_camera.cpp (the Rust port, round 1): one extern "C" entry point per
-// member, on the same object (cpp_camera is class camera under another name). Not original code.
-#include <new>
-extern "C" {
-void cpp_camera_ctor(void *c) { new (c) cpp_camera(); }
-void cpp_camera_dtor(void *c) { ((cpp_camera *)c)->~cpp_camera(); }
-void cpp_camera_free_sequence(void *c) { ((cpp_camera *)c)->free_sequence(); }
-void cpp_camera_apply_input_deltas(void *c) { ((cpp_camera *)c)->apply_input_deltas(); }
-void cpp_camera_auto_rotate_update(void *c) { ((cpp_camera *)c)->auto_rotate_update(); }
-void cpp_camera_compute_eye_pos(void *c, vector3 *out) { *out = ((cpp_camera *)c)->compute_eye_pos(); }
-void cpp_camera_get_target_offset(void *c, vector3 *out) { *out = ((cpp_camera *)c)->get_target_offset(); }
-void cpp_camera_update_orientation(void *c) { ((cpp_camera *)c)->update_orientation(); }
-void cpp_camera_update_eye_position(void *c) { ((cpp_camera *)c)->update_eye_position(); }
-void cpp_camera_approach_value_c(float *value, float *velocity, float accel, float dt, float target)
-{
-    cpp_camera_approach_value(value, velocity, accel, dt, target);
-}
-void cpp_camera_add_occluder(void *c, vector3 *a, int lobj_index, int start_count, float radius)
-{
-    ((cpp_camera *)c)->add_occluder(a, lobj_index, start_count, radius);
-}
-bool cpp_camera_find_occluders(void *c, vector3 *a, vector3 *b, float radius) { return ((cpp_camera *)c)->find_occluders(a, b, radius); }
-void cpp_camera_smooth_height(void *c, float h) { ((cpp_camera *)c)->smooth_height(h); }
-void cpp_camera_auto_view_update(void *c) { ((cpp_camera *)c)->auto_view_update(); }
-void cpp_camera_get_state(void *c, uint *out) { ((cpp_camera *)c)->get_state(out); }
-void cpp_camera_set_state(void *c, const uint *in) { ((cpp_camera *)c)->set_state(in); }
-void cpp_camera_view_high(void *c) { ((cpp_camera *)c)->view_high(); }
-void cpp_camera_view_low(void *c) { ((cpp_camera *)c)->view_low(); }
-void cpp_camera_frame(void *c) { ((cpp_camera *)c)->frame(); }
-void cpp_camera_level_reset_c() { cpp_camera_level_reset(); }
-void cpp_camera_leave_level_c() { cpp_camera_leave_level(); }
-void cpp_camera_update_target_pos(void *c) { ((cpp_camera *)c)->update_target_pos(); }
-void cpp_camera_snap_to_target(void *c, bool update_target, bool full) { ((cpp_camera *)c)->snap_to_target(update_target, full); }
-void cpp_camera_reset_default(void *c) { ((cpp_camera *)c)->reset_default(); }
-void cpp_camera_set_height(void *c, float h) { ((cpp_camera *)c)->set_height(h); }
-void cpp_camera_set_target(void *c, Character *ch) { ((cpp_camera *)c)->set_target(ch); }
-void cpp_camera_copy_follow_view(void *c) { ((cpp_camera *)c)->copy_follow_view(); }
-void cpp_camera_set_input(void *c, float y, float z, float e) { ((cpp_camera *)c)->set_input(y, z, e); }
-void cpp_camera_free_look_update(void *c) { ((cpp_camera *)c)->free_look_update(); }
-void cpp_camera_start_sequence(void *c, cutscene_camera_sequence *seq) { ((cpp_camera *)c)->start_sequence(seq); }
-void cpp_camera_cut_to_view_stub(void *c, vector3 *pos, matrix3 *orient, float d, float a, float b)
-{
-    ((cpp_camera *)c)->cut_to_view_stub(pos, orient, d, a, b);
-}
-void cpp_camera_update_sequence(void *c) { ((cpp_camera *)c)->update_sequence(); }
-bool cpp_camera_enemy_near_leader(void *c) { return ((cpp_camera *)c)->enemy_near_leader(); }
-void cpp_camera_set_follow_flags(void *c, bool a, bool b) { ((cpp_camera *)c)->set_follow_flags(a, b); }
-void cpp_camera_resume_follow(void *c) { ((cpp_camera *)c)->resume_follow(); }
-void cpp_camera_push_state(void *c) { ((cpp_camera *)c)->push_state(); }
-void cpp_camera_pop_state(void *c) { ((cpp_camera *)c)->pop_state(); }
-void cpp_camera_end_sequence(void *c, bool restore) { ((cpp_camera *)c)->end_sequence(restore); }
-void cpp_camera_set_view_params(void *c, float d, float e, float z, float lh, float eo) { ((cpp_camera *)c)->set_view_params(d, e, z, lh, eo); }
-void cpp_camera_set_default_view_params(void *c, float d, float e, float z, float lh, float eo)
-{
-    ((cpp_camera *)c)->set_default_view_params(d, e, z, lh, eo);
-}
-void cpp_camera_sync_yaw_to_target(void *c) { ((cpp_camera *)c)->sync_yaw_to_target(); }
-void cpp_camera_set_mode(void *c, int m) { ((cpp_camera *)c)->set_mode(m); }
-bool cpp_camera_cycle_mode(void *c) { return ((cpp_camera *)c)->cycle_mode(); }
-void cpp_camera_set_sequence_transform(void *c, vector3 *origin, matrix3 *orient) { ((cpp_camera *)c)->set_sequence_transform(origin, orient); }
-}
-#endif // RUST_CAMERA
-#endif // RUST_CAMERA_RETIRED

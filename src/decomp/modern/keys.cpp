@@ -26,20 +26,8 @@
 #include "experimental/experimental.h"
 #endif
 
-#if defined(MODERN_BUILD) && !defined(RUST_HOST_KEYS_RETIRED)
+#if defined(MODERN_BUILD)
 
-#ifdef RUST_HOST_KEYS
-// Round 14 stage 2 (2026-12-22, src/rust/notes/keys_host.md): the public names are modern/rust_host_keys.cpp's, which picks
-// the Rust or these C++ reference bodies with [Debug] RustHost. Inside this file the calls stay on the C++ side.
-#define modern_keys_init cpp_modern_keys_init
-#define modern_key_bind cpp_modern_key_bind
-#define modern_key_physical cpp_modern_key_physical
-#define modern_mouse_button cpp_modern_mouse_button
-#define modern_key_mark_raw cpp_modern_key_mark_raw
-#define modern_keys_agent_speed cpp_modern_keys_agent_speed
-#define modern_keys_speed_active cpp_modern_keys_speed_active
-#define modern_keys_speed_badge cpp_modern_keys_speed_badge
-#endif
 
 #ifndef WM_XBUTTONDOWN   // VC6's headers (the 32-bit clang build) predate the side buttons
 #define WM_XBUTTONDOWN 0x020B

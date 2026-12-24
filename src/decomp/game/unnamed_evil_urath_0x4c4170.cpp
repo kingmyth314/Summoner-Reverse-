@@ -38,14 +38,6 @@
 #include "vsdk/math/matrix.h"
 #include "summoner/summoner.h"
 
-// The Rust port, round 4 (64-bit player build with tools/link-build.mjs --rust / --rust-check;
-// engine/rust/late_bosses_rust.h, src/rust/notes/late_bosses.md): each function below sits in a window that
-// renames its definition to the C++ reference cpp_<name> (the ai_state members become members of ai_state_lb_cpp),
-// while the calls in the bodies keep the public names, which modern/rust_late_bosses.cpp defines. Nothing changes
-// without RUST_LATE_BOSSES.
-#ifdef RUST_LATE_BOSSES
-#include "engine/rust/late_bosses_rust.h"
-#endif
 
 #define AIS_URATH_LEAP_START 0x23     // names ours
 #define AIS_URATH_LEAP_RISE  0x24
@@ -60,53 +52,16 @@
 #define CF_URATH_LEAPING  0x1008      // Character +0x320 bits set for the leap (CF_HIDDEN | 0x1000)
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern int evil_urath_248bd00;
-extern int evil_urath_248bd04;
-extern unsigned int evil_urath_leap_flags;
-extern bool evil_urath_combat_enabled;
-#else
 int  evil_urath_248bd00;              // 0x248bd00 1 at load, never read
 int  evil_urath_248bd04;              // 0x248bd04 0 at load, never read
 unsigned int evil_urath_leap_flags;   // 0x248bd08
 bool evil_urath_combat_enabled;       // 0x248bd0c
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern boss_threat evil_urath_threat_table[BOSS_MAX_THREATS];
-#else
 boss_threat evil_urath_threat_table[BOSS_MAX_THREATS];   // 0x248bd10
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern boss_attack evil_urath_unused_moves[BOSS_MAX_OFFENSE_POINTS];
-extern boss_attack *evil_urath_current_move;
-extern int evil_urath_pending_mode;
-extern int evil_urath_target_handle;
-#else
 boss_attack evil_urath_unused_moves[BOSS_MAX_OFFENSE_POINTS];   // 0x248bd88 never accessed
 boss_attack *evil_urath_current_move; // 0x248bec8 only cleared
 int  evil_urath_pending_mode;         // 0x248becc
 int  evil_urath_target_handle;        // 0x248bed0
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern GameTimer evil_urath_attack_timer;
-#else
 GameTimer evil_urath_attack_timer;    // 0x248bed4
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern navpoint *evil_urath_leap_target;
-extern navpoint *evil_urath_teleports_a[3];
-extern navpoint *evil_urath_teleports_b[3];
-extern navpoint *evil_urath_teleports_c[3];
-extern int evil_urath_248bf00[2];
-extern float evil_urath_leap_rise_speed;
-extern float evil_urath_leap_fall_speed;
-extern float evil_urath_leap_height;
-extern float evil_urath_leap_start_y;
-extern float evil_urath_leap_peak_y;
-extern int evil_urath_casting_spell;
-extern int evil_urath_cast_anim;
-extern int evil_urath_248bf24;
-#else
 navpoint *evil_urath_leap_target;     // 0x248bed8
 navpoint *evil_urath_teleports_a[3];  // 0x248bedc "$balc01_01".."03"
 navpoint *evil_urath_teleports_b[3];  // 0x248bee8 "$temple_01".."03"
@@ -120,7 +75,6 @@ float evil_urath_leap_peak_y;         // 0x248bf18 the horizontal distance at wh
 int  evil_urath_casting_spell;        // 0x248bf1c
 int  evil_urath_cast_anim;            // 0x248bf20
 int  evil_urath_248bf24;              // 0x248bf24 never accessed
-#endif   // data-to-rust
 // ccmd_urath_combat 0x248bf28 is defined with its initialiser below.
 
 // 0x4c4170  Confidence: exact. static_init_evil_urath_timers: "jmp 0x4c4180" (initialiser entry 325).
@@ -129,33 +83,15 @@ int  evil_urath_248bf24;              // 0x248bf24 never accessed
 
 // 0x4c41b0  Confidence: exact. static_init_ccmd_urath_combat: "jmp 0x4c41c0" (entry 326).
 // 0x4c41c0  Confidence: exact. init_ccmd_urath_combat (console_command constructor).
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_urath_combat;
-#else
 console_command ccmd_urath_combat("urath_combat", "Sets urath in combat state", cmd_urath_combat);   // 0x248bf28
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_evil_urath (src/rust/pathfinding/src/startup/evil_urath.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(evil_urath)
-#endif
 
-#ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LATE_BOSSES
-#define cmd_urath_combat cpp_cmd_urath_combat
-#endif
 // 0x4c41e0  Confidence: exact.
 void cmd_urath_combat()
 {
     evil_urath_combat_enabled = true;
     print_to_console("Setting urath' ai state to combat\n", 0);
 }
-#ifdef RUST_LATE_BOSSES
-#undef cmd_urath_combat
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_leap_check_path cpp_evil_urath_leap_check_path
-#endif
 // 0x4c4200  Confidence: exact (start and end constructed in place, the wall count in a local, D10303). True
 // when a nav wall of the boss's size class crosses the line from the boss to the leap target (x/z). *dist
 // gets the distance to the crossing; it is written for every crossing, so it holds the last one found,
@@ -198,13 +134,7 @@ bool evil_urath_leap_check_path(Character *boss, int layer, float *dist)
         return true;
     return false;
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_leap_check_path
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_pick_teleport_point cpp_evil_urath_pick_teleport_point
-#endif
 // 0x4c4380  Confidence: exact. Going up: balcony 1 or 2 (frand above 0.5: balcony 1); coming down: the temple.
 void evil_urath_pick_teleport_point()
 {
@@ -217,14 +147,7 @@ void evil_urath_pick_teleport_point()
     if (evil_urath_leap_flags & URATH_COMING_DOWN)
         evil_urath_leap_target = evil_urath_teleports_b[rand() % 3];
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_pick_teleport_point
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_cast_spell cpp_evil_urath_cast_spell
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c43f0  Confidence: exact (as machival_cast_spell with category 7 only).
 void ai_state::evil_urath_cast_spell(int spell, Character *target)
 {
@@ -241,14 +164,7 @@ void ai_state::evil_urath_cast_spell(int spell, Character *target)
     evil_urath_cast_anim = owner->cur_anim;
     evil_urath_casting_spell = spell;
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_cast_spell
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_filter_target cpp_evil_urath_filter_target
-#endif
 // 0x4c4470  Confidence: exact. boss_target_filter_dispatch case 0xb1. Flags: 0x20 paralysed, 0x10
 // poisoned, 2 blind, 4 silenced, 8 cursed, 0x40 farther than 3.5, 1 its threat record's [2] / [3] above
 // 0.25. The threat search reads the candidate's handle before the NULL test (NOTES, game bugs).
@@ -281,13 +197,7 @@ void evil_urath_filter_target(Character *boss, boss_target *t)
     if (threat && threat->threat[2] / threat->threat[3] > 0.25f)
         t->flags |= 1;
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_filter_target
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define boss_target_list_find_b cpp_boss_target_list_find_b
-#endif
 // 0x4c4580  Confidence: exact. The unit's own copy of boss_target_list_find (0x4c3c70): a file-static or
 // header function in the original, not merged by the linker.
 int boss_target_list_find_b(boss_target *list, int count, int handle)
@@ -300,37 +210,18 @@ int boss_target_list_find_b(boss_target *list, int count, int handle)
     }
     return -1;
 }
-#ifdef RUST_LATE_BOSSES
-#undef boss_target_list_find_b
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_load_hook cpp_evil_urath_load_hook
-#endif
 // folded (0x40acc0, empty_frame_hook_40acc0)  Confidence: likely. The empty call of evil_urath_boss_load
 // (no arguments pushed); name ours.
 void evil_urath_load_hook()
 {
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_load_hook
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_unload cpp_evil_urath_unload
-#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_ai_unload case 0xb1 (boss_ai.h: folded).
 void evil_urath_unload()
 {
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_unload
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_boss_load cpp_evil_urath_boss_load
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c45b0  Confidence: exact. No table file and no offense points: the boss only casts. AP 10000.
 void ai_state::evil_urath_boss_load()
 {
@@ -351,14 +242,7 @@ void ai_state::evil_urath_boss_load()
     evil_urath_cast_anim = -1;
     evil_urath_casting_spell = -1;
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_boss_load
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_find_teleports cpp_evil_urath_find_teleports
-#endif
 // 0x4c4640  Confidence: exact.
 void evil_urath_find_teleports()
 {
@@ -378,14 +262,7 @@ void evil_urath_find_teleports()
         evil_urath_teleports_c[i] = navpoint_find(name);
     }
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_find_teleports
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_hold_height cpp_evil_urath_hold_height
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c46f0  Confidence: exact. The second call of boss_ai_check_stage case 0xb1: during the leap the
 // height is the script's, not the floor's.
 void ai_state::evil_urath_hold_height()
@@ -393,15 +270,7 @@ void ai_state::evil_urath_hold_height()
     if (submode == AIS_URATH_LEAP_RISE || submode == AIS_URATH_LEAP_TRAVEL || submode == AIS_URATH_LEAP_LAND)
         owner->pos.y = evil_urath_leap_height;
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_hold_height
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_ai_idle cpp_evil_urath_ai_idle
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c4710  Confidence: exact. boss_ai_idle_dispatch case 0xb1 (the combat flag: console, TempleInt2
 // script). Clears Character flag 0x1000 when the fight starts.
 void ai_state::evil_urath_ai_idle()
@@ -416,15 +285,7 @@ void ai_state::evil_urath_ai_idle()
         enter_combat();
     }
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_ai_idle
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_ai_frame cpp_evil_urath_ai_frame
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c4760  Confidence: exact (the sub-mode switch is a plain table of 4, 0x4c47d0).
 void ai_state::evil_urath_ai_frame()
 {
@@ -454,30 +315,14 @@ void ai_state::evil_urath_ai_frame()
         break;
     }
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_ai_frame
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_check_stage cpp_evil_urath_check_stage
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c47e0  Confidence: exact. boss_ai_check_stage case 0xb1: no HP stages, only the end of a cast.
 void ai_state::evil_urath_check_stage()
 {
     if (evil_urath_casting_spell != -1 && owner->move_finished(evil_urath_cast_anim))
         evil_urath_casting_spell = -1;
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_check_stage
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_ai_leap_start cpp_evil_urath_ai_leap_start
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c4810  Confidence: exact. From the floor the boss goes up, from a balcony down (remembering the
 // floor height first).
 void ai_state::evil_urath_ai_leap_start()
@@ -499,15 +344,7 @@ void ai_state::evil_urath_ai_leap_start()
     evil_urath_pick_teleport_point();
     set_mode(AI_STATE_COMBAT, AIS_URATH_LEAP_RISE);
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_ai_leap_start
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_ai_leap_rise cpp_evil_urath_ai_leap_rise
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c4870  Confidence: exact (the speed formulas follow the x87 order; if / else with the distance local in each
 // branch gives the binary's frame, D12701). The boss rises 2 units per second
 // (to 2 above the target, or above the floor it left) while it turns to the target. Going up, the
@@ -575,15 +412,7 @@ void ai_state::evil_urath_ai_leap_rise()
         set_mode(AI_STATE_COMBAT, AIS_URATH_LEAP_TRAVEL);
     }
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_ai_leap_rise
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_ai_leap_travel cpp_evil_urath_ai_leap_travel
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c4ad0  Confidence: exact (if / else, not an early return: the binary's frame, D12701). Forward at the horizontal
 // speed; going up the height keeps rising to its top, coming down it falls (at the fall speed, not below 2 above the target) once the remaining distance
 // is under leap_peak_y. Past the target (behind the facing) the landing starts.
@@ -617,15 +446,7 @@ void ai_state::evil_urath_ai_leap_travel()
         }
     }
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_ai_leap_travel
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_ai_leap_land cpp_evil_urath_ai_leap_land
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c4ca0  Confidence: exact (facing assigned from the sum: the copy through a temporary, D10302). Sinks 2 units per second to the target's height while turning to the
 // navpoint's heading; then the boss is on the floor or a balcony again (sub-mode -1).
 void ai_state::evil_urath_ai_leap_land()
@@ -657,15 +478,7 @@ void ai_state::evil_urath_ai_leap_land()
     evil_urath_leap_target = NULL;
     set_mode(AI_STATE_COMBAT, -1);
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_ai_leap_land
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_ai_select_action cpp_evil_urath_ai_select_action
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c4db0  Confidence: exact (the HP band ladder shares the leap tail; the spell switch is a table of 7,
 // at 0x4c50ec; D21904: the no-target pick goes to the later `return 0`, written in the hidden test's block
 // after a separate NULL test, as the binary shares it). HP 80-60 % and 40-20 %: on a balcony, 60-40 % and below 20 %: on the floor; otherwise a leap.
@@ -789,20 +602,9 @@ no_target:
     evil_urath_cast_spell(spell, t);
     return 1;
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_ai_select_action
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define evil_urath_set_attack_timer cpp_evil_urath_set_attack_timer
-#endif
 // 0x4c5110  Confidence: exact.
 void evil_urath_set_attack_timer(int min_ms, int max_ms)
 {
     evil_urath_attack_timer.SetTimeout(min_ms + (int)(frand() * (max_ms - min_ms)));
 }
-#ifdef RUST_LATE_BOSSES
-#undef evil_urath_set_attack_timer
-#endif
-#endif // RUST_LATE_BOSSES_RETIRED

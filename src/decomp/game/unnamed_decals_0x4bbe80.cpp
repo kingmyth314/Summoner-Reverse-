@@ -27,29 +27,10 @@
 #include "vsdk/math/vector.h"
 #include "vsdk/math/ix.h"
 #include "vsdk/vfile/file.h"
-#ifdef RUST_SCENE_EFFECTS
-#include "engine/rust/scene_effects_rust.h"   // the reference classes of the windows below
-#endif
 
 // ---- .bss ---------------------------------------------------------------------------------------------
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern decal_node decal_nodes[MAX_DECALS];
-#else
 decal_node decal_nodes[MAX_DECALS];   // 0x2480948
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern decal_record decal_records[MAX_DECALS];
-#else
 decal_record decal_records[MAX_DECALS];   // 0x2480a48 (init_decal_records)
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern gr_vertex decal_verts[MAX_DECALS];
-extern int decal_2483548;
-extern decal_record *decal_free;
-extern decal_record *decal_active;
-extern decal_node *decal_age;
-extern gr_vertex *decal_vert_ptrs[MAX_DECALS];
-#else
 gr_vertex decal_verts[MAX_DECALS];    // 0x2482f48
 int decal_2483548;                    // 0x2483548
 decal_record *decal_free;             // 0x248354c
@@ -67,7 +48,6 @@ gr_vertex *decal_vert_ptrs[MAX_DECALS] = {   // 0x59daf0
     &decal_verts[24], &decal_verts[25], &decal_verts[26], &decal_verts[27],
     &decal_verts[28], &decal_verts[29], &decal_verts[30], &decal_verts[31],
 };
-#endif   // data-to-rust
 
 // 0x4bbe80  Confidence: exact. static_init_decal_records: "jmp 0x4bbe90" (initialiser entry 314).
 // 0x4bbe90  Confidence: exact. init_decal_records: decal_record() for the 32 records (stride 0x128), the
@@ -77,12 +57,6 @@ gr_vertex *decal_vert_ptrs[MAX_DECALS] = {   // 0x59daf0
 // construction code that the compiler still registers; which definition (decal_verts: gr_vertex has no
 // constructor here, D1605) is not known.
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_C(decal_record)
-#define decal_record decal_record_ol_cpp
-#endif
 // 0x4bbed0  Confidence: exact. The members' constructors run first (GameTimer at +0, the projector at +0x38).
 decal_record::decal_record()
 {
@@ -92,15 +66,7 @@ decal_record::decal_record()
     clipped = 0;
     in_use = 0;
 }
-#ifdef RUST_OBJECT_LIFE
-#undef decal_record
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SCENE_EFFECTS
-#define decal_build_clip_planes cpp_decal_build_clip_planes
-#endif
 // 0x4bbf10  Confidence: likely (the vector temporaries; the radius through vector3 operators, D9805). The
 // decal frame: normal u x v; depth = normal * sqrt(larger of |u|^2, |v|^2) * depth; six planes: +u (the
 // frame plane, v coordinate), -u, +v (u coordinate), -v, +depth, -depth.
@@ -156,60 +122,30 @@ void decal_build_clip_planes(decal_record *d, const vector3 *pos, const vector3 
     d->proj.add_plane(plane(&(-1.0f * d->normal), &(d->pos - depth)));
 #endif
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef decal_build_clip_planes
-#endif
 
 // 0x4bc290  Confidence: exact. vector3__len: the COMDAT of the inline vector3::len (vsdk/math/vector.h),
 // emitted here for the out-of-line calls above; not written again.
 
-#ifdef RUST_SCENE_EFFECTS
-#define set_frame cpp_set_frame
-#define decal_record decal_record_se_cpp
-#endif
 // 0x4bc2c0  Confidence: exact.
 void decal_record::set_frame(const plane &p)
 {
     proj.set(&pos, radius, p);
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef set_frame
-#undef decal_record
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define set_u_axis cpp_set_u_axis
-#define decal_record decal_record_se_cpp
-#endif
 // 0x4bc2e0  Confidence: exact (VC6 byte match, match14; was exact).
 void decal_record::set_u_axis(float scale)
 {
     u_plane = proj.num_planes - 1;
     u_scale = scale;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef set_u_axis
-#undef decal_record
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define set_v_axis cpp_set_v_axis
-#define decal_record decal_record_se_cpp
-#endif
 // 0x4bc300  Confidence: exact (VC6 byte match, match14; was exact).
 void decal_record::set_v_axis(float scale)
 {
     v_plane = proj.num_planes - 1;
     v_scale = scale;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef set_v_axis
-#undef decal_record
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define decal_place cpp_decal_place
-#endif
 // 0x4bc320  Confidence: exact (VC6 byte match, m-1021e w20, D24100: the recycle test on the global decal_free,
 // the removal through `pn = &decal_free->next` (kept in EDI), the lifetime stored through a record pointer copy
 // and the age-ring record taken inside the lifetime test; with D22001: the head removal written out without the
@@ -285,13 +221,7 @@ int decal_place(int bitmap, const vector3 *pos, const vector3 *u, const vector3 
     plist_append(decal_age, node);
     return index;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef decal_place
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define decal_recycle cpp_decal_recycle
-#endif
 // 0x4bc560  Confidence: exact. Off the active and age rings, onto the free ring.
 void decal_recycle(decal_record *d, decal_node *n)
 {
@@ -300,13 +230,7 @@ void decal_recycle(decal_record *d, decal_node *n)
     plist_append(decal_free, d);
     d->in_use = 0;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef decal_recycle
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define decals_reset cpp_decals_reset
-#endif
 // 0x4bc640  Confidence: exact (VC6 byte match, m-1020, D11103: plist_append written out with the prev store
 // through a volatile lvalue, which keeps it above the next store as in the binary; D11305 device).
 void decals_reset()
@@ -330,13 +254,7 @@ void decals_reset()
         d->in_use = 0;
     }
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef decals_reset
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define decals_draw_for_lobj cpp_decals_draw_for_lobj
-#endif
 // 0x4bc6b0  Confidence: likely (D9806; VC6: same length, the frame and every x87 instruction as the binary; two
 // scheduling differences left: the tri[2].z store and the operands of one commutative fmul). The exception
 // frame is a profile_label (FuncInfo 0x584580, one unwind action: funclet 0x57cbd0 calls 0x434650). For every
@@ -444,13 +362,7 @@ void decals_draw_for_lobj(int lobj_index, const vector3 *verts)
         d = next;
     } while (d);
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef decals_draw_for_lobj
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define decals_collect_for_lobj cpp_decals_collect_for_lobj
-#endif
 // 0x4bcbb0  Confidence: exact (VC6 byte match, m-1020: a top-tested `while (d)` walk whose step is
 // `d = d->next != decal_active ? d->next : NULL`, as decals_recycle_unused, D11100; with D10902's unsigned
 // count test and bool bit read). Every touching decal counts, the list takes the first 0x40.
@@ -472,13 +384,7 @@ int decals_collect_for_lobj(lobj *lo, projector_record **out, int *count)
     }
     return found;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef decals_collect_for_lobj
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define decals_recycle_unused cpp_decals_recycle_unused
-#endif
 // 0x4bcc20  Confidence: exact (VC6 byte match, m-1020: the walk is guarded by a test of the list head,
 // `if (decal_active) while (d)`, D11100; the binary tests the loaded head before copying it to d).
 // The one-frame decals (lifetime 0) go back to the free ring after the draw.
@@ -499,26 +405,12 @@ void decals_recycle_unused()
         d = next;
     }
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef decals_recycle_unused
-#endif
-#endif // RUST_SCENE_EFFECTS_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_C(s3d_geom_block)
-#define s3d_geom_block s3d_geom_block_ol_cpp
-#endif
 // 0x4bcd40  Confidence: exact.
 s3d_geom_block::s3d_geom_block()
 {
     clear();
 }
-#ifdef RUST_OBJECT_LIFE
-#undef s3d_geom_block
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x4bcd50  Confidence: exact (VC6 byte match, match23; was likely; delete[] calls 0x512570 like the other units' array deletes, D200).
 // 0x4bcd90  Confidence: unsure (its origin). s3d_geom_block__dtor_thunk: "jmp 0x4bcd50", the address the
@@ -535,11 +427,6 @@ s3d_geom_block::~s3d_geom_block()
     }
 }
 
-#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SCENE_EFFECTS
-#define clear cpp_clear
-#define s3d_geom_block s3d_geom_block_se_cpp
-#endif
 // 0x4bcda0  Confidence: exact (store order 4, 8, 0xc, 0, 0x10).
 void s3d_geom_block::clear()
 {
@@ -549,14 +436,7 @@ void s3d_geom_block::clear()
     _unk00 = NULL;
     _unk10 = 0;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef clear
-#undef s3d_geom_block
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define s3d_geom_block s3d_geom_block_se_cpp
-#endif
 // 0x4bcdc0  Confidence: exact (VC6 byte match, match23; was likely). Reads once (+0x04 still NULL): three counts, then _unk08 12-byte entries
 // and _unk10 ushorts.
 void s3d_geom_block::read(File *f)
@@ -575,7 +455,3 @@ void s3d_geom_block::read(File *f)
         f->read(_unk00, _unk10 * 2, 0, 0);
     }
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef s3d_geom_block
-#endif
-#endif // RUST_SCENE_EFFECTS_RETIRED

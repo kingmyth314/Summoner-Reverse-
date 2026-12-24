@@ -36,48 +36,12 @@
 #include "summoner/summoner.h"
 #include "summoner/interface/interface.h"
 
-#ifdef RUST_FILES
-// The Rust port, round 7 (module files): the C++ reference bodies are renamed in windows below; in --rust-check
-// this unit's world calls go to the glue's recorder (modern/rust_files.cpp, "Check mode"). Not original code.
-#include "engine/rust/files_rust.h"
-#ifdef RUST_FILES_CHECK
-#define GetCurrentDirectoryA files_w_GetCurrentDirectoryA
-#define SetCurrentDirectoryA files_w_SetCurrentDirectoryA
-#define GetDriveTypeA files_w_GetDriveTypeA
-#define GetVolumeInformationA files_w_GetVolumeInformationA
-#undef _findfirst
-#define _findfirst files_w_findfirst
-#define _findclose files_w_findclose
-#define fopen files_w_fopen
-#define fclose files_w_fclose
-#define MessageBoxA files_w_MessageBoxA
-#define exit files_w_exit
-#define os_poll files_w_os_poll
-#define timer_wait files_w_timer_wait
-#define key_inkey files_w_key_inkey
-#define gr_get_string_size files_w_gr_get_string_size
-#define gr_screen_width files_w_gr_screen_width
-#define gr_screen_height files_w_gr_screen_height
-#define gr_clear files_w_gr_clear
-#define ui_draw_text_box files_w_ui_draw_text_box
-#define gr_string(x, y, s, f, m) files_w_gr_string(x, y, s, f)
-#define gr_flip files_w_gr_flip
-#endif
-#endif
 
 #define CD_NUM_DRIVES 26              // 'A'..'Z' (cmp ebx, 0x1a)
 
 // ---- .bss ---------------------------------------------------------------------------------------------
-#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
-extern char cd_root[64];
-#else
 char cd_root[64];                     // 0x60ad7c
-#endif   // data-to-rust
 
-#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILES
-#define cd_find_drive cpp_cd_find_drive
-#endif
 // 0x43e660  Confidence: unsure (the three patched branches, see the file comment; the rest likely: the
 // `found` flag is stored only on the SUMMONER_1 path, the other matches jump straight into the found
 // block, so `found` is dead after it and that block cannot loop). The volume label read by
@@ -97,7 +61,7 @@ int cd_find_drive(const char *volume)
 
     result = -1;
     found = 0;
-#if defined(RUST_FILES) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settled (round 7, files): cwd stays unwritten when the current directory does not fit; SetCurrentDirectoryA reads it.
     memset(cwd, 0, sizeof(cwd));
 #endif
@@ -161,13 +125,7 @@ int cd_find_drive(const char *volume)
     SetCurrentDirectoryA(cwd);
     return result;
 }
-#ifdef RUST_FILES
-#undef cd_find_drive
-#endif
 
-#ifdef RUST_FILES
-#define cd_select_drive cpp_cd_select_drive
-#endif
 // 0x43e8a0  Confidence: exact. The message only goes to a stack buffer (the debug print is compiled out).
 int cd_select_drive()
 {
@@ -179,13 +137,7 @@ int cd_select_drive()
         sprintf(msg, "Using %s for Summoner CD\n", cd_root);
     return ok;
 }
-#ifdef RUST_FILES
-#undef cd_select_drive
-#endif
 
-#ifdef RUST_FILES
-#define cd_set_root cpp_cd_set_root
-#endif
 // 0x43e8e0  Confidence: likely (differs under cl 8966, match24; was exact) (unpatched format "%c:\", see the file comment).
 int cd_set_root(int drive)
 {
@@ -203,13 +155,7 @@ int cd_set_root(int drive)
     file_set_cd_root(cd_root);
     return 1;
 }
-#ifdef RUST_FILES
-#undef cd_set_root
-#endif
 
-#ifdef RUST_FILES
-#define cd_has_level_data cpp_cd_has_level_data
-#endif
 // 0x43e940  Confidence: exact. Sprintf onto its own source: path is both the format argument and the
 // destination.
 int cd_has_level_data()
@@ -226,13 +172,7 @@ int cd_has_level_data()
     }
     return 0;
 }
-#ifdef RUST_FILES
-#undef cd_has_level_data
-#endif
 
-#ifdef RUST_FILES
-#define CdCheck cpp_CdCheck
-#endif
 // 0x43e9b0  Confidence: exact (VC6 byte match, match24; was likely) (the while loop is rotated: the first test before it, `jl` back at its
 // end). MB_OKCANCEL | MB_SETFOREGROUND | MB_TOPMOST (0x50001); Cancel (IDCANCEL) exits. Timeslip's
 // dinput.dll turns the jge at 0x43e9cb into a jmp (docs/patches/timeslip.md).
@@ -255,13 +195,7 @@ void CdCheck()
     }
     cd_set_root(drive);
 }
-#ifdef RUST_FILES
-#undef CdCheck
-#endif
 
-#ifdef RUST_FILES
-#define cd_prompt_disc2 cpp_cd_prompt_disc2
-#endif
 // 0x43ea20  Confidence: exact (the box is centred horizontally only: y = height / 2 is its top edge; the
 // text is re-read from the string table every pass). Esc exits; 300 ms per poll. D18300: a do / while on
 // drive < 0 with the body under if (drive < 0) keeps the loop test at the top (a for (;;) with a break rotates it).
@@ -293,7 +227,3 @@ void cd_prompt_disc2()
     } while (drive < 0);
     cd_set_root(drive);
 }
-#ifdef RUST_FILES
-#undef cd_prompt_disc2
-#endif
-#endif // RUST_FILES_RETIRED

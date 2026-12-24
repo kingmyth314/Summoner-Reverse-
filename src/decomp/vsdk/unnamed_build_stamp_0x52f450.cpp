@@ -18,27 +18,13 @@
 #include "vsdk/ui/ui.h"
 #include "vsdk/os/vstring.h"
 
-#ifdef RUST_FILES
-// The Rust port, round 7 (module files): the C++ reference bodies are renamed in windows below; in --rust-check
-// this unit's world calls go to the glue's recorder (modern/rust_files.cpp, "Check mode"). Not original code.
-#include "engine/rust/files_rust.h"
-#ifdef RUST_FILES_CHECK
-#define time files_w_time
-#endif
-#endif
 
-#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // ---- .data (0x5a9604-0x5a966f) --------------------------------------------------------------------
 int build_stamp_checksum = 0x01010101;   // 0x5a9604
 long build_stamp_expiry = 0x02020202;    // 0x5a9608
 // 0x5a960c. The size is 69 to 72 (the first literal follows at 0x5a9654, 4-aligned); 72 assumed (D4204).
 char build_stamp_name[72] = "Read the Foundation Novels from Asimov.  I liked them.";
-#endif // RUST_FILES_RETIRED
 
-#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILES
-#define build_stamp_check cpp_build_stamp_check
-#endif
 // 0x52f450  Confidence: exact (VC6 8966 byte match: one result variable, 3 set before the test, one return; D12300; the memcmp / strlen intrinsics on the placeholder literals, each written
 // twice as the two copies in .data show; the rotate written with a carry variable). 3 = not stamped,
 // 2 = expired, 1 = the name does not match its checksum, 0 = valid.
@@ -74,29 +60,15 @@ int build_stamp_check()
     }
     return result;
 }
-#ifdef RUST_FILES
-#undef build_stamp_check
-#endif
-#endif // RUST_FILES_RETIRED
 
-#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x52f530  Confidence: exact. No caller.
 void build_stamp_get_name_String(String *out)
 {
     *out = build_stamp_name;
 }
-#endif // RUST_FILES_RETIRED
 
-#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILES
-#define build_stamp_get_name cpp_build_stamp_get_name
-#endif
 // 0x52f540  Confidence: exact. The size is not read.
 void build_stamp_get_name(char *out, int size)
 {
     strcpy(out, build_stamp_name);
 }
-#ifdef RUST_FILES
-#undef build_stamp_get_name
-#endif
-#endif // RUST_FILES_RETIRED

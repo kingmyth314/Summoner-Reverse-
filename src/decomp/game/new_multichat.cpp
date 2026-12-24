@@ -9,7 +9,6 @@
 // the input line (Enter opens it) under them. Typing past 63 characters sends the text up to the last
 // word and keeps that word in the input line; a /msg line keeps its "/msg <name>" prefix.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/gr/gr.h"
@@ -43,18 +42,12 @@ char chat_input_text[CHAT_INPUT_SIZE];        // 0x5c3290
 int chat_num_lines;                           // 0x5c32d0
 bool chat_cursor_visible;                     // 0x5c32d4
 
-#ifdef RUST_MP_SHARED
-#define chat_reset cpp_chat_reset
-#endif
 // 0x41e420  Confidence: exact.
 void chat_reset()
 {
     chat_num_lines = 0;
     chat_input_mode = 0;
 }
-#ifdef RUST_MP_SHARED
-#undef chat_reset
-#endif
 
 // 0x41e430  Confidence: exact (switch over the input mode, `sub eax, 0` / `dec eax`). Returns the key
 // unused, or what the input handlers return. Nothing is read while a message box is open.
@@ -413,4 +406,3 @@ void chat_add_line(const char *text, int type)
         chat_num_lines++;
     }
 }
-#endif // RUST_MP_STUB_RETIRED

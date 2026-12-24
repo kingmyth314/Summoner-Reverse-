@@ -39,9 +39,6 @@
 #include "summoner/summoner.h"
 #include "summoner/player/player.h"
 #include "summoner/multi/multi.h"
-#ifdef RUST_TENTACLE
-#include "engine/rust/tentacle_rust.h"
-#endif
 
 #define AIS_CLOSE_COMBAT    0x0f      // as in ai.cpp (sub-mode names 0x59ad94)
 #define AIS_GET_CLOSE       0x16
@@ -55,39 +52,15 @@
 #define CF_TENTACLE_HELD    0x1028    // Character +0x320 bits of a held victim (CF_HIDDEN | 0x20 | 0x1000)
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern move_info *tentacle_move_2;
-extern int tentacle_248c324;
-#else
 move_info *tentacle_move_2;           // 0x248c320 find_move(0, 2): the squeeze
 int  tentacle_248c324;                // 0x248c324 never accessed
-#endif   // data-to-rust
 // 0x4c6480  Confidence: exact. static_init_tentacle_records: "jmp 0x4c6490" (initialiser entry 329).
 // 0x4c6490  Confidence: likely. init_tentacle_records: the compiler's constructor of the four records
 // (vector_constructor_iterator over the five slots, then the GameTimers +0xa8, +0xc0, +0xc4, +0xc8, +0x100).
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern tentacle_info tentacle_beast_tentacles[NUM_TENTACLES];
-extern GameTimer tentacle_beast_grab_timer;
-#else
 tentacle_info tentacle_beast_tentacles[NUM_TENTACLES];   // 0x248c328
 // 0x4c6500  Confidence: exact. static_init_tentacle_beast_timer: "jmp 0x4c6510" (entry 330).
 // 0x4c6510  Confidence: exact. init_tentacle_beast_timer (a tail jump to the GameTimer constructor).
 GameTimer tentacle_beast_grab_timer;  // 0x248c768
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern bool tentacle_beast_battle_started;
-extern int tentacle_beast_grab_ready;
-extern int tentacle_beast_tentacles_lost;
-extern int tentacle_248c784;
-extern move_info *tentacle_move_1;
-extern int tentacle_beast_tentacles_up;
-extern int tentacle_last_cycled;
-extern move_info *tentacle_move_87;
-extern move_info *tentacle_move_86;
-extern tentacle_info *tentacle_beast_active_tentacle;
-extern bool tentacle_beast_loaded;
-extern bool tentacle_test_mode;
-#else
 bool tentacle_beast_battle_started;   // 0x248c76c
 int  tentacle_beast_grab_ready;       // 0x248c770
 int  tentacle_beast_tentacles_lost;   // 0x248c774
@@ -101,22 +74,11 @@ move_info *tentacle_move_86;          // 0x248c7a4 find_move(0, 0x86): the grab
 tentacle_info *tentacle_beast_active_tentacle;   // 0x248c7a8
 bool tentacle_beast_loaded;           // 0x248c7ac
 bool tentacle_test_mode;              // 0x248c7ad
-#endif   // data-to-rust
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_C(tentacle_slot)
-#define tentacle_slot tentacle_slot_ol_cpp
-#endif
 // 0x4c64f0  Confidence: exact. The GameTimer member is constructed; nothing else.
 tentacle_slot::tentacle_slot()
 {
 }
-#ifdef RUST_OBJECT_LIFE
-#undef tentacle_slot
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
 #ifdef EXPERIMENTAL_BUILD
 // EXPERIMENTAL_BUILD: tentacle TentacleGrab
@@ -151,27 +113,13 @@ tentacle_slot::tentacle_slot()
 #define EXP_TENTACLE_FLIGHT_TIMEOUT 3.0f      // s
 #define EXP_TENTACLE_FALL_LIMIT 3.0f          // below both the throw's start and its aim point
 
-// The Rust port (round 4, src/rust/notes/tentacle.md): under RUST_TENTACLE these five are shared with
-// src/rust/pathfinding/src/tentacle.rs, so they have external linkage there (engine/rust/tentacle_rust.h).
-#ifdef RUST_TENTACLE
-#define EXP_TENTACLE_DATA
-#else
 #define EXP_TENTACLE_DATA static
-#endif
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern EXP_TENTACLE_DATA int exp_tentacle_state;
-extern EXP_TENTACLE_DATA float exp_tentacle_chance;
-extern EXP_TENTACLE_DATA int exp_tentacle_trace_on;
-extern EXP_TENTACLE_DATA float exp_tentacle_throw_start_y[NUM_TENTACLES];
-extern EXP_TENTACLE_DATA float exp_tentacle_flight_time[NUM_TENTACLES];
-#else
 EXP_TENTACLE_DATA int   exp_tentacle_state = -1;         // -1 not read yet, 0 off, 1 on
 EXP_TENTACLE_DATA float exp_tentacle_chance;             // 0..1
 EXP_TENTACLE_DATA int   exp_tentacle_trace_on;
 // Per record: the throw's start height and its flight time (the fall limit and the timeout).
 EXP_TENTACLE_DATA float exp_tentacle_throw_start_y[NUM_TENTACLES];
 EXP_TENTACLE_DATA float exp_tentacle_flight_time[NUM_TENTACLES];
-#endif   // data-to-rust
 
 // The switches, read once.
 static bool exp_tentacle_on()
@@ -798,11 +746,6 @@ static void exp_tentacle_frame_hook(Character *c)
 }
 #endif // EXPERIMENTAL_BUILD
 
-#ifndef RUST_TENTACLE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_TENTACLE
-#define tentacle_beast_ai_select_action cpp_tentacle_beast_ai_select_action
-#define ai_state ai_state_tn_cpp
-#endif
 // 0x4c6520  Confidence: exact (VC6 byte match, D21804, D26200; was likely). The candidate list holds 5: a
 // held character first, then the visible party-type entities. The squeeze (move 2, chance 0.3) goes to the nearest candidate within 3 of the
 // squeeze point; else the swipe (move 1) to the first candidate within reach. The grab (move 86) is chosen
@@ -895,15 +838,7 @@ int ai_state::tentacle_beast_ai_select_action()
     }
     return 4;
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_ai_select_action
-#undef ai_state
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_start_grab cpp_tentacle_beast_start_grab
-#define ai_state ai_state_tn_cpp
-#endif
 // 0x4c6800  Confidence: exact. The grab move (0, 0x86) and sub-mode AIS_TENTACLE_GRAB; no new grab until
 // the grab timer is rearmed.
 void ai_state::tentacle_beast_start_grab()
@@ -914,15 +849,7 @@ void ai_state::tentacle_beast_start_grab()
     tentacle_beast_grab_ready = 0;
     tentacle_beast_grab_timer.invalidate();
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_start_grab
-#undef ai_state
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_ai_grab cpp_tentacle_beast_ai_grab
-#define ai_state ai_state_tn_cpp
-#endif
 // 0x4c6850  Confidence: exact (VC6 byte match, match23; was likely). Sub-mode AIS_TENTACLE_GRAB: at the move's trigger 7 the victim plays its
 // held pose (0xe, 0x8c), is held for 30 s or until it has lost a quarter of its HP, and loses its stance;
 // the tentacle switches to its holding anims (0xe, 0x8d) and the party lead goes to the first other member.
@@ -967,15 +894,7 @@ void ai_state::tentacle_beast_ai_grab(Character *victim)
         }
     }
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_ai_grab
-#undef ai_state
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_start_release cpp_tentacle_beast_start_release
-#define ai_state ai_state_tn_cpp
-#endif
 // 0x4c69e0  Confidence: exact. The release move (0, 0x87) and sub-mode AIS_TENTACLE_RELEASE; the host
 // sends the object update and SWI_BSS.
 void ai_state::tentacle_beast_start_release()
@@ -994,15 +913,7 @@ void ai_state::tentacle_beast_start_release()
         mp_send_swi_boss(owner, AI_STATE_COMBAT, AIS_TENTACLE_RELEASE);
     }
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_start_release
-#undef ai_state
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_ai_release cpp_tentacle_beast_ai_release
-#define ai_state ai_state_tn_cpp
-#endif
 // 0x4c6a80  Confidence: exact (VC6 byte match, match9; was likely). Sub-mode AIS_TENTACLE_RELEASE: at trigger 8 the
 // victim is thrown towards
 // the swipe point (two thirds of the offset per second), the tentacle goes back to its normal anims (0xe,
@@ -1045,27 +956,14 @@ void ai_state::tentacle_beast_ai_release()
     if (victim == cur_character)
         game_camera.set_target(victim);
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_ai_release
-#undef ai_state
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_begin_rise cpp_tentacle_begin_rise
-#endif
 // 0x4c6c20  Confidence: exact.
 void tentacle_begin_rise(tentacle_info *t)
 {
     t->sink_timer.SetTimeout(7000);
     t->flags |= TENTACLE_RISING;
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_begin_rise
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_begin_sink cpp_tentacle_begin_sink
-#endif
 // 0x4c6c50  Confidence: exact (VC6 byte match, match23; was likely). A tentacle that holds someone releases first; one whose thrown victim is
 // still flying stays up. The party members stop attacking it.
 void tentacle_begin_sink(tentacle_info *t, int ms)
@@ -1099,14 +997,7 @@ void tentacle_begin_sink(tentacle_info *t, int ms)
         }
     }
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_begin_sink
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_boss_load cpp_tentacle_beast_boss_load
-#define ai_state ai_state_tn_cpp
-#endif
 // 0x4c6d10  Confidence: likely (the vector and matrix locals are the zero / identity frame of the squeeze
 // tag). The first call of a level clears the records; each tentacle takes the first free record and
 // measures its tags. The record index is not bounded (a fifth tentacle would write past the array).
@@ -1176,41 +1067,19 @@ void ai_state::tentacle_beast_boss_load()
     owner->cur_anim = -1;
     owner->flags |= 0x20000;
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_boss_load
-#undef ai_state
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_unload cpp_tentacle_beast_unload
-#endif
 // 0x4c7050  Confidence: exact. boss_ai_unload case 0x93.
 void tentacle_beast_unload()
 {
     tentacle_beast_loaded = false;
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_unload
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_ai_idle cpp_tentacle_beast_ai_idle
-#define ai_state ai_state_tn_cpp
-#endif
 // 0x4c7060  Confidence: exact (a tail call). boss_ai_idle_dispatch case 0x93: straight to the attack sub-mode.
 void ai_state::tentacle_beast_ai_idle()
 {
     set_mode(AI_STATE_COMBAT, AIS_CLOSE_COMBAT);
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_ai_idle
-#undef ai_state
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_ai_frame cpp_tentacle_beast_ai_frame
-#define ai_state ai_state_tn_cpp
-#endif
 // 0x4c7070  Confidence: exact (VC6 byte match, D23400: the AIS_GET_CLOSE case written last; was likely)
 // (the result switch and the sub-mode switch, byte table 0x4c7300 from 0xf).
 // The stance toggle ends a rise (counted up) or a dive. While the battle runs and the tentacle is up: the
@@ -1297,14 +1166,7 @@ void ai_state::tentacle_beast_ai_frame()
         break;
     }
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_ai_frame
-#undef ai_state
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_find cpp_tentacle_find
-#endif
 // 0x4c7330  Confidence: exact. The record of a tentacle character, NULL none.
 tentacle_info *tentacle_find(Character *c)
 {
@@ -1316,14 +1178,7 @@ tentacle_info *tentacle_find(Character *c)
     }
     return NULL;
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_find
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_check_stage cpp_tentacle_beast_check_stage
-#define ai_state ai_state_tn_cpp
-#endif
 // 0x4c7360  Confidence: exact (VC6 byte match, match9; was likely). boss_ai_check_stage case 0x93: the end of a rise
 // / dive flips the tentacle;
 // a tentacle at HP 0 releases its victim, then plays its death move (6, 0x22) once (one more lost, one less
@@ -1369,14 +1224,7 @@ void ai_state::tentacle_beast_check_stage()
     if (t->character->hp < t->release_hp || t->hold_timer.elapsed())
         tentacle_beast_start_release();
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_check_stage
-#undef ai_state
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_tentacle_submerge cpp_tentacle_beast_tentacle_submerge
-#endif
 // 0x4c74f0  Confidence: exact. Out of combat, one less up, a splash.
 void tentacle_beast_tentacle_submerge(tentacle_info *t)
 {
@@ -1386,13 +1234,7 @@ void tentacle_beast_tentacle_submerge(tentacle_info *t)
     tentacle_beast_tentacles_up--;
     t->splash_fx = fx_attach_to_character("splash.vfx", t->character->handle, -1, -1, 0, 0);
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_tentacle_submerge
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_tentacle_resurface cpp_tentacle_beast_tentacle_resurface
-#endif
 // 0x4c7570  Confidence: exact (VC6 byte match, match23; was likely; the HP copy is a local). Back into combat with a splash; the HP mark is the
 // current fraction - 0.3, not below 0.
 void tentacle_beast_tentacle_resurface(tentacle_info *t)
@@ -1410,13 +1252,7 @@ void tentacle_beast_tentacle_resurface(tentacle_info *t)
     t->hold_time = 0.0f;
     t->splash_fx = fx_attach_to_character("splash.vfx", t->character->handle, -1, -1, 0, 0);
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_tentacle_resurface
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_battle_update cpp_tentacle_beast_battle_update
-#endif
 // 0x4c7640  Confidence: exact (VC6 byte match, match23; was likely). The level script's frame call: the test mode only cycles the tentacles;
 // in the battle the grab is allowed again when its timer runs out, and never while only one party member
 // lives. The living_from_handle results are not NULL-checked.
@@ -1441,13 +1277,7 @@ void tentacle_beast_battle_update()
     if (alive == 1)
         tentacle_beast_grab_ready = 0;
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_battle_update
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_cycle_tentacles cpp_tentacle_beast_cycle_tentacles
-#endif
 // 0x4c76d0  Confidence: exact (VC6 byte match, match23; was likely; the counters are registers). tentacle_test: while none is rising or
 // sinking, the last tentacle that is up dives (5 s); with all down, the one after the last cycled rises.
 void tentacle_beast_cycle_tentacles()
@@ -1474,13 +1304,7 @@ void tentacle_beast_cycle_tentacles()
     }
     tentacle_begin_rise(&tentacle_beast_tentacles[(tentacle_last_cycled + 1) % 4]);
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_cycle_tentacles
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_get_attack_kind cpp_tentacle_get_attack_kind
-#endif
 // 0x4c7770  Confidence: exact. boss attack kind: 0 the swipe, 1 the squeeze, 2 the grab, -1 none.
 int tentacle_get_attack_kind(Character *c)
 {
@@ -1494,13 +1318,7 @@ int tentacle_get_attack_kind(Character *c)
         return 2;
     return t->move == tentacle_move_2 ? 1 : -1;
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_get_attack_kind
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_collect_area_hits cpp_tentacle_collect_area_hits
-#endif
 // 0x4c77c0  Confidence: exact (VC6 byte match, match9; was likely). The swipe hits the members of cur_character's
 // group within reach (by the
 // edges) that are visible and fail their defence (the members are not NULL-checked).
@@ -1535,13 +1353,7 @@ bool tentacle_collect_area_hits(Character *c)
     }
     return t->num_hits > 0 ? true : false;
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_collect_area_hits
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_apply_area_hits cpp_tentacle_apply_area_hits
-#endif
 // 0x4c78b0  Confidence: exact.
 void tentacle_apply_area_hits(Character *c)
 {
@@ -1557,13 +1369,7 @@ void tentacle_apply_area_hits(Character *c)
             living_combat_resolve_hit_vs(&c->combat, &m->combat);
     }
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_apply_area_hits
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_target_in_reach cpp_tentacle_target_in_reach
-#endif
 // 0x4c7910  Confidence: exact. boss_move_in_range_dispatch case 0x93.
 bool tentacle_target_in_reach(Character *boss, Character *target)
 {
@@ -1573,13 +1379,7 @@ bool tentacle_target_in_reach(Character *boss, Character *target)
         return true;
     return false;
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_target_in_reach
-#endif
 
-#ifdef RUST_TENTACLE
-#define tentacle_beast_frame_hook cpp_tentacle_beast_frame_hook
-#endif
 // 0x4c7960  Confidence: likely (the landing's vector temporaries: the position is rebuilt through the
 // out-of-line vector3 constructor and copied once more through the copy constructor; D16901: step as
 // `throw_velocity * reported_frametime` (one frametime load), ray / hit declared after the thrown test (the
@@ -1663,23 +1463,11 @@ void tentacle_beast_frame_hook(Character *c)
     else
         r->clear_flag_2_4();
 }
-#ifdef RUST_TENTACLE
-#undef tentacle_beast_frame_hook
-#endif
-#endif // RUST_TENTACLE_RETIRED
 
 // 0x4c7c90  Confidence: exact. static_init_ccmd_tentacles: "jmp 0x4c7ca0" (entry 331).
 // 0x4c7ca0  Confidence: exact. init_ccmd_tentacles (console_command constructor).
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_tentacles;
-#else
 console_command ccmd_tentacles("tentacles", "Start battle with tentacle beasts", cmd_tentacles);   // 0x248c788
-#endif   // data-to-rust
 
-#ifndef RUST_TENTACLE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_TENTACLE
-#define cmd_tentacles cpp_cmd_tentacles
-#endif
 // 0x4c7cc0  Confidence: exact (VC6 byte match, m-1020 w9; was likely) (the species switch is an if chain in the binary). Joseph and Flece are put
 // at "$npc034" (Flece 2 back on every axis; Joseph leads), Jekhar and Rosalind are hidden; the camera snaps
 // to cur_character; all four tentacles enter the stance, all but a random one dive (7 s); the battle starts.
@@ -1722,28 +1510,12 @@ void cmd_tentacles()
     tentacle_beast_tentacles_up = 4;
     tentacle_beast_battle_started = true;
 }
-#ifdef RUST_TENTACLE
-#undef cmd_tentacles
-#endif
-#endif // RUST_TENTACLE_RETIRED
 
 // 0x4c7e60  Confidence: exact. static_init_ccmd_tentacle_test: "jmp 0x4c7e70" (entry 332).
 // 0x4c7e70  Confidence: exact. init_ccmd_tentacle_test (console_command constructor).
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_tentacle_test;
-#else
 console_command ccmd_tentacle_test("tentacle_test", "Makes tentacles go in and out of water quickly -- no attacks",
                                    cmd_tentacle_test);   // 0x248c778
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_tentacle_beast (src/rust/pathfinding/src/startup/tentacle_beast.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(tentacle_beast)
-#endif
 
-#ifndef RUST_TENTACLE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_TENTACLE
-#define cmd_tentacle_test cpp_cmd_tentacle_test
-#endif
 // 0x4c7e90  Confidence: exact (VC6 byte match, m-1020 w9; was likely). As cmd_tentacles with the test mode on and the battle not started.
 void cmd_tentacle_test()
 {
@@ -1785,7 +1557,3 @@ void cmd_tentacle_test()
     }
     tentacle_beast_tentacles_up = 4;
 }
-#ifdef RUST_TENTACLE
-#undef cmd_tentacle_test
-#endif
-#endif // RUST_TENTACLE_RETIRED

@@ -42,29 +42,6 @@
 
 // ---- .rdata (0x57fdbc-0x57fe3f) ------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024). Names ours.
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const int item_info_popup_title_pos[3][2];
-extern const int item_info_popup_text_pos[3][2];
-extern const int item_info_popup_text_width[3];
-extern const int item_info_popup_page_size[3];
-extern const int item_info_popup_scrollbar_track[3][2];
-extern const int item_info_popup_scrollbar_track_h[3];
-extern const int item_info_popup_model_offset[3][2];
-extern ui_button_def item_info_popup_button_defs[POPUP_NUM_BUTTONS];
-extern const char *item_info_popup_scrollbar_names[2];
-extern ui_button_state item_info_popup_buttons[POPUP_NUM_BUTTONS];
-extern bool item_info_popup_visible;
-extern int item_info_popup_drag_start_thumb;
-extern int item_info_popup_line_count;
-extern int item_info_popup_scrollbar_x;
-extern int item_info_popup_scrollbar_y;
-extern int item_info_popup_drag_start_y;
-extern int item_info_popup_mouse_mode;
-extern item_info *item_info_popup_item;
-extern int item_info_popup_source;
-extern char *item_info_popup_text;
-extern int item_info_popup_pressed_button;
-#else
 const int item_info_popup_title_pos[3][2]       = { { 152, 141 }, { 190, 179 }, { 243, 226 } };  // 0x57fdbc
 const int item_info_popup_text_pos[3][2]        = { { 79, 210 }, { 99, 263 }, { 126, 326 } };    // 0x57fdd4
 const int item_info_popup_text_width[3]         = { 292, 365, 467 };                             // 0x57fdec
@@ -100,23 +77,7 @@ item_info *item_info_popup_item;                              // 0x5c1534
 int  item_info_popup_source;                                  // 0x5c1538 POPUP_SOURCE_*
 char *item_info_popup_text;                                   // 0x5c153c ring_format_info's buffer
 int  item_info_popup_pressed_button;                          // 0x5c1540
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern RealtimeTimer item_info_popup_repeat_timer;
-#else
 RealtimeTimer item_info_popup_repeat_timer;                   // 0x5c1544
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int item_info_popup_saved_view_x;
-extern int item_info_popup_saved_view_y;
-extern int item_info_popup_scrollbar_bm_w;
-extern int item_info_popup_scrollbar_bm_h;
-extern int item_info_popup_scrollbar_bm;
-extern int item_info_popup_scrollbar_w;
-extern int item_info_popup_scrollbar_h;
-extern bool item_info_popup_scrollbar_visible;
-extern int item_info_popup_scroll_pos;
-#else
 int  item_info_popup_saved_view_x;                            // 0x5c1548
 int  item_info_popup_saved_view_y;                            // 0x5c154c
 int  item_info_popup_scrollbar_bm_w;                          // 0x5c1550
@@ -126,7 +87,6 @@ int  item_info_popup_scrollbar_w;                             // 0x5c155c
 int  item_info_popup_scrollbar_h;                             // 0x5c1560
 bool item_info_popup_scrollbar_visible;                       // 0x5c1564
 int  item_info_popup_scroll_pos;                              // 0x5c1568 first visible line
-#endif   // data-to-rust
 
 // 0x418580 init_realtimetimer_5c1544_thunk (jmp) / 0x418590 init_realtimetimer_5c1544 (mov ecx, 0x5c1544 /
 // jmp RealtimeTimer__RealtimeTimer): the compiler's dynamic initialiser pair of
@@ -134,10 +94,6 @@ int  item_info_popup_scroll_pos;                              // 0x5c1568 first 
 // 0x418580 init_realtimetimer_5c1544_thunk (jmp, entry 53). Confidence: exact.
 // 0x418590 init_realtimetimer_5c1544 (mov ecx, 0x5c1544 / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
-#ifndef RUST_INVENTORY_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_INVENTORY
-#define item_info_popup_load_bitmaps cpp_item_info_popup_load_bitmaps
-#endif
 // 0x4185a0  Confidence: exact (the new_assess.cpp loader; the button table is in .data here). Called from
 // interface_load_all.
 void item_info_popup_load_bitmaps()
@@ -177,13 +133,7 @@ void item_info_popup_load_bitmaps()
     item_info_popup_scrollbar_bm_h = (int)(item_info_popup_scrollbar_bm_h * scale);
     item_info_popup_visible = false;
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_load_bitmaps
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_open_item cpp_item_info_popup_open_item
-#endif
 // 0x418760  Confidence: exact (the setup call is a tail jump).
 void item_info_popup_open_item(item_info *item)
 {
@@ -194,13 +144,7 @@ void item_info_popup_open_item(item_info *item)
     item_info_popup_source = POPUP_SOURCE_ITEM;
     item_info_popup_setup();
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_open_item
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_setup cpp_item_info_popup_setup
-#endif
 // 0x4187a0  Confidence: exact (the line counter starts at 0, unlike assess's 1: the last line is not
 // counted unless the text ends with a newline).
 void item_info_popup_setup()
@@ -218,13 +162,7 @@ void item_info_popup_setup()
     item_info_popup_update_scrollbar();
     item_info_popup_visible = true;
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_setup
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_update_scrollbar cpp_item_info_popup_update_scrollbar
-#endif
 // 0x418810  Confidence: exact (new_assess.cpp's template, including the dead "line_count <= 0" branch).
 void item_info_popup_update_scrollbar()
 {
@@ -256,13 +194,7 @@ void item_info_popup_update_scrollbar()
                   * (float)item_info_popup_scrollbar_track_h[resolution_index] + 0.5f);
     }
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_update_scrollbar
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_open_type cpp_item_info_popup_open_type
-#endif
 // 0x418920  Confidence: exact.
 void item_info_popup_open_type(int type)
 {
@@ -274,13 +206,7 @@ void item_info_popup_open_type(int type)
     item_info_popup_source = POPUP_SOURCE_TYPE;
     item_info_popup_setup();
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_open_type
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_frame cpp_item_info_popup_frame
-#endif
 // 0x418960  Confidence: exact. Called first by the inventory and shop frames while the popup is open.
 int item_info_popup_frame(int key)
 {
@@ -302,13 +228,7 @@ int item_info_popup_frame(int key)
     }
     return key;
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_frame
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_handle_click cpp_item_info_popup_handle_click
-#endif
 // 0x4189c0  Confidence: exact (new_assess.cpp's template with def flag 2 for "act on release"; ESC closes
 // the popup only).
 int item_info_popup_handle_click(int key)
@@ -363,13 +283,7 @@ int item_info_popup_handle_click(int key)
         item_info_popup_page_down();
     return key;
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_handle_click
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_page_up cpp_item_info_popup_page_up
-#endif
 // 0x418ba0  Confidence: exact (VC6 byte match, m-1020: the clamp as `&= (x <= 0) - 1`, D10600).
 void item_info_popup_page_up()
 {
@@ -379,13 +293,7 @@ void item_info_popup_page_up()
         item_info_popup_update_scrollbar();
     }
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_page_up
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_page_down cpp_item_info_popup_page_down
-#endif
 // 0x418bd0  Confidence: exact.
 void item_info_popup_page_down()
 {
@@ -400,13 +308,7 @@ void item_info_popup_page_down()
         item_info_popup_update_scrollbar();
     }
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_page_down
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_close cpp_item_info_popup_close
-#endif
 // 0x418c00  Confidence: exact. The source is tested as bits.
 void item_info_popup_close()
 {
@@ -416,13 +318,7 @@ void item_info_popup_close()
         item_page_out_all(ITEM_PAGE_SLOT_POPUP);
     item_info_popup_visible = false;
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_close
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_button_action cpp_item_info_popup_button_action
-#endif
 // 0x418c40  Confidence: exact (VC6 laid the bodies out 6, 4, 2 with the two 0x25 sounds tail-merged).
 void item_info_popup_button_action(int id)
 {
@@ -441,13 +337,7 @@ void item_info_popup_button_action(int id)
         break;
     }
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_button_action
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_scroll_up cpp_item_info_popup_scroll_up
-#endif
 // 0x418c90  Confidence: exact.
 void item_info_popup_scroll_up()
 {
@@ -456,13 +346,7 @@ void item_info_popup_scroll_up()
         item_info_popup_update_scrollbar();
     }
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_scroll_up
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_scroll_down cpp_item_info_popup_scroll_down
-#endif
 // 0x418cb0  Confidence: exact.
 void item_info_popup_scroll_down()
 {
@@ -471,13 +355,7 @@ void item_info_popup_scroll_down()
         item_info_popup_update_scrollbar();
     }
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_scroll_down
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_update_buttons cpp_item_info_popup_update_buttons
-#endif
 // 0x418ce0  Confidence: exact (new_assess.cpp's template).
 void item_info_popup_update_buttons()
 {
@@ -500,13 +378,7 @@ void item_info_popup_update_buttons()
     }
     item_info_popup_mouse_mode = 0;
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_update_buttons
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_drag_scrollbar cpp_item_info_popup_drag_scrollbar
-#endif
 // 0x418db0  Confidence: exact.
 void item_info_popup_drag_scrollbar()
 {
@@ -523,13 +395,7 @@ void item_info_popup_drag_scrollbar()
     if (!mouse_is_down(0))
         item_info_popup_mouse_mode = 0;
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_drag_scrollbar
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_render cpp_item_info_popup_render
-#endif
 // 0x418e40  Confidence: exact. Dims the whole screen, then draws the popup.
 void item_info_popup_render()
 {
@@ -548,13 +414,7 @@ void item_info_popup_render()
     item_info_popup_draw_scrollbar();
     item_info_popup_draw_model();
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_render
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_draw_title cpp_item_info_popup_draw_title
-#endif
 // 0x418ee0  Confidence: exact.
 void item_info_popup_draw_title()
 {
@@ -565,13 +425,7 @@ void item_info_popup_draw_title()
     gr_string(item_info_popup_title_pos[resolution_index][0], item_info_popup_title_pos[resolution_index][1],
               name, -1, gr_string_mode);
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_draw_title
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_draw_text cpp_item_info_popup_draw_text
-#endif
 // 0x418f30  Confidence: exact (new_assess.cpp's template: two gr_get_font_height calls).
 void item_info_popup_draw_text()
 {
@@ -587,13 +441,7 @@ void item_info_popup_draw_text()
     gr_string(0, y, item_info_popup_text, -1, gr_string_mode);
     gr::set_clip(clip_x, clip_y, clip_w, clip_h);
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_draw_text
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_draw_scrollbar cpp_item_info_popup_draw_scrollbar
-#endif
 // 0x418ff0  Confidence: exact.
 void item_info_popup_draw_scrollbar()
 {
@@ -608,13 +456,7 @@ void item_info_popup_draw_scrollbar()
                      item_info_popup_scrollbar_y - item_info_popup_scrollbar_bm_h + item_info_popup_scrollbar_h,
                      gr_bitmap_wrap_mode);
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_draw_scrollbar
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_draw_model cpp_item_info_popup_draw_model
-#endif
 // 0x4190a0  Confidence: exact (as buysell_draw_model; the shop's camera table for every item).
 void item_info_popup_draw_model()
 {
@@ -632,13 +474,7 @@ void item_info_popup_draw_model()
     ui_3d_end();
     item_info_popup_view_end();
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_draw_model
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_view_begin cpp_item_info_popup_view_begin
-#endif
 // 0x419100  Confidence: exact.
 void item_info_popup_view_begin()
 {
@@ -647,32 +483,16 @@ void item_info_popup_view_begin()
     gr_screen.offset_x = item_info_popup_saved_view_x + item_info_popup_model_offset[resolution_index][0];
     gr_screen.offset_y = item_info_popup_saved_view_y + item_info_popup_model_offset[resolution_index][1];
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_view_begin
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_view_end cpp_item_info_popup_view_end
-#endif
 // 0x419140  Confidence: exact.
 void item_info_popup_view_end()
 {
     gr_screen.offset_x = item_info_popup_saved_view_x;
     gr_screen.offset_y = item_info_popup_saved_view_y;
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_view_end
-#endif
 
-#ifdef RUST_INVENTORY
-#define item_info_popup_is_active cpp_item_info_popup_is_active
-#endif
 // 0x419160  Confidence: exact.
 bool item_info_popup_is_active()
 {
     return item_info_popup_visible;
 }
-#ifdef RUST_INVENTORY
-#undef item_info_popup_is_active
-#endif
-#endif // RUST_INVENTORY_RETIRED

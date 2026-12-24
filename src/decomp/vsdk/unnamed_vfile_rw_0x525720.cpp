@@ -25,13 +25,6 @@
 #include "vsdk/math/vector.h"
 #include "vsdk/math/matrix.h"
 
-// The Rust port (round 7, module vfile; src/rust/notes/vfile.md): with RUST_VFILE File's members below are the C++
-// reference bodies, members of File_vf_cpp under the same names (engine/rust/vfile_rust.h); the public names are in
-// modern/rust_vfile.cpp. In --rust-check the world calls go through the glue's recorder (the header's macros).
-#ifdef RUST_VFILE
-#define VFILE_UNIT
-#include "engine/rust/vfile_rust.h"
-#endif
 
 // ---- .bss ------------------------------------------------------------------------------------------
 // The constructors are the empty default ones (0x505530 for all three small types, folded; 0x50f660
@@ -43,22 +36,11 @@
 // 0x525780  init_vector3_2cbf4e8. Confidence: exact (compiler-generated). The type is a guess: a matrix43
 //           by the gap size (0x2cbf4e8-0x2cbf517, 0x30 bytes; any type whose constructor folds into
 //           0x505530); nothing reads or writes it (read_matrix43 takes its default as an argument).
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern vector3 file_zero_vector;
-extern quaternion file_identity_quaternion;
-extern matrix file_default_matrix;
-extern matrix43 file_default_matrix43;
-#else
 vector3 file_zero_vector;                  // 0x2cbf4d8
 quaternion file_identity_quaternion;       // 0x2cbf4c8
 matrix file_default_matrix;                // 0x2cbf518
 matrix43 file_default_matrix43;            // 0x2cbf4e8
-#endif   // data-to-rust
 
-#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_VFILE
-#define File File_vf_cpp
-#endif
 // 0x5257a0  Confidence: exact (cdecl: a static member). uint16 length, then the text.
 void File::read_String_raw(File *f, String *s)
 {
@@ -724,4 +706,3 @@ void File::sync_bytes(void *buf, int len, int min_ver)
     else
         write(buf, len);
 }
-#endif // RUST_VFILE_RETIRED

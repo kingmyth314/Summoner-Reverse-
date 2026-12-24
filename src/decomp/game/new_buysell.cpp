@@ -35,34 +35,6 @@
 
 // ---- .rdata --------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024). All names here are *new* (sum.symbols has none).
-#ifdef RUST_SHOPS
-// The Rust port (src/rust/notes/shops.md) reads these tables by name: a namespace-scope const has internal linkage
-// unless declared extern first.
-extern const int buysell_list_pos[3][2], buysell_list_width[3], buysell_page_size[3], buysell_scrollbar_track[3][2],
-    buysell_scrollbar_track_h[3], buysell_model_view_offset[3][2], buysell_gold_pos[3][2];
-#endif
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const int buysell_list_pos[3][2];
-extern const int buysell_list_width[3];
-extern const int buysell_page_size[3];
-extern const int buysell_scrollbar_track[3][2];
-extern const int buysell_scrollbar_track_h[3];
-extern const int buysell_model_view_offset[3][2];
-extern const int buysell_gold_pos[3][2];
-extern ui_button_def buysell_button_defs[BUYSELL_NUM_BUTTONS];
-extern const char *buysell_scrollbar_names[2];
-extern int buysell_scroll_pos;
-extern unsigned char buysell_cameras[0x3628];
-extern int buysell_scrollbar_x;
-extern int buysell_scrollbar_y;
-extern int buysell_scrollbar_w;
-extern int buysell_scrollbar_h;
-extern int buysell_hover_row;
-extern int buysell_row_count;
-extern int buysell_list_count;
-extern int buysell_mouse_mode;
-extern int buysell_drag_start_thumb;
-#else
 const int buysell_list_pos[3][2]         = { { 27, 123 }, { 34, 154 }, { 43, 197 } };   // 0x57e99c first row
 const int buysell_list_width[3]          = { 300, 375, 480 };                           // 0x57e9b4 row width, price right edge
 const int buysell_page_size[3]           = { 16, 16, 16 };                              // 0x57e9c0 visible rows
@@ -134,28 +106,7 @@ int buysell_row_count;                                        // 0x5b63fc rows i
 int buysell_list_count;                                       // 0x5b6400 entries of the current shop list
 int buysell_mouse_mode;                                       // 0x5b6404 0 idle, 1 button held, 2 dragging
 int buysell_drag_start_thumb;                                 // 0x5b6408
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern RealtimeTimer buysell_repeat_timer;
-#else
 RealtimeTimer buysell_repeat_timer;                           // 0x5b640c
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int buysell_mode;
-extern int buysell_saved_view_x;
-extern int buysell_saved_view_y;
-extern int buysell_scrollbar_bm_w;
-extern int buysell_scrollbar_bm_h;
-extern int buysell_selected_item;
-extern int buysell_paused_game;
-extern shop_item *buysell_list_entries;
-extern ui_button_state buysell_buttons[BUYSELL_NUM_BUTTONS];
-extern int buysell_drag_start_y;
-extern shopkeeper *buysell_shop;
-extern int buysell_scrollbar_bm;
-extern bool buysell_scrollbar_visible;
-extern int buysell_pressed_button;
-#else
 int buysell_mode;                                             // 0x5b6410 0 buy, 1 sell
 int buysell_saved_view_x;                                     // 0x5b6414
 int buysell_saved_view_y;                                     // 0x5b6418
@@ -170,16 +121,11 @@ shopkeeper *buysell_shop;                                     // 0x5b67f4
 int buysell_scrollbar_bm;                                     // 0x5b67f8
 bool buysell_scrollbar_visible;                               // 0x5b67fc
 int buysell_pressed_button;                                   // 0x5b6800 pressed button (sum.symbols name; see NOTES)
-#endif   // data-to-rust
 
 // The compiler's dynamic initialiser pair for buysell_repeat_timer (no source of their own):
 // 0x4048b0 init_realtimetimer_5b640c_thunk ("jmp 0x4048c0", static_initializers entry 8). Confidence: exact.
 // 0x4048c0 init_realtimetimer_5b640c (mov ecx, 0x5b640c / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
-#ifndef RUST_SHOPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SHOPS
-#define buysell_update_button_states cpp_buysell_update_button_states
-#endif
 // 0x4048d0  Confidence: exact (VC6 byte match) (VC6 merged the two "info button disabled" tails; written as plain if/else).
 // Buy / sell button (34) disabled while buying something the party cannot afford; info button (36) needs
 // an identified item type.
@@ -202,13 +148,7 @@ void buysell_update_button_states()
         buysell_buttons[36].flags |= 4;
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_update_button_states
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_get_list_item cpp_buysell_get_list_item
-#endif
 // 0x404960  Confidence: exact. Mode 1 walks the party inventory and counts only items the shop buys;
 // the entry returned is the shop's buy-list record for that item.
 shop_item *buysell_get_list_item(int row)
@@ -226,13 +166,7 @@ shop_item *buysell_get_list_item(int row)
     }
     return 0;
 }
-#ifdef RUST_SHOPS
-#undef buysell_get_list_item
-#endif
 
-#ifdef RUST_SHOPS
-#define shop_find_item_type cpp_shop_find_item_type
-#endif
 // 0x4049c0  Confidence: exact. Index of the type in the shop's +Buy List, -1.
 int shop_find_item_type(ItemType *type)
 {
@@ -244,25 +178,13 @@ int shop_find_item_type(ItemType *type)
     }
     return -1;
 }
-#ifdef RUST_SHOPS
-#undef shop_find_item_type
-#endif
 
-#ifdef RUST_SHOPS
-#define bs_cameras_parse_table cpp_bs_cameras_parse_table
-#endif
 // 0x404a00  Confidence: exact.
 void bs_cameras_parse_table()
 {
     new_icam_load(buysell_cameras, "bs_cameras.tbl");
 }
-#ifdef RUST_SHOPS
-#undef bs_cameras_parse_table
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_load_bitmaps cpp_buysell_load_bitmaps
-#endif
 // 0x404a20  Confidence: exact. Same loop as journal_load_bitmaps (40 entries).
 void buysell_load_bitmaps()
 {
@@ -302,13 +224,7 @@ void buysell_load_bitmaps()
     buysell_scrollbar_bm_w = (int)(buysell_scrollbar_bm_w * scale);
     buysell_scrollbar_bm_h = (int)(buysell_scrollbar_bm_h * scale);
 }
-#ifdef RUST_SHOPS
-#undef buysell_load_bitmaps
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_init cpp_buysell_init
-#endif
 // 0x404bd0  Confidence: exact (VC6 byte match) (the second living_list test after statscreen_refresh_anim is what VC6
 // leaves of the loop exit test; the loop shape is a guess). Pauses single player, stops the player in
 // multiplayer; needs a shopkeeper (shop_set_shopkeeper_from_char) and a usable party member for the
@@ -351,13 +267,7 @@ void buysell_init()
     }
     buysell_set_category(0);
 }
-#ifdef RUST_SHOPS
-#undef buysell_init
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_set_category cpp_buysell_set_category
-#endif
 // 0x404cc0  Confidence: exact. Shows the title / column / button labels of the mode (bit 0 = drawn).
 void buysell_set_category(int mode)
 {
@@ -385,13 +295,7 @@ void buysell_set_category(int mode)
         buysell_update_scrollbar();
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_set_category
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_update_category_buttons cpp_buysell_update_category_buttons
-#endif
 // 0x404dc0  Confidence: exact (VC6 byte match) (a switch on the loop index over all 40 records, jump table 0x404f48 /
 // index bytes 0x404f60 for i - 17; the cases use constant records, so they may have been written as
 // buysell_buttons[i] / [i + 1]). A category with no entry hides its icon and disables its hot spot.
@@ -447,13 +351,7 @@ void buysell_update_category_buttons()
         }
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_update_category_buttons
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_category_first_index cpp_buysell_category_first_index
-#endif
 // 0x404f70  Confidence: exact. In mode 1 the index is into the shop's buy list, not into the rows
 // shown (only owned items are rows), see NOTES.
 int buysell_category_first_index(int category)
@@ -479,13 +377,7 @@ int buysell_category_first_index(int category)
     return -1;
 #endif
 }
-#ifdef RUST_SHOPS
-#undef buysell_category_first_index
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_update_scrollbar cpp_buysell_update_scrollbar
-#endif
 // 0x404fe0  Confidence: exact (VC6 byte match) (the second test is on buysell_row_count, which is always > 0 there;
 // pickup_update_scrollbar tests the scroll position instead). The thumb is page / rows of the track.
 void buysell_update_scrollbar()
@@ -517,13 +409,7 @@ void buysell_update_scrollbar()
                                     * (float)buysell_scrollbar_track_h[resolution_index] + 0.5f);
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_update_scrollbar
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_count_party_items cpp_buysell_count_party_items
-#endif
 // 0x4050f0  Confidence: exact (in mode 0 num_sell is read twice, as two statements would; D20700: the clamp
 // at 0 through an `int *pp = &pos` gives the binary's `and eax, ecx`). Picks the
 // shop list of the mode and counts the rows; clamps the scroll position. Despite the name it only counts
@@ -549,13 +435,7 @@ void buysell_count_party_items()
     *pp = max(*pp, 0);
     buysell_scroll_pos = pos;
 }
-#ifdef RUST_SHOPS
-#undef buysell_count_party_items
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_leave cpp_buysell_leave
-#endif
 // 0x4051a0  Confidence: exact.
 void buysell_leave()
 {
@@ -567,13 +447,7 @@ void buysell_leave()
     if (buysell_paused_game & 4)
         buysell_shop = 0;
 }
-#ifdef RUST_SHOPS
-#undef buysell_leave
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_frame cpp_buysell_frame
-#endif
 // 0x4051e0  Confidence: exact. Screen 7 per-frame input; the message box and the item info popup take
 // the input while they are open.
 int buysell_frame(int key)
@@ -600,13 +474,7 @@ int buysell_frame(int key)
     }
     return key;
 }
-#ifdef RUST_SHOPS
-#undef buysell_frame
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_handle_click cpp_buysell_handle_click
-#endif
 // 0x405260  Confidence: likely (D24803, closer: the list item through a local before item_page_in; the B / Esc and
 // I / Q / R bodies share tails; key jump table 0x405668,
 // index bytes 0x40567c for key - 1 in 0..0x2f). Buttons, thumb, list rows, keys, mouse wheel.
@@ -728,13 +596,7 @@ int buysell_handle_click(int key)
         buysell_page_down();
     return key;
 }
-#ifdef RUST_SHOPS
-#undef buysell_handle_click
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_category_tooltip cpp_buysell_category_tooltip
-#endif
 // 0x4056b0  Confidence: exact (jump table 0x405768, index bytes 0x405780 for button - 18). Hovering a
 // category hot spot (records 18, 21, 24, 27, 30) shows its name as a tooltip over the hot spot.
 void buysell_category_tooltip(int button)
@@ -763,13 +625,7 @@ void buysell_category_tooltip(int button)
     ui_button_state *b = &buysell_buttons[button];
     ui_tooltip_set(b->x, b->y, b->w, b->h, text);
 }
-#ifdef RUST_SHOPS
-#undef buysell_category_tooltip
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_page_up cpp_buysell_page_up
-#endif
 // 0x405790  Confidence: exact (VC6 8966 byte match, w1 / D11005: `-=` then the clamp at 0 as `&= (pos <= 0) - 1`, as
 // inventory_page_up, D10600) (the test is "jl": a position of 0 still pages, to 0).
 void buysell_page_up()
@@ -780,13 +636,7 @@ void buysell_page_up()
         buysell_update_scrollbar();
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_page_up
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_page_down cpp_buysell_page_down
-#endif
 // 0x4057c0  Confidence: exact.
 void buysell_page_down()
 {
@@ -802,13 +652,7 @@ void buysell_page_down()
         buysell_update_scrollbar();
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_page_down
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_buy_item cpp_buysell_buy_item
-#endif
 // 0x4057f0  Confidence: exact (VC6 byte match) (the "Ok" button array lives in the argument slot, so it was declared
 // after the last use of row). A non-stackable chargeable item the party already owns at full charge is
 // refused; otherwise the full price is paid and party_inventory_add_type adds (or recharges) one.
@@ -843,13 +687,7 @@ void buysell_buy_item(int row)
     }
     sound_play_2d(0x24, 1.0f);
 }
-#ifdef RUST_SHOPS
-#undef buysell_buy_item
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_sell_item cpp_buysell_sell_item
-#endif
 // 0x405900  Confidence: exact. Sells one unit at the buy-list price; the last unit removes the entry.
 void buysell_sell_item(int row)
 {
@@ -871,13 +709,7 @@ void buysell_sell_item(int row)
     }
     buysell_update_category_buttons();
 }
-#ifdef RUST_SHOPS
-#undef buysell_sell_item
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_button_action cpp_buysell_button_action
-#endif
 // 0x4059a0  Confidence: exact (jump table 0x405b3c, index bytes 0x405b74 for id - 6; bodies in case order).
 // id = HiLite record + 1. Scroll up plays its sound before scrolling, every other case after.
 void buysell_button_action(int id)
@@ -943,26 +775,14 @@ void buysell_button_action(int id)
         break;
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_button_action
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_goto_status cpp_buysell_goto_status
-#endif
 // 0x405ba0  Confidence: exact.
 void buysell_goto_status()
 {
     buysell_paused_game &= ~6;
     interface_set_screen(2, 0);
 }
-#ifdef RUST_SHOPS
-#undef buysell_goto_status
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_goto_inventory cpp_buysell_goto_inventory
-#endif
 // 0x405bc0  Confidence: exact. Single player: the journal (10); multiplayer: inventory page 0.
 void buysell_goto_inventory()
 {
@@ -975,13 +795,7 @@ void buysell_goto_inventory()
         interface_set_screen(1, page);
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_goto_inventory
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_scroll_up cpp_buysell_scroll_up
-#endif
 // 0x405c00  Confidence: exact.
 void buysell_scroll_up()
 {
@@ -990,13 +804,7 @@ void buysell_scroll_up()
         buysell_update_scrollbar();
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_scroll_up
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_scroll_down cpp_buysell_scroll_down
-#endif
 // 0x405c20  Confidence: exact.
 void buysell_scroll_down()
 {
@@ -1005,13 +813,7 @@ void buysell_scroll_down()
         buysell_update_scrollbar();
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_scroll_down
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_goto_weapons cpp_buysell_goto_weapons
-#endif
 // 0x405c50 .. 0x405d50: scroll to the first entry of a category (0 weapons .. 4 misc), kept a page from
 // the end. Five copies of the same code. Confidence: exact (one call, 0x405c53: the result is kept in a
 // local before min(), which would otherwise expand the call twice).
@@ -1022,13 +824,7 @@ void buysell_goto_weapons()
     buysell_scroll_pos = max(pos, 0);
     buysell_update_scrollbar();
 }
-#ifdef RUST_SHOPS
-#undef buysell_goto_weapons
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_goto_armor cpp_buysell_goto_armor
-#endif
 // 0x405c90  Confidence: exact (as buysell_goto_weapons).
 void buysell_goto_armor()
 {
@@ -1037,13 +833,7 @@ void buysell_goto_armor()
     buysell_scroll_pos = max(pos, 0);
     buysell_update_scrollbar();
 }
-#ifdef RUST_SHOPS
-#undef buysell_goto_armor
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_goto_magic_items cpp_buysell_goto_magic_items
-#endif
 // 0x405cd0  Confidence: exact (as buysell_goto_weapons).
 void buysell_goto_magic_items()
 {
@@ -1052,13 +842,7 @@ void buysell_goto_magic_items()
     buysell_scroll_pos = max(pos, 0);
     buysell_update_scrollbar();
 }
-#ifdef RUST_SHOPS
-#undef buysell_goto_magic_items
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_goto_jewelry cpp_buysell_goto_jewelry
-#endif
 // 0x405d10  Confidence: exact (as buysell_goto_weapons).
 void buysell_goto_jewelry()
 {
@@ -1067,13 +851,7 @@ void buysell_goto_jewelry()
     buysell_scroll_pos = max(pos, 0);
     buysell_update_scrollbar();
 }
-#ifdef RUST_SHOPS
-#undef buysell_goto_jewelry
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_goto_misc cpp_buysell_goto_misc
-#endif
 // 0x405d50  Confidence: exact (as buysell_goto_weapons).
 void buysell_goto_misc()
 {
@@ -1082,13 +860,7 @@ void buysell_goto_misc()
     buysell_scroll_pos = max(pos, 0);
     buysell_update_scrollbar();
 }
-#ifdef RUST_SHOPS
-#undef buysell_goto_misc
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_show_item_info cpp_buysell_show_item_info
-#endif
 // 0x405d90  Confidence: exact.
 void buysell_show_item_info()
 {
@@ -1098,13 +870,7 @@ void buysell_show_item_info()
             item_info_popup_open_type(entry->item_type);
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_show_item_info
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_update_buttons cpp_buysell_update_buttons
-#endif
 // 0x405db0  Confidence: exact. Mouse mode 1 (same template as journal_update_buttons): the action fires
 // on release over the button unless the repeat timer runs, and repeats every 100 ms while held.
 void buysell_update_buttons()
@@ -1129,13 +895,7 @@ void buysell_update_buttons()
     }
     buysell_mouse_mode = 0;
 }
-#ifdef RUST_SHOPS
-#undef buysell_update_buttons
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_drag_scrollbar cpp_buysell_drag_scrollbar
-#endif
 // 0x405e80  Confidence: exact (VC6 byte match) (one store to buysell_scroll_pos, so the clamp is one expression).
 void buysell_drag_scrollbar()
 {
@@ -1153,13 +913,7 @@ void buysell_drag_scrollbar()
     if (!mouse_is_down(0))
         buysell_mouse_mode = 0;
 }
-#ifdef RUST_SHOPS
-#undef buysell_drag_scrollbar
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_draw cpp_buysell_draw
-#endif
 // 0x405f10  Confidence: exact. Screen 7 draw: buttons, list, scrollbar, item model, party gold, popup.
 void buysell_draw()
 {
@@ -1182,13 +936,7 @@ void buysell_draw()
     if (item_info_popup_is_active())
         item_info_popup_render();
 }
-#ifdef RUST_SHOPS
-#undef buysell_draw
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_draw_item_list cpp_buysell_draw_item_list
-#endif
 // 0x405fd0  Confidence: exact (VC6 8966 byte match, w1 / D11005: rows as a ternary, `y += fh, i++` in the for
 // header; one 64-byte buffer for the name and the price).
 // Colours: highlight for the hovered / selected row, blue unidentified, red when status_character cannot
@@ -1227,13 +975,7 @@ void buysell_draw_item_list()
         gr_string(buysell_list_width[resolution_index] - w + x, y, buf, -1, gr_string_mode);
     }
 }
-#ifdef RUST_SHOPS
-#undef buysell_draw_item_list
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_draw_scrollbar cpp_buysell_draw_scrollbar
-#endif
 // 0x406150  Confidence: exact (same as journal / pickup: whole tiles, then one tile flush with the end).
 void buysell_draw_scrollbar()
 {
@@ -1247,13 +989,7 @@ void buysell_draw_scrollbar()
     ui_bitmap_scaled(buysell_scrollbar_bm, buysell_scrollbar_x,
                      buysell_scrollbar_y - buysell_scrollbar_bm_h + buysell_scrollbar_h, gr_bitmap_wrap_mode);
 }
-#ifdef RUST_SHOPS
-#undef buysell_draw_scrollbar
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_draw_item_model cpp_buysell_draw_item_model
-#endif
 // 0x406200  Confidence: exact. The selected item's mesh (ItemType +0x10, paged in by handle_click) with
 // the camera from bs_cameras.tbl.
 void buysell_draw_item_model()
@@ -1270,7 +1006,7 @@ void buysell_draw_item_model()
 
     vector3 pos;
     matrix3 orient;
-#if defined(RUST_SHOPS) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settle site (round 8, shops.md): new_icam_get writes neither when the item's name is not in bs_cameras.tbl,
     // and the original then renders from these uninitialised locals. The settled builds and the Rust start at zero.
     memset(&pos, 0, sizeof pos);
@@ -1283,13 +1019,7 @@ void buysell_draw_item_model()
     ui_3d_end();
     buysell_model_view_end();
 }
-#ifdef RUST_SHOPS
-#undef buysell_draw_item_model
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_model_view_begin cpp_buysell_model_view_begin
-#endif
 // 0x406280  Confidence: exact. Shifts the clip origin by the per-resolution model view offset.
 void buysell_model_view_begin()
 {
@@ -1298,26 +1028,14 @@ void buysell_model_view_begin()
     gr_screen.offset_x = buysell_saved_view_x + buysell_model_view_offset[resolution_index][0];
     gr_screen.offset_y = buysell_saved_view_y + buysell_model_view_offset[resolution_index][1];
 }
-#ifdef RUST_SHOPS
-#undef buysell_model_view_begin
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_model_view_end cpp_buysell_model_view_end
-#endif
 // 0x4062c0  Confidence: exact.
 void buysell_model_view_end()
 {
     gr_screen.offset_x = buysell_saved_view_x;
     gr_screen.offset_y = buysell_saved_view_y;
 }
-#ifdef RUST_SHOPS
-#undef buysell_model_view_end
-#endif
 
-#ifdef RUST_SHOPS
-#define buysell_render_item_mesh cpp_buysell_render_item_mesh
-#endif
 // 0x4062e0  Confidence: exact (VC6 byte match) (the light is constructed before the mesh test, so it is declared first;
 // local order guessed). Viewer at (0, 0, -3) with an identity orientation, fov 60.
 void buysell_render_item_mesh(void *mesh, vector3 *pos, matrix3 *orient)
@@ -1339,13 +1057,7 @@ void buysell_render_item_mesh(void *mesh, vector3 *pos, matrix3 *orient)
     ca_render_mesh(pos, orient, &light);
     ca_render_set_mesh(0);
 }
-#ifdef RUST_SHOPS
-#undef buysell_render_item_mesh
-#endif
 
-#ifdef RUST_SHOPS
-#define shop_set_shopkeeper_from_char cpp_shop_set_shopkeeper_from_char
-#endif
 // 0x406360  Confidence: exact (VC6 byte match) (parameter type: see NOTES; stubs_gamecreate_journal.h has void*).
 // The shopkeeper record whose name is the character's name, or none.
 void shop_set_shopkeeper_from_char(void *character)
@@ -1355,25 +1067,13 @@ void shop_set_shopkeeper_from_char(void *character)
     else
         buysell_shop = 0;
 }
-#ifdef RUST_SHOPS
-#undef shop_set_shopkeeper_from_char
-#endif
 
-#ifdef RUST_SHOPS
-#define ui_has_owner_character cpp_ui_has_owner_character
-#endif
 // 0x406390  Confidence: exact.
 bool ui_has_owner_character()
 {
     return buysell_shop != 0;
 }
-#ifdef RUST_SHOPS
-#undef ui_has_owner_character
-#endif
 
-#ifdef RUST_SHOPS
-#define ui_return_true cpp_ui_return_true
-#endif
 // 0x4063a0  Confidence: exact (VC6 byte match) (name and parameters). "mov al, 1 / ret": the identical-code-folded
 // *_mouse_in_panel at the end of this unit (the default of interface_mouse_over_panel; screen 7 covers
 // the whole screen). The parameters are a guess from the other *_mouse_in_panel functions.
@@ -1381,7 +1081,3 @@ bool ui_return_true(int x, int y)
 {
     return true;
 }
-#ifdef RUST_SHOPS
-#undef ui_return_true
-#endif
-#endif // RUST_SHOPS_RETIRED

@@ -86,54 +86,9 @@ struct hud_drag_state {
     unsigned int id : 27;             // bits 5- skill or spell id
 };
 
-#ifdef RUST_HUD
-// The Rust port, round 8 (src/rust/notes/hud.md): src/rust/pathfinding/src/hud.rs reads these tables by name, so
-// they get external linkage (a namespace-scope const has internal linkage otherwise). Not original code.
-static_assert(sizeof(hud_portrait_slot) == 0x18 && offsetof(hud_portrait_slot, state) == 8
-              && offsetof(hud_portrait_slot, timer) == 0xc && offsetof(hud_portrait_slot, species) == 0x10,
-              "hud.rs PortraitSlot");
-static_assert(sizeof(hud_drag_state) == 4, "hud.rs reads hud_drag_flags as one u32");
-extern const int hud_camera_mode_pos[3][2];
-extern const int hud_camera_icon_width[3];
-extern const char hud_portrait_prefix[];
-extern const int hud_hp_bar_pos[3][2];
-extern const int hud_bar_size[3][2];
-extern const char hud_pause_name[];
-extern const int hud_pause_icon_pos[3][2];
-extern const int hud_flash_paused_pos[3][2];
-extern const int hud_hot_button_origin[3][2];
-extern const int hud_hot_button_spacing[3][2];
-extern const int mp_loading_panel_width[3];
-extern const int mp_loading_name_width[3];
-extern const int hud_death_popup_y[3];
-#endif
 
 // ---- .rdata (0x57ee00) ---------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024); all names *new*.
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const int hud_hot_button_size[3][2];
-extern const int hud_camera_mode_pos[3][2];
-extern const int hud_camera_icon_width[3];
-extern const char hud_portrait_prefix[17];
-extern const int hud_hp_bar_pos[3][2];
-extern const int hud_bar_size[3][2];
-extern const char hud_pause_name[10];
-extern const int hud_pause_icon_pos[3][2];
-extern const int hud_flash_paused_pos[3][2];
-extern const int hud_hot_button_origin[3][2];
-extern const int hud_hot_button_spacing[3][2];
-extern const int mp_loading_panel_width[3];
-extern const int mp_loading_name_width[3];
-extern const int hud_death_popup_y[3];
-extern ui_button_def hud_button_defs[HUD_NUM_BUTTONS];
-extern int hud_portrait_species[16];
-extern const char *hud_flash_paused_names[2];
-extern ui_button_state hud_buttons[HUD_NUM_BUTTONS];
-extern int hud_hot_button_used;
-extern int hud_pause_bm;
-extern int hud_shown_camera_mode;
-extern int hud_hover_button;
-#else
 const int hud_hot_button_size[3][2]    = { { 32, 32 }, { 40, 40 }, { 32, 32 } };        // 0x57ee00 w, h
 const int hud_camera_mode_pos[3][2]    = { { 570, 5 }, { 713, 6 }, { 912, 8 } };        // 0x57ee18 overlay x, y
 const int hud_camera_icon_width[3]     = { 18, 23, 29 };                                // 0x57ee30
@@ -238,41 +193,11 @@ int hud_hot_button_used;                                      // 0x5bd028 slot h
 int hud_pause_bm;                                             // 0x5bd02c
 int hud_shown_camera_mode;                                    // 0x5bd030 camera mode shown by the overlay
 int hud_hover_button;                                         // 0x5bd034
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern hud_portrait_slot hud_portrait_slots[HUD_NUM_PORTRAITS];
-extern GameTimer hud_hot_button_timer;
-#else
 hud_portrait_slot hud_portrait_slots[HUD_NUM_PORTRAITS];      // 0x5bd038 (init_gametimer_array_5bd040)
 GameTimer hud_hot_button_timer;                               // 0x5bd088 (init_gametimer_5bd088)
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int hud_flash_paused_bm;
-#else
 int hud_flash_paused_bm;                                      // 0x5bd08c
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern GameTimer hud_death_timer;
-extern GameTimer hud_camera_forced_timer;
-#else
 GameTimer hud_death_timer;                                    // 0x5bd090 (init_gametimer_5bd090)
 GameTimer hud_camera_forced_timer;                            // 0x5bd094 (init_gametimer_5bd094)
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int hud_drag_icon_x;
-extern int hud_drag_icon_y;
-extern int hud_drag_icon_w;
-extern int hud_drag_icon_h;
-extern hud_drag_state hud_drag_flags;
-extern int hud_hot_button_hover;
-extern int hud_pause_frames;
-extern int hud_mouse_mode;
-extern int hud_flash_paused_frames;
-extern int hud_portrait_count;
-extern int hud_selected_portrait;
-extern float hud_flash_paused_anim_time;
-extern float hud_pause_anim_time;
-#else
 int hud_drag_icon_x;                                          // 0x5bd098
 int hud_drag_icon_y;                                          // 0x5bd09c
 int hud_drag_icon_w;                                          // 0x5bd0a0
@@ -286,12 +211,7 @@ int hud_portrait_count;                                       // 0x5bd0bc
 int hud_selected_portrait;                                    // 0x5bd0c0
 float hud_flash_paused_anim_time;                             // 0x5bd0c4
 float hud_pause_anim_time;                                    // 0x5bd0c8
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern GameTimer hud_camera_mode_timer;
-#else
 GameTimer hud_camera_mode_timer;                              // 0x5bd0cc (init_gametimer_5bd0cc)
-#endif   // data-to-rust
 
 // The dynamic initialisers, compiler-generated from the definitions above (no destructors, so no atexit
 // helpers):
@@ -312,10 +232,6 @@ GameTimer hud_camera_mode_timer;                              // 0x5bd0cc (init_
 // evaluates an argument that is a call before the others, and the binary loads the slot argument first.
 #define hud_member() (hud_portrait_slots[hud_selected_portrait].species)
 
-#ifndef RUST_HUD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_HUD
-#define hud_load_bitmaps cpp_hud_load_bitmaps
-#endif
 // 0x40cc10  Confidence: exact (VC6 8966 byte match with the button and its definition through pointers b and d,
 // D15201; status_load_bitmaps shape plus the '.' test; filename is 0x80 bytes, the
 // binary's frame 0x8c, D11901; the flag switch is the jump table 0x40cea4 / byte table 0x40ceac over i <= 59).
@@ -400,13 +316,7 @@ void hud_load_bitmaps()
     hud_pause_anim_time = 0;
     hud_death_timer.invalidate();
 }
-#ifdef RUST_HUD
-#undef hud_load_bitmaps
-#endif
 
-#ifdef RUST_HUD
-#define hud_init cpp_hud_init
-#endif
 // 0x40cef0  Confidence: exact.
 void hud_init()
 {
@@ -419,25 +329,13 @@ void hud_init()
     hud_hot_button_timer.invalidate();
     statscreen_refresh_anim(0);
 }
-#ifdef RUST_HUD
-#undef hud_init
-#endif
 
-#ifdef RUST_HUD
-#define hud_leave cpp_hud_leave
-#endif
 // folded (0x4f13e0, empty_function): the screen's leave function is empty; the linker folded it into
 // empty_function (identical-code folding). interface_set_screen calls each by name (D7903); name ours.
 void hud_leave()
 {
 }
-#ifdef RUST_HUD
-#undef hud_leave
-#endif
 
-#ifdef RUST_HUD
-#define hud_frame cpp_hud_frame
-#endif
 // 0x40cf40  Confidence: exact (the hot button timer test reads "valid || elapsed": the highlight set by
 // hud_handle_keys is cleared on the next frame, not after 100 ms; reproduced as is). In a multiplayer game
 // that is still loading only the host's F key does something: it drops every player still at state 4.
@@ -542,13 +440,7 @@ int hud_frame(int key)
     }
     return key;
 }
-#ifdef RUST_HUD
-#undef hud_frame
-#endif
 
-#ifdef RUST_HUD
-#define hud_update_portraits cpp_hud_update_portraits
-#endif
 // 0x40d160  Confidence: exact (VC6 8966 byte match with the highlight button and the clearing loop buttons
 // through pointers, D15201; p lives in a stack slot; the "not found" end of the species search jumps
 // straight to the -1 store, read as a guarded i < 16 test). Portrait states: see hud_portrait_slot.
@@ -648,13 +540,7 @@ void hud_update_portraits()
         hud_portrait_slots[i].character = 0;
     }
 }
-#ifdef RUST_HUD
-#undef hud_update_portraits
-#endif
 
-#ifdef RUST_HUD
-#define hud_portrait_set_state cpp_hud_portrait_set_state
-#endif
 // 0x40d4d0  Confidence: exact (VC6 byte match) (the default case jumps straight to the timer test when the state is 2,
 // read as VC6 threading the "!= 2" test into the common "== 2" test).
 void hud_portrait_set_state(int slot, int state)
@@ -677,13 +563,7 @@ void hud_portrait_set_state(int slot, int state)
     if (s->state == 2 && (!s->timer.valid() || s->timer.elapsed()))
         s->state = 0;
 }
-#ifdef RUST_HUD
-#undef hud_portrait_set_state
-#endif
 
-#ifdef RUST_HUD
-#define hud_update_anim_time cpp_hud_update_anim_time
-#endif
 // 0x40d540  Confidence: exact (game_is_paused is called before the frame time is loaded; the product is
 // one expression shared by both branches).
 void hud_update_anim_time()
@@ -699,13 +579,7 @@ void hud_update_anim_time()
         hud_flash_paused_anim_time = 0;
     }
 }
-#ifdef RUST_HUD
-#undef hud_update_anim_time
-#endif
 
-#ifdef RUST_HUD
-#define hud_update_combat_buttons cpp_hud_update_combat_buttons
-#endif
 // 0x40d5d0  Confidence: exact.
 void hud_update_combat_buttons()
 {
@@ -721,13 +595,7 @@ void hud_update_combat_buttons()
         hud_buttons[HUD_BTN_COMBAT + 1].flags |= 4;
     }
 }
-#ifdef RUST_HUD
-#undef hud_update_combat_buttons
-#endif
 
-#ifdef RUST_HUD
-#define hud_confirm_level_exit cpp_hud_confirm_level_exit
-#endif
 // 0x40d640  Confidence: exact (VC6 8966 byte match, m-1020: the multiplayer format string read into a local first,
 // D6205 / D11908) (frame: buttons 0x0, text 0x8, name 0x88). On the world map (level 4) the
 // prompt names the level; elsewhere "Exit to %s?" or "Exit level?" (multiplayer: through the endgame
@@ -804,25 +672,13 @@ void hud_confirm_level_exit()
     buttons[1] = XSTR("No", 655);
     ui_message_box_show(XSTR("New Area", 656), text, -1, -1, 2, buttons, hud_confirm_level_exit_cb, 1);
 }
-#ifdef RUST_HUD
-#undef hud_confirm_level_exit
-#endif
 
-#ifdef RUST_HUD
-#define hud_level_exit_step_back_thunk cpp_hud_level_exit_step_back_thunk
-#endif
 // 0x40d840  Confidence: exact (a tail jump). The OK callback of the two "Cannot Leave" boxes.
 void hud_level_exit_step_back_thunk(int button)
 {
     hud_level_exit_step_back();
 }
-#ifdef RUST_HUD
-#undef hud_level_exit_step_back_thunk
-#endif
 
-#ifdef RUST_HUD
-#define hud_level_exit_step_back cpp_hud_level_exit_step_back
-#endif
 // 0x40d850  Confidence: exact (each statement reloads cur_character). Puts the leader back where
 // level_check_triggers stored it and stops it.
 void hud_level_exit_step_back()
@@ -838,13 +694,7 @@ void hud_level_exit_step_back()
     AI_HM(cur_character)->goals_clear();
     AI_HM(cur_character)->go_idle();
 }
-#ifdef RUST_HUD
-#undef hud_level_exit_step_back
-#endif
 
-#ifdef RUST_HUD
-#define hud_confirm_level_exit_cb cpp_hud_confirm_level_exit_cb
-#endif
 // 0x40d910  Confidence: exact. "Yes" freezes the game until the level change; "No" steps back.
 void hud_confirm_level_exit_cb(int button)
 {
@@ -853,13 +703,7 @@ void hud_confirm_level_exit_cb(int button)
     else
         hud_level_exit_step_back();
 }
-#ifdef RUST_HUD
-#undef hud_confirm_level_exit_cb
-#endif
 
-#ifdef RUST_HUD
-#define hud_handle_keys cpp_hud_handle_keys
-#endif
 // 0x40d930  Confidence: likely (one switch on the key: the jump table 0x40e02c with the byte table 0x40e064
 // for 0x01-0x39, the jump table 0x40e0a0 for 0x3c-0x45, compares for 0x3b, 0x58, 0x100f, 0x401f, 0x4026;
 // VC6 put id of the number-key case in the dead stack slot of key; the cases are in the binary's body order,
@@ -1131,13 +975,7 @@ int hud_handle_keys(int key)
     }
     return key;
 }
-#ifdef RUST_HUD
-#undef hud_handle_keys
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_save cpp_hud_key_save
-#endif
 // 0x40e0d0  Confidence: exact (switch through the jump table 0x40e1d8; frame: buttons 0x0, the screen
 // argument 0x4, text 0x8, name 0x48). F3: the save/load screen in save mode, or why saving is not allowed.
 void hud_key_save()
@@ -1176,13 +1014,7 @@ void hud_key_save()
     }
     ui_message_box_show(XSTR("Warning", 645), text, -1, -1, 1, buttons, 0, 1);
 }
-#ifdef RUST_HUD
-#undef hud_key_save
-#endif
 
-#ifdef RUST_HUD
-#define hud_select_party_member cpp_hud_select_party_member
-#endif
 // 0x40e1f0  Confidence: exact. F5-F9 and the portraits; not for dead (0x8a) members, and in multiplayer
 // only for the local player's own characters.
 void hud_select_party_member(int n)
@@ -1202,37 +1034,19 @@ void hud_select_party_member(int n)
         return;
     party_select_member(p);
 }
-#ifdef RUST_HUD
-#undef hud_select_party_member
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_playmenu cpp_hud_key_playmenu
-#endif
 // 0x40e250  Confidence: exact.
 void hud_key_playmenu()
 {
     interface_set_screen(9, 0);
 }
-#ifdef RUST_HUD
-#undef hud_key_playmenu
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_help cpp_hud_key_help
-#endif
 // 0x40e260  Confidence: exact.
 void hud_key_help()
 {
     interface_set_screen(22, 0);
 }
-#ifdef RUST_HUD
-#undef hud_key_help
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_pause cpp_hud_key_pause
-#endif
 // 0x40e270  Confidence: exact (one request record for both branches). A multiplayer client asks the host.
 void hud_key_pause()
 {
@@ -1254,13 +1068,7 @@ void hud_key_pause()
         game_pause(0, 1);
     }
 }
-#ifdef RUST_HUD
-#undef hud_key_pause
-#endif
 
-#ifdef RUST_HUD
-#define hud_toggle_solo_mode cpp_hud_toggle_solo_mode
-#endif
 // 0x40e300  Confidence: exact.
 void hud_toggle_solo_mode()
 {
@@ -1279,26 +1087,14 @@ void hud_toggle_solo_mode()
         party_toggle_hold();
     }
 }
-#ifdef RUST_HUD
-#undef hud_toggle_solo_mode
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_h_cb cpp_hud_key_h_cb
-#endif
 // 0x40e380  Confidence: exact.
 void hud_key_h_cb(int button)
 {
     if (button == 0)
         party_toggle_hold();
 }
-#ifdef RUST_HUD
-#undef hud_key_h_cb
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_automap cpp_hud_key_automap
-#endif
 // 0x40e390  Confidence: exact.
 void hud_key_automap()
 {
@@ -1307,37 +1103,19 @@ void hud_key_automap()
     else
         interface_set_screen(0, 0);
 }
-#ifdef RUST_HUD
-#undef hud_key_automap
-#endif
 
-#ifdef RUST_HUD
-#define hud_toggle_combat_mode cpp_hud_toggle_combat_mode
-#endif
 // 0x40e3c0  Confidence: exact.
 void hud_toggle_combat_mode()
 {
     combat_mode_set(!combat_mode);
 }
-#ifdef RUST_HUD
-#undef hud_toggle_combat_mode
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_status cpp_hud_key_status
-#endif
 // 0x40e3e0  Confidence: exact.
 void hud_key_status()
 {
     interface_set_screen(2, 0);
 }
-#ifdef RUST_HUD
-#undef hud_key_status
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_spells cpp_hud_key_spells
-#endif
 // 0x40e3f0  Confidence: exact.
 void hud_key_spells()
 {
@@ -1346,25 +1124,13 @@ void hud_key_spells()
     else
         interface_set_screen(0, 0);
 }
-#ifdef RUST_HUD
-#undef hud_key_spells
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_journal cpp_hud_key_journal
-#endif
 // 0x40e420  Confidence: exact.
 void hud_key_journal()
 {
     interface_set_screen(10, 0);
 }
-#ifdef RUST_HUD
-#undef hud_key_journal
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_inventory cpp_hud_key_inventory
-#endif
 // 0x40e430  Confidence: exact. The argument false: plain inventory (hud_use_hot_button passes true for
 // Appraise). The flag is the first byte of a 4-byte block at the bottom of the frame (D7501: a lone bool
 // would sit in the top byte of its slot).
@@ -1375,13 +1141,7 @@ void hud_key_inventory()
     identify[0] = false;
     interface_set_screen(1, identify);
 }
-#ifdef RUST_HUD
-#undef hud_key_inventory
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_skills cpp_hud_key_skills
-#endif
 // 0x40e450  Confidence: exact.
 void hud_key_skills()
 {
@@ -1390,13 +1150,7 @@ void hud_key_skills()
     else
         interface_set_screen(0, 0);
 }
-#ifdef RUST_HUD
-#undef hud_key_skills
-#endif
 
-#ifdef RUST_HUD
-#define hud_interact_nearest cpp_hud_interact_nearest
-#endif
 // 0x40e480  Confidence: likely (the distance is an inline vector length, vector3::len, D24702; the FPU order
 // z, y, x of the squares and the stack slots are VC6's; still differs: the binary keeps best_door in the frame
 // and pushes EDI / EBP only around the door and container loops). Nearest of: active item (type 3, unless item_obj_is_in_view says so) or
@@ -1487,13 +1241,7 @@ void hud_interact_nearest()
         world_interact_kind = (((lobj *)best_door)->flags & 0x100) ? 3 : 4;
     }
 }
-#ifdef RUST_HUD
-#undef hud_interact_nearest
-#endif
 
-#ifdef RUST_HUD
-#define quickload cpp_quickload
-#endif
 // 0x40e740  Confidence: exact (frame: two dwords 0x0/0x4, filename 0x8, level file 0x28, level name 0x68,
 // description 0xa8).
 void quickload()
@@ -1511,13 +1259,7 @@ void quickload()
         game_change_level(level_file, level_name);
     }
 }
-#ifdef RUST_HUD
-#undef quickload
-#endif
 
-#ifdef RUST_HUD
-#define quicksave cpp_quicksave
-#endif
 // 0x40e7c0  Confidence: exact (frame: buttons 0x0, the list head a whole 0x38-byte node at 0x4, filename[32]
 // at 0x3c, message[64] at 0x5c, D10306; the case bodies share the message box call). At most 32 savegames:
 // the files are only counted, then freed.
@@ -1582,13 +1324,7 @@ void quicksave()
         game_pause(0, 0);
     ui_message_box_show(XSTR("Quick save", 665), message, -1, -1, 1, buttons, 0, 1);
 }
-#ifdef RUST_HUD
-#undef quicksave
-#endif
 
-#ifdef RUST_HUD
-#define hud_key_camera cpp_hud_key_camera
-#endif
 // 0x40e980  Confidence: exact. F12; the camera-lock icon shows for 3 s when the high view is forced (mode 3)
 // and not suppressed by the detail level.
 void hud_key_camera()
@@ -1599,13 +1335,7 @@ void hud_key_camera()
         game_play_sound(0x27, 1.0f, 0, 0, 0);
     }
 }
-#ifdef RUST_HUD
-#undef hud_key_camera
-#endif
 
-#ifdef RUST_HUD
-#define hud_use_hot_button cpp_hud_use_hot_button
-#endif
 // 0x40e9d0  Confidence: exact.
 // Appraise opens the inventory in identify mode, Pick Lock waits for a target (hud_target_mode 2), Banish
 // Summon acts on cur_summon; spells go through character_cast_spell.
@@ -1654,13 +1384,7 @@ void hud_use_hot_button(int slot)
     character_cast_spell(id, 0);
     game_play_sound(0x23, 1.0f, 0, 0, 0);
 }
-#ifdef RUST_HUD
-#undef hud_use_hot_button
-#endif
 
-#ifdef RUST_HUD
-#define hud_draw_tooltips cpp_hud_draw_tooltips
-#endif
 // 0x40eb30  Confidence: exact (VC6 8966 byte match, m-1020: kind and id local to the hot-button block, D11901) (switch 0x40edbc / byte table 0x40ede0 on n - 1; frame: kind 0x0, w 0x4,
 // h 0x8, id 0xc, text 0x10, name 0x110). n is a hot button slot when hot_button, else a hud_buttons index:
 // 1-5 the portraits (name, HP, AP), 41-61 the panel icons.
@@ -1737,13 +1461,7 @@ void hud_draw_tooltips(int n, bool hot_button)
     }
     ui_tooltip_set(x, y, w, h, text);
 }
-#ifdef RUST_HUD
-#undef hud_draw_tooltips
-#endif
 
-#ifdef RUST_HUD
-#define hud_update_buttons cpp_hud_update_buttons
-#endif
 // 0x40ee20  Confidence: exact. Mode 1: the left button is held on a HiLite entry; on release over its Press
 // entry (the next one) the action runs.
 void hud_update_buttons()
@@ -1764,13 +1482,7 @@ void hud_update_buttons()
     }
     hud_mouse_mode = 0;
 }
-#ifdef RUST_HUD
-#undef hud_update_buttons
-#endif
 
-#ifdef RUST_HUD
-#define hud_button_action cpp_hud_button_action
-#endif
 // 0x40eeb0  Confidence: exact (VC6 byte match, match27; was likely: switch 0x40f0a8 / byte table 0x40f0e8 on
 // button - 21, 0..40; the bodies ending in sound 0x27 are tail-merged; case 32 laid out after 39 as in the
 // binary). LOGIC FIX (D8600): the panel buttons are the Press entries 43 / 46 / 49 / 52 / 55 / 58 / 61 (the
@@ -1858,13 +1570,7 @@ void hud_button_action(int button)
     }
     hud_target_mode = -1;
 }
-#ifdef RUST_HUD
-#undef hud_button_action
-#endif
 
-#ifdef RUST_HUD
-#define hud_portraits_handle_click cpp_hud_portraits_handle_click
-#endif
 // 0x40f120  Confidence: exact. Mode 2: as hud_update_buttons with the right button.
 void hud_portraits_handle_click()
 {
@@ -1884,13 +1590,7 @@ void hud_portraits_handle_click()
     }
     hud_mouse_mode = 0;
 }
-#ifdef RUST_HUD
-#undef hud_portraits_handle_click
-#endif
 
-#ifdef RUST_HUD
-#define hud_portrait_action cpp_hud_portrait_action
-#endif
 // 0x40f1b0  Confidence: exact (VC6 byte match, match27; was likely: jump table 0x40f200; each case has the
 // whole select / status / sound sequence, which 8966 tail-merges down to the pushed slot). Right click on a
 // portrait: select the member and open its Character screen.
@@ -1925,13 +1625,7 @@ void hud_portrait_action(int button)
         break;
     }
 }
-#ifdef RUST_HUD
-#undef hud_portrait_action
-#endif
 
-#ifdef RUST_HUD
-#define hud_hot_buttons_handle_click cpp_hud_hot_buttons_handle_click
-#endif
 // 0x40f230  Confidence: exact. Mode 3: a hot button is held; on release over it, it is used.
 void hud_hot_buttons_handle_click()
 {
@@ -1961,13 +1655,7 @@ void hud_hot_buttons_handle_click()
     }
     hud_mouse_mode = 0;
 }
-#ifdef RUST_HUD
-#undef hud_hot_buttons_handle_click
-#endif
 
-#ifdef RUST_HUD
-#define hud_hot_buttons_drag cpp_hud_hot_buttons_drag
-#endif
 // 0x40f340  Confidence: exact (VC6 byte match, D21301; was likely; frame: id2 0x0, kind2 0x4, id1 0x8, kind1 0xc). Mode 4: a skill or spell
 // icon dragged from the panel (hud_drag_icon_begin). Dropped on a slot it is stored there; the swap branch
 // for a drag that starts on a hot button is never reached, since only hud_drag_icon_begin writes the source
@@ -2037,13 +1725,7 @@ void hud_hot_buttons_drag()
     hud_drag_icon_end();
     hud_mouse_mode = 0;
 }
-#ifdef RUST_HUD
-#undef hud_hot_buttons_drag
-#endif
 
-#ifdef RUST_HUD
-#define hud_death_timer_frame cpp_hud_death_timer_frame
-#endif
 // 0x40f570  Confidence: exact. Mode 5: once the current character's death move has finished, a 3 s timer;
 // after it a key returns to the main menu state (gameseq 1).
 int hud_death_timer_frame(int key)
@@ -2058,13 +1740,7 @@ int hud_death_timer_frame(int key)
     }
     return key;
 }
-#ifdef RUST_HUD
-#undef hud_death_timer_frame
-#endif
 
-#ifdef RUST_HUD
-#define hud_confirm_quit cpp_hud_confirm_quit
-#endif
 // 0x40f5d0  Confidence: exact. Mode 6: the "You have died." popup (death_popup): Restart respawns the local
 // multiplayer player, Quit asks again.
 int hud_confirm_quit(int key)
@@ -2086,13 +1762,7 @@ int hud_confirm_quit(int key)
     }
     return key;
 }
-#ifdef RUST_HUD
-#undef hud_confirm_quit
-#endif
 
-#ifdef RUST_HUD
-#define hud_confirm_quit_cb cpp_hud_confirm_quit_cb
-#endif
 // 0x40f650  Confidence: exact. Yes: leave the game (2 = the host ends it); No: back to the popup.
 void hud_confirm_quit_cb(int button)
 {
@@ -2105,13 +1775,7 @@ void hud_confirm_quit_cb(int button)
     }
     death_popup();
 }
-#ifdef RUST_HUD
-#undef hud_confirm_quit_cb
-#endif
 
-#ifdef RUST_HUD
-#define death_popup cpp_death_popup
-#endif
 // 0x40f690  Confidence: exact.
 void death_popup()
 {
@@ -2121,13 +1785,7 @@ void death_popup()
     items[1] = XSTR("Quit", 679);
     ui_choice_popup_show(XSTR("You have died.", 680), -1, hud_death_popup_y[resolution_index], 2, items, 11, 0, 0);
 }
-#ifdef RUST_HUD
-#undef death_popup
-#endif
 
-#ifdef RUST_HUD
-#define hud_draw cpp_hud_draw
-#endif
 // 0x40f6e0  Confidence: exact. Drawn by
 // interface_draw with the full screen as clip. Entry 31 ("Main-HUD-PauseHiLite") first draws the animated
 // pause icons, so they lie under the pause highlight.
@@ -2178,13 +1836,7 @@ void hud_draw()
     tutorial_draw();
     gr__set_clip(clip_x, clip_y, clip_w, clip_h);
 }
-#ifdef RUST_HUD
-#undef hud_draw
-#endif
 
-#ifdef RUST_HUD
-#define hud_portrait_get_color cpp_hud_portrait_get_color
-#endif
 // 0x40f880  Confidence: likely (switch 0x40fa70 on state - 1; the clamp of case 2 is the unsigned char
 // "<= 0 / >= 255" pattern; in case 3 red is computed from the green channel, as in the code; VC6 keeps the
 // green float in the dead slot of n). White when n is not a shown portrait or the state is 0.
@@ -2254,13 +1906,7 @@ Color hud_portrait_get_color(int n)
     }
     return c;
 }
-#ifdef RUST_HUD
-#undef hud_portrait_get_color
-#endif
 
-#ifdef RUST_HUD
-#define hud_draw_camera_mode cpp_hud_draw_camera_mode
-#endif
 // 0x40fa90  Confidence: exact (VC6 byte match) (switch 0x40fc10, bodies in the order 2, 0, 1/3; frame: w 0x0, h 0x4,
 // text 0x8). sum.symbols calls it the detail level; what it shows is the camera mode (game_camera +0, or
 // +4 while gliding, mode 5): for 4 s after it changes, the "\xb9" icon and "auto" / "low" / "high".
@@ -2322,13 +1968,7 @@ void hud_draw_camera_mode()
     if (hud_camera_mode_timer.elapsed())
         hud_camera_mode_timer.invalidate();
 }
-#ifdef RUST_HUD
-#undef hud_draw_camera_mode
-#endif
 
-#ifdef RUST_HUD
-#define hud_draw_camera_forced_icon cpp_hud_draw_camera_forced_icon
-#endif
 // 0x40fc20  Confidence: exact (VC6 byte match) (frame: Color 0x0, w 0x4, h 0x8, temp 0xc). The camera-lock icon "\xba"
 // right-aligned to the camera-mode overlay for 3 s after hud_key_camera, blinking every 500 ms.
 void hud_draw_camera_forced_icon()
@@ -2353,13 +1993,7 @@ void hud_draw_camera_forced_icon()
     if (hud_camera_forced_timer.elapsed())
         hud_camera_forced_timer.invalidate();
 }
-#ifdef RUST_HUD
-#undef hud_draw_camera_forced_icon
-#endif
 
-#ifdef RUST_HUD
-#define hud_draw_health_bars cpp_hud_draw_health_bars
-#endif
 // 0x40fd40  Confidence: exact (the loop keeps i and the record pointer in stack slots; the AP product is
 // fild / fimul, so the table value is converted to float first). HP (dark red) and AP (dark blue) bars
 // under each portrait background.
@@ -2391,13 +2025,7 @@ void hud_draw_health_bars()
         }
     }
 }
-#ifdef RUST_HUD
-#undef hud_draw_health_bars
-#endif
 
-#ifdef RUST_HUD
-#define hud_draw_animated_icons cpp_hud_draw_animated_icons
-#endif
 // 0x40fed0  Confidence: exact (scale switch: bodies in the order 2, 1, default; frame: scale 0x0, h 0x4,
 // w 0x8). The running pause animation (pause.vbm, frames after the first) on the pause button, stretched
 // for 800 and 1024; while paused also the FlashPaused animation.
@@ -2436,13 +2064,7 @@ void hud_draw_animated_icons()
                          hud_flash_paused_pos[resolution_index][1] + hud_buttons[HUD_BTN_PAUSE].y,
                          gr_bitmap_wrap_mode);
 }
-#ifdef RUST_HUD
-#undef hud_draw_animated_icons
-#endif
 
-#ifdef RUST_HUD
-#define hud_draw_hot_buttons cpp_hud_draw_hot_buttons
-#endif
 // 0x410020  Confidence: exact (VC6 byte match, match27; was likely: the skill icon frame through a local as
 // for spells, whose lookup 8966 copies into each branch; frame: id 0x0, kind 0x4). Icon frames: 0 normal,
 // 1 hovered, 2 used, 3 not usable now.
@@ -2496,13 +2118,7 @@ void hud_draw_hot_buttons()
         ui_bitmap_scaled(bm, x, y, gr_bitmap_wrap_mode);
     }
 }
-#ifdef RUST_HUD
-#undef hud_draw_hot_buttons
-#endif
 
-#ifdef RUST_HUD
-#define draw_game_over cpp_draw_game_over
-#endif
 // 0x4101e0  Confidence: exact (frame: w 0x0, h 0x4, text 0x8). Single player, after the death timer.
 void draw_game_over()
 {
@@ -2525,13 +2141,7 @@ void draw_game_over()
     gr_set_color(255, 255, 255, 255);
     gr_string((screen_w - w) / 2, screen_h / 3, text, -1, gr_string_mode);
 }
-#ifdef RUST_HUD
-#undef draw_game_over
-#endif
 
-#ifdef RUST_HUD
-#define mp_draw_loading_status cpp_mp_draw_loading_status
-#endif
 // 0x4102a0  Confidence: exact (VC6 8966 byte match with the panel size held in w and h, which the string sizes
 // reuse later, D15201; switch 0x4104fc on state - 6; frame: w 0x0, h 0x4, font height 0x8, name 0xc). While a
 // multiplayer game loads: one line per player with its loading step, and for the host "'F' forces start".
@@ -2601,26 +2211,14 @@ void mp_draw_loading_status()
     if (hud_mouse_mode == 6)
         ui_choice_popup_draw();
 }
-#ifdef RUST_HUD
-#undef mp_draw_loading_status
-#endif
 
-#ifdef RUST_HUD
-#define hud_get_panel_height cpp_hud_get_panel_height
-#endif
 // 0x410510  Confidence: exact. The height of the portrait background (the panel's visible height), which
 // interface_set_view_clip takes off the 3D view.
 int hud_get_panel_height()
 {
     return hud_buttons[HUD_BTN_PORTRAIT_BKG].h;
 }
-#ifdef RUST_HUD
-#undef hud_get_panel_height
-#endif
 
-#ifdef RUST_HUD
-#define hud_mouse_in_panel cpp_hud_mouse_in_panel
-#endif
 // 0x410520  Confidence: exact.
 bool hud_mouse_in_panel(int x, int y)
 {
@@ -2633,13 +2231,7 @@ bool hud_mouse_in_panel(int x, int y)
     }
     return false;
 }
-#ifdef RUST_HUD
-#undef hud_mouse_in_panel
-#endif
 
-#ifdef RUST_HUD
-#define hud_drag_icon_begin cpp_hud_drag_icon_begin
-#endif
 // 0x410570  Confidence: exact (VC6 byte match, D18304: active set first through a pointer `d`, which keeps the
 // read of the old word (`or al, 1 ... and eax, 1`) in the one merged store, then the rectangle as x, y, w, h,
 // which 8966 schedules as the binary's y, x, h, w stores). Called by the skills and
@@ -2657,25 +2249,13 @@ void hud_drag_icon_begin(int x, int y, int w, int h, int kind, int id)
     hud_drag_flags.is_skill = kind != 0;
     hud_drag_flags.id = id;
 }
-#ifdef RUST_HUD
-#undef hud_drag_icon_begin
-#endif
 
-#ifdef RUST_HUD
-#define hud_drag_icon_end cpp_hud_drag_icon_end
-#endif
 // 0x4105d0  Confidence: exact.
 void hud_drag_icon_end()
 {
     hud_drag_flags.active = 0;
 }
-#ifdef RUST_HUD
-#undef hud_drag_icon_end
-#endif
 
-#ifdef RUST_HUD
-#define hud_drag_icon_draw cpp_hud_drag_icon_draw
-#endif
 // 0x4105e0  Confidence: exact (frame: clip h/w/y/x 0x0-0xc). The dragged icon at half alpha, centred on the
 // mouse.
 void hud_drag_icon_draw()
@@ -2697,25 +2277,13 @@ void hud_drag_icon_draw()
     ui_bitmap_scaled(bm, x, y, gr_bitmap_wrap_mode);
     gr__set_clip(clip_x, clip_y, clip_w, clip_h);
 }
-#ifdef RUST_HUD
-#undef hud_drag_icon_draw
-#endif
 
-#ifdef RUST_HUD
-#define hud_mode_set_5 cpp_hud_mode_set_5
-#endif
 // 0x4106d0  Confidence: exact. From party_check_all_dead: wait for the death animation (hud_death_timer_frame).
 void hud_mode_set_5()
 {
     hud_mouse_mode = 5;
 }
-#ifdef RUST_HUD
-#undef hud_mode_set_5
-#endif
 
-#ifdef RUST_HUD
-#define hud_party_dead cpp_hud_party_dead
-#endif
 // 0x4106e0  Confidence: exact (death_popup is a tail jump; the inline repeat of hud_drag_icon_end's store is
 // in the code).
 void hud_party_dead()
@@ -2732,13 +2300,7 @@ void hud_party_dead()
     hud_drag_flags.active = 0;
     death_popup();
 }
-#ifdef RUST_HUD
-#undef hud_party_dead
-#endif
 
-#ifdef RUST_HUD
-#define hud_dead_clear_popups cpp_hud_dead_clear_popups
-#endif
 // 0x410730  Confidence: exact (the second call is a tail jump).
 void hud_dead_clear_popups()
 {
@@ -2747,19 +2309,9 @@ void hud_dead_clear_popups()
         ClearFrameFlag5bd504();
     }
 }
-#ifdef RUST_HUD
-#undef hud_dead_clear_popups
-#endif
 
-#ifdef RUST_HUD
-#define hud_mode_reset cpp_hud_mode_reset
-#endif
 // 0x410750  Confidence: exact.
 void hud_mode_reset()
 {
     hud_mouse_mode = 0;
 }
-#ifdef RUST_HUD
-#undef hud_mode_reset
-#endif
-#endif // RUST_HUD_RETIRED

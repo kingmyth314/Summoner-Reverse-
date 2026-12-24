@@ -23,27 +23,11 @@ void lsf_khosanilab2_flag_pyrulstart();
 void ls_khosanilab2_pyrul_intro_cs_end();
 void ls_khosanilab2_pyrul_death_cs_end();
 
-#ifdef RUST_LS_WORLD
-// The Rust port, round 6 (src/rust/notes/ls_world.md): the rename window. Every function of the unit is defined as cpp_<name>;
-// the level_script_table hooks' public names are modern/rust_ls_world.cpp's (trace-only in the check build).
-#include "engine/rust/ls_world_rust.h"
-#define ls_khosanilab2_init cpp_ls_khosanilab2_init
-#define ls_khosanilab2_frame cpp_ls_khosanilab2_frame
-#define lsf_khosanilab2_flag_pyrulstart cpp_lsf_khosanilab2_flag_pyrulstart
-#define ls_khosanilab2_pyrul_intro_cs_end cpp_ls_khosanilab2_pyrul_intro_cs_end
-#define ls_khosanilab2_pyrul_death_cs_end cpp_ls_khosanilab2_pyrul_death_cs_end
-#endif
 
 // ---- .bss (0x257e9f8-0x257e9f9) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_khosanilab2_pyrulstart_done;
-extern bool ls_khosanilab2_trapped_pyrul_done;
-#else
 bool ls_khosanilab2_pyrulstart_done;                 // 0x257e9f8 the Pyrul music was started
 bool ls_khosanilab2_trapped_pyrul_done;              // 0x257e9f9 the lab music is back
-#endif   // data-to-rust
 
-#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f2250  Confidence: exact. level_script_table init (stage 17): gate A open, gate B shut, Pyrul out of
 // combat until his intro ends.
 void ls_khosanilab2_init()
@@ -108,4 +92,3 @@ void ls_khosanilab2_pyrul_death_cs_end()
     pyrul_combat_enabled = false;
     level_script_event_active = false;
 }
-#endif // RUST_LS_WORLD_RETIRED

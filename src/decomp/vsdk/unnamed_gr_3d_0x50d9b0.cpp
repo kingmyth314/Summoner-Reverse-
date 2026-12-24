@@ -27,29 +27,11 @@
 #include "vsdk/vfile/file.h"
 #include "vsdk/gr/gr.h"
 #include "vsdk/gr/directx/gr_direct3d.h"
-#ifdef RUST_GR3D
-#include "engine/rust/gr3d_rust.h"
-#endif
 
 #define GR_DEG_TO_RAD 0.017453292f                     // 0x580e30 (pi / 180 as a float; strict check D9100)
 #define GR_RAD_TO_DEG 57.295776f                       // 0x580e24 (180 / pi as a float)
 
 // ---- .data (0x5a7294-0x5a72ab) ------------------------------------------------------------------------
-#ifdef RUST_DATA_GR_AUTO   // data-to-rust
-extern float Gr_far_min;
-extern float Gr_far_max;
-extern float gr_depth_scale;
-extern float Gr_3d_zmult;
-extern float Gr_3d_zmax;
-extern float gr_view_zfar;
-extern matrix gr_view_matrix;
-extern vector3 gr_view_pos;
-extern matrix gr_light_matrix;
-extern vector3 gr_light_base;
-extern matrix gr_eye_matrix;
-extern vector3 gr_eye_pos;
-extern vector3 gr_matrix_scale;
-#else
 float Gr_far_min = 31.25f;                            // 0x5a7294 console "far_min"
 float Gr_far_max = 250.0f;                            // 0x5a7298 console "far_max"
 float gr_depth_scale = 0.0001f;                       // 0x5a729c
@@ -74,7 +56,6 @@ matrix gr_eye_matrix;                                 // 0x26927c0
 vector3 gr_eye_pos;                                   // 0x2682a80
 // 0x50da70 init_gr_matrix_scale (body 0x50da80)  Confidence: exact.
 vector3 gr_matrix_scale;                              // 0x2692e78
-#endif   // data-to-rust
 
 // ---- console commands ----------------------------------------------------------------------------------
 void cmd_far_min();
@@ -84,16 +65,8 @@ void cmd_zmax();
 
 // 0x50da90 init_ccmd_far_min_thunk  Confidence: exact. Generated: the initialiser table entry, jmp to the next.
 // 0x50daa0 init_ccmd_far_min  Confidence: exact.
-#ifdef RUST_DATA_GR_HAND   // data-to-rust
-extern console_command ccmd_far_min;
-#else
 console_command ccmd_far_min("far_min", "Sets Gr_far_min", cmd_far_min);   // 0x2692880
-#endif   // data-to-rust
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_far_min cpp_cmd_far_min
-#endif
 // 0x50dac0  Confidence: exact. The console's float command macro.
 void cmd_far_min()
 {
@@ -110,23 +83,11 @@ void cmd_far_min()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_far_min
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50db50 init_ccmd_far_max_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x50db60 init_ccmd_far_max  Confidence: exact.
-#ifdef RUST_DATA_GR_HAND   // data-to-rust
-extern console_command ccmd_far_max;
-#else
 console_command ccmd_far_max("far_max", "Sets Gr_far_max", cmd_far_max);   // 0x2692d28
-#endif   // data-to-rust
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_far_max cpp_cmd_far_max
-#endif
 // 0x50db80  Confidence: exact.
 void cmd_far_max()
 {
@@ -143,30 +104,14 @@ void cmd_far_max()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_far_max
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50dc10 init_gr_user_clip_planes (body 0x50dc20)  Confidence: exact.
-#ifdef RUST_DATA_GR_AUTO   // data-to-rust
-extern gr_clip_plane gr_user_clip_planes[GR_MAX_CLIP_PLANES];
-#else
 gr_clip_plane gr_user_clip_planes[GR_MAX_CLIP_PLANES];   // 0x26829a0
-#endif   // data-to-rust
 
 // 0x50dc40 init_ccmd_zmult_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x50dc50 init_ccmd_zmult  Confidence: exact.
-#ifdef RUST_DATA_GR_HAND   // data-to-rust
-extern console_command ccmd_zmult;
-#else
 console_command ccmd_zmult("zmult", "Sets Gr_3d_zmult", cmd_zmult);   // 0x2682a90
-#endif   // data-to-rust
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_zmult cpp_cmd_zmult
-#endif
 // 0x50dc70  Confidence: exact.
 void cmd_zmult()
 {
@@ -183,27 +128,11 @@ void cmd_zmult()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_zmult
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50dd00 init_ccmd_zmax_thunk  Confidence: exact. Generated: the initialiser table entry.
 // 0x50dd10 init_ccmd_zmax  Confidence: exact.
-#ifdef RUST_DATA_GR_HAND   // data-to-rust
-extern console_command ccmd_zmax;
-#else
 console_command ccmd_zmax("zmax", "Sets Gr_3d_zmax", cmd_zmax);   // 0x2692e18
-#endif   // data-to-rust
-#ifdef RUST_DATA_GR_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(gr_3d)
-#endif
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_zmax cpp_cmd_zmax
-#endif
 // 0x50dd30  Confidence: exact.
 void cmd_zmax()
 {
@@ -220,40 +149,8 @@ void cmd_zmax()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_zmax
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x50ddc0 init_gr_instance_stack (body 0x50ddd0)  Confidence: exact.
-#ifdef RUST_DATA_GR_AUTO   // data-to-rust
-extern gr_instance_entry gr_instance_stack[GR_MAX_INSTANCE_DEPTH];
-extern plane gr_plane_buf_2692e28[5];
-extern plane gr_plane_buf_2692830[5];
-extern gr_clip_plane gr_frustum_planes[GR_MAX_CLIP_PLANES];
-extern gr_clip_plane gr_frustum_fog_plane;
-extern gr_3d_state gr_saved_3d_state;
-extern int gr_view_clip_height;
-extern gr_sort_entry vfx_mesh_sort_buf[8000];
-extern int gr_num_user_clip_planes;
-extern float gr_projection_xadd;
-extern float gr_projection_yadd;
-extern gr_vertex *gr_clip_vlist_a[25];
-extern gr_vertex *gr_clip_vlist_b[25];
-extern int gr_view_clip_width;
-extern float gr_projection_xmul_copy;
-extern float gr_projection_ymul;
-extern int vfx_mesh_sort_count;
-extern float gr_projection_xmul;
-extern float gr_projection_ymul_neg;
-extern float gr_one_over_matrix_scale_z;
-extern bool gr_far_clip_enabled;
-extern float gr_far_clip_dist;
-extern float gr_far_clip_z;
-extern float gr_view_depth_scale;
-extern int gr_instance_depth;
-extern int gr_num_frustum_planes;
-#else
 gr_instance_entry gr_instance_stack[GR_MAX_INSTANCE_DEPTH];   // 0x2692500
 // Two arrays of five 16-byte objects whose constructor is the folded "vector3 at +0" one (0x5081c0,
 // gr__Vertex__Vertex in sum.symbols, the same code as plane()). Nothing else touches them; the type is a
@@ -290,14 +187,9 @@ float gr_far_clip_z;                                  // 0x2692e8c
 float gr_view_depth_scale;                            // 0x2692e90
 int gr_instance_depth;                                // 0x2692e94
 int gr_num_frustum_planes;                            // 0x2692e98
-#endif   // data-to-rust
 // 0x2692e9c: the "" literal gr_light_record::read passes as its default name (VC6 put it in .bss, as
 // console.cpp's two).
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_setup_3d cpp_gr_setup_3d
-#endif
 // 0x50dec0  Confidence: likely (statement order around the far plane; the fov self-copy is the compiler
 // reusing the argument slot for the tangent).
 void gr_setup_3d(matrix *orient, vector3 *pos, float fov, bool zbuffer, int a5)
@@ -358,13 +250,7 @@ void gr_setup_3d(matrix *orient, vector3 *pos, float fov, bool zbuffer, int a5)
     gr_projection_yadd = gr_screen.offset_y + gr_projection_ymul;
     gr_setup_frustum();
 }
-#ifdef RUST_GR3D
-#undef gr_setup_3d
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_setup_frustum cpp_gr_setup_frustum
-#endif
 // 0x50e150  Confidence: exact (D11400: z in a local, -hx / -hy as locals right after each quotient,
 // scale.z * far_clip_dist). The four side planes through the eye and the corners of the view window
 // one unit ahead, the plane behind the eye, and with far clipping the far plane (plus
@@ -398,13 +284,7 @@ void gr_setup_frustum()
             1, gr_eye_matrix.fvec, gr_view_pos + gr_eye_matrix.fvec * (gr_far_clip_dist / Gr_level_fog_multiplier));
     }
 }
-#ifdef RUST_GR3D
-#undef gr_setup_frustum
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_get_view_fov cpp_gr_get_view_fov
-#endif
 // 0x50e5a0  Confidence: exact.
 void gr_get_view_fov(float *h_fov, float *v_fov)
 {
@@ -415,13 +295,7 @@ void gr_get_view_fov(float *h_fov, float *v_fov)
     a = (float)atan(gr_matrix_scale.z / gr_matrix_scale.y) * 2.0f;
     *v_fov = a * GR_RAD_TO_DEG;
 }
-#ifdef RUST_GR3D
-#undef gr_get_view_fov
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_fov_to_vertical cpp_gr_fov_to_vertical
-#endif
 // 0x50e5e0  Confidence: exact (all in the FPU; a fov below 2.0 is a tangent, as in gr_setup_3d).
 float gr_fov_to_vertical(float fov)
 {
@@ -436,13 +310,7 @@ float gr_fov_to_vertical(float fov)
     a = (float)atan(t * (1.0f / ((float)gr_screen.clip_height * gr_screen.aspect / w))) * 2.0f;
     return a * GR_RAD_TO_DEG;
 }
-#ifdef RUST_GR3D
-#undef gr_fov_to_vertical
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_start_instance cpp_gr_start_instance
-#endif
 // 0x50e640  Confidence: exact. The light frame moves with the instance only when lighting is set.
 void gr_start_instance(const vector3 *pos, const matrix *orient, int lighting)
 {
@@ -462,13 +330,7 @@ void gr_start_instance(const vector3 *pos, const matrix *orient, int lighting)
     }
     gr_instance_depth++;
 }
-#ifdef RUST_GR3D
-#undef gr_start_instance
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_stop_instance cpp_gr_stop_instance
-#endif
 // 0x50e750  Confidence: exact.
 void gr_stop_instance()
 {
@@ -482,13 +344,7 @@ void gr_stop_instance()
         gr_light_matrix = e->light_matrix;
     }
 }
-#ifdef RUST_GR3D
-#undef gr_stop_instance
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_set_far_clip cpp_gr_set_far_clip
-#endif
 // 0x50e7c0  Confidence: exact.
 void gr_set_far_clip(float dist)
 {
@@ -504,10 +360,6 @@ void gr_set_far_clip(float dist)
     }
     gr_setup_frustum();
 }
-#ifdef RUST_GR3D
-#undef gr_set_far_clip
-#endif
-#endif // RUST_GR3D_RETIRED
 
 // 0x50e810  Confidence: exact.
 ubyte gr_code_point(const vector3 *p)
@@ -529,10 +381,6 @@ ubyte gr_code_point(const vector3 *p)
     return codes;
 }
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_code_vertex cpp_gr_code_vertex
-#endif
 // 0x50e890  Confidence: exact.
 ubyte gr_code_vertex(gr_vertex *v)
 {
@@ -553,13 +401,7 @@ ubyte gr_code_vertex(gr_vertex *v)
     v->codes = codes;
     return codes;
 }
-#ifdef RUST_GR3D
-#undef gr_code_vertex
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_rotate_vertex cpp_gr_rotate_vertex
-#endif
 // 0x50e910  Confidence: exact (VC6 byte match, match30; D8902: the difference in a named local).
 ubyte gr_rotate_vertex(gr_vertex *out, const vector3 *p)
 {
@@ -568,10 +410,6 @@ ubyte gr_rotate_vertex(gr_vertex *out, const vector3 *p)
     out->flags = 0;
     return gr_code_vertex(out);
 }
-#ifdef RUST_GR3D
-#undef gr_rotate_vertex
-#endif
-#endif // RUST_GR3D_RETIRED
 
 // 0x50e960  Confidence: exact.
 void gr_rotate_delta_vec(vector3 *out, const vector3 *in)
@@ -579,10 +417,6 @@ void gr_rotate_delta_vec(vector3 *out, const vector3 *in)
     *out = in->rotated(gr_view_matrix);
 }
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_rotate_vertices cpp_gr_rotate_vertices
-#endif
 // 0x50e990  Confidence: exact (VC6 byte match, match30; D8902: the difference in a named local).
 void gr_rotate_vertices(gr_vertex *out, const vector3 *in, int count)
 {
@@ -595,13 +429,7 @@ void gr_rotate_vertices(gr_vertex *out, const vector3 *in, int count)
         out++;
     }
 }
-#ifdef RUST_GR3D
-#undef gr_rotate_vertices
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_offset_point_depth cpp_gr_offset_point_depth
-#endif
 // 0x50ea00  Confidence: exact (D11400: the old z through a float local, loaded again for the divide).
 void gr_offset_point_depth(gr_vertex *v, float d)
 {
@@ -615,13 +443,7 @@ void gr_offset_point_depth(gr_vertex *v, float d)
         v->z = z;
     }
 }
-#ifdef RUST_GR3D
-#undef gr_offset_point_depth
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_project_vertex cpp_gr_project_vertex
-#endif
 // 0x50ea50  Confidence: likely. Screen x / y clamped to the 0..2 range of the normalised position.
 ubyte gr_project_vertex(gr_vertex *v)
 {
@@ -649,22 +471,12 @@ ubyte gr_project_vertex(gr_vertex *v)
     v->sy = gr_projection_ymul * y + gr_screen.offset_y;
     return v->flags;
 }
-#ifdef RUST_GR3D
-#undef gr_project_vertex
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_check_normal_facing cpp_gr_check_normal_facing
-#endif
 // 0x50eb30  Confidence: exact.
 bool gr_check_normal_facing(const vector3 *normal, const vector3 *point)
 {
     return (gr_view_pos - *point).dot(*normal) > 0.0f;
 }
-#ifdef RUST_GR3D
-#undef gr_check_normal_facing
-#endif
-#endif // RUST_GR3D_RETIRED
 
 // 0x50eb70  Confidence: exact.
 bool gr_plane_faces_viewer(plane *p)
@@ -680,10 +492,6 @@ float gr_get_normal_facing_dot(const vector3 *normal, const vector3 *point)
     return v.dot(*normal);
 }
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_screen_to_world_ray cpp_gr_screen_to_world_ray
-#endif
 // 0x50ebe0  Confidence: exact (VC6 byte match, match30; was likely; D8902: x computed into dir.x). Earlier note: (statement order; the screen point is not offset by the clip origin).
 void gr_screen_to_world_ray(ix_ray *out, float sx, float sy)
 {
@@ -699,49 +507,25 @@ void gr_screen_to_world_ray(ix_ray *out, float sx, float sy)
     out->origin = gr_eye_pos;
     out->dir = dir;
 }
-#ifdef RUST_GR3D
-#undef gr_screen_to_world_ray
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_project_size cpp_gr_project_size
-#endif
 // 0x50ec90  Confidence: exact.
 float gr_project_size(const gr_vertex *v, const float *size)
 {
     return gr_matrix_scale.x * *size * gr_projection_xmul / v->z;
 }
-#ifdef RUST_GR3D
-#undef gr_project_size
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_scale_by_far_clip cpp_gr_scale_by_far_clip
-#endif
 // 0x50ecb0  Confidence: exact.
 float gr_scale_by_far_clip(float f)
 {
     return gr_matrix_scale.z * f;
 }
-#ifdef RUST_GR3D
-#undef gr_scale_by_far_clip
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_vector_scaled_z cpp_gr_vector_scaled_z
-#endif
 // 0x50ecc0  Confidence: exact.
 float gr_vector_scaled_z(const gr_vertex *v)
 {
     return gr_one_over_matrix_scale_z * v->z;
 }
-#ifdef RUST_GR3D
-#undef gr_vector_scaled_z
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_cull_sphere cpp_gr_cull_sphere
-#endif
 // 0x50ecd0  Confidence: exact (the first plane is tested before the count, a do-while). With far
 // clipping on the far plane is replaced by gr_frustum_fog_plane; that plane is also tested when far
 // clipping is off (D4505).
@@ -761,10 +545,6 @@ bool gr_cull_sphere(const vector3 *pos, float radius, bool ignore_far)
         return true;
     return false;
 }
-#ifdef RUST_GR3D
-#undef gr_cull_sphere
-#endif
-#endif // RUST_GR3D_RETIRED
 
 // 0x50ed60  Confidence: exact (VC6 byte match, D26000: returns the plane count; no caller reads it, but the
 // binary keeps the count in EAX for the return).
@@ -782,10 +562,6 @@ int gr_get_frustum_planes(plane *out, ubyte *flags)
     return n;
 }
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_cull_bounding_box cpp_gr_cull_bounding_box
-#endif
 // 0x50edc0  Confidence: exact (do-while as in gr_cull_sphere; the plane count is read once).
 bool gr_cull_bounding_box(vector3 *mins, vector3 *maxs)
 {
@@ -801,10 +577,6 @@ bool gr_cull_bounding_box(vector3 *mins, vector3 *maxs)
     } while (i < n);
     return false;
 }
-#ifdef RUST_GR3D
-#undef gr_cull_bounding_box
-#endif
-#endif // RUST_GR3D_RETIRED
 
 // 0x50ee70  Confidence: exact (VC6 byte match, m-1020d w10, D16401: plane::transform returns the plane by
 // value, so the local is its hidden result and gets no constructor call).
@@ -824,20 +596,12 @@ bool gr_cull_bounding_box_transformed(const vector3 *pos, const matrix *orient, 
     return false;
 }
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_get_eye cpp_gr_get_eye
-#endif
 // 0x50ef30  Confidence: exact.
 void gr_get_eye(vector3 *pos, matrix *orient)
 {
     *pos = gr_eye_pos;
     *orient = gr_eye_matrix;
 }
-#ifdef RUST_GR3D
-#undef gr_get_eye
-#endif
-#endif // RUST_GR3D_RETIRED
 
 // 0x50ef60  Confidence: exact (the order of the scalar copies is the compiler's).
 void gr_save_3d_state()
@@ -913,10 +677,6 @@ void gr_restore_3d_state()
         gr_frustum_planes[i] = gr_saved_3d_state.frustum_planes[i];
 }
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define sort_by_float_key cpp_sort_by_float_key
-#endif
 // 0x50f2e0  Confidence: exact (the n > 0 guard before the gap loop).
 void sort_by_float_key(gr_sort_entry *entries, int n)
 {
@@ -934,25 +694,13 @@ void sort_by_float_key(gr_sort_entry *entries, int n)
         }
     }
 }
-#ifdef RUST_GR3D
-#undef sort_by_float_key
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define float_key_less cpp_float_key_less
-#endif
 // 0x50f380  Confidence: exact.
 bool float_key_less(const gr_sort_entry *a, const gr_sort_entry *b)
 {
     return a->key < b->key;
 }
-#ifdef RUST_GR3D
-#undef float_key_less
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define matrix43_compose cpp_matrix43_compose
-#endif
 // 0x50f3a0  Confidence: exact.
 void matrix43_compose(const matrix *orient_a, const vector3 *pos_a, matrix *orient_b, vector3 *pos_b)
 {
@@ -960,17 +708,7 @@ void matrix43_compose(const matrix *orient_a, const vector3 *pos_a, matrix *orie
     pos_b->unrotate(*orient_a);
     *pos_b += *pos_a;
 }
-#ifdef RUST_GR3D
-#undef matrix43_compose
-#endif
-#endif // RUST_GR3D_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_C(gr_light_desc)
-#define gr_light_desc gr_light_desc_ol_cpp
-#endif
 // 0x50f3e0  Confidence: exact (VC6 byte match, match30; was likely). The binary first runs vector3() on +0xc
 // (a vector3 member there, which gr.h splits into _unk0c / appearance / f14 because the callers store a
 // pointer at +0x10). D8900: the constructor is called explicitly on +0xc under _MSC_VER (as D7805); the
@@ -982,15 +720,7 @@ gr_light_desc::gr_light_desc()
 #endif
     reset();
 }
-#ifdef RUST_OBJECT_LIFE
-#undef gr_light_desc
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define gr_light_desc gr3d_light_desc_cpp
-#endif
 // 0x50f400  Confidence: exact (the store order is the compiler's). +0x0c and the tint (+0x18) are left alone.
 void gr_light_desc::reset()
 {
@@ -1001,10 +731,6 @@ void gr_light_desc::reset()
     f14 = -1.0f;
     model_prefix = NULL;
 }
-#ifdef RUST_GR3D
-#undef gr_light_desc
-#endif
-#endif // RUST_GR3D_RETIRED
 
 // 0x50f420  Confidence: exact.
 void gr_light_record::reset()

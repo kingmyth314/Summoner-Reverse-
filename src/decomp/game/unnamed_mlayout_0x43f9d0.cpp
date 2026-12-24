@@ -12,7 +12,6 @@
 // .bss 0x60f1d0-0x60fe27. The cut from the lobby unit before it rests on the static initialiser run that
 // starts at 0x43f9d0 and the 8-byte .bss gap 0x60f1c8-0x60f1cf (no data variable marks it); see NOTES.md.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <stdio.h>
 #include "vsdk/vfile/file.h"
@@ -140,9 +139,6 @@ void state6_frame()
     timer_wait(10);
 }
 
-#ifdef RUST_MP_SHARED
-#define monster_layout_save cpp_monster_layout_save
-#endif
 // 0x43fc90  Confidence: exact (VC6 byte match, match24; was likely) (the switch on the type is a jump table 4..9 with 6 and 8 skipped). File:
 // "" (an empty header string), version 1, the level file name, then per living entity of types 4, 5, 7 and
 // 9 (type, the character name, position, orientation), ended by a 0 type.
@@ -172,13 +168,7 @@ int monster_layout_save(const char *filename)
     f.write_int(0);
     return f.close();
 }
-#ifdef RUST_MP_SHARED
-#undef monster_layout_save
-#endif
 
-#ifdef RUST_MP_SHARED
-#define monster_layout_load cpp_monster_layout_load
-#endif
 // 0x43fe00  Confidence: exact (VC6 byte match, m-1020; was likely) (the char_infos lookup of the map name is the order of the code: its result
 // stays in EBP for every living_entity_create; the source position of the call is a guess). An empty first
 // string is the versioned header ("obsolete" when check_version fails); an older file starts with the map
@@ -246,9 +236,6 @@ int monster_layout_load(const char *filename)
     f.close();
     return 0;
 }
-#ifdef RUST_MP_SHARED
-#undef monster_layout_load
-#endif
 
 // 0x440170  init_ccmd_load_mlayout_thunk (static_initializers entry 151, jmp). Confidence: exact
 // (compiler-generated).
@@ -256,9 +243,6 @@ int monster_layout_load(const char *filename)
 // exact (compiler-generated).
 console_command ccmd_load_mlayout("load_mlayout", "Load a monster layout file", cmd_load_mlayout);   // 0x60f928
 
-#ifdef RUST_MP_SHARED
-#define cmd_load_mlayout cpp_cmd_load_mlayout
-#endif
 // 0x4401a0  Confidence: exact (VC6 byte match, match24; was likely) (the words are joined with inline strcat; process_command(3) reads the next
 // word). The file name may have spaces: every word is appended with a space and the last space is cut
 // (with no argument, filename[-1] is cleared: one byte below the buffer). A failed load returns before
@@ -286,9 +270,6 @@ void cmd_load_mlayout()
     if (doing_help_for_comand)
         print_to_console("Usage: load_mlayout <string>\n", 0);
 }
-#ifdef RUST_MP_SHARED
-#undef cmd_load_mlayout
-#endif
 
 // 0x4402c0  init_ccmd_save_mlayout_thunk (static_initializers entry 152, jmp). Confidence: exact
 // (compiler-generated).
@@ -296,9 +277,6 @@ void cmd_load_mlayout()
 // exact (compiler-generated).
 console_command ccmd_save_mlayout("save_mlayout", "Save a monster layout file", cmd_save_mlayout);   // 0x60f4f0
 
-#ifdef RUST_MP_SHARED
-#define cmd_save_mlayout cpp_cmd_save_mlayout
-#endif
 // 0x4402f0  Confidence: exact (VC6 byte match, match24; was likely) (as cmd_load_mlayout; a failed save falls through to the help test).
 void cmd_save_mlayout()
 {
@@ -320,7 +298,3 @@ void cmd_save_mlayout()
     if (doing_help_for_comand)
         print_to_console("Usage: save_mlayout <string>\n", 0);
 }
-#ifdef RUST_MP_SHARED
-#undef cmd_save_mlayout
-#endif
-#endif // RUST_MP_STUB_RETIRED

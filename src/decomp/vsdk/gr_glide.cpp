@@ -21,7 +21,6 @@
 //
 // Not source of this unit: tcache_slot (gr.h) is called, its members are in the Direct3D texture cache.
 
-#ifndef RUST_GR_STUB_RETIRED   // link-build --retire gr_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -2199,7 +2198,3 @@ void gr_glide_flush_pipeline()
         glide_grLfbUnlock(GR_LFB_WRITE_ONLY, GR_BUFFER_BACKBUFFER);
     }
 }
-#else   // the unit's start-up objects (the console command whee), at the unit's own place in the order
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(gr_glide)
-#endif // RUST_GR_STUB_RETIRED

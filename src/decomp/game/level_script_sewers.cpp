@@ -29,19 +29,6 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 
-#ifdef RUST_LS_IONA
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_iona.md): the rename window. The level_script_table hooks of
-// "sewer" and "sewerboss" are defined as cpp_<name>; modern/rust_ls_iona.cpp defines the public names.
-// ls_sewerboss_golems_dead is renamed only around its definition (below), so ls_sewerboss_frame calls the public name
-// (compared in the check build). Not original code.
-#define ls_sewer_init cpp_ls_sewer_init
-#define ls_sewerboss_init cpp_ls_sewerboss_init
-#define ls_sewerboss_leave cpp_ls_sewerboss_leave
-#define ls_sewer_frame cpp_ls_sewer_frame
-#define ls_sewerboss_frame cpp_ls_sewerboss_frame
-#define ls_sewer_use cpp_ls_sewer_use
-#define ls_sewer_action cpp_ls_sewer_action
-#endif
 
 // The level indices the boss lair reads its flags from (level_script_table order).
 #define LEVEL_SEWER        9                         // "sewer_found_tb", "tb_killed" (0x4ee265, 0x4ee177)
@@ -62,28 +49,14 @@ void ls_sewer_tb_intro_cs_end();
 void ls_sewer_create_avoid_spline();
 
 // ---- .bss (0x257e998-0x257e9a7) ----------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_sewerboss_golems_done;
-#else
 bool ls_sewerboss_golems_done;                       // 0x257e998
-#endif   // data-to-rust
 // 0x4ed7c0  Confidence: exact. static_init_ls_sewerboss_timer: "jmp 0x4ed7d0" (initialiser entry 477).
 // 0x4ed7d0  Confidence: exact. init_ls_sewerboss_timer: "mov ecx, 0x257e99c / jmp GameTimer::GameTimer".
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern GameTimer ls_sewerboss_music_timer;
-#else
 GameTimer ls_sewerboss_music_timer;                  // 0x257e99c
-#endif   // data-to-rust
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern int ls_sewerboss_avoid_spline;
-extern int ls_sewer_arrival;
-#else
 int ls_sewerboss_avoid_spline;                       // 0x257e9a0
 // 1 first visit (comments), 2 sewer_v2, 3 sewer_v3 (ls_sewer_init).
 int ls_sewer_arrival;                                // 0x257e9a4
-#endif   // data-to-rust
 
-#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ed7e0  Confidence: exact (each stage branch writes the whole v11-v52 list, which 8966 tail-merges with the stack pops; the first visit: the _stricmp against level_prev_filename "lenele1d" is
 // called and its result tested (0x4ed88b), then both ways call game_stage_set(0); written as an if / else
 // with equal bodies that the compiler merged). level_script_table init. The gate and wheel triggers by game
@@ -374,9 +347,6 @@ void ls_sewerboss_frame()
     }
 }
 
-#ifdef RUST_LS_IONA
-#define ls_sewerboss_golems_dead cpp_ls_sewerboss_golems_dead
-#endif
 // 0x4ee220  Confidence: exact. The two broken brass golems and the iron golem (the beast's guards).
 bool ls_sewerboss_golems_dead()
 {
@@ -385,9 +355,6 @@ bool ls_sewerboss_golems_dead()
         return true;
     return false;
 }
-#ifdef RUST_LS_IONA
-#undef ls_sewerboss_golems_dead
-#endif
 
 // 0x4ee260  Confidence: exact. $tbintro within 10: TB-Intro, the exits become script-use triggers.
 void lsf_sewer_found_tb()
@@ -523,4 +490,3 @@ void ls_sewer_action(dialogue_action *action)
     if (!_stricmp(action->name, "CervalHostile"))
         script_npc_goto_label("Cerval", 1);
 }
-#endif // RUST_LS_IONA_RETIRED

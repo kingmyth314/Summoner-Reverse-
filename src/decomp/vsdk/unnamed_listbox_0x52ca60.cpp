@@ -22,35 +22,18 @@
 #include "vsdk/gr/gr_font.h"
 #include "vsdk/os/key.h"
 #include "vsdk/os/plainstring.h"
-#ifdef RUST_LISTBOX
-#include "engine/rust/listbox_rust.h"   // the reference class of the rename windows (Rust port round 13)
-#endif
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 // ---- .bss (0x2cbf584-0x2cbf623) -------------------------------------------------------------------
-#ifdef RUST_DATA_UI_AUTO   // data-to-rust
-extern char *ui_listbox_line_starts[20];
-extern int ui_listbox_line_lengths[20];
-#else
 char *ui_listbox_line_starts[20];   // 0x2cbf584
 int ui_listbox_line_lengths[20];    // 0x2cbf5d4
-#endif   // data-to-rust
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox_entry ui_listbox_entry_lb_cpp
-#define wrap_text cpp_wrap_text
-#endif
 // 0x52ca60  Confidence: likely (the line width store `lw += indent`, register use of the callback's
 // first argument). Lays out the text in lines; the first line is indented by indent, the others by
 // wrap_indent; width_cb, when set and non-zero, gives the width of the line at y. F6202: more than 20
 // lines overrun the line tables.
 int ui_listbox_entry::wrap_text(int width, int y, int (*width_cb)(int y, int line_h))
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox_entry
-#undef wrap_text
-#endif
     int line_h = gr_get_font_height(font) + line_spacing;
     char *s = text;
     int cur_indent;
@@ -90,54 +73,24 @@ int ui_listbox_entry::wrap_text(int width, int y, int (*width_cb)(int y, int lin
     height = num_lines * line_h - line_spacing;
     return num_lines;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox_entry ui_listbox_entry_lb_cpp
-#define line_top cpp_line_top
-#endif
 // 0x52cb70  Confidence: exact.
 int ui_listbox_entry::line_top(int line)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox_entry
-#undef line_top
-#endif
     return (gr_get_font_height(font) + line_spacing) * line + y;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox_entry ui_listbox_entry_lb_cpp
-#define line_bottom cpp_line_bottom
-#endif
 // 0x52cba0  Confidence: exact (operand order of the final adds).
 int ui_listbox_entry::line_bottom(int line)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox_entry
-#undef line_bottom
-#endif
     int fh = gr_get_font_height(font);
     return (line_spacing + fh) * line + y + fh;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox_entry ui_listbox_entry_lb_cpp
-#define line_at_y_with_spacing cpp_line_at_y_with_spacing
-#endif
 // 0x52cbd0  Confidence: exact (operand order). The line under y, counting the spacing above a line
 // as part of it.
 int ui_listbox_entry::line_at_y_with_spacing(int y)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox_entry
-#undef line_at_y_with_spacing
-#endif
     int line = (line_spacing - this->y + y) / (gr_get_font_height(font) + line_spacing);
     if (line < 0)
         return 0;
@@ -145,20 +98,10 @@ int ui_listbox_entry::line_at_y_with_spacing(int y)
         line = num_lines - 1;
     return line;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox_entry ui_listbox_entry_lb_cpp
-#define line_at_y cpp_line_at_y
-#endif
 // 0x52cc20  Confidence: exact.
 int ui_listbox_entry::line_at_y(int y)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox_entry
-#undef line_at_y
-#endif
     int line = (y - this->y) / (gr_get_font_height(font) + line_spacing);
     if (line < 0)
         return 0;
@@ -166,21 +109,11 @@ int ui_listbox_entry::line_at_y(int y)
         line = num_lines - 1;
     return line;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define layout_entry cpp_layout_entry
-#endif
 // 0x52cc60  Confidence: exact (shape of the width choice). Wrapping lists wrap to max_content_w, or to
 // the view width without one; the others never wrap.
 int ui_listbox::layout_entry(ui_listbox_entry *e, int y)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef layout_entry
-#endif
     int width = 999999;
     if (flags & UI_LISTBOX_WRAP) {
         width = max_content_w;
@@ -189,47 +122,26 @@ int ui_listbox::layout_entry(ui_listbox_entry *e, int y)
     }
     return e->wrap_text(width, y, wrap_width_cb);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define is_entry_visible cpp_is_entry_visible
-#endif
 // 0x52cca0  Confidence: exact.
 bool ui_listbox::is_entry_visible(ui_listbox_entry *e)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef is_entry_visible
-#endif
     if (vscroll >= e->height + e->y)
         return false;
     if (get_view_height() + vscroll > e->y)
         return true;
     return false;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define is_entry_fully_visible cpp_is_entry_fully_visible
-#endif
 // 0x52cce0  Confidence: exact.
 bool ui_listbox::is_entry_fully_visible(ui_listbox_entry *e)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef is_entry_fully_visible
-#endif
     if (vscroll > e->y)
         return false;
     if (get_view_height() + vscroll >= e->height + e->y)
         return true;
     return false;
 }
-#endif // RUST_LISTBOX_RETIRED
 
 // 0x52cd20  Confidence: exact. No caller.
 bool ui_listbox::is_entry_bottom_visible(ui_listbox_entry *e)
@@ -239,53 +151,24 @@ bool ui_listbox::is_entry_bottom_visible(ui_listbox_entry *e)
     return false;
 }
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define update_vscrollbar cpp_update_vscrollbar
-#endif
 // 0x52cd50  Confidence: exact.
 void ui_listbox::update_vscrollbar()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef update_vscrollbar
-#endif
     if (vscrollbar)
         vscrollbar->set_range(get_content_height());
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define update_hscrollbar cpp_update_hscrollbar
-#endif
 // 0x52cd70  Confidence: exact.
 void ui_listbox::update_hscrollbar()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef update_hscrollbar
-#endif
     if (hscrollbar)
         hscrollbar->set_range(get_content_width());
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define recalc_content_size cpp_recalc_content_size
-#endif
 // 0x52cd90  Confidence: exact (VC6 byte match, match29; was likely) (a byte match under /Ox /Ow, D7502). F6203: an empty list
 // ends with content_height = -entry_spacing.
 void ui_listbox::recalc_content_size()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef recalc_content_size
-#endif
     content_height = 0;
     content_width = 0;
     for (ui_listbox_entry *e = entries.next; e != &entries; e = e->next) {
@@ -298,21 +181,11 @@ void ui_listbox::recalc_content_size()
         content_width = max_content_w;
     content_height -= entry_spacing;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define entry_at cpp_entry_at
-#endif
 // 0x52ce20  Confidence: exact. The entry under a content point; with clamp, a point above the first
 // entry or in the spacing between entries gives the entry below it.
 ui_listbox_entry *ui_listbox::entry_at(int x, int y, bool clamp)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef entry_at
-#endif
     ui_listbox_entry *e;
 
     if (entries.next == &entries || x < 0 || x >= content_width || y >= content_height)
@@ -325,21 +198,11 @@ ui_listbox_entry *ui_listbox::entry_at(int x, int y, bool clamp)
     }
     return NULL;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define entry_above cpp_entry_above
-#endif
 // 0x52ce90  Confidence: exact. The entry before the first one starting below y (the head's prev, the
 // last entry, when none does).
 ui_listbox_entry *ui_listbox::entry_above(int y)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef entry_above
-#endif
     ui_listbox_entry *e;
 
     if (entries.next == &entries)
@@ -352,20 +215,10 @@ ui_listbox_entry *ui_listbox::entry_above(int y)
     }
     return e->prev;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define entry_at_y cpp_entry_at_y
-#endif
 // 0x52ced0  Confidence: exact. The first entry whose bottom is below y.
 ui_listbox_entry *ui_listbox::entry_at_y(int y)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef entry_at_y
-#endif
     ui_listbox_entry *e;
 
     if (entries.next != &entries && y < content_height) {
@@ -376,21 +229,11 @@ ui_listbox_entry *ui_listbox::entry_at_y(int y)
     }
     return NULL;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define relayout_dirty cpp_relayout_dirty
-#endif
 // 0x52cf10  Confidence: exact. F6201: dirty is never cleared, so a dirty entry is laid out again on every
 // process and draw (and the sizes recomputed).
 void ui_listbox::relayout_dirty()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef relayout_dirty
-#endif
     bool changed = false;
     int y = 0;
 
@@ -407,20 +250,10 @@ void ui_listbox::relayout_dirty()
         update_hscrollbar();
     }
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define sync_scrollbars cpp_sync_scrollbars
-#endif
 // 0x52cf70  Confidence: exact. The scroll bars' arrow buttons and markers into the scroll positions.
 void ui_listbox::sync_scrollbars()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef sync_scrollbars
-#endif
     if (hscrollbar) {
         if (hscrollbar->inc_button && hscrollbar->inc_button->was_clicked()) {
             scroll_right();
@@ -450,13 +283,7 @@ void ui_listbox::sync_scrollbars()
         }
     }
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define process cpp_process
-#endif
 // 0x52d080  vtable slot 5. Confidence: likely (the `key = 0; return key;` of the arrow cases stores
 // into the argument as the code does; the scroll bar visibility tests are written as the branches
 // fall). Mouse selection (event 0x18, a second click on the selection 0x19), the arrow and page keys,
@@ -466,10 +293,6 @@ void ui_listbox::sync_scrollbars()
 // return (124 -> 104); the binary still has a return of its own there and keeps key in EBP.
 int ui_listbox::process(int key)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef process
-#endif
     if (is_disabled())
         return key;
 
@@ -587,9 +410,8 @@ int ui_listbox::process(int key)
 out:
     return key;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#if defined(MODERN_BUILD) && !defined(RUST_LISTBOX_RETIRED)
+#if defined(MODERN_BUILD)
 // The entries have a virtual set_text but a non-virtual destructor, so clang warns on every delete of one
 // (even through its exact type, the classes not being final). This deletes an entry as the type add_entry
 // allocated it as: its destructor, then operator delete, as VC6's scalar deleting destructors do.
@@ -603,20 +425,11 @@ static void listbox_delete_entry(ui_listbox_entry *e, bool preallocated)
 }
 #endif
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define dtor cpp_dtor
-#endif
 // 0x52d420  vtable slot 0 (ui_listbox__destroy). Confidence: exact (the head's prev as the temporary,
 // as the code does). Every entry is deleted as a base entry (non-virtual destructor; operator delete
 // does not need the size).
 void ui_listbox::dtor()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef dtor
-#endif
     while (entries.next != &entries) {
         entries.prev = entries.next;
         entries.next = entries.next->next;
@@ -633,65 +446,33 @@ void ui_listbox::dtor()
     selected = NULL;
     ui_gadget::dtor();
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-void ui_listbox_text_entry_lb_cpp::cpp_ctor()
-#else
 // 0x52d480  Confidence: exact.
 ui_listbox_text_entry::ui_listbox_text_entry()
-#endif
 {
     text = buffer;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox_text_entry ui_listbox_text_entry_lb_cpp
-#define set_text cpp_set_text
-#endif
 // 0x52d4a0  vtable slot 0 of 0x581e2c. Confidence: exact (the two copies share one inline strcpy in
 // the code; an if / else of two strcpy calls tail-merges to it). Does not set dirty.
 void ui_listbox_text_entry::set_text(const char *s)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox_text_entry
-#undef set_text
-#endif
     if (strlen(s) >= 255)
         strcpy(buffer, "text too long for pc version");
     else
         strcpy(buffer, s);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox_entry ui_listbox_entry_lb_cpp
-#define line_at_y_or_none cpp_line_at_y_or_none
-#endif
 // 0x52d4f0  Confidence: exact.
 int ui_listbox_entry::line_at_y_or_none(int y)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox_entry
-#undef line_at_y_or_none
-#endif
     if (y >= this->y && y < height + this->y)
         return (y - this->y) / (gr_get_font_height(font) + line_spacing);
     return -1;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-void ui_listbox_entry_lb_cpp::cpp_ctor()
-#else
 // 0x52d540  Confidence: exact (store order: dirty last). next / prev are not set.
 ui_listbox_entry::ui_listbox_entry()
-#endif
 {
     indent = 0;
     wrap_indent = 0;
@@ -700,18 +481,11 @@ ui_listbox_entry::ui_listbox_entry()
     data = -1;
     dirty = 0;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-void ui_listbox_entry_lb_cpp::cpp_dtor()
-#else
 // 0x52d560  Confidence: exact (the vtable store only).
 ui_listbox_entry::~ui_listbox_entry()
-#endif
 {
 }
-#endif // RUST_LISTBOX_RETIRED
 
 // 0x52d570  Confidence: exact.
 void ui_listbox_entry::set_indent(int indent)
@@ -734,47 +508,22 @@ void ui_listbox_entry::set_line_spacing(int spacing)
     line_spacing = spacing;
 }
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox_entry ui_listbox_entry_lb_cpp
-#define set_font cpp_set_font
-#endif
 // 0x52d5a0  Confidence: exact.
 void ui_listbox_entry::set_font(int font)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox_entry
-#undef set_font
-#endif
     dirty = 1;
     this->font = font;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox_entry ui_listbox_entry_lb_cpp
-#define set_text cpp_set_text
-#endif
 // 0x52d5b0  vtable slot 0 of 0x581e30. Confidence: exact. Keeps the caller's pointer.
 void ui_listbox_entry::set_text(const char *s)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox_entry
-#undef set_text
-#endif
     text = (char *)s;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-void ui_listbox_lb_cpp::cpp_ctor()
-#else
 // 0x52d5c0  Confidence: exact (the members' constructors: ui_gadget, typeahead_timer, entries; then
 // the body, whose list_init the scheduler puts ahead of the vtable store, D14300).
 ui_listbox::ui_listbox()
-#endif
 {
     list_init(&entries);
     flags = 0;
@@ -783,22 +532,12 @@ ui_listbox::ui_listbox()
     selected = NULL;
     wrap_width_cb = NULL;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define create cpp_create
-#endif
 // 0x52d650  Confidence: exact (VC6 byte match, m-1020 w9; was likely) (store order). Scroll bars are created here for flags 2 / 4
 // (ui_slider::create_scrollbar stores them in vscrollbar / hscrollbar).
 void ui_listbox::create(ui_element *window, int x, int y, int w, int h, int content_w, int content_h,
                         int id, int flags, bool owned)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef create
-#endif
     init(window, UI_TYPE_LISTBOX, x, y, w, h, id, owned);
     this->flags = flags;
     bm_background = -1;
@@ -830,7 +569,6 @@ void ui_listbox::create(ui_element *window, int x, int y, int w, int h, int cont
         s->owned = true;
     }
 }
-#endif // RUST_LISTBOX_RETIRED
 
 // 0x52d7e0  Confidence: exact (VC6 byte match, match29; was likely) (a byte match under /Ox /Ow, D7502). Replaces the first tooltip (F6206: the old node is
 // unlinked but not deleted, as in ui_button::set_tooltip).
@@ -861,34 +599,15 @@ void ui_listbox::set_tooltip(const char *text, int x, int y, int delay)
     last->next = t;
 }
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define get_selected cpp_get_selected
-#endif
 // 0x52d8a0  Confidence: exact.
 ui_listbox_entry *ui_listbox::get_selected()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef get_selected
-#endif
     return selected;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define select_by_data cpp_select_by_data
-#endif
 // 0x52d8b0  Confidence: exact.
 bool ui_listbox::select_by_data(int data, bool scroll_into_view)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef select_by_data
-#endif
     for (ui_listbox_entry *e = entries.next; e != &entries; e = e->next) {
         if (e->data == data) {
             select_entry(e, scroll_into_view);
@@ -897,41 +616,21 @@ bool ui_listbox::select_by_data(int data, bool scroll_into_view)
     }
     return false;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define select_by_text cpp_select_by_text
-#endif
 // 0x52d8f0  Confidence: exact.
 bool ui_listbox::select_by_text(const char *text, bool scroll_into_view)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef select_by_text
-#endif
     ui_listbox_entry *e = find_by_text(text);
     if (!e)
         return false;
     select_entry(e, scroll_into_view);
     return true;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define select_entry cpp_select_entry
-#endif
 // 0x52d920  Confidence: exact. Scrolls so the entry is at the top (at the bottom with
 // UI_LISTBOX_ALIGN_BOTTOM) when it is not fully visible.
 void ui_listbox::select_entry(ui_listbox_entry *e, bool scroll_into_view)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef select_entry
-#endif
     selected = e;
     if (scroll_into_view && !is_entry_fully_visible(e)) {
         if (flags & UI_LISTBOX_ALIGN_BOTTOM)
@@ -942,36 +641,16 @@ void ui_listbox::select_entry(ui_listbox_entry *e, bool scroll_into_view)
             vscrollbar->set_pos(vscroll);
     }
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define clear_selection cpp_clear_selection
-#endif
 // 0x52d9a0  Confidence: exact.
 void ui_listbox::clear_selection()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef clear_selection
-#endif
     selected = NULL;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define find_by_text cpp_find_by_text
-#endif
 // 0x52d9b0  Confidence: exact (strcmp is the inline intrinsic).
 ui_listbox_entry *ui_listbox::find_by_text(const char *text)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef find_by_text
-#endif
     char trimmed[256];
 
     trim_whitespace(trimmed, text, 256);
@@ -981,23 +660,13 @@ ui_listbox_entry *ui_listbox::find_by_text(const char *text)
     }
     return NULL;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define add_entry cpp_add_entry
-#endif
 // 0x52da40  Confidence: exact (VC6 byte match, D21700: font stored before indent; the trim loop as a
 // do / while with the test in the body; the sorted insert inside the search loop). With max_content_h, the
 // oldest entries are dropped while the content is too high.
 ui_listbox_entry *ui_listbox::add_entry(const char *text, int font, int indent, int wrap_indent,
                                         int line_spacing)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef add_entry
-#endif
     ui_listbox_entry *e;
     ui_listbox_entry *first;
 
@@ -1058,20 +727,10 @@ inserted:
         vscroll = e->height + e->y - get_view_height();
     return e;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define clear cpp_clear
-#endif
 // 0x52dc30  Confidence: exact (the unlink with temporaries in the code's store order).
 void ui_listbox::clear()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef clear
-#endif
     ui_listbox_entry *e;
 
     while ((e = entries.next) != &entries) {
@@ -1098,7 +757,6 @@ void ui_listbox::clear()
     update_vscrollbar();
     update_hscrollbar();
 }
-#endif // RUST_LISTBOX_RETIRED
 
 // 0x52dcc0  Confidence: exact. No caller.
 bool ui_listbox::remove_by_text(const char *text)
@@ -1113,20 +771,11 @@ bool ui_listbox::remove_by_text(const char *text)
     return false;
 }
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define remove_entry cpp_remove_entry
-#endif
 // 0x52dd00  Confidence: exact (unlink store order). Keeps the view on the entry that was at the top.
 // F6207: the new scroll position is not passed to the scroll bar, so the next process (sync_scrollbars)
 // can move the view back to the scroll bar's old position.
 void ui_listbox::remove_entry(ui_listbox_entry *e)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef remove_entry
-#endif
     ui_listbox_entry *prev = e->prev;
     ui_listbox_entry *next = e->next;
     ui_listbox_entry *top;
@@ -1163,20 +812,10 @@ void ui_listbox::remove_entry(ui_listbox_entry *e)
         vscroll = 0;
     }
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define select_prev cpp_select_prev
-#endif
 // 0x52dde0  Confidence: exact.
 void ui_listbox::select_prev()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef select_prev
-#endif
     if (entries.next == &entries)
         return;
     if (flags & UI_LISTBOX_NO_SELECT) {
@@ -1198,20 +837,10 @@ void ui_listbox::select_prev()
         set_vscroll(selected->y, false);
     send_event(UI_EVENT_LIST_SELECT, UI_USE_ID);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define select_next cpp_select_next
-#endif
 // 0x52deb0  Confidence: exact.
 void ui_listbox::select_next()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef select_next
-#endif
     if (entries.next == &entries)
         return;
     if (flags & UI_LISTBOX_NO_SELECT) {
@@ -1233,52 +862,22 @@ void ui_listbox::select_next()
         set_vscroll(selected->height + selected->y - get_view_height(), false);
     send_event(UI_EVENT_LIST_SELECT, UI_USE_ID);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define scroll_left cpp_scroll_left
-#endif
 // 0x52df90  Confidence: exact.
 void ui_listbox::scroll_left()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef scroll_left
-#endif
     set_hscroll(hscroll - hscroll_step);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define scroll_right cpp_scroll_right
-#endif
 // 0x52dfb0  Confidence: exact.
 void ui_listbox::scroll_right()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef scroll_right
-#endif
     set_hscroll(hscroll_step + hscroll);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define select_page_up cpp_select_page_up
-#endif
 // 0x52dfd0  Confidence: exact.
 void ui_listbox::select_page_up()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef select_page_up
-#endif
     if (entries.next == &entries)
         return;
     if (selected) {
@@ -1298,21 +897,11 @@ void ui_listbox::select_page_up()
         scroll_page_up();
     }
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define select_page_down cpp_select_page_down
-#endif
 // 0x52e050  Confidence: exact (the `if (next)` test of a ring pointer). F6208: when the selected entry
 // is the last one and taller than the view, next is the ring head, which becomes the selection.
 void ui_listbox::select_page_down()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef select_page_down
-#endif
     if (entries.next == &entries)
         return;
     if (selected) {
@@ -1341,21 +930,11 @@ void ui_listbox::select_page_down()
         scroll_page_down();
     }
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define scroll_line_up cpp_scroll_line_up
-#endif
 // 0x52e110  Confidence: exact. One line (or one entry) up; bottom-aligned lists
 // move the view's bottom edge.
 void ui_listbox::scroll_line_up()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef scroll_line_up
-#endif
     ui_listbox_entry *e;
 
     if (entries.next == &entries)
@@ -1401,20 +980,10 @@ void ui_listbox::scroll_line_up()
     int line = e->line_at_y(vscroll - 1);
     set_vscroll(e->line_top(line), false);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define scroll_line_down cpp_scroll_line_down
-#endif
 // 0x52e290  Confidence: exact. Top-aligned lists step one pixel and let set_vscroll snap.
 void ui_listbox::scroll_line_down()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef scroll_line_down
-#endif
     ui_listbox_entry *e;
 
     if (entries.next == &entries)
@@ -1439,23 +1008,13 @@ void ui_listbox::scroll_line_down()
     }
     set_vscroll(vscroll + 1, true);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define scroll_page_up cpp_scroll_page_up
-#endif
 // 0x52e380  Confidence: likely (the `if (vscroll != top)` shape that stores top on both paths; D22901:
 // `top + fh` for the next line, 32 -> 20; left: the line snap's ECX / EDX and the binary's (line + 1) * fh).
 // One view height up, then snapped to an entry (BY_ENTRY) or a line. Moves vscroll directly (no scroll
 // bar update).
 void ui_listbox::scroll_page_up()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef scroll_page_up
-#endif
     ui_listbox_entry *e;
     int fh;
 
@@ -1507,21 +1066,11 @@ void ui_listbox::scroll_page_up()
         }
     }
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define scroll_page_down cpp_scroll_page_down
-#endif
 // 0x52e590  Confidence: exact (VC6 byte match, m-1020 w9; was likely). The inverse of scroll_page_up; does nothing when the view is already
 // past the end. In BY_ENTRY mode an entry taller than the view is stepped over as a whole.
 void ui_listbox::scroll_page_down()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef scroll_page_down
-#endif
     ui_listbox_entry *e;
     ui_listbox_entry *last;
     int fh;
@@ -1583,7 +1132,6 @@ void ui_listbox::scroll_page_down()
         }
     }
 }
-#endif // RUST_LISTBOX_RETIRED
 
 // 0x52e870  Confidence: exact. No caller.
 void ui_listbox::scroll_page_right()
@@ -1643,18 +1191,9 @@ float ui_listbox::get_vscroll_fraction()
     return (vscroll - lo) / (hi - lo);
 }
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define set_hscroll cpp_set_hscroll
-#endif
 // 0x52ea00  Confidence: exact.
 void ui_listbox::set_hscroll(int pos)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef set_hscroll
-#endif
     if (pos > content_width - get_view_width())
         pos = content_width - get_view_width();
     if (pos < 0)
@@ -1663,22 +1202,12 @@ void ui_listbox::set_hscroll(int pos)
     if (hscrollbar)
         hscrollbar->set_pos(pos);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define set_vscroll cpp_set_vscroll
-#endif
 // 0x52ea50  Confidence: exact. Clamped to the content, then snapped to an entry or line edge unless the
 // list scrolls by pixels (force snaps anyway). Bottom-aligned lists shorter than the view get a negative
 // position (the second clamp), which keeps their entries at the bottom.
 void ui_listbox::set_vscroll(int pos, bool force)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef set_vscroll
-#endif
     if (pos > content_height - get_view_height())
         pos = content_height - get_view_height();
     if (pos < 0)
@@ -1702,20 +1231,10 @@ void ui_listbox::set_vscroll(int pos, bool force)
     if (vscrollbar)
         vscrollbar->set_pos(pos);
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define snap_scroll_top cpp_snap_scroll_top
-#endif
 // 0x52eb20  Confidence: exact (VC6 byte match, match29; was likely) (loop shapes). The top of the first line (or entry) at or below y.
 int ui_listbox::snap_scroll_top(int y)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef snap_scroll_top
-#endif
     int result = y;
     ui_listbox_entry *e;
 
@@ -1754,23 +1273,13 @@ int ui_listbox::snap_scroll_top(int y)
         return p->next->y;
     return result;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define snap_scroll_bottom cpp_snap_scroll_bottom
-#endif
 // 0x52ebe0  Confidence: likely (register choice left, D21701; the argument slot reused for the result). The bottom of
 // the last line (or entry) that ends at or above y + the view height, minus the view height. F6210:
 // at the very end of the content the search stops at the ring head and reads its uninitialised
 // num_lines / y.
 int ui_listbox::snap_scroll_bottom(int y)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef snap_scroll_bottom
-#endif
     ui_listbox_entry *e;
 
     if (entries.next == &entries)
@@ -1815,7 +1324,6 @@ int ui_listbox::snap_scroll_bottom(int y)
     }
     return e->height + e->y - get_view_height();
 }
-#endif // RUST_LISTBOX_RETIRED
 
 // 0x52ed00  Confidence: exact. No caller; the second argument is not read; no scroll bar update.
 void ui_listbox::set_hscroll_fraction(float f, bool unused)
@@ -1911,69 +1419,29 @@ void ui_listbox::set_vscroll_fraction(float f, bool unused)
     }
 }
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define get_view_width cpp_get_view_width
-#endif
 // 0x52f020  Confidence: exact.
 int ui_listbox::get_view_width()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef get_view_width
-#endif
     return w - margin * 2;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define get_view_height cpp_get_view_height
-#endif
 // 0x52f030  Confidence: exact.
 int ui_listbox::get_view_height()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef get_view_height
-#endif
     return h - v_margin * 2;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define get_content_width cpp_get_content_width
-#endif
 // 0x52f040  Confidence: exact.
 int ui_listbox::get_content_width()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef get_content_width
-#endif
     return content_width;
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define get_content_height cpp_get_content_height
-#endif
 // 0x52f050  Confidence: exact.
 int ui_listbox::get_content_height()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef get_content_height
-#endif
     return content_height;
 }
-#endif // RUST_LISTBOX_RETIRED
 
 // 0x52f060  Confidence: exact. No caller.
 bool ui_listbox::is_empty()
@@ -1983,21 +1451,12 @@ bool ui_listbox::is_empty()
     return false;
 }
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define draw cpp_draw
-#endif
 // 0x52f080  vtable slot 7. Confidence: likely (local layout; the background branch's argument
 // evaluation). Background bitmap or sunken frame, then each visible entry line by line, clipped to the
 // view; the selection, the mouse-over entry (UI_LISTBOX_MOUSEOVER) and the hidden state use other
 // colour pairs (text, shadow). A disabled list box is not drawn at all.
 void ui_listbox::draw()
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef draw
-#endif
     char line[512];
     ui_listbox_entry *hover;
     ui_listbox_entry *e;
@@ -2073,26 +1532,15 @@ void ui_listbox::draw()
     }
     ui_gadget::draw();
 }
-#endif // RUST_LISTBOX_RETIRED
 
-#ifndef RUST_LISTBOX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LISTBOX
-#define ui_listbox ui_listbox_lb_cpp
-#define set_sorted cpp_set_sorted
-#endif
 // 0x52f3d0  Confidence: exact (`== true` gives the cmp al, 1).
 void ui_listbox::set_sorted(bool sorted)
 {
-#ifdef RUST_LISTBOX
-#undef ui_listbox
-#undef set_sorted
-#endif
     if (sorted == true)
         flags |= UI_LISTBOX_SORTED;
     else
         flags &= ~UI_LISTBOX_SORTED;
 }
-#endif // RUST_LISTBOX_RETIRED
 
 // 0x52f400  ui_listbox_entry::`scalar deleting destructor' (from `delete e`). Compiler-generated.
 // 0x52f420  ui_listbox_text_entry::`scalar deleting destructor' (from `delete (ui_listbox_text_entry *)e`).

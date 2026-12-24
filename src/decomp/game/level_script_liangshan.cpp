@@ -25,32 +25,6 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 
-#ifdef RUST_LS_WOLONG
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_wolong.md): the rename window. Every function of the unit is
-// defined as cpp_<name> and the bodies call each other (and pass their cutscene end) so; modern/rust_ls_wolong.cpp
-// defines the public hooks. Not original code.
-#include "engine/rust/ls_wolong_rust.h"
-#define ls_liangshan_init cpp_ls_liangshan_init
-#define ls_liangshan_frame cpp_ls_liangshan_frame
-#define lsf_liangshan_flag_pit_comment cpp_lsf_liangshan_flag_pit_comment
-#define lsf_liangshan_flag_stone_comment cpp_lsf_liangshan_flag_stone_comment
-#define lsf_liangshan_flag_village_comment cpp_lsf_liangshan_flag_village_comment
-#define lsf_liangshan_flag_lair_comment cpp_lsf_liangshan_flag_lair_comment
-#define lsf_liangshan_flag_shrine_comment cpp_lsf_liangshan_flag_shrine_comment
-#define lsf_liangshan_flag_grave_comment cpp_lsf_liangshan_flag_grave_comment
-#define lsf_liangshan_flag_noise_comment cpp_lsf_liangshan_flag_noise_comment
-#define lsf_liangshan_flag_bones_comment cpp_lsf_liangshan_flag_bones_comment
-#define lsf_liangshan_flag_wave2 cpp_lsf_liangshan_flag_wave2
-#define lsf_liangshan_flag_wave3 cpp_lsf_liangshan_flag_wave3
-#define lsf_liangshan_flag_wave4 cpp_lsf_liangshan_flag_wave4
-#define lsf_liangshan_flag_finished_quest cpp_lsf_liangshan_flag_finished_quest
-#define ls_liangshan_poison_check cpp_ls_liangshan_poison_check
-#define ls_liangshan_serp_phnx_intro_cs_end cpp_ls_liangshan_serp_phnx_intro_cs_end
-#define lsf_li_intro cpp_lsf_li_intro
-#define ls_liangshan_action cpp_ls_liangshan_action
-#define ls_liangshan_start_wave1 cpp_ls_liangshan_start_wave1
-#define ls_liangshan_use cpp_ls_liangshan_use
-#endif
 
 #define LEVEL_WOLONGCAVERNS 0x10                     // "wc_piaobo_human" (0x4f49fc)
 
@@ -72,15 +46,9 @@ void lsf_li_intro();
 void ls_liangshan_start_wave1();
 
 // ---- .bss (0x257ea60-0x257ea61) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_liangshan_phoenix_serpent_done;
-extern bool ls_liangshan_phoenix_dead_done;
-#else
 bool ls_liangshan_phoenix_serpent_done;              // 0x257ea60
 bool ls_liangshan_phoenix_dead_done;                 // 0x257ea61
-#endif   // data-to-rust
 
-#ifndef RUST_LS_WOLONG_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f4930  Confidence: exact (the phoenix_serpent preset as if / else). level_script_table init (stage
 // 13). ls_liangshan_phoenix_dead_done is set on every entry, so the level music never comes back after the
 // two riders (see NOTES).
@@ -399,4 +367,3 @@ char ls_liangshan_use(const char *name)
         script_party_member_say("Joseph", XSTR("We need to defend the shrine!", 517), 5.0f);
     return 0;
 }
-#endif // RUST_LS_WOLONG_RETIRED

@@ -31,16 +31,6 @@ void smooth_approach_exp(float tau, float target, float current, float dt, float
 void cmd_movement_vel_change();
 
 // ---- .data -----------------------------------------------------------------------------------------------
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern bool Allow_movement_vel_change;
-extern float movement_rot_tau;
-extern vector3 movement_max_vel;
-extern vector3 movement_max_rotvel;
-extern vector3 movement_rotvel;
-extern vector3 movement_turn_rate;
-extern vector3 movement_velocity;
-extern vector3 movement_turn_target;
-#else
 bool Allow_movement_vel_change = true;               // 0x5a98d4
 
 // ---- .bss (0x2cbff30-0x2cbffa4) --------------------------------------------------------------------------
@@ -58,31 +48,13 @@ vector3 movement_turn_rate;                          // 0x2cbff38 the smoothed t
 vector3 movement_velocity;                           // 0x2cbff68 the velocity the keys ask for
 // 0x531dc0  Confidence: exact. init_movement_vec_2cbff48 (0x5889bc).
 vector3 movement_turn_target;                        // 0x2cbff48 the turn rate the keys ask for (name ours)
-#endif   // data-to-rust
 // 0x531de0  Confidence: exact. init_ccmd_movement_vel_change_thunk (0x5889c0): jmp 0x531df0.
 // 0x531df0  Confidence: exact. init_ccmd_movement_vel_change.
-#ifdef RUST_DATA_ANIM_HAND   // data-to-rust
-extern console_command ccmd_movement_vel_change;
-#else
 console_command ccmd_movement_vel_change("movement_vel_change", "Toggles Allow_movement_vel_change",
                                          cmd_movement_vel_change);   // 0x2cbff78
-#endif   // data-to-rust
-#ifdef RUST_DATA_ANIM_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(movement)
-#endif
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern float movement_tau;
-extern bool movement_inited;
-#else
 float movement_tau;                                  // 0x2cbff84 movement_init's third argument (name ours)
 bool movement_inited;                                // 0x2cbffa4 set by movement_init, not read (name ours)
-#endif   // data-to-rust
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_movement_vel_change cpp_cmd_movement_vel_change
-#endif
 // 0x531e10  Confidence: exact. The console's bool command.
 void cmd_movement_vel_change()
 {
@@ -105,20 +77,7 @@ void cmd_movement_vel_change()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_movement_vel_change
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_ENGINE_MISC
-// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
-// bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
-#include "engine/rust/engine_misc_rust.h"
-#define movement_init cpp_movement_init
-#define movement_read_controls cpp_movement_read_controls
-#define smooth_approach_exp cpp_smooth_approach_exp
-#endif
 // 0x531ed0  Confidence: exact (the order of the six limit stores is scheduled). (maximum speed, maximum turn
 // rate, the two smoothing times): the input unit (0x4343a0) passes 10, 1, 0.1, 0.1.
 void movement_init(float max_vel, float max_rotvel, float a3, float a4)
@@ -212,9 +171,3 @@ void smooth_approach_exp(float tau, float target, float current, float dt, float
     if (out_current)
         *out_current = e * diff + target;
 }
-#ifdef RUST_ENGINE_MISC
-#undef movement_init
-#undef movement_read_controls
-#undef smooth_approach_exp
-#endif
-#endif // RUST_ENGINE_MISC_RETIRED

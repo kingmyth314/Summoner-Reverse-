@@ -29,14 +29,7 @@
 #include "vsdk/math/vector.h"
 #include "vsdk/snd/snd.h"
 #include "vsdk/snd/ds.h"
-#ifdef RUST_GAME_SOUND
-// The Rust port, round 9 (src/rust/notes/game_sound.md): the windows below name the ported bodies cpp_* (gs_cpp_* for
-// the five modern/sound_trace.cpp wraps); under RUST_GAME_SOUND_CHECK the out-calls go to the glue's recorders.
-#define GAME_SOUND_UNIT
-#include <string.h>
-#include "engine/rust/game_sound_rust.h"
-#endif
-#if defined(SETTLE_UNINIT) && !defined(RUST_GAME_SOUND)
+#if defined(SETTLE_UNINIT)
 #include <string.h>
 #endif
 
@@ -45,22 +38,11 @@
 // the implicit constructor 0x546c80): compiler-generated. Confidence: likely.
 // 0x546180 init_sound_emitter_list_head (jmp 0x546190: the constructor on the head): compiler-generated.
 // Confidence: likely. The table order (0x588a04 the array, 0x588a08 the head) is the definition order.
-#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
-extern sound_emitter sound_emitters[SOUND_MAX_EMITTERS];
-extern sound_emitter sound_emitter_list_head;
-#else
 sound_emitter sound_emitters[SOUND_MAX_EMITTERS];       // 0x2f07768
 sound_emitter sound_emitter_list_head;                  // 0x2f076f0
-#endif   // data-to-rust
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern int sound_emitters_num_playing;
-extern bool sound_emitters_enabled;
-#else
 int sound_emitters_num_playing;                         // 0x2f0b168
 bool sound_emitters_enabled;                            // 0x2f0b16c
-#endif   // data-to-rust
 
-#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5461a0  Confidence: exact. No caller other than sound_emitters_close.
 void sound_emitters_delete_all()
 {
@@ -72,9 +54,6 @@ void sound_emitters_delete_all()
     }
 }
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitter_reset cpp_sound_emitter_reset
-#endif
 // 0x5461f0  Confidence: exact.
 void sound_emitter_reset(int emitter)
 {
@@ -86,13 +65,7 @@ void sound_emitter_reset(int emitter)
     e->vel.zero();
     e->pos.zero();
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_reset
-#endif
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitter_find_free cpp_sound_emitter_find_free
-#endif
 // 0x546230  Confidence: exact.
 int sound_emitter_find_free()
 {
@@ -104,13 +77,7 @@ int sound_emitter_find_free()
     }
     return -1;
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_find_free
-#endif
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitter_find_quietest cpp_sound_emitter_find_quietest
-#endif
 // 0x546250  Confidence: exact. The playing emitter with the lowest volume (below 1000).
 int sound_emitter_find_quietest()
 {
@@ -126,13 +93,7 @@ int sound_emitter_find_quietest()
     }
     return best;
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_find_quietest
-#endif
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitter_stop cpp_sound_emitter_stop
-#endif
 // 0x5462b0  Confidence: exact.
 void sound_emitter_stop(int emitter, int fade_ms)
 {
@@ -148,13 +109,7 @@ void sound_emitter_stop(int emitter, int fade_ms)
         sound_emitters_num_playing--;
     }
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_stop
-#endif
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitter_play cpp_sound_emitter_play
-#endif
 // 0x546320  Confidence: exact (the volume through a float local; snd_play_looping takes five arguments, D8400; the record copy of snd_get_sound_info is only read
 // for its volume). Steals the quietest voice when 16 play and it is not louder than this one.
 void sound_emitter_play(int emitter)
@@ -163,7 +118,7 @@ void sound_emitter_play(int emitter)
     snd_sound info;
     int quietest;
 
-#if defined(RUST_GAME_SOUND) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settled read (round 9, game_sound): snd_get_sound_info leaves info unwritten for a handle out of range (a deleted
     // emitter's -1), and info.volume is read below; both sides read zeros (src/rust/notes/game_sound.md).
     memset(&info, 0, sizeof info);
@@ -195,25 +150,13 @@ void sound_emitter_play(int emitter)
         sound_emitters_num_playing++;
     }
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_play
-#endif
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitter_stub_false cpp_sound_emitter_stub_false
-#endif
 // 0x546430  Confidence: exact.
 bool sound_emitter_stub_false()
 {
     return false;
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_stub_false
-#endif
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitter_update_volume cpp_sound_emitter_update_volume
-#endif
 // 0x546440  Confidence: exact. Stops the emitter at volume 0.1 or below, else sets the volume, or starts
 // the sound when it does not play.
 void sound_emitter_update_volume(int emitter, float scale)
@@ -238,13 +181,7 @@ void sound_emitter_update_volume(int emitter, float scale)
     if (!(e->flags & SOUND_EMITTER_FLAG8))
         sound_emitter_play(emitter);
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_update_volume
-#endif
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitter_update_pan cpp_sound_emitter_update_pan
-#endif
 // 0x546500  Confidence: exact (VC6 byte match, match14; was exact).
 void sound_emitter_update_pan(int emitter)
 {
@@ -260,13 +197,7 @@ void sound_emitter_update_pan(int emitter)
         e->pan = pan;
     }
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_update_pan
-#endif
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitter_update_frequency cpp_sound_emitter_update_frequency
-#endif
 // 0x546580  Confidence: exact.
 void sound_emitter_update_frequency(int emitter)
 {
@@ -282,13 +213,7 @@ void sound_emitter_update_frequency(int emitter)
         snd_set_frequency(e->sig, freq);
     }
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_update_frequency
-#endif
 
-#ifdef RUST_GAME_SOUND
-#define sound_emitters_init cpp_sound_emitters_init
-#endif
 // 0x546600  Confidence: exact.
 int sound_emitters_init()
 {
@@ -303,9 +228,6 @@ int sound_emitters_init()
     sound_emitters_enabled = true;
     return 0;
 }
-#ifdef RUST_GAME_SOUND
-#undef sound_emitters_init
-#endif
 
 // 0x546650  Confidence: exact. No caller.
 void sound_emitters_close()
@@ -331,15 +253,7 @@ int sound_emitter_create_segment(int sound, const vector3 *a, const vector3 *b, 
     e->flags |= SOUND_EMITTER_SEGMENT;
     return emitter;
 }
-#endif // RUST_GAME_SOUND_RETIRED
 
-#ifdef RUST_GAME_SOUND
-#ifdef SOUND_TRACE_WRAPPED
-#undef sound_create_emitter
-#endif
-#define sound_create_emitter gs_cpp_sound_create_emitter
-#endif
-#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5466f0  Confidence: exact. The message is formatted but never printed. The new emitter goes to the
 // end of the list.
 int sound_create_emitter(int sound, int update_ms, int delay_ms)
@@ -375,21 +289,7 @@ int sound_create_emitter(int sound, int update_ms, int delay_ms)
     sound_emitter_list_head.prev = e;
     return emitter;
 }
-#endif // RUST_GAME_SOUND_RETIRED
-#ifdef RUST_GAME_SOUND
-#undef sound_create_emitter
-#ifdef SOUND_TRACE_WRAPPED
-#define sound_create_emitter cpp_sound_create_emitter
-#endif
-#endif
 
-#ifdef RUST_GAME_SOUND
-#ifdef SOUND_TRACE_WRAPPED
-#undef sound_emitter_delete
-#endif
-#define sound_emitter_delete gs_cpp_sound_emitter_delete
-#endif
-#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5467c0  Confidence: exact (VC6 8966 byte match, w1 / D11001: the unlink written through the element's own
 // fields, not prev / next locals). No range check of the index.
 int sound_emitter_delete(int emitter, int fade)
@@ -408,15 +308,7 @@ int sound_emitter_delete(int emitter, int fade)
     }
     return 0;
 }
-#endif // RUST_GAME_SOUND_RETIRED
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_delete
-#ifdef SOUND_TRACE_WRAPPED
-#define sound_emitter_delete cpp_sound_emitter_delete
-#endif
-#endif
 
-#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x546840  Confidence: exact (VC6 byte match, match14; was exact). No caller.
 void sound_emitter_set_pos_vel(int emitter, const vector3 *a, const vector3 *b, const vector3 *vel, float scale)
 {
@@ -431,15 +323,7 @@ void sound_emitter_set_pos_vel(int emitter, const vector3 *a, const vector3 *b, 
         e->seg_b = *b;
     sound_emitter_update_position(emitter, &e->seg_a, vel, scale);
 }
-#endif // RUST_GAME_SOUND_RETIRED
 
-#ifdef RUST_GAME_SOUND
-#ifdef SOUND_TRACE_WRAPPED
-#undef sound_emitter_update_position
-#endif
-#define sound_emitter_update_position gs_cpp_sound_emitter_update_position
-#endif
-#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5468c0  Confidence: exact (VC6 byte match, match14; was likely) (the repeat-delay condition is one expression here; the 3D branch is dead).
 // Once per update interval: stores the position and velocity; a sound that finished waits for the repeat
 // delay, otherwise the volume, pan and Doppler frequency follow the listener.
@@ -504,21 +388,7 @@ void sound_emitter_update_position(int emitter, const vector3 *pos, const vector
     }
     e->last_pos = e->pos;
 }
-#endif // RUST_GAME_SOUND_RETIRED
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_update_position
-#ifdef SOUND_TRACE_WRAPPED
-#define sound_emitter_update_position cpp_sound_emitter_update_position
-#endif
-#endif
 
-#ifdef RUST_GAME_SOUND
-#ifdef SOUND_TRACE_WRAPPED
-#undef sound_emitter_pause
-#endif
-#define sound_emitter_pause gs_cpp_sound_emitter_pause
-#endif
-#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x546b20  Confidence: exact.
 void sound_emitter_pause(int emitter)
 {
@@ -530,21 +400,7 @@ void sound_emitter_pause(int emitter)
         sound_emitter_stop(emitter, 0);
     }
 }
-#endif // RUST_GAME_SOUND_RETIRED
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_pause
-#ifdef SOUND_TRACE_WRAPPED
-#define sound_emitter_pause cpp_sound_emitter_pause
-#endif
-#endif
 
-#ifdef RUST_GAME_SOUND
-#ifdef SOUND_TRACE_WRAPPED
-#undef sound_emitter_unpause
-#endif
-#define sound_emitter_unpause gs_cpp_sound_emitter_unpause
-#endif
-#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x546b80  Confidence: exact.
 void sound_emitter_unpause(int emitter)
 {
@@ -553,15 +409,7 @@ void sound_emitter_unpause(int emitter)
     if (sound_emitters[emitter].flags & SOUND_EMITTER_USED)
         sound_emitters[emitter].flags &= ~SOUND_EMITTER_PAUSED;
 }
-#endif // RUST_GAME_SOUND_RETIRED
-#ifdef RUST_GAME_SOUND
-#undef sound_emitter_unpause
-#ifdef SOUND_TRACE_WRAPPED
-#define sound_emitter_unpause cpp_sound_emitter_unpause
-#endif
-#endif
 
-#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x546bc0  Confidence: exact. No caller.
 void sound_emitter_set_frequency(int emitter, int freq)
 {
@@ -576,39 +424,22 @@ int sound_emitter_get_frequency(int emitter)
         return sound_emitters[emitter].frequency;
     return 11025;
 }
-#endif // RUST_GAME_SOUND_RETIRED
 
-#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EDITOR_WORLD
-#define sound_emitter_get_sound cpp_sound_emitter_get_sound
-#endif
 // 0x546c20  Confidence: exact.
 int sound_emitter_get_sound(int emitter)
 {
-#ifdef RUST_EDITOR_WORLD
-#undef sound_emitter_get_sound
-#endif
     if (emitter >= 0 && emitter < SOUND_MAX_EMITTERS)
         return sound_emitters[emitter].sound;
     return -1;
 }
-#endif // RUST_EDITOR_WORLD_RETIRED
 
-#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EDITOR_WORLD
-#define sound_emitter_get_repeat_delay cpp_sound_emitter_get_repeat_delay
-#endif
 // 0x546c50  Confidence: exact.
 int sound_emitter_get_repeat_delay(int emitter)
 {
-#ifdef RUST_EDITOR_WORLD
-#undef sound_emitter_get_repeat_delay
-#endif
     if (emitter >= 0 && emitter < SOUND_MAX_EMITTERS)
         return sound_emitters[emitter].repeat_delay;
     return 0;
 }
-#endif // RUST_EDITOR_WORLD_RETIRED
 
 // Compiler-generated and header inlines at the end of the object (not source here):
 // 0x546c80 sound_emitter__sound_emitter: the implicit constructor of the record (vsdk/snd/snd.h).

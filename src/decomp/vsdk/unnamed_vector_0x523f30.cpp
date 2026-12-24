@@ -20,52 +20,13 @@
 #include "vsdk/math/matrix.h"
 
 // The other two axes of each major axis, for a positive component (swapped for a negative one).
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern int vector3_major_axis_pairs[3][2] __asm__("vsdk_unnamed_vector_0x523f30$_ZL24vector3_major_axis_pairs");
-extern vector3 vector3_zero;
-extern vector2 vector2_zero;
-#else
 static int vector3_major_axis_pairs[3][2] = { { 2, 1 }, { 0, 2 }, { 1, 0 } };   // 0x5a8b4c (label ours)
 
 // 0x523f30 init_vector3_zero (jmp 0x523f40: vector3(0, 0, 0)). Confidence: exact.
 vector3 vector3_zero(0.0f, 0.0f, 0.0f);           // 0x2cbf4b8
 // 0x523f60 init_vector2_zero (jmp 0x523f70: vector2(0, 0)). Confidence: exact.
 vector2 vector2_zero(0.0f, 0.0f);                 // 0x2cbf4b0
-#endif   // data-to-rust
 
-#ifndef RUST_VECQUAT_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_VECQUAT
-// The Rust port, round 3 (2026-12-14; not original): every function below to the end of the window is a C++ reference
-// body of the module vecquat (engine/rust/vecquat_rust.h); modern/rust_vecquat.cpp defines the public names.
-#include "engine/rust/vecquat_rust.h"
-#define vector2 vq_vector2_cpp
-#define vector3 vq_vector3_cpp
-#define vector3_project_onto_normal cpp_vq_vector3_project_onto_normal
-#define vector3_remove_normal_component cpp_vq_vector3_remove_normal_component
-#define distance cpp_vq_distance
-#define distance_squared cpp_vq_distance_squared
-#define distance_quick cpp_vq_distance_quick
-#define dot_of_difference cpp_vq_dot_of_difference
-#define vector3_normalized_dir cpp_vq_vector3_normalized_dir
-#define vector3_near_equal cpp_vq_vector3_near_equal
-#define vector3_normal cpp_vq_vector3_normal
-#define vector3_perp cpp_vq_vector3_perp
-#define vector3_angle_and_axis cpp_vq_vector3_angle_and_axis
-#define direction_dot cpp_vq_direction_dot
-#define project_onto_plane cpp_vq_project_onto_plane
-#define vector3_rotate_about_axis cpp_vq_vector3_rotate_about_axis
-#define vector3_rotate_towards cpp_vq_vector3_rotate_towards
-#define vector3_rotate_towards_unit cpp_vq_vector3_rotate_towards_unit
-#define bounding_sphere_from_points cpp_vq_bounding_sphere_from_points
-#define polygon_calc_centroid cpp_vq_polygon_calc_centroid
-#define vector3_world_to_local cpp_vq_vector3_world_to_local
-#define vector3_local_to_world cpp_vq_vector3_local_to_world
-#define vector2_distance cpp_vq_vector2_distance
-#define vector2_distance_squared cpp_vq_vector2_distance_squared
-#define vector2_dist_sq_to_line cpp_vq_vector2_dist_sq_to_line
-#define vector2_closest_point_on_segment cpp_vq_vector2_closest_point_on_segment
-#define vector2_segment_circle_intersect cpp_vq_vector2_segment_circle_intersect
-#endif
 // 0x523f80  Confidence: exact (a copy of the components in registers).
 float vector2::len() const
 {
@@ -715,36 +676,6 @@ bool vector2_segment_circle_intersect(const vector2 *a, const vector2 *b, const 
     }
     return false;
 }
-#ifdef RUST_VECQUAT
-#undef vector2
-#undef vector3
-#undef vector3_project_onto_normal
-#undef vector3_remove_normal_component
-#undef distance
-#undef distance_squared
-#undef distance_quick
-#undef dot_of_difference
-#undef vector3_normalized_dir
-#undef vector3_near_equal
-#undef vector3_normal
-#undef vector3_perp
-#undef vector3_angle_and_axis
-#undef direction_dot
-#undef project_onto_plane
-#undef vector3_rotate_about_axis
-#undef vector3_rotate_towards
-#undef vector3_rotate_towards_unit
-#undef bounding_sphere_from_points
-#undef polygon_calc_centroid
-#undef vector3_world_to_local
-#undef vector3_local_to_world
-#undef vector2_distance
-#undef vector2_distance_squared
-#undef vector2_dist_sq_to_line
-#undef vector2_closest_point_on_segment
-#undef vector2_segment_circle_intersect
-#endif
-#endif // RUST_VECQUAT_RETIRED
 
 // ---- COMDATs at the end of the object (bodies in vsdk/math/vector.h) -------------------------------
 // 0x525650 vector2__vector2 (x, y). Confidence: exact.

@@ -37,28 +37,15 @@
 // 0x430bd0  init_empty_430bd0: a bare ret, the dynamic initialiser of the Color array (the inline empty
 // Color() constructor, its loop optimised away). One initialiser for six colours means one array, not six
 // objects. Confidence: likely (which object it belongs to).
-#ifdef RUST_DATA_EDITOR_AUTO   // data-to-rust
-extern Color editor_dialog_colors[6];
-extern int editor_dialog_count;
-extern editor_dialog editor_dialog_list;
-#else
 Color editor_dialog_colors[6];        // 0x5fa280
 int editor_dialog_count;              // 0x5fa278
 editor_dialog editor_dialog_list;     // 0x5fa298 (no constructor: no initialiser)
-#endif   // data-to-rust
 
 // ---- code ----------------------------------------------------------------------------------------------
 
-#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EDITOR_FILES
-#define editor_dialog_init cpp_editor_dialog_init
-#endif
 // 0x430be0  Confidence: exact. GameInit.
 void editor_dialog_init()
 {
-#ifdef RUST_EDITOR_FILES
-#undef editor_dialog_init
-#endif
     list_init(&editor_dialog_list);
     editor_dialog_count = 0;
     editor_dialog_colors[0].set(0, 0, 0, 0);
@@ -68,7 +55,6 @@ void editor_dialog_init()
     editor_dialog_colors[4].set(0x30, 0x30, 0x30, 0xff);
     editor_dialog_colors[5].set(0x70, 0x70, 0x70, 0xff);
 }
-#endif // RUST_EDITOR_FILES_RETIRED
 
 // One 50 x 25 button with the next id; the six calls are written out in full in the binary, so this is a
 // macro, not a function (/Ob1 inlines only what is marked inline; a helper would be a call).
@@ -81,10 +67,6 @@ void editor_dialog_init()
         (b)->callback = editor_dialog_handle_event;                        \
     } while (0)
 
-#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EDITOR_FILES
-#define editor_dialog_show cpp_editor_dialog_show
-#endif
 // 0x430c80  Confidence: likely (the six button blocks: the macro and the statement order around the x
 // steps are a guess; the per-case code, constants and stores match). Callers script_write_objects and
 // script_save (the script editor). The text is split into at most 10 lines of width - 10 and joined with
@@ -94,9 +76,6 @@ ui_window *editor_dialog_show(int width, const char *title, const char *text, in
                               editor_dialog_callback cb0, editor_dialog_callback cb1,
                               editor_dialog_callback cb2, int flags)
 {
-#ifdef RUST_EDITOR_FILES
-#undef editor_dialog_show
-#endif
     int title_h, text_h, title_w, text_w;
     int line_len[EDITOR_DIALOG_MAX_LINES];
     int line_off[EDITOR_DIALOG_MAX_LINES];
@@ -106,7 +85,7 @@ ui_window *editor_dialog_show(int width, const char *title, const char *text, in
     ui_window *window;
     ui_static *s;
     ui_button *b;
-#if defined(RUST_EDITOR_FILES) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Round 13, editor_files (src/rust/notes/editor_files.md): with zero lines (an empty text) buf is never written and is
     // measured and shown as it is. Settled to "", as the Rust does.
     buf[0] = 0;
@@ -233,18 +212,12 @@ ui_window *editor_dialog_show(int width, const char *title, const char *text, in
     return window;
 }
 
-#ifdef RUST_EDITOR_FILES
-#define editor_dialog_handle_event cpp_editor_dialog_handle_event
-#endif
 // 0x4315c0  Confidence: exact (VC6 byte match, D19300: each button's block has its own press test and break;
 // 8966 cross-jumps the identical tails, so button 1 jumps back into button 0's call). The callback of every dialog button: finds the dialog that owns
 // the gadget id and calls the matching callback; a press (event 12) closes the dialog. Game bug: for the
 // third button it tests callbacks[2] but calls callbacks[1] (`call [esi + 0x28]` at 0x431628).
 bool editor_dialog_handle_event(int event, int value)
 {
-#ifdef RUST_EDITOR_FILES
-#undef editor_dialog_handle_event
-#endif
     bool result = false;
     editor_dialog *d;
 
@@ -283,18 +256,10 @@ bool editor_dialog_handle_event(int event, int value)
     }
     return result;
 }
-#endif // RUST_EDITOR_FILES_RETIRED
 
-#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EDITOR_FILES
-#define editor_dialogs_free_closed cpp_editor_dialogs_free_closed
-#endif
 // 0x431640  Confidence: exact. GameTick, once per frame before FrameEnd.
 void editor_dialogs_free_closed()
 {
-#ifdef RUST_EDITOR_FILES
-#undef editor_dialogs_free_closed
-#endif
     editor_dialog *d, *cur;
 
     for (d = editor_dialog_list.next; d != &editor_dialog_list; ) {
@@ -307,20 +272,12 @@ void editor_dialogs_free_closed()
         }
     }
 }
-#endif // RUST_EDITOR_FILES_RETIRED
 
-#ifndef RUST_EDITOR_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EDITOR_FILES
-#define editor_dialog_destroy cpp_editor_dialog_destroy
-#endif
 // 0x4316a0  Confidence: exact. Unlinks the window from the UI window list by hand, calls its destroy
 // (vtable slot 0, which unlinks it again), then deletes the window and the five gadgets. The destructors
 // are non-virtual (ui_window 0x52b0a0; the implicit ui_static / ui_button destructors below).
 void editor_dialog_destroy(editor_dialog *d)
 {
-#ifdef RUST_EDITOR_FILES
-#undef editor_dialog_destroy
-#endif
     list_remove(d->window);
     d->window->dtor();
     delete d->window;
@@ -330,7 +287,6 @@ void editor_dialog_destroy(editor_dialog *d)
     delete d->buttons[1];
     delete d->buttons[2];
 }
-#endif // RUST_EDITOR_FILES_RETIRED
 
 // 0x431780  ui_static::~ui_static, implicit: ~ui_state_bitmap on +0x3a4 and +0x38c, then ~ui_gadget
 // (0x52c410). The COMDAT is emitted after its first use above. Confidence: exact (compiler-generated, D3100).

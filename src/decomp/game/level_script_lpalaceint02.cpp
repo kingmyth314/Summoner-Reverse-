@@ -20,29 +20,13 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 
-#ifdef RUST_LS_TEMPLES
-// Rust port round 6 (engine/rust/ls_temples_rust.h): the unit's functions are cpp_<name>; the public hooks are in
-// modern/rust_ls_temples.cpp.
-#include "engine/rust/ls_temples_rust.h"
-#define ls_lpalaceint02_init cpp_ls_lpalaceint02_init
-#define ls_lpalaceint02_frame cpp_ls_lpalaceint02_frame
-#define ls_lpalaceint02_sg_intro_cs_end cpp_ls_lpalaceint02_sg_intro_cs_end
-#define ls_lpalaceint02_leave cpp_ls_lpalaceint02_leave
-#define ls_lpalaceint02_use cpp_ls_lpalaceint02_use
-#endif
 
 void ls_lpalaceint02_sg_intro_cs_end();
 
 // ---- .bss (0x257e9fc-0x257e9fd) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_lpalaceint02_sgintro_done;
-extern bool ls_lpalaceint02_bothdead_done;
-#else
 bool ls_lpalaceint02_sgintro_done;                   // 0x257e9fc
 bool ls_lpalaceint02_bothdead_done;                  // 0x257e9fd
-#endif   // data-to-rust
 
-#ifndef RUST_LS_TEMPLES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f2450  Confidence: exact. level_script_table init (stage 16). Joseph and Flece leave the party until
 // the scrolls are found; the world map exit is closed while Sornehan or Galienne lives (the dead ones are
 // disabled); after bothdead the music flags are preset.
@@ -135,4 +119,3 @@ char ls_lpalaceint02_use(const char *name)
         script_party_member_say("Jekhar", XSTR("We're not leaving without the Khosani scrolls.", 548), 5.0f);
     return 0;
 }
-#endif // RUST_LS_TEMPLES_RETIRED

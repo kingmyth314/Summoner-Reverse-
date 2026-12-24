@@ -14,32 +14,14 @@
 #define SOUND_TRACE_UNIT_EAX
 #include "modern/sound_trace.h"     // round 6: the sound call log, [Debug] SoundTrace (modern/sound_trace.cpp)
 #endif
-#ifdef RUST_SOUND_LIB
-#define SOUND_LIB_PART 1
-#include "engine/rust/sound_lib_rust.h"   // round 9: the ported bodies are sound_lib_cpp_<name> (src/rust/notes/sound_lib.md)
-#undef SOUND_LIB_PART
-#endif
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/snd/snd.h"
 #include "vsdk/math/vector.h"
-#ifdef RUST_SOUND_LIB_CHECK
-#define SOUND_LIB_PART 2
-#include "engine/rust/sound_lib_rust.h"   // round 9: the world calls go through the check's recorder
-#endif
 
 // ---- GUIDs (ds.h) ------------------------------------------------------------------------------------
 // The EAX 2.0 property sets. In Sum.exe library .rdata at the end of the GUID run 0x5832c8-0x5833cf (see
 // unnamed_ds_0x55bf90.cpp), not this unit's data; defined here as C++ names (ds.h), values read from Sum.exe.
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern const GUID DSPROPSETID_EAX20_ListenerProperties;
-extern const GUID DSPROPSETID_EAX20_BufferProperties;
-extern int eax_reverb_muted;
-extern long eax_saved_reverb;
-extern IKsPropertySet *eax_property_set;
-extern bool eax_enabled;
-extern const char *eax_environment_names[EAX_NUM_ENVIRONMENTS];
-#else
 extern const GUID DSPROPSETID_EAX20_ListenerProperties = // 0x5833b0 {0306a6a8-b224-11d2-99e5-0000e8d8c722}
     { 0x0306a6a8, 0xb224, 0x11d2, { 0x99, 0xe5, 0x00, 0x00, 0xe8, 0xd8, 0xc7, 0x22 } };
 extern const GUID DSPROPSETID_EAX20_BufferProperties =   // 0x5833c0 {0306a6a7-b224-11d2-99e5-0000e8d8c722}
@@ -59,9 +41,7 @@ const char *eax_environment_names[EAX_NUM_ENVIRONMENTS] = {   // 0x5a8960
     "alley", "forest", "city", "mountains", "quarry", "plain", "parkinglot", "sewerpipe",
     "underwater", "drugged", "dizzy", "psychotic",
 };
-#endif   // data-to-rust
 
-#ifndef RUST_SOUND_LIB_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x521e40  Confidence: exact (the result as SETGE / DEC).
 int eax_set_decay_time(float t)
 {
@@ -199,7 +179,7 @@ int eax_save_props(const char *filename)
 
     if (f == NULL)
         return 0;
-#if defined(RUST_SOUND_LIB) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settle site (Rust port round 9, sound_lib; src/rust/notes/sound_lib.md): a failing Get leaves its field
     // unwritten and the original prints stack garbage. The Rust and the settled reference build print 0.
     memset(&p, 0, sizeof(p));
@@ -258,7 +238,7 @@ int eax_load_props(const char *filename)
     f = fopen(filename, "rt");
     if (f == NULL)
         return 0;
-#if defined(RUST_SOUND_LIB) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settle site (round 9, sound_lib): a short file leaves the fields fscanf did not read unwritten, and the
     // original sets them from the stack. The Rust and the settled reference build set them to 0.
     memset(&p, 0, sizeof(p));
@@ -289,4 +269,3 @@ void eax_set_listener_props(EAXLISTENERPROPERTIES *props)
         eax_property_set->Set(DSPROPSETID_EAX20_ListenerProperties, DSPROPERTY_EAXLISTENER_ALLPARAMETERS,
                               NULL, 0, props, sizeof(*props));
 }
-#endif // RUST_SOUND_LIB_RETIRED

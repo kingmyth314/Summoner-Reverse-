@@ -13,7 +13,6 @@
 #include "vsdk/geom/vfx.h"
 #include "vsdk/os/norlsallocpool.h"
 
-#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x55bd80  Confidence: exact.
 BitArray::BitArray()
 {
@@ -66,20 +65,11 @@ void BitArray::fill(bool on)
     memset(data, on ? 0xff : 0, num_bytes);
 }
 
-#ifdef RUST_ENGINE_MISC
-// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
-// bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
-#include "engine/rust/engine_misc_rust.h"
-#define BitArray BitArray_em_cpp
-#endif
 // 0x55be80  Confidence: exact.
 int BitArray::get(int bit)
 {
     return ((ubyte)data[bit >> 3] & (1 << (bit & 7))) != 0;
 }
-#ifdef RUST_ENGINE_MISC
-#undef BitArray
-#endif
 
 // 0x55beb0  Confidence: exact.
 void BitArray::set(int bit, int on)
@@ -90,9 +80,6 @@ void BitArray::set(int bit, int on)
         data[bit >> 3] &= ~(1 << (bit & 7));
 }
 
-#ifdef RUST_ENGINE_MISC
-#define BitArray BitArray_em_cpp
-#endif
 // 0x55bef0  Confidence: exact.
 void BitArray::free()
 {
@@ -101,9 +88,6 @@ void BitArray::free()
         data = NULL;
     }
 }
-#ifdef RUST_ENGINE_MISC
-#undef BitArray
-#endif
 
 // 0x55bf20  Confidence: exact (the wanted bit in an int local after the bounds). As written: the whole bytes must be 0 for either value, and the tail
 // loop runs from bits & ~7 to (bits & ~7) + bits, mod 8 (empty past the first byte); no caller.
@@ -128,4 +112,3 @@ bool BitArray::all_equal(unsigned int bits, bool value)
     }
     return true;
 }
-#endif // RUST_ENGINE_MISC_RETIRED

@@ -6,7 +6,6 @@
 // strings), .bss 0x5bc710-0x5bc918. The ScrollBarMid names (0x588b8c / 0x588b74) and "|" (0x588c10) are
 // pooled copies in earlier units' .data.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/gr/gr.h"
@@ -108,9 +107,6 @@ bool gamelist_cursor_on;                                      // 0x5bc918
 // 0x40a680 init_realtimetimer_5bc718_thunk (jmp, entry 14). Confidence: exact.
 // 0x40a690 init_realtimetimer_5bc718 (gamelist_cursor_timer). Confidence: exact.
 
-#ifdef RUST_MP_SHARED
-#define gamelist_load_bitmaps cpp_gamelist_load_bitmaps
-#endif
 // 0x40a6a0  Confidence: exact. Same loader as gamecreate_load_bitmaps; entries 0 (background) and 13
 // (password popup) are marked always drawn. progress_update(0) after the buttons; the scrollbar tile is
 // scaled without rounding (as mp_charcreate_load_bitmaps).
@@ -149,9 +145,6 @@ void gamelist_load_bitmaps()
     gamelist_scrollbar_bm_w = (int)(gamelist_scrollbar_bm_w * scale);
     gamelist_scrollbar_bm_h = (int)(gamelist_scrollbar_bm_h * scale);
 }
-#ifdef RUST_MP_SHARED
-#undef gamelist_load_bitmaps
-#endif
 
 // 0x40a850  Confidence: exact (store order: VC6 keeps the source order for these globals).
 void gamelist_init()
@@ -972,4 +965,3 @@ void mp_draw_join_help()
     gr_string(x + ui_choice_popup_margin[resolution_index], y + ui_choice_popup_margin_y[resolution_index], text, -1,
               gr_string_mode);
 }
-#endif // RUST_MP_STUB_RETIRED

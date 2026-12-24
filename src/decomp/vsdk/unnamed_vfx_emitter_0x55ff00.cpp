@@ -22,18 +22,11 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/math/ix.h"
 #include "engine/rendering/levelrender.h"      // perlin_noise3 (0x5470e0)
-#ifdef RUST_VFX
-#include "engine/rust/vfx_rust.h"   // the reference classes of the windows below
-#endif
 
 // ---- .bss -------------------------------------------------------------------------------------------
 // 0x55ff00 init_gr_mode_2f91a5c (the `jmp` thunk to 0x55ff10, which runs the inline gr::Mode constructor
 // 0x508160). Confidence: exact.
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern gr::Mode gr_mode_vfx_flat_alpha;
-#else
 gr::Mode gr_mode_vfx_flat_alpha(0, 0, 0, 3, 1, 0);   // 0x2f91a5c
-#endif   // data-to-rust
 
 // The forces at one frame, then steps of at most 1/30 s until `total` seconds are covered. Written as
 // macros: the code repeats them inline at each use (the object has no inline expansion, so they were not
@@ -69,7 +62,6 @@ gr::Mode gr_mode_vfx_flat_alpha(0, 0, 0, 3, 1, 0);   // 0x2f91a5c
 
 // ---- inline helpers (COMDATs at the end of the object) -------------------------------------------
 
-#ifndef RUST_VFX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x562550 vfx_particle_get_bitmaps  Confidence: exact. The two layers' bitmaps at the particle's age
 // (life_anim: over its lifetime); returns the material.
 inline vfx_material *fx_recb0::get_bitmaps(vfx_emitter_desc *desc, fx_rec28 *p, int *bitmaps)
@@ -150,10 +142,6 @@ inline void fx_recb0::get_billboard_axes(vfx_emitter_desc *desc, fx_rec28 *p, ve
 
 // ---- the emitter instance ---------------------------------------------------------------------------
 
-#ifdef RUST_VFX
-#define spawn cpp_spawn
-#define fx_recb0 fx_recb0_vfx_cpp
-#endif
 // 0x55ff30  Confidence: likely (prev is an integer copy of last_t, ceil reads last_t, a rate local in
 // three sums: D13604; the binary stores prev after the fstp of the ceil argument, ours before). Adds 320 * rate per frame passed since
 // last_t to spawn_accum (fractions of frames at the ends), then starts that many free particles, spread
@@ -209,15 +197,7 @@ void fx_recb0::spawn(vfx_emitter_desc *desc, float t, float dt, const vector3 &v
         }
     }
 }
-#ifdef RUST_VFX
-#undef spawn
-#undef fx_recb0
-#endif
 
-#ifdef RUST_VFX
-#define init_particle cpp_init_particle
-#define fx_recb0 fx_recb0_vfx_cpp
-#endif
 // 0x5601f0  Confidence: likely (the two shape blocks share their tail in the binary; D23300: case 1 without
 // braces gives the binary's frame; left: the binary converts desc->frames with fild + faddp, ours fiadd). Shape 1: a sphere
 // shell (radius width, speed outward); shape 0: a box (width x depth) in the emitter's frame, the
@@ -277,15 +257,7 @@ void fx_recb0::init_particle(vfx_emitter_desc *desc, fx_rec28 *p, float frac, fl
         p->set_size(0.0f);
     num_live++;
 }
-#ifdef RUST_VFX
-#undef init_particle
-#undef fx_recb0
-#endif
 
-#ifdef RUST_VFX
-#define apply_forces cpp_apply_forces
-#define fx_recb0 fx_recb0_vfx_cpp
-#endif
 // 0x5605f0 vfx_particle_apply_forces  Confidence: exact (VC6 byte match, m-1021d, D22002: the 0.0625 factor is a
 // static const float, which 8966 reads from .rdata 0x58232c and pushes through ECX as the binary does; the
 // falloff factor copied into a float local, which gives the binary's `fld v1c; fmul dist` order; was likely:
@@ -350,15 +322,7 @@ void fx_recb0::apply_forces(vfx_emitter_desc *desc, fx_rec28 *p, vfx_force_param
         p->set_vel(nvel);
     }
 }
-#ifdef RUST_VFX
-#undef apply_forces
-#undef fx_recb0
-#endif
 
-#ifdef RUST_VFX
-#define move_particles cpp_move_particles
-#define fx_recb0 fx_recb0_vfx_cpp
-#endif
 // 0x560a00  Confidence: likely (the macros; the loop counter is `first` itself; D16703: ceil reads last_t,
 // as in spawn, which gives the binary's frame; left: spawn's prev store order and one load in the second
 // force block). Without forces one step
@@ -419,14 +383,7 @@ void fx_recb0::move_particles(vfx_emitter_desc *desc, float t, float dt)
         EMITTER_DRIFT(dt);
     }
 }
-#ifdef RUST_VFX
-#undef move_particles
-#undef fx_recb0
-#endif
 
-#ifdef RUST_VFX
-#define vfx_emitter_desc vfx_emitter_desc_vfx_cpp
-#endif
 // 0x561190  Confidence: exact (the header part is relocated as a vfx_node_header, D4606).
 void vfx_emitter_desc::relocate(char *header_base, char *base)
 {
@@ -444,14 +401,7 @@ void vfx_emitter_desc::relocate(char *header_base, char *base)
     for (i = 0; i < 3; i++)
         ptr_relocate(&links[i], base);
 }
-#ifdef RUST_VFX
-#undef vfx_emitter_desc
-#endif
 
-#ifdef RUST_VFX
-#define init cpp_init
-#define fx_recb0 fx_recb0_vfx_cpp
-#endif
 // 0x561220  Confidence: exact (one AND for each group of bit clears).
 void fx_recb0::init(vfx_emitter_desc *desc)
 {
@@ -470,15 +420,7 @@ void fx_recb0::init(vfx_emitter_desc *desc)
     v64 = desc->offset.sample(0);
     _bit31 = 0;
 }
-#ifdef RUST_VFX
-#undef init
-#undef fx_recb0
-#endif
 
-#ifdef RUST_VFX
-#define get_transform cpp_get_transform
-#define fx_recb0 fx_recb0_vfx_cpp
-#endif
 // 0x5612b0  Confidence: likely (the frame tests are made on the FPU, so one side is a float in the
 // source; D22003: the alpha through a ubyte cast (the binary's `and eax, 0xff` before the shift) and the
 // rotation through a named quaternion; left: 8966 evaluates each channel's next term first, the binary the
@@ -538,14 +480,7 @@ void fx_recb0::get_transform(vfx_emitter_desc *desc, float t, bool wrapped)
         q7c = r;
     }
 }
-#ifdef RUST_VFX
-#undef get_transform
-#undef fx_recb0
-#endif
 
-#ifdef RUST_VFX
-#define fx_recb0 fx_recb0_vfx_cpp
-#endif
 // 0x561670  Confidence: exact. (desc, frame, position, orientation, wrapped): the emission points
 // before and after, the transform and the forces (skipped while bound and stopped), the ages (a
 // particle past its lifetime is freed), then the moves and the new particles.
@@ -611,9 +546,6 @@ void fx_recb0::update(vfx_emitter_desc *desc, float t, const vector3 *pos, const
         last_t = t;
     }
 }
-#ifdef RUST_VFX
-#undef fx_recb0
-#endif
 
 // 0x561900  Confidence: unsure (the corner arithmetic is scheduled across the six vertices; the order of
 // the statements is a guess; the lock flags test vb_pos == 0, D13605; the aspect divisor through a float
@@ -740,10 +672,6 @@ void fx_recb0::render_d3d(vfx_emitter_desc *desc, float t)
     d3d_vertex_buffer_pos = vb_pos;
 }
 
-#ifdef RUST_VFX
-#define render cpp_render
-#define fx_recb0 fx_recb0_vfx_cpp
-#endif
 // 0x561ec0  Confidence: likely (gr_vertex has no constructor here, the original runs gr::Vertex's
 // 0x5081c0 on the three vertices, D1605). Point particles through gr_bitmap_3d, flat ones as a
 // triangle (the tip black) through gr_poly, in the instance frame at the origin v64. D19900: the ring walk
@@ -828,11 +756,6 @@ void fx_recb0::render(vfx_emitter_desc *desc, float t)
         gr_stop_instance();
     }
 }
-#ifdef RUST_VFX
-#undef render
-#undef fx_recb0
-#endif
-#endif // RUST_VFX_RETIRED
 
 // COMDATs of this object not written above (inline in the headers; one per line, address order). The
 // vfx_emitter_desc members are in vfx.h, fx_rec28 / fx_recb0 in effect_mem.h, the fixed-point helpers in

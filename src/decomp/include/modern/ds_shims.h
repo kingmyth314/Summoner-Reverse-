@@ -122,11 +122,7 @@ MMRESULT ds_shim_timeEndPeriod(UINT period);
 // ds_shim_mode(): 0 off, 1 recording, 2 replaying, on the calling thread. A nested begin while a mode is on only
 // counts (the outer mode goes on; the matching end only uncounts): a compared function called inside another
 // module's compared function, with the mode already on, should run one side only and not compare.
-#ifdef RUST_DS_TRACE_RETIRED
-static __inline int ds_shim_mode(void) { return 0; }    // no recorder in the --retire exe (round 15)
-#else
 int  ds_shim_mode(void);
-#endif
 void ds_shim_rec_begin(void);                  // the calls until rec_end are made for real and recorded
 void ds_shim_rec_end(void);
 void ds_shim_replay_begin(void);               // the calls until replay_end are matched against the records, not made

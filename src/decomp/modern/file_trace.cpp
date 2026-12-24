@@ -50,21 +50,6 @@
 
 extern alt_texture_set *alt_texture_lists[256];
 
-// Round 14, stage 1 (src/rust/notes/traces_b.md): under RUST_TRACES_B the five entry points below are cpp_* (the C++
-// writer, the reference) and modern/rust_traces_b.cpp defines the public names: each hands its event to the Rust writer
-// (src/rust/pathfinding/src/traces_b/file.rs) when [Debug] RustTraces is 1 or 2, and always to this one, which opens no
-// file under 1 (ft_init) and so only stamps the files' dates there.
-#ifdef RUST_TRACES_B
-extern "C" int tb_rust_traces();
-#define modern_ft_file_open cpp_modern_ft_file_open
-#define modern_ft_file_write cpp_modern_ft_file_write
-#define modern_ft_file_close cpp_modern_ft_file_close
-#define modern_ft_table_open cpp_modern_ft_table_open
-#define modern_file_trace_frame cpp_modern_file_trace_frame
-#endif
-// link-build --retire traces_b (RUST_TRACES_B_RETIRED): this writer is left out; the glue calls the Rust writer only and
-// stamps the files' dates itself.
-#ifndef RUST_TRACES_B_RETIRED
 
 static int ft_on = -1;          // -1: the keys not read yet
 static FILE *ft_file;
@@ -87,10 +72,6 @@ static void ft_init()
     ft_on = 0;
     if (!modern_host() || modern_ini_int("Debug", "FileTrace", 0) == 0)
         return;
-#ifdef RUST_TRACES_B
-    if (tb_rust_traces() == 1)
-        return;     // the Rust writer alone
-#endif
     char name[MAX_PATH], path[MAX_PATH], dir[MAX_PATH];
     modern_ini_str("Debug", "FileTraceFile", "agent\\filetrace.txt", name, sizeof name);
     _snprintf(path, MAX_PATH, "%s\\%s", modern_dir(), name);
@@ -669,7 +650,6 @@ void modern_file_trace_frame()
     }
 }
 
-#endif  // RUST_TRACES_B_RETIRED
 #else   // MODERN_BUILD without FIXED_BUILD: the hooks are empty.
 
 void modern_ft_file_open(int, const char *) {}

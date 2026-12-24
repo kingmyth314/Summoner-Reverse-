@@ -68,36 +68,8 @@
 #include <math.h>
 #include <stdlib.h>
 
-#ifdef RUST_HARNESS
-// The Rust port, round 6 (src/rust/notes/harness.md): the public entry points are modern/rust_harness.cpp's, which pick
-// this C++ harness or the Rust one by [Debug] RustHarness. rand / srand stay here in every case.
-#define modern_repro_init cpp_modern_repro_init
-#define modern_repro_flush cpp_modern_repro_flush
-#define modern_agent_frame cpp_modern_agent_frame
-#endif
 
-// Round 15 stage 1 (harness, 2026-12-23; src/rust/notes/harness_r15.md): rand / srand, the accessors, the clock, the file dates, the
-// alloc note and the planted crash are also Rust (src/rust/pathfinding/src/repro_host/), RUST_REPRO_HOST; the public names are the
-// Rust's and these are its reference side, cpp_*. [Debug] RustHarness picks the side of all but the alloc note (0 this C++, 1 the
-// Rust, 2 both compared), RustTraces that of the alloc note. Under RUST_HARNESS_RETIRED (--retire harness) all of it is Rust, since
-// round 15 stage 2 the script variables' table too (rewire/tables_harness.rs). REPRO_HOST_ONLY: tools/rust-harness_r15-difftest.mjs, these parts without the trace.
-#ifdef RUST_REPRO_HOST
-#define rand cpp_repro_rand
-#define srand cpp_repro_srand
-#define repro_rand_get cpp_repro_rand_get
-#define repro_rand_set cpp_repro_rand_set
-#define modern_repro_time cpp_modern_repro_time
-#define modern_repro_stamp cpp_modern_repro_stamp
-#define modern_alloc_note cpp_modern_alloc_note
-#define modern_plant_crash_init cpp_modern_plant_crash_init
-#define REPRO_RAND_SKIP 2       // the Rust's rand is one frame more between the game's call and this one
-extern "C" void repro_rand_get(repro_rand_state *s);
-extern "C" void repro_rand_set(const repro_rand_state *s);
-extern "C" time_t modern_repro_time(time_t *t);
-#else
 #define REPRO_RAND_SKIP 1
-#endif
-#ifndef RUST_HARNESS_RETIRED
 
 #ifdef _WIN64
 // ---- rand / srand (the CRT's algorithm, per thread) ----
@@ -149,12 +121,6 @@ extern "C" void repro_rand_set(const repro_rand_state *s)
     if (!rand_log_tid || GetCurrentThreadId() == rand_log_tid)   // the log counts the game thread's calls only
         rand_log_n = s->log_n;
 }
-#ifdef RUST_HARNESS
-// The rand log for the Rust trace (RustHarness 1: it starts and resets the log; 2: it only reads it).
-extern "C" unsigned int (*const harness_rand_log)[3] = rand_log;
-extern "C" int *const harness_rand_log_n = &rand_log_n;
-extern "C" volatile DWORD *const harness_rand_log_tid = &rand_log_tid;
-#endif
 #else
 static unsigned int rand_state() { return 0; }   // the 32-bit clang build keeps the CRT's (state not readable)
 static unsigned int rand_calls() { return 0; }
@@ -199,10 +165,8 @@ extern "C" void modern_repro_stamp(FILE *fp)
     (void)fp;
 #endif
 }
-#endif // RUST_HARNESS_RETIRED
 
 #if defined(FIXED_BUILD) && !defined(REPRO_HOST_ONLY)
-#ifndef RUST_HARNESS_RETIRED
 
 void modern_agent_frame(int frame);   // agent.cpp
 
@@ -848,12 +812,6 @@ static const script_var script_vars[] = {
 };
 #undef SV
 #define NUM_SCRIPT_VARS (int)(sizeof script_vars / sizeof script_vars[0])
-#ifdef RUST_HARNESS
-// The same table for the Rust trace (harness_script_var has script_var's layout).
-static_assert(sizeof(script_var) == 32 && offsetof(script_var, kind) == 24, "harness_script_var layout");
-extern "C" const script_var *const rs_harness_script_vars_p = script_vars;
-extern "C" const int rs_harness_script_var_count = NUM_SCRIPT_VARS;
-#endif
 
 // A variable's comparable bytes: pointers and sound handles reduced to set / not set (heap addresses and the sound
 // system's handles differ between runs); timers raw (they change only when the script sets them).
@@ -930,11 +888,6 @@ static void sv_hash(fnv &h, const script_var &v)
 #define SCRIPT_CALL_LOG 32
 static char script_call_log[SCRIPT_CALL_LOG][40];
 static int script_call_n;
-#ifdef RUST_HARNESS
-// RustHarness=2: the Rust trace reads this log (the hooks are wrapped once, by this side).
-extern "C" char (*const harness_script_call_log)[40] = script_call_log;
-extern "C" int *const harness_script_call_n = &script_call_n;
-#endif
 static char (*script_real_use)(const char *name);
 static void (*script_real_action)(dialogue_action *action);
 static void script_log_call(const char *kind, const char *name)
@@ -1601,21 +1554,11 @@ static void trace_frame_body(int frame)
         fflush(trace_file);
 }
 
-#ifdef RUST_HARNESS
-// RustHarness=2 (modern/rust_harness.cpp): the Rust trace of the same frame, before this side's (which resets the
-// rand and script call logs it reads), and its epoch line.
-void (*harness_dual_tick_hook)(int frame);
-void (*harness_dual_epoch_hook)();
-#endif
 
 static void repro_tick(int frame)
 {
     if (trace_rand && !rand_log_tid)
         rand_log_tid = GetCurrentThreadId();
-#ifdef RUST_HARNESS
-    if (harness_dual_tick_hook)
-        harness_dual_tick_hook(frame);
-#endif
     if (trace_on)
         trace_frame(frame);
     modern_agent_frame(frame);
@@ -1623,10 +1566,6 @@ static void repro_tick(int frame)
 
 static void repro_epoch()
 {
-#ifdef RUST_HARNESS
-    if (harness_dual_epoch_hook)
-        harness_dual_epoch_hook();
-#endif
     if (!trace_on)
         return;
     if (!trace_file) {
@@ -1678,14 +1617,12 @@ void modern_repro_flush()
     if (trace_file)
         fflush(trace_file);
 }
-#endif // RUST_HARNESS_RETIRED
 
 #elif !defined(FIXED_BUILD)
 void modern_repro_init() {}
 void modern_repro_flush() {}
 #endif // FIXED_BUILD
 
-#ifndef RUST_HARNESS_RETIRED
 
 // ---- [Debug] PlantCrash=<frame> (round 12, main_loop, 2026-12-20; src/rust/notes/main_loop.md) ----
 // One planted crash for the crash handler's acceptance: at that frame of a repeatable run ([Debug] FixedFrameTime on,
@@ -1827,4 +1764,3 @@ extern "C" void modern_alloc_note(int kind, unsigned long long size, const void 
         fflush(alloc_trace_file);
 }
 #endif // FIXED_BUILD
-#endif // RUST_HARNESS_RETIRED

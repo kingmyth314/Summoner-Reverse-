@@ -9,7 +9,6 @@
 // Pooled copies in other units: "" (0x5bd0d0), "\n" (0x588ba4), "|" (0x588c10), "%d" (0x589820),
 // "#End" (0x58bd08), the ScrollBarMid names (0x588b8c / 0x588b74).
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -544,9 +543,6 @@ void pxochat_update_banner_cursor()
         cursor_set_type(cursor_walk_bm);
 }
 
-#ifdef RUST_MP_SHARED
-#define pxochat_load_bitmaps cpp_pxochat_load_bitmaps
-#endif
 // 0x422dd0  Confidence: exact (VC6 byte match, match11; was likely) (flags = 4 written as a store, not an or; the order of the x / y stores
 // before the bitmap load). The close button (23 / 24) exists only at 1024; the banner entry (25) gets its
 // position here and its bitmap and size from pxochat_update_banner.
@@ -595,9 +591,6 @@ void pxochat_load_bitmaps()
     pxochat_clear_motd();
     pxo_login_reset();
 }
-#ifdef RUST_MP_SHARED
-#undef pxochat_load_bitmaps
-#endif
 
 // 0x422fc0  Confidence: exact (the max(x, 0) clamp in place on the global, D10600 / D11300). The chat list
 // keeps its lines and shows its last page; the other lists scroll to the top.
@@ -1824,4 +1817,3 @@ void pxochat_reset_lists()
     }
     pxochat_clear_motd();
 }
-#endif // RUST_MP_STUB_RETIRED

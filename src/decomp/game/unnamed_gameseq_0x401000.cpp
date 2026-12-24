@@ -27,29 +27,10 @@
 #include "summoner/unnamed_mlayout_0x43f9d0.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (docs/experimental-build.md)
 
-#ifdef RUST_GAME_MISC
-// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. Every function of the unit is defined as
-// cpp_<name> (and calls its siblings so); the public names are modern/rust_game_misc.cpp's.
-#include "engine/rust/game_misc_rust.h"
-#define gameseq_init cpp_gameseq_init
-#define gameseq_set_state cpp_gameseq_set_state
-#define gameseq_get_state cpp_gameseq_get_state
-#define gameseq_get_prev_state cpp_gameseq_get_prev_state
-#define gameseq_get_next_state cpp_gameseq_get_next_state
-#define GameTick cpp_GameTick
-#define GameStateSwap cpp_GameStateSwap
-#endif
 
 // ---- .data (0x588a70) ----------------------------------------------------------------------------------
 // {enter, frame, leave} per state (main-loop.md). States 0 and 3 (quit) are empty; the title, credits and
 // three multiplayer menus leave through the shared bare ret (empty_function).
-#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
-extern GameStateHandlers gameseq_state_table[15];
-extern int gameseq_state_cur;
-extern int gameseq_state_prev;
-extern int gameseq_state_next;
-extern bool gameseq_state_pending;
-#else
 GameStateHandlers gameseq_state_table[15] = {   // 0x588a70
     { 0, 0, 0 },
     { state_boot_enter, state_boot_frame, state_boot_leave },
@@ -73,11 +54,9 @@ int  gameseq_state_cur;               // 0x5b27e0
 int  gameseq_state_prev;              // 0x5b27e4
 int  gameseq_state_next;              // 0x5b27e8
 bool gameseq_state_pending;           // 0x5b27ec
-#endif   // data-to-rust
 
 // ---- code ----------------------------------------------------------------------------------------------
 
-#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x401000  Confidence: exact.
 void gameseq_init()
 {
@@ -174,4 +153,3 @@ void GameStateSwap()
     gameseq_state_cur = gameseq_state_next;
     gameseq_state_pending = false;
 }
-#endif // RUST_GAME_MISC_RETIRED

@@ -30,14 +30,7 @@
 #include "modern/modern.h"
 
 // --retire table_image (RUST_TABLE_IMAGE_RETIRED, round 14): the C++ writer leaves the exe; the Rust one writes alone.
-#ifndef RUST_TABLE_IMAGE_RETIRED
 
-// Round 14 stage 1 (2026-12-22): with the Rust writer (RUST_TABLE_IMAGE) this file is the C++ writer, kept whole as the
-// reference; modern/rust_table_image.cpp defines the public names and calls these under [Debug] RustTraces 0 and 2.
-#ifdef RUST_TABLE_IMAGE
-#define modern_table_image_frame cpp_modern_table_image_frame
-#define modern_table_image_level cpp_modern_table_image_level
-#endif
 
 #if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD)
 
@@ -1461,4 +1454,3 @@ void modern_table_image_frame() {}
 void modern_table_image_level(bool) {}
 #endif
 
-#endif // RUST_TABLE_IMAGE_RETIRED

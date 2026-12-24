@@ -60,20 +60,8 @@
 #include "summoner/interface/new_pxochat.h"   // pxo_run_updater_on_exit
 #include "experimental/experimental.h"   // FIXED_BUILD only (the renderer's window mode)
 #include "modern/modern.h"               // MODERN_BUILD only (the in-source host, L3b)
-#if defined(RUST_INIT_SUMMONER) || defined(RUST_DATA_PARTY_HAND)
-#include "engine/rust/startup_rust.h"
-#endif
 
 void console_sound_stop();            // 0x43d710 (defined after its first caller)
-#ifdef RUST_MAIN_LOOP_CHECK
-// The Rust port, round 12 (main_loop): in --rust-check launch_updater's C++ reference starts the process through a
-// recorder (modern/rust_main_loop.cpp), which compares its command line with the Rust's dry run. Not original code.
-extern "C" BOOL main_loop_cpp_CreateProcess(LPCSTR app, LPSTR cmd, LPSECURITY_ATTRIBUTES pa, LPSECURITY_ATTRIBUTES ta,
-                                            BOOL inherit, DWORD flags, LPVOID env, LPCSTR dir, LPSTARTUPINFOA si,
-                                            LPPROCESS_INFORMATION pi);
-#undef CreateProcess
-#define CreateProcess main_loop_cpp_CreateProcess
-#endif
 #ifdef MODERN_BUILD
 void modern_plant_crash_init();       // modern/repro.cpp: [Debug] PlantCrash (round 12, main_loop; not original code)
 #endif
@@ -81,13 +69,6 @@ void modern_plant_crash_init();       // modern/repro.cpp: [Debug] PlantCrash (r
 // ---- .rdata ------------------------------------------------------------------------------------------
 // 0x580e38 {w, h} per resolution_index. Unsigned: LoadSettings halves the entries with SHR for
 // mouse_move_to (0x43db6f, D606).
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust (written by hand, round 13, data_c: the tool cannot read a statement with a conditional inside)
-#ifdef FIXED_BUILD
-extern uint resolution_table[3][2];
-#else
-extern const uint resolution_table[3][2];
-#endif
-#else
 #ifdef FIXED_BUILD
 uint resolution_table[3][2] = {     // part of FIXED_BUILD CustomResolution: LoadSettings writes slot 2
 #else
@@ -97,7 +78,6 @@ const uint resolution_table[3][2] = {
     { 800, 600 },
     { 1024, 768 },
 };
-#endif   // data-to-rust
 
 // ---- .data -------------------------------------------------------------------------------------------
 // 0x594440 {level file name, display name slot}, 51 entries (D603). The slot addresses are not constant to
@@ -105,9 +85,6 @@ const uint resolution_table[3][2] = {
 // other 101 dwords (D602).
 // 0x43cd70 init_level_display_names_thunk (jmp, static_initializers entry 132). Confidence: exact.
 // 0x43cd80 init_level_display_names. Confidence: likely (how XSTR_SLOT was spelled).
-#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
-extern level_display_name level_display_names[51];
-#else
 level_display_name level_display_names[51] = {
     { "test", XSTR_SLOT("test level", 571) },
     { "masad", XSTR_SLOT("Masad Village", 572) },
@@ -161,35 +138,10 @@ level_display_name level_display_names[51] = {
     { "worldmap1", XSTR_SLOT("World Map", 620) },
     { "test-spells", XSTR_SLOT("Spell test level", 621) },
 };
-#endif   // data-to-rust
 
 // ---- .bss --------------------------------------------------------------------------------------------
 // 0x43d180 init_game_config_defaults_thunk (jmp, entry 133). Confidence: exact.
 // 0x43d190 init_game_config_defaults: the inline constructor (SummonerOptions::set_defaults). Confidence: exact.
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern SummonerOptions Summoner_options;
-extern CmdLineParam cmdline_param_port;
-extern CmdLineParam cmdline_param_directsound3d;
-extern CmdLineParam cmdline_param_eax;
-extern CmdLineParam cmdline_param_pack;
-extern CmdLineParam cmdline_param_glide;
-extern CmdLineParam cmdline_param_direct3d;
-extern CmdLineParam cmdline_param_800;
-extern CmdLineParam cmdline_param_1024;
-extern CmdLineParam cmdline_param_dsinit;
-#else
-#ifdef RUST_INIT_SUMMONER   // the start-up device (engine/rust/startup_rust.h): the Rust fills these in, from the slot below
-STARTUP_STORAGE(SummonerOptions, Summoner_options);
-STARTUP_STORAGE(CmdLineParam, cmdline_param_port);
-STARTUP_STORAGE(CmdLineParam, cmdline_param_directsound3d);
-STARTUP_STORAGE(CmdLineParam, cmdline_param_eax);
-STARTUP_STORAGE(CmdLineParam, cmdline_param_pack);
-STARTUP_STORAGE(CmdLineParam, cmdline_param_glide);
-STARTUP_STORAGE(CmdLineParam, cmdline_param_direct3d);
-STARTUP_STORAGE(CmdLineParam, cmdline_param_800);
-STARTUP_STORAGE(CmdLineParam, cmdline_param_1024);
-STARTUP_STORAGE(CmdLineParam, cmdline_param_dsinit);
-#else
 SummonerOptions Summoner_options;     // 0x60acc8
 
 // The command-line parameters: each one an initialiser (sinit_ call + jmp, init_ calls the
@@ -240,40 +192,8 @@ CmdLineParam cmdline_param_1024("-1024", "", false);                   // 0x60ad
 // 0x43d4d0 register_dtor_cmdline_dsinit (atexit). Confidence: exact.
 // 0x43d4e0 dtor_cmdline_dsinit (CmdLineParam destructor). Confidence: exact.
 CmdLineParam cmdline_param_dsinit("-dsinit", "", false);               // 0x60ac90 0x43d4a0-0x43d4e5
-#endif
-#endif   // data-to-rust
 
 // Path ids (setup_data_paths). Only the ids someone reads are stored.
-#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
-extern int path_root;
-extern int path_data;
-extern int path_multicache;
-extern int path_interface;
-extern int path_maps_characters;
-extern int path_maps_effects;
-extern int path_maps_items;
-extern int path_maps_levels;
-extern int path_tables;
-extern int path_models_levels_copy;
-extern int path_scripts;
-extern int path_tables_characterinfo;
-extern int path_internal_copy;
-extern int path_players;
-extern int path_savegame;
-extern int path_tables_levels;
-extern int path_movies;
-extern int font_small;
-extern int font_main;
-extern int font_bones_small;
-extern int resolution_index;
-extern bool cmdline_directsound3d;
-extern bool cmdline_flag_60ad6d;
-extern bool cmdline_flag_60ad6e;
-extern bool cmdline_eax;
-extern bool cmdline_pack;
-extern int console_sound_handle;
-extern int console_sound_buffer;
-#else
 int path_root;                        // 0x60ac54
 int path_data;                        // 0x60ac60
 int path_multicache;                  // 0x60ad48
@@ -305,7 +225,6 @@ bool cmdline_pack;                    // 0x60ad70 written by cmdline_read_params
 
 int console_sound_handle;             // 0x60ad74
 int console_sound_buffer;             // 0x60ad78 (D600)
-#endif   // data-to-rust
 
 // ---- console commands -----------------------------------------------------------------------------
 // The float command macro. "Usage: %s [float]\nSets %s to the specified value.\n" and "%s is %f\n" are
@@ -313,20 +232,8 @@ int console_sound_buffer;             // 0x60ad78 (D600)
 // 0x43d4f0 init_ccmd_gamma_thunk (jmp, entry 143). Confidence: exact.
 // 0x43d500 init_ccmd_gamma (console_command constructor). Confidence: exact.
 void cmd_gamma();
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern console_command ccmd_gamma;
-#else
-#ifdef RUST_INIT_SUMMONER
-STARTUP_STORAGE(console_command, ccmd_gamma);
-#else
 console_command ccmd_gamma("gamma", "Sets Summoner_options.gamma_correction", cmd_gamma);   // 0x60abe8
-#endif
-#endif   // data-to-rust
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define cmd_gamma cpp_cmd_gamma
-#endif
 // 0x43d520  Only stores the value: the gamma ramp is set again by options_apply_detail / GameInit.
 void cmd_gamma()
 {
@@ -344,28 +251,12 @@ void cmd_gamma()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_MAIN_LOOP
-#undef cmd_gamma
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
 // 0x43d5b0 init_ccmd_play_sound_thunk (jmp). Confidence: exact.
 // 0x43d5c0 init_ccmd_play_sound (console_command constructor). Confidence: exact.
 void cmd_play_sound();
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern console_command ccmd_play_sound;
-#else
-#ifdef RUST_INIT_SUMMONER
-STARTUP_STORAGE(console_command, ccmd_play_sound);
-#else
 console_command ccmd_play_sound("play_sound", "Streams a wav file from disk", cmd_play_sound);   // 0x60ac20
-#endif
-#endif   // data-to-rust
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define cmd_play_sound cpp_cmd_play_sound
-#endif
 // 0x43d5e0  Confidence: exact (stack order of name / File / msg: 0x40-byte name at esp+0, the File at
 // +0x40, the message at +0x154). The File is built before process_command (EH state 0 at 0x43d613).
 void cmd_play_sound()
@@ -391,15 +282,7 @@ void cmd_play_sound()
     if (doing_help_for_comand)
         print_to_console("Usage: play_sound <sound file>", 0);
 }
-#ifdef RUST_MAIN_LOOP
-#undef cmd_play_sound
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define console_sound_stop cpp_console_sound_stop
-#endif
 // 0x43d710  Confidence: exact. The sound from snd_get_handle is forgotten, not released.
 void console_sound_stop()
 {
@@ -408,31 +291,12 @@ void console_sound_stop()
     if (console_sound_buffer)
         console_sound_buffer = 0;
 }
-#ifdef RUST_MAIN_LOOP
-#undef console_sound_stop
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
 // 0x43d750 init_ccmd_stop_sound_thunk (jmp). Confidence: exact.
 // 0x43d760 init_ccmd_stop_sound (console_command constructor). Confidence: exact.
 void cmd_stop_sound();
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern console_command ccmd_stop_sound;
-#else
-#ifdef RUST_INIT_SUMMONER
-STARTUP_STORAGE(console_command, ccmd_stop_sound);
-#else
 console_command ccmd_stop_sound("stop_sound", "Stops all sounds that are playing", cmd_stop_sound);   // 0x60abd0
-#endif
-#endif   // data-to-rust
-#if defined(RUST_INIT_SUMMONER) || defined(RUST_DATA_PARTY_HAND)   // the start-up slot (engine/rust/startup_rust.h)
-STARTUP_SLOT(summoner)
-#endif
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define cmd_stop_sound cpp_cmd_stop_sound
-#endif
 // 0x43d780  Confidence: exact. Stops only the play_sound stream, despite the help text.
 void cmd_stop_sound()
 {
@@ -441,17 +305,9 @@ void cmd_stop_sound()
     if (doing_help_for_comand)
         print_to_console("Usage: stop_sound", 0);
 }
-#ifdef RUST_MAIN_LOOP
-#undef cmd_stop_sound
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
 // ---- main loop -------------------------------------------------------------------------------------
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define MainLoop cpp_MainLoop
-#endif
 // 0x43d7b0  Confidence: exact.
 int MainLoop()
 {
@@ -465,15 +321,7 @@ int MainLoop()
     game_shutdown_systems();
     return 0;
 }
-#ifdef RUST_MAIN_LOOP
-#undef MainLoop
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define LoadSettings cpp_LoadSettings
-#endif
 // 0x43d7f0  Confidence: exact (VC6 byte match, match14; was likely) (the empty branches of the sound card and video card tests: see
 // NOTES.md; frame 0x99c bytes). width / height are only compared for equality (DWORD); card is an int
 // passed as DWORD * (printed with %d, compared with -1). The registry may hold any size: one that is
@@ -631,15 +479,7 @@ void LoadSettings()
     vif_records_reset();
     gr_set_use_buffered_alpha_polys(true);
 }
-#ifdef RUST_MAIN_LOOP
-#undef LoadSettings
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define cmdline_read_params cpp_cmdline_read_params
-#endif
 // 0x43dc30  Confidence: exact.
 void cmdline_read_params()
 {
@@ -651,15 +491,7 @@ void cmdline_read_params()
     cmdline_eax = cmdline_param_eax.found();
     cmdline_pack = cmdline_param_pack.found();
 }
-#ifdef RUST_MAIN_LOOP
-#undef cmdline_read_params
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define setup_data_paths cpp_setup_data_paths
-#endif
 // 0x43dca0  Confidence: exact.
 void setup_data_paths()
 {
@@ -703,15 +535,7 @@ void setup_data_paths()
     path_tables_levels = file_add_path("data\\tables\\levels", ".tbl");
     path_movies = file_add_path("data\\movies", "*.bik");
 }
-#ifdef RUST_MAIN_LOOP
-#undef setup_data_paths
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define game_shutdown_systems cpp_game_shutdown_systems
-#endif
 // 0x43df20  Confidence: exact (the last call is a tail jump).
 void game_shutdown_systems()
 {
@@ -721,15 +545,7 @@ void game_shutdown_systems()
     snd_close();
     os_close_main_window();
 }
-#ifdef RUST_MAIN_LOOP
-#undef game_shutdown_systems
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define GameInit cpp_GameInit
-#endif
 // 0x43df40  Confidence: exact (VC6 byte match, match14; was likely) (the ComputerSpeed clamp shape; the font switch's case 0 shares the
 // default). The ComputerSpeed presets are dead: summoner_cfg_load resets every field right after (game-bugs K19;
 // FIXED_BUILD keeps them when there is no summoner.cfg). They rise with the speed: detail 0 switches a model to its
@@ -845,15 +661,7 @@ void GameInit()
     set_current_mempool(NULL);
     chain_config_reset_defaults();
 }
-#ifdef RUST_MAIN_LOOP
-#undef GameInit
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define game_cleanup cpp_game_cleanup
-#endif
 // 0x43e1f0  Confidence: exact (0x4f13e0 is a folded empty function of another unit, name not known).
 void game_cleanup()
 {
@@ -873,17 +681,9 @@ void game_cleanup()
     if (pxo_run_updater_on_exit)
         launch_updater();
 }
-#ifdef RUST_MAIN_LOOP
-#undef game_cleanup
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
 // ---- summoner.cfg ----------------------------------------------------------------------------------
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define summoner_cfg_load cpp_summoner_cfg_load
-#endif
 // 0x43e250  Confidence: exact (VC6 byte match, D25000: the sfx volume through memcpy into a one-float
 // array; was likely) (the goto; the clamp is `>=` for the JL at 0x43e345, the final test
 // unsigned for the JAE at 0x43e36a). A missing or short file keeps the defaults, and then 8 MB of
@@ -932,15 +732,7 @@ loaded:
     else
         pxo_cfg_flags = (pxo_cfg_flags & ~1) | 2;
 }
-#ifdef RUST_MAIN_LOOP
-#undef summoner_cfg_load
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define summoner_cfg_save cpp_summoner_cfg_save
-#endif
 // 0x43e410  Confidence: exact.
 void summoner_cfg_save()
 {
@@ -951,15 +743,7 @@ void summoner_cfg_save()
         f.close();
     }
 }
-#ifdef RUST_MAIN_LOOP
-#undef summoner_cfg_save
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define launch_updater cpp_launch_updater
-#endif
 // 0x43e4a0  Confidence: exact (the order of the dir / STARTUPINFO clears). Starts the PXO updater
 // (Summoner.exe in the install directory) when game_cleanup is told to; the process handles are not
 // closed.
@@ -979,14 +763,10 @@ void launch_updater()
     strcat(cmd, " -straight_to_update");
     CreateProcess(NULL, cmd, NULL, NULL, FALSE, CREATE_DEFAULT_ERROR_MODE, NULL, NULL, &si, &pi);
 }
-#ifdef RUST_MAIN_LOOP
-#undef launch_updater
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
 
 // ---- entry point -----------------------------------------------------------------------------------
 
-#if defined(MODERN_BUILD) && !defined(_MSC_VER) && !defined(RUST_MAIN_LOOP_RETIRED)
+#if defined(MODERN_BUILD) && !defined(_MSC_VER)
 // MODERN_BUILD: clang has no __try / __except, so WinMain's filter would never run and a crash wrote no
 // errorlog.txt. The same filter as an unhandled-exception filter; it searches on as the original's does. Not
 // while SummonerFix is loaded, which installs its own.
@@ -997,10 +777,6 @@ static LONG WINAPI modern_crash_filter(PEXCEPTION_POINTERS data)
 }
 #endif
 
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define WinMain cpp_WinMain
-#endif
 // 0x43e5e0  Confidence: likely (unit membership: see the file comment; the code is exact). The
 // __except filter writes errorlog.txt and returns EXCEPTION_CONTINUE_SEARCH on every path (D2905), so the
 // __except block never runs and the crash goes on to the system handler; result = -1 is never returned.
@@ -1028,7 +804,3 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 #endif
     return result;
 }
-#ifdef RUST_MAIN_LOOP
-#undef WinMain
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED

@@ -58,21 +58,7 @@
 #include "summoner/multi/multi.h"
 #include "summoner/interface/interface.h"
 
-// Round 1 of the Rust port (64-bit player build with tools/link-build.mjs --rust / --rust-check; engine/rust/combat_rust.h,
-// docs/future/rust-port.md): each ported function below opens with a hook that sends the call to modern/rust_combat.cpp
-// (the Rust, or both sides compared). Under the check build the unit's rand / frand calls are recorded so the Rust side
-// can replay them. Nothing changes without RUST_COMBAT.
-#ifdef RUST_COMBAT
-#include "engine/rust/combat_rust.h"
-#ifdef RUST_COMBAT_CHECK
-#define rand rc_rand
-#define frand rc_frand
-#endif
-#endif
 
-#if defined(RUST_INIT_COMBAT) || defined(RUST_DATA_PARTY_HAND)
-#include "engine/rust/startup_rust.h"
-#endif
 
 // The multiplayer roles as the code tests them (game_flags bit 1 = multiplayer, mp_player bit 0 = host).
 #define MP_HOST   ((game_flags & 2) && mp_local_player && (mp_local_player->flags & 1))
@@ -83,17 +69,11 @@
 // below, then the combat literals ("Queueing counter attack" 0x59a1bc first). Its address, between
 // living_entity.cpp's last literal ("Spell_ap") and the bloodspots literals, is where this object's
 // .data starts: VC6 puts an object's initialised globals before its literals (D6100).
-#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
-extern bool Debug_death;
-extern bool Super_power;
-extern bool Bloodspots;
-#else
 bool Debug_death = true;              // 0x59a16c "death"
 
 // ---- .bss ----------------------------------------------------------------------------------------
 bool Super_power;                                      // 0x94173d
 bool Bloodspots;                                       // 0x94173c (only cmd_bloodspots uses it)
-#endif   // data-to-rust
 
 // ---- 0x463360-0x46353f: the bloodspots and death console commands ------------------------------------
 // sum.symbols tags them living_entity.cpp, but they belong to this object (D6100): Debug_death above,
@@ -103,20 +83,8 @@ bool Bloodspots;                                       // 0x94173c (only cmd_blo
 
 // 0x463360 init_ccmd_bloodspots_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463370 init_ccmd_bloodspots: the console_command constructor. Confidence: exact.
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern console_command ccmd_bloodspots;
-#else
-#ifdef RUST_INIT_COMBAT
-STARTUP_STORAGE(console_command, ccmd_bloodspots);
-#else
 console_command ccmd_bloodspots("bloodspots", "Toggles Bloodspots", cmd_bloodspots);   // 0x941730
-#endif
-#endif   // data-to-rust
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_bloodspots cpp_cmd_bloodspots
-#endif
 // 0x463390  Confidence: exact.
 void cmd_bloodspots()
 {
@@ -139,27 +107,11 @@ void cmd_bloodspots()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_bloodspots
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
 // 0x463450 init_ccmd_death_thunk: jmp to the initialiser. Confidence: exact.
 // 0x463460 init_ccmd_death: the console_command constructor. Confidence: exact.
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern console_command ccmd_death;
-#else
-#ifdef RUST_INIT_COMBAT
-STARTUP_STORAGE(console_command, ccmd_death);
-#else
 console_command ccmd_death("death", "Toggles Debug_death", cmd_death);   // 0x941710
-#endif
-#endif   // data-to-rust
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_death cpp_cmd_death
-#endif
 // 0x463480  Confidence: exact.
 void cmd_death()
 {
@@ -182,20 +134,12 @@ void cmd_death()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_death
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_COMBAT_RETIRED   // link-build --retire: the reference bodies (src/rust/notes/retire.md)
 // 0x463540  Confidence: exact (VC6 8966 byte match with both net handles in locals before the send, m1019). Sends the exchange to the other machines:
 // the attacking side's handles first. D22505: state_arg is a bool (resolve_exchange passes its bool
 // argument as a dword without masking it; send_net passes it on unchanged).
 void living_combat::send_net(bool state_arg, bool special)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SEND_NET, rc_send_net(this, state_arg, special); return;)
-#endif
     int a, b, variant, skill_id;
     move_info *defence;
     int net_a;
@@ -231,9 +175,6 @@ void living_combat::send_net(bool state_arg, bool special)
 // 0x4635e0  Confidence: exact (store order as in the binary).
 void living_combat::reset()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_RESET, rc_reset(this); return;)
-#endif
     state = COMBAT_IDLE;
     target = -1;
     anim = 0;
@@ -253,9 +194,6 @@ void living_combat::reset()
 // 0x463620  Confidence: exact.
 void living_combat::play_attack(move_info *move)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PLAY_ATTACK, rc_play_attack(this, move); return;)
-#endif
     anim = owner->play_move((int)move, 1.0f, 0, 0, 0);
     if (anim != -1)
         state = COMBAT_ATTACKING;
@@ -266,9 +204,6 @@ void living_combat::play_attack(move_info *move)
 // 0x463660  Confidence: exact.
 void living_combat::play_special(move_info *move)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PLAY_SPECIAL, rc_play_special(this, move); return;)
-#endif
     anim = owner->play_move((int)move, 1.0f, 0, 0, 0);
     if (anim != -1)
         state = COMBAT_SPECIAL;
@@ -280,9 +215,6 @@ void living_combat::play_special(move_info *move)
 // without flag 1 uses the flinch category 5.
 void living_combat::play_flinch_secondary(int variant)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PLAY_FLINCH_SECONDARY, rc_play_flinch_secondary(this, variant); return;)
-#endif
     int category;
     move_info *m;
 
@@ -309,9 +241,6 @@ void living_combat::play_flinch_secondary(int variant)
 // that call always false).
 void living_combat::play_flinch(int variant)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PLAY_FLINCH, rc_play_flinch(this, variant); return;)
-#endif
     int category;
     move_info *m;
 
@@ -339,9 +268,6 @@ void living_combat::play_flinch(int variant)
 // 0x4637d0  Confidence: exact. A parry move matching the attacker's move variant, else the default one.
 void living_combat::pick_parry()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PICK_PARRY, rc_pick_parry(this); return;)
-#endif
     if (opponent && opponent->owner && opponent->owner->cur_move) {
         move_info *m = owner->find_move_alt(2, opponent->owner->cur_move->variant);
         defense_move = m;
@@ -360,9 +286,6 @@ void living_combat::pick_parry()
 // 0x463830  Confidence: exact.
 void living_combat::pick_dodge()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PICK_DODGE, rc_pick_dodge(this); return;)
-#endif
     defense_move = owner->find_move(3, 0);
     if (!defense_move)
         state = COMBAT_IDLE;
@@ -373,9 +296,6 @@ void living_combat::pick_dodge()
 // 0x463860  Confidence: exact. The message only goes to string_buffer (never printed).
 void living_combat::queue_counter_attack()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_QUEUE_COUNTER_ATTACK, rc_queue_counter_attack(this); return;)
-#endif
     if (owner->get_skill(SKILL_COUNTER_ATTACK) > 0.0f) {
         if (frand() <= owner->get_skill(SKILL_COUNTER_ATTACK)) {
             chain_skill = SKILL_COUNTER_ATTACK;
@@ -387,9 +307,6 @@ void living_combat::queue_counter_attack()
 // 0x4638c0  Confidence: exact.
 void living_combat::play_defense()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PLAY_DEFENSE, rc_play_defense(this); return;)
-#endif
     if (owner->ai.is_mode(AI_STATE_DISABLED, 0x2e) != true) {
         anim = owner->play_move((int)defense_move, 1.0f, 0, 0, 0);
         if (anim != -1) {
@@ -408,9 +325,6 @@ void living_combat::play_defense()
 // the generic arrow.
 bool living_combat::fire_weapon_missile()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_FIRE_WEAPON_MISSILE, return rc_fire_weapon_missile(this);)
-#endif
     vector3 ofs;
     vector3 tag_pos, bone_pos, p;
     matrix tag_orient, bone_orient, rot, orient;
@@ -448,9 +362,6 @@ bool living_combat::fire_weapon_missile()
 // 0x463b40  Confidence: exact. Weapon (or unarmed) damage + 3 x level.
 float living_combat::attack_rating()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_ATTACK_RATING, return rc_attack_rating(this);)
-#endif
     if (owner->equipment[5])
         return (float)(owner->level * 3 + owner->equipment[5]->type->damage);
     return (float)(owner->info->damage + owner->level * 3);
@@ -459,9 +370,6 @@ float living_combat::attack_rating()
 // 0x463b90  Confidence: exact. The weapon's skill clamped to [0, 1] (skill 0 = hand to hand).
 float living_combat::weapon_skill()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_WEAPON_SKILL, return rc_weapon_skill(this);)
-#endif
     float s = owner->get_skill(owner->equipment[5] ? owner->equipment[5]->type->weapon_skill : 0);
 
     if (s <= 0.0f)
@@ -474,9 +382,6 @@ float living_combat::weapon_skill()
 // 0x463be0  Confidence: exact.
 bool living_combat::has_weapon_skill()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_HAS_WEAPON_SKILL, return rc_has_weapon_skill(this);)
-#endif
     return weapon_skill() > 0.0f;
 }
 
@@ -485,9 +390,6 @@ bool living_combat::has_weapon_skill()
 // row against the player.
 float living_combat::speed_share(living_combat *other)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SPEED_SHARE, return rc_speed_share(this, other);)
-#endif
     float mine = owner->get_skill(SKILL_SPEED);
     float theirs = other->owner->get_skill(SKILL_SPEED);
 
@@ -511,9 +413,6 @@ float living_combat::speed_share(living_combat *other)
 // knocked-down or untrippable targets, push not on char_info flag 0x10 targets).
 void living_combat::ai_choose_special()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_AI_CHOOSE_SPECIAL, rc_ai_choose_special(this); return;)
-#endif
     int list[0x24];
     int n, i;
 
@@ -557,9 +456,6 @@ void living_combat::ai_choose_special()
 // last one) when the opponent is within about 18 degrees of the facing; in multiplayer by weapon class.
 move_info *living_combat::pick_attack_move(int allow_any)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PICK_ATTACK_MOVE, return rc_pick_attack_move(this, allow_any);)
-#endif
     int prev = move_variant;
     vector3 d;
     move_info *moves[10];
@@ -588,9 +484,6 @@ move_info *living_combat::pick_attack_move(int allow_any)
 // 0x463f30  Confidence: exact.
 void living_combat::begin_attack()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_BEGIN_ATTACK, rc_begin_attack(this); return;)
-#endif
     move_info *m;
 
     skill = SKILL_NONE;
@@ -609,18 +502,12 @@ void living_combat::begin_attack()
 // is probably a second entry point with the same body).
 void living_combat::begin_attack_thunk()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_BEGIN_ATTACK_THUNK, rc_begin_attack_thunk(this); return;)
-#endif
     begin_attack();
 }
 
 // 0x463f80  Confidence: exact.
 void living_combat::ranged_attack()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_RANGED_ATTACK, rc_ranged_attack(this); return;)
-#endif
     move_info *m;
 
     if (owner->info->species != 0x58)
@@ -635,9 +522,6 @@ void living_combat::ranged_attack()
 // simulation against the record.
 bool living_combat_test_defense(living_combat *c, living_combat *opp)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_TEST_DEFENSE, return rc_test_defense(c, opp);)
-#endif
     living_combat *saved = c->opponent;
     int hits;
 
@@ -651,9 +535,6 @@ bool living_combat_test_defense(living_combat *c, living_combat *opp)
 // 0x463ff0  Confidence: exact.
 bool living_combat_resolve_hit_vs(living_combat *c, living_combat *opp)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_RESOLVE_HIT_VS, return rc_resolve_hit_vs(c, opp);)
-#endif
     living_combat *saved = c->opponent;
     bool r;
 
@@ -663,27 +544,11 @@ bool living_combat_resolve_hit_vs(living_combat *c, living_combat *opp)
     return r;
 }
 
-#endif // RUST_COMBAT_RETIRED
 
 // 0x464010 init_ccmd_Super_power_thunk (jmp). Confidence: exact.
 // 0x464020 init_ccmd_Super_power (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern console_command ccmd_Super_power;
-#else
-#ifdef RUST_INIT_COMBAT
-STARTUP_STORAGE(console_command, ccmd_Super_power);
-#else
 console_command ccmd_Super_power("Super_power", "Toggles Super_power", cmd_Super_power);   // 0x941720
-#endif
-#endif   // data-to-rust
-#if defined(RUST_INIT_COMBAT) || defined(RUST_DATA_PARTY_HAND)   // the start-up slot (engine/rust/startup_rust.h)
-STARTUP_SLOT(combat)
-#endif
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_Super_power cpp_cmd_Super_power
-#endif
 // 0x464040  Confidence: exact (the console's bool command macro).
 void cmd_Super_power()
 {
@@ -706,20 +571,12 @@ void cmd_Super_power()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_Super_power
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_COMBAT_RETIRED   // link-build --retire: the reference bodies (src/rust/notes/retire.md)
 // 0x464100  Confidence: exact (byte-indexed jump table 0x4645a0 for 0xa..0x55; the shared status block
 // is written twice as in the binary; the clamps at 0 as `0.0f > x`, dodge reduced in place, D13103). The defender (this) rolls parry (skill 9) and dodge (skill 0xb)
 // against the attacker's hit value; simulate = 1 only counts the hits and never parries.
 void living_combat::roll_defense(living_combat *att, bool simulate)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_ROLL_DEFENSE, rc_roll_defense(this, att, simulate); return;)
-#endif
     float parry, dodge, hit, d, total, parry_chance, dodge_chance, r;
 
     att->hits = 0;
@@ -851,9 +708,6 @@ void living_combat::roll_defense(living_combat *att, bool simulate)
 // 0x4645f0  Confidence: exact (byte-indexed jump table 0x4646b4 for 0xa..0x4f).
 void living_combat::play_skill_attack()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PLAY_SKILL_ATTACK, rc_play_skill_attack(this); return;)
-#endif
     move_info *m;
 
     switch (chain_skill) {
@@ -946,9 +800,6 @@ static inline bool combat_mp_client()
 // back (living_combat_update_attack, _ranged).
 void living_combat::resolve_exchange(bool one_sided)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_RESOLVE_EXCHANGE, rc_resolve_exchange(this, one_sided); return;)
-#endif
     living_combat *att, *def;
     float r, share;
 
@@ -1053,9 +904,6 @@ void living_combat::resolve_exchange(bool one_sided)
 // 0x464cb0  Confidence: exact. The defence move's hit trigger (7) is not later than the attacker's.
 bool living_combat::defense_in_time()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_DEFENSE_IN_TIME, return rc_defense_in_time(this);)
-#endif
     float mine = move_get_trigger_time(defense_move, 7);
     float theirs = opponent->owner->move_trigger_time_left(7);
 
@@ -1067,9 +915,6 @@ bool living_combat::defense_in_time()
 // defender, +0.15 from behind.
 float combat_position_modifier(Character *attacker, Character *defender)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_POSITION_MODIFIER, return rc_position_modifier(attacker, defender);)
-#endif
     float m = 0.0f;
     vector3 d;
     float facing;
@@ -1102,9 +947,6 @@ float combat_position_modifier(Character *attacker, Character *defender)
 // left: the join placed after the armour block and e6 kept in EDX.
 float living_combat::get_protection()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_GET_PROTECTION, return rc_get_protection(this);)
-#endif
     Character *c = owner;
     item_info *e3 = c->equipment[3];
     item_info *e4 = c->equipment[4];
@@ -1154,9 +996,6 @@ float living_combat::get_protection()
 // read (all callers pass 0).
 float living_combat::melee_damage(int unused)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_MELEE_DAMAGE, return rc_melee_damage(this, unused);)
-#endif
     item_info **equip = owner->equipment;
     int damage_type = -1;
     int elemental = -1;
@@ -1384,9 +1223,6 @@ float living_combat::melee_damage(int unused)
 // attacker's (literal; NOTES.md).
 void living_combat::apply_melee_hit(bool flinch)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_APPLY_MELEE_HIT, rc_apply_melee_hit(this, flinch); return;)
-#endif
     float dmg;
     int tag;
 
@@ -1563,9 +1399,6 @@ void living_combat::apply_melee_hit(bool flinch)
 // current move on the weapon (or to the hand bone when unarmed); -1 when there is no move.
 int combat_get_weapon_tag_position(Character *attacker, Character *defender)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_WEAPON_TAG_POSITION, return rc_weapon_tag_position(attacker, defender);)
-#endif
     move_info *m = (move_info *)attacker->get_current_move();
     vector3 p, tag_pos, bone_pos;
     matrix tag_orient, bone_orient, rot, orient;
@@ -1577,7 +1410,7 @@ int combat_get_weapon_tag_position(Character *attacker, Character *defender)
     if (attacker->equipment[5]) {
         if (!m->hit_tag)
             return -1;
-#if defined(RUST_COMBAT) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
         // vim_get_tag_transform writes nothing when the weapon's mesh has no such tag; the original then reads these two unwritten.
         // Zero, as the Rust has them: the hit point is the hand bone's position (round 11, src/rust/notes/combat.md).
         memset(&tag_pos, 0, sizeof tag_pos);
@@ -1627,9 +1460,6 @@ int combat_get_weapon_tag_position(Character *attacker, Character *defender)
 // 0x466920  Confidence: exact (the matrix copy is nine inline dword moves).
 void character_get_bone_world_matrix(Character *c, int bone, vector3 *out_pos, matrix *out_orient)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_BONE_WORLD_MATRIX, rc_bone_world_matrix(c, bone, out_pos, out_orient); return;)
-#endif
     c->instance->get_bone_transform(out_pos, out_orient, bone);
     *out_orient = c->orient * *out_orient;
     out_pos->unrotate(c->orient);
@@ -1643,9 +1473,6 @@ void character_get_bone_world_matrix(Character *c, int bone, vector3 *out_pos, m
 // nothing, and "sparkhit.vfx" is never used (literal).
 void combat_spawn_hit_vfx(Character *attacker, Character *defender)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SPAWN_HIT_VFX, rc_spawn_hit_vfx(attacker, defender); return;)
-#endif
     int skin = defender->info->skin;
     const char *name = NULL;
     int tag;
@@ -1685,9 +1512,6 @@ void combat_spawn_hit_vfx(Character *attacker, Character *defender)
 // or the defender's skin.
 void combat_play_weapon_hit_sound(Character *attacker, Character *defender)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_PLAY_WEAPON_HIT_SOUND, rc_play_weapon_hit_sound(attacker, defender); return;)
-#endif
     int mat = attacker->equipment[5] ? attacker->equipment[5]->type->material : attacker->info->skin;
 
     surface_play_sound(mat, defender->equipment[7] ? defender->equipment[7]->type->material : defender->info->skin, &defender->pos);
@@ -1707,9 +1531,6 @@ const float chain_window_per_speed = 2.0f;
 // the signed distance to the window.
 float living_combat::chain_check_window(int skill_id)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_CHAIN_CHECK_WINDOW, return rc_chain_check_window(this, skill_id);)
-#endif
     float window, t;
     int i;
 
@@ -1785,9 +1606,6 @@ float living_combat::chain_check_window(int skill_id)
 // 0x466d20  Confidence: exact (dword jump table 0x466e70 for states 0..5). Both sides attack each other.
 void living_combat::update_exchange()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_UPDATE_EXCHANGE, rc_update_exchange(this); return;)
-#endif
     switch (state) {
     case COMBAT_IDLE:
         if (opponent->state == COMBAT_IDLE)
@@ -1839,9 +1657,6 @@ void living_combat::update_exchange()
 // 0x466e90  Confidence: exact. Metal weapons (materials 10..16) spark on a parry 80 % of the time.
 void combat_spawn_spark_vfx(Character *attacker, Character *defender)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SPAWN_SPARK_VFX, rc_spawn_spark_vfx(attacker, defender); return;)
-#endif
     int tag;
 
     if (frand() <= 0.8f && attacker->equipment[5]) {
@@ -1860,9 +1675,6 @@ void combat_spawn_spark_vfx(Character *attacker, Character *defender)
 // `state = COMBAT_IDLE` (0x466fff); only states above 3 wait for move trigger 6 (0x466ff0).
 void living_combat::update_attack()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_UPDATE_ATTACK, rc_update_attack(this); return;)
-#endif
     int r;
 
     if (cooldown > 0.0f)
@@ -1902,9 +1714,6 @@ void living_combat::update_attack()
 // 0x467020  Confidence: exact (switch lowered to sub / dec tests). Ranged attack (AI combat sub 0x10).
 void living_combat::update_ranged()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_UPDATE_RANGED, rc_update_ranged(this); return;)
-#endif
     switch (state) {
     case COMBAT_IDLE:
         resolve_exchange(true);
@@ -1966,9 +1775,6 @@ void living_combat::update_ranged()
 // goes to the attacker itself (at its position + 1.2 up), any other to the defender.
 void living_combat::trigger_special_ability(float damage)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_TRIGGER_SPECIAL_ABILITY, rc_trigger_special_ability(this, damage); return;)
-#endif
     vector3 target_pos = opponent->owner->pos;
     target_pos.y += 1.2f;
     vector3 self_pos = owner->pos;
@@ -2009,9 +1815,6 @@ void living_combat::trigger_special_ability(float damage)
 // (with the defender's position and layer) (bug K300 candidate, D5506; the second found in D9816).
 void living_combat::trigger_reflex_ability(float damage)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_TRIGGER_REFLEX_ABILITY, rc_trigger_reflex_ability(this, damage); return;)
-#endif
     vector3 self_pos = opponent->owner->pos;
     self_pos.y += 1.2f;
     vector3 attacker_pos = owner->pos;
@@ -2058,9 +1861,6 @@ void living_combat::trigger_reflex_ability(float damage)
 // bonus when the target is not in combat mode.
 void living_combat::update_special()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_UPDATE_SPECIAL, rc_update_special(this); return;)
-#endif
     move_info *m;
     int r;
 
@@ -2104,9 +1904,6 @@ void living_combat::update_special()
 // 0x467db0  Confidence: exact.
 void character_break_paralysis_on_hit(Character *c)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_BREAK_PARALYSIS, rc_break_paralysis(c); return;)
-#endif
     if (c && c->has_status(STATUS_PARALYZE) == true && (c->flags & 0x80000))
         c->status_effect_cure(STATUS_PARALYZE, 1, 0);
 }
@@ -2117,9 +1914,6 @@ void character_break_paralysis_on_hit(Character *c)
 // stun / flinch reactions. Returns false when the hit did not happen or the target died.
 bool living_combat::resolve_hit()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_RESOLVE_HIT, return rc_resolve_hit(this);)
-#endif
     bool boss = owner->type == 9;
     int no_flinch;
 
@@ -2193,22 +1987,12 @@ bool living_combat::resolve_hit()
 // 0x468160  Confidence: exact.
 void living_combat::flinch_if_idle(int variant)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_FLINCH_IF_IDLE, rc_flinch_if_idle(this, variant); return;)
-#endif
     if (owner->type != 9 && !owner->ai.is_attacking() && !owner->ai.is_combat_sub10() &&
         owner->ai.get_mode() != AI_STATE_DISABLED)
         play_flinch(variant);
 }
 
-#endif // RUST_COMBAT_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_C(living_combat)
-#define living_combat living_combat_ol_cpp
-#endif
 // 0x4681b0  Confidence: exact (a constructor: GameTimer at +0xc, reset, returns this; written as
 // construct() until D19000 dropped the D1 union around Character +0x558).
 living_combat::living_combat()
@@ -2222,36 +2006,22 @@ living_combat::living_combat()
 #endif
     reset();
 }
-#ifdef RUST_OBJECT_LIFE
-#undef living_combat
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_COMBAT_RETIRED   // link-build --retire: the reference bodies (src/rust/notes/retire.md)
 // 0x4681d0  Confidence: exact.
 void living_combat::set_owner(Character *c)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SET_OWNER, rc_set_owner(this, c); return;)
-#endif
     owner = c;
 }
 
 // 0x4681e0  Confidence: exact.
 Character *living_combat::get_target()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_GET_TARGET, return rc_get_target(this);)
-#endif
     return living_from_handle(target);
 }
 
 // 0x4681f0  Confidence: exact (the first argument is not read).
 void living_combat::set_target(int unused, Character *c)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SET_TARGET, rc_set_target(this, unused, c); return;)
-#endif
     reset();
     target = c->handle;
 }
@@ -2260,9 +2030,6 @@ void living_combat::set_target(int unused, Character *c)
 // both sides attacking each other and facing (dot of the forward vectors below -0.95).
 bool living_combat::update(int move_id)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_UPDATE, return rc_update(this, move_id);)
-#endif
     Character *t = living_from_handle(target);
     float facing;
 
@@ -2311,9 +2078,6 @@ bool living_combat::update(int move_id)
 // accepts for the move's anim.
 void living_combat::update_boss_attack(int move_id)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_UPDATE_BOSS_ATTACK, rc_update_boss_attack(this, move_id); return;)
-#endif
     move_info *m;
     int a, r;
     bool hook;
@@ -2387,9 +2151,6 @@ void living_combat::update_boss_attack(int move_id)
 // hit = 0 makes the defender (the target's record) pick its parry / dodge or take the hit.
 void living_combat::apply_net_exchange(int hit, int move, int defence, int skill_id, bool special)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_APPLY_NET_EXCHANGE, rc_apply_net_exchange(this, hit, move, defence, skill_id, special); return;)
-#endif
     Character *t = living_from_handle(target);
 
     if (!t)
@@ -2451,18 +2212,12 @@ void living_combat::apply_net_exchange(int hit, int move, int defence, int skill
 // 0x468740  Confidence: exact.
 bool living_combat::is_busy()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_IS_BUSY, return rc_is_busy(this);)
-#endif
     return state != COMBAT_IDLE ? true : false;
 }
 
 // 0x468750  Confidence: exact.
 void living_combat::set_38(int s)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SET_38, rc_set_38(this, s); return;)
-#endif
     chain_skill = s;
 }
 
@@ -2480,9 +2235,6 @@ void living_combat::set_38(int s)
 // (decal_place declares it int; lights_shade_vertices' last argument, probably a float).
 void living_combat::blood_splot_place(int size, float grey)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_BLOOD_SPLOT_PLACE, rc_blood_splot_place(this, size, grey); return;)
-#endif
     Character *t = get_target();
     float radius = t->size_radius();
     vector3 pos = t->pos;
@@ -2532,34 +2284,19 @@ void living_combat::blood_splot_place(int size, float grey)
     decal_place(bm, &pos, &u, &v, 2000, true, *(int *)&grey, 0.25f);
 }
 
-#endif // RUST_COMBAT_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-// The Rust port, round 12 (not original): an operator cannot be renamed by a macro, so the reference body sits in a
-// namespace of its own (ol_ref::operator*); modern/rust_object_life.cpp defines the public operator.
-namespace ol_ref {
-#endif
 // 0x468a90  Confidence: exact (an out-of-line vector operator whose COMDAT landed in this unit; 16
 // other callers). s * v.
 vector3 operator*(float s, const vector3 &v)
 {
     return vector3(s * v.x, s * v.y, s * v.z);
 }
-#ifdef RUST_OBJECT_LIFE
-}
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_COMBAT_RETIRED   // link-build --retire: the reference bodies (src/rust/notes/retire.md)
 // 0x468ac0  Confidence: exact (the colour bytes are read as `mov eax, [mem]; and eax, 0xff`, i.e.
 // ubyte locals). Blood splots for skins 1-2 (flesh): one sized by the damage for small characters,
 // one of each size up to it for large ones. The rand() call's result is not used (literal).
 void living_combat::spawn_blood(float damage)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SPAWN_BLOOD, rc_spawn_blood(this, damage); return;)
-#endif
     int skin = opponent->owner->info->skin;
     Character *t;
     ubyte r, g, b;
@@ -2595,9 +2332,6 @@ void living_combat::spawn_blood(float damage)
 // 0x468c40  Confidence: exact. Only the serpent bosses (type 9, species 0x59) take a special skill.
 void living_combat::set_special_skill_species89(int s)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SET_SPECIAL_SKILL, rc_set_special_skill(this, s); return;)
-#endif
     if (owner->type == 9 && owner->info->species == 0x59)
         skill = s;
 }
@@ -2605,18 +2339,11 @@ void living_combat::set_special_skill_species89(int s)
 // 0x468c60  Confidence: exact.
 int living_combat::get_special_skill()
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_GET_SPECIAL_SKILL, return rc_get_special_skill(this);)
-#endif
     return skill;
 }
 
 // 0x468c70  Confidence: exact.
 void living_combat::set_40(int n)
 {
-#ifdef RUST_COMBAT
-    RC_HOOK(RC_SET_40, rc_set_40(this, n); return;)
-#endif
     hits = n;
 }
-#endif // RUST_COMBAT_RETIRED

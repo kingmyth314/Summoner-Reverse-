@@ -38,13 +38,6 @@
 #include "summoner/gametarget.h"
 #include "summoner/player/player.h"
 #include "summoner/multi/multi.h"
-// The Rust port, round 2 (src/rust/notes/ai_think.md, 2026-12-13): with RUST_AI_THINK (tools/link-build.mjs --rust /
-// --rust-check, clang x64 only) a window around each ported function renames its definition to the C++ reference
-// cpp_<name> (the ai_state members become members of ai_state_at_cpp), while the calls in the bodies keep the public
-// names, which modern/rust_ai_think.cpp defines. Nothing changes without RUST_AI_THINK.
-#ifdef RUST_AI_THINK
-#include "engine/rust/ai_think_rust.h"
-#endif
 
 #define AIS_TRAVEL_PATH        0x00
 #define AIS_TRAVEL_FOLLOW      0x03
@@ -69,14 +62,6 @@
 
 // ---- .rdata ------------------------------------------------------------------------------------------
 // The attack goal priority / 10 by [attacker team][target team] (0x581bb0; name ours).
-#ifdef RUST_DATA_AI_AUTO   // data-to-rust
-extern const int ai_team_attack_priority[4][4] __asm__("game_unnamed_ai_think_0x4b5140$_ZL23ai_team_attack_priority");
-extern float character_size_radii[4];
-extern int ai_formation_slot[AI_FORMATION_SLOTS];
-extern vector3 ai_formation_member_pos[AI_FORMATION_SLOTS];
-extern vector3 ai_formation_slot_pos[AI_FORMATION_SLOTS];
-extern int ai_formation_count;
-#else
 static const int ai_team_attack_priority[4][4] = {
     { 0, 0, 80, 100 },
     { 0, 0, 0, 0 },
@@ -95,7 +80,6 @@ int ai_formation_slot[AI_FORMATION_SLOTS];                    // 0x247e8c8
 vector3 ai_formation_member_pos[AI_FORMATION_SLOTS];          // 0x247e8e0
 vector3 ai_formation_slot_pos[AI_FORMATION_SLOTS];            // 0x247e920
 int ai_formation_count;                                       // 0x247e960
-#endif   // data-to-rust
 
 // 0x4b5140 static_init_empty_4b5150 (jmp, static initialiser entry 305) /
 // 0x4b5150 init_empty_4b5150 (bare ret). Confidence: unsure (an initialiser that expands to nothing: a
@@ -104,11 +88,6 @@ int ai_formation_count;                                       // 0x247e960
 // vector3 arrays above would give two such pairs, the binary has one; which object it is is not known,
 // so none is written).
 
-#ifndef RUST_AI_THINK_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_AI_THINK
-#define group_assign_formation cpp_group_assign_formation
-#define ai_state ai_state_at_cpp
-#endif
 // ---- formation -----------------------------------------------------------------------------------------
 // 0x4b5160  Confidence: exact (VC6 8966 byte match, m-1020 w6; was likely) (the group pointer is re-read from the owner and stored back). The leader
 // hands its members the formation slots 1..n, each to the nearest free one in member order.
@@ -153,15 +132,7 @@ void ai_state::group_assign_formation()
         ai_formation_slot_pos[i] = slots[i];
     }
 }
-#ifdef RUST_AI_THINK
-#undef group_assign_formation
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define formation_slot_position cpp_formation_slot_position
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b52e0  Confidence: exact (VC6 byte match) (jump table 0x4b53a4 over slots 1..5; the leader lookup's result is not
 // used). Slots: 1 (-2, -2), 2 (2, -2), 3 (0, -4), 4 (4, -4), 5 (-4, -4) as (side, ahead) along dir.
 void ai_state::formation_slot_position(vector3 *out, const vector3 *base, const vector3 *dir, int slot)
@@ -183,14 +154,7 @@ void ai_state::formation_slot_position(vector3 *out, const vector3 *base, const 
     out->x += ahead * dir->x + side * dir->z;
     out->z += ahead * dir->z - side * dir->x;
 }
-#ifdef RUST_AI_THINK
-#undef formation_slot_position
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define ai_score_target cpp_ai_score_target
-#endif
 // ---- targets -------------------------------------------------------------------------------------------
 // 0x4b53c0  Confidence: exact (D13301: q->self / q->candidate read through the query each time, the inline
 // dot; two range tests: <= first, then < after the line of sight). A candidate
@@ -279,14 +243,7 @@ void ai_score_target(ai_target_query *q, bool boss_list)
         q->rating = rating;
     }
 }
-#ifdef RUST_AI_THINK
-#undef ai_score_target
-#endif
 
-#ifdef RUST_AI_THINK
-#define retaliate_on_hit cpp_retaliate_on_hit
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b5790  Confidence: exact (VC6 byte match, m-1019 w1, D10000; MP_IS_CLIENT / MP_IS_HOST as the
 // binary tests them, game_flags & 2 loaded once). Not for bosses; the Luminar keeps its target until luminar_can_switch_target. A locally
 // controlled, idle (or waiting) character hit by an enemy turns on it unless its current target is
@@ -329,15 +286,7 @@ void ai_state::retaliate_on_hit(int attacker)
     }
     add_attack(a, 1000);
 }
-#ifdef RUST_AI_THINK
-#undef retaliate_on_hit
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define pick_attack_target cpp_pick_attack_target
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b5900  Confidence: likely. With a weapon skill: a live target in reach (1.5 * attack radius + 2) or
 // any target of a monster (type 9) is kept; otherwise every living entity is scored and an attack goal
 // is added on the best one, at the team table's priority.
@@ -386,15 +335,7 @@ void ai_state::pick_attack_target(int max_attackers)
     if (best && best->handle != cur)
         add_attack(best, ai_team_attack_priority[owner->get_team()][best->get_team()] * 10);
 }
-#ifdef RUST_AI_THINK
-#undef pick_attack_target
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define follow_repath cpp_follow_repath
-#define ai_state ai_state_at_cpp
-#endif
 // ---- following -----------------------------------------------------------------------------------------
 // 0x4b5a80  Confidence: exact (VC6 byte match, m-1019 w1, D10000). While already travelling (sub-mode 3) to within 0.3 of the target, keep
 // going; else path to where the target will be (its remaining think time ahead), stopping the sizes and
@@ -420,15 +361,7 @@ int ai_state::follow_repath(Character *self, Character *target)
     set_mode(AI_STATE_TRAVELING, AIS_TRAVEL_FOLLOW);
     return 0;
 }
-#ifdef RUST_AI_THINK
-#undef follow_repath
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define follow_character cpp_follow_character
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b5bd0  Confidence: exact (VC6 byte match). A member of the target's group (the target its leader) walks to its
 // formation slot around where the leader will be; close (within 25 units squared for a party leader, 9
 // otherwise) it waits (sub-mode 5), ahead of a moving leader it lets it pass (sub-mode 4). Anyone else
@@ -511,15 +444,7 @@ int ai_state::follow_character(Character *t)
         return 1;
     return 0;
 }
-#ifdef RUST_AI_THINK
-#undef follow_character
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_attack cpp_goal_do_attack
-#define ai_state ai_state_at_cpp
-#endif
 // ---- goal handlers ---------------------------------------------------------------------------------------
 // 0x4b6000  Confidence: exact (VC6 byte match). Busy targets (all five attack slots taken by others) and invisible ones
 // (status 8) are left alone; the travel goals go, the combat target is set; a party member out of the
@@ -583,15 +508,7 @@ int ai_state::goal_do_attack(int target_handle, unsigned int goal_flags)
     path_step = 0;
     return 0;
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_attack
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_follow cpp_goal_do_follow
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6240  Confidence: exact. A party member told to follow the leader it is already grouped under
 // does nothing.
 int ai_state::goal_do_follow(int target_handle)
@@ -604,15 +521,7 @@ int ai_state::goal_do_follow(int target_handle)
         return 1;
     return follow_character(t);
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_follow
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_travel cpp_goal_do_travel
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b62a0  Confidence: likely. A rider moves its mount; the walk flag (goal flag 0x10) goes to the
 // other machines, goal flag 0x200 clears path_to's keep flag. The priority is not read.
 int ai_state::goal_do_travel(vector3 *pos, int layer, int priority, unsigned int goal_flags)
@@ -621,11 +530,7 @@ int ai_state::goal_do_travel(vector3 *pos, int layer, int priority, unsigned int
     int r;
 
     if (mount) {
-#ifdef RUST_AI_THINK
-        ai_state_at_cpp *m = static_cast<ai_state_at_cpp *>(&mount->ai);   // the window renames ai_state here
-#else
         ai_state *m = &mount->ai;
-#endif
         r = m->path_to(&mount->pos, mount->layer, pos, layer, 0, mount->info->size, false, true);
         if (r == 0) {
             m->set_mode(AI_STATE_TRAVELING, AIS_TRAVEL_PATH);
@@ -652,29 +557,13 @@ int ai_state::goal_do_travel(vector3 *pos, int layer, int priority, unsigned int
     }
     return r;
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_travel
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_nothing cpp_goal_do_nothing
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b63e0  Confidence: exact.
 int ai_state::goal_do_nothing()
 {
     return -1;
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_nothing
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_approach_party cpp_goal_do_approach_party
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b63f0  Confidence: exact. Only while the owner is in the ready stance.
 int ai_state::goal_do_approach_party(int target_handle)
 {
@@ -686,15 +575,7 @@ int ai_state::goal_do_approach_party(int target_handle)
         return -1;
     return follow_character(t);
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_approach_party
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_combat_mode cpp_goal_do_combat_mode
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6430  Confidence: exact (VC6 byte match) (the store order of the reset).
 int ai_state::goal_do_combat_mode()
 {
@@ -716,15 +597,7 @@ int ai_state::goal_do_combat_mode()
     set_mode(AI_STATE_COMBAT, AIS_COMBAT_ENTER);
     return 0;
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_combat_mode
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_cast_spell cpp_goal_do_cast_spell
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b64c0  Confidence: exact.
 int ai_state::goal_do_cast_spell(int spell)
 {
@@ -735,15 +608,7 @@ int ai_state::goal_do_cast_spell(int spell)
     owner->set_6ac(0.0f);
     return 0;
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_cast_spell
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_cast_at_target cpp_goal_do_cast_at_target
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6500  Confidence: exact.
 int ai_state::goal_do_cast_at_target(int spell, int target_handle)
 {
@@ -757,15 +622,7 @@ int ai_state::goal_do_cast_at_target(int spell, int target_handle)
     owner->set_6ac(0.0f);
     return 0;
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_cast_at_target
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_cast_at_point cpp_goal_do_cast_at_point
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6560  Confidence: exact.
 int ai_state::goal_do_cast_at_point(int spell, vector3 *pos, int layer)
 {
@@ -778,15 +635,7 @@ int ai_state::goal_do_cast_at_point(int spell, vector3 *pos, int layer)
     owner->set_6ac(0.0f);
     return 0;
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_cast_at_point
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_move_to cpp_goal_do_move_to
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b65c0  Confidence: exact.
 int ai_state::goal_do_move_to(vector3 *pos, int layer, bool walk, ai_path *p)
 {
@@ -805,15 +654,7 @@ int ai_state::goal_do_move_to(vector3 *pos, int layer, bool walk, ai_path *p)
         mp_send_character_walk(owner, walk);
     return 0;
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_move_to
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_move_to_timed cpp_goal_do_move_to_timed
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6690  Confidence: exact. The wander centre and radius for sub-mode 8.
 void ai_state::goal_do_move_to_timed(vector3 *pos, int layer, float arg, bool walk)
 {
@@ -827,15 +668,7 @@ void ai_state::goal_do_move_to_timed(vector3 *pos, int layer, float arg, bool wa
         owner->set_speed_scale(owner->run_speed, false);
     timer40.SetTimeout(0);
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_move_to_timed
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_hide cpp_goal_do_hide
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6710  Confidence: exact.
 void ai_state::goal_do_hide()
 {
@@ -859,15 +692,7 @@ void ai_state::goal_do_hide()
             mp_send_swi_hide(owner);
     }
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_hide
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_sneak cpp_goal_do_sneak
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6790  Confidence: exact.
 void ai_state::goal_do_sneak()
 {
@@ -890,15 +715,7 @@ void ai_state::goal_do_sneak()
     if (game_flags & 2)
         mp_send_swi_sneak(owner);
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_sneak
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_special_attack cpp_goal_do_special_attack
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6810  Confidence: exact (VC6 byte match) (store order). The backstab within 2 units edge distance.
 void ai_state::goal_do_special_attack(int target_handle)
 {
@@ -920,15 +737,7 @@ void ai_state::goal_do_special_attack(int target_handle)
     owner->combat.set_38(SKILL_BACKSTAB);
     set_mode(AI_STATE_COMBAT, AIS_COMBAT_BACKSTAB);
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_special_attack
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define goal_do_pickup cpp_goal_do_pickup
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b68c0  Confidence: exact. Items (type 3) and gold (type 0xb) within 1.5 units.
 void ai_state::goal_do_pickup(int target_handle)
 {
@@ -941,15 +750,7 @@ void ai_state::goal_do_pickup(int target_handle)
             item_obj_pickup((item_obj *)o, 1);
     }
 }
-#ifdef RUST_AI_THINK
-#undef goal_do_pickup
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define party_follow_think cpp_party_follow_think
-#define ai_state ai_state_at_cpp
-#endif
 // ---- think helpers -------------------------------------------------------------------------------------
 // 0x4b6940  Confidence: exact. Follows the target of the follow goal (or, in the ready stance, of the
 // protect goal); a type-4 owner matches the target's speed.
@@ -979,15 +780,7 @@ void ai_state::party_follow_think()
 idle:
     go_idle();
 }
-#ifdef RUST_AI_THINK
-#undef party_follow_think
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define clear_target_and_idle cpp_clear_target_and_idle
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6a30  Confidence: exact.
 void ai_state::clear_target_and_idle()
 {
@@ -996,11 +789,6 @@ void ai_state::clear_target_and_idle()
     priority = -1;
     go_idle();
 }
-#ifdef RUST_AI_THINK
-#undef clear_target_and_idle
-#undef ai_state
-#endif
-#endif // RUST_AI_THINK_RETIRED
 
 // 0x4b6a70  Confidence: exact. qsort comparator of the {handle, angle} pairs of ai_party_spread_attackers.
 static int qsort_cmp_float_field4(const void *a, const void *b)
@@ -1010,10 +798,6 @@ static int qsort_cmp_float_field4(const void *a, const void *b)
     return 1;
 }
 
-#ifndef RUST_AI_THINK_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_AI_THINK
-#define ai_choose_attack_slot cpp_ai_choose_attack_slot
-#endif
 #pragma inline_depth(0)
 // 0x4b6a90  Confidence: likely. The two slot directions nearest the attacker's side; the result is the
 // best slot plus the fraction toward the second (asin of the cross product, 5 / (2 pi) slots per radian),
@@ -1058,10 +842,6 @@ float ai_choose_attack_slot(Character *attacker, Character *target)
     return r;
 }
 #pragma inline_depth()
-#ifdef RUST_AI_THINK
-#undef ai_choose_attack_slot
-#endif
-#endif // RUST_AI_THINK_RETIRED
 
 // A GameTimer with an empty destructor (name ours, D4806): ai_party_spread_attackers' function-static
 // timer registers an atexit destructor (0x4b71b0, a bare RET), which GameTimer itself does not have (as
@@ -1072,11 +852,6 @@ public:
 };
 // 0x4b71b0 atexit_nop_4b71b0: the atexit destructor of the timer below (~spread_timer). Confidence: likely.
 
-#ifndef RUST_AI_THINK_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_AI_THINK
-#define party_spread_attackers cpp_party_spread_attackers
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b6c10  Confidence: unsure (the scan's index arithmetic is the binary's; the jump into one exit
 // block is written with goto). Every 2 s: for each enemy attacking the player's group (not one with
 // attack points), its attackers are sorted by the slot they take around it; one that crowds its
@@ -1191,7 +966,7 @@ void ai_state::party_spread_attackers()
             Character *m, *t;
             vector3 sd, dir, dest;
             float r;
-#if defined(RUST_AI_THINK) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
             // The Rust builds only (src/rust/notes/ai_think.md, "Undefined behaviour"): a slot of 5 or more (slot +
             // 1.0 or + 0.75 is not wrapped) makes attack_slot_direction write nothing, so sd would be read
             // uninitialised; both sides start from zero here.
@@ -1226,15 +1001,7 @@ void ai_state::party_spread_attackers()
         }
     }
 }
-#ifdef RUST_AI_THINK
-#undef party_spread_attackers
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define think_party_update cpp_think_party_update
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b71c0  Confidence: exact (D13303: d assigned after its declaration, the inline dots, d reused for the
 // step-aside point; the GameTimer of living_combat +0xc is an int in combat.h, D300). Not for
 // types 1 and 4: the leader assigns the formation; stale attacker slots and attack points are freed; a
@@ -1306,36 +1073,14 @@ void ai_state::think_party_update()
     if (!(flags & AI_FLAG_PLAYER_CONTROL) && !group)
         pick_attack_target(2);
 }
-#ifdef RUST_AI_THINK
-#undef think_party_update
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define think_idle cpp_think_idle
-#define think_travel_wait cpp_think_travel_wait
-#define think_travel_escort cpp_think_travel_escort
-#define think_combat cpp_think_combat
-#define ai_state ai_state_at_cpp
-#endif
 // The per-mode think hooks of ai_think: empty, folded into empty_function (0x4f13e0). Confidence: unsure
 // (that they are four functions and their names are ours).
 void ai_state::think_idle() {}
 void ai_state::think_travel_wait() {}
 void ai_state::think_travel_escort() {}
 void ai_state::think_combat() {}
-#ifdef RUST_AI_THINK
-#undef think_idle
-#undef think_travel_wait
-#undef think_travel_escort
-#undef think_combat
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_THINK
-#define think cpp_think
-#define ai_state ai_state_at_cpp
-#endif
 // 0x4b7610  Confidence: exact (VC6 byte match, match30; was likely; D8902: the travel sub-mode as an if-chain, t_party declared first). The think interval: a party member 500 ms while following the leader,
 // else 50-100 ms; any other character 50 ms in combat, else 250-500 ms. A multiplayer client thinks only
 // for its own characters' goals.
@@ -1395,8 +1140,3 @@ void ai_state::think()
         ai_prof_think_d_us += t_goals - t_party;
     }
 }
-#ifdef RUST_AI_THINK
-#undef think
-#undef ai_state
-#endif
-#endif // RUST_AI_THINK_RETIRED

@@ -23,11 +23,6 @@
 // Local variables: VC6 12.00.8168 lays out /Od locals by a hash of their names (DECISIONS.md D6101): the
 // names and declaration order are chosen so that it reproduces the frame offsets noted per function.
 
-#ifdef RUST_OBJECT_LIFE
-// First: Character's reference class derives from it (engine/rust/object_life_rust.h).
-#define OL_PART_CHARACTER
-#include "engine/rust/object_life_rust.h"
-#endif
 #include <stdio.h>
 #include <string.h>
 #include "engine/objects/objects.h"
@@ -48,9 +43,6 @@
 #include "summoner/player/player.h"
 #include "summoner/multi/multi.h"
 #include "levelscripts/level_scripts.h"
-#ifdef RUST_OBJECTS
-#include "engine/rust/objects_rust.h"
-#endif
 
 // Original __FILE__ of this unit (literal 0x59a5a8; note "Objects" with a capital O).
 #define OBJECTS_CPP "D:\\projects\\Summoner\\pccode\\Engine\\Objects\\objects.cpp"
@@ -61,9 +53,6 @@
 // this unit's own constant; 3.0f (0x57ef1c), 0.2f (0x57ef10), 0.0005f (0x581940) and 0.0f (0x57eb84)
 // are shared __real@ constants of earlier units.
 
-// RUST_OBJECTS (the Rust port, round 3, src/rust/notes/objects-design.md): Rust owns every object of this unit's data
-// except obj_active_list; objects.h's declarations resolve to its #[no_mangle] statics (objects.rs).
-#ifndef RUST_OBJECTS
 // ---- .data (0x59a5a0-0x59a5a7, the literals follow) ----------------------------------------------
 int obj_handle_next = 1;                       // 0x59a5a0
 int obj_handle_max = 0x7fffffff / MAX_OBJECTS; // 0x59a5a4 = 0x20c49b (label ours)
@@ -74,7 +63,6 @@ obj_slot *obj_used_list;              // 0x9438a4
 int obj_slots_unk_9438a8;             // 0x9438a8 (label ours)
 obj_slot *obj_free_list;              // 0x9438ac
 obj_slot obj_slots[MAX_OBJECTS];      // 0x9438b0
-#endif // RUST_OBJECTS
 // The two objects with dynamic initialisers. The initialiser table runs obj_active_list (entry 202)
 // before item_obj_pool (entry 203), so they are defined in this order; their .bss addresses are the
 // other way round (0x970770 > 0x946790), the open .bss-order question of player.cpp / gamesound.cpp.
@@ -82,29 +70,15 @@ obj_slot obj_slots[MAX_OBJECTS];      // 0x9438b0
 // 0x4697f0 init_obj_list_970770 (obj::obj(0) on 0x970770). Confidence: exact.
 // 0x469810 register_dtor_obj_list_970770 (atexit(0x469830)). Confidence: exact.
 // 0x469830 dtor_obj_list_970770 (obj::~obj). Confidence: exact.
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern obj obj_active_list;
-#else
 obj obj_active_list(0);               // 0x970770
-#endif   // data-to-rust
-#ifdef RUST_DATA_PARTY_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(objects)
-#endif
 // 0x469840 sinit_item_obj_pool_946790 (entry 203). Confidence: exact.
 // 0x469850 init_item_obj_pool_946790 (eh vector constructor iterator: 1000 x 0xac, item_obj::item_obj,
 //          item_obj::~item_obj). Confidence: exact.
 // 0x469880 register_dtor_item_obj_pool_946790 (atexit(0x4698a0)). Confidence: exact.
 // 0x4698a0 dtor_item_obj_pool_946790 (eh vector destructor iterator). Confidence: exact.
-#ifndef RUST_OBJECTS
 item_obj item_obj_pool[MAX_ITEM_OBJS]; // 0x946790
 bool objects_initialized;             // 0x970809 (0x970808, after the 0x98-byte head, is not referenced)
-#endif // RUST_OBJECTS
 
-#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECTS
-#define living_entities_update_footsteps cpp_living_entities_update_footsteps
-#endif
 // 0x4698c0  Confidence: exact. c at ebp-4.
 void living_entities_update_footsteps()
 {
@@ -113,13 +87,7 @@ void living_entities_update_footsteps()
     for (c = living_list.live_next; c != &living_list; c = c->live_next)
         c->update_footsteps();
 }
-#ifdef RUST_OBJECTS
-#undef living_entities_update_footsteps
-#endif
 
-#ifdef RUST_OBJECTS
-#define objects_init cpp_objects_init
-#endif
 // 0x469900  Confidence: exact. The list macros keep their while (0) tests (vsdk.h). The living-list
 // sentinels link through live_next / live_prev (+0x318), so list_init is written out for them (a
 // macro of their own in the original, not known). i at ebp-4.
@@ -143,16 +111,7 @@ void objects_init()
     obj_slots_unk_9438a8 = 0;
     objects_initialized = true;
 }
-#ifdef RUST_OBJECTS
-#undef objects_init
-#endif
-#endif // RUST_OBJECTS_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-#define obj obj_ol_cpp
-#endif
 // 0x469a70  Confidence: exact (the vector3(0, 0, 0) temporary at ebp-0xc and operator='s returned
 // copy at ebp-0x18 are the inline expansions; the store order type, handle, flags, navpoint is the
 // code's).
@@ -173,21 +132,12 @@ obj::obj(int type)
         return;
     link_new(type);
 }
-#ifdef RUST_OBJECT_LIFE
-#undef obj
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x469b40  Confidence: exact (only the compiler's vtable store).
 obj::~obj()
 {
 }
 
-#ifdef RUST_OBJECTS
-#define link_new cpp_link_new
-#define obj obj_ob_cpp
-#endif
 // 0x469b60  Confidence: exact (same inline vector3 expansion as obj::obj).
 void obj::link_new(int type)
 {
@@ -200,14 +150,7 @@ void obj::link_new(int type)
     num_objects++;
     obj_create(this);
 }
-#ifdef RUST_OBJECTS
-#undef link_new
-#undef obj
-#endif
 
-#ifdef RUST_OBJECTS
-#define obj_create cpp_obj_create
-#endif
 // 0x469c40  Confidence: exact. slot at ebp-4, the ?: temporary at ebp-8. The handle sum keeps the
 // slot index in ESI across the call (left operand first). The error macro is the endless loop.
 int obj_create(obj *o)
@@ -227,13 +170,7 @@ int obj_create(obj *o)
                     ? o->handle : -1;
     return o->handle;
 }
-#ifdef RUST_OBJECTS
-#undef obj_create
-#endif
 
-#ifdef RUST_OBJECTS
-#define obj_handle_base_next cpp_obj_handle_base_next
-#endif
 // 0x469dd0  Confidence: exact. base at ebp-4.
 int obj_handle_base_next()
 {
@@ -244,16 +181,7 @@ int obj_handle_base_next()
         obj_handle_next = 1;
     return base * MAX_OBJECTS;
 }
-#ifdef RUST_OBJECTS
-#undef obj_handle_base_next
-#endif
-#endif // RUST_OBJECTS_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#define deinit cpp_deinit
-#define obj obj_ol_cpp
-#endif
 // 0x469e10  Confidence: exact. Frame: this ebp-8, slot ebp-4, the ?: temporary ebp-0xc.
 void obj::deinit()
 {
@@ -271,29 +199,14 @@ void obj::deinit()
         }
     }
 }
-#ifdef RUST_OBJECT_LIFE
-#undef deinit
-#undef obj
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECTS
-#define objects_free_all_thunk cpp_objects_free_all_thunk
-#endif
 // 0x469fb0  Confidence: exact. The only body is the call (name from sum.symbols; callers
 // objects_reset and 0x43e1f0).
 void objects_free_all_thunk()
 {
     objects_free_all();
 }
-#ifdef RUST_OBJECTS
-#undef objects_free_all_thunk
-#endif
 
-#ifdef RUST_OBJECTS
-#define objects_free_all cpp_objects_free_all
-#endif
 // 0x469fc0  Confidence: exact. Frame: p ebp-4, o ebp-8; ebp-0x10 / -0xc / -0x1c and -0x18 / -0x14 /
 // -0x20 are the temporaries of the two expanded `delete` expressions (obj has a non-virtual destructor,
 // 0x469b40 is called directly). The first loop never ends unless the list is empty: obj::~obj does not
@@ -326,14 +239,7 @@ void objects_free_all()
         }
     }
 }
-#ifdef RUST_OBJECTS
-#undef objects_free_all
-#endif
 
-#ifdef RUST_OBJECTS
-#define is_living cpp_is_living
-#define obj obj_ob_cpp
-#endif
 // 0x46a0b0  Confidence: exact. Switch on type - 4 through the 6-entry table 0x46a0e5 (4, 5, 7, 9 true;
 // 6, 8 and everything else false); the switch value lives in ebp-8.
 bool obj::is_living()
@@ -347,15 +253,7 @@ bool obj::is_living()
     }
     return false;
 }
-#ifdef RUST_OBJECTS
-#undef is_living
-#undef obj
-#endif
 
-#ifdef RUST_OBJECTS
-#define is_dead_type cpp_is_dead_type
-#define obj obj_ob_cpp
-#endif
 // 0x46a100  Confidence: exact (three compares, no table for 6 / 8 / 10).
 bool obj::is_dead_type()
 {
@@ -367,17 +265,7 @@ bool obj::is_dead_type()
     }
     return false;
 }
-#ifdef RUST_OBJECTS
-#undef is_dead_type
-#undef obj
-#endif
-#endif // RUST_OBJECTS_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-#define item_obj item_obj_ol_cpp
-#endif
 // 0x46a130  Confidence: exact.
 item_obj::~item_obj()
 {
@@ -392,15 +280,7 @@ item_obj::item_obj()
     level_item = -1;
     in_container = NULL;
 }
-#ifdef RUST_OBJECT_LIFE
-#undef item_obj
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECTS
-#define item_obj_spawn cpp_item_obj_spawn
-#endif
 // 0x46a1b0  Confidence: exact (VC6 byte match, D24204: the ray direction through the inline vector3::set in
 // both blocks, which spends the inline budget so that orient's row copies go out of line as in the binary; the
 // best height starts at -999999, not -1e6). Frame: ray ebp-0x4c (its inline constructor is the store to ebp-0x1c =
@@ -481,13 +361,7 @@ item_obj *item_obj_spawn(item_info *item, const vector3 *pos, const matrix *orie
     io->count = count;
     return io;
 }
-#ifdef RUST_OBJECTS
-#undef item_obj_spawn
-#endif
 
-#ifdef RUST_OBJECTS
-#define level_item_spawn cpp_level_item_spawn
-#endif
 // 0x46a640  Confidence: exact. c at ebp-4, io ebp-8; the do / while (0) block (first at ebp-0xc,
 // operator= temporaries ebp-0x10..-0x20) is a macro expansion in the original (its name is not known):
 // it moves the container onto its first item, 0.2 higher.
@@ -509,21 +383,9 @@ container *level_item_spawn(item_info *item, const vector3 *pos, const matrix *o
     } while (0);
     return c;
 }
-#ifdef RUST_OBJECTS
-#undef level_item_spawn
-#endif
-#endif // RUST_OBJECTS_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#define deinit cpp_deinit
-#define item_obj item_obj_ol_cpp
-#endif
 // 0x46a710  Confidence: exact.
 void item_obj::deinit()
-#ifdef RUST_OBJECT_LIFE
-#undef deinit
-#endif
 {
     if (in_container) {
         in_container->remove_item(this);
@@ -536,16 +398,7 @@ void item_obj::deinit()
     type = 0;
     obj::deinit();
 }
-#ifdef RUST_OBJECT_LIFE
-#undef item_obj
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECTS
-#define is_gold cpp_is_gold
-#define item_obj item_obj_ob_cpp
-#endif
 // 0x46a790  Confidence: exact ("gold" 0x594430 is pooled with an earlier unit's literal).
 int item_obj::is_gold()
 {
@@ -553,15 +406,7 @@ int item_obj::is_gold()
         return 1;
     return 0;
 }
-#ifdef RUST_OBJECTS
-#undef is_gold
-#undef item_obj
-#endif
 
-#ifdef RUST_OBJECTS
-#define is_in_view cpp_is_in_view
-#define item_obj item_obj_ob_cpp
-#endif
 // 0x46a7e0  Confidence: exact. centre ebp-0xc (declared first, assigned by the expanded operator=
 // whose returned copy is ebp-0x1c), radius ebp-0x10; += is expanded, unrotate is a call.
 bool item_obj::is_in_view()
@@ -575,17 +420,7 @@ bool item_obj::is_in_view()
     centre += pos;
     return gr_cull_sphere(&centre, radius, 0);
 }
-#ifdef RUST_OBJECTS
-#undef is_in_view
-#undef item_obj
-#endif
-#endif // RUST_OBJECTS_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-#define container container_ol_cpp
-#endif
 // 0x46a890  Confidence: exact.
 container::container()
 {
@@ -600,37 +435,16 @@ container::~container()
     type = 0;
     num_items = 0;
 }
-#ifdef RUST_OBJECT_LIFE
-#undef container
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#define deinit cpp_deinit
-#define container container_ol_cpp
-#endif
 // 0x46a920  Confidence: exact (printf to stdout, 0x56da2b).
 void container::deinit()
-#ifdef RUST_OBJECT_LIFE
-#undef deinit
-#endif
 {
     printf("deinit for container with handle %d\n", handle);
     clear();
     obj::deinit();
     type = 0;
 }
-#ifdef RUST_OBJECT_LIFE
-#undef container
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECTS
-#define is_in_view cpp_is_in_view
-#define container container_ob_cpp
-#endif
 // 0x46a960  Confidence: exact (as item_obj::is_in_view).
 bool container::is_in_view()
 {
@@ -645,15 +459,7 @@ bool container::is_in_view()
     centre += pos;
     return gr_cull_sphere(&centre, radius, 0);
 }
-#ifdef RUST_OBJECTS
-#undef is_in_view
-#undef container
-#endif
 
-#ifdef RUST_OBJECTS
-#define add_item cpp_add_item
-#define container container_ob_cpp
-#endif
 // 0x46aa30  Confidence: exact. i at ebp-4, this ebp-8. Literal: a gold object merged into the gold
 // already in slot 0 is deinit-ed, and is then still stored in slot 0 and counted (the merge branch
 // falls into the common tail).
@@ -682,15 +488,7 @@ void container::add_item(item_obj *it)
         num_items++;
     }
 }
-#ifdef RUST_OBJECTS
-#undef add_item
-#undef container
-#endif
 
-#ifdef RUST_OBJECTS
-#define remove_item cpp_remove_item
-#define container container_ob_cpp
-#endif
 // 0x46ab60  Confidence: exact (frame: the found index at ebp-8, the shift index at ebp-4: VC6 orders
 // the locals by the hash of their names, D6101).
 void container::remove_item(item_obj *it)
@@ -708,15 +506,7 @@ void container::remove_item(item_obj *it)
         items[i] = items[i + 1];
     num_items--;
 }
-#ifdef RUST_OBJECTS
-#undef remove_item
-#undef container
-#endif
 
-#ifdef RUST_OBJECTS
-#define clear cpp_clear
-#define container container_ob_cpp
-#endif
 // 0x46ac20  Confidence: exact.
 void container::clear()
 {
@@ -732,15 +522,7 @@ void container::clear()
         num_items = 0;
     }
 }
-#ifdef RUST_OBJECTS
-#undef clear
-#undef container
-#endif
 
-#ifdef RUST_OBJECTS
-#define get_item cpp_get_item
-#define container container_ob_cpp
-#endif
 // 0x46acd0  Confidence: exact.
 item_obj *container::get_item(int i)
 {
@@ -748,17 +530,7 @@ item_obj *container::get_item(int i)
         return NULL;
     return items[i];
 }
-#ifdef RUST_OBJECTS
-#undef get_item
-#undef container
-#endif
-#endif // RUST_OBJECTS_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#define anim_lod_skip cpp_anim_lod_skip
-#define Character Character_ol_cpp
-#endif
 // 0x46ad10  Confidence: exact.
 bool Character::anim_lod_skip()
 {
@@ -778,10 +550,6 @@ bool Character::anim_lod_skip()
     }
     return false;
 }
-#ifdef RUST_OBJECT_LIFE
-#undef anim_lod_skip
-#define process_anim cpp_process_anim
-#endif
 
 // 0x46adf0  Confidence: exact for the profile label (its text is not in the binary: the inline
 // constructor leaves no reference to it; the object at ebp-0x10 is known only from the EH state and the
@@ -809,10 +577,6 @@ void Character::process_anim(float frametime)
     }
     instance->process(frametime, visible, lod);
 }
-#ifdef RUST_OBJECT_LIFE
-#undef process_anim
-#define fill_locomotion_anims cpp_fill_locomotion_anims
-#endif
 
 // 0x46af70  Confidence: exact. i at ebp-4, name ebp-8 (a block local), this ebp-0xc. Fallbacks in the
 // code's order: the hurt and walk/run variants borrow from their pairs.
@@ -849,16 +613,7 @@ void Character::fill_locomotion_anims()
     if (anim_norm_run_hurt < 0)
         anim_norm_run_hurt = anim_run;
 }
-#ifdef RUST_OBJECT_LIFE
-#undef fill_locomotion_anims
-#undef Character
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECTS
-#define obj_from_handle cpp_obj_from_handle
-#endif
 // 0x46b130  Confidence: exact. i at ebp-4. The index is computed inline, not with handle_to_index.
 obj *obj_from_handle(int handle)
 {
@@ -873,13 +628,7 @@ obj *obj_from_handle(int handle)
         return obj_slots[i].object;
     return NULL;
 }
-#ifdef RUST_OBJECTS
-#undef obj_from_handle
-#endif
 
-#ifdef RUST_OBJECTS
-#define living_from_handle cpp_living_from_handle
-#endif
 // 0x46b1a0  Confidence: exact (`and eax, 0xff / cmp eax, 1` is the comparison with true).
 Character *living_from_handle(int handle)
 {
@@ -891,13 +640,7 @@ Character *living_from_handle(int handle)
         return (Character *)o;
     return NULL;
 }
-#ifdef RUST_OBJECTS
-#undef living_from_handle
-#endif
 
-#ifdef RUST_OBJECTS
-#define handle_to_index cpp_handle_to_index
-#endif
 // 0x46b1e0  Confidence: exact (the remainder goes through a local at ebp-4).
 int handle_to_index(int handle)
 {
@@ -905,39 +648,21 @@ int handle_to_index(int handle)
 
     return i;
 }
-#ifdef RUST_OBJECTS
-#undef handle_to_index
-#endif
 
-#ifdef RUST_OBJECTS
-#define objects_reset cpp_objects_reset
-#endif
 // 0x46b200  Confidence: exact. state_title_enter.
 void objects_reset()
 {
     objects_free_all_thunk();
     items_init_pool();
 }
-#ifdef RUST_OBJECTS
-#undef objects_reset
-#endif
 
-#ifdef RUST_OBJECTS
-#define living_entity_level_start cpp_living_entity_level_start
-#endif
 // 0x46b210  Confidence: exact. state_game_enter.
 void living_entity_level_start()
 {
     living_entity_reset_tables();
     cast_effect_tracks_reset();
 }
-#ifdef RUST_OBJECTS
-#undef living_entity_level_start
-#endif
 
-#ifdef RUST_OBJECTS
-#define objects_do_frame cpp_objects_do_frame
-#endif
 // 0x46b220  Confidence: exact. i at ebp-4. Speech bubbles time out, finished cooldowns are freed.
 void objects_do_frame()
 {
@@ -962,13 +687,7 @@ void objects_do_frame()
             spell_cooldowns[i].handle = -1;
     }
 }
-#ifdef RUST_OBJECTS
-#undef objects_do_frame
-#endif
 
-#ifdef RUST_OBJECTS
-#define objects_delete_marked cpp_objects_delete_marked
-#endif
 // 0x46b330  Confidence: exact. objp ebp-4, next ebp-8 (D6101); a while loop (no jump over a step
 // expression).
 void objects_delete_marked()
@@ -986,13 +705,7 @@ void objects_delete_marked()
         objp = next;
     }
 }
-#ifdef RUST_OBJECTS
-#undef objects_delete_marked
-#endif
 
-#ifdef RUST_OBJECTS
-#define living_entities_move_all cpp_living_entities_move_all
-#endif
 // 0x46b390  Confidence: exact (a for loop whose condition loads the next link first: the step is
 // `c = next`, the condition `next = c->live_next, c != head`).
 void living_entities_move_all()
@@ -1003,13 +716,7 @@ void living_entities_move_all()
     for (c = living_list_inactive.live_next; next = c->live_next, c != &living_list_inactive; c = next)
         c->move_frame();
 }
-#ifdef RUST_OBJECTS
-#undef living_entities_move_all
-#endif
 
-#ifdef RUST_OBJECTS
-#define objects_update_frame cpp_objects_update_frame
-#endif
 // 0x46b3d0  Confidence: exact. objp ebp-4, i ebp-8, l ebp-0xc (the names give that order, D6101).
 // Type-1 objects are animated as characters; level objects with flag 0x100 are doors.
 void objects_update_frame()
@@ -1028,7 +735,3 @@ void objects_update_frame()
             door_update(l);
     }
 }
-#ifdef RUST_OBJECTS
-#undef objects_update_frame
-#endif
-#endif // RUST_OBJECTS_RETIRED

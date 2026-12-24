@@ -7,13 +7,7 @@
 // client arrays at glDrawElements (positions from ca_skin_positions, colours from ca_gl_mesh_colors, s, t, r, q from
 // ca_gl_mesh_texcoords on stage 0), this builds vk_vertex records from the same arrays at the same moment.
 
-#if defined(_WIN64) && defined(MODERN_VULKAN) && !defined(RUST_HOST_VK_DRAW_RETIRED)
-// Round 14 stage 2 (2026-12-22, vk_b; src/rust/notes/vk_host.md, host-cnames.md): under RUST_HOST_VK_DRAW the Rust
-// (src/rust/pathfinding/src/host_vk_draw/) defines this unit's public names and calls these, the C++ reference, as cpp_<name>
-// under [Debug] RustHost=0. The renames come before the headers, so their declarations name the cpp_ form too.
-#ifdef RUST_HOST_VK_DRAW
-#define vk_render_character_mesh cpp_vk_render_character_mesh
-#endif
+#if defined(_WIN64) && defined(MODERN_VULKAN)
 #include <string.h>
 #include <math.h>
 #include "vk_internal.h"

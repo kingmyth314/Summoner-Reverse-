@@ -19,14 +19,6 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
-// The Rust port, round 5 (src/rust/notes/conversation.md, 2026-12-15): with RUST_CONVERSATION (tools/link-build.mjs
-// --rust / --rust-check, clang x64 only) a window around each ported function renames its definition to the C++
-// reference cpp_<name> (the members become members of the window classes of engine/rust/conversation_rust.h), while
-// the calls in the bodies keep the public names, which modern/rust_conversation.cpp defines. Nothing changes without
-// RUST_CONVERSATION.
-#ifdef RUST_CONVERSATION
-#include "engine/rust/conversation_rust.h"
-#endif
 
 // ---- .bss ----------------------------------------------------------------------------------------
 // 0x4d7b30 static_init_conversation_25461a0 (call 0x4d7b40; jmp 0x4d7b50) /
@@ -37,22 +29,8 @@
 // definition;
 // 0x4d7b70 conversation__dtor is the implicit destructor (add ecx, 0x210; jmp
 // NoRlsAllocPool__dtor: the pool is the only member with a destructor). Confidence: exact.
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern conversation conversation_db;
-#else
 conversation conversation_db;                        // 0x25461a0 (tagged new_saveload.cpp in sum.symbols)
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/conversation.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(conversation)
-#endif
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_C(conversation)
-#define conversation conversation_ol_cpp
-#endif
 // 0x4d7b80  Confidence: exact (VC6 byte match, match11; was likely) (EH frame for the pool member; the two list heads' prev stores come first in
 // the binary, list_init writes next first - scheduling).
 conversation::conversation()
@@ -66,16 +44,7 @@ conversation::conversation()
     for (i = 0; i < 16; i++)
         list_append(&free_entries, &entries[i]);
 }
-#ifdef RUST_OBJECT_LIFE
-#undef conversation
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONVERSATION
-#define alloc_storage cpp_alloc_storage
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7c20  Confidence: exact. Called once from GameInit; InitBlocks returns nonzero when the block could
 // not be allocated. Line 0x131 = 305.
 int conversation::alloc_storage()
@@ -87,15 +56,7 @@ int conversation::alloc_storage()
     level = -1;
     return 0;
 }
-#ifdef RUST_CONVERSATION
-#undef alloc_storage
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define clear cpp_clear
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7c70  Confidence: exact (tail jump to NoRlsAllocPool::Reset).
 void conversation::clear()
 {
@@ -106,45 +67,21 @@ void conversation::clear()
     speakers = NULL;
     pool.Reset();
 }
-#ifdef RUST_CONVERSATION
-#undef clear
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define free cpp_free
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7ca0  Confidence: exact. From game_cleanup.
 void conversation::free()
 {
     clear();
     pool.Release();
 }
-#ifdef RUST_CONVERSATION
-#undef free
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define add_speaker cpp_add_speaker
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7cc0  Confidence: exact.
 void conversation::add_speaker(conversation_speaker *s)
 {
     s->next = speakers;
     speakers = s;
 }
-#ifdef RUST_CONVERSATION
-#undef add_speaker
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define alloc_speaker cpp_alloc_speaker
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7ce0  Confidence: exact.
 conversation_speaker *conversation::alloc_speaker(const char *name)
 {
@@ -152,15 +89,7 @@ conversation_speaker *conversation::alloc_speaker(const char *name)
     s->init(name);
     return s;
 }
-#ifdef RUST_CONVERSATION
-#undef alloc_speaker
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define alloc_topic cpp_alloc_topic
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7d10  Confidence: exact (VC6 byte match, match11; was likely) (`cmp byte ptr [esp+0x10], 1`: the bool is compared with true).
 conversation_topic *conversation::alloc_topic(const char *name, const char *text, bool listed)
 {
@@ -170,15 +99,7 @@ conversation_topic *conversation::alloc_topic(const char *name, const char *text
         t->flags |= CTOPIC_LISTED | CTOPIC_FRESH;
     return t;
 }
-#ifdef RUST_CONVERSATION
-#undef alloc_topic
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define set_speaker cpp_set_speaker
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7d50  Confidence: exact (VC6 byte match, match11; was likely) (the two stores between the list test are scheduled; the loop moving the
 // offered entries back to the free list is written with the list macros).
 int conversation::set_speaker(const char *name)
@@ -207,15 +128,7 @@ int conversation::set_speaker(const char *name)
     build_topic_list();
     return 0;
 }
-#ifdef RUST_CONVERSATION
-#undef set_speaker
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define clear_speaker cpp_clear_speaker
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7e10  Confidence: exact (VC6 byte match, D18000: the speaker's empty member in ECX, D10904 (1)).
 void conversation::clear_speaker()
 {
@@ -225,21 +138,11 @@ void conversation::clear_speaker()
         topic = NULL;
     }
 }
-#ifdef RUST_CONVERSATION
-#undef clear_speaker
-#undef conversation
-#endif
-#endif // RUST_CONVERSATION_RETIRED
 
 // An empty member of the speaker, folded into empty_function (0x4f13e0). Confidence: unsure (its name is ours;
 // D18000).
 void conversation_speaker::release() {}
 
-#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONVERSATION
-#define set_topic cpp_set_topic
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7e40  Confidence: exact.
 void conversation::set_topic(conversation_topic *t)
 {
@@ -250,15 +153,7 @@ void conversation::set_topic(conversation_topic *t)
         remove_topic_entry(t);
     }
 }
-#ifdef RUST_CONVERSATION
-#undef set_topic
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define select_greeting cpp_select_greeting
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7e90  Confidence: exact.
 conversation_topic *conversation::select_greeting()
 {
@@ -267,15 +162,7 @@ conversation_topic *conversation::select_greeting()
         set_topic(t);
     return t;
 }
-#ifdef RUST_CONVERSATION
-#undef select_greeting
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define apply_topic_effects cpp_apply_topic_effects
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d7eb0  Confidence: exact (VC6 byte match, match11; was likely) (the loop order and bit operations match; the constants held in
 // registers are the compiler's). Game bug kept: the inner loop of +Remove initial topic: steps with the
 // OUTER entry's next pointer (`mov ecx, [eax + 8]` with eax = the outer entry), so when the removed topic
@@ -338,15 +225,7 @@ void conversation::apply_topic_effects()
             s->speaker->flags &= ~CFLAG_IMPORTANT;
     }
 }
-#ifdef RUST_CONVERSATION
-#undef apply_topic_effects
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define has_speaker cpp_has_speaker
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d80c0  Confidence: exact.
 bool conversation::has_speaker(const char *name)
 {
@@ -358,15 +237,7 @@ bool conversation::has_speaker(const char *name)
     }
     return false;
 }
-#ifdef RUST_CONVERSATION
-#undef has_speaker
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define has_speaker_hash cpp_has_speaker_hash
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d8100  Confidence: exact.
 bool conversation::has_speaker_hash(unsigned int hash)
 {
@@ -378,15 +249,7 @@ bool conversation::has_speaker_hash(unsigned int hash)
     }
     return false;
 }
-#ifdef RUST_CONVERSATION
-#undef has_speaker_hash
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define first_topic cpp_first_topic
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d8140  Confidence: exact.
 conversation_topic *conversation::first_topic()
 {
@@ -398,15 +261,7 @@ conversation_topic *conversation::first_topic()
     }
     return NULL;
 }
-#ifdef RUST_CONVERSATION
-#undef first_topic
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define next_topic cpp_next_topic
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d8170  Confidence: exact (thiscall, `this` not used).
 conversation_topic *conversation::next_topic(conversation_topic *t)
 {
@@ -416,15 +271,7 @@ conversation_topic *conversation::next_topic(conversation_topic *t)
     }
     return NULL;
 }
-#ifdef RUST_CONVERSATION
-#undef next_topic
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define add_name cpp_add_name
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d81a0  Confidence: exact (VC6 byte match, match11; was likely) (the count is reloaded after the store; `name_count++` then `- 1`).
 int conversation::add_name(char *name)
 {
@@ -432,15 +279,7 @@ int conversation::add_name(char *name)
     name_count++;
     return name_count - 1;
 }
-#ifdef RUST_CONVERSATION
-#undef add_name
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define find_name cpp_find_name
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d81d0  Confidence: exact (unsigned compare: name_count is unsigned).
 int conversation::find_name(const char *name)
 {
@@ -452,15 +291,7 @@ int conversation::find_name(const char *name)
     }
     return -1;
 }
-#ifdef RUST_CONVERSATION
-#undef find_name
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define set_topic_available cpp_set_topic_available
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d8220  Confidence: exact. The console commands dialogue_make_topic_(un)available and
 // conversation_execute_action call it. Making the hail topic unavailable moves the hail to the first
 // visible initial topic.
@@ -489,15 +320,7 @@ int conversation::set_topic_available(const char *speaker_name, const char *topi
     }
     return 0;
 }
-#ifdef RUST_CONVERSATION
-#undef set_topic_available
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define find_speaker cpp_find_speaker
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d82b0  Confidence: exact.
 conversation_speaker *conversation::find_speaker(const char *name)
 {
@@ -509,15 +332,7 @@ conversation_speaker *conversation::find_speaker(const char *name)
     }
     return NULL;
 }
-#ifdef RUST_CONVERSATION
-#undef find_speaker
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define load cpp_load
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d82f0  Confidence: exact (VC6 byte match, match11; was likely) (the three returns are separate epilogues in the binary).
 int conversation::load(const char *level_name, const char *script_name)
 {
@@ -535,30 +350,14 @@ int conversation::load(const char *level_name, const char *script_name)
     }
     return result;
 }
-#ifdef RUST_CONVERSATION
-#undef load
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define save_state cpp_save_state
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d8390  Confidence: exact (tail jump into conversation_save_topics).
 void conversation::save_state()
 {
     if (level != -1)
         save_topics();
 }
-#ifdef RUST_CONVERSATION
-#undef save_state
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define save_topics cpp_save_topics
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d83a0  Confidence: exact (VC6 byte match, match11; was likely) (the speaker bits are read from the 16-bit flag word as `>> n & 1`; the
 // topic bits as bitfields). One speaker bit (important) and four topic bits: 0 flag0, 1 initial,
 // 2 hidden, 3 the hail topic. Persistent speakers write to the level's other slots too.
@@ -578,11 +377,6 @@ void conversation::save_topics()
         }
     }
 }
-#ifdef RUST_CONVERSATION
-#undef save_topics
-#undef conversation
-#endif
-#endif // RUST_CONVERSATION_RETIRED
 
 // D23200: restore_state's first three topic-bit reads go through this inline helper (the fourth is a plain
 // call); it moves 8966's argument loads closer to the binary's (distance 30 -> 18; not a match).
@@ -591,11 +385,6 @@ static inline int rs_topic_bit(int level, int slot, const char *sn, const char *
     return savegame_state.get_topic_bit(level, slot, sn, tn, k);
 }
 
-#ifndef RUST_CONVERSATION_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONVERSATION
-#define restore_state cpp_restore_state
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d84d0  Confidence: likely (if / else per bit: the binary branches to an `or` or an `and` of the flag
 // word; the important bit is or byte / and word on the 16-bit flags).
 void conversation::restore_state()
@@ -630,15 +419,7 @@ void conversation::restore_state()
         }
     }
 }
-#ifdef RUST_CONVERSATION
-#undef restore_state
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define build_topic_list cpp_build_topic_list
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d8620  Confidence: exact (VC6 byte match, match11; was likely) (inline strcmp; list_insert's last two stores are swapped in the binary).
 // Every fresh topic takes a free entry; the "Farewell." topic goes to the end, the others to the front.
 void conversation::build_topic_list()
@@ -663,15 +444,7 @@ void conversation::build_topic_list()
         }
     }
 }
-#ifdef RUST_CONVERSATION
-#undef build_topic_list
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define remove_topic_entry cpp_remove_topic_entry
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d86f0  Confidence: exact.
 void conversation::remove_topic_entry(conversation_topic *t)
 {
@@ -685,15 +458,7 @@ void conversation::remove_topic_entry(conversation_topic *t)
         }
     }
 }
-#ifdef RUST_CONVERSATION
-#undef remove_topic_entry
-#undef conversation
-#endif
 
-#ifdef RUST_CONVERSATION
-#define farewell cpp_farewell
-#define conversation conversation_cv_cpp
-#endif
 // 0x4d8760  Confidence: exact (the localized word is a local, loaded once before both loops; the topic text
 // through a local in each loop gives the binary's register reuse).
 // Fills the topic box: the topics whose text does not contain "farewell" first, then those that do.
@@ -713,8 +478,3 @@ void conversation::farewell()
             dialogue_topic_box_add_kind3(e->topic);
     }
 }
-#ifdef RUST_CONVERSATION
-#undef farewell
-#undef conversation
-#endif
-#endif // RUST_CONVERSATION_RETIRED

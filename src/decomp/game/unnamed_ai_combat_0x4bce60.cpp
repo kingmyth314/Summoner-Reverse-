@@ -36,14 +36,6 @@
 #include "summoner/player/player.h"
 #include "summoner/multi/multi.h"
 
-// The Rust port, round 3 (src/rust/notes/ai_combat.md, 2026-12-14): with RUST_AI_COMBAT (tools/link-build.mjs --rust /
-// --rust-check, clang x64 only) a window around each ported function renames its definition to the C++ reference
-// cpp_<name> (the ai_state members become members of ai_state_ac_cpp), while the calls in the bodies keep the public
-// names, which modern/rust_ai_combat.cpp defines. Nothing else changes without RUST_AI_COMBAT.
-#ifdef RUST_AI_COMBAT
-#include <string.h>
-#include "engine/rust/ai_combat_rust.h"
-#endif
 
 #define AIS_TRANSITION      0x0e      // as in ai.cpp (sub-mode names 0x59ad94; D1906 for the shifted ones)
 #define AIS_CLOSE_COMBAT    0x0f
@@ -94,21 +86,12 @@
 #define AIT_POISONED    0x800
 
 // ---- .bss ---------------------------------------------------------------------------------------------
-#ifdef RUST_DATA_AI_AUTO   // data-to-rust
-extern vector3 ai_combat_aim_point;
-#else
 vector3 ai_combat_aim_point;          // 0x2483558
-#endif   // data-to-rust
 
 // 0x4bce60  Confidence: exact. static_init_empty_4bce70: "jmp 0x4bce70" (initialiser entry 316).
 // 0x4bce70  Confidence: likely. init_empty_4bce70: a bare ret, the compiler's initialiser for
 // ai_combat_aim_point (vector3() is empty; the call to it is gone, the registration stays).
 
-#ifndef RUST_AI_COMBAT_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_AI_COMBAT
-#define within_attack_radius cpp_within_attack_radius
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bce80  Confidence: exact. sum.symbols calls it ai_state__within_attack_radius, but ECX is the AI
 // record: +0x34 is ai_state::attack_range (D3603).
 bool ai_state::within_attack_radius(float dist)
@@ -117,15 +100,7 @@ bool ai_state::within_attack_radius(float dist)
         return true;
     return false;
 }
-#ifdef RUST_AI_COMBAT
-#undef within_attack_radius
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define approach_random_offset cpp_approach_random_offset
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bcea0  Confidence: exact (D10403: dir assigned from a vector3 temporary through a pointer to the owner's
 // position, dest = dest - dir * r, the success branch first). A path to a point 0.5-1 attack ranges short of the
 // target, on the line from the owner; the mount travels; multiplayer tells the others.
@@ -150,15 +125,7 @@ bool ai_state::approach_random_offset(Character *target)
     }
     return false;
 }
-#ifdef RUST_AI_COMBAT
-#undef approach_random_offset
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define approach_target_point cpp_approach_target_point
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bcff0  Confidence: exact (D10403: each candidate point is formed in dest as bone_pos + centre_offset, the
 // best kept in best_pos and copied back). Picks the nearest free attack point of the target (bosses: only the ones
 // their stage enables) or keeps the one held (_unk7c), paths there (to the owner's layer when the
@@ -212,15 +179,7 @@ bool ai_state::approach_target_point(Character *target)
     target->ai.attack_point_users[_unk7c] = owner->handle;
     return true;
 }
-#ifdef RUST_AI_COMBAT
-#undef approach_target_point
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define approach_attack_slot cpp_approach_attack_slot
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bd2a0  Confidence: unsure (the retry loop and the slot-mid switch; the order of the tests matches).
 // Out of reach: a target with attack points is approached by point; otherwise the nearest free attacker
 // slot of the target (5 directions at the summed radii + attack range - 0.2 around its centre, or around
@@ -394,15 +353,7 @@ bool ai_state::approach_attack_slot(Character *target)
     target->ai.claim_attack_slot(target, owner, 1000, -1);
     return true;
 }
-#ifdef RUST_AI_COMBAT
-#undef approach_attack_slot
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define combat_start_approach cpp_combat_start_approach
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bd9c0  Confidence: exact. Remembers where the target is, re-checks in 0.5 s; an attack slot approach
 // (AIS_GET_CLOSE) unless a spell is chosen or the caller wants the offset approach (AIS_GET_FAR).
 bool ai_state::combat_start_approach(Character *target, bool random_offset)
@@ -423,11 +374,6 @@ bool ai_state::combat_start_approach(Character *target, bool random_offset)
         set_mode(AI_STATE_COMBAT, AIS_GET_FAR);
     return r;
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_start_approach
-#undef ai_state
-#endif
-#endif // RUST_AI_COMBAT_RETIRED
 
 // D23002: 1 when a goal_do_cast_at_target result is 0, as an int (the binary's neg / sbb / inc before the
 // bool conversion in combat_approach).
@@ -438,11 +384,6 @@ static inline int cast_result_zero(int r)
     return 1;
 }
 
-#ifndef RUST_AI_COMBAT_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_AI_COMBAT
-#define combat_approach cpp_combat_approach
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bda50  Confidence: likely (the reuse of the argument slot for the "use reach" byte is the compiler's).
 // D12902: the returns as `? true : false` give the binary's test / setne; still differs in the boss branch
 // (owner->info reloaded) and in register choice (D23002: the goal_do_cast return through cast_result_zero).
@@ -515,15 +456,7 @@ bool ai_state::combat_approach(Character *target)
     }
     return combat_start_approach(target, ranged_approach);
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_approach
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define combat_toggle_ready_stance cpp_combat_toggle_ready_stance
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bdce0  Confidence: likely (m-1020, D11104: `flip` volatile keeps its frame slot and stores as in the
 // binary, the prop switch an if chain; left: the prologue order and ready held in AL, not BL; the flag arithmetic). Sub-mode AIS_TRANSITION: switches between the normal
 // and the ready stance. Same anims: just flips the flag. Otherwise, standing still: the stance move
@@ -629,15 +562,7 @@ bool ai_state::combat_toggle_ready_stance()
         owner->stance_blend = s;
     return false;
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_toggle_ready_stance
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define chase_target_until_in_range cpp_chase_target_until_in_range
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4be0a0  Confidence: exact (VC6 byte match). Luminar's grab approach: 1 in range (stops the owner), else a path to where
 // the target will be in a second (re-planned every 0.5 s, the range as the search's cost bias), -1 without a
 // path or when the path ends and the owner stands still.
@@ -674,15 +599,7 @@ int ai_state::chase_target_until_in_range(Character *target, float range)
         return -1;
     return 0;
 }
-#ifdef RUST_AI_COMBAT
-#undef chase_target_until_in_range
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define combat_close_in cpp_combat_close_in
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4be280  Confidence: exact (VC6 byte match). Sub-modes AIS_GET_CLOSE / AIS_GET_FAR: without a path (the mount's when
 // mounted) decide again; in reach (between half and the whole attack range when ranged, boss ranges
 // applied, less than 3 apart in height) switch to the attack sub-mode; else follow the path, re-deciding
@@ -749,15 +666,7 @@ void ai_state::combat_close_in(Character *target)
         timer30.SetTimeout(500);
     }
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_close_in
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define combat_face_target cpp_combat_face_target
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4be470  Confidence: exact (VC6 byte match) (the centre goes through a temporary). False while still turning towards the
 // target's centre (the mount turns for a rider; Titus keeps his facing while titus_turn_lock). With attack
 // points (flag 0x20) a locally controlled owner frees its points and makes its attackers pick new ones.
@@ -798,15 +707,7 @@ bool ai_state::combat_face_target(Character *target)
     }
     return true;
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_face_target
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define combat_melee_attack cpp_combat_melee_attack
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4be5f0  Confidence: exact (VC6 byte match). Sub-mode AIS_CLOSE_COMBAT. A target with attack points counts as touching
 // (bosses only within 5 by the edges); a ranged attacker crowded or out of its own reach re-decides; a
 // moving target counts nearer (x 4/9). Facing (or busy), one melee update with the boss move id, both
@@ -851,15 +752,7 @@ void ai_state::combat_melee_attack(Character *target)
         target->ai.alert_guards_of_target(owner);
     }
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_melee_attack
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define combat_ranged_attack cpp_combat_ranged_attack
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4be760  Confidence: exact (VC6 byte match). Sub-mode AIS_RANGED_COMBAT: without a ranged weapon re-decide; out of reach
 // or nearer than half the range (the Tiger Rider: 2) re-decide; facing (or busy) one combat update.
 void ai_state::combat_ranged_attack(Character *target)
@@ -885,15 +778,7 @@ void ai_state::combat_ranged_attack(Character *target)
     if (combat_face_target(target) || owner->combat.is_busy())
         owner->combat.update(boss_get_attack_move_id());
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_ranged_attack
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define combat_follow_and_strike cpp_combat_follow_and_strike
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4be840  Confidence: exact. Sub-mode AIS_CHARGE (ai_charge_target): run the path; at its end strike.
 void ai_state::combat_follow_and_strike(Character *target)
 {
@@ -905,15 +790,7 @@ void ai_state::combat_follow_and_strike(Character *target)
     if (combat_face_target(target) || owner->combat.is_busy())
         owner->combat.update(0);
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_follow_and_strike
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define combat_close_strike cpp_combat_close_strike
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4be8a0  Confidence: exact (VC6 byte match). Sub-mode AIS_BACKSTAB: more than 2 away -> idle; facing, one update (-1);
 // when the record goes idle, an ordinary attack follows and a target not yet in combat attacks back.
 void ai_state::combat_close_strike(Character *target)
@@ -931,14 +808,7 @@ void ai_state::combat_close_strike(Character *target)
         }
     }
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_close_strike
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define ai_score_support_targets cpp_ai_score_support_targets
-#endif
 // 0x4be940  Confidence: exact (VC6 byte match) (cdecl). Statuses counted as curable: blind, silence, curse, sleep,
 // paralyze, poison, cripple, slow.
 float ai_score_support_targets(boss_target *list, int count, int heal, int cure)
@@ -970,14 +840,7 @@ float ai_score_support_targets(boss_target *list, int count, int heal, int cure)
     }
     return total;
 }
-#ifdef RUST_AI_COMBAT
-#undef ai_score_support_targets
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define choose_support_spell cpp_choose_support_spell
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bea80  Confidence: likely. Vitalize (monsters only after its global timer) when more than two are hurt;
 // otherwise a record is picked by comparing one random number with each normalised score (not with the
 // running sum; NOTES.md, game bugs): heal for a hurt record, cure for a curable one.
@@ -1061,15 +924,7 @@ int ai_state::choose_support_spell(boss_target *list, int count, boss_target **o
 #endif
     return -1;
 }
-#ifdef RUST_AI_COMBAT
-#undef choose_support_spell
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define rate_spell_targets cpp_rate_spell_targets
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4beba0  Confidence: exact (VC6 byte match) (the order of the spell tests). Weight per spell: the sleeps 0 on a sleeping
 // or engaged target, 15 when its target is on the caster's team, else 10; ice coffin / freeze 0 on a target
 // already in one / paralysed; a party member's fireball only while every ally fighting the target resists
@@ -1147,15 +1002,7 @@ void ai_state::rate_spell_targets(int spell, boss_target *t, ai_spell_choice *ou
     out[*count].score = *total;
     (*count)++;
 }
-#ifdef RUST_AI_COMBAT
-#undef rate_spell_targets
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define consider_blind_or_silence cpp_consider_blind_or_silence
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bee40  Confidence: exact (VC6 byte match). Not for party members; 30 %: candidates not yet blind (0x10) / silenced
 // (0x20) weigh 10 each, the running sum is multiplied by 1.5 at cur_character (NOTES.md), then a cumulative
 // pick: silence for cur_character or a caster (styles 4 / 5), blind for the others.
@@ -1212,15 +1059,7 @@ int ai_state::consider_blind_or_silence(boss_target *list, int count, boss_targe
     }
     return -1;
 }
-#ifdef RUST_AI_COMBAT
-#undef consider_blind_or_silence
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define consider_area_spell cpp_consider_area_spell
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4befe0  Confidence: exact (VC6 byte match). Meteor storm / inferno: at least two candidates nearer than the spell's
 // distance, and a random roll scaled down by the global recovery still running at least 0.9. The distances
 // are the records' +0x04, which ai_combat_cast_frame does not fill for this list (NOTES.md).
@@ -1247,15 +1086,7 @@ int ai_state::consider_area_spell(int spell, boss_target *list, int count)
     }
     return -1;
 }
-#ifdef RUST_AI_COMBAT
-#undef consider_area_spell
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define consider_power_leech cpp_consider_power_leech
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bf0c0  Confidence: exact (VC6 byte match). Power leech, weighted by the candidates' AP (cumulative).
 int ai_state::consider_power_leech(boss_target *list, int count, boss_target *cur)
 {
@@ -1287,15 +1118,7 @@ int ai_state::consider_power_leech(boss_target *list, int count, boss_target *cu
     }
     return -1;
 }
-#ifdef RUST_AI_COMBAT
-#undef consider_power_leech
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define consider_death cpp_consider_death
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bf1d0  Confidence: exact (VC6 byte match). Death, weighted by attack rating (x1.25 for combat style 3, x1.5 for 5).
 int ai_state::consider_death(boss_target *list, int count, boss_target *cur)
 {
@@ -1335,15 +1158,7 @@ int ai_state::consider_death(boss_target *list, int count, boss_target *cur)
     }
     return -1;
 }
-#ifdef RUST_AI_COMBAT
-#undef consider_death
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define consider_poison cpp_consider_poison
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bf320  Confidence: exact (VC6 byte match). The poison elemental's poison, weighted by HP fraction; poisoned records 0.
 int ai_state::consider_poison(boss_target *list, int count, boss_target *cur)
 {
@@ -1377,15 +1192,7 @@ int ai_state::consider_poison(boss_target *list, int count, boss_target *cur)
     }
     return -1;
 }
-#ifdef RUST_AI_COMBAT
-#undef consider_poison
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define consider_jade_beam cpp_consider_jade_beam
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bf460  Confidence: exact (VC6 byte match). The jade golem's beam, weighted by HP fraction above 0.25.
 int ai_state::consider_jade_beam(boss_target *list, int count, boss_target *cur)
 {
@@ -1421,15 +1228,7 @@ int ai_state::consider_jade_beam(boss_target *list, int count, boss_target *cur)
     }
     return -1;
 }
-#ifdef RUST_AI_COMBAT
-#undef consider_jade_beam
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define consider_life_drain cpp_consider_life_drain
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bf5a0  Confidence: exact (VC6 byte match, D23000). Life drain on monsters above level 1 with Character +0x690 below 5,
 // weighted 0.5 / (+0x690 + 1); the running total is added to the record's old score instead of stored
 // (NOTES.md). Nothing when the total is 0.
@@ -1469,15 +1268,7 @@ int ai_state::consider_life_drain(boss_target *list, int count, boss_target *cur
     }
     return -1;
 }
-#ifdef RUST_AI_COMBAT
-#undef consider_life_drain
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define choose_offensive_spell cpp_choose_offensive_spell
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bf700  Confidence: exact (VC6 byte match). The current target joins the list (at most 10) and becomes *out; the
 // statuses become record flags. Two team-0 sides skip the specials and the disabling spells; otherwise
 // blind / silence, meteor storm, inferno, power leech, death and the species spells come first. Then a
@@ -1584,15 +1375,7 @@ int ai_state::choose_offensive_spell(boss_target *list, int count, boss_target *
     }
     return -1;
 }
-#ifdef RUST_AI_COMBAT
-#undef choose_offensive_spell
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define combat_cast_frame cpp_combat_cast_frame
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bfaa0  Confidence: exact (VC6 byte match, D23001; D15009: the give-up blocks as inline copies).
 // Sub-mode AIS_CHOOSE_SPELL. Gives up (flag 0x80, approach) after 7 s, for
 // cur_character, without spells (flag 4), silenced, attacked or without a ranged reach. Waits while a cast
@@ -1603,7 +1386,7 @@ int ai_state::choose_offensive_spell(boss_target *list, int count, boss_target *
 // distance it approaches first.
 void ai_state::combat_cast_frame(Character *target)
 {
-#if defined(RUST_AI_COMBAT) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // The Rust builds only (src/rust/notes/ai_combat.md, "Undefined behaviour"): the list starts zeroed (the game
     // reads records nothing wrote: consider_life_drain's old score, the appended record's dist), with an 11th record
     // for the healer branch's overrun (10 enemies, none of them the owner), as the Rust's.
@@ -1621,7 +1404,7 @@ void ai_state::combat_cast_frame(Character *target)
     int i;
     int self;
 
-#if defined(RUST_AI_COMBAT) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     memset(list, 0, sizeof list);
 #endif
     owner->set_6ac(0.0f);
@@ -1743,15 +1526,7 @@ void ai_state::combat_cast_frame(Character *target)
     else
         add_cast_spell(mode_target, 999999);
 }
-#ifdef RUST_AI_COMBAT
-#undef combat_cast_frame
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define alert_guards_of_target cpp_alert_guards_of_target
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bfed0  Confidence: exact (VC6 byte match). On the victim's AI record (ai_combat_melee_attack and the boss melee
 // frames): retaliation, then every living entity with a protect goal on the victim attacks the attacker.
 // Bosses of species_is_boss_b do not call for help.
@@ -1767,15 +1542,7 @@ void ai_state::alert_guards_of_target(Character *attacker)
             c->ai.add_attack(attacker, 2000);
     }
 }
-#ifdef RUST_AI_COMBAT
-#undef alert_guards_of_target
-#undef ai_state
-#endif
 
-#ifdef RUST_AI_COMBAT
-#define mode_combat_frame cpp_mode_combat_frame
-#define ai_state ai_state_ac_cpp
-#endif
 // 0x4bff60  Confidence: exact (D15008: every go-idle exit is one `idle:` block, placed after
 // goals_remove_type1 as in the binary, reached by goto; the aim point as a vector sum; the goal loop as
 // while (1); the sub-mode switch bodies laid out 14, 15, 22/23, 16, 17, 21, 34, 63, table 0x4c0214 from 14).
@@ -1882,8 +1649,3 @@ check_owner:
         goto idle;
     }
 }
-#ifdef RUST_AI_COMBAT
-#undef mode_combat_frame
-#undef ai_state
-#endif
-#endif // RUST_AI_COMBAT_RETIRED

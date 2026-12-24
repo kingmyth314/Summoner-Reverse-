@@ -13,12 +13,6 @@
 // 0x5a8b6c-0x5a95e3). The nine "" literals are in .bss (0x2cbf560-0x2cbf580), one per use, as in the
 // gr_font.cpp pilot (all-zero literals land in .bss).
 
-#ifdef RUST_UI_WINDOW
-#include "engine/rust/ui_window_rust.h"   // first: the reference class of the final ui_window (Rust port round 8)
-#endif
-#ifdef RUST_EDITOR_WORLD
-#include "engine/rust/editor_world_rust.h"   // the reference class of the rename windows (Rust port round 13)
-#endif
 #include <string.h>
 #include <stdio.h>
 #include "vsdk/ui/window.h"
@@ -31,17 +25,10 @@
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 // ---- .bss (0x2cbf554-0x2cbf55f) -------------------------------------------------------------------
-#ifdef RUST_DATA_UI_AUTO   // data-to-rust
-extern ui_gadget *ui_nav_best_gadget;
-extern int ui_nav_best_distance;
-extern bool ui_window_processing;
-#else
 ui_gadget *ui_nav_best_gadget;      // 0x2cbf554 read and written by ui_gadget__find_nearest_* too
 int ui_nav_best_distance;           // 0x2cbf558
 bool ui_window_processing;          // 0x2cbf55c ui_window::process is running (dtor defers)
-#endif   // data-to-rust
 
-#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x528430  Confidence: exact (ctrl/shift stores before the Expect calls).
 // "+Hotkey:" value: optional "Ctrl+", "Shift+", "Alt+" prefixes and a key name looked up in key_names.
 // "Alt+" sets the shift bit (0x1000) like "Shift+"; there is no alt bit. A name that is not found gives
@@ -911,28 +898,16 @@ ui_static *ui_window::parse_static(TextFile *tf, ui_element *parent)
     return st;
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define clear_bitmaps cpp_clear_bitmaps
-#endif
 // 0x52abc0  Confidence: exact.
 // Forgets the bitmaps without unlocking or releasing them.
 void ui_window::clear_bitmaps()
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef clear_bitmaps
-#endif
     if (mask_bm >= 0)
         mask_bm = -1;
     if (background_bm >= 0)
         background_bm = -1;
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define handle_arrow_key cpp_handle_arrow_key
-#endif
 // 0x52abf0  Confidence: likely (the distance expressions: the binary computes y - g->h - g->y + h; D15407: one
 // sw / sh pair for both branches gives the binary's frame slots; the registers of the left case still differ).
 // Arrow keys move the keyboard selection to the nearest gadget in that direction (ui_gadget find_nearest_*
@@ -941,10 +916,6 @@ void ui_window::clear_bitmaps()
 // the key if it was not an arrow, else 0.
 int ui_window::handle_arrow_key(int key)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef handle_arrow_key
-#endif
     int sw, sh;
     ui_nav_best_distance = 999999999;
     ui_nav_best_gadget = NULL;
@@ -1030,69 +1001,37 @@ int ui_window::handle_arrow_key(int key)
     return 0;
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define nav_up cpp_nav_up
-#endif
 // 0x52aea0  Confidence: exact.
 // With "+Allow wrap", a miss searches again from the bottom edge.
 void ui_window::nav_up(int px, int py)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef nav_up
-#endif
     if (first_gadget)
         first_gadget->find_nearest_up(px, py);
     if (!ui_nav_best_gadget && first_gadget && (flags & UI_WINDOW_ALLOW_WRAP))
         first_gadget->find_nearest_up(px, y + h - 1);
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define nav_down cpp_nav_down
-#endif
 // 0x52aef0  Confidence: exact.
 void ui_window::nav_down(int px, int py)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef nav_down
-#endif
     if (first_gadget)
         first_gadget->find_nearest_down(px, py);
     if (!ui_nav_best_gadget && first_gadget && (flags & UI_WINDOW_ALLOW_WRAP))
         first_gadget->find_nearest_down(px, y);
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define nav_left cpp_nav_left
-#endif
 // 0x52af40  Confidence: exact.
 void ui_window::nav_left(int px, int py)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef nav_left
-#endif
     if (first_gadget)
         first_gadget->find_nearest_left(px, py);
     if (!ui_nav_best_gadget && first_gadget && (flags & UI_WINDOW_ALLOW_WRAP))
         first_gadget->find_nearest_left(x + w - 1, py);
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define nav_right cpp_nav_right
-#endif
 // 0x52af90  Confidence: exact.
 void ui_window::nav_right(int px, int py)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef nav_right
-#endif
     if (first_gadget)
         first_gadget->find_nearest_right(px, py);
     if (!ui_nav_best_gadget && first_gadget && (flags & UI_WINDOW_ALLOW_WRAP))
@@ -1105,19 +1044,11 @@ void ui_stub_ret_52afe0()
 {
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define send_event cpp_send_event
-#endif
 // 0x52aff0  Confidence: exact (VC6 byte match; D15400: no return after the if, so a NULL callback returns the
 // tested pointer's EAX, whose AL is 0 = false; VC6 warns C4715).
 // Vtable slot 1. -99999 means "use the window's id".
 bool ui_window::send_event(int event, int value)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef send_event
-#endif
     if (value == UI_USE_ID)
         value = id;
     if (callback)
@@ -1126,14 +1057,7 @@ bool ui_window::send_event(int event, int value)
     return false;   // PLAIN_SOURCE (fixed and clang builds): VC6's AL here is 0; falling off is undefined
 #endif
 }
-#endif // RUST_UI_WINDOW_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_CD(ui_window)
-#define ui_window ui_window_ol_cpp
-#endif
 // 0x52b020  Confidence: exact (store order: the vtable store sits between the list and the other
 // fields in the binary).
 ui_window::ui_window()
@@ -1154,26 +1078,13 @@ ui_window::~ui_window()
 {
     dtor();
 }
-#ifdef RUST_OBJECT_LIFE
-#undef ui_window
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define init cpp_init
-#endif
 // 0x52b100  Confidence: unsure (the two list walks: each calls get_flags on every window and ignores
 // the result, so a window is always inserted last; the lost test was presumably "stop at the first modal
 // window").
 // A modal window clears the modeless flag and goes last. Otherwise the walk below ends at the sentinel.
 void ui_window::init(int x, int y, int w, int h, int id, int flags)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef init
-#endif
     ui_init();
     ui_element::init(1, x, y, w, h, id);
     if (flags & UI_WINDOW_MODAL)
@@ -1295,10 +1206,6 @@ void ui_window::load_table(const char *filename, int path_id)
     tf.Close();
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define dtor cpp_dtor
-#endif
 // 0x52b630  Confidence: exact (the unlink store order is read from the code; it may be an inline list
 // helper in the original).
 // Vtable slot 0 (ui_window__destroy). While ui_window::process runs it only sets UI_WINDOW_DESTROY and
@@ -1307,10 +1214,6 @@ void ui_window::load_table(const char *filename, int path_id)
 // released.
 void ui_window::dtor()
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef dtor
-#endif
     if (ui_window_processing) {
         flags |= UI_WINDOW_DESTROY;
         return;
@@ -1349,17 +1252,9 @@ void ui_window::dtor()
     ui_element::dtor();
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define get_flags cpp_get_flags
-#endif
 // 0x52b700  Confidence: exact.
 int ui_window::get_flags()
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef get_flags
-#endif
     return flags;
 }
 
@@ -1393,17 +1288,9 @@ ui_gadget *ui_window::get_mouse_over_gadget()
     return mouse_over;
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define contains_point cpp_contains_point
-#endif
 // 0x52b7c0  Confidence: exact.
 bool ui_window::contains_point(int px, int py)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef contains_point
-#endif
     if (!is_disabled()) {
         int dx = px - x;
         int dy = py - y;
@@ -1413,18 +1300,10 @@ bool ui_window::contains_point(int px, int py)
     return false;
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define gadget_at cpp_gadget_at
-#endif
 // 0x52b800  Confidence: exact.
 // The last top-level gadget that reports a hit wins.
 ui_gadget *ui_window::gadget_at(int px, int py)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef gadget_at
-#endif
     ui_gadget *found = NULL;
     for (ui_gadget *g = first_gadget; g; g = g->next_sibling) {
         ui_gadget *hit = g->hit_test(px, py);
@@ -1433,21 +1312,11 @@ ui_gadget *ui_window::gadget_at(int px, int py)
     }
     return found;
 }
-#endif // RUST_UI_WINDOW_RETIRED
 
-#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EDITOR_WORLD
-#define ui_window ui_window_eo_cpp
-#define find_gadget_by_id cpp_find_gadget_by_id
-#endif
 // 0x52b850  Confidence: exact.
 // The last gadget with that id wins; negative ids are never found.
 ui_gadget *ui_window::find_gadget_by_id(int id)
 {
-#ifdef RUST_EDITOR_WORLD
-#undef ui_window
-#undef find_gadget_by_id
-#endif
     ui_gadget *found = NULL;
     if (id < 0)
         return NULL;
@@ -1457,7 +1326,6 @@ ui_gadget *ui_window::find_gadget_by_id(int id)
     }
     return found;
 }
-#endif // RUST_EDITOR_WORLD_RETIRED
 
 // 0x52b890  Confidence: exact.
 ui_gadget *ui_window::find_gadget_by_name(const char *name)
@@ -1469,7 +1337,6 @@ ui_gadget *ui_window::find_gadget_by_name(const char *name)
     return NULL;
 }
 
-#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x52b8e0  Confidence: exact (the message and the path are this function's own literals; the
 // error macro repeats only DebugError).
 void ui_window::load_mask_bitmap(const char *name)
@@ -1516,19 +1383,11 @@ void ui_window::set_background_bitmap(int bm, const char *name)
     }
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define draw cpp_draw
-#endif
 // 0x52b9f0  Confidence: exact (switch on the border style; case order).
 // Background bitmap stretched over the window, else border style 1 (plain face), 2 (face and a 3-pixel
 // bevel) or 3 (face and three bevels). The callback gets events 0 and 1 around the gadgets.
 void ui_window::draw()
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef draw
-#endif
     if (is_disabled())
         return;
     gr::reset_clip();
@@ -1563,10 +1422,6 @@ void ui_window::draw()
     send_event(UI_EVENT_DRAW_END, UI_NO_ID);
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define process cpp_process
-#endif
 // 0x52bc20  Confidence: exact.
 // One frame of input. A hidden or disabled window only passes the key through its gadgets. Otherwise the
 // selection follows the mouse when it moved or a button was released; with "+Always a selection" the first
@@ -1575,10 +1430,6 @@ void ui_window::draw()
 // mouse clicks over the window are consumed.
 int ui_window::process(int key)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef process
-#endif
     bool update = false;
     ui_gadget *g;
 
@@ -1653,18 +1504,10 @@ int ui_window::process(int key)
     return key;
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define get_mask_pixel cpp_get_mask_pixel
-#endif
 // 0x52be90  Confidence: exact.
 // Mask byte under a screen point, -1 outside the window or without mask data.
 int ui_window::get_mask_pixel(int px, int py)
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef get_mask_pixel
-#endif
     if (mask_data) {
         int dx = px - x;
         int dy = py - y;
@@ -1674,64 +1517,35 @@ int ui_window::get_mask_pixel(int px, int py)
     return -1;
 }
 
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define is_hidden cpp_is_hidden
-#endif
 // 0x52bee0  Confidence: exact.
 // Hidden behind an enabled modal window that comes later in the list, or hidden itself.
 bool ui_window::is_hidden()
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef is_hidden
-#endif
     for (ui_window *win = next; win != &ui_window_sentinel; win = win->next) {
         if (!win->is_disabled() && (win->flags & UI_WINDOW_MODAL))
             return true;
     }
     return ui_element::is_hidden();
 }
-#endif // RUST_UI_WINDOW_RETIRED
 
-#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EDITOR_WORLD
-#define ui_window ui_window_eo_cpp
-#define is_shown cpp_is_shown
-#endif
 // 0x52bf30  Confidence: exact.
 bool ui_window::is_shown()
 {
-#ifdef RUST_EDITOR_WORLD
-#undef ui_window
-#undef is_shown
-#endif
     for (ui_window *win = next; win != &ui_window_sentinel; win = win->next) {
         if (!win->is_disabled() && (win->flags & UI_WINDOW_MODAL))
             return false;
     }
     return ui_element::is_shown();
 }
-#endif // RUST_EDITOR_WORLD_RETIRED
 
-#ifndef RUST_UI_WINDOW_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WINDOW
-#define ui_window ui_window_win_cpp
-#define is_disabled cpp_is_disabled
-#endif
 // 0x52bf80  Confidence: exact.
 // Vtable slot 4. Windows of another group (ui_push_group / ui_pop_group) count as disabled.
 bool ui_window::is_disabled()
 {
-#ifdef RUST_UI_WINDOW
-#undef ui_window
-#undef is_disabled
-#endif
     if (group != ui_group_depth)
         return true;
     return ui_element::is_disabled();
 }
-#endif // RUST_UI_WINDOW_RETIRED
 
 // 0x52bfa0  ui_slider::ui_slider - the implicit constructor (base constructor, then vtable 0x581dd0),
 //           emitted by `new ui_slider` in parse_slider. Compiler-generated, no source.

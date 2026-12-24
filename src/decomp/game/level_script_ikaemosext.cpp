@@ -16,14 +16,7 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 
-#ifdef RUST_LS_IONA
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_iona.md): the rename window. The level_script_table hooks are
-// defined as cpp_<name>; modern/rust_ls_iona.cpp defines the public names. Not original code.
-#define ls_ikaemosext_init cpp_ls_ikaemosext_init
-#define ls_ikaemosext_frame cpp_ls_ikaemosext_frame
-#endif
 
-#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f9e50  Confidence: exact. level_script_table init (stage 5).
 void ls_ikaemosext_init()
 {
@@ -39,4 +32,3 @@ void ls_ikaemosext_frame()
         script_play_cutscene("Nar-Ikaemos", 0);
     }
 }
-#endif // RUST_LS_IONA_RETIRED

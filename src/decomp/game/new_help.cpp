@@ -22,35 +22,12 @@
 #include "summoner/interface/new_help.h"
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
-// The Rust port, round 6 (ui_screens, src/rust/notes/ui_screens.md): with RUST_UI_SCREENS the four page functions are
-// not static (their C++ bodies are cpp_<name>, the glue modern/rust_ui_screens.cpp defines the public names, which
-// help_page_draw_table holds). Without the define nothing changes.
-#ifdef RUST_UI_SCREENS
-#define HELP_PAGE_STATIC
-void help_draw_page_mouse();
-void help_draw_page_keyboard1();
-void help_draw_page_keyboard2();
-void help_draw_page_automap();
-#else
 #define HELP_PAGE_STATIC static
-#endif
 
 // ---------------------------------------------------------------- .rdata (0x57edd0-0x57edff)
 // Per resolution_index: the help panel rectangle.
 struct help_point { int x, y; };
 struct help_rect_size { int w, h; };
-#ifdef RUST_UI_SCREENS
-// External linkage for the Rust (a namespace-scope const is internal in C++).
-extern const help_point help_origin[3];
-extern const help_rect_size help_size[3];
-#endif
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const help_point help_origin[3];
-extern const help_rect_size help_size[3];
-extern int help_paused_game;
-extern int help_page;
-extern int help_bkgrnd_bm;
-#else
 const help_point help_origin[3] = { { 35, 85 }, { 44, 106 }, { 56, 136 } };      // 0x57edd0
 const help_rect_size help_size[3] = { { 570, 332 }, { 713, 415 }, { 912, 531 } }; // 0x57ede8 (w, h)
 
@@ -58,7 +35,6 @@ const help_rect_size help_size[3] = { { 570, 332 }, { 713, 415 }, { 912, 531 } }
 int help_paused_game;   // 0x5bc91c bit 0: help_init paused the game; bit 1: opened from the main menu
 int help_page;          // 0x5bc920 0..3
 int help_bkgrnd_bm;     // 0x5bc924
-#endif   // data-to-rust
 
 // A reference to a localize_strings slot, so the tables follow a language change; binding the
 // references is what makes VC6 emit the init_strptrs_* dynamic initialisers (one per table, in
@@ -76,13 +52,6 @@ struct help_string {
 // 0x40bf30 init_strptrs_5bc928_thunk (jmp, static_initializers entry 15). Confidence: exact.
 // 0x40bf40 init_strptrs_5bc928: the 16 slot stores of the table below. Confidence: exact (VC6: the same stores in the same order, D6500).
 // 0x5bc928:
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern help_string help_mouse_lines[8][2];
-extern help_string help_camera_lines[3][2];
-extern help_string help_keyboard1_lines[13][2];
-extern help_string help_keyboard2_lines[10][2];
-extern help_string help_automap_lines[4][2];
-#else
 help_string help_mouse_lines[][2] = {
     { { XSTR("Left click and release", 835) },   { XSTR("Run to point", 836) } },
     { { XSTR("Left click and hold", 837) },      { XSTR("Move towards mouse cursor", 838) } },
@@ -147,14 +116,9 @@ help_string help_automap_lines[][2] = {
     { { XSTR("CTRL-Left Click", 903) },      { XSTR("Place user label", 904) } },
     { { XSTR("DEL", 905) },                  { XSTR("Delete selected label", 906) } },
 };
-#endif   // data-to-rust
 
 #define HELP_NUM_LINES(t) ((int)(sizeof(t) / sizeof(t[0])))
 
-#ifndef RUST_UI_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_SCREENS
-#define help_draw_page_mouse cpp_help_draw_page_mouse
-#endif
 // 0x40c2b0, help page 0. Confidence: exact (VC6 byte match) (fh kept in a stack slot, the loop step fh + 2 in ebp)
 HELP_PAGE_STATIC void help_draw_page_mouse()
 {
@@ -190,13 +154,7 @@ HELP_PAGE_STATIC void help_draw_page_mouse()
         y += fh + 2;
     }
 }
-#ifdef RUST_UI_SCREENS
-#undef help_draw_page_mouse
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_draw_page_keyboard1 cpp_help_draw_page_keyboard1
-#endif
 // 0x40c4a0, help page 1. Confidence: exact (VC6 byte match)
 HELP_PAGE_STATIC void help_draw_page_keyboard1()
 {
@@ -217,13 +175,7 @@ HELP_PAGE_STATIC void help_draw_page_keyboard1()
         y += fh + 2;
     }
 }
-#ifdef RUST_UI_SCREENS
-#undef help_draw_page_keyboard1
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_draw_page_keyboard2 cpp_help_draw_page_keyboard2
-#endif
 // 0x40c5b0, help page 2 (same title string as page 1). Confidence: exact (VC6 byte match)
 HELP_PAGE_STATIC void help_draw_page_keyboard2()
 {
@@ -244,13 +196,7 @@ HELP_PAGE_STATIC void help_draw_page_keyboard2()
         y += fh + 2;
     }
 }
-#ifdef RUST_UI_SCREENS
-#undef help_draw_page_keyboard2
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_draw_page_automap cpp_help_draw_page_automap
-#endif
 // 0x40c6c0, help page 3. Confidence: exact (VC6 byte match)
 HELP_PAGE_STATIC void help_draw_page_automap()
 {
@@ -271,17 +217,9 @@ HELP_PAGE_STATIC void help_draw_page_automap()
         y += fh + 2;
     }
 }
-#ifdef RUST_UI_SCREENS
-#undef help_draw_page_automap
-#endif
-#endif // RUST_UI_SCREENS_RETIRED
 
 // ---------------------------------------------------------------- .data (0x58ac48-0x58ac83)
 // Strings stored in reverse order ("demohelp1024.tga" 0x58ac60, "DemoHelp640.tga" 0x58ac74).
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const char *help_bkgrnd_names[2];
-extern void (*help_page_draw_table[4])();
-#else
 const char *help_bkgrnd_names[2] = { "DemoHelp640.tga", "demohelp1024.tga" };   // 0x58ac48
 void (*help_page_draw_table[4])() = {                                      // 0x58ac50
     help_draw_page_mouse,
@@ -289,24 +227,13 @@ void (*help_page_draw_table[4])() = {                                      // 0x
     help_draw_page_keyboard2,
     help_draw_page_automap,
 };
-#endif   // data-to-rust
 
-#ifndef RUST_UI_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_SCREENS
-#define help_reset_page cpp_help_reset_page
-#endif
 // 0x40c7d0, called from interface_load_all. Confidence: exact
 void help_reset_page()
 {
     help_page = 0;
 }
-#ifdef RUST_UI_SCREENS
-#undef help_reset_page
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_init cpp_help_init
-#endif
 // 0x40c7e0, screen 22 init; in_game is (previous screen != 14, the main menu). Confidence: exact
 void help_init(bool in_game)
 {
@@ -325,26 +252,14 @@ void help_init(bool in_game)
     }
     help_bkgrnd_bm = bm_load(help_bkgrnd_names[ui_hires], -1, -1);
 }
-#ifdef RUST_UI_SCREENS
-#undef help_init
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_leave cpp_help_leave
-#endif
 // 0x40c850, screen 22 leave. Confidence: exact
 void help_leave()
 {
     if (help_paused_game & 1)
         game_unpause();
 }
-#ifdef RUST_UI_SCREENS
-#undef help_leave
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_mouse_in_panel cpp_help_mouse_in_panel
-#endif
 // folded (0x4063a0, ui_return_true): the screen has no panel of its own, so its mouse_in_panel returns true;
 // the linker folded the identical copies into one (identical-code folding). interface_mouse_over_panel
 // calls each by name (D7903); name ours.
@@ -352,13 +267,7 @@ bool help_mouse_in_panel(int x, int y)
 {
     return true;
 }
-#ifdef RUST_UI_SCREENS
-#undef help_mouse_in_panel
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_frame cpp_help_frame
-#endif
 // 0x40c860, screen 22 per-frame input. Jump table 0x40c928 (4 targets), index bytes 0x40c938
 // for key - 1 in 0..0xd0. Case bodies are laid out ESC, previous, next, which gives the source
 // order; the ESC screen is an if / else of two calls (D6501). Confidence: exact (VC6 byte match)
@@ -408,13 +317,7 @@ int help_frame(int key)
     }
     return key;
 }
-#ifdef RUST_UI_SCREENS
-#undef help_frame
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_prev_page cpp_help_prev_page
-#endif
 // 0x40ca10. Confidence: exact
 void help_prev_page()
 {
@@ -422,13 +325,7 @@ void help_prev_page()
     if (help_page < 0)
         help_page = 3;
 }
-#ifdef RUST_UI_SCREENS
-#undef help_prev_page
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_next_page cpp_help_next_page
-#endif
 // 0x40ca30. Confidence: exact
 void help_next_page()
 {
@@ -436,13 +333,7 @@ void help_next_page()
     if (help_page == 4)
         help_page = 0;
 }
-#ifdef RUST_UI_SCREENS
-#undef help_next_page
-#endif
 
-#ifdef RUST_UI_SCREENS
-#define help_draw cpp_help_draw
-#endif
 // 0x40ca50, screen 22 draw. Confidence: exact (the order of the two local buffers and the
 // spelling of the y expression are guesses)
 void help_draw()
@@ -463,7 +354,3 @@ void help_draw()
     sprintf(page_text, XSTR("Page %d/%d", 912), help_page + 1, 4);
     gr_string(0x8000, y + fh + 2, page_text, -1, gr_string_mode);
 }
-#ifdef RUST_UI_SCREENS
-#undef help_draw
-#endif
-#endif // RUST_UI_SCREENS_RETIRED

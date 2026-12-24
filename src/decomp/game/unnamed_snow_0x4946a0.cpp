@@ -29,9 +29,6 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/os/console.h"
 #include "vsdk/math/vector.h"
-#ifdef RUST_SCENE_EFFECTS
-#include "engine/rust/scene_effects_rust.h"   // the reference classes of the windows below
-#endif
 
 // Flakes respawned per cell per second (scroll rows). A const variable, not a literal: fill_count divides
 // by it in memory (fdiv [0x581b0c]); VC6 turns a division by a literal into a multiplication (D10301).
@@ -39,24 +36,6 @@ const float snow_fall_rate = 2.6666667f;                      // 0x581b0c
 #define SNOW_FALL_RATE snow_fall_rate
 
 // ---- .bss / .data ----------------------------------------------------------------------------------
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern int snow_grid_x;
-extern int snow_grid_z;
-extern snow_cell snow_cell_records[SNOW_GRID][SNOW_GRID];
-extern vector3 snow_offsets[SNOW_FLAKES];
-extern float snow_camera_y;
-extern bool snow_reset_cells;
-extern snow_cell *snow_cells[SNOW_GRID][SNOW_GRID];
-extern snow_flake snow_cell_pool[SNOW_POOL_BLOCKS][SNOW_FLAKES];
-extern float snow_base_y;
-extern ubyte snow_cell_used[13];
-extern int snow_scroll_row;
-extern float snow_scroll_accum;
-extern bool snow_active;
-extern bool Snow_enabled;
-extern bool Snow_render;
-extern int snow_flake_bm;
-#else
 int snow_grid_x;                                              // 0x2444598
 int snow_grid_z;                                              // 0x244459c
 // 0x4946a0 init_empty_4946b0_thunk (jmp, static initialiser entry 269). Confidence: exact.
@@ -78,12 +57,7 @@ bool snow_active;                                             // 0x2451d78
 bool Snow_enabled = true;                                     // 0x59c5e8
 bool Snow_render = true;                                      // 0x59c5e9
 int snow_flake_bm = -1;                                       // 0x59c5ec
-#endif   // data-to-rust
 
-#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SCENE_EFFECTS
-#define snow_cell_alloc cpp_snow_cell_alloc
-#endif
 // 0x4946e0  Confidence: exact (VC6 byte match, cl 8966; was likely: the two loop guards on the block index). The
 // first free pool block.
 snow_flake *snow_cell_alloc()
@@ -104,13 +78,7 @@ snow_flake *snow_cell_alloc()
     }
     return NULL;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef snow_cell_alloc
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define snow_cell_free cpp_snow_cell_free
-#endif
 // 0x494730  Confidence: exact.
 void snow_cell_free(snow_flake *block)
 {
@@ -121,29 +89,14 @@ void snow_cell_free(snow_flake *block)
     int i = idx >> 3;
     snow_cell_used[i] = snow_cell_used[i] & ~mask;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef snow_cell_free
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define reset cpp_reset
-#define snow_cell snow_cell_se_cpp
-#endif
 // Folded: identical-code folding merged this body with conversation_reset_state (0x4dac10); snow_start
 // calls that copy. Confidence: likely.
 void snow_cell::reset()
 {
     flakes = NULL;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef reset
-#undef snow_cell
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define fill cpp_fill
-#define snow_cell snow_cell_se_cpp
-#endif
 // 0x494770  Confidence: exact (VC6 byte match, cl 8966; was likely: the origin as a vector3 local). The 32 flakes
 // from the top of the
 // visible range downwards along their fall direction (12 s to 0.375 s of fall), jittered +-5 m.
@@ -166,15 +119,7 @@ void snow_cell::fill()
         t -= 0.375f;
     }
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef fill
-#undef snow_cell
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define fill_count cpp_fill_count
-#define snow_cell snow_cell_se_cpp
-#endif
 // 0x4948a0  Confidence: exact. (n): n new flakes at the top, from the scroll row on (the step per
 // flake works out at 0.375 s, as in fill).
 void snow_cell::fill_count(int n)
@@ -196,15 +141,7 @@ void snow_cell::fill_count(int n)
         t -= step;
     }
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef fill_count
-#undef snow_cell
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define update cpp_update
-#define snow_cell snow_cell_se_cpp
-#endif
 // 0x4949f0  Confidence: exact (VC6 byte match, cl 8966; was likely: the box corners as two vector3 locals). A cell
 // outside the view gives
 // its block back; a visible one gets a block. True when the cell has no block afterwards.
@@ -228,14 +165,7 @@ bool snow_cell::update()
         flakes = snow_cell_alloc();
     return flakes == NULL;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef update
-#undef snow_cell
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define snow_start cpp_snow_start
-#endif
 // 0x494ab0  Confidence: likely (D14107: closer with a walking cell pointer and a next-row pointer, one swapped pair left; D17400: the outer test as an int compare gives the binary's jl; the 13-byte clear is memset expanded: three dwords and a byte).
 // ls_lenele3d_init, ls_lenele3a_init, ls_ionaext02_init.
 void snow_start()
@@ -265,26 +195,14 @@ void snow_start()
     snow_active = true;
     snow_reset_cells = true;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef snow_start
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define snow_stop cpp_snow_stop
-#endif
 // 0x494b80  Confidence: exact. The blocks are not given back (snow_start clears the bit map).
 void snow_stop()
 {
     if (snow_active)
         snow_active = false;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef snow_stop
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define snow_update cpp_snow_update
-#endif
 // 0x494ba0  Confidence: exact (VC6 8966 byte match, w1 / D11004: the centre cell snow_cells[7][7] is read again
 // for each test, not kept in a local; fvec.x / .z through float locals; the flake step indexes the cell
 // twice; the grid rounding as a conditional per axis). From
@@ -415,13 +333,7 @@ void snow_update(float frametime)
     snow_scroll_accum -= (float)n;
     snow_scroll_row = (snow_scroll_row + n) % SNOW_FLAKES;
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef snow_update
-#endif
 
-#ifdef RUST_SCENE_EFFECTS
-#define snow_render cpp_snow_render
-#endif
 // 0x495010  Confidence: exact. levelrender_render_scene.
 void snow_render()
 {
@@ -438,24 +350,12 @@ void snow_render()
         }
     }
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef snow_render
-#endif
-#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // ---- console commands -------------------------------------------------------------------------------
 // 0x4950b0 init_ccmd_snow_thunk (jmp, static initialiser entry 271). Confidence: exact.
 // 0x4950c0 init_ccmd_snow (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_snow;
-#else
 console_command ccmd_snow("snow", "Toggles Snow_enabled", cmd_snow);   // 0x2451d50
-#endif   // data-to-rust
 
-#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SCENE_EFFECTS
-#define cmd_snow cpp_cmd_snow
-#endif
 // 0x4950e0  Confidence: exact (the console's bool command macro).
 void cmd_snow()
 {
@@ -478,27 +378,11 @@ void cmd_snow()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef cmd_snow
-#endif
-#endif // RUST_SCENE_EFFECTS_RETIRED
 
 // 0x4951a0 init_ccmd_snow_render_thunk (jmp, static initialiser entry 272). Confidence: exact.
 // 0x4951b0 init_ccmd_snow_render (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_snow_render;
-#else
 console_command ccmd_snow_render("snow_render", "Toggles Snow_render", cmd_snow_render);   // 0x24445a0
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(snow)
-#endif
 
-#ifndef RUST_SCENE_EFFECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SCENE_EFFECTS
-#define cmd_snow_render cpp_cmd_snow_render
-#endif
 // 0x4951d0  Confidence: exact.
 void cmd_snow_render()
 {
@@ -521,7 +405,3 @@ void cmd_snow_render()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_SCENE_EFFECTS
-#undef cmd_snow_render
-#endif
-#endif // RUST_SCENE_EFFECTS_RETIRED

@@ -22,9 +22,6 @@
 // ---- .data ----------------------------------------------------------------------------------
 // Shift-JIS full-width forms of the printable ASCII chars 0x20..0x75 (0x8140 = ideographic space,
 // 0x824f.. = full-width digits, 0x8260.. = A-Z, 0x8281.. = a-u).
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern ushort wide_charmap_table[86];
-#else
 ushort wide_charmap_table[86] = {                // 0x5a783c
     0x8140, 0x8196, 0x817b, 0x8143, 0x817c, 0x8144, 0x815e, 0x824f, 0x8250, 0x8251, 0x8252, 0x8253,
     0x8254, 0x8255, 0x8256, 0x8257, 0x8258, 0x8146, 0x8147, 0x8171, 0x8181, 0x8172, 0x8148, 0x8197,
@@ -35,19 +32,7 @@ ushort wide_charmap_table[86] = {                // 0x5a783c
     0x8291, 0x8292, 0x8293, 0x8294, 0x8295, 0x8296, 0x8297, 0x8298, 0x8299, 0x829a, 0x816f, 0x8162,
     0x8170, 0x8150,
 };
-#endif   // data-to-rust
 
-#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-// The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported functions below are the C++
-// reference bodies, named cpp_<name> (engine/rust/parse_strings_rust.h); the public names are in
-// modern/rust_parse_strings.cpp. The two variadic functions stay C++ only.
-#ifdef RUST_PARSE_STRINGS
-#include "engine/rust/parse_strings_rust.h"
-#define is_blank cpp_is_blank
-#define trim_leading_whitespace cpp_trim_leading_whitespace
-#define trim_trailing_whitespace cpp_trim_trailing_whitespace
-#define trim_whitespace cpp_trim_whitespace
-#endif
 // 0x514ec0  Confidence: exact (VC6 byte match, match11; was likely) (the length is tested twice: an explicit empty test before the loop).
 bool is_blank(const char *s)
 {
@@ -114,12 +99,6 @@ void trim_whitespace(char *dest, const char *src, int max_length)
     dest[count] = '\0';
 }
 
-#ifdef RUST_PARSE_STRINGS
-#undef is_blank
-#undef trim_leading_whitespace
-#undef trim_trailing_whitespace
-#undef trim_whitespace
-#endif
 
 // 0x515030  Confidence: exact (VC6 byte match, match23; was likely; local names ours). "" literals 0x26b6390 / 0x26b6394, " " 0x5a78e8 /
 // 0x5a78ec. At least one space separates the label from the text.
@@ -180,22 +159,6 @@ void format_indented_column_b(char *dest, int indent, int width, const char *lab
     strcat(dest, text);
 }
 
-#ifdef RUST_PARSE_STRINGS
-#define int_to_string_with_commas cpp_int_to_string_with_commas
-#define gr_string_truncate_ellipsis cpp_gr_string_truncate_ellipsis
-#define strcat_char cpp_strcat_char
-#define stristr cpp_stristr
-#define strlwr cpp_strlwr
-#define strupr cpp_strupr
-#define int_to_string cpp_int_to_string
-#define int_to_hex_string cpp_int_to_hex_string
-#define float_to_string cpp_float_to_string
-#define byte_count_to_string cpp_byte_count_to_string
-#define vector3_to_string_buf cpp_vector3_to_string_buf
-#define ptr_to_hex_string cpp_ptr_to_hex_string
-#define string_to_wide_charmap cpp_string_to_wide_charmap
-#define wide_charmap_to_string cpp_wide_charmap_to_string
-#endif
 // 0x5152a0  Confidence: exact (VC6 byte match, m-1020 w11: `first` is the loop index, D12000). The second sign
 // test is a setne of neg: `neg != 0`.
 // Defect: a negative number whose digit count is a multiple of 3 gets a comma after the sign
@@ -424,20 +387,3 @@ void wide_charmap_to_string(char *dest, const ushort *src)
     dest[i] = '\0';
 }
 
-#ifdef RUST_PARSE_STRINGS
-#undef int_to_string_with_commas
-#undef gr_string_truncate_ellipsis
-#undef strcat_char
-#undef stristr
-#undef strlwr
-#undef strupr
-#undef int_to_string
-#undef int_to_hex_string
-#undef float_to_string
-#undef byte_count_to_string
-#undef vector3_to_string_buf
-#undef ptr_to_hex_string
-#undef string_to_wide_charmap
-#undef wide_charmap_to_string
-#endif
-#endif // RUST_PARSE_STRINGS_RETIRED

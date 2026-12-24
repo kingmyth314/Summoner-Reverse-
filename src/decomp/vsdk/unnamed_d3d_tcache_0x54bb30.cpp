@@ -22,7 +22,6 @@
 // position and reads tex_w texels per bitmap row. The mip level Lock has no DDLOCK_WAIT, and its failure
 // path leaks the top surface reference and leaves the bitmap locked.
 
-#ifndef RUST_GR_STUB_RETIRED   // link-build --retire gr_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -646,4 +645,3 @@ void gr_d3d_tcache_free(int bm)
 // 0x54d4f0 tcache_slot__is_bound: tcache_slot::is_bound (gr.h). Confidence: exact.
 // 0x54d530 tcache_slot__d3d_bind: d3d_tcache_slot::d3d_bind (gr_direct3d.h). Confidence: likely (store order).
 // 0x54d5a0 tcache_slot__invalidate_bitmap: tcache_slot::invalidate_bitmap (gr.h). Confidence: exact.
-#endif // RUST_GR_STUB_RETIRED

@@ -55,12 +55,6 @@ struct tutorial_entry {
     int y;                        // +0x1c
     int w;                        // +0x20
 };
-#ifdef RUST_SIDE_SCREENS
-// The layouts side_screens.rs mirrors (round 9): a page reference is one pointer; the 64-bit entry is 0x30 bytes.
-static_assert(sizeof(tutorial_str_ref) == sizeof(char **), "tutorial: tutorial_str_ref is one pointer");
-static_assert(sizeof(tutorial_entry) == 0x30 && __builtin_offsetof(tutorial_entry, num_pages) == 0x10
-              && __builtin_offsetof(tutorial_entry, w) == 0x28, "tutorial: tutorial_entry");
-#endif
 
 bool tutorial_cond_basic_controls();
 bool tutorial_cond_combat_part1();
@@ -68,45 +62,18 @@ bool tutorial_cond_combat_part2();
 bool tutorial_cond_sewer_flece();
 bool tutorial_cond_ring();
 void cmd_Ignore_tutorial();
-#ifdef RUST_SIDE_SCREENS
-// The public names the renamed bodies call (round 9: modern/rust_side_screens.cpp defines them).
-void tutorial_layout(int *x, int *y, int *w, int *h, int *offsets, int *lengths);
-bool tutorial_ok_hit_test();
-#endif
 
 // ---- .bss (0x5f9610-0x5f966f) ----------------------------------------------------------------------
 // The definition order below is the static-initialiser order (entries 83..89); .bss puts the console
 // command first.
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern console_command_t ccmd_Ignore_tutorial;
-#else
 console_command_t ccmd_Ignore_tutorial("Ignore_tutorial", "Toggles Ignore_tutorial", cmd_Ignore_tutorial); // 0x5f9610
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/tutorial.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(tutorial)
-#endif
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern bool tutorial_was_paused;
-extern int tutorial_page;
-extern bool tutorial_drawn;
-extern bool Ignore_tutorial;
-#else
 bool tutorial_was_paused;                                     // 0x5f961c
 int  tutorial_page;                                           // 0x5f9620
 bool tutorial_drawn;                                          // 0x5f9624 (*new*) set by tutorial_draw, never read
 bool Ignore_tutorial;                                         // 0x5f9625
-#endif   // data-to-rust
 
 // 0x42e630 init_strptrs_5f9628_thunk (jmp, static_initializers entry 83). Confidence: exact.
 // 0x42e640 init_strptrs_5f9628: the slot stores of the table below (0x5f9628). Confidence: likely (as new_help.cpp).
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern tutorial_str_ref tutorial_controls_pages[4];
-extern tutorial_str_ref tutorial_combat1_pages[4];
-extern tutorial_str_ref tutorial_combat2_pages[2];
-extern tutorial_str_ref tutorial_sewer_flece_pages[3];
-extern tutorial_str_ref tutorial_ring_pages[4];
-#else
 tutorial_str_ref tutorial_controls_pages[4] = {                                     // 0x5f9628 (*new*)
     { XSTR("Basic Controls\n\nWelcome to Summoner! This tutorial explain...", 913) },
     { XSTR("There are two ways to move in the world of Summoner. You can...", 915) },
@@ -142,18 +109,9 @@ tutorial_str_ref tutorial_ring_pages[4] = {
     { XSTR("You can have your summon banished in one of three ways. It c...", 930) },
     { XSTR("Be careful! If Joseph is ever defeated in battle the summon ...", 931) },
 };
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern tutorial_entry *tutorial_current;
-#else
 tutorial_entry *tutorial_current;                             // 0x5f966c 0 = no hint shown
-#endif   // data-to-rust
 
 // ---- .data (0x592a20-) -----------------------------------------------------------------------------
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern int tutorial_box_width[3];
-extern int tutorial_box_pos[3][TUTORIAL_NUM_ENTRIES][2];
-#else
 int tutorial_box_width[3] = { 480, 600, 768 };                                       // 0x592a20 (*new*)
 // [resolution_index][entry] x, y. Only the basic combat hint (entry 1) sits lower.
 int tutorial_box_pos[3][TUTORIAL_NUM_ENTRIES][2] = {                                 // 0x592a2c (*new*)
@@ -161,21 +119,13 @@ int tutorial_box_pos[3][TUTORIAL_NUM_ENTRIES][2] = {                            
     { { 75, 75 }, { 75, 250 }, { 75, 75 }, { 75, 75 }, { 75, 75 } },
     { { 96, 96 }, { 96, 320 }, { 96, 96 }, { 96, 96 }, { 96, 96 } },
 };
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int tutorial_unused_592aa4;
-#else
 int tutorial_unused_592aa4 = 0;                               // 0x592aa4 (*new*) never referenced (see NOTES)
-#endif   // data-to-rust
 // 0x42e750 init_tutorial_entries_thunk (jmp, entry 88). Confidence: exact.
 // 0x42e760 init_tutorial_entries: the run-time part of the table below. Confidence: likely.
 // 0x592aa8. The x / y / w members read resolution_index, so the table is initialised at run time from the
 // first of them on (init_tutorial_entries 0x42e760, thunk 0x42e750, entry 88): VC6 keeps the constant
 // prefix (entry 0 +0x00..+0x14) in .data and stores everything after it, constants included. Confidence:
 // likely (the store order of the initialiser is the compiler's).
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern tutorial_entry tutorial_entries[TUTORIAL_NUM_ENTRIES];
-#else
 tutorial_entry tutorial_entries[TUTORIAL_NUM_ENTRIES] = {
     { tutorial_cond_basic_controls, tutorial_controls_pages, 4, 3, 0, 0,
       tutorial_box_pos[resolution_index][0][0], tutorial_box_pos[resolution_index][0][1],
@@ -193,15 +143,10 @@ tutorial_entry tutorial_entries[TUTORIAL_NUM_ENTRIES] = {
       tutorial_box_pos[resolution_index][4][0], tutorial_box_pos[resolution_index][4][1],
       tutorial_box_width[resolution_index] },
 };
-#endif   // data-to-rust
 // 0x42e8e0 init_ccmd_Ignore_tutorial_thunk (jmp, entry 89). Confidence: exact.
 // 0x42e8f0 init_ccmd_Ignore_tutorial: the constructor call of ccmd_Ignore_tutorial. Confidence: exact
 //          (compiler-generated).
 
-#ifndef RUST_SIDE_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SIDE_SCREENS
-#define cmd_Ignore_tutorial cpp_cmd_Ignore_tutorial
-#endif
 // 0x42e910  Confidence: exact (the automap toggles' template).
 void cmd_Ignore_tutorial()
 {
@@ -224,13 +169,7 @@ void cmd_Ignore_tutorial()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef cmd_Ignore_tutorial
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_cond_basic_controls cpp_tutorial_cond_basic_controls
-#endif
 // 0x42e9d0  Confidence: exact. Half a second into the level after the intro.
 bool tutorial_cond_basic_controls()
 {
@@ -242,13 +181,7 @@ bool tutorial_cond_basic_controls()
     }
     return false;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_cond_basic_controls
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_cond_combat_part1 cpp_tutorial_cond_combat_part1
-#endif
 // 0x42ea40  Confidence: exact. The scout must be alive (type 5) and within 5 units.
 bool tutorial_cond_combat_part1()
 {
@@ -263,13 +196,7 @@ bool tutorial_cond_combat_part1()
     }
     return false;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_cond_combat_part1
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_cond_combat_part2 cpp_tutorial_cond_combat_part2
-#endif
 // 0x42ead0  Confidence: exact (VC6 byte match, match11; was likely) (the found test after the loop is duplicated as in status_init; the two
 // out-arguments of two_stage_get are bools by their stack slots +3 / +4). When the dead scout has finished
 // his death move, the door "invis-door01" is opened for good (two-stage state open, the lobj moved to the
@@ -305,13 +232,7 @@ bool tutorial_cond_combat_part2()
     }
     return true;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_cond_combat_part2
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_cond_sewer_flece cpp_tutorial_cond_sewer_flece
-#endif
 // 0x42ec00  Confidence: exact (VC6 byte match, match11; was likely) (loop exit duplicated as above).
 bool tutorial_cond_sewer_flece()
 {
@@ -330,13 +251,7 @@ bool tutorial_cond_sewer_flece()
     savegame_state.set_flag(cur_level_index, "sewer_flece_tutorial", 1);
     return true;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_cond_sewer_flece
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_cond_ring cpp_tutorial_cond_ring
-#endif
 // 0x42ec90  Confidence: exact.
 bool tutorial_cond_ring()
 {
@@ -347,25 +262,13 @@ bool tutorial_cond_ring()
     }
     return false;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_cond_ring
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_reset cpp_tutorial_reset
-#endif
 // 0x42ecf0  Confidence: exact. From interface_load_all.
 void tutorial_reset()
 {
     tutorial_current = 0;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_reset
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_show cpp_tutorial_show
-#endif
 // 0x42ed00  Confidence: exact.
 void tutorial_show(int entry)
 {
@@ -380,13 +283,7 @@ void tutorial_show(int entry)
     if (!tutorial_was_paused)
         game_pause(0, 0);
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_show
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_close cpp_tutorial_close
-#endif
 // 0x42ed90  Confidence: exact (tail jump to game_unpause).
 void tutorial_close()
 {
@@ -394,13 +291,7 @@ void tutorial_close()
     if (!tutorial_was_paused)
         game_unpause();
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_close
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_layout cpp_tutorial_layout
-#endif
 // 0x42edb0  Confidence: exact. The box rect of the current page; its height is the wrapped line count.
 void tutorial_layout(int *x, int *y, int *w, int *h, int *offsets, int *lengths)
 {
@@ -424,13 +315,7 @@ void tutorial_layout(int *x, int *y, int *w, int *h, int *offsets, int *lengths)
         *h = lines * font_h + 2 * (ui_frame_inset_y[resolution_index] + ui_frame_border[resolution_index]);
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_layout
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_ok_hit_test cpp_tutorial_ok_hit_test
-#endif
 // 0x42eea0  Confidence: exact. The whole box is the OK area.
 bool tutorial_ok_hit_test()
 {
@@ -441,13 +326,7 @@ bool tutorial_ok_hit_test()
     tutorial_layout(&x, &y, &w, &h, offsets, lengths);
     return point_in_rect(game_mouse_x, game_mouse_y, x, y, w, h);
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_ok_hit_test
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_frame cpp_tutorial_frame
-#endif
 // 0x42ef00  Confidence: exact (VC6 byte match, match11; was likely) (the Space test goes through a bool: sete / test).
 bool tutorial_frame(int key)
 {
@@ -490,13 +369,7 @@ bool tutorial_frame(int key)
     }
     return used;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_frame
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_draw cpp_tutorial_draw
-#endif
 // 0x42f020  Confidence: exact (VC6 byte match, match11; was likely) (tutorial_layout's code inlined by hand, not a call; line buffer size from
 // the frame).
 void tutorial_draw()
@@ -528,31 +401,15 @@ void tutorial_draw()
         tutorial_drawn = true;
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_draw
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_is_active cpp_tutorial_is_active
-#endif
 // 0x42f1c0  Confidence: exact.
 bool tutorial_is_active()
 {
     return tutorial_current != 0;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_is_active
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define tutorial_mouse_in_panel cpp_tutorial_mouse_in_panel
-#endif
 // 0x42f1d0  Confidence: exact (the same code as tutorial_is_active, not folded: the arguments are ignored).
 bool tutorial_mouse_in_panel(int x, int y)
 {
     return tutorial_current != 0;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef tutorial_mouse_in_panel
-#endif
-#endif // RUST_SIDE_SCREENS_RETIRED

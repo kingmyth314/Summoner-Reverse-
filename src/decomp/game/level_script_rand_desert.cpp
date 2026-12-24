@@ -15,17 +15,9 @@
 #include "engine/gamesound/gamesound.h"
 #include "levelscripts/level_scripts.h"
 
-#ifdef RUST_LS_WORLD
-// The Rust port, round 6 (src/rust/notes/ls_world.md): the rename window. Every function of the unit is defined as cpp_<name>;
-// the level_script_table hooks' public names are modern/rust_ls_world.cpp's (trace-only in the check build).
-#include "engine/rust/ls_world_rust.h"
-#define ls_rand_desert_init cpp_ls_rand_desert_init
-#endif
 
-#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f4910  Confidence: exact. level_script_table init: the music only.
 void ls_rand_desert_init()
 {
     level_music = music_find_by_name("rand-desert");
 }
-#endif // RUST_LS_WORLD_RETIRED

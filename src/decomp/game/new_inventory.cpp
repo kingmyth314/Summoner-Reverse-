@@ -65,55 +65,9 @@ struct inventory_view_offset {
     int  offset[3][2];        // +0x40 per resolution_index (the 1024 pair is 0, 0 in every entry)
 };
 
-#ifdef RUST_INVENTORY
-// The Rust port (round 8, src/rust/notes/inventory.md) reads these tables by name: a const at namespace scope has
-// internal linkage unless an extern declaration comes first. Not original source.
-extern const int inventory_hvyarmr_size[3][2];
-extern const int inventory_model_view_offset[3][9][2];
-extern const int inventory_heavy_armor_offset[3][2];
-extern const inventory_view_offset inventory_view_offsets[NUM_VIEW_OFFSETS];
-extern const int inventory_list_pos[3][2];
-extern const int inventory_list_width[3];
-extern const int inventory_page_size[3];
-extern const int inventory_scrollbar_track[3][2];
-extern const int inventory_scrollbar_track_h[3];
-extern const int inventory_gold_pos[3][2];
-#endif
 
 // ---- .rdata --------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024). All names here are *new* (sum.symbols has none).
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const int inventory_hvyarmr_size[3][2];
-extern const int inventory_model_view_offset[3][9][2];
-extern const int inventory_heavy_armor_offset[3][2];
-extern const inventory_view_offset inventory_view_offsets[NUM_VIEW_OFFSETS];
-extern const int inventory_list_pos[3][2];
-extern const int inventory_list_width[3];
-extern const int inventory_page_size[3];
-extern const int inventory_scrollbar_track[3][2];
-extern const int inventory_scrollbar_track_h[3];
-extern const int inventory_gold_pos[3][2];
-extern ui_button_def inventory_button_defs[INVENTORY_NUM_BUTTONS];
-extern const char *inventory_scrollbar_names[2];
-extern int inventory_scroll_pos;
-extern int inventory_pressed_button;
-extern int inventory_scrollbar_w;
-extern int inventory_scrollbar_h;
-extern new_icam_table inventory_cameras;
-extern int inventory_item_actions[5];
-extern int inventory_drag_start_mouse_y;
-extern int inventory_row_count;
-extern bool inventory_selection_is_list_row;
-extern int inventory_saved_view_x;
-extern int inventory_saved_view_y;
-extern char *inventory_action_menu_strings[5];
-extern int inventory_mouse_mode;
-extern int inventory_item_action_count;
-extern int inventory_scrollbar_bm;
-extern int inventory_scrollbar_bm_w;
-extern int inventory_scrollbar_bm_h;
-extern int inventory_selected_row;
-#else
 const int inventory_hvyarmr_size[3][2]   = { { 108, 153 }, { 135, 191 }, { 173, 245 } };  // 0x57f040 hot spot 27 w, h
 // 0x57f058: paper-doll model offset per equipment index (inventory_model_view_begin, preview_view_begin).
 const int inventory_model_view_offset[3][9][2] = {
@@ -246,23 +200,7 @@ int inventory_scrollbar_bm;                                   // 0x5c0fec
 int inventory_scrollbar_bm_w;                                 // 0x5c0ff0
 int inventory_scrollbar_bm_h;                                 // 0x5c0ff4
 int inventory_selected_row;                                   // 0x5c0ff8 visible row, -1
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern RealtimeTimer inventory_repeat_timer;
-#else
 RealtimeTimer inventory_repeat_timer;                         // 0x5c0ffc
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int inventory_drag_start_thumb_y;
-extern bool inventory_item_action_enabled[5];
-extern bool inventory_scrollbar_visible;
-extern int inventory_paused_game;
-extern int inventory_scrollbar_x;
-extern int inventory_scrollbar_y;
-extern bool inventory_open_mode;
-extern ui_button_state inventory_buttons[INVENTORY_NUM_BUTTONS];
-extern inventory_str_ref inventory_action_strings[5];
-#else
 int inventory_drag_start_thumb_y;                             // 0x5c1000 holds the thumb y at drag start (see NOTES)
 bool inventory_item_action_enabled[5];                        // 0x5c1004
 bool inventory_scrollbar_visible;                             // 0x5c1009
@@ -277,7 +215,6 @@ inventory_str_ref inventory_action_strings[5] = {
     { XSTR("Info", 692) }, { XSTR("Identify", 693) }, { XSTR("Use", 694) }, { XSTR("Destroy", 695) },
     { XSTR("Cancel", 696) },
 };
-#endif   // data-to-rust
 
 // The show_ui command (ccmd_show_ui, its initialiser 0x414c80 / 0x414c90 and cmd_show_ui 0x414cb0) is in
 // game/unnamed_interface_0x411270.cpp (decomp48): the object at 0x5bd780 lies in that unit's .bss, its
@@ -295,22 +232,12 @@ inventory_str_ref inventory_action_strings[5] = {
 // 0x414db0 init_realtimetimer_5c0ffc (inventory_repeat_timer: mov ecx, 0x5c0ffc / jmp RealtimeTimer::RealtimeTimer).
 //          Confidence: exact.
 
-#ifndef RUST_INVENTORY_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_INVENTORY
-#define inv_cameras_parse_table cpp_inv_cameras_parse_table
-#endif
 // 0x414dc0  Confidence: exact.
 void inv_cameras_parse_table()
 {
     new_icam_load(&inventory_cameras, "inv_cameras.tbl");
 }
-#ifdef RUST_INVENTORY
-#undef inv_cameras_parse_table
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_load_bitmaps cpp_inventory_load_bitmaps
-#endif
 // 0x414de0  Confidence: exact (VC6 byte match, m-1020b w15; D13901: journal_load_bitmaps' button and def
 // pointers b / d, which keep &b->w / &b->h in the frame; the i == 0 test is skipped from the i == 27
 // branch, read as jump threading of a test after the if / else). Hot spot 27 (the heavy armour outline) takes
@@ -358,13 +285,7 @@ void inventory_load_bitmaps()
     inventory_scrollbar_bm_w = (int)(inventory_scrollbar_bm_w * scale);
     inventory_scrollbar_bm_h = (int)(inventory_scrollbar_bm_h * scale);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_load_bitmaps
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_init cpp_inventory_init
-#endif
 // 0x414fc0  Confidence: exact (as status_init / buysell_init: the found test after the loop survives as a
 // dead compare). Without a character the first usable party member (type 7, no flag 0x108) is shown.
 void inventory_init(bool open_mode)
@@ -410,13 +331,7 @@ void inventory_init(bool open_mode)
     inventory_update_category_buttons();
     inventory_update_scrollbar();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_init
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_page_in_equipped cpp_inventory_page_in_equipped
-#endif
 // 0x4150c0  Confidence: exact (the loop runs on a pointer into equip_page_slots; the index tests become
 // pointer compares). Weapon and shield go to the two paging slots of the hero, the rest to fixed slots.
 void inventory_page_in_equipped()
@@ -436,13 +351,7 @@ void inventory_page_in_equipped()
             item_page_in(INV_EQUIP(c, i)->type - item_types, equip_page_slots[i], 0);
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_page_in_equipped
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_update_species_tab cpp_inventory_update_species_tab
-#endif
 // 0x415180  Confidence: exact (jump table 0x415210). Same as status_update_species_tab.
 void inventory_update_species_tab()
 {
@@ -468,13 +377,7 @@ void inventory_update_species_tab()
         }
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_update_species_tab
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_update_category_buttons cpp_inventory_update_category_buttons
-#endif
 // 0x415220  Confidence: exact (a switch on the loop index over all 45 records, jump table 0x4153a8 / index
 // bytes 0x4153c0 for i - 28, as buysell_update_category_buttons). Despite the name it only updates the
 // category icons: a category with no entry hides its "Active" icon and disables its hot spot.
@@ -530,13 +433,7 @@ void inventory_update_category_buttons()
         }
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_update_category_buttons
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_category_first_index cpp_inventory_category_first_index
-#endif
 // 0x4153d0  Confidence: exact (loop shape). First party inventory index of the category, -1. In open mode
 // only unidentified items count, but the index returned is still a party inventory index, not a row of the
 // unidentified-only list (so the category jumps can scroll to the wrong row there; behaviour of the binary).
@@ -572,13 +469,7 @@ int inventory_category_first_index(int category)
     }
     return party_inventory_find_first_in_category(category, party_inventory, party_inventory_count);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_category_first_index
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_update_scrollbar cpp_inventory_update_scrollbar
-#endif
 // 0x415470  Confidence: exact (as buysell_update_scrollbar: the second test is on the row count, always
 // > 0 there). Thumb x / y / w / h from the track and page / rows.
 void inventory_update_scrollbar()
@@ -610,13 +501,7 @@ void inventory_update_scrollbar()
                                       * (float)inventory_scrollbar_track_h[resolution_index] + 0.5f);
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_update_scrollbar
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_update_trade_buttons cpp_inventory_update_trade_buttons
-#endif
 // 0x415580  Confidence: exact (same code as status_update_member_buttons). Despite the name: the previous /
 // next member arrows (9, 11), enabled with more than one member (the summon not counted) in single player.
 void inventory_update_trade_buttons()
@@ -633,13 +518,7 @@ void inventory_update_trade_buttons()
         inventory_buttons[11].flags |= 4;
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_update_trade_buttons
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_update_equip_slots cpp_inventory_update_equip_slots
-#endif
 // 0x4155f0  Confidence: exact (VC6 byte match, m-1020: the equipment[8] test is written in both branches of the
 // equipment[7] test, the binary has two copies; the store order with no character follows the equipment order; written as
 // one statement per hot spot). An empty slot disables its hot spot. Heavy armour (ItemType slot 8 in
@@ -717,13 +596,7 @@ void inventory_update_equip_slots()
             inventory_buttons[19].flags |= 4;
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_update_equip_slots
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_count_rows cpp_inventory_count_rows
-#endif
 // 0x415850  Confidence: exact. Despite the name: the row count of the list (all items, or the unidentified
 // ones in open mode).
 void inventory_count_rows()
@@ -738,13 +611,7 @@ void inventory_count_rows()
         inventory_row_count = party_inventory_count;
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_count_rows
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_leave cpp_inventory_leave
-#endif
 // 0x4158b0  Confidence: exact.
 void inventory_leave()
 {
@@ -755,13 +622,7 @@ void inventory_leave()
     if (inventory_paused_game & 4)
         shop_set_shopkeeper_from_char(0);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_leave
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_mouse_in_panel cpp_inventory_mouse_in_panel
-#endif
 // folded (0x4063a0, ui_return_true): the screen has no panel of its own, so its mouse_in_panel returns true;
 // the linker folded the identical copies into one (identical-code folding). interface_mouse_over_panel
 // calls each by name (D7903); name ours.
@@ -769,13 +630,7 @@ bool inventory_mouse_in_panel(int x, int y)
 {
     return true;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_mouse_in_panel
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_frame cpp_inventory_frame
-#endif
 // 0x4158f0  Confidence: exact (jump table 0x415984). Screen 1 per-frame input.
 int inventory_frame(int key)
 {
@@ -809,13 +664,7 @@ int inventory_frame(int key)
     }
     return key;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_frame
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_handle_click cpp_inventory_handle_click
-#endif
 // 0x4159a0  Confidence: likely (the many return tails are VC6's; key jump table 0x415fd4, index bytes
 // 0x415fe8 for key - 1 in 0..0x2f; d / b pointer locals: closer, not a match, D14801). Buttons and paper-doll hot spots, thumb, list rows, keys, mouse wheel.
 // Hot spot: double click shows the item info, press starts dragging it (mode 5; not the weapon), right click
@@ -987,13 +836,7 @@ int inventory_handle_click(int key)
         inventory_page_down();
     return key;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_handle_click
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_get_list_item cpp_inventory_get_list_item
-#endif
 // 0x416020  Confidence: exact. Open mode counts only unidentified items.
 party_inventory_entry *inventory_get_list_item(int row)
 {
@@ -1012,13 +855,7 @@ party_inventory_entry *inventory_get_list_item(int row)
         return 0;
     return &party_inventory[row];
 }
-#ifdef RUST_INVENTORY
-#undef inventory_get_list_item
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_equip_index_for_button cpp_inventory_equip_index_for_button
-#endif
 // 0x416090  Confidence: exact (jump table 0x4160dc; case 27 shares case 18's body). Despite the name: the
 // paper-doll hot-spot button (18-27) to the equipment index, -1.
 int inventory_equip_index_for_button(int button)
@@ -1046,13 +883,7 @@ int inventory_equip_index_for_button(int button)
     }
     return -1;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_equip_index_for_button
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_update_item_buttons cpp_inventory_update_item_buttons
-#endif
 // 0x416110  Confidence: exact (the open-mode test before the destroy action is jump-threaded from the first
 // one). Actions: 0 info (identified) or 1 identify (enabled when someone can), 2 use (magic info), 3 destroy
 // (list items only, not in open mode), 4 cancel.
@@ -1081,13 +912,7 @@ void inventory_update_item_buttons(item_info *item, bool from_list)
     inventory_item_action_enabled[inventory_item_action_count] = 1;
     inventory_item_action_count++;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_update_item_buttons
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_can_identify cpp_inventory_can_identify
-#endif
 // 0x416200  Confidence: exact. Characters with flags 0x82 (0x8a outside level 4) cannot identify. Open mode:
 // only status_character; else anyone in the party.
 bool inventory_can_identify()
@@ -1106,13 +931,7 @@ bool inventory_can_identify()
     }
     return false;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_can_identify
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_hover_tooltips cpp_inventory_hover_tooltips
-#endif
 // 0x416290  Confidence: exact (VC6 byte match, w7: the tooltip reads the button through an element pointer)
 // (jump table 0x416500 for button - 18). Hot spots show the equipped item's name,
 // the category hot spots the category name; nothing is drawn here.
@@ -1182,13 +1001,7 @@ void inventory_hover_tooltips(int button)
         ui_tooltip_set(b->x, b->y, b->w, b->h, text);
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_hover_tooltips
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_show_item_info cpp_inventory_show_item_info
-#endif
 // 0x416560  Confidence: exact. The selected list row's item, or the pressed hot spot's equipped item.
 void inventory_show_item_info()
 {
@@ -1209,13 +1022,7 @@ void inventory_show_item_info()
     if (item)
         item_info_popup_open_item(item);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_show_item_info
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_page_up cpp_inventory_page_up
-#endif
 // 0x4165c0  Confidence: exact (VC6 byte match, w7 / D10600: `-=` then the clamp at 0 as `&= (pos <= 0) - 1`).
 void inventory_page_up()
 {
@@ -1225,13 +1032,7 @@ void inventory_page_up()
         inventory_update_scrollbar();
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_page_up
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_page_down cpp_inventory_page_down
-#endif
 // 0x4165f0  Confidence: exact.
 void inventory_page_down()
 {
@@ -1247,13 +1048,7 @@ void inventory_page_down()
         inventory_update_scrollbar();
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_page_down
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_button_action cpp_inventory_button_action
-#endif
 // 0x416620  Confidence: exact (jump table 0x416784, index bytes 0x4167b8 for id - 6). id = HiLite + 1.
 void inventory_button_action(int id)
 {
@@ -1308,13 +1103,7 @@ void inventory_button_action(int id)
         break;
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_button_action
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_goto_other_screen cpp_inventory_goto_other_screen
-#endif
 // 0x4167e0  Confidence: exact (two has-owner calls, so the game_flags test is the outer one). The left arrow:
 // the shop when a shopkeeper is set, else the journal in single player, the Character screen in multiplayer.
 void inventory_goto_other_screen()
@@ -1332,50 +1121,26 @@ void inventory_goto_other_screen()
             interface_set_screen(2, 0);
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_goto_other_screen
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_goto_status cpp_inventory_goto_status
-#endif
 // 0x416840  Confidence: exact.
 void inventory_goto_status()
 {
     inventory_paused_game &= ~6;
     interface_set_screen(2, 0);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_goto_status
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_prev_member cpp_inventory_prev_member
-#endif
 // 0x416860  Confidence: exact.
 void inventory_prev_member()
 {
     statscreen_show_prev_member(1);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_prev_member
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_next_member cpp_inventory_next_member
-#endif
 // 0x416870  Confidence: exact.
 void inventory_next_member()
 {
     statscreen_show_next_member(1);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_next_member
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_scroll_up cpp_inventory_scroll_up
-#endif
 // 0x416880  Confidence: exact.
 void inventory_scroll_up()
 {
@@ -1384,13 +1149,7 @@ void inventory_scroll_up()
         inventory_update_scrollbar();
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_scroll_up
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_scroll_down cpp_inventory_scroll_down
-#endif
 // 0x4168a0  Confidence: exact.
 void inventory_scroll_down()
 {
@@ -1399,13 +1158,7 @@ void inventory_scroll_down()
         inventory_update_scrollbar();
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_scroll_down
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_goto_category0 cpp_inventory_goto_category0
-#endif
 // 0x4168d0 .. 0x4169d0: scroll to the first entry of a category (0 weapons .. 4 misc), kept a page from the
 // end. Five copies of the same code. Confidence: exact (one call each, so the first index is a local).
 void inventory_goto_category0()
@@ -1415,13 +1168,7 @@ void inventory_goto_category0()
     inventory_scroll_pos = max(pos, 0);
     inventory_update_scrollbar();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_goto_category0
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_goto_category1 cpp_inventory_goto_category1
-#endif
 // 0x416910  Confidence: exact (as inventory_goto_category0).
 void inventory_goto_category1()
 {
@@ -1430,13 +1177,7 @@ void inventory_goto_category1()
     inventory_scroll_pos = max(pos, 0);
     inventory_update_scrollbar();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_goto_category1
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_goto_category2 cpp_inventory_goto_category2
-#endif
 // 0x416950  Confidence: exact (as inventory_goto_category0).
 void inventory_goto_category2()
 {
@@ -1445,13 +1186,7 @@ void inventory_goto_category2()
     inventory_scroll_pos = max(pos, 0);
     inventory_update_scrollbar();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_goto_category2
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_goto_category3 cpp_inventory_goto_category3
-#endif
 // 0x416990  Confidence: exact (as inventory_goto_category0).
 void inventory_goto_category3()
 {
@@ -1460,13 +1195,7 @@ void inventory_goto_category3()
     inventory_scroll_pos = max(pos, 0);
     inventory_update_scrollbar();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_goto_category3
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_goto_category4 cpp_inventory_goto_category4
-#endif
 // 0x4169d0  Confidence: exact (as inventory_goto_category0).
 void inventory_goto_category4()
 {
@@ -1475,25 +1204,13 @@ void inventory_goto_category4()
     inventory_scroll_pos = max(pos, 0);
     inventory_update_scrollbar();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_goto_category4
-#endif
 
-#ifdef RUST_INVENTORY
-#define interface_close_screen cpp_interface_close_screen
-#endif
 // 0x416a10  Confidence: exact. Shared by the close buttons of many screens.
 void interface_close_screen()
 {
     interface_set_screen(0, 0);
 }
-#ifdef RUST_INVENTORY
-#undef interface_close_screen
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_update_buttons cpp_inventory_update_buttons
-#endif
 // 0x416a20  Confidence: exact (buysell_update_buttons template). Mouse mode 1: the action fires on release
 // over the button unless the repeat timer runs, and repeats every 100 ms while held.
 void inventory_update_buttons()
@@ -1518,13 +1235,7 @@ void inventory_update_buttons()
     }
     inventory_mouse_mode = 0;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_update_buttons
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_drag_scrollbar cpp_inventory_drag_scrollbar
-#endif
 // 0x416af0  Confidence: exact. The
 // stored start values: see NOTES (the two sum.symbols names are swapped).
 void inventory_drag_scrollbar()
@@ -1541,13 +1252,7 @@ void inventory_drag_scrollbar()
     if (!mouse_is_down(0))
         inventory_mouse_mode = 0;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_drag_scrollbar
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_popup_result cpp_inventory_popup_result
-#endif
 // 0x416b80  Confidence: exact (VC6 byte match, D18501: jump table 0x416bfc; every case ends in a break to one
 // `return key`, with separate case 4 and default bodies and the negative choice returned first).
 // Mouse mode 3: -1 still open, -2 cancelled (the key is eaten).
@@ -1590,13 +1295,7 @@ int inventory_popup_result(int key)
     }
     return key;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_popup_result
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_use_selected_item cpp_inventory_use_selected_item
-#endif
 // 0x416c10  Confidence: exact (the slot switch of inventory_equip_index_for_button is written out again here,
 // jump table 0x416d98; D14800: the list branch tests self_only first and then flags 4 / 2 as an if / else-if
 // chain without returns, like the equipped branch, and the row index is a local).
@@ -1682,13 +1381,7 @@ void inventory_use_selected_item()
         }
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_use_selected_item
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_use_list_item_begin cpp_inventory_use_list_item_begin
-#endif
 // 0x416dc0  Confidence: exact (the charge effect is re-read after ui_clear_pick_overrides, so it is not a
 // local). Starts targeting with a list item's spell: pick radius from the spell, spell 0x1d (centred on the
 // character) also fixes the world pick at cur_character; flags 2 / 4 hand over to the HUD target modes 0 / 1,
@@ -1725,13 +1418,7 @@ void inventory_use_list_item_begin(party_inventory_entry *entry)
     AI_GOAL_M(cur_character)->add_cast_spell(spell, 999999);
     world_pick_set_skill_filter(spell);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_use_list_item_begin
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_use_equipped_item_begin cpp_inventory_use_equipped_item_begin
-#endif
 // 0x416eb0  Confidence: exact (VC6 byte match) (as inventory_use_list_item_begin). The same for status_character's
 // equipped item in the slot.
 void inventory_use_equipped_item_begin(int slot)
@@ -1768,13 +1455,7 @@ void inventory_use_equipped_item_begin(int slot)
     AI_GOAL_M(cur_character)->add_cast_spell(spell, 999999);
     world_pick_set_skill_filter(spell);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_use_equipped_item_begin
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_identify_item cpp_inventory_identify_item
-#endif
 // 0x416fb0  Confidence: exact (VC6 byte match, D18500: the clamp at 0 through `int *pp = &pos`). Was likely (the "== true" on GameTimer::elapsed is read from cmp al, 1). The party member
 // with the best identify skill whose identify cooldown has run out tries it; success opens the item info
 // (open mode drops the row), failure shows "Couldn't identify item.".
@@ -1823,13 +1504,7 @@ void inventory_identify_item()
                                                   // "Failure", "Couldn't identify item."
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_identify_item
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_confirm_destroy cpp_inventory_confirm_destroy
-#endif
 // 0x417110  Confidence: exact.
 void inventory_confirm_destroy()
 {
@@ -1841,26 +1516,14 @@ void inventory_confirm_destroy()
                         inventory_confirm_destroy_cb, 0);   // "Warning", "Destroy item?"
     inventory_mouse_mode = 0;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_confirm_destroy
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_confirm_destroy_cb cpp_inventory_confirm_destroy_cb
-#endif
 // 0x417160  Confidence: exact (the call is a tail jump).
 void inventory_confirm_destroy_cb(int button)
 {
     if (button == 0)
         inventory_destroy_selected_item();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_confirm_destroy_cb
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_destroy_selected_item cpp_inventory_destroy_selected_item
-#endif
 // 0x417170  Confidence: exact (VC6 byte match, D18500 applied after the round, as W4 suggested; D17601 scroll first). Was likely (item_can_destroy is called twice on the same item; written as two tests).
 // One unit of a stack goes; the last one removes the entry. The row is used as the party inventory index
 // (right outside open mode, the only mode that offers destroy).
@@ -1890,13 +1553,7 @@ void inventory_destroy_selected_item()
         entry->count--;
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_destroy_selected_item
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_drag_to_equip cpp_inventory_drag_to_equip
-#endif
 // 0x417220  Confidence: likely (local order; jump table 0x417478 on ItemType slot 0..9; D20804: case 6 / 8 jumps
 // to case 7's "27" block, as the binary's shared tail, and the default's `n = 0` (n is still 0 there) gives n
 // ESI and entry EDI as the binary; left: that store, which the binary does not have). Mouse mode 4: the
@@ -1995,13 +1652,7 @@ void inventory_drag_to_equip()
         }
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_drag_to_equip
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_equip_item cpp_inventory_equip_item
-#endif
 // 0x4174a0  Confidence: exact (VC6 byte match, D18500: the clamp at 0 through `int *pp = &pos`). Was likely (VC6 reuses the two parameter slots for old1 / old2). A stack gives one new
 // item; a single item moves from the list. What the slot held (and a conflicting slot) goes back to the list.
 // A weapon (ItemType kind 0) reloads the statscreen animation.
@@ -2049,13 +1700,7 @@ void inventory_equip_item(int slot, party_inventory_entry *entry)
     inventory_update_category_buttons();
     inventory_update_scrollbar();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_equip_item
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_drag_from_equip cpp_inventory_drag_from_equip
-#endif
 // 0x417630  Confidence: exact. Mouse mode 5: a ring dropped on the other ring slot swaps the rings; anything
 // released outside its own hot spot is unequipped into the list.
 void inventory_drag_from_equip()
@@ -2085,13 +1730,7 @@ void inventory_drag_from_equip()
         }
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_drag_from_equip
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_unequip_item cpp_inventory_unequip_item
-#endif
 // 0x417740  Confidence: exact.
 void inventory_unequip_item(int slot)
 {
@@ -2104,13 +1743,7 @@ void inventory_unequip_item(int slot)
     if (game_flags & 2)
         mp_send_unequip_item(status_character, slot);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_unequip_item
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_swap_rings cpp_inventory_swap_rings
-#endif
 // 0x417790  Confidence: exact (the final "ring1 || ring2" test is jump-threaded into the ring 1 branch).
 // Despite the name: swaps the two rings (equipment 1 and 2); anything character_equip_item hands back is freed.
 void inventory_swap_rings()
@@ -2136,13 +1769,7 @@ void inventory_swap_rings()
     if (ring1 || ring2)
         inventory_update_equip_slots();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_swap_rings
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_draw cpp_inventory_draw
-#endif
 // 0x417860  Confidence: exact. Screen 1 draw: buttons, list, scrollbar, party gold, equipped item models,
 // character model, then the popup or the drag preview of the mouse mode, the item info popup.
 void inventory_draw()
@@ -2179,13 +1806,7 @@ void inventory_draw()
     if (item_info_popup_is_active())
         item_info_popup_render();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_draw
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_draw_list_rows cpp_inventory_draw_list_rows
-#endif
 // 0x417950  Confidence: exact (VC6 byte match, m-1020: the row clamp as an if / else of two assignments
 // from the globals; locals declared at the top; local layout: one 64-byte buffer for the name and the count, as in
 // buysell_draw_item_list). Despite the name: all visible rows, name left and stack count right-aligned.
@@ -2219,13 +1840,7 @@ void inventory_draw_list_rows()
         y += fh;
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_draw_list_rows
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_set_row_color cpp_inventory_set_row_color
-#endif
 // 0x417a60  Confidence: exact (the category test is read as a small switch: < 0, <= 1, == 3). Selected row
 // highlighted, unidentified blue, weapons / armour / jewelry the character cannot equip red, else text.
 void inventory_set_row_color(int row)
@@ -2253,13 +1868,7 @@ void inventory_set_row_color(int row)
     }
     gr_set_color_ptr(&ui_color_text);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_set_row_color
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_draw_scrollbar cpp_inventory_draw_scrollbar
-#endif
 // 0x417b10  Confidence: exact (same as buysell / journal: whole tiles, then one tile flush with the end).
 void inventory_draw_scrollbar()
 {
@@ -2273,13 +1882,7 @@ void inventory_draw_scrollbar()
     ui_bitmap_scaled(inventory_scrollbar_bm, inventory_scrollbar_x,
                      inventory_scrollbar_y - inventory_scrollbar_bm_h + inventory_scrollbar_h, gr_bitmap_wrap_mode);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_draw_scrollbar
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_draw_item_model cpp_inventory_draw_item_model
-#endif
 // 0x417bc0  Confidence: exact (status_character->equipment[i] is re-read for the view offset, so the item
 // is not a local; the mesh is). Each equipped item with a paged mesh in its paper-doll slot.
 void inventory_draw_item_model()
@@ -2303,13 +1906,7 @@ void inventory_draw_item_model()
         }
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_draw_item_model
-#endif
 
-#ifdef RUST_INVENTORY
-#define ui_render_item_mesh cpp_ui_render_item_mesh
-#endif
 // 0x417c50  Confidence: exact (VC6 byte match) (local order, as buysell_render_item_mesh, which also tests the mesh).
 // Viewer at (0, 0, -3) with an identity orientation, fov 60. Also used by the item info popup.
 void ui_render_item_mesh(void *mesh, vector3 *pos, matrix3 *orient)
@@ -2325,7 +1922,7 @@ void ui_render_item_mesh(void *mesh, vector3 *pos, matrix3 *orient)
     gr_setup_3d(&view_orient, &view_pos, 60.0f, 1, 1);
     ca_render_set_mesh(mesh);
     light.f14 = 0.15f;
-#if defined(RUST_INVENTORY) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settled (round 8, inventory; src/rust/notes/inventory.md): the constructor leaves the tint alone, and
     // ca_render_mesh reads it in its vfx pass (vfx_render_bitmap >= 0). The Rust builds read 0. Not original source.
     light.tint[0] = light.tint[1] = light.tint[2] = 0;
@@ -2333,13 +1930,7 @@ void ui_render_item_mesh(void *mesh, vector3 *pos, matrix3 *orient)
     ca_render_mesh(pos, orient, &light);
     ca_render_set_mesh(0);
 }
-#ifdef RUST_INVENTORY
-#undef ui_render_item_mesh
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_item_view_offset cpp_inventory_item_view_offset
-#endif
 // 0x417cd0  Confidence: exact (inline strcmp). Per-item correction of the model position, plus a fixed one
 // for heavy armour (ItemType slot 8).
 void inventory_item_view_offset(ItemType *type)
@@ -2356,13 +1947,7 @@ void inventory_item_view_offset(ItemType *type)
         gr_screen.offset_y += inventory_heavy_armor_offset[resolution_index][1];
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_item_view_offset
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_model_view_begin cpp_inventory_model_view_begin
-#endif
 // 0x417da0  Confidence: exact. Shifts the clip origin by the paper-doll offset of the equipment index.
 void inventory_model_view_begin(int slot)
 {
@@ -2371,26 +1956,14 @@ void inventory_model_view_begin(int slot)
     gr_screen.offset_x = inventory_saved_view_x + inventory_model_view_offset[resolution_index][slot][0];
     gr_screen.offset_y = inventory_saved_view_y + inventory_model_view_offset[resolution_index][slot][1];
 }
-#ifdef RUST_INVENTORY
-#undef inventory_model_view_begin
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_model_view_end cpp_inventory_model_view_end
-#endif
 // 0x417df0  Confidence: exact.
 void inventory_model_view_end()
 {
     gr_screen.offset_x = inventory_saved_view_x;
     gr_screen.offset_y = inventory_saved_view_y;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_model_view_end
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_draw_character cpp_inventory_draw_character
-#endif
 // 0x417e10  Confidence: exact. The character (animated in single player), then the weapon at
 // char_info prop bone [0] and the shield at bone [15] (else [1]); not in the servant disguise on level 0x18.
 void inventory_draw_character()
@@ -2401,7 +1974,7 @@ void inventory_draw_character()
     matrix3 cam_orient;
     matrix3 bone_orient;
 
-#if defined(RUST_INVENTORY) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settled (round 8, inventory): the weapon and shield passes give ca_render_mesh this record with the tint the
     // constructor leaves alone (read in its vfx pass). The Rust builds read 0. Not original source.
     light.tint[0] = light.tint[1] = light.tint[2] = 0;
@@ -2442,13 +2015,7 @@ void inventory_draw_character()
         }
     }
 }
-#ifdef RUST_INVENTORY
-#undef inventory_draw_character
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_render_character cpp_inventory_render_character
-#endif
 // 0x417fe0  Confidence: exact (local order; the appearance test reads status_character, the model prefix
 // the parameter). Same set-up as status_draw_model, light +0x14 = 0.1.
 void inventory_render_character(Character *c, vector3 *pos, matrix3 *orient)
@@ -2469,13 +2036,7 @@ void inventory_render_character(Character *c, vector3 *pos, matrix3 *orient)
     light.model_prefix = CHAR_M(c)->hero_model_prefix();
     inst->render(pos, orient, &light);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_render_character
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_draw_drag_item cpp_inventory_draw_drag_item
-#endif
 // 0x418090  Confidence: exact. Mouse mode 4: the dragged list item's model follows the mouse once it leaves
 // the item's name.
 void inventory_draw_drag_item()
@@ -2493,13 +2054,7 @@ void inventory_draw_drag_item()
     if (!point_in_rect(game_mouse_x, game_mouse_y, x, y, w, h))
         inventory_draw_item_preview(entry->item);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_draw_drag_item
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_draw_item_preview cpp_inventory_draw_item_preview
-#endif
 // 0x418160  Confidence: exact. The item's model under the mouse, offset as in its paper-doll slot.
 void inventory_draw_item_preview(item_info *item)
 {
@@ -2514,13 +2069,7 @@ void inventory_draw_item_preview(item_info *item)
     ui_3d_end();
     inventory_model_view_end();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_draw_item_preview
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_preview_view_begin cpp_inventory_preview_view_begin
-#endif
 // 0x4181d0  Confidence: exact (VC6 byte match, m-1020: the clip origin is moved in place, gr_screen.offset_x / _y +=,
 // not through x / y locals; jump table 0x418408 on ItemType slot 0..9; cases 6 and 8 share their tail).
 // Saves the clip origin and moves it so that the model drawn for the item's paper-doll hot spot lands on the
@@ -2584,13 +2133,7 @@ void inventory_preview_view_begin(int item_slot)
     gr_screen.offset_x += inventory_model_view_offset[resolution_index][index][0] + game_mouse_x;
     gr_screen.offset_y += inventory_model_view_offset[resolution_index][index][1] + game_mouse_y;
 }
-#ifdef RUST_INVENTORY
-#undef inventory_preview_view_begin
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_draw_equipped_hover cpp_inventory_draw_equipped_hover
-#endif
 // 0x418430  Confidence: exact. Mouse mode 5: the dragged equipped item's model once the mouse leaves its
 // hot spot.
 void inventory_draw_equipped_hover()
@@ -2606,13 +2149,7 @@ void inventory_draw_equipped_hover()
     if (!point_in_rect(game_mouse_x, game_mouse_y, b->x, b->y, b->w, b->h))
         inventory_draw_item_preview(item);
 }
-#ifdef RUST_INVENTORY
-#undef inventory_draw_equipped_hover
-#endif
 
-#ifdef RUST_INVENTORY
-#define inventory_refresh_for_character cpp_inventory_refresh_for_character
-#endif
 // 0x4184b0  Confidence: exact (screen_refresh_table 0x58bdc8 [1]; the last call is a tail jump).
 void inventory_refresh_for_character()
 {
@@ -2620,13 +2157,7 @@ void inventory_refresh_for_character()
     inventory_page_in_equipped();
     inventory_update_equip_slots();
 }
-#ifdef RUST_INVENTORY
-#undef inventory_refresh_for_character
-#endif
 
-#ifdef RUST_INVENTORY
-#define world_use_item_on_object cpp_world_use_item_on_object
-#endif
 // 0x4184c0  Confidence: exact. world_mouse_frame: a targeted list item used on an object (obj +0x80 handle).
 void world_use_item_on_object(party_inventory_entry *entry, Character *obj)
 {
@@ -2635,13 +2166,7 @@ void world_use_item_on_object(party_inventory_entry *entry, Character *obj)
     character_use_inventory_item(cur_character, entry, obj->handle, 0, -1);
     world_pick_clear_filter();
 }
-#ifdef RUST_INVENTORY
-#undef world_use_item_on_object
-#endif
 
-#ifdef RUST_INVENTORY
-#define world_use_equipped_item_on_object cpp_world_use_equipped_item_on_object
-#endif
 // 0x418500  Confidence: exact. The same through an equipped item.
 void world_use_equipped_item_on_object(int slot, Character *obj)
 {
@@ -2650,13 +2175,7 @@ void world_use_equipped_item_on_object(int slot, Character *obj)
     character_use_equipped_item(cur_character, slot, obj->handle, 0, -1);
     world_pick_clear_filter();
 }
-#ifdef RUST_INVENTORY
-#undef world_use_equipped_item_on_object
-#endif
 
-#ifdef RUST_INVENTORY
-#define world_use_item_at_point cpp_world_use_item_at_point
-#endif
 // 0x418540  Confidence: exact (hud_target_mode is stored between the pushes, as the compiler schedules it).
 // A targeted list item used at a point.
 void world_use_item_at_point(party_inventory_entry *entry, void *point, int arg)
@@ -2666,7 +2185,3 @@ void world_use_item_at_point(party_inventory_entry *entry, void *point, int arg)
     character_use_inventory_item(cur_character, entry, -1, point, arg);
     world_pick_clear_filter();
 }
-#ifdef RUST_INVENTORY
-#undef world_use_item_at_point
-#endif
-#endif // RUST_INVENTORY_RETIRED

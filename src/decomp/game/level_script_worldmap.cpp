@@ -57,37 +57,9 @@ void ls_worldmap1_pick_encounter_stage15();
 void cmd_iw();
 void cmd_random_encounters();
 
-#ifdef RUST_LS_WORLD
-// The Rust port, round 6 (src/rust/notes/ls_world.md): the rename window. Every function below is defined as
-// cpp_<name>; the public names are modern/rust_ls_world.cpp's. The compared entries (the five navpoint searches, the
-// encounter roll and the early, stage 4 and stage 9 pickers) are renamed only around their own definitions, so the
-// C++ callers reach them through the glue (where the check build compares). The console commands are renamed again
-// after their console_command objects, which must hold the public names.
-#include "engine/rust/ls_world_rust.h"
-#define ls_worldmap1_init cpp_ls_worldmap1_init
-#define ls_worldmap1_setup_lenele cpp_ls_worldmap1_setup_lenele
-#define ls_worldmap1_setup_masad cpp_ls_worldmap1_setup_masad
-#define ls_worldmap1_setup_iona cpp_ls_worldmap1_setup_iona
-#define ls_worldmap1_setup_ikaemos cpp_ls_worldmap1_setup_ikaemos
-#define ls_worldmap1_setup_khosani cpp_ls_worldmap1_setup_khosani
-#define ls_worldmap1_setup_jadetemple cpp_ls_worldmap1_setup_jadetemple
-#define ls_worldmap1_setup_wolong cpp_ls_worldmap1_setup_wolong
-#define ls_worldmap1_setup_liangshan cpp_ls_worldmap1_setup_liangshan
-#define ls_worldmap1_frame cpp_ls_worldmap1_frame
-#define ls_worldmap1_pick_encounter_stage15 cpp_ls_worldmap1_pick_encounter_stage15
-#define ls_worldmap1_leave cpp_ls_worldmap1_leave
-#define cmd_iw cpp_cmd_iw
-#define cmd_random_encounters cpp_cmd_random_encounters
-#endif
 
 // ---- .data (0x5a4c18-) -------------------------------------------------------------------------------
 // Coming back from one of these levels restores the saved map position. Names ours.
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern const char *ls_worldmap1_encounter_levels[12];
-extern int ls_worldmap1_num_encounter_levels;
-extern bool Random_encounters_enabled;
-extern navpoint ls_worldmap1_start;
-#else
 const char *ls_worldmap1_encounter_levels[12] = {                  // 0x5a4c18
     "Rand-Forest01", "Rand-Grassland01", "Rand-Iceland01", "Rand-Hills01", "Rand-Desert", "Rand-Orenia01",
     "Rand-ForestNite1", "Rand-GrasslandNite01", "Rand-IcelandNite01", "Rand-HillsNite01", "Rand-DesertNite01",
@@ -106,17 +78,11 @@ bool Random_encounters_enabled = true;                       // 0x5a4c4c
 // vector3 has an empty inline constructor). The saved-position marker every level_player_starts slot points
 // at after an encounter; sum.symbols' ls_worldmap1_heading (0x257ed30) is its +0x10 heading. Name ours.
 navpoint ls_worldmap1_start;                                 // 0x257ed20
-#endif   // data-to-rust
 
 // 0x4fb4f0  Confidence: exact. static_init_ls_worldmap1_timer: "jmp 0x4fb500" (initialiser entry 493).
 // 0x4fb500  Confidence: exact. init_ls_worldmap1_timer: "mov ecx, 0x257ed08 / jmp GameTimer::GameTimer".
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern GameTimer ls_worldmap1_encounter_timer;
-#else
 GameTimer ls_worldmap1_encounter_timer;                      // 0x257ed08
-#endif   // data-to-rust
 
-#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fb510  Confidence: exact (VC6 byte match, match24; was likely) (the discarded first game_stage_get call). level_script_table init.
 void ls_worldmap1_init()
 {
@@ -380,9 +346,6 @@ void ls_worldmap1_frame()
     }
 }
 
-#ifdef RUST_LS_WORLD
-#define ls_worldmap1_roll_encounter cpp_ls_worldmap1_roll_encounter
-#endif
 // 0x4fbed0  Confidence: exact (VC6 byte match, match9; was likely: the stone case returns at once where the light and
 // fire cases zero the
 // roll; the code cannot tell `return true` from a third `roll = 0` the compiler folded). A check every
@@ -410,13 +373,7 @@ bool ls_worldmap1_roll_encounter()
         return true;
     return false;
 }
-#ifdef RUST_LS_WORLD
-#undef ls_worldmap1_roll_encounter
-#endif
 
-#ifdef RUST_LS_WORLD
-#define ls_worldmap1_pick_encounter_early cpp_ls_worldmap1_pick_encounter_early
-#endif
 // 0x4fbfd0  Confidence: exact (VC6 byte match, match9; was likely: the Korel / Zane tails are merged in the code; the
 // grass case is entered
 // straight from the distance compare). Stage < 4. The navpoint results are not used, only the distances.
@@ -483,13 +440,7 @@ void ls_worldmap1_pick_encounter_early()
         }
     }
 }
-#ifdef RUST_LS_WORLD
-#undef ls_worldmap1_pick_encounter_early
-#endif
 
-#ifdef RUST_LS_WORLD
-#define ls_worldmap1_nearest_hills_nav cpp_ls_worldmap1_nearest_hills_nav
-#endif
 // 0x4fc2a0  Confidence: exact (VC6 byte match, match9; was likely: the distance expression; the code squares z, x, y
 // in that order). The nearest
 // "$hills..." navpoint to the leader and its distance (10000 when there is none).
@@ -514,13 +465,7 @@ navpoint *ls_worldmap1_nearest_hills_nav(float *out_dist)
         return NULL;
     return &navpoints[found];
 }
-#ifdef RUST_LS_WORLD
-#undef ls_worldmap1_nearest_hills_nav
-#endif
 
-#ifdef RUST_LS_WORLD
-#define ls_worldmap1_nearest_forest_nav cpp_ls_worldmap1_nearest_forest_nav
-#endif
 // 0x4fc350  Confidence: exact (VC6 byte match, match9; was likely: as the hills search). "$forest".
 navpoint *ls_worldmap1_nearest_forest_nav(float *out_dist)
 {
@@ -543,13 +488,7 @@ navpoint *ls_worldmap1_nearest_forest_nav(float *out_dist)
         return NULL;
     return &navpoints[found];
 }
-#ifdef RUST_LS_WORLD
-#undef ls_worldmap1_nearest_forest_nav
-#endif
 
-#ifdef RUST_LS_WORLD
-#define ls_worldmap1_nearest_grass_nav cpp_ls_worldmap1_nearest_grass_nav
-#endif
 // 0x4fc400  Confidence: exact (VC6 byte match, match9; was likely: as the hills search). "$grass".
 navpoint *ls_worldmap1_nearest_grass_nav(float *out_dist)
 {
@@ -572,13 +511,7 @@ navpoint *ls_worldmap1_nearest_grass_nav(float *out_dist)
         return NULL;
     return &navpoints[found];
 }
-#ifdef RUST_LS_WORLD
-#undef ls_worldmap1_nearest_grass_nav
-#endif
 
-#ifdef RUST_LS_WORLD
-#define ls_worldmap1_pick_encounter_stage4 cpp_ls_worldmap1_pick_encounter_stage4
-#endif
 // 0x4fc4b0  Confidence: exact (VC6 byte match, match24; was likely) (shared tails; the Zane case has no return and is overwritten by the general
 // rolls below it, see NOTES). Stage 4..8: the ring bosses first (each also remembers the map in
 // level_prev_filename), then by terrain.
@@ -684,13 +617,7 @@ void ls_worldmap1_pick_encounter_stage4()
         }
     }
 }
-#ifdef RUST_LS_WORLD
-#undef ls_worldmap1_pick_encounter_stage4
-#endif
 
-#ifdef RUST_LS_WORLD
-#define ls_worldmap1_pick_encounter_stage9 cpp_ls_worldmap1_pick_encounter_stage9
-#endif
 // 0x4fcaf0  Confidence: exact (VC6 byte match, m-1021d, D21500: a bool `desert` local and one if / else-if
 // chain, desert day, then the orenian branch with its own suffix and a return, then desert night, give the
 // binary's block order; was likely: the shared suffix tail). Stage 9..14: desert or orenian by the nearer
@@ -732,13 +659,7 @@ void ls_worldmap1_pick_encounter_stage9()
     else if (frand() < 0.65f)
         strcat(level_script_name, "_v3");
 }
-#ifdef RUST_LS_WORLD
-#undef ls_worldmap1_pick_encounter_stage9
-#endif
 
-#ifdef RUST_LS_WORLD
-#define ls_worldmap1_nearest_desert_nav cpp_ls_worldmap1_nearest_desert_nav
-#endif
 // 0x4fcce0  Confidence: exact (VC6 byte match, match9; was likely: as the hills search). "$desert".
 navpoint *ls_worldmap1_nearest_desert_nav(float *out_dist)
 {
@@ -761,13 +682,7 @@ navpoint *ls_worldmap1_nearest_desert_nav(float *out_dist)
         return NULL;
     return &navpoints[found];
 }
-#ifdef RUST_LS_WORLD
-#undef ls_worldmap1_nearest_desert_nav
-#endif
 
-#ifdef RUST_LS_WORLD
-#define ls_worldmap1_nearest_orenian_nav cpp_ls_worldmap1_nearest_orenian_nav
-#endif
 // 0x4fcd90  Confidence: exact (VC6 byte match, match9; was likely: as the hills search). "$orenian".
 navpoint *ls_worldmap1_nearest_orenian_nav(float *out_dist)
 {
@@ -790,9 +705,6 @@ navpoint *ls_worldmap1_nearest_orenian_nav(float *out_dist)
         return NULL;
     return &navpoints[found];
 }
-#ifdef RUST_LS_WORLD
-#undef ls_worldmap1_nearest_orenian_nav
-#endif
 
 // 0x4fce40  Confidence: exact (VC6 byte match, m-1020d, D15901: the grassland roll is a block-scoped local,
 // which gives the binary's frame order dist, r2, best, r1; shared suffix tails; the compares against the
@@ -909,50 +821,22 @@ void ls_worldmap1_leave()
         }
     }
 }
-#endif // RUST_LS_WORLD_RETIRED
 
-#ifdef RUST_LS_WORLD
-#undef cmd_iw
-#endif
 // 0x4fd5c0  Confidence: exact. static_init_ccmd_iw: "jmp 0x4fd5d0" (initialiser entry 494).
 // 0x4fd5d0  Confidence: exact. init_ccmd_iw: console_command::console_command(this = 0x257ed50).
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern console_command ccmd_iw;
-#else
 console_command ccmd_iw("iw", "reinits worldmap", cmd_iw);   // 0x257ed50
-#endif   // data-to-rust
 
-#ifdef RUST_LS_WORLD
-#define cmd_iw cpp_cmd_iw
-#endif
-#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fd5f0  Confidence: exact (a tail jump).
 void cmd_iw()
 {
     ls_worldmap1_init();
 }
-#endif // RUST_LS_WORLD_RETIRED
 
-#ifdef RUST_LS_WORLD
-#undef cmd_random_encounters
-#endif
 // 0x4fd600  Confidence: exact. static_init_ccmd_random_encounters: "jmp 0x4fd610" (initialiser entry 495).
 // 0x4fd610  Confidence: exact. init_ccmd_random_encounters: console_command::console_command(this = 0x257ed10).
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern console_command ccmd_random_encounters;
-#else
 console_command ccmd_random_encounters("random_encounters", "Toggles Random_encounters_enabled",
                                        cmd_random_encounters);   // 0x257ed10
-#endif   // data-to-rust
-#ifdef RUST_DATA_LEVELS_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_ls_worldmap (src/rust/pathfinding/src/startup/ls_worldmap.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(ls_worldmap)
-#endif
 
-#ifdef RUST_LS_WORLD
-#define cmd_random_encounters cpp_cmd_random_encounters
-#endif
-#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fd630  Confidence: exact. The bool toggle pattern (as cmd_Preparse_scripts).
 void cmd_random_encounters()
 {
@@ -975,4 +859,3 @@ void cmd_random_encounters()
         print_to_console(string_buffer, 0);
     }
 }
-#endif // RUST_LS_WORLD_RETIRED

@@ -69,33 +69,10 @@
 #include "summoner/player/player.h"
 #include "summoner/interface/interface.h"
 #include "summoner/multi/multi.h"
-#ifdef RUST_RENDER_SCENE
-#include "engine/rust/render_scene_rust.h"   // the Rust port: the rename windows below
-#endif
 
 #define LR_PI_OVER_180 0.017453f      // not used here (0x57ef38 is place_ground_decal's)
 
 // ---- .data (0x59bd70-0x59bdab) ------------------------------------------------------------------------
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern int detail_level_entry_index;
-extern int path_internal;
-extern bool levelrender_show_float_text;
-extern bool Render_level;
-extern bool Render_characters;
-extern bool Render_effects;
-extern float fog_far_distance;
-extern float fog_near_distance;
-extern float fog_level_far_distance;
-extern float fog_level_near_distance;
-extern int levelrender_59bd8c;
-extern int level_current_layer;
-extern int level_rendered_layer;
-extern bool levelrender_mark_far_living;
-extern float Main_character_lod_dist;
-extern float Character_lod_dist;
-extern int levelrender_fade_alpha;
-extern bool Cull_ground_too;
-#else
 int detail_level_entry_index = -1;        // 0x59bd70
 int path_internal = -1;                   // 0x59bd74 (setup_data_paths stores the data\internal id)
 bool levelrender_show_float_text = true;  // 0x59bd78 (name ours)
@@ -114,7 +91,6 @@ float Main_character_lod_dist = 9.0f;     // 0x59bd9c
 float Character_lod_dist = 27.0f;         // 0x59bda0
 int levelrender_fade_alpha = 0xff;        // 0x59bda4
 bool Cull_ground_too = true;              // 0x59bda8
-#endif   // data-to-rust
 
 // FIXED_BUILD: display FieldOfView (2026-11-10). The three draw lists are filled with list[count++] = e and no bounds
 // check (levelrender_build_draw_lists, levelrender_add_lobj, levelrender_add_effect_entry and the attachment pushes);
@@ -125,11 +101,7 @@ bool Cull_ground_too = true;              // 0x59bda8
 #ifdef FIXED_BUILD
 #define LEVELRENDER_SORTED_CAP (LEVELRENDER_POOL_SIZE / sizeof(levelrender_entry))
 #define LEVELRENDER_ATTACH_CAP (LEVELRENDER_POOL_SIZE / sizeof(levelrender_entry))
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern int levelrender_list_cap;
-#else
 int levelrender_list_cap = (int)LEVELRENDER_SORTED_CAP;   // read by experimental/display.cpp's log
-#endif   // data-to-rust
 #else
 #define LEVELRENDER_SORTED_CAP LEVELRENDER_MAX_SORTED
 #define LEVELRENDER_ATTACH_CAP LEVELRENDER_MAX_ATTACH
@@ -144,84 +116,6 @@ int levelrender_list_cap = (int)LEVELRENDER_SORTED_CAP;   // read by experimenta
 // 0x4816d0 init_empty_4816d0: an empty dynamic initialiser. Confidence: exact.
 // The three objects with empty inline constructors are the unit's vector-typed objects below; which
 // entry belongs to which object is not known (unsure).
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern overhead_label_pos overhead_label_positions[2][3];
-extern vector3 levelrender_eye_pos;
-extern matrix levelrender_eye_orient;
-extern int levelrender_22ea498;
-extern float hover_tint_obj_r;
-extern float levelrender_fx_char_tint_g;
-extern int level_layer_vis_flags[LEVEL_NUM_LAYERS];
-extern float level_layer_fog_far[LEVEL_NUM_LAYERS];
-extern s3d_vis_set *level_vis_force_list[LEVEL_MAX_FORCED_VIS];
-extern levelrender_entry *levelrender_attach_list[LEVELRENDER_ATTACH_CAP];
-extern int levelrender_22ec4c4;
-extern int levelrender_num_float_texts;
-extern ubyte levelrender_entry_pool[LEVELRENDER_POOL_SIZE];
-extern int levelrender_22f8ce4;
-extern float levelrender_fx_char_tint_b;
-extern float hover_tint_char_b;
-extern int levelrender_22f8cfc;
-extern lobj *hover_tint_char;
-extern float hover_tint_char_g;
-extern levelrender_entry *levelrender_hover_target;
-extern attached_light *levelrender_level_lights[LEVELRENDER_MAX_LEVEL_LIGHTS];
-extern levelrender_entry *levelrender_sort_list[LEVELRENDER_SORTED_CAP];
-extern int levelrender_22f9554;
-extern bool overhead_label_slot_used[2][3];
-extern character_speech_record *overhead_label_slot_owner[2][3];
-extern bool lamp_glows_pending;
-extern s3d_vis_set *level_vis_set_records[LEVEL_MAX_VIS_SETS];
-extern lobj_render_state *levelrender_lobj_states;
-extern levelrender_entry *levelrender_float_texts[LEVELRENDER_MAX_FLOAT_TEXTS];
-extern int levelrender_level_light_handles[LEVELRENDER_MAX_LEVEL_LIGHTS];
-extern ubyte *levelrender_entry_pool_cursor;
-extern s3d_vis_set *level_vis_set_lists[LEVEL_MAX_VIS_SETS];
-extern float hover_tint_char_r;
-extern lobj_glow_ref *levelrender_lobj_glow_map;
-extern obj *hover_tint_obj;
-extern levelrender_entry *levelrender_opaque_list[LEVELRENDER_SORTED_CAP];
-extern float level_layer_fog_near[LEVEL_NUM_LAYERS];
-extern float hover_tint_obj_g;
-extern int levelrender_lobj_state_bytes;
-extern int level_vis_force_count;
-extern float hover_tint_obj_b;
-extern level_layer_vis_rec level_layer_vis[LEVEL_NUM_LAYERS];
-extern bool level_layer_snow[LEVEL_NUM_LAYERS];
-extern detail_level detail_levels[MAX_DETAIL_LEVELS];
-extern float levelrender_fx_char_tint_r;
-extern ubyte level_layer_fog_b[LEVEL_NUM_LAYERS];
-extern ubyte level_layer_fog_g[LEVEL_NUM_LAYERS];
-extern ubyte level_layer_fog_r[LEVEL_NUM_LAYERS];
-extern int num_detail_levels;
-extern int levelrender_attach_count;
-extern int levelrender_opaque_count;
-extern int levelrender_sort_count;
-extern Character *levelrender_fx_char;
-extern bool levelrender_draw_chain_marker;
-extern int fog_color_r;
-extern int fog_color_g;
-extern int fog_color_b;
-extern float char_fog_near;
-extern float char_fog_far;
-extern float char_fog_near_sq;
-extern float char_fog_far_sq;
-extern bool char_fog_enabled;
-extern bool fog_level_default_set;
-extern bool levelrender_22fb6f6;
-extern bool levelrender_flag_22fb6f7;
-extern bool fog_fading;
-extern float fog_fade_amount;
-extern int level_num_vis_sets;
-extern int levelrender_num_level_lights;
-extern bool level_vis_dirty;
-extern int level_vis_cache_key[2];
-extern bool levelrender_no_lighting;
-extern bool level_vis_forced;
-extern bool Cull_ground;
-extern bool levelrender_fade_in;
-extern bool levelrender_layer_fog_applied;
-#else
 overhead_label_pos overhead_label_positions[2][3];   // 0x22f9de0 (name ours)
 vector3 levelrender_eye_pos;              // 0x22f9e90
 matrix levelrender_eye_orient;            // 0x22fafd8
@@ -299,7 +193,6 @@ bool level_vis_forced;                    // 0x22fb715
 bool Cull_ground;                         // 0x22fb716
 bool levelrender_fade_in;                 // 0x22fb717
 bool levelrender_layer_fog_applied;       // 0x22fb718
-#endif   // data-to-rust
 
 // The bump allocator of the draw entries (the cursor moves on even when the pool is full). A macro that
 // gives the success of the allocation, not an inline function returning NULL (D8705): Sum.exe stores the
@@ -312,16 +205,8 @@ bool levelrender_layer_fog_applied;       // 0x22fb718
 // ---- console commands --------------------------------------------------------------------------------
 // 0x4816e0 init_ccmd_lod_dist_thunk: jmp init_ccmd_lod_dist (static initialiser entry 242). Confidence: exact.
 // 0x4816f0 init_ccmd_lod_dist: the dynamic initialiser of ccmd_lod_dist (console_command::console_command). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_lod_dist;
-#else
 console_command ccmd_lod_dist("lod_dist", "Sets Character_lod_dist", cmd_lod_dist);   // 0x22ec4d8
-#endif   // data-to-rust
 
-#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_RENDER_SCENE
-#define cmd_lod_dist cpp_cmd_lod_dist
-#endif
 // 0x481710  Confidence: exact (the console's float command macro).
 void cmd_lod_dist()
 {
@@ -339,23 +224,11 @@ void cmd_lod_dist()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef cmd_lod_dist
-#endif
-#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x4817a0 init_ccmd_main_lod_dist_thunk: jmp init_ccmd_main_lod_dist (static initialiser entry 243). Confidence: exact.
 // 0x4817b0 init_ccmd_main_lod_dist: the dynamic initialiser of ccmd_main_lod_dist (console_command::console_command). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_main_lod_dist;
-#else
 console_command ccmd_main_lod_dist("main_lod_dist", "Sets Main_character_lod_dist", cmd_main_lod_dist);   // 0x22f8d78
-#endif   // data-to-rust
 
-#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_RENDER_SCENE
-#define cmd_main_lod_dist cpp_cmd_main_lod_dist
-#endif
 // 0x4817d0  Confidence: exact.
 void cmd_main_lod_dist()
 {
@@ -373,10 +246,6 @@ void cmd_main_lod_dist()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef cmd_main_lod_dist
-#endif
-#endif // RUST_RENDER_SCENE_RETIRED
 
 // The console's bool command macro (as cmd_geom_avoid in the camera unit).
 #define LR_BOOL_COMMAND(var, name)                                                                      \
@@ -401,83 +270,39 @@ void cmd_main_lod_dist()
 
 // 0x481860 init_ccmd_render_level_thunk: jmp init_ccmd_render_level (static initialiser entry 244). Confidence: exact.
 // 0x481870 init_ccmd_render_level: the dynamic initialiser of ccmd_render_level (console_command::console_command). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_render_level;
-#else
 console_command ccmd_render_level("render_level", "Toggles Render_level", cmd_render_level);   // 0x22f8cf0
-#endif   // data-to-rust
 
-#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_RENDER_SCENE
-#define cmd_render_level cpp_cmd_render_level
-#endif
 // 0x481890  Confidence: exact. Nothing else reads Render_level.
 void cmd_render_level()
 {
     LR_BOOL_COMMAND(Render_level, "render_level")
 }
-#ifdef RUST_RENDER_SCENE
-#undef cmd_render_level
-#endif
-#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481950 init_ccmd_render_characters_thunk: jmp init_ccmd_render_characters (static initialiser entry 245). Confidence: exact.
 // 0x481960 init_ccmd_render_characters: the dynamic initialiser of ccmd_render_characters (console_command::console_command). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_render_characters;
-#else
 console_command ccmd_render_characters("render_characters", "Toggles Render_characters",
                                        cmd_render_characters);   // 0x22faed0
-#endif   // data-to-rust
 
-#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_RENDER_SCENE
-#define cmd_render_characters cpp_cmd_render_characters
-#endif
 // 0x481980  Confidence: exact. Nothing else reads Render_characters.
 void cmd_render_characters()
 {
     LR_BOOL_COMMAND(Render_characters, "render_characters")
 }
-#ifdef RUST_RENDER_SCENE
-#undef cmd_render_characters
-#endif
-#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481a40 init_ccmd_render_effects_thunk: jmp init_ccmd_render_effects (static initialiser entry 246). Confidence: exact.
 // 0x481a50 init_ccmd_render_effects: the dynamic initialiser of ccmd_render_effects (console_command::console_command). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_render_effects;
-#else
 console_command ccmd_render_effects("render_effects", "Toggles Render_effects", cmd_render_effects);   // 0x22f8d00
-#endif   // data-to-rust
 
-#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_RENDER_SCENE
-#define cmd_render_effects cpp_cmd_render_effects
-#endif
 // 0x481a70  Confidence: exact. Nothing else reads Render_effects.
 void cmd_render_effects()
 {
     LR_BOOL_COMMAND(Render_effects, "render_effects")
 }
-#ifdef RUST_RENDER_SCENE
-#undef cmd_render_effects
-#endif
-#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481b30 init_ccmd_set_fog_thunk: jmp init_ccmd_set_fog (static initialiser entry 247). Confidence: exact.
 // 0x481b40 init_ccmd_set_fog: the dynamic initialiser of ccmd_set_fog (console_command::console_command). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_set_fog;
-#else
 console_command ccmd_set_fog("set_fog", "Set the fogging clip plane.", cmd_set_fog);   // 0x22f9d80
-#endif   // data-to-rust
 
-#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_RENDER_SCENE
-#define cmd_set_fog cpp_cmd_set_fog
-#endif
 // 0x481b60  Confidence: exact (VC6 byte match) (the two locals; status before help, as the code tests them). "set_fog
 // far [near]": without the second value the near distance is far - 10, at least 1.0. The help text
 // says "<0.0f = no fog", but fog_set_distances replaces a value <= 0 by the level default.
@@ -506,13 +331,7 @@ void cmd_set_fog()
         print_to_console("Usage: set_fog <far distance> <near distance>-- where distance is in meters.  <0.0f = no fog.\n"
                          "near distance is optional.", 0);
 }
-#ifdef RUST_RENDER_SCENE
-#undef cmd_set_fog
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define character_draw_overhead_bitmap cpp_character_draw_overhead_bitmap
-#endif
 // 0x481c40  Confidence: exact (the fallback tag lookup as its own if, D8704). The bitmap is centred on the projected
 // head tag, its bottom 25 pixels above it; x is made relative to the clip origin, y is not.
 void character_draw_overhead_bitmap(Character *c, int bm)
@@ -539,7 +358,7 @@ void character_draw_overhead_bitmap(Character *c, int bm)
             pos = c->pos;
             pos.y += c->info->icon_height;
         }
-#if defined(RUST_RENDER_SCENE) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
         v.sx = v.sy = 0.0f;     // unwritten by gr_project_vertex for a point behind the viewer
 #endif
         gr_rotate_vertex(&v, &pos);
@@ -550,13 +369,7 @@ void character_draw_overhead_bitmap(Character *c, int bm)
         gr_bitmap(bm, (int)v.sx - w / 2, (int)v.sy - h / 2 - 25, gr_bitmap_wrap_mode);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef character_draw_overhead_bitmap
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define char_fog_set cpp_char_fog_set
-#endif
 // 0x481e00  Confidence: exact.
 void char_fog_set(float near_dist, float far_dist)
 {
@@ -566,25 +379,13 @@ void char_fog_set(float near_dist, float far_dist)
     char_fog_near_sq = near_dist * near_dist;
     char_fog_far_sq = far_dist * far_dist;
 }
-#ifdef RUST_RENDER_SCENE
-#undef char_fog_set
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define char_fog_disable cpp_char_fog_disable
-#endif
 // 0x481e40  Confidence: exact.
 void char_fog_disable()
 {
     char_fog_enabled = false;
 }
-#ifdef RUST_RENDER_SCENE
-#undef char_fog_disable
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define char_fog_get_far cpp_char_fog_get_far
-#endif
 // 0x481e50  Confidence: exact.
 float char_fog_get_far()
 {
@@ -592,62 +393,28 @@ float char_fog_get_far()
         return char_fog_far;
     return 0.0f;
 }
-#ifdef RUST_RENDER_SCENE
-#undef char_fog_get_far
-#endif
-#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481e70 init_ccmd_Cull_ground_thunk: jmp init_ccmd_Cull_ground (static initialiser entry 248). Confidence: exact.
 // 0x481e80 init_ccmd_Cull_ground: the dynamic initialiser of ccmd_Cull_ground (console_command::console_command). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_Cull_ground;
-#else
 console_command ccmd_Cull_ground("Cull_ground", "Toggles Cull_ground", cmd_Cull_ground);   // 0x22ec4c8
-#endif   // data-to-rust
 
-#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_RENDER_SCENE
-#define cmd_Cull_ground cpp_cmd_Cull_ground
-#endif
 // 0x481ea0  Confidence: exact. Cull_ground is also the level fade's state (0 alpha = culled).
 void cmd_Cull_ground()
 {
     LR_BOOL_COMMAND(Cull_ground, "Cull_ground")
 }
-#ifdef RUST_RENDER_SCENE
-#undef cmd_Cull_ground
-#endif
-#endif // RUST_RENDER_SCENE_RETIRED
 
 // 0x481f60 init_ccmd_Cull_ground_too_thunk: jmp init_ccmd_Cull_ground_too (static initialiser entry 249). Confidence: exact.
 // 0x481f70 init_ccmd_Cull_ground_too: the dynamic initialiser of ccmd_Cull_ground_too (console_command::console_command). Confidence: exact.
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_Cull_ground_too;
-#else
 console_command ccmd_Cull_ground_too("Cull_ground_too", "Toggles Cull_ground_too", cmd_Cull_ground_too);   // 0x22f9dd0
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(render_scene)
-#endif
 
-#ifndef RUST_RENDER_SCENE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_RENDER_SCENE
-#define cmd_Cull_ground_too cpp_cmd_Cull_ground_too
-#endif
 // 0x481f90  Confidence: exact.
 void cmd_Cull_ground_too()
 {
     LR_BOOL_COMMAND(Cull_ground_too, "Cull_ground_too")
 }
-#ifdef RUST_RENDER_SCENE
-#undef cmd_Cull_ground_too
-#endif
 
 // ---- the level fade and the hover tints ---------------------------------------------------------------
-#ifdef RUST_RENDER_SCENE
-#define levelrender_fade_out_start cpp_levelrender_fade_out_start
-#endif
 // 0x482050  Confidence: exact. A full alpha is stepped down to 0xfe so that the frame starts fading.
 void levelrender_fade_out_start()
 {
@@ -655,13 +422,7 @@ void levelrender_fade_out_start()
         levelrender_fade_alpha = 0xfe;
     levelrender_fade_in = false;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_fade_out_start
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_fade_reset cpp_levelrender_fade_reset
-#endif
 // 0x482070  Confidence: exact.
 void levelrender_fade_reset()
 {
@@ -669,25 +430,13 @@ void levelrender_fade_reset()
     levelrender_fade_in = true;
     Cull_ground = false;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_fade_reset
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define hover_tint_active cpp_hover_tint_active
-#endif
 // 0x482090  Confidence: exact (bool: the caller tests AL, D6700; was int, D4300).
 bool hover_tint_active()
 {
     return hover_tint_obj || hover_tint_char;
 }
-#ifdef RUST_RENDER_SCENE
-#undef hover_tint_active
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define hover_tint_set_object cpp_hover_tint_set_object
-#endif
 // 0x4820b0  Confidence: exact.
 void hover_tint_set_object(obj *o, float r, float g, float b)
 {
@@ -696,13 +445,7 @@ void hover_tint_set_object(obj *o, float r, float g, float b)
     hover_tint_obj_g = g;
     hover_tint_obj_b = b;
 }
-#ifdef RUST_RENDER_SCENE
-#undef hover_tint_set_object
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define hover_tint_set_character cpp_hover_tint_set_character
-#endif
 // 0x4820e0  Confidence: exact.
 void hover_tint_set_character(lobj *l, float r, float g, float b)
 {
@@ -711,13 +454,7 @@ void hover_tint_set_character(lobj *l, float r, float g, float b)
     hover_tint_char_g = g;
     hover_tint_char_b = b;
 }
-#ifdef RUST_RENDER_SCENE
-#undef hover_tint_set_character
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define level_set_current_layer cpp_level_set_current_layer
-#endif
 // 0x482110  Confidence: exact (VC6 8966 byte match, m-1020 w6; was likely) (the case order of the switch). Once per layer change: the camera mode
 // of the layer (unless the follow view is off or a sequence runs) and its fog; without a fog of its own
 // the camera preset's defaults. The layer's far value goes to fog_near_distance (the same swap as
@@ -754,14 +491,8 @@ void level_set_current_layer(int layer)
     fog_set_high_camera_default();
     levelrender_layer_fog_applied = true;
 }
-#ifdef RUST_RENDER_SCENE
-#undef level_set_current_layer
-#endif
 
 // ---- the frame ----------------------------------------------------------------------------------------
-#ifdef RUST_RENDER_SCENE
-#define levelrender_render_scene cpp_levelrender_render_scene
-#endif
 // 0x482200  Confidence: likely (the scope objects of states 1-4 are placed where the EH states change;
 // gr_light_desc `light` is constructed and never used). The vis sets of the current layer (or the
 // cutscene's forced list), the level fade (256 alpha steps a second; at 0 the ground is culled), the
@@ -942,13 +673,7 @@ void levelrender_render_scene()
     if (!(game_flags & 0x120))
         Gr_3d_zmult = 0.2f;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_render_scene
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_fog_enable cpp_levelrender_fog_enable
-#endif
 // 0x482850  Confidence: exact (VC6 8966 byte match, m-1020 w6; was likely) (fps is loaded once for both compares). No fog when both distances are
 // <= 0. fog_fading is never set, so the scaled branch is dead: it would shrink both distances by up to
 // 80% while the frame rate is below 15 and grow them back above 24.
@@ -984,13 +709,7 @@ void levelrender_fog_enable()
     gr_set_far_clip(fog_far_distance);
     gr_set_fog(1, fog_color_r, fog_color_g, fog_color_b, fog_near_distance, fog_far_distance);
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_fog_enable
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_fade_occluders cpp_levelrender_fade_occluders
-#endif
 // 0x4829e0  Confidence: exact (the fade-state switch; the bit expressions follow the and / or patterns).
 // Every visible level object starts the frame opaque (alpha 0xff, the occluding bit moved to the
 // previous-frame bit); then the camera occluders and the members of their "$seethru" sets are marked;
@@ -1097,26 +816,14 @@ void levelrender_fade_occluders(s3d_vis_set **sets, int count)
         }
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_fade_occluders
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_fog_disable cpp_levelrender_fog_disable
-#endif
 // 0x482d40  Confidence: exact.
 void levelrender_fog_disable()
 {
     gr_set_fog(0, 0, 0, 0, -1.0f, -1.0f);
     gr_set_far_clip(0.0f);
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_fog_disable
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_setup_level_lights cpp_levelrender_setup_level_lights
-#endif
 // 0x482d70  Confidence: exact (VC6 8966 byte match, m-1020 w6; was likely) (the delete loop's form). The point lights among the first 24 attached
 // light slots that have ranges become gr lights for the frame (flag 1); deleted again the next frame.
 void levelrender_setup_level_lights()
@@ -1150,13 +857,7 @@ void levelrender_setup_level_lights()
     }
     levelrender_num_level_lights = count;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_setup_level_lights
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_build_draw_lists cpp_levelrender_build_draw_lists
-#endif
 // 0x482e20  Confidence: exact (the case grouping; the distance tests). Living entities (types 4-10):
 // the visibility bit 2 moves to bit 8 (previous frame) and bits 2 / 0x20 are cleared; a culled monster
 // or NPC beyond 34.6 m gets AI flag 0x40 and a culled corpse beyond 20 m is deactivated. Outside a
@@ -1261,13 +962,7 @@ void levelrender_build_draw_lists()
         }
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_build_draw_lists
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_add_character cpp_levelrender_add_character
-#endif
 // 0x483260  Confidence: exact (the attachment count read once, D10806). In level 24 a character in the servant disguise draws no props. The
 // weapon (slot 5, unless the prop tag is 0x11), slot 9 at tag 1, slot 6 at tag 15 or 1 (not for the party
 // in a cutscene), then the character's attachment list. The Ghost Rider (species 0x5a) test in the
@@ -1302,13 +997,7 @@ void levelrender_add_character(Character *c)
             levelrender_add_bone_attachment(c, &item_types[c->attachments[i].item_type], c->attachments[i].slot);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_add_character
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_add_bone_attachment cpp_levelrender_add_bone_attachment
-#endif
 // 0x4833b0  Confidence: exact (the alpha is a byte stored over the dead first argument's slot and pushed
 // as a dword: the parameter is a char type).
 void levelrender_add_bone_attachment(Character *c, ItemType *item, int tag)
@@ -1323,13 +1012,7 @@ void levelrender_add_bone_attachment(Character *c, ItemType *item, int tag)
     ubyte alpha = c->get_move_fade_alpha();
     levelrender_push_attachment(item, c, &pos, &orient, alpha, c->light_level);
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_add_bone_attachment
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_push_attachment cpp_levelrender_push_attachment
-#endif
 // 0x483430  Confidence: likely (the depth uses the mesh's bounding centre without the bone transform;
 // the alpha argument is not read: levelrender_draw_list takes it from the character again). D16900: the
 // centre and radius copied to locals and the depth through operator- / dot() use the inline budget as the
@@ -1358,13 +1041,7 @@ void levelrender_push_attachment(ItemType *item, Character *c, const vector3 *po
     e->depth = depth;
     e->dist = depth - radius;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_push_attachment
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_add_items cpp_levelrender_add_items
-#endif
 // 0x483570  Confidence: likely. Only "Gold" item objects are drawn from here, and only those lying in
 // the level within 20 m, in view, and (outside a cutscene) on a level object drawn this frame.
 // D19402: d.y / d.z as double copies keep them on the FPU stack for the distance test (the binary's
@@ -1406,13 +1083,7 @@ void levelrender_add_items(item_obj *it)
     e->dist = e->depth - it->bound_radius;
     it->obj_flags |= 2;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_add_items
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_add_containers cpp_levelrender_add_containers
-#endif
 // 0x4836f0  Confidence: likely. A container within 20 m and in view; its floor object is the first
 // item's (-1 when empty).
 // D19402: the distance test as in levelrender_add_items (double copies of d.y / d.z); left: the QWORD
@@ -1452,13 +1123,7 @@ void levelrender_add_containers(container *ct)
     e->dist = e->depth - ct->bound_radius;
     ct->obj_flags |= 2;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_add_containers
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_add_lobjs cpp_levelrender_add_lobjs
-#endif
 // 0x483850  Confidence: exact (D10806: the object table, the count and the index pointer read once per set;
 // the scope object of the EH frame). Each object of the sets once
 // (flag 0x2000, cleared by levelrender_render_scene at the end of the frame).
@@ -1481,13 +1146,7 @@ void levelrender_add_lobjs(s3d_vis_set **sets, int count)
         }
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_add_lobjs
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_add_lobj cpp_levelrender_add_lobj
-#endif
 // 0x4838f0  Confidence: exact. Fully transparent objects are skipped. A moving door grows its sphere
 // by the distance between its two poses; doors are tested against the sphere only, the rest against
 // the sphere and the box (small-mesh culling below Small_mesh_threshold). The distance limits are
@@ -1555,13 +1214,7 @@ void levelrender_add_lobj(lobj *l, int index)
         lamp_glows_pending = true;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_add_lobj
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_add_effects cpp_levelrender_add_effects
-#endif
 // 0x483ba0  Confidence: likely (the three record loops). For every active effect: a line trail
 // (bits 1 | 8) is one entry; otherwise the $vis tags are reapplied when the vis sets changed, hidden
 // effects (bit 4) and the inactive owner's own character effect are skipped, the instance sphere is
@@ -1660,13 +1313,7 @@ void levelrender_add_effects(s3d_vis_set **sets, int count)
     }
     level_vis_dirty = false;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_add_effects
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_effect_apply_vis cpp_levelrender_effect_apply_vis
-#endif
 // 0x483f90  Confidence: exact (VC6 byte match; D15405: the tag count in its own later-declared local nt,
 // which puts the tag offset in the dead fx slot as the binary does) (the "HIGH" name built in a 0x40-byte buffer). The $vis tags of the
 // effect: everything not always shown is hidden, then the records of each tag named like one of the
@@ -1724,13 +1371,7 @@ void levelrender_effect_apply_vis(effect_object *fx, s3d_vis_set **sets, int cou
         }
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_effect_apply_vis
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_add_effect_entry cpp_levelrender_add_effect_entry
-#endif
 // 0x4841e0  Confidence: likely (the list push comes before the NULL test of the new entry, as in the
 // code; D15404: the depth is fvec.dot(d), which gives the binary's x87 order; only where POP ESI is scheduled
 // still differs). The position is in the effect's frame. With `cull` (the nodes of instances without bit 0x80)
@@ -1778,14 +1419,8 @@ bool levelrender_add_effect_entry(vector3 pos, float cull_radius, float sort_rad
     e->ref.inst = inst;
     return true;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_add_effect_entry
-#endif
 
 // ---- lamp glows ---------------------------------------------------------------------------------------
-#ifdef RUST_RENDER_SCENE
-#define lamp_glows_draw cpp_lamp_glows_draw
-#endif
 // 0x484380  Confidence: exact (VC6 byte match) (the scope object of the EH frame).
 void lamp_glows_draw()
 {
@@ -1796,13 +1431,7 @@ void lamp_glows_draw()
     lamp_glow_update_lobjs();
     lamp_glow_update_effects();
 }
-#ifdef RUST_RENDER_SCENE
-#undef lamp_glows_draw
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define lamp_glow_update_lobjs cpp_lamp_glow_update_lobjs
-#endif
 // 0x4843e0  Confidence: exact (VC6 8966 byte match, m-1020 w6; was likely). For each lamp object in the attach list within 40 m of the eye: a ray
 // from its centre to the eye, against the object that hid it last, then (that one missing) every level
 // object of the attach list from the end; the hiding object is remembered. A free view fades the glow in.
@@ -1856,13 +1485,7 @@ void lamp_glow_update_lobjs()
         lamp_glow_draw(glow);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef lamp_glow_update_lobjs
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define lamp_glow_update_effects cpp_lamp_glow_update_effects
-#endif
 // 0x484600  Confidence: exact (VC6 8966 byte match, m-1020 w6; was likely). The same for the glow nodes of effects in the sorted list (node entries
 // whose base node has flag 0x40, of effects without the trail bit), against every level object of the
 // attach list. The skipped index compares the attach-list index with the sorted-list index (a slip of
@@ -1913,13 +1536,7 @@ void lamp_glow_update_effects()
         lamp_glow_draw(glow);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef lamp_glow_update_effects
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_sort_back_to_front cpp_levelrender_sort_back_to_front
-#endif
 // 0x484830  Confidence: exact. A Shell sort, largest sort key first.
 void levelrender_sort_back_to_front(int count, levelrender_entry **list)
 {
@@ -1939,14 +1556,8 @@ void levelrender_sort_back_to_front(int count, levelrender_entry **list)
         }
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_sort_back_to_front
-#endif
 
 // ---- overhead texts -----------------------------------------------------------------------------------
-#ifdef RUST_RENDER_SCENE
-#define levelrender_draw_health_bars cpp_levelrender_draw_health_bars
-#endif
 // 0x4848c0  Confidence: exact. The hovered monster (with a team), party member or type-9 entity within
 // 50 m: a 32 x 5 bar 16 pixels left of the head, dark red, the HP fraction in red.
 void levelrender_draw_health_bars(levelrender_entry *e)
@@ -1981,7 +1592,7 @@ void levelrender_draw_health_bars(levelrender_entry *e)
 #endif
     if (c->type != 9)
         p.y += 0.75f;
-#if defined(RUST_RENDER_SCENE) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     v.sx = v.sy = 0.0f;     // unwritten by gr_project_vertex for a point behind the viewer
 #endif
     gr_rotate_vertex(&v, &p);
@@ -1998,13 +1609,7 @@ void levelrender_draw_health_bars(levelrender_entry *e)
         gr_rect((int)v.sx, (int)v.sy, (int)w, 5, gr_rect_mode, 1.0f);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_draw_health_bars
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define overhead_label_slots_expire cpp_overhead_label_slots_expire
-#endif
 // 0x484aa0  Confidence: exact. Slots not used this frame lose their owner; then all are free again.
 void overhead_label_slots_expire()
 {
@@ -2018,13 +1623,7 @@ void overhead_label_slots_expire()
     }
     memset(overhead_label_slot_used, 0, sizeof(overhead_label_slot_used));
 }
-#ifdef RUST_RENDER_SCENE
-#undef overhead_label_slots_expire
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_draw_speech_text cpp_levelrender_draw_speech_text
-#endif
 // 0x484ae0  Confidence: exact (D25300). Outside cutscenes and
 // conversations: a speech line keeps its slot, or a new slot is placed from the projected head and the
 // position clamped into its sixth of the screen (two columns, three rows of (height - 120) / 3).
@@ -2063,7 +1662,7 @@ void levelrender_draw_speech_text(character_speech_record *s)
 #else
     p.y = c->size_height() + p.y + 0.3f;
 #endif
-#if defined(RUST_RENDER_SCENE) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     v.sx = v.sy = 0.0f;     // unwritten by gr_project_vertex for a point behind the viewer
 #endif
     gr_rotate_vertex(&v, &p);
@@ -2112,13 +1711,7 @@ void levelrender_draw_speech_text(character_speech_record *s)
     overhead_label_positions[side][row].x = (float)x;
     overhead_label_positions[side][row].y = (float)y;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_draw_speech_text
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define overhead_label_place cpp_overhead_label_place
-#endif
 // 0x484e30  Confidence: likely (the max / min / abs macro uses, each test evaluated twice as the code
 // does). The column is the side of the screen centre, the row the third of (height - 120); a used
 // slot moves to the other column when it is nearer than the row boundary, else up or down a row first.
@@ -2208,13 +1801,7 @@ void overhead_label_place(int x, int y, int h, int *side, int *row)
     }
     *side = abs(s2 - 1);
 }
-#ifdef RUST_RENDER_SCENE
-#undef overhead_label_place
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_draw_name_labels cpp_levelrender_draw_name_labels
-#endif
 // 0x4850a0  Confidence: likely. Each used slot: the speaker's incidental icon when visible, then a dark
 // box with the name (red) and the line (grey) at the slot's position.
 void levelrender_draw_name_labels()
@@ -2264,13 +1851,7 @@ void levelrender_draw_name_labels()
         }
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_draw_name_labels
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_draw_float_text cpp_levelrender_draw_float_text
-#endif
 // 0x485380  Confidence: exact (D10804: an 8-byte text buffer, w / h / hh local to each text block, drew_hp
 // cleared before gr_get_clip; the three texts share the projection code; the string width of the
 // third goes to the dead argument's slot). Above living entities within 50 m: the HP change ("%d",
@@ -2294,7 +1875,7 @@ void levelrender_draw_float_text(levelrender_entry *e)
     if (fabsf(cur_character->pos.y - c->pos.y) > 4.0f || distance_squared(&cur_character->pos, &c->pos) > 2500.0f)
         return;
     drew_hp = false;
-#if defined(RUST_RENDER_SCENE) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     v.sx = v.sy = 0.0f;     // unwritten by gr_project_vertex for a point behind the viewer
 #endif
     gr_get_clip(&clip_x, &clip_y, &clip_w, &clip_h);
@@ -2372,13 +1953,7 @@ void levelrender_draw_float_text(levelrender_entry *e)
         gr_string(x, y, c->float_text, -1, gr_string_mode);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_draw_float_text
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_draw_speaker_icons cpp_levelrender_draw_speaker_icons
-#endif
 // 0x485810  Confidence: exact. Outside cutscenes and game flag 0x100: the quest icon over every visible
 // living entity (not dead, not a monster or type 9) within 10 m that is an important speaker of the
 // level's conversation file.
@@ -2403,13 +1978,7 @@ void levelrender_draw_speaker_icons()
             character_draw_overhead_bitmap(c, cursoricon_quest_bm);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_draw_speaker_icons
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_draw_list cpp_levelrender_draw_list
-#endif
 // 0x4858f0  Confidence: likely (the scope objects of the case blocks sit where the EH state changes; the
 // shared tail of cases 4 and 5 is the compiler's). One gr_light_desc for the whole list (reset per
 // entry); items and containers each construct their own.
@@ -2534,7 +2103,7 @@ void levelrender_draw_list(int count, levelrender_entry **list, bool sorted)
             if (c->type == 7 && !(c->flags & CF_SUMMON)) {
                 Player *pl = player_from_handle(e->object->handle);
                 gr_vertex v;
-#if defined(RUST_RENDER_SCENE) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
                 v.sx = v.sy = 0.0f;     // unwritten by gr_project_vertex for a point behind the viewer
 #endif
                 gr_rotate_vertex(&v, &e->object->pos);
@@ -2687,13 +2256,7 @@ void levelrender_draw_list(int count, levelrender_entry **list, bool sorted)
         }
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_draw_list
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_rank_light cpp_levelrender_rank_light
-#endif
 // 0x4863b0  Confidence: exact (VC6 byte match) (the shift loop). (r + g + b) * intensity, scaled down linearly between
 // the two ranges by the distance from the light to the object's sphere; inserted into the 16 strongest.
 void levelrender_rank_light(lobj *l, attached_light *light, unsigned int *count, float *weights,
@@ -2732,13 +2295,7 @@ void levelrender_rank_light(lobj *l, attached_light *light, unsigned int *count,
         (*count)++;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_rank_light
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_lobj_collect_projections cpp_levelrender_lobj_collect_projections
-#endif
 // 0x486520  Confidence: exact. The blob shadows (unless the object has flag 0x400) and the decals that
 // touch the object, projected into its frame; returns the decal count (the shadows are counted in).
 unsigned int levelrender_lobj_collect_projections(int index)
@@ -2753,14 +2310,8 @@ unsigned int levelrender_lobj_collect_projections(int index)
     lobj_project_records(index, recs, count);
     return n;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_lobj_collect_projections
-#endif
 
 // ---- level load and unload ----------------------------------------------------------------------------
-#ifdef RUST_RENDER_SCENE
-#define levelrender_level_load cpp_levelrender_level_load
-#endif
 // 0x4865a0  Confidence: exact (D10803: a 0x28-byte name buffer, the light loop bounded by the array's element
 // count, an unsigned compare; returns 0, D4300; the order of the stores between the memsets). The
 // level's detail_levels.tbl record, decals, face marks, the low camera fog defaults, per-layer snow on
@@ -2837,13 +2388,7 @@ int levelrender_level_load()
     }
     return 0;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_level_load
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define detail_levels_parse_table cpp_detail_levels_parse_table
-#endif
 // 0x4868f0  Confidence: exact (VC6 8966 byte match, m-1020 w6; was likely) (the if / else shape of the flag stores). Up to 41 records of
 // "name" fog_multiplier [+UnlockMedium | +UnlockHigh] [+NoSmallMeshCulling].
 void detail_levels_parse_table()
@@ -2874,13 +2419,7 @@ void detail_levels_parse_table()
         num_detail_levels++;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef detail_levels_parse_table
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_apply_lobj_detail_flag cpp_levelrender_apply_lobj_detail_flag
-#endif
 // 0x486a40  Confidence: exact. Lightmaps off (Summoner_options.lightmaps_off) sets lobj flag 0x80000.
 void levelrender_apply_lobj_detail_flag()
 {
@@ -2894,13 +2433,7 @@ void levelrender_apply_lobj_detail_flag()
             lobjs[i].flags |= 0x80000;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_apply_lobj_detail_flag
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_level_unload cpp_levelrender_level_unload
-#endif
 // 0x486ab0  Confidence: exact. The render records live in the level mempool and are not freed.
 void levelrender_level_unload()
 {
@@ -2914,27 +2447,15 @@ void levelrender_level_unload()
     levelrender_free_d3d_vertex_buffer();
     game_camera.high_view_suppressed = 0;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_level_unload
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_clear_draw_lists cpp_levelrender_clear_draw_lists
-#endif
 // 0x486b00  Confidence: exact.
 void levelrender_clear_draw_lists()
 {
     levelrender_attach_count = 0;
     levelrender_sort_count = 0;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_clear_draw_lists
-#endif
 
 // ---- fog ----------------------------------------------------------------------------------------------
-#ifdef RUST_RENDER_SCENE
-#define fog_set_distances cpp_fog_set_distances
-#endif
 // 0x486b10  Confidence: exact. A value <= 0 takes the level default; far stays at least 10 m beyond near.
 void fog_set_distances(float near_dist, float far_dist)
 {
@@ -2949,13 +2470,7 @@ void fog_set_distances(float near_dist, float far_dist)
     if (!(fog_far_distance > fog_near_distance + 10.0f))
         fog_far_distance = fog_near_distance + 10.0f;
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_set_distances
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_set_level_default cpp_fog_set_level_default
-#endif
 // 0x486b90  Confidence: exact. Once per level (until levelrender_level_unload).
 void fog_set_level_default(float a, float b)
 {
@@ -2965,38 +2480,20 @@ void fog_set_level_default(float a, float b)
         fog_level_default_set = true;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_set_level_default
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_restore_level_default cpp_fog_restore_level_default
-#endif
 // 0x486bc0  Confidence: exact.
 void fog_restore_level_default()
 {
     fog_near_distance = fog_level_near_distance;
     fog_far_distance = fog_level_far_distance;
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_restore_level_default
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define levelrender_get_flag_22fb6f7 cpp_levelrender_get_flag_22fb6f7
-#endif
 // 0x486be0  Confidence: exact.
 bool levelrender_get_flag_22fb6f7()
 {
     return levelrender_flag_22fb6f7;
 }
-#ifdef RUST_RENDER_SCENE
-#undef levelrender_get_flag_22fb6f7
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_get_near_current cpp_fog_get_near_current
-#endif
 // 0x486bf0  Confidence: exact.
 float fog_get_near_current()
 {
@@ -3004,13 +2501,7 @@ float fog_get_near_current()
         return (1.0f - fog_fade_amount) * fog_near_distance;
     return fog_near_distance;
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_get_near_current
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_get_far_current cpp_fog_get_far_current
-#endif
 // 0x486c20  Confidence: exact.
 float fog_get_far_current()
 {
@@ -3022,14 +2513,8 @@ float fog_get_far_current()
     }
     return fog_far_distance;
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_get_far_current
-#endif
 
 // ---- the .vis file ------------------------------------------------------------------------------------
-#ifdef RUST_RENDER_SCENE
-#define level_vis_load cpp_level_vis_load
-#endif
 // 0x486c60  Confidence: exact (the TextFile scope). "<level>.vis" from data\internal; without one every
 // layer sees the $vis_base set. Always 0.
 int level_vis_load(const char *level_name)
@@ -3053,13 +2538,7 @@ int level_vis_load(const char *level_name)
     }
     return 0;
 }
-#ifdef RUST_RENDER_SCENE
-#undef level_vis_load
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define level_vis_parse cpp_level_vis_parse
-#endif
 // 0x486d40  Confidence: likely (D15406: the first loop by unsigned index gives the binary's pointer biased to
 // .sets; the zero register and tf's register still differ) (frame and compares as the binary, D10801; the "$layer" test inside the loop re-reads the outer name, as the code
 // does). "$vis_set" "$layerN" [$high_camera | $low_camera] then quoted set names until the next
@@ -3139,13 +2618,7 @@ void level_vis_parse(TextFile *tf)
         }
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef level_vis_parse
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define level_vis_reset cpp_level_vis_reset
-#endif
 // 0x487030  Confidence: likely (an 8168 byte match; differs under 8966, D7807). Both lists of every layer point at the one $vis_base entry.
 void level_vis_reset()
 {
@@ -3160,13 +2633,7 @@ void level_vis_reset()
         v->sets_high = level_vis_set_lists;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef level_vis_reset
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_set_high_camera_default cpp_fog_set_high_camera_default
-#endif
 // 0x487080  Confidence: exact. The high camera's fog (35 / 50) when the layer has none of its own.
 void fog_set_high_camera_default()
 {
@@ -3175,13 +2642,7 @@ void fog_set_high_camera_default()
         fog_far_distance = 50.0f;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_set_high_camera_default
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_set_low_camera_default cpp_fog_set_low_camera_default
-#endif
 // 0x4870b0  Confidence: exact. The low camera's (20 / 30).
 void fog_set_low_camera_default()
 {
@@ -3190,13 +2651,7 @@ void fog_set_low_camera_default()
         fog_far_distance = 30.0f;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_set_low_camera_default
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_set_color cpp_fog_set_color
-#endif
 // 0x4870e0  Confidence: exact.
 void fog_set_color(int r, int g, int b)
 {
@@ -3204,13 +2659,7 @@ void fog_set_color(int r, int g, int b)
     fog_color_g = g;
     fog_color_b = b;
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_set_color
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_set_layer cpp_fog_set_layer
-#endif
 // 0x487100  Confidence: exact (the colour is stored as bytes).
 void fog_set_layer(int layer, float a, float b, int r, int g, int bl)
 {
@@ -3222,13 +2671,7 @@ void fog_set_layer(int layer, float a, float b, int r, int g, int bl)
         level_layer_fog_b[layer] = (ubyte)bl;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_set_layer
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define level_vis_force_begin cpp_level_vis_force_begin
-#endif
 // 0x487150  Confidence: exact (the tail jump is level_vis_invalidate).
 void level_vis_force_begin()
 {
@@ -3237,13 +2680,7 @@ void level_vis_force_begin()
     level_vis_force_count = 1;
     level_vis_invalidate();
 }
-#ifdef RUST_RENDER_SCENE
-#undef level_vis_force_begin
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define level_vis_invalidate cpp_level_vis_invalidate
-#endif
 // 0x487170  Confidence: exact.
 void level_vis_invalidate()
 {
@@ -3252,13 +2689,7 @@ void level_vis_invalidate()
     level_vis_cache_key[1] = 0;
     level_vis_dirty = true;
 }
-#ifdef RUST_RENDER_SCENE
-#undef level_vis_invalidate
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define level_vis_force_reset cpp_level_vis_force_reset
-#endif
 // 0x487190  Confidence: exact.
 void level_vis_force_reset()
 {
@@ -3266,13 +2697,7 @@ void level_vis_force_reset()
     level_vis_force_list[0] = &level_vis_base;
     level_vis_invalidate();
 }
-#ifdef RUST_RENDER_SCENE
-#undef level_vis_force_reset
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define level_vis_force_add cpp_level_vis_force_add
-#endif
 // 0x4871b0  Confidence: exact.
 void level_vis_force_add(const char *name)
 {
@@ -3282,39 +2707,21 @@ void level_vis_force_add(const char *name)
             level_vis_force_list[level_vis_force_count++] = set;
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef level_vis_force_add
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define level_vis_force_end cpp_level_vis_force_end
-#endif
 // 0x4871e0  Confidence: exact.
 void level_vis_force_end()
 {
     level_vis_forced = false;
     level_vis_invalidate();
 }
-#ifdef RUST_RENDER_SCENE
-#undef level_vis_force_end
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_layer_set_snow cpp_fog_layer_set_snow
-#endif
 // 0x4871f0  Confidence: exact.
 void fog_layer_set_snow(int layer, bool snow)
 {
     if (layer >= 0 && layer < LEVEL_NUM_LAYERS)
         level_layer_snow[layer] = snow;
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_layer_set_snow
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fog_layer_snow_allowed cpp_fog_layer_snow_allowed
-#endif
 // 0x487210  Confidence: exact.
 bool fog_layer_snow_allowed(int layer)
 {
@@ -3322,13 +2729,7 @@ bool fog_layer_snow_allowed(int layer)
         return level_layer_snow[layer];
     return false;
 }
-#ifdef RUST_RENDER_SCENE
-#undef fog_layer_snow_allowed
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define fx_draw_flagged_particles cpp_fx_draw_flagged_particles
-#endif
 // 0x487230  Confidence: exact (VC6 byte match) (effect_get_base is called per flagged emitter). The particles of the
 // emitters levelrender_add_effects updated this frame.
 void fx_draw_flagged_particles()
@@ -3352,26 +2753,14 @@ void fx_draw_flagged_particles()
         } while (em != fx->instance->insts21c && em);
     }
 }
-#ifdef RUST_RENDER_SCENE
-#undef fx_draw_flagged_particles
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define overhead_label_slots_clear cpp_overhead_label_slots_clear
-#endif
 // 0x4872b0  Confidence: exact.
 void overhead_label_slots_clear()
 {
     memset(overhead_label_slot_owner, 0, sizeof(overhead_label_slot_owner));
 }
-#ifdef RUST_RENDER_SCENE
-#undef overhead_label_slots_clear
-#endif
 
 // ---- detail options -----------------------------------------------------------------------------------
-#ifdef RUST_RENDER_SCENE
-#define options_apply_detail cpp_options_apply_detail
-#endif
 // 0x4872d0  Confidence: exact. Texture quality 0 halves the textures; detail 2 / 1 / 0 allows 6 / 4 / 2
 // lights per object.
 void options_apply_detail()
@@ -3391,13 +2780,7 @@ void options_apply_detail()
     gr_set_gamma(Summoner_options.gamma_correction);
     gr_vsync = Summoner_options.cfg_34 != 0;
 }
-#ifdef RUST_RENDER_SCENE
-#undef options_apply_detail
-#endif
 
-#ifdef RUST_RENDER_SCENE
-#define detail_apply_level_settings cpp_detail_apply_level_settings
-#endif
 // 0x487370  Confidence: exact (VC6 byte match) (the order of the Small_mesh_threshold stores). The level's record: fog
 // quality 1 halves the fog multiplier's distance from 1.0 and unlocks the high camera with +UnlockMedium,
 // quality 2 uses the multiplier and +UnlockHigh; quality 0 or no record: multiplier 1.0 and no high
@@ -3429,7 +2812,3 @@ void detail_apply_level_settings()
     if (d3d_s3_depth)
         Gr_level_fog_multiplier = 1.0f;
 }
-#ifdef RUST_RENDER_SCENE
-#undef detail_apply_level_settings
-#endif
-#endif // RUST_RENDER_SCENE_RETIRED

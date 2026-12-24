@@ -28,31 +28,18 @@
 #include "vsdk/math/matrix.h"
 #include "vsdk/vfile/file.h"
 #include "vsdk/vfile/packfile/file_packfile.h"
-#ifdef RUST_FILE_OBJECTS
-#include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
-#endif
 
 // Original __FILE__ of this unit (literals 0x5a7974, 0x5a7a0c, 0x5a7b84: not pooled).
 #define PARSE_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\parse\\parse.cpp"
 
 // ---- .data ----------------------------------------------------------------------------------
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern int file_blast_size;
-extern char *file_blast_buffer;
-extern char file_blast_filename[0x30];
-#else
 int file_blast_size = -1;               // 0x5a7950 (name ours; size passed to packfile_read_whole_file)
 
 // ---- .bss, in address order ----------------------------------------------------------------
 char *file_blast_buffer;                // 0x26b63a0
 // 0x30 bytes: SkipLine's "" literal follows at 0x26b63d4 (sum.symbols says 0x40; decomp22 D206).
 char file_blast_filename[0x30];         // 0x26b63a4
-#endif   // data-to-rust
 
-#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILE_OBJECTS
-#define TextFile TextFile_fo_cpp
-#endif
 // 0x515960  Confidence: exact.
 TextFile::TextFile()
 {
@@ -60,12 +47,7 @@ TextFile::TextFile()
     cursor = NULL;
     filename[0] = '\0';
 }
-#ifdef RUST_FILE_OBJECTS
-#undef TextFile
-#endif
-#endif // RUST_FILE_OBJECTS_RETIRED
 
-#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x515970  Confidence: exact. TextFile__TextFile_open; error line 191 (0xbf). The members are not
 // cleared first.
 TextFile::TextFile(const char *name, int path_id)
@@ -77,41 +59,13 @@ TextFile::TextFile(const char *name, int path_id)
         VSDK_ERROR(PARSE_CPP, 191, error);
     }
 }
-#endif // RUST_PARSE_STRINGS_RETIRED
 
-#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILE_OBJECTS
-#define TextFile TextFile_fo_cpp
-#endif
 // 0x5159d0  Confidence: exact (jmp Close).
 TextFile::~TextFile()
 {
     Close();
 }
-#ifdef RUST_FILE_OBJECTS
-#undef TextFile
-#endif
-#endif // RUST_FILE_OBJECTS_RETIRED
 
-#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-// The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported members below are the C++
-// reference bodies, members of TextFile_ps_cpp named cpp_<name> (engine/rust/parse_strings_rust.h); the public names
-// are in modern/rust_parse_strings.cpp. Calls between the bodies of one window stay C++.
-#ifdef RUST_PARSE_STRINGS
-#include "engine/rust/parse_strings_rust.h"
-#define TextFile TextFile_ps_cpp
-#define SkipBlockComment cpp_SkipBlockComment
-#define SkipSpaces cpp_SkipSpaces
-#define SkipWhitespace cpp_SkipWhitespace
-#define SkipToNextLine cpp_SkipToNextLine
-#define SkipToWrap cpp_SkipToWrap
-#define SkipTo cpp_SkipTo
-#define SkipPastWrap cpp_SkipPastWrap
-#define SkipPast cpp_SkipPast
-#define CopyUntil cpp_CopyUntil
-#define GetPosition cpp_GetPosition
-#define SetPosition cpp_SetPosition
-#endif
 // 0x5159e0  Confidence: exact. Called with the cursor after "/*"; leaves it after "*/".
 void TextFile::SkipBlockComment()
 {
@@ -268,27 +222,7 @@ void TextFile::SetPosition(TextFilePosition *pos)
     cursor = pos->cursor;
 }
 
-#ifdef RUST_PARSE_STRINGS
-#undef TextFile
-#undef SkipBlockComment
-#undef SkipSpaces
-#undef SkipWhitespace
-#undef SkipToNextLine
-#undef SkipToWrap
-#undef SkipTo
-#undef SkipPastWrap
-#undef SkipPast
-#undef CopyUntil
-#undef GetPosition
-#undef SetPosition
-#endif
-#endif // RUST_PARSE_STRINGS_RETIRED
 
-#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILE_OBJECTS
-#define TextFile TextFile_fo_cpp
-#define Open cpp_Open
-#endif
 // 0x515d20  Confidence: exact (a byte match under /Ox /Ow, D7502). With a blasted packfile the
 // table must be in it (1 = not found, no disk fallback); else the file is read into the common block
 // (one byte more for the terminator).
@@ -322,42 +256,7 @@ int TextFile::Open(const char *name, int path_id)
     Rewind();
     return 0;
 }
-#ifdef RUST_FILE_OBJECTS
-#undef TextFile
-#undef Open
-#endif
-#endif // RUST_FILE_OBJECTS_RETIRED
 
-#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_PARSE_STRINGS
-#define TextFile TextFile_ps_cpp
-#define Close cpp_Close
-#define Rewind cpp_Rewind
-#define Error cpp_Error
-#define SkipLine cpp_SkipLine
-#define ReadLine cpp_ReadLine
-#define SkipWhitespaceAndLine cpp_SkipWhitespaceAndLine
-#define ReadNextLine cpp_ReadNextLine
-#define Peek cpp_Peek
-#define Accept cpp_Accept
-#define AcceptQuoted cpp_AcceptQuoted
-#define Expect cpp_Expect
-#define ParseBool cpp_ParseBool
-#define ParseInt cpp_ParseInt
-#define ParseUInt cpp_ParseUInt
-#define ParseFloat cpp_ParseFloat
-#define ParseVector cpp_ParseVector
-#define ParseMatrix cpp_ParseMatrix
-#define ParseDelimitedString cpp_ParseDelimitedString
-#define ParseString cpp_ParseString
-#define ParseMultiline cpp_ParseMultiline
-#define ParseMultilineJoined cpp_ParseMultilineJoined
-#define ParseStringList cpp_ParseStringList
-#define ParseIntList cpp_ParseIntList
-#define ParseFloatList cpp_ParseFloatList
-#define ParseFlags cpp_ParseFlags
-#define ParseTypeString cpp_ParseTypeString
-#endif
 // 0x515e90  Confidence: exact. A blasted buffer is not freed.
 void TextFile::Close()
 {
@@ -926,42 +825,7 @@ int TextFile::ParseTypeString(const char **types, int count)
     return 0;
 }
 
-#ifdef RUST_PARSE_STRINGS
-#undef TextFile
-#undef Close
-#undef Rewind
-#undef Error
-#undef SkipLine
-#undef ReadLine
-#undef SkipWhitespaceAndLine
-#undef ReadNextLine
-#undef Peek
-#undef Accept
-#undef AcceptQuoted
-#undef Expect
-#undef ParseBool
-#undef ParseInt
-#undef ParseUInt
-#undef ParseFloat
-#undef ParseVector
-#undef ParseMatrix
-#undef ParseDelimitedString
-#undef ParseString
-#undef ParseMultiline
-#undef ParseMultilineJoined
-#undef ParseStringList
-#undef ParseIntList
-#undef ParseFloatList
-#undef ParseFlags
-#undef ParseTypeString
-#endif
-#endif // RUST_PARSE_STRINGS_RETIRED
 
-#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILE_OBJECTS
-#define TextFile TextFile_fo_cpp
-#define Checksum cpp_Checksum
-#endif
 // 0x516c70  Confidence: exact (the constructor is the out-of-line COMDAT 0x514eb0, then init; see
 // crc32.h).
 unsigned int TextFile::Checksum()
@@ -971,13 +835,7 @@ unsigned int TextFile::Checksum()
     crc.init();
     return crc.update(buffer, size);
 }
-#ifdef RUST_FILE_OBJECTS
-#undef TextFile
-#undef Checksum
-#endif
-#endif // RUST_FILE_OBJECTS_RETIRED
 
-#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x516ca0  Confidence: exact. bool_to_String (the [esp] = 0 is the return value's construction flag).
 String bool_to_String(bool b)
 {
@@ -999,12 +857,6 @@ String matrix3_to_string(const matrix *m, int precision)
            + "\n\t  " + vector3_to_string(&m->fvec, precision) + " ]";
 }
 
-#ifdef RUST_PARSE_STRINGS
-#define bool_to_cstr cpp_bool_to_cstr
-#define vector3_to_cstr cpp_vector3_to_cstr
-#define matrix3_to_cstr cpp_matrix3_to_cstr
-#define file_write_text_block cpp_file_write_text_block
-#endif
 // 0x517000  Confidence: exact.
 void bool_to_cstr(char *dest, int size, bool b)
 {
@@ -1069,31 +921,14 @@ void file_write_text_block(const char *text, File *f)
     f->write_line(NULL, -1);
 }
 
-#ifdef RUST_PARSE_STRINGS
-#undef bool_to_cstr
-#undef vector3_to_cstr
-#undef matrix3_to_cstr
-#undef file_write_text_block
-#endif
 
-#ifdef RUST_PARSE_STRINGS
-#define TextFile TextFile_ps_cpp
-#define AtEnd cpp_AtEnd
-#endif
 // 0x517210  Confidence: exact (sete into a cleared ECX: an int result).
 int TextFile::AtEnd()
 {
     return *cursor == '\0';
 }
 
-#ifdef RUST_PARSE_STRINGS
-#undef TextFile
-#undef AtEnd
-#endif
 
-#ifdef RUST_PARSE_STRINGS
-#define file_blast_into_buffer cpp_file_blast_into_buffer
-#endif
 // 0x517220  Confidence: exact (D13401: both stores written above the strcpy; the compiler schedules them after it). NULL forgets the
 // buffer; else the packfile is read into buf and TextFile::Open takes tables from it.
 // "" literals 0x26b63dc, 0x26b63e0.
@@ -1117,7 +952,3 @@ void file_blast_into_buffer(char *buf, int size, const char *name)
     }
 }
 
-#ifdef RUST_PARSE_STRINGS
-#undef file_blast_into_buffer
-#endif
-#endif // RUST_PARSE_STRINGS_RETIRED

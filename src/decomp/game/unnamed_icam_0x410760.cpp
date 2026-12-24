@@ -40,10 +40,6 @@ struct new_icam_data {
 };
 LAYOUT_CHECK(new_icam_data, sizeof(new_icam_data) == 0x3628);
 
-#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_PATH_ASSETS
-#define new_icam_load cpp_new_icam_load
-#endif
 // 0x410760  Confidence: exact (VC6 bytes match; the stores of an entry: offset as one vector3 assignment, the three PBH
 // floats one by one, as the fld / fstp pairs read; the first float load is scheduled before the flag
 // store). Two sections, each up to "#End": items (item_type_find), then characters (charinfo_find_by_name);
@@ -115,15 +111,7 @@ void new_icam_load(void *table_arg, const char *filename)
     }
     tf.Close();
 }
-#ifdef RUST_PATH_ASSETS
-#undef new_icam_load
-#endif
-#endif // RUST_PATH_ASSETS_RETIRED
 
-#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_CORE
-#define new_icam_find cpp_new_icam_find
-#endif
 // 0x410af0  Confidence: exact (VC6 bytes match; `is_item == true`: cmp byte ptr, 1). The entry for a name (item type or
 // character name, case-insensitive), -1 when there is none.
 int new_icam_find(void *table_arg, const char *name)
@@ -142,13 +130,7 @@ int new_icam_find(void *table_arg, const char *name)
     }
     return -1;
 }
-#ifdef RUST_UI_CORE
-#undef new_icam_find
-#endif
 
-#ifdef RUST_UI_CORE
-#define new_icam_get cpp_new_icam_get
-#endif
 // 0x410b70  Confidence: exact (VC6 bytes match; the product order p * (b * h) from the two multiply calls; the copy
 // constructor call of 0x410cd0 is the result of the inline matrix assignment's last vector3::operator=,
 // D5504). The model's orientation from the entry's PBH (heading turned by 180 degrees) and its offset;
@@ -172,10 +154,6 @@ void new_icam_get(void *table_arg, const char *name, matrix *orient, vector3 *po
     *orient = pm * (bm * hm);
     *pos = table->offset[idx];
 }
-#ifdef RUST_UI_CORE
-#undef new_icam_get
-#endif
-#endif // RUST_UI_CORE_RETIRED
 
 // 0x410cd0 vector3::vector3(const vector3 &) (vsdk/math/vector.h): the COMDAT of the inline copy
 // constructor, emitted after this unit's last function (its first out-of-line use, new_icam_get).

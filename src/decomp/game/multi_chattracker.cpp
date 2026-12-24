@@ -19,7 +19,6 @@
 // chat_process_irc_message, which returns the text for the chat box (or NULL) and queues irc_command
 // records (users joining / leaving, kicks, nick changes) that the lobby pops with irc_get_chat_command.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <winsock.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -883,4 +882,3 @@ char *irc_get_channel_list()
     irc_list_state = 0;
     return irc_channel_text;
 }
-#endif // RUST_MP_STUB_RETIRED

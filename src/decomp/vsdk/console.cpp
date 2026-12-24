@@ -25,36 +25,8 @@
 #include "vsdk/os/plainstring.h"
 #include "vsdk/vfile/file.h"
 #include "vsdk/vfile/linefile.h"
-#ifdef RUST_CONSOLE_SAVES
-// The Rust port, round 12 (module console_saves): the reference classes of its windows. Not original code.
-#include "engine/rust/console_saves_rust.h"
-#endif
 
 // ---- .data (0x5a6f20-0x5a6f2b) ------------------------------------------------------------------------
-#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
-extern const char *command_line_cursor __asm__("vsdk_console$_ZL19command_line_cursor");
-extern char token[128] __asm__("vsdk_console$_ZL5token");
-extern char *token_write_ptr __asm__("vsdk_console$_ZL15token_write_ptr");
-extern int console_font;
-extern float command_argument_float;
-extern char next_arg[256];
-extern int token_type __asm__("vsdk_console$_ZL10token_type");
-extern int checking_status_for_command;
-extern unsigned int arg_type;
-extern int char_types[256] __asm__("vsdk_console$_ZL10char_types");
-extern char current_char __asm__("vsdk_console$_ZL12current_char");
-extern int calling_a_command_function;
-extern char lowercase_token[128] __asm__("vsdk_console$_ZL15lowercase_token");
-extern jmp_buf console_error_jmp __asm__("vsdk_console$_ZL17console_error_jmp");
-extern int command_argument_int;
-extern int doing_help_for_comand;
-extern char original_arg[256];
-extern console_command *Console_commands[MAX_CONSOLE_COMMANDS];
-extern const char *rest_of_command_line;
-extern int current_command_count;
-extern bool char_types_initialized __asm__("vsdk_console$_ZL22char_types_initialized");
-extern int debug_command_prefixed;
-#else
 static const char *command_line_cursor = "";       // 0x5a6f20 -> the "" literal 0x25db924
 static char token[128];                      // 0x25db894 (defined here so the initialiser below can use it)
 static char *token_write_ptr = token;        // 0x5a6f24
@@ -80,23 +52,10 @@ const char *rest_of_command_line;                  // 0x25db914
 int current_command_count;                   // 0x25db918
 static bool char_types_initialized;          // 0x25db91c (name ours) tested by init_char_types, never set
 int debug_command_prefixed;                  // 0x25db920
-#endif   // data-to-rust
 
-#ifdef RUST_ENGINE_MISC
-// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): set_command_line and get_token name the glue's
-// public functions (modern/rust_engine_misc.cpp), and their bodies below are the C++ reference bodies
-// cpp_engine_misc_*, without `static`; the other ported functions get the usual rename windows. The data stays here
-// (engine_misc_console_statics at the end of the unit).
-#include "engine/rust/engine_misc_rust.h"
-#define set_command_line engine_misc_set_command_line
-#define get_token engine_misc_get_token
-#else
 static void set_command_line(char *line);
-#endif
 static void get_next_char();
-#ifndef RUST_ENGINE_MISC
 static void get_token();
-#endif
 static void skip_whitespace();
 static void make_lowercase_token();
 static void read_word();
@@ -105,17 +64,9 @@ static void read_quoted_string();
 // 0x50a000 init_ccmd_print_to_file_thunk (jmp; not in sum.symbols: the bytes 0x50a000-0x50a004 are
 // `jmp 0x50a010`). Confidence: exact.
 // 0x50a010 init_ccmd_print_to_file (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
-extern console_command ccmd_print_to_file;
-#else
 console_command ccmd_print_to_file("print_to_file", "Print out console commands to the text file console.txt",
                                    cmd_print_to_file);   // 0x25dadf8
-#endif   // data-to-rust
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_print_to_file cpp_cmd_print_to_file
-#endif
 // 0x50a030  Confidence: exact. Writes "name - description" (or the name alone) per command to
 // console_commands.txt, not console.txt as the description says. A failed open returns before the help
 // text.
@@ -144,15 +95,7 @@ void cmd_print_to_file()
     if (doing_help_for_comand)
         print_to_console("Print out console commands to the text file console.txt", 0);
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_print_to_file
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define console_command console_command_cs_cpp
-#endif
 // 0x50a180  Confidence: exact (the append and the insert share the tail; the insert is a guarded
 // down-shift). Inserts the command into Console_commands sorted by _stricmp. A full table or a name that
 // is already registered leaves the object unlinked and its fields unset (still zero).
@@ -183,15 +126,7 @@ console_command::console_command(const char *name, const char *help, void (*func
     this->description = help;
     this->callback = func;
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef console_command
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define execute_command_line cpp_execute_command_line
-#endif
 // 0x50a210  Confidence: exact (mode in EBX: 0 call, 1 "?" status, 2 help; the "?" test reuses BL for
 // ARG_NONE). Frame pointer because of setjmp. An argument error inside the command (process_command's
 // longjmp) returns -1 from here.
@@ -290,28 +225,13 @@ int execute_command_line(const char *line)
     print_to_console(string_buffer, 0);
     return -1;
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef execute_command_line
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_ENGINE_MISC
-#undef set_command_line
-#define set_command_line cpp_engine_misc_set_command_line
-#define static
-#endif
 // 0x50a560  Confidence: exact (tail jump to get_next_char).
 static void set_command_line(char *line)
 {
     command_line_cursor = line;
     get_next_char();
 }
-#ifdef RUST_ENGINE_MISC
-#undef static
-#undef set_command_line
-#define set_command_line engine_misc_set_command_line
-#endif
 
 // 0x50a570  Confidence: exact. The cursor stops on the terminating NUL.
 static void get_next_char()
@@ -322,22 +242,11 @@ static void get_next_char()
         current_char = *command_line_cursor++;
 }
 
-#ifdef RUST_ENGINE_MISC
-#define print_to_console cpp_print_to_console
-#endif
 // 0x50a5a0  Confidence: exact. Empty in the PC build.
 void print_to_console(const char *text, int flags)
 {
 }
-#ifdef RUST_ENGINE_MISC
-#undef print_to_console
-#endif
-#endif // RUST_ENGINE_MISC_RETIRED
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define process_command cpp_process_command
-#endif
 // 0x50a5b0  Confidence: exact (the token-type mapping: the last case is a ternary, sub / neg / sbb).
 // Parses the next argument into original_arg / next_arg and sets arg_type; when none of arg_types'
 // bits is set it reports the error and longjmps back into execute_command_line.
@@ -449,17 +358,7 @@ void process_command(int arg_types)
         longjmp(console_error_jmp, 1);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef process_command
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_ENGINE_MISC
-#undef get_token
-#define get_token cpp_engine_misc_get_token
-#define static
-#endif
 // 0x50a9a0  Confidence: exact (jump table 0x50aa18 over the five classes; the one-character case
 // stores through the pointer the compiler knows). Ends with a tail jump to make_lowercase_token.
 static void get_token()
@@ -488,11 +387,6 @@ static void get_token()
     }
     make_lowercase_token();
 }
-#ifdef RUST_ENGINE_MISC
-#undef static
-#undef get_token
-#define get_token engine_misc_get_token
-#endif
 
 // 0x50aa30  Confidence: exact (the loop is a jmp back to the entry).
 static void skip_whitespace()
@@ -551,9 +445,6 @@ static void read_quoted_string()
 
 static void build_char_types();
 
-#ifdef RUST_ENGINE_MISC
-#define init_char_types cpp_init_char_types
-#endif
 // 0x50ab60  Confidence: exact (VC6 8966 byte match, w1 / D11002: the table is built by a separate function,
 // 0x50ab70, reached by a tail jump: `je` to the `ret`, then `jmp`). The argument is not read
 // (LoadSettings passes 0). char_types_initialized is never set, so a second call would rebuild the table.
@@ -563,9 +454,6 @@ void init_char_types(int arg)
         return;
     build_char_types();
 }
-#ifdef RUST_ENGINE_MISC
-#undef init_char_types
-#endif
 
 // 0x50ab70  Confidence: exact (VC6 8966 byte match, w1 / D11002). Not in sum.symbols (no call: init_char_types
 // jumps to it); name ours. Builds the character class table (the order of the nine single stores is the
@@ -593,24 +481,11 @@ static void build_char_types()
     char_types['$'] = CHAR_LETTER;
     current_char = '\0';
 }
-#endif // RUST_ENGINE_MISC_RETIRED
 
 // 0x50ac30 init_ccmd_script_thunk (jmp, initialiser table entry 0x58887c). Confidence: exact.
 // 0x50ac40 init_ccmd_script (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
-extern console_command ccmd_script;
-#else
 console_command ccmd_script("script", "Runs a console script file (.vcs)", cmd_script);   // 0x25dae08
-#endif   // data-to-rust
-#ifdef RUST_DATA_FIRST_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/console.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(console)
-#endif
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define cmd_script cpp_cmd_script
-#endif
 // 0x50ac60  Confidence: exact. With no file name the usage is printed and the help flag set.
 void cmd_script()
 {
@@ -627,15 +502,7 @@ void cmd_script()
     if (doing_help_for_comand)
         print_to_console("Usage: script <scriptfilename>\n", 0);
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef cmd_script
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_ENGINE_MISC
-#define load_script cpp_load_script
-#endif
 // 0x50acd0  Confidence: exact (unit /Ob0, D8402; the comment logic; the order of the two buffers). Path: the install
 // directory, "\", the name cut at its first '.', ".vcs". The cut uses strchr over the whole path, so a
 // '.' anywhere in the install directory truncates the path (strrchr was meant). "//" lines and lines
@@ -693,15 +560,7 @@ void load_script(const char *name)
     lf->close();
     delete lf;
 }
-#ifdef RUST_ENGINE_MISC
-#undef load_script
-#endif
-#endif // RUST_ENGINE_MISC_RETIRED
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define console_printf cpp_console_printf
-#endif
 // 0x50aef0  Confidence: exact (the 2 KB buffer is "" initialised: the first byte from the .bss ""
 // literal 0x25db928, then 0x7ff zero bytes).
 void console_printf(const char *fmt, ...)
@@ -714,62 +573,13 @@ void console_printf(const char *fmt, ...)
     va_end(args);
     print_to_console(buf, 0);
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef console_printf
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_ENGINE_MISC
-#define console_set_font cpp_console_set_font
-#endif
 // 0x50af50  Confidence: exact. The font is stored and never used (no console drawing in this build).
 void console_set_font(int font)
 {
     console_font = font;
 }
-#endif // RUST_ENGINE_MISC_RETIRED
-#if defined(RUST_ENGINE_MISC) && !defined(RUST_ENGINE_MISC_RETIRED)
-#undef console_set_font
 
-// The Rust port, round 7 (not original): the addresses of the tokenizer's file statics, for the module engine_misc's
-// glue and Rust (engine/rust/engine_misc_rust.h). The data stays this unit's. Retired (round 15): src/rewire/engine_misc.rs.
-//
-extern "C" void engine_misc_console_statics(engine_misc_console_vars *v)
-{
-    v->command_line_cursor = &command_line_cursor;
-    v->token = token;
-    v->token_write_ptr = &token_write_ptr;
-    v->token_type = &token_type;
-    v->char_types = char_types;
-    v->current_char = &current_char;
-    v->lowercase_token = lowercase_token;
-    v->char_types_initialized = &char_types_initialized;
-    v->console_font = &console_font;
-}
-//
-#endif
-
-#if defined(RUST_CONSOLE_SAVES) && !defined(RUST_CONSOLE_SAVES_RETIRED)
-// The Rust port, round 12 (src/rust/notes/console_saves.md; not original): the module console_saves's Rust parses the
-// arguments itself (process_command, execute_command_line); the tokenizer and its statics stay here. This hands the
-// glue the statics' addresses and the error jump buffer, and the tokenizer's get_token (engine_misc's public one with
-// RUST_ENGINE_MISC, else the unit's static) under a C name.
-#include "engine/rust/console_saves_rust.h"
-extern "C" void console_saves_console_statics(console_saves_console_vars *v)
-{
-    v->command_line_cursor = &command_line_cursor;
-    v->token = token;
-    v->token_write_ptr = &token_write_ptr;
-    v->token_type = &token_type;
-    v->char_types = char_types;
-    v->current_char = &current_char;
-    v->lowercase_token = lowercase_token;
-    v->error_jmp = &console_error_jmp;
-}
-extern "C" void console_saves_get_token() { get_token(); }
-extern "C" void console_saves_set_command_line(char *line) { set_command_line(line); }
-#endif
 
 // 0x50af60 LineFile__scalar_deleting_dtor (compiler-generated for `delete lf` in load_script; COMDAT kept
 // from this object, also called by LineFile_open / LineFile_create). Confidence: exact.

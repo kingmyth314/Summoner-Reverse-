@@ -36,14 +36,6 @@
 #include "vsdk/ca/character.h"
 #include "summoner/summoner.h"
 
-// The Rust port, round 3 (64-bit player build with tools/link-build.mjs --rust / --rust-check;
-// engine/rust/small_bosses_rust.h, src/rust/notes/small_bosses.md): each function below sits in a window that
-// renames its definition to the C++ reference cpp_<name> (the ai_state members become members of ai_state_sb_cpp),
-// while the calls in the bodies keep the public names, which modern/rust_small_bosses.cpp defines. Nothing changes
-// without RUST_SMALL_BOSSES.
-#ifdef RUST_SMALL_BOSSES
-#include "engine/rust/small_bosses_rust.h"
-#endif
 
 #define AIS_CLOSE_COMBAT  0x0f        // as in ai.cpp (sub-mode names 0x59ad94)
 #define AIS_GET_CLOSE     0x16
@@ -51,22 +43,13 @@
 #define SPELL_GSAL_TIMED  0x38        // the spell move that waits for attack_timer (5 s)
 
 // ---- .data --------------------------------------------------------------------------------------------
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern int giant_salamanka_bitmap;
-#else
 int giant_salamanka_bitmap = -1;      // 0x59debc
-#endif   // data-to-rust
 
 // ---- .bss (initialiser order; the addresses run the other way) ------------------------------------------
 // 0x4c8030  Confidence: exact. static_init_giant_salamanka_timers: "jmp 0x4c8040" (initialiser entry 333).
 // 0x4c8040  Confidence: likely. init_giant_salamanka_timers: the compiler's constructor of gsal (the five
 // threat timers, then attack_timer). The initialisers run in definition order (333 gsal, 334 gs_stage,
 // 335 gsal_combat) while the objects lie in the opposite address order, as Titus's two commands do.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern giant_salamanka_boss gsal;
-extern console_command ccmd_gs_stage;
-extern console_command ccmd_gsal_combat;
-#else
 giant_salamanka_boss gsal;            // 0x248c7d0
 // 0x4c8070  Confidence: exact. static_init_ccmd_gs_stage: "jmp 0x4c8080" (entry 334).
 // 0x4c8080  Confidence: exact. init_ccmd_gs_stage (console_command constructor).
@@ -74,16 +57,7 @@ console_command ccmd_gs_stage("gs_stage", "Set Giant salamanka's current combat 
 // 0x4c80d0  Confidence: exact. static_init_ccmd_gsal_combat: "jmp 0x4c80e0" (entry 335).
 // 0x4c80e0  Confidence: exact. init_ccmd_gsal_combat (console_command constructor).
 console_command ccmd_gsal_combat("gsal_combat", "Sets gsal in combat state", cmd_gsal_combat);   // 0x248c7b0
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_giant_salamanka (src/rust/pathfinding/src/startup/giant_salamanka.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(giant_salamanka)
-#endif
 
-#ifndef RUST_SMALL_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SMALL_BOSSES
-#define cmd_gs_stage cpp_cmd_gs_stage
-#endif
 // 0x4c80a0  Confidence: exact. 1-3 only (no message, and no way back to 0 = by HP).
 void cmd_gs_stage()
 {
@@ -91,26 +65,14 @@ void cmd_gs_stage()
     if ((arg_type & ARG_INT) && command_argument_int > 0 && command_argument_int < 4)
         giant_salamanka_forced_stage = command_argument_int;
 }
-#ifdef RUST_SMALL_BOSSES
-#undef cmd_gs_stage
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define cmd_gsal_combat cpp_cmd_gsal_combat
-#endif
 // 0x4c8100  Confidence: exact.
 void cmd_gsal_combat()
 {
     giant_salamanka_combat_enabled = true;
     print_to_console("Setting gsal's ai state to combat\n", 0);
 }
-#ifdef RUST_SMALL_BOSSES
-#undef cmd_gsal_combat
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define character_set_locomotion_anims cpp_character_set_locomotion_anims
-#endif
 // 0x4c8120  Confidence: exact.
 void character_set_locomotion_anims(Character *c, int anim)
 {
@@ -123,13 +85,7 @@ void character_set_locomotion_anims(Character *c, int anim)
     c->anim_ready_hurt = anim;
     c->anim_walk_hurt = anim;
 }
-#ifdef RUST_SMALL_BOSSES
-#undef character_set_locomotion_anims
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_place_boss1 cpp_giant_salamanka_place_boss1
-#endif
 // 0x4c8160  Confidence: exact. Stage 1: "walk" and the "$boss1" navpoint (position and heading).
 void giant_salamanka_place_boss1(Character *c)
 {
@@ -142,13 +98,7 @@ void giant_salamanka_place_boss1(Character *c)
         c->orient.set_from_angles(0.0f, 0.0f, nav->heading);
     }
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_place_boss1
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_place_boss2 cpp_giant_salamanka_place_boss2
-#endif
 // 0x4c81c0  Confidence: exact.
 void giant_salamanka_place_boss2(Character *c)
 {
@@ -161,13 +111,7 @@ void giant_salamanka_place_boss2(Character *c)
         c->orient.set_from_angles(0.0f, 0.0f, nav->heading);
     }
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_place_boss2
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_place_boss3 cpp_giant_salamanka_place_boss3
-#endif
 // 0x4c8220  Confidence: exact.
 void giant_salamanka_place_boss3(Character *c)
 {
@@ -180,13 +124,7 @@ void giant_salamanka_place_boss3(Character *c)
         c->orient.set_from_angles(0.0f, 0.0f, nav->heading);
     }
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_place_boss3
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_set_flinch cpp_giant_salamanka_set_flinch
-#endif
 // 0x4c8280  Confidence: exact (VC6 byte match, match11; was likely). For each move
 // "stage<N>_flinch_<kind>": kind area / status / left / right / front fills the table of stage N. The
 // action is not checked to start with "stage"; a bad kind is formatted into a local buffer that is never
@@ -225,14 +163,7 @@ void giant_salamanka_set_flinch(move_info *moves)
         m = m->next;
     }
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_set_flinch
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_boss_load cpp_giant_salamanka_boss_load
-#define ai_state ai_state_sb_cpp
-#endif
 // 0x4c83a0  Confidence: exact (VC6 byte match, match11; was likely) (the byte stores after the memset are in the binary too). Three stages of
 // moves; each stage enables some of its eight moves (stage 1: 0-4, 6; stage 2: 0, 2, 3, 5, 7; stage 3: 0,
 // 2, 5, 6, 7) for boss_stage_attack_enabled_dispatch.
@@ -285,14 +216,7 @@ void ai_state::giant_salamanka_boss_load()
     giant_salamanka_stage3_attacks[0] = true;
     owner->flags |= CF_COMBAT_READY;
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_boss_load
-#undef ai_state
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_free_bitmap cpp_giant_salamanka_free_bitmap
-#endif
 // 0x4c8540  Confidence: exact. boss_ai_unload case 0xac (nothing loads the bitmap).
 void giant_salamanka_free_bitmap()
 {
@@ -301,14 +225,7 @@ void giant_salamanka_free_bitmap()
         giant_salamanka_bitmap = -1;
     }
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_free_bitmap
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_check_stage cpp_giant_salamanka_check_stage
-#define ai_state ai_state_sb_cpp
-#endif
 // 0x4c8560  Confidence: exact (VC6 byte match, match11; was likely) (the forced-stage switch bodies are laid out 1, 3, 2 and shared with the HP
 // branches). The HP thresholds 2/3 and 1/3 only arm the "reached" byte; the stage changes when the level
 // script has acknowledged it (the Trans cutscenes), and never skips one. A forced stage outside 1-3 would
@@ -366,28 +283,12 @@ void ai_state::giant_salamanka_check_stage()
         owner->flags |= CF_HIDDEN;
     }
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_check_stage
-#undef ai_state
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_ai_idle cpp_giant_salamanka_ai_idle
-#define ai_state ai_state_sb_cpp
-#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_ai_idle_dispatch case 0xac (ai.h: folded).
 void ai_state::giant_salamanka_ai_idle()
 {
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_ai_idle
-#undef ai_state
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_ai_frame cpp_giant_salamanka_ai_frame
-#define ai_state ai_state_sb_cpp
-#endif
 // 0x4c86b0  Confidence: exact (the combat target copied from the AI record's, D10304; the result switch is a table of 5, 0x4c87c4). Gated by the combat flag. The
 // move id is the stage's default unless a move was chosen (then its variation); the attack runs on the AI
 // record's own target.
@@ -438,15 +339,7 @@ void ai_state::giant_salamanka_ai_frame()
         break;
     }
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_ai_frame
-#undef ai_state
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_ai_select_action cpp_giant_salamanka_ai_select_action
-#define ai_state ai_state_sb_cpp
-#endif
 // 0x4c87e0  Confidence: exact (D14501: candidates written through an element pointer, the duplicate test
 // leaves by goto, the pick as -1 / found, vector3 sums for the offense point and the target offset).
 // Candidates: the living threat records scored 5 - (3 * threat[0] +
@@ -571,26 +464,13 @@ none:
     giant_salamanka_current_move = NULL;
     return 4;
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_ai_select_action
-#undef ai_state
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_get_missile_bone cpp_giant_salamanka_get_missile_bone
-#endif
 // 0x4c8b30  Confidence: exact. character_perform_spell_cast's missile origin for the boss.
 void giant_salamanka_get_missile_bone(Character *c, matrix *orient, vector3 *pos)
 {
     c->instance->get_bone_world_transform(giant_salamanka_missile_tag, &c->orient, &c->pos, orient, pos);
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_get_missile_bone
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_move_has_spell cpp_giant_salamanka_move_has_spell
-#endif
 // 0x4c8b60  Confidence: exact. boss_cast_special_dispatch case 0xac (the arguments are not read).
 bool giant_salamanka_move_has_spell(int handle, int anim)
 {
@@ -598,13 +478,7 @@ bool giant_salamanka_move_has_spell(int handle, int anim)
         return true;
     return false;
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_move_has_spell
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_fire_attack cpp_giant_salamanka_fire_attack
-#endif
 // 0x4c8b80  Confidence: exact. boss_attack_trigger_dispatch case 0xac: the move's spell as a missile from
 // the "$missile" bone; spell 0x38 then waits 5 s.
 void giant_salamanka_fire_attack(Character *boss, Character *target)
@@ -619,13 +493,7 @@ void giant_salamanka_fire_attack(Character *boss, Character *target)
     if (giant_salamanka_current_move->spell == SPELL_GSAL_TIMED)
         giant_salamanka_attack_timer.SetTimeout(5000);
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_fire_attack
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_move_pushes cpp_giant_salamanka_move_pushes
-#endif
 // 0x4c8c00  Confidence: exact. boss_attack_stuns_dispatch case 0xac: +Push: (flag 2).
 bool giant_salamanka_move_pushes()
 {
@@ -633,13 +501,7 @@ bool giant_salamanka_move_pushes()
         return true;
     return false;
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_move_pushes
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_move_knocks_down cpp_giant_salamanka_move_knocks_down
-#endif
 // 0x4c8c20  Confidence: exact. boss_attack_knocks_down_dispatch case 0xac: +Trip: (flag 1).
 bool giant_salamanka_move_knocks_down()
 {
@@ -647,13 +509,7 @@ bool giant_salamanka_move_knocks_down()
         return true;
     return false;
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_move_knocks_down
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_target_in_reach cpp_giant_salamanka_target_in_reach
-#endif
 // 0x4c8c40  Confidence: exact (VC6 byte match, match11; was likely) (an int return: mov eax, 1 / xor eax, eax; D3905). The current move's range +
 // 1 from its offense point (horizontal), or without a move the char_info attack radius by the edges.
 int giant_salamanka_target_in_reach(Character *boss, Character *target)
@@ -676,13 +532,7 @@ int giant_salamanka_target_in_reach(Character *boss, Character *target)
         return 1;
     return 0;
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_target_in_reach
-#endif
 
-#ifdef RUST_SMALL_BOSSES
-#define giant_salamanka_stage_attack_enabled cpp_giant_salamanka_stage_attack_enabled
-#endif
 // 0x4c8cc0  Confidence: exact. boss_stage_attack_enabled_dispatch case 0xac.
 bool giant_salamanka_stage_attack_enabled(int index)
 {
@@ -696,7 +546,3 @@ bool giant_salamanka_stage_attack_enabled(int index)
     }
     return false;
 }
-#ifdef RUST_SMALL_BOSSES
-#undef giant_salamanka_stage_attack_enabled
-#endif
-#endif // RUST_SMALL_BOSSES_RETIRED

@@ -14,18 +14,13 @@
 #include <string.h>
 #include "modern/modern.h"
 #include "../../summonerfix/screensize.h"
-#include "engine/rust/registry_rust.h"
+#include "modern/registry_dump.h"
 
 #if defined(MODERN_BUILD)
 
 #define FAKE_BASE 0x5EED0000u
 #define MAX_FAKE 16
 
-// The Rust port's pilot `registry` (round 5, 2026-12-15; src/rust/notes/registry.md). In the 64-bit FIXED_BUILD
-// builds the seven public functions below are the C++ bodies cpp_modern_Reg*, and modern/rust_registry.cpp defines the
-// public names (over these bodies, the Rust or both, with the [Debug] RegistryDump recorder). Under RUST_REGISTRY the
-// table and the size are extern "C" data the Rust shares; under RUST_REGISTRY_CHECK the calls that change the world
-// go through the glue's recorder, so the check compares them with the Rust's.
 #ifdef REGISTRY_WRAPPED
 #define modern_RegOpenKeyExA cpp_modern_RegOpenKeyExA
 #define modern_RegCreateKeyExA cpp_modern_RegCreateKeyExA
@@ -35,38 +30,14 @@
 #define modern_RegDeleteKeyA cpp_modern_RegDeleteKeyA
 #define modern_RegCloseKey cpp_modern_RegCloseKey
 #endif
-#ifdef RUST_REGISTRY_CHECK
-#define RegOpenKeyExA registry_cpp_RegOpenKeyExA
-#define RegCreateKeyExA registry_cpp_RegCreateKeyExA
-#define RegQueryValueExA registry_cpp_RegQueryValueExA
-#define RegSetValueExA registry_cpp_RegSetValueExA
-#define RegDeleteValueA registry_cpp_RegDeleteValueA
-#define RegDeleteKeyA registry_cpp_RegDeleteKeyA
-#define RegCloseKey registry_cpp_RegCloseKey
-#define WritePrivateProfileStringA registry_cpp_WritePrivateProfileStringA
-#define modern_log registry_cpp_log
-#endif
 
-#ifdef RUST_REGISTRY
-#define fake registry_fake
-#define reg_width registry_reg_width
-#define reg_height registry_reg_height
-#ifndef RUST_REGISTRY_RETIRED   // round 15 stage 2: src/rewire/registry.rs
-extern "C" {
-registry_fake_key registry_fake[MAX_FAKE];
-int registry_reg_width, registry_reg_height;
-}
-#endif
-#else
 static struct {
     bool used;
     char sub[128];   // the path below Software\Volition\Summoner, "" for the key itself
 } fake[MAX_FAKE];
 
 static int reg_width, reg_height;   // [Display] GameWidth / GameHeight, read once
-#endif
 
-#ifndef RUST_REGISTRY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 static void read_size()
 {
     if (reg_width)
@@ -331,6 +302,5 @@ LONG WINAPI modern_RegCloseKey(HKEY h)
     fake[fi].used = false;
     return ERROR_SUCCESS;
 }
-#endif // RUST_REGISTRY_RETIRED
 
 #endif

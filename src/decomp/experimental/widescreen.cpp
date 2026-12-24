@@ -40,7 +40,7 @@
 #include <string.h>
 #include "experimental/experimental.h"
 
-#if defined(FIXED_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: --retire host_features (features_host.md)
+#if defined(FIXED_BUILD)
 
 #include "vsdk/vsdk.h"
 #include "vsdk/gr/gr.h"
@@ -54,9 +54,6 @@
 
 namespace gr {
 void ui_set_clip(int x, int y, int w, int h);   // as in ui_shift.h, which this file does not include (its macros)
-#ifdef RUST_HOST_FEATURES
-void cpp_ui_set_clip(int x, int y, int w, int h);   // the C++ reference (EXP_CPP)
-#endif
 }
 
 #ifdef MODERN_BUILD
@@ -76,12 +73,8 @@ extern void (*exp_ui_draw_hook)(char kind, int bm, const char *text, const int *
 #define WS_DRAW_HOOK(kind, bm, text, iv, ni, fv, nf, mode) do { } while (0)
 #endif
 
-#ifndef RUST_HOST_FEATURES   // the Rust defines it (features_host.md)
 int exp_ws_clip_shifted;              // the current clip was set by interface code and includes the shift
-#endif
-#ifndef RUST_HOST_FEATURES   // the Rust defines it (features_host.md)
 int exp_mouse_raw_x, exp_mouse_raw_y; // the cursor in game pixels, unshifted (read by world code)
-#endif
 static int ws_shift = -1;             // x; -1 = not known yet
 static int ws_shift_y;                // y: height - 768 above 768 (the layout at the bottom), else 0
 static int ws_center_menus;           // [Display] CenterMenus: the display layer centres menus and full panels

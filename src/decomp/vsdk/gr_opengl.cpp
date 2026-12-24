@@ -51,10 +51,6 @@
 #define GL_SHIM_UNIT
 #include "modern/gl_shims.h"
 #endif
-#ifdef RUST_GL_BACKEND
-#define GL_BACKEND_UNIT                  // the Rust port (round 11): the ported functions are cpp_<name> in this unit
-#include "engine/rust/gl_backend_rust.h"
-#endif
 
 // Original __FILE__ of this unit (0x5ad91c and 0x5ad988; string pooling is off).
 #define GR_OPENGL_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\gr\\opengl\\gr_opengl.cpp"
@@ -63,35 +59,6 @@
 #define GL_STEP_ONE 65536
 
 // ---- .data, first group (0x5ad7c8-0x5ad7ef) ---------------------------------------------------------
-#ifdef RUST_DATA_GR_AUTO   // data-to-rust
-extern int gr_opengl_bound_texture[2];
-extern int gl_unused_5ad7d0;
-extern int gl_min_texture_w;
-extern int gl_min_texture_h;
-extern int gl_unused_5ad7dc;
-extern int gl_unused_5ad7e0;
-extern int gr_opengl_packed_pixels;
-extern int gl_flag_5ad7e8;
-extern int gr_opengl_next_texture_id;
-extern int gl_flag_2f13318;
-extern gl_tcache_entry *gl_tcache_entries;
-extern int gl_unused_2f13320;
-extern int gl_frame_count;
-extern int gl_texture_mem_used;
-extern int gl_texture_mem_frame;
-extern int gl_square_textures;
-extern ubyte *gl_convert_buffer;
-extern bool gl_context_initialized;
-extern HGLRC gl_hglrc;
-extern gl_active_texture_proc gl_active_texture_arb;
-extern gl_active_texture_proc gl_client_active_texture_arb;
-extern int gl_unused_2f1334c;
-extern HWND gl_hwnd;
-extern HDC gl_hdc;
-extern int gl_pixel_format;
-extern bool gl_packed_pixels_supported;
-extern float gl_scale_2f13360;
-#else
 int gr_opengl_bound_texture[2] = { -1, -1 };          // 0x5ad7c8 / 0x5ad7cc (D1301)
 int gl_unused_5ad7d0 = -1;                            // 0x5ad7d0 no reference (a third stage?)
 int gl_min_texture_w = 1;                             // 0x5ad7d4
@@ -122,14 +89,12 @@ HDC gl_hdc;                                           // 0x2f13354
 int gl_pixel_format;                                  // 0x2f13358
 bool gl_packed_pixels_supported;                      // 0x2f1335c
 float gl_scale_2f13360;                               // 0x2f13360
-#endif   // data-to-rust
 
 // ---- texture conversion -------------------------------------------------------------------------------
 // All take (tex_h, tex_w, bm_h, bm_w, src, dst): the bitmap (bm_w x bm_h) goes into the top left corner
 // of the power-of-two texture (tex_w x tex_h) and the rest is zero. Two styles: the per-texel test
 // (x < bm_w && y < bm_h) and the 16.16 "resampling" loops whose step is a whole texel.
 
-#ifndef RUST_GL_BACKEND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x54d5c0  Confidence: exact (D14100: the texel is src[y * bm_w + x]; 8966 strength-reduces it into the binary's [esi + ecx]).
 // BM_FORMAT_8_ALPHA: white with the gamma-corrected alpha.
 void gl_convert_a8_to_rgba8888(int tex_h, int tex_w, int bm_h, int bm_w, ubyte *src, ubyte *dst)
@@ -906,43 +871,27 @@ void gr_opengl_set_flag_2f13318(bool on)
 {
     gl_flag_2f13318 = on;
 }
-#endif // RUST_GL_BACKEND_RETIRED
 
 // ---- state ---------------------------------------------------------------------------------------------
 
 // 0x54efb0 init_gr_opengl_current_mode  Confidence: likely (generated: initialiser thunk, table entry 0x588a1c)
 // 0x54efc0  Confidence: likely (generated: gr::Mode() on gr_opengl_current_mode, a jmp to 0x5368a0)
 // The state cache of gr_opengl_set_mode; invalid (-1) so the first set_mode applies everything.
-#ifdef RUST_DATA_GR_AUTO   // data-to-rust
-extern gr::Mode gr_opengl_current_mode;
-#else
 gr::Mode gr_opengl_current_mode;                      // 0x2f1333c
-#endif   // data-to-rust
 
-#ifndef RUST_GL_BACKEND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x54efd0  Confidence: exact.
 gr::Mode *gr_opengl_get_current_mode()
 {
     return &gr_opengl_current_mode;
 }
-#endif // RUST_GL_BACKEND_RETIRED
 
 // ---- .data, second group (0x5ad854-0x5ad863, after create_texture's literal) --------------------------
-#ifdef RUST_DATA_GR_AUTO   // data-to-rust
-extern int gl_blend_add_one_one;
-extern bool gr_opengl_vertex_color;
-extern bool gr_opengl_vertex_alpha;
-extern float gr_opengl_texture_u_scale;
-extern float gr_opengl_texture_v_scale;
-#else
 int gl_blend_add_one_one = 1;                         // 0x5ad854
 bool gr_opengl_vertex_color = true;                   // 0x5ad858
 bool gr_opengl_vertex_alpha = true;                   // 0x5ad859
 float gr_opengl_texture_u_scale = 1.0f;               // 0x5ad85c
 float gr_opengl_texture_v_scale = 1.0f;               // 0x5ad860
-#endif   // data-to-rust
 
-#ifndef RUST_GL_BACKEND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x54efe0  Confidence: likely (differs under cl 8966 in match26).
 // Field values as Dash Faction's gr::Mode enums: texture source 0 none, 1 wrap, 2 clamp, 3 clamp without
 // filtering, 4+ two textures; colour source 0 vertex, 1 texture, 2 vertex * texture; alpha source 0
@@ -1189,15 +1138,7 @@ void gr_opengl_init_context(HWND hwnd)
         gr_opengl_texture_init();
     }
 }
-#endif // RUST_GL_BACKEND_RETIRED
 
-// RUST_HOST_GL (round 14 stage 2, gl2; src/rust/notes/gl_host.md): the public name is the Rust's (host_gl.rs), which picks
-// [Debug] RustHost; the body below is then cpp_gr_opengl_set_pixel_format, the C++ reference behind RustHost=0, and leaves
-// the rehearsal exe (RUST_HOST_GL_RETIRED). A macro, so the address comment stays on the original name (the sweep reads it).
-#ifdef RUST_HOST_GL
-#define gr_opengl_set_pixel_format cpp_gr_opengl_set_pixel_format
-#endif
-#ifndef RUST_HOST_GL_RETIRED
 // 0x54f680  Confidence: exact.
 // Double-buffered RGBA, 16-bit colour and depth.
 int gr_opengl_set_pixel_format(HDC hdc)
@@ -1215,12 +1156,7 @@ int gr_opengl_set_pixel_format(HDC hdc)
         return 0;
     return SetPixelFormat(hdc, gl_pixel_format, &pfd) != FALSE;
 }
-#endif // RUST_HOST_GL_RETIRED
-#ifdef RUST_HOST_GL
-#undef gr_opengl_set_pixel_format
-#endif
 
-#ifndef RUST_GL_BACKEND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x54f6f0  Confidence: exact.
 // Only window_mode 200 (windowed) creates the context. 201 (fullscreen) stops with the error SummonerFix
 // works around; 202 (desktop size) falls through without a context, so glGetString returns NULL and the
@@ -1532,7 +1468,7 @@ void gr_opengl_tmapper(int nv, gr_vertex **verts, gr::Mode mode)
             t[0] = (t[3] = v->sw) * v->u * gr_opengl_texture_u_scale;
             t[1] = t[3] * (gr_opengl_texture_v_scale * v->v);
         }
-#if defined(RUST_GL_BACKEND) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
         else {                           // never written in the original (read by OpenGL with a texture on)
             t[0] = t[1] = t[2] = 0.0f;
             t[3] = 1.0f;
@@ -1669,4 +1605,3 @@ void clamp_ubyte(ubyte *v, ubyte lo, ubyte hi)
     else if (*v > hi)
         *v = hi;
 }
-#endif // RUST_GL_BACKEND_RETIRED

@@ -18,25 +18,6 @@
 #include "vsdk/ca/skeleton.h"
 #include "engine/effects/effect_stream.h"
 
-#ifdef RUST_GAME_MISC
-// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. Every function of the unit is defined as
-// cpp_<name> (and calls its siblings so); the public names are modern/rust_game_misc.cpp's.
-#include "engine/rust/game_misc_rust.h"
-#define effects_read_all_bases cpp_effects_read_all_bases
-#define effect_stream_init cpp_effect_stream_init
-#define effect_stream_queue_add cpp_effect_stream_queue_add
-#define effect_stream_queue_contains cpp_effect_stream_queue_contains
-#define effect_stream_start cpp_effect_stream_start
-#define effect_stream_next cpp_effect_stream_next
-#define file_type_from_ext cpp_file_type_from_ext
-#define effect_stream_open_current cpp_effect_stream_open_current
-#define effect_stream_push_mempool cpp_effect_stream_push_mempool
-#define effect_stream_pop_mempool cpp_effect_stream_pop_mempool
-#define effect_stream_update cpp_effect_stream_update
-#define effect_stream_finish_entry cpp_effect_stream_finish_entry
-#define effect_stream_reset cpp_effect_stream_reset
-#define effect_stream_flush cpp_effect_stream_flush
-#endif
 
 #define EFFECT_FILE_PEG 0
 #define EFFECT_FILE_RFX 1
@@ -45,40 +26,22 @@
 #define EFFECT_HEADER_SIZE 0x14       // an .rfx file's header: the base's data follows it
 
 // ---- .data (0x59513c) ----------------------------------------------------------------------------------
-#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
-extern int effect_stream_base;
-extern ubyte effect_stream_buffer[EFFECT_STREAM_BUFFER_SIZE];
-extern Mempool *effect_stream_saved_mempool;
-extern effect_stream_entry effect_stream_queue[EFFECT_STREAM_QUEUE_SIZE];
-#else
 int effect_stream_base = -1;                                  // 0x59513c
 
 // ---- .bss (0x60fe30) -----------------------------------------------------------------------------------
 ubyte effect_stream_buffer[EFFECT_STREAM_BUFFER_SIZE];        // 0x60fe30
 Mempool *effect_stream_saved_mempool;                         // 0x64fe30
 effect_stream_entry effect_stream_queue[EFFECT_STREAM_QUEUE_SIZE];   // 0x64fe38
-#endif   // data-to-rust
 // 0x440400  sinit_file_651288 (call init, jmp register; static_initializers entry 153). Confidence: exact
 // (compiler-generated).
 // 0x440410  init_file_651288 (mov ecx, 0x651288; jmp File::File). Confidence: exact (compiler-generated).
 // 0x440420  register_dtor_file_651288 (atexit(0x440430)). Confidence: exact (compiler-generated).
 // 0x440430  dtor_file_651288 (mov ecx, 0x651288; jmp File::~File). Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_PARTY_HAND   // data-to-rust
-extern File effect_stream_file;
-#else
 File effect_stream_file;                                      // 0x651288
-#endif   // data-to-rust
-#ifdef RUST_DATA_PARTY_AUTO   // data-to-rust
-extern int effect_stream_state;
-extern int effect_stream_queue_count;
-extern int effect_stream_cur;
-#else
 int effect_stream_state;                                      // 0x65139c
 int effect_stream_queue_count;                                // 0x6513a0
 int effect_stream_cur;                                        // 0x6513a4
-#endif   // data-to-rust
 
-#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x440440  Confidence: exact (VC6 byte match, match24; was likely) (the four out values are locals whose order is a guess).
 void effects_read_all_bases()
 {
@@ -336,4 +299,3 @@ void effect_stream_flush()
     } while (effect_stream_update() == EFFECT_STREAM_READING);
     effect_stream_reset();
 }
-#endif // RUST_GAME_MISC_RETIRED

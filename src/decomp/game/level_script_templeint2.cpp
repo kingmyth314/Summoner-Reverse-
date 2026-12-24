@@ -32,27 +32,6 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 
-#ifdef RUST_LS_TEMPLES
-// Rust port round 6 (engine/rust/ls_temples_rust.h): the unit's functions are cpp_<name>; the public hooks and
-// goto_credits are in modern/rust_ls_temples.cpp.
-#include "engine/rust/ls_temples_rust.h"
-#define ls_templeint2_init cpp_ls_templeint2_init
-#define ls_templeint2_frame cpp_ls_templeint2_frame
-#define ls_templeint2_act4_cs_end cpp_ls_templeint2_act4_cs_end
-#define ls_templeint2_machival_intro_cs_end cpp_ls_templeint2_machival_intro_cs_end
-#define lsf_urath_killed cpp_lsf_urath_killed
-#define ls_templeint2_machival_trans1_cs_end cpp_ls_templeint2_machival_trans1_cs_end
-#define lsf_joseph_killed cpp_lsf_joseph_killed
-#define ls_templeint2_machival_trans2_cs_end cpp_ls_templeint2_machival_trans2_cs_end
-#define lsf_mach_killed cpp_lsf_mach_killed
-#define ls_templeint2_machival_death_cs_end cpp_ls_templeint2_machival_death_cs_end
-#define ls_templeint2_enter_forge cpp_ls_templeint2_enter_forge
-#define ls_templeint2_enter_forge_cs_end cpp_ls_templeint2_enter_forge_cs_end
-#define goto_credits cpp_goto_credits
-#define ls_templeint2_black_knight_revive cpp_ls_templeint2_black_knight_revive
-#define ls_templeint2_use cpp_ls_templeint2_use
-#define ls_templeint2_leave_temple_cs_end cpp_ls_templeint2_leave_temple_cs_end
-#endif
 
 void ls_templeint2_act4_cs_end();
 void ls_templeint2_machival_intro_cs_end();
@@ -68,13 +47,6 @@ void ls_templeint2_black_knight_revive();
 void ls_templeint2_leave_temple_cs_end();
 
 // ---- .bss (0x257e9b4-0x257e9b8) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_templeint2_mach_killed_done;
-extern bool ls_templeint2_unused_9b5;
-extern bool ls_templeint2_forge_entered;
-extern bool ls_templeint2_act4_played;
-extern bool ls_templeint2_end2_ready;
-#else
 bool ls_templeint2_mach_killed_done;                 // 0x257e9b4
 // Cleared by ls_templeint2_init and never read (`mov byte ptr [0x257e9b5], bl` at 0x4ef1b7 is its only
 // reference). Not in sum.symbols; name ours.
@@ -82,9 +54,7 @@ bool ls_templeint2_unused_9b5;                       // 0x257e9b5
 bool ls_templeint2_forge_entered;                    // 0x257e9b6
 bool ls_templeint2_act4_played;                      // 0x257e9b7
 bool ls_templeint2_end2_ready;                       // 0x257e9b8
-#endif   // data-to-rust
 
-#ifndef RUST_LS_TEMPLES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ef190  Confidence: exact. level_script_table init: stage 21 (act 4), the lenele3a exit is a
 // script-use trigger (ls_templeint2_use).
 void ls_templeint2_init()
@@ -314,4 +284,3 @@ void ls_templeint2_leave_temple_cs_end()
     ls_templeint2_forge_entered = true;
     script_play_cutscene("End2-Montage", goto_credits);
 }
-#endif // RUST_LS_TEMPLES_RETIRED

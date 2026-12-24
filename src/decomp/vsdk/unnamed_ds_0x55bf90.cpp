@@ -29,12 +29,6 @@
 #include "vsdk/snd/snd.h"
 #include "vsdk/snd/unnamed_sndstream_0x566560.h"
 #include "vsdk/math/vector.h"
-#ifdef RUST_DS_LAYER
-// The Rust port, round 9 (ds_layer): the 62 ported functions become cpp_* (engine/rust/ds_layer_rust.h); the public
-// names are modern/rust_ds_layer.cpp's. In the check build the calls out of the module go to its recorders.
-#define DS_LAYER_UNIT
-#include "engine/rust/ds_layer_rust.h"
-#endif
 
 // ---- GUIDs (ds.h) ------------------------------------------------------------------------------------
 // In Sum.exe these are library .rdata, in the run of GUIDs at 0x5832c8-0x5833cf (with dinput.lib's
@@ -55,26 +49,7 @@ extern const GUID IID_IDirectSound3DListener =           // 0x583300 {279afa84-4
 // 0x55bf90  init_ds_channels (jmp 0x55bfa0). Confidence: exact (compiler-generated).
 // 0x55bfa0  the initialiser body: `vector constructor iterator` (0x404880) over the 32 channels with
 //           ds_channel__ctor (0x55dda0). Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
-extern ds_channel ds_channels[DS_MAX_CHANNELS];
-#else
 ds_channel ds_channels[DS_MAX_CHANNELS];          // 0x2f798b8
-#endif   // data-to-rust
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern ds_buffer ds_buffers[DS_MAX_BUFFERS];
-extern int ds_volume_table[101];
-extern bool ds_eax_enabled;
-extern bool ds_com_initialized;
-extern IDirectSoundBuffer *ds_primary_buffer;
-extern IDirectSound *ds_direct_sound;
-extern ubyte ds_stream_src_buffer[DS_STREAM_SRC_SIZE];
-extern bool ds3d_enabled;
-extern IKsPropertySet *ds_eax_property_set;
-extern IDirectSoundBuffer *ds_eax_buffer;
-extern IDirectSound3DBuffer *ds_eax_buffer3d;
-extern bool ds_initialized;
-extern int ds_next_signature;
-#else
 ds_buffer ds_buffers[DS_MAX_BUFFERS];             // 0x2f54720
 int ds_volume_table[101];                         // 0x2f79720
 bool ds_eax_enabled;                              // 0x2f798b4
@@ -88,9 +63,7 @@ IDirectSoundBuffer *ds_eax_buffer;                // 0x2f8f734
 IDirectSound3DBuffer *ds_eax_buffer3d;            // 0x2f8f738
 bool ds_initialized;                              // 0x2f8f73c
 int ds_next_signature;                            // 0x2f8f740
-#endif   // data-to-rust
 
-#ifndef RUST_DS_LAYER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x55bfc0  Confidence: exact (VC6 byte match, D18101: the flag test in the if-form, `if (flags & bit)
 // return true; return false;`, which 8966 turns into the dword load and `shr al, 4 / and al, 1`, as
 // game_is_paused D14500 and Player::is_leader D12400; every expression form gives the 32-bit shift).
@@ -1310,7 +1283,6 @@ void ds_set_eax_environment(const char *name)
     if (ds_eax_enabled)
         eax_set_environment_by_name(name);
 }
-#endif // RUST_DS_LAYER_RETIRED
 
 // 0x55dda0 ds_channel__ctor: ds_channel's implicit constructor (the RealtimeTimer member, 0x5019e0), a
 // COMDAT closing the object. Confidence: exact.

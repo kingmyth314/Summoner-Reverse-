@@ -81,42 +81,6 @@
 
 // ---- .rdata (0x57ef40) ---------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024); names ours.
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const int ui_frame_border[3];
-extern const int ui_frame_inset_x[3];
-extern const int ui_frame_inset_y[3];
-extern const int ui_choice_popup_margin[3];
-extern const int ui_choice_popup_margin_y[3];
-extern const int ui_choice_popup_title_gap[3];
-extern const int ui_message_box_size[3][2];
-extern const int ui_message_box_title_pos[3][2];
-extern const int ui_message_box_text_pos[3][2];
-extern const int ui_message_box_text_size[3][2];
-extern const int hud_message_y[3];
-extern const int hud_chain_message_pos[3][2];
-extern const char *ui_bitmap_suffix_tga[2];
-extern const char *ui_bitmap_suffix[2];
-extern int cursoricon_chain_bm;
-extern int hud_target_mode;
-extern float ui_pick_override_x;
-extern float ui_pick_override_y;
-extern float interface_pulse_time;
-extern void (*screen_refresh_table[NUM_SCREENS])();
-extern float ui_scale;
-extern float ui_scale_640;
-extern const char *message_popup_bkgrnd_names[2];
-extern int cursorspot_focus_bm;
-extern int cursorspot_focus_large_bm;
-extern int ui_tooltip_offset_y[3];
-extern int ui_tooltip_pad_left;
-extern int ui_tooltip_pad_right;
-extern int ui_tooltip_pad_top;
-extern int ui_tooltip_pad_bottom;
-extern const char *cutscene_loading_names[2];
-extern int cutscene_loading_bg_pos[3][2];
-extern int cutscene_loading_bar_pos[3][2];
-extern int cutscene_loading_bar_size[3][2];
-#else
 const int ui_frame_border[3]               = { 2, 2, 2 };                                   // 0x57ef40
 const int ui_frame_inset_x[3]              = { 8, 8, 8 };                                   // 0x57ef4c shadow offset
 const int ui_frame_inset_y[3]              = { 5, 5, 5 };                                   // 0x57ef58
@@ -162,31 +126,12 @@ const char *cutscene_loading_names[2]      = { "LoadingPopup640.tga", "LoadingPo
 int   cutscene_loading_bg_pos[3][2]  = { { 145, 190 }, { 181, 238 }, { 232, 304 } }; // 0x58be60 (names ours)
 int   cutscene_loading_bar_pos[3][2] = { { 160, 248 }, { 199, 310 }, { 254, 395 } }; // 0x58be78
 int   cutscene_loading_bar_size[3][2] = { { 320, 28 }, { 400, 36 }, { 516, 45 } };   // 0x58be90
-#endif   // data-to-rust
 
 // ---- .bss (0x5bd2e0-0x5bd96f) ----------------------------------------------------------------------------
 // The objects with constructors, in the order of their static initialisers (static_initializers entries
 // 25-48; entry 49 is ccmd_show_ui at the end of the file). Each initialiser is a thunk (jmp) and a body.
 // 0x411270  init_color_5bd2ec_thunk (entry 25, jmp). Confidence: exact (compiler-generated).
 // 0x411280  init_color_5bd2ec: ui_color_text's constructor call. Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern Color ui_color_text;
-extern Color ui_color_highlight;
-extern Color ui_color_disabled;
-extern Color ui_color_white;
-extern Color ui_color_chain_message;
-extern Color ui_color_red;
-extern Color ui_color_dark_red;
-extern Color ui_color_dark_green;
-extern Color ui_color_green;
-extern Color ui_color_blue;
-extern Color ui_color_dark_blue;
-extern Color ui_color_loading_bar;
-extern Color ui_color_magenta;
-extern Color ui_color_gold;
-extern Color ui_color_text_box_bg;
-extern Color ui_color_black;
-#else
 Color ui_color_text(180, 180, 180, 255);                // 0x5bd2ec
 // 0x4112a0  init_color_5bd808_thunk (entry 26). Confidence: exact (compiler-generated).
 // 0x4112b0  init_color_5bd808. Confidence: exact (compiler-generated).
@@ -233,29 +178,15 @@ Color ui_color_text_box_bg(0, 0, 0, 196);               // 0x5bd938
 // 0x411540  init_color_5bd314_thunk (entry 40). Confidence: exact (compiler-generated).
 // 0x411550  init_color_5bd314. Confidence: exact (compiler-generated).
 Color ui_color_black(0, 0, 0, 255);                     // 0x5bd314 (no reader found)
-#endif   // data-to-rust
 // 0x411570  init_empty_411580_thunk (entry 41). Confidence: exact (compiler-generated).
 // 0x411580  init_empty_411580: a bare ret, read as the dynamic initialiser of the one vector3 of the unit
 // (the inline empty vector3() constructor, as in ai.cpp). Confidence: unsure (which object it belongs to).
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern vector3 ui_pick_world_override_pos;
-#else
 vector3 ui_pick_world_override_pos;                     // 0x5bd2f8
-#endif   // data-to-rust
 // 0x411590  sinit_character_instance_5bd820 (entry 42): constructs, then registers the destructor.
 // Confidence: exact (compiler-generated).
 // 0x4115a0  init_character_instance_5bd820: character_instance() (0x5196b0). Confidence: exact (compiler-generated).
 // 0x4115b0  register_dtor_character_instance_5bd820: atexit(0x4115c0). Confidence: exact (compiler-generated).
 // 0x4115c0  dtor_character_instance_5bd820: ~character_instance() (0x519840). Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern character_instance ui_character_instance;
-extern Color ui_color_panel_shadow;
-extern Color ui_color_panel_frame;
-extern Color ui_color_panel_inner;
-extern RealtimeTimer interface_input_delay_timer;
-extern GameTimer hud_message_timer;
-extern GameTimer hud_chain_message_timer;
-#else
 character_instance ui_character_instance;               // 0x5bd820 the status / inventory screens' model copy
 // 0x4115d0  init_color_5bd944_thunk (entry 43). Confidence: exact (compiler-generated).
 // 0x4115e0  init_color_5bd944. Confidence: exact (compiler-generated).
@@ -275,21 +206,8 @@ GameTimer hud_message_timer;                            // 0x5bd80c
 // 0x4116a0  init_gametimer_5bd81c_thunk (entry 48). Confidence: exact (compiler-generated).
 // 0x4116b0  init_gametimer_5bd81c. Confidence: exact (compiler-generated).
 GameTimer hud_chain_message_timer;                      // 0x5bd81c
-#endif   // data-to-rust
 
 // The rest of the .bss, by address (the order of the definitions in the original is not known).
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int ui_tooltip_rect_w;
-extern int ui_tooltip_rect_h;
-extern float ui_3d_saved_ambient_b;
-extern float ui_3d_saved_ambient_r;
-extern float ui_3d_saved_ambient_g;
-extern char hud_chain_message_text[16];
-extern int ui_hires;
-extern int ui_tooltip_rect_x;
-extern int ui_tooltip_rect_y;
-extern char hud_message_text[68];
-#else
 int   ui_tooltip_rect_w;                                // 0x5bd2e0 the hover rectangle of the tooltip's owner
 int   ui_tooltip_rect_h;                                // 0x5bd2e4
 float ui_3d_saved_ambient_b;                            // 0x5bd2e8
@@ -300,7 +218,6 @@ int   ui_hires;                                         // 0x5bd318
 int   ui_tooltip_rect_x;                                // 0x5bd31c
 int   ui_tooltip_rect_y;                                // 0x5bd320
 char  hud_message_text[68];                             // 0x5bd32c
-#endif   // data-to-rust
 // The message box's state is one object too (D8603): ui_message_box_show re-reads the button count after
 // each label copy (0x413e8b), as the choice popup. ui_message_box_flags (0x5bd504, declared in interface.h)
 // would be its next field; it stays a separate global here. Struct and field names ours.
@@ -313,11 +230,7 @@ struct ui_message_box_state {
     char  button_labels[UI_MESSAGE_BOX_BUTTONS][32];    // 0x5bd4a0
     int   hover_button;                                 // 0x5bd500
 };
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern ui_message_box_state ui_message_box;
-#else
 ui_message_box_state ui_message_box;                    // 0x5bd370
-#endif   // data-to-rust
 #define ui_message_box_title         ui_message_box.title
 #define ui_message_box_text          ui_message_box.text
 #define ui_message_box_x             ui_message_box.x
@@ -325,19 +238,11 @@ ui_message_box_state ui_message_box;                    // 0x5bd370
 #define ui_message_box_button_count  ui_message_box.button_count
 #define ui_message_box_button_labels ui_message_box.button_labels
 #define ui_message_box_hover_button  ui_message_box.hover_button
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern unsigned int ui_message_box_flags;
-extern void (*ui_message_box_callback)(int);
-extern bool ui_using_equipped_item;
-extern int cutscene_loading_total;
-extern party_inventory_entry *ui_using_list_item_entry;
-#else
 unsigned int ui_message_box_flags;                      // 0x5bd504
 void (*ui_message_box_callback)(int);                   // 0x5bd508
 bool  ui_using_equipped_item;                           // 0x5bd50c
 int   cutscene_loading_total;                           // 0x5bd510
 party_inventory_entry *ui_using_list_item_entry;        // 0x5bd514
-#endif   // data-to-rust
 // The choice popup's state is one object (D8603): ui_choice_popup_show re-reads the count after each store
 // into the choice table (0x413706-0x413717), which 8966 does for fields of one object only (as D7201).
 // Struct and field names ours; the old names are macros.
@@ -354,11 +259,7 @@ struct ui_choice_popup_state {
     int   hover;                                        // 0x5bd778
 };
 LAYOUT_CHECK_32(ui_choice_popup_state, sizeof(ui_choice_popup_state) == 0x264);
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern ui_choice_popup_state ui_choice_popup;
-#else
 ui_choice_popup_state ui_choice_popup;                  // 0x5bd518
-#endif   // data-to-rust
 #define ui_choice_popup_title   ui_choice_popup.title
 #define ui_choice_popup_x       ui_choice_popup.x
 #define ui_choice_popup_y       ui_choice_popup.y
@@ -369,39 +270,6 @@ ui_choice_popup_state ui_choice_popup;                  // 0x5bd518
 #define ui_choice_popup_values  ui_choice_popup.values
 #define ui_choice_popup_enabled ui_choice_popup.enabled
 #define ui_choice_popup_hover   ui_choice_popup.hover
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern unsigned int ui_choice_popup_flags;
-extern int ui_choice_popup_mouse_mode;
-extern int ui_tooltip_x;
-extern int ui_tooltip_y;
-extern float ui_pulse_rgb_phase;
-extern bool ui_using_list_item;
-extern int cursoricon_quest_bm;
-extern char ui_tooltip_text[UI_TOOLTIP_TEXT_LEN];
-extern int ui_tooltip_text_w;
-extern int ui_tooltip_text_h;
-extern Character *status_character;
-extern int interface_cur_screen;
-extern float interface_view_fov;
-extern int ui_pending_use_skill;
-extern float ui_pulse_scale_phase;
-extern int ui_3d_lights[UI_MAX_MODEL_LIGHTS];
-extern int cutscene_loading_progress;
-extern int ui_message_box_mouse_mode;
-extern int cursoricon_incidental_bm;
-extern int ui_using_equipped_slot;
-extern int ui_3d_saved_max_lights;
-extern bool ui_tooltip_visible;
-extern int cutscene_loading_bm;
-extern character_instance *statscreen_saved_instance;
-extern int message_popup_bkgrnd_bm;
-extern bool ui_pick_screen_override_on;
-extern bool ui_pick_world_override_on;
-extern bool ui_input_locked;
-extern int ui_3d_light_count;
-extern vfx_instance *ui_model_lights_vfx;
-extern float leader_marker_phase;
-#else
 unsigned int ui_choice_popup_flags;                     // 0x5bd77c
 int   ui_choice_popup_mouse_mode;                       // 0x5bd78c (after ccmd_show_ui 0x5bd780)
 int   ui_tooltip_x;                                     // 0x5bd798
@@ -433,12 +301,7 @@ bool  ui_input_locked;                                  // 0x5bd962
 int   ui_3d_light_count;                                // 0x5bd964
 vfx_instance *ui_model_lights_vfx;                      // 0x5bd968
 float leader_marker_phase;                              // 0x5bd96c
-#endif   // data-to-rust
 
-#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_CORE
-#define interface_init_global cpp_interface_init_global
-#endif
 // 0x4116c0  Confidence: likely (the first resolution switch is lowered as range tests with the 0 / 1 cases
 // and the default on one block; the screen width is an if / else if chain kept on the x87 stack, base_w in
 // memory and the fov through a float local, D16503; the 640 stores' block placement still differs). GameInit: the UI scale, the 3D view, the screens' one-time
@@ -514,13 +377,7 @@ void interface_init_global()
     message_popup_bkgrnd_bm = bm_load(message_popup_bkgrnd_names[ui_hires], -1, -1);
     cutscene_loading_bm = bm_load(cutscene_loading_names[ui_hires], -1, -1);
 }
-#ifdef RUST_UI_CORE
-#undef interface_init_global
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_reset_state cpp_interface_reset_state
-#endif
 // 0x4118c0  Confidence: exact (memset is the inline rep stosd of 0x33 dwords). game_cleanup.
 void interface_reset_state()
 {
@@ -528,13 +385,7 @@ void interface_reset_state()
     party_inventory_clear();
     game_unpause();
 }
-#ifdef RUST_UI_CORE
-#undef interface_reset_state
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_load_all cpp_interface_load_all
-#endif
 // 0x4118e0  Confidence: exact. state_game_enter: back to the HUD and every screen's bitmaps (file order).
 void interface_load_all()
 {
@@ -571,13 +422,7 @@ void interface_load_all()
     hud_chain_message_timer.invalidate();
     hud_target_mode = -1;
 }
-#ifdef RUST_UI_CORE
-#undef interface_load_all
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_frame cpp_interface_frame
-#endif
 // 0x4119a0  Confidence: exact. The frame input of the open screen; the HUD runs after every screen that is
 // not full-screen. During a cutscene only Esc is handled (it ends the cutscene unless +NoAbort).
 int interface_frame(int key)
@@ -639,13 +484,7 @@ int interface_frame(int key)
         key = hud_frame(key);
     return key;
 }
-#ifdef RUST_UI_CORE
-#undef interface_frame
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_tooltip_hide_on_mouse_activity cpp_ui_tooltip_hide_on_mouse_activity
-#endif
 // 0x411be0  Confidence: exact (VC6 byte match) (the order of the tests inside the two conditions). While the tooltip is
 // shown, only the wheel, a button, a key or leaving the owner's rectangle hides it; while it is hidden any
 // mouse activity restarts the 600 ms delay.
@@ -664,13 +503,7 @@ void ui_tooltip_hide_on_mouse_activity(int key)
     ui_tooltip_visible = false;
     interface_input_delay_timer.SetTimeout(600);
 }
-#ifdef RUST_UI_CORE
-#undef ui_tooltip_hide_on_mouse_activity
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_draw cpp_interface_draw
-#endif
 // 0x411cd0  Confidence: exact. Nothing during a cutscene or in the script editor (game_flags 0x80).
 void interface_draw()
 {
@@ -729,13 +562,7 @@ void interface_draw()
     if ((game_flags & GF_MULTIPLAYER) && gameseq_get_state() == 4)
         chat_draw();
 }
-#ifdef RUST_UI_CORE
-#undef interface_draw
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_tooltip_draw cpp_ui_tooltip_draw
-#endif
 // 0x411ea0  Confidence: exact. Drawn over the whole screen, then the caller's clip is restored.
 void ui_tooltip_draw()
 {
@@ -752,13 +579,7 @@ void ui_tooltip_draw()
               gr_string_mode);
     gr::set_clip(clip_x, clip_y, clip_w, clip_h);
 }
-#ifdef RUST_UI_CORE
-#undef ui_tooltip_draw
-#endif
 
-#ifdef RUST_UI_CORE
-#define hud_draw_message cpp_hud_draw_message
-#endif
 // 0x411f80  Confidence: exact (VC6 byte match) (one Color local or two: the binary reuses one stack slot). The message
 // line across the top of the 3D view, fading over its last second (4000 ms timer, alpha = remaining / 4000).
 void hud_draw_message()
@@ -784,13 +605,7 @@ void hud_draw_message()
     gr_set_color_ptr(&c);
     gr_string((clip_w - w) / 2, hud_message_y[resolution_index], hud_message_text, -1, gr_string_mode);
 }
-#ifdef RUST_UI_CORE
-#undef hud_draw_message
-#endif
 
-#ifdef RUST_UI_CORE
-#define hud_draw_chain_message cpp_hud_draw_chain_message
-#endif
 // 0x4120d0  Confidence: exact (VC6 byte match) (the x clamp read as `if (x <= 0) x = 0`, jg). Not drawn at all while a
 // tutorial page is shown.
 void hud_draw_chain_message()
@@ -817,13 +632,7 @@ void hud_draw_chain_message()
     gr_set_color_ptr(&c);
     gr_string(x, y, hud_chain_message_text, -1, gr_string_mode);
 }
-#ifdef RUST_UI_CORE
-#undef hud_draw_chain_message
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_pulse_update cpp_interface_pulse_update
-#endif
 // 0x4121d0  Confidence: exact (fsin inline). Two pulses in 0..1: one per 2 s and one three times as fast.
 void interface_pulse_update(float frametime)
 {
@@ -831,10 +640,6 @@ void interface_pulse_update(float frametime)
     ui_pulse_scale_phase = (sinf(interface_pulse_time * 3.1415927f) + 1.0f) * 0.5f;
     ui_pulse_rgb_phase = (sinf(interface_pulse_time * 9.424778f) + 1.0f) * 0.5f;
 }
-#ifdef RUST_UI_CORE
-#undef interface_pulse_update
-#endif
-#endif // RUST_UI_CORE_RETIRED
 
 #ifdef FIXED_BUILD
 // fixed build: widescreen. This function sizes the 3D view, so it is not interface drawing: the real screen
@@ -851,10 +656,6 @@ void interface_pulse_update(float frametime)
 #define spells_get_panel_width() exp_ws_panel_width(spells_get_panel_width())
 #define skills_get_panel_width() exp_ws_panel_width(skills_get_panel_width())
 #define itemtrade_get_panel_width() exp_ws_panel_width(itemtrade_get_panel_width())
-#endif
-#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_CORE
-#define interface_set_view_clip cpp_interface_set_view_clip
 #endif
 // 0x412220  Confidence: exact (every screen 0..22 has a case, the whole-screen ones beside default: the jump
 // table has six entries, the whole-screen block second; it is cross-jumped with default and the input-locked
@@ -943,10 +744,6 @@ void interface_set_view_clip()
     if (!(game_flags & GF_CUTSCENE))
         camera_fov = gr_fov_to_vertical(interface_view_fov);
 }
-#ifdef RUST_UI_CORE
-#undef interface_set_view_clip
-#endif
-#endif // RUST_UI_CORE_RETIRED
 #ifdef FIXED_BUILD
 #undef gr_screen_width
 #undef automap_get_panel_width
@@ -959,10 +756,6 @@ void interface_set_view_clip()
 #define gr_screen_height ui_gr_screen_height
 #endif
 
-#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_CORE
-#define ui_load_model_lights cpp_ui_load_model_lights
-#endif
 // 0x4123c0  Confidence: exact.
 void ui_load_model_lights()
 {
@@ -970,25 +763,13 @@ void ui_load_model_lights()
         vfx_instance_free(ui_model_lights_vfx);
     ui_model_lights_vfx = vfx_load("inv-lights1.vfx", 1);
 }
-#ifdef RUST_UI_CORE
-#undef ui_load_model_lights
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_model_lights_reset cpp_ui_model_lights_reset
-#endif
 // 0x4123f0  Confidence: exact. level_load (the level memory that held the instance is gone).
 void ui_model_lights_reset()
 {
     ui_model_lights_vfx = NULL;
 }
-#ifdef RUST_UI_CORE
-#undef ui_model_lights_reset
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_3d_begin cpp_ui_3d_begin
-#endif
 // 0x412400  Confidence: exact (VC6 byte match, cl 8966, D17403: p declared at function scope, which schedules the
 // light_tracks load after p's stores; was likely). The loop as if / do-while with the track step before the wrap
 // test, D11910; the light position is built through the inline vector3 operator+ and copy constructor, which
@@ -1032,13 +813,7 @@ void ui_3d_begin(vector3 *pos)
         } while (light);
     }
 }
-#ifdef RUST_UI_CORE
-#undef ui_3d_begin
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_3d_end cpp_ui_3d_end
-#endif
 // 0x4125a0  Confidence: exact.
 void ui_3d_end()
 {
@@ -1053,22 +828,12 @@ void ui_3d_end()
     light_ambient_g = ui_3d_saved_ambient_g;
     light_ambient_b = ui_3d_saved_ambient_b;
 }
-#ifdef RUST_UI_CORE
-#undef ui_3d_end
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_get_screen cpp_interface_get_screen
-#endif
 // 0x412610  Confidence: exact.
 int interface_get_screen()
 {
     return interface_cur_screen;
 }
-#ifdef RUST_UI_CORE
-#undef interface_get_screen
-#endif
-#endif // RUST_UI_CORE_RETIRED
 
 // The empty leave functions of these screens, each in its own unit, folded by the linker into empty_function
 // (0x4f13e0). Named apart: calls to one function in several cases are merged by VC6 (D7903). Not yet defined
@@ -1082,10 +847,6 @@ void charselect_leave();
 void gamecreate_leave();
 void levelselect_leave();
 
-#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_CORE
-#define interface_set_screen cpp_interface_set_screen
-#endif
 // 0x412620  Confidence: exact (the two `interface_set_screen(0, 0); return;` are compiled as jumps back
 // to the top with id = arg = 0, VC6's self tail call; each case of the second switch ends in its own copy
 // of the interface_start_input_delay tail). Leaves the current screen, picks the character of the
@@ -1238,13 +999,7 @@ void interface_set_screen(int id, void *arg)
     }
     interface_start_input_delay();
 }
-#ifdef RUST_UI_CORE
-#undef interface_set_screen
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_screen_is_fullscreen cpp_interface_screen_is_fullscreen
-#endif
 // 0x412ab0  Confidence: exact (which of the true cases are explicit labels cannot be told from the byte
 // table 0x412ad8: screens 0, 3-6, 9, 13, 19 and 20 show the 3D view, the rest cover it).
 bool interface_screen_is_fullscreen()
@@ -1264,10 +1019,6 @@ bool interface_screen_is_fullscreen()
         return true;
     }
 }
-#ifdef RUST_UI_CORE
-#undef interface_screen_is_fullscreen
-#endif
-#endif // RUST_UI_CORE_RETIRED
 
 // The screens without a panel of their own have a mouse_in_panel each that returns true; the linker folds
 // them into one copy, 0x4063a0 (identical-code folding; ui_return_true in new_buysell.cpp, the buy / sell
@@ -1287,10 +1038,6 @@ bool levelselect_mouse_in_panel(int x, int y);
 bool credits_mouse_in_panel(int x, int y);
 bool help_mouse_in_panel(int x, int y);
 
-#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_CORE
-#define interface_mouse_over_panel cpp_interface_mouse_over_panel
-#endif
 // 0x412af0  Confidence: exact. The screens without a panel test of their own call a mouse_in_panel that
 // returns true (identical-code folded into ui_return_true, new_buysell.cpp); the result is normalised with
 // `? true : false` (`mov al, 1` on the true path).
@@ -1328,13 +1075,7 @@ bool interface_mouse_over_panel()
         return (over || hud_mouse_in_panel(game_mouse_x, game_mouse_y)) ? true : false;
     return over;
 }
-#ifdef RUST_UI_CORE
-#undef interface_mouse_over_panel
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_refresh_cur_screen cpp_interface_refresh_cur_screen
-#endif
 // 0x412db0  Confidence: exact (tail jump).
 void interface_refresh_cur_screen()
 {
@@ -1343,13 +1084,7 @@ void interface_refresh_cur_screen()
     if (refresh)
         refresh();
 }
-#ifdef RUST_UI_CORE
-#undef interface_refresh_cur_screen
-#endif
 
-#ifdef RUST_UI_CORE
-#define statscreen_set_reduced_textures cpp_statscreen_set_reduced_textures
-#endif
 // 0x412dd0  Confidence: exact (the loop is strength-reduced to a pointer and a down counter). The model's
 // textures (the multiplayer appearance's when the record is a multiplayer copy).
 void statscreen_set_reduced_textures(int reduced)
@@ -1365,13 +1100,7 @@ void statscreen_set_reduced_textures(int reduced)
     for (i = 0; i < n; i++)
         bm_set_reduced(textures[i], reduced != 0);
 }
-#ifdef RUST_UI_CORE
-#undef statscreen_set_reduced_textures
-#endif
 
-#ifdef RUST_UI_CORE
-#define statscreen_refresh_anim cpp_statscreen_refresh_anim
-#endif
 // 0x412e50  Confidence: exact. Puts the model of c on the inventory / status screen: the old character
 // gets its own instance back, the new one a copy playing the screen's locomotion animation.
 void statscreen_refresh_anim(Character *c)
@@ -1405,13 +1134,7 @@ void statscreen_refresh_anim(Character *c)
     }
     interface_refresh_cur_screen();
 }
-#ifdef RUST_UI_CORE
-#undef statscreen_refresh_anim
-#endif
 
-#ifdef RUST_UI_CORE
-#define statscreen_clone_instance cpp_statscreen_clone_instance
-#endif
 // 0x412f20  Confidence: exact (VC6 byte match with the three tint members, D8604) (the copy is character_instance's implicit operator=, expanded member by
 // member; its vector3 members come out three ways: plain dwords, dwords plus the inline operator='s
 // return copy through vector3__vector3_copy, and the out-of-line COMDAT below).
@@ -1429,16 +1152,10 @@ void statscreen_clone_instance(int loco_anim)
     statscreen_saved_instance = status_character->instance;
     status_character->instance = &ui_character_instance;
 }
-#ifdef RUST_UI_CORE
-#undef statscreen_clone_instance
-#endif
 
 // 0x413190  vector3::operator= (vector3__assign): the COMDAT copy of the inline member (vsdk/math/vector.h),
 // emitted here for statscreen_clone_instance. Confidence: exact (compiler-generated).
 
-#ifdef RUST_UI_CORE
-#define statscreen_restore_instance cpp_statscreen_restore_instance
-#endif
 // 0x4131c0  Confidence: exact.
 void statscreen_restore_instance()
 {
@@ -1448,13 +1165,7 @@ void statscreen_restore_instance()
     status_character->update_locomotion_anim();
     status_character->instance->process(0.0f, false, 0);
 }
-#ifdef RUST_UI_CORE
-#undef statscreen_restore_instance
-#endif
 
-#ifdef RUST_UI_CORE
-#define party_find_next_member cpp_party_find_next_member
-#endif
 // 0x413200  Confidence: exact (VC6 8966 byte match, m-1020: the null test and the handle read through the
 // global, D11900).
 Character *party_find_next_member(bool skip_summon)
@@ -1480,13 +1191,7 @@ Character *party_find_next_member(bool skip_summon)
     } while (p != start && (!c || (c->flags & skip)));
     return c;
 }
-#ifdef RUST_UI_CORE
-#undef party_find_next_member
-#endif
 
-#ifdef RUST_UI_CORE
-#define party_find_prev_member cpp_party_find_prev_member
-#endif
 // 0x413290  Confidence: exact (VC6 8966 byte match, m-1020: written as party_find_next_member, the skip
 // mask built by two ifs, D11900).
 Character *party_find_prev_member(bool skip_summon)
@@ -1512,37 +1217,19 @@ Character *party_find_prev_member(bool skip_summon)
     } while (p != start && (!c || (c->flags & skip)));
     return c;
 }
-#ifdef RUST_UI_CORE
-#undef party_find_prev_member
-#endif
 
-#ifdef RUST_UI_CORE
-#define statscreen_show_next_member cpp_statscreen_show_next_member
-#endif
 // 0x413320  Confidence: exact.
 void statscreen_show_next_member(bool skip_summon)
 {
     statscreen_refresh_anim(party_find_next_member(skip_summon));
 }
-#ifdef RUST_UI_CORE
-#undef statscreen_show_next_member
-#endif
 
-#ifdef RUST_UI_CORE
-#define statscreen_show_prev_member cpp_statscreen_show_prev_member
-#endif
 // 0x413340  Confidence: exact.
 void statscreen_show_prev_member(bool skip_summon)
 {
     statscreen_refresh_anim(party_find_prev_member(skip_summon));
 }
-#ifdef RUST_UI_CORE
-#undef statscreen_show_prev_member
-#endif
 
-#ifdef RUST_UI_CORE
-#define party_cycle cpp_party_cycle
-#endif
 // 0x413360  Confidence: exact (VC6 byte match) (the multiplayer loop's condition order). Selects the next (or previous)
 // party member that is not summon-like, hidden or dead; in multiplayer the next one this player owns
 // (always forward). True when the leader changed.
@@ -1583,13 +1270,7 @@ int party_cycle(int forward)
     party_select_member(p);
     return start != party_leader;
 }
-#ifdef RUST_UI_CORE
-#undef party_cycle
-#endif
 
-#ifdef RUST_UI_CORE
-#define point_in_rect cpp_point_in_rect
-#endif
 // 0x413460  Confidence: exact.
 bool point_in_rect(int px, int py, int x, int y, int w, int h)
 {
@@ -1597,25 +1278,13 @@ bool point_in_rect(int px, int py, int x, int y, int w, int h)
         return true;
     return false;
 }
-#ifdef RUST_UI_CORE
-#undef point_in_rect
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_get_scale cpp_ui_get_scale
-#endif
 // 0x4134a0  Confidence: exact.
 float ui_get_scale()
 {
     return ui_scale;
 }
-#ifdef RUST_UI_CORE
-#undef ui_get_scale
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_draw_panel_frame cpp_ui_draw_panel_frame
-#endif
 // 0x4134b0  Confidence: exact (VC6 8966 byte match, m-1020: the border step's offset in a block local,
 // D11900). A shadow rectangle offset by the inset, a border of ui_frame_border + 1
 // rectangles cut at the corners, and the inner panel.
@@ -1634,13 +1303,7 @@ void ui_draw_panel_frame(int x, int y, int w, int h)
     gr_rect(x + ui_frame_border[resolution_index], y + ui_frame_border[resolution_index],
             w - 2 * ui_frame_border[resolution_index], h - 2 * ui_frame_border[resolution_index], gr_rect_mode, 1.0f);
 }
-#ifdef RUST_UI_CORE
-#undef ui_draw_panel_frame
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_draw_text_box cpp_ui_draw_text_box
-#endif
 // 0x4135a0  Confidence: exact (VC6 byte match, w6 pass: the corners are four vector2 points declared
 // top-left, top-right, bottom-left, bottom-right, D10501). A filled box with a one-pixel border.
 void ui_draw_text_box(int x, int y, int w, int h)
@@ -1658,13 +1321,7 @@ void ui_draw_text_box(int x, int y, int w, int h)
     gr_line(c.x, c.y, d.x, d.y, gr_line_mode);
     gr_line(d.x, d.y, a.x, a.y, gr_line_mode);
 }
-#ifdef RUST_UI_CORE
-#undef ui_draw_text_box
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_choice_popup_show cpp_ui_choice_popup_show
-#endif
 // 0x4136a0  Confidence: likely (the clamps written with a temporary: one gr_screen_width call each).
 // Signature as declared (D103): a = flags, b = the int array of values (stored only with flag 4), c = the
 // bool array of enabled entries (NULL: all).
@@ -1716,25 +1373,13 @@ void ui_choice_popup_show(const char *title, int x, int y, int num, char **items
     ui_choice_popup_mouse_mode = 0;
     ui_choice_popup_flags = a | 0x80000000;
 }
-#ifdef RUST_UI_CORE
-#undef ui_choice_popup_show
-#endif
 
-#ifdef RUST_UI_CORE
-#define ClearFrameFlag5bd77c cpp_ClearFrameFlag5bd77c
-#endif
 // 0x4138a0  Confidence: exact.
 void ClearFrameFlag5bd77c()
 {
     ui_choice_popup_flags = 0;
 }
-#ifdef RUST_UI_CORE
-#undef ClearFrameFlag5bd77c
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_choice_popup_frame cpp_ui_choice_popup_frame
-#endif
 // 0x4138b0  Confidence: exact (tail jumps).
 int ui_choice_popup_frame(int key)
 {
@@ -1754,13 +1399,7 @@ int ui_choice_popup_frame(int key)
         return -2;
     }
 }
-#ifdef RUST_UI_CORE
-#undef ui_choice_popup_frame
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_choice_popup_handle_click cpp_ui_choice_popup_handle_click
-#endif
 // 0x413900  Confidence: exact. Esc cancels (sound 0x24) unless flag 8.
 int ui_choice_popup_handle_click(int key)
 {
@@ -1777,13 +1416,7 @@ int ui_choice_popup_handle_click(int key)
     }
     return -1;
 }
-#ifdef RUST_UI_CORE
-#undef ui_choice_popup_handle_click
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_choice_popup_hit_test cpp_ui_choice_popup_hit_test
-#endif
 // 0x413970  Confidence: exact (VC6 8966 byte match with the row height and width held in h and w, the title
 // size's variables, and y stepped before i, D15204; the title branch: the common `+ y` is tail-merged). The entry rows start
 // below the title without the title gap that ui_choice_popup_draw adds (NOTES: game bug).
@@ -1818,13 +1451,7 @@ int ui_choice_popup_hit_test()
     }
     return -1;
 }
-#ifdef RUST_UI_CORE
-#undef ui_choice_popup_hit_test
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_choice_popup_update_buttons cpp_ui_choice_popup_update_buttons
-#endif
 // 0x413a90  Confidence: exact (VC6 byte match) (the drag rectangle's statement order). Mouse held: the pressed entry
 // stays highlighted while the mouse is on it; leaving it with flag 4 drags the entry's icon to the hot
 // buttons (value bit 1 skill / spell, bits 2- the id). On release: the entry (sound 0x23), a release
@@ -1874,13 +1501,7 @@ int ui_choice_popup_update_buttons()
     game_play_sound(0x24, 1.0f, 0.0f, 0, 0);
     return -2;
 }
-#ifdef RUST_UI_CORE
-#undef ui_choice_popup_update_buttons
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_choice_popup_wait_release cpp_ui_choice_popup_wait_release
-#endif
 // 0x413c50  Confidence: exact. After a drag: waits for the button to come up.
 int ui_choice_popup_wait_release()
 {
@@ -1888,13 +1509,7 @@ int ui_choice_popup_wait_release()
         ui_choice_popup_mouse_mode = 0;
     return -1;
 }
-#ifdef RUST_UI_CORE
-#undef ui_choice_popup_wait_release
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_choice_popup_draw cpp_ui_choice_popup_draw
-#endif
 // 0x413c70  Confidence: likely (marked exact; differs under VC6 8966, match27; D24300 closer, 44 -> 11: left
 // are the choice pointer's set-up above the count test and popup_x's load after the hover load).
 void ui_choice_popup_draw()
@@ -1930,41 +1545,19 @@ void ui_choice_popup_draw()
         y += h;
     }
 }
-#ifdef RUST_UI_CORE
-#undef ui_choice_popup_draw
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_choice_popup_is_active cpp_ui_choice_popup_is_active
-#endif
 // 0x413e20  Confidence: exact (neg / sbb / neg: the masked flag goes through an int).
 bool ui_choice_popup_is_active()
 {
     int active = ui_choice_popup_flags & 0x80000000;
     return active != 0;
 }
-#ifdef RUST_UI_CORE
-#undef ui_choice_popup_is_active
-#endif
-#endif // RUST_UI_CORE_RETIRED
 
 #ifdef FIXED_BUILD
 // part of FIXED_BUILD G170: set when a box's pause took effect, cleared when the box unpauses.
-#ifdef RUST_UI_CORE
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern bool ui_message_box_paused;
-#else
-bool ui_message_box_paused;   // not static: the Rust port (round 8, ui_core) reads and writes it by name
-#endif   // data-to-rust
-#else
 static bool ui_message_box_paused;
 #endif
-#endif
 
-#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_CORE
-#define ui_message_box_show cpp_ui_message_box_show
-#endif
 // 0x413e40  Confidence: likely (the clamps as in ui_choice_popup_show). Flag 1 pauses a single-player
 // game. The side panels (automap, spells, skills, item trade) are closed; sound 0x27 once the level runs
 // (game_flags 0x200, GF_LEADER_SOUND).
@@ -2028,13 +1621,7 @@ void ui_message_box_show(const char *title, const char *text, int x, int y, int 
     if (game_flags & GF_LEADER_SOUND)
         game_play_sound(0x27, 1.0f, 0.0f, 0, 0);
 }
-#ifdef RUST_UI_CORE
-#undef ui_message_box_show
-#endif
 
-#ifdef RUST_UI_CORE
-#define ClearFrameFlag5bd504 cpp_ClearFrameFlag5bd504
-#endif
 // 0x414020  Confidence: exact.
 void ClearFrameFlag5bd504()
 {
@@ -2050,13 +1637,7 @@ void ClearFrameFlag5bd504()
 #endif
     ui_message_box_flags = 0;
 }
-#ifdef RUST_UI_CORE
-#undef ClearFrameFlag5bd504
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_message_box_frame cpp_ui_message_box_frame
-#endif
 // 0x414050  Confidence: exact. The callback gets the button index (Esc's -2 and "nothing yet" are not
 // passed on).
 bool ui_message_box_frame(int key)
@@ -2080,13 +1661,7 @@ bool ui_message_box_frame(int key)
         ui_message_box_callback(choice);
     return true;
 }
-#ifdef RUST_UI_CORE
-#undef ui_message_box_frame
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_message_box_handle_click cpp_ui_message_box_handle_click
-#endif
 // 0x4140a0  Confidence: exact. Esc closes (sound 0x23, as a button) unless flag 2.
 int ui_message_box_handle_click(int key)
 {
@@ -2103,13 +1678,7 @@ int ui_message_box_handle_click(int key)
     }
     return -1;
 }
-#ifdef RUST_UI_CORE
-#undef ui_message_box_handle_click
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_message_box_hit_test cpp_ui_message_box_hit_test
-#endif
 // 0x414110  Confidence: exact (VC6 byte match, w6 pass; was likely) (marked exact; differs under VC6 8966, match27). The buttons are spread evenly over the box width, on the last text line.
 int ui_message_box_hit_test()
 {
@@ -2127,13 +1696,7 @@ int ui_message_box_hit_test()
     }
     return -1;
 }
-#ifdef RUST_UI_CORE
-#undef ui_message_box_hit_test
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_message_box_update_buttons cpp_ui_message_box_update_buttons
-#endif
 // 0x414200  Confidence: exact.
 int ui_message_box_update_buttons()
 {
@@ -2153,13 +1716,7 @@ int ui_message_box_update_buttons()
     }
     return -1;
 }
-#ifdef RUST_UI_CORE
-#undef ui_message_box_update_buttons
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_message_box_draw cpp_ui_message_box_draw
-#endif
 // 0x414270  Confidence: exact (the line buffer's size: 64 bytes between the size locals and the split
 // arrays; the title position computed before the colour call, D13101). The background bitmap, the title, the
 // text wrapped to the text width (16 lines at most, each centred) and the buttons.
@@ -2204,26 +1761,14 @@ void ui_message_box_draw()
         gr_string(x - w / 2, y, ui_message_box_button_labels[i], -1, gr_string_mode);
     }
 }
-#ifdef RUST_UI_CORE
-#undef ui_message_box_draw
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_message_box_is_active cpp_ui_message_box_is_active
-#endif
 // 0x4144d0  Confidence: exact (as ui_choice_popup_is_active).
 bool ui_message_box_is_active()
 {
     int active = ui_message_box_flags & 0x80000000;
     return active != 0;
 }
-#ifdef RUST_UI_CORE
-#undef ui_message_box_is_active
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_bitmap_scaled cpp_ui_bitmap_scaled
-#endif
 // 0x4144f0  Confidence: exact. The bitmap at its size times ui_scale (h is converted first: the arguments
 // are evaluated right to left).
 void ui_bitmap_scaled(int bm, int x, int y, gr::Mode mode)
@@ -2235,13 +1780,7 @@ void ui_bitmap_scaled(int bm, int x, int y, gr::Mode mode)
     bm_get_dimensions(bm, &w, &h);
     gr_bitmap_stretched(bm, x, y, (int)(w * ui_scale), (int)(h * ui_scale), 0, 0, w, h, mode);
 }
-#ifdef RUST_UI_CORE
-#undef ui_bitmap_scaled
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_clear_pick_overrides cpp_ui_clear_pick_overrides
-#endif
 // 0x414560  Confidence: exact.
 void ui_clear_pick_overrides()
 {
@@ -2250,13 +1789,7 @@ void ui_clear_pick_overrides()
     ui_using_list_item = false;
     ui_using_equipped_item = false;
 }
-#ifdef RUST_UI_CORE
-#undef ui_clear_pick_overrides
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_get_pick_screen_override cpp_ui_get_pick_screen_override
-#endif
 // 0x414580  Confidence: exact.
 bool ui_get_pick_screen_override(float *x, float *y)
 {
@@ -2267,13 +1800,7 @@ bool ui_get_pick_screen_override(float *x, float *y)
     }
     return false;
 }
-#ifdef RUST_UI_CORE
-#undef ui_get_pick_screen_override
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_get_pick_world_override cpp_ui_get_pick_world_override
-#endif
 // 0x4145b0  Confidence: exact (the inline vector3 assignment, three dwords; the first through the FPU).
 bool ui_get_pick_world_override(vector3 *pos)
 {
@@ -2283,13 +1810,7 @@ bool ui_get_pick_world_override(vector3 *pos)
     }
     return false;
 }
-#ifdef RUST_UI_CORE
-#undef ui_get_pick_world_override
-#endif
 
-#ifdef RUST_UI_CORE
-#define game_draw_leader_marker cpp_game_draw_leader_marker
-#endif
 // 0x4145e0  Confidence: exact. The leader's ground ring, turning at 90 degrees a second.
 void game_draw_leader_marker()
 {
@@ -2304,37 +1825,19 @@ void game_draw_leader_marker()
     else
         place_ground_decal(cursorspot_focus_bm, &cur_character->pos, leader_marker_phase, 1.5f, 1.5f);
 }
-#ifdef RUST_UI_CORE
-#undef game_draw_leader_marker
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_input_lock cpp_ui_input_lock
-#endif
 // 0x4146a0  Confidence: exact.
 void ui_input_lock()
 {
     ui_input_locked = true;
 }
-#ifdef RUST_UI_CORE
-#undef ui_input_lock
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_input_unlock cpp_ui_input_unlock
-#endif
 // 0x4146b0  Confidence: exact.
 void ui_input_unlock()
 {
     ui_input_locked = false;
 }
-#ifdef RUST_UI_CORE
-#undef ui_input_unlock
-#endif
 
-#ifdef RUST_UI_CORE
-#define options_draw_version cpp_options_draw_version
-#endif
 // 0x4146c0  Confidence: exact (whether the version numbers were macros). "v1.40", bottom right, dark grey.
 void options_draw_version()
 {
@@ -2346,13 +1849,7 @@ void options_draw_version()
     gr_get_string_size(&w, &h, buf, -1, -1);
     gr_string(gr_screen_width() - 10 - w, gr_screen_height() - 5 - gr_get_font_height(-1), buf, -1, gr_string_mode);
 }
-#ifdef RUST_UI_CORE
-#undef options_draw_version
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_tooltip_set cpp_ui_tooltip_set
-#endif
 // 0x414750  Confidence: exact (VC6 8966 byte match, m-1020: the clamps at 0 as `x &= (x <= 0) - 1` on the
 // stored global, D10600; pad_top before pad_bottom in the y sums, D11900) (the length test is in the binary
 // twice, as in hud_show_message; the clamps to the screen use a temporary). The tooltip is centred above the
@@ -2386,38 +1883,20 @@ void ui_tooltip_set(int x, int y, int w, int h, const char *text)
     strcpy(ui_tooltip_text, text);
     ui_tooltip_visible = true;
 }
-#ifdef RUST_UI_CORE
-#undef ui_tooltip_set
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_start_input_delay cpp_interface_start_input_delay
-#endif
 // 0x4148c0  Confidence: exact.
 void interface_start_input_delay()
 {
     ui_tooltip_visible = false;
     interface_input_delay_timer.SetTimeout(600);
 }
-#ifdef RUST_UI_CORE
-#undef interface_start_input_delay
-#endif
 
-#ifdef RUST_UI_CORE
-#define interface_input_ready cpp_interface_input_ready
-#endif
 // 0x4148e0  Confidence: exact.
 bool interface_input_ready()
 {
     return !ui_tooltip_visible && interface_input_delay_timer.elapsed();
 }
-#ifdef RUST_UI_CORE
-#undef interface_input_ready
-#endif
 
-#ifdef RUST_UI_CORE
-#define cutscene_draw_loading cpp_cutscene_draw_loading
-#endif
 // 0x414900  Confidence: exact. One step of the cutscene loader's bar, then the frame is shown.
 void cutscene_draw_loading()
 {
@@ -2436,13 +1915,7 @@ void cutscene_draw_loading()
             cutscene_loading_bar_size[resolution_index][1], gr_rect_mode, 1.0f);
     gr_flip();
 }
-#ifdef RUST_UI_CORE
-#undef cutscene_draw_loading
-#endif
 
-#ifdef RUST_UI_CORE
-#define cutscene_begin_loading cpp_cutscene_begin_loading
-#endif
 // 0x4149d0  Confidence: exact (the last gr_clear is a tail jump).
 void cutscene_begin_loading(int total)
 {
@@ -2454,26 +1927,14 @@ void cutscene_begin_loading(int total)
     gr_flip();
     gr_clear();
 }
-#ifdef RUST_UI_CORE
-#undef cutscene_begin_loading
-#endif
 
-#ifdef RUST_UI_CORE
-#define cutscene_loading_finish cpp_cutscene_loading_finish
-#endif
 // 0x414a10  Confidence: exact (tail jump).
 void cutscene_loading_finish()
 {
     cutscene_loading_progress = cutscene_loading_total;
     cutscene_draw_loading();
 }
-#ifdef RUST_UI_CORE
-#undef cutscene_loading_finish
-#endif
 
-#ifdef RUST_UI_CORE
-#define hud_show_message cpp_hud_show_message
-#endif
 // 0x414a20  Confidence: exact (VC6 byte match) (the length test twice: three inline strlen, the third is strcpy's).
 void hud_show_message(const char *text)
 {
@@ -2484,13 +1945,7 @@ void hud_show_message(const char *text)
     strcpy(hud_message_text, text);
     hud_message_timer.SetTimeout(4000);
 }
-#ifdef RUST_UI_CORE
-#undef hud_show_message
-#endif
 
-#ifdef RUST_UI_CORE
-#define hud_show_chain_message cpp_hud_show_chain_message
-#endif
 // 0x414a80  Confidence: exact (VC6 byte match) (as hud_show_message).
 void hud_show_chain_message(const char *text)
 {
@@ -2501,13 +1956,7 @@ void hud_show_chain_message(const char *text)
     strcpy(hud_chain_message_text, text);
     hud_chain_message_timer.SetTimeout(4000);
 }
-#ifdef RUST_UI_CORE
-#undef hud_show_chain_message
-#endif
 
-#ifdef RUST_UI_CORE
-#define color_pulse_scale cpp_color_pulse_scale
-#endif
 // 0x414ae0  Confidence: exact (VC6 byte match; the value stays on the x87 stack and is stored after each step,
 // and the last component stores in an if / else: probably a clamp macro). Each component times (pulse + bias), 0..1.
 void color_pulse_scale(float *r, float *g, float *b, float bias)
@@ -2540,13 +1989,7 @@ void color_pulse_scale(float *r, float *g, float *b, float bias)
     else
         *b = 0.0f;
 }
-#ifdef RUST_UI_CORE
-#undef color_pulse_scale
-#endif
 
-#ifdef RUST_UI_CORE
-#define ui_apply_pulse_rgb cpp_ui_apply_pulse_rgb
-#endif
 // 0x414bb0  Confidence: exact (VC6 byte match) (as color_pulse_scale, with the faster pulse).
 void ui_apply_pulse_rgb(float *r, float *g, float *b, float offset)
 {
@@ -2578,30 +2021,14 @@ void ui_apply_pulse_rgb(float *r, float *g, float *b, float offset)
     else
         *b = 0.0f;
 }
-#ifdef RUST_UI_CORE
-#undef ui_apply_pulse_rgb
-#endif
-#endif // RUST_UI_CORE_RETIRED
 
 // The show_ui command object (moved from new_inventory.cpp, decomp48). Its static initialiser lies here,
 // after the last function and before cmd_show_ui, so the definition is placed at this point of the file.
 // 0x414c80  init_ccmd_show_ui_thunk (static_initializers entry 49, jmp). Confidence: exact (compiler-generated).
 // 0x414c90  init_ccmd_show_ui: console_command::console_command("show_ui", ..., cmd_show_ui). Confidence: exact
 // (compiler-generated).
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern console_command_M ccmd_show_ui;
-#else
 console_command_M ccmd_show_ui("show_ui", "Toggles the visibility state of the HUD", cmd_show_ui);
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/interface.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(interface)
-#endif
 
-#ifndef RUST_UI_CORE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_CORE
-#define cmd_show_ui cpp_cmd_show_ui
-#endif
 // 0x414cb0  Confidence: exact. The HUD toggle is refused while a screen is open.
 void cmd_show_ui()
 {
@@ -2621,7 +2048,3 @@ void cmd_show_ui()
     if (doing_help_for_comand)
         print_to_console("Toggles the visibility of the HUD.\n", 0);
 }
-#ifdef RUST_UI_CORE
-#undef cmd_show_ui
-#endif
-#endif // RUST_UI_CORE_RETIRED

@@ -18,17 +18,7 @@
 #include "summoner/summoner.h"
 #include "summoner/player/player.h"
 #include "levelscripts/level_scripts.h"
-#ifdef RUST_LS_LENELE
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
-// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
-// Not original code.
-#include "engine/rust/ls_lenele_rust.h"
-#define ls_lenele3a_init cpp_ls_lenele3a_init
-#define ls_lenele3a_leave cpp_ls_lenele3a_leave
-#define ls_lenele3a_use cpp_ls_lenele3a_use
-#endif // RUST_LS_LENELE
 
-#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f0f70  Confidence: exact. level_script_table init. Stage 21 and later: the temple (templeint2) is
 // open and the palace (lpalaceint02) closed; stage 17-20 the other way round; before that the stage is
 // raised to 16, as in 17-20.
@@ -70,4 +60,3 @@ char ls_lenele3a_use(const char *name)
         script_party_member_say("Joseph", XSTR("We're not ready to confront Machival yet.", 503), 5.0f);
     return 0;
 }
-#endif // RUST_LS_LENELE_RETIRED

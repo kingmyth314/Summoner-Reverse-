@@ -14,25 +14,15 @@
 #include <math.h>
 #include "vsdk/math/ix.h"
 #include "vsdk/math/vector.h"
-#ifdef RUST_GR3D
-#include "engine/rust/gr3d_rust.h"
-#endif
 
 #define POLY_EPSILON 0.0001f          // 0x581930
 
 // 0x5519c0 init_vector_buf_2f13368 (jmp 0x5519d0: vector constructor iterator, 64 x 8 bytes).
 // Confidence: exact. The points polygon_clip_2d creates (never reset between edges).
-#ifdef RUST_DATA_GR_AUTO   // data-to-rust
-extern vector2 geom_poly2d_clip_points[64];
-extern float geom_poly2d_clip_dists[32];
-extern vector2 *geom_poly2d_clip_list[32];
-extern vector2 *geom_poly2d_clip_list2[32];
-#else
 vector2 geom_poly2d_clip_points[64];  // 0x2f13368
 float geom_poly2d_clip_dists[32];     // 0x2f13568
 vector2 *geom_poly2d_clip_list[32];   // 0x2f135e8
 vector2 *geom_poly2d_clip_list2[32];  // 0x2f13668
-#endif   // data-to-rust
 
 // 0x5519f0  Confidence: likely (the tail shared by the two split paths; the order of the |x| + |y|
 // sum; D24505: b = edges then `if (i + 1 < num_edges) b = a + 1`, dst = list2 then `if (list != list1)
@@ -124,10 +114,6 @@ int polygon_clip_2d(int num_edges, const vector2 *edges, int n, vector2 *verts, 
     return n;
 }
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define polygon_clip_to_plane cpp_polygon_clip_to_plane
-#endif
 // 0x551ca0  Confidence: exact (D15007: out indexed by count, which 8966 strength-reduces into the out slot;
 // the clip block entered by a goto from the inside branch; i stepped with next at the loop end). Keeps
 // the vertices not in front of the plane and adds the crossing points.
@@ -164,13 +150,7 @@ int polygon_clip_to_plane(int n, const vector3 *in, vector3 *out, const plane *p
     }
     return count;
 }
-#ifdef RUST_GR3D
-#undef polygon_clip_to_plane
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define plane_classify_point cpp_plane_classify_point
-#endif
 // 0x551e00  Confidence: exact.
 int plane_classify_point(const plane *pl, const vector3 *p, float offset)
 {
@@ -181,10 +161,6 @@ int plane_classify_point(const plane *pl, const vector3 *p, float offset)
         return 2;
     return 3;
 }
-#ifdef RUST_GR3D
-#undef plane_classify_point
-#endif
-#endif // RUST_GR3D_RETIRED
 
 // 0x551e50  Confidence: exact. No caller.
 int polygon_any_point_in_front(int n, const vector3 *pts, const plane *pl)
@@ -196,10 +172,6 @@ int polygon_any_point_in_front(int n, const vector3 *pts, const plane *pl)
     return 0;
 }
 
-#ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define polygon_clip_to_planes cpp_polygon_clip_to_planes
-#endif
 // 0x551e90  Confidence: exact. n must be below 32 (the scratch polygon); the passes ping-pong between
 // out and the scratch array, the result ends in out.
 int polygon_clip_to_planes(int n, const vector3 *in, vector3 *out, const plane *planes, int num_planes)
@@ -227,13 +199,7 @@ int polygon_clip_to_planes(int n, const vector3 *in, vector3 *out, const plane *
     }
     return n;
 }
-#ifdef RUST_GR3D
-#undef polygon_clip_to_planes
-#endif
 
-#ifdef RUST_GR3D // the Rust port: this body is the C++ reference (engine/rust/gr3d_rust.h)
-#define polygon_touches_planes cpp_polygon_touches_planes
-#endif
 // 0x551f90  Confidence: exact (the exit test after the inner loop). False when every point lies on or
 // in front of some plane.
 int polygon_touches_planes(int n, const vector3 *pts, const plane *planes, int num_planes, float offset)
@@ -252,10 +218,6 @@ int polygon_touches_planes(int n, const vector3 *pts, const plane *planes, int n
         return 1;
     return 0;
 }
-#ifdef RUST_GR3D
-#undef polygon_touches_planes
-#endif
-#endif // RUST_GR3D_RETIRED
 
 // 0x552010  Confidence: exact. No caller.
 bool sphere_intersects_plane_volume(const vector3 *p, float radius, plane *planes, int num_planes, float offset)

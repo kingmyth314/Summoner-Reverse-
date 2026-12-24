@@ -8,35 +8,7 @@
 // (gr_opengl_current_mode, gr_opengl_vertex_color / _alpha, gr_opengl_texture_u_scale / _v_scale) is the OpenGL
 // back end's variables, shared, so modern/vk_scene.cpp can follow levelrender_draw_list_opengl line by line.
 
-#if defined(_WIN64) && defined(MODERN_VULKAN) && !defined(RUST_HOST_VK_DRAW_RETIRED)
-// Round 14 stage 2 (2026-12-22, vk_b; src/rust/notes/vk_host.md, host-cnames.md): under RUST_HOST_VK_DRAW the Rust
-// (src/rust/pathfinding/src/host_vk_draw/) defines this unit's public names and calls these, the C++ reference, as cpp_<name>
-// under [Debug] RustHost=0. The renames come before the headers, so their declarations name the cpp_ form too.
-#ifdef RUST_HOST_VK_DRAW
-#define vk_pack_color cpp_vk_pack_color
-#define vk_draw_pipeline_layout cpp_vk_draw_pipeline_layout
-#define vk_draw_init cpp_vk_draw_init
-#define vk_draw_set_samples cpp_vk_draw_set_samples
-#define vk_draw_close cpp_vk_draw_close
-#define vk_draw_frame_start cpp_vk_draw_frame_start
-#define vk_draw cpp_vk_draw
-#define vk_gr_opengl_get_current_mode cpp_vk_gr_opengl_get_current_mode
-#define vk_gr_opengl_set_mode cpp_vk_gr_opengl_set_mode
-#define vk_gr_opengl_page_in cpp_vk_gr_opengl_page_in
-#define vk_gr_opengl_set_bitmap cpp_vk_gr_opengl_set_bitmap
-#define vk_gr_opengl_set_viewport cpp_vk_gr_opengl_set_viewport
-#define vk_gr_opengl_set_fog cpp_vk_gr_opengl_set_fog
-#define vk_gr_opengl_apply_tint cpp_vk_gr_opengl_apply_tint
-#define vk_gr_opengl_set_color cpp_vk_gr_opengl_set_color
-#define vk_gr_opengl_set_antialias cpp_vk_gr_opengl_set_antialias
-#define vk_gr_opengl_clear cpp_vk_gr_opengl_clear
-#define vk_gr_opengl_zbuffer_clear cpp_vk_gr_opengl_zbuffer_clear
-#define vk_gr_opengl_bitmap cpp_vk_gr_opengl_bitmap
-#define vk_gr_opengl_line cpp_vk_gr_opengl_line
-#define vk_gr_opengl_line_3d cpp_vk_gr_opengl_line_3d
-#define vk_gr_opengl_tmapper cpp_vk_gr_opengl_tmapper
-#define vk_gr_opengl_read_backbuffer cpp_vk_gr_opengl_read_backbuffer
-#endif
+#if defined(_WIN64) && defined(MODERN_VULKAN)
 #include <string.h>
 #include <math.h>
 #include "vk_internal.h"
@@ -45,10 +17,8 @@
 
 void gr_opengl_apply_tint_gl(ubyte *rgb);   // vsdk/gr_opengl.cpp: CPU only, shared
 
-#ifndef RUST_HOST_VK_DRAW   // defined by the Rust (host_vk_draw/draw.rs)
 VkDescriptorSetLayout vk_texture_layout;
 VkDescriptorSet vk_texture_set;
-#endif
 static VkDescriptorPool vk_descriptor_pool;
 static VkSampler vk_samplers[3];               // 0 repeat, 1 clamp to a transparent black border (GL_CLAMP),
                                                // 2 clamp to the edge (vk_post.cpp's scale pass)

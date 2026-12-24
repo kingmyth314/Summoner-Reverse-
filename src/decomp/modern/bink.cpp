@@ -10,25 +10,7 @@
 // BinkWait; audio becomes 16-bit stereo through waveOut. Without FFmpeg's headers, BinkOpen fails and the game skips
 // the movie, as it does without binkw32.
 //
-// Round 14 stage 2 (2026-12-22, src/rust/notes/movies_host.md): the Rust host (src/rust/pathfinding/src/movies.rs) owns
-// the eight public names under RUST_HOST_MOVIES; these become cpp_Bink*, the reference it calls under [Debug] RustHost=0.
-// Under RUST_HOST_MOVIES_RETIRED (link-build --retire movies) this file is compiled out. Two test-only keys, read by both
-// hosts at each BinkOpen:
-//   [Debug] MovieTrace=1   agent\movietrace.txt (or [Debug] MovieTraceFile): one line per Bink event, with the FNV-1a 64
-//                          hash of every frame BinkCopyToBuffer writes and of every audio block given to waveOut:
-//                            # movietrace 1
-//                            O <file> <width> <height> <frames> <fps num> <fps den> <audio rate or 0> on|off|silent
-//                            E <file> <1 no FFmpeg | 2 not opened | 3 no video decoder>
-//                            F <frame> <surface> <width> <height> <pitch> <x> <y> <hash>     a frame written
-//                            S <frame> <surface>                                            nothing new (skipped)
-//                            K <frame> <surface>                                            no scaler (skipped)
-//                            A <block> <samples> <hash>                                     an audio block given to waveOut
-//                            X <block>                                                      a chunk dropped (every buffer busy)
-//                            C <frame> <frames> <blocks> <dropped>                          closed
-//                          <file> is the name after the last separator. No times (the pacing is the wall clock's).
-//   [Debug] MovieSilent=1  no waveOut: the audio is still decoded and converted, and each block is traced as it would be
-//                          given (none is ever busy, so none is dropped); the movie plays without sound.
-#if defined(MODERN_BUILD) && defined(_WIN64) && !defined(RUST_HOST_MOVIES_RETIRED)
+#if defined(MODERN_BUILD) && defined(_WIN64)
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdio.h>
@@ -37,16 +19,6 @@
 #include <string.h>
 #include "modern/modern.h"
 
-#ifdef RUST_HOST_MOVIES
-#define BinkOpen cpp_BinkOpen
-#define BinkClose cpp_BinkClose
-#define BinkCopyToBuffer cpp_BinkCopyToBuffer
-#define BinkNextFrame cpp_BinkNextFrame
-#define BinkWait cpp_BinkWait
-#define BinkDoFrame cpp_BinkDoFrame
-#define BinkOpenDirectSound cpp_BinkOpenDirectSound
-#define BinkSetSoundSystem cpp_BinkSetSoundSystem
-#endif
 
 // ---- [Debug] MovieTrace and MovieSilent (test-only) ----
 static FILE *mt_file;

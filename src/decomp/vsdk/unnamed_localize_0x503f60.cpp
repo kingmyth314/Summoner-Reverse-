@@ -23,15 +23,6 @@
 #include "vsdk/parse/parse.h"
 #include "vsdk/vfile/file.h"
 
-// The Rust port, round 2 (2026-12-13; src/rust/notes/localize.md): Rust owns this unit's data. --rust: the unit
-// compiles to nothing (the glue modern/rust_localize.cpp and src/rust/pathfinding/src/localize.rs replace it, data
-// included). --rust-check: the unit is the C++ instance, everything renamed cpp_* (engine/rust/localize_rust.h) except
-// localize_strings and localize_french_punct, whose storage is the Rust's.
-#if !defined(RUST_LOCALIZE) || defined(RUST_LOCALIZE_CHECK)
-#ifdef RUST_LOCALIZE_CHECK
-#define LOCALIZE_RUST_RENAMES
-#include "engine/rust/localize_rust.h"
-#endif
 
 // The /O2 code still emits the English literal of every XSTR it expands (an unreferenced copy right before
 // the used one, e.g. "Golem" 0x5a5eac before 0x5a5eb4): the unit's XSTR is the conditional form of D1701.
@@ -77,13 +68,9 @@ localize_node *localize_script_table[LOCALIZE_TABLE_SIZE];  // 0x25c6cd8
 localize_node *localize_quest_table[LOCALIZE_TABLE_SIZE];   // 0x25c70cc
 static char localize_level_buffer[POOL64(0x2800)];               // 0x25c74dc (name ours)
 static char localize_non_level_buffer[POOL64(0x3800)];           // 0x25c9cdc (name ours)
-#ifndef RUST_LOCALIZE_CHECK
 char *localize_strings[1000];                            // 0x25cd4dc
-#endif
 localize_node *localize_item_table[LOCALIZE_TABLE_SIZE];    // 0x25d847c
-#ifndef RUST_LOCALIZE_CHECK
 int localize_french_punct;                               // 0x25d8870 (module - in sum.symbols; gr_font reads it)
-#endif
 int localize_is_german;                                  // 0x25d8874 (name ours) never read
 int localize_language;                                   // 0x25d8878
 static int localize_pools_created;                       // 0x25d887c (name ours) localize_init
@@ -689,4 +676,3 @@ char *localize_get_language_name()
 // 0x505540 Mempool__ResetOffset: the COMDAT of the inline in vsdk/os/memory.h that localize_clear_level
 // calls (sum.symbols module vsdk\os). No code here.
 
-#endif // !RUST_LOCALIZE || RUST_LOCALIZE_CHECK

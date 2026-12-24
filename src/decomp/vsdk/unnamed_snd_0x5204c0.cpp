@@ -23,11 +23,6 @@
 #define SOUND_TRACE_UNIT_SND
 #include "modern/sound_trace.h"     // round 6: the sound call log, [Debug] SoundTrace (modern/sound_trace.cpp)
 #endif
-#ifdef RUST_SOUND_LIB
-#define SOUND_LIB_PART 1
-#include "engine/rust/sound_lib_rust.h"   // round 9: the ported bodies are sound_lib_cpp_<name> (src/rust/notes/sound_lib.md)
-#undef SOUND_LIB_PART
-#endif
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,46 +33,18 @@
 #include "vsdk/vfile/file.h"
 #include "vsdk/parse/parse.h"
 #include "vsdk/math/ix.h"
-#ifdef RUST_SOUND_LIB_CHECK
-#define SOUND_LIB_PART 2
-#include "engine/rust/sound_lib_rust.h"   // round 9: the world calls go through the check's recorder
-#endif
-#ifdef RUST_TABLES_GAME
-#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
-#endif
 
 // ---- .bss in initialiser order -----------------------------------------------------------------------
 // The help text of the -nosound parameter is a pointer into this unit's .bss (0x2cbf484, after
 // snd_disabled): an empty, zero-initialised array (label ours).
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern char snd_nosound_help[4] __asm__("vsdk_unnamed_snd_0x5204c0$_ZL16snd_nosound_help");
-#else
 static char snd_nosound_help[4];                  // 0x2cbf484
-#endif   // data-to-rust
 // The initialiser of cmdline_param_nosound and its destructor registration (compiler-generated):
 // 0x5204c0 init_cmdline_param_nosound_thunk (call 0x5204d0, jmp 0x5204f0). Confidence: exact.
 // 0x5204d0 init_cmdline_param_nosound (CmdLineParam::CmdLineParam). Confidence: exact.
 // 0x5204f0 cmdline_param_nosound_register_dtor (atexit 0x520500). Confidence: exact.
 // 0x520500 cmdline_param_nosound_dtor (jmp CmdLineParam::~CmdLineParam). Confidence: exact.
-#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
-extern CmdLineParam cmdline_param_nosound;
-#else
 CmdLineParam cmdline_param_nosound("-nosound", snd_nosound_help, false);   // 0x2cb5440
-#endif   // data-to-rust
-#ifdef RUST_DATA_ENGINE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(snd)
-#endif
 // 0x520510 init_snd_listener_pos (jmp 0x520520: vector3()). Confidence: exact.
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern vector3 snd_listener_pos;
-extern vector3 snd_listener_vel;
-extern matrix snd_listener_orient;
-extern float snd_group_volumes[SND_NUM_GROUPS];
-extern snd_sound sounds[SND_MAX_SOUNDS];
-extern int snd_backend;
-extern bool snd_disabled;
-#else
 vector3 snd_listener_pos;                         // 0x2cb5420
 // 0x520530 init_snd_listener_vel. Confidence: exact.
 vector3 snd_listener_vel;                         // 0x2cb5410
@@ -88,18 +55,8 @@ float snd_group_volumes[SND_NUM_GROUPS];          // 0x2cb542c
 snd_sound sounds[SND_MAX_SOUNDS];                 // 0x2cb5458
 int snd_backend;                                  // 0x2cbf47c 1 = DirectSound; every test is a one-case switch (D6003)
 bool snd_disabled;                                // 0x2cbf480
-#endif   // data-to-rust
-#ifdef RUST_SOUND_LIB
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern bool snd_sounds_initialized;
-#else
-bool snd_sounds_initialized;                      // 0x2cbf481: global for the Rust (round 9)
-#endif   // data-to-rust
-#else
 static bool snd_sounds_initialized;               // 0x2cbf481 (label ours)
-#endif
 
-#ifndef RUST_SOUND_LIB_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x520570  Confidence: exact (cdecl with the record pushed; sum.symbols names it snd_params_equal).
 // Exact compares of the stored parameters.
 static bool snd_params_equal(snd_sound *s, float volume, float rolloff, float min_range)
@@ -866,12 +823,7 @@ snd_sound *snd_get_sound(int handle)
         return &sounds[handle];
     return NULL;
 }
-#endif // RUST_SOUND_LIB_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#define snd_file_exists cpp_snd_file_exists
-#endif
 // 0x5219a0  Confidence: exact (EH frame for the File).
 bool snd_file_exists(const char *name)
 {
@@ -880,12 +832,7 @@ bool snd_file_exists(const char *name)
 
     return f.find(p ? p + 1 : name, 9999999);
 }
-#ifdef RUST_OBJECT_LIFE
-#undef snd_file_exists
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_SOUND_LIB_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x521a30  Confidence: exact (the record copy is REP MOVSD of 16 dwords).
 int snd_get_sound_info(int handle, snd_sound *out)
 {
@@ -894,19 +841,7 @@ int snd_get_sound_info(int handle, snd_sound *out)
     *out = sounds[handle];
     return 0;
 }
-#endif // RUST_SOUND_LIB_RETIRED
 
-#ifdef RUST_SOUND_LIB
-// Left in C++ (the TextFile local): its two calls go to the public names (the Rust, or the check).
-#undef snd_init_sounds
-#undef sounds_parse_entry
-void snd_init_sounds();
-void sounds_parse_entry(TextFile *tf, int index);
-#endif
-#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_TABLES_GAME
-#define sounds_parse_table cpp_sounds_parse_table
-#endif
 // 0x521a60  Confidence: exact (VC6 8966 byte match with the index incremented after the call, m1019) (EH frame for the TextFile).
 void sounds_parse_table()
 {
@@ -923,16 +858,7 @@ void sounds_parse_table()
         tf.Close();
     }
 }
-#ifdef RUST_TABLES_GAME
-#undef sounds_parse_table
-#endif
-#endif // RUST_TABLES_GAME_RETIRED
-#ifdef RUST_SOUND_LIB
-#define snd_init_sounds sound_lib_cpp_snd_init_sounds
-#define sounds_parse_entry sound_lib_cpp_sounds_parse_entry
-#endif
 
-#ifndef RUST_SOUND_LIB_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x521b10  Confidence: exact. "name" min_range volume rolloff; the group, the min_range clamp and the
 // handle are left alone (snd_init_sounds set the handle).
 void sounds_parse_entry(TextFile *tf, int index)
@@ -1036,7 +962,6 @@ void snd_set_eax_environment(const char *name)
 {
     ds_set_eax_environment(name);
 }
-#endif // RUST_SOUND_LIB_RETIRED
 
 // ---- COMDATs at the end of the object (bodies in vsdk/snd/snd.h) -----------------------------------
 // 0x521e10 Sound__is_used = snd_sound::is_used. Confidence: exact.

@@ -24,14 +24,6 @@
 
 // The identity constants (0x5225b0 / 0x5225e0) are defined at the end of the file (D7900).
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-// The Rust port, round 12 (not original): the two constructors below are the reference bodies of the module
-// object_life (engine/rust/object_life_rust.h); modern/rust_object_life.cpp defines the public constructors.
-#define OL_PART_VSDK
-#include "engine/rust/object_life_rust.h"
-#define quaternion quaternion_ol_cpp
-#endif
 // 0x522610  Confidence: exact (the case order of the switch; m.uvec.y + m.fvec.z is kept for case 0).
 // Shoemake's conversion: from the trace when it is >= 0, else from the largest diagonal element.
 quaternion::quaternion(const matrix &m)
@@ -140,28 +132,7 @@ quaternion::quaternion(const matrix *m)
     }
     normalize();
 }
-#ifdef RUST_OBJECT_LIFE
-#undef quaternion
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_VECQUAT_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_VECQUAT
-// The Rust port, round 3 (2026-12-14; not original): every function below to the end of the window is a C++ reference
-// body of the module vecquat (engine/rust/vecquat_rust.h); modern/rust_vecquat.cpp defines the public names. The two
-// constructors above stay C++ and call the public quaternion::normalize.
-#include "engine/rust/vecquat_rust.h"
-#define quaternion vq_quaternion_cpp
-#define cquat vq_cquat_cpp
-#define quaternion_dot cpp_vq_quaternion_dot
-#define cquat_dot cpp_vq_cquat_dot
-#define quaternion_slerp cpp_vq_quaternion_slerp
-#define cquat_slerp cpp_vq_cquat_slerp
-#define quaternion_squad cpp_vq_quaternion_squad
-#define cquat_squad cpp_vq_cquat_squad
-#define quaternion_log_of_delta cpp_vq_quaternion_log_of_delta
-#define cquat_log_of_delta cpp_vq_cquat_log_of_delta
-#endif
 // 0x522930  Confidence: likely (the order of the temporaries). (w1 w2 - v1 . v2, w1 v2 + w2 v1 + v1 x v2).
 quaternion quaternion::multiply(const quaternion &q) const
 {
@@ -670,32 +641,14 @@ void cquat::set(const quaternion &q)
     z = (short)(q.z * 16383.0f);
     w = (short)(q.w * 16383.0f);
 }
-#ifdef RUST_VECQUAT
-#undef quaternion
-#undef cquat
-#undef quaternion_dot
-#undef cquat_dot
-#undef quaternion_slerp
-#undef cquat_slerp
-#undef quaternion_squad
-#undef cquat_squad
-#undef quaternion_log_of_delta
-#undef cquat_log_of_delta
-#endif
-#endif // RUST_VECQUAT_RETIRED
 
 // The two static initialisers open the object in Sum.exe (0x5225b0, 0x5225e0). They are defined here, after
 // the functions, so that the out-of-line quaternion(x, y, z, w) COMDAT is not the first compiled
 // quaternion::quaternion: vc6-compare pairs same-named functions in compile order (D7900).
 // 0x5225b0 init_cquat_identity (jmp 0x5225c0: cquat(0, 0, 0, 16383)). Confidence: exact.
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern cquat cquat_identity;
-extern quaternion quaternion_identity;
-#else
 cquat cquat_identity(0, 0, 0, CQUAT_ONE);         // 0x2cbf498
 // 0x5225e0 init_quaternion_identity (jmp 0x5225f0: quaternion(0, 0, 0, 1)). Confidence: exact.
 quaternion quaternion_identity(0.0f, 0.0f, 0.0f, 1.0f);   // 0x2cbf4a0
-#endif   // data-to-rust
 
 // ---- COMDATs at the end of the object (bodies in vsdk/math/quaternion.h) ---------------------------
 // 0x523d20 cquat__cquat_copy. Confidence: exact.

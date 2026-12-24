@@ -11,7 +11,7 @@
 #include <string.h>
 #include "experimental/experimental.h"
 
-#if defined(FIXED_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: --retire host_features (features_host.md)
+#if defined(FIXED_BUILD)
 #include <windows.h>
 #include "../../summonerfix/keynames.h"
 #include "summoner/summoner.h"

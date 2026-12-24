@@ -28,25 +28,11 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 
-#ifdef RUST_GAME_MISC
-// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. Every function of the unit is defined as
-// cpp_<name>; the level_script_table hooks' public names are modern/rust_game_misc.cpp's.
-#include "engine/rust/game_misc_rust.h"
-#define ls_rand_iceland01_init cpp_ls_rand_iceland01_init
-#define ls_rand_grasslandnite01_init cpp_ls_rand_grasslandnite01_init
-#define ls_rand_desertnite01_init cpp_ls_rand_desertnite01_init
-#define ls_rand_orenianite01_init cpp_ls_rand_orenianite01_init
-#define ls_rand_orenia01_init cpp_ls_rand_orenia01_init
-#define ls_rand_grassland01_init cpp_ls_rand_grassland01_init
-#define ls_rand_grassland01_action cpp_ls_rand_grassland01_action
-#define ls_rand_hillsnite01_init cpp_ls_rand_hillsnite01_init
-#endif
 
 // Fixed level indices (D2407): level_script_table records.
 #define LEVEL_LENELE1D   7                           // "unhide_zane" (0x4eecc8)
 #define LEVEL_LENELE1AA  0x23                        // "unhide_korel" (0x4eec34)
 
-#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ee840  Confidence: exact. level_script_table init of Rand-Iceland01 and Rand-IcelandNite01.
 void ls_rand_iceland01_init()
 {
@@ -193,4 +179,3 @@ void ls_rand_hillsnite01_init()
 {
     level_music = music_find_by_name("rand-hills01");
 }
-#endif // RUST_GAME_MISC_RETIRED

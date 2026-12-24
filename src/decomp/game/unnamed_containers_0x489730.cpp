@@ -14,15 +14,6 @@
 #include "engine/objects/objects.h"
 #include "engine/objects/items.h"
 
-#ifdef RUST_GAME_MISC
-// The Rust port, round 7 (src/rust/notes/game_misc.md): the rename window. Every function of the unit is defined as
-// cpp_<name>; the public names are modern/rust_game_misc.cpp's.
-#include "engine/rust/game_misc_rust.h"
-#define containers_reset cpp_containers_reset
-#define containers_free_all cpp_containers_free_all
-#define container_obj_create cpp_container_obj_create
-#define obj_mark_for_delete cpp_obj_mark_for_delete
-#endif
 
 // 0x489730  Confidence: exact. sinit_containers: static initialiser entry 250 (compiler-generated: calls
 //           the constructor loop below, then registers the destructor loop).
@@ -30,17 +21,8 @@
 //           container__ctor, container__dtor) (compiler-generated).
 // 0x489760  Confidence: exact. register_dtor_containers: atexit(dtor_containers) (compiler-generated).
 // 0x489770  Confidence: exact. dtor_containers: `eh vector destructor iterator` (compiler-generated).
-#ifdef RUST_DATA_AI_HAND   // data-to-rust
-extern container containers[MAX_CONTAINERS];
-#else
 container containers[MAX_CONTAINERS];                 // 0x2302fe0
-#endif   // data-to-rust
-#ifdef RUST_DATA_AI_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_containers (src/rust/pathfinding/src/startup/containers.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(containers)
-#endif
 
-#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x489790  Confidence: exact. state_game_enter, level_script_restart.
 void containers_reset()
 {
@@ -106,4 +88,3 @@ void obj_mark_for_delete(void *o)
 {
     ((obj *)o)->obj_flags |= 4;
 }
-#endif // RUST_GAME_MISC_RETIRED

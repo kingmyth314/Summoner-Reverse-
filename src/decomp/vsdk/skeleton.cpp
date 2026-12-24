@@ -23,9 +23,6 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "vsdk/os/memory.h"
 #include "vsdk/os/debug.h"
-#ifdef RUST_SKELETON
-#include "engine/rust/skeleton_rust.h"   // the reference classes of the windows (Rust port round 4)
-#endif
 
 #define SKELETON_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\ca\\skeleton.cpp"
 
@@ -46,20 +43,11 @@
 // "Too many skeletons", the path twice, the morphing warning, "Skeletons using too much memory".
 
 // ---- .bss (0x2ee4524-0x2ee45ab) -------------------------------------------------------------------
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern int vim_saved_bitmaps[20];
-extern int vim_saved_bitmap_count;
-#else
 int vim_saved_bitmaps[20];            // 0x2ee4524
 int vim_saved_bitmap_count;           // 0x2ee4574
-#endif   // data-to-rust
 // 0x2ee4578-0x2ee4590: the seven "" literals of the name buffers (vim_write_cache 2, vim_read 1,
 // vim_load 2, vim_reload_bitmaps 2). 0x2ee4594: no reference (a literal or variable of unknown use).
 
-#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SKELETON
-#define ui_stub_ret_543030 cpp_ui_stub_ret_543030
-#endif
 // 0x543030  Confidence: exact (the placement; the body is exact). sum.symbols ui_stub_ret_543030: a bare ret
 // that nothing references. Not a COMDAT (the linker drops unreferenced COMDATs), and after
 // ui_element's closing COMDAT (ui_tooltip's scalar deleting destructor 0x543010), so it is the first
@@ -67,13 +55,7 @@ int vim_saved_bitmap_count;           // 0x2ee4574
 void ui_stub_ret_543030()
 {
 }
-#ifdef RUST_SKELETON
-#undef ui_stub_ret_543030
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_alloc cpp_vim_alloc
-#endif
 // 0x543040  Confidence: exact. No check of the new: a failed allocation writes through NULL.
 vim *vim_alloc()
 {
@@ -84,13 +66,7 @@ vim *vim_alloc()
         mesh->flags |= VIM_IN_MEMPOOL;
     return mesh;
 }
-#ifdef RUST_SKELETON
-#undef vim_alloc
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_free cpp_vim_free
-#endif
 // 0x5430b0  Confidence: exact. A mesh without a data block (or from the mempool) is not freed.
 void vim_free(vim *mesh)
 {
@@ -99,10 +75,6 @@ void vim_free(vim *mesh)
         delete mesh;
     }
 }
-#ifdef RUST_SKELETON
-#undef vim_free
-#endif
-#endif // RUST_SKELETON_RETIRED
 
 // 0x5430e0  Confidence: exact.
 // Writes the mesh as name.vim into path_id. Unreferenced.
@@ -123,10 +95,6 @@ int vim_write_cache(vim *mesh, const char *name, int path_id)
     return ok;
 }
 
-#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SKELETON
-#define vim_write_header cpp_vim_write_header
-#endif
 // 0x543230  Confidence: exact.
 // The whole mesh in vim_read's order (the name says header: sum.symbols).
 int vim_write_header(vim *mesh, File *f)
@@ -166,13 +134,7 @@ int vim_write_header(vim *mesh, File *f)
     }
     return 1;
 }
-#ifdef RUST_SKELETON
-#undef vim_write_header
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_read_header cpp_vim_read_header
-#endif
 // 0x5433d0  Confidence: exact. Stops after the version below 6.
 void vim_read_header(FileReader *r, vim_header *hdr)
 {
@@ -186,13 +148,7 @@ void vim_read_header(FileReader *r, vim_header *hdr)
     hdr->radius = r->read_float();
     hdr->data_size = r->read_int();
 }
-#ifdef RUST_SKELETON
-#undef vim_read_header
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_read cpp_vim_read
-#endif
 // 0x543430  Confidence: exact (D14003: the sizes stored and re-read through mesh->submeshes[i], the block
 // pointers through sm; the bone-name loop re-reads mesh->skin.num_ext). The seven sizes are kept in locals before the stores.
 // reload: the mesh is already set up; skip the data block and the counts, read the texture names again
@@ -313,19 +269,13 @@ int vim_read(FileReader *r, vim *mesh, int reload, int bm_arg, vim_header *hdr)
     }
     return 1;
 }
-#ifdef RUST_SKELETON
-#undef vim_read
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_load_file cpp_vim_load_file
-#endif
 // 0x5438b0  Confidence: exact.
 // Game bug (minor): the mesh from vim_alloc leaks when the version is below 6 or vim_read fails.
 vim *vim_load_file(FileReader *r, int bm_arg)
 {
     vim_header hdr;
-#if defined(RUST_SKELETON) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Round 4 (skeleton.md, step 3): a short header leaves hdr.center unwritten (read_vector stops), and vim_read
     // copies it into the mesh; both sides start from zeros.
     memset((void *)&hdr, 0, sizeof hdr);
@@ -339,15 +289,7 @@ vim *vim_load_file(FileReader *r, int bm_arg)
         return NULL;
     return vim_read(r, mesh, 0, bm_arg, &hdr) ? mesh : NULL;
 }
-#ifdef RUST_SKELETON
-#undef vim_load_file
-#endif
-#endif // RUST_SKELETON_RETIRED
 
-#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_PATH_ASSETS
-#define vim_load cpp_vim_load
-#endif
 // 0x543920  Confidence: exact (the error text is formatted into a local buffer and never shown; the
 // message call of the original was probably compiled out).
 vim *vim_load(const char *name, int bm_arg)
@@ -370,15 +312,7 @@ vim *vim_load(const char *name, int bm_arg)
     f.close();
     return mesh;
 }
-#ifdef RUST_PATH_ASSETS
-#undef vim_load
-#endif
-#endif // RUST_PATH_ASSETS_RETIRED
 
-#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_PATH_ASSETS
-#define vim_reload_bitmaps cpp_vim_reload_bitmaps
-#endif
 // 0x543a80  Confidence: exact.
 void vim_reload_bitmaps(const char *name, vim *mesh)
 {
@@ -387,7 +321,7 @@ void vim_reload_bitmaps(const char *name, vim *mesh)
     char base[VIM_NAME_LEN] = "";
     char fname[VIM_NAME_LEN] = "";
     vim_header hdr;
-#if defined(RUST_PATH_ASSETS) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Round 12 (path_assets.md, step 3): vim_header's constructor is empty and a short header leaves fields
     // unwritten (read_vector stops) that vim_read copies into the mesh; both sides start from zeros.
     memset((void *)&hdr, 0, sizeof hdr);
@@ -402,15 +336,7 @@ void vim_reload_bitmaps(const char *name, vim *mesh)
         f.close();
     }
 }
-#ifdef RUST_PATH_ASSETS
-#undef vim_reload_bitmaps
-#endif
-#endif // RUST_PATH_ASSETS_RETIRED
 
-#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SKELETON
-#define vim_copy_bitmaps cpp_vim_copy_bitmaps
-#endif
 // 0x543bb0  Confidence: exact (VC6 byte match, match31; was likely; an element loop, which 8966 turns into the
 // binary's count test and dword rep movsd; the memcpy form loads dst after the pushes, D9002).
 void vim_copy_bitmaps(vim *dst, const vim *src)
@@ -419,13 +345,7 @@ void vim_copy_bitmaps(vim *dst, const vim *src)
     for (i = 0; i < src->num_textures; i++)
         dst->textures[i] = src->textures[i];
 }
-#ifdef RUST_SKELETON
-#undef vim_copy_bitmaps
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_save_bitmaps cpp_vim_save_bitmaps
-#endif
 // 0x543bd0  Confidence: exact (VC6 byte match, match31; was likely; as vim_copy_bitmaps, D9002).
 void vim_save_bitmaps(const vim *mesh)
 {
@@ -434,26 +354,14 @@ void vim_save_bitmaps(const vim *mesh)
         vim_saved_bitmaps[i] = mesh->textures[i];
     vim_saved_bitmap_count = mesh->num_textures;
 }
-#ifdef RUST_SKELETON
-#undef vim_save_bitmaps
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_restore_bitmaps cpp_vim_restore_bitmaps
-#endif
 // 0x543c00  Confidence: exact (as vim_copy_bitmaps).
 void vim_restore_bitmaps(vim *mesh)
 {
     if (vim_saved_bitmap_count > 0)
         memcpy(mesh->textures, vim_saved_bitmaps, vim_saved_bitmap_count * sizeof(vim_saved_bitmaps[0]));
 }
-#ifdef RUST_SKELETON
-#undef vim_restore_bitmaps
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_find_tag cpp_vim_find_tag
-#endif
 // 0x543c20  Confidence: exact.
 int vim_find_tag(vim *mesh, const char *name)
 {
@@ -465,13 +373,7 @@ int vim_find_tag(vim *mesh, const char *name)
     }
     return -1;
 }
-#ifdef RUST_SKELETON
-#undef vim_find_tag
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_get_tag_transform cpp_vim_get_tag_transform
-#endif
 // 0x543c70  Confidence: exact (the unused local matrix is constructed on entry).
 void vim_get_tag_transform(vim *mesh, int index, vector3 *pos, matrix *orient)
 {
@@ -482,13 +384,7 @@ void vim_get_tag_transform(vim *mesh, int index, vector3 *pos, matrix *orient)
         mesh->tags[index].orient.to_matrix_b(orient);
     }
 }
-#ifdef RUST_SKELETON
-#undef vim_get_tag_transform
-#endif
 
-#ifdef RUST_SKELETON
-#define vim_bitmaps_loaded cpp_vim_bitmaps_loaded
-#endif
 // 0x543cd0  Confidence: exact.
 int vim_bitmaps_loaded(vim *mesh)
 {
@@ -500,26 +396,12 @@ int vim_bitmaps_loaded(vim *mesh)
     }
     return 1;
 }
-#ifdef RUST_SKELETON
-#undef vim_bitmaps_loaded
-#endif
-#endif // RUST_SKELETON_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_C(vim)
-#define vim vim_ol_cpp
-#endif
 // 0x543d00  Confidence: exact (written out because it sits among the unit's functions; an implicit
 // constructor would compile the same).
 vim::vim()
 {
 }
-#ifdef RUST_OBJECT_LIFE
-#undef vim
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
 // 0x543d10  Confidence: exact (as vim::vim).
 vim_header::vim_header()
@@ -529,19 +411,11 @@ vim_header::vim_header()
 // ==== skeletons ======================================================================================
 
 // 0x2ee4598-0x2ee45a8 (ca_init_globals_2ee4598 sets them).
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern int skeleton_count;
-extern int skeleton_count_limit;
-extern int skeleton_mem_used;
-extern int skeleton_mem_peak;
-extern int skeleton_mem_limit;
-#else
 int skeleton_count;                   // 0x2ee4598
 int skeleton_count_limit;             // 0x2ee459c
 int skeleton_mem_used;                // 0x2ee45a0
 int skeleton_mem_peak;                // 0x2ee45a4
 int skeleton_mem_limit;               // 0x2ee45a8
-#endif   // data-to-rust
 
 // 0x543d20  Confidence: exact (the member constructors, then the memset).
 skeleton::skeleton()
@@ -549,12 +423,6 @@ skeleton::skeleton()
     memset((void *)this, 0, sizeof(skeleton));
 }
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_SKELETON
-#define skeleton skeleton_ol_cpp
-#endif
 // 0x543d50 (sum.symbols: skeleton_add)  Confidence: exact (store order; the fourth argument is not read).
 skeleton::skeleton(const char *filename, const char *name, bool is_state, int unused, bool root_rotation)
 {
@@ -613,16 +481,7 @@ skeleton::~skeleton()
     }
     filename[0] = 0;
 }
-#ifdef RUST_OBJECT_LIFE
-#undef skeleton
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_SKELETON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SKELETON
-#define skeleton skeleton_sk_cpp
-#define get_root_velocity cpp_get_root_velocity
-#endif
 // 0x543fc0  Confidence: exact (VC6 8966 byte match: the product goes into a named local that is
 // returned; the time constants are two multiplies, not folded, D6600).
 // Root displacement per second.
@@ -632,15 +491,7 @@ vector3 skeleton::get_root_velocity()
     vector3 v = root_disp * (1.0f / (t * (1.0f / 30.0f)));
     return v;
 }
-#ifdef RUST_SKELETON
-#undef skeleton
-#undef get_root_velocity
-#endif
 
-#ifdef RUST_SKELETON
-#define skeleton skeleton_sk_cpp
-#define get_root_rotation cpp_get_root_rotation
-#endif
 // 0x544010  Confidence: exact (VC6 8966 byte match with the frame count through a float local, so the
 // two time constants stay unfolded as in get_root_velocity). No direct call.
 // Game bug (latent): the slerp starts from a default-constructed quaternion, i.e. uninitialised stack
@@ -650,7 +501,7 @@ quaternion skeleton::get_root_rotation(float t)
     quaternion q;
     float d = (float)(end - start) * (1.0f / 160.0f);
 
-#if defined(RUST_SKELETON) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Rust port round 4 (src/rust/notes/skeleton.md, step 3): the start quaternion is never written (stack
     // garbage in the original); under RUST_SKELETON both sides start from the identity.
     quaternion_slerp(&q, &(const quaternion &)quaternion(0.0f, 0.0f, 0.0f, 1.0f), &root_rot,
@@ -661,14 +512,7 @@ quaternion skeleton::get_root_rotation(float t)
     q.normalize();
     return q;
 }
-#ifdef RUST_SKELETON
-#undef skeleton
-#undef get_root_rotation
-#endif
 
-#ifdef RUST_SKELETON
-#define skeleton skeleton_sk_cpp
-#endif
 // 0x544090 (sum.symbols: skeleton_read)  Confidence: likely (D14004: 17 differing lines left; statement order in the key loops; the
 // common tails of the three rotation key formats are merged by the compiler).
 // Returns false only when a position key track fails to read.
@@ -771,7 +615,7 @@ bool skeleton::read(FileReader *r, const char *name, int path_id)
                     t->rot_keys[k].ease_out = (signed char)(r->read_float() * 2.54f);
                 } else {
                     quaternion q;
-#if defined(RUST_SKELETON) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
                     // Round 4 (skeleton.md, step 3): a short read_quaternion leaves q unwritten; both sides 0.
                     q.x = q.y = q.z = q.w = 0.0f;
 #endif
@@ -812,7 +656,7 @@ bool skeleton::read(FileReader *r, const char *name, int path_id)
         fade_out = r->read_int() * MVF_TICKS_PER_FRAME;
         for (i = 0; i < 5; i++) {
             char buf[256];
-#if defined(RUST_SKELETON) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
             // Round 4 (skeleton.md, step 3): a failed read leaves buf unwritten and buf[255] is never written,
             // so strlen read stack garbage; both sides start from zeros.
             memset(buf, 0, sizeof buf);
@@ -866,13 +710,7 @@ bool skeleton::read(FileReader *r, const char *name, int path_id)
         VSDK_ERROR(SKELETON_CPP, 692, "Skeletons using too much memory");
     return true;
 }
-#ifdef RUST_SKELETON
-#undef skeleton
-#endif
 
-#ifdef RUST_SKELETON
-#define ca_init_globals_2ee4598 cpp_ca_init_globals_2ee4598
-#endif
 // 0x544a10  Confidence: exact.
 void ca_init_globals_2ee4598()
 {
@@ -882,24 +720,12 @@ void ca_init_globals_2ee4598()
     skeleton_mem_peak = 0;
     skeleton_mem_limit = -1;
 }
-#ifdef RUST_SKELETON
-#undef ca_init_globals_2ee4598
-#endif
 
-#ifdef RUST_SKELETON
-#define ca_close_globals_544a40 cpp_ca_close_globals_544a40
-#endif
 // 0x544a40  Confidence: exact (a bare ret; no caller found, label ours).
 void ca_close_globals_544a40()
 {
 }
-#ifdef RUST_SKELETON
-#undef ca_close_globals_544a40
-#endif
 
-#ifdef RUST_SKELETON
-#define skeleton_read_tag_record cpp_skeleton_read_tag_record
-#endif
 // 0x544a50  Confidence: exact.
 int skeleton_read_tag_record(FileReader *r, anim_pos_key *key)
 {
@@ -909,13 +735,7 @@ int skeleton_read_tag_record(FileReader *r, anim_pos_key *key)
     r->read_vector(&key->out);
     return r->error();
 }
-#ifdef RUST_SKELETON
-#undef skeleton_read_tag_record
-#endif
 
-#ifdef RUST_SKELETON
-#define skeleton_read_tag_records cpp_skeleton_read_tag_records
-#endif
 // 0x544a90  Confidence: exact.
 int skeleton_read_tag_records(FileReader *r, anim_pos_key *keys, unsigned int n)
 {
@@ -926,10 +746,6 @@ int skeleton_read_tag_records(FileReader *r, anim_pos_key *keys, unsigned int n)
     }
     return 0;
 }
-#ifdef RUST_SKELETON
-#undef skeleton_read_tag_records
-#endif
-#endif // RUST_SKELETON_RETIRED
 
 // 0x544ad0 anim_pos_key::anim_pos_key,
 // 0x544b20 anim_key__ctor: anim_key::anim_key(time), +0 = time, returns this; inline in skeleton.h.

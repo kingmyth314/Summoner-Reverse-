@@ -18,7 +18,7 @@
 #include <time.h>
 #include "experimental/experimental.h"
 
-#if defined(EXPERIMENTAL_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: features_host.md
+#if defined(EXPERIMENTAL_BUILD)
 #include "vsdk/vsdk.h"
 #include "vsdk/vfile/file.h"
 #include "vsdk/os/frametime.h"

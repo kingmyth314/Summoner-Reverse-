@@ -19,7 +19,6 @@
 // host sends the monster list), 4 objects (status 9: unpause), 5 playing. A client follows the host's
 // GM_STAT only by one step from its current state (mp_handle_gm_stat).
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <stdio.h>
 #include "vsdk/os/timestamp.h"
@@ -571,4 +570,3 @@ void mp_local_player_create()
     strcpy(mp_local_player->name, prof->name);
     gr_string_truncate_ellipsis(mp_local_player->display_name, prof->name, MP_NAME_WIDTH, -1);
 }
-#endif // RUST_MP_STUB_RETIRED

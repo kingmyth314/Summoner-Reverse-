@@ -30,9 +30,6 @@
 #include "vsdk/gr/glide/gr_glide.h"
 #include "vsdk/gr/directx/gr_direct3d.h"
 #include "vsdk/gr/opengl/gr_opengl.h"
-#ifdef RUST_CA_MESH
-#include "engine/rust/ca_mesh_rust.h"   // the cpp_ names of the windows (Rust port round 5)
-#endif
 #ifdef MODERN_BUILD
 // The 64-bit build: the OpenGL calls below go through the shims of modern/gl_shims.h (round 10; [Debug] GlTrace).
 #define GL_SHIM_UNIT
@@ -40,30 +37,6 @@
 #endif
 
 // ---- .data (0x5a7280-0x5a7293) ------------------------------------------------------------------------
-#ifdef RUST_DATA_GR_AUTO   // data-to-rust
-extern int gr_reflection_map_bm;
-extern vector3 ca_morph_vertices[CA_MAX_MESH_VERTS];
-extern vector3 ca_skin_positions[CA_MAX_MESH_VERTS];
-extern vector3 ca_skin_normals[CA_MAX_MESH_VERTS];
-extern vector3 ca_vertex_buf_2605988[CA_MAX_MESH_VERTS];
-extern vector3 ca_model_verts[4000];
-extern vector3 ca_vertex_buf_25db930[4000];
-extern vector3 ca_vertex_buf_25ed2e8[4000];
-extern vector3 ca_vertex_buf_2628c08[4000];
-extern vector3 ca_vertex_buf_2675698[4000];
-extern ubyte ca_bss_25f8e68[0x9c40];
-extern ubyte ca_gl_mesh_colors[CA_MAX_MESH_VERTS][4];
-extern ushort ca_mesh_indices[CA_MAX_MESH_VERTS];
-extern ubyte ca_bss_26172c8[0x3e80];
-extern float ca_gl_mesh_texcoords[CA_MAX_MESH_VERTS][4];
-extern GrVertex ca_glide_mesh_verts[4000];
-extern ubyte ca_vertex_done[CA_MAX_MESH_VERTS];
-extern ubyte ca_vertex_rgb[CA_MAX_MESH_VERTS][3];
-extern vim *ca_render_current_mesh;
-extern ca_character *ca_render_character;
-extern character_instance *ca_render_instance;
-extern int ca_render_flags;
-#else
 int gr_reflection_map_bm = -1;                        // 0x5a7280 (the literal 0x5a7284 follows)
 
 // ---- the vector3 buffers (dynamic initialisers, table 0x588880-0x5888a0) -----------------------------
@@ -102,7 +75,6 @@ vim *ca_render_current_mesh;                          // 0x2682988
 ca_character *ca_render_character;                    // 0x268298c
 character_instance *ca_render_instance;               // 0x2682990
 int ca_render_flags;                                  // 0x2682994
-#endif   // data-to-rust
 
 // The eighth argument of lights_shade_vertices is not read (D4006); the renderers push the float 255.0.
 #define CA_SHADE_UNUSED_255 0x437f0000
@@ -121,22 +93,12 @@ typedef double ca_x87;
 typedef float ca_x87;
 #endif
 
-#ifndef RUST_CA_MESH_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CA_MESH
-#define gr_load_reflection_map cpp_gr_load_reflection_map
-#endif
 // 0x50b130  Confidence: exact. vsdk\gr in sum.symbols, but its data lies in this object's .data.
 void gr_load_reflection_map()
 {
     gr_reflection_map_bm = bm_load("refmap01.tga", -1, -1);
 }
-#ifdef RUST_CA_MESH
-#undef gr_load_reflection_map
-#endif
 
-#ifdef RUST_CA_MESH
-#define ca_render_morph_vertices cpp_ca_render_morph_vertices
-#endif
 // 0x50b150  Confidence: exact (VC6 byte match; the key search: the cached key +8 first, then from key 1;
 // D16701: the float view mv of the buffer is a device for the binary's v * 3 index scaled by 4; D19400: the
 // instance through a local ci, read in the loop too, and the anim as a store then an if: 8966 then keeps
@@ -203,27 +165,15 @@ void ca_render_morph_vertices(vim_submesh *sm)
 #endif
     }
 }
-#ifdef RUST_CA_MESH
-#undef ca_render_morph_vertices
-#endif
-#endif // RUST_CA_MESH_RETIRED
 
 // 0x50b380 init_ca_offset_table_25ed270 (body 0x50b390)  Confidence: exact. Ten points (x, 0, 0).
-#ifdef RUST_DATA_GR_AUTO   // data-to-rust
-extern vector3 ca_ramp_points[10];
-#else
 vector3 ca_ramp_points[10] = {                        // 0x25ed270 (name ours)
     vector3(0.0f, 0.0f, 0.0f),   vector3(0.0001f, 0.0f, 0.0f), vector3(0.005f, 0.0f, 0.0f),
     vector3(0.01f, 0.0f, 0.0f),  vector3(0.03f, 0.0f, 0.0f),   vector3(0.1f, 0.0f, 0.0f),
     vector3(0.15f, 0.0f, 0.0f),  vector3(0.2f, 0.0f, 0.0f),    vector3(0.375f, 0.0f, 0.0f),
     vector3(0.55f, 0.0f, 0.0f)
 };
-#endif   // data-to-rust
 
-#ifndef RUST_CA_MESH_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CA_MESH
-#define ca_ramp_curve_eval cpp_ca_ramp_curve_eval
-#endif
 // 0x50b450  Confidence: exact.
 int ca_ramp_curve_eval(float t)
 {
@@ -237,13 +187,7 @@ int ca_ramp_curve_eval(float t)
     curve.eval(&out, t);
     return (int)(out.x * 255.0f);
 }
-#ifdef RUST_CA_MESH
-#undef ca_ramp_curve_eval
-#endif
 
-#ifdef RUST_CA_MESH
-#define gr_glide_render_character_mesh cpp_gr_glide_render_character_mesh
-#endif
 // 0x50b4c0  Confidence: unsure (the shape of the per-vertex code and the three triangle passes; the
 // arithmetic, tests and stores follow the disassembly). This back end indexes mesh->submeshes[i] each
 // time (no sub-mesh pointer is kept across the calls).
@@ -513,13 +457,7 @@ void gr_glide_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_
     lights_pop_selection();
     gr_stop_instance();
 }
-#ifdef RUST_CA_MESH
-#undef gr_glide_render_character_mesh
-#endif
 
-#ifdef RUST_CA_MESH
-#define gr_d3d_render_character_mesh cpp_gr_d3d_render_character_mesh
-#endif
 // 0x50c130  Confidence: unsure (as the Glide back end; vertex buffer handling and the index list exact).
 void gr_d3d_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_light_desc *light,
                                   int a5, int has_instance, int a7, int a8)
@@ -779,18 +717,7 @@ void gr_d3d_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr_li
     lights_pop_selection();
     gr_stop_instance();
 }
-#ifdef RUST_CA_MESH
-#undef gr_d3d_render_character_mesh
-#endif
 
-#ifdef RUST_CA_MESH
-// The Rust port's window (round 5): the body is cpp_gr_opengl_render_character_mesh_gl.
-#ifdef VK_REDIRECT
-#define gr_opengl_render_character_mesh_gl cpp_gr_opengl_render_character_mesh_gl
-#else
-#define gr_opengl_render_character_mesh cpp_gr_opengl_render_character_mesh_gl
-#endif
-#endif
 #ifdef VK_REDIRECT
 // The Vulkan back end (L4): this definition becomes gr_opengl_render_character_mesh_gl; modern/vk_dispatch.cpp defines
 // gr_opengl_render_character_mesh and calls it or the Vulkan version (include/modern/gl_redirect.h).
@@ -1025,42 +952,20 @@ void gr_opengl_render_character_mesh(vim *mesh, vector3 *pos, matrix *orient, gr
 #ifdef VK_REDIRECT
 #undef gr_opengl_render_character_mesh
 #endif
-#ifdef RUST_CA_MESH
-#ifdef VK_REDIRECT
-#undef gr_opengl_render_character_mesh_gl
-#else
-#undef gr_opengl_render_character_mesh
-#endif
-#endif
 
-#ifdef RUST_CA_MESH
-#define ca_render_set_instance cpp_ca_render_set_instance
-#endif
 // 0x50d6c0  Confidence: exact.
 void ca_render_set_instance(ca_character *character, character_instance *instance)
 {
     ca_render_character = character;
     ca_render_instance = instance;
 }
-#ifdef RUST_CA_MESH
-#undef ca_render_set_instance
-#endif
 
-#ifdef RUST_CA_MESH
-#define ca_render_set_mesh cpp_ca_render_set_mesh
-#endif
 // 0x50d6e0  Confidence: exact.
 void ca_render_set_mesh(void *mesh)
 {
     ca_render_current_mesh = (vim *)mesh;
 }
-#ifdef RUST_CA_MESH
-#undef ca_render_set_mesh
-#endif
 
-#ifdef RUST_CA_MESH
-#define ca_render_mesh cpp_ca_render_mesh
-#endif
 // 0x50d6f0  Confidence: exact. The light record's +8 (255 from its constructor) becomes the fog-scaled
 // vertex alpha.
 void ca_render_mesh(vector3 *pos, matrix *orient, gr_light_desc *light)
@@ -1083,45 +988,23 @@ void ca_render_mesh(vector3 *pos, matrix *orient, gr_light_desc *light)
         break;
     }
 }
-#ifdef RUST_CA_MESH
-#undef ca_render_mesh
-#endif
 
-#ifdef RUST_CA_MESH
-#define ca_render_has_mesh cpp_ca_render_has_mesh
-#endif
 // 0x50d7b0  Confidence: exact.
 int ca_render_has_mesh()
 {
     return ca_render_current_mesh != NULL;
 }
-#ifdef RUST_CA_MESH
-#undef ca_render_has_mesh
-#endif
 
-#ifdef RUST_CA_MESH
-#define ca_render_set_flags cpp_ca_render_set_flags
-#endif
 // 0x50d7c0  Confidence: exact. Nothing reads ca_render_flags.
 void ca_render_set_flags(int flags)
 {
     ca_render_flags = flags;
 }
-#ifdef RUST_CA_MESH
-#undef ca_render_set_flags
-#endif
 
-#ifdef RUST_CA_MESH
-#define ca_render_stub_ret cpp_ca_render_stub_ret
-#endif
 // 0x50d7d0  Confidence: exact. Empty, no reference.
 void ca_render_stub_ret()
 {
 }
-#ifdef RUST_CA_MESH
-#undef ca_render_stub_ret
-#endif
-#endif // RUST_CA_MESH_RETIRED
 
 // ---- COMDATs (0x50d7e0-0x50d9ab), the header inlines this object calls (D4500) -------------------------
 // 0x50d7e0 vector3::cross (vsdk/math/vector.h)  Confidence: exact.

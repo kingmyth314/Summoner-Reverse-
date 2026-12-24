@@ -29,18 +29,6 @@
 #include "experimental/experimental.h"
 #endif
 
-// Round 15 stage 1 (harness, 2026-12-23; src/rust/notes/harness_r15.md): under RUST_REPRO_HOST the writer is also Rust
-// (src/rust/pathfinding/src/repro_host/host_trace.rs) and the public names are its own: [Debug] RustTraces 0 this C++ (cpp_*
-// below, whole), 1 the Rust, 2 both, the Rust into hosttrace.rs.txt, one lock around the two. Stable Rust cannot define a C
-// variadic function, so modern_host_trace(fmt, ...) stays here as a front that formats the C++ hosts' lines; it is left out when
-// every host part that calls it is retired. Under RUST_HARNESS_RETIRED (--retire harness) the C++ writer is compiled out.
-#ifdef RUST_REPRO_HOST
-#define modern_host_trace_init cpp_modern_host_trace_init
-#define modern_host_trace_on cpp_modern_host_trace_on
-#define modern_host_trace cpp_modern_host_trace
-#define modern_host_trace_hash cpp_modern_host_trace_hash
-#endif
-#ifndef RUST_HARNESS_RETIRED
 
 static bool ht_on;
 static FILE *ht_file;
@@ -113,34 +101,6 @@ unsigned long long modern_host_trace_hash(const void *p, size_t n)
         h = (h ^ b[i]) * 1099511628211ull;
     return h;
 }
-#endif // RUST_HARNESS_RETIRED
 
-#ifdef RUST_REPRO_HOST
-#undef modern_host_trace_init
-#undef modern_host_trace_on
-#undef modern_host_trace
-#undef modern_host_trace_hash
-#ifndef RUST_HARNESS_RETIRED
-// The C++ writer for the Rust's switch.
-extern "C" void cpp_host_trace_init_c() { cpp_modern_host_trace_init(); }
-extern "C" int cpp_host_trace_on_c() { return cpp_modern_host_trace_on() ? 1 : 0; }
-extern "C" void cpp_host_trace_line_c(const char *line) { cpp_modern_host_trace("%s", line); }
-#endif
-#if !defined(RUST_HARNESS_RETIRED) || !defined(RUST_HOST_DISPLAY_RETIRED) || !defined(RUST_HOST_KEYS_RETIRED) || \
-    (defined(MODERN_VULKAN) && !defined(RUST_HOST_VK_DEVICE_RETIRED))
-extern "C" void rs_host_trace_line(const char *line);
-void modern_host_trace(const char *fmt, ...)
-{
-    if (!modern_host_trace_on())
-        return;
-    char line[1024];
-    va_list ap;
-    va_start(ap, fmt);
-    vsnprintf(line, sizeof line, fmt, ap);
-    va_end(ap);
-    rs_host_trace_line(line);
-}
-#endif
-#endif // RUST_REPRO_HOST
 
 #endif

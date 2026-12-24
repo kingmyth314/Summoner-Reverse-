@@ -41,66 +41,31 @@
 #include "summoner/gameplay.h"
 #include "summoner/player/player.h"
 
-// The Rust port, round 3 (64-bit player build with tools/link-build.mjs --rust / --rust-check;
-// engine/rust/serpent_rust.h, src/rust/notes/serpent.md): each function below sits in a window that renames its
-// definition to the C++ reference cpp_<name> (the twelve ai_state members become members of ai_state_sp_cpp), while
-// the calls in the bodies keep the public names, which modern/rust_serpent.cpp defines. Nothing changes without
-// RUST_SERPENT.
-#ifdef RUST_SERPENT
-#include "engine/rust/serpent_rust.h"
-#endif
 
 #define CHAR_TYPE_BOSS 9
 #define CF_UNTARGETABLE 0x20000       // Character +0x320: skipped by the AI groups' enemy scan (name ours)
 
 // ---- .bss / .data ----------------------------------------------------------------------------------
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern int serpent_attack_anim_a;
-extern int serpent_attack_anim_b;
-extern int serpent_attack_anim_c;
-extern int serpent_illusion_anim;
-extern int serpent_attack_anim_d;
-#else
 int serpent_attack_anim_a;                                    // 0x2451d80
 int serpent_attack_anim_b;                                    // 0x2451d84
 int serpent_attack_anim_c;                                    // 0x2451d88
 int serpent_illusion_anim;                                    // 0x2451d8c
 int serpent_attack_anim_d;                                    // 0x2451d90
-#endif   // data-to-rust
 // 0x495290 init_serpent_timers_thunk (jmp, static initialiser entry 273). Confidence: exact.
 // 0x4952a0 init_serpent_timers: the compiler-generated constructor of serpent_boss (its 13 GameTimers in
 //          member order: four, the illusion timer, the five threat timers, three). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern serpent_boss serpent;
-#else
 serpent_boss serpent;                                         // 0x2451d98
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern int serpent_attack_anim_e;
-extern int serpent_attack_anim_f;
-extern Character *serpent_mount;
-extern bool serpent_boss_needs_setup;
-#else
 int serpent_attack_anim_e;                                    // 0x24523e4
 int serpent_attack_anim_f;                                    // 0x24523f4
 Character *serpent_mount;                                     // 0x2452414
 bool serpent_boss_needs_setup = true;                         // 0x59c65c
-#endif   // data-to-rust
 
 // ---- console commands -------------------------------------------------------------------------------
 // 0x495310 init_ccmd_serpent_stage_thunk (jmp, static initialiser entry 274). Confidence: exact.
 // 0x495320 init_ccmd_serpent_stage (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_serpent_stage;
-#else
 console_command ccmd_serpent_stage("serpent_stage", "Set Serpent rider's current combat stage",
                                    cmd_serpent_stage);       // 0x24523e8
-#endif   // data-to-rust
 
-#ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SERPENT
-#define cmd_serpent_stage cpp_cmd_serpent_stage
-#endif
 // 0x495340  Confidence: exact. No calling_a_command_function test, no help or status text.
 void cmd_serpent_stage()
 {
@@ -108,23 +73,11 @@ void cmd_serpent_stage()
     if ((arg_type & ARG_INT) && command_argument_int >= 0 && command_argument_int <= 3)
         serpent_target_stage = command_argument_int;
 }
-#ifdef RUST_SERPENT
-#undef cmd_serpent_stage
-#endif
-#endif // RUST_SERPENT_RETIRED
 
 // 0x495370 init_ccmd_serpent_unlink_thunk (jmp, static initialiser entry 275). Confidence: exact.
 // 0x495380 init_ccmd_serpent_unlink (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_serpent_unlink;
-#else
 console_command ccmd_serpent_unlink("serpent_unlink", "Unlinks serpent to mount", cmd_serpent_unlink);   // 0x24523f8
-#endif   // data-to-rust
 
-#ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SERPENT
-#define cmd_serpent_unlink cpp_cmd_serpent_unlink
-#endif
 // 0x4953a0  Confidence: exact (VC6 byte match) (the store order of the two unlinks). rider_unlink_mount written out.
 void cmd_serpent_unlink()
 {
@@ -142,35 +95,17 @@ void cmd_serpent_unlink()
     c->mount_link = -1;
     c->flags |= CF_COMBAT_READY;
 }
-#ifdef RUST_SERPENT
-#undef cmd_serpent_unlink
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_get_rider cpp_serpent_get_rider
-#endif
 // 0x495410  Confidence: exact. cmd_serpent_solo, ls_rand_forest01_frame.
 Character *serpent_get_rider()
 {
     return living_from_handle(serpent_handle);
 }
-#ifdef RUST_SERPENT
-#undef serpent_get_rider
-#endif
-#endif // RUST_SERPENT_RETIRED
 
 // 0x495420 init_ccmd_serpent_solo_thunk (jmp, static initialiser entry 276). Confidence: exact.
 // 0x495430 init_ccmd_serpent_solo (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_serpent_solo;
-#else
 console_command ccmd_serpent_solo("serpent_solo", "Set serpent without horse\n", cmd_serpent_solo);   // 0x24523d8
-#endif   // data-to-rust
 
-#ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SERPENT
-#define cmd_serpent_solo cpp_cmd_serpent_solo
-#endif
 // 0x495450  Confidence: exact.
 void cmd_serpent_solo()
 {
@@ -178,42 +113,20 @@ void cmd_serpent_solo()
     if (c)
         serpent_set_solo(c);
 }
-#ifdef RUST_SERPENT
-#undef cmd_serpent_solo
-#endif
-#endif // RUST_SERPENT_RETIRED
 
 // 0x495470 init_ccmd_serpent_combat_thunk (jmp, static initialiser entry 277). Confidence: exact.
 // 0x495480 init_ccmd_serpent_combat (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_serpent_combat;
-#else
 console_command ccmd_serpent_combat("serpent_combat", "Sets serpent rider in combat state",
                                     cmd_serpent_combat);     // 0x2452408
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_serpent (src/rust/pathfinding/src/startup/serpent.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(serpent)
-#endif
 
-#ifndef RUST_SERPENT_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SERPENT
-#define cmd_serpent_combat cpp_cmd_serpent_combat
-#endif
 // 0x4954a0  Confidence: exact.
 void cmd_serpent_combat()
 {
     serpent_combat = true;
     print_to_console("Setting serpent's ai state to combat\n", 0);
 }
-#ifdef RUST_SERPENT
-#undef cmd_serpent_combat
-#endif
 
 // ---- setup -----------------------------------------------------------------------------------------
-#ifdef RUST_SERPENT
-#define serpent_rider_set_flinch cpp_serpent_rider_set_flinch
-#endif
 // 0x4954c0  Confidence: exact (VC6 byte match) (the buffer sizes). The flinch moves "stageN_flinch_area" /
 // "stageN_flinch_status" of the serpent's flinch list; stage 3 uses stage 2's. The message for a bad
 // name is formatted into a local buffer and never shown (NOTES.md).
@@ -241,13 +154,7 @@ void serpent_rider_set_flinch(move_info *moves)
     serpent.flinch_area[2] = serpent.flinch_area[1];
     serpent.flinch_status[2] = serpent.flinch_status[1];
 }
-#ifdef RUST_SERPENT
-#undef serpent_rider_set_flinch
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_spawn_rider cpp_serpent_spawn_rider
-#endif
 // 0x4955e0  Confidence: exact (VC6 byte match, match31; was likely; one vector3 local assigned twice, `front = c->pos + fvec` for the binary's fvec-first sum, D9001). Mounted: the ride
 // animations, the Fangsickle, the timers reset, and the two illusion parts in front of and behind it
 // (species 0x59, inactive and hidden until the illusion).
@@ -308,13 +215,7 @@ void serpent_spawn_rider(Character *c)
         p->flags |= CF_HIDDEN;
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_spawn_rider
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_setup_anims cpp_serpent_setup_anims
-#endif
 // 0x495830  Confidence: exact. On foot (stage 2): the walking animations, then off the mount.
 void serpent_setup_anims(Character *c)
 {
@@ -347,13 +248,7 @@ void serpent_setup_anims(Character *c)
     c->anim_tripped_liedown = charinfo_find_anim(c->info, "tripped_liedown");
     boss_release_mount(c);
 }
-#ifdef RUST_SERPENT
-#undef serpent_setup_anims
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_deactivate_parts cpp_serpent_deactivate_parts
-#endif
 // 0x495910  Confidence: exact.
 void serpent_deactivate_parts(Character *c)
 {
@@ -364,14 +259,7 @@ void serpent_deactivate_parts(Character *c)
             boss_part_deactivate(p);
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_deactivate_parts
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_boss_load cpp_serpent_boss_load
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x495960  Confidence: exact (VC6 byte match, match31; was likely; the has_rider test written as one if / else; the handle stored before the part count, D9001). The first load of a
 // level clears the whole state; Liangshan and Jadetemple start on foot in stage 3. has_rider is set
 // before the clear, so the clear always leaves it false (NOTES.md).
@@ -425,15 +313,7 @@ void ai_state::serpent_boss_load()
         serpent_seat_rider();
     serpent_mount = owner->get_mount();
 }
-#ifdef RUST_SERPENT
-#undef serpent_boss_load
-#undef ai_state
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_check_stage cpp_serpent_check_stage
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x495b90  Confidence: exact (VC6 byte match) (the case order of the forced stage). The serpent itself only: a stage
 // forced by serpent_stage / the escape cutscene, else by HP (below 25 % stage 3, below 50 % stage 2
 // once the level script answered the dismount request).
@@ -489,26 +369,13 @@ void ai_state::serpent_check_stage()
         serpent_stage = 1;
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_check_stage
-#undef ai_state
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_unload cpp_serpent_unload
-#endif
 // 0x495cf0  Confidence: exact. ai_state_shutdown (boss_ai_unload).
 void serpent_unload()
 {
     serpent_boss_needs_setup = true;
 }
-#ifdef RUST_SERPENT
-#undef serpent_unload
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_anim_remap_in cpp_serpent_anim_remap_in
-#endif
 // 0x495d00  Confidence: likely (the blend record through loco_blend_set). character_boss_anim_remap_in:
 // the rider's stand / walk / run entries are replaced by the mount's (stand 3 = ready when the rider is
 // in combat stance); remap_out copies the rider's own loco anims back into the remapped slots (D6400).
@@ -544,13 +411,7 @@ void serpent_anim_remap_in(Character *c, int *anims)
         }
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_anim_remap_in
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_anim_remap_out cpp_serpent_anim_remap_out
-#endif
 // 0x495db0  Confidence: exact (VC6 byte match). LOGIC FIX (D6400): the slots get the character's own loco anims (EBX,
 // the argument); the mount is only tested for NULL. The source copied mount->loco_anims.
 void serpent_anim_remap_out(Character *c, int *anims)
@@ -564,14 +425,7 @@ void serpent_anim_remap_out(Character *c, int *anims)
         set->weight[i] = serpent.remap_weight[i];
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_anim_remap_out
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_seat_rider cpp_serpent_seat_rider
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x495e10  Confidence: exact (the matrix copy is matrix::operator= expanded; the success path nested, the
 // shared `return false` last, D7700). Every frame: the mount's random sound, then the rider at the
 // mount's "$sit" tag (or at the mount's origin); the mount gets the rider's target and the rider's
@@ -603,30 +457,15 @@ bool ai_state::serpent_seat_rider()
     }
     return false;
 }
-#ifdef RUST_SERPENT
-#undef serpent_seat_rider
-#undef ai_state
-#endif
 
 // ---- attack choice ---------------------------------------------------------------------------------
-#ifdef RUST_SERPENT
-#define serpent_ai_idle cpp_serpent_ai_idle
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x495fa0  Confidence: exact. ai_state +0x50 bit 0x10 off, the part's attack done.
 void ai_state::serpent_ai_idle()
 {
     flags &= ~0x10;
     serpent_part_busy[serpent_part_index(owner)] = NULL;
 }
-#ifdef RUST_SERPENT
-#undef serpent_ai_idle
-#undef ai_state
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_target_weight cpp_serpent_target_weight
-#endif
 // 0x495fc0  Confidence: exact (case order from the bodies' order: 3, 0, 1/2, default).
 float serpent_target_weight(int species)
 {
@@ -642,13 +481,7 @@ float serpent_target_weight(int species)
         return 0.02f;
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_target_weight
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_pick_target cpp_serpent_pick_target
-#endif
 // 0x496000  Confidence: exact. A weight per candidate by hero (a NULL candidate leaves its weight unset).
 int serpent_pick_target(boss_target *list, int count)
 {
@@ -659,13 +492,7 @@ int serpent_pick_target(boss_target *list, int count)
     }
     return rand_weighted_index(weights, count);
 }
-#ifdef RUST_SERPENT
-#undef serpent_pick_target
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_part_is_asleep cpp_serpent_part_is_asleep
-#endif
 // 0x496060  Confidence: exact. Asleep for more than 10 s and not poisoned.
 bool serpent_part_is_asleep(boss_target *list, int i)
 {
@@ -677,13 +504,7 @@ bool serpent_part_is_asleep(boss_target *list, int i)
         return true;
     return false;
 }
-#ifdef RUST_SERPENT
-#undef serpent_part_is_asleep
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_part_is_busy cpp_serpent_part_is_busy
-#endif
 // 0x4960a0  Confidence: exact. Paralysed, asleep (the caller's flag) or in AI mode (8, 0x2d).
 bool serpent_part_is_busy(boss_target *list, bool asleep, int i)
 {
@@ -697,13 +518,7 @@ bool serpent_part_is_busy(boss_target *list, bool asleep, int i)
     }
     return false;
 }
-#ifdef RUST_SERPENT
-#undef serpent_part_is_busy
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_part_is_busy_or_asleep cpp_serpent_part_is_busy_or_asleep
-#endif
 // 0x4960f0  Confidence: exact (VC6 byte match, D19100: list[i] indexed directly, no t pointer; was likely;
 // serpent_part_is_busy's body repeated rather than called).
 bool serpent_part_is_busy_or_asleep(boss_target *list, int i)
@@ -718,37 +533,19 @@ bool serpent_part_is_busy_or_asleep(boss_target *list, int i)
     }
     return false;
 }
-#ifdef RUST_SERPENT
-#undef serpent_part_is_busy_or_asleep
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_timer_a_set_random cpp_serpent_timer_a_set_random
-#endif
 // 0x496150  Confidence: exact.
 void serpent_timer_a_set_random(int lo, int hi)
 {
     serpent_timer_a.SetTimeout((int)(frand() * (hi - lo)) + lo);
 }
-#ifdef RUST_SERPENT
-#undef serpent_timer_a_set_random
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_timer_b_set_random cpp_serpent_timer_b_set_random
-#endif
 // 0x496180  Confidence: exact.
 void serpent_timer_b_set_random(int lo, int hi)
 {
     serpent_timer_b.SetTimeout((int)(frand() * (hi - lo)) + lo);
 }
-#ifdef RUST_SERPENT
-#undef serpent_timer_b_set_random
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_evaluate_target cpp_serpent_evaluate_target
-#endif
 // 0x4961b0  Confidence: exact (VC6 byte match, match31; was likely; dir = target - boss with y cleared, the facing tests through the inline vector3::dot, D9001). The
 // statuses, and in stage 3 the facing and whip tests (the whip is attacks[2][0]).
 void serpent_evaluate_target(Character *boss, boss_target *t)
@@ -782,14 +579,7 @@ void serpent_evaluate_target(Character *boss, boss_target *t)
                > serpent_attack_table[2][0].cos_max_angle)
         t->flags |= SERPENT_TF_WHIP;
 }
-#ifdef RUST_SERPENT
-#undef serpent_evaluate_target
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_choose_attack cpp_serpent_choose_attack
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x496330  Confidence: unsure (the flag variables of the stage 1 branch; see NOTES.md). Returns 0 out
 // of combat, 5 while the part is busy, 1 for a wander (pending sub-mode 0x20), else 3 after choosing
 // the move of this part (serpent_part_busy / _move / _target) and ai_set_mode(3, 0x16).
@@ -985,15 +775,7 @@ int ai_state::serpent_choose_attack()
     set_mode(AI_STATE_COMBAT, 0x16);
     return 3;
 }
-#ifdef RUST_SERPENT
-#undef serpent_choose_attack
-#undef ai_state
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_wander_update cpp_serpent_wander_update
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x496b00  Confidence: exact. Sub-mode 0x20.
 void ai_state::serpent_wander_update()
 {
@@ -1002,15 +784,8 @@ void ai_state::serpent_wander_update()
         set_mode(AI_STATE_COMBAT, 0x16);
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_wander_update
-#undef ai_state
-#endif
 
 // ---- the illusion -----------------------------------------------------------------------------------
-#ifdef RUST_SERPENT
-#define serpent_illusion_freeze_party cpp_serpent_illusion_freeze_party
-#endif
 // 0x496b40  Confidence: exact. The party drops its attack goals and thinks again at once.
 void serpent_illusion_freeze_party()
 {
@@ -1026,14 +801,7 @@ void serpent_illusion_freeze_party()
     }
     g->timer.SetTimeout(0);
 }
-#ifdef RUST_SERPENT
-#undef serpent_illusion_freeze_party
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_illusion_start cpp_serpent_illusion_start
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x496ba0  Confidence: likely. Sub-mode 0x38 (serpent only; a part that gets here is deactivated):
 // the illusion move with Serp-illusion.vfx, then the serpent fades out over the last second and the
 // copies take over (sub-mode 0x39).
@@ -1083,15 +851,7 @@ void ai_state::serpent_illusion_start()
     serpent_illusion_freeze_party();
     set_mode(AI_STATE_COMBAT, 0x39);
 }
-#ifdef RUST_SERPENT
-#undef serpent_illusion_start
-#undef ai_state
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_illusion_update cpp_serpent_illusion_update
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x496d60  Confidence: exact (VC6 byte match) (m-1020, D11104: the alpha bases as `a = 255; if (i) a = 230`;
 // D20501: `300 >= rem` keeps the binary's re-test of rem <= 300; D26700: the fade as `a += (rem - 300) * a / -1000`
 // on the base's own variable keeps the divide by -1000). Sub-mode 0x39:
@@ -1184,15 +944,7 @@ void ai_state::serpent_illusion_update()
     }
     go_idle();
 }
-#ifdef RUST_SERPENT
-#undef serpent_illusion_update
-#undef ai_state
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_place_parts cpp_serpent_place_parts
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x4970a0  Confidence: exact (the retry loop; the success test first, the inner index from i - 1, the
 // distance as a vector difference with y cleared, D7700). Sub-mode 0x38 setup: a point within 4 m of the
 // serpent for each of the three, at least 2.5 m from the earlier ones (four retries each).
@@ -1232,15 +984,7 @@ bool ai_state::serpent_place_parts()
     serpent_place_timer.SetTimeout(500);
     return false;
 }
-#ifdef RUST_SERPENT
-#undef serpent_place_parts
-#undef ai_state
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_wander_start cpp_serpent_wander_start
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x497230  Confidence: exact (the retry loop runs eight times: `while (tries--)` from 8; the horizontal
 // distance is a vector difference with y cleared and len_sq, D7700). A navigable point 7-10 m away with a
 // path; the mount travels it (AI mode 11).
@@ -1269,14 +1013,7 @@ bool ai_state::serpent_wander_start()
     serpent_timer_b.SetTimeout(500);
     return false;
 }
-#ifdef RUST_SERPENT
-#undef serpent_wander_start
-#undef ai_state
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_part_update_alpha cpp_serpent_part_update_alpha
-#endif
 // 0x497370  Confidence: exact. The copies are drawn at alpha 230, the serpent opaque, except while the
 // serpent's illusion runs.
 void serpent_part_update_alpha(Character *c)
@@ -1288,14 +1025,7 @@ void serpent_part_update_alpha(Character *c)
     }
     c->instance->_unkb4 = character_is_serpent_part(c) ? 230 : 255;
 }
-#ifdef RUST_SERPENT
-#undef serpent_part_update_alpha
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_ai_frame cpp_serpent_ai_frame
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x4973e0  Confidence: exact (the choose result is a switch, D7700; case order from the bodies: 15, 22/23,
 // 0x20, 16, 0x38, 0x39; the table starts at -1, which has the default body). Every frame of a serpent part in combat.
 void ai_state::serpent_ai_frame()
@@ -1360,14 +1090,7 @@ void ai_state::serpent_ai_frame()
         return;
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_ai_frame
-#undef ai_state
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_part_index cpp_serpent_part_index
-#endif
 // 0x4975a0  Confidence: exact (VC6 byte match) (the not-found result as -1 mapped to 0). 0 for the serpent and for a
 // character that is no part.
 int serpent_part_index(Character *c)
@@ -1383,13 +1106,7 @@ int serpent_part_index(Character *c)
         idx = 0;
     return idx;
 }
-#ifdef RUST_SERPENT
-#undef serpent_part_index
-#endif
 
-#ifdef RUST_SERPENT
-#define boss_part_deactivate cpp_boss_part_deactivate
-#endif
 // 0x4975e0  Confidence: exact.
 void boss_part_deactivate(Character *c)
 {
@@ -1397,29 +1114,15 @@ void boss_part_deactivate(Character *c)
     c->flags |= CF_UNTARGETABLE | CF_HIDDEN;
     c->ai.go_idle();
 }
-#ifdef RUST_SERPENT
-#undef boss_part_deactivate
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_part_check_timeout cpp_serpent_part_check_timeout
-#define ai_state ai_state_sp_cpp
-#endif
 // 0x497610  Confidence: exact. A visible copy vanishes when the illusion timer runs out.
 void ai_state::serpent_part_check_timeout()
 {
     if (owner->handle != serpent_handle && !(owner->flags & CF_HIDDEN) && serpent_illusion_timer.elapsed())
         boss_part_deactivate(owner);
 }
-#ifdef RUST_SERPENT
-#undef serpent_part_check_timeout
-#undef ai_state
-#endif
 
 // ---- animation sets ---------------------------------------------------------------------------------
-#ifdef RUST_SERPENT
-#define serpent_set_foot_anims cpp_serpent_set_foot_anims
-#endif
 // 0x497650  Confidence: exact. The dismount (boss_set_foot_anims): stage 3.
 void serpent_set_foot_anims(Character *c)
 {
@@ -1457,24 +1160,12 @@ void serpent_set_foot_anims(Character *c)
     serpent_stage = 3;
     serpent_target_stage = 3;
 }
-#ifdef RUST_SERPENT
-#undef serpent_set_foot_anims
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_script_hook cpp_serpent_script_hook
-#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_script_hook_stub case 0x59 (boss_ai.h: folded).
 void serpent_script_hook(Character *c)
 {
 }
-#ifdef RUST_SERPENT
-#undef serpent_script_hook
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_dismount cpp_serpent_dismount
-#endif
 // folded (0x49c610, boss_dismount)  Confidence: likely. boss_dismount_dispatch case 0x59: the serpent's copy of
 // the rider dismount, identical to the tiger's and the phoenix's; the linker folded the three into the
 // tiger unit's copy (D7603 (2), D8902). Body as boss_dismount.
@@ -1491,13 +1182,7 @@ void serpent_dismount(Character *c)
     c->mount_link = -1;
     c->flags |= CF_COMBAT_READY;
 }
-#ifdef RUST_SERPENT
-#undef serpent_dismount
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_set_ride_anims cpp_serpent_set_ride_anims
-#endif
 // 0x497750  Confidence: exact. boss_set_ride_anims: back on the mount, stage 1.
 void serpent_set_ride_anims(Character *c)
 {
@@ -1533,13 +1218,7 @@ void serpent_set_ride_anims(Character *c)
     c->update_locomotion_anim();
     serpent_has_rider = true;
 }
-#ifdef RUST_SERPENT
-#undef serpent_set_ride_anims
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_set_cutscene_walk_anim cpp_serpent_set_cutscene_walk_anim
-#endif
 // 0x497840  Confidence: exact. cutscene_start_special_cases: the rider walks in its stand slots.
 void serpent_set_cutscene_walk_anim()
 {
@@ -1554,14 +1233,8 @@ void serpent_set_cutscene_walk_anim()
         c->anim_ready_hurt = anim;
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_set_cutscene_walk_anim
-#endif
 
 // ---- the whip ---------------------------------------------------------------------------------------
-#ifdef RUST_SERPENT
-#define serpent_whip_test cpp_serpent_whip_test
-#endif
 // 0x497890  Confidence: exact (VC6 byte match) (the member is not NULL-checked, as in the binary). The party members in
 // the whip's reach and angle whose defence roll fails.
 bool serpent_whip_test(Character *boss)
@@ -1585,13 +1258,7 @@ bool serpent_whip_test(Character *boss)
     }
     return serpent_whip_hit_count > 0;
 }
-#ifdef RUST_SERPENT
-#undef serpent_whip_test
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_whip_resolve_hit cpp_serpent_whip_resolve_hit
-#endif
 // 0x4979b0  Confidence: exact.
 void serpent_whip_resolve_hit(Character *boss)
 {
@@ -1601,13 +1268,7 @@ void serpent_whip_resolve_hit(Character *boss)
             living_combat_resolve_hit_vs(&boss->combat, &c->combat);
     }
 }
-#ifdef RUST_SERPENT
-#undef serpent_whip_resolve_hit
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_move_in_range cpp_serpent_move_in_range
-#endif
 // 0x497a00  Confidence: exact. boss_move_in_range_dispatch.
 bool serpent_move_in_range(Character *boss, Character *target)
 {
@@ -1616,13 +1277,7 @@ bool serpent_move_in_range(Character *boss, Character *target)
         return boss_move_target_in_range(boss, target, serpent_part_busy[idx]);
     return false;
 }
-#ifdef RUST_SERPENT
-#undef serpent_move_in_range
-#endif
 
-#ifdef RUST_SERPENT
-#define serpent_set_solo cpp_serpent_set_solo
-#endif
 // 0x497a40  Confidence: exact. cmd_serpent_solo, the level scripts: on foot in stage 3, the two parts
 // deleted, combat on.
 void serpent_set_solo(Character *rider)
@@ -1641,7 +1296,3 @@ void serpent_set_solo(Character *rider)
     serpent_stage = 3;
     serpent_target_stage = 3;
 }
-#ifdef RUST_SERPENT
-#undef serpent_set_solo
-#endif
-#endif // RUST_SERPENT_RETIRED

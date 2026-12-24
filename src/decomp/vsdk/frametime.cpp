@@ -10,27 +10,6 @@
 #include "vsdk/os/timer.h"       // timer_get, timer_wait (timer.cpp)
 
 // ---- .data, in address order ---------------------------------------------------------------
-#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
-extern float actual_frametime;
-extern float reported_frametime;
-extern float fps;
-extern float frametime_divisor;
-extern float min_reported_frametime;
-extern float max_reported_frametime;
-extern int frametime_history_index __asm__("vsdk_frametime$_ZL23frametime_history_index");
-extern float frametime_history[16] __asm__("vsdk_frametime$_ZL17frametime_history");
-extern float frametime_saved_min __asm__("vsdk_frametime$_ZL19frametime_saved_min");
-extern float frametime_saved_max __asm__("vsdk_frametime$_ZL19frametime_saved_max");
-extern int frames_rendered __asm__("vsdk_frametime$_ZL15frames_rendered");
-extern int milliseconds_unpaused;
-extern int cutscene_active_count;
-extern float cutscene_frametime;
-extern int previous_done_time __asm__("vsdk_frametime$_ZL18previous_done_time");
-extern float total_history_frametime __asm__("vsdk_frametime$_ZL23total_history_frametime");
-extern bool Frametime_initialized __asm__("vsdk_frametime$_ZL21Frametime_initialized");
-extern int Frametime_paused __asm__("vsdk_frametime$_ZL16Frametime_paused");
-extern int Animation_timer_paused __asm__("vsdk_frametime$_ZL22Animation_timer_paused");
-#else
 float actual_frametime = 1.0f / 30.0f;        // 0x5a573c  0x3d088889
 float reported_frametime = 1.0f / 30.0f;      // 0x5a5740  0x3d088889
 float fps = 30.0f;                            // 0x5a5744
@@ -59,18 +38,13 @@ static float total_history_frametime;         // 0x257f09c
 static bool Frametime_initialized;            // 0x257f0a0  (dword slot)
 static int Frametime_paused;                  // 0x257f0a4
 static int Animation_timer_paused;            // 0x257f0a8
-#endif   // data-to-rust
 
 #ifdef FIXED_BUILD
 // experimental/display.cpp: nonzero while [Experimental] FrameRateCap is set (declared here until
 // include/experimental/experimental.h has it).
 extern int exp_display_exact_ms;
 #include "experimental/experimental.h"   // exp_repro_* ([Debug] FixedFrameTime, experimental/repro.cpp)
-#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
-extern float frametime_ms_carry __asm__("vsdk_frametime$_ZL18frametime_ms_carry");
-#else
 static float frametime_ms_carry;             // the millisecond fraction not yet given to the tickers, 0 <= x < 1
-#endif   // data-to-rust
 #endif
 
 #ifdef FIXED_BUILD
@@ -83,15 +57,9 @@ static float frametime_ms_carry;             // the millisecond fraction not yet
 // Both functions are loaded at run time: VC6's headers declare neither for this build's Windows version.
 typedef HANDLE (WINAPI *frametime_create_timer_fn)(LPSECURITY_ATTRIBUTES, LPCWSTR, DWORD, DWORD);
 typedef BOOL (WINAPI *frametime_set_timer_fn)(HANDLE, const LARGE_INTEGER *, LONG, void *, void *, BOOL);
-#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
-extern HANDLE frametime_wait_timer __asm__("vsdk_frametime$_ZL20frametime_wait_timer");
-extern frametime_set_timer_fn frametime_set_timer __asm__("vsdk_frametime$_ZL19frametime_set_timer");
-extern bool frametime_wait_timer_tried __asm__("vsdk_frametime$_ZL26frametime_wait_timer_tried");
-#else
 static HANDLE frametime_wait_timer;
 static frametime_set_timer_fn frametime_set_timer;
 static bool frametime_wait_timer_tried;
-#endif   // data-to-rust
 
 static void frametime_wait_us(int us)
 {
@@ -116,51 +84,12 @@ static void frametime_wait_us(int us)
 }
 #endif
 
-#ifdef RUST_MEM_TIME
-// The Rust port, round 7 (module mem_time, src/rust/notes/mem_time.md; not original code): the ported bodies below
-// are the C++ reference cpp_* (rename windows); the glue modern/rust_mem_time.cpp defines the public names. The data
-// stays here; the Rust reaches it through this table. frametime_wait_us stays C++ (the Rust calls it as a world call
-// through the wrapper below). Under RUST_MEM_TIME_CHECK the windows' world calls go to the glue's recorders.
-#include "engine/rust/mem_time_rust.h"
-#ifndef RUST_MEM_TIME_RETIRED   // retired: rewire/tables_mem_time.rs (tools/retired-tables.mjs)
-extern "C" const mem_time_ft_data mem_time_ft_d = {
-    &actual_frametime, &reported_frametime, &fps, &frametime_divisor, &min_reported_frametime, &max_reported_frametime,
-    &frametime_history_index, frametime_history, &frametime_saved_min, &frametime_saved_max, &frames_rendered,
-    &milliseconds_unpaused, &previous_done_time, &total_history_frametime, &Frametime_initialized, &Frametime_paused,
-    &Animation_timer_paused, &frametime_ms_carry, &exp_repro_virtual, &exp_repro_dt, &exp_display_exact_ms };
-#endif
-// Round 12 (module main_loop, src/rust/notes/main_loop.md): with RUST_MAIN_LOOP the wrapper is the C++ reference
-// cpp_mem_time_frametime_wait_us and modern/rust_main_loop.cpp defines the public name (the Rust's frametime_wait_us).
-// The static frametime_wait_us above stays the reference body under its own name (internal; FrameDone's C++ reference
-// still calls it, so --retire main_loop keeps it).
-#ifndef RUST_MAIN_LOOP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MAIN_LOOP
-#define mem_time_frametime_wait_us cpp_mem_time_frametime_wait_us
-#endif
-void mem_time_frametime_wait_us(int us) { frametime_wait_us(us); }
-#ifdef RUST_MAIN_LOOP
-#undef mem_time_frametime_wait_us
-#endif
-#endif // RUST_MAIN_LOOP_RETIRED
-#endif
 
 // 0x501470 init_frametime_saved_min (jmp 0x501480, the store) /
 // 0x501490 init_frametime_saved_max (jmp 0x5014a0, the store): the compiler-generated
 // dynamic initialisers for the two definitions above (a jmp thunk into the store, VC6 $E pair).
 // Confidence: likely (order of the two .bss slots, see above).
 
-#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MEM_TIME
-#define frametime_initialize cpp_frametime_initialize
-#define FrameDone cpp_FrameDone
-#define timer_get cpp_timer_get
-#define UpdateTicker cpp_UpdateTicker
-#ifdef RUST_MEM_TIME_CHECK
-#define exp_repro_frame_done mem_time_cpp_frame_done
-#define timer_wait mem_time_cpp_timer_wait
-#define frametime_wait_us mem_time_cpp_wait_us
-#endif
-#endif
 // 0x5014b0  Confidence: exact.
 // The store order in the binary matches this statement order. total_history_frametime = 0.0f is
 // stored as integer 0 from EAX (VC6 does this for float zero constants).
@@ -313,15 +242,6 @@ void FrameDone()
     }
 }
 
-#ifdef RUST_MEM_TIME
-#undef frametime_initialize
-#undef FrameDone
-#undef timer_get
-#undef UpdateTicker
-#undef exp_repro_frame_done
-#undef timer_wait
-#undef frametime_wait_us
-#endif
 
 // 0x5016d0  Confidence: exact.
 void frametime_set_divisor(float divisor)
@@ -335,9 +255,6 @@ float frametime_get_divisor()
     return frametime_divisor;
 }
 
-#ifdef RUST_MEM_TIME
-#define frametime_set_limits cpp_frametime_set_limits
-#endif
 // 0x5016f0  Confidence: exact (VC6 byte match, m-1019 w3; was likely; b is copied as an integer through int pointers, D10202). FLD a / FCOM b; the smaller value becomes the minimum.
 void frametime_set_limits(float a, float b)
 {
@@ -350,9 +267,6 @@ void frametime_set_limits(float a, float b)
     }
 }
 
-#ifdef RUST_MEM_TIME
-#undef frametime_set_limits
-#endif
 
 // 0x501720  Confidence: exact. No direct callers in Sum.exe.
 void frametime_get_limits(float *min_out, float *max_out)
@@ -371,20 +285,12 @@ void frametime_unlimit()
     frametime_set_limits(10.0f, 0.00001f);
 }
 
-#ifdef RUST_MEM_TIME
-#define frametime_restore_limits cpp_frametime_restore_limits
-#define frametime_set_limits cpp_frametime_set_limits
-#endif
 // 0x501780  Confidence: exact. Only caller cutscene_cleanup.
 void frametime_restore_limits()
 {
     frametime_set_limits(frametime_saved_min, frametime_saved_max);
 }
 
-#ifdef RUST_MEM_TIME
-#undef frametime_restore_limits
-#undef frametime_set_limits
-#endif
 
 // 0x5017a0  Confidence: exact.
 void increase_frametime_pause_counter()
@@ -399,10 +305,6 @@ void decrease_frametime_pause_counter()
     previous_done_time = timer_get(1000000);
 }
 
-#ifdef RUST_MEM_TIME
-#define increase_animation_pause_counter cpp_increase_animation_pause_counter
-#define decrease_animation_pause_counter cpp_decrease_animation_pause_counter
-#endif
 // 0x5017d0  Confidence: exact. Caller game_pause.
 void increase_animation_pause_counter()
 {
@@ -414,8 +316,3 @@ void decrease_animation_pause_counter()
 {
     Animation_timer_paused--;
 }
-#ifdef RUST_MEM_TIME
-#undef increase_animation_pause_counter
-#undef decrease_animation_pause_counter
-#endif
-#endif // RUST_MEM_TIME_RETIRED

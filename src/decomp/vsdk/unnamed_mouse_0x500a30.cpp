@@ -41,19 +41,8 @@
 #ifndef WM_MOUSEWHEEL
 #define WM_MOUSEWHEEL 0x020a              // winuser.h has it only for _WIN32_WINNT >= 0x400
 #endif
-#ifdef RUST_INPUT_OS
-#define INPUT_OS_UNIT                                  // the Rust port's rename windows and check-mode recorder (input_os)
-#include "engine/rust/input_os_rust.h"
-#endif
 
 // ---- .data ----------------------------------------------------------------------------------
-#ifdef RUST_DATA_UI_AUTO   // data-to-rust
-extern int mouse_use_cursor;
-extern int mouse_double_click_time;
-extern int mouse_screen_w;
-extern int mouse_wheel;
-extern int mouse_screen_h;
-#else
 int mouse_use_cursor = 1;               // 0x5a5734
 int mouse_double_click_time = 400;      // 0x5a5738
 
@@ -61,52 +50,22 @@ int mouse_double_click_time = 400;      // 0x5a5738
 int mouse_screen_w;                     // 0x257ef84
 int mouse_wheel;                        // 0x257ef88
 int mouse_screen_h;                     // 0x257ef8c
-#endif   // data-to-rust
 
 // 0x500a30 init_mouse_buttons (thunk `jmp 0x500a40`, initialiser table 0x5887c4): compiler-generated.
 // 0x500a40 (body): `vector constructor iterator`(mouse_buttons, 0x10, 3, mouse_button::mouse_button).
 // Confidence: exact.
-#ifdef RUST_DATA_UI_HAND   // data-to-rust
-extern mouse_button mouse_buttons[MOUSE_NUM_BUTTONS];
-#else
 mouse_button mouse_buttons[MOUSE_NUM_BUTTONS];          // 0x257ef90
-#endif   // data-to-rust
 
-#ifdef RUST_DATA_UI_AUTO   // data-to-rust
-extern CRITICAL_SECTION mouse_lock;
-extern int mouse_z;
-extern int mouse_y;
-extern int mouse_x;
-#else
 CRITICAL_SECTION mouse_lock;            // 0x257efc0
 int mouse_z;                            // 0x257efd8
 int mouse_y;                            // 0x257efdc
 int mouse_x;                            // 0x257efe0
-#endif   // data-to-rust
 
 // 0x500a60 init_mouse_buttons_live (thunk `jmp 0x500a70`, initialiser table 0x5887c8): compiler-generated.
 // 0x500a70 (body): `vector constructor iterator`(mouse_buttons_live, 0x10, 3, mouse_button::mouse_button).
 // Confidence: exact.
-#ifdef RUST_DATA_UI_HAND   // data-to-rust
-extern mouse_button mouse_buttons_live[MOUSE_NUM_BUTTONS];
-#else
 mouse_button mouse_buttons_live[MOUSE_NUM_BUTTONS];     // 0x257efe8
-#endif   // data-to-rust
 
-#ifdef RUST_DATA_UI_AUTO   // data-to-rust
-extern LPDIRECTINPUT mouse_dinput;
-extern LPDIRECTINPUTDEVICE mouse_di_device;
-extern bool mouse_di_active;
-extern bool mouse_inited;
-extern int mouse_dx;
-extern int mouse_dy;
-extern int mouse_dz;
-extern bool mouse_hidden;
-extern bool keep_mouse_centered;
-extern int mouse_prev_x;
-extern int mouse_prev_y;
-extern int mouse_last_z;
-#else
 LPDIRECTINPUT mouse_dinput;             // 0x257f018
 LPDIRECTINPUTDEVICE mouse_di_device;    // 0x257f01c
 bool mouse_di_active;                   // 0x257f020
@@ -119,21 +78,16 @@ bool keep_mouse_centered;               // 0x257f031
 int mouse_prev_x;                       // 0x257f034
 int mouse_prev_y;                       // 0x257f038
 int mouse_last_z;                       // 0x257f03c
-#endif   // data-to-rust
 
 // The window message handler (defined at its address below; registered by mouse_init).
 void mouse_msg_handler(UINT msg, WPARAM wparam, LPARAM lparam);
 
-#ifndef RUST_INPUT_OS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_INPUT_OS
-#define mouse_update cpp_mouse_update
-#endif
 // 0x500a90  Confidence: exact (the latch loop's stores are interleaved by the scheduler; the centre is
 // computed before GetCursorPos and kept in ESI / EDI). Called every frame by GameTick.
 void mouse_update()
 {
     int x, y;
-#if defined(RUST_INPUT_OS) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     POINT pt = {0, 0};   // settled (input_os.md): GetCursorPos fails while another desktop is active; the Rust reads 0
 #else
     POINT pt;
@@ -192,9 +146,6 @@ void mouse_update()
 }
 #undef mouse_update
 
-#ifdef RUST_INPUT_OS
-#define mouse_set_pos cpp_mouse_set_pos
-#endif
 // 0x500c80  Confidence: exact.
 void mouse_set_pos(int x, int y)
 {
@@ -209,9 +160,6 @@ void mouse_set_pos(int x, int y)
 }
 #undef mouse_set_pos
 
-#ifdef RUST_INPUT_OS
-#define mouse_di_read cpp_mouse_di_read
-#endif
 // 0x500cd0  Confidence: exact (the retry loop's shape: a failed Acquire falls into the FAILED test with
 // its own result). Dead in v1.40 (mouse_use_cursor). z is not clamped.
 void mouse_di_read()
@@ -255,9 +203,6 @@ void mouse_di_read()
 }
 #undef mouse_di_read
 
-#ifdef RUST_INPUT_OS
-#define mouse_init cpp_mouse_init
-#endif
 // 0x500de0  Confidence: exact. Called by LoadSettings. mouse_update and mouse_flush enter the critical
 // section again (recursive entry is allowed).
 void mouse_init(int w, int h)
@@ -283,9 +228,6 @@ void mouse_init(int w, int h)
 }
 #undef mouse_init
 
-#ifdef RUST_INPUT_OS
-#define mouse_di_init cpp_mouse_di_init
-#endif
 // 0x500e90  Confidence: exact. Version 0x700 first, then 0x300; the system mouse, non-exclusive and
 // foreground (6). The result of Acquire is not checked.
 int mouse_di_init()
@@ -312,19 +254,9 @@ int mouse_di_init()
 
 #ifdef MODERN_BUILD
 // The buttons go through [KeyBindings] (modern/keys.cpp), which calls mouse_mark_button itself.
-#ifdef RUST_INPUT_OS
-// Through the Rust glue's world call (modern/rust_input_os.cpp, 2026-12-23): the same call to modern_mouse_button,
-// recorded in check mode so that the Rust side replays it instead of making it a second time.
-extern "C" void input_os_c_mouse_button(int button, bool down);
-#define mouse_mark_button input_os_c_mouse_button
-#else
 #define mouse_mark_button modern_mouse_button
 #endif
-#endif
 
-#ifdef RUST_INPUT_OS
-#define mouse_msg_handler cpp_mouse_msg_handler
-#endif
 // 0x500f60  Confidence: exact (switch on msg - WM_LBUTTONDOWN through a 10-entry jump table at 0x500fec;
 // the double-click messages 0x203 / 0x206 / 0x209 go to the default). The wheel delta is the signed
 // high word of wparam. WM_XBUTTON* (0x20b-0x20d) are outside the table.
@@ -361,9 +293,6 @@ void mouse_msg_handler(UINT msg, WPARAM wparam, LPARAM lparam)
 #undef mouse_mark_button
 #endif
 
-#ifdef RUST_INPUT_OS
-#define mouse_close cpp_mouse_close
-#endif
 // 0x501020  Confidence: exact. Registered with atexit by mouse_init.
 void mouse_close()
 {
@@ -375,9 +304,6 @@ void mouse_close()
 }
 #undef mouse_close
 
-#ifdef RUST_INPUT_OS
-#define mouse_di_close cpp_mouse_di_close
-#endif
 // 0x501050  Confidence: exact.
 void mouse_di_close()
 {
@@ -394,9 +320,6 @@ void mouse_di_close()
 }
 #undef mouse_di_close
 
-#ifdef RUST_INPUT_OS
-#define mouse_flush cpp_mouse_flush
-#endif
 // 0x501090  Confidence: exact (the delta stores sit between the push of &mouse_lock and the call). It
 // clears the double-click flags and counts of the latched records, and the timers and down states of the
 // live ones.
@@ -421,9 +344,6 @@ void mouse_flush()
 }
 #undef mouse_flush
 
-#ifdef RUST_INPUT_OS
-#define mouse_mark_button cpp_mouse_mark_button
-#endif
 // 0x501100  Confidence: exact. A press while the previous press's window is still running sets the
 // double-click flag; every press restarts the window.
 void mouse_mark_button(int button, bool down)
@@ -449,9 +369,6 @@ void mouse_mark_button(int button, bool down)
 }
 #undef mouse_mark_button
 
-#ifdef RUST_INPUT_OS
-#define mouse_clear_clicks cpp_mouse_clear_clicks
-#endif
 // 0x5011a0  Confidence: exact. The latched records only (ui_process, after a click was used).
 void mouse_clear_clicks()
 {
@@ -470,9 +387,6 @@ void mouse_clear_clicks()
 }
 #undef mouse_clear_clicks
 
-#ifdef RUST_INPUT_OS
-#define mouse_get_pos cpp_mouse_get_pos
-#endif
 // 0x5011e0  Confidence: exact.
 int mouse_get_pos(int *x, int *y, int *z)
 {
@@ -489,9 +403,6 @@ int mouse_get_pos(int *x, int *y, int *z)
 }
 #undef mouse_get_pos
 
-#ifdef RUST_INPUT_OS
-#define mouse_move_to cpp_mouse_move_to
-#endif
 // 0x501240  Confidence: exact. In cursor mode only the OS cursor moves; mouse_x / mouse_y follow on the
 // next mouse_update.
 void mouse_move_to(int x, int y)
@@ -516,9 +427,6 @@ void mouse_set_pos_xyz(int x, int y, int z)
     LeaveCriticalSection(&mouse_lock);
 }
 
-#ifdef RUST_INPUT_OS
-#define mouse_is_down cpp_mouse_is_down
-#endif
 // 0x5012c0  Confidence: exact. No range check of button (nor in the accessors below).
 bool mouse_is_down(int button)
 {
@@ -528,9 +436,6 @@ bool mouse_is_down(int button)
 }
 #undef mouse_is_down
 
-#ifdef RUST_INPUT_OS
-#define mouse_was_double_clicked cpp_mouse_was_double_clicked
-#endif
 // 0x5012e0  Confidence: exact.
 bool mouse_was_double_clicked(int button)
 {
@@ -540,9 +445,6 @@ bool mouse_was_double_clicked(int button)
 }
 #undef mouse_was_double_clicked
 
-#ifdef RUST_INPUT_OS
-#define mouse_time_since_press cpp_mouse_time_since_press
-#endif
 // 0x501300  Confidence: exact. The latched copy of the timer (copied each frame by mouse_update); no
 // mouse_inited test.
 int mouse_time_since_press(int button)
@@ -567,9 +469,6 @@ int mouse_get_release_count(int button)
     return mouse_buttons[button].releases;
 }
 
-#ifdef RUST_INPUT_OS
-#define mouse_was_pressed cpp_mouse_was_pressed
-#endif
 // 0x501360  Confidence: exact.
 bool mouse_was_pressed(int button)
 {
@@ -579,9 +478,6 @@ bool mouse_was_pressed(int button)
 }
 #undef mouse_was_pressed
 
-#ifdef RUST_INPUT_OS
-#define mouse_was_released cpp_mouse_was_released
-#endif
 // 0x501390  Confidence: exact.
 bool mouse_was_released(int button)
 {
@@ -591,9 +487,6 @@ bool mouse_was_released(int button)
 }
 #undef mouse_was_released
 
-#ifdef RUST_INPUT_OS
-#define mouse_get_delta cpp_mouse_get_delta
-#endif
 // 0x5013c0  Confidence: exact.
 void mouse_get_delta(int *dx, int *dy, int *dz)
 {
@@ -636,9 +529,6 @@ void mouse_keep_centered_disable()
 // 0x501440 mouse_button::mouse_button: compiler-generated (the implicit constructor runs the
 // RealtimeTimer member's constructor on this + 0xc and returns this). Confidence: exact.
 
-#ifdef RUST_INPUT_OS
-#define clamp_int cpp_clamp_int
-#endif
 // 0x501450  Confidence: exact. Not in the sum.symbols mouse module (tag "-"); its place after the implicit
 // constructor and before frametime.cpp puts it in this object (D2902). It may be the out-of-line copy of a
 // header function; written here as a plain function.
@@ -650,4 +540,3 @@ void clamp_int(int *v, int lo, int hi)
         *v = hi;
 }
 #undef clamp_int
-#endif // RUST_INPUT_OS_RETIRED

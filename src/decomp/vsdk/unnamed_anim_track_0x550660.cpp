@@ -19,14 +19,6 @@
 #include "vsdk/ca/skeleton.h"
 #include "vsdk/geom/vfx.h"
 
-#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_ENGINE_MISC
-// The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
-// bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
-#include "engine/rust/engine_misc_rust.h"
-#define anim_track anim_track_em_cpp
-#define tcb_ease cpp_tcb_ease
-#endif
 // 0x550660  Confidence: exact. b = value + out tangent, a = in tangent + value (old version files store
 // the tangents relative to the key).
 void anim_track::calc_pos_controls(int key)
@@ -301,11 +293,6 @@ void anim_track::relocate(char *base)
     ptr_relocate(&scale_aux_a, base);
     ptr_relocate(&scale_aux_b, base);
 }
-#ifdef RUST_ENGINE_MISC
-#undef anim_track
-#undef tcb_ease
-#endif
-#endif // RUST_ENGINE_MISC_RETIRED
 
 // COMDATs (inline members, vsdk/ca/skeleton.h and vsdk/math/quaternion.h), exact, one per line:
 // 0x551770 anim_track::pos_key_value

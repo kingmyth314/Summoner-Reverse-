@@ -7,31 +7,7 @@
 #include <stdarg.h>
 #include "modern/modern.h"
 
-// Round 14 stage 2 (2026-12-22, src/rust/notes/display_host.md): with RUST_HOST_DISPLAY (--rust) this unit's public functions are
-// the C++ reference, renamed cpp_*; modern/rust_host_display.cpp defines the public names and picks [Debug] RustHost. Under
-// RUST_HOST_DISPLAY_RETIRED (--retire host_display) the unit is compiled out.
-#if defined(RUST_HOST_DISPLAY_RETIRED)
-#define HOST_DISPLAY_CPP 0
-#else
 #define HOST_DISPLAY_CPP 1
-#endif
-#if defined(RUST_HOST_DISPLAY) && HOST_DISPLAY_CPP
-#define modern_log cpp_modern_log
-#define modern_sum_va cpp_modern_sum_va
-#define modern_host_init cpp_modern_host_init
-#define modern_host cpp_modern_host
-#define modern_rust_traces cpp_modern_rust_traces
-#define modern_rust_host cpp_modern_rust_host
-#define modern_rust_trace_path cpp_modern_rust_trace_path
-#define modern_dir cpp_modern_dir
-#define modern_ini_path cpp_modern_ini_path
-#define modern_save_folder cpp_modern_save_folder
-#define modern_ini_int cpp_modern_ini_int
-#define modern_ini_str cpp_modern_ini_str
-// defined below, called above their definitions
-int modern_ini_int(const char *section, const char *key, int def);
-void modern_ini_str(const char *section, const char *key, const char *def, char *out, int size);
-#endif
 #if HOST_DISPLAY_CPP
 
 static bool host_on;
@@ -153,11 +129,7 @@ void modern_host_init()
         modern_log("modern host: RustTraces=%d (%s)", host_rust_traces,
                    host_rust_traces == 1 ? "the Rust writers only" : "the C++ and the Rust writers, the Rust files named *.rs.*");
     modern_host_trace_init();   // [Debug] HostTrace (host_trace.cpp), before the first traced call
-#ifdef RUST_HOST
-    host_rust_host = modern_ini_int("Debug", "RustHost", 1) ? 1 : 0;   // --rust: the Rust host by default (stage 2 fills it)
-#else
     host_rust_host = 0;                                                 // no Rust host in this build
-#endif
     if (host_rust_host)
         modern_log("modern host: RustHost=1 (round 14 stage 1: nothing behind it yet)");
     if (modern_ini_int("Debug", "TestSaves", 0)) {

@@ -15,7 +15,6 @@
 // buffer type 3. A hosted game sends its record every 10 s; when an ack is missing after 2 s it is sent
 // again. All packets the server sends are acknowledged with their signature.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include <winsock.h>
@@ -233,4 +232,3 @@ void gtrack_send_channel_query(gtrack_channel_query *q)
     memcpy(p.data, q->channel, sizeof(q->channel));
     nw_send_packet(&p, GTRACK_HEADER_SIZE + sizeof(gtrack_channel_query), 0, &gtrack_addr, 3);
 }
-#endif // RUST_MP_STUB_RETIRED

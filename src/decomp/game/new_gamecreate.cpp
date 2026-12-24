@@ -5,7 +5,6 @@
 // Data: .rdata 0x57ec20-0x57ecc7 (layout tables), .data 0x58a1e0-0x58a79f (button table),
 // .bss 0x5bc490-0x5bc708. "%d" (0x589820) and "|" (0x588c10) are pooled copies in earlier units' .data.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/gr/gr.h"
@@ -85,9 +84,6 @@ bool gamecreate_cursor_on;                                    // 0x5bc708
 // 0x4099b0 init_realtimetimer_5bc6c8_thunk ("jmp 0x4099c0", static_initializers entry 12). Confidence: exact.
 // 0x4099c0 init_realtimetimer_5bc6c8 (mov ecx, 0x5bc6c8 / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
-#ifdef RUST_MP_SHARED
-#define gamecreate_load_bitmaps cpp_gamecreate_load_bitmaps
-#endif
 // 0x4099d0  Confidence: exact. No progress_update and no '.' test: the suffix is always appended,
 // bm_get_dimensions is called without a handle test, an empty name leaves the record cleared.
 void gamecreate_load_bitmaps()
@@ -121,9 +117,6 @@ void gamecreate_load_bitmaps()
         }
     }
 }
-#ifdef RUST_MP_SHARED
-#undef gamecreate_load_bitmaps
-#endif
 
 // 0x409b10  Confidence: exact (VC6 byte match, match22; (int)strlen for the signed compare; was likely). The word store "mov word [0x5bc494], 0" is read as an inlined
 // memset of the two flags (two byte stores would not be merged by VC6). L"'s Game" is localize_strings[819].
@@ -581,4 +574,3 @@ void gamecreate_draw_limits()
     gr_string(gamecreate_levels_below_pos[resolution_index][0] - w / 2,
               gamecreate_levels_below_pos[resolution_index][1] - h / 2, buf, -1, gr_string_mode);
 }
-#endif // RUST_MP_STUB_RETIRED

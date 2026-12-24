@@ -42,10 +42,6 @@
 #include "summoner/multi/multi.h"
 #include "summoner/multi/multiendgame.h"
 #include "summoner/interface/interface.h"
-#ifdef RUST_LEVEL_LOAD
-#define LEVEL_LOAD_UNIT
-#include "engine/rust/level_load_rust.h"
-#endif
 
 #define STATE_QUIT          3
 #define STATE_GAME          4
@@ -54,35 +50,6 @@
 #define SCREENSHOT_FORMAT_JPG 1
 
 // ---- .data (0x5931b0) ----------------------------------------------------------------------------------
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern bool Gamewide_show_net_stats;
-extern int cursor_type;
-extern int frame_last_mouse_x;
-extern int frame_last_mouse_y;
-extern int game_flags;
-extern int game_mouse_x;
-extern int game_mouse_y;
-extern int cursor_url_bm;
-extern int cursor_spot_walkto_bm;
-extern int cursor_spot_target_bm;
-extern int hud_loading_bm;
-extern int cursor_spot_invalid_bm;
-extern int cursor_target_bm;
-extern char game_status_message[128];
-extern int cursor_walk_bm;
-extern bool game_debug_5fc014;
-extern int cursor_hover_bm;
-extern bool cursor_visible;
-extern bool frame_show_loading_icon;
-extern bool frame_debug_flag_5fc01e;
-extern bool Gamewide_show_framerate;
-extern bool Gamewide_show_gr_info;
-extern bool Gamewide_show_hud_info;
-extern bool Print_screen_as_targa;
-extern int game_pause_count;
-extern bool input_debug_key_used;
-extern bool input_debug_key_seen;
-#else
 bool Gamewide_show_net_stats = true;  // 0x5931b0 only cmd_net_stats uses it
 int  cursor_type = -1;                // 0x5931b4
 int  frame_last_mouse_x = 999;        // 0x5931b8 written by FrameEnd, no reader (name ours)
@@ -114,22 +81,13 @@ int  game_pause_count;                // 0x5fc024
 // written (names ours).
 bool input_debug_key_used;            // 0x5fc028
 bool input_debug_key_seen;            // 0x5fc029
-#endif   // data-to-rust
 
 // ---- code ----------------------------------------------------------------------------------------------
 
 // 0x4323e0  init_ccmd_show_framerate_thunk (static_initializers entry 100, jmp). Confidence: exact (compiler-generated).
 // 0x4323f0  init_ccmd_show_framerate: console_command::console_command. Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_show_framerate;
-#else
 console_command ccmd_show_framerate("show_framerate", "Toggles Gamewide_show_framerate", cmd_show_framerate);   // 0x5fbfe8
-#endif   // data-to-rust
 
-#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LEVEL_LOAD
-#define cmd_show_framerate cpp_cmd_show_framerate
-#endif
 // 0x432410  Confidence: exact (the console's bool command macro).
 void cmd_show_framerate()
 {
@@ -152,37 +110,19 @@ void cmd_show_framerate()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_LEVEL_LOAD
-#undef cmd_show_framerate
-#endif
-#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x4324d0  init_realtimetimer_5fbf48_thunk (static_initializers entry 101, jmp). Confidence: exact (compiler-generated).
 // 0x4324e0  init_realtimetimer_5fbf48: RealtimeTimer() (0x5019e0). Confidence: exact (compiler-generated).
 // How long FrameEnd shows game_status_message. Nothing sets it in v1.40 (name ours).
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern RealtimeTimer game_status_message_timer;
-#else
 RealtimeTimer game_status_message_timer;   // 0x5fbf48
-#endif   // data-to-rust
 
-#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LEVEL_LOAD
-#define screenshot_debug_hook cpp_screenshot_debug_hook
-#endif
 // screenshot_save passes its message to a bare ret (0x4f13e0, empty_function; D3102). No address of its
 // own: identical-code folding keeps one bare ret. Name ours. Confidence: unsure (whether and where the
 // source defined it; a compiled-out debug print is likely).
 void screenshot_debug_hook(const char *message)
 {
 }
-#ifdef RUST_LEVEL_LOAD
-#undef screenshot_debug_hook
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define screenshot_save cpp_screenshot_save
-#endif
 // 0x4324f0  Confidence: exact (the pattern choice is an if / else of two file_find_files calls, which 8966
 // tail-merges into the binary's one call with the constant pushes first, D11304). Print Screen:
 // screenNNN.tga (targa on) or .jpg in the install directory, NNN one above the last file found. The
@@ -237,13 +177,7 @@ void screenshot_save()
     }
     screenshot_debug_hook(message);
 }
-#ifdef RUST_LEVEL_LOAD
-#undef screenshot_save
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define game_pause cpp_game_pause
-#endif
 // 0x432660  Confidence: exact. a and b go to snd_pause_all (only b is used there). In a multiplayer game
 // the host broadcasts the session state (which carries the pause flag).
 void game_pause(int a, int b)
@@ -258,13 +192,7 @@ void game_pause(int a, int b)
         && mp_local_player->type == MP_TYPE_PLAYING)
         multi_set_netgame_state(true);
 }
-#ifdef RUST_LEVEL_LOAD
-#undef game_pause
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define game_unpause cpp_game_unpause
-#endif
 // 0x4326c0  Confidence: exact.
 void game_unpause()
 {
@@ -278,13 +206,7 @@ void game_unpause()
         && mp_local_player->type == MP_TYPE_PLAYING)
         multi_set_netgame_state(true);
 }
-#ifdef RUST_LEVEL_LOAD
-#undef game_unpause
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define PollInputEvents cpp_PollInputEvents
-#endif
 // 0x432710  Confidence: exact (VC6 byte match, cl 8966; was likely: the debug key block: the second `if` on the
 // flag is folded into the store's
 // branch). Waits while the window is in the background (timers paused), then takes one key: Print Screen
@@ -343,13 +265,7 @@ int PollInputEvents()
     }
     return key;
 }
-#ifdef RUST_LEVEL_LOAD
-#undef PollInputEvents
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define ui_poll_and_process cpp_ui_poll_and_process
-#endif
 // 0x432860  Confidence: exact. state7_frame, state_loading_frame (gameplay.cpp).
 int ui_poll_and_process(void (*key_handler)(int key), bool process_ui)
 {
@@ -365,26 +281,14 @@ int ui_poll_and_process(void (*key_handler)(int key), bool process_ui)
     } while (key);
     return key;
 }
-#ifdef RUST_LEVEL_LOAD
-#undef ui_poll_and_process
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define input_flush cpp_input_flush
-#endif
 // 0x4328a0  Confidence: exact.
 void input_flush()
 {
     key_flush();
     mouse_flush();
 }
-#ifdef RUST_LEVEL_LOAD
-#undef input_flush
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define FrameEnd cpp_FrameEnd
-#endif
 // 0x4328b0  Confidence: exact (D10802: the first message's w / h at function scope, the frame rate's own w / h and a
 // 28-byte buffer in its block, the mouse position in a block of its own: the binary's 0x2c frame and slots).
 // GameTick, after the state's frame.
@@ -468,51 +372,27 @@ void FrameEnd()
         snd_do_frame();
     }
 }
-#ifdef RUST_LEVEL_LOAD
-#undef FrameEnd
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define draw_loading_icon cpp_draw_loading_icon
-#endif
 // 0x432d60  Confidence: exact. FrameEnd, state 4 during a cutscene load.
 void draw_loading_icon()
 {
     gr_bitmap(hud_loading_bm, 291, 108, gr_mode_ui_bitmap);
 }
-#ifdef RUST_LEVEL_LOAD
-#undef draw_loading_icon
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define game_pause_count_dec cpp_game_pause_count_dec
-#endif
 // 0x432d80  Confidence: exact.
 void game_pause_count_dec()
 {
     DecrementPauseCounter();
     game_pause_count--;
 }
-#ifdef RUST_LEVEL_LOAD
-#undef game_pause_count_dec
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define game_pause_count_inc cpp_game_pause_count_inc
-#endif
 // 0x432d90  Confidence: exact.
 void game_pause_count_inc()
 {
     IncrementPauseCounter();
     game_pause_count++;
 }
-#ifdef RUST_LEVEL_LOAD
-#undef game_pause_count_inc
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define game_is_paused cpp_game_is_paused
-#endif
 // 0x432da0  Confidence: exact. The if-form (D14500): 8966 turns `if (game_flags & 4) return true; return false;`
 // into `shr al, 2 / and al, 1`; the expression forms give test / setne or a 32-bit sar.
 bool game_is_paused()
@@ -521,13 +401,7 @@ bool game_is_paused()
         return true;
     return false;
 }
-#ifdef RUST_LEVEL_LOAD
-#undef game_is_paused
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define gameplay_load_cursors cpp_gameplay_load_cursors
-#endif
 // 0x432db0  Confidence: exact. GameInit.
 void gameplay_load_cursors()
 {
@@ -540,25 +414,13 @@ void gameplay_load_cursors()
     cursor_url_bm = bm_load("cursor-url.vbm", -1, -1);
     cursor_hover_bm = bm_load("cursor-hover.vbm", -1, -1);
 }
-#ifdef RUST_LEVEL_LOAD
-#undef gameplay_load_cursors
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define cursor_set_type cpp_cursor_set_type
-#endif
 // 0x432e50  Confidence: exact.
 void cursor_set_type(int bm)
 {
     cursor_type = bm;
 }
-#ifdef RUST_LEVEL_LOAD
-#undef cursor_set_type
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define cursor_draw cpp_cursor_draw
-#endif
 // 0x432e60  Confidence: exact. FrameEnd: the cursor scaled with the resolution (1, 1.25, 1.6); the target
 // cursor is centred on the mouse.
 void cursor_draw(int x, int y)
@@ -588,48 +450,24 @@ void cursor_draw(int x, int y)
     }
     gr_bitmap_stretched(cursor_type, x, y, (int)(w * scale), (int)(h * scale), 0, 0, w, h, gr_bitmap_wrap_mode);
 }
-#ifdef RUST_LEVEL_LOAD
-#undef cursor_draw
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define script_disable_player_input cpp_script_disable_player_input
-#endif
 // 0x432f50  Confidence: exact. Level-script cutscenes.
 void script_disable_player_input()
 {
     player_input[0] = 0;
     game_flags |= GF_NO_INPUT;
 }
-#ifdef RUST_LEVEL_LOAD
-#undef script_disable_player_input
-#endif
 
-#ifdef RUST_LEVEL_LOAD
-#define script_enable_player_input cpp_script_enable_player_input
-#endif
 // 0x432f70  Confidence: exact.
 void script_enable_player_input()
 {
     game_flags &= ~GF_NO_INPUT;
 }
-#ifdef RUST_LEVEL_LOAD
-#undef script_enable_player_input
-#endif
-#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x432f80  init_ccmd_show_hud_info_thunk (static_initializers entry 102, jmp). Confidence: exact (compiler-generated).
 // 0x432f90  init_ccmd_show_hud_info. Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_show_hud_info;
-#else
 console_command ccmd_show_hud_info("show_hud_info", "Toggles Gamewide_show_hud_info", cmd_show_hud_info);   // 0x5fbf20
-#endif   // data-to-rust
 
-#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LEVEL_LOAD
-#define cmd_show_hud_info cpp_cmd_show_hud_info
-#endif
 // 0x432fb0  Confidence: exact (the console's bool command macro). Nothing reads Gamewide_show_hud_info.
 void cmd_show_hud_info()
 {
@@ -652,23 +490,11 @@ void cmd_show_hud_info()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_LEVEL_LOAD
-#undef cmd_show_hud_info
-#endif
-#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x433070  init_ccmd_targa_thunk (static_initializers entry 103, jmp). Confidence: exact (compiler-generated).
 // 0x433080  init_ccmd_targa. Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_targa;
-#else
 console_command ccmd_targa("targa", "Toggles Print_screen_as_targa", cmd_targa);   // 0x5fbff8
-#endif   // data-to-rust
 
-#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LEVEL_LOAD
-#define cmd_targa cpp_cmd_targa
-#endif
 // 0x4330a0  Confidence: exact (the console's bool command macro).
 void cmd_targa()
 {
@@ -691,23 +517,11 @@ void cmd_targa()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_LEVEL_LOAD
-#undef cmd_targa
-#endif
-#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x433160  init_ccmd_net_stats_thunk (static_initializers entry 104, jmp). Confidence: exact (compiler-generated).
 // 0x433170  init_ccmd_net_stats. Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_net_stats;
-#else
 console_command ccmd_net_stats("net_stats", "Toggles Gamewide_show_net_stats", cmd_net_stats);   // 0x5fc008
-#endif   // data-to-rust
 
-#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LEVEL_LOAD
-#define cmd_net_stats cpp_cmd_net_stats
-#endif
 // 0x433190  Confidence: exact (the console's bool command macro). Nothing reads Gamewide_show_net_stats.
 void cmd_net_stats()
 {
@@ -730,27 +544,11 @@ void cmd_net_stats()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_LEVEL_LOAD
-#undef cmd_net_stats
-#endif
-#endif // RUST_LEVEL_LOAD_RETIRED
 
 // 0x433250  init_ccmd_gr_info_thunk (static_initializers entry 105, jmp). Confidence: exact (compiler-generated).
 // 0x433260  init_ccmd_gr_info. Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern console_command ccmd_gr_info;
-#else
 console_command ccmd_gr_info("gr_info", "Toggles Gamewide_show_gr_info", cmd_gr_info);   // 0x5fbf30
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(frame)
-#endif
 
-#ifndef RUST_LEVEL_LOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LEVEL_LOAD
-#define cmd_gr_info cpp_cmd_gr_info
-#endif
 // 0x433280  Confidence: exact (the console's bool command macro).
 void cmd_gr_info()
 {
@@ -773,7 +571,3 @@ void cmd_gr_info()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_LEVEL_LOAD
-#undef cmd_gr_info
-#endif
-#endif // RUST_LEVEL_LOAD_RETIRED

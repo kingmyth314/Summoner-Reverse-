@@ -26,11 +26,6 @@
 #include "vsdk/os/console.h"
 #include "vsdk/bmpman/bmpman.h"
 #include "engine/effects/effect_stream.h"
-#ifdef RUST_EFFECT_MEM
-// The Rust port, round 5 (src/rust/notes/effect_mem.md): the 37 ported functions are renamed cpp_<name> in their
-// windows below; modern/rust_effect_mem.cpp defines the public names. The data stays here.
-#include "engine/rust/effect_mem_rust.h"
-#endif
 
 // Original __FILE__ of this unit (literals 0x5a8770 and 0x5a88a8, not pooled).
 #define EFFECT_MEM_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\geom\\effect_mem.cpp"
@@ -41,17 +36,6 @@
 // Each initialiser below is a thunk (jmp) plus `vector constructor iterator` over the array.
 
 // 0x51bb70 init_vertex_buf_272b900. Confidence: exact.
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern vector3 vfx_mesh_verts[1820];
-extern fx_rec48 fx_rec48_array[48];
-extern fx_rec98 fx_rec98_array[384];
-extern fx_rec30 fx_rec30_array[32];
-extern fx_rec2c fx_rec2c_array[64];
-extern fx_rec4c fx_rec4c_array[128];
-extern fx_rec28 fx_rec28_array[6000];
-extern fx_recb0 fx_recb0_array[128];
-extern char effects_mem_buffer[EFFECTS_PRELOAD_SIZE + EFFECTS_CUTSCENE_SIZE];
-#else
 vector3 vfx_mesh_verts[1820];                     // 0x272b900
 // 0x51bba0 init_fx_rec48_array. Confidence: exact.
 fx_rec48 fx_rec48_array[48];                      // 0x2c7d010
@@ -73,14 +57,8 @@ fx_recb0 fx_recb0_array[128];                     // 0x27229d8
 // effects_mem_buffer and a separate 0x4c4d80 effects_stream_buffer; two adjacent arrays would give
 // the same code if the size argument were the sum.
 char effects_mem_buffer[EFFECTS_PRELOAD_SIZE + EFFECTS_CUTSCENE_SIZE];   // 0x2731450
-#endif   // data-to-rust
 // 0x51bcf0 init_effects_mempool (jmp 0x51bd00: push "Effects", 0x511240, buffer; Mempool::Mempool
 // called, not inlined). Confidence: likely (inline expansion, see the file comment).
-#ifdef RUST_DATA_ANIM_HAND   // data-to-rust
-extern Mempool effects_mempool;
-extern StringPool effects_string_pool;
-extern console_command ccmd_show_effect_mem;
-#else
 Mempool effects_mempool(effects_mem_buffer, sizeof(effects_mem_buffer), "Effects"); // 0x2c98a70
 // (decomp60: one comment line per compiler-generated function.)
 // 0x51bd20 init_effects_string_pool (call 0x51bd30, jmp 0x51bd40). Confidence: exact.
@@ -92,23 +70,8 @@ StringPool effects_string_pool;                   // 0x2c7dd98
 // 0x51bd70 init_ccmd_show_effect_mem. Confidence: exact.
 console_command ccmd_show_effect_mem("show_effect_mem", "Shows how much memory the effects system is using.",
                                      cmd_show_effect_mem); // 0x2c90a60
-#endif   // data-to-rust
-#ifdef RUST_DATA_ANIM_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(effect_mem)
-#endif
 
 // The rest in address order.
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern ubyte effect_base_slot[MAX_EFFECT_NAMES];
-extern const char *effect_base_names[MAX_EFFECT_NAMES];
-extern int effects_stream_slots[NUM_STREAM_SLOTS];
-extern char effects_string_buffer[0x3000] __asm__("vsdk_effect_mem$_ZL21effects_string_buffer");
-extern int effects_stream_slots_saved[NUM_STREAM_SLOTS];
-extern int effects_level_mem_mark;
-extern int effects_stream_slots_b_saved[NUM_BIG_SLOTS];
-extern ubyte effect_base_record_index[MAX_EFFECT_NAMES];
-#else
 ubyte effect_base_slot[MAX_EFFECT_NAMES];         // 0x2722820 node index per effect name, 0xff unknown
 const char *effect_base_names[MAX_EFFECT_NAMES];  // 0x27281d8
 int effects_stream_slots[NUM_STREAM_SLOTS];       // 0x27288b8
@@ -117,36 +80,13 @@ int effects_stream_slots_saved[NUM_STREAM_SLOTS]; // 0x272b8dc
 int effects_level_mem_mark;                       // 0x2c7dd90 Effects mempool offset after preload.rfx
 int effects_stream_slots_b_saved[NUM_BIG_SLOTS];  // 0x2c8e7b0
 ubyte effect_base_record_index[MAX_EFFECT_NAMES]; // 0x2c8e7c8 effect_bases index per name
-#endif   // data-to-rust
 static int effects_name_order[MAX_EFFECT_NAMES];  // 0x2c8e980 set to 0..439 by effects_load_bases, no reader found (label ours)
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern effect_base effect_bases[MAX_EFFECT_BASES];
-extern ubyte effect_base_stream_users[MAX_EFFECT_BASES];
-extern int effects_stream_slots_b[NUM_BIG_SLOTS];
-#else
 effect_base effect_bases[MAX_EFFECT_BASES];       // 0x2c8f060
 ubyte effect_base_stream_users[MAX_EFFECT_BASES]; // 0x2c9f1b0
 int effects_stream_slots_b[NUM_BIG_SLOTS];        // 0x2c9f270
-#endif   // data-to-rust
 static int effects_name_map[MAX_EFFECT_NAMES];    // 0x2c9f288 set to -1 by effects_load_bases, no reader found (label ours)
 // decomp60: a node pointer, not a counter (vfx_mesh_instance__render compares it with its this and
 // stores it; vfx_instance_free clears it when the node is freed). Was effects_vfx_counter_2c9f968.
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern fx_rec98 *vfx_last_mesh_instance;
-extern int effects_preload_count;
-extern int effects_stream_slot_next;
-extern int effects_stream_slot_b_next;
-extern fx_rec48 *vfx_instance_free_list;
-extern fx_rec98 *fx_rec98_free_list;
-extern fx_rec30 *fx_rec30_free_list;
-extern fx_rec2c *fx_rec2c_free_list;
-extern fx_rec4c *fx_rec4c_free_list;
-extern fx_rec28 *fx_rec28_list;
-extern fx_recb0 *fx_recb0_list;
-extern bool effects_preload_done;
-extern int effects_num_bases;
-extern int effects_num_names;
-#else
 fx_rec98 *vfx_last_mesh_instance;                 // 0x2c9f968 (label ours)
 int effects_preload_count;                        // 0x2c9f96c
 int effects_stream_slot_next;                     // 0x2c9f970
@@ -161,60 +101,26 @@ fx_recb0 *fx_recb0_list;                          // 0x2c9f990
 bool effects_preload_done;                        // 0x2c9f994 set by effects_load_preload_rfx
 int effects_num_bases;                            // 0x2c9f998
 int effects_num_names;                            // 0x2c9f99c
-#endif   // data-to-rust
 
-#if defined(RUST_PATH_ASSETS) && !(defined(RUST_PATH_ASSETS_RETIRED) && defined(RUST_DATA_ANIM_AUTO))   // else rewire/path_assets.rs
-// The Rust port, round 12 (src/rust/notes/path_assets.md): effects_load_bases' first statements on this unit's statics
-// (effects_name_order, effects_name_map, effects_string_buffer), which the Rust cannot name: the five memsets and the
-// order table, then the string pool's Init, in the C++ order. Not original code.
-extern "C" void path_assets_effects_reset_statics()
-{
-    memset(effects_stream_slots, 0xff, sizeof(effects_stream_slots));
-    memset(effects_stream_slots_b, 0xff, sizeof(effects_stream_slots_b));
-    memset(effect_base_stream_users, 0, sizeof(effect_base_stream_users));
-    memset(effects_name_map, 0xff, sizeof(effects_name_map));
-    memset(effect_base_names, 0, sizeof(effect_base_names));
-    for (unsigned int i = 0; i < MAX_EFFECT_NAMES; i++)
-        effects_name_order[i] = i;
-}
-extern "C" void path_assets_effects_string_pool_init()
-{
-    effects_string_pool.Init(effects_string_buffer, sizeof(effects_string_buffer), false);
-}
-#endif
 // Not placed: 0x2c90a70-0x2c98a6f and 0x2c98a8c-0x2c98a8f lie inside this unit's .bss; none of this
 // unit's functions uses them.
 // The mesh object's face-uv scratch array fills 0x2c98a90-0x2c9f1af (2200 x 0xc bytes) of this unit's .bss;
 // only vfx_mesh_render / vfx_mesh_instance__update_frame (another vsdk\geom unit) use it (D5110). No
 // constructor, so no initialiser.
-#ifdef RUST_DATA_ANIM_AUTO   // data-to-rust
-extern vfx_face_uv vfx_mesh_face_uvs[2200];
-#else
 vfx_face_uv vfx_mesh_face_uvs[2200];              // 0x2c98a90
-#endif   // data-to-rust
 
 // Append to a circular list given by a head pointer (NULL = empty).
 #define fx_list_append(head, rec) \
     if ((head) == NULL) { (rec)->next = (rec); (rec)->prev = (rec); (head) = (rec); } \
     else { (rec)->prev = (head)->prev; (rec)->next = (head); (head)->prev->next = (rec); (head)->prev = (rec); }
 
-#ifndef RUST_EFFECT_MEM_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EFFECT_MEM
-#define cmd_show_effect_mem cpp_cmd_show_effect_mem
-#endif
 // 0x51bd90  Confidence: exact (JMP to the empty function 0x51d240: a call that /Ob0 does not
 // expand; the function's own body was compiled out).
 void cmd_show_effect_mem()
 {
     effects_show_memory_usage();
 }
-#ifdef RUST_EFFECT_MEM
-#undef cmd_show_effect_mem
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effect_base_alloc_stream_buffer cpp_effect_base_alloc_stream_buffer
-#endif
 // 0x51bda0  Confidence: exact (the limit is a nested conditional: NEG/SBB for the big_slot choice).
 // Allocates the buffer of a streamed base and points the Effects mempool behind its aligned data.
 char *effect_base_alloc_stream_buffer(int index)
@@ -250,13 +156,7 @@ char *effect_base_alloc_stream_buffer(int index)
     b->streamed = 1;
     return buf;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effect_base_alloc_stream_buffer
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define align_up_64 cpp_align_up_64
-#endif
 // 0x51be80  Confidence: exact.
 int align_up_64(int value)
 {
@@ -266,13 +166,7 @@ int align_up_64(int value)
         return value - rem + 0x40;
     return value;
 }
-#ifdef RUST_EFFECT_MEM
-#undef align_up_64
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effect_base_finish_stream cpp_effect_base_finish_stream
-#endif
 // 0x51bea0  Confidence: exact (the two flag stores are merged into AND 0x3effffff / OR 0x81000000).
 void effect_base_finish_stream(int index)
 {
@@ -288,13 +182,7 @@ void effect_base_finish_stream(int index)
         b->resident = 1;
     }
 }
-#ifdef RUST_EFFECT_MEM
-#undef effect_base_finish_stream
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define vfx_preload_by_name cpp_vfx_preload_by_name
-#endif
 // 0x51bf20  Confidence: exact.
 int vfx_preload_by_name(const char *name)
 {
@@ -310,13 +198,7 @@ int vfx_preload_by_name(const char *name)
         return 0;
     return rfx_preload(index);
 }
-#ifdef RUST_EFFECT_MEM
-#undef vfx_preload_by_name
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define vfx_find_name cpp_vfx_find_name
-#endif
 // 0x51bf70  Confidence: exact (unsigned counter: JBE / JB against effects_num_names).
 int vfx_find_name(const char *path)
 {
@@ -334,13 +216,7 @@ int vfx_find_name(const char *path)
     }
     return -1;
 }
-#ifdef RUST_EFFECT_MEM
-#undef vfx_find_name
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define rfx_preload cpp_rfx_preload
-#endif
 // 0x51bfd0  Confidence: likely. The "AS n" checkpoints are release printf calls. `offset` lives in
 // the dead parameter slot in the binary. Sizes compare unsigned (JA / JBE).
 int rfx_preload(int index)
@@ -470,13 +346,7 @@ int rfx_preload(int index)
     effect_base_stream_users[index]++;
     return 0;
 }
-#ifdef RUST_EFFECT_MEM
-#undef rfx_preload
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effect_base_release cpp_effect_base_release
-#endif
 // 0x51c370  Confidence: exact (VC6 byte match, match31; was likely) (the saved-slot loops are pointer loops with signed compares, as VC6
 // makes of index loops). When the last cutscene base goes, the saved stream bases are reloaded and
 // the bitmaps of every resident base flagged bitmaps_pending are loaded.
@@ -513,13 +383,7 @@ void effect_base_release(int index)
         }
     }
 }
-#ifdef RUST_EFFECT_MEM
-#undef effect_base_release
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effect_base_load cpp_effect_base_load
-#endif
 // 0x51c490  Confidence: exact (version > 9 and version < 9 are two tests of one compare: two
 // source checks whose messages are compiled out).
 int effect_base_load(int index)
@@ -544,13 +408,7 @@ int effect_base_load(int index)
     effect_stream_reset();
     return 0;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effect_base_load
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_alloc_stream_slot cpp_effects_alloc_stream_slot
-#endif
 // 0x51c520  Confidence: exact. Six slots, but the index is masked with 5 (not taken modulo 6), as
 // the binary does: only slots 0, 1, 4 and 5 are ever used.
 int effects_alloc_stream_slot(int base)
@@ -577,13 +435,7 @@ int effects_alloc_stream_slot(int base)
     }
     return -1;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_alloc_stream_slot
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_find_stream_slot cpp_effects_find_stream_slot
-#endif
 // 0x51c5c0  Confidence: exact. Eight slots scanned six at a time with mask 7; the cursor is masked
 // with 5, so it only ever restarts at 0, 1, 4 or 5.
 int effects_find_stream_slot(int base)
@@ -610,37 +462,19 @@ int effects_find_stream_slot(int base)
     }
     return -1;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_find_stream_slot
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_preload_slot_ptr cpp_effects_preload_slot_ptr
-#endif
 // 0x51c660  Confidence: exact (slot * 500032 as a LEA chain, base 0x2965f10).
 char *effects_preload_slot_ptr(int slot)
 {
     return effects_stream_buffer + NUM_STREAM_SLOTS * STREAM_SLOT_SIZE + slot * BIG_SLOT_SIZE;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_preload_slot_ptr
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_stream_slot_ptr cpp_effects_stream_slot_ptr
-#endif
 // 0x51c680  Confidence: exact (slot * 250048, base 0x277d910).
 char *effects_stream_slot_ptr(int slot)
 {
     return effects_stream_buffer + slot * STREAM_SLOT_SIZE;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_stream_slot_ptr
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effect_base_queue_stream cpp_effect_base_queue_stream
-#endif
 // 0x51c6a0  Confidence: exact. *out_offset is always 0 here.
 int effect_base_queue_stream(int index, unsigned int *out_size, unsigned int *out_offset, bool queue, Mempool *pool)
 {
@@ -658,13 +492,7 @@ int effect_base_queue_stream(int index, unsigned int *out_size, unsigned int *ou
     *out_size = 0;
     return -1;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effect_base_queue_stream
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effect_get_base cpp_effect_get_base
-#endif
 // 0x51c720  Confidence: exact (VC6 byte match, match31; was likely). The node index of an effect name is cached in effect_base_slot.
 // The node pointer is loaded before the range tests, and the pointer test is signed (JLE), so the
 // pointers were compared as ints.
@@ -701,25 +529,13 @@ vfx_base *effect_get_base(int id)
     }
     return NULL;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effect_get_base
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_get_num_bases cpp_effects_get_num_bases
-#endif
 // 0x51c800  Confidence: exact.
 int effects_get_num_bases()
 {
     return effects_num_bases;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_get_num_bases
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_find_base cpp_effects_find_base
-#endif
 // 0x51c810  Confidence: exact.
 int effects_find_base(const char *name)
 {
@@ -731,13 +547,7 @@ int effects_find_base(const char *name)
     }
     return -1;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_find_base
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effect_base_set_info cpp_effect_base_set_info
-#endif
 // 0x51c860  Confidence: exact.
 void effect_base_set_info(unsigned int index, ushort num_nodes, int table_size, int size, ushort version)
 {
@@ -751,15 +561,7 @@ void effect_base_set_info(unsigned int index, ushort num_nodes, int table_size, 
         b->version = version;
     }
 }
-#ifdef RUST_EFFECT_MEM
-#undef effect_base_set_info
-#endif
-#endif // RUST_EFFECT_MEM_RETIRED
 
-#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_PATH_ASSETS
-#define effect_base_read cpp_effect_base_read
-#endif
 // 0x51c8b0  Confidence: exact (EH frame for the File destructor; the header is read into an
 // effect_base-shaped local, 0x14 bytes). The open and read failures return from inside the File block
 // (D15102): with two exits there 8966 pushes ESI at the entry, as the binary does.
@@ -785,15 +587,7 @@ void effect_base_read(unsigned int index, int *out_nodes, int *out_table_size, i
         *out_version = hdr.version;
     }
 }
-#ifdef RUST_PATH_ASSETS
-#undef effect_base_read
-#endif
-#endif // RUST_PATH_ASSETS_RETIRED
 
-#ifndef RUST_EFFECT_MEM_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EFFECT_MEM
-#define vfx_preload cpp_vfx_preload
-#endif
 // 0x51c9c0  Confidence: exact.
 vfx_base *vfx_preload(const char *name, int *out_index)
 {
@@ -805,15 +599,7 @@ vfx_base *vfx_preload(const char *name, int *out_index)
         *out_index = id;
     return effect_get_base(id);
 }
-#ifdef RUST_EFFECT_MEM
-#undef vfx_preload
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define relocate cpp_relocate
-#define effect_base effect_base_em_cpp
-#define vfx_node_entry vfx_node_entry_em_cpp
-#endif
 // 0x51c9f0  Confidence: exact (thiscall on the base record; counter unsigned, data reloaded each pass).
 void effect_base::relocate(char *base_addr, char *end)
 {
@@ -822,16 +608,7 @@ void effect_base::relocate(char *base_addr, char *end)
     for (i = 0; i < num_nodes; i++)
         ((vfx_node_entry *)data)[i].relocate(base_addr, end);
 }
-#ifdef RUST_EFFECT_MEM
-#undef relocate
-#undef effect_base
-#undef vfx_node_entry
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define relocate cpp_relocate
-#define vfx_node_entry vfx_node_entry_em_cpp
-#endif
 // 0x51ca30  Confidence: exact (vfx_node_relocate gets the two arguments swapped; their meaning is
 // not settled).
 void vfx_node_entry::relocate(char *base_addr, char *end)
@@ -839,14 +616,7 @@ void vfx_node_entry::relocate(char *base_addr, char *end)
     ptr_relocate(&base, base_addr);
     base->relocate_node(end, base_addr);
 }
-#ifdef RUST_EFFECT_MEM
-#undef relocate
-#undef vfx_node_entry
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_parse_arr_line cpp_effects_parse_arr_line
-#endif
 // 0x51ca60  Confidence: likely. Reads lines until one has a name, a known category and at least one
 // effect name; returns 0 with the names in names[0..*num], -1 at the end of the file or when a line
 // has more than MAX_ARR_NAMES names. Three separate " \r\n\t:," literals per call site (no /Gf).
@@ -896,13 +666,7 @@ int effects_parse_arr_line(File *f, int *line, char *name, int *category, unsign
     }
     return -1;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_parse_arr_line
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_reset_level cpp_effects_reset_level
-#endif
 // 0x51ccd0  Confidence: exact (memset as REP STOSD with -1; the loop runs over all 192 records).
 void effects_reset_level()
 {
@@ -919,13 +683,7 @@ void effects_reset_level()
     }
     effects_init_pools();
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_reset_level
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_init_pools cpp_effects_init_pools
-#endif
 // 0x51cd40  Confidence: exact (the first five heads stay in registers through their loops, the
 // last two are read and written in memory each pass: register pressure, same macro).
 void effects_init_pools()
@@ -969,15 +727,7 @@ void effects_init_pools()
         fx_list_append(fx_recb0_list, &fx_recb0_array[i]);
     }
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_init_pools
-#endif
-#endif // RUST_EFFECT_MEM_RETIRED
 
-#ifndef RUST_PATH_ASSETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_PATH_ASSETS
-#define effects_load_bases cpp_effects_load_bases
-#endif
 // 0x51cf60  Confidence: likely (D24701: category is not reset per line, as the binary; the parser
 // sets it before every success). Returns -1 (File destructor only, no close) when a parse fails,
 // which includes reaching the end of the file through lines without entries. The inner _stricmp
@@ -1050,29 +800,15 @@ int effects_load_bases()
     f.close();
     return 0;
 }
-#ifdef RUST_PATH_ASSETS
-#undef effects_load_bases
-#endif
-#endif // RUST_PATH_ASSETS_RETIRED
 
-#ifndef RUST_EFFECT_MEM_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EFFECT_MEM
-#define effects_show_memory_usage cpp_effects_show_memory_usage
-#endif
 // 0x51d240  Confidence: exact. Empty: its body (a memory report) is compiled out in this build.
 // Name ours (no symbol).
 void effects_show_memory_usage()
 {
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_show_memory_usage
-#endif
 
 // ---- decomp60: 0x51d250-0x51def0 -----------------------------------------------------------------
 
-#ifdef RUST_EFFECT_MEM
-#define vfx_instance_create cpp_vfx_instance_create
-#endif
 // 0x51d250  Confidence: likely. Takes an instance and, from the free pools, the base's node, light,
 // fx_rec4c, emitter (with their particles) and fx_rec2c records; each loop stops early when its pool
 // runs dry. An emitter's links are resolved to the instance's n-th fx_rec4c record. Level bases
@@ -1160,13 +896,7 @@ vfx_instance *vfx_instance_create(vfx_base *base, int a, bool flag)
         set_current_mempool(NULL);
     return vi;
 }
-#ifdef RUST_EFFECT_MEM
-#undef vfx_instance_create
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define vfx_instance_free cpp_vfx_instance_free
-#endif
 // 0x51d7b0  Confidence: exact. Every list of a live instance goes back to its pool (lights after
 // unlinking free their attached light, emitters return their particles); the last user of a streamed
 // cutscene base (not marked for the level) or of a cutscene-category base while preloads exist
@@ -1228,13 +958,7 @@ void vfx_instance_free(vfx_instance *vi)
         }
     }
 }
-#ifdef RUST_EFFECT_MEM
-#undef vfx_instance_free
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_hash_name cpp_effects_hash_name
-#endif
 // 0x51db50  Confidence: exact. The low bit of each lower-cased character shifted in from the right
 // (high word) xor the sum of the characters as written.
 int effects_hash_name(const char *name)
@@ -1250,13 +974,7 @@ int effects_hash_name(const char *name)
     }
     return (bits << 16) ^ sum;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_hash_name
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_load_preload_rfx cpp_effects_load_preload_rfx
-#endif
 // 0x51dbb0  Confidence: exact (unsigned counter; the loop runs on after a load). Loads the base named
 // "preload.rfx" once and marks the Effects mempool behind it.
 int effects_load_preload_rfx()
@@ -1275,13 +993,7 @@ int effects_load_preload_rfx()
     }
     return 0;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_load_preload_rfx
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_release_level_memory cpp_effects_release_level_memory
-#endif
 // 0x51dc20  Confidence: exact (NEG / SBB / AND for the conditional). Releases everything behind
 // preload.rfx (or the whole buffer when it is not loaded).
 void effects_release_level_memory()
@@ -1290,13 +1002,7 @@ void effects_release_level_memory()
     effects_release_range(effects_mem_buffer + effects_mempool.offset,
                           sizeof(effects_mem_buffer) - effects_mempool.offset);
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_release_level_memory
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_release_range cpp_effects_release_range
-#endif
 // 0x51dc50  Confidence: exact (JS / JGE on the offset: signed).
 void effects_release_range(char *start, int size)
 {
@@ -1311,25 +1017,13 @@ void effects_release_range(char *start, int size)
         }
     }
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_release_range
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_stub_ret1 cpp_effects_stub_ret1
-#endif
 // 0x51dca0  Confidence: exact. No caller.
 int effects_stub_ret1()
 {
     return 1;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_stub_ret1
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define vfx_all_resident cpp_vfx_all_resident
-#endif
 // 0x51dcb0  Confidence: exact. True when each of the 25 names is empty, unknown or resident. No caller;
 // it indexes effect_bases with the name index (vfx_find_name), not through effect_base_record_index.
 int vfx_all_resident(const char **names)
@@ -1342,13 +1036,7 @@ int vfx_all_resident(const char **names)
     }
     return 1;
 }
-#ifdef RUST_EFFECT_MEM
-#undef vfx_all_resident
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define vfx_load cpp_vfx_load
-#endif
 // 0x51dd00  Confidence: exact (VC6 byte match, D24700: the copy of the base's two flag bits sign-extends each
 // bit from 13 bits and masks it with ~3 / ~5, as the binary; the values are the same bits 1 and 2; the result
 // in vi, NULL when the base or the instance is missing, as the binary's shared epilogue, match31; the prefix
@@ -1392,13 +1080,7 @@ vfx_instance *vfx_load(const char *name, int a)
     }
     return vi;
 }
-#ifdef RUST_EFFECT_MEM
-#undef vfx_load
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_base_is_resident cpp_effects_base_is_resident
-#endif
 // 0x51de90  Confidence: exact. True for names that are not a base.
 bool effects_base_is_resident(const char *name)
 {
@@ -1411,13 +1093,7 @@ bool effects_base_is_resident(const char *name)
     }
     return true;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_base_is_resident
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effect_is_cutscene_base cpp_effect_is_cutscene_base
-#endif
 // 0x51dec0  Confidence: exact (the record index is a byte, so the < 0 test never fires).
 bool effect_is_cutscene_base(int name_index)
 {
@@ -1430,23 +1106,13 @@ bool effect_is_cutscene_base(int name_index)
     }
     return false;
 }
-#ifdef RUST_EFFECT_MEM
-#undef effect_is_cutscene_base
-#endif
 
-#ifdef RUST_EFFECT_MEM
-#define effects_release_cutscene_memory cpp_effects_release_cutscene_memory
-#endif
 // 0x51def0  Confidence: exact.
 void effects_release_cutscene_memory()
 {
     if (effects_preload_count)
         effects_release_range(effects_stream_buffer, EFFECTS_CUTSCENE_SIZE);
 }
-#ifdef RUST_EFFECT_MEM
-#undef effects_release_cutscene_memory
-#endif
-#endif // RUST_EFFECT_MEM_RETIRED
 
 // ---- COMDATs at the end of the object (bodies in the headers) --------------------------------------
 // 0x51df10 fx_rec48__ctor: vfx_instance's implicit constructor (vector3 at +0x30). Confidence: exact.

@@ -9,7 +9,6 @@
 // Data: .data 0x59a978-0x59aa53 ("Book of Novices", the multi.cfg strings); ".plr" (0x58a0e0) and
 // "Health Tonic" (0x593f08) are pooled copies in earlier units. .bss 0xa59a84-0xa5a29b.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include "vsdk/os/timestamp.h"
 #include "vsdk/vfile/file.h"
@@ -392,9 +391,6 @@ void mp_player_save_on_leave()
     mp_player_autosave_timer.invalidate();
 }
 
-#ifdef RUST_MP_SHARED
-#define pxo_read_config cpp_pxo_read_config
-#endif
 // 0x46da80  Confidence: exact (VC6 byte match, match11; was likely) (the clear of each string before its strcpy is read as a separate memset
 // of the field: rep stosd 0x40 each). The defaults, then multi.cfg (any path) may name the three servers.
 // Bit 1 of the flags is cleared only when the file was read.
@@ -436,7 +432,3 @@ void pxo_read_config()
         pxo_cfg.flags &= ~2;
     }
 }
-#ifdef RUST_MP_SHARED
-#undef pxo_read_config
-#endif
-#endif // RUST_MP_STUB_RETIRED

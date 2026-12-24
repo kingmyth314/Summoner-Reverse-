@@ -26,9 +26,6 @@
 #include "vsdk/localize/localize.h"
 #include "summoner/interface/interface.h"
 #include "levelscripts/conversation.h"
-#ifdef RUST_DIALOGUE
-#include "engine/rust/dialogue_rust.h"   // the Rust port's reference classes (rename windows below)
-#endif
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 #define DIALOGUE_RING      64            // records per box (the % 64 of every index)
@@ -45,16 +42,6 @@
 // definition. Confidence: exact.
 // 0x4d6720 dialogue_box__dtor (jmp dialogue_box_base__dtor): the implicit destructor of both boxes (one
 // body for the two classes, identical-code folding; the atexit helpers of both jump to it). Confidence: likely.
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern dialogue_box dialogue_text_box;
-extern dialogue_topic_list dialogue_topic_box;
-extern Color dialogue_color_blue;
-extern Color dialogue_color_green;
-extern Color dialogue_color_red;
-extern Color dialogue_color_gray;
-extern Color dialogue_color_yellow;
-extern Color dialogue_color_highlight;
-#else
 dialogue_box dialogue_text_box;                      // 0x2544408
 // 0x4d66e0 static_init_dialogue_topic_box_2545b68 /
 // 0x4d66f0 init_dialogue_topic_box_2545b68 /
@@ -80,39 +67,19 @@ Color dialogue_color_yellow(255, 255, 158, 255);     // 0x25443b8
 // 0x4d6850 static_init_color_2546194 /
 // 0x4d6860 init_color_2546194. Confidence: exact.
 Color dialogue_color_highlight(255, 255, 158, 255);  // 0x2546194
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/dialogue_box.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(dialogue_box)
-#endif
 // 0x4d6880 static_init_dialogue_more_text (jmp) /
 // 0x4d6890 init_dialogue_more_text (a dynamic store of
 // the slot address, as ai.cpp's and new_status.cpp's XSTR_SLOT tables). Confidence: likely.
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern char **dialogue_more_text;
-extern char **dialogue_end_text;
-extern int dialogue_selected_topic;
-#else
 char **dialogue_more_text = XSTR_SLOT("more", 949);  // 0x2545b58
 // 0x4d68a0 static_init_dialogue_end_text (jmp) /
 // 0x4d68b0 init_dialogue_end_text. Confidence: likely.
 char **dialogue_end_text = XSTR_SLOT("end", 950);    // 0x25443fc
 int dialogue_selected_topic;                         // 0x25443b4 (no initialiser)
-#endif   // data-to-rust
 
-#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_DIALOGUE
-#define dialogue_line dialogue_line_dl_cpp
-#define split_quotes cpp_split_quotes
-#endif
 // ---- the line records ------------------------------------------------------------------------------
 // 0x4d68c0  Confidence: exact (VC6 byte match) (the in-quote flag starts as a branch `cont || *text == '"'`; arg 5 unread).
 bool dialogue_line::split_quotes(int *count, int *lengths, int *starts, const char *text, int max, bool in_quote)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_line
-#undef split_quotes
-#endif
     bool quoted = in_quote || *text == '"';
     const char *p = text;
     const char *q;
@@ -149,17 +116,9 @@ bool dialogue_line::split_quotes(int *count, int *lengths, int *starts, const ch
     return quoted;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define layout cpp_layout
-#endif
 // 0x4d69d0  Confidence: exact (vtable 0x581c4c slot 2).
 void dialogue_box::layout()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef layout
-#endif
     int i;
 
     text_height = 0;
@@ -170,17 +129,9 @@ void dialogue_box::layout()
     }
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define alloc_label cpp_alloc_label
-#endif
 // 0x4d6a20  Confidence: exact.
 dialogue_label *dialogue_box::alloc_label()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef alloc_label
-#endif
     int i;
 
     for (i = 0; i < DIALOGUE_LABELS; i++)
@@ -189,17 +140,9 @@ dialogue_label *dialogue_box::alloc_label()
     return NULL;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define free_label cpp_free_label
-#endif
 // 0x4d6a50  Confidence: exact (the loop compares the text addresses, +1 into each label).
 void dialogue_box::free_label(char *text)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef free_label
-#endif
     int i;
 
     for (i = 0; i < DIALOGUE_LABELS; i++) {
@@ -210,17 +153,9 @@ void dialogue_box::free_label(char *text)
     }
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_list dialogue_topic_list_dl_cpp
-#define layout cpp_layout
-#endif
 // 0x4d6a90  Confidence: exact (vtable 0x581c5c slot 2).
 void dialogue_topic_list::layout()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_list
-#undef layout
-#endif
     int i;
 
     text_height = 0;
@@ -231,17 +166,9 @@ void dialogue_topic_list::layout()
     }
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_line dialogue_line_dl_cpp
-#define init cpp_init
-#endif
 // 0x4d6ad0  Confidence: exact.
 void dialogue_line::init(const char *text, int width, int kind, conversation_slot *talker)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_line
-#undef init
-#endif
     int lengths[DIALOGUE_MAX_WRAP];
     int offsets[DIALOGUE_MAX_WRAP];
 
@@ -262,10 +189,6 @@ void dialogue_line::init(const char *text, int width, int kind, conversation_slo
         height = gr_get_font_height(-1);
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_line dialogue_line_dl_cpp
-#define draw cpp_draw
-#endif
 // 0x4d6b80  Confidence: exact (D21004; m-1020 w11, D12008: kind 0 apart, then a switch for the colour of kinds
 // 1 / 2 and one loop; the line y hoisted; kinds 1 and 2 share the drawing loop after their colour, tail-merged
 // here from two cases; the line loop runs on a down-counter).
@@ -274,10 +197,6 @@ void dialogue_line::init(const char *text, int width, int kind, conversation_slo
 // x = 0 before line_y (the binary's xor after the line_y add).
 void dialogue_line::draw(int scroll)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_line
-#undef draw
-#endif
     char wrapped[DIALOGUE_MAX_WRAP][100];
     char segment[100];
     int lengths[DIALOGUE_MAX_WRAP];
@@ -334,17 +253,9 @@ void dialogue_line::draw(int scroll)
     }
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_entry dialogue_topic_entry_dl_cpp
-#define init cpp_init
-#endif
 // 0x4d6de0  Confidence: exact (tests the topic's name, wraps its text).
 void dialogue_topic_entry::init(conversation_topic *topic, int width, int state)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_entry
-#undef init
-#endif
     int lengths[DIALOGUE_MAX_WRAP];
     int offsets[DIALOGUE_MAX_WRAP];
 
@@ -360,10 +271,6 @@ void dialogue_topic_entry::init(conversation_topic *topic, int width, int state)
         height = gr_get_font_height(-1);
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_entry dialogue_topic_entry_dl_cpp
-#define draw cpp_draw
-#endif
 // 0x4d6e70  Confidence: exact (D21003; m-1020 w11, D12008: the colour as an if / else of two calls; jump table
 // 0x4d70d8 for states 3-6; the per-case locals). The "more" and
 // "end" buttons test the mouse against the topic box's top left and the text size, and the bottom test
@@ -373,10 +280,6 @@ void dialogue_topic_entry::init(conversation_topic *topic, int width, int state)
 // the wrap width copied into an int local before gr_split_str (its operand registers).
 void dialogue_topic_entry::draw(int scroll)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_entry
-#undef draw
-#endif
     char wrapped[DIALOGUE_MAX_WRAP][100];
     int lengths[DIALOGUE_MAX_WRAP];
     int offsets[DIALOGUE_MAX_WRAP];
@@ -443,15 +346,8 @@ void dialogue_topic_entry::draw(int scroll)
     }
     }
 }
-#endif // RUST_DIALOGUE_RETIRED
 
 // ---- the boxes ------------------------------------------------------------------------------------
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_CD(dialogue_box_base)
-#define dialogue_box_base dialogue_box_base_ol_cpp
-#endif
 // 0x4d70f0  Confidence: exact (VC6 byte match) (+0x20 / +0x24 are not cleared here; the stores follow the timer's
 // constructor and the vtable store, as the compiler orders them).
 dialogue_box_base::dialogue_box_base()
@@ -469,39 +365,17 @@ dialogue_box_base::dialogue_box_base()
 dialogue_box_base::~dialogue_box_base()
 {
 }
-#ifdef RUST_OBJECT_LIFE
-#undef dialogue_box_base
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_DIALOGUE
-#define dialogue_box_base dialogue_box_base_dl_cpp
-#define reset cpp_reset
-#endif
 // 0x4d7140 dialogue_box_base__reset  Confidence: exact (slot 0 of the base vtable).
 void dialogue_box_base::reset()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box_base
-#undef reset
-#endif
     scroll = 0;
     scroll_target = 0;
     text_height = 0;
     first = 0;
     count = 0;
 }
-#endif // RUST_DIALOGUE_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_C(dialogue_box)
-OL_REF_C(dialogue_topic_list)
-#define dialogue_box dialogue_box_ol_cpp
-#define dialogue_topic_list dialogue_topic_list_ol_cpp
-#endif
 // 0x4d66a0  Confidence: exact (the line records' implicit constructors store only their vtable; the labels'
 // clear the two bytes).
 dialogue_box::dialogue_box()
@@ -512,24 +386,10 @@ dialogue_box::dialogue_box()
 dialogue_topic_list::dialogue_topic_list()
 {
 }
-#ifdef RUST_OBJECT_LIFE
-#undef dialogue_box
-#undef dialogue_topic_list
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_DIALOGUE
-#define dialogue_box_base dialogue_box_base_dl_cpp
-#define set_rect cpp_set_rect
-#endif
 // 0x4d7160  Confidence: exact (virtual reset through the vtable).
 void dialogue_box_base::set_rect(int x, int y, int w, int lines)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box_base
-#undef set_rect
-#endif
     this->x = x;
     this->y = y;
     this->w = w;
@@ -537,19 +397,11 @@ void dialogue_box_base::set_rect(int x, int y, int w, int lines)
     reset();
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define add_text cpp_add_text
-#endif
 // 0x4d7190  Confidence: exact (VC6 byte match, m-1020b w8, D13201: one `return NULL` at the end of the label branch,
 // reached by a goto from the ring-full path: the binary shares that block). (The two ring-full paths; the talker is not passed when the ring is full
 // - game bug, NOTES).
 dialogue_line *dialogue_box::add_text(const char *text, int kind, bool spacer, conversation_slot *talker)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef add_text
-#endif
     dialogue_line *l;
     dialogue_label *lb;
 
@@ -608,18 +460,10 @@ fail:
     return l;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define first_visible_line cpp_first_visible_line
-#endif
 // 0x4d7410  Confidence: exact (VC6 8966: the ring index as (first + i) % 64 and line[idx] fields, D7700).
 // Returns the position in the ring order, not the ring index.
 int dialogue_box::first_visible_line()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef first_visible_line
-#endif
     int top_y = -(int)scroll;
     int i;
 
@@ -631,19 +475,11 @@ int dialogue_box::first_visible_line()
     return -1;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define last_visible_line cpp_last_visible_line
-#endif
 // 0x4d7480  Confidence: exact (VC6 byte match, D17703; was likely: an EBX / EBP swap, D7702) (the page height
 // `gr_get_font_height(-1) * lines` in its own local, the scroll subtracted in a second statement). Returns the
 // ring index of the last line that starts above the bottom.
 int dialogue_box::last_visible_line()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef last_visible_line
-#endif
     int page = gr_get_font_height(-1) * lines;
     int bottom = page - (int)scroll;
     int last = -1;
@@ -658,19 +494,11 @@ int dialogue_box::last_visible_line()
     return last;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define scroll_next_page cpp_scroll_next_page
-#endif
 // 0x4d74f0  Confidence: exact (VC6 byte match, m-1020 w11, D12007: the lower bound is computed once into a local
 // before the max macro; the binary calls gr_get_font_height twice, not three times; min / max as the vsdk.h
 // macros: inline compares, no imin / imax calls).
 void dialogue_box::scroll_next_page()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef scroll_next_page
-#endif
     int i;
 
     scroll_target = (int)scroll - gr_get_font_height(-1) * lines;
@@ -688,33 +516,17 @@ void dialogue_box::scroll_next_page()
     }
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define line_fits cpp_line_fits
-#endif
 // 0x4d7600  Confidence: exact (VC6 byte match) (operand order of the sum).
 bool dialogue_box::line_fits(int i)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef line_fits
-#endif
     dialogue_line *l = &line[i];
     int visible = gr_get_font_height(-1) * lines;
     return (int)scroll + l->height + l->top <= visible;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define reset cpp_reset
-#endif
 // 0x4d7650 dialogue_box__reset  Confidence: exact (slot 0 of the text box vtable).
 void dialogue_box::reset()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef reset
-#endif
     int i;
 
     dialogue_box_base::reset();
@@ -722,18 +534,10 @@ void dialogue_box::reset()
         label[i].clear();
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_box dialogue_box_dl_cpp
-#define draw cpp_draw
-#endif
 // 0x4d7680  Confidence: likely (the float expression forms). The visibility test compares the box height
 // with the scroll, not with the line's top (always true while scroll <= 0); the clip hides the rest.
 void dialogue_box::draw()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_box
-#undef draw
-#endif
     int cx, cy, cw, ch;
     int i;
 
@@ -774,18 +578,10 @@ void dialogue_box::draw()
     gr::set_clip(cx, cy, cw, ch);
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_list dialogue_topic_list_dl_cpp
-#define add cpp_add
-#endif
 // 0x4d7800  Confidence: exact (VC6 byte match, m-1020 w11, D12005: if / else with one layout() and return
 // after both branches; the binary duplicates the tail).
 dialogue_topic_entry *dialogue_topic_list::add(conversation_topic *topic, int kind)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_list
-#undef add
-#endif
     dialogue_topic_entry *e;
 
     if (count == DIALOGUE_RING) {
@@ -803,62 +599,30 @@ dialogue_topic_entry *dialogue_topic_list::add(conversation_topic *topic, int ki
     return e;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_list dialogue_topic_list_dl_cpp
-#define item_visible cpp_item_visible
-#endif
 // 0x4d78b0  Confidence: exact (VC6 byte match) (returns through EAX = 1 / 0).
 bool dialogue_topic_list::item_visible(int item)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_list
-#undef item_visible
-#endif
     dialogue_topic_entry *e = &entry[item];
     int bottom = (int)scroll + e->height + e->top;
 
     return bottom > 0 && bottom <= gr_get_font_height(-1) * lines;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_list dialogue_topic_list_dl_cpp
-#define item_y cpp_item_y
-#endif
 // 0x4d7900  Confidence: exact.
 int dialogue_topic_list::item_y(int item)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_list
-#undef item_y
-#endif
     return (int)scroll + entry[item].top;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_list dialogue_topic_list_dl_cpp
-#define reset cpp_reset
-#endif
 // 0x4d7920 dialogue_topic_list__reset  Confidence: exact (slot 0 of the topic list vtable: jmp 0x4d7140).
 void dialogue_topic_list::reset()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_list
-#undef reset
-#endif
     dialogue_box_base::reset();
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_list dialogue_topic_list_dl_cpp
-#define draw cpp_draw
-#endif
 // 0x4d7930  Confidence: likely (as dialogue_box::draw over the topic entries).
 void dialogue_topic_list::draw()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_list
-#undef draw
-#endif
     int cx, cy, cw, ch;
     int i;
 
@@ -897,67 +661,36 @@ void dialogue_topic_list::draw()
     gr::set_clip(cx, cy, cw, ch);
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_box_reset cpp_dialogue_topic_box_reset
-#endif
 // ---- free helpers ----------------------------------------------------------------------------------
 // 0x4d7ab0  Confidence: exact (mov ecx, box; jmp 0x4d7920: a direct call of the topic list's reset).
 void dialogue_topic_box_reset()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_box_reset
-#endif
     dialogue_topic_box.reset();
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_topic_box_add_kind3 cpp_dialogue_topic_box_add_kind3
-#endif
 // 0x4d7ac0  Confidence: exact.
 int dialogue_topic_box_add_kind3(conversation_topic *topic)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_topic_box_add_kind3
-#endif
     dialogue_topic_box.add(topic, 3);
     return 0;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_screen_open cpp_dialogue_screen_open
-#endif
 // 0x4d7ae0  Confidence: exact (VC6 byte match) (the name goes through a local copy of the argument whose address is passed:
 // `mov [esp+0xc], eax` stores it back into its own slot).
 void dialogue_screen_open(const char *name)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_screen_open
-#endif
     const char *arg = name;
     interface_set_screen(13, &arg);
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_screen_close cpp_dialogue_screen_close
-#endif
 // 0x4d7b00  Confidence: exact.
 void dialogue_screen_close()
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_screen_close
-#endif
     interface_set_screen(0, 0);
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_show_line cpp_dialogue_show_line
-#endif
 // 0x4d7b10  Confidence: exact.
 void dialogue_show_line(const char *text, int kind, conversation_slot *talker)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_show_line
-#endif
     dialogue_text_box.add_text(text, kind, true, talker);
 }
-#endif // RUST_DIALOGUE_RETIRED

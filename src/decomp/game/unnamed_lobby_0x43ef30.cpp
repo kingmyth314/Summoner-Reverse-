@@ -12,7 +12,6 @@
 // The .data starts with a variable after the menu unit's literals, which is where a new object begins
 // (each object's .data is its variables, then its literals); see NOTES.md.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -440,4 +439,3 @@ void state_mp_charselect_enter()
 {
     interface_set_screen(16, 0);
 }
-#endif // RUST_MP_STUB_RETIRED

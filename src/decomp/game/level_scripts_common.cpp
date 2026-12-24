@@ -58,44 +58,6 @@
 #define LEVEL_SCRIPTS_COMMON_FILE "D:\\projects\\Summoner\\pccode\\levelscripts\\Scripts\\level_scripts_common.cpp"
 
 // ---- .data (0x59e0e8-) -----------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern const char *level_trigger_type_names[2];
-extern const char *level_trigger_id_names[3];
-extern bool Do_frame_callback;
-extern lc_entry lc_entries[50];
-extern float level_fog_near;
-extern void (*level_script_init_fn)();
-extern int level_shopkeeper_count;
-extern const char *level_pending_exit_name;
-extern void (*level_script_frame_fn)();
-extern void (*cutscene_done_callback)();
-extern int level_music;
-extern char *level_exit_trigger;
-extern level_effect level_effects[MAX_LEVEL_EFFECTS];
-extern float level_fog_far;
-extern void (*level_script_action_fn)(dialogue_action *action);
-extern int level_exit_trigger_index;
-extern int level_trigger_count;
-extern int level_unk_2490c78;
-extern shopkeeper level_shopkeepers[MAX_LEVEL_SHOPKEEPERS];
-extern int level_effect_count;
-extern level_trigger level_triggers[MAX_LEVEL_TRIGGERS];
-extern unsigned int level_exit_block_flags;
-extern void (*level_script_leave_fn)();
-extern int level_ambient_count;
-extern bool game_frozen;
-extern char (*level_script_use_fn)(const char *name);
-extern void *level_script_unk14_fn;
-extern int lc_entry_count;
-extern script_avoid_spline script_avoid_splines[MAX_SCRIPT_AVOID_SPLINES];
-extern shop_item level_shop_items[MAX_LEVEL_SHOP_ITEMS];
-extern int level_shop_item_count;
-extern void (*cutscene_saved_frame_fn)();
-extern bool level_script_restarting;
-extern bool Dont_load_fx;
-extern bool No_cutscenes;
-extern level_ambient level_ambients[0x80];
-#else
 const char *level_trigger_type_names[2] = { "spline", "location" };          // 0x59e0e8 (name ours)
 const char *level_trigger_id_names[3] = { "load level", "boss", "sound" };   // 0x59e0f0 (name ours)
 bool Do_frame_callback = true;                                               // 0x59e0fc
@@ -143,37 +105,20 @@ bool No_cutscenes;                                   // 0x2493a16
 // constructor is inline and empty (vector3 members). Which object is a guess: level_ambients (its records
 // hold a vector3); see NOTES.
 level_ambient level_ambients[0x80];                  // 0x2490458
-#endif   // data-to-rust
 
 // 0x4ca720 static_init_level_script_timer (jmp 0x4ca730). Confidence: exact.
 // 0x4ca730 init_level_script_timer (mov ecx, 0x24902a8; jmp GameTimer__GameTimer). Confidence: exact.
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern GameTimer level_music_stop_timer;
-#else
 GameTimer level_music_stop_timer;                    // 0x24902a8
-#endif   // data-to-rust
 
 // 0x4ca740 static_init_empty_4ca750 (jmp 0x4ca750). Confidence: unsure.
 // 0x4ca750 init_empty_4ca750 (ret). Confidence: unsure. The second empty initialiser; guessed to be the
 // vector3 level_exit_return_pos (see NOTES).
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern vector3 level_exit_return_pos;
-#else
 vector3 level_exit_return_pos;                       // 0x2493a08
-#endif   // data-to-rust
 
 // 0x4ca760 static_init_ccmd_dont_load_fx (jmp). Confidence: exact.
 // 0x4ca770 init_ccmd_dont_load_fx. Confidence: exact.
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern console_command ccmd_dont_load_fx;
-#else
 console_command ccmd_dont_load_fx("dont_load_fx", "Toggles Dont_load_fx", cmd_dont_load_fx);   // 0x2490c80
-#endif   // data-to-rust
 
-#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LS_COMMON
-#define cmd_dont_load_fx cpp_cmd_dont_load_fx
-#endif
 // 0x4ca790  Confidence: exact. The console's bool command (as cmd_Preparse_scripts in level_scripts.cpp);
 // the help names the command, then the variable.
 void cmd_dont_load_fx()
@@ -197,24 +142,12 @@ void cmd_dont_load_fx()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef cmd_dont_load_fx
-#endif
-#endif // RUST_LS_COMMON_RETIRED
 
 // 0x4ca850 static_init_ccmd_do_frame_callback (jmp). Confidence: exact.
 // 0x4ca860 init_ccmd_do_frame_callback. Confidence: exact.
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern console_command ccmd_do_frame_callback;
-#else
 console_command ccmd_do_frame_callback("do_frame_callback", "Toggles Do_frame_callback",
                                        cmd_do_frame_callback);   // 0x2490c68
-#endif   // data-to-rust
 
-#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LS_COMMON
-#define cmd_do_frame_callback cpp_cmd_do_frame_callback
-#endif
 // 0x4ca880  Confidence: exact.
 void cmd_do_frame_callback()
 {
@@ -237,24 +170,12 @@ void cmd_do_frame_callback()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef cmd_do_frame_callback
-#endif
-#endif // RUST_LS_COMMON_RETIRED
 
 // 0x4ca940 static_init_ccmd_eax_save_props (jmp). Confidence: exact.
 // 0x4ca950 init_ccmd_eax_save_props. Confidence: exact.
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern console_command ccmd_eax_save_props;
-#else
 console_command ccmd_eax_save_props("eax_save_props", "Saves the EAX properties to disk",
                                     cmd_eax_save_props);   // 0x24902b8
-#endif   // data-to-rust
 
-#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LS_COMMON
-#define cmd_eax_save_props cpp_cmd_eax_save_props
-#endif
 // 0x4ca970  Confidence: exact (VC6 byte match) (the order of the three buffers in the frame: message at +0, name +0x40,
 // path +0x80).
 void cmd_eax_save_props()
@@ -273,13 +194,7 @@ void cmd_eax_save_props()
         print_to_console(msg, 0);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef cmd_eax_save_props
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_check_triggers cpp_level_check_triggers
-#endif
 // 0x4caa00  Confidence: exact (VC6 byte match, m-1020d w3: the squared distance in a local before the radius
 // test, and the exit name stored before the trigger index, D15702). Runs while no exit is pending: a crossed spline trigger
 // or an entered radius trigger either calls the level's use handler (LEVEL_TRIGGER_SCRIPT_USE) or becomes
@@ -377,13 +292,7 @@ void level_check_triggers()
     }
     game_frozen = false;
 }
-#ifdef RUST_LS_COMMON
-#undef level_check_triggers
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_trigger_point_left_of_line cpp_level_trigger_point_left_of_line
-#endif
 // 0x4caed0  Confidence: exact (VC6 byte match, D19301: the segment is a pf_edge, whose 8 bytes after a / b are
 // the binary's unused frame top, 0x28 against seg2d's 0x20). The previous position is passed but not read.
 int level_trigger_point_left_of_line(s3d_named_path *path, const vector3 *prev, const vector3 *cur)
@@ -398,13 +307,7 @@ int level_trigger_point_left_of_line(s3d_named_path *path, const vector3 *prev, 
     p.from_xz(cur);
     return seg2d_point_left_of(&p, &seg, 0) != 0;
 }
-#ifdef RUST_LS_COMMON
-#undef level_trigger_point_left_of_line
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_find_player_starts cpp_level_find_player_starts
-#endif
 // 0x4caf40  Confidence: exact. The "$player<entry>-NN" markers, else the plain "$playerNN" ones. The
 // final check reads level_player_starts[4] (the loop counter after the loop), which is level_entry_point
 // (>= 1), so the error never fires (game bug, NOTES).
@@ -430,13 +333,7 @@ void level_find_player_starts()
         VSDK_ERROR(LEVEL_SCRIPTS_COMMON_FILE, 1462, string_buffer);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef level_find_player_starts
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_place_party_at_starts cpp_script_place_party_at_starts
-#endif
 // 0x4cb010  Confidence: exact.
 void script_place_party_at_starts()
 {
@@ -450,13 +347,7 @@ void script_place_party_at_starts()
     }
     camera_reset_to_player(0);
 }
-#ifdef RUST_LS_COMMON
-#undef script_place_party_at_starts
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_script_restart cpp_level_script_restart
-#endif
 // 0x4cb060  Confidence: exact (D12105: the door loop through a door_info pointer). The level's
 // leave and init hooks run again, every character with a start navpoint goes back to it with its script
 // restarted, the doors close, the containers and the level items come back, and the avoid splines are
@@ -533,13 +424,7 @@ void level_script_restart()
         if (script_avoid_splines[i].key != -1)
             avoid_spline_free(script_avoid_splines[i].spline);
 }
-#ifdef RUST_LS_COMMON
-#undef level_script_restart
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_script_reload cpp_level_script_reload
-#endif
 // 0x4cb350  Confidence: exact. Every object but the party members (type 7) is deinitialised, then the
 // level is reparsed (script editor).
 void level_script_reload()
@@ -555,13 +440,7 @@ void level_script_reload()
     level_script_restarting = false;
     level_session_time = 0.0f;
 }
-#ifdef RUST_LS_COMMON
-#undef level_script_reload
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_script_reparse cpp_level_script_reparse
-#endif
 // 0x4cb3a0  Confidence: exact.
 void level_script_reparse()
 {
@@ -588,15 +467,7 @@ void level_script_reparse()
     level_find_player_starts();
     script_avoid_splines_reset();
 }
-#ifdef RUST_LS_COMMON
-#undef level_script_reparse
-#endif
-#endif // RUST_LS_COMMON_RETIRED
 
-#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_TABLES_LEVELS
-#define level_items_parse_table cpp_level_items_parse_table
-#endif
 // 0x4cb430  Confidence: exact (VC6 byte match, m-1019 w3; was likely; one shared text buffer; the two messages are only formatted, never shown).
 // The "#Level:" section of the current level: every record is kept; the ones of the current script whose
 // savegame entry is still there are placed at their navpoint (hidden while their +Event: flag is clear).
@@ -662,15 +533,7 @@ void level_items_parse_table()
                 "level_items.tbl");
     }
 }
-#ifdef RUST_TABLES_LEVELS
-#undef level_items_parse_table
-#endif
-#endif // RUST_TABLES_LEVELS_RETIRED
 
-#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_TABLES_LEVELS
-#define level_parse_table cpp_level_parse_table
-#endif
 // 0x4cb7b0  Confidence: likely (the buffers of the automap and fog parts; the "+Distance:" loop is a
 // do-while here, the binary repeats its first statements at the loop end). <level>.tbl when it exists and
 // the level is not restarting: #Effects, #Ambient Sounds, #Triggers, #Shopkeepers, #Automap, #Fog; then the
@@ -859,15 +722,7 @@ void level_parse_table()
     }
     level_create_world_effects();
 }
-#ifdef RUST_TABLES_LEVELS
-#undef level_parse_table
-#endif
-#endif // RUST_TABLES_LEVELS_RETIRED
 
-#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LS_COMMON
-#define level_parse_ambient cpp_level_parse_ambient
-#endif
 // 0x4cc010  Confidence: exact (VC6 byte match) (the order of the three buffers). "$Ambient:" name sound p1 p2 p3 [delay]:
 // the rest of the line is the repeat delay in seconds (none or "%f"); the position is a script navpoint
 // or a level-file marker.
@@ -900,13 +755,7 @@ void level_parse_ambient(TextFile *tf)
             sprintf(string_buffer, "Ambient sound navpoint not found: %s\n", name);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef level_parse_ambient
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_parse_trigger cpp_level_parse_trigger
-#endif
 // 0x4cc190  Confidence: exact (VC6 byte match) (the running record pointer; the "default" case leaves the slot counted).
 // "$Trigger:" name [+Multi] +Id: (load level | boss | sound); load level: [+Script:] [+RefName:];
 // [+Index:] +Type: (spline: [+Spline name:] | location: +Location: +Radius:) [+Plane:]. A trigger whose path
@@ -983,13 +832,7 @@ void level_parse_trigger(TextFile *tf)
         }
     }
 }
-#ifdef RUST_LS_COMMON
-#undef level_parse_trigger
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_parse_shopkeeper cpp_level_parse_shopkeeper
-#endif
 // 0x4cc4d0  Confidence: likely (D14205: closer; D22000: the type test written again before the sell / buy branches,
 // `else if (type == -1)` holding the unknown-item message, so 8966 threads the tests and places that block
 // between the sell and buy scans as the binary does; D24400: the name test before the price read, indexing
@@ -1080,13 +923,7 @@ void level_parse_shopkeeper(TextFile *tf)
             shop_inventory_sort(s->buy, s->num_buy);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef level_parse_shopkeeper
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_script_init cpp_level_script_init
-#endif
 // 0x4cc7e0  Confidence: exact (VC6 byte match) (the clamps as max / min). The level's init hook, the lc entries' "used"
 // bit from the savegame; on a fresh entry the monsters' levels: single player 0.8-1.2 times the current
 // character's level, capped by the script's +Levelcap: (characters above the player keep theirs);
@@ -1174,13 +1011,7 @@ void level_script_init(bool scale_levels)
             machival_combat_enabled = true;
     }
 }
-#ifdef RUST_LS_COMMON
-#undef level_script_init
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_script_frame cpp_level_script_frame
-#endif
 // 0x4ccab0  Confidence: exact. The level music starts 900 ms after the parse; the triggers and the level's
 // frame hook run while no cutscene (flag or script) plays.
 void level_script_frame()
@@ -1200,13 +1031,7 @@ void level_script_frame()
             level_script_frame_fn();
     }
 }
-#ifdef RUST_LS_COMMON
-#undef level_script_frame
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_ambient_sounds_frame cpp_level_ambient_sounds_frame
-#endif
 // 0x4ccb40  Confidence: exact.
 void level_ambient_sounds_frame()
 {
@@ -1216,13 +1041,7 @@ void level_ambient_sounds_frame()
     for (i = 0; i < level_ambient_count; i++)
         sound_emitter_update_position(level_ambients[i].emitter, &level_ambients[i].pos, &vel, 1.75f);
 }
-#ifdef RUST_LS_COMMON
-#undef level_ambient_sounds_frame
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_script_entries_frame cpp_level_script_entries_frame
-#endif
 // 0x4ccba0  Confidence: exact (VC6 byte match) (the two `== true` tests). Each live script object advances to its next
 // action when its character is free (not suspended, not in a cutscene, no pending goal) and the current
 // action has completed; an object whose character is gone is freed.
@@ -1251,26 +1070,14 @@ void level_script_entries_frame()
             script_entry_advance(so, c);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef level_script_entries_frame
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_character_has_pending_goal cpp_script_character_has_pending_goal
-#endif
 // 0x4ccc50  Confidence: exact.
 bool script_character_has_pending_goal(Character *c)
 {
     bool r = c->ai.has_goal_without_flag20() == true;
     return r;
 }
-#ifdef RUST_LS_COMMON
-#undef script_character_has_pending_goal
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_script_leave cpp_level_script_leave
-#endif
 // 0x4ccc70  Confidence: exact. Removing the ambients by index while the table compacts frees only every
 // other emitter (game bug, NOTES).
 void level_script_leave()
@@ -1299,13 +1106,7 @@ void level_script_leave()
     if (level_script_leave_fn)
         level_script_leave_fn();
 }
-#ifdef RUST_LS_COMMON
-#undef level_script_leave
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_apply_pending_change cpp_level_apply_pending_change
-#endif
 // 0x4ccd10  Confidence: exact. Once the exit is confirmed (game_frozen): the trigger's level becomes the
 // current one with its script and entry point; the multiplayer host announces it.
 void level_apply_pending_change()
@@ -1322,13 +1123,7 @@ void level_apply_pending_change()
             gameseq_set_state(4);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef level_apply_pending_change
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_cutscene_done cpp_script_cutscene_done
-#endif
 // 0x4ccdf0  Confidence: exact.
 void script_cutscene_done()
 {
@@ -1338,27 +1133,11 @@ void script_cutscene_done()
             cutscene_done_callback();
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_cutscene_done
-#endif
-#endif // RUST_LS_COMMON_RETIRED
 
 // 0x4cce10 static_init_ccmd_No_cutscenes (jmp). Confidence: exact.
 // 0x4cce20 init_ccmd_No_cutscenes. Confidence: exact.
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern console_command ccmd_No_cutscenes;
-#else
 console_command ccmd_No_cutscenes("No_cutscenes", "Toggles No_cutscenes", cmd_No_cutscenes);   // 0x2490c90
-#endif   // data-to-rust
-#ifdef RUST_DATA_LEVELS_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_level_scripts_common (src/rust/pathfinding/src/startup/level_scripts_common.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(level_scripts_common)
-#endif
 
-#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LS_COMMON
-#define cmd_No_cutscenes cpp_cmd_No_cutscenes
-#endif
 // 0x4cce40  Confidence: exact.
 void cmd_No_cutscenes()
 {
@@ -1381,13 +1160,7 @@ void cmd_No_cutscenes()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef cmd_No_cutscenes
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_play_cutscene cpp_script_play_cutscene
-#endif
 // 0x4ccf00  Confidence: exact. Nothing happens without a living party member; with No_cutscenes or in
 // multiplayer the continuation runs at once; else the level's frame hook is parked until the cutscene ends.
 void script_play_cutscene(const char *name, void (*done)())
@@ -1409,13 +1182,7 @@ void script_play_cutscene(const char *name, void (*done)())
     } else if (done)
         done();
 }
-#ifdef RUST_LS_COMMON
-#undef script_play_cutscene
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_trigger_set_exit cpp_level_trigger_set_exit
-#endif
 // 0x4ccf90  Confidence: exact.
 void level_trigger_set_exit(const char *name, const char *script)
 {
@@ -1425,13 +1192,7 @@ void level_trigger_set_exit(const char *name, const char *script)
         if (!_stricmp(name, level_triggers[i].name) && (!script || !_stricmp(script, level_triggers[i].script)))
             level_triggers[i].flags &= ~LEVEL_TRIGGER_SCRIPT_USE;
 }
-#ifdef RUST_LS_COMMON
-#undef level_trigger_set_exit
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_trigger_set_script_use cpp_level_trigger_set_script_use
-#endif
 // 0x4ccff0  Confidence: exact.
 void level_trigger_set_script_use(const char *name, const char *script)
 {
@@ -1446,13 +1207,7 @@ void level_trigger_set_script_use(const char *name, const char *script)
     if (!found)
         printf("Loadarea or table file trigger missing!\n");
 }
-#ifdef RUST_LS_COMMON
-#undef level_trigger_set_script_use
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_trigger_set_exit_by_refname cpp_level_trigger_set_exit_by_refname
-#endif
 // 0x4cd060  Confidence: exact.
 void level_trigger_set_exit_by_refname(const char *ref_name)
 {
@@ -1465,13 +1220,7 @@ void level_trigger_set_exit_by_refname(const char *ref_name)
         }
     printf("Loadarea or table file trigger missing!\n");
 }
-#ifdef RUST_LS_COMMON
-#undef level_trigger_set_exit_by_refname
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_trigger_set_script_use_by_refname cpp_level_trigger_set_script_use_by_refname
-#endif
 // 0x4cd0c0  Confidence: exact.
 void level_trigger_set_script_use_by_refname(const char *ref_name)
 {
@@ -1484,13 +1233,7 @@ void level_trigger_set_script_use_by_refname(const char *ref_name)
         }
     printf("Loadarea or table file trigger missing!\n");
 }
-#ifdef RUST_LS_COMMON
-#undef level_trigger_set_script_use_by_refname
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_trigger_trip cpp_level_trigger_trip
-#endif
 // 0x4cd120  Confidence: exact (VC6 byte match, m-1019 w3; was likely; the bool is kept in AL across the loop, so it is a local; the function has
 // no result: the caller ignores EAX). The boss / sound triggers (id != 0) only: a radius trigger fires once
 // (LEVEL_TRIGGER_TRIPPED), a spline trigger every time it is crossed.
@@ -1535,13 +1278,7 @@ void level_trigger_trip(obj *o, int *out_id, int *out_index)
     *out_id = -1;
     *out_index = -1;
 }
-#ifdef RUST_LS_COMMON
-#undef level_trigger_trip
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_ambient_add cpp_level_ambient_add
-#endif
 // 0x4cd250  Confidence: exact.
 void level_ambient_add(int sound, const vector3 *pos, int delay_ms)
 {
@@ -1552,13 +1289,7 @@ void level_ambient_add(int sound, const vector3 *pos, int delay_ms)
             level_ambient_count++;
     }
 }
-#ifdef RUST_LS_COMMON
-#undef level_ambient_add
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_ambient_remove cpp_level_ambient_remove
-#endif
 // 0x4cd2c0  Confidence: exact.
 void level_ambient_remove(int index)
 {
@@ -1570,13 +1301,7 @@ void level_ambient_remove(int index)
         level_ambients[i] = level_ambients[i + 1];
     level_ambient_count--;
 }
-#ifdef RUST_LS_COMMON
-#undef level_ambient_remove
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_ambient_find_at cpp_level_ambient_find_at
-#endif
 // 0x4cd330  Confidence: exact (VC6 byte match, m-1019 w3; was likely).
 int level_ambient_find_at(const vector3 *pos)
 {
@@ -1588,13 +1313,7 @@ int level_ambient_find_at(const vector3 *pos)
     }
     return -1;
 }
-#ifdef RUST_LS_COMMON
-#undef level_ambient_find_at
-#endif
 
-#ifdef RUST_LS_COMMON
-#define lc_entry_add cpp_lc_entry_add
-#endif
 // 0x4cd390  Confidence: exact (VC6 byte match, match27; was likely: the flags byte stored before the
 // name's strcpy, which 8966 schedules into the copy; two copies of the record set-up: the reused slot and
 // the appended one).
@@ -1615,13 +1334,7 @@ void lc_entry_add(lobj *object)
     strcpy(lc_entries[lc_entry_count].name, "");
     lc_entries[lc_entry_count++].gold = 0;
 }
-#ifdef RUST_LS_COMMON
-#undef lc_entry_add
-#endif
 
-#ifdef RUST_LS_COMMON
-#define lc_entry_clear cpp_lc_entry_clear
-#endif
 // 0x4cd470  Confidence: exact.
 void lc_entry_clear(lobj *object)
 {
@@ -1633,13 +1346,7 @@ void lc_entry_clear(lobj *object)
             return;
         }
 }
-#ifdef RUST_LS_COMMON
-#undef lc_entry_clear
-#endif
 
-#ifdef RUST_LS_COMMON
-#define lc_entry_exists cpp_lc_entry_exists
-#endif
 // 0x4cd4b0  Confidence: exact.
 bool lc_entry_exists(lobj *object)
 {
@@ -1650,13 +1357,7 @@ bool lc_entry_exists(lobj *object)
             return true;
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef lc_entry_exists
-#endif
 
-#ifdef RUST_LS_COMMON
-#define lc_entry_mark_used cpp_lc_entry_mark_used
-#endif
 // 0x4cd4e0  Confidence: exact.
 void lc_entry_mark_used(int index)
 {
@@ -1664,13 +1365,7 @@ void lc_entry_mark_used(int index)
     if (lc_entries[index].object)
         savegame_state.two_stage_set(true, false, lc_entries[index].object);
 }
-#ifdef RUST_LS_COMMON
-#undef lc_entry_mark_used
-#endif
 
-#ifdef RUST_LS_COMMON
-#define lc_find_by_name cpp_lc_find_by_name
-#endif
 // 0x4cd520  Confidence: exact.
 int lc_find_by_name(const char *name)
 {
@@ -1681,13 +1376,7 @@ int lc_find_by_name(const char *name)
             return i;
     return -1;
 }
-#ifdef RUST_LS_COMMON
-#undef lc_find_by_name
-#endif
 
-#ifdef RUST_LS_COMMON
-#define lc_find_by_hash cpp_lc_find_by_hash
-#endif
 // 0x4cd570  Confidence: exact (VC6 byte match) (the buffer is 0x44 bytes in the frame, two strncpy / strncat of 0x40).
 int lc_find_by_hash(unsigned int hash)
 {
@@ -1704,15 +1393,7 @@ int lc_find_by_hash(unsigned int hash)
     }
     return -1;
 }
-#ifdef RUST_LS_COMMON
-#undef lc_find_by_hash
-#endif
-#endif // RUST_LS_COMMON_RETIRED
 
-#ifndef RUST_TABLES_LEVELS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_TABLES_LEVELS
-#define level_script_parse_table cpp_level_script_parse_table
-#endif
 // 0x4cd5f0  Confidence: likely (one name buffer shared by the file name and the door names; the File object
 // is constructed and never used). <script>_script.tbl: #Town, #Navpoints, #Objects, #Doors (sounds, lock,
 // key and the saved open state of each door), #Clicks (the lc entries); returns TextFile::Open's error.
@@ -1848,28 +1529,14 @@ int level_script_parse_table()
     sprintf(buf, "Level script string pool usage: %d bytes\n", level_script_stringpool.GetLength());
     return 0;
 }
-#ifdef RUST_TABLES_LEVELS
-#undef level_script_parse_table
-#endif
-#endif // RUST_TABLES_LEVELS_RETIRED
 
-#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LS_COMMON
-#define script_object_resume cpp_script_object_resume
-#endif
 // 0x4cddc0  Confidence: exact.
 void script_object_resume(script_object *so)
 {
     script_entry_start(so, living_from_handle(so->handle));
     so->suspended = 0;
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_resume
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_find cpp_script_object_find
-#endif
 // 0x4cddf0  Confidence: exact. A living or dead character of that name.
 int script_object_find(const char *name)
 {
@@ -1882,13 +1549,7 @@ int script_object_find(const char *name)
     }
     return -1;
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_find
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_find_character cpp_script_object_find_character
-#endif
 // 0x4cde70  Confidence: exact.
 Character *script_object_find_character(const char *name)
 {
@@ -1901,13 +1562,7 @@ Character *script_object_find_character(const char *name)
     }
     return NULL;
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_find_character
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_say cpp_script_object_say
-#endif
 // 0x4cdef0  Confidence: exact.
 void script_object_say(int index, const char *text, float time)
 {
@@ -1917,13 +1572,7 @@ void script_object_say(int index, const char *text, float time)
             c->say(text, time);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_say
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_party_member_say cpp_script_party_member_say
-#endif
 // 0x4cdf30  Confidence: exact. In solo mode (GF_SOLO_MODE) only the current character speaks.
 void script_party_member_say(const char *name, const char *text, float time)
 {
@@ -1935,13 +1584,7 @@ void script_party_member_say(const char *name, const char *text, float time)
             c->say(text, time);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_party_member_say
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_party_remove_item cpp_script_party_remove_item
-#endif
 // 0x4cdfa0  Confidence: exact.
 void script_party_remove_item(const char *name)
 {
@@ -1955,13 +1598,7 @@ void script_party_remove_item(const char *name)
             party_inventory_remove(slot, 1, 1);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_party_remove_item
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_eleh_strip_party_gear cpp_script_eleh_strip_party_gear
-#endif
 // 0x4cdff0  Confidence: exact. Eleh's prison: Joseph's armour shows the alternate texture; with strip set
 // he gets a Short Sword and the party loses his weapon, the slot 6 / 1 / 2 items (to the inventory) and the
 // four element rings.
@@ -2001,13 +1638,7 @@ void script_eleh_strip_party_gear(bool strip)
         script_party_remove_item("Ring of Stone");
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_eleh_strip_party_gear
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_set_disabled cpp_script_object_set_disabled
-#endif
 // 0x4ce140  Confidence: exact.
 void script_object_set_disabled(int index, bool disabled)
 {
@@ -2028,13 +1659,7 @@ void script_object_set_disabled(int index, bool disabled)
         c->clear_flag_2_4();
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_set_disabled
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_npc_set_disabled cpp_script_npc_set_disabled
-#endif
 // 0x4ce1c0  Confidence: exact.
 void script_npc_set_disabled(const char *name, bool disabled)
 {
@@ -2043,13 +1668,7 @@ void script_npc_set_disabled(const char *name, bool disabled)
     if (index >= 0)
         script_object_set_disabled(index, disabled);
 }
-#ifdef RUST_LS_COMMON
-#undef script_npc_set_disabled
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_is_type5 cpp_script_object_is_type5
-#endif
 // 0x4ce1e0  Confidence: exact.
 bool script_object_is_type5(int obj)
 {
@@ -2062,13 +1681,7 @@ bool script_object_is_type5(int obj)
         return false;
     return c->type == 5;
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_is_type5
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_receive_go cpp_script_object_receive_go
-#endif
 // 0x4ce220  Confidence: exact (VC6 byte match, match27; was marked exact but differed). Ends the object's
 // "wait for go" (4 / 0x19: the AI goal 0xd / 2 is removed and the script advances; 0xb: its flag is set).
 // LOGIC FIX + GAME BUG (D8602): the action pointer is taken once from cur_action and never advanced
@@ -2115,13 +1728,7 @@ void script_object_receive_go(int index)
         }
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_receive_go
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_npc_send_go cpp_script_npc_send_go
-#endif
 // 0x4ce320  Confidence: exact.
 void script_npc_send_go(const char *name)
 {
@@ -2130,13 +1737,7 @@ void script_npc_send_go(const char *name)
     if (index >= 0)
         script_object_receive_go(index);
 }
-#ifdef RUST_LS_COMMON
-#undef script_npc_send_go
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_goto_label cpp_script_object_goto_label
-#endif
 // 0x4ce340  Confidence: exact. Only the type and the label of the action are set.
 void script_object_goto_label(int index, int label)
 {
@@ -2151,13 +1752,7 @@ void script_object_goto_label(int index, int label)
     if (c)
         script_action_goto(c, &a, &script_objects[index]);
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_goto_label
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_npc_goto_label cpp_script_npc_goto_label
-#endif
 // 0x4ce3a0  Confidence: exact.
 void script_npc_goto_label(const char *name, int label)
 {
@@ -2166,13 +1761,7 @@ void script_npc_goto_label(const char *name, int label)
     if (index >= 0)
         script_object_goto_label(index, label);
 }
-#ifdef RUST_LS_COMMON
-#undef script_npc_goto_label
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_check_navpoint cpp_script_check_navpoint
-#endif
 // 0x4ce3c0  Confidence: exact.
 bool script_check_navpoint(int index, const char *navpoint, float dist)
 {
@@ -2192,13 +1781,7 @@ bool script_check_navpoint(int index, const char *navpoint, float dist)
         printf("WARNING: Script trying to check navpoint that doesn't exist!\n");
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_check_navpoint
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_near_player cpp_script_object_near_player
-#endif
 // 0x4ce460  Confidence: exact.
 bool script_object_near_player(int index, float dist)
 {
@@ -2213,13 +1796,7 @@ bool script_object_near_player(int index, float dist)
         return true;
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_near_player
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_player_near_navpoint cpp_script_player_near_navpoint
-#endif
 // 0x4ce4d0  Confidence: exact.
 bool script_player_near_navpoint(const char *navpoint, float dist)
 {
@@ -2234,13 +1811,7 @@ bool script_player_near_navpoint(const char *navpoint, float dist)
         return true;
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_player_near_navpoint
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_npc_near_player cpp_script_npc_near_player
-#endif
 // 0x4ce540  Confidence: exact.
 bool script_npc_near_player(const char *name, float dist)
 {
@@ -2250,13 +1821,7 @@ bool script_npc_near_player(const char *name, float dist)
         return script_object_near_player(index, dist);
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_npc_near_player
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_is_dead cpp_script_object_is_dead
-#endif
 // 0x4ce570  Confidence: exact.
 bool script_object_is_dead(int index)
 {
@@ -2273,13 +1838,7 @@ bool script_object_is_dead(int index)
         return true;
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_is_dead
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_drop_loot cpp_script_object_drop_loot
-#endif
 // 0x4ce5d0  Confidence: exact.
 void script_object_drop_loot(int index)
 {
@@ -2291,13 +1850,7 @@ void script_object_drop_loot(int index)
     if (c)
         c->monster_drop_loot();
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_drop_loot
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_npc_is_dead cpp_script_npc_is_dead
-#endif
 // 0x4ce600  Confidence: exact.
 bool script_npc_is_dead(const char *name)
 {
@@ -2307,13 +1860,7 @@ bool script_npc_is_dead(const char *name)
         return script_object_is_dead(index);
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_npc_is_dead
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_npc_drop_loot cpp_script_npc_drop_loot
-#endif
 // 0x4ce620  Confidence: exact.
 void script_npc_drop_loot(const char *name)
 {
@@ -2322,13 +1869,7 @@ void script_npc_drop_loot(const char *name)
     if (index >= 0)
         script_object_drop_loot(index);
 }
-#ifdef RUST_LS_COMMON
-#undef script_npc_drop_loot
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_talk cpp_script_object_talk
-#endif
 // 0x4ce640  Confidence: exact (VC6 byte match) (conversation_is_idle is called twice in a row; an expanded macro?). The
 // name is the character's, else its char_info's; game_flags 0x100 is set for the conversation.
 void script_object_talk(int index)
@@ -2350,13 +1891,7 @@ void script_object_talk(int index)
     game_flags |= 0x100;
     conversation_begin(name, c);
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_talk
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_npc_talk cpp_script_npc_talk
-#endif
 // 0x4ce6d0  Confidence: exact.
 void script_npc_talk(const char *name)
 {
@@ -2365,13 +1900,7 @@ void script_npc_talk(const char *name)
     if (index >= 0)
         script_object_talk(index);
 }
-#ifdef RUST_LS_COMMON
-#undef script_npc_talk
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_guard_sees_player cpp_script_guard_sees_player
-#endif
 // 0x4ce6f0  Confidence: exact (D12105, D12108: dir built in place, dir.dot(fvec), the ray constructor's float store). Not while
 // cur_character is in AI mode 9; beyond the guard's view range (scaled by the light level when
 // cur_character has flag 0x400) never; beyond its detection range only inside the view cone and when the
@@ -2422,13 +1951,7 @@ bool script_guard_sees_player(Character *guard, float cone)
         return false;
     return true;
 }
-#ifdef RUST_LS_COMMON
-#undef script_guard_sees_player
-#endif
 
-#ifdef RUST_LS_COMMON
-#define level_shopkeeper_find cpp_level_shopkeeper_find
-#endif
 // 0x4ce950  Confidence: exact.
 shopkeeper *level_shopkeeper_find(const char *name)
 {
@@ -2439,13 +1962,7 @@ shopkeeper *level_shopkeeper_find(const char *name)
             return &level_shopkeepers[i];
     return NULL;
 }
-#ifdef RUST_LS_COMMON
-#undef level_shopkeeper_find
-#endif
 
-#ifdef RUST_LS_COMMON
-#define party_count_item_by_name cpp_party_count_item_by_name
-#endif
 // 0x4ce9a0  Confidence: exact. Identified items only; the equipment loop covers slots 0-8 (not 9).
 int party_count_item_by_name(const char *name)
 {
@@ -2471,13 +1988,7 @@ int party_count_item_by_name(const char *name)
     }
     return count;
 }
-#ifdef RUST_LS_COMMON
-#undef party_count_item_by_name
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_player_has_equipped cpp_script_player_has_equipped
-#endif
 // 0x4cea70  Confidence: exact.
 bool script_player_has_equipped(const char *item)
 {
@@ -2489,13 +2000,7 @@ bool script_player_has_equipped(const char *item)
         return false;
     return character_has_equipped_type(cur_character, &item_types[type]) ? true : false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_player_has_equipped
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_party_acquire_item cpp_script_party_acquire_item
-#endif
 // 0x4ceab0  Confidence: exact.
 void script_party_acquire_item(const char *name, int count)
 {
@@ -2506,13 +2011,7 @@ void script_party_acquire_item(const char *name, int count)
     sprintf(text, fmt, localize_item_name(name));
     hud_show_message(text);
 }
-#ifdef RUST_LS_COMMON
-#undef script_party_acquire_item
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_party_gain_xp cpp_script_party_gain_xp
-#endif
 // 0x4ceb00  Confidence: exact. Not the summon or hidden members.
 void script_party_gain_xp(int xp)
 {
@@ -2527,13 +2026,7 @@ void script_party_gain_xp(int xp)
     sprintf(text, XSTR("party gained %d XP", 570), xp);
     hud_show_message(text);
 }
-#ifdef RUST_LS_COMMON
-#undef script_party_gain_xp
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_topic_toggle_by_item cpp_script_topic_toggle_by_item
-#endif
 // 0x4ceb80  Confidence: exact.
 void script_topic_toggle_by_item(const char *item, const char *speaker, const char *topic)
 {
@@ -2542,13 +2035,7 @@ void script_topic_toggle_by_item(const char *item, const char *speaker, const ch
     else
         conversation_db.set_topic_available(speaker, topic, true);
 }
-#ifdef RUST_LS_COMMON
-#undef script_topic_toggle_by_item
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_topic_toggle_by_item_inv cpp_script_topic_toggle_by_item_inv
-#endif
 // 0x4cebc0  Confidence: exact.
 void script_topic_toggle_by_item_inv(const char *item, const char *speaker, const char *topic)
 {
@@ -2557,13 +2044,7 @@ void script_topic_toggle_by_item_inv(const char *item, const char *speaker, cons
     else
         conversation_db.set_topic_available(speaker, topic, false);
 }
-#ifdef RUST_LS_COMMON
-#undef script_topic_toggle_by_item_inv
-#endif
 
-#ifdef RUST_LS_COMMON
-#define party_set_level cpp_party_set_level
-#endif
 // 0x4cec00  Confidence: likely (the skill loop). Every party member not above `level` restarts at level 1
 // from its char_info stats and skills, with 10 skill points cap and none to spend, then gains the XP of
 // `level`; its skill points then go round-robin over its progression table (+20 for Joseph, +10 for the
@@ -2616,13 +2097,7 @@ void party_set_level(int level)
         }
     }
 }
-#ifdef RUST_LS_COMMON
-#undef party_set_level
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_avoid_spline_find_free cpp_script_avoid_spline_find_free
-#endif
 // 0x4ced90  Confidence: exact.
 int script_avoid_spline_find_free()
 {
@@ -2633,13 +2108,7 @@ int script_avoid_spline_find_free()
             return i;
     return -1;
 }
-#ifdef RUST_LS_COMMON
-#undef script_avoid_spline_find_free
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_avoid_splines_reset cpp_script_avoid_splines_reset
-#endif
 // 0x4cedb0  Confidence: exact.
 void script_avoid_splines_reset()
 {
@@ -2648,13 +2117,7 @@ void script_avoid_splines_reset()
     for (i = 0; i < MAX_SCRIPT_AVOID_SPLINES; i++)
         script_avoid_splines[i].key = -1;
 }
-#ifdef RUST_LS_COMMON
-#undef script_avoid_splines_reset
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_avoid_spline_in_use cpp_script_avoid_spline_in_use
-#endif
 // 0x4cedd0  Confidence: exact.
 bool script_avoid_spline_in_use(int key)
 {
@@ -2665,13 +2128,7 @@ bool script_avoid_spline_in_use(int key)
             return true;
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_avoid_spline_in_use
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_alloc_avoid_spline cpp_script_alloc_avoid_spline
-#endif
 // 0x4cedf0  Confidence: exact. The in-use test is made twice with the same handle (the second was
 // probably meant for the target), and the target check tests the handle, not the looked-up character
 // (NOTES).
@@ -2703,13 +2160,7 @@ void script_alloc_avoid_spline(int handle, int target)
         script_avoid_splines[slot].spline = spline;
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_alloc_avoid_spline
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_free_avoid_spline cpp_script_free_avoid_spline
-#endif
 // 0x4cee90  Confidence: exact.
 void script_free_avoid_spline(int handle)
 {
@@ -2721,7 +2172,3 @@ void script_free_avoid_spline(int handle)
             script_avoid_splines[i].key = -1;
         }
 }
-#ifdef RUST_LS_COMMON
-#undef script_free_avoid_spline
-#endif
-#endif // RUST_LS_COMMON_RETIRED

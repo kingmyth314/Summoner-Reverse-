@@ -13,7 +13,6 @@
 // too, through the host's forward), queued in the ring by chat_process_command. "/msg name text" is queued
 // only on the target's and the sender's machine.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/localize/localize.h"
@@ -261,4 +260,3 @@ void mp_handle_chat_line(ubyte *data, void *from)
     if (mp_player_find_by_id(sender) && !chat_process_command(sender, text) && MP_IS_HOST())
         mp_forward_cur_packet(from);
 }
-#endif // RUST_MP_STUB_RETIRED

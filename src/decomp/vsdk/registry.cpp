@@ -30,46 +30,18 @@
 #define RegCloseKey modern_RegCloseKey
 #endif
 
-#ifdef RUST_FILES
-// The Rust port, round 7 (module files): the C++ reference bodies are renamed in windows below; in --rust-check
-// this unit's registry calls go to the glue's recorder (modern/rust_files.cpp, "Check mode"). Not original code.
-#include "engine/rust/files_rust.h"
-#ifdef RUST_FILES_CHECK
-#undef RegOpenKeyExA
-#undef RegCreateKeyExA
-#undef RegQueryValueExA
-#undef RegSetValueExA
-#undef RegCloseKey
-#define RegOpenKeyExA files_w_RegOpenKeyExA
-#define RegCreateKeyExA files_w_RegCreateKeyExA
-#define RegQueryValueExA files_w_RegQueryValueExA
-#define RegSetValueExA files_w_RegSetValueExA
-#define RegCloseKey files_w_RegCloseKey
-#endif
-#endif
 
 // Original __FILE__ of this unit (the DebugError call pushes this literal, 0x5a75b4).
 #define REGISTRY_CPP "D:\\projects\\Summoner\\pccode\\vsdk\\os\\registry.cpp"
 
 // ---- .bss, in address order ----------------------------------------------------------------
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern char os_registry_app_key[256];
-extern bool os_registry_app_key_set;
-extern char os_registry_write_class[4] __asm__("vsdk_registry$_ZL23os_registry_write_class");
-extern char os_registry_delete_class[4] __asm__("vsdk_registry$_ZL24os_registry_delete_class");
-#else
 char os_registry_app_key[256];          // 0x2692ef8
 bool os_registry_app_key_set;           // 0x2692ff8  (written as a byte)
 // lpClass arguments of the two RegCreateKeyExA calls: two separate zero-filled 4-byte .bss
 // objects, each referenced once. Their names and exact type are unknown (an empty class string).
 static char os_registry_write_class[4];  // 0x2692ffc  os_registry_write
 static char os_registry_delete_class[4]; // 0x2693000  os_registry_delete
-#endif   // data-to-rust
 
-#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILES
-#define os_registry_write cpp_os_registry_write
-#endif
 // 0x511d80  Confidence: exact (stack slot order of the four locals; the two failing sprintf
 // calls share one call site, which VC6 does by tail merging).
 int os_registry_write(const char *subkey, const char *name, DWORD type, const void *data, DWORD size)
@@ -95,13 +67,7 @@ int os_registry_write(const char *subkey, const char *name, DWORD type, const vo
         RegCloseKey(hkey);
     return rval;
 }
-#ifdef RUST_FILES
-#undef os_registry_write
-#endif
 
-#ifdef RUST_FILES
-#define os_registry_resolve_key cpp_os_registry_resolve_key
-#endif
 // 0x511e50  Confidence: exact (D12104: one return of root, which the binary keeps in EBP; both copies walk
 // two pointers, the name copy as (name - subkey) + p after VC6 merges the induction variables).
 // The 256-byte name buffer is cleared with rep stosd using the 0 left in EAX by _strnicmp.
@@ -133,13 +99,7 @@ HKEY os_registry_resolve_key(char *out_path, const char *subkey)
         strcpy(out_path, os_registry_app_key);
     return root;
 }
-#ifdef RUST_FILES
-#undef os_registry_resolve_key
-#endif
 
-#ifdef RUST_FILES
-#define os_registry_hkey_from_string cpp_os_registry_hkey_from_string
-#endif
 // 0x511f90  Confidence: exact. Error line 185 (0xb9). The loop after sprintf is the error macro
 // (DebugError never returns, but the compiler does not know it).
 HKEY os_registry_hkey_from_string(const char *s)
@@ -159,13 +119,7 @@ HKEY os_registry_hkey_from_string(const char *s)
     for (;;)
         DebugError(REGISTRY_CPP, 185, error);
 }
-#ifdef RUST_FILES
-#undef os_registry_hkey_from_string
-#endif
 
-#ifdef RUST_FILES
-#define os_registry_read cpp_os_registry_read
-#endif
 // 0x512050  Confidence: exact (rval starts at -1 and only the success path clears it: XOR ESI
 // at 0x5120f3; size is the by-value argument whose address is passed as lpcbData).
 int os_registry_read(const char *subkey, const char *name, void *data, DWORD size)
@@ -190,13 +144,7 @@ int os_registry_read(const char *subkey, const char *name, void *data, DWORD siz
         RegCloseKey(hkey);
     return rval;
 }
-#ifdef RUST_FILES
-#undef os_registry_read
-#endif
 
-#ifdef RUST_FILES
-#define os_registry_set_app_key cpp_os_registry_set_app_key
-#endif
 // 0x512110  Confidence: exact. Called by LoadSettings (company "Volition", app "Summoner").
 int os_registry_set_app_key(const char *company, const char *app)
 {
@@ -210,12 +158,7 @@ int os_registry_set_app_key(const char *company, const char *app)
     os_registry_app_key_set = true;
     return 0;
 }
-#ifdef RUST_FILES
-#undef os_registry_set_app_key
-#endif
-#endif // RUST_FILES_RETIRED
 
-#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x5121c0  Confidence: exact. No callers in Sum.exe.
 int os_registry_read_String(const char *subkey, const char *name, String *out)
 {
@@ -227,17 +170,12 @@ int os_registry_read_String(const char *subkey, const char *name, String *out)
     }
     return -1;
 }
-#endif // RUST_FILES_RETIRED
 
-#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILES
-#define os_registry_read_string_nodefault cpp_os_registry_read_string_nodefault
-#endif
 // 0x512210  Confidence: exact. Callers nw_init_networking, mp_charselect_init.
 int os_registry_read_string_nodefault(const char *subkey, const char *name, char *out)
 {
     char buf[1024];
-#if defined(RUST_FILES) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settled (round 7, files): a value stored without a terminator makes strcpy read past it into unwritten stack.
     memset(buf, 0, sizeof(buf));
 #endif
@@ -248,18 +186,12 @@ int os_registry_read_string_nodefault(const char *subkey, const char *name, char
     }
     return -1;
 }
-#ifdef RUST_FILES
-#undef os_registry_read_string_nodefault
-#endif
 
-#ifdef RUST_FILES
-#define os_registry_read_string cpp_os_registry_read_string
-#endif
 // 0x512280  Confidence: exact. No return value: EAX is left as the strcpy length on both paths.
 void os_registry_read_string(const char *subkey, const char *name, char *out, const char *default_value)
 {
     char buf[1024];
-#if defined(RUST_FILES) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settled (round 7, files): a value stored without a terminator makes strcpy read past it into unwritten stack.
     memset(buf, 0, sizeof(buf));
 #endif
@@ -269,25 +201,13 @@ void os_registry_read_string(const char *subkey, const char *name, char *out, co
     else
         strcpy(out, default_value);
 }
-#ifdef RUST_FILES
-#undef os_registry_read_string
-#endif
 
-#ifdef RUST_FILES
-#define os_registry_write_string cpp_os_registry_write_string
-#endif
 // 0x512310  Confidence: exact. The size is strlen(s), without the terminator.
 int os_registry_write_string(const char *subkey, const char *name, const char *s)
 {
     return os_registry_write(subkey, name, REG_SZ, s, strlen(s));
 }
-#ifdef RUST_FILES
-#undef os_registry_write_string
-#endif
 
-#ifdef RUST_FILES
-#define os_registry_read_dword cpp_os_registry_read_dword
-#endif
 // 0x512340  Confidence: exact. The success path returns the 0 still in EAX.
 int os_registry_read_dword(const char *subkey, const char *name, DWORD *out, DWORD default_value)
 {
@@ -296,24 +216,13 @@ int os_registry_read_dword(const char *subkey, const char *name, DWORD *out, DWO
     *out = default_value;
     return -1;
 }
-#ifdef RUST_FILES
-#undef os_registry_read_dword
-#endif
 
-#ifdef RUST_FILES
-#define os_registry_write_dword cpp_os_registry_write_dword
-#endif
 // 0x512370  Confidence: exact.
 int os_registry_write_dword(const char *subkey, const char *name, DWORD value)
 {
     return os_registry_write(subkey, name, REG_DWORD, &value, 4);
 }
-#ifdef RUST_FILES
-#undef os_registry_write_dword
-#endif
-#endif // RUST_FILES_RETIRED
 
-#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x512390  Confidence: exact. Same code as os_registry_read_dword.
 int os_registry_read_int(const char *subkey, const char *name, int *out, int default_value)
 {
@@ -361,4 +270,3 @@ int os_registry_delete(const char *subkey, const char *name)
         RegCloseKey(hkey);
     return rval;
 }
-#endif // RUST_FILES_RETIRED

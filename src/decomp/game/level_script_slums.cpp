@@ -23,19 +23,6 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
-#ifdef RUST_LS_LENELE
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
-// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
-// Not original code.
-#include "engine/rust/ls_lenele_rust.h"
-#define ls_lenele1b_init cpp_ls_lenele1b_init
-#define ls_lenele1b_frame cpp_ls_lenele1b_frame
-#define lsf_lenele_slums_flag_prost1_speaks cpp_lsf_lenele_slums_flag_prost1_speaks
-#define lsf_lenele_slums_flag_prost2_speaks cpp_lsf_lenele_slums_flag_prost2_speaks
-#define lsf_lenele_slums_flag_ken_speaks cpp_lsf_lenele_slums_flag_ken_speaks
-#define ls_lenele1b_use cpp_ls_lenele1b_use
-#define ls_lenele1b_action cpp_ls_lenele1b_action
-#endif // RUST_LS_LENELE
 
 #define LEVEL_SEWER        9                         // "sewer_flag_found_crate" (0x4fb326)
 
@@ -43,7 +30,6 @@ void lsf_lenele_slums_flag_prost1_speaks();
 void lsf_lenele_slums_flag_prost2_speaks();
 void lsf_lenele_slums_flag_ken_speaks();
 
-#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fad90  Confidence: exact (8966: the stage tests as one if / else if / else chain with the v31-v33 calls in both lower arms, D12400). level_script_table init. Coming up from the sewer opens the grate for good;
 // the exits v11-v33 by stage as in the other Lenele quarters; from stage 1 Starvus the Skulk offers
 // Tancred's key while the party does not hold it.
@@ -231,4 +217,3 @@ void ls_lenele1b_action(dialogue_action *action)
         }
     }
 }
-#endif // RUST_LS_LENELE_RETIRED

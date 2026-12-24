@@ -7,13 +7,7 @@
 // keep between calls (colours not rewritten, vertices of clipped-away corners) is the same as under OpenGL. Each
 // glDrawArrays / glDrawElements becomes vk_draw of the vertices it reads, converted at the moment of the draw.
 
-#if defined(_WIN64) && defined(MODERN_VULKAN) && !defined(RUST_HOST_VK_DRAW_RETIRED)
-// Round 14 stage 2 (2026-12-22, vk_b; src/rust/notes/vk_host.md, host-cnames.md): under RUST_HOST_VK_DRAW the Rust
-// (src/rust/pathfinding/src/host_vk_draw/) defines this unit's public names and calls these, the C++ reference, as cpp_<name>
-// under [Debug] RustHost=0. The renames come before the headers, so their declarations name the cpp_ form too.
-#ifdef RUST_HOST_VK_DRAW
-#define vk_levelrender_draw_list cpp_vk_levelrender_draw_list
-#endif
+#if defined(_WIN64) && defined(MODERN_VULKAN)
 #include <stdint.h>
 #include <string.h>
 #include <math.h>

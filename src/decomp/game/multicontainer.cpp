@@ -13,7 +13,6 @@
 // (mp_handle_srv_req: container_request_open, container_lockpick, container_take_gold_server) and it
 // broadcasts the results. Handles in CNT_OPN, ITM_GET and CNT_PCK are the host's handles (= net handles).
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/math/vector.h"
@@ -382,4 +381,3 @@ void mp_handle_container_lockpick(ubyte *data, void *from)
         hud_show_message(XSTR("This container already unlocked.", 224));
     }
 }
-#endif // RUST_MP_STUB_RETIRED

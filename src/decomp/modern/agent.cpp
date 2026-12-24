@@ -11,8 +11,7 @@
 // table (modern_sum_va). pad drives the build's own controller code (experimental/controller.cpp, FIXED_BUILD;
 // since 2026-11-03). Not here: hybridcov, k310 and pokecode, which belong to SummonerFix's own features. exitto,
 // join / xpto, dlg, items, talkto and open (the story commands of the test saves) since 2026-11-05.
-// Not compiled under RUST_HARNESS_RETIRED (link-build --retire harness, round 15): the Rust harness alone (harness/agent.rs).
-#ifndef RUST_HARNESS_RETIRED
+
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,16 +46,6 @@
 #include "engine/ai/pathfinding.h"
 #include "experimental/experimental.h"   // FIXED_BUILD: exp_repro_* (frame mode, loadsave's epoch)
 
-#ifdef RUST_HARNESS
-// The Rust port, round 6 (src/rust/notes/harness.md): the public entry points are modern/rust_harness.cpp's, which pick
-// this C++ harness or the Rust one by [Debug] RustHarness. With RustHarness=2 each script line's frame expansion is
-// also compared with the Rust's (rs_harness_expand_compare).
-#define modern_agent_init cpp_modern_agent_init
-#define modern_agent_frame cpp_modern_agent_frame
-extern "C" int harness_expand_check_on;
-int harness_expand_check_on;
-extern "C" void rs_harness_expand_compare(const char *line, const char *cpp_text, int cpp_result);
-#endif
 
 extern int dialogue_mode;                // 0x5bc48c new_dialogue.cpp
 extern container *pickup_container;      // 0x5c3b6c new_pickup.cpp
@@ -1288,17 +1277,8 @@ static DWORD WINAPI agent_thread(LPVOID)
                 char *end = p + strcspn(p, ";\n");
                 char save = *end;
                 *end = 0;
-#ifdef RUST_HARNESS
-                size_t expand_from = frame_len;
-                bool expanded = frame_expand(p);
-                if (harness_expand_check_on)
-                    rs_harness_expand_compare(p, frame_lines + expand_from, expanded);
-                if (expanded)
-                    needs_frames = true;
-#else
                 if (frame_expand(p))
                     needs_frames = true;
-#endif
                 *end = save;   // the text runs again below if it only reads
                 if (!save)
                     break;
@@ -1347,4 +1327,3 @@ void modern_agent_init()
     CloseHandle(CreateThread(NULL, 0, agent_thread, NULL, 0, NULL));
     modern_log("modern agent: commands from %s\\cmd.txt", agent_dir);
 }
-#endif // RUST_HARNESS_RETIRED

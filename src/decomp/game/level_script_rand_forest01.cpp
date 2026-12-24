@@ -31,30 +31,12 @@ void ls_rand_forest01_serpent_intro_cs_end();
 void ls_rand_forest01_serpent_dismount_cs_end();
 void ls_rand_forest01_serpent_escape_cs_end();
 
-#ifdef RUST_LS_WORLD
-// The Rust port, round 6 (src/rust/notes/ls_world.md): the rename window. Every function of the unit is defined as cpp_<name>;
-// the level_script_table hooks' public names are modern/rust_ls_world.cpp's (trace-only in the check build).
-#include "engine/rust/ls_world_rust.h"
-#define ls_rand_forest01_init cpp_ls_rand_forest01_init
-#define ls_rand_forest01_frame cpp_ls_rand_forest01_frame
-#define ls_rand_forest01_serpent_intro_cs_end cpp_ls_rand_forest01_serpent_intro_cs_end
-#define ls_rand_forest01_serpent_dismount_cs_end cpp_ls_rand_forest01_serpent_dismount_cs_end
-#define ls_rand_forest01_serpent_escape_cs_end cpp_ls_rand_forest01_serpent_escape_cs_end
-#define ls_rand_forest01_action cpp_ls_rand_forest01_action
-#endif
 
 // ---- .bss (0x257ea68-0x257ea6a) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_rand_forest01_serpent_intro_done;
-extern bool ls_rand_forest01_serpent_killed_done;
-extern bool ls_rand_forest01_exit_pending;
-#else
 bool ls_rand_forest01_serpent_intro_done;            // 0x257ea68
 bool ls_rand_forest01_serpent_killed_done;           // 0x257ea69
 bool ls_rand_forest01_exit_pending;                  // 0x257ea6a "EnterTome": to jadetemple_v2
-#endif   // data-to-rust
 
-#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f5910  Confidence: exact (VC6 byte match, match11; was likely) (the five-way choice of the _v6 script: the shared tails of the disable lists
 // are the compiler's tail merging of this if / else-if chain; the order of the tests is from the code).
 // level_script_table init. _v6: with page 8 of the Tome the King, the Crone, the traders and Gesualdo's first
@@ -201,4 +183,3 @@ void ls_rand_forest01_action(dialogue_action *action)
     if (!_stricmp(action->name, "EnterTome"))
         ls_rand_forest01_exit_pending = true;
 }
-#endif // RUST_LS_WORLD_RETIRED

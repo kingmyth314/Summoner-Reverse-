@@ -16,14 +16,7 @@
 #include "vsdk/os/debug.h"
 #include "summoner/summoner.h"
 
-#ifdef RUST_MEM_TIME
-// The Rust port, round 7 (module mem_time, src/rust/notes/mem_time.md; not original code): the ported bodies below
-// are the C++ reference cpp_* (rename windows); the glue modern/rust_mem_time.cpp defines the public names.
-#include "engine/rust/mem_time_rust.h"
-#endif
 
-#ifndef RUST_MEM_TIME_RETIRED   // round 15 stage 2: retired, the rest of this unit is Rust or was never reached
-#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x531c10  Confidence: exact (no direct caller found in the code; the signature from its body).
 int stricmp_wrapper(const char *a, const char *b)
 {
@@ -39,7 +32,6 @@ void os_stub_ret_531c30()
 void os_stub_ret_531c40()
 {
 }
-#endif // RUST_MEM_TIME_RETIRED
 
 // 0x531c50  Confidence: exact. The net rate hook (multi_process_packet, multi_send_packet...): always 0.
 int debug_return_zero(int a, const char *name, int size, unsigned char display)
@@ -52,12 +44,6 @@ void debug_noop_mp_frame()
 {
 }
 
-#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_MEM_TIME
-#define debug_noop_frame_end cpp_debug_noop_frame_end
-#define debug_noop_cleanup cpp_debug_noop_cleanup
-#define debug_noop_disp_rate cpp_debug_noop_disp_rate
-#endif
 // 0x531c70  Confidence: exact (FrameEnd passes 0, 10, 10).
 void debug_noop_frame_end(int a, int b, int c)
 {
@@ -72,10 +58,3 @@ void debug_noop_cleanup()
 void debug_noop_disp_rate(int a, const char *name, unsigned char display)
 {
 }
-#ifdef RUST_MEM_TIME
-#undef debug_noop_frame_end
-#undef debug_noop_cleanup
-#undef debug_noop_disp_rate
-#endif
-#endif // RUST_MEM_TIME_RETIRED
-#endif // RUST_MEM_TIME_RETIRED

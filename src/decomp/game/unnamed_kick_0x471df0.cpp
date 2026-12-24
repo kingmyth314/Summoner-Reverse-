@@ -7,7 +7,6 @@
 // exact (control flow, calls, constants and globals match), likely (one detail of statement order or
 // expression form is a guess), unsure (the shape is a guess).
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/localize/localize.h"
@@ -91,4 +90,3 @@ void mp_handle_kick_pl(ubyte *data, void *from)
         break;
     }
 }
-#endif // RUST_MP_STUB_RETIRED

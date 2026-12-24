@@ -14,7 +14,6 @@
 // answers SMN_DNY to the asker or broadcasts SMN_ALD with the new owner; SMN_HND carries the summon's net
 // handle, SMN_QCK dismisses it everywhere.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include "vsdk/localize/localize.h"
 #include "engine/objects/objects.h"
@@ -469,4 +468,3 @@ void mp_summon_claim_release()
     mp_summon_owner = -1;
     mp_summon_net_handle = -1;
 }
-#endif // RUST_MP_STUB_RETIRED

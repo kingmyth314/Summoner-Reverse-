@@ -21,32 +21,11 @@
 #include <stdlib.h>
 #include "modern/modern.h"
 
-// link-build --retire traces_b (RUST_TRACES_B_RETIRED): none of this file (the glue calls the Rust writer).
-#if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD) && !defined(RUST_TRACES_B_RETIRED)
+#if defined(MODERN_BUILD) && defined(_WIN64) && defined(FIXED_BUILD)
 
 static int gi_state;           // 0 unread, 1 on, -1 off, 2 done
 static FILE *gi_file;
 
-// Round 14, stage 1 (src/rust/notes/traces_b.md): under RUST_TRACES_B, [Debug] RustTraces=1 writes the image with the Rust
-// writer (src/rust/pathfinding/src/traces_b/globals.rs) instead, and 2 with both, into <file> and <file>.rs.bin. Under 2
-// both pictures must be of the same memory: both files are opened and both states set first, then the process's other
-// threads are stopped (tb_freeze: the process heap locked first, so none is stopped holding it), the C++ picture is
-// taken, then the Rust one, the threads go on, and only then the KB log lines and the files' close.
-#ifdef RUST_TRACES_B
-// The two entry points are cpp_* (modern/rust_traces_b.cpp defines the public names and calls them).
-#define modern_globals_image_winmain cpp_modern_globals_image_winmain
-#define modern_globals_image_frame cpp_modern_globals_image_frame
-extern "C" {
-int  tb_rust_traces();
-int  rs_tb_gi_open();
-void rs_tb_gi_take_winmain();
-int  rs_tb_gi_frame_mark();
-void rs_tb_gi_take_init();
-void rs_tb_gi_close();
-void rs_tb_gi_log(int point);
-void tb_freeze(int on);
-}
-#endif
 
 static void put32(unsigned int v) { fwrite(&v, 4, 1, gi_file); }
 static void put64(unsigned long long v) { fwrite(&v, 8, 1, gi_file); }
@@ -148,17 +127,6 @@ static unsigned int gi_take(const char *name, bool log = true)
 
 void modern_globals_image_winmain()
 {
-#ifdef RUST_TRACES_B
-    int tbm = tb_rust_traces();
-    if (tbm == 1) {
-        gi_state = -1;
-        if (rs_tb_gi_open()) {
-            rs_tb_gi_take_winmain();
-            rs_tb_gi_log(0);
-        }
-        return;
-    }
-#endif
     gi_state = -1;
     if (!modern_host() || modern_ini_int("Debug", "GlobalsImage", 0) == 0)
         return;
@@ -177,63 +145,20 @@ void modern_globals_image_winmain()
     fwrite("GIMG2\0\0", 8, 1, gi_file);
     gi_state = 1;
     modern_log("globals image: on, to %s", file);
-#ifdef RUST_TRACES_B
-    if (tbm == 2) {
-        int r = rs_tb_gi_open();
-        tb_freeze(1);       // the other threads stopped for both pictures (modern/rust_traces_b.cpp)
-        unsigned int kb = gi_take("winmain", false);
-        if (r)
-            rs_tb_gi_take_winmain();
-        tb_freeze(0);
-        modern_log("globals image: %s: %u KB", "winmain", kb);
-        if (r)
-            rs_tb_gi_log(0);
-        return;
-    }
-#endif
     gi_take("winmain");
 }
 
 void modern_globals_image_frame()
 {
-#ifdef RUST_TRACES_B
-    int tbm = tb_rust_traces();
-    if (tbm == 1) {
-        if (rs_tb_gi_frame_mark()) {
-            rs_tb_gi_take_init();
-            rs_tb_gi_close();
-            rs_tb_gi_log(1);
-        }
-        return;
-    }
-#endif
     if (gi_state != 1)
         return;
     gi_state = 2;   // once: the point after GameInit
-#ifdef RUST_TRACES_B
-    if (tbm == 2) {
-        int r = rs_tb_gi_frame_mark();
-        tb_freeze(1);
-        unsigned int kb = gi_take("init", false);
-        if (r)
-            rs_tb_gi_take_init();
-        tb_freeze(0);
-        fclose(gi_file);
-        gi_file = NULL;
-        if (r)
-            rs_tb_gi_close();
-        modern_log("globals image: %s: %u KB", "init", kb);
-        if (r)
-            rs_tb_gi_log(1);
-        return;
-    }
-#endif
     gi_take("init");
     fclose(gi_file);
     gi_file = NULL;
 }
 
-#elif !defined(RUST_TRACES_B_RETIRED)
+#else
 void modern_globals_image_winmain() {}
 void modern_globals_image_frame() {}
 #endif

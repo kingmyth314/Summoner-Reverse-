@@ -14,12 +14,8 @@
 // itself is modern/display.cpp's); [Debug] VulkanValidation=1 loads the Khronos validation layer (the Vulkan SDK) and
 // logs its messages to summonerfix.log.
 
-// Round 14 stage 2 (vk_a, 2026-12-22): under RUST_HOST_VK_DEVICE this file is the C++ host behind [Debug] RustHost=0, its
-// public functions renamed cpp_* (vk_device_cnames.h); the shared state and the function pointers are then defined by the
-// Rust (src/rust/pathfinding/src/host_vk_device/), and vk_log by the glue (modern/rust_host_vk_device.cpp). Under
-// RUST_HOST_VK_DEVICE_RETIRED (link-build --retire) the file compiles to nothing.
 #include "vk_device_cnames.h"
-#if defined(_WIN64) && !defined(RUST_HOST_VK_DEVICE_RETIRED)
+#if defined(_WIN64)
 #include <string.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -32,7 +28,6 @@
 #ifdef MODERN_VULKAN
 #include "vk_internal.h"
 
-#ifndef RUST_HOST_VK_DEVICE
 #define VK_DEFINE_FUNC(name) PFN_##name name;
 VK_INSTANCE_FUNCS(VK_DEFINE_FUNC)
 VK_DEVICE_FUNCS(VK_DEFINE_FUNC)
@@ -44,7 +39,6 @@ int vk_frame_index;
 uint32_t vk_image_index;
 bool vk_recording;
 VkSemaphore vk_render_done[8];
-#endif
 
 static HMODULE vk_lib;
 static PFN_vkGetInstanceProcAddr vk_get_instance_proc;
@@ -71,10 +65,8 @@ static void vk_fse_lost(const char *where)
 
 static void vk_destroy_transfer();
 
-#ifndef RUST_HOST_VK_DEVICE
 vk_frame_stats vk_stats;
 bool vk_timing;
-#endif
 
 double vk_now_ms()
 {
@@ -89,7 +81,6 @@ double vk_now_ms()
 #define VK_VERTEX_RING (8u << 20)
 #define VK_INDEX_RING (2u << 20)
 
-#ifndef RUST_HOST_VK_DEVICE   // else modern/rust_host_vk_device.cpp's, the same body (Rust cannot define a variadic)
 void vk_log(const char *fmt, ...)
 {
     char buf[1024];
@@ -100,7 +91,6 @@ void vk_log(const char *fmt, ...)
     buf[sizeof buf - 1] = 0;
     modern_log("vulkan: %s", buf);
 }
-#endif
 
 static VKAPI_ATTR VkBool32 VKAPI_CALL vk_debug_callback(VkDebugUtilsMessageSeverityFlagBitsEXT severity,
                                                          VkDebugUtilsMessageTypeFlagsEXT, const

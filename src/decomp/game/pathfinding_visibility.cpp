@@ -51,22 +51,6 @@ static inline double pathvis_lerp_range_wide(float x, float x0, float y0, float 
 #endif
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
-#ifdef RUST_DATA_AI_AUTO   // data-to-rust
-extern pathvis_edge pathvis_edge_lists[PF_MAX_LAYERS];
-extern int pathvis_edge_cycles;
-extern bool pathvis_ray_clear;
-extern pathvis_edge *pathvis_pending_edge;
-extern int pathvis_tree_cycles;
-extern int pathvis_edge_tag;
-extern pathvis_edge pathvis_edge_pool[PATHVIS_MAX_EDGES];
-extern int pathvis_sort_cycles;
-extern vector2 *pathvis_origin;
-extern vector2 *pathvis_target;
-extern int pathvis_segment_cycles;
-extern pathvis_edge pathvis_free_edges;
-extern bool pathvis_alt_mode;
-extern int pathvis_edge_pool_inited;
-#else
 pathvis_edge pathvis_edge_lists[PF_MAX_LAYERS];         // 0x247e968
 int pathvis_edge_cycles;                                // 0x247ec88
 bool pathvis_ray_clear;                                 // 0x247ecdc
@@ -81,12 +65,7 @@ int pathvis_segment_cycles;                             // 0x247fcb8
 pathvis_edge pathvis_free_edges;                        // 0x247fcc0
 bool pathvis_alt_mode;                                  // 0x247fce8
 int pathvis_edge_pool_inited;                           // 0x247fcec
-#endif   // data-to-rust
 
-#ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_VISIBILITY_STATES
-#define sort_points_clockwise cpp_sort_points_clockwise
-#endif
 // 0x4b77f0  Confidence: exact (VC6 byte match, m-1021d, D21502: the four quadrant heads as four separate
 // locals, not an array, so their next_open values stay in registers across the layer loop; the quadrant's
 // head goes straight into prev (no q), each branch stores n->f before it picks the head, and the walk steps
@@ -191,13 +170,7 @@ pf_vis_node *sort_points_clockwise(const vector2 *pt)
     pathvis_sort_cycles = read_tsc() - pathvis_sort_cycles;
     return quad0.next_open;
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef sort_points_clockwise
-#endif
 
-#ifdef RUST_VISIBILITY_STATES
-#define make_initial_edge_tree cpp_make_initial_edge_tree
-#endif
 // 0x4b7af0  Confidence: exact for the pathvis_alt_mode loop form (the edge walk through +0x14 is never
 // taken), exact for the rest (VC6 byte match, D20603; `i` and `e` are initialised once at the top). For
 // each layer: the edges of every cell of the graph that cross the vertical line x = pt->x below the point,
@@ -285,13 +258,7 @@ void make_initial_edge_tree(const vector2 *pt)
     }
     pathvis_tree_cycles = read_tsc() - pathvis_tree_cycles;
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef make_initial_edge_tree
-#endif
 
-#ifdef RUST_VISIBILITY_STATES
-#define pathvis_add_edge_node cpp_pathvis_add_edge_node
-#endif
 // 0x4b7d30  Confidence: likely (marked exact earlier; differs under cl 12.00.8966, match31). Line 296 (0x128).
 pathvis_edge *pathvis_add_edge_node()
 {
@@ -307,13 +274,7 @@ pathvis_edge *pathvis_add_edge_node()
     list_remove(e);
     return e;
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef pathvis_add_edge_node
-#endif
 
-#ifdef RUST_VISIBILITY_STATES
-#define pathvis_edge_pool_init cpp_pathvis_edge_pool_init
-#endif
 // 0x4b7da0  Confidence: exact (VC6 byte match, cl 8966, match21; was likely; the tail is a register: written as a local, the head's prev is stored
 // once after the loop; the head's own prev store of list_init is absent).
 void pathvis_edge_pool_init()
@@ -334,13 +295,7 @@ void pathvis_edge_pool_init()
     pathvis_free_edges.prev = tail;
     pathvis_edge_pool_inited = 1;
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef pathvis_edge_pool_init
-#endif
 
-#ifdef RUST_VISIBILITY_STATES
-#define pathvis_insert_sorted cpp_pathvis_insert_sorted
-#endif
 // 0x4b7df0  Confidence: exact (VC6 byte match, cl 8966; was likely: the empty-list append before the loop; the
 // loop's first test is kept as a
 // dead `je`). (edge, layer): before the first entry that is not nearer.
@@ -360,17 +315,9 @@ void pathvis_insert_sorted(pathvis_edge *e, int layer)
     }
     list_append(&pathvis_edge_lists[layer], e);
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef pathvis_insert_sorted
-#endif
-#endif // RUST_VISIBILITY_STATES_RETIRED
 
 #ifdef _MSC_VER
 #pragma optimize("", off)
-#endif
-#ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_VISIBILITY_STATES
-#define add_or_remove_edge cpp_add_or_remove_edge
 #endif
 // 0x4b7e80  Confidence: exact (VC6 byte match, D23500; unoptimised). The frame slots of an unoptimised
 // function follow the compiler's hash of the local's name, not the declaration order (D23500): 16 buckets,
@@ -432,18 +379,10 @@ void add_or_remove_edge(pf_edge *edge, int layer, vector2 *pos)
         }
     }
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef add_or_remove_edge
-#endif
-#endif // RUST_VISIBILITY_STATES_RETIRED
 #ifdef _MSC_VER
 #pragma optimize("", on)
 #endif
 
-#ifndef RUST_VISIBILITY_STATES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_VISIBILITY_STATES
-#define pathvis_free_edge_node cpp_pathvis_free_edge_node
-#endif
 // 0x4b8150  Confidence: exact.
 void pathvis_free_edge_node(pathvis_edge *e)
 {
@@ -451,13 +390,7 @@ void pathvis_free_edge_node(pathvis_edge *e)
         pathvis_edge_pool_init();
     list_append(&pathvis_free_edges, e);
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef pathvis_free_edge_node
-#endif
 
-#ifdef RUST_VISIBILITY_STATES
-#define pathvis_insert_by_side cpp_pathvis_insert_by_side
-#endif
 // 0x4b8190  Confidence: exact (VC6 byte match, cl 8966; was likely: as pathvis_insert_sorted). (edge, layer):
 // before the first entry that has
 // the edge's a on its left (seg2d_point_left_of).
@@ -477,13 +410,7 @@ void pathvis_insert_by_side(pathvis_edge *e, int layer)
     }
     list_append(&pathvis_edge_lists[layer], e);
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef pathvis_insert_by_side
-#endif
 
-#ifdef RUST_VISIBILITY_STATES
-#define do_single_vis_check cpp_do_single_vis_check
-#endif
 // 0x4b8230  Confidence: likely (the `all` test after the first edge as a break). Returns 1 = blocked (the
 // sum.symbols name reads the other way, D2603): the ray is already closed, the midpoint of from-to is
 // inside the layer's BSP solid (pathvis_bsp_contains), or the segment crosses the nearest edge of the
@@ -525,13 +452,7 @@ int do_single_vis_check(pf_vis_node *from, pf_vis_node *to, bool all)
 blocked:
     return 1;
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef do_single_vis_check
-#endif
 
-#ifdef RUST_VISIBILITY_STATES
-#define determine_point_visibility cpp_determine_point_visibility
-#endif
 // 0x4b8350  Confidence: likely (the group flag as an if / else; the two read_tsc readings in two locals;
 // the report's divisor converted once). The sweep: for each point in clockwise order, its visibility
 // against the current edge lists, then its two wall edges swapped in or out. Points on one ray (a group)
@@ -647,13 +568,7 @@ void determine_point_visibility(const vector2 *pt, int layer)
     sprintf(string_buffer, "   do_single_vis_check() = %.1f%%\n", pathvis_segment_cycles * 100.0f / total);
     sprintf(string_buffer, "   add_or_remove_edge() = %.1f%%\n", pathvis_edge_cycles * 100.0f / total);
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef determine_point_visibility
-#endif
 
-#ifdef RUST_VISIBILITY_STATES
-#define pathvis_bsp_contains cpp_pathvis_bsp_contains
-#endif
 // 0x4b86e0  Confidence: likely (the case bodies are laid out 2 before 1, so case 2 is written first; an
 // unknown type loops for ever on the same node). Type 2 splits by the edge's line, type 1 by the point's x
 // (pf_bsp's "leaf" comment in pathfinding.h, D2602); a point within 0.0001 of the split is tested on both
@@ -713,7 +628,3 @@ bool pathvis_bsp_contains(const vector2 *pt, pf_bsp *node)
     }
     return true;
 }
-#ifdef RUST_VISIBILITY_STATES
-#undef pathvis_bsp_contains
-#endif
-#endif // RUST_VISIBILITY_STATES_RETIRED

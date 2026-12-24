@@ -42,14 +42,6 @@
 #include "summoner/player/player.h"
 #include "summoner/multi/multi.h"
 
-// The Rust port, round 4 (64-bit player build with tools/link-build.mjs --rust / --rust-check;
-// engine/rust/late_bosses_rust.h, src/rust/notes/late_bosses.md): each function below sits in a window that
-// renames its definition to the C++ reference cpp_<name> (the ai_state members become members of ai_state_lb_cpp),
-// while the calls in the bodies keep the public names, which modern/rust_late_bosses.cpp defines. Nothing changes
-// without RUST_LATE_BOSSES.
-#ifdef RUST_LATE_BOSSES
-#include "engine/rust/late_bosses_rust.h"
-#endif
 
 #define AIS_CLOSE_COMBAT        0x0f  // as in ai.cpp (sub-mode names 0x59ad94)
 #define AIS_GET_CLOSE           0x16
@@ -63,19 +55,6 @@
 #define CF_LUMINAR_HELD         0x1028    // Character +0x320 bits of the carried character
 
 // ---- .data --------------------------------------------------------------------------------------------
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern int luminar_beam_bm;
-extern int luminar_move_anim;
-extern int luminar_248cdb4;
-extern int luminar_stage;
-extern int luminar_forced_stage;
-extern vector3 luminar_bite_tag_pos;
-extern vector3 luminar_pickup_tag_pos;
-extern float luminar_melee_reach;
-extern float luminar_pickup_reach;
-extern int luminar_grabbed_handle;
-extern int luminar_thrown_handle;
-#else
 int luminar_beam_bm = -1;             // 0x59dfd0
 
 // ---- .bss (address order) -----------------------------------------------------------------------------
@@ -89,29 +68,12 @@ float luminar_melee_reach;            // 0x248cdd8
 float luminar_pickup_reach;           // 0x248cddc
 int  luminar_grabbed_handle;           // 0x248cde0 the carried character
 int  luminar_thrown_handle;             // 0x248cde4 the thrown character in flight
-#endif   // data-to-rust
 // 0x4c8d10  Confidence: exact. static_init_luminar_timers: "jmp 0x4c8d20" (initialiser entry 336).
 // 0x4c8d20  Confidence: likely. init_luminar_timers: the GameTimer constructor for the release, teleport,
 // beam, retarget and attack timers (the last a tail jump).
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern GameTimer luminar_release_timer;
-extern GameTimer luminar_teleport_timer;
-extern GameTimer luminar_beam_timer;
-#else
 GameTimer luminar_release_timer;      // 0x248cde8
 GameTimer luminar_teleport_timer;     // 0x248cdec
 GameTimer luminar_beam_timer;         // 0x248cdf0
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern vector3 luminar_throw_velocity;
-extern float luminar_grab_release_health;
-extern float luminar_throw_gravity;
-extern float luminar_grab_cooldown;
-extern bool luminar_beam_hit_done;
-extern bool luminar_beam_fx_variant;
-extern vector3 luminar_teleport_dest;
-extern vector3 luminar_teleport_dir;
-#else
 vector3 luminar_throw_velocity;       // 0x248cdf4
 float luminar_grab_release_health;    // 0x248ce00
 float luminar_throw_gravity;          // 0x248ce04
@@ -120,28 +82,13 @@ bool luminar_beam_hit_done;           // 0x248ce0c
 bool luminar_beam_fx_variant;         // 0x248ce0d
 vector3 luminar_teleport_dest;        // 0x248ce10
 vector3 luminar_teleport_dir;         // 0x248ce1c
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern GameTimer luminar_retarget_timer;
-extern GameTimer luminar_attack_timer;
-extern console_command ccmd_stage;
-#else
 GameTimer luminar_retarget_timer;     // 0x248ce28
 GameTimer luminar_attack_timer;       // 0x248ce2c
 
 // 0x4c8d60  Confidence: exact. static_init_ccmd_stage: "jmp 0x4c8d70" (entry 337).
 // 0x4c8d70  Confidence: exact. init_ccmd_stage (console_command constructor).
 console_command ccmd_stage("stage", "Set Luminar's current combat stage", cmd_stage);   // 0x248ce30
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_luminar (src/rust/pathfinding/src/startup/luminar.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(luminar)
-#endif
 
-#ifndef RUST_LATE_BOSSES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LATE_BOSSES
-#define cmd_stage cpp_cmd_stage
-#endif
 // 0x4c8d90  Confidence: exact. 1-3 only, no message (as cmd_gs_stage).
 void cmd_stage()
 {
@@ -149,14 +96,7 @@ void cmd_stage()
     if ((arg_type & ARG_INT) && command_argument_int > 0 && command_argument_int < 4)
         luminar_forced_stage = command_argument_int;
 }
-#ifdef RUST_LATE_BOSSES
-#undef cmd_stage
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_boss_load cpp_luminar_boss_load
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c8dc0  Confidence: likely (the zero vector and identity matrix are the object frame of the tag
 // queries; the y components are zeroed before the lengths, which are horizontal). The boss becomes
 // object type 9; the bite and pickup tags are kept in object space; the melee reach is the mean horizontal
@@ -219,14 +159,7 @@ void ai_state::luminar_boss_load()
     luminar_attack_timer.SetTimeout(0);
     go_idle();
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_boss_load
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_free_bitmap cpp_luminar_free_bitmap
-#endif
 // 0x4c8fd0  Confidence: exact. boss_ai_unload case 0x51: the skin and the level's light scale.
 void luminar_free_bitmap()
 {
@@ -236,13 +169,7 @@ void luminar_free_bitmap()
     }
     level_light_scale = 1.0f;
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_free_bitmap
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_frame_hook cpp_luminar_frame_hook
-#endif
 // 0x4c9000  Confidence: likely (D15802: the vector operators as the binary's inline budget shows them, its
 // copy constructor and (x, y, z) constructor called out of line from ray.start on; the landing in an if block;
 // D21905: the thrown part inside `if (h) { ... }` with `landed = false;` before the ray's declaration (the
@@ -326,14 +253,7 @@ void luminar_frame_hook(Character *c)
         }
     }
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_frame_hook
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_ai_select_action cpp_luminar_ai_select_action
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c9410  Confidence: exact (VC6 byte match) (no return value: the eax left by the grab branch is not read). The stage
 // from HP (thirds), which also dims the level (level_light_scale = HP fraction); the forced stage
 // overrides it. Not carrying: stage 2 starts the grab approach (30 s until the forced release), stage 3
@@ -377,15 +297,7 @@ void ai_state::luminar_ai_select_action(Character *t)
         owner->flags |= CF_HIDDEN;
     }
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_ai_select_action
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_ai_idle cpp_luminar_ai_idle
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c95d0  Confidence: exact. boss_ai_idle_dispatch case 0x51: the host / single player chooses (no
 // target).
 void ai_state::luminar_ai_idle()
@@ -393,15 +305,7 @@ void ai_state::luminar_ai_idle()
     if (!MP_IS_CLIENT())
         luminar_ai_select_action(NULL);
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_ai_idle
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_ai_frame cpp_luminar_ai_frame
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c95f0  Confidence: exact (VC6 byte match, match22; the edge offset in a float local; was likely) (the sub-mode switch from 0xf, byte table 0x4c977c). Melee and the approach
 // tell the frame whether to choose afterwards; the scripted sub-modes do not. The close-in range is the
 // melee reach measured from the centre (the edge distance's difference added back).
@@ -459,15 +363,7 @@ void ai_state::luminar_ai_frame()
     if (!MP_IS_CLIENT() && choose)
         luminar_ai_select_action(t);
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_ai_frame
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_choose_melee_move cpp_luminar_choose_melee_move
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c97b0  Confidence: exact (VC6 byte match) (the move list is a local array; the count is reloaded for the pick). While
 // carrying: move 0x88. Otherwise 0x84 inside the melee reach, 0x85 not more than 0.5 inside it, 0x83 when
 // the target stands at the bite tag (horizontal distance squared below 0.15); one of them at random.
@@ -491,15 +387,7 @@ int ai_state::luminar_choose_melee_move(Character *t)
         moves[count++] = 0x83;
     return moves[(int)(frand() * count)];
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_choose_melee_move
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_ai_melee cpp_luminar_ai_melee
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c98a0  Confidence: exact (VC6 byte match, match22; the edge distance compared first; was likely). Sub-mode AIS_CLOSE_COMBAT: out of reach (+0.19) back to closing in; once
 // facing, the combat update with the chosen move (its result is returned), both attack slots and the
 // guards. The current move's progress is read and dropped.
@@ -527,15 +415,7 @@ bool ai_state::luminar_ai_melee(Character *t)
     t->ai.alert_guards_of_target(owner);
     return result;
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_ai_melee
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_try_start_grab cpp_luminar_try_start_grab
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c9990  Confidence: exact. Only party-type targets (with game flag 8: any but species 4 and those with
 // Character flag 0x100). The path is dropped, sub-mode AIS_LUMINAR_GRAB_APPROACH; the host sends SWI_BSS.
 bool ai_state::luminar_try_start_grab(Character *t)
@@ -559,15 +439,7 @@ bool ai_state::luminar_try_start_grab(Character *t)
         mp_send_swi_boss(owner, AI_STATE_COMBAT, AIS_LUMINAR_GRAB_APPROACH);
     return true;
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_try_start_grab
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_ai_grab_approach cpp_luminar_ai_grab_approach
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c9a40  Confidence: exact (VC6 byte match). Sub-mode AIS_LUMINAR_GRAB_APPROACH: chase to the pickup reach, step to the
 // side point for the pickup tag, turn, then the grab move (0, 0x86) and sub-mode AIS_LUMINAR_GRAB. True:
 // the frame chooses afterwards.
@@ -596,15 +468,7 @@ bool ai_state::luminar_ai_grab_approach(Character *t)
     }
     return false;
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_ai_grab_approach
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_ai_grab cpp_luminar_ai_grab
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c9b00  Confidence: exact (VC6 byte match). Sub-mode AIS_LUMINAR_GRAB: at trigger 7 the target takes 96 HP and is
 // carried (held pose 0xe, 0x8c; released after 250 more HP of the boss's damage); the boss switches to its
 // carrying anims (0xe, 0x8d).
@@ -635,15 +499,7 @@ void ai_state::luminar_ai_grab(Character *t)
     owner->anim_ready_hurt = m->anim;
     owner->update_locomotion_anim();
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_ai_grab
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_start_release cpp_luminar_start_release
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c9c40  Confidence: exact. The release move (0, 0x87) and sub-mode AIS_LUMINAR_RELEASE; the host sends
 // the object update and SWI_BSS.
 void ai_state::luminar_start_release()
@@ -658,15 +514,7 @@ void ai_state::luminar_start_release()
         mp_send_swi_boss(owner, AI_STATE_COMBAT, AIS_LUMINAR_RELEASE);
     }
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_start_release
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_ai_release cpp_luminar_ai_release
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c9cd0  Confidence: exact (VC6 byte match, match22; logic fix D8101; was likely). Sub-mode AIS_LUMINAR_RELEASE: at trigger 8 the carried character is thrown
 // (luminar_frame_hook flies it with the measured velocity), the boss goes back to its anims (move 0xe, 0x93
 // for both the ready and the ready-hurt anim: one charinfo_find_move, D8101) and the camera follows a thrown
@@ -694,15 +542,7 @@ void ai_state::luminar_ai_release()
     if (h == cur_character)
         game_camera.set_target(h);
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_ai_release
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_teleport_out cpp_luminar_teleport_out
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4c9da0  Confidence: exact (VC6 byte match, m-1020, D11101: `ok` / `busy` flags instead of the goto pair,
 // so the no-point block comes before the found block and the busy return shares its tail; the candidate
 // list holds 8; the index is drawn with rand() & 7 until it fits). Five tries: a navigable point 14 from a random party-type entity (with game flag 8 any living
@@ -782,15 +622,7 @@ bool ai_state::luminar_teleport_out()
         mp_send_swi_boss(owner, AI_STATE_COMBAT, AIS_LUMINAR_TELEPORT);
     return true;
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_teleport_out
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_teleport_in cpp_luminar_teleport_in
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4ca000  Confidence: exact (VC6 byte match) (as murod_ai_leap, with the move trigger 6 polled and the effects). Sub-mode
 // AIS_LUMINAR_TELEPORT: when the vanish move ends, the boss appears at the destination facing the target
 // with the arrival move (8, 0x8b) and "LuminarTeleportIn.vfx" (sub-mode AIS_LUMINAR_ARRIVE); until then the
@@ -836,15 +668,7 @@ void ai_state::luminar_teleport_in()
         alpha = 255;
     owner->instance->_unkb4 = (ubyte)alpha;
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_teleport_in
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_ai_beam_move_end cpp_luminar_ai_beam_move_end
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4ca1d0  Confidence: exact. Sub-mode AIS_LUMINAR_ARRIVE: after the arrival move, stage 3 beams at once
 // at a visible target.
 void ai_state::luminar_ai_beam_move_end()
@@ -861,15 +685,7 @@ void ai_state::luminar_ai_beam_move_end()
     }
     go_idle();
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_ai_beam_move_end
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_beam_start cpp_luminar_beam_start
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4ca230  Confidence: exact (VC6 byte match). Range 5-20 (squared 25-400; a multiplayer client skips the test). The beam
 // move (0, 0x89; a client plays it with keep), the source effect (the lightning bolt when the heights differ
 // by more than 2, else "LuminarBeam-source.vfx"), sub-mode AIS_LUMINAR_BEAM; the host sends SWI_BSS.
@@ -904,15 +720,7 @@ bool ai_state::luminar_beam_start(Character *t)
         mp_send_swi_boss(owner, AI_STATE_COMBAT, AIS_LUMINAR_BEAM);
     return true;
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_beam_start
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_beam_hit cpp_luminar_beam_hit
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4ca3a0  Confidence: exact (VC6 byte match, match22; side vector, else-block scope; was likely). Sub-mode AIS_LUMINAR_BEAM: until it hits, the boss turns to a point 1.05 to
 // the side of the target; trigger 11 calls the instance's empty skin hook with the glow skin; trigger 7 hits
 // once for 125 HP (a surviving target flinches and gets the target effect: the bolt, or the beam effect
@@ -962,14 +770,7 @@ void ai_state::luminar_beam_hit(Character *t)
         fx_add_effect("LuminarBeam-target.vfx", &t->pos, &m, 1);
     }
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_beam_hit
-#undef ai_state
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_hold_attack cpp_luminar_hold_attack
-#endif
 // 0x4ca5a0  Confidence: exact. boss_hook_dispatch_51_c1 case 0x51: hold while a move plays or the attack
 // timer runs.
 bool luminar_hold_attack(Character *boss, Character *target)
@@ -978,13 +779,7 @@ bool luminar_hold_attack(Character *boss, Character *target)
         return true;
     return luminar_attack_timer.elapsed() ? false : true;
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_hold_attack
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_can_switch_target cpp_luminar_can_switch_target
-#endif
 // 0x4ca5c0  Confidence: exact. ai_retaliate_on_hit's call: at most one switch every 5 s.
 bool luminar_can_switch_target()
 {
@@ -994,13 +789,7 @@ bool luminar_can_switch_target()
     }
     return false;
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_can_switch_target
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define luminar_delay_next_attack cpp_luminar_delay_next_attack
-#endif
 // 0x4ca5f0  Confidence: exact. The next attack waits at least the rest of the current move + 100 ms.
 void luminar_delay_next_attack(Character *c)
 {
@@ -1016,14 +805,7 @@ void luminar_delay_next_attack(Character *c)
         left = ms;
     luminar_attack_timer.SetTimeout(left);
 }
-#ifdef RUST_LATE_BOSSES
-#undef luminar_delay_next_attack
-#endif
 
-#ifdef RUST_LATE_BOSSES
-#define predict_owner_position cpp_predict_owner_position
-#define ai_state ai_state_lb_cpp
-#endif
 // 0x4ca650  Confidence: exact (VC6 byte match) (thiscall, ret 8). The owner's position after the given seconds at its
 // forward speed along its facing, moved onto the navigation mesh when it leaves it.
 void ai_state::predict_owner_position(vector3 *out, float seconds)
@@ -1034,8 +816,3 @@ void ai_state::predict_owner_position(vector3 *out, float seconds)
     if (!pf_point_is_navigable(out, owner->info->size, owner->layer))
         pf_find_nearest_navigable_point(out, owner->info->size, owner->layer);
 }
-#ifdef RUST_LATE_BOSSES
-#undef predict_owner_position
-#undef ai_state
-#endif
-#endif // RUST_LATE_BOSSES_RETIRED

@@ -24,19 +24,6 @@
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
-// Round 14, stage 1 (src/rust/notes/traces_b.md): under RUST_TRACES_B the public functions of this file are cpp_exp_repro_*
-// (the reference) and modern/rust_traces_b.cpp defines the public names: [Debug] RustTraces 0 this C++, 1 the Rust
-// (src/rust/pathfinding/src/traces_b/repro.rs), 2 this C++ with the Rust beside it on each call, comparing. The data stay
-// here.
-#ifdef RUST_TRACES_B
-#define exp_repro_game_seed cpp_exp_repro_game_seed
-#define exp_repro_clock_on cpp_exp_repro_clock_on
-#define exp_repro_timer_get cpp_exp_repro_timer_get
-#define exp_repro_time_ms cpp_exp_repro_time_ms
-#define exp_repro_frame_done cpp_exp_repro_frame_done
-#define exp_repro_tick cpp_exp_repro_tick
-#define exp_repro_epoch cpp_exp_repro_epoch
-#endif
 #include "experimental/experimental.h"
 
 #ifdef FIXED_BUILD
@@ -49,7 +36,6 @@
 extern bool loading_screen_active;     // 0x609fbc (summoner/gameplay.h; not included: it brings in the level headers)
 extern float interface_pulse_time;     // 0x58bdc4 (summoner/interface/interface.h; 1.0 at start)
 
-#ifndef RUST_TRACES_B_RETIRED   // retired: src/rust/pathfinding/src/rewire/traces_b.rs
 int exp_repro_frame;                   // frames since the epoch (since the start before the first epoch)
 int exp_repro_epochs;                  // epochs so far
 int exp_repro_virtual;                 // nonzero: FixedFrameTime is set (the virtual clock is on)
@@ -58,7 +44,6 @@ int exp_repro_ticker_base, exp_repro_realtime_base, exp_repro_unpaused_base;   /
 void (*exp_repro_tick_hook)(int frame);   // modern/repro.cpp: the trace and the agent's frame commands
 void (*exp_repro_epoch_hook)();
 
-// link-build --retire traces_b (RUST_TRACES_B_RETIRED): the functions are left out (the Rust drives), and since round 15 stage 2 the data above.
 static int repro_loaded;
 static int repro_seed_set, repro_seed;
 static int repro_pace;
@@ -207,5 +192,4 @@ void exp_repro_epoch()
         exp_repro_epoch_hook();
 }
 
-#endif // RUST_TRACES_B_RETIRED
 #endif // FIXED_BUILD

@@ -11,7 +11,6 @@
 // no scrollbar. Only the host (game_flags bit 1 and mp_local_player flag bit 0) can pick a level, kick a
 // player (button 11) or start (button 13).
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include "vsdk/gr/gr.h"
 #include "vsdk/bmpman/bmpman.h"
@@ -122,9 +121,6 @@ int mp_levelselect_thumb_size[2][2];                              // 0x5c2f88 th
 // 0x41bec0 init_realtimetimer_5c1d5c_thunk (jmp, entry 58). Confidence: exact.
 // 0x41bed0 init_realtimetimer_5c1d5c (mp_levelselect_button_timer). Confidence: exact.
 
-#ifdef RUST_MP_SHARED
-#define mp_levelselect_load_bitmaps cpp_mp_levelselect_load_bitmaps
-#endif
 // 0x41bee0  Confidence: exact. Same loader as gamecreate_load_bitmaps (index loop, entry 0 always drawn);
 // the scrollbar tile is scaled without rounding.
 void mp_levelselect_load_bitmaps()
@@ -163,9 +159,6 @@ void mp_levelselect_load_bitmaps()
     mp_levelselect_thumb_w = (int)(mp_levelselect_thumb_w * scale);
     mp_levelselect_thumb_h = (int)(mp_levelselect_thumb_h * scale);
 }
-#ifdef RUST_MP_SHARED
-#undef mp_levelselect_load_bitmaps
-#endif
 
 // 0x41c080  Confidence: exact. Start (13) is for the host only. Clearing the chat count drops the chat
 // history of the previous game.
@@ -949,4 +942,3 @@ void mp_levelselect_add_chat_line(const char *text, int type)
     mp_levelselect_scroll_pos[0] &= (mp_levelselect_scroll_pos[0] < 0) - 1;
     mp_levelselect_update_scrollbar(0);
 }
-#endif // RUST_MP_STUB_RETIRED

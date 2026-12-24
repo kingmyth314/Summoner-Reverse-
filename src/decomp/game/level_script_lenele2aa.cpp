@@ -20,23 +20,10 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
-#ifdef RUST_LS_LENELE
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
-// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names. empty_function
-// keeps its name (the game's folded empty body, not ported). Not original code.
-#include "engine/rust/ls_lenele_rust.h"
-#define ls_lenele2aa_init cpp_ls_lenele2aa_init
-#define ls_lenele2aa_frame cpp_ls_lenele2aa_frame
-#define lsf_lenele2aa_flag_victim_dead cpp_lsf_lenele2aa_flag_victim_dead
-#define lsf_lenele2aa_flag_vengence_done cpp_lsf_lenele2aa_flag_vengence_done
-#define ls_lenele2aa_action cpp_ls_lenele2aa_action
-#define ls_lenele2aa_use cpp_ls_lenele2aa_use
-#endif // RUST_LS_LENELE
 
 void lsf_lenele2aa_flag_victim_dead();
 void lsf_lenele2aa_flag_vengence_done();
 
-#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f12c0  Confidence: exact. level_script_table init (stage 8). The bridge (lenele1b) and the gate
 // (lenele2d) are closed; Rosalind and Jekhar leave the party.
 void ls_lenele2aa_init()
@@ -75,24 +62,14 @@ void lsf_lenele2aa_flag_vengence_done()
         conversation_db.set_topic_available("Lord of Logaros", "\"You have been avenged!\"", true);
     }
 }
-#endif // RUST_LS_LENELE_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#define empty_function cpp_empty_function
-#endif
 // 0x4f13e0  Confidence: exact (that this unit's copy is the one the linker kept: the address lies between
 // lsf_lenele2aa_flag_vengence_done and ls_lenele2aa_action; which empty function of the unit it was, most
 // likely lenele2aa's leave hook, is not visible, D2701). The bare RET of every folded empty function.
 void empty_function()
 {
 }
-#ifdef RUST_OBJECT_LIFE
-#undef empty_function
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f13f0  Confidence: exact. level_script_table action.
 void ls_lenele2aa_action(dialogue_action *action)
 {
@@ -111,4 +88,3 @@ char ls_lenele2aa_use(const char *name)
         script_party_member_say("Joseph", XSTR("Too many soldiers guard the gate. We can't go that way.", 502), 5.0f);
     return 0;
 }
-#endif // RUST_LS_LENELE_RETIRED

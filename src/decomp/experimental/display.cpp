@@ -32,7 +32,7 @@
 #include <stdlib.h>
 #include "experimental/experimental.h"
 
-#if defined(FIXED_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: --retire host_features (features_host.md)
+#if defined(FIXED_BUILD)
 
 #include "vsdk/vsdk.h"
 #include "vsdk/os/frametime.h"
@@ -56,11 +56,7 @@ extern float interface_view_fov;      // 0x5bd818 (summoner/interface/interface.
 #define DISPLAY_REPORT_MS 5000   // the speed check line in experimental.log
 
 // Read by FrameDone (vsdk/frametime.cpp, under EXPERIMENTAL_BUILD): nonzero = carry the millisecond fraction.
-#ifdef RUST_HOST_FEATURES
-extern int exp_display_exact_ms;   // the Rust defines it (features_host.md)
-#else
 int exp_display_exact_ms;
-#endif
 
 typedef BOOL(WINAPI *display_swap_interval_proc)(int interval);
 typedef int(WINAPI *display_get_swap_interval_proc)(void);

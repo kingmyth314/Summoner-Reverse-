@@ -33,17 +33,6 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 #include "levelscripts/script_internal.h"
-#ifdef RUST_LS_LENELE
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
-// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
-// Not original code.
-#include "engine/rust/ls_lenele_rust.h"
-#define ls_eleh_init cpp_ls_eleh_init
-#define ls_eleh_frame cpp_ls_eleh_frame
-#define ls_eleh_fade_place_party_frame cpp_ls_eleh_fade_place_party_frame
-#define ls_eleh_action cpp_ls_eleh_action
-#define ls_eleh_use cpp_ls_eleh_use
-#endif // RUST_LS_LENELE
 
 #define LEVEL_TEST         2                         // "extra_4" (0x4f15f8): a spare flag of the "test" record
 
@@ -51,30 +40,12 @@ void ls_eleh_fade_place_party_frame();
 
 // ---- .bss (0x257e9e4-0x257e9f0) ------------------------------------------------------------------------
 // (0x257e9e4 / 0x257e9e8: the guard and the static GameTimer of ls_eleh_fade_place_party_frame.)
-#ifdef RUST_DATA_FIRST_AUTO   // data-to-rust
-extern bool ls_eleh_go_top;
-extern bool ls_eleh_go_ground;
-extern bool ls_eleh_go_bottom;
-extern bool ls_eleh_join_joseph;
-extern int ls_eleh_cutscene_state;
-#else
 bool ls_eleh_go_top;                              // 0x257e9ec "TopFloor" (entry point 5)
 bool ls_eleh_go_ground;                              // 0x257e9ed "GroundFloor" (entry point 3)
 bool ls_eleh_go_bottom;                               // 0x257e9ee "BottomFloor" (entry point 4)
 bool ls_eleh_join_joseph;                                 // 0x257e9ef "JoinJoseph" (ls_eleh_frame)
 int ls_eleh_cutscene_state;                          // 0x257e9f0
-#endif   // data-to-rust
-#ifdef RUST_LS_LENELE
-// Rust port round 6 (ls_lenele.md): the lift's function-local static timer at file scope, so the C++ reference and
-// the Rust use the one object (the glue's ls_lenele_timer_* reach it by this name). Not original code.
-#ifdef RUST_DATA_FIRST_HAND   // data-to-rust
-extern GameTimer ls_eleh_cutscene_timer;
-#else
-GameTimer ls_eleh_cutscene_timer;
-#endif   // data-to-rust
-#endif
 
-#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f1490  Confidence: exact. level_script_table init (stage 9). A fresh entry strips Flece's gear and
 // takes Joseph, Jekhar and Rosalind out of the party (the US open demo sets the party to level 15 and
 // Flece's dark skill to 80). Until Joseph is found the quest is set, the world map exit is closed and the
@@ -148,11 +119,7 @@ void ls_eleh_fade_place_party_frame()
 {
     if (game_flags & GF_CONVERSATION)
         return;
-#ifndef RUST_LS_LENELE
     static GameTimer timer;                          // 0x257e9e8 ls_eleh_cutscene_timer (guard 0x257e9e4)
-#else
-    GameTimer &timer = ls_eleh_cutscene_timer;       // Rust port round 6: the file-scope copy (above)
-#endif
     switch (ls_eleh_cutscene_state) {
     case 0:
         if (ls_eleh_go_top || ls_eleh_go_ground || ls_eleh_go_bottom) {
@@ -216,4 +183,3 @@ char ls_eleh_use(const char *name)
         script_party_member_say("Flece", XSTR("I must find Joseph. I won't leave Eleh without him.", 482), 5.0f);
     return 0;
 }
-#endif // RUST_LS_LENELE_RETIRED

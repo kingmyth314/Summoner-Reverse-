@@ -27,18 +27,6 @@
 // ---------------------------------------------------------------- .rdata (0x57e4c0-0x57e6af)
 // Seven buttons in hilite/press pairs; assess_update_buttons draws and fires the "Press" record
 // that follows the pressed "Hilite" record (index + 1), and the button action ids are that index.
-#ifdef RUST_SIDE_SCREENS
-// The Rust port, round 9 (src/rust/notes/side_screens.md): side_screens.rs reads these .rdata tables by name (extern:
-// a const at namespace scope has internal linkage otherwise).
-struct assess_point { int x, y; };
-extern const screen_button_def assess_button_defs[7];
-extern const assess_point assess_text_origin[3];
-extern const int assess_text_width[3];
-extern const int assess_page_size[3];
-#endif
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const screen_button_def assess_button_defs[7];
-#else
 const screen_button_def assess_button_defs[7] = {                        // 0x57e4c0 (*new* name)
     { "Assess-Bkgrnd",      { { 170, 122 }, { 213, 153 }, { 272, 195 } }, 0 },
     { "Icon-ArrwUPHilite",  { { 441, 178 }, { 551, 223 }, { 706, 286 } }, 4 },
@@ -48,28 +36,7 @@ const screen_button_def assess_button_defs[7] = {                        // 0x57
     { "Icon-GrnClseHilite", { { 427, 143 }, { 534, 179 }, { 683, 230 } }, 1 },
     { "Icon-GrnClsePress",  { { 427, 143 }, { 534, 179 }, { 683, 230 } }, 0 },
 };
-#endif   // data-to-rust
-#ifndef RUST_SIDE_SCREENS
 struct assess_point { int x, y; };
-#endif
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const assess_point assess_text_origin[3];
-extern const int assess_text_width[3];
-extern const int assess_page_size[3];
-extern const char *assess_scrollbar_names[2];
-extern assess_point assess_scrollbar_track[3];
-extern int assess_scrollbar_track_height[3];
-extern int assess_scrollbar_w;
-extern int assess_scrollbar_h;
-extern int assess_scrollbar_x;
-extern int assess_scrollbar_y;
-extern int assess_paused_game;
-extern int assess_pressed_button;
-extern int assess_scrollbar_bm_w;
-extern int assess_scrollbar_bm_h;
-extern screen_button assess_buttons[7];
-extern int assess_scroll_pos;
-#else
 const assess_point assess_text_origin[3] = { { 190, 181 }, { 238, 226 }, { 304, 290 } };  // 0x57e680 (*new*)
 const int assess_text_width[3] = { 239, 299, 382 };                                     // 0x57e698 (*new*)
 const int assess_page_size[3]  = { 9, 9, 9 };                                           // 0x57e6a4 (*new*) visible lines
@@ -97,21 +64,7 @@ int assess_scrollbar_bm_w;         // 0x5b2808
 int assess_scrollbar_bm_h;         // 0x5b280c
 screen_button assess_buttons[7];   // 0x5b2810
 int assess_scroll_pos;             // 0x5b28b8 first visible line
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern RealtimeTimer assess_repeat_timer;
-#else
 RealtimeTimer assess_repeat_timer; // 0x5b28bc constructed by init_realtimetimer_5b28bc
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int assess_drag_start_thumb;
-extern bool assess_scrollbar_visible;
-extern int assess_scrollbar_bm;
-extern int assess_line_count;
-extern int assess_drag_start_y;
-extern char assess_text[256];
-extern int assess_mouse_mode;
-#else
 int assess_drag_start_thumb;       // 0x5b28c0
 bool assess_scrollbar_visible;     // 0x5b28c4
 int assess_scrollbar_bm;           // 0x5b28c8
@@ -119,16 +72,11 @@ int assess_line_count;             // 0x5b28cc
 int assess_drag_start_y;           // 0x5b28d0
 char assess_text[256];             // 0x5b28d4
 int assess_mouse_mode;             // 0x5b29d4 0 idle, 1 button held, 2 dragging the thumb
-#endif   // data-to-rust
 
 // The compiler-generated dynamic initialiser pair for assess_repeat_timer (above):
 // 0x4011b0 init_realtimetimer_5b28bc_thunk (jmp, static_initializers entry 0). Confidence: exact.
 // 0x4011c0 init_realtimetimer_5b28bc (mov ecx, 0x5b28bc / jmp RealtimeTimer::RealtimeTimer). Confidence: exact.
 
-#ifndef RUST_SIDE_SCREENS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SIDE_SCREENS
-#define assess_load_bitmaps cpp_assess_load_bitmaps
-#endif
 // 0x4011d0, called from interface_load_all. Confidence: exact
 void assess_load_bitmaps()
 {
@@ -166,13 +114,7 @@ void assess_load_bitmaps()
     assess_scrollbar_bm_w = (int)(assess_scrollbar_bm_w * scale);
     assess_scrollbar_bm_h = (int)(assess_scrollbar_bm_h * scale);
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_load_bitmaps
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_init cpp_assess_init
-#endif
 // 0x401380, screen 20 init (interface_set_screen passes the target). Confidence: exact
 void assess_init(Character *target)
 {
@@ -191,13 +133,7 @@ void assess_init(Character *target)
     assess_mouse_mode = 0;
     assess_pressed_button = -1;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_init
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_format_info cpp_assess_format_info
-#endif
 // 0x4013f0, builds assess_text and counts its lines. Confidence: likely (the position of the
 // resistance copy and the local layout - levels 0x18, name 0x34, level 0x14, hp 0x10, max hp 0x0c,
 // damage reusing the argument slot - follow VC6's choices, not necessarily the declaration order)
@@ -264,13 +200,7 @@ void assess_format_info(Character *target)
             assess_line_count++;
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_format_info
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_update_scrollbar cpp_assess_update_scrollbar
-#endif
 // 0x4016d0. Disables the arrow buttons when everything fits, else places and sizes the thumb.
 // Confidence: exact (the if / else polarity is read from the block order; the inner test is on
 // assess_line_count, which is always > 0 there)
@@ -302,26 +232,14 @@ void assess_update_scrollbar()
                                    * (float)assess_scrollbar_track_height[resolution_index] + 0.5f);
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_update_scrollbar
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_leave cpp_assess_leave
-#endif
 // 0x4017e0, screen 20 leave. Confidence: exact
 void assess_leave()
 {
     if (assess_paused_game & 1)
         game_unpause();
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_leave
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_frame cpp_assess_frame
-#endif
 // 0x4017f0, screen 20 per-frame input. Confidence: exact (case 1 returns on its own; probably
 // tail duplication of the common return)
 int assess_frame(int key)
@@ -341,13 +259,7 @@ int assess_frame(int key)
     }
     return key;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_frame
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_handle_click cpp_assess_handle_click
-#endif
 // 0x401840, mouse idle: button hover / press, thumb drag start, ESC and the mouse wheel.
 // Confidence: exact
 int assess_handle_click(int key)
@@ -402,13 +314,7 @@ int assess_handle_click(int key)
         assess_page_down();
     return key;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_handle_click
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_page_up cpp_assess_page_up
-#endif
 // 0x401a20. Confidence: exact (the max(x, 0) clamp in place on the global, D10600 / D11300).
 void assess_page_up()
 {
@@ -418,13 +324,7 @@ void assess_page_up()
         assess_update_scrollbar();
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_page_up
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_page_down cpp_assess_page_down
-#endif
 // 0x401a50. Confidence: exact
 void assess_page_down()
 {
@@ -439,13 +339,7 @@ void assess_page_down()
         assess_update_scrollbar();
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_page_down
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_button_action cpp_assess_button_action
-#endif
 // 0x401a80, id = button index + 1 (2 up, 4 down, 6 close). Confidence: exact (VC6 laid the
 // bodies out 6, 4, 2 with the two 0x25 sounds tail-merged; the source order may differ)
 void assess_button_action(int id)
@@ -465,13 +359,7 @@ void assess_button_action(int id)
         break;
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_button_action
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_scroll_up cpp_assess_scroll_up
-#endif
 // 0x401ad0. Confidence: exact
 void assess_scroll_up()
 {
@@ -480,13 +368,7 @@ void assess_scroll_up()
         assess_update_scrollbar();
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_scroll_up
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_scroll_down cpp_assess_scroll_down
-#endif
 // 0x401af0. Confidence: exact
 void assess_scroll_down()
 {
@@ -495,13 +377,7 @@ void assess_scroll_down()
         assess_update_scrollbar();
     }
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_scroll_down
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_update_buttons cpp_assess_update_buttons
-#endif
 // 0x401b20, mouse mode 1: fires the button on release (when no repeat is running) and repeats it
 // every 100 ms while held. It hit-tests and fires record pressed + 1 (the "Press" record).
 // Confidence: likely
@@ -525,13 +401,7 @@ void assess_update_buttons()
     }
     assess_mouse_mode = 0;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_update_buttons
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_drag_scrollbar cpp_assess_drag_scrollbar
-#endif
 // 0x401bf0, mouse mode 2. Confidence: exact
 void assess_drag_scrollbar()
 {
@@ -547,13 +417,7 @@ void assess_drag_scrollbar()
     if (!mouse_is_down(0))
         assess_mouse_mode = 0;
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_drag_scrollbar
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_draw cpp_assess_draw
-#endif
 // 0x401c80, screen 20 draw. Confidence: exact
 void assess_draw()
 {
@@ -566,13 +430,7 @@ void assess_draw()
     assess_draw_text();
     assess_draw_scrollbar();
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_draw
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_draw_text cpp_assess_draw_text
-#endif
 // 0x401ce0. Confidence: exact (the second gr_get_font_height call is in the binary; the source
 // probably called it once per expression)
 void assess_draw_text()
@@ -589,13 +447,7 @@ void assess_draw_text()
     gr_string(0, y, assess_text, -1, gr_string_mode);
     gr::set_clip(clip_x, clip_y, clip_w, clip_h);
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_draw_text
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_draw_scrollbar cpp_assess_draw_scrollbar
-#endif
 // 0x401da0, tiles the thumb bitmap down the thumb rectangle, the last tile flush with its bottom.
 // Confidence: exact
 void assess_draw_scrollbar()
@@ -610,20 +462,10 @@ void assess_draw_scrollbar()
     ui_bitmap_scaled(assess_scrollbar_bm, assess_scrollbar_x,
                      assess_scrollbar_y - assess_scrollbar_bm_h + assess_scrollbar_h, gr_bitmap_wrap_mode);
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_draw_scrollbar
-#endif
 
-#ifdef RUST_SIDE_SCREENS
-#define assess_mouse_in_panel cpp_assess_mouse_in_panel
-#endif
 // 0x401e50, case 20 of interface_mouse_over_panel: inside the background bitmap. Confidence: exact
 bool assess_mouse_in_panel(int x, int y)
 {
     return point_in_rect(x, y, assess_buttons[0].x, assess_buttons[0].y,
                          assess_buttons[0].w, assess_buttons[0].h);
 }
-#ifdef RUST_SIDE_SCREENS
-#undef assess_mouse_in_panel
-#endif
-#endif // RUST_SIDE_SCREENS_RETIRED

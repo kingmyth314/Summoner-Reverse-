@@ -49,8 +49,8 @@
 // (options: "S12", the edited values "O12", "B12"), 20 (assess: "S20", "B20"), 21 (credits: "S21"); and whenever shown
 // the tutorial hint ("T0"), and every frame on the world map (cur_level_index 4: "WM", the markers "WL <i>"). Left out
 // of the hash: the blink phases (RealtimeTimers) and the save rows' times (printed in R8 as "t", not hashed).
-#if defined(FIXED_BUILD) && !defined(RUST_TRACES_A_RETIRED)
-// (Not with RUST_TRACES_A_RETIRED: link-build --retire traces_a, the rehearsal exe without the C++ writer; round 14, 2026-12-22.)
+#if defined(FIXED_BUILD)
+
 
 #include <windows.h>
 #include <stdio.h>
@@ -80,20 +80,8 @@
 
 #include "modern/screen_trace_data.h"   // the screens' records (moved, 2026-12-22)
 
-#ifdef RUST_TRACES_A
-// Round 14 stage 1 (2026-12-22, src/rust/notes/traces_a.md): the glue modern/rust_traces_a.cpp owns the public names and
-// calls this writer, the Rust one, or both ([Debug] RustTraces); this writer is unchanged under its cpp_ names.
-#define modern_screen_trace_frame cpp_modern_screen_trace_frame
-#define exp_ui_draw_hook cpp_exp_ui_draw_hook
-// Stage 2 (2026-12-22): the game state is read from the copy the glue takes before both writers (rust_traces_a.cpp).
-extern "C" int st_snap_state_cur;
-extern "C" bool st_snap_state_pending;
-#define ST_STATE_CUR st_snap_state_cur
-#define ST_STATE_PENDING st_snap_state_pending
-#else
 #define ST_STATE_CUR gameseq_state_cur
 #define ST_STATE_PENDING gameseq_state_pending
-#endif
 
 static int st_on = -1;          // -1: the keys not read yet
 static int st_save_times;       // [Debug] ScreenTraceSaveTimes: also hash the save rows' file times

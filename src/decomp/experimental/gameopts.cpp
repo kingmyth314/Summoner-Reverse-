@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include "experimental/experimental.h"
 
-#if defined(FIXED_BUILD) && !defined(RUST_HOST_FEATURES_RETIRED)   // RETIRED: --retire host_features (features_host.md)
+#if defined(FIXED_BUILD)
 
 #include "vsdk/vsdk.h"
 #include "engine/camera/camera.h"
@@ -19,12 +19,8 @@
 extern bool play_intro_movies;      // 0x5930bd (unnamed_states_0x431870.cpp)
 extern bool Print_screen_as_targa;  // 0x5fc022 (unnamed_frame_0x4323e0.cpp)
 
-#ifndef RUST_HOST_FEATURES   // the Rust defines it (features_host.md)
 float exp_interact_range = 5.0f;        // read by hud_interact_nearest (new_hud.cpp)
-#endif
-#ifndef RUST_HOST_FEATURES   // the Rust defines it (features_host.md)
 float exp_container_range_sq = 25.0f;   // read by world_mouse_frame (gametarget.cpp)
-#endif
 
 static float gameopts_float(const char *key)
 {

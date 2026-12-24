@@ -32,31 +32,12 @@ void ls_rand_hills01_phoenix_dismount_cs_end();
 void ls_rand_hills01_phoenix_escape_cs_end();
 void ls_rand_hills01_goto_khosanistrng();
 
-#ifdef RUST_LS_WORLD
-// The Rust port, round 6 (src/rust/notes/ls_world.md): the rename window. Every function of the unit is defined as cpp_<name>;
-// the level_script_table hooks' public names are modern/rust_ls_world.cpp's (trace-only in the check build).
-#include "engine/rust/ls_world_rust.h"
-#define ls_rand_hills01_init cpp_ls_rand_hills01_init
-#define ls_rand_hills01_frame cpp_ls_rand_hills01_frame
-#define ls_rand_hills01_phoenix_intro_cs_end cpp_ls_rand_hills01_phoenix_intro_cs_end
-#define ls_rand_hills01_phoenix_dismount_cs_end cpp_ls_rand_hills01_phoenix_dismount_cs_end
-#define ls_rand_hills01_phoenix_escape_cs_end cpp_ls_rand_hills01_phoenix_escape_cs_end
-#define ls_rand_hills01_goto_khosanistrng cpp_ls_rand_hills01_goto_khosanistrng
-#define ls_rand_hills01_action cpp_ls_rand_hills01_action
-#endif
 
 // ---- .bss (0x257ed00-0x257ed02) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_rand_hills01_phoenix_intro_done;
-extern bool ls_rand_hills01_phoenix_killed_done;
-extern bool ls_rand_hills01_found_khosani;
-#else
 bool ls_rand_hills01_phoenix_intro_done;             // 0x257ed00
 bool ls_rand_hills01_phoenix_killed_done;            // 0x257ed01
 bool ls_rand_hills01_found_khosani;                  // 0x257ed02 "GotoKhosani"
-#endif   // data-to-rust
 
-#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fa420  Confidence: exact. level_script_table init. _v2: the Ring of Fire counts as found (stage 6).
 void ls_rand_hills01_init()
 {
@@ -158,4 +139,3 @@ void ls_rand_hills01_action(dialogue_action *action)
         ls_rand_hills01_found_khosani = true;
     }
 }
-#endif // RUST_LS_WORLD_RETIRED

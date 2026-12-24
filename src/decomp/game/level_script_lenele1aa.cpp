@@ -24,25 +24,12 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 #include "levelscripts/script_internal.h"
-#ifdef RUST_LS_LENELE
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_lenele.md): the rename window. Every function of the unit is
-// defined as cpp_<name> and the bodies call each other so; modern/rust_ls_lenele.cpp defines the public names.
-// Not original code.
-#include "engine/rust/ls_lenele_rust.h"
-#define ls_lenele1aa_init cpp_ls_lenele1aa_init
-#define ls_lenele1aa_frame cpp_ls_lenele1aa_frame
-#define lsf_lenele_flag_cart_played cpp_lsf_lenele_flag_cart_played
-#define lsf_lenele1aa_jekhar_talk cpp_lsf_lenele1aa_jekhar_talk
-#define ls_lenele1aa_use cpp_ls_lenele1aa_use
-#define ls_lenele1aa_action cpp_ls_lenele1aa_action
-#endif // RUST_LS_LENELE
 
 #define LEVEL_LPALACEINT   0x18                      // "got_ring_of_darkness" (0x4efa95)
 
 void lsf_lenele_flag_cart_played();
 void lsf_lenele1aa_jekhar_talk();
 
-#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4efa30  Confidence: exact (the first visit's flag test written as an early return; the >= 4 and < 4
 // branches each end in the eight _v3 script-use calls, which 8966 tail-merges: 0x4efd75 jmp 0x4efc83). level_script_table init.
 // On the first visit, once Jekhar has talked or the Ring of Darkness is in hand, Jekhar is gone and
@@ -214,4 +201,3 @@ void ls_lenele1aa_action(dialogue_action *action)
         }
     }
 }
-#endif // RUST_LS_LENELE_RETIRED

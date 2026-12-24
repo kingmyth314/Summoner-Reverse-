@@ -10,7 +10,6 @@
 // counters are mp_packet_table's). The game list screen (new_gamelist.cpp) reads the list and the join
 // result; the host side of the protocol is unnamed_mp_join_0x4ab0f0.cpp.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include "vsdk/os/timer.h"
 #include "vsdk/os/timestamp.h"
@@ -339,4 +338,3 @@ void mp_join_clear_result()
 {
     mp_join_result = 0;
 }
-#endif // RUST_MP_STUB_RETIRED

@@ -56,29 +56,8 @@ inline float automap_get_zoom()
 }
 
 // ---- .rdata --------------------------------------------------------------------------------
-#ifdef RUST_AUTOMAP
-// The Rust port, round 9 (src/rust/notes/automap.md): automap.rs reads these .rdata tables by name. A const at
-// namespace scope has internal linkage; the extern declarations before the definitions give them external linkage.
-extern const ui_button_def automap_button_defs[AUTOMAP_NUM_BUTTONS];
-extern const int automap_view_pos[3][2];
-extern const int automap_view_size[3][2];
-extern const char automap_camera_bm_name[];
-extern const char automap_you_are_here_bm_name[];
-extern const int automap_label_wrap_w[3];
-extern const int automap_label_box_gap[3];
-extern const int automap_title_y[3];
-extern const int automap_layer_text_y[3];
-#endif
 // 0x57e6b8  9 x 0x40, const (unlike the other screens' tables in .data). flags 1: HiLite hot spot acting
 // on release through the Press entry after it (automap_update_buttons); action id = HiLite index + 1.
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const ui_button_def automap_button_defs[AUTOMAP_NUM_BUTTONS];
-extern const int automap_view_pos[3][2];
-extern const int automap_view_size[3][2];
-extern const char automap_camera_bm_name[18];
-extern const char automap_you_are_here_bm_name[15];
-extern const int automap_label_wrap_w[3];
-#else
 const ui_button_def automap_button_defs[AUTOMAP_NUM_BUTTONS] = {
     { "Map-Bkgrnd",            { { 0, 0 },     { 0, 0 },     { 0, 0 } },     0 },
     { "Icon-ArrwLFHilite",     { { 103, 356 }, { 129, 445 }, { 163, 571 } }, 1 },   // 2 layer down
@@ -97,27 +76,11 @@ const int automap_view_size[3][2] = { { 291, 266 }, { 364, 333 }, { 466, 426 } }
 const char automap_camera_bm_name[] = "hud-mapcamera.tga";                          // 0x57e928
 const char automap_you_are_here_bm_name[] = "You-R-Here.tga";                       // 0x57e93c
 const int automap_label_wrap_w[3] = { 145, 181, 232 };                              // 0x57e94c gr_split_str width
-#endif   // data-to-rust
 // 0x57e958: four ints read one by one, never indexed, so not foldable constants: a struct. The member
 // names are a guess (see NOTES: "left" is also used for a y offset, "bottom" for the cursor y).
 struct automap_label_margins {
     int left, right, top, bottom;
 };
-#ifdef RUST_AUTOMAP
-extern const automap_label_margins automap_label_margin;
-#endif
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const automap_label_margins automap_label_margin;
-extern const int automap_label_box_gap[3];
-extern const int automap_title_y[3];
-extern const int automap_layer_text_y[3];
-extern const char *automap_mask_bm_name;
-extern bool Map_mask;
-extern const char *automap_label_bm_names[2];
-extern bool Show_coordinates;
-extern int automap_label_w;
-extern int automap_label_h;
-#else
 const automap_label_margins automap_label_margin = { 1, 0, 1, 1 };                  // 0x57e958
 const int automap_label_box_gap[3] = { 2, 3, 4 };                                   // 0x57e968 box above the marker
 const int automap_title_y[3]       = { 55, 69, 88 };                                // 0x57e974 level name
@@ -137,60 +100,21 @@ bool Show_coordinates = true;                                                   
 // initialisers are the last functions of the unit (see NOTES).
 int automap_label_w;                                          // 0x5b29d8 size of automap_label_text
 int automap_label_h;                                          // 0x5b29dc
-#endif   // data-to-rust
 // init_colors_5b29e0: red for permanent, green for custom labels (indexed by automap_label.type).
 // sum.symbols: automap_label_type_colors (formerly ui_color_red_full, element 0 only).
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern Color_ctor automap_label_type_colors[2];
-#else
 Color_ctor automap_label_type_colors[2] = { Color_ctor(255, 0, 0, 255), Color_ctor(0, 255, 0, 255) }; // 0x5b29e0
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int automap_saved_scroll_x;
-extern int automap_saved_scroll_y;
-extern int automap_label_edit_mode;
-extern int automap_layer_w;
-extern int automap_layer_h;
-#else
 int automap_saved_scroll_x;                                   // 0x5b29e8
 int automap_saved_scroll_y;                                   // 0x5b29ec
 int automap_label_edit_mode;                                  // 0x5b29f0 type of the label being placed
 int automap_layer_w;                                          // 0x5b29f4
 int automap_layer_h;                                          // 0x5b29f8
-#endif   // data-to-rust
 // 0x5b29fc: 4 bytes nothing references (alignment of the next object?)
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern console_command_t ccmd_map_grid;
-#else
 console_command_t ccmd_map_grid("map_grid", "Toggles Map_grid", cmd_map_grid);       // 0x5b2a00
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern bool automap_centered;
-extern int automap_mouse_mode;
-extern char automap_label_text[0x120];
-extern int automap_mask_bm;
-#else
 bool automap_centered;                                        // 0x5b2a0c
 int automap_mouse_mode;                                       // 0x5b2a10
 char automap_label_text[0x120];                               // 0x5b2a14 selected label, wrapped with '\n'
 int automap_mask_bm;                                          // 0x5b2b34
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern RealtimeTimer automap_label_blink_timer;
-#else
 RealtimeTimer automap_label_blink_timer;                      // 0x5b2b38
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern float automap_scale_x;
-extern float automap_scale_y;
-extern int automap_drag_start_mouse_x;
-extern int automap_drag_start_mouse_y;
-extern int automap_scroll_x;
-extern int automap_scroll_y;
-extern int automap_mask_tile_w;
-extern int automap_mask_tile_h;
-extern int automap_pressed_button;
-#else
 float automap_scale_x;                                        // 0x5b2b3c map pixels per reveal cell
 float automap_scale_y;                                        // 0x5b2b40
 int automap_drag_start_mouse_x;                               // 0x5b2b44
@@ -200,31 +124,7 @@ int automap_scroll_y;                                         // 0x5b2b50
 int automap_mask_tile_w;                                      // 0x5b2b54 (*new*) stretched mask size
 int automap_mask_tile_h;                                      // 0x5b2b58 (*new*)
 int automap_pressed_button;                                   // 0x5b2b5c
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern console_command_t ccmd_show_coordinates;
-#else
 console_command_t ccmd_show_coordinates("show_coordinates", "Toggles Show_coordinates", cmd_show_coordinates);   // 0x5b2b60
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern float automap_mask_scale;
-extern int automap_label_bm_w;
-extern int automap_label_bm_h;
-extern int automap_selected_label;
-extern int automap_hover_label;
-extern int automap_label_screen_pos[AUTOMAP_MAX_LABELS][2];
-extern int automap_you_are_here_w;
-extern int automap_you_are_here_h;
-extern bool automap_label_cursor_on;
-extern bool automap_on_player_layer;
-extern int automap_mask_w;
-extern int automap_mask_h;
-extern int automap_label_box_x;
-extern int automap_label_box_y;
-extern int automap_drag_start_scroll_x;
-extern int automap_drag_start_scroll_y;
-extern int automap_label_bm;
-#else
 float automap_mask_scale;                                     // 0x5b2b6c (*new*) camera icon scale
 int automap_label_bm_w;                                       // 0x5b2b70
 int automap_label_bm_h;                                       // 0x5b2b74
@@ -242,22 +142,8 @@ int automap_label_box_y;                                      // 0x5b2c98
 int automap_drag_start_scroll_x;                              // 0x5b2c9c
 int automap_drag_start_scroll_y;                              // 0x5b2ca0
 int automap_label_bm;                                         // 0x5b2ca4
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern console_command_t ccmd_reset_map_labels;
-#else
 console_command_t ccmd_reset_map_labels("reset_map_labels", "Reset automap labels for this level/script",
                                         cmd_reset_map_labels);                     // 0x5b2ca8
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern int automap_you_are_here_bm;
-extern int automap_layer;
-extern ui_button_state automap_buttons[AUTOMAP_NUM_BUTTONS];
-extern bool automap_label_editing;
-extern int automap_camera_bm;
-extern int automap_camera_bm_w;
-extern int automap_camera_bm_h;
-#else
 int automap_you_are_here_bm;                                  // 0x5b2cb4
 int automap_layer;                                            // 0x5b2cb8
 // 0x5b2cbc: 4 bytes nothing references (alignment of the button array?)
@@ -266,21 +152,8 @@ bool automap_label_editing;                                   // 0x5b2d98
 int automap_camera_bm;                                        // 0x5b2d9c
 int automap_camera_bm_w;                                      // 0x5b2da0 (*new*; written, never read)
 int automap_camera_bm_h;                                      // 0x5b2da4
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern console_command_t ccmd_map_mask;
-#else
 console_command_t ccmd_map_mask("map_mask", "Toggles Map_mask", cmd_map_mask);       // 0x5b2da8
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCREENS_HAND   // the start-up slot (engine/rust/startup_rust.h; src/rust/pathfinding/src/startup/automap.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(automap)
-#endif
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern bool Map_grid;
-#else
 bool Map_grid;                                                // 0x5b2db4
-#endif   // data-to-rust
 
 // The compiler's dynamic initialisers of automap_label_blink_timer and automap_label_type_colors (no source
 // of their own). Entry 1 before entry 2 means the timer is defined before the colours in the original
@@ -290,10 +163,6 @@ bool Map_grid;                                                // 0x5b2db4
 // 0x401ea0 init_colors_5b29e0_thunk (jmp, entry 2). Confidence: exact.
 // 0x401eb0 init_colors_5b29e0 (two Color::Color calls). Confidence: exact.
 
-#ifndef RUST_AUTOMAP_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_AUTOMAP
-#define automap_load_bitmaps cpp_automap_load_bitmaps
-#endif
 // 0x401ef0  Confidence: exact (element pointers in the button loop, as in the journal; a float local for
 // the max() of the scales and for the first quotient, D13603).
 void automap_load_bitmaps()
@@ -363,13 +232,7 @@ void automap_load_bitmaps()
     float sh = (float)automap_mask_tile_h / automap_mask_h;
     automap_mask_scale = (sh + (float)automap_mask_tile_w / automap_mask_w) * 0.375f;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_load_bitmaps
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_init cpp_automap_init
-#endif
 // 0x402250  Confidence: exact.
 void automap_init()
 {
@@ -380,25 +243,13 @@ void automap_init()
     automap_labels_update_positions();
     automap_select_label(-1);
 }
-#ifdef RUST_AUTOMAP
-#undef automap_init
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_leave cpp_automap_leave
-#endif
 // folded (0x4f13e0, empty_function): the screen's leave function is empty; the linker folded it into
 // empty_function (identical-code folding). interface_set_screen calls each by name (D7903); name ours.
 void automap_leave()
 {
 }
-#ifdef RUST_AUTOMAP
-#undef automap_leave
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_select_label cpp_automap_select_label
-#endif
 // 0x402280  Confidence: exact (VC6 byte match) (the store of the terminating 0 is scheduled between the pushes of the
 // gr_get_string_size call; the expression order of the two box coordinates is read from the code).
 // Wraps the label text into at most four lines and places the text box above the marker.
@@ -430,13 +281,7 @@ void automap_select_label(int index)
                               - automap_label_margin.top - automap_label_margin.bottom - automap_label_h - 2;
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_select_label
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_center_on_player cpp_automap_center_on_player
-#endif
 // 0x4023b0  Confidence: exact (D15501: the player's map pixel as an int pair array; with two int locals 8966
 // sinks both conversions into the centred branch).
 void automap_center_on_player()
@@ -456,13 +301,7 @@ void automap_center_on_player()
         automap_scroll_y = automap_saved_scroll_y;
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_center_on_player
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_labels_update_positions cpp_automap_labels_update_positions
-#endif
 // 0x402490  Confidence: exact. Marker positions in map pixels (scroll not included); -1 on other layers.
 void automap_labels_update_positions()
 {
@@ -481,13 +320,7 @@ void automap_labels_update_positions()
         }
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_labels_update_positions
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_show_player_layer cpp_automap_show_player_layer
-#endif
 // 0x402560  Confidence: exact (VC6 byte match) (one register holds both bool stores and one the two zero stores; the
 // source may chain them).
 void automap_show_player_layer()
@@ -498,13 +331,7 @@ void automap_show_player_layer()
     automap_saved_scroll_x = 0;
     automap_saved_scroll_y = 0;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_show_player_layer
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_set_layer cpp_automap_set_layer
-#endif
 // 0x4025a0  Confidence: exact (the last call is a tail jump into automap_update_layer_buttons).
 void automap_set_layer(int layer)
 {
@@ -516,13 +343,7 @@ void automap_set_layer(int layer)
         automap_update_layer_buttons();
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_set_layer
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_update_layer_buttons cpp_automap_update_layer_buttons
-#endif
 // 0x4025f0  Confidence: exact. Bit 4 disables the layer-down pair on layer 0 and the layer-up pair on the
 // last layer.
 void automap_update_layer_buttons()
@@ -542,13 +363,7 @@ void automap_update_layer_buttons()
         automap_buttons[4].flags &= ~4;
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_update_layer_buttons
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_frame cpp_automap_frame
-#endif
 // 0x402680  Confidence: exact (jump table 0x40273c, every case returns on its own).
 int automap_frame(int key)
 {
@@ -592,13 +407,7 @@ int automap_frame(int key)
     }
     return key;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_frame
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_handle_click cpp_automap_handle_click
-#endif
 // 0x402760  Confidence: exact (VC6 byte match, D23101) (VC6 shares the key-switch tails; the second type test
 // in the Delete case is in the code and kept as written). Keys (jump tables 0x402c84 / 0x402ca0): ESC and M
 // close the screen, R / I / S / C open screens 2 / 1 / 6 / 5, Delete removes the selected custom label.
@@ -734,13 +543,7 @@ int automap_handle_click(int key)
     }
     return key;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_handle_click
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_map_point_revealed cpp_automap_map_point_revealed
-#endif
 // 0x402d80  Confidence: exact (VC6 byte match) (the clamps as if / else-if; the world-scale outputs reuse the dead
 // argument slot `scaled`). x, y in map pixels, times the zoom when `scaled`.
 bool automap_map_point_revealed(int x, int y, bool scaled)
@@ -769,13 +572,7 @@ bool automap_map_point_revealed(int x, int y, bool scaled)
     int cy = (int)(y / (automap_layer_h * cell_h));
     return automap_is_cell_revealed(cur_level_index, automap_layer, cx, cy) != 0;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_map_point_revealed
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_update_buttons cpp_automap_update_buttons
-#endif
 // 0x402e90  Confidence: exact. The hit test and the action use the Press entry after the HiLite one.
 void automap_update_buttons()
 {
@@ -794,13 +591,7 @@ void automap_update_buttons()
     }
     automap_mouse_mode = 0;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_update_buttons
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_button_action cpp_automap_button_action
-#endif
 // 0x402f10  Confidence: exact (jump table 0x402f90 for ids 2..8).
 void automap_button_action(int id)
 {
@@ -823,13 +614,7 @@ void automap_button_action(int id)
         break;
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_button_action
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_layer_down cpp_automap_layer_down
-#endif
 // 0x402fb0  Confidence: exact.
 void automap_layer_down()
 {
@@ -838,13 +623,7 @@ void automap_layer_down()
         automap_on_player_layer = false;
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_layer_down
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_layer_up cpp_automap_layer_up
-#endif
 // 0x402fd0  Confidence: exact.
 void automap_layer_up()
 {
@@ -853,13 +632,7 @@ void automap_layer_up()
         automap_on_player_layer = false;
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_layer_up
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_drag_scroll cpp_automap_drag_scroll
-#endif
 // 0x403000  Confidence: exact (VC6 8966 byte match, m-1020: the min result in its own local, the two lower
 // bounds written as ifs (x keeps the bound, y the value), the sums start at the drag start, D11909) (the half view
 // size goes through memory for fild).
@@ -893,13 +666,7 @@ void automap_drag_scroll()
     if (!mouse_is_down(1))
         automap_mouse_mode = 0;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_drag_scroll
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_add_label_at_mouse cpp_automap_add_label_at_mouse
-#endif
 // 0x403100  Confidence: exact. Mode 3: places a label on mouse release and starts typing (mode 4).
 void automap_add_label_at_mouse()
 {
@@ -932,13 +699,7 @@ void automap_add_label_at_mouse()
     }
     automap_mouse_mode = 0;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_add_label_at_mouse
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_mouse_to_map_cell cpp_automap_mouse_to_map_cell
-#endif
 // 0x403240  Confidence: exact. Screen position to unzoomed map pixel; true inside the layer bitmap.
 bool automap_mouse_to_map_cell(int *out_x, int *out_y, int mx, int my)
 {
@@ -950,13 +711,7 @@ bool automap_mouse_to_map_cell(int *out_x, int *out_y, int mx, int my)
         return true;
     return false;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_mouse_to_map_cell
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_map_to_world cpp_automap_map_to_world
-#endif
 // 0x403300  Confidence: exact (VC6 byte match) (the z step is computed first and kept on the FPU stack; written as two
 // locals in that order).
 void automap_map_to_world(float *out_x, float *out_z, int mx, int my)
@@ -967,13 +722,7 @@ void automap_map_to_world(float *out_x, float *out_z, int mx, int my)
     *out_x = step_x * mx + automap_upper_left.x;
     *out_z = my * step_z + automap_upper_left.z;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_map_to_world
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_label_text_input cpp_automap_label_text_input
-#endif
 // 0x403350  Confidence: exact (the cursor blink as if / else; the re-wrap is one `if (changed)
 // automap_select_label` after the key block, which VC6 threads into both changing paths, D14504). ESC / Enter keep the text, save a custom label again and leave typing.
 int automap_label_text_input(int key)
@@ -1047,13 +796,7 @@ int automap_label_text_input(int key)
     }
     return 0;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_label_text_input
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_label_box_hover cpp_automap_label_box_hover
-#endif
 // 0x403510  Confidence: exact. Mode 5: on release over the box, start typing; elsewhere deselect.
 void automap_label_box_hover()
 {
@@ -1070,13 +813,7 @@ void automap_label_box_hover()
         automap_select_label(-1);
     automap_mouse_mode = 0;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_label_box_hover
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_labels_hover cpp_automap_labels_hover
-#endif
 // 0x4035c0  Confidence: exact. Mode 6: on release over the pressed marker, select its label.
 void automap_labels_hover()
 {
@@ -1095,13 +832,7 @@ void automap_labels_hover()
         automap_select_label(-1);
     automap_mouse_mode = 0;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_labels_hover
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_draw cpp_automap_draw
-#endif
 // 0x403690  Confidence: exact. Show_coordinates calls the empty hook 0x40acc0 (its debug body is not in
 // the release build).
 void automap_draw()
@@ -1123,13 +854,7 @@ void automap_draw()
         empty_frame_hook_40acc0();
     gr__set_clip(clip_x, clip_y, clip_w, clip_h);
 }
-#ifdef RUST_AUTOMAP
-#undef automap_draw
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_draw_map cpp_automap_draw_map
-#endif
 // 0x403750  Confidence: likely (the two map draws end in one shared call, cross-jumped by VC6; the i / j
 // counters share their stack slots with the map origin; operand order of some sums is a guess).
 void automap_draw_map()
@@ -1279,13 +1004,7 @@ void automap_draw_map()
 
     gr__set_clip(clip_x, clip_y, clip_w, clip_h);
 }
-#ifdef RUST_AUTOMAP
-#undef automap_draw_map
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_draw_label cpp_automap_draw_label
-#endif
 // 0x403ff0  Confidence: exact (VC6 byte match) (the cursor tails return separately; w / h are reused for the box size;
 // the margin members used for each offset are copied from the code, see NOTES).
 void automap_draw_label(int index)
@@ -1346,13 +1065,7 @@ void automap_draw_label(int index)
                   gr_string_mode);
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_draw_label
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_draw_title cpp_automap_draw_title
-#endif
 // 0x404310  Confidence: exact. Level name centred on the background, then "%d of %d" (XSTR 639) when the
 // level has automap layers.
 void automap_draw_title()
@@ -1381,34 +1094,19 @@ void automap_draw_title()
                   gr_string_mode);
     }
 }
-#ifdef RUST_AUTOMAP
-#undef automap_draw_title
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_get_panel_width cpp_automap_get_panel_width
-#endif
 // 0x404460  Confidence: exact. Used by interface_set_view_clip.
 int automap_get_panel_width()
 {
     return automap_buttons[0].w;
 }
-#ifdef RUST_AUTOMAP
-#undef automap_get_panel_width
-#endif
 
-#ifdef RUST_AUTOMAP
-#define automap_mouse_in_panel cpp_automap_mouse_in_panel
-#endif
 // 0x404470  Confidence: exact. Case 3 of interface_mouse_over_panel.
 bool automap_mouse_in_panel(int x, int y)
 {
     return point_in_rect(x, y, automap_buttons[0].x, automap_buttons[0].y, automap_buttons[0].w,
                          automap_buttons[0].h);
 }
-#ifdef RUST_AUTOMAP
-#undef automap_mouse_in_panel
-#endif
 
 // ---- console commands ------------------------------------------------------------------------
 // Each object's dynamic initialiser (thunk + body, static_initializers entries 3..6) comes right before
@@ -1417,9 +1115,6 @@ bool automap_mouse_in_panel(int x, int y)
 // 0x4044a0 init_ccmd_map_mask_thunk (jmp, entry 3). Confidence: exact.
 // 0x4044b0 init_ccmd_map_mask: ccmd_map_mask (console_command constructor). Confidence: exact.
 
-#ifdef RUST_AUTOMAP
-#define cmd_map_mask cpp_cmd_map_mask
-#endif
 // 0x4044d0  Confidence: exact. The console's bool command macro, as cmd_max_skills in player.cpp.
 void cmd_map_mask()
 {
@@ -1442,16 +1137,10 @@ void cmd_map_mask()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_AUTOMAP
-#undef cmd_map_mask
-#endif
 
 // 0x404590 init_ccmd_map_grid_thunk (jmp, entry 4). Confidence: exact.
 // 0x4045a0 init_ccmd_map_grid: ccmd_map_grid (console_command constructor). Confidence: exact.
 
-#ifdef RUST_AUTOMAP
-#define cmd_map_grid cpp_cmd_map_grid
-#endif
 // 0x4045c0  Confidence: exact.
 void cmd_map_grid()
 {
@@ -1474,16 +1163,10 @@ void cmd_map_grid()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_AUTOMAP
-#undef cmd_map_grid
-#endif
 
 // 0x404680 init_ccmd_show_coordinates_thunk (jmp, entry 5). Confidence: exact.
 // 0x404690 init_ccmd_show_coordinates: ccmd_show_coordinates (console_command constructor). Confidence: exact.
 
-#ifdef RUST_AUTOMAP
-#define cmd_show_coordinates cpp_cmd_show_coordinates
-#endif
 // 0x4046b0  Confidence: exact.
 void cmd_show_coordinates()
 {
@@ -1506,16 +1189,10 @@ void cmd_show_coordinates()
         print_to_console(string_buffer, 0);
     }
 }
-#ifdef RUST_AUTOMAP
-#undef cmd_show_coordinates
-#endif
 
 // 0x404770 init_ccmd_reset_map_labels_thunk (jmp, entry 6). Confidence: exact.
 // 0x404780 init_ccmd_reset_map_labels: ccmd_reset_map_labels (console_command constructor). Confidence: exact.
 
-#ifdef RUST_AUTOMAP
-#define cmd_reset_map_labels cpp_cmd_reset_map_labels
-#endif
 // 0x4047a0  Confidence: exact. Puts back the level's default (permanent) labels and drops the custom
 // labels of this level / script from the savegame.
 void cmd_reset_map_labels()
@@ -1544,10 +1221,6 @@ void cmd_reset_map_labels()
     automap_select_label(-1);
     print_to_console("Automap labels reset.", 0);
 }
-#ifdef RUST_AUTOMAP
-#undef cmd_reset_map_labels
-#endif
-#endif // RUST_AUTOMAP_RETIRED
 
 // A dynamic initialiser with an empty body (static_initializers entry 7), i.e. a static object defined
 // after ccmd_reset_map_labels whose constructor is an empty inline. Nothing in the unit's .bss is left for

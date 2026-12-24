@@ -37,61 +37,6 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/script_internal.h"
 
-#ifdef RUST_KHOSANI_LAB
-// Rust port round 1 (2026-12-13; src/rust/notes/khosani_lab.md): the rename window. Every function of the unit is
-// defined as cpp_<name> and the bodies call each other so; the hooks call the puzzle's three entries by their public
-// names (the #undef before the hooks), which modern/rust_khosani_lab.cpp defines. Not original code.
-#include "engine/rust/khosani_lab_rust.h"
-#define ls_khosanilab_puzzle_update cpp_ls_khosanilab_puzzle_update
-#define ls_khosanilab_puzzle_flush_path cpp_ls_khosanilab_puzzle_flush_path
-#define ls_khosanilab_puzzle_clear_paths cpp_ls_khosanilab_puzzle_clear_paths
-#define ls_khosanilab_puzzle_flood_connected cpp_ls_khosanilab_puzzle_flood_connected
-#define ls_khosanilab_puzzle_cell_open cpp_ls_khosanilab_puzzle_cell_open
-#define ls_khosanilab_puzzle_cell_valid cpp_ls_khosanilab_puzzle_cell_valid
-#define ls_khosanilab_puzzle_trace_beam cpp_ls_khosanilab_puzzle_trace_beam
-#define ls_khosanilab_puzzle_turn_dirs cpp_ls_khosanilab_puzzle_turn_dirs
-#define ls_khosanilab_puzzle_reflect_dir cpp_ls_khosanilab_puzzle_reflect_dir
-#define ls_khosanilab_puzzle_corner_nn cpp_ls_khosanilab_puzzle_corner_nn
-#define ls_khosanilab_puzzle_corner_np cpp_ls_khosanilab_puzzle_corner_np
-#define ls_khosanilab_puzzle_corner_pp cpp_ls_khosanilab_puzzle_corner_pp
-#define ls_khosanilab_puzzle_choose_turn cpp_ls_khosanilab_puzzle_choose_turn
-#define ls_khosanilab_puzzle_dir_to_side_bit cpp_ls_khosanilab_puzzle_dir_to_side_bit
-#define ls_khosanilab_puzzle_emit_segment cpp_ls_khosanilab_puzzle_emit_segment
-#define ls_khosanilab_puzzle_cell_to_world cpp_ls_khosanilab_puzzle_cell_to_world
-#define ls_khosanilab_puzzle_add_point cpp_ls_khosanilab_puzzle_add_point
-#define ls_khosanilab_puzzle_idle_path cpp_ls_khosanilab_puzzle_idle_path
-#define ls_khosanilab_init cpp_ls_khosanilab_init
-#define ls_khosanilab_apply_lava_platforms cpp_ls_khosanilab_apply_lava_platforms
-#define ls_khosanilab_frame cpp_ls_khosanilab_frame
-#define ls_khosanilab_room1_frame cpp_ls_khosanilab_room1_frame
-#define lsf_room1_killed cpp_lsf_room1_killed
-#define ls_khosanilab_room4_frame cpp_ls_khosanilab_room4_frame
-#define ls_khosanilab_room4_check_done cpp_ls_khosanilab_room4_check_done
-#define ls_khosanilab_reset_runes cpp_ls_khosanilab_reset_runes
-#define ls_khosanilab_room1_intro cpp_ls_khosanilab_room1_intro
-#define ls_khosanilab_room2_intro cpp_ls_khosanilab_room2_intro
-#define ls_khosanilab_room4_intro cpp_ls_khosanilab_room4_intro
-#define ls_khosanilab_room5_intro cpp_ls_khosanilab_room5_intro
-#define ls_khosanilab_room7_intro cpp_ls_khosanilab_room7_intro
-#define lsf_room8 cpp_lsf_room8
-#define ls_khosanilab_salamanka_fight cpp_ls_khosanilab_salamanka_fight
-#define ls_khosanilab_salamanka_intro_cs_end cpp_ls_khosanilab_salamanka_intro_cs_end
-#define ls_khosanilab_salamanka_death_cs_end cpp_ls_khosanilab_salamanka_death_cs_end
-#define ls_khosanilab_salamanka_trans1_cs_end cpp_ls_khosanilab_salamanka_trans1_cs_end
-#define ls_khosanilab_salamanka_trans2_cs_end cpp_ls_khosanilab_salamanka_trans2_cs_end
-#define ls_khosanilab_leave cpp_ls_khosanilab_leave
-#define ls_khosanilab_use cpp_ls_khosanilab_use
-#define ls_khosanilab_pylon_use cpp_ls_khosanilab_pylon_use
-#define ls_khosanilab_room2_doors cpp_ls_khosanilab_room2_doors
-#define ls_khosanilab_puzzle_use cpp_ls_khosanilab_puzzle_use
-#define ls_khosanilab_puzzle_build_grid cpp_ls_khosanilab_puzzle_build_grid
-#define ls_khosanilab_set_flippers cpp_ls_khosanilab_set_flippers
-#define ls_khosanilab_room7_doors cpp_ls_khosanilab_room7_doors
-#ifdef RUST_KHOSANI_LAB_CHECK
-#define avoid_spline_create kl_cpp_avoid_spline_create
-#define avoid_spline_free kl_cpp_avoid_spline_free
-#endif
-#endif // RUST_KHOSANI_LAB
 
 // A puzzle grid cell or a grid direction (+-1 unit vector). Type name ours.
 struct ls_khosanilab_cell {
@@ -155,12 +100,6 @@ void ls_khosanilab_room7_doors();
 // The flipper door number ("puzzle-flippers%02d") of each cell of the 10 x 7 board; the zero border makes
 // ls_khosanilab_set_flippers' neighbours of an edge flipper no-ops. Rows 1..8, columns 1..5 are the beam
 // grid (ls_khosanilab_puzzle_build_grid). Name ours.
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern int ls_khosanilab_flipper_ids[10][7];
-extern int ls_khosanilab_lava_platform_ids[10][7];
-extern bool ls_khosanilab_ring_of_fire_done;
-extern int ls_khosanilab_puzzle_grid[8][5];
-#else
 int ls_khosanilab_flipper_ids[10][7] = {                     // 0x5a3c78
     { 0,  0,  0,  0,  0,  0, 0 },
     { 0,  0,  0,  1,  0,  0, 0 },
@@ -192,24 +131,11 @@ int ls_khosanilab_lava_platform_ids[10][7] = {               // 0x5a3d90
 bool ls_khosanilab_ring_of_fire_done;                        // 0x257eb10
 // sum.symbols: int[40]; the code indexes it [x * 5 + y] (x 0..7, y 0..4).
 int ls_khosanilab_puzzle_grid[8][5];                         // 0x257eb14
-#endif   // data-to-rust
 
 // 0x4f77c0  Confidence: exact. static_init_ls_khosanilab_timer: "jmp 0x4f77d0" (initialiser entry 491).
 // 0x4f77d0  Confidence: exact. init_ls_khosanilab_timer: "mov ecx, 0x257ebb4 / jmp GameTimer::GameTimer".
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern GameTimer ls_khosanilab_timer;
-#else
 GameTimer ls_khosanilab_timer;                               // 0x257ebb4
-#endif   // data-to-rust
 
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern int ls_khosanilab_path_len;
-extern avoid_spline_def ls_khosanilab_path;
-extern int ls_khosanilab_path_splines[10];
-extern int ls_khosanilab_path_spline_count;
-extern bool ls_khosanilab_salstart_done;
-extern bool ls_khosanilab_flippers[10][7];
-#else
 int ls_khosanilab_path_len;                                  // 0x257ebb8 (0x257ebbc is never referenced)
 // sum.symbols: uint8[0xc4]; avoid_spline_create's description (D1402).
 avoid_spline_def ls_khosanilab_path;                         // 0x257ebc0
@@ -219,10 +145,8 @@ bool ls_khosanilab_salstart_done;                            // 0x257ecb0
 // sum.symbols: uint8[0x46]. bool: the state is pushed to door_apply_saved_state as is (0x4f9ce7) and
 // toggled with test / sete.
 bool ls_khosanilab_flippers[10][7];                          // 0x257ecb4
-#endif   // data-to-rust
 
-#ifndef RUST_KHOSANI_LAB_RETIRED
-// Rust port round 6, the retirement pilot (2026-12-16; src/rust/notes/retire.md): link-build --retire khosani_lab
+
 // compiles the unit without its 45 functions, so the Rust exe links only their Rust form. The data above stays
 // (the Rust and the glue's shims use it), and with it the timer's static initialiser, the two functions not ported.
 // Not original code.
@@ -761,12 +685,6 @@ void ls_khosanilab_puzzle_idle_path()
 
 // ---- level script hooks and rooms ----------------------------------------------------------------------
 
-#ifdef RUST_KHOSANI_LAB
-// The hooks call the puzzle's entries by their public names (modern/rust_khosani_lab.cpp: compared in the check build).
-#undef ls_khosanilab_puzzle_idle_path
-#undef ls_khosanilab_puzzle_clear_paths
-#undef ls_khosanilab_puzzle_build_grid
-#endif
 
 // 0x4f8920  Confidence: exact. level_script_table init. The flippers start down on every entry (they are
 // not saved; see NOTES).
@@ -1085,7 +1003,7 @@ void ls_khosanilab_leave()
 char ls_khosanilab_use(const char *name)
 {
     int flipper;
-#if defined(RUST_KHOSANI_LAB) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     flipper = -1;   // Rust port round 1: sscanf may convert nothing; both sides then use -1 (khosani_lab.md)
 #endif
 
@@ -1246,7 +1164,7 @@ void ls_khosanilab_puzzle_use(int flipper)
     ls_khosanilab_set_flippers(row, col - 1);
     ls_khosanilab_set_flippers(row, col + 1);
     ls_khosanilab_puzzle_build_grid();
-#if defined(RUST_KHOSANI_LAB) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     pos.x = pos.y = pos.z = 0.0f;   // Rust port round 1: defined when "$badplace" is missing (khosani_lab.md)
 #endif
     navpoint_get_position("$badplace", &pos, &orient);
@@ -1266,9 +1184,6 @@ void ls_khosanilab_puzzle_use(int flipper)
     }
 }
 
-#ifdef RUST_KHOSANI_LAB
-#define ls_khosanilab_puzzle_build_grid cpp_ls_khosanilab_puzzle_build_grid
-#endif
 // 0x4f9c40  Confidence: exact. Board rows 1..8, columns 1..5 to grid[8 - row][5 - col].
 void ls_khosanilab_puzzle_build_grid()
 {
@@ -1281,9 +1196,6 @@ void ls_khosanilab_puzzle_build_grid()
                 ls_khosanilab_puzzle_grid[8 - i][5 - j] |= KL_CELL_OPEN;
     ls_khosanilab_puzzle_update();
 }
-#ifdef RUST_KHOSANI_LAB
-#undef ls_khosanilab_puzzle_build_grid
-#endif
 
 // 0x4f9ca0  Confidence: exact. Toggles one board cell when it holds a flipper and moves its door. No bounds
 // check: the board's zero border stops the neighbours of the edge flippers.
@@ -1323,4 +1235,3 @@ void ls_khosanilab_room7_doors()
     }
 }
 
-#endif // RUST_KHOSANI_LAB_RETIRED

@@ -108,11 +108,6 @@ public:
     int length;                                 // +0x0c
     int max_lines;                              // +0x10
     int num_lines;                              // +0x14 1 after clear
-#ifdef RUST_FILE_OBJECTS
-protected:
-    TextBuffer() {}   // round 12 (file_objects): the base call of the reference class TextBuffer_fo_cpp; writes nothing
-public:
-#endif
 };
 LAYOUT_CHECK_32(TextBuffer, sizeof(TextBuffer) == 0x18);
 void TextBuffer_printf(TextBuffer *tb, const char *fmt, ...);   // 0x558300 (1 KB vsprintf buffer)

@@ -26,27 +26,11 @@ void ls_rand_forestnite1_ghost_intro_cs_end();
 void ls_rand_forestnite1_ghost_dismount_cs_end();
 void ls_rand_forestnite1_ghost_escape_cs_end();
 
-#ifdef RUST_LS_WORLD
-// The Rust port, round 6 (src/rust/notes/ls_world.md): the rename window. Every function of the unit is defined as cpp_<name>;
-// the level_script_table hooks' public names are modern/rust_ls_world.cpp's (trace-only in the check build).
-#include "engine/rust/ls_world_rust.h"
-#define ls_rand_forestnite1_init cpp_ls_rand_forestnite1_init
-#define ls_rand_forestnite1_frame cpp_ls_rand_forestnite1_frame
-#define ls_rand_forestnite1_ghost_intro_cs_end cpp_ls_rand_forestnite1_ghost_intro_cs_end
-#define ls_rand_forestnite1_ghost_dismount_cs_end cpp_ls_rand_forestnite1_ghost_dismount_cs_end
-#define ls_rand_forestnite1_ghost_escape_cs_end cpp_ls_rand_forestnite1_ghost_escape_cs_end
-#endif
 
 // ---- .bss (0x257ea64-0x257ea65) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_rand_forestnite1_ghost_intro_done;
-extern bool ls_rand_forestnite1_ghost_killed_done;
-#else
 bool ls_rand_forestnite1_ghost_intro_done;           // 0x257ea64
 bool ls_rand_forestnite1_ghost_killed_done;          // 0x257ea65
-#endif   // data-to-rust
 
-#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f5670  Confidence: exact (the two flags are stored from AL on both paths, ls_rand_forest01_init's
 // same statements as immediates; which source form gives which is not known, D5302). level_script_table
 // init (stage 4 on the _v2 script).
@@ -124,4 +108,3 @@ void ls_rand_forestnite1_ghost_escape_cs_end()
         level_script_event_active = false;
     }
 }
-#endif // RUST_LS_WORLD_RETIRED

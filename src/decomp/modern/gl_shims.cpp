@@ -26,16 +26,9 @@
 // C++ side's calls are made and recorded, then the Rust side's are matched against the record and answered from it, and
 // none of them reaches OpenGL or the log.
 //
-// Round 15 stage 1 (harness, 2026-12-23; src/rust/notes/harness_r15.md): under RUST_HOST_GL the Rust shims feed the Rust GlTrace
-// writer themselves (host_gl.rs, after gl_shim_pre_*, which keeps the C++ writer's record and the recorder's) and gl_trace_frame
-// is theirs, this file's being cpp_gl_trace_frame. Under RUST_GL_TRACE_RETIRED (link-build --retire gl_trace, with host_gl) this
-// whole file is compiled out, the check-mode recorder with it (it serves --rust-check only).
 #include "modern/gl_shims.h"
 
-#if defined(RUST_GL_TRACE_RETIRED) && !defined(RUST_HOST_GL_RETIRED)
-#error "--retire gl_trace needs host_gl in the list too: the C++ host's shims are recorded by this file"
-#endif
-#if defined(GL_SHIMS) && !defined(RUST_GL_TRACE_RETIRED)
+#if defined(GL_SHIMS)
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -51,19 +44,6 @@ extern gl_active_texture_proc gl_active_texture_arb, gl_client_active_texture_ar
 #ifdef FIXED_BUILD
 
 static int glt_on = -1;         // the log. -1: the key not read yet; 0 off; 1 on
-#ifdef RUST_GL_TRACE
-// The Rust writer (src/rust/pathfinding/src/gl_trace.rs; [Debug] RustTraces 1 or 2): fed the calls that reach OpenGL, after
-// the C++ writer's record (never a replay's, which the C++ log skips too).
-static bool glt_rs;
-extern "C" {
-int rs_gl_trace_init(int dual);
-void rs_gl_trace_frame(void);
-void rs_gl_trace_glGetString(GLenum name);
-#define GL_RS_DECLARE(name, params, args) void rs_gl_trace_##name params;
-GL_SHIM_VOID_ENTRIES(GL_RS_DECLARE)
-#undef GL_RS_DECLARE
-}
-#endif
 // The one test of a shim: -1 the keys not read yet; 0 nothing to do; else bits: 1 the log, 2 the state is followed (the
 // recorder needs the arrays set before a comparison begins).
 static int gls_active = -1;
@@ -183,13 +163,6 @@ static void glt_frame_reset()
 static void glt_init()
 {
     glt_on = 0;
-#ifdef RUST_GL_TRACE
-    int rust_traces = modern_rust_traces();
-    if (rust_traces >= 1)
-        glt_rs = rs_gl_trace_init(rust_traces == 2) > 0;
-    if (rust_traces == 1)
-        return;                 // the Rust writer only
-#endif
     if (!modern_host() || modern_ini_int("Debug", "GlTrace", 0) == 0)
         return;
     glt_last = modern_ini_int("Debug", "GlTraceLast", modern_ini_int("Debug", "StateTraceLast", 0));
@@ -223,14 +196,7 @@ static bool glt_window() { return exp_repro_epochs > 0 && !(glt_last > 0 && exp_
 static void gls_init()
 {
     glt_init();
-#ifdef RUST_GL_TRACE
-    gls_active = (glt_on > 0 || glt_rs ? 1 : 0) | (gls_active > 0 ? gls_active : 0);
-#else
     gls_active = (glt_on > 0 ? 1 : 0) | (gls_active > 0 ? gls_active : 0);
-#endif
-#if defined(RUST_GL_BACKEND_CHECK) || defined(RUST_BITMAPS_CHECK) || defined(RUST_LEVELRENDER_CHECK) || defined(RUST_CA_MESH_CHECK)
-    gls_active |= 2;
-#endif
 }
 
 static void *gls_grow(void *p, size_t *cap, size_t need, size_t unit)
@@ -821,17 +787,10 @@ static void glt_gl_client_active_texture_arb(GLenum unit)
     ints("ClientActiveTexture", T_STATE, 1, unit);
 }
 
-#ifdef RUST_HOST_GL
-#define gl_trace_frame cpp_gl_trace_frame       // the public name is the Rust's, which writes its own line after this one
-#endif
 extern "C" void gl_trace_frame(void)
 {
     if (gls_active < 0)
         gls_init();
-#if defined(RUST_GL_TRACE) && !defined(RUST_HOST_GL)
-    if (glt_rs)
-        rs_gl_trace_frame();
-#endif
     if (glt_on <= 0)
         return;
     if (glt_window()) {
@@ -852,11 +811,7 @@ extern "C" void gl_trace_frame(void)
 
 // Before the call: what it contributes; in a replay the call is not made. Under RUST_GL_TRACE the Rust writer's export
 // for the same call follows the C++ record.
-#ifdef RUST_GL_TRACE
-#define GLT_RS(rs) if (glt_rs && gls_m != 2) rs;
-#else
 #define GLT_RS(rs)
-#endif
 #define GLT_BODY(record, rs, ret) \
     if (gls_active) { \
         if (gls_active < 0) \
@@ -874,11 +829,7 @@ extern "C" void gl_trace_frame(void)
 #define GLT_BODY(record, rs, ret)
 #define GLT(record, rs)
 extern "C" {
-#ifdef RUST_HOST_GL
-void cpp_gl_trace_frame(void) {}
-#else
 void gl_trace_frame(void) {}
-#endif
 int gl_shim_mode(void) { return 0; }
 void gl_shim_track(void) {}
 void gl_shim_rec_begin(void) {}
@@ -893,79 +844,12 @@ void gl_shim_resume(void) {}
 #endif
 
 // ---- the shims ----------------------------------------------------------------------------------------------------------
-// Round 14 stage 2 (gl2, 2026-12-22; src/rust/notes/gl_host.md): under RUST_HOST_GL the public names gl_shim_* are the Rust's
-// (src/rust/pathfinding/src/host_gl.rs), which picks [Debug] RustHost: 0 calls the C++ shims below, renamed cpp_gl_shim_*;
-// 1 calls gl_shim_pre_<name> (the record of the trace writers and the recorder, exactly the C++ shim's part before the call;
-// 0 back: a replay, the call is not made), then makes the call itself and gives the answers to the gl_shim_post_* hooks.
-// Under RUST_HOST_GL_RETIRED (the rehearsal) the cpp_* forwarding is compiled out; the hooks stay.
-#ifdef RUST_HOST_GL
-#define GL_SHIM_PUBLIC(name) cpp_gl_shim_##name
-#else
 #define GL_SHIM_PUBLIC(name) gl_shim_##name
-#endif
 // How often the game has cleared: a frame without a clear shows what the window's buffer held before (modern/pix_trace.cpp).
 // The Rust shim counts it too.
 extern "C" unsigned gl_shim_clears;
 unsigned gl_shim_clears;
-#ifdef RUST_HOST_GL
-#define GL_SHIM_PRE(name, params, args) \
-    extern "C" int gl_shim_pre_##name params \
-    { \
-        GLT_BODY(glt_##name args, (void)0, 0) \
-        return 1; \
-    }
-GL_SHIM_VOID_ENTRIES(GL_SHIM_PRE)
-#undef GL_SHIM_PRE
-// The answers the recorder notes after the real call (as call_glReadPixels / call_glGetIntegerv below).
-extern "C" void gl_shim_post_glReadPixels(GLsizei w, GLsizei h, GLenum format, GLenum type, GLvoid *pixels)
-{
-#ifdef FIXED_BUILD
-    if (gls_active > 0)
-        gls_note(pixels, image_size(w, h, format, type));
-#endif
-}
-extern "C" void gl_shim_post_glGetIntegerv(GLenum pname, GLint *params)
-{
-#ifdef FIXED_BUILD
-    if (gls_active > 0)
-        gls_note(params, query_size(pname));
-#endif
-}
-// gl_shim_glGetString's part before the call: 0 a replay (*answer set from the record), 1 make the call and pass the answer
-// to gl_shim_post_glGetString.
-extern "C" int gl_shim_pre_glGetString(GLenum name, const GLubyte **answer)
-{
-#ifdef FIXED_BUILD
-    if (gls_active < 0)
-        gls_init();
-    if (gls_active > 0) {
-        gls_enter();
-        ints("GetString", T_QUERY, 1, name);
-        if (gls_m == 2) {
-            const GLubyte *s = NULL;
-            gls_answer(&s, sizeof s);
-            *answer = s;
-            return 0;
-        }
-    }
-#endif
-    (void)name;
-    (void)answer;
-    return 1;
-}
-extern "C" void gl_shim_post_glGetString(const GLubyte *s)
-{
-#ifdef FIXED_BUILD
-    if (gls_active > 0)
-        gls_note(&s, sizeof s);
-#endif
-    (void)s;
-}
-// [Debug] RustGlFault=1..3 (test only; the Rust host's forwarding only; gl_host.md): read once by the Rust.
-extern "C" int gl_shim_rs_fault(void) { return modern_host() ? modern_ini_int("Debug", "RustGlFault", 0) : 0; }
-#endif // RUST_HOST_GL
 
-#ifndef RUST_HOST_GL_RETIRED
 // The game's viewport and read-back go through the host's scaling (modern/display.cpp). An answer is noted for the replay.
 static inline void call_glViewport(GLint x, GLint y, GLsizei w, GLsizei h) { modern_gl_viewport(x, y, w, h); }
 static inline void call_glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum type, GLvoid *pixels)
@@ -990,21 +874,12 @@ static inline void call_glClear(GLbitfield mask) { gl_shim_clears++; glClear(mas
 #define glReadPixels call_glReadPixels
 #define glGetIntegerv call_glGetIntegerv
 // (the name pasted in the macro itself, never passed on: glClear and its like are macros by now)
-#ifdef RUST_HOST_GL
-#define GL_SHIM_DEFINE(name, params, args) \
-    extern "C" void cpp_gl_shim_##name params \
-    { \
-        GLT(glt_##name args, rs_gl_trace_##name args) \
-        name args; \
-    }
-#else
 #define GL_SHIM_DEFINE(name, params, args) \
     extern "C" void gl_shim_##name params \
     { \
         GLT(glt_##name args, rs_gl_trace_##name args) \
         name args; \
     }
-#endif
 GL_SHIM_VOID_ENTRIES(GL_SHIM_DEFINE)
 
 extern "C" const GLubyte *GL_SHIM_PUBLIC(glGetString)(GLenum name)
@@ -1015,9 +890,6 @@ extern "C" const GLubyte *GL_SHIM_PUBLIC(glGetString)(GLenum name)
     if (gls_active > 0) {
         gls_enter();
         ints("GetString", T_QUERY, 1, name);
-#ifdef RUST_GL_TRACE
-        GLT_RS(rs_gl_trace_glGetString(name))
-#endif
         const GLubyte *s = NULL;
         if (gls_m == 2) {
             gls_answer(&s, sizeof s);
@@ -1030,6 +902,5 @@ extern "C" const GLubyte *GL_SHIM_PUBLIC(glGetString)(GLenum name)
 #endif
     return glGetString(name);
 }
-#endif // RUST_HOST_GL_RETIRED
 
-#endif // GL_SHIMS, not RUST_GL_TRACE_RETIRED
+#endif

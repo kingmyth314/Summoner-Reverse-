@@ -29,21 +29,6 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 
-#ifdef RUST_LS_TEMPLES
-// Rust port round 6 (engine/rust/ls_temples_rust.h): the unit's functions are cpp_<name>; the public hooks are in
-// modern/rust_ls_temples.cpp.
-#include "engine/rust/ls_temples_rust.h"
-#define ls_templeint_init cpp_ls_templeint_init
-#define ls_templeint_frame cpp_ls_templeint_frame
-#define ls_templeint_urathmyth_cs_end cpp_ls_templeint_urathmyth_cs_end
-#define ls_templeint_tiger_intro_cs_end cpp_ls_templeint_tiger_intro_cs_end
-#define ls_templeint_tiger_dismount_cs_end cpp_ls_templeint_tiger_dismount_cs_end
-#define ls_templeint_tiger_escape_cs_end cpp_ls_templeint_tiger_escape_cs_end
-#define ls_templeint_act2_outro_cs_end cpp_ls_templeint_act2_outro_cs_end
-#define ls_templeint_eavesdropping_cs_end cpp_ls_templeint_eavesdropping_cs_end
-#define ls_templeint_action cpp_ls_templeint_action
-#define ls_templeint_use cpp_ls_templeint_use
-#endif
 
 #define LEVEL_LPALACEINT   0x18                      // "got_dagger_quest" (0x4f5efc)
 
@@ -55,19 +40,6 @@ void ls_templeint_act2_outro_cs_end();
 void ls_templeint_eavesdropping_cs_end();
 
 // ---- .bss (0x257ea6c-0x257ea76) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_templeint_tiger_intro_done;
-extern bool ls_templeint_tiger_killed_done;
-extern bool ls_templeint_play_urathmyth1a;
-extern bool ls_templeint_play_urathmyth1b;
-extern bool ls_templeint_play_urathmyth1c;
-extern bool ls_templeint_play_urathmyth1d;
-extern bool ls_templeint_play_urathmyth2a;
-extern bool ls_templeint_play_urathmyth2b;
-extern bool ls_templeint_play_urathmyth2c;
-extern bool ls_templeint_play_urathmyth2d;
-extern bool ls_templeint_eavesdrop_pending;
-#else
 bool ls_templeint_tiger_intro_done;                  // 0x257ea6c
 bool ls_templeint_tiger_killed_done;                 // 0x257ea6d
 // Set by ls_templeint_action (WindowCutscene1-4, MosaicCutscene1-4), played by ls_templeint_frame.
@@ -80,9 +52,7 @@ bool ls_templeint_play_urathmyth2b;                  // 0x257ea73
 bool ls_templeint_play_urathmyth2c;                  // 0x257ea74
 bool ls_templeint_play_urathmyth2d;                  // 0x257ea75
 bool ls_templeint_eavesdrop_pending;                 // 0x257ea76
-#endif   // data-to-rust
 
-#ifndef RUST_LS_TEMPLES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f5e90  Confidence: exact (the music presets as if / else with the door call after it: the binary has
 // the door call at the end of both paths). level_script_table init. templeint_v2: stage 8, the way back to
 // lenele1c closed, Jekhar and Rosalind out of the party, Eavesdropping pending. The first visit: stage 0
@@ -290,4 +260,3 @@ char ls_templeint_use(const char *name)
         script_party_member_say("Joseph", XSTR("We're supposed to wait for Yago.", 558), 5.0f);
     return 0;
 }
-#endif // RUST_LS_TEMPLES_RETIRED

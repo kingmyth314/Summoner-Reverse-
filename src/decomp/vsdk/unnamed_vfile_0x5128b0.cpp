@@ -37,61 +37,16 @@
 #include "vsdk/bmpman/bmpman.h"
 #include "summoner/summoner.h"
 
-#ifdef RUST_FILE_OBJECTS
-#include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
-#endif
-// The Rust port (round 7, module vfile; src/rust/notes/vfile.md): with RUST_VFILE the ported functions below are the C++
-// reference bodies: free functions cpp_<name>, File's and FileReader's members those of File_vf_cpp / FileReader_vf_cpp
-// under the same names (engine/rust/vfile_rust.h); the public names are in modern/rust_vfile.cpp. In --rust-check the
-// world calls go through the glue's recorder (the header's macros).
-#ifdef RUST_VFILE
-#define VFILE_UNIT
-#include "engine/rust/vfile_rust.h"
-#define file_get_full_dir cpp_file_get_full_dir
-#define file_make_path cpp_file_make_path
-#define file_make_cd_path cpp_file_make_cd_path
-#define file_path_id_valid cpp_file_path_id_valid
-#define file_shutdown cpp_file_shutdown
-#define file_init cpp_file_init
-#define file_add_path cpp_file_add_path
-#define file_remove_path cpp_file_remove_path
-#define file_change_ext cpp_file_change_ext
-#define file_strip_ext cpp_file_strip_ext
-#define file_get_filename cpp_file_get_filename
-#define file_get_ext cpp_file_get_ext
-#define file_make_path_dirs cpp_file_make_path_dirs
-#define file_make_dirs cpp_file_make_dirs
-#define vfile_raise_access_level cpp_vfile_raise_access_level
-#define vfile_lower_access_level cpp_vfile_lower_access_level
-#define file_find_files cpp_file_find_files
-#define file_exists_on_disk cpp_file_exists_on_disk
-#define file_delete cpp_file_delete
-#define file_chdrive cpp_file_chdrive
-#define file_chdir cpp_file_chdir
-#define file_set_cd_root cpp_file_set_cd_root
-#endif
 
 // ---- .bss ------------------------------------------------------------------------------------------
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern file_path_entry file_path_table[FILE_MAX_PATHS];
-#else
 file_path_entry file_path_table[FILE_MAX_PATHS];   // 0x2693068
-#endif   // data-to-rust
 // 0x512900  init_file_slots: the dynamic initialiser (jmp to 0x512910: `vector constructor iterator`
 // (0x404880) of file_slot::file_slot over the four slots). Confidence: exact (compiler-generated).
 // 0x513e90  file_slot::file_slot, implicit (constructs cipher, returns this). Confidence: exact
 // (compiler-generated).
 // 0x513eb0  lfsr_cipher::lfsr_cipher, the inline constructor's COMDAT (vsdk/vfile/file.h; sum.symbols
 // lfsr_cipher__lfsr_cipher). Confidence: exact (compiler-generated).
-#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
-extern file_slot file_slots[FILE_MAX_OPEN];
-#else
 file_slot file_slots[FILE_MAX_OPEN];               // 0x2694068
-#endif   // data-to-rust
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern char install_path[0x100];
-extern char file_string_pool_buffer[0x2000] __asm__("vsdk_unnamed_vfile_0x5128b0$_ZL23file_string_pool_buffer");
-#else
 char install_path[0x100];                          // 0x26b4168
 // The pool that holds the path directories and extension lists (names ours).
 // 0x5128b0  init_stringpool_26b427c_thunk (call 0x5128c0, jmp 0x5128e0). Confidence: exact (compiler-generated).
@@ -99,25 +54,12 @@ char install_path[0x100];                          // 0x26b4168
 // 0x5128e0  stringpool_26b4268_register_dtor: atexit(0x5128f0). Confidence: exact (compiler-generated).
 // 0x5128f0  stringpool_26b4268_dtor: ~StringPool (0x544e20). Confidence: exact (compiler-generated).
 static char file_string_pool_buffer[0x2000];       // 0x26b427c
-#endif   // data-to-rust
-#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
-extern StringPool file_string_pool;
-#else
 StringPool file_string_pool(file_string_pool_buffer, 0x2000, false);   // 0x26b4268
-#endif   // data-to-rust
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern char cd_root_path[256];
-extern bool file_inited;
-extern int vfile_access_level;
-extern bool file_root_exts_set;
-#else
 char cd_root_path[256];                            // 0x26b627c
 bool file_inited;                                  // 0x26b637c
 int vfile_access_level;                            // 0x26b6380
 bool file_root_exts_set;                           // 0x26b6384
-#endif   // data-to-rust
 
-#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x512930  Confidence: exact (the EH state numbering). install_path + the path's directory, or for the
 // root the install path without its trailing backslash (substr to size - 2). No caller.
 String file_get_path_string(int path_id)
@@ -454,7 +396,7 @@ void file_find_files(file_find_list *list, int path_id, const char *pattern, int
 
     list->next = (file_find_node *)list;
     list->prev = (file_find_node *)list;
-#if defined(RUST_VFILE) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settle site (round 7, vfile; notes): file_make_path leaves path unwritten for an invalid path id, and the call
     // below then reads it (stack garbage in the original). The Rust and the settled build read "".
     path[0] = '\0';
@@ -562,7 +504,7 @@ bool file_exists_on_disk(const char *name, int path_id)
 
     if (path_id == PATH_ANY || path_id == PATH_NONE)
         return false;
-#if defined(RUST_VFILE) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settle site (round 7, vfile; notes): file_make_path leaves path unwritten for an invalid path id, and the call
     // below then reads it (stack garbage in the original). The Rust and the settled build read "".
     path[0] = '\0';
@@ -580,7 +522,7 @@ bool file_delete(const char *name, int path_id)
 
     if (!file_exists_on_disk(name, path_id))
         return false;
-#if defined(RUST_VFILE) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settle site (round 7, vfile; notes): file_make_path leaves path unwritten for an invalid path id, and the call
     // below then reads it (stack garbage in the original). The Rust and the settled build read "".
     path[0] = '\0';
@@ -664,29 +606,16 @@ bool file_dir_exists(const char *path)
     }
     return false;
 }
-#endif // RUST_VFILE_RETIRED
 
 // ---- FileReader ------------------------------------------------------------------------------------
 
-#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILE_OBJECTS
-#define FileReader FileReader_fo_cpp
-#endif
 // 0x513a20  Confidence: exact.
 FileReader::FileReader()
 {
     mode = -1;
     buffer = NULL;
 }
-#ifdef RUST_FILE_OBJECTS
-#undef FileReader
-#endif
-#endif // RUST_FILE_OBJECTS_RETIRED
 
-#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_VFILE
-#define FileReader FileReader_vf_cpp
-#endif
 // 0x513a30  Confidence: exact.
 void FileReader::attach_memory(void *buf, int size)
 {
@@ -910,9 +839,6 @@ void FileReader::read_string(char *buf, int max)
     }
     file->read_string(buf, max, 0, 0);
 }
-#ifdef RUST_VFILE
-#undef FileReader
-#endif
 
 // 0x513e60  Confidence: exact.
 void file_set_cd_root(const char *path)
@@ -923,9 +849,6 @@ void file_set_cd_root(const char *path)
 
 // ---- File ------------------------------------------------------------------------------------------
 
-#ifdef RUST_VFILE
-#define File File_vf_cpp
-#endif
 // 0x513ec0  Confidence: exact (found = true, then the byte is returned).
 bool File::find_at(const char *path, PackfileEntry **entry, bool use_packfiles)
 {
@@ -997,14 +920,6 @@ int File::find_free_slot()
     return -1;
 }
 
-#ifdef RUST_VFILE
-#undef File
-#endif
-#endif // RUST_VFILE_RETIRED
-#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILE_OBJECTS
-#define File File_fo_cpp
-#endif
 // 0x5140d0  Confidence: exact (store order).
 File::File()
 {
@@ -1013,30 +928,14 @@ File::File()
     slot = -1;
     found = false;
 }
-#ifdef RUST_FILE_OBJECTS
-#undef File
-#endif
-#endif // RUST_FILE_OBJECTS_RETIRED
 
-#ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILE_OBJECTS
-#define File File_fo_cpp
-#endif
 // 0x5140f0  Confidence: exact.
 File::~File()
 {
     if (slot >= 0)
         close();
 }
-#ifdef RUST_FILE_OBJECTS
-#undef File
-#endif
-#endif // RUST_FILE_OBJECTS_RETIRED
 
-#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_VFILE
-#define File File_vf_cpp
-#endif
 // 0x514100  Confidence: exact.
 int File::check_flags(int mask)
 {
@@ -1076,20 +975,13 @@ char *File::get_filename()
         return full_path;
     return p + 1;
 }
-#endif // RUST_VFILE_RETIRED
 
 // .data 0x5a7814-0x5a781f, between file_chdir's literal and find's (names: file_last_path_id from
 // sum.symbols, file_last_ext ours). The path and the extension of the last file that open found with
 // PATH_ANY; strcpy into the 8-byte buffer overflows for longer extensions.
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern int file_last_path_id;
-extern char file_last_ext[8];
-#else
 int file_last_path_id = -1;           // 0x5a7814
 char file_last_ext[8] = "none";       // 0x5a7818
-#endif   // data-to-rust
 
-#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5141c0  Confidence: exact (indexed path loops; the path_root flag as two calls; `? true : false` on find_at;
 // the fall-through of the last loop goes straight to path id 0, written as a goto; ext is set only on the PATH_ANY path).
 // An absolute name is looked up as it is (disk only). An explicit path id is tried (with the packfiles
@@ -1104,7 +996,7 @@ bool File::find(const char *name, int path_id)
 
     if (name == NULL || *name == '\0')
         return false;
-#if defined(RUST_VFILE) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Settle site (Rust port round 7, module vfile; src/rust/notes/vfile.md): with an explicit path id whose lookup
     // fails, the second loop below reads ext, which only the PATH_ANY branch writes (stack garbage in the original).
     // The Rust and the settled reference build read it as "" (the first valid path whose list contains "").
@@ -1549,4 +1441,3 @@ int File::calc_crc32(unsigned int *crc, const char *name, int path_id)
     seek(pos, 0);
     return error();
 }
-#endif // RUST_VFILE_RETIRED

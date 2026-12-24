@@ -21,13 +21,6 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 
-#ifdef RUST_LS_IONA
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_iona.md): the rename window. The level_script_table hooks are
-// defined as cpp_<name>; modern/rust_ls_iona.cpp defines the public names. Not original code.
-#define ls_ikaemostopint_init cpp_ls_ikaemostopint_init
-#define ls_ikaemostopint_frame cpp_ls_ikaemostopint_frame
-#define ls_ikaemostopint_use cpp_ls_ikaemostopint_use
-#endif
 
 void ls_ikaemostopint_main_door();
 void lsf_ikaemos_found_boss();
@@ -35,17 +28,10 @@ void ls_ikaemos_pking_intro_cs_end();
 void lsf_ikaemos_boss_killed();
 
 // ---- .bss (0x257ecfc-0x257ecfe) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_ikaemostopint_found_boss_done;
-extern bool ls_ikaemostopint_boss_killed_done;
-extern bool ls_ikaemostopint_joseph_spoke;
-#else
 bool ls_ikaemostopint_found_boss_done;               // 0x257ecfc
 bool ls_ikaemostopint_boss_killed_done;              // 0x257ecfd
 bool ls_ikaemostopint_joseph_spoke;                  // 0x257ecfe
-#endif   // data-to-rust
 
-#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f9ec0  Confidence: likely (the binary keeps the constant 1 in EBX; 8966 uses immediates). level_script_table init (stage 5). Both music flags are set to 1 on every
 // entry (`mov ebx, 1` before the flag tests, stored as bl at 0x4f9f2e), so the boss music of
 // lsf_ikaemos_found_boss and the restore of lsf_ikaemos_boss_killed never run (see NOTES).
@@ -176,4 +162,3 @@ char ls_ikaemostopint_use(const char *name)
         script_party_member_say("Joseph", XSTR("I need to get the ring of stone!", 488), 5.0f);
     return 0;
 }
-#endif // RUST_LS_IONA_RETIRED

@@ -33,31 +33,6 @@
 
 // ---- .rdata --------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024); names ours.
-#ifdef RUST_SKILL_SPELL
-// The Rust port, round 8 (skill_spell, src/rust/notes/skill_spell.md): external linkage for the const tables the Rust
-// reads by name. Each function below sits in a window that renames its definition to cpp_<name>;
-// modern/rust_skill_spell.cpp defines the public names.
-extern const int spells_list_pos[3][2];
-extern const int spells_text_offset[3][2];
-extern const int spells_row_height[3];
-extern const ui_button_def spells_button_defs[SPELLS_NUM_BUTTONS];
-#endif
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const int spells_list_pos[3][2];
-extern const int spells_text_offset[3][2];
-extern const int spells_row_height[3];
-extern const ui_button_def spells_button_defs[SPELLS_NUM_BUTTONS];
-extern const char *spells_icon_names[SPELLS_NUM_ICONS];
-extern ui_button_state spells_buttons[SPELLS_NUM_BUTTONS];
-extern int spells_list_count;
-extern int spells_mouse_mode;
-extern int spells_page;
-extern bool spells_popup_pending;
-extern int spells_icon_bms[SPELLS_NUM_ICONS][4];
-extern int spells_list[SPELLS_MAX_ROWS];
-extern int spells_pressed_button;
-extern int spells_hover_row;
-#else
 const int spells_list_pos[3][2]    = { { 84, 171 }, { 105, 214 }, { 134, 274 } };   // 0x58075c first row icon
 const int spells_text_offset[3][2] = { { 45, 8 }, { 56, 10 }, { 72, 4 } };         // 0x580774 name from icon
 const int spells_row_height[3]     = { 34, 40, 40 };                               // 0x58078c
@@ -146,13 +121,8 @@ int  spells_icon_bms[SPELLS_NUM_ICONS][4];                    // 0x5f5820
 int  spells_list[SPELLS_MAX_ROWS];                            // 0x5f5a80
 int  spells_pressed_button;                                   // 0x5f5a9c
 int  spells_hover_row;                                        // 0x5f5aa0
-#endif   // data-to-rust
 // 0x5f5aa4: 4 bytes nothing references.
 
-#ifndef RUST_SKILL_SPELL_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SKILL_SPELL
-#define spells_load_bitmaps cpp_spells_load_bitmaps
-#endif
 // 0x429850  Confidence: exact (VC6 byte match) (skills_load_bitmaps' code, but one filename buffer for both loops: the frame
 // is 0x8c bytes against 0x10c there; progress_update before the null test in the icon loop).
 void spells_load_bitmaps()
@@ -223,13 +193,7 @@ void spells_load_bitmaps()
     }
     spells_page = -1;
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_load_bitmaps
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_init cpp_spells_init
-#endif
 // 0x429b30  Confidence: exact (tail jump to spells_select_first_page). Keeps the last class when it still
 // has spells.
 void spells_init()
@@ -244,25 +208,13 @@ void spells_init()
     else
         spells_set_page(spells_page);
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_init
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_leave cpp_spells_leave
-#endif
 // folded (0x4f13e0, empty_function): the screen's leave function is empty; the linker folded it into
 // empty_function (identical-code folding). interface_set_screen calls each by name (D7903); name ours.
 void spells_leave()
 {
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_leave
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_update_species_tab cpp_spells_update_species_tab
-#endif
 // 0x429b80  Confidence: exact (byte table 0x429d54 over the species 0..0xce into the jump table 0x429d10).
 // The tab of cur_character's species; the summon species ids are those of char_infos (names from the
 // bitmaps).
@@ -311,13 +263,7 @@ void spells_update_species_tab()
         spells_buttons[tab].flags |= 1;
     }
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_update_species_tab
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_count_page cpp_spells_count_page
-#endif
 // 0x429e30  Confidence: exact (VC6 byte match) (a switch over the button index inside the loop: byte table 0x42a01c over
 // i - 23, the compiler folded the constant indexes). The B icon of a class shows (bit 0) and its C icon is
 // enabled (bit 2 clear) when the class has castable spells.
@@ -345,13 +291,7 @@ void spells_count_page()
     }
 #undef SPELLS_GROUP_BUTTONS
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_count_page
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_set_page cpp_spells_set_page
-#endif
 // 0x42a030  Confidence: exact (VC6 byte match, w4 m-1020b D12801: the page stored before the button flags) (jump table 0x42a130 over the classes 0..5). The rows ignore the AP cost
 // (spell_is_usable's third argument), so a spell without AP is listed greyed.
 void spells_set_page(int page)
@@ -385,13 +325,7 @@ void spells_set_page(int page)
         }
     }
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_set_page
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_select_first_page cpp_spells_select_first_page
-#endif
 // 0x42a150  Confidence: exact.
 void spells_select_first_page()
 {
@@ -407,13 +341,7 @@ void spells_select_first_page()
     }
     spells_set_page(-1);
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_select_first_page
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_frame cpp_spells_frame
-#endif
 // 0x42a190  Confidence: exact (jump table 0x42a1f8 over the mouse modes 0..3). Nothing reacts while
 // player_input bit 0x10 is set.
 int spells_frame(int key)
@@ -443,13 +371,7 @@ int spells_frame(int key)
     }
     return key;
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_frame
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_update_member_buttons cpp_spells_update_member_buttons
-#endif
 // 0x42a210  Confidence: exact. The summon does not count; multiplayer is not tested (unlike the status screen).
 void spells_update_member_buttons()
 {
@@ -465,13 +387,7 @@ void spells_update_member_buttons()
         spells_buttons[21].flags &= ~4;
     }
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_update_member_buttons
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_handle_click cpp_spells_handle_click
-#endif
 // 0x42a270  Confidence: exact (VC6 8966 byte match, m-1020 w6; was likely) (pressed_button is stored before the flag, as in skills_handle_click; the
 // key switch is the byte table 0x42a474 over key - 1, 0..0x2d, into the jump table 0x42a460). The class
 // tooltip shows even over a disabled icon.
@@ -549,13 +465,7 @@ int spells_handle_click(int key)
     }
     return key;
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_handle_click
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_row_hit_icon cpp_spells_row_hit_icon
-#endif
 // 0x42a4b0  Confidence: exact.
 bool spells_row_hit_icon(int row)
 {
@@ -568,13 +478,7 @@ bool spells_row_hit_icon(int row)
 
     return point_in_rect(game_mouse_x, game_mouse_y, x, y, w, h);
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_row_hit_icon
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_row_hit_text cpp_spells_row_hit_text
-#endif
 // 0x42a510  Confidence: exact.
 bool spells_row_hit_text(int row)
 {
@@ -588,13 +492,7 @@ bool spells_row_hit_text(int row)
     gr_get_string_size(&w, &h, localize_string_or_invalid(spell_display_names[spells_list[row]]), -1, -1);
     return point_in_rect(game_mouse_x, game_mouse_y, x, y, w, h);
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_row_hit_text
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_category_tooltip cpp_spells_category_tooltip
-#endif
 // 0x42a5b0  Confidence: exact (byte table 0x42a690 over button - 24 into the jump table 0x42a674; the strcpy
 // is shared by the cases). The tooltip of a class icon (the B entries).
 void spells_category_tooltip(int button)
@@ -614,13 +512,7 @@ void spells_category_tooltip(int button)
     ui_button_state *b = &spells_buttons[button];
     ui_tooltip_set(b->x, b->y, b->w, b->h, text);
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_category_tooltip
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_show_tooltip cpp_spells_show_tooltip
-#endif
 // 0x42a6a0  Confidence: exact. The description of the row's spell over its icon or its name.
 void spells_show_tooltip(int row, bool icon)
 {
@@ -639,13 +531,7 @@ void spells_show_tooltip(int row, bool icon)
     }
     ui_tooltip_set(x, y, w, h, localize_string_or_invalid(spell_descriptions[spells_list[row]]));
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_show_tooltip
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_update_buttons cpp_spells_update_buttons
-#endif
 // 0x42a780  Confidence: exact. Fires the Press entry after the pressed HiLite on release over it.
 void spells_update_buttons()
 {
@@ -663,13 +549,7 @@ void spells_update_buttons()
     }
     spells_mouse_mode = 0;
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_update_buttons
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_button_action cpp_spells_button_action
-#endif
 // 0x42a800  Confidence: exact (byte table 0x42a930 over button - 18, 0..0x1e, into the jump table 0x42a904;
 // the two member buttons are tail jumps without a sound).
 void spells_button_action(int button)
@@ -715,103 +595,43 @@ void spells_button_action(int button)
         break;
     }
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_button_action
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_goto_skills cpp_spells_goto_skills
-#endif
 // 0x42a950  Confidence: exact.
 void spells_goto_skills()
 {
     interface_set_screen(6, 0);
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_goto_skills
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define ui_party_prev cpp_ui_party_prev
-#endif
 // 0x42a960  Confidence: exact. Shared with new_skill.cpp's buttons.
 void ui_party_prev()
 {
     party_cycle(0);
 }
-#ifdef RUST_SKILL_SPELL
-#undef ui_party_prev
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define ui_party_next cpp_ui_party_next
-#endif
 // 0x42a970  Confidence: exact.
 void ui_party_next()
 {
     party_cycle(1);
 }
-#ifdef RUST_SKILL_SPELL
-#undef ui_party_next
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_page0 cpp_spells_page0
-#endif
 // 0x42a980  Confidence: exact.
 void spells_page0() { spells_set_page(0); }
-#ifdef RUST_SKILL_SPELL
-#undef spells_page0
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_page1 cpp_spells_page1
-#endif
 // 0x42a990  Confidence: exact.
 void spells_page1() { spells_set_page(1); }
-#ifdef RUST_SKILL_SPELL
-#undef spells_page1
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_page2 cpp_spells_page2
-#endif
 // 0x42a9a0  Confidence: exact.
 void spells_page2() { spells_set_page(2); }
-#ifdef RUST_SKILL_SPELL
-#undef spells_page2
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_page3 cpp_spells_page3
-#endif
 // 0x42a9b0  Confidence: exact.
 void spells_page3() { spells_set_page(3); }
-#ifdef RUST_SKILL_SPELL
-#undef spells_page3
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_page4 cpp_spells_page4
-#endif
 // 0x42a9c0  Confidence: exact.
 void spells_page4() { spells_set_page(4); }
-#ifdef RUST_SKILL_SPELL
-#undef spells_page4
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_page5 cpp_spells_page5
-#endif
 // 0x42a9d0  Confidence: exact.
 void spells_page5() { spells_set_page(5); }
-#ifdef RUST_SKILL_SPELL
-#undef spells_page5
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_handle_mouse cpp_spells_handle_mouse
-#endif
 // 0x42a9e0  Confidence: exact. Mode 2: released on the row casts the spell and closes the screen; pressed
 // on the icon and moved off the row starts dragging the icon (to a hot button, mode 3).
 void spells_handle_mouse()
@@ -840,13 +660,7 @@ void spells_handle_mouse()
         spells_mouse_mode = 0;
     }
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_handle_mouse
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_row_hit cpp_spells_row_hit
-#endif
 // 0x42ab00  Confidence: exact.
 bool spells_row_hit(int row)
 {
@@ -856,26 +670,14 @@ bool spells_row_hit(int row)
         return true;
     return spells_row_hit_text(row) ? true : false;
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_row_hit
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_release_drag cpp_spells_release_drag
-#endif
 // 0x42ab40  Confidence: exact.
 void spells_release_drag()
 {
     if (!mouse_is_down(0))
         spells_mouse_mode = 0;
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_release_drag
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_draw cpp_spells_draw
-#endif
 // 0x42ab60  Confidence: exact.
 void spells_draw()
 {
@@ -894,13 +696,7 @@ void spells_draw()
     spells_draw_list();
     gr::set_clip(x, y, w, h);
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_draw
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_draw_list cpp_spells_draw_list
-#endif
 // 0x42ac10  Confidence: exact (VC6 byte match) (the icon state is the index into spells_icon_bms: 0 idle, 1 hover, 2 pressed,
 // 3 not castable; the y step is strength-reduced into EDI).
 void spells_draw_list()
@@ -949,13 +745,7 @@ void spells_draw_list()
         y += spells_row_height[resolution_index];
     }
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_draw_list
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_refresh_for_character cpp_spells_refresh_for_character
-#endif
 // 0x42ad90  Confidence: exact (tail jump). Entry 5 of the per-screen refresh table 0x58bdc8.
 void spells_refresh_for_character()
 {
@@ -963,37 +753,19 @@ void spells_refresh_for_character()
     spells_count_page();
     spells_select_first_page();
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_refresh_for_character
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_get_panel_width cpp_spells_get_panel_width
-#endif
 // 0x42ada0  Confidence: exact.
 int spells_get_panel_width()
 {
     return spells_buttons[0].w;
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_get_panel_width
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_mouse_in_panel cpp_spells_mouse_in_panel
-#endif
 // 0x42adb0  Confidence: exact.
 bool spells_mouse_in_panel(int x, int y)
 {
     return point_in_rect(x, y, spells_buttons[0].x, spells_buttons[0].y, spells_buttons[0].w, spells_buttons[0].h);
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_mouse_in_panel
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define character_can_cast_now cpp_character_can_cast_now
-#endif
 // 0x42ade0  Confidence: exact. Not in towns, not while silenced, not while already casting.
 bool character_can_cast_now(Character *c)
 {
@@ -1005,13 +777,7 @@ bool character_can_cast_now(Character *c)
         return false;
     return c->ai.is_casting() ? false : true;
 }
-#ifdef RUST_SKILL_SPELL
-#undef character_can_cast_now
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spell_is_usable cpp_spell_is_usable
-#endif
 // 0x42ae20  Confidence: exact (VC6 byte match) (the last test returns through mov eax, 1 / xor eax, eax: a comparison
 // result, not a bool constant). The character knows the spell when it has its cast move (category 7,
 // spell_info +0x50) and the skill of the spell's group reaches the spell's +Skill:. ignore_cost skips the AP
@@ -1035,13 +801,7 @@ bool spell_is_usable(int spell, Character *c, bool ignore_cost)
         return false;
     return c->get_skill(spell_group_skill[group]) >= spells[spell].skill;
 }
-#ifdef RUST_SKILL_SPELL
-#undef spell_is_usable
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define spells_count_in_group cpp_spells_count_in_group
-#endif
 // 0x42aee0  Confidence: exact.
 int spells_count_in_group(int group)
 {
@@ -1056,13 +816,7 @@ int spells_count_in_group(int group)
     }
     return count;
 }
-#ifdef RUST_SKILL_SPELL
-#undef spells_count_in_group
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define character_cast_spell cpp_character_cast_spell
-#endif
 // 0x42af30  Confidence: exact (VC6 byte match) (the radius is stored twice from one load). Spells with a target radius aim
 // with a circle of that size (the walls 0x1d / 0x1f from the caster's position); target-character (flag 2)
 // and target-location (flag 4) spells wait for a world pick (hud_target_mode 0 / 1), the rest are cast at once.
@@ -1095,13 +849,7 @@ void character_cast_spell(int spell, Character *c)
         world_pick_set_skill_filter(spell);
     }
 }
-#ifdef RUST_SKILL_SPELL
-#undef character_cast_spell
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define character_use_skill_on cpp_character_use_skill_on
-#endif
 // 0x42b050  Confidence: exact (the assess target goes to interface_set_screen through a stack copy in the
 // dead user argument slot; the backstab case jumps to the shared world_pick_clear_filter, so the region after
 // the target test has one exit and 8966 pushes EBX there, as the binary does: D18704). The pending spell
@@ -1140,13 +888,7 @@ void character_use_skill_on(int spell, Character *target, int priority, Characte
 clear:
     world_pick_clear_filter();
 }
-#ifdef RUST_SKILL_SPELL
-#undef character_use_skill_on
-#endif
 
-#ifdef RUST_SKILL_SPELL
-#define character_cast_at_point cpp_character_cast_at_point
-#endif
 // 0x42b170  Confidence: exact. The pending spell picked on a point of the level (layer from lobj_pick_layer).
 void character_cast_at_point(int spell, vector3 *pos, int layer, int priority, Character *c)
 {
@@ -1159,7 +901,3 @@ void character_cast_at_point(int spell, vector3 *pos, int layer, int priority, C
         world_pick_clear_filter();
     }
 }
-#ifdef RUST_SKILL_SPELL
-#undef character_cast_at_point
-#endif
-#endif // RUST_SKILL_SPELL_RETIRED

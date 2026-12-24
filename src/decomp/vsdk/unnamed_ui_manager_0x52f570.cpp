@@ -20,10 +20,6 @@
 // defined here (unknown, maybe padding): 0x2cbf62b-0x2cbf62f, 0x2cbf6a4, 0x2cbf704, 0x2cbf714,
 // 0x2cbfc1c, 0x2cbfc6c, 0x2cbfcda-0x2cbfcdf.
 
-#ifdef RUST_UI_WIDGETS
-// The Rust port, round 7: the reference classes of the rename windows below (first: the final-class device).
-#include "engine/rust/ui_widgets_rust.h"
-#endif
 #include <string.h>
 #include <stdlib.h>
 #include "vsdk/ui/window.h"
@@ -31,50 +27,19 @@
 #include "vsdk/gr/gr_font.h"
 #include "vsdk/os/mouse.h"
 #include "vsdk/snd/snd.h"
-#if defined(RUST_INIT_UI_MANAGER) || defined(RUST_DATA_UI_HAND)
-#include "engine/rust/startup_rust.h"
-#endif
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
 // ---- objects with constructors, in initialiser order ------------------------------------------------
 // 0x52f570 / 0x52f580  init_ui_tooltip_timer: the dynamic initialiser (a jmp to its body, which tail-calls
 //                      RealtimeTimer::RealtimeTimer). Compiler-generated.
-#ifdef RUST_DATA_UI_HAND   // data-to-rust
-extern RealtimeTimer ui_tooltip_timer;
-extern ui_window ui_window_sentinel;
-#else
-#ifdef RUST_INIT_UI_MANAGER
-STARTUP_STORAGE(RealtimeTimer, ui_tooltip_timer);
-#else
 RealtimeTimer ui_tooltip_timer;                 // 0x2cbf680
-#endif
 // 0x52f590  init_ui_window_sentinel: calls 0x52f5a0 and 0x52f5b0 /
 // 0x52f5a0  ui_window_sentinel_ctor: mov ecx, 0x2cbf718; jmp ui_window::ui_window /
 // 0x52f5b0  ui_window_sentinel_register_dtor: atexit(0x52f5c0) /
 // 0x52f5c0  ui_window_sentinel_dtor: mov ecx, 0x2cbf718; jmp ui_window::~ui_window.
 //           Compiler-generated. Confidence: exact.
-#ifdef RUST_INIT_UI_MANAGER
-STARTUP_STORAGE(ui_window, ui_window_sentinel);
-#else
 ui_window ui_window_sentinel;                   // 0x2cbf718 (next 0x2cbfbfc, prev 0x2cbfc00)
-#endif
-#endif   // data-to-rust
-#if defined(RUST_INIT_UI_MANAGER) || defined(RUST_DATA_UI_HAND)   // the start-up slot (engine/rust/startup_rust.h)
-STARTUP_SLOT(ui_manager)
-#endif
 // 0x52f5d0 / 0x52f5e0  init_ui_tooltip_state (ui_colors3). Compiler-generated.
-#ifdef RUST_DATA_UI_AUTO   // data-to-rust
-extern ui_colors3 ui_tooltip_colors;
-extern ui_colors4 ui_container_colors;
-extern ui_window_color_set ui_window_colors;
-extern ui_colors5_x3 ui_button_colors;
-extern ui_colors3_x2 ui_static_colors;
-extern ui_colors4_x4 ui_checkbox_colors;
-extern ui_colors6_x2 ui_inputbox_colors;
-extern ui_colors5 ui_slider_colors;
-extern ui_colors2_x3 ui_listbox_entry_colors;
-extern ui_colors8 ui_listbox_colors;
-#else
 ui_colors3 ui_tooltip_colors;                   // 0x2cbf708
 // 0x52f5f0 / 0x52f600  init_ui_container_state (ui_colors4). Compiler-generated.
 ui_colors4 ui_container_colors;                 // 0x2cbfc20
@@ -94,41 +59,9 @@ ui_colors5 ui_slider_colors;                    // 0x2cbfc08
 ui_colors2_x3 ui_listbox_entry_colors;          // 0x2cbfc50
 // 0x52f6f0 / 0x52f700  init_ui_global_2cbfc30 (ui_colors8). Compiler-generated.
 ui_colors8 ui_listbox_colors;                   // 0x2cbfc30
-#endif   // data-to-rust
 
-// The Rust port, round 7: the file statics the Rust reads are extern under RUST_UI_WIDGETS.
-#ifdef RUST_UI_WIDGETS
-#define UW_STATIC
-#else
 #define UW_STATIC static
-#endif
 // ---- .bss (0x2cbf628-0x2cbfcd9), address order --------------------------------------------------------
-#ifdef RUST_DATA_UI_AUTO   // data-to-rust
-extern bool ui_left_pressed;
-extern bool ui_right_released;
-extern bool ui_right_pressed;
-extern int ui_sounds[8];
-extern bool ui_tooltip_ready;
-extern bool ui_left_double_clicked;
-extern bool ui_right_double_clicked;
-extern int ui_key;
-extern int ui_mouse_wheel;
-extern bool ui_left_released;
-extern int ui_mouse_x;
-extern int ui_mouse_y;
-extern UW_STATIC int ui_last_mouse_x;
-extern UW_STATIC int ui_last_mouse_y;
-extern ui_button *ui_drag_gadget;
-extern ui_gadget *ui_drop_target;
-extern bool ui_drag_dropped;
-extern ui_gadget *ui_current_gadget;
-extern int ui_group_depth;
-extern ui_element *ui_tooltip_gadget;
-extern UW_STATIC int ui_inited;
-extern ui_gadget *ui_last_gadget;
-extern UW_STATIC bool ui_left_double_click_ok;
-extern UW_STATIC bool ui_right_double_click_ok;
-#else
 bool ui_left_pressed;                           // 0x2cbf628
 bool ui_right_released;                         // 0x2cbf629
 bool ui_right_pressed;                          // 0x2cbf62a
@@ -155,30 +88,16 @@ ui_gadget *ui_last_gadget;                      // 0x2cbfcd4
 // click starts over). Names ours.
 UW_STATIC bool ui_left_double_click_ok;            // 0x2cbfcd8
 UW_STATIC bool ui_right_double_click_ok;           // 0x2cbfcd9
-#endif   // data-to-rust
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define atexit_nop_52f710 cpp_atexit_nop_52f710
-#endif
 // 0x52f710  Confidence: exact. The empty function ui_init registers with atexit.
 void atexit_nop_52f710()
 {
-#ifdef RUST_UI_WIDGETS
-#undef atexit_nop_52f710
-#endif
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_play_sound cpp_ui_play_sound
-#endif
 // 0x52f720  Confidence: exact (the local for the handle). Missing sounds above index 1 fall back to
 // sound 1.
 void ui_play_sound(int index)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_play_sound
-#endif
     int handle = ui_sounds[index];
     if (handle < 0) {
         if (index <= 1)
@@ -190,16 +109,10 @@ void ui_play_sound(int index)
     snd_play(handle, 1.0f, 0.0f, 0, 0);
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_init cpp_ui_init
-#endif
 // 0x52f760  Confidence: exact (the set calls in the binary's order, which is not index order within a
 // set). Once: the empty window list, no sounds, the default colours of every gadget type.
 void ui_init()
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_init
-#endif
     if (ui_inited)
         return;
 
@@ -302,18 +215,12 @@ void ui_init()
     ui_inited = 1;
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_draw cpp_ui_draw
-#endif
 // 0x52ff30  Confidence: exact (the mask getters are out-of-line calls, D8403; the tooltip selection written with t = NULL for the "none" cases; the
 // code jumps past the final test there). Windows from the first to the last, the caller's overlay, the
 // hovered element's tooltip (containers and windows pick the one whose value matches the mask pixel under
 // the mouse; statics and input boxes show none), then the dragged button under the mouse.
 void ui_draw(void (*callback)())
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_draw
-#endif
     ui_window *win;
     char text[256];
 
@@ -405,9 +312,6 @@ void ui_draw(void (*callback)())
     }
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_process cpp_ui_process
-#endif
 // 0x530330  Confidence: exact (VC6 byte match, m-1020b w15; D13902: the three flags cleared by one chained
 // assignment, `win = prev` before the click-flag check, the restore stores in the binary's order, the drop
 // count added in place). The input pass:
@@ -426,9 +330,6 @@ void ui_draw(void (*callback)())
 //    button, then 0x10).
 int ui_process(int key, bool clear_clicks)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_process
-#endif
     bool any_click;
     bool left_pressed, left_released, right_pressed, right_released;
     bool left_double, right_double;
@@ -589,7 +490,6 @@ focus:
         mouse_clear_clicks();
     return key;
 }
-#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x5308e0  Confidence: exact. No caller. Slot 0 (dtor) of the first window unlinks it.
 void ui_destroy_all_windows()
@@ -598,31 +498,17 @@ void ui_destroy_all_windows()
         ui_window_sentinel.next->dtor();
 }
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define ui_push_group cpp_ui_push_group
-#endif
 // 0x530910  Confidence: exact.
 void ui_push_group()
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_push_group
-#endif
     ui_group_depth++;
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_pop_group cpp_ui_pop_group
-#endif
 // 0x530920  Confidence: exact.
 void ui_pop_group()
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_pop_group
-#endif
     ui_group_depth--;
 }
-#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x530930  Confidence: exact. No caller.
 ui_gadget *ui_find_gadget_by_name(const char *name)
@@ -635,23 +521,15 @@ ui_gadget *ui_find_gadget_by_name(const char *name)
     return NULL;
 }
 
-#ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_EDITOR_WORLD
-#define ui_get_top_modal_window cpp_ui_get_top_modal_window
-#endif
 // 0x530970  Confidence: exact.
 ui_window *ui_get_top_modal_window()
 {
-#ifdef RUST_EDITOR_WORLD
-#undef ui_get_top_modal_window
-#endif
     for (ui_window *win = ui_window_sentinel.next; win != &ui_window_sentinel; win = win->next) {
         if ((win->get_flags() & UI_WINDOW_MODAL) && win->is_shown() && !win->is_disabled())
             return win;
     }
     return NULL;
 }
-#endif // RUST_EDITOR_WORLD_RETIRED
 
 // The COMDATs at the end of the object (compiler-generated; each Color is built by the folded empty
 // constructor 0x505530):
@@ -668,32 +546,14 @@ ui_window *ui_get_top_modal_window()
 // 0x530b30  ui_colors2::ui_colors2 (ui_colors2__ctor).
 // 0x530b50  ui_colors8::ui_colors8 (ui_colors8__ctor).
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define ui_container ui_container_uw_cpp
-#define get_mask_buffer cpp_get_mask_buffer
-#endif
 // 0x530b70  Confidence: exact. Not inline: ui_draw calls it (D8403).
 ubyte *ui_container::get_mask_buffer()
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_container
-#undef get_mask_buffer
-#endif
     return mask_data;
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_window ui_window_uw_cpp
-#define get_mask_data cpp_get_mask_data
-#endif
 // 0x530b80  Confidence: exact. Not inline: ui_draw calls it (D8403).
 ubyte *ui_window::get_mask_data()
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_window
-#undef get_mask_data
-#endif
     return mask_data;
 }
-#endif // RUST_UI_WIDGETS_RETIRED

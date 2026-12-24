@@ -11,7 +11,6 @@
 // own "wb" (0x5adca0); whether the two are one file cannot be told from the layout (no pooling in either),
 // so they are kept as two, like their FreeSpace 2 counterparts.
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <winsock.h>
 #include <process.h>
 #include <stdio.h>
@@ -392,4 +391,3 @@ void ftp_get::read_control_channel()
         Sleep(1);
     }
 }
-#endif // RUST_MP_STUB_RETIRED

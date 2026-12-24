@@ -33,23 +33,6 @@
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
 
-#ifdef RUST_LS_WOLONG
-// Rust port round 6 (2026-12-16; src/rust/notes/ls_wolong.md): the rename window. Every ported function of the unit
-// is defined as cpp_<name> and the bodies call each other (and pass their cutscene ends) so; modern/rust_ls_wolong.cpp
-// defines the public hooks. The timers' static initialiser is not renamed (it stays C++). Not original code.
-#include "engine/rust/ls_wolong_rust.h"
-#define ls_jadetemple_init cpp_ls_jadetemple_init
-#define ls_jadetemple_frame cpp_ls_jadetemple_frame
-#define lsf_tg_intro cpp_lsf_tg_intro
-#define ls_jadetemple_tiger_ghost_intro_cs_end cpp_ls_jadetemple_tiger_ghost_intro_cs_end
-#define lsf_tiger2_dead cpp_lsf_tiger2_dead
-#define lsf_murod_intro cpp_lsf_murod_intro
-#define ls_jadetemple_murod_intro_cs_end cpp_ls_jadetemple_murod_intro_cs_end
-#define ls_jadetemple_murod_trans_cs_end cpp_ls_jadetemple_murod_trans_cs_end
-#define ls_jadetemple_murod_death_cs_end cpp_ls_jadetemple_murod_death_cs_end
-#define ls_jadetemple_finish cpp_ls_jadetemple_finish
-#define ls_jadetemple_action cpp_ls_jadetemple_action
-#endif
 
 void lsf_tg_intro();
 void ls_jadetemple_tiger_ghost_intro_cs_end();
@@ -61,30 +44,16 @@ void ls_jadetemple_murod_death_cs_end();
 void ls_jadetemple_finish();
 
 // ---- .bss (0x257e9bc-0x257e9cc) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern bool ls_jadetemple_murod_intro_done;
-extern bool ls_jadetemple_tiger_dead_done;
-extern bool ls_jadetemple_murod_dead_done;
-extern bool ls_jadetemple_tg_intro_done;
-extern bool ls_jadetemple_place_pending;
-#else
 bool ls_jadetemple_murod_intro_done;                 // 0x257e9bc
 bool ls_jadetemple_tiger_dead_done;                  // 0x257e9bd
 bool ls_jadetemple_murod_dead_done;                  // 0x257e9c4
 bool ls_jadetemple_tg_intro_done;                    // 0x257e9c5
 bool ls_jadetemple_place_pending;                    // 0x257e9cc
-#endif   // data-to-rust
 // 0x4effb0  Confidence: likely. static_init_ls_jadetemple_timers: "jmp 0x4effc0".
 // 0x4effc0  Confidence: likely (one initialiser constructs both timers, fade timer first: written as one
 // declaration with two declarators). init_ls_jadetemple_timers.
-#ifdef RUST_DATA_LEVELS_HAND   // data-to-rust
-extern GameTimer ls_jadetemple_fade_timer;
-extern GameTimer ls_jadetemple_tiger2_timer;
-#else
 GameTimer ls_jadetemple_fade_timer, ls_jadetemple_tiger2_timer;   // 0x257e9c8, 0x257e9c0
-#endif   // data-to-rust
 
-#ifndef RUST_LS_WOLONG_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4effe0  Confidence: exact (the two preset pairs are written as if / else with constant stores; the
 // code stores 1 or a zero register). level_script_table init.
 void ls_jadetemple_init()
@@ -382,4 +351,3 @@ void ls_jadetemple_action(dialogue_action *action)
         jt_lose_item("Gray Dragon Scale", line);
     }
 }
-#endif // RUST_LS_WOLONG_RETIRED

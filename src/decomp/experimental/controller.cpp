@@ -26,19 +26,9 @@
 #include <stdlib.h>
 #include "experimental/experimental.h"
 
-#if defined(FIXED_BUILD) && !defined(RUST_HOST_KEYS_RETIRED)
+#if defined(FIXED_BUILD)
 
-#ifdef RUST_HOST_KEYS
-// Round 14 stage 2 (2026-12-22, src/rust/notes/keys_host.md): the public names (and the exports) are
-// modern/rust_host_keys.cpp's, which picks the Rust or these C++ reference bodies with [Debug] RustHost.
-#define exp_controller_init cpp_exp_controller_init
-#define exp_controller_frame cpp_exp_controller_frame
-#define ExpControllerSetSynthetic cpp_ExpControllerSetSynthetic
-#define ExpControllerSyntheticDone cpp_ExpControllerSyntheticDone
-#define PAD_EXPORT
-#else
 #define PAD_EXPORT __declspec(dllexport)
-#endif
 
 // FIXED_BUILD: controller Controller
 
@@ -540,4 +530,4 @@ extern "C" PAD_EXPORT int __cdecl ExpControllerSyntheticDone()
     return pad_inited && *(volatile LONG *)&pad_synth_done != 0;
 }
 
-#endif // FIXED_BUILD && !RUST_HOST_KEYS_RETIRED
+#endif

@@ -55,52 +55,9 @@ struct saveload_entry {
     char name[0x100];      // +0x30 description typed by the player
 };
 
-#ifdef RUST_SAVELOAD
-// The Rust port, round 9 (src/rust/notes/saveload.md): saveload.rs reads these .rdata tables by name. A const at
-// namespace scope has internal linkage; the extern declarations before the definitions give them external linkage.
-// The unit's bodies become cpp_<name> in the windows below (engine/rust/saveload_rust.h).
-#include "engine/rust/saveload_rust.h"
-extern const int saveload_list_pos[3][2];
-extern const int saveload_list_w[3];
-extern const int saveload_list_page[3];
-extern const int saveload_level_name_w[3];
-extern const int saveload_track_pos[3][2];
-extern const int saveload_track_h[3];
-extern const int saveload_time_pos[3][2];
-extern const int saveload_date_pos[3][2];
-extern const int saveload_name_pos[3][2];
-extern const int saveload_name_size[3][2];
-extern const int saveload_picture_pos[3][2];
-extern const int saveload_picture_size[3][2];
-#ifdef _WIN64
-// The layouts saveload.rs mirrors (64-bit time_t: the entry is 0x138 bytes, the time at +0x30).
-static_assert(sizeof(saveload_entry) == 0x138 && __builtin_offsetof(saveload_entry, level) == 0x20
-              && __builtin_offsetof(saveload_entry, level_time) == 0x28 && __builtin_offsetof(saveload_entry, time) == 0x30
-              && __builtin_offsetof(saveload_entry, name) == 0x38, "saveload: saveload_entry");
-static_assert(sizeof(time_t) == 8, "saveload: time_t is 64-bit in the 64-bit build");
-#endif
-#endif
 
 // ---- .rdata --------------------------------------------------------------------------------
 // Per resolution_index (640, 800, 1024). Names (*new*).
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern const int saveload_list_pos[3][2];
-extern const int saveload_list_w[3];
-extern const int saveload_list_page[3];
-extern const int saveload_level_name_w[3];
-extern const int saveload_track_pos[3][2];
-extern const int saveload_track_h[3];
-extern const int saveload_time_pos[3][2];
-extern const int saveload_date_pos[3][2];
-extern const int saveload_name_pos[3][2];
-extern const int saveload_name_size[3][2];
-extern const int saveload_picture_pos[3][2];
-extern const int saveload_picture_size[3][2];
-extern const int saveload_unused_pos[3][2];
-extern ui_button_def saveload_button_defs[SAVELOAD_NUM_BUTTONS];
-extern const char *saveload_scrollbar_names[2];
-extern int saveload_thumbnail_bm;
-#else
 const int saveload_list_pos[3][2]      = { { 27, 103 },  { 36, 128 },  { 43, 165 } };    // 0x580604 first row x, y
 const int saveload_list_w[3]           = { 300, 375, 480 };                               // 0x58061c row width
 const int saveload_list_page[3]        = { 9, 9, 9 };                                     // 0x580628 visible rows
@@ -150,7 +107,6 @@ ui_button_def saveload_button_defs[SAVELOAD_NUM_BUTTONS] = {
 };
 const char *saveload_scrollbar_names[2] = { "ScrollBarMid640.tga", "ScrollBarMid1024.tga" };   // 0x590628 (*new*)
 int saveload_thumbnail_bm = -1;                                                         // 0x590630
-#endif   // data-to-rust
 
 // ---- .bss ----------------------------------------------------------------------------------
 // The three objects with dynamic initialisers are defined first, in the order of their initialisers
@@ -167,60 +123,19 @@ struct saveload_month_name {
 };
 // 0x425410 init_strptrs_5f4a48_thunk (jmp, static_initializers entry 77). Confidence: exact.
 // 0x425420 init_strptrs_5f4a48: the twelve slot stores of the table below. Confidence: likely.
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern saveload_month_name saveload_month_names[12];
-#else
 saveload_month_name saveload_month_names[12] = {                          // 0x5f4a48
     { XSTR("Jan.", 702) }, { XSTR("Feb.", 703) }, { XSTR("Mar.", 704) }, { XSTR("Apr.", 705) },
     { XSTR("May", 706) },  { XSTR("Jun.", 707) }, { XSTR("Jul.", 708) }, { XSTR("Aug.", 709) },
     { XSTR("Sep.", 710) }, { XSTR("Oct.", 711) }, { XSTR("Nov.", 712) }, { XSTR("Dec.", 713) },
 };
-#endif   // data-to-rust
-#ifdef RUST_SAVELOAD
-// saveload.rs reads the month table as twelve localize_strings slot addresses (a reference is one pointer).
-static_assert(sizeof(saveload_month_name) == sizeof(char **), "saveload: saveload_month_name is one pointer");
-#endif
 // The timers' initialisers ("mov ecx, timer / jmp RealtimeTimer::RealtimeTimer"):
 // 0x4254a0 init_realtimetimer_5e3614_thunk (jmp, entry 78). Confidence: exact.
 // 0x4254b0 init_realtimetimer_5e3614 (saveload_cursor_timer). Confidence: exact.
 // 0x4254c0 init_realtimetimer_5e35f8_thunk (jmp, entry 79). Confidence: exact.
 // 0x4254d0 init_realtimetimer_5e35f8 (saveload_button_timer). Confidence: exact.
-#ifdef RUST_DATA_SCREENS_HAND   // data-to-rust
-extern RealtimeTimer saveload_cursor_timer;
-extern RealtimeTimer saveload_button_timer;
-#else
 RealtimeTimer saveload_cursor_timer;                       // 0x5e3614  500 ms text cursor blink
 RealtimeTimer saveload_button_timer;                       // 0x5e35f8  500 ms delay, 100 ms repeat
-#endif   // data-to-rust
 
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern bool saveload_cursor_visible;
-extern int saveload_num_saves;
-extern ui_button_state saveload_buttons[SAVELOAD_NUM_BUTTONS];
-extern int saveload_drag_start_thumb_y;
-extern int saveload_scroll_pos;
-extern unsigned char saveload_thumbnail_buf[SAVELOAD_THUMB_W * SAVELOAD_THUMB_H * 4];
-extern int saveload_pressed_button;
-extern int saveload_thumb_bm_w;
-extern int saveload_thumb_bm_h;
-extern int saveload_scrollbar_bm;
-extern int saveload_mouse_mode;
-extern int saveload_hover_row;
-extern bool saveload_scrollbar_visible;
-extern int saveload_drag_start_mouse_y;
-extern unsigned int saveload_flags;
-extern int saveload_thumb_x;
-extern int saveload_thumb_y;
-extern int saveload_selected_row;
-extern bool saveload_editing_name;
-extern bool saveload_list_pressed;
-extern saveload_entry saveload_entries[SAVELOAD_MAX_SAVES];
-extern char saveload_name_input[256];
-extern int saveload_thumb_w;
-extern int saveload_thumb_h;
-extern unsigned short saveload_thumbnail_pixels[SAVELOAD_THUMB_W * SAVELOAD_THUMB_H];
-extern bool saveload_save_mode;
-#else
 bool saveload_cursor_visible;                              // 0x5c5968
 int saveload_num_saves;                                    // 0x5c596c
 ui_button_state saveload_buttons[SAVELOAD_NUM_BUTTONS];    // 0x5c5970
@@ -252,13 +167,8 @@ int saveload_thumb_w;                                      // 0x5e5d20
 int saveload_thumb_h;                                      // 0x5e5d24
 unsigned short saveload_thumbnail_pixels[SAVELOAD_THUMB_W * SAVELOAD_THUMB_H]; // 0x5e5d28 RGB565, bm_create data
 bool saveload_save_mode;                                   // 0x5f4a46  true = SAVE mode (see the top)
-#endif   // data-to-rust
 // 0x5f4a48 saveload_month_names (above)
 
-#ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SAVELOAD
-#define saveload_load_bitmaps cpp_saveload_load_bitmaps
-#endif
 // 0x4254e0  Confidence: exact (VC6 byte match) (the scrollbar tile is scaled without the 0.5 rounding, as in the journal).
 void saveload_load_bitmaps()
 {
@@ -298,13 +208,7 @@ void saveload_load_bitmaps()
     saveload_thumb_bm_h = (int)(saveload_thumb_bm_h * scale);
     saveload_thumbnail_bm = bm_create(3, SAVELOAD_THUMB_W, SAVELOAD_THUMB_H, saveload_thumbnail_pixels, 0, -1);
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_load_bitmaps
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_init cpp_saveload_init
-#endif
 // 0x4256a0  Confidence: exact (VC6 byte match) (order of the five resets). interface_set_screen(8, &byte) passes the byte
 // and prev != 14. Opened for saving from the main menu, nothing is reset or rescanned.
 void saveload_init(bool save_mode, bool in_game)
@@ -332,13 +236,7 @@ void saveload_init(bool save_mode, bool in_game)
         saveload_update_save_button();
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_init
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_update_save_button cpp_saveload_update_save_button
-#endif
 // 0x425730  Confidence: exact. The save / load switch arrows (5, 7) are disabled from the main menu and
 // wherever saving is not allowed.
 void saveload_update_save_button()
@@ -351,13 +249,7 @@ void saveload_update_save_button()
         saveload_buttons[7].flags |= 4;
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_update_save_button
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_refresh cpp_saveload_refresh
-#endif
 // 0x425790  Confidence: exact. The save list is refused from the main menu.
 void saveload_refresh(bool save_mode)
 {
@@ -374,13 +266,7 @@ void saveload_refresh(bool save_mode)
             saveload_load_thumbnail(-1);
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_refresh
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_update_mode_buttons cpp_saveload_update_mode_buttons
-#endif
 // 0x4257f0  Confidence: exact.
 void saveload_update_mode_buttons()
 {
@@ -400,13 +286,7 @@ void saveload_update_mode_buttons()
         saveload_buttons[13].flags &= ~1;
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_update_mode_buttons
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_scan_saves cpp_saveload_scan_saves
-#endif
 // 0x4258c0  Confidence: exact (D14503: the entry is indexed directly, not through a pointer, and the list
 // head is reset prev-first). The list is freed by hand: no destructor, since the function has no EH
 // frame; the 0xa8 header field goes to a dead local; level_time and now share one stack slot, so they
@@ -433,7 +313,7 @@ void saveload_scan_saves()
         int unk_a8;
         float level_time;
 
-#if defined(RUST_SAVELOAD) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
         // Settled (round 9, src/rust/notes/saveload.md): read_header returns -1, which read_info passes on and this
         // test takes as success, before it writes the names when the tag or the version is wrong; the original then
         // looks up the stack's old bytes. The Rust builds read empty names (the save is skipped).
@@ -477,13 +357,7 @@ void saveload_scan_saves()
         saveload_num_saves++;
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_scan_saves
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_update_scrollbar cpp_saveload_update_scrollbar
-#endif
 // 0x425b00  Confidence: exact (VC6 byte match) (as journal_update_list_scrollbar: the count > 0 guard can never fail).
 void saveload_update_scrollbar()
 {
@@ -514,13 +388,7 @@ void saveload_update_scrollbar()
         saveload_thumb_h = (int)((float)page / saveload_num_saves * saveload_track_h[resolution_index] + 0.5f);
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_update_scrollbar
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_load_thumbnail cpp_saveload_load_thumbnail
-#endif
 // 0x425c10  Confidence: exact. In save mode row 0 keeps the captured picture (the row index, not the list
 // index, is tested, so this is also true for the first visible row after scrolling).
 void saveload_load_thumbnail(int row)
@@ -541,26 +409,14 @@ void saveload_load_thumbnail(int row)
 #endif
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_load_thumbnail
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_leave cpp_saveload_leave
-#endif
 // 0x425c80  Confidence: exact.
 void saveload_leave()
 {
     if (saveload_flags & 1)
         game_unpause();
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_leave
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_mouse_in_panel cpp_saveload_mouse_in_panel
-#endif
 // folded (0x4063a0, ui_return_true): the screen has no panel of its own, so its mouse_in_panel returns true;
 // the linker folded the identical copies into one (identical-code folding). interface_mouse_over_panel
 // calls each by name (D7903); name ours.
@@ -568,13 +424,7 @@ bool saveload_mouse_in_panel(int x, int y)
 {
     return true;
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_mouse_in_panel
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_frame cpp_saveload_frame
-#endif
 // 0x425c90  Confidence: exact (jump table 0x425d50). A click outside the description box ends the editing.
 int saveload_frame(int key)
 {
@@ -612,13 +462,7 @@ int saveload_frame(int key)
                                               saveload_name_size[resolution_index][1]);
     return key;
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_frame
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_update_select_button cpp_saveload_update_select_button
-#endif
 // 0x425d60  Confidence: exact. Save / Load (15) needs a selected row.
 void saveload_update_select_button()
 {
@@ -627,13 +471,7 @@ void saveload_update_select_button()
     else
         saveload_buttons[15].flags |= 4;
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_update_select_button
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_update_delete_button cpp_saveload_update_delete_button
-#endif
 // 0x425d80  Confidence: exact (VC6 byte match) (two copies of the disable store: written as two statements). Delete (19)
 // needs a row, and not the "<New Savegame>" row.
 void saveload_update_delete_button()
@@ -651,13 +489,7 @@ void saveload_update_delete_button()
     }
     saveload_buttons[19].flags &= ~4;
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_update_delete_button
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_handle_input cpp_saveload_handle_input
-#endif
 // 0x425de0  Confidence: exact (VC6 byte match, m-1021e, D23303: the closing Escape test as a one-case
 // switch, and the description box's Escape and Enter cases each with their own `editing = false; break;`
 // (8966 merges the two tails); was likely). The typing and backspace paths jump straight to the SetTimeout,
@@ -809,13 +641,7 @@ int saveload_handle_input(int key)
         saveload_page_down();
     return key;
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_handle_input
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_page_up cpp_saveload_page_up
-#endif
 // 0x426260  Confidence: exact (VC6 8966 byte match: the clamp `x &= (x <= 0) - 1` on the global, D12300).
 void saveload_page_up()
 {
@@ -825,13 +651,7 @@ void saveload_page_up()
         saveload_update_scrollbar();
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_page_up
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_page_down cpp_saveload_page_down
-#endif
 // 0x426290  Confidence: exact.
 void saveload_page_down()
 {
@@ -847,13 +667,7 @@ void saveload_page_down()
         saveload_update_scrollbar();
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_page_down
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_close cpp_saveload_close
-#endif
 // 0x4262c0  Confidence: exact. Back to the main menu (14) when opened from there, else to the game (0).
 void saveload_close()
 {
@@ -862,13 +676,7 @@ void saveload_close()
     else
         interface_set_screen(0, 0);
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_close
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_save_or_load cpp_saveload_save_or_load
-#endif
 // 0x4262f0  Confidence: exact (saveload_load_selected is a tail jump).
 void saveload_save_or_load()
 {
@@ -881,13 +689,7 @@ void saveload_save_or_load()
         saveload_load_selected();
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_save_or_load
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_try_save cpp_saveload_try_save
-#endif
 // 0x426320  Confidence: exact (VC6 byte match) (the 1..3 range test as one if). Returns 0 when saved now. The overwrite
 // test reads saveload_entries[saveload_selected_row] without saveload_scroll_pos (a bug in the original:
 // after scrolling it checks the wrong row); the second selected_row >= 0 test is in the binary too.
@@ -918,15 +720,7 @@ int saveload_try_save()
 #endif
     return saveload_save_to_slot();
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_try_save
-#endif
-#endif // RUST_SAVELOAD_RETIRED
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define saveload_save_to_slot cpp_saveload_save_to_slot
-#endif
 // 0x426370  Confidence: exact (VC6 byte match, match22; the write result in a local, selected_row + scroll_pos; was likely) (declaration order of the two locals). The new row gets the first unused
 // summoner<n>.sav. Returns 0 when savegame_write succeeded.
 int saveload_save_to_slot()
@@ -948,15 +742,7 @@ int saveload_save_to_slot()
     int ok = savegame_state.write(filename, 0, saveload_name_input);
     return ok == 0;
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef saveload_save_to_slot
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SAVELOAD
-#define saveload_load_selected cpp_saveload_load_selected
-#endif
 // 0x426480  Confidence: exact. The level starts; savegame_load_pending reads the file once it is loaded.
 int saveload_load_selected()
 {
@@ -973,13 +759,7 @@ int saveload_load_selected()
     game_change_level(level_script_table[e->level].name, conversation_save_table[(e->level * 7 + e->script) * 4]);
     return 0;
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_load_selected
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_confirm_overwrite cpp_saveload_confirm_overwrite
-#endif
 // 0x426500  Confidence: exact.
 void saveload_confirm_overwrite()
 {
@@ -988,13 +768,7 @@ void saveload_confirm_overwrite()
     ui_message_box_show(XSTR("Warning", 645), XSTR("Overwrite existing savegame?", 718), -1, -1, 2, buttons,
                         saveload_confirm_overwrite_cb, 0);
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_confirm_overwrite
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_confirm_overwrite_cb cpp_saveload_confirm_overwrite_cb
-#endif
 // 0x426540  Confidence: exact. Button 0 = Yes.
 void saveload_confirm_overwrite_cb(int button)
 {
@@ -1005,13 +779,7 @@ void saveload_confirm_overwrite_cb(int button)
         }
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_confirm_overwrite_cb
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_button_action cpp_saveload_button_action
-#endif
 // 0x426570  Confidence: exact (byte table 0x42665c over button-6, 0..16, into 0x426640; the code order
 // puts Delete before Cancel / close).
 void saveload_button_action(int button)
@@ -1045,13 +813,7 @@ void saveload_button_action(int button)
         break;
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_button_action
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_scroll_up cpp_saveload_scroll_up
-#endif
 // 0x426670  Confidence: exact.
 void saveload_scroll_up()
 {
@@ -1060,13 +822,7 @@ void saveload_scroll_up()
         saveload_update_scrollbar();
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_scroll_up
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_scroll_down cpp_saveload_scroll_down
-#endif
 // 0x426690  Confidence: exact.
 void saveload_scroll_down()
 {
@@ -1075,13 +831,7 @@ void saveload_scroll_down()
         saveload_update_scrollbar();
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_scroll_down
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_confirm_delete cpp_saveload_confirm_delete
-#endif
 // 0x4266c0  Confidence: exact.
 void saveload_confirm_delete()
 {
@@ -1090,15 +840,7 @@ void saveload_confirm_delete()
     ui_message_box_show(XSTR("Confirm delete", 717), XSTR("Are you sure?", 682), -1, -1, 2, buttons,
                         saveload_delete_save, 0);
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_confirm_delete
-#endif
-#endif // RUST_SAVELOAD_RETIRED
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define saveload_delete_save cpp_saveload_delete_save
-#endif
 // 0x426700  Confidence: exact. Message box callback; button 0 = Yes.
 void saveload_delete_save(int button)
 {
@@ -1112,15 +854,7 @@ void saveload_delete_save(int button)
             saveload_refresh(saveload_save_mode);
     }
 }
-#ifdef RUST_CONSOLE_SAVES
-#undef saveload_delete_save
-#endif
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SAVELOAD
-#define saveload_update_buttons cpp_saveload_update_buttons
-#endif
 // 0x4267e0  Confidence: exact. The scroll arrows act on press (saveload_handle_input) and then repeat
 // every 100 ms; the other buttons act on release if the press timer was invalidated.
 void saveload_update_buttons()
@@ -1146,13 +880,7 @@ void saveload_update_buttons()
     }
     saveload_mouse_mode = 0;
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_update_buttons
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_hover_thumbnail cpp_saveload_hover_thumbnail
-#endif
 // 0x4268b0  Confidence: exact. Releasing the mouse on the pressed row selects it.
 void saveload_hover_thumbnail()
 {
@@ -1169,13 +897,7 @@ void saveload_hover_thumbnail()
         saveload_mouse_mode = 0;
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_hover_thumbnail
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_drag_scrollbar cpp_saveload_drag_scrollbar
-#endif
 // 0x426930  Confidence: exact (VC6 byte match) (the y difference goes through a stack int for the fild).
 void saveload_drag_scrollbar()
 {
@@ -1194,13 +916,7 @@ void saveload_drag_scrollbar()
     if (!mouse_is_down(0))
         saveload_mouse_mode = 0;
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_drag_scrollbar
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_draw cpp_saveload_draw
-#endif
 // 0x4269c0  Confidence: exact.
 void saveload_draw()
 {
@@ -1216,13 +932,7 @@ void saveload_draw()
     saveload_draw_scrollbar();
     saveload_draw_info();
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_draw
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_draw_list cpp_saveload_draw_list
-#endif
 // 0x426a20  Confidence: exact (m-1020b w6: the clamp compares the global, so rows stays in its stack slot,
 // D13000; the x of the time: list_w - w + x; the division by 3600 is a multiplication
 // by the float 1/3600 in the binary, see NOTES). One buffer holds the level name and then the time.
@@ -1272,13 +982,7 @@ void saveload_draw_list()
         y += font_h;
     }
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_draw_list
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_format_level_name cpp_saveload_format_level_name
-#endif
 // 0x426be0  Confidence: exact (VC6 byte match) (layout of the found / not-found branches; the i < 51 test after the loop
 // is in the binary). The localized name is cut at its first digit or '#' and shortened with "...".
 void saveload_format_level_name(char *out, int level)
@@ -1309,13 +1013,7 @@ void saveload_format_level_name(char *out, int level)
     }
     gr_string_truncate_ellipsis(out, buf, saveload_level_name_w[resolution_index], -1);
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_format_level_name
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_draw_info cpp_saveload_draw_info
-#endif
 // 0x426d10  Confidence: exact (the am / pm copy as two strcpy calls, D13001; ampm is char[3] and buf char[260],
 // which give the binary's frame of 0x25c and its slot order, D14502). File time
 // as "h:mm am", date as "Mon. d, yyyy", then the description in up to 9 lines; while editing a "|" is
@@ -1377,13 +1075,7 @@ void saveload_draw_info()
 
     saveload_draw_thumbnail();
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_draw_info
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_draw_thumbnail cpp_saveload_draw_thumbnail
-#endif
 // 0x426fd0  Confidence: exact (VC6 byte match) (if / ternary spelling). The captured picture for row 0 in save mode,
 // else the one savegame_read_thumbnail_file loaded.
 void saveload_draw_thumbnail()
@@ -1405,13 +1097,7 @@ void saveload_draw_thumbnail()
                         saveload_picture_size[resolution_index][0], saveload_picture_size[resolution_index][1],
                         0, 0, SAVELOAD_THUMB_W, SAVELOAD_THUMB_H, gr_bitmap_wrap_mode);
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_draw_thumbnail
-#endif
 
-#ifdef RUST_SAVELOAD
-#define saveload_draw_scrollbar cpp_saveload_draw_scrollbar
-#endif
 // 0x427050  Confidence: exact (VC6 byte match) (operand order of the last tile y, as journal_draw_list_scrollbar).
 void saveload_draw_scrollbar()
 {
@@ -1428,10 +1114,6 @@ void saveload_draw_scrollbar()
     ui_bitmap_scaled(saveload_scrollbar_bm, saveload_thumb_x,
                      saveload_thumb_y - saveload_thumb_bm_h + saveload_thumb_h, gr_bitmap_wrap_mode);
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_draw_scrollbar
-#endif
-#endif // RUST_SAVELOAD_RETIRED
 
 #ifdef FIXED_BUILD
 // fixed build: widescreen (part of FIXED_BUILD Widescreen CenterHud). The thumbnail is read back from (0, 0)
@@ -1443,10 +1125,6 @@ void saveload_draw_scrollbar()
 #undef set_clip
 #undef gr_get_clip
 #define gr__set_clip gr::set_clip
-#endif
-#ifndef RUST_SAVELOAD_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_SAVELOAD
-#define saveload_capture_thumbnail cpp_saveload_capture_thumbnail
 #endif
 // 0x427100  Confidence: exact (the fov passed through a float local: fld / fstp, D10307; the 32-bit conversion written with unsigned short parts, for the
 // movzx dx, dl; the row / column counters count down in the binary). The level is rendered into a
@@ -1497,10 +1175,6 @@ void saveload_capture_thumbnail()
     exp_ws_clip_shifted = clip_shifted;
 #endif
 }
-#ifdef RUST_SAVELOAD
-#undef saveload_capture_thumbnail
-#endif
-#endif // RUST_SAVELOAD_RETIRED
 #ifdef FIXED_BUILD
 #undef gr__set_clip
 #define gr__set_clip gr::ui_set_clip

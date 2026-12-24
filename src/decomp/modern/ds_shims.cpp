@@ -22,18 +22,9 @@
 //
 // Check mode (ds_shim_rec_* / ds_shim_replay_*): see the header and ds_trace.md.
 //
-// Round 15 stage 1 (harness, 2026-12-23; src/rust/notes/harness_r15.md): the entry points of the writers, the handle table and
-// the lock that the Rust host calls (ds_host_*, ds_trace_frame) are the Rust's (src/rust/pathfinding/src/host_ds/state.rs)
-// under RUST_HOST_DS. [Debug] RustTraces=0 calls the C++ ones here, renamed cpp_ds_host_* and whole; 1 and 2 run the Rust's own
-// table and writer, and hand the C++ table and writer the same events through the cpp_dt_*_locked pieces. One lock, the Rust's
-// rs_ds_lock, orders both. Under RUST_DS_TRACE_RETIRED (link-build --retire ds_trace, with host_ds) this whole file is
-// compiled out, the check-mode recorder with it (it serves --rust-check only).
 #include "modern/ds_shims.h"
 
-#if defined(RUST_DS_TRACE_RETIRED) && !defined(RUST_HOST_DS_RETIRED)
-#error "--retire ds_trace needs host_ds in the list too: the C++ host's shims write their lines through this file"
-#endif
-#if defined(DS_SHIMS) && !defined(RUST_DS_TRACE_RETIRED)
+#if defined(DS_SHIMS)
 
 #include <stdio.h>
 #include <string.h>
@@ -80,15 +71,7 @@ static const char *const m_names[M_COUNT] = {
     "!unshimmed",
 };
 
-// Round 14 stage 2 (ds2, 2026-12-22; src/rust/notes/ds_host.md): under RUST_HOST_DS the forwarding below is the C++ host's
-// reference, renamed cpp_ds_shim_*; the public ds_shim_* names are the Rust's (src/rust/pathfinding/src/host_ds.rs), which
-// calls these under [Debug] RustHost=0 and in check mode (the recorder stays C++). Under RUST_HOST_DS_RETIRED (the
-// rehearsal) the forwarding compiles out; the recorder, the tables and the C++ writer stay.
-#ifdef RUST_HOST_DS
-#define DS_NAME(n) cpp_##n
-#else
 #define DS_NAME(n) n
-#endif
 
 // ---- proxies ---------------------------------------------------------------------------------------------------------
 struct ds_proxy {
@@ -101,23 +84,9 @@ struct ds_proxy {
 static_assert(sizeof(ds_proxy) == 24 && offsetof(ds_proxy, real) == 8 && offsetof(ds_proxy, kind) == 16 &&
               offsetof(ds_proxy, id) == 20, "ds_proxy layout");
 
-#ifdef RUST_HOST_DS
-// Round 15: the lock is the Rust's (host_ds/state.rs), so that the entry points of either side take the same one.
-extern "C" SRWLOCK rs_ds_lock;
-#define ds_lock rs_ds_lock
-#else
 static SRWLOCK ds_lock = SRWLOCK_INIT;      // the proxy and handle tables, the log file
-#endif
 static int ds_kind_count[128];
 
-#ifdef RUST_HOST_DS
-// The proxies and their method tables are the Rust's (one family of objects for both hosts: a proxy the C++ host made
-// in check mode is called through the same tables, which name the public ds_shim_* functions). Ids per kind in creation
-// order, as before (an atomic count per kind in the Rust; the handles below keep ds_kind_count, other kinds).
-extern "C" void *rs_ds_host_wrap(char kind, void *real);
-extern "C" int rs_ds_host_is_proxy(const void *p);
-static bool ds_is_proxy(const void *p) { return rs_ds_host_is_proxy(p) != 0; }
-#else
 extern void *ds_vt_D[], *ds_vt_B[], *ds_vt_P[], *ds_vt_L[], *ds_vt_K[];
 
 static bool ds_is_proxy(const void *p)
@@ -127,16 +96,12 @@ static bool ds_is_proxy(const void *p)
     void **v = *(void ***)p;
     return v == ds_vt_D || v == ds_vt_B || v == ds_vt_P || v == ds_vt_L || v == ds_vt_K;
 }
-#endif
 static ds_proxy *P(void *self) { return (ds_proxy *)self; }
 template <class T> static T *R(void *self) { return (T *)P(self)->real; }
 static void *ds_unwrap(void *p) { return ds_is_proxy(p) ? (void *)P(p)->real : p; }
 
 static void *ds_wrap(char kind, void *real)
 {
-#ifdef RUST_HOST_DS
-    return rs_ds_host_wrap(kind, real);
-#else
     if (!real)
         return NULL;
     ds_proxy *p = (ds_proxy *)calloc(1, sizeof(ds_proxy));
@@ -147,7 +112,6 @@ static void *ds_wrap(char kind, void *real)
     p->id = ++ds_kind_count[(int)kind];
     ReleaseSRWLockExclusive(&ds_lock);
     return p;
-#endif
 }
 
 // Handles (mmio files, ACM streams and drivers, ACM driver ids, timers): value -> id, in creation order per kind; and
@@ -237,47 +201,13 @@ static int dt_readback;      // [Debug] DsReadBack=1 (round 14 stage 2, test onl
 // ds_trace.rs) under [Debug] RustTraces=1 (the Rust only) or 2 (both; the Rust's file gets ".rs" before the extension). The
 // C++ hands each event to the Rust under ds_lock, right after its own part, so both files see the threads in one order;
 // frames and epochs are read once per event and passed to both.
-#ifdef RUST_DS_TRACE
-extern "C" {
-int  rs_ds_trace_init(int both);
-int  rs_ds_trace_prefix(int frame, int epochs, char *out, int cap);
-void rs_ds_trace_line_locked(int epochs, const char *pre, int npre, const char *body, int nbody);
-void rs_ds_trace_handle_add_locked(char kind, const void *h);
-void rs_ds_trace_handle_remove_locked(char kind, const void *h);
-void rs_ds_trace_blocks_locked(char kind, const void *h, const void *p, size_t n, int frame, int epochs);
-void rs_ds_trace_refill_lock_locked(const void *buffer);
-void rs_ds_trace_refill_convert_locked(const void *stream, size_t used);
-void rs_ds_trace_refill_unlock_locked(const void *buffer, const void *p1, unsigned n1, const void *p2, unsigned n2, int frame,
-                                      int epochs);
-void rs_ds_trace_frame_locked(void);
-// the host's settings and log for the Rust (modern.h's functions are C++ names)
-int ds_trace_host_ini_int(const char *sec, const char *key, int def) { return modern_ini_int(sec, key, def); }
-void ds_trace_host_ini_str(const char *sec, const char *key, const char *def, char *out, int size)
-{
-    modern_ini_str(sec, key, def, out, size);
-}
-const char *ds_trace_host_dir(void) { return modern_dir(); }
-void ds_trace_host_log(const char *s) { modern_log("%s", s); }
-}
-static int dt_rs;               // 1: the Rust writer is on
-#else
 #define dt_rs 0
-#endif
 static inline bool dt_any() { return dt_on == 1 || dt_rs; }
 static void dt_rs_handle_locked(char kind, const void *h, bool add)
 {
-#ifdef RUST_DS_TRACE
-    if (dt_rs) {
-        if (add)
-            rs_ds_trace_handle_add_locked(kind, h);
-        else
-            rs_ds_trace_handle_remove_locked(kind, h);
-    }
-#else
     (void)kind;
     (void)h;
     (void)add;
-#endif
 }
 static inline int dt_epochs()
 {
@@ -299,16 +229,8 @@ static void dt_init()
     int on = 0;
 #ifdef FIXED_BUILD
     dt_readback = modern_host() && modern_ini_int("Debug", "DsReadBack", 0) != 0;
-#ifdef RUST_DS_TRACE
-    const int traces = modern_rust_traces();
-#else
     const int traces = 0;
-#endif
     if (modern_host() && modern_ini_int("Debug", "DsTrace", 0) != 0) {
-#ifdef RUST_DS_TRACE
-        if (traces >= 1)
-            dt_rs = rs_ds_trace_init(traces == 2) == 1;
-#endif
     }
     if (traces != 1 && modern_host() && modern_ini_int("Debug", "DsTrace", 0) != 0) {
         dt_last = modern_ini_int("Debug", "DsTraceLast", modern_ini_int("Debug", "StateTraceLast", 0));
@@ -380,15 +302,10 @@ static void dt_write(bool cpp, const char *line, const char *rpre, int nrpre, co
         dt_epoch_locked(epochs);
         fputs(line, dt_file);
     }
-#ifdef RUST_DS_TRACE
-    if (nrpre > 0)
-        rs_ds_trace_line_locked(epochs, rpre, nrpre, body, nbody);
-#else
     (void)rpre;
     (void)nrpre;
     (void)body;
     (void)nbody;
-#endif
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
@@ -435,10 +352,6 @@ static void dt_hblocks(char kind, const void *h, const void *p, size_t n)
     AcquireSRWLockExclusive(&ds_lock);
     int frame = dt_frame(), epochs = dt_epochs();
     dt_hblocks_locked(kind, h, p, n, false, frame, epochs);
-#ifdef RUST_DS_TRACE
-    if (dt_rs)
-        rs_ds_trace_blocks_locked(kind, h, p, n, frame, epochs);
-#endif
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
@@ -475,24 +388,10 @@ static void dt_refill_unlock_cpp_locked(const void *buffer, const void *p1, DWOR
 static void dt_refill_lock(const void *buffer)          // a successful Lock
 {
     dt_refill_lock_cpp(buffer);
-#ifdef RUST_DS_TRACE
-    if (dt_rs) {
-        AcquireSRWLockExclusive(&ds_lock);
-        rs_ds_trace_refill_lock_locked(buffer);
-        ReleaseSRWLockExclusive(&ds_lock);
-    }
-#endif
 }
 static void dt_refill_convert(HACMSTREAM s, size_t used)   // a successful acmStreamConvert
 {
     dt_refill_convert_cpp(s, used);
-#ifdef RUST_DS_TRACE
-    if (dt_rs) {
-        AcquireSRWLockExclusive(&ds_lock);
-        rs_ds_trace_refill_convert_locked(s, used);
-        ReleaseSRWLockExclusive(&ds_lock);
-    }
-#endif
 }
 // Round 14: one lock for both parts (and both writers); the blocks are the same.
 static void dt_refill_unlock(const void *buffer, const void *p1, DWORD n1, const void *p2, DWORD n2)
@@ -500,16 +399,9 @@ static void dt_refill_unlock(const void *buffer, const void *p1, DWORD n1, const
     AcquireSRWLockExclusive(&ds_lock);
     int frame = dt_frame(), epochs = dt_epochs();
     dt_refill_unlock_cpp_locked(buffer, p1, n1, p2, n2, frame, epochs);
-#ifdef RUST_DS_TRACE
-    if (dt_rs)
-        rs_ds_trace_refill_unlock_locked(buffer, p1, n1, p2, n2, frame, epochs);
-#endif
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
-#ifdef RUST_HOST_DS
-#define ds_trace_frame cpp_ds_trace_frame       // round 15: the public name is the Rust's (host_ds/state.rs)
-#endif
 extern "C" void ds_trace_frame(void)
 {
     if (!dt_any())
@@ -517,10 +409,6 @@ extern "C" void ds_trace_frame(void)
     AcquireSRWLockExclusive(&ds_lock);
     if (dt_on == 1)
         fflush(dt_file);    // every frame: the run may end by the process being stopped
-#ifdef RUST_DS_TRACE
-    if (dt_rs)
-        rs_ds_trace_frame_locked();
-#endif
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
@@ -694,10 +582,6 @@ struct dsc {
         mode = ts ? ts->mode : 0;
         int frame = dt_frame(), epochs = dt_epochs();
         log_cpp = dt_on == 1 && mode != 2 && dt_window(frame, epochs);
-#ifdef RUST_DS_TRACE
-        if (dt_rs && mode != 2)
-            nrpre = rs_ds_trace_prefix(frame, epochs, rpre, (int)sizeof rpre);
-#endif
         log = log_cpp || nrpre > 0;
         rb = log && mode == 0 && dt_readback;
         if (log || mode) {
@@ -894,128 +778,7 @@ struct dsc {
     void rb_f(float v) { put(" %.9g", (double)v); }
 };
 
-#ifdef RUST_HOST_DS
-// ---- the Rust host's view of the tables and the writers (round 14 stage 2; notes ds_host.md) ------------------------
-// The Rust shims (host_ds.rs) make the device calls and the argument words of each line themselves; the handle table (its
-// ids), the lock and the two writers (the C++ dt_* and, through it, the Rust ds_trace.rs) stay here, so one table and one
-// lock serve both hosts and both writers. The Rust host runs outside check mode only (mode 0: no replay, no record).
-// Round 15 (harness, 2026-12-23): the public names are host_ds/state.rs's; these are its [Debug] RustTraces=0 side.
-#define ds_host_line_begin cpp_ds_host_line_begin
-#define ds_host_line_end cpp_ds_host_line_end
-#define ds_host_handle_add cpp_ds_host_handle_add
-#define ds_host_handle_remove cpp_ds_host_handle_remove
-#define ds_host_handle_id cpp_ds_host_handle_id
-#define ds_host_hblocks cpp_ds_host_hblocks
-#define ds_host_refill_lock cpp_ds_host_refill_lock
-#define ds_host_refill_convert cpp_ds_host_refill_convert
-#define ds_host_refill_unlock cpp_ds_host_refill_unlock
-extern "C" {
-// A call line begins: the writers' frame and thread words (the C++ writer's into pre, the Rust writer's into rpre, as the
-// dsc constructor). Returns bit 0: the C++ writer logs it, bit 1: either writer does, bit 2: [Debug] DsReadBack.
-int ds_host_line_begin(char *pre, int cap, int *npre, char *rpre, int rcap, int *nrpre)
-{
-    if (dt_on < 0)
-        dt_init();
-    int frame = dt_frame(), epochs = dt_epochs();
-    bool log_cpp = dt_on == 1 && dt_window(frame, epochs);
-    int nr = 0;
-#ifdef RUST_DS_TRACE
-    if (dt_rs)
-        nr = rs_ds_trace_prefix(frame, epochs, rpre, rcap);
-#else
-    (void)rpre;
-    (void)rcap;
-#endif
-    *nrpre = nr;
-    *npre = 0;
-    bool log = log_cpp || nr > 0;
-    if (log) {
-        int k = snprintf(pre, cap, "%d %c ", frame, GetCurrentThreadId() == dt_main ? 'm' : 't');
-        *npre = k < 0 ? 0 : k < cap ? k : cap - 1;
-    }
-    return (log_cpp ? 1 : 0) | (log ? 2 : 0) | (log && dt_readback ? 4 : 0);
-}
-// The whole line (pre + body + newline, NUL-terminated, n characters) to the writers (dt_write, as the dsc destructor).
-void ds_host_line_end(int log_cpp, const char *line, int n, int npre, const char *rpre, int nrpre)
-{
-    dt_write(log_cpp != 0, line, rpre, nrpre, line + npre, n - npre);
-}
-void ds_host_handle_add(char kind, const void *h) { ds_handle_add(kind, h); }
-void ds_host_handle_remove(char kind, const void *h) { ds_handle_remove(kind, h); }
-int ds_host_handle_id(char kind, const void *h) { return ds_handle_id(kind, h); }
-void ds_host_hblocks(char kind, const void *h, const void *p, size_t n) { dt_hblocks(kind, h, p, n); }
-void ds_host_refill_lock(const void *buffer)
-{
-    if (dt_any())
-        dt_refill_lock(buffer);
-}
-void ds_host_refill_convert(const void *stream, size_t used)
-{
-    if (dt_any())
-        dt_refill_convert((HACMSTREAM)stream, used);
-}
-void ds_host_refill_unlock(const void *buffer, const void *p1, DWORD n1, const void *p2, DWORD n2)
-{
-    if (dt_any())
-        dt_refill_unlock(buffer, p1, n1, p2, n2);
-}
-// The C++ table's and writer's pieces for state.rs under RustTraces 1 and 2, which takes the lock and feeds the Rust writer
-// itself. cpp_dt_start opens both writers' files (dt_init, once; it takes the lock).
-void cpp_dt_start(void)
-{
-    if (dt_on < 0)
-        dt_init();
-}
-// The C++ writer's frame and thread words of a line into pre (0: it does not log this call).
-int cpp_dt_prefix(int frame, int epochs, char *pre, int cap)
-{
-    if (dt_on != 1 || !dt_window(frame, epochs))
-        return 0;
-    int k = snprintf(pre, cap, "%d %c ", frame, GetCurrentThreadId() == dt_main ? 'm' : 't');
-    return k < 0 ? 0 : k < cap ? k : cap - 1;
-}
-void cpp_dt_line_locked(int epochs, const char *line)
-{
-    dt_epoch_locked(epochs);
-    fputs(line, dt_file);
-}
-void cpp_ds_table_add_locked(char kind, const void *h) { ds_table_add_locked(kind, h); }
-void cpp_ds_table_remove_locked(char kind, const void *h) { ds_table_remove_locked(kind, h); }
-int cpp_ds_table_id_locked(char kind, const void *h) { return ds_table_id_locked(kind, h); }
-void cpp_dt_hblocks_locked(char kind, const void *h, const void *p, size_t n, int frame, int epochs)
-{
-    dt_hblocks_locked(kind, h, p, n, false, frame, epochs);
-}
-void cpp_dt_refill_lock(const void *buffer) { dt_refill_lock_cpp(buffer); }
-void cpp_dt_refill_convert(const void *stream, size_t used) { dt_refill_convert_cpp((HACMSTREAM)stream, used); }
-void cpp_dt_refill_unlock_locked(const void *buffer, const void *p1, DWORD n1, const void *p2, DWORD n2, int frame, int epochs)
-{
-    dt_refill_unlock_cpp_locked(buffer, p1, n1, p2, n2, frame, epochs);
-}
-void cpp_dt_flush_locked(void)
-{
-    if (dt_on == 1)
-        fflush(dt_file);
-}
-}
-// The offsets the Rust reads (host_ds.rs asserts the same numbers on its side): this compiler's Windows headers.
-static_assert(sizeof(WAVEFORMATEX) == 18 && offsetof(WAVEFORMATEX, nSamplesPerSec) == 4 &&
-              offsetof(WAVEFORMATEX, wBitsPerSample) == 14 && offsetof(WAVEFORMATEX, cbSize) == 16, "WAVEFORMATEX");
-static_assert(offsetof(DSBUFFERDESC, dwFlags) == 4 && offsetof(DSBUFFERDESC, dwBufferBytes) == 8 &&
-              offsetof(DSBUFFERDESC, lpwfxFormat) == 16, "DSBUFFERDESC");
-static_assert(sizeof(DSBCAPS) == 20 && offsetof(DSBCAPS, dwFlags) == 4 && offsetof(DSBCAPS, dwBufferBytes) == 8, "DSBCAPS");
-static_assert(offsetof(MMCKINFO, cksize) == 4 && offsetof(MMCKINFO, fccType) == 8 && offsetof(MMCKINFO, dwDataOffset) == 12,
-              "MMCKINFO");
-static_assert(offsetof(MMIOINFO, pchBuffer) == 32 && offsetof(MMIOINFO, pchNext) == 40 && offsetof(MMIOINFO, pchEndRead) == 48,
-              "MMIOINFO");
-static_assert(offsetof(ACMSTREAMHEADER, fdwStatus) == 4 && offsetof(ACMSTREAMHEADER, pbSrc) == 16 &&
-              offsetof(ACMSTREAMHEADER, cbSrcLength) == 24 && offsetof(ACMSTREAMHEADER, cbSrcLengthUsed) == 28 &&
-              offsetof(ACMSTREAMHEADER, pbDst) == 40 && offsetof(ACMSTREAMHEADER, cbDstLength) == 48 &&
-              offsetof(ACMSTREAMHEADER, cbDstLengthUsed) == 52, "ACMSTREAMHEADER");
-static_assert(offsetof(ACMDRIVERDETAILSA, szShortName) == 44, "ACMDRIVERDETAILSA");
-#endif // RUST_HOST_DS
 
-#ifndef RUST_HOST_DS_RETIRED     // the C++ host's forwarding (the reference; not in the rehearsal exe)
 #define HR_FAIL ((long long)(HRESULT)0x80004005)
 #define MM_FAIL 1   // MMSYSERR_ERROR
 
@@ -1526,13 +1289,7 @@ extern "C" HRESULT DS_NAME(ds_shim_ksps_query_support)(void *self, const GUID *s
 
 // ---- the vtables (slot order of vsdk/snd/ds.h) -----------------------------------------------------------------------
 // The slots the sound units never call log "!unshimmed" and fail (E_NOTIMPL): extra arguments are harmless on x64.
-#ifdef RUST_HOST_DS
-extern "C" HRESULT cpp_ds_unshimmed(void *self);    // the Rust's tables call it through ds_rs_unshimmed
-#define ds_unshimmed cpp_ds_unshimmed
-extern "C"
-#else
 static
-#endif
 HRESULT ds_unshimmed(void *self)
 {
     dsc c(M_UNSHIMMED, self);
@@ -1541,7 +1298,6 @@ HRESULT ds_unshimmed(void *self)
         c.put(" = E_NOTIMPL");
     return (HRESULT)0x80004001;
 }
-#ifndef RUST_HOST_DS     // under RUST_HOST_DS the tables are the Rust's (host_ds.rs, the same slots)
 #define U (void *)ds_unshimmed
 #define F(f) (void *)(f)
 #define IUNK F(ds_shim_query_interface), F(ds_shim_add_ref), F(ds_shim_release)
@@ -1568,7 +1324,6 @@ static_assert(sizeof ds_vt_B / sizeof(void *) == 3 + 18, "IDirectSoundBuffer slo
 static_assert(sizeof ds_vt_P / sizeof(void *) == 3 + 18, "IDirectSound3DBuffer slots");
 static_assert(sizeof ds_vt_L / sizeof(void *) == 3 + 15, "IDirectSound3DListener slots");
 static_assert(sizeof ds_vt_K / sizeof(void *) == 3 + 3, "IKsPropertySet slots");
-#endif // !RUST_HOST_DS
 
 // ---- ACM -------------------------------------------------------------------------------------------------------------
 extern "C" DWORD DS_NAME(ds_shim_acmGetVersion)(void)
@@ -2066,6 +1821,5 @@ extern "C" MMRESULT DS_NAME(ds_shim_timeEndPeriod)(UINT period)
     return r;
 }
 
-#endif // !RUST_HOST_DS_RETIRED
 
-#endif // DS_SHIMS, not RUST_DS_TRACE_RETIRED
+#endif

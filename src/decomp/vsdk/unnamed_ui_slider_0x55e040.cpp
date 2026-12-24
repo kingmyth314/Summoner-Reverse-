@@ -10,10 +10,6 @@
 // manager's and gr's). Exception handling is on (/GX): the constructor and create (the four `new
 // ui_button`) carry cleanup states.
 
-#ifdef RUST_UI_WIDGETS
-// The Rust port, round 7: the reference classes of the rename windows below (first: the final-class device).
-#include "engine/rust/ui_widgets_rust.h"
-#endif
 #include <string.h>
 #include "vsdk/ui/ui.h"
 #include "vsdk/ui/ui_gadgets.h"
@@ -21,19 +17,12 @@
 #include "vsdk/os/mouse.h"
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define ui_draw_bevel cpp_ui_draw_bevel
-#endif
 // 0x55e040  Confidence: exact (VC6 keeps each of x1, x1 + 1, y1, y1 + 1, x2, y2, y2 - 1 as its own
 // induction variable). width rings of lines, the dark (bottom, right) ones first. The corners are
 // computed into the parameters (the binary keeps x1, y1, x2, y2 in the x, y, w, h argument slots;
 // D16200): x2 / y2 arrive as the width and height.
 void ui_draw_bevel(int x1, int y1, int x2, int y2, Color *light, Color *dark, int width, int inset)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_draw_bevel
-#endif
     x2 = x1 + x2 - 1 - inset;
     y2 = y1 + y2 - 1 - inset;
     x1 += inset;
@@ -53,20 +42,13 @@ void ui_draw_bevel(int x1, int y1, int x2, int y2, Color *light, Color *dark, in
     }
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_draw_raised cpp_ui_draw_raised
-#endif
 // 0x55e1a0  Confidence: exact. colors[2] face, [0] light, [1] dark.
 void ui_draw_raised(int x, int y, int w, int h, Color *colors, int width)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_draw_raised
-#endif
     gr_set_color_ptr(&colors[2]);
     gr_rect(x + width, y + width, w - width * 2, h - width * 2, gr_rect_mode, 1.0f);
     ui_draw_bevel(x, y, w, h, &colors[0], &colors[1], width, 0);
 }
-#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55e210  Confidence: exact.
 void ui_draw_sunken(int x, int y, int w, int h, Color *colors, int width)
@@ -76,47 +58,22 @@ void ui_draw_sunken(int x, int y, int w, int h, Color *colors, int width)
     ui_draw_bevel(x, y, w, h, &colors[1], &colors[0], width, 0);
 }
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define ui_gadget ui_gadget_uw_cpp
-#define fill_inset cpp_fill_inset
-#endif
 // 0x55e280  Confidence: exact.
 void ui_gadget::fill_inset(Color c, int inset)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_gadget
-#undef fill_inset
-#endif
     gr_set_color_ptr(&c);
     gr_rect(get_screen_x(0) + inset, get_screen_y(0) + inset, w - inset * 2, h - inset * 2, gr_rect_mode, 1.0f);
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_gadget ui_gadget_uw_cpp
-#define draw_bevel cpp_draw_bevel
-#endif
 // 0x55e2e0  Confidence: exact.
 void ui_gadget::draw_bevel(Color *light, Color *dark, int width, int inset)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_gadget
-#undef draw_bevel
-#endif
     ui_draw_bevel(get_screen_x(0), get_screen_y(0), w, h, light, dark, width, inset);
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_gadget ui_gadget_uw_cpp
-#define draw_raised cpp_draw_raised
-#endif
 // 0x55e320  Confidence: exact.
 void ui_gadget::draw_raised(Color *colors, int width)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_gadget
-#undef draw_raised
-#endif
     int sx = get_screen_x(0);
     int sy = get_screen_y(0);
 
@@ -125,17 +82,9 @@ void ui_gadget::draw_raised(Color *colors, int width)
     ui_draw_bevel(sx, sy, w, h, &colors[0], &colors[1], width, 0);
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_gadget ui_gadget_uw_cpp
-#define draw_sunken cpp_draw_sunken
-#endif
 // 0x55e3a0  Confidence: exact.
 void ui_gadget::draw_sunken(Color *colors, int width)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_gadget
-#undef draw_sunken
-#endif
     int sx = get_screen_x(0);
     int sy = get_screen_y(0);
 
@@ -144,17 +93,9 @@ void ui_gadget::draw_sunken(Color *colors, int width)
     ui_draw_bevel(sx, sy, w, h, &colors[1], &colors[0], width, 0);
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_slider_base ui_slider_base_uw_cpp
-#define get_marker_rect cpp_get_marker_rect
-#endif
 // 0x55e420  Confidence: exact (VC6 byte match, w7: the four stores my, mx, mw, mh with no locals).
 void ui_slider_base::get_marker_rect(int *mx, int *my, int *mw, int *mh)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider_base
-#undef get_marker_rect
-#endif
     float f = (float)pos / (count - 1);
 
     *my = 0;
@@ -170,18 +111,10 @@ void ui_slider_base::get_marker_rect(int *mx, int *my, int *mw, int *mh)
     }
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_slider_base ui_slider_base_uw_cpp
-#define process cpp_process
-#endif
 // 0x55e4c0  Confidence: exact. A press on the marker drags it, a press before
 // or after it pages, held presses repeat every 150 ms after 450 ms; the right button cancels a drag.
 int ui_slider_base::process(int key)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider_base
-#undef process
-#endif
     bool clicked = false;
     int mx, my, mw, mh;
     int cx, cy;
@@ -255,14 +188,7 @@ int ui_slider_base::process(int key)
         drag_state = UI_SLIDER_IDLE;
     return key;
 }
-#endif // RUST_UI_WIDGETS_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_C(ui_slider_base)
-#define ui_slider_base ui_slider_base_ol_cpp
-#endif
 // 0x55e780  Confidence: exact (the vtable store after the members).
 ui_slider_base::ui_slider_base()
 {
@@ -270,25 +196,12 @@ ui_slider_base::ui_slider_base()
     inc_button = NULL;
     drag_state = UI_SLIDER_IDLE;
 }
-#ifdef RUST_OBJECT_LIFE
-#undef ui_slider_base
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define ui_slider_base ui_slider_base_uw_cpp
-#define create cpp_create
-#endif
 // 0x55e7e0  Confidence: exact (the arrow buttons' rectangles; the flag words of ui_button::create are
 // 0x102 / 0x202 left / right, 0x42 / 0x82 up / down).
 void ui_slider_base::create(ui_element *window, int x, int y, int w, int h, bool horiz, int msize,
                             int positions, int id, int flags, bool owned)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider_base
-#undef create
-#endif
     dec_button = NULL;
     inc_button = NULL;
     flags &= 1;
@@ -328,18 +241,10 @@ void ui_slider_base::create(ui_element *window, int x, int y, int w, int h, bool
     colors = &ui_slider_colors.c0;
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_slider_base ui_slider_base_uw_cpp
-#define set_tooltip cpp_set_tooltip
-#endif
 // 0x55ea50  Confidence: exact (store order: owner, strcpy, delay, x; as ui_button::set_tooltip, the first tooltip is unlinked
 // and leaked).
 void ui_slider_base::set_tooltip(const char *text, int x, int y, int delay)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider_base
-#undef set_tooltip
-#endif
     ui_tooltip *t = tooltips.next;
 
     if (t != (ui_tooltip *)&tooltips) {
@@ -365,20 +270,11 @@ void ui_slider_base::set_tooltip(const char *text, int x, int y, int delay)
     last->next = t;
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_slider_base ui_slider_base_uw_cpp
-#define get_pos cpp_get_pos
-#endif
 // 0x55eb10  Confidence: exact.
 int ui_slider_base::get_pos()
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider_base
-#undef get_pos
-#endif
     return pos;
 }
-#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55eb20  Confidence: exact.
 int ui_slider_base::get_count()
@@ -386,21 +282,11 @@ int ui_slider_base::get_count()
     return count;
 }
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define ui_slider_base ui_slider_base_uw_cpp
-#define set_pos cpp_set_pos
-#endif
 // 0x55eb30  Confidence: exact.
 void ui_slider_base::set_pos(int p)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider_base
-#undef set_pos
-#endif
     pos = p;
 }
-#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55eb40  Confidence: exact.
 void ui_slider_base::set_count(int c)
@@ -408,47 +294,22 @@ void ui_slider_base::set_count(int c)
     count = c;
 }
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define ui_slider_base ui_slider_base_uw_cpp
-#define set_marker_size cpp_set_marker_size
-#endif
 // 0x55eb50  Confidence: exact.
 void ui_slider_base::set_marker_size(int size)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider_base
-#undef set_marker_size
-#endif
     marker_size = size;
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_slider_base ui_slider_base_uw_cpp
-#define set_page_size cpp_set_page_size
-#endif
 // 0x55eb60  Confidence: exact.
 void ui_slider_base::set_page_size(int size)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider_base
-#undef set_page_size
-#endif
     page_size = size;
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_slider_base ui_slider_base_uw_cpp
-#define draw cpp_draw
-#endif
 // 0x55eb70  Confidence: exact (the clip rectangles' arithmetic order). The two parts of the track
 // around the marker in colours [3] and [4], then the raised marker.
 void ui_slider_base::draw()
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider_base
-#undef draw
-#endif
     int sx, sy;
     int mx, my, mw, mh;
     int cx, cy, cw, ch;
@@ -497,17 +358,9 @@ void ui_slider_base::draw()
     ui_gadget::draw();
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_slider ui_slider_uw_cpp
-#define create_scrollbar cpp_create_scrollbar
-#endif
 // 0x55ed30  Confidence: likely. A 20-position bar along the list box's bottom or right edge, outside it.
 void ui_slider::create_scrollbar(ui_gadget *listbox, bool horiz, int msize, int id, int flags, bool owned)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider
-#undef create_scrollbar
-#endif
     ui_listbox *lb = (ui_listbox *)listbox;
     ui_element *window = listbox->get_window();
     int x, y, w, h;
@@ -540,7 +393,6 @@ void ui_slider::create_scrollbar(ui_gadget *listbox, bool horiz, int msize, int 
     set_page_size(view);
     update_marker();
 }
-#endif // RUST_UI_WIDGETS_RETIRED
 
 // 0x55ee50  Confidence: exact.
 int ui_slider::get_range()
@@ -561,33 +413,16 @@ void ui_slider::set_visible_count(int n)
     update_marker();
 }
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define ui_slider ui_slider_uw_cpp
-#define set_range cpp_set_range
-#endif
 // 0x55eeb0  Confidence: exact.
 void ui_slider::set_range(int content)
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider
-#undef set_range
-#endif
     count = content - visible + 1;
     update_marker();
 }
 
-#ifdef RUST_UI_WIDGETS
-#define ui_slider ui_slider_uw_cpp
-#define update_marker cpp_update_marker
-#endif
 // 0x55eed0  Confidence: exact.
 void ui_slider::update_marker()
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_slider
-#undef update_marker
-#endif
     float f = (float)visible / (count + visible - 1);
     int size;
 
@@ -603,36 +438,16 @@ void ui_slider::update_marker()
         size = 7;
     set_marker_size(size);
 }
-#endif // RUST_UI_WIDGETS_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-OL_REF_D(ui_tooltip)
-#define ui_tooltip ui_tooltip_ol_cpp
-#endif
 // 0x55ef50  Confidence: exact.
 ui_tooltip::~ui_tooltip()
 {
 }
-#ifdef RUST_OBJECT_LIFE
-#undef ui_tooltip
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_UI_WIDGETS_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_UI_WIDGETS
-#define ui_tooltip ui_tooltip_uw_cpp
-#define draw cpp_draw
-#endif
 // 0x55ef60  Confidence: exact (an owner of another kind leaves the position unset). The box is kept
 // two pixels inside the screen; colours [0] box, [2] shadow (when its alpha is not 0), [1] text.
 void ui_tooltip::draw()
 {
-#ifdef RUST_UI_WIDGETS
-#undef ui_tooltip
-#undef draw
-#endif
     int tw, th;
 #ifdef MODERN_BUILD
     int px = 0, py = 0;                 // unset in the binary for another kind; owners are only kinds 0 and 1
@@ -668,4 +483,3 @@ void ui_tooltip::draw()
     gr_set_color_ptr(&colors[1]);
     gr_string(px + 1, py + 1, text, -1, gr_string_mode);
 }
-#endif // RUST_UI_WIDGETS_RETIRED

@@ -45,12 +45,6 @@
 #define SCRIPT_INTERNAL_CPP "D:\\projects\\Summoner\\pccode\\levelscripts\\script_internal.cpp"
 
 // ---- .data (0x5a045c-0x5a04ef) ------------------------------------------------------------------------
-#ifdef RUST_DATA_LEVELS_AUTO   // data-to-rust
-extern const char *script_action_names[NUM_SCRIPT_ACTIONS];
-extern const char *script_navpoint_type_names[4];
-extern cutscene_saved_item cutscene_saved_equipment[MAX_CUTSCENE_SAVED_ITEMS];
-extern int cutscene_saved_equipment_count;
-#else
 const char *script_action_names[NUM_SCRIPT_ACTIONS] = {      // 0x5a045c
     "walk to", "run to", "move through", "wait at", "wander", "wander for", "do state", "play action",
     "play .mvf", "play effect", "turn hostile", "wait for go", "say", "die", "label", "goto", "no block",
@@ -63,13 +57,8 @@ const char *script_navpoint_type_names[4] = { "level", "cutscene", "camera", "am
 // ---- .bss (0x2546760-0x2546823) ----------------------------------------------------------------------
 cutscene_saved_item cutscene_saved_equipment[MAX_CUTSCENE_SAVED_ITEMS];   // 0x2546760
 int cutscene_saved_equipment_count;                                      // 0x2546820
-#endif   // data-to-rust
 
 // ---- the two file name helpers before the parsers (0x4db250-0x4db33e, untagged; D5601) ---------------
-#ifndef RUST_LS_COMMON_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_LS_COMMON
-#define str_copy_append_32 cpp_str_copy_append_32
-#endif
 // 0x4db250  Confidence: exact. base cut to 32 - strlen(suffix) characters, then suffix (strcpy expanded).
 // strncpy does not terminate; the strcpy does.
 void str_copy_append_32(char *out, const char *base, const char *suffix)
@@ -82,13 +71,7 @@ void str_copy_append_32(char *out, const char *base, const char *suffix)
     strncpy(out, base, n);
     strcpy(out + n, suffix);
 }
-#ifdef RUST_LS_COMMON
-#undef str_copy_append_32
-#endif
 
-#ifdef RUST_LS_COMMON
-#define filename_has_cscript_suffix cpp_filename_has_cscript_suffix
-#endif
 // 0x4db2c0  Confidence: exact (the suffix length is computed before the NULL test). True when the name
 // is longer than "_cscript.tbl" and ends with it (case-sensitive).
 bool filename_has_cscript_suffix(const char *name)
@@ -105,13 +88,7 @@ bool filename_has_cscript_suffix(const char *name)
         return true;
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef filename_has_cscript_suffix
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_spawn_at_navpoint cpp_script_object_spawn_at_navpoint
-#endif
 // 0x4db340  Confidence: exact (VC6 byte match) (the copy of the orientation as one matrix assignment). A living entity
 // that already started at this navpoint (+No create re-runs, level_script_restart) is moved back onto it
 // instead of creating a second one.
@@ -121,7 +98,7 @@ int script_object_spawn_at_navpoint(int char_info, int type, navpoint *np, int l
     matrix orient;
     Character *c;
 
-#if defined(RUST_LS_COMMON) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Round 6, ls_common (src/rust/notes/ls_common.md): a missing start navpoint (np NULL, or a name not found)
     // leaves pos and orient unwritten, and they are then copied into a character. Settled to zeros, as the Rust does.
     memset(&pos, 0, sizeof(pos));
@@ -140,13 +117,7 @@ int script_object_spawn_at_navpoint(int char_info, int type, navpoint *np, int l
     c->start_navpoint = np;
     return c->handle;
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_spawn_at_navpoint
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_parse_navpoint cpp_script_parse_navpoint
-#endif
 // 0x4db420  Confidence: exact (D12109: the ray start and direction as vector copies, the hit record cleared
 // just before the raycast, the level object through a local; jump table 0x4db6ec over the type). One
 // $Name: record of a cutscene script's #Navpoints. Level and cutscene navpoints are dropped onto the
@@ -219,13 +190,7 @@ void script_parse_navpoint(navpoint *np, TextFile *tf)
     }
     np->level_item = -1;
 }
-#ifdef RUST_LS_COMMON
-#undef script_parse_navpoint
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_parse_navpoints cpp_script_parse_navpoints
-#endif
 // 0x4db700  Confidence: exact (as script_parse_navpoint, D12109; the name buffer is 80 bytes, the binary's
 // frame, D12101). One $Name:
 // record of a level script's #Navpoints: an existing level navpoint of that name is updated (the last
@@ -321,13 +286,7 @@ void script_parse_navpoints(TextFile *tf)
     }
     np->level_item = -1;
 }
-#ifdef RUST_LS_COMMON
-#undef script_parse_navpoints
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_parse_objects cpp_script_parse_objects
-#endif
 // 0x4dba30  Confidence: exact (VC6 byte match, D22701: the start navpoint in a block-local np before the spawn
 // call, the trigger flag as `if (!get_flag) set_ai_active(0); else set_ai_active(1);`, Play action's move id
 // through n and an if / else for the anim; was likely: local layout and the order of the two +Hidden / +Trigger: tests; jump
@@ -355,7 +314,7 @@ void script_parse_objects(TextFile *tf, bool level)
     bool miniboss;
     int ci, type, team, char_level, prop, n;
 
-#if defined(RUST_LS_COMMON) || defined(SETTLE_UNINIT)
+#if defined(SETTLE_UNINIT)
     // Round 6, ls_common (src/rust/notes/ls_common.md): the +No create path never writes `trigger`, and the first
     // +Action: copies it into the script object (strcpy into its 0x20 bytes). Settled to "", as the Rust does.
     trigger[0] = '\0';
@@ -641,13 +600,7 @@ void script_parse_objects(TextFile *tf, bool level)
         }
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_parse_objects
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_copy_from_template cpp_script_object_copy_from_template
-#endif
 // 0x4dc4d0  Confidence: exact (VC6 byte match) (VC6 keeps the two equip outputs in the dead argument slots). A scripted
 // hero copies the party (or other player) copy's flag 0x2000000 and gets new items of the same types
 // in the equipment slots 0-8.
@@ -672,13 +625,7 @@ void script_object_copy_from_template(Character *tmpl, Character *c)
         }
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_copy_from_template
-#endif
 
-#ifdef RUST_LS_COMMON
-#define navpoint_find cpp_navpoint_find
-#endif
 // 0x4dc570  Confidence: exact. The level navpoints first, then the cutscene ones.
 navpoint *navpoint_find(const char *name)
 {
@@ -694,13 +641,7 @@ navpoint *navpoint_find(const char *name)
     }
     return NULL;
 }
-#ifdef RUST_LS_COMMON
-#undef navpoint_find
-#endif
 
-#ifdef RUST_LS_COMMON
-#define navpoint_get_position cpp_navpoint_get_position
-#endif
 // 0x4dc600  Confidence: exact. The orientation is rebuilt from the heading alone.
 bool navpoint_get_position(const char *name, vector3 *pos, matrix *orient)
 {
@@ -725,13 +666,7 @@ bool navpoint_get_position(const char *name, vector3 *pos, matrix *orient)
     }
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef navpoint_get_position
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_walk_to cpp_script_action_walk_to
-#endif
 // 0x4dc6e0  Confidence: likely (the walk to the last path node; D14205: closer, the binary keeps so in EBX; D22700:
 // a `goal` pointer local for &np->pos, closer). Actions 0-2. "move through" only
 // builds the path (appended to the one the previous move through left, flag 2 keeps the corner); the
@@ -787,13 +722,7 @@ bool script_action_walk_to(Character *c, script_object *so)
     }
     return true;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_walk_to
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_wait_at cpp_script_action_wait_at
-#endif
 // 0x4dc860  Confidence: exact (the target is the navpoint's forward vector plus the character's own
 // position, as the code adds them, stored back into pos, D7700; vector3's copy constructor is called out
 // of line for the by-value argument). The wait time is the action's seconds.
@@ -809,26 +738,14 @@ bool script_action_wait_at(Character *c, script_object *so)
     c->walk_to_point(pos, 100);
     return true;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_wait_at
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_do_state cpp_script_action_do_state
-#endif
 // 0x4dc900  Confidence: exact.
 bool script_action_do_state(Character *c, script_action *a)
 {
     c->instance->set_state_weight(c->loco_anims[a->arg0c], 1.0f);
     return true;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_do_state
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_play_action cpp_script_action_play_action
-#endif
 // 0x4dc930  Confidence: exact. In a cutscene (game_flags 0x20) the character keeps flag 0x1000 while
 // the move plays (script_entry_check_done clears it).
 bool script_action_play_action(Character *c, script_action *a, bool hold)
@@ -845,13 +762,7 @@ bool script_action_play_action(Character *c, script_action *a, bool hold)
     }
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_play_action
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_die cpp_script_action_die
-#endif
 // 0x4dc990  Confidence: exact. Party members (type 4) play the death move first; a boss (type 9) dies
 // as a monster.
 bool script_action_die(Character *c, script_action *a)
@@ -873,13 +784,7 @@ bool script_action_die(Character *c, script_action *a)
     }
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_die
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_goto cpp_script_action_goto
-#endif
 // 0x4dca10  Confidence: exact. Jumps to the "label" action with the same number (the advance runs the
 // action after it). Without the label the character's AI flag 0x40 is dropped (the same code as
 // script_object_receive_go's).
@@ -903,13 +808,7 @@ bool script_action_goto(Character *c, script_action *a, script_object *so)
     }
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_goto
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_wander cpp_script_action_wander
-#endif
 // 0x4dca90  Confidence: exact (D12101: the layer read into a local before the call). Actions 4-5: a timed
 // move-to goal (the int argument as its float) at the navpoint, walking unless the script said "run".
 bool script_action_wander(Character *c, script_action *a, bool walk)
@@ -929,13 +828,7 @@ bool script_action_wander(Character *c, script_action *a, bool walk)
     }
     return false;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_wander
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_follow cpp_script_action_follow
-#endif
 // 0x4dcb10  Confidence: exact. Action 25: joins the named script object's AI group (created on demand)
 // and adds a follow goal on it; the seconds (-1 = no limit) go to the script timer.
 bool script_action_follow(script_object *so, Character *c, const char *leader, int seconds)
@@ -956,13 +849,7 @@ bool script_action_follow(script_object *so, Character *c, const char *leader, i
     c->ai.goal_add(AI_GOAL_FOLLOW, 100, 0x21, l->handle, NULL, 0, AI_NO_SPELL, 0.0f);
     return true;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_follow
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_combat_mode cpp_script_action_combat_mode
-#endif
 // 0x4dcbc0  Confidence: exact (D16501: teleports_only declared after the species test). The scan of the earlier actions: types 20, 23 and 24 keep it as a
 // teleport-only prefix). A combat-mode goal, unless every earlier action was a teleport or synch, the
 // AI is held (flag 0x40), the character has flag 8 or it is the boss of species 0x93; then the mode is
@@ -1001,13 +888,7 @@ bool script_action_combat_mode(script_action *a, script_object *so, Character *c
     }
     return true;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_combat_mode
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_replace_weapon cpp_script_action_replace_weapon
-#endif
 // 0x4dccb0  Confidence: exact (VC6 byte match, D22703: the new item in a block-local `it` before the equip call
 // (it moves c to ESI); was likely, D14205: the slot mapping written as an if / else if after the record's first two
 // fields). Action 29 (cutscenes): equips a new weapon of the type (or empties slot 5 for "(none)"). The
@@ -1076,13 +957,7 @@ bool script_action_replace_weapon(script_action *a, Character *c)
     }
     return true;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_replace_weapon
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_action_replace_armor cpp_script_action_replace_armor
-#endif
 // 0x4dce60  Confidence: likely (the early-out tests; D22704: the records indexed with the count as in
 // replace_weapon, closer; left: Sum.exe keeps a zero register in EBX and `save` in the frame). Action 31: the
 // same for the armour (slot 7; ItemType
@@ -1178,13 +1053,7 @@ bool script_action_replace_armor(script_action *a, Character *c)
     }
     return true;
 }
-#ifdef RUST_LS_COMMON
-#undef script_action_replace_armor
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_entry_start cpp_script_entry_start
-#endif
 // 0x4dd0b0  Confidence: exact (VC6 byte match, D22705: `ok = true` with an explicit `case -1: return;` and no
 // default (the table starts at -1, other types fall out with ok set), the cases in the binary's code order, the
 // wander flag passed as the bool it is, the next action through a pointer, the move found before the second
@@ -1392,13 +1261,7 @@ void script_entry_start(script_object *so, Character *c)
         so->timer.SetTimeout(5000);
     }
 }
-#ifdef RUST_LS_COMMON
-#undef script_entry_start
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_entry_advance cpp_script_entry_advance
-#endif
 // 0x4dd720  Confidence: exact. Past the last action: end mode 0 starts over (cur_action -1, the next
 // advance runs action 0), 1 frees the object (-1), 2 (cutscene) stays at the end.
 void script_entry_advance(script_object *so, Character *c)
@@ -1419,13 +1282,7 @@ void script_entry_advance(script_object *so, Character *c)
     }
     script_entry_start(so, c);
 }
-#ifdef RUST_LS_COMMON
-#undef script_entry_advance
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_entry_check_done cpp_script_entry_check_done
-#endif
 // 0x4dd780  Confidence: exact (VC6 byte match, D22702: one exit for the switch (the EDI push is shrink-wrapped
 // into it), the cases in the binary's code order, the "not done" cases as `done = false; break;` with play
 // action jumping into follow's copy, the next action through a pointer, `done = true` before the flag store;
@@ -1541,13 +1398,7 @@ bool script_entry_check_done(script_object *so, Character *c)
     }
     return done;
 }
-#ifdef RUST_LS_COMMON
-#undef script_entry_check_done
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_object_near_player_dist cpp_script_object_near_player_dist
-#endif
 // 0x4dda30  Confidence: exact (VC6 byte match) (the order of the squares in the sum). cur_character within dist of c.
 bool script_object_near_player_dist(Character *c, float dist)
 {
@@ -1557,13 +1408,7 @@ bool script_object_near_player_dist(Character *c, float dist)
         return false;
     return (c->pos - cur_character->pos).len_sq() <= dist * dist;
 }
-#ifdef RUST_LS_COMMON
-#undef script_object_near_player_dist
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_navpoint_near_player_dist cpp_script_navpoint_near_player_dist
-#endif
 // 0x4dda90  Confidence: exact (VC6 byte match) (as above).
 bool script_navpoint_near_player_dist(navpoint *np, float dist)
 {
@@ -1571,25 +1416,13 @@ bool script_navpoint_near_player_dist(navpoint *np, float dist)
         return false;
     return (cur_character->pos - np->pos).len_sq() <= dist * dist;
 }
-#ifdef RUST_LS_COMMON
-#undef script_navpoint_near_player_dist
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_check_visit_count cpp_script_check_visit_count
-#endif
 // 0x4ddaf0  Confidence: exact.
 bool script_check_visit_count(int count)
 {
     return savegame_state.get_visit_count(cur_level_index) >= count;
 }
-#ifdef RUST_LS_COMMON
-#undef script_check_visit_count
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_entry_jump_to_sequence cpp_script_entry_jump_to_sequence
-#endif
 // 0x4ddb10  Confidence: exact (VC6 byte match) (the search keeps the action pointer of the last iteration). A cutscene
 // jumped to another sequence: the script continues after its synch action for that sequence (a synch
 // teleport also places the character), with the AI goals, the animations and a move in progress reset.
@@ -1638,13 +1471,7 @@ void script_entry_jump_to_sequence(script_object *so, Character *c)
     so->cur_action = i;
     script_entry_advance(so, c);
 }
-#ifdef RUST_LS_COMMON
-#undef script_entry_jump_to_sequence
-#endif
 
-#ifdef RUST_LS_COMMON
-#define script_build_avoid_spline cpp_script_build_avoid_spline
-#endif
 // 0x4ddc60  Confidence: unsure (the two equal start points: the code builds the point half a unit
 // towards the target twice and traces the second leg only when they differ, which never happens; the
 // spline record's fields after the layer search). A guard spline (action 30) across the way from c to
@@ -1811,7 +1638,3 @@ int script_build_avoid_spline(Character *c, Character *target)
     def.count = n * 2;
     return avoid_spline_create(&def);
 }
-#ifdef RUST_LS_COMMON
-#undef script_build_avoid_spline
-#endif
-#endif // RUST_LS_COMMON_RETIRED

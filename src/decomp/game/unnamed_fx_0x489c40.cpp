@@ -40,9 +40,6 @@
 #include "engine/rendering/unnamed_lamp_glow_0x4c0a40.h"
 #include "engine/rendering/unnamed_snow_0x4946a0.h"
 #include "summoner/summoner.h"
-#ifdef RUST_FX
-#include "engine/rust/fx_rust.h"   // the Rust port: the rename windows below
-#endif
 
 // The effect list: vsdk.h's list_append / list_remove shape with the fx_next / fx_prev names (names ours).
 #define fx_list_append(head, elem) do { (elem)->fx_prev = (head)->fx_prev; (elem)->fx_next = (head); \
@@ -52,12 +49,6 @@
                                   (elem)->fx_next = NULL; (elem)->fx_prev = NULL; } while (0)
 
 // ---- .data (0x59c25c-0x59c29f; the literals 0x59c2a0-0x59c357 follow) -------------------------------------
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern int shadow_bm;
-extern int shadow_blob_bms[NUM_SHADOW_BLOBS];
-extern int fx_num_sky;
-extern ubyte shadow_blob_palette[256 * 3];
-#else
 int shadow_bm = -1;                                   // 0x59c25c
 int shadow_blob_bms[NUM_SHADOW_BLOBS] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
@@ -66,7 +57,6 @@ int shadow_blob_bms[NUM_SHADOW_BLOBS] = {
 // ---- .bss (0x2305618-0x2318e43) ---------------------------------------------------------------------------
 int fx_num_sky;                                       // 0x2305618
 ubyte shadow_blob_palette[256 * 3];                   // 0x230561c
-#endif   // data-to-rust
 
 #ifdef MODERN_BUILD
 // D27225 / D27226 (round 5, fx, first numbered D27545 / D27546): with -ffp-eval-method=double a constant expression such as
@@ -85,49 +75,21 @@ static inline double fx_len_sq_unrounded(const vector3 &v)
 // 0x489c50  Confidence: exact. init_fx_obj_2305920: the constructor on fx_active_list (compiler-generated).
 // 0x489c60  Confidence: exact. register_dtor_fx_obj_2305920: atexit(dtor_fx_obj_2305920) (compiler-generated).
 // 0x489c70  Confidence: exact. dtor_fx_obj_2305920: the destructor on fx_active_list (compiler-generated).
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern effect_object fx_active_list;
-#else
 effect_object fx_active_list;                         // 0x2305920
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern fx_char_link fx_char_link_nodes[MAX_FX_CHAR_LINKS];
-#else
 fx_char_link fx_char_link_nodes[MAX_FX_CHAR_LINKS];   // 0x2305a30
-#endif   // data-to-rust
 
 // 0x489c80  Confidence: exact. sinit_fx_pool: static initialiser entry 252 (compiler-generated).
 // 0x489c90  Confidence: exact. fx_pool_construct: `eh vector constructor iterator`(fx_pool, 0x10c, 0x30,
 //           fx_obj__ctor, fx_obj__dtor) (compiler-generated).
 // 0x489cb0  Confidence: exact. register_dtor_fx_pool: atexit(dtor_fx_pool) (compiler-generated).
 // 0x489cc0  Confidence: exact. dtor_fx_pool: `eh vector destructor iterator` (compiler-generated).
-#ifdef RUST_DATA_SCENE_HAND   // data-to-rust
-extern effect_object fx_pool[MAX_FX_OBJECTS];
-#else
 effect_object fx_pool[MAX_FX_OBJECTS];                // 0x2305bc0
-#endif   // data-to-rust
-#ifdef RUST_DATA_SCENE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(fx)
-#endif
-#ifdef RUST_DATA_SCENE_AUTO   // data-to-rust
-extern fx_char_link fx_char_link_free;
-extern fx_char_link fx_char_link_used;
-extern ubyte shadow_blob_pixels[NUM_SHADOW_BLOBS][SHADOW_BLOB_SIZE * SHADOW_BLOB_SIZE];
-extern effect_object *fx_sky_list[MAX_FX_SKY];
-extern int fx_count;
-#else
 fx_char_link fx_char_link_free;                       // 0x2308e00
 fx_char_link fx_char_link_used;                       // 0x2308e18
 ubyte shadow_blob_pixels[NUM_SHADOW_BLOBS][SHADOW_BLOB_SIZE * SHADOW_BLOB_SIZE];   // 0x2308e2c
 effect_object *fx_sky_list[MAX_FX_SKY];               // 0x2318e2c
 int fx_count;                                         // 0x2318e40
-#endif   // data-to-rust
 
-#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FX
-#define fx_alloc cpp_fx_alloc
-#endif
 // 0x489ce0  Confidence: exact. The first free (type 0) object of the pool, linked as an effect (type 2).
 effect_object *fx_alloc()
 {
@@ -143,17 +105,7 @@ effect_object *fx_alloc()
     fx_pool[i].link_new(2);
     return &fx_pool[i];
 }
-#ifdef RUST_FX
-#undef fx_alloc
-#endif
-#endif // RUST_FX_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_ref.h"
-#include "engine/rust/object_life_rust.h"
-#define effect_object effect_object_ol_cpp
-#endif
 // 0x489d30  Confidence: exact (VC6 byte match) (the order of the stores after the timers). Bits 20-23 cleared, 24-31 set.
 effect_object::effect_object()
 {
@@ -167,25 +119,12 @@ effect_object::effect_object()
 effect_object::~effect_object()
 {
 }
-#ifdef RUST_OBJECT_LIFE
-#undef effect_object
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#include "engine/rust/object_life_rust.h"
-#define deinit cpp_deinit
-#define effect_object effect_object_ol_cpp
-#endif
 // 0x489dc0  Confidence: exact (VC6 byte match) (the two link loops' form). The virtual destroy: frees the spell effect
 // record and the instance (a weapon missile has none of its own), removes the avoidance area, gives the
 // character links of this effect back (and clears the characters' link flag, which the second loop sets
 // again for every character still linked), unlinks the object and frees it.
 void effect_object::deinit()
-#ifdef RUST_OBJECT_LIFE
-#undef deinit
-#endif
 {
     fx_char_link *l;
     fx_char_link *next;
@@ -219,27 +158,13 @@ void effect_object::deinit()
     type = 0;
     obj::deinit();
 }
-#ifdef RUST_OBJECT_LIFE
-#undef effect_object
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED
 
-#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FX
-#define obj_from_handle_b cpp_obj_from_handle_b
-#endif
 // 0x489f00  Confidence: exact. 17 callers.
 obj *obj_from_handle_b(int handle)
 {
     return obj_from_handle(handle);
 }
-#ifdef RUST_FX
-#undef obj_from_handle_b
-#endif
 
-#ifdef RUST_FX
-#define shadow_create_blob_bitmap cpp_shadow_create_blob_bitmap
-#endif
 // 0x489f10  Confidence: exact (VC6 byte match, D24500: the ramps indexed shadow_blob_pixels[i][row * 64 + x]
 // in a for over i, so 8966 makes the row pointer its own induction register and keeps y in the frame; y-- before
 // row++. The scale's unsigned conversion: fild qword of 32 - i; D15009: dx as an int local). A grey palette and
@@ -293,16 +218,8 @@ int shadow_create_blob_bitmap()
         *bm = bm_create(1, 64, 64, p, shadow_blob_palette, -1);
     return 0;
 }
-#ifdef RUST_FX
-#undef shadow_create_blob_bitmap
-#endif
-#endif // RUST_FX_RETIRED
 #undef FX_BLOB_SQRT
 
-#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FX
-#define shadows_init cpp_shadows_init
-#endif
 // 0x48a060  Confidence: exact. GameInit.
 void shadows_init()
 {
@@ -312,13 +229,7 @@ void shadows_init()
     shadow_create_blob_bitmap();
     shadow_bm = bm_load("Shadow01.tga", -1, -1);
 }
-#ifdef RUST_FX
-#undef shadows_init
-#endif
 
-#ifdef RUST_FX
-#define fx_lists_init cpp_fx_lists_init
-#endif
 // 0x48a090  Confidence: exact (VC6 byte match) (the order of the head stores). The two link lists and the effect list
 // empty, the 20 link records on the free list.
 void fx_lists_init()
@@ -332,13 +243,7 @@ void fx_lists_init()
     for (i = 0; i < MAX_FX_CHAR_LINKS; i++)
         list_append(&fx_char_link_free, &fx_char_link_nodes[i]);
 }
-#ifdef RUST_FX
-#undef fx_lists_init
-#endif
 
-#ifdef RUST_FX
-#define fx_shutdown cpp_fx_shutdown
-#endif
 // 0x48a0e0  Confidence: exact. game_cleanup.
 void fx_shutdown()
 {
@@ -346,13 +251,7 @@ void fx_shutdown()
     attached_lights_clear_slots();
     fx_destroy_all();
 }
-#ifdef RUST_FX
-#undef fx_shutdown
-#endif
 
-#ifdef RUST_FX
-#define fx_destroy_all cpp_fx_destroy_all
-#endif
 // 0x48a0f0  Confidence: exact.
 void fx_destroy_all()
 {
@@ -369,26 +268,14 @@ void fx_destroy_all()
     }
     vfx_active_instance = NULL;
 }
-#ifdef RUST_FX
-#undef fx_destroy_all
-#endif
 
-#ifdef RUST_FX
-#define fx_level_enter cpp_fx_level_enter
-#endif
 // 0x48a190  Confidence: exact. state_game_enter.
 void fx_level_enter()
 {
     lamp_glow_load();
     fx_sky_list_clear();
 }
-#ifdef RUST_FX
-#undef fx_level_enter
-#endif
 
-#ifdef RUST_FX
-#define fx_sky_list_clear cpp_fx_sky_list_clear
-#endif
 // 0x48a1a0  Confidence: exact.
 void fx_sky_list_clear()
 {
@@ -399,13 +286,7 @@ void fx_sky_list_clear()
     fx_sky_list[4] = NULL;
     fx_num_sky = 0;
 }
-#ifdef RUST_FX
-#undef fx_sky_list_clear
-#endif
 
-#ifdef RUST_FX
-#define fx_level_leave cpp_fx_level_leave
-#endif
 // 0x48a1d0  Confidence: exact. state_game_leave.
 void fx_level_leave()
 {
@@ -415,26 +296,14 @@ void fx_level_leave()
     fx_sky_list_clear_thunk();
     effects_release_level_memory();
 }
-#ifdef RUST_FX
-#undef fx_level_leave
-#endif
 
-#ifdef RUST_FX
-#define fx_sky_list_clear_thunk cpp_fx_sky_list_clear_thunk
-#endif
 // 0x48a1f0  Confidence: exact (VC6 byte match) (a second function with fx_sky_list_clear's call as its body; compiled to
 // a jmp). Called by fx_level_leave and fx_level_restart.
 void fx_sky_list_clear_thunk()
 {
     fx_sky_list_clear();
 }
-#ifdef RUST_FX
-#undef fx_sky_list_clear_thunk
-#endif
 
-#ifdef RUST_FX
-#define fx_level_restart cpp_fx_level_restart
-#endif
 // 0x48a200  Confidence: exact. level_script_leave (restart).
 void fx_level_restart()
 {
@@ -446,10 +315,6 @@ void fx_level_restart()
     fx_lists_init();
     fx_sky_list_clear();
 }
-#ifdef RUST_FX
-#undef fx_level_restart
-#endif
-#endif // RUST_FX_RETIRED
 
 // The hit record that the network game sends for a spell effect: the effect's spell, caster, position /
 // orientation or none, the source type and item of the casting item, then the spell effect record.
@@ -466,10 +331,6 @@ void fx_level_restart()
         (h).orient = (o); (h).source_type = (fx)->target ? 5 : 0; (h).item = (ItemType *)(fx)->target; \
         (h).power = 0.0f; memcpy(FX_HIT_EFFECT_AT(h), (fx)->spell_effect, sizeof(::spell_effect)); } while (0)
 
-#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FX
-#define fx_frame cpp_fx_frame
-#endif
 // 0x48a230  Confidence: likely (the case bodies follow the jump table 0x48b600 (kinds 0-16) and the byte
 // table 0x48b64c (spells 0x1a-0x4e); the compiler merged their common tails, so where a case ends with the
 // stop test is from the jump targets; the cases are in kind order, which also gives the order of the two
@@ -990,13 +851,7 @@ void fx_frame(float frametime, bool paused)
             c->status_effect_cure(STATUS_DARK_WALL, true, false);
     }
 }
-#ifdef RUST_FX
-#undef fx_frame
-#endif
 
-#ifdef RUST_FX
-#define fx_bind_character_tags cpp_fx_bind_character_tags
-#endif
 // 0x48b690  Confidence: exact (VC6 byte match) (strcmp expanded inline). Binds the nodes of an effect to a character's
 // mesh tags: all to the given tag, or (tag -1) each node but "Scene Root" that can be bound to the tag of
 // its own name.
@@ -1023,13 +878,7 @@ void fx_bind_character_tags(vfx_instance *vi, character_instance *ci, int tag)
         vi->bind_node(i, ci, t);
     }
 }
-#ifdef RUST_FX
-#undef fx_bind_character_tags
-#endif
 
-#ifdef RUST_FX
-#define fx_update_instance cpp_fx_update_instance
-#endif
 // 0x48b750  Confidence: exact. Advances the instance at the object; finished when it has no time left
 // (or no instance).
 bool fx_update_instance(effect_object *fx, float frametime)
@@ -1041,13 +890,7 @@ bool fx_update_instance(effect_object *fx, float frametime)
     }
     return true;
 }
-#ifdef RUST_FX
-#undef fx_update_instance
-#endif
 
-#ifdef RUST_FX
-#define fx_update_missile cpp_fx_update_missile
-#endif
 // 0x48b7a0  Confidence: likely (the plane is written out: its d sums z, y, x, unlike ix.h's inline
 // constructor). Kind 4: flies toward the target's root bone height (spell missiles 12 / s, weapon
 // missiles 20 / s); it arrives when the next step would cross the plane through the aim point or the
@@ -1123,10 +966,6 @@ bool fx_update_missile(effect_object *fx, float frametime)
         return fx_missile_hit(fx, frametime);
     return false;
 }
-#ifdef RUST_FX
-#undef fx_update_missile
-#endif
-#endif // RUST_FX_RETIRED
 
 // Inlined into fx_missile_hit (not a function of the binary; D24503): the spell-missile part. As a helper
 // 8966 saves EBP / ESI only around it, as the binary does. Name ours.
@@ -1164,10 +1003,6 @@ static inline bool fx_missile_spell_part(effect_object *fx, float frametime)
     return true;
 }
 
-#ifndef RUST_FX_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FX
-#define fx_missile_hit cpp_fx_missile_hit
-#endif
 // 0x48bac0  Confidence: likely (the result variable: BL holds true for the weapon branch; D15009: the
 // weapon tail as vector operations ending in `done = false; return done;`; D24503: the spell part as an
 // inline helper and the timeout as ((d * 0.75f) * 1000.0f) * 0.05f, the binary's three fmuls; left: vi /
@@ -1213,13 +1048,7 @@ bool fx_missile_hit(effect_object *fx, float frametime)
     }
     return done;
 }
-#ifdef RUST_FX
-#undef fx_missile_hit
-#endif
 
-#ifdef RUST_FX
-#define fx_count_spells_1a_1d_4e cpp_fx_count_spells_1a_1d_4e
-#endif
 // 0x48bd40  Confidence: exact. Callers: the Pyrul and AI combat code (0x4b8da0, 0x4bf700, 0x4c57b0).
 int fx_count_spells_1a_1d_4e()
 {
@@ -1232,13 +1061,7 @@ int fx_count_spells_1a_1d_4e()
     }
     return n;
 }
-#ifdef RUST_FX
-#undef fx_count_spells_1a_1d_4e
-#endif
 
-#ifdef RUST_FX
-#define fx_add_effect cpp_fx_add_effect
-#endif
 // 0x48bd80  Confidence: exact.
 int fx_add_effect(const char *effect, const vector3 *pos, const matrix *orient, bool flag)
 {
@@ -1250,13 +1073,7 @@ int fx_add_effect(const char *effect, const vector3 *pos, const matrix *orient, 
     }
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_add_effect
-#endif
 
-#ifdef RUST_FX
-#define fx_create_instance cpp_fx_create_instance
-#endif
 // 0x48bdc0  Confidence: exact (VC6 8966 byte match, D16601: the default orientation as a conditional
 // expression (the binary copies from the constructor's return), the yaw as a float and a named matrix, the
 // reset_flags call as if / else; the default position as a local, the node walk's form). Takes an object, links it last, loads the effect; nodes whose descriptor has
@@ -1327,13 +1144,7 @@ effect_object *fx_create_instance(const char *effect, int kind, const vector3 *p
     fx->spell_effect = NULL;
     return fx;
 }
-#ifdef RUST_FX
-#undef fx_create_instance
-#endif
 
-#ifdef RUST_FX
-#define fx_attach_to_character cpp_fx_attach_to_character
-#endif
 // 0x48c080  Confidence: exact. 30 callers. Created at the character (kind b ? 2 : 1), bound to its tags,
 // processed once (1 ms) and linked to it.
 int fx_attach_to_character(const char *effect, int handle, int tag, int source, bool a, bool b)
@@ -1355,13 +1166,7 @@ int fx_attach_to_character(const char *effect, int handle, int tag, int source, 
     }
     return -1;
 }
-#ifdef RUST_FX
-#undef fx_attach_to_character
-#endif
 
-#ifdef RUST_FX
-#define fx_create_at_camera cpp_fx_create_at_camera
-#endif
 // 0x48c140  Confidence: exact (VC6 8966 byte match, D16600: the turn written as fx_frame's kind 3, old up and
 // forward copied first). cutscene_events_frame. The camera orientation is copied and turned around (right
 // negated, up and forward swapped and negated, 0x48c14b-0x48c1ff), but the copy is never used: the instance is
@@ -1381,13 +1186,7 @@ int fx_create_at_camera(const char *effect, bool flag)
         return -1;
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_create_at_camera
-#endif
 
-#ifdef RUST_FX
-#define fx_create_missile cpp_fx_create_missile
-#endif
 // 0x48c220  Confidence: exact (VC6 8966 byte match, w10: the two handle tests nested with one shared -1, dir as
 // a vector3 difference; the orient argument is never read). spell_fire_missile and the Giant
 // Salamanka. Spell 0x37 (the generic arrow) is a weapon missile without an instance (trail bitmap of
@@ -1431,13 +1230,7 @@ int fx_create_missile(int spell, const vector3 *start, const matrix *orient, int
     }
     return -1;
 }
-#ifdef RUST_FX
-#undef fx_create_missile
-#endif
 
-#ifdef RUST_FX
-#define fx_new cpp_fx_new
-#endif
 // 0x48c3e0  Confidence: exact (the order of the stores: spell_effect last, D7700). An object without
 // instance, linked last. The spell and owner keep the values of the slot's last use.
 effect_object *fx_new(int kind)
@@ -1464,13 +1257,7 @@ effect_object *fx_new(int kind)
 #endif
     return fx;
 }
-#ifdef RUST_FX
-#undef fx_new
-#endif
 
-#ifdef RUST_FX
-#define status_effect_update_fx cpp_status_effect_update_fx
-#endif
 // 0x48c470  Confidence: exact (VC6 byte match) (the second test's early return). Nothing while the character wears a stone
 // effect; else its status holders stop and the looping status effect (spells[11].hit_effect) is attached
 // with the given kind (5 / 6, fx_frame's fading kinds).
@@ -1499,13 +1286,7 @@ int status_effect_update_fx(int handle, int status)
     o->kind = status;
     return h;
 }
-#ifdef RUST_FX
-#undef status_effect_update_fx
-#endif
 
-#ifdef RUST_FX
-#define fx_create_ground_effect cpp_fx_create_ground_effect
-#endif
 // 0x48c540  Confidence: exact. spell_place_ground_effect: kind 7 with sound 11 (volume 100).
 int fx_create_ground_effect(int spell, int caster, const vector3 *pos, const matrix *orient)
 {
@@ -1520,13 +1301,7 @@ int fx_create_ground_effect(int spell, int caster, const vector3 *pos, const mat
     fx->caster = caster;
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_create_ground_effect
-#endif
 
-#ifdef RUST_FX
-#define fx_create_status_effect cpp_fx_create_status_effect
-#endif
 // 0x48c5c0  Confidence: exact. status_effect_add, status_effect_add_from_item: spell 14's misc effect for
 // spell 14's duration.
 int fx_create_status_effect(int handle)
@@ -1544,13 +1319,7 @@ int fx_create_status_effect(int handle)
     fx->timer.SetTimeout(spells[14].duration * 1000);
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_create_status_effect
-#endif
 
-#ifdef RUST_FX
-#define fx_create_spell_area cpp_fx_create_spell_area
-#endif
 // 0x48c630  Confidence: exact (D15004: the network branch and the enemy search as if / else with one
 // return, so 8966 shrink-wraps the pushes behind the NULL test; the two identical target loops are kept). spell_cast_execute,
 // spell_cast_launch_effects. Kind 11 for 1060 ms; the targets are the cast parameters' handles in a
@@ -1600,13 +1369,7 @@ int fx_create_spell_area(int spell, int caster, const vector3 *pos, spell_cast_p
     }
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_create_spell_area
-#endif
 
-#ifdef RUST_FX
-#define fx_create_spell_effect_near cpp_fx_create_spell_effect_near
-#endif
 // 0x48c800  Confidence: exact. spell_cast_execute: the hit effect (kind 12) at the owner, turned to a free
 // side 4.24 out.
 int fx_create_spell_effect_near(int spell, int caster, int owner, int ms)
@@ -1628,13 +1391,7 @@ int fx_create_spell_effect_near(int spell, int caster, int owner, int ms)
     fx->timer.SetTimeout(ms);
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_create_spell_effect_near
-#endif
 
-#ifdef RUST_FX
-#define fx_create_spell_effect_facing cpp_fx_create_spell_effect_facing
-#endif
 // 0x48c8a0  Confidence: likely (the right vector as dir x up with the constant up folded, as in fx_frame
 // kind 13). Kind 13 at the target, facing the caster.
 int fx_create_spell_effect_facing(int spell, int caster, int target)
@@ -1662,13 +1419,7 @@ int fx_create_spell_effect_facing(int spell, int caster, int target)
     fx->caster = caster;
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_create_spell_effect_facing
-#endif
 
-#ifdef RUST_FX
-#define titus_rock_erupt_fx cpp_titus_rock_erupt_fx
-#endif
 // 0x48c9a0  Confidence: exact. The Titus unit (0x4c3240): kind 15 at the character, bound to all its tags.
 int titus_rock_erupt_fx(int handle)
 {
@@ -1688,13 +1439,7 @@ int titus_rock_erupt_fx(int handle)
     fx_link_character(fx->handle, c, false);
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef titus_rock_erupt_fx
-#endif
 
-#ifdef RUST_FX
-#define character_equip_item_fx cpp_character_equip_item_fx
-#endif
 // 0x48ca40  Confidence: exact (VC6 byte match) (switch on the item kind: `sub eax, 0`). character_equip_item: a weapon, or
 // an armour item of slot 5 (the shield), with an animation effect gets a kind 16 object (fx_frame loads
 // the effect).
@@ -1721,13 +1466,7 @@ int character_equip_item_fx(int handle, ItemType *type)
     fx->timer.invalidate();
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef character_equip_item_fx
-#endif
 
-#ifdef RUST_FX
-#define fx_create_spell_effect_at cpp_fx_create_spell_effect_at
-#endif
 // 0x48cab0  Confidence: exact. Kind 14 at pos / orient, by default the owner's.
 int fx_create_spell_effect_at(int spell, int caster, int owner, int ms, const vector3 *pos, const matrix *orient)
 {
@@ -1748,13 +1487,7 @@ int fx_create_spell_effect_at(int spell, int caster, int owner, int ms, const ve
     fx->timer.SetTimeout(ms);
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_create_spell_effect_at
-#endif
 
-#ifdef RUST_FX
-#define summon_spawn_effect cpp_summon_spawn_effect
-#endif
 // 0x48cb40  Confidence: exact (the order of the record stores; the two extents in one chained assignment,
 // D7700). summon_create: the appearance effect
 // (kind 8) linked to the summon; with a radius, a prohibited circle (first field 1) for the avoidance code
@@ -1793,13 +1526,7 @@ int summon_spawn_effect(const char *effect, const vector3 *pos, const matrix *or
     fx->timer.SetTimeout(ms);
     return h;
 }
-#ifdef RUST_FX
-#undef summon_spawn_effect
-#endif
 
-#ifdef RUST_FX
-#define fx_get_status_holder cpp_fx_get_status_holder
-#endif
 // 0x48cc60  Confidence: exact. character_update_status_effects: -1 while invisible (status 8) or while a
 // stone effect is on the character; the existing holder (kind 9), else a new one.
 int fx_get_status_holder(int handle)
@@ -1825,13 +1552,7 @@ int fx_get_status_holder(int handle)
     fx->timer.SetTimeout(0);
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_get_status_holder
-#endif
 
-#ifdef RUST_FX
-#define status_stone_fx cpp_status_stone_fx
-#endif
 // 0x48cd20  Confidence: exact. character_update_status_effects (petrified): the existing stone effect, or
 // the status holders stop and "stone-loop.vfx" (kind 10) is attached.
 int status_stone_fx(int handle)
@@ -1859,13 +1580,7 @@ int status_stone_fx(int handle)
     }
     return h;
 }
-#ifdef RUST_FX
-#undef status_stone_fx
-#endif
 
-#ifdef RUST_FX
-#define fx_stop_status_effects cpp_fx_stop_status_effects
-#endif
 // 0x48cdf0  Confidence: exact. status_effect_add, character_clear_all_effects: the holders and the status
 // effects (kind 1 with flag 0x200) of the owner.
 void fx_stop_status_effects(int handle)
@@ -1877,13 +1592,7 @@ void fx_stop_status_effects(int handle)
             fx_stop(fx->handle);
     }
 }
-#ifdef RUST_FX
-#undef fx_stop_status_effects
-#endif
 
-#ifdef RUST_FX
-#define fx_stop_status_aura cpp_fx_stop_status_aura
-#endif
 // 0x48ce50  Confidence: exact. The owner's stone effects (kind 10).
 void fx_stop_status_aura(int handle)
 {
@@ -1894,13 +1603,7 @@ void fx_stop_status_aura(int handle)
             fx_stop(fx->handle);
     }
 }
-#ifdef RUST_FX
-#undef fx_stop_status_aura
-#endif
 
-#ifdef RUST_FX
-#define fx_create_world cpp_fx_create_world
-#endif
 // 0x48cea0  Confidence: exact. Level effects and traps: kind 0 at the origin; "sky" effects go in the
 // sky list (5 entries, no bound check).
 int fx_create_world(const char *effect, bool flag)
@@ -1917,13 +1620,7 @@ int fx_create_world(const char *effect, bool flag)
     }
     return fx->handle;
 }
-#ifdef RUST_FX
-#undef fx_create_world
-#endif
 
-#ifdef RUST_FX
-#define fx_set_target cpp_fx_set_target
-#endif
 // 0x48cf50  Confidence: exact. spell_cast_execute, spell_cast_launch_effects: the casting item, once.
 void fx_set_target(int fx, int target)
 {
@@ -1932,13 +1629,7 @@ void fx_set_target(int fx, int target)
     if (o && o->type == 2 && ((effect_object *)o)->target == 0)
         ((effect_object *)o)->target = target;
 }
-#ifdef RUST_FX
-#undef fx_set_target
-#endif
 
-#ifdef RUST_FX
-#define fx_stop cpp_fx_stop
-#endif
 // 0x48cf80  Confidence: exact. The sound fades out (200 ms); the object ends with the frame (flag 4).
 void fx_stop(int fx)
 {
@@ -1950,13 +1641,7 @@ void fx_stop(int fx)
         o->obj_flags |= 4;
     }
 }
-#ifdef RUST_FX
-#undef fx_stop
-#endif
 
-#ifdef RUST_FX
-#define fx_destroy cpp_fx_destroy
-#endif
 // 0x48cfc0  Confidence: exact.
 void fx_destroy(int handle)
 {
@@ -1968,13 +1653,7 @@ void fx_destroy(int handle)
         o->deinit();
     }
 }
-#ifdef RUST_FX
-#undef fx_destroy
-#endif
 
-#ifdef RUST_FX
-#define fx_is_finished cpp_fx_is_finished
-#endif
 // 0x48d000  Confidence: exact (VC6 byte match) (the progress expression's form). Finished when the object is gone or its
 // instance has no time left; progress = 1 - left / (frames / 15). The instance is not checked for NULL.
 bool fx_is_finished(int fx, float *progress)
@@ -2003,13 +1682,7 @@ bool fx_is_finished(int fx, float *progress)
         return true;
     return false;
 }
-#ifdef RUST_FX
-#undef fx_is_finished
-#endif
 
-#ifdef RUST_FX
-#define fx_remove_missiles_from cpp_fx_remove_missiles_from
-#endif
 // 0x48d0a0  Confidence: exact. character_on_death, character_play_move.
 bool fx_remove_missiles_from(int handle)
 {
@@ -2028,13 +1701,7 @@ bool fx_remove_missiles_from(int handle)
     }
     return found;
 }
-#ifdef RUST_FX
-#undef fx_remove_missiles_from
-#endif
 
-#ifdef RUST_FX
-#define fx_end_owned cpp_fx_end_owned
-#endif
 // 0x48d100  Confidence: exact. Weapon missiles are stopped, the rest destroyed or let run out.
 void fx_end_owned(int handle, int destroy)
 {
@@ -2055,25 +1722,13 @@ void fx_end_owned(int handle, int destroy)
         }
     }
 }
-#ifdef RUST_FX
-#undef fx_end_owned
-#endif
 
-#ifdef RUST_FX
-#define level_light_get cpp_level_light_get
-#endif
 // 0x48d180  Confidence: exact. levelrender_setup_level_lights.
 attached_light *level_light_get(int i)
 {
     return attached_light_slots[i].type != -1 ? &attached_light_slots[i] : NULL;
 }
-#ifdef RUST_FX
-#undef level_light_get
-#endif
 
-#ifdef RUST_FX
-#define fx_summon_hook_stub cpp_fx_summon_hook_stub
-#endif
 // 0x48d1b0  Confidence: exact. summon_create.
 void fx_summon_hook_stub(int fx, int arg)
 {
@@ -2082,13 +1737,7 @@ void fx_summon_hook_stub(int fx, int arg)
     if (o)
         fx_summon_hook(o, arg);
 }
-#ifdef RUST_FX
-#undef fx_summon_hook_stub
-#endif
 
-#ifdef RUST_FX
-#define fx_link_character_obj cpp_fx_link_character_obj
-#endif
 // 0x48d1d0  Confidence: exact (VC6 byte match) (the order of the record stores). Only effects whose base has +0x40 set,
 // and only while a link record is free.
 void fx_link_character_obj(effect_object *fx, Character *c, bool hook)
@@ -2113,13 +1762,7 @@ void fx_link_character_obj(effect_object *fx, Character *c, bool hook)
     if (hook)
         fx_link_hook(fx, c);
 }
-#ifdef RUST_FX
-#undef fx_link_character_obj
-#endif
 
-#ifdef RUST_FX
-#define fx_link_character cpp_fx_link_character
-#endif
 // 0x48d280  Confidence: exact.
 void fx_link_character(int fx, Character *c, bool hook)
 {
@@ -2128,13 +1771,7 @@ void fx_link_character(int fx, Character *c, bool hook)
     if (o)
         fx_link_character_obj((effect_object *)o, c, hook);
 }
-#ifdef RUST_FX
-#undef fx_link_character
-#endif
 
-#ifdef RUST_FX
-#define fx_find_spawn_point cpp_fx_find_spawn_point
-#endif
 // 0x48d2b0  Confidence: likely (the end points' expression forms; the turn of each side is written as row
 // assignments). spell_cast_execute, fx_create_spell_effect_near. The four sides (forward, right, back,
 // left at the distance) are tested against the walls of the grid cells they cross; a random free side is
@@ -2221,13 +1858,7 @@ void fx_find_spawn_point(matrix *out, Character *c, float distance)
         break;
     }
 }
-#ifdef RUST_FX
-#undef fx_find_spawn_point
-#endif
 
-#ifdef RUST_FX
-#define fx_disable_by_effect_name cpp_fx_disable_by_effect_name
-#endif
 // 0x48d660  Confidence: exact. Level scripts, cmd_Ignore_tutorial: clears the active bit of the effects of
 // that file (only instances of type 0; the walk ends at the first effect whose base is gone).
 void fx_disable_by_effect_name(const char *name)
@@ -2255,13 +1886,7 @@ void fx_disable_by_effect_name(const char *name)
         }
     }
 }
-#ifdef RUST_FX
-#undef fx_disable_by_effect_name
-#endif
 
-#ifdef RUST_FX
-#define fx_pause_for_cutscene cpp_fx_pause_for_cutscene
-#endif
 // 0x48d6d0  Confidence: exact. cutscene_play.
 void fx_pause_for_cutscene()
 {
@@ -2272,13 +1897,7 @@ void fx_pause_for_cutscene()
             fx->obj_flags = (fx->obj_flags & ~1) | 0x40;
     }
 }
-#ifdef RUST_FX
-#undef fx_pause_for_cutscene
-#endif
 
-#ifdef RUST_FX
-#define fx_destroy_spell_effects cpp_fx_destroy_spell_effects
-#endif
 // 0x48d720  Confidence: exact. cutscene_play: spell effects and instances of type 2.
 void fx_destroy_spell_effects()
 {
@@ -2290,13 +1909,7 @@ void fx_destroy_spell_effects()
             fx_destroy(fx->handle);
     }
 }
-#ifdef RUST_FX
-#undef fx_destroy_spell_effects
-#endif
 
-#ifdef RUST_FX
-#define fx_resume_after_cutscene cpp_fx_resume_after_cutscene
-#endif
 // 0x48d770  Confidence: exact. cutscene_cleanup.
 void fx_resume_after_cutscene()
 {
@@ -2307,29 +1920,15 @@ void fx_resume_after_cutscene()
             fx->obj_flags = (fx->obj_flags & ~0x40) | 1;
     }
 }
-#ifdef RUST_FX
-#undef fx_resume_after_cutscene
-#endif
-#endif // RUST_FX_RETIRED
 
 // ---- the hooks (their code is the shared empty function 0x4f13e0, so no address of their own) ----------
 
-#ifndef RUST_FX_RETIRED   // link-build --retire: the Rust side has its own empty hook
 // folded (0x4f13e0, empty_function)  Confidence: likely. fx_link_character_obj's hook (fx, character).
 void fx_link_hook(effect_object *fx, Character *c)
 {
 }
-#endif
 
-#ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_OBJECT_LIFE
-#define fx_summon_hook cpp_fx_summon_hook
-#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. fx_summon_hook_stub's hook (fx, argument).
 void fx_summon_hook(effect_object *fx, int arg)
 {
 }
-#ifdef RUST_OBJECT_LIFE
-#undef fx_summon_hook
-#endif
-#endif // RUST_OBJECT_LIFE_RETIRED

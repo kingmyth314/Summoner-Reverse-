@@ -12,27 +12,9 @@
 #include "vsdk/os/debug.h"
 #include "vsdk/os/registry.h"
 
-#ifdef RUST_FILES
-// The Rust port, round 7 (module files): the C++ reference bodies are renamed in windows below; in --rust-check
-// this unit's world calls go to the glue's recorder (modern/rust_files.cpp, "Check mode"). Not original code.
-#include "engine/rust/files_rust.h"
-#ifdef RUST_FILES_CHECK
-#define GetCommandLineA files_w_GetCommandLineA
-#define atexit files_w_atexit
-#define new new (files_rec_tag)
-#endif
-#endif
 
-#ifdef RUST_CONSOLE_SAVES
-// The Rust port, round 12 (module console_saves): the reference class of its windows. Not original code.
-#include "engine/rust/console_saves_rust.h"
-#endif
 // ---- .bss, in address order (0x2dc6ea8-0x2dc705b) ------------------------------------------
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern CmdArg cmdline_args[MAX_CMDLINE_ARGS];
-#else
 CmdArg cmdline_args[MAX_CMDLINE_ARGS];          // 0x2dc6ea8
-#endif   // data-to-rust
 // The list head. Its definition is what produces the four compiler-generated functions at the
 // start of the unit (VC6 $E pair plus the atexit destructor thunk):
 //   0x53dec0 init_cmdline_params          call 0x53ded0; jmp 0x53def0 (initialiser table 0x5889e8)
@@ -40,47 +22,16 @@ CmdArg cmdline_args[MAX_CMDLINE_ARGS];          // 0x2dc6ea8
 //   0x53def0 cmdline_params_register_dtor atexit(0x53df00)
 //   0x53df00 cmdline_params_dtor          mov ecx, &cmdline_params; jmp ~CmdLineParam
 // Confidence: exact (the argument order 0, 0, 1 is pushed as 1, 0, 0).
-#ifdef RUST_DATA_ENGINE_HAND   // data-to-rust
-extern CmdLineParam cmdline_params __asm__("vsdk_cmdline$_ZL14cmdline_params");
-#else
 static CmdLineParam cmdline_params(NULL, NULL, true); // 0x2dc7038
-#endif   // data-to-rust
-#ifdef RUST_DATA_ENGINE_HAND   // the start-up slot of the unit's objects above (engine/rust/startup_rust.h; round 13, data_c)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(cmdline)
-#endif
 // Read before cmdline.cpp's own initialiser may have run (other files' parameters register first),
 // so it must be zero-initialised .bss, not a constructor-set member.
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern bool cmdline_params_initialized __asm__("vsdk_cmdline$_ZL26cmdline_params_initialized");
-#else
 static bool cmdline_params_initialized;         // 0x2dc7050
-#endif   // data-to-rust
-#if defined(RUST_FILES) && !defined(RUST_FILES_RETIRED)
-// The Rust port, round 7 (module files): the list head's address for the Rust (files.rs). Not original code.
-extern "C" CmdLineParam *const files_cmdline_head = &cmdline_params;
-#endif
-#if defined(RUST_CONSOLE_SAVES) && !defined(RUST_CONSOLE_SAVES_RETIRED)
-// The Rust port, round 12 (module console_saves: the constructor and destructor): the head and the flag for the Rust
-// (console_saves.rs). Functions, so they answer during the static initialisers too. Not original code.
-extern "C" CmdLineParam *console_saves_cmdline_head() { return &cmdline_params; }
-extern "C" bool *console_saves_cmdline_initialized() { return &cmdline_params_initialized; }
-#endif
-#ifdef RUST_DATA_ENGINE_AUTO   // data-to-rust
-extern int cmdline_num_args;
-extern char cmdline_no_options[4] __asm__("vsdk_cmdline$_ZL18cmdline_no_options");
-#else
 int cmdline_num_args;                           // 0x2dc7054
 // 0x2dc7058: the default passed to os_registry_read_string. It is a .bss address, so it cannot be
 // a string literal (VC6 puts "" in initialised .data); a zero-filled char array reads as "".
 // Label and size are ours (4 bytes up to the next unit's 0x2dc7060 ccmd object, minus padding).
 static char cmdline_no_options[4];              // 0x2dc7058
-#endif   // data-to-rust
 
-#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILES
-#define cmdline_init cpp_cmdline_init
-#endif
 // 0x53df10  Confidence: exact (the two 1 KB buffers: frame order cmd_line at +0, options at +0x400).
 // The second argument is pushed by the only caller (cmdline_read_params, push 0 / push 0) but never
 // read. strcpy/strcat are the inline intrinsics (rep movsd/movsb, repne scasb; " " is a 2-byte word
@@ -97,13 +48,7 @@ void cmdline_init(bool check_unknown, int unused)
     cmdline_parse(cmd_line, check_unknown, true);
     atexit(cmdline_free);
 }
-#ifdef RUST_FILES
-#undef cmdline_init
-#endif
 
-#ifdef RUST_FILES
-#define cmdline_free cpp_cmdline_free
-#endif
 // 0x53dfd0  Confidence: exact.
 // atexit handler registered above; also called by cmdline_reparse.
 void cmdline_free()
@@ -122,13 +67,7 @@ void cmdline_free()
     }
     cmdline_num_args = 0;
 }
-#ifdef RUST_FILES
-#undef cmdline_free
-#endif
 
-#ifdef RUST_FILES
-#define cmdline_parse cpp_cmdline_parse
-#endif
 // 0x53e030  Confidence: exact.
 void cmdline_parse(char *cmd_line, bool check_unknown, bool skip_first)
 {
@@ -137,13 +76,7 @@ void cmdline_parse(char *cmd_line, bool check_unknown, bool skip_first)
     if (check_unknown)
         cmdline_check_unknown(cmd_line);
 }
-#ifdef RUST_FILES
-#undef cmdline_parse
-#endif
 
-#ifdef RUST_FILES
-#define cmdline_split cpp_cmdline_split
-#endif
 // 0x53e060  Confidence: exact.
 // strtok on " \t"; a token holding exactly one '"' (strchr == strrchr) toggles the quoted state, and
 // tokens are joined with " " until the closing one. Each finished argument goes into cmdline_args.
@@ -188,13 +121,7 @@ void cmdline_split(char *cmd_line, bool skip_first)
         tok = strtok(NULL, " \t");
     }
 }
-#ifdef RUST_FILES
-#undef cmdline_split
-#endif
 
-#ifdef RUST_FILES
-#define cmdline_match_params cpp_cmdline_match_params
-#endif
 // 0x53e1e0  Confidence: exact.
 void cmdline_match_params()
 {
@@ -207,13 +134,7 @@ void cmdline_match_params()
         }
     }
 }
-#ifdef RUST_FILES
-#undef cmdline_match_params
-#endif
 
-#ifdef RUST_FILES
-#define cmdline_take_argument cpp_cmdline_take_argument
-#endif
 // 0x53e250  Confidence: likely (8966 stores is_done after the inline strcpy, the binary inside it).
 // The message is formatted into a local buffer and then dropped (the debug print is compiled out),
 // so a parameter followed by another option just gets no argument.
@@ -242,13 +163,7 @@ void cmdline_take_argument(CmdLineParam *param, int index)
         }
     }
 }
-#ifdef RUST_FILES
-#undef cmdline_take_argument
-#endif
 
-#ifdef RUST_FILES
-#define cmdline_check_unknown cpp_cmdline_check_unknown
-#endif
 // 0x53e310  Confidence: exact (VC6 byte match, match11; was likely) (the found-branch re-tests p against the list head; VC6 may emit
 // that from this shape or from a found flag). cmd_line is not used.
 // A parameter that takes an argument skips the next entry. Anything else starting with '-' is
@@ -272,34 +187,21 @@ void cmdline_check_unknown(char *cmd_line)
         }
     }
 }
-#ifdef RUST_FILES
-#undef cmdline_check_unknown
-#endif
-#endif // RUST_FILES_RETIRED
 
-#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x53e3c0  Confidence: exact. No reference in the image (dead code).
 void cmdline_reparse(char *cmd_line, bool check_unknown)
 {
     cmdline_free();
     cmdline_parse(cmd_line, check_unknown, false);
 }
-#endif // RUST_FILES_RETIRED
 
 // (round 12, console_saves: the reference bodies of the constructor and destructor become CmdLineParam_cs_cpp's; the
 // class name is renamed for the definitions' heads only, as the bodies declare CmdLineParam pointers)
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define CmdLineParam CmdLineParam_cs_cpp
-#endif
 // 0x53e3e0  Confidence: exact (store order: the binary writes help and has_argument, reads
 // cmdline_params_initialized, then writes name, arg, name_found; VC6 scheduling).
 // The first constructor to run (any file's) sets up the circular list head; named parameters
 // append themselves at the tail. The head itself has no name and stays unlinked.
 CmdLineParam::CmdLineParam(const char *name, const char *help, bool has_argument)
-#ifdef RUST_CONSOLE_SAVES
-#undef CmdLineParam
-#endif
 {
     this->name = name;
     this->help = help;
@@ -321,19 +223,11 @@ CmdLineParam::CmdLineParam(const char *name, const char *help, bool has_argument
         cmdline_params.prev = this;
     }
 }
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_CONSOLE_SAVES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_CONSOLE_SAVES
-#define CmdLineParam CmdLineParam_cs_cpp
-#endif
 // 0x53e450  Confidence: exact.
 // The binary loads prev and next, clears both, then relinks the neighbours, so the source keeps
 // them in locals (the stores to this-> come first).
 CmdLineParam::~CmdLineParam()
-#ifdef RUST_CONSOLE_SAVES
-#undef CmdLineParam
-#endif
 {
     free_arg();
     if (name) {
@@ -345,13 +239,7 @@ CmdLineParam::~CmdLineParam()
         n->prev = p;
     }
 }
-#endif // RUST_CONSOLE_SAVES_RETIRED
 
-#ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_FILES
-#define CmdLineParam CmdLineParam_files_cpp
-#define free_arg cpp_free_arg
-#endif
 // 0x53e480  Confidence: exact.
 void CmdLineParam::free_arg()
 {
@@ -360,41 +248,19 @@ void CmdLineParam::free_arg()
         arg = NULL;
     }
 }
-#ifdef RUST_FILES
-#undef CmdLineParam
-#undef free_arg
-#endif
 
-#ifdef RUST_FILES
-#define CmdLineParam CmdLineParam_files_cpp
-#define found cpp_found
-#endif
 // 0x53e4a0  Confidence: exact.
 bool CmdLineParam::found()
 {
     return name_found;
 }
-#ifdef RUST_FILES
-#undef CmdLineParam
-#undef found
-#endif
 
-#ifdef RUST_FILES
-#define CmdLineParam CmdLineParam_files_cpp
-#define get_arg_int cpp_get_arg_int
-#endif
 // 0x53e4b0  Confidence: exact.
 int CmdLineParam::get_arg_int()
 {
     return atoi(arg);
 }
-#ifdef RUST_FILES
-#undef CmdLineParam
-#undef get_arg_int
-#endif
-#endif // RUST_FILES_RETIRED
 
-#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x53e4c0  Confidence: exact (VC6 byte match, match11; was likely) (float or double return: both leave atof's ST0 untouched).
 // No reference in the image.
 float CmdLineParam::get_arg_float()
@@ -421,4 +287,3 @@ char *cmdline_get_unclaimed_arg(int n)
     }
     return NULL;
 }
-#endif // RUST_FILES_RETIRED

@@ -24,25 +24,14 @@
 #include "levelscripts/level_scripts.h"
 #include "levelscripts/savegame.h"
 #include "levelscripts/conversation.h"
-#ifdef RUST_DIALOGUE
-#include "engine/rust/dialogue_rust.h"   // the Rust port's reference classes (rename windows below)
-#endif
-#ifdef RUST_TABLES_GAME
-#include "engine/rust/tables_game_rust.h"   // round 12: the rename windows below (src/rust/notes/tables_game.md)
-#endif
 
 // ---- .bss (0x257ed80-0x257ef83) ----------------------------------------------------------------------
 // By address this unit's: after level_script_wolong.cpp's .bss (0x257ed7c) and before the mouse unit's
 // (0x257ef84), the only unit between them in link order. This unit's functions use neither: the shared
 // sprintf buffer of the console commands (console.h; sum.symbols' name, 0x200 bytes up to the next item)
 // and the mouse wheel output of GameTick's mouse_get_pos (vsdk/os/mouse.h; sum.symbols tags it vsdk\ui).
-#ifdef RUST_DATA_SCREENS_AUTO   // data-to-rust
-extern char string_buffer[0x200];
-extern int game_mouse_z;
-#else
 char string_buffer[0x200];                // 0x257ed80
 int game_mouse_z;                         // 0x257ef80
-#endif   // data-to-rust
 
 // Topic references whose target is not known yet while the table is read (names ours). The topic of the
 // current speaker named before its +Topic: (resolved after the speaker), a topic of another speaker (and
@@ -66,18 +55,9 @@ struct dialogue_pending_speaker {        // 0xc bytes, pool at esp+0xc0
 
 // ---- conversation_speaker / conversation_topic ----------------------------------------------------------
 
-#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_DIALOGUE
-#define conversation_speaker conversation_speaker_dl_cpp
-#define init cpp_init
-#endif
 // 0x4feb50  Confidence: exact. Move-in 3 s, move-out 1.5 s, no flags, no topics.
 void conversation_speaker::init(const char *name)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_speaker
-#undef init
-#endif
     move_in_time = 3000;
     this->name = name;
     topics = NULL;
@@ -88,35 +68,19 @@ void conversation_speaker::init(const char *name)
     move_out_time = 1500;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_speaker conversation_speaker_dl_cpp
-#define find_topic cpp_find_topic
-#endif
 // 0x4feb80  Confidence: exact (the inline strcmp). The topic of that label, NULL.
 conversation_topic *conversation_speaker::find_topic(const char *name)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_speaker
-#undef find_topic
-#endif
     for (conversation_topic *t = topics; t; t = t->next)
         if (!strcmp(t->name, name))
             return t;
     return NULL;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_speaker conversation_speaker_dl_cpp
-#define refresh_topic_flags cpp_refresh_topic_flags
-#endif
 // 0x4febe0  Confidence: exact. Every topic is offered again (listed and fresh) when it is the greeting or
 // an initial topic, and withdrawn otherwise.
 void conversation_speaker::refresh_topic_flags()
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_speaker
-#undef refresh_topic_flags
-#endif
     for (conversation_topic *t = topics; t; t = t->next) {
         if (t == greeting || (bool)t->initial)
             t->flags |= CTOPIC_LISTED | CTOPIC_FRESH;
@@ -125,17 +89,9 @@ void conversation_speaker::refresh_topic_flags()
     }
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define init cpp_init
-#endif
 // 0x4fec10  Confidence: exact.
 void conversation_topic::init(const char *name, const char *text)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef init
-#endif
     this->name = name;
     this->text = text;
     lines = NULL;
@@ -155,17 +111,9 @@ void conversation_topic::init(const char *name, const char *text)
     set_hail_topics = NULL;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_speaker conversation_speaker_dl_cpp
-#define add_topic cpp_add_topic
-#endif
 // 0x4fec50  Confidence: exact. Appends to the topic list.
 void conversation_speaker::add_topic(conversation_topic *topic)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_speaker
-#undef add_topic
-#endif
     if (topics) {
         topics_tail->next = topic;
         topics_tail = topic;
@@ -177,18 +125,10 @@ void conversation_speaker::add_topic(conversation_topic *topic)
     }
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define add_line cpp_add_line
-#endif
 // (no address of its own) Confidence: likely. The same body for the topic's lines (+0x10 / +0x14, next +0);
 // the linker kept one copy, 0x4fec50, which parse_table calls with the topic in ECX (D5309).
 void conversation_topic::add_line(conversation_line *line)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef add_line
-#endif
     if (lines) {
         lines_tail->next = line;
         lines_tail = line;
@@ -200,184 +140,88 @@ void conversation_topic::add_line(conversation_line *line)
     }
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_add_topic cpp_push_add_topic
-#endif
 // 0x4fec80  Confidence: exact. The eleven reference lists push on the front.
 void conversation_topic::push_add_topic(conversation_topic_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_add_topic
-#endif
     r->next = add_topics;
     add_topics = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_remove_topic cpp_push_remove_topic
-#endif
 // 0x4fec90  Confidence: exact.
 void conversation_topic::push_remove_topic(conversation_topic_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_remove_topic
-#endif
     r->next = remove_topics;
     remove_topics = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_add_initial_topic cpp_push_add_initial_topic
-#endif
 // 0x4feca0  Confidence: exact.
 void conversation_topic::push_add_initial_topic(conversation_topic_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_add_initial_topic
-#endif
     r->next = add_initial_topics;
     add_initial_topics = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_remove_initial_topic cpp_push_remove_initial_topic
-#endif
 // 0x4fecb0  Confidence: exact.
 void conversation_topic::push_remove_initial_topic(conversation_topic_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_remove_initial_topic
-#endif
     r->next = remove_initial_topics;
     remove_initial_topics = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_hide_topic cpp_push_hide_topic
-#endif
 // 0x4fecc0  Confidence: exact.
 void conversation_topic::push_hide_topic(conversation_topic_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_hide_topic
-#endif
     r->next = hide_topics;
     hide_topics = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_unhide_topic cpp_push_unhide_topic
-#endif
 // 0x4fecd0  Confidence: exact.
 void conversation_topic::push_unhide_topic(conversation_topic_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_unhide_topic
-#endif
     r->next = unhide_topics;
     unhide_topics = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_hide_quest cpp_push_hide_quest
-#endif
 // 0x4fece0  Confidence: exact.
 void conversation_topic::push_hide_quest(conversation_quest_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_hide_quest
-#endif
     r->next = hide_quests;
     hide_quests = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_unhide_quest cpp_push_unhide_quest
-#endif
 // 0x4fecf0  Confidence: exact.
 void conversation_topic::push_unhide_quest(conversation_quest_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_unhide_quest
-#endif
     r->next = unhide_quests;
     unhide_quests = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_set_important cpp_push_set_important
-#endif
 // 0x4fed00  Confidence: exact.
 void conversation_topic::push_set_important(conversation_speaker_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_set_important
-#endif
     r->next = set_important;
     set_important = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_clear_important cpp_push_clear_important
-#endif
 // 0x4fed10  Confidence: exact.
 void conversation_topic::push_clear_important(conversation_speaker_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_clear_important
-#endif
     r->next = clear_important;
     clear_important = r;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_topic conversation_topic_dl_cpp
-#define push_set_hail_topic cpp_push_set_hail_topic
-#endif
 // 0x4fed20  Confidence: exact.
 void conversation_topic::push_set_hail_topic(conversation_topic_ref *r)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_topic
-#undef push_set_hail_topic
-#endif
     r->next = set_hail_topics;
     set_hail_topics = r;
 }
 
 // ---- the parser ------------------------------------------------------------------------------------------
 
-#ifdef RUST_DIALOGUE
-#define conversation conversation_dl_cpp
-#define parse_cflags cpp_parse_cflags
-#endif
 // 0x4fed30  Confidence: exact (Cflag_None ors the strcmp result 0). The quoted flag names after +Flags:.
 int conversation::parse_cflags(TextFile *tf)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation
-#undef parse_cflags
-#endif
     char name[0x100];
     int result = 0;
     int flag;
@@ -405,24 +249,13 @@ int conversation::parse_cflags(TextFile *tf)
     return result;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_accept_line_kind cpp_dialogue_accept_line_kind
-#endif
-// RUST_DIALOGUE: the two helpers are public (the glue defines the names the parser calls; src/rust/notes/dialogue.md).
-#ifdef RUST_DIALOGUE
-#define DLG_INLINE
-#else
 #define DLG_INLINE static inline
-#endif
 
 // The line kinds of a topic (+PCText: .. +JekharText:), CLINE_*; false when none follows. The parser's two
 // copies of this test (before the first line and after each) are a rotated while loop over an inline
 // function (D5311; name ours).
 DLG_INLINE bool dialogue_accept_line_kind(TextFile *tf, int *kind)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_accept_line_kind
-#endif
     if (tf->Accept("+PCText:"))
         *kind = CLINE_PC;
     else if (tf->Accept("+NPCText:"))
@@ -440,16 +273,10 @@ DLG_INLINE bool dialogue_accept_line_kind(TextFile *tf, int *kind)
     return true;
 }
 
-#ifdef RUST_DIALOGUE
-#define dialogue_accept_ref_kind cpp_dialogue_accept_ref_kind
-#endif
 // The topic reference kinds (+Add topic: .. +Set hail topic:, 0..10); the two important kinds take no {text}
 // argument (no_arg). As above, inline and expanded twice (D5311; name ours).
 DLG_INLINE bool dialogue_accept_ref_kind(TextFile *tf, int *kind, bool *no_arg)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_accept_ref_kind
-#endif
     if (tf->Accept("+Add topic:"))
         *kind = 0;
     else if (tf->Accept("+Remove topic:"))
@@ -478,13 +305,7 @@ DLG_INLINE bool dialogue_accept_ref_kind(TextFile *tf, int *kind, bool *no_arg)
         return false;
     return true;
 }
-#endif // RUST_DIALOGUE_RETIRED
 
-#ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_TABLES_GAME
-#define conversation conversation_tg_cpp
-#define parse_table cpp_parse_table
-#endif
 // 0x4fee50  Confidence: unsure (the shape of the whole: which tests are inline helpers, loops or if
 // chains; the calls, constants, record layouts and the order of every check are from the code, D5311).
 // Reads <script_name>_dlg.tbl into this conversation: $Character: blocks (speaker name, move times, +Flags:,
@@ -981,29 +802,10 @@ int conversation::parse_table(const char *script_name)
             return -1;
     return 0;
 }
-#ifdef RUST_TABLES_GAME
-#undef conversation
-#undef parse_table
-#endif
-#endif // RUST_TABLES_GAME_RETIRED
-#if defined(RUST_TABLES_GAME) && !defined(RUST_DATA_RETIRED)
-// The Rust port, round 12 (src/rust/notes/tables_game.md): the action names parse_table stores in its records (the
-// pointers are kept, 32-bit), as this unit's literals, so the Rust stores the addresses the C++ stores.
-extern "C" const char *const tables_game_dlg_names[5] = { "AdjustXP", "AdjustSP", "AdjustGP", "Gain Item", "Lose Item" };
-#endif
 
-#ifndef RUST_DIALOGUE_RETIRED   // link-build --retire: src/rust/notes/retire.md
-#ifdef RUST_DIALOGUE
-#define dialogue_action dialogue_action_dl_cpp
-#define init cpp_init
-#endif
 // 0x500990  Confidence: exact. +4 (the flag name) is left as it is.
 void dialogue_action::init(const char *name, int kind, int value, int species)
 {
-#ifdef RUST_DIALOGUE
-#undef dialogue_action
-#undef init
-#endif
     this->name = name;
     this->kind = kind;
     this->value = value;
@@ -1011,17 +813,9 @@ void dialogue_action::init(const char *name, int kind, int value, int species)
     next = NULL;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_line conversation_line_dl_cpp
-#define init cpp_init
-#endif
 // 0x5009c0  Confidence: exact.
 void conversation_line::init(const char *text, int kind, const char *who)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_line
-#undef init
-#endif
     this->text = text;
     this->kind = kind;
     this->who = who;
@@ -1029,17 +823,9 @@ void conversation_line::init(const char *text, int kind, const char *who)
     actions = NULL;
 }
 
-#ifdef RUST_DIALOGUE
-#define conversation_line conversation_line_dl_cpp
-#define append_action cpp_append_action
-#endif
 // 0x5009f0  Confidence: exact. Appends to the action list.
 void conversation_line::append_action(dialogue_action *a)
 {
-#ifdef RUST_DIALOGUE
-#undef conversation_line
-#undef append_action
-#endif
     if (actions) {
         dialogue_action *p = actions;
         while (p->next)
@@ -1051,4 +837,3 @@ void conversation_line::append_action(dialogue_action *a)
         a->next = NULL;
     }
 }
-#endif // RUST_DIALOGUE_RETIRED

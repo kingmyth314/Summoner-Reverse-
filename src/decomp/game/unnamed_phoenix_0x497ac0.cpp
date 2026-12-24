@@ -41,52 +41,18 @@
 #include "summoner/gameplay.h"
 #include "summoner/player/player.h"
 
-// The Rust port, round 2 (64-bit player build with tools/link-build.mjs --rust / --rust-check;
-// engine/rust/phoenix_rust.h, src/rust/notes/phoenix.md): each function below sits in a window that renames its
-// definition to the C++ reference cpp_<name> (the twelve ai_state members become members of ai_state_px_cpp), while
-// the calls in the bodies keep the public names, which modern/rust_phoenix.cpp defines. Nothing changes without
-// RUST_PHOENIX.
-#ifdef RUST_PHOENIX
-#include "engine/rust/phoenix_rust.h"
-#endif
 
 #define SPELL_PHOENIX_MISSILE 0x1a    // spells.tbl indices of the three special strikes (names ours)
 #define SPELL_PHOENIX_GROUND  0x1d
 #define SPELL_PHOENIX_BLAST   0x1e
 
 // ---- .bss / .data ----------------------------------------------------------------------------------
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern boss_attack *phoenix_move_s3_5;
-extern boss_attack *phoenix_move_s1_1;
-#else
 boss_attack *phoenix_move_s3_5;                               // 0x2452418
 boss_attack *phoenix_move_s1_1;                               // 0x245241c
-#endif   // data-to-rust
 // 0x497cc0 init_phoenix_timers_thunk (jmp, static initialiser entry 282). Confidence: exact.
 // 0x497cd0 init_phoenix_timers: the compiler-generated constructor of phoenix_boss (the five threat
 //          timers, then the six others). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern phoenix_boss phoenix;
-#else
 phoenix_boss phoenix;                                         // 0x2452420
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_AUTO   // data-to-rust
-extern boss_attack *phoenix_move_s3_4;
-extern boss_attack *phoenix_move_s2_3;
-extern boss_attack *phoenix_move_s3_3;
-extern boss_attack *phoenix_move_s1_0;
-extern boss_attack *phoenix_move_s2_0;
-extern boss_attack *phoenix_move_s3_0;
-extern boss_attack *phoenix_move_s1_2;
-extern boss_attack *phoenix_move_s3_6;
-extern boss_attack *phoenix_move_s2_1;
-extern boss_attack *phoenix_move_s3_1;
-extern boss_attack *phoenix_move_s3_2;
-extern boss_attack *phoenix_move_s2_2;
-extern Character *phoenix_mount;
-extern boss_attack *phoenix_move_s2_4;
-extern bool phoenix_loaded;
-#else
 boss_attack *phoenix_move_s3_4;                               // 0x2452a04
 boss_attack *phoenix_move_s2_3;                               // 0x2452a08
 boss_attack *phoenix_move_s3_3;                               // 0x2452a0c
@@ -102,22 +68,13 @@ boss_attack *phoenix_move_s2_2;                               // 0x2452a30
 Character *phoenix_mount;                                     // 0x2452a54
 boss_attack *phoenix_move_s2_4;                               // 0x2452a64
 bool phoenix_loaded;                                          // 0x2452a68
-#endif   // data-to-rust
 
 // ---- console commands -------------------------------------------------------------------------------
 // 0x497ac0 init_ccmd_phoenix_stage_thunk (jmp, static initialiser entry 278). Confidence: exact.
 // 0x497ad0 init_ccmd_phoenix_stage (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_phoenix_stage;
-#else
 console_command ccmd_phoenix_stage("phoenix_stage", "Set phoenix rider's current combat stage",
                                    cmd_phoenix_stage);       // 0x24529f8
-#endif   // data-to-rust
 
-#ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
-#ifdef RUST_PHOENIX
-#define cmd_phoenix_stage cpp_cmd_phoenix_stage
-#endif
 // 0x497af0  Confidence: exact.
 void cmd_phoenix_stage()
 {
@@ -125,23 +82,11 @@ void cmd_phoenix_stage()
     if ((arg_type & ARG_INT) && command_argument_int >= 0 && command_argument_int <= 3)
         phoenix_target_stage = command_argument_int;
 }
-#ifdef RUST_PHOENIX
-#undef cmd_phoenix_stage
-#endif
-#endif // RUST_PHOENIX_RETIRED
 
 // 0x497b20 init_ccmd_phoenix_unlink_thunk (jmp, static initialiser entry 279). Confidence: exact.
 // 0x497b30 init_ccmd_phoenix_unlink (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_phoenix_unlink;
-#else
 console_command ccmd_phoenix_unlink("phoenix_unlink", "Unlinks phoenix to mount", cmd_phoenix_unlink);   // 0x2452a58
-#endif   // data-to-rust
 
-#ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
-#ifdef RUST_PHOENIX
-#define cmd_phoenix_unlink cpp_cmd_phoenix_unlink
-#endif
 // 0x497b50  Confidence: exact (VC6 byte match) (the store order). The first phoenix rider in the living list.
 void cmd_phoenix_unlink()
 {
@@ -164,13 +109,7 @@ void cmd_phoenix_unlink()
         }
     }
 }
-#ifdef RUST_PHOENIX
-#undef cmd_phoenix_unlink
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_find_rider cpp_phoenix_find_rider
-#endif
 // 0x497be0  Confidence: exact. The last match (cmd_phoenix_solo, ls_rand_hills01_frame).
 Character *phoenix_find_rider()
 {
@@ -180,23 +119,11 @@ Character *phoenix_find_rider()
             found = c;
     return found;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_find_rider
-#endif
-#endif // RUST_PHOENIX_RETIRED
 
 // 0x497c20 init_ccmd_phoenix_solo_thunk (jmp, static initialiser entry 280). Confidence: exact.
 // 0x497c30 init_ccmd_phoenix_solo (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_phoenix_solo;
-#else
 console_command ccmd_phoenix_solo("phoenix_solo", "Set phoenix without horse\n", cmd_phoenix_solo);   // 0x2452a38
-#endif   // data-to-rust
 
-#ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
-#ifdef RUST_PHOENIX
-#define cmd_phoenix_solo cpp_cmd_phoenix_solo
-#endif
 // 0x497c50  Confidence: exact.
 void cmd_phoenix_solo()
 {
@@ -204,57 +131,26 @@ void cmd_phoenix_solo()
     if (c)
         phoenix_set_solo(c);
 }
-#ifdef RUST_PHOENIX
-#undef cmd_phoenix_solo
-#endif
-#endif // RUST_PHOENIX_RETIRED
 
 // 0x497c70 init_ccmd_phoenix_combat_thunk (jmp, static initialiser entry 281). Confidence: exact.
 // 0x497c80 init_ccmd_phoenix_combat (console_command constructor). Confidence: exact.
-#ifdef RUST_DATA_BOSSES_HAND   // data-to-rust
-extern console_command ccmd_phoenix_combat;
-#else
 console_command ccmd_phoenix_combat("phoenix_combat", "Sets phoenix rider in combat state",
                                     cmd_phoenix_combat);     // 0x2452a48
-#endif   // data-to-rust
-#ifdef RUST_DATA_BOSSES_HAND   // the start-up slot (engine/rust/startup_rust.h): rs_startup_phoenix (src/rust/pathfinding/src/startup/phoenix.rs)
-#include "engine/rust/startup_rust.h"
-STARTUP_SLOT(phoenix)
-#endif
 
-#ifndef RUST_PHOENIX_RETIRED   // round 7: link-build --retire phoenix compiles none of the ported functions (src/rust/notes/retire.md)
-#ifdef RUST_PHOENIX
-#define cmd_phoenix_combat cpp_cmd_phoenix_combat
-#endif
 // 0x497ca0  Confidence: exact.
 void cmd_phoenix_combat()
 {
     phoenix_combat = true;
     print_to_console("Setting phoenix's ai state to combat\n", 0);
 }
-#ifdef RUST_PHOENIX
-#undef cmd_phoenix_combat
-#endif
 
 // ---- movement ---------------------------------------------------------------------------------------
-#ifdef RUST_PHOENIX
-#define phoenix_set_dive_point cpp_phoenix_set_dive_point
-#define ai_state ai_state_px_cpp
-#endif
 // 0x497d30  Confidence: exact. Half way between the phoenix and the party leader.
 void ai_state::phoenix_set_dive_point()
 {
     phoenix_dive_point = (cur_character->pos + owner->pos) * 0.5f;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_set_dive_point
-#undef ai_state
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_reposition_update cpp_phoenix_reposition_update
-#define ai_state ai_state_px_cpp
-#endif
 // 0x497da0  Confidence: likely (the local copies of the first disabled member). Sub-mode 0x20 setup. In
 // stage 3 before a dive: a point beside two party members that are down (AI mode (8, 0x2d)), else the
 // one that is down or the phoenix itself is the dive point; otherwise a random navigable point 15-20 m
@@ -341,15 +237,7 @@ bool ai_state::phoenix_reposition_update()
     phoenix_timer_c4.SetTimeout(500);
     return false;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_reposition_update
-#undef ai_state
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_wander_update cpp_phoenix_wander_update
-#define ai_state ai_state_px_cpp
-#endif
 // 0x4981a0  Confidence: exact.
 void ai_state::phoenix_wander_update()
 {
@@ -358,27 +246,13 @@ void ai_state::phoenix_wander_update()
         set_mode(AI_STATE_COMBAT, 0x16);
     }
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_wander_update
-#undef ai_state
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_timer_c4_set_random cpp_phoenix_timer_c4_set_random
-#endif
 // 0x4981e0  Confidence: exact.
 void phoenix_timer_c4_set_random(int lo, int hi)
 {
     phoenix_timer_c4.SetTimeout((int)(frand() * (hi - lo)) + lo);
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_timer_c4_set_random
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_end_move_3a cpp_phoenix_end_move_3a
-#define ai_state ai_state_px_cpp
-#endif
 // 0x498210  Confidence: exact (VC6 byte match) (statement order). Sub-mode 0x3a.
 void ai_state::phoenix_end_move_3a()
 {
@@ -388,15 +262,7 @@ void ai_state::phoenix_end_move_3a()
     phoenix._unk598 = -1;
     set_mode(AI_STATE_COMBAT, 0xf);
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_end_move_3a
-#undef ai_state
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_end_move_3b cpp_phoenix_end_move_3b
-#define ai_state ai_state_px_cpp
-#endif
 // 0x498250  Confidence: exact (VC6 byte match). Sub-mode 0x3b.
 void ai_state::phoenix_end_move_3b()
 {
@@ -407,15 +273,7 @@ void ai_state::phoenix_end_move_3b()
     phoenix_timer_cc.invalidate();
     set_mode(AI_STATE_COMBAT, 0xf);
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_end_move_3b
-#undef ai_state
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_seat_rider cpp_phoenix_seat_rider
-#define ai_state ai_state_px_cpp
-#endif
 // 0x4982a0  Confidence: exact (VC6 byte match). As serpent_seat_rider, but the animation time is read from and written
 // back to the mount (the rider's time is never set; NOTES.md).
 bool ai_state::phoenix_seat_rider()
@@ -445,16 +303,8 @@ bool ai_state::phoenix_seat_rider()
     }
     return false;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_seat_rider
-#undef ai_state
-#endif
 
 // ---- setup -----------------------------------------------------------------------------------------
-#ifdef RUST_PHOENIX
-#define phoenix_boss_load cpp_phoenix_boss_load
-#define ai_state ai_state_px_cpp
-#endif
 // 0x498420  Confidence: exact (VC6 byte match, match31; was likely) (the has_rider default before the loaded test). Once per level (until
 // phoenix_unload): the stage (3 on foot in Liangshan / Jadetemple), the timers, the table, the named
 // attack records, the Phoenix Bow, the flinch moves, the seat.
@@ -532,14 +382,7 @@ void ai_state::phoenix_boss_load()
         phoenix_seat_rider();
     phoenix_mount = owner->get_mount();
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_boss_load
-#undef ai_state
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_rider_set_flinch cpp_phoenix_rider_set_flinch
-#endif
 // 0x498720  Confidence: exact (VC6 byte match) (the buffer sizes). As serpent_rider_set_flinch.
 void phoenix_rider_set_flinch(move_info *moves)
 {
@@ -565,13 +408,7 @@ void phoenix_rider_set_flinch(move_info *moves)
     phoenix.flinch_area[2] = phoenix.flinch_area[1];
     phoenix.flinch_status[2] = phoenix.flinch_status[1];
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_rider_set_flinch
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_set_stage1_anims cpp_phoenix_set_stage1_anims
-#endif
 // 0x498840  Confidence: exact. Mounted (stage 1): the mount, the stage1_* animations.
 void phoenix_set_stage1_anims(Character *c)
 {
@@ -602,25 +439,13 @@ void phoenix_set_stage1_anims(Character *c)
         c->anim_run_hurt = anim;
     }
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_set_stage1_anims
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_setup_anims_wrapper cpp_phoenix_setup_anims_wrapper
-#endif
 // 0x498900  Confidence: exact.
 void phoenix_setup_anims_wrapper(Character *c)
 {
     phoenix_setup_anims(c);
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_setup_anims_wrapper
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_setup_anims cpp_phoenix_setup_anims
-#endif
 // 0x498910  Confidence: exact. On foot: ready / walk / run, off the mount.
 void phoenix_setup_anims(Character *c)
 {
@@ -650,27 +475,14 @@ void phoenix_setup_anims(Character *c)
     c->anim_tripped_liedown = charinfo_find_anim(c->info, "tripped_liedown");
     boss_release_mount(c);
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_setup_anims
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_unload cpp_phoenix_unload
-#endif
 // 0x4989d0  Confidence: exact. ai_state_shutdown (boss_ai_unload).
 void phoenix_unload()
 {
     phoenix_loaded = false;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_unload
-#endif
 
 // ---- attack choice ---------------------------------------------------------------------------------
-#ifdef RUST_PHOENIX
-#define phoenix_ai_idle cpp_phoenix_ai_idle
-#define ai_state ai_state_px_cpp
-#endif
 // 0x4989e0  Confidence: exact. Without a move the melee record goes back to state 0 first; then, in
 // combat, the attack is cleared and the AI enters combat.
 void ai_state::phoenix_ai_idle()
@@ -684,15 +496,7 @@ void ai_state::phoenix_ai_idle()
         enter_combat();
     }
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_ai_idle
-#undef ai_state
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_choose_attack cpp_phoenix_choose_attack
-#define ai_state ai_state_px_cpp
-#endif
 // 0x498a20  Confidence: unsure (the shape of the target re-picks; the frand calls whose result is not
 // used are kept as statements). Returns 0 out of combat or without a target, 5 while an attack plays,
 // 1 with a pending sub-mode (0x20 reposition, 0x3a / 0x3b the end moves), else 3 after choosing
@@ -912,26 +716,13 @@ dive:
     set_mode(AI_STATE_COMBAT, 0x16);
     return 3;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_choose_attack
-#undef ai_state
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_timer_c0_set_random cpp_phoenix_timer_c0_set_random
-#endif
 // 0x499220  Confidence: exact.
 void phoenix_timer_c0_set_random(int lo, int hi)
 {
     phoenix_timer_c0.SetTimeout((int)(frand() * (hi - lo)) + lo);
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_timer_c0_set_random
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_pick_weighted_move cpp_phoenix_pick_weighted_move
-#endif
 // 0x499250  Confidence: exact (VC6 byte match) (the skip test keeps the binary's three-way OR; the list entries always
 // have a character). Cumulative weights 2 + 0.1 * (minus the summed threat of the list) minus the
 // candidate's own threat (3 * [0] + [1]); the current target x1.2, or 0 when excluded; a far-only pick
@@ -989,13 +780,7 @@ int phoenix_pick_weighted_move(boss_target *list, int count, int cur_target, boo
         return list[pick].character->handle;
     return -1;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_pick_weighted_move
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_threat_find cpp_phoenix_threat_find
-#endif
 // 0x4993f0  Confidence: exact.
 int phoenix_threat_find(int handle)
 {
@@ -1004,14 +789,7 @@ int phoenix_threat_find(int handle)
             return i;
     return -1;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_threat_find
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_ai_frame cpp_phoenix_ai_frame
-#define ai_state ai_state_px_cpp
-#endif
 // 0x499410  Confidence: exact (the choose result is a switch; the new handle is a local, D7700; case order
 // from the bodies: 15, 22/23, 0x3a, 0x3b, 0x20, 16; the table starts at -1). Nothing while the rebirth
 // move plays.
@@ -1077,16 +855,8 @@ void ai_state::phoenix_ai_frame()
         return;
     }
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_ai_frame
-#undef ai_state
-#endif
 
 // ---- stages -----------------------------------------------------------------------------------------
-#ifdef RUST_PHOENIX
-#define phoenix_stage_transition_move cpp_phoenix_stage_transition_move
-#define ai_state ai_state_px_cpp
-#endif
 // 0x4995b0  Confidence: exact. The rebirth: the move (type 9, id 1) once, hidden; when it ends, half the
 // maximum HP and stage 3.
 void ai_state::phoenix_stage_transition_move()
@@ -1109,15 +879,7 @@ void ai_state::phoenix_stage_transition_move()
         owner->flags &= ~CF_HIDDEN;
     }
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_stage_transition_move
-#undef ai_state
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_check_stage cpp_phoenix_check_stage
-#define ai_state ai_state_px_cpp
-#endif
 // 0x499690  Confidence: exact (VC6 byte match) (the case order of the forced stage). Every frame: the rebirth at 0 HP
 // (once), a forced stage, else by HP (below 30 % or reborn stage 3, below 66 % stage 2 once the level
 // script answered the dismount request).
@@ -1179,15 +941,8 @@ void ai_state::phoenix_check_stage()
         phoenix_stage = 1;
     }
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_check_stage
-#undef ai_state
-#endif
 
 // ---- the boss_ai.cpp hooks --------------------------------------------------------------------------
-#ifdef RUST_PHOENIX
-#define phoenix_get_attack_range cpp_phoenix_get_attack_range
-#endif
 // 0x499810  Confidence: exact. The three ranged moves report their range (boss_get_attack_range).
 bool phoenix_get_attack_range(Character *c, float *out)
 {
@@ -1198,13 +953,7 @@ bool phoenix_get_attack_range(Character *c, float *out)
     }
     return false;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_get_attack_range
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_cast_special cpp_phoenix_cast_special
-#endif
 // 0x499840  Confidence: exact. boss_cast_special_dispatch: the attack's spell (the ground strike at
 // the dive point).
 bool phoenix_cast_special(Character *c, int anim)
@@ -1216,13 +965,7 @@ bool phoenix_cast_special(Character *c, int anim)
     c->perform_spell_cast(phoenix_cur_attack->spell, false);
     return true;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_cast_special
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_special_strike cpp_phoenix_special_strike
-#endif
 // 0x499890  Confidence: exact (VC6 byte match) (the effect search as a for loop with a break). boss_attack_trigger_dispatch:
 // 0x1a fires the missile of the effect the move started, 0x1d places the ground effect facing the
 // cast point, 0x1e knocks the party down.
@@ -1281,13 +1024,7 @@ void phoenix_special_strike(Character *boss, Character *target)
     }
     }
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_special_strike
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_select_ranged_move cpp_phoenix_select_ranged_move
-#endif
 // 0x499a90  Confidence: exact. The ranged move (type 0) of the stage: id 4 mounted, else 2.
 move_info *phoenix_select_ranged_move(Character *c)
 {
@@ -1295,13 +1032,7 @@ move_info *phoenix_select_ranged_move(Character *c)
         return charinfo_find_move(c->info, 0, 4, true);
     return charinfo_find_move(c->info, 0, 2, true);
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_select_ranged_move
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_anim_remap_in cpp_phoenix_anim_remap_in
-#endif
 // 0x499ad0  Confidence: likely. As serpent_anim_remap_in. D20800 (as tiger's D19401): the weight stored in each
 // branch (also in both arms of the ready test) gives the binary's zero in EBP, ready in c's slot and the unfolded
 // 3 / 0 stores; left: the three loop registers rotated (ECX / EDX / ESI in ours, EDX / ESI / ECX in the binary).
@@ -1335,13 +1066,7 @@ void phoenix_anim_remap_in(Character *c, int *anims)
         }
     }
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_anim_remap_in
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_anim_remap_out cpp_phoenix_anim_remap_out
-#endif
 // 0x499b80  Confidence: exact. LOGIC FIX (D7701, as D6400): the slots get the character's own loco anims (EBX,
 // the argument, at 0x499bb9); the mount is only tested for NULL. The source copied mount->loco_anims.
 void phoenix_anim_remap_out(Character *c, int *anims)
@@ -1355,13 +1080,7 @@ void phoenix_anim_remap_out(Character *c, int *anims)
         set->weight[i] = phoenix.remap_weight[i];
     }
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_anim_remap_out
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_set_foot_anims cpp_phoenix_set_foot_anims
-#endif
 // 0x499be0  Confidence: exact (VC6 byte match) (the ready_hurt lookup's result is overwritten before use, as in the
 // binary: its if block is missing). boss_set_foot_anims: stage 3.
 void phoenix_set_foot_anims(Character *c)
@@ -1398,24 +1117,12 @@ void phoenix_set_foot_anims(Character *c)
     phoenix_stage = 3;
     phoenix_target_stage = 3;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_set_foot_anims
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_script_hook cpp_phoenix_script_hook
-#endif
 // folded (0x4f13e0, empty_function)  Confidence: likely. boss_script_hook_stub case 0x58 (boss_ai.h: folded).
 void phoenix_script_hook(Character *c)
 {
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_script_hook
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_dismount cpp_phoenix_dismount
-#endif
 // folded (0x49c610, boss_dismount)  Confidence: likely. boss_dismount_dispatch case 0x58: the phoenix's copy of
 // the rider dismount, identical to the tiger's and the serpent's; the linker folded the three into the
 // tiger unit's copy (D7603 (2), D8902). Body as boss_dismount.
@@ -1432,13 +1139,7 @@ void phoenix_dismount(Character *c)
     c->mount_link = -1;
     c->flags |= CF_COMBAT_READY;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_dismount
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_set_ride_anims cpp_phoenix_set_ride_anims
-#endif
 // 0x499ce0  Confidence: exact. boss_set_ride_anims: stage 1 on the mount.
 void phoenix_set_ride_anims(Character *c)
 {
@@ -1475,13 +1176,7 @@ void phoenix_set_ride_anims(Character *c)
     c->update_locomotion_anim();
     phoenix_has_rider = true;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_set_ride_anims
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_set_solo cpp_phoenix_set_solo
-#endif
 // 0x499dd0  Confidence: exact. cmd_phoenix_solo and the level scripts.
 void phoenix_set_solo(Character *rider)
 {
@@ -1494,20 +1189,10 @@ void phoenix_set_solo(Character *rider)
     phoenix_stage = 3;
     phoenix_target_stage = 3;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_set_solo
-#endif
 
-#ifdef RUST_PHOENIX
-#define phoenix_evaluate_target cpp_phoenix_evaluate_target
-#endif
 // 0x499e20  Confidence: exact. boss_target_filter_dispatch.
 void phoenix_evaluate_target(Character *boss, boss_target *t)
 {
     if (t->character && t->dist > 2.5f)
         t->flags |= PHOENIX_TF_FAR;
 }
-#ifdef RUST_PHOENIX
-#undef phoenix_evaluate_target
-#endif
-#endif // RUST_PHOENIX_RETIRED

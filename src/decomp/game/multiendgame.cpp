@@ -17,7 +17,6 @@
 // mp_leave_game saves the .plr, drops every connection and goes back to the game list (state 11 for a PXO
 // game, 12 for a LAN one) or quits (state 3).
 
-#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/os/console.h"
@@ -39,9 +38,6 @@ int multi_path_type = 1;                                     // 0x59bca8
 console_command ccmd_Multi_path_type("Multi_path_type",
     "Sets the method used to generate paths on multiplayer machiens", cmd_Multi_path_type);   // 0x22e94e8
 
-#ifdef RUST_MP_SHARED
-#define cmd_Multi_path_type cpp_cmd_Multi_path_type
-#endif
 // 0x4811d0  Confidence: exact (VC6 byte match, match24; was likely) (the name switch: case bodies laid out default, 1, 0). A valid value
 // turns on the status print, an invalid one the usage; 2 is accepted but prints "Unknown".
 void cmd_Multi_path_type()
@@ -74,9 +70,6 @@ void cmd_Multi_path_type()
     if (doing_help_for_comand)
         print_to_console("Usage: multi_path_type <num> where num is 0: use full path; 1: generate paths\n", 0);
 }
-#ifdef RUST_MP_SHARED
-#undef cmd_Multi_path_type
-#endif
 
 // 0x481260  Confidence: exact. Broadcast only (the host's call).
 void mp_send_player_left(int reason)
@@ -227,4 +220,3 @@ void mp_handle_leave_game(ubyte *data, void *from)
     mp_player_disconnect(p);
     mp_netgame_num_players--;
 }
-#endif // RUST_MP_STUB_RETIRED
