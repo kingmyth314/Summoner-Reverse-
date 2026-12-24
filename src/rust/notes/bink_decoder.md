@@ -140,3 +140,26 @@ side of a rounding boundary. Measured on all three movies, every sample (15,218,
 size equal FFmpeg's; **8,197 values (0.054 %) differ, each by exactly 1** (eaxlogo 826 of 618,240, vlogo 938 of 1,224,960, geeks
 6,433 of 13,374,720); none by more. A single-precision version with the same operations as FFmpeg's would need FFmpeg's FFT,
 whose arrangement (and so its rounding) cannot be read off its output; the lead asks the owner whether 1-LSB audio is acceptable.
+
+## In the host: `[Debug] MovieDecoder=rust` (2026-12-23)
+
+The Rust movie host (`movies/bink.rs`, RUST_HOST_MOVIES, `[Debug] RustHost=1`) decodes with the Rust decoder when
+`[Debug] MovieDecoder=rust` (read at the first `BinkOpen`; default `ffmpeg`, so nothing changes for anyone else). The FFmpeg path
+is untouched; the Rust path is the end of `bink.rs`: the file read whole (`fread`), the header parsed, each `BinkDoFrame` gives the
+frame's audio blocks to waveOut (or to the trace under MovieSilent) and decodes its picture, `BinkCopyToBuffer` converts. FFmpeg's
+DLLs are not loaded. The log and the MovieTrace lines are FFmpeg's, except one log line naming the decoder and the audio hashes.
+`[Debug] RustBinkFault=1..3` plants a decoder fault (1 the IDCT's rounding constant 128, 2 the run blocks' scan number + 1, 3 the
+residue blocks' vertical motion negated).
+
+## The difftests (Observed 2026-12-23 19:17-19:25, under the build lock)
+
+- `node tools/rust-movies-difftest.mjs --planes`: 5,139 of 5,139 frames, every Y/U/V plane identical, RGB565 and BGR24 identical
+  (whole buffers with a wider pitch and an offset); audio: the same 3,963 blocks of the same sizes, 8,197 of 15,217,920 samples
+  off by exactly 1, none by more. "bink planes: 0 differences" (51 s).
+- `--planes --bink-fault all`: 3 of 3 caught (each over 2,000 differences). `--planes --mutate all`: 14 of 14 mutants caught
+  (block types, bundles, IDCT, dequantisation, inter DC, dither, chroma weights, three in the audio).
+- `--decoder rust` (the C++ host on FFmpeg against the Rust host on the Rust decoder): 0 differences: every copy in both surface
+  types, the handles after every call, the results, the logs (FFmpeg's load line and the wall clock left out) and the MovieTrace
+  without its audio lines; the audio lines agree in number and size (3,963). Of their hashes 2,963 differ (a block of 3,840 values
+  holds a 1-LSB difference three times in four).
+- `--decoder rust --bink-fault all`: 3 of 3 caught. The round 14 modes (`(none)`, `--fault all`) still pass (0 differences, 3 of 3).
