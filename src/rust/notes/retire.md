@@ -621,3 +621,29 @@ A scenario "runs the module" when its counters in the at-exit report are not zer
 | ui_window | `writer-pickup-bag`, `ui_window-pickup-scroll`, `ui_window-state8-nav`, `writer-window-arrows-v2` |
 
 No scenario reaches `file_delete_small_files` (multiplayer chat): difftest only.
+
+## Round 15 stage 2, s2_world: 23 world modules without glue (2026-12-23)
+
+Modules: level_load, scene_effects, game_misc, gametarget, visibility_states, ai, ai_think, ai_combat, ai_groups, ai_move, boss_ai, late_bosses,
+tentacle, pyrul_machival, phoenix, tiger, serpent, small_bosses, ghost_rider, goals_doors, avoidance, pathfinding, pfgeom.
+
+- **The whole glue file goes.** `#ifndef RUST_<M>_RETIRED` round everything in `modern/rust_<m>.cpp`; the module's two lines in
+  `experimental/exp_module_hooks.h` ask for the define too. In the `--retire all` exe the 23 objects define no symbol (**Observed**, `llvm-nm`), and
+  `cpp-census --rest --glue` lists no live function of them.
+- **The callbacks** (317, and the two data objects `rs_ba_refs` and `rs_ai_think_spread_timer`) are Rust functions of the same symbol in
+  `src/rust/pathfinding/src/rewire/<m>.rs`, so no declaration in a module changed. `rewire/world.rs` holds the two multiplayer tests (`MP_IS_HOST`,
+  `MP_IS_CLIENT`).
+- **The public C++ names** other units' C++ and the start-up tables still use are alias rows (898), and keep the `.addr` table's rows. They are files,
+  `tools/retire-aliases/<module>.txt` (qualified name, C++ symbol, Rust export, between tabs); phoenix and ghost_rider keep their rows in
+  `tools/link-build.mjs`. So many `-alternatename` arguments pass Windows' 32,767 characters: the link takes them from a response file. Four
+  functions with a stack object or fewer arguments than their export are Rust under the C++ symbol: `level_load_s3d`, `alt_textures_parse_table`,
+  `shadows_parse_table`, `shadows_draw_characters`. Four rows left the `.addr` table (0x4756e0, 0x4a03c0, 0x4a4ec0, 0x4a7160: their exports take
+  other arguments than the original function); no scenario calls them.
+- **Folding:** the 898 alias targets are at 898 different addresses in the exe (**Observed**), so the goal, state and move functions that are stored
+  and compared as addresses cannot be taken for one another. Each export counts its calls in its own counter, which keeps the bodies different.
+- **Checked by machine code** (**Observed**): the rewire files compiled alone, so that nothing is inlined, against the C++ glue objects. 216 of 317
+  bodies are the same instruction for instruction, 7 differ only in where a string lies, 51 are level_load's `ll_call` wrappers, which outside the check
+  build only pass the call on (same target), and 43 were read (zeroed instead of unwritten temporaries, another order of the same tests). Two
+  planted faults (an offset, an argument) were both reported.
+- The tentacle log's callback was variadic. Rust only ever calls it with the format `"%s"` and one text of at most 1,023 bytes, so it is a
+  function of two pointers that writes the text.
