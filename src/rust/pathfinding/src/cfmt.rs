@@ -447,19 +447,20 @@ impl Spec {
                 (_, _, false) => if upper { b"NAN(SNAN)" } else { b"nan(snan)" },
                 _ => if upper { b"NAN" } else { b"nan" },
             };
-            // The C runtime puts the point that # asks for behind the text's first character, a minus included; with %a a
-            // minus also brings the 0x.
+            // The C runtime puts the point that # asks for behind the text's first character, a minus included. Behind a
+            // minus it then no longer sees an infinity or NaN: %a adds its 0x, and 0 pads with zeros.
             let dot = self.alt && self.prec == Some(0) && conv | 32 != b'g';
             let hex: &[u8] = match conv {
                 b'a' if dot && x.is_sign_negative() => b"0x",
                 b'A' if dot && x.is_sign_negative() => b"0X",
                 _ => b"",
             };
-            let (l, z, r) = self.pads(sign.len() + s.len() + dot as usize + hex.len(), false);
-            o.fill(b' ', l + z);
+            let (l, z, r) = self.pads(sign.len() + s.len() + dot as usize + hex.len(), self.zero && dot && x.is_sign_negative());
+            o.fill(b' ', l);
             o.put(sign);
             let first = if dot && !x.is_sign_negative() { 1 } else { 0 };
             o.put(hex);
+            o.fill(b'0', z);
             o.put(&s[..first]);
             if dot {
                 o.put(b".");

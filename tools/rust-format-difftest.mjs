@@ -73,6 +73,7 @@ const mutants = [
   ["star-minus", "s.minus |= w < 0;", "s.minus = w < 0;"],
   ["negative-precision", "if p < 0 { None }", "if p < 0 { Some(0) }"],
   ["c99-end", "b.n.min(cap - 1)", "b.n.min(cap)"],
+  ["nan-zeros", "self.zero && dot && x.is_sign_negative()", "false"],
   ["size-i", "while *f == b'I' && is_size(*f.add(1)) {", "while *f == b'I' && *f.add(1) == b'I' {"],
   ["invalid", "if is_size(*f) {\n                return false;", "if is_size(*f) {\n                return true;"],
   ["literal", "_ => o.raw(f, 1),", "_ => {}"],

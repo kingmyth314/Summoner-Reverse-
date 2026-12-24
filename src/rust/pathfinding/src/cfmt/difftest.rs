@@ -49,7 +49,7 @@ impl Rng {
     }
 }
 
-const CAP: usize = 8192;
+const CAP: usize = 12000;
 struct Test {
     r: Rng,
     names: Vec<(&'static str, u64, u64)>,
@@ -143,7 +143,7 @@ impl Test {
                 while at(i).is_ascii_digit() {
                     i += 1;
                 }
-                if (4..10).contains(&(i - digits)) {
+                if (5..10).contains(&(i - digits)) {
                     return None; // longer than the test's buffers
                 }
             }
